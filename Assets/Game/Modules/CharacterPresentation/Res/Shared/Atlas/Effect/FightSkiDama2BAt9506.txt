@@ -1,0 +1,167 @@
+
+fighter_skill_damage2_b.sct
+size: 1368,508
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+damage_smoke1_1
+  rotate: true
+  xy: 303, 292
+  size: 111, 224
+  orig: 111, 224
+  offset: 0, 0
+  index: -1
+damage_smoke1_2
+  rotate: true
+  xy: 529, 292
+  size: 111, 224
+  orig: 111, 224
+  offset: 0, 0
+  index: -1
+damage_smoke1_4
+  rotate: true
+  xy: 755, 301
+  size: 111, 224
+  orig: 111, 224
+  offset: 0, 0
+  index: -1
+damage_smoke2_1
+  rotate: true
+  xy: 1014, 2
+  size: 333, 139
+  orig: 333, 139
+  offset: 0, 0
+  index: -1
+damage_smoke2_2
+  rotate: true
+  xy: 1227, 2
+  size: 333, 139
+  orig: 333, 139
+  offset: 0, 0
+  index: -1
+damage_smoke2_3
+  rotate: false
+  xy: 2, 74
+  size: 333, 139
+  orig: 333, 139
+  offset: 0, 0
+  index: -1
+damage_smoke3_1
+  rotate: false
+  xy: 229, 215
+  size: 72, 211
+  orig: 72, 211
+  offset: 0, 0
+  index: -1
+damage_smoke3_2
+  rotate: true
+  xy: 303, 405
+  size: 72, 211
+  orig: 72, 211
+  offset: 0, 0
+  index: -1
+damage_smoke3_3
+  rotate: true
+  xy: 516, 405
+  size: 72, 211
+  orig: 72, 211
+  offset: 0, 0
+  index: -1
+damage_smoke4_1
+  rotate: true
+  xy: 1155, 2
+  size: 504, 70
+  orig: 504, 70
+  offset: 0, 0
+  index: -1
+damage_smoke4_2
+  rotate: false
+  xy: 2, 2
+  size: 504, 70
+  orig: 504, 70
+  offset: 0, 0
+  index: -1
+damage_smoke4_3
+  rotate: false
+  xy: 508, 2
+  size: 504, 70
+  orig: 504, 70
+  offset: 0, 0
+  index: -1
+damage_smoke5_1
+  rotate: true
+  xy: 857, 414
+  size: 73, 96
+  orig: 73, 96
+  offset: 0, 0
+  index: -1
+damage_smoke5_2
+  rotate: true
+  xy: 2, 433
+  size: 73, 96
+  orig: 73, 96
+  offset: 0, 0
+  index: -1
+damage_smoke5_3
+  rotate: true
+  xy: 100, 433
+  size: 73, 96
+  orig: 73, 96
+  offset: 0, 0
+  index: -1
+damage_smoke6_1
+  rotate: true
+  xy: 1227, 337
+  size: 126, 79
+  orig: 126, 79
+  offset: 0, 0
+  index: -1
+damage_smoke6_2
+  rotate: false
+  xy: 981, 337
+  size: 126, 79
+  orig: 126, 79
+  offset: 0, 0
+  index: -1
+damage_smoke6_3
+  rotate: false
+  xy: 729, 414
+  size: 126, 79
+  orig: 126, 79
+  offset: 0, 0
+  index: -1
+damage_smoke6_4
+  rotate: false
+  xy: 955, 418
+  size: 126, 79
+  orig: 126, 79
+  offset: 0, 0
+  index: -1
+ring1
+  rotate: true
+  xy: 337, 74
+  size: 216, 225
+  orig: 216, 225
+  offset: 0, 0
+  index: -1
+ring2
+  rotate: true
+  xy: 2, 215
+  size: 216, 225
+  orig: 216, 225
+  offset: 0, 0
+  index: -1
+ring3
+  rotate: true
+  xy: 564, 74
+  size: 216, 225
+  orig: 216, 225
+  offset: 0, 0
+  index: -1
+ring4
+  rotate: false
+  xy: 791, 74
+  size: 216, 225
+  orig: 216, 225
+  offset: 0, 0
+  index: -1

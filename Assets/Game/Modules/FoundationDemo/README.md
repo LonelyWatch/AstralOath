@@ -1,5 +1,7 @@
 # FoundationDemo
 
+角色收集配置由各用途作者增量维护：HeroUiAuthor生成界面用途，BattleRosterBuild生成战斗索引与分包，CharacterLabAssets.SynchronizeCollectors补实验室地址。追加角色后核各组与当前目录一致，保留其他业务收集组，不能只替换整份旧collector。[维护入口](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
+
 登录预备持有 Home／Arena 的轻量元数据与 CharacterUiArt 字符串索引，具体窗口和行持有角色美术。头像提供器在登录内复用，战斗使用的图像单独交给 BattleOnlineLaunch，直到卸载完成。维护与 AOT 母包边界见[角色美术](../../../../Docs/Development/HeroArt.md)。
 
 ## GM 装备编辑

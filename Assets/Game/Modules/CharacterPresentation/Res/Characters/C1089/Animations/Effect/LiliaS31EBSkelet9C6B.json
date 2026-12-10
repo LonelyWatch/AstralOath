@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/lilias_sk3_1eff_b.scsp/json",
+  "atlasAddress": "characterlab/source/effect/lilias_sk3_1eff_b.atlas",
+  "pages": [
+    {
+      "name": "lilias_skill_03_01.sct",
+      "address": "characterlab/source/effect/lilias_skill_03_01.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

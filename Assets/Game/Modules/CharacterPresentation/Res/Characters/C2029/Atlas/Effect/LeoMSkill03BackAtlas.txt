@@ -1,0 +1,48 @@
+
+leo_m_skill_03_back.sct
+size: 230,319
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flame_piece1
+  rotate: false
+  xy: 2, 2
+  size: 148, 101
+  orig: 148, 101
+  offset: 0, 0
+  index: -1
+flame_piece3
+  rotate: true
+  xy: 152, 2
+  size: 100, 76
+  orig: 100, 76
+  offset: 0, 0
+  index: -1
+flame_piece4
+  rotate: true
+  xy: 136, 212
+  size: 105, 79
+  orig: 105, 79
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 114, 105
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 2, 105
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+smoke_center_1
+  rotate: false
+  xy: 2, 225
+  size: 132, 83
+  orig: 132, 83
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_fire_c_p1",
+      "format": "particle",
+      "globalZ": 5.0
+    }
+  ]
+}

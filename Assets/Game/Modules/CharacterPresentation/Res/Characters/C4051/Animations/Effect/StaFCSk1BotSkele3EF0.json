@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/staff_fire_c_skill_1_bottom.scsp/json",
+  "atlasAddress": "characterlab/source/effect/staff_fire_c_skill_1_bottom.atlas",
+  "pages": [
+    {
+      "name": "staff_fire_c_skill_1_bottom.sct",
+      "address": "characterlab/source/effect/staff_fire_c_skill_1_bottom.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

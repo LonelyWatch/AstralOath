@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "lilias_sk3_1eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "lilias_sk3_1eff_f",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "lilias_skill_03_final_pati02",
+      "y": "0",
+      "delay": "933",
+      "format": "particle",
+      "globalZ": 5.0,
+      "attach": "lilias_sk3_1eff_f/root",
+      "lifeTime": "700"
+    }
+  ]
+}

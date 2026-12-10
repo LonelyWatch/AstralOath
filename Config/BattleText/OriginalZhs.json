@@ -10159,6 +10159,776 @@
         }
       },
       "displaySha256": "997b42d038fa81c3d405a06caa8c4da61901e75f0a22670bec4fc3a654a46954"
+    },
+    "battle.skill.c1089.s1.burn.description": {
+      "sourceId": "sk_c1089_1s",
+      "textId": "sk_c1089_1s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c1089.s1.description": {
+      "sourceId": "sk_c1089_1",
+      "textId": "sk_c1089_1_de",
+      "text": "站在前线攻击敌人，并使随机我军人员发动<#FFFFFF>夹攻</>。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "0de3b609bc50dc88ac4ae413ad764404b9d8a546989ca3acd52017f169e67e8a"
+    },
+    "battle.skill.c1089.s1.name": {
+      "sourceId": "sk_c1089_1",
+      "textId": "sk_c1089_1_sknm",
+      "text": "成为先锋！突击！",
+      "sourceIcon": "sk_c1089_1",
+      "displaySha256": "caef0012027c3a75bc02c0b558ccb69bca84438c4fc15f8db87e201aa2b87e13"
+    },
+    "battle.skill.c1089.s2.description": {
+      "sourceId": "sk_c1089_2",
+      "textId": "sk_c1089_2_de",
+      "text": "暴击率提升50%。\\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对施展者使用镇压。\\n镇压：对目标在1回合内造成<#FFFFFF>挑衅</>，根据最大生命值使自身在2回合内获得等比强度的<#FFFFFF>防护罩</>。",
+      "displaySha256": "3960d114b0245d92c3321756ec5c0949151b650e2b72cb018a68f467bf285294"
+    },
+    "battle.skill.c1089.s2.name": {
+      "sourceId": "sk_c1089_2",
+      "textId": "sk_c1089_2_sknm",
+      "text": "到此为止！",
+      "sourceIcon": "pa_c1089_2",
+      "displaySha256": "e65699678cbec0cbd6b2b400ea5f81f6b775d6922a84b357999206ec47c8aef4"
+    },
+    "battle.skill.c1089.s3.description": {
+      "sourceId": "sk_c1089_3u",
+      "textId": "sk_c1089_3u_de",
+      "text": "解除全体我军人员的所有弱化效果，并命令普兰特军射击全体敌人后，使速攻值降低25%。以攻击力最高的我军人员的攻击力发动攻击。若目标处于<#FFFFFF>挑衅</>状态，则伤害量提升。",
+      "displaySha256": "be194baab4cb45f3803d294f60fb3e4b9a5ca11739e426f840ad635de5ccb5d2"
+    },
+    "battle.skill.c1089.s3.name": {
+      "sourceId": "sk_c1089_3u",
+      "textId": "sk_c1089_3u_sknm",
+      "text": "枪兵就位，装填，射击！",
+      "sourceIcon": "sk_c1089_3",
+      "displaySha256": "732f9dcb1a33a818544684e438d02360ad133f1d09efc8b69fbfedbcfbae7975"
+    },
+    "battle.skill.c1089.s3.unawakened.description": {
+      "sourceId": "sk_c1089_3",
+      "textId": "sk_c1089_3_de",
+      "text": "命令普兰特军射击全体敌人，并使速攻值降低25%。以攻击力最高的我军人员的攻击力发动攻击。若目标处于<#FFFFFF>挑衅</>状态，则伤害量提升。",
+      "displaySha256": "615555422008973d88beb88149a956f80e62b5fdd49d8c9cef56031c6945021f"
+    },
+    "battle.skill.c1089.s4.description": {
+      "sourceId": "sk_c1089_2",
+      "textId": "sk_c1089_2_de",
+      "text": "暴击率提升50%。\\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对施展者使用镇压。\\n镇压：对目标在1回合内造成<#FFFFFF>挑衅</>，根据最大生命值使自身在2回合内获得等比强度的<#FFFFFF>防护罩</>。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "3960d114b0245d92c3321756ec5c0949151b650e2b72cb018a68f467bf285294"
+    },
+    "battle.skill.c1089.s4.name": {
+      "sourceId": "sk_c1089_4",
+      "textId": "sk_c1089_4_sknm",
+      "text": "镇压",
+      "sourceIcon": "pa_c1089_2",
+      "displaySha256": "f395b3f7a159cf746451a20e3fd81fbc88f4f350ec19f72fde78388f68f5d4a1"
+    },
+    "battle.skill.c1095.s1.description": {
+      "sourceId": "sk_c1095_1",
+      "textId": "sk_c1095_1_de",
+      "text": "一字下击敌人，使自身速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c1095_1.sk_eff_value1",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "f9fa88ddca2cb518489fcd16ed772ffe0267d688ef0dbe38407c11683484748a"
+    },
+    "battle.skill.c1095.s1.name": {
+      "sourceId": "sk_c1095_1",
+      "textId": "sk_c1095_1_sknm",
+      "text": "一字砍击",
+      "sourceIcon": "sk_c1095_1",
+      "displaySha256": "1119165234296ee34186f0dd0dc51535c7a5ca98d4e16a566095ac1ae0386399"
+    },
+    "battle.skill.c1095.s2.burn.description": {
+      "sourceId": "sk_c1095_2us",
+      "textId": "sk_c1095_2s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c1095.s2.description": {
+      "sourceId": "sk_c1095_2u",
+      "textId": "sk_c1095_2u_de",
+      "text": "无情攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率解除所有强化效果。暴击时，获得<#FFFFFF>额外回合</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1095_2u.sk_add_rate1",
+          "value": "0.85"
+        }
+      },
+      "displaySha256": "22aa6b4bd0d133e5fdf4fc2fba2a8fc06a5f9b1c042801a8047d51049eddd0a2"
+    },
+    "battle.skill.c1095.s2.name": {
+      "sourceId": "sk_c1095_2u",
+      "textId": "sk_c1095_2_sknm",
+      "text": "喀嚓砍击",
+      "sourceIcon": "sk_c1095_2",
+      "displaySha256": "9ed1b8bed91923ef3c297ea30c7fd1d8f62cce847e990af5172d909181ffff4d"
+    },
+    "battle.skill.c1095.s2.unawakened.description": {
+      "sourceId": "sk_c1095_2",
+      "textId": "sk_c1095_2_de",
+      "text": "无情攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率解除所有强化效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1095_2.sk_add_rate1",
+          "value": "0.85"
+        }
+      },
+      "displaySha256": "b7315a5b9bfcb08bb5fbb3f437ab3f5c0ff1b9b0cb47e907a9f1f6198313a809"
+    },
+    "battle.skill.c1095.s3.description": {
+      "sourceId": "sk_c1095_3",
+      "textId": "sk_c1095_3_de",
+      "text": "用福&颂乱砍攻击敌人后，使自身获得1次<#FFFFFF>技能伤害无效</>，消灭时，造成<#FFFFFF>灭亡</>效果。对目标造成防御力<#FFFFFF>穿透</>。攻击的命中提升20%。",
+      "displaySha256": "74236fabde5a48564d5b3ae60e68f200b15801d62495664cc8faf4f99e7b99be"
+    },
+    "battle.skill.c1095.s3.name": {
+      "sourceId": "sk_c1095_3",
+      "textId": "sk_c1095_3_sknm",
+      "text": "灵魂粉碎",
+      "sourceIcon": "sk_c1095_3",
+      "displaySha256": "afafd932044c9cffc714a0ab3c4b479e778ec0c1993bb80dfc04a81081d16b77"
+    },
+    "battle.skill.c2019.s1.burn.description": {
+      "sourceId": "sk_c2019_1s",
+      "textId": "sk_c2019_1s_de",
+      "text": "伤害量大幅提升，不会触发夹攻。",
+      "displaySha256": "07cf05d2c1a36cf8371bfc040167fc59bc6bdc7681dd7cd67aa24abde6f547c6"
+    },
+    "battle.skill.c2019.s1.description": {
+      "sourceId": "sk_c2019_1",
+      "textId": "sk_c2019_1_de",
+      "text": "用斧头攻击敌人，造成最多10%的<#FFFFFF>伤口</>效果后，将部分伤害量作为生命值恢复。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "41c27dee5e8f5a61b768cfc0e2496d4a8bb93d4df231a1f8fc7249a4c6615297"
+    },
+    "battle.skill.c2019.s1.name": {
+      "sourceId": "sk_c2019_1",
+      "textId": "sk_c2019_1_sknm",
+      "text": "扮鬼游戏",
+      "sourceIcon": "sk_c2019_1",
+      "displaySha256": "ee5cae52db863c185b40b8c1d641f307fb8b5e57e0e58cb434198e63a91b65e2"
+    },
+    "battle.skill.c2019.s2.description": {
+      "sourceId": "sk_c2019_2",
+      "textId": "sk_c2019_2_de",
+      "text": "穿透抗性提升30%。\\n首次战斗开始时，获得斗志50点。\\n受到攻击后，消耗斗志10点，使自身速攻值提升15%，根据最大生命值等比恢复生命值。",
+      "displaySha256": "6a4096cf73b8fea7fe5350f2d2704550c3b3da99cd361981770d80f586e67d25"
+    },
+    "battle.skill.c2019.s2.name": {
+      "sourceId": "sk_c2019_2",
+      "textId": "sk_c2019_2_sknm",
+      "text": "战神的权能",
+      "sourceIcon": "sk_c2019_2",
+      "displaySha256": "5144411d59e04dcfb88d642f9ca918558a1ac264d58cc6da23c4f909576a0333"
+    },
+    "battle.skill.c2019.s3.description": {
+      "sourceId": "sk_c2019_3u",
+      "textId": "sk_c2019_3u_de",
+      "text": "降下神之审判攻击敌人。消灭时，使随机1名死亡的我军人员以30%的生命值复活，使速攻值提升100%后，获得1次<#FFFFFF>技能伤害无效</>。根据自身最大生命值等比提升伤害量。我军人员死亡时，使自身获得<#FFFFFF>战神</>效果，该技能冷却时间重置。",
+      "displaySha256": "f5773aff993ccad8e13068e35493cdf5e84605bc0eaaae96cb9a90fe792f71b0"
+    },
+    "battle.skill.c2019.s3.name": {
+      "sourceId": "sk_c2019_3u",
+      "textId": "sk_c2019_3u_sknm",
+      "text": "审判：灵魂调换",
+      "sourceIcon": "sk_c2019_3",
+      "displaySha256": "7795542e552eca5f1c538b813f2b57ee443e95aa59c75bb5fc5e7ce2b94b8852"
+    },
+    "battle.skill.c2019.s3.unawakened.description": {
+      "sourceId": "sk_c2019_3",
+      "textId": "sk_c2019_3_de",
+      "text": "降下神之审判攻击敌人。消灭时，使随机1名死亡的我军人员以15%的生命值复活，获得1次<#FFFFFF>技能伤害无效</>。根据自身最大生命值等比提升伤害量。我军人员死亡时，使自身获得<#FFFFFF>战神</>效果，该技能冷却时间重置。",
+      "displaySha256": "af73c8f74323ef0cd1412660ceed7233487afae6c84760ef01121d79235d2703"
+    },
+    "battle.skill.c2029.s1.description": {
+      "sourceId": "sk_c2029_1u",
+      "textId": "sk_c2029_1u_de",
+      "text": "用弹弓攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>攻击力降低</>效果。若目标处于弱化效果状态，则伤害量提升。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2029_1u.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "574a33590deb707e3d529e53787b938df534129580dad9064134b080ab9b3fa2"
+    },
+    "battle.skill.c2029.s1.name": {
+      "sourceId": "sk_c2029_1u",
+      "textId": "sk_c2029_1u_sknm",
+      "text": "发射弹弓",
+      "sourceIcon": "sk_c2029_1",
+      "displaySha256": "97e3363ffb65353b0769a522da7155ada81ded3cb73a783ca9ba550a9fe251c6"
+    },
+    "battle.skill.c2029.s1.unawakened.description": {
+      "sourceId": "sk_c2029_1",
+      "textId": "sk_c2029_1_de",
+      "text": "用弹弓攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>攻击力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2029_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "4a8331df6c55d3985d3004a8859337923ab7179219a3555ea74ceea40f27ce54"
+    },
+    "battle.skill.c2029.s2.description": {
+      "sourceId": "sk_c2029_2",
+      "textId": "sk_c2029_2_de",
+      "text": "发射麻痹弹攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。使去吧，罗库！的冷却时间减少1回合。回合结束时，使目标身上的<#FFFFFF>炸弹</>效果发生<#FFFFFF>激爆</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2029_2.sk_add_rate1",
+          "value": "0.8"
+        }
+      },
+      "displaySha256": "8babb4e8de4ca010eadd7ef8180955575ffe8cdfe3eec072465688b5a20269cd"
+    },
+    "battle.skill.c2029.s2.name": {
+      "sourceId": "sk_c2029_2",
+      "textId": "sk_c2029_2_sknm",
+      "text": "发射麻痹弹",
+      "sourceIcon": "sk_c2029_2",
+      "displaySha256": "ac8d7f7565eecaa8f4063c45f8b84ee20f07d55c264a1456146fd22a229d8a03"
+    },
+    "battle.skill.c2029.s3.burn.description": {
+      "sourceId": "sk_c2029_3s",
+      "textId": "sk_c2029_3s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c2029.s3.description": {
+      "sourceId": "sk_c2029_3",
+      "textId": "sk_c2029_3_de",
+      "text": "在罗库的帮助下攻击全体敌人，使强化效果减少1回合后，各有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成<#FFFFFF>速度降低</>、<#FFFFFF>炸弹</>效果。使自身获得1次<#FFFFFF>技能伤害无效</>。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c2029_3.sk_add_rate2",
+          "value": "0.85"
+        }
+      },
+      "displaySha256": "8dfd91f326607d50f4f3479c2e7edb23f1f4d370f8cbd1af043033ac898b921d"
+    },
+    "battle.skill.c2029.s3.name": {
+      "sourceId": "sk_c2029_3",
+      "textId": "sk_c2029_3_sknm",
+      "text": "去吧，罗库！",
+      "sourceIcon": "sk_c2029_3",
+      "displaySha256": "96d377f2fec3cbd1e814a8e51c226c737f6f30a8aaf9470c54c8b8f03af426c3"
+    },
+    "battle.skill.c2053.s1.burn.description": {
+      "sourceId": "sk_c2053_1s",
+      "textId": "sk_c2053_1s_de",
+      "text": "恢复量提升。",
+      "displaySha256": "b867c69a84689cf0634953bf64205d1bff4f525ea6d6a0d0947f186441664c98"
+    },
+    "battle.skill.c2053.s1.description": {
+      "sourceId": "sk_c2053_1",
+      "textId": "sk_c2053_1_de",
+      "text": "刮风攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果后，根据目标最大生命值使全体我军人员等比恢复生命值。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2053_1.sk_add_rate1",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "b3504c13b131dc4c8b3c1d21bd2ff0ec1dda0054ae404d89210f3fe9657b74e1"
+    },
+    "battle.skill.c2053.s1.name": {
+      "sourceId": "sk_c2053_1",
+      "textId": "sk_c2053_1_sknm",
+      "text": "沙漠之风",
+      "sourceIcon": "sk_c2053_1",
+      "displaySha256": "7aecaaf24cff2c56d7fd842dd6e3533e453973f7b5f881eae202b9e88429d699"
+    },
+    "battle.skill.c2053.s2.description": {
+      "sourceId": "sk_c2053_2",
+      "textId": "sk_c2053_2_de",
+      "text": "受到攻击时，获得<#FF9900>{per_s(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。\\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\\n沙漠暴风：对全体敌人造成<#FFFFFF>防护罩转换</>效果后，使速攻值降低20%。使自身速攻值提升20%。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2053_2.cs_refer",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "95ba861face3ab530c3bcc4e159a880a05c6bd838a21bb8262f15a973333b4be"
+    },
+    "battle.skill.c2053.s2.name": {
+      "sourceId": "sk_c2053_2",
+      "textId": "sk_c2053_2_sknm",
+      "text": "沙漠循环",
+      "sourceIcon": "pa_c2053_2",
+      "displaySha256": "5e0103be416580681ca1543f0e9cc8c1dce2e21e19fbed9f341e7b1cf3f5470d"
+    },
+    "battle.skill.c2053.s3.description": {
+      "sourceId": "sk_c2053_3u",
+      "textId": "sk_c2053_3u_de",
+      "text": "芭丝特发出咆哮，解除全体我军人员的所有弱化效果后，使其在2回合内获得<#FFFFFF>免疫</>效果，使速攻值提升<#FF9900>{per(sk_eff_value4)}%</>。",
+      "parameters": {
+        "sk_eff_value4": {
+          "sourceField": "sk_c2053_3u.sk_eff_value4",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "5c4e21b4feebffbff402485c0126680437e287c0e69e2f363ef554e55329df69"
+    },
+    "battle.skill.c2053.s3.name": {
+      "sourceId": "sk_c2053_3u",
+      "textId": "sk_c2053_3u_sknm",
+      "text": "芭丝特的咆哮",
+      "sourceIcon": "sk_c2053_3",
+      "displaySha256": "60fa30d573473f8fc4e292c1045790ad5fc20c8903ba48dc58a03199cc916cf6"
+    },
+    "battle.skill.c2053.s3.unawakened.description": {
+      "sourceId": "sk_c2053_3",
+      "textId": "sk_c2053_3_de",
+      "text": "芭丝特发出咆哮，解除全体我军人员的所有弱化效果后，使速攻值提升<#FF9900>{per(sk_eff_value4)}%</>。",
+      "parameters": {
+        "sk_eff_value4": {
+          "sourceField": "sk_c2053_3.sk_eff_value4",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "23b260c59335e22f506965d37b1b07163767e07bf06d02544b8d39fb2f6d715a"
+    },
+    "battle.skill.c2053.s5.description": {
+      "sourceId": "sk_c2053_2",
+      "textId": "sk_c2053_2_de",
+      "text": "受到攻击时，获得<#FF9900>{per_s(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。\\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\\n沙漠暴风：对全体敌人造成<#FFFFFF>防护罩转换</>效果后，使速攻值降低20%。使自身速攻值提升20%。",
+      "sourceAliasReason": "Hidden owner description",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2053_2.cs_refer",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "95ba861face3ab530c3bcc4e159a880a05c6bd838a21bb8262f15a973333b4be"
+    },
+    "battle.skill.c2053.s5.name": {
+      "sourceId": "sk_c2053_5",
+      "textId": "sk_c2053_2_sknm",
+      "text": "沙漠循环",
+      "sourceAliasReason": "Selected name absent, actual base/public passive name",
+      "sourceIcon": "sk_c2053_2",
+      "displaySha256": "5e0103be416580681ca1543f0e9cc8c1dce2e21e19fbed9f341e7b1cf3f5470d"
+    },
+    "battle.skill.c2053.s7.description": {
+      "sourceId": "sk_c2053_2",
+      "textId": "sk_c2053_2_de",
+      "text": "受到攻击时，获得<#FF9900>{per_s(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。\\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\\n沙漠暴风：对全体敌人造成<#FFFFFF>防护罩转换</>效果后，使速攻值降低20%。使自身速攻值提升20%。",
+      "sourceAliasReason": "Hidden owner description",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2053_2.cs_refer",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "95ba861face3ab530c3bcc4e159a880a05c6bd838a21bb8262f15a973333b4be"
+    },
+    "battle.skill.c2053.s7.name": {
+      "sourceId": "sk_c2053_7",
+      "textId": "sk_c2053_7_sknm",
+      "text": "沙漠暴风",
+      "sourceIcon": "sk_c2053_2",
+      "displaySha256": "71e81318404ef7c201a5f9f0d08ea6cf0c5603fc1a3f2cb82cc4eebfcd5b4ad3"
+    },
+    "battle.skill.c3091.s1.burn.description": {
+      "sourceId": "sk_c3091_1s",
+      "textId": "sk_c3091_1s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c3091.s1.description": {
+      "sourceId": "sk_c3091_1",
+      "textId": "sk_c3091_1_de",
+      "text": "用膝盖攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>命中降低</>。根据自身速度等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c3091_1.sk_add_rate1",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "24545813ee3b47c8a9fbb770b692397e6d6a8678a5e0e211dde885c067dc06a2"
+    },
+    "battle.skill.c3091.s1.name": {
+      "sourceId": "sk_c3091_1",
+      "textId": "sk_c3091_1_sknm",
+      "text": "膝击",
+      "sourceIcon": "sk_c3091_1",
+      "displaySha256": "f2339dda81604dbb7cb4029182d13e274c17d869d8986a691e45dbdb71eef968"
+    },
+    "battle.skill.c3091.s2.description": {
+      "sourceId": "sk_c3091_2",
+      "textId": "sk_c3091_2_de",
+      "text": "释放风压攻击敌人，消灭时，额外使用1次风压飞扬。根据自身速度等比提升伤害量。",
+      "displaySha256": "21aa5e75aa8c686bc44ae0b6fb6803a37d193e3a96fff3e76423dab8747db4dc"
+    },
+    "battle.skill.c3091.s2.name": {
+      "sourceId": "sk_c3091_2",
+      "textId": "sk_c3091_2_sknm",
+      "text": "风压飞扬",
+      "sourceIcon": "sk_c3091_2",
+      "displaySha256": "9e36ed7f29bce251763f4c7a73928d6dfaa7c515ffa3a128548b6868f66e1f19"
+    },
+    "battle.skill.c3091.s3.description": {
+      "sourceId": "sk_c3091_3u",
+      "textId": "sk_c3091_3u_de",
+      "text": "释放气体使全体我军人员在2回合内<#FFFFFF>攻击力提升</>，使自己在2回合内<#FFFFFF>速度提升</>。",
+      "displaySha256": "f2c0aa4185d32d705a6086d016ed1dff48e3730669bf20c91160362adccbda6b"
+    },
+    "battle.skill.c3091.s3.name": {
+      "sourceId": "sk_c3091_3u",
+      "textId": "sk_c3091_3u_sknm",
+      "text": "不屈的意志",
+      "sourceIcon": "sk_c3091_3",
+      "displaySha256": "a1ff83a839b5da33ab52ec6dcde51b9896724a4ab1addff5fb3e3f632f152121"
+    },
+    "battle.skill.c3091.s3.unawakened.description": {
+      "sourceId": "sk_c3091_3",
+      "textId": "sk_c3091_3_de",
+      "text": "释放气体使全体我军人员在2回合内<#FFFFFF>攻击力提升</>。",
+      "displaySha256": "c9c098e4ea1806be665af57ac3cee9b688ef6e9af2762c1252fe019915fda224"
+    },
+    "battle.skill.c3091.s4.description": {
+      "sourceId": "sk_c3091_2",
+      "textId": "sk_c3091_2_de",
+      "text": "释放风压攻击敌人，消灭时，额外使用1次风压飞扬。根据自身速度等比提升伤害量。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "21aa5e75aa8c686bc44ae0b6fb6803a37d193e3a96fff3e76423dab8747db4dc"
+    },
+    "battle.skill.c3091.s4.name": {
+      "sourceId": "sk_c3091_4",
+      "textId": "sk_c3091_4_sknm",
+      "text": "风压飞扬",
+      "sourceIcon": "sk_c3091_3",
+      "displaySha256": "9e36ed7f29bce251763f4c7a73928d6dfaa7c515ffa3a128548b6868f66e1f19"
+    },
+    "battle.skill.c3092.s1.description": {
+      "sourceId": "sk_c3092_1",
+      "textId": "sk_c3092_1_de",
+      "text": "用无懈可击的拳头攻击敌人后，使自身速攻值提升20%。",
+      "displaySha256": "9d39e10a40e3b7680756f1ad7f372d440fa29c5afeaf20a95ce63eb462635fd0"
+    },
+    "battle.skill.c3092.s1.name": {
+      "sourceId": "sk_c3092_1",
+      "textId": "sk_c3092_1_sknm",
+      "text": "真软弱",
+      "sourceIcon": "sk_c3092_1",
+      "displaySha256": "4f1b04e8c709d4df9d91802e7e4900e353db6817957297e19f332202317bff61"
+    },
+    "battle.skill.c3092.s2.description": {
+      "sourceId": "sk_c3092_2",
+      "textId": "sk_c3092_2_de",
+      "text": "暴击率提升<#FF9900>{per(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c3092_2.cs_refer",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "cc1ccba7c2182eb66646bc8851e0d362249a4b91e860a95c8af7405c5563fd23"
+    },
+    "battle.skill.c3092.s2.name": {
+      "sourceId": "sk_c3092_2",
+      "textId": "sk_c3092_2_sknm",
+      "text": "看穿弱点",
+      "sourceIcon": "sk_c3092_2",
+      "displaySha256": "9f84f09486da64aa05b99e10a7f63f82acc2e9905af1b2f71503ef778f82b689"
+    },
+    "battle.skill.c3092.s3.burn.description": {
+      "sourceId": "sk_c3092_3us",
+      "textId": "sk_c3092_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3092.s3.description": {
+      "sourceId": "sk_c3092_3u",
+      "textId": "sk_c3092_3u_de",
+      "text": "用重如风暴的一击攻击全体敌人，使速攻值降低20%后，使自身在2回合内获得<#FFFFFF>攻击力提升</>效果。根据目标损失的生命值等比提升伤害量。消灭时冷却时间重置。",
+      "displaySha256": "8e8bda1c4a07c27f28256705fc61b17346e8f13b9c55ba934c7704801f7efcc3"
+    },
+    "battle.skill.c3092.s3.name": {
+      "sourceId": "sk_c3092_3u",
+      "textId": "sk_c3092_3u_sknm",
+      "text": "发现破绽！",
+      "sourceIcon": "sk_c3092_3",
+      "displaySha256": "7c3509655775f321f09395ce4e1fa7253d1c3e50a1466327eeeef16c5055def6"
+    },
+    "battle.skill.c3092.s3.unawakened.description": {
+      "sourceId": "sk_c3092_3",
+      "textId": "sk_c3092_3_de",
+      "text": "用凝聚沉重暴风的一击攻击全体敌人，造成速攻值降低20%后，使自身在2回合内<#FFFFFF>攻击力提升</>。根据目标损失的生命值等比提升伤害量。",
+      "displaySha256": "78b503a5a2db873468c55be711647157a1525e3ed0158a1aa21fbdea80a35a2f"
+    },
+    "battle.skill.c4001.s1.description": {
+      "sourceId": "sk_c4001_1",
+      "textId": "sk_c4001_1_de",
+      "text": "赶尽杀绝地向下挥刀攻击敌人，并各有<#FF9900>{per(sk_add_rate1)}%</>的几率解除2次强化效果，每次1个。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c4001_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "fe1a6379a4e08abd248f7c31ae22f3f5cecce636c87dd871a563b3a7b283b535"
+    },
+    "battle.skill.c4001.s1.name": {
+      "sourceId": "sk_c4001_1",
+      "textId": "sk_c4001_1_sknm",
+      "text": "强击",
+      "sourceIcon": "sk_c4001_1",
+      "displaySha256": "9a2c48a4ced9f2a0fda0030a7a3bccdfad03bc2a108d9cbb63ab216664431496"
+    },
+    "battle.skill.c4001.s2.description": {
+      "sourceId": "sk_c4001_2",
+      "textId": "sk_c4001_2_de",
+      "text": "单次所受伤害量上限为最大生命值的<#FF9900>{per(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c4001_2.cs_refer",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "4eeb94bb7ba8114f8b6040717d5f6f374bda2da4aa14bec3bc1c0315244e891d"
+    },
+    "battle.skill.c4001.s2.name": {
+      "sourceId": "sk_c4001_2",
+      "textId": "sk_c4001_2_sknm",
+      "text": "屠杀部队的装备",
+      "sourceIcon": "sk_c4001_2",
+      "displaySha256": "785a03dec1e4ad216aa314a47d051b73aee1b22b842d4d743da19ce67981e24a"
+    },
+    "battle.skill.c4001.s3.burn.description": {
+      "sourceId": "sk_c4001_3us",
+      "textId": "sk_c4001_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c4001.s3.description": {
+      "sourceId": "sk_c4001_3u",
+      "textId": "sk_c4001_3u_de",
+      "text": "以神之名攻击敌人，若目标处于强化效果状态，则有<#FF9900>{per(sk_add_rate2)}%</>的几率使用强击。根据自身损失的生命值等比提升伤害量，将部分伤害量作为生命值恢复。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c4001_3u.sk_add_rate2",
+          "value": "0.5"
+        }
+      },
+      "displaySha256": "8b0993b1e74eb07a36a78b776e486403557d3be1e6b0ac9fee86b27e3823c15a"
+    },
+    "battle.skill.c4001.s3.name": {
+      "sourceId": "sk_c4001_3u",
+      "textId": "sk_c4001_3u_sknm",
+      "text": "说教",
+      "sourceIcon": "sk_c4001_3",
+      "displaySha256": "b3c53befe6185225fb7d66ecdfb784c7b9c58128d3c958b7a1ef973cc3d5957d"
+    },
+    "battle.skill.c4001.s3.unawakened.description": {
+      "sourceId": "sk_c4001_3",
+      "textId": "sk_c4001_3_de",
+      "text": "以神之名攻击敌人，根据自身损失的生命值等比提升伤害量，将部分伤害量作为生命值恢复。",
+      "displaySha256": "69b50f8c56942aec51a2173946bf14431065056f41eeaa22efeeb4931490a008"
+    },
+    "battle.skill.c4001.s6.description": {
+      "sourceId": "sk_c4001_6",
+      "textId": "sk_c4001_1_de",
+      "text": "赶尽杀绝地向下挥刀攻击敌人，并各有<#FF9900>{per(sk_add_rate1)}%</>的几率解除2次强化效果，每次1个。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c4001_6.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "fe1a6379a4e08abd248f7c31ae22f3f5cecce636c87dd871a563b3a7b283b535"
+    },
+    "battle.skill.c4001.s6.name": {
+      "sourceId": "sk_c4001_6",
+      "textId": "sk_c4001_1_sknm",
+      "text": "强击",
+      "sourceIcon": "sk_c4001_1",
+      "displaySha256": "9a2c48a4ced9f2a0fda0030a7a3bccdfad03bc2a108d9cbb63ab216664431496"
+    },
+    "battle.skill.c4051.s1.description": {
+      "sourceId": "sk_c4051_1",
+      "textId": "sk_c4051_1_de",
+      "text": "用手杖攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>烧伤</>效果后，回合结束时，使目标附带的<#FFFFFF>烧伤</>效果发生<#FFFFFF>激爆</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c4051_1.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "d61aec70e375b8a81a9f90d138f99231cdfab97ca7fb72712fb896c78dc2eed8"
+    },
+    "battle.skill.c4051.s1.name": {
+      "sourceId": "sk_c4051_1",
+      "textId": "sk_c4051_1_sknm",
+      "text": "挥击",
+      "sourceIcon": "sk_c4051_1",
+      "displaySha256": "3425ff362ef2d2aa7e2675093ff2c349a6c15cee23a754cc9a2e38513eb384e8"
+    },
+    "battle.skill.c4051.s2.description": {
+      "sourceId": "sk_c4051_2",
+      "textId": "sk_c4051_2_de",
+      "text": "受到攻击后，在1回合内获得<#FFFFFF>攻击力提升</>效果、根据攻击力获得等比强度的<#FFFFFF>防护罩</>，对攻击者在1回合内造成<#FFFFFF>烧伤</>效果。",
+      "displaySha256": "78d90e1aae2f270df843ed155446f39bcafe02e68ccd10ece16a52f548f2605d"
+    },
+    "battle.skill.c4051.s2.name": {
+      "sourceId": "sk_c4051_2",
+      "textId": "sk_c4051_2_sknm",
+      "text": "火花防护罩",
+      "sourceIcon": "sk_c4051_2",
+      "displaySha256": "9e75b3b69a638c2725520f67189e3bf9d28a8c1a32143e418de788bdd407f794"
+    },
+    "battle.skill.c4051.s3.burn.description": {
+      "sourceId": "sk_c4051_3us",
+      "textId": "sk_c4051_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c4051.s3.description": {
+      "sourceId": "sk_c4051_3u",
+      "textId": "sk_c4051_3u_de",
+      "text": "喷发强力火焰攻击全体敌人，解除2个强化效果后，各有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成2个<#FFFFFF>烧伤</>效果。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c4051_3u.sk_add_rate2",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "93bf3000eb50f0205bb317e48cfdeed92b7d1580561b99a7fa7dde4df831de07"
+    },
+    "battle.skill.c4051.s3.name": {
+      "sourceId": "sk_c4051_3u",
+      "textId": "sk_c4051_3_sknm",
+      "text": "火焰喷发",
+      "sourceIcon": "sk_c4051_3",
+      "displaySha256": "fe8be98319b45bd72623d6a43171542abd4f2ca38252d53999a032b1e3e5ba67"
+    },
+    "battle.skill.c4051.s3.unawakened.description": {
+      "sourceId": "sk_c4051_3",
+      "textId": "sk_c4051_3_de",
+      "text": "喷发强力火焰攻击全体敌人，解除2个强化效果后，各有<#FF9900>{per(sk_add_rate2)}%</>的几率在1回合内造成2个<#FFFFFF>烧伤</>效果。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c4051_3.sk_add_rate2",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "1619b021146323f16db0946461f42a7611a50a085b346c0545d3a9ec3427f014"
+    },
+    "battle.skill.c4051.s6.description": {
+      "sourceId": "sk_c4051_2",
+      "textId": "sk_c4051_2_de",
+      "text": "受到攻击后，在1回合内获得<#FFFFFF>攻击力提升</>效果、根据攻击力获得等比强度的<#FFFFFF>防护罩</>，对攻击者在1回合内造成<#FFFFFF>烧伤</>效果。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "78d90e1aae2f270df843ed155446f39bcafe02e68ccd10ece16a52f548f2605d"
+    },
+    "battle.skill.c4051.s6.name": {
+      "sourceId": "sk_c4051_6",
+      "textId": "sk_c4051_2_sknm",
+      "text": "火花防护罩",
+      "sourceAliasReason": "Selected name absent, actual base/public passive name",
+      "sourceIcon": "sk_c4051_3",
+      "displaySha256": "9e75b3b69a638c2725520f67189e3bf9d28a8c1a32143e418de788bdd407f794"
+    },
+    "battle.skill.c5071.s1.description": {
+      "sourceId": "sk_c5071_1u",
+      "textId": "sk_c5071_1u_de",
+      "text": "用扇子进行攻击，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>标靶</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c5071_1u.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "1f75390090b970ba1a3e40065a159a53f45bcbb5380101238412fe7f02adf889"
+    },
+    "battle.skill.c5071.s1.name": {
+      "sourceId": "sk_c5071_1u",
+      "textId": "sk_c5071_1u_sknm",
+      "text": "小心！",
+      "sourceIcon": "sk_c5071_1",
+      "displaySha256": "db69e6e46383694ed5ddd68f9aa9a2491a13f8b2d5cfddcfa6f5b05924c31eed"
+    },
+    "battle.skill.c5071.s1.unawakened.description": {
+      "sourceId": "sk_c5071_1",
+      "textId": "sk_c5071_1_de",
+      "text": "用扇子进行攻击，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>标靶</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c5071_1.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "b7dc229a97fa1ccbd564d58ab74629a29ddec14892ba316f3a5d3192452ba707"
+    },
+    "battle.skill.c5071.s2.description": {
+      "sourceId": "sk_c5071_2",
+      "textId": "sk_c5071_2_de",
+      "text": "受到攻击时，每有一个存活的我军人员，获得10%的<#FFFFFF>伤害降低</>效果。\\n我军之中有人受到攻击时，获得专注力1点，若专注力达到5点，则使用你，没有魅力。\\n你，没有魅力（<#FF9900>消耗专注力5点</>）：用扇子攻击全体敌人，有75%的几率在2回合内造成<#FFFFFF>防御力降低</>效果。",
+      "displaySha256": "5df2634d3e105bc6b03b9ca9a7bc46c759cdfa4fb7cc29bef1c26a253c02c03e"
+    },
+    "battle.skill.c5071.s2.name": {
+      "sourceId": "sk_c5071_2",
+      "textId": "sk_c5071_2_sknm",
+      "text": "跟朋友一起来的",
+      "sourceIcon": "sk_c5071_2",
+      "displaySha256": "7a8e50a011a047e829cb10246e1c2286310468acde9718aebe74978bde73eb19"
+    },
+    "battle.skill.c5071.s3.burn.description": {
+      "sourceId": "sk_c5071_3s",
+      "textId": "sk_c5071_3s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c5071.s3.description": {
+      "sourceId": "sk_c5071_3",
+      "textId": "sk_c5071_3_de",
+      "text": "用浪花攻击全体敌人，解除所有强化效果后，各有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成<#FFFFFF>无法强化</>效果、<#FFFFFF>无法恢复</>效果。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c5071_3.sk_add_rate2",
+          "value": "0.85"
+        }
+      },
+      "displaySha256": "c0560006f42ce5280e5afc94dab992b0e96ca1e9b2d0520fe7da631cb411b7e2"
+    },
+    "battle.skill.c5071.s3.name": {
+      "sourceId": "sk_c5071_3",
+      "textId": "sk_c5071_3_sknm",
+      "text": "我警告过你了吧？",
+      "sourceIcon": "sk_c5071_3",
+      "displaySha256": "8f70bda2208c66571f77cec755db9cf2c4d074cc320b38aefed47911d62e095b"
+    },
+    "battle.skill.c5071.s6.description": {
+      "sourceId": "sk_c5071_6",
+      "textId": "sk_c5071_2_de",
+      "text": "受到攻击时，每有一个存活的我军人员，获得10%的<#FFFFFF>伤害降低</>效果。\\n我军之中有人受到攻击时，获得专注力1点，若专注力达到5点，则使用你，没有魅力。\\n你，没有魅力（<#FF9900>消耗专注力5点</>）：用扇子攻击全体敌人，有75%的几率在2回合内造成<#FFFFFF>防御力降低</>效果。",
+      "displaySha256": "5df2634d3e105bc6b03b9ca9a7bc46c759cdfa4fb7cc29bef1c26a253c02c03e"
+    },
+    "battle.skill.c5071.s6.name": {
+      "sourceId": "sk_c5071_6",
+      "textId": "sk_c5071_6_sknm",
+      "text": "你，没有魅力",
+      "sourceIcon": "sk_c5071_2",
+      "displaySha256": "bd0d5a557b964a6b85e38477082ccb58882939e7b670299bf53253ea897dd872"
+    },
+    "battle.status.wargod.description": {
+      "sourceId": "pa_c2019_8_1",
+      "textId": "stic_wargod_de",
+      "text": "审判：灵魂调换的防御力穿透量提升50%。效果发生后解除。",
+      "displaySha256": "32d101b02e5b58301da08ec848f9166edf15715842cf57d86283e06fd7cd13fb"
+    },
+    "battle.status.wargod.name": {
+      "sourceId": "pa_c2019_8_1",
+      "textId": "stic_wargod_skeffnm",
+      "text": "战神（固有效果）",
+      "displaySha256": "fc067f84b8998b5d06c391f333336d9660ca9e9a80427175fbf16ff0de341e82"
     }
   }
 }

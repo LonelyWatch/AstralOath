@@ -1,0 +1,20 @@
+
+lilias_skeff_move4.sct
+size: 832,330
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+lilias/move_obk_4_1
+  rotate: false
+  xy: 418, 2
+  size: 412, 326
+  orig: 412, 326
+  offset: 0, 0
+  index: -1
+lilias/move_obk_4_2
+  rotate: false
+  xy: 2, 2
+  size: 414, 326
+  orig: 414, 326
+  offset: 0, 0
+  index: -1

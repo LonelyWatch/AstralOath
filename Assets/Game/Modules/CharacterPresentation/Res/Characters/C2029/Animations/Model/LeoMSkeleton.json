@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/leo_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/leo_m.atlas",
+  "pages": [
+    {
+      "name": "leo_m.sct",
+      "address": "characterlab/source/model/leo_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,278 @@
+{
+  "timeline": {
+    "default": {
+      "b_idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "id": "br",
+              "source": "staff_fire_c_b_idle_loop",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "b_idle_ready": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "ready",
+              "source": "staff_fire_c_b_idle",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "attacked_damage": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "flying_damage": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "groggy": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "run": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "attacked": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "rise": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "knock_down": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "camping": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "appear": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "flying": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      },
+      "down": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "br"
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "ready"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,972 @@
+
+lilias_skeff_sk1_target_f.sct
+size: 875,905
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk4_2_1
+  rotate: false
+  xy: 280, 529
+  size: 124, 84
+  orig: 124, 84
+  offset: 0, 0
+  index: -1
+add_sk4_2_2
+  rotate: false
+  xy: 756, 2
+  size: 117, 80
+  orig: 117, 80
+  offset: 0, 0
+  index: -1
+add_sk4_3_1
+  rotate: false
+  xy: 548, 760
+  size: 71, 95
+  orig: 71, 95
+  offset: 0, 0
+  index: -1
+add_sk4_3_2
+  rotate: false
+  xy: 778, 709
+  size: 58, 34
+  orig: 58, 34
+  offset: 0, 0
+  index: -1
+add_sk4_4_1
+  rotate: false
+  xy: 664, 671
+  size: 55, 54
+  orig: 55, 54
+  offset: 0, 0
+  index: -1
+bibian/dust_ground_04
+  rotate: true
+  xy: 280, 239
+  size: 288, 128
+  orig: 288, 128
+  offset: 0, 0
+  index: -1
+bibian/dust_ground_08
+  rotate: true
+  xy: 511, 210
+  size: 323, 51
+  orig: 323, 51
+  offset: 0, 0
+  index: -1
+bibian/dust_ground_11
+  rotate: false
+  xy: 95, 710
+  size: 229, 54
+  orig: 229, 54
+  offset: 0, 0
+  index: -1
+bibian/dust_ground_21
+  rotate: true
+  xy: 329, 710
+  size: 163, 33
+  orig: 163, 33
+  offset: 0, 0
+  index: -1
+bibian/tornado_pillar_center_12
+  rotate: false
+  xy: 105, 766
+  size: 182, 75
+  orig: 182, 75
+  offset: 0, 0
+  index: -1
+bibian/tornado_pillar_center_20
+  rotate: true
+  xy: 623, 39
+  size: 168, 64
+  orig: 168, 64
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_3
+  rotate: false
+  xy: 556, 672
+  size: 74, 86
+  orig: 74, 86
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_4
+  rotate: false
+  xy: 756, 84
+  size: 95, 88
+  orig: 95, 88
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_5
+  rotate: true
+  xy: 2, 847
+  size: 56, 87
+  orig: 56, 87
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_6
+  rotate: false
+  xy: 204, 853
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_7
+  rotate: true
+  xy: 691, 749
+  size: 57, 45
+  orig: 57, 45
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_9
+  rotate: false
+  xy: 802, 451
+  size: 61, 51
+  orig: 61, 51
+  offset: 0, 0
+  index: -1
+energy/line
+  rotate: true
+  xy: 209, 239
+  size: 400, 29
+  orig: 400, 29
+  offset: 0, 0
+  index: -1
+energy_blast_beam_04
+  rotate: true
+  xy: 410, 239
+  size: 356, 49
+  orig: 356, 49
+  offset: 0, 0
+  index: -1
+energy_blast_beam_05
+  rotate: false
+  xy: 2, 39
+  size: 448, 198
+  orig: 448, 198
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 452, 39
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_01
+  rotate: true
+  xy: 461, 210
+  size: 344, 48
+  orig: 344, 48
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_02
+  rotate: true
+  xy: 564, 210
+  size: 325, 36
+  orig: 325, 36
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_03
+  rotate: true
+  xy: 433, 664
+  size: 134, 13
+  orig: 134, 13
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_04
+  rotate: true
+  xy: 868, 545
+  size: 55, 5
+  orig: 55, 5
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_05
+  rotate: true
+  xy: 556, 537
+  size: 133, 12
+  orig: 133, 12
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_06
+  rotate: true
+  xy: 696, 208
+  size: 289, 25
+  orig: 289, 25
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_07
+  rotate: false
+  xy: 548, 857
+  size: 71, 11
+  orig: 71, 11
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_08
+  rotate: true
+  xy: 364, 710
+  size: 153, 11
+  orig: 153, 11
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_09
+  rotate: false
+  xy: 635, 839
+  size: 69, 10
+  orig: 69, 10
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_10
+  rotate: true
+  xy: 692, 508
+  size: 96, 21
+  orig: 96, 21
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_11
+  rotate: false
+  xy: 664, 727
+  size: 75, 20
+  orig: 75, 20
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_1_12
+  rotate: false
+  xy: 715, 590
+  size: 84, 18
+  orig: 84, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_01
+  rotate: false
+  xy: 209, 649
+  size: 226, 13
+  orig: 226, 13
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_02
+  rotate: true
+  xy: 853, 84
+  size: 200, 20
+  orig: 200, 20
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_03
+  rotate: true
+  xy: 377, 684
+  size: 169, 18
+  orig: 169, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_04
+  rotate: true
+  xy: 51, 239
+  size: 536, 23
+  orig: 536, 23
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_05
+  rotate: true
+  xy: 602, 210
+  size: 323, 22
+  orig: 323, 22
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_06
+  rotate: false
+  xy: 131, 684
+  size: 235, 24
+  orig: 235, 24
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_07
+  rotate: true
+  xy: 668, 209
+  size: 297, 26
+  orig: 297, 26
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_2_08
+  rotate: true
+  xy: 2, 239
+  size: 606, 7
+  orig: 606, 7
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_01
+  rotate: false
+  xy: 436, 870
+  size: 102, 24
+  orig: 102, 24
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_02
+  rotate: true
+  xy: 811, 174
+  size: 130, 40
+  orig: 130, 40
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_03
+  rotate: true
+  xy: 802, 835
+  size: 61, 13
+  orig: 61, 13
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_04
+  rotate: false
+  xy: 329, 875
+  size: 105, 28
+  orig: 105, 28
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_1_1
+  rotate: false
+  xy: 803, 545
+  size: 63, 50
+  orig: 63, 50
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_1_2
+  rotate: false
+  xy: 736, 610
+  size: 63, 43
+  orig: 63, 43
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_2_1
+  rotate: false
+  xy: 736, 655
+  size: 63, 18
+  orig: 63, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_2_2
+  rotate: false
+  xy: 824, 825
+  size: 44, 17
+  orig: 44, 17
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_3_1
+  rotate: false
+  xy: 31, 789
+  size: 52, 17
+  orig: 52, 17
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_3_2
+  rotate: false
+  xy: 817, 886
+  size: 39, 17
+  orig: 39, 17
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_4_1
+  rotate: false
+  xy: 660, 649
+  size: 74, 20
+  orig: 74, 20
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_4_2
+  rotate: false
+  xy: 801, 597
+  size: 65, 22
+  orig: 65, 22
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_4_3
+  rotate: false
+  xy: 824, 803
+  size: 41, 20
+  orig: 41, 20
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_5_1
+  rotate: true
+  xy: 542, 535
+  size: 137, 12
+  orig: 137, 12
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_5_2
+  rotate: true
+  xy: 610, 535
+  size: 119, 15
+  orig: 119, 15
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_3_5_3
+  rotate: false
+  xy: 766, 824
+  size: 56, 9
+  orig: 56, 9
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_01
+  rotate: true
+  xy: 131, 239
+  size: 420, 38
+  orig: 420, 38
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_02
+  rotate: true
+  xy: 95, 239
+  size: 448, 34
+  orig: 448, 34
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_03
+  rotate: true
+  xy: 171, 239
+  size: 420, 36
+  orig: 420, 36
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_04
+  rotate: true
+  xy: 240, 239
+  size: 391, 38
+  orig: 391, 38
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_05
+  rotate: true
+  xy: 626, 209
+  size: 299, 40
+  orig: 299, 40
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_1_1
+  rotate: false
+  xy: 801, 621
+  size: 71, 37
+  orig: 71, 37
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_1_2
+  rotate: true
+  xy: 635, 750
+  size: 87, 54
+  orig: 87, 54
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_1_3
+  rotate: true
+  xy: 448, 658
+  size: 100, 66
+  orig: 100, 66
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_2_1
+  rotate: true
+  xy: 382, 664
+  size: 16, 13
+  orig: 16, 13
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_2_2
+  rotate: false
+  xy: 784, 440
+  size: 16, 21
+  orig: 16, 21
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_2_3
+  rotate: true
+  xy: 368, 684
+  size: 24, 7
+  orig: 24, 7
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_3_1
+  rotate: false
+  xy: 802, 504
+  size: 71, 39
+  orig: 71, 39
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_3_2
+  rotate: false
+  xy: 621, 851
+  size: 49, 52
+  orig: 49, 52
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_3_3
+  rotate: true
+  xy: 436, 896
+  size: 7, 36
+  orig: 7, 36
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_4_1
+  rotate: true
+  xy: 731, 474
+  size: 70, 69
+  orig: 70, 69
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_4_2
+  rotate: false
+  xy: 397, 800
+  size: 49, 66
+  orig: 49, 66
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_4_3
+  rotate: false
+  xy: 771, 783
+  size: 51, 39
+  orig: 51, 39
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_5_1
+  rotate: false
+  xy: 540, 870
+  size: 38, 33
+  orig: 38, 33
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_5_2
+  rotate: false
+  xy: 580, 870
+  size: 39, 28
+  orig: 39, 28
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_4_5_3
+  rotate: false
+  xy: 95, 689
+  size: 31, 14
+  orig: 31, 14
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_01
+  rotate: true
+  xy: 31, 239
+  size: 548, 18
+  orig: 548, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_02
+  rotate: true
+  xy: 11, 239
+  size: 567, 18
+  orig: 567, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_03
+  rotate: true
+  xy: 76, 239
+  size: 513, 17
+  orig: 513, 17
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_04
+  rotate: false
+  xy: 131, 664
+  size: 249, 18
+  orig: 249, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_05
+  rotate: true
+  xy: 516, 535
+  size: 142, 24
+  orig: 142, 24
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_06
+  rotate: true
+  xy: 397, 664
+  size: 134, 34
+  orig: 134, 34
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_5_07
+  rotate: true
+  xy: 289, 766
+  size: 137, 38
+  orig: 137, 38
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_1_1
+  rotate: false
+  xy: 778, 685
+  size: 78, 22
+  orig: 78, 22
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_1_2
+  rotate: false
+  xy: 570, 656
+  size: 88, 14
+  orig: 88, 14
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_1_3
+  rotate: true
+  xy: 621, 760
+  size: 89, 12
+  orig: 89, 12
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_1_4
+  rotate: false
+  xy: 627, 644
+  size: 40, 3
+  orig: 40, 3
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_2_1
+  rotate: true
+  xy: 570, 537
+  size: 109, 29
+  orig: 109, 29
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_2_2
+  rotate: true
+  xy: 663, 510
+  size: 109, 27
+  orig: 109, 27
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_2_3
+  rotate: true
+  xy: 715, 499
+  size: 88, 14
+  orig: 88, 14
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_3_1
+  rotate: false
+  xy: 801, 660
+  size: 64, 23
+  orig: 64, 23
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_3_2
+  rotate: false
+  xy: 817, 866
+  size: 42, 18
+  orig: 42, 18
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_left_base
+  rotate: true
+  xy: 784, 174
+  size: 264, 25
+  orig: 264, 25
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line
+  rotate: false
+  xy: 2, 2
+  size: 733, 35
+  orig: 733, 35
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_01
+  rotate: false
+  xy: 691, 808
+  size: 43, 27
+  orig: 43, 27
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_02
+  rotate: false
+  xy: 817, 844
+  size: 42, 20
+  orig: 42, 20
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_03
+  rotate: true
+  xy: 452, 210
+  size: 27, 7
+  orig: 27, 7
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_04
+  rotate: true
+  xy: 663, 621
+  size: 21, 9
+  orig: 21, 9
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_05
+  rotate: true
+  xy: 689, 39
+  size: 167, 31
+  orig: 167, 31
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_06
+  rotate: false
+  xy: 741, 727
+  size: 28, 14
+  orig: 28, 14
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_07
+  rotate: true
+  xy: 738, 749
+  size: 57, 31
+  orig: 57, 31
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_line_08
+  rotate: false
+  xy: 240, 632
+  size: 29, 15
+  orig: 29, 15
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_1_1
+  rotate: true
+  xy: 838, 709
+  size: 42, 32
+  orig: 42, 32
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_1_2
+  rotate: false
+  xy: 692, 610
+  size: 42, 37
+  orig: 42, 37
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_2_1
+  rotate: false
+  xy: 448, 760
+  size: 88, 53
+  orig: 88, 53
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_2_2
+  rotate: true
+  xy: 461, 556
+  size: 100, 53
+  orig: 100, 53
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_2_3
+  rotate: true
+  xy: 632, 672
+  size: 76, 30
+  orig: 76, 30
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_3_1
+  rotate: false
+  xy: 731, 546
+  size: 70, 42
+  orig: 70, 42
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_3_2
+  rotate: true
+  xy: 736, 851
+  size: 51, 20
+  orig: 51, 20
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_3_3
+  rotate: true
+  xy: 758, 851
+  size: 51, 16
+  orig: 51, 16
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_4_1
+  rotate: true
+  xy: 627, 619
+  size: 23, 34
+  orig: 23, 34
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_4_2
+  rotate: false
+  xy: 861, 844
+  size: 12, 23
+  orig: 12, 23
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_5_1
+  rotate: false
+  xy: 672, 851
+  size: 62, 51
+  orig: 62, 51
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_5_2
+  rotate: false
+  xy: 406, 597
+  size: 53, 50
+  orig: 53, 50
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_5_3
+  rotate: false
+  xy: 721, 675
+  size: 55, 50
+  orig: 55, 50
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b1_1
+  rotate: false
+  xy: 771, 745
+  size: 54, 36
+  orig: 54, 36
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b1_2
+  rotate: true
+  xy: 827, 753
+  size: 48, 38
+  orig: 48, 38
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b2_1
+  rotate: false
+  xy: 748, 835
+  size: 51, 14
+  orig: 51, 14
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b2_2
+  rotate: false
+  xy: 706, 837
+  size: 40, 12
+  orig: 40, 12
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b2_3
+  rotate: false
+  xy: 51, 777
+  size: 26, 10
+  orig: 26, 10
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b3_1
+  rotate: true
+  xy: 627, 510
+  size: 107, 34
+  orig: 107, 34
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b3_2
+  rotate: false
+  xy: 11, 808
+  size: 92, 37
+  orig: 92, 37
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b3_3
+  rotate: true
+  xy: 516, 679
+  size: 78, 38
+  orig: 78, 38
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b4_1
+  rotate: true
+  xy: 756, 174
+  size: 28, 23
+  orig: 28, 23
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b4_2
+  rotate: true
+  xy: 737, 2
+  size: 23, 17
+  orig: 23, 17
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b5_1
+  rotate: true
+  xy: 776, 851
+  size: 40, 24
+  orig: 40, 24
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b5_2
+  rotate: true
+  xy: 865, 469
+  size: 22, 8
+  orig: 22, 8
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b6_1
+  rotate: true
+  xy: 811, 306
+  size: 143, 52
+  orig: 143, 52
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b6_2
+  rotate: false
+  xy: 91, 853
+  size: 111, 50
+  orig: 111, 50
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_b6_3
+  rotate: false
+  xy: 448, 815
+  size: 98, 53
+  orig: 98, 53
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_base1
+  rotate: false
+  xy: 280, 615
+  size: 124, 32
+  orig: 124, 32
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_slash_6_right_base2
+  rotate: true
+  xy: 722, 39
+  size: 164, 32
+  orig: 164, 32
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_star
+  rotate: false
+  xy: 736, 808
+  size: 28, 22
+  orig: 28, 22
+  offset: 0, 0
+  index: -1
+lilias/lilias_slash_blackline_01
+  rotate: false
+  xy: 105, 843
+  size: 174, 8
+  orig: 174, 8
+  offset: 0, 0
+  index: -1
+lilias/lilias_slash_blackline_02
+  rotate: true
+  xy: 601, 537
+  size: 111, 7
+  orig: 111, 7
+  offset: 0, 0
+  index: -1
+lilias/lilias_slash_blackline_03
+  rotate: true
+  xy: 865, 286
+  size: 181, 8
+  orig: 181, 8
+  offset: 0, 0
+  index: -1
+water_pillar_bg
+  rotate: false
+  xy: 723, 205
+  size: 59, 267
+  orig: 59, 267
+  offset: 0, 0
+  index: -1

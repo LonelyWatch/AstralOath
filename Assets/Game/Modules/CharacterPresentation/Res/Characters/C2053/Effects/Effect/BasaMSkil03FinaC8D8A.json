@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "basar_m_sk3eff_final",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "basar_m_skill_03_pati2",
+      "x": "-1000",
+      "format": "particle",
+      "globalZ": 997.0
+    }
+  ]
+}

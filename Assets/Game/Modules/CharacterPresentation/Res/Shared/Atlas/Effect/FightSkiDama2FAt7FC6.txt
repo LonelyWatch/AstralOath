@@ -1,0 +1,125 @@
+
+fighter_skill_damage2_f.sct
+size: 1193,252
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+damage2_2_f
+  rotate: true
+  xy: 910, 173
+  size: 66, 92
+  orig: 66, 92
+  offset: 0, 0
+  index: -1
+damage2_b
+  rotate: false
+  xy: 798, 2
+  size: 88, 116
+  orig: 88, 116
+  offset: 0, 0
+  index: -1
+damage3_2_f
+  rotate: false
+  xy: 489, 170
+  size: 63, 35
+  orig: 63, 35
+  offset: 0, 0
+  index: -1
+damage4_2_f
+  rotate: true
+  xy: 341, 218
+  size: 16, 147
+  orig: 16, 147
+  offset: 0, 0
+  index: -1
+damage4_3_glow
+  rotate: false
+  xy: 341, 236
+  size: 55, 14
+  orig: 55, 14
+  offset: 0, 0
+  index: -1
+damage6_1_b
+  rotate: false
+  xy: 2, 2
+  size: 348, 214
+  orig: 348, 214
+  offset: 0, 0
+  index: -1
+damage6_1_f
+  rotate: false
+  xy: 490, 2
+  size: 306, 166
+  orig: 306, 166
+  offset: 0, 0
+  index: -1
+damage6_1_glow
+  rotate: true
+  xy: 1081, 2
+  size: 191, 110
+  orig: 191, 110
+  offset: 0, 0
+  index: -1
+damage_dust1
+  rotate: true
+  xy: 352, 189
+  size: 18, 30
+  orig: 18, 30
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 910, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+impact_shock
+  rotate: true
+  xy: 352, 2
+  size: 185, 135
+  orig: 185, 135
+  offset: 0, 0
+  index: -1
+sonicboom1
+  rotate: true
+  xy: 554, 170
+  size: 54, 176
+  orig: 54, 176
+  offset: 0, 0
+  index: -1
+sonicboom1_b
+  rotate: true
+  xy: 2, 218
+  size: 24, 111
+  orig: 24, 111
+  offset: 0, 0
+  index: -1
+sonicboom2
+  rotate: true
+  xy: 732, 170
+  size: 54, 176
+  orig: 54, 176
+  offset: 0, 0
+  index: -1
+sonicboom2_b
+  rotate: true
+  xy: 115, 218
+  size: 24, 111
+  orig: 24, 111
+  offset: 0, 0
+  index: -1
+sonicboom3
+  rotate: true
+  xy: 1004, 195
+  size: 54, 176
+  orig: 54, 176
+  offset: 0, 0
+  index: -1
+sonicboom3_b
+  rotate: true
+  xy: 228, 218
+  size: 24, 111
+  orig: 24, 111
+  offset: 0, 0
+  index: -1

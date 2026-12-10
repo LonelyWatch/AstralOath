@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ravi_m_skill_03_1",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "ravi_m_skill_03_2_beam",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "ravi_m_skill_03_12_back",
+      "format": "spine",
+      "globalZ": -5.0
+    }
+  ]
+}

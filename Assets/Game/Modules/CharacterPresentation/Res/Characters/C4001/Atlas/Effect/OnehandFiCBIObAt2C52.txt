@@ -1,0 +1,34 @@
+
+onehanded_fire_c_b_idle_obake.sct
+size: 691,160
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_idle_1
+  rotate: true
+  xy: 2, 2
+  size: 156, 186
+  orig: 156, 186
+  offset: 0, 0
+  index: -1
+b_idle_2
+  rotate: false
+  xy: 190, 2
+  size: 165, 147
+  orig: 165, 147
+  offset: 0, 0
+  index: -1
+b_idle_3
+  rotate: false
+  xy: 357, 2
+  size: 165, 147
+  orig: 165, 147
+  offset: 0, 0
+  index: -1
+b_idle_4
+  rotate: false
+  xy: 524, 2
+  size: 165, 147
+  orig: 165, 147
+  offset: 0, 0
+  index: -1

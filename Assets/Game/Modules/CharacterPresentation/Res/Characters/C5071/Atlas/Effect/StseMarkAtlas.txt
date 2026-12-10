@@ -1,0 +1,41 @@
+
+stse_mark.sct
+size: 167,343
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sprite/accu_bg
+  rotate: false
+  xy: 69, 276
+  size: 51, 51
+  orig: 51, 51
+  offset: 0, 0
+  index: -1
+sprite/ar
+  rotate: false
+  xy: 111, 167
+  size: 17, 16
+  orig: 17, 16
+  offset: 0, 0
+  index: -1
+sprite/cross_02
+  rotate: false
+  xy: 2, 276
+  size: 65, 65
+  orig: 65, 65
+  offset: 0, 0
+  index: -1
+sprite/flash
+  rotate: false
+  xy: 2, 2
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+sprite/lightning_core_05
+  rotate: false
+  xy: 2, 167
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1

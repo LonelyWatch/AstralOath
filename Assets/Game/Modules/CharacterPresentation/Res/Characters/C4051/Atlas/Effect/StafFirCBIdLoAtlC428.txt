@@ -1,0 +1,69 @@
+
+staff_fire_c_b_idle_loop.sct
+size: 253,297
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball_face
+  rotate: true
+  xy: 212, 204
+  size: 52, 39
+  orig: 52, 39
+  offset: 0, 0
+  index: -1
+ball_face2
+  rotate: false
+  xy: 169, 265
+  size: 23, 28
+  orig: 23, 28
+  offset: 0, 0
+  index: -1
+fire/fire_blast1_01
+  rotate: false
+  xy: 131, 265
+  size: 36, 30
+  orig: 36, 30
+  offset: 0, 0
+  index: -1
+fire/fire_blast1_02
+  rotate: false
+  xy: 212, 258
+  size: 35, 33
+  orig: 35, 33
+  offset: 0, 0
+  index: -1
+flame_piece4
+  rotate: false
+  xy: 131, 204
+  size: 79, 59
+  orig: 79, 59
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: false
+  xy: 2, 2
+  size: 125, 160
+  orig: 125, 160
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 164
+  size: 127, 127
+  orig: 127, 127
+  offset: 0, 0
+  index: -1
+glow_edge2
+  rotate: false
+  xy: 129, 2
+  size: 109, 109
+  orig: 109, 109
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 131, 113
+  size: 90, 89
+  orig: 90, 89
+  offset: 0, 0
+  index: -1

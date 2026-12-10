@@ -19,6 +19,8 @@
 
 完成批准角色的定向导入与源表更新后，先执行 `Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient`，使战斗与实验室目录同源。角色 ID、模型名和 STG 演出名分别保留，模型引用应从当前 CharacterLab 目录解析，不能按英雄 ID 猜测源文件名。
 
+新增角色还须使用 `Tools/HeroGrowth/ImportHeroImprints.py` 同步刻印，再执行 Unity 的 `AstralOath.Editor.HeroUiAuthor.Generate`、`AstralOath.Client.BattleScene.Editor.BattleRosterBuild.Generate` 和 `AstralOath.Editor.CharacterLabAssets.SynchronizeCollectors`。三个作者分别维护界面用途索引、战斗分包、实验室采集地址；仅重生界面索引不能证明后两者已齐。沿用原 GUID，逐项检查新文件及嵌入 Shared 包脚本的 meta，不从缓存目录整写 Scene／Prefab。[按角色与用途的美术边界](HeroArt.md)
+
 只需同步既有 art 的角色数据时，在 Unity Editor 调用 `ArenaUiBuilder.SyncHomeHeroes` 和 `ArenaUiBuilder.SyncDraftHeroes`。前者更新 `HomeHeroArt.heroes/specialties`，后者更新 `ArenaDraftArt.Heroes` 及筛选数据，均使用 `SaveAssetIfDirty` 保存各自资产，不触发全局按钮、场景或预制生成。保留原资产与 `.meta`，不要从旧镜像整写 art 或 Scene。
 
 生成 `BattleScene/Configs/BattleRoster.json` 和各英雄资源后，用 `BattleRosterCollect.Configure` 更新角色分包收集组；`BattleRosterRule.GetAssetAddress` 在每次查询时读取当前索引。YooAsset 可复用规则实例，因此不得缓存上一次 `Addresses()` 结果；索引被删除或损坏、资产地址被移除时仍须失败。CharacterLab 的收集地址继续来自角色导入清单，两套目录与资源必须保持对应。
@@ -32,6 +34,8 @@
 - 原始帧时间、层级、父骨骼索引、继承标志、局部翻转、附件身份、网格权重、FFD、绘制顺序、事件负载均保留。2.1 type9/type10 为 FlipX/FlipY，不是排序和事件。曲线作用于骨骼、颜色、IK 和 FFD，不能只修主模型平移。
 - 不以循环时的角度大于 360°判定源文件错误；不把官方运行库的历史轨道状态静默改成每圈 setup。单次、循环、Seek、混合和技能调度分别验收。
 - 零时长动画允许作为静态姿势，不伪造时长。动画列表与 STG 技能不是同一测试入口；STG 未确认的条件、镜头、锚点必须保留诊断。
+- STG直接引用 `.scsp` 时使用该骨骼，不能追加 `.cfx` 后缀；无后缀和显式 `.cfx` 仍按CFX容器处理，直接 `.particle` 保留发射与尾迹语义。`NODE_ANI` 的空白骨骼名与省略名走同一严格推断：仅已有无歧义运动骨骼可用，显式非空名和歧义拒绝规则保持。
+- CFX附着子效果与父层使用同次调用的生命周期。只有唯一父、真实骨骼、合法启动顺序和可证有限父才能限制子占用；未知循环、错误字段、范围值或无法解析的附着不建立寿命证明。不要改短源粒子文档来消除空档，独立粒子的尾迹和明确完成边仍保留。编排范围与运行时登记范围必须一致，正常结束、具名STOP、Seek和取消分别回归。
 - SCT 默认保留源 RGBA 与预乘信息；骨骼 atlas 页名、旋转、裁边来自原始数据。Unity 首轮使用原尺寸 RGBA32、关闭 mipmap 与 alpha 扩边。原始 PMA 不二次预乘；验证完画面后再评估平台压缩。
 - 放大的发光贴图出现色阶或绿边时，先核对源像素、采样、PMA、混合和实际播放倍率。仅 RGB565+A8 中已确认的中性白 PMA 区域登记到 `Tools/CharacterAssets/WhitePmaRegions.json`。验证量化关系后以 A 恢复 RGB，保留原 alpha、彩色区块及图集外像素。新条目需记录证据、源矩形、清单和 Unity 实帧。见[赛西莉亚 S3 案例](../Delivery/BattVisuRefinemeA42A.md)。
 - 图像 atlas、骨骼单位比例和预览镜头各自有所有者；禁止添加某角色、某技能或某时间点的固定偏移来补偿转换错误。

@@ -1,0 +1,749 @@
+{
+  "id": "c_lilivett_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "guid": 3,
+        "etty": "IDLE"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 4,
+        "etty": "HIT"
+      },
+      {
+        "alone": true,
+        "time": 200,
+        "away_x": -150.0,
+        "guid": 5,
+        "etty": "LAYOUT"
+      },
+      {
+        "time": 200,
+        "guid": 6,
+        "etty": "BGSHOW"
+      },
+      {
+        "show": true,
+        "time": 200,
+        "guid": 7,
+        "etty": "BGSHOW"
+      },
+      {
+        "mode": 1,
+        "time": 200,
+        "guid": 8,
+        "etty": "LAYOUT"
+      },
+      {
+        "source": "lilivett_skill_02.cfx",
+        "x": -465.0,
+        "scale": 1.0,
+        "location": 2,
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "target_node": 5,
+        "bone": "",
+        "source": "lilivett_skill_02_node_self.scsp",
+        "time_scale": "1",
+        "guid": 10,
+        "etty": "NODE_ANI"
+      },
+      {
+        "location": 11,
+        "time": 167,
+        "guid": 11,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2.3",
+        "time": 167,
+        "guid": 12,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 11,
+        "x": -20.0,
+        "y": 55.0,
+        "curve": "0,1,1,1",
+        "time": 330,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0,1,1,1",
+        "time": 330,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "2.4",
+        "curve": "0.1954023,-2.980232E-08,0.1187739,1",
+        "time": 330,
+        "guid": 15,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 11,
+        "x": -40.0,
+        "y": 20.0,
+        "curve": "0.1954023,-2.980232E-08,0.1187739,1",
+        "time": 330,
+        "guid": 16,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2.7",
+        "curve": "0,1,1,1",
+        "time": 266,
+        "guid": 17,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": 30.0,
+        "y": 20.0,
+        "curve": "0,1,1,1",
+        "time": 266,
+        "guid": 18,
+        "etty": "CAM"
+      },
+      {
+        "location": 2,
+        "x": 300.0,
+        "curve": "0,1,0.1609195,1",
+        "time": 165,
+        "guid": 19,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0,1,0.1609195,1",
+        "time": 165,
+        "guid": 20,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": -300.0,
+        "curve": "0,0.9270833,0.1954023,1",
+        "time": 267,
+        "guid": 21,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0,0.9270833,0.1954023,1",
+        "time": 267,
+        "guid": 22,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.5",
+        "curve": "0,0.9201389,0.3869732,1",
+        "time": 267,
+        "guid": 23,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": 300.0,
+        "curve": "0,0.9201389,0.3869732,1",
+        "time": 267,
+        "guid": 24,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2.2",
+        "curve": "0.09195402,0.798611,0.3869732,1",
+        "time": 33,
+        "guid": 25,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": 80.0,
+        "curve": "0.09195402,0.798611,0.3869732,1",
+        "time": 33,
+        "guid": 26,
+        "etty": "CAM"
+      },
+      {
+        "location": 2,
+        "x": 50.0,
+        "y": 30.0,
+        "time": 330,
+        "guid": 27,
+        "etty": "CAM"
+      },
+      {
+        "location": 2,
+        "y": 50.0,
+        "time": 33,
+        "guid": 28,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.5",
+        "time": 33,
+        "guid": 29,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.05363985,0.8368055,0.6245211,0.9965278",
+        "time": 734,
+        "guid": 30,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.05363985,0.25,0.5900383,0.9513889",
+        "time": 300,
+        "guid": 31,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": -20.0,
+        "y": 20.0,
+        "curve": "0,1,0.02298851,1",
+        "guid": 32,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2.7",
+        "curve": "0,1,0.02298851,1",
+        "guid": 33,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": 100.0,
+        "curve": "0,1,0.3371648,0.9930555",
+        "guid": 34,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0,1,0.3371648,0.9930555",
+        "guid": 35,
+        "etty": "ZOOM"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 36,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 37,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 38,
+        "etty": "HIT"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 39,
+        "etty": "HIT"
+      },
+      {
+        "scale": "1.45",
+        "time": 400,
+        "guid": 40,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 2,
+        "x": -50.0,
+        "y": 50.0,
+        "time": 330,
+        "guid": 41,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.4",
+        "time": 330,
+        "guid": 42,
+        "etty": "ZOOM"
+      },
+      {
+        "bone": "",
+        "source": "lilivett_skill_02_node_target.scsp",
+        "time_scale": "1",
+        "timeline": [
+          "834,attacked,0",
+          "1300,attacked,0",
+          "1567,attacked,0",
+          "1867,attacked,0",
+          "2200,attacked,0"
+        ],
+        "guid": 43,
+        "etty": "NODE_ANI"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "boom_cm_weak_lf",
+        "guid": 44,
+        "etty": "SHAKE"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 22,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 21,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 23,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 26,
+        "to": 25,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 26,
+        "to": 27,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 28,
+        "to": 29,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 27,
+        "to": 28,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 32,
+        "to": 33,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 32,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 32,
+        "to": 18,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 34,
+        "to": 35,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 34,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 34,
+        "to": 19,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 36,
+        "delay": 834,
+        "when": 1,
+        "Desc": "834",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "delay": 1300,
+        "when": 1,
+        "Desc": "1300",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 37,
+        "delay": 1567,
+        "when": 1,
+        "Desc": "1567",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 38,
+        "delay": 1867,
+        "when": 1,
+        "Desc": "1867",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 39,
+        "delay": 2200,
+        "when": 1,
+        "Desc": "2200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 40,
+        "to": 31,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 28,
+        "to": 41,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 41,
+        "to": 30,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 29,
+        "to": 42,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 42,
+        "to": 40,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 30,
+        "to": 8,
+        "delay": 534,
+        "when": 1,
+        "Desc": "534",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 43,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 44,
+        "delay": 1867,
+        "when": 1,
+        "Desc": "1867",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/boom_cm_weak_lf.scsp",
+      "address": "characterlab/source/camera/boom_cm_weak_lf.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/lilivett_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilivett_bi_ready_eff.atlas",
+      "address": "characterlab/source/effect/lilivett_bi_ready_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilivett_bi_ready_eff.scsp",
+      "address": "characterlab/source/effect/lilivett_bi_ready_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_bi_ready_eff.sct",
+      "address": "characterlab/source/effect/lilivett_bi_ready_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilivett_sk2eff_b.atlas",
+      "address": "characterlab/source/effect/lilivett_sk2eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilivett_sk2eff_b.scsp",
+      "address": "characterlab/source/effect/lilivett_sk2eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_sk2eff_b.sct",
+      "address": "characterlab/source/effect/lilivett_sk2eff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilivett_sk2eff_f.atlas",
+      "address": "characterlab/source/effect/lilivett_sk2eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilivett_sk2eff_f.scsp",
+      "address": "characterlab/source/effect/lilivett_sk2eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_sk2eff_f.sct",
+      "address": "characterlab/source/effect/lilivett_sk2eff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilivett_skill_01.atlas",
+      "address": "characterlab/source/effect/lilivett_skill_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilivett_skill_01.cfx",
+      "address": "characterlab/source/effect/lilivett_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilivett_skill_01.scsp",
+      "address": "characterlab/source/effect/lilivett_skill_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_skill_01.sct",
+      "address": "characterlab/source/effect/lilivett_skill_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilivett_skill_02.cfx",
+      "address": "characterlab/source/effect/lilivett_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/lilivett.timeline",
+      "address": "characterlab/source/model/lilivett.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "spani/lilivett_skill_02_node_self.scsp",
+      "address": "characterlab/source/spani/lilivett_skill_02_node_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "spani/lilivett_skill_02_node_target.scsp",
+      "address": "characterlab/source/spani/lilivett_skill_02_node_target.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

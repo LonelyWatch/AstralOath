@@ -1,0 +1,132 @@
+
+lilivett_bi_ready_eff.sct
+size: 999,1281
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bi_oba_1
+  rotate: false
+  xy: 173, 1110
+  size: 196, 111
+  orig: 196, 111
+  offset: 0, 0
+  index: -1
+bi_oba_10
+  rotate: false
+  xy: 904, 2
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+bi_oba_2
+  rotate: true
+  xy: 2, 262
+  size: 241, 391
+  orig: 241, 391
+  offset: 0, 0
+  index: -1
+bi_oba_2_1
+  rotate: false
+  xy: 787, 490
+  size: 200, 354
+  orig: 200, 354
+  offset: 0, 0
+  index: -1
+bi_oba_3
+  rotate: true
+  xy: 2, 2
+  size: 258, 470
+  orig: 258, 470
+  offset: 0, 0
+  index: -1
+bi_oba_3_1
+  rotate: false
+  xy: 759, 846
+  size: 235, 192
+  orig: 235, 192
+  offset: 0, 0
+  index: -1
+bi_oba_4
+  rotate: false
+  xy: 648, 1040
+  size: 315, 177
+  orig: 315, 177
+  offset: 0, 0
+  index: -1
+bi_oba_4_1
+  rotate: true
+  xy: 875, 265
+  size: 105, 118
+  orig: 105, 118
+  offset: 0, 0
+  index: -1
+bi_oba_5
+  rotate: false
+  xy: 474, 33
+  size: 399, 331
+  orig: 399, 331
+  offset: 0, 0
+  index: -1
+bi_oba_5_1
+  rotate: false
+  xy: 395, 366
+  size: 390, 317
+  orig: 390, 317
+  offset: 0, 0
+  index: -1
+bi_oba_6
+  rotate: false
+  xy: 2, 741
+  size: 370, 367
+  orig: 370, 367
+  offset: 0, 0
+  index: -1
+bi_oba_6_1
+  rotate: true
+  xy: 374, 919
+  size: 350, 272
+  orig: 350, 272
+  offset: 0, 0
+  index: -1
+bi_oba_7
+  rotate: true
+  xy: 384, 685
+  size: 232, 373
+  orig: 232, 373
+  offset: 0, 0
+  index: -1
+bi_oba_7_1
+  rotate: false
+  xy: 787, 372
+  size: 210, 116
+  orig: 210, 116
+  offset: 0, 0
+  index: -1
+bi_oba_8
+  rotate: false
+  xy: 2, 505
+  size: 380, 234
+  orig: 380, 234
+  offset: 0, 0
+  index: -1
+bi_oba_9
+  rotate: false
+  xy: 875, 58
+  size: 118, 205
+  orig: 118, 205
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 1110
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 474, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1

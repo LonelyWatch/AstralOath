@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "bellona_a01_sk3eff_final",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "bellona_a01_skill_03_hookup_pati",
+      "delay": "300",
+      "format": "particle",
+      "globalZ": 998.0
+    }
+  ]
+}

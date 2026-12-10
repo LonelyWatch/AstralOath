@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "lilias_sk3eff_final",
+      "x": "500",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "lilias_skill_03_final_pati01",
+      "format": "particle",
+      "globalZ": 2.0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+staff_fire_c_b_idle_bottom.sct
+size: 131,131
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 127, 127
+  orig: 127, 127
+  offset: 0, 0
+  index: -1

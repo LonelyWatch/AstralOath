@@ -140,7 +140,11 @@ function Confirm-BattleSkillVisibility {
 
             ($HeroId -ceq 'c2048' -and $skill.slot -eq 4 -and $skill.target -ceq 'all_enemies' -and $skill.cooldownTurns -eq 0) -or
 
-            ($HeroId -ceq 'c1092' -and $skill.slot -in @(5,6) -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 2)
+            ($HeroId -ceq 'c1092' -and $skill.slot -in @(5,6) -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 2) -or
+            ($skill.id -ceq 'c4001.s6' -and $skill.target -ceq 'one_enemy' -and $skill.cooldownTurns -eq 0) -or
+            ($skill.id -cin @('c5071.s6', 'c2053.s7') -and $skill.target -ceq 'all_enemies' -and $skill.cooldownTurns -eq 0) -or
+            ($skill.id -ceq 'c4051.s6' -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 1) -or
+            ($skill.id -ceq 'c2053.s5' -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 2)
 
         if ($skill.hidden -and (-not $hiddenShape -or $skill.soulBurnCost -ne 0 -or
 
@@ -155,6 +159,68 @@ function Confirm-BattleSkillVisibility {
 }
 
 
+
+# Reviewed effect forms with special operands or timing in the r4262 source.
+# Fields are phase, operation, recipient, status, turns, value, chance, condition, bonus status and bonus chance.
+$script:BattleRelease9Forms = @{
+    'c1095.s3.2' = 'impact|hit_chance_bonus|self|none|0|2000|10000|none|none|0'
+    'c4001.s1.4' = 'after_attack|readiness_if_dispelled|self|none|0|2500|10000|none|none|0'
+    'c4001.s1.5' = 'impact|skill_damage_enhancement_bp|self|none|0|1200|10000|none|none|0'
+    'c4001.s6.2' = 'impact|inherit_skill_ranks|self|none|0|1|10000|none|none|0'
+    'c4001.s6.5' = 'after_attack|readiness_if_dispelled|self|none|0|2500|10000|none|none|0'
+    'c4001.s2.1' = 'passive|attack_damage_limit|self|none|0|5000|10000|none|none|0'
+    'c4001.s3.2' = 'impact|skill_damage_enhancement_bp|self|none|0|1200|10000|none|none|0'
+    'c4001.s3.5' = 'after_attack|trigger_if_selected_buffed|self|none|0|6|10000|caster_skill_awakened|none|0'
+    'c5071.s1.2' = 'after_hit|apply_status|targets|Targeted|1|1500|6000|caster_skill_unawakened|none|0'
+    'c5071.s1.3' = 'after_hit|apply_status|targets|Targeted|2|1500|6000|caster_skill_awakened|none|0'
+    'c5071.s1.4' = 'impact|spend_full_trigger|self|none|0|6|10000|none|none|0'
+    'c5071.s3.1' = 'impact|spend_full_trigger|self|none|0|6|10000|none|none|0'
+    'c5071.s2.1' = 'passive|surviving_team_damage_reduction|self|none|0|1000|10000|none|none|0'
+    'c5071.s2.2' = 'after_team_attacked|focus_response|self|none|1|6|10000|none|none|0'
+    'c5071.s6.2' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
+    'c2019.s1.2' = 'impact|burn_health_rate_bonus|self|none|0|1200|10000|none|none|0'
+    'c2019.s2.1' = 'passive|passive_penetration_resistance_fixed|self|none|0|3000|10000|none|none|0'
+    'c2019.s2.2' = 'on_attacked|readiness|self|none|10|1500|10000|caster_has_resource|none|0'
+    'c2019.s2.3' = 'on_attacked|attacked_resource_heal|self|none|10|600|10000|caster_has_resource|none|0'
+    'c2019.s2.4' = 'after_unit_defeated|war_god_ally_death|self|none|0|3|10000|none|none|0'
+    'c2019.s3.2' = 'impact|war_god_penetration|self|none|0|5000|10000|none|none|0'
+    'c2019.s3.3' = 'after_attack|revive_random_ally_on_kill|self|none|0|1500|10000|caster_skill_unawakened|none|0'
+    'c2019.s3.4' = 'after_attack|revive_random_ally_on_kill|self|none|0|3000|10000|caster_skill_awakened|none|0'
+    'c4051.s2.4' = 'passive|allied_effectiveness_aura|allies|none|0|500|10000|none|none|0'
+    'c4051.s2.5' = 'damage_guard|damage_reduction|self|none|0|2000|10000|caster_health_at_least_eighty|none|0'
+    'c4051.s3.3' = 'after_hit|apply_status|targets|Burn|1|7000|8500|caster_skill_unawakened|none|0'
+    'c4051.s3.4' = 'after_hit|apply_status|targets|Burn|2|7000|8500|caster_skill_awakened|none|0'
+    'c4051.s3.5' = 'after_hit|apply_status|targets|Burn|1|7000|8500|caster_skill_unawakened|none|0'
+    'c4051.s3.6' = 'after_hit|apply_status|targets|Burn|2|7000|8500|caster_skill_awakened|none|0'
+    'c4051.s6.1' = 'on_attacked_cleanse_once|cleanse|self|none|0|1|10000|none|none|0'
+    'c1089.s1.2' = 'after_attack|force_dual_exclusive|self|none|0|0|10000|none|none|0'
+    'c1089.s2.2' = 'after_enemy_non_attack_trigger|trigger_skill|attacker|none|0|4|10000|none|none|0'
+    'c1089.s3.1' = 'before_attack|cleanse_all|allies|none|0|99|10000|caster_skill_awakened|none|0'
+    'c1089.s3.3' = 'impact|borrow_highest_allied_attack|self|none|0|11000|10000|none|none|0'
+    'c1089.s4.1' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
+    'c2053.s3.1' = 'impact|cleanse_all|allies|none|0|20|10000|none|none|0'
+    'c2053.s5.1' = 'after_enemy_skill_barrier|trigger_skill|self|none|0|7|10000|none|none|0'
+    'c2053.s7.1' = 'impact|barrier_conversion|targets|none|0|0|10000|none|none|0'
+    'c2053.s7.2' = 'impact|reduce_readiness|targets|none|0|2000|10000|none|none|0'
+    'c2053.s7.3' = 'impact|readiness|self|none|0|2000|10000|none|none|0'
+    'c3091.s2.2' = 'after_attack|trigger_on_kill_random|self|none|0|4|10000|none|none|0'
+    'c3091.s4.2' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
+    'c3092.s3.5' = 'after_attack|reset_cooldown|self|none|0|3|10000|awakened_kill|none|0'
+}
+function Confirm-BattleBatch09Effect {
+    param($Skill, $Effect, [int]$Order)
+
+    $key = "$($Skill.id).$Order"
+    if (-not $script:BattleRelease9Forms.ContainsKey($key)) { return $false }
+    foreach ($field in @('order','turns','value','chanceBp','chanceBonusBp')) {
+        if ($Effect.$field -isnot [int] -and $Effect.$field -isnot [long]) { throw "Invalid integer $field on $key." }
+    }
+    $signature = @($Effect.phase, $Effect.operation, $Effect.recipient, $Effect.status, $Effect.turns,
+        $Effect.value, $Effect.chanceBp, $Effect.condition, $Effect.chanceBonusStatus, $Effect.chanceBonusBp) -join '|'
+    if ($Effect.id -cne $key -or $Effect.skillId -cne $Skill.id -or $Effect.order -ne $Order -or
+        $signature -cne $script:BattleRelease9Forms[$key]) { throw "Invalid release 9 source operands for $key." }
+    return $true
+}
 
 function Confirm-BattleBatch08Effect {
 
@@ -1009,9 +1075,19 @@ function Confirm-BattleBatch07Effect {
 
 
 
-function Export-BattleCatalog {
+$script:BattleBeneficialStatuses = @('AttackUp','DefenseUp','Immunity','Barrier','Counter','SpeedUp','EvasionUp','CriticalResistanceUp','Stealth','Indomitable',
 
-    param([string]$Repo, [string]$JsonDir, $CharacterCatalog, [object[]]$CharacterMessages)
+        'GreaterSpeedUp','CriticalDamageUp','EffectivenessUp','Invincible','CriticalChanceUp','ContinuousHealing',
+
+        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff')
+
+$script:BattleHarmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown','Unhealable','Silence','Provoke','Poison','Burn','Bleed',
+
+        'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture')
+
+function New-BattleCatalogData {
+
+    param([string]$Repo, [string]$JsonDir, [object[]]$CharacterMessages)
 
 
 
@@ -1057,7 +1133,6 @@ function Export-BattleCatalog {
 
 
 
-    $skillSource = Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo 'Config/BattleText/original-zhs.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
 
     # The pinned Luban turns blank nullable numeric CSV cells into zero. Keep source presence separate from a legitimate explicit zero.
 
@@ -1081,16 +1156,8 @@ function Export-BattleCatalog {
 
 
 
-    $beneficialStatuses = @('AttackUp','DefenseUp','Immunity','Barrier','Counter','SpeedUp','EvasionUp','CriticalResistanceUp','Stealth','Indomitable',
-
-        'GreaterSpeedUp','CriticalDamageUp','EffectivenessUp','Invincible','CriticalChanceUp','ContinuousHealing',
-
-        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff')
-
-    $harmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown','Unhealable','Silence','Provoke','Poison','Burn','Bleed',
-
-        'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture')
-
+    $beneficialStatuses = $script:BattleBeneficialStatuses
+    $harmfulStatuses = $script:BattleHarmfulStatuses
     $validStatuses = @('none','CriticalCharge','DeathGrowth','DefenseGrowth','GuardHitCount','AttackMomentum','SpeedMomentum','KirisFocus','Lovely') + $beneficialStatuses + $harmfulStatuses
 
 
@@ -1161,16 +1228,13 @@ function Export-BattleCatalog {
 
         }
 
-        $imported = @($CharacterCatalog.characters | Where-Object id -CEQ $id)
-
-        if ($imported.Count -ne 1 -or $imported[0].displayNameKey -cne $hero.nameKey) {
-
-            throw "Battle hero must match an imported character and its name key: $id."
-
-        }
-
         $ownedSkills = @($skills | Where-Object heroId -CEQ $id)
 
+        if ($id -ceq 'c2053' -and (
+            @($ownedSkills | Where-Object { $_.id -ceq 'c2053.s7' -and $_.hidden }).Count -ne 1 -or
+            @($effects | Where-Object { $_.skillId -ceq 'c2053.s5' -and $_.phase -ceq 'after_enemy_skill_barrier' -and $_.operation -ceq 'trigger_skill' -and $_.value -eq 7 }).Count -ne 1)) {
+            throw 'The hidden barrier conversion must have its S5 activation.'
+        }
         Confirm-BattleSkillVisibility -HeroId $id -Skills $ownedSkills -Enhancements $enhancements
 
         foreach ($skill in $ownedSkills) {
@@ -1180,112 +1244,6 @@ function Export-BattleCatalog {
             $key = "$id.s$slot"
 
             if ($skill.id -cne $key) { throw "Battle skill slot ID must be $key." }
-
-            $namedGraph = @($imported[0].skills | Where-Object id -CEQ $skill.presentationId)
-
-            $missingPassiveGraph = $skill.target -ceq 'passive' -and -not $skill.presentationId
-
-            $binding = $imported[0].PSObject.Properties['publicPrimaryGraphs']
-
-            if ($binding -and -not $skill.hidden) {
-
-                $nativeSlot = $binding.Value.PSObject.Properties[[string]$slot]
-
-                $expectedGraph = if ($nativeSlot) { [string]$nativeSlot.Value } else { '' }
-
-                if ([string]$skill.presentationId -cne $expectedGraph -or
-
-                    ($expectedGraph -and $namedGraph.Count -ne 1)) {
-
-                    throw "Battle skill presentation does not match the imported graph for $key."
-
-                }
-
-            } else {
-
-                $graphSlot = @($ownedSkills | Where-Object { $_.slot -le $slot -and $_.presentationId }).Count - 1
-
-                if ($skill.hidden -and -not $missingPassiveGraph -and $namedGraph.Count -ne 1) { throw "Missing original hidden follow-up graph for $key." }
-
-                if (-not $skill.hidden -and -not $missingPassiveGraph -and ($namedGraph.Count -ne 1 -or $graphSlot -lt 0 -or
-
-                    $graphSlot -ge @($imported[0].skills).Count -or $imported[0].skills[$graphSlot].id -cne $skill.presentationId)) {
-
-                    throw "Battle skill presentation does not match the imported graph for $key."
-
-                }
-
-            }
-
-            $sourceIcon = [string]$skillSource.entries.PSObject.Properties[$skill.nameKey].Value.sourceIcon
-
-            if ($sourceIcon -cnotmatch '\A[a-z0-9_]+\z' -or $skill.iconAsset -cne "$iconDir/$sourceIcon.png" -or
-
-                -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.iconAsset)) -PathType Leaf)) {
-
-                throw "Battle skill icon does not match the imported asset for $key."
-
-            }
-
-            if ($skill.alternatePresentationStatus -or $skill.alternatePresentationId) {
-
-                if ($skill.alternatePresentationStatus -cnotin ($beneficialStatuses + $harmfulStatuses + @('RandomMiddleRoll')) -or $skill.target -ceq 'passive' -or
-
-                    $skill.alternatePresentationId -ceq $skill.presentationId -or
-
-                    $skill.alternatePresentationId -cnotin $imported[0].skills.id) {
-
-                    throw "Invalid status-dependent skill presentation for $key."
-
-                }
-
-            }
-
-            if ($skill.alternateNameKey -or $skill.alternateDescriptionKey -or $skill.alternateIconAsset) {
-
-                if ($skill.alternatePresentationStatus -cnotin $beneficialStatuses -or
-
-                    $skill.alternateNameKey -cnotin $messages.key -or $skill.alternateDescriptionKey -cnotin $messages.key -or
-
-                    $skill.alternateIconAsset -cnotmatch ('^' + [regex]::Escape($iconDir) + '/sk_' + $id + '_[0-9_]+\.png$') -or
-
-                    -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.alternateIconAsset)) -PathType Leaf)) {
-
-                    throw "Invalid alternate skill HUD for $key."
-
-                }
-
-            }
-
-            $hasVariant = -not [string]::IsNullOrWhiteSpace($skill.speedUpPresentationId)
-
-            if ($hasVariant) {
-
-                if ($skill.target -ceq 'passive' -or $skill.speedUpPresentationId -ceq $skill.presentationId -or
-
-                    $skill.speedUpPresentationId -cnotin $imported[0].skills.id -or
-
-                    $skill.speedUpIconAsset -cnotmatch ('\A' + [regex]::Escape($iconDir) + '/sk_' + $id + '_[0-9]+\.png\z') -or
-
-                    -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.speedUpIconAsset)) -PathType Leaf) -or
-
-                    $null -eq $skill.speedUpAttackRateBp -or $null -eq $skill.speedUpPowerBp -or
-
-                    [string]::IsNullOrWhiteSpace($skill.speedUpNameKey) -or [string]::IsNullOrWhiteSpace($skill.speedUpDescriptionKey) -or
-
-                    $skill.speedUpNameKey -cnotin $messages.key -or $skill.speedUpDescriptionKey -cnotin $messages.key) {
-
-                    throw "Battle speed-up variant references or coefficients are invalid for $key."
-
-                }
-
-            } elseif ($skill.speedUpIconAsset -or $skill.speedUpNameKey -or $skill.speedUpDescriptionKey -or
-
-                $null -ne $skill.speedUpAttackRateBp -or $null -ne $skill.speedUpPowerBp) {
-
-                throw "Battle speed-up variant requires a presentation for $key."
-
-            }
 
             if ($skill.nameKey -cne "battle.skill.$key.name" -or $skill.descriptionKey -cne "battle.skill.$key.description" -or
 
@@ -1308,22 +1266,6 @@ function Export-BattleCatalog {
                     $skill.resourceGainWhenBuffed -gt 0))) {
 
                 throw "Battle skill personal resource is invalid for $key."
-
-            }
-
-            if ($skill.burnPresentationId -and ($skill.soulBurnCost -le 0 -or
-
-                $skill.burnPresentationId -ceq $skill.presentationId -or $skill.burnPresentationId -cnotin $imported[0].skills.id)) {
-
-                throw "Battle Soul Burn presentation is invalid for $key."
-
-            }
-
-            if ($skill.counterPresentationId -and ($skill.target -cne 'passive' -or
-
-                $skill.counterPresentationId -ceq $skill.presentationId -or $skill.counterPresentationId -cnotin $imported[0].skills.id)) {
-
-                throw "Invalid counterattack graph for $key."
 
             }
 
@@ -1375,7 +1317,7 @@ function Export-BattleCatalog {
 
                 $limit = if ($property.EndsWith('PenetrationBp', [StringComparison]::OrdinalIgnoreCase)) { 10000 } else { 100000 }
 
-                if ($null -ne $coefficient -and (($coefficient -lt 1 -and -not ($property -ceq 'attackRateBp' -and $coefficient -eq 0 -and ($skill.casterHealthDamageBp -gt 0 -or $skill.casterDefenseDamageBp -gt 0))) -or $coefficient -gt $limit)) {
+                if ($null -ne $coefficient -and (($coefficient -lt 1 -and -not ($property -ceq 'attackRateBp' -and $coefficient -eq 0 -and ($skill.casterHealthDamageBp -gt 0 -or $skill.casterDefenseDamageBp -gt 0 -or ($key -ceq 'c1089.s3' -and @($effects | Where-Object { $_.skillId -ceq $key -and $_.operation -ceq 'borrow_highest_allied_attack' }).Count -eq 1)))) -or $coefficient -gt $limit)) {
 
                     throw "Battle skill coefficient $property is invalid for $key."
 
@@ -1402,12 +1344,16 @@ function Export-BattleCatalog {
 
 
     $displayedExclusive = @($effects | Where-Object status -CEQ 'Lovely' | Select-Object -First 1 -ExpandProperty status)
+    if ('war_god_ally_death' -cin $effects.operation) { $displayedExclusive += 'WarGod' }
 
     Confirm-BattleOriginalText -Repo $Repo -Messages $messages -Skills $skills -Statuses ($beneficialStatuses + $harmfulStatuses + $displayedExclusive)
 
     foreach ($skill in $skills) {
 
         $program = @($effects | Where-Object skillId -CEQ $skill.id | Sort-Object order)
+        foreach ($form in $script:BattleRelease9Forms.Keys.Where({ $_.StartsWith($skill.id + '.', [StringComparison]::Ordinal) })) {
+            if ($form -cnotin $program.id) { throw "Missing release 9 source operand $form." }
+        }
 
         Confirm-BattleBatch06Program -Skill $skill -Program $program
 
@@ -1428,9 +1374,15 @@ function Export-BattleCatalog {
         }
 
         $solCarrier = Confirm-BattleSolCarrier -Skill $skill -Program $program -Skills $skills -Effects $effects
+        $release9Gate = switch -CaseSensitive ($skill.id) {
+            'c4051.s6' { $skill.hidden -and $skill.cooldownTurns -eq 1 -and $program.Count -eq 1 -and $program[0].phase -ceq 'on_attacked_cleanse_once' }
+            'c1089.s2' { $skill.cooldownTurns -eq 2 -and $program.Count -eq 2 -and $program[1].phase -ceq 'after_enemy_non_attack_trigger' }
+            'c2053.s5' { $skill.hidden -and $skill.cooldownTurns -eq 2 -and $program.Count -eq 1 -and $program[0].phase -ceq 'after_enemy_skill_barrier' }
+            default { $false }
+        }
         if (($program.Count -eq 0 -and -not $solCarrier) -or ($passive -and
 
-            ($skill.soulGain -ne 0 -or $skill.soulBurnCost -ne 0 -or ($skill.cooldownTurns -gt 0 -and -not $solCarrier -and -not $triggersAttack -and -not $guardsAlly -and -not $defeatEffects.Count -and -not @($program | Where-Object phase -CEQ 'after_enemy_skill').Count -and -not @($program | Where-Object phase -CEQ 'on_lethal_damage').Count -and -not @($program | Where-Object phase -CEQ 'on_defeated').Count -and -not @($program | Where-Object operation -CEQ 'cleanse_defense_proc').Count -and -not @($program | Where-Object operation -CEQ 'attacked_status_proc').Count -and -not @($program | Where-Object phase -CEQ 'on_attacked_ready').Count)))) {
+            ($skill.soulGain -ne 0 -or $skill.soulBurnCost -ne 0 -or ($skill.cooldownTurns -gt 0 -and -not $solCarrier -and -not $release9Gate -and -not $triggersAttack -and -not $guardsAlly -and -not $defeatEffects.Count -and -not @($program | Where-Object phase -CEQ 'after_enemy_skill').Count -and -not @($program | Where-Object phase -CEQ 'on_lethal_damage').Count -and -not @($program | Where-Object phase -CEQ 'on_defeated').Count -and -not @($program | Where-Object operation -CEQ 'cleanse_defense_proc').Count -and -not @($program | Where-Object operation -CEQ 'attacked_status_proc').Count -and -not @($program | Where-Object phase -CEQ 'on_attacked_ready').Count)))) {
 
             throw "Battle skill effect program or passive activation is invalid for $($skill.id)."
 
@@ -1558,6 +1510,7 @@ function Export-BattleCatalog {
 
             $order = $index + 1
 
+            if (Confirm-BattleBatch09Effect -Skill $skill -Effect $effect -Order $order) { continue }
             if (Confirm-BattleBatch08Effect -Skill $skill -Effect $effect) {
 
                 if ($effect.order -ne $order -or $effect.id -cne "$($skill.id).$order") { throw "Invalid B08 source effect order: $($effect.id)." }
@@ -2126,7 +2079,10 @@ function Export-BattleCatalog {
 
                 ($row.kind -ceq 'damage_limit_reduction_bp' -and -not @($program | Where-Object operation -CEQ 'attack_damage_limit').Count) -or
 
-                ($row.kind -cin @('barrier_bp','barrier_multiplier_bp') -and -not @($program | Where-Object { $_.status -ceq 'Barrier' -or $_.operation -cin @('target_health_barrier','caster_health_barrier','caster_attack_barrier') }).Count)) {
+                ($row.kind -cin @('barrier_bp','barrier_multiplier_bp') -and
+                    -not ($skill.id -ceq 'c1089.s2' -and $row.kind -ceq 'barrier_bp' -and
+                        @($effects | Where-Object { $_.skillId -ceq 'c1089.s4' -and $_.operation -ceq 'inherit_skill_ranks' -and $_.value -eq 2 }).Count -eq 1 -and
+                        @($effects | Where-Object { $_.skillId -ceq 'c1089.s4' -and $_.status -ceq 'Barrier' }).Count -eq 1) -and -not @($program | Where-Object { $_.status -ceq 'Barrier' -or $_.operation -cin @('target_health_barrier','caster_health_barrier','caster_attack_barrier') }).Count)) {
 
                 throw "Battle enhancement has no matching effect for $($row.id)."
 
@@ -2182,11 +2138,169 @@ function Export-BattleCatalog {
 
     }
 
+    return $runtime
+}
+
+function Confirm-BattleImportedArt {
+    param([string]$Repo, $Runtime, $CharacterCatalog)
+    $iconDir = 'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills'
+    $skillSource = Get-Content -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo 'Config/BattleText/original-zhs.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
+    $messages = $Runtime.messages
+    $beneficialStatuses = $script:BattleBeneficialStatuses
+    $harmfulStatuses = $script:BattleHarmfulStatuses
+    foreach ($hero in $Runtime.heroes) {
+        $id = $hero.id
+        $imported = @($CharacterCatalog.characters | Where-Object id -CEQ $id)
+
+        if ($imported.Count -ne 1 -or $imported[0].displayNameKey -cne $hero.nameKey) {
+
+            throw "Battle hero must match an imported character and its name key: $id."
+
+        }
+
+        $ownedSkills = @($Runtime.skills | Where-Object heroId -CEQ $id)
+        foreach ($skill in $ownedSkills) {
+            $slot = [int]$skill.slot
+            $key = $skill.id
+            $namedGraph = @($imported[0].skills | Where-Object id -CEQ $skill.presentationId)
+
+            $missingPassiveGraph = $skill.target -ceq 'passive' -and -not $skill.presentationId
+
+            $binding = $imported[0].PSObject.Properties['publicPrimaryGraphs']
+
+            if ($binding -and -not $skill.hidden) {
+
+                $nativeSlot = $binding.Value.PSObject.Properties[[string]$slot]
+
+                $expectedGraph = if ($nativeSlot) { [string]$nativeSlot.Value } else { '' }
+
+                if ([string]$skill.presentationId -cne $expectedGraph -or
+
+                    ($expectedGraph -and $namedGraph.Count -ne 1)) {
+
+                    throw "Battle skill presentation does not match the imported graph for $key."
+
+                }
+
+            } else {
+
+                $graphSlot = @($ownedSkills | Where-Object { $_.slot -le $slot -and $_.presentationId }).Count - 1
+
+                if ($skill.hidden -and -not $missingPassiveGraph -and $namedGraph.Count -ne 1) { throw "Missing original hidden follow-up graph for $key." }
+
+                if (-not $skill.hidden -and -not $missingPassiveGraph -and ($namedGraph.Count -ne 1 -or $graphSlot -lt 0 -or
+
+                    $graphSlot -ge @($imported[0].skills).Count -or $imported[0].skills[$graphSlot].id -cne $skill.presentationId)) {
+
+                    throw "Battle skill presentation does not match the imported graph for $key."
+
+                }
+
+            }
+
+            $sourceIcon = [string]$skillSource.entries.PSObject.Properties[$skill.nameKey].Value.sourceIcon
+
+            if ($sourceIcon -cnotmatch '\A[a-z0-9_]+\z' -or $skill.iconAsset -cne "$iconDir/$sourceIcon.png" -or
+
+                -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.iconAsset)) -PathType Leaf)) {
+
+                throw "Battle skill icon does not match the imported asset for $key."
+
+            }
+
+            if ($skill.alternatePresentationStatus -or $skill.alternatePresentationId) {
+
+                if ($skill.alternatePresentationStatus -cnotin ($beneficialStatuses + $harmfulStatuses + @('RandomMiddleRoll')) -or $skill.target -ceq 'passive' -or
+
+                    $skill.alternatePresentationId -ceq $skill.presentationId -or
+
+                    $skill.alternatePresentationId -cnotin $imported[0].skills.id) {
+
+                    throw "Invalid status-dependent skill presentation for $key."
+
+                }
+
+            }
+
+            if ($skill.alternateNameKey -or $skill.alternateDescriptionKey -or $skill.alternateIconAsset) {
+
+                if ($skill.alternatePresentationStatus -cnotin $beneficialStatuses -or
+
+                    $skill.alternateNameKey -cnotin $messages.key -or $skill.alternateDescriptionKey -cnotin $messages.key -or
+
+                    $skill.alternateIconAsset -cnotmatch ('^' + [regex]::Escape($iconDir) + '/sk_' + $id + '_[0-9_]+\.png$') -or
+
+                    -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.alternateIconAsset)) -PathType Leaf)) {
+
+                    throw "Invalid alternate skill HUD for $key."
+
+                }
+
+            }
+
+            $hasVariant = -not [string]::IsNullOrWhiteSpace($skill.speedUpPresentationId)
+
+            if ($hasVariant) {
+
+                if ($skill.target -ceq 'passive' -or $skill.speedUpPresentationId -ceq $skill.presentationId -or
+
+                    $skill.speedUpPresentationId -cnotin $imported[0].skills.id -or
+
+                    $skill.speedUpIconAsset -cnotmatch ('\A' + [regex]::Escape($iconDir) + '/sk_' + $id + '_[0-9]+\.png\z') -or
+
+                    -not (Test-Path -LiteralPath (Resolve-NamePath -Path (Join-Path $Repo $skill.speedUpIconAsset)) -PathType Leaf) -or
+
+                    $null -eq $skill.speedUpAttackRateBp -or $null -eq $skill.speedUpPowerBp -or
+
+                    [string]::IsNullOrWhiteSpace($skill.speedUpNameKey) -or [string]::IsNullOrWhiteSpace($skill.speedUpDescriptionKey) -or
+
+                    $skill.speedUpNameKey -cnotin $messages.key -or $skill.speedUpDescriptionKey -cnotin $messages.key) {
+
+                    throw "Battle speed-up variant references or coefficients are invalid for $key."
+
+                }
+
+            } elseif ($skill.speedUpIconAsset -or $skill.speedUpNameKey -or $skill.speedUpDescriptionKey -or
+
+                $null -ne $skill.speedUpAttackRateBp -or $null -ne $skill.speedUpPowerBp) {
+
+                throw "Battle speed-up variant requires a presentation for $key."
+
+            }
+
+            if ($skill.burnPresentationId -and ($skill.soulBurnCost -le 0 -or
+
+                $skill.burnPresentationId -ceq $skill.presentationId -or $skill.burnPresentationId -cnotin $imported[0].skills.id)) {
+
+                throw "Battle Soul Burn presentation is invalid for $key."
+
+            }
+
+            if ($skill.counterPresentationId -and ($skill.target -cne 'passive' -or
+
+                $skill.counterPresentationId -ceq $skill.presentationId -or $skill.counterPresentationId -cnotin $imported[0].skills.id)) {
+
+                throw "Invalid counterattack graph for $key."
+
+            }
+
+        }
+    }
+}
+
+function Export-BattleCatalog {
+    param([string]$Repo, [string]$JsonDir, $CharacterCatalog, [object[]]$CharacterMessages)
+    $runtime = New-BattleCatalogData -Repo $Repo -JsonDir $JsonDir -CharacterMessages $CharacterMessages
+    Confirm-BattleImportedArt -Repo $Repo -Runtime $runtime -CharacterCatalog $CharacterCatalog
+    Write-BattleCatalogData -Runtime $runtime -Path (Join-Path $JsonDir 'battle-catalog.json')
+}
+
+function Write-BattleCatalogData {
+    param($Runtime, [string]$Path)
     $canonicalJson = ($runtime | ConvertTo-Json -Depth 20).Replace(([string][char]13 + [char]10), [string][char]10)
 
-    [IO.File]::WriteAllText((Resolve-NamePath -Path (Join-Path $JsonDir 'battle-catalog.json') -Write), $canonicalJson + [char]10,
+    [IO.File]::WriteAllText((Resolve-NamePath -Path $Path -Write), $canonicalJson + [char]10,
 
         [Text.UTF8Encoding]::new($false))
 
 }
-

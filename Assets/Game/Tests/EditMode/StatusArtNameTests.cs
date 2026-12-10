@@ -25,7 +25,7 @@ namespace AstralOath.Client.Tests
                 .Select(guid => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
             Assert.That(glyphs, Is.Not.Empty);
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);
-            object art = Activator.CreateInstance(type, manifest, glyphs, Array.Empty<Sprite>());
+            object art = Activator.CreateInstance(type, manifest, glyphs, null);
             object[] arguments = { kind, null };
             Assert.That(type.GetMethod("TryGet").Invoke(art, arguments), Is.True);
             var icon = (Sprite)arguments[1].GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.Public).GetValue(arguments[1]);

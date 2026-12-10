@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ravi_m_skill_03_12_back.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ravi_m_skill_03_12_back.atlas",
+  "pages": [
+    {
+      "name": "ravi_m_skill_03_12_back.sct",
+      "address": "characterlab/source/effect/ravi_m_skill_03_12_back.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

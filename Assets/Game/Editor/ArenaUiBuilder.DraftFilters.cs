@@ -469,7 +469,7 @@ namespace AstralOath.Editor
                 or "readiness_per_target_status" or "readiness_fixed" or "off_turn_readiness" or "trigger_readiness" => "effect_raise",
             "reduce_readiness" or "reduce_readiness_double" => "effect_reduce",
             "grant_extra_turn" => "effect_extra_turn",
-            "revive" => "effect_revive",
+            "revive" or "revive_random_ally_on_kill" => "effect_revive",
             "dual_attack" => "effect_dual_attack",
             "counterattack" => "effect_counter",
             "target_health_barrier" or "caster_health_barrier" or "caster_attack_barrier" => "effect_barrier",

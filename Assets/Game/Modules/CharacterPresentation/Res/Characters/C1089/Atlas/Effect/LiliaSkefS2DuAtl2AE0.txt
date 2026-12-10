@@ -1,0 +1,153 @@
+
+lilias_skeff_sk2_dust.sct
+size: 468,546
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bibian/dust_ground_04
+  rotate: false
+  xy: 2, 33
+  size: 288, 128
+  orig: 288, 128
+  offset: 0, 0
+  index: -1
+bibian/dust_ground_08
+  rotate: true
+  xy: 2, 163
+  size: 323, 51
+  orig: 323, 51
+  offset: 0, 0
+  index: -1
+bibian/dust_ground_11
+  rotate: false
+  xy: 55, 411
+  size: 229, 54
+  orig: 229, 54
+  offset: 0, 0
+  index: -1
+bibian/tornado_pillar_center_12
+  rotate: false
+  xy: 55, 334
+  size: 182, 75
+  orig: 182, 75
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_big_08
+  rotate: true
+  xy: 226, 163
+  size: 161, 81
+  orig: 161, 81
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_big_10
+  rotate: false
+  xy: 176, 467
+  size: 118, 75
+  orig: 118, 75
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_crack_03
+  rotate: true
+  xy: 432, 2
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_ti_1
+  rotate: false
+  xy: 309, 274
+  size: 133, 65
+  orig: 133, 65
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_ti_2
+  rotate: false
+  xy: 239, 341
+  size: 133, 65
+  orig: 133, 65
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_1
+  rotate: true
+  xy: 374, 341
+  size: 95, 79
+  orig: 95, 79
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_12
+  rotate: false
+  xy: 286, 408
+  size: 62, 57
+  orig: 62, 57
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_6
+  rotate: true
+  xy: 296, 467
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_7
+  rotate: true
+  xy: 421, 130
+  size: 57, 45
+  orig: 57, 45
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_8
+  rotate: false
+  xy: 2, 488
+  size: 50, 41
+  orig: 50, 41
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_9
+  rotate: true
+  xy: 414, 67
+  size: 61, 51
+  orig: 61, 51
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_1
+  rotate: false
+  xy: 292, 33
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_3
+  rotate: false
+  xy: 350, 438
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_4
+  rotate: false
+  xy: 55, 467
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_5
+  rotate: true
+  xy: 309, 154
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+fire/flash
+  rotate: false
+  xy: 55, 163
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/bellona_a01.scsp/json",
+  "atlasAddress": "characterlab/source/model/bellona_a01.atlas",
+  "pages": [
+    {
+      "name": "bellona_a01.sct",
+      "address": "characterlab/source/model/bellona_a01.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

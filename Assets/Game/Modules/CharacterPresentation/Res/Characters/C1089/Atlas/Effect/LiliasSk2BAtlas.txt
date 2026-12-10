@@ -1,0 +1,90 @@
+
+lilias_sk2_b.sct
+size: 505,887
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+heal_3
+  rotate: false
+  xy: 189, 542
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+lilias/sk2_hex_round_01
+  rotate: false
+  xy: 2, 355
+  size: 185, 185
+  orig: 185, 185
+  offset: 0, 0
+  index: -1
+lilias/sk2_hex_round_02
+  rotate: false
+  xy: 2, 542
+  size: 185, 185
+  orig: 185, 185
+  offset: 0, 0
+  index: -1
+lilias/sk2_hex_round_03
+  rotate: false
+  xy: 189, 355
+  size: 185, 185
+  orig: 185, 185
+  offset: 0, 0
+  index: -1
+or_1
+  rotate: true
+  xy: 376, 292
+  size: 91, 67
+  orig: 91, 67
+  offset: 0, 0
+  index: -1
+ring&circle/circle_light2
+  rotate: false
+  xy: 2, 2
+  size: 351, 351
+  orig: 351, 351
+  offset: 0, 0
+  index: -1
+ring&circle/ring_flash
+  rotate: false
+  xy: 350, 542
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+sc1
+  rotate: false
+  xy: 360, 689
+  size: 143, 143
+  orig: 143, 143
+  offset: 0, 0
+  index: -1
+sc2
+  rotate: false
+  xy: 355, 2
+  size: 143, 143
+  orig: 143, 143
+  offset: 0, 0
+  index: -1
+sc3
+  rotate: false
+  xy: 355, 147
+  size: 143, 143
+  orig: 143, 143
+  offset: 0, 0
+  index: -1
+sc4
+  rotate: false
+  xy: 2, 729
+  size: 143, 143
+  orig: 143, 143
+  offset: 0, 0
+  index: -1
+scan_glow2
+  rotate: false
+  xy: 189, 716
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,40 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ravi_m_skill_03_3_rune_elec",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "ravi_m_skill_03_3_rune",
+      "format": "spine",
+      "globalZ": -50.0
+    },
+    {
+      "source": "ravi_m_skill_03_4_exp_front",
+      "x": "60",
+      "scale": "1.05",
+      "delay": "932",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "ravi_m_skill_03_4_exp_back",
+      "x": "60",
+      "scale": "1.05",
+      "delay": "932",
+      "format": "spine",
+      "globalZ": -50.0
+    },
+    {
+      "source": "ravi_m_sk3_p1",
+      "x": "-55",
+      "y": "430",
+      "rotate": "60",
+      "delay": "1897",
+      "format": "particle",
+      "globalZ": 10.0
+    }
+  ]
+}

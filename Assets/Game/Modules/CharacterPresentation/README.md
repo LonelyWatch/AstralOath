@@ -1,5 +1,7 @@
 # CharacterPresentation
 
+新增角色沿用ID／用途目录与原GUID，由 `AstralOath.Editor.HeroUiAuthor.Generate` 生成字符串索引、固定分组缩略图和骨骼描述；战斗与实验室采集器随后分别同步。不要从已瘦身的名册反推所有原始图片，也不复制旧镜像的meta。[生成顺序](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
+
 角色 UI 美术按 ID 和用途加载，列表小头像固定分组，窗口与显示项持有租约。生成入口、GUID 搬迁、显示清理顺序与 Foundation AOT 母包边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
 
 ## 动态立绘采样

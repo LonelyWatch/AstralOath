@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_fire_c_skill_3",
+      "format": "particle",
+      "globalZ": 5.0
+    }
+  ]
+}

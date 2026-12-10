@@ -1,0 +1,649 @@
+{
+  "id": "c_lilias_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 7
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 1,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "guid": 3,
+        "etty": "IDLE"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.3,
+        "guid": 4,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill1",
+        "guid": 5,
+        "etty": "ANI"
+      },
+      {
+        "source": "lilias_skeff_sk1_target.cfx",
+        "scale": 1.0,
+        "location": 2,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "state": "start",
+        "guid": 7,
+        "etty": "ENTRY"
+      },
+      {
+        "source": "lilias_skeff_sk1_self.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 8,
+        "etty": "EFFECT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "lilias_cm_sk1",
+        "guid": 9,
+        "etty": "SHAKE"
+      },
+      {
+        "ver": 2,
+        "location": 16,
+        "style": 3,
+        "x": 40.0,
+        "guid": 10,
+        "etty": "MOVE"
+      },
+      {
+        "scale": "1.1",
+        "curve": "0.2911877,0.9548611,1,1",
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -200.0,
+        "y": -30.0,
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 13,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ver": 2,
+        "location": 11,
+        "style": 3,
+        "guid": 14,
+        "etty": "MOVE"
+      },
+      {
+        "from": "jump2",
+        "to": "landing2",
+        "guid": 15,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "source": "lilias_skeff_sk1_self_last.cfx",
+        "scale": 1.0,
+        "location": 11,
+        "guid": 16,
+        "etty": "EFFECT"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.5,
+        "duration": 1800,
+        "localZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "d1",
+        "guid": 17,
+        "etty": "DARK"
+      },
+      {
+        "location": 11,
+        "x": 200.0,
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 18,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 19,
+        "etty": "ZOOM"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 20,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.6,
+        "guid": 21,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 22,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.8,
+        "guid": 23,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.4,
+        "guid": 24,
+        "etty": "HIT"
+      },
+      {
+        "source": "lilias_skeff_move1.cfx",
+        "scale": 1.0,
+        "location": 11,
+        "guid": 25,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "lilias_skeff_move2.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 26,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "lilias_skeff_move3.cfx",
+        "scale": 1.0,
+        "location": 5,
+        "guid": 27,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "lilias_skeff_move4.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 28,
+        "etty": "EFFECT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 19,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "delay": 900,
+        "when": 1,
+        "Desc": "900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "delay": 66,
+        "Desc": "66",
+        "etty": "CONNECTION"
+      },
+      {
+        "cond": "0",
+        "from": 21,
+        "to": 22,
+        "delay": 132,
+        "Desc": "132",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 23,
+        "delay": 150,
+        "Desc": "150",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 24,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 20,
+        "delay": 66,
+        "Desc": "66",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 10,
+        "delay": 800,
+        "when": 1,
+        "Desc": "800",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 14,
+        "delay": 1800,
+        "when": 1,
+        "Desc": "1800",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 25,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 25,
+        "to": 26,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 26,
+        "to": 28,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 27,
+        "delay": 1733,
+        "when": 1,
+        "Desc": "1733",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/lilias_cm_sk1.scsp",
+      "address": "characterlab/source/camera/lilias_cm_sk1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.atlas",
+      "address": "characterlab/source/effect/hit_new_slash_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_slash_01.scsp",
+      "address": "characterlab/source/effect/hit_new_slash_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.sct",
+      "address": "characterlab/source/effect/hit_new_slash_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_slash_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_slash_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_slash_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_slash_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/lilias_skeff_br.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_br.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_br.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_br.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_br.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_br.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_br.sct",
+      "address": "characterlab/source/effect/lilias_skeff_br.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_move1.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_move1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_move1.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_move1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_move1.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_move1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_move1.sct",
+      "address": "characterlab/source/effect/lilias_skeff_move1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_move2.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_move2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_move2.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_move2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_move2.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_move2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_move2.sct",
+      "address": "characterlab/source/effect/lilias_skeff_move2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_move3.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_move3.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_move3.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_move3.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_move3.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_move3.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_move3.sct",
+      "address": "characterlab/source/effect/lilias_skeff_move3.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_move4.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_move4.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_move4.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_move4.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_move4.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_move4.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_move4.sct",
+      "address": "characterlab/source/effect/lilias_skeff_move4.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self.sct",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self_last.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self_last.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self_last.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self_last.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self_last.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self_last.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_self_last.sct",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_self_last.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target.cfx",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target_b.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target_b.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target_b.sct",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target_f.atlas",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target_f.scsp",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilias_skeff_sk1_target_f.sct",
+      "address": "characterlab/source/effect/lilias_skeff_sk1_target_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/lilias.timeline",
+      "address": "characterlab/source/model/lilias.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

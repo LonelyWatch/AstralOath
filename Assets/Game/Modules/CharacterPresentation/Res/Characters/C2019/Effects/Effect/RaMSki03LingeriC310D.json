@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ravi_m_skill_03_lingering",
+      "format": "spine",
+      "globalZ": 30.0
+    },
+    {
+      "source": "ravi_m_sk3_p2",
+      "format": "particle",
+      "globalZ": 10.0
+    }
+  ]
+}

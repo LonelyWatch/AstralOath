@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_fire_c_b_idle_loop",
+      "z": "50",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "staff_fire_c_b_idle_loop",
+      "x": "-100",
+      "y": "400",
+      "z": "50",
+      "format": "particle"
+    }
+  ]
+}

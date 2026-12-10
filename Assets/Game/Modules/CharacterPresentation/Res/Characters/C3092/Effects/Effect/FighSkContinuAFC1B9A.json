@@ -1,0 +1,101 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.7",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.8",
+      "rotate": "5",
+      "delay": "200",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.7",
+      "rotate": "2.5",
+      "delay": "400",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.8",
+      "rotate": "5",
+      "delay": "600",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.7",
+      "rotate": "0",
+      "delay": "800",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.8",
+      "rotate": "5",
+      "delay": "1000",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.7",
+      "delay": "1200",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage1",
+      "x": "340",
+      "y": "220",
+      "z": "6",
+      "scale": "0.8",
+      "rotate": "5",
+      "delay": "1400",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage2_f",
+      "x": "353",
+      "y": "400",
+      "z": "7",
+      "rotate": "-33.5",
+      "delay": "1733",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage2_f",
+      "x": "478",
+      "y": "403",
+      "z": "7",
+      "rotate": "56",
+      "delay": "2333",
+      "format": "spine",
+      "disable": true
+    }
+  ]
+}

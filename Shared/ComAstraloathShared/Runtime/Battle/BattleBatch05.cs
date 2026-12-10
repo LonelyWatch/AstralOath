@@ -34,6 +34,7 @@ namespace AstralOath.Shared.Battle
             private void ResolveEnemyNonAttackReadiness(Unit caster)
             {
                 ResolveReadyNonAttack(caster);
+                ResolveNonAttackProvoke(caster);
                 foreach (var holder in units.Where(unit => unit.Alive && unit.Side != caster.Side && CanActivateOffTurn(unit)))
                 foreach (var passive in Passives(holder))
                 foreach (var effect in passive.Effects.Where(effect => effect.phase == "after_enemy_non_attack"))

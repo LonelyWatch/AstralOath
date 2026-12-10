@@ -34,6 +34,30 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset", "Heroes", "Id", "FilterEffects")]
+        [TestCase("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset", "heroes", "id", "filterEffects")]
+        public void GeneratedRostersIncludeConditionalAndDirectRevivers(string asset, string rows, string idField, string effectsField)
+        {
+            var source = JObject.Parse(File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json"));
+            var owners = source["skills"].ToDictionary(skill => (string)skill["id"], skill => (string)skill["heroId"]);
+            var roster = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(asset)).FindProperty(rows);
+            var indexed = Enumerable.Range(0, roster.arraySize).Select(roster.GetArrayElementAtIndex)
+                .Where(hero =>
+                {
+                    var keys = hero.FindPropertyRelative(effectsField);
+                    return Enumerable.Range(0, keys.arraySize).Any(i => keys.GetArrayElementAtIndex(i).stringValue == "effect_revive");
+                })
+                .Select(hero => hero.FindPropertyRelative(idField).stringValue).ToArray();
+
+            foreach (string operation in new[] { "revive", "revive_random_ally_on_kill" })
+            {
+                var expected = source["effects"].Where(effect => (string)effect["operation"] == operation)
+                    .Select(effect => owners[(string)effect["skillId"]]).Distinct().ToArray();
+                Assert.That(expected, Is.Not.Empty, operation);
+                Assert.That(indexed, Is.SupersetOf(expected), asset + " " + operation);
+            }
+        }
+
         [TestCase("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset", "Heroes", "Id")]
         [TestCase("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset", "heroes", "id")]
         public void RosterArtworkCoversEveryBattleHero(string asset, string rows, string idField)

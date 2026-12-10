@@ -1,0 +1,132 @@
+
+ravi_m_skill_03_12_back.sct
+size: 460,254
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_02
+  rotate: false
+  xy: 109, 244
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1
+cloud_03
+  rotate: false
+  xy: 155, 166
+  size: 91, 86
+  orig: 91, 86
+  offset: 0, 0
+  index: -1
+cloud_08
+  rotate: true
+  xy: 422, 203
+  size: 44, 36
+  orig: 44, 36
+  offset: 0, 0
+  index: -1
+cloud_09
+  rotate: false
+  xy: 248, 212
+  size: 71, 40
+  orig: 71, 40
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: true
+  xy: 378, 203
+  size: 47, 42
+  orig: 47, 42
+  offset: 0, 0
+  index: -1
+elec_1-3
+  rotate: true
+  xy: 144, 2
+  size: 162, 71
+  orig: 162, 71
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 217, 2
+  size: 135, 135
+  orig: 135, 135
+  offset: 0, 0
+  index: -1
+frag_ring_10
+  rotate: true
+  xy: 2, 169
+  size: 83, 53
+  orig: 83, 53
+  offset: 0, 0
+  index: -1
+frag_ring_11
+  rotate: true
+  xy: 57, 169
+  size: 76, 50
+  orig: 76, 50
+  offset: 0, 0
+  index: -1
+frag_ring_12
+  rotate: true
+  xy: 109, 169
+  size: 73, 44
+  orig: 73, 44
+  offset: 0, 0
+  index: -1
+frag_ring_13
+  rotate: false
+  xy: 321, 212
+  size: 55, 40
+  orig: 55, 40
+  offset: 0, 0
+  index: -1
+frag_ring_14
+  rotate: true
+  xy: 405, 148
+  size: 53, 41
+  orig: 53, 41
+  offset: 0, 0
+  index: -1
+frag_ring_15
+  rotate: false
+  xy: 336, 148
+  size: 67, 53
+  orig: 67, 53
+  offset: 0, 0
+  index: -1
+frag_ring_16
+  rotate: false
+  xy: 354, 92
+  size: 92, 54
+  orig: 92, 54
+  offset: 0, 0
+  index: -1
+fragment1
+  rotate: false
+  xy: 248, 139
+  size: 86, 71
+  orig: 86, 71
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 354, 2
+  size: 94, 88
+  orig: 94, 88
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: true
+  xy: 2, 2
+  size: 165, 69
+  orig: 165, 69
+  offset: 0, 0
+  index: -1
+tornado_wave_02
+  rotate: true
+  xy: 73, 2
+  size: 165, 69
+  orig: 165, 69
+  offset: 0, 0
+  index: -1

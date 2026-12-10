@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fighter_skill_wind_f",
+      "z": "6",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_wind_parti",
+      "z": "6",
+      "delay": "766",
+      "format": "particle"
+    }
+  ]
+}

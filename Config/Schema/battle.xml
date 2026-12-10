@@ -68,7 +68,7 @@
   <bean name="SkillRow">
     <var name="id" type="string"/>
     <var name="heroId" type="string#ref=battle.BattleHeroes"/>
-    <var name="slot" type="int#range=[1,6]"/>
+    <var name="slot" type="int#range=[1,7]"/>
     <var name="nameKey" type="string#ref=battle.BattleMessages"/>
     <var name="descriptionKey" type="string#ref=battle.BattleMessages"/>
     <var name="presentationId" type="string"/>

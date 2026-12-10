@@ -4905,6 +4905,166 @@
         "width": 222,
         "height": 89
       }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1095/Ui/Card/C1095L.png",
+      "sources": [
+        {
+          "source": "face/c1095_l.png",
+          "sha256": "b590b0d34e243e1a7faca42f9dc3b8353911c5f956a4a629ec26030aa7ba6cd2"
+        }
+      ],
+      "outputSha256": "b590b0d34e243e1a7faca42f9dc3b8353911c5f956a4a629ec26030aa7ba6cd2",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4001/Ui/Card/C4001L.png",
+      "sources": [
+        {
+          "source": "face/c4001_l.png",
+          "sha256": "247e3f3e099cde3931d629fb03dc9a44b0cef2f4d4e0024b458f2b7be3f46fa8"
+        }
+      ],
+      "outputSha256": "247e3f3e099cde3931d629fb03dc9a44b0cef2f4d4e0024b458f2b7be3f46fa8",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 326,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C5071/Ui/Card/C5071L.png",
+      "sources": [
+        {
+          "source": "face/c5071_l.png",
+          "sha256": "739e91b7e8b38de7e04edfde213b9a92c38d955aac2495a795b49a9e05c82a7b"
+        }
+      ],
+      "outputSha256": "739e91b7e8b38de7e04edfde213b9a92c38d955aac2495a795b49a9e05c82a7b",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 326,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2019/Ui/Card/C2019L.png",
+      "sources": [
+        {
+          "source": "face/c2019_l.png",
+          "sha256": "6ad35262d6a1ddb6ce63262bb3a06ad8b61be14379fed0a5c430a4f09294f366"
+        }
+      ],
+      "outputSha256": "6ad35262d6a1ddb6ce63262bb3a06ad8b61be14379fed0a5c430a4f09294f366",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 326,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2029/Ui/Card/C2029L.png",
+      "sources": [
+        {
+          "source": "face/c2029_l.png",
+          "sha256": "1c3ad3889aece651b7b24494b113f5fa27295a8f1f021a9ac9e7a0b1def4c226"
+        }
+      ],
+      "outputSha256": "1c3ad3889aece651b7b24494b113f5fa27295a8f1f021a9ac9e7a0b1def4c226",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 326,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C4051/Ui/Card/C4051L.png",
+      "sources": [
+        {
+          "source": "face/c4051_l.png",
+          "sha256": "55f9a9c3d634f0ca3030c92d6539fc6486ba105795f593a2d3769691efa5eb7e"
+        }
+      ],
+      "outputSha256": "55f9a9c3d634f0ca3030c92d6539fc6486ba105795f593a2d3769691efa5eb7e",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1089/Ui/Card/C1089L.png",
+      "sources": [
+        {
+          "source": "face/c1089_l.png",
+          "sha256": "17d21f20a2f77ffd4e70331a15257576337936b18a0888c32431d33cdbaf9ea1"
+        }
+      ],
+      "outputSha256": "17d21f20a2f77ffd4e70331a15257576337936b18a0888c32431d33cdbaf9ea1",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 164,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C2053/Ui/Card/C2053L.png",
+      "sources": [
+        {
+          "source": "face/c2053_l.png",
+          "sha256": "71941303a34cb115c63fdda0b350344ba1d40988af4997e0ee58ccc54605ae35"
+        }
+      ],
+      "outputSha256": "71941303a34cb115c63fdda0b350344ba1d40988af4997e0ee58ccc54605ae35",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 183,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3091/Ui/Card/C3091L.png",
+      "sources": [
+        {
+          "source": "face/c3091_l.png",
+          "sha256": "f46d76584117547d1dc7a31a989da735a1f922b3c1d77858b2c147ea9e7e8810"
+        }
+      ],
+      "outputSha256": "f46d76584117547d1dc7a31a989da735a1f922b3c1d77858b2c147ea9e7e8810",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 197,
+        "height": 89
+      }
+    },
+    {
+      "asset": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C3092/Ui/Card/C3092L.png",
+      "sources": [
+        {
+          "source": "face/c3092_l.png",
+          "sha256": "4455cdd30d971d16f2a7b4839c73b88cb304fea44167fe6399aa204149bcb17f"
+        }
+      ],
+      "outputSha256": "4455cdd30d971d16f2a7b4839c73b88cb304fea44167fe6399aa204149bcb17f",
+      "conversion": {
+        "method": "original-asset",
+        "compression": "none",
+        "width": 222,
+        "height": 89
+      }
     }
   ],
   "sourceLayouts": [

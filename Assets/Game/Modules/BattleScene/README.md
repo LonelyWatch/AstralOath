@@ -1,5 +1,7 @@
 # BattleScene
 
+直接SCSP命中、CFX容器和粒子分别按原引用格式播放。有限父的附着子占用不能超出有效父生命周期；具名循环STOP的结束段分别受显式自身寿命和父截止限制，不能把单次loop周期当作退出截止。[源语义与回归入口](../../../../Docs/Development/CharacterAssetImport.md#2-转换保留原始语义)
+
 ## 玩家头像的场景持有
 
 `BattleOnlinePlayers.OwnArtwork` 将玩家头像租约交给 `BattleOnlineLaunch`，场景成功卸载后才释放；卸载失败保留到重试成功。未接受的进入请求仍由调用方回收，页面返回不能提前释放战斗 HUD 正在显示的头像。[角色美术与释放顺序](../../../../Docs/Development/HeroArt.md)

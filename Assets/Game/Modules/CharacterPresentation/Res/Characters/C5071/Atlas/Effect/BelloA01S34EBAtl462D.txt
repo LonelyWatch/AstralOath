@@ -1,0 +1,41 @@
+
+bellona_a01_sk3_4eff_b.sct
+size: 226,590
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bell_a01_b
+  rotate: false
+  xy: 2, 2
+  size: 222, 68
+  orig: 222, 68
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 419
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 173, 419
+  size: 46, 46
+  orig: 46, 46
+  offset: 0, 0
+  index: -1
+wt_b_1
+  rotate: false
+  xy: 2, 72
+  size: 201, 345
+  orig: 201, 345
+  offset: 0, 0
+  index: -1
+wt_s_3_2
+  rotate: false
+  xy: 173, 467
+  size: 37, 88
+  orig: 37, 88
+  offset: 0, 0
+  index: -1

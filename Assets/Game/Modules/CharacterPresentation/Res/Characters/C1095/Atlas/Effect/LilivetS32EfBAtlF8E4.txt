@@ -1,0 +1,41 @@
+
+lilivett_sk3_2eff_b.sct
+size: 401,420
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ca_ptc
+  rotate: true
+  xy: 2, 110
+  size: 149, 226
+  orig: 149, 226
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 230, 204
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+space_1
+  rotate: false
+  xy: 2, 261
+  size: 198, 157
+  orig: 198, 157
+  offset: 0, 0
+  index: -1
+space_2
+  rotate: false
+  xy: 260, 2
+  size: 136, 200
+  orig: 136, 200
+  offset: 0, 0
+  index: -1
+space_3
+  rotate: true
+  xy: 2, 2
+  size: 106, 256
+  orig: 106, 256
+  offset: 0, 0
+  index: -1

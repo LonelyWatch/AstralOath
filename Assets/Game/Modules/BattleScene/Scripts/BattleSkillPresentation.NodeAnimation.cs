@@ -59,7 +59,8 @@ namespace AstralOath.Client.BattleScene
 
         private string NodeAnimationBone(JObject node, string source)
         {
-            if (node["bone"] != null) return (string)node["bone"];
+            string selected = (string)node["bone"];
+            if (!string.IsNullOrWhiteSpace(selected)) return selected;
             // The root→bone rigs used for target displacement also occur with an explicit "bone".
             // An omitted name is unambiguous only when that child owns the motion.
             var rig = Document(source);

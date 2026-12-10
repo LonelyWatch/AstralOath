@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/basar_m_cat.scsp/json",
+  "atlasAddress": "characterlab/source/effect/basar_m_cat.atlas",
+  "pages": [
+    {
+      "name": "basar_m_cat.sct",
+      "address": "characterlab/source/effect/basar_m_cat.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

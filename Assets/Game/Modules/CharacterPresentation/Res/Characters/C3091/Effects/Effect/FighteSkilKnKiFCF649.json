@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fighter_skill_damage1",
+      "x": "390",
+      "y": "220",
+      "z": "6",
+      "scale": "0.8",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_damage2_f",
+      "x": "250",
+      "y": "350",
+      "z": "7",
+      "rotate": "-23.5",
+      "delay": "333",
+      "format": "spine"
+    }
+  ]
+}

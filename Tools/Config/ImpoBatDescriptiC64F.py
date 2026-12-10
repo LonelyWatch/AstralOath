@@ -42,6 +42,8 @@ STATUS_TEXT_IDS = {
     "stic_target": "stic_sign",
     "stic_att_inc": "stic_weekthrough",
     "stic_illusion_aura": "stic_illusion",
+    "stic_lovely_aura": "stic_lovely",
+    "stic_wargod_aura": "stic_wargod",
 }
 
 
@@ -97,7 +99,14 @@ def followup_graphs():
 
 # The fixed r4262 hidden follow-up has no own ZHS description. Keep a dedicated
 # project key while recording the actual S1 text row and parameter owner.
-DESCRIPTION_SOURCE_ALIASES = {"sk_c2048_4": "sk_c2048_1"}
+DESCRIPTION_SOURCE_ALIASES = {
+    "sk_c2048_4": "sk_c2048_1",
+    "sk_c4051_6": "sk_c4051_2",
+    "sk_c1089_4": "sk_c1089_2",
+    "sk_c2053_5": "sk_c2053_2",
+    "sk_c2053_7": "sk_c2053_2",
+    "sk_c3091_4": "sk_c3091_2",
+}
 
 
 def description_source(selected, skills, text):
@@ -141,10 +150,20 @@ def build_source(export, release, manifest_sha256):
         awakened = upgraded and upgraded["base_skill"] == base_id and upgraded["parent_skill"] == upgraded["id"]
         selected = upgraded if awakened else base
         prefix = f"battle.skill.{skill['id']}"
-        add(skill["nameKey"], selected["name"], selected["id"])
+        name_id = selected["name"]
+        if name_id not in text:
+            owner = {"sk_c4051_6": "sk_c4051_2", "sk_c2053_5": "sk_c2053_2"}.get(selected["id"])
+            require(owner in skills and skills[owner]["name"] in text,
+                    f"Missing original skill name: {selected['id']}/{name_id}")
+            name_id = skills[owner]["name"]
+        add(skill["nameKey"], name_id, selected["id"])
+        if name_id != selected["name"]:
+            entries[skill["nameKey"]]["sourceAliasReason"] = "Selected name absent, actual base/public passive name"
         entries[skill["nameKey"]]["sourceIcon"] = selected["sk_icon"]
         description = description_source(selected, skills, text)
         add(skill["descriptionKey"], description["sk_description"], description["id"], description)
+        if description is not selected and selected["id"] != "sk_c2048_4":
+            entries[skill["descriptionKey"]]["sourceAliasReason"] = "Hidden owner description"
         if awakened:
             add(prefix + ".unawakened.description", base["sk_description"], base_id, base)
         burn_id = selected["soulburn_skill"]
@@ -191,9 +210,14 @@ def build_source(export, release, manifest_sha256):
         texture_id = __name_paths.source_name(Path(status["asset"]).stem)
         text_id = STATUS_TEXT_IDS.get(texture_id, texture_id)
         prefix = "battle.status." + status["kind"].lower()
-        add(prefix + ".name", text_id + "_skeffnm", texture_id)
-        add(prefix + ".description", text_id + "_de", texture_id)
+        source_id = "lovely" if texture_id == "stic_lovely_aura" else texture_id
+        add(prefix + ".name", text_id + "_skeffnm", source_id)
+        add(prefix + ".description", text_id + "_de", source_id)
 
+    if any(row["operation"] == "war_god_ally_death" for row in read_csv(TABLES / "battle_skill_effects.csv")):
+        status = statuses["pa_c2019_8_1"]
+        add("battle.status.wargod.name", "stic_wargod_skeffnm", status["id"])
+        add("battle.status.wargod.description", "stic_wargod_de", status["id"])
     add("battle.inspect.dual_attack.name", "stic_coop_skeffnm", "stic_coop")
     add("battle.inspect.dual_attack.description", "stic_coop_de", "stic_coop")
     add("battle.inspect.extra_turn.name", "stic_addturn_skeffnm", "stic_addturn")

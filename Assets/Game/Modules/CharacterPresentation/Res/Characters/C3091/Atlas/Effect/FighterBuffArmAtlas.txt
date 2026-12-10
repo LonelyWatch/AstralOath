@@ -1,0 +1,48 @@
+
+fighter_buff_arm.sct
+size: 470,230
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+arm1_1
+  rotate: true
+  xy: 2, 67
+  size: 109, 112
+  orig: 109, 112
+  offset: 0, 0
+  index: -1
+arm1_2
+  rotate: false
+  xy: 2, 2
+  size: 180, 63
+  orig: 180, 63
+  offset: 0, 0
+  index: -1
+arm1_3
+  rotate: true
+  xy: 269, 99
+  size: 129, 178
+  orig: 129, 178
+  offset: 0, 0
+  index: -1
+arm2_1
+  rotate: false
+  xy: 184, 2
+  size: 120, 80
+  orig: 120, 80
+  offset: 0, 0
+  index: -1
+arm2_2
+  rotate: false
+  xy: 116, 84
+  size: 151, 121
+  orig: 151, 121
+  offset: 0, 0
+  index: -1
+arm2_3
+  rotate: true
+  xy: 306, 2
+  size: 95, 162
+  orig: 95, 162
+  offset: 0, 0
+  index: -1

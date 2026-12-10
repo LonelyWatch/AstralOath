@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/haatan.scsp/json",
+  "atlasAddress": "characterlab/source/model/haatan.atlas",
+  "pages": [
+    {
+      "name": "haatan.sct",
+      "address": "characterlab/source/model/haatan.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

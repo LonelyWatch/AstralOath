@@ -250,6 +250,13 @@ SKILL_VARIANTS.update({('c2048', 1): 'c_araminta_m_skill_01', ('c2048', 2): None
 EXTRA_SKILL_GRAPHS.update({'c2048': {'c_araminta_m_skill_02': 'character.araminta_m.passive_source'}, 'c1092': {'c_sol_skill_02': 'character.sol.passive_source'}, 'c2002': {'c_cecilia_m_02': 'character.cecilia_m.passive_source'}})
 SOURCE_VISUALS_BY_CHARACTER.update({'c2048': ('effect/stse_burn.cfx', 'effect/stse_stun.cfx'), 'c4034': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_speed_up.cfx'), 'c1092': ('effect/stse_silence.cfx', 'effect/stse_weak.cfx'), 'c1093': ('effect/stse_bleed.cfx',), 'c2015': ('effect/stse_sleep.cfx',), 'c2054': ('effect/stse_rage.cfx', 'effect/stse_stun.cfx'), 'c1094': ('effect/stse_attackpower_down.cfx', 'effect/stse_blind.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_stun.cfx'), 'c4042': ('effect/heal_hp_01.cfx', 'effect/stse_immune_weak.cfx', 'effect/stse_sleep.cfx'), 'c2002': ('effect/stse_defense_up.cfx', 'effect/taunt_angry.cfx'), 'c2010': ('effect/stse_attackpower_down.cfx', 'effect/stse_blind.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_sleep.cfx', 'effect/stse_stun.cfx')})
 
+# B09 ordinary forms and native graph pointers traced from fixed pack-15-r4262.
+REVIEWED_CHARACTER_MODELS.update({'c1095': ('lilivett', '莉莉贝'), 'c4001': ('onehanded_fire_c', '混沌教屠杀追击者'), 'c5071': ('bellona_a01', '海边的维尔萝娜'), 'c2019': ('ravi_m', '末日萝菲'), 'c2029': ('leo_m', '流浪勇士雷欧'), 'c4051': ('staff_fire_c', '研究者卡萝'), 'c1089': ('lilias', '莉莉亚斯'), 'c2053': ('basar_m', '沙漠宝石巴萨尔'), 'c3091': ('haatan', '哈坦'), 'c3092': ('lena', '雷娜')})
+CHARACTERS.update(REVIEWED_CHARACTER_MODELS)
+SKILL_VARIANTS.update({('c1095', 1): 'c_lilivett_skill_01', ('c1095', 2): 'c_lilivett_skill_02', ('c1095', 3): 'c_lilivett_skill_03', ('c4001', 1): 'c_onehanded_fire_c_skill_01', ('c4001', 2): None, ('c4001', 3): 'c_onehanded_fire_c_skill_03', ('c5071', 1): 'c_bellona_a01_skill_01', ('c5071', 2): None, ('c5071', 3): 'c_bellona_a01_skill_03', ('c2019', 1): 'c_ravi_m_skill_01', ('c2019', 2): None, ('c2019', 3): 'c_ravi_m_skill_03', ('c2029', 1): 'c_leo_m_skill_01', ('c2029', 2): 'c_leo_m_skill_02', ('c2029', 3): 'c_leo_m_skill_03', ('c4051', 1): 'c_staff_fire_c_skill_01', ('c4051', 2): None, ('c4051', 3): 'c_staff_fire_c_skill_03', ('c1089', 1): 'c_lilias_skill_01', ('c1089', 2): None, ('c1089', 3): 'c_lilias_skill_03', ('c2053', 1): 'c_basar_m_skill_01', ('c2053', 2): None, ('c2053', 3): 'c_basar_m_skill_03', ('c3091', 1): 'c_haatan_skill_01', ('c3091', 2): 'c_haatan_skill_02', ('c3091', 3): 'c_haatan_skill_03', ('c3092', 1): 'c_lena_skill_01', ('c3092', 2): None, ('c3092', 3): 'c_lena_skill_03'})
+EXTRA_SKILL_GRAPHS.update({'c5071': {'c_bellona_a01_skill_02': 'character.bellona_a01.passive_source'}, 'c2019': {'c_ravi_m_skill_02': 'character.ravi_m.passive_source'}, 'c1089': {'c_lilias_skill_02': 'character.lilias.passive_source'}, 'c2053': {'c_basar_m_skill_02': 'character.basar_m.passive_source'}, 'c3092': {'c_lena_skill_02': 'character.lena.passive_source'}})
+SOURCE_VISUALS_BY_CHARACTER.update({'c1095': ('effect/stse_defense_up.cfx',), 'c4001': (), 'c5071': ('effect/stse_defense_down.cfx', 'effect/stse_dizzy.cfx', 'effect/stse_marktarget.cfx', 'effect/stse_weak.cfx'), 'c2019': (), 'c2029': ('effect/stse_attackpower_down.cfx', 'effect/stse_bomb.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_stun.cfx'), 'c4051': ('effect/heal_hp_01.cfx', 'effect/stse_attackpower_up.cfx', 'effect/stse_burn.cfx'), 'c1089': ('effect/stse_immune_weak.cfx', 'effect/taunt_angry.cfx'), 'c2053': ('effect/stse_immune_weak.cfx', 'effect/stse_stun.cfx'), 'c3091': ('effect/stse_attackpower_up.cfx', 'effect/stse_blind.cfx', 'effect/stse_speed_up.cfx'), 'c3092': ('effect/stse_attackpower_up.cfx',)})
+
 def primary_graphs(cid):
     stem=SKILL_STEMS.get(cid, f"c_{CHARACTERS[cid][0]}_skill")
     graphs={slot:SKILL_VARIANTS.get((cid,slot),f"{stem}_{slot:02}") for slot in range(1,4)}
@@ -317,6 +324,8 @@ JAPANESE_BANK_BY_CHARACTER.update({
 })
 
 JAPANESE_BANK_BY_CHARACTER.update({'c2048': 'sound/ja/voc4.audio_ja.bank', 'c4034': 'sound/ja/voc2.audio_ja.bank', 'c1092': 'sound/ja/voc3.audio_ja.bank', 'c1093': 'sound/ja/voc3.audio_ja.bank', 'c2015': 'sound/ja/voc3.audio_ja.bank', 'c2054': 'sound/ja/voc4.audio_ja.bank', 'c1094': 'sound/ja/voc3.audio_ja.bank', 'c4042': 'sound/ja/voc2.audio_ja.bank', 'c2002': 'sound/ja/voc3.audio_ja.bank', 'c2010': 'sound/ja/voc3.audio_ja.bank'})
+
+JAPANESE_BANK_BY_CHARACTER.update({'c1095': 'sound/ja/voc3.audio_ja.bank', 'c4001': 'sound/ja/voc2.audio_ja.bank', 'c5071': 'sound/ja/voc4.audio_ja.bank', 'c2019': 'sound/ja/voc3.audio_ja.bank', 'c2029': 'sound/ja/voc3.audio_ja.bank', 'c4051': 'sound/ja/voc2.audio_ja.bank', 'c1089': 'sound/ja/voc3.audio_ja.bank', 'c2053': 'sound/ja/voc4.audio_ja.bank', 'c3091': 'sound/ja/voc2.audio_ja.bank', 'c3092': 'sound/ja/voc2.audio_ja.bank'})
 
 def japanese_bank(character_id):
     return JAPANESE_BANK_BY_CHARACTER.get(character_id, DEFAULT_JAPANESE_BANK)
@@ -853,6 +862,9 @@ JAPANESE_PROGRAMMER_ALIASES = {
         (f"voc_c1016_skill2_{take}", f"voc_c1016_skill2_{take}_j") for take in range(1, 4)),
 }
 
+
+# B09 ordinary-form Japanese sample identities, verified against their own FMOD event paths.
+JAPANESE_PROGRAMMER_ALIASES.update({'event:/voc/skill/c_basar_m_skill_03': (('voc_c2053_skill3_2_1', 'voc_c2053_skill3_2_1(J)'), ('voc_c2053_skill3_2_2', 'voc_c2053_skill3_2_2(J)'), ('voc_c2053_skill3_3_1', 'voc_c2053_skill3_3_1(J)'), ('voc_c2053_skill3_3_2', 'voc_c2053_skill3_3_2(J)')), 'event:/voc/skill/c_onehanded_fire_c_skill_01': (('voc_c4001_skill_1_1', 'voc_c4001_skill1_1'), ('voc_c4001_skill_1_2', 'voc_c4001_skill1_2'), ('voc_c4001_skill_1_3', 'voc_c4001_skill1_3'), ('voc_c4001_skill_1_4', 'voc_c4001_skill1_4')), 'event:/voc/skill/c_onehanded_fire_c_skill_03': (('voc_c4001_skill_3_1_1', 'voc_c4001_skill3_1_1'), ('voc_c4001_skill_3_1_2', 'voc_c4001_skill3_1_2'), ('voc_c4001_skill_3_2_1', 'voc_c4001_skill3_2_1'), ('voc_c4001_skill_3_2_2', 'voc_c4001_skill3_2_2'), ('voc_c4001_skill_3_3_1', 'voc_c4001_skill3_3_1'), ('voc_c4001_skill_3_3_2', 'voc_c4001_skill3_3_2'))})
 
 def verified_japanese_aliases(used_events, audio, loaded_keys, source_events):
     aliases = {}

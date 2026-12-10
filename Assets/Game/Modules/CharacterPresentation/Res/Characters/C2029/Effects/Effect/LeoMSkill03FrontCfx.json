@@ -1,0 +1,49 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "leo_m_skill_03",
+      "z": "1",
+      "format": "spine",
+      "globalZ": 0.2
+    },
+    {
+      "source": "leo_m_skill_03_change",
+      "x": "700",
+      "y": "740",
+      "z": "2",
+      "delay": "2064",
+      "format": "spine",
+      "globalZ": 0.2,
+      "timeScale": 1.2
+    },
+    {
+      "source": "leo_m_skill_03_change2",
+      "x": "570",
+      "y": "620",
+      "z": "3",
+      "delay": "2100",
+      "format": "spine",
+      "globalZ": 0.2,
+      "timeScale": 1.2
+    },
+    {
+      "source": "leo_m_skill_03_change3",
+      "x": "340",
+      "y": "700",
+      "z": "4",
+      "delay": "2150",
+      "format": "spine",
+      "globalZ": 0.2,
+      "timeScale": 1.2
+    },
+    {
+      "source": "leo_m_skill_03",
+      "x": "1500",
+      "z": "10",
+      "delay": "3500",
+      "format": "particle",
+      "globalZ": 0.3
+    }
+  ]
+}

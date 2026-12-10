@@ -1,0 +1,284 @@
+{
+  "id": "c_lilivett_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill1",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 3,
+        "etty": "HIT"
+      },
+      {
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "from": "jump2",
+        "to": "landing2",
+        "guid": 5,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 6,
+        "etty": "MOVE"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "lilivett_sk1eff_cm",
+        "guid": 7,
+        "etty": "SHAKE"
+      },
+      {
+        "scale": "1",
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "guid": 9,
+        "etty": "IDLE"
+      },
+      {
+        "location": 16,
+        "x": -20.0,
+        "guid": 10,
+        "etty": "CAM"
+      },
+      {
+        "ver": 2,
+        "power": 60,
+        "curve": "0,0.375,1,0.9930555",
+        "location": 12,
+        "style": 2,
+        "x": -200.0,
+        "guid": 11,
+        "etty": "MOVE"
+      },
+      {
+        "scale": "1.5",
+        "guid": 12,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 13,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": 1200,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 300,
+        "fadeOut": 300,
+        "id": "dk",
+        "guid": 14,
+        "etty": "DARK"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 3,
+        "delay": 1067,
+        "when": 1,
+        "Desc": "1067",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/lilivett_sk1eff_cm.scsp",
+      "address": "characterlab/source/camera/lilivett_sk1eff_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.atlas",
+      "address": "characterlab/source/effect/hit_new_slash_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_slash_01.scsp",
+      "address": "characterlab/source/effect/hit_new_slash_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.sct",
+      "address": "characterlab/source/effect/hit_new_slash_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_slash_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_slash_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_slash_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_slash_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/lilivett_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/lilivett_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilivett_bi_ready_eff.atlas",
+      "address": "characterlab/source/effect/lilivett_bi_ready_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilivett_bi_ready_eff.scsp",
+      "address": "characterlab/source/effect/lilivett_bi_ready_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_bi_ready_eff.sct",
+      "address": "characterlab/source/effect/lilivett_bi_ready_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/lilivett_skill_01.atlas",
+      "address": "characterlab/source/effect/lilivett_skill_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/lilivett_skill_01.cfx",
+      "address": "characterlab/source/effect/lilivett_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/lilivett_skill_01.scsp",
+      "address": "characterlab/source/effect/lilivett_skill_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/lilivett_skill_01.sct",
+      "address": "characterlab/source/effect/lilivett_skill_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/lilivett.timeline",
+      "address": "characterlab/source/model/lilivett.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

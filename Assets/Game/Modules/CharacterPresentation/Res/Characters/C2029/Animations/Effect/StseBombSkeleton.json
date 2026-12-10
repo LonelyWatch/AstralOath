@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_bomb.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_bomb.atlas",
+  "pages": [
+    {
+      "name": "stse_bomb.sct",
+      "address": "characterlab/source/effect/stse_bomb.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,167 @@
+
+fighter_skill_damage1.sct
+size: 810,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+damage1_2_b
+  rotate: false
+  xy: 271, 213
+  size: 93, 40
+  orig: 93, 40
+  offset: 0, 0
+  index: -1
+damage1_b
+  rotate: false
+  xy: 553, 2
+  size: 163, 137
+  orig: 163, 137
+  offset: 0, 0
+  index: -1
+damage1_f
+  rotate: false
+  xy: 360, 2
+  size: 191, 124
+  orig: 191, 124
+  offset: 0, 0
+  index: -1
+damage1_glow
+  rotate: false
+  xy: 366, 210
+  size: 57, 44
+  orig: 57, 44
+  offset: 0, 0
+  index: -1
+damage2_2_f
+  rotate: true
+  xy: 716, 181
+  size: 66, 92
+  orig: 66, 92
+  offset: 0, 0
+  index: -1
+damage2_b
+  rotate: false
+  xy: 718, 63
+  size: 88, 116
+  orig: 88, 116
+  offset: 0, 0
+  index: -1
+damage2_f
+  rotate: false
+  xy: 180, 139
+  size: 89, 115
+  orig: 89, 115
+  offset: 0, 0
+  index: -1
+damage2_glow
+  rotate: true
+  xy: 647, 197
+  size: 46, 59
+  orig: 46, 59
+  offset: 0, 0
+  index: -1
+damage3_2_f
+  rotate: false
+  xy: 469, 184
+  size: 63, 35
+  orig: 63, 35
+  offset: 0, 0
+  index: -1
+damage3_b
+  rotate: false
+  xy: 271, 139
+  size: 83, 72
+  orig: 83, 72
+  offset: 0, 0
+  index: -1
+damage3_f
+  rotate: false
+  xy: 718, 2
+  size: 90, 59
+  orig: 90, 59
+  offset: 0, 0
+  index: -1
+damage3_glow
+  rotate: false
+  xy: 151, 229
+  size: 21, 16
+  orig: 21, 16
+  offset: 0, 0
+  index: -1
+damage4_2_f
+  rotate: true
+  xy: 2, 229
+  size: 16, 147
+  orig: 16, 147
+  offset: 0, 0
+  index: -1
+damage4_3_glow
+  rotate: false
+  xy: 445, 221
+  size: 55, 14
+  orig: 55, 14
+  offset: 0, 0
+  index: -1
+damage_dust1
+  rotate: false
+  xy: 425, 210
+  size: 18, 30
+  orig: 18, 30
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+impact_shock
+  rotate: false
+  xy: 173, 2
+  size: 185, 135
+  orig: 185, 135
+  offset: 0, 0
+  index: -1
+sonicboom1
+  rotate: true
+  xy: 2, 173
+  size: 54, 176
+  orig: 54, 176
+  offset: 0, 0
+  index: -1
+sonicboom1_b
+  rotate: true
+  xy: 356, 184
+  size: 24, 111
+  orig: 24, 111
+  offset: 0, 0
+  index: -1
+sonicboom2
+  rotate: true
+  xy: 360, 128
+  size: 54, 176
+  orig: 54, 176
+  offset: 0, 0
+  index: -1
+sonicboom2_b
+  rotate: true
+  xy: 534, 197
+  size: 24, 111
+  orig: 24, 111
+  offset: 0, 0
+  index: -1
+sonicboom3
+  rotate: true
+  xy: 538, 141
+  size: 54, 176
+  orig: 54, 176
+  offset: 0, 0
+  index: -1
+sonicboom3_b
+  rotate: true
+  xy: 502, 223
+  size: 24, 111
+  orig: 24, 111
+  offset: 0, 0
+  index: -1

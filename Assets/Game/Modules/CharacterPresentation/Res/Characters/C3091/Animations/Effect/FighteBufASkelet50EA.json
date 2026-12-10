@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/fighter_buff_arm.scsp/json",
+  "atlasAddress": "characterlab/source/effect/fighter_buff_arm.atlas",
+  "pages": [
+    {
+      "name": "fighter_buff_arm.sct",
+      "address": "characterlab/source/effect/fighter_buff_arm.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

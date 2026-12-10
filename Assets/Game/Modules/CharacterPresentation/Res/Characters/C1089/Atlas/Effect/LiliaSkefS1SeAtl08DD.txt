@@ -1,0 +1,48 @@
+
+lilias_skeff_sk1_self.sct
+size: 1969,235
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+lilias/lilias_sk1_obk_1_1
+  rotate: false
+  xy: 1272, 2
+  size: 186, 160
+  orig: 186, 160
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_obk_1_2
+  rotate: false
+  xy: 1079, 2
+  size: 191, 119
+  orig: 191, 119
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_obk_1_3
+  rotate: false
+  xy: 1460, 2
+  size: 142, 75
+  orig: 142, 75
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_obk_2_1
+  rotate: false
+  xy: 2, 2
+  size: 1075, 110
+  orig: 1075, 110
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_obk_2_2
+  rotate: false
+  xy: 2, 114
+  size: 992, 84
+  orig: 992, 84
+  offset: 0, 0
+  index: -1
+lilias/lilias_sk1_obk_2_3
+  rotate: false
+  xy: 996, 164
+  size: 971, 69
+  orig: 971, 69
+  offset: 0, 0
+  index: -1

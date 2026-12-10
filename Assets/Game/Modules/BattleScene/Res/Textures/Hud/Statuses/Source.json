@@ -288,6 +288,12 @@
       "kind": "Lovely",
       "group": "Buff",
       "asset": "SticLovelyAura.png"
+    },
+    {
+      "kind": "WarGod",
+      "group": "Buff",
+      "asset": "SticWargodAura.png",
+      "hideTurns": true
     }
   ],
   "files": [
@@ -676,6 +682,12 @@
       "asset": "SticLovelyAura.png",
       "sourceSha256": "97b3628341fd61aebd060626a786eac61882eefc3b80828413e9b31f81a3363a",
       "assetSha256": "dc923783bfde4b6818c5a10e0435952f3d6fd6d39f8eae270d184841b66b1135"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_wargod_aura.png",
+      "asset": "SticWargodAura.png",
+      "sourceSha256": "d894d8abc0cb36ee526294fc4f5166c5f7a02422b93e1da85c2207a019b74a24",
+      "assetSha256": "94e37882e30086b9ab745ca20379370f75f886ed9f573a054208a8783b0c71a7"
     }
   ]
 }

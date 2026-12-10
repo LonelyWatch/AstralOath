@@ -1,0 +1,382 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C4001
+  m_EditorClassIdentifier:
+  heroId: c4001
+  label: "混沌教屠杀追击者"
+  skin: default
+  model:
+    source: characterlab/source/model/onehanded_fire_c.scsp
+    document: {fileID: 4900000, guid: 8c31b5db77172a848a5157ee81d946aa, type: 3}
+    atlas: {fileID: 4900000, guid: 6cf22ec10e3bc6c48a8f36c0c84bb1d4, type: 3}
+    pageNames:
+    - onehanded_fire_c.sct
+    pages:
+    - {fileID: 2800000, guid: 6024ff86117bbb04394c221537bc9ca8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: f1cecad09159bae4aba7797ea5b22b44, type: 3}
+  - {fileID: 4900000, guid: ff66a0b3febfb63488d7dd822de4005c, type: 3}
+  skillAssets:
+  - source: camera/onehanded_fire_c_skill_1_cm.scsp
+    document: {fileID: 4900000, guid: a0ac175225b96aa4591ec371669a8758, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/onehanded_fire_c_skill_3-1_cm.scsp
+    document: {fileID: 4900000, guid: e289e1696fe126948ae20d1a1c5f6901, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/onehanded_fire_c_skill_3-3_cm.scsp
+    document: {fileID: 4900000, guid: 83e705c5a285b154f8bc5c413a7b89f2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c4001_3_1.webp
+    document: {fileID: 4900000, guid: bd274bb073ee2bd419b4091de545d8f0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 3947a853b31063a4cb7fde166e7c2a68, type: 3}
+    - {fileID: 2800000, guid: da8a30fb2c69025448136e06926b4010, type: 3}
+    - {fileID: 2800000, guid: 34b05f8c40816034cbb862a2c1e078b8, type: 3}
+    - {fileID: 2800000, guid: 498bba9404e57934eac2ddee561bc64a, type: 3}
+    - {fileID: 2800000, guid: 7d929725d745501469ec1674b0488bcc, type: 3}
+    - {fileID: 2800000, guid: c4df982faf168874698d5311b4075dcc, type: 3}
+    - {fileID: 2800000, guid: b2963503f74647a47b79d2b020df3a11, type: 3}
+    - {fileID: 2800000, guid: f29bfbbfd662849479dfe7efec273a63, type: 3}
+    - {fileID: 2800000, guid: 6f55850aa562d074999032f61e4ccd41, type: 3}
+    - {fileID: 2800000, guid: c2d0531a5647b78419dc1e9b41290b17, type: 3}
+    - {fileID: 2800000, guid: 6b0be5370de2b3e4ba4fb0486d46d3ab, type: 3}
+    - {fileID: 2800000, guid: fd0d371ee0825f54cbfd1ead0ed7fc04, type: 3}
+    - {fileID: 2800000, guid: 37bc4774bf31ef3498ee1e4343bb5611, type: 3}
+    - {fileID: 2800000, guid: 8c083aae7dd10a1468c7060ff9dcff5b, type: 3}
+    - {fileID: 2800000, guid: fe949df400f653e47a5efbbc79a55a38, type: 3}
+    - {fileID: 2800000, guid: 3991dbbb3faf988419ad9bd7ba468e47, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c4001_3_2.webp
+    document: {fileID: 4900000, guid: c6c430d5d673c0840af14c9d6b419e7f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: a24346699f6b55d4882ec942888a845d, type: 3}
+    - {fileID: 2800000, guid: 7b54f85407d5b974cb245ce794751048, type: 3}
+    - {fileID: 2800000, guid: 3d4c88a9c894cd2408b98b35f0aaa591, type: 3}
+    - {fileID: 2800000, guid: b0d9a57e7a11d12428716f3339d0887e, type: 3}
+    - {fileID: 2800000, guid: c63addc4784bd334eb42a1547a9152d9, type: 3}
+    - {fileID: 2800000, guid: a275a6fb9f78a5e46b4970d4229b0988, type: 3}
+    - {fileID: 2800000, guid: 95e72492df18b004c9d7363b492a6946, type: 3}
+    - {fileID: 2800000, guid: 69629b1a62502e24abe31bf757e4f2a2, type: 3}
+    - {fileID: 2800000, guid: 9d1441262b0ed9644889bc8a7900d42c, type: 3}
+    - {fileID: 2800000, guid: 87b4232902917814791aa70b8cd22a22, type: 3}
+    - {fileID: 2800000, guid: 4fb740b2714630f44bae1fbd658dbfd0, type: 3}
+    - {fileID: 2800000, guid: b638020eeb99ca540b4f33d73324941a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_b_idle_obake.cfx
+    document: {fileID: 4900000, guid: b8488408c7da56d499e822c3b19a5c08, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_b_idle_obake.scsp
+    document: {fileID: 4900000, guid: d4c8acff39bfff340ac0ae921c0a15d9, type: 3}
+    atlas: {fileID: 4900000, guid: 9598ea0ec93f2b74093cc0fda329dc67, type: 3}
+    pageNames:
+    - onehanded_fire_c_b_idle_obake.sct
+    pages:
+    - {fileID: 2800000, guid: 2b298933076db8843879059a4ef9cf25, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_p1.particle
+    document: {fileID: 4900000, guid: c967b113a121a0242b77bea40f79d3b6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_skill_1_obake.scsp
+    document: {fileID: 4900000, guid: 87abf70ba6c468841bc510ef176ca682, type: 3}
+    atlas: {fileID: 4900000, guid: 49a40be2f4954694294f868c7f8f9b7e, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_1_obake.sct
+    pages:
+    - {fileID: 2800000, guid: eafd4f3fa9cbe854d9c7f80fdd6e372b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-1.cfx
+    document: {fileID: 4900000, guid: 03ea3ae1f89a22e45ac1eb8792b2a8db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_skill_3-1.scsp
+    document: {fileID: 4900000, guid: ac5c57cbf36003449a43bfe3e2146ca7, type: 3}
+    atlas: {fileID: 4900000, guid: c2f1a662d8fd2ef4ba0f59c9a90eda92, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-1.sct
+    pages:
+    - {fileID: 2800000, guid: fa22de011e7bec0439a4f1a801c924f3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-1_back.scsp
+    document: {fileID: 4900000, guid: 4c0356abb4044404781b14ffb0a1d42a, type: 3}
+    atlas: {fileID: 4900000, guid: 448d4b1028af9ba4f9e4c98cc774d542, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-1_back.sct
+    pages:
+    - {fileID: 2800000, guid: e9c4cfa5b88752f4187672ec9a7f33a8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-1_obake.scsp
+    document: {fileID: 4900000, guid: b4e761383e963f84484891e2d2520440, type: 3}
+    atlas: {fileID: 4900000, guid: 77cce321cbf31b44bb7bbf825a157ea8, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-1_obake.sct
+    pages:
+    - {fileID: 2800000, guid: 9006cf3a17d19aa4bba52bc9777c2a6b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-2.cfx
+    document: {fileID: 4900000, guid: c59386033a623cf48b2674a7f03d79d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_skill_3-2.scsp
+    document: {fileID: 4900000, guid: 95c17bbc80e4d664ea5c173e84f96373, type: 3}
+    atlas: {fileID: 4900000, guid: b9fd65c17d5613f47a7f3a82644a5a2e, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-2.sct
+    pages:
+    - {fileID: 2800000, guid: 9893744213a23cd4caf6667f6fd0a513, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-2_back.scsp
+    document: {fileID: 4900000, guid: 3ef47065d55ebaf4a883909b1d7093a1, type: 3}
+    atlas: {fileID: 4900000, guid: 221e1600a00f72d4db67803ae462f599, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-2_back.sct
+    pages:
+    - {fileID: 2800000, guid: 53e36907bf7420445b8725554b0d40d5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-3.cfx
+    document: {fileID: 4900000, guid: 20639d05b81c8be4e80a725701ae5b3c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_skill_3-3.scsp
+    document: {fileID: 4900000, guid: 49713125b10b8bb4396f0be3ede7b5eb, type: 3}
+    atlas: {fileID: 4900000, guid: e39a9fe9f72030745b1647d6e3010573, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-3.sct
+    pages:
+    - {fileID: 2800000, guid: 3b08505d8534f104f8679f9ac8864f16, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-3_back.scsp
+    document: {fileID: 4900000, guid: 92158194a1596334a890fdf1eff86afc, type: 3}
+    atlas: {fileID: 4900000, guid: 7d2f007a159046c4ea4411cd719d8439, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-3_back.sct
+    pages:
+    - {fileID: 2800000, guid: 07749cf36f53f7d429801fccb8b3b8ac, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-3_bottom.scsp
+    document: {fileID: 4900000, guid: bcbfa6a627ae01b48896e296a30a874b, type: 3}
+    atlas: {fileID: 4900000, guid: dab765019f229e84dba1a5ceb036a0eb, type: 3}
+    pageNames:
+    - onehanded_fire_c_skill_3-3_bottom.sct
+    pages:
+    - {fileID: 2800000, guid: 01c33e0701d7823459dc29aedc7abf42, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/onehanded_fire_c_skill_3-3_dashdust.cfx
+    document: {fileID: 4900000, guid: 68a04c772f016104fa2d3921f6eced4b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/onehanded_fire_c_skill_3-3_p.cfx
+    document: {fileID: 4900000, guid: 148dbe7d6eed0844d968bb049859aafd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/sol_sk2eff_dust.scsp
+    document: {fileID: 4900000, guid: 79709edf300e9c6478905febe0501c0c, type: 3}
+    atlas: {fileID: 4900000, guid: 75dfa51a51154d8478e96ac1ec59e90f, type: 3}
+    pageNames:
+    - sol_sk2eff_dust.sct
+    pages:
+    - {fileID: 2800000, guid: 2e21d6ad1769f3848a571b6194588dc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/onehanded_fire_c.timeline
+    document: {fileID: 4900000, guid: 434622e645ffc3d4289f96632581503a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/onehanded_fire_c_skill_3-3_knockdown_node.scsp
+    document: {fileID: 4900000, guid: 714f15c909df9534f87b807c06d5c525, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/onehanded_fire_c_skill_3-3_node.scsp
+    document: {fileID: 4900000, guid: ac30394e409f9d24f8720a00fc4e1d15, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 4adddcaad0415d8192a196c1bc841daa, type: 3}
+  - {fileID: 21300000, guid: 8264a2f1a50b5b89a25d320af0465a72, type: 3}
+  - {fileID: 21300000, guid: 4383126fdb725351a42c526ef11f8395, type: 3}
+  - {fileID: 21300000, guid: 83dbc443279952a8b5d9e4c87a38181c, type: 3}
+  - {fileID: 21300000, guid: b727189ef81555c7af3cd931edb940df, type: 3}

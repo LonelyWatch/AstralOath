@@ -1,0 +1,361 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1095
+  m_EditorClassIdentifier:
+  heroId: c1095
+  label: "莉莉贝"
+  skin: default
+  model:
+    source: characterlab/source/model/lilivett.scsp
+    document: {fileID: 4900000, guid: b25c74852265d63468e6dfbd5c784bb1, type: 3}
+    atlas: {fileID: 4900000, guid: 598ed7155fe825e40832926167e6920b, type: 3}
+    pageNames:
+    - lilivett.sct
+    pages:
+    - {fileID: 2800000, guid: 689ab3e2f913e9c41b60cc8c78e1738f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: b8e154407498cb1408d78de5904486f3, type: 3}
+  - {fileID: 4900000, guid: 42f062820422326458547da629eb05a1, type: 3}
+  - {fileID: 4900000, guid: 58051df57075e0048b7dec26fa84a8a7, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_weak_lf.scsp
+    document: {fileID: 4900000, guid: 41fc949063144e44b951c8263ff69bc3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lilivett_sk1eff_cm.scsp
+    document: {fileID: 4900000, guid: 15758fe69cc29844ba7d3f15409fc252, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lilivett_sk3_1eff_cm.scsp
+    document: {fileID: 4900000, guid: f42d152b863777e43bcac324251bc913, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lilivett_sk3_2eff_cm.scsp
+    document: {fileID: 4900000, guid: 80142b21eb3ef094b85215ad36ab2954, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1095_3.webp
+    document: {fileID: 4900000, guid: 59ba21c3ec2285646937075f4fd7dd03, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 1462f078766f2da498ed526e03d983ef, type: 3}
+    - {fileID: 2800000, guid: 6068db97ccd084b4784b17ed355bb2a6, type: 3}
+    - {fileID: 2800000, guid: 48e8660bc78fc9f45b25ef2e8b69139c, type: 3}
+    - {fileID: 2800000, guid: 70f6f44bc42eb9d4f90807eec66259d6, type: 3}
+    - {fileID: 2800000, guid: 9dc426a6ef9acc64dbc7a010eee3b0eb, type: 3}
+    - {fileID: 2800000, guid: 2f4e8f70873d5694a897f9b0c3f4a9d9, type: 3}
+    - {fileID: 2800000, guid: 3c6d1d9b8cf24d349bbac97613d4255f, type: 3}
+    - {fileID: 2800000, guid: 9677e1f7fb2e90441aa89c6995b23577, type: 3}
+    - {fileID: 2800000, guid: 2b02f8a0dfb6ef14bb852213bdbe87e4, type: 3}
+    - {fileID: 2800000, guid: 062589ab45a2a1446a3a80b7054da160, type: 3}
+    - {fileID: 2800000, guid: 2efc6ab26148d5d47a2679a0fb5dad64, type: 3}
+    - {fileID: 2800000, guid: 5c024291eb3cbf04d85e7f059f3d87bb, type: 3}
+    - {fileID: 2800000, guid: b43afafda9f2ef74ea1696f9b6ca65d0, type: 3}
+    - {fileID: 2800000, guid: 6c96882b03bd1794c8f9b4ba37eb8107, type: 3}
+    - {fileID: 2800000, guid: 7ddef14353852f7499aa4339ed2631a7, type: 3}
+    - {fileID: 2800000, guid: df202ce4bbf4f79449996c3e4c7f8ec8, type: 3}
+    - {fileID: 2800000, guid: 875bc1ff2f689d144961f893402ed4b9, type: 3}
+    - {fileID: 2800000, guid: 09f143cc2d26f594a9816e7a482c1790, type: 3}
+    - {fileID: 2800000, guid: 4a9fbb7efe33e9148af54e3cbe20f579, type: 3}
+    - {fileID: 2800000, guid: 06aa5554a595bf24ca9128909d7d26de, type: 3}
+    - {fileID: 2800000, guid: 263ffc4b4fca74148abb15a289c114d1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: d069c59e1853d94479dbec7f7a5f2413, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_bi_ready_eff.scsp
+    document: {fileID: 4900000, guid: eebdbc490ad76204f99150cf22324554, type: 3}
+    atlas: {fileID: 4900000, guid: a3e8dfe96a995094a99e92be4447c44f, type: 3}
+    pageNames:
+    - lilivett_bi_ready_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 8e7f36044de8c31419ab5298203a8964, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk2eff_b.scsp
+    document: {fileID: 4900000, guid: a23e057f804c6354e9afeaffd49d83ce, type: 3}
+    atlas: {fileID: 4900000, guid: 51f7983ddcd877e4ea8b5a528f87a4e3, type: 3}
+    pageNames:
+    - lilivett_sk2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 14b1a12cb79e5784a818164343d1bf7f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk2eff_f.scsp
+    document: {fileID: 4900000, guid: d9135cddd3cff1946be322fd0f201d5b, type: 3}
+    atlas: {fileID: 4900000, guid: a295c5fce6a5b7243a618c0e94487756, type: 3}
+    pageNames:
+    - lilivett_sk2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 05502e4ff3bbf614980f445f5b49bfd8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: eab6d6cf35a000e4b8f69e94066cf67a, type: 3}
+    atlas: {fileID: 4900000, guid: 615b2cefaa124b14eb2c3db8a7c66cdd, type: 3}
+    pageNames:
+    - lilivett_sk3_1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: bc1b27ea220f6724e891927e6775527f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 3436398e1fbbfc746b2147db71d2d832, type: 3}
+    atlas: {fileID: 4900000, guid: b3ffdb0e85aff6b4d86bad69938db88f, type: 3}
+    pageNames:
+    - lilivett_sk3_1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 623b1a1018ce1b9409c106212ff22912, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 08cc69ef0381e6646972240fe208ea97, type: 3}
+    atlas: {fileID: 4900000, guid: 74de0a5ec3e4303478aec18fe4c48b77, type: 3}
+    pageNames:
+    - lilivett_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 8ee893101774dc34693f3874e04f8382, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: c25a782157d6d834f9da3666d2cb2de9, type: 3}
+    atlas: {fileID: 4900000, guid: 9ab0fbd0aeed85b41a7ff900bec0416c, type: 3}
+    pageNames:
+    - lilivett_sk3_2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: a3a9b8a3bf7a90048b4ef2d03c14f901, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_sk3_2eff_f2.scsp
+    document: {fileID: 4900000, guid: eccefcc7fac2ec04883f6a5ea9b99e04, type: 3}
+    atlas: {fileID: 4900000, guid: 6f8cf60214a140d4ea0068b8121e493d, type: 3}
+    pageNames:
+    - lilivett_sk3_2eff_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 593e54696b33e7b4388777015d855d1a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_skill_01.cfx
+    document: {fileID: 4900000, guid: 436469e74850d3f408fb2564ed382103, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_skill_01.scsp
+    document: {fileID: 4900000, guid: d56a238fe4ca3f3448ad0383caf3a892, type: 3}
+    atlas: {fileID: 4900000, guid: 4676325a357b6d441a2b622ce4123c4e, type: 3}
+    pageNames:
+    - lilivett_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 8f672778cb66f584e938c2e79f99bd35, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lilivett_skill_02.cfx
+    document: {fileID: 4900000, guid: 682129f4238d2f842923abe5e3187428, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_skill_03_01.cfx
+    document: {fileID: 4900000, guid: f16f95273b86d4049826a7f5f729e7aa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_skill_03_02.cfx
+    document: {fileID: 4900000, guid: e2165cf4cc09e0143b7afa49d0f64f78, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 6fe990e4314c9234183f2547c2161f8c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lilivett_skill_03_pati01.particle
+    document: {fileID: 4900000, guid: e95f1ba99b05f92458fa5fde1b673256, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/lilivett.timeline
+    document: {fileID: 4900000, guid: 6334e7ffecd6ec84dace36ec085dfe2a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/lilivett_skill_02_node_self.scsp
+    document: {fileID: 4900000, guid: d7e2c46c719f5934e9be7290f98789e1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/lilivett_skill_02_node_target.scsp
+    document: {fileID: 4900000, guid: fa71e0e6eb08a7a4b9ad5c0be8235996, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/lilivett_skill_03_01_node_self.scsp
+    document: {fileID: 4900000, guid: 34f82d414b77cb84d8b03b994846c0c9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/lilivett_skill_03_01_node_target.scsp
+    document: {fileID: 4900000, guid: e6164ef1bc31ab042bde1655ae14d792, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/lilivett_skill_03_02_node_target.scsp
+    document: {fileID: 4900000, guid: 631830a4a1c40c443b71a40b66c8510b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 2c01bcebc6fc5ff0bfca8320f705abb2, type: 3}
+  - {fileID: 21300000, guid: 305a4883da6e5d7489a907dac318ed0c, type: 3}
+  - {fileID: 21300000, guid: 356ba35c02565d0eb2313a7fe25c4699, type: 3}
+  - {fileID: 21300000, guid: 8a3d170c426f53c3a637eb95c9eb00e7, type: 3}
+  - {fileID: 21300000, guid: c9a94d415c3955afbac40ec27a62c532, type: 3}

@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_fire_c_skill_3-3",
+      "y": "432",
+      "format": "spine",
+      "globalZ": 5.0
+    },
+    {
+      "source": "staff_fire_c_skill_3-4",
+      "y": "432",
+      "format": "spine",
+      "globalZ": 5.0
+    }
+  ]
+}

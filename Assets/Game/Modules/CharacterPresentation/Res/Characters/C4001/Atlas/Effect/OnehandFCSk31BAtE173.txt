@@ -1,0 +1,69 @@
+
+onehanded_fire_c_skill_3-1_back.sct
+size: 248,592
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_13
+  rotate: true
+  xy: 173, 262
+  size: 95, 68
+  orig: 95, 68
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: true
+  xy: 192, 471
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+cloud_15
+  rotate: true
+  xy: 173, 171
+  size: 89, 73
+  orig: 89, 73
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: true
+  xy: 2, 2
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 171
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 342
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 2, 463
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: true
+  xy: 113, 471
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 124, 359
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

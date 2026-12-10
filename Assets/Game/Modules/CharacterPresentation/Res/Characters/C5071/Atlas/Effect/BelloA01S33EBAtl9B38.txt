@@ -1,0 +1,20 @@
+
+bellona_a01_sk3_3eff_b.sct
+size: 205,520
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 349
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+wt_b_1
+  rotate: false
+  xy: 2, 2
+  size: 201, 345
+  orig: 201, 345
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,69 @@
+
+onehanded_fire_c_skill_3-3_back.sct
+size: 575,120
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dosal/drain4-1
+  rotate: false
+  xy: 86, 69
+  size: 161, 48
+  orig: 161, 48
+  offset: 0, 0
+  index: -1
+dosal/drain4-2
+  rotate: false
+  xy: 249, 69
+  size: 161, 48
+  orig: 161, 48
+  offset: 0, 0
+  index: -1
+dosal/drain4-3
+  rotate: false
+  xy: 412, 69
+  size: 161, 48
+  orig: 161, 48
+  offset: 0, 0
+  index: -1
+dosal/drain5-1
+  rotate: true
+  xy: 2, 2
+  size: 116, 26
+  orig: 116, 26
+  offset: 0, 0
+  index: -1
+dosal/drain5-2
+  rotate: true
+  xy: 30, 2
+  size: 116, 26
+  orig: 116, 26
+  offset: 0, 0
+  index: -1
+dosal/drain5-3
+  rotate: true
+  xy: 58, 2
+  size: 116, 26
+  orig: 116, 26
+  offset: 0, 0
+  index: -1
+dosal/drain7-1
+  rotate: false
+  xy: 86, 2
+  size: 160, 65
+  orig: 160, 65
+  offset: 0, 0
+  index: -1
+dosal/drain7-2
+  rotate: false
+  xy: 248, 2
+  size: 160, 65
+  orig: 160, 65
+  offset: 0, 0
+  index: -1
+dosal/drain7-3
+  rotate: false
+  xy: 410, 2
+  size: 160, 65
+  orig: 160, 65
+  offset: 0, 0
+  index: -1

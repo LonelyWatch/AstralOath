@@ -1,0 +1,47 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_fire_c_skill_3-1",
+      "format": "spine",
+      "globalZ": 3.0
+    },
+    {
+      "source": "staff_fire_c_skill_3-1_bottom",
+      "z": "-10",
+      "format": "spine"
+    },
+    {
+      "source": "staff_fire_c_skill_3_boom",
+      "x": "55",
+      "y": "410",
+      "delay": "1298",
+      "format": "particle",
+      "globalZ": 3.0
+    },
+    {
+      "source": "staff_fire_c_skill_3_rotate",
+      "x": "-150",
+      "y": "-150",
+      "delay": "1265",
+      "format": "particle",
+      "globalZ": 3.0
+    },
+    {
+      "source": "staff_fire_c_skill_3_rotate2",
+      "x": "-100",
+      "y": "220",
+      "delay": "2497",
+      "format": "particle",
+      "globalZ": 3.0
+    },
+    {
+      "source": "staff_fire_c_skill_3_mouse",
+      "x": "50",
+      "y": "720",
+      "delay": "2863",
+      "format": "particle",
+      "globalZ": 3.0
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+
+fighter_skill_wind_casting.sct
+size: 493,926
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+casting_hit1
+  rotate: false
+  xy: 173, 2
+  size: 318, 306
+  orig: 318, 306
+  offset: 0, 0
+  index: -1
+casting_hit2
+  rotate: false
+  xy: 2, 310
+  size: 318, 306
+  orig: 318, 306
+  offset: 0, 0
+  index: -1
+casting_hit3
+  rotate: false
+  xy: 2, 618
+  size: 318, 306
+  orig: 318, 306
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

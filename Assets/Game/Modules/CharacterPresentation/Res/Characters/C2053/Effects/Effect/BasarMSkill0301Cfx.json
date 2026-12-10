@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "basar_m_sk3eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "basar_m_sk3eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "basar_m_skill_03_pati1",
+      "delay": "934",
+      "format": "particle",
+      "attach": "basar_m_sk3eff_b/root",
+      "lifeTime": "1000"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ravi_m_skill_03_3_rune.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ravi_m_skill_03_3_rune.atlas",
+  "pages": [
+    {
+      "name": "ravi_m_skill_03_3_rune.sct",
+      "address": "characterlab/source/effect/ravi_m_skill_03_3_rune.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

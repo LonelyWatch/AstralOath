@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/lilias_skeff_move1.scsp/json",
+  "atlasAddress": "characterlab/source/effect/lilias_skeff_move1.atlas",
+  "pages": [
+    {
+      "name": "lilias_skeff_move1.sct",
+      "address": "characterlab/source/effect/lilias_skeff_move1.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

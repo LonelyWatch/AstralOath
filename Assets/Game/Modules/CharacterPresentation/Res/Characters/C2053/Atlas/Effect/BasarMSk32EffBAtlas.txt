@@ -1,0 +1,83 @@
+
+basar_m_sk3_2eff_b.sct
+size: 670,240
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_bsand_1_1
+  rotate: false
+  xy: 314, 220
+  size: 137, 18
+  orig: 137, 18
+  offset: 0, 0
+  index: -1
+dust_bsrm_1_1
+  rotate: false
+  xy: 314, 173
+  size: 125, 45
+  orig: 125, 45
+  offset: 0, 0
+  index: -1
+dust_bsrm_1_5
+  rotate: false
+  xy: 191, 173
+  size: 121, 56
+  orig: 121, 56
+  offset: 0, 0
+  index: -1
+dust_bsrm_2_3
+  rotate: true
+  xy: 333, 2
+  size: 133, 82
+  orig: 133, 82
+  offset: 0, 0
+  index: -1
+fire_bsm_1_1
+  rotate: false
+  xy: 2, 186
+  size: 187, 44
+  orig: 187, 44
+  offset: 0, 0
+  index: -1
+fire_bsm_1_3
+  rotate: false
+  xy: 549, 124
+  size: 71, 106
+  orig: 71, 106
+  offset: 0, 0
+  index: -1
+fireline_1_2
+  rotate: false
+  xy: 441, 2
+  size: 106, 203
+  orig: 106, 203
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 162, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 549, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+trf_1_3
+  rotate: false
+  xy: 622, 124
+  size: 45, 108
+  orig: 45, 108
+  offset: 0, 0
+  index: -1

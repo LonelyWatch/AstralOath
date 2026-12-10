@@ -16,7 +16,7 @@ namespace AstralOath.Shared.Battle
         internal static bool IsIntrinsicStatus(BattleStatusKind kind) => kind == BattleStatusKind.AttackGrowth ||
             kind == BattleStatusKind.Phantom || kind == BattleStatusKind.CriticalCharge || kind == BattleStatusKind.DeathGrowth ||
             kind == BattleStatusKind.DefenseGrowth || kind == BattleStatusKind.GuardHitCount ||
-            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum;
+            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum || kind == BattleStatusKind.WarGod;
 
         private sealed partial class Execution
         {
@@ -53,6 +53,11 @@ namespace AstralOath.Shared.Battle
                     ResolveAnyDefeatPassive(holder, program);
                     foreach (var effect in program.Effects.Where(effect => effect.phase == "after_unit_defeated"))
                     {
+                        if (effect.operation == "war_god_ally_death")
+                        {
+                            ResolveWarGodDeath(holder, defeated, effect);
+                            continue;
+                        }
                         if (effect.operation == "reduce_cooldown_ally_death")
                         {
                             ResolveAllyDefeatCooldown(holder, defeated, effect);

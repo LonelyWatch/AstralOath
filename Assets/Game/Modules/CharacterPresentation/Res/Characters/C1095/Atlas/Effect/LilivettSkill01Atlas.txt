@@ -1,0 +1,48 @@
+
+lilivett_skill_01.sct
+size: 1366,232
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1195, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sk1_oba1
+  rotate: false
+  xy: 2, 2
+  size: 329, 228
+  orig: 329, 228
+  offset: 0, 0
+  index: -1
+sk1_oba2
+  rotate: false
+  xy: 333, 2
+  size: 329, 228
+  orig: 329, 228
+  offset: 0, 0
+  index: -1
+sk1_oba3
+  rotate: false
+  xy: 664, 2
+  size: 329, 228
+  orig: 329, 228
+  offset: 0, 0
+  index: -1
+sk1_oba4
+  rotate: false
+  xy: 995, 147
+  size: 95, 69
+  orig: 95, 69
+  offset: 0, 0
+  index: -1
+sk1_oba_glow1
+  rotate: false
+  xy: 995, 2
+  size: 198, 143
+  orig: 198, 143
+  offset: 0, 0
+  index: -1

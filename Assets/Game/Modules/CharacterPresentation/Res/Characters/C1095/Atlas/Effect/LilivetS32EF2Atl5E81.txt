@@ -1,0 +1,55 @@
+
+lilivett_sk3_2eff_f2.sct
+size: 1220,243
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cut_slash_01
+  rotate: false
+  xy: 786, 2
+  size: 432, 33
+  orig: 432, 33
+  offset: 0, 0
+  index: -1
+cut_slash_glow1
+  rotate: false
+  xy: 957, 68
+  size: 230, 34
+  orig: 230, 34
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 786, 68
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lil_silhouette_1
+  rotate: false
+  xy: 2, 2
+  size: 390, 239
+  orig: 390, 239
+  offset: 0, 0
+  index: -1
+lil_silhouette_2
+  rotate: false
+  xy: 394, 2
+  size: 390, 239
+  orig: 390, 239
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 786, 37
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+white_line8
+  rotate: false
+  xy: 957, 104
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1

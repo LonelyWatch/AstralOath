@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "lilias_skeff_sk1_target_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "lilias_skeff_sk1_target_b",
+      "z": "-30",
+      "format": "spine"
+    }
+  ]
+}

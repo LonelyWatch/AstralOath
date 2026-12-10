@@ -1,0 +1,377 @@
+
+lilias_skeff_br.sct
+size: 506,1774
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bibian/blastsmoke_2_1
+  rotate: true
+  xy: 387, 1686
+  size: 46, 107
+  orig: 46, 107
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_2_2
+  rotate: false
+  xy: 361, 1460
+  size: 45, 123
+  orig: 45, 123
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_2_3
+  rotate: false
+  xy: 461, 1239
+  size: 29, 124
+  orig: 29, 124
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_3_1
+  rotate: false
+  xy: 463, 1066
+  size: 24, 116
+  orig: 24, 116
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_3_2
+  rotate: false
+  xy: 425, 373
+  size: 19, 162
+  orig: 19, 162
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_4_1
+  rotate: false
+  xy: 456, 2
+  size: 47, 147
+  orig: 47, 147
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_4_2
+  rotate: false
+  xy: 404, 1239
+  size: 55, 124
+  orig: 55, 124
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_4_3
+  rotate: true
+  xy: 185, 1397
+  size: 52, 104
+  orig: 52, 104
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_4_4
+  rotate: true
+  xy: 410, 1015
+  size: 49, 88
+  orig: 49, 88
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_5_1
+  rotate: false
+  xy: 429, 537
+  size: 20, 131
+  orig: 20, 131
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_5_2
+  rotate: false
+  xy: 425, 197
+  size: 20, 174
+  orig: 20, 174
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_5_3
+  rotate: false
+  xy: 163, 1305
+  size: 20, 143
+  orig: 20, 143
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_5_4
+  rotate: false
+  xy: 451, 516
+  size: 18, 120
+  orig: 18, 120
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_8_1
+  rotate: false
+  xy: 446, 373
+  size: 17, 141
+  orig: 17, 141
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_8_2
+  rotate: false
+  xy: 447, 197
+  size: 17, 151
+  orig: 17, 151
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_8_3
+  rotate: true
+  xy: 387, 1754
+  size: 17, 111
+  orig: 17, 111
+  offset: 0, 0
+  index: -1
+bibian/blastsmoke_8_4
+  rotate: false
+  xy: 489, 1066
+  size: 10, 104
+  orig: 10, 104
+  offset: 0, 0
+  index: -1
+energy/self_fire_s3_1
+  rotate: false
+  xy: 291, 1367
+  size: 111, 91
+  orig: 111, 91
+  offset: 0, 0
+  index: -1
+energy/self_fire_s3_2
+  rotate: true
+  xy: 408, 1460
+  size: 111, 91
+  orig: 111, 91
+  offset: 0, 0
+  index: -1
+energy/self_fire_s3_3
+  rotate: true
+  xy: 408, 1573
+  size: 111, 91
+  orig: 111, 91
+  offset: 0, 0
+  index: -1
+energy/skill2_self_f1_1
+  rotate: true
+  xy: 2, 1479
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+energy/skill2_self_f1_2
+  rotate: false
+  xy: 2, 1647
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+energy/skill2_self_f1_3
+  rotate: true
+  xy: 129, 1479
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+energy/skill2_self_f3_1
+  rotate: true
+  xy: 294, 728
+  size: 158, 115
+  orig: 158, 115
+  offset: 0, 0
+  index: -1
+energy/skill2_self_f3_2
+  rotate: true
+  xy: 169, 953
+  size: 158, 115
+  orig: 158, 115
+  offset: 0, 0
+  index: -1
+energy/skill2_self_f3_3
+  rotate: true
+  xy: 169, 1113
+  size: 158, 115
+  orig: 158, 115
+  offset: 0, 0
+  index: -1
+energy/skill2_self_ring1
+  rotate: false
+  xy: 258, 197
+  size: 165, 178
+  orig: 165, 178
+  offset: 0, 0
+  index: -1
+energy/skill2_self_ring2
+  rotate: false
+  xy: 2, 945
+  size: 165, 178
+  orig: 165, 178
+  offset: 0, 0
+  index: -1
+energy/skill2_self_ring3
+  rotate: false
+  xy: 258, 377
+  size: 165, 178
+  orig: 165, 178
+  offset: 0, 0
+  index: -1
+energy/skill2_self_ring4
+  rotate: false
+  xy: 2, 1125
+  size: 165, 178
+  orig: 165, 178
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_b1_s1_1
+  rotate: false
+  xy: 170, 1647
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_b1_s1_2
+  rotate: true
+  xy: 286, 993
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_b1_s1_3
+  rotate: false
+  xy: 185, 1273
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_ex1_1
+  rotate: true
+  xy: 411, 728
+  size: 92, 93
+  orig: 92, 93
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_ex1_2
+  rotate: true
+  xy: 411, 822
+  size: 92, 93
+  orig: 92, 93
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_ex1_3
+  rotate: false
+  xy: 404, 1365
+  size: 92, 93
+  orig: 92, 93
+  offset: 0, 0
+  index: -1
+fire/fire2_l1
+  rotate: false
+  xy: 2, 2
+  size: 254, 252
+  orig: 254, 252
+  offset: 0, 0
+  index: -1
+fire/fire2_l2
+  rotate: false
+  xy: 2, 256
+  size: 254, 252
+  orig: 254, 252
+  offset: 0, 0
+  index: -1
+fire/fire2_l3
+  rotate: false
+  xy: 2, 510
+  size: 254, 252
+  orig: 254, 252
+  offset: 0, 0
+  index: -1
+fire/fire_c_s_2
+  rotate: true
+  xy: 294, 888
+  size: 103, 114
+  orig: 103, 114
+  offset: 0, 0
+  index: -1
+fire/fire_c_s_3
+  rotate: false
+  xy: 256, 1460
+  size: 103, 114
+  orig: 103, 114
+  offset: 0, 0
+  index: -1
+fire/fire_c_s_4
+  rotate: true
+  xy: 271, 1662
+  size: 103, 114
+  orig: 103, 114
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 258, 557
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_1
+  rotate: false
+  xy: 2, 1305
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+light_slash_01
+  rotate: false
+  xy: 286, 1248
+  size: 116, 117
+  orig: 116, 117
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_1_1
+  rotate: true
+  xy: 271, 1576
+  size: 84, 88
+  orig: 84, 88
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_1_2
+  rotate: false
+  xy: 410, 916
+  size: 94, 97
+  orig: 94, 97
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_2_1
+  rotate: true
+  xy: 206, 764
+  size: 187, 86
+  orig: 187, 86
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_2_2
+  rotate: false
+  xy: 258, 2
+  size: 196, 193
+  orig: 196, 193
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_3_1
+  rotate: true
+  xy: 377, 1094
+  size: 143, 84
+  orig: 143, 84
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_3_2
+  rotate: false
+  xy: 2, 764
+  size: 202, 179
+  orig: 202, 179
+  offset: 0, 0
+  index: -1
+lilias/lilias_br_4
+  rotate: true
+  xy: 286, 1094
+  size: 152, 89
+  orig: 152, 89
+  offset: 0, 0
+  index: -1
+swf1
+  rotate: false
+  xy: 387, 1734
+  size: 117, 18
+  orig: 117, 18
+  offset: 0, 0
+  index: -1

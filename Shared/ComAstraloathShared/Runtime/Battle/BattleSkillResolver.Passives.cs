@@ -190,6 +190,7 @@ namespace AstralOath.Shared.Battle
                 {
                     if (!target.Alive || !attacked.Contains(target.Id)) continue;
                     ResolveReadyAttackedGroups(target);
+                    CleanseOnceAfterAttacked(target);
                     foreach (var passive in EquippedPrograms(target))
                     foreach (var effect in passive.Effects)
                     {
@@ -412,6 +413,7 @@ namespace AstralOath.Shared.Battle
             private int DamageReduction(Unit recipient, bool allTargets, BattleHitKind hit, bool allEnemyTargets = false, Unit attacker = null)
             {
                 int highest = recipient.ArtifactEffect == "received_attack_damage_reduction" ? recipient.ArtifactValue : 0;
+                highest = Math.Max(highest, SurvivingTeamReduction(recipient));
                 if (hit == BattleHitKind.Critical)
                     highest = Math.Max(highest, Allies(recipient).Where(ally => ally.ArtifactEffect == "team_critical_reduction")
                         .Select(ally => ally.ArtifactValue).DefaultIfEmpty(0).Max());
@@ -473,6 +475,7 @@ namespace AstralOath.Shared.Battle
                     "caster_health_below_three_quarters" => 4L * caster.Health < 3L * caster.MaximumHealth,
                     "caster_health_below_half" => 2L * caster.Health < caster.MaximumHealth,
                     "caster_health_at_least_half" => 2L * caster.Health >= caster.MaximumHealth,
+                    "caster_health_at_least_eighty" => 5L * caster.Health >= 4L * caster.MaximumHealth,
                     "caster_health_at_most_half" => 2L * caster.Health <= caster.MaximumHealth,
                     "caster_health_above_half" => 2L * caster.Health > caster.MaximumHealth,
                     "unawakened_above_half_health" => caster.Source.Awakenings < 3 && 2L * caster.Health > caster.MaximumHealth,
@@ -523,6 +526,7 @@ namespace AstralOath.Shared.Battle
                     "caster_indomitable" => caster.Has(BattleStatusKind.Indomitable),
                     "caster_not_indomitable" => !caster.Has(BattleStatusKind.Indomitable),
                     "caster_skill_awakened" => caster.Source.Awakenings >= 3,
+                    "caster_skill_unawakened" => caster.Source.Awakenings < 3,
                     "caster_skill_awakened_recipient_fire" => caster.Source.Awakenings >= 3 && recipient.Source.Element == BattleElement.Fire,
                     "caster_skill_awakened_recipient_not_fire" => caster.Source.Awakenings >= 3 && recipient.Source.Element != BattleElement.Fire,
                     "caster_skill_not_awakened_recipient_fire" => caster.Source.Awakenings < 3 && recipient.Source.Element == BattleElement.Fire,

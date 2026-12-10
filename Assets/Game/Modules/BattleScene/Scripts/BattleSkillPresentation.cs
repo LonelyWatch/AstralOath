@@ -628,14 +628,80 @@ namespace AstralOath.Client.BattleScene
         private float EffectDuration(string source, bool includeAfterglow = true)
         {
             if (string.IsNullOrEmpty(source)) return 0f;
-            string key = source.StartsWith(EffectPath, StringComparison.Ordinal) ? source : EffectPath + source;
+            string key = EffectKey(source);
             if (key.EndsWith(".particle", StringComparison.Ordinal))
                 return DirectParticleDuration(key, includeAfterglow, out _);
-            if (!key.EndsWith(".cfx", StringComparison.Ordinal)) key += ".cfx";
-            return Document(key)?["primitive"]?.OfType<JObject>()
-                .Select(part => Mathf.Max(0f, UpperNumber(part, "delay")) / 1000f +
-                    (includeAfterglow ? PrimitiveDuration(part) : ChoreographyPrimitiveDuration(part)))
-                .DefaultIfEmpty(0f).Max() ?? 0f;
+            var parts = EffectPrimitives(key)?.OfType<JObject>().ToArray();
+            if (parts == null) return 0f;
+            var ends = parts.Select(part => Mathf.Max(0f, UpperNumber(part, "delay")) / 1000f +
+                (includeAfterglow ? PrimitiveDuration(part) : ChoreographyPrimitiveDuration(part))).ToArray();
+            var independent = (float[])ends.Clone();
+            static bool HasScalarParentFields(JObject part)
+            {
+                // Planning must not call ReadPrimitive: ranges and axes would sample or alter state.
+                foreach (string field in new[] { "delay", "x", "y", "globalZ", "z", "lifeTime", "scale", "rotate", "timeScale" })
+                    if (part[field] != null && !TryScalar(part[field].ToString(), out _)) return false;
+                return part["timeScale"] == null || Number(part, "timeScale") > 0f;
+            }
+            for (int index = 0; index < parts.Length; index++)
+            {
+                string childFormat = (string)parts[index]["format"];
+                if (childFormat != "spine" && childFormat != "particle") continue;
+                string attach = (string)parts[index]["attach"];
+                if (string.IsNullOrEmpty(attach)) continue;
+                string[] target = attach.Split('/');
+                if (target.Length != 2 || target.Any(string.IsNullOrEmpty)) continue;
+                var matches = parts.Select((part, at) => (part, at))
+                    .Where(item => (string)item.part["source"] == target[0]).ToArray();
+                if (matches.Length != 1) continue;
+                var parent = matches[0].part;
+                int parentIndex = matches[0].at;
+                // This proof covers a direct, uniquely named finite Spine parent in this invocation.
+                // Ambiguous, chained, cyclic or not-yet-active parents keep their independent upper bound.
+                if ((string)parent["format"] != "spine" || !string.IsNullOrEmpty((string)parent["attach"]) ||
+                    !HasScalarParentFields(parent) ||
+                    !TryScalar(parent["delay"]?.ToString() ?? "0", out float parentDelay) ||
+                    !TryScalar(parts[index]["delay"]?.ToString() ?? "0", out float childDelay)) continue;
+                parentDelay = Mathf.Max(0f, parentDelay); childDelay = Mathf.Max(0f, childDelay);
+                if (parentDelay > childDelay || (parentDelay == childDelay && parentIndex >= index)) continue;
+                string parentKey = EffectPath + (string)parent["source"] + ".scsp";
+                var rig = Document(parentKey);
+                if (!(rig?["bones"] is JArray bones) || !bones.Any(bone => (string)bone["name"] == target[1])) continue;
+                var skeleton = Metadata(parentKey);
+                string animation = InitialSpineAnimation(parent, parentKey, skeleton);
+                bool singleClip = animation != null && ((string)parent["ani"] == animation ||
+                    (parent["ani"] == null && skeleton.Durations.Count == 1)) &&
+                    !(parent["actions"] as JArray ?? new JArray()).OfType<JObject>()
+                        .Any(action => (string)action["action"] is string name && skeleton.Durations.ContainsKey(name));
+                int parentLoop = 0;
+                if (parent["loop"] != null && (!int.TryParse(parent["loop"].ToString(), NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out parentLoop) || (parentLoop != 0 && parentLoop != 1))) continue;
+                bool explicitLifetime = TryScalar(parent["lifeTime"]?.ToString(), out float milliseconds) && milliseconds >= 0f;
+                if (!singleClip || skeleton.Duration(animation) <= 0f || (!explicitLifetime && (parentLoop == 1 ||
+                    TrySpineLoop(parent, skeleton, out _, out _, out _)))) continue;
+                ends[index] = Mathf.Min(ends[index], independent[parentIndex]);
+            }
+            return ends.DefaultIfEmpty(0f).Max();
+        }
+
+        private static string EffectKey(string source)
+        {
+            string key = source.StartsWith(EffectPath, StringComparison.Ordinal) ? source : EffectPath + source;
+            return key.EndsWith(".scsp", StringComparison.Ordinal) || key.EndsWith(".particle", StringComparison.Ordinal) ||
+                key.EndsWith(".cfx", StringComparison.Ordinal) ? key : key + ".cfx";
+        }
+
+        private JArray EffectPrimitives(string key)
+        {
+            const string extension = ".scsp";
+            if (!key.EndsWith(extension, StringComparison.Ordinal)) return Document(key)?["primitive"] as JArray;
+            if (!assets.TryGetValue(key, out var asset) || !asset.document)
+            {
+                Warn("Missing skill presentation asset " + key);
+                return null;
+            }
+            string stem = key.Substring(EffectPath.Length, key.Length - EffectPath.Length - extension.Length);
+            return new JArray(new JObject { ["format"] = "spine", ["source"] = stem });
         }
 
         // Negative means authored unbounded emission, never a graph duration or a timeout fallback.
@@ -1202,7 +1268,7 @@ namespace AstralOath.Client.BattleScene
             bool modelTimeline = false, bool disableAutoFlipX = false, bool fixedArtwork = false,
             Transform effectObject = null, string effectId = null, JObject layerContext = null)
         {
-            string key = source.StartsWith(EffectPath, StringComparison.Ordinal) ? source : EffectPath + source;
+            string key = EffectKey(source);
             JArray primitives;
             if (key.EndsWith(".particle", StringComparison.Ordinal))
             {
@@ -1215,9 +1281,8 @@ namespace AstralOath.Client.BattleScene
             }
             else
             {
-                if (!key.EndsWith(".cfx", StringComparison.Ordinal)) key += ".cfx";
-                if (!(Document(key)?["primitive"] is JArray parts)) return;
-                primitives = parts;
+                primitives = EffectPrimitives(key);
+                if (primitives == null) return;
             }
 
             if (!location.HasValue)
@@ -1550,7 +1615,11 @@ namespace AstralOath.Client.BattleScene
                     () => { active.RemoveAll(item => item.Dispose == dispose); dispose(); });
                 double parentDeadline = 0d;
                 bool finiteParent = binding != null && links.TryParentDeadline(part, out parentDeadline);
-                if (finiteParent) deadline = deadline.HasValue ? Math.Min(deadline.Value, parentDeadline) : parentDeadline;
+                if (finiteParent)
+                {
+                    deadline = deadline.HasValue ? Math.Min(deadline.Value, parentDeadline) : parentDeadline;
+                    expiresAt = Mathf.Min(expiresAt, (float)parentDeadline);
+                }
                 bool singleClip = !sequence && ((string)part["ani"] == animation ||
                     (part["ani"] == null && metadata.Durations.Count == 1)) &&
                     !(part["actions"] as JArray ?? new JArray()).OfType<JObject>()
@@ -1565,8 +1634,14 @@ namespace AstralOath.Client.BattleScene
                     WarnSource("Unverified CFX loop lifetime for '" + source +
                         "'; retaining finite single-play behavior without a verified single clip and own/attached-parent deadline.");
                 player.Play(animation, boundedLoop || (modelOnly && (int?)part["loop"] == 1));
+                // A finite non-looping single clip really retires at expiresAt without an explicit lifeTime.
+                // An unknown loop fallback still cannot establish a deadline for descendants.
+                double? parentEnd = deadline;
+                if (!holdForStop && !sequence && singleClip && metadata.Duration(animation) > 0f &&
+                    (part["loop"] == null || (int?)part["loop"] == 0))
+                    parentEnd = parentEnd.HasValue ? Math.Min(parentEnd.Value, expiresAt) : expiresAt;
                 // A failed attachment cannot establish a lifetime proof for descendants.
-                links?.Register(source, player, string.IsNullOrEmpty((string)part["attach"]) || binding != null ? deadline : null);
+                links?.Register(source, player, string.IsNullOrEmpty((string)part["attach"]) || binding != null ? parentEnd : null);
                 untrack = links?.Own(() => player.Root && player.Root.activeSelf,
                     () => { active.RemoveAll(item => item.Dispose == dispose); dispose(); });
                 layerLease=links?.RegisterLayer(part,renderer,material=>(player as ISkeletonMaterialOwner)?.OwnsMaterial(material)==true);
@@ -1593,7 +1668,9 @@ namespace AstralOath.Client.BattleScene
                         }
                         player.Play(endClip, false);
                         float until = time + metadata.Duration(endClip) / speed;
+                        // A named sequence's initial loop cycle is not its STOP end deadline.
                         if (hasLifetime) until = Mathf.Min(until, expiresAt);
+                        if (finiteParent) until = Mathf.Min(until, (float)parentDeadline);
                         int index = active.FindIndex(item => item.Dispose == dispose);
                         if (index < 0) return;
                         var visual = active[index];
@@ -1681,7 +1758,12 @@ namespace AstralOath.Client.BattleScene
             untrack = links?.Own(() => group && group.gameObject.activeSelf,
                 () => { active.RemoveAll(item => item.Dispose == dispose); dispose(); });
             // An externally STOP-owned visual is held internally, never exported as an infinite prepared cue.
-            TrackVisual((direct && directDuration < 0f ? float.PositiveInfinity : time + (direct ? directDuration / speed : PrimitiveDuration(part)), delta =>
+            float expiresAt = direct && directDuration < 0f ? float.PositiveInfinity :
+                time + (direct ? directDuration / speed : PrimitiveDuration(part));
+            double parentEnd = 0d;
+            bool finiteParent = binding != null && links.TryParentDeadline(part, out parentEnd);
+            if (finiteParent) expiresAt = Mathf.Min(expiresAt, (float)parentEnd);
+            TrackVisual((expiresAt, delta =>
             {
                 if (binding == null) follow();
                 particles.Tick(delta * speed);
@@ -1696,6 +1778,7 @@ namespace AstralOath.Client.BattleScene
                     int index = active.FindIndex(item => item.Dispose == dispose);
                     if (index < 0) return;
                     var visual = active[index]; float until = time + maximumTail / speed;
+                    if (finiteParent) until = Mathf.Min(visual.Until, Mathf.Min(until, (float)parentEnd));
                     active[index] = (Mathf.Min(visual.Until, until), visual.Tick, visual.Dispose, true);
                     FullDuration = Mathf.Max(FullDuration, until);
                 };

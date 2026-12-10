@@ -1,0 +1,223 @@
+
+basar_m_cat3.sct
+size: 510,1014
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+basar_skill3
+  rotate: true
+  xy: 100, 938
+  size: 74, 84
+  orig: 74, 84
+  offset: 0, 0
+  index: -1
+basar_skill3_body
+  rotate: false
+  xy: 2, 2
+  size: 280, 233
+  orig: 280, 233
+  offset: 0, 0
+  index: -1
+basar_skill3_body_ac
+  rotate: false
+  xy: 177, 563
+  size: 140, 154
+  orig: 140, 154
+  offset: 0, 0
+  index: -1
+basar_skill3_body_ac2
+  rotate: true
+  xy: 429, 677
+  size: 32, 42
+  orig: 32, 42
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_face
+  rotate: true
+  xy: 357, 437
+  size: 119, 114
+  orig: 119, 114
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_face2
+  rotate: true
+  xy: 159, 868
+  size: 65, 87
+  orig: 65, 87
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_lear
+  rotate: false
+  xy: 274, 935
+  size: 62, 53
+  orig: 62, 53
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_learing
+  rotate: true
+  xy: 473, 617
+  size: 30, 28
+  orig: 30, 28
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_lwing
+  rotate: false
+  xy: 454, 2
+  size: 47, 227
+  orig: 47, 227
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_rear
+  rotate: false
+  xy: 434, 916
+  size: 42, 67
+  orig: 42, 67
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_rearing1
+  rotate: false
+  xy: 344, 852
+  size: 24, 29
+  orig: 24, 29
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_rearing2
+  rotate: false
+  xy: 473, 581
+  size: 25, 34
+  orig: 25, 34
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_rwing
+  rotate: false
+  xy: 284, 2
+  size: 168, 233
+  orig: 168, 233
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_top
+  rotate: true
+  xy: 373, 716
+  size: 107, 95
+  orig: 107, 95
+  offset: 0, 0
+  index: -1
+basar_skill3_head1_top_ac
+  rotate: true
+  xy: 2, 934
+  size: 63, 96
+  orig: 63, 96
+  offset: 0, 0
+  index: -1
+basar_skill3_head2_face
+  rotate: false
+  xy: 2, 503
+  size: 173, 222
+  orig: 173, 222
+  offset: 0, 0
+  index: -1
+basar_skill3_head2_face2
+  rotate: true
+  xy: 344, 916
+  size: 85, 88
+  orig: 85, 88
+  offset: 0, 0
+  index: -1
+basar_skill3_head2_shad
+  rotate: true
+  xy: 373, 825
+  size: 89, 102
+  orig: 89, 102
+  offset: 0, 0
+  index: -1
+basar_skill3_head2_top_ac
+  rotate: true
+  xy: 186, 935
+  size: 60, 86
+  orig: 60, 86
+  offset: 0, 0
+  index: -1
+basar_skill3_larm
+  rotate: false
+  xy: 319, 563
+  size: 108, 151
+  orig: 108, 151
+  offset: 0, 0
+  index: -1
+basar_skill3_larm2
+  rotate: true
+  xy: 159, 727
+  size: 139, 102
+  orig: 139, 102
+  offset: 0, 0
+  index: -1
+basar_skill3_lfoot
+  rotate: true
+  xy: 429, 558
+  size: 117, 42
+  orig: 117, 42
+  offset: 0, 0
+  index: -1
+basar_skill3_llag
+  rotate: true
+  xy: 263, 719
+  size: 131, 108
+  orig: 131, 108
+  offset: 0, 0
+  index: -1
+basar_skill3_llag2
+  rotate: false
+  xy: 263, 852
+  size: 79, 81
+  orig: 79, 81
+  offset: 0, 0
+  index: -1
+basar_skill3_lwing
+  rotate: false
+  xy: 113, 727
+  size: 44, 209
+  orig: 44, 209
+  offset: 0, 0
+  index: -1
+basar_skill3_rarm
+  rotate: false
+  xy: 182, 237
+  size: 190, 198
+  orig: 190, 198
+  offset: 0, 0
+  index: -1
+basar_skill3_rfoot
+  rotate: true
+  xy: 2, 727
+  size: 205, 109
+  orig: 205, 109
+  offset: 0, 0
+  index: -1
+basar_skill3_rlag
+  rotate: true
+  xy: 182, 437
+  size: 124, 173
+  orig: 124, 173
+  offset: 0, 0
+  index: -1
+basar_skill3_rwing
+  rotate: false
+  xy: 2, 237
+  size: 178, 264
+  orig: 178, 264
+  offset: 0, 0
+  index: -1
+basar_skill3_tail
+  rotate: false
+  xy: 374, 237
+  size: 97, 187
+  orig: 97, 187
+  offset: 0, 0
+  index: -1
+basar_skill3_tail2
+  rotate: false
+  xy: 473, 231
+  size: 35, 348
+  orig: 35, 348
+  offset: 0, 0
+  index: -1

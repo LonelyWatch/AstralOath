@@ -13,9 +13,13 @@ MonoBehaviour:
   m_Name: G0034
   m_EditorClassIdentifier: 
   heroes:
+  - id: c1089
+    sprite: {fileID: 21300000, guid: 30f13e69a8fb5eb68505fd288bd8fff1, type: 3}
   - id: c1092
     sprite: {fileID: 21300000, guid: 9013196692b013a47987df754a1bb5fa, type: 3}
   - id: c1093
     sprite: {fileID: 21300000, guid: 7a8dc35a76406134cbc4f10f062139c3, type: 3}
   - id: c1094
     sprite: {fileID: 21300000, guid: f12dc8c9063d67240a8df04dd80f0668, type: 3}
+  - id: c1095
+    sprite: {fileID: 21300000, guid: c9a94d415c3955afbac40ec27a62c532, type: 3}

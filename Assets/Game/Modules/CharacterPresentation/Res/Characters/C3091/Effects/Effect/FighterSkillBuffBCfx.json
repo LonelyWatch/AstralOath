@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fighter_buff_arm",
+      "z": "6",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_buff_giant",
+      "z": "5",
+      "format": "spine"
+    }
+  ]
+}

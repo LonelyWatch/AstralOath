@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_fire_c_skill_1",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "staff_fire_c_skill_1_bottom",
+      "z": "-50",
+      "format": "spine"
+    },
+    {
+      "source": "staff_fire_c_skill_1-1",
+      "z": "50",
+      "delay": "300",
+      "format": "particle"
+    }
+  ]
+}

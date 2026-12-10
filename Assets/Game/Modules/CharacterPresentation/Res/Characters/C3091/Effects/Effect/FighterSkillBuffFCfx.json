@@ -1,0 +1,27 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "fighter_buff_eletric1",
+      "z": "7",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_buff_eletric2",
+      "z": "8",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_skill_buff_parti2",
+      "z": "9",
+      "delay": "1000",
+      "format": "particle"
+    },
+    {
+      "source": "fighter_skill_buff_parti1",
+      "y": "200",
+      "z": "9",
+      "format": "particle"
+    }
+  ]
+}

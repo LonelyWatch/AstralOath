@@ -1,0 +1,69 @@
+
+leo_m_skill_03_change.sct
+size: 491,295
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+exp1
+  rotate: false
+  xy: 390, 2
+  size: 99, 98
+  orig: 99, 98
+  offset: 0, 0
+  index: -1
+exp1_h
+  rotate: true
+  xy: 103, 204
+  size: 89, 92
+  orig: 89, 92
+  offset: 0, 0
+  index: -1
+exp2
+  rotate: false
+  xy: 2, 2
+  size: 215, 200
+  orig: 215, 200
+  offset: 0, 0
+  index: -1
+exp2_h
+  rotate: false
+  xy: 2, 204
+  size: 99, 88
+  orig: 99, 88
+  offset: 0, 0
+  index: -1
+exp_s1
+  rotate: false
+  xy: 390, 102
+  size: 99, 98
+  orig: 99, 98
+  offset: 0, 0
+  index: -1
+exp_s2
+  rotate: true
+  xy: 381, 202
+  size: 89, 99
+  orig: 89, 99
+  offset: 0, 0
+  index: -1
+exp_s3
+  rotate: true
+  xy: 219, 173
+  size: 94, 99
+  orig: 94, 99
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 219, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+leaf_1
+  rotate: false
+  xy: 320, 173
+  size: 59, 51
+  orig: 59, 51
+  offset: 0, 0
+  index: -1

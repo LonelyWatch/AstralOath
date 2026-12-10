@@ -1,0 +1,32 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_bomb",
+      "z": "2",
+      "scale": "1.4",
+      "format": "spine"
+    },
+    {
+      "source": "eff_magic_fire_crack",
+      "scale": "1.4",
+      "delay": "334",
+      "format": "spine",
+      "globalZ": -3.0
+    },
+    {
+      "source": "stse_bomb_pati1",
+      "z": "4",
+      "scale": "1.4",
+      "delay": "335",
+      "format": "particle"
+    },
+    {
+      "source": "eff_magic_fire1_pati2",
+      "scale": "1.2",
+      "delay": "334",
+      "format": "particle",
+      "globalZ": -1.0
+    }
+  ]
+}

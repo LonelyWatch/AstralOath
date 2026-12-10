@@ -36,6 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f8df8980be905a18b77b2ea06cca2c39, type: 3}
   - {fileID: 21300000, guid: 2aa595719acd5657b0ab0ae250e8c0ce, type: 3}
   - {fileID: 21300000, guid: f8ff527bca7b5ed0a131110f0075d0f3, type: 3}
+  - {fileID: 21300000, guid: a03791c300ad0ce42b2ffeafb97daa97, type: 3}
   - {fileID: 21300000, guid: 6fbf83b27045586488a5bdd14d43f743, type: 3}
   - {fileID: 21300000, guid: 0634ee389acd58229ac47fa5fc3824fc, type: 3}
   - {fileID: 21300000, guid: 6eaebef44eac56f3b0d6937813f92fe7, type: 3}
@@ -62,6 +63,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: dca24977095e5111aac57d0576ea5a9e, type: 3}
   - {fileID: 21300000, guid: e1a7c67ad8ff5a3ba127a1d8a83edf54, type: 3}
   - {fileID: 21300000, guid: ce5e71d7527f5ca59edd98138fee35f9, type: 3}
+  - {fileID: 21300000, guid: e1cb1b95825ccbb4b9aa4764087bb8ab, type: 3}
   - {fileID: 21300000, guid: 075a7957f36b5e9d89ed20de6b66040e, type: 3}
   - {fileID: 21300000, guid: 3ad8bd4f1bb85ac08960bcd8b109d359, type: 3}
   - {fileID: 21300000, guid: 392c99059619575189fe461f10476ac8, type: 3}
@@ -83,8 +85,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: eddeb57e30055aa08cb5194d31d1444c, type: 3}
   - {fileID: 21300000, guid: 3ab1eb81380452c88536326fcb7b111d, type: 3}
   - {fileID: 21300000, guid: fcc80410d72050fb99bb7d0e1fad4787, type: 3}
-  - {fileID: 21300000, guid: a03791c300ad0ce42b2ffeafb97daa97, type: 3}
-  - {fileID: 21300000, guid: e1cb1b95825ccbb4b9aa4764087bb8ab, type: 3}
+  - {fileID: 21300000, guid: 79a15bfb38a459f99fc1c47bc41e3622, type: 3}
   StatusDigits: []
   StatusIconsPerRow: 3
   ShieldAura:

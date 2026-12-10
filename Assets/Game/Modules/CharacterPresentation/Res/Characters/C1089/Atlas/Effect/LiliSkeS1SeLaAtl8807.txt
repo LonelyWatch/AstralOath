@@ -1,0 +1,27 @@
+
+lilias_skeff_sk1_self_last.sct
+size: 287,114
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bibian/dust_ground_21
+  rotate: false
+  xy: 122, 2
+  size: 163, 33
+  orig: 163, 33
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_ky_1_3
+  rotate: false
+  xy: 122, 37
+  size: 123, 59
+  orig: 123, 59
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_5
+  rotate: false
+  xy: 2, 2
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

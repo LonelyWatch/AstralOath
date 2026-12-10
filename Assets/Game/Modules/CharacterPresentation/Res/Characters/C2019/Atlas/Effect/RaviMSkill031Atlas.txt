@@ -1,0 +1,293 @@
+
+ravi_m_skill_03_1.sct
+size: 253,1515
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_shinning
+  rotate: false
+  xy: 2, 1450
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+cloud_12
+  rotate: true
+  xy: 199, 422
+  size: 77, 46
+  orig: 77, 46
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: true
+  xy: 199, 608
+  size: 67, 44
+  orig: 67, 44
+  offset: 0, 0
+  index: -1
+cloud_19
+  rotate: false
+  xy: 199, 501
+  size: 46, 39
+  orig: 46, 39
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: false
+  xy: 199, 378
+  size: 47, 42
+  orig: 47, 42
+  offset: 0, 0
+  index: -1
+elec_1-1
+  rotate: false
+  xy: 2, 1258
+  size: 133, 36
+  orig: 133, 36
+  offset: 0, 0
+  index: -1
+elec_1-2
+  rotate: false
+  xy: 2, 804
+  size: 156, 66
+  orig: 156, 66
+  offset: 0, 0
+  index: -1
+elec_1-3
+  rotate: false
+  xy: 2, 731
+  size: 162, 71
+  orig: 162, 71
+  offset: 0, 0
+  index: -1
+elec_1-4
+  rotate: true
+  xy: 172, 677
+  size: 161, 79
+  orig: 161, 79
+  offset: 0, 0
+  index: -1
+elec_1-5_01
+  rotate: false
+  xy: 2, 531
+  size: 195, 121
+  orig: 195, 121
+  offset: 0, 0
+  index: -1
+elec_1-5_02
+  rotate: false
+  xy: 2, 162
+  size: 195, 121
+  orig: 195, 121
+  offset: 0, 0
+  index: -1
+elec_1-5_03
+  rotate: false
+  xy: 2, 285
+  size: 195, 121
+  orig: 195, 121
+  offset: 0, 0
+  index: -1
+elec_1-5_04
+  rotate: false
+  xy: 2, 408
+  size: 195, 121
+  orig: 195, 121
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 1121
+  size: 135, 135
+  orig: 135, 135
+  offset: 0, 0
+  index: -1
+frag_1
+  rotate: false
+  xy: 199, 162
+  size: 52, 128
+  orig: 52, 128
+  offset: 0, 0
+  index: -1
+frag_2
+  rotate: false
+  xy: 199, 292
+  size: 51, 84
+  orig: 51, 84
+  offset: 0, 0
+  index: -1
+frag_3
+  rotate: true
+  xy: 199, 542
+  size: 35, 46
+  orig: 35, 46
+  offset: 0, 0
+  index: -1
+frag_4
+  rotate: true
+  xy: 199, 579
+  size: 27, 46
+  orig: 27, 46
+  offset: 0, 0
+  index: -1
+frag_5
+  rotate: false
+  xy: 195, 1462
+  size: 22, 40
+  orig: 22, 40
+  offset: 0, 0
+  index: -1
+frag_ring_1
+  rotate: true
+  xy: 111, 1376
+  size: 65, 53
+  orig: 65, 53
+  offset: 0, 0
+  index: -1
+frag_ring_2
+  rotate: true
+  xy: 166, 1426
+  size: 86, 27
+  orig: 86, 27
+  offset: 0, 0
+  index: -1
+frag_ring_3
+  rotate: true
+  xy: 111, 1296
+  size: 78, 24
+  orig: 78, 24
+  offset: 0, 0
+  index: -1
+frag_ring_4
+  rotate: false
+  xy: 166, 1375
+  size: 83, 20
+  orig: 83, 20
+  offset: 0, 0
+  index: -1
+frag_ring_5
+  rotate: false
+  xy: 160, 840
+  size: 90, 28
+  orig: 90, 28
+  offset: 0, 0
+  index: -1
+frag_ring_6
+  rotate: false
+  xy: 166, 1397
+  size: 76, 27
+  orig: 76, 27
+  offset: 0, 0
+  index: -1
+frag_ring_7
+  rotate: false
+  xy: 195, 1426
+  size: 56, 34
+  orig: 56, 34
+  offset: 0, 0
+  index: -1
+frag_ring_8
+  rotate: true
+  xy: 67, 1450
+  size: 61, 44
+  orig: 61, 44
+  offset: 0, 0
+  index: -1
+frag_ring_9
+  rotate: false
+  xy: 236, 87
+  size: 14, 17
+  orig: 14, 17
+  offset: 0, 0
+  index: -1
+fragment1
+  rotate: false
+  xy: 151, 1106
+  size: 86, 71
+  orig: 86, 71
+  offset: 0, 0
+  index: -1
+glow_edge
+  rotate: false
+  xy: 2, 972
+  size: 147, 147
+  orig: 147, 147
+  offset: 0, 0
+  index: -1
+glow_star_piece
+  rotate: false
+  xy: 2, 654
+  size: 168, 75
+  orig: 168, 75
+  offset: 0, 0
+  index: -1
+lightning_impact2_1
+  rotate: true
+  xy: 2, 872
+  size: 98, 154
+  orig: 98, 154
+  offset: 0, 0
+  index: -1
+lightning_impact2_2
+  rotate: false
+  xy: 2, 87
+  size: 232, 73
+  orig: 232, 73
+  offset: 0, 0
+  index: -1
+lightning_impact2_3
+  rotate: true
+  xy: 2, 1296
+  size: 75, 107
+  orig: 75, 107
+  offset: 0, 0
+  index: -1
+lightning_impact2_3b
+  rotate: true
+  xy: 2, 1373
+  size: 75, 107
+  orig: 75, 107
+  offset: 0, 0
+  index: -1
+lightning_impact_1
+  rotate: true
+  xy: 2, 2
+  size: 83, 237
+  orig: 83, 237
+  offset: 0, 0
+  index: -1
+lightning_impact_2
+  rotate: true
+  xy: 158, 945
+  size: 82, 93
+  orig: 82, 93
+  offset: 0, 0
+  index: -1
+lightning_impact_3
+  rotate: true
+  xy: 137, 1292
+  size: 81, 109
+  orig: 81, 109
+  offset: 0, 0
+  index: -1
+lightning_impact_stone_1
+  rotate: false
+  xy: 139, 1179
+  size: 112, 111
+  orig: 112, 111
+  offset: 0, 0
+  index: -1
+lightning_impact_stone_2
+  rotate: false
+  xy: 151, 1029
+  size: 96, 75
+  orig: 96, 75
+  offset: 0, 0
+  index: -1
+ravi_shinning
+  rotate: false
+  xy: 160, 870
+  size: 87, 73
+  orig: 87, 73
+  offset: 0, 0
+  index: -1

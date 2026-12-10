@@ -1,0 +1,265 @@
+
+ravi_m_skill_03_3_rune_elec.sct
+size: 1315,511
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+exp_elec_1-1
+  rotate: false
+  xy: 372, 2
+  size: 146, 164
+  orig: 146, 164
+  offset: 0, 0
+  index: -1
+exp_elec_1-2
+  rotate: false
+  xy: 380, 245
+  size: 146, 164
+  orig: 146, 164
+  offset: 0, 0
+  index: -1
+exp_elec_1-3
+  rotate: false
+  xy: 520, 2
+  size: 146, 164
+  orig: 146, 164
+  offset: 0, 0
+  index: -1
+exp_elec_3-1
+  rotate: false
+  xy: 2, 2
+  size: 183, 244
+  orig: 183, 244
+  offset: 0, 0
+  index: -1
+exp_elec_3-2
+  rotate: false
+  xy: 2, 248
+  size: 183, 244
+  orig: 183, 244
+  offset: 0, 0
+  index: -1
+exp_elec_3-3
+  rotate: false
+  xy: 187, 2
+  size: 183, 244
+  orig: 183, 244
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 777, 241
+  size: 135, 135
+  orig: 135, 135
+  offset: 0, 0
+  index: -1
+glow_cross_2
+  rotate: true
+  xy: 187, 248
+  size: 193, 191
+  orig: 193, 191
+  offset: 0, 0
+  index: -1
+glow_cross_blur
+  rotate: true
+  xy: 1127, 129
+  size: 104, 103
+  orig: 104, 103
+  offset: 0, 0
+  index: -1
+glow_ring2
+  rotate: false
+  xy: 528, 245
+  size: 158, 158
+  orig: 158, 158
+  offset: 0, 0
+  index: -1
+glow_ring2_blur
+  rotate: false
+  xy: 833, 147
+  size: 92, 92
+  orig: 92, 92
+  offset: 0, 0
+  index: -1
+rune_elec_1-1
+  rotate: false
+  xy: 927, 137
+  size: 115, 96
+  orig: 115, 96
+  offset: 0, 0
+  index: -1
+rune_elec_1-2
+  rotate: true
+  xy: 1117, 235
+  size: 118, 112
+  orig: 118, 112
+  offset: 0, 0
+  index: -1
+rune_elec_1-3
+  rotate: true
+  xy: 1169, 2
+  size: 118, 112
+  orig: 118, 112
+  offset: 0, 0
+  index: -1
+rune_elec_1-4
+  rotate: true
+  xy: 1159, 355
+  size: 118, 112
+  orig: 118, 112
+  offset: 0, 0
+  index: -1
+rune_elec_2-1
+  rotate: true
+  xy: 1231, 235
+  size: 115, 79
+  orig: 115, 79
+  offset: 0, 0
+  index: -1
+rune_elec_2-2
+  rotate: false
+  xy: 372, 168
+  size: 107, 75
+  orig: 107, 75
+  offset: 0, 0
+  index: -1
+rune_elec_2-3
+  rotate: false
+  xy: 481, 168
+  size: 107, 75
+  orig: 107, 75
+  offset: 0, 0
+  index: -1
+rune_elec_3-1
+  rotate: false
+  xy: 688, 243
+  size: 87, 156
+  orig: 87, 156
+  offset: 0, 0
+  index: -1
+rune_elec_3-2
+  rotate: false
+  xy: 963, 2
+  size: 90, 133
+  orig: 90, 133
+  offset: 0, 0
+  index: -1
+rune_elec_3-3
+  rotate: false
+  xy: 1025, 235
+  size: 90, 133
+  orig: 90, 133
+  offset: 0, 0
+  index: -1
+rune_elec_4-1
+  rotate: false
+  xy: 914, 241
+  size: 109, 133
+  orig: 109, 133
+  offset: 0, 0
+  index: -1
+rune_elec_4-2
+  rotate: false
+  xy: 934, 376
+  size: 109, 133
+  orig: 109, 133
+  offset: 0, 0
+  index: -1
+rune_elec_4-3
+  rotate: false
+  xy: 852, 2
+  size: 109, 133
+  orig: 109, 133
+  offset: 0, 0
+  index: -1
+rune_elec_5-1
+  rotate: true
+  xy: 187, 443
+  size: 49, 150
+  orig: 49, 150
+  offset: 0, 0
+  index: -1
+rune_elec_5-2
+  rotate: true
+  xy: 590, 168
+  size: 73, 143
+  orig: 73, 143
+  offset: 0, 0
+  index: -1
+rune_elec_5-3
+  rotate: false
+  xy: 777, 2
+  size: 73, 143
+  orig: 73, 143
+  offset: 0, 0
+  index: -1
+rune_elec_6-1
+  rotate: true
+  xy: 668, 2
+  size: 154, 107
+  orig: 154, 107
+  offset: 0, 0
+  index: -1
+rune_elec_6-2
+  rotate: false
+  xy: 666, 405
+  size: 152, 104
+  orig: 152, 104
+  offset: 0, 0
+  index: -1
+rune_elec_6-3
+  rotate: false
+  xy: 380, 411
+  size: 141, 97
+  orig: 141, 97
+  offset: 0, 0
+  index: -1
+rune_elec_6-4
+  rotate: false
+  xy: 523, 411
+  size: 141, 97
+  orig: 141, 97
+  offset: 0, 0
+  index: -1
+rune_elec_7-1
+  rotate: true
+  xy: 735, 158
+  size: 81, 96
+  orig: 81, 96
+  offset: 0, 0
+  index: -1
+rune_elec_7-2
+  rotate: false
+  xy: 1044, 137
+  size: 81, 96
+  orig: 81, 96
+  offset: 0, 0
+  index: -1
+rune_elec_7-3
+  rotate: false
+  xy: 1232, 122
+  size: 81, 96
+  orig: 81, 96
+  offset: 0, 0
+  index: -1
+rune_elec_8-1
+  rotate: false
+  xy: 820, 378
+  size: 112, 125
+  orig: 112, 125
+  offset: 0, 0
+  index: -1
+rune_elec_8-2
+  rotate: false
+  xy: 1055, 2
+  size: 112, 125
+  orig: 112, 125
+  offset: 0, 0
+  index: -1
+rune_elec_8-3
+  rotate: false
+  xy: 1045, 370
+  size: 112, 125
+  orig: 112, 125
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,97 @@
+
+ravi_m_skill_03_3_rune.sct
+size: 1376,495
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 360, 354
+  size: 135, 135
+  orig: 135, 135
+  offset: 0, 0
+  index: -1
+rune_background
+  rotate: true
+  xy: 1207, 2
+  size: 223, 160
+  orig: 223, 160
+  offset: 0, 0
+  index: -1
+rune_background_before
+  rotate: false
+  xy: 611, 354
+  size: 206, 95
+  orig: 206, 95
+  offset: 0, 0
+  index: -1
+rune_close_eye
+  rotate: false
+  xy: 100, 438
+  size: 114, 35
+  orig: 114, 35
+  offset: 0, 0
+  index: -1
+rune_debris
+  rotate: false
+  xy: 819, 340
+  size: 59, 62
+  orig: 59, 62
+  offset: 0, 0
+  index: -1
+rune_eye_red
+  rotate: false
+  xy: 497, 354
+  size: 112, 117
+  orig: 112, 117
+  offset: 0, 0
+  index: -1
+rune_eye_yellow
+  rotate: true
+  xy: 2, 438
+  size: 55, 96
+  orig: 55, 96
+  offset: 0, 0
+  index: -1
+rune_face_back
+  rotate: false
+  xy: 2, 2
+  size: 356, 434
+  orig: 356, 434
+  offset: 0, 0
+  index: -1
+rune_face_front
+  rotate: false
+  xy: 633, 2
+  size: 308, 336
+  orig: 308, 336
+  offset: 0, 0
+  index: -1
+rune_face_mid
+  rotate: true
+  xy: 943, 259
+  size: 209, 249
+  orig: 209, 249
+  offset: 0, 0
+  index: -1
+rune_face_mid2
+  rotate: false
+  xy: 943, 2
+  size: 262, 255
+  orig: 262, 255
+  offset: 0, 0
+  index: -1
+rune_forehead
+  rotate: false
+  xy: 1194, 259
+  size: 180, 209
+  orig: 180, 209
+  offset: 0, 0
+  index: -1
+rune_mustache
+  rotate: false
+  xy: 360, 2
+  size: 271, 350
+  orig: 271, 350
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+
+onehanded_fire_c_skill_3-3_bottom.sct
+size: 215,140
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+light_halfcicle_01
+  rotate: false
+  xy: 2, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1

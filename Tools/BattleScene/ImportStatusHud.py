@@ -89,12 +89,14 @@ STATUSES = (
     ("Phantom", "Buff", "stic_illusion_aura"),
     ("Escort", "Buff", "stic_guard"),
     ("ReviveBuff", "Buff", "stic_bless"),
+    ("Lovely", "Buff", "stic_lovely_aura"),
+    ("WarGod", "Buff", "stic_wargod_aura"),
 )
 
 
 # cs1315 is visible with cs_turn=0; its permanent marker has no HUD numeral.
 # Lifetime and targeting remain authoritative Shared rules.
-HIDE_TURNS = frozenset(("Phantom",))
+HIDE_TURNS = frozenset(("Phantom", "WarGod"))
 
 
 def guid(path):

@@ -1,0 +1,146 @@
+
+fighter_buff_eletric2.sct
+size: 508,1714
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+lightning_big_01
+  rotate: false
+  xy: 365, 1508
+  size: 126, 197
+  orig: 126, 197
+  offset: 0, 0
+  index: -1
+lightning_big_02
+  rotate: true
+  xy: 219, 1069
+  size: 174, 211
+  orig: 174, 211
+  offset: 0, 0
+  index: -1
+lightning_big_03
+  rotate: false
+  xy: 2, 1360
+  size: 177, 191
+  orig: 177, 191
+  offset: 0, 0
+  index: -1
+lightning_big_04
+  rotate: true
+  xy: 193, 1245
+  size: 178, 198
+  orig: 178, 198
+  offset: 0, 0
+  index: -1
+lightning_big_05
+  rotate: false
+  xy: 2, 1169
+  size: 189, 189
+  orig: 189, 189
+  offset: 0, 0
+  index: -1
+lightning_big_06
+  rotate: true
+  xy: 181, 1425
+  size: 178, 182
+  orig: 178, 182
+  offset: 0, 0
+  index: -1
+lightning_big_07
+  rotate: false
+  xy: 231, 884
+  size: 220, 183
+  orig: 220, 183
+  offset: 0, 0
+  index: -1
+lightning_big_08
+  rotate: false
+  xy: 2, 1553
+  size: 164, 159
+  orig: 164, 159
+  offset: 0, 0
+  index: -1
+lightning_big_09
+  rotate: false
+  xy: 262, 260
+  size: 244, 193
+  orig: 244, 193
+  offset: 0, 0
+  index: -1
+lightning_big_10
+  rotate: false
+  xy: 2, 2
+  size: 279, 179
+  orig: 279, 179
+  offset: 0, 0
+  index: -1
+lightning_big_11
+  rotate: true
+  xy: 283, 2
+  size: 256, 193
+  orig: 256, 193
+  offset: 0, 0
+  index: -1
+lightning_big_12
+  rotate: true
+  xy: 2, 375
+  size: 260, 179
+  orig: 260, 179
+  offset: 0, 0
+  index: -1
+lightning_big_13
+  rotate: true
+  xy: 260, 455
+  size: 257, 181
+  orig: 257, 181
+  offset: 0, 0
+  index: -1
+lightning_big_14
+  rotate: false
+  xy: 2, 183
+  size: 258, 190
+  orig: 258, 190
+  offset: 0, 0
+  index: -1
+lightning_big_15
+  rotate: false
+  xy: 2, 637
+  size: 251, 177
+  orig: 251, 177
+  offset: 0, 0
+  index: -1
+lightning_big_16
+  rotate: false
+  xy: 2, 996
+  size: 215, 171
+  orig: 215, 171
+  offset: 0, 0
+  index: -1
+lightning_big_17
+  rotate: false
+  xy: 255, 714
+  size: 248, 168
+  orig: 248, 168
+  offset: 0, 0
+  index: -1
+lightning_big_18
+  rotate: false
+  xy: 2, 816
+  size: 227, 178
+  orig: 227, 178
+  offset: 0, 0
+  index: -1
+lightning_t2_1
+  rotate: false
+  xy: 393, 1245
+  size: 110, 261
+  orig: 110, 261
+  offset: 0, 0
+  index: -1
+lightning_t2_2
+  rotate: false
+  xy: 183, 375
+  size: 75, 247
+  orig: 75, 247
+  offset: 0, 0
+  index: -1

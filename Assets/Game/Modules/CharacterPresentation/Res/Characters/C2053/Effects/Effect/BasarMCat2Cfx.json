@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "basar_m_cat2",
+      "ani": "skill3_2_cat",
+      "z": "30",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "id": "c_lena_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "jump_forward",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 3,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ani": "skill1",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "scale": "1",
+        "curve": "0.3103448,0.04513886,0.06130268,0.9583333",
+        "guid": 5,
+        "etty": "ZOOM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "curve": "0.2720307,0.3333333,0.5555556,0.6909721",
+        "location": 16,
+        "style": 2,
+        "x": 60.0,
+        "guid": 6,
+        "etty": "MOVE"
+      },
+      {
+        "location": 1,
+        "x": 110.0,
+        "curve": "0.3831418,0.08680553,0.01149425,0.9340278",
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0.3831418,0.08680553,0.01149425,0.9340278",
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 9,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "curve": "0.3103448,0.04513886,0.06130268,0.9583333",
+        "guid": 10,
+        "etty": "CAM"
+      },
+      {
+        "ani": "jump_back",
+        "guid": 11,
+        "etty": "ANI"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "gazelle_punch_cm",
+        "guid": 12,
+        "etty": "SHAKE"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 40.0,
+        "offset_y": 10.0,
+        "scale": 0.5,
+        "rand_scale": 0.2,
+        "guid": 13,
+        "etty": "HIT"
+      },
+      {
+        "source": "fighter_skill_gazelle_punch_b.cfx",
+        "z": -10,
+        "scale": 1.0,
+        "location": 1,
+        "guid": 14,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "fighter_skill_gazelle_punch_f.cfx",
+        "z": 999,
+        "scale": 1.0,
+        "location": 1,
+        "guid": 15,
+        "etty": "EFFECT"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 16,
+        "etty": "MOVE"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 40.0,
+        "scale": 0.5,
+        "rand_scale": 0.2,
+        "guid": 17,
+        "etty": "HIT"
+      },
+      {
+        "guid": 18,
+        "etty": "IDLE"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 18,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "delay": 433,
+        "when": 1,
+        "Desc": "433",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/gazelle_punch_cm.scsp",
+      "address": "characterlab/source/camera/gazelle_punch_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/fighter_skill_damage1.atlas",
+      "address": "characterlab/source/effect/fighter_skill_damage1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/fighter_skill_damage1.scsp",
+      "address": "characterlab/source/effect/fighter_skill_damage1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/fighter_skill_damage1.sct",
+      "address": "characterlab/source/effect/fighter_skill_damage1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/fighter_skill_damage2_b.atlas",
+      "address": "characterlab/source/effect/fighter_skill_damage2_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/fighter_skill_damage2_b.scsp",
+      "address": "characterlab/source/effect/fighter_skill_damage2_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/fighter_skill_damage2_b.sct",
+      "address": "characterlab/source/effect/fighter_skill_damage2_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/fighter_skill_damage2_f.atlas",
+      "address": "characterlab/source/effect/fighter_skill_damage2_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/fighter_skill_damage2_f.scsp",
+      "address": "characterlab/source/effect/fighter_skill_damage2_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/fighter_skill_damage2_f.sct",
+      "address": "characterlab/source/effect/fighter_skill_damage2_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/fighter_skill_gazelle_punch_b.cfx",
+      "address": "characterlab/source/effect/fighter_skill_gazelle_punch_b.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/fighter_skill_gazelle_punch_f.cfx",
+      "address": "characterlab/source/effect/fighter_skill_gazelle_punch_f.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,167 @@
+
+stse_bomb.sct
+size: 502,890
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+after_smoke1
+  rotate: true
+  xy: 294, 2
+  size: 193, 206
+  orig: 193, 206
+  offset: 0, 0
+  index: -1
+after_smoke2
+  rotate: false
+  xy: 2, 586
+  size: 195, 176
+  orig: 195, 176
+  offset: 0, 0
+  index: -1
+boom_impact1
+  rotate: false
+  xy: 2, 2
+  size: 290, 290
+  orig: 290, 290
+  offset: 0, 0
+  index: -1
+boom_impact2
+  rotate: false
+  xy: 2, 294
+  size: 290, 290
+  orig: 290, 290
+  offset: 0, 0
+  index: -1
+eff_wind_twist_01
+  rotate: false
+  xy: 192, 844
+  size: 50, 44
+  orig: 50, 44
+  offset: 0, 0
+  index: -1
+eff_wind_twist_02
+  rotate: true
+  xy: 308, 732
+  size: 106, 108
+  orig: 106, 108
+  offset: 0, 0
+  index: -1
+energybolt_02
+  rotate: false
+  xy: 2, 764
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_04
+  rotate: true
+  xy: 418, 732
+  size: 80, 69
+  orig: 80, 69
+  offset: 0, 0
+  index: -1
+energybolt_07
+  rotate: true
+  xy: 199, 586
+  size: 95, 92
+  orig: 95, 92
+  offset: 0, 0
+  index: -1
+energybolt_08
+  rotate: false
+  xy: 418, 814
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+energybolt_09
+  rotate: false
+  xy: 198, 792
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 325, 390
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+gs1
+  rotate: false
+  xy: 137, 764
+  size: 59, 78
+  orig: 59, 78
+  offset: 0, 0
+  index: -1
+gs2
+  rotate: true
+  xy: 322, 840
+  size: 47, 49
+  orig: 47, 49
+  offset: 0, 0
+  index: -1
+gs3
+  rotate: true
+  xy: 268, 840
+  size: 46, 52
+  orig: 46, 52
+  offset: 0, 0
+  index: -1
+gs4
+  rotate: true
+  xy: 293, 627
+  size: 33, 30
+  orig: 33, 30
+  offset: 0, 0
+  index: -1
+gs5
+  rotate: false
+  xy: 2, 862
+  size: 29, 26
+  orig: 29, 26
+  offset: 0, 0
+  index: -1
+gs6
+  rotate: true
+  xy: 137, 844
+  size: 44, 53
+  orig: 44, 53
+  offset: 0, 0
+  index: -1
+gs7
+  rotate: true
+  xy: 268, 792
+  size: 33, 38
+  orig: 33, 38
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 199, 683
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: true
+  xy: 294, 197
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+smoke1
+  rotate: true
+  xy: 325, 197
+  size: 191, 154
+  orig: 191, 154
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 325, 561
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

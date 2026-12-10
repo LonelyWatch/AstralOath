@@ -19,6 +19,7 @@ namespace AstralOath.Shared.Battle
                 private readonly Dictionary<string, int> additionalDamageReduction;
                 private readonly Dictionary<string, int> resistance;
                 private readonly Dictionary<string, (int Attack, int Effectiveness)> fireAuras;
+                private readonly Dictionary<BattleSide, decimal> highestAlliedAttack;
 
                 public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets, Unit attacker)
                 {
@@ -28,7 +29,9 @@ namespace AstralOath.Shared.Battle
                     resistance = execution.units.ToDictionary(unit => unit.Id, execution.ResistanceAura, StringComparer.Ordinal);
                     fireAuras = execution.units
                         .ToDictionary(unit => unit.Id, unit => (execution.FireAura(unit, "fire_allied_attack_aura") + execution.AlliedAura(unit, "allied_attack_aura"),
-                            execution.FireAura(unit, "fire_allied_effectiveness_aura")), StringComparer.Ordinal);
+                            execution.FireAura(unit, "fire_allied_effectiveness_aura") + execution.AlliedAura(unit, "allied_effectiveness_aura")), StringComparer.Ordinal);
+                    highestAlliedAttack = execution.units.Where(unit => unit.Alive).GroupBy(unit => unit.Side)
+                        .ToDictionary(group => group.Key, group => group.Max(unit => execution.EffectiveAttack(unit, this)));
                     if (execution.mode == BattleMode.Pvp)
                         additionalDamageReduction = execution.units.ToDictionary(unit => unit.Id,
                             execution.AdditionalDamageReduction, StringComparer.Ordinal);
@@ -54,6 +57,7 @@ namespace AstralOath.Shared.Battle
 
                 public int Attack(Unit target) => fireAuras.GetValueOrDefault(target.Id).Attack;
                 public int Effectiveness(Unit target) => fireAuras.GetValueOrDefault(target.Id).Effectiveness;
+                public decimal HighestAlliedAttack(Unit target) => highestAlliedAttack.GetValueOrDefault(target.Side);
             }
 
             private int AdditionalDamageReduction(Unit target)

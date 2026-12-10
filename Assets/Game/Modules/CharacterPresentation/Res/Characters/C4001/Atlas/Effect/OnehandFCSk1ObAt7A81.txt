@@ -1,0 +1,34 @@
+
+onehanded_fire_c_skill_1_obake.sct
+size: 280,432
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+skill01_1
+  rotate: false
+  xy: 2, 2
+  size: 137, 213
+  orig: 137, 213
+  offset: 0, 0
+  index: -1
+skill01_2
+  rotate: false
+  xy: 2, 217
+  size: 137, 213
+  orig: 137, 213
+  offset: 0, 0
+  index: -1
+skill01_3
+  rotate: false
+  xy: 141, 2
+  size: 137, 213
+  orig: 137, 213
+  offset: 0, 0
+  index: -1
+skill01_4
+  rotate: false
+  xy: 141, 217
+  size: 137, 213
+  orig: 137, 213
+  offset: 0, 0
+  index: -1

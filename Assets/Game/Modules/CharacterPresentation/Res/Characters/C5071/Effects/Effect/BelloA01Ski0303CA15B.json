@@ -1,0 +1,43 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "bellona_a01_sk3_3eff_b",
+      "format": "spine",
+      "globalZ": -3.0
+    },
+    {
+      "source": "bellona_a01_sk3_3eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "bellona_a01_skill_03_03_pati1",
+      "x": "250",
+      "y": "-200",
+      "delay": "700",
+      "format": "particle",
+      "globalZ": 7.0,
+      "attach": "bellona_a01_sk3_3eff_f/arl_1_1"
+    },
+    {
+      "source": "bellona_a01_skill_03_03_pati2",
+      "x": "80",
+      "y": "-50",
+      "delay": "700",
+      "format": "particle",
+      "globalZ": 5.0,
+      "attach": "bellona_a01_sk3_3eff_f/arl_1_1"
+    },
+    {
+      "source": "bellona_a01_skill_03_03_pati3",
+      "x": "-400",
+      "y": "1100",
+      "z": "0",
+      "delay": "700",
+      "format": "particle",
+      "globalZ": -1.0,
+      "attach": "bellona_a01_sk3_3eff_b/root"
+    }
+  ]
+}

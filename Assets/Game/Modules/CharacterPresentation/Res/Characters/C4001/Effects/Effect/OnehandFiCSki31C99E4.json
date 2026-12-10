@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "onehanded_fire_c_skill_3-1_obake",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "onehanded_fire_c_skill_3-1_back",
+      "z": "-50",
+      "format": "spine"
+    },
+    {
+      "source": "onehanded_fire_c_skill_3-1",
+      "z": "50",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+
+bellona_a01_sk3_2eff_b.sct
+size: 692,500
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_sea
+  rotate: false
+  xy: 603, 366
+  size: 33, 29
+  orig: 33, 29
+  offset: 0, 0
+  index: -1
+bg_sky
+  rotate: false
+  xy: 403, 275
+  size: 18, 45
+  orig: 18, 45
+  offset: 0, 0
+  index: -1
+cloud_1
+  rotate: false
+  xy: 2, 158
+  size: 422, 115
+  orig: 422, 115
+  offset: 0, 0
+  index: -1
+cloud_2
+  rotate: false
+  xy: 426, 129
+  size: 264, 120
+  orig: 264, 120
+  offset: 0, 0
+  index: -1
+cloud_3
+  rotate: false
+  xy: 2, 2
+  size: 421, 154
+  orig: 421, 154
+  offset: 0, 0
+  index: -1
+cloud_4
+  rotate: false
+  xy: 425, 2
+  size: 263, 125
+  orig: 263, 125
+  offset: 0, 0
+  index: -1
+cloud_5
+  rotate: false
+  xy: 426, 251
+  size: 264, 113
+  orig: 264, 113
+  offset: 0, 0
+  index: -1
+cloud_6
+  rotate: false
+  xy: 450, 468
+  size: 198, 26
+  orig: 198, 26
+  offset: 0, 0
+  index: -1
+cloud_7
+  rotate: false
+  xy: 403, 366
+  size: 198, 68
+  orig: 198, 68
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 232, 275
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shadoweff
+  rotate: true
+  xy: 2, 275
+  size: 212, 228
+  orig: 212, 228
+  offset: 0, 0
+  index: -1
+wave_wt_1
+  rotate: false
+  xy: 403, 436
+  size: 216, 30
+  orig: 216, 30
+  offset: 0, 0
+  index: -1
+wave_wt_2
+  rotate: false
+  xy: 232, 468
+  size: 216, 30
+  orig: 216, 30
+  offset: 0, 0
+  index: -1

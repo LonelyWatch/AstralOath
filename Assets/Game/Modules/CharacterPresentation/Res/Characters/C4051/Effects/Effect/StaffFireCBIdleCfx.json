@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "staff_fire_c_b_idle",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "staff_fire_c_b_idle_bottom",
+      "z": "-50",
+      "format": "spine"
+    }
+  ]
+}

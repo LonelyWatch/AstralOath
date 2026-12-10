@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/leo_m_skill_03_change.scsp/json",
+  "atlasAddress": "characterlab/source/effect/leo_m_skill_03_change.atlas",
+  "pages": [
+    {
+      "name": "leo_m_skill_03_change.sct",
+      "address": "characterlab/source/effect/leo_m_skill_03_change.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

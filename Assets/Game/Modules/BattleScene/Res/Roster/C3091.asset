@@ -1,0 +1,326 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3091
+  m_EditorClassIdentifier:
+  heroId: c3091
+  label: "哈坦"
+  skin: default
+  model:
+    source: characterlab/source/model/haatan.scsp
+    document: {fileID: 4900000, guid: 68ce160410fefd1488761107b209d2c2, type: 3}
+    atlas: {fileID: 4900000, guid: b25512b304bb5a04d95c5fe7d453b536, type: 3}
+    pageNames:
+    - haatan.sct
+    pages:
+    - {fileID: 2800000, guid: 7c2201152c645a0498ecc338b83aed1e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 1a0d083f345c69a49ab9b5ac81ed6e09, type: 3}
+  - {fileID: 4900000, guid: dd4200ded6989ad42b96bb1f9fa8ac4e, type: 3}
+  - {fileID: 4900000, guid: 3a1b3d2ac7b94124f8de0089cd92ec15, type: 3}
+  skillAssets:
+  - source: camera/knee_kick_cm.scsp
+    document: {fileID: 4900000, guid: 7d802d4b781eaa646a856ead66412403, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/wind_cm.scsp
+    document: {fileID: 4900000, guid: b88bcfa023ac23f47a65afb2b65c6b71, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_buff_arm.scsp
+    document: {fileID: 4900000, guid: 4e13de59abc48aa4ab30a647463c614f, type: 3}
+    atlas: {fileID: 4900000, guid: 00f3345f2b9e4bd4e93f112ad76a6760, type: 3}
+    pageNames:
+    - fighter_buff_arm.sct
+    pages:
+    - {fileID: 2800000, guid: 2b050efb268153f468b2d2b7d32340e9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_buff_eletric1.scsp
+    document: {fileID: 4900000, guid: c4a40bd6ec9ab9d4ab54fedec1234dea, type: 3}
+    atlas: {fileID: 4900000, guid: 9b3b09806bfe2014abaf7b6e8ca153ad, type: 3}
+    pageNames:
+    - fighter_buff_eletric1.sct
+    pages:
+    - {fileID: 2800000, guid: adbe3ec7d066ac442b47a58cdee004dc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_buff_eletric2.scsp
+    document: {fileID: 4900000, guid: fd80120d42edbfc418c70ec08c4c7ce5, type: 3}
+    atlas: {fileID: 4900000, guid: 67e4de631f12909459726a4b750f9286, type: 3}
+    pageNames:
+    - fighter_buff_eletric2.sct
+    pages:
+    - {fileID: 2800000, guid: 72ce2832aff479f479e0e8560cdd2656, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_buff_giant.scsp
+    document: {fileID: 4900000, guid: 292e3a16767d3c747bc6aebfb419197b, type: 3}
+    atlas: {fileID: 4900000, guid: 5780115564898784e8a99b4a610faf5f, type: 3}
+    pageNames:
+    - fighter_buff_giant.sct
+    pages:
+    - {fileID: 2800000, guid: 7959a52a66d0b4c46bc0cb84cfb54a96, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_buff_b.cfx
+    document: {fileID: 4900000, guid: 62b8e85e7e14662489f0ee39e8346401, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_buff_f.cfx
+    document: {fileID: 4900000, guid: 66b5989e4532a2f4da1c06bf1a80d175, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_buff_parti1.particle
+    document: {fileID: 4900000, guid: 4dfbacc3fc25c76468c8c0b3a9b0d778, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_buff_parti2.particle
+    document: {fileID: 4900000, guid: cd21e78215f52df4f85887395695366a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_damage1.scsp
+    document: {fileID: 4900000, guid: d9175db5554bae147a971b643eb7081f, type: 3}
+    atlas: {fileID: 4900000, guid: 342b4db1fb60bd447bc7b93fc80b7d05, type: 3}
+    pageNames:
+    - fighter_skill_damage1.sct
+    pages:
+    - {fileID: 2800000, guid: 118f521c31f03294aada41adad5d1253, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_damage2_b.scsp
+    document: {fileID: 4900000, guid: 443ad2ec8de69164ba7bce0e51137537, type: 3}
+    atlas: {fileID: 4900000, guid: d85ef44307e3be64b847cc6261b29066, type: 3}
+    pageNames:
+    - fighter_skill_damage2_b.sct
+    pages:
+    - {fileID: 2800000, guid: 51d4ee7d7fedf744490defd173dc1c48, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_damage2_f.scsp
+    document: {fileID: 4900000, guid: e95241d0d9b1fc0418e22dab5a6d8cb2, type: 3}
+    atlas: {fileID: 4900000, guid: 4441e165a5028fd43b21c5ee8bf8a241, type: 3}
+    pageNames:
+    - fighter_skill_damage2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 24c4a439fb228664f84bf3b55bf75464, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_knee_kick_b.cfx
+    document: {fileID: 4900000, guid: 16b87c4cfee78b94eb5142dd16254e19, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_knee_kick_f.cfx
+    document: {fileID: 4900000, guid: 774462554b4448548b2c452f660430e6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_wind_b.cfx
+    document: {fileID: 4900000, guid: ee5faa9424d988349a03cf4afaf1de38, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_wind_b.scsp
+    document: {fileID: 4900000, guid: cd5f6b9e002798143952dfb53564c9ac, type: 3}
+    atlas: {fileID: 4900000, guid: 80e988f84af9fb144bb90349563902da, type: 3}
+    pageNames:
+    - fighter_skill_wind_b.sct
+    pages:
+    - {fileID: 2800000, guid: 8aa19a41b2908184a90fb4b2f1e7739e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_wind_casting.cfx
+    document: {fileID: 4900000, guid: f157146226913a14eae93ca387b34a09, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_wind_casting.scsp
+    document: {fileID: 4900000, guid: 6e1b0a2086bdae6448195e4dd0965d0a, type: 3}
+    atlas: {fileID: 4900000, guid: 0b8184a6242752e48946aacd55818ec2, type: 3}
+    pageNames:
+    - fighter_skill_wind_casting.sct
+    pages:
+    - {fileID: 2800000, guid: 4440a6e158e823d468d0ddc4f3bc17e5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_wind_f.cfx
+    document: {fileID: 4900000, guid: dccd04280d98bac44a22445575cb4c85, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/fighter_skill_wind_f.scsp
+    document: {fileID: 4900000, guid: cfb0a1654edd2ad4e9da9b320ae33cb2, type: 3}
+    atlas: {fileID: 4900000, guid: ec619106d90aabe45abd616c442e868b, type: 3}
+    pageNames:
+    - fighter_skill_wind_f.sct
+    pages:
+    - {fileID: 2800000, guid: 892b137b710324e4ea014d03670a00a1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/fighter_skill_wind_parti.particle
+    document: {fileID: 4900000, guid: 3a0a1e9013895314d8f49d29e5939371, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 8005dd0b9e0d5049b28d21e86eb8a6c7, type: 3}
+  - {fileID: 21300000, guid: 2dac724f88955496a1a77e03c143c2a4, type: 3}
+  - {fileID: 21300000, guid: d63ead7c0f0459a1b37a32a20353f550, type: 3}
+  - {fileID: 21300000, guid: cab8eb01335259bbac1c812a449f078b, type: 3}
+  - {fileID: 21300000, guid: 464f949ee9c65d39baad6e55f3430144, type: 3}

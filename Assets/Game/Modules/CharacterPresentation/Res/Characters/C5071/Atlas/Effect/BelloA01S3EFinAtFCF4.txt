@@ -1,0 +1,55 @@
+
+bellona_a01_sk3eff_final.sct
+size: 368,446
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_db_3_1
+  rotate: true
+  xy: 2, 2
+  size: 123, 267
+  orig: 123, 267
+  offset: 0, 0
+  index: -1
+dust_db_3_2
+  rotate: true
+  xy: 163, 365
+  size: 79, 201
+  orig: 79, 201
+  offset: 0, 0
+  index: -1
+dust_db_3_3
+  rotate: false
+  xy: 173, 127
+  size: 73, 236
+  orig: 73, 236
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 127
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rock_bf_1
+  rotate: false
+  xy: 248, 187
+  size: 111, 176
+  orig: 111, 176
+  offset: 0, 0
+  index: -1
+rock_bf_2
+  rotate: true
+  xy: 2, 298
+  size: 114, 159
+  orig: 114, 159
+  offset: 0, 0
+  index: -1
+rock_bf_3
+  rotate: false
+  xy: 271, 2
+  size: 95, 183
+  orig: 95, 183
+  offset: 0, 0
+  index: -1

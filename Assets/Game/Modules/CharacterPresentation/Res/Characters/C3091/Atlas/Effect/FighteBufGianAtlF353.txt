@@ -1,0 +1,41 @@
+
+fighter_buff_giant.sct
+size: 847,646
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_shine1
+  rotate: true
+  xy: 517, 342
+  size: 302, 311
+  orig: 302, 311
+  offset: 0, 0
+  index: -1
+burst_shine2
+  rotate: false
+  xy: 517, 2
+  size: 328, 338
+  orig: 328, 338
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 285, 404
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+giant_buff1
+  rotate: false
+  xy: 2, 2
+  size: 513, 400
+  orig: 513, 400
+  offset: 0, 0
+  index: -1
+giant_buff_glow
+  rotate: false
+  xy: 2, 404
+  size: 281, 219
+  orig: 281, 219
+  offset: 0, 0
+  index: -1

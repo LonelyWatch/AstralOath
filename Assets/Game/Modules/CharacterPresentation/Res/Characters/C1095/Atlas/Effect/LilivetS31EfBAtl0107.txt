@@ -1,0 +1,90 @@
+
+lilivett_sk3_1eff_b.sct
+size: 454,398
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cut_slash_01
+  rotate: false
+  xy: 2, 67
+  size: 432, 33
+  orig: 432, 33
+  offset: 0, 0
+  index: -1
+cut_slash_glow1
+  rotate: false
+  xy: 2, 31
+  size: 230, 34
+  orig: 230, 34
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 209
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lightning_lil_s3_1
+  rotate: false
+  xy: 288, 2
+  size: 114, 32
+  orig: 114, 32
+  offset: 0, 0
+  index: -1
+lightning_lil_s3_2
+  rotate: false
+  xy: 2, 2
+  size: 133, 20
+  orig: 133, 20
+  offset: 0, 0
+  index: -1
+speedline_2
+  rotate: false
+  xy: 173, 218
+  size: 264, 178
+  orig: 264, 178
+  offset: 0, 0
+  index: -1
+wave_boom_b_1
+  rotate: true
+  xy: 137, 2
+  size: 27, 149
+  orig: 27, 149
+  offset: 0, 0
+  index: -1
+white_line8_g
+  rotate: false
+  xy: 404, 2
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1
+wind_dark_1_1
+  rotate: true
+  xy: 239, 102
+  size: 57, 212
+  orig: 57, 212
+  offset: 0, 0
+  index: -1
+wind_dark_1_2
+  rotate: true
+  xy: 232, 161
+  size: 55, 220
+  orig: 55, 220
+  offset: 0, 0
+  index: -1
+wind_dark_1_3
+  rotate: true
+  xy: 2, 102
+  size: 48, 235
+  orig: 48, 235
+  offset: 0, 0
+  index: -1
+wind_dark_1_4
+  rotate: true
+  xy: 2, 152
+  size: 55, 228
+  orig: 55, 228
+  offset: 0, 0
+  index: -1

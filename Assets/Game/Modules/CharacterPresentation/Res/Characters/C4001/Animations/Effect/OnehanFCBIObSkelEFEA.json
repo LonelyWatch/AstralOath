@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/onehanded_fire_c_b_idle_obake.scsp/json",
+  "atlasAddress": "characterlab/source/effect/onehanded_fire_c_b_idle_obake.atlas",
+  "pages": [
+    {
+      "name": "onehanded_fire_c_b_idle_obake.sct",
+      "address": "characterlab/source/effect/onehanded_fire_c_b_idle_obake.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,62 @@
+
+ravi_m_skill_03_lingering.sct
+size: 314,246
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+debris_br_1
+  rotate: false
+  xy: 250, 63
+  size: 55, 106
+  orig: 55, 106
+  offset: 0, 0
+  index: -1
+debris_br_2
+  rotate: false
+  xy: 2, 149
+  size: 66, 95
+  orig: 66, 95
+  offset: 0, 0
+  index: -1
+debris_br_3
+  rotate: false
+  xy: 246, 171
+  size: 50, 73
+  orig: 50, 73
+  offset: 0, 0
+  index: -1
+debris_br_4
+  rotate: false
+  xy: 70, 149
+  size: 66, 77
+  orig: 66, 77
+  offset: 0, 0
+  index: -1
+debris_br_set1
+  rotate: true
+  xy: 138, 139
+  size: 101, 106
+  orig: 101, 106
+  offset: 0, 0
+  index: -1
+debris_br_set2
+  rotate: false
+  xy: 2, 2
+  size: 109, 145
+  orig: 109, 145
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 113, 2
+  size: 135, 135
+  orig: 135, 135
+  offset: 0, 0
+  index: -1
+rune_debris
+  rotate: true
+  xy: 250, 2
+  size: 59, 62
+  orig: 59, 62
+  offset: 0, 0
+  index: -1
