@@ -33,7 +33,7 @@ namespace AstralOath.Editor
             if (!AssetDatabase.LoadAssetAtPath<Sprite>(builtIn + "TitleBackground.jpg"))
                 throw new BuildFailedException("启动界面缺少母包背景：TitleBackground.jpg");
             foreach (var item in new[] { "TitleLogo", "LoginButton", "Key", "PatchPanel", "PanelFrame",
-                         "Divider", "ProgressTrack", "ProgressFill", "ButtonGreenRound" })
+                         "Divider", "ProgressTrack", "ProgressFill", "ButtonGreenRound", "RealmCircle", "RealmCircleDown", "RealmChange" })
                 if (!AssetDatabase.LoadAssetAtPath<Sprite>(builtIn + item + ".png"))
                     throw new BuildFailedException("启动界面缺少母包 Sprite：" + item);
         }

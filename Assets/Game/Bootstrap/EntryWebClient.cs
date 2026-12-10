@@ -18,6 +18,32 @@ namespace AstralOath.Client.Bootstrap
         private readonly Uri endpoint;
 
         internal EntryWebClient(Uri endpoint) => this.endpoint = endpoint;
+        internal Uri Endpoint => endpoint;
+
+        internal async Task<Policy> ProbeAsync(CancellationToken token)
+        {
+            try
+            {
+                var policy = await SendAsync<Policy>("version", null, null, token, 3);
+                if (policy == null || !IsRealmId(policy.realmId))
+                    throw new EntryRequestException("invalid_version");
+                if (!string.IsNullOrWhiteSpace(policy.minimumAppVersion)) ReadVersion(policy.minimumAppVersion);
+                return policy;
+            }
+            catch (EntryRequestException error) when (error.Code != "network" && error.Code != "rate_limited" && error.Code != "invalid_version")
+            {
+                throw new EntryRequestException(error.Code == "invalid_response" ? "invalid_version" : "network");
+            }
+        }
+
+        private static bool IsRealmId(string value)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length > 32) return false;
+            foreach (char c in value)
+                if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.'))
+                    return false;
+            return true;
+        }
 
         internal Task<Policy> ReadPolicyAsync(CancellationToken token) =>
             SendAsync<Policy>("version", null, null, token);
@@ -95,13 +121,13 @@ namespace AstralOath.Client.Bootstrap
             return new Version(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
         }
 
-        private async Task<T> SendAsync<T>(string path, object data, string bearer, CancellationToken token) where T : class
+        private async Task<T> SendAsync<T>(string path, object data, string bearer, CancellationToken token, int timeoutSeconds = 20) where T : class
         {
             token.ThrowIfCancellationRequested();
             var uri = new Uri(endpoint, "/api/entry/" + path);
             using var request = new UnityWebRequest(uri, data == null ? "GET" : "POST")
             {
-                timeout = 20,
+                timeout = timeoutSeconds,
                 redirectLimit = 0,
                 downloadHandler = new DownloadHandlerBuffer()
             };

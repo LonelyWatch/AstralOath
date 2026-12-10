@@ -256,6 +256,27 @@
       "source": "Assets/Game/Common/Res/Sounds/UiBlocked.wav",
       "assetSha256": "32e0836ea830ddaf44502b94c2468afcb09823a1c6b0a568b09cbaa35de3fbee",
       "sourceSha256": "32e0836ea830ddaf44502b94c2468afcb09823a1c6b0a568b09cbaa35de3fbee"
+    },
+    {
+      "asset": "Assets/Game/Bootstrap/Resources/Entry/RealmCircle.png",
+      "source": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnCircleBlack76.png",
+      "sourceSha256": "8bbb2cdd455212f223de2babc313472c624c821a9338deb33c37e64c7d11ea2c",
+      "assetSha256": "8bbb2cdd455212f223de2babc313472c624c821a9338deb33c37e64c7d11ea2c",
+      "conversion": "Exact AOT startup copy of existing source pixels; independent of downloaded business packages."
+    },
+    {
+      "asset": "Assets/Game/Bootstrap/Resources/Entry/RealmCircleDown.png",
+      "source": "Assets/Game/Modules/Summon/Res/Textures/Controls/BtnCircleBlack76P.png",
+      "sourceSha256": "ca6c820becc56d0189ae2984d9350ae62770babb73e4aa01a1a9fa848eb45f1f",
+      "assetSha256": "ca6c820becc56d0189ae2984d9350ae62770babb73e4aa01a1a9fa848eb45f1f",
+      "conversion": "Exact AOT startup copy of existing source pixels; independent of downloaded business packages."
+    },
+    {
+      "asset": "Assets/Game/Bootstrap/Resources/Entry/RealmChange.png",
+      "source": "Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuChange.png",
+      "sourceSha256": "cbee9086618a41a147da6306946aa9811510603c1a2a05bb006b638ecd420d86",
+      "assetSha256": "cbee9086618a41a147da6306946aa9811510603c1a2a05bb006b638ecd420d86",
+      "conversion": "Exact AOT startup copy of existing source pixels; independent of downloaded business packages."
     }
   ]
 }

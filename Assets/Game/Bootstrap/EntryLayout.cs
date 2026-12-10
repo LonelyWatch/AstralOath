@@ -23,7 +23,7 @@ namespace AstralOath.Client.Bootstrap
             VerificationNote, DownloadCancel, DownloadAccept,
             DownloadStatus, DownloadRate, DownloadPercent, DownloadTrack,
             RestartMessage, RestartQuit, ForceMessage, RequiredVersion, ForceQuit,
-            FailureMessage, FailureBack, FailureRetry, ButtonLabel
+            FailureMessage, FailureBack, FailureRetry, ButtonLabel, RealmControl, RealmIcon, RealmCaption, RealmCircle
         }
         readonly struct Item
         {
@@ -191,6 +191,23 @@ namespace AstralOath.Client.Bootstrap
                 case Role.RealmDivider: Area(r, .61f, .385f, .612f, .64f); break;
                 case Role.RealmSelect: Area(r, .715f, .435f, .925f, .595f); break;
                 case Role.RealmBack: Area(r, .385f, .765f, .615f, .925f); break;
+                case Role.RealmControl:
+                    r.anchorMin = r.anchorMax = Vector2.right;
+                    r.pivot = new Vector2(.5f, 0);
+                    r.sizeDelta = new Vector2(300, 128);
+                    r.anchoredPosition = new Vector2(-210, 22);
+                    break;
+                case Role.RealmIcon: case Role.RealmCircle:
+                    r.anchorMin = r.anchorMax = new Vector2(.5f, .5f);
+                    r.pivot = new Vector2(.5f, .5f);
+                    r.sizeDelta = profile == Role.RealmIcon ? new Vector2(38, 38) : new Vector2(76, 76);
+                    r.anchoredPosition = new Vector2(0, 18);
+                    break;
+                case Role.RealmCaption:
+                    r.anchorMin = r.anchorMax = new Vector2(.5f, 0);
+                    r.sizeDelta = new Vector2(290, 34);
+                    r.anchoredPosition = new Vector2(0, 17);
+                    break;
                 case Role.PatchStrip:
                     r.anchorMin = new Vector2(0, .5f); r.anchorMax = new Vector2(1, .5f);
                     r.sizeDelta = new Vector2(0, p.rect.height * ((1 - .145f) - (1 - .855f)));

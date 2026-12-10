@@ -60,6 +60,7 @@ namespace AstralOath.Client.Bootstrap
                     ["entry.auth.pending"] = "正在处理，请稍候……",
                     ["entry.realm"] = "选择服务器",
                     ["entry.realm.select"] = "选择",
+                    ["entry.exit"] = "退出游戏",
                     ["entry.patch"] = "更新补丁",
                     ["entry.patch.checking"] = "正在收集更新下载信息……",
                     ["entry.patch.checking.status"] = "正在检查更新信息",
@@ -97,6 +98,8 @@ namespace AstralOath.Client.Bootstrap
         private readonly Material contrastMaterial;
         private readonly Material readyMaterial;
         private readonly GameUiFeedback startupFeedback;
+        private readonly SynchronizationContext unityContext;
+        private readonly int unityThread;
         private readonly Dictionary<string, Sprite> art = new Dictionary<string, Sprite>(StringComparer.Ordinal);
         private RectTransform panel;
         private CanvasGroup interaction;
@@ -110,6 +113,8 @@ namespace AstralOath.Client.Bootstrap
         public EntryScreen(Transform parent, GameText template)
         {
             if (!parent) throw new ArgumentNullException(nameof(parent));
+            unityContext = SynchronizationContext.Current ?? throw new InvalidOperationException("Create startup UI on the Unity main thread.");
+            unityThread = Environment.CurrentManagedThreadId;
             font = template && template.font ? template.font : TMP_Settings.defaultFontAsset;
             if (font && font.material && font.material.HasProperty("_UnderlayColor"))
             {
@@ -188,9 +193,10 @@ namespace AstralOath.Client.Bootstrap
 
         public string Version { get => version.text; set => version.text = value ?? ""; }
 
+        public void SetTheme(Sprite sprite) => SetBackground(sprite ? sprite : titleBackground);
+
         public Task WaitForLoginAsync(CancellationToken token)
         {
-            SetBackground(titleBackground);
             ResetPanel();
             var prompt = Prompt<bool>(token);
             var button = Button(Box("Login", panel), L("entry.login"),
@@ -208,12 +214,17 @@ namespace AstralOath.Client.Bootstrap
 
         public Task<EntryAuthAction> ShowAuthAsync(bool registration, string account, string email,
             string message, CancellationToken token)
+            => ShowRememberedAuthAsync(registration, account, email, message, "", token);
+
+        public Task<EntryAuthAction> ShowRememberedAuthAsync(bool registration, string account, string email,
+            string message, string savedPassword, CancellationToken token)
         {
             ResetPanel();
             var prompt = Prompt<EntryAuthAction>(token);
             var form = Dialog(registration ? "Registration dialog" : "Login dialog", L(registration ? "entry.register" : "entry.login"));
             var user = RowInput(form, "entry.account", registration ? "entry.register.account" : "entry.login.account", registration ? 24 : 254, TMP_InputField.ContentType.Standard, account);
-            var password = RowInput(form, "entry.password", "entry.password.input", 128, TMP_InputField.ContentType.Password);
+            var password = RowInput(form, "entry.password", "entry.password.input", 128,
+                TMP_InputField.ContentType.Password, registration ? "" : savedPassword);
             TMP_InputField emailInput = null;
             TMP_InputField code = null;
             if (registration)
@@ -282,7 +293,6 @@ namespace AstralOath.Client.Bootstrap
 
         public void ShowChecking()
         {
-            SetBackground(titleBackground);
             ResetPanel();
             RectTransform band = PatchBand(L("entry.patch"));
             DeferredLabel(Box("Checking message", band), L("entry.patch.checking"), 32, White);
@@ -297,7 +307,6 @@ namespace AstralOath.Client.Bootstrap
 
         public Task<bool> ConfirmDownloadAsync(long bytes, CancellationToken token)
         {
-            SetBackground(titleBackground);
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.patch"));
@@ -322,7 +331,6 @@ namespace AstralOath.Client.Bootstrap
         {
             if (!progressFill)
             {
-                SetBackground(titleBackground);
                 ResetPanel();
                 progressStatus = Label(Box("Download status", panel),
                     "", 26, White, TextAlignmentOptions.Center, contrast: true);
@@ -348,7 +356,6 @@ namespace AstralOath.Client.Bootstrap
 
         public Task ShowRestartAsync(CancellationToken token)
         {
-            SetBackground(titleBackground);
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.patch.restart.title"));
@@ -362,7 +369,6 @@ namespace AstralOath.Client.Bootstrap
 
         public Task ShowForceAsync(string detail, CancellationToken token)
         {
-            SetBackground(titleBackground);
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.force.title"));
@@ -387,13 +393,12 @@ namespace AstralOath.Client.Bootstrap
 
         public Task<bool> ShowFailureAsync(string message, CancellationToken token)
         {
-            SetBackground(titleBackground);
             ResetPanel();
             var prompt = Prompt<bool>(token);
             RectTransform band = PatchBand(L("entry.error.title"));
             Label(Box("Failure message", band), message, 29, White,
                 TextAlignmentOptions.Center, wrap: true);
-            Button(Box("Back after failure", band), L("entry.back"),
+            Button(Box("Back after failure", band), L("entry.exit"),
                 "ButtonGreenRound", new Color32(25, 75, 46, 255), GameUiFeedback.Sound.Back,
                 () => Complete(prompt, false), 28, "ButtonGreenRoundPressed");
             Button(Box("Retry after failure", band), L("entry.error.retry"),
@@ -404,9 +409,36 @@ namespace AstralOath.Client.Bootstrap
 
         public Task WaitForStartAsync(Sprite background, CancellationToken token)
         {
-            SetBackground(background ? background : titleBackground);
+            SetTheme(background);
             ResetPanel();
             var prompt = Prompt<bool>(token);
+            BuildStartPage(prompt.Task, () => Complete(prompt, true));
+            return prompt.Task;
+        }
+
+        internal Task<bool> WaitForStartChoiceAsync(string realmName, CancellationToken token)
+        {
+            ResetPanel();
+            var prompt = Prompt<bool>(token);
+            BuildStartPage(prompt.Task, () => Complete(prompt, false));
+            var rect = Box("RealmControl", panel, EntryLayout.Role.RealmControl);
+            Picture(rect, null, Color.clear).raycastTarget = true;
+            var circle = Picture(Box("RealmCircle", rect, EntryLayout.Role.RealmCircle), Art("RealmCircle"), new Color(1, 1, 1, .65f));
+            var select = rect.gameObject.AddComponent<GameButton>();
+            select.targetGraphic = circle;
+            select.FeedbackSound = GameUiFeedback.Sound.Normal;
+            select.transition = Selectable.Transition.SpriteSwap;
+            select.spriteState = new SpriteState { pressedSprite = Art("RealmCircleDown"), highlightedSprite = circle.sprite, selectedSprite = circle.sprite };
+            select.onClick.AddListener(() => Complete(prompt, true));
+            var icon = Picture(Box("RealmChange", rect, EntryLayout.Role.RealmIcon), Art("RealmChange"), White);
+            icon.preserveAspect = true;
+            Label(Box("RealmCaption", rect, EntryLayout.Role.RealmCaption), realmName, 24, White,
+                TextAlignmentOptions.Center, contrast: true);
+            return prompt.Task;
+        }
+
+        private void BuildStartPage(Task waiting, Action begin)
+        {
             var target = Box("Tap to start", panel);
             var clickArea = Picture(target, null, Color.clear);
             clickArea.raycastTarget = true;
@@ -414,7 +446,7 @@ namespace AstralOath.Client.Bootstrap
             button.targetGraphic = clickArea;
             button.transition = Selectable.Transition.None;
             button.FeedbackSound = GameUiFeedback.Sound.Confirm;
-            button.onClick.AddListener(() => Complete(prompt, true));
+            button.onClick.AddListener(() => begin());
             button.Select();
             // Startup pre/ui/title.csb profile at the existing 1080 design
             // scale. The CN login branch remains a separately documented variant.
@@ -434,8 +466,7 @@ namespace AstralOath.Client.Bootstrap
             hint.overflowMode = TextOverflowModes.Overflow;
             hint.fontWeight = FontWeight.Regular;
             if (readyMaterial) hint.fontSharedMaterial = readyMaterial;
-            hint.gameObject.AddComponent<EntryScreenPulse>().Initialize(hint, glow, prompt.Task);
-            return prompt.Task;
+            hint.gameObject.AddComponent<EntryScreenPulse>().Initialize(hint, glow, waiting);
         }
 
         public void Hide()
@@ -479,6 +510,7 @@ namespace AstralOath.Client.Bootstrap
 
         private void ReleasePanel()
         {
+            ClearInputs(panel);
             cancelPrompt?.Invoke();
             cancelPrompt = null;
             if (panel)
@@ -493,12 +525,33 @@ namespace AstralOath.Client.Bootstrap
 
         private TaskCompletionSource<T> Prompt<T>(CancellationToken token)
         {
+            token.ThrowIfCancellationRequested();
             var prompt = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-            var registration = token.Register(() => prompt.TrySetCanceled());
+            var page = panel;
+            var group = interaction;
+            var registration = token.Register(() =>
+            {
+                if (!prompt.TrySetCanceled()) return;
+                // Cancellation can originate on a network worker. Never clear a replacement page.
+                void ClearPage(object _)
+                {
+                    ClearInputs(page);
+                    if (group) group.interactable = false;
+                }
+                if (Environment.CurrentManagedThreadId == unityThread) ClearPage(null);
+                else unityContext.Post(ClearPage, null);
+            });
             _ = prompt.Task.ContinueWith(_ => registration.Dispose(), CancellationToken.None,
                 TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
             cancelPrompt = () => prompt.TrySetCanceled();
             return prompt;
+        }
+
+        private static void ClearInputs(RectTransform page)
+        {
+            if (!page) return;
+            foreach (var input in page.GetComponentsInChildren<TMP_InputField>(true))
+                input.SetTextWithoutNotify("");
         }
 
         private bool Complete<T>(TaskCompletionSource<T> prompt, T value)

@@ -27,15 +27,13 @@ namespace AstralOath.Client.Tests
     {
         private const string ScenePath = "Assets/Game/Modules/Home/Scenes/GameHome.unity";
         private Scene scene;
-        private string oldEndpoint, oldSkip, oldRequireAccount;
+        private string oldEndpoint, oldSkip, oldRequireAccount, oldMemory;
         private EntryServer server;
 
         [UnityTest, Timeout(60000)]
         public IEnumerator DefaultEditorLoginRequiresAccountBeforeRealmOrHome()
         {
             Boot("", requireAccount: false);
-            yield return Wait(() => Find<Button>("Login"), "Login entry did not show.");
-            Find<Button>("Login").onClick.Invoke();
             yield return Wait(() => Find<Button>("Submit account form") || Find<Button>("Tap to start"),
                 "Neither authentication nor a start prompt appeared.");
             Assert.That(Find<Button>("Submit account form"), Is.Not.Null,
@@ -51,9 +49,9 @@ namespace AstralOath.Client.Tests
         {
             Boot("");
             yield return SignIn();
-            yield return Wait(() => Find<Button>("Select realm"), "Realm picker did not show.");
-            Find<Button>("Select realm").onClick.Invoke();
             yield return Wait(() => Find<Button>("Tap to start"), "Ready screen did not show.");
+            Assert.That(Find<Button>("Select realm"), Is.Null, "The realm list opens only on request.");
+            Assert.That(Find<Button>("RealmControl"), Is.Not.Null);
             Assert.That(server.Selections, Is.EqualTo(1));
             Assert.That(server.AuthorizedRealmSelection, Is.True);
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(Find<Image>("Title background").sprite), Is.EqualTo("26_halloween_bg"));
@@ -68,12 +66,10 @@ namespace AstralOath.Client.Tests
         public IEnumerator ForcedUpdateBlocksRealmAdmissionAndHome()
         {
             Boot("999.0.0");
-            yield return SignIn();
-            yield return Wait(() => Find<Button>("Select realm"), "Realm picker did not show.");
-            Find<Button>("Select realm").onClick.Invoke();
             yield return Wait(() => Find<GameText>("QQ update instruction"), "Mandatory update panel did not appear.");
             Assert.That(Find<GameText>("QQ update instruction").text, Does.Contain("QQ群"));
             Assert.That(server.Selections, Is.Zero);
+            Assert.That(server.AccountLogins, Is.Zero);
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
         }
 
@@ -81,12 +77,9 @@ namespace AstralOath.Client.Tests
         public IEnumerator MissingVersionRouteCannotAdmitAnAuthenticatedAccount()
         {
             Boot("", requireAccount: false, hasVersionRoute: false);
-            yield return SignIn();
-            yield return Wait(() => Find<Button>("Select realm"), "Realm picker did not show.");
-            Find<Button>("Select realm").onClick.Invoke();
             yield return Wait(() => Find<Button>("Back after failure"), "Missing version must fail admission.");
             Assert.That(server.VersionChecks, Is.EqualTo(1));
-            Assert.That(server.AccountLogins, Is.EqualTo(1));
+            Assert.That(server.AccountLogins, Is.Zero);
             Assert.That(server.Selections, Is.Zero);
             Assert.That(Find<Button>("Tap to start"), Is.Null);
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
@@ -96,15 +89,12 @@ namespace AstralOath.Client.Tests
         public IEnumerator DefaultAccountLoginRespectsMandatoryUpdate()
         {
             Boot("999.0.0", requireAccount: false);
-            yield return SignIn();
-            yield return Wait(() => Find<Button>("Select realm"), "Realm picker did not show.");
-            Find<Button>("Select realm").onClick.Invoke();
             yield return Wait(() => Find<GameText>("QQ update instruction"), "Mandatory update did not show.");
 
             var instruction = Find<GameText>("QQ update instruction");
             Assert.That(instruction, Is.Not.Null);
             Assert.That(instruction.text, Does.Contain("QQ群"));
-            Assert.That(server.AccountLogins, Is.EqualTo(1));
+            Assert.That(server.AccountLogins, Is.Zero);
             Assert.That(server.Selections, Is.Zero);
             Assert.That(server.VersionChecks, Is.EqualTo(1));
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
@@ -115,11 +105,13 @@ namespace AstralOath.Client.Tests
         {
             Boot("", requireAccount: false);
             yield return SignIn();
+            yield return Wait(() => Find<Button>("RealmControl"), "Ready server control did not show.");
+            Assert.That(Find<Button>("Back from realm selection"), Is.Null);
+            Find<Button>("RealmControl").onClick.Invoke();
             yield return Wait(() => Find<Button>("Back from realm selection"), "Realm picker did not show.");
             Find<Button>("Back from realm selection").onClick.Invoke();
-            yield return Wait(() => Find<Button>("Login"), "Back must return to the login entry.");
-            Assert.That(server.Selections, Is.Zero);
-            Assert.That(Find<Button>("Tap to start"), Is.Null);
+            yield return Wait(() => Find<Button>("Tap to start"), "Back must return to the ready page.");
+            Assert.That(server.Selections, Is.EqualTo(1));
             Assert.That(Find<BindingMap>("HomeWindow"), Is.Null);
         }
 
@@ -127,8 +119,6 @@ namespace AstralOath.Client.Tests
         public IEnumerator RegistrationBackClearsPasswordAndVerificationCode()
         {
             Boot("", requireAccount: false);
-            yield return Wait(() => Find<Button>("Login"), "Login entry did not show.");
-            Find<Button>("Login").onClick.Invoke();
             yield return Wait(() => Find<Button>("Open registration"), "Login form did not show.");
             Find<Button>("Open registration").onClick.Invoke();
             yield return Wait(() => Find<Button>("Send code"), "Registration form did not show.");
@@ -147,8 +137,6 @@ namespace AstralOath.Client.Tests
 
         private IEnumerator SignIn()
         {
-            yield return Wait(() => Find<Button>("Login"), "Login entry did not show.");
-            Find<Button>("Login").onClick.Invoke();
             yield return Wait(() => Find<Button>("Submit account form"), "Login form did not show.");
             var inputs = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<TMP_InputField>())
                 .ToArray();
@@ -164,6 +152,9 @@ namespace AstralOath.Client.Tests
             oldEndpoint = Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL");
             oldSkip = Environment.GetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY");
             oldRequireAccount = Environment.GetEnvironmentVariable("ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY");
+            oldMemory = Environment.GetEnvironmentVariable("ASTRAL_TEST_LOGIN_MEMORY");
+            Environment.SetEnvironmentVariable("ASTRAL_TEST_LOGIN_MEMORY", Path.GetFullPath(Path.Combine(
+                Application.dataPath, "..", ".artifacts", "EntryFlowTests", Guid.NewGuid().ToString("N"))));
             Environment.SetEnvironmentVariable("ASTRAL_FOUNDATION_URL", server.Address);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY", null);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY", requireAccount ? "1" : null);
@@ -179,6 +170,7 @@ namespace AstralOath.Client.Tests
             Environment.SetEnvironmentVariable("ASTRAL_FOUNDATION_URL", oldEndpoint);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_SKIP_ENTRY", oldSkip);
             Environment.SetEnvironmentVariable("ASTRAL_TEST_REQUIRE_ACCOUNT_ENTRY", oldRequireAccount);
+            Environment.SetEnvironmentVariable("ASTRAL_TEST_LOGIN_MEMORY", oldMemory);
             yield return null;
         }
 

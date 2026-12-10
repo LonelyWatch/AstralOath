@@ -14,17 +14,23 @@ namespace AstralOath.Client.Bootstrap
     internal sealed class EntryFlow
     {
         internal const string ThemeAddress = "entry/theme";
+        internal const string RealmName = "不凋零的回忆";
         private readonly EntryWebClient web;
         private readonly EntryScreen screen;
         private readonly bool production;
         private readonly string appVersion;
+        private readonly LoginMemory memory;
 
         internal EntryFlow(EntryWebClient web, EntryScreen screen, string appVersion, bool production)
+            : this(web, screen, appVersion, production, LoginStore.Create(web.Endpoint)) { }
+
+        internal EntryFlow(EntryWebClient web, EntryScreen screen, string appVersion, bool production, LoginMemory memory)
         {
             this.web = web;
             this.screen = screen;
             this.production = production;
             this.appVersion = appVersion;
+            this.memory = memory;
         }
 
         internal async Task<(StartupContent content, GameAccountSession session)> OpenAsync(
@@ -34,35 +40,27 @@ namespace AstralOath.Client.Bootstrap
             var version = Resources.Load<TextAsset>(PlayerBaseline.ResourceName);
             long bundled = version ? (JsonUtility.FromJson<PlayerBaseline>(version.text)?.contentVersion ?? 0) : 0;
             screen.Version = FormatVersion(appVersion, bundled.ToString(CultureInfo.InvariantCulture));
-            while (true)
+            StartupContent content = null;
+            try
             {
-                await screen.WaitForLoginAsync(lifetime);
-                var admission = await AuthenticateAsync(lifetime);
-                if (admission == null) continue;
-
-                while (await screen.SelectRealmAsync("不凋零回忆", lifetime))
+                while (content == null)
                 {
-                    GameAccountSession session;
-                    StartupContent content;
                     try
                     {
                         screen.ShowChecking();
-                        var policy = await web.ReadPolicyAsync(lifetime);
+                        var policy = await web.ProbeAsync(lifetime);
                         if (policy == null || policy.realmId != EntryWebClient.RealmId)
                             throw new EntryRequestException("invalid_realm");
                         if (EntryWebClient.RequiresNewPlayer(appVersion, policy?.minimumAppVersion))
                         {
                             // There is no continuation to game content on an obsolete installation.
                             await screen.ShowForceAsync(policy.minimumAppVersion, lifetime);
-                            continue;
+                            return default;
                         }
-
-                        session = await web.SelectRealmAsync(admission, appVersion, lifetime);
                         content = await LoadContentAsync(openContent, lifetime);
-                        if (content == null)
-                        {
-                            continue;
-                        }
+                        lifetime.ThrowIfCancellationRequested();
+                        if (content == null && !await screen.ShowFailureAsync("资源下载已取消，重试检查更新或退出游戏。", lifetime))
+                            return default;
                     }
                     catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { throw; }
                     catch (EntryRequestException error)
@@ -70,66 +68,90 @@ namespace AstralOath.Client.Bootstrap
                         if (error.Code == "client_update_required")
                         {
                             await screen.ShowForceAsync(null, lifetime);
-                            continue;
+                            return default;
                         }
                         bool retry = await screen.ShowFailureAsync(Message(error.Code), lifetime);
-                        if (!retry || error.Code == "unauthorized") break;
-                        continue;
+                        if (!retry) return default;
                     }
                     catch (StartupContentUnavailableException error)
                     {
                         if (error.InnerException != null)
                             Debug.LogWarning("Entry content check failed: " + error.InnerException.GetType().Name);
-                        if (!await screen.ShowFailureAsync(error.Message, lifetime)) break;
-                        continue;
+                        if (!await screen.ShowFailureAsync(error.Message, lifetime)) return default;
                     }
                     catch (Exception error)
                     {
                         Debug.LogWarning("Entry content check failed: " + error.GetType().Name);
-                        if (!await screen.ShowFailureAsync("检查或更新资源失败，请检查网络和存储空间后重试。", lifetime)) break;
-                        continue;
-                    }
-
-                    try
-                    {
-                        string actualVersion = content.ReleaseVersion?.ToString(CultureInfo.InvariantCulture)
-                            ?? (bundled > 0 ? bundled.ToString(CultureInfo.InvariantCulture) :
-                                (production ? content.PackageVersion : "Editor"));
-                        screen.Version = FormatVersion(appVersion, actualVersion);
-                        if (content.RestartRequired)
-                        {
-                            Debug.Log($"ASTRAL_CONTENT_RESTART_REQUIRED version={content.ReleaseVersion}");
-                            await screen.ShowRestartAsync(lifetime);
-                            content.Dispose();
-                            return default;
-                        }
-
-                        using var display = new BindingScope(lifetime);
-                        var background = await ReadThemeAsync(content, display);
-                        await screen.WaitForStartAsync(background, lifetime);
-                        return (content, session);
-                    }
-                    catch
-                    {
-                        content.Dispose();
-                        throw;
+                        if (!await screen.ShowFailureAsync("检查或更新资源失败，请检查网络和存储空间后重试。", lifetime)) return default;
                     }
                 }
+
+                string actualVersion = content.ReleaseVersion?.ToString(CultureInfo.InvariantCulture)
+                            ?? (bundled > 0 ? bundled.ToString(CultureInfo.InvariantCulture) :
+                                (production ? content.PackageVersion : "Editor"));
+                screen.Version = FormatVersion(appVersion, actualVersion);
+                if (content.RestartRequired)
+                {
+                    Debug.Log($"ASTRAL_CONTENT_RESTART_REQUIRED version={content.ReleaseVersion}");
+                    await screen.ShowRestartAsync(lifetime);
+                    return default;
+                }
+
+                using var display = new BindingScope(lifetime);
+                try
+                {
+                    screen.SetTheme(await ReadThemeAsync(content, display));
+                    while (true)
+                    {
+                        var admission = await AuthenticateAsync(lifetime);
+                        if (admission == null)
+                        {
+                            await screen.WaitForLoginAsync(lifetime);
+                            continue;
+                        }
+                        GameAccountSession session;
+                        try
+                        {
+                            screen.ShowAuthBusy();
+                            // The UI list is optional; the admission-token exchange is mandatory.
+                            session = await web.SelectRealmAsync(admission, appVersion, lifetime);
+                        }
+                        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { throw; }
+                        catch (EntryRequestException error)
+                        {
+                            if (error.Code == "client_update_required")
+                            { await screen.ShowForceAsync(null, lifetime); return default; }
+                            if (!await screen.ShowFailureAsync(Message(error.Code), lifetime)) return default;
+                            continue;
+                        }
+                        while (await screen.WaitForStartChoiceAsync(RealmName, lifetime))
+                            await screen.SelectRealmAsync(RealmName, lifetime);
+                        var ready = content;
+                        content = null; // Transfer only the successfully admitted content owner.
+                        return (ready, session);
+                    }
+                }
+                // Stop drawing before the theme scope returns its asset handles.
+                finally { screen.Hide(); }
             }
+            finally { content?.Dispose(); }
         }
 
         private async Task<string> AuthenticateAsync(CancellationToken lifetime)
         {
             bool registration = false;
-            string account = "", email = "", message = "";
+            string account = "", password = "", email = "", message = "";
+            memory?.TryRead(out account, out password);
             while (true)
             {
-                var action = await screen.ShowAuthAsync(registration, account, email, message, lifetime);
+                var action = await screen.ShowRememberedAuthAsync(registration, account, email, message,
+                    registration ? "" : password, lifetime);
                 message = "";
                 if (action.Kind == EntryAuthKind.Back)
                 {
                     if (!registration) return null;
                     registration = false;
+                    password = "";
                     continue;
                 }
                 account = action.Account?.Trim() ?? "";
@@ -137,6 +159,7 @@ namespace AstralOath.Client.Bootstrap
                 if (action.Kind == EntryAuthKind.OpenRegistration)
                 {
                     registration = true;
+                    password = "";
                     continue;
                 }
 
@@ -148,7 +171,18 @@ namespace AstralOath.Client.Bootstrap
                         await web.RequestCodeAsync(email, lifetime);
                         message = "如该邮箱可注册，验证码将发送至邮箱。";
                     }
-                    else return await web.AuthenticateAsync(action, action.Kind == EntryAuthKind.Register, lifetime);
+                    else
+                    {
+                        password = action.Password;
+                        string admission = await web.AuthenticateAsync(action, action.Kind == EntryAuthKind.Register, lifetime);
+                        try { memory?.Save(account, password); }
+                        catch (Exception error)
+                        {
+                            // Do not disclose credentials or invalidate a successful authentication.
+                            Debug.LogWarning("Login memory save unavailable: " + error.GetType().Name);
+                        }
+                        return admission;
+                    }
                 }
                 catch (EntryRequestException error) { message = Message(error.Code); }
             }
@@ -199,7 +233,7 @@ namespace AstralOath.Client.Bootstrap
             catch (OperationCanceledException) when (display.Token.IsCancellationRequested) { throw; }
             catch (Exception error)
             {
-                Debug.LogWarning("Entry theme could not be loaded; using built-in background: " + error.Message);
+                Debug.LogWarning("Entry theme unavailable; using built-in background: " + error.GetType().Name);
                 return null;
             }
         }

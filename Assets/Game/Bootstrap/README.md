@@ -1,5 +1,15 @@
 # Bootstrap
 
+## 登录顺序与安全记忆
+
+普通 Editor 和 Player 先以现有 `/api/entry/version` 探测实际游戏服务（3 秒超时），然后检查签名资源。断网、错误版本配置或资源失败时只能重试或退出；新增下载仍须明确确认，安装新代码后仍须退出重开。资源可用后读取 `entry/theme`，直接显示账号表单；认证和区服会话交换成功后显示轻触开始，右下角“不凋零的回忆”按钮才打开区服列表。当前仅有一个区服，稳定 ID 仍是 `undying-memory`。
+
+`LoginMemory` 只在认证成功后更新。Windows 使用当前系统用户的 DPAPI；Android 使用 Keystore AES-GCM，文件放系统 no-backup 目录。记录绑定应用和服务端身份，密码不写 PlayerPrefs、JSON、日志或命令行，令牌不持久化；不支持安全存储的平台保持手工输入。保存失败不会推翻已经成功的认证。输入表单在关闭和取消时清空，工作线程取消切回 Unity 线程，并只清理它自己的旧页面。
+
+可信主题取得前使用内置树背景，取得后登录、错误和选服返回沿用该主题；退出登录流程先停止显示再归还资源句柄。当前配置为兔女郎背景，来自已有签名内容，不新增任意 URL 或不验签读取。三个圆形服务器控件图片是既有原像素的 AOT 启动副本，不依赖尚未下载的业务模块。Editor 测试可显式指定 `ASTRAL_TEST_LOGIN_MEMORY` 隔离记忆目录，Player 不读取此测试覆盖。
+
+顺序、网络与安全存储的测试范围、实拍和 Android／Native 待验项见[登录验收](../../../Docs/Delivery/LoginFlow.md)。这是稳定 AOT 变更，后续需新母包，本轮不打包、部署或改变现有分发。
+
 ## 母包与一键打包
 
 Windows／Android 优先从 Unity **Tools → 打包工具** 配置并直接开始，原“构建设置”转到同一窗口；底层仍用 `Tools/BuildPackage.ps1` 串联最小母包或兼容热更、独立签名与验签，详见[打包手册](../../../Docs/Development/HotUpdate.md)。启动层、原生插件或可信公钥改变须新母包。Editor 构建设置的 `-astral-skip-signing` 明确忽略本机及环境私钥，供外部签名流程使用；不能据此略过最终签名和验签。Android 正式母包从当前进程环境读取完整 keystore 身份，并在构建作用域结束后恢复 Unity 签名设置；路径按 native 绝对身份保存，口令不由本机 JSON 或命令参数传递。窗口记住非秘密配置，口令仅本次会话；关闭／重载会取消其自有任务树。
@@ -38,7 +48,7 @@ Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpace
 
 ## 编辑器连接与账号准入
 
-普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，默认游戏 API 为 `http://127.0.0.1:7728`，显式 `ASTRAL_FOUNDATION_URL` 优先；可用的签名配对仍按明确的来源与进程身份读取。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均必须账号登录、选择区服，再检查资源并等待轻触进入；不根据 debug 构建或缺少测试标志跳过账号。
+普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，默认游戏 API 为 `http://127.0.0.1:7728`，显式 `ASTRAL_FOUNDATION_URL` 优先；可用的签名配对仍按明确的来源与进程身份读取。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均先检查网络和资源，再账号登录、交换默认区服会话并等待轻触进入；区服列表只在主动点击服务器按钮时出现，不根据 debug 构建或缺少测试标志跳过账号。
 
 Play 的 SessionState 保存实际 AssignedEndpoint，停止／重载时仅归还自己仍拥有的环境值和起始场景。batch 不改场景或环境；隔离战斗测试可在 Editor 显式跳过入口，但正常启动没有游客路径。登录流程属于稳定启动层，Player 更新须重新构建母包，不能以旧签名包验收新行为。
 
