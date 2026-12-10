@@ -90,19 +90,36 @@ if ((Get-FileHash -LiteralPath (Resolve-NamePath -Path $archive) -Algorithm SHA2
 }
 
 $staging = [IO.Path]::GetFullPath((Join-Path $localTools ('powershell-install-' + [Guid]::NewGuid().ToString('N'))))
+$attempt = 0
 try {
     Expand-Archive -LiteralPath $archive -DestinationPath $staging
     $candidate = Join-Path $staging 'pwsh.exe'
     if (-not (Test-Path -LiteralPath (Resolve-NamePath -Path $candidate) -PathType Leaf)) { throw 'PowerShell archive does not contain pwsh.exe.' }
     Assert-PowerShellVersion $candidate
-    # Both absolute paths must remain direct children of this project's regular .tools directory.
-    if ([IO.Path]::GetDirectoryName($staging) -ne $localTools -or
-        [IO.Path]::GetDirectoryName($destination) -ne $localTools -or
-        (Get-Item -LiteralPath (Resolve-NamePath -Path $staging) -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
-        throw 'Unexpected PowerShell installation path.'
+    # A Windows handle can briefly deny a rename even after the version probe returns.
+    $maxAttempts = 6
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        if ([IO.Path]::GetDirectoryName($staging) -ne $localTools -or
+            [IO.Path]::GetDirectoryName($destination) -ne $localTools -or
+            (Get-Item -LiteralPath (Resolve-NamePath -Path $staging) -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'Unexpected PowerShell installation path.'
+        }
+        if (Test-Path -LiteralPath (Resolve-NamePath -Path $destination)) { throw "PowerShell installation target already exists: '$destination'." }
+        $sourcePath = Resolve-NamePath -Path $staging -Write -Entry
+        $targetPath = Resolve-NamePath -Path $destination -Write -Entry
+        try {
+            [IO.Directory]::Move($sourcePath, $targetPath)
+            break
+        } catch [IO.IOException], [UnauthorizedAccessException] {
+            $cause = $_.Exception.GetBaseException()
+            # ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION
+            if ($attempt -eq $maxAttempts -or $cause.HResult -notin 0x80070005,0x80070020,0x80070021) { throw }
+            Start-Sleep -Milliseconds (100 * $attempt)
+        }
     }
-    [IO.Directory]::Move((Resolve-NamePath -Path $staging -Write -Entry), (Resolve-NamePath -Path $destination -Write -Entry))
 } catch {
-    throw "PowerShell installation failed; staging files were retained at '$staging'. $($_.Exception.Message)"
+    $cause = $_.Exception.GetBaseException()
+    $message = "PowerShell installation failed; staging files were retained at '{0}'. Publication attempt {1}. {2} (HRESULT 0x{3:X8}): {4}" -f $staging, $attempt, $cause.GetType().Name, $cause.HResult, $cause.Message
+    throw [InvalidOperationException]::new($message, $_.Exception)
 }
 Write-Output $executable

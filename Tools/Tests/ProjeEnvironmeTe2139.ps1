@@ -115,3 +115,76 @@ finally {
     }
 }
 Write-Output 'Project cache environment tests passed.'
+
+# Exercise the installer entry point with a tiny checksummed archive. The fixture
+# resolver directs the version probe to the running host and controls a real NTFS
+# handle on the candidate file at the instant a staging rename is attempted.
+if ([IO.Path]::DirectorySeparatorChar -eq '\') {
+    $installFixture = Join-Path $fixture ('Install-' + [Guid]::NewGuid().ToString('N'))
+    $fixtureTools = Join-Path $installFixture 'Tools'
+    $fixtureNaming = Join-Path $fixtureTools 'Naming'
+    [void][IO.Directory]::CreateDirectory($fixtureNaming)
+    try {
+        $installer = Join-Path $fixtureTools 'SetupPowerShell.ps1'
+        Copy-Item -LiteralPath (Join-Path $repository 'Tools/SetupPowerShell.ps1') -Destination $installer
+        $resolver = @'
+function Resolve-NamePath($Path, [switch]$Write, [switch]$Entry, [switch]$Executable) {
+    if ($Executable -and [IO.Path]::GetFileName($Path) -eq 'pwsh.exe') { return (Join-Path $PSHOME 'pwsh.exe') }
+    if ($Write -and $Entry -and [IO.Path]::GetFileName($Path) -like 'powershell-install-*') {
+        $installCase.attempts++
+        $installCase.staging = $Path
+        if ($installCase.mode -eq 'occupied') {
+            [void][IO.Directory]::CreateDirectory($installCase.target)
+            [IO.File]::WriteAllText((Join-Path $installCase.target 'Other.txt'), 'another installation')
+        } elseif ($installCase.mode -ne 'unlocked' -and $installCase.attempts -eq 1) {
+            $installCase.handle = [IO.File]::OpenRead((Join-Path $Path 'pwsh.exe'))
+        } elseif ($installCase.mode -eq 'released') {
+            $installCase.handle.Dispose()
+        }
+    }
+    return $Path
+}
+'@
+        [IO.File]::WriteAllText((Join-Path $fixtureNaming 'NonCsRewrite.ps1'), $resolver)
+        $payload = Join-Path $installFixture 'pwsh.exe'
+        $archive = Join-Path $installFixture 'Fixture.zip'
+        [IO.File]::WriteAllText($payload, 'fixture payload')
+        Compress-Archive -LiteralPath $payload -DestinationPath $archive
+        $lockEntry = @{name='powershell'; version=$PSVersionTable.PSVersion.ToString(); file='Fixture.zip'; sha256=(Get-FileHash -LiteralPath $archive).Hash}
+        [IO.File]::WriteAllText((Join-Path $fixtureTools 'dependencies.lock.json'), (@{dependencies=@($lockEntry)} | ConvertTo-Json))
+        $destination = Join-Path $installFixture '.tools/powershell'
+        foreach ($mode in 'released','held','unlocked','occupied') {
+            $installCase = @{mode=$mode; attempts=0; handle=$null; staging=$null; target=$destination}
+            $failure = $null
+            try { $null = & $installer -ArchivePath $archive } catch { $failure = $_ }
+            finally { if ($installCase.handle) { $installCase.handle.Dispose() } }
+            if ($mode -in 'released','unlocked') {
+                if ($failure) { throw $failure }
+                $expectedAttempts = if ($mode -eq 'released') { 2 } else { 1 }
+                Assert-Equal $installCase.attempts $expectedAttempts 'Only a blocked publication retries'
+                Assert-Equal ([IO.File]::ReadAllText((Join-Path $destination 'pwsh.exe'))) 'fixture payload' 'Published payload is intact'
+                Assert-Equal ([IO.Directory]::Exists($installCase.staging)) $false 'Publication moved the original staging directory'
+                [IO.File]::Delete((Join-Path $destination 'pwsh.exe'))
+                [IO.Directory]::Delete($destination)
+            } elseif ($mode -eq 'held') {
+                if (!$failure -or $installCase.attempts -lt 2 -or $installCase.attempts -gt 10) { throw 'A persistent Windows lease must stop after bounded retries.' }
+                if ($failure.Exception.GetBaseException().HResult -notin 0x80070005,0x80070020,0x80070021) { throw 'Permanent failure lost the original Windows error.' }
+                $diagnostic = $failure.Exception.Message
+                $expectedCode = '0x{0:X8}' -f $failure.Exception.GetBaseException().HResult
+                if (!$diagnostic.Contains($installCase.staging) -or !$diagnostic.Contains("Publication attempt $($installCase.attempts).") -or !$diagnostic.Contains($expectedCode)) { throw 'Permanent failure lost its publication diagnostics.' }
+                Assert-Equal ([IO.Directory]::Exists($destination)) $false 'A permanent failure does not publish partial output'
+                Assert-Equal ([IO.File]::ReadAllText((Join-Path $installCase.staging 'pwsh.exe'))) 'fixture payload' 'The failed candidate remains intact'
+            } else {
+                if (!$failure) { throw 'Publication must reject a target created by another installer.' }
+                Assert-Equal $installCase.attempts 1 'An existing target is not a transient lease'
+                Assert-Equal ([IO.File]::ReadAllText((Join-Path $destination 'Other.txt'))) 'another installation' 'Existing target survives'
+                Assert-Equal ([IO.File]::Exists((Join-Path $destination 'pwsh.exe'))) $false 'The installer never merges into an existing target'
+            }
+            Write-Output "PowerShell installer $mode handle case passed ($($installCase.attempts) publication attempts)."
+        }
+    } finally {
+        $entry = Get-Item -LiteralPath $installFixture
+        if ($entry.Parent.FullName -ne $fixture -or $entry.Name -notmatch '^Install-[0-9a-f]{32}$' -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Unexpected installer fixture path.' }
+        Remove-Item -LiteralPath $entry.FullName -Recurse -Force
+    }
+}
