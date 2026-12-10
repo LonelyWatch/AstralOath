@@ -1,5 +1,9 @@
 # Bootstrap
 
+## 母包与一键打包
+
+Windows／Android 使用 `Tools/BuildPackage.cmd` 串联最小母包或兼容热更、独立签名与验签，详见[打包手册](../../../Docs/Development/HotUpdate.md)。启动层、原生插件或可信公钥改变须新母包。Editor 构建设置的 `-astral-skip-signing` 明确忽略本机及环境私钥，供外部签名流程使用；不能据此略过最终签名和验签。Android 正式母包从当前进程环境读取完整 keystore 身份，并在构建作用域结束后恢复 Unity 签名设置；路径按 native 绝对身份保存，口令不由本机 JSON 或命令参数传递。
+
 ## Windows 窗口尺寸
 
 PC 默认游戏客户区为 2348×1320，比例为 587:330。`PcWindow` 在 Windows Player 创建进程级窗口所有者，启动时请求默认尺寸并居中；工作区不足则等比缩小。显式 `-screen-width`／`-screen-height` 保留请求并校正比例。标题栏和边框不计入游戏分辨率，按当前原生窗口实际边距换算。

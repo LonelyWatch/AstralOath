@@ -1,5 +1,85 @@
 # 热更与强更构建
 
+## 一键打包：Windows 与 Android
+
+入口为 `Tools/BuildPackage.cmd`，亦可使用项目 PowerShell 7 执行同名 `.ps1`。`Full` 生成最小母包与配套签名资源，`Hot` 只生成同平台、同 Android 纹理变体、同母包的签名更新。它们串联隔离准备、固定 HybridCLR 检查／首次安装、兼容检查、构建、独立签名和验签，不切换服务或部署。
+
+首次在仓库根运行 `Tools/BuildPackage.cmd -Action Init`，编辑不入库的 `UserSettings/PackageLocal.json`：确认 Unity 安装位置、内容私钥及公钥 JSON、应用／资源版本、各端实际清单与签名 HTTPS URL。示例 `.invalid` 域名必须替换；相对文件路径统一从仓库根解析。下载源与游戏 API 是不同配置，登录／选服仍使用所属启动配置。
+
+没有内容密钥时可创建一组开发密钥；已有母包须继续使用原密钥，不能随意重建：
+
+```powershell
+.tools/powershell/pwsh.exe -NoProfile -File Tools/Content/Release.ps1 `
+  -Action NewDevKey -Key .artifacts/Keys/Content
+```
+
+`SigningKey` 填 `private.key`（PEM）路径，`ContentPublicKey` 填 `public.json`；`public.pem` 供人工验签。私钥、APK keystore、口令和本机配置均不得提交或随客户端分发。
+
+后续命令：
+
+```powershell
+Tools/BuildPackage.cmd -Platform Windows -Kind Hot
+Tools/BuildPackage.cmd -Platform Android -Kind Hot
+Tools/BuildPackage.cmd -Platform Windows -Kind Full -AppVersion 0.2.3
+Tools/BuildPackage.cmd -Platform Android -Kind Full -AppVersion 0.2.3 -AndroidVersionCode 1
+Tools/BuildPackage.cmd -Platform Both -Kind Full -AppVersion 0.2.3
+```
+
+直接双击 CMD 会选择平台和包类型。Android 默认 `-Texture Etc2`，可选 `Astc`；两种纹理变体必须分别保存母包、资源与下载地址，不能交叉热更。`Both` 按 Windows、Android 顺序串行执行。仅查看计划、不启动 Unity、不读私钥、不生成包：
+
+```powershell
+Tools/BuildPackage.cmd -Action Plan -Platform Both -Kind Full
+```
+
+首次须 `Full`；当前窗口、角色美术和语音 AOT 已改变，也须新母包，不能直接对现有 R70 发普通热更。一键母包额外归档 `PlayerInputs.json` 和 `PlayerTrust.json`；旧母包缺少记录时入口会停止并要求先做一次 Full，不伪造历史指纹。底层命令仍供有明确证据的人工流程使用。
+
+`ContentVersion` 是资源版本，整轮成功后自动加一；热更保持母包 `AppVersion`。新强更应明确提高应用版本；Android 新 APK 的 `AndroidVersionCode` 必须大于已安装／发布版本，该值不由脚本猜测。失败不推进本机版本或母包，已成功端的产物和进度保留。脚本不查询线上版本，不能据本机计数断言高于全部已发布内容。
+
+## Android 环境与签名
+
+安装对应 Unity 的 Android Build Support、SDK／NDK／OpenJDK；Windows 需要 IL2CPP 和相应 C++ 工具。首次导入与固定 HybridCLR 安装较慢，后续复用每个平台自己的 Library。入口不会关闭用户 Unity；若自己的打包工程已打开，会拒绝写入。
+
+当前输出为 ARM64、最低 API 29 的 APK，**不生成商店 AAB**。内容 RSA 和 APK keystore 是独立身份：前者验证下载资源，后者决定 APK 能否覆盖安装。正式 APK 须提供四个当前进程环境变量，密码不放参数或 JSON：
+
+```powershell
+$env:ASTRAL_ANDROID_KEYSTORE = (Resolve-Path .artifacts/Keys/Android/Release.keystore).Path
+$env:ASTRAL_ANDROID_ALIAS = 'AstralOath'
+$env:ASTRAL_ANDROID_STORE_PASS = [pscredential]::new('unused', (Read-Host 'Keystore password' -AsSecureString)).GetNetworkCredential().Password
+$env:ASTRAL_ANDROID_ALIAS_PASS = [pscredential]::new('unused', (Read-Host 'Alias password' -AsSecureString)).GetNetworkCredential().Password
+try {
+  .tools/powershell/pwsh.exe -NoProfile -File Tools/BuildPackage.ps1 -Platform Android -Kind Full
+} finally {
+  Remove-Item Env:ASTRAL_ANDROID_STORE_PASS,Env:ASTRAL_ANDROID_ALIAS_PASS -ErrorAction SilentlyContinue
+}
+```
+
+首次没有 keystore，可在 Unity `Player Settings > Publishing Settings > Keystore Manager` 创建并安全备份，再填路径／别名。已有正式 APK 不能换新 keystore 覆盖升级。`Development=true` 且四变量全部未设置时允许 Unity debug 签名；部分设置会报错，正式配置不允许静默降为 debug。
+
+Android 上的 `127.0.0.1` 指设备自身。正式 URL 使用设备可达的 HTTPS；USB 本机演练可显式开启 `Development`／`DevelopmentHttp`，再用 `adb reverse tcp:<端口> tcp:<端口>` 转发所需服务。设备安装、签名证书连续性和真实冷启动仍须分别验收，不能以 Editor 通过替代。
+
+## 产物、失败与发布边界
+
+- 母包及完整构建：`OutputRoot`，默认 `.artifacts/b`。须保存 `stripped-aot`、完成收据和输入记录；只留安装包不足以后续热更。
+- 签名资源：`ReleaseRoot`，默认 `.artifacts/Releases`，每次新目录，包含独立 ReplayArchive。
+- 每轮计划、日志、进度及成功 `Complete.json`／失败 `Failed.json`：`.artifacts/QuickPackage/Run<标识>`。成功 Full 另导出 `Win64Client` 与 ZIP，或 Android Client APK，不把多 GB 业务资源塞进最小客户端。
+
+母包稳定输入检查补充 AOT 实现变化的检测，范围和保守边界见 `Tools/Content/PlayerInputs.ps1`，不替代 HybridCLR 兼容检查或目标 Player 演练。独立签名在 Unity 退出后运行，避免旧内置签名固定 300 秒的限时。失败保留当前日志；只认本轮唯一 `ASTRAL_BUILD_OK`，不扫描“最新目录”拼接结果，也不自动绕过校验或改为另一包类型。
+
+脚本构建**当前工作区的隔离副本**，包括未提交改动；正式发包应先整理并确认输入，不能将副本称作纯提交树。完成后按各端执行冷安装、登录、关键玩法、下载热更、退出后下一进程重开。打包不等于分发：本入口不改 `minClientVersion`、不推送内容源、不迁移数据库或安装服务。
+
+命名保留清单：`player-baseline.json`、`baseline.complete.json`、`package.complete.json`、`stripped-aot` 为现有母包归档契约；`Win64`、`Android-ASTC`、`Android-ETC2` 为既有构建变体；带完整 GUID 的 run／版本目录承载隔离执行及来源身份，保留工具输出形式，不作为美术资源节点重命名。新增母包辅助文件使用 `PlayerInputs.json`／`PlayerTrust.json`；所有本机输出路径仍须 ASCII。
+
+## 服务端：独立生成发布目录
+
+如果“双端”指客户端与服务端，服务端已有独立入口，不需要 Unity：
+
+```powershell
+.tools/powershell/pwsh.exe -NoProfile -File Server/Ops/Publish.ps1 `
+  -Dotnet .tools/dotnet/dotnet.exe -Output .artifacts/ServerRelease/NewVersion
+```
+
+使用新的 ASCII 输出目录，同目录重复发布会拒绝覆盖。此入口仅锁定恢复与 Release 发布；目标机 Runtime、受保护配置、数据库备份／迁移及服务切换按[服务端手册](Server.md)执行。共享 Battle 权威规则改变时，必须同源独立发布服务端，客户端热更不能替代它。
+
 ## 2026-12-10 Windows 默认尺寸与等比窗口
 
 PlayerSettings 默认客户区调整为 2348×1320，保留可调整窗口与全屏切换。稳定 Bootstrap 新增 `PcWindow`／`WindowsAspect`，限定窗口模式为 587:330，默认尺寸超过工作区时等比缩小；全屏不锁比例。配置与 Win32 消息处理必须随新同源母包分发，不能以普通业务热更向 R70 启用。本轮仅源码、Unity EditMode、实际 Win32 自有窗口和 IL2CPP 条件分支编译验证，未构建／签名／分发 Player；完整 Unity Player 的 Alt+Enter 时序、人工拖动与跨屏 DPI 待新母包验收。[窗口验收](../Delivery/PcWindow.md)

@@ -1,0 +1,30 @@
+{
+  "Unity": "D:/AstralOathData/Tools/Unity/2022.3.62f3/Editor/Unity.exe",
+  "AppVersion": "0.2.3",
+  "ContentVersion": 72,
+  "AndroidVersionCode": 1,
+  "Development": false,
+  "DevelopmentHttp": false,
+  "SigningKey": ".artifacts/Keys/Content/private.key",
+  "ContentPublicKey": ".artifacts/Keys/Content/public.json",
+  "OutputRoot": ".artifacts/b",
+  "ReleaseRoot": ".artifacts/Releases",
+  "Windows": {
+    "ProjectName": "UnityPackWindows",
+    "BaselinePath": "",
+    "ManifestUrl": "https://content.example.invalid/Windows/manifest.json",
+    "SignatureUrl": "https://content.example.invalid/Windows/manifest.sig"
+  },
+  "AndroidAstc": {
+    "ProjectName": "UnityPackAstc",
+    "BaselinePath": "",
+    "ManifestUrl": "https://content.example.invalid/AndroidAstc/manifest.json",
+    "SignatureUrl": "https://content.example.invalid/AndroidAstc/manifest.sig"
+  },
+  "AndroidEtc2": {
+    "ProjectName": "UnityPackEtc2",
+    "BaselinePath": "",
+    "ManifestUrl": "https://content.example.invalid/AndroidEtc2/manifest.json",
+    "SignatureUrl": "https://content.example.invalid/AndroidEtc2/manifest.sig"
+  }
+}

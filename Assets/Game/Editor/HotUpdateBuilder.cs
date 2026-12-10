@@ -157,8 +157,9 @@ namespace AstralOath.Editor
             string minimalContent = null;
             if (options.minimal)
             {
-                if (!full || profile != CharacterLabBuildProfile.Foundation || target != BuildTarget.StandaloneWindows64)
-                    throw new BuildFailedException("最小母包仅支持 Foundation Windows x64 强更构建。");
+                if (!full || profile != CharacterLabBuildProfile.Foundation ||
+                    (target != BuildTarget.StandaloneWindows64 && target != BuildTarget.Android))
+                    throw new BuildFailedException("最小母包仅支持 Foundation Windows x64 或 Android ARM64 强更构建。");
                 minimalContent = ReadMinimalContentConfig(options);
                 string existingPackage = Path.Combine(AssetBundleBuilderHelper.GetStreamingAssetsRoot(), profile.PackageName);
                 if (Directory.Exists(existingPackage) && Directory.EnumerateFiles(existingPackage, "*", SearchOption.AllDirectories).Any())
@@ -297,6 +298,7 @@ namespace AstralOath.Editor
 
             try
             {
+                using var androidSigning = target == BuildTarget.Android ? AndroidSigning.Apply(development) : null;
                 ConfigureHybridCLR(config);
                 PlayerSettings.SetScriptingBackend(namedTarget, ScriptingImplementation.IL2CPP);
                 PlayerSettings.SetApiCompatibilityLevel(namedTarget, BuildApiLevel);

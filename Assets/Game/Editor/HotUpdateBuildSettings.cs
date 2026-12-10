@@ -58,7 +58,8 @@ namespace AstralOath.Editor
             settings.contentManifestUrl = ReadArg(args, "-astral-content-manifest", settings.contentManifestUrl);
             settings.contentSignatureUrl = ReadArg(args, "-astral-content-signature", settings.contentSignatureUrl);
             settings.contentPublicKey = ReadArg(args, "-astral-content-public-key", settings.contentPublicKey);
-            settings.signingKey = Environment.GetEnvironmentVariable("ASTRAL_SIGNING_KEY") ?? settings.signingKey;
+            settings.signingKey = ResolveSigningKey(args,
+                Environment.GetEnvironmentVariable("ASTRAL_SIGNING_KEY"), settings.signingKey);
             var content = ReadArg(args, "-astral-content-version", settings.contentVersion.ToString(CultureInfo.InvariantCulture));
             var android = ReadArg(args, "-astral-android-version-code", settings.androidVersionCode.ToString(CultureInfo.InvariantCulture));
             if (!long.TryParse(content, NumberStyles.None, CultureInfo.InvariantCulture, out settings.contentVersion) ||
@@ -68,6 +69,9 @@ namespace AstralOath.Editor
             settings.development |= settings.developmentHttp || args.Contains("-astral-development");
             return settings;
         }
+
+        internal static string ResolveSigningKey(IReadOnlyList<string> args, string environment, string configured) =>
+            args.Contains("-astral-skip-signing") ? "" : environment ?? configured;
 
         internal void Save()
         {

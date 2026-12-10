@@ -4,6 +4,9 @@
 
 ## 入口
 
+- `../BuildPackage.cmd` / `../BuildPackage.ps1`：Windows／Android 一键入口；`Init` 初始化本机配置，`Plan` 只输出计划，`Build` 串联隔离准备、兼容检查、构建、独立签名与验签。`Full` 生成最小母包及资源，`Hot` 使用归档母包，`Both` 串行打两端。首次设置、密钥与产物见[打包手册](../../Docs/Development/HotUpdate.md)。示例为 `PackageExample.json`，真实值放不入库的 `UserSettings/PackageLocal.json`。
+- `PlayerInputs.ps1`：归档／比较母包稳定输入，补足仅检查热更 API 无法发现的 AOT 实现改变；不伪造旧母包记录，不替代 HybridCLR 或 Native 演练。
+
 - `PackageUnity.ps1 -BuildOutput <完整构建目录> -SourceRoot <实际Unity工程> -Key <私钥路径> -Release <新发布目录>`：读取完成收据、Foundation 和 ReplayArchive 报告，以及该构建冻结的包来源。完整 HybridCLR 构建使用 schema 3；原始资源目录模式仅用于受控旧格式和测试。
 - `Release.ps1 -Action NewDevKey -Key <本机私有目录>`：创建开发签名密钥，不将私钥提交或装入客户端。
 - `Release.ps1 -Action Verify -SourceRoot <实际Unity工程> -Key <公钥PEM> -Release <发布目录> -SchemaVersion 3`：核对签名、文件长度、SHA-256、来源和依赖。发布目录必须是新路径，不能覆盖已有签名版本。
@@ -19,3 +22,5 @@
 ## 验证
 
 使用 `Tests/Content/ReleaseSmoke.ps1` 验证实际签名与验签、来源工程不匹配、超限报告及元数据拒绝。`Tests/Content/Content.Tests.csproj` 覆盖安装、回滚、生命周期及代码激活。源码检查通过后仍须对目标平台完成真实安装和下一进程重开。
+
+`Tools/Tests/BuildPackageTests.ps1 -IncludeBuildHarness` 使用真实入口与小型隔离工程，外部构建／签名边界由记录参数和最小完成收据的替身提供，验证路由、失败不推进配置、当前日志与签名／验签次序；不是实际 Player／APK 构建。`Tools/Tests/PlayerInputsTests.ps1` 检查稳定输入变化和热更源码的区分。`InvokeUnity.ps1 -ReportRoot` 分离每轮日志；`-SkipSigning` 明确禁止沿用本机／环境的内置私钥，外部签名仍必须完成。

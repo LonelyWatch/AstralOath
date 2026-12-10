@@ -86,6 +86,8 @@ CharacterLab 是独立的离线角色预览入口，可查看已导入的骨骼�
 
 ## 检查与构建
 
+Windows／Android 的热更和最小强更可用 `Tools/BuildPackage.cmd` 一键执行；先用 `-Action Init` 配置本机输入。四种打包命令、Android 签名与服务端独立发布见[打包手册](Docs/Development/HotUpdate.md)。
+
 ```powershell
 # 源码、协议、配表及服务端检查；未配置测试数据库时，数据库用例会跳过。
 & .\.tools\powershell\pwsh.exe -NoProfile -File .\Tools\CheckFoundation.ps1

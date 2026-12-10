@@ -20,7 +20,9 @@ param(
     [ValidateRange(1, 2147483647)][int]$AndroidVersionCode,
     [ValidateRange(1L, [long]::MaxValue)][long]$ContentVersion,
     [string]$OutputRoot,
+    [string]$ReportRoot,
     [string]$SigningKey,
+    [switch]$SkipSigning,
     [string]$OfflinePath,
     [ValidateSet('Win64','Android')][string]$BuildTarget,
     [ValidateRange(1, 14400)][int]$TimeoutSeconds = 3600
@@ -45,11 +47,11 @@ param(
 })
 
 $ErrorActionPreference = 'Stop'
-if ($Minimal -and $Mode -ne 'Windows') {
-    throw '-Minimal is available only for the Windows Foundation player.'
+if ($Minimal -and $Mode -notin 'Windows','AndroidAstc','AndroidEtc2') {
+    throw '-Minimal is available only for Windows, AndroidAstc or AndroidEtc2 Foundation players.'
 }
 if (!$Minimal -and ($ContentManifestUrl -or $ContentSignatureUrl -or $ContentPublicKey)) {
-    throw 'Download endpoints and the public key are build arguments for -Mode Windows -Minimal.'
+    throw 'Download endpoints and the public key are build arguments for Foundation players with -Minimal.'
 }
 if ($TestFilter -and $Mode -notin 'EditMode','PlayMode') {
     throw 'TestFilter requires EditMode or PlayMode.'
@@ -61,7 +63,7 @@ $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 . (Resolve-NamePath -Path (Join-Path $repo 'Tools/ProjectEnvironment.ps1') -Executable)
 Initialize-AstralProjectEnvironment -RepositoryRoot $repo | Out-Null
 $project = Join-Path $repo ".artifacts/$ProjectName"
-$reports = Join-Path $repo '.artifacts/unity'
+$reports = if ($ReportRoot) { [IO.Path]::GetFullPath($ReportRoot, (Get-Location).ProviderPath) } else { Join-Path $repo '.artifacts/unity' }
 New-Item -ItemType Directory -Force (Resolve-NamePath -Path $project,$reports -Write) | Out-Null
 
 # Only the explicitly listed source trees are mirrored. Library and user projects are never removed.
@@ -106,6 +108,7 @@ if ($BuildTarget) { $arguments += @('-buildTarget', $BuildTarget) }
 if ($DevelopmentHttp) { $arguments += '-astral-dev-http' }
 if ($Development) { $arguments += '-astral-development' }
 if ($Minimal) { $arguments += '-astral-minimal' }
+if ($SkipSigning) { $arguments += '-astral-skip-signing' }
 if (-not $OutputRoot) { $OutputRoot = Join-Path $repo $(if ($isCharacterLab) { '.artifacts/characterlab-builds' } else { '.artifacts/builds' }) }
 $bindings = @{
     '-astral-baseline-id' = $BaselineId
