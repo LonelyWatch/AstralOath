@@ -4,6 +4,8 @@
 
 ## 入口
 
+- Unity **Tools → 打包工具** 是日常图形入口：平台、包类型、版本和首次签名／资源地址在窗口配置并记忆，直接点击开始。`PackageProfile` 与本机 JSON 共用格式且保留未知键；`PackageJob` 后台调用相同脚本，关闭、取消、重载或 Unity 退出清理其自有子树。口令不写配置／命令参数。详细流程及边界见[Unity 菜单打包](../../Docs/Development/HotUpdate.md)。
+
 - `../BuildPackage.cmd` / `../BuildPackage.ps1`：Windows／Android 一键入口；`Init` 初始化本机配置，`Plan` 只输出计划，`Build` 串联隔离准备、兼容检查、构建、独立签名与验签。`Full` 生成最小母包及资源，`Hot` 使用归档母包，`Both` 串行打两端。首次设置、密钥与产物见[打包手册](../../Docs/Development/HotUpdate.md)。示例为 `PackageExample.json`，真实值放不入库的 `UserSettings/PackageLocal.json`。
 - `PlayerInputs.ps1`：归档／比较母包稳定输入，补足仅检查热更 API 无法发现的 AOT 实现改变；不伪造旧母包记录，不替代 HybridCLR 或 Native 演练。
 

@@ -189,7 +189,7 @@ namespace AstralOath.Editor
         private HotUpdateBuildSettings settings;
 
         [MenuItem("Tools/构建设置")]
-        private static void ShowWindow() => GetWindow<HotUpdateBuildWindow>("AstralOath 构建设置");
+        private static void ShowWindow() => PackageWindow.Open();
 
         [MenuItem("Tools/导表")]
         private static void GenerateConfig()

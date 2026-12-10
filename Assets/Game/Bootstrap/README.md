@@ -2,7 +2,7 @@
 
 ## 母包与一键打包
 
-Windows／Android 使用 `Tools/BuildPackage.cmd` 串联最小母包或兼容热更、独立签名与验签，详见[打包手册](../../../Docs/Development/HotUpdate.md)。启动层、原生插件或可信公钥改变须新母包。Editor 构建设置的 `-astral-skip-signing` 明确忽略本机及环境私钥，供外部签名流程使用；不能据此略过最终签名和验签。Android 正式母包从当前进程环境读取完整 keystore 身份，并在构建作用域结束后恢复 Unity 签名设置；路径按 native 绝对身份保存，口令不由本机 JSON 或命令参数传递。
+Windows／Android 优先从 Unity **Tools → 打包工具** 配置并直接开始，原“构建设置”转到同一窗口；底层仍用 `Tools/BuildPackage.ps1` 串联最小母包或兼容热更、独立签名与验签，详见[打包手册](../../../Docs/Development/HotUpdate.md)。启动层、原生插件或可信公钥改变须新母包。Editor 构建设置的 `-astral-skip-signing` 明确忽略本机及环境私钥，供外部签名流程使用；不能据此略过最终签名和验签。Android 正式母包从当前进程环境读取完整 keystore 身份，并在构建作用域结束后恢复 Unity 签名设置；路径按 native 绝对身份保存，口令不由本机 JSON 或命令参数传递。窗口记住非秘密配置，口令仅本次会话；关闭／重载会取消其自有任务树。
 
 ## Windows 窗口尺寸
 
