@@ -1,5 +1,11 @@
 # Bootstrap
 
+## Windows 窗口尺寸
+
+PC 默认游戏客户区为 2348×1320，比例为 587:330。`PcWindow` 在 Windows Player 创建进程级窗口所有者，启动时请求默认尺寸并居中；工作区不足则等比缩小。显式 `-screen-width`／`-screen-height` 保留请求并校正比例。标题栏和边框不计入游戏分辨率，按当前原生窗口实际边距换算。
+
+`WindowsAspect` 在原生尺寸消息中约束四边／四角、程序改尺寸、最大化和恢复；整数像素取最近值，全屏放行，返回窗口后重新约束。`WindowAspect` 只负责纯几何。关闭归还自己的 WndProc，不覆盖后接挂钩；回调不调用 Unity API。Editor 不创建窗口所有者，不影响编辑器布局。此策略位于稳定 Bootstrap AOT，随下一次同源母包生效；已分发客户端不会因编辑源码而改变。
+
 ## 原生音频随机初始化
 
 `FmodCharacterAudioService.InitializeAsync` 保留既有入口，并提供接受 `uint randomSeed` 的重载。非零种子在原生系统初始化前设置 `FMOD.ADVANCEDSETTINGS.randomSeed`；零值保留原默认行为。种子由具体预览所有者生成，服务不维护全局随机单例。新增重载改变稳定 AOT 输入，不能仅向旧母包分发调用该重载的业务程序集。

@@ -6,8 +6,8 @@ namespace AstralOath.Client.Common
     [DisallowMultipleComponent]
     public sealed class DesktopDisplayMode : MonoBehaviour
     {
-        private int windowWidth = 1280;
-        private int windowHeight = 720;
+        private int windowWidth = 2348;
+        private int windowHeight = 1320;
         private bool fullScreen;
 
         public bool Available => Application.platform == RuntimePlatform.WindowsPlayer;
