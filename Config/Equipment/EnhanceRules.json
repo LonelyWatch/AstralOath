@@ -1,0 +1,3201 @@
+{
+  "schema": 1,
+  "rulesVersion": "equipment.enhancement.source-r4262.expanded-v2",
+  "economyScope": "recorded-economy-v1",
+  "provenance": {
+    "sourceRelease": "pack-15-r4262",
+    "sources": [
+      {
+        "origin": "SevenEpicRaw/db/equip_item.db",
+        "sha256": "c68bb5218942397e746ea3140fe271aa7089799459e308c4beee5d9c3174af4a",
+        "bytes": 656447
+      },
+      {
+        "origin": "SevenEpicRaw/db/equip_stat.db",
+        "sha256": "35832c0f01366d0673a6359fbbdc444ebe2c3742c8c0b7431a3a8fa64412740f",
+        "bytes": 1428217
+      },
+      {
+        "origin": "SevenEpicRaw/db/itemenhance.db",
+        "sha256": "ad1924303c36c06f5bf0cd0b940d3e866700371f71465cdfdaa9e5e428b15e58",
+        "bytes": 2777
+      },
+      {
+        "origin": "SevenEpicRaw/db/itemgrade.db",
+        "sha256": "e2174b9a81dafbb1fa0a0896989e11030398da0820bdf3af9171161b6ad68792",
+        "bytes": 692
+      },
+      {
+        "origin": "SevenEpicRaw/db/item_equip_stat_revision.db",
+        "sha256": "dafa1f0ca26d34090d264f360a776c08914b04d88bac89ae7e16b5c72ea492d3",
+        "bytes": 1461
+      },
+      {
+        "origin": "SevenEpicRaw/db/item_material.db",
+        "sha256": "f5ee36f0bdcb6d269681ac8bda279bf6e81e0a95e88bbae2a87e51d94145ed0a",
+        "bytes": 734847
+      }
+    ],
+    "permission": "OriginalFirst;EstimatesAllowedWhenUnrecoverable",
+    "officialProbabilities": "https://page.onstove.com/epicseven/global/view/7902683",
+    "bonusOverflow": "https://page.onstove.com/epicseven/global/view/9855685",
+    "estimates": [
+      "Low-grade/low-level roll weights use uniform hundredth-grid sampling only where no published distribution exists.",
+      "Initial roll amounts reuse enhancement distributions: original initial-roll probabilities are not recovered.",
+      "Main-kind selection is equal among configured valid main kinds; original initial-drop weights are not recovered.",
+      "White/green chronology extends the known rare/heroic/epic progression.",
+      "75/78 explicitly reuse source alchemy templates; event exceptions remain distinct.",
+      "Main rounding and cumulative XP ceil retain existing project quantizers, not a claim of recovered internal source precision.",
+      "Recorded material gold remains unchanged; raw enchant_gold_rdc is not applied without a proven caller."
+    ]
+  },
+  "mainPowers": [
+    "1",
+    "1.2",
+    "1.4",
+    "1.6",
+    "1.8",
+    "2",
+    "2.2",
+    "2.4",
+    "2.6",
+    "2.8",
+    "3",
+    "3.3",
+    "3.6",
+    "3.9",
+    "4.2",
+    "5"
+  ],
+  "cumulativeExperience": [
+    "0",
+    "1",
+    "2.25",
+    "3.75",
+    "5.75",
+    "8.75",
+    "12.75",
+    "18.25",
+    "25.25",
+    "33.75",
+    "44.25",
+    "57.75",
+    "74.75",
+    "95.75",
+    "122.25",
+    "156.25"
+  ],
+  "estimatedRollQuantum": "0.01",
+  "grades": [
+    {
+      "id": "normal",
+      "experienceRate": "1",
+      "estimatedRollPower": "0.8",
+      "initialSubstats": 0,
+      "addMilestones": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "chronologyEvidence": "EstimatedExtensionOfKnownChronology"
+    },
+    {
+      "id": "good",
+      "experienceRate": "1.1",
+      "estimatedRollPower": "0.85",
+      "initialSubstats": 1,
+      "addMilestones": [
+        6,
+        9,
+        12
+      ],
+      "chronologyEvidence": "EstimatedExtensionOfKnownChronology"
+    },
+    {
+      "id": "rare",
+      "experienceRate": "1.2",
+      "estimatedRollPower": "0.9",
+      "initialSubstats": 2,
+      "addMilestones": [
+        9,
+        12
+      ],
+      "chronologyEvidence": "OfficialAndExisting"
+    },
+    {
+      "id": "heroic",
+      "experienceRate": "1.35",
+      "estimatedRollPower": "0.95",
+      "initialSubstats": 3,
+      "addMilestones": [
+        12
+      ],
+      "chronologyEvidence": "OfficialAndExisting"
+    },
+    {
+      "id": "epic",
+      "experienceRate": "1.5",
+      "estimatedRollPower": "1",
+      "initialSubstats": 4,
+      "addMilestones": [],
+      "chronologyEvidence": "OfficialAndExisting"
+    }
+  ],
+  "levels": [
+    {
+      "itemLevel": 30,
+      "supported": true,
+      "baseExperience": 200,
+      "sourceItems": {
+        "weapon": "eco3w",
+        "helmet": "eco3h",
+        "armor": "eco3a",
+        "boots": "eco3b",
+        "necklace": "eco3n",
+        "ring": "eco3r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 50
+        },
+        "helmet": {
+          "health": 270
+        },
+        "armor": {
+          "defense": 30
+        },
+        "boots": {
+          "speed": 4,
+          "health": 270,
+          "healthPct": 6,
+          "attack": 50,
+          "attackPct": 6,
+          "defense": 30,
+          "defensePct": 6
+        },
+        "necklace": {
+          "critChanceBp": 5,
+          "critDamageBp": 7,
+          "health": 270,
+          "healthPct": 6,
+          "attack": 50,
+          "attackPct": 6,
+          "defense": 30,
+          "defensePct": 6
+        },
+        "ring": {
+          "resistanceBp": 6,
+          "effectivenessBp": 6,
+          "health": 270,
+          "healthPct": 6,
+          "attack": 50,
+          "attackPct": 6,
+          "defense": 30,
+          "defensePct": 6
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "94.5",
+          "max": "121.50"
+        },
+        "healthPct": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "attackPct": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "2"
+        },
+        "critChanceBp": {
+          "min": "2.00",
+          "max": "3.00"
+        },
+        "critDamageBp": {
+          "min": "2.00",
+          "max": "4.00"
+        },
+        "resistanceBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "effectivenessBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "attack": {
+          "min": "18.96",
+          "max": "26.72"
+        },
+        "defense": {
+          "min": "16",
+          "max": "20.0"
+        },
+        "defensePct": {
+          "min": "3.00",
+          "max": "5.00"
+        }
+      },
+      "rollBand": null,
+      "mappingEvidence": "OriginalNormalTemplateExtendedToAllQualities"
+    },
+    {
+      "itemLevel": 44,
+      "supported": true,
+      "baseExperience": 250,
+      "sourceItems": {
+        "weapon": "eco4w",
+        "helmet": "eco4h",
+        "armor": "eco4a",
+        "boots": "eco4b",
+        "necklace": "eco4n",
+        "ring": "eco4r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 63
+        },
+        "helmet": {
+          "health": 337
+        },
+        "armor": {
+          "defense": 37
+        },
+        "boots": {
+          "speed": 5,
+          "health": 337,
+          "healthPct": 8,
+          "attack": 63,
+          "attackPct": 8,
+          "defense": 37,
+          "defensePct": 8
+        },
+        "necklace": {
+          "critChanceBp": 7,
+          "critDamageBp": 9,
+          "health": 337,
+          "healthPct": 8,
+          "attack": 63,
+          "attackPct": 8,
+          "defense": 37,
+          "defensePct": 8
+        },
+        "ring": {
+          "resistanceBp": 8,
+          "effectivenessBp": 8,
+          "health": 337,
+          "healthPct": 8,
+          "attack": 63,
+          "attackPct": 8,
+          "defense": 37,
+          "defensePct": 8
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "115.5",
+          "max": "148.50"
+        },
+        "healthPct": {
+          "min": "3.00",
+          "max": "6.00"
+        },
+        "attackPct": {
+          "min": "3.00",
+          "max": "6.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "3"
+        },
+        "critChanceBp": {
+          "min": "2.00",
+          "max": "4.00"
+        },
+        "critDamageBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "resistanceBp": {
+          "min": "3.00",
+          "max": "6.00"
+        },
+        "effectivenessBp": {
+          "min": "3.00",
+          "max": "6.00"
+        },
+        "attack": {
+          "min": "23.70",
+          "max": "33.40"
+        },
+        "defense": {
+          "min": "20",
+          "max": "25.0"
+        },
+        "defensePct": {
+          "min": "3.00",
+          "max": "6.00"
+        }
+      },
+      "rollBand": null,
+      "mappingEvidence": "OriginalNormalTemplateExtendedToAllQualities"
+    },
+    {
+      "itemLevel": 58,
+      "supported": true,
+      "baseExperience": 300,
+      "sourceItems": {
+        "weapon": "eco5w",
+        "helmet": "eco5h",
+        "armor": "eco5a",
+        "boots": "eco5b",
+        "necklace": "eco5n",
+        "ring": "eco5r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 75
+        },
+        "helmet": {
+          "health": 405
+        },
+        "armor": {
+          "defense": 45
+        },
+        "boots": {
+          "speed": 6,
+          "health": 405,
+          "healthPct": 10,
+          "attack": 75,
+          "attackPct": 10,
+          "defense": 45,
+          "defensePct": 10
+        },
+        "necklace": {
+          "critChanceBp": 9,
+          "critDamageBp": 11,
+          "health": 405,
+          "healthPct": 10,
+          "attack": 75,
+          "attackPct": 10,
+          "defense": 45,
+          "defensePct": 10
+        },
+        "ring": {
+          "resistanceBp": 10,
+          "effectivenessBp": 10,
+          "health": 405,
+          "healthPct": 10,
+          "attack": 75,
+          "attackPct": 10,
+          "defense": 45,
+          "defensePct": 10
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "136.5",
+          "max": "175.50"
+        },
+        "healthPct": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "attackPct": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "4"
+        },
+        "critChanceBp": {
+          "min": "2.00",
+          "max": "4.00"
+        },
+        "critDamageBp": {
+          "min": "3.00",
+          "max": "6.00"
+        },
+        "resistanceBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "effectivenessBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "attack": {
+          "min": "28.44",
+          "max": "40.08"
+        },
+        "defense": {
+          "min": "24",
+          "max": "30.0"
+        },
+        "defensePct": {
+          "min": "4.00",
+          "max": "7.00"
+        }
+      },
+      "rollBand": "58-71",
+      "mappingEvidence": "OriginalNormalTemplateExtendedToAllQualities"
+    },
+    {
+      "itemLevel": 70,
+      "supported": true,
+      "baseExperience": 300,
+      "sourceItems": {
+        "weapon": "ecw5w",
+        "helmet": "ecw5h",
+        "armor": "ecw5a",
+        "boots": "ecw5b",
+        "necklace": "ecw5n",
+        "ring": "ecw5r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 88
+        },
+        "helmet": {
+          "health": 472
+        },
+        "armor": {
+          "defense": 52
+        },
+        "boots": {
+          "speed": 7,
+          "health": 472,
+          "healthPct": 10,
+          "attack": 88,
+          "attackPct": 10,
+          "defense": 52,
+          "defensePct": 10
+        },
+        "necklace": {
+          "critChanceBp": 9,
+          "critDamageBp": 11,
+          "health": 472,
+          "healthPct": 10,
+          "attack": 88,
+          "attackPct": 10,
+          "defense": 52,
+          "defensePct": 10
+        },
+        "ring": {
+          "resistanceBp": 10,
+          "effectivenessBp": 10,
+          "health": 472,
+          "healthPct": 10,
+          "attack": 88,
+          "attackPct": 10,
+          "defense": 52,
+          "defensePct": 10
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "136.5",
+          "max": "175.50"
+        },
+        "healthPct": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "attackPct": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "4"
+        },
+        "critChanceBp": {
+          "min": "2.00",
+          "max": "4.00"
+        },
+        "critDamageBp": {
+          "min": "3.00",
+          "max": "6.00"
+        },
+        "resistanceBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "effectivenessBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "attack": {
+          "min": "28.44",
+          "max": "40.08"
+        },
+        "defense": {
+          "min": "24",
+          "max": "30.0"
+        },
+        "defensePct": {
+          "min": "4.00",
+          "max": "7.00"
+        }
+      },
+      "rollBand": "58-71",
+      "mappingEvidence": "ExistingProject"
+    },
+    {
+      "itemLevel": 75,
+      "supported": true,
+      "baseExperience": 300,
+      "sourceItems": {
+        "weapon": "eal75w",
+        "helmet": "eal75h",
+        "armor": "eal75a",
+        "boots": "eal75b",
+        "necklace": "eal75n",
+        "ring": "eal75r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 93
+        },
+        "helmet": {
+          "health": 499
+        },
+        "armor": {
+          "defense": 55
+        },
+        "boots": {
+          "speed": 7,
+          "health": 499,
+          "healthPct": 12,
+          "attack": 93,
+          "attackPct": 12,
+          "defense": 55,
+          "defensePct": 12
+        },
+        "necklace": {
+          "critChanceBp": 11,
+          "critDamageBp": 13,
+          "health": 499,
+          "healthPct": 12,
+          "attack": 93,
+          "attackPct": 12,
+          "defense": 55,
+          "defensePct": 12
+        },
+        "ring": {
+          "resistanceBp": 12,
+          "effectivenessBp": 12,
+          "health": 499,
+          "healthPct": 12,
+          "attack": 93,
+          "attackPct": 12,
+          "defense": 55,
+          "defensePct": 12
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "157.5",
+          "max": "202.50"
+        },
+        "healthPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attackPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "5"
+        },
+        "critChanceBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "critDamageBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "resistanceBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "effectivenessBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attack": {
+          "min": "33.18",
+          "max": "46.76"
+        },
+        "defense": {
+          "min": "28",
+          "max": "35.0"
+        },
+        "defensePct": {
+          "min": "4.00",
+          "max": "8.00"
+        }
+      },
+      "rollBand": "72-85",
+      "mappingEvidence": "AlchemyTemplateReusedForProjectDrop;NotAllOriginalItemsAtThisLevel"
+    },
+    {
+      "itemLevel": 78,
+      "supported": true,
+      "baseExperience": 350,
+      "sourceItems": {
+        "weapon": "eal78w",
+        "helmet": "eal78h",
+        "armor": "eal78a",
+        "boots": "eal78b",
+        "necklace": "eal78n",
+        "ring": "eal78r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 95
+        },
+        "helmet": {
+          "health": 513
+        },
+        "armor": {
+          "defense": 57
+        },
+        "boots": {
+          "speed": 8,
+          "health": 513,
+          "healthPct": 12,
+          "attack": 95,
+          "attackPct": 12,
+          "defense": 57,
+          "defensePct": 12
+        },
+        "necklace": {
+          "critChanceBp": 11,
+          "critDamageBp": 13,
+          "health": 513,
+          "healthPct": 12,
+          "attack": 95,
+          "attackPct": 12,
+          "defense": 57,
+          "defensePct": 12
+        },
+        "ring": {
+          "resistanceBp": 12,
+          "effectivenessBp": 12,
+          "health": 513,
+          "healthPct": 12,
+          "attack": 95,
+          "attackPct": 12,
+          "defense": 57,
+          "defensePct": 12
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "157.5",
+          "max": "202.50"
+        },
+        "healthPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attackPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "5"
+        },
+        "critChanceBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "critDamageBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "resistanceBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "effectivenessBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attack": {
+          "min": "33.18",
+          "max": "46.76"
+        },
+        "defense": {
+          "min": "28",
+          "max": "35.0"
+        },
+        "defensePct": {
+          "min": "4.00",
+          "max": "8.00"
+        }
+      },
+      "rollBand": "72-85",
+      "mappingEvidence": "AlchemyTemplateReusedForProjectDrop;NotAllOriginalItemsAtThisLevel"
+    },
+    {
+      "itemLevel": 85,
+      "supported": true,
+      "baseExperience": 350,
+      "sourceItems": {
+        "weapon": "ecw6w",
+        "helmet": "ecw6h",
+        "armor": "ecw6a",
+        "boots": "ecw6b",
+        "necklace": "ecw6n",
+        "ring": "ecw6r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 100
+        },
+        "helmet": {
+          "health": 540
+        },
+        "armor": {
+          "defense": 60
+        },
+        "boots": {
+          "speed": 8,
+          "health": 540,
+          "healthPct": 12,
+          "attack": 100,
+          "attackPct": 12,
+          "defense": 60,
+          "defensePct": 12
+        },
+        "necklace": {
+          "critChanceBp": 11,
+          "critDamageBp": 13,
+          "health": 540,
+          "healthPct": 12,
+          "attack": 100,
+          "attackPct": 12,
+          "defense": 60,
+          "defensePct": 12
+        },
+        "ring": {
+          "resistanceBp": 12,
+          "effectivenessBp": 12,
+          "health": 540,
+          "healthPct": 12,
+          "attack": 100,
+          "attackPct": 12,
+          "defense": 60,
+          "defensePct": 12
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "157.5",
+          "max": "202.50"
+        },
+        "healthPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attackPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "5"
+        },
+        "critChanceBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "critDamageBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "resistanceBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "effectivenessBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attack": {
+          "min": "33.18",
+          "max": "46.76"
+        },
+        "defense": {
+          "min": "28",
+          "max": "35.0"
+        },
+        "defensePct": {
+          "min": "4.00",
+          "max": "8.00"
+        }
+      },
+      "rollBand": "72-85",
+      "mappingEvidence": "ExistingProject"
+    },
+    {
+      "itemLevel": 90,
+      "supported": false,
+      "baseExperience": 400,
+      "sourceItems": {
+        "weapon": "ecw6w_u",
+        "helmet": "ecw6h_u",
+        "armor": "ecw6a_u",
+        "boots": "ecw6b_u",
+        "necklace": "ecw6n_u",
+        "ring": "ecw6r_u"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 105
+        },
+        "helmet": {
+          "health": 567
+        },
+        "armor": {
+          "defense": 62
+        },
+        "boots": {
+          "speed": 9,
+          "health": 567,
+          "healthPct": 13,
+          "attack": 105,
+          "attackPct": 13,
+          "defense": 62,
+          "defensePct": 13
+        },
+        "necklace": {
+          "critChanceBp": 12,
+          "critDamageBp": 14,
+          "health": 567,
+          "healthPct": 13,
+          "attack": 105,
+          "attackPct": 13,
+          "defense": 62,
+          "defensePct": 13
+        },
+        "ring": {
+          "resistanceBp": 13,
+          "effectivenessBp": 13,
+          "health": 567,
+          "healthPct": 13,
+          "attack": 105,
+          "attackPct": 13,
+          "defense": 62,
+          "defensePct": 13
+        }
+      },
+      "estimatedSubRanges": {
+        "health": {
+          "min": "157.5",
+          "max": "202.50"
+        },
+        "healthPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attackPct": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "speed": {
+          "min": "2",
+          "max": "5"
+        },
+        "critChanceBp": {
+          "min": "3.00",
+          "max": "5.00"
+        },
+        "critDamageBp": {
+          "min": "4.00",
+          "max": "7.00"
+        },
+        "resistanceBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "effectivenessBp": {
+          "min": "4.00",
+          "max": "8.00"
+        },
+        "attack": {
+          "min": "33.18",
+          "max": "46.76"
+        },
+        "defense": {
+          "min": "28",
+          "max": "35.0"
+        },
+        "defensePct": {
+          "min": "4.00",
+          "max": "8.00"
+        }
+      },
+      "rollBand": null,
+      "mappingEvidence": "ExistingProject"
+    }
+  ],
+  "rollBands": {
+    "58-71": {
+      "epic": {
+        "attack": [
+          [
+            28,
+            4889
+          ],
+          [
+            29,
+            8576
+          ],
+          [
+            30,
+            8576
+          ],
+          [
+            31,
+            8576
+          ],
+          [
+            32,
+            8576
+          ],
+          [
+            33,
+            8576
+          ],
+          [
+            34,
+            8576
+          ],
+          [
+            35,
+            8576
+          ],
+          [
+            36,
+            8576
+          ],
+          [
+            37,
+            8576
+          ],
+          [
+            38,
+            8576
+          ],
+          [
+            39,
+            8576
+          ],
+          [
+            40,
+            772
+          ]
+        ],
+        "defense": [
+          [
+            24,
+            16639
+          ],
+          [
+            25,
+            16639
+          ],
+          [
+            26,
+            16639
+          ],
+          [
+            27,
+            16639
+          ],
+          [
+            28,
+            16639
+          ],
+          [
+            29,
+            16639
+          ],
+          [
+            30,
+            166
+          ]
+        ],
+        "health": [
+          [
+            136,
+            1307
+          ],
+          [
+            137,
+            2563
+          ],
+          [
+            138,
+            2563
+          ],
+          [
+            139,
+            2563
+          ],
+          [
+            140,
+            2563
+          ],
+          [
+            141,
+            2563
+          ],
+          [
+            142,
+            2563
+          ],
+          [
+            143,
+            2563
+          ],
+          [
+            144,
+            2563
+          ],
+          [
+            145,
+            2563
+          ],
+          [
+            146,
+            2563
+          ],
+          [
+            147,
+            2563
+          ],
+          [
+            148,
+            2563
+          ],
+          [
+            149,
+            2563
+          ],
+          [
+            150,
+            2563
+          ],
+          [
+            151,
+            2563
+          ],
+          [
+            152,
+            2563
+          ],
+          [
+            153,
+            2563
+          ],
+          [
+            154,
+            2563
+          ],
+          [
+            155,
+            2563
+          ],
+          [
+            156,
+            2563
+          ],
+          [
+            157,
+            2563
+          ],
+          [
+            158,
+            2563
+          ],
+          [
+            159,
+            2563
+          ],
+          [
+            160,
+            2563
+          ],
+          [
+            161,
+            2563
+          ],
+          [
+            162,
+            2563
+          ],
+          [
+            163,
+            2563
+          ],
+          [
+            164,
+            2563
+          ],
+          [
+            165,
+            2563
+          ],
+          [
+            166,
+            2563
+          ],
+          [
+            167,
+            2563
+          ],
+          [
+            168,
+            2563
+          ],
+          [
+            169,
+            2563
+          ],
+          [
+            170,
+            2563
+          ],
+          [
+            171,
+            2563
+          ],
+          [
+            172,
+            2563
+          ],
+          [
+            173,
+            2563
+          ],
+          [
+            174,
+            2563
+          ],
+          [
+            175,
+            1307
+          ]
+        ],
+        "percent": [
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ],
+          [
+            7,
+            25000
+          ]
+        ],
+        "speed": [
+          [
+            2,
+            49751
+          ],
+          [
+            3,
+            49751
+          ],
+          [
+            4,
+            498
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            2,
+            33333
+          ],
+          [
+            3,
+            33333
+          ],
+          [
+            4,
+            33333
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            3,
+            25000
+          ],
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ]
+        ]
+      },
+      "heroic": {
+        "attack": [
+          [
+            27,
+            8955
+          ],
+          [
+            28,
+            9027
+          ],
+          [
+            29,
+            9027
+          ],
+          [
+            30,
+            9027
+          ],
+          [
+            31,
+            9027
+          ],
+          [
+            32,
+            9027
+          ],
+          [
+            33,
+            9027
+          ],
+          [
+            34,
+            9027
+          ],
+          [
+            35,
+            9027
+          ],
+          [
+            36,
+            9027
+          ],
+          [
+            37,
+            9027
+          ],
+          [
+            38,
+            776
+          ]
+        ],
+        "defense": [
+          [
+            22,
+            3671
+          ],
+          [
+            23,
+            17483
+          ],
+          [
+            24,
+            17483
+          ],
+          [
+            25,
+            17483
+          ],
+          [
+            26,
+            17483
+          ],
+          [
+            27,
+            17483
+          ],
+          [
+            28,
+            8916
+          ]
+        ],
+        "health": [
+          [
+            129,
+            904
+          ],
+          [
+            130,
+            2698
+          ],
+          [
+            131,
+            2698
+          ],
+          [
+            132,
+            2698
+          ],
+          [
+            133,
+            2698
+          ],
+          [
+            134,
+            2698
+          ],
+          [
+            135,
+            2698
+          ],
+          [
+            136,
+            2698
+          ],
+          [
+            137,
+            2698
+          ],
+          [
+            138,
+            2698
+          ],
+          [
+            139,
+            2698
+          ],
+          [
+            140,
+            2698
+          ],
+          [
+            141,
+            2698
+          ],
+          [
+            142,
+            2698
+          ],
+          [
+            143,
+            2698
+          ],
+          [
+            144,
+            2698
+          ],
+          [
+            145,
+            2698
+          ],
+          [
+            146,
+            2698
+          ],
+          [
+            147,
+            2698
+          ],
+          [
+            148,
+            2698
+          ],
+          [
+            149,
+            2698
+          ],
+          [
+            150,
+            2698
+          ],
+          [
+            151,
+            2698
+          ],
+          [
+            152,
+            2698
+          ],
+          [
+            153,
+            2698
+          ],
+          [
+            154,
+            2698
+          ],
+          [
+            155,
+            2698
+          ],
+          [
+            156,
+            2698
+          ],
+          [
+            157,
+            2698
+          ],
+          [
+            158,
+            2698
+          ],
+          [
+            159,
+            2698
+          ],
+          [
+            160,
+            2698
+          ],
+          [
+            161,
+            2698
+          ],
+          [
+            162,
+            2698
+          ],
+          [
+            163,
+            2698
+          ],
+          [
+            164,
+            2698
+          ],
+          [
+            165,
+            2698
+          ],
+          [
+            166,
+            1983
+          ]
+        ],
+        "percent": [
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ],
+          [
+            7,
+            25000
+          ]
+        ],
+        "speed": [
+          [
+            1,
+            5729
+          ],
+          [
+            2,
+            52083
+          ],
+          [
+            3,
+            42188
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            2,
+            33333
+          ],
+          [
+            3,
+            33333
+          ],
+          [
+            4,
+            33333
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            3,
+            25000
+          ],
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ]
+        ]
+      },
+      "rare": {
+        "attack": [
+          [
+            25,
+            3944
+          ],
+          [
+            26,
+            9527
+          ],
+          [
+            27,
+            9527
+          ],
+          [
+            28,
+            9527
+          ],
+          [
+            29,
+            9527
+          ],
+          [
+            30,
+            9527
+          ],
+          [
+            31,
+            9527
+          ],
+          [
+            32,
+            9527
+          ],
+          [
+            33,
+            9527
+          ],
+          [
+            34,
+            9527
+          ],
+          [
+            35,
+            9527
+          ],
+          [
+            36,
+            781
+          ]
+        ],
+        "defense": [
+          [
+            21,
+            7565
+          ],
+          [
+            22,
+            18450
+          ],
+          [
+            23,
+            18450
+          ],
+          [
+            24,
+            18450
+          ],
+          [
+            25,
+            18450
+          ],
+          [
+            26,
+            18450
+          ],
+          [
+            27,
+            185
+          ]
+        ],
+        "health": [
+          [
+            122,
+            456
+          ],
+          [
+            123,
+            2847
+          ],
+          [
+            124,
+            2847
+          ],
+          [
+            125,
+            2847
+          ],
+          [
+            126,
+            2847
+          ],
+          [
+            127,
+            2847
+          ],
+          [
+            128,
+            2847
+          ],
+          [
+            129,
+            2847
+          ],
+          [
+            130,
+            2847
+          ],
+          [
+            131,
+            2847
+          ],
+          [
+            132,
+            2847
+          ],
+          [
+            133,
+            2847
+          ],
+          [
+            134,
+            2847
+          ],
+          [
+            135,
+            2847
+          ],
+          [
+            136,
+            2847
+          ],
+          [
+            137,
+            2847
+          ],
+          [
+            138,
+            2847
+          ],
+          [
+            139,
+            2847
+          ],
+          [
+            140,
+            2847
+          ],
+          [
+            141,
+            2847
+          ],
+          [
+            142,
+            2847
+          ],
+          [
+            143,
+            2847
+          ],
+          [
+            144,
+            2847
+          ],
+          [
+            145,
+            2847
+          ],
+          [
+            146,
+            2847
+          ],
+          [
+            147,
+            2847
+          ],
+          [
+            148,
+            2847
+          ],
+          [
+            149,
+            2847
+          ],
+          [
+            150,
+            2847
+          ],
+          [
+            151,
+            2847
+          ],
+          [
+            152,
+            2847
+          ],
+          [
+            153,
+            2847
+          ],
+          [
+            154,
+            2847
+          ],
+          [
+            155,
+            2847
+          ],
+          [
+            156,
+            2847
+          ],
+          [
+            157,
+            2733
+          ]
+        ],
+        "percent": [
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ]
+        ],
+        "speed": [
+          [
+            1,
+            11538
+          ],
+          [
+            2,
+            54945
+          ],
+          [
+            3,
+            33516
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            2,
+            33333
+          ],
+          [
+            3,
+            33333
+          ],
+          [
+            4,
+            33333
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            3,
+            25000
+          ],
+          [
+            4,
+            25000
+          ],
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ]
+        ]
+      }
+    },
+    "72-85": {
+      "epic": {
+        "attack": [
+          [
+            33,
+            6103
+          ],
+          [
+            34,
+            7353
+          ],
+          [
+            35,
+            7353
+          ],
+          [
+            36,
+            7353
+          ],
+          [
+            37,
+            7353
+          ],
+          [
+            38,
+            7353
+          ],
+          [
+            39,
+            7353
+          ],
+          [
+            40,
+            7353
+          ],
+          [
+            41,
+            7353
+          ],
+          [
+            42,
+            7353
+          ],
+          [
+            43,
+            7353
+          ],
+          [
+            44,
+            7353
+          ],
+          [
+            45,
+            7353
+          ],
+          [
+            46,
+            5662
+          ]
+        ],
+        "defense": [
+          [
+            28,
+            14265
+          ],
+          [
+            29,
+            14265
+          ],
+          [
+            30,
+            14265
+          ],
+          [
+            31,
+            14265
+          ],
+          [
+            32,
+            14265
+          ],
+          [
+            33,
+            14265
+          ],
+          [
+            34,
+            14265
+          ],
+          [
+            35,
+            143
+          ]
+        ],
+        "health": [
+          [
+            157,
+            1133
+          ],
+          [
+            158,
+            2221
+          ],
+          [
+            159,
+            2221
+          ],
+          [
+            160,
+            2221
+          ],
+          [
+            161,
+            2221
+          ],
+          [
+            162,
+            2221
+          ],
+          [
+            163,
+            2221
+          ],
+          [
+            164,
+            2221
+          ],
+          [
+            165,
+            2221
+          ],
+          [
+            166,
+            2221
+          ],
+          [
+            167,
+            2221
+          ],
+          [
+            168,
+            2221
+          ],
+          [
+            169,
+            2221
+          ],
+          [
+            170,
+            2221
+          ],
+          [
+            171,
+            2221
+          ],
+          [
+            172,
+            2221
+          ],
+          [
+            173,
+            2221
+          ],
+          [
+            174,
+            2221
+          ],
+          [
+            175,
+            2221
+          ],
+          [
+            176,
+            2221
+          ],
+          [
+            177,
+            2221
+          ],
+          [
+            178,
+            2221
+          ],
+          [
+            179,
+            2221
+          ],
+          [
+            180,
+            2221
+          ],
+          [
+            181,
+            2221
+          ],
+          [
+            182,
+            2221
+          ],
+          [
+            183,
+            2221
+          ],
+          [
+            184,
+            2221
+          ],
+          [
+            185,
+            2221
+          ],
+          [
+            186,
+            2221
+          ],
+          [
+            187,
+            2221
+          ],
+          [
+            188,
+            2221
+          ],
+          [
+            189,
+            2221
+          ],
+          [
+            190,
+            2221
+          ],
+          [
+            191,
+            2221
+          ],
+          [
+            192,
+            2221
+          ],
+          [
+            193,
+            2221
+          ],
+          [
+            194,
+            2221
+          ],
+          [
+            195,
+            2221
+          ],
+          [
+            196,
+            2221
+          ],
+          [
+            197,
+            2221
+          ],
+          [
+            198,
+            2221
+          ],
+          [
+            199,
+            2221
+          ],
+          [
+            200,
+            2221
+          ],
+          [
+            201,
+            2221
+          ],
+          [
+            202,
+            1133
+          ]
+        ],
+        "percent": [
+          [
+            4,
+            20000
+          ],
+          [
+            5,
+            20000
+          ],
+          [
+            6,
+            20000
+          ],
+          [
+            7,
+            20000
+          ],
+          [
+            8,
+            20000
+          ]
+        ],
+        "speed": [
+          [
+            2,
+            33223
+          ],
+          [
+            3,
+            33223
+          ],
+          [
+            4,
+            33223
+          ],
+          [
+            5,
+            332
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            3,
+            33333
+          ],
+          [
+            4,
+            33333
+          ],
+          [
+            5,
+            33333
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ],
+          [
+            7,
+            25000
+          ]
+        ]
+      },
+      "heroic": {
+        "attack": [
+          [
+            31,
+            3718
+          ],
+          [
+            32,
+            7746
+          ],
+          [
+            33,
+            7746
+          ],
+          [
+            34,
+            7746
+          ],
+          [
+            35,
+            7746
+          ],
+          [
+            36,
+            7746
+          ],
+          [
+            37,
+            7746
+          ],
+          [
+            38,
+            7746
+          ],
+          [
+            39,
+            7746
+          ],
+          [
+            40,
+            7746
+          ],
+          [
+            41,
+            7746
+          ],
+          [
+            42,
+            7746
+          ],
+          [
+            43,
+            7746
+          ],
+          [
+            44,
+            3331
+          ]
+        ],
+        "defense": [
+          [
+            26,
+            6147
+          ],
+          [
+            27,
+            14993
+          ],
+          [
+            28,
+            14993
+          ],
+          [
+            29,
+            14993
+          ],
+          [
+            30,
+            14993
+          ],
+          [
+            31,
+            14993
+          ],
+          [
+            32,
+            14993
+          ],
+          [
+            33,
+            3898
+          ]
+        ],
+        "health": [
+          [
+            149,
+            889
+          ],
+          [
+            150,
+            2339
+          ],
+          [
+            151,
+            2339
+          ],
+          [
+            152,
+            2339
+          ],
+          [
+            153,
+            2339
+          ],
+          [
+            154,
+            2339
+          ],
+          [
+            155,
+            2339
+          ],
+          [
+            156,
+            2339
+          ],
+          [
+            157,
+            2339
+          ],
+          [
+            158,
+            2339
+          ],
+          [
+            159,
+            2339
+          ],
+          [
+            160,
+            2339
+          ],
+          [
+            161,
+            2339
+          ],
+          [
+            162,
+            2339
+          ],
+          [
+            163,
+            2339
+          ],
+          [
+            164,
+            2339
+          ],
+          [
+            165,
+            2339
+          ],
+          [
+            166,
+            2339
+          ],
+          [
+            167,
+            2339
+          ],
+          [
+            168,
+            2339
+          ],
+          [
+            169,
+            2339
+          ],
+          [
+            170,
+            2339
+          ],
+          [
+            171,
+            2339
+          ],
+          [
+            172,
+            2339
+          ],
+          [
+            173,
+            2339
+          ],
+          [
+            174,
+            2339
+          ],
+          [
+            175,
+            2339
+          ],
+          [
+            176,
+            2339
+          ],
+          [
+            177,
+            2339
+          ],
+          [
+            178,
+            2339
+          ],
+          [
+            179,
+            2339
+          ],
+          [
+            180,
+            2339
+          ],
+          [
+            181,
+            2339
+          ],
+          [
+            182,
+            2339
+          ],
+          [
+            183,
+            2339
+          ],
+          [
+            184,
+            2339
+          ],
+          [
+            185,
+            2339
+          ],
+          [
+            186,
+            2339
+          ],
+          [
+            187,
+            2339
+          ],
+          [
+            188,
+            2339
+          ],
+          [
+            189,
+            2339
+          ],
+          [
+            190,
+            2339
+          ],
+          [
+            191,
+            2339
+          ],
+          [
+            192,
+            889
+          ]
+        ],
+        "percent": [
+          [
+            4,
+            20000
+          ],
+          [
+            5,
+            20000
+          ],
+          [
+            6,
+            20000
+          ],
+          [
+            7,
+            20000
+          ],
+          [
+            8,
+            20000
+          ]
+        ],
+        "speed": [
+          [
+            1,
+            3833
+          ],
+          [
+            2,
+            34843
+          ],
+          [
+            3,
+            34843
+          ],
+          [
+            4,
+            26481
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            3,
+            33333
+          ],
+          [
+            4,
+            33333
+          ],
+          [
+            5,
+            33333
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ],
+          [
+            7,
+            25000
+          ]
+        ]
+      },
+      "rare": {
+        "attack": [
+          [
+            29,
+            1145
+          ],
+          [
+            30,
+            8177
+          ],
+          [
+            31,
+            8177
+          ],
+          [
+            32,
+            8177
+          ],
+          [
+            33,
+            8177
+          ],
+          [
+            34,
+            8177
+          ],
+          [
+            35,
+            8177
+          ],
+          [
+            36,
+            8177
+          ],
+          [
+            37,
+            8177
+          ],
+          [
+            38,
+            8177
+          ],
+          [
+            39,
+            8177
+          ],
+          [
+            40,
+            8177
+          ],
+          [
+            41,
+            8177
+          ],
+          [
+            42,
+            736
+          ]
+        ],
+        "defense": [
+          [
+            25,
+            12816
+          ],
+          [
+            26,
+            15823
+          ],
+          [
+            27,
+            15823
+          ],
+          [
+            28,
+            15823
+          ],
+          [
+            29,
+            15823
+          ],
+          [
+            30,
+            15823
+          ],
+          [
+            31,
+            8070
+          ]
+        ],
+        "health": [
+          [
+            141,
+            642
+          ],
+          [
+            142,
+            2468
+          ],
+          [
+            143,
+            2468
+          ],
+          [
+            144,
+            2468
+          ],
+          [
+            145,
+            2468
+          ],
+          [
+            146,
+            2468
+          ],
+          [
+            147,
+            2468
+          ],
+          [
+            148,
+            2468
+          ],
+          [
+            149,
+            2468
+          ],
+          [
+            150,
+            2468
+          ],
+          [
+            151,
+            2468
+          ],
+          [
+            152,
+            2468
+          ],
+          [
+            153,
+            2468
+          ],
+          [
+            154,
+            2468
+          ],
+          [
+            155,
+            2468
+          ],
+          [
+            156,
+            2468
+          ],
+          [
+            157,
+            2468
+          ],
+          [
+            158,
+            2468
+          ],
+          [
+            159,
+            2468
+          ],
+          [
+            160,
+            2468
+          ],
+          [
+            161,
+            2468
+          ],
+          [
+            162,
+            2468
+          ],
+          [
+            163,
+            2468
+          ],
+          [
+            164,
+            2468
+          ],
+          [
+            165,
+            2468
+          ],
+          [
+            166,
+            2468
+          ],
+          [
+            167,
+            2468
+          ],
+          [
+            168,
+            2468
+          ],
+          [
+            169,
+            2468
+          ],
+          [
+            170,
+            2468
+          ],
+          [
+            171,
+            2468
+          ],
+          [
+            172,
+            2468
+          ],
+          [
+            173,
+            2468
+          ],
+          [
+            174,
+            2468
+          ],
+          [
+            175,
+            2468
+          ],
+          [
+            176,
+            2468
+          ],
+          [
+            177,
+            2468
+          ],
+          [
+            178,
+            2468
+          ],
+          [
+            179,
+            2468
+          ],
+          [
+            180,
+            2468
+          ],
+          [
+            181,
+            2468
+          ],
+          [
+            182,
+            642
+          ]
+        ],
+        "percent": [
+          [
+            4,
+            20000
+          ],
+          [
+            4,
+            20000
+          ],
+          [
+            5,
+            20000
+          ],
+          [
+            6,
+            20000
+          ],
+          [
+            7,
+            20000
+          ]
+        ],
+        "speed": [
+          [
+            1,
+            7721
+          ],
+          [
+            2,
+            36765
+          ],
+          [
+            3,
+            36765
+          ],
+          [
+            4,
+            18750
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            3,
+            33333
+          ],
+          [
+            4,
+            33333
+          ],
+          [
+            5,
+            33333
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            3,
+            25000
+          ],
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ]
+        ]
+      }
+    }
+  },
+  "materials": [
+    {
+      "id": "ma_est1w",
+      "slots": [
+        "weapon"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2w",
+      "slots": [
+        "weapon"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4w",
+      "slots": [
+        "weapon"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6w",
+      "slots": [
+        "weapon"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1h",
+      "slots": [
+        "helmet"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2h",
+      "slots": [
+        "helmet"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4h",
+      "slots": [
+        "helmet"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6h",
+      "slots": [
+        "helmet"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1a",
+      "slots": [
+        "armor"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2a",
+      "slots": [
+        "armor"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4a",
+      "slots": [
+        "armor"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6a",
+      "slots": [
+        "armor"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1b",
+      "slots": [
+        "boots"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2b",
+      "slots": [
+        "boots"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4b",
+      "slots": [
+        "boots"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6b",
+      "slots": [
+        "boots"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1r",
+      "slots": [
+        "ring"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2r",
+      "slots": [
+        "ring"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4r",
+      "slots": [
+        "ring"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6r",
+      "slots": [
+        "ring"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1n",
+      "slots": [
+        "necklace"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2n",
+      "slots": [
+        "necklace"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4n",
+      "slots": [
+        "necklace"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6n",
+      "slots": [
+        "necklace"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1e",
+      "slots": [
+        "weapon",
+        "helmet",
+        "armor",
+        "boots"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2e",
+      "slots": [
+        "weapon",
+        "helmet",
+        "armor",
+        "boots"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4e",
+      "slots": [
+        "weapon",
+        "helmet",
+        "armor",
+        "boots"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6e",
+      "slots": [
+        "weapon",
+        "helmet",
+        "armor",
+        "boots"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    },
+    {
+      "id": "ma_est1j",
+      "slots": [
+        "necklace",
+        "ring"
+      ],
+      "experience": 100,
+      "goldPerUnit": 1600
+    },
+    {
+      "id": "ma_est2j",
+      "slots": [
+        "necklace",
+        "ring"
+      ],
+      "experience": 1500,
+      "goldPerUnit": 14400
+    },
+    {
+      "id": "ma_est4j",
+      "slots": [
+        "necklace",
+        "ring"
+      ],
+      "experience": 4500,
+      "goldPerUnit": 43200
+    },
+    {
+      "id": "ma_est6j",
+      "slots": [
+        "necklace",
+        "ring"
+      ],
+      "experience": 13500,
+      "goldPerUnit": 129600
+    }
+  ],
+  "allowedSets": [
+    "speed",
+    "critical"
+  ],
+  "mainKindWeights": {
+    "attack": 1,
+    "health": 1,
+    "defense": 1,
+    "speed": 1,
+    "attackPct": 1,
+    "healthPct": 1,
+    "defensePct": 1,
+    "critChanceBp": 1,
+    "critDamageBp": 1,
+    "effectivenessBp": 1,
+    "resistanceBp": 1
+  },
+  "successes": [
+    {
+      "tier": "normal",
+      "probabilityBp": 8900,
+      "multiplierBp": 10000
+    },
+    {
+      "tier": "good",
+      "probabilityBp": 1000,
+      "multiplierBp": 15000
+    },
+    {
+      "tier": "great",
+      "probabilityBp": 100,
+      "multiplierBp": 20000
+    }
+  ]
+}

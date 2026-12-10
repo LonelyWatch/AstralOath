@@ -1,5 +1,10 @@
 # AstralOath.Shared
 
+## 资源副本快照
+
+BattlePreviewFactory.CreateOwnedEncounter 沿既有纯C#内核建立玩家持有英雄对配置怪物的PvE战斗，接受原始阵位、成长和装备，拒绝把英雄伪造成怪物。当前客户端呈现的Slime定义与元素受显式白名单校验。BattleUnitSnapshot公开可空MonsterRank，BattlePresentationWire.Monster保留显式类型；旧快照缺失该信息时保持未知，不推断普通怪或伪造英雄行。该新增元数据不改原模式枚举值或结算规则；网络、数据库和Unity仍在共享层外。
+
+
 ## 内容完整校验
 
 `ContentUpdater` 仍在每次读取已安装发行时核对固定 RSA 签名、协议和 schema、路径与完整目录树、每个文件的长度和 SHA-256。Windows 的大文件摘要经系统 `bcrypt.dll` 的 SHA256 流式计算，避免 Unity Mono 的托管摘要成为启动瓶颈；其他平台保留 `IncrementalHash`。每个摘要调用单独拥有并释放算法及哈希句柄，每 64 KiB 检查取消，原生失败直接失败，不把未算完的数据当作可信文件。没有用修改时间、文件大小或上次通过记录跳过摘要。

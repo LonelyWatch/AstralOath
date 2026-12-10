@@ -1,5 +1,12 @@
 # FoundationDemo
 
+## 资源副本组合
+
+StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账号、库存、按需角色美术、搜索筛选和 BattleScene 组合。所有页面由 WindowCoordinator 管理，弹窗每次使用自己的 BindingScope。搜索框关闭后重新绑定输入，旧页面取消不会终止刚创建的新页。
+
+开战请求保留相同参数的请求ID到装载成功；奖励读取服务端只读收据。人物MVP通过冻结阵位映射库存身份，不能把 ally-N 当作库存GUID。战后先确认奖励，再在战场显示离开／再次／下一难度；旧场景卸载后才允许新开场。角色和物品以当前作用域持有，换页释放；副本列表只加载所需小头像，不预取全部大卡。数据、画面及未验边界见 Docs/Delivery/Dungeons.md。
+
+
 角色收集配置由各用途作者增量维护：HeroUiAuthor生成界面用途，BattleRosterBuild生成战斗索引与分包，CharacterLabAssets.SynchronizeCollectors补实验室地址。追加角色后核各组与当前目录一致，保留其他业务收集组，不能只替换整份旧collector。[维护入口](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
 
 登录预备持有 Home／Arena 的轻量元数据与 CharacterUiArt 字符串索引，具体窗口和行持有角色美术。头像提供器在登录内复用，战斗使用的图像单独交给 BattleOnlineLaunch，直到卸载完成。维护与 AOT 母包边界见[角色美术](../../../../Docs/Development/HeroArt.md)。

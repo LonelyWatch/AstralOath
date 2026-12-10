@@ -1,6 +1,7 @@
 {
   "name": "AstralOath.Client.Editor",
   "references": [
+    "AstralOath.Client.Dungeons",
     "AstralOath.Client.ChannelChat",
     "AstralOath.Client.PlayerProfile",
     "AstralOath.Client.Mail",

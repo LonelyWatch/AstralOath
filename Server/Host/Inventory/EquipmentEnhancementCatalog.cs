@@ -1,9 +1,13 @@
 namespace AstralOath.Server.Inventory;
 
+internal sealed record EquipmentQualityRule(string Grade, int InitialSubstats, int[] AddMilestones);
+
 internal static class EquipmentEnhancementCatalog
 {
     // Official STOVE probability notice 7902683: one mutually exclusive result per operation.
-    internal static EquipmentEnhancementRules Rules { get; } = new("equipment.enhancement.source-r4262.recorded-economy-v1",
+    internal static EquipmentEnhancementRules Rules { get; } = new(EquipmentEnhancementSource.RulesVersion,
         EquipmentEnhancementSource.Materials(), EquipmentEnhancementSource.Profiles(),
-    [new("normal", 8900, 10000), new("good", 1000, 15000), new("great", 100, 20000)]);
+        EquipmentEnhancementSource.Successes(), EquipmentEnhancementSource.EconomyScope);
+
+    internal static EquipmentQualityRule[] Qualities { get; } = EquipmentEnhancementSource.Qualities();
 }

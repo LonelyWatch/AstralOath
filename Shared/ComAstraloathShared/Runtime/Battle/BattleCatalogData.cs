@@ -187,18 +187,42 @@ namespace AstralOath.Shared.Battle
                 defenders.Select(hero => hero.HeroId).ToArray(), true, allies, defenders, allySlots, frenzy: frenzy, mode: mode);
         }
 
+        public static BattleMatch CreateOwnedEncounter(string battleId, ulong seed, BattleCatalogData data,
+            IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleUnit> enemies, IReadOnlyList<int> allySlots = null)
+        {
+            if (allies == null || allies.Count < 1 || allies.Count > BattleSlot.PositionsPerSide ||
+                allies.Any(hero => hero == null))
+                throw new ArgumentException("Select one to four owned heroes.", nameof(allies));
+            if (allySlots != null && (allySlots.Count != allies.Count ||
+                allySlots.Any(slot => slot < 1 || slot > BattleSlot.PositionsPerSide) ||
+                allySlots.Distinct().Count() != allies.Count))
+                throw new ArgumentException("Invalid ally formation positions.", nameof(allySlots));
+            var monsters = enemies?.ToArray();
+            if (monsters == null || monsters.Length < 1 || monsters.Length > BattleSlot.PositionsPerSide ||
+                monsters.Any(unit => unit == null || unit.Slot.Side != BattleSide.Enemy ||
+                    !(unit.Definition is MonsterDefinition) || unit.Definition.Id != "preview.slime" ||
+                    unit.Definition.NameKey != "battle.preview.slime" || unit.Form.Id != "preview" ||
+                    unit.Form.PresentationId != "slime" || unit.Form.SkillIds.Count != 1 ||
+                    unit.Form.SkillIds[0] != SlimeSkillId || unit.Form.HiddenSkillIds.Count != 0) ||
+                monsters.Select(unit => unit.Slot).Distinct().Count() != monsters.Length ||
+                monsters.Select(unit => unit.InstanceId).Distinct(StringComparer.Ordinal).Count() != monsters.Length)
+                throw new ArgumentException("Select one to four supported enemy monsters in unique positions.", nameof(enemies));
+            return CreateMatch(battleId, seed, data, allies.Select(hero => hero.HeroId).ToArray(), null,
+                false, allies, allySlots: allySlots, mode: BattleMode.Pve, encounterEnemies: monsters);
+        }
+
         private static BattleMatch CreateMatch(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel,
             IReadOnlyList<BattleOwnedHero> owned, IReadOnlyList<BattleOwnedHero> defenders = null, IReadOnlyList<int> allySlots = null,
-            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve)
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve, IReadOnlyList<BattleUnit> encounterEnemies = null)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (data.schemaVersion != 2) throw new ArgumentException("Unsupported battle catalog schema.", nameof(data));
             var heroes = data.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);
             var specialties = ReadSpecialties(data.specialties, heroes);
             var allies = allyHeroIds ?? DefaultHeroIds;
-            var enemies = enemyHeroIds ?? (owned != null ? DefaultHeroIds.Take(allies.Count).ToArray() :
-                (duel ? allies : null));
+            var enemies = encounterEnemies != null ? null : enemyHeroIds ??
+                (owned != null ? DefaultHeroIds.Take(allies.Count).ToArray() : (duel ? allies : null));
             ValidateRoster(allies, nameof(allyHeroIds));
             if (enemies != null) ValidateRoster(enemies, nameof(enemyHeroIds));
 
@@ -214,7 +238,8 @@ namespace AstralOath.Shared.Battle
                 int slot = allySlots?[index] ?? index + 1;
                 roster.Add(CreateHero(allies[index], BattleSide.Ally, "ally-", slot, owned?[index]));
             }
-            for (int index = 0; index < (enemies?.Count ?? allies.Count); index++)
+            if (encounterEnemies != null) roster.AddRange(encounterEnemies);
+            else for (int index = 0; index < (enemies?.Count ?? allies.Count); index++)
             {
                 int slot = index + 1;
                 var defender = defenders?[index];

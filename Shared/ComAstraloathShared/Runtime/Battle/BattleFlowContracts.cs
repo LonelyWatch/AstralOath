@@ -219,7 +219,7 @@ namespace AstralOath.Shared.Battle
         public int OpeningAttackBonus { get; }
         internal IReadOnlyCollection<string> TriggeredTurnEffects { get; }
         internal bool IsHero { get; }
-        internal MonsterRank? MonsterRank { get; }
+        public MonsterRank? MonsterRank { get; }
         internal ArtifactTemplate Artifact { get; }
         internal int ArtifactLevel { get; }
         internal IReadOnlyDictionary<ArtifactCounter, int> ArtifactCounters { get; }
@@ -467,6 +467,35 @@ namespace AstralOath.Shared.Battle
     // These factories never replace the state of a BattleMatch.
     public static class BattlePresentationWire
     {
+        public static BattleUnitSnapshot Monster(string instanceId, MonsterDefinition definition, int level, MonsterRank? rank,
+            BattleSlot slot, BattleStats stats, int health, int readiness, Dictionary<string, int> cooldowns,
+            BattleStatusSnapshot[] statuses, int injury, int openingAttackBonus, bool isExtinct = false,
+            bool lethalProtectionConsumed = false, BattleContribution contribution = default, BattleFrenzyStage frenzy = null)
+        {
+            if (definition == null || definition.Id != "preview.slime" || definition.NameKey != "battle.preview.slime" ||
+                definition.InitialForm.Id != "preview" || definition.InitialForm.PresentationId != "slime" ||
+                definition.InitialForm.SkillIds.Count != 1 || definition.InitialForm.SkillIds[0] != BattlePreviewFactory.SlimeSkillId ||
+                definition.InitialForm.HiddenSkillIds.Count != 0)
+                throw new ArgumentException("Unsupported monster presentation identity.", nameof(definition));
+            BattleUnitDefinition.RequireKey(instanceId, nameof(instanceId));
+            _ = slot.GetIndex();
+            if (level <= 0) throw new ArgumentOutOfRangeException(nameof(level));
+            if (stats == null) throw new ArgumentNullException(nameof(stats));
+            if (cooldowns == null) throw new ArgumentNullException(nameof(cooldowns));
+            if (statuses == null) throw new ArgumentNullException(nameof(statuses));
+            var timers = new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(cooldowns));
+            var effects = Array.AsReadOnly(statuses.ToArray());
+            if (rank.HasValue)
+                return new BattleUnitSnapshot(BattleUnit.CreateMonster(instanceId, definition, slot, level, rank.Value, stats),
+                    health, readiness, timers, effects, 0, injury, openingAttackBonus, Array.Empty<string>(), null,
+                    isExtinct, lethalProtectionConsumed, frenzy) { Contribution = contribution };
+            // Older presentation payloads omit rank. Preserve unknown rather than inventing Normal.
+            return new BattleUnitSnapshot(instanceId, definition.Id, definition.NameKey, level, definition.Element, slot,
+                definition.InitialForm, stats, health, readiness, timers, effects, null, 0, injury, openingAttackBonus,
+                0, false, Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed,
+                frenzy: frenzy) { Contribution = contribution };
+        }
+
         public static BattleUnitSnapshot Unit(string instanceId, BattleCatalogData.HeroRow hero, int level,
             BattleElement element, BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readiness,
             Dictionary<string, int> cooldowns, BattleStatusSnapshot[] statuses,

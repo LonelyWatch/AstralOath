@@ -148,9 +148,24 @@ internal sealed class RankEnergy
         string attemptId, int stage, bool first, CancellationToken ct)
     {
         var rules = await PlayerRank.Read(db, tx, ct);
+        return await AwardExperience(db, tx, player, "arena:" + attemptId,
+            rules.VictoryExperience(stage, first), rules, ct);
+    }
+
+    internal static async Task<RankUpReceipt?> AwardExperience(MySqlConnection db, MySqlTransaction tx, string player,
+        string source, long experience, CancellationToken ct)
+    {
+        if (experience < 0) throw new ArgumentOutOfRangeException(nameof(experience));
+        if (string.IsNullOrWhiteSpace(source) || source.Length > 96)
+            throw new ArgumentException("An experience award requires a bounded operation source.", nameof(source));
+        return await AwardExperience(db, tx, player, source, experience, await PlayerRank.Read(db, tx, ct), ct);
+    }
+
+    private static async Task<RankUpReceipt?> AwardExperience(MySqlConnection db, MySqlTransaction tx, string player,
+        string source, long gain, PlayerRank rules, CancellationToken ct)
+    {
         var energy = await Read(db, tx, player, rules, ct);
         int previous = rules.Level(energy.Experience);
-        long gain = rules.VictoryExperience(stage, first);
         long total = energy.Experience + Math.Min(long.MaxValue - energy.Experience, gain);
         using var write = Sql(db, tx, player, """
             INSERT INTO player_rank_progress (player_id,realm_id,experience) VALUES(@player,@realm,@total) AS earned
@@ -165,7 +180,7 @@ internal sealed class RankEnergy
         int room = Math.Max(0, energy.AbsoluteCap - energy.Balance);
         int credited = (int)Math.Min(grant, room);
         if (credited > 0)
-            await energy.PostSystemCredit(credited, "arena:" + attemptId, ct);
+            await energy.PostSystemCredit(credited, source, ct);
         energy.UpdateAnchor();
         await energy.SaveClock(ct);
         await OperationAudit.Record(db, tx, "account.rank_up", "arena_player", player, "account_rank",

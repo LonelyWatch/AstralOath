@@ -1,6 +1,8 @@
 {
   "name": "AstralOath.Client.EditMode",
   "references": [
+    "AstralOath.Client.Dungeons",
+    "AstralOath.Client.BattleScene",
     "AstralOath.Client.ChannelChat",
     "AstralOath.Client.Arena",
     "AstralOath.Client.PlayerProfile",

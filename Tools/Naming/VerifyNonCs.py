@@ -85,6 +85,7 @@ if unexpected:
 # The selected server configuration generator runs in its own full path scope.
 paths.configure_project(None)
 for relative in ("Tools/CharacterAssets/NamePaths.py", "Tools/Config/Generate-EquipmentEnhancement.py",
+                 "Tools/Config/EquipEnhance.py", "Config/Equipment/EnhanceRules.json",
                  "Config/NameMap.json", "Config/Tables/equipment_enhancement_profiles.csv",
                  "Config/Tables/equipment_enhancement_rolls.csv", "Config/Tables/equipment_enhancement_materials.csv"):
     copy_owned(relative)

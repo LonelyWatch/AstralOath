@@ -1,5 +1,12 @@
 # Home
 
+## 资源副本入口与预览舞台
+
+HomeWindowBinder／HomeMoreMenuBinder 的 OpenDungeons 委托由组合层提供，首页战斗按钮与抽屉共用该入口。HomeNavDisplay 对尚未重生的旧预制实例移除该项锁和灰字；生成器仍按 MainAvailable 生成，原预制 GUID 保持。
+
+HeroRosterPortrait 的实时舞台归 RawImage 所在的已加载 UI 场景，不能随当前 active 的旧战场卸载。多人物预览由调用方分配隔离的位置并按作用域回收，继续复用同一骨骼与离屏显示设施。
+
+
 追加英雄前先从 `Tools/HeroGrowth/ImportHeroImprints.py` 同步刻印，再按当前战斗目录生成Home轻量名册与满树资料。页面继续通过CharacterUiArt按ID取得所显示用途，不在HomeHeroArt重新引用全体图片或模型。[目录生成与所有权](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
 
 HomeHeroArt 仅提供文字、成长与共用装饰元数据。窗口注入 CharacterUiArt，HeroArtImages 为可见行取得图片，HeroRosterPortrait 为当前立绘取得骨骼；换项、滚出和关闭先清显示再释放。索引、导入及强更边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。

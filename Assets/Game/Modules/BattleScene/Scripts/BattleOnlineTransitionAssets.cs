@@ -13,6 +13,16 @@ namespace AstralOath.Client.BattleScene
     public sealed class BattleOnlineTransitionAssets : ScriptableObject
     {
         public const string Address = "battle/online-transition";
+        public void PlayResultSound(GameObject root,bool victory,BindingScope owner)
+        {
+            if(!root)throw new ArgumentNullException(nameof(root));
+            var clip=victory?resultVictory:resultDefeat;
+            if(!clip){Debug.LogWarning("Battle result audio is unavailable.");return;}
+            var source=root.GetComponent<AudioSource>();
+            if(!source)source=root.AddComponent<AudioSource>();
+            source.playOnAwake=false;source.spatialBlend=0;
+            ScopedUiAudio.For(owner).Play(source,clip);
+        }
         [SerializeField] internal BattleHudPreview.SpineEffect[] skeletons;
         [SerializeField] internal AudioClip doorClose, doorOpen, soulBurnRelease;
         [SerializeField] internal TextAsset closeCfx, openCfx, ignitionCfx;

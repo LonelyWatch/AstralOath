@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "sourceDirectory": "SevenEpicRaw/img",
+  "targetDirectory": "Res/Textures/Cards",
+  "images": [
+    {
+      "name": "ArmoryCard",
+      "file": "_dungeon_menu_armory.png",
+      "sha256": "89fad7ef3e7671afe8f3e9b7ac4777849b17a72e5a55192a3a74b369f3bf8d23"
+    },
+    {
+      "name": "StoneCard",
+      "file": "_dungeon_menu_constel.png",
+      "sha256": "64a7366a5f47f608baed78bbc72174b3ecb34e1ce3e871c98bdbdf57fcf075fd"
+    },
+    {
+      "name": "GoldCard",
+      "file": "_dungeon_menu_guerilla.png",
+      "sha256": "b62a5c7e1d44c46d7738f7961f974bd8cd9d99f1e42abb401c0ca45ba9c48cb4"
+    },
+    {
+      "name": "PenguinCard",
+      "file": "_dungeon_menu_topaz.png",
+      "sha256": "da1f8872b6ce810698ab57771e8c9eb46f3780751c7b552d331127663d773881"
+    },
+    {
+      "name": "FlowerCard",
+      "file": "_dungeon_menu_elementals.png",
+      "sha256": "93191525ff34726ea8fffe391da1b7bf6510ee147e39392005cecf74272f6e05"
+    },
+    {
+      "name": "StageNormal",
+      "file": "dungeon_select_btn.png",
+      "sha256": "de28e161b3ac4cfe3079965c59eae83d9e113f809f07f97475a9697571c99ac4"
+    },
+    {
+      "name": "StagePressed",
+      "file": "dungeon_select_btn_p.png",
+      "sha256": "69fafec6b2a6d9b2d9a0610c87ed70c7b34200de8cce898b604a1ee89a4e09e2"
+    }
+  ],
+  "boundary": "Five project category mappings use selected original portrait artwork. Background uses the existing starfield; original taxonomy and full Altar scene are not reproduced.",
+  "materialsSource": {
+    "origin": "SevenEpicRaw/db/item_material.db",
+    "sha256": "f5ee36f0bdcb6d269681ac8bda279bf6e81e0a95e88bbae2a87e51d94145ed0a",
+    "boundary": "Selected material grades and icon identities only. Gold reuses its project currency sprite and has no inferred material quality. No ma_est8 identities are invented."
+  },
+  "materialIcons": [
+    {
+      "id": "ma_m8011",
+      "grade": 1,
+      "sourceIcon": "icon_ma_m8011",
+      "guid": "9501595dc06940769a6c0cd4d7e2c2a0"
+    },
+    {
+      "id": "ma_m8021",
+      "grade": 2,
+      "sourceIcon": "icon_ma_m8021",
+      "guid": "2c578cc7cd794cb9919a964b32c2fba9"
+    },
+    {
+      "id": "ma_m8031",
+      "grade": 3,
+      "sourceIcon": "icon_ma_m8031",
+      "guid": "98bbbdad044048e09fc3ceb6fd11b8dd"
+    },
+    {
+      "id": "ma_elemental_1",
+      "grade": 2,
+      "sourceIcon": "ma_elemental_1",
+      "guid": "aa5cec0ede994352baad72965a37850b"
+    },
+    {
+      "id": "ma_elemental_2",
+      "grade": 3,
+      "sourceIcon": "ma_elemental_2",
+      "guid": "62f1bf15f4bb452b8f1253ee1833c58f"
+    },
+    {
+      "id": "ma_elemental_3",
+      "grade": 4,
+      "sourceIcon": "ma_elemental_3",
+      "guid": "314fde2f00634c0db6f66322e5625af5"
+    },
+    {
+      "id": "ma_est2e",
+      "grade": 2,
+      "sourceIcon": "icon_eq_stone_equip_1",
+      "guid": "e2471ce2df6c5b5596e1318fe882073b"
+    },
+    {
+      "id": "ma_est4e",
+      "grade": 4,
+      "sourceIcon": "icon_eq_stone_equip_2",
+      "guid": "e3fefabae2a85e4c8bdae2eee217717a"
+    },
+    {
+      "id": "ma_est6e",
+      "grade": 5,
+      "sourceIcon": "icon_eq_stone_equip_3",
+      "guid": "e0c8c79fe62e5a8d966859fda2444fdf"
+    },
+    {
+      "id": "ma_est2j",
+      "grade": 2,
+      "sourceIcon": "icon_eq_stone_acce_1",
+      "guid": "b9c857e9460b5309a813d39275543485"
+    },
+    {
+      "id": "ma_est4j",
+      "grade": 4,
+      "sourceIcon": "icon_eq_stone_acce_2",
+      "guid": "dc173b413ed85ae2b7e9af45179aedf9"
+    },
+    {
+      "id": "ma_est6j",
+      "grade": 5,
+      "sourceIcon": "icon_eq_stone_acce_3",
+      "guid": "de81915fc2a1545ea5e69e18e96ffd0d"
+    },
+    {
+      "id": "gold",
+      "grade": 0,
+      "sourceIcon": "token_gold",
+      "guid": "59b51610d5f05f3bbdeeebbf7078d667"
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # AstralOath.Server
 
+## 资源副本
+
+账号会话下的 `/api/dungeons` 提供七类各七档、敌情、独立编队、开场、命令、只读结果与放弃。数值入口为 Config/Dungeons；区服当前配置在数据库内读取，开场后按冻结记录恢复，不能以改表修改历史战斗。装备按 Config/Equipment 的原表／明确推算规则生成。存储、接口及迁移说明见 Host/Dungeons/README.md。源码交付与现用服务部署分开，本轮不自动改玩家库或切换服务。
+
+
 ## 2026-12-05 兑换与公开观战的合并核验
 
 CommerceCatalog统一钱包/一般/天空石目录的revision；兑换收据以完整意图指纹幂等保存，扣款、限购、库存和操作审计同事务。迁移044新增收据并保留超过自然上限的旗帜；友情旗帜的不同入口共享每日额度。现金目录仅展示，服务端拒绝cash命令。
@@ -66,7 +71,7 @@ R57 增加迁移 035–037。035 仅调整默认企鹅和花的背包排序，�
 
 独立复审后新增四项回归，最终当前源码完整645/645通过、0跳过（`server-review-final.trx`，Mail46项）。`review-red.trx`先实际复现跨账号outbox乱序漏发、大写GUID已读未保存、资源摘要缺独立revision三项失败；修后`review-green.trx`三项通过，另验证205活跃owner分三批100/100/5全部收到。新Release候选SHA-256为`ECC7FF4BADBEF6F6B85D28E637F5E044755420E489727C1CCA56DF97C97F614A`，隔离`.6`PID41392；`qa-review-fixtures.json`记录新Host真实GM同邮箱版本资源变化、金币/天空石、规范ID持久已读、领奖与218ms版本事件。启动脚本改用仅继承NUL/日志句柄的隐藏原生进程，`start-return-green.json`实际capture调用1.703秒退出0；旧阻塞证据保留，不抹去历史失败。以上仅后端候选服，不代表客户端已分发。
 
-复验示例（私密连接仅从忽略目录读取，勿输出）：先初始化 `Tools/ProjectEnvironment.ps1`，设置 `ASTRALOATH_MYSQL_TEST` 为独立连接，再用 `.tools/dotnet/dotnet.exe test Server/Tests -p:TargetPlatformSdkPath=D:/UnityProjects/AstralOath/.tools -p:TargetPlatformDisplayName=Windows --logger "trx;LogFileName=server-full-final.trx" --results-directory .artifacts/mail-system-review/server`。SDK7.0探测会尝试读取受限C盘目录，因此本机显式给出D盘SDK探测目录；NuGet漏洞源离线警告不代表依赖升级，锁定包仍实际还原/编译。
+复验示例（私密连接仅从忽略目录读取，勿输出）：在仓库根先初始化 `Tools/ProjectEnvironment.ps1`，设置 `ASTRALOATH_MYSQL_TEST` 为独立连接，再用 `.tools/dotnet/dotnet.exe test Server/Tests -p:TargetPlatformSdkPath="$((Resolve-Path -LiteralPath .tools).Path)" -p:TargetPlatformDisplayName=Windows --logger "trx;LogFileName=server-full-final.trx" --results-directory .artifacts/mail-system-review/server`。SDK7.0探测会尝试读取受限C盘目录，因此Windows示例显式给出所属工程的SDK探测目录；NuGet漏洞源离线警告不代表依赖升级，锁定包仍实际还原/编译。
 
 2026-11-26：迁移016为独立副属性行新增nullable `enhancement_count`。新生成初始掷值不计次数，既有词条每次实际强化+1，新解锁为0；GM合法配方保存Rolls-1，计数随数值同事务提交及幂等重放。响应新增`enhancementCountKnown`，已知才输出`enhancementCount`，不根据属性值反推旧GM次数。旧+0可确认0；旧+N只有完整唯一且无未来事件的历史才恢复，否则未知。迁移重入通过，迁移专用连接允许脚本变量，业务连接不变。完整服务端599项、独立候选服API的计数/强化/幂等/同类GM余额重读通过。[本轮细节及数据库状态](../Docs/Delivery/EquipmentFollowup.md)
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Skeletons;
+using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -191,6 +192,23 @@ namespace AstralOath.Client.BattleScene
 
         internal void UseModel(BattleSkillPresentationAsset model, string skinName, string label) =>
             UseBattleModel(model, skinName, label, null);
+
+        internal void UseMonsterSkin(BattleElement element)
+        {
+            string selected=element switch
+            {
+                BattleElement.Fire=>"fire",BattleElement.Ice=>"ice",BattleElement.Wind=>"wind",BattleElement.Dark=>"dark",
+                _=>throw new ArgumentOutOfRangeException(nameof(element))
+            };
+            if(!skeleton||!atlas||!page||SourceAssetKey.Of(skeleton)!="slime.spine"||!string.IsNullOrEmpty(heroId))
+                throw new InvalidOperationException("The authored actor is not the supported Slime source.");
+            resolvedHeroId="preview.slime";
+            if(skin==selected)return;
+            bool loaded=player!=null;
+            if(loaded)ReleasePlayer();
+            skin=selected;
+            if(loaded)InitializePlayer();
+        }
 
         internal void UseBattleModel(BattleSkillPresentationAsset model, string skinName, string label, string definitionId,
             SharedSource prepared = null)

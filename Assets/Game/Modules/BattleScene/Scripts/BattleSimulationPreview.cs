@@ -30,6 +30,7 @@ namespace AstralOath.Client.BattleScene
         private BindingScope frenzyScope;
         private readonly BattleOnlineHud onlineHud;
         private readonly BattleOpponentSoulRail opponentSouls;
+        private CanvasGroup dungeonInputGate;
         private bool entering;
         private bool onlineInputSuspended;
         private string rejectedActionMessage;
@@ -222,7 +223,7 @@ namespace AstralOath.Client.BattleScene
 
             banner = CreateText(hud.transform, text, "Battle State", new Vector2(0.5f, 1),
                 new Vector2(0, -46), new Vector2(720, 40), 24);
-            if (online != null)
+            if (online != null && online.HasOnlineHeader)
             {
                 onlineHud = new BattleOnlineHud(hud, online.Players, onlineCopy, sprites, onlineAssets, skillAssets,
                     showDecisionClock: !online.IsReplay);
@@ -285,6 +286,12 @@ namespace AstralOath.Client.BattleScene
                 });
             }
             Refresh();
+            if(online?.Mode==OnlineBattleMode.Dungeon)
+            {
+                dungeonInputGate=hud.gameObject.AddComponent<CanvasGroup>();
+                BattleOnlineLaunch.BindDungeon(Snapshot.BattleId,(RectTransform)hud.GetComponentInParent<Canvas>().transform,
+                    blocked=>{if(dungeonInputGate){dungeonInputGate.interactable=!blocked;dungeonInputGate.blocksRaycasts=!blocked;}});
+            }
             if (!entering) ShowOpeningEffectWords();
             if (measureEntry)
             {
@@ -386,7 +393,7 @@ namespace AstralOath.Client.BattleScene
             actionFeedback.Clear(Snapshot.LastEventSequence);
             onlineHud?.ClearFeedback();
             onlineHud?.FinishSoulBurn();
-            opponentSouls.Restore(Snapshot.EnemySoul);
+            opponentSouls?.Restore(Snapshot.EnemySoul);
             soulGauge.ClearFlights();
             foreach(var state in Snapshot.Units)
                 views[state.InstanceId].RestoreReplayState(state.IsAlive);
@@ -802,7 +809,7 @@ namespace AstralOath.Client.BattleScene
             {
                 actionFeedback.Clear(Snapshot.LastEventSequence);
                 onlineHud?.ClearFeedback();
-                opponentSouls.Restore(Snapshot.EnemySoul);
+                opponentSouls?.Restore(Snapshot.EnemySoul);
                 soulGauge.ClearFlights();
                 foreach (var view in views.Values) view.ClearTransientFeedback();
                 Refresh();
@@ -817,7 +824,7 @@ namespace AstralOath.Client.BattleScene
                 if (cost != null && cost.Amount < previous.GetSoul(side))
                 {
                     if (side == BattleSide.Ally) soulGauge.Show(cost.Amount, animateConsumption: true);
-                    else opponentSouls.Show(cost.Amount, animateGain: false);
+                    else opponentSouls?.Show(cost.Amount, animateGain: false);
                 }
             }
             foreach (var item in update.Events) playback.Enqueue(item);
@@ -1541,6 +1548,11 @@ namespace AstralOath.Client.BattleScene
 
         private void ShowOnlineResult()
         {
+            if(online?.PresentationMode==OnlineBattleMode.Dungeon)
+            {
+                if(online.Mode==OnlineBattleMode.Dungeon)BattleOnlineLaunch.NotifyDungeonFinished(Snapshot,Busy||entering);
+                return;
+            }
             if(online==null||online.Mode==OnlineBattleMode.ArtifactTrial||Snapshot.Outcome==BattleOutcome.InProgress)return;
             if(online.IsSpectator||online.Mode==OnlineBattleMode.MockArena&&Snapshot.Outcome==BattleOutcome.AllyVictory)
                 mockResultPanel??=new MockResultBinder(hud.transform,onlineAssets,onlineCopy,Snapshot,online.Players,binder.PauseBattle);
@@ -1557,6 +1569,8 @@ namespace AstralOath.Client.BattleScene
 
         public void Dispose()
         {
+            if(online?.Mode==OnlineBattleMode.Dungeon)BattleOnlineLaunch.ClearDungeon(Snapshot.BattleId);
+            if(dungeonInputGate)UnityEngine.Object.Destroy(dungeonInputGate);
             RestoreMockResultHud();
             CloseInspection();
             inspection?.Dispose();

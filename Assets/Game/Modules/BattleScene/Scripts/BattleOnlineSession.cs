@@ -18,7 +18,7 @@ using UnityEngine;
 
 namespace AstralOath.Client.BattleScene
 {
-    internal enum OnlineBattleMode { MockArena, Tower, ArtifactTrial, Replay, Spectator }
+    internal enum OnlineBattleMode { MockArena, Tower, ArtifactTrial, Replay, Spectator, Dungeon }
 
     internal sealed class BattleOnlineSession : IDisposable
     {
@@ -67,7 +67,8 @@ namespace AstralOath.Client.BattleScene
         internal BattleTurnClockView Clock { get; private set; }
         internal double ClockElapsed => Math.Max(0d, Time.realtimeSinceStartupAsDouble - clockSampleTime);
         internal OnlineBattleMode Mode { get; }
-        internal OnlineBattleMode PresentationMode=>IsReplay?(replay.Data.IsTower?OnlineBattleMode.Tower:OnlineBattleMode.MockArena):IsSpectator?OnlineBattleMode.MockArena:Mode;
+        internal OnlineBattleMode PresentationMode=>IsReplay?(replay.Data.IsDungeon?OnlineBattleMode.Dungeon:replay.Data.IsTower?OnlineBattleMode.Tower:OnlineBattleMode.MockArena):IsSpectator?OnlineBattleMode.MockArena:Mode;
+        internal bool HasOnlineHeader=>PresentationMode!=OnlineBattleMode.Dungeon;
         internal bool CanSubmit => !IsReplay && !IsSpectator && Healthy && !Terminated && !Submitting && openingActions == null && Snapshot?.Outcome == BattleOutcome.InProgress &&
             Snapshot.GetUnit(Snapshot.CurrentActorId)?.Slot.Side == BattleSide.Ally;
 
@@ -90,6 +91,7 @@ namespace AstralOath.Client.BattleScene
             {
                 OnlineBattleMode.MockArena => "/api/arena/rooms/" + room + "/battle",
                 OnlineBattleMode.Tower => "/api/arena/tower/battles/" + room,
+                OnlineBattleMode.Dungeon => "/api/dungeons/battles/" + room,
                 OnlineBattleMode.ArtifactTrial => "/api/battle-preview/rooms/" + room,
                 OnlineBattleMode.Replay => "/readonly-replay",
                 _ => throw new ArgumentOutOfRangeException(nameof(mode))
@@ -171,7 +173,7 @@ namespace AstralOath.Client.BattleScene
                 return;
             }
             var update = Decode(response, null, 0, false);
-            if (Mode == OnlineBattleMode.Tower && !update.Reset && response.Payload["openingSnapshot"] is JObject initial)
+            if ((Mode == OnlineBattleMode.Tower || Mode == OnlineBattleMode.Dungeon) && !update.Reset && response.Payload["openingSnapshot"] is JObject initial)
             {
                 var opening = ReadSnapshot(initial);
                 if (opening.Outcome != BattleOutcome.InProgress || opening.LastCommandSequence != 0 ||
@@ -355,7 +357,7 @@ namespace AstralOath.Client.BattleScene
                         throw new PresentationPendingException();
                     if ((string)conflict?["code"] is "battle_content_mismatch" or "battle_changed" or "battle_presentation_changed")
                         throw new InvalidDataException("The battle version changed.");
-                    if ((string)conflict?["code"] == "battle_not_started")
+                    if ((string)conflict?["code"] is "battle_not_started" or "dungeon_abandoned")
                         throw new InvalidDataException("The battle was cancelled or the seated player's lease expired.");
                 }
                 if (response.StatusCode == HttpStatusCode.ServiceUnavailable && json.Contains("battle_presentation_unavailable"))
@@ -406,6 +408,8 @@ namespace AstralOath.Client.BattleScene
                 ((Mode == OnlineBattleMode.MockArena || IsSpectator) && rows.Count != 8))
                 throw new InvalidDataException("Invalid battle formation size.");
             var frenzyToken = state["frenzy"];
+            if(PresentationMode==OnlineBattleMode.Dungeon && (mode!=BattleMode.Pve || frenzyToken!=null && frenzyToken.Type!=JTokenType.Null))
+                throw new InvalidDataException("A dungeon snapshot must retain its PvE rules.");
             if (frenzyToken != null && frenzyToken.Type != JTokenType.Null && frenzyToken.Type != JTokenType.Object)
                 throw new InvalidDataException("Invalid battle frenzy shape.");
             var frenzy = ReadFrenzy(frenzyToken as JObject);
@@ -462,24 +466,36 @@ namespace AstralOath.Client.BattleScene
 
         private BattleUnitSnapshot ReadUnit(JObject row,BattleFrenzyStage frenzy=null)
         {
-            if (!heroes.TryGetValue((string)row["definitionId"], out var hero))
-                throw new InvalidDataException("Battle service selected a hero absent from the client catalog.");
+            bool monster=!heroes.TryGetValue((string)row["definitionId"], out var hero);
+            if(monster && (PresentationMode!=OnlineBattleMode.Dungeon || (string)row["definitionId"]!="preview.slime" ||
+                (string)row["nameKey"]!="battle.preview.slime"))
+                throw new InvalidDataException("Battle service selected an unknown combatant.");
             var slot = row["slot"];
             var form = row["form"];
             var totals = row["contribution"];
             var contribution = totals == null ? default : new BattleContribution((long)totals["damage"], (long)totals["damageTaken"],
                 (long)totals["healing"], (int)totals["kills"], (int)totals["debuffs"], (int)totals["buffs"],
                 (int)totals["revives"], (int)totals["firstTurn"]);
-            return BattlePresentationWire.Unit((string)row["instanceId"], hero, (int)row["level"],
-                ReadEnum<BattleElement>(row["element"]),
-                new BattleSlot(Side(ReadEnum<BattleSide>(slot["side"])), (int)slot["position"]),
-                new BattleUnitForm((string)form["id"], (string)form["presentationId"], form["skillIds"].Values<string>()),
-                new BattleStats((int)row["stats"]["attack"], (int)row["stats"]["maxHealth"],
+            var element=ReadEnum<BattleElement>(row["element"]);
+            var position=new BattleSlot(Side(ReadEnum<BattleSide>(slot["side"])),(int)slot["position"]);
+            var body=new BattleUnitForm((string)form["id"],(string)form["presentationId"],form["skillIds"].Values<string>());
+            var stats=new BattleStats((int)row["stats"]["attack"], (int)row["stats"]["maxHealth"],
                     (int)row["stats"]["defense"], (int)row["stats"]["speed"], (int)row["stats"]["critChanceBp"],
-                    (int)row["stats"]["critDamageBp"], (int)row["stats"]["effectivenessBp"], (int)row["stats"]["effectResistanceBp"]),
+                    (int)row["stats"]["critDamageBp"], (int)row["stats"]["effectivenessBp"], (int)row["stats"]["effectResistanceBp"]);
+            var cooldowns=((JObject)row["cooldowns"]).Properties().ToDictionary(item=>item.Name,item=>(int)item.Value,StringComparer.Ordinal);
+            var statuses=((JArray)row["statuses"]).OfType<JObject>().Select(ReadStatus).ToArray();
+            if(monster)
+            {
+                if(position.Side!=BattleSide.Enemy || element==BattleElement.Light || row["resource"]!=null && row["resource"].Type!=JTokenType.Null)
+                    throw new InvalidDataException("Invalid dungeon monster state.");
+                return BattlePresentationWire.Monster((string)row["instanceId"],new MonsterDefinition((string)row["definitionId"],
+                    (string)row["nameKey"],element,body),(int)row["level"],ReadOptional<MonsterRank>(row["monsterRank"]),position,stats,
+                    (int)row["currentHealth"],(int)row["readinessBp"],cooldowns,statuses,(int)row["injuryAmount"],(int)row["openingAttackBonus"],
+                    (bool?)row["isExtinct"]??false,(bool?)row["lethalProtectionConsumed"]??false,contribution,frenzy);
+            }
+            return BattlePresentationWire.Unit((string)row["instanceId"],hero,(int)row["level"],element,position,body,stats,
                 (int)row["currentHealth"], (int)row["readinessBp"],
-                ((JObject)row["cooldowns"]).Properties().ToDictionary(item => item.Name, item => (int)item.Value, StringComparer.Ordinal),
-                ((JArray)row["statuses"]).OfType<JObject>().Select(ReadStatus).ToArray(), (int?)(row["resource"] as JObject)?["amount"] ?? 0,
+                cooldowns,statuses,(int?)(row["resource"] as JObject)?["amount"] ?? 0,
                 (int)row["injuryAmount"], (int)row["openingAttackBonus"], (bool?)row["isExtinct"] ?? false,
                 (bool?)row["lethalProtectionConsumed"] ?? false, contribution, frenzy);
         }

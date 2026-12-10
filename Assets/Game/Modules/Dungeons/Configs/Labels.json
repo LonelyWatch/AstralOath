@@ -1,0 +1,260 @@
+{
+  "rows": [
+    {
+      "key": "dungeon.title",
+      "text": "副本"
+    },
+    {
+      "key": "dungeon.category.equipment",
+      "text": "装备副本"
+    },
+    {
+      "key": "dungeon.category.stone",
+      "text": "强化石副本"
+    },
+    {
+      "key": "dungeon.category.gold",
+      "text": "金币副本"
+    },
+    {
+      "key": "dungeon.category.penguin",
+      "text": "企鹅副本"
+    },
+    {
+      "key": "dungeon.category.spirit_flower",
+      "text": "花副本"
+    },
+    {
+      "key": "dungeon.type.equipment",
+      "text": "武器与防具"
+    },
+    {
+      "key": "dungeon.type.accessory",
+      "text": "项链与戒指"
+    },
+    {
+      "key": "dungeon.type.equipment_stone",
+      "text": "装备强化石"
+    },
+    {
+      "key": "dungeon.type.accessory_stone",
+      "text": "饰品强化石"
+    },
+    {
+      "key": "dungeon.type.gold",
+      "text": "金币"
+    },
+    {
+      "key": "dungeon.type.penguin",
+      "text": "企鹅"
+    },
+    {
+      "key": "dungeon.type.spirit_flower",
+      "text": "精灵之花"
+    },
+    {
+      "key": "dungeon.loading",
+      "text": "正在加载数据…"
+    },
+    {
+      "key": "dungeon.network",
+      "text": "连接失败，请重试"
+    },
+    {
+      "key": "dungeon.timeout",
+      "text": "请求超时，请重试"
+    },
+    {
+      "key": "dungeon.energy",
+      "text": "消耗体力 {0}"
+    },
+    {
+      "key": "dungeon.rankGate",
+      "text": "账号等级 {0} 解锁"
+    },
+    {
+      "key": "dungeon.unavailable",
+      "text": "当前不可挑战"
+    },
+    {
+      "key": "dungeon.equipmentPending",
+      "text": "装备规则准备中"
+    },
+    {
+      "key": "dungeon.squads",
+      "text": "副本队伍"
+    },
+    {
+      "key": "dungeon.enemies",
+      "text": "敌人信息"
+    },
+    {
+      "key": "dungeon.rewards",
+      "text": "可获得奖励"
+    },
+    {
+      "key": "dungeon.editTeam",
+      "text": "编辑队伍"
+    },
+    {
+      "key": "dungeon.stageInfo",
+      "text": "关卡信息"
+    },
+    {
+      "key": "dungeon.start",
+      "text": "开始战斗"
+    },
+    {
+      "key": "dungeon.emptySlot",
+      "text": "选择英雄"
+    },
+    {
+      "key": "dungeon.level",
+      "text": "Lv.{0}"
+    },
+    {
+      "key": "dungeon.power",
+      "text": "队伍战力  {0}"
+    },
+    {
+      "key": "dungeon.duplicate",
+      "text": "同名英雄不能重复编入队伍"
+    },
+    {
+      "key": "dungeon.artUnavailable",
+      "text": "角色显示暂不可用"
+    },
+    {
+      "key": "dungeon.confirm",
+      "text": "确认"
+    },
+    {
+      "key": "dungeon.statistics",
+      "text": "战斗统计"
+    },
+    {
+      "key": "dungeon.victory",
+      "text": "战斗胜利"
+    },
+    {
+      "key": "dungeon.result",
+      "text": "战斗结果"
+    },
+    {
+      "key": "dungeon.rank",
+      "text": "账号等级 {0}"
+    },
+    {
+      "key": "dungeon.accountExp",
+      "text": "账号经验 +{0}"
+    },
+    {
+      "key": "dungeon.heroExp",
+      "text": "经验 +{0}"
+    },
+    {
+      "key": "dungeon.leave",
+      "text": "离开"
+    },
+    {
+      "key": "dungeon.repeat",
+      "text": "再次挑战"
+    },
+    {
+      "key": "dungeon.next",
+      "text": "下一难度"
+    },
+    {
+      "key": "dungeon.energyBonus",
+      "text": "体力 +{0}"
+    },
+    {
+      "key": "dungeon.item.kind",
+      "text": "副本奖励"
+    },
+    {
+      "key": "dungeon.item.description",
+      "text": "副本通关获得的物品。"
+    },
+    {
+      "key": "dungeon.item.quantity",
+      "text": "数量 {0}"
+    },
+    {
+      "key": "dungeon.item.gold",
+      "text": "金币"
+    },
+    {
+      "key": "dungeon.item.ma_m8011",
+      "text": "初级企鹅"
+    },
+    {
+      "key": "dungeon.item.ma_m8021",
+      "text": "中级企鹅"
+    },
+    {
+      "key": "dungeon.item.ma_m8031",
+      "text": "高级企鹅"
+    },
+    {
+      "key": "dungeon.item.ma_elemental_1",
+      "text": "精灵之花"
+    },
+    {
+      "key": "dungeon.item.ma_elemental_2",
+      "text": "盛开的精灵之花"
+    },
+    {
+      "key": "dungeon.item.ma_elemental_3",
+      "text": "闪耀的精灵之花"
+    },
+    {
+      "key": "dungeon.item.ma_est2e",
+      "text": "下级装备强化石"
+    },
+    {
+      "key": "dungeon.item.ma_est4e",
+      "text": "上级装备强化石"
+    },
+    {
+      "key": "dungeon.item.ma_est6e",
+      "text": "传说装备强化石"
+    },
+    {
+      "key": "dungeon.item.ma_est2j",
+      "text": "下级饰品强化石"
+    },
+    {
+      "key": "dungeon.item.ma_est4j",
+      "text": "上级饰品强化石"
+    },
+    {
+      "key": "dungeon.item.ma_est6j",
+      "text": "传说饰品强化石"
+    },
+    {
+      "key": "dungeon.search",
+      "text": "搜索"
+    },
+    {
+      "key": "dungeon.filter",
+      "text": "筛选"
+    },
+    {
+      "key": "dungeon.enemy.slime",
+      "text": "史莱姆"
+    },
+    {
+      "key": "dungeon.powerLabel",
+      "text": "队伍战斗力"
+    },
+    {
+      "key": "dungeon.mvp",
+      "text": "MVP"
+    },
+    {
+      "key": "dungeon.received",
+      "text": "获得的道具"
+    }
+  ]
+}

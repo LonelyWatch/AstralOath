@@ -23918,6 +23918,51 @@ MonoBehaviour:
         FilterRuleName: HeroUiFilter
         AssetTags: 
         UserData: 
+    - GroupName: Dungeons
+      GroupDesc: 
+      AssetTags: 
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/Prefab/DungeonMenu.prefab
+        CollectorGUID: 699b0f021de89954d919edc0e8ffc986
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab
+        CollectorGUID: 7b656e527376dc64c9efe949fc096994
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReward.prefab
+        CollectorGUID: 8a654aeea7eb97342a51cd73a210ddfb
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/DungeonArt.asset
+        CollectorGUID: cc8c7b8d13c90d64fb5691c906aa799d
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Configs/Labels.json
+        CollectorGUID: d0a0a8bd32614b9a9086a901db69ec1c
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
   - PackageName: CharacterLab
     PackageDesc: 
     EnableAddressable: 1

@@ -1,0 +1,251 @@
+"""Behavioral regression: editable tuning, semantic contracts and shared budget."""
+import copy
+import contextlib
+import io
+import json
+import unittest
+from unittest.mock import patch
+
+from Validate import ROOT, CATALOG, main as validate_main, read_json, validate
+from Simulate import available_stages, enhancement_budget, rank_progress
+
+
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.catalog = read_json(CATALOG)
+
+    def invalid(self, mutate):
+        mutate(self.catalog)
+        self.assertTrue(validate(self.catalog), "Invalid catalog must be rejected")
+
+    def test_source_accepts_exactly_seven_by_seven(self):
+        self.assertEqual([], validate(self.catalog))
+        self.assertEqual(7, len(self.catalog["types"]))
+        self.assertEqual(49, len(self.catalog["stages"]))
+
+    def test_unknown_schema_rejected(self):
+        self.invalid(lambda c: c.update(schema=2))
+
+    def test_typo_field_rejected(self):
+        self.invalid(lambda c: c["stages"][0].update(energyCosts=8))
+
+    def test_missing_difficulty_rejected(self):
+        self.invalid(lambda c: c["stages"].pop())
+
+    def test_duplicate_stage_rejected(self):
+        self.invalid(lambda c: c["stages"].__setitem__(1, copy.deepcopy(c["stages"][0])))
+
+    def test_unknown_type_rejected(self):
+        self.invalid(lambda c: c["stages"][0].update(typeId="unknown"))
+
+    def test_rank_gate_and_difficulty_must_match(self):
+        self.invalid(lambda c: c["stages"][1].update(unlockRank=20))
+
+    def test_boolean_not_accepted_as_integer(self):
+        self.invalid(lambda c: c["stages"][0].update(energyCost=True))
+
+    def test_boolean_rank_gate_rejected(self):
+        self.invalid(lambda c: c["unlocks"].__setitem__(0,True))
+
+    def test_non_object_cli_returns_structured_failure(self):
+        real_read = read_json
+        def read_candidate(path):
+            return [] if path == CATALOG else real_read(path)
+        output=io.StringIO()
+        with patch("sys.argv",["Validate.py"]), patch("Validate.read_json",side_effect=read_candidate), contextlib.redirect_stdout(output):
+            self.assertEqual(1, validate_main())
+        self.assertFalse(json.loads(output.getvalue())["valid"])
+
+    def test_relative_cli_catalog_is_resolved_from_the_project_root(self):
+        output = io.StringIO()
+        with patch("sys.argv", ["Validate.py", "--catalog", "Config/Dungeons/Catalog.json"]), contextlib.redirect_stdout(output):
+            self.assertEqual(0, validate_main())
+        self.assertTrue(json.loads(output.getvalue())["valid"])
+
+    def test_reward_quantity_positive(self):
+        self.invalid(lambda c: c["stages"][-1]["fixedRewards"][0].update(quantity=0))
+
+    def test_unknown_material_rejected(self):
+        self.invalid(lambda c: c["stages"][-1]["fixedRewards"][0].update(id="ma_guess"))
+
+    def test_other_family_material_rejected(self):
+        self.invalid(lambda c: c["stages"][14]["fixedRewards"][0].update(id="ma_est2j"))
+
+    def test_potion_and_other_unallocated_rewards_rejected(self):
+        for ident in ["ma_awakenjump_1", "rune", "catalyst", "mola"]:
+            with self.subTest(id=ident):
+                catalog = copy.deepcopy(self.catalog)
+                catalog["rewardIdentities"].append({"id":ident,"family":"spirit_flower","tier":1})
+                catalog["stages"][-1]["fixedRewards"].append({"id":ident,"quantity":1})
+                self.assertTrue(validate(catalog))
+
+    def test_operator_can_rebalance_probabilities_without_rewriting_a_source_pin(self):
+        self.catalog["equipmentDropTables"][0]["rows"][0]["probabilityBp"] += 1
+        self.catalog["equipmentDropTables"][0]["rows"][1]["probabilityBp"] -= 1
+        self.assertEqual([], validate(self.catalog))
+
+    def test_operator_can_change_cost_without_renaming_the_stage(self):
+        stage = self.catalog["stages"][0]
+        stage["energyCost"] = 9
+        self.assertEqual("equipment_1", stage["id"])
+        self.assertEqual([], validate(self.catalog))
+
+    def test_operator_can_change_gates_without_renaming_stages_or_drop_tables(self):
+        self.catalog["unlocks"] = [1, 8, 18, 28, 38, 48, 58]
+        for stage in self.catalog["stages"]:
+            stage["unlockRank"] = self.catalog["unlocks"][stage["difficulty"] - 1]
+        self.assertEqual("equipment_10", self.catalog["stages"][1]["id"])
+        self.assertEqual([], validate(self.catalog))
+
+    def test_non_increasing_gates_rejected(self):
+        self.invalid(lambda c: c["unlocks"].__setitem__(1, 1))
+
+    def test_each_type_requires_each_difficulty_once(self):
+        self.invalid(lambda c: c["stages"][1].update(difficulty=1, unlockRank=1))
+
+    def test_known_enemy_formation_can_be_enabled(self):
+        self.catalog["stages"][0]["enemyRef"] = "difficulty_1"
+        self.assertEqual([], validate(self.catalog))
+
+    def test_unknown_enemy_formation_rejected(self):
+        self.invalid(lambda c: c["stages"][0].update(enemyRef="guessed_formation"))
+
+    def test_enemy_reference_cannot_be_an_external_path(self):
+        self.invalid(lambda c: c["stages"][0].update(enemyRef="../Enemies.json"))
+
+    def test_probability_sum_is_exact(self):
+        self.invalid(lambda c: c["equipmentDropTables"][0]["rows"][0].update(probabilityBp=3619))
+
+    def test_unknown_slot_rejected(self):
+        self.invalid(lambda c: c["types"][0]["equipmentSelection"]["slots"][0].update(id="ring"))
+
+    def test_unknown_set_rejected(self):
+        self.invalid(lambda c: c["types"][0]["equipmentSelection"]["sets"][0].update(id="unsupported"))
+
+    def test_slot_weights_sum_rejected(self):
+        self.invalid(lambda c: c["types"][0]["equipmentSelection"]["slots"][0].update(weightBp=2499))
+
+    def test_source_path_escape_rejected(self):
+        self.invalid(lambda c: c["references"].update(rankExperience="../Outside.json"))
+
+    def test_historical_source_pin_drift_is_not_a_runtime_tuning_lock(self):
+        self.catalog["provenance"]["sourcePins"][0]["sha256"] = "0" * 64
+        self.assertEqual([], validate(self.catalog))
+
+    def test_explicit_source_audit_still_rejects_historical_pin_drift(self):
+        self.catalog["provenance"]["sourcePins"][0]["sha256"] = "0" * 64
+        self.assertTrue(validate(self.catalog, verify_sources=True))
+
+    def test_explicit_source_audit_detects_rebalanced_original_distribution(self):
+        self.catalog["equipmentDropTables"][0]["rows"][0]["probabilityBp"] += 1
+        self.catalog["equipmentDropTables"][0]["rows"][1]["probabilityBp"] -= 1
+        self.assertTrue(validate(self.catalog, verify_sources=True))
+
+    def test_ascii_identifier_rejected(self):
+        self.invalid(lambda c: c["types"][0].update(id="装备"))
+
+    def test_each_type_may_tune_its_own_experience(self):
+        self.catalog["stages"][7]["accountExperience"] = 1401
+        self.assertEqual([], validate(self.catalog))
+
+    def test_each_type_may_tune_its_own_increasing_gate(self):
+        self.catalog["stages"][1]["unlockRank"] = 8
+        self.assertEqual([], validate(self.catalog))
+
+    def test_simulation_numeric_parameters_are_tunable_not_runtime_contract_constants(self):
+        self.catalog["accountModel"].update(initialEnergy=160, recoverSeconds=120, daySeconds=43200)
+        self.assertEqual([], validate(self.catalog))
+
+
+class SimulationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = read_json(CATALOG)
+
+    def test_real_24h_half_refund_target_ranks(self):
+        result = rank_progress(self.catalog)
+        self.assertEqual([27,36,41,45], [s["rank"] for s in result["snapshots"]])
+
+    def test_finite_duration_and_no_future_recovery(self):
+        result = rank_progress(self.catalog, battle_seconds=60)
+        self.assertEqual([27,35,40,44], [s["rank"] for s in result["snapshots"]])
+        self.assertEqual(315, result["snapshots"][0]["naturalReceived"])
+
+    def test_changed_cost_never_spends_unavailable_energy_at_any_duration(self):
+        catalog = copy.deepcopy(self.catalog)
+        for stage in catalog["stages"]:
+            stage["energyCost"] = 9
+        for seconds in [0, 30, 60]:
+            with self.subTest(seconds=seconds):
+                result = rank_progress(catalog, days=1, battle_seconds=seconds)
+                self.assertGreaterEqual(result["snapshots"][0]["energyCarry"], 0)
+
+    def test_unreachable_first_gate_reports_no_runs_instead_of_crashing(self):
+        catalog = copy.deepcopy(self.catalog)
+        for stage in catalog["stages"]:
+            stage["unlockRank"] += 1
+        result = rank_progress(catalog, days=1)
+        self.assertEqual(0, result["snapshots"][0]["runsStarted"])
+
+    def test_cost_above_natural_cap_never_starts_a_battle_or_creates_debt(self):
+        catalog = copy.deepcopy(self.catalog)
+        for stage in catalog["stages"]:
+            stage["energyCost"] = 1000000
+        for seconds in [0, 30, 60]:
+            with self.subTest(seconds=seconds):
+                day = rank_progress(catalog, days=1, battle_seconds=seconds)["snapshots"][0]
+                self.assertEqual(0, day["runsStarted"])
+                self.assertEqual(0, day["energySpent"])
+                self.assertEqual(150, day["energyCarry"])
+
+    def test_budget_uses_actual_day_recovery_and_reports_unspent_energy(self):
+        catalog = copy.deepcopy(self.catalog)
+        catalog["accountModel"]["recoverSeconds"] = 120
+        next(s for s in catalog["stages"] if s["typeId"] == "gold" and s["difficulty"] == 7)["energyCost"] = 9
+        result = enhancement_budget(catalog)
+        self.assertEqual(720, result.get("energyBudget"))
+        self.assertEqual(69, result["goldRuns"])
+        self.assertEqual(3, result["energyCarry"])
+
+    def test_unaffordable_stone_target_is_not_reported_as_actual_overspending(self):
+        catalog = copy.deepcopy(self.catalog)
+        for stage in catalog["stages"]:
+            if stage["typeId"].endswith("_stone"):
+                stage["energyCost"] = 100
+        result = enhancement_budget(catalog)
+        self.assertFalse(result["sufficient"])
+        self.assertLessEqual(result["energy"], result.get("energyBudget", -1))
+        self.assertGreater(result.get("targetStoneEnergy", 0), result.get("energyBudget", 0))
+
+    def test_refund_and_carry_energy_ledger(self):
+        result = rank_progress(self.catalog)
+        self.assertEqual(86400, result.get("daySeconds"))
+        self.assertEqual("1/2", result.get("refundFraction"))
+        self.assertTrue(result["snapshots"])
+        for day in result["snapshots"]:
+            self.assertEqual(150+day["naturalReceived"]+day["rankRefundReceived"]-day["energySpent"], day["energyCarry"])
+
+    def test_old_difficulty_remains_available(self):
+        self.assertEqual(["gold_1","gold_10","gold_20"], [s["id"] for s in available_stages(self.catalog,27,"gold")])
+
+    def test_combined_360_budget_cross_family_two_85_epic(self):
+        result = enhancement_budget(self.catalog)
+        self.assertEqual(360, result.get("energy"))
+        self.assertEqual(12, result.get("stoneRuns"))
+        self.assertEqual(33, result.get("goldRuns"))
+        self.assertEqual(1584000, result.get("goldProduced"))
+        self.assertEqual(1584000, result.get("goldConsumed"))
+        self.assertEqual(15000, result.get("unfedStoneExperience"))
+        self.assertEqual([82032,82032], result.get("requiredExperience"))
+        self.assertEqual([82500,82500], result.get("fedExperience"))
+
+    def test_budget_does_not_ignore_gold_shortfall(self):
+        catalog = copy.deepcopy(self.catalog)
+        next(s for s in catalog["stages"] if s["id"]=="gold_60")["fixedRewards"][0]["quantity"] = 47000
+        result = enhancement_budget(catalog)
+        self.assertFalse(result.get("sufficient", True))
+        self.assertEqual(33000, result.get("goldShortfall"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

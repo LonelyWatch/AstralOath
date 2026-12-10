@@ -1,0 +1,314 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using AstralOath.Shared.Battle;
+using MySqlConnector;
+using Xunit;
+
+[Collection("Dungeon configuration")]
+public sealed class DungeonHttpTests
+{
+    private const string Api="/api/dungeons";
+    private const string Realm="undying-memory";
+
+    [MySqlFact]
+    public async Task EquipmentDropsAreFrozenAtStartAndAwardedOnceAfterVictory()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+        var first=await SocialFixture.Post(client,Api+"/stages/equipment_1/start",request);
+        string id=first.GetProperty("roomId").GetString()!;
+        string frozen=await f.Text("SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id",("@id",id));
+        var loot=JsonDocument.Parse(frozen).RootElement.GetProperty("equipment");Assert.Single(loot.EnumerateArray());
+        var gear=loot[0];Assert.Equal(0,gear.GetProperty("enhanceLevel").GetInt32());
+        Assert.Contains(gear.GetProperty("slot").GetString(),new[]{"weapon","helmet","armor","boots"});
+        Assert.False(string.IsNullOrEmpty(gear.GetProperty("enhancementProfileId").GetString()));
+        var retry=await SocialFixture.Post(client,Api+"/stages/equipment_1/start",request);
+        Assert.Equal(id,retry.GetProperty("roomId").GetString());
+        Assert.Equal(frozen,await f.Text("SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id",("@id",id)));
+        await f.Execute("UPDATE dungeon_config SET catalog=JSON_OBJECT() WHERE realm_id=@realm");
+        var command=await Win(client,id,first.GetProperty("contentHash").GetString()!,first.GetProperty("opening").GetProperty("snapshot"));
+        await SocialFixture.Post(client,Api+"/battles/"+id+"/commands",command);
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND source_ref=@source",("@player",owner),("@source","dungeon:"+id)));
+        var result=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
+        Assert.Equal(gear.GetProperty("templateId").GetString(),result.GetProperty("rewards").GetProperty("equipment")[0].GetProperty("templateId").GetString());
+    }
+
+    [MySqlFact]
+    public async Task StageInspectionUsesCurrentServerConfigurationWithoutStartingOrCharging()
+    {
+        await using var f=await Fixture.Create();var (client,owner,_)=await f.Player();using var account=client;
+        long energy=await f.Balance(owner,"energy");
+        var page=await SocialFixture.Get(client,Api+"/stages/gold_1");
+        Assert.Equal("gold_1",page.GetProperty("stage").GetProperty("id").GetString());
+        var enemies=page.GetProperty("enemies");Assert.Equal(3,enemies.GetArrayLength());
+        Assert.All(enemies.EnumerateArray(),enemy=>
+        {
+            Assert.Equal("preview.slime",enemy.GetProperty("definitionId").GetString());
+            Assert.Equal("battle.preview.slime",enemy.GetProperty("nameKey").GetString());
+            Assert.Single(enemy.GetProperty("skillIds").EnumerateArray());
+        });
+        Assert.Equal(energy,await f.Balance(owner,"energy"));
+        Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync(Api+"/stages/missing_stage")).StatusCode);
+    }
+
+    [MySqlFact]
+    public async Task FrozenAttemptsSurviveDeletedOrMalformedCurrentConfigurationAcrossRestart()
+    {
+        foreach(bool delete in new[]{true,false})
+        {
+            await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+            var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+            var first=await SocialFixture.Post(client,Api+"/stages/gold_1/start",request);
+            var second=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+            string id=first.GetProperty("roomId").GetString()!,abandon=second.GetProperty("roomId").GetString()!;
+            long energy=await f.Balance(owner,"energy"),gold=await f.Balance(owner,"gold");
+            await f.Execute(delete?"DELETE FROM dungeon_config WHERE realm_id=@realm":"UPDATE dungeon_config SET catalog=JSON_OBJECT(),enemies=JSON_OBJECT(),revision=revision+1 WHERE realm_id=@realm");
+            await using var restarted=f.Social.Restart();using var returned=restarted.CreateBattleClient();
+            returned.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,(await returned.GetAsync(Api)).StatusCode);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable,(await returned.PostAsJsonAsync(Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes})).StatusCode);
+            Assert.Equal(energy,await f.Balance(owner,"energy"));
+            var retry=await SocialFixture.Post(returned,Api+"/stages/gold_1/start",request);
+            Assert.Equal(id,retry.GetProperty("roomId").GetString());
+            Assert.Equal(energy,await f.Balance(owner,"energy"));
+            Assert.False((await SocialFixture.Get(returned,Api+"/battles/"+id+"/result")).GetProperty("finished").GetBoolean());
+            var current=await SocialFixture.Get(returned,Api+"/battles/"+id);
+            await Win(returned,id,retry.GetProperty("contentHash").GetString()!,current.GetProperty("snapshot"));
+            var result=await SocialFixture.Get(returned,Api+"/battles/"+id+"/result");
+            Assert.Equal((int)BattleOutcome.AllyVictory,result.GetProperty("outcome").GetInt32());
+            Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+            Assert.Equal(HttpStatusCode.NoContent,(await returned.PostAsJsonAsync(Api+"/battles/"+abandon+"/abandon",new{})).StatusCode);
+            Assert.True((await SocialFixture.Get(returned,Api+"/battles/"+abandon+"/result")).GetProperty("abandoned").GetBoolean());
+            Assert.Equal(HttpStatusCode.Conflict,(await returned.GetAsync(Api+"/battles/"+abandon)).StatusCode);
+            Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        }
+    }
+
+    [MySqlFact]
+    public async Task ConcurrentStartAndTerminalRetriesDebitAndAwardExactlyOnce()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var before=await SocialFixture.Get(client,Api);long gold=await f.Balance(owner,"gold");
+        var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+        var attempts=await Task.WhenAll(Enumerable.Range(0,2).Select(_=>SocialFixture.Post(client,Api+"/stages/gold_1/start",request)));
+        string id=attempts[0].GetProperty("roomId").GetString()!;
+        Assert.All(attempts,a=>Assert.Equal(id,a.GetProperty("roomId").GetString()));
+        Assert.Equal(before.GetProperty("energy").GetInt64()-8,await f.Balance(owner,"energy"));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.start' AND subject_id=@id",("@id",id)));
+        var terminal=await Win(client,id,attempts[0].GetProperty("contentHash").GetString()!,attempts[0].GetProperty("opening").GetProperty("snapshot"));
+        await Task.WhenAll(Enumerable.Range(0,2).Select(_=>SocialFixture.Post(client,Api+"/battles/"+id+"/commands",terminal)));
+        Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
+        Assert.Equal(1400,await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner)));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM battle_record WHERE source_id=@id AND completed_at IS NOT NULL AND mode='dungeon'",("@id",id)));
+    }
+
+    [MySqlFact]
+    public async Task ChangedConfigurationAffectsNewAttemptButNeverAlreadyFrozenReward()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        long gold=await f.Balance(owner,"gold");
+        var first=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        var catalog=JsonNode.Parse(f.Catalog)!;
+        var stage=catalog["stages"]!.AsArray().Single(s=>s!["id"]!.GetValue<string>()=="gold_1")!;
+        stage["fixedRewards"]![0]!["quantity"]=12345;stage["accountExperience"]=1401;
+        await f.Execute("UPDATE dungeon_config SET catalog=@catalog,revision=revision+1 WHERE realm_id=@realm",("@catalog",catalog.ToJsonString()));
+        var second=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        foreach(var invite in new[]{first,second})await Win(client,invite.GetProperty("roomId").GetString()!,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot"));
+        Assert.Equal(gold+5000+12345,await f.Balance(owner,"gold"));
+        var firstResult=await SocialFixture.Get(client,Api+"/battles/"+first.GetProperty("roomId").GetString()+"/result");
+        Assert.Equal(5000,firstResult.GetProperty("rewards").GetProperty("materials")[0].GetProperty("quantity").GetInt32());
+        Assert.Equal(2801,await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner)));
+    }
+
+    [MySqlFact]
+    public async Task OwnerRealmIllegalCommandsAndAbandonNeverGrantRewards()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var (other,_,_)=await f.Player();using var stranger=other;long gold=await f.Balance(owner,"gold");
+        var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+        var invitation=await SocialFixture.Post(client,Api+"/stages/gold_1/start",request);
+        string id=invitation.GetProperty("roomId").GetString()!,path=Api+"/battles/"+id;
+        Assert.Equal(HttpStatusCode.Conflict,(await client.PostAsJsonAsync(Api+"/stages/penguin_1/start",request)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,(await other.GetAsync(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,(await other.GetAsync(path+"/result")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,(await other.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
+        await f.Execute("UPDATE dungeon_battle SET realm_id='foreign-test' WHERE id=@id",("@id",id));
+        Assert.Equal(HttpStatusCode.NotFound,(await client.GetAsync(path)).StatusCode);
+        await f.Execute("UPDATE dungeon_battle SET realm_id=@realm WHERE id=@id",("@id",id));
+        var command=Command(id,invitation.GetProperty("contentHash").GetString()!,invitation.GetProperty("opening").GetProperty("snapshot"));
+        command["skillId"]="not_owned_skill";
+        var rejected=await SocialFixture.Post(client,path+"/commands",command);
+        Assert.NotEqual((int)BattleCommandStatus.Accepted,rejected.GetProperty("status").GetInt32());
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id)));
+        Assert.Equal(HttpStatusCode.MethodNotAllowed,(await client.PostAsJsonAsync(path+"/result",new{won=true,quantity=999999})).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
+        Assert.Equal(gold,await f.Balance(owner,"gold"));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
+        Assert.True((await SocialFixture.Get(client,path+"/result")).GetProperty("abandoned").GetBoolean());
+    }
+
+    [MySqlFact]
+    public async Task TerminalRewardOverflowRollsBackCommandTapeOutcomeAndAuditThenRetriesOriginalInput()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        await f.Execute("INSERT INTO inventory_artifact_material(player_id,realm_id,material_id,balance) VALUES(@player,@realm,'gold',1000000000) ON DUPLICATE KEY UPDATE balance=1000000000",("@player",owner));
+        var invite=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invite.GetProperty("roomId").GetString()!,path=Api+"/battles/"+id;
+        var snapshot=invite.GetProperty("opening").GetProperty("snapshot");
+        JsonObject? failed=null;
+        for(int turn=0;turn<80;turn++)
+        {
+            var command=Command(id,invite.GetProperty("contentHash").GetString()!,snapshot);
+            long commands=await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id));
+            long frames=await f.Count("SELECT COUNT(*) FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.source_id=@id",("@id",id));
+            using var response=await client.PostAsJsonAsync(path+"/commands",command);
+            if(response.StatusCode==HttpStatusCode.Conflict)
+            {
+                Assert.Equal("resource_overflow",(await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());failed=command;
+                Assert.Equal(commands,await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id)));
+                Assert.Equal(frames,await f.Count("SELECT COUNT(*) FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.source_id=@id",("@id",id)));
+                Assert.Equal(0,await f.Count("SELECT outcome FROM dungeon_battle WHERE id=@id",("@id",id)));break;
+            }
+            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+            snapshot=(await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("snapshot");
+        }
+        Assert.NotNull(failed);
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation IN ('dungeon.finish','dungeon.reward') AND subject_id=@id",("@id",id)));
+        await f.Execute("UPDATE inventory_artifact_material SET balance=0 WHERE player_id=@player AND realm_id=@realm AND material_id='gold'",("@player",owner));
+        var final=await SocialFixture.Post(client,path+"/commands",failed);
+        Assert.Equal((int)BattleOutcome.AllyVictory,final.GetProperty("snapshot").GetProperty("outcome").GetInt32());
+        Assert.Equal(5000,await f.Balance(owner,"gold"));
+    }
+
+    [MySqlFact]
+    public async Task MonsterRecordDoesNotPretendToHaveAHeroAvatar()
+    {
+        await using var f=await Fixture.Create();var (client,_,heroes)=await f.Player();using var account=client;
+        var invite=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invite.GetProperty("roomId").GetString()!;
+        using var query=new MySqlCommand("SELECT metadata FROM battle_record WHERE source_id=@id",f.Db);query.Parameters.AddWithValue("@id",id);
+        using var metadata=JsonDocument.Parse((string)(await query.ExecuteScalarAsync())!);
+        Assert.Equal(JsonValueKind.Null,metadata.RootElement.GetProperty("enemy").GetProperty("avatarId").ValueKind);
+    }
+
+    [MySqlFact]
+    public async Task AbandonedBattleRemainsCloudReplayableWithoutInventingAnEngineOutcome()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var invite=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invite.GetProperty("roomId").GetString()!;
+        var last=invite.GetProperty("opening").GetProperty("snapshot");
+        Assert.Equal((int)BattleOutcome.InProgress,last.GetProperty("outcome").GetInt32());
+        long gold=await f.Balance(owner,"gold");
+        long record=await f.Count("SELECT id FROM battle_record WHERE source_id=@id",("@id",id));
+        for(int retry=0;retry<2;retry++)
+            Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(Api+"/battles/"+id+"/abandon",new{})).StatusCode);
+        await f.Social.Factory.DisposeAsync();
+        using var restarted=f.Social.Restart();using var second=restarted.CreateBattleClient();
+        second.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
+        using var response=await second.GetAsync("/api/battle-records/"+record);
+        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+        var detail=await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("abandoned",detail.GetProperty("record").GetProperty("terminalReason").GetString());
+        Assert.Equal((int)BattleOutcome.InProgress,detail.GetProperty("result").GetProperty("outcome").GetInt32());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(last.GetRawText()),JsonNode.Parse(detail.GetProperty("result").GetRawText())));
+        var records=await SocialFixture.Get(second,"/api/battle-records?scope=mine&limit=20");
+        Assert.Contains(records.GetProperty("records").EnumerateArray(),r=>r.GetProperty("id").GetString()==record.ToString() &&
+            r.GetProperty("terminalReason").GetString()=="abandoned");
+        var tape=await SocialFixture.Get(second,"/api/battle-records/"+record+"/replay?after=-1&limit=20");
+        Assert.NotEmpty(tape.GetProperty("steps").EnumerateArray());
+        Assert.Equal(gold,await f.Balance(owner,"gold"));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='battle.record.abandon' AND subject_id=@id",("@id",id)));
+    }
+
+    private static JsonObject Command(string id,string hash,JsonElement snapshot)
+    {
+        string actor=snapshot.GetProperty("currentActorId").GetString()!;
+        var units=snapshot.GetProperty("units").EnumerateArray().ToArray();
+        var own=units.Single(u=>u.GetProperty("instanceId").GetString()==actor);
+        var target=units.First(u=>u.GetProperty("slot").GetProperty("side").GetInt32()==(int)BattleSide.Enemy && u.GetProperty("isAlive").GetBoolean());
+        return new(){["battleId"]=id,["rulesVersion"]=BattlePreviewFactory.RulesVersion,["sequence"]=snapshot.GetProperty("lastCommandSequence").GetUInt64()+1,
+            ["commandId"]=SocialFixture.Id(),["actorId"]=actor,["skillId"]=own.GetProperty("form").GetProperty("skillIds")[0].GetString(),
+            ["targetId"]=target.GetProperty("instanceId").GetString(),["contentHash"]=hash,["useSoulBurn"]=false};
+    }
+
+    private static async Task<JsonObject> Win(HttpClient client,string id,string hash,JsonElement snapshot)
+    {
+        Assert.Equal((int)BattleOutcome.InProgress,snapshot.GetProperty("outcome").GetInt32());
+        for(int n=0;n<80;n++)
+        {
+            var command=Command(id,hash,snapshot);var reply=await SocialFixture.Post(client,Api+"/battles/"+id+"/commands",command);
+            Assert.Equal((int)BattleCommandStatus.Accepted,reply.GetProperty("status").GetInt32());snapshot=reply.GetProperty("snapshot");
+            if(snapshot.GetProperty("outcome").GetInt32()==(int)BattleOutcome.AllyVictory)return command;
+            Assert.Equal((int)BattleOutcome.InProgress,snapshot.GetProperty("outcome").GetInt32());
+        }
+        throw new InvalidOperationException("Real legal starter commands did not finish the configured encounter.");
+    }
+
+    private sealed class Fixture : IAsyncDisposable
+    {
+        internal SocialFixture Social {get;private init;}=null!;
+        internal MySqlConnection Db {get;private init;}=null!;
+        internal string Catalog {get;private init;}="";
+        private (ulong Revision,string Catalog,string Enemies)? saved;
+        private readonly List<string> players=[];
+        internal static async Task<Fixture> Create()
+        {
+            var social=await SocialFixture.Create();var db=new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));await db.OpenAsync();
+            var f=new Fixture{Social=social,Db=db,Catalog=Source("Catalog.json")};
+            using(var read=new MySqlCommand("SELECT revision,catalog,enemies FROM dungeon_config WHERE realm_id=@realm",db))
+            {
+                read.Parameters.AddWithValue("@realm",Realm);await using var row=await read.ExecuteReaderAsync();
+                if(await row.ReadAsync())f.saved=(row.GetUInt64(0),row.GetString(1),row.GetString(2));
+            }
+            await f.Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies) VALUES(@realm,1,@catalog,@enemies) ON DUPLICATE KEY UPDATE revision=revision+1,catalog=@catalog,enemies=@enemies",
+                ("@catalog",f.Catalog),("@enemies",Source("Enemies.json")));
+            return f;
+        }
+        internal async Task<(HttpClient Client,string Owner,string[] Heroes)> Player()
+        {
+            var (client,owner)=await Social.Guest();players.Add(owner);
+            var ids=InventoryTests.AssertStarters(await InventoryTests.Read(client,default));
+            await Execute("UPDATE inventory_hero SET level=60,stars=6 WHERE player_id=@player AND realm_id=@realm",("@player",owner));
+            return(client,owner,ids);
+        }
+        internal async Task<int> Execute(string sql,params (string,object)[] args)
+        {using var q=Query(sql,args);return await q.ExecuteNonQueryAsync();}
+        internal async Task<long> Count(string sql,params (string,object)[] args)
+        {using var q=Query(sql,args);return Convert.ToInt64(await q.ExecuteScalarAsync());}
+        internal async Task<string> Text(string sql,params (string,object)[] args)
+        {using var q=Query(sql,args);return (string)(await q.ExecuteScalarAsync()??throw new InvalidOperationException("Scalar text is missing."));}
+        internal Task<long> Balance(string owner,string material)=>Count("SELECT COALESCE((SELECT balance FROM inventory_artifact_material WHERE player_id=@player AND realm_id=@realm AND material_id=@material),0)",("@player",owner),("@material",material));
+        private MySqlCommand Query(string sql,(string,object)[] args)
+        {var q=new MySqlCommand(sql,Db);q.Parameters.AddWithValue("@realm",Realm);foreach(var (key,value) in args)q.Parameters.AddWithValue(key,value);return q;}
+        private static string Source(string file)
+        {
+            var folder=new DirectoryInfo(AppContext.BaseDirectory);
+            while(folder!=null && !Directory.Exists(Path.Combine(folder.FullName,"Config","Dungeons")))folder=folder.Parent;
+            return File.ReadAllText(Path.Combine(folder?.FullName??throw new InvalidOperationException("Repository source missing."),"Config","Dungeons",file));
+        }
+        public async ValueTask DisposeAsync()
+        {
+            try
+            {
+                if(saved is {} old)await Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies) VALUES(@realm,@revision,@catalog,@enemies) ON DUPLICATE KEY UPDATE revision=@revision,catalog=@catalog,enemies=@enemies",("@revision",old.Revision),("@catalog",old.Catalog),("@enemies",old.Enemies));
+                else await Execute("DELETE FROM dungeon_config WHERE realm_id=@realm");
+                foreach(var owner in players)
+                {
+                    await Execute("DELETE s FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.mode='dungeon' AND r.ally_id=@player",("@player",owner));
+                    await Execute("DELETE FROM battle_record WHERE mode='dungeon' AND ally_id=@player",("@player",owner));
+                }
+            }
+            finally {await Db.DisposeAsync();await Social.DisposeAsync();}
+        }
+    }
+}
+
+[CollectionDefinition("Dungeon configuration",DisableParallelization=true)]
+public sealed class DungeonConfigCollection;

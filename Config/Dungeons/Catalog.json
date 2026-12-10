@@ -1,0 +1,1415 @@
+{
+  "schema": 1,
+  "id": "dungeon_economy_v1",
+  "provenance": {
+    "equipmentSpec": {
+      "sourceId": "DungeonOutputSpec",
+      "sha256": "f625a9034b98f82006c7125160cb75a40d811a0ebdf6bea2c478f2675868e372"
+    },
+    "proposedYields": {
+      "sourceId": "DungeonRecommendedYields",
+      "sha256": "e5ee705d2994eba5a75ebd3fec97684e0d7c4637935932aa39a5b05fc0246955"
+    },
+    "sourcePins": [
+      {
+        "path": "Config/PlayerRank/Arena.json",
+        "sha256": "052818a1be240129e7a5dcd02128ffe59ddfdfc3cec48d0c1e1f1b2bd05631a4"
+      },
+      {
+        "path": "Server/Host/Foundation/Migrations/039RankEnergy.sql",
+        "sha256": "887c91b09e776ddf110b78a8d3cd98fa1085f586578776b342b07da0cc369fe8"
+      },
+      {
+        "path": "Config/Tables/EquiEnhanMateriaCEA4.csv",
+        "sha256": "0a4113cdca3772cc347a377212f6bfc136ff146368e5d5d3d92ca56122dfd2b8"
+      },
+      {
+        "path": "Config/Tables/EquiEnhancProfil5ED7.csv",
+        "sha256": "c88e38bd325764d2966c7ef9377e5c8d72f5b816fed05d2d12ca9310d6803f3a"
+      },
+      {
+        "path": "Server/Host/Foundation/Migrations/032_hero_growth_seed.sql",
+        "sha256": "9e59664999c2d9288e6ee4202bfa17e49165c432d936a2e8e144753ee8f0f246"
+      },
+      {
+        "path": "Shared/ComAstraloathShared/Runtime/Battle/EquipmentStatCalculator.cs",
+        "sha256": "f5d89f96e1c0458cb7879a9480f4cb974b29cacd888742fdc78285b56e2592da"
+      }
+    ]
+  },
+  "references": {
+    "rankExperience": "Config/PlayerRank/Arena.json",
+    "rankEnergySeed": "Server/Host/Foundation/Migrations/039RankEnergy.sql",
+    "enhancementMaterials": "Config/Tables/EquiEnhanMateriaCEA4.csv",
+    "enhancementProfiles": "Config/Tables/EquiEnhancProfil5ED7.csv",
+    "heroMaterials": "Server/Host/Foundation/Migrations/032_hero_growth_seed.sql",
+    "equipmentSets": "Shared/ComAstraloathShared/Runtime/Battle/EquipmentStatCalculator.cs"
+  },
+  "accountModel": {
+    "initialEnergy": 150,
+    "initialExperience": 0,
+    "recoverSeconds": 240,
+    "refundNumerator": 1,
+    "refundDenominator": 2,
+    "refundRounding": "ceiling_per_level",
+    "daySeconds": 86400,
+    "unlockTiming": "immediate",
+    "energyCarry": true,
+    "refundMayExceedNaturalCap": true
+  },
+  "unlocks": [
+    1,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60
+  ],
+  "grades": [
+    "normal",
+    "good",
+    "rare",
+    "heroic",
+    "epic"
+  ],
+  "rewardIdentities": [
+    {
+      "id": "gold",
+      "family": "currency",
+      "tier": null
+    },
+    {
+      "id": "ma_est2e",
+      "family": "equipment_stone",
+      "tier": 1
+    },
+    {
+      "id": "ma_est4e",
+      "family": "equipment_stone",
+      "tier": 2
+    },
+    {
+      "id": "ma_est6e",
+      "family": "equipment_stone",
+      "tier": 3
+    },
+    {
+      "id": "ma_est2j",
+      "family": "accessory_stone",
+      "tier": 1
+    },
+    {
+      "id": "ma_est4j",
+      "family": "accessory_stone",
+      "tier": 2
+    },
+    {
+      "id": "ma_est6j",
+      "family": "accessory_stone",
+      "tier": 3
+    },
+    {
+      "id": "ma_m8011",
+      "family": "penguin",
+      "tier": 1
+    },
+    {
+      "id": "ma_m8021",
+      "family": "penguin",
+      "tier": 2
+    },
+    {
+      "id": "ma_m8031",
+      "family": "penguin",
+      "tier": 3
+    },
+    {
+      "id": "ma_elemental_1",
+      "family": "spirit_flower",
+      "tier": 1
+    },
+    {
+      "id": "ma_elemental_2",
+      "family": "spirit_flower",
+      "tier": 2
+    },
+    {
+      "id": "ma_elemental_3",
+      "family": "spirit_flower",
+      "tier": 3
+    }
+  ],
+  "types": [
+    {
+      "id": "equipment",
+      "displayName": "装备",
+      "equipmentSelection": {
+        "mode": "independent_weighted",
+        "slots": [
+          {
+            "id": "weapon",
+            "weightBp": 2500
+          },
+          {
+            "id": "helmet",
+            "weightBp": 2500
+          },
+          {
+            "id": "armor",
+            "weightBp": 2500
+          },
+          {
+            "id": "boots",
+            "weightBp": 2500
+          }
+        ],
+        "sets": [
+          {
+            "id": "speed",
+            "weightBp": 5000
+          },
+          {
+            "id": "critical",
+            "weightBp": 5000
+          }
+        ]
+      }
+    },
+    {
+      "id": "accessory",
+      "displayName": "饰品",
+      "equipmentSelection": {
+        "mode": "independent_weighted",
+        "slots": [
+          {
+            "id": "necklace",
+            "weightBp": 5000
+          },
+          {
+            "id": "ring",
+            "weightBp": 5000
+          }
+        ],
+        "sets": [
+          {
+            "id": "speed",
+            "weightBp": 5000
+          },
+          {
+            "id": "critical",
+            "weightBp": 5000
+          }
+        ]
+      }
+    },
+    {
+      "id": "equipment_stone",
+      "displayName": "装备强化石",
+      "equipmentSelection": null
+    },
+    {
+      "id": "accessory_stone",
+      "displayName": "饰品强化石",
+      "equipmentSelection": null
+    },
+    {
+      "id": "gold",
+      "displayName": "金币",
+      "equipmentSelection": null
+    },
+    {
+      "id": "penguin",
+      "displayName": "企鹅",
+      "equipmentSelection": null
+    },
+    {
+      "id": "spirit_flower",
+      "displayName": "精灵之花",
+      "equipmentSelection": null
+    }
+  ],
+  "equipmentDropTables": [
+    {
+      "id": "drop_1",
+      "rows": [
+        {
+          "itemLevel": 30,
+          "grade": "normal",
+          "probabilityBp": 3618
+        },
+        {
+          "itemLevel": 30,
+          "grade": "good",
+          "probabilityBp": 3019
+        },
+        {
+          "itemLevel": 30,
+          "grade": "rare",
+          "probabilityBp": 1017
+        },
+        {
+          "itemLevel": 30,
+          "grade": "heroic",
+          "probabilityBp": 138
+        },
+        {
+          "itemLevel": 30,
+          "grade": "epic",
+          "probabilityBp": 8
+        },
+        {
+          "itemLevel": 44,
+          "grade": "normal",
+          "probabilityBp": 1021
+        },
+        {
+          "itemLevel": 44,
+          "grade": "good",
+          "probabilityBp": 851
+        },
+        {
+          "itemLevel": 44,
+          "grade": "rare",
+          "probabilityBp": 287
+        },
+        {
+          "itemLevel": 44,
+          "grade": "heroic",
+          "probabilityBp": 39
+        },
+        {
+          "itemLevel": 44,
+          "grade": "epic",
+          "probabilityBp": 2
+        }
+      ]
+    },
+    {
+      "id": "drop_10",
+      "rows": [
+        {
+          "itemLevel": 44,
+          "grade": "normal",
+          "probabilityBp": 2431
+        },
+        {
+          "itemLevel": 44,
+          "grade": "good",
+          "probabilityBp": 2937
+        },
+        {
+          "itemLevel": 44,
+          "grade": "rare",
+          "probabilityBp": 1432
+        },
+        {
+          "itemLevel": 44,
+          "grade": "heroic",
+          "probabilityBp": 282
+        },
+        {
+          "itemLevel": 44,
+          "grade": "epic",
+          "probabilityBp": 22
+        },
+        {
+          "itemLevel": 58,
+          "grade": "normal",
+          "probabilityBp": 991
+        },
+        {
+          "itemLevel": 58,
+          "grade": "good",
+          "probabilityBp": 1197
+        },
+        {
+          "itemLevel": 58,
+          "grade": "rare",
+          "probabilityBp": 584
+        },
+        {
+          "itemLevel": 58,
+          "grade": "heroic",
+          "probabilityBp": 115
+        },
+        {
+          "itemLevel": 58,
+          "grade": "epic",
+          "probabilityBp": 9
+        }
+      ]
+    },
+    {
+      "id": "drop_20",
+      "rows": [
+        {
+          "itemLevel": 58,
+          "grade": "normal",
+          "probabilityBp": 1437
+        },
+        {
+          "itemLevel": 58,
+          "grade": "good",
+          "probabilityBp": 2517
+        },
+        {
+          "itemLevel": 58,
+          "grade": "rare",
+          "probabilityBp": 1776
+        },
+        {
+          "itemLevel": 58,
+          "grade": "heroic",
+          "probabilityBp": 506
+        },
+        {
+          "itemLevel": 58,
+          "grade": "epic",
+          "probabilityBp": 58
+        },
+        {
+          "itemLevel": 70,
+          "grade": "normal",
+          "probabilityBp": 847
+        },
+        {
+          "itemLevel": 70,
+          "grade": "good",
+          "probabilityBp": 1481
+        },
+        {
+          "itemLevel": 70,
+          "grade": "rare",
+          "probabilityBp": 1046
+        },
+        {
+          "itemLevel": 70,
+          "grade": "heroic",
+          "probabilityBp": 298
+        },
+        {
+          "itemLevel": 70,
+          "grade": "epic",
+          "probabilityBp": 34
+        }
+      ]
+    },
+    {
+      "id": "drop_30",
+      "rows": [
+        {
+          "itemLevel": 70,
+          "grade": "normal",
+          "probabilityBp": 732
+        },
+        {
+          "itemLevel": 70,
+          "grade": "good",
+          "probabilityBp": 1856
+        },
+        {
+          "itemLevel": 70,
+          "grade": "rare",
+          "probabilityBp": 1899
+        },
+        {
+          "itemLevel": 70,
+          "grade": "heroic",
+          "probabilityBp": 784
+        },
+        {
+          "itemLevel": 70,
+          "grade": "epic",
+          "probabilityBp": 131
+        },
+        {
+          "itemLevel": 75,
+          "grade": "normal",
+          "probabilityBp": 624
+        },
+        {
+          "itemLevel": 75,
+          "grade": "good",
+          "probabilityBp": 1580
+        },
+        {
+          "itemLevel": 75,
+          "grade": "rare",
+          "probabilityBp": 1616
+        },
+        {
+          "itemLevel": 75,
+          "grade": "heroic",
+          "probabilityBp": 667
+        },
+        {
+          "itemLevel": 75,
+          "grade": "epic",
+          "probabilityBp": 111
+        }
+      ]
+    },
+    {
+      "id": "drop_40",
+      "rows": [
+        {
+          "itemLevel": 75,
+          "grade": "normal",
+          "probabilityBp": 317
+        },
+        {
+          "itemLevel": 75,
+          "grade": "good",
+          "probabilityBp": 1163
+        },
+        {
+          "itemLevel": 75,
+          "grade": "rare",
+          "probabilityBp": 1723
+        },
+        {
+          "itemLevel": 75,
+          "grade": "heroic",
+          "probabilityBp": 1031
+        },
+        {
+          "itemLevel": 75,
+          "grade": "epic",
+          "probabilityBp": 249
+        },
+        {
+          "itemLevel": 78,
+          "grade": "normal",
+          "probabilityBp": 390
+        },
+        {
+          "itemLevel": 78,
+          "grade": "good",
+          "probabilityBp": 1431
+        },
+        {
+          "itemLevel": 78,
+          "grade": "rare",
+          "probabilityBp": 2122
+        },
+        {
+          "itemLevel": 78,
+          "grade": "heroic",
+          "probabilityBp": 1268
+        },
+        {
+          "itemLevel": 78,
+          "grade": "epic",
+          "probabilityBp": 306
+        }
+      ]
+    },
+    {
+      "id": "drop_50",
+      "rows": [
+        {
+          "itemLevel": 78,
+          "grade": "normal",
+          "probabilityBp": 116
+        },
+        {
+          "itemLevel": 78,
+          "grade": "good",
+          "probabilityBp": 616
+        },
+        {
+          "itemLevel": 78,
+          "grade": "rare",
+          "probabilityBp": 1322
+        },
+        {
+          "itemLevel": 78,
+          "grade": "heroic",
+          "probabilityBp": 1145
+        },
+        {
+          "itemLevel": 78,
+          "grade": "epic",
+          "probabilityBp": 400
+        },
+        {
+          "itemLevel": 85,
+          "grade": "normal",
+          "probabilityBp": 206
+        },
+        {
+          "itemLevel": 85,
+          "grade": "good",
+          "probabilityBp": 1096
+        },
+        {
+          "itemLevel": 85,
+          "grade": "rare",
+          "probabilityBp": 2351
+        },
+        {
+          "itemLevel": 85,
+          "grade": "heroic",
+          "probabilityBp": 2036
+        },
+        {
+          "itemLevel": 85,
+          "grade": "epic",
+          "probabilityBp": 712
+        }
+      ]
+    },
+    {
+      "id": "drop_60",
+      "rows": [
+        {
+          "itemLevel": 85,
+          "grade": "normal",
+          "probabilityBp": 129
+        },
+        {
+          "itemLevel": 85,
+          "grade": "good",
+          "probabilityBp": 989
+        },
+        {
+          "itemLevel": 85,
+          "grade": "rare",
+          "probabilityBp": 3074
+        },
+        {
+          "itemLevel": 85,
+          "grade": "heroic",
+          "probabilityBp": 3855
+        },
+        {
+          "itemLevel": 85,
+          "grade": "epic",
+          "probabilityBp": 1953
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "equipment_1",
+      "typeId": "equipment",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_1",
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "equipment_10",
+      "typeId": "equipment",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_10",
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "equipment_20",
+      "typeId": "equipment",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_20",
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "equipment_30",
+      "typeId": "equipment",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_30",
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "equipment_40",
+      "typeId": "equipment",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_40",
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "equipment_50",
+      "typeId": "equipment",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_50",
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "equipment_60",
+      "typeId": "equipment",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_60",
+      "enemyRef": "difficulty_7"
+    },
+    {
+      "id": "accessory_1",
+      "typeId": "accessory",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_1",
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "accessory_10",
+      "typeId": "accessory",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_10",
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "accessory_20",
+      "typeId": "accessory",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_20",
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "accessory_30",
+      "typeId": "accessory",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_30",
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "accessory_40",
+      "typeId": "accessory",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_40",
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "accessory_50",
+      "typeId": "accessory",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_50",
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "accessory_60",
+      "typeId": "accessory",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_60",
+      "enemyRef": "difficulty_7"
+    },
+    {
+      "id": "equipment_stone_1",
+      "typeId": "equipment_stone",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "equipment_stone_10",
+      "typeId": "equipment_stone",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "equipment_stone_20",
+      "typeId": "equipment_stone",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [
+        {
+          "id": "ma_est4e",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "equipment_stone_30",
+      "typeId": "equipment_stone",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 1
+        },
+        {
+          "id": "ma_est4e",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "equipment_stone_40",
+      "typeId": "equipment_stone",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [
+        {
+          "id": "ma_est4e",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "equipment_stone_50",
+      "typeId": "equipment_stone",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 2
+        },
+        {
+          "id": "ma_est4e",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "equipment_stone_60",
+      "typeId": "equipment_stone",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 1
+        },
+        {
+          "id": "ma_est6e",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_7"
+    },
+    {
+      "id": "accessory_stone_1",
+      "typeId": "accessory_stone",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "accessory_stone_10",
+      "typeId": "accessory_stone",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "accessory_stone_20",
+      "typeId": "accessory_stone",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [
+        {
+          "id": "ma_est4j",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "accessory_stone_30",
+      "typeId": "accessory_stone",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 1
+        },
+        {
+          "id": "ma_est4j",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "accessory_stone_40",
+      "typeId": "accessory_stone",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [
+        {
+          "id": "ma_est4j",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "accessory_stone_50",
+      "typeId": "accessory_stone",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 2
+        },
+        {
+          "id": "ma_est4j",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "accessory_stone_60",
+      "typeId": "accessory_stone",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 1
+        },
+        {
+          "id": "ma_est6j",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_7"
+    },
+    {
+      "id": "gold_1",
+      "typeId": "gold",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 5000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "gold_10",
+      "typeId": "gold",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 8000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "gold_20",
+      "typeId": "gold",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 12000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "gold_30",
+      "typeId": "gold",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 18000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "gold_40",
+      "typeId": "gold",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 26000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "gold_50",
+      "typeId": "gold",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 36000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "gold_60",
+      "typeId": "gold",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 48000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_7"
+    },
+    {
+      "id": "penguin_1",
+      "typeId": "penguin",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [
+        {
+          "id": "ma_m8011",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "penguin_10",
+      "typeId": "penguin",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [
+        {
+          "id": "ma_m8011",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "penguin_20",
+      "typeId": "penguin",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [
+        {
+          "id": "ma_m8021",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "penguin_30",
+      "typeId": "penguin",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [
+        {
+          "id": "ma_m8021",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "penguin_40",
+      "typeId": "penguin",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [
+        {
+          "id": "ma_m8031",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "penguin_50",
+      "typeId": "penguin",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [
+        {
+          "id": "ma_m8031",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "penguin_60",
+      "typeId": "penguin",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [
+        {
+          "id": "ma_m8031",
+          "quantity": 3
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_7"
+    },
+    {
+      "id": "spirit_flower_1",
+      "typeId": "spirit_flower",
+      "difficulty": 1,
+      "displayName": "难度1",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 1400,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_1"
+    },
+    {
+      "id": "spirit_flower_10",
+      "typeId": "spirit_flower",
+      "difficulty": 2,
+      "displayName": "难度2",
+      "unlockRank": 10,
+      "energyCost": 8,
+      "accountExperience": 1500,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_2"
+    },
+    {
+      "id": "spirit_flower_20",
+      "typeId": "spirit_flower",
+      "difficulty": 3,
+      "displayName": "难度3",
+      "unlockRank": 20,
+      "energyCost": 8,
+      "accountExperience": 6500,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 2
+        },
+        {
+          "id": "ma_elemental_2",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_3"
+    },
+    {
+      "id": "spirit_flower_30",
+      "typeId": "spirit_flower",
+      "difficulty": 4,
+      "displayName": "难度4",
+      "unlockRank": 30,
+      "energyCost": 8,
+      "accountExperience": 17000,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 3
+        },
+        {
+          "id": "ma_elemental_2",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_4"
+    },
+    {
+      "id": "spirit_flower_40",
+      "typeId": "spirit_flower",
+      "difficulty": 5,
+      "displayName": "难度5",
+      "unlockRank": 40,
+      "energyCost": 8,
+      "accountExperience": 21000,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 3
+        },
+        {
+          "id": "ma_elemental_2",
+          "quantity": 2
+        },
+        {
+          "id": "ma_elemental_3",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_5"
+    },
+    {
+      "id": "spirit_flower_50",
+      "typeId": "spirit_flower",
+      "difficulty": 6,
+      "displayName": "难度6",
+      "unlockRank": 50,
+      "energyCost": 8,
+      "accountExperience": 25000,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 3
+        },
+        {
+          "id": "ma_elemental_2",
+          "quantity": 3
+        },
+        {
+          "id": "ma_elemental_3",
+          "quantity": 2
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_6"
+    },
+    {
+      "id": "spirit_flower_60",
+      "typeId": "spirit_flower",
+      "difficulty": 7,
+      "displayName": "难度7",
+      "unlockRank": 60,
+      "energyCost": 8,
+      "accountExperience": 29000,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 3
+        },
+        {
+          "id": "ma_elemental_2",
+          "quantity": 3
+        },
+        {
+          "id": "ma_elemental_3",
+          "quantity": 3
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "difficulty_7"
+    }
+  ]
+}

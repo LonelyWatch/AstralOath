@@ -152,23 +152,23 @@ public sealed class EquipmentEnhancementTests
     }
 
     [Fact]
-    public void OverflowReturnsOnlyWholePowdersFromBaseMaterialExperience()
+    public void OverflowReturnsWholePowdersIncludingSuccessExperience()
     {
         var basis = EpicWeapon();
         var profile = EquipmentEnhancementEngine.Profile(basis)!;
         var item = basis with { EnhanceLevel = 14, Xp = profile.XpThresholds[15] - 50,
             MainStat = new("attack", profile.MainValues[14]) };
-        foreach (var random in new Func<int,int>[] { _ => 0, bound => bound - 1 })
+        foreach (var (random, expected) in new (Func<int,int>,int)[] { (_ => 0,14), (bound => bound - 1,29) })
         {
             var result = EquipmentEnhancementEngine.Calculate(item, [new("ma_est2e", 1)], random).Result;
             Assert.Equal(15, result.AfterLevel);
             Assert.Equal("ma_est1e", result.ReturnedPowderKind);
-            Assert.Equal(14, result.ReturnedPowderQuantity);
+            Assert.Equal(expected, result.ReturnedPowderQuantity);
         }
         var onlyBonus = item with { Xp = profile.XpThresholds[15] - 2000 };
         var bonus = EquipmentEnhancementEngine.Calculate(onlyBonus, [new("ma_est2e", 1)], bound => bound - 1).Result;
         Assert.Equal(15, bonus.AfterLevel);
-        Assert.Equal(0, bonus.ReturnedPowderQuantity);
+        Assert.Equal(10, bonus.ReturnedPowderQuantity);
     }
 
     private static OwnedEquipment EpicWeapon() => new("11111111111111111111111111111111", "gm_forge_weapon", "weapon",

@@ -22,6 +22,7 @@ namespace AstralOath.Client.Home
         private Func<string,CancellationToken,Task> unavailable;
         public Func<CancellationToken,Task> OpenShop { private get; set; }
         public Func<CancellationToken,Task> OpenAttendance { private get; set; }
+        public Func<CancellationToken,Task> OpenDungeons { private get; set; }
 
         public HomeWindowBinder(HomeWindow view, ILocaleService locale, Func<CancellationToken, Task> openArena,
             Func<CancellationToken, Task> openMore, Func<CancellationToken, Task> openBag, DesktopDisplayMode display)
@@ -99,6 +100,8 @@ namespace AstralOath.Client.Home
             BindNavigation(view.Arena,openArena);
             BindNavigation(view.Feature("shop"),OpenShop ?? (ct => Unavailable("shop",ct)));
             BindNavigation(view.Summon,openSummon??(token=>Unavailable("summon",token)));
+            BindNavigation(view.Feature("battle"),OpenDungeons??(ct=>Unavailable("battle",ct)));
+            if(OpenDungeons!=null)HomeNavDisplay.Enable(view.Feature("battle"));
             view.ProfileOpen.Bind(screen,openProfile??(token=>Unavailable("profile",token)));
             foreach(var id in HomeFeatureLabels.Main)
             {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;BindNavigation(view.Feature(feature),token=>Unavailable(feature,token));}

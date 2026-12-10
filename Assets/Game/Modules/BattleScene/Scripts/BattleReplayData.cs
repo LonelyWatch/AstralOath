@@ -13,6 +13,7 @@ namespace AstralOath.Client.BattleScene
         internal string CatalogHash => (string)Detail["presentation"]["catalogHash"];
         internal string BattleId => (string)Detail["initial"]["battleId"];
         internal bool IsTower => (string)Detail["record"]["mode"]=="tower";
+        internal bool IsDungeon => (string)Detail["record"]["mode"]=="dungeon";
         public int Count => Frames.Length;
         public static BattleReplayData Parse(string detailJson,string framesJson,string loadedArchiveId) => new BattleReplayData(JObject.Parse(detailJson),JArray.Parse(framesJson),loadedArchiveId);
         private BattleReplayData(JObject detail,JArray frames,string archive)
@@ -25,7 +26,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("record.replay.invalid");
             Detail=(JObject)detail.DeepClone();
             if(!Hash(ContentHash)||!Hash(CatalogHash)||string.IsNullOrWhiteSpace(BattleId)||
-                ((string)Detail["record"]["mode"] is not ("tower" or "arena"))||
+                ((string)Detail["record"]["mode"] is not ("tower" or "arena" or "dungeon"))||
                 (uint?)Detail["record"]["rulesVersion"] is not uint rules||rules==0||
                 (uint?)Detail["initial"]["rulesVersion"]!=rules)
                 throw new InvalidDataException("record.replay.invalid");

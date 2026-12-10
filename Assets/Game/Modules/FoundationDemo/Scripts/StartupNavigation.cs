@@ -190,6 +190,7 @@ namespace AstralOath.Client.FoundationDemo
             navigation.InstallSocial(Bearer, account);
             navigation.currentPresentation=presentation;
             navigation.InstallTowerShop();
+            navigation.InstallDungeons();
             context.Services.TryGet<IReplayArchives>(out navigation.replayArchives);
             navigation.InstallReplayLifecycle();
             context.Services.AddBorrowed<IAppShutdown>(navigation);
@@ -271,6 +272,7 @@ namespace AstralOath.Client.FoundationDemo
                     () => windows.CloseOverlay(MoreOverlay));
                 binder.ConfigureNavigation(OpenTower, OpenUnavailableAsync, ct => OpenInventory(false, ct));
                 binder.OpenShop = ct => OpenArenaShop(ct,ShowHome);
+                binder.OpenDungeons = OpenDungeons;
                 binder.Open(scope, menus, home.ActiveNavigation);
             });
         }
@@ -526,6 +528,20 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task ReturnFromBattleAsync()
         {
+            if(dungeonBattleId!=null && !token.IsCancellationRequested)
+            {
+                string id=dungeonBattleId;dungeonBattleId=null;
+                dungeonResultScope?.Dispose();dungeonResultScope=null;
+                if(dungeonFinal==null)
+                {
+                    try{await ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/abandon","{}",token);}
+                    catch(System.IO.IOException error){Debug.LogWarning("Dungeon abandon was not acknowledged: "+error.GetType().Name);}
+                }
+                firstReads.ReconcileInventories();firstReads.ReconcileEquipment();
+                await ShowDungeonReady(dungeonStage,token);
+                await RefreshRankAccountAsync(token);
+                return;
+            }
             if (replayStopping || replayLaunch != null && !replayLaunch.IsCompleted) return;
             if (returnToRecords && !token.IsCancellationRequested)
             {

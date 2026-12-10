@@ -1,0 +1,407 @@
+{
+  "schema": 1,
+  "provenance": {
+    "balance": "Project-authored initial PvE resource encounters; subject to real formation balance checks. Not original boss statistics.",
+    "presentation": "Existing preview.slime model, skill, element skins and effect playback; Light is excluded because the current HUD lacks its face mapping."
+  },
+  "definitions": [
+    {
+      "id": "slime_fire",
+      "definitionId": "preview.slime",
+      "nameKey": "battle.preview.slime",
+      "formId": "preview",
+      "presentationId": "slime",
+      "element": "Fire",
+      "skillIds": [
+        "preview.slime.s1"
+      ]
+    },
+    {
+      "id": "slime_ice",
+      "definitionId": "preview.slime",
+      "nameKey": "battle.preview.slime",
+      "formId": "preview",
+      "presentationId": "slime",
+      "element": "Ice",
+      "skillIds": [
+        "preview.slime.s1"
+      ]
+    },
+    {
+      "id": "slime_wind",
+      "definitionId": "preview.slime",
+      "nameKey": "battle.preview.slime",
+      "formId": "preview",
+      "presentationId": "slime",
+      "element": "Wind",
+      "skillIds": [
+        "preview.slime.s1"
+      ]
+    },
+    {
+      "id": "slime_dark",
+      "definitionId": "preview.slime",
+      "nameKey": "battle.preview.slime",
+      "formId": "preview",
+      "presentationId": "slime",
+      "element": "Dark",
+      "skillIds": [
+        "preview.slime.s1"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tier_1_normal",
+      "level": 1,
+      "rank": "Normal",
+      "stats": {
+        "attack": 18,
+        "maxHealth": 180,
+        "defense": 30,
+        "speed": 70,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_1_boss",
+      "level": 1,
+      "rank": "Boss",
+      "stats": {
+        "attack": 30,
+        "maxHealth": 480,
+        "defense": 45,
+        "speed": 78,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_2_normal",
+      "level": 15,
+      "rank": "Normal",
+      "stats": {
+        "attack": 100,
+        "maxHealth": 1300,
+        "defense": 140,
+        "speed": 90,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_2_boss",
+      "level": 15,
+      "rank": "Boss",
+      "stats": {
+        "attack": 180,
+        "maxHealth": 3600,
+        "defense": 200,
+        "speed": 96,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_3_normal",
+      "level": 25,
+      "rank": "Normal",
+      "stats": {
+        "attack": 250,
+        "maxHealth": 3500,
+        "defense": 300,
+        "speed": 108,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_3_boss",
+      "level": 25,
+      "rank": "Boss",
+      "stats": {
+        "attack": 400,
+        "maxHealth": 10000,
+        "defense": 430,
+        "speed": 114,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_4_normal",
+      "level": 35,
+      "rank": "Normal",
+      "stats": {
+        "attack": 450,
+        "maxHealth": 6000,
+        "defense": 450,
+        "speed": 120,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_4_boss",
+      "level": 35,
+      "rank": "Boss",
+      "stats": {
+        "attack": 650,
+        "maxHealth": 18000,
+        "defense": 600,
+        "speed": 128,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_5_normal",
+      "level": 45,
+      "rank": "Normal",
+      "stats": {
+        "attack": 650,
+        "maxHealth": 9000,
+        "defense": 600,
+        "speed": 132,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_5_boss",
+      "level": 45,
+      "rank": "Boss",
+      "stats": {
+        "attack": 900,
+        "maxHealth": 26000,
+        "defense": 750,
+        "speed": 142,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_6_normal",
+      "level": 55,
+      "rank": "Normal",
+      "stats": {
+        "attack": 850,
+        "maxHealth": 12000,
+        "defense": 750,
+        "speed": 144,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_6_boss",
+      "level": 55,
+      "rank": "Boss",
+      "stats": {
+        "attack": 1250,
+        "maxHealth": 35000,
+        "defense": 900,
+        "speed": 154,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_7_normal",
+      "level": 60,
+      "rank": "Normal",
+      "stats": {
+        "attack": 1100,
+        "maxHealth": 15000,
+        "defense": 900,
+        "speed": 154,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    },
+    {
+      "id": "tier_7_boss",
+      "level": 60,
+      "rank": "Boss",
+      "stats": {
+        "attack": 1600,
+        "maxHealth": 45000,
+        "defense": 1050,
+        "speed": 166,
+        "critChanceBp": 0,
+        "critDamageBp": 15000,
+        "effectivenessBp": 0,
+        "effectResistanceBp": 0
+      }
+    }
+  ],
+  "formations": [
+    {
+      "id": "difficulty_1",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_1_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_1_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_1_boss"
+        }
+      ]
+    },
+    {
+      "id": "difficulty_2",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_2_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_2_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_2_boss"
+        }
+      ]
+    },
+    {
+      "id": "difficulty_3",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_3_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_3_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_3_boss"
+        }
+      ]
+    },
+    {
+      "id": "difficulty_4",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_4_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_4_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_4_boss"
+        }
+      ]
+    },
+    {
+      "id": "difficulty_5",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_5_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_5_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_5_boss"
+        }
+      ]
+    },
+    {
+      "id": "difficulty_6",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_6_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_6_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_6_boss"
+        }
+      ]
+    },
+    {
+      "id": "difficulty_7",
+      "units": [
+        {
+          "slot": 1,
+          "definitionRef": "slime_fire",
+          "templateRef": "tier_7_normal"
+        },
+        {
+          "slot": 2,
+          "definitionRef": "slime_ice",
+          "templateRef": "tier_7_normal"
+        },
+        {
+          "slot": 3,
+          "definitionRef": "slime_dark",
+          "templateRef": "tier_7_boss"
+        }
+      ]
+    }
+  ]
+}

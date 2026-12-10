@@ -33,7 +33,7 @@ public sealed class EquipmentEnhancementIntegrationTests
                 {
                     requestId = Id(), action = "forgeEquipment", key = "weapon", value = 1,
                     forge = new { itemLevel = 85, enhanceLevel = level, grade = "epic", setId = "speed", mainKind = "attack",
-                        rulesVersion = "equipment.enhancement.source-r4262.recorded-economy-v1",
+                        rulesVersion = AstralOath.Server.Inventory.EquipmentEnhancementCatalog.Rules.RulesVersion,
                         substats = new[] { new {kind="healthPct",value=400*rolls,rolls}, new {kind="speed",value=2,rolls=1},
                             new {kind="critChanceBp",value=300,rolls=1}, new {kind="critDamageBp",value=400,rolls=1} } }
                 }, ct);
@@ -107,7 +107,7 @@ public sealed class EquipmentEnhancementIntegrationTests
             {
                 requestId = Id(), action = "forgeEquipment", key = "weapon", value = 1,
                 forge = new { itemLevel = 85, enhanceLevel = 0, grade = "epic", setId = "speed", mainKind = "attack",
-                    rulesVersion = "equipment.enhancement.source-r4262.recorded-economy-v1",
+                    rulesVersion = AstralOath.Server.Inventory.EquipmentEnhancementCatalog.Rules.RulesVersion,
                     substats = new[] { new {kind="healthPct",value=400,rolls=1}, new {kind="speed",value=2,rolls=1},
                         new {kind="critChanceBp",value=300,rolls=1}, new {kind="critDamageBp",value=400,rolls=1} } }
             }, ct);

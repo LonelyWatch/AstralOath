@@ -18,6 +18,7 @@ namespace AstralOath.Client.Home
         private readonly Material authoredMaterial;
         private readonly int renderSize;
         private readonly int positionOffset;
+        private string sourceSkin;
         private readonly bool animated;
         private readonly bool matchSurfaceAspect;
         private readonly bool equipment;
@@ -214,9 +215,11 @@ namespace AstralOath.Client.Home
             fallbackId = null;
         }
 
-        public bool ShowSource(SkeletonPlayerSource next)
+        public bool ShowSource(SkeletonPlayerSource next)=>ShowSource(next,null);
+
+        public bool ShowSource(SkeletonPlayerSource next,string skin)
         {
-            if (ReferenceEquals(next, source) && player != null)
+            if (ReferenceEquals(next, source) && player != null && sourceSkin==skin)
                 return RenderVisible(true);
             Clear();
             if (next == null || !output) return false;
@@ -226,10 +229,16 @@ namespace AstralOath.Client.Home
                 var shader = authoredMaterial ? authoredMaterial.shader : Resources.Load<Shader>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathArenaDraftPortrait"));
                 if (!shader) return false;
                 stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Inventory hero portrait")) { layer = Layer, hideFlags = HideFlags.HideAndDontSave };
+                // Returning can construct this UI while the old additive battle is still active.
+                var uiScene=output.gameObject.scene;
+                if(!uiScene.IsValid()||!uiScene.isLoaded)throw new InvalidOperationException("Portrait UI has no loaded owner scene.");
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(stage,uiScene);
                 stage.transform.position = new Vector3(24000 + positionOffset, 16000, 0);
                 player = new SkeletonPlayerFactory().Create(skeleton, stage.transform);
-                if (player.Skins.Contains("normal")) player.SetSkin("normal");
+                if (!string.IsNullOrEmpty(skin) && player.Skins.Contains(skin)) player.SetSkin(skin);
+                else if (player.Skins.Contains("normal")) player.SetSkin("normal");
                 if (player.Animations.Any(item => item.Name == "idle")) player.Play("idle", true);
+                else if (player.Animations.Any(item => item.Name == "b_idle")) player.Play("b_idle", true);
                 var mesh = player.Root.GetComponent<MeshFilter>().sharedMesh;
                 if (!mesh || mesh.vertexCount == 0) { Clear(); return false; }
 
@@ -276,6 +285,7 @@ namespace AstralOath.Client.Home
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
                 output.material = authoredMaterial ? authoredMaterial : material;
                 source = next;
+                sourceSkin=skin;
                 return RenderVisible(true);
             }
             catch (Exception error)

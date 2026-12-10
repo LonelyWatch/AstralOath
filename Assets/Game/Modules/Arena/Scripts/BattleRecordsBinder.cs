@@ -88,8 +88,10 @@ namespace AstralOath.Client.Arena
                     var map=go.GetComponent<BindingMap>();
                     Set(map,"number",Format("record.number",(string)record["number"]));
                     Set(map,"ally",(string)record["ally"]?["name"]);Set(map,"enemy",(string)record["enemy"]?["name"]);
-                    Set(map,"outcome",Outcome((int)record["outcome"]));
-                    Set(map,"metadata",Format("record.summary",L((string)record["mode"]=="tower"?"record.tower":"record.arena"),(int)record["turns"],Date(record["completedAt"])));
+                    Set(map,"outcome",OutcomeLabel(record));
+                    Set(map,"metadata",Format("record.summary",L((string)record["mode"] switch {
+                        "tower"=>"record.tower","dungeon"=>"record.dungeon",_=>"record.arena"}),
+                        (int)record["turns"],Date(record["completedAt"])));
                     Set(map,"resultLabel",L("record.result"));Set(map,"replayLabel",L("record.replay"));
                     Face(map,"allyFace",(string)record["ally"]?["avatarId"], pageFaces);Face(map,"enemyFace",(string)record["enemy"]?["avatarId"], pageFaces);
                     map.Require<GameButton>("result").Bind(rows,token=>OpenResult((string)record["id"],false,token));
@@ -111,7 +113,7 @@ namespace AstralOath.Client.Arena
             {
                 var detail=await DelayedLoadingHint.RunAsync(()=>api.DetailAsync(id,token),
                     ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();selected=detail;
-                var r=detail["record"];Text("detailTitle",Format("record.detailTitle",(string)r["number"],Outcome((int)r["outcome"])));
+                var r=detail["record"];Text("detailTitle",Format("record.detailTitle",(string)r["number"],OutcomeLabel(r)));
                 Text("detailAlly",Column(detail,0));Text("detailEnemy",Column(detail,1));
                 bool available=ReplayAvailable(detail);
                 view.Map.Require<GameButton>("detailReplay").interactable=available;
@@ -167,7 +169,8 @@ namespace AstralOath.Client.Arena
             var result=new StringBuilder((string)detail["record"][side==0?"ally":"enemy"]["name"]);result.AppendLine().AppendLine();
             foreach(var u in ((JArray)detail["result"]["units"]).OfType<JObject>().Where(x=>(int)x["slot"]["side"]==side))
             {
-                string name=heroName?.Invoke((string)u["definitionId"])??(string)u["definitionId"];
+                string name=(string)u["definitionId"]=="preview.slime"?L("record.slime"):
+                    heroName?.Invoke((string)u["definitionId"])??(string)u["definitionId"];
                 result.AppendLine(name);var c=u["contribution"];
                 result.AppendLine(Format("record.contribution",(long?)c?["damage"]??0,(long?)c?["healing"]??0,(int?)c?["kills"]??0));result.AppendLine();
             }
@@ -198,6 +201,8 @@ namespace AstralOath.Client.Arena
         }
         private string L(string key)=>locale.Resolve(key);
         private string Format(string key,params object[] args)=>string.Format(CultureInfo.InvariantCulture,L(key),args);
+        private string OutcomeLabel(JToken record)=>(string)record["terminalReason"]=="abandoned"?
+            L("record.abandoned"):Outcome((int)record["outcome"]);
         private string Outcome(int n)=>L(n==1?"record.allyWin":n==2?"record.enemyWin":"record.draw");
         private static string Date(JToken value)=>DateTimeOffset.TryParse((string)value,CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out var time)?time.ToLocalTime().ToString("MM-dd HH:mm",CultureInfo.InvariantCulture):"";
     }

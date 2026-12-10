@@ -10,12 +10,28 @@ namespace AstralOath.Client.Tests
 {
     public sealed class HomeNavigationPrefabTests
     {
+        [Test]public void ReusedHomeNavigationShowsTheAvailableDungeonWithoutItsOldLock()
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HomeWindow.prefab");
+            var instance=Object.Instantiate(prefab);
+            try
+            {
+                var map=instance.GetComponent<BindingMap>();
+                var button=map.Require<GameButton>("feature.battle");
+                AstralOath.Client.Home.HomeNavDisplay.Enable(button);
+                Assert.That(button.interactable,Is.True);
+                Assert.That(map.Require<GameText>("featureLabel.battle").color.a,Is.GreaterThan(.9f));
+                var oldLock=button.transform.Find(AstralOath.Client.Core.NodeLabel.Format("Unavailable source lock"));
+                Assert.That(oldLock==null||!oldLock.gameObject.activeSelf,Is.True);
+            }
+            finally{Object.DestroyImmediate(instance);}
+        }
         [Test]public void MainHasSixUsableNavigationTargetsAndAuthorityHeaderFields()
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HomeWindow.prefab");var map=prefab.GetComponent<BindingMap>();
             foreach(string id in new[]{"episode","side_story","battle","arena","summon","shop"})Assert.That(map.Require<GameButton>("feature."+id),Is.Not.Null);
             Assert.That(map.Require<GameText>("featureLabel.shop").color.a,Is.GreaterThan(.6f));
-            foreach(string id in new[]{"episode","side_story","battle"})
+            foreach(string id in new[]{"episode","side_story"})
             {var button=map.Require<GameButton>("feature."+id);Assert.That(button.interactable,Is.True,"未完成功能仍能点击得到说明");Assert.That(map.Require<GameText>("featureLabel."+id).color.a,Is.LessThan(.6f));}
             Assert.That(map.Require<GameButton>("profileOpen"),Is.Not.Null);Assert.That(map.Require<GameText>("profileRank").text,Does.Not.Contain("4"));
             Assert.That(map.Require<GameText>("profileExperiencePercent").text,Is.Empty,"无经验权威不能造29.3%或其他样例");

@@ -25,6 +25,7 @@
 
 - [服务端接口](../Server/README.md)：账号、背包、养成、召唤、竞技场、邮件与公共频道。
 - [主页](../Assets/Game/Modules/Home/README.md)、[竞技场](../Assets/Game/Modules/Arena/README.md)、[战斗场景](../Assets/Game/Modules/BattleScene/README.md)。
+- [资源副本界面](../Assets/Game/Modules/Dungeons/README.md)、[权威副本接口](../Server/Host/Dungeons/README.md)、[产出数值与仿真](Plans/DungeonEconomy.md)。
 - [配置源与生成](../Config/README.md)、[英雄开放与缺失列表](../Config/HeroRelease/README.md)。
 - [英雄养成初值](../Tools/HeroGrowth/README.md)、[战斗属性与等级](Development/BattleGrowth.md)、[战斗力](Development/CombatPower.md)。
 - [装备系统](Plans/EquipmentSystem.md)、[装备强化](Development/EquipmentEnhancement.md)、[装备界面参考](Development/EquipmentUiReference.md)。

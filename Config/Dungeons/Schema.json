@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:astraloath:dungeons:schema:1",
+  "title": "Dungeon economy authoring schema 1",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "provenance",
+    "references",
+    "accountModel",
+    "unlocks",
+    "grades",
+    "rewardIdentities",
+    "types",
+    "equipmentDropTables",
+    "stages"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "const": "dungeon_economy_v1"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "equipmentSpec",
+        "proposedYields",
+        "sourcePins"
+      ],
+      "properties": {
+        "equipmentSpec": {
+          "type": "object",
+          "required": [
+            "sourceId",
+            "sha256"
+          ],
+          "properties": {
+            "sourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "proposedYields": {
+          "type": "object",
+          "required": [
+            "sourceId",
+            "sha256"
+          ],
+          "properties": {
+            "sourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "sourcePins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "references": {
+      "type": "object",
+      "required": [
+        "rankExperience",
+        "rankEnergySeed",
+        "enhancementMaterials",
+        "enhancementProfiles",
+        "heroMaterials",
+        "equipmentSets"
+      ],
+      "properties": {
+        "rankExperience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rankEnergySeed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enhancementMaterials": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enhancementProfiles": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heroMaterials": {
+          "type": "string",
+          "minLength": 1
+        },
+        "equipmentSets": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "accountModel": {
+      "type": "object",
+      "required": [
+        "initialEnergy",
+        "initialExperience",
+        "recoverSeconds",
+        "refundNumerator",
+        "refundDenominator",
+        "refundRounding",
+        "daySeconds",
+        "unlockTiming",
+        "energyCarry",
+        "refundMayExceedNaturalCap"
+      ],
+      "properties": {
+        "initialEnergy": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "initialExperience": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "recoverSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "refundNumerator": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "refundDenominator": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "refundRounding": {
+          "const": "ceiling_per_level"
+        },
+        "daySeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "unlockTiming": {
+          "const": "immediate"
+        },
+        "energyCarry": {
+          "const": true
+        },
+        "refundMayExceedNaturalCap": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "unlocks": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    },
+    "grades": {
+      "const": [
+        "normal",
+        "good",
+        "rare",
+        "heroic",
+        "epic"
+      ]
+    },
+    "rewardIdentities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "family",
+          "tier"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "family": {
+            "enum": [
+              "currency",
+              "equipment_stone",
+              "accessory_stone",
+              "penguin",
+              "spirit_flower"
+            ]
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "equipmentSelection"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 80
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "equipmentSelection": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "mode",
+                  "slots",
+                  "sets"
+                ],
+                "properties": {
+                  "mode": {
+                    "const": "independent_weighted"
+                  },
+                  "slots": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "weightBp"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "weightBp": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "sets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "weightBp"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$"
+                        },
+                        "weightBp": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "equipmentDropTables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "rows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 80
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "itemLevel",
+                "grade",
+                "probabilityBp"
+              ],
+              "properties": {
+                "itemLevel": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 85
+                },
+                "grade": {
+                  "enum": [
+                    "normal",
+                    "good",
+                    "rare",
+                    "heroic",
+                    "epic"
+                  ]
+                },
+                "probabilityBp": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stage"
+      },
+      "minItems": 49,
+      "maxItems": 49
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "positiveInteger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reward": {
+      "type": "object",
+      "required": [
+        "id",
+        "quantity"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      },
+      "additionalProperties": false
+    },
+    "stage": {
+      "type": "object",
+      "required": [
+        "id",
+        "typeId",
+        "difficulty",
+        "displayName",
+        "unlockRank",
+        "energyCost",
+        "accountExperience",
+        "fixedRewards",
+        "equipmentDropTableId",
+        "enemyRef"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 80
+        },
+        "typeId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 80
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unlockRank": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "energyCost": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "accountExperience": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "fixedRewards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reward"
+          }
+        },
+        "equipmentDropTableId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          ]
+        },
+        "enemyRef": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "x-invariants": [
+    "Seven types each contain difficulties 1..7 with strictly increasing rank gates.",
+    "Stage ids are stable identities independent of unlock ranks and drop-table ids.",
+    "Every joint probability table totals 10000; original distribution hashes are opt-in audit baselines.",
+    "Equipment slot and set pools each total 10000; selections are independent random rolls.",
+    "Source paths are ASCII repository-relative and contained; historical SHA checks require --verify-sources.",
+    "Every fixed reward is an existing identity in its dungeon family.",
+    "Enemy references are null (disabled) or resolve a formation in sibling Enemies.json."
+  ],
+  "x-originalEquipmentDropSha256": "5d96c6d8d98ce365c4d0fe639fc8a7bebcc67fb9ecab8972f799f0c417488e10",
+  "x-sourceSpecificationSha256": "f625a9034b98f82006c7125160cb75a40d811a0ebdf6bea2c478f2675868e372"
+}

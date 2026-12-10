@@ -354,6 +354,7 @@ namespace AstralOath.Client.FoundationDemo
                     try { code=JsonUtility.FromJson<FailureCode>(content)?.code; } catch(ArgumentException) { }
                     throw new IOException(code??"request_failed");
                 }
+                if(response.StatusCode==System.Net.HttpStatusCode.NoContent)return null;
                 return JsonUtility.FromJson<T>(content)??throw new InvalidDataException("Empty server response.");
             }
             catch(OperationCanceledException) when(!ct.IsCancellationRequested && !token.IsCancellationRequested)

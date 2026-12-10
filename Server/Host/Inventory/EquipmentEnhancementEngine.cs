@@ -13,7 +13,9 @@ internal static class EquipmentEnhancementEngine
     {
         if (item.EnhanceLevel >= 15) throw new EntryProblem(409, "equipment_enhancement_cap");
         var profile = Profile(item);
+        var quality = EquipmentEnhancementCatalog.Qualities.FirstOrDefault(rule => rule.Grade == item.Grade);
         if (!item.EnhancementSupported || profile is not { Supported: true } ||
+            quality == null || item.Substats.Count != quality.InitialSubstats + quality.AddMilestones.Count(level => level <= item.EnhanceLevel) ||
             item.EnhanceLevel < 0 || item.MainStat.Value != profile.MainValues[item.EnhanceLevel] ||
             item.Xp < profile.XpThresholds[item.EnhanceLevel] || item.Xp >= profile.XpThresholds[item.EnhanceLevel + 1])
             throw new EntryProblem(409, "equipment_profile_unsupported");
@@ -32,17 +34,19 @@ internal static class EquipmentEnhancementEngine
         }
         if (consumed.Sum(m => m.Quantity) > 1000 || gold > int.MaxValue) throw InvalidMaterial();
         int roll = random(10000);
-        var success = roll < 8900 ? EquipmentEnhancementCatalog.Rules.Successes[0]
-            : roll < 9900 ? EquipmentEnhancementCatalog.Rules.Successes[1] : EquipmentEnhancementCatalog.Rules.Successes[2];
+        var success = EquipmentEnhancementCatalog.Rules.Successes.First(tier => (roll -= tier.ProbabilityBp) < 0);
         long granted = experience * success.ExperienceMultiplierBp / 10000;
-        int returnedPowder = checked((int)(Math.Max(0, experience - (profile.XpThresholds[15] - item.Xp)) / 100));
-        string? powderKind = returnedPowder == 0 ? null : item.Slot is "necklace" or "ring" ? "ma_est1j" : "ma_est1e";
+        // Official 2023-11-09 notice: +15 overflow includes Good/Great Success EXP.
+        string powderFamily = item.Slot is "necklace" or "ring" ? "ma_est1j" : "ma_est1e";
+        int powderExperience = EquipmentEnhancementCatalog.Rules.Materials.Single(row => row.Id == powderFamily).Experience;
+        int returnedPowder = checked((int)(Math.Max(0, granted - (profile.XpThresholds[15] - item.Xp)) / powderExperience));
+        string? powderKind = returnedPowder == 0 ? null : powderFamily;
         long afterXp = Math.Min(profile.XpThresholds[15], checked(item.Xp + granted));
         int afterLevel = item.EnhanceLevel;
         while (afterLevel < 15 && afterXp >= profile.XpThresholds[afterLevel + 1]) afterLevel++;
         var substats = item.Substats.ToList();
         var steps = new List<EquipmentEnhancementStep>();
-        int[] unlocks = item.Grade switch { "rare" => [9, 12], "heroic" => [12], "epic" => [], _ => [] };
+        int[] unlocks = quality.AddMilestones;
         for (int level = item.EnhanceLevel + 1; level <= afterLevel; level++)
         {
             if (level % 3 != 0) continue;
@@ -127,7 +131,7 @@ internal static class EquipmentEnhancementEngine
         return Rolls.Where(r => r.ItemLevel == level && r.Grade == grade && r.Family == family).ToArray();
     }
 
-    private static int RollValue(int level, string grade, string kind, Func<int, int> random)
+    internal static int RollValue(int level, string grade, string kind, Func<int, int> random)
     {
         var choices = Distribution(level, grade, kind);
         int number = random(choices.Sum(c => c.Weight));

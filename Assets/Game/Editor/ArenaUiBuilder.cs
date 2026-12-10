@@ -83,6 +83,11 @@ namespace AstralOath.Editor
             ("Assets/Game/Modules/Shop/Res/Effects/Motion/ShopMotionArt.asset", "shop/motion"),
             (ArenaTowerPath, ArenaTower.Address),
             (ShopWindowPath, AstralOath.Client.Shop.ShopWindow.Address),
+            ("Assets/Game/Modules/Dungeons/Res/Prefab/DungeonMenu.prefab", "dungeons/menu"),
+            ("Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab", "dungeons/ready"),
+            ("Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReward.prefab", "dungeons/reward"),
+            ("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset", "dungeons/art"),
+            ("Assets/Game/Modules/Dungeons/Configs/Labels.json", "dungeons/text"),
         };
         private static readonly Color Gold = new Color32(166, 139, 92, 255);
         private static readonly Color Mist = new Color32(180, 206, 216, 255);

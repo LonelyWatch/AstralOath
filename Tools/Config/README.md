@@ -1,0 +1,15 @@
+# 配置生成工具
+
+`Generate.ps1 -VerifyAccessors -SyncClient` 负责 Luban 源表与既有运行时客户端快照；`-CheckClient` 用于只读比对客户端输出，不与 `-SyncClient` 同用。
+
+普通装备强化走独立的 `GeneratEquiEnhan3CEA.py` 入口，内部调用纯数值生成器 `EquipEnhance.py`。唯一作者源为 `Config/Equipment/EnhanceRules.json`；不再从手改强化 CSV 或 `--import-export` 重建配置。运行项目 Python：
+
+```powershell
+& ./.tools/python/cpython-3.12.12-windows-x86_64-none/python.exe -B Tools/Config/GeneratEquiEnhan3CEA.py
+& ./.tools/python/cpython-3.12.12-windows-x86_64-none/python.exe -B Tools/Config/GeneratEquiEnhan3CEA.py --check
+& ./.tools/python/cpython-3.12.12-windows-x86_64-none/python.exe -B Tools/Config/TestEquipExpand.py
+```
+
+该入口重生成三张数值 CSV、来源收据及 `EquipmentEnhancementSource.g.cs`；`--check` 不写文件，检查时接受原生 Git CRLF/LF 等价。配置结构、部位主属性、概率总量与有限范围先验证。普通 35 格共享原表倍率/经验曲线，并保留已核 70/85 曲线及概率；缺少公开分布的格使用源中明确标记的可调推算策略，不把范围均匀抽样当原版算法。
+
+强化页面通过服务端 `/api/inventory/equipment/enhancement-rules` 取当前 profiles/materials/successes，无需额外 Luban 强化快照或 Unity 生成。修改后重新发布 Host；已冻结副本装备不会在结算重新生成。详细语义见 [装备源](../../Config/Equipment/README.md) 与 [强化专题](../../Docs/Development/EquipmentEnhancement.md)。

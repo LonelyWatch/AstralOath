@@ -94,6 +94,19 @@ internal sealed class BattleRecordStore(IConfiguration config)
             await OperationAudit.Record(db,tx,"battle.record.complete","server","battle","battle_record",source,null,ct);
     }
 
+    internal static async Task Abandon(MySqlConnection db,MySqlTransaction tx,string source,BattleSnapshot snapshot,CancellationToken ct)
+    {
+        if(snapshot.BattleId!=source || snapshot.Outcome!=BattleOutcome.InProgress)
+            throw new InvalidDataException("Only the actual in-progress dungeon snapshot can be abandoned.");
+        using var finish=Sql(db,tx,"""
+            UPDATE battle_record SET final_snapshot=@snapshot,outcome=@outcome,turns=@turns,
+                metadata=JSON_SET(metadata,'$.terminalReason','abandoned'),completed_at=UTC_TIMESTAMP(6)
+            WHERE source_id=@source AND mode='dungeon' AND completed_at IS NULL
+            """,("@snapshot",Encode(snapshot)),("@outcome",(int)snapshot.Outcome),("@turns",snapshot.TurnNumber),("@source",source));
+        if(await finish.ExecuteNonQueryAsync(ct)==1)
+            await OperationAudit.Record(db,tx,"battle.record.abandon","server","battle","battle_record",source,null,ct);
+    }
+
     private static async Task<ulong?> Id(MySqlConnection db,MySqlTransaction tx,string source,CancellationToken ct)
     {
         using var q=Sql(db,tx,"SELECT id FROM battle_record WHERE source_id=@source",("@source",source));
@@ -111,7 +124,7 @@ internal sealed class BattleRecordStore(IConfiguration config)
         using var q=Sql(db,null,"""
             SELECT id,mode,JSON_OBJECT('ally',JSON_EXTRACT(metadata,'$.ally'),'enemy',JSON_EXTRACT(metadata,'$.enemy'),
                 'contentHash',JSON_EXTRACT(metadata,'$.contentHash'),'rulesVersion',JSON_EXTRACT(metadata,'$.rulesVersion'),
-                'presentation',JSON_EXTRACT(metadata,'$.presentation')),
+                'presentation',JSON_EXTRACT(metadata,'$.presentation'),'terminalReason',JSON_EXTRACT(metadata,'$.terminalReason')),
                 outcome,turns,started_at,completed_at FROM battle_record
             WHERE realm_id=@realm AND completed_at IS NOT NULL
             AND (@all=1 OR ally_id=@owner OR enemy_id=@owner) AND (@cursor IS NULL OR id<@cursor)
@@ -168,6 +181,7 @@ internal sealed class BattleRecordStore(IConfiguration config)
         return new{id=id.ToString(CultureInfo.InvariantCulture),number=BattleRecordRules.Number(id),mode=row.GetString(1),
             ally=meta.GetProperty("ally"),enemy=meta.GetProperty("enemy"),contentHash=meta.GetProperty("contentHash"),
             rulesVersion=meta.GetProperty("rulesVersion"),replayVersion=1,outcome=row.GetInt32(3),turns=row.GetInt32(4),
+            terminalReason=meta.TryGetProperty("terminalReason",out var reason)?reason.GetString():null,
             replayAvailable=meta.GetProperty("presentation").GetProperty("archiveId").GetString() is {Length:32},
             replayUnavailableReason=meta.GetProperty("presentation").GetProperty("archiveId").GetString() is {Length:32}?null:"presentation_archive_unknown",
             startedAt=DateTime.SpecifyKind(row.GetDateTime(5),DateTimeKind.Utc),completedAt=DateTime.SpecifyKind(row.GetDateTime(6),DateTimeKind.Utc)};

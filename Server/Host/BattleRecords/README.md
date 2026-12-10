@@ -1,5 +1,10 @@
 # BattleRecords
 
+## 副本放弃记录
+
+资源副本沿同一持久记录与历史表现归档链写入 mode=dungeon。正常胜负由引擎事件终止；主动放弃仅保存最后真实快照、完成时间和 metadata.terminalReason=abandoned，不添加虚构BattleEnded或改造InProgress为敌胜。Abandon与副本自身终止、审计在同一事务，重复调用不重复记账；查询结果仍可只读回放该最后状态。
+
+
 竞技场爬塔及模拟战的服务端永久记录。开发预览不写公开记录；迁移 `038BattleReplay.sql` 必须先部署。编号BIGINT从1起，最少8位补零，回滚允许间隙，不截断溢出8位的编号。原SourceBattleId唯一，接受的每个操作只写一个磁带帧；持有来源战斗锁，并与权威结算/audit同一事务提交。只有完成记录对查询可见，旧战斗没有采集完整等待时间时不补造回放。
 
 ## HTTP与客户端合同

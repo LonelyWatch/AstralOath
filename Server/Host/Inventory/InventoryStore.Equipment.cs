@@ -212,7 +212,7 @@ internal sealed partial class InventoryStore
         await revision.ExecuteNonQueryAsync(ct);
     }
 
-    private static async Task InsertEquipment(MySqlConnection connection, MySqlTransaction tx, string playerId,
+    internal static async Task InsertEquipment(MySqlConnection connection, MySqlTransaction tx, string playerId,
         int capacity, IReadOnlyList<EquipmentGrant> items, string source, CancellationToken ct)
     {
         using var count = Command(connection, tx, """

@@ -298,14 +298,14 @@ namespace AstralOath.Client.BattleScene
 
         private async Task ConfigureRosterAsync(BattleSnapshot snapshot, CancellationToken token, bool replay)
         {
-            var ids = snapshot.Units.Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
+            var ids = snapshot.Units.Where(unit=>unit.DefinitionId!="preview.slime").Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
             var roster = RequireRoster();
             await (replay ? roster.SelectReplayAsync(ids, token) : roster.SelectAsync(ids, token));
             token.ThrowIfCancellationRequested();
             ReadRoster(ids);
             preparedModels.Clear();
             var models = ReadHeroModels();
-            var requested = QueueOnlineModels(snapshot.Units.Select(unit => unit.DefinitionId), models, token);
+            var requested = QueueOnlineModels(ids, models, token);
             await Task.WhenAll(requested.Values);
             token.ThrowIfCancellationRequested();
             var loaded = requested.ToDictionary(entry => entry.Key, entry => entry.Value.Result, StringComparer.Ordinal);
@@ -315,8 +315,19 @@ namespace AstralOath.Client.BattleScene
             var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), snapshot, BattleSide.Ally);
             var enemies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), snapshot, BattleSide.Enemy);
             foreach (var actor in allies.Actors.Concat(enemies.Actors)) rosterActors.Add(actor);
-            ApplyTeam(ResolveTeam(allies.Actors, allies.Heroes, models), loaded);
-            ApplyTeam(ResolveTeam(enemies.Actors, enemies.Heroes, models), loaded);
+            ConfigureTeam(allies,BattleSide.Ally);ConfigureTeam(enemies,BattleSide.Enemy);
+            void ConfigureTeam((BattlePreviewActor[] Actors,string[] Heroes) team,BattleSide side)
+            {
+                for(int i=0;i<team.Actors.Length;i++)
+                {
+                    if(team.Heroes[i]=="preview.slime")
+                    {
+                        var unit=snapshot.Units.Where(u=>u.Slot.Side==side).OrderBy(u=>u.Slot.Position).ElementAt(i);
+                        team.Actors[i].UseMonsterSkin(unit.Element);
+                    }
+                    else ApplyTeam(ResolveTeam(new[]{team.Actors[i]},new[]{team.Heroes[i]},models),loaded);
+                }
+            }
         }
 
         private static (BattlePreviewActor[] Actors, string[] Heroes) OnlineTeam(Transform team, BattleSnapshot snapshot, BattleSide side)
@@ -346,7 +357,8 @@ namespace AstralOath.Client.BattleScene
             var backdrop = useMockBackdrop ? assets.mockBackdrop : assets.arenaBackdrop;
             Rect? referenceFrame = useMockBackdrop && assets.mockBackdropFrame.width > 0 && assets.mockBackdropFrame.height > 0
                 ? assets.mockBackdropFrame : (Rect?)null;
-            viewport.UseOnlineBackdrop(InstallOnlineBackdrop(backdrop), referenceFrame);
+            if(session.PresentationMode!=OnlineBattleMode.Dungeon)
+                viewport.UseOnlineBackdrop(InstallOnlineBackdrop(backdrop), referenceFrame);
             viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
             entryHud = hud.gameObject.AddComponent<CanvasGroup>();
             entryHud.alpha = 0f;
@@ -358,8 +370,11 @@ namespace AstralOath.Client.BattleScene
                     assets.hudSprites.Single(sprite => SourceAssetKey.Of(sprite) == "cm_hud_top_btn_esc_p"));
             else if (session.Mode == OnlineBattleMode.ArtifactTrial) binder.ShowOnlineReturn();
             double battleReady = Time.realtimeSinceStartupAsDouble;
-            arrival = new BattleOnlineArrival(units, viewport, allies.Actors, enemies.Actors, assets);
-            arrival.Prepare();
+            if(session.PresentationMode!=OnlineBattleMode.Dungeon)
+            {
+                arrival = new BattleOnlineArrival(units, viewport, allies.Actors, enemies.Actors, assets);
+                arrival.Prepare();
+            }
             if (Debug.isDebugBuild)
             {
                 static string Ms(double start, double end) => ((end - start) * 1000d).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
@@ -371,6 +386,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void BeginOnlineArrival()
         {
+            if(online.PresentationMode==OnlineBattleMode.Dungeon)return;
             arrival?.Begin();
             // Level and HP follow the characters during the entry without enabling the action HUD.
             entryUnitStatus = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")).gameObject.AddComponent<CanvasGroup>();

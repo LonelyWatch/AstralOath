@@ -12,7 +12,7 @@
 
 游戏内邮件目录以 [Mail/catalog.json](Mail/Catalog.json) 为唯一编辑源，包含类型、发件人、受支持资源、确定性礼包和用途模板。Host直接嵌入并在加载时验证，客户端读取 `/api/mail/catalog` 的安全目录，不复制第二套发奖规则；字段、冻结与项目行动力边界见 [Mail说明](Mail/README.md)。这份JSON不经过Luban，修改后必须重新发布Host并运行Mail目录/事务回归。已投递邮件继续按冻结规格发奖。
 
-普通装备强化的编辑入口为 `Tables/EquiEnhancProfil5ED7.csv`、`EquipEnhanceRollC21C.csv`、`EquiEnhanMateriaCEA4.csv` 和来源JSON。它们通过 `.tools/character-assets/Scripts/python.exe Tools/Config/GeneratEquiEnhan3CEA.py` 生成服务端 `EquipmentEnhancementSource.g.cs`，不手改生成C#；不是新增Luban表。`--import-export` 仅从选择性解析的D盘原表重建源CSV，精度/经济策略和官方概率边界见[强化专题](../Docs/Development/EquipmentEnhancement.md)。
+普通装备强化的唯一编辑入口为 [Equipment/EnhanceRules.json](Equipment/EnhanceRules.json)，运行项目 Python 执行 `Tools/Config/GeneratEquiEnhan3CEA.py` 生成三张强化CSV、来源收据和服务端 `EquipmentEnhancementSource.g.cs`，`--check`只读检查输出；不手改生成文件，也不经过Luban。35格普通装备的原值/推算、75/78来源例外及金币/成功返粉边界见[装备配置](Equipment/README.md)和[强化专题](../Docs/Development/EquipmentEnhancement.md)。
 
 配置入口为 `Config/luban.conf`；`Config/Schema/` 定义字段和引用，`Config/Tables/*.csv` 是 Luban 配表的唯一数据编辑源。新增表同时维护 schema、源表、生成校验及消费模块说明。不要手改生成 C#、二进制、客户端 JSON 快照或角色导入目录；未来改用 Excel 时，每张表仍只能保留一个权威编辑源。
 

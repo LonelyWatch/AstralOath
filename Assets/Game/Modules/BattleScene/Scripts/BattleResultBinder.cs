@@ -20,7 +20,7 @@ namespace AstralOath.Client.BattleScene
         private readonly string loop;
 
         internal BattleResultBinder(Transform parent, BattleOnlineTransitionAssets assets, BattleOnlineTransitionAssets.Copy copy,
-            BattleSnapshot snapshot, IReadOnlyDictionary<string, Sprite> sprites, Action confirm)
+            BattleSnapshot snapshot, IReadOnlyDictionary<string, Sprite> sprites, Action confirm, bool partyOnly=false)
         {
             if (snapshot.Outcome == BattleOutcome.InProgress) throw new ArgumentException("A terminal battle snapshot is required.");
             var instance = UnityEngine.Object.Instantiate(assets.resultPrefab, parent, false);
@@ -44,7 +44,7 @@ namespace AstralOath.Client.BattleScene
                 canvas.overrideSorting = true;
                 canvas.sortingLayerID = owner.sortingLayerID;
                 canvas.sortingOrder = 31002;
-                if (snapshot.Outcome != BattleOutcome.Draw)
+                if (!partyOnly && snapshot.Outcome != BattleOutcome.Draw)
                 {
                     bool won = snapshot.Outcome == BattleOutcome.AllyVictory;
                     string prefix = won ? "victory" : "defeat";
@@ -64,8 +64,11 @@ namespace AstralOath.Client.BattleScene
                 }
                 var columns = new BattleResultColumn[8];
                 var ordered = new BattleUnitSnapshot[8];
+                float partySpacing=((RectTransform)map.Require<BindingMap>("unit1").transform).anchoredPosition.x-
+                    ((RectTransform)map.Require<BindingMap>("unit0").transform).anchoredPosition.x;
                 BindTeam(BattleSide.Ally, 0);
-                BindTeam(BattleSide.Enemy, 4);
+                if (!partyOnly) BindTeam(BattleSide.Enemy, 4);
+                else for(int i=4;i<8;i++)map.Require<BindingMap>("unit"+i).gameObject.SetActive(false);
                 map.Require<GameText>("title").text = snapshot.Outcome == BattleOutcome.Draw ? copy.resultDraw : copy.resultDetails;
                 map.Require<GameText>("detailsLabel").text = copy.resultDetails;
                 map.Require<GameText>("confirmLabel").text = copy.resultConfirm;
@@ -106,9 +109,18 @@ namespace AstralOath.Client.BattleScene
                 bool showing = false;
                 int transition = 0;
                 Bind(map.Require<GameButton>("details"), () => _ = Toggle(true));
-                Bind(map.Require<GameButton>("close"), () => _ = Toggle(false));
+                Bind(map.Require<GameButton>("close"), () => {if(partyOnly)confirm();else _ = Toggle(false);});
                 Bind(map.Require<GameButton>("confirm"), () => { if (!statistics.activeSelf) confirm(); });
                 view.Show();
+                if(partyOnly)
+                {
+                    map.Require<RectTransform>("emblem").gameObject.SetActive(false);
+                    map.Require<GameButton>("details").gameObject.SetActive(false);
+                    map.Require<GameButton>("confirm").gameObject.SetActive(false);
+                    for(int i=0;i<4;i++)map.Require<GameObject>("hero"+i).SetActive(false);
+                    SelectTab(0);statistics.SetActive(true);showing=true;
+                    for(int i=0;i<visibleColumns.Length;i++)visibleColumns[i].Reveal(1,i);
+                }
 
                 async Task Toggle(bool open)
                 {
@@ -163,6 +175,11 @@ namespace AstralOath.Client.BattleScene
                         if (side == BattleSide.Ally) map.Require<GameObject>("hero" + i).SetActive(i < units.Length);
                         if (i >= units.Length) continue;
                         var unit = units[i];
+                        if(partyOnly)
+                        {
+                            var rect=(RectTransform)node.transform;
+                            rect.anchoredPosition=new Vector2((i-(units.Length-1)*.5f)*partySpacing,rect.anchoredPosition.y);
+                        }
                         ordered[start + i] = unit;
                         var column = columns[start + i] = new BattleResultColumn();
                         column.Bind(node.gameObject);

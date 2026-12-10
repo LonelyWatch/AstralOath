@@ -1,5 +1,17 @@
 # BattleScene
 
+## 副本在线入口
+
+`BattleOnlineLaunch.LoadDungeonAsync` 沿用现有资源准备、场景装载、取消和卸载所有权，接受 endpoint、邀请的 roomId/battleId/contentHash/battleContentHash、现有登录 Bearer 与取消令牌。副本独立使用 `OnlineBattleMode.Dungeon`；该值尾追加，已有模式数值保留。读战斗与命令分别走 `/api/dungeons/battles/{id}` 和 `/commands`，角色操作仍由服务端判定。
+
+副本快照必须是 PvE，水合实际 Slime 定义、技能、数值及可空 monsterRank；缺少旧字段保持未知。只有英雄进入角色资源包，怪物沿场景原 Slime 来源按权威元素切换 fire/ice/wind/dark 皮肤；生产未支持的 Light 在本入口拒绝。副本保留普通战场背景和 HUD，不借用模拟战双方玩家栏、狂热、倒计时、竞技场到场标题或竞技场结算。最后一段事件呈现完成后才通知所属导航读取只读奖励收据。
+
+导航订阅 `BattleOnlineLaunch.DungeonFinished(string battleId, BattleSnapshot snapshot)`，由自己的生命周期取消请求并解绑。场景的 `DungeonOverlayRoot` 提供 Canvas 挂点，位于受控战斗 HUD 输入组之外；完成事件之前自动 `SetDungeonOverlayBlocked(true)`，收据确认后导航调用 false 并展示自己持有的离开／重刷／下一难度控件。该方法只控制显示层输入，不改变快照或发奖。重刷须先通过原 `ExitAsync` 卸载旧场，再用新邀请进入；`Returning/Exited` 继续管理返回和资源释放。卸载及 simulation 释放后挂点失效，调用方应清理自己的窗口作用域。
+
+回放白名单包含 dungeon，保持 PvE 呈现及只读控制，真实放弃的 InProgress 最后快照不会被伪造为胜负；回放不触发 live 完成事件。副本收据、MVP 与后续动作布局由独立副本 UI 模块负责，不能把只支持双方英雄头像的竞技场统计面板直接用于 Slime 阵容。
+
+`BattlePartyStats.Open` 复用原 BattleResult 与列预制，仅呈现玩家一侧并居中，仍保留三个贡献分类与关闭／释放，不索引怪物英雄头像或重新播放胜利徽章和声音。副本奖励首次显示由 `BattleOnlineTransitionAssets.PlayResultSound` 使用同一作用域播放现有胜／败音效一次；打开统计不追加该音效。人工听感与完整场景验收另列，事件调用不替代试听。
+
 直接SCSP命中、CFX容器和粒子分别按原引用格式播放。有限父的附着子占用不能超出有效父生命周期；具名循环STOP的结束段分别受显式自身寿命和父截止限制，不能把单次loop周期当作退出截止。[源语义与回归入口](../../../../Docs/Development/CharacterAssetImport.md#2-转换保留原始语义)
 
 ## 玩家头像的场景持有

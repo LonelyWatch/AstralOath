@@ -1,0 +1,352 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Data;
+using AstralOath.Server.Battle;
+using AstralOath.Server.BattleRecords;
+using AstralOath.Server.Entry;
+using AstralOath.Server.Foundation;
+using AstralOath.Server.Inventory;
+using AstralOath.Shared.Battle;
+using MySqlConnector;
+
+namespace AstralOath.Server.Dungeons;
+
+internal sealed record DungeonStart(string RequestId,string[] HeroInstanceIds);
+internal sealed record DungeonFrozen(DungeonStage Stage,DungeonHero[] Allies,DungeonFormation Enemy,
+    DungeonReward[] Rewards,EquipmentGrant[] Equipment);
+internal sealed record DungeonLoot(DungeonReward[] Materials,EquipmentGrant[] Equipment);
+
+internal sealed class DungeonStore(IConfiguration config,InventoryStore inventory,DungeonBattle battle,ArenaBattleCatalog cache)
+{
+    private sealed record Current(ulong Revision,DungeonCatalog Catalog,DungeonFormation[] Enemies);
+    private sealed record Attempt(string Id,ulong Seed,string RulesHash,DungeonFrozen Frozen,ulong Revision,
+        int Outcome,bool Abandoned,byte[] RequestHash,string? Loot,string? RankUp);
+    private const string Scope="player_id=@player AND realm_id=@realm";
+    private const string Fields="id,seed,rules_hash,frozen,revision,outcome,abandoned,request_hash,reward_receipt,rank_up_receipt";
+
+    internal static DungeonStart Canonical(DungeonStart? input)
+    {
+        static string Id(string? value)=>Guid.TryParseExact(value,"N",out var id) && id!=Guid.Empty ? id.ToString("N") :
+            throw new EntryProblem(400,"invalid_dungeon_start");
+        if(input?.HeroInstanceIds is not {Length:>=1 and <=4} || input.HeroInstanceIds.Any(s=>s==null) ||
+            input.HeroInstanceIds.All(s=>s=="")) throw new EntryProblem(400,"invalid_dungeon_start");
+        string request=Id(input.RequestId);
+        var heroes=input.HeroInstanceIds.Select(s=>s.Length==0?"":Id(s)).ToArray();
+        if(heroes.Where(s=>s!="").Distinct(StringComparer.Ordinal).Count()!=heroes.Count(s=>s!=""))
+            throw new EntryProblem(400,"invalid_dungeon_start");
+        return new(request,heroes);
+    }
+
+    internal static byte[] RequestHash(string stage,DungeonStart input)
+    {
+        if(!DungeonCatalog.Key(stage))throw new EntryProblem(400,"invalid_dungeon_stage");
+        var canonical=Canonical(input);
+        return SHA256.HashData(Encoding.UTF8.GetBytes(Encode(new{stage,heroInstanceIds=canonical.HeroInstanceIds})));
+    }
+
+    private async Task<MySqlConnection> Open(string owner,CancellationToken ct)
+    {
+        var settings=config.GetConnectionString("MySql");
+        if(string.IsNullOrWhiteSpace(settings))throw new EntryProblem(503,"database_unavailable");
+        var db=new MySqlConnection(settings);
+        try {await db.OpenAsync(ct);if(!await PlayerNicknameRegistry.InRealm(db,owner,ct))throw new EntryProblem(403,"invalid_realm");return db;}
+        catch {await db.DisposeAsync();throw;}
+    }
+
+    private async Task<Current> Load(MySqlConnection db,MySqlTransaction tx,CancellationToken ct)
+    {
+        using var query=Sql(db,tx,null,"SELECT revision,catalog,enemies FROM dungeon_config WHERE realm_id=@realm");
+        await using var row=await query.ExecuteReaderAsync(ct);
+        if(!await row.ReadAsync(ct))throw new EntryProblem(503,"dungeon_config_unavailable");
+        try {return new(row.GetUInt64(0),DungeonCatalog.Parse(row.GetString(1)),battle.ParseEnemies(row.GetString(2)));}
+        catch(InvalidDataException){throw new EntryProblem(503,"dungeon_config_invalid");}
+    }
+
+    private static async Task<int> Rank(MySqlConnection db,MySqlTransaction tx,string owner,CancellationToken ct)
+    {
+        var rules=await PlayerRank.Read(db,tx,ct);
+        using var q=Sql(db,tx,owner,"SELECT COALESCE((SELECT experience FROM player_rank_progress WHERE "+Scope+"),0)");
+        return rules.Level(Convert.ToInt64(await q.ExecuteScalarAsync(ct)));
+    }
+
+    internal async Task<object> List(string owner,CancellationToken ct)
+    {
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
+        await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
+        var current=await Load(db,tx,ct);
+        var energy=await RankEnergy.Read(db,tx,owner,ct);
+        int rank=await Rank(db,tx,owner,ct);
+        var result=new{current.Revision,rank,energy=energy.Balance,naturalEnergyCap=energy.NaturalCap,
+            types=current.Catalog.Types,stages=current.Catalog.Stages.Select(s=>new{s.Id,s.TypeId,s.Difficulty,s.DisplayName,
+                s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.EquipmentDropTableId,
+                unlocked=s.UnlockRank<=rank,battleAvailable=s.EnemyRef!=null && current.Enemies.Any(e=>e.Id==s.EnemyRef),
+                equipmentAvailable=CanDropEquipment(current.Catalog,s)})};
+        await tx.CommitAsync(ct);return result;
+    }
+
+    internal async Task<object> Inspect(string owner,string stageId,CancellationToken ct)
+    {
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
+        var current=await Load(db,tx,ct);
+        var stage=current.Catalog.Stage(stageId);
+        var formation=current.Enemies.FirstOrDefault(e=>e.Id==stage.EnemyRef)
+            ?? throw new EntryProblem(503,"dungeon_battle_unavailable");
+        var result=new{current.Revision,stage,enemies=formation.Units.Select(unit=>
+        {
+            var monster=unit.Monster ?? throw new EntryProblem(503,"dungeon_battle_unavailable");
+            return new{unit.Slot,monster.DefinitionId,monster.NameKey,monster.Element,monster.Level,monster.Rank,monster.SkillIds};
+        }).ToArray()};
+        await tx.CommitAsync(ct);return result;
+    }
+
+    internal async Task<BattlePreviewInvitation> Start(string owner,string stageId,DungeonStart input,CancellationToken ct)
+    {
+        input=Canonical(input);byte[] fingerprint=RequestHash(stageId,input);
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
+        await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
+        using var previous=Sql(db,tx,owner,$"SELECT {Fields} FROM dungeon_battle WHERE {Scope} AND request_id=@request",("@request",input.RequestId));
+        var attempt=await ReadAttempt(previous,ct);
+        BattlePreviewRoom room;
+        if(attempt!=null)
+        {
+            if(!CryptographicOperations.FixedTimeEquals(attempt.RequestHash,fingerprint))throw new EntryProblem(409,"request_conflict");
+            if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
+            await RequirePresentation(db,tx,attempt.Id,ct);
+            room=await Restore(db,tx,attempt,ct);
+        }
+        else
+        {
+            var current=await Load(db,tx,ct);
+            var stage=current.Catalog.Stage(stageId);
+            if(stage.UnlockRank>await Rank(db,tx,owner,ct))throw new EntryProblem(409,"dungeon_stage_locked");
+            if(!CanDropEquipment(current.Catalog,stage))throw new EntryProblem(503,"dungeon_equipment_unavailable");
+            var enemies=current.Enemies.FirstOrDefault(e=>e.Id==stage.EnemyRef) ?? throw new EntryProblem(503,"dungeon_battle_unavailable");
+            var slots=input.HeroInstanceIds.Select((id,index)=>(id,slot:index+1)).Where(s=>s.id!="").ToArray();
+            var ids=slots.Select(s=>s.id).ToArray();
+            var owned=await inventory.ReadLockedFormation(db,tx,owner,ids,ct);
+            if(owned.Any(h=>!HeroLaunchPolicy.Current.Allows(h.HeroId)))throw new EntryProblem(409,"hero_not_available");
+            var allies=owned.Select((h,index)=>battle.Freeze(ids[index],slots[index].slot,h)).ToArray();
+            ulong seed=ArenaBattleCatalog.NewSeed();
+            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,FreezeEquipment(current.Catalog,stage,seed));
+            attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null);
+            room=battle.Create(attempt.Id,attempt.Seed,allies,enemies);
+            var energy=await RankEnergy.Read(db,tx,owner,ct);
+            string operation=Guid.NewGuid().ToString("N");
+            await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:start:"+attempt.Id)),ct);
+            await energy.Change(-stage.EnergyCost,operation,ct);
+            using var insert=Sql(db,tx,owner,"""
+                INSERT INTO dungeon_battle(id,player_id,realm_id,request_id,request_hash,stage_id,config_revision,seed,rules_hash,frozen,created_at)
+                VALUES(@id,@player,@realm,@request,@requestHash,@stage,@config,@seed,@rules,@frozen,UTC_TIMESTAMP(6))
+                """,("@id",attempt.Id),("@request",input.RequestId),("@requestHash",fingerprint),("@stage",stageId),
+                ("@config",current.Revision),("@seed",attempt.Seed),("@rules",attempt.RulesHash),("@frozen",Encode(frozen)));
+            await insert.ExecuteNonQueryAsync(ct);
+            await BeginRecord(db,tx,owner,attempt,room,ct);
+            await OperationAudit.Record(db,tx,"dungeon.start","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+            await Finish(db,tx,owner,attempt,room.Read(0).Snapshot.Outcome,ct);
+        }
+        await tx.CommitAsync(ct);cache.RememberBattle(attempt.Id,attempt.Revision,room);
+        return new(attempt.Id,"","",DateTimeOffset.MaxValue,attempt.RulesHash,room.Read(0)){BattleContentHash=battle.BattleHash};
+    }
+
+    internal static bool CanDropEquipment(DungeonCatalog catalog,DungeonStage stage)
+    {
+        if(stage.TypeId is not("equipment" or "accessory"))return true;
+        var type=catalog.Types.Single(t=>t.Id==stage.TypeId);
+        var table=catalog.EquipmentDropTables.Single(t=>t.Id==stage.EquipmentDropTableId);
+        return table.Rows.All(row=>type.EquipmentSelection!.Slots.All(slot=>type.EquipmentSelection.Sets.All(set=>
+            DungeonEquipFactory.CanGenerate(row.ItemLevel,row.Grade,slot.Id,set.Id))));
+    }
+
+    internal static EquipmentGrant[] FreezeEquipment(DungeonCatalog catalog,DungeonStage stage,ulong seed)
+    {
+        if(stage.TypeId is not("equipment" or "accessory"))return [];
+        if(!CanDropEquipment(catalog,stage))throw new EntryProblem(503,"dungeon_equipment_unavailable");
+        // A separate SplitMix stream never consumes combat RNG. Persist the complete item before charging energy.
+        var random=new BattleRandom(seed^0xA37F516BD4092E63UL);
+        int Draw(int bound)
+        {
+            if(bound<=0)throw new ArgumentOutOfRangeException(nameof(bound));
+            ulong limit=ulong.MaxValue-ulong.MaxValue%(ulong)bound,value;
+            do{value=random.NextUInt64();}while(value>=limit);
+            return (int)(value%(ulong)bound);
+        }
+        var selection=catalog.Types.Single(t=>t.Id==stage.TypeId).EquipmentSelection!;
+        int roll=Draw(10000);
+        var table=catalog.EquipmentDropTables.Single(t=>t.Id==stage.EquipmentDropTableId);
+        var drop=table.Rows.First(row=>(roll-=row.ProbabilityBp)<0);
+        string slot=selection.Slots[DungeonCatalog.Roll(selection.Slots,Draw)].Id;
+        string set=selection.Sets[DungeonCatalog.Roll(selection.Sets,Draw)].Id;
+        return [DungeonEquipFactory.Make(drop.ItemLevel,drop.Grade,slot,set,Draw)];
+    }
+
+    internal async Task<BattlePreviewUpdate> Read(string owner,string id,ulong after,CancellationToken ct)
+    {
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
+        var attempt=await Owned(db,tx,owner,id,ct);
+        if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
+        await RequirePresentation(db,tx,id,ct);
+        var room=cache.FindBattle(id,attempt.Revision) ?? await Restore(db,tx,attempt,ct);
+        var update=room.Read(after);
+        await tx.CommitAsync(ct);cache.RememberBattle(id,attempt.Revision,room);return update;
+    }
+
+    internal async Task<BattlePreviewCommandReply> Submit(string owner,string id,BattlePreviewCommand command,CancellationToken ct)
+    {
+        if(!command.IsValid() || command.BattleId!=id || command.ContentHash!=battle.RulesHash)
+            throw new EntryProblem(400,"invalid_dungeon_command");
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
+        await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
+        var attempt=await Owned(db,tx,owner,id,ct);
+        if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
+        await RequirePresentation(db,tx,id,ct);
+        // A rejected or rolled-back command must never mutate a shared committed room.
+        var room=await Restore(db,tx,attempt,ct);
+        var result=room.Submit(BattleSide.Ally,command) ?? throw new EntryProblem(403,"dungeon_wrong_side");
+        if(result.Status==BattleCommandStatus.Accepted)
+        {
+            using var add=Sql(db,tx,owner,"INSERT INTO dungeon_command(battle_id,sequence,payload) VALUES(@id,@sequence,@payload)",
+                ("@id",id),("@sequence",command.Sequence),("@payload",Encode(command)));
+            await add.ExecuteNonQueryAsync(ct);
+            using var revision=Sql(db,tx,owner,"UPDATE dungeon_battle SET revision=revision+1 WHERE "+Scope+" AND id=@id",("@id",id));
+            await revision.ExecuteNonQueryAsync(ct);
+            await BattleRecordStore.Append(db,tx,id,BattleSide.Ally,command,0,0,false,
+                new(attempt.RulesHash,result.Snapshot,false,result.Events),ct);
+            await Finish(db,tx,owner,attempt,result.Snapshot.Outcome,ct);
+            attempt=attempt with{Revision=attempt.Revision+1};
+        }
+        await tx.CommitAsync(ct);cache.RememberBattle(id,attempt.Revision,room);return result;
+    }
+
+    internal async Task<object> Result(string owner,string id,CancellationToken ct)
+    {
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
+        var attempt=await Owned(db,tx,owner,id,ct);
+        int rank=await Rank(db,tx,owner,ct);
+        var result=new{id=attempt.Id,finished=attempt.Outcome!=0 || attempt.Abandoned,attempt.Abandoned,
+            outcome=attempt.Outcome,rewards=attempt.Loot==null?new DungeonLoot([],[]):Decode<DungeonLoot>(attempt.Loot),
+            stageId=attempt.Frozen.Stage.Id,allies=attempt.Frozen.Allies,rank,
+            accountExperience=attempt.Outcome==(int)BattleOutcome.AllyVictory?attempt.Frozen.Stage.AccountExperience:0,
+            rankUp=attempt.RankUp==null?null:Decode<RankEnergy.RankUpReceipt>(attempt.RankUp)};
+        await tx.CommitAsync(ct);return result;
+    }
+
+    internal async Task Abandon(string owner,string id,CancellationToken ct)
+    {
+        await using var db=await Open(owner,ct);
+        await using var tx=await db.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
+        await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
+        var attempt=await Owned(db,tx,owner,id,ct);
+        if(!attempt.Abandoned && attempt.Outcome==0)
+        {
+            var last=await Restore(db,tx,attempt,ct);
+            using var update=Sql(db,tx,owner,"UPDATE dungeon_battle SET abandoned=1,completed_at=UTC_TIMESTAMP(6) WHERE "+
+                Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@id",id));
+            if(await update.ExecuteNonQueryAsync(ct)==1)
+            {
+                await BattleRecordStore.Abandon(db,tx,id,last.Read(0).Snapshot,ct);
+                await OperationAudit.Record(db,tx,"dungeon.abandon","arena_player",owner,"dungeon_battle",id,null,ct);
+            }
+        }
+        await tx.CommitAsync(ct);
+    }
+
+    private static async Task Finish(MySqlConnection db,MySqlTransaction tx,string owner,Attempt attempt,BattleOutcome outcome,CancellationToken ct)
+    {
+        if(outcome==BattleOutcome.InProgress)return;
+        using var finish=Sql(db,tx,owner,"UPDATE dungeon_battle SET outcome=@outcome,completed_at=UTC_TIMESTAMP(6) WHERE "+
+            Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@outcome",(int)outcome),("@id",attempt.Id));
+        if(await finish.ExecuteNonQueryAsync(ct)!=1)return;
+        await OperationAudit.Record(db,tx,"dungeon.finish","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+        if(outcome!=BattleOutcome.AllyVictory)return;
+        await InventoryStore.EnsureStarters(db,tx,owner,ct);
+        var balances=await InventoryStore.ReadMaterialBalances(db,tx,owner,ct);
+        if(attempt.Frozen.Rewards.Any(r=>balances.GetValueOrDefault(r.Id)+(long)r.Quantity>1000000000))
+            throw new EntryProblem(409,"resource_overflow");
+        string operation=Guid.NewGuid().ToString("N");
+        await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:reward:"+attempt.Id)),ct);
+        foreach(var reward in attempt.Frozen.Rewards)
+            await InventoryStore.PostMaterial(db,tx,owner,operation,reward.Id,reward.Quantity,ct);
+        if(attempt.Frozen.Equipment.Length>0)
+        {
+            using(var ensure=Sql(db,tx,owner,"INSERT INTO inventory_equipment_capacity(player_id,realm_id) VALUES(@player,@realm) ON DUPLICATE KEY UPDATE player_id=@player"))
+                await ensure.ExecuteNonQueryAsync(ct);
+            using var capacity=Sql(db,tx,owner,"SELECT capacity FROM inventory_equipment_capacity WHERE "+Scope);
+            int room=Convert.ToInt32(await capacity.ExecuteScalarAsync(ct));
+            await InventoryStore.InsertEquipment(db,tx,owner,room,attempt.Frozen.Equipment,"dungeon:"+attempt.Id,ct);
+            using var revision=Sql(db,tx,owner,"UPDATE inventory_equipment_capacity SET revision=revision+1 WHERE "+Scope);
+            await revision.ExecuteNonQueryAsync(ct);
+        }
+        var rank=await RankEnergy.AwardExperience(db,tx,owner,"dungeon:"+attempt.Id,attempt.Frozen.Stage.AccountExperience,ct);
+        using var receipt=Sql(db,tx,owner,"UPDATE dungeon_battle SET reward_receipt=@loot,rank_up_receipt=@rank WHERE "+Scope+" AND id=@id",
+            ("@loot",Encode(new DungeonLoot(attempt.Frozen.Rewards,attempt.Frozen.Equipment))),
+            ("@rank",rank==null?null:Encode(rank)),("@id",attempt.Id));
+        await receipt.ExecuteNonQueryAsync(ct);
+        await OperationAudit.Record(db,tx,"dungeon.reward","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+    }
+
+    private async Task<Attempt> Owned(MySqlConnection db,MySqlTransaction tx,string owner,string id,CancellationToken ct)
+    {
+        using var query=Sql(db,tx,owner,$"SELECT {Fields} FROM dungeon_battle WHERE {Scope} AND id=@id",("@id",id));
+        return await ReadAttempt(query,ct) ?? throw new EntryProblem(404,"dungeon_battle_not_found");
+    }
+
+    private static async Task<Attempt?> ReadAttempt(MySqlCommand query,CancellationToken ct)
+    {
+        await using var row=await query.ExecuteReaderAsync(ct);
+        if(!await row.ReadAsync(ct))return null;
+        return new(row.GetString(0),row.GetUInt64(1),row.GetString(2),Decode<DungeonFrozen>(row.GetString(3)),row.GetUInt64(4),
+            row.GetInt32(5),row.GetBoolean(6),(byte[])row[7],row.IsDBNull(8)?null:row.GetString(8),row.IsDBNull(9)?null:row.GetString(9));
+    }
+
+    private async Task<BattlePreviewRoom> Restore(MySqlConnection db,MySqlTransaction tx,Attempt attempt,CancellationToken ct)
+    {
+        if(attempt.RulesHash!=battle.RulesHash)throw new EntryProblem(409,"battle_content_mismatch");
+        var room=battle.Create(attempt.Id,attempt.Seed,attempt.Frozen.Allies,attempt.Frozen.Enemy);
+        using var query=Sql(db,tx,null,"SELECT payload FROM dungeon_command WHERE battle_id=@id ORDER BY sequence",("@id",attempt.Id));
+        await using var rows=await query.ExecuteReaderAsync(ct);
+        while(await rows.ReadAsync(ct))
+            if(room.Submit(BattleSide.Ally,Decode<BattlePreviewCommand>(rows.GetString(0)))?.Status!=BattleCommandStatus.Accepted)
+                throw new InvalidDataException("Dungeon command history diverged.");
+        if(attempt.Outcome!=0 && (int)room.Read(0).Snapshot.Outcome!=attempt.Outcome)
+            throw new InvalidDataException("Dungeon outcome diverged.");
+        return room;
+    }
+
+    private async Task RequirePresentation(MySqlConnection db,MySqlTransaction tx,string id,CancellationToken ct)
+    {
+        using var query=Sql(db,tx,null,"SELECT JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.presentation.archiveId')) FROM battle_record WHERE source_id=@id",("@id",id));
+        PresentationGate.RequireClient(cache.PresentationArchiveId,await query.ExecuteScalarAsync(ct) as string);
+    }
+
+    private async Task BeginRecord(MySqlConnection db,MySqlTransaction tx,string owner,Attempt attempt,BattlePreviewRoom room,CancellationToken ct)
+    {
+        using var query=Sql(db,tx,owner,"SELECT display_name,avatar_id FROM arena_player WHERE id=@player");
+        RecordSeat ally;
+        await using(var row=await query.ExecuteReaderAsync(ct))
+        {if(!await row.ReadAsync(ct))throw new EntryProblem(401,"unauthorized");ally=new(row.GetString(0),row.GetString(1));}
+        var frozen=attempt.Frozen;
+        string? enemyAvatar=frozen.Enemy.Units[0].Monster==null?frozen.Enemy.Units[0].HeroId:null;
+        var metadata=BattleRecordStore.Metadata(attempt.Seed,attempt.RulesHash,BattlePreviewFactory.RulesVersion,ally,
+            new(frozen.Stage.DisplayName,enemyAvatar!),frozen,cache.PresentationArchiveId);
+        await BattleRecordStore.Begin(db,tx,attempt.Id,EntryEndpoints.RealmId,"dungeon",owner,null,metadata,room.Read(0),ct);
+    }
+
+    private static MySqlCommand Sql(MySqlConnection db,MySqlTransaction? tx,string? owner,string sql,
+        params (string Name,object? Value)[] values)
+    {
+        var query=new MySqlCommand(sql,db,tx);query.Parameters.AddWithValue("@player",owner??"");
+        query.Parameters.AddWithValue("@realm",EntryEndpoints.RealmId);
+        foreach(var (name,value) in values)query.Parameters.AddWithValue(name,value);
+        return query;
+    }
+
+    private static string Encode<T>(T value)=>JsonSerializer.Serialize(value,DungeonCatalog.Json);
+    private static T Decode<T>(string value)=>JsonSerializer.Deserialize<T>(value,DungeonCatalog.Json) ?? throw new InvalidDataException("Invalid frozen dungeon battle.");
+}

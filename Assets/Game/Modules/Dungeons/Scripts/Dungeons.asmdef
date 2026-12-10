@@ -1,0 +1,6 @@
+{
+  "name": "AstralOath.Client.Dungeons",
+  "rootNamespace": "AstralOath.Client.Dungeons",
+  "references": ["AstralOath.Client.Core", "AstralOath.Client.Common", "AstralOath.Client.UI", "Unity.TextMeshPro", "UnityEngine.UI"],
+  "autoReferenced": false
+}

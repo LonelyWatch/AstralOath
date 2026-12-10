@@ -1,0 +1,58 @@
+using System;
+using System.Linq;
+using AstralOath.Client.Dungeons;
+using NUnit.Framework;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class DungeonUiTests
+    {
+        static readonly DungeonHeroDto[] Owned =
+        {
+            new DungeonHeroDto { instanceId="a",templateId="c1001" },
+            new DungeonHeroDto { instanceId="b",templateId="c1001" },
+            new DungeonHeroDto { instanceId="c",templateId="c1005" }
+        };
+        [Test] public void FiveCategoriesCoverSevenTypesExactlyOnce()
+        {
+            Assert.That(DungeonSelection.Categories.Length,Is.EqualTo(5));
+            Assert.That(DungeonSelection.Categories.SelectMany(DungeonSelection.Types),Is.EquivalentTo(new[]{
+                "equipment","accessory","equipment_stone","accessory_stone","gold","penguin","spirit_flower"}));
+        }
+        [Test] public void UnknownCategoryDoesNotCreateAnotherDungeon()
+        { Assert.Throws<ArgumentException>(()=>DungeonSelection.Types("fake")); }
+        [Test] public void ServerGateAndPendingEquipmentBothPreventEntry()
+        {
+            var stage=new DungeonStageDto { typeId="equipment",unlockRank=10,unlocked=true,battleAvailable=true,equipmentAvailable=true };
+            Assert.That(DungeonSelection.CanEnter(stage,10),Is.True);
+            Assert.That(DungeonSelection.CanEnter(stage,9),Is.False);
+            stage.equipmentAvailable=false;Assert.That(DungeonSelection.CanEnter(stage,10),Is.False);
+            stage.typeId="gold";Assert.That(DungeonSelection.CanEnter(stage,10),Is.True);
+            stage.unlocked=false;Assert.That(DungeonSelection.CanEnter(stage,10),Is.False);
+        }
+        [Test] public void CopyKeepsFourPositionGapsAndNeverAliasesSavedSquad()
+        {
+            var source=new[]{"a","","c"};var copy=DungeonSelection.CopySlots(source);
+            Assert.That(copy,Is.EqualTo(new[]{"a","","c",""}));copy[0]="";Assert.That(source[0],Is.EqualTo("a"));
+        }
+        [Test] public void FourSlotsRejectDuplicateTemplateEvenWithDifferentInstances()
+        {
+            Assert.That(DungeonSelection.IsValid(new[]{"a","","c",""},Owned),Is.True);
+            Assert.That(DungeonSelection.IsValid(new[]{"a","b","",""},Owned),Is.False);
+            Assert.That(DungeonSelection.IsValid(new[]{"unknown","","",""},Owned),Is.False);
+            Assert.That(DungeonSelection.IsValid(new[]{"","","",""},Owned),Is.False);
+            Assert.That(DungeonSelection.IsValid(new[]{"","","",""},Owned,false),Is.True);
+        }
+        [Test] public void AssignmentRejectsSameTemplateAndPreservesThePreviousFormation()
+        {
+            var source=new[]{"a","","",""};
+            Assert.Throws<ArgumentException>(()=>DungeonSelection.Assign(source,2,"b",Owned));
+            Assert.That(source,Is.EqualTo(new[]{"a","","",""}));
+            Assert.That(DungeonSelection.Assign(source,4,"c",Owned),Is.EqualTo(new[]{"a","","","c"}));
+        }
+        [Test] public void RemovingOneHeroCanRepairAnOldInvalidSquad()
+        { Assert.That(DungeonSelection.Assign(new[]{"a","b","",""},2,"",Owned),Is.EqualTo(new[]{"a","","",""})); }
+        [Test] public void SquadOutsideFourPositionsIsRejected()
+        { Assert.Throws<ArgumentException>(()=>DungeonSelection.CopySlots(new[]{"a","","","","c"})); }
+    }
+}

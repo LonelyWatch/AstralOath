@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
+using AstralOath.Shared.Battle;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -25,6 +26,37 @@ namespace AstralOath.Client.BattleScene
 
         public static event Func<Task> Returning;
         public static event Action Exited;
+        public static event Action<string,BattleSnapshot> DungeonFinished;
+        private static string dungeonBattleId;
+        private static RectTransform dungeonOverlayRoot;
+        private static Action<bool> dungeonInputBlocker;
+        private static bool dungeonFinished;
+        public static RectTransform DungeonOverlayRoot=>dungeonOverlayRoot;
+
+        public static void SetDungeonOverlayBlocked(bool blocked)
+        {
+            if(!dungeonOverlayRoot || dungeonInputBlocker==null)throw new InvalidOperationException("No dungeon scene owns the overlay.");
+            dungeonInputBlocker(blocked);
+        }
+
+        internal static void BindDungeon(string battleId,RectTransform root,Action<bool> block)
+        {
+            if(string.IsNullOrEmpty(battleId)||!root||block==null)throw new ArgumentException("A dungeon overlay requires a scene owner.");
+            if(dungeonOverlayRoot)throw new InvalidOperationException("A dungeon overlay is already owned.");
+            dungeonBattleId=battleId;dungeonOverlayRoot=root;dungeonInputBlocker=block;dungeonFinished=false;
+        }
+
+        internal static void NotifyDungeonFinished(BattleSnapshot snapshot,bool presenting)
+        {
+            if(snapshot==null||snapshot.BattleId!=dungeonBattleId||presenting||snapshot.Outcome==BattleOutcome.InProgress||dungeonFinished)return;
+            dungeonFinished=true;SetDungeonOverlayBlocked(true);DungeonFinished?.Invoke(snapshot.BattleId,snapshot);
+        }
+
+        internal static void ClearDungeon(string battleId)
+        {
+            if(battleId!=dungeonBattleId)return;
+            dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -39,6 +71,7 @@ namespace AstralOath.Client.BattleScene
             SuspendedHome.Clear();
             Returning = null;
             Exited = null;
+            DungeonFinished=null;dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
         }
 
         public static bool IsActive => loading || sceneHandle != null || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded;
@@ -268,6 +301,12 @@ namespace AstralOath.Client.BattleScene
                 cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup, presentation: presentation);
         }
 
+        public static Task LoadDungeonAsync(IAssetService assets,ISceneAssetService scenes,Uri endpoint,
+            string roomId,string battleId,string contentHash,string battleContentHash,string bearer,CancellationToken cancellationToken,
+            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null) =>
+            LoadCoreAsync(assets,scenes,endpoint,roomId,battleId,contentHash,bearer,true,cancellationToken,null,null,
+                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation);
+
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
             GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
         {
@@ -304,7 +343,7 @@ namespace AstralOath.Client.BattleScene
             try
             {
                 home = SceneManager.GetActiveScene();
-                activePreparation = prepared ?? new Preparation(assets, scenes, cancellationToken, requireDecisionClock: mode != OnlineBattleMode.Replay);
+                activePreparation = prepared ?? new Preparation(assets, scenes, cancellationToken, requireDecisionClock: mode != OnlineBattleMode.Replay && mode != OnlineBattleMode.Dungeon);
                 pendingPreparation = null;
                 AcceptPlayerArtwork(players);
                 session = spectator != null ? BattleOnlineSession.ForSpectator(spectator) :
@@ -363,6 +402,10 @@ namespace AstralOath.Client.BattleScene
                         " gateClosedMs=" + Ms(installed - closed) + " launchToOpenMs=" + Ms(installed - started));
                 }
                 await gate.OpenAsync(cancellationToken);
+                if(mode==OnlineBattleMode.Dungeon || replay?.IsDungeon==true)
+                {
+                    staged.Host.FinishOnlineEntry();return;
+                }
                 if (spectator != null) return;
                 staged.Host.BeginOnlineArrival();
                 while (!staged.Host.OnlineArrivalIgnitionReady)

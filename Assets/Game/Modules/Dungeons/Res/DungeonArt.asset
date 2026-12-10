@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3da261ff9b69416ca210a014e205bafd, type: 3}
+  m_Name: DungeonArt
+  m_EditorClassIdentifier: 
+  categories:
+  - id: equipment
+    image: {fileID: 21300000, guid: 766596ad581a0214c86d691642552bca, type: 3}
+    icon: {fileID: 21300000, guid: be4cc4e4920a48518eb48f6bed0b3f0a, type: 3}
+    grade: 0
+  - id: stone
+    image: {fileID: 21300000, guid: 15c7c2504d5795d42b22c2d387d78618, type: 3}
+    icon: {fileID: 21300000, guid: e0c8c79fe62e5a8d966859fda2444fdf, type: 3}
+    grade: 0
+  - id: gold
+    image: {fileID: 21300000, guid: 2ed82bb7355fffd4896e5667d4ff51dd, type: 3}
+    icon: {fileID: 21300000, guid: 59b51610d5f05f3bbdeeebbf7078d667, type: 3}
+    grade: 0
+  - id: penguin
+    image: {fileID: 21300000, guid: e38050234a771ec4ba892561e32448c6, type: 3}
+    icon: {fileID: 21300000, guid: 9501595dc06940769a6c0cd4d7e2c2a0, type: 3}
+    grade: 0
+  - id: spirit_flower
+    image: {fileID: 21300000, guid: c5f08d7b4f16abd4a9278c4fcb53c04f, type: 3}
+    icon: {fileID: 21300000, guid: aa5cec0ede994352baad72965a37850b, type: 3}
+    grade: 0
+  materialIcons:
+  - id: ma_m8011
+    image: {fileID: 21300000, guid: 9501595dc06940769a6c0cd4d7e2c2a0, type: 3}
+    icon: {fileID: 0}
+    grade: 1
+  - id: ma_m8021
+    image: {fileID: 21300000, guid: 2c578cc7cd794cb9919a964b32c2fba9, type: 3}
+    icon: {fileID: 0}
+    grade: 2
+  - id: ma_m8031
+    image: {fileID: 21300000, guid: 98bbbdad044048e09fc3ceb6fd11b8dd, type: 3}
+    icon: {fileID: 0}
+    grade: 3
+  - id: ma_elemental_1
+    image: {fileID: 21300000, guid: aa5cec0ede994352baad72965a37850b, type: 3}
+    icon: {fileID: 0}
+    grade: 2
+  - id: ma_elemental_2
+    image: {fileID: 21300000, guid: 62f1bf15f4bb452b8f1253ee1833c58f, type: 3}
+    icon: {fileID: 0}
+    grade: 3
+  - id: ma_elemental_3
+    image: {fileID: 21300000, guid: 314fde2f00634c0db6f66322e5625af5, type: 3}
+    icon: {fileID: 0}
+    grade: 4
+  - id: ma_est2e
+    image: {fileID: 21300000, guid: e2471ce2df6c5b5596e1318fe882073b, type: 3}
+    icon: {fileID: 0}
+    grade: 2
+  - id: ma_est4e
+    image: {fileID: 21300000, guid: e3fefabae2a85e4c8bdae2eee217717a, type: 3}
+    icon: {fileID: 0}
+    grade: 4
+  - id: ma_est6e
+    image: {fileID: 21300000, guid: e0c8c79fe62e5a8d966859fda2444fdf, type: 3}
+    icon: {fileID: 0}
+    grade: 5
+  - id: ma_est2j
+    image: {fileID: 21300000, guid: b9c857e9460b5309a813d39275543485, type: 3}
+    icon: {fileID: 0}
+    grade: 2
+  - id: ma_est4j
+    image: {fileID: 21300000, guid: dc173b413ed85ae2b7e9af45179aedf9, type: 3}
+    icon: {fileID: 0}
+    grade: 4
+  - id: ma_est6j
+    image: {fileID: 21300000, guid: de81915fc2a1545ea5e69e18e96ffd0d, type: 3}
+    icon: {fileID: 0}
+    grade: 5
+  - id: gold
+    image: {fileID: 21300000, guid: 59b51610d5f05f3bbdeeebbf7078d667, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  frames:
+  - id: quality1
+    image: {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: quality2
+    image: {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: quality3
+    image: {fileID: 21300000, guid: 6dc2885c2fd75a7c8046127299c288e0, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: quality4
+    image: {fileID: 21300000, guid: d083fcc92bad5948866ac4172d7e1686, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: quality5
+    image: {fileID: 21300000, guid: 5574a56f0a03582c8708cd01280ac73a, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  monsterFaces:
+  - id: Fire
+    image: {fileID: 21300000, guid: e1bf1971466ba714ba2265d7c781bed1, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Ice
+    image: {fileID: 21300000, guid: c616b14c8c0ffec4dadb727f83958e1f, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Wind
+    image: {fileID: 21300000, guid: 12b6a3ac1d8ed544e816b5b85e239795, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Dark
+    image: {fileID: 21300000, guid: 23e83cb2a9961964b9ef959fe0cfdd27, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  levelElements:
+  - id: Fire
+    image: {fileID: 21300000, guid: 126b74d98b5153b994cee6dc7455fd5f, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Ice
+    image: {fileID: 21300000, guid: 904b136a52cf5af392f4f796b60a99ea, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Wind
+    image: {fileID: 21300000, guid: 5d6868b34fe85d0b9b762cf87866f24c, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Light
+    image: {fileID: 21300000, guid: a9d0ae1c5f575377b30ac06ae11cf7ab, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: Dark
+    image: {fileID: 21300000, guid: 19f33d37483159a2888a50136afea483, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  background: {fileID: 21300000, guid: 822cd26223b95af38f41ca978e1b2507, type: 3}
+  levelFrame: {fileID: 21300000, guid: 85949b65e2cd5e6db7ae6c1771855b2d, type: 3}

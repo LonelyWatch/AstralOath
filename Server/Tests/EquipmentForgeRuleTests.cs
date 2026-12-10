@@ -9,7 +9,7 @@ public sealed class EquipmentForgeRuleTests
     {
         var input = new GmForgeInput(85, 6, "epic", "speed", "attack",
             [new("healthPct", 1200, 3), new("speed", 2, 1), new("critChanceBp", 300, 1), new("critDamageBp", 400, 1)],
-            "equipment.enhancement.source-r4262.recorded-economy-v1");
+            EquipmentEnhancementCatalog.Rules.RulesVersion);
         var forged = DevelopmentEquipmentForge.Create("weapon", input);
         var rows = System.Text.Json.JsonSerializer.SerializeToElement(forged.Substats, System.Text.Json.JsonSerializerOptions.Web);
         Assert.Equal(2, rows[0].GetProperty("enhancementCount").GetInt32());
