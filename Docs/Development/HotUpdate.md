@@ -1,5 +1,11 @@
 # 热更与强更构建
 
+## 当前Windows分发：0.3.0／资源72
+
+2026-12-12已构建并独立签名验证新的Windows最小母包`c18025ecb0d3497dabee97db3d285dc2`，资源72／回放归档`bf0b30c63d5e4ecab2f90d8bf83e8db3`，覆盖下方旧R70所缺AOT接口。本机服务配对、账号HTTP与Native冷／暖烟测通过；正常可见窗口被Windows防火墙提示阻挡，未替用户操作安全设置，不称完整账号UI或视听通过。Android不在本次发行内。
+
+本机使用`.artifacts/PackageDec12/Launcher/StartR72.cmd`；客户端ZIP位于`.artifacts/windows-r72/AstralOathR72.zip`，不内置服务或密码。完整来源、身份、玩家克隆库边界及未验项见[交付记录](../Delivery/Package72.md)。下面历史条目保留各次源码验收时的状态，不替代本次实际发行记录。
+
 ## 共用队伍图集的唯一构建归属
 
 UI图集按V2用途文件夹收集。共用队伍组保留预制与图集原公开地址，图集显式使用`UiAtlasPackRule`和对应bundle；自动`UiAtlasDependencies`验证唯一正确的显式owner后只补同包成员，不重复登记图集。资源迁移后已空的旧图集保留资产和GUID，自动组跳过空图集。真实Yoo构建图回归同时核对完整地址、同步幂等、精灵同包及普通消费者依赖，不能以丢失地址或只检查物理路径解决构建问题。
