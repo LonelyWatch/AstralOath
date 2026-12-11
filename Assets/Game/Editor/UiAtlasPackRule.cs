@@ -27,9 +27,13 @@ namespace AstralOath.Editor
 
             foreach (string atlas in paths)
             {
+                var sprites=SpriteInputs(atlas).ToArray();
+                // A migrated purpose folder can leave a legacy empty atlas asset.
+                // Preserve its identity, but do not emit an empty runtime bundle.
+                if(sprites.Length==0)continue;
                 string bundle = Path.ChangeExtension(atlas, null);
                 group.Collectors.Add(Collector(atlas, bundle, ECollectorType.StaticAssetCollector));
-                foreach (string source in SpriteInputs(atlas))
+                foreach (string source in sprites)
                 {
                     if (!ownership.TryAdd(source, atlas))
                         throw new InvalidDataException($"Sprite {source} is packed in both {ownership[source]} and {atlas}.");

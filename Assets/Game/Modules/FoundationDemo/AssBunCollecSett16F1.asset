@@ -23976,14 +23976,6 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
-      - CollectPath: Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2
-        CollectorGUID: d9e2839f5742e6d46856bdbffd3744a4
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackDirectory
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
   - PackageName: CharacterLab
     PackageDesc: 
     EnableAddressable: 1

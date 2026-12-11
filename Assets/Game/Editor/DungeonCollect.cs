@@ -25,7 +25,12 @@ namespace AstralOath.Editor
                     AddressRuleName=nameof(HomeArenaAddressRule)});
             }
             var common=package.Groups.SingleOrDefault(g=>g.GroupName=="CommonFormation")??AssetBundleCollectorSettingData.CreateGroup(package,"CommonFormation");
-            foreach(var path in new[]{"Assets/Game/Common/Res/Prefab/TeamFormation.prefab","Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2"})
+            // UiAtlasPackRule owns both this atlas and its sprites. A second static
+            // collector here makes YooAsset reject the real Foundation build map.
+            const string atlas="Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2";
+            string atlasGuid=AssetDatabase.AssetPathToGUID(atlas);
+            common.Collectors.RemoveAll(c=>c.CollectPath==atlas || (!string.IsNullOrEmpty(atlasGuid) && c.CollectorGUID==atlasGuid));
+            foreach(var path in new[]{"Assets/Game/Common/Res/Prefab/TeamFormation.prefab"})
             {
                 string guid=AssetDatabase.AssetPathToGUID(path);
                 if(string.IsNullOrEmpty(guid))throw new InvalidOperationException("Missing shared formation asset: "+path);

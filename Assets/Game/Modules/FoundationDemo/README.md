@@ -2,6 +2,8 @@
 
 ## 资源副本组合
 
+共用队伍预制由`CommonFormation`组直接收集；其`FormationCtrl`图集及成员由构建器统一加入`UiAtlasDependencies`。业务组不再重复登记该图集，资源作者同步时清除旧条目；真实Foundation构建图验证覆盖图集与预制的依赖关系。
+
 StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账号、库存、按需角色美术、共用编队和 BattleScene 组合。`DungeonUiServices` 注入权威列表／队伍读写、改名与加队、角色／敌人详情、库存和统计回调；`FormationPresenter` 为同一 Common 编队提供模型、筛选与肖像，不在副本重建名册。所有页面由 WindowCoordinator 管理，弹窗每次使用自己的 BindingScope；旧页面取消不会终止刚创建的新页。
 
 `StartupNavigation.DungeonEnemy` 读取 `/api/dungeons/stages/{id}` 的真实敌人身份、形态、等级和技能组合，合并重复展示条目，并以 `definitionId` 查询 MonsterArtIndex；不从元素拼出 Slime 或借英雄身份替代怪物。详情复用 HeroInformation 的既有页面和技能浮窗，角色职业／属性／星座图标来自 HomeHeroArt，正文、技能和免疫说明来自原怪物文本索引。原动态肖像、长按与资源均归该弹窗的作用域。
