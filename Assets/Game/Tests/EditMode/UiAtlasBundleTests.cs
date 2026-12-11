@@ -32,6 +32,52 @@ namespace AstralOath.Editor.Tests
         }
 
         [Test]
+        public void FormationControlsKeepTheirRegisteredAddressAndSingleAtlasBundle()
+        {
+            const string atlasPath = "Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2";
+            const string atlasBundle = "Assets/Game/Common/Res/Atlas/FormationCtrl";
+            DungeonCollect.Synchronize();
+            Assert.DoesNotThrow(ArenaUiBuilder.Validate, "Keep the complete source address registry, including common/formation-controls.");
+            var package = AssetBundleCollectorSettingData.Setting.Packages.Single(entry => entry.PackageName == "Foundation");
+            var common = package.Groups.Single(entry => entry.GroupName == "CommonFormation");
+            string before = JsonUtility.ToJson(common);
+            DungeonCollect.Synchronize();
+            Assert.That(JsonUtility.ToJson(common), Is.EqualTo(before), "Synchronization must be idempotent.");
+            var owner = common.Collectors.Single(item => item.CollectPath == atlasPath);
+            Assert.That(owner.CollectorGUID, Is.EqualTo(AssetDatabase.AssetPathToGUID(atlasPath)));
+            Assert.That(owner.CollectorType, Is.EqualTo(ECollectorType.MainAssetCollector));
+            Assert.That(owner.AddressRuleName, Is.EqualTo(nameof(HomeArenaAddressRule)));
+            Assert.That(owner.PackRuleName, Is.EqualTo(nameof(UiAtlasPackRule)));
+            Assert.That(owner.UserData, Is.EqualTo(atlasBundle));
+
+            var create = typeof(HotUpdateBuilder).GetMethod("CreateUiAtlasDependencies", BindingFlags.NonPublic | BindingFlags.Static);
+            var group = (AssetBundleCollectorGroup)create.Invoke(null, null);
+            var previous = package.Groups.SingleOrDefault(entry => entry.GroupName == group.GroupName);
+            int index = previous == null ? -1 : package.Groups.IndexOf(previous);
+            if (previous != null) package.Groups.RemoveAt(index);
+            package.Groups.Add(group);
+            try
+            {
+                var map = new TaskGetBuildMap().CreateBuildMap(false, new BuiltinBuildParameters
+                {
+                    BuildTarget = BuildTarget.StandaloneWindows64, PackageName = "Foundation",
+                    BuildPipeline = EBuildPipeline.BuiltinBuildPipeline.ToString(),
+                    BuildBundleType = (int)EBuildBundleType.AssetBundle, UseAssetDependencyDB = false
+                });
+                var assets = map.Collection.SelectMany(bundle => bundle.AllPackAssets).ToArray();
+                Assert.That(assets.Count(asset => asset.AssetInfo.AssetPath == atlasPath), Is.EqualTo(1));
+                var atlas = assets.Single(asset => asset.Address == "common/formation-controls");
+                Assert.That(atlas.AssetInfo.AssetPath, Is.EqualTo(atlasPath));
+                var members = group.Collectors.Where(item => item.UserData == atlasBundle && item.CollectPath != atlasPath).ToArray();
+                Assert.That(members, Is.Not.Empty, "The addressed atlas still owns its actual sprite inputs.");
+                foreach (var member in members)
+                    Assert.That(assets.Single(asset => asset.AssetInfo.AssetPath == member.CollectPath).BundleName,
+                        Is.EqualTo(atlas.BundleName), member.CollectPath);
+            }
+            finally { package.Groups.Remove(group); if (previous != null) package.Groups.Insert(index, previous); }
+        }
+
+        [Test]
         public void FoundationAtlasBundlesIncludeTheirSpritesAndAreOrdinaryViewDependencies()
         {
             var create = typeof(HotUpdateBuilder).GetMethod("CreateUiAtlasDependencies", BindingFlags.NonPublic | BindingFlags.Static);

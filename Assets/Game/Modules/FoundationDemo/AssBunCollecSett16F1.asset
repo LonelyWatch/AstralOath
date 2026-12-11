@@ -23968,6 +23968,14 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
+      - CollectPath: Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2
+        CollectorGUID: d9e2839f5742e6d46856bdbffd3744a4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: Assets/Game/Common/Res/Atlas/FormationCtrl
       - CollectPath: Assets/Game/Common/Res/Prefab/TeamFormation.prefab
         CollectorGUID: 5f5122f56bb138049bac1595594d25c4
         CollectorType: 0

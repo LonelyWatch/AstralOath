@@ -2,7 +2,7 @@
 
 ## 资源副本组合
 
-共用队伍预制由`CommonFormation`组直接收集；其`FormationCtrl`图集及成员由构建器统一加入`UiAtlasDependencies`。业务组不再重复登记该图集，资源作者同步时清除旧条目；真实Foundation构建图验证覆盖图集与预制的依赖关系。
+共用队伍预制和图集的原公开地址由`CommonFormation`保留，图集用`UiAtlasPackRule`固定其bundle；自动`UiAtlasDependencies`补充同包成员并跳过该已存在的唯一图集owner。`common/formation-controls`地址不变，不以删除校验或丢失地址解决重复收集。真实Foundation构建图回归覆盖完整地址、成员同包与普通预制依赖。
 
 StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账号、库存、按需角色美术、共用编队和 BattleScene 组合。`DungeonUiServices` 注入权威列表／队伍读写、改名与加队、角色／敌人详情、库存和统计回调；`FormationPresenter` 为同一 Common 编队提供模型、筛选与肖像，不在副本重建名册。所有页面由 WindowCoordinator 管理，弹窗每次使用自己的 BindingScope；旧页面取消不会终止刚创建的新页。
 

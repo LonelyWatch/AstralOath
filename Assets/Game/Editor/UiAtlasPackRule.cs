@@ -19,6 +19,9 @@ namespace AstralOath.Editor
         {
             var group = new AssetBundleCollectorGroup { GroupName = "UiAtlasDependencies" };
             var ownership = new Dictionary<string, string>(StringComparer.Ordinal);
+            // The prior generated group remains installed until this replacement is ready.
+            var explicitCollectors = AssetBundleCollectorSettingData.Setting.Packages.Single(package => package.PackageName == "Foundation")
+                .Groups.Where(entry => entry.GroupName != group.GroupName).SelectMany(entry => entry.Collectors).ToArray();
             var heroGuids = File.Exists(HeroUiAuthor.IndexPath) ? HeroUiCollect.SpriteGuids(HeroUiAuthor.ReadIndex()) : new HashSet<string>();
             var paths = AssetDatabase.FindAssets("t:SpriteAtlas", new[] { "Assets/Game" })
                 .Select(AssetDatabase.GUIDToAssetPath)
@@ -32,7 +35,14 @@ namespace AstralOath.Editor
                 // Preserve its identity, but do not emit an empty runtime bundle.
                 if(sprites.Length==0)continue;
                 string bundle = Path.ChangeExtension(atlas, null);
-                group.Collectors.Add(Collector(atlas, bundle, ECollectorType.StaticAssetCollector));
+                string guid = AssetDatabase.AssetPathToGUID(atlas);
+                var owners = explicitCollectors.Where(item => item.CollectPath == atlas || item.CollectorGUID == guid).ToArray();
+                if (owners.Length > 1 || owners.Length == 1 &&
+                    (owners[0].CollectPath != atlas || owners[0].CollectorGUID != guid ||
+                     owners[0].CollectorType != ECollectorType.MainAssetCollector ||
+                     owners[0].PackRuleName != nameof(UiAtlasPackRule) || owners[0].UserData != bundle))
+                    throw new InvalidDataException("The explicit atlas owner must be unique and use its canonical atlas bundle: " + atlas);
+                if (owners.Length == 0) group.Collectors.Add(Collector(atlas, bundle, ECollectorType.StaticAssetCollector));
                 foreach (string source in sprites)
                 {
                     if (!ownership.TryAdd(source, atlas))

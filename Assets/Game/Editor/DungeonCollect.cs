@@ -25,11 +25,21 @@ namespace AstralOath.Editor
                     AddressRuleName=nameof(HomeArenaAddressRule)});
             }
             var common=package.Groups.SingleOrDefault(g=>g.GroupName=="CommonFormation")??AssetBundleCollectorSettingData.CreateGroup(package,"CommonFormation");
-            // UiAtlasPackRule owns both this atlas and its sprites. A second static
-            // collector here makes YooAsset reject the real Foundation build map.
             const string atlas="Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2";
             string atlasGuid=AssetDatabase.AssetPathToGUID(atlas);
-            common.Collectors.RemoveAll(c=>c.CollectPath==atlas || (!string.IsNullOrEmpty(atlasGuid) && c.CollectorGUID==atlasGuid));
+            if(string.IsNullOrEmpty(atlasGuid))throw new InvalidOperationException("Missing shared formation atlas: "+atlas);
+            var atlasOwner=common.Collectors.SingleOrDefault(c=>c.CollectPath==atlas || c.CollectorGUID==atlasGuid);
+            if(atlasOwner==null)
+            {
+                atlasOwner=new AssetBundleCollector();
+                AssetBundleCollectorSettingData.CreateCollector(common,atlasOwner);
+            }
+            // Keep the public atlas address; its sprites use the same explicit bundle.
+            atlasOwner.CollectPath=atlas;atlasOwner.CollectorGUID=atlasGuid;
+            atlasOwner.CollectorType=ECollectorType.MainAssetCollector;
+            atlasOwner.AddressRuleName=nameof(HomeArenaAddressRule);
+            atlasOwner.PackRuleName=nameof(UiAtlasPackRule);atlasOwner.FilterRuleName=nameof(CollectAll);
+            atlasOwner.UserData=System.IO.Path.ChangeExtension(atlas,null);
             foreach(var path in new[]{"Assets/Game/Common/Res/Prefab/TeamFormation.prefab"})
             {
                 string guid=AssetDatabase.AssetPathToGUID(path);

@@ -58,4 +58,4 @@ PvE准备页保留本项目的真实“添加队伍”操作，与参考录像�
 
 首次打开已选类型及从目录进入类别时，Binder只将视口外的选中卡最小滚入可见范围。数据回包与右侧换卡不重设滚动位置。横卡、选中框和共同暗罩的来源及SHA集中在 `SourceManifest.json`，由同一作者校验导入；V2图集沿用用途独占的Cards文件夹，新增卡自动收集。
 
-`CommonFormation`只直接收集共用队伍预制。`FormationCtrl`图集与成员精灵统一归构建器的`UiAtlasDependencies`，`DungeonCollect.Synchronize`同步时清除旧的重复图集条目；不能同时把同一V2图集以静态资产再次登记到业务组，否则真实Yoo构建图会拒绝重复路径。
+`CommonFormation`保留共用队伍预制及图集的原公开地址；`FormationCtrl`用`UiAtlasPackRule`和无扩展名的原路径固定bundle。自动`UiAtlasDependencies`验证该唯一显式owner后仅补同包成员，不再重复收集图集。`DungeonCollect.Synchronize`幂等创建／校正此条，保留`common/formation-controls`稳定地址；错误或重复owner明确拒绝。
