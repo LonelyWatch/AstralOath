@@ -6,6 +6,8 @@
 
 V2 图集只引用其独占目录；源骨骼 atlas、字体页与手动取样帧表不是普通 UI 图标。生成与视觉、音效、Player 验收由协调者串行执行，导入完成本身不代表实际视听效果通过。
 
+`ImportMailBadge.py` 将原Dinmed字源写入Common `Res/Fonts/MailCount.ttf`，邮件角标与编队战斗力共用此字源；保留原meta/GUID及TMP字体资产，不在Mail目录再生成另一份字源。
+
 ## 来源根配置
 
 邮件、角标、物品提示和单项奖励作者在实际读源前通过 `Tools/SourceOrigins.py` 解析 `ASTRAL_SOURCE_ROOT` 下的 `SevenEpicRaw`，唯一目录映射位于 `Config/SourceOrigins.json`。缺少配置明确失败，纯模块导入不解析外部根。来源清单中的原生相对 ID 与现有输出 GUID 保持，来源逻辑 ID 只记录可追溯来源，不作为运行时资源地址。

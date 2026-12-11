@@ -14,7 +14,7 @@ namespace AstralOath.Editor
 {
     public static class SearchAnchorAuthor
     {
-        const string Source="Assets/Game/Modules/Home/Res/Prefab/HeroSearchPanel.prefab";
+        const string Source="Assets/Game/Common/Res/Prefab/HeroSearchPanel.prefab";
         const string Home="Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab";
         const string Tower="Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab";
         const string Guid="8c55ed311f216ca4e9a93b2285e571fa";

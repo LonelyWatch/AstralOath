@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -12,288 +10,141 @@ namespace AstralOath.Client.Dungeons
 {
     public sealed class DungeonReadyBinder
     {
-        readonly DungeonReady view;
-        readonly ILocaleService locale;
-        readonly DungeonUiServices services;
-        readonly Func<Task> back;
-        DungeonStageDto stage;
-        DungeonHeroDto[] heroes = Array.Empty<DungeonHeroDto>(), visible = Array.Empty<DungeonHeroDto>();
-        DungeonSquadsDto squads;
-        string[] slots = new string[4];
-        int squad, seat;
-        string query = "";
-        Func<DungeonHeroDto, bool> filter;
-        bool busy, showRoster;
-        BindingScope owner, rosterScope, modelScope, squadScope;
-        FocusedRosterScroll rosterScroll;
-
-        public DungeonReadyBinder(DungeonReady view, ILocaleService locale, DungeonUiServices services, Func<Task> back)
-        { this.view = view; this.locale = locale; this.services = services; this.back = back; }
-
-        public async Task OpenAsync(BindingScope scope, DungeonStageDto selected)
+        readonly DungeonReady view;readonly ILocaleService locale;readonly DungeonUiServices services;readonly Func<Task> back;
+        TeamFormationBinder formation;bool rosterVisible;WindowCoordinator overlays;
+        public DungeonReadyBinder(DungeonReady view,ILocaleService locale,DungeonUiServices services,Func<Task> back)
+        {this.view=view;this.locale=locale;this.services=services;this.back=back;}
+        sealed class Loaded {public DungeonHeroDto[] Heroes;public DungeonSquadsDto Squads;public DungeonPageDto Page;public DungeonEnemyDto[] Enemies;}
+        public async Task OpenAsync(BindingScope scope,DungeonStageDto selected)
         {
-            owner = scope; stage = selected; busy = true; showRoster = false; seat = 0; squads = null;
-            view.Show();
-            scope.Add(() =>
+            view.Show();overlays=new WindowCoordinator(scope.Token);scope.Add(overlays.Dispose);await overlays.ShowPageAsync(_=>Task.CompletedTask);scope.Add(()=>{formation=null;if(view.Root)view.Hide();});
+            DungeonUiBits.Fit(view,view.Get<RectTransform>("layout"),scope);
+            services.BindHeader?.Invoke(view.Get<BindingMap>("header"),scope);
+            view.Get<GameText>("title").text=locale.Resolve("dungeon.prepareTitle");
+            view.Get<GameText>("stageName").text=selected.displayName;
+            view.Get<GameText>("category").text=locale.Resolve("dungeon.type."+selected.typeId);
+            view.Get<GameText>("mission").text=locale.Resolve("dungeon.noMission");
+            view.Get<GameText>("guardianLabel").text=locale.Resolve("dungeon.guardian");
+            view.Get<GameText>("assistUnavailable").text=locale.Resolve("dungeon.assistUnavailable");
+            view.Get<GameText>("bossGuideLabel").text=locale.Resolve("dungeon.bossGuide");
+            view.Get<GameText>("enemyTitle").text=locale.Resolve("dungeon.enemies");
+            view.Get<GameText>("rewardTitle").text=locale.Resolve("dungeon.rewards");
+            view.Get<GameText>("enemyTitle").color=view.Get<GameText>("rewardTitle").color=new Color32(190,190,195,255);
+            var status=view.Get<GameText>("status");
+            var map=view.Get<BindingMap>("formation");map.gameObject.SetActive(false);
+            var toggle=view.Get<GameButton>("rosterToggle");toggle.interactable=false;
+            toggle.Bind(scope,_=>{rosterVisible=!rosterVisible;Panels();return Task.CompletedTask;});
+            view.Get<GameButton>("back").BindBack(scope,Back);
+            var loaded=await DungeonUiBits.Request(scope,status,locale,async ct=>
             {
-                rosterScope?.Dispose(); modelScope?.Dispose(); squadScope?.Dispose();
-                rosterScope = modelScope = squadScope = null;
-                if (owner == scope) { owner = null; if (view.Root) view.Hide(); }
-            });
-            DungeonUiBits.Fit(view, view.Get<RectTransform>("layout"), scope);
-            services.BindHeader?.Invoke(view.Get<BindingMap>("header"), scope);
-            view.Get<GameButton>("back").BindBack(scope, back);
-            view.Get<GameButton>("start").Bind(scope, Start, CanStart);
-            view.Get<GameButton>("rosterToggle").Bind(scope, _ => { showRoster = !showRoster; Panels(); return Task.CompletedTask; });
-            view.Get<GameText>("title").text = selected.displayName;
-            view.Get<GameText>("squadTitle").text = locale.Resolve("dungeon.squads");
-            view.Get<GameText>("enemyTitle").text = locale.Resolve("dungeon.enemies");
-            view.Get<GameText>("rewardTitle").text = locale.Resolve("dungeon.rewards");
-            view.Get<GameText>("powerLabel").text = locale.Resolve("dungeon.powerLabel");
-            var tools = view.Get<RectTransform>("rosterTools").GetComponent<BindingMap>();
-            tools.Require<GameText>("searchLabel").text = locale.Resolve("dungeon.search");
-            tools.Require<GameText>("filterLabel").text = locale.Resolve("dungeon.filter");
-            for (int i = 0; i < 4; i++)
-            {
-                int index = i;
-                var slot = view.Get<BindingMap>("seat" + i);
-                slot.Require<GameButton>("button").Bind(scope, _ =>
-                { if (!busy) { seat = index; showRoster = true; Panels(); PaintSeatFocus(); } return Task.CompletedTask; }, () => !busy);
-                slot.Require<GameButton>("remove").Bind(scope, token => Assign(index, "", token), () => !busy && !string.IsNullOrEmpty(slots[index]));
-            }
-            Panels(); Gate();
-            var loaded = await DungeonUiBits.Request(scope, Status, locale, async token =>
-            {
-                var assets = new BindingScope(token); scope.Add(assets.Dispose);
-                var heroesTask = services.ReadHeroes(assets);
-                var squadsTask = services.ReadSquads(token);
-                var enemiesTask = services.ReadEnemies == null ? Task.FromResult(Array.Empty<DungeonEnemyDto>()) : services.ReadEnemies(selected, assets);
-                await Task.WhenAll(heroesTask, squadsTask, enemiesTask);
-                return new Loaded { heroes = await heroesTask, squads = await squadsTask, enemies = await enemiesTask };
+                var assets=new BindingScope(ct);scope.Add(assets.Dispose);
+                var heroTask=services.ReadHeroes(assets);var squadTask=services.ReadSquads(ct);var pageTask=services.ReadPage(ct);
+                var enemyTask=services.ReadEnemies==null?Task.FromResult(Array.Empty<DungeonEnemyDto>()):services.ReadEnemies(selected,assets);
+                await Task.WhenAll(heroTask,squadTask,pageTask,enemyTask);
+                return new Loaded{Heroes=await heroTask,Squads=await squadTask,Page=await pageTask,Enemies=await enemyTask};
             });
             scope.Token.ThrowIfCancellationRequested();
-            if (owner != scope || loaded == null) { busy = false; Gate(); return; }
-            heroes = loaded.heroes ?? Array.Empty<DungeonHeroDto>(); squads = loaded.squads;
-            if (squads?.squads == null || squads.squads.Length == 0) throw new System.IO.InvalidDataException("dungeon_squads_missing");
-            UseSquad(squads.selectedSquad);
-            PaintSquads(); PaintEnemies(loaded.enemies ?? Array.Empty<DungeonEnemyDto>(), scope); PaintRewards(scope);
-            if (services.MountRosterTools != null)
-                await services.MountRosterTools(view.Get<RectTransform>("rosterTools"), scope,
-                    value => { query = value ?? ""; PaintRoster(); }, predicate => { filter = predicate; PaintRoster(); });
-            scope.Token.ThrowIfCancellationRequested();
-            busy = false; Status.text = ""; PaintRoster(); Gate();
-            await PaintSeats();
-        }
-
-        GameText Status => view.Get<GameText>("status");
-        sealed class Loaded { internal DungeonHeroDto[] heroes; internal DungeonSquadsDto squads; internal DungeonEnemyDto[] enemies; }
-
-        void UseSquad(int number)
-        {
-            var row = squads.squads.FirstOrDefault(s => s.number == number) ?? squads.squads[0];
-            squad = row.number; slots = DungeonSelection.CopySlots(row.heroInstanceIds);
-        }
-
-        void PaintSquads()
-        {
-            squadScope?.Dispose(); squadScope = new BindingScope(owner.Token);
-            var rows = new List<BindingMap>();
-            foreach (var saved in squads.squads)
+            if(loaded==null||loaded.Heroes==null||loaded.Squads?.squads==null||loaded.Squads.squads.Length==0)return;
+            var stage=loaded.Page.stages.FirstOrDefault(s=>s.id==selected.id)??throw new System.IO.InvalidDataException("The selected dungeon is no longer available.");
+            var heroes=loaded.Heroes;
+            var records=heroes.Select(h=>new FormationHero{instanceId=h.instanceId,templateId=h.templateId,name=h.name,
+                level=h.level,stars=h.stars,awakenings=h.awakenings,combatPower=h.combatPower,elementId=h.elementId,classId=h.classId,activeSets=h.activeSets??Array.Empty<string>(),filterEffects=h.filterEffects??Array.Empty<string>(),
+                portrait=h.card?h.card:h.face,role=h.role,element=h.element,levelBackground=services.Art?services.Art.LevelElement(h.elementId):null}).ToArray();
+            if(services.CreateFormationRendering==null)throw new InvalidOperationException("Dungeon composition must supply the shared formation presenter.");
+            var rendering=await services.CreateFormationRendering(map,records,scope);scope.Token.ThrowIfCancellationRequested();
+            map.gameObject.SetActive(true);
+            map.Require<GameText>("startLabel").text=locale.Resolve("dungeon.start");map.Require<GameText>("flagCost").text=stage.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+loaded.Page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var controller=formation=new TeamFormationBinder(new TeamFormation(map),new TeamFormationOptions
             {
-                var row = DungeonUiBits.Clone(view.Get<BindingMap>("squadTemplate"), squadScope, "Squad" + saved.number);
-                rows.Add(row);
-                row.Require<GameText>("name").text = saved.name;
-                row.Require<GameObject>("selected").SetActive(saved.number == squad);
-                row.Require<GameButton>("button").Bind(squadScope, async token =>
-                {
-                    if (busy || squad == saved.number) return;
-                    busy = true; Gate();
-                    try
-                    {
-                        var next = await DungeonUiBits.Request(owner, Status, locale, t => services.SelectSquad(saved.number, t));
-                        token.ThrowIfCancellationRequested();
-                        if (next == null) return;
-                        squads = next; UseSquad(next.selectedSquad); Status.text = "";
-                        // Do not dispose the clicked row's binding until its handler has returned.
-                        foreach (var map in rows)
-                            map.Require<GameObject>("selected").SetActive(map.name == "Squad" + squad);
-                        PaintRoster(); await PaintSeats();
-                    }
-                    finally { busy = false; Gate(); }
-                }, () => !busy);
-            }
+                Copy=new FormationCopy{defaultSquad=locale.Resolve("tower.default_squad"),duplicateHero=locale.Resolve("dungeon.duplicate"),
+                    saveRetry=locale.Resolve("tower.save_retry"),squadFull=locale.Resolve("tower.squad_full"),renameRules=locale.Resolve("tower.rename_rules"),
+                    invalidSquadName=locale.Resolve("tower.invalid_squad_name"),search=locale.Resolve("dungeon.search")},
+                Rendering=rendering,CanRename=true,ShowHealthBars=true,FadePanel=WindowFade.ForPanels(scope.Token),
+                CanStart=()=>DungeonSelection.CanEnter(stage,loaded.Page.rank)&&loaded.Page.energy>=stage.energyCost,
+                SaveSquad=async(row,ct)=>{await services.SaveSquad(new DungeonSquadDto{number=row.number,name=row.name,heroInstanceIds=(string[])row.heroInstanceIds.Clone()},ct);},
+                AddSquad=services.AddSquad==null?null:async ct=>FormationRows(await services.AddSquad(ct)),
+                SelectSquad=async(number,ct)=>{await services.SelectSquad(number,ct);},
+                Start=(ids,ct)=>services.Start(stage,ids,ct),Back=Back,BackButton=view.Get<GameButton>("back"),
+                InspectHero=services.InspectHero==null?null:(h,ct)=>services.InspectHero(heroes.First(x=>x.instanceId==h.instanceId),ct),
+                BindPortrait=services.BindFormationPortrait,BindFilter=services.BindFormationFilter,
+                ShowEffects=ids=>ShowEffects(ids,heroes),
+                IsRosterVisible=()=>rosterVisible,RevealRoster=()=>{rosterVisible=true;Panels();}
+            });
+            await controller.OpenAsync(scope,records,FormationRows(loaded.Squads));
+            PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);PaintRewards(stage,scope);
+            var guide=view.Get<GameButton>("bossGuide");guide.interactable=loaded.Enemies?.Length>0;guide.Bind(scope,_=>{ShowBossGuide(stage,loaded.Enemies);return Task.CompletedTask;});
+            toggle.interactable=true;status.text="";rosterVisible=false;Panels();
         }
-
+        static FormationSquads FormationRows(DungeonSquadsDto rows)=>new FormationSquads{selectedSquad=rows.selectedSquad,maximumSquads=rows.maximumSquads,squads=rows.squads.Select(s=>new FormationSquad{number=s.number,name=s.name,heroInstanceIds=DungeonSelection.CopySlots(s.heroInstanceIds)}).ToArray()};
         void Panels()
         {
-            DungeonUiBits.Visible(view.Get<GameObject>("infoPanel"), !showRoster);
-            DungeonUiBits.Visible(view.Get<GameObject>("rosterPanel"), showRoster);
-            view.Get<GameText>("toggleLabel").text = locale.Resolve(showRoster ? "dungeon.stageInfo" : "dungeon.editTeam");
+            DungeonUiBits.Visible(view.Get<GameObject>("infoPanel"),!rosterVisible);
+            view.Get<GameText>("toggleLabel").text=locale.Resolve(rosterVisible?"dungeon.hideRoster":"dungeon.showRoster");
+            formation?.SetRosterVisible(rosterVisible);
         }
-
-        bool CanStart() => !busy && squads != null && stage != null &&
-            DungeonSelection.CanEnter(stage, stage.unlockRank) && DungeonSelection.IsValid(slots, heroes);
-
-        void Gate()
+        void PaintEnemies(DungeonEnemyDto[] enemies,BindingScope scope)
         {
-            if (owner == null || owner.Token.IsCancellationRequested) return;
-            view.Get<GameButton>("start").interactable = CanStart();
-            view.Get<GameText>("startLabel").text = locale.Resolve("dungeon.start");
-            view.Get<GameText>("startCost").text = DungeonUiBits.Number(stage.energyCost);
-            view.Get<GameButton>("rosterToggle").interactable = squads != null;
-            for (int i = 0; i < 4; i++)
+            var shown=enemies.OrderByDescending(enemy=>enemy.isBoss).ToArray();
+            for(int i=0;i<shown.Length;i++)
             {
-                var map = view.Get<BindingMap>("seat" + i);
-                map.Require<GameButton>("button").interactable = !busy && squads != null;
-                var remove = map.Require<GameButton>("remove");
-                DungeonUiBits.Visible(remove.gameObject, !string.IsNullOrEmpty(slots[i]));
-                remove.interactable = !busy && !string.IsNullOrEmpty(slots[i]);
+                var enemy=shown[i];var row=DungeonUiBits.Clone(view.Get<BindingMap>("enemyTemplate"),scope,"Enemy"+i);
+                row.Require<GameText>("name").text=enemy.name;
+                var badge=row.Require<BindingMap>("badge");
+                DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);
+                DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);
+                HeroLevelBadgeBinder.Show(badge,enemy.level);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);row.Require<Image>("bossFrame").gameObject.SetActive(enemy.isBoss);
+                var button=row.Require<GameButton>("button");button.interactable=services.InspectEnemy!=null;button.Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
             }
         }
-        void PaintSeatFocus()
+        async Task Back(){if(overlays.TryCloseOverlay())return;await back();}
+        void OpenPanel(string key,Action<BindingMap,BindingScope> paint)
         {
-            for (int i = 0; i < 4; i++)
+            overlays.ShowOverlay(key,scope=>
             {
-                var map = view.Get<BindingMap>("seat" + i);
-                map.Require<Image>("focus").enabled = i == seat;
-                map.Require<GameText>("name").gameObject.SetActive(string.IsNullOrEmpty(slots[i]) || showRoster || i == seat);
-            }
+                var root=view.Get<GameObject>(key+"Root");var map=view.Get<BindingMap>(key+"Panel");root.SetActive(true);root.transform.SetAsLastSibling();
+                scope.Add(()=>{if(root)root.SetActive(false);});
+                map.Require<GameText>("closeHint").text=locale.Resolve("dungeon.tapClose");
+                map.Require<GameButton>("close").BindBack(scope,()=>{overlays.CloseOverlay(key);return Task.CompletedTask;});paint(map,scope);
+            });
         }
-
-        void PaintRoster()
+        Task ShowEffects(string[] slots,DungeonHeroDto[] heroes)
         {
-            if (owner == null || owner.Token.IsCancellationRequested) return;
-            rosterScope?.Dispose(); rosterScope = new BindingScope(owner.Token);
-            visible = heroes.Where(h => (filter == null || filter(h)) &&
-                (query.Length == 0 || (h.name ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToArray();
-            var scroll = view.Get<ScrollRect>("rosterScroll");
-            rosterScroll = FocusedRosterScroll.Bind(scroll, rosterScope, _ => true, _ => { });
-            rosterScroll.LayoutCards(visible.Length, 1080);
-            var cards = new HeroRosterCard[visible.Length];
-            for (int i = 0; i < visible.Length; i++)
+            OpenPanel("effect",(map,scope)=>
             {
-                var hero = visible[i];
-                var row = DungeonUiBits.Clone(view.Get<BindingMap>("rosterTemplate"), rosterScope, "Hero" + i);
-                var card = cards[i] = new HeroRosterCard(row);
-                card.DisplayPower(hero.name, hero.face, hero.role, hero.element, hero.stars, hero.combatPower);
-                card.Mark(false, slots.Contains(hero.instanceId));
-                card.Button.Bind(rosterScope, token => Assign(seat, hero.instanceId, token), () => !busy);
-                rosterScroll.PlaceCard(card.Rect, i);
-            }
-            void Arrange()
-            {
-                if (owner == null || !scroll) return;
-                rosterScroll.LayoutCards(cards.Length, 1080);
-                for (int i = 0; i < cards.Length; i++)
+                map.Require<GameText>("title").text=locale.Resolve("dungeon.formationEffects");map.Require<GameText>("description").text=locale.Resolve("dungeon.formationExplanation");
+                for(int i=0;i<4;i++)
                 {
-                    rosterScroll.PlaceCard(cards[i].Rect, i);
-                    cards[i].Mark(i == rosterScroll.Nearest, slots.Contains(visible[i].instanceId));
+                    var hero=i<slots.Length?heroes.FirstOrDefault(h=>h.instanceId==slots[i]):null;var avatar=map.Require<BindingMap>("hero"+i);avatar.gameObject.SetActive(hero!=null);
+                    map.Require<GameObject>("modePanel"+i).SetActive(hero!=null);
+                    if(hero!=null){DungeonUiBits.Sprite(avatar.Require<Image>("face"),hero.face?hero.face:hero.card);DungeonUiBits.Sprite(map.Require<Image>("mode"+i),hero.imprintFormation);}
+                    map.Require<GameText>("effect"+i).text=hero==null?"":hero.formationEffect??locale.Resolve("dungeon.effectUnavailable");
                 }
-                FocusedRosterScroll.RaiseNearest(cards.Length, rosterScroll.Nearest, i => cards[i].Rect.SetAsLastSibling());
-            }
-            Canvas.willRenderCanvases += Arrange; rosterScope.Add(() => Canvas.willRenderCanvases -= Arrange);
+            });return Task.CompletedTask;
         }
-
-        async Task Assign(int index, string id, CancellationToken token)
+        void ShowBossGuide(DungeonStageDto stage,DungeonEnemyDto[] enemies)
         {
-            if (busy || squads == null) return;
-            string[] next;
-            try { next = DungeonSelection.Assign(slots, index + 1, id, heroes); }
-            catch (ArgumentException) { Status.text = locale.Resolve("dungeon.duplicate"); return; }
-            busy = true; Gate();
-            try
+            if(enemies==null||enemies.Length==0)return;var boss=enemies.FirstOrDefault(e=>e.isBoss)??enemies[0];
+            OpenPanel("boss",(map,scope)=>
             {
-                var saved = await DungeonUiBits.Request(owner, Status, locale, t => services.SaveSquad(squad, next, t));
-                token.ThrowIfCancellationRequested();
-                if (saved == null) return;
-                squads = saved; UseSquad(squad); Status.text = "";
-                seat = Array.FindIndex(slots, string.IsNullOrEmpty); if (seat < 0) seat = index;
-                // Keep the current row bindings alive while their button handler completes.
-                await PaintSeats();
-            }
-            finally { busy = false; Gate(); }
-        }
-
-        async Task PaintSeats()
-        {
-            modelScope?.Dispose(); modelScope = new BindingScope(owner.Token); var current = modelScope;
-            long power = 0;
-            for (int i = 0; i < 4; i++)
-            {
-                var hero = heroes.FirstOrDefault(h => h.instanceId == slots[i]);
-                var map = view.Get<BindingMap>("seat" + i);
-                map.Require<GameText>("name").text = hero?.name ?? locale.Resolve("dungeon.emptySlot");
-                map.Require<GameText>("level").gameObject.SetActive(false);
-                var avatar = map.Require<BindingMap>("avatar"); avatar.gameObject.SetActive(hero != null && services.ShowModel == null);
-                var head = map.Require<BindingMap>("head"); head.gameObject.SetActive(hero != null && services.ShowModel != null);
-                if (hero != null)
+                map.Require<GameText>("title").text=locale.Resolve("dungeon.bossGuide");map.Require<GameText>("bossName").text=boss.name;
+                DungeonUiBits.Sprite(map.Require<BindingMap>("boss").Require<Image>("face"),boss.face);map.Require<BindingMap>("boss").Require<Image>("bossFrame").gameObject.SetActive(boss.isBoss);DungeonUiBits.Sprite(map.Require<Image>("element"),boss.elementIcon);DungeonUiBits.Sprite(map.Require<Image>("role"),boss.roleIcon);map.Require<GameText>("level").text=boss.level.ToString();
+                map.Require<GameText>("otherTitle").text=locale.Resolve("dungeon.otherEnemies");map.Require<GameText>("rewardTitle").text=locale.Resolve("dungeon.specialRewards");
+                map.Require<GameText>("strategyTitle").text=locale.Resolve("dungeon.bossGuide");map.Require<GameText>("strategy").text=boss.strategy??boss.intro??"";
+                int enemyIndex=0;foreach(var enemy in enemies.Where(e=>!ReferenceEquals(e,boss)))
                 {
-                    DungeonRewardBinder.PaintAvatar(avatar, hero); power += hero.combatPower;
-                    DungeonUiBits.Sprite(head.Require<Image>("role"), hero.role);
-                    var badge = head.Require<BindingMap>("badge");
-                    DungeonUiBits.Sprite(badge.Require<Image>("frame"), services.Art ? services.Art.levelFrame : null);
-                    DungeonUiBits.Sprite(badge.Require<Image>("element"), services.Art ? services.Art.LevelElement(hero.elementId) : hero.element);
-                    HeroLevelBadgeBinder.Show(badge, hero.level);
-                    var avatarBadge = avatar.Require<BindingMap>("level");
-                    DungeonUiBits.Sprite(avatarBadge.Require<Image>("frame"), services.Art ? services.Art.levelFrame : null);
-                    DungeonUiBits.Sprite(avatarBadge.Require<Image>("element"), services.Art ? services.Art.LevelElement(hero.elementId) : hero.element);
+                    var row=DungeonUiBits.Clone(map.Require<BindingMap>("enemyTemplate"),scope,"OtherEnemy"+enemyIndex++);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);var badge=row.Require<BindingMap>("badge");DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);HeroLevelBadgeBinder.Show(badge,enemy.level);row.Require<GameButton>("button").interactable=services.InspectEnemy!=null;row.Require<GameButton>("button").Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
                 }
-                var model = map.Require<RawImage>("model"); model.texture = null;
-                model.gameObject.SetActive(hero != null && services.ShowModel != null);
-            }
-            view.Get<GameText>("power").text = power.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-            PaintSeatFocus();
-            if (services.ShowModel == null) return;
-            try
-            {
-                await Task.WhenAll(Enumerable.Range(0, 4).Select(i =>
-                {
-                    var hero = heroes.FirstOrDefault(h => h.instanceId == slots[i]);
-                    return hero == null ? Task.CompletedTask : services.ShowModel(hero, view.Get<BindingMap>("seat" + i).Require<RawImage>("model"), current);
-                }));
-            }
-            catch (OperationCanceledException) when (current.Token.IsCancellationRequested) { }
-            catch (System.IO.IOException) when (!current.Token.IsCancellationRequested) { Status.text = locale.Resolve("dungeon.artUnavailable"); }
+                int rewardIndex=0;foreach(var reward in stage.fixedRewards){var row=DungeonUiBits.Clone(map.Require<BindingMap>("rewardTemplate"),scope,"GuideReward"+rewardIndex++);DungeonUiBits.Item(row,reward,services);if(services.InspectItem!=null)row.Require<GameButton>("button").Bind(scope,_=>services.InspectItem(reward,(RectTransform)row.transform,scope));}
+            });
         }
-
-        void PaintEnemies(DungeonEnemyDto[] enemies, BindingScope scope)
+        void PaintRewards(DungeonStageDto stage,BindingScope scope)
         {
-            for (int i = 0; i < enemies.Length; i++)
+            for(int i=0;i<stage.fixedRewards.Length;i++)
             {
-                var enemy = enemies[i]; var row = DungeonUiBits.Clone(view.Get<BindingMap>("enemyTemplate"), scope, "Enemy" + i);
-                row.Require<GameText>("name").text = enemy.name;
-                row.Require<GameText>("level").text = string.Format(locale.Resolve("dungeon.level"), enemy.level);
-                row.Require<GameText>("level").gameObject.SetActive(false);
-                var badge = row.Require<BindingMap>("badge");
-                DungeonUiBits.Sprite(badge.Require<Image>("frame"), services.Art ? services.Art.levelFrame : null);
-                DungeonUiBits.Sprite(badge.Require<Image>("element"), services.Art ? services.Art.LevelElement(enemy.element) : null);
-                HeroLevelBadgeBinder.Show(badge, enemy.level);
-                DungeonUiBits.Sprite(row.Require<Image>("face"), enemy.face);
+                var item=stage.fixedRewards[i];var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);
+                DungeonUiBits.Item(row,item,services);
+                if(services.InspectItem!=null)row.Require<GameButton>("button").Bind(scope,_=>services.InspectItem(item,(RectTransform)row.transform,scope));
             }
-        }
-        void PaintRewards(BindingScope scope)
-        {
-            for (int i = 0; i < stage.fixedRewards.Length; i++)
-            {
-                var item = stage.fixedRewards[i]; var row = DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"), scope, "Reward" + i);
-                DungeonUiBits.Item(row, item, services);
-                if (services.InspectItem != null) row.Require<GameButton>("button").Bind(scope,
-                    _ => services.InspectItem(item, (RectTransform)row.transform, scope));
-            }
-        }
-
-        async Task Start(CancellationToken token)
-        {
-            if (!CanStart()) return;
-            busy = true; Gate();
-            try
-            {
-                var accepted = await DungeonUiBits.Request(owner, Status, locale, async t =>
-                { await services.Start(stage, (string[])slots.Clone(), t); return true; });
-                token.ThrowIfCancellationRequested();
-                if (accepted) Status.text = "";
-            }
-            finally { busy = false; Gate(); }
         }
     }
 }

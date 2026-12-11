@@ -1,0 +1,62 @@
+
+spirit_ice_eff_sk3_b.sct
+size: 246,723
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ex_2_14
+  rotate: true
+  xy: 2, 369
+  size: 172, 176
+  orig: 172, 176
+  offset: 0, 0
+  index: -1
+water/water_break_04
+  rotate: true
+  xy: 181, 293
+  size: 53, 58
+  orig: 53, 58
+  offset: 0, 0
+  index: -1
+water/water_spread_2
+  rotate: false
+  xy: 2, 631
+  size: 98, 90
+  orig: 98, 90
+  offset: 0, 0
+  index: -1
+water/water_spread_3
+  rotate: true
+  xy: 181, 197
+  size: 94, 59
+  orig: 94, 59
+  offset: 0, 0
+  index: -1
+water/water_spread_5
+  rotate: false
+  xy: 2, 197
+  size: 177, 170
+  orig: 177, 170
+  offset: 0, 0
+  index: -1
+water/water_spread_6
+  rotate: false
+  xy: 2, 2
+  size: 238, 193
+  orig: 238, 193
+  offset: 0, 0
+  index: -1
+water_spray_05
+  rotate: false
+  xy: 134, 543
+  size: 110, 94
+  orig: 110, 94
+  offset: 0, 0
+  index: -1
+water_spray_06
+  rotate: false
+  xy: 2, 543
+  size: 130, 86
+  orig: 130, 86
+  offset: 0, 0
+  index: -1

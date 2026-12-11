@@ -13,6 +13,7 @@ namespace AstralOath.Client.CharacterPresentation
         public Texture2D[] pages;
         public bool premultipliedAlpha;
         public float scale = 0.01f;
+        public Material materialTemplate;
 
         public SkeletonPlayerSource CreateSource()
         {
@@ -25,7 +26,7 @@ namespace AstralOath.Client.CharacterPresentation
                     throw new InvalidDataException("Invalid atlas page in " + name + ": " + pageNames[i]);
                 textures.Add(pageNames[i], pages[i]);
             }
-            return new SkeletonPlayerSource(skeleton.text, atlas.text, textures, premultipliedAlpha, scale);
+            return new SkeletonPlayerSource(skeleton.text, atlas.text, textures, premultipliedAlpha, scale, materialTemplate);
         }
     }
 }

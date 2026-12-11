@@ -1,0 +1,41 @@
+
+spirit_light_skeff_sk3_ground_f.sct
+size: 964,143
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+crack_01
+  rotate: false
+  xy: 2, 2
+  size: 294, 139
+  orig: 294, 139
+  offset: 0, 0
+  index: -1
+crack_02
+  rotate: false
+  xy: 298, 2
+  size: 350, 52
+  orig: 350, 52
+  offset: 0, 0
+  index: -1
+crack_02_g
+  rotate: false
+  xy: 298, 56
+  size: 350, 52
+  orig: 350, 52
+  offset: 0, 0
+  index: -1
+crack_light_01
+  rotate: false
+  xy: 650, 2
+  size: 312, 36
+  orig: 312, 36
+  offset: 0, 0
+  index: -1
+crack_light_01_g
+  rotate: false
+  xy: 650, 40
+  size: 312, 36
+  orig: 312, 36
+  offset: 0, 0
+  index: -1

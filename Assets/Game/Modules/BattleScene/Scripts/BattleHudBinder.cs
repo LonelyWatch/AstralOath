@@ -52,6 +52,8 @@ namespace AstralOath.Client.BattleScene
         private int selected = -1;
         private bool armed;
         private bool onlineBattle, leaving;
+        private DungeonPauseBinder dungeonPause;
+        private readonly BindingMap hud;
         private bool returnArtworkApplied;
         private float pendingBurnSelection = -1f;
 
@@ -59,6 +61,7 @@ namespace AstralOath.Client.BattleScene
             SpineEffect burnButton, SpineEffect selection, SpineEffect intro, SpineEffect soulUse,
             TextAsset[] particleDefinitions, Texture2D[] particleTextures, UnityAction startBattle, Func<string, string> label, GameObject confirmPrefab = null)
         {
+            hud=map;
             startPreview = map.Require<GameButton>("startPreview");
             pause = map.Require<GameButton>("pause");
             auto = map.Require<GameButton>("auto");
@@ -240,6 +243,14 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        internal void ConfigureDungeon(DungeonWaveArt art,DungeonBattleUi context,Func<string,string> label)
+        {
+            if(Simulation==null||!art||!art.pausePrefab)throw new InvalidOperationException("Dungeon controls require their scene-owned authored prefab.");
+            dungeonPause=new DungeonPauseBinder(hud.transform,art.pausePrefab,label,Simulation.SetPaused,context);
+            scope.Add(dungeonPause.Dispose);pause.gameObject.SetActive(true);pause.interactable=true;
+            auto.gameObject.SetActive(true);auto.interactable=true;
+        }
+
         internal void ShowOnlineReturn(Sprite normal = null, Sprite pressed = null)
         {
             if (!onlineBattle) return;
@@ -331,6 +342,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void PauseBattle()
         {
+            if(dungeonPause!=null){if(!dungeonPause.IsOpen)dungeonPause.Show();return;}
             if (onlineBattle)
             {
                 if (!leaving) LeaveOnlineBattle();
@@ -354,6 +366,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void ResumeBattle()
         {
+            if(dungeonPause!=null){dungeonPause.Hide();return;}
             if (Simulation == null) return;
             Simulation.SetPaused(false);
             pauseControls.Show(false);

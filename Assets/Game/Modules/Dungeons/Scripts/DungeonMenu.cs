@@ -14,12 +14,16 @@ namespace AstralOath.Client.Dungeons
         public override void Validate()
         {
             Get<GameButton>("back"); Get<BindingMap>("header"); Get<RectTransform>("layout");
-            foreach (string key in new[] { "status", "title", "subtypeLabel0", "subtypeLabel1" }) Get<GameText>(key);
+            foreach (string key in new[] { "status", "title", "generalTab", "seasonTab", "eventTab" }) Get<GameText>(key);
             foreach (string key in new[] { "categoryPanel", "stagePanel" }) Get<GameObject>(key);
             foreach (string key in new[] { "categoryScroll", "stageScroll" }) Get<ScrollRect>(key);
             foreach (string key in new[] { "categoryTemplate", "stageTemplate" }) Get<BindingMap>(key);
-            Get<Image>("categoryArt");
-            for (int i = 0; i < 2; i++) Get<GameButton>("subtype" + i);
+            Get<Image>("stageTopShade");
+            var backdrop=Get<Image>("categoryArt").GetComponent<AspectRatioFitter>();
+            if(!backdrop||backdrop.aspectMode!=AspectRatioFitter.AspectMode.EnvelopeParent)
+                throw new System.InvalidOperationException("The stage backdrop requires its shared envelope aspect fitter.");
+            Get<GameText>("categoryName");Get<GameText>("categoryDescription");Get<GameText>("typeTitle");
+            Get<ScrollRect>("typeScroll");Get<BindingMap>("typeTemplate");
         }
     }
 }

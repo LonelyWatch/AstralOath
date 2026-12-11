@@ -19,7 +19,7 @@ namespace AstralOath.Editor
         public static void Generate()
         {
             if (!AssetDatabase.IsValidFolder(Atlases)) AssetDatabase.CreateFolder("Assets/Game/Common/Res", "Atlas");
-            foreach (string folder in AssetDatabase.GetSubFolders(Textures).OrderBy(path => path, StringComparer.Ordinal))
+            foreach (string folder in AssetDatabase.GetSubFolders(Textures).Where(IsAtlasSourceFolder).OrderBy(path => path, StringComparer.Ordinal))
             {
                 var sprites = Sprites(folder);
                 if (sprites.Length == 0) continue;
@@ -31,6 +31,9 @@ namespace AstralOath.Editor
                 Debug.Log($"Common Atlas {Path.GetFileName(folder)}: {atlas.spriteCount} sprites, expected {sprites.Length}.");
             }
         }
+
+        // Whole original scenes are shared by menus and world stages, not UI small-image atlases.
+        internal static bool IsAtlasSourceFolder(string folder) => !string.Equals(folder, Textures + "/DungeonBackdrops", StringComparison.Ordinal);
 
         // Existing atlas names and importer settings remain authoritative. Before invoking this
         // migration, move mixed parent-directory inputs into the audited, exclusive leaf folders.

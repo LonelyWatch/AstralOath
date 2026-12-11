@@ -25,12 +25,21 @@ namespace AstralOath.Client.BattleScene
             readonly BattleSkillPresentation runtime;
             readonly List<(float At,string Function,JObject Parameters)> frames=new List<(float,string,JObject)>();
             float elapsed;
-            bool playing,disposed;
+            bool playing,disposed,idlePlaying;
+            TextAsset idleDocument;
             internal ModelEffects(BattlePreviewActor actor,BattleSkillPresentation source)
             {this.actor=actor;runtime=new BattleSkillPresentation(actor,source);}
             internal void Animation(TextAsset document,string animation,bool stageOwnsTimeline)
             {
                 if(disposed)return;
+                bool configuredIdle=!stageOwnsTimeline&&actor.IsSourceIdleAnimation(animation);
+                if(configuredIdle&&idlePlaying&&idleDocument==document)return;
+                if(idlePlaying)
+                {
+                    // Only explicitly declared source idles use this policy. Ordinary hero
+                    // timelines keep their existing named-remove and afterglow behavior.
+                    Reset();
+                }
                 frames.Clear();elapsed=0;playing=true;
                 // The action stage already schedules these exact model frames. It also
                 // relays remove to this owner; never create the same skill effect twice.
@@ -45,6 +54,7 @@ namespace AstralOath.Client.BattleScene
                 string source=models[0].source.Substring(0,models[0].source.Length-5)+".timeline";
                 if(!runtime.assets.ContainsKey(source))return;
                 if(runtime.Document(source)?["timeline"]?["default"]?[animation]?["frames"]is not JArray original)return;
+                idlePlaying=configuredIdle;idleDocument=configuredIdle?document:null;
                 foreach(var frame in original.OfType<JObject>().OrderBy(frame=>Seconds(frame,"time")))
                     if(frame["param"]is JObject parameters)frames.Add((Seconds(frame,"time"),(string)frame["func"],parameters));
                 Tick(0);
@@ -78,7 +88,7 @@ namespace AstralOath.Client.BattleScene
             internal void Remove(string id){if(!disposed)runtime.RemoveModelEffect(id);}
             internal void Reset()
             {
-                if(disposed)return;playing=false;frames.Clear();elapsed=0;
+                if(disposed)return;playing=false;idlePlaying=false;idleDocument=null;frames.Clear();elapsed=0;
                 runtime.EndAction();runtime.caster=actor;
             }
             public void Dispose(){if(disposed)return;disposed=true;frames.Clear();runtime.Dispose();}

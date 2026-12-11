@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/effect/spirit_ice_eff_sk1_self.scsp/json",
+  "atlasAddress": "monster/source/effect/spirit_ice_eff_sk1_self.atlas",
+  "pages": [
+    {
+      "name": "spirit_ice_eff_sk1_self.sct",
+      "address": "monster/source/effect/spirit_ice_eff_sk1_self.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

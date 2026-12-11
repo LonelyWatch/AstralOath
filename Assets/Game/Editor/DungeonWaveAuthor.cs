@@ -1,0 +1,78 @@
+#if UNITY_EDITOR
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using AstralOath.Client.BattleScene;
+using UnityEditor;
+using UnityEngine;
+
+namespace AstralOath.Editor
+{
+    // Deliberately does not save a scene or a prefab; the coordinator binds the single scene field.
+    public static class DungeonWaveAuthor
+    {
+        const string Root="Assets/Game/Modules/BattleScene/";
+        public const string Asset=Root+"Configs/DungeonWaveArt.asset";
+        [MenuItem("AstralOath/Author/Dungeon Wave Art")]
+        public static void Generate()
+        {
+            T Load<T>(string path)where T:Object=>NameAssetDb.LoadAssetAtPath<T>(path)??throw new InvalidDataException("Missing dungeon wave dependency: "+path);
+            T Author<T>(string path)where T:ScriptableObject
+            {
+                var value=NameAssetDb.LoadAssetAtPath<T>(path);
+                if(value)return value;
+                value=ScriptableObject.CreateInstance<T>();AssetDatabase.CreateAsset(value,AssetNamePaths.ResolveAsset(path));return value;
+            }
+            var source=new BattleSkillPresentationAsset();
+            source.source="effect/uieff_boss_encounter.scsp";
+            source.document=Load<TextAsset>(Root+"Res/DungeonWaves/BossIntroSpine.json");
+            source.atlas=Load<TextAsset>(Root+"Res/DungeonWaves/BossIntroAtlas.txt");
+            source.pageNames=new[]{"uieff_boss_encounter.sct"};
+            source.pages=new[]{Load<Texture2D>(Root+"Res/DungeonWaves/BossIntroPage.png")};
+            source.premultipliedAlpha=true;source.scale=1;
+            var art=Author<DungeonWaveArt>(Asset);art.bossIntro=source;
+            art.pausePrefab=DungeonPauseAuthor.Generate();
+            art.stages=DungeonStageAuthor.Build().Concat(DungeonBgAuthor.BuildStages()).ToArray();
+            var stageIds=art.stages.SelectMany(stage=>stage.stageIds).ToArray();
+            if(stageIds.Distinct(System.StringComparer.Ordinal).Count()!=stageIds.Length)
+                throw new InvalidDataException("A dungeon may have only one fixed stage background.");
+            art.clearIntro=new BattleSkillPresentationAsset
+            {
+                source="effect/uieff_stageclear.scsp",
+                document=Load<TextAsset>(Root+"Res/DungeonWaves/ClearIntroSpine.json"),
+                atlas=Load<TextAsset>(Root+"Res/DungeonWaves/ClearIntroAtlas.txt"),
+                pageNames=new[]{"uieff_stageclear.sct"},pages=new[]{Load<Texture2D>(Root+"Res/DungeonWaves/ClearIntroPage.png")},
+                premultipliedAlpha=true,scale=1
+            };
+            art.advanceArrow=Load<Sprite>(Root+"Res/Textures/Hud/game_hud_arrow.png");
+            art.bossHealthBase=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthBase.png");
+            art.bossHealthFrame=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthFrame.png");
+            art.bossHealthSub=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthSub.png");
+            art.levelFont=Load<TMPro.TMP_FontAsset>("Assets/Game/Common/Res/Fonts/HeroLevelDigits.asset");
+            art.healthFill=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarHp.png");
+            art.healthTrail=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarHpRed.png");
+            art.healthSplit=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarSplit.png");
+            art.levelTag=Load<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv.png");
+            art.lootIcon=Load<Sprite>("Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnBag.png");
+            art.topBackdrop=Load<Sprite>(Root+"Res/DungeonWaves/Hud/TopBackdrop.png");
+            art.waveSwords=Load<Sprite>(Root+"Res/DungeonWaves/Hud/WaveSwords.png");
+            art.chargeEnd=Load<Sprite>(Root+"Res/DungeonWaves/Hud/ChargeEnd.png");
+            art.skillCharges=Enumerable.Range(2,4).Select(n=>new DungeonSkillCharge{turns=n,
+                background=Load<Sprite>(Root+"Res/DungeonWaves/Hud/ChargeBase"+n+".png"),
+                fills=Enumerable.Range(1,n-1).Select(i=>Load<Sprite>(Root+"Res/DungeonWaves/Hud/Charge"+i+"Of"+n+".png")).ToArray()}).ToArray();
+            Directory.CreateDirectory(Root+"Res/DungeonWaves/Atlas");AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            CommonAtlases.SetFolders(Root+"Res/DungeonWaves/Atlas/DungeonHud.spriteatlasv2",new[]{Root+"Res/DungeonWaves/Hud"});
+
+            art.bossWarning=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/BossWarning.wav");
+            art.bossEncounter=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/BossEncounter.wav");
+            art.stageClear=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/StageClear.wav");
+            art.sourceScale=2.24f;art.referenceWidth=2348;art.runSeconds=1.5f;
+            art.bossRevealSeconds=JObject.Parse(source.document.text)["animations"]["animation"]["slots"]["boss"]["attachment"][0]["time"].Value<float>();
+            // Measured upper-centre placement from the complete 2348x1320 CLEAR reference.
+            // Native loop-phase capture remains the acceptance boundary for this calibration.
+            art.clearAnchor=new Vector2(.5f,.72f);art.clearScale=.7f;art.clearHoldSeconds=3;
+            EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+    }
+}
+#endif

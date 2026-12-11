@@ -1,0 +1,125 @@
+
+spirit_light_skeff_sk3_lay_b.sct
+size: 925,508
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+boom_impact1
+  rotate: false
+  xy: 2, 2
+  size: 290, 290
+  orig: 290, 290
+  offset: 0, 0
+  index: -1
+boom_impact2
+  rotate: false
+  xy: 294, 2
+  size: 290, 290
+  orig: 290, 290
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 558, 312
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+impact_shock
+  rotate: true
+  xy: 788, 103
+  size: 185, 135
+  orig: 185, 135
+  offset: 0, 0
+  index: -1
+light2
+  rotate: false
+  xy: 253, 409
+  size: 106, 97
+  orig: 106, 97
+  offset: 0, 0
+  index: -1
+light3
+  rotate: true
+  xy: 475, 388
+  size: 112, 80
+  orig: 112, 80
+  offset: 0, 0
+  index: -1
+light4
+  rotate: true
+  xy: 586, 103
+  size: 152, 200
+  orig: 152, 200
+  offset: 0, 0
+  index: -1
+light5
+  rotate: true
+  xy: 370, 294
+  size: 92, 186
+  orig: 92, 186
+  offset: 0, 0
+  index: -1
+light_pati_01
+  rotate: false
+  xy: 361, 388
+  size: 112, 118
+  orig: 112, 118
+  offset: 0, 0
+  index: -1
+light_pati_02
+  rotate: true
+  xy: 729, 312
+  size: 112, 92
+  orig: 112, 92
+  offset: 0, 0
+  index: -1
+light_pati_03
+  rotate: false
+  xy: 823, 290
+  size: 91, 98
+  orig: 91, 98
+  offset: 0, 0
+  index: -1
+light_sub
+  rotate: true
+  xy: 586, 257
+  size: 53, 192
+  orig: 53, 192
+  offset: 0, 0
+  index: -1
+lightning
+  rotate: true
+  xy: 2, 409
+  size: 77, 249
+  orig: 77, 249
+  offset: 0, 0
+  index: -1
+line_light_01
+  rotate: false
+  xy: 557, 483
+  size: 199, 19
+  orig: 199, 19
+  offset: 0, 0
+  index: -1
+ray
+  rotate: true
+  xy: 2, 369
+  size: 38, 333
+  orig: 38, 333
+  offset: 0, 0
+  index: -1
+ray_blink
+  rotate: true
+  xy: 586, 2
+  size: 99, 331
+  orig: 99, 331
+  offset: 0, 0
+  index: -1
+ray_glow
+  rotate: true
+  xy: 2, 294
+  size: 73, 366
+  orig: 73, 366
+  offset: 0, 0
+  index: -1

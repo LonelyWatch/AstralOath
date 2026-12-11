@@ -227,6 +227,77 @@ public sealed class DungeonHttpTests
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='battle.record.abandon' AND subject_id=@id",("@id",id)));
     }
 
+    [MySqlFact]
+    public async Task IntermediateWaveSurvivesRestartAndCloudReplayWithoutEarlyRewardOrSecondCharge()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        // The normal page read creates the rank-dependent initial energy row before a debit baseline exists.
+        var summary=await SocialFixture.Get(client,Api);
+        long energy=summary.GetProperty("energy").GetInt64(),gold=await f.Balance(owner,"gold");
+        Assert.Equal(energy,await f.Balance(owner,"energy"));
+        var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+        var invite=await PostWithBody(client,Api+"/stages/gold_1/start",request);
+        string id=invite.GetProperty("roomId").GetString()!,hash=invite.GetProperty("contentHash").GetString()!;
+        string path=Api+"/battles/"+id;
+        Assert.Equal(energy-8,await f.Balance(owner,"energy"));
+        var opening=invite.GetProperty("opening").GetProperty("snapshot");
+        Assert.Equal(1,opening.GetProperty("wave").GetProperty("index").GetInt32());
+        var firstCommand=Command(id,hash,opening);
+        var first=await SocialFixture.Post(client,path+"/commands",firstCommand);
+        var current=first.GetProperty("snapshot");
+        Assert.Equal(2,current.GetProperty("wave").GetProperty("index").GetInt32());
+        Assert.Equal((int)BattleOutcome.InProgress,current.GetProperty("outcome").GetInt32());
+        Assert.Contains(first.GetProperty("events").EnumerateArray(),e=>e.GetProperty("kind").GetInt32()==(int)BattleFlowEventKind.WaveStarted);
+        Assert.DoesNotContain(first.GetProperty("events").EnumerateArray(),e=>e.GetProperty("kind").GetInt32()==(int)BattleFlowEventKind.BattleEnded);
+        Assert.Equal(gold,await f.Balance(owner,"gold"));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
+        Assert.False((await SocialFixture.Get(client,path+"/result")).GetProperty("finished").GetBoolean());
+        long record=await f.Count("SELECT id FROM battle_record WHERE source_id=@id",("@id",id));
+        await f.Execute("DELETE FROM dungeon_config WHERE realm_id=@realm");
+        await using var restarted=f.Social.Restart();using var second=restarted.CreateBattleClient();
+        second.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
+        var resumed=await SocialFixture.Get(second,path);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(current.GetRawText()),JsonNode.Parse(resumed.GetProperty("snapshot").GetRawText())));
+        var repeated=await SocialFixture.Post(second,Api+"/stages/gold_1/start",request);
+        Assert.Equal(id,repeated.GetProperty("roomId").GetString());
+        Assert.Equal(energy-8,await f.Balance(owner,"energy"));
+        var duplicate=await SocialFixture.Post(second,path+"/commands",firstCommand);
+        Assert.Equal((int)BattleCommandStatus.Duplicate,duplicate.GetProperty("status").GetInt32());
+        var last=await Win(second,id,hash,resumed.GetProperty("snapshot"));
+        await SocialFixture.Post(second,path+"/commands",last);
+        Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        Assert.Equal(energy-8,await f.Balance(owner,"energy"));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
+        var detail=await SocialFixture.Get(second,"/api/battle-records/"+record);
+        Assert.Equal(1,detail.GetProperty("initial").GetProperty("wave").GetProperty("index").GetInt32());
+        Assert.Equal(2,detail.GetProperty("result").GetProperty("wave").GetProperty("index").GetInt32());
+        var tape=await SocialFixture.Get(second,"/api/battle-records/"+record+"/replay?after=-1&limit=20");
+        var serialized=tape.GetRawText();
+        Assert.Contains("enemy-w1-1",serialized);Assert.Contains("enemy-w2-1",serialized);
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE id=@id",("@id",id)));
+    }
+
+    [MySqlFact]
+    public async Task AbandoningAfterTheFirstWaveKeepsTheSecondWaveInCloudHistoryAndNeverAwardsLoot()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        long gold=await f.Balance(owner,"gold");
+        var invite=await PostWithBody(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invite.GetProperty("roomId").GetString()!,path=Api+"/battles/"+id;
+        var first=await SocialFixture.Post(client,path+"/commands",Command(id,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot")));
+        Assert.Equal(2,first.GetProperty("snapshot").GetProperty("wave").GetProperty("index").GetInt32());
+        for(int n=0;n<2;n++)Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
+        long record=await f.Count("SELECT id FROM battle_record WHERE source_id=@id",("@id",id));
+        var detail=await SocialFixture.Get(client,"/api/battle-records/"+record);
+        Assert.Equal("abandoned",detail.GetProperty("record").GetProperty("terminalReason").GetString());
+        Assert.Equal(2,detail.GetProperty("result").GetProperty("wave").GetProperty("index").GetInt32());
+        Assert.Equal((int)BattleOutcome.InProgress,detail.GetProperty("result").GetProperty("outcome").GetInt32());
+        Assert.Equal(gold,await f.Balance(owner,"gold"));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
+    }
+
     private static JsonObject Command(string id,string hash,JsonElement snapshot)
     {
         string actor=snapshot.GetProperty("currentActorId").GetString()!;
@@ -251,26 +322,67 @@ public sealed class DungeonHttpTests
         throw new InvalidOperationException("Real legal starter commands did not finish the configured encounter.");
     }
 
+    private static async Task<JsonElement> PostWithBody(HttpClient client,string path,object body)
+    {
+        using var response=await client.PostAsJsonAsync(path,body);
+        string json=await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode==HttpStatusCode.OK,
+            $"POST {path}: expected 200, actual {(int)response.StatusCode}. Response body: {json}");
+        using var document=JsonDocument.Parse(json);return document.RootElement.Clone();
+    }
+
     private sealed class Fixture : IAsyncDisposable
     {
         internal SocialFixture Social {get;private init;}=null!;
         internal MySqlConnection Db {get;private init;}=null!;
         internal string Catalog {get;private init;}="";
-        private (ulong Revision,string Catalog,string Enemies)? saved;
+        private (ulong Revision,string Catalog,string Enemies,string Monsters)? saved;
         private readonly List<string> players=[];
         internal static async Task<Fixture> Create()
         {
             var social=await SocialFixture.Create();var db=new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));await db.OpenAsync();
             var f=new Fixture{Social=social,Db=db,Catalog=Source("Catalog.json")};
-            using(var read=new MySqlCommand("SELECT revision,catalog,enemies FROM dungeon_config WHERE realm_id=@realm",db))
+            using(var read=new MySqlCommand("SELECT revision,catalog,enemies,monsters FROM dungeon_config WHERE realm_id=@realm",db))
             {
                 read.Parameters.AddWithValue("@realm",Realm);await using var row=await read.ExecuteReaderAsync();
-                if(await row.ReadAsync())f.saved=(row.GetUInt64(0),row.GetString(1),row.GetString(2));
+                if(await row.ReadAsync())f.saved=(row.GetUInt64(0),row.GetString(1),row.GetString(2),row.GetString(3));
             }
-            await f.Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies) VALUES(@realm,1,@catalog,@enemies) ON DUPLICATE KEY UPDATE revision=revision+1,catalog=@catalog,enemies=@enemies",
-                ("@catalog",f.Catalog),("@enemies",Source("Enemies.json")));
+            await f.Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies,monsters) VALUES(@realm,1,@catalog,@enemies,@monsters) ON DUPLICATE KEY UPDATE revision=revision+1,catalog=@catalog,enemies=@enemies,monsters=@monsters",
+                ("@catalog",f.Catalog),("@enemies",FixtureEnemies(f.Catalog,false)),("@monsters",FixtureMonsters()));
             return f;
         }
+        // Explicit isolation data, not the product encounter table. Product NPC identity and wave
+        // composition are covered by the source-catalog contracts, while these tests own HP/turn timing.
+        private static string FixtureEnemies(string catalog,bool waves)
+        {
+            var source=JsonNode.Parse(catalog)!;
+            var references=source["stages"]!.AsArray().Select(s=>s!["enemyRef"]!.GetValue<string>()).Distinct().ToArray();
+            object Unit(int slot,string template)=>new{slot,definitionRef="fixture_slime",templateRef=template};
+            object[] forms=references.Select(id=>waves
+                ? (object)new{id,waves=new[]{new{id="guards",isBoss=false,units=new[]{Unit(1,"normal")}},new{id="boss",isBoss=true,units=new[]{Unit(1,"boss")}}}}
+                : new{id,units=new[]{Unit(1,"normal"),Unit(2,"boss"),Unit(3,"normal")}}).ToArray();
+            object Stats(int health)=>new{attack=1,maxHealth=health,defense=0,speed=1,critChanceBp=0,critDamageBp=15000,effectivenessBp=0,effectResistanceBp=0};
+            return JsonSerializer.Serialize(new{schema=waves?2:1,
+                definitions=new[]{new{id="fixture_slime",definitionId="preview.slime",nameKey="battle.preview.slime",formId="preview",presentationId="slime",element="Dark",skillIds=new[]{BattlePreviewFactory.SlimeSkillId}}},
+                templates=new[]{new{id="normal",level=1,rank="Normal",stats=Stats(waves?1:180)},new{id="boss",level=1,rank="Boss",stats=Stats(waves?1:480)}},
+                formations=forms});
+        }
+        internal Task<int> UseWaves()
+        {
+            var catalog=JsonNode.Parse(Catalog)!;
+            // Keep the fixture within the real positive-XP contract, below the first rank threshold.
+            // This test measures the debit itself; rank-up energy credit is covered independently.
+            catalog["stages"]!.AsArray().Single(s=>s!["id"]!.GetValue<string>()=="gold_1")!["accountExperience"]=1;
+            return Execute("UPDATE dungeon_config SET enemies=@enemies,catalog=@catalog,revision=revision+1 WHERE realm_id=@realm",
+                ("@enemies",FixtureEnemies(Catalog,true)),("@catalog",catalog.ToJsonString()));
+        }
+        private static string FixtureMonsters()=>JsonSerializer.Serialize(new
+        {
+            schemaVersion=1,
+            definitions=new[]{new{id="test.registered",nameKey="test.registered.name",formId="ordinary",presentationId="test-body",element="Dark",skillIds=new[]{"test.registered.s1"}}},
+            skills=new[]{new{id="test.registered.s1",heroId="test.registered",slot=1,target="one_enemy",cooldownTurns=0,attackRateBp=10000,powerBp=10000}},
+            effects=new[]{new{skillId="test.registered.s1",order=1,phase="impact",operation="damage",recipient="targets",status="none",chanceBp=10000}},summons=Array.Empty<object>()
+        });
         internal async Task<(HttpClient Client,string Owner,string[] Heroes)> Player()
         {
             var (client,owner)=await Social.Guest();players.Add(owner);
@@ -297,7 +409,7 @@ public sealed class DungeonHttpTests
         {
             try
             {
-                if(saved is {} old)await Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies) VALUES(@realm,@revision,@catalog,@enemies) ON DUPLICATE KEY UPDATE revision=@revision,catalog=@catalog,enemies=@enemies",("@revision",old.Revision),("@catalog",old.Catalog),("@enemies",old.Enemies));
+                if(saved is {} old)await Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies,monsters) VALUES(@realm,@revision,@catalog,@enemies,@monsters) ON DUPLICATE KEY UPDATE revision=@revision,catalog=@catalog,enemies=@enemies,monsters=@monsters",("@revision",old.Revision),("@catalog",old.Catalog),("@enemies",old.Enemies),("@monsters",old.Monsters));
                 else await Execute("DELETE FROM dungeon_config WHERE realm_id=@realm");
                 foreach(var owner in players)
                 {

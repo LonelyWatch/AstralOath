@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "undead_candle_eff",
+      "ani": "idle",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

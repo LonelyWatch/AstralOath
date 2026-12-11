@@ -12,7 +12,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterSetTests
     {
-        const string Source = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string Source = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         static readonly string[] Sets = { "attack", "defense", "health", "speed", "critical", "destruction", "hit", "resistance",
             "lifesteal", "counter", "unity", "immunity", "rage", "penetration", "revenge", "injury", "protection", "torrent", "riposte", "revenant" };
 

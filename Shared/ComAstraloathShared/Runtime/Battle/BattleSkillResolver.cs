@@ -12,9 +12,11 @@ namespace AstralOath.Shared.Battle
         private readonly Dictionary<string, Program> skills;
         private readonly Func<string, string, int> enhancementRank;
         private readonly int randomDualChanceBp;
+        private readonly BattleMonsterCatalog monsters;
 
         public BattleSkillResolver(BattleCatalogData catalog, bool includePreviewSlime = false,
-            Func<string, string, int> enhancementRank = null, int randomDualChanceBp = DefaultRandomDualChanceBp)
+            Func<string, string, int> enhancementRank = null, int randomDualChanceBp = DefaultRandomDualChanceBp,
+            BattleMonsterCatalog monsters = null)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
             if (catalog.schemaVersion != 2 || catalog.skills == null || catalog.effects == null || catalog.enhancements == null)
@@ -23,12 +25,22 @@ namespace AstralOath.Shared.Battle
                 throw new ArgumentOutOfRangeException(nameof(randomDualChanceBp));
             this.enhancementRank = enhancementRank ?? ((_, _) => 0);
             this.randomDualChanceBp = randomDualChanceBp;
+            this.monsters = monsters;
             var effectGroups = catalog.effects.ToLookup(row => row.skillId, StringComparer.Ordinal);
             var rankGroups = catalog.enhancements.ToLookup(row => row.skillId, StringComparer.Ordinal);
             skills = catalog.skills.ToDictionary(row => row.id,
                 row => new Program(row, effectGroups[row.id], rankGroups[row.id]), StringComparer.Ordinal);
             if (catalog.effects.Any(row => !skills.ContainsKey(row.skillId)))
                 throw new ArgumentException("A skill effect refers to an unknown skill.", nameof(catalog));
+            if(monsters!=null)
+            {
+                var monsterEffects=monsters.Effects.ToLookup(row=>row.skillId,StringComparer.Ordinal);
+                foreach(var row in monsters.Skills)
+                {
+                    if(skills.ContainsKey(row.id))throw new ArgumentException("Hero and monster skill identities overlap.",nameof(monsters));
+                    skills.Add(row.id,new Program(row,monsterEffects[row.id],Array.Empty<BattleCatalogData.EnhancementRow>()));
+                }
+            }
             if (includePreviewSlime)
             {
                 var slime = CreatePreviewSlimeSkill();
@@ -938,6 +950,9 @@ namespace AstralOath.Shared.Battle
                     (lastHit == BattleHitKind.Critical && SkillModifier(program, "ignore_resistance_on_critical", actor, target, multiTargetAttack) > 0);
                 switch (effect.operation)
                 {
+                    case "monster_summon":
+                        SummonOriginalMonster(actor, effect);
+                        break;
                     case "barrier_conversion":
                         return ConvertBarrier(actor, target, limitedDamage);
                     case "damage":
@@ -1408,6 +1423,7 @@ namespace AstralOath.Shared.Battle
                 if (hostile && hit == BattleHitKind.Miss)
                     reason = BattleEffectRejection.Missed;
                 else if (hostile && checksImmunity && (target.Has(BattleStatusKind.Immunity) ||
+                    (kind.HasValue && owner.monsters?.IsImmune(target.Source, kind.Value) == true) ||
                     (kind.HasValue && HasNamedImmunity(target, kind.Value)) ||
                     (kind.HasValue && HasControlImmunity(target, kind.Value)) ||
                     ((kind == BattleStatusKind.Bind || kind == BattleStatusKind.Venom || kind == BattleStatusKind.Frostbite ||

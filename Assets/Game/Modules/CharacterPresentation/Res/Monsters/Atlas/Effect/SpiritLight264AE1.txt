@@ -1,0 +1,41 @@
+
+spirit_light_skeff_sk3_sword.sct
+size: 571,509
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+heal_glow
+  rotate: false
+  xy: 302, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+light_flare_line
+  rotate: true
+  xy: 242, 298
+  size: 209, 210
+  orig: 209, 210
+  offset: 0, 0
+  index: -1
+light_flare_rainbow
+  rotate: true
+  xy: 2, 2
+  size: 260, 298
+  orig: 260, 298
+  offset: 0, 0
+  index: -1
+spirit/glow_sword
+  rotate: false
+  xy: 454, 298
+  size: 58, 94
+  orig: 58, 94
+  offset: 0, 0
+  index: -1
+star_light2
+  rotate: false
+  xy: 2, 264
+  size: 238, 238
+  orig: 238, 238
+  offset: 0, 0
+  index: -1

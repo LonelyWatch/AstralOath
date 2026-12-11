@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using AstralOath.Client.Skeletons;
 using Newtonsoft.Json.Linq;
@@ -20,6 +21,7 @@ namespace AstralOath.Client.BattleScene
         public Texture2D[] pages;
         public Texture2D texture;
         public Shader blackCurtainShader;
+        public Material materialTemplate;
         public bool premultipliedAlpha;
         public float scale;
     }
@@ -189,7 +191,13 @@ namespace AstralOath.Client.BattleScene
                     if (!assets.TryGetValue(key, out var asset) || !asset.document) continue;
                     if (kind == "skeleton" && (key.StartsWith("effect/", StringComparison.Ordinal) || key.StartsWith("camera/", StringComparison.Ordinal) || key.StartsWith("spani/", StringComparison.Ordinal)))
                     {
-                        skeletonFactory.Prepare(Skeleton(key, asset));
+                        try { skeletonFactory.Prepare(Skeleton(key, asset)); }
+                        catch(Exception error)when(error is NullReferenceException || error is ArgumentException || error is InvalidDataException)
+                        {
+                            throw new InvalidDataException("Cannot prepare skeleton '"+key+"' for graph '"+presentationId+
+                                "'; document="+asset.document.name+"; atlas="+(asset.atlas?asset.atlas.name:"<missing>")+
+                                "; atlasCharacters="+(asset.atlas?asset.atlas.text.Length:0)+"; pages="+string.Join(",",asset.pageNames??Array.Empty<string>()),error);
+                        }
                         Metadata(key);
                     }
                     else if (kind == "effect" || kind == "particle" || kind == "timeline" || kind == "cutin") Document(key);
@@ -1795,7 +1803,7 @@ namespace AstralOath.Client.BattleScene
             var pages = names.Zip(textures, (name, page) => (name, page))
                 .ToDictionary(pair => pair.name, pair => pair.page, StringComparer.Ordinal);
             source = new SkeletonPlayerSource(asset.document.text, asset.atlas ? asset.atlas.text : string.Empty,
-                pages, asset.premultipliedAlpha, asset.scale);
+                pages, asset.premultipliedAlpha, asset.scale, asset.materialTemplate);
             skeletons.Add(key, source);
             return source;
         }

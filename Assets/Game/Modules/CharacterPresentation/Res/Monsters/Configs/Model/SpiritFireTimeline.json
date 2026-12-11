@@ -1,0 +1,85 @@
+{
+  "timeline": {
+    "default": {
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_fire_idle_throne",
+              "location": 1,
+              "locationBone": "center_base",
+              "y": -300,
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_fire_idle_fire1",
+              "location": 1,
+              "locationBone": "eff_pos1",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_fire_idle_fire2",
+              "location": 1,
+              "locationBone": "eff_pos2",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_fire_idle_fire3",
+              "location": 1,
+              "locationBone": "eff_pos3",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_fire_skeff_sk3_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_fire_skeff_sk1_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": []
+      }
+    }
+  }
+}

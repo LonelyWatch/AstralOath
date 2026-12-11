@@ -78,7 +78,7 @@ Windows 养成完成企鹅、花、飞翔药、觉醒药的真实提交及余额
 - 技能等级。同账号实际技能阶数和快速切人时的应答校验。 [Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.GrowthBag.cs 第 415 行](../../Assets/Game/Modules/Home/Scripts/HeroInventoryBinder.GrowthBag.cs#L415)
 - 静态原画材质。静态立绘下沿渐变。 [Assets/Game/Modules/Home/Res/Materials/PotionIllustrationShade.mat 第 15 行](../../Assets/Game/Modules/Home/Res/Materials/PotionArtShade7F43.mat#L15)
 - 动态立绘材质。骨骼画面下沿渐变。 [Assets/Game/Modules/Home/Res/Materials/PotionPortraitShade.mat 第 15 行](../../Assets/Game/Modules/Home/Res/Materials/PotionPortraitShade.mat#L15)
-- 色彩合成。使用源素材的颜色空间合成两层渐变。 [Assets/Game/Modules/Arena/Resources/AstralOathArenaDraftPortrait.shader 第 85 行](../../Assets/Game/Modules/Arena/Resources/DraftPortrait.shader#L85)
+- 色彩合成。使用源素材的颜色空间合成两层渐变。 [Assets/Game/Modules/Arena/Resources/AstralOathArenaDraftPortrait.shader 第 85 行](../../Assets/Game/Common/Resources/DraftPortrait.shader#L85)
 - 技能与战力墨迹。技能预制生成和 DIN 战力字体材质。 [Assets/Game/Editor/ArenaUiBuilder.HeroSkillButton.cs 第 37 行](../../Assets/Game/Editor/ArenaUiBuilder.HeroSkillButton.cs#L37)
 - 战力字体材质。战力字形描边。 [Assets/Game/Common/Res/Materials/DinmedPowerOutline.mat 第 40 行](../../Assets/Game/Common/Res/Materials/DinmedPowerOutline.mat#L40)
 

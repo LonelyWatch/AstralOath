@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AstralOath.Client.Core;
+using AstralOath.Client.Common;
+using AstralOath.Client.Skeletons;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.BattleScene
+{
+    // Presentation only: the server has already committed the WaveStarted event.
+    // Neither this clock nor its completion callback submits commands or awards anything.
+    internal sealed class DungeonWaveTransition : IDisposable
+    {
+        readonly RectTransform canvas;
+        readonly DungeonWaveArt art;
+        readonly ISkeletonPlayer boss,clear;
+        readonly Image arrow,clearMask;
+        readonly DungeonStage stage;
+        float stageOrigin;
+        readonly BindingScope audioOwner=new BindingScope(default);
+        readonly UiAudioPlayback.OneShots sounds;
+        readonly AudioSource audio;
+        BattlePreviewActor[] runners=Array.Empty<BattlePreviewActor>();
+        Action completed;
+        float elapsed;
+        int phase;
+        bool isBoss,disposed,clearLoop;
+        float clearStartSeconds,bossRevealSeconds;
+        internal bool IsRunning=>completed!=null;
+
+        internal DungeonWaveTransition(RectTransform canvas,DungeonWaveArt art,DungeonStage stage=null)
+        {
+            this.canvas=canvas;this.art=art;this.stage=stage;
+            if(!canvas || !art || art.bossIntro==null || art.clearIntro==null || !art.advanceArrow ||
+                art.runSeconds<=0 || art.referenceWidth<=0 || art.sourceScale<=0 || art.clearScale<=0 || art.clearHoldSeconds<0 || art.bossRevealSeconds<=0)
+                throw new ArgumentException("A dungeon wave requires its original transition art and configured timing.");
+            var owner=canvas.GetComponentInParent<Canvas>();
+            ISkeletonPlayer Player(BattleSkillPresentationAsset source,string name)
+            {
+                var textures=new Dictionary<string,Texture2D>(StringComparer.Ordinal);
+                for(int i=0;i<source.pageNames.Length;i++)textures.Add(source.pageNames[i],source.pages[i]);
+                var player=new SkeletonPlayerFactory().Create(new SkeletonPlayerSource(source.document.text,source.atlas.text,textures,source.premultipliedAlpha,source.scale),canvas);
+                player.Root.name=name;
+                var renderer=player.Root.GetComponent<MeshRenderer>();
+                renderer.sortingLayerID=owner.sortingLayerID;renderer.sortingOrder=owner.sortingOrder+500;
+                player.Root.SetActive(false);return player;
+            }
+            boss=Player(art.bossIntro,"DungeonBossIntro");clear=Player(art.clearIntro,"DungeonClear");
+            var mask=new GameObject("DungeonClearShade",typeof(RectTransform),typeof(Canvas),typeof(Image));
+            mask.transform.SetParent(canvas,false);var maskRect=(RectTransform)mask.transform;
+            maskRect.anchorMin=Vector2.zero;maskRect.anchorMax=Vector2.one;maskRect.offsetMin=maskRect.offsetMax=Vector2.zero;
+            var maskCanvas=mask.GetComponent<Canvas>();maskCanvas.overrideSorting=true;maskCanvas.sortingLayerID=owner.sortingLayerID;
+            maskCanvas.sortingOrder=owner.sortingOrder+499;maskCanvas.worldCamera=owner.worldCamera;
+            clearMask=mask.GetComponent<Image>();clearMask.color=new Color(0,0,0,.52f);clearMask.raycastTarget=false;mask.SetActive(false);
+            var root=new GameObject("DungeonNextArrow",typeof(RectTransform),typeof(Image));root.transform.SetParent(canvas,false);
+            arrow=root.GetComponent<Image>();arrow.sprite=art.advanceArrow;arrow.raycastTarget=false;
+            var rect=arrow.rectTransform;rect.anchorMin=rect.anchorMax=new Vector2(1,.5f);
+            rect.anchoredPosition=new Vector2(-190,0);rect.sizeDelta=art.advanceArrow.rect.size;
+            root.SetActive(false);
+            var soundRoot=new GameObject("DungeonWaveAudio");soundRoot.transform.SetParent(canvas,false);
+            audio=soundRoot.AddComponent<AudioSource>();audio.playOnAwake=false;audio.spatialBlend=0;
+            sounds=ScopedUiAudio.For(audioOwner);
+        }
+
+        internal void Begin(IEnumerable<BattlePreviewActor> allies,bool bossWave,Action onCompleted)
+        {
+            if(disposed || IsRunning)throw new InvalidOperationException("A dungeon wave transition is already owned.");
+            completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
+            runners=allies.ToArray();isBoss=bossWave;elapsed=0;phase=0;stageOrigin=stage?.WavePosition??0;
+            stage?.SetCombatPhase(false);
+            foreach(var actor in runners)actor.BeginArrivalRun();
+            arrow.gameObject.SetActive(true);
+        }
+
+        internal void BeginClear(Action onCompleted)
+        {
+            if(disposed || IsRunning)throw new InvalidOperationException("A dungeon presentation is already owned.");
+            completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
+            phase=3;elapsed=0;clearLoop=false;clearMask.gameObject.SetActive(true);
+            clear.Root.SetActive(true);clear.Play(art.clearStartAnimation,false);clearStartSeconds=clear.Duration;Layout();
+            if(art.stageClear)sounds.Play(audio,art.stageClear);
+        }
+
+        internal void Tick(float delta)
+        {
+            if(!IsRunning || disposed)return;
+            delta=Mathf.Max(0,delta);elapsed+=delta;
+            if(phase==3)
+            {
+                Layout();clear.Tick(delta);
+                if(!clearLoop && clear.Time>=clear.Duration)
+                {clearLoop=true;clear.Play(art.clearLoopAnimation,true);}
+                if(elapsed>=clearStartSeconds+art.clearHoldSeconds)Finish();
+                return;
+            }
+            if(phase==0)
+            {
+                stage?.SetWavePosition(stageOrigin+Mathf.Clamp01(elapsed/art.runSeconds));
+                foreach(var actor in runners)actor.AdvancePresentation(delta);
+                float alpha=.55f+.45f*Mathf.Sin(elapsed*5f);
+                arrow.color=new Color(1,1,1,alpha);
+                if(elapsed<art.runSeconds)return;
+                foreach(var actor in runners)actor.EndArrivalPose();runners=Array.Empty<BattlePreviewActor>();
+                arrow.gameObject.SetActive(false);
+                if(!isBoss){Finish();return;}
+                // This original track contains both Warning and BOSS. Its first boss
+                // attachment is the source boundary; never prepend its standalone variant.
+                Play(art.bossAnimation);bossRevealSeconds=art.bossRevealSeconds;
+                if(art.bossWarning)sounds.Play(audio,art.bossWarning);phase=1;return;
+            }
+            Layout();boss.Tick(delta);
+            if(phase==1 && boss.Time>=bossRevealSeconds)
+            {if(art.bossEncounter)sounds.Play(audio,art.bossEncounter);phase=2;}
+            if(boss.Time>=boss.Duration)Finish();
+        }
+
+        void Play(string animation)
+        {
+            boss.Root.SetActive(true);boss.Play(animation,false);Layout();
+        }
+        void Layout()
+        {
+            var root=(phase==3?clear:boss).Root.transform;
+            var point=phase==3?art.clearAnchor:Vector2.one*.5f;
+            root.localPosition=new Vector3(canvas.rect.xMin+canvas.rect.width*point.x,canvas.rect.yMin+canvas.rect.height*point.y,-.5f);
+            root.localScale=Vector3.one*((phase==3?art.clearScale:art.sourceScale)*canvas.rect.width/art.referenceWidth);
+        }
+        void Finish()
+        {
+            boss.Root.SetActive(false);clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
+            stage?.SetCombatPhase(phase!=3);
+            var callback=completed;completed=null;callback?.Invoke();
+        }
+        internal void Cancel()
+        {
+            foreach(var actor in runners)if(actor)actor.EndArrivalPose();
+            runners=Array.Empty<BattlePreviewActor>();
+            if(IsRunning && phase!=3)stage?.SetWavePosition(stageOrigin);completed=null;
+            arrow.gameObject.SetActive(false);boss.Stop();boss.Root.SetActive(false);
+            clear.Stop();clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
+            sounds.FadeOut();
+        }
+        internal void SetPaused(bool value)=>sounds.SetPaused(value);
+        public void Dispose()
+        {
+            if(disposed)return;Cancel();disposed=true;boss.Dispose();clear.Dispose();audioOwner.Dispose();
+            if(audio)UnityEngine.Object.Destroy(audio.gameObject);
+            if(arrow){arrow.gameObject.SetActive(false);UnityEngine.Object.Destroy(arrow.gameObject);}
+            if(clearMask)UnityEngine.Object.Destroy(clearMask.gameObject);
+        }
+    }
+}

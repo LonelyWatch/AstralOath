@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'Tools'))
 from SourceOrigins import SourceOrigins
 SOURCE_ID='SevenEpicRaw/profile/shape/custom_shape_star_s.png'
-TARGET=ROOT/"Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterWhiteStar.png"
+TARGET=ROOT/"Assets/Game/Common/Res/Textures/Formation/Controls/FilterWhiteStar.png"
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--check",action="store_true");args=parser.parse_args()
     SOURCE=SourceOrigins(project=ROOT).resolve(SOURCE_ID)

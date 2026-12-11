@@ -316,7 +316,7 @@ R52 final-edit.xml 的 RosterPowerIncludesOwnedLevelGearSetAndArtifactExactlyOnc
 
 竞技场守方头像和编队角色详情沿用 `home/hero-information`，调用方可以传入该角色实际等级。频道播报查看未获得英雄时仍读取模板初始等级。等级上限继续按星级显示。
 
-英雄目录搜索弹窗抽为嵌套预制 `Home/Res/Prefab/HeroSearchPanel.prefab`（GUID `8c55ed311f216ca4e9a93b2285e571fa`）。英雄目录与竞技场编队共用输入栏、清除、确认和遮挡点击区域，编队按录屏覆盖弹板位置与尺寸。
+英雄目录搜索弹窗使用嵌套预制 `Common/Res/Prefab/HeroSearchPanel.prefab`（GUID `8c55ed311f216ca4e9a93b2285e571fa`）。英雄目录、竞技场和副本编队共用输入栏、清除、确认和遮挡点击区域，编队按录屏覆盖弹板位置与尺寸；稳定加载地址不随物理归属改变。
 
 ### 背包、图鉴与签到的弹板交互
 

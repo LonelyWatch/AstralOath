@@ -66,6 +66,9 @@ namespace AstralOath.Client.BattleScene
                 var ordered = new BattleUnitSnapshot[8];
                 float partySpacing=((RectTransform)map.Require<BindingMap>("unit1").transform).anchoredPosition.x-
                     ((RectTransform)map.Require<BindingMap>("unit0").transform).anchoredPosition.x;
+                // result_stat's four-party layout occupies the full same panel; the
+                // eight-unit Arena source keeps its authored 110-source-unit pitch.
+                if(partyOnly)partySpacing*=2;
                 BindTeam(BattleSide.Ally, 0);
                 if (!partyOnly) BindTeam(BattleSide.Enemy, 4);
                 else for(int i=4;i<8;i++)map.Require<BindingMap>("unit"+i).gameObject.SetActive(false);
@@ -118,8 +121,7 @@ namespace AstralOath.Client.BattleScene
                     map.Require<GameButton>("details").gameObject.SetActive(false);
                     map.Require<GameButton>("confirm").gameObject.SetActive(false);
                     for(int i=0;i<4;i++)map.Require<GameObject>("hero"+i).SetActive(false);
-                    SelectTab(0);statistics.SetActive(true);showing=true;
-                    for(int i=0;i<visibleColumns.Length;i++)visibleColumns[i].Reveal(1,i);
+                    _ = Toggle(true);
                 }
 
                 async Task Toggle(bool open)
@@ -132,12 +134,12 @@ namespace AstralOath.Client.BattleScene
                         for (int i = 0; i < visibleColumns.Length; i++) visibleColumns[i].Reveal(0f,i);
                         SelectTab(0);
                         statistics.SetActive(true);
-                        if (!await fade.EnterAsync(.20f)) return;
-                        double start = Time.unscaledTimeAsDouble;
+                        if (!await fade.EnterAtAsync(Time.realtimeSinceStartupAsDouble,.20f)) return;
+                        double start = Time.realtimeSinceStartupAsDouble;
                         const float step = .045f, duration = .22f;
                         while (!scope.Token.IsCancellationRequested && transition == revision)
                         {
-                            float elapsed = (float)(Time.unscaledTimeAsDouble-start);
+                            float elapsed = (float)(Time.realtimeSinceStartupAsDouble-start);
                             for (int i = 0; i < visibleColumns.Length; i++)
                                 visibleColumns[i].Reveal((elapsed-i*step)/duration,i);
                             if (elapsed >= duration + (visibleColumns.Length-1)*step) break;

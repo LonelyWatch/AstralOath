@@ -25,7 +25,7 @@
 
 SCSP 保留 `2.1.27` / `3.8.99` 原版本。2.1 的 type5/type6 分别为事件和完整 draw-order；type9/type10 分别为骨骼 FlipX/FlipY，依据固定官方 2.1 C 核心枚举和 spFlipTimeline 结构解析。参考查看器对这四个编号的命名错误，严格入口不调用它们的相关分支。翻转帧的骨骼索引、轴标记、时间、布尔值、重复轨道及原始到 JSON 的完整映射全部校验，禁止把这些轨道当作辅助排序或事件丢弃。2.1 曲线、FFD、源浮点精度均保留，不添加关键帧或修补旋转。3.8 缓存曲线的九个采样点经三次方程恢复控制点，并检查所有采样点残差（≤0.00002），输出官方3.8的 `curve/c2/c3/c4` 字段。保留缓存字段输出到 `.artifacts/character-import/conversion-reports.json`；旧报告将 type9 称为 engineDrawOrder 的判断已废止，兼容字段保持为空。当前 SCSP 转换器标记为 `astraloath-scsp/3`，清单记录版本与逐动画、逐骨骼翻转轨/帧数；报告另保留所有原始时间线类型计数。未识别的引擎字段仍不宣称已还原。
 
-纹理解码支持 SCT1 format4 RGB565+A8、format2 RGBA8888；SCT2支持明确编号的ASTC4x4/8x8、ETC2 RGBA8、原RGBA。未知编号不猜测。首批实际37张是SCT1；SCT2仅经过合成数据校验，没有本批真实样本。默认保留源 RGB/alpha。已审核的 SCT1 RGB565+A8 中性白色 PMA 遮罩登记到 `WhitePmaRegions.json`，由源 atlas 查找矩形（含旋转），检查原像素与 alpha 的量化关系，再设置 RGB=A。alpha 和未登记像素逐字节保留，写入 `whitePmaRegions` 清单字段。六张主纹理的半透明像素检测符合PMA，因此SkeletonDescriptor明确 `premultipliedAlpha:true`，需配合对应PMA渲染。Unity纹理应 `sRGBTexture=true`、`alphaIsTransparency=false`，避免改写透明边缘RGB。粒子format2首批七张均为等值RGBA灰度数据，不能据此宣称所有未知彩色变种已验证。
+纹理解码支持 SCT1 format4 RGB565+A8、format2 RGBA8888，以及经原dreamer材质验证的format102单通道L8；SCT2支持明确编号的ASTC4x4/8x8、ETC2 RGBA8、原RGBA。未知编号不猜测。L8严格要求decoded=width×height、完整LZ4长度、维度及64Mi像素上限，逐字节保留R通道并给不透明alpha；这不是身体alpha图。`TestSctMask.py` 用真实原mask和损坏输入回归，线性mask纹理不收UI图集。首批实际37张是SCT1；SCT2仅经过合成数据校验，没有本批真实样本。默认保留源 RGB/alpha。已审核的 SCT1 RGB565+A8 中性白色 PMA 遮罩登记到 `WhitePmaRegions.json`，由源 atlas 查找矩形（含旋转），检查原像素与 alpha 的量化关系，再设置 RGB=A。alpha 和未登记像素逐字节保留，写入 `whitePmaRegions` 清单字段。六张主纹理的半透明像素检测符合PMA，因此SkeletonDescriptor明确 `premultipliedAlpha:true`，需配合对应PMA渲染。Unity普通颜色纹理应 `sRGBTexture=true`、`alphaIsTransparency=false`，避免改写透明边缘RGB；L8数据mask单独为线性。粒子format2首批七张均为等值RGBA灰度数据，不能据此宣称所有未知彩色变种已验证。
 
 `.scsp` 的地址 `characterlab/source/<原相对路径>` 指向 SkeletonDescriptor，内部 JSON 地址追加 `/json`。atlas 保存 `.atlas.txt`，保持页名原 `.sct`；别名 atlas 展开到真实 atlas 文本，pages映射原页名到PNG资源地址。camera 可以没有图集，但必须没有渲染附件。STG graph保存原始实体、连接、entrypoint、eventlisteners，不把未知when/location摊平为确定时间；CFX/particle保留plist结构；timeline保留原JSON。
 
@@ -84,6 +84,8 @@ SCSP 2.1 的多条同骨骼 type2 位移轨按源记录顺序保留。标准 `bo
 本批原图缺字引用只在指定图及双哈希保护下修正，保原HIT及连接。状态/反馈仅转换新增根，先校验并保留旧输出与来源字段。 [完整验收与边界](../../Docs/Delivery/HeroReleaseBatch6.md)。
 
 ## ASCII 来源身份与外部根
+
+项目读取器对 magic SCSP format1 的 IK 使用原 u32 骨链数量、target、bend、mix 顺序，其他格式维持各自原解析。该路径由原冰骷髅的完整字节消费与骨链约束回归保护；不通过改三方代码或丢弃 IK 消除导入错误。回归入口为 `Tools/Monsters/TestSourceSpine.py`，需要显式只读来源根。
 
 `Config/SourceOrigins.json` 定义可逆的 ASCII 来源 ID；原始目录拼写仅以标准 UTF-8 percent 编码保存。总根由进程环境 `ASTRAL_SOURCE_ROOT` 配置，生成清单的 `sourceRoot` 写 `SevenEpicRaw`，不再保存导入机器的绝对目录。原相对源文件名、大小写、来源 SHA 与稳定 `characterlab/source/` 地址保持。
 

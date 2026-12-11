@@ -1,0 +1,50 @@
+{
+  "timeline": {
+    "default": {
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_wind_idle_1",
+              "location": 1,
+              "locationBone": "eff_pos1",
+              "scale": 0.8,
+              "z": 30
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_wind_idle_2",
+              "location": 1,
+              "locationBone": "eff_pos3",
+              "scale": 1.0,
+              "z": 30
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_wind_idle_3",
+              "location": 1,
+              "locationBone": "eff_pos2",
+              "scale": 0.9,
+              "z": 30
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_wind_idle_pat",
+              "location": 1,
+              "y": 450,
+              "scale": 0.9
+            }
+          }
+        ]
+      }
+    }
+  }
+}

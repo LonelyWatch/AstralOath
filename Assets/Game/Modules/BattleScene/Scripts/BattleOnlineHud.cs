@@ -298,7 +298,8 @@ namespace AstralOath.Client.BattleScene
             enemyHealth.Set(Ratio(enemyCurrent, enemyMaximum), enemyMaximum);
         }
 
-        private sealed class TeamBar
+        // Shared two-image health/trail clock; also used by the native PvE boss header.
+        internal sealed class TeamBar
         {
             private readonly Image health, damage;
             private float before, time;

@@ -441,12 +441,12 @@ namespace AstralOath.Editor
 
         private static Material RosterFilterDisabled()
         {
-            const string path=Arena+"Res/Materials/FilterDisabled.mat";
+            const string path=Common+"Materials/FilterDisabled.mat";
             var material=NameAssetDb.LoadAssetAtPath<Material>(path);
             if(!material)
             {
-                if(!NameAssetDb.IsValidFolder(Arena+"Res/Materials"))NameAssetDb.CreateFolder(Arena+"Res","Materials");
-                material=new Material(Load<Shader>("Assets/Game/Modules/Arena/Resources/DraftPortrait.shader"));
+                if(!NameAssetDb.IsValidFolder(Common+"Materials"))NameAssetDb.CreateFolder(Common.TrimEnd('/'),"Materials");
+                material=new Material(Load<Shader>("Assets/Game/Common/Resources/DraftPortrait.shader"));
                 NameAssetDb.CreateAsset(material,path);
             }
             // Existing UI shader supports straight-alpha input, stencil/RectMask and desaturation.
@@ -494,7 +494,7 @@ namespace AstralOath.Editor
         {
             // sorting_filter_equip_set(_renewal).csb: ImageView cap (44,44,24,24), source 116x116.
             // Cocos top-left Y becomes Unity's bottom=48/top=44. Keep the global 40px import unchanged.
-            const string path=Arena+"Res/Textures/RosterSetFrame.asset";
+            const string path=Common+"Textures/Formation/RosterSetFrame.asset";
             var source=CommonArt("_box_black_white");
             var pivot=new Vector2(source.pivot.x/source.rect.width,source.pivot.y/source.rect.height);
             var frame=Sprite.Create(source.texture,source.rect,pivot,source.pixelsPerUnit,0,SpriteMeshType.FullRect,new Vector4(44,48,48,44));

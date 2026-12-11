@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterMainBg.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterMainBg.png",
       "sources": [
         {
           "source": "img/filter_main_bg.png",
@@ -18,7 +18,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterImgDeco.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterImgDeco.png",
       "sources": [
         {
           "source": "img/filter_img_deco.png",
@@ -34,7 +34,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterImgLine.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterImgLine.png",
       "sources": [
         {
           "source": "img/filter_img_line.png",
@@ -50,7 +50,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuReset.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuReset.png",
       "sources": [
         {
           "source": "img/icon_menu_reset.png",
@@ -66,7 +66,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/EasySettingCheckbg.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/EasySettingCheckbg.png",
       "sources": [
         {
           "source": "img/easy_setting_checkbg.png",
@@ -82,7 +82,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/BtnSmallBlack.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BtnSmallBlack.png",
       "sources": [
         {
           "source": "img/_btn_small_black.png",
@@ -98,7 +98,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/BtnSmallBlackP.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BtnSmallBlackP.png",
       "sources": [
         {
           "source": "img/_btn_small_black_p.png",
@@ -114,7 +114,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProfire.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProfire.png",
       "sources": [
         {
           "source": "img/cm_icon_profire.png",
@@ -130,7 +130,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProice.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProice.png",
       "sources": [
         {
           "source": "img/cm_icon_proice.png",
@@ -146,7 +146,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProwind.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProwind.png",
       "sources": [
         {
           "source": "img/cm_icon_prowind.png",
@@ -162,7 +162,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProlight.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProlight.png",
       "sources": [
         {
           "source": "img/cm_icon_prolight.png",
@@ -178,7 +178,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProdark.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProdark.png",
       "sources": [
         {
           "source": "img/cm_icon_prodark.png",
@@ -194,7 +194,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuWarrior.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuWarrior.png",
       "sources": [
         {
           "source": "img/icon_menu_warrior.png",
@@ -210,7 +210,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRoleknight.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRoleknight.png",
       "sources": [
         {
           "source": "img/icon_menu_roleknight.png",
@@ -226,7 +226,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRoleassassin.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRoleassassin.png",
       "sources": [
         {
           "source": "img/icon_menu_roleassassin.png",
@@ -242,7 +242,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRanger.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRanger.png",
       "sources": [
         {
           "source": "img/icon_menu_ranger.png",
@@ -258,7 +258,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRolemage.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRolemage.png",
       "sources": [
         {
           "source": "img/icon_menu_rolemage.png",
@@ -274,7 +274,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IcoMeRolremanaus2B83.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IcoMeRolremanaus2B83.png",
       "sources": [
         {
           "source": "img/icon_menu_rolremanauser.png",

@@ -1,0 +1,13 @@
+
+spark_2_2.sct
+size: 189,142
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+png/spark4
+  rotate: false
+  xy: 2, 2
+  size: 185, 138
+  orig: 185, 138
+  offset: 0, 0
+  index: -1

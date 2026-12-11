@@ -1,0 +1,27 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spark_2_1",
+      "x": "-100~100",
+      "y": "-30~30",
+      "scale": "0.6~1",
+      "rotate": "0~5",
+      "delay": "0~500",
+      "format": "spine",
+      "timeScale": 0.7,
+      "loop": 2
+    },
+    {
+      "source": "spark_2_2",
+      "x": "-50~50",
+      "y": "-30~30",
+      "scale": "0.8~1.2",
+      "rotate": "-5~5",
+      "delay": "0~200",
+      "format": "spine",
+      "timeScale": 0.7,
+      "loop": 2
+    }
+  ]
+}

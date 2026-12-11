@@ -8841,7 +8841,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Draft
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/General/HerConfPanellead8777.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HerConfPanellead8777.png
         CollectorGUID: f03bdf1433fa5929bf5a3a132a5e6e73
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -8889,7 +8889,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Draft
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBg.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBg.png
         CollectorGUID: 4b30436306f45749b7b1deb12a955741
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -8897,7 +8897,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Draft
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBtnAdd.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnAdd.png
         CollectorGUID: 0f5d4d67a7eb50bca7b187c12aa8ea88
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -8905,7 +8905,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Draft
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBtnChange.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnChange.png
         CollectorGUID: f0ff53aab01b5313ad6292379228acfb
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -8913,7 +8913,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Draft
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigPanelback.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigPanelback.png
         CollectorGUID: 7df79c43cf2e54a484321471930a85c6
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9297,7 +9297,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/BtnSmallBlack.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BtnSmallBlack.png
         CollectorGUID: 8b233749973853b0949f395a605500b9
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9305,7 +9305,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/BtnSmallBlackP.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BtnSmallBlackP.png
         CollectorGUID: 1bc4421a7bcd55b3a2c3ac3795821c69
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9313,7 +9313,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProdark.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProdark.png
         CollectorGUID: 10c43fe1c38e56639164b6ee8ee34c8d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9321,7 +9321,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProfire.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProfire.png
         CollectorGUID: bcc756c7b52c522ebb1d0df9b0cdb3a3
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9329,7 +9329,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProice.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProice.png
         CollectorGUID: 69390dcf82ed524094b457cb564f1064
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9337,7 +9337,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProlight.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProlight.png
         CollectorGUID: 647b966a79435e07b7cfdb633f8a6432
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9345,7 +9345,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/CmIconProwind.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconProwind.png
         CollectorGUID: 0df58e14b7e65934a9065ec0fb09a345
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9353,7 +9353,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/EasySettingCheckbg.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EasySettingCheckbg.png
         CollectorGUID: 0d272883ef005e4ca3c6b40dbd0ea312
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9361,7 +9361,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff01.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff01.png
         CollectorGUID: e4645ffaf1c3483988d93dd6cd1fa6bc
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9369,7 +9369,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff02.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff02.png
         CollectorGUID: c24e3c97d0ef40e29b98952aabb10cef
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9377,7 +9377,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff03.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff03.png
         CollectorGUID: 5a5fd703086349709a70e42543c81a63
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9385,7 +9385,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff04.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff04.png
         CollectorGUID: b656cd7767be4b96b0a88aa506fab0c6
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9393,7 +9393,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff05.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff05.png
         CollectorGUID: dc498377a8db4736b539b0aa488975cb
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9401,7 +9401,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff06.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff06.png
         CollectorGUID: 5b71c86daf9e406fafaa0cb64bb76539
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9409,7 +9409,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff07.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff07.png
         CollectorGUID: 19eaf75af76c4a30be4f75574dd78056
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9417,7 +9417,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff08.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff08.png
         CollectorGUID: e0af9c407e3043bdbc2177563aeb23a4
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9425,7 +9425,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff09.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff09.png
         CollectorGUID: eb5b4b7690414a00960b9e9df015c638
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9433,7 +9433,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff10.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff10.png
         CollectorGUID: 1cfaa08d40564a978cc9e699efcf14b7
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9441,7 +9441,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff11.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff11.png
         CollectorGUID: 91185333c32a41ca982b1be669920da6
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9449,7 +9449,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff12.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff12.png
         CollectorGUID: e467537dbdb340e1b6f97697f7c43dac
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9457,7 +9457,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff13.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff13.png
         CollectorGUID: 8e36d4e4c2d845e9a2cd20c77cb02b95
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9465,7 +9465,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff14.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff14.png
         CollectorGUID: 6a4e6c0e4986455c85b57b8b1f23b080
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9473,7 +9473,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff15.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff15.png
         CollectorGUID: 5ef92cae19ea43b1855d1b4041f6f7f5
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9481,7 +9481,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff16.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff16.png
         CollectorGUID: cbba0f88c4d047b0b8683cc05e916015
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9489,7 +9489,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff17.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff17.png
         CollectorGUID: 5a3436172c1444d18b7bacae3c7783d9
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9497,7 +9497,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff18.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff18.png
         CollectorGUID: c0c6a10e1b1441279db91d1f62d63957
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9505,7 +9505,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff19.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff19.png
         CollectorGUID: e96d0ccd02414ea38b4cfc601488732b
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9513,7 +9513,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff20.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff20.png
         CollectorGUID: d0e9c4356dd04a4ea261e0eefd236de1
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9521,7 +9521,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff21.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff21.png
         CollectorGUID: 5e4ad91b916f493e8543cab33074b5c6
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9529,7 +9529,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff22.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff22.png
         CollectorGUID: 6246e8f809a742efb4435c82ab4a5307
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9537,7 +9537,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff23.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff23.png
         CollectorGUID: 9dc3e697b32e4da0b5d5982f65779a4b
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9545,7 +9545,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff24.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff24.png
         CollectorGUID: 62da1a13e0474d2a9e8f48880c60bd51
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9553,7 +9553,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff25.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff25.png
         CollectorGUID: f7fe25ce3db94ff0ba845938f2054fd5
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9561,7 +9561,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff26.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff26.png
         CollectorGUID: e79522be4101479f8c64cec7c6645c7f
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9569,7 +9569,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff27.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff27.png
         CollectorGUID: 103c9d4085454a25befc5f99d9def45f
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9577,7 +9577,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff28.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff28.png
         CollectorGUID: 1e243086149a4db1ba86caa741349fd5
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9585,7 +9585,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff01.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff01.png
         CollectorGUID: 2f9f1eae74c34c9b9fec03eef6958367
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9593,7 +9593,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff02.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff02.png
         CollectorGUID: d3cf4c41e7564fe09ee62974b0f294c5
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9601,7 +9601,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff03.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff03.png
         CollectorGUID: 09df16a9daac46e88e9a5832af8d6908
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9609,7 +9609,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff04.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff04.png
         CollectorGUID: c5c9b617ca374f7f97ff0d09153ed8d4
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9617,7 +9617,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff05.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff05.png
         CollectorGUID: cb5478bb39a74b2890a3746efc2e39a2
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9625,7 +9625,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff06.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff06.png
         CollectorGUID: d56a0e8a0d6c4ed78c119cf6c0f2dfce
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9633,7 +9633,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff07.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff07.png
         CollectorGUID: 150656a9036a4bbe86d5efbe06ef0cdc
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9641,7 +9641,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff08.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff08.png
         CollectorGUID: c42de3c23d2e46ca89f6979ba3e2545d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9649,7 +9649,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff09.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff09.png
         CollectorGUID: 6fd647c7f4234e69ae0a25e26e033a4a
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9657,7 +9657,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff10.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff10.png
         CollectorGUID: ea04f81031db49b0824d51e6784518cd
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9665,7 +9665,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff11.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff11.png
         CollectorGUID: 8925a0b4030d4dfa8e0e2c64b3371aa1
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9673,7 +9673,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff12.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff12.png
         CollectorGUID: 0259a8ee652d44b2992e4b0b1faf037c
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9681,7 +9681,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff13.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff13.png
         CollectorGUID: 8eb60ad6c83845bca53a811a76d45541
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9689,7 +9689,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff14.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff14.png
         CollectorGUID: 0551b92e4aaf469a9df56a798d8b2f90
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9697,7 +9697,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff15.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff15.png
         CollectorGUID: 49e25538b3254417aee58029149ec1ea
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9705,7 +9705,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff16.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff16.png
         CollectorGUID: 3ec27a7041404645872d711c4155642e
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9713,7 +9713,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff17.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff17.png
         CollectorGUID: 8a7705d259fd4f09b2737b13587108a6
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9721,7 +9721,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff18.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff18.png
         CollectorGUID: 6941d1552ff543859ad60ba31649c755
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9729,7 +9729,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff19.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff19.png
         CollectorGUID: 78937f858040434aa21b5e654705a707
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9737,7 +9737,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff20.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff20.png
         CollectorGUID: 9cd610ea557242e39cfc4a57ef34a2ff
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9745,7 +9745,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff21.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff21.png
         CollectorGUID: fcfb4433a0cc4595881a0e97ba1f808b
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9753,7 +9753,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff22.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff22.png
         CollectorGUID: 51e5361ce8ef4fb68fc582e99d26eb45
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9761,7 +9761,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff23.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff23.png
         CollectorGUID: 0ba996c4d1da479a84c60f35f0515708
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9769,7 +9769,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff24.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff24.png
         CollectorGUID: 39caa0863aa94ade8c3f4a8424c550c4
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9777,7 +9777,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff25.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff25.png
         CollectorGUID: b40e3cdbc3a04f3db84eb72a0e7954b9
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9785,7 +9785,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff26.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff26.png
         CollectorGUID: ef1048c0c2f24cc5bdcb92f9025a55eb
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9793,7 +9793,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff27.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff27.png
         CollectorGUID: 0364e2de7d134f418005b3a7cd744bea
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9801,7 +9801,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterCombat.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterCombat.png
         CollectorGUID: 2c202de138aa48e7aa3f7f8d5de5e798
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9809,7 +9809,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterImgDeco.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterImgDeco.png
         CollectorGUID: 4dc59b4ff23c5691bd0bb5c769f420ed
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9817,7 +9817,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterImgLine.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterImgLine.png
         CollectorGUID: 6d6e463d13ed50e98c50060ff74e3500
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9825,7 +9825,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterMainBg.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterMainBg.png
         CollectorGUID: 4182f01c44ee56f59666d69b9bc51190
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9833,7 +9833,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggle.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterToggle.png
         CollectorGUID: 6fab4091e0d3435a9e7d3b53696d1b71
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9841,7 +9841,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggleOff.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterToggleOff.png
         CollectorGUID: 2ca1bfd4be9f48918578db055581556b
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9849,7 +9849,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggleOn.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterToggleOn.png
         CollectorGUID: ec7634d4edd94998a0837f99564e1053
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9857,7 +9857,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterWhiteStar.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/FilterWhiteStar.png
         CollectorGUID: de8cacf3bf524e6c818835d778a4a30d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9865,7 +9865,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IcoMeRolremanaus2B83.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IcoMeRolremanaus2B83.png
         CollectorGUID: b1e16c5cd5a756ba93dad3f2c34bdfa9
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9873,7 +9873,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRanger.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRanger.png
         CollectorGUID: 7b50a68e48ee585ab5da656436531d1f
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9881,7 +9881,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuReset.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuReset.png
         CollectorGUID: fc59f0bca81f5c1bb15a85e139a15eda
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9889,7 +9889,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRoleassassin.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRoleassassin.png
         CollectorGUID: 185ddc5575d85be8aa3ec840a926afad
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9897,7 +9897,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRoleknight.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRoleknight.png
         CollectorGUID: 874642b3bc5c57988dfc9e0c9b548745
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9905,7 +9905,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuRolemage.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuRolemage.png
         CollectorGUID: 1d73ee84122452a1a6a9a9c739517553
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9913,7 +9913,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuWarrior.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuWarrior.png
         CollectorGUID: e22f4c300278540991c6f41a07485f8c
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9921,7 +9921,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetAttack.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetAttack.png
         CollectorGUID: 2920af4f1d5b45a8a3306b637b863a27
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9929,7 +9929,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetCounter.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetCounter.png
         CollectorGUID: 8d554423fa5c4dcdb8f29892223c0664
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9937,7 +9937,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetDefense.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetDefense.png
         CollectorGUID: 2a56eabffea34897a6d915dbd70349a1
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9945,7 +9945,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetDestruction.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetDestruction.png
         CollectorGUID: 4d295bd6ba9244ff9d438121e02b0cce
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9953,7 +9953,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetHealth.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetHealth.png
         CollectorGUID: 118b514bd7b549ee8f61296aa918b3da
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9961,7 +9961,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetHit.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetHit.png
         CollectorGUID: b48487489cef43c5b0b3e20a18900c52
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9969,7 +9969,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetImmunity.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetImmunity.png
         CollectorGUID: ec9f097720e14fafac3c2f64063720e7
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9977,7 +9977,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetInjury.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetInjury.png
         CollectorGUID: dd04917d8dd348e3ab8235ec9b6fd17d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9985,7 +9985,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetLifesteal.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetLifesteal.png
         CollectorGUID: f7510a5ae4f74131bf016f7e6f36d1d4
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -9993,7 +9993,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetPenetration.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetPenetration.png
         CollectorGUID: 637984c3b562445baa75a94406fb2a5d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10001,7 +10001,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetProtection.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetProtection.png
         CollectorGUID: f57856be3e6c42bcb484a21d6d99129a
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10009,7 +10009,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRage.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetRage.png
         CollectorGUID: 53826cb3aeec4b698c15b19309a68c43
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10017,7 +10017,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetResistance.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetResistance.png
         CollectorGUID: 3ec38769a8b943788f6f07d14ad895fe
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10025,7 +10025,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRevenant.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetRevenant.png
         CollectorGUID: 99277e643d5e43f9abe45417cf3f9183
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10033,7 +10033,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRevenge.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetRevenge.png
         CollectorGUID: 260e57543d8f40f8940e002cc01a6169
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10041,7 +10041,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetRiposte.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetRiposte.png
         CollectorGUID: e2377d18501043b1af1d395d21047765
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10049,7 +10049,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetTorrent.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetTorrent.png
         CollectorGUID: 130843ca43fd4c23bb3865fc1e5d1154
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10057,7 +10057,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/DraftFilters
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/SetUnity.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SetUnity.png
         CollectorGUID: c811b75bdc8849779756cab20427581f
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10089,7 +10089,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyControls
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnSmallWhite.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BtnSmallWhite.png
         CollectorGUID: 1e914918ec3557a29e6972071e443bf0
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10129,7 +10129,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyControls
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingDown.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmBtnSortingDown.png
         CollectorGUID: e533b2fcdb445cfe816165b3f835b608
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10145,7 +10145,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyControls
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingUp.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmBtnSortingUp.png
         CollectorGUID: 249b6999e8565299bee524480ff32ee6
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10249,7 +10249,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyControls
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Sorting2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/Sorting2.png
         CollectorGUID: cbad3fdd945e59519dff725b4cce0a64
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10361,7 +10361,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyIcons
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcclose.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconEtcclose.png
         CollectorGUID: 414c9eeafeac51d4a4296d0f74bb42f3
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10369,7 +10369,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyIcons
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcinfor.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconEtcinfor.png
         CollectorGUID: c89b7d6cbea9546fa5c72d6b914be380
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10393,7 +10393,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyIcons
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtczoomer.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconEtczoomer.png
         CollectorGUID: 61836f99a5c75455a450c87e955cdbd9
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10401,7 +10401,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyIcons
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuAll.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuAll.png
         CollectorGUID: 739c084e36ac56109e2b7501b98fc8c1
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10609,7 +10609,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/Bar2.png
         CollectorGUID: 9f6a7cb2793f59129a641152d0df2084
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10617,7 +10617,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar23.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/Bar23.png
         CollectorGUID: 5eb4c510e94850e7b20c402922d89ecf
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10625,7 +10625,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar4.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/Bar4.png
         CollectorGUID: 8b551b1c2ce9523c8f07b390f08e132f
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10633,7 +10633,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar5.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/Bar5.png
         CollectorGUID: ad376f35e77b5d4caca0903b345affb0
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10657,7 +10657,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxBlue2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BoxBlue2.png
         CollectorGUID: 0d8f6c9f9927588c9868de34af8735fe
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10681,7 +10681,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxW4.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BoxW4.png
         CollectorGUID: 6d7b828821d95a00938e7e2b25355d7c
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10697,7 +10697,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/LobbyPanels
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryRule.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/DirectoryRule.png
         CollectorGUID: 222fd439103a54c595dc3449eb238e7e
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10745,7 +10745,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/BattlePvpHudBarBg.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BattlePvpHudBarBg.png
         CollectorGUID: 85949b65e2cd5e6db7ae6c1771855b2d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10753,7 +10753,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/BoxRW2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BoxRW2.png
         CollectorGUID: dda584999c8b58ee85043c1510cc40d2
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10825,7 +10825,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/HeroConfigBtnAdd2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnAdd2.png
         CollectorGUID: 40f33a07d97955e8b7023418bcd29a59
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10833,7 +10833,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/HeroConfigBtnDetail.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnDetail.png
         CollectorGUID: 7c3688017b165375a3fcdc21a9b2601e
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10841,7 +10841,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/HeroConfigBtnRemove.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnRemove.png
         CollectorGUID: 313e9b870085543eb7d538c5d2f58171
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10849,7 +10849,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/HeroDediP1.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroDediP1.png
         CollectorGUID: 3f07f007aa835c42a6803ead55c41983
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -10921,7 +10921,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Arena/Res/Atlas/Tower
-      - CollectPath: Assets/Game/Modules/Arena/Res/Textures/Tower/IconMenuNameSet.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuNameSet.png
         CollectorGUID: 5746e765ca7a5902849d447a9f93146b
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -11449,7 +11449,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/Hud
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudBarNorm.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/GameHudBarNorm.png
         CollectorGUID: cf59a98c37a4abb498ab1feb18ddb12c
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12337,7 +12337,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticIndomitable.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticIndomitable.png
         CollectorGUID: e1a7c67ad8ff5a3ba127a1d8a83edf54
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12369,7 +12369,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticManafieldKeep.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticManafieldKeep.png
         CollectorGUID: 3ad8bd4f1bb85ac08960bcd8b109d359
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12377,7 +12377,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticNail.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticNail.png
         CollectorGUID: 392c99059619575189fe461f10476ac8
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12409,7 +12409,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticReflect.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticReflect.png
         CollectorGUID: fa7ee4ada6d2575db0abd70f16362fd4
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12433,7 +12433,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticShowtimeAura.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticShowtimeAura.png
         CollectorGUID: a9d533db6e7f5554910000364de79de1
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12473,7 +12473,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticSpeedUp2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticSpeedUp2.png
         CollectorGUID: d8a131740cab50eb8ff9f2015a881ff7
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12489,7 +12489,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticSpiritlordKeep.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticSpiritlordKeep.png
         CollectorGUID: a5309bd270835c3bafc815488f181ded
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -12513,7 +12513,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/BattleScene/Res/Atlas/HudStatuses
-      - CollectPath: Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/SticVampire.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/SticVampire.png
         CollectorGUID: 3ab1eb81380452c88536326fcb7b111d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20009,7 +20009,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Catalog
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Catalog/HeroDediP1234.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroDediP1234.png
         CollectorGUID: 87585af4e56d486b8fcde986f366aec5
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20433,7 +20433,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatAcc.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatAcc.png
         CollectorGUID: a6ee1541678f4404ad26e1cf580afe48
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20441,7 +20441,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatAtt.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatAtt.png
         CollectorGUID: e68262bc49cf4a7d9343fc2f9779de8e
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20449,7 +20449,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatCri.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatCri.png
         CollectorGUID: d3f4226ef65d46a7b0b58288ee2df42e
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20457,7 +20457,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatCriDmg.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatCriDmg.png
         CollectorGUID: 85d46f1933e64dc39d6bce899bd82703
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20465,7 +20465,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatDef.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatDef.png
         CollectorGUID: 214c8b63d25a4a8c858cf7ad209a8b87
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20473,7 +20473,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatMaxHp.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatMaxHp.png
         CollectorGUID: ce947d7fb465449ba98ad38c8a20a18f
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20481,7 +20481,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatRes.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatRes.png
         CollectorGUID: 9b7eb13ee82a43c8bfd907ba21a3b2bb
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20489,7 +20489,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/CmIconStatSpeed.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/CmIconStatSpeed.png
         CollectorGUID: 2582060c985d4e3eb7e1953344d41aae
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20561,7 +20561,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/IconSetCri.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconSetCri.png
         CollectorGUID: 1671e7b984584efab5b7108beda641b4
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20569,7 +20569,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Equipment
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/IconSetSpeed.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/IconSetSpeed.png
         CollectorGUID: 05d4b4db4bf44f37a203500bad273d34
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -20881,7 +20881,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Growth
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/HeroDediType2.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/HeroDediType2.png
         CollectorGUID: 2f512f211eb7534ab3bf905862d0b766
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -21385,7 +21385,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Inventory
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/General/TapSelectBlue.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/TapSelectBlue.png
         CollectorGUID: 96bd314eccaf578380769d4a80ff98bd
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -22009,7 +22009,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Roster
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/Plus.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/Plus.png
         CollectorGUID: b382288a9ac650339a05c20ec77882b7
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -22017,7 +22017,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Roster
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/SourceSearch/BoxBlackGold.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BoxBlackGold.png
         CollectorGUID: 2028b6d5de985a1d85a6ad319d0c679d
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -22025,7 +22025,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Modules/Home/Res/Atlas/Roster
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/SourceSearch/BtnWhite.png
+      - CollectPath: Assets/Game/Common/Res/Textures/Formation/Controls/BtnWhite.png
         CollectorGUID: 05142c0adb595168aa81dab5fd7dfe22
         CollectorType: 2
         AddressRuleName: AddressByFileName
@@ -23957,6 +23957,27 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/Game/Modules/Dungeons/Configs/Labels.json
         CollectorGUID: d0a0a8bd32614b9a9086a901db69ec1c
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+    - GroupName: CommonFormation
+      GroupDesc: 
+      AssetTags: 
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/Game/Common/Res/Prefab/TeamFormation.prefab
+        CollectorGUID: 5f5122f56bb138049bac1595594d25c4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2
+        CollectorGUID: d9e2839f5742e6d46856bdbffd3744a4
         CollectorType: 0
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackDirectory

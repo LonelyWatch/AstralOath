@@ -438,6 +438,30 @@ def _validate_json(document):
     visit(document)
 
 
+def _iks_v2(reader, skeleton, format_version):
+    # Magic format 1 stores an u32 bone count followed by target, bend, mix.
+    # The vendor's magic V2 branch assumes u16 count and mix before bend. Real
+    # skeleton_ice.scsp has two bones (28,36), target 55, bend -1, mix 1.0;
+    # consuming that as the other layout shifts every subsequent slot by 2 B.
+    if not skeleton.v2_has_magic or format_version != 1:
+        return v2.read_iks_v2(reader, skeleton)
+    constraints=[]
+    for _ in range(skeleton.v2_ik_count):
+        name=reader.read_u32();count=reader.read_u32()
+        if count < 1 or count > len(skeleton.bones):raise ValueError("Invalid format1 IK bone count")
+        bones=[reader.read_u16() for _ in range(count)]
+        target=reader.read_u16();bend=reader.read_i32();mix=reader.read_f32()
+        if any(index >= len(skeleton.bones) for index in bones) or target >= len(skeleton.bones):
+            raise ValueError("Invalid format1 IK bone index")
+        if bend not in (-1,1) or not math.isfinite(mix) or not 0 <= mix <= 1:
+            raise ValueError("Unsupported format1 IK bend or mix")
+        row=common.IKConstraintData();row.name=_string(name,skeleton)
+        row.bones=[skeleton.bones[index].name for index in bones]
+        row.target=skeleton.bones[target].name;row.bendPositive=bend>0;row.mix=mix
+        skeleton._v2_used_pool_offsets.add(name);constraints.append(row)
+    skeleton.ikConstraints=constraints
+
+
 def decode_scsp(data: bytes):
     unpacked = _unpack_block(data)
     if len(unpacked)<8: raise ValueError("Truncated SCSP sections")
@@ -463,7 +487,9 @@ def decode_scsp(data: bytes):
         else:
             sk.scspVersion=common.ScspVersion.V2
             v2.read_skeleton_info_v2(reader,sk)
-            for parse in (v2.read_bones_v2,v2.read_iks_v2,v2.read_slots_v2,v2.read_skins_v2,v2.read_events_v2): parse(reader,sk)
+            v2.read_bones_v2(reader,sk)
+            _iks_v2(reader,sk,version)
+            for parse in (v2.read_slots_v2,v2.read_skins_v2,v2.read_events_v2): parse(reader,sk)
             _animations_v2(reader,sk)
         if reader.pos!=len(binary): raise ValueError(f"Unconsumed binary bytes: {reader.pos}/{len(binary)}")
         expected_version="3.8.99" if version==30001 else "2.1.27"
@@ -493,6 +519,8 @@ def decode_scsp(data: bytes):
             "sourceTimelineCounts":getattr(sk, "sourceTimelineCounts", {}),
             "boneFlipTimelines":_flip_report(sk),
             "curveTimelines":_curve_report(sk)}
+    if version==1 and getattr(sk,'v2_has_magic',False) and sk.v2_ik_count:
+        report['ikLayout']='scsp-format1-u32-bend-mix/1'
     return document,report
 
 
@@ -522,9 +550,17 @@ def decode_sct(data: bytes):
         if len(data)<17 or data[:3]!=b"SCT": raise ValueError("Invalid SCT header")
         version,kind,width,height,decoded,packed=struct.unpack_from("<BBHHII",data,3)
         if not 0<width<=16384 or not 0<height<=16384: raise ValueError("Invalid texture dimensions")
-        if version!=1 or kind not in (2,4): raise ValueError(f"Unsupported SCT version/format {version}/{kind}")
-        if packed!=len(data)-17 or decoded!=width*height*(4 if kind==2 else 3): raise ValueError("SCT payload length mismatch")
+        if version!=1 or kind not in (2,4,102): raise ValueError(f"Unsupported SCT version/format {version}/{kind}")
+        if kind==102 and width*height>64*1024*1024: raise ValueError("SCT single-channel mask exceeds the reviewed pixel limit")
+        channels=1 if kind==102 else 4 if kind==2 else 3
+        if packed!=len(data)-17 or decoded!=width*height*channels: raise ValueError("SCT payload length mismatch")
         raw=_unpack_block(struct.pack("<II",decoded,packed)+data[17:])
+        if kind==102:
+            # Original dreamer_base samples this single channel through .r. Preserve
+            # each byte as luminance, with an opaque alpha, instead of treating the
+            # mask as the body's alpha page or inventing RGB for its white region.
+            image=Image.frombytes("L",(width,height),raw).convert("RGBA")
+            return image,{"width":width,"height":height,"encoding":"SCT1:L8","alpha":"opaque-single-channel-mask"}
         if kind==2:
             image=Image.frombytes("RGBA",(width,height),raw)
             return image,{"width":width,"height":height,"encoding":"SCT1:RGBA8888","alpha":"source-preserved"}

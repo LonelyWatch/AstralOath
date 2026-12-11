@@ -50,7 +50,7 @@ namespace AstralOath.Editor
             var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
             if (!asset)
             {
-                var source = Load<Font>(MailRes + "Fonts/MailCount.ttf");
+                var source = Load<Font>(Common + "Fonts/MailCount.ttf");
                 asset = TMP_FontAsset.CreateFontAsset(source, 64, 8, GlyphRenderMode.SDFAA,
                     256, 256, AtlasPopulationMode.Dynamic, false);
                 if (!asset || !asset.TryAddCharacters("0123456789_ "))

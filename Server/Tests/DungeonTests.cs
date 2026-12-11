@@ -358,30 +358,62 @@ public sealed class DungeonTests
     }
 
     [Fact]
-    public void SevenActualAuthorFormationsCreateConfiguredSlimesWithoutHeroFallback()
+    public void FortyNineActualAuthorFormationsCreateBothConfiguredMonsterWavesWithoutHeroFallback()
     {
         var battle=new DungeonBattle();var source=Source("Enemies.json");var formations=battle.ParseEnemies(source);
-        Assert.Equal(7,formations.Length);
+        var catalog=DungeonCatalog.Parse(Source());
+        using var author=JsonDocument.Parse(source);
+        var definitions=author.RootElement.GetProperty("definitions").EnumerateArray().ToDictionary(d=>d.GetProperty("id").GetString()!);
+        var templates=author.RootElement.GetProperty("templates").EnumerateArray().ToDictionary(t=>t.GetProperty("id").GetString()!);
+        var plans=author.RootElement.GetProperty("formations").EnumerateArray().ToDictionary(f=>f.GetProperty("id").GetString()!);
+        Assert.Equal(49,formations.Length);
+        Assert.Equal(catalog.Stages.Select(s=>s.EnemyRef).Order(),formations.Select(f=>f.Id).Order());
         DungeonHero[] allies=[new("owned",4,"c1005",60,6,6,null,0,[],Skills(battle,"c1005"))];
+        var frozenMonsters=battle.FreezeMonsters();
         foreach(var formation in formations)
         {
+            Assert.NotNull(formation.Waves);Assert.Equal(2,formation.Waves.Length);
             Assert.Equal(3,formation.Units.Length);
             var frozen=JsonSerializer.Serialize(formation,DungeonCatalog.Json);
             var restored=JsonSerializer.Deserialize<DungeonFormation>(frozen,DungeonCatalog.Json)!;
-            var update=battle.Create("author-"+formation.Id,139,allies,restored).Read(0);
-            var snapshot=update.OpeningSnapshot??update.Snapshot;
-            Assert.Equal(BattleMode.Pve,snapshot.Mode);
-            foreach(var enemy in formation.Units)
+            Assert.Equal(frozen,JsonSerializer.Serialize(restored,DungeonCatalog.Json));
+            var opening=battle.Create("author-"+formation.Id,139,allies,restored,frozenMonsters).Read(0);
+            var first=opening.OpeningSnapshot??opening.Snapshot;
+            Assert.Equal(1,first.Wave!.Index);Assert.Equal(2,first.Wave.Count);
+            Assert.False(first.Wave.IsBoss);
+            var sourceWaves=plans[formation.Id].GetProperty("waves").EnumerateArray().ToArray();
+            for(int waveIndex=0;waveIndex<restored.Waves!.Length;waveIndex++)
             {
-                var actual=Assert.Single(snapshot.Units,u=>u.Slot.Side==BattleSide.Enemy && u.Slot.Position==enemy.Slot);
-                var monster=JsonSerializer.SerializeToElement(enemy,DungeonCatalog.Json).GetProperty("monster");
-                Assert.Equal("preview.slime",actual.DefinitionId);
-                Assert.Equal(monster.GetProperty("level").GetInt32(),actual.Level);
-                Assert.Equal(monster.GetProperty("stats").GetProperty("attack").GetInt32(),actual.Stats.Attack);
-                Assert.Equal(monster.GetProperty("stats").GetProperty("maxHealth").GetInt32(),actual.Stats.MaxHealth);
-                Assert.Equal(monster.GetProperty("stats").GetProperty("defense").GetInt32(),actual.Stats.Defense);
-                Assert.Equal(monster.GetProperty("stats").GetProperty("speed").GetInt32(),actual.Stats.Speed);
-                Assert.Equal(monster.GetProperty("element").GetString(),actual.Element.ToString());
+                var wave=restored.Waves[waveIndex];var sourceWave=sourceWaves[waveIndex];
+                Assert.Equal(sourceWave.GetProperty("id").GetString(),wave.Id);
+                Assert.Equal(waveIndex==1,wave.IsBoss);Assert.Equal(waveIndex==0?3:1,wave.Units.Length);
+                // Exercise both wave definitions through the same real monster
+                // factory, including the boss which is not in the opening snapshot.
+                var update=waveIndex==0?opening:battle.Create("author-"+formation.Id+"-boss",139,allies,
+                    new DungeonFormation(formation.Id+"-boss",wave.Units),frozenMonsters).Read(0);
+                var snapshot=update.OpeningSnapshot??update.Snapshot;
+                Assert.Equal(BattleMode.Pve,snapshot.Mode);
+                Assert.Equal(wave.Units.Length,snapshot.Units.Count(u=>u.Slot.Side==BattleSide.Enemy));
+                foreach(var enemy in wave.Units)
+                {
+                    Assert.NotNull(enemy.Monster);Assert.Equal(0,enemy.Stars);Assert.Equal(0,enemy.Awakenings);
+                    var reference=sourceWave.GetProperty("units").EnumerateArray().Single(u=>u.GetProperty("slot").GetInt32()==enemy.Slot);
+                    var definition=definitions[reference.GetProperty("definitionRef").GetString()!];
+                    var template=templates[reference.GetProperty("templateRef").GetString()!];
+                    var actual=Assert.Single(snapshot.Units,u=>u.Slot.Side==BattleSide.Enemy && u.Slot.Position==enemy.Slot);
+                    Assert.Equal(definition.GetProperty("definitionId").GetString(),actual.DefinitionId);
+                    Assert.NotEqual("preview.slime",actual.DefinitionId);
+                    Assert.Equal(definition.GetProperty("nameKey").GetString(),actual.NameKey);
+                    Assert.Equal(definition.GetProperty("formId").GetString(),actual.Form.Id);
+                    Assert.Equal(definition.GetProperty("presentationId").GetString(),actual.Form.PresentationId);
+                    Assert.Equal(definition.GetProperty("skillIds").EnumerateArray().Select(s=>s.GetString()),actual.Form.SkillIds);
+                    Assert.Equal(definition.GetProperty("element").GetString(),actual.Element.ToString());
+                    Assert.Equal(template.GetProperty("level").GetInt32(),actual.Level);
+                    Assert.Equal(Enum.Parse<MonsterRank>(template.GetProperty("rank").GetString()!),actual.MonsterRank);
+                    var stats=template.GetProperty("stats");
+                    Assert.Equal(new[]{"attack","maxHealth","defense","speed","critChanceBp","critDamageBp","effectivenessBp","effectResistanceBp"}.Select(k=>stats.GetProperty(k).GetInt32()),
+                        new[]{actual.Stats.Attack,actual.Stats.MaxHealth,actual.Stats.Defense,actual.Stats.Speed,actual.Stats.CritChanceBp,actual.Stats.CritDamageBp,actual.Stats.EffectivenessBp,actual.Stats.EffectResistanceBp});
+                }
             }
         }
     }

@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_dark_eff_sk1_self",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_dark_pat",
+      "x": "200",
+      "y": "600",
+      "scale": "1,0.9",
+      "rotate": "30",
+      "delay": "660",
+      "format": "particle"
+    }
+  ]
+}

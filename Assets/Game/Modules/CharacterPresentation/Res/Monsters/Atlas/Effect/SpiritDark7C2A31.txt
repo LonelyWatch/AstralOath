@@ -1,0 +1,83 @@
+
+spirit_dark_eff_sk1_hit.sct
+size: 248,912
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_crack_02
+  rotate: false
+  xy: 171, 817
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: false
+  xy: 2, 866
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+cloud_crack_04
+  rotate: true
+  xy: 120, 817
+  size: 93, 49
+  orig: 93, 49
+  offset: 0, 0
+  index: -1
+cloud_crack_06
+  rotate: false
+  xy: 67, 866
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+light_slash_01
+  rotate: false
+  xy: 2, 747
+  size: 116, 117
+  orig: 116, 117
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 626
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 124, 738
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 124, 626
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+spirit/dark_hit_1
+  rotate: false
+  xy: 2, 210
+  size: 244, 206
+  orig: 244, 206
+  offset: 0, 0
+  index: -1
+spirit/dark_hit_2
+  rotate: false
+  xy: 2, 418
+  size: 244, 206
+  orig: 244, 206
+  offset: 0, 0
+  index: -1
+spirit/dark_hit_3
+  rotate: false
+  xy: 2, 2
+  size: 244, 206
+  orig: 244, 206
+  offset: 0, 0
+  index: -1

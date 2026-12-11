@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/model/skeleton_dark.scsp/json",
+  "atlasAddress": "monster/source/model/skeleton_dark.atlas",
+  "pages": [
+    {
+      "name": "skeleton_dark.sct",
+      "address": "monster/source/model/skeleton_dark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,251 @@
+
+spirit_ice_eff_sk1.sct
+size: 249,1467
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_1
+  rotate: true
+  xy: 2, 645
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: true
+  xy: 2, 1159
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 369
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ice/freeze_rot_01
+  rotate: false
+  xy: 181, 197
+  size: 66, 73
+  orig: 66, 73
+  offset: 0, 0
+  index: -1
+ice/freeze_rot_02
+  rotate: false
+  xy: 173, 416
+  size: 74, 71
+  orig: 74, 71
+  offset: 0, 0
+  index: -1
+ice/freeze_rot_03
+  rotate: false
+  xy: 142, 967
+  size: 88, 87
+  orig: 88, 87
+  offset: 0, 0
+  index: -1
+water/water_break_04
+  rotate: false
+  xy: 193, 1228
+  size: 53, 58
+  orig: 53, 58
+  offset: 0, 0
+  index: -1
+water/water_break_06
+  rotate: true
+  xy: 166, 560
+  size: 56, 78
+  orig: 56, 78
+  offset: 0, 0
+  index: -1
+water/water_break_08
+  rotate: true
+  xy: 173, 489
+  size: 69, 74
+  orig: 69, 74
+  offset: 0, 0
+  index: -1
+water/water_break_09
+  rotate: true
+  xy: 114, 1159
+  size: 57, 86
+  orig: 57, 86
+  offset: 0, 0
+  index: -1
+water/water_break_10
+  rotate: true
+  xy: 181, 272
+  size: 79, 65
+  orig: 79, 65
+  offset: 0, 0
+  index: -1
+water/water_break_11
+  rotate: false
+  xy: 114, 1271
+  size: 75, 75
+  orig: 75, 75
+  offset: 0, 0
+  index: -1
+water/water_break_12
+  rotate: false
+  xy: 184, 1414
+  size: 58, 51
+  orig: 58, 51
+  offset: 0, 0
+  index: -1
+water/water_spread_2
+  rotate: false
+  xy: 148, 702
+  size: 98, 90
+  orig: 98, 90
+  offset: 0, 0
+  index: -1
+water/water_spread_3
+  rotate: false
+  xy: 148, 906
+  size: 94, 59
+  orig: 94, 59
+  offset: 0, 0
+  index: -1
+water/water_spread_4
+  rotate: true
+  xy: 164, 618
+  size: 82, 83
+  orig: 82, 83
+  offset: 0, 0
+  index: -1
+water/water_spread_5
+  rotate: false
+  xy: 2, 197
+  size: 177, 170
+  orig: 177, 170
+  offset: 0, 0
+  index: -1
+water/water_spread_6
+  rotate: false
+  xy: 2, 2
+  size: 238, 193
+  orig: 238, 193
+  offset: 0, 0
+  index: -1
+water/wave_3
+  rotate: true
+  xy: 2, 590
+  size: 53, 160
+  orig: 53, 160
+  offset: 0, 0
+  index: -1
+water_01
+  rotate: true
+  xy: 191, 1288
+  size: 71, 55
+  orig: 71, 55
+  offset: 0, 0
+  index: -1
+water_02
+  rotate: true
+  xy: 2, 1109
+  size: 48, 43
+  orig: 48, 43
+  offset: 0, 0
+  index: -1
+water_03
+  rotate: true
+  xy: 202, 1159
+  size: 67, 39
+  orig: 67, 39
+  offset: 0, 0
+  index: -1
+water_pillar_03
+  rotate: true
+  xy: 2, 1069
+  size: 38, 125
+  orig: 38, 125
+  offset: 0, 0
+  index: -1
+water_pillar_04
+  rotate: false
+  xy: 47, 1109
+  size: 44, 46
+  orig: 44, 46
+  offset: 0, 0
+  index: -1
+water_pillar_05
+  rotate: true
+  xy: 114, 1418
+  size: 46, 37
+  orig: 46, 37
+  offset: 0, 0
+  index: -1
+water_spray_02
+  rotate: false
+  xy: 114, 1348
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: true
+  xy: 181, 353
+  size: 61, 63
+  orig: 61, 63
+  offset: 0, 0
+  index: -1
+water_spray_04
+  rotate: false
+  xy: 114, 1218
+  size: 77, 51
+  orig: 77, 51
+  offset: 0, 0
+  index: -1
+water_spray_05
+  rotate: true
+  xy: 148, 794
+  size: 110, 94
+  orig: 110, 94
+  offset: 0, 0
+  index: -1
+water_spray_06
+  rotate: false
+  xy: 2, 981
+  size: 130, 86
+  orig: 130, 86
+  offset: 0, 0
+  index: -1
+wind_rr_1
+  rotate: false
+  xy: 2, 926
+  size: 138, 53
+  orig: 138, 53
+  offset: 0, 0
+  index: -1
+wind_rr_2
+  rotate: false
+  xy: 2, 540
+  size: 162, 48
+  orig: 162, 48
+  offset: 0, 0
+  index: -1
+wind_rr_3
+  rotate: false
+  xy: 129, 1105
+  size: 114, 52
+  orig: 114, 52
+  offset: 0, 0
+  index: -1
+wind_rr_4
+  rotate: false
+  xy: 184, 1361
+  size: 60, 51
+  orig: 60, 51
+  offset: 0, 0
+  index: -1
+wind_rr_5
+  rotate: false
+  xy: 134, 1056
+  size: 112, 47
+  orig: 112, 47
+  offset: 0, 0
+  index: -1

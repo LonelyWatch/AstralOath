@@ -27,7 +27,7 @@
       "height": 116
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxBlue2.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BoxBlue2.png",
       "source": "img/_box_blue2.png",
       "sourceSha256": "eb0cf4b782eb4fe18bd128d08bbd92f4d9c1490c0223068540daf01df3e543c5",
       "outputSha256": "eb0cf4b782eb4fe18bd128d08bbd92f4d9c1490c0223068540daf01df3e543c5",
@@ -35,7 +35,7 @@
       "height": 26
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/BoxW4.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BoxW4.png",
       "source": "img/_box_w4.png",
       "sourceSha256": "fcbd98abaf22584390fc69a9edf9e75512cf1b24e21ec03ff1e680ac612081ba",
       "outputSha256": "fcbd98abaf22584390fc69a9edf9e75512cf1b24e21ec03ff1e680ac612081ba",
@@ -75,7 +75,7 @@
       "height": 58
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/BtnSmallWhite.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BtnSmallWhite.png",
       "source": "img/_btn_small_white.png",
       "sourceSha256": "3b85ccabaa3c1c8de92be4aba6cb51f7ae3371bc96be84d4e9d0b9bfe090f077",
       "outputSha256": "3b85ccabaa3c1c8de92be4aba6cb51f7ae3371bc96be84d4e9d0b9bfe090f077",
@@ -123,7 +123,7 @@
       "height": 112
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/Sorting2.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/Sorting2.png",
       "source": "img/_sorting2.png",
       "sourceSha256": "7c18f0e6ba8d03c052bea37ab52ea9bcd6ac55088ba5b2b11d6e87f84d9eba6b",
       "outputSha256": "7c18f0e6ba8d03c052bea37ab52ea9bcd6ac55088ba5b2b11d6e87f84d9eba6b",
@@ -147,7 +147,7 @@
       "height": 14
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar2.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/Bar2.png",
       "source": "img/_bar_2.png",
       "sourceSha256": "81e716524df5b87bb2ab8422d14e6b6c348726d8e7f65ea1f844f27144678729",
       "outputSha256": "81e716524df5b87bb2ab8422d14e6b6c348726d8e7f65ea1f844f27144678729",
@@ -155,7 +155,7 @@
       "height": 10
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar4.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/Bar4.png",
       "source": "img/_bar_4.png",
       "sourceSha256": "436229e4ee7cee3e9497edad167afa9ed826bca81e8223c29be62b71e34beb1a",
       "outputSha256": "436229e4ee7cee3e9497edad167afa9ed826bca81e8223c29be62b71e34beb1a",
@@ -163,7 +163,7 @@
       "height": 17
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar5.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/Bar5.png",
       "source": "img/_bar_5.png",
       "sourceSha256": "06004d98df0583eb406cfe2268a98ee88eef38857cb3b79efe80c7954733db29",
       "outputSha256": "06004d98df0583eb406cfe2268a98ee88eef38857cb3b79efe80c7954733db29",
@@ -179,7 +179,7 @@
       "height": 33
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/Bar23.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/Bar23.png",
       "source": "img/_bar_23.png",
       "sourceSha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
       "outputSha256": "a8cd8415a8d1331086ed7178e6721607488c3a6d1600dcdbda6c1f446861a063",
@@ -251,7 +251,7 @@
       "height": 98
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingUp.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmBtnSortingUp.png",
       "source": "img/cm_btn_sorting_up.png",
       "sourceSha256": "d353ed066dc0ab19339c4b7f8859408ec36a9403800dbaf542f285d72479e10d",
       "outputSha256": "d353ed066dc0ab19339c4b7f8859408ec36a9403800dbaf542f285d72479e10d",
@@ -259,7 +259,7 @@
       "height": 52
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/CmBtnSortingDown.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmBtnSortingDown.png",
       "source": "img/cm_btn_sorting_down.png",
       "sourceSha256": "e3a8c40c0ffac11488dda147fef1275f4a3814e957f65840694d351b3b3724af",
       "outputSha256": "e3a8c40c0ffac11488dda147fef1275f4a3814e957f65840694d351b3b3724af",
@@ -315,7 +315,7 @@
       "height": 24
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcinfor.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconEtcinfor.png",
       "source": "img/cm_icon_etcinfor.png",
       "sourceSha256": "96591c096eebcd71cb0e0cda2bac0c6e922d00b0746e06dacfab66268ba63f20",
       "outputSha256": "96591c096eebcd71cb0e0cda2bac0c6e922d00b0746e06dacfab66268ba63f20",
@@ -339,7 +339,7 @@
       "height": 31
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtczoomer.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconEtczoomer.png",
       "source": "img/cm_icon_etczoomer.png",
       "sourceSha256": "87576aa380d083b0e98388e329c07a38bd573ab1e60201813010ab26b82bdea1",
       "outputSha256": "87576aa380d083b0e98388e329c07a38bd573ab1e60201813010ab26b82bdea1",
@@ -347,7 +347,7 @@
       "height": 31
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtcclose.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconEtcclose.png",
       "source": "img/cm_icon_etcclose.png",
       "sourceSha256": "fe1a6febd787400ae2febc905a07ad62c804eaf51764b94842d82293db368cfa",
       "outputSha256": "fe1a6febd787400ae2febc905a07ad62c804eaf51764b94842d82293db368cfa",
@@ -363,7 +363,7 @@
       "height": 33
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/IconMenuAll.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuAll.png",
       "source": "img/icon_menu_all.png",
       "sourceSha256": "1dbcded45b17c264b70d4f40f85c6880dc67f0e3c8f897879d80c553fbdbbc57",
       "outputSha256": "1dbcded45b17c264b70d4f40f85c6880dc67f0e3c8f897879d80c553fbdbbc57",
@@ -555,7 +555,7 @@
       "height": 195
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/RenewPopupBgAlpha.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/RenewPopupBgAlpha.png",
       "source": "img/renew_popup_bg_alpha.png",
       "sourceSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",
       "outputSha256": "7aa82d305f97434ab9f4044915a879b23f14814cb8bcd1cca7f4386b6995e270",
@@ -991,7 +991,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/LobbyPanels/DirectoryRule.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/DirectoryRule.png",
       "sources": [
         {
           "source": "img/_bar_2.png",
@@ -1367,7 +1367,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBg.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBg.png",
       "sources": [
         {
           "source": "img/hero_config_bg.png",
@@ -1383,7 +1383,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigPanelback.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigPanelback.png",
       "sources": [
         {
           "source": "img/hero_config_panelback.png",
@@ -1399,7 +1399,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HerConfPanellead8777.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/HerConfPanellead8777.png",
       "sources": [
         {
           "source": "img/hero_config_panelleader.png",
@@ -1415,7 +1415,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBtnChange.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnChange.png",
       "sources": [
         {
           "source": "img/hero_config_btn_change.png",
@@ -1431,7 +1431,7 @@
       }
     },
     {
-      "asset": "Assets/Game/Modules/Arena/Res/Textures/Draft/General/HeroConfigBtnAdd.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnAdd.png",
       "sources": [
         {
           "source": "img/hero_config_btn_add.png",

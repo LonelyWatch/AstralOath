@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "uieff_boss_encounter",
+      "ani": "uieff_warning_mark",
+      "scale": "2.24",
+      "format": "spine"
+    }
+  ]
+}

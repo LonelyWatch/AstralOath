@@ -1,0 +1,69 @@
+
+hiteff_wind.sct
+size: 678,236
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_slash_tale
+  rotate: false
+  xy: 613, 2
+  size: 63, 191
+  orig: 63, 191
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 173, 33
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+force_01
+  rotate: false
+  xy: 442, 173
+  size: 66, 61
+  orig: 66, 61
+  offset: 0, 0
+  index: -1
+force_02
+  rotate: false
+  xy: 510, 173
+  size: 51, 55
+  orig: 51, 55
+  offset: 0, 0
+  index: -1
+force_03
+  rotate: false
+  xy: 173, 204
+  size: 65, 30
+  orig: 65, 30
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+s1
+  rotate: false
+  xy: 344, 33
+  size: 96, 170
+  orig: 96, 170
+  offset: 0, 0
+  index: -1
+s2
+  rotate: false
+  xy: 2, 33
+  size: 169, 170
+  orig: 169, 170
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 442, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

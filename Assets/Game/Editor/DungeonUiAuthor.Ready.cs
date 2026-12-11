@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using System.Linq;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Dungeons;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using Object=UnityEngine.Object;
+namespace AstralOath.Editor
+{
+    public static partial class DungeonUiAuthor
+    {
+        static Sprite ReadyIcon(string name)=>Load<Sprite>(FormationArt+"Controls/"+name+".png");
+        static GameObject BuildReady(DungeonUiArt art)
+        {
+            var keys=new List<(string,Object)>();var root=Page("DungeonReady",art,true,out var body,keys);
+            var shared=TeamFormAuthor.NestReady(body);shared.GetComponent<FormationLayout>().ConfigurePve();PrefabUtility.RecordPrefabInstancePropertyModifications(shared.GetComponent<FormationLayout>());
+            // formation.csb uses the same full-size blue floor for all four PvE positions.
+            for(int i=0;i<4;i++){var floor=shared.Require<Image>("floor"+i);floor.sprite=ReadyIcon("HeroConfigBg");floor.color=new Color32(51,137,225,255);PrefabUtility.RecordPrefabInstancePropertyModifications(floor);}
+            // formation.csb/Layer/new/_bg is hidden. Its legacy blue backing is not the active PvE rail.
+            var backing=shared.Require<ScrollRect>("squads").transform.parent.Find(NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();backing.enabled=false;PrefabUtility.RecordPrefabInstancePropertyModifications(backing);
+            shared.Require<GameButton>("confirm").GetComponent<BindingMap>().Require<Image>("costIcon").sprite=Load<Sprite>(Common+"Textures/ItemIcon/Energy.png");
+            keys.Add(("formation",shared));
+            var title=Text(body,"Title",new Vector2(-650,490.5f),new Vector2(420,60),38,TextAlignmentOptions.MidlineLeft);title.color=Color.white;title.fontStyle=FontStyles.Bold;keys.Add(("title",title));
+            var toggle=Button(body,"RosterToggle","Black",new Vector2(895,405),new Vector2(65,55));
+            keys.Add(("rosterToggle",toggle.Require<GameButton>("button")));keys.Add(("toggleLabel",toggle.Require<GameText>("label")));
+            var info=Box(body,"StageInfo",new Vector2(680,10),new Vector2(530,875));keys.Add(("infoPanel",info.gameObject));
+            ReadySplitRule(info,"ColumnRule",new Vector2(-275,-54),951,true);
+            keys.Add(("category",Text(info,"Category",new Vector2(0,390),new Vector2(500,45),31,TextAlignmentOptions.MidlineLeft)));
+            var stage=Text(info,"StageName",new Vector2(0,332),new Vector2(500,58),29,TextAlignmentOptions.MidlineLeft);stage.color=Color.white;keys.Add(("stageName",stage));
+            ReadySplitRule(info,"StageRule",new Vector2(5.25f,286),519);
+            Picture(info,"MissionInfo",ReadyIcon("CmIconEtcinfor"),new Vector2(0,242),new Vector2(34,34)).color=new Color32(105,105,111,255);
+            var mission=Text(info,"Mission",new Vector2(0,188),new Vector2(420,70),28);mission.color=new Color32(105,105,111,255);keys.Add(("mission",mission));
+            ReadyRule(info,"MissionRule",new Vector2(0,132),510);
+            Picture(info,"EnemyIcon",ReadyIcon("EnemyIcon"),new Vector2(-229,97),new Vector2(38,38));
+            keys.Add(("enemyTitle",Text(info,"EnemyTitle",new Vector2(28,97),new Vector2(440,45),30,TextAlignmentOptions.MidlineLeft)));
+            var enemyScroll=Scroll(info,"Enemies",new Vector2(0,-3),new Vector2(510,145),true,out var enemies);keys.Add(("enemyScroll",enemyScroll));var horizontal=enemies.gameObject.AddComponent<HorizontalLayoutGroup>();enemies.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;horizontal.spacing=10;horizontal.childControlWidth=horizontal.childControlHeight=false;horizontal.childForceExpandWidth=horizontal.childForceExpandHeight=false;
+            var enemy=ReadyAvatar(enemies,"EnemyTemplate",Vector2.zero,new Vector2(130,130));keys.Add(("enemyTemplate",enemy));enemy.gameObject.SetActive(false);
+            ReadyRule(info,"EnemyRule",new Vector2(0,-125),510);
+            Picture(info,"RewardIcon",ReadyIcon("BagIcon"),new Vector2(-229,-165),new Vector2(38,38));
+            keys.Add(("rewardTitle",Text(info,"RewardTitle",new Vector2(28,-165),new Vector2(440,45),30,TextAlignmentOptions.MidlineLeft)));
+            var rewards=Box(info,"Rewards",new Vector2(0,-278),new Vector2(510,160));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,129);grid.spacing=new Vector2(12,5);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;keys.Add(("rewardTemplate",Item(rewards)));
+            ReadyRule(info,"RewardRule",new Vector2(0,-390),510);
+            var footerRule=Picture(body,"FooterRule",ReadyIcon("Bar2"),new Vector2(-166.5f,-371.5f),new Vector2(1087,15));footerRule.type=Image.Type.Sliced;footerRule.pixelsPerUnitMultiplier=1/1.5f;footerRule.color=new Color32(146,109,62,127);
+            var guide=Button(body,"BossGuide","Gold",new Vector2(255,-452),new Vector2(240,92));keys.Add(("bossGuide",guide.Require<GameButton>("button")));keys.Add(("bossGuideLabel",guide.Require<GameText>("label")));
+            var guardian=Button(body,"Guardian","Black",new Vector2(238,86.5f),new Vector2(255,190));guardian.Require<GameButton>("button").interactable=false;
+            var gi=Picture((RectTransform)guardian.transform,"GuardianAdd",ReadyIcon("GuardianAdd"),new Vector2(0,-18),new Vector2(117,117));gi.color=new Color32(255,255,255,76);
+            var gl=guardian.Require<GameText>("label");guardian.GetComponent<ButtonDefaultLayout>()?.ReleaseDefault();var glLayout=gl.GetComponent<LayoutElement>()??gl.gameObject.AddComponent<LayoutElement>();glLayout.ignoreLayout=true;Place(gl.rectTransform,new Vector2(0,58),new Vector2(230,42));gl.fontSize=33;gl.color=new Color32(255,255,255,76);keys.Add(("guardian",guardian.Require<GameButton>("button")));keys.Add(("guardianLabel",gl));
+            foreach(var choice in new[]{("support","Bonus","BonusIcon",175f),("blessing","Blessing","BlessingWing",310f)})
+            {
+                var area=Box(body,choice.Item2,new Vector2(choice.Item4,385),new Vector2(105,65));
+                var button=area.gameObject.AddComponent<GameButton>();button.interactable=false;
+                var icon=Picture(area,choice.Item2+"Icon",ReadyIcon(choice.Item3),new Vector2(-8,0),choice.Item1=="support"?new Vector2(66,55.5f):new Vector2(66.6f,67.32f));
+                icon.raycastTarget=true;button.targetGraphic=icon;
+                var arrow=Picture(area,"ChoiceArrow",ReadyIcon("ChoiceArrow"),new Vector2(47,0),new Vector2(37.5f,31.5f));arrow.color=choice.Item1=="support"?new Color32(110,110,115,255):new Color32(255,120,0,255);
+                keys.Add((choice.Item1,button));
+            }
+            Picture(body,"AssistInfo",ReadyIcon("CmIconEtcinfor"),new Vector2(255,-138),new Vector2(36.45f,36.45f)).color=new Color32(255,255,255,76);
+            var assist=Text(body,"AssistUnavailable",new Vector2(255,-186),new Vector2(265,70),29);assist.color=new Color32(155,155,160,255);assist.enableWordWrapping=true;keys.Add(("assistUnavailable",assist));
+            BuildReadyGuide(body,keys);BuildReadyEffects(body,keys);Bind(root,keys.ToArray());return root;
+        }
+        static BindingMap ReadyAvatar(RectTransform parent,string name,Vector2 at,Vector2 size)
+        {
+            var row=Box(parent,name,at,size);var avatar=Nest(row,Common+"Prefab/HeroAvatar.prefab","Avatar",Vector2.zero,size);
+            avatar.Require<Image>("role").gameObject.SetActive(false);avatar.Require<GameObject>("stars").SetActive(false);
+            avatar.Require<BindingMap>("level").gameObject.SetActive(true);
+            var baseFrame=avatar.GetComponentsInChildren<Image>(true).Single(i=>i.name=="GoldFrame");baseFrame.sprite=Load<Sprite>(Common+"Textures/HeroRoster/HeroSFrameEnemy.png");
+            var bossFrame=Picture(row,"BossFrame",ReadyIcon("BossFrame"),Vector2.zero,size*1.13f);bossFrame.preserveAspect=true;bossFrame.gameObject.SetActive(false);
+            var hit=row.gameObject.AddComponent<GameButton>();hit.targetGraphic=avatar.Require<Image>("face");hit.targetGraphic.raycastTarget=true;
+            var hidden=Text(row,"Name",Vector2.zero,Vector2.one,1);hidden.gameObject.SetActive(false);
+            Bind(row.gameObject,("avatar",avatar),("face",avatar.Require<Image>("face")),("badge",avatar.Require<BindingMap>("level")),("name",hidden),("button",hit),("baseFrame",baseFrame),("bossFrame",bossFrame));return row.GetComponent<BindingMap>();
+        }
+        static void BuildReadyGuide(RectTransform body,List<(string,Object)> keys)
+        {
+            var panel=InfoModalAuthor.Nest(body,"BossGuidePanel",new Vector2(1190,885));var area=panel.Require<RectTransform>("content");var local=new List<(string,Object)>();
+            Picture(area,"BossRibbon",ReadyIcon("TitleRibbon"),new Vector2(-320,298),new Vector2(410,65));var bossName=Text(area,"BossName",new Vector2(-320,298),new Vector2(390,60),30);bossName.color=Color.white;local.Add(("bossName",bossName));
+            var boss=ReadyAvatar(area,"Boss",new Vector2(-320,80),new Vector2(220,220));boss.Require<BindingMap>("badge").gameObject.SetActive(false);local.Add(("boss",boss));
+            local.Add(("element",Picture(area,"Element",null,new Vector2(-390,-90),new Vector2(38,38))));local.Add(("role",Picture(area,"Role",null,new Vector2(-350,-90),new Vector2(44,44))));
+            var prefix=Picture(area,"LevelPrefix",Load<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv.png"),new Vector2(-300,-90),new Vector2(45,40));
+            var level=Text(area,"Level",new Vector2(-251,-90),new Vector2(58,44),40);level.font=Load<TMP_FontAsset>(Common+"Fonts/HeroLevelDigits.asset");level.fontSharedMaterial=level.font.material;level.color=Color.white;local.Add(("level",level));
+            ReadyRule(area,"BodyRule",new Vector2(-80,95),450,true);
+            local.Add(("otherTitle",Text(area,"OtherTitle",new Vector2(238,302),new Vector2(525,46),30,TextAlignmentOptions.MidlineLeft)));
+            var others=Box(area,"OtherEnemies",new Vector2(238,200),new Vector2(525,145));var group=others.gameObject.AddComponent<HorizontalLayoutGroup>();group.spacing=12;group.childControlWidth=group.childControlHeight=false;group.childForceExpandWidth=group.childForceExpandHeight=false;var row=ReadyAvatar(others,"OtherTemplate",Vector2.zero,new Vector2(115,115));local.Add(("enemyTemplate",row));row.gameObject.SetActive(false);
+            local.Add(("rewardTitle",Text(area,"RewardTitle",new Vector2(238,83),new Vector2(525,46),30,TextAlignmentOptions.MidlineLeft)));
+            var rewards=Box(area,"Rewards",new Vector2(238,-15),new Vector2(525,135));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,129);grid.spacing=new Vector2(12,0);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;local.Add(("rewardTemplate",Item(rewards)));
+            local.Add(("strategyTitle",Text(area,"StrategyTitle",new Vector2(0,-214),new Vector2(1050,45),29,TextAlignmentOptions.MidlineLeft)));
+            var strategyScroll=Scroll(area,"StrategyScroll",new Vector2(0,-298),new Vector2(1050,132),false,out var strategyBody);Vertical(strategyBody,0);var strategyGroup=strategyBody.GetComponent<VerticalLayoutGroup>();strategyGroup.childControlHeight=true;strategyGroup.childControlWidth=true;
+            var strategy=Text(strategyBody,"Strategy",Vector2.zero,new Vector2(1050,132),27,TextAlignmentOptions.TopLeft);strategy.enableWordWrapping=true;strategy.color=new Color32(166,204,210,255);local.Add(("strategy",strategy));local.Add(("strategyScroll",strategyScroll));
+            foreach(string key in new[]{"otherTitle","rewardTitle","strategyTitle"})((GameText)local.Find(entry=>entry.Item1==key).Item2).color=new Color32(166,204,210,255);
+            foreach(var entry in new[]{("title",(Object)panel.Require<GameText>("title")),("close",panel.Require<GameButton>("close")),("closeHint",panel.Require<GameText>("closeHint"))})local.Add(entry);
+            MergeReadyBindings(panel,local);keys.Add(("bossPanel",panel));keys.Add(("bossRoot",panel.gameObject));
+        }
+        static void BuildReadyEffects(RectTransform body,List<(string,Object)> keys)
+        {
+            // Original hero_config_dedication.csb:900x681 frame, four unchanged server slots.
+            var modal=InfoModalAuthor.Nest(body,"FormationEffects",new Vector2(1350,1021.5f));modal.Require<RectTransform>("panel").anchoredPosition=new Vector2(-3,3.75f);
+            var area=modal.Require<RectTransform>("content");var local=new List<(string,Object)>();
+            Vector2[] points={new Vector2(217.5f,84.25f),new Vector2(10.5f,-32.75f),new Vector2(-1.5f,174.25f),new Vector2(-211.5f,63.25f)};
+            Vector2[] floors={new Vector2(220.5f,45.25f),new Vector2(13.5f,-71.75f),new Vector2(0,133.75f),new Vector2(-207,24.25f)};
+            Vector2[] lead={new Vector2(189.777f,187.626f),new Vector2(145.5f,-65.75f),new Vector2(-88.5f,177.25f),new Vector2(-196.5f,-53.75f)};
+            Vector2[] captions={new Vector2(329.383f,220.627f),new Vector2(286.608f,-100.249f),new Vector2(-224.894f,210.25f),new Vector2(-335.894f,-88.25f)};
+            for(int i=0;i<4;i++)
+            {
+                Picture(area,"Floor"+i,ReadyIcon("HeroSlot"),floors[i],new Vector2(288,126));
+                var avatar=Nest(area,Common+"Prefab/HeroAvatar.prefab","Hero"+i,points[i],new Vector2(172,172));avatar.Require<Image>("role").gameObject.SetActive(false);avatar.Require<BindingMap>("level").gameObject.SetActive(false);avatar.Require<GameObject>("stars").SetActive(false);local.Add(("hero"+i,avatar));
+                var marker=Picture(area,"ModePlate"+i,ReadyIcon("ImprintModePlate"),points[i]+new Vector2(79.5f,-45),new Vector2(87,136.5f));var button=marker.gameObject.AddComponent<GameButton>();button.targetGraphic=marker;marker.raycastTarget=true;button.interactable=false;local.Add(("modePanel"+i,marker.gameObject));
+                var release=Picture(marker.rectTransform,"Release",null,new Vector2(0,33.75f),new Vector2(46.8f,38.25f));release.color=new Color32(190,190,190,255);local.Add(("mode"+i,release));
+                var focus=Picture(marker.rectTransform,"Focus",ReadyIcon("HeroDediType2"),new Vector2(0,-17.25f),new Vector2(46.8f,47.7f));focus.color=release.color;
+                var line=Picture(area,"EffectLead"+i,ReadyIcon("ImprintLead"),lead[i],new Vector2(247.5f,37.5f));line.rectTransform.pivot=new Vector2(0,.5f);line.rectTransform.localScale=new Vector3(i>=2?-1:1,i==1||i==3?-1:1,1);
+                var effect=Text(area,"Effect"+i,captions[i],new Vector2(250,58),27);effect.enableWordWrapping=true;effect.color=new Color32(190,199,207,255);local.Add(("effect"+i,effect));
+            }
+            var description=Text(area,"Explanation",new Vector2(0,-375),new Vector2(1200,70),27);description.color=new Color32(166,204,210,255);description.enableWordWrapping=true;local.Add(("description",description));
+            local.Add(("title",modal.Require<GameText>("title")));local.Add(("close",modal.Require<GameButton>("close")));local.Add(("closeHint",modal.Require<GameText>("closeHint")));MergeReadyBindings(modal,local);keys.Add(("effectPanel",modal));keys.Add(("effectRoot",modal.gameObject));
+        }
+        static void MergeReadyBindings(BindingMap map,List<(string,Object)> values)
+        {
+            var so=new SerializedObject(map);var entries=so.FindProperty("entries");var old=new Dictionary<string,Object>();for(int i=0;i<entries.arraySize;i++){var row=entries.GetArrayElementAtIndex(i);old.Add(row.FindPropertyRelative("key").stringValue,row.FindPropertyRelative("component").objectReferenceValue);}foreach(var value in values)old[value.Item1]=value.Item2;entries.arraySize=old.Count;int at=0;foreach(var value in old){var row=entries.GetArrayElementAtIndex(at++);row.FindPropertyRelative("key").stringValue=value.Key;row.FindPropertyRelative("component").objectReferenceValue=value.Value;}so.ApplyModifiedPropertiesWithoutUndo();map.Validate();
+        }
+        static void ReadyRule(RectTransform p,string n,Vector2 at,float length,bool vertical=false)
+        {var image=Picture(p,n,Load<Sprite>(Common+"Textures/Formation/Controls/Bar2.png"),at,new Vector2(length,12));image.type=Image.Type.Sliced;image.color=new Color32(137,105,58,200);if(vertical)image.rectTransform.localRotation=Quaternion.Euler(0,0,90);}
+        static void ReadySplitRule(RectTransform parent,string name,Vector2 position,float length,bool vertical=false)
+        {
+            // battle_ready_renew uses _bar_4 for RIGHT/bar2 and _bar_1 for n_map_name/bar1.
+            // Both original ImageViews enable scale9: preserve their end ornaments, stretch only the line.
+            float height=vertical?25.5f:21;var sprite=vertical?ReadyIcon("Bar4"):Load<Sprite>(Common+"Textures/Popup/Bar1.png");
+            var root=Box(parent,name,position,new Vector2(length,height));
+            for(int i=0;i<2;i++)
+            {var image=Picture(root,i==0?"Left":"Right",sprite,new Vector2((i==0?-1:1)*length*.25f,0),new Vector2(length*.5f,height));image.type=Image.Type.Sliced;image.pixelsPerUnitMultiplier=1/1.5f;image.color=new Color32(146,109,62,vertical?(byte)255:(byte)178);if(i==1)image.rectTransform.localRotation=Quaternion.Euler(0,0,180);}
+            if(vertical)root.localRotation=Quaternion.Euler(0,0,90);
+        }
+    }
+}

@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: UndeadcdWNArt
+  m_EditorClassIdentifier: 
+  id: undeadcd_w_n
+  nameKey: chrn_undeadcd_w_n
+  skin: wind
+  modelSource: model/undead_candle.scsp
+  portraitSource: model/undead_candle.scsp
+  role: mage
+  zodiac: twins
+  introKey: m0283_2line
+  storyKey: m0283_de_story
+  sourceGrade: 1
+  model: {fileID: 11400000, guid: 1e1999f160cc64843b248d73decc07ca, type: 2}
+  portrait: {fileID: 11400000, guid: 1e1999f160cc64843b248d73decc07ca, type: 2}
+  face: {fileID: 21300000, guid: ab1be208f13251e0b1e07bd23db349c7, type: 3}
+  displayScale: 1
+  skills:
+  - id: ms_undead_c_w_1
+    nameKey: ms_undead_c_w_1_sknm
+    descriptionKey: ms_undead_c_w_1_de
+    effectEvent: 
+    effectBank: 
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds:
+    - 208
+    graph: {fileID: 4900000, guid: b08c3230f94658ae98dd9fe00f305d3f, type: 3}
+    icon: {fileID: 21300000, guid: 03b06d3649c85e408775b1bbf51d74f6, type: 3}
+  - id: ms_undead_c_w_2
+    nameKey: ms_undead_c_w_2_sknm
+    descriptionKey: ms_undead_c_w_2_de
+    effectEvent: 
+    effectBank: 
+    slot: 2
+    cooldownTurns: 3
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: 0a32c55549cf5c8db02cc646609550b5, type: 3}
+    icon: {fileID: 21300000, guid: 81e00c31e54a5c378759a31b921f2ebf, type: 3}
+  animationSounds:
+  - animation: jump_back
+    eventPath: event:/model/undead_candle/ani/jump_back
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: jump_back_spd
+    eventPath: event:/model/undead_candle/ani/jump_back_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: jump_forward
+    eventPath: event:/model/undead_candle/ani/jump_forward
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: jump_forward_spd
+    eventPath: event:/model/undead_candle/ani/jump_forward_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill1
+    eventPath: event:/model/undead_candle/ani/skill1
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill1_spd
+    eventPath: event:/model/undead_candle/ani/skill1_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill2
+    eventPath: event:/model/undead_candle/ani/skill2
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill2_spd
+    eventPath: event:/model/undead_candle/ani/skill2_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3
+    eventPath: event:/model/undead_candle/ani/skill3
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3_spd
+    eventPath: event:/model/undead_candle/ani/skill3_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  immunities: []
+  relatedStatuses:
+  - sourceId: 208
+    nameKey: monster.status.208.name
+    descriptionKey: monster.status.208.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: bacfcec134c45239beea41bde4af676c, type: 3}
+  idleAnimations: []
+  idleEffects: []

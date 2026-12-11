@@ -1,0 +1,326 @@
+{
+  "id": "m_spirit_wind_skill_1",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 13
+    },
+    "eventlisteners": [
+      16
+    ],
+    "entities": [
+      {
+        "guid": 1,
+        "etty": "IDLE"
+      },
+      {
+        "targetId": "d1",
+        "guid": 2,
+        "etty": "STOP"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "spirit_wind_cm_sk1",
+        "guid": 3,
+        "etty": "SHAKE"
+      },
+      {
+        "ani": "skill1",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "source": "spirit_wind_sk1.cfx",
+        "scale": 1.0,
+        "location": 6,
+        "guid": 5,
+        "etty": "EFFECT"
+      },
+      {
+        "location": 11,
+        "x": 200.0,
+        "y": 20.0,
+        "curve": "0,1,1,1",
+        "time": 300,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "location": 16,
+        "x": -150.0,
+        "curve": "0.394636,1.03125,1,1",
+        "time": 500,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "curve": "0.6475096,0.2986111,0.5823755,0.9166666",
+        "time": 300,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 9,
+        "etty": "HIT"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0,1,1,1",
+        "time": 300,
+        "guid": 10,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.394636,1.03125,1,1",
+        "time": 500,
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.6475096,0.2986111,0.5823755,0.9166666",
+        "time": 300,
+        "guid": 12,
+        "etty": "ZOOM"
+      },
+      {
+        "state": "start",
+        "guid": 13,
+        "etty": "ENTRY"
+      },
+      {
+        "source": "hiteff_wind.cfx",
+        "scale": 1.0,
+        "location": 6,
+        "locationParam": "target",
+        "guid": 14,
+        "etty": "EFFECT"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": -1,
+        "localZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "d1",
+        "guid": 15,
+        "etty": "DARK"
+      },
+      {
+        "ani": "skill1",
+        "name": "hit",
+        "handled": true,
+        "guid": 16,
+        "etty": "ONEVENT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 4,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 1,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "delay": 1254,
+        "when": 1,
+        "Desc": "1254",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 9,
+        "delay": 330,
+        "when": 1,
+        "Desc": "330",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "delay": 600,
+        "Desc": "600",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "delay": 800,
+        "Desc": "800",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "delay": 800,
+        "Desc": "800",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/spirit_wind_cm_sk1.scsp",
+      "address": "monster/source/camera/spirit_wind_cm_sk1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/hiteff_wind.atlas",
+      "address": "monster/source/effect/hiteff_wind.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hiteff_wind.cfx",
+      "address": "monster/source/effect/hiteff_wind.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hiteff_wind.scsp",
+      "address": "monster/source/effect/hiteff_wind.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hiteff_wind.sct",
+      "address": "monster/source/effect/hiteff_wind.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spirit_wind_sk1.cfx",
+      "address": "monster/source/effect/spirit_wind_sk1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/spirit_wind_sk1_b.atlas",
+      "address": "monster/source/effect/spirit_wind_sk1_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spirit_wind_sk1_b.scsp",
+      "address": "monster/source/effect/spirit_wind_sk1_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spirit_wind_sk1_b.sct",
+      "address": "monster/source/effect/spirit_wind_sk1_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/spirit_wind_sk1_f.atlas",
+      "address": "monster/source/effect/spirit_wind_sk1_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/spirit_wind_sk1_f.scsp",
+      "address": "monster/source/effect/spirit_wind_sk1_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/spirit_wind_sk1_f.sct",
+      "address": "monster/source/effect/spirit_wind_sk1_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

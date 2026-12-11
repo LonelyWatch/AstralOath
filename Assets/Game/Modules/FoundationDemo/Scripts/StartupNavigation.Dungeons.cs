@@ -25,13 +25,13 @@ namespace AstralOath.Client.FoundationDemo
         private string[] dungeonHeroes;
         private BindingScope dungeonResultScope;
         private bool startingDungeon;
+        private bool endingDungeon,suppressDungeonReturning;
         private Task dungeonResultTask;
         private readonly HashSet<int> dungeonRenderSlots=new HashSet<int>();
 
         private void InstallDungeons()
         {
             views.Register<DungeonMenu>();views.Register<DungeonReady>();views.Register<DungeonReward>();
-            views.Register<HeroSearchPanel>();views.Register<HeroRosterFilter>();
             home.OpenDungeons=OpenDungeons;
             BattleOnlineLaunch.DungeonFinished+=DungeonFinished;
             lifetime.Add(()=>{BattleOnlineLaunch.DungeonFinished-=DungeonFinished;dungeonResultScope?.Dispose();});
@@ -61,37 +61,64 @@ namespace AstralOath.Client.FoundationDemo
             return ShowPageWithMail(async scope=>
             {
                 var view=await views.CreateAsync<DungeonReady>(assets,parent,scope);
-                var (services,copy)=await DungeonServices(scope);
+                var (services,copy)=await DungeonServices(scope,true);
                 await new DungeonReadyBinder(view,copy,services,()=>ShowDungeons(token,stage)).OpenAsync(scope,stage);
             });
         }
 
-        private async Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner)
+        private async Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner,bool preparing=false)
         {
             var art=await assets.LoadAsync<DungeonUiArt>(DungeonUiArt.Address,owner);
             var copy=new DungeonCopy(locale,await assets.LoadAsync<TextAsset>("dungeons/text",owner));
+            ArenaDraftArt formationArt=null;
+            int squadCount=0,pendingSquadNumber=0;
+            async Task<DungeonSquadsDto> ReadSquads(CancellationToken ct)
+            {
+                var result=await ReadFeature<DungeonSquadsDto>("/api/dungeons/squads",null,ct);
+                squadCount=result.squads.Length;return result;
+            }
+            async Task<DungeonSquadsDto> AddSquad(CancellationToken ct)
+            {
+                if(pendingSquadNumber==0)pendingSquadNumber=squadCount+1;
+                var result=await ReadFeature<DungeonSquadsDto>("/api/dungeons/squads",
+                    JsonUtility.ToJson(new SquadNumber{number=pendingSquadNumber}),ct);
+                squadCount=result.squads.Length;pendingSquadNumber=0;return result;
+            }
             return (new DungeonUiServices
             {
                 Art=art,
                 ReadPage=ct=>ReadFeature<DungeonPageDto>("/api/dungeons",null,ct),
                 ReadHeroes=ReadDungeonHeroes,
-                ReadSquads=ct=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads",null,ct),
-                SaveSquad=(number,heroes,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/"+number,
-                    JsonUtility.ToJson(new ChallengeInput{heroInstanceIds=heroes}),ct,HttpMethod.Put),
+                ReadSquads=ReadSquads,AddSquad=AddSquad,
+                SaveSquad=(row,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/"+row.number,
+                    JsonUtility.ToJson(row),ct,HttpMethod.Put),
                 SelectSquad=(number,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/selected/"+number,null,ct,HttpMethod.Put),
                 Start=StartDungeon,
-                ReadEnemies=async(stage,scope)=>
+                ReadEnemies=(stage,scope)=>ReadOriginalDungeonEnemies(stage,scope,copy),
+                InspectEnemy=(enemy,scope)=>InspectDungeonEnemy(enemy,scope,copy),
+                BindHeader=(map,scope)=>
                 {
-                    var result=await ReadFeature<DungeonInspection>("/api/dungeons/stages/"+Uri.EscapeDataString(stage.id),null,scope.Token);
-                    return result.enemies.Select(e=>new DungeonEnemyDto{id=e.definitionId,name=copy.Resolve("dungeon.enemy.slime"),
-                        level=e.level,element=e.element,face=art.MonsterFace(e.element)}).ToArray();
+                    AccountHeader.ShowPage(map,AccountHeaderPage.Hero);
+                    var help=(RectTransform)map.Require<GameButton>("help").transform;
+                    help.anchoredPosition=new Vector2(preparing?378f:296f,help.anchoredPosition.y);
                 },
-                BindHeader=(map,scope)=>AccountHeader.ShowPage(map,AccountHeaderPage.Hero),
                 ShowModel=(hero,image,scope)=>ShowDungeonModel(hero,image,scope,false),
                 ShowMvp=(hero,image,scope)=>ShowDungeonModel(hero,image,scope,true),
+                CreateFormationRendering=async(map,heroes,scope)=>
+                {
+                    var characters=await pages.CharacterArt.Get();
+                    formationArt=await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,scope);
+                    scope.Token.ThrowIfCancellationRequested();
+                    return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes);
+                },
+                BindFormationFilter=(map,coordinator,scope,changed)=>
+                    FormationPresenter.BindFilter(map,formationArt??throw new InvalidOperationException("Formation art is not ready."),copy,coordinator,scope,changed),
+                BindFormationPortrait=async(hero,image,scope)=>
+                    await FormationPresenter.BindPortrait(hero,image,await pages.CharacterArt.Get(),scope),
+                InspectHero=(hero,ct)=>OpenCatalogInformationAsync(true,hero.templateId,ct,hero.level,hero.stars,hero.awakenings),
                 RewardIcon=art.Material,RewardFrame=art.FrameForItem,
                 InspectItem=(item,anchor,scope)=>InspectDungeonItem(item,anchor,scope,art,copy),
-                MountRosterTools=MountDungeonRosterTools,
+                OpenInventory=OpenDungeonInventory,
                 ShowStatistics=(result,scope)=>ShowDungeonStatistics(scope,copy)
             },copy);
         }
@@ -108,7 +135,8 @@ namespace AstralOath.Client.FoundationDemo
                 var definition=art.heroes.First(h=>h.id==hero.heroId);
                 rows.Add(new DungeonHeroDto{instanceId=hero.instanceId,templateId=hero.heroId,name=hero.displayName,
                     level=hero.level,stars=hero.stars,awakenings=hero.awakenings,combatPower=hero.combatPower,
-                    face=thumbs.Get(hero.heroId),role=definition.role,element=definition.element,elementId=definition.elementId});
+                    face=thumbs.Get(hero.heroId),role=definition.role,element=definition.element,elementId=definition.elementId,
+                    classId=definition.heroClass,activeSets=hero.activeSets,filterEffects=definition.filterEffects,imprintFormation=definition.imprintFormation});
             }
             return rows.ToArray();
         }
@@ -125,37 +153,6 @@ namespace AstralOath.Client.FoundationDemo
             if(!player.ShowSource(source.Value,portrait?null:hero.elementId)){player.Dispose();throw new InvalidOperationException("Missing dungeon hero presentation.");}
             Canvas.willRenderCanvases+=player.Tick;
             scope.Add(()=>{Canvas.willRenderCanvases-=player.Tick;player.Dispose();});
-        }
-
-        private async Task MountDungeonRosterTools(RectTransform toolbar,BindingScope scope,Action<string> query,
-            Action<Func<DungeonHeroDto,bool>> predicate)
-        {
-            var map=toolbar.GetComponent<BindingMap>();
-            var filterView=await views.CreateAsync<HeroRosterFilter>(assets,parent,scope);
-            var search=await views.CreateAsync<HeroSearchPanel>(assets,parent,scope);
-            var definitions=(await towerArt.Get()).Heroes.ToDictionary(h=>h.Id);
-            RosterFilterControls filter=null;
-            void Apply()=>predicate(hero=>definitions.TryGetValue(hero.templateId,out var def) &&
-                filter.Matches(def.Element,def.Class,hero.level,hero.stars,def.FilterEffects));
-            filter=new RosterFilterControls(filterView.Root.GetComponent<BindingMap>(),map.Require<GameButton>("filter"),
-                map.Require<GameText>("filterLabel"),locale,windows,Apply,"dungeon-filter","level",new[]{"level","power","name"});
-            filter.Bind(scope);
-            var searchMap=search.Root.GetComponent<BindingMap>();
-            var input=searchMap.Require<TMPro.TMP_InputField>("input");
-            void Close()=>windows.CloseOverlay("dungeon-search");
-            map.Require<GameButton>("search").Bind(scope,_=>
-            {
-                windows.ShowOverlay("dungeon-search",overlay=>
-                {
-                    search.Show();overlay.Add(search.Hide);
-                    searchMap.Require<GameButton>("dismiss").BindBack(overlay,()=>{Close();return Task.CompletedTask;});
-                    searchMap.Require<GameButton>("clear").Bind(overlay,ignored=>{input.text="";query("");return Task.CompletedTask;});
-                    searchMap.Require<GameButton>("submit").BindBack(overlay,()=>{query(input.text);Close();return Task.CompletedTask;});
-                    input.ActivateInputField();
-                });
-                return Task.CompletedTask;
-            });
-            scope.Add(()=>{windows.CloseOverlay("dungeon-search");windows.CloseOverlay("dungeon-filter");});
         }
 
         private async Task InspectDungeonItem(DungeonItemDto item,RectTransform anchor,BindingScope owner,DungeonUiArt art,ILocaleService copy)
@@ -175,7 +172,8 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         [Serializable,Preserve] private sealed class DungeonInspection { public DungeonEnemyRow[] enemies; }
-        [Serializable,Preserve] private sealed class DungeonEnemyRow { public string definitionId,nameKey,element;public int level; }
+        [Serializable,Preserve] private sealed class DungeonEnemyRow
+        { public string definitionId,nameKey,element,rank,formId,presentationId;public int level,waveIndex;public string[] skillIds; }
         [Serializable,Preserve] private sealed class DungeonTextSource { public DungeonTextRow[] rows; }
         [Serializable,Preserve] private sealed class DungeonTextRow { public string key,text; }
         private sealed class DungeonCopy : ILocaleService

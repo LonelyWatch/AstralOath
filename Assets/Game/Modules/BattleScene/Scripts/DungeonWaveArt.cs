@@ -1,0 +1,53 @@
+using UnityEngine;
+using TMPro;
+
+namespace AstralOath.Client.BattleScene
+{
+    public sealed class DungeonWaveArt : ScriptableObject
+    {
+        public BattleSkillPresentationAsset bossIntro,clearIntro;
+        public GameObject pausePrefab;
+        public DungeonStageArt[] stages=System.Array.Empty<DungeonStageArt>();
+        public Sprite advanceArrow,bossHealthBase,bossHealthFrame,bossHealthSub;
+        public TMP_FontAsset levelFont;
+        public Sprite levelTag,topBackdrop,waveSwords,lootIcon,chargeEnd;
+        public Sprite healthFill,healthTrail,healthSplit;
+        public DungeonSkillCharge[] skillCharges=System.Array.Empty<DungeonSkillCharge>();
+        public AudioClip bossWarning,bossEncounter,stageClear;
+        public string warningAnimation="uieff_warning_mark",bossAnimation="animation";
+        public float bossRevealSeconds=1.3333f;
+        public string clearStartAnimation="start_clear",clearLoopAnimation="loop_clear";
+        public float sourceScale=2.24f,referenceWidth=2348f,runSeconds=1.5f;
+        public Vector2 clearAnchor=new Vector2(.5f,.72f);
+        public float clearScale=.7f,clearHoldSeconds=3f;
+    }
+    [System.Serializable] public sealed class DungeonSkillCharge
+    {
+        public int turns;
+        public Sprite background;
+        public Sprite[] fills;
+    }
+    [System.Serializable] public sealed class DungeonStageArt
+    {
+        public string id;
+        public string[] stageIds;
+        public GameObject stagePrefab;
+        public bool coverViewport;
+        public Rect referenceFrame=new Rect(0,0,1,1);
+        public float sourcePixel=.01f;
+        public float combatBrightness=1;
+        public Vector2 designSize=new Vector2(1280,720);
+        public float runDistance=160;
+        public Vector2 cameraOffset;
+        public DungeonStageLayer[] layers=System.Array.Empty<DungeonStageLayer>();
+        public BattleSkillPresentationAsset[] assets=System.Array.Empty<BattleSkillPresentationAsset>();
+        public TextAsset sourceLayers;
+    }
+    [System.Serializable] public sealed class DungeonStageLayer
+    {
+        public string path,skeletonSource,cfxSource,animation="idle";
+        public float speed,timeScale=1,parallax=1,repeatWidth;
+        public int sortingOrder;
+        public bool loop=true;
+    }
+}

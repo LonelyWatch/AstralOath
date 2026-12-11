@@ -1,5 +1,9 @@
 # 热更与强更构建
 
+## 副本原怪物材质来源变更
+
+原首领遮罩通过稳定Core新增的 `SkeletonPlayerSource` 材质模板构造及 `TemplateMaterial` 属性交给骨骼播放器。旧构造保留，但本轮业务代码已调用新公共入口，旧R70母包不包含该AOT能力；下一次发行须构建同源最小强更母包，再生成配套签名资源及服务端规则29。现用服务、玩家库和已分发包不会随源码提交自动更新。本轮不执行打包、签名分发、部署或现用库迁移，来源／画面及未验边界见[副本重做](../Delivery/DungeonRedo.md)。
+
 ## 登录启动层变更
 
 网络前置检查、资源后账号表单、平台加密记忆和主动选服按钮归稳定 Bootstrap，新增 LoginMemory／LoginCipher／LoginStore 及三个 Resources 图片。下一次分发必须构建同源最小强更母包，再生成配套签名资源；不能将这些类型直接作为 R70 的普通业务热更。Android 的 Keystore 与 no-backup 目录必须在设备验证，Windows DPAPI 的 Editor 通过不代替 IL2CPP 验收。本轮按用户要求不打包或切换服务，[源码验收](../Delivery/LoginFlow.md)与现有发行分别记录。

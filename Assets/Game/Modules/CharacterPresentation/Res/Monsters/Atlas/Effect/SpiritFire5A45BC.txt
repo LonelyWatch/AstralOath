@@ -1,0 +1,41 @@
+
+spirit_fire_skeff_sk3_target_b.sct
+size: 442,471
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_18
+  rotate: true
+  xy: 173, 300
+  size: 75, 53
+  orig: 75, 53
+  offset: 0, 0
+  index: -1
+fire_ground_1
+  rotate: false
+  xy: 2, 2
+  size: 438, 173
+  orig: 438, 173
+  offset: 0, 0
+  index: -1
+fire_ground_2
+  rotate: false
+  xy: 2, 177
+  size: 307, 121
+  orig: 307, 121
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 300
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: true
+  xy: 311, 177
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1

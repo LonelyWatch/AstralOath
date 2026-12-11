@@ -20,7 +20,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterAnchorLife
     {
-        const string FilterPath = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string FilterPath = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         [Serializable] sealed class Node
         {
             public string path, sprite, material, text;

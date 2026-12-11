@@ -24,7 +24,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterSortLife
     {
-        const string Source = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string Source = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         static readonly string[] Kinds = { "Source", "Draft", "Tower", "Home", "Promotion", "Awakening" };
 

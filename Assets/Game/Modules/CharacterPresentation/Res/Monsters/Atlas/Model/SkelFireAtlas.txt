@@ -1,0 +1,300 @@
+
+skeleton_fire.sct
+size: 1021,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+armor_1
+  rotate: true
+  xy: 968, 132
+  size: 37, 51
+  orig: 37, 51
+  offset: 0, 0
+  index: -1
+arrow
+  rotate: false
+  xy: 882, 191
+  size: 41, 63
+  orig: 41, 63
+  offset: 0, 0
+  index: -1
+belt
+  rotate: false
+  xy: 640, 205
+  size: 67, 49
+  orig: 67, 49
+  offset: 0, 0
+  index: -1
+chest_1
+  rotate: true
+  xy: 842, 125
+  size: 64, 61
+  orig: 64, 61
+  offset: 0, 0
+  index: -1
+chest_2
+  rotate: false
+  xy: 171, 227
+  size: 34, 24
+  orig: 34, 24
+  offset: 0, 0
+  index: -1
+chest_c_1
+  rotate: true
+  xy: 925, 2
+  size: 76, 79
+  orig: 76, 79
+  offset: 0, 0
+  index: -1
+chin
+  rotate: false
+  xy: 739, 205
+  size: 32, 48
+  orig: 32, 48
+  offset: 0, 0
+  index: -1
+cloak_1
+  rotate: true
+  xy: 788, 127
+  size: 73, 52
+  orig: 73, 52
+  offset: 0, 0
+  index: -1
+cloak_2
+  rotate: false
+  xy: 285, 2
+  size: 143, 215
+  orig: 143, 215
+  offset: 0, 0
+  index: -1
+foot_1
+  rotate: false
+  xy: 443, 209
+  size: 49, 44
+  orig: 49, 44
+  offset: 0, 0
+  index: -1
+foot_2
+  rotate: false
+  xy: 537, 207
+  size: 31, 46
+  orig: 31, 46
+  offset: 0, 0
+  index: -1
+forearm
+  rotate: true
+  xy: 968, 209
+  size: 36, 50
+  orig: 36, 50
+  offset: 0, 0
+  index: -1
+forearm_armor_1
+  rotate: false
+  xy: 309, 219
+  size: 48, 34
+  orig: 48, 34
+  offset: 0, 0
+  index: -1
+forearm_armor_2
+  rotate: false
+  xy: 968, 171
+  size: 51, 36
+  orig: 51, 36
+  offset: 0, 0
+  index: -1
+forearm_armor_3
+  rotate: false
+  xy: 839, 202
+  size: 41, 52
+  orig: 41, 52
+  offset: 0, 0
+  index: -1
+fx_1
+  rotate: true
+  xy: 2, 2
+  size: 234, 167
+  orig: 234, 167
+  offset: 0, 0
+  index: -1
+fx_2
+  rotate: true
+  xy: 430, 2
+  size: 205, 65
+  orig: 205, 65
+  offset: 0, 0
+  index: -1
+fx_3
+  rotate: true
+  xy: 171, 2
+  size: 223, 112
+  orig: 223, 112
+  offset: 0, 0
+  index: -1
+global_base_shadow
+  rotate: false
+  xy: 2, 238
+  size: 21, 11
+  orig: 21, 11
+  offset: 0, 0
+  index: -1
+hand_1
+  rotate: false
+  xy: 408, 219
+  size: 33, 34
+  orig: 33, 34
+  offset: 0, 0
+  index: -1
+hand_2
+  rotate: false
+  xy: 609, 207
+  size: 29, 44
+  orig: 29, 44
+  offset: 0, 0
+  index: -1
+head
+  rotate: true
+  xy: 570, 207
+  size: 44, 37
+  orig: 44, 37
+  offset: 0, 0
+  index: -1
+helmet_1
+  rotate: false
+  xy: 761, 2
+  size: 70, 123
+  orig: 70, 123
+  offset: 0, 0
+  index: -1
+helmet_2
+  rotate: true
+  xy: 279, 227
+  size: 18, 28
+  orig: 18, 28
+  offset: 0, 0
+  index: -1
+helmet_3
+  rotate: true
+  xy: 359, 219
+  size: 34, 47
+  orig: 34, 47
+  offset: 0, 0
+  index: -1
+helmet_4
+  rotate: true
+  xy: 951, 80
+  size: 50, 51
+  orig: 50, 51
+  offset: 0, 0
+  index: -1
+helmet_5
+  rotate: true
+  xy: 207, 227
+  size: 20, 70
+  orig: 20, 70
+  offset: 0, 0
+  index: -1
+pants_1
+  rotate: false
+  xy: 497, 2
+  size: 84, 145
+  orig: 84, 145
+  offset: 0, 0
+  index: -1
+pants_2
+  rotate: true
+  xy: 497, 149
+  size: 56, 134
+  orig: 56, 134
+  offset: 0, 0
+  index: -1
+parts_1
+  rotate: true
+  xy: 773, 204
+  size: 50, 64
+  orig: 50, 64
+  offset: 0, 0
+  index: -1
+parts_2
+  rotate: true
+  xy: 833, 86
+  size: 37, 59
+  orig: 37, 59
+  offset: 0, 0
+  index: -1
+pelvis
+  rotate: true
+  xy: 905, 124
+  size: 53, 36
+  orig: 53, 36
+  offset: 0, 0
+  index: -1
+shield
+  rotate: false
+  xy: 700, 2
+  size: 59, 124
+  orig: 59, 124
+  offset: 0, 0
+  index: -1
+shin
+  rotate: false
+  xy: 745, 128
+  size: 41, 74
+  orig: 41, 74
+  offset: 0, 0
+  index: -1
+shin_armor_1
+  rotate: false
+  xy: 833, 2
+  size: 59, 82
+  orig: 59, 82
+  offset: 0, 0
+  index: -1
+shin_armor_2
+  rotate: true
+  xy: 894, 80
+  size: 42, 55
+  orig: 42, 55
+  offset: 0, 0
+  index: -1
+shin_armor_3
+  rotate: true
+  xy: 633, 147
+  size: 56, 76
+  orig: 56, 76
+  offset: 0, 0
+  index: -1
+shoulder_armor
+  rotate: true
+  xy: 494, 209
+  size: 44, 41
+  orig: 44, 41
+  offset: 0, 0
+  index: -1
+thigh
+  rotate: false
+  xy: 709, 205
+  size: 28, 49
+  orig: 28, 49
+  offset: 0, 0
+  index: -1
+upperarm
+  rotate: false
+  xy: 925, 179
+  size: 41, 51
+  orig: 41, 51
+  offset: 0, 0
+  index: -1
+waist
+  rotate: false
+  xy: 711, 128
+  size: 32, 75
+  orig: 32, 75
+  offset: 0, 0
+  index: -1
+weapon
+  rotate: true
+  xy: 583, 2
+  size: 143, 115
+  orig: 143, 115
+  offset: 0, 0
+  index: -1

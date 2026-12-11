@@ -1,7 +1,7 @@
 {
   "source": "SevenEpicRaw/img/cm_icon_etcbattle.png",
   "sourceSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931",
-  "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterCombat.png",
+  "target": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterCombat.png",
   "bytes": 585,
   "targetSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931",
   "sourceLayout": "SevenEpicRaw/wnd/sorting_filter_stat_list.csb",

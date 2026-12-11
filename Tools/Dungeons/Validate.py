@@ -151,7 +151,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             enemies = read_json(enemy_path)
         enemy_formations = set()
         if enemies is not None:
-            enemy_errors = validate_enemies(enemies)
+            enemy_errors = validate_enemies(enemies,root=root)
             errors.extend(enemy_errors)
             if not enemy_errors:
                 enemy_formations = {f["id"] for f in enemies["formations"]}

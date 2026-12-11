@@ -46,7 +46,7 @@ namespace AstralOath.Editor
                 Color.white,TextAlignmentOptions.CenterGeoAligned),EnhancementBitmapDigits(),
                 (7.7f-16f*.55f)/(34f*.55f*.01f));
             value.rectTransform.anchoredPosition=new Vector2(-.04f,1);
-            value.text="01";
+            value.text="1";
             Bind(badge,("frame",frame),("element",element),("value",value));
             Save(badge.gameObject,HeroLevelBadgePath);
             UIViewRegistry.ValidatePrefab<HeroLevelBadge>(Load<GameObject>(HeroLevelBadgePath));

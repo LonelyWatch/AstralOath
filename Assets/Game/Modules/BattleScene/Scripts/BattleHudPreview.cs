@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -63,6 +64,8 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] private TextAsset[] particles;
         [SerializeField] private Texture2D[] particleTextures;
         [SerializeField] private TextAsset battleCatalog;
+        [SerializeField] private BattleMonsterAssets monsters;
+        [SerializeField] private DungeonWaveArt waveArt;
         [SerializeField] private TMP_FontAsset battleDamageFont;
         [SerializeField] private TextAsset rosterIndex;
         [SerializeField] private TextAsset[] battleGraphs;
@@ -112,6 +115,8 @@ namespace AstralOath.Client.BattleScene
         private BattleSimulationPreview simulation;
         private Func<string, (string Name, Sprite Icon)> artifactCue;
         private BattleOnlineSession online;
+        private DungeonBattleUi dungeonUi;
+        private DungeonStage dungeonStage;
         private BattleOnlineArrival arrival;
         private CanvasGroup entryHud, entryUnitStatus;
         private GameText stageTitle;
@@ -119,6 +124,8 @@ namespace AstralOath.Client.BattleScene
         private readonly SemaphoreSlim modelWorkers = new SemaphoreSlim(2);
         private readonly Dictionary<string, Task<BattlePreviewActor.SharedSource>> preparedModels =
             new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
+        private readonly Dictionary<string,BattlePreviewActor.SharedSource> monsterModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
+        private readonly Dictionary<string,BattlePreviewActor.SharedSource> onlineModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
 
         private static readonly ProfilerMarker StartMarker = new ProfilerMarker("Astral.Battle.Start");
         private static readonly ProfilerMarker FrameMarker = new ProfilerMarker("Astral.Battle.Frame");
@@ -237,8 +244,27 @@ namespace AstralOath.Client.BattleScene
             (JObject Payload, double SentAt, double ReceivedAt) opening)
         {
             var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(battleCatalog.text);
+            if(session.PresentationMode==OnlineBattleMode.Dungeon && monsters && monsters.catalog)session.BindMonsters(monsters.catalog);
             session.Open(battleCatalog, catalog, opening);
+            if(session.PresentationMode==OnlineBattleMode.Dungeon && monsters)MergeMonsterPresentation(catalog);
             return catalog;
+        }
+
+        private void MergeMonsterPresentation(BattleCatalogData catalog)
+        {
+            var rules=JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(monsters.catalog.text);
+            catalog.skills=catalog.skills.Concat(rules.skills).ToArray();catalog.effects=catalog.effects.Concat(rules.effects).ToArray();
+            var messages=catalog.messages.ToDictionary(row=>row.key,row=>row.zhCn,StringComparer.Ordinal);
+            if(monsters.texts)
+                foreach(var row in JObject.Parse(monsters.texts.text)["messages"]??new JArray())messages[(string)row["key"]]=(string)row["zhCn"];
+            foreach(var art in monsters.entries)
+                foreach(var skill in art.skills)
+                {
+                    if(messages.TryGetValue(skill.descriptionKey,out string description))messages["battle.skill."+skill.id+".description"]=description;
+                    var row=catalog.skills.FirstOrDefault(value=>value.id==skill.id);
+                    if(row!=null && skill.icon)row.iconAsset=SourceAssetKey.Of(skill.icon)+".png";
+                }
+            catalog.messages=messages.Select(row=>new BattleCatalogData.MessageRow{key=row.Key,zhCn=row.Value}).ToArray();
         }
 
         internal Task WarmOnlineModelsAsync(IEnumerable<string> heroIds, CancellationToken token) =>
@@ -259,6 +285,14 @@ namespace AstralOath.Client.BattleScene
             battleGraphs = rosterAssets.Graphs;
             battleSprites = rosterAssets.Sprites;
             skillAssets = rosterAssets.SkillAssets;
+            if(monsters)
+            {
+                battleGraphs=battleGraphs.Concat(monsters.graphs??Array.Empty<TextAsset>()).Where(value=>value).Distinct().ToArray();
+                skillAssets=skillAssets.Concat(monsters.assets??Array.Empty<BattleSkillPresentationAsset>())
+                    .GroupBy(asset=>asset.source,StringComparer.Ordinal).Select(group=>group.First()).ToArray();
+                battleSprites=battleSprites.Concat(monsters.entries.SelectMany(art=>art.skills.Select(skill=>skill.icon).Append(art.face)))
+                    .Where(value=>value).Distinct().ToArray();
+            }
         }
 
         private Dictionary<string, Task<BattlePreviewActor.SharedSource>> QueueOnlineModels(
@@ -298,7 +332,8 @@ namespace AstralOath.Client.BattleScene
 
         private async Task ConfigureRosterAsync(BattleSnapshot snapshot, CancellationToken token, bool replay)
         {
-            var ids = snapshot.Units.Where(unit=>unit.DefinitionId!="preview.slime").Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
+            bool IsMonster(string id)=>id=="preview.slime" || monsters && monsters.entries.Any(art=>art.id==id);
+            var ids = snapshot.Units.Where(unit=>!IsMonster(unit.DefinitionId)).Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
             var roster = RequireRoster();
             await (replay ? roster.SelectReplayAsync(ids, token) : roster.SelectAsync(ids, token));
             token.ThrowIfCancellationRequested();
@@ -309,7 +344,16 @@ namespace AstralOath.Client.BattleScene
             await Task.WhenAll(requested.Values);
             token.ThrowIfCancellationRequested();
             var loaded = requested.ToDictionary(entry => entry.Key, entry => entry.Value.Result, StringComparer.Ordinal);
+            onlineModels.Clear();foreach(var item in loaded)onlineModels.Add(item.Key,item.Value);
             preparedModels.Clear();
+            monsterModels.Clear();
+            if(monsters)
+                foreach(var art in monsters.entries)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var source=await BattlePreviewActor.WarmModelAsync(gameObject.scene,art.model,art.skin,art.id,modelWorkers,token);
+                    monsterModels.Add(art.id,source);
+                }
 
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), snapshot, BattleSide.Ally);
@@ -320,14 +364,30 @@ namespace AstralOath.Client.BattleScene
             {
                 for(int i=0;i<team.Actors.Length;i++)
                 {
+                    var unit=snapshot.Units.Where(u=>u.Slot.Side==side).OrderBy(u=>u.Slot.Position).ElementAt(i);
                     if(team.Heroes[i]=="preview.slime")
                     {
-                        var unit=snapshot.Units.Where(u=>u.Slot.Side==side).OrderBy(u=>u.Slot.Position).ElementAt(i);
                         team.Actors[i].UseMonsterSkin(unit.Element);
                     }
-                    else ApplyTeam(ResolveTeam(new[]{team.Actors[i]},new[]{team.Heroes[i]},models),loaded);
+                    else ConfigureOnlineActor(team.Actors[i],unit);
                 }
             }
+        }
+
+        private void ConfigureOnlineActor(BattlePreviewActor actor,BattleUnitSnapshot unit)
+        {
+            if(unit.DefinitionId=="preview.slime"){actor.ConfigureIdleAnimations(Array.Empty<string>());actor.UseMonsterSkin(unit.Element);return;}
+            var art=monsters?monsters.entries.FirstOrDefault(row=>row.id==unit.DefinitionId):null;
+            if(art!=null)
+            {
+                if(!monsterModels.TryGetValue(art.id,out var prepared))throw new InvalidOperationException("Monster model was not prewarmed: "+art.id);
+                actor.ConfigureIdleAnimations(art.idleAnimations);
+                actor.UseBattleModel(art.model,art.skin,art.id,art.id,prepared);
+                GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>().PositionDungeonActor(actor,unit.Slot,unit.MonsterRank==MonsterRank.Boss,art.displayScale);
+                return;
+            }
+            actor.ConfigureIdleAnimations(Array.Empty<string>());
+            ApplyTeam(ResolveTeam(new[]{actor},new[]{unit.DefinitionId},ReadHeroModels()),onlineModels);
         }
 
         private static (BattlePreviewActor[] Actors, string[] Heroes) OnlineTeam(Transform team, BattleSnapshot snapshot, BattleSide side)
@@ -338,6 +398,18 @@ namespace AstralOath.Client.BattleScene
                 team.GetChild(i).gameObject.SetActive(roster.Any(unit => unit.Slot.Position == i + 1));
             return (roster.Select(unit => slots[unit.Slot.Position - 1]).ToArray(),
                 roster.Select(unit => unit.DefinitionId).ToArray());
+        }
+
+        internal void SetDungeonUi(DungeonBattleUi context)=>dungeonUi=context;
+
+        // The scene host owns this component for the whole HUD lifetime. Simulation openings
+        // borrow it and never destroy it, including a same-frame replacement presentation.
+        private CanvasGroup EnsureHudGate()
+        {
+            if(entryHud)return entryHud;
+            entryHud=hud.GetComponent<CanvasGroup>();
+            if(!entryHud)entryHud=hud.gameObject.AddComponent<CanvasGroup>();
+            return entryHud;
         }
 
         internal void PrepareOnline(BattleOnlineSession session, BattleOnlineTransitionAssets assets, BattleCatalogData catalog)
@@ -359,8 +431,16 @@ namespace AstralOath.Client.BattleScene
                 ? assets.mockBackdropFrame : (Rect?)null;
             if(session.PresentationMode!=OnlineBattleMode.Dungeon)
                 viewport.UseOnlineBackdrop(InstallOnlineBackdrop(backdrop), referenceFrame);
+            else
+            {
+                var stage=waveArt?.stages.SingleOrDefault(row=>row.stageIds?.Contains(dungeonUi?.StageId)==true);
+                if(stage==null)throw new InvalidDataException("No original layered presentation is configured for dungeon stage: "+dungeonUi?.StageId);
+                dungeonStage=new DungeonStage(stage,viewport.GetComponent<Camera>(),stageBackground);
+                stageBackground=dungeonStage.Background;dungeonStage.SetWavePosition((session.Snapshot.Wave?.Index??1)-1);
+            }
             viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
-            entryHud = hud.gameObject.AddComponent<CanvasGroup>();
+            entryHud=EnsureHudGate();
+            entryHud.interactable=true;
             entryHud.alpha = 0f;
             entryHud.blocksRaycasts = false;
             double layoutReady = Time.realtimeSinceStartupAsDouble;
@@ -458,16 +538,26 @@ namespace AstralOath.Client.BattleScene
             BattleOnlineTransitionAssets onlineAssets = null)
         {
             var models = ReadHeroModels();
-            var allySlots = ResolveTeam(allyActors, allies, models);
-            var enemySlots = ResolveTeam(enemyActors, enemies, models);
             if (simulation != null) ClearBinding();
-            ApplyTeam(allySlots);
-            ApplyTeam(enemySlots);
+            if(online==null)
+            {
+                ApplyTeam(ResolveTeam(allyActors,allies,models));
+                ApplyTeam(ResolveTeam(enemyActors,enemies,models));
+            }
             if (onlineAssets != null)
             {
                 var viewport = GetComponent<Canvas>().worldCamera.GetComponent<BattlePreviewViewport>();
                 viewport.ApplyOnlineActorScale(allyActors);
                 viewport.ApplyOnlineActorScale(enemyActors);
+                if(online?.PresentationMode==OnlineBattleMode.Dungeon)
+                    foreach(var unit in online.Snapshot.Units)
+                    {
+                        var actors=unit.Slot.Side==BattleSide.Ally?allyActors:enemyActors;
+                        var ordered=online.Snapshot.Units.Where(row=>row.Slot.Side==unit.Slot.Side).OrderBy(row=>row.Slot.Position).ToArray();
+                        var actor=actors[Array.IndexOf(ordered,unit)];
+                        var art=monsters?monsters.entries.FirstOrDefault(row=>row.id==unit.DefinitionId):null;
+                        viewport.PositionDungeonActor(actor,unit.Slot,unit.MonsterRank==MonsterRank.Boss,art?.displayScale??1f);
+                    }
             }
             double modelsReady = Time.realtimeSinceStartupAsDouble;
             UpdateBinding(catalog);
@@ -476,8 +566,10 @@ namespace AstralOath.Client.BattleScene
                 skillAssets, audioCatalog, audioBanks, battleDamageFont, impactBank, stageBackground,
                 soulDisplay, soulConsume, soulGain, particles, particleTextures, nextMatch, inspectionPrefab, readyDust: readyDust,
                 skillTimelineOverrides: skillTimelineOverrides, online: online, onlineCopy: onlineCopy, onlineAssets: onlineAssets,
-                artifactCue: artifactCue);
+                artifactCue: artifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud);
             binder.AttachSimulation(simulation, online != null);
+            if(online?.Mode==OnlineBattleMode.Dungeon)
+                binder.ConfigureDungeon(waveArt,dungeonUi,key=>catalog.messages.Single(row=>row.key==key).zhCn);
             return (modelsReady, binderReady);
         }
 
@@ -620,6 +712,7 @@ namespace AstralOath.Client.BattleScene
             var binding = binder;
             binder = null;
             binding?.Dispose();
+            if(dungeonStage!=null){stageBackground=dungeonStage.PriorBackground;dungeonStage.Dispose();dungeonStage=null;}
         }
     }
 }

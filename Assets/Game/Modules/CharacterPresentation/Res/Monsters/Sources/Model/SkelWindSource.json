@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/model/skeleton_wind.scsp/json",
+  "atlasAddress": "monster/source/model/skeleton_wind.atlas",
+  "pages": [
+    {
+      "name": "skeleton_wind.sct",
+      "address": "monster/source/model/skeleton_wind.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,45 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_light_skeff_sk3_lay_f",
+      "z": "120",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_light_skeff_sk3_lay_m",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_light_skeff_sk3_lay_b",
+      "z": "-40",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_light_skeff_sk3_dust_f",
+      "z": "100",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_light_skeff_sk3_dust_b",
+      "z": "-50",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_light_skeff_sk3_ground_f",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "spirit_light_skeff_sk3_ground_m",
+      "format": "spine",
+      "globalZ": -0.7
+    },
+    {
+      "source": "spirit_light_skeff_sk3_ground_b",
+      "format": "spine",
+      "globalZ": -0.8
+    }
+  ]
+}

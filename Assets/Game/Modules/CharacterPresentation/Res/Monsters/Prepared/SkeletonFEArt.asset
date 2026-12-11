@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: SkeletonFEArt
+  m_EditorClassIdentifier: 
+  id: skeleton_f_e
+  nameKey: chrn_skeleton_f_e
+  skin: default
+  modelSource: model/skeleton_fire.scsp
+  portraitSource: model/skeleton_fire.scsp
+  role: warrior
+  zodiac: scorpion
+  introKey: m0131_2line
+  storyKey: m0131_de_story
+  sourceGrade: 1
+  model: {fileID: 11400000, guid: 1f234242b06d9404493c1e88c964a635, type: 2}
+  portrait: {fileID: 11400000, guid: 1f234242b06d9404493c1e88c964a635, type: 2}
+  face: {fileID: 21300000, guid: 8578aede3fec5ff6a3f6580167ef464e, type: 3}
+  displayScale: 1.1
+  skills:
+  - id: ms_skel_f_1
+    nameKey: ms_skel_f_1_sknm
+    descriptionKey: ms_skel_f_1_de
+    effectEvent: 
+    effectBank: 
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds:
+    - 203
+    graph: {fileID: 4900000, guid: 4c308934b9905f408b1e9497ea779d5a, type: 3}
+    icon: {fileID: 21300000, guid: 807f1494271c556194fb8596bda96ce6, type: 3}
+  - id: ms_skel_f_2
+    nameKey: ms_skel_f_2_sknm
+    descriptionKey: ms_skel_f_2_de
+    effectEvent: 
+    effectBank: 
+    slot: 2
+    cooldownTurns: 2
+    passive: 0
+    relatedStatusIds:
+    - 203
+    graph: {fileID: 4900000, guid: f560162ebac8573890bf9cd19757f9e0, type: 3}
+    icon: {fileID: 21300000, guid: 2a0b9e5befe954dcb47f218b01dc5c3a, type: 3}
+  animationSounds:
+  - animation: jump_back
+    eventPath: event:/model/skeleton_fire/ani/jump_back
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: jump_back_spd
+    eventPath: event:/model/skeleton_fire/ani/jump_back_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: jump_forward
+    eventPath: event:/model/skeleton_fire/ani/jump_forward
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: jump_forward_spd
+    eventPath: event:/model/skeleton_fire/ani/jump_forward_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: knock_down
+    eventPath: event:/model/skeleton_fire/ani/knock_down
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: knock_down_spd
+    eventPath: event:/model/skeleton_fire/ani/knock_down_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill1
+    eventPath: event:/model/skeleton_fire/ani/skill1
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill1_spd
+    eventPath: event:/model/skeleton_fire/ani/skill1_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill2
+    eventPath: event:/model/skeleton_fire/ani/skill2
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill2_spd
+    eventPath: event:/model/skeleton_fire/ani/skill2_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3
+    eventPath: event:/model/skeleton_fire/ani/skill3
+    bankAddress: characterlab/source/sound/sfx1.bank
+  - animation: skill3_spd
+    eventPath: event:/model/skeleton_fire/ani/skill3_spd
+    bankAddress: characterlab/source/sound/sfx1.bank
+  immunities: []
+  relatedStatuses:
+  - sourceId: 203
+    nameKey: monster.status.203.name
+    descriptionKey: monster.status.203.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: 742904e6f00a5e11aeffeba18ad4ee24, type: 3}
+  idleAnimations: []
+  idleEffects: []

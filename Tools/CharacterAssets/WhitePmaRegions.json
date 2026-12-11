@@ -1,4 +1,12 @@
 {
+  "effect/uieff_stageclear.atlas": [
+    "flash",
+    "star_back_1",
+    "star_back_2"
+  ],
+  "effect/spirit_dark_eff_idle.atlas": [
+    "heal_glow"
+  ],
   "effect/cecilia_skill_03_botaura_back.atlas": [
     "burst_sphear",
     "burst_sphear_g",

@@ -17,7 +17,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterAnchorTests
     {
-        const string FilterPath = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string FilterPath = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         const string FilterGuid = "35a816b11720e7641839f3379fefda41";
 
         [TestCase("enhance")]

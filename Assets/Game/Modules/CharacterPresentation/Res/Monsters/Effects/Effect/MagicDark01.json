@@ -1,0 +1,68 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "eff_magic_dark_01",
+      "scale": "1",
+      "format": "spine",
+      "globalZ": 0.1,
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "200"
+        },
+        {
+          "action": "Fire",
+          "delay": "500"
+        },
+        {
+          "action": "Fire",
+          "delay": "850"
+        },
+        {
+          "action": "Fire",
+          "delay": "1452"
+        }
+      ]
+    },
+    {
+      "source": "eff_magic_dark_01_bot",
+      "format": "spine",
+      "globalZ": -0.1
+    },
+    {
+      "source": "eff_magic_dark_01_pati1",
+      "y": "50",
+      "format": "particle",
+      "globalZ": 0.3
+    },
+    {
+      "source": "eff_magic_dark_01_pati2",
+      "y": "450",
+      "scale": "1.25,0.6",
+      "rotate": "-20",
+      "format": "particle",
+      "globalZ": 0.4
+    },
+    {
+      "source": "eff_magic_dark_01_pati2",
+      "y": "530",
+      "scale": "1.12,0.6",
+      "rotate": "15",
+      "format": "particle",
+      "globalZ": 0.4
+    },
+    {
+      "source": "eff_magic_dark_01_pati3",
+      "y": "50",
+      "format": "particle",
+      "globalZ": 0.2
+    },
+    {
+      "source": "eff_magic_dark_01_pati4",
+      "delay": "1460",
+      "format": "particle",
+      "globalZ": 0.5
+    }
+  ]
+}

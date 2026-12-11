@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/effect/spirit_fire_skeff_sk3_self.scsp/json",
+  "atlasAddress": "monster/source/effect/spirit_fire_skeff_sk3_self.atlas",
+  "pages": [
+    {
+      "name": "spirit_fire_skeff_sk3_self.sct",
+      "address": "monster/source/effect/spirit_fire_skeff_sk3_self.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

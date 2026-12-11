@@ -24,7 +24,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterSetLife
     {
-        const string FilterPath = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string FilterPath = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         static readonly string[] Sets = { "attack", "defense", "health", "speed", "critical", "destruction", "hit", "resistance",
             "lifesteal", "counter", "unity", "immunity", "rage", "penetration", "revenge", "injury", "protection", "torrent", "riposte", "revenant" };

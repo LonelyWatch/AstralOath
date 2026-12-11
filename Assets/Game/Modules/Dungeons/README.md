@@ -2,16 +2,58 @@
 
 客户端副本目录、备战和只读结算展示。模块只依赖 Core、Common 和 UI，不静态引用 Home、Arena 或 BattleScene。角色、图片、公共搜索筛选、账号栏和战斗统计由组合层通过 `DungeonUiServices` 注入。
 
+备战直接嵌套Common的 `TeamFormation.prefab`，使用与竞技场相同的 `TeamFormationBinder`，不另造阵位、名单或队伍侧栏。`CreateFormationRendering`、`BindFormationFilter`、`BindFormationPortrait` 由组合层注入原模型／地板特效、筛选及卡图服务；Common和本模块均不静态引用Arena实现。右侧敌情和奖励仍由本模块管理。标题绑定 `dungeon.prepareTitle`，关卡名称独立显示；准备页只表现本项目实际的开场满血，不伪造跨场伤势。
+
 `DungeonMenu`、`DungeonReady`、`DungeonReward` 是普通 `UIBaseView`，业务分别由同名 Binder 管理。预制只通过 `BindingMap` 连接业务。使用 `UIViewRegistry` 注册这三个类型，资源地址为 `dungeons/menu`、`dungeons/ready`、`dungeons/reward`；图像索引为 `dungeons/art`，`Configs/Labels.json` 的 `rows[{key,text}]` 由组合层以 `dungeons/text` 读取并合入语言服务。
 
-目录将七个服务端 type 分为五组。装备和强化石各有两个子类；难度、账号等级门槛、战斗及装备可用状态完全采用服务端快照。备战保存四个位置及空位，同一英雄模板不能重复；保存进行中禁止切换队伍和开始战斗，失败保留上次服务端接受的阵容。队伍数量和名称来自服务端，不在界面固定为五个。
+目录将七个服务端 type 分为五组。装备和强化石各有两个子类；难度、账号等级门槛、战斗及装备可用状态完全采用服务端快照。备战保存四个位置及空位，同一英雄模板不能重复；同模板副本按原编队行为替换／移动。失败写入保留供重试，开战须等待写入成功，选择队伍失败不切换当前显示。队伍数量和名称来自服务端，不在界面固定为五个。
 
 `DungeonPageDto.revision` 对应服务器的无符号数字版本。目录 `OpenAsync(scope, selected)` 可在重新读取准入状态后恢复返回前的类别与难度。角色 `elementId` 明确选择通用等级徽章的属性底图，模型头顶复用 `HeroLevelBadge` 与职业图；四位置只改变显示布局，服务器的槽位顺序不变。`DungeonItemDto.itemLevel/setIcon` 由组合层从真实装备收据填写，普通材料保持数量格样式，不从模板字符串推算等级或套装。
 
 `ReadHeroes`、`ReadEnemies`、`ShowModel`、`ShowMvp` 与 `MountRosterTools` 的资源和订阅归传入的 `BindingScope` 所有。网络委托接受取消令牌；页面请求最长十五秒，通用加载提示延迟350毫秒。关闭页面取消请求并释放模型、列表、事件和图像引用。`Start` 只转交当前阵容；客户端不结算战斗、不发放奖励、不调用领取接口。
 
-结算仅显示组合层提供的 `DungeonRewardDto`，未知英雄经验不显示虚构数值。`InspectItem` 组合现有物品提示，`ShowStatistics` 组合战场的己方统计。`DungeonReward` 中隐藏的 `terminal` 子 `BindingMap` 供战场复制到结束动作层，键为 `leave/repeat/next`、对应 `Label` 及 `repeatCost/nextCost`；这些动作由战场协调者绑定，结算确认前不显示。
+结算仅显示组合层提供的 `DungeonRewardDto`，未知英雄经验不显示虚构数值。`InspectItem` 组合现有物品提示，`ShowStatistics` 组合战场的己方统计。`DungeonReward` 中隐藏的 `terminal` 子 `BindingMap` 供战场复制到结束动作层，键为 `leave/lobby/repeat/next`、对应 `Label` 及 `repeatCost/nextCost`；这些动作由战场协调者绑定，结算确认前不显示。
 
-唯一资源作者是 `DungeonUiAuthor.Generate`，菜单 `Tools/副本/生成副本界面`。外部来源根遵循 `Config/SourceOrigins.json` 中的环境变量；只读取 `SourceManifest.json` 声明的七张PNG并校验SHA，不读取整包。精选材料品质及图标身份也记录于该清单，金币没有推断材料品质。作者只写本模块三预制、图像索引、独占Cards目录、V2图集及独占的战力描边材质；不改公共字体，不重建旧控件、场景或资源收集器。公共账号栏、返回按钮、英雄名册卡、头像、等级徽章、物品卡及按钮保留嵌套预制GUID。
+唯一资源作者是 `DungeonUiAuthor.Generate`，菜单 `Tools/副本/生成副本界面`。外部来源根遵循 `Config/SourceOrigins.json` 中的环境变量；只读取 `SourceManifest.json` 显式声明的PNG并校验SHA，不读取整包。精选材料品质及图标身份也记录于该清单，金币没有推断材料品质。作者写本模块三预制、图像索引、独占Cards目录与V2图集，并同步清单声明的Common Formation图像／控件、对应V2图集及源字体／叠图用途材质；不覆盖公共字体缓存，不重建旧控件、场景或资源收集器。公共账号栏、返回按钮、英雄名册卡、头像、等级徽章、物品卡及按钮保留嵌套预制GUID。
 
-五个目录类别是项目自己的映射，选用原竖卡图像作为插图，不代表原作存在同名类别。整幅背景复用现有星空，原祭坛大树场景未还原。敌方使用当前支持的真实 Slime 表现；怪物数值和技能由服务端配置，不声称还原原首领机制。图集只收本模块Cards文件夹，星空背景、角色卡图和怪物头像维持既有资源归属。
+五个目录类别是项目自己的映射，选用原竖卡图像作为插图，不代表原作存在同名类别。目录与备战背景分别使用显式来源索引；怪物模型、肖像、技能和状态资料来自独立的 `MonsterArtIndex`，战斗数值、技能选择、关卡和波次由服务端配置。小图图集仅收所属用途文件夹，整幅背景、骨骼图集、角色卡图和怪物头像维持各自资源归属。原首领机制的实际实现与未完成项以同版本玩法验收为准。
+
+## 结算与库存整理
+
+结算作者在 `Editor/DungeonUiAuthor.Reward.cs`，沿原MVP页的蓝底／黑色斜纹、头像账号条、四人底条和右侧四列物品组织；按钮、物品格、头像、等级数字和短提示均嵌套现有公共预制或沿用同一字源。账号进度只在收据提供 `rankExpCurrent`／`rankExpRequired` 时显示，英雄上限来自 `maxLevel`。没有英雄经验、亲密度或加成的本项目收据不显示虚构数值或占位进度。
+
+`OpenInventory`、`CanSellReward`、`SellRewards`、`Notify` 由组合层注入。整理模式只改变显示和选择，不发放或删除物品；选项必须有真实库存实例并通过当前库存政策。出售沿现库存确认／事务通道，回调返回false表示取消，只有权威成功true后才从当前显示移除，不改永久战斗收据。材料与货币默认不可售，使用现GameToast单次反馈。普通／出售动作区用CanvasGroup互斥，取消整理后保留原按钮绑定和滚动位置。
+
+统计继续调用既有 `BattlePartyStats` 的三类指标和同一源列预制。独立 `DungeonRewardCapture` 使用真实界面、原骨骼与该统计组件，夹具收据和贡献值须在产物中明确声明，不能替代真实HTTP开战／云记录／出售和战场返回验收。音效与连续动画以实际视听记录为准。
+
+## 备战敌情和辅助说明
+
+备战右栏按任务、横排敌人、固定奖励与首领攻略组织。敌人点击由 `InspectEnemy` 组合现有 `HeroInformation`，RootComposition的 `StartupNavigation.DungeonEnemy` 从实际 `MonsterArtIndex` 读取原职业、星座、简介、技能、免疫与模型，不登记成库存英雄。队伍与技能显示沿用当前关卡检查快照的身份；同一怪物模板的重复敌人仅在敌情目录中合并，战场单位和波次不合并。
+
+首领使用检查接口的 `rank=Boss`，攻略内容显示该怪物实际技能和免疫资料；没有源或实现的神兽、支援和祝福入口保留原位置并禁用。攻略和献身位置图使用公共 `InfoModal`，其开关由页面自己的 `WindowCoordinator` 与独立作用域管理。献身效果只显示组合层提供的真实 `formationEffect`，未提供时明确显示信息不可用，不假称拥有或没有某项效果。
+
+PvE实例使用 `FormationLayout.ConfigurePve` 覆盖四位置和按钮范围，仍是竞技场同一预制、同一选择Binder；服务器槽位保持右前／下／上／左后。制作依据为用户2026-12-10录像09:45–10:15完整帧；生成、实际交互和多视口截图的通过状态以对应交付记录为准，源码实现本身不等于视觉验收通过。
+
+## 共用队伍写入合同
+
+`SaveSquad(DungeonSquadDto, CancellationToken)` 保存同一条 `number/name/heroInstanceIds`，`AddSquad(CancellationToken)` 返回完整权威列表；新增号码由组合层沿竞技场的pending-number方式提交，失败重试不能改为下一号码。备战启用原共用改名笔、改名弹窗及同一加队动作；未接受的写入不能触发开战。`DungeonHeroDto.classId/activeSets/filterEffects` 透传实际角色与装备资料，避免只复用筛选外形而丢掉真实筛选条件。
+
+`maximumSquads` 来自权威列表；0表示该消费者没有给出上限策略，保留竞技场既有行为。正值约束新增而不删除或隐藏已有队伍。对应按钮状态及异步动作结束后的可用性由通用Binder维护，不能仅在HTTP拒绝后才提醒，不能在客户端写死20。
+
+PvE准备页保留本项目的真实“添加队伍”操作，与参考录像的“管理队伍”入口存在功能差异；不以更换文案冒充管理流程。顶部原加成与祝福图标、神兽及辅助说明按原素材显示，未接入相应玩法时保持禁用且不填入虚构加成数量。页面独有标题、地板皮肤和分隔装饰用同源实例覆盖，不能以修改公共源默认值影响竞技场。
+
+开战价格显示当前消耗／权威持有体力。原横、竖装饰线分别复用Common的Bar1／Bar4，以原九宫格保留端头和菱形尺寸，只伸展中间线段；不得把整张装饰图简单拉长。左轨遮底和蓝色站位圈的色值归PvE实例，不覆盖竞技场默认外观。
+
+准备页的左轨沿原 `formation.csb` 祖先 `_bg.visible=false` 关闭本实例的 `SquadListBackdrop`，保留竞技场默认状态。不能对蓝底施加反色来凑截图；动态队签自身背景需要按实际源及父级合成继续核对。队伍区底栏横线使用原 Bar2，源色与透明度由实例表达。
+
+奖励 MVP 立绘使用角色原骨骼和同一渲染服务，显示范围按录像稳定帧裁切，不为了完整露出脚而缩小角色。名字定位沿原 `result_base` 节点，使用其实际字号50、缩放1.04与1像素白描边，经共用 `SourceTextAuthor` 转换为78设计字号并复用统计标题的同参数材质；不使用另一字体或额外Bold冒充原描边。四人战斗统计复用原结果页，以实例布局占满同一统计面板；八人竞技场结果预制默认间距不变。
+
+奖励页左右黑色斜纹保持原 PNG、透明度与尺寸，复用 `SourceOverlay` 公共材质处理原 sRGB 叠图在 Linear 项目中的合成边界。该 shader 保留其既有背景无关近似，不改源图或施加经验 RGB 补偿；实际暗区误差仍以原帧同区域复拍核对。
+
+难度页背景由 `DungeonUiArt.stageBackdrops` 按七个 `typeId` 固定选择，和五种目录卡分别维护。同类型的所有难度及返回后重新打开使用同一主题，不在读取时随机。`categoryArt` 是同页全幅背层Image，复用 `AspectRatioFitter.EnvelopeParent`，Binder按实际Sprite宽高比同步；目录返回或scope关闭清空该选图，目录仍使用通用背景与原分类卡。战场主题由同一正式Presentation映射生成，不能把纵向分类卡放大成场景。
+
+难度页顶部 `stageTopShade` 使用既有 `GrowSWhite`，直接锚到页面根视口顶边并横向伸展。左标题使用原 `dungeon.csb` 的局部 `Grow` 椭圆、透明度178；不能把另处含不透明平台的横向渐隐铺满整个左栏。难度按钮保留原正常／按压图及节点透明度178。原合成沿用 `SourceOverlay`，返回类别目录或释放scope时和所选背景一起隐藏，不残留遮底。原CSB没有定义绿色按钮着色，不能为了接近截图而臆造源色值。
+
+中间难度栏与右侧分类栏沿原 `dungeon.csb` 的相邻渐变层组合：中栏黑色与原绿色204透明度、右栏两层黑色、贯穿两栏的共同右侧暗罩及原细竖线。两栏在页头下方贴右伸展，不使用分离圆角弹板。右侧复用 `dungeon_period_bar.csb` 对应的233×200横向周常卡，卡片根按原240×204转换为360×306设计尺寸，源图自带人物取景、圆角与属性图标；不再把290×522竖图裁成短条，也不增加卡内遮罩。列表视口随页面高度伸展，标题装饰复用原Bar1的支点、180度旋转及偏移。
+
+首次打开已选类型及从目录进入类别时，Binder只将视口外的选中卡最小滚入可见范围。数据回包与右侧换卡不重设滚动位置。横卡、选中框和共同暗罩的来源及SHA集中在 `SourceManifest.json`，由同一作者校验导入；V2图集沿用用途独占的Cards文件夹，新增卡自动收集。

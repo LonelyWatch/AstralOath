@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/portrait/m9182.scsp/json",
+  "atlasAddress": "monster/source/portrait/m9182.atlas",
+  "pages": [
+    {
+      "name": "m9182.sct",
+      "address": "monster/source/portrait/m9182.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

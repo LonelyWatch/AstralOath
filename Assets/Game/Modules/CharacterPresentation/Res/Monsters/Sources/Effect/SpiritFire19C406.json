@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/effect/spirit_fire_idle_throne.scsp/json",
+  "atlasAddress": "monster/source/effect/spirit_fire_idle_throne.atlas",
+  "pages": [
+    {
+      "name": "spirit_fire_idle_throne.sct",
+      "address": "monster/source/effect/spirit_fire_idle_throne.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

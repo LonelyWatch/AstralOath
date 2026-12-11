@@ -28,19 +28,27 @@ namespace AstralOath.Shared.Battle
         private readonly ILookup<string, BattleCatalogData.EnhancementRow> resourceDiscounts;
         private readonly Func<string, string, int> enhancementRank;
 
-        public BattleAiPolicy(BattleCatalogData catalog, Func<string, string, int> enhancementRank = null)
+        public BattleAiPolicy(BattleCatalogData catalog, Func<string, string, int> enhancementRank = null,
+            BattleMonsterCatalog monsters = null)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
             if (catalog.skills == null || catalog.effects == null)
                 throw new ArgumentException("Battle AI requires the skill and effect catalog.", nameof(catalog));
             skills = catalog.skills.ToDictionary(row => row.id, row => row.Copy(), StringComparer.Ordinal);
+            if(monsters!=null)
+                foreach(var row in monsters.Skills)
+                {
+                    if(skills.ContainsKey(row.id))throw new ArgumentException("Hero and monster skill identities overlap.",nameof(monsters));
+                    skills.Add(row.id,row.Copy());
+                }
             skills.Add(BattlePreviewFactory.SlimeSkillId, BattleSkillResolver.CreatePreviewSlimeSkill());
             this.enhancementRank = enhancementRank;
             resourceDiscounts = (catalog.enhancements ?? Array.Empty<BattleCatalogData.EnhancementRow>())
                 .Where(row => row.kind == "resource_cost")
                 .Select(row => new BattleCatalogData.EnhancementRow { skillId = row.skillId, step = row.step, value = row.value })
                 .ToLookup(row => row.skillId, StringComparer.Ordinal);
-            effects = catalog.effects.Select(row => row.Copy()).ToLookup(row => row.skillId, StringComparer.Ordinal);
+            effects = catalog.effects.Concat(monsters?.Effects??Array.Empty<BattleCatalogData.EffectRow>())
+                .Select(row => row.Copy()).ToLookup(row => row.skillId, StringComparer.Ordinal);
             soulWeavers = new HashSet<string>((catalog.heroes ?? Array.Empty<BattleCatalogData.HeroRow>())
                 .Where(row => row.heroClass == "soul_weaver").Select(row => row.id), StringComparer.Ordinal);
         }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
+using AstralOath.Client.Arena;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
 using AstralOath.Client.CharacterPresentation;
@@ -18,7 +19,7 @@ using Object = UnityEngine.Object;
 
 namespace AstralOath.Client.Tests
 {
-    // Deterministic display fixture, not a reward writer or a substitute for the live model adapter.
+    // Deterministic display fixture: actual shared prefab/binder/native renderer, synthetic HTTP data only.
     public static class DungeonUiCapture
     {
         static GameObject canvasRoot, page;
@@ -60,10 +61,10 @@ namespace AstralOath.Client.Tests
                         energyCost = n + 3, accountExperience = 40, fixedRewards = new[] { new DungeonItemDto { id = "gold", quantity = 1500 }, new DungeonItemDto { id = "ma_est2e", quantity = 1 } } })).ToArray() };
                 squads = new DungeonSquadsDto { selectedSquad = 1, squads = Enumerable.Range(1, 5).Select(n => new DungeonSquadDto
                     { number = n, name = "副本队伍 " + n, heroInstanceIds = n == 1 ? heroes.Select(h => h.instanceId).ToArray() : new string[4] }).ToArray() };
-                var sizes = originalOnly ? new[] { new Vector2Int(2348, 1320) } : rewardOnly ? new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960), new Vector2Int(2348, 1320) } : new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960) };
+                var sizes = originalOnly ? new[] { new Vector2Int(2348, 1320) } : new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960), new Vector2Int(2348, 1320) };
                 foreach (var size in sizes)
                 {
-                    squads.selectedSquad = 1;
+                    squads.selectedSquad = 1; squads.squads[0].heroInstanceIds=heroes.Select(h=>h.instanceId).ToArray();
                     SetTarget(size.x, size.y); var services = Services();
                     if (!readyOnly && !rewardOnly)
                     {
@@ -86,10 +87,21 @@ namespace AstralOath.Client.Tests
                     await Save("Ready" + size.x);
                     if (!originalOnly)
                     {
-                    ready.Require<GameButton>("rosterToggle").onClick.Invoke(); await Save("Roster" + size.x);
-                    ready.Require<ScrollRect>("rosterScroll").GetComponent<FocusedRosterScroll>().Focus(3); await Save("RosterScrolled" + size.x);
-                    Named("Squad2").Require<GameButton>("button").onClick.Invoke();
-                    ready.Require<GameButton>("rosterToggle").onClick.Invoke(); await Save("ReadyEmpty" + size.x);
+                    var common=ready.Require<BindingMap>("formation");
+                    common.Require<GameButton>("position0").onClick.Invoke(); await Save("ReadySelected"+size.x);
+                    common.Require<GameButton>("change3").onClick.Invoke(); await Save("ReadySwapping"+size.x);
+                    await Task.Delay(400);await Save("ReadySwapped"+size.x);
+                    ready.Require<GameButton>("rosterToggle").onClick.Invoke(); await Save("Roster"+size.x);
+                    common.Require<ScrollRect>("list").GetComponent<FocusedRosterScroll>().Focus(3); await Save("RosterScrolled"+size.x);
+                    common.Require<GameButton>("rosterAction").onClick.Invoke(); await Save("RosterRemoved"+size.x);
+                    common.Require<GameButton>("rosterAction").onClick.Invoke(); await Save("RosterAdded"+size.x);
+                    common.Require<GameButton>("search").onClick.Invoke();await Task.Delay(250);await Save("RosterSearch"+size.x);
+                    common.Require<BindingMap>("searchPanel").Require<GameButton>("dismiss").onClick.Invoke();await Task.Delay(250);
+                    common.Require<GameButton>("sort").onClick.Invoke();await Task.Delay(250);await Save("RosterFilter"+size.x);
+                    common.Require<BindingMap>("filters").Require<GameButton>("compact").onClick.Invoke();await Save("RosterCompactFilter"+size.x);
+                    common.Require<BindingMap>("filters").Require<GameButton>("close").onClick.Invoke();await Task.Delay(250);await Save("RosterCompact"+size.x);
+                    common.Require<ScrollRect>("squads").content.GetChild(1).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+                    ready.Require<GameButton>("rosterToggle").onClick.Invoke(); await Save("ReadyEmpty"+size.x);
                     }
                     }
                     if (!readyOnly)
@@ -110,44 +122,74 @@ namespace AstralOath.Client.Tests
                     }
                     }
                 }
-                File.WriteAllText(Path.Combine(output, originalOnly ? "OriginalFixture.json" : readyOnly ? "ReadyFixture.json" : menuOnly ? "MenuFixture.json" : rewardOnly ? "RewardFixture.json" : "Fixture.json"), "{\"fixture\":\"synthetic server values, actual model skeletons/portrait\",\"liveSpine\":true,\"httpServer\":false,\"audio\":\"not tested\"}\n");
+                File.WriteAllText(Path.Combine(output, originalOnly ? "OriginalFixture.json" : readyOnly ? "ReadyFixture.json" : menuOnly ? "MenuFixture.json" : rewardOnly ? "RewardFixture.json" : "Fixture.json"), "{\"fixture\":\"synthetic server values; actual TeamFormation prefab, binder and Arena native renderer\",\"sharedFormation\":\"Assets/Game/Common/Res/Prefab/TeamFormation.prefab\",\"liveSpine\":true,\"httpServer\":false,\"audio\":\"not tested\"}\n");
                 Cleanup(); EditorApplication.Exit(0);
             }
             catch (Exception error) { Debug.LogException(error); Cleanup(); EditorApplication.Exit(1); }
         }
-        static DungeonUiServices Services() => new DungeonUiServices
+        static DungeonUiServices Services()
         {
-            Art = art, ReadPage = _ => Task.FromResult(catalog), ReadHeroes = _ => Task.FromResult(heroes), ReadSquads = _ => Task.FromResult(squads),
-            SelectSquad = (n, _) => { squads.selectedSquad = n; return Task.FromResult(squads); },
-            SaveSquad = (n, ids, _) => { squads.squads.First(s => s.number == n).heroInstanceIds = ids; return Task.FromResult(squads); },
-            Start = (_, __, ___) => Task.CompletedTask,
-            ReadEnemies = (_, __) => Task.FromResult(new[] { new DungeonEnemyDto { id = "preview.slime", name = "史莱姆", level = 10, element = "Fire", face = art.MonsterFace("Fire") } }),
-            RewardIcon = art.Material, RewardFrame = art.FrameForItem,
-            ShowModel = (hero, image, owner) => DisplaySkeleton(hero, image, owner, false),
-            ShowMvp = (hero, image, owner) => DisplaySkeleton(hero, image, owner, true),
-            BindHeader = (header, _) =>
+            CharacterUiArt characters=null;
+            var effects=AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
+            return new DungeonUiServices
             {
-                AccountHeader.ShowPage(header, AccountHeaderPage.Hero);
-                AccountHeader.Amount(header, "energy", 96, 120); AccountHeader.Amount(header, "gold", 50000); AccountHeader.Amount(header, "crystals", 1000);
-            }
-        };
+                Art=art,ReadPage=_=>Task.FromResult(catalog),ReadHeroes=_=>Task.FromResult(heroes),ReadSquads=_=>Task.FromResult(squads),
+                SelectSquad=(n,_)=>{squads.selectedSquad=n;return Task.FromResult(squads);},
+                SaveSquad=(row,_)=>{var saved=squads.squads.First(item=>item.number==row.number);saved.name=row.name;saved.heroInstanceIds=row.heroInstanceIds;return Task.FromResult(squads);},
+                AddSquad=_=>{int number=squads.squads.Length+1;squads.squads=squads.squads.Concat(new[]{new DungeonSquadDto{number=number,name="副本队伍"+number,heroInstanceIds=new string[4]}}).ToArray();squads.selectedSquad=number;return Task.FromResult(squads);},
+                Start=(_,__,___)=>Task.CompletedTask,
+                ReadEnemies=(_,__)=>Task.FromResult(CaptureEnemies()),
+                RewardIcon=art.Material,RewardFrame=art.FrameForItem,
+                CreateFormationRendering=(map,owned,owner)=>
+                {
+                    characters=global::AstralOath.Editor.TestCharacterArt.Open(owner);
+                    return Task.FromResult(FormationPresenter.BindModels(map,characters,effects,owner,owned));
+                },
+                BindFormationFilter=(map,windows,owner,changed)=>FormationPresenter.BindFilter(map,effects,new Locale(),windows,owner,changed),
+                BindFormationPortrait=(hero,image,owner)=>FormationPresenter.BindPortrait(hero,image,characters,owner),
+                ShowMvp=(hero,image,owner)=>DisplaySkeleton(hero,image,owner,true),
+                BindHeader=(header,_)=>
+                {
+                    AccountHeader.ShowPage(header,AccountHeaderPage.Hero);
+                    var help=(RectTransform)header.Require<GameButton>("help").transform;
+                    help.anchoredPosition=new Vector2(page.name.StartsWith("DungeonReady",StringComparison.Ordinal)?378f:296f,help.anchoredPosition.y);
+                    AccountHeader.Amount(header,"energy",96,120);AccountHeader.Amount(header,"gold",50000);AccountHeader.Amount(header,"crystals",1000);
+                }
+            };
+        }
         static Task DisplaySkeleton(DungeonHeroDto hero, RawImage image, BindingScope owner, bool portrait)
         {
             owner.Token.ThrowIfCancellationRequested();
-            var player = new HeroRosterPortrait(image, 512, true, portrait ? 45000 : 60000 + Array.IndexOf(heroes, hero) * 2000,
+            var player = new HeroRosterPortrait(image, 512, true, 45000,
                 1.08f, 0, matchSurfaceAspect: true);
             if (!player.ShowSource(AstralOath.Editor.TestCharacterArt.Source(hero.templateId,
-                portrait ? CharacterSkeletonUse.Portrait : CharacterSkeletonUse.Model))) throw new InvalidOperationException("Actual fixture skeleton could not be shown.");
+                CharacterSkeletonUse.Portrait))) throw new InvalidOperationException("Actual fixture skeleton could not be shown.");
             Canvas.willRenderCanvases += player.Tick;
             owner.Add(() => { Canvas.willRenderCanvases -= player.Tick; player.Dispose(); });
             return Task.CompletedTask;
         }
+        [Serializable] sealed class MonsterTextPage{public MonsterTextRow[] messages;}
+        [Serializable] sealed class MonsterTextRow{public string key,zhCn;}
+        static DungeonEnemyDto[] CaptureEnemies()
+        {
+            var index=AssetDatabase.LoadAssetAtPath<MonsterArtIndex>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/MonsterArtIndex.asset");
+            if(!index)throw new InvalidOperationException("Generate the actual original monster index before capture.");
+            var copy=JsonUtility.FromJson<MonsterTextPage>(index.texts.text).messages.ToDictionary(x=>x.key,x=>x.zhCn);
+            return new[]{"spirit_d_b_mon1","skeleton_d_n_mon1","undeadcd_d_n_mon1"}.Select(id=>
+            {
+                var source=index.Find(id);return new DungeonEnemyDto{id=id,presentationId=source.id,name=copy[source.nameKey],level=10,
+                    element="Dark",rank=id=="spirit_d_b_mon1"?"Boss":"Normal",isBoss=id=="spirit_d_b_mon1",face=source.face,
+                    skillIds=source.skills.OrderBy(x=>x.slot).Select(x=>x.id).ToArray()};
+            }).ToArray();
+        }
+
         static DungeonHeroDto Hero(string id, string name, int n)
         {
             string root = "Assets/Game/Modules/CharacterPresentation/Res/Characters/" + id.ToUpperInvariant() + "/Ui/";
             var source = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset").heroes.Single(hero => hero.id == id);
             return new DungeonHeroDto { instanceId = "hero" + n, templateId = id, name = source.name, elementId = source.elementId,
-                role = source.role, element = source.element, level = 40 + n, stars = 5, awakenings = 3,
+                role = source.role, element = source.element, level = 40 + n, maxLevel=50,stars = 5, awakenings = 3,
+                classId=source.heroClass,filterEffects=source.filterEffects,
                 combatPower = 15000 + n * 1000, face = AssetDatabase.LoadAssetAtPath<Sprite>(root + "List/" + id.ToUpperInvariant() + "S.png"),
                 card = AssetDatabase.LoadAssetAtPath<Sprite>(root + "Card/" + id.ToUpperInvariant() + "L.png") };
         }
@@ -178,16 +220,17 @@ namespace AstralOath.Client.Tests
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             try { image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0); image.Apply(); File.WriteAllBytes(Path.Combine(output, name + ".png"), image.EncodeToPNG()); }
             finally { Object.DestroyImmediate(image); RenderTexture.active = prior; }
-            var serialized = new SerializedObject(page.GetComponent<BindingMap>()); var entries = serialized.FindProperty("entries");
             var rectangles = new List<RectRow>();
-            for (int i = 0; i < entries.arraySize; i++)
+            foreach(var rect in page.GetComponentsInChildren<RectTransform>(true))
             {
-                var entry = entries.GetArrayElementAtIndex(i); var value = entry.FindPropertyRelative("component").objectReferenceValue;
-                var rect = value is GameObject go ? go.transform as RectTransform : (value as Component)?.transform as RectTransform;
-                if (!rect) continue;
                 var corners = new Vector3[4]; rect.GetWorldCorners(corners);
-                Vector2 lower = RectTransformUtility.WorldToScreenPoint(camera, corners[0]), upper = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
-                rectangles.Add(new RectRow { key = entry.FindPropertyRelative("key").stringValue, x = lower.x, y = lower.y, width = upper.x - lower.x, height = upper.y - lower.y });
+                var points=corners.Select(point=>RectTransformUtility.WorldToScreenPoint(camera,point)).ToArray();
+                float left=points.Min(point=>point.x),right=points.Max(point=>point.x),bottom=points.Min(point=>point.y),top=points.Max(point=>point.y);
+                var path=new List<string>();for(Transform item=rect;item&&item!=page.transform;item=item.parent)path.Insert(0,item.name);
+                var graphic=rect.GetComponent<Graphic>();float alpha=graphic?graphic.color.a:1;
+                foreach(var group in rect.GetComponentsInParent<CanvasGroup>(true))alpha*=group.alpha;
+                rectangles.Add(new RectRow { key=string.Join("/",path),active=rect.gameObject.activeInHierarchy,alpha=alpha,
+                    x=left,y=target.height-top,width=right-left,height=top-bottom });
             }
             File.WriteAllText(Path.Combine(output, name + ".json"), JsonUtility.ToJson(new Layout { width = target.width, height = target.height, rows = rectangles.ToArray() }, true));
         }
@@ -199,11 +242,16 @@ namespace AstralOath.Client.Tests
         }
         [Serializable] sealed class Texts { public Row[] rows; }
         [Serializable] sealed class Layout { public int width, height; public RectRow[] rows; }
-        [Serializable] sealed class RectRow { public string key; public float x, y, width, height; }
+        [Serializable] sealed class RectRow { public string key;public bool active;public float alpha,x,y,width,height; }
         [Serializable] sealed class Row { public string key, text; }
         sealed class Locale : ILocaleService
         {
-            readonly Dictionary<string, string> rows = JsonUtility.FromJson<Texts>(File.ReadAllText("Assets/Game/Modules/Dungeons/Configs/Labels.json")).rows.ToDictionary(row => row.key, row => row.text);
+            readonly Dictionary<string,string> rows=new Dictionary<string,string>(StringComparer.Ordinal);
+            public Locale()
+            {
+                foreach(string path in new[]{"Assets/Game/Modules/Arena/Configs/ArenaZhHans.json","Assets/Game/Modules/Dungeons/Configs/Labels.json"})
+                    foreach(var row in JsonUtility.FromJson<Texts>(File.ReadAllText(path)).rows)rows[row.key]=row.text;
+            }
             public string TextLocale => "zh-CN"; public string VoiceLocale => "ja-JP";
             public event Action TextChanged { add { } remove { } }
             public void SelectText(string value) { } public void SelectVoice(string value) { }

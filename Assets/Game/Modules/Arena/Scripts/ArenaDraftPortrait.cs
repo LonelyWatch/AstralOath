@@ -437,6 +437,9 @@ namespace AstralOath.Client.Arena
             stageIndex = 0;
             while (!ActiveStages.Add(stageIndex)) stageIndex++;
             stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena draft preview")) { layer = PreviewLayer, hideFlags = HideFlags.HideAndDontSave };
+            var uiScene=output.gameObject.scene;
+            if(!uiScene.IsValid()||!uiScene.isLoaded)throw new InvalidOperationException("A preview stage requires its live UI scene.");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(stage,uiScene);
             // Distinct camera frustums also isolate simultaneous preview slots on this layer.
             stage.transform.position = new Vector3(16384 + stageIndex * 256, 16384, stageIndex * 48);
             var cameraObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Preview camera"), typeof(Camera)) { hideFlags = HideFlags.HideAndDontSave };
@@ -564,7 +567,7 @@ namespace AstralOath.Client.Arena
             }
             if (output) output.texture = null;
             target.Release();
-            Object.Destroy(target);
+            DestroyOwned(target);
             target = null;
         }
 
@@ -587,7 +590,7 @@ namespace AstralOath.Client.Arena
                 track.Particles.Dispose();
                 if (!track.Anchor) continue;
                 track.Anchor.SetActive(false);
-                Object.Destroy(track.Anchor);
+                DestroyOwned(track.Anchor);
             }
             particleTracks.Clear();
         }
@@ -610,7 +613,7 @@ namespace AstralOath.Client.Arena
             if (stage)
             {
                 stage.SetActive(false);
-                Object.Destroy(stage);
+                DestroyOwned(stage);
                 stage = null;
             }
             if (stageIndex >= 0)
@@ -620,9 +623,16 @@ namespace AstralOath.Client.Arena
             }
             if (material)
             {
-                Object.Destroy(material);
+                DestroyOwned(material);
                 material = null;
             }
+        }
+
+        private static void DestroyOwned(Object value)
+        {
+            if (!value) return;
+            if (Application.isPlaying) Object.Destroy(value);
+            else Object.DestroyImmediate(value);
         }
     }
 }

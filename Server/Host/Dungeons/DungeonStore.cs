@@ -14,12 +14,12 @@ namespace AstralOath.Server.Dungeons;
 
 internal sealed record DungeonStart(string RequestId,string[] HeroInstanceIds);
 internal sealed record DungeonFrozen(DungeonStage Stage,DungeonHero[] Allies,DungeonFormation Enemy,
-    DungeonReward[] Rewards,EquipmentGrant[] Equipment);
+    DungeonReward[] Rewards,EquipmentGrant[] Equipment,JsonElement? Monsters=null);
 internal sealed record DungeonLoot(DungeonReward[] Materials,EquipmentGrant[] Equipment);
 
 internal sealed class DungeonStore(IConfiguration config,InventoryStore inventory,DungeonBattle battle,ArenaBattleCatalog cache)
 {
-    private sealed record Current(ulong Revision,DungeonCatalog Catalog,DungeonFormation[] Enemies);
+    private sealed record Current(ulong Revision,DungeonCatalog Catalog,DungeonFormation[] Enemies,BattleMonsterCatalog Monsters);
     private sealed record Attempt(string Id,ulong Seed,string RulesHash,DungeonFrozen Frozen,ulong Revision,
         int Outcome,bool Abandoned,byte[] RequestHash,string? Loot,string? RankUp);
     private const string Scope="player_id=@player AND realm_id=@realm";
@@ -56,10 +56,14 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
 
     private async Task<Current> Load(MySqlConnection db,MySqlTransaction tx,CancellationToken ct)
     {
-        using var query=Sql(db,tx,null,"SELECT revision,catalog,enemies FROM dungeon_config WHERE realm_id=@realm");
+        using var query=Sql(db,tx,null,"SELECT revision,catalog,enemies,monsters FROM dungeon_config WHERE realm_id=@realm");
         await using var row=await query.ExecuteReaderAsync(ct);
         if(!await row.ReadAsync(ct))throw new EntryProblem(503,"dungeon_config_unavailable");
-        try {return new(row.GetUInt64(0),DungeonCatalog.Parse(row.GetString(1)),battle.ParseEnemies(row.GetString(2)));}
+        try
+        {
+            var monsters=DungeonBattle.ParseMonsters(row.GetString(3));
+            return new(row.GetUInt64(0),DungeonCatalog.Parse(row.GetString(1)),battle.ParseEnemies(row.GetString(2),monsters),monsters);
+        }
         catch(InvalidDataException){throw new EntryProblem(503,"dungeon_config_invalid");}
     }
 
@@ -94,11 +98,16 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
         var stage=current.Catalog.Stage(stageId);
         var formation=current.Enemies.FirstOrDefault(e=>e.Id==stage.EnemyRef)
             ?? throw new EntryProblem(503,"dungeon_battle_unavailable");
-        var result=new{current.Revision,stage,enemies=formation.Units.Select(unit=>
+        var waves=formation.Waves??[new DungeonWave(formation.Id,formation.Units.Any(u=>u.Monster?.Rank=="Boss"),formation.Units)];
+        object[] Enemies(DungeonWave wave,int waveIndex)=>wave.Units.Select(unit=>
         {
             var monster=unit.Monster ?? throw new EntryProblem(503,"dungeon_battle_unavailable");
-            return new{unit.Slot,monster.DefinitionId,monster.NameKey,monster.Element,monster.Level,monster.Rank,monster.SkillIds};
-        }).ToArray()};
+            return (object)new{unit.Slot,monster.DefinitionId,monster.NameKey,monster.FormId,monster.PresentationId,
+                monster.Element,monster.Level,monster.Rank,monster.SkillIds,waveIndex};
+        }).ToArray();
+        var result=new{current.Revision,stage,waveCount=waves.Length,
+            waves=waves.Select((wave,index)=>new{index=index+1,wave.Id,wave.IsBoss,enemies=Enemies(wave,index+1)}).ToArray(),
+            enemies=waves.SelectMany((wave,index)=>Enemies(wave,index+1)).ToArray()};
         await tx.CommitAsync(ct);return result;
     }
 
@@ -131,9 +140,9 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
             if(owned.Any(h=>!HeroLaunchPolicy.Current.Allows(h.HeroId)))throw new EntryProblem(409,"hero_not_available");
             var allies=owned.Select((h,index)=>battle.Freeze(ids[index],slots[index].slot,h)).ToArray();
             ulong seed=ArenaBattleCatalog.NewSeed();
-            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,FreezeEquipment(current.Catalog,stage,seed));
+            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,FreezeEquipment(current.Catalog,stage,seed),battle.FreezeMonsters(current.Monsters));
             attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null);
-            room=battle.Create(attempt.Id,attempt.Seed,allies,enemies);
+            room=battle.Create(attempt.Id,attempt.Seed,allies,enemies,frozen.Monsters);
             var energy=await RankEnergy.Read(db,tx,owner,ct);
             string operation=Guid.NewGuid().ToString("N");
             await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:start:"+attempt.Id)),ct);
@@ -308,7 +317,7 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
     private async Task<BattlePreviewRoom> Restore(MySqlConnection db,MySqlTransaction tx,Attempt attempt,CancellationToken ct)
     {
         if(attempt.RulesHash!=battle.RulesHash)throw new EntryProblem(409,"battle_content_mismatch");
-        var room=battle.Create(attempt.Id,attempt.Seed,attempt.Frozen.Allies,attempt.Frozen.Enemy);
+        var room=battle.Create(attempt.Id,attempt.Seed,attempt.Frozen.Allies,attempt.Frozen.Enemy,attempt.Frozen.Monsters);
         using var query=Sql(db,tx,null,"SELECT payload FROM dungeon_command WHERE battle_id=@id ORDER BY sequence",("@id",attempt.Id));
         await using var rows=await query.ExecuteReaderAsync(ct);
         while(await rows.ReadAsync(ct))

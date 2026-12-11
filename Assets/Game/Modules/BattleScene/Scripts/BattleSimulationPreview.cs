@@ -54,10 +54,22 @@ namespace AstralOath.Client.BattleScene
         private readonly BattleStatusArt statusArt;
         private readonly BattleSoulGauge soulGauge;
         private readonly BattleActivePortrait activePortrait;
+        private readonly DungeonMonsterPortrait monsterPortrait;
         private readonly BattleTurnEntryEffects turnEntryEffects;
         private readonly BattleTurnFocus turnFocus;
         private readonly BattleActionFeedback actionFeedback;
         private readonly Dictionary<string, View> views = new Dictionary<string, View>(StringComparer.Ordinal);
+        private readonly BattlePresentationRoster presentationRoster;
+        private readonly Func<BattleUnitSnapshot,View> createView;
+        private readonly Action<BattlePreviewActor,BattleUnitSnapshot> configureUnit;
+        private readonly DungeonWaveTransition waveTransition;
+        private readonly DungeonStage dungeonStage;
+        private bool dungeonClearPresented;
+        private readonly DungeonBossHud bossHud;
+        private readonly DungeonWaveHud waveHud;
+        private readonly DungeonHudCover dungeonHudCover;
+        private readonly List<BattleStatusSnapshot> bossStatuses=new List<BattleStatusSnapshot>();
+        private readonly BattleMonsterAssets monsterArt;
         private readonly Queue<BattleFlowEvent> playback = new Queue<BattleFlowEvent>();
         private readonly List<(float At, string TargetId, Action Show)> pendingFeedback =
             new List<(float, string, Action)>();
@@ -94,20 +106,27 @@ namespace AstralOath.Client.BattleScene
             BattleHudPreview.SpineEffect readyDust = null, TextAsset skillTimelineOverrides = null,
             BattleOnlineSession online = null, BattleOnlineTransitionAssets.Copy onlineCopy = null,
             BattleOnlineTransitionAssets onlineAssets = null,
-            Func<string, (string Name, Sprite Icon)> artifactCue = null)
+            Func<string, (string Name, Sprite Icon)> artifactCue = null,
+            Action<BattlePreviewActor,BattleUnitSnapshot> configureUnit = null,
+            BattleMonsterAssets monsterArt = null,DungeonWaveArt waveArt = null,DungeonStage dungeonStage=null,CanvasGroup dungeonInputGate=null)
         {
             bool measureEntry = online != null && Debug.isDebugBuild;
             double started = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
             this.hud = hud;
             this.binder = binder;
             this.artifactCue = artifactCue;
+            this.configureUnit=configureUnit;this.monsterArt=monsterArt;this.dungeonStage=dungeonStage;
             inspectionContent = new BattleInspectionContent(catalog);
             if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
+            if(monsterArt)foreach(var art in monsterArt.entries)classes[art.id]=art.role;
             messages = catalog.messages.ToDictionary(item => item.key, item => item.zhCn, StringComparer.Ordinal);
             sprites = icons.ToDictionary(sprite => SourceAssetKey.Of(sprite), StringComparer.Ordinal);
+            if(monsterArt)
+                foreach(var art in monsterArt.entries)
+                    if(art.face){sprites[art.id+"_s"]=art.face;sprites[art.id+"_su"]=art.face;}
             sprites.TryGetValue("game_hud_target1", out targetBadgeArt);
             sprites.TryGetValue("game_hud_target2", out railTargetBadgeArt);
             if (match == null && online == null) throw new ArgumentNullException(nameof(match));
@@ -115,6 +134,7 @@ namespace AstralOath.Client.BattleScene
             this.online = online;
             this.onlineCopy = onlineCopy;
             this.onlineAssets = onlineAssets;
+            presentationRoster=new BattlePresentationRoster(Snapshot);
             entering = online != null;
             ai = new BattleAiPolicy(catalog);
             var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
@@ -141,10 +161,8 @@ namespace AstralOath.Client.BattleScene
             var sleepSymbols = BattleStatusSkeletonEffect.Prepare(unitPresentation.SleepSymbols, unitPresentation.SleepSymbolsEffect);
             var frostbite = BattleStatusSkeletonEffect.PrepareOneShot(unitPresentation.FrostbiteApplication, unitPresentation.FrostbiteApplicationEffect);
             var text = hud.Require<GameText>("wave");
-            try
+            createView=state=>
             {
-                foreach (var state in Snapshot.Units)
-                {
                     string team = state.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies";
                     var slot = units.Find(global::AstralOath.Client.Core.NodeLabel.Path(team)).GetChild(state.Slot.Position - 1);
                     var actor = slot.GetComponentInChildren<BattlePreviewActor>(true);
@@ -153,16 +171,20 @@ namespace AstralOath.Client.BattleScene
                     try
                     {
                         sprites.TryGetValue("game_hud_bar_" + state.Element.ToString().ToLowerInvariant(), out var element);
-                        views.Add(state.InstanceId, new View(slot, actor, marker, camera, unitPresentation, deathParticles, deathTextures,
+                        var created=new View(slot, actor, marker, camera, unitPresentation, deathParticles, deathTextures,
                             statusArt, shieldAura, invincibleAura, stunStars, sleepSymbols, frostbite, element, state.Resource, text, inspection == null ? null : InspectStatus,
-                            () => ChooseTarget(state.InstanceId)));
+                            () => ChooseTarget(state.InstanceId));
+                        created.SetBossMarkerHidden(state.MonsterRank==MonsterRank.Boss);return created;
                     }
                     catch
                     {
                         RemoveOwnedObject(marker);
                         throw;
                     }
-                }
+            };
+            try
+            {
+                foreach(var state in Snapshot.Units)views.Add(state.InstanceId,createView(state));
             }
             catch
             {
@@ -176,8 +198,12 @@ namespace AstralOath.Client.BattleScene
             var soul = hud.Require<GameText>("soulCount");
             var wave = hud.Require<GameText>("wave");
             string oldWave = wave.text;
-            wave.text = "1 / 1";
+            wave.text = Snapshot.Wave==null?"1 / 1":Snapshot.Wave.Index+"/"+Snapshot.Wave.Count;
+            if(online?.PresentationMode==OnlineBattleMode.Dungeon && waveArt)
+                waveTransition=new DungeonWaveTransition((RectTransform)hud.transform,waveArt,dungeonStage);
+            if(online?.PresentationMode==OnlineBattleMode.Dungeon && waveArt)waveHud=new DungeonWaveHud(hud,waveArt);
             activePortrait = new BattleActivePortrait(hud.Require<Image>("activePortrait"));
+            if(online?.PresentationMode==OnlineBattleMode.Dungeon)monsterPortrait=new DungeonMonsterPortrait(hud,monsterArt);
             var hpFill = hud.Require<Image>("activeHpFill");
             var soulFill = hud.Require<Image>("soulFill");
             string oldName = text.text, oldHp = hp.text, oldSoul = soul.text;
@@ -260,11 +286,25 @@ namespace AstralOath.Client.BattleScene
             }
             double prepareVoice = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
             voice = new BattleVoice(audioCatalog, audioBanks, impactBank, Snapshot.Units.Select(unit => unit.DefinitionId), online?.IsReplay==true);
+            if(monsterArt)
+                foreach(var art in monsterArt.entries)
+                {
+                    foreach(var sound in art.animationSounds)voice.RegisterMonsterAnimation(art.id,sound.animation,sound.eventPath);
+                    foreach(var skill in art.skills)
+                    {
+                        if(!skills.TryGetValue(skill.id,out var row) || string.IsNullOrEmpty(row.presentationId))continue;
+                        string source=skill.effectEvent;
+                        if(string.IsNullOrEmpty(source))source=art.animationSounds.FirstOrDefault(sound=>sound.animation=="skill"+skill.slot)?.eventPath;
+                        voice.RegisterMonsterSkill(row.presentationId,source);
+                    }
+                }
             double buildRemainingHud = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
             turnHud = new BattleTurnHud(hud, unit => Label(unit.NameKey), sprites, damageFont,
                 (unit, slot, image) => InspectSkill(unit, slot, image, true),
                 InspectStatus, CloseInspection, statusArt, skills, unitPresentation,
                 EffectWordLabel("battle.hud.cooldown_turns"));
+            if(online?.PresentationMode==OnlineBattleMode.Dungeon && waveArt && monsterArt)
+                bossHud=new DungeonBossHud(hud,waveArt,monsterArt,sprites,statusArt,Label,InspectStatus,(unit,slot,image)=>InspectSkill(unit,slot,image,true));
             soulGauge = new BattleSoulGauge(soulFill, soul, match?.MaximumSoul ?? BattleFlowRules.StandardMaximumSoul, soulDisplay, soulConsume, soulGain,
                 particles.Single(item => SourceAssetKey.Of(item) == "soul_pati_01.particle"),
                 particles.Single(item => SourceAssetKey.Of(item) == "soul_consume_pati.particle"),
@@ -288,11 +328,17 @@ namespace AstralOath.Client.BattleScene
             Refresh();
             if(online?.Mode==OnlineBattleMode.Dungeon)
             {
-                dungeonInputGate=hud.gameObject.AddComponent<CanvasGroup>();
+                this.dungeonInputGate=dungeonInputGate?dungeonInputGate:throw new InvalidOperationException("The scene host must supply its live dungeon input gate.");
                 BattleOnlineLaunch.BindDungeon(Snapshot.BattleId,(RectTransform)hud.GetComponentInParent<Canvas>().transform,
                     blocked=>{if(dungeonInputGate){dungeonInputGate.interactable=!blocked;dungeonInputGate.blocksRaycasts=!blocked;}});
+                BattleOnlineLaunch.BindDungeonVictory(Snapshot.BattleId,id=>
+                {
+                    if(Snapshot.Outcome==BattleOutcome.AllyVictory && Snapshot.Units.Any(unit=>unit.DefinitionId==id && unit.Slot.Side==BattleSide.Ally))
+                        voice.PlayVictory(id);
+                });
             }
             if (!entering) ShowOpeningEffectWords();
+            if(online?.PresentationMode==OnlineBattleMode.Dungeon)dungeonHudCover=new DungeonHudCover(hud);
             if (measureEntry)
             {
                 static string Ms(double start, double end) => ((end - start) * 1000d).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
@@ -326,6 +372,39 @@ namespace AstralOath.Client.BattleScene
         }
 
         public BattleSnapshot Snapshot => online?.Snapshot ?? match.Snapshot;
+        private BattleUnitSnapshot PresentationUnit(string id)=>Snapshot.GetUnit(id)??presentationRoster.Find(id);
+
+        private void ReconcileRoster(IReadOnlyList<BattleUnitSnapshot> roster)
+        {
+            var retained=new HashSet<string>(roster.Select(unit=>unit.InstanceId),StringComparer.Ordinal);
+            foreach(string id in views.Keys.Where(id=>!retained.Contains(id)).ToArray())
+            {
+                views[id].Restore();views.Remove(id);turnHud?.RemoveUnit(id);
+            }
+            foreach(var unit in roster)
+            {
+                if(views.ContainsKey(unit.InstanceId))continue;
+                var world=hud.gameObject.scene.GetRootGameObjects().Single(root=>root.name==global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+                string side=unit.Slot.Side==BattleSide.Ally?"Allies":"Enemies";
+                var slot=world.Find(global::AstralOath.Client.Core.NodeLabel.Path(side)).GetChild(unit.Slot.Position-1);
+                var actor=slot.GetComponentInChildren<BattlePreviewActor>(true);
+                configureUnit?.Invoke(actor,unit);slot.gameObject.SetActive(true);
+                views.Add(unit.InstanceId,createView(unit));
+                if(skillPresentation!=null)
+                    foreach(string id in unit.Form.SkillIds)
+                        if(skills.TryGetValue(id,out var row) && !string.IsNullOrEmpty(row.presentationId))skillPresentation.Prepare(actor,row.presentationId);
+            }
+            foreach(BattleSide side in new[]{BattleSide.Ally,BattleSide.Enemy})
+            {
+                var world=hud.gameObject.scene.GetRootGameObjects().Single(root=>root.name==global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
+                var team=world.Find(global::AstralOath.Client.Core.NodeLabel.Path(side==BattleSide.Ally?"Allies":"Enemies"));
+                for(int i=0;i<team.childCount;i++)team.GetChild(i).gameObject.SetActive(roster.Any(unit=>unit.Slot.Side==side && unit.Slot.Position==i+1));
+            }
+        }
+
+        private BattleSnapshot PresentedFormation()=>BattlePresentationWire.Snapshot(Snapshot.BattleId,Snapshot.RulesVersion,
+            Snapshot.LastCommandSequence,Snapshot.LastEventSequence,Snapshot.TurnNumber,Snapshot.CurrentActorId,
+            Snapshot.Outcome,Snapshot.AllySoul,Snapshot.EnemySoul,presentationRoster.ActiveUnits.ToArray(),Snapshot.Frenzy,Snapshot.Mode,Snapshot.Wave);
         public int StartedSkillVoices => voice.StartedVoiceCount;
         public int StartedSkillSounds => voice.StartedEffectCount;
         public int StartedHitSounds => voice.StartedHitCount;
@@ -337,20 +416,31 @@ namespace AstralOath.Client.BattleScene
 
         public void SetPaused(bool value)
         {
-            if ((online != null && !online.IsReplay) || IsPaused == value) return;
+            if ((online != null && !online.IsReplay && online.Mode!=OnlineBattleMode.Dungeon) || IsPaused == value) return;
             IsPaused = value;
             if (value) CloseInspection();
             lastClickedSkill = -1;
             foreach (var view in views.Values) view.Actor.SetPaused(value || view.DeathStarted);
             voice.SetPaused(value);
+            waveTransition?.SetPaused(value);
+            dungeonStage?.SetPaused(value);
             actionFeedback.SetPaused(value);
             UpdateSkillAvailability();
             hud.Require<GameButton>("soulBurn").interactable = CanAct && BurnSlot() >= 0;
             binder.SetAutoInteractable(!value && !useSoulBurn && Snapshot.Outcome == BattleOutcome.InProgress);
             SyncTargetSelection();
+            UpdateDungeonHudCover();
         }
 
-        private BattleUnitSnapshot Actor => Snapshot.GetUnit(Snapshot.CurrentActorId);
+        private bool DungeonMenuCovered=>online?.Mode==OnlineBattleMode.Dungeon&&IsPaused;
+        private bool DungeonCombatCovered=>DungeonMenuCovered||waveTransition?.IsRunning==true;
+        private void UpdateDungeonHudCover()
+        {
+            dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered);
+            monsterPortrait?.SetVisible(!entering&&!cinematicVisible&&!DungeonCombatCovered);
+        }
+
+        private BattleUnitSnapshot Actor => PresentationUnit(Snapshot.CurrentActorId);
         private bool IsTurnEntryPlaying => Actor != null && views.TryGetValue(Actor.InstanceId, out var view) && view.Actor.IsTurnEntryPlaying;
         private bool HasActionPresentation => skippedTurnRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
             (recoveryStages != null && recoveryStages.Count != 0);
@@ -360,7 +450,7 @@ namespace AstralOath.Client.BattleScene
         {
             get
             {
-                if (playback.Count != 0 || HasActionPresentation) return true;
+                if (playback.Count != 0 || HasActionPresentation || waveTransition?.IsRunning==true) return true;
                 foreach (var view in views.Values) if (view.BlocksNextAction) return true;
                 return false;
             }
@@ -373,6 +463,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(!CanStepReplay(direction)||!online.StepReplay(direction,Busy))return;
             SetPaused(true);
+            waveTransition?.Cancel();
             CloseInspection();
             playback.Clear();
             pendingFeedback.Clear();
@@ -382,6 +473,7 @@ namespace AstralOath.Client.BattleScene
             skillBanner.Hide();
             turnEntryEffects.Clear();
             voice.StopReplaySounds();
+            presentationRoster.Reset(Snapshot);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition((Snapshot.Wave?.Index??1)-1);
             actionElapsed=actionDuration=impactSeconds=skippedTurnRemaining=0;
             presentedSkillId=null;
             presentingNextTurn=false;
@@ -417,15 +509,26 @@ namespace AstralOath.Client.BattleScene
             try { TickBattle(delta); }
             finally
             {
+                UpdateDungeonHudCover();
                 frenzyPanel?.Update(!entering && !cinematicVisible ? Snapshot : null);
                 foreach (var view in views.Values)
                 {
                     view.LateTick(camera);
                     if (!IsPaused && !entering) view.TickEffectWords(delta);
                 }
+                if(bossHud!=null)
+                {
+                    var boss=presentationRoster.ActiveUnits.FirstOrDefault(unit=>unit.Slot.Side==BattleSide.Enemy && unit.MonsterRank==MonsterRank.Boss);
+                    views.TryGetValue(boss?.InstanceId??"",out var bossView);
+                    bossView?.CopyPresentedStatuses(bossStatuses);
+                    bossHud.Show(boss,sprites,bossView?.PresentedHealth??0,bossView?.PresentedMaximumHealth??1,bossStatuses,
+                        !entering && !cinematicVisible && !DungeonCombatCovered,IsPaused?0:delta,!Busy);
+                }
                 if (!IsPaused)
                 {
+                    monsterPortrait?.SetVisible(!entering&&!cinematicVisible&&!DungeonCombatCovered);
                     activePortrait.Tick(delta);
+                    monsterPortrait?.Tick(delta);
                     actionFeedback.Tick(delta);
                     onlineHud?.Tick(delta);
                     opponentSouls?.Tick(delta);
@@ -445,12 +548,13 @@ namespace AstralOath.Client.BattleScene
         {
             var actor = !entering && !cinematicVisible && !Busy && !onlineInputSuspended &&
                 Snapshot.Outcome == BattleOutcome.InProgress ? Actor : null;
-            turnFocus.Tick(actor != null && actor.IsAlive ? views[actor.InstanceId].Actor : null, delta);
+            turnFocus.Tick(actor != null && actor.IsAlive && views.TryGetValue(actor.InstanceId,out var view) ? view.Actor : null, delta);
         }
 
         private void TickBattle(float delta)
         {
             if (IsPaused || entering) return;
+            dungeonStage?.Tick(Mathf.Max(0,delta));
             if (online != null)
             {
                 if (rejectionRemaining > 0f && (rejectionRemaining -= delta) <= 0f && banner.text == rejectedActionMessage)
@@ -473,6 +577,7 @@ namespace AstralOath.Client.BattleScene
             turnEntryEffects.Tick(Mathf.Max(0f, delta));
             voice.Tick();
             soulGauge.Tick(delta);
+            if(waveTransition?.IsRunning==true){waveTransition.Tick(delta);return;}
             AdvancePresentation(Mathf.Max(0f, delta));
             if (Busy) return;
             // Soul burn belongs to the whole presented action chain, including
@@ -487,7 +592,7 @@ namespace AstralOath.Client.BattleScene
             if (Snapshot.Outcome != BattleOutcome.InProgress) return;
             if (autoBattle || Actor.Slot.Side == BattleSide.Enemy || ai.IsForcedAction(Snapshot))
             {
-                if (online != null) return;
+                if (online != null && (!CanUseAuto || !online.CanSubmit || onlineInputSuspended)) return;
                 var choice = ai.ChooseAction(Snapshot);
                 if (choice != null) Submit(choice.SkillId, choice.TargetId, choice.UseSoulBurn);
                 return;
@@ -527,6 +632,7 @@ namespace AstralOath.Client.BattleScene
                 ShowDueFeedback();
                 PresentReadyEvents();
                 ShowDueFeedback();
+                if(waveTransition?.IsRunning==true)return;
                 if (skippedTurnRemaining > 0f)
                 {
                     float hold = Mathf.Min(remaining, skippedTurnRemaining);
@@ -584,6 +690,10 @@ namespace AstralOath.Client.BattleScene
             while (skippedTurnRemaining <= 0f && playback.Count != 0)
             {
                 var item = playback.Peek();
+                if(waveTransition?.IsRunning==true)return;
+                if(item.Kind==BattleFlowEventKind.WaveStarted && (HasActionPresentation || views.Values.Any(view=>view.BlocksNextAction)))return;
+                if(item.Kind==BattleFlowEventKind.UnitAdded && item.AddedUnit!=null && views.Any(pair=>
+                    presentationRoster.Find(pair.Key)?.Slot.Equals(item.AddedUnit.Slot)==true && pair.Value.BlocksNextAction))return;
                 if (item.Kind == BattleFlowEventKind.Action)
                 {
                     bool handoff = item.Origin == BattleActionOrigin.DualAttack &&
@@ -625,9 +735,11 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        private bool CanUseAuto=>online==null || online.Mode==OnlineBattleMode.Dungeon;
+
         public void ToggleAuto()
         {
-            if (online != null || IsPaused || useSoulBurn || Snapshot.Outcome != BattleOutcome.InProgress) return;
+            if (!CanUseAuto || IsPaused || useSoulBurn || Snapshot.Outcome != BattleOutcome.InProgress) return;
             autoBattle = !autoBattle;
             lastClickedSkill = -1;
             binder.SetAutoEnabled(autoBattle);
@@ -656,7 +768,7 @@ namespace AstralOath.Client.BattleScene
                 binder.ArmSimulationBurn(index);
                 voice.PlayBurnReady();
             }
-            binder.SetAutoInteractable(online == null && !useSoulBurn);
+            binder.SetAutoInteractable(CanUseAuto && !useSoulBurn);
             UpdateSkillAvailability();
             ShowPrompt();
         }
@@ -682,14 +794,14 @@ namespace AstralOath.Client.BattleScene
             if (CanAct && TrySkill(selected, out var choice) && CanPreviewSkill(choice))
                 skill = choice;
             var snapshot = Snapshot;
-            foreach (var unit in snapshot.Units)
+            foreach (var unit in presentationRoster.ActiveUnits)
             {
                 bool eligible = skill != null && IsTargetCandidate(skill.id, unit.InstanceId);
                 Sprite art = eligible ? targetBadgeArt : null;
                 int rank = eligible ? turnHud.GetTargetRank(unit.InstanceId) : 0;
                 if (rank > BattleSlot.PositionsPerSide) rank = 0;
                 bool dimmed = skill != null && unit.IsAlive && !eligible && unit.InstanceId != snapshot.CurrentActorId;
-                views[unit.InstanceId].UpdateTargetSelection(art, rank, dimmed);
+                if(views.TryGetValue(unit.InstanceId,out var targetView))targetView.UpdateTargetSelection(art, rank, dimmed);
                 turnHud.ShowTargetNumber(unit.InstanceId, railTargetBadgeArt, rank);
             }
         }
@@ -705,7 +817,7 @@ namespace AstralOath.Client.BattleScene
             skill.target != "passive" && BattleSkillResolver.IsSkillVisibleInForm(Actor, skill.id) &&
             (skill.target != "one_other_ally" || Snapshot.Units.Any(unit =>
                 ai.IsTargetForSkill(Snapshot, skill.id, unit.InstanceId, useSoulBurn))) && (online != null
-                ? Snapshot.GetUnit(Snapshot.CurrentActorId).GetCooldown(skill.id) == 0
+                ? PresentationUnit(Snapshot.CurrentActorId).GetCooldown(skill.id) == 0
                 : IsSkillAvailable(skill, useSoulBurn));
 
         private bool IsTargetCandidate(string skill, string target) => online != null
@@ -770,6 +882,7 @@ namespace AstralOath.Client.BattleScene
                 }
                 return;
             }
+            presentationRoster.Observe(update.Snapshot);
             bool rejected = update.Status.HasValue && update.Status != BattleCommandStatus.Accepted &&
                 update.Status != BattleCommandStatus.Duplicate;
             if (rejected)
@@ -807,6 +920,7 @@ namespace AstralOath.Client.BattleScene
             binder.SetSimulationSelection(-1);
             if (update.Reset)
             {
+                waveTransition?.Cancel();presentationRoster.Reset(Snapshot);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition((Snapshot.Wave?.Index??1)-1);
                 actionFeedback.Clear(Snapshot.LastEventSequence);
                 onlineHud?.ClearFeedback();
                 opponentSouls?.Restore(Snapshot.EnemySoul);
@@ -847,6 +961,24 @@ namespace AstralOath.Client.BattleScene
         {
             switch (item.Kind)
             {
+                case BattleFlowEventKind.WaveStarted:
+                    hud.Require<GameText>("wave").text=item.Wave.Index+"/"+item.Wave.Count;
+                    void EnterWave()
+                    {
+                        presentationRoster.StartWave(item);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition(item.Wave.Index-1);
+                        hud.Require<GameText>("wave").text=item.Wave.Index+"/"+item.Wave.Count;
+                        turnHud.Refresh(PresentedFormation());
+                    }
+                    CloseInspection();SetPlayerControlsVisible(false);
+                    if(waveTransition!=null)waveTransition.Begin(presentationRoster.ActiveUnits.Where(unit=>unit.Slot.Side==BattleSide.Ally && unit.IsAlive)
+                        .Select(unit=>views[unit.InstanceId].Actor),item.Wave.IsBoss,EnterWave);
+                    else EnterWave();
+                    break;
+                case BattleFlowEventKind.UnitAdded:
+                    presentationRoster.AddUnit(item);ReconcileRoster(presentationRoster.ActiveUnits);
+                    var joined=views[item.AddedUnit.InstanceId];joined.Show(true);joined.SetHealth(item.AddedUnit.CurrentHealth,item.AddedUnit.MaximumHealth);
+                    joined.RefreshStatuses(item.AddedUnit);turnHud.Refresh(PresentedFormation());
+                    break;
                 case BattleFlowEventKind.Action:
                     CloseInspection();
                     presentingNextTurn = false;
@@ -857,21 +989,21 @@ namespace AstralOath.Client.BattleScene
                     if (item.Origin == BattleActionOrigin.Counter)
                         turnHud.ResetFeedbackCombo();
                     bool allyPrimary = item.Origin == BattleActionOrigin.Primary &&
-                        Snapshot.GetUnit(item.SourceId).Slot.Side == BattleSide.Ally && item.SourceId != forcedActorId;
+                        PresentationUnit(item.SourceId).Slot.Side == BattleSide.Ally && item.SourceId != forcedActorId;
                     SetPlayerControlsVisible(allyPrimary && online == null);
                     var primary = item.TargetId != null && views.TryGetValue(item.TargetId, out var target)
                         ? target.Actor : null;
                     var actionEvents = playback.TakeWhile(next => next.Kind != BattleFlowEventKind.Action).ToArray();
-                    var sourceSide = Snapshot.GetUnit(item.SourceId).Slot.Side;
+                    var sourceSide = PresentationUnit(item.SourceId).Slot.Side;
                     bool offensive = skills.TryGetValue(item.SkillId, out var actionSkill)
                         ? actionSkill.target is "one_enemy" or "two_enemies" or "all_enemies" or "passive"
                         : item.SkillId == BattlePreviewFactory.SlimeSkillId;
                     var targetEvents = actionEvents.Where(next =>
                         (offensive ? next.Kind == BattleFlowEventKind.Damage && !IsPeriodicDamage(next)
                             : next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived or BattleFlowEventKind.HealthBalanced) &&
-                        (Snapshot.GetUnit(next.TargetId).Slot.Side != sourceSide) == offensive).ToArray();
+                        (PresentationUnit(next.TargetId).Slot.Side != sourceSide) == offensive).ToArray();
                     bool supportPassive = actionSkill?.target == "passive" && primary &&
-                        Snapshot.GetUnit(item.TargetId).Slot.Side == sourceSide;
+                        PresentationUnit(item.TargetId).Slot.Side == sourceSide;
                     if ((targetEvents.Length == 0 || supportPassive) && actionSkill != null &&
                         (supportPassive || actionSkill.target is "all_allies" or "all_enemies" or "self"))
                     {
@@ -881,7 +1013,7 @@ namespace AstralOath.Client.BattleScene
                             (next.Kind == BattleFlowEventKind.StatusApplied || next.Kind == BattleFlowEventKind.ReadinessChanged ||
                                 (supportPassive && next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived or BattleFlowEventKind.HealthBalanced) ||
                                 (next.Kind == BattleFlowEventKind.StatusRemoved && next.TargetId != item.SourceId)) &&
-                            (Snapshot.GetUnit(next.TargetId).Slot.Side == sourceSide) == allies).ToArray();
+                            (PresentationUnit(next.TargetId).Slot.Side == sourceSide) == allies).ToArray();
                     }
                     var targets = targetEvents.Select(next => next.TargetId).Where(id => id != null)
                         .Distinct(StringComparer.Ordinal).Select(id => views[id].Actor).ToArray();
@@ -907,7 +1039,7 @@ namespace AstralOath.Client.BattleScene
                     if (item.Origin == BattleActionOrigin.ExtraAttack && skill != null &&
                         messages.TryGetValue($"battle.skill.{skill.id}.followup.{item.PresentationId}.name", out var followUpName))
                         name = followUpName;
-                    var caster = Snapshot.GetUnit(item.SourceId);
+                    var caster = PresentationUnit(item.SourceId);
                     var casterView = views[item.SourceId];
                     if (actionFeedback.PresentAction(item, casterView.Actor))
                         onlineHud?.PlaySoulBurn(caster.Slot.Side);
@@ -979,7 +1111,7 @@ namespace AstralOath.Client.BattleScene
                     ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId, () =>
                     {
                         var view = views[item.TargetId];
-                        view.SetHealthCapacity(Snapshot.GetUnit(item.TargetId).Stats.MaxHealth, item.MaximumHealth.Value);
+                        view.SetHealthCapacity(PresentationUnit(item.TargetId).Stats.MaxHealth, item.MaximumHealth.Value);
                         if (item.Amount > 0) view.ShowEffectWord(EffectWordLabel("battle.feedback.injury"));
                     });
                     break;
@@ -1076,7 +1208,7 @@ namespace AstralOath.Client.BattleScene
                     break;
                 case BattleFlowEventKind.TurnSkipped:
                     turnHud.SetReadiness(item.SourceId, 0);
-                    displayedActor = Snapshot.GetUnit(item.SourceId);
+                    displayedActor = PresentationUnit(item.SourceId);
                     ShowActorPortrait(displayedActor);
                     SetPlayerControlsVisible(false);
                     skillBanner.Hide();
@@ -1117,7 +1249,7 @@ namespace AstralOath.Client.BattleScene
         {
             var view = views[item.TargetId];
             if (absorbed > 0) view.AbsorbShield(absorbed);
-            view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? Snapshot.GetUnit(item.TargetId).MaximumHealth, true);
+            view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? PresentationUnit(item.TargetId).MaximumHealth, true);
             if (item.Amount > 0 || absorbed > 0) turnHud.PlayReadinessHit(item.TargetId);
             turnHud.ShowPeriodicDamage(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
             if (item.StatusKind.HasValue && (item.Amount > 0 || absorbed > 0))
@@ -1128,7 +1260,7 @@ namespace AstralOath.Client.BattleScene
         private void ScheduleDamage(BattleFlowEvent item, int absorbed)
         {
             var view = views[item.TargetId];
-            var unit = Snapshot.GetUnit(item.TargetId);
+            var unit = PresentationUnit(item.TargetId);
             // The hit clock drives individual reactions, shield consumption and damage numbers.
             // Present the accepted HP loss across the same authored hit sequence.
             var hits = BattleDamageSequence.Build(item.Amount + absorbed, hitTimes, impactSeconds);
@@ -1188,7 +1320,7 @@ namespace AstralOath.Client.BattleScene
         private void ShowHealing(BattleFlowEvent item)
         {
             var view = views[item.TargetId];
-            view.AdjustHealth(item.Amount, item.MaximumHealth ?? Snapshot.GetUnit(item.TargetId).MaximumHealth);
+            view.AdjustHealth(item.Amount, item.MaximumHealth ?? PresentationUnit(item.TargetId).MaximumHealth);
             if (item.Amount > 0)
             {
                 actionFeedback.PresentHealing(item, view.Actor);
@@ -1232,6 +1364,9 @@ namespace AstralOath.Client.BattleScene
         private void RefreshPresentation(bool immediatePortrait=false)
         {
             using var sample = RefreshMarker.Auto();
+            presentationRoster.Reset(Snapshot);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition((Snapshot.Wave?.Index??1)-1);
+            if(waveTransition?.IsRunning!=true)dungeonStage?.SetCombatPhase(!entering&&Snapshot.Outcome==BattleOutcome.InProgress);
+            hud.Require<GameText>("wave").text=Snapshot.Wave==null?"1 / 1":Snapshot.Wave.Index+"/"+Snapshot.Wave.Count;
             UpdateTurnFocus(0f);
             foreach (var state in Snapshot.Units)
             {
@@ -1263,7 +1398,7 @@ namespace AstralOath.Client.BattleScene
                 autoBattle = false;
                 binder.SetAutoEnabled(false);
             }
-            binder.SetAutoInteractable(online == null && !IsPaused && Snapshot.Outcome == BattleOutcome.InProgress);
+            binder.SetAutoInteractable(CanUseAuto && !IsPaused && Snapshot.Outcome == BattleOutcome.InProgress);
             selected = -1;
             for (int slot = 0; slot < skillHolds.Length; ++slot)
             {
@@ -1339,7 +1474,9 @@ namespace AstralOath.Client.BattleScene
 
         private void ShowActorPortrait(BattleUnitSnapshot actor,bool immediate=false)
         {
+            bool nativeMonster=monsterPortrait?.Show(actor.DefinitionId)==true;
             sprites.TryGetValue(actor.DefinitionId + "_su", out var portrait);
+            if(nativeMonster)portrait=null;
             if(immediate)activePortrait.SnapTurn(portrait,actor.InstanceId,PaintDetails);
             else activePortrait.ShowTurn(portrait,actor.InstanceId,PaintDetails);
 
@@ -1427,6 +1564,8 @@ namespace AstralOath.Client.BattleScene
 
         private Sprite SkillIcon(BattleCatalogData.SkillRow skill, SkillVariant variant)
         {
+            var monster=monsterArt?monsterArt.entries.SelectMany(art=>art.skills).FirstOrDefault(row=>row.id==skill.id):null;
+            if(monster!=null)return monster.icon;
             if (skill.target == "passive" && sprites.TryGetValue($"pa_{skill.heroId}_{skill.slot}", out var passive))
                 return passive;
             string path = variant switch
@@ -1550,7 +1689,19 @@ namespace AstralOath.Client.BattleScene
         {
             if(online?.PresentationMode==OnlineBattleMode.Dungeon)
             {
-                if(online.Mode==OnlineBattleMode.Dungeon)BattleOnlineLaunch.NotifyDungeonFinished(Snapshot,Busy||entering);
+                if(online.Mode==OnlineBattleMode.Dungeon)
+                {
+                    if(!dungeonClearPresented && Snapshot.Outcome==BattleOutcome.AllyVictory && !Busy && !entering && waveTransition!=null)
+                    {
+                        dungeonClearPresented=true;waveTransition.BeginClear(()=>{});return;
+                    }
+                    // The authoritative terminal snapshot can precede the last
+                    // attack and CLEAR. Only the completed presentation restores
+                    // travel/result light; CanAct and pause never choose this phase.
+                    if(Snapshot.Outcome!=BattleOutcome.InProgress&&!Busy&&!entering)dungeonStage?.SetCombatPhase(false);
+                    BattleOnlineLaunch.NotifyDungeonFinished(Snapshot,Busy||entering);
+                }
+                else if(Snapshot.Outcome!=BattleOutcome.InProgress&&!Busy&&!entering)dungeonStage?.SetCombatPhase(false);
                 return;
             }
             if(online==null||online.Mode==OnlineBattleMode.ArtifactTrial||Snapshot.Outcome==BattleOutcome.InProgress)return;
@@ -1569,8 +1720,12 @@ namespace AstralOath.Client.BattleScene
 
         public void Dispose()
         {
+            dungeonHudCover?.Dispose();
+            waveHud?.Dispose();
+            monsterPortrait?.Dispose();
+            waveTransition?.Dispose();
+            bossHud?.Dispose();
             if(online?.Mode==OnlineBattleMode.Dungeon)BattleOnlineLaunch.ClearDungeon(Snapshot.BattleId);
-            if(dungeonInputGate)UnityEngine.Object.Destroy(dungeonInputGate);
             RestoreMockResultHud();
             CloseInspection();
             inspection?.Dispose();
@@ -1624,6 +1779,7 @@ namespace AstralOath.Client.BattleScene
             private bool warnedAnchor, deathStarted;
             private Bounds defeatTargetBounds;
             private bool shown = true;
+            private bool bossMarkerHidden;
             private long presentedHealth;
             private long presentedShield;
             private int maximumHealth;
@@ -1727,6 +1883,7 @@ namespace AstralOath.Client.BattleScene
             public bool IsDying => death?.IsRunning == true;
             public bool DeathStarted => deathStarted;
             public bool BlocksNextAction => deathStarted && !death.BodyComplete;
+            internal void SetBossMarkerHidden(bool value)=>bossMarkerHidden=value;
 
             private Vector3 StatusAnchor()
             {
@@ -1758,7 +1915,7 @@ namespace AstralOath.Client.BattleScene
                 // Source layouts own body masking. Read the current skeleton, never last-frame
                 // Renderer.isVisible or the presence of auxiliary particles/shadows.
                 bool keepMarker = deathStarted ? death.StatusOpacity > 0f : shown;
-                bool visible = keepMarker && BattlePreviewActor.IsBodyVisible(body);
+                bool visible = keepMarker && !bossMarkerHidden && BattlePreviewActor.IsBodyVisible(body);
                 if (marker.activeSelf != visible) marker.SetActive(visible);
             }
             public void TickVisual(float delta)
@@ -1913,6 +2070,8 @@ namespace AstralOath.Client.BattleScene
                 maximumHealth = maximum;
                 status.UpdateHealth(health, maximum, false);
             }
+
+            public void CopyPresentedStatuses(List<BattleStatusSnapshot> target)=>statusIcons.CopyPresentedTo(target);
 
             public void RefreshStatuses(BattleUnitSnapshot state)
             {

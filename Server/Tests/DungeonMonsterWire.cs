@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using AstralOath.Server.Dungeons;
 using AstralOath.Shared.Battle;
 using Xunit;
 
@@ -86,12 +88,47 @@ public sealed class DungeonMonsterWire
     [InlineData("id")] [InlineData("name")] [InlineData("form")] [InlineData("art")] [InlineData("skill")]
     public void UnsupportedMonsterIdentitiesAreRejected(string invalid)
     {
-        var definition = Definition(id: invalid == "id" ? "fake.monster" : "preview.slime",
-            name: invalid == "name" ? "fake.name" : "battle.preview.slime",
-            form: invalid == "form" ? "fake" : "preview", art: invalid == "art" ? "fake" : "slime",
-            skill: invalid == "skill" ? "c1001.s1" : BattlePreviewFactory.SlimeSkillId);
-        Assert.Throws<ArgumentException>(() => BattlePresentationWire.Monster("invalid", definition, 17, null,
-            new BattleSlot(BattleSide.Enemy, 1), new BattleStats(1, 100, 1, 10), 100, 0, [], [], 0, 0));
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.DungeonEnemies")!;
+        var source = JsonNode.Parse(stream)!.AsObject();
+        var battle = new DungeonBattle();
+        Assert.NotEmpty(battle.ParseEnemies(source.ToJsonString()));
+        var definition = source["definitions"]![0]!;
+        if (invalid == "skill") definition["skillIds"]![0] = "c1001.s1";
+        else definition[invalid switch { "id" => "definitionId", "name" => "nameKey", "form" => "formId", _ => "presentationId" }] = "fake.monster";
+        // Admission owns the selected catalog. The generic presentation bridge
+        // must not reintroduce a preview.slime-only execution whitelist.
+        Assert.Throws<InvalidDataException>(() => battle.ParseEnemies(source.ToJsonString()));
+    }
+
+    [Fact]
+    public void PresentationHydrationPreservesAnAlreadyFrozenDefinitionWithoutAnEmbeddedWhitelist()
+    {
+        var definition = Definition("archived.monster", "archived.name", "archived.form", "archived.art", "archived.skill");
+        var snapshot = BattlePresentationWire.Monster("archive-unit", definition, 17, MonsterRank.Elite,
+            new BattleSlot(BattleSide.Enemy, 1), new BattleStats(1, 100, 1, 10), 79, 3210, [], [], 0, 0);
+        Assert.Equal(definition.Id, snapshot.DefinitionId);
+        Assert.Equal(definition.NameKey, snapshot.NameKey);
+        Assert.Equal(definition.InitialForm.Id, snapshot.Form.Id);
+        Assert.Equal(definition.InitialForm.PresentationId, snapshot.Form.PresentationId);
+        Assert.Equal(definition.InitialForm.SkillIds, snapshot.Form.SkillIds);
+        Assert.Equal(MonsterRank.Elite, snapshot.MonsterRank);
+        Assert.Equal(79, snapshot.CurrentHealth);
+        Assert.Equal(3210, snapshot.ReadinessBp);
+        var row = JsonSerializer.SerializeToElement(snapshot, Json);
+        Assert.Equal(JsonValueKind.Null, row.GetProperty("resource").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("definition")] [InlineData("instance")] [InlineData("level")] [InlineData("rank")]
+    [InlineData("slot")] [InlineData("stats")] [InlineData("cooldowns")] [InlineData("statuses")]
+    public void PresentationHydrationStillRejectsMalformedState(string invalid)
+    {
+        Assert.ThrowsAny<ArgumentException>(() => BattlePresentationWire.Monster(invalid == "instance" ? "" : "invalid",
+            invalid == "definition" ? null! : Definition(), invalid == "level" ? 0 : 17,
+            invalid == "rank" ? (MonsterRank)99 : MonsterRank.Normal,
+            new BattleSlot(BattleSide.Enemy, invalid == "slot" ? 0 : 1),
+            invalid == "stats" ? null! : new BattleStats(1, 100, 1, 10), 100, 0,
+            invalid == "cooldowns" ? null! : [], invalid == "statuses" ? null! : [], 0, 0));
     }
 
     [Fact]

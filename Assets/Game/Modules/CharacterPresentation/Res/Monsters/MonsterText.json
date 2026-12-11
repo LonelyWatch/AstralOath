@@ -1,0 +1,850 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "messages": [
+    {
+      "key": "chrn_skeleton_d_c",
+      "zhCn": "阴影骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_d_c_mon",
+      "zhCn": "阴影骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_d_n_mon1",
+      "zhCn": "阴影骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_f_e",
+      "zhCn": "红血骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_i_c",
+      "zhCn": "生铁骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_i_e",
+      "zhCn": "生铁骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_w_c",
+      "zhCn": "污泥骸骨士兵"
+    },
+    {
+      "key": "chrn_skeleton_w_n",
+      "zhCn": "污泥骸骨士兵"
+    },
+    {
+      "key": "chrn_spirit_d_b_mon1",
+      "zhCn": "暗之雷切尔"
+    },
+    {
+      "key": "chrn_undeadcd_d_n_mon1",
+      "zhCn": "阴影骸骨术士"
+    },
+    {
+      "key": "chrn_undeadcd_i_e",
+      "zhCn": "生铁骸骨术士"
+    },
+    {
+      "key": "chrn_undeadcd_w_n",
+      "zhCn": "污泥骸骨术士"
+    },
+    {
+      "key": "m0131_2line",
+      "zhCn": "仍留恋战场的\n亡者灵魂"
+    },
+    {
+      "key": "m0131_de_story",
+      "zhCn": "在战场上惨死的士兵。据说他们为了让对手尝到自己经历过的痛苦，至今仍在不停战斗。"
+    },
+    {
+      "key": "m0132_2line",
+      "zhCn": "在冰冷记忆中\n颤抖的行刑者"
+    },
+    {
+      "key": "m0132_de_story",
+      "zhCn": "在战场上惨死的士兵。据说他们试图将自己经历过的恐惧散布到世界各地。"
+    },
+    {
+      "key": "m0133_2line",
+      "zhCn": "因毁灭冲动\n颤抖的士兵"
+    },
+    {
+      "key": "m0133_de_story",
+      "zhCn": "在战场上惨死的士兵。只剩下对战斗的执念，直到将对手彻底毁灭才会停止攻击。"
+    },
+    {
+      "key": "m0135_2line",
+      "zhCn": "因欲望误入歧途的\n流浪灵魂"
+    },
+    {
+      "key": "m0135_de_story",
+      "zhCn": "在战场上惨死的士兵。有学者认为，它们是为追求他人的灵魂而四处游荡的圣职者或魔导师变异而成。"
+    },
+    {
+      "key": "m0282_2line",
+      "zhCn": "不再哭喊的\n骸骨骑士"
+    },
+    {
+      "key": "m0282_de_story",
+      "zhCn": "身心都已腐败的魔术师。身体在反复冻结与融化中腐烂，仍拖着残躯行走。"
+    },
+    {
+      "key": "m0283_2line",
+      "zhCn": "不断腐败的\n骸骨骑士"
+    },
+    {
+      "key": "m0283_de_story",
+      "zhCn": "身心都已腐败的魔术师。据说腐败的骑士受魔族诱骗，成了永远为魔神服役的劳役者。"
+    },
+    {
+      "key": "m0285_2line",
+      "zhCn": "不再哀悼的\n骸骨骑士"
+    },
+    {
+      "key": "m0285_de_story",
+      "zhCn": "身心都已腐败的魔术师。据说它们曾是祭司，尝试黑魔法失败后成为凯隆的仆从，时刻被恐惧折磨。"
+    },
+    {
+      "key": "m9185_2line",
+      "zhCn": "带来无尽痛苦的\n暗之守护者"
+    },
+    {
+      "key": "m9185_de_story",
+      "zhCn": "生活在阴影中的高位精灵。为了惩罚已经遗忘自己的人们，徘徊在噩梦之中。"
+    },
+    {
+      "key": "monster.immune.1406.description",
+      "zhCn": "免疫死亡宣告。"
+    },
+    {
+      "key": "monster.immune.1406.name",
+      "zhCn": "死亡宣告"
+    },
+    {
+      "key": "monster.immune.205.description",
+      "zhCn": "免疫眩晕。"
+    },
+    {
+      "key": "monster.immune.205.name",
+      "zhCn": "眩晕"
+    },
+    {
+      "key": "monster.immune.243.description",
+      "zhCn": "免疫恐惧。"
+    },
+    {
+      "key": "monster.immune.243.name",
+      "zhCn": "恐惧"
+    },
+    {
+      "key": "monster.status.202.description",
+      "zhCn": "攻击力降低50%。"
+    },
+    {
+      "key": "monster.status.202.name",
+      "zhCn": "攻击力降低"
+    },
+    {
+      "key": "monster.status.203.description",
+      "zhCn": "防御力降低70%。"
+    },
+    {
+      "key": "monster.status.203.name",
+      "zhCn": "防御力降低"
+    },
+    {
+      "key": "monster.status.204.description",
+      "zhCn": "速度降低30%。"
+    },
+    {
+      "key": "monster.status.204.name",
+      "zhCn": "速度降低"
+    },
+    {
+      "key": "monster.status.205.description",
+      "zhCn": "在持续回合内无法行动。"
+    },
+    {
+      "key": "monster.status.205.name",
+      "zhCn": "晕眩"
+    },
+    {
+      "key": "monster.status.208.description",
+      "zhCn": "命中降低50%。"
+    },
+    {
+      "key": "monster.status.208.name",
+      "zhCn": "命中降低"
+    },
+    {
+      "key": "ms_skel_d_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在1回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_d_1_sknm",
+      "zhCn": "斩击"
+    },
+    {
+      "key": "ms_skel_d_2_de",
+      "zhCn": "攻击单体敌人，在2回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_d_2_sknm",
+      "zhCn": "亡者一击"
+    },
+    {
+      "key": "ms_skel_d_daily_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在1回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_d_daily_1_sknm",
+      "zhCn": "斩击"
+    },
+    {
+      "key": "ms_skel_d_daily_2_de",
+      "zhCn": "攻击单体敌人，在2回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_d_daily_2_sknm",
+      "zhCn": "亡者一击"
+    },
+    {
+      "key": "ms_skel_f_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在1回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_f_1_sknm",
+      "zhCn": "斩击"
+    },
+    {
+      "key": "ms_skel_f_2_de",
+      "zhCn": "攻击单体敌人，在1回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_f_2_sknm",
+      "zhCn": "亡者一击"
+    },
+    {
+      "key": "ms_skel_i_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在1回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_i_1_sknm",
+      "zhCn": "斩击"
+    },
+    {
+      "key": "ms_skel_i_2_de",
+      "zhCn": "攻击单体敌人，使其速攻值降低30%。"
+    },
+    {
+      "key": "ms_skel_i_2_sknm",
+      "zhCn": "亡者一击"
+    },
+    {
+      "key": "ms_skel_w_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在1回合内造成防御力降低。"
+    },
+    {
+      "key": "ms_skel_w_1_sknm",
+      "zhCn": "斩击"
+    },
+    {
+      "key": "ms_skel_w_2_de",
+      "zhCn": "攻击单体敌人，在2回合内造成速度降低。"
+    },
+    {
+      "key": "ms_skel_w_2_sknm",
+      "zhCn": "亡者一击"
+    },
+    {
+      "key": "ms_undead_c_d_daily_1_de",
+      "zhCn": "攻击单体敌人，以25%的概率在2回合内造成命中降低。"
+    },
+    {
+      "key": "ms_undead_c_d_daily_1_sknm",
+      "zhCn": "烛台殴打"
+    },
+    {
+      "key": "ms_undead_c_d_daily_2_de",
+      "zhCn": "以50%的概率在2回合内使全体敌人命中降低，并将1名无法战斗的友军转化为【阴影骸骨士兵】召唤。战斗开始时，该技能的冷却时间为0。"
+    },
+    {
+      "key": "ms_undead_c_d_daily_2_sknm",
+      "zhCn": "亡者之光"
+    },
+    {
+      "key": "ms_undead_c_d_daily_3_de",
+      "zhCn": "攻击单体敌人，在1回合内造成眩晕。"
+    },
+    {
+      "key": "ms_undead_c_d_daily_3_sknm",
+      "zhCn": "亡者一击"
+    },
+    {
+      "key": "ms_undead_c_i_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在2回合内造成命中降低。"
+    },
+    {
+      "key": "ms_undead_c_i_1_sknm",
+      "zhCn": "烛台打击"
+    },
+    {
+      "key": "ms_undead_c_i_2_de",
+      "zhCn": "攻击全体敌人，以50%的概率在2回合内造成攻击力降低，并召唤至多1只【生铁骸骨士兵】。"
+    },
+    {
+      "key": "ms_undead_c_i_2_sknm",
+      "zhCn": "亡者之光"
+    },
+    {
+      "key": "ms_undead_c_w_1_de",
+      "zhCn": "攻击单体敌人，以50%的概率在2回合内造成命中降低。"
+    },
+    {
+      "key": "ms_undead_c_w_1_sknm",
+      "zhCn": "烛台殴打"
+    },
+    {
+      "key": "ms_undead_c_w_2_de",
+      "zhCn": "攻击全体敌人，使其速攻值降低50%，并召唤至多1只【污泥骸骨士兵】。"
+    },
+    {
+      "key": "ms_undead_c_w_2_sknm",
+      "zhCn": "亡者之光"
+    },
+    {
+      "key": "sk_m9055_1_1_de",
+      "zhCn": "攻击单体敌人。"
+    },
+    {
+      "key": "sk_m9055_1_1_sknm",
+      "zhCn": "死神斩击"
+    },
+    {
+      "key": "sk_m9055_2_1_de",
+      "zhCn": "攻击全体敌人，并召唤至多2只【阴影骸骨士兵】。战斗开始时，该技能的冷却时间为0。"
+    },
+    {
+      "key": "sk_m9055_2_1_sknm",
+      "zhCn": "死亡恐惧"
+    },
+    {
+      "key": "sk_m9055_3_de",
+      "zhCn": "回合开始时，攻击力提升。此效果会叠加。"
+    },
+    {
+      "key": "sk_m9055_3_sknm",
+      "zhCn": "魔力强化"
+    }
+  ],
+  "sources": [
+    {
+      "key": "chrn_spirit_d_b_mon1",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_spirit_d_b_mon1",
+      "text": "闇のラヘル",
+      "displayOrigin": "video-09:50-and-project-translation"
+    },
+    {
+      "key": "chrn_skeleton_d_n_mon1",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_d_n_mon1",
+      "text": "暗影の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_d_c_mon",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_d_c_mon",
+      "text": "暗影の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_d_c",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_d_c",
+      "text": "暗影の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_undeadcd_d_n_mon1",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_undeadcd_d_n_mon1",
+      "text": "暗影の髑髏術士",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_f_e",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_f_e",
+      "text": "紅血の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_i_e",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_i_e",
+      "text": "錻力の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_i_c",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_i_c",
+      "text": "錻力の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_w_n",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_w_n",
+      "text": "汚泥の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_skeleton_w_c",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_skeleton_w_c",
+      "text": "汚泥の髑髏兵",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_undeadcd_i_e",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_undeadcd_i_e",
+      "text": "錻力の髑髏術士",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "chrn_undeadcd_w_n",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#chrn_undeadcd_w_n",
+      "text": "汚泥の髑髏術士",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m9185_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m9185_2line",
+      "text": "終わりなき苦痛を与える\\n闇の守護者",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m9185_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m9185_de_story",
+      "text": "影の中を生きる高位精霊。自分を忘れてしまった人々を罰を下すために、悪夢の中をさまよっている。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0135_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0135_2line",
+      "text": "欲望に道を踏み外した\\nさまよう魂",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0135_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0135_de_story",
+      "text": "戦場で残酷な死を迎えた兵士。他人の魂を欲して世界をさまよった聖職者や魔導士が、ダストウォーカーへと変異したものだと主張する学者もいる。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0285_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0285_2line",
+      "text": "哀悼できなくなった\\n骨の騎士",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0285_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0285_de_story",
+      "text": "身も心も腐敗してしまった魔術師。司祭だった者たちが黒魔法を試し、失敗してカイロンのしもべになったという。いつも恐怖に怯えている。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0131_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0131_2line",
+      "text": "戦場への未練を持つ\\n死者の魂",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0131_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0131_de_story",
+      "text": "戦場で残酷な死を迎えた兵士。相手に自分が経験した苦痛を味わわせるために戦い続けていると伝えられている。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0132_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0132_2line",
+      "text": "凍りつく記憶に\\n震える処刑者",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0132_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0132_de_story",
+      "text": "戦場で残酷な死を迎えた兵士。自分が経験した恐怖を、世界に広めようとしていると伝えられる。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0133_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0133_2line",
+      "text": "破壊の衝動に\\n震える兵卒",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0133_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0133_de_story",
+      "text": "戦場で残酷な死を迎えた兵士。戦いへの執念だけが残った哀れな存在で、相手が完全に壊れるまで攻撃を止めないことで知られている。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0282_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0282_2line",
+      "text": "泣き叫ぶことのない\\n骨の騎士",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0282_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0282_de_story",
+      "text": "身も心も腐敗してしまった魔術師。凍って溶けることを繰り返し、腐っていった肉体を引きずり歩く。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0283_2line",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0283_2line",
+      "text": "腐敗していく\\n骨の騎士",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "m0283_de_story",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#m0283_de_story",
+      "text": "身も心も腐敗してしまった魔術師。腐敗した騎士が、魔族の誘いに騙されて永遠に魔神に奉仕する労役者になったという。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "sk_m9055_1_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#sk_m9055_1_1_sknm",
+      "text": "死神の斬撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "sk_m9055_1_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#sk_m9055_1_1_de",
+      "text": "敵単体に攻撃する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "sk_m9055_2_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#sk_m9055_2_1_sknm",
+      "text": "死の恐怖",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "sk_m9055_2_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#sk_m9055_2_1_de",
+      "text": "敵全体に攻撃し、最大2体の【暗影の髑髏兵】を召喚する。バトル開始時、本スキルのスキルターンが0になる。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "sk_m9055_3_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#sk_m9055_3_sknm",
+      "text": "魔力強化",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "sk_m9055_3_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#sk_m9055_3_de",
+      "text": "ターン開始時、攻撃力がUPする。この効果は累積する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_daily_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_daily_1_sknm",
+      "text": "斬撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_daily_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_daily_1_de",
+      "text": "敵単体に攻撃し、50%の確率で<#FFFFFF>防御力DOWN</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_daily_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_daily_2_sknm",
+      "text": "亡者の一撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_daily_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_daily_2_de",
+      "text": "敵単体に攻撃し、<#FFFFFF>防御力DOWN</>を2ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_1_sknm",
+      "text": "斬撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_1_de",
+      "text": "敵単体を攻撃し、50%の確率で<#FFFFFF>防御力DOWN</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_2_sknm",
+      "text": "亡者の一撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_d_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_d_2_de",
+      "text": "敵単体に攻撃し、<#FFFFFF>防御力DOWN</>を2ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_d_daily_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_d_daily_1_sknm",
+      "text": "蝋燭殴打",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_d_daily_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_d_daily_1_de",
+      "text": "敵単体を攻撃し、25%の確率で<#FFFFFF>命中率DOWN</>を2ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_d_daily_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_d_daily_2_sknm",
+      "text": "亡者の光",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_d_daily_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_d_daily_2_de",
+      "text": "敵全体に50%の確率で<#FFFFFF>命中率DOWN</>を2ターンの間付与する。気絶している味方単体を【暗影の髑髏兵】にして召喚する。バトル開始時、本スキルのスキルターンが0になる。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_d_daily_3_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_d_daily_3_sknm",
+      "text": "亡者の一撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_d_daily_3_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_d_daily_3_de",
+      "text": "敵単体に攻撃し、<#FFFFFF>スタン</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_f_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_f_1_sknm",
+      "text": "斬撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_f_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_f_1_de",
+      "text": "敵単体を攻撃し、50%の確率で<#FFFFFF>防御力DOWN</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_f_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_f_2_sknm",
+      "text": "亡者の一撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_f_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_f_2_de",
+      "text": "敵単体を攻撃し、<#FFFFFF>防御力DOWN</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_i_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_i_1_sknm",
+      "text": "斬撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_i_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_i_1_de",
+      "text": "敵単体を攻撃し、50%の確率で<#FFFFFF>防御力DOWN</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_i_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_i_2_sknm",
+      "text": "亡者の一撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_i_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_i_2_de",
+      "text": "敵単体を攻撃し、アクションゲージを30%DOWNさせる。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_w_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_w_1_sknm",
+      "text": "斬撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_w_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_w_1_de",
+      "text": "敵単体を攻撃し、50%の確率で<#FFFFFF>防御力DOWN</>を1ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_w_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_w_2_sknm",
+      "text": "亡者の一撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_skel_w_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_skel_w_2_de",
+      "text": "敵単体を攻撃し、<#FFFFFF>スピードDOWN</>を2ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_i_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_i_1_sknm",
+      "text": "蝋燭打撃",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_i_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_i_1_de",
+      "text": "敵単体を攻撃し、50%の確率で<#FFFFFF>命中率DOWN</>を2ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_i_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_i_2_sknm",
+      "text": "亡者の光",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_i_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_i_2_de",
+      "text": "敵全体を攻撃し、50%の確率で<#FFFFFF>攻撃力DOWN</>を2ターンの間付与し、【錻力の髑髏兵】を最大1体召喚する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_w_1_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_w_1_sknm",
+      "text": "蝋燭殴打",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_w_1_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_w_1_de",
+      "text": "敵単体を攻撃し、50%の確率で<#FFFFFF>命中率DOWN</>を2ターンの間付与する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_w_2_sknm",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_w_2_sknm",
+      "text": "亡者の光",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "ms_undead_c_w_2_de",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#ms_undead_c_w_2_de",
+      "text": "敵全体を攻撃し、アクションゲージを50%DOWNさせ、【汚泥の髑髏兵】を最大1体召喚する。",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "monster.immune.205.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_stun_skeffnm",
+      "text": "スタン",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "monster.immune.205.description",
+      "sourceId": "SevenEpicRaw/db/skill_immune_group.db#g_boss_general1_1406",
+      "text": "205,243,1406",
+      "displayOrigin": "project-rule-summary"
+    },
+    {
+      "key": "monster.immune.243.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_fear_skeffnm",
+      "text": "恐怖",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "monster.immune.243.description",
+      "sourceId": "SevenEpicRaw/db/skill_immune_group.db#g_boss_general1_1406",
+      "text": "205,243,1406",
+      "displayOrigin": "project-rule-summary"
+    },
+    {
+      "key": "monster.immune.1406.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#1406_csnm",
+      "text": "死の宣告",
+      "displayOrigin": "project-translation"
+    },
+    {
+      "key": "monster.immune.1406.description",
+      "sourceId": "SevenEpicRaw/db/skill_immune_group.db#g_boss_general1_1406",
+      "text": "205,243,1406",
+      "displayOrigin": "project-rule-summary"
+    },
+    {
+      "key": "monster.status.202.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_att_dn_skeffnm",
+      "text": "攻撃力DOWN",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.202.description",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_att_dn_de",
+      "text": "攻撃力が50%DOWNする。",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.203.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_def_dn_skeffnm",
+      "text": "防御力DOWN",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.203.description",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_def_dn_de",
+      "text": "防御力が70%DOWNする。",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.204.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_speed_dn_skeffnm",
+      "text": "スピードDOWN",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.204.description",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_speed_dn_de",
+      "text": "スピードが30%DOWNする。",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.205.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_stun_skeffnm",
+      "text": "スタン",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.205.description",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_stun_de",
+      "text": "効果が持続している間は行動できない。",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.208.name",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_blind_skeffnm",
+      "text": "命中率DOWN",
+      "displayOrigin": "project-localization-reused-status-text"
+    },
+    {
+      "key": "monster.status.208.description",
+      "sourceId": "SevenEpicRaw/text/ja/text.db#stic_blind_de",
+      "text": "攻撃の命中率が50%DOWNする。",
+      "displayOrigin": "project-localization-reused-status-text"
+    }
+  ],
+  "sourceSha256": "1e8c3d71bf6dae8e07c97602b9a83a768a350078a4a088be0c37b78c4c7aecc3",
+  "translationProvenance": "Project translations of the selected original Japanese text. The dark boss name is also visible in the supplied video at 09:50; this file is not an original ZHS database export."
+}

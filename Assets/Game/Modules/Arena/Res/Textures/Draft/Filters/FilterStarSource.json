@@ -1,7 +1,7 @@
 {
   "source": "SevenEpicRaw/profile/shape/custom_shape_star_s.png",
   "sourceSha256": "8da314afe0817cfbaf9382a1f0a313ce8830e0b0dafa3453276eaeff670526fd",
-  "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterWhiteStar.png",
+  "target": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterWhiteStar.png",
   "targetSha256": "8da314afe0817cfbaf9382a1f0a313ce8830e0b0dafa3453276eaeff670526fd",
   "metaSha256": "4f422eb4a0435e8d45d29a3a8712b4b35ecaceb3c2392748d4f9c1670dc259a3",
   "usage": "Original white profile star reused as a grade-filter image; the video does not prove this exact underlying source identity. Hero gold and awakened stars unchanged."

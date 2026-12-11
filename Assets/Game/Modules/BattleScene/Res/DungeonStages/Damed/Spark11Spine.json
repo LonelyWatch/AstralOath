@@ -1,0 +1,116 @@
+{
+  "skeleton": {
+    "hash": "LZ2Gro6YA3Ik37B/GCNqyw5i7DI",
+    "spine": "2.1.27",
+    "width": 0.0,
+    "height": 0.0
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "pivot",
+      "parent": "root",
+      "x": 438.8699951171875,
+      "y": -571.1699829101562,
+      "scaleX": 2.0250000953674316,
+      "scaleY": 2.0250000953674316
+    },
+    {
+      "name": "bone",
+      "parent": "pivot"
+    }
+  ],
+  "slots": [
+    {
+      "name": "png/spark1",
+      "bone": "bone",
+      "attachment": "png/spark1",
+      "additive": true
+    }
+  ],
+  "skins": {
+    "default": {
+      "png/spark1": {
+        "png/spark1": {
+          "name": "png/spark1",
+          "path": "png/spark1",
+          "scaleX": 1,
+          "scaleY": 1,
+          "color": "FFFFFFFF",
+          "width": 179,
+          "height": 179
+        }
+      }
+    }
+  },
+  "animations": {
+    "animation": {
+      "slots": {
+        "png/spark1": {
+          "attachment": [
+            {
+              "time": 0.0,
+              "name": "png/spark1"
+            }
+          ],
+          "color": [
+            {
+              "time": 0.0,
+              "color": "FFFFFF00"
+            },
+            {
+              "time": 0.16660000383853912,
+              "color": "FFFFFFFF"
+            },
+            {
+              "time": 1.333299994468689,
+              "color": "FFFFFF00"
+            }
+          ]
+        }
+      },
+      "bones": {
+        "bone": {
+          "rotate": [
+            {
+              "time": 0.0,
+              "angle": 0.0
+            },
+            {
+              "time": 1.333299994468689,
+              "angle": 12.239999771118164
+            }
+          ],
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 1.333299994468689,
+              "x": 403.3699951171875,
+              "y": 238.7899932861328
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 1.0,
+              "y": 1.0
+            }
+          ]
+        },
+        "pivot": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": -438.8699951171875,
+              "y": 571.1699829101562
+            }
+          ]
+        }
+      }
+    }
+  }
+}

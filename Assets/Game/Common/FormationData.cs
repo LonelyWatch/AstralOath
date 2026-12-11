@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.Common
+{
+    public sealed class FormationHero
+    {
+        public string instanceId, templateId, name, elementId, classId;
+        public string[] activeSets=Array.Empty<string>(), filterEffects=Array.Empty<string>();
+        public int level, stars, awakenings, combatPower;
+        public Sprite portrait, role, element, levelBackground;
+    }
+
+    public sealed class FormationSquad
+    {
+        public int number;
+        public string name;
+        public string[] heroInstanceIds=new string[4];
+    }
+
+    public sealed class FormationSquads
+    {
+        public int selectedSquad, maximumSquads;
+        public FormationSquad[] squads=Array.Empty<FormationSquad>();
+    }
+
+    public sealed class FormationRendering
+    {
+        public Action<string[]> ShowTeam;
+        public Action<int,bool> PlayPosition;
+        public Action<int> ClearPosition;
+    }
+
+    public sealed class FormationFilter
+    {
+        public Func<IEnumerable<FormationHero>,IEnumerable<FormationHero>> Apply=rows=>rows;
+        public Func<bool> Compact=()=>false;
+    }
+
+    public sealed class FormationCopy
+    {
+        public string defaultSquad, duplicateHero, saveRetry, squadFull, renameRules, invalidSquadName, search;
+    }
+
+    public sealed class TeamFormationOptions
+    {
+        public FormationCopy Copy;
+        public FormationRendering Rendering;
+        public Func<FormationSquad,CancellationToken,Task> SaveSquad;
+        public Func<int,CancellationToken,Task> SelectSquad;
+        public Func<CancellationToken,Task<FormationSquads>> AddSquad;
+        public bool CanRename;
+        public Func<FormationHero,CancellationToken,Task> InspectHero;
+        public Func<string[],CancellationToken,Task> Start;
+        public Func<bool> CanStart;
+        public Func<Task> Back;
+        public GameButton BackButton;
+        public Func<FormationHero,Image,BindingScope,Task> BindPortrait;
+        public Func<BindingMap,WindowCoordinator,BindingScope,Action,FormationFilter> BindFilter;
+        public Func<GameObject,bool,Task<bool>> FadePanel;
+        public Action<RectTransform> PositionPen;
+        public Action<Func<Task>> RenameBackChanged;
+        public Func<bool> IsRosterVisible;
+        public Action RevealRoster;
+        public bool ShowHealthBars;
+        public Func<string[],Task> ShowEffects;
+    }
+}

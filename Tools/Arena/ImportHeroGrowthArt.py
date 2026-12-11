@@ -140,10 +140,11 @@ if __name__ == "__main__":
         write(manifest_file,(json.dumps(manifest,indent=2)+"\n").encode(),check)
         sys.exit(0)
     UNCOMPRESSED_UI.update(SPRITES)
+    UNCOMPRESSED_UI.add("HeroDediType2")
     sources = potion_background_sources(check) + growth_backdrop_sources(check)
     for stem in SPRITES:
-        path = DEST / (stem + ".png")
-        source = "img/" + path.name
+        path = (REPO / "Assets/Game/Common/Res/Textures/Formation/Controls/HeroDediType2.png") if stem == "hero_dedi_type2" else DEST / (stem + ".png")
+        source = "img/" + stem + ".png"
         data = read_source(ROOT, source)
         write(path, data, check)
         metadata(path, check, texture_importer(path, sprite=True))

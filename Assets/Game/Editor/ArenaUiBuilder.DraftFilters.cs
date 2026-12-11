@@ -21,7 +21,7 @@ namespace AstralOath.Editor
         private const string FilterCatalogPath = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
         private static readonly Color FilterMuted = new Color32(126, 149, 166, 255);
         private static Sprite FilterSprite(string name) => DraftSprite("Filters/" + name);
-        private const string RosterFilterPath = Arena + "Res/Prefab/HeroRosterFilter.prefab";
+        private const string RosterFilterPath = Common + "Prefab/HeroRosterFilter.prefab";
 
         private static BindingMap NestedRosterFilter(RectTransform parent, bool formation, bool inlineAbility=false)
         {

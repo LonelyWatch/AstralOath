@@ -1,0 +1,132 @@
+
+spirit_fire_skeff_sk3_lizardeff.sct
+size: 502,720
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_1
+  rotate: true
+  xy: 2, 298
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 271, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: true
+  xy: 148, 298
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+fire_blast1_01
+  rotate: false
+  xy: 431, 359
+  size: 48, 40
+  orig: 48, 40
+  offset: 0, 0
+  index: -1
+fire_blast1_02
+  rotate: false
+  xy: 409, 559
+  size: 46, 44
+  orig: 46, 44
+  offset: 0, 0
+  index: -1
+fire_blast1_04
+  rotate: true
+  xy: 409, 469
+  size: 88, 87
+  orig: 88, 87
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 260, 298
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: false
+  xy: 2, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 579
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: false
+  xy: 124, 593
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: true
+  xy: 423, 2
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 252, 608
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+spirit/firespirit2_1
+  rotate: false
+  xy: 423, 123
+  size: 74, 106
+  orig: 74, 106
+  offset: 0, 0
+  index: -1
+spirit/firespirit2_2
+  rotate: false
+  xy: 372, 608
+  size: 118, 105
+  orig: 118, 105
+  offset: 0, 0
+  index: -1
+spirit/firespirit2_3
+  rotate: true
+  xy: 260, 469
+  size: 137, 147
+  orig: 137, 147
+  offset: 0, 0
+  index: -1
+spirit/firespirit2_4
+  rotate: false
+  xy: 431, 274
+  size: 50, 83
+  orig: 50, 83
+  offset: 0, 0
+  index: -1
+spirit/firespirit2_5
+  rotate: true
+  xy: 423, 231
+  size: 41, 71
+  orig: 41, 71
+  offset: 0, 0
+  index: -1
+spirit/firespirit2_6
+  rotate: true
+  xy: 124, 579
+  size: 12, 17
+  orig: 12, 17
+  offset: 0, 0
+  index: -1

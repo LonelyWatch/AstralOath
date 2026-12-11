@@ -113,7 +113,10 @@ namespace AstralOath.Editor
             // UnloadPrefabContents invalid even after detaching it again.
             if (frame.gameObject.scene != root.gameObject.scene)
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(frame.gameObject, root.gameObject.scene);
-            frame.gameObject.hideFlags = HideFlags.HideAndDontSave; frame.sizeDelta = new Vector2(1920, 1080);
+            // The caller's ExecuteAlways layout components must remain in their real scene.
+            // DontSaveInEditor temporarily removes this hierarchy from that scene when a
+            // layout component is re-enabled. The frame is destroyed in finally below.
+            frame.gameObject.hideFlags = HideFlags.HideInHierarchy; frame.sizeDelta = new Vector2(1920, 1080);
             var parent = root.parent; int sibling = root.GetSiblingIndex();
             var min = root.anchorMin; var max = root.anchorMax; var size = root.sizeDelta; var pivot = root.pivot;
             var position = root.anchoredPosition3D; var scale = root.localScale; var rotation = root.localRotation;

@@ -1,0 +1,139 @@
+
+spirit_fire_skeff_sk3_self.sct
+size: 500,791
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_1
+  rotate: false
+  xy: 2, 271
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 298, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: true
+  xy: 283, 275
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+fire_blast1_01
+  rotate: false
+  xy: 450, 240
+  size: 48, 40
+  orig: 48, 40
+  offset: 0, 0
+  index: -1
+fire_blast1_02
+  rotate: false
+  xy: 450, 194
+  size: 46, 44
+  orig: 46, 44
+  offset: 0, 0
+  index: -1
+fire_blast1_03
+  rotate: true
+  xy: 450, 2
+  size: 129, 35
+  orig: 129, 35
+  offset: 0, 0
+  index: -1
+fire_blast1_04
+  rotate: true
+  xy: 276, 698
+  size: 88, 87
+  orig: 88, 87
+  offset: 0, 0
+  index: -1
+flame_s_1
+  rotate: true
+  xy: 390, 602
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: true
+  xy: 2, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 156, 558
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: true
+  xy: 278, 570
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 365, 705
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 156, 679
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+spirit/firespirit_1
+  rotate: true
+  xy: 450, 133
+  size: 59, 47
+  orig: 59, 47
+  offset: 0, 0
+  index: -1
+spirit/firespirit_2
+  rotate: false
+  xy: 2, 417
+  size: 152, 145
+  orig: 152, 145
+  offset: 0, 0
+  index: -1
+spirit/firespirit_3
+  rotate: false
+  xy: 2, 570
+  size: 152, 210
+  orig: 152, 210
+  offset: 0, 0
+  index: -1
+spirit/firespirit_4
+  rotate: true
+  xy: 156, 417
+  size: 139, 111
+  orig: 139, 111
+  offset: 0, 0
+  index: -1
+spirit/firespirit_5
+  rotate: false
+  xy: 395, 282
+  size: 91, 176
+  orig: 91, 176
+  offset: 0, 0
+  index: -1
+spirit/firespirit_6
+  rotate: false
+  xy: 395, 460
+  size: 84, 140
+  orig: 84, 140
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,160 @@
+
+spirit_fire_skeff_sk1_self.sct
+size: 500,961
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+axe_fire2
+  rotate: true
+  xy: 2, 298
+  size: 274, 273
+  orig: 274, 273
+  offset: 0, 0
+  index: -1
+b_wave_1_1
+  rotate: false
+  xy: 2, 790
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 277, 205
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 277, 376
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+energybolt_2
+  rotate: true
+  xy: 399, 758
+  size: 133, 96
+  orig: 133, 96
+  offset: 0, 0
+  index: -1
+energybolt_8
+  rotate: false
+  xy: 406, 893
+  size: 62, 54
+  orig: 62, 54
+  offset: 0, 0
+  index: -1
+energybolt_9
+  rotate: true
+  xy: 448, 166
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+fire_blast1_01
+  rotate: true
+  xy: 448, 396
+  size: 48, 40
+  orig: 48, 40
+  offset: 0, 0
+  index: -1
+fire_blast1_02
+  rotate: false
+  xy: 448, 350
+  size: 46, 44
+  orig: 46, 44
+  offset: 0, 0
+  index: -1
+fire_blast1_04
+  rotate: true
+  xy: 312, 668
+  size: 88, 87
+  orig: 88, 87
+  offset: 0, 0
+  index: -1
+flamedust_1
+  rotate: false
+  xy: 171, 574
+  size: 139, 182
+  orig: 139, 182
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: false
+  xy: 271, 2
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: false
+  xy: 2, 574
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 173, 758
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 401, 668
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: false
+  xy: 2, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 312, 547
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+wind_rr_1
+  rotate: true
+  xy: 344, 758
+  size: 138, 53
+  orig: 138, 53
+  offset: 0, 0
+  index: -1
+wind_rr_2
+  rotate: true
+  xy: 439, 2
+  size: 162, 48
+  orig: 162, 48
+  offset: 0, 0
+  index: -1
+wind_rr_3
+  rotate: true
+  xy: 434, 547
+  size: 114, 52
+  orig: 114, 52
+  offset: 0, 0
+  index: -1
+wind_rr_4
+  rotate: false
+  xy: 344, 898
+  size: 60, 51
+  orig: 60, 51
+  offset: 0, 0
+  index: -1
+wind_rr_5
+  rotate: true
+  xy: 448, 236
+  size: 112, 47
+  orig: 112, 47
+  offset: 0, 0
+  index: -1

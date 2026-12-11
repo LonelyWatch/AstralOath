@@ -8,17 +8,39 @@ import uuid
 from pathlib import Path
 
 from Validate import ROOT, CATALOG, validate
+from EnemyConfig import validate_enemies
 
 
-def render_seed(catalog, enemies):
+def source_monsters(enemies):
+    errors=validate_enemies(enemies)
+    if errors:raise ValueError('Invalid monster authoring source: '+'; '.join(errors))
+    return json.loads((ROOT/'Config'/enemies['monsterCatalog']).read_text(encoding='utf-8-sig'))
+
+def encoded_documents(catalog,enemies,monsters):
     errors = validate(catalog, enemies=enemies)
+    errors.extend(validate_enemies(enemies,monster_catalog=monsters))
     if errors:
         raise ValueError("Invalid dungeon sources: " + "; ".join(errors))
     encoded = []
-    for document in [catalog, enemies]:
+    for document in [catalog, enemies, monsters]:
         compact = json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         encoded.append("CAST(CONVERT(0x" + compact.encode("utf-8").hex().upper() + " USING utf8mb4) AS JSON)")
-    return "INSERT INTO dungeon_config(realm_id,revision,catalog,enemies) VALUES('undying-memory',1," + ",".join(encoded) + ");\n"
+    return encoded
+
+def render_seed(catalog,enemies,monsters=None):
+    encoded=encoded_documents(catalog,enemies,source_monsters(enemies) if monsters is None else monsters)
+    return "INSERT INTO dungeon_config(realm_id,revision,catalog,enemies,monsters) VALUES('undying-memory',1,"+','.join(encoded)+");\n"
+
+def render_wave_upgrade(catalog,enemies,monsters=None):
+    values=encoded_documents(catalog,enemies,source_monsters(enemies) if monsters is None else monsters)
+    # MySQL DDL is not transactional. Existing rows are initialized before the
+    # final NOT NULL constraint. The four authoritative values change together
+    # in one atomic UPDATE, without touching another realm's economy document.
+    return ("ALTER TABLE dungeon_config ADD COLUMN monsters JSON NULL;\n"
+        "UPDATE dungeon_config SET catalog=CASE WHEN realm_id='undying-memory' THEN "+values[0]+" ELSE catalog END,"
+        "enemies=CASE WHEN realm_id='undying-memory' THEN "+values[1]+" ELSE enemies END,"
+        "monsters="+values[2]+",revision=revision+1;\n"
+        "ALTER TABLE dungeon_config MODIFY COLUMN monsters JSON NOT NULL;\n")
 
 
 def checked_output(path):
@@ -48,7 +70,7 @@ def checked_output(path):
     return resolved
 
 
-def write_seed(output):
+def write_seed(output,*,wave_upgrade=False):
     output = checked_output(output)
     documents, pins = [], []
     for source in [CATALOG, CATALOG.with_name("Enemies.json")]:
@@ -58,7 +80,10 @@ def write_seed(output):
         raw = resolved.read_bytes()
         documents.append(json.loads(raw.decode("utf-8-sig")))
         pins.append(hashlib.sha256(raw).hexdigest())
-    sql = "-- Catalog SHA256 " + pins[0] + "\n-- Enemies SHA256 " + pins[1] + "\n" + render_seed(*documents)
+    monster_path=(ROOT/'Config'/documents[1]['monsterCatalog']).resolve()
+    if not str(monster_path).isascii() or not monster_path.is_relative_to((ROOT/'Config').resolve()):raise ValueError('Unsafe monster source path')
+    monster_raw=monster_path.read_bytes();monsters=json.loads(monster_raw.decode('utf-8-sig'));monster_hash=hashlib.sha256(monster_raw).hexdigest()
+    sql = "-- Catalog SHA256 " + pins[0] + "\n-- Enemies SHA256 " + pins[1] + "\n-- Monsters SHA256 "+monster_hash+"\n" + (render_wave_upgrade if wave_upgrade else render_seed)(*documents,monsters)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name("SeedTmp" + uuid.uuid4().hex[:12] + ".sql")
     created = False
@@ -73,15 +98,16 @@ def write_seed(output):
         if created:
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
-            "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
+            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Explicit ASCII .artifacts or absolute D-drive output; never a product migration")
+    parser.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output)
+        result = write_seed(args.output,wave_upgrade=args.wave_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

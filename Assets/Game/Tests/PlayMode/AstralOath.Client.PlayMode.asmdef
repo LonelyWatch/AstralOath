@@ -1,6 +1,7 @@
 {
   "name": "AstralOath.Client.PlayMode",
   "references": [
+    "AstralOath.Client.Dungeons",
     "AstralOath.Client.CharacterPresentation",
     "AstralOath.Client.Editor",
     "AstralOath.Client.UI",

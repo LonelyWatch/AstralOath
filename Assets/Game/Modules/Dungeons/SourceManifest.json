@@ -2,6 +2,35 @@
   "version": 1,
   "sourceDirectory": "SevenEpicRaw/img",
   "targetDirectory": "Res/Textures/Cards",
+  "sharedImages": [
+    {
+      "name": "BaseReady",
+      "file": "base_ready.png",
+      "sha256": "c0bb34dd7b28278959a63b07ee393efaa33c401bca312cca239cf6cc8e2d70d1"
+    }
+  ],
+  "backgroundImages": [
+    {
+      "name": "BaseDungeon",
+      "file": "base_dungeon.png",
+      "sha256": "c8639535391078a09f7dfed977053a77bae5d988c9bc3a6006fd1a2441b1ee6e"
+    },
+    {
+      "name": "BaseResult",
+      "file": "base_result.png",
+      "sha256": "705b7b3a30b633ffe6963a656eec42262e7cb9d4406bc9e406e8c06d71b071ec"
+    },
+    {
+      "name": "ResultLeft",
+      "file": "base_result_left.png",
+      "sha256": "198838712360e47fa1cc333b992bedda96106854992e6babe26bff39bbb5e7a4"
+    },
+    {
+      "name": "ResultRight",
+      "file": "base_result_right.png",
+      "sha256": "87aa569a500c34dc6fc581f05f4ac0a948a761ad7ff8a08554d4bcd77626a36a"
+    }
+  ],
   "images": [
     {
       "name": "ArmoryCard",
@@ -37,9 +66,64 @@
       "name": "StagePressed",
       "file": "dungeon_select_btn_p.png",
       "sha256": "69fafec6b2a6d9b2d9a0610c87ed70c7b34200de8cce898b604a1ee89a4e09e2"
+    },
+    {
+      "name": "TypeFire",
+      "file": "_dungeon_elementals_fire.png",
+      "sha256": "79bf724438f40b4dc2e216d612a6d5d3a5592f84f32ad6f17278fe1d0eecddef"
+    },
+    {
+      "name": "TypeIce",
+      "file": "_dungeon_elementals_ice.png",
+      "sha256": "73dff1373f172f832781db54c27cc68bf64f13b42db32c246dcbc6e58840fc48"
+    },
+    {
+      "name": "TypeWind",
+      "file": "_dungeon_elementals_wind.png",
+      "sha256": "241dc9bca0da73316c163e0403e87d50ecb9572ed1f22adcb9776fb546e23caf"
+    },
+    {
+      "name": "TypeDark",
+      "file": "_dungeon_elementals_dark.png",
+      "sha256": "42ce8fc667160fbac79682ab175cf2b0bbcc2f396ac1890e85030bb544db1779"
+    },
+    {
+      "name": "TypeLight",
+      "file": "_dungeon_elementals_light.png",
+      "sha256": "a4c19c71bdb51261f519b7983e40ceff181d7ea123886044c2f7a2d9d70702b3"
+    },
+    {
+      "name": "WeeklyDark",
+      "file": "_dungeon_weekly_dark.png",
+      "sha256": "459e9e6657b7978d42f6ff2be154cb0dad81ffd4a8836b69fb0975797c965593"
+    },
+    {
+      "name": "WeeklyFire",
+      "file": "_dungeon_weekly_fire.png",
+      "sha256": "bf80f35f4f493f29a5bc98e50a74e41f26c2606431db6d9ce5689c6012b74dce"
+    },
+    {
+      "name": "WeeklyIce",
+      "file": "_dungeon_weekly_ice.png",
+      "sha256": "cc0b55133db0d67bf6ff068d8406bc1b0090fbc5b304ee11cb1b3435e79ebca8"
+    },
+    {
+      "name": "WeeklyLight",
+      "file": "_dungeon_weekly_light.png",
+      "sha256": "bcfe2cb7394ba539277f20de0331f3509b66b65f00f7828fc502e4be51abbe5b"
+    },
+    {
+      "name": "WeeklyWind",
+      "file": "_dungeon_weekly_tree.png",
+      "sha256": "141185dec974171788ac84168cd3df7fcddc021ae66a3053faad0bacd5d16434"
+    },
+    {
+      "name": "WeeklySelect",
+      "file": "_select_2.png",
+      "sha256": "f809695fd9ca68a20fc119c08fd9f3935b662be235f0e421753589ea1a7c1b3f"
     }
   ],
-  "boundary": "Five project category mappings use selected original portrait artwork. Background uses the existing starfield; original taxonomy and full Altar scene are not reproduced.",
+  "boundary": "Project category and type mappings use selected original artwork. Seven fixed whole landscapes are user-authorized substitutes. Type rows use original weekly horizontal cards and their own source selection frame, not cropped elemental portraits.",
   "materialsSource": {
     "origin": "SevenEpicRaw/db/item_material.db",
     "sha256": "f5ee36f0bdcb6d269681ac8bda279bf6e81e0a95e88bbae2a87e51d94145ed0a",
@@ -123,6 +207,74 @@
       "grade": 0,
       "sourceIcon": "token_gold",
       "guid": "59b51610d5f05f3bbdeeebbf7078d667"
+    }
+  ],
+  "controlImages": [
+    {
+      "name": "TitleRibbon",
+      "file": "_titlebg_red_big.png",
+      "sha256": "0406f1a913a0d02564a8b0105ecc5387c9014f41fc65e9a10ce17247cc8e59cb"
+    },
+    {
+      "name": "GuardianAdd",
+      "file": "icon_menu_sinsuadd.png",
+      "sha256": "18bf53820558dee2c146918e273518fa5cef3689a0cd8f70351393be1aa31f58"
+    },
+    {
+      "name": "BlessingWing",
+      "file": "cm_icon_booster_wing.png",
+      "sha256": "bf7b1fbb3e89bd245c0b30b7aa64607d0d33d6ea8b5db8b64f602483b2ed3440"
+    },
+    {
+      "name": "BagIcon",
+      "file": "cm_icon_etcbag.png",
+      "sha256": "5c0d366c829e648e2cab64daf3267ae43383a985e7e7cd416c768e65a7727d8f"
+    },
+    {
+      "name": "EnemyIcon",
+      "file": "cm_icon_etcbp_b.png",
+      "sha256": "c6bc43fe2e05fb84dd416521153231229b3b2faba51a4195ddb236ee3884d062"
+    },
+    {
+      "name": "DediBorder",
+      "file": "hero_dedi_border.png",
+      "sha256": "7fbb390957b1deb113957a33dca692c1a20161fb9257d6652d474eb4cd13b86d"
+    },
+    {
+      "name": "HeroSlot",
+      "file": "_hero_slot.png",
+      "sha256": "d429bce13f284436e92f7c23d9e0a1fd83a0e366604650a831371bf4eaf7ce58"
+    },
+    {
+      "name": "ImprintModePlate",
+      "file": "btn_bk_round_vertical.png",
+      "sha256": "1b1632679bf42d26f3eb0a6b88221476fd9b6aa12f8c1c5c127569bb620277a9"
+    },
+    {
+      "name": "ImprintLead",
+      "file": "_bar_8.png",
+      "sha256": "8d91f0014096bc677c6e44b0a698e90b5f9a2368979386f0468cfe7015e7c4c6"
+    },
+    {
+      "name": "BossFrame",
+      "file": "game_hud_bar_boss_brd.png",
+      "sha256": "7c81660492e8388b03e06cd6484865355b92cee3947ecdaa89aec37eb5b2f1d3",
+      "purpose": "Original golden dragon/leaf boss portrait overlay. Existing HeroAvatar source and normal enemy frame remain reused."
+    },
+    {
+      "name": "BonusIcon",
+      "file": "cm_icon_booster_arti.png",
+      "sha256": "fee9753665b3b1e64ed0c02c033bae2fccefa0864d78c339ccfed05ea7c2b0c8"
+    },
+    {
+      "name": "ChoiceArrow",
+      "file": "cm_icon_etcarrowb.png",
+      "sha256": "8825871921a70f2f6a6c31b6ec05d1bec4329834d23d81907422de8d8f96b7c4"
+    },
+    {
+      "name": "DungeonVignette",
+      "file": "dungeon_vig.png",
+      "sha256": "9d58551547719a9111b6bff0c0414be2df3713e464a8e8862d80b50f1cebeaea"
     }
   ]
 }

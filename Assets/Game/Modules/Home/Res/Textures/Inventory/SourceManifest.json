@@ -35,7 +35,7 @@
       "height": 144
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/General/TapSelectBlue.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/TapSelectBlue.png",
       "source": "img/_tap_select_blue.png",
       "sourceSha256": "ab555a1d69626eb0bf71410f16d1c023d8419fa0399faedb0027686df2bb99fe",
       "outputSha256": "ab555a1d69626eb0bf71410f16d1c023d8419fa0399faedb0027686df2bb99fe",

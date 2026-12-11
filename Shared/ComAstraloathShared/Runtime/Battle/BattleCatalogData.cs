@@ -152,7 +152,7 @@ namespace AstralOath.Shared.Battle
 
     public static class BattlePreviewFactory
     {
-        public const uint RulesVersion = 28;
+        public const uint RulesVersion = 29;
         public const string SlimeSkillId = "preview.slime.s1";
         public static IReadOnlyList<string> DefaultHeroIds { get; } = Array.AsReadOnly(new[] { "c1001", "c1062", "c1005", "c1001" });
 
@@ -188,7 +188,8 @@ namespace AstralOath.Shared.Battle
         }
 
         public static BattleMatch CreateOwnedEncounter(string battleId, ulong seed, BattleCatalogData data,
-            IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleUnit> enemies, IReadOnlyList<int> allySlots = null)
+            IReadOnlyList<BattleOwnedHero> allies, IReadOnlyList<BattleUnit> enemies, IReadOnlyList<int> allySlots = null,
+            BattleMonsterCatalog monsters = null, IReadOnlyList<BattleWaveDefinition> waves = null)
         {
             if (allies == null || allies.Count < 1 || allies.Count > BattleSlot.PositionsPerSide ||
                 allies.Any(hero => hero == null))
@@ -197,24 +198,26 @@ namespace AstralOath.Shared.Battle
                 allySlots.Any(slot => slot < 1 || slot > BattleSlot.PositionsPerSide) ||
                 allySlots.Distinct().Count() != allies.Count))
                 throw new ArgumentException("Invalid ally formation positions.", nameof(allySlots));
-            var monsters = enemies?.ToArray();
-            if (monsters == null || monsters.Length < 1 || monsters.Length > BattleSlot.PositionsPerSide ||
-                monsters.Any(unit => unit == null || unit.Slot.Side != BattleSide.Enemy ||
-                    !(unit.Definition is MonsterDefinition) || unit.Definition.Id != "preview.slime" ||
-                    unit.Definition.NameKey != "battle.preview.slime" || unit.Form.Id != "preview" ||
-                    unit.Form.PresentationId != "slime" || unit.Form.SkillIds.Count != 1 ||
-                    unit.Form.SkillIds[0] != SlimeSkillId || unit.Form.HiddenSkillIds.Count != 0) ||
-                monsters.Select(unit => unit.Slot).Distinct().Count() != monsters.Length ||
-                monsters.Select(unit => unit.InstanceId).Distinct(StringComparer.Ordinal).Count() != monsters.Length)
+            var enemyUnits = enemies?.ToArray();
+            bool Supported(BattleUnit unit) => unit!=null && unit.Slot.Side==BattleSide.Enemy && unit.Definition is MonsterDefinition &&
+                (monsters?.Matches(unit)==true || unit.Definition.Id=="preview.slime" &&
+                 unit.Definition.NameKey=="battle.preview.slime" && unit.Form.Id=="preview" &&
+                 unit.Form.PresentationId=="slime" && unit.Form.SkillIds.Count==1 && unit.Form.SkillIds[0]==SlimeSkillId && unit.Form.HiddenSkillIds.Count==0);
+            if (enemyUnits == null || enemyUnits.Length < 1 || enemyUnits.Length > BattleSlot.PositionsPerSide ||
+                enemyUnits.Any(unit => !Supported(unit)) ||
+                enemyUnits.Select(unit => unit.Slot).Distinct().Count() != enemyUnits.Length ||
+                enemyUnits.Select(unit => unit.InstanceId).Distinct(StringComparer.Ordinal).Count() != enemyUnits.Length ||
+                waves!=null && waves.Any(wave=>wave==null || wave.Enemies.Any(unit=>!Supported(unit))))
                 throw new ArgumentException("Select one to four supported enemy monsters in unique positions.", nameof(enemies));
             return CreateMatch(battleId, seed, data, allies.Select(hero => hero.HeroId).ToArray(), null,
-                false, allies, allySlots: allySlots, mode: BattleMode.Pve, encounterEnemies: monsters);
+                false, allies, allySlots: allySlots, mode: BattleMode.Pve, encounterEnemies: enemyUnits, monsters:monsters,waves:waves);
         }
 
         private static BattleMatch CreateMatch(string battleId, ulong seed, BattleCatalogData data,
             IReadOnlyList<string> allyHeroIds, IReadOnlyList<string> enemyHeroIds, bool duel,
             IReadOnlyList<BattleOwnedHero> owned, IReadOnlyList<BattleOwnedHero> defenders = null, IReadOnlyList<int> allySlots = null,
-            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve, IReadOnlyList<BattleUnit> encounterEnemies = null)
+            BattleFrenzyRules frenzy = null, BattleMode mode = BattleMode.Pve, IReadOnlyList<BattleUnit> encounterEnemies = null,
+            BattleMonsterCatalog monsters = null, IReadOnlyList<BattleWaveDefinition> waves = null)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (data.schemaVersion != 2) throw new ArgumentException("Unsupported battle catalog schema.", nameof(data));
@@ -229,7 +232,7 @@ namespace AstralOath.Shared.Battle
             var skillRanks = new Dictionary<string,IReadOnlyDictionary<string,int>>(StringComparer.Ordinal);
             var programs = new BattleSkillResolver(data, includePreviewSlime: enemies == null,
                 enhancementRank: (actor, skill) => skillRanks.TryGetValue(actor, out var ranks) &&
-                    ranks.TryGetValue(skill, out int rank) ? rank : 0);
+                    ranks.TryGetValue(skill, out int rank) ? rank : 0, monsters:monsters);
             var growth = data.growthPresets.ToDictionary(row => row.id, StringComparer.Ordinal);
             var roster = new List<BattleUnit>();
             var definitions = new Dictionary<string, HeroDefinition>(StringComparer.Ordinal);
@@ -251,7 +254,7 @@ namespace AstralOath.Shared.Battle
 
             // The local exercise starts with souls to make all three heroes' Soul Burns testable.
             var rules = new BattleFlowRules(openingReadinessMaxBp: 500, initialAllySoul: duel || owned != null ? 0 : 20, frenzy: frenzy, mode: mode);
-            return new BattleMatch(battleId, RulesVersion, seed, new BattleFormation(roster), programs, rules);
+            return new BattleMatch(battleId, RulesVersion, seed, new BattleFormation(roster), programs, rules,waves);
 
             void ValidateRoster(IReadOnlyList<string> selection, string parameter)
             {

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/model/spirit_dark.scsp/json",
+  "atlasAddress": "monster/source/model/spirit_dark.atlas",
+  "pages": [
+    {
+      "name": "spirit_dark.sct",
+      "address": "monster/source/model/spirit_dark.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

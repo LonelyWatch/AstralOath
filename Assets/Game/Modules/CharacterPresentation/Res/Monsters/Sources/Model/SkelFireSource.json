@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/model/skeleton_fire.scsp/json",
+  "atlasAddress": "monster/source/model/skeleton_fire.atlas",
+  "pages": [
+    {
+      "name": "skeleton_fire.sct",
+      "address": "monster/source/model/skeleton_fire.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

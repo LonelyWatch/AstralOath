@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(__name_paths.read_path(str(ROOT / "Tools/Arena"))))
 from PIL import Image
 from io import BytesIO
-from ImportArenaArt import digest, existing_shared_hud, metadata, read_source, texture_importer, write
+from ImportArenaArt import digest, existing_shared_hud, existing_shared_formation, metadata, read_source, texture_importer, write
 
 OUTPUT = ROOT / "Assets/Game/Modules/BattleScene/Res/Online/AstralOathOnlineHud"
 NAMES = ("_battle_pvp_icon_vs", "game_hud_bar_pvplive", "game_hud_bar_hp",
@@ -65,7 +65,9 @@ def main():
             score_glyphs.append(dict(xOffset=metrics["xoffset"], yOffset=metrics["yoffset"],
                                      advance=metrics["xadvance"], left=left, top=top, right=right, bottom=bottom))
     for name, relative, data in sprites:
-        if name in SHARED:
+        if name in {"game_hud_bar_hp", "game_hud_bar_split"}:
+            target = existing_shared_formation({"game_hud_bar_hp":"GameHudBarHp.png", "game_hud_bar_split":"GameHudBarSplit.png"}[name], data)
+        elif name in SHARED:
             target = existing_shared_hud(SHARED[name], data)
         else:
             target = OUTPUT / (name + ".png")

@@ -1,0 +1,29 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "undead_candle_eff",
+      "ani": "skill2",
+      "z": "10",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1452"
+        }
+      ]
+    },
+    {
+      "source": "undead_candle_eff",
+      "ani": "skill2_f",
+      "format": "spine",
+      "globalZ": 1.0,
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "1452"
+        }
+      ]
+    }
+  ]
+}

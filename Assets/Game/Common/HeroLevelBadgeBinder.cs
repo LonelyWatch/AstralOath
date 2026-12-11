@@ -9,7 +9,7 @@ namespace AstralOath.Client.Common
         {
             level = Mathf.Clamp(level, 0, 99);
             var value = badge.Require<GameText>("value");
-            value.text = level.ToString("D2", CultureInfo.InvariantCulture);
+            value.text = level.ToString(CultureInfo.InvariantCulture);
             value.enabled = true;
         }
     }

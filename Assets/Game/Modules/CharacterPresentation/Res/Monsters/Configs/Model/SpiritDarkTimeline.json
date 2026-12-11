@@ -1,0 +1,93 @@
+{
+  "timeline": {
+    "default": {
+      "b_idle": {
+        "duration": 0,
+        "frames": []
+      },
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "id": "si1",
+              "source": "spirit_dark_eff_idle",
+              "location": 1,
+              "locationBone": "eff_pos1",
+              "scale": 0.8
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "id": "si2",
+              "source": "spirit_dark_eff_idle",
+              "location": 1,
+              "locationBone": "eff_pos2",
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_dark_aura",
+              "location": 1,
+              "locationBone": "horse_neck",
+              "x": 50,
+              "y": -80,
+              "scale": 0.6,
+              "z": 30
+            }
+          },
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_dark_aura2",
+              "location": 1,
+              "locationBone": "horse_head",
+              "x": 12,
+              "y": -45,
+              "scale": 0.4,
+              "z": 30
+            }
+          }
+        ]
+      },
+      "flying_damage": {
+        "duration": 0,
+        "frames": []
+      },
+      "groggy": {
+        "duration": 0,
+        "frames": []
+      },
+      "b_idle_ready": {
+        "duration": 0,
+        "frames": []
+      },
+      "attacked_damage": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_dark_eff_sk1_self",
+              "location": 1,
+              "scale": 1.0,
+              "z": 30
+            }
+          }
+        ]
+      },
+      "attacked": {
+        "duration": 0,
+        "frames": []
+      }
+    }
+  }
+}

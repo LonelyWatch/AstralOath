@@ -1,0 +1,32 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_fire_skeff_sk3_lizardeff",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_fire_skeff_sk3_target_f",
+      "scale": "1.2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spirit_fire_skeff_sk3_target_b",
+      "scale": "1.2",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "spirit_fire_skeff_sk3_lizard",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_fire_sk3_pat",
+      "z": "50",
+      "delay": "1500",
+      "format": "particle"
+    }
+  ]
+}

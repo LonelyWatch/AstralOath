@@ -1,0 +1,542 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using Object=UnityEngine.Object;
+
+namespace AstralOath.Client.Common
+{
+    // Both Arena and PvE bind this one authored formation, preserving inventory identity and slot order.
+    public sealed class TeamFormationBinder
+    {
+        readonly BindingMap ui;readonly TeamFormationOptions options;readonly FormationCopy copy;
+        Func<Task<bool>> flush;
+        Func<bool> busy;
+        Action<bool> rosterVisibility;
+        public TeamFormationBinder(TeamFormation view,TeamFormationOptions options)
+        {ui=view.Map;this.options=options??throw new ArgumentNullException(nameof(options));copy=options.Copy??throw new ArgumentException("Formation copy is required.",nameof(options));}
+        public Task<bool> FlushAsync()=>flush?.Invoke()??Task.FromResult(true);
+        public bool IsBusy=>busy?.Invoke()??false;
+        public void SetRosterVisible(bool visible)=>rosterVisibility?.Invoke(visible);
+        public async Task OpenAsync(BindingScope scope,FormationHero[] heroes,FormationSquads saved)
+        {
+            if(heroes==null||saved?.squads==null||saved.squads.Length==0)throw new ArgumentException("Formation requires owned heroes and squads.");
+            ui.GetComponent<FormationLayout>()?.BeginFormation();
+            var writes=new SquadWrites(scope.Token,options.SaveSquad,options.SelectSquad);
+            var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
+            var squads=saved.squads.ToDictionary(s=>s.number);
+            var selected=squads[saved.selectedSquad];int maximumSquads=saved.maximumSquads;
+            var effectButton=ui.Require<GameButton>("formationEffects");effectButton.interactable=options.ShowEffects!=null;
+            effectButton.Bind(scope,_=>options.ShowEffects?.Invoke((string[])selected.heroInstanceIds.Clone())??Task.CompletedTask);
+            var list=ui.Require<ScrollRect>("squads");
+            var rows=new Dictionary<int,BindingMap>();
+            var roster=ui.Require<ScrollRect>("list");
+            var visible=Array.Empty<FormationHero>();
+            var cards=new List<HeroRosterCard>();
+            var cardArt = new List<BindingScope>();
+            var assigned=new List<FormationHero>();
+            var rename=ui.Require<TMP_InputField>("renameInput");
+            var feedback=ui.Require<GameText>("feedback");
+            var launch=ui.Require<GameButton>("confirm");var addTeamButton=ui.Require<GameButton>("addSquad");
+            var toggle=ui.Require<GameButton>("rosterAction");
+            var toggleArt=(Image)toggle.targetGraphic;
+            var pen=ui.Require<GameButton>("rename");
+            var penGroup=pen.GetComponent<CanvasGroup>();
+            var query=ui.Require<TMP_InputField>("query");
+            var tools=new WindowCoordinator(scope.Token);
+            scope.Add(tools.Dispose);
+            await tools.ShowPageAsync(_=>Task.CompletedTask);
+            FormationFilter filters=null;
+            var actionRect=(RectTransform)toggle.transform;
+            int focused=0,firstSlot=-1;
+            bool adding=false;
+            busy=()=>adding;
+            scope.Add(()=>{flush=null;busy=null;rosterVisibility=null;options.RenameBackChanged?.Invoke(null);});
+            var renameDialog=ui.Require<GameObject>("renameDialog");
+            var renameRect=(RectTransform)renameDialog.transform;var renameParent=renameRect.parent;int renameIndex=renameRect.GetSiblingIndex();
+            var renameMin=renameRect.anchorMin;var renameMax=renameRect.anchorMax;var renamePivot=renameRect.pivot;
+            var renameSize=renameRect.sizeDelta;var renamePosition=renameRect.anchoredPosition3D;
+            var renameScale=renameRect.localScale;var renameRotation=renameRect.localRotation;
+            var renameCorners=new Vector3[4];
+            void FitRename()
+            {
+                if(!renameDialog.activeSelf)return;
+                var owner=renameParent.GetComponentInParent<Canvas>();if(owner)owner=owner.rootCanvas;
+                if(!owner)return;
+                ((RectTransform)owner.transform).GetWorldCorners(renameCorners);
+                Vector2 lo=renameParent.InverseTransformPoint(renameCorners[0]),hi=lo;
+                for(int i=1;i<4;i++){Vector2 point=renameParent.InverseTransformPoint(renameCorners[i]);lo=Vector2.Min(lo,point);hi=Vector2.Max(hi,point);}
+                renameRect.anchorMin=renameRect.anchorMax=renameRect.pivot=Vector2.one*.5f;
+                renameRect.sizeDelta=hi-lo;renameRect.anchoredPosition=(lo+hi)*.5f-((RectTransform)renameParent).rect.center;
+                renameRect.localScale=Vector3.one;renameRect.localRotation=Quaternion.identity;
+            }
+            void RestoreRename()
+            {
+                if(!renameRect||!renameParent)return;
+                renameRect.SetSiblingIndex(renameIndex);
+                renameRect.anchorMin=renameMin;renameRect.anchorMax=renameMax;renameRect.pivot=renamePivot;
+                renameRect.sizeDelta=renameSize;renameRect.anchoredPosition3D=renamePosition;
+                renameRect.localScale=renameScale;renameRect.localRotation=renameRotation;
+            }
+            var seats=Enumerable.Range(0,4).Select(i=>ui.Require<RectTransform>("seat"+i)).ToArray();
+            var origin=seats.Select(s=>s.anchoredPosition).ToArray();
+            var displacement=new Vector2[4];var moveStarted=new float[4];int lastFrame=-1;
+            void AnimateSeats()
+            {
+                if(Time.frameCount==lastFrame)return;lastFrame=Time.frameCount;
+                for(int i=0;i<4;i++)
+                {
+                    float t=Mathf.Clamp01((Time.unscaledTime-moveStarted[i])/.36f);
+                    seats[i].anchoredPosition=origin[i]+displacement[i]*(1-Mathf.SmoothStep(0,1,t));
+                }
+            }
+            void PlayPosition(int slot,bool selectedSlot)=>options.Rendering?.PlayPosition?.Invoke(slot,selectedSlot);
+            Canvas.willRenderCanvases+=AnimateSeats;Canvas.willRenderCanvases+=FitRename;
+            scope.Add(()=>{Canvas.willRenderCanvases-=AnimateSeats;Canvas.willRenderCanvases-=FitRename;for(int i=0;i<4;i++)if(seats[i])seats[i].anchoredPosition=origin[i];if(renameDialog){renameDialog.SetActive(false);RestoreRename();}});
+            FocusedRosterScroll focus=null;
+            filters=options.BindFilter?.Invoke(ui,tools,scope,()=>Filter(query.text))??new FormationFilter();
+            focus=FocusedRosterScroll.Bind(roster,scope,null,index=>{focused=index;UpdateCards();});
+            string Name(FormationHero h)=>h.name??h.templateId;
+            string Title(FormationSquad row)=>string.IsNullOrWhiteSpace(row.name)?string.Format(copy.defaultSquad,row.number):row.name;
+            bool SameHero(string id,FormationHero hero)=>!string.IsNullOrEmpty(id) &&
+                owned.TryGetValue(id,out var member) && member.templateId==hero.templateId;
+            bool HasDuplicates()
+            {
+                var definitions=new HashSet<string>(StringComparer.Ordinal);
+                return selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id) &&
+                    owned.TryGetValue(id,out var hero) && !definitions.Add(hero.templateId));
+            }
+            bool HasMissingHero()=>selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)&&(!owned.TryGetValue(id,out var hero)||string.IsNullOrEmpty(hero.templateId)));
+            void PlaceHero(FormationHero hero,int slot)
+            {
+                var next=FormationSelection.Assign(selected.heroInstanceIds,slot+1,hero.instanceId,id=>owned.TryGetValue(id,out var h)?h.templateId:null);
+                for(int i=0;i<selected.heroInstanceIds.Length;i++)
+                    if(SameHero(selected.heroInstanceIds[i],hero))
+                        ClearPositionLight(i);
+                selected.heroInstanceIds=next;
+                PlayPosition(slot,false);
+            }
+
+            async Task<bool> Save()
+            {
+                try {await writes.Flush(); return !scope.Token.IsCancellationRequested;}
+                catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){return false;}
+                catch(Exception) when(!scope.Token.IsCancellationRequested)
+                {feedback.text=HasDuplicates()?copy.duplicateHero:copy.saveRetry; return false;}
+            }
+            bool CanAddSquad()=>!adding&&options.AddSquad!=null&&(maximumSquads<=0||squads.Count<maximumSquads);
+            void Apply()
+            {
+                addTeamButton.interactable=CanAddSquad();
+                options.Rendering?.ShowTeam?.Invoke(selected.heroInstanceIds);
+                for(int i=0;i<4;i++)ui.Require<GameObject>("health"+i).SetActive(options.ShowHealthBars&&!string.IsNullOrEmpty(selected.heroInstanceIds[i]));
+                ui.Require<GameText>("teamSize").text=selected.heroInstanceIds.Where(id=>!string.IsNullOrEmpty(id)&&owned.ContainsKey(id)).Sum(id=>(long)owned[id].combatPower).ToString("N0");
+                bool duplicates=HasDuplicates();
+                string duplicateMessage=copy.duplicateHero;
+                if(duplicates)feedback.text=duplicateMessage;
+                else if(feedback.text==duplicateMessage)feedback.text="";
+                launch.interactable=!adding && !writes.IsWriting && !duplicates && !HasMissingHero() && selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) && (options.CanStart?.Invoke()??true);
+                UpdateCards();
+                foreach(var entry in rows)
+                {
+                    entry.Value.Require<Image>("selection").enabled=entry.Key==selected.number;
+                    var label=entry.Value.Require<GameText>("name");
+                    label.text=Title(squads[entry.Key]);
+                    label.color=entry.Key==selected.number?Color.white:new Color32(184,198,207,255);
+                }
+            }
+            void StageChanges()
+            {
+                feedback.text="";
+                writes.Stage(selected);
+                var saving=Save();
+                Apply();
+                _=FinishSave(saving);
+            }
+            async Task FinishSave(Task<bool> task){await task;if(!scope.Token.IsCancellationRequested)Apply();}
+            void ClearPositionLight(int slot)
+            {
+                options.Rendering?.ClearPosition?.Invoke(slot);
+            }
+            void ClearSelection(bool changingSquad=false)
+            {
+                for(int i=0;i<4;i++)
+                {
+                    if(changingSquad || i==firstSlot)ClearPositionLight(i);
+                    if(changingSquad){displacement[i]=Vector2.zero;seats[i].anchoredPosition=origin[i];}
+                    ui.Require<Image>("floor"+i).color=new Color32(54,159,235,255);
+                    ui.Require<GameObject>("commands"+i).SetActive(false);
+                }
+                firstSlot=-1;
+            }
+            async Task PickSquad(int number)
+            {
+                if(adding || selected.number==number)return;
+                adding=true;Apply();
+                try
+                {
+                    writes.Select(number);
+                    if(!await Save()){writes.CancelSelect(number);return;}
+                    selected=squads[number];renameDialog.SetActive(false);RestoreRename();ClearSelection(true);Apply();BringSquadIntoView();
+                }
+                finally{adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
+            }
+            void EnsureSquadRows()
+            {
+                foreach(var squad in squads.Values.OrderBy(s=>s.number))
+                {
+                    if(rows.ContainsKey(squad.number))continue;
+                    var row=Clone(ui.Require<GameObject>("squadRow"),list.content,scope);
+                    int n=squad.number;row.name="Squad"+n;
+                    row.Require<GameButton>("choose").Bind(scope,_=>PickSquad(n));
+                    rows.Add(n,row);
+                }
+                LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+            }
+            void PositionPen()
+            {
+                if(!rows.TryGetValue(selected.number,out var row))return;
+                var rect=(RectTransform)row.transform;
+                var center=rect.TransformPoint(rect.rect.center);
+                bool onScreen=list.viewport.rect.Contains(list.viewport.InverseTransformPoint(center));
+                penGroup.alpha=onScreen?1f:0f;penGroup.blocksRaycasts=onScreen;
+                var penRect=(RectTransform)pen.transform;
+                var edge=rect.TransformPoint(new Vector3(rect.rect.xMax,rect.rect.center.y));
+                var local=penRect.parent.InverseTransformPoint(edge);
+                penRect.localPosition=new Vector3(local.x+penRect.rect.width*.68f,local.y,0);
+                options.PositionPen?.Invoke(penRect);
+            }
+            void BringSquadIntoView()
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+                var row=(RectTransform)rows[selected.number].transform;
+                var point=list.viewport.InverseTransformPoint(row.TransformPoint(row.rect.center));
+                var bounds=list.viewport.rect;
+                float half=row.rect.height*.5f;
+                float correction=point.y<bounds.yMin+half?bounds.yMin+half-point.y:
+                    point.y>bounds.yMax-half?bounds.yMax-half-point.y:0;
+                var offset=list.content.anchoredPosition;
+                list.content.anchoredPosition=new Vector2(offset.x,Mathf.Clamp(offset.y+correction,0f,
+                    Mathf.Max(0,list.content.rect.height-bounds.height)));
+                PositionPen();
+            }
+            void ToggleHero()
+            {
+                if(adding || focused<0 || focused>=visible.Length)return;
+                var hero=visible[focused];var id=hero.instanceId;var slots=selected.heroInstanceIds;
+                int at=Array.IndexOf(slots,id);
+                ClearSelection();
+                if(at>=0)
+                {
+                    slots[at]="";
+                    ClearPositionLight(at);
+                }
+                else
+                {
+                    int empty=Array.FindIndex(slots,slot=>SameHero(slot,hero));
+                    if(empty<0)empty=Array.FindIndex(slots,string.IsNullOrEmpty);
+                    if(empty<0){feedback.text=copy.squadFull;return;}
+                    PlaceHero(hero,empty);
+                }
+                StageChanges();
+            }
+            void PickPosition(int i)
+            {
+                if(adding)return;
+                var slots=selected.heroInstanceIds;
+                if(firstSlot<0)
+                {
+                    if(string.IsNullOrEmpty(slots[i]))
+                    {
+                        if(options.IsRosterVisible!=null&&!options.IsRosterVisible()){options.RevealRoster?.Invoke();return;}
+                        if(focused<0 || focused>=visible.Length)return;
+                        PlaceHero(visible[focused],i);StageChanges();return;
+                    }
+                    firstSlot=i;PlayPosition(i,true);
+                    for(int j=0;j<4;j++)
+                    {
+                        ui.Require<GameObject>("commands"+j).SetActive(true);
+                        ui.Require<GameButton>("change"+j).gameObject.SetActive(j!=i);
+                        ui.Require<GameButton>("remove"+j).gameObject.SetActive(j==i);
+                        ui.Require<GameButton>("inspectAlly"+j).gameObject.SetActive(j==i && options.InspectHero!=null);
+                        BindPositionActions(j);
+                    }
+                    return;
+                }
+                if(firstSlot==i){ClearSelection();return;}
+                int from=firstSlot;
+                (slots[i],slots[from])=(slots[from],slots[i]);
+                ClearSelection();
+                PlayPosition(i,false);
+                if (!string.IsNullOrEmpty(slots[from])) PlayPosition(from,false);
+                moveStarted[i]=moveStarted[from]=Time.unscaledTime;
+                var delta=(Vector2)seats[i].parent.InverseTransformVector(seats[from].parent.position-seats[i].parent.position);
+                displacement[i]=delta;displacement[from]=-delta;
+                seats[i].anchoredPosition=origin[i]+delta;seats[from].anchoredPosition=origin[from]-delta;
+                StageChanges();
+            }
+            void BindPositionActions(int index)
+            {
+                ui.Require<GameButton>("change"+index).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
+                ui.Require<GameButton>("remove"+index).Bind(scope,_=>{
+                    if(!adding && firstSlot==index){selected.heroInstanceIds[index]="";ClearSelection();StageChanges();}
+                    return Task.CompletedTask;
+                });
+                ui.Require<GameButton>("inspectAlly"+index).Bind(scope,async _=>{
+                    var hero=heroes.FirstOrDefault(h=>h.instanceId==selected.heroInstanceIds[index]);
+                    if(hero!=null && options.InspectHero!=null)await options.InspectHero(hero,scope.Token);
+                });
+            }
+            for(int i=0;i<4;i++)
+            {
+                int index=i;
+                ui.Require<GameButton>("position"+i).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
+            }
+            toggle.Bind(scope,_=>{ToggleHero();return Task.CompletedTask;});
+            pen.Bind(scope,ignored=>
+            {
+                if(adding||!options.CanRename)return Task.CompletedTask;
+                // The design-sized formation can be letterboxed within a larger canvas.
+                // Its existing modal must cover that canvas, including external page controls,
+                // while staying inside the BindingMap's original owned hierarchy.
+                var owner=renameParent.GetComponentInParent<Canvas>();if(owner)owner=owner.rootCanvas;
+                renameDialog.SetActive(true);
+                if(owner)
+                {
+                    FitRename();
+                    // Configure after activation. A canvas on an inactive object did not
+                    // retain overrideSorting on its first enable in the native regression.
+                    var canvas=renameDialog.GetComponent<Canvas>();if(!canvas)canvas=renameDialog.AddComponent<Canvas>();
+                    canvas.overrideSorting=true;canvas.sortingLayerID=owner.sortingLayerID;
+                    canvas.sortingOrder=owner.sortingOrder+1;canvas.worldCamera=owner.worldCamera;
+                    if(!renameDialog.GetComponent<GraphicRaycaster>())renameDialog.AddComponent<GraphicRaycaster>();
+                }
+                if(options.FadePanel!=null)_=options.FadePanel(renameDialog,true);
+                rename.SetTextWithoutNotify("");
+                ui.Require<GameText>("renameRules").text=copy.renameRules;
+                options.RenameBackChanged?.Invoke(CloseRename);
+                ui.Require<GameButton>("renameCancel").Bind(scope,_=>CloseRename());
+                ui.Require<GameButton>("renameConfirm").Bind(scope,ConfirmRename);
+                return Task.CompletedTask;
+            });
+            async Task CloseRename()
+            {
+                if(options.FadePanel!=null && !await options.FadePanel(renameDialog,false))return;
+                if(scope.Token.IsCancellationRequested)return;
+                renameDialog.SetActive(false);
+                RestoreRename();
+                options.RenameBackChanged?.Invoke(null);
+            }
+            async Task ConfirmRename(CancellationToken token)
+            {
+                string entered=rename.text.Trim();
+                int limit=entered.All(c=>c<=127)?16:14;
+                int length=entered.Length-entered.Count(char.IsLowSurrogate);
+                if(entered.Length==0 || length>limit ||
+                    entered.Any(c=>char.IsControl(c) || c=='<' || c=='>'))
+                {ui.Require<GameText>("renameRules").text=copy.invalidSquadName;return;}
+                if(entered!=Title(selected))
+                {
+                    selected.name=entered;
+                    writes.Stage(selected);
+                    Apply();
+                }
+                if(!await Save())return;
+                await CloseRename();
+            }
+            addTeamButton.Bind(scope,async _=>
+            {
+                if(!CanAddSquad())return;adding=true;Apply();
+                try
+                {
+                    if(!await Save())return;
+                    var expanded=await options.AddSquad(scope.Token);
+                    scope.Token.ThrowIfCancellationRequested();
+                    squads=expanded.squads.ToDictionary(s=>s.number);maximumSquads=expanded.maximumSquads;selected=squads[expanded.selectedSquad];
+                    ClearSelection(true);EnsureSquadRows();BringSquadIntoView();
+                }
+                catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){}
+                catch(Exception) when(!scope.Token.IsCancellationRequested){feedback.text=copy.saveRetry;}
+                finally {adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
+            },CanAddSquad);
+            launch.interactable=true;
+            launch.Bind(scope,async _=>
+            {
+                if(adding || writes.IsWriting || HasDuplicates() || HasMissingHero() || !selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) || !(options.CanStart?.Invoke()??true)){Apply();return;}
+                adding=true;
+                var slots=(string[])selected.heroInstanceIds.Clone();
+                try
+                {
+                    if(await Save()&&options.Start!=null)await options.Start(slots,scope.Token);
+                }
+                finally {adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
+            });
+            flush=Save;
+            if(options.BackButton)options.BackButton.BindBack(scope,async ()=>{if(renameDialog.activeSelf){await CloseRename();return;}if(!adding&&await Save()&&options.Back!=null)await options.Back();});
+            pen.gameObject.SetActive(options.CanRename);
+            ui.Require<GameButton>("addSquad").gameObject.SetActive(options.AddSquad!=null);
+
+            void UpdateCards()
+            {
+                var height=((RectTransform)ui.transform).rect.height;
+                float step=focus.LayoutCards(visible.Length,height,filters.Compact());
+                if(step<=0)return;
+                int nearest=focus.Nearest;
+                var count=Mathf.Min(visible.Length,Mathf.CeilToInt(roster.viewport.rect.height/step)+6);
+                int start=Mathf.Clamp(nearest-3,0,Mathf.Max(0,visible.Length-count));
+                while(cards.Count<count)
+                {
+                    var row=Clone(ui.Require<GameObject>("row"),roster.content,scope);
+                    int poolIndex=cards.Count;row.name="RosterCard"+poolIndex;
+                    var card=new HeroRosterCard(row);cards.Add(card);assigned.Add(null);
+                    cardArt.Add(null);
+                    void Click()
+                    {
+                        int index=Array.IndexOf(visible,assigned[poolIndex]);
+                        if(index<0)return;
+                        focused=index;focus.Focus(index);UpdateCards();
+                    }
+                    UnityAction click=Click;
+                    card.Button.onClick.AddListener(click);
+                    scope.Add(()=>{if(card.Button)card.Button.onClick.RemoveListener(click);});
+                }
+                for(int i=0;i<cards.Count;i++)
+                {
+                    var card=cards[i];
+                    card.Root.SetActive(i<count);
+                    if(i>=count){assigned[i]=null;cardArt[i]?.Dispose();cardArt[i]=null;continue;}
+                    int index=start+i;
+                    var hero=visible[index];
+                    if(assigned[i]!=hero)
+                    {
+                        cardArt[i]?.Dispose();cardArt[i]=null;assigned[i]=hero;
+
+                        card.DisplayPower(Name(hero),card.Root.GetComponent<BindingMap>().Require<Image>("portrait").sprite,hero.role,hero.element,hero.stars,hero.combatPower);
+                        HeroGradeStars.ShowRoster(card.Root.GetComponent<BindingMap>(),hero.stars,hero.awakenings);
+                    }
+                    if(cardArt[i]==null)
+                    {
+                        var artwork=cardArt[i]=new BindingScope(scope.Token);scope.Add(artwork.Dispose);
+                        var target=card.Root.GetComponent<BindingMap>().Require<Image>("portrait");
+                        target.sprite=hero.portrait;target.enabled=target.sprite;
+                        if(options.BindPortrait!=null)_=ObservePortrait(options.BindPortrait(hero,target,artwork),artwork.Token);
+                    }
+                    FocusedRosterPresentation.Place(focus,card.Rect,index,step);
+                    card.Mark(index==nearest,Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0);
+                }
+                FocusedRosterScroll.RaiseNearest(count,nearest-start,i=>cards[i].Rect.SetAsLastSibling());
+                focused=nearest;
+                toggle.interactable=count>0 && !adding;
+                toggleArt.enabled=count>0;
+                if(count==0)return;
+                var active=cards[nearest-start].Rect;
+                Vector3 edge=active.TransformPoint(new Vector3(active.rect.xMin+active.rect.width*.095f,active.rect.center.y));
+                var local=actionRect.parent.InverseTransformPoint(edge);
+                actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);
+                bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[nearest].instanceId)>=0;
+                toggleArt.sprite=ui.Require<Image>(inTeam?"removeIcon":"addIcon").sprite;
+            }
+            void Filter(string term)
+            {
+                var q=term.Trim();
+                visible=filters.Apply(heroes.Where(h=>Name(h).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0)).ToArray();
+                ui.Require<GameText>("searchCaption").text=q.Length==0?copy.search:q;
+                focus.LayoutCards(visible.Length,((RectTransform)ui.transform).rect.height,filters.Compact());
+                focus.Focus(0);focused=visible.Length>0?0:-1;UpdateCards();
+            }
+
+            var formationPanels = new UIPanelBase.Panels(scope.Token);
+            query.SetTextWithoutNotify("");
+            ui.Require<GameButton>("search").Bind(scope,_=>
+            {
+                tools.ShowOverlay("tower/formation/search",owner=>
+                {
+                    var search=ui.Require<BindingMap>("searchPanel");
+                    search.transform.SetAsLastSibling();
+                    formationPanels.OpenScoped(search.gameObject,owner);
+                    owner.Add(() => query.DeactivateInputField());
+                    search.Require<GameButton>("dismiss").BindBack(owner,Close);
+                    search.Require<GameButton>("submit").Bind(owner,_=>Close());
+                    search.Require<GameButton>("clear").Bind(owner,_=>{query.text="";query.ActivateInputField();return Task.CompletedTask;});
+                    UnityAction<string> submit=_=>tools.CloseOverlay("tower/formation/search");
+                    query.onSubmit.AddListener(submit);
+                    owner.Add(()=>query.onSubmit.RemoveListener(submit));
+                    query.Select();query.ActivateInputField();
+                    Task Close(){tools.CloseOverlay("tower/formation/search");return Task.CompletedTask;}
+                });
+                return Task.CompletedTask;
+            });
+            query.onValueChanged.AddListener(Filter);scope.Add(()=>query.onValueChanged.RemoveListener(Filter));
+            UnityAction<Vector2> layout=_=>UpdateCards();roster.onValueChanged.AddListener(layout);
+            scope.Add(()=>roster.onValueChanged.RemoveListener(layout));
+            UnityAction<Vector2> follow=_=>PositionPen();list.onValueChanged.AddListener(follow);
+            scope.Add(()=>list.onValueChanged.RemoveListener(follow));
+            var size=Vector2.zero;
+            void Resize()
+            {
+                if(scope.Token.IsCancellationRequested || size==((RectTransform)ui.transform).rect.size)return;
+                size=((RectTransform)ui.transform).rect.size;UpdateCards();PositionPen();
+            }
+            Canvas.willRenderCanvases+=Resize;scope.Add(()=>Canvas.willRenderCanvases-=Resize);
+            rosterVisibility=showRoster=>
+            {
+                SetPanelVisible(roster.transform.parent.gameObject,showRoster);SetPanelVisible(toggle.gameObject,showRoster);
+                if(!showRoster){roster.StopMovement();focus.ResetMotion();while(tools.TryCloseOverlay()){}query.DeactivateInputField();}
+                else UpdateCards();
+            };
+            Canvas.ForceUpdateCanvases();EnsureSquadRows();Filter("");ClearSelection();Apply();BringSquadIntoView();
+        }
+
+        static void SetPanelVisible(GameObject panel,bool visible)
+        {
+            if(!panel.TryGetComponent<CanvasGroup>(out var group))group=panel.AddComponent<CanvasGroup>();
+            if(!panel.activeSelf)panel.SetActive(true);group.alpha=visible?1:0;group.interactable=group.blocksRaycasts=visible;
+        }
+        static async Task ObservePortrait(Task task,CancellationToken token)
+        {try{await task;}catch(OperationCanceledException)when(token.IsCancellationRequested){}catch(Exception error){Debug.LogException(error);}}
+        static BindingMap Clone(GameObject source,RectTransform parent,BindingScope scope)
+        {var row=Object.Instantiate(source,parent,false);row.SetActive(true);scope.Add(()=>{if(!row)return;if(Application.isPlaying)Object.Destroy(row);else Object.DestroyImmediate(row);});return row.GetComponent<BindingMap>();}
+        // Keep the newest unsaved snapshot per squad. A failed response leaves it queued for retry.
+        private sealed class SquadWrites
+        {
+            private readonly CancellationToken token;
+            private readonly Func<FormationSquad,CancellationToken,Task> save;
+            private readonly Func<int,CancellationToken,Task> select;
+            private readonly Dictionary<int,FormationSquad> pending=new Dictionary<int,FormationSquad>();
+            private int selected;
+            private Task writing=Task.CompletedTask;
+            public SquadWrites(CancellationToken token,Func<FormationSquad,CancellationToken,Task> save,Func<int,CancellationToken,Task> select)
+            {this.token=token;this.save=save;this.select=select;}
+            public bool IsWriting=>!writing.IsCompleted;
+            public void Select(int value)=>selected=value;
+            public void CancelSelect(int value){if(selected==value)selected=0;}
+            public void Stage(FormationSquad row)=>pending[row.number]=new FormationSquad
+                {number=row.number,name=row.name,heroInstanceIds=(string[])row.heroInstanceIds.Clone()};
+            public Task Flush()=>!writing.IsCompleted?writing:writing=Drain();
+            private async Task Drain()
+            {
+                while(pending.Count!=0 || selected!=0)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if(pending.Count>0)
+                    {
+                        var row=pending.First().Value;
+                        await save(row,token);
+                        if(ReferenceEquals(pending[row.number],row))pending.Remove(row.number);
+                    }
+                    else
+                    {
+                        int target=selected;await select(target,token);
+                        if(selected==target)selected=0;
+                    }
+                }
+            }
+        }
+    }
+}

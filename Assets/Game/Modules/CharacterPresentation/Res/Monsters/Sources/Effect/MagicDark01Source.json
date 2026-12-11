@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/effect/eff_magic_dark_01.scsp/json",
+  "atlasAddress": "monster/source/effect/eff_magic_dark_01.atlas",
+  "pages": [
+    {
+      "name": "eff_magic_dark_01.sct",
+      "address": "monster/source/effect/eff_magic_dark_01.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -155,6 +155,11 @@ namespace AstralOath.Client.BattleScene
 
         internal void Refresh(BattleSnapshot snapshot)
         {
+            var retained=new HashSet<string>(System.Linq.Enumerable.Select(snapshot.Units,unit=>unit.InstanceId),StringComparer.Ordinal);
+            foreach(string id in System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(portraits.Keys,id=>!retained.Contains(id))))
+            {
+                var old=portraits[id];Remove(old.Root);Remove(old.Detail.Root);portraits.Remove(id);
+            }
             activeId = snapshot.CurrentActorId;
             foreach (var unit in snapshot.Units)
             {

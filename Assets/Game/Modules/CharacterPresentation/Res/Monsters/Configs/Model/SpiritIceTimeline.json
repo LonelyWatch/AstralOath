@@ -1,0 +1,20 @@
+{
+  "timeline": {
+    "default": {
+      "idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "spirit_ice_eff_idle",
+              "location": 1,
+              "y": 300,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

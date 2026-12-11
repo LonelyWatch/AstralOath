@@ -1,14 +1,14 @@
 # 副本服务端
 
-独立的七类副本、每类七档难度入口。副本不借用竞技场旗帜或首通公式；玩家使用真实库存编队，权威技能指令走共享 Battle 和现有 `BattlePreviewRoom`，敌方用现有技能 AI，模式固定 PvE。生产敌阵使用项目已支持的 Slime 模型、元素皮肤与真实技能解析器，数值由表提供，不套用旧预览默认数值；不是原作怪物数值、Boss 行为或多波还原。
+独立的七类副本、每类七档难度入口。副本不借用竞技场旗帜或首通公式；玩家使用真实库存编队，权威技能指令走共享 Battle 和现有 `BattlePreviewRoom`，敌方用现有技能 AI，模式固定 PvE。敌阵按配置的连续波次推进，怪物定义与技能来自独立 `BattleMonsterCatalog`，不会插入库存英雄表。项目关卡的数值和敌阵编排由项目配表定义；不能把它们称为原作未取得的波次表或怪物属性公式。
 
 ## 配置与导入边界
 
-作者源是 `Config/Dungeons/Catalog.json` 与 `Enemies.json`；源码已注册服务、HTTP及嵌入资源，数据库 `dungeon_config` 以 `realm_id` 为主键，`revision/catalog/enemies` 同一行原子更新。列表和全新开场每次重新读当前行，不用静态文件或进程级配置缓存，运营改表无需重启。幂等开场重试先按本人／区服请求身份读取原尝试；已开场战斗的读取、指令、结果和放弃只用冻结数据，即使当前配置被删或误配也可继续。新开场和列表仍对缺失／非法配置拒绝。
+作者源是 `Config/Dungeons/Catalog.json`、`Enemies.json` 与独立怪物目录；源码已注册服务、HTTP及嵌入资源，数据库 `dungeon_config` 以 `realm_id` 为主键，`revision/catalog/enemies/monsters` 同一行原子更新。`monsters` 保存完整 `BattleMonsterCatalog.Data`（含召唤属性锚点），列表和全新开场每次重新读当前行，不用嵌入文件或进程级目录缓存作产品数值默认。运营改表无需重启；未知程序、条件或状态在构造目录时严格拒绝。幂等开场重试先按本人／区服请求身份读取原尝试；已开场战斗的读取、指令、结果和放弃只用冻结数据，即使当前配置被删或误配也可继续。新开场和列表仍对缺失／非法配置拒绝。
 
 `DungeonCatalog.Parse(string)` 做 schema 1、49 关／等级门槛、正数资源、现有库存身份、整万概率、合法部位／套装的运行时语义校验。每类难度必须完整且唯一为 1..7，各难度解锁门槛递增、1..10000；关卡 ID 是独立唯一 ASCII 身份，不从门槛生成。运营把 `equipment_10` 解锁等级调成 8 时保留原 ID，历史记录不随之重命名；实际账号上限仍由现有 Rank 表决定。它不读取作者 `references`，不拿 `provenance` 的产品文件全 SHA 当实时运行约束；作者工具的来源核查与运行时语义分别负责不同事情。正数运营奖励／经验、体力和有效权重可按同版本 schema 调整；已有尝试始终使用自己的冻结数据。
 
-`DungeonBattle.ParseEnemies(string)` 的生产源为 `{schema:1,definitions:[...],templates:[...],formations:[{id,units:[{slot,definitionRef,templateRef}]}]}`。definition 显式给出 `id/definitionId/nameKey/formId/presentationId/element/skillIds`；目前唯一支持的内部身份组合是 `preview.slime/battle.preview.slime/preview/slime/[preview.slime.s1]`，元素精确为 Fire/Ice/Wind/Dark，其他图、技能、数字枚举或大小写变体均拒绝。template 显式给出 `id/level/rank/stats`，rank 精确为 Normal/Elite/Boss，stats 是现有 BattleStats 的八个整数字段，无额外夹击率字段。
+`DungeonBattle.ParseEnemies(string, BattleMonsterCatalog)` 接受显式波次源 `{schema:2,definitions:[...],templates:[...],formations:[{id,waves:[{id,isBoss,units:[{slot,definitionRef,templateRef}]}]}]}`。每场 1–10 波，波次 ID 唯一，波内 1–4 个敌人。definition 显式给出 `id/definitionId/nameKey/formId/presentationId/element/skillIds`，并与本次同区服配置行解析的目录逐字段核对；无显式参数时的 `AstralOath.MonsterCatalog` 嵌入值仅用于源验证和测试，不作为正常开场的配置回退。不能从图名或英雄 ID 推造怪物。template 显式给出 `id/level/rank/stats`，rank 精确为 Normal/Elite/Boss，stats 是现有 BattleStats 的八个整数字段，无额外夹击率字段。schema 1 单波格式与 `preview.slime` 仅供已有预览和显式隔离回归数据使用，不作为真实怪物缺失时的产品回退。
 
 所有定义和模板（包括未引用项）均校验；ID 必须唯一、引用存在。每组 1..4 敌人，位置严格为 1..N，不自动补空或重排。数值防护范围为等级 1..10000，攻击／防御 0..1000000，生命 1..1000000000，速度 1..10000，暴击率 0..10000，暴伤／效命／效抗 0..1000000；这些是输入防护，不是平衡推荐。解析后单位尾部 `monster` 包含完整解析后的身份、技能、模板、等级、rank 和 stats，写入尝试后不再按最新 ref 补数。`Create` 用 `BattleUnit.CreateMonster` 和 `BattlePreviewFactory.CreateOwnedEncounter`，怪物 AI 的技能也走真实指令路径。
 
@@ -25,7 +25,7 @@
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
 - `GET /api/dungeons`：49 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。
-- `GET /api/dungeons/stages/{stageId}`：指定关卡详情及掉落概率。
+- `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
 - `POST /api/dungeons/stages/{stageId}/start`：`{requestId,heroInstanceIds}`；requestId 为非零 N 格式 UUID，数组 1–4 位，空字符串保留站位。不存在的库存、重复实例／同角色、未开放英雄和未解锁难度均在扣费前拒绝。
 - `GET /api/dungeons/battles/{id}?after=0`：复用 BattlePreviewUpdate 与事件游标。
@@ -39,14 +39,24 @@ Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `
 
 锁顺序沿用 inventory owner 的 `arena_player FOR UPDATE`。新开场在同一事务冻结关卡、玩家成长／装备／技能、敌阵和服务器种子，按服务端种子生成并冻结装备，登记独立库存流水并扣配置体力（当前8），写 battle/record/audit 后提交。配置变动不会修改已开场的奖励或阵容。
 
-指令事务从冻结数据与已提交命令重建 room，不能先改共享缓存；只有引擎终局 `AllyVictory` 才在同一事务锁定一次结算、发固定资源／合法装备、给配置账号经验、按现有半上限返体、保存收据、追加权威审计与回放。失败、取消事务、放弃或重试不会重复发奖。余额溢出或装备满使整个终局指令事务回滚，之后仍可用原命令重试，不重抽奖励。
+指令事务从冻结数据与已提交命令重建 room，不能先改共享缓存。开场同时冻结全部波和怪物目录（含隐藏技能、召唤模板）；恢复不读取最新怪物数值。中间清波只发 `WaveStarted`，保持同一 battleId、操作序号和随机流，英雄 HP、死亡、状态、CD、行动条、魂与贡献延续，不发 `BattleEnded` 或奖励。召唤按空槽分配全场唯一实例 ID，`UnitAdded` 携带完整单位快照；满位不增加单位，重复命令不重复召唤。
+
+只有所有波完成后的引擎终局 `AllyVictory` 才在同一事务锁定一次结算、发固定资源／合法装备、给配置账号经验、按现有半上限返体、保存收据、追加权威审计与回放。失败、取消事务、放弃或重试不会重复发奖。余额溢出或装备满使整个终局指令事务回滚，之后仍可用原命令重试，不重抽奖励。
 
 `dungeon.start/dungeon.finish/dungeon.reward/dungeon.abandon` 记录主体和 battleId，不保存密码、token 或自由文本。现有 `BattleRecordStore.Begin/Append` 保存完整事件磁带，mode 为 dungeon；胜败终局可供历史接口读取，客户端已按Dungeon PvE模式水合及只读回放。放弃保留真实InProgress快照和已有磁带，记录metadata.terminalReason=abandoned并完成记录时间；不伪造引擎胜败、终止事件或outcome。当前沿用固定防守模式的 0 决策等待时长，不能称测到了玩家实际点击时刻。
 
 怪物席位的记录头像 `avatarId` 为 null，不冒用玩家英雄身份；真实怪物定义仍在冻结阵容中。客户端通用怪物头像显示由 UI 接入，不能把空头像误解为缺少敌人配置。
 
-引擎／装备／神器规则身份变化会拒绝继续旧活动战斗；只读结果保留。历史回放来自磁带，不能把公开回放输入送回真实结算接口。原版怪物资源、多波、完整界面、Player 与发行包均不在此纯服务端切片验收范围。
+引擎／装备／神器规则身份变化会拒绝继续旧活动战斗；只读结果保留。历史回放来自磁带，初始与终局快照包含当前／总波，事件包含跨波和召唤后的成员，不靠本机重新推演。不能把公开回放输入送回真实结算接口。纯服务端规则测试不代表完整界面、原图演出、音效、Player 或发行包验收。
 
 ## 验证入口
 
-`Server/Tests/DungeonTests.cs` 覆盖配置拒绝、可编辑解锁门槛与稳定 ID、引用解析、冻结往返、实际作者敌阵的数值创建、怪物真实技能及同种子合法指令重放。源配置／纯规则、真实 MySQL 事务与客户端发行验收应分别记录；纯规则通过不能替代发奖、并发、回滚、区服隔离或 Player 验证。运行回执与具体完成状态由协调者写入 Delivery 和 ProjectStatus，不作为运行配置。
+`Server/Tests/DungeonTests.cs` 覆盖配置拒绝、可编辑解锁门槛与稳定 ID、引用解析、冻结往返、实际作者敌阵的数值创建、怪物真实技能及同种子合法指令重放。`BattleWaveTests`、`DungeonWaveTests` 分别覆盖共享波次状态和服务端冻结后的连续指令重放；`DungeonHttpTests` 的 Slime 数据是独立测试夹具，不读取产品敌阵来假设战斗时序，其中多波项覆盖中间不发奖、重启、幂等扣费、云记录和放弃。源配置／纯规则、真实 MySQL 事务与客户端发行验收分别记录；未执行的数据库项不能凭源码宣告通过。运行回执与具体完成状态由协调者写入 Delivery 和 ProjectStatus，不作为运行配置。
+
+## 队伍改名与扩充
+
+`DungeonSquad` 保持 `{number,name,heroInstanceIds}`，列表响应为 `{selectedSquad,squads,maximumSquads}`；最大数直接取当前区服规则，供通用加队按钮据实际配置禁用。`POST /api/dungeons/squads` 接收 `{number}`，只允许新增当前数量+1；新增时同时选中该队，已经存在的 number 只返回当前列表，不重复审计或变更选择。调用方在响应丢失时须沿用同一个待确认 number 重试，成功取得列表后才能计算下一个编号。
+
+现有 `PUT /squads/{number}` 可附 `name` 与 `number`，body.number 若出现必须等于路径。省略 name 保留自定义名；显式空白名被拒绝。队名复用 Foundation/SquadInput 与竞技场同一规则：Trim 后纯 ASCII 最多16个 Unicode 标量，其余最多14个，拒绝控制符及富文本尖括号；四槽空位保留，实例与同模板唯一性仍由权威库存校验。
+
+`Squads.json` 的 squadCount 仅初始化玩家数量，maxSquadCount 为项目配置上限，默认5/20，不是原版扩队费用或奖励。数量与选中按玩家/realm 存于 dungeon_squad_selected，自定义名存 dungeon_squad.name；减少上限不隐藏或删除既有队伍，只拒绝继续新增。namePattern 仍作用于未改名队伍。新057迁移回填既有最高队号和选择，不改054–056；操作、选择、姓名与审计共用 owner 锁和事务。

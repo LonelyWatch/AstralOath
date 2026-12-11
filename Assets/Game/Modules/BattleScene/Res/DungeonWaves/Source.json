@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "converterSha256": "cf1cc25b304d04ee0bc20f32d91425f59dc277704e575a409170838435ed813a",
+  "roots": [
+    "effect/uieff_boss_encounter.cfx",
+    "effect/uieff_warning_mark.cfx",
+    "effect/uieff_stageclear.cfx",
+    "img/game_hud_bar_boss.png",
+    "img/_game_hud_bar_boss_brd.png",
+    "img/_game_hud_bar_boss_brd2.png",
+    "img/cm_hud_top_titlebg.png",
+    "img/cm_icon_etcbattle.png",
+    "img/_game_hud_bar_charge_end.png",
+    "img/_game_hud_bar_charge_bg_2.png",
+    "img/_game_hud_bar_charge_bg_3.png",
+    "img/_game_hud_bar_charge_bg_4.png",
+    "img/_game_hud_bar_charge_bg_5.png",
+    "img/_game_hud_bar_charge_1_2.png",
+    "img/_game_hud_bar_charge_1_3.png",
+    "img/_game_hud_bar_charge_2_3.png",
+    "img/_game_hud_bar_charge_1_4.png",
+    "img/_game_hud_bar_charge_2_4.png",
+    "img/_game_hud_bar_charge_3_4.png",
+    "img/_game_hud_bar_charge_1_5.png",
+    "img/_game_hud_bar_charge_2_5.png",
+    "img/_game_hud_bar_charge_3_5.png",
+    "img/_game_hud_bar_charge_4_5.png"
+  ],
+  "files": [
+    {
+      "source": "SevenEpicRaw/effect/uieff_boss_encounter.atlas",
+      "sourceSha256": "425cf6cec63d965b8a470041e43c3f302fac02ee0e599a6b64108f9dbc7a6329",
+      "asset": "BossIntroAtlas.txt",
+      "dependencies": [
+        "BossIntroPage.png"
+      ],
+      "assetSha256": "425cf6cec63d965b8a470041e43c3f302fac02ee0e599a6b64108f9dbc7a6329"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_boss_encounter.cfx",
+      "sourceSha256": "9a80c5e01ed6bb05448963c9e0d54be411f2bb0615b5ab7ebdf7da1a1e67a683",
+      "asset": "BossIntroFx.json",
+      "dependencies": [
+        "BossIntroSpine.json"
+      ],
+      "assetSha256": "7de955498dda2ee3528154c8935d5db119536ec68494e764208bff8a5fd2bf8a"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_boss_encounter.scsp",
+      "sourceSha256": "81ed1cf8bc7fb9d5d8f1fb9f124bb5a8aa4be7e7b980037c2fcb34ab19a28b9b",
+      "asset": "BossIntroSpine.json",
+      "dependencies": [
+        "BossIntroAtlas.txt"
+      ],
+      "spineVersion": "3.8.99",
+      "animations": [
+        {
+          "name": "animation",
+          "duration": 3.066699981689453
+        },
+        {
+          "name": "uieff_boss_encounter_kraken",
+          "duration": 3.066699981689453
+        },
+        {
+          "name": "uieff_warning_mark",
+          "duration": 1.5
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "uieff_boss_encounter.sct",
+          "asset": "BossIntroPage.png"
+        }
+      ],
+      "assetSha256": "0b1a956529503d4213cfee0a487d02213d710dcbc90c4530460e8c81b909b4c9"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_boss_encounter.sct",
+      "sourceSha256": "06f711c096c85e301610cd39d9f90e329cab92d4b06146f7b04cd1680129b5e8",
+      "asset": "BossIntroPage.png",
+      "dependencies": [],
+      "texture": {
+        "width": 943,
+        "height": 1108,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "9cb1fe306d78d106fa8d59f935876be8c990bb8e6d497cf2d565919a0c397bd8"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stageclear.atlas",
+      "sourceSha256": "365fefc1db9fe2b5e461d85dda7f458168e11e4db480f2eec53bdd6332b2b441",
+      "asset": "ClearIntroAtlas.txt",
+      "dependencies": [
+        "ClearIntroPage.png"
+      ],
+      "assetSha256": "365fefc1db9fe2b5e461d85dda7f458168e11e4db480f2eec53bdd6332b2b441"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stageclear.cfx",
+      "sourceSha256": "a2f17a0b2cff79305ac326f254b11b3373aeeccffc7a6b0fe7a88da7eeddbdc3",
+      "asset": "ClearIntroFx.json",
+      "dependencies": [
+        "ClearIntroSpine.json"
+      ],
+      "assetSha256": "14ff744d275093de04a8e81b44aa53fad99f878c086128d29bb22b6ba51fd52f"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stageclear.scsp",
+      "sourceSha256": "4b1af4b1a143f90136495109cf502f9457b8af5e7388db8701ab85b994e46a89",
+      "asset": "ClearIntroSpine.json",
+      "dependencies": [
+        "ClearIntroAtlas.txt"
+      ],
+      "spineVersion": "3.8.99",
+      "animations": [
+        {
+          "name": "loop_1",
+          "duration": 3.0
+        },
+        {
+          "name": "loop_2",
+          "duration": 3.0
+        },
+        {
+          "name": "loop_3",
+          "duration": 3.0
+        },
+        {
+          "name": "loop_clear",
+          "duration": 3.0
+        },
+        {
+          "name": "start_1",
+          "duration": 1.666700005531311
+        },
+        {
+          "name": "start_2",
+          "duration": 1.666700005531311
+        },
+        {
+          "name": "start_3",
+          "duration": 1.666700005531311
+        },
+        {
+          "name": "start_clear",
+          "duration": 1.666700005531311
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "uieff_stageclear.sct",
+          "asset": "ClearIntroPage.png"
+        }
+      ],
+      "assetSha256": "3619dd30617e08441971c2701d36a66d280afc76f6dd3a8f660cf02af5ba1aa6"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stageclear.sct",
+      "sourceSha256": "2d9c1b830b3cf096b00bc61b0112ce79873088c54e6bc80769a0decfaf1a35db",
+      "asset": "ClearIntroPage.png",
+      "dependencies": [],
+      "texture": {
+        "width": 511,
+        "height": 1193,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved",
+        "whitePmaRegions": [
+          "flash",
+          "star_back_1",
+          "star_back_2"
+        ]
+      },
+      "assetSha256": "d0ff86316d028672fad2269fdfead60bbb8ebfa3f9dcf13ca3427384a507dfae"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_warning_mark.cfx",
+      "sourceSha256": "4d4236ebefe9c07e0c158df12786cdec9e2ab8e609230d517179b864240b9d82",
+      "asset": "BossWarningFx.json",
+      "dependencies": [
+        "BossIntroSpine.json"
+      ],
+      "assetSha256": "1b81891441ff8801ba5709068caa0e19e32d479576bd9b759a249b6b19dc64a1"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_boss_brd.png",
+      "sourceSha256": "4d008bd3f3ad9beb95572d4feaf81713a1b6fb49cc5b6e02cd7e4752cbc77654",
+      "asset": "BossHealthFrame.png",
+      "dependencies": [],
+      "assetSha256": "4d008bd3f3ad9beb95572d4feaf81713a1b6fb49cc5b6e02cd7e4752cbc77654"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_boss_brd2.png",
+      "sourceSha256": "caed459f1cf9596f92784a0947ca809cdd193069ce2874a4be1ac3181252faf4",
+      "asset": "BossHealthSub.png",
+      "dependencies": [],
+      "assetSha256": "caed459f1cf9596f92784a0947ca809cdd193069ce2874a4be1ac3181252faf4"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_1_2.png",
+      "sourceSha256": "214b1991b5446f6da1ce9333419c8895606ddb64bfeba8a4ced62f896ab2a897",
+      "asset": "Hud/Charge1Of2.png",
+      "dependencies": [],
+      "assetSha256": "214b1991b5446f6da1ce9333419c8895606ddb64bfeba8a4ced62f896ab2a897"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_1_3.png",
+      "sourceSha256": "63b46cb3b040b16a3edb95d6f18d2e5d77c8a2672e77c737de5ae19e1289dca8",
+      "asset": "Hud/Charge1Of3.png",
+      "dependencies": [],
+      "assetSha256": "63b46cb3b040b16a3edb95d6f18d2e5d77c8a2672e77c737de5ae19e1289dca8"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_1_4.png",
+      "sourceSha256": "e0a645216e640a774c57d1ff96e3af9ae9dcaa0260b151424e2dad3b0a1cad16",
+      "asset": "Hud/Charge1Of4.png",
+      "dependencies": [],
+      "assetSha256": "e0a645216e640a774c57d1ff96e3af9ae9dcaa0260b151424e2dad3b0a1cad16"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_1_5.png",
+      "sourceSha256": "d5cbc53bfe87761a9611277e3bbb73dced9fca02b433b14bc5ede6cfea5b508f",
+      "asset": "Hud/Charge1Of5.png",
+      "dependencies": [],
+      "assetSha256": "d5cbc53bfe87761a9611277e3bbb73dced9fca02b433b14bc5ede6cfea5b508f"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_2_3.png",
+      "sourceSha256": "5bebd5602cea03340e8f2708304ca3427447e3337340c43737c9c95fa7f20878",
+      "asset": "Hud/Charge2Of3.png",
+      "dependencies": [],
+      "assetSha256": "5bebd5602cea03340e8f2708304ca3427447e3337340c43737c9c95fa7f20878"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_2_4.png",
+      "sourceSha256": "ba61ffff422c85799204a341650a32c7cf0698d2029a942e4c08ff62740e1d13",
+      "asset": "Hud/Charge2Of4.png",
+      "dependencies": [],
+      "assetSha256": "ba61ffff422c85799204a341650a32c7cf0698d2029a942e4c08ff62740e1d13"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_2_5.png",
+      "sourceSha256": "58dfb74e7972c79931fe1d6a1c0e69437e6866ea1898ea59f93d3a0f109b3820",
+      "asset": "Hud/Charge2Of5.png",
+      "dependencies": [],
+      "assetSha256": "58dfb74e7972c79931fe1d6a1c0e69437e6866ea1898ea59f93d3a0f109b3820"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_3_4.png",
+      "sourceSha256": "14ce0a9c27e1c1d739dce00ab4a8cea3cb01f580a77b9240b9c36038f378178d",
+      "asset": "Hud/Charge3Of4.png",
+      "dependencies": [],
+      "assetSha256": "14ce0a9c27e1c1d739dce00ab4a8cea3cb01f580a77b9240b9c36038f378178d"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_3_5.png",
+      "sourceSha256": "124d9da668ea1c34d81564adc8b976dd90e2fc69db5c0a3f39a5639483a2e155",
+      "asset": "Hud/Charge3Of5.png",
+      "dependencies": [],
+      "assetSha256": "124d9da668ea1c34d81564adc8b976dd90e2fc69db5c0a3f39a5639483a2e155"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_4_5.png",
+      "sourceSha256": "3d59aeb8f8e6f7a6c501bd6d3057e41ddd3448dc8c8f3c5a8219fc30e558b323",
+      "asset": "Hud/Charge4Of5.png",
+      "dependencies": [],
+      "assetSha256": "3d59aeb8f8e6f7a6c501bd6d3057e41ddd3448dc8c8f3c5a8219fc30e558b323"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_bg_2.png",
+      "sourceSha256": "da8bda09a5971388b15580793c86868d7ac099b5792d258005971ff16a4d2ebd",
+      "asset": "Hud/ChargeBase2.png",
+      "dependencies": [],
+      "assetSha256": "da8bda09a5971388b15580793c86868d7ac099b5792d258005971ff16a4d2ebd"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_bg_3.png",
+      "sourceSha256": "3e50fa9913e825a11928116725ba2134940619a7a4aad908ffb07104f2617e41",
+      "asset": "Hud/ChargeBase3.png",
+      "dependencies": [],
+      "assetSha256": "3e50fa9913e825a11928116725ba2134940619a7a4aad908ffb07104f2617e41"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_bg_4.png",
+      "sourceSha256": "a0892c8f52c9c8e8cdf27d4a79f4dd05b8850c5c28447e865db988aee3bce911",
+      "asset": "Hud/ChargeBase4.png",
+      "dependencies": [],
+      "assetSha256": "a0892c8f52c9c8e8cdf27d4a79f4dd05b8850c5c28447e865db988aee3bce911"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_bg_5.png",
+      "sourceSha256": "b892622bee3680e5a4836ac3605fb73f47d28dd94e97e90f0e5350037ae785bd",
+      "asset": "Hud/ChargeBase5.png",
+      "dependencies": [],
+      "assetSha256": "b892622bee3680e5a4836ac3605fb73f47d28dd94e97e90f0e5350037ae785bd"
+    },
+    {
+      "source": "SevenEpicRaw/img/_game_hud_bar_charge_end.png",
+      "sourceSha256": "4b84905cfef8736b8ea536c98c3c069f96a5020e0c87cc4c8f4e4ff8d509a731",
+      "asset": "Hud/ChargeEnd.png",
+      "dependencies": [],
+      "assetSha256": "4b84905cfef8736b8ea536c98c3c069f96a5020e0c87cc4c8f4e4ff8d509a731"
+    },
+    {
+      "source": "SevenEpicRaw/img/cm_hud_top_titlebg.png",
+      "sourceSha256": "83eeb1069f8ef3b43d16105002c8a90fb098fd87b5708741f399c0037f04fea7",
+      "asset": "Hud/TopBackdrop.png",
+      "dependencies": [],
+      "assetSha256": "83eeb1069f8ef3b43d16105002c8a90fb098fd87b5708741f399c0037f04fea7"
+    },
+    {
+      "source": "SevenEpicRaw/img/cm_icon_etcbattle.png",
+      "sourceSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931",
+      "asset": "Hud/WaveSwords.png",
+      "dependencies": [],
+      "assetSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_hud_bar_boss.png",
+      "sourceSha256": "ef32e9bac3bb9ec083d63e41c58db03a33896cde2b5e87dc1d6715b7c40d19cd",
+      "asset": "BossHealthBase.png",
+      "dependencies": [],
+      "assetSha256": "ef32e9bac3bb9ec083d63e41c58db03a33896cde2b5e87dc1d6715b7c40d19cd"
+    }
+  ],
+  "layouts": [
+    {
+      "source": "SevenEpicRaw/wnd/game_hud_battle_step.csb",
+      "sha256": "0cfacc9e58fd0c772f3b7ac652c0d04b0d70267f45e8ecb8a9abefac2f664969"
+    },
+    {
+      "source": "SevenEpicRaw/wnd/hpbar_boss.csb",
+      "sha256": "ff55e00c93df4660bb3ff8a5b46007f80db74a5b56989125cee3f67b83cf44de"
+    }
+  ],
+  "reusedArrow": {
+    "source": "SevenEpicRaw/img/game_hud_arrow.png",
+    "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudArrow.png",
+    "sha256": "1fb862a68db002a35c66fb369e09109e4161a49fa340672236452534cd39c465"
+  },
+  "reference": {
+    "video": "UserRecording20261210T215549",
+    "interval": "12:34-12:40",
+    "selection": "The red skull and serif BOSS match uieff_boss_encounter; the older boss_encounter sans-serif art is deliberately excluded.",
+    "sourceScale": 2.24,
+    "bossAnimation": "animation",
+    "warningAnimation": "uieff_warning_mark",
+    "observedRunSeconds": 1.5,
+    "timingBoundary": "Run duration is a project presentation setting fitted to visible 12:34-12:36; no battle state or rewards are driven by it.",
+    "clear": {
+      "interval": "13:36-13:40",
+      "source": "effect/uieff_stageclear.cfx",
+      "startAnimation": "start_clear",
+      "loopAnimation": "loop_clear",
+      "startSeconds": 1.666700005531311,
+      "loopSeconds": 3,
+      "selection": "The gold diamond, centre star and separate serif CLEAR glyphs match the full reference frame at 13:38.",
+      "timingBoundary": "The source loops until its UI owner exits; the project scene holds the loop for a bounded configurable interval before notifying the MVP UI. Neither callback awards resources."
+    }
+  }
+}

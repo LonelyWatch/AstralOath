@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/model/undead_candle.scsp/json",
+  "atlasAddress": "monster/source/model/undead_candle.atlas",
+  "pages": [
+    {
+      "name": "undead_candle.sct",
+      "address": "monster/source/model/undead_candle.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

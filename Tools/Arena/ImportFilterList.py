@@ -58,7 +58,7 @@ def prepare(source,locale):
                 require(bool(re.fullmatch('[a-z0-9_]+',stem)),'Unsafe original icon identity')
                 original=source/'buff'/(stem+'.png');raw=original.read_bytes()
                 require(raw.startswith(b'\x89PNG\r\n\x1a\n'),'Expected original PNG: '+stem)
-                target='Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/'+icon+'.png'
+                target='Assets/Game/Common/Res/Textures/Formation/Controls/'+icon+'.png'
                 textures.append({'source':source_id(original,source),'sourceSha256':sha(raw),'target':target,'bytes':len(raw)})
     require(len(choices)==82 and len(textures)==55,'Original filter source cardinality changed')
     require(len({(r['group'],r['key']) for r in choices})==82,'A source filter key collides')
@@ -70,7 +70,7 @@ def meta_text():
 
 def import_combat(source,check):
     original=source/'img/cm_icon_etcbattle.png';raw=original.read_bytes()
-    target=ROOT/'Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterCombat.png'
+    target=ROOT/'Assets/Game/Common/Res/Textures/Formation/Controls/FilterCombat.png'
     meta=Path(str(target)+'.meta')
     proof={'source':source_id(original,source),'sourceSha256':sha(raw),'target':target.relative_to(ROOT).as_posix(),
         'bytes':len(raw),'targetSha256':sha(raw),'sourceLayout':source_id(source/'wnd/sorting_filter_stat_list.csb',source),

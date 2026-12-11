@@ -91,6 +91,17 @@ namespace AstralOath.Client.Common
             RestoreAbilityMain();
             panel.transform.SetAsLastSibling();
             panels.OpenScoped(panel.gameObject, scope);
+            // A shared formation may be nested before later page-owned artwork.
+            // Raise this existing modal only after OpenScoped has enabled it;
+            // keep its original BindingMap hierarchy and the same close scope.
+            var owner=panel.transform.parent.GetComponentInParent<Canvas>();
+            if(owner)
+            {
+                var layer=panel.GetComponent<Canvas>();if(!layer)layer=panel.gameObject.AddComponent<Canvas>();
+                layer.overrideSorting=true;layer.sortingLayerID=owner.sortingLayerID;
+                layer.sortingOrder=owner.sortingOrder+1;layer.worldCamera=owner.worldCamera;
+                var input=panel.GetComponent<GraphicRaycaster>();if(!input)input=panel.gameObject.AddComponent<GraphicRaycaster>();input.enabled=true;
+            }
             var options = new UIPanelBase.Panels(scope.Token);
             foreach(string group in new[]{"enhance","weaken","general"})
                 if(!effectPlates.ContainsKey(group))effectPlates.Add(group,panel.Require<GameButton>("show_"+group).image.sprite);

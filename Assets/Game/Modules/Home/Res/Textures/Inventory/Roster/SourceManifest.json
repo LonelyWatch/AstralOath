@@ -202,7 +202,7 @@
       "source": "img/_plus.png",
       "sourceSha256": "b985cc12f9d7a700c4710591cf6715facf6a74c22562e1c423d6e33373b43999",
       "outputSha256": "b985cc12f9d7a700c4710591cf6715facf6a74c22562e1c423d6e33373b43999",
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/Plus.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/Plus.png",
       "width": 28,
       "height": 23
     },

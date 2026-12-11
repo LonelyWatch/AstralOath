@@ -1,0 +1,104 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using AstralOath.Client.BattleScene;
+using AstralOath.Client.Core;
+using AstralOath.Client.Skeletons;
+using NUnit.Framework;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class DungeonIdleTests
+    {
+        const BindingFlags Members=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+        static object Field(object target,string name)=>target.GetType().GetField(name,Members).GetValue(target);
+        static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Members).Invoke(target,args);
+
+        [Test]
+        public void OriginalBossUsesTheIdleClipThatActuallyContainsItsSourceEnvironment()
+        {
+            WithBoss((actor,stage,world)=>
+            {
+                var body=(ISkeletonPlayer)Field(actor,"player");
+                Assert.That(body.CurrentAnimation,Is.EqualTo("idle"),
+                    "The source b_idle_ready has zero duration and b_idle has no timeline frames; its declared idle owns four original effects.");
+                Assert.That(Fires(world),Has.Length.EqualTo(2),"Both original si1/si2 soul flames must have actual native mesh geometry.");
+            });
+        }
+
+        [Test]
+        public void LeavingTheDeclaredIdleStopsItsEffectsAndReenteringKeepsOneEnvironment()
+        {
+            WithBoss((actor,stage,world)=>
+            {
+                // Exercise the actual existing source transition even on the old client,
+                // whose default clip selection is the separate regression above.
+                Call(actor,"PlaySourceClip","idle",true,0f,false);
+                Assert.That(Fires(world),Has.Length.EqualTo(2));
+                Call(actor,"PlaySourceClip","attacked",false,0f,false);
+                Assert.That(Fires(world),Is.Empty,"An owned idle environment may not remain alive through a non-idle action.");
+                Call(actor,"PlaySourceClip","idle",true,0f,false);
+                for(int i=0;i<10;i++)Call(stage,"Prepare",actor,"fixture.no_graph");
+                Assert.That(Fires(world),Has.Length.EqualTo(2),"Repeated preparation must not stack the same source environment.");
+                Call(actor,"DisableEditorPreview");Assert.That(Fires(world),Is.Empty);
+            });
+        }
+
+        [Test]
+        public void AnActorKeepsTheBorrowedMaterialTemplateInItsLiveSourceIdentity()
+        {
+            WithBoss((actor,stage,world)=>
+            {
+                var asset=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>("Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+                var original=asset.entries.Single(row=>row.id=="spirit_d_b_mon1").model;
+                var template=new Material(((ISkeletonPlayer)Field(actor,"player")).Root.GetComponent<MeshRenderer>().sharedMaterial);
+                var keeperRoot=new GameObject("TemplateKeeper");keeperRoot.transform.SetParent(world.transform,false);
+                var keeper=keeperRoot.AddComponent<BattlePreviewActor>();
+                try
+                {
+                    Call(keeper,"ConfigureOffscreenPreview",original,"default","TemplateKeeper","fixture.keeper");
+                    Call(keeper,"EnableEditorPreview");
+                    var model=new BattleSkillPresentationAsset{source=original.source,document=original.document,atlas=original.atlas,
+                        pageNames=original.pageNames,pages=original.pages,premultipliedAlpha=original.premultipliedAlpha,scale=original.scale};
+                    typeof(BattleSkillPresentationAsset).GetField("materialTemplate").SetValue(model,template);
+                    // Explicit edit activation uses the same release/acquire boundary as a live model swap;
+                    // the keeper keeps the old source cached while the first actor changes only template.
+                    Call(actor,"DisableEditorPreview");
+                    Call(actor,"UseBattleModel",model,"default","BossTemplate","fixture.template",null);
+                    Call(actor,"EnableEditorPreview");
+                    var source=(SkeletonPlayerSource)Field(Field(actor,"sourceLease"),"Source");
+                    Assert.That(source.TemplateMaterial,Is.SameAs(template),"A template change with the same body textures must create the correct distinct source.");
+                    Call(actor,"DisableEditorPreview");Assert.That((bool)template,Is.True,"The actor borrows its template and must not dispose the authored asset.");
+                }
+                finally{Call(keeper,"DisableEditorPreview");Object.DestroyImmediate(template);}
+            });
+        }
+
+        static MeshFilter[] Fires(GameObject world)=>world.GetComponentsInChildren<MeshFilter>(true)
+            .Where(filter=>filter.name==NodeLabel.Format("spirit_dark_eff_idle") && filter.sharedMesh && filter.sharedMesh.vertexCount>0).ToArray();
+
+        static void WithBoss(Action<BattlePreviewActor,object,GameObject> inspect)
+        {
+            var art=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>("Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+            Assert.That(art,Is.Not.Null,"Generate the original monster source payload first.");
+            var boss=art.entries.Single(row=>row.id=="spirit_d_b_mon1");
+            var world=new GameObject("DungeonIdleTest");world.SetActive(false);IDisposable stage=null;BattlePreviewActor actor=null;
+            try
+            {
+                var actorRoot=new GameObject("OriginalBoss");actorRoot.transform.SetParent(world.transform,false);
+                actor=actorRoot.AddComponent<BattlePreviewActor>();
+                // This versioned fixture presents the source hint to the new explicit hook;
+                // the old client has no hook and is tested with its actual legacy selection.
+                actor.GetType().GetMethod("ConfigureIdleAnimations",Members)?.Invoke(actor,new object[]{new[]{"idle"}});
+                Call(actor,"ConfigureOffscreenPreview",boss.model,boss.skin,boss.id,boss.id);
+                Call(actor,"EnableEditorPreview");
+                var type=typeof(BattlePreviewActor).Assembly.GetType("AstralOath.Client.BattleScene.BattleSkillPresentation",true);
+                stage=(IDisposable)Activator.CreateInstance(type,world.transform,Array.Empty<TextAsset>(),art.assets,null,null,null);
+                Call(stage,"Prepare",actor,"fixture.no_graph");inspect(actor,stage,world);
+            }
+            finally{if(actor)Call(actor,"DisableEditorPreview");stage?.Dispose();Object.DestroyImmediate(world);}
+        }
+    }
+}

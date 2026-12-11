@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,6 +22,7 @@ namespace AstralOath.Client.Dungeons
         BindingScope owner, rows;
         DungeonPageDto page;
         bool entering;
+        readonly Dictionary<string,BindingMap> typeCards=new Dictionary<string,BindingMap>(StringComparer.Ordinal);
 
         public DungeonMenuBinder(DungeonMenu view, ILocaleService locale, DungeonUiServices services,
             Func<DungeonStageDto, CancellationToken, Task> ready, Func<Task> back)
@@ -40,26 +42,76 @@ namespace AstralOath.Client.Dungeons
         public async Task OpenAsync(BindingScope scope)
         {
             owner = scope; entering = false; page = null; view.Show();
-            scope.Add(() => { rows?.Dispose(); rows = null; if (owner == scope) { owner = null; if (view.Root) view.Hide(); } });
+            scope.Add(() =>
+            {
+                rows?.Dispose(); rows = null;
+                if(owner==scope)
+                {
+                    owner=null;category=type=null;selectedDifficulty=0;
+                    if(view.Root){DungeonUiBits.Sprite(view.Get<Image>("categoryArt"),null);view.Hide();}
+                }
+            });
             DungeonUiBits.Fit(view, view.Get<RectTransform>("layout"), scope);
             services.BindHeader?.Invoke(view.Get<BindingMap>("header"), scope);
             view.Get<GameButton>("back").BindBack(scope, Back);
             view.Get<GameText>("title").text = locale.Resolve("dungeon.title");
-            for (int i = 0; i < 2; i++)
-            {
-                int index = i;
-                view.Get<GameButton>("subtype" + i).Bind(scope, _ =>
-                { type = DungeonSelection.Types(category)[index]; PaintStages(); return Task.CompletedTask; }, () => !entering);
-            }
+            view.Get<GameText>("generalTab").text = locale.Resolve("dungeon.tab.general");
+            view.Get<GameText>("seasonTab").text = locale.Resolve("dungeon.tab.season");
+            view.Get<GameText>("eventTab").text = locale.Resolve("dungeon.tab.event");
             Categories(scope);
+            TypeCards(scope);
+            PaintBackdrop();
             DungeonUiBits.Visible(view.Get<GameObject>("stagePanel"), category != null);
             DungeonUiBits.Visible(view.Get<GameObject>("categoryPanel"), category == null);
-            for (int i = 0; i < 2; i++) DungeonUiBits.Visible(view.Get<GameButton>("subtype" + i).gameObject, false);
+            RevealSelectedType();
             var next = await DungeonUiBits.Request(scope, view.Get<GameText>("status"), locale, services.ReadPage);
             scope.Token.ThrowIfCancellationRequested();
             if (owner != scope || next == null) return;
             page = next; view.Get<GameText>("status").text = "";
             if (category != null) PaintStages();
+        }
+
+        void TypeCards(BindingScope scope)
+        {
+            typeCards.Clear();view.Get<GameText>("typeTitle").text=locale.Resolve("dungeon.availableTypes");
+            foreach(var group in DungeonSelection.Categories)
+            foreach(var itemType in DungeonSelection.Types(group))
+            {
+                string selectedType=itemType,selectedGroup=group;
+                var row=DungeonUiBits.Clone(view.Get<BindingMap>("typeTemplate"),scope,"Type"+typeCards.Count);
+                typeCards.Add(selectedType,row);row.Require<GameText>("title").text=locale.Resolve("dungeon.type."+selectedType);
+                DungeonUiBits.Sprite(row.Require<Image>("art"),services.Art?services.Art.TypeCard(selectedType):null);
+                row.Require<GameButton>("button").Bind(scope,_=>
+                {
+                    if(type==selectedType)return Task.CompletedTask;
+                    category=selectedGroup;type=selectedType;selectedDifficulty=0;PaintStages();return Task.CompletedTask;
+                },()=>!entering);
+            }
+        }
+
+        void RevealSelectedType()
+        {
+            if (type == null || !typeCards.TryGetValue(type, out var selected)) return;
+            var list = view.Get<ScrollRect>("typeScroll");
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+            var corners = new Vector3[4];
+            selected.Require<Image>("art").rectTransform.GetWorldCorners(corners);
+            float bottom = float.PositiveInfinity, top = float.NegativeInfinity;
+            foreach (var corner in corners)
+            {
+                float y = list.viewport.InverseTransformPoint(corner).y;
+                bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y);
+            }
+            var bounds = list.viewport.rect;
+            float correction = bottom < bounds.yMin ? bounds.yMin - bottom :
+                top > bounds.yMax ? bounds.yMax - top : 0;
+            if (Mathf.Approximately(correction, 0)) return;
+            list.StopMovement();
+            var local = list.content.parent.InverseTransformVector(list.viewport.TransformVector(new Vector3(0, correction, 0)));
+            var offset = list.content.anchoredPosition;
+            list.content.anchoredPosition = new Vector2(offset.x, Mathf.Clamp(offset.y + local.y, 0,
+                Mathf.Max(0, list.content.rect.height - bounds.height)));
         }
 
         void Categories(BindingScope scope)
@@ -72,7 +124,7 @@ namespace AstralOath.Client.Dungeons
                 DungeonUiBits.Sprite(row.Require<Image>("icon"), services.Art ? services.Art.CategoryIcon(id) : null);
                 row.Require<GameObject>("selected").SetActive(false);
                 row.Require<GameButton>("button").Bind(scope, _ =>
-                { category = id; type = DungeonSelection.Types(id)[0]; selectedDifficulty = 0; PaintStages(); return Task.CompletedTask; }, () => !entering);
+                { category = id; type = DungeonSelection.Types(id)[0]; selectedDifficulty = 0; PaintStages(); RevealSelectedType(); return Task.CompletedTask; }, () => !entering);
             }
         }
 
@@ -82,14 +134,11 @@ namespace AstralOath.Client.Dungeons
             rows?.Dispose(); rows = new BindingScope(owner.Token);
             DungeonUiBits.Visible(view.Get<GameObject>("categoryPanel"), false);
             DungeonUiBits.Visible(view.Get<GameObject>("stagePanel"), true);
-            view.Get<GameText>("title").text = locale.Resolve("dungeon.category." + category);
-            DungeonUiBits.Sprite(view.Get<Image>("categoryArt"), services.Art ? services.Art.Category(category) : null);
-            string[] types = DungeonSelection.Types(category);
-            for (int i = 0; i < 2; i++)
-            {
-                DungeonUiBits.Visible(view.Get<GameButton>("subtype" + i).gameObject, i < types.Length);
-                if (i < types.Length) view.Get<GameText>("subtypeLabel" + i).text = locale.Resolve("dungeon.type." + types[i]);
-            }
+            view.Get<GameText>("title").text = locale.Resolve("dungeon.title");
+            view.Get<GameText>("categoryName").text=locale.Resolve("dungeon.category."+category);
+            view.Get<GameText>("categoryDescription").text=locale.Resolve("dungeon.category."+category+".description");
+            PaintBackdrop();
+            foreach(var entry in typeCards)entry.Value.Require<GameObject>("selected").SetActive(entry.Key==type);
             if (page == null) return;
             foreach (var stage in page.stages.Where(s => s.typeId == type).OrderBy(s => s.difficulty))
             {
@@ -97,7 +146,7 @@ namespace AstralOath.Client.Dungeons
                 bool canEnter = DungeonSelection.CanEnter(stage, page.rank);
                 row.Require<GameText>("title").text = stage.displayName;
                 row.Require<GameText>("cost").text = string.Format(locale.Resolve("dungeon.energy"), stage.energyCost);
-                row.Require<GameText>("gate").text = canEnter ? "" : locale.Resolve(
+                row.Require<GameText>("gate").text = canEnter ? locale.Resolve("dungeon.available") : locale.Resolve(
                     !stage.equipmentAvailable && (stage.typeId == "equipment" || stage.typeId == "accessory") ? "dungeon.equipmentPending" :
                     page.rank < stage.unlockRank || !stage.unlocked ? "dungeon.rankGate" : "dungeon.unavailable");
                 if (page.rank < stage.unlockRank || !stage.unlocked) row.Require<GameText>("gate").text = string.Format(locale.Resolve("dungeon.rankGate"), stage.unlockRank);
@@ -120,10 +169,18 @@ namespace AstralOath.Client.Dungeons
         {
             if (category == null) return back();
             category = type = null; rows?.Dispose(); rows = null;
+            PaintBackdrop();
             DungeonUiBits.Visible(view.Get<GameObject>("stagePanel"), false); DungeonUiBits.Visible(view.Get<GameObject>("categoryPanel"), true);
             view.Get<GameText>("title").text = locale.Resolve("dungeon.title");
-            for (int i = 0; i < 2; i++) DungeonUiBits.Visible(view.Get<GameButton>("subtype" + i).gameObject, false);
             return Task.CompletedTask;
+        }
+        void PaintBackdrop()
+        {
+            var image=view.Get<Image>("categoryArt");
+            var sprite=category!=null&&type!=null&&services.Art?services.Art.StageBackdrop(type):null;
+            DungeonUiBits.Sprite(image,sprite);
+            view.Get<Image>("stageTopShade").enabled=sprite;
+            if(sprite)image.GetComponent<AspectRatioFitter>().aspectRatio=sprite.rect.width/sprite.rect.height;
         }
     }
 }

@@ -1,0 +1,192 @@
+{
+  "id": "m_undead_candle_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 31,
+        "y": -20.0,
+        "curve": "0.03831417,0.5520833,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill2",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "time": 200,
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "guid": 5,
+        "etty": "IDLE"
+      },
+      {
+        "scale": "1.1",
+        "curve": "0.06896552,0.8437499,1,1",
+        "time": 500,
+        "guid": 6,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.25",
+        "curve": "0,0.5937499,1,1",
+        "time": 100,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "undead_candle_skill_02.cfx",
+        "x": -5.0,
+        "scale": 1.0,
+        "location": 11,
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": 2000,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 500,
+        "fadeOut": 500,
+        "guid": 10,
+        "etty": "DARK"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 11,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "delay": 500,
+        "Desc": "500",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 6,
+        "delay": 1452,
+        "when": 1,
+        "Desc": "1452",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "delay": 1452,
+        "when": 1,
+        "Desc": "1452",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "effect/undead_candle.atlas",
+      "address": "monster/source/effect/undead_candle.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/undead_candle.sct",
+      "address": "monster/source/effect/undead_candle.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/undead_candle_eff.atlas",
+      "address": "monster/source/effect/undead_candle_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/undead_candle_eff.scsp",
+      "address": "monster/source/effect/undead_candle_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/undead_candle_skill_02.cfx",
+      "address": "monster/source/effect/undead_candle_skill_02.cfx",
+      "type": "effect"
+    }
+  ],
+  "diagnostics": []
+}

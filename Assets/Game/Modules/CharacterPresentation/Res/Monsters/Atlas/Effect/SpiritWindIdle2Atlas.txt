@@ -1,0 +1,27 @@
+
+spirit_wind_idle_2.sct
+size: 173,201
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball
+  rotate: false
+  xy: 32, 173
+  size: 26, 26
+  orig: 26, 26
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+spirit/wind_wing
+  rotate: true
+  xy: 2, 173
+  size: 18, 28
+  orig: 18, 28
+  offset: 0, 0
+  index: -1

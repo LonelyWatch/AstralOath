@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_dark_aura2",
+      "z": "30",
+      "format": "particle"
+    }
+  ]
+}

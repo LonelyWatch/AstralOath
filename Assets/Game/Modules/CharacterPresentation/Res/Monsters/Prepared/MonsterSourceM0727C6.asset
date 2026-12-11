@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceM0727C6
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+  atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+  pageNames:
+  - undead_candle.sct
+  pages:
+  - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

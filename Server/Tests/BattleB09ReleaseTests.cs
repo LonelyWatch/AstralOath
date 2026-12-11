@@ -12,7 +12,9 @@ public sealed class BattleB09ReleaseTests
     {
         var data = BattleBatch02Tests.Catalog();
         Assert.Equal(160, data.heroes.Length);
-        Assert.Equal(28u, BattlePreviewFactory.RulesVersion);
+        var match = BattlePreviewFactory.CreateOwnedDuel("b09-current-catalog", 1, data,
+            [new BattleOwnedHero("c1001", 60, 6, 6)], [new BattleOwnedHero("c1001", 60, 6, 6)]);
+        Assert.Equal(BattlePreviewFactory.RulesVersion, match.Snapshot.RulesVersion);
         var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
         using var stream = typeof(SummonCatalog).Assembly.GetManifestResourceStream("AstralOath.SummonBanners")!;
         var config = JsonSerializer.Deserialize<SummonConfiguration>(stream, SummonCatalog.JsonOptions)!;

@@ -12,7 +12,7 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
-        private const string HeroSearchPath=Home+"Res/Prefab/HeroSearchPanel.prefab";
+        private const string HeroSearchPath=Common+"Prefab/HeroSearchPanel.prefab";
 
         private static BindingMap NestedHeroSearch(RectTransform parent,bool formation)
         {

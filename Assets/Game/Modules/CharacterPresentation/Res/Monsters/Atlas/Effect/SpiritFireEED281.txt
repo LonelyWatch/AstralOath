@@ -1,0 +1,34 @@
+
+spirit_fire_idle_throne.sct
+size: 435,544
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_1
+  rotate: false
+  xy: 154, 297
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: true
+  xy: 2, 271
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: true
+  xy: 298, 2
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: true
+  xy: 2, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1

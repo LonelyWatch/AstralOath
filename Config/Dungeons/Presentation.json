@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "presentations": [
+    {
+      "id": "damed",
+      "address": "battle/dungeon-stage/damed",
+      "asset": "Damed/DamedStageArt.asset",
+      "sourcePixel": 0.01,
+      "projectionScale": 1.942,
+      "combatBrightness": 0.5,
+      "anchorMode": "SetupBounds",
+      "sourceProjections": [
+        {
+          "sources": [
+            "bg/damed6.png"
+          ],
+          "anchorMode": "SetupBounds",
+          "cameraOriginY": 700
+        },
+        {
+          "sources": [
+            "bg/fog.scsp"
+          ],
+          "anchorMode": "SourceOrigin",
+          "cameraOriginY": 300
+        },
+        {
+          "sources": [
+            "bg/front_bush1.scsp",
+            "bg/front_bush2.scsp",
+            "bg/front_bush3.scsp"
+          ],
+          "anchorMode": "SourceOrigin",
+          "cameraOriginY": 200
+        },
+        {
+          "sources": [
+            "bg/thunder1.scsp",
+            "bg/thunder2.scsp"
+          ],
+          "anchorMode": "SetupBounds",
+          "cameraOriginY": 600,
+          "projectionScale": 1
+        }
+      ],
+      "viewportFillLayers": [
+        1
+      ],
+      "cameraOrigin": {
+        "x": -228,
+        "y": 430
+      },
+      "cameraOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "referenceFrame": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "designSize": {
+        "x": 1280,
+        "y": 720
+      },
+      "runDistance": 66,
+      "scrollScale": 1
+    }
+  ],
+  "stages": [
+    {
+      "stageId": "equipment_1",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "equipment_10",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "equipment_20",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "equipment_30",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "equipment_40",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "equipment_50",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "equipment_60",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "accessory_1",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "accessory_10",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "accessory_20",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "accessory_30",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "accessory_40",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "accessory_50",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "accessory_60",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "equipment_stone_1",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "equipment_stone_10",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "equipment_stone_20",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "equipment_stone_30",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "equipment_stone_40",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "equipment_stone_50",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "equipment_stone_60",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "accessory_stone_1",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "accessory_stone_10",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "accessory_stone_20",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "accessory_stone_30",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "accessory_stone_40",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "accessory_stone_50",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "accessory_stone_60",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "gold_1",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "gold_10",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "gold_20",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "gold_30",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "gold_40",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "gold_50",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "gold_60",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "penguin_1",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "penguin_10",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "penguin_20",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "penguin_30",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "penguin_40",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "penguin_50",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "penguin_60",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "spirit_flower_1",
+      "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "spirit_flower_10",
+      "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "spirit_flower_20",
+      "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "spirit_flower_30",
+      "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "spirit_flower_40",
+      "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "spirit_flower_50",
+      "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "spirit_flower_60",
+      "presentationId": "spirit_flower"
+    }
+  ]
+}

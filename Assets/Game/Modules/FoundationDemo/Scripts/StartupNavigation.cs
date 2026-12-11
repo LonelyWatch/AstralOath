@@ -528,6 +528,7 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task ReturnFromBattleAsync()
         {
+            if(suppressDungeonReturning)return;
             if(dungeonBattleId!=null && !token.IsCancellationRequested)
             {
                 string id=dungeonBattleId;dungeonBattleId=null;

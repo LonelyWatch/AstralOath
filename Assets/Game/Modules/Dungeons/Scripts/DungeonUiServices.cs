@@ -13,7 +13,8 @@ namespace AstralOath.Client.Dungeons
         public Func<CancellationToken, Task<DungeonPageDto>> ReadPage;
         public Func<BindingScope, Task<DungeonHeroDto[]>> ReadHeroes;
         public Func<CancellationToken, Task<DungeonSquadsDto>> ReadSquads;
-        public Func<int, string[], CancellationToken, Task<DungeonSquadsDto>> SaveSquad;
+        public Func<DungeonSquadDto,CancellationToken,Task<DungeonSquadsDto>> SaveSquad;
+        public Func<CancellationToken,Task<DungeonSquadsDto>> AddSquad;
         public Func<int, CancellationToken, Task<DungeonSquadsDto>> SelectSquad;
         public Func<DungeonStageDto, string[], CancellationToken, Task> Start;
         public Func<DungeonStageDto, BindingScope, Task<DungeonEnemyDto[]>> ReadEnemies;
@@ -23,6 +24,15 @@ namespace AstralOath.Client.Dungeons
         public Func<string, Sprite> RewardIcon, RewardFrame;
         public Func<DungeonItemDto, RectTransform, BindingScope, Task> InspectItem;
         public Func<DungeonRewardDto, BindingScope, Task> ShowStatistics;
+        public Func<BindingMap,FormationHero[],BindingScope,Task<FormationRendering>> CreateFormationRendering;
+        public Func<BindingMap,WindowCoordinator,BindingScope,Action,FormationFilter> BindFormationFilter;
+        public Func<FormationHero,Image,BindingScope,Task> BindFormationPortrait;
+        public Func<DungeonHeroDto,CancellationToken,Task> InspectHero;
+        public Func<DungeonEnemyDto,BindingScope,Task> InspectEnemy;
+        public Func<BindingScope,Task> OpenInventory;
+        public Func<DungeonItemDto,bool> CanSellReward;
+        public Func<DungeonItemDto[],BindingScope,Task<bool>> SellRewards;
+        public Action<string> Notify;
         public DungeonUiArt Art;
     }
 }

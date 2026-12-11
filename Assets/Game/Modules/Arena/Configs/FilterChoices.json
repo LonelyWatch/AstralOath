@@ -836,331 +836,331 @@
     {
       "source": "SevenEpicRaw/buff/stic_att_up.png",
       "sourceSha256": "183385724a64d4cb38357dc4ff3f2bd380fd76eb26acbf4697d825bce2e6d94b",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff01.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff01.png",
       "bytes": 770
     },
     {
       "source": "SevenEpicRaw/buff/stic_att_up2.png",
       "sourceSha256": "5285aaa36f981e722938569b03b57b7e39036d90353abc432cd95f439c64eb11",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff02.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff02.png",
       "bytes": 865
     },
     {
       "source": "SevenEpicRaw/buff/stic_def_up.png",
       "sourceSha256": "7d050e80adfc516d09c5b25d4eafe95f1cea652cb5f13172779438c33dd73006",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff03.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff03.png",
       "bytes": 917
     },
     {
       "source": "SevenEpicRaw/buff/stic_speed_up.png",
       "sourceSha256": "f8b56b73b8446a37046085a077f2317e96cb44ea59e67124eb6d7754c97056cd",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff04.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff04.png",
       "bytes": 964
     },
     {
       "source": "SevenEpicRaw/buff/stic_cri_up.png",
       "sourceSha256": "310024645c53c5188f15fe49fe55c8f2c0fcf35986818ea43e049fe5172fabdb",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff05.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff05.png",
       "bytes": 934
     },
     {
       "source": "SevenEpicRaw/buff/stic_cridmg_up.png",
       "sourceSha256": "efd401aeeacc52ef6c55fa47091d14fd82b3ec3d2ddf528928c6c4845c6bd92e",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff06.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff06.png",
       "bytes": 999
     },
     {
       "source": "SevenEpicRaw/buff/stic_acc_up.png",
       "sourceSha256": "9de94b80bd3ab7dfce046bbbbdae5aa14f4703c5d8fa173f9ebaf6d6916a086d",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff07.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff07.png",
       "bytes": 1247
     },
     {
       "source": "SevenEpicRaw/buff/stic_res_inc.png",
       "sourceSha256": "e638337e9f9425cfd84f97b709f15a70341ef9d22a7b5aa75209a34758c067ba",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff08.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff08.png",
       "bytes": 1034
     },
     {
       "source": "SevenEpicRaw/buff/stic_dodge_up.png",
       "sourceSha256": "a181e290a80aace43885d8f53954614f906a993d18561b55d7c215a0e434bf14",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff09.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff09.png",
       "bytes": 892
     },
     {
       "source": "SevenEpicRaw/buff/stic_crires_up.png",
       "sourceSha256": "2afc2278e2cfa3cc0988bbe73b9376da89015c6007f8e4b8acada4217d74974f",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff10.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff10.png",
       "bytes": 1286
     },
     {
       "source": "SevenEpicRaw/buff/stic_protect.png",
       "sourceSha256": "6fb47c7cadfd94d7452eb847c22392f2feb8b91a7977d3d0b1f35caa744be95d",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff11.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff11.png",
       "bytes": 770
     },
     {
       "source": "SevenEpicRaw/buff/stic_debuf_impossible.png",
       "sourceSha256": "2624015ebc5d6888940f0d3d9cfdc660db71b84a7befae12fc245a94cc8b21b4",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff12.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff12.png",
       "bytes": 719
     },
     {
       "source": "SevenEpicRaw/buff/stic_heal.png",
       "sourceSha256": "5244fcb1e750662ad849f550990da671217db90af8c059347fe33bbf4e1d4137",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff13.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff13.png",
       "bytes": 607
     },
     {
       "source": "SevenEpicRaw/buff/stic_endure.png",
       "sourceSha256": "95ddaeb3c1124d64073d4d1dccdc11e9441b369238b9f68ccf6734b752d3fd49",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff14.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff14.png",
       "bytes": 999
     },
     {
       "source": "SevenEpicRaw/buff/stic_immortality.png",
       "sourceSha256": "f560ecf2b47c419edb1563b32a315f1817a7cd236d1bc0044182fd4085a0d7d3",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff15.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff15.png",
       "bytes": 973
     },
     {
       "source": "SevenEpicRaw/buff/stic_invincible.png",
       "sourceSha256": "57a00da491c05c5594ce7d46429c1e1bd771190d1363bc7310b68901a64cc958",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff16.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff16.png",
       "bytes": 955
     },
     {
       "source": "SevenEpicRaw/buff/stic_bless.png",
       "sourceSha256": "870a1fdfc3981cc280b5cf8262dc87f6d7fff06a48bb78199cbb947e1dbd5697",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff17.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff17.png",
       "bytes": 947
     },
     {
       "source": "SevenEpicRaw/buff/stic_hide.png",
       "sourceSha256": "4bc17a677db4eb51d95771b0f77e6f386b627bb4bca0128e0381ec0502132c09",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff18.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff18.png",
       "bytes": 891
     },
     {
       "source": "SevenEpicRaw/buff/stic_counter.png",
       "sourceSha256": "88e9df6582949f94cf2b39785728d0864d053cfc811eaeea8ac417a7c7dd0742",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff19.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff19.png",
       "bytes": 735
     },
     {
       "source": "SevenEpicRaw/buff/stic_att_inc.png",
       "sourceSha256": "971bde9a03babc564830f089082724360992a18141388375bd23043cc6e780fd",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff20.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff20.png",
       "bytes": 971
     },
     {
       "source": "SevenEpicRaw/buff/stic_rush.png",
       "sourceSha256": "eab857b45b19faa6a14a6fb858728d1f330e862d9c3079422a96bb70c593b338",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff21.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff21.png",
       "bytes": 1028
     },
     {
       "source": "SevenEpicRaw/buff/stic_suck.png",
       "sourceSha256": "4d2ea736f657f298f8d8df95f199910c28a757d916ec1a3dd2d598da74d1dd71",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff22.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff22.png",
       "bytes": 941
     },
     {
       "source": "SevenEpicRaw/buff/stic_increase_hit.png",
       "sourceSha256": "e7bf6def2e2481aa27b3eb088d9a1ae6540634f6117185a553b37f32f121f57e",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff23.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff23.png",
       "bytes": 922
     },
     {
       "source": "SevenEpicRaw/buff/stic_haki.png",
       "sourceSha256": "6cddc57c5b546d7c492e4b44e9e29bc5dc86d13105b73910cac8ee419d8d4a05",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff24.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff24.png",
       "bytes": 1312
     },
     {
       "source": "SevenEpicRaw/buff/stic_madness.png",
       "sourceSha256": "d36cca02d4f259c5ed66aa1e8300fe87f22db91be1fad7afa7d6350e0ac50d91",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff25.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff25.png",
       "bytes": 1269
     },
     {
       "source": "SevenEpicRaw/buff/stic_detection_keep.png",
       "sourceSha256": "5c83748d4be4d0164d54bfd8bbb0bba7f2fda9d0f5f6117caab71afc742909e8",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff26.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff26.png",
       "bytes": 3351
     },
     {
       "source": "SevenEpicRaw/buff/stic_indomitable_keep.png",
       "sourceSha256": "6179ef4310ceebee792e4038222b961a903b2875590c7558ea549f61a4403b6e",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff27.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff27.png",
       "bytes": 649
     },
     {
       "source": "SevenEpicRaw/buff/stic_dmg_fixed_keep.png",
       "sourceSha256": "14a99e43c9fdb38237f5791bf58328c3c6150148244d2635579b553c1d54f51d",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectBuff28.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectBuff28.png",
       "bytes": 1345
     },
     {
       "source": "SevenEpicRaw/buff/stic_att_dn.png",
       "sourceSha256": "7e0006b1d24851d2f36c76b07490c19793a7edb0df634de14ca8f1a78155943f",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff01.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff01.png",
       "bytes": 665
     },
     {
       "source": "SevenEpicRaw/buff/stic_def_dn.png",
       "sourceSha256": "ead0cc0f80c12f783ad6a5145b4e25349df163f1013f57f2e85321eafd007032",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff02.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff02.png",
       "bytes": 1056
     },
     {
       "source": "SevenEpicRaw/buff/stic_speed_dn.png",
       "sourceSha256": "c6cec069042441bcd7d59219d363907887a1081f68d520c07d8d30ae4cb2c562",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff03.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff03.png",
       "bytes": 556
     },
     {
       "source": "SevenEpicRaw/buff/stic_blind.png",
       "sourceSha256": "116f31b9465cc313c240930d8ac372cd8240df3b32ece819f544a78cf0dee485",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff04.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff04.png",
       "bytes": 881
     },
     {
       "source": "SevenEpicRaw/buff/stic_stun.png",
       "sourceSha256": "56363fd02f0fecb53019d9e8080be404b6a949577c5d1060d044d0ee40058e95",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff05.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff05.png",
       "bytes": 938
     },
     {
       "source": "SevenEpicRaw/buff/stic_sleep.png",
       "sourceSha256": "9a54f151f48524f19e252fcd06e2cae3787571cfc95f6fcd8db6f4a15448ee7f",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff06.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff06.png",
       "bytes": 831
     },
     {
       "source": "SevenEpicRaw/buff/stic_heal_impossible.png",
       "sourceSha256": "4846914a9e934e188c1b1e04512877a6e9d5555af3ec8cc466adf3125f6bbff0",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff07.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff07.png",
       "bytes": 779
     },
     {
       "source": "SevenEpicRaw/buff/stic_buf_impossible.png",
       "sourceSha256": "3195371fa0bdb3dd215d969ce8889b5ae71abb40cf3752dd2c1559abb72b2013",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff08.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff08.png",
       "bytes": 800
     },
     {
       "source": "SevenEpicRaw/buff/stic_silence.png",
       "sourceSha256": "e5e7ef6e7b60e846fcce80929b68d7b945c4e8a34b8305f630f0b4bdd9665af2",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff09.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff09.png",
       "bytes": 265
     },
     {
       "source": "SevenEpicRaw/buff/stic_provoke.png",
       "sourceSha256": "9f56c1b44f3a77b792b42063e4d65776ec3c0a6058004b2f0ff6a9691d269906",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff10.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff10.png",
       "bytes": 889
     },
     {
       "source": "SevenEpicRaw/buff/stic_provoke_hp.png",
       "sourceSha256": "e11c8ffddece5310aa91c304ff3be4c9e6cfc2e9c7d49600ef516dbf28b8edbd",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff11.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff11.png",
       "bytes": 836
     },
     {
       "source": "SevenEpicRaw/buff/stic_dot.png",
       "sourceSha256": "a129b1578bc7225a3ed102366d08a79aef3eabd337d1d9ba63fa29a3adb6cd4e",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff12.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff12.png",
       "bytes": 986
     },
     {
       "source": "SevenEpicRaw/buff/stic_blaze.png",
       "sourceSha256": "459aa754255cc2fd0baa52b5294c5aae45921081dd13af40625f496e76450146",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff13.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff13.png",
       "bytes": 806
     },
     {
       "source": "SevenEpicRaw/buff/stic_blood.png",
       "sourceSha256": "0b9a93bbca9be6d06ba4397e2f429917254345bbc218eb4e605a8bf039c642c4",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff14.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff14.png",
       "bytes": 748
     },
     {
       "source": "SevenEpicRaw/buff/stic_bomb.png",
       "sourceSha256": "eaae4e50698117e0aa871c2b7b88daf3e3b837aee194e07de65434229b6aeb3c",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff15.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff15.png",
       "bytes": 930
     },
     {
       "source": "SevenEpicRaw/buff/stic_target.png",
       "sourceSha256": "1a86a6e12594b91d18f2e4c5b7a5b429c7913b5ec1104cc34ccb9815833ee3b7",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff16.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff16.png",
       "bytes": 1025
     },
     {
       "source": "SevenEpicRaw/buff/stic_ab_up_block.png",
       "sourceSha256": "fba06e7618c40701e8a7923fe0c886db53f825014b026ab7b0ce5ea997054ea9",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff17.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff17.png",
       "bytes": 960
     },
     {
       "source": "SevenEpicRaw/buff/stic_stigma.png",
       "sourceSha256": "03d4c9de7bb6a8bb4a9c68bd4823936edd382cdbbf0266c439bb2f78fba8483d",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff18.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff18.png",
       "bytes": 902
     },
     {
       "source": "SevenEpicRaw/buff/stic_dizzy.png",
       "sourceSha256": "916d5afeed959dc698958f77622dbeaf293267882741002cbc9da45682cf06f3",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff19.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff19.png",
       "bytes": 836
     },
     {
       "source": "SevenEpicRaw/buff/stic_restrict.png",
       "sourceSha256": "5dd9fb0340f5a0c0ee4f3ba1398d5248436137547a11fc1b76146df5141cb74f",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff20.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff20.png",
       "bytes": 883
     },
     {
       "source": "SevenEpicRaw/buff/stic_deceptive.png",
       "sourceSha256": "1b2b0c4fa37c0cdb6616a74af8a9e66c4a5b680d017a78c1946217fab22e48cc",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff21.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff21.png",
       "bytes": 1070
     },
     {
       "source": "SevenEpicRaw/buff/stic_freezing.png",
       "sourceSha256": "6373350b6c83fdfd4566b0c847f074defd9ac4075b5d860bfbf37c22867254e4",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff22.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff22.png",
       "bytes": 1014
     },
     {
       "source": "SevenEpicRaw/buff/stic_fear.png",
       "sourceSha256": "94ffe4d42dd027aef0c7c1a4b5e007be7a479a70baea430113254e05ab6865a3",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff23.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff23.png",
       "bytes": 2725
     },
     {
       "source": "SevenEpicRaw/buff/stic_rupture.png",
       "sourceSha256": "90cd2d47e7f61d7f8e1380a698e3377f975cd61ddc29ca0de487dc9d2471e11e",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff24.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff24.png",
       "bytes": 893
     },
     {
       "source": "SevenEpicRaw/buff/stic_venom.png",
       "sourceSha256": "5466b80e3c86d3488bd1a6f8bd316cceab9511a67c7b4743bbffb7bdc8337fff",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff25.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff25.png",
       "bytes": 1093
     },
     {
       "source": "SevenEpicRaw/buff/stic_isolation.png",
       "sourceSha256": "c0d211f1068611b2aebb957578b6e41721aa4e584041786d94522a6f7847130d",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff26.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff26.png",
       "bytes": 620
     },
     {
       "source": "SevenEpicRaw/buff/stic_curse2.png",
       "sourceSha256": "c223f911b273f9219dbe58d9d69459072940636c855ff32336a3301f2a212035",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/Effects/EffectDebuff27.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/EffectDebuff27.png",
       "bytes": 1024
     }
   ]

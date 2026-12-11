@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: SpiritDBMon1Art
+  m_EditorClassIdentifier: 
+  id: spirit_d_b_mon1
+  nameKey: chrn_spirit_d_b_mon1
+  skin: default
+  modelSource: model/spirit_dark.scsp
+  portraitSource: portrait/m9185.scsp
+  role: assassin
+  zodiac: maiden
+  introKey: m9185_2line
+  storyKey: m9185_de_story
+  sourceGrade: 5
+  model: {fileID: 11400000, guid: b20ddb1255acd5c4d9d0dca145f50507, type: 2}
+  portrait: {fileID: 11400000, guid: 40366ff44ad0a1648aaf782008fbcb3d, type: 2}
+  face: {fileID: 21300000, guid: ab8e33dff9b356d7a29af8a940302912, type: 3}
+  displayScale: 1.1
+  skills:
+  - id: sk_m9055_1_1
+    nameKey: sk_m9055_1_1_sknm
+    descriptionKey: sk_m9055_1_1_de
+    effectEvent: event:/skill/m_spirit_dark_skill_1
+    effectBank: characterlab/source/sound/sfx1.bank
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: 5044c97cc2ef5366a20e73a79b4afcd5, type: 3}
+    icon: {fileID: 21300000, guid: 9fc7a270c7805c88bd77401ffb44c9dc, type: 3}
+  - id: sk_m9055_2_1
+    nameKey: sk_m9055_2_1_sknm
+    descriptionKey: sk_m9055_2_1_de
+    effectEvent: event:/skill/m_spirit_dark_skill_2
+    effectBank: characterlab/source/sound/sfx1.bank
+    slot: 2
+    cooldownTurns: 3
+    passive: 0
+    relatedStatusIds: []
+    graph: {fileID: 4900000, guid: b02d0b195f065f0e8dec6c26d789e65a, type: 3}
+    icon: {fileID: 21300000, guid: 3c4b4ebf507256409f9b4bc19b7ced8e, type: 3}
+  - id: sk_m9055_3
+    nameKey: sk_m9055_3_sknm
+    descriptionKey: sk_m9055_3_de
+    effectEvent: 
+    effectBank: 
+    slot: 3
+    cooldownTurns: 0
+    passive: 1
+    relatedStatusIds: []
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: fbe2dd39d2fb5ce3a010bdcac95a3614, type: 3}
+  animationSounds: []
+  immunities:
+  - sourceId: 205
+    nameKey: monster.immune.205.name
+    descriptionKey: monster.immune.205.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: fbf9ee864dc85f4dbba9602808cd1266, type: 3}
+  - sourceId: 243
+    nameKey: monster.immune.243.name
+    descriptionKey: monster.immune.243.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: 4a6a5ef44b7e5a2ca062f0d7dab43e13, type: 3}
+  - sourceId: 1406
+    nameKey: monster.immune.1406.name
+    descriptionKey: monster.immune.1406.description
+    debuff: 0
+    icon: {fileID: 21300000, guid: a8eada5750bc53c4a4a779d72446c9e1, type: 3}
+  relatedStatuses: []
+  idleAnimations:
+  - idle
+  idleEffects:
+  - source: effect/spirit_dark_eff_idle.cfx
+    bone: eff_pos1
+    offset: {x: 0, y: 0}
+    scale: 0.8
+    sortingOrder: 0
+    loop: 1
+  - source: effect/spirit_dark_eff_idle.cfx
+    bone: eff_pos2
+    offset: {x: 0, y: 0}
+    scale: 1
+    sortingOrder: 0
+    loop: 1
+  - source: effect/spirit_dark_aura.cfx
+    bone: horse_neck
+    offset: {x: 50, y: -80}
+    scale: 0.6
+    sortingOrder: 30
+    loop: 1
+  - source: effect/spirit_dark_aura2.cfx
+    bone: horse_head
+    offset: {x: 12, y: -45}
+    scale: 0.4
+    sortingOrder: 30
+    loop: 1

@@ -40,6 +40,8 @@ internal static class DungeonEndpoints
         });
         routes.MapGet("",async(HttpContext http,DungeonStore store,CancellationToken ct)=>Results.Ok(await store.List(Owner(http),ct)));
         routes.MapGet("/squads",async(HttpContext http,DungeonSquads squads,CancellationToken ct)=>Results.Ok(await squads.Read(Owner(http),ct)));
+        routes.MapPost("/squads",async(DungeonSquadNumber input,HttpContext http,DungeonSquads squads,CancellationToken ct)=>
+            Results.Ok(await squads.Add(Owner(http),input.Number,ct)));
         routes.MapPut("/squads/{number:int}",async(int number,DungeonSquadInput input,HttpContext http,DungeonSquads squads,CancellationToken ct)=>
             Results.Ok(await squads.Save(Owner(http),number,input,ct)));
         routes.MapPut("/squads/selected/{number:int}",async(int number,HttpContext http,DungeonSquads squads,CancellationToken ct)=>

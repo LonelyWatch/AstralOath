@@ -51,7 +51,7 @@ namespace AstralOath.Client.Tests
                 scaler.referenceResolution = new Vector2(1920, 1080);
                 scaler.matchWidthOrHeight = 1;
                 Events = EventSystem.current ? null : new GameObject("FilterEvents", typeof(EventSystem), typeof(StandaloneInputModule));
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab");
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab");
                 Map = Object.Instantiate(prefab, Root.transform).GetComponent<BindingMap>();
                 Map.gameObject.SetActive(false);
                 var toggle = new GameObject("FilterToggle", typeof(RectTransform), typeof(Image), typeof(GameButton));

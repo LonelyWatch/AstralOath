@@ -285,7 +285,7 @@ namespace AstralOath.Client.Arena
                 var surfaces = new ArenaDraftPortrait[8];
                 var models = new ArenaHeroSurface[surfaces.Length];
                 scope.Add(() => { foreach (var model in surfaces) model?.Dispose(); });
-                for (int i = 0; i < surfaces.Length; i++)
+                for (int i = 4; i < surfaces.Length; i++)
                 {
                     string side = i < 4 ? "ally" : "enemy";
                     var output = overlay.Require<RawImage>(side + "Model" + (i % 4));
@@ -303,14 +303,14 @@ namespace AstralOath.Client.Arena
                 {
                     if(scope.Token.IsCancellationRequested || Time.frameCount==lastFrame)return;
                     lastFrame=Time.frameCount;
-                    foreach(var model in surfaces)model.Tick(Time.unscaledDeltaTime);
+                    foreach(var model in surfaces)model?.Tick(Time.unscaledDeltaTime);
                 }
                 Canvas.willRenderCanvases+=Tick;
                 scope.Add(()=>Canvas.willRenderCanvases-=Tick);
                 void RefreshModels()
                 {
                     overlay.Require<GameText>("teamSize").text = chosen.Where(id=>!string.IsNullOrEmpty(id) && byId.ContainsKey(id)).Sum(id=>(long)byId[id].combatPower).ToString("N0");
-                    for (int i = 0; i < surfaces.Length; i++)
+                    for (int i = 4; i < surfaces.Length; i++)
                     {
                         bool ally = i < 4;
                         int at = i % 4;

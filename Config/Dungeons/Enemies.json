@@ -1,52 +1,157 @@
 {
-  "schema": 1,
+  "schema": 2,
   "provenance": {
-    "balance": "Project-authored initial PvE resource encounters; subject to real formation balance checks. Not original boss statistics.",
-    "presentation": "Existing preview.slime model, skill, element skins and effect playback; Light is excluded because the current HUD lacks its face mapping."
+    "balance": "Project-authored seven resource encounter families. The fourteen existing tier budgets are preserved; regular original monsters may fill a project Boss rank without becoming an original boss identity.",
+    "presentation": "Original dark altar and selected skeleton/candle models, skins, skills and dependencies. Other Spirit candidate art is not playable.",
+    "waveReference": "Supplied 2026-12-10 21-55-49 video, 12:00-13:30: three guards followed by a single dark boss. Other seven-type compositions are project-authored.",
+    "summoning": "Dark candle requires a defeated active ally slot; the dark Spirit and ice/wind candles may use vacant slots. No wave grants intermediate rewards."
   },
+  "monsterCatalog": "Monsters/Catalog.json",
   "definitions": [
     {
-      "id": "slime_fire",
-      "definitionId": "preview.slime",
-      "nameKey": "battle.preview.slime",
-      "formId": "preview",
-      "presentationId": "slime",
-      "element": "Fire",
-      "skillIds": [
-        "preview.slime.s1"
-      ]
-    },
-    {
-      "id": "slime_ice",
-      "definitionId": "preview.slime",
-      "nameKey": "battle.preview.slime",
-      "formId": "preview",
-      "presentationId": "slime",
-      "element": "Ice",
-      "skillIds": [
-        "preview.slime.s1"
-      ]
-    },
-    {
-      "id": "slime_wind",
-      "definitionId": "preview.slime",
-      "nameKey": "battle.preview.slime",
-      "formId": "preview",
-      "presentationId": "slime",
-      "element": "Wind",
-      "skillIds": [
-        "preview.slime.s1"
-      ]
-    },
-    {
-      "id": "slime_dark",
-      "definitionId": "preview.slime",
-      "nameKey": "battle.preview.slime",
-      "formId": "preview",
-      "presentationId": "slime",
+      "id": "spirit_d_b_mon1",
+      "definitionId": "spirit_d_b_mon1",
+      "nameKey": "chrn_spirit_d_b_mon1",
+      "formId": "ordinary",
+      "presentationId": "spirit_dark",
       "element": "Dark",
       "skillIds": [
-        "preview.slime.s1"
+        "sk_m9055_1_1",
+        "sk_m9055_2_1",
+        "sk_m9055_3"
+      ]
+    },
+    {
+      "id": "skeleton_d_n_mon1",
+      "definitionId": "skeleton_d_n_mon1",
+      "nameKey": "chrn_skeleton_d_n_mon1",
+      "formId": "ordinary",
+      "presentationId": "skeleton_dark",
+      "element": "Dark",
+      "skillIds": [
+        "ms_skel_d_daily_1",
+        "ms_skel_d_daily_2"
+      ]
+    },
+    {
+      "id": "skeleton_d_c_mon",
+      "definitionId": "skeleton_d_c_mon",
+      "nameKey": "chrn_skeleton_d_c_mon",
+      "formId": "ordinary",
+      "presentationId": "skeleton_dark",
+      "element": "Dark",
+      "skillIds": [
+        "ms_skel_d_daily_1",
+        "ms_skel_d_daily_2"
+      ]
+    },
+    {
+      "id": "skeleton_d_c",
+      "definitionId": "skeleton_d_c",
+      "nameKey": "chrn_skeleton_d_c",
+      "formId": "ordinary",
+      "presentationId": "skeleton_dark",
+      "element": "Dark",
+      "skillIds": [
+        "ms_skel_d_1",
+        "ms_skel_d_2"
+      ]
+    },
+    {
+      "id": "undeadcd_d_n_mon1",
+      "definitionId": "undeadcd_d_n_mon1",
+      "nameKey": "chrn_undeadcd_d_n_mon1",
+      "formId": "ordinary",
+      "presentationId": "undead_candle",
+      "element": "Dark",
+      "skillIds": [
+        "ms_undead_c_d_daily_1",
+        "ms_undead_c_d_daily_2",
+        "ms_undead_c_d_daily_3"
+      ]
+    },
+    {
+      "id": "skeleton_f_e",
+      "definitionId": "skeleton_f_e",
+      "nameKey": "chrn_skeleton_f_e",
+      "formId": "ordinary",
+      "presentationId": "skeleton_fire",
+      "element": "Fire",
+      "skillIds": [
+        "ms_skel_f_1",
+        "ms_skel_f_2"
+      ]
+    },
+    {
+      "id": "skeleton_i_e",
+      "definitionId": "skeleton_i_e",
+      "nameKey": "chrn_skeleton_i_e",
+      "formId": "ordinary",
+      "presentationId": "skeleton_ice",
+      "element": "Ice",
+      "skillIds": [
+        "ms_skel_i_1",
+        "ms_skel_i_2"
+      ]
+    },
+    {
+      "id": "skeleton_i_c",
+      "definitionId": "skeleton_i_c",
+      "nameKey": "chrn_skeleton_i_c",
+      "formId": "ordinary",
+      "presentationId": "skeleton_ice",
+      "element": "Ice",
+      "skillIds": [
+        "ms_skel_i_1",
+        "ms_skel_i_2"
+      ]
+    },
+    {
+      "id": "skeleton_w_n",
+      "definitionId": "skeleton_w_n",
+      "nameKey": "chrn_skeleton_w_n",
+      "formId": "ordinary",
+      "presentationId": "skeleton_wind",
+      "element": "Wind",
+      "skillIds": [
+        "ms_skel_w_1",
+        "ms_skel_w_2"
+      ]
+    },
+    {
+      "id": "skeleton_w_c",
+      "definitionId": "skeleton_w_c",
+      "nameKey": "chrn_skeleton_w_c",
+      "formId": "ordinary",
+      "presentationId": "skeleton_wind",
+      "element": "Wind",
+      "skillIds": [
+        "ms_skel_w_1",
+        "ms_skel_w_2"
+      ]
+    },
+    {
+      "id": "undeadcd_i_e",
+      "definitionId": "undeadcd_i_e",
+      "nameKey": "chrn_undeadcd_i_e",
+      "formId": "ordinary",
+      "presentationId": "undead_candle",
+      "element": "Ice",
+      "skillIds": [
+        "ms_undead_c_i_1",
+        "ms_undead_c_i_2"
+      ]
+    },
+    {
+      "id": "undeadcd_w_n",
+      "definitionId": "undeadcd_w_n",
+      "nameKey": "chrn_undeadcd_w_n",
+      "formId": "ordinary",
+      "presentationId": "undead_candle",
+      "element": "Wind",
+      "skillIds": [
+        "ms_undead_c_w_1",
+        "ms_undead_c_w_2"
       ]
     }
   ],
@@ -264,142 +369,1815 @@
   ],
   "formations": [
     {
-      "id": "difficulty_1",
-      "units": [
+      "id": "equipment_1",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_1_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_1_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_1_normal"
-        },
-        {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_1_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_1_boss"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "difficulty_2",
-      "units": [
+      "id": "equipment_10",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_2_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_2_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_2_normal"
-        },
-        {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_2_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_2_boss"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "difficulty_3",
-      "units": [
+      "id": "equipment_20",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_3_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_3_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_3_normal"
-        },
-        {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_3_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_3_boss"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "difficulty_4",
-      "units": [
+      "id": "equipment_30",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_4_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_4_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_4_normal"
-        },
-        {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_4_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_4_boss"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "difficulty_5",
-      "units": [
+      "id": "equipment_40",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_5_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_5_normal"
-        },
-        {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_5_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_boss"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "difficulty_6",
-      "units": [
+      "id": "equipment_50",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_6_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_6_normal"
-        },
-        {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_6_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_boss"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "difficulty_7",
-      "units": [
+      "id": "equipment_60",
+      "waves": [
         {
-          "slot": 1,
-          "definitionRef": "slime_fire",
-          "templateRef": "tier_7_normal"
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal"
+            }
+          ]
         },
         {
-          "slot": 2,
-          "definitionRef": "slime_ice",
-          "templateRef": "tier_7_normal"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_1_normal"
+            }
+          ]
         },
         {
-          "slot": 3,
-          "definitionRef": "slime_dark",
-          "templateRef": "tier_7_boss"
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_1_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_2_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_2_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_3_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_3_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_4_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_4_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_5_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_6_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_i_e",
+              "templateRef": "tier_7_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_1_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_1_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_2_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_2_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_3_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_3_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_4_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_4_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_5_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_6_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment_stone_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "spirit_d_b_mon1",
+              "templateRef": "tier_7_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_1_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_1_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_2_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_2_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_3_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_3_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_4_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_4_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_5_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_6_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accessory_stone_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_i_e",
+              "templateRef": "tier_7_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_1_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_2_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_3_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_4_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "skeleton_f_e",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_1_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_1_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_2_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_2_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_3_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_3_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_4_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_4_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_5_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_6_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penguin_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_d_n_mon1",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_d_n_mon1",
+              "templateRef": "tier_7_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_1",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_1_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_1_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_1_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_10",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_2_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_2_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_2_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_20",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_3_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_3_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_3_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_30",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_4_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_4_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_4_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_40",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_5_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_5_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_50",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_6_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_6_boss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spirit_flower_60",
+      "waves": [
+        {
+          "id": "guards",
+          "isBoss": false,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 2,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_normal"
+            },
+            {
+              "slot": 3,
+              "definitionRef": "skeleton_w_n",
+              "templateRef": "tier_7_normal"
+            }
+          ]
+        },
+        {
+          "id": "boss",
+          "isBoss": true,
+          "units": [
+            {
+              "slot": 1,
+              "definitionRef": "undeadcd_w_n",
+              "templateRef": "tier_7_boss"
+            }
+          ]
         }
       ]
     }

@@ -37,8 +37,8 @@ namespace AstralOath.Client.Tests
                 method="Real small HeroAvatar and real ShowStars/LevelBinder,16 source-consumer family slots plus3 clipped probes. Fixed slots84/108/126/129, actual square fitter input and dynamic Potion square. Height-match four viewports; actual source consumer identities counted separately from saved text. Fixture portraits/selection and clipping do not claim full Tower/Potion/Reward page reconstruction."};
             bool allFixed=true;
             var face=Load("Assets/Game/Modules/Arena/Res/Textures/LobbyControls/C1001AvatarRoom.png");
-            var role=Load("Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuWarrior.png");
-            var levelFrame=Load("Assets/Game/Modules/Arena/Res/Textures/Tower/BattlePvpHudBarBg.png");
+            var role=Load("Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuWarrior.png");
+            var levelFrame=Load("Assets/Game/Common/Res/Textures/Formation/Controls/BattlePvpHudBarBg.png");
             var element=Load("Assets/Game/Modules/Arena/Res/Textures/Tower/GameHudBarFire.png");
             try
             {

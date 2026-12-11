@@ -1,0 +1,174 @@
+
+spirit_dark_eff_sk1_self.sct
+size: 998,511
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_08
+  rotate: false
+  xy: 905, 376
+  size: 55, 44
+  orig: 55, 44
+  offset: 0, 0
+  index: -1
+cloud_09
+  rotate: false
+  xy: 768, 308
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: false
+  xy: 777, 426
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: false
+  xy: 838, 429
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+cloud_crack_04
+  rotate: false
+  xy: 768, 257
+  size: 93, 49
+  orig: 93, 49
+  offset: 0, 0
+  index: -1
+cloud_crack_05
+  rotate: true
+  xy: 838, 465
+  size: 43, 48
+  orig: 43, 48
+  offset: 0, 0
+  index: -1
+cloud_crack_06
+  rotate: false
+  xy: 888, 465
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+elite_05
+  rotate: false
+  xy: 777, 360
+  size: 69, 64
+  orig: 69, 64
+  offset: 0, 0
+  index: -1
+force_02
+  rotate: true
+  xy: 848, 376
+  size: 51, 55
+  orig: 51, 55
+  offset: 0, 0
+  index: -1
+heal_1
+  rotate: false
+  xy: 495, 314
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+heal_2
+  rotate: true
+  xy: 296, 189
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 321, 350
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+light_slash_01
+  rotate: false
+  xy: 863, 257
+  size: 116, 117
+  orig: 116, 117
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 656, 364
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 2, 391
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+spirit/dark_blade_1
+  rotate: true
+  xy: 470, 202
+  size: 110, 160
+  orig: 110, 160
+  offset: 0, 0
+  index: -1
+spirit/dark_blade_2
+  rotate: false
+  xy: 656, 202
+  size: 110, 160
+  orig: 110, 160
+  offset: 0, 0
+  index: -1
+spirit/dark_blade_3
+  rotate: true
+  xy: 776, 2
+  size: 168, 220
+  orig: 168, 220
+  offset: 0, 0
+  index: -1
+spirit/dark_sk1_own_1
+  rotate: false
+  xy: 567, 2
+  size: 207, 198
+  orig: 207, 198
+  offset: 0, 0
+  index: -1
+spirit/dark_sk1_own_2
+  rotate: false
+  xy: 296, 2
+  size: 269, 185
+  orig: 269, 185
+  offset: 0, 0
+  index: -1
+spirit/dark_sk1_own_3
+  rotate: false
+  xy: 2, 209
+  size: 291, 180
+  orig: 291, 180
+  offset: 0, 0
+  index: -1
+spirit/dark_sk1_own_4
+  rotate: false
+  xy: 2, 2
+  size: 292, 205
+  orig: 292, 205
+  offset: 0, 0
+  index: -1
+spirit/dark_sk1_own_5
+  rotate: true
+  xy: 114, 391
+  size: 111, 205
+  orig: 111, 205
+  offset: 0, 0
+  index: -1
+spirit/dark_sk1_own_6
+  rotate: true
+  xy: 776, 172
+  size: 83, 201
+  orig: 83, 201
+  offset: 0, 0
+  index: -1

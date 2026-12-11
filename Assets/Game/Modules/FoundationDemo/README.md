@@ -2,9 +2,13 @@
 
 ## 资源副本组合
 
-StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账号、库存、按需角色美术、搜索筛选和 BattleScene 组合。所有页面由 WindowCoordinator 管理，弹窗每次使用自己的 BindingScope。搜索框关闭后重新绑定输入，旧页面取消不会终止刚创建的新页。
+StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账号、库存、按需角色美术、共用编队和 BattleScene 组合。`DungeonUiServices` 注入权威列表／队伍读写、改名与加队、角色／敌人详情、库存和统计回调；`FormationPresenter` 为同一 Common 编队提供模型、筛选与肖像，不在副本重建名册。所有页面由 WindowCoordinator 管理，弹窗每次使用自己的 BindingScope；旧页面取消不会终止刚创建的新页。
 
-开战请求保留相同参数的请求ID到装载成功；奖励读取服务端只读收据。人物MVP通过冻结阵位映射库存身份，不能把 ally-N 当作库存GUID。战后先确认奖励，再在战场显示离开／再次／下一难度；旧场景卸载后才允许新开场。角色和物品以当前作用域持有，换页释放；副本列表只加载所需小头像，不预取全部大卡。数据、画面及未验边界见 Docs/Delivery/Dungeons.md。
+`StartupNavigation.DungeonEnemy` 读取 `/api/dungeons/stages/{id}` 的真实敌人身份、形态、等级和技能组合，合并重复展示条目，并以 `definitionId` 查询 MonsterArtIndex；不从元素拼出 Slime 或借英雄身份替代怪物。详情复用 HeroInformation 的既有页面和技能浮窗，角色职业／属性／星座图标来自 HomeHeroArt，正文、技能和免疫说明来自原怪物文本索引。原动态肖像、长按与资源均归该弹窗的作用域。
+
+开战请求保留相同参数的请求ID到装载成功；奖励读取服务端只读收据。`DungeonBattleUi` 把当前关卡名、stageId和放弃／重开委托交给既有 BattleScene。放弃先等待权威返回 finished／abandoned，再退出；重开复用已选关卡与阵位重新请求开场，场景卸载期间抑制中间主页路由。动画回调不发奖励，MVP通过冻结阵位映射库存身份，不能把 ally-N 当作库存GUID；胜利语音由终局场景的一次性入口拥有，重新打开奖励不重播。
+
+战后库存、综合统计与离开／大厅／再次／下一难度仍走各自原入口及作用域，旧场景卸载后才允许新开场。云记录沿既有回放路由进入相应归档资源；副本回放从 `configuration.stage` 恢复关卡身份及标题，使用只读 `DungeonBattleUi`，不绑定实时放弃／扣费操作。角色和物品以当前作用域持有，换页释放；列表只加载所需小头像，不预取全部大卡。[界面与服务回调约定](../Dungeons/README.md)
 
 
 角色收集配置由各用途作者增量维护：HeroUiAuthor生成界面用途，BattleRosterBuild生成战斗索引与分包，CharacterLabAssets.SynchronizeCollectors补实验室地址。追加角色后核各组与当前目录一致，保留其他业务收集组，不能只替换整份旧collector。[维护入口](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)

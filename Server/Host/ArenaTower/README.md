@@ -45,3 +45,5 @@
 ## 开发 GM 解锁
 
 `development_tower_unlock` 仅记录开发 GM 为本人推进的可挑战关卡，追加表由 `051GmTowerUnlock.sql` 创建。列表 `currentStage` 与 `stages.unlocked`、新挑战准入取真实进度与开发解锁的较高值；`highestCleared`、首通阵容和排名继续只读真实 `arena_tower_clear`。解锁不创建战斗、不消耗旗帜、不产生首通或升级奖励，也不补发较低关卡奖励。GM 入口仍只在开发且回环监听启用，目标范围来自现行 `TowerCatalog`，旧请求和真实对局不作重建。
+
+队名校验复用 `Foundation/SquadInput.Name`，与副本队伍保持同一16 ASCII／14混合 Unicode 标量、Trim、控制符与富文本拒绝规则；本次提取不改变竞技场 SQL、十队初始数、加队协议或结算。

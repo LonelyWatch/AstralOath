@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "method": "Original FMOD event render, one logical event per UI transition. No recorder doubling.",
+  "mixerStartupFramesRemoved": 5120,
+  "probeSha256": "fbb172295e20e93340c4d11c3a9dfb2b870ebe292f117b9f85227259eec89548",
+  "sources": [
+    {
+      "source": "SevenEpicRaw/sound/master.bank",
+      "sha256": "c00f5f04d84c640e27324429ae97f51d45593a98d0239da9bf4b986376f7db97"
+    },
+    {
+      "source": "SevenEpicRaw/sound/master.strings.bank",
+      "sha256": "45509040a16b108a5a3090ab300e71cee4876a5fc16140f49411ea12d53cc8e2"
+    },
+    {
+      "source": "SevenEpicRaw/sound/ui1.bank",
+      "sha256": "005c2f5479c9bd7c9557f4fbda6cca0dc5fdfcce3d5b67ffe13a74198f23e804"
+    },
+    {
+      "source": "SevenEpicRaw/sound/ui1.yml",
+      "sha256": "ba7faa901e7123fc73b53825e21f7d26ef4c945c0f5c992301975bc7dd3f0923"
+    },
+    {
+      "source": "SevenEpicRaw/sound/events.yml",
+      "sha256": "7d9103cb87155bebf22e90988c834ec553ba6853d4e5a68bfdc435ba2122c487"
+    }
+  ],
+  "events": [
+    {
+      "event": "event:/effect/ui_warning_mark",
+      "eventId": "a6dfd3f5-c18a-4f18-8a6b-1579596427fd",
+      "bank": "ui1",
+      "asset": "BossWarning.wav",
+      "sha256": "6e0680fc95fbeda6fc5b79c6a346f020481dbafb2ba89895727ae550efabaeee",
+      "sampleFrames": 121898,
+      "sampleRate": 48000,
+      "channels": 2,
+      "peak": 24546
+    },
+    {
+      "event": "event:/effect/ui_boss_encounter",
+      "eventId": "2cd23a8e-76e5-4161-b910-3bc3d3b68a7e",
+      "bank": "ui1",
+      "asset": "BossEncounter.wav",
+      "sha256": "0a34edcd7de6ec1945638fc09f151fcd3073423cfd3704c46ca30600e967d5a6",
+      "sampleFrames": 146346,
+      "sampleRate": 48000,
+      "channels": 2,
+      "peak": 32768
+    },
+    {
+      "event": "event:/effect/stageclear_base",
+      "eventId": "9ec3cbba-52bd-4140-9a5a-85c12e232edf",
+      "bank": "ui1",
+      "asset": "StageClear.wav",
+      "sha256": "fa3f184900d6818fb90a9768496f86900ec6085ff954c6f16024256e6c5904ec",
+      "sampleFrames": 266216,
+      "sampleRate": 48000,
+      "channels": 2,
+      "peak": 11647
+    }
+  ]
+}

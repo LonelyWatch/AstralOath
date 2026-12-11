@@ -15,7 +15,8 @@ internal sealed record DungeonHero(string InstanceId, int Slot, string HeroId, i
 }
 internal sealed record DungeonEnemy(int Slot, string HeroId, int Level, int Stars, int Awakenings,
     string? ArtifactId, int ArtifactLevel, EquipmentPiece[] Equipment, Dictionary<string,int> SkillRanks,DungeonMonster? Monster=null);
-internal sealed record DungeonFormation(string Id, DungeonEnemy[] Units);
+internal sealed record DungeonWave(string Id,bool IsBoss,DungeonEnemy[] Units);
+internal sealed record DungeonFormation(string Id, DungeonEnemy[] Units,DungeonWave[]? Waves=null);
 internal sealed record DungeonMonsterStats(int Attack,int MaxHealth,int Defense,int Speed,int CritChanceBp,
     int CritDamageBp,int EffectivenessBp,int EffectResistanceBp);
 internal sealed record DungeonMonster(string DefinitionRef,string TemplateRef,string DefinitionId,string NameKey,
@@ -27,10 +28,13 @@ internal sealed class DungeonBattle
     private sealed record MonsterDefinitionRow(string Id,string DefinitionId,string NameKey,string FormId,string PresentationId,string Element,string[] SkillIds);
     private sealed record MonsterTemplateRow(string Id,int Level,string Rank,DungeonMonsterStats Stats);
     private sealed record MonsterUnitRow(int Slot,string DefinitionRef,string TemplateRef);
-    private sealed record MonsterFormationRow(string Id,MonsterUnitRow[] Units);
+    private sealed record MonsterWaveRow(string Id,bool IsBoss,MonsterUnitRow[] Units);
+    private sealed record MonsterFormationRow(string Id,MonsterUnitRow[]? Units,MonsterWaveRow[]? Waves);
     private sealed record MonsterTable(int Schema,MonsterDefinitionRow[] Definitions,MonsterTemplateRow[] Templates,MonsterFormationRow[] Formations);
     private readonly ArtifactCatalog artifacts=ArtifactCatalogReader.Load();
     private readonly BattleAiPolicy ai;
+    private readonly BattleMonsterCatalog? monsters;
+    private static readonly JsonSerializerOptions MonsterJson=new(DungeonCatalog.Json){IncludeFields=true};
     internal string RulesHash { get; }
     internal string BattleHash { get; }
     internal BattleCatalogData Catalog { get; }
@@ -38,21 +42,37 @@ internal sealed class DungeonBattle
     internal DungeonBattle()
     {
         (Catalog,BattleHash)=ArenaBattleCatalog.ReadEmbeddedCatalog();
-        ai=new BattleAiPolicy(Catalog);
+        using var monsterSource=typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.MonsterCatalog");
+        byte[]? monsterBytes=null;
+        if(monsterSource!=null)
+        {
+            using var bytes=new MemoryStream();monsterSource.CopyTo(bytes);monsterBytes=bytes.ToArray();
+            monsters=new BattleMonsterCatalog(JsonSerializer.Deserialize<BattleMonsterCatalog.Data>(monsterBytes,MonsterJson)
+                ?? throw new InvalidDataException("Missing monster rules."));
+        }
+        ai=new BattleAiPolicy(Catalog,monsters:monsters);
         using var source=typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")
             ?? throw new InvalidDataException("Missing artifact configuration.");
-        var rules=string.Join("|","dungeon.v1",BattleHash,BattlePreviewFactory.RulesVersion,
-            EquipmentStatCalculator.RulesVersion,Convert.ToHexString(SHA256.HashData(source)));
+        var rules=string.Join("|","dungeon.v2.waves",BattleHash,BattlePreviewFactory.RulesVersion,
+            EquipmentStatCalculator.RulesVersion,Convert.ToHexString(SHA256.HashData(source)),
+            monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes)));
         RulesHash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
     }
 
-    internal DungeonFormation[] ParseEnemies(string source)
+    internal static BattleMonsterCatalog ParseMonsters(string source)
+    {
+        try{return new BattleMonsterCatalog(JsonSerializer.Deserialize<BattleMonsterCatalog.Data>(source,MonsterJson)??throw Invalid());}
+        catch(Exception error)when(error is JsonException or ArgumentException or InvalidOperationException)
+        {throw new InvalidDataException("Invalid dungeon monster catalog.",error);}
+    }
+
+    internal DungeonFormation[] ParseEnemies(string source,BattleMonsterCatalog? registry=null)
     {
         try
         {
             using var json=JsonDocument.Parse(source);
             if(json.RootElement.TryGetProperty("definitions",out _) || json.RootElement.TryGetProperty("templates",out _))
-                return ResolveMonsters(json.RootElement,source);
+                return ResolveMonsters(json.RootElement,source,registry);
             foreach(var formation in json.RootElement.GetProperty("formations").EnumerateArray())
             foreach(var unit in formation.GetProperty("units").EnumerateArray())
                 foreach(var key in new[]{"slot","heroId","level","stars","awakenings","artifactId","artifactLevel","equipment","skillRanks"})
@@ -61,15 +81,29 @@ internal sealed class DungeonBattle
             if(table.Schema!=1 || table.Formations is not {Length:>0 and <=49} ||
                 table.Formations.Any(f=>f==null || !DungeonCatalog.Key(f.Id)) ||
                 table.Formations.Select(f=>f.Id).Distinct().Count()!=table.Formations.Length) throw Invalid();
-            foreach(var formation in table.Formations) Validate(formation);
+            foreach(var formation in table.Formations) Validate(formation,registry);
             return table.Formations;
         }
         catch(Exception e) when(e is JsonException or ArgumentException or KeyNotFoundException or InvalidOperationException or FormatException)
         { throw new InvalidDataException("Invalid dungeon enemy configuration.",e); }
     }
 
-    private void Validate(DungeonFormation formation)
+    private void Validate(DungeonFormation formation,BattleMonsterCatalog? registry=null)
     {
+        if(formation==null || formation.Units==null)throw Invalid();
+        if(formation.Waves!=null)
+        {
+            if(formation.Waves is not {Length:>=1 and <=BattleWaveDefinition.MaximumWaves} ||
+                formation.Waves.Any(w=>w==null || !DungeonCatalog.Key(w.Id)) ||
+                formation.Waves.Select(w=>w.Id).Distinct(StringComparer.Ordinal).Count()!=formation.Waves.Length ||
+                formation.Units.Length!=formation.Waves[0].Units.Length ||
+                JsonSerializer.Serialize(formation.Units,DungeonCatalog.Json)!=JsonSerializer.Serialize(formation.Waves[0].Units,DungeonCatalog.Json))throw Invalid();
+            foreach(var wave in formation.Waves)
+            {
+                if(wave.Units is not {Length:>=1 and <=4} || wave.Units.Any(u=>u==null || u.Monster==null))throw Invalid();
+                Validate(new DungeonFormation(wave.Id,wave.Units),registry);
+            }
+        }
         if(formation.Units is not {Length:>=1 and <=4} || formation.Units.Any(u=>u==null) ||
             !formation.Units.Select(u=>u.Slot).SequenceEqual(Enumerable.Range(1,formation.Units.Length))) throw Invalid();
         bool monsters=formation.Units[0].Monster!=null;
@@ -79,14 +113,15 @@ internal sealed class DungeonBattle
             {
                 if(unit.HeroId!=unit.Monster.DefinitionId || unit.Level!=unit.Monster.Level || unit.Stars!=0 || unit.Awakenings!=0 ||
                     unit.ArtifactId!=null || unit.ArtifactLevel!=0 || unit.Equipment is not {Length:0} || unit.SkillRanks is not {Count:0})throw Invalid();
-                _=Monster(unit);
+                _=Monster(unit,frozenCatalog:registry);
             }
             else _=Owned(unit.HeroId,unit.Level,unit.Stars,unit.Awakenings,unit.ArtifactId,unit.ArtifactLevel,unit.Equipment,unit.SkillRanks);
     }
 
-    private DungeonFormation[] ResolveMonsters(JsonElement root,string source)
+    private DungeonFormation[] ResolveMonsters(JsonElement root,string source,BattleMonsterCatalog? registry)
     {
-        if(root.GetProperty("schema").GetInt32()!=1)throw Invalid();
+        int schema=root.GetProperty("schema").GetInt32();
+        if(schema is not(1 or 2))throw Invalid();
         foreach(var definition in root.GetProperty("definitions").EnumerateArray())
             Fields(definition,"id","definitionId","nameKey","formId","presentationId","element","skillIds");
         foreach(var template in root.GetProperty("templates").EnumerateArray())
@@ -96,25 +131,43 @@ internal sealed class DungeonBattle
         }
         foreach(var formation in root.GetProperty("formations").EnumerateArray())
         {
-            Fields(formation,"id","units");
-            foreach(var unit in formation.GetProperty("units").EnumerateArray())Fields(unit,"slot","definitionRef","templateRef");
+            Fields(formation,"id",schema==1?"units":"waves");
+            if(schema==1)
+                foreach(var unit in formation.GetProperty("units").EnumerateArray())Fields(unit,"slot","definitionRef","templateRef");
+            else foreach(var wave in formation.GetProperty("waves").EnumerateArray())
+            {
+                Fields(wave,"id","isBoss","units");
+                if(wave.GetProperty("isBoss").ValueKind is not(JsonValueKind.True or JsonValueKind.False))throw Invalid();
+                foreach(var unit in wave.GetProperty("units").EnumerateArray())Fields(unit,"slot","definitionRef","templateRef");
+            }
         }
         var table=JsonSerializer.Deserialize<MonsterTable>(source,DungeonCatalog.Json) ?? throw Invalid();
         var definitions=Rows(table.Definitions,d=>d.Id);var templates=Rows(table.Templates,t=>t.Id);
         var formations=Rows(table.Formations,f=>f.Id);
         foreach(var definition in definitions.Values)ValidateDefinition(definition.DefinitionId,definition.NameKey,
-            definition.FormId,definition.PresentationId,definition.Element,definition.SkillIds);
+            definition.FormId,definition.PresentationId,definition.Element,definition.SkillIds,registry);
         foreach(var template in templates.Values)ValidateTemplate(template.Level,template.Rank,template.Stats);
         return formations.Values.Select(f=>
         {
-            if(f.Units is not {Length:>=1 and <=4} || f.Units.Any(u=>u==null))throw Invalid();
-            var units=f.Units.Select(u=>
+            DungeonEnemy[] Resolve(MonsterUnitRow[]? input)
             {
-                if(!definitions.TryGetValue(u.DefinitionRef,out var d) || !templates.TryGetValue(u.TemplateRef,out var t))throw Invalid();
-                var monster=new DungeonMonster(d.Id,t.Id,d.DefinitionId,d.NameKey,d.FormId,d.PresentationId,d.Element,d.SkillIds.ToArray(),t.Level,t.Rank,t.Stats);
-                return new DungeonEnemy(u.Slot,d.DefinitionId,t.Level,0,0,null,0,[],[],monster);
-            }).ToArray();
-            var result=new DungeonFormation(f.Id,units);Validate(result);return result;
+                if(input is not {Length:>=1 and <=4} || input.Any(u=>u==null))throw Invalid();
+                return input.Select(u=>
+                {
+                    if(!definitions.TryGetValue(u.DefinitionRef,out var d) || !templates.TryGetValue(u.TemplateRef,out var t))throw Invalid();
+                    var monster=new DungeonMonster(d.Id,t.Id,d.DefinitionId,d.NameKey,d.FormId,d.PresentationId,d.Element,d.SkillIds.ToArray(),t.Level,t.Rank,t.Stats);
+                    return new DungeonEnemy(u.Slot,d.DefinitionId,t.Level,0,0,null,0,[],[],monster);
+                }).ToArray();
+            }
+            DungeonFormation result;
+            if(schema==1)result=new(f.Id,Resolve(f.Units));
+            else
+            {
+                if(f.Waves is not {Length:>=1 and <=BattleWaveDefinition.MaximumWaves} || f.Waves.Any(w=>w==null))throw Invalid();
+                var waves=f.Waves.Select(w=>new DungeonWave(w.Id,w.IsBoss,Resolve(w.Units))).ToArray();
+                result=new(f.Id,waves[0].Units,waves);
+            }
+            Validate(result,registry);return result;
         }).ToArray();
     }
 
@@ -132,8 +185,15 @@ internal sealed class DungeonBattle
         return rows.ToDictionary(id,StringComparer.Ordinal);
     }
 
-    private static void ValidateDefinition(string id,string name,string form,string presentation,string element,string[] skills)
+    private void ValidateDefinition(string id,string name,string form,string presentation,string element,string[] skills,BattleMonsterCatalog? registry=null)
     {
+        if(id!="preview.slime")
+        {
+            var definition=(registry??monsters)?.GetDefinition(id) ?? throw Invalid();
+            if(name!=definition.NameKey || form!=definition.InitialForm.Id || presentation!=definition.InitialForm.PresentationId ||
+                element!=definition.Element.ToString() || skills==null || !skills.SequenceEqual(definition.InitialForm.SkillIds))throw Invalid();
+            return;
+        }
         if(id!="preview.slime" || name!="battle.preview.slime" || form!="preview" || presentation!="slime" ||
             element is not("Fire" or "Ice" or "Wind" or "Dark") || skills is not {Length:1} || skills[0]!=BattlePreviewFactory.SlimeSkillId)throw Invalid();
     }
@@ -146,15 +206,15 @@ internal sealed class DungeonBattle
             stats.EffectivenessBp is <0 or >1000000 || stats.EffectResistanceBp is <0 or >1000000)throw Invalid();
     }
 
-    private static BattleUnit Monster(DungeonEnemy enemy)
+    private BattleUnit Monster(DungeonEnemy enemy,string prefix="enemy-",BattleMonsterCatalog? frozenCatalog=null)
     {
         var m=enemy.Monster ?? throw Invalid();
         if(!DungeonCatalog.Key(m.DefinitionRef) || !DungeonCatalog.Key(m.TemplateRef))throw Invalid();
-        ValidateDefinition(m.DefinitionId,m.NameKey,m.FormId,m.PresentationId,m.Element,m.SkillIds);ValidateTemplate(m.Level,m.Rank,m.Stats);
-        var definition=new MonsterDefinition(m.DefinitionId,m.NameKey,Enum.Parse<BattleElement>(m.Element),
-            new BattleUnitForm(m.FormId,m.PresentationId,m.SkillIds));
+        ValidateDefinition(m.DefinitionId,m.NameKey,m.FormId,m.PresentationId,m.Element,m.SkillIds,frozenCatalog);ValidateTemplate(m.Level,m.Rank,m.Stats);
+        var definition=m.DefinitionId=="preview.slime"?new MonsterDefinition(m.DefinitionId,m.NameKey,Enum.Parse<BattleElement>(m.Element),
+            new BattleUnitForm(m.FormId,m.PresentationId,m.SkillIds)):(frozenCatalog??monsters)?.GetDefinition(m.DefinitionId) ?? throw Invalid();
         var s=m.Stats;
-        return BattleUnit.CreateMonster("enemy-"+enemy.Slot,definition,new(BattleSide.Enemy,enemy.Slot),m.Level,
+        return BattleUnit.CreateMonster(prefix+enemy.Slot,definition,new(BattleSide.Enemy,enemy.Slot),m.Level,
             Enum.Parse<MonsterRank>(m.Rank),new(s.Attack,s.MaxHealth,s.Defense,s.Speed,s.CritChanceBp,s.CritDamageBp,s.EffectivenessBp,s.EffectResistanceBp));
     }
 
@@ -180,17 +240,26 @@ internal sealed class DungeonBattle
         return DungeonHero.Freeze(id,slot,hero) with{SkillRanks=skills};
     }
 
-    internal BattlePreviewRoom Create(string id,ulong seed,DungeonHero[] allies,DungeonFormation enemies)
+    internal JsonElement? FreezeMonsters(BattleMonsterCatalog? registry=null)=>(registry??monsters)==null?null:
+        JsonSerializer.SerializeToElement((registry??monsters)!.Export(),MonsterJson);
+
+    internal BattlePreviewRoom Create(string id,ulong seed,DungeonHero[] allies,DungeonFormation enemies,JsonElement? frozenMonsters=null)
     {
-        Validate(enemies);
+        var frozenCatalog=frozenMonsters.HasValue?new BattleMonsterCatalog(frozenMonsters.Value.Deserialize<BattleMonsterCatalog.Data>(MonsterJson)
+            ?? throw Invalid()):monsters;
+        Validate(enemies,frozenCatalog);
         if(allies is not {Length:>=1 and <=4} || allies.Any(h=>h==null || h.Slot is <1 or >4) ||
             allies.Select(h=>h.Slot).Distinct().Count()!=allies.Length) throw Invalid();
         var attackers=allies.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray();
         var slots=allies.Select(h=>h.Slot).ToArray();
+        BattleWaveDefinition[]? waves=enemies.Waves?.Select((w,index)=>new BattleWaveDefinition(w.Id,
+            w.Units.Select(u=>Monster(u,"enemy-w"+(index+1)+"-",frozenCatalog)),w.IsBoss)).ToArray();
         var match=enemies.Units[0].Monster!=null
-            ? BattlePreviewFactory.CreateOwnedEncounter(id,seed,Catalog,attackers,enemies.Units.Select(Monster).ToArray(),slots)
+            ? BattlePreviewFactory.CreateOwnedEncounter(id,seed,Catalog,attackers,waves?[0].Enemies ?? enemies.Units.Select(u=>Monster(u,frozenCatalog:frozenCatalog)).ToArray(),
+                slots,monsters:frozenCatalog,waves:waves)
             : BattlePreviewFactory.CreateOwnedDuel(id,seed,Catalog,attackers,enemies.Units.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray(),slots,mode:BattleMode.Pve);
-        return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,RulesHash,ai,automaticEnemy:true);
+        return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,RulesHash,
+            frozenCatalog==null?ai:new BattleAiPolicy(Catalog,monsters:frozenCatalog),automaticEnemy:true);
     }
 
     private static InvalidDataException Invalid()=>new("Invalid dungeon enemy configuration.");

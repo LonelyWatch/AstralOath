@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/effect/spirit_wind_sk3.scsp/json",
+  "atlasAddress": "monster/source/effect/spirit_wind_sk3.atlas",
+  "pages": [
+    {
+      "name": "spirit_wind_sk3.sct",
+      "address": "monster/source/effect/spirit_wind_sk3.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

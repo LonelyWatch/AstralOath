@@ -24,6 +24,15 @@ namespace AstralOath.Editor
                 AssetBundleCollectorSettingData.CreateCollector(group,new AssetBundleCollector{CollectPath=path,CollectorGUID=guid,
                     AddressRuleName=nameof(HomeArenaAddressRule)});
             }
+            var common=package.Groups.SingleOrDefault(g=>g.GroupName=="CommonFormation")??AssetBundleCollectorSettingData.CreateGroup(package,"CommonFormation");
+            foreach(var path in new[]{"Assets/Game/Common/Res/Prefab/TeamFormation.prefab","Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2"})
+            {
+                string guid=AssetDatabase.AssetPathToGUID(path);
+                if(string.IsNullOrEmpty(guid))throw new InvalidOperationException("Missing shared formation asset: "+path);
+                if(common.Collectors.Any(c=>c.CollectPath==path))continue;
+                AssetBundleCollectorSettingData.CreateCollector(common,new AssetBundleCollector{CollectPath=path,CollectorGUID=guid,
+                    AddressRuleName=nameof(HomeArenaAddressRule)});
+            }
             EditorUtility.SetDirty(setting);AssetDatabase.SaveAssets();
         }
     }

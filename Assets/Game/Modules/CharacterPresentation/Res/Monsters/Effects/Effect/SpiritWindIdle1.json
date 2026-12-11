@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_wind_idle_1",
+      "z": "30",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

@@ -129,6 +129,8 @@ UNCOMPRESSED_UI = {"emoji_picker_frame", "room_protection_frame", "z_tile_bar", 
 SHARED_HUD = {"_grow.png": "Grow.png", "cm_hud_top_btn_esc.png": "CmHudTopBtnEsc.png",
               "game_hud_target_c2.png": "GameHudTargetC2.png",
               "cm_hud_top_btn_back.png": "CmHudTopBtnBack.png"}
+SHARED_FORMATION = {"game_hud_bar_hp.png": "GameHudBarHp.png", "game_hud_bar_split.png": "GameHudBarSplit.png",
+                    "game_hud_bar_norm.png": "GameHudBarNorm.png"}
 
 
 def texture_importer(path, sprite):
@@ -162,7 +164,9 @@ def source_pngs(module, sources, root, check):
             if image.format != "PNG" or not image.convert("RGBA").getchannel("A").getbbox():
                 raise ValueError(f"Invalid source sprite: {source}")
             width, height = image.size
-        if shared:
+        if name in SHARED_FORMATION:
+            path = existing_shared_formation(SHARED_FORMATION[name], data)
+        elif shared:
             path = existing_shared_hud(shared, data)
         else:
             write(path, data, check)
@@ -181,6 +185,16 @@ def existing_shared_hud(name, data):
     if not (re.search(r"(?m)^guid: [0-9a-f]{32}$", importer) and
             re.search(r"(?m)^  textureType: 8$", importer) and re.search(r"(?m)^  spriteMode: 1$", importer)):
         raise ValueError(f"Shared HUD sprite importer is missing or invalid: {path}")
+    return path
+
+
+def existing_shared_formation(name, data):
+    path = MODULES.parent / "Common/Res/Textures/Formation/Controls" / name
+    if __name_paths.read_path(path).read_bytes() != data:
+        raise ValueError(f"Shared formation sprite differs from the original: {path}")
+    importer = __name_paths.read_path(path.with_suffix(".png.meta")).read_text(encoding="utf-8-sig")
+    if not (re.search(r"(?m)^guid: [0-9a-f]{31,32}$", importer) and re.search(r"(?m)^  textureType: 8$", importer)):
+        raise ValueError(f"Shared formation sprite importer is missing or invalid: {path}")
     return path
 
 

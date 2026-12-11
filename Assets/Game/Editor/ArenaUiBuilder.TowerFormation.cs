@@ -155,7 +155,7 @@ namespace AstralOath.Editor
             const string path="Assets/Game/Common/Res/Fonts/DinmedNumbers.asset";
             var asset=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
             if(asset)return asset;
-            asset=TMP_FontAsset.CreateFontAsset(Load<Font>(MailRes+"Fonts/MailCount.ttf"),72,6,
+            asset=TMP_FontAsset.CreateFontAsset(Load<Font>(Common+"Fonts/MailCount.ttf"),72,6,
                 GlyphRenderMode.SDFAA,512,512,AtlasPopulationMode.Dynamic,false);
             if(!asset.TryAddCharacters("0123456789,_ "))throw new InvalidDataException("Missing Dinmed number glyphs.");
             asset.name="DinmedNumbers";
@@ -240,7 +240,18 @@ namespace AstralOath.Editor
             return map.Require<Image>("face");
         }
 
-        private static GameObject BuildTowerTeamOverlay(RectTransform root)
+        public static void GenerateSharedFormationSource()
+        {
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            labels=JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(row=>row.key,row=>row.text);
+            var host=Root("FormationSource");
+            try{TeamFormAuthor.GenerateFrom(BuildTowerTeamOriginal(host).GetComponent<BindingMap>());}
+            finally{Object.DestroyImmediate(host.gameObject);}
+        }
+
+        private static GameObject BuildTowerTeamOverlay(RectTransform root)=>TeamFormAuthor.ReplaceShared(BuildTowerTeamOriginal(root).GetComponent<BindingMap>());
+
+        private static GameObject BuildTowerTeamOriginal(RectTransform root)
         {
             var overlay=Area(root,"Challenge and first clear",0,0,1,1);
             var keys=new List<(string,Object)>();

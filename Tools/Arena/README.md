@@ -2,6 +2,8 @@
 
 本目录按明确白名单导入竞技场及关联页面的原始素材，记录来源与输出哈希，保留已有资源 GUID。来源只读；资源转换、元数据和配表的编辑入口分别由所属作者管理。
 
+跨竞技场／副本使用的编队、筛选小图与HP条统一归Common，物理路径由NameMap解析，原始文件名／素材身份和GUID保持。`existing_shared_formation` 核对已存在的原始HP纹理内容与导入类型；重导入复用共用文件，不在BattleScene另造副本。共享编队源由Editor `TeamFormAuthor` 抽取现有作者结果，两页嵌套同一预制。
+
 ## 来源根
 
 物理来源总根由 `ASTRAL_SOURCE_ROOT` 配置，逻辑来源与相对目录映射见 `Config/SourceOrigins.json`，作者通过 `Tools/SourceOrigins.py` 解析，不依赖固定盘符。
@@ -13,3 +15,5 @@
 共享 `SOURCE_FOLDER` 保留物理相对目录语义，供既有作者与显式总根拼接；不能把逻辑 ID 直接作为物理文件夹。来源审计中的机器绝对路径或旧中文根前缀写为逻辑 ID，已有原生相对来源值保持不变。使用作者提供的 `--check` 检查模式核对现有资源；没有配置来源根时明确失败，不回退到本机目录。
 
 `InspectDraftLayout.py`、`ImportArenaStickers.py` 的 `--source` 继续指总来源根，省略时使用 `ASTRAL_SOURCE_ROOT`；分别解析 `SevenEpicRaw` 与其 `emoticon_chat` 子目录。`ImportReviewArt.py`、`ImporEnhancDigitB644.py` 和 `EquipmentResultEffect/Bake.py` 在实际读源前解析对应逻辑来源；Bake 的显式 `--source` 仍直接指原始资源根。上述作者的纯模块导入与 `--help` 不解析物理来源，缺少配置不触发媒体写出。
+
+`ImportHeroGrowthArt.py` 的 `hero_dedi_type2` 使用原来源名读取，只将目标写入Common/Formation/Controls的 `HeroDediType2.png`，供成长页与共用阵位说明复用；该精灵和原meta成对移位、GUID与导入设置保持。不可在旧Growth目录再次复制同源精灵。

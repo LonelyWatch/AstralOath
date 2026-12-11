@@ -1,0 +1,2489 @@
+{
+  "schemaVersion": 1,
+  "id": "damed",
+  "presentation": {
+    "id": "damed",
+    "address": "battle/dungeon-stage/damed",
+    "asset": "Damed/DamedStageArt.asset",
+    "sourcePixel": 0.01,
+    "projectionScale": 1.942,
+    "combatBrightness": 0.5,
+    "anchorMode": "SetupBounds",
+    "sourceProjections": [
+      {
+        "sources": [
+          "bg/damed6.png"
+        ],
+        "anchorMode": "SetupBounds",
+        "cameraOriginY": 700
+      },
+      {
+        "sources": [
+          "bg/fog.scsp"
+        ],
+        "anchorMode": "SourceOrigin",
+        "cameraOriginY": 300
+      },
+      {
+        "sources": [
+          "bg/front_bush1.scsp",
+          "bg/front_bush2.scsp",
+          "bg/front_bush3.scsp"
+        ],
+        "anchorMode": "SourceOrigin",
+        "cameraOriginY": 200
+      },
+      {
+        "sources": [
+          "bg/thunder1.scsp",
+          "bg/thunder2.scsp"
+        ],
+        "anchorMode": "SetupBounds",
+        "cameraOriginY": 600,
+        "projectionScale": 1
+      }
+    ],
+    "viewportFillLayers": [
+      1
+    ],
+    "cameraOrigin": {
+      "x": -228,
+      "y": 430
+    },
+    "cameraOffset": {
+      "x": 0,
+      "y": 0
+    },
+    "referenceFrame": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "designSize": {
+      "x": 1280,
+      "y": 720
+    },
+    "runDistance": 66,
+    "scrollScale": 1
+  },
+  "stageIds": [
+    "equipment_1",
+    "equipment_10",
+    "equipment_20",
+    "equipment_30",
+    "equipment_40",
+    "equipment_50",
+    "equipment_60"
+  ],
+  "assets": [
+    {
+      "source": "bg/atmosphere.scsp",
+      "sourceId": "SevenEpicRaw/bg/atmosphere.scsp",
+      "sourceSha256": "9cd0b4ac25d64ca90f0a564524c6fd927dd4b877623537dcec410598b16bc276",
+      "sourceBytes": 479,
+      "file": "AtmosphereSpine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "296195d9113daa298710f00802b14a1e0c04a5d83ea4bb5f695b485556a0673d"
+    },
+    {
+      "source": "bg/damed.atlas",
+      "sourceId": "SevenEpicRaw/bg/damed.atlas",
+      "sourceSha256": "e5df1ca57ad353bba0ae90c95d7303e91c0a71218bb9b630932aecc192d2ed0f",
+      "sourceBytes": 2282,
+      "file": "DamedAtlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/bg/damed.atlas",
+      "outputSha256": "e5df1ca57ad353bba0ae90c95d7303e91c0a71218bb9b630932aecc192d2ed0f"
+    },
+    {
+      "source": "bg/damed.sct",
+      "sourceId": "SevenEpicRaw/bg/damed.sct",
+      "sourceSha256": "d97a2f758eb5797298eedaf5ffec887adc6dabdab0d49fdd432cd7303ed933aa",
+      "sourceBytes": 1403036,
+      "file": "DamedPage.png",
+      "kind": "texture",
+      "width": 917,
+      "height": 993,
+      "conversion": {
+        "width": 917,
+        "height": 993,
+        "encoding": "SCT1:RGBA8888",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "45f64f1cb6f6272d12e917c458b0d5caf008927b16d2ef17cfe5471b61c04841"
+    },
+    {
+      "source": "bg/fog.scsp",
+      "sourceId": "SevenEpicRaw/bg/fog.scsp",
+      "sourceSha256": "ba1d599b403eb4ec58debbae3a1bb6b486baf52a0312ed182faa925e0090a44d",
+      "sourceBytes": 1216,
+      "file": "FogSpine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "b4cc5aa996f863aef65b7667e8c008ffc605bbdb0c50bd3c9979c8811e9a74d6"
+    },
+    {
+      "source": "bg/front_bush1.scsp",
+      "sourceId": "SevenEpicRaw/bg/front_bush1.scsp",
+      "sourceSha256": "7451d50742d1652d136cdd34a381a2b82508ffc218e4eb38c49c39355b3e3129",
+      "sourceBytes": 1335,
+      "file": "FrontBush1Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "a1e7b99f8c633cb2d732fbd82fa5b5361698626e5fc1083c36af8ff848d0ffa4"
+    },
+    {
+      "source": "bg/front_bush2.scsp",
+      "sourceId": "SevenEpicRaw/bg/front_bush2.scsp",
+      "sourceSha256": "cdc320d70ef5a82e5653ae78b5693370a36ceb6672260ab27365456f81e26de4",
+      "sourceBytes": 1566,
+      "file": "FrontBush2Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "d0b42e9058af1d8cb4b3971ebedd3f7c3fa3cb2c03ea7b0c40083ac1bc2b32e8"
+    },
+    {
+      "source": "bg/front_bush3.scsp",
+      "sourceId": "SevenEpicRaw/bg/front_bush3.scsp",
+      "sourceSha256": "5791bc8153ef6d31231d654a39d30ee9263020b38a694215be4dae0a4657d81d",
+      "sourceBytes": 1267,
+      "file": "FrontBush3Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "580b5a0103fe76dcbe6b023dfaef614ab54cc811d983bbf167fad44921a7a77f"
+    },
+    {
+      "source": "bg/thunder1.scsp",
+      "sourceId": "SevenEpicRaw/bg/thunder1.scsp",
+      "sourceSha256": "9d9a252631e117d21a0a4534ca1c46648778cc4ba769309c556f090154eedb6f",
+      "sourceBytes": 684,
+      "file": "Thunder1Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "b6f287c4223fd76f2528c92b977e86064d9746c5195c117613e62d3a875025f7"
+    },
+    {
+      "source": "bg/thunder2.scsp",
+      "sourceId": "SevenEpicRaw/bg/thunder2.scsp",
+      "sourceSha256": "e6ebca8373f7fefe5c83fb29f3fa2d1951d79abfa8eeae62b2388cbdb3468370",
+      "sourceBytes": 667,
+      "file": "Thunder2Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "8364b133eff097a235dde20bf0dfb7291f0b395ac1450c4a6ce9a735fabba65a"
+    },
+    {
+      "source": "bg/tree1.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree1.scsp",
+      "sourceSha256": "6e41db7c24fdfe50718f6a93853456e49abf9985efe0f01bfa4b0852e745763b",
+      "sourceBytes": 3782,
+      "file": "Tree1Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "4a9d9bc6854495bee5b5fbf107401c69354fa5a1470c023f09c9510df7ba5f19"
+    },
+    {
+      "source": "bg/tree2_1.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree2_1.scsp",
+      "sourceSha256": "9991e0b5d2c1fc0f4f145f83945574068aa80dfda94e5cc533975e3506462350",
+      "sourceBytes": 4460,
+      "file": "Tree21Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "30a9c2acf9f5106a273b696342ffc783d056f80431e74817eeb496d0b6d0edd1"
+    },
+    {
+      "source": "bg/tree2_2.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree2_2.scsp",
+      "sourceSha256": "1a879376fc6237a0ed1931458e747f56ced665e05a45ee6ad5065d61a64e07c0",
+      "sourceBytes": 2980,
+      "file": "Tree22Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "1028d00825f1dc11752d9183e1683e2600bc504dc587f97036fc8ff002464f2a"
+    },
+    {
+      "source": "bg/tree3.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree3.scsp",
+      "sourceSha256": "bdce1a6e030aa03ff1be084c7b12568403784b0ce27ebdf2d40aaa44103ff8d7",
+      "sourceBytes": 2778,
+      "file": "Tree3Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "ebbad43be43c895a67d20540fac1bd134c7b6689ec6b2cbbe328694cad0013fe"
+    },
+    {
+      "source": "effect/bgeff_sanctuarycenter_spark_1.cfx",
+      "sourceId": "SevenEpicRaw/effect/bgeff_sanctuarycenter_spark_1.cfx",
+      "sourceSha256": "a3b9ca6b958db85ba659e6c27d15a2cb8aa80e27e6669298dd9f669377a1df14",
+      "sourceBytes": 1332,
+      "file": "Spark1Fx.json",
+      "kind": "cfx",
+      "outputSha256": "4b3becc553eab6208a4d1f2af804004acf266122e90b40eb754163677bf66c54"
+    },
+    {
+      "source": "effect/bgeff_sanctuarycenter_spark_2.cfx",
+      "sourceId": "SevenEpicRaw/effect/bgeff_sanctuarycenter_spark_2.cfx",
+      "sourceSha256": "f299e3375a45c95f7a7f64c1dfc3f45f269ec34b04178307da868da452ee3641",
+      "sourceBytes": 1388,
+      "file": "Spark2Fx.json",
+      "kind": "cfx",
+      "outputSha256": "6f59e6b238d26a183951220e4311fc46e2a0156b5a0ece6834587ab20433b224"
+    },
+    {
+      "source": "effect/bgeff_sanctuarycenter_spark_3.cfx",
+      "sourceId": "SevenEpicRaw/effect/bgeff_sanctuarycenter_spark_3.cfx",
+      "sourceSha256": "58f78aff6ead49f93ccf14e231fdde0b78413eaf0eb5ca5f8737af0a47f89039",
+      "sourceBytes": 1389,
+      "file": "Spark3Fx.json",
+      "kind": "cfx",
+      "outputSha256": "6614781ac08f76c84758e14505182e12c13c3c35d29fb08fb9297924aaf78124"
+    },
+    {
+      "source": "effect/spark_1_1.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_1_1.atlas",
+      "sourceSha256": "8da57df017d088e6f20fa0feae689bb1cbc21410b1ded7eee3ad28efc455d791",
+      "sourceBytes": 191,
+      "file": "Spark11Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_1_1.atlas",
+      "outputSha256": "8da57df017d088e6f20fa0feae689bb1cbc21410b1ded7eee3ad28efc455d791"
+    },
+    {
+      "source": "effect/spark_1_1.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_1_1.scsp",
+      "sourceSha256": "3493e7e20eadd5f402519d5558eb7e7f088b66e21e639fc5ff4ce2847346703d",
+      "sourceBytes": 394,
+      "file": "Spark11Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark11Atlas.txt",
+      "pageNames": [
+        "spark_1_1.sct"
+      ],
+      "pageFiles": [
+        "Spark11Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "b7046106c3f96d34c624447ffaae891ed20db1cfa78428940ef514a87d7f3651"
+    },
+    {
+      "source": "effect/spark_1_1.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_1_1.sct",
+      "sourceSha256": "eba9e708f0d57db941892c1b20ad6fec47190cf3ac08c978cc297cdaddf0fc7d",
+      "sourceBytes": 2162,
+      "file": "Spark11Page.png",
+      "kind": "texture",
+      "width": 122,
+      "height": 122,
+      "conversion": {
+        "width": 122,
+        "height": 122,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "3e600cc529e69c9f7f0723c8363c41bc69c954bb4661b267e4257636887c8fd8"
+    },
+    {
+      "source": "effect/spark_1_2.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_1_2.atlas",
+      "sourceSha256": "8d3fd11d1fa56a89f05d8cb1dcb1b6a9e3929e3a0cdb64d5cac5009e952a1aed",
+      "sourceBytes": 189,
+      "file": "Spark12Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_1_2.atlas",
+      "outputSha256": "8d3fd11d1fa56a89f05d8cb1dcb1b6a9e3929e3a0cdb64d5cac5009e952a1aed"
+    },
+    {
+      "source": "effect/spark_1_2.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_1_2.scsp",
+      "sourceSha256": "13c5bfcfd31957a6b19863578e132768a7a5fa35b7ff1e38cad7390afd27f7c0",
+      "sourceBytes": 430,
+      "file": "Spark12Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark12Atlas.txt",
+      "pageNames": [
+        "spark_1_2.sct"
+      ],
+      "pageFiles": [
+        "Spark12Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "26dbf97cb4033401551a4e35f322132f07cca6ae7cc6a4d3042a96a9ef775cb1"
+    },
+    {
+      "source": "effect/spark_1_2.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_1_2.sct",
+      "sourceSha256": "3be762bc11d4f4925067ffb09d9d6123b98cba4ada1ef0b36820043b89339be9",
+      "sourceBytes": 3091,
+      "file": "Spark12Page.png",
+      "kind": "texture",
+      "width": 173,
+      "height": 103,
+      "conversion": {
+        "width": 173,
+        "height": 103,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "ebfff6b496c7abfec44abd364bd9c585ce45c03e6504a989f410c2e802a91be2"
+    },
+    {
+      "source": "effect/spark_2_1.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_2_1.atlas",
+      "sourceSha256": "bc1f88639ff0323cd879bf66efade0b65bbd19f2107d267f05530b4e5a427448",
+      "sourceBytes": 191,
+      "file": "Spark21Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_2_1.atlas",
+      "outputSha256": "bc1f88639ff0323cd879bf66efade0b65bbd19f2107d267f05530b4e5a427448"
+    },
+    {
+      "source": "effect/spark_2_1.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_2_1.scsp",
+      "sourceSha256": "2a30df4ed3283fbd5a5d8c315b1c8a9df48a665bd76a83e029f544dd32a35ee8",
+      "sourceBytes": 445,
+      "file": "Spark21Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark21Atlas.txt",
+      "pageNames": [
+        "spark_2_1.sct"
+      ],
+      "pageFiles": [
+        "Spark21Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "26a5abea1feea823861c9166050847302ee065893629e0680de4a87f6cd1f465"
+    },
+    {
+      "source": "effect/spark_2_1.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_2_1.sct",
+      "sourceSha256": "b82d97a81a10271b688a0f7ada386a3a4072f235d60d38d693defe4759e6ebbc",
+      "sourceBytes": 2585,
+      "file": "Spark21Page.png",
+      "kind": "texture",
+      "width": 157,
+      "height": 158,
+      "conversion": {
+        "width": 157,
+        "height": 158,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "9ae8f3b7c293de0322a08456b981f3ed1293afeb495f3d79aceb866554013ef3"
+    },
+    {
+      "source": "effect/spark_2_2.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_2_2.atlas",
+      "sourceSha256": "faa3b8e6412869e0081d5d96542d483d1bf5342b501d20daebbab1e1678b3bda",
+      "sourceBytes": 191,
+      "file": "Spark22Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_2_2.atlas",
+      "outputSha256": "faa3b8e6412869e0081d5d96542d483d1bf5342b501d20daebbab1e1678b3bda"
+    },
+    {
+      "source": "effect/spark_2_2.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_2_2.scsp",
+      "sourceSha256": "95fc7471d4cf3bc6196df762d6d1983d12f13bb30169a5181cbb34380bb97104",
+      "sourceBytes": 455,
+      "file": "Spark22Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark22Atlas.txt",
+      "pageNames": [
+        "spark_2_2.sct"
+      ],
+      "pageFiles": [
+        "Spark22Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "f585dd2851f25abfb483b4a39fb37625b8b12406187f3feb0d2211532adee805"
+    },
+    {
+      "source": "effect/spark_2_2.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_2_2.sct",
+      "sourceSha256": "2d85e52e64ebddf21654266faad58b7e13dc2aeec0665070518fde730c7f8ae9",
+      "sourceBytes": 2906,
+      "file": "Spark22Page.png",
+      "kind": "texture",
+      "width": 189,
+      "height": 142,
+      "conversion": {
+        "width": 189,
+        "height": 142,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "1c9e7693fccb035f08f17b36ea66ac5cb49f7ccab7631999e929a044dd9fd0da"
+    },
+    {
+      "source": "effect/spark_3_1.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_3_1.atlas",
+      "sourceSha256": "fd66c8691469a899b187962d4f63095229df4535d9af5aa258a7c1ade82788e5",
+      "sourceBytes": 189,
+      "file": "Spark31Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_3_1.atlas",
+      "outputSha256": "fd66c8691469a899b187962d4f63095229df4535d9af5aa258a7c1ade82788e5"
+    },
+    {
+      "source": "effect/spark_3_1.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_3_1.scsp",
+      "sourceSha256": "50904d7c7d84ac73a203ec1629fe9dcbc67b3be761a6ef603740da4346a43957",
+      "sourceBytes": 472,
+      "file": "Spark31Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark31Atlas.txt",
+      "pageNames": [
+        "spark_3_1.sct"
+      ],
+      "pageFiles": [
+        "Spark31Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "823388040123881197225534c1c9a4253f465fd8f20cfc39c66087c315c53fe2"
+    },
+    {
+      "source": "effect/spark_3_1.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_3_1.sct",
+      "sourceSha256": "3be762bc11d4f4925067ffb09d9d6123b98cba4ada1ef0b36820043b89339be9",
+      "sourceBytes": 3091,
+      "file": "Spark31Page.png",
+      "kind": "texture",
+      "width": 173,
+      "height": 103,
+      "conversion": {
+        "width": 173,
+        "height": 103,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "ebfff6b496c7abfec44abd364bd9c585ce45c03e6504a989f410c2e802a91be2"
+    },
+    {
+      "source": "effect/spark_3_2.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_3_2.atlas",
+      "sourceSha256": "3590289ac4697c5e8c5eab2a714325cc8931736156ca98285d7c91a662224fb2",
+      "sourceBytes": 191,
+      "file": "Spark32Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_3_2.atlas",
+      "outputSha256": "3590289ac4697c5e8c5eab2a714325cc8931736156ca98285d7c91a662224fb2"
+    },
+    {
+      "source": "effect/spark_3_2.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_3_2.scsp",
+      "sourceSha256": "0190ac387867ea47d956a08ec09453f523611d3a9dee9c80ffbc5cf1069b749b",
+      "sourceBytes": 497,
+      "file": "Spark32Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark32Atlas.txt",
+      "pageNames": [
+        "spark_3_2.sct"
+      ],
+      "pageFiles": [
+        "Spark32Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "1b07404084afdd22988839b36b15d2ffb96173d04fb94f0c67cff944b3e29696"
+    },
+    {
+      "source": "effect/spark_3_2.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_3_2.sct",
+      "sourceSha256": "2d85e52e64ebddf21654266faad58b7e13dc2aeec0665070518fde730c7f8ae9",
+      "sourceBytes": 2906,
+      "file": "Spark32Page.png",
+      "kind": "texture",
+      "width": 189,
+      "height": 142,
+      "conversion": {
+        "width": 189,
+        "height": 142,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "1c9e7693fccb035f08f17b36ea66ac5cb49f7ccab7631999e929a044dd9fd0da"
+    }
+  ],
+  "sources": [
+    {
+      "source": "bg/atmosphere.scsp",
+      "sourceId": "SevenEpicRaw/bg/atmosphere.scsp",
+      "sourceSha256": "9cd0b4ac25d64ca90f0a564524c6fd927dd4b877623537dcec410598b16bc276",
+      "sourceBytes": 479,
+      "file": "AtmosphereSpine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "296195d9113daa298710f00802b14a1e0c04a5d83ea4bb5f695b485556a0673d"
+    },
+    {
+      "source": "bg/damed.atlas",
+      "sourceId": "SevenEpicRaw/bg/damed.atlas",
+      "sourceSha256": "e5df1ca57ad353bba0ae90c95d7303e91c0a71218bb9b630932aecc192d2ed0f",
+      "sourceBytes": 2282,
+      "file": "DamedAtlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/bg/damed.atlas",
+      "outputSha256": "e5df1ca57ad353bba0ae90c95d7303e91c0a71218bb9b630932aecc192d2ed0f"
+    },
+    {
+      "source": "bg/damed.sct",
+      "sourceId": "SevenEpicRaw/bg/damed.sct",
+      "sourceSha256": "d97a2f758eb5797298eedaf5ffec887adc6dabdab0d49fdd432cd7303ed933aa",
+      "sourceBytes": 1403036,
+      "file": "DamedPage.png",
+      "kind": "texture",
+      "width": 917,
+      "height": 993,
+      "conversion": {
+        "width": 917,
+        "height": 993,
+        "encoding": "SCT1:RGBA8888",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "45f64f1cb6f6272d12e917c458b0d5caf008927b16d2ef17cfe5471b61c04841"
+    },
+    {
+      "source": "bg/fog.scsp",
+      "sourceId": "SevenEpicRaw/bg/fog.scsp",
+      "sourceSha256": "ba1d599b403eb4ec58debbae3a1bb6b486baf52a0312ed182faa925e0090a44d",
+      "sourceBytes": 1216,
+      "file": "FogSpine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "b4cc5aa996f863aef65b7667e8c008ffc605bbdb0c50bd3c9979c8811e9a74d6"
+    },
+    {
+      "source": "bg/front_bush1.scsp",
+      "sourceId": "SevenEpicRaw/bg/front_bush1.scsp",
+      "sourceSha256": "7451d50742d1652d136cdd34a381a2b82508ffc218e4eb38c49c39355b3e3129",
+      "sourceBytes": 1335,
+      "file": "FrontBush1Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "a1e7b99f8c633cb2d732fbd82fa5b5361698626e5fc1083c36af8ff848d0ffa4"
+    },
+    {
+      "source": "bg/front_bush2.scsp",
+      "sourceId": "SevenEpicRaw/bg/front_bush2.scsp",
+      "sourceSha256": "cdc320d70ef5a82e5653ae78b5693370a36ceb6672260ab27365456f81e26de4",
+      "sourceBytes": 1566,
+      "file": "FrontBush2Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "d0b42e9058af1d8cb4b3971ebedd3f7c3fa3cb2c03ea7b0c40083ac1bc2b32e8"
+    },
+    {
+      "source": "bg/front_bush3.scsp",
+      "sourceId": "SevenEpicRaw/bg/front_bush3.scsp",
+      "sourceSha256": "5791bc8153ef6d31231d654a39d30ee9263020b38a694215be4dae0a4657d81d",
+      "sourceBytes": 1267,
+      "file": "FrontBush3Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "580b5a0103fe76dcbe6b023dfaef614ab54cc811d983bbf167fad44921a7a77f"
+    },
+    {
+      "source": "bg/thunder1.scsp",
+      "sourceId": "SevenEpicRaw/bg/thunder1.scsp",
+      "sourceSha256": "9d9a252631e117d21a0a4534ca1c46648778cc4ba769309c556f090154eedb6f",
+      "sourceBytes": 684,
+      "file": "Thunder1Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "b6f287c4223fd76f2528c92b977e86064d9746c5195c117613e62d3a875025f7"
+    },
+    {
+      "source": "bg/thunder2.scsp",
+      "sourceId": "SevenEpicRaw/bg/thunder2.scsp",
+      "sourceSha256": "e6ebca8373f7fefe5c83fb29f3fa2d1951d79abfa8eeae62b2388cbdb3468370",
+      "sourceBytes": 667,
+      "file": "Thunder2Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "8364b133eff097a235dde20bf0dfb7291f0b395ac1450c4a6ce9a735fabba65a"
+    },
+    {
+      "source": "bg/tree1.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree1.scsp",
+      "sourceSha256": "6e41db7c24fdfe50718f6a93853456e49abf9985efe0f01bfa4b0852e745763b",
+      "sourceBytes": 3782,
+      "file": "Tree1Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "4a9d9bc6854495bee5b5fbf107401c69354fa5a1470c023f09c9510df7ba5f19"
+    },
+    {
+      "source": "bg/tree2_1.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree2_1.scsp",
+      "sourceSha256": "9991e0b5d2c1fc0f4f145f83945574068aa80dfda94e5cc533975e3506462350",
+      "sourceBytes": 4460,
+      "file": "Tree21Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "30a9c2acf9f5106a273b696342ffc783d056f80431e74817eeb496d0b6d0edd1"
+    },
+    {
+      "source": "bg/tree2_2.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree2_2.scsp",
+      "sourceSha256": "1a879376fc6237a0ed1931458e747f56ced665e05a45ee6ad5065d61a64e07c0",
+      "sourceBytes": 2980,
+      "file": "Tree22Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "1028d00825f1dc11752d9183e1683e2600bc504dc587f97036fc8ff002464f2a"
+    },
+    {
+      "source": "bg/tree3.scsp",
+      "sourceId": "SevenEpicRaw/bg/tree3.scsp",
+      "sourceSha256": "bdce1a6e030aa03ff1be084c7b12568403784b0ce27ebdf2d40aaa44103ff8d7",
+      "sourceBytes": 2778,
+      "file": "Tree3Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "DamedAtlas.txt",
+      "pageNames": [
+        "damed.sct"
+      ],
+      "pageFiles": [
+        "DamedPage.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "idle"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "ebbad43be43c895a67d20540fac1bd134c7b6689ec6b2cbbe328694cad0013fe"
+    },
+    {
+      "source": "effect/bgeff_sanctuarycenter_spark_1.cfx",
+      "sourceId": "SevenEpicRaw/effect/bgeff_sanctuarycenter_spark_1.cfx",
+      "sourceSha256": "a3b9ca6b958db85ba659e6c27d15a2cb8aa80e27e6669298dd9f669377a1df14",
+      "sourceBytes": 1332,
+      "file": "Spark1Fx.json",
+      "kind": "cfx",
+      "outputSha256": "4b3becc553eab6208a4d1f2af804004acf266122e90b40eb754163677bf66c54"
+    },
+    {
+      "source": "effect/bgeff_sanctuarycenter_spark_2.cfx",
+      "sourceId": "SevenEpicRaw/effect/bgeff_sanctuarycenter_spark_2.cfx",
+      "sourceSha256": "f299e3375a45c95f7a7f64c1dfc3f45f269ec34b04178307da868da452ee3641",
+      "sourceBytes": 1388,
+      "file": "Spark2Fx.json",
+      "kind": "cfx",
+      "outputSha256": "6f59e6b238d26a183951220e4311fc46e2a0156b5a0ece6834587ab20433b224"
+    },
+    {
+      "source": "effect/bgeff_sanctuarycenter_spark_3.cfx",
+      "sourceId": "SevenEpicRaw/effect/bgeff_sanctuarycenter_spark_3.cfx",
+      "sourceSha256": "58f78aff6ead49f93ccf14e231fdde0b78413eaf0eb5ca5f8737af0a47f89039",
+      "sourceBytes": 1389,
+      "file": "Spark3Fx.json",
+      "kind": "cfx",
+      "outputSha256": "6614781ac08f76c84758e14505182e12c13c3c35d29fb08fb9297924aaf78124"
+    },
+    {
+      "source": "effect/spark_1_1.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_1_1.atlas",
+      "sourceSha256": "8da57df017d088e6f20fa0feae689bb1cbc21410b1ded7eee3ad28efc455d791",
+      "sourceBytes": 191,
+      "file": "Spark11Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_1_1.atlas",
+      "outputSha256": "8da57df017d088e6f20fa0feae689bb1cbc21410b1ded7eee3ad28efc455d791"
+    },
+    {
+      "source": "effect/spark_1_1.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_1_1.scsp",
+      "sourceSha256": "3493e7e20eadd5f402519d5558eb7e7f088b66e21e639fc5ff4ce2847346703d",
+      "sourceBytes": 394,
+      "file": "Spark11Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark11Atlas.txt",
+      "pageNames": [
+        "spark_1_1.sct"
+      ],
+      "pageFiles": [
+        "Spark11Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "b7046106c3f96d34c624447ffaae891ed20db1cfa78428940ef514a87d7f3651"
+    },
+    {
+      "source": "effect/spark_1_1.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_1_1.sct",
+      "sourceSha256": "eba9e708f0d57db941892c1b20ad6fec47190cf3ac08c978cc297cdaddf0fc7d",
+      "sourceBytes": 2162,
+      "file": "Spark11Page.png",
+      "kind": "texture",
+      "width": 122,
+      "height": 122,
+      "conversion": {
+        "width": 122,
+        "height": 122,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "3e600cc529e69c9f7f0723c8363c41bc69c954bb4661b267e4257636887c8fd8"
+    },
+    {
+      "source": "effect/spark_1_2.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_1_2.atlas",
+      "sourceSha256": "8d3fd11d1fa56a89f05d8cb1dcb1b6a9e3929e3a0cdb64d5cac5009e952a1aed",
+      "sourceBytes": 189,
+      "file": "Spark12Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_1_2.atlas",
+      "outputSha256": "8d3fd11d1fa56a89f05d8cb1dcb1b6a9e3929e3a0cdb64d5cac5009e952a1aed"
+    },
+    {
+      "source": "effect/spark_1_2.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_1_2.scsp",
+      "sourceSha256": "13c5bfcfd31957a6b19863578e132768a7a5fa35b7ff1e38cad7390afd27f7c0",
+      "sourceBytes": 430,
+      "file": "Spark12Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark12Atlas.txt",
+      "pageNames": [
+        "spark_1_2.sct"
+      ],
+      "pageFiles": [
+        "Spark12Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "26dbf97cb4033401551a4e35f322132f07cca6ae7cc6a4d3042a96a9ef775cb1"
+    },
+    {
+      "source": "effect/spark_1_2.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_1_2.sct",
+      "sourceSha256": "3be762bc11d4f4925067ffb09d9d6123b98cba4ada1ef0b36820043b89339be9",
+      "sourceBytes": 3091,
+      "file": "Spark12Page.png",
+      "kind": "texture",
+      "width": 173,
+      "height": 103,
+      "conversion": {
+        "width": 173,
+        "height": 103,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "ebfff6b496c7abfec44abd364bd9c585ce45c03e6504a989f410c2e802a91be2"
+    },
+    {
+      "source": "effect/spark_2_1.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_2_1.atlas",
+      "sourceSha256": "bc1f88639ff0323cd879bf66efade0b65bbd19f2107d267f05530b4e5a427448",
+      "sourceBytes": 191,
+      "file": "Spark21Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_2_1.atlas",
+      "outputSha256": "bc1f88639ff0323cd879bf66efade0b65bbd19f2107d267f05530b4e5a427448"
+    },
+    {
+      "source": "effect/spark_2_1.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_2_1.scsp",
+      "sourceSha256": "2a30df4ed3283fbd5a5d8c315b1c8a9df48a665bd76a83e029f544dd32a35ee8",
+      "sourceBytes": 445,
+      "file": "Spark21Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark21Atlas.txt",
+      "pageNames": [
+        "spark_2_1.sct"
+      ],
+      "pageFiles": [
+        "Spark21Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "26a5abea1feea823861c9166050847302ee065893629e0680de4a87f6cd1f465"
+    },
+    {
+      "source": "effect/spark_2_1.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_2_1.sct",
+      "sourceSha256": "b82d97a81a10271b688a0f7ada386a3a4072f235d60d38d693defe4759e6ebbc",
+      "sourceBytes": 2585,
+      "file": "Spark21Page.png",
+      "kind": "texture",
+      "width": 157,
+      "height": 158,
+      "conversion": {
+        "width": 157,
+        "height": 158,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "9ae8f3b7c293de0322a08456b981f3ed1293afeb495f3d79aceb866554013ef3"
+    },
+    {
+      "source": "effect/spark_2_2.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_2_2.atlas",
+      "sourceSha256": "faa3b8e6412869e0081d5d96542d483d1bf5342b501d20daebbab1e1678b3bda",
+      "sourceBytes": 191,
+      "file": "Spark22Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_2_2.atlas",
+      "outputSha256": "faa3b8e6412869e0081d5d96542d483d1bf5342b501d20daebbab1e1678b3bda"
+    },
+    {
+      "source": "effect/spark_2_2.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_2_2.scsp",
+      "sourceSha256": "95fc7471d4cf3bc6196df762d6d1983d12f13bb30169a5181cbb34380bb97104",
+      "sourceBytes": 455,
+      "file": "Spark22Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark22Atlas.txt",
+      "pageNames": [
+        "spark_2_2.sct"
+      ],
+      "pageFiles": [
+        "Spark22Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "f585dd2851f25abfb483b4a39fb37625b8b12406187f3feb0d2211532adee805"
+    },
+    {
+      "source": "effect/spark_2_2.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_2_2.sct",
+      "sourceSha256": "2d85e52e64ebddf21654266faad58b7e13dc2aeec0665070518fde730c7f8ae9",
+      "sourceBytes": 2906,
+      "file": "Spark22Page.png",
+      "kind": "texture",
+      "width": 189,
+      "height": 142,
+      "conversion": {
+        "width": 189,
+        "height": 142,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "1c9e7693fccb035f08f17b36ea66ac5cb49f7ccab7631999e929a044dd9fd0da"
+    },
+    {
+      "source": "effect/spark_3_1.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_3_1.atlas",
+      "sourceSha256": "fd66c8691469a899b187962d4f63095229df4535d9af5aa258a7c1ade82788e5",
+      "sourceBytes": 189,
+      "file": "Spark31Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_3_1.atlas",
+      "outputSha256": "fd66c8691469a899b187962d4f63095229df4535d9af5aa258a7c1ade82788e5"
+    },
+    {
+      "source": "effect/spark_3_1.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_3_1.scsp",
+      "sourceSha256": "50904d7c7d84ac73a203ec1629fe9dcbc67b3be761a6ef603740da4346a43957",
+      "sourceBytes": 472,
+      "file": "Spark31Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark31Atlas.txt",
+      "pageNames": [
+        "spark_3_1.sct"
+      ],
+      "pageFiles": [
+        "Spark31Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "823388040123881197225534c1c9a4253f465fd8f20cfc39c66087c315c53fe2"
+    },
+    {
+      "source": "effect/spark_3_1.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_3_1.sct",
+      "sourceSha256": "3be762bc11d4f4925067ffb09d9d6123b98cba4ada1ef0b36820043b89339be9",
+      "sourceBytes": 3091,
+      "file": "Spark31Page.png",
+      "kind": "texture",
+      "width": 173,
+      "height": 103,
+      "conversion": {
+        "width": 173,
+        "height": 103,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "ebfff6b496c7abfec44abd364bd9c585ce45c03e6504a989f410c2e802a91be2"
+    },
+    {
+      "source": "effect/spark_3_2.atlas",
+      "sourceId": "SevenEpicRaw/effect/spark_3_2.atlas",
+      "sourceSha256": "3590289ac4697c5e8c5eab2a714325cc8931736156ca98285d7c91a662224fb2",
+      "sourceBytes": 191,
+      "file": "Spark32Atlas.txt",
+      "kind": "atlas",
+      "resolvedSource": "SevenEpicRaw/effect/spark_3_2.atlas",
+      "outputSha256": "3590289ac4697c5e8c5eab2a714325cc8931736156ca98285d7c91a662224fb2"
+    },
+    {
+      "source": "effect/spark_3_2.scsp",
+      "sourceId": "SevenEpicRaw/effect/spark_3_2.scsp",
+      "sourceSha256": "0190ac387867ea47d956a08ec09453f523611d3a9dee9c80ffbc5cf1069b749b",
+      "sourceBytes": 497,
+      "file": "Spark32Spine.json",
+      "kind": "spine",
+      "spineVersion": "2.1.27",
+      "atlasFile": "Spark32Atlas.txt",
+      "pageNames": [
+        "spark_3_2.sct"
+      ],
+      "pageFiles": [
+        "Spark32Page.png"
+      ],
+      "premultipliedAlpha": true,
+      "scale": 0.01,
+      "animations": [
+        "animation"
+      ],
+      "missingAtlasRegions": [],
+      "outputSha256": "1b07404084afdd22988839b36b15d2ffb96173d04fb94f0c67cff944b3e29696"
+    },
+    {
+      "source": "effect/spark_3_2.sct",
+      "sourceId": "SevenEpicRaw/effect/spark_3_2.sct",
+      "sourceSha256": "2d85e52e64ebddf21654266faad58b7e13dc2aeec0665070518fde730c7f8ae9",
+      "sourceBytes": 2906,
+      "file": "Spark32Page.png",
+      "kind": "texture",
+      "width": 189,
+      "height": 142,
+      "conversion": {
+        "width": 189,
+        "height": 142,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "outputSha256": "1c9e7693fccb035f08f17b36ea66ac5cb49f7ccab7631999e929a044dd9fd0da"
+    },
+    {
+      "source": "bg/damed.sca",
+      "sourceId": "SevenEpicRaw/bg/damed.sca",
+      "sourceSha256": "712d385329746df11f55c3463520896ea42d43c235ad8e62bb4115ccf0a49793",
+      "sourceBytes": 27049,
+      "kind": "provenance"
+    }
+  ],
+  "atlasRegions": {
+    "atmosphere": {
+      "rotate": true,
+      "x": 857,
+      "y": 426,
+      "width": 163,
+      "height": 55
+    },
+    "damed0": {
+      "rotate": false,
+      "x": 1,
+      "y": 1,
+      "width": 820,
+      "height": 392
+    },
+    "damed1": {
+      "rotate": true,
+      "x": 848,
+      "y": 341,
+      "width": 83,
+      "height": 65
+    },
+    "damed2": {
+      "rotate": false,
+      "x": 632,
+      "y": 724,
+      "width": 200,
+      "height": 49
+    },
+    "damed3": {
+      "rotate": false,
+      "x": 771,
+      "y": 775,
+      "width": 81,
+      "height": 71
+    },
+    "damed4": {
+      "rotate": false,
+      "x": 266,
+      "y": 847,
+      "width": 273,
+      "height": 129
+    },
+    "damed5": {
+      "rotate": false,
+      "x": 670,
+      "y": 850,
+      "width": 121,
+      "height": 105
+    },
+    "damed6": {
+      "rotate": false,
+      "x": 570,
+      "y": 775,
+      "width": 199,
+      "height": 73
+    },
+    "damed7": {
+      "rotate": true,
+      "x": 670,
+      "y": 395,
+      "width": 99,
+      "height": 176
+    },
+    "damed8": {
+      "rotate": true,
+      "x": 793,
+      "y": 848,
+      "width": 121,
+      "height": 105
+    },
+    "damed9": {
+      "rotate": false,
+      "x": 1,
+      "y": 658,
+      "width": 291,
+      "height": 158
+    },
+    "damed10": {
+      "rotate": false,
+      "x": 1,
+      "y": 536,
+      "width": 679,
+      "height": 120
+    },
+    "damed11": {
+      "rotate": false,
+      "x": 1,
+      "y": 395,
+      "width": 667,
+      "height": 139
+    },
+    "damed12": {
+      "rotate": true,
+      "x": 823,
+      "y": 1,
+      "width": 338,
+      "height": 67
+    },
+    "damed13": {
+      "rotate": false,
+      "x": 294,
+      "y": 658,
+      "width": 336,
+      "height": 69
+    },
+    "damed14": {
+      "rotate": false,
+      "x": 632,
+      "y": 673,
+      "width": 259,
+      "height": 49
+    },
+    "damed15": {
+      "rotate": true,
+      "x": 892,
+      "y": 1,
+      "width": 196,
+      "height": 24
+    },
+    "damed16": {
+      "rotate": true,
+      "x": 541,
+      "y": 850,
+      "width": 103,
+      "height": 127
+    },
+    "front_fog1": {
+      "rotate": false,
+      "x": 682,
+      "y": 496,
+      "width": 173,
+      "height": 175
+    },
+    "front_fog2": {
+      "rotate": false,
+      "x": 1,
+      "y": 818,
+      "width": 263,
+      "height": 174
+    },
+    "thunder": {
+      "rotate": false,
+      "x": 294,
+      "y": 729,
+      "width": 274,
+      "height": 116
+    }
+  },
+  "layersFile": "Layers.json",
+  "sourceLayers": [
+    {
+      "id": "damed_1",
+      "layer": "1",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "damed",
+      "spr": "damed16.png",
+      "atlas": "",
+      "scale": "2.5",
+      "x": "0",
+      "y": "0",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0",
+      "per_y": "0.3",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_2",
+      "layer": "2",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed15.png",
+      "atlas": "",
+      "scale": "1.5",
+      "x": "0",
+      "y": "140",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.01",
+      "per_y": "0.3",
+      "roof_obj": "",
+      "scroll": "-1",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_3",
+      "layer": "3",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed14.png",
+      "atlas": "",
+      "scale": "1.5",
+      "x": "0",
+      "y": "30",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.01",
+      "per_y": "0.3",
+      "roof_obj": "",
+      "scroll": "-2.35",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_4",
+      "layer": "4",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "thunder1.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.17",
+      "x": "0",
+      "y": "542",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "800",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.01",
+      "per_y": "0.3",
+      "roof_obj": "",
+      "scroll": "0.03",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_5",
+      "layer": "5",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "thunder2.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.17",
+      "x": "800",
+      "y": "532",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "800",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.01",
+      "per_y": "0.3",
+      "roof_obj": "",
+      "scroll": "0.03",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_6",
+      "layer": "6",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed13.png",
+      "atlas": "",
+      "scale": "2",
+      "x": "0",
+      "y": "-20",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.01",
+      "per_y": "0.35",
+      "roof_obj": "",
+      "scroll": "-2.8",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_7",
+      "layer": "7",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed12.png",
+      "atlas": "",
+      "scale": "2.4",
+      "x": "0",
+      "y": "95",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.02",
+      "per_y": "0.4",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_8",
+      "layer": "8",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "atmosphere.scsp",
+      "atlas": "damed.atlas",
+      "scale": "2.5",
+      "x": "0",
+      "y": "300",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "8000",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.02",
+      "per_y": "0.45",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_9",
+      "layer": "9",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed11.png",
+      "atlas": "",
+      "scale": "2",
+      "x": "0",
+      "y": "-10",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.3",
+      "per_x": "0.03",
+      "per_y": "0.47",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_10",
+      "layer": "10",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed10.png",
+      "atlas": "",
+      "scale": "2",
+      "x": "0",
+      "y": "50",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.7",
+      "per_x": "0.15",
+      "per_y": "0.52",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_11",
+      "layer": "11",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "damed9.png",
+      "atlas": "",
+      "scale": "1.3",
+      "x": "0",
+      "y": "-10",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1000",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.75",
+      "per_x": "0.45",
+      "per_y": "0.56",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_12",
+      "layer": "12",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "tree3.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.3",
+      "x": "1000",
+      "y": "230",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1000",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.8",
+      "per_x": "0.45",
+      "per_y": "0.58",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_13",
+      "layer": "13",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "tree1.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.4",
+      "x": "0",
+      "y": "320",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "900",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.8",
+      "per_x": "0.6",
+      "per_y": "0.58",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_14",
+      "layer": "14",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "tree2_1.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.2",
+      "x": "0",
+      "y": "320",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1400",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.8",
+      "per_x": "0.9",
+      "per_y": "0.6",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_15",
+      "layer": "15",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "tree2_2.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.2",
+      "x": "0",
+      "y": "320",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1400",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.8",
+      "per_x": "0.9",
+      "per_y": "0.6",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_16",
+      "layer": "16",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "fog.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.7",
+      "x": "0",
+      "y": "-30",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "300",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.8",
+      "per_x": "0.95",
+      "per_y": "0.6",
+      "roof_obj": "",
+      "scroll": "0.3",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_17",
+      "layer": "17",
+      "alias": "",
+      "spec": "",
+      "type": "bg",
+      "bg_atlas": "",
+      "spr": "bgeff_sanctuarycenter_spark_1.cfx",
+      "atlas": "",
+      "scale": "0.7",
+      "x": "0",
+      "y": "300",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "700",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "0.8",
+      "per_x": "0.95",
+      "per_y": "0.6",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_18",
+      "layer": "18",
+      "alias": "",
+      "spec": "",
+      "type": "land",
+      "bg_atlas": "",
+      "spr": "damed0.png",
+      "atlas": "",
+      "scale": "1",
+      "x": "0",
+      "y": "130",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1",
+      "per_x": "1",
+      "per_y": "0.6",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "y",
+      "main_ground": "y",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_19",
+      "layer": "19",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "front_bush1.scsp",
+      "atlas": "damed.atlas",
+      "scale": "2",
+      "x": "300",
+      "y": "310",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "800",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.15",
+      "per_y": "0.95",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_20",
+      "layer": "20",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "damed6.png",
+      "atlas": "",
+      "scale": "3.4",
+      "x": "0",
+      "y": "400",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.15",
+      "per_y": "1",
+      "roof_obj": "",
+      "scroll": "-0.1",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_21",
+      "layer": "21",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "front_bush2.scsp",
+      "atlas": "damed.atlas",
+      "scale": "2.1",
+      "x": "0",
+      "y": "310",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1000",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.28",
+      "per_y": "1",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_22",
+      "layer": "22",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "front_bush3.scsp",
+      "atlas": "damed.atlas",
+      "scale": "2",
+      "x": "0",
+      "y": "310",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "600",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.36",
+      "per_y": "1",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_23",
+      "layer": "23",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "fog.scsp",
+      "atlas": "damed.atlas",
+      "scale": "1.6",
+      "x": "0",
+      "y": "200",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "600",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.46",
+      "per_y": "1",
+      "roof_obj": "",
+      "scroll": "0.2",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_24",
+      "layer": "24",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "bgeff_sanctuarycenter_spark_2.cfx",
+      "atlas": "",
+      "scale": "1",
+      "x": "0",
+      "y": "730",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1300",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.6",
+      "per_y": "1",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    },
+    {
+      "id": "damed_25",
+      "layer": "25",
+      "alias": "",
+      "spec": "",
+      "type": "fg",
+      "bg_atlas": "",
+      "spr": "bgeff_sanctuarycenter_spark_3.cfx",
+      "atlas": "",
+      "scale": "0.8",
+      "x": "0",
+      "y": "730",
+      "crossroom_x": "",
+      "crossroom_y": "",
+      "show": "",
+      "width": "1000",
+      "r": "255",
+      "g": "255",
+      "b": "255",
+      "anchor_y": "0.2",
+      "zoom_scale": "1.1",
+      "per_x": "1.7",
+      "per_y": "1",
+      "roof_obj": "",
+      "scroll": "0",
+      "main_land": "",
+      "main_ground": "",
+      "alpha_pre_tm": "",
+      "alpha_tm": "",
+      "alpha_after_tm": "",
+      "alpha_tm_delay": "",
+      "alpha_min": "",
+      "alpha_max": "",
+      "alpha_type": "",
+      "rotation": "",
+      "opacity": "",
+      "flip_h": "",
+      "flip_v": "",
+      "time_scale": ""
+    }
+  ],
+  "tableSources": [
+    {
+      "sourceId": "SevenEpicRaw/db/background_main.db",
+      "sha256": "e3b2c5dbead06961c1cf2a25311e7e4395e98db1d0769e94c3375ad824f52fcb"
+    },
+    {
+      "sourceId": "SevenEpicRaw/db/background_ambient.db",
+      "sha256": "04385a4e5b676c3c16099509b5337e313dc1f1209ab727d688c987bef9470ab1"
+    },
+    {
+      "sourceId": "SevenEpicRaw/db/level_stage_1_info.db",
+      "sha256": "4893a5a0affb6847a17e9bf8e7f8c07e10d9fc1da44d0c2bd14f77460b6eb541"
+    },
+    {
+      "sourceId": "SevenEpicRaw/db/level_battlemenu_genie.db",
+      "sha256": "114afa1531e893b5c696523f8aaa13af2e34f89dbf55daf2a5da40f1a218fba2"
+    }
+  ],
+  "provenance": {
+    "referenceVideo": "UserRecording20261210T215549",
+    "referenceIntervals": [
+      "12:00",
+      "12:40"
+    ],
+    "originalBackground": "damed",
+    "projectCategoryMapping": "The seven equipment tiers retain this reviewed dark-altar battle environment. The other six project categories bind their own original whole-image backgrounds declared by Backdrops.json.",
+    "cameraBoundary": "Battle source-rock registration at original 12:00/12:40 measures 3.55..3.58 screen px/source px at 1320px high. projectionScale1.942/cameraOriginY430 calibrate this project centered battle viewport. The 14:00 result frame is separately zoomed3.10, not the battle default. These are measured project profiles, not recovered engine camera/zoom/tile formulas.",
+    "anchorBoundary": "Default SetupBounds is a project reconstruction; explicit sourceProjections preserve original negative bone origins for fog/foreground rather than lifting their AABBs onto actors. Fog calibration uses the actual idle .9 native upper bound, not only its setup box. Compound CFX retain one merged source-range anchor and all primitive relative transforms. The sky-lightning source profile preserves its previously checked far view independently of the near rock scale.",
+    "skyBoundary": "viewportFillLayers explicitly extends the original opaque gradient region over the reference viewport; this is a project source-art adaptation, not a recovered native fill formula. Original pixels, atlas regions and source-layer rows remain unchanged.",
+    "brightnessBoundary": "combatBrightness is a project sRGB frame-registration calibration, not an original background table value. Original entry/transition runs are bright, encounter/combat and CLEAR are dim, result buttons are bright. Runtime owns phase switching and converts this value once for its rendering color space; source alpha and original layer colors remain intact.",
+    "scrollBoundary": "scrollScale converts original signed scroll values to project source-units/second; original temporal unit and sign are not proven and require Native comparison.",
+    "widthBoundary": "Original width/repetition hints are retained in Layers.json; reconstructed repeat scheduling must not be described as recovered original engine code."
+  }
+}

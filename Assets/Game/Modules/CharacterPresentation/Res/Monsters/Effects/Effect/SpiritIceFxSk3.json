@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_ice_eff_sk3_f",
+      "scale": "1.1",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "spirit_ice_eff_sk3_b",
+      "scale": "1.1",
+      "format": "spine",
+      "globalZ": -0.5
+    }
+  ]
+}

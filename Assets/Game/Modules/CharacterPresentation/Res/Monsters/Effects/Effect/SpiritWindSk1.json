@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_wind_sk1_f",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_wind_sk1_b",
+      "z": "-30",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "body": {
+    "source": "spirit_dark.scsp",
+    "shader": {
+      "name": "dreamer_base",
+      "args": [
+        "model/spirit_dark_bg.png",
+        "model/spirit_dark_am.png"
+      ]
+    }
+  },
+  "attach": []
+}

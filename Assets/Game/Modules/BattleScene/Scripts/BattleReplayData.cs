@@ -14,6 +14,8 @@ namespace AstralOath.Client.BattleScene
         internal string BattleId => (string)Detail["initial"]["battleId"];
         internal bool IsTower => (string)Detail["record"]["mode"]=="tower";
         internal bool IsDungeon => (string)Detail["record"]["mode"]=="dungeon";
+        internal string DungeonStageId => (string)Detail["configuration"]?["stage"]?["id"];
+        internal string DungeonStageTitle => (string)Detail["configuration"]?["stage"]?["displayName"];
         public int Count => Frames.Length;
         public static BattleReplayData Parse(string detailJson,string framesJson,string loadedArchiveId) => new BattleReplayData(JObject.Parse(detailJson),JArray.Parse(framesJson),loadedArchiveId);
         private BattleReplayData(JObject detail,JArray frames,string archive)

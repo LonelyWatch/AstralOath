@@ -19,26 +19,30 @@ namespace AstralOath.Client.Dungeons
     }
     [Serializable] public sealed class DungeonItemDto
     {
-        public string id;
+        public string id, instanceId;
         public long quantity;
         public int itemLevel;
         public Sprite setIcon;
     }
     [Serializable] public sealed class DungeonHeroDto
     {
-        public string instanceId, templateId, name, elementId;
-        public int level, stars, awakenings, combatPower;
-        public Sprite face, card, role, element;
+        public string instanceId, templateId, name, elementId, formationEffect, classId;
+        public string[] activeSets=Array.Empty<string>(), filterEffects=Array.Empty<string>();
+        public int level, maxLevel, stars, awakenings, combatPower;
+        public Sprite face, card, role, element, imprintFormation;
     }
     [Serializable] public sealed class DungeonEnemyDto
     {
-        public string id, name, element;
+        public string id, name, element, role, zodiac, intro, strategy, formId, presentationId, rank;
+        public string[] skillIds=Array.Empty<string>();
+        public bool isBoss;
+        public Sprite roleIcon, elementIcon;
         public int level;
         public Sprite face;
     }
     [Serializable] public sealed class DungeonSquadsDto
     {
-        public int selectedSquad;
+        public int selectedSquad, maximumSquads;
         public DungeonSquadDto[] squads = Array.Empty<DungeonSquadDto>();
     }
     [Serializable] public sealed class DungeonSquadDto
@@ -57,6 +61,8 @@ namespace AstralOath.Client.Dungeons
         public string battleId, outcome;
         public int rank;
         public long accountExperience, energyCredit;
+        public long? rankExpCurrent, rankExpRequired;
+        public Sprite accountFace;
         public DungeonHeroDto mvp;
         public DungeonRewardHero[] heroes = Array.Empty<DungeonRewardHero>();
         public DungeonItemDto[] items = Array.Empty<DungeonItemDto>();

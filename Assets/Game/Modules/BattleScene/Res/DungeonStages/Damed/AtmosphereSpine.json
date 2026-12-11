@@ -1,0 +1,127 @@
+{
+  "skeleton": {
+    "hash": "qRgrmoI9bYuSKd0Yolg8o2uZrkU",
+    "spine": "2.1.27",
+    "width": 4478.02001953125,
+    "height": 1979.75
+  },
+  "bones": [
+    {
+      "name": "root",
+      "x": -386.9700012207031,
+      "y": 28.260000228881836
+    },
+    {
+      "name": "bone",
+      "parent": "root",
+      "x": -225.63999938964844,
+      "y": -172.4199981689453,
+      "scaleX": 2.015000104904175,
+      "scaleY": 2.015000104904175
+    }
+  ],
+  "slots": [
+    {
+      "name": "atmosphere",
+      "bone": "bone",
+      "color": "A8917DDF",
+      "attachment": "atmosphere",
+      "additive": true
+    }
+  ],
+  "skins": {
+    "default": {
+      "atmosphere": {
+        "atmosphere": {
+          "name": "atmosphere",
+          "path": "atmosphere",
+          "x": 107.95999908447266,
+          "y": -7.210000038146973,
+          "scaleX": 11.694999694824219,
+          "scaleY": 11.694999694824219,
+          "color": "FFFFFFFF",
+          "width": 190,
+          "height": 84
+        }
+      }
+    }
+  },
+  "animations": {
+    "idle": {
+      "slots": {
+        "atmosphere": {
+          "color": [
+            {
+              "time": 0.0,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 1.333299994468689,
+              "color": "A8917D92"
+            },
+            {
+              "time": 2.666599988937378,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 4.0,
+              "color": "A8917D92"
+            },
+            {
+              "time": 5.3333001136779785,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 6.666600227355957,
+              "color": "A8917D92"
+            },
+            {
+              "time": 8.0,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 9.33329963684082,
+              "color": "A8917D92"
+            },
+            {
+              "time": 10.666600227355957,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 12.0,
+              "color": "A8917D92"
+            },
+            {
+              "time": 13.33329963684082,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 14.666600227355957,
+              "color": "A8917D92"
+            },
+            {
+              "time": 16.0,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 17.33329963684082,
+              "color": "A8917D92"
+            },
+            {
+              "time": 18.66659927368164,
+              "color": "A8917DEA"
+            },
+            {
+              "time": 20.0,
+              "color": "A8917D92"
+            },
+            {
+              "time": 21.33329963684082,
+              "color": "A8917DEA"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

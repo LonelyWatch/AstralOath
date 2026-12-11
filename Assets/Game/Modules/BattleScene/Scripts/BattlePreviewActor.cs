@@ -25,6 +25,9 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] private int drawOrder;
         [SerializeField] private bool premultipliedAlpha = true;
         [SerializeField] private float sourceScale = .01f;
+        private Material materialTemplate;
+        private string[] sourceIdleAnimations=Array.Empty<string>();
+        private string naturalIdleAnimation;
         [SerializeField] private Transform shadow;
         [SerializeField] private Vector2 shadowSizeMultiplier = Vector2.one;
         [SerializeField] private Vector3 shadowOffset;
@@ -38,6 +41,21 @@ namespace AstralOath.Client.BattleScene
             modelEffects.Animation(skeleton,player.CurrentAnimation,false);
         }
         internal void RemoveModelEffect(string id)=>modelEffects?.Remove(id);
+        internal void ConfigureIdleAnimations(string[] animations)
+        {
+            var values=animations??Array.Empty<string>();
+            if(values.Length>16||values.Any(string.IsNullOrEmpty)||values.Distinct(StringComparer.Ordinal).Count()!=values.Length)
+                throw new ArgumentException("The source idle animation list is invalid.",nameof(animations));
+            sourceIdleAnimations=values.ToArray();
+        }
+        internal bool IsSourceIdleAnimation(string animation)=>sourceIdleAnimations.Contains(animation,StringComparer.Ordinal);
+        private void ApplyConfiguredIdle()
+        {
+            idleAnimation=naturalIdleAnimation;
+            if(sourceIdleAnimations.Length==0||player==null)return;
+            idleAnimation=sourceIdleAnimations.FirstOrDefault(value=>player.Animations.Any(animation=>animation.Name==value&&animation.Duration>0))
+                ??throw new InvalidOperationException("The configured source idle has no playable animation: "+name);
+        }
         private void PlaySourceClip(string animation,bool loop,float mixSeconds=0,bool stageOwnsTimeline=false)
         {
             player.Play(animation,loop,mixSeconds);
@@ -79,16 +97,19 @@ namespace AstralOath.Client.BattleScene
 
         internal readonly struct SourceKey : IEquatable<SourceKey>
         {
-            private readonly int scene, skeleton, atlas, page;
+            private readonly int scene, skeleton, atlas, page,template;
             private readonly string pageName;
             private readonly bool premultipliedAlpha;
             private readonly float scale;
             internal SourceKey(BattlePreviewActor actor)
                 : this(actor.gameObject.scene, actor.skeleton, actor.atlas, actor.page, actor.pageName,
-                    actor.premultipliedAlpha, actor.sourceScale) { }
+                    actor.premultipliedAlpha, actor.sourceScale,actor.materialTemplate) { }
 
             internal SourceKey(Scene scene, TextAsset skeleton, TextAsset atlas, Texture2D page, string pageName,
                 bool premultipliedAlpha, float scale)
+                :this(scene,skeleton,atlas,page,pageName,premultipliedAlpha,scale,null){ }
+            internal SourceKey(Scene scene,TextAsset skeleton,TextAsset atlas,Texture2D page,string pageName,
+                bool premultipliedAlpha,float scale,Material materialTemplate)
             {
                 this.scene = scene.handle;
                 this.skeleton = skeleton.GetInstanceID();
@@ -97,9 +118,10 @@ namespace AstralOath.Client.BattleScene
                 this.pageName = pageName;
                 this.premultipliedAlpha = premultipliedAlpha;
                 this.scale = scale;
+                template=materialTemplate?materialTemplate.GetInstanceID():0;
             }
             public bool Equals(SourceKey other) => scene == other.scene && skeleton == other.skeleton &&
-                atlas == other.atlas && page == other.page && premultipliedAlpha == other.premultipliedAlpha &&
+                atlas == other.atlas && page == other.page && template==other.template && premultipliedAlpha == other.premultipliedAlpha &&
                 scale.Equals(other.scale) && StringComparer.Ordinal.Equals(pageName, other.pageName);
             public override bool Equals(object value) => value is SourceKey other && Equals(other);
             public override int GetHashCode()
@@ -108,7 +130,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     int hash = scene;
                     hash = hash * 397 ^ skeleton; hash = hash * 397 ^ atlas;
-                    hash = hash * 397 ^ page;
+                    hash = hash * 397 ^ page;hash=hash*397^template;
                     hash = hash * 397 ^ StringComparer.Ordinal.GetHashCode(pageName);
                     hash = hash * 397 ^ premultipliedAlpha.GetHashCode();
                     return hash * 397 ^ scale.GetHashCode();
@@ -136,7 +158,7 @@ namespace AstralOath.Client.BattleScene
             if (!SharedSources.TryGetValue(key, out var entry))
             {
                 entry = prepared?.Key.Equals(key) == true ? prepared : new SharedSource(key,
-                    CreateModelSource(skeleton, atlas, page, pageName, premultipliedAlpha, sourceScale));
+                    CreateModelSource(skeleton, atlas, page, pageName, premultipliedAlpha, sourceScale,materialTemplate));
                 SharedSources.Add(key, entry);
             }
             entry.Owners++;
@@ -144,10 +166,10 @@ namespace AstralOath.Client.BattleScene
         }
 
         private static SkeletonPlayerSource CreateModelSource(TextAsset skeleton, TextAsset atlas, Texture2D page,
-            string pageName, bool premultipliedAlpha, float scale)
+            string pageName, bool premultipliedAlpha, float scale,Material materialTemplate=null)
         {
             var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal) { { pageName, page } };
-            return new SkeletonPlayerSource(skeleton.text, atlas.text, textures, premultipliedAlpha, scale);
+            return new SkeletonPlayerSource(skeleton.text, atlas.text, textures, premultipliedAlpha, scale,materialTemplate);
         }
 
         internal static async Task<SharedSource> WarmModelAsync(Scene scene, BattleSkillPresentationAsset model, string skin,
@@ -159,9 +181,9 @@ namespace AstralOath.Client.BattleScene
                 token.ThrowIfCancellationRequested();
                 ValidateModel(model, skin, label);
                 var key = new SourceKey(scene, model.document, model.atlas, model.pages[0], model.pageNames[0],
-                    model.premultipliedAlpha, model.scale);
+                    model.premultipliedAlpha, model.scale,model.materialTemplate);
                 var source = CreateModelSource(model.document, model.atlas, model.pages[0], model.pageNames[0],
-                    model.premultipliedAlpha, model.scale);
+                    model.premultipliedAlpha, model.scale,model.materialTemplate);
                 await new SkeletonPlayerFactory().PrepareAsync(source, token);
                 var events = await Task.Run(() => BattleSkeletonMetadata.Read(source.Json, false).Events, token);
                 token.ThrowIfCancellationRequested();
@@ -220,7 +242,12 @@ namespace AstralOath.Client.BattleScene
             warmedSource = prepared;
             if (skeleton == model.document && atlas == model.atlas && page == model.pages[0] &&
                 pageName == model.pageNames[0] && skin == skinName && sourceScale == model.scale &&
-                premultipliedAlpha == model.premultipliedAlpha) return;
+                premultipliedAlpha == model.premultipliedAlpha && materialTemplate==model.materialTemplate)
+            {
+                ApplyConfiguredIdle();
+                if(player!=null&&!playingBattleAnimation&&!defeatPose&&sourceReaction==null)ApplyTurnIdleIfFree();
+                return;
+            }
 
             bool wasEnabled = enabled;
             enabled = false;
@@ -238,6 +265,7 @@ namespace AstralOath.Client.BattleScene
             skin = skinName;
             sourceScale = model.scale;
             premultipliedAlpha = model.premultipliedAlpha;
+            materialTemplate=model.materialTemplate;
         }
 
         internal void ConfigureForms(BattleSkillPresentationAsset ordinary, string normalSkin, BattleHudPreview.ModelForm[] variants)
@@ -251,9 +279,9 @@ namespace AstralOath.Client.BattleScene
                 var model = form.skeleton;
                 ValidateModel(model, form.skin, name);
                 var key = new SourceKey(gameObject.scene, model.document, model.atlas, model.pages[0],
-                    model.pageNames[0], model.premultipliedAlpha, model.scale);
+                    model.pageNames[0], model.premultipliedAlpha, model.scale,model.materialTemplate);
                 var source = CreateModelSource(model.document, model.atlas, model.pages[0], model.pageNames[0],
-                    model.premultipliedAlpha, model.scale);
+                    model.premultipliedAlpha, model.scale,model.materialTemplate);
                 new SkeletonPlayerFactory().Prepare(source);
                 form.prepared = new SharedSource(key, source);
             }
@@ -291,7 +319,7 @@ namespace AstralOath.Client.BattleScene
 
         private void SwapBody(BattleSkillPresentationAsset model, string skinName, SharedSource prepared)
         {
-            if (skeleton == model.document && skin == skinName) return;
+            if (skeleton == model.document && skin == skinName && materialTemplate==model.materialTemplate) return;
             ValidateModel(model, skinName, name);
             bool loaded = player != null;
             if (loaded) ReleasePlayer();
@@ -630,8 +658,12 @@ namespace AstralOath.Client.BattleScene
                 // The authored entry joins neutral idle to battle idle. Legacy rigs without
                 // that entry retain their existing idle selection.
                 idleAnimation = turnEntryAnimation != null ? neutralIdle ?? battleIdle : turnIdleAnimation;
+                naturalIdleAnimation=idleAnimation;
                 if (idleAnimation == null)
                     throw new InvalidOperationException($"Battle preview actor {name} has no playable idle animation.");
+                if(sourceIdleAnimations.Length>0)
+                    idleAnimation=sourceIdleAnimations.FirstOrDefault(value=>instance.Animations.Any(animation=>animation.Name==value&&animation.Duration>0))
+                        ??throw new InvalidOperationException("The configured source idle has no playable animation: "+name);
 
                 instance.Root.GetComponent<MeshRenderer>().sortingOrder = drawOrder;
                 ApplyBattleDisplayScale(instance);
@@ -707,6 +739,7 @@ namespace AstralOath.Client.BattleScene
             modelEffects?.Dispose();modelEffects=null;
             skeleton = null; atlas = null; page = null; pageName = null;
             forms = Array.Empty<BattleHudPreview.ModelForm>(); baseForm = null; warmedSource = null;
+            sourceIdleAnimations=Array.Empty<string>();materialTemplate=null;
         }
 
         private void ReleasePlayer()
@@ -727,6 +760,7 @@ namespace AstralOath.Client.BattleScene
                 ReleaseSource();
                 eventTimes = null;
                 idleAnimation = null;
+                naturalIdleAnimation=null;
                 turnIdleAnimation = null;
                 turnEntryAnimation = null;
                 incapacitatedAnimation = null;

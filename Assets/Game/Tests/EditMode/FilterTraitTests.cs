@@ -12,7 +12,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterTraitTests
     {
-        const string Source = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string Source = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
 
         [TestCase("element", 11)]
         [TestCase("class", 13)]

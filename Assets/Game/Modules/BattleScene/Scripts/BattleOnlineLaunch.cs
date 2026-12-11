@@ -31,6 +31,8 @@ namespace AstralOath.Client.BattleScene
         private static RectTransform dungeonOverlayRoot;
         private static Action<bool> dungeonInputBlocker;
         private static bool dungeonFinished;
+        private static Action<string> dungeonVictoryPlayer;
+        private static bool dungeonVictoryPlayed;
         public static RectTransform DungeonOverlayRoot=>dungeonOverlayRoot;
 
         public static void SetDungeonOverlayBlocked(bool blocked)
@@ -44,6 +46,18 @@ namespace AstralOath.Client.BattleScene
             if(string.IsNullOrEmpty(battleId)||!root||block==null)throw new ArgumentException("A dungeon overlay requires a scene owner.");
             if(dungeonOverlayRoot)throw new InvalidOperationException("A dungeon overlay is already owned.");
             dungeonBattleId=battleId;dungeonOverlayRoot=root;dungeonInputBlocker=block;dungeonFinished=false;
+            dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
+        }
+
+        internal static void BindDungeonVictory(string battleId,Action<string> play)
+        {
+            if(battleId!=dungeonBattleId || play==null)throw new InvalidOperationException("The dungeon scene does not own victory audio.");
+            dungeonVictoryPlayer=play;
+        }
+        public static void PlayDungeonVictory(string heroId)
+        {
+            if(!dungeonFinished || dungeonVictoryPlayed || dungeonVictoryPlayer==null || string.IsNullOrEmpty(heroId))return;
+            dungeonVictoryPlayed=true;dungeonVictoryPlayer(heroId);
         }
 
         internal static void NotifyDungeonFinished(BattleSnapshot snapshot,bool presenting)
@@ -56,6 +70,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(battleId!=dungeonBattleId)return;
             dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
+            dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -72,6 +87,7 @@ namespace AstralOath.Client.BattleScene
             Returning = null;
             Exited = null;
             DungeonFinished=null;dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
+            dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
         public static bool IsActive => loading || sceneHandle != null || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded;
@@ -303,9 +319,9 @@ namespace AstralOath.Client.BattleScene
 
         public static Task LoadDungeonAsync(IAssetService assets,ISceneAssetService scenes,Uri endpoint,
             string roomId,string battleId,string contentHash,string battleContentHash,string bearer,CancellationToken cancellationToken,
-            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null) =>
+            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null,DungeonBattleUi dungeonUi=null) =>
             LoadCoreAsync(assets,scenes,endpoint,roomId,battleId,contentHash,bearer,true,cancellationToken,null,null,
-                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation);
+                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi);
 
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
             GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
@@ -316,7 +332,8 @@ namespace AstralOath.Client.BattleScene
                 throw new ArgumentException("Replay requires validated data and owned controls.");
             }
             return LoadCoreAsync(assets,scenes,new Uri("http://replay.invalid"),replay.BattleId,replay.BattleId,replay.ContentHash,
-                "readonly",true,token,players,null,OnlineBattleMode.Replay,replay.CatalogHash,null,replay,controlPrefab,label);
+                "readonly",true,token,players,null,OnlineBattleMode.Replay,replay.CatalogHash,null,replay,controlPrefab,label,
+                dungeonUi:replay.IsDungeon?new DungeonBattleUi(replay.DungeonStageTitle,stageId:replay.DungeonStageId):null);
         }
 
         private static async Task LoadCoreAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
@@ -324,7 +341,7 @@ namespace AstralOath.Client.BattleScene
             CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, OnlineBattleMode mode, string battleContentHash,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup,BattleReplayData replay=null,
             GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null,
-            SpectatorSession spectator=null)
+            SpectatorSession spectator=null,DungeonBattleUi dungeonUi=null)
         {
             // Validation can reject this offer while a different battle remains active.
             using var offeredPlayers = players;
@@ -386,6 +403,7 @@ namespace AstralOath.Client.BattleScene
                 double rosterReady = Time.realtimeSinceStartupAsDouble;
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
+                staged.Host.SetDungeonUi(dungeonUi);
                 staged.Host.PrepareOnline(session, transition, catalog);
                 if (spectator != null) staged.Host.FinishOnlineEntry();
                 if(session.IsReplay)staged.Host.InstallReplayControls(replayControls,session.Replay,replayLabel);

@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_fire_skeff_sk1_target",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "dunkel_smoke_mid",
+      "y": "-50",
+      "z": "20",
+      "delay": "1155",
+      "format": "particle"
+    }
+  ]
+}

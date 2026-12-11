@@ -40,7 +40,11 @@ namespace AstralOath.Client.Dungeons
         public static string[] Assign(IReadOnlyList<string> slots, int position, string instanceId, IReadOnlyList<DungeonHeroDto> owned)
         {
             if (position < 1 || position > 4) throw new ArgumentException("Invalid squad position.", nameof(position));
-            var next = CopySlots(slots); next[position - 1] = instanceId ?? "";
+            var next = AstralOath.Client.Common.FormationSelection.Assign(slots,position,instanceId,id=>
+            {
+                foreach(var hero in owned)if(hero.instanceId==id)return hero.templateId;
+                return null;
+            });
             if (!IsValid(next, owned, false)) throw new ArgumentException("Squad heroes must be owned and have distinct templates.", nameof(instanceId));
             return next;
         }

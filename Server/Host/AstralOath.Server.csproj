@@ -14,6 +14,7 @@
     <EmbeddedResource Include="../../Config/ArenaTower/Catalog.json" LogicalName="AstralOath.ArenaTower" />
     <EmbeddedResource Include="../../Config/Dungeons/Catalog.json" LogicalName="AstralOath.DungeonCatalog" />
     <EmbeddedResource Include="../../Config/Dungeons/Enemies.json" LogicalName="AstralOath.DungeonEnemies" />
+    <EmbeddedResource Include="../../Config/Monsters/Catalog.json" LogicalName="AstralOath.MonsterCatalog" />
     <EmbeddedResource Include="../../Config/ArenaFrenzy/Catalog.json" LogicalName="AstralOath.FrenzyCatalog" />
     <EmbeddedResource Include="../../Config/HeroRelease/Timeline.json" LogicalName="AstralOath.HeroRelease" />
     <EmbeddedResource Include="../../Config/Mail/Catalog.json" LogicalName="AstralOath.MailCatalog" />

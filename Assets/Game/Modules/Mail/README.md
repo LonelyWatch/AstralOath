@@ -2,6 +2,8 @@
 
 邮件资源按奖励图标、发件人、面板和控件分图集。物品提示框共享素材归 Common。列表与详情的发送者头像共用基础模板，NPC、GM 头像及原文字保留邮件侧的绑定。
 
+顶栏计数所用原 Dinmed 字体源统一位于 `Assets/Game/Common/Res/Fonts/MailCount.ttf`，由 `Tools/Mail/ImportMailBadge.py` 和 `Res/MailBadgeSource.json` 的 `outputFont` 指向同一路径。搬迁保留源字体字节与原meta GUID，不在邮件目录再放一份。邮件仍持有自己的 `Res/Fonts/MailCountDigits.asset` 字形页和材质，Editor的 `ArenaUiBuilder.MailBadge.cs` 仅在需要创建该派生资产时读取Common字体源；计数格式、零值隐藏及既有数字显示规则不因源目录调整改变。
+
 邮件剩余86个自有锚点的布局候选由 `MailLayout` 分别管理页面、原生168高行模板和奖励面板三个既有节点，数量文本由现有 `PresentRewards` 的144/76格尺寸同步；未被网格writer接管的隐藏格继续随实际父矩形响应。原四比例5160目标及真实克隆Before已完成并取得canonical RED，After待统一Unity实跑；210粒子、详情动画/缩放、原VLG/Scroll与嵌套Common边界不变。本轮仅验节点几何，不含截图、字形、音效或Native交付。
 
 奖励粒子210个节点已改为中心锚并由Root采用Main，MailWindow SHA为 `bfec17fce835b76f564c660391c6856316af22d957455fd70442065a72f24049`；原pivot(.5,.767)保留，MailRewardEffects在既有Tick中将原规范化发射点按实际parentRect换成中心偏移，原位移、旋转、尺寸与FX数据不变，不硬写1080高度。`ArenaUiBuilder.MigrateMailParticles`只原文替换该池210个Rect的420行anchorMin/anchorMax，其余文档hash相同，后续创建也使用中心锚。实际旧源Before最后canonical合同真实失败；父尺寸同Single的JSON比较问题修正后，实际Play1/1通过，四比例、Inset、resize/replay共1470行由Root另按.003严格核对全部四角/parentLocalPivot，最大差0；原测试容差.01未混称.003。正式PostMail余4816非标准候选，本批减少210；不新增截图、音效或业务验收，完整页面与Native未据此完成。

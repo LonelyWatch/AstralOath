@@ -1,4 +1,5 @@
 {
   "squadCount": 5,
+  "maxSquadCount": 20,
   "namePattern": "队伍{number}"
 }

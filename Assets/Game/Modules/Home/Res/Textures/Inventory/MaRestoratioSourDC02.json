@@ -8,7 +8,7 @@
   "updated": "2026-11-25",
   "assets": [
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/SourceSearch/BoxBlackGold.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BoxBlackGold.png",
       "source": "img/_box_black_gold.png",
       "sourceSha256": "74232c37f99a3ab675efc15cb8b4cd173ff8aed3308318e5f84c0a308e39bfa3",
       "outputSha256": "74232c37f99a3ab675efc15cb8b4cd173ff8aed3308318e5f84c0a308e39bfa3",
@@ -21,7 +21,7 @@
       "basis": "hero_detail_search.csb search_frame/input; independent sprite slicing, existing shared copies have different cap borders."
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/Roster/SourceSearch/BtnWhite.png",
+      "asset": "Assets/Game/Common/Res/Textures/Formation/Controls/BtnWhite.png",
       "source": "img/_btn_white.png",
       "sourceSha256": "2f10f52779fffafa5098d9bbecbdc314c566e2f95c4cc327dd3ea9fdc40969b3",
       "outputSha256": "2f10f52779fffafa5098d9bbecbdc314c566e2f95c4cc327dd3ea9fdc40969b3",

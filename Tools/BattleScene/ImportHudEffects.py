@@ -25,8 +25,8 @@ import sys
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(__name_paths.read_path(str(TOOLS / "CharacterAssets"))))
-from Convert import decode_scsp, decode_sct
-from ImportCharacters import Closure, atlas_pages, hash_file, resolve_atlas, safe_source
+from Convert import decode_scsp, decode_sct, restore_white_pma_regions
+from ImportCharacters import Closure, atlas_pages, hash_file, resolve_atlas, safe_source, load_white_pma_regions
 
 MODULE = TOOLS.parent / "Assets/Game/Modules/BattleScene"
 OUTPUT = MODULE / "Res/Effects/Hud"
@@ -69,10 +69,12 @@ def asset_path(source):
     return "Particles/" + name if path.parent.name == "particle" or path.suffix == ".particle" else name
 
 
-def collect(root, roots=ROOTS, *, output=OUTPUT):
+def collect(root, roots=ROOTS, *, output=OUTPUT, white_pma=False):
+    if type(white_pma) is not bool:raise ValueError("The explicit white PMA collection option must be boolean.")
     closure = Closure(root)
     for source in roots:
         closure.include(source, "battle-hud")
+    white_regions=load_white_pma_regions(root,closure.dependencies) if white_pma else {}
 
     paths = {source: asset_path(source) for source in closure.dependencies}
     if len(set(paths.values())) != len(paths):
@@ -106,6 +108,10 @@ def collect(root, roots=ROOTS, *, output=OUTPUT):
             content = __name_paths.read_path(safe_source(root, atlas)).read_bytes()
         elif suffix in (".sct", ".sct2"):
             image, texture = decode_sct(__name_paths.read_path(source_path).read_bytes())
+            if source in white_regions:
+                if texture["encoding"]!="SCT1:RGB565+A8":raise ValueError("Audited neutral white repair requires the original RGB565+A8 source: "+source)
+                restore_white_pma_regions(image,white_regions[source].values())
+                texture["whitePmaRegions"]=list(white_regions[source])
             encoded = BytesIO()
             image.save(__name_paths.write_path(encoded), format="PNG")
             content = encoded.getvalue()

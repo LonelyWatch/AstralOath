@@ -20,21 +20,21 @@
   "icons": [
     {
       "source": "SevenEpicRaw/img/bg_toggle.png",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggle.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterToggle.png",
       "sourceSha256": "39bafc322fcb4b86fc293011573f4979a09c9bb6e8d50545e9cd5f16bc4c6bdf",
       "targetSha256": "39bafc322fcb4b86fc293011573f4979a09c9bb6e8d50545e9cd5f16bc4c6bdf",
       "bytes": 2934
     },
     {
       "source": "SevenEpicRaw/img/icon_menu_x.png",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggleOff.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterToggleOff.png",
       "sourceSha256": "5391f3f737da7ba106de7806030556e06a183ac44c39221380c711ca44c37d99",
       "targetSha256": "5391f3f737da7ba106de7806030556e06a183ac44c39221380c711ca44c37d99",
       "bytes": 1009
     },
     {
       "source": "SevenEpicRaw/img/icon_menu_one_select.png",
-      "target": "Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/FilterToggleOn.png",
+      "target": "Assets/Game/Common/Res/Textures/Formation/Controls/FilterToggleOn.png",
       "sourceSha256": "d17585c9f19975018221c19de057b98eed148bc5a5c1619fcee389b7d51c2fa0",
       "targetSha256": "d17585c9f19975018221c19de057b98eed148bc5a5c1619fcee389b7d51c2fa0",
       "bytes": 776

@@ -96,4 +96,12 @@ SCT1 的中性白光遮罩按源 atlas 区域审计和登记，RGB 由未量化�
 
 ## 英雄资源维护
 
+独立原怪物表现由 `MonsterArtIndex` 与 `MonsterArt` 提供，不进入英雄目录。模型、头像、技能图、免疫图标和同源音效事件使用同一索引；`MonsterSourceAsset` 为战斗模块提供中立依赖，不让 CharacterPresentation 反向引用 BattleScene。离线入口见 [Monsters 工具](../../../../Tools/Monsters/README.md)，Unity 作者为 `MonsterAssets.Build`。原候选素材与可玩程序分开登记，准备界面和战斗应复用同一资产。
+
+`MonsterArt` 保存原职业、星座、简介与故事键；`MonsterSkillArt` 保存原槽位、冷却、被动标记和相关状态 ID。`relatedStatuses` 提供这些 ID 对应的名称键、描述键、原图与 debuff 类型，详情界面按选中技能的 ID 列表查表，不能套入假英雄或自行猜测资源名。状态图为 Canvas 原图用途，区别于战斗头顶经过颜色传递处理的世界投影版本。
+
 公开技能入口、被动触发的隐藏动作与仅供检查的源图分别维护。新增角色资源须收齐实际可达的模型、特效与音频依赖；公共效果按原来源身份复用，不能把 inspection 图自动接为主动技能。
+
+`CharacterSkeletonArt.materialTemplate` 与中立 `MonsterSourceAsset` 可借入来源明确的材质模板；`CreateSource` 转发Core六参接口，由每player的page/blend克隆实际材质，调用方持有模板／纹理租约至Dispose。缺省null沿旧普通骨骼路径，不改既有资源或GUID。原 `dreamer_base` 的白色weapon区是屏幕星空蒙版，由原opt、原L8 mask及原星空解释；`Dreamer.shader` 保留普通PMA、Light/Dark tint、展示透明与亮度合同，不能直接删白片或改原像素。
+
+怪物的 `idleAnimations` 明确实际待机clip，`idleEffects` 保原timeline持续效果声明。原b_idle空而idle有特效时不能靠选择第一个动画假装已还原；战斗只有一个ModelEffects owner执行原CFX／粒子，避免重复生成，所有退出路径释放。

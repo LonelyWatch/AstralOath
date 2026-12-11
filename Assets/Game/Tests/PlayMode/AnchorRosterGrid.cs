@@ -87,7 +87,7 @@ namespace AstralOath.Client.Tests
                         typeof(UIBaseView).GetProperty("Bindings",Members).SetValue(view,map);
                         art=ScriptableObject.CreateInstance<HomeHeroArt>();
                         art.heroes=new[]{new HomeHeroArt.Hero{id="c1001",name="拉斯",
-                            role=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuWarrior.png"),
+                            role=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuWarrior.png"),
                             cardElement=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Tower/GameHudBarFire.png")}};
                         art.star=prefab.GetComponent<BindingMap>().Require<Image>("baseStar").sprite;
                         art.awakenedStar=prefab.GetComponent<BindingMap>().Require<Image>("awakenedStar").sprite;

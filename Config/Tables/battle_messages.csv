@@ -32,6 +32,16 @@
 ,battle.pause.continue,继续游戏
 ,battle.pause.restart,重新开始
 ,battle.pause.title,已暂停
+,battle.dungeon.pause.abandon,放弃战斗
+,battle.dungeon.pause.restart,重新进行
+,battle.dungeon.pause.resume,返回
+,battle.dungeon.pause.settings,设置选项
+,battle.dungeon.pause.title,暂停
+,battle.dungeon.pause.close,× 点击关闭
+,battle.dungeon.pause.confirm_abandon,放弃当前战斗，返回选择队伍。
+,battle.dungeon.pause.confirm_restart,重新进行这场战斗？
+,battle.dungeon.pause.yes,确认
+,battle.dungeon.pause.no,取消
 ,battle.prompt.forced_action,挑衅 · 强制普攻
 ,battle.skill.c1001.s1.description,挥剑攻击敌人，有75%的几率解除1个强化效果。根据自身最大生命值等比提升伤害量。
 ,battle.skill.c1001.s1.name,斩击
@@ -1586,3 +1596,5 @@ A计划：解除自身的所有弱化效果，在2回合内获得<color=#FFFFFF>
 ,battle.skill.c3092.s3.burn.description,伤害量提升。
 ,battle.status.wargod.name,战神（固有效果）
 ,battle.status.wargod.description,审判：灵魂调换的防御力穿透量提升50%。效果发生后解除。
+,battle.dungeon.pause.abandon_detail,本次战斗未结算的奖励不会获得，记录仍可在战斗记录中查看。
+,battle.dungeon.pause.restart_detail,当前战斗将记为已放弃，重新开战按当前关卡配置消耗行动力。

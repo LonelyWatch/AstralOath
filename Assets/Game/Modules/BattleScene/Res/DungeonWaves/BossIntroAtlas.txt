@@ -1,0 +1,167 @@
+
+uieff_boss_encounter.sct
+size: 943,1108
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+boss2
+  rotate: false
+  xy: 342, 342
+  size: 293, 301
+  orig: 293, 301
+  offset: 0, 0
+  index: -1
+circle_01_1
+  rotate: false
+  xy: 2, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+circle_01_2
+  rotate: false
+  xy: 2, 342
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+circle_01_3
+  rotate: false
+  xy: 342, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+circle_01_4
+  rotate: false
+  xy: 2, 682
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+ex_mark
+  rotate: true
+  xy: 2, 1022
+  size: 74, 141
+  orig: 74, 141
+  offset: 0, 0
+  index: -1
+f_boss2
+  rotate: true
+  xy: 493, 645
+  size: 436, 141
+  orig: 436, 141
+  offset: 0, 0
+  index: -1
+f_boss_blur
+  rotate: true
+  xy: 342, 645
+  size: 444, 149
+  orig: 444, 149
+  offset: 0, 0
+  index: -1
+f_final2
+  rotate: true
+  xy: 714, 524
+  size: 431, 69
+  orig: 431, 69
+  offset: 0, 0
+  index: -1
+f_final_blur
+  rotate: true
+  xy: 636, 645
+  size: 440, 76
+  orig: 440, 76
+  offset: 0, 0
+  index: -1
+f_warning2
+  rotate: true
+  xy: 637, 342
+  size: 189, 25
+  orig: 189, 25
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 785, 627
+  size: 114, 114
+  orig: 114, 114
+  offset: 0, 0
+  index: -1
+part_01
+  rotate: false
+  xy: 785, 845
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_02
+  rotate: false
+  xy: 145, 1022
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_03
+  rotate: false
+  xy: 231, 1022
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_04
+  rotate: false
+  xy: 714, 957
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: false
+  xy: 785, 524
+  size: 130, 101
+  orig: 130, 101
+  offset: 0, 0
+  index: -1
+particle01_red_2
+  rotate: false
+  xy: 637, 533
+  size: 74, 74
+  orig: 74, 74
+  offset: 0, 0
+  index: -1
+square_1
+  rotate: false
+  xy: 800, 931
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+square_2
+  rotate: false
+  xy: 785, 743
+  size: 84, 100
+  orig: 84, 100
+  offset: 0, 0
+  index: -1
+t_red_particle_02_blur
+  rotate: false
+  xy: 800, 1017
+  size: 80, 80
+  orig: 80, 80
+  offset: 0, 0
+  index: -1
+tri2
+  rotate: false
+  xy: 682, 2
+  size: 259, 259
+  orig: 259, 259
+  offset: 0, 0
+  index: -1
+tri4
+  rotate: false
+  xy: 682, 263
+  size: 259, 259
+  orig: 259, 259
+  offset: 0, 0
+  index: -1

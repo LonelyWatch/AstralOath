@@ -1,0 +1,1728 @@
+
+undead_candle.sct
+size: 512,1578
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dark_body_1a
+  rotate: true
+  xy: 316, 590
+  size: 71, 49
+  orig: 71, 49
+  offset: 0, 0
+  index: -1
+dark_body_2a
+  rotate: true
+  xy: 255, 393
+  size: 37, 59
+  orig: 37, 59
+  offset: 0, 0
+  index: -1
+dark_body_3a
+  rotate: false
+  xy: 116, 1338
+  size: 45, 31
+  orig: 45, 31
+  offset: 0, 0
+  index: -1
+dark_body_muffler_back_1a
+  rotate: true
+  xy: 2, 1483
+  size: 61, 28
+  orig: 61, 28
+  offset: 0, 0
+  index: -1
+dark_body_muffler_front_1a
+  rotate: false
+  xy: 367, 1147
+  size: 66, 25
+  orig: 66, 25
+  offset: 0, 0
+  index: -1
+dark_front_arm_1a
+  rotate: false
+  xy: 487, 563
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+dark_front_arm_2a
+  rotate: true
+  xy: 32, 1420
+  size: 43, 25
+  orig: 43, 25
+  offset: 0, 0
+  index: -1
+dark_front_arm_3a
+  rotate: false
+  xy: 263, 1404
+  size: 34, 29
+  orig: 34, 29
+  offset: 0, 0
+  index: -1
+dark_front_arm_3b
+  rotate: false
+  xy: 410, 1441
+  size: 42, 35
+  orig: 42, 35
+  offset: 0, 0
+  index: -1
+dark_front_arm_3c
+  rotate: true
+  xy: 192, 1546
+  size: 30, 33
+  orig: 30, 33
+  offset: 0, 0
+  index: -1
+dark_front_arm_ac_1a
+  rotate: false
+  xy: 62, 1509
+  size: 25, 35
+  orig: 25, 35
+  offset: 0, 0
+  index: -1
+dark_front_arm_ac_2a
+  rotate: false
+  xy: 486, 1182
+  size: 23, 34
+  orig: 23, 34
+  offset: 0, 0
+  index: -1
+dark_front_arm_chain_1a
+  rotate: false
+  xy: 344, 1404
+  size: 20, 27
+  orig: 20, 27
+  offset: 0, 0
+  index: -1
+dark_front_arm_chain_2a
+  rotate: false
+  xy: 303, 1256
+  size: 9, 23
+  orig: 9, 23
+  offset: 0, 0
+  index: -1
+dark_front_arm_chain_2b
+  rotate: false
+  xy: 303, 1281
+  size: 9, 23
+  orig: 9, 23
+  offset: 0, 0
+  index: -1
+dark_front_arm_chain_3a
+  rotate: false
+  xy: 320, 197
+  size: 21, 26
+  orig: 21, 26
+  offset: 0, 0
+  index: -1
+dark_front_cape_1a
+  rotate: false
+  xy: 368, 535
+  size: 117, 151
+  orig: 117, 151
+  offset: 0, 0
+  index: -1
+dark_front_leg_1a
+  rotate: false
+  xy: 316, 1314
+  size: 48, 53
+  orig: 48, 53
+  offset: 0, 0
+  index: -1
+dark_front_leg_2a
+  rotate: false
+  xy: 122, 1281
+  size: 44, 55
+  orig: 44, 55
+  offset: 0, 0
+  index: -1
+dark_front_leg_3a
+  rotate: false
+  xy: 473, 1504
+  size: 37, 40
+  orig: 37, 40
+  offset: 0, 0
+  index: -1
+dark_front_leg_ac_1a
+  rotate: true
+  xy: 299, 1437
+  size: 27, 21
+  orig: 27, 21
+  offset: 0, 0
+  index: -1
+dark_front_leg_ac_2a
+  rotate: false
+  xy: 35, 1402
+  size: 22, 15
+  orig: 22, 15
+  offset: 0, 0
+  index: -1
+dark_front_leg_ac_3a
+  rotate: false
+  xy: 78, 1546
+  size: 36, 30
+  orig: 36, 30
+  offset: 0, 0
+  index: -1
+dark_front_leg_ac_3b
+  rotate: true
+  xy: 89, 1510
+  size: 34, 25
+  orig: 34, 25
+  offset: 0, 0
+  index: -1
+dark_front_leg_chain_1a
+  rotate: true
+  xy: 303, 1235
+  size: 19, 11
+  orig: 19, 11
+  offset: 0, 0
+  index: -1
+dark_front_leg_chain_1b
+  rotate: true
+  xy: 152, 1459
+  size: 18, 15
+  orig: 18, 15
+  offset: 0, 0
+  index: -1
+dark_front_leg_chain_2a
+  rotate: true
+  xy: 353, 1546
+  size: 29, 28
+  orig: 29, 28
+  offset: 0, 0
+  index: -1
+dark_head_1a
+  rotate: true
+  xy: 168, 619
+  size: 65, 80
+  orig: 65, 80
+  offset: 0, 0
+  index: -1
+dark_muffler_ac_1a
+  rotate: true
+  xy: 347, 1369
+  size: 33, 17
+  orig: 33, 17
+  offset: 0, 0
+  index: -1
+dark_muffler_ac_2a
+  rotate: true
+  xy: 292, 1512
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+dark_muffler_back_1a
+  rotate: false
+  xy: 236, 1235
+  size: 65, 55
+  orig: 65, 55
+  offset: 0, 0
+  index: -1
+dark_muffler_front_1a
+  rotate: false
+  xy: 243, 1120
+  size: 92, 62
+  orig: 92, 62
+  offset: 0, 0
+  index: -1
+dark_rear_arm_1a
+  rotate: false
+  xy: 486, 1084
+  size: 23, 47
+  orig: 23, 47
+  offset: 0, 0
+  index: -1
+dark_rear_arm_2a
+  rotate: true
+  xy: 323, 1437
+  size: 33, 18
+  orig: 33, 18
+  offset: 0, 0
+  index: -1
+dark_rear_arm_3a
+  rotate: false
+  xy: 150, 1513
+  size: 32, 31
+  orig: 32, 31
+  offset: 0, 0
+  index: -1
+dark_rear_arm_ac_1a
+  rotate: false
+  xy: 219, 1510
+  size: 25, 33
+  orig: 25, 33
+  offset: 0, 0
+  index: -1
+dark_rear_arm_ac_2a
+  rotate: false
+  xy: 184, 1513
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+dark_rear_cape_1a
+  rotate: true
+  xy: 2, 959
+  size: 159, 164
+  orig: 159, 164
+  offset: 0, 0
+  index: -1
+dark_rear_leg_1a
+  rotate: true
+  xy: 316, 484
+  size: 51, 50
+  orig: 51, 50
+  offset: 0, 0
+  index: -1
+dark_rear_leg_2a
+  rotate: false
+  xy: 338, 1020
+  size: 27, 63
+  orig: 27, 63
+  offset: 0, 0
+  index: -1
+dark_rear_leg_3a
+  rotate: false
+  xy: 59, 1390
+  size: 45, 29
+  orig: 45, 29
+  offset: 0, 0
+  index: -1
+dark_rear_leg_ac_1a
+  rotate: true
+  xy: 473, 1546
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+dark_rear_leg_ac_2a
+  rotate: false
+  xy: 424, 1478
+  size: 23, 13
+  orig: 23, 13
+  offset: 0, 0
+  index: -1
+dark_rear_leg_ac_3a
+  rotate: false
+  xy: 263, 1435
+  size: 34, 27
+  orig: 34, 27
+  offset: 0, 0
+  index: -1
+dark_rear_leg_ac_3b
+  rotate: true
+  xy: 408, 1546
+  size: 29, 23
+  orig: 29, 23
+  offset: 0, 0
+  index: -1
+dark_weapon_1a
+  rotate: false
+  xy: 368, 2
+  size: 132, 348
+  orig: 132, 348
+  offset: 0, 0
+  index: -1
+dark_weapon_2a
+  rotate: true
+  xy: 168, 570
+  size: 47, 81
+  orig: 47, 81
+  offset: 0, 0
+  index: -1
+dark_weapon_3a
+  rotate: false
+  xy: 168, 686
+  size: 80, 57
+  orig: 80, 57
+  offset: 0, 0
+  index: -1
+dark_weapon_4a
+  rotate: true
+  xy: 168, 476
+  size: 92, 85
+  orig: 92, 85
+  offset: 0, 0
+  index: -1
+fire_body_1a
+  rotate: false
+  xy: 243, 1184
+  size: 71, 49
+  orig: 71, 49
+  offset: 0, 0
+  index: -1
+fire_body_2a
+  rotate: true
+  xy: 255, 549
+  size: 37, 59
+  orig: 37, 59
+  offset: 0, 0
+  index: -1
+fire_body_3a
+  rotate: false
+  xy: 225, 1322
+  size: 45, 31
+  orig: 45, 31
+  offset: 0, 0
+  index: -1
+fire_body_muffler_back_1a
+  rotate: false
+  xy: 59, 1281
+  size: 61, 28
+  orig: 61, 28
+  offset: 0, 0
+  index: -1
+ice_body_muffler_back_1a
+  rotate: false
+  xy: 59, 1281
+  size: 61, 28
+  orig: 61, 28
+  offset: 0, 0
+  index: -1
+fire_body_muffler_front_1a
+  rotate: false
+  xy: 367, 1174
+  size: 66, 25
+  orig: 66, 25
+  offset: 0, 0
+  index: -1
+ice_body_muffler_front_1a
+  rotate: false
+  xy: 367, 1174
+  size: 66, 25
+  orig: 66, 25
+  offset: 0, 0
+  index: -1
+fire_front_arm_1a
+  rotate: false
+  xy: 487, 614
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+fire_front_arm_2a
+  rotate: true
+  xy: 485, 1308
+  size: 43, 25
+  orig: 43, 25
+  offset: 0, 0
+  index: -1
+fire_front_arm_3a
+  rotate: false
+  xy: 227, 1546
+  size: 34, 29
+  orig: 34, 29
+  offset: 0, 0
+  index: -1
+fire_front_arm_3b
+  rotate: false
+  xy: 366, 1410
+  size: 42, 35
+  orig: 42, 35
+  offset: 0, 0
+  index: -1
+fire_front_arm_3c
+  rotate: false
+  xy: 192, 1410
+  size: 31, 33
+  orig: 31, 33
+  offset: 0, 0
+  index: -1
+fire_front_arm_ac_1a
+  rotate: true
+  xy: 225, 1440
+  size: 25, 36
+  orig: 25, 36
+  offset: 0, 0
+  index: -1
+fire_front_arm_ac_2a
+  rotate: false
+  xy: 486, 825
+  size: 24, 35
+  orig: 24, 35
+  offset: 0, 0
+  index: -1
+fire_front_arm_chain_1a
+  rotate: false
+  xy: 345, 196
+  size: 21, 27
+  orig: 21, 27
+  offset: 0, 0
+  index: -1
+fire_front_arm_chain_2a
+  rotate: true
+  xy: 486, 1060
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+fire_front_arm_chain_2b
+  rotate: true
+  xy: 486, 1072
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+fire_front_arm_chain_3a
+  rotate: true
+  xy: 59, 1421
+  size: 22, 27
+  orig: 22, 27
+  offset: 0, 0
+  index: -1
+fire_front_cape_1a
+  rotate: false
+  xy: 367, 994
+  size: 117, 151
+  orig: 117, 151
+  offset: 0, 0
+  index: -1
+fire_front_leg_1a
+  rotate: false
+  xy: 434, 1257
+  size: 49, 53
+  orig: 49, 53
+  offset: 0, 0
+  index: -1
+fire_front_leg_2a
+  rotate: true
+  xy: 168, 1298
+  size: 44, 55
+  orig: 44, 55
+  offset: 0, 0
+  index: -1
+fire_front_leg_3a
+  rotate: false
+  xy: 153, 1417
+  size: 37, 40
+  orig: 37, 40
+  offset: 0, 0
+  index: -1
+fire_front_leg_ac_1a
+  rotate: true
+  xy: 360, 1513
+  size: 27, 20
+  orig: 27, 20
+  offset: 0, 0
+  index: -1
+fire_front_leg_ac_2a
+  rotate: false
+  xy: 342, 1479
+  size: 21, 15
+  orig: 21, 15
+  offset: 0, 0
+  index: -1
+fire_front_leg_ac_3a
+  rotate: false
+  xy: 154, 1546
+  size: 36, 30
+  orig: 36, 30
+  offset: 0, 0
+  index: -1
+fire_front_leg_ac_3b
+  rotate: true
+  xy: 382, 1509
+  size: 33, 25
+  orig: 33, 25
+  offset: 0, 0
+  index: -1
+fire_front_leg_chain_1a
+  rotate: true
+  xy: 424, 1522
+  size: 20, 12
+  orig: 20, 12
+  offset: 0, 0
+  index: -1
+fire_front_leg_chain_1b
+  rotate: true
+  xy: 300, 1348
+  size: 19, 14
+  orig: 19, 14
+  offset: 0, 0
+  index: -1
+fire_front_leg_chain_2a
+  rotate: true
+  xy: 104, 1479
+  size: 29, 28
+  orig: 29, 28
+  offset: 0, 0
+  index: -1
+fire_hat_front_1a
+  rotate: true
+  xy: 250, 754
+  size: 69, 64
+  orig: 69, 64
+  offset: 0, 0
+  index: -1
+fire_hat_rear_1a
+  rotate: false
+  xy: 433, 1312
+  size: 48, 57
+  orig: 48, 57
+  offset: 0, 0
+  index: -1
+fire_head_1a
+  rotate: false
+  xy: 320, 275
+  size: 46, 48
+  orig: 46, 48
+  offset: 0, 0
+  index: -1
+fire_head_2a
+  rotate: true
+  xy: 382, 1483
+  size: 23, 17
+  orig: 23, 17
+  offset: 0, 0
+  index: -1
+fire_muffler_ac_1a
+  rotate: true
+  xy: 322, 1507
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+fire_muffler_ac_2a
+  rotate: true
+  xy: 341, 1510
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+fire_muffler_back_1a
+  rotate: false
+  xy: 366, 1258
+  size: 65, 55
+  orig: 65, 55
+  offset: 0, 0
+  index: -1
+fire_muffler_front_1a
+  rotate: false
+  xy: 243, 1055
+  size: 93, 63
+  orig: 93, 63
+  offset: 0, 0
+  index: -1
+fire_rear_arm_1a
+  rotate: false
+  xy: 486, 1133
+  size: 23, 47
+  orig: 23, 47
+  offset: 0, 0
+  index: -1
+fire_rear_arm_2a
+  rotate: true
+  xy: 322, 1472
+  size: 33, 18
+  orig: 33, 18
+  offset: 0, 0
+  index: -1
+fire_rear_arm_3a
+  rotate: true
+  xy: 167, 1479
+  size: 32, 31
+  orig: 32, 31
+  offset: 0, 0
+  index: -1
+fire_rear_arm_ac_1a
+  rotate: false
+  xy: 486, 932
+  size: 24, 33
+  orig: 24, 33
+  offset: 0, 0
+  index: -1
+fire_rear_arm_ac_2a
+  rotate: false
+  xy: 201, 1513
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+fire_rear_cape_1a
+  rotate: true
+  xy: 2, 1120
+  size: 159, 164
+  orig: 159, 164
+  offset: 0, 0
+  index: -1
+fire_rear_leg_1a
+  rotate: true
+  xy: 316, 537
+  size: 51, 50
+  orig: 51, 50
+  offset: 0, 0
+  index: -1
+fire_rear_leg_2a
+  rotate: true
+  xy: 234, 1292
+  size: 28, 64
+  orig: 28, 64
+  offset: 0, 0
+  index: -1
+fire_rear_leg_3a
+  rotate: false
+  xy: 300, 1369
+  size: 45, 29
+  orig: 45, 29
+  offset: 0, 0
+  index: -1
+fire_rear_leg_ac_1a
+  rotate: true
+  xy: 488, 1546
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+fire_rear_leg_ac_2a
+  rotate: false
+  xy: 416, 1493
+  size: 23, 13
+  orig: 23, 13
+  offset: 0, 0
+  index: -1
+fire_rear_leg_ac_3a
+  rotate: false
+  xy: 263, 1464
+  size: 34, 27
+  orig: 34, 27
+  offset: 0, 0
+  index: -1
+fire_rear_leg_ac_3b
+  rotate: true
+  xy: 433, 1546
+  size: 29, 23
+  orig: 29, 23
+  offset: 0, 0
+  index: -1
+fire_weapon_1a
+  rotate: true
+  xy: 2, 197
+  size: 101, 316
+  orig: 101, 316
+  offset: 0, 0
+  index: -1
+global_base_shadow
+  rotate: false
+  xy: 337, 1187
+  size: 21, 11
+  orig: 21, 11
+  offset: 0, 0
+  index: -1
+ice_body_1a
+  rotate: true
+  xy: 316, 663
+  size: 71, 49
+  orig: 71, 49
+  offset: 0, 0
+  index: -1
+ice_body_2a
+  rotate: true
+  xy: 255, 432
+  size: 37, 59
+  orig: 37, 59
+  offset: 0, 0
+  index: -1
+ice_body_3a
+  rotate: false
+  xy: 429, 1371
+  size: 45, 31
+  orig: 45, 31
+  offset: 0, 0
+  index: -1
+ice_front_arm_1a
+  rotate: false
+  xy: 487, 410
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+ice_front_arm_2a
+  rotate: true
+  xy: 272, 1322
+  size: 44, 26
+  orig: 44, 26
+  offset: 0, 0
+  index: -1
+ice_front_arm_3a
+  rotate: false
+  xy: 476, 1389
+  size: 34, 29
+  orig: 34, 29
+  offset: 0, 0
+  index: -1
+ice_front_arm_3b
+  rotate: false
+  xy: 300, 1400
+  size: 42, 35
+  orig: 42, 35
+  offset: 0, 0
+  index: -1
+ice_front_arm_3c
+  rotate: false
+  xy: 192, 1445
+  size: 31, 32
+  orig: 31, 32
+  offset: 0, 0
+  index: -1
+ice_front_arm_ac_1a
+  rotate: true
+  xy: 225, 1386
+  size: 25, 36
+  orig: 25, 36
+  offset: 0, 0
+  index: -1
+ice_front_arm_ac_2a
+  rotate: false
+  xy: 486, 714
+  size: 24, 35
+  orig: 24, 35
+  offset: 0, 0
+  index: -1
+ice_front_arm_chain_1a
+  rotate: false
+  xy: 345, 109
+  size: 21, 27
+  orig: 21, 27
+  offset: 0, 0
+  index: -1
+ice_front_arm_chain_2a
+  rotate: true
+  xy: 486, 1000
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+ice_front_arm_chain_2b
+  rotate: true
+  xy: 486, 1012
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+ice_front_arm_chain_3a
+  rotate: false
+  xy: 488, 352
+  size: 22, 27
+  orig: 22, 27
+  offset: 0, 0
+  index: -1
+ice_front_cape_1a
+  rotate: false
+  xy: 368, 382
+  size: 117, 151
+  orig: 117, 151
+  offset: 0, 0
+  index: -1
+ice_front_leg_1a
+  rotate: false
+  xy: 435, 1147
+  size: 49, 53
+  orig: 49, 53
+  offset: 0, 0
+  index: -1
+ice_front_leg_2a
+  rotate: true
+  xy: 2, 1327
+  size: 44, 55
+  orig: 44, 55
+  offset: 0, 0
+  index: -1
+ice_front_leg_3a
+  rotate: false
+  xy: 473, 1420
+  size: 37, 40
+  orig: 37, 40
+  offset: 0, 0
+  index: -1
+ice_front_leg_ac_1a
+  rotate: true
+  xy: 344, 1433
+  size: 27, 20
+  orig: 27, 20
+  offset: 0, 0
+  index: -1
+ice_front_leg_ac_2a
+  rotate: true
+  xy: 88, 1421
+  size: 21, 15
+  orig: 21, 15
+  offset: 0, 0
+  index: -1
+ice_front_leg_ac_3a
+  rotate: false
+  xy: 2, 1546
+  size: 36, 30
+  orig: 36, 30
+  offset: 0, 0
+  index: -1
+ice_front_leg_ac_3b
+  rotate: true
+  xy: 383, 1447
+  size: 34, 25
+  orig: 34, 25
+  offset: 0, 0
+  index: -1
+ice_front_leg_chain_1a
+  rotate: false
+  xy: 169, 1459
+  size: 20, 12
+  orig: 20, 12
+  offset: 0, 0
+  index: -1
+ice_front_leg_chain_1b
+  rotate: false
+  xy: 316, 1184
+  size: 19, 14
+  orig: 19, 14
+  offset: 0, 0
+  index: -1
+ice_front_leg_chain_2a
+  rotate: true
+  xy: 263, 1546
+  size: 29, 28
+  orig: 29, 28
+  offset: 0, 0
+  index: -1
+ice_head_1a
+  rotate: true
+  xy: 168, 1078
+  size: 72, 73
+  orig: 72, 73
+  offset: 0, 0
+  index: -1
+ice_muffler_ac_1a
+  rotate: true
+  xy: 410, 1373
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+ice_muffler_ac_2a
+  rotate: true
+  xy: 410, 1407
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+ice_muffler_back_1a
+  rotate: false
+  xy: 249, 825
+  size: 65, 55
+  orig: 65, 55
+  offset: 0, 0
+  index: -1
+ice_muffler_front_1a
+  rotate: true
+  xy: 251, 588
+  size: 93, 63
+  orig: 93, 63
+  offset: 0, 0
+  index: -1
+ice_rear_arm_1a
+  rotate: false
+  xy: 487, 665
+  size: 23, 47
+  orig: 23, 47
+  offset: 0, 0
+  index: -1
+ice_rear_arm_2a
+  rotate: true
+  xy: 347, 915
+  size: 33, 18
+  orig: 33, 18
+  offset: 0, 0
+  index: -1
+ice_rear_arm_3a
+  rotate: false
+  xy: 59, 1445
+  size: 32, 31
+  orig: 32, 31
+  offset: 0, 0
+  index: -1
+ice_rear_arm_ac_1a
+  rotate: false
+  xy: 486, 862
+  size: 24, 33
+  orig: 24, 33
+  offset: 0, 0
+  index: -1
+ice_rear_arm_ac_2a
+  rotate: false
+  xy: 349, 882
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+ice_rear_cape_1a
+  rotate: true
+  xy: 2, 476
+  size: 159, 164
+  orig: 159, 164
+  offset: 0, 0
+  index: -1
+ice_rear_leg_1a
+  rotate: true
+  xy: 316, 325
+  size: 51, 50
+  orig: 51, 50
+  offset: 0, 0
+  index: -1
+ice_rear_leg_2a
+  rotate: false
+  xy: 337, 1121
+  size: 28, 64
+  orig: 28, 64
+  offset: 0, 0
+  index: -1
+ice_rear_leg_3a
+  rotate: false
+  xy: 163, 1344
+  size: 45, 29
+  orig: 45, 29
+  offset: 0, 0
+  index: -1
+ice_rear_leg_ac_1a
+  rotate: true
+  xy: 210, 1344
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+ice_rear_leg_ac_2a
+  rotate: true
+  xy: 401, 1483
+  size: 23, 13
+  orig: 23, 13
+  offset: 0, 0
+  index: -1
+ice_rear_leg_ac_3a
+  rotate: true
+  xy: 338, 1085
+  size: 34, 27
+  orig: 34, 27
+  offset: 0, 0
+  index: -1
+ice_rear_leg_ac_3b
+  rotate: true
+  xy: 127, 1440
+  size: 29, 23
+  orig: 29, 23
+  offset: 0, 0
+  index: -1
+ice_weapon_1a
+  rotate: true
+  xy: 2, 300
+  size: 91, 312
+  orig: 91, 312
+  offset: 0, 0
+  index: -1
+light_body_1a
+  rotate: true
+  xy: 316, 736
+  size: 71, 49
+  orig: 71, 49
+  offset: 0, 0
+  index: -1
+light_body_2a
+  rotate: true
+  xy: 255, 471
+  size: 37, 59
+  orig: 37, 59
+  offset: 0, 0
+  index: -1
+light_body_3a
+  rotate: true
+  xy: 2, 1373
+  size: 45, 31
+  orig: 45, 31
+  offset: 0, 0
+  index: -1
+light_body_muffler_back_1a
+  rotate: false
+  xy: 366, 1343
+  size: 61, 28
+  orig: 61, 28
+  offset: 0, 0
+  index: -1
+light_body_muffler_front_1a
+  rotate: false
+  xy: 168, 1211
+  size: 66, 25
+  orig: 66, 25
+  offset: 0, 0
+  index: -1
+light_front_arm_1a
+  rotate: false
+  xy: 487, 461
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+light_rear_arm_1a
+  rotate: false
+  xy: 487, 461
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+light_front_arm_2a
+  rotate: true
+  xy: 485, 1218
+  size: 43, 25
+  orig: 43, 25
+  offset: 0, 0
+  index: -1
+light_front_arm_3a
+  rotate: false
+  xy: 32, 1478
+  size: 34, 29
+  orig: 34, 29
+  offset: 0, 0
+  index: -1
+light_front_arm_3b
+  rotate: false
+  xy: 366, 1373
+  size: 42, 35
+  orig: 42, 35
+  offset: 0, 0
+  index: -1
+light_front_arm_3c
+  rotate: false
+  xy: 192, 1375
+  size: 31, 33
+  orig: 31, 33
+  offset: 0, 0
+  index: -1
+light_front_arm_ac_1a
+  rotate: true
+  xy: 225, 1413
+  size: 25, 36
+  orig: 25, 36
+  offset: 0, 0
+  index: -1
+light_front_arm_ac_2a
+  rotate: false
+  xy: 486, 751
+  size: 24, 35
+  orig: 24, 35
+  offset: 0, 0
+  index: -1
+light_front_arm_chain_1a
+  rotate: false
+  xy: 345, 138
+  size: 21, 27
+  orig: 21, 27
+  offset: 0, 0
+  index: -1
+light_front_arm_chain_2a
+  rotate: true
+  xy: 486, 1024
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+light_front_arm_chain_2b
+  rotate: true
+  xy: 486, 1036
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+light_front_arm_chain_3a
+  rotate: false
+  xy: 488, 381
+  size: 22, 27
+  orig: 22, 27
+  offset: 0, 0
+  index: -1
+light_front_cape_1a
+  rotate: false
+  xy: 367, 688
+  size: 117, 151
+  orig: 117, 151
+  offset: 0, 0
+  index: -1
+light_front_leg_1a
+  rotate: false
+  xy: 316, 1200
+  size: 49, 53
+  orig: 49, 53
+  offset: 0, 0
+  index: -1
+light_front_leg_2a
+  rotate: true
+  xy: 2, 1281
+  size: 44, 55
+  orig: 44, 55
+  offset: 0, 0
+  index: -1
+light_front_leg_3a
+  rotate: false
+  xy: 473, 1462
+  size: 37, 40
+  orig: 37, 40
+  offset: 0, 0
+  index: -1
+light_front_leg_ac_1a
+  rotate: true
+  xy: 219, 1479
+  size: 27, 20
+  orig: 27, 20
+  offset: 0, 0
+  index: -1
+light_front_leg_ac_2a
+  rotate: false
+  xy: 343, 1462
+  size: 21, 15
+  orig: 21, 15
+  offset: 0, 0
+  index: -1
+light_front_leg_ac_3a
+  rotate: false
+  xy: 40, 1546
+  size: 36, 30
+  orig: 36, 30
+  offset: 0, 0
+  index: -1
+light_front_leg_ac_3b
+  rotate: true
+  xy: 246, 1510
+  size: 33, 25
+  orig: 33, 25
+  offset: 0, 0
+  index: -1
+light_front_leg_chain_1a
+  rotate: false
+  xy: 241, 1496
+  size: 20, 12
+  orig: 20, 12
+  offset: 0, 0
+  index: -1
+light_front_leg_chain_1b
+  rotate: true
+  xy: 300, 1306
+  size: 19, 14
+  orig: 19, 14
+  offset: 0, 0
+  index: -1
+light_front_leg_chain_2a
+  rotate: true
+  xy: 293, 1546
+  size: 29, 28
+  orig: 29, 28
+  offset: 0, 0
+  index: -1
+light_hat_1a
+  rotate: true
+  xy: 168, 916
+  size: 160, 73
+  orig: 160, 73
+  offset: 0, 0
+  index: -1
+light_hat_front_1a
+  rotate: true
+  xy: 250, 683
+  size: 69, 64
+  orig: 69, 64
+  offset: 0, 0
+  index: -1
+light_hat_rear_1a
+  rotate: false
+  xy: 316, 1255
+  size: 48, 57
+  orig: 48, 57
+  offset: 0, 0
+  index: -1
+light_head_1a
+  rotate: false
+  xy: 320, 225
+  size: 46, 48
+  orig: 46, 48
+  offset: 0, 0
+  index: -1
+light_head_2a
+  rotate: false
+  xy: 273, 1493
+  size: 23, 17
+  orig: 23, 17
+  offset: 0, 0
+  index: -1
+light_muffler_ac_1a
+  rotate: true
+  xy: 454, 1441
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+light_muffler_ac_2a
+  rotate: true
+  xy: 454, 1475
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+light_muffler_back_1a
+  rotate: true
+  xy: 168, 804
+  size: 110, 79
+  orig: 110, 79
+  offset: 0, 0
+  index: -1
+light_muffler_front_1a
+  rotate: false
+  xy: 249, 913
+  size: 96, 75
+  orig: 96, 75
+  offset: 0, 0
+  index: -1
+light_rear_arm_2a
+  rotate: true
+  xy: 347, 950
+  size: 33, 18
+  orig: 33, 18
+  offset: 0, 0
+  index: -1
+light_rear_arm_3a
+  rotate: false
+  xy: 93, 1445
+  size: 32, 31
+  orig: 32, 31
+  offset: 0, 0
+  index: -1
+light_rear_arm_ac_1a
+  rotate: false
+  xy: 486, 897
+  size: 24, 33
+  orig: 24, 33
+  offset: 0, 0
+  index: -1
+light_rear_arm_ac_2a
+  rotate: false
+  xy: 366, 1447
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+light_rear_cape_1a
+  rotate: true
+  xy: 2, 637
+  size: 159, 164
+  orig: 159, 164
+  offset: 0, 0
+  index: -1
+light_rear_leg_1a
+  rotate: true
+  xy: 316, 378
+  size: 51, 50
+  orig: 51, 50
+  offset: 0, 0
+  index: -1
+light_rear_leg_2a
+  rotate: true
+  xy: 168, 1238
+  size: 28, 64
+  orig: 28, 64
+  offset: 0, 0
+  index: -1
+light_rear_leg_3a
+  rotate: false
+  xy: 225, 1355
+  size: 45, 29
+  orig: 45, 29
+  offset: 0, 0
+  index: -1
+light_rear_leg_ac_1a
+  rotate: true
+  xy: 458, 1509
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+light_rear_leg_ac_2a
+  rotate: true
+  xy: 409, 1509
+  size: 23, 13
+  orig: 23, 13
+  offset: 0, 0
+  index: -1
+light_rear_leg_ac_3a
+  rotate: true
+  xy: 483, 1353
+  size: 34, 27
+  orig: 34, 27
+  offset: 0, 0
+  index: -1
+light_rear_leg_ac_3b
+  rotate: true
+  xy: 383, 1546
+  size: 29, 23
+  orig: 29, 23
+  offset: 0, 0
+  index: -1
+light_weapon_1a
+  rotate: true
+  xy: 2, 109
+  size: 86, 341
+  orig: 86, 341
+  offset: 0, 0
+  index: -1
+light_weapon_1b
+  rotate: true
+  xy: 2, 393
+  size: 81, 251
+  orig: 81, 251
+  offset: 0, 0
+  index: -1
+light_weapon_chain_1a
+  rotate: true
+  xy: 249, 882
+  size: 29, 98
+  orig: 29, 98
+  offset: 0, 0
+  index: -1
+light_weapon_chain_2a
+  rotate: true
+  xy: 368, 352
+  size: 28, 118
+  orig: 28, 118
+  offset: 0, 0
+  index: -1
+wind_body_1a
+  rotate: true
+  xy: 316, 809
+  size: 71, 49
+  orig: 71, 49
+  offset: 0, 0
+  index: -1
+wind_body_2a
+  rotate: true
+  xy: 255, 510
+  size: 37, 59
+  orig: 37, 59
+  offset: 0, 0
+  index: -1
+wind_body_3a
+  rotate: false
+  xy: 59, 1357
+  size: 45, 31
+  orig: 45, 31
+  offset: 0, 0
+  index: -1
+wind_body_muffler_back_1a
+  rotate: true
+  xy: 2, 1420
+  size: 61, 28
+  orig: 61, 28
+  offset: 0, 0
+  index: -1
+wind_body_muffler_front_1a
+  rotate: false
+  xy: 366, 1315
+  size: 63, 26
+  orig: 63, 26
+  offset: 0, 0
+  index: -1
+wind_front_arm_1a
+  rotate: false
+  xy: 487, 512
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+wind_rear_arm_1a
+  rotate: false
+  xy: 487, 512
+  size: 23, 49
+  orig: 23, 49
+  offset: 0, 0
+  index: -1
+wind_front_arm_2a
+  rotate: true
+  xy: 485, 1263
+  size: 43, 25
+  orig: 43, 25
+  offset: 0, 0
+  index: -1
+wind_front_arm_3a
+  rotate: false
+  xy: 68, 1478
+  size: 34, 29
+  orig: 34, 29
+  offset: 0, 0
+  index: -1
+wind_front_arm_3b
+  rotate: false
+  xy: 429, 1404
+  size: 42, 35
+  orig: 42, 35
+  offset: 0, 0
+  index: -1
+wind_front_arm_3c
+  rotate: false
+  xy: 134, 1479
+  size: 31, 32
+  orig: 31, 32
+  offset: 0, 0
+  index: -1
+wind_front_arm_ac_1a
+  rotate: false
+  xy: 126, 1402
+  size: 25, 36
+  orig: 25, 36
+  offset: 0, 0
+  index: -1
+wind_front_arm_ac_2a
+  rotate: false
+  xy: 486, 788
+  size: 24, 35
+  orig: 24, 35
+  offset: 0, 0
+  index: -1
+wind_front_arm_chain_1a
+  rotate: false
+  xy: 345, 167
+  size: 21, 27
+  orig: 21, 27
+  offset: 0, 0
+  index: -1
+wind_front_arm_chain_2a
+  rotate: true
+  xy: 486, 1048
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+wind_front_arm_chain_2b
+  rotate: false
+  xy: 311, 1503
+  size: 9, 23
+  orig: 9, 23
+  offset: 0, 0
+  index: -1
+wind_front_arm_chain_3a
+  rotate: false
+  xy: 35, 1373
+  size: 22, 27
+  orig: 22, 27
+  offset: 0, 0
+  index: -1
+wind_front_cape_1a
+  rotate: false
+  xy: 367, 841
+  size: 117, 151
+  orig: 117, 151
+  offset: 0, 0
+  index: -1
+wind_front_leg_1a
+  rotate: false
+  xy: 434, 1202
+  size: 49, 53
+  orig: 49, 53
+  offset: 0, 0
+  index: -1
+wind_front_leg_2a
+  rotate: true
+  xy: 59, 1311
+  size: 44, 55
+  orig: 44, 55
+  offset: 0, 0
+  index: -1
+wind_front_leg_3a
+  rotate: false
+  xy: 153, 1375
+  size: 37, 40
+  orig: 37, 40
+  offset: 0, 0
+  index: -1
+wind_front_leg_ac_1a
+  rotate: true
+  xy: 241, 1467
+  size: 27, 20
+  orig: 27, 20
+  offset: 0, 0
+  index: -1
+wind_front_leg_ac_2a
+  rotate: false
+  xy: 299, 1486
+  size: 21, 15
+  orig: 21, 15
+  offset: 0, 0
+  index: -1
+wind_front_leg_ac_3a
+  rotate: false
+  xy: 116, 1546
+  size: 36, 30
+  orig: 36, 30
+  offset: 0, 0
+  index: -1
+wind_front_leg_ac_3b
+  rotate: true
+  xy: 272, 1368
+  size: 34, 26
+  orig: 34, 26
+  offset: 0, 0
+  index: -1
+wind_front_leg_chain_1a
+  rotate: false
+  xy: 424, 1508
+  size: 20, 12
+  orig: 20, 12
+  offset: 0, 0
+  index: -1
+wind_front_leg_chain_1b
+  rotate: true
+  xy: 300, 1327
+  size: 19, 14
+  orig: 19, 14
+  offset: 0, 0
+  index: -1
+wind_front_leg_chain_2a
+  rotate: true
+  xy: 323, 1546
+  size: 29, 28
+  orig: 29, 28
+  offset: 0, 0
+  index: -1
+wind_head_1a
+  rotate: true
+  xy: 168, 1152
+  size: 57, 73
+  orig: 57, 73
+  offset: 0, 0
+  index: -1
+wind_head_1b
+  rotate: true
+  xy: 168, 745
+  size: 57, 80
+  orig: 57, 80
+  offset: 0, 0
+  index: -1
+wind_head_2a
+  rotate: false
+  xy: 299, 1466
+  size: 21, 18
+  orig: 21, 18
+  offset: 0, 0
+  index: -1
+wind_muffler_ac_1a
+  rotate: true
+  xy: 200, 1479
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+wind_muffler_ac_2a
+  rotate: true
+  xy: 273, 1512
+  size: 32, 17
+  orig: 32, 17
+  offset: 0, 0
+  index: -1
+wind_muffler_back_1a
+  rotate: false
+  xy: 367, 1201
+  size: 65, 55
+  orig: 65, 55
+  offset: 0, 0
+  index: -1
+wind_muffler_front_1a
+  rotate: false
+  xy: 243, 990
+  size: 93, 63
+  orig: 93, 63
+  offset: 0, 0
+  index: -1
+wind_rear_arm_2a
+  rotate: true
+  xy: 347, 985
+  size: 33, 18
+  orig: 33, 18
+  offset: 0, 0
+  index: -1
+wind_rear_arm_3a
+  rotate: false
+  xy: 116, 1513
+  size: 32, 31
+  orig: 32, 31
+  offset: 0, 0
+  index: -1
+wind_rear_arm_ac_1a
+  rotate: false
+  xy: 106, 1417
+  size: 18, 26
+  orig: 18, 26
+  offset: 0, 0
+  index: -1
+wind_rear_arm_ac_2a
+  rotate: false
+  xy: 365, 1480
+  size: 15, 31
+  orig: 15, 31
+  offset: 0, 0
+  index: -1
+wind_rear_cape_1a
+  rotate: true
+  xy: 2, 798
+  size: 159, 164
+  orig: 159, 164
+  offset: 0, 0
+  index: -1
+wind_rear_leg_1a
+  rotate: true
+  xy: 316, 431
+  size: 51, 50
+  orig: 51, 50
+  offset: 0, 0
+  index: -1
+wind_rear_leg_2a
+  rotate: true
+  xy: 168, 1268
+  size: 28, 64
+  orig: 28, 64
+  offset: 0, 0
+  index: -1
+wind_rear_leg_3a
+  rotate: false
+  xy: 106, 1371
+  size: 45, 29
+  orig: 45, 29
+  offset: 0, 0
+  index: -1
+wind_rear_leg_ac_1a
+  rotate: true
+  xy: 458, 1540
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+wind_rear_leg_ac_2a
+  rotate: false
+  xy: 342, 1496
+  size: 21, 12
+  orig: 21, 12
+  offset: 0, 0
+  index: -1
+wind_rear_leg_ac_3a
+  rotate: true
+  xy: 32, 1509
+  size: 35, 28
+  orig: 35, 28
+  offset: 0, 0
+  index: -1
+wind_rear_leg_ac_3b
+  rotate: true
+  xy: 486, 967
+  size: 31, 24
+  orig: 31, 24
+  offset: 0, 0
+  index: -1
+wind_weapon_1a
+  rotate: true
+  xy: 2, 2
+  size: 105, 364
+  orig: 105, 364
+  offset: 0, 0
+  index: -1

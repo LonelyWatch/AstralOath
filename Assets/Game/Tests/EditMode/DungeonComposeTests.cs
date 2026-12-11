@@ -3,12 +3,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
@@ -23,6 +25,35 @@ namespace AstralOath.Client.Tests
 {
     public sealed class DungeonComposeTests
     {
+        [UnityTest]
+        public IEnumerator FailedDungeonAbandonKeepsTheSceneRouteAndDoesNotBeginARestart()
+        {
+            using var owner=new BindingScope(CancellationToken.None);
+            var type=Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation",true);
+            var navigation=FormatterServices.GetUninitializedObject(type);
+            void Set(string name,object value)=>type.GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(navigation,value);
+            object Get(string name)=>type.GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(navigation);
+            using var http=new HttpClient(new RejectedAbandon());Set("exchangeHttp",http);Set("endpoint",new Uri("http://fixture.invalid/"));Set("token",owner.Token);
+            Set("socialBearer",new Func<CancellationToken,Task<string>>(_=>Task.FromResult("fixture")));
+            Set("dungeonBattleId","retry-battle");Set("dungeonStage",new DungeonStageDto{id="gold_1"});Set("dungeonHeroes",new[]{"hero-a","","",""});
+            var end=type.GetMethod("EndDungeonForNavigation",BindingFlags.Instance|BindingFlags.NonPublic);
+            Assert.That(end,Is.Not.Null,"The pause actions must wait for authoritative abandon before clearing the route or starting a new paid battle.");
+            var work=(Task)end.Invoke(navigation,new object[]{true,owner.Token});
+            while(!work.IsCompleted)yield return null;
+            Assert.That(work.IsFaulted,Is.True);Assert.That(work.Exception.GetBaseException(),Is.TypeOf<IOException>());
+            Assert.That(Get("dungeonBattleId"),Is.EqualTo("retry-battle"));
+            Assert.That(Get("dungeonRequestId"),Is.Null,"A rejected abandon cannot enqueue another charge.");
+        }
+
+        sealed class RejectedAbandon:HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+            {
+                Assert.That(request.RequestUri.AbsolutePath,Is.EqualTo("/api/dungeons/battles/retry-battle/abandon"));
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable){Content=new StringContent("{\"code\":\"controlled_unavailable\"}")});
+            }
+        }
+
         [UnityTest]
         public IEnumerator AcceptedLaunchFailureClearsActiveRouteAndRetainsRetryRequest()
         {
@@ -64,42 +95,134 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ActualNavigationDelegatesComposeInspectionArtAndSquadWireShapes()
         {
-            using var owner = new BindingScope(CancellationToken.None);
-            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
-            var labels = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Dungeons/Configs/Labels.json");
-            Assert.That(art && labels, Is.True, "Use the real dungeon art and label assets.");
-            var type = Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation", true);
-            var navigation = FormatterServices.GetUninitializedObject(type);
-            void Set(string name, object value) => type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(navigation, value);
-            var feed = new Feed(); using var http = new HttpClient(feed);
-            Set("assets", new Assets(art, labels)); Set("locale", new MissingArenaCopy()); Set("exchangeHttp", http);
-            Set("socialBearer", new Func<CancellationToken, Task<string>>(_ => Task.FromResult("fixture")));
-            Set("endpoint", new Uri("http://fixture.invalid/")); Set("token", owner.Token);
-            var opening = (Task<(DungeonUiServices Services, ILocaleService Copy)>)type.GetMethod("DungeonServices", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(navigation, new object[] { owner });
-            yield return Await(opening);
-            var services = opening.Result.Services;
-            var enemies = services.ReadEnemies(new DungeonStageDto { id = "gold_20" }, owner); yield return Await(enemies);
-            Assert.That(enemies.Result.Length, Is.EqualTo(2));
-            Assert.That(enemies.Result[0].id, Is.EqualTo("preview.slime"));
-            Assert.That(enemies.Result[0].name, Is.EqualTo("史莱姆"), "Must resolve the dungeon's actual copy, not a missing Arena battle key.");
-            Assert.That(enemies.Result[0].level, Is.EqualTo(20)); Assert.That(enemies.Result[0].element, Is.EqualTo("Fire"));
-            Assert.That(enemies.Result[0].face, Is.Not.Null); Assert.That(enemies.Result[0].face, Is.SameAs(art.MonsterFace("Fire")));
-            Assert.That(enemies.Result[1].face, Is.SameAs(art.MonsterFace("Dark")));
-            Assert.That(services.RewardIcon("ma_est2e"), Is.Not.Null);
-            Assert.That(services.RewardFrame("ma_est2e"), Is.Not.Null); Assert.That(services.RewardFrame("ma_est2e"), Is.SameAs(art.Frame("quality2")));
-            Assert.That(services.RewardFrame("ma_elemental_3"), Is.SameAs(art.Frame("quality4")));
-            Assert.That(services.RewardFrame("gold"), Is.Null, "Currency has no inferred material quality.");
-            var page = services.ReadPage(owner.Token); yield return Await(page);
-            Assert.That(page.Result.rank, Is.EqualTo(23)); Assert.That(page.Result.energy, Is.EqualTo(77));
-            Assert.That(page.Result.revision, Is.EqualTo(7UL)); Assert.That(page.Result.stages[0].energyCost, Is.EqualTo(8));
-            Assert.That(page.Result.stages[0].fixedRewards[0].quantity, Is.EqualTo(48000));
-            string[] slots = { "hero-a", "", "hero-c", "hero-d" };
-            var saved = services.SaveSquad(2, slots, owner.Token); yield return Await(saved);
-            Assert.That(saved.Result.selectedSquad, Is.EqualTo(2)); Assert.That(saved.Result.squads[0].heroInstanceIds, Is.EqualTo(slots));
-            Assert.That(feed.Paths, Is.EqualTo(new[] { "GET /api/dungeons/stages/gold_20", "GET /api/dungeons", "PUT /api/dungeons/squads/2" }));
-            Assert.That(JObject.Parse(feed.Body)["heroInstanceIds"].ToObject<string[]>(), Is.EqualTo(slots));
-            Assert.That(feed.Bearers, Is.All.EqualTo("Bearer fixture"));
+            using var owner=new BindingScope(CancellationToken.None);
+            var assets=ActualAssets();var index=assets.Index;var guard=index.Find("skeleton_d_n_mon1");var boss=index.Find("spirit_d_b_mon1");
+            var feed=new Feed(InspectionRows(index));using var http=new HttpClient(feed);
+            var opening=Compose(owner,assets,http);yield return Await(opening);
+            var services=opening.Result.Services;
+            var enemies=services.ReadEnemies(new DungeonStageDto{id="gold_20"},owner);yield return Await(enemies);
+            Assert.That(enemies.Result.Length,Is.EqualTo(2),"Exact duplicate entries across waves share one enemy-catalog row.");
+            AssertEnemy(enemies.Result[0],guard,index,20,"Normal");AssertEnemy(enemies.Result[1],boss,index,10,"Boss");
+            Assert.That(enemies.Result[0].name,Is.EqualTo("阴影骸骨士兵"));
+            Assert.That(enemies.Result[1].name,Is.EqualTo("暗之雷切尔"));
+            Assert.That(assets.Requested,Does.Contain(MonsterArtIndex.Address).And.Contain(HomeHeroArt.Address),
+                "Actual HomePagePreparation must provide the real role/element glyph catalog.");
+            Assert.That(services.RewardIcon("ma_est2e"),Is.Not.Null);
+            Assert.That(services.RewardFrame("ma_est2e"),Is.SameAs(assets.Art.Frame("quality2")));
+            Assert.That(services.RewardFrame("ma_elemental_3"),Is.SameAs(assets.Art.Frame("quality4")));
+            Assert.That(services.RewardFrame("gold"),Is.Null);
+            var page=services.ReadPage(owner.Token);yield return Await(page);
+            Assert.That(page.Result.rank,Is.EqualTo(23));Assert.That(page.Result.energy,Is.EqualTo(77));
+            Assert.That(page.Result.revision,Is.EqualTo(7UL));Assert.That(page.Result.stages[0].energyCost,Is.EqualTo(8));
+            Assert.That(page.Result.stages[0].fixedRewards[0].quantity,Is.EqualTo(48000));
+            var read=services.ReadSquads(owner.Token);yield return Await(read);
+            Assert.That(read.Result.squads.Length,Is.EqualTo(5));Assert.That(read.Result.maximumSquads,Is.EqualTo(9),"The wire value must not be a hardcoded 20.");
+            string[] slots={new string('a',32),"",new string('c',32),new string('d',32)};
+            var row=new DungeonSquadDto{number=2,name="副本改名队",heroInstanceIds=slots};
+            var saved=services.SaveSquad(row,owner.Token);yield return Await(saved);
+            Assert.That(saved.Result.selectedSquad,Is.EqualTo(1),"Saving does not silently select a different squad.");
+            var savedRow=saved.Result.squads.Single(s=>s.number==2);
+            Assert.That(savedRow.name,Is.EqualTo(row.name));Assert.That(savedRow.heroInstanceIds,Is.EqualTo(slots));
+            var selected=services.SelectSquad(2,owner.Token);yield return Await(selected);
+            Assert.That(selected.Result.selectedSquad,Is.EqualTo(2));
+            var added=services.AddSquad(owner.Token);yield return Await(added);
+            Assert.That(added.Result.selectedSquad,Is.EqualTo(6));Assert.That(added.Result.squads.Length,Is.EqualTo(6));
+            Assert.That(added.Result.maximumSquads,Is.EqualTo(9));Assert.That(feed.AddNumbers,Is.EqualTo(new[]{6}));
+            Assert.That(feed.Paths,Is.EqualTo(new[]{"GET /api/dungeons/stages/gold_20","GET /api/dungeons","GET /api/dungeons/squads",
+                "PUT /api/dungeons/squads/2","PUT /api/dungeons/squads/selected/2","POST /api/dungeons/squads"}));
+            var body=JObject.Parse(feed.SaveBody);
+            Assert.That((int)body["number"],Is.EqualTo(2));Assert.That((string)body["name"],Is.EqualTo(row.name));
+            Assert.That(body["heroInstanceIds"].ToObject<string[]>(),Is.EqualTo(slots));Assert.That(feed.Bearers,Is.All.EqualTo("Bearer fixture"));
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyCatalogDeduplicatesExactRowsButKeepsFormRankLevelAndSkillDifferences()
+        {
+            using var owner=new BindingScope(CancellationToken.None);
+            var assets=ActualAssets();var rows=InspectionRows(assets.Index);var original=(JObject)rows[0];
+            // These DTO boundary markers perturb a real imported entry; they do not claim new source forms or mechanics.
+            var form=(JObject)original.DeepClone();form["formId"]="fixture-form-two";rows.Add(form);
+            var rank=(JObject)original.DeepClone();rank["rank"]="Elite";rows.Add(rank);
+            var level=(JObject)original.DeepClone();level["level"]=21;rows.Add(level);
+            var skills=(JObject)original.DeepClone();skills["skillIds"]=new JArray(original["skillIds"].Values<string>().Reverse());rows.Add(skills);
+            var feed=new Feed(rows);using var http=new HttpClient(feed);
+            var opening=Compose(owner,assets,http);yield return Await(opening);
+            var read=opening.Result.Services.ReadEnemies(new DungeonStageDto{id="gold_20"},owner);yield return Await(read);
+            Assert.That(read.Result.Length,Is.EqualTo(6));
+            var guards=read.Result.Where(e=>e.id=="skeleton_d_n_mon1").ToArray();Assert.That(guards.Length,Is.EqualTo(5));
+            Assert.That(guards.Count(e=>e.formId==(string)original["formId"] && e.rank=="Normal" && e.level==20 && e.skillIds.SequenceEqual(original["skillIds"].Values<string>())),Is.EqualTo(1));
+            Assert.That(guards.Any(e=>e.formId=="fixture-form-two"),Is.True);Assert.That(guards.Any(e=>e.rank=="Elite"),Is.True);
+            Assert.That(guards.Any(e=>e.level==21),Is.True);Assert.That(guards.All(e=>e.face==assets.Index.Find(e.id).face),Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator LostAddResponseKeepsItsNumberAcrossAnAuthoritativeReadUntilSuccessfulRetry()
+        {
+            using var owner=new BindingScope(CancellationToken.None);
+            var feed=new Feed(new JArray()){LoseNextAddResponse=true};using var http=new HttpClient(feed);
+            var opening=Compose(owner,ActualAssets(),http);yield return Await(opening);var services=opening.Result.Services;
+            var initial=services.ReadSquads(owner.Token);yield return Await(initial);
+            Assert.That(initial.Result.maximumSquads,Is.EqualTo(9));
+            var lost=services.AddSquad(owner.Token);yield return Completed(lost);
+            Assert.That(lost.IsFaulted,Is.True,"The mock server accepted squad 6, but its response was lost.");
+            Assert.That(feed.Count,Is.EqualTo(6));
+            var reconcile=services.ReadSquads(owner.Token);yield return Await(reconcile);
+            Assert.That(reconcile.Result.squads.Length,Is.EqualTo(6));
+            var retry=services.AddSquad(owner.Token);yield return Await(retry);
+            Assert.That(feed.AddNumbers,Is.EqualTo(new[]{6,6}),"A reconciliation read cannot turn a pending retry into a second new squad.");
+            Assert.That(retry.Result.squads.Length,Is.EqualTo(6));Assert.That(retry.Result.maximumSquads,Is.EqualTo(9));
+            var next=services.AddSquad(owner.Token);yield return Await(next);
+            Assert.That(feed.AddNumbers,Is.EqualTo(new[]{6,6,7}));Assert.That(next.Result.squads.Length,Is.EqualTo(7));
+        }
+
+        static void AssertEnemy(DungeonEnemyDto enemy,MonsterArt art,MonsterArtIndex index,int level,string rank)
+        {
+            string Text(string key)=>JObject.Parse(index.texts.text)["messages"].Single(m=>(string)m["key"]==key).Value<string>("zhCn");
+            Assert.That(enemy.id,Is.EqualTo(art.id));Assert.That(enemy.name,Is.EqualTo(Text(art.nameKey)));
+            Assert.That(enemy.face,Is.SameAs(art.face));Assert.That(enemy.level,Is.EqualTo(level));Assert.That(enemy.rank,Is.EqualTo(rank));
+            Assert.That(enemy.isBoss,Is.EqualTo(rank=="Boss"));Assert.That(enemy.roleIcon,Is.Not.Null);Assert.That(enemy.elementIcon,Is.Not.Null);
+            foreach(var skill in art.skills){Assert.That(enemy.strategy,Does.Contain(Text(skill.nameKey)));Assert.That(enemy.strategy,Does.Contain(Text(skill.descriptionKey)));}
+        }
+        static JArray InspectionRows(MonsterArtIndex index)
+        {
+            JObject Row(string id,int level,string rank,int wave)
+            {
+                var source=JObject.Parse(index.catalog.text)["definitions"].Single(d=>(string)d["id"]==id);
+                string element=(string)source["element"];element=char.ToUpperInvariant(element[0])+element.Substring(1).ToLowerInvariant();
+                return new JObject{["definitionId"]=id,["nameKey"]=(string)source["nameKey"],["formId"]=(string)source["formId"],
+                    ["presentationId"]=(string)source["presentationId"],["element"]=element,["level"]=level,["rank"]=rank,["waveIndex"]=wave,["skillIds"]=source["skillIds"].DeepClone()};
+            }
+            var guard=Row("skeleton_d_n_mon1",20,"Normal",1);var duplicate=(JObject)guard.DeepClone();duplicate["waveIndex"]=2;
+            return new JArray(guard,duplicate,Row("spirit_d_b_mon1",10,"Boss",2));
+        }
+        static Assets ActualAssets()
+        {
+            var art=AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            var labels=AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Dungeons/Configs/Labels.json");
+            var index=AssetDatabase.LoadAssetAtPath<MonsterArtIndex>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/MonsterArtIndex.asset");
+            var glyphs=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            Assert.That(art && labels && glyphs,Is.True,"Use the real dungeon author output and Home glyph catalog.");
+            Assert.That(index,Is.Not.Null,"Fixture prerequisite: generate MonsterArtIndex through MonsterAssets.Build before running; do not fabricate NPC presentation assets.");
+            Assert.That(index.catalog && index.texts,Is.True);Assert.That(index.Find("skeleton_d_n_mon1").face,Is.Not.Null);
+            return new Assets(art,labels,index,glyphs);
+        }
+        static Task<(DungeonUiServices Services,ILocaleService Copy)> Compose(BindingScope owner,Assets assets,HttpClient http)
+        {
+            var type=Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation",true);
+            var navigation=FormatterServices.GetUninitializedObject(type);
+            void Set(string name,object value)=>type.GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(navigation,value);
+            var pagesType=type.Assembly.GetType("AstralOath.Client.FoundationDemo.HomePagePreparation",true);
+            Set("pages",Activator.CreateInstance(pagesType,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{null,assets,null,owner},null));
+            Set("assets",assets);Set("locale",new MissingArenaCopy());Set("exchangeHttp",http);
+            Set("socialBearer",new Func<CancellationToken,Task<string>>(_=>Task.FromResult("fixture")));
+            Set("endpoint",new Uri("http://fixture.invalid/"));Set("token",owner.Token);
+            return (Task<(DungeonUiServices Services,ILocaleService Copy)>)type.GetMethod("DungeonServices",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(navigation,new object[]{owner,false});
+        }
+        static IEnumerator Completed(Task work)
+        {
+            double until=UnityEditor.EditorApplication.timeSinceStartup+5;
+            while(!work.IsCompleted && UnityEditor.EditorApplication.timeSinceStartup<until)yield return null;
+            Assert.That(work.IsCompleted,Is.True,"Only in-memory HTTP is used.");
         }
 
         static IEnumerator Await(Task work)
@@ -110,10 +233,15 @@ namespace AstralOath.Client.Tests
         }
         sealed class Assets : IAssetService
         {
-            readonly DungeonUiArt art; readonly TextAsset labels;
-            internal Assets(DungeonUiArt art, TextAsset labels) { this.art = art; this.labels = labels; }
-            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
-            { scope.Token.ThrowIfCancellationRequested(); return Task.FromResult((T)(UnityEngine.Object)(address == DungeonUiArt.Address ? art : address == "dungeons/text" ? labels : throw new ArgumentException(address))); }
+            internal readonly DungeonUiArt Art;internal readonly MonsterArtIndex Index;
+            readonly TextAsset labels;readonly HomeHeroArt glyphs;internal readonly List<string> Requested=new List<string>();
+            internal Assets(DungeonUiArt art,TextAsset labels,MonsterArtIndex index,HomeHeroArt glyphs){Art=art;this.labels=labels;Index=index;this.glyphs=glyphs;}
+            public Task<T> LoadAsync<T>(string address,BindingScope scope) where T:UnityEngine.Object
+            {
+                scope.Token.ThrowIfCancellationRequested();Requested.Add(address);
+                UnityEngine.Object value=address==DungeonUiArt.Address?Art:address=="dungeons/text"?labels:address==MonsterArtIndex.Address?Index:address==HomeHeroArt.Address?glyphs:throw new ArgumentException(address);
+                return Task.FromResult((T)value);
+            }
         }
         sealed class CatalogAssets : IAssetService
         {
@@ -141,17 +269,37 @@ namespace AstralOath.Client.Tests
         }
         sealed class Feed : HttpMessageHandler
         {
-            internal readonly List<string> Paths = new List<string>(), Bearers = new List<string>(); internal string Body;
-            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            internal readonly List<string> Paths=new List<string>(),Bearers=new List<string>();internal readonly List<int> AddNumbers=new List<int>();
+            internal string SaveBody;internal bool LoseNextAddResponse;internal int Count=5;int selected=1;
+            readonly JArray enemies;readonly Dictionary<int,JObject> squads=new Dictionary<int,JObject>();
+            internal Feed(JArray enemies){this.enemies=enemies;}
+            JObject List()
             {
-                token.ThrowIfCancellationRequested(); Paths.Add(request.Method + " " + request.RequestUri.PathAndQuery); Bearers.Add(request.Headers.Authorization?.ToString());
-                string json;
-                if (request.Method == HttpMethod.Put) { Body = await request.Content.ReadAsStringAsync(); json = "{\"selectedSquad\":2,\"squads\":[{\"number\":2,\"name\":\"队伍2\",\"heroInstanceIds\":[\"hero-a\",\"\",\"hero-c\",\"hero-d\"]}]}"; }
-                else if (request.RequestUri.AbsolutePath.EndsWith("gold_20", StringComparison.Ordinal)) json = "{\"revision\":7,\"stage\":{\"id\":\"gold_20\"},\"enemies\":[{\"slot\":1,\"definitionId\":\"preview.slime\",\"nameKey\":\"battle.preview.slime\",\"element\":\"Fire\",\"level\":20,\"rank\":\"Normal\",\"skillIds\":[\"preview.slime.s1\"]},{\"slot\":2,\"definitionId\":\"preview.slime\",\"nameKey\":\"battle.preview.slime\",\"element\":\"Dark\",\"level\":21,\"rank\":\"Boss\",\"skillIds\":[\"preview.slime.s1\"]}]}";
-                else json = "{\"revision\":7,\"rank\":23,\"energy\":77,\"naturalEnergyCap\":60,\"stages\":[{\"id\":\"gold_20\",\"typeId\":\"gold\",\"difficulty\":3,\"unlockRank\":20,\"energyCost\":8,\"accountExperience\":6500,\"unlocked\":true,\"battleAvailable\":true,\"equipmentAvailable\":true,\"fixedRewards\":[{\"id\":\"gold\",\"quantity\":48000}]}]}";
-                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) };
+                JObject Squad(int n)=>squads.TryGetValue(n,out var value)?(JObject)value.DeepClone():new JObject{["number"]=n,["name"]="队伍"+n,["heroInstanceIds"]=new JArray("","","","")};
+                return new JObject{["selectedSquad"]=selected,["maximumSquads"]=9,["squads"]=new JArray(Enumerable.Range(1,Count).Select(Squad))};
+            }
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();string path=request.RequestUri.AbsolutePath;
+                Paths.Add(request.Method+" "+request.RequestUri.PathAndQuery);Bearers.Add(request.Headers.Authorization?.ToString());string json;
+                if(path=="/api/dungeons/squads" && request.Method==HttpMethod.Post)
+                {
+                    int number=(int)JObject.Parse(await request.Content.ReadAsStringAsync())["number"];AddNumbers.Add(number);
+                    Assert.That(number,Is.InRange(1,Count+1));if(number==Count+1){Count=number;selected=number;}
+                    if(LoseNextAddResponse){LoseNextAddResponse=false;throw new IOException("Fixture response lost after server acceptance.");}
+                    json=List().ToString();
+                }
+                else if(path=="/api/dungeons/squads")json=List().ToString();
+                else if(path.StartsWith("/api/dungeons/squads/selected/",StringComparison.Ordinal))
+                {selected=int.Parse(path.Substring(path.LastIndexOf('/')+1));json=List().ToString();}
+                else if(request.Method==HttpMethod.Put)
+                {SaveBody=await request.Content.ReadAsStringAsync();var row=JObject.Parse(SaveBody);squads[(int)row["number"]]=row;json=List().ToString();}
+                else if(path.EndsWith("gold_20",StringComparison.Ordinal))json=new JObject{["revision"]=7,["stage"]=new JObject{["id"]="gold_20"},["enemies"]=enemies.DeepClone()}.ToString();
+                else json="{\"revision\":7,\"rank\":23,\"energy\":77,\"naturalEnergyCap\":60,\"stages\":[{\"id\":\"gold_20\",\"typeId\":\"gold\",\"difficulty\":3,\"unlockRank\":20,\"energyCost\":8,\"accountExperience\":6500,\"unlocked\":true,\"battleAvailable\":true,\"equipmentAvailable\":true,\"fixedRewards\":[{\"id\":\"gold\",\"quantity\":48000}]}]}";
+                return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(json)};
             }
         }
+
     }
 }
 #endif

@@ -13,7 +13,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterSizeTests
     {
-        const string FilterPath = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string FilterPath = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         GameObject container;
         FieldInfo fontField;
         MethodInfo builder;

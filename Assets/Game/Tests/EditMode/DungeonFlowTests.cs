@@ -20,6 +20,7 @@ namespace AstralOath.Client.Tests
     {
         GameObject root;
         BindingScope scope;
+        string[] displayedSlots;
         static readonly DungeonHeroDto[] Heroes =
         {
             new DungeonHeroDto { instanceId = "a", templateId = "c1001", name = "A", level = 10, stars = 3 },
@@ -32,11 +33,12 @@ namespace AstralOath.Client.Tests
             squads = new[] { new DungeonSquadDto { number = 1, name = "Squad1", heroInstanceIds = ids } } };
         DungeonUiServices Services() => new DungeonUiServices
         {
-            ReadPage = _ => Task.FromResult(new DungeonPageDto { revision = 1, rank = 10, stages = new[] { Stage } }),
+            ReadPage = _ => Task.FromResult(new DungeonPageDto { revision = 1, rank = 10, energy=100, stages = new[] { Stage } }),
             ReadHeroes = _ => Task.FromResult(Heroes), ReadSquads = _ => Task.FromResult(Squads("a", "", "", "")),
             ReadEnemies = (_, __) => Task.FromResult(Array.Empty<DungeonEnemyDto>()),
             SelectSquad = (_, __) => Task.FromResult(Squads("a", "", "", "")),
-            SaveSquad = (_, ids, __) => Task.FromResult(Squads(ids)), Start = (_, __, ___) => Task.CompletedTask
+            SaveSquad = (row, _) => Task.FromResult(Squads(row.heroInstanceIds)), AddSquad=_=>Task.FromResult(new DungeonSquadsDto{selectedSquad=2,squads=new[]{new DungeonSquadDto{number=1,name="Squad1",heroInstanceIds=new[]{"a","","",""}},new DungeonSquadDto{number=2,name="Squad2",heroInstanceIds=new string[4]}}}), Start = (_, __, ___) => Task.CompletedTask,
+            CreateFormationRendering=(_,__,___)=>Task.FromResult(new FormationRendering{ShowTeam=ids=>displayedSlots=(string[])ids.Clone()})
         };
         BindingMap Page(string name)
         {
@@ -48,6 +50,13 @@ namespace AstralOath.Client.Tests
         [TearDown] public void Close() { scope?.Dispose(); scope = null; if (root) Object.DestroyImmediate(root); }
         BindingMap Named(string name) => root.GetComponentsInChildren<BindingMap>(true).Single(map => map.name == name);
 
+        [UnityTest] public IEnumerator ReadyExposesTheActualArenaRenameAndAddControls()=>Run(TeamControls());
+        async Task TeamControls()
+        {
+            var map=Page("DungeonReady");await new DungeonReadyBinder(new DungeonReady(map),new Locale(),Services(),()=>Task.CompletedTask).OpenAsync(scope,Stage);var shared=map.Require<BindingMap>("formation");
+            Assert.That(shared.Require<GameButton>("rename").gameObject.activeSelf,Is.True,"The actual shared rename pen must be exposed, not replaced with static team text.");
+            Assert.That(shared.Require<GameButton>("addSquad").gameObject.activeSelf,Is.True,"The same persistent Add flow must be exposed in PvE.");
+        }
         [UnityTest] public IEnumerator MenuUses350msHintAndClosingRejectsTheLateRead() => Run(MenuHint());
         async Task MenuHint()
         {
@@ -77,54 +86,61 @@ namespace AstralOath.Client.Tests
         async Task ReturnToStage()
         {
             var map = Page("DungeonMenu"); var services = Services(); int reads = 0;
-            services.ReadPage = _ => { reads++; return Task.FromResult(new DungeonPageDto { revision = 1, rank = 10, stages = new[] { Stage } }); };
+            services.ReadPage = _ => { reads++; return Task.FromResult(new DungeonPageDto { revision = 1, rank = 10, energy=100, stages = new[] { Stage } }); };
             await new DungeonMenuBinder(new DungeonMenu(map), new Locale(), services, (_, __) => Task.CompletedTask, () => Task.CompletedTask).OpenAsync(scope, Stage);
             Assert.That(reads, Is.EqualTo(1));
             Assert.That(map.Require<GameObject>("stagePanel").GetComponent<CanvasGroup>().alpha, Is.EqualTo(1));
-            Assert.That(map.Require<GameText>("title").text, Is.EqualTo("dungeon.category.gold"));
+            Assert.That(map.Require<GameText>("title").text, Is.EqualTo("dungeon.title"));
+            Assert.That(map.Require<GameText>("categoryName").text,Is.EqualTo("dungeon.category.gold"));
             Assert.That(Named("Difficulty1").Require<GameButton>("button").interactable, Is.True);
             Assert.That(Named("Difficulty1").Require<GameObject>("selected").activeSelf, Is.True);
         }
         [UnityTest] public IEnumerator InFlightSaveImmediatelyBlocksStartAndUsesTheAcceptedFourSlots() => Run(SaveGate());
         async Task SaveGate()
         {
-            var map = Page("DungeonReady"); var services = Services(); var pending = new TaskCompletionSource<DungeonSquadsDto>();
-            int starts = 0; string[] sent = null;
-            services.SaveSquad = (_, ids, __) => { sent = ids; return pending.Task; };
-            services.Start = (_, ids, __) => { starts++; Assert.That(ids, Is.EqualTo(new[] { "a", "c", "", "" })); return Task.CompletedTask; };
-            await new DungeonReadyBinder(new DungeonReady(map), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, Stage);
-            map.Require<BindingMap>("seat1").Require<GameButton>("button").onClick.Invoke();
-            Named("Hero1").Require<GameButton>("button").onClick.Invoke();
-            Assert.That(sent, Is.EqualTo(new[] { "a", "c", "", "" }));
-            Assert.That(map.Require<GameButton>("start").interactable, Is.False);
-            map.Require<GameButton>("start").onClick.Invoke(); Assert.That(starts, Is.Zero);
-            pending.SetResult(Squads(sent)); await Task.Delay(30);
-            Assert.That(map.Require<GameButton>("start").interactable, Is.True);
-            map.Require<GameButton>("start").onClick.Invoke(); await Task.Delay(10); Assert.That(starts, Is.EqualTo(1));
+            var map=Page("DungeonReady");var services=Services();var pending=new TaskCompletionSource<DungeonSquadsDto>();
+            int starts=0;string[] sent=null;
+            services.SaveSquad=(row,_)=>{sent=row.heroInstanceIds;return pending.Task;};
+            services.Start=(_,ids,__)=>{starts++;Assert.That(ids,Is.EqualTo(new[]{"a","c","",""}));return Task.CompletedTask;};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
+            var shared=map.Require<BindingMap>("formation");map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            Focus(shared,"C");shared.Require<GameButton>("position1").onClick.Invoke();
+            Assert.That(sent,Is.EqualTo(new[]{"a","c","",""}));Assert.That(shared.Require<GameButton>("confirm").interactable,Is.False);
+            shared.Require<GameButton>("confirm").onClick.Invoke();Assert.That(starts,Is.Zero);
+            pending.SetResult(Squads(sent));await Task.Delay(30);
+            Assert.That(starts,Is.Zero,"A disabled click must not queue a later launch.");
+            Assert.That(shared.Require<GameButton>("confirm").interactable,Is.True);
+            shared.Require<GameButton>("confirm").onClick.Invoke();await Task.Delay(10);Assert.That(starts,Is.EqualTo(1));
         }
-        [UnityTest] public IEnumerator FailedSaveLeavesPreviousFormationAndDoesNotSubmitTheEditedHero() => Run(FailedSave());
+        [UnityTest] public IEnumerator FailedSaveKeepsRetryableDraftButCannotLaunchUntilItIsSaved() => Run(FailedSave());
         async Task FailedSave()
         {
-            var map = Page("DungeonReady"); var services = Services(); string[] submitted = null;
-            services.SaveSquad = (_, __, ___) => Task.FromException<DungeonSquadsDto>(new IOException("synthetic_failure"));
-            services.Start = (_, ids, __) => { submitted = ids; return Task.CompletedTask; };
-            await new DungeonReadyBinder(new DungeonReady(map), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, Stage);
-            map.Require<BindingMap>("seat1").Require<GameButton>("button").onClick.Invoke();
-            Named("Hero1").Require<GameButton>("button").onClick.Invoke(); await Task.Delay(10);
-            Assert.That(map.Require<GameText>("status").text, Is.EqualTo("dungeon.network"));
-            map.Require<GameButton>("start").onClick.Invoke(); await Task.Delay(10);
-            Assert.That(submitted, Is.EqualTo(new[] { "a", "", "", "" }));
+            var map=Page("DungeonReady");var services=Services();string[] submitted=null;bool fail=true;
+            services.SaveSquad=(row,_)=>fail?Task.FromException<DungeonSquadsDto>(new IOException("synthetic_failure")):Task.FromResult(Squads(row.heroInstanceIds));
+            services.Start=(_,ids,__)=>{submitted=ids;return Task.CompletedTask;};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
+            var shared=map.Require<BindingMap>("formation");map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            Focus(shared,"C");shared.Require<GameButton>("position1").onClick.Invoke();await Task.Delay(10);
+            Assert.That(shared.Require<GameText>("feedback").text,Is.EqualTo("tower.save_retry"));
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"a","c","",""}),"Retain the visible unsaved draft so retry has a concrete intent.");
+            shared.Require<GameButton>("confirm").onClick.Invoke();await Task.Delay(10);Assert.That(submitted,Is.Null);
+            fail=false;shared.Require<GameButton>("confirm").onClick.Invoke();await Task.Delay(10);
+            Assert.That(submitted,Is.EqualTo(new[]{"a","c","",""}));
         }
-        [UnityTest] public IEnumerator DuplicateTemplateNeverSavesAndPanelsCanToggleTwice() => Run(Duplicate());
+        [UnityTest] public IEnumerator AnotherTemplateCopyReplacesTheOriginalAndPanelsCanToggleTwice() => Run(Duplicate());
         async Task Duplicate()
         {
-            var map = Page("DungeonReady"); var services = Services(); int saves = 0;
-            services.SaveSquad = (_, ids, __) => { saves++; return Task.FromResult(Squads(ids)); };
-            await new DungeonReadyBinder(new DungeonReady(map), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, Stage);
-            for (int i = 0; i < 3; i++) map.Require<GameButton>("rosterToggle").onClick.Invoke();
-            map.Require<BindingMap>("seat1").Require<GameButton>("button").onClick.Invoke();
-            Named("Hero2").Require<GameButton>("button").onClick.Invoke();
-            Assert.That(saves, Is.Zero); Assert.That(map.Require<GameText>("status").text, Is.EqualTo("dungeon.duplicate"));
+            var map=Page("DungeonReady");var services=Services();int saves=0;
+            services.SaveSquad=(row,_)=>{saves++;return Task.FromResult(Squads(row.heroInstanceIds));};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
+            var shared=map.Require<BindingMap>("formation");
+            for(int i=0;i<3;i++)map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().alpha,Is.Zero);Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
+            Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();
+            Assert.That(saves,Is.EqualTo(1));Assert.That(displayedSlots,Is.EqualTo(new[]{"b","","",""}));
+            Assert.That(DungeonSelection.IsValid(displayedSlots,Heroes),Is.True);
+            map.Require<GameButton>("rosterToggle").onClick.Invoke();map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();Assert.That(saves,Is.EqualTo(2));Assert.That(displayedSlots,Is.EqualTo(new[]{"","","",""}),"Reopening the roster must retain the same add/remove binding.");
         }
         [UnityTest] public IEnumerator SelectingAnotherSquadUpdatesTheFormationAndOnlyItsOwnSelectionMaps() => Run(SwitchSquad());
         async Task SwitchSquad()
@@ -138,10 +154,11 @@ namespace AstralOath.Client.Tests
             services.ReadSquads = _ => Task.FromResult(saved);
             services.SelectSquad = (number, _) => { saved.selectedSquad = number; return Task.FromResult(saved); };
             await new DungeonReadyBinder(new DungeonReady(map), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, Stage);
-            Named("Squad2").Require<GameButton>("button").onClick.Invoke(); await Task.Delay(10);
-            Assert.That(map.Require<BindingMap>("seat0").Require<GameText>("name").text, Is.EqualTo("C"));
-            Assert.That(Named("Squad2").Require<GameObject>("selected").activeSelf, Is.True);
-            Assert.That(Named("Squad1").Require<GameObject>("selected").activeSelf, Is.False);
+            var shared=map.Require<BindingMap>("formation");var rows=shared.Require<ScrollRect>("squads").content;
+            rows.GetChild(1).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();await Task.Delay(10);
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"c","","",""}));
+            Assert.That(rows.GetChild(1).GetComponent<BindingMap>().Require<Image>("selection").enabled,Is.True);
+            Assert.That(rows.GetChild(0).GetComponent<BindingMap>().Require<Image>("selection").enabled,Is.False);
             LogAssert.NoUnexpectedReceived();
         }
         [UnityTest] public IEnumerator SuccessfulReadKeepsArtScopeAliveUntilThePageCloses() => Run(ArtLifetime());
@@ -166,6 +183,12 @@ namespace AstralOath.Client.Tests
             map.Require<GameButton>("confirm").onClick.Invoke(); map.Require<GameButton>("confirm").onClick.Invoke();
             Assert.That(confirms, Is.EqualTo(1)); Assert.That(receipt.items[0].quantity, Is.EqualTo(73));
             wait.SetResult(true);
+        }
+        static void Focus(BindingMap shared,string name)
+        {
+            var row=shared.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf)
+                .Select(t=>t.GetComponent<BindingMap>()).Single(r=>r.Require<GameText>("name").text==name);
+            row.Require<GameButton>("button").onClick.Invoke();
         }
         static IEnumerator Run(Task task)
         {

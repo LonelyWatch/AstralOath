@@ -1,0 +1,48 @@
+
+spirit_fire_skeff_sk3_lizard.sct
+size: 536,254
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 2, 2
+  size: 518, 133
+  orig: 518, 133
+  offset: 0, 0
+  index: -1
+head
+  rotate: false
+  xy: 2, 137
+  size: 170, 115
+  orig: 170, 115
+  offset: 0, 0
+  index: -1
+leg_left_1a
+  rotate: false
+  xy: 404, 137
+  size: 74, 95
+  orig: 74, 95
+  offset: 0, 0
+  index: -1
+leg_right_1a
+  rotate: false
+  xy: 480, 137
+  size: 54, 66
+  orig: 54, 66
+  offset: 0, 0
+  index: -1
+leg_right_2a
+  rotate: true
+  xy: 284, 137
+  size: 88, 118
+  orig: 88, 118
+  offset: 0, 0
+  index: -1
+leg_right_4a
+  rotate: true
+  xy: 174, 137
+  size: 113, 108
+  orig: 113, 108
+  offset: 0, 0
+  index: -1

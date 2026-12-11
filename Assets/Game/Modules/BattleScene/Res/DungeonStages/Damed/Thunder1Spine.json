@@ -1,0 +1,213 @@
+{
+  "skeleton": {
+    "hash": "+rdZYVktJsRpVY5SlxoVcbZMKKg",
+    "spine": "2.1.27",
+    "width": 573.3300170898438,
+    "height": 202.27000427246094
+  },
+  "bones": [
+    {
+      "name": "root",
+      "x": 321.6000061035156,
+      "y": -215.6199951171875
+    },
+    {
+      "name": "bone",
+      "parent": "root",
+      "x": 463.7699890136719,
+      "y": 648.2100219726562,
+      "scaleX": 1.2410000562667847,
+      "scaleY": 1.2410000562667847
+    }
+  ],
+  "slots": [
+    {
+      "name": "thunder",
+      "bone": "bone",
+      "color": "FF332EFF",
+      "attachment": "thunder",
+      "additive": true
+    },
+    {
+      "name": "thunder2",
+      "bone": "bone",
+      "color": "FF8A02FF",
+      "attachment": "thunder",
+      "additive": true
+    }
+  ],
+  "skins": {
+    "default": {
+      "thunder2": {
+        "thunder": {
+          "name": "thunder",
+          "path": "thunder",
+          "x": -9.180000305175781,
+          "y": -9.770000457763672,
+          "scaleX": 1.1230000257492065,
+          "scaleY": 1.1230000257492065,
+          "color": "FFFFFFFF",
+          "width": 411,
+          "height": 145
+        }
+      },
+      "thunder": {
+        "thunder": {
+          "name": "thunder",
+          "path": "thunder",
+          "x": -9.180000305175781,
+          "y": -9.770000457763672,
+          "scaleX": 1.1230000257492065,
+          "scaleY": 1.1230000257492065,
+          "color": "FFFFFFFF",
+          "width": 411,
+          "height": 145
+        }
+      }
+    }
+  },
+  "animations": {
+    "idle": {
+      "slots": {
+        "thunder": {
+          "color": [
+            {
+              "time": 0.0,
+              "color": "FF332E00",
+              "curve": "stepped"
+            },
+            {
+              "time": 0.6333000063896179,
+              "color": "FF332E00"
+            },
+            {
+              "time": 0.800000011920929,
+              "color": "FF332EFF"
+            },
+            {
+              "time": 1.2999999523162842,
+              "color": "FF332E6E"
+            },
+            {
+              "time": 3.0,
+              "color": "FF332E00"
+            },
+            {
+              "time": 3.0999999046325684,
+              "color": "FF332E7C"
+            },
+            {
+              "time": 3.3333001136779785,
+              "color": "FF332E00",
+              "curve": "stepped"
+            },
+            {
+              "time": 3.3666000366210938,
+              "color": "FF332E00"
+            },
+            {
+              "time": 3.5332999229431152,
+              "color": "FF332EC2"
+            },
+            {
+              "time": 3.933300018310547,
+              "color": "FF332E00",
+              "curve": "stepped"
+            },
+            {
+              "time": 6.400000095367432,
+              "color": "FF332E00"
+            },
+            {
+              "time": 6.533299922943115,
+              "color": "FF332E68"
+            },
+            {
+              "time": 6.866600036621094,
+              "color": "FF332E00"
+            },
+            {
+              "time": 7.099999904632568,
+              "color": "FF332ECE"
+            },
+            {
+              "time": 7.599999904632568,
+              "color": "FF332E00",
+              "curve": "stepped"
+            },
+            {
+              "time": 8.0,
+              "color": "FF332E00"
+            }
+          ]
+        },
+        "thunder2": {
+          "color": [
+            {
+              "time": 0.0,
+              "color": "FF7F0000"
+            },
+            {
+              "time": 0.733299970626831,
+              "color": "FF332E00"
+            },
+            {
+              "time": 0.866599977016449,
+              "color": "FF7C00A7"
+            },
+            {
+              "time": 1.399999976158142,
+              "color": "FF332E6E"
+            },
+            {
+              "time": 3.0666000843048096,
+              "color": "FF332E00"
+            },
+            {
+              "time": 3.166599988937378,
+              "color": "FF7B0462"
+            },
+            {
+              "time": 3.466599941253662,
+              "color": "FF332E00"
+            },
+            {
+              "time": 3.5999999046325684,
+              "color": "FF8D008F"
+            },
+            {
+              "time": 4.133299827575684,
+              "color": "FF332E00",
+              "curve": "stepped"
+            },
+            {
+              "time": 6.433300018310547,
+              "color": "FF332E00"
+            },
+            {
+              "time": 6.5665998458862305,
+              "color": "FF9B0053"
+            },
+            {
+              "time": 6.900000095367432,
+              "color": "FF332E00"
+            },
+            {
+              "time": 7.133299827575684,
+              "color": "FF630099"
+            },
+            {
+              "time": 7.633299827575684,
+              "color": "FF332E00",
+              "curve": "stepped"
+            },
+            {
+              "time": 8.0,
+              "color": "FF332E00"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

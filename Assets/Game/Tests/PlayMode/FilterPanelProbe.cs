@@ -21,7 +21,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterPanelProbe
     {
-        const string Source="Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string Source="Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         const string SourceGuid="35a816b11720e7641839f3379fefda41";
         const string SourceSha="7adc0ae75fa318469f4b13f85cdcb0ff5602b118d50260e2fc114e9a4b77d807";
         const string MetaSha="99fa2805a6758f781fdda88f32e8697648c139b159d4f2330b29698c4be67656";

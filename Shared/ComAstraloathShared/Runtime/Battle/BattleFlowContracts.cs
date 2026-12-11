@@ -24,7 +24,8 @@ namespace AstralOath.Shared.Battle
     {
         BattleStarted, TurnStarted, Action, Damage, Healing, ReadinessChanged,
         StatusApplied, StatusRemoved, CooldownChanged, SoulChanged, BarrierAbsorbed,
-        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent, HealthBalanced, FrenzyChanged
+        UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent, HealthBalanced, FrenzyChanged,
+        WaveStarted, UnitAdded
     }
     internal enum ArtifactCounter { Stack, Cooldown, DelayedTurn }
 
@@ -238,11 +239,52 @@ namespace AstralOath.Shared.Battle
         public BattleStatusSnapshot GetStatus(BattleStatusKind kind) => Statuses.FirstOrDefault(status => status.Kind == kind);
     }
 
+    public sealed class BattleWaveDefinition
+    {
+        public const int MaximumWaves = 10;
+        public BattleWaveDefinition(string id, IEnumerable<BattleUnit> enemies, bool isBoss)
+        {
+            Id = BattleUnitDefinition.RequireKey(id, nameof(id));
+            var units = enemies?.ToArray() ?? throw new ArgumentNullException(nameof(enemies));
+            if (units.Length < 1 || units.Length > BattleSlot.PositionsPerSide ||
+                units.Any(unit => unit == null || unit.Slot.Side != BattleSide.Enemy || !(unit.Definition is MonsterDefinition)) ||
+                units.Select(unit => unit.Slot).Distinct().Count() != units.Length ||
+                units.Select(unit => unit.InstanceId).Distinct(StringComparer.Ordinal).Count() != units.Length)
+                throw new ArgumentException("A wave requires one to four distinct enemy monsters.", nameof(enemies));
+            Enemies = Array.AsReadOnly(units.Select(Clone).ToArray()); IsBoss = isBoss;
+        }
+        public string Id { get; }
+        public IReadOnlyList<BattleUnit> Enemies { get; }
+        public bool IsBoss { get; }
+        private static BattleUnit Clone(BattleUnit unit)
+        {
+            var copy = BattleUnit.CreateMonster(unit.InstanceId, (MonsterDefinition)unit.Definition, unit.Slot,
+                unit.Level, unit.MonsterRank.Value, unit.Stats);
+            copy.ApplyDamage(copy.Stats.MaxHealth - unit.CurrentHealth);
+            return copy;
+        }
+    }
+
+    public sealed class BattleWaveSnapshot
+    {
+        public BattleWaveSnapshot(int index, int count, string id, bool isBoss)
+        {
+            if (count < 1 || count > BattleWaveDefinition.MaximumWaves || index < 1 || index > count)
+                throw new ArgumentOutOfRangeException(nameof(index));
+            Id = BattleUnitDefinition.RequireKey(id, nameof(id)); Index = index; Count = count; IsBoss = isBoss;
+        }
+        public int Index { get; }
+        public int Count { get; }
+        public string Id { get; }
+        public bool IsBoss { get; }
+    }
+
     public sealed class BattleSnapshot : IBattleSnapshot, IBattleResult
     {
         internal BattleSnapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int allySoul, int enemySoul,
-            BattleUnitSnapshot[] units, BattleFrenzySnapshot frenzy = null, BattleMode mode = BattleMode.Pve)
+            BattleUnitSnapshot[] units, BattleFrenzySnapshot frenzy = null, BattleMode mode = BattleMode.Pve,
+            BattleWaveSnapshot wave = null)
         {
             Mode = mode;
             BattleId = battleId;
@@ -256,6 +298,7 @@ namespace AstralOath.Shared.Battle
             EnemySoul = enemySoul;
             Units = Array.AsReadOnly(units);
             Frenzy = frenzy;
+            Wave = wave;
         }
         public string BattleId { get; }
         public uint RulesVersion { get; }
@@ -269,6 +312,7 @@ namespace AstralOath.Shared.Battle
         public int EnemySoul { get; }
         public IReadOnlyList<BattleUnitSnapshot> Units { get; }
         public BattleFrenzySnapshot Frenzy { get; }
+        public BattleWaveSnapshot Wave { get; }
         public BattleUnitSnapshot GetUnit(string instanceId) => Units.FirstOrDefault(unit => unit.InstanceId == instanceId);
         public int GetSoul(BattleSide side) => side == BattleSide.Ally ? AllySoul : EnemySoul;
     }
@@ -281,7 +325,8 @@ namespace AstralOath.Shared.Battle
             BattleStatusKind? statusKind = null, BattleStatusSnapshot status = null, BattleSide? side = null,
             BattleOutcome? outcome = null, BattleHitKind hitKind = BattleHitKind.None,
             BattleEffectRejection? effectRejection = null, bool useSoulBurn = false, int? remainingHealth = null,
-            int? maximumHealth = null, bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0)
+            int? maximumHealth = null, bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
+            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null)
         {
             Sequence = sequence; TurnNumber = turn; Kind = kind; SourceId = sourceId; TargetId = targetId;
             Amount = amount; SkillId = skillId; PresentationId = presentationId; Origin = origin;
@@ -289,6 +334,8 @@ namespace AstralOath.Shared.Battle
             EffectRejection = effectRejection; UseSoulBurn = useSoulBurn; RemainingHealth = remainingHealth; MaximumHealth = maximumHealth;
             ImmortalityPreventedLethalDamage = immortalityPreventedLethalDamage;
             CooldownReduction = cooldownReduction;
+            AddedUnit = addedUnit; Wave = wave;
+            WaveUnits = waveUnits == null ? null : Array.AsReadOnly(waveUnits.ToArray());
         }
         public ulong Sequence { get; }
         public int TurnNumber { get; }
@@ -310,6 +357,9 @@ namespace AstralOath.Shared.Battle
         public int CooldownReduction { get; }
         public int? RemainingHealth { get; }
         public int? MaximumHealth { get; }
+        public BattleUnitSnapshot AddedUnit { get; }
+        public BattleWaveSnapshot Wave { get; }
+        public IReadOnlyList<BattleUnitSnapshot> WaveUnits { get; }
     }
 
     public sealed class BattleCommandResult
@@ -368,13 +418,17 @@ namespace AstralOath.Shared.Battle
             string skillId = null, string presentationId = null, BattleActionOrigin origin = BattleActionOrigin.Primary,
             BattleStatusKind? status = null, int turns = 0, BattleSide side = default,
             BattleHitKind hitKind = default, BattleEffectRejection rejection = default, ulong statusInstanceId = 0,
-            bool immortalityPreventedLethalDamage = false, string statusSourceId = null)
+            bool immortalityPreventedLethalDamage = false, string statusSourceId = null,
+            MonsterDefinition spawnDefinition = null, int spawnLevel = 0, MonsterRank spawnRank = default, BattleStats spawnStats = null,
+            bool requiresDefeatedSlot = false)
         {
             Kind = kind; SourceId = source; TargetId = target; Amount = amount; SkillId = skillId;
             StatusSourceId = statusSourceId;
             PresentationId = presentationId; Origin = origin; Status = status; Turns = turns;
             Side = side; HitKind = hitKind; Rejection = rejection; StatusInstanceId = statusInstanceId;
             ImmortalityPreventedLethalDamage = immortalityPreventedLethalDamage;
+            SpawnDefinition = spawnDefinition; SpawnLevel = spawnLevel; SpawnRank = spawnRank; SpawnStats = spawnStats;
+            RequiresDefeatedSlot = requiresDefeatedSlot;
         }
         internal ArtifactCounter Counter => (ArtifactCounter)Turns;
         internal BattleFlowEventKind Kind { get; }
@@ -392,6 +446,20 @@ namespace AstralOath.Shared.Battle
         internal BattleHitKind HitKind { get; }
         internal BattleEffectRejection Rejection { get; }
         internal bool ImmortalityPreventedLethalDamage { get; }
+        internal MonsterDefinition SpawnDefinition { get; }
+        internal int SpawnLevel { get; }
+        internal MonsterRank SpawnRank { get; }
+        internal BattleStats SpawnStats { get; }
+        internal bool RequiresDefeatedSlot { get; }
+
+        public static BattleChange SpawnMonster(string sourceId, MonsterDefinition definition, int level,
+            MonsterRank rank, BattleStats stats, bool requiresDefeatedSlot = false)
+        {
+            if (definition == null || stats == null) throw new ArgumentNullException(nameof(definition));
+            if (level < 1 || !Enum.IsDefined(typeof(MonsterRank), rank)) throw new ArgumentOutOfRangeException(nameof(level));
+            return new BattleChange(BattleFlowEventKind.UnitAdded, sourceId, null, spawnDefinition: definition,
+                spawnLevel: level, spawnRank: rank, spawnStats: stats, requiresDefeatedSlot: requiresDefeatedSlot);
+        }
 
         internal static BattleChange PeriodicDamage(BattleStatusSnapshot status, string target, int amount,
             bool immortalityPreventedLethalDamage) =>
@@ -472,14 +540,13 @@ namespace AstralOath.Shared.Battle
             BattleStatusSnapshot[] statuses, int injury, int openingAttackBonus, bool isExtinct = false,
             bool lethalProtectionConsumed = false, BattleContribution contribution = default, BattleFrenzyStage frenzy = null)
         {
-            if (definition == null || definition.Id != "preview.slime" || definition.NameKey != "battle.preview.slime" ||
-                definition.InitialForm.Id != "preview" || definition.InitialForm.PresentationId != "slime" ||
-                definition.InitialForm.SkillIds.Count != 1 || definition.InitialForm.SkillIds[0] != BattlePreviewFactory.SlimeSkillId ||
-                definition.InitialForm.HiddenSkillIds.Count != 0)
-                throw new ArgumentException("Unsupported monster presentation identity.", nameof(definition));
+            // Definition/form ownership is validated by the selected monster catalog at the network
+            // boundary. This presentation bridge must preserve registered NPCs without turning them into heroes.
+            if (definition == null) throw new ArgumentNullException(nameof(definition));
             BattleUnitDefinition.RequireKey(instanceId, nameof(instanceId));
             _ = slot.GetIndex();
             if (level <= 0) throw new ArgumentOutOfRangeException(nameof(level));
+            if (rank.HasValue && !Enum.IsDefined(typeof(MonsterRank), rank.Value)) throw new ArgumentOutOfRangeException(nameof(rank));
             if (stats == null) throw new ArgumentNullException(nameof(stats));
             if (cooldowns == null) throw new ArgumentNullException(nameof(cooldowns));
             if (statuses == null) throw new ArgumentNullException(nameof(statuses));
@@ -522,9 +589,9 @@ namespace AstralOath.Shared.Battle
 
         public static BattleSnapshot Snapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units,
-            BattleFrenzySnapshot frenzy = null, BattleMode mode = BattleMode.Pve) =>
+            BattleFrenzySnapshot frenzy = null, BattleMode mode = BattleMode.Pve, BattleWaveSnapshot wave = null) =>
             new BattleSnapshot(battleId, rulesVersion, commandSequence, eventSequence, turn, currentActorId, outcome,
-                localSoul, opponentSoul, units.ToArray(), frenzy: frenzy, mode: mode);
+                localSoul, opponentSoul, units.ToArray(), frenzy: frenzy, mode: mode, wave: wave);
 
         public static BattleFrenzyStage FrenzyStage(int stage,int completedTurnThreshold,int attackBonusBp,
             int effectivenessBonusBp,int maximumHealthReductionBp,int healingReductionBp,int barrierReductionBp)
@@ -544,9 +611,10 @@ namespace AstralOath.Shared.Battle
             int amount, string skillId, string presentationId, BattleActionOrigin origin, BattleStatusKind? statusKind,
             BattleStatusSnapshot status, BattleSide? side, BattleOutcome? outcome, BattleHitKind hitKind,
             BattleEffectRejection? effectRejection, bool useSoulBurn, int? remainingHealth, int? maximumHealth,
-            bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0) =>
+            bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
+            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null) =>
             new BattleFlowEvent(sequence, turn, kind, sourceId, targetId, amount, skillId, presentationId,
                 origin, statusKind, status, side, outcome, hitKind, effectRejection, useSoulBurn, remainingHealth, maximumHealth,
-                immortalityPreventedLethalDamage, cooldownReduction);
+                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits);
     }
 }

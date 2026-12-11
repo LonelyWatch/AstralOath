@@ -1,0 +1,2245 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8e1d9a52a94c638b8cf1c689ac5eb0, type: 3}
+  m_Name: BattleMonsterAssets
+  m_EditorClassIdentifier: 
+  catalog: {fileID: 4900000, guid: 3a0e62aefe8251749bc2553f50f93d87, type: 3}
+  texts: {fileID: 4900000, guid: 64731be633215e569bad71564bdb6371, type: 3}
+  entries:
+  - id: spirit_d_b_mon1
+    nameKey: chrn_spirit_d_b_mon1
+    skin: default
+    role: assassin
+    model:
+      source: model/spirit_dark.scsp
+      document: {fileID: 4900000, guid: a1ce009a7b1f54e6b15dd30ce45fabe1, type: 3}
+      atlas: {fileID: 4900000, guid: 67a01c72017456708d2610c7d1bde35e, type: 3}
+      pageNames:
+      - spirit_dark.sct
+      pages:
+      - {fileID: 2800000, guid: b098b9ad495f53258da417150c404d56, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 2100000, guid: 38ec57063f3b2534cbfbef1a46074b4d, type: 2}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: portrait/m9185.scsp
+      document: {fileID: 4900000, guid: 78c6f0b0ceaf551a96f2d7569464d47e, type: 3}
+      atlas: {fileID: 4900000, guid: 5c5f405a8a0a55b09c6ee836f3d82d71, type: 3}
+      pageNames:
+      - m9185.sct
+      pages:
+      - {fileID: 2800000, guid: 95b98ea3dd8055bea5d441a0e2289450, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: ab8e33dff9b356d7a29af8a940302912, type: 3}
+    displayScale: 1.1
+    skills:
+    - id: sk_m9055_1_1
+      nameKey: sk_m9055_1_1_sknm
+      descriptionKey: sk_m9055_1_1_de
+      effectEvent: event:/skill/m_spirit_dark_skill_1
+      effectBank: characterlab/source/sound/sfx1.bank
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 5044c97cc2ef5366a20e73a79b4afcd5, type: 3}
+      icon: {fileID: 21300000, guid: 9fc7a270c7805c88bd77401ffb44c9dc, type: 3}
+    - id: sk_m9055_2_1
+      nameKey: sk_m9055_2_1_sknm
+      descriptionKey: sk_m9055_2_1_de
+      effectEvent: event:/skill/m_spirit_dark_skill_2
+      effectBank: characterlab/source/sound/sfx1.bank
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: b02d0b195f065f0e8dec6c26d789e65a, type: 3}
+      icon: {fileID: 21300000, guid: 3c4b4ebf507256409f9b4bc19b7ced8e, type: 3}
+    - id: sk_m9055_3
+      nameKey: sk_m9055_3_sknm
+      descriptionKey: sk_m9055_3_de
+      effectEvent: 
+      effectBank: 
+      slot: 3
+      cooldownTurns: 0
+      passive: 1
+      graph: {fileID: 0}
+      icon: {fileID: 21300000, guid: fbe2dd39d2fb5ce3a010bdcac95a3614, type: 3}
+    animationSounds: []
+    idleAnimations:
+    - idle
+    idleEffects:
+    - source: effect/spirit_dark_eff_idle.cfx
+      bone: eff_pos1
+      offset: {x: 0, y: 0}
+      scale: 0.8
+      sortingOrder: 0
+      loop: 1
+    - source: effect/spirit_dark_eff_idle.cfx
+      bone: eff_pos2
+      offset: {x: 0, y: 0}
+      scale: 1
+      sortingOrder: 0
+      loop: 1
+    - source: effect/spirit_dark_aura.cfx
+      bone: horse_neck
+      offset: {x: 50, y: -80}
+      scale: 0.6
+      sortingOrder: 30
+      loop: 1
+    - source: effect/spirit_dark_aura2.cfx
+      bone: horse_head
+      offset: {x: 12, y: -45}
+      scale: 0.4
+      sortingOrder: 30
+      loop: 1
+  - id: skeleton_d_n_mon1
+    nameKey: chrn_skeleton_d_n_mon1
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_dark.scsp
+      document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+      atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+      pageNames:
+      - skeleton_dark.sct
+      pages:
+      - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_dark.scsp
+      document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+      atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+      pageNames:
+      - skeleton_dark.sct
+      pages:
+      - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 40fece33cb60582cb54b2c5ff6fdad7c, type: 3}
+    displayScale: 0.85
+    skills:
+    - id: ms_skel_d_daily_1
+      nameKey: ms_skel_d_daily_1_sknm
+      descriptionKey: ms_skel_d_daily_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 5036264df36650328e190bd6280044f8, type: 3}
+      icon: {fileID: 21300000, guid: 05c549728ffd5974925a61c5dba6ea75, type: 3}
+    - id: ms_skel_d_daily_2
+      nameKey: ms_skel_d_daily_2_sknm
+      descriptionKey: ms_skel_d_daily_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: f560599e479159c081c452e1f4de01ec, type: 3}
+      icon: {fileID: 21300000, guid: 4b8ceeab1d0056b4a95e9a4a69a681bb, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_dark/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_dark/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_dark/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_dark/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_dark/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_dark/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_dark/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_dark/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_dark/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_dark/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_dark/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_dark/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_d_c_mon
+    nameKey: chrn_skeleton_d_c_mon
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_dark.scsp
+      document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+      atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+      pageNames:
+      - skeleton_dark.sct
+      pages:
+      - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_dark.scsp
+      document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+      atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+      pageNames:
+      - skeleton_dark.sct
+      pages:
+      - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 40fece33cb60582cb54b2c5ff6fdad7c, type: 3}
+    displayScale: 0.85
+    skills:
+    - id: ms_skel_d_daily_1
+      nameKey: ms_skel_d_daily_1_sknm
+      descriptionKey: ms_skel_d_daily_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 5036264df36650328e190bd6280044f8, type: 3}
+      icon: {fileID: 21300000, guid: 05c549728ffd5974925a61c5dba6ea75, type: 3}
+    - id: ms_skel_d_daily_2
+      nameKey: ms_skel_d_daily_2_sknm
+      descriptionKey: ms_skel_d_daily_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: f560599e479159c081c452e1f4de01ec, type: 3}
+      icon: {fileID: 21300000, guid: 4b8ceeab1d0056b4a95e9a4a69a681bb, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_dark/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_dark/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_dark/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_dark/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_dark/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_dark/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_dark/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_dark/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_dark/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_dark/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_dark/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_dark/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_d_c
+    nameKey: chrn_skeleton_d_c
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_dark.scsp
+      document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+      atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+      pageNames:
+      - skeleton_dark.sct
+      pages:
+      - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_dark.scsp
+      document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+      atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+      pageNames:
+      - skeleton_dark.sct
+      pages:
+      - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 40fece33cb60582cb54b2c5ff6fdad7c, type: 3}
+    displayScale: 0.85
+    skills:
+    - id: ms_skel_d_1
+      nameKey: ms_skel_d_1_sknm
+      descriptionKey: ms_skel_d_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 5036264df36650328e190bd6280044f8, type: 3}
+      icon: {fileID: 21300000, guid: 05c549728ffd5974925a61c5dba6ea75, type: 3}
+    - id: ms_skel_d_2
+      nameKey: ms_skel_d_2_sknm
+      descriptionKey: ms_skel_d_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: f560599e479159c081c452e1f4de01ec, type: 3}
+      icon: {fileID: 21300000, guid: 4b8ceeab1d0056b4a95e9a4a69a681bb, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_dark/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_dark/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_dark/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_dark/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_dark/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_dark/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_dark/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_dark/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_dark/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_dark/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_dark/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_dark/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: undeadcd_d_n_mon1
+    nameKey: chrn_undeadcd_d_n_mon1
+    skin: dark
+    role: mage
+    model:
+      source: model/undead_candle.scsp
+      document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+      atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+      pageNames:
+      - undead_candle.sct
+      pages:
+      - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/undead_candle.scsp
+      document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+      atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+      pageNames:
+      - undead_candle.sct
+      pages:
+      - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: e1254d5a89785dbc89e337da147bf874, type: 3}
+    displayScale: 1
+    skills:
+    - id: ms_undead_c_d_daily_1
+      nameKey: ms_undead_c_d_daily_1_sknm
+      descriptionKey: ms_undead_c_d_daily_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: b08c3230f94658ae98dd9fe00f305d3f, type: 3}
+      icon: {fileID: 21300000, guid: 413570dbfa2e5b509cc0b65c2ded48d4, type: 3}
+    - id: ms_undead_c_d_daily_2
+      nameKey: ms_undead_c_d_daily_2_sknm
+      descriptionKey: ms_undead_c_d_daily_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: 0a32c55549cf5c8db02cc646609550b5, type: 3}
+      icon: {fileID: 21300000, guid: 321edbc136ef5a23ad94eb72bb9efcda, type: 3}
+    - id: ms_undead_c_d_daily_3
+      nameKey: ms_undead_c_d_daily_3_sknm
+      descriptionKey: ms_undead_c_d_daily_3_de
+      effectEvent: 
+      effectBank: 
+      slot: 3
+      cooldownTurns: 4
+      passive: 0
+      graph: {fileID: 4900000, guid: d25107d71c705e9ea9cc30243b31c311, type: 3}
+      icon: {fileID: 21300000, guid: ad90243d396e5d36981371bc103a8f13, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/undead_candle/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/undead_candle/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/undead_candle/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/undead_candle/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/undead_candle/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/undead_candle/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/undead_candle/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/undead_candle/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/undead_candle/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/undead_candle/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_f_e
+    nameKey: chrn_skeleton_f_e
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_fire.scsp
+      document: {fileID: 4900000, guid: 9e69ca28bd4e5946bd5007db91e6d83f, type: 3}
+      atlas: {fileID: 4900000, guid: a3a8f20a7d675e98a6e7c6dffcc71d55, type: 3}
+      pageNames:
+      - skeleton_fire.sct
+      pages:
+      - {fileID: 2800000, guid: 5719b47490f059f99b13c020cf605b91, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_fire.scsp
+      document: {fileID: 4900000, guid: 9e69ca28bd4e5946bd5007db91e6d83f, type: 3}
+      atlas: {fileID: 4900000, guid: a3a8f20a7d675e98a6e7c6dffcc71d55, type: 3}
+      pageNames:
+      - skeleton_fire.sct
+      pages:
+      - {fileID: 2800000, guid: 5719b47490f059f99b13c020cf605b91, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 8578aede3fec5ff6a3f6580167ef464e, type: 3}
+    displayScale: 1.1
+    skills:
+    - id: ms_skel_f_1
+      nameKey: ms_skel_f_1_sknm
+      descriptionKey: ms_skel_f_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 4c308934b9905f408b1e9497ea779d5a, type: 3}
+      icon: {fileID: 21300000, guid: 807f1494271c556194fb8596bda96ce6, type: 3}
+    - id: ms_skel_f_2
+      nameKey: ms_skel_f_2_sknm
+      descriptionKey: ms_skel_f_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 2
+      passive: 0
+      graph: {fileID: 4900000, guid: f560162ebac8573890bf9cd19757f9e0, type: 3}
+      icon: {fileID: 21300000, guid: 2a0b9e5befe954dcb47f218b01dc5c3a, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_fire/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_fire/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_fire/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_fire/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_fire/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_fire/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_fire/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_fire/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_fire/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_fire/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_fire/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_fire/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_i_e
+    nameKey: chrn_skeleton_i_e
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_ice.scsp
+      document: {fileID: 4900000, guid: 9f637552130c533db819f7479ac9a7eb, type: 3}
+      atlas: {fileID: 4900000, guid: 9e2d4a1ec6ab5089a0596a26d7322a78, type: 3}
+      pageNames:
+      - skeleton_ice.sct
+      pages:
+      - {fileID: 2800000, guid: 62c1108dc96c59f080aef1c2a07c2452, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_ice.scsp
+      document: {fileID: 4900000, guid: 9f637552130c533db819f7479ac9a7eb, type: 3}
+      atlas: {fileID: 4900000, guid: 9e2d4a1ec6ab5089a0596a26d7322a78, type: 3}
+      pageNames:
+      - skeleton_ice.sct
+      pages:
+      - {fileID: 2800000, guid: 62c1108dc96c59f080aef1c2a07c2452, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 21566c41618e5bbe958b1fc1c341e046, type: 3}
+    displayScale: 1.1
+    skills:
+    - id: ms_skel_i_1
+      nameKey: ms_skel_i_1_sknm
+      descriptionKey: ms_skel_i_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: e121cf4fb47d566bb83d76e2762ac553, type: 3}
+      icon: {fileID: 21300000, guid: 9244d41ef8e0538e87852489ac27cc93, type: 3}
+    - id: ms_skel_i_2
+      nameKey: ms_skel_i_2_sknm
+      descriptionKey: ms_skel_i_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 2
+      passive: 0
+      graph: {fileID: 4900000, guid: 424d25d2b25e523a9bcf6d5a66230ba6, type: 3}
+      icon: {fileID: 21300000, guid: 720ba21b96655824be062808d46f29bd, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_ice/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_ice/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_ice/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_ice/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_ice/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_ice/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_ice/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_ice/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_ice/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_ice/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_ice/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_ice/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_i_c
+    nameKey: chrn_skeleton_i_c
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_ice.scsp
+      document: {fileID: 4900000, guid: 9f637552130c533db819f7479ac9a7eb, type: 3}
+      atlas: {fileID: 4900000, guid: 9e2d4a1ec6ab5089a0596a26d7322a78, type: 3}
+      pageNames:
+      - skeleton_ice.sct
+      pages:
+      - {fileID: 2800000, guid: 62c1108dc96c59f080aef1c2a07c2452, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_ice.scsp
+      document: {fileID: 4900000, guid: 9f637552130c533db819f7479ac9a7eb, type: 3}
+      atlas: {fileID: 4900000, guid: 9e2d4a1ec6ab5089a0596a26d7322a78, type: 3}
+      pageNames:
+      - skeleton_ice.sct
+      pages:
+      - {fileID: 2800000, guid: 62c1108dc96c59f080aef1c2a07c2452, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 21566c41618e5bbe958b1fc1c341e046, type: 3}
+    displayScale: 0.85
+    skills:
+    - id: ms_skel_i_1
+      nameKey: ms_skel_i_1_sknm
+      descriptionKey: ms_skel_i_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: e121cf4fb47d566bb83d76e2762ac553, type: 3}
+      icon: {fileID: 21300000, guid: 9244d41ef8e0538e87852489ac27cc93, type: 3}
+    - id: ms_skel_i_2
+      nameKey: ms_skel_i_2_sknm
+      descriptionKey: ms_skel_i_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 2
+      passive: 0
+      graph: {fileID: 4900000, guid: 424d25d2b25e523a9bcf6d5a66230ba6, type: 3}
+      icon: {fileID: 21300000, guid: 720ba21b96655824be062808d46f29bd, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_ice/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_ice/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_ice/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_ice/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_ice/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_ice/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_ice/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_ice/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_ice/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_ice/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_ice/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_ice/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_w_n
+    nameKey: chrn_skeleton_w_n
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_wind.scsp
+      document: {fileID: 4900000, guid: 983900d086a15231883fc7e23144aa85, type: 3}
+      atlas: {fileID: 4900000, guid: 4487ea5c1a8551148f11dbddc7cb87bc, type: 3}
+      pageNames:
+      - skeleton_wind.sct
+      pages:
+      - {fileID: 2800000, guid: 1f3a9579382a50b398213fc37ab816a6, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_wind.scsp
+      document: {fileID: 4900000, guid: 983900d086a15231883fc7e23144aa85, type: 3}
+      atlas: {fileID: 4900000, guid: 4487ea5c1a8551148f11dbddc7cb87bc, type: 3}
+      pageNames:
+      - skeleton_wind.sct
+      pages:
+      - {fileID: 2800000, guid: 1f3a9579382a50b398213fc37ab816a6, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: bf21627155305deea3cdfbe9a35c2df0, type: 3}
+    displayScale: 0.85
+    skills:
+    - id: ms_skel_w_1
+      nameKey: ms_skel_w_1_sknm
+      descriptionKey: ms_skel_w_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 1651fadafd975e6ea4075bdef88c866a, type: 3}
+      icon: {fileID: 21300000, guid: 0a87ecfd34285b61a536e3bc829c57e1, type: 3}
+    - id: ms_skel_w_2
+      nameKey: ms_skel_w_2_sknm
+      descriptionKey: ms_skel_w_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 2
+      passive: 0
+      graph: {fileID: 4900000, guid: cc4830b7ca5851418b3dae1c326edcd7, type: 3}
+      icon: {fileID: 21300000, guid: 76e677ecb04455caa8255eb86b0cc339, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_wind/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_wind/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_wind/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_wind/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_wind/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_wind/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_wind/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_wind/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_wind/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_wind/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_wind/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_wind/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: skeleton_w_c
+    nameKey: chrn_skeleton_w_c
+    skin: default
+    role: warrior
+    model:
+      source: model/skeleton_wind.scsp
+      document: {fileID: 4900000, guid: 983900d086a15231883fc7e23144aa85, type: 3}
+      atlas: {fileID: 4900000, guid: 4487ea5c1a8551148f11dbddc7cb87bc, type: 3}
+      pageNames:
+      - skeleton_wind.sct
+      pages:
+      - {fileID: 2800000, guid: 1f3a9579382a50b398213fc37ab816a6, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/skeleton_wind.scsp
+      document: {fileID: 4900000, guid: 983900d086a15231883fc7e23144aa85, type: 3}
+      atlas: {fileID: 4900000, guid: 4487ea5c1a8551148f11dbddc7cb87bc, type: 3}
+      pageNames:
+      - skeleton_wind.sct
+      pages:
+      - {fileID: 2800000, guid: 1f3a9579382a50b398213fc37ab816a6, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: bf21627155305deea3cdfbe9a35c2df0, type: 3}
+    displayScale: 0.85
+    skills:
+    - id: ms_skel_w_1
+      nameKey: ms_skel_w_1_sknm
+      descriptionKey: ms_skel_w_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: 1651fadafd975e6ea4075bdef88c866a, type: 3}
+      icon: {fileID: 21300000, guid: 0a87ecfd34285b61a536e3bc829c57e1, type: 3}
+    - id: ms_skel_w_2
+      nameKey: ms_skel_w_2_sknm
+      descriptionKey: ms_skel_w_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 2
+      passive: 0
+      graph: {fileID: 4900000, guid: cc4830b7ca5851418b3dae1c326edcd7, type: 3}
+      icon: {fileID: 21300000, guid: 76e677ecb04455caa8255eb86b0cc339, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/skeleton_wind/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/skeleton_wind/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/skeleton_wind/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/skeleton_wind/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down
+      eventPath: event:/model/skeleton_wind/ani/knock_down
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: knock_down_spd
+      eventPath: event:/model/skeleton_wind/ani/knock_down_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/skeleton_wind/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/skeleton_wind/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/skeleton_wind/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/skeleton_wind/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/skeleton_wind/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/skeleton_wind/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: undeadcd_i_e
+    nameKey: chrn_undeadcd_i_e
+    skin: ice
+    role: mage
+    model:
+      source: model/undead_candle.scsp
+      document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+      atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+      pageNames:
+      - undead_candle.sct
+      pages:
+      - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/undead_candle.scsp
+      document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+      atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+      pageNames:
+      - undead_candle.sct
+      pages:
+      - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: 5849c9d2e6905a9b846c16d0f6ee6a7e, type: 3}
+    displayScale: 1.15
+    skills:
+    - id: ms_undead_c_i_1
+      nameKey: ms_undead_c_i_1_sknm
+      descriptionKey: ms_undead_c_i_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: b08c3230f94658ae98dd9fe00f305d3f, type: 3}
+      icon: {fileID: 21300000, guid: d34e027842ca55719ac7d29af6ee5f45, type: 3}
+    - id: ms_undead_c_i_2
+      nameKey: ms_undead_c_i_2_sknm
+      descriptionKey: ms_undead_c_i_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: 0a32c55549cf5c8db02cc646609550b5, type: 3}
+      icon: {fileID: 21300000, guid: 26ad3ab99bad58b4850f9479e9068041, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/undead_candle/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/undead_candle/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/undead_candle/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/undead_candle/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/undead_candle/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/undead_candle/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/undead_candle/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/undead_candle/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/undead_candle/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/undead_candle/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  - id: undeadcd_w_n
+    nameKey: chrn_undeadcd_w_n
+    skin: wind
+    role: mage
+    model:
+      source: model/undead_candle.scsp
+      document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+      atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+      pageNames:
+      - undead_candle.sct
+      pages:
+      - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    portrait:
+      source: model/undead_candle.scsp
+      document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+      atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+      pageNames:
+      - undead_candle.sct
+      pages:
+      - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    face: {fileID: 21300000, guid: ab1be208f13251e0b1e07bd23db349c7, type: 3}
+    displayScale: 1
+    skills:
+    - id: ms_undead_c_w_1
+      nameKey: ms_undead_c_w_1_sknm
+      descriptionKey: ms_undead_c_w_1_de
+      effectEvent: 
+      effectBank: 
+      slot: 1
+      cooldownTurns: 0
+      passive: 0
+      graph: {fileID: 4900000, guid: b08c3230f94658ae98dd9fe00f305d3f, type: 3}
+      icon: {fileID: 21300000, guid: 03b06d3649c85e408775b1bbf51d74f6, type: 3}
+    - id: ms_undead_c_w_2
+      nameKey: ms_undead_c_w_2_sknm
+      descriptionKey: ms_undead_c_w_2_de
+      effectEvent: 
+      effectBank: 
+      slot: 2
+      cooldownTurns: 3
+      passive: 0
+      graph: {fileID: 4900000, guid: 0a32c55549cf5c8db02cc646609550b5, type: 3}
+      icon: {fileID: 21300000, guid: 81e00c31e54a5c378759a31b921f2ebf, type: 3}
+    animationSounds:
+    - animation: jump_back
+      eventPath: event:/model/undead_candle/ani/jump_back
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_back_spd
+      eventPath: event:/model/undead_candle/ani/jump_back_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward
+      eventPath: event:/model/undead_candle/ani/jump_forward
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: jump_forward_spd
+      eventPath: event:/model/undead_candle/ani/jump_forward_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1
+      eventPath: event:/model/undead_candle/ani/skill1
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill1_spd
+      eventPath: event:/model/undead_candle/ani/skill1_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2
+      eventPath: event:/model/undead_candle/ani/skill2
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill2_spd
+      eventPath: event:/model/undead_candle/ani/skill2_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3
+      eventPath: event:/model/undead_candle/ani/skill3
+      bankAddress: characterlab/source/sound/sfx1.bank
+    - animation: skill3_spd
+      eventPath: event:/model/undead_candle/ani/skill3_spd
+      bankAddress: characterlab/source/sound/sfx1.bank
+    idleAnimations: []
+    idleEffects: []
+  graphs:
+  - {fileID: 4900000, guid: 5044c97cc2ef5366a20e73a79b4afcd5, type: 3}
+  - {fileID: 4900000, guid: b02d0b195f065f0e8dec6c26d789e65a, type: 3}
+  - {fileID: 4900000, guid: 5036264df36650328e190bd6280044f8, type: 3}
+  - {fileID: 4900000, guid: f560599e479159c081c452e1f4de01ec, type: 3}
+  - {fileID: 4900000, guid: b08c3230f94658ae98dd9fe00f305d3f, type: 3}
+  - {fileID: 4900000, guid: 0a32c55549cf5c8db02cc646609550b5, type: 3}
+  - {fileID: 4900000, guid: d25107d71c705e9ea9cc30243b31c311, type: 3}
+  - {fileID: 4900000, guid: 4c308934b9905f408b1e9497ea779d5a, type: 3}
+  - {fileID: 4900000, guid: f560162ebac8573890bf9cd19757f9e0, type: 3}
+  - {fileID: 4900000, guid: e121cf4fb47d566bb83d76e2762ac553, type: 3}
+  - {fileID: 4900000, guid: 424d25d2b25e523a9bcf6d5a66230ba6, type: 3}
+  - {fileID: 4900000, guid: 1651fadafd975e6ea4075bdef88c866a, type: 3}
+  - {fileID: 4900000, guid: cc4830b7ca5851418b3dae1c326edcd7, type: 3}
+  assets:
+  - source: buff/stic_att_dn.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 409cbefbc9155fe5838fd0de0c89c564, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: buff/stic_blind.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: bacfcec134c45239beea41bde4af676c, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: buff/stic_death_0_keep.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: a8eada5750bc53c4a4a779d72446c9e1, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: buff/stic_def_dn.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 742904e6f00a5e11aeffeba18ad4ee24, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: buff/stic_fear.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 4a6a5ef44b7e5a2ca062f0d7dab43e13, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: buff/stic_speed_dn.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ecf5312583e9539382cb6f09937b92ab, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: buff/stic_stun.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: fbf9ee864dc85f4dbba9602808cd1266, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_dark_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 00b5962147ea5a59aa7c6bdcf11da262, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/spirit_dark_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 59b909d4902d5cc7978ac7562314c519, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/undead_candle_sk1_cm.scsp
+    document: {fileID: 4900000, guid: 912800189b3d5a788cc9f759b53072d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/undead_candle_sk3_cm.scsp
+    document: {fileID: 4900000, guid: fa704aaf2cae59ce8c970639834a2166, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/clarisa_sk1eff.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: eac2f962d1c90dd418958206ce7700bc, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dunkel_smoke_mid.particle
+    document: {fileID: 4900000, guid: 7605af7dcc008d14e943af02909aabdc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dust_circling.cfx
+    document: {fileID: 4900000, guid: bdf2b42964ab522bb9f49024d8e44712, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/dust_cla_1_b.scsp
+    document: {fileID: 4900000, guid: ecf5dd14101eb694194e44d9d2acd8e4, type: 3}
+    atlas: {fileID: 4900000, guid: 4566753213937864ab0cb871f2389fda, type: 3}
+    pageNames:
+    - clarisa_sk1eff.sct
+    pages:
+    - {fileID: 2800000, guid: eac2f962d1c90dd418958206ce7700bc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/dust_cla_1_f.scsp
+    document: {fileID: 4900000, guid: 0a38688ddd3c21f41b896565caf54482, type: 3}
+    atlas: {fileID: 4900000, guid: 1911cfb954b4189498ca8cd50a07802f, type: 3}
+    pageNames:
+    - clarisa_sk1eff.sct
+    pages:
+    - {fileID: 2800000, guid: eac2f962d1c90dd418958206ce7700bc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_dark_01.cfx
+    document: {fileID: 4900000, guid: 50c5ec11a0e9565c87789eaace577bbe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_dark_01.scsp
+    document: {fileID: 4900000, guid: 09e6ad6794fa5f18b9359ea5078461ea, type: 3}
+    atlas: {fileID: 4900000, guid: 7aeebee861ac595daa904ba54e542451, type: 3}
+    pageNames:
+    - eff_magic_dark_01.sct
+    pages:
+    - {fileID: 2800000, guid: d128db2341d353bdbb0ebba73457ad19, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_dark_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d128db2341d353bdbb0ebba73457ad19, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_dark_01_bot.scsp
+    document: {fileID: 4900000, guid: 4faf417de5ee52beb8096d2938a805e4, type: 3}
+    atlas: {fileID: 4900000, guid: 7fb5ee7e831955dd85f330d799514f58, type: 3}
+    pageNames:
+    - eff_magic_dark_01.sct
+    pages:
+    - {fileID: 2800000, guid: d128db2341d353bdbb0ebba73457ad19, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_magic_dark_01_pati1.particle
+    document: {fileID: 4900000, guid: aa9e360a95a152ec882e7154f87e4815, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_dark_01_pati2.particle
+    document: {fileID: 4900000, guid: e7f5a675aea55db3b2126d594e1b687b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_dark_01_pati3.particle
+    document: {fileID: 4900000, guid: 843d3c3f13565001814aa56b3dae025f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_magic_dark_01_pati4.particle
+    document: {fileID: 4900000, guid: 4e4d1cf2c55a7784586096dabe1a882a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_aura.cfx
+    document: {fileID: 4900000, guid: dbea0b2845145a099aa2400ca401d413, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_aura.particle
+    document: {fileID: 4900000, guid: a9902dd627d451a397127504caf552cb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_aura2.cfx
+    document: {fileID: 4900000, guid: 89d7dbe6cded591aa9509ebd767611a6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_aura2.particle
+    document: {fileID: 4900000, guid: 14a5eb120b3d59e69814d4e5541ea4d0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_eff_idle.cfx
+    document: {fileID: 4900000, guid: f53518be8f785fb7939429f629ad5b02, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_eff_idle.scsp
+    document: {fileID: 4900000, guid: 1c86a1f24bae5fe1a6f78df5c2403ac0, type: 3}
+    atlas: {fileID: 4900000, guid: 16fd88c04ae75ddf96dfe494636a6ec1, type: 3}
+    pageNames:
+    - spirit_dark_eff_idle.sct
+    pages:
+    - {fileID: 2800000, guid: 7c598953269b5a95b87e8e5bf3fe1fe0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_dark_eff_idle.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 7c598953269b5a95b87e8e5bf3fe1fe0, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_eff_sk1_hit.cfx
+    document: {fileID: 4900000, guid: 5987a1453c8a5214bd38246f8737f353, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_eff_sk1_hit.scsp
+    document: {fileID: 4900000, guid: 3d487e850aa85bbf99c97a49aaa44db3, type: 3}
+    atlas: {fileID: 4900000, guid: 0ba444729ce559068161cfae2931dfd3, type: 3}
+    pageNames:
+    - spirit_dark_eff_sk1_hit.sct
+    pages:
+    - {fileID: 2800000, guid: f107ac08c70757b48b9d3742414236ea, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_dark_eff_sk1_hit.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f107ac08c70757b48b9d3742414236ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_eff_sk1_self.cfx
+    document: {fileID: 4900000, guid: 69c07db5c4ab55c491200df055c83b3e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_eff_sk1_self.scsp
+    document: {fileID: 4900000, guid: e1826ab1eb0c58fc84d2a69327109908, type: 3}
+    atlas: {fileID: 4900000, guid: f385377706625ff7930a789529e5c8f1, type: 3}
+    pageNames:
+    - spirit_dark_eff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 804c97112144514ea2423c76bd15d367, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/spirit_dark_eff_sk1_self.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 804c97112144514ea2423c76bd15d367, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_pat.particle
+    document: {fileID: 4900000, guid: b20bd182473a54ddaaebf0208acd8b94, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/spirit_dark_pat2.particle
+    document: {fileID: 4900000, guid: 6d5926a0b83c5ee18c08bec9107eb461, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/undead_candle.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 0e2ce060a8c55108b4dc1c36b771468b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/undead_candle_eff.scsp
+    document: {fileID: 4900000, guid: 02053b0ce02f57a6b99d394bb55dcca6, type: 3}
+    atlas: {fileID: 4900000, guid: 4dc7773162325b938889ff6cb13e45ef, type: 3}
+    pageNames:
+    - undead_candle.sct
+    pages:
+    - {fileID: 2800000, guid: 0e2ce060a8c55108b4dc1c36b771468b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/undead_candle_idle.cfx
+    document: {fileID: 4900000, guid: 3456bd0c85165846897861b7ac92a405, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/undead_candle_skill_01.cfx
+    document: {fileID: 4900000, guid: 043e0cf525215c96a88aef27bbd292fe, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/undead_candle_skill_02.cfx
+    document: {fileID: 4900000, guid: b6647248c47b5ed885795b9f561e2d7b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/undead_candle_skill_03_self.cfx
+    document: {fileID: 4900000, guid: 0ad26563d7675b3e9e767ed1d890936d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/undead_candle_skill_03_target.cfx
+    document: {fileID: 4900000, guid: 2dc50d3ef98e52679bbe3531e84c2108, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0131_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 8578aede3fec5ff6a3f6580167ef464e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0132_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 21566c41618e5bbe958b1fc1c341e046, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0133_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: bf21627155305deea3cdfbe9a35c2df0, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0135_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 40fece33cb60582cb54b2c5ff6fdad7c, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0282_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5849c9d2e6905a9b846c16d0f6ee6a7e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0283_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ab1be208f13251e0b1e07bd23db349c7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m0285_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e1254d5a89785dbc89e337da147bf874, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: face/m9185_s.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ab8e33dff9b356d7a29af8a940302912, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/skeleton_dark.scsp
+    document: {fileID: 4900000, guid: aa9ecc9432c55a4faa14f71e12b4af44, type: 3}
+    atlas: {fileID: 4900000, guid: aa8c31bd77aa51418b82b5257debc83a, type: 3}
+    pageNames:
+    - skeleton_dark.sct
+    pages:
+    - {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/skeleton_dark.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 35544fe897e65095a266a73f0d6e8259, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/skeleton_fire.scsp
+    document: {fileID: 4900000, guid: 9e69ca28bd4e5946bd5007db91e6d83f, type: 3}
+    atlas: {fileID: 4900000, guid: a3a8f20a7d675e98a6e7c6dffcc71d55, type: 3}
+    pageNames:
+    - skeleton_fire.sct
+    pages:
+    - {fileID: 2800000, guid: 5719b47490f059f99b13c020cf605b91, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/skeleton_fire.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5719b47490f059f99b13c020cf605b91, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/skeleton_ice.scsp
+    document: {fileID: 4900000, guid: 9f637552130c533db819f7479ac9a7eb, type: 3}
+    atlas: {fileID: 4900000, guid: 9e2d4a1ec6ab5089a0596a26d7322a78, type: 3}
+    pageNames:
+    - skeleton_ice.sct
+    pages:
+    - {fileID: 2800000, guid: 62c1108dc96c59f080aef1c2a07c2452, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/skeleton_ice.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 62c1108dc96c59f080aef1c2a07c2452, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/skeleton_wind.scsp
+    document: {fileID: 4900000, guid: 983900d086a15231883fc7e23144aa85, type: 3}
+    atlas: {fileID: 4900000, guid: 4487ea5c1a8551148f11dbddc7cb87bc, type: 3}
+    pageNames:
+    - skeleton_wind.sct
+    pages:
+    - {fileID: 2800000, guid: 1f3a9579382a50b398213fc37ab816a6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/skeleton_wind.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f3a9579382a50b398213fc37ab816a6, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_dark.opt
+    document: {fileID: 4900000, guid: 529604b4914f5140a94cc89dd69e44a4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_dark.scsp
+    document: {fileID: 4900000, guid: a1ce009a7b1f54e6b15dd30ce45fabe1, type: 3}
+    atlas: {fileID: 4900000, guid: 67a01c72017456708d2610c7d1bde35e, type: 3}
+    pageNames:
+    - spirit_dark.sct
+    pages:
+    - {fileID: 2800000, guid: b098b9ad495f53258da417150c404d56, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 2100000, guid: 38ec57063f3b2534cbfbef1a46074b4d, type: 2}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/spirit_dark.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b098b9ad495f53258da417150c404d56, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_dark.timeline
+    document: {fileID: 4900000, guid: 3d4037cbed7350c1966a374df983a1bd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_dark_am.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 434b393a451e557e82c2ee47b7541c67, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/spirit_dark_bg.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b83c34ff278756f7b47bc09b2bc08960, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/undead_candle.scsp
+    document: {fileID: 4900000, guid: 160a1f09c05e5b2c93e277e067abd525, type: 3}
+    atlas: {fileID: 4900000, guid: d78319ee0cd959f0a6413fb07ecc39c3, type: 3}
+    pageNames:
+    - undead_candle.sct
+    pages:
+    - {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/undead_candle.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 0dbc2b4b4e4952de9a032d1bc3ae66cf, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/undead_candle.timeline
+    document: {fileID: 4900000, guid: aabc27f59b8f54a2bbf5b2fc24c03762, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/aura_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f345d6265096b794891f02673d670c53, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/aura_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e8f5f77199c52df49861bf17605df469, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/cloud_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 84ad1cffcebf5f05b570625245e08c68, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 0c49e339a4938394aad8434f754c275f, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/soft_smoke.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 96d266d83741bcd44a68f2e31e71231a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 2df7e5700b9d1f540a4f247c024ca21e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: portrait/m9185.scsp
+    document: {fileID: 4900000, guid: 78c6f0b0ceaf551a96f2d7569464d47e, type: 3}
+    atlas: {fileID: 4900000, guid: 5c5f405a8a0a55b09c6ee836f3d82d71, type: 3}
+    pageNames:
+    - m9185.sct
+    pages:
+    - {fileID: 2800000, guid: 95b98ea3dd8055bea5d441a0e2289450, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: portrait/m9185.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 95b98ea3dd8055bea5d441a0e2289450, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/pa_soul.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: fbe2dd39d2fb5ce3a010bdcac95a3614, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_c1038_1.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3c4b4ebf507256409f9b4bc19b7ced8e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0003_d.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 413570dbfa2e5b509cc0b65c2ded48d4, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0003_i.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: d34e027842ca55719ac7d29af6ee5f45, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0003_w.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 03b06d3649c85e408775b1bbf51d74f6, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0004_d.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: ad90243d396e5d36981371bc103a8f13, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0004_i.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 26ad3ab99bad58b4850f9479e9068041, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0004_w.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 81e00c31e54a5c378759a31b921f2ebf, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0011_d.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 05c549728ffd5974925a61c5dba6ea75, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0011_f.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 807f1494271c556194fb8596bda96ce6, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0011_i.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 9244d41ef8e0538e87852489ac27cc93, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0011_w.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 0a87ecfd34285b61a536e3bc829c57e1, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0012_d.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 4b8ceeab1d0056b4a95e9a4a69a681bb, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0012_f.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 2a0b9e5befe954dcb47f218b01dc5c3a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0012_i.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 720ba21b96655824be062808d46f29bd, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0012_w.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 76e677ecb04455caa8255eb86b0cc339, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m0027_d.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 321edbc136ef5a23ad94eb72bb9efcda, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: skill/sk_m9055_1.png
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 9fc7a270c7805c88bd77401ffb44c9dc, type: 3}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: system/program/dreamer_base.frag
+    document: {fileID: 4900000, guid: 34977bd02cb25d58b9feae79cee3ced1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  banks:
+  - {fileID: 4900000, guid: 00323a0bf0cdfa041813dad89dc16f72, type: 3}
+  bankAddresses:
+  - characterlab/source/sound/sfx1.bank

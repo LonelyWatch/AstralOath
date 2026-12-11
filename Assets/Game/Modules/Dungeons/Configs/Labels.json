@@ -2,7 +2,23 @@
   "rows": [
     {
       "key": "dungeon.title",
-      "text": "副本"
+      "text": "战斗"
+    },
+    {
+      "key": "dungeon.prepareTitle",
+      "text": "准备战斗"
+    },
+    {
+      "key": "dungeon.tab.general",
+      "text": "一般"
+    },
+    {
+      "key": "dungeon.tab.season",
+      "text": "赛季"
+    },
+    {
+      "key": "dungeon.tab.event",
+      "text": "活动"
     },
     {
       "key": "dungeon.category.equipment",
@@ -86,11 +102,11 @@
     },
     {
       "key": "dungeon.enemies",
-      "text": "敌人信息"
+      "text": "登场的敌人"
     },
     {
       "key": "dungeon.rewards",
-      "text": "可获得奖励"
+      "text": "可获得的奖励"
     },
     {
       "key": "dungeon.editTeam",
@@ -102,7 +118,7 @@
     },
     {
       "key": "dungeon.start",
-      "text": "开始战斗"
+      "text": "战斗开始"
     },
     {
       "key": "dungeon.emptySlot",
@@ -146,7 +162,7 @@
     },
     {
       "key": "dungeon.accountExp",
-      "text": "账号经验 +{0}"
+      "text": "exp +{0}"
     },
     {
       "key": "dungeon.heroExp",
@@ -255,6 +271,110 @@
     {
       "key": "dungeon.received",
       "text": "获得的道具"
+    },
+    {
+      "key": "dungeon.arrange",
+      "text": "整理"
+    },
+    {
+      "key": "dungeon.cancel",
+      "text": "取消"
+    },
+    {
+      "key": "dungeon.sell",
+      "text": "出售"
+    },
+    {
+      "key": "dungeon.selectedCount",
+      "text": "已选择{0}个"
+    },
+    {
+      "key": "dungeon.unsellable",
+      "text": "无法出售和萃取的道具。"
+    },
+    {
+      "key": "dungeon.noMission",
+      "text": "没有可执行的\n任务。"
+    },
+    {
+      "key": "dungeon.guardian",
+      "text": "神兽"
+    },
+    {
+      "key": "dungeon.bossGuide",
+      "text": "攻掠首领"
+    },
+    {
+      "key": "dungeon.tapClose",
+      "text": "× 点击关闭"
+    },
+    {
+      "key": "dungeon.formationEffects",
+      "text": "应用献身技能效果的位置"
+    },
+    {
+      "key": "dungeon.formationExplanation",
+      "text": "队伍只应用已经解锁且符合位置要求的刻印效果。"
+    },
+    {
+      "key": "dungeon.effectUnavailable",
+      "text": "暂无可用的刻印效果信息"
+    },
+    {
+      "key": "dungeon.otherEnemies",
+      "text": "一起登场的敌人"
+    },
+    {
+      "key": "dungeon.specialRewards",
+      "text": "可获得的特别奖励"
+    },
+    {
+      "key": "dungeon.immunity",
+      "text": "免疫"
+    },
+    {
+      "key": "dungeon.skillCooldown",
+      "text": "{0}回合"
+    },
+    {
+      "key": "dungeon.hideRoster",
+      "text": "»"
+    },
+    {
+      "key": "dungeon.showRoster",
+      "text": "«"
+    },
+    {
+      "key": "dungeon.available",
+      "text": "可进行"
+    },
+    {
+      "key": "dungeon.availableTypes",
+      "text": "可进入的副本"
+    },
+    {
+      "key": "dungeon.category.equipment.description",
+      "text": "挑战副本，获得装备与饰品。"
+    },
+    {
+      "key": "dungeon.category.stone.description",
+      "text": "挑战副本，获得装备与饰品强化石。"
+    },
+    {
+      "key": "dungeon.category.gold.description",
+      "text": "挑战副本，获得养成所需的金币。"
+    },
+    {
+      "key": "dungeon.category.penguin.description",
+      "text": "挑战副本，获得提升英雄等级的企鹅。"
+    },
+    {
+      "key": "dungeon.category.spirit_flower.description",
+      "text": "挑战副本，获得升星所需的精灵花。"
+    },
+    {
+      "key": "dungeon.assistUnavailable",
+      "text": "辅助英雄无法参与"
     }
   ]
 }

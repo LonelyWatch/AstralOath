@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_light_skeff_idle",
+      "z": "30",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "spirit_light_pat_idle",
+      "z": "40",
+      "format": "particle"
+    }
+  ]
+}

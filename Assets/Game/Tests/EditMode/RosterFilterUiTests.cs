@@ -10,7 +10,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class RosterFilterUiTests
     {
-        const string FilterPath = "Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string FilterPath = "Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
 
         [TestCase("Home", "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab")]
         [TestCase("Draft", "Assets/Game/Modules/Arena/Res/Prefab/ArenaDraft.prefab")]

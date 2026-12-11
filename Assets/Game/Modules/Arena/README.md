@@ -1,5 +1,9 @@
 # Arena
 
+## 共用备战编队
+
+竞技场和副本嵌套同一个Common `TeamFormation.prefab`，并由热更通用 `TeamFormationBinder` 管理队伍、四个实例槽位、可见卡池、聚焦滚动和搜索筛选。Arena adapter保留对手、VS、排名、旗帜、改名及加队伍业务；`FormationPresenter` 由组合层注入既有模型、地板灯光和原卡图。修改共用编队时同步生成ArenaTower与副本准备页，不能只给其中一页重做布局。`TeamFormAuthor` 是此共享源的生产作者。
+
 ## 副本记录展示
 
 云战斗记录列表和结果保留 dungeon 类型与 abandoned 原因的明确文案。怪物定义 preview.slime 使用怪物名字，不当作缺失英雄；资源副本回放继续交 BattleScene 的独立PvE只读分支。旧资源包下载、记录读取和玩家私有身份仍沿原权限与签名链，不从客户端结果窗修改记录。
@@ -230,7 +234,7 @@ BP 角色目录已覆盖 50 人。随机状态候选分别进入实际增益或�
 
 2026-11-29 用户录屏 `Screenrecorder-2026-11-29-11-20-15-386.mp4` 01:34 的 NPC 牌位于列表中央，底部为渐进的金色选中区域。关卡行使用此尺寸及 NPC 标记，保留本项目的挑战状态和通关阵容放大镜。00:40–00:54 展示点选阵容头像。首次点未选中关卡的头像选中该行，再点已选中行的守方头像打开共用英雄详情，显示该 NPC 配置等级；关闭详情返回原列表位置。
 
-编队与模拟战共用 `Arena/Res/Prefab/HeroRosterFilter.prefab`（GUID `35a816b11720e7641839f3379fefda41`），并嵌套英雄目录的 `HeroSearchPanel`。筛选窗以 01:42 为依据，搜索窗以 01:43 为依据。录屏为 2608×1200，左侧黑边 144 像素；截图未标注游戏发布版本、播放倍速。编队窗口默认按战斗力排序，职业、属性、稀有度、等级及生效套装按真实持有角色筛选。当前未实装的好感、刻印排序置灰。
+编队、模拟战与副本共用 `Common/Res/Prefab/HeroRosterFilter.prefab`（GUID `35a816b11720e7641839f3379fefda41`），并嵌套通用 `HeroSearchPanel`。筛选窗以 01:42 为依据，搜索窗以 01:43 为依据。录屏为 2608×1200，左侧黑边 144 像素；截图未标注游戏发布版本、播放倍速。编队窗口默认按战斗力排序，职业、属性、稀有度、等级及生效套装按真实持有角色筛选。当前未实装的好感、刻印排序置灰。
 
 2026-11-29 录屏 02:10–02:18 可见从选中角色、显示可换位置到角色落位的变化。上阵与换位完成播放原版 `ui_hero_config_buffset_back/front.cfx`：背层在双脚下播放 Spine 的 `set`，前层在角色前播放同名动作及 `ui_hero_config_pos_pati1` 星粒。点选场上英雄时改用 `ui_hero_config_buffpos_back/front.cfx`，从 `intro` 接入 `loop`，背层两束粒子绑定原骨骼 `pati1`、`pati2`。资源由 `Tools/Arena/ImportTowerShopArt.py` 从只读来源定向导入，复用模拟战 Spine 渲染器与 `pati_01` 纹理。重新生成场景所用预制和资源引用的入口为 `ArenaUiBuilder.GenerateTowerFormationFeedback`。队伍选中条按 `btn_team.csb` 及录像中的亮边定位，使亮线对齐侧栏可见右缘。
 

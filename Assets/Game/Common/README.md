@@ -1,5 +1,15 @@
 # Common UI
 
+## 共用队伍配置
+
+`TeamFormation.prefab`／`TeamFormationBinder` 是竞技场与副本的同一份编队表现及选择行为。原竞技场的队伍侧栏、四个阵位、上下文动作、聚焦名册和开始按钮从原页面抽取；页面仅管理自己的背景、标题、敌情、奖励和业务请求。`FormationData` 传递实例ID和模板ID、队伍及作用域委托，不引用业务程序集。模型、灯光、卡图及筛选由组合层注入；窗口关闭释放所有订阅和图像持有。
+
+槽位固定为1右前、2下、3上、4左后；修改显示位置不能重排服务端槽号。相同模板的另一个持有实例会替换或移动，保留该实例的成长／装备身份。名册只池化可见卡，侧边加减操作及普通编队编辑保持滚动位置。保存失败保留待重试写入；开战先等待写入成功，队伍选择失败不切换显示队伍。PVE准备页的满血条在等级徽章右侧，由 `ShowHealthBars` 显式启用，竞技场默认关闭，不作为战中生命值来源。
+
+`TeamFormAuthor` 只从现有竞技场源抽取一份公共编队预制，`NestReady` 嵌套相同来源；共用小图与HP素材放 `Res/Textures/Formation/Controls`，共享搜索／筛选预制放 `Res/Prefab`，移动保持原GUID和稳定地址。
+
+`FormationLayout` 是两页共用区域的唯一响应式布局所有者；默认PvP布局保持原样，PvE实例用 `ConfigurePve` 显式覆盖阵位范围、人物视口和右栏底部的开战按钮，不放大整份预制；外围PvP页只安排自身排名、敌方与历史面板。`TeamFormationBinder` 放在 `HotUI` 的热更通用程序集，DTO、选择算法和Rect组件保持稳定层，不能将UI helper反向引入AOT。共用筛选原效果图、状态图、属性图、名字弹板、禁用材质和字源随原meta迁入Common；TMP字体asset和原材质参数不因移位重建。
+
 ## 桌面显示切换
 
 `DesktopDisplayMode` 继续管理 F11 和显示状态通知，记录已使用的窗口尺寸；从初始全屏首次退回窗口时，回退值为2348×1320，与PC启动默认一致。Windows客户区的原生等比约束由Bootstrap窗口所有者负责，Common不反向依赖Bootstrap。
@@ -316,3 +326,23 @@ SourceKeys追加本批新资源的原身份映射，供Pascal物理文件名还�
 ## ASCII 来源身份
 
 来源清单使用 [SourceOrigins.json](../../../Config/SourceOrigins.json) 登记的 ASCII 来源 ID 表达外部原始目录，仅 Editor／离线作者在恢复、重导入和审计时结合显式参数或 `ASTRAL_SOURCE_ROOT` 解析物理根。该来源字段不是运行时加载地址；资源的稳定地址、原生内部标识及 GUID 保持原有含义。请通过所属作者更新来源记录，不把本机完整目录或中文原目录重新写入清单。
+
+## 信息弹板与长按提示
+
+`InfoModalAuthor` 生成 `InfoModal.prefab` 的圆角银边蓝色渐变底、标题规则和关闭区；副本首领攻略与献身阵位说明嵌套同一来源GUID，以实例尺寸和内容覆盖表达差异，不拉伸购买横幅代替信息面板。原素材 `RenewPopupBgAlpha` 保持原GUID与九宫格边界。
+
+`HoldTooltipBinding` 由Home迁入 `HotUI`，统一管理 `GameLongPress` 的绑定、取消和作用域解绑，现有英雄与新怪物详情使用相同的 `InspectionPanel` 及相关状态卡，不为怪物新造同款弹板。
+
+## 共用备战显示
+
+`TeamFormAuthor` 从原竞技场作者抽取共享队签、队员、名册、筛选和编辑控件，保留原子树的绘制顺序与嵌套身份。`FormationLayout` 的PvE实例配置只维护本页的轨宽、四位置、地板、信息标签和动作区；不会缩放整个共享根或修改竞技场默认配置。准备页HP使用原灰框、填充和分隔纹理表示满血，属于备战显示，不表示跨场保留伤势或真实战斗结算。
+
+共用改名弹窗沿用同一个预制对象及原绑定层级，以所属根 Canvas 的四角转换到原父节点局部坐标，用标准居中锚点及设计尺寸形成全画布遮罩；设计画面留黑边时仍需覆盖页头和右栏。画布尺寸变化时跟随适配，关闭、换队或作用域释放会恢复原布局和兄弟顺序，不能将绑定对象移到 `BindingMap` 所有权外。Canvas 配置在对象启用后执行。
+
+共用名册筛选弹板仍由所属 `WindowCoordinator` 开关，沿用原 `RosterFilterControls`、预制与关闭作用域。打开启用后给同对象配置所属Canvas之上的排序和独立GraphicRaycaster，避免嵌套页中后绘制的神兽或说明越过筛选底板；不移动绑定对象或另建同款弹板。
+
+## 原文字样式作者
+
+Editor `SourceTextAuthor` 使用已核验的 EpicSeven 原字体，根据原字号、节点缩放、描边像素和颜色生成用途独占的持久材质。字号换算为 `sourceSize × sourceScale × designScale`。当前字体实际 SDF 每图集像素变化为 `1/(2×GradientScale)`；原 Cocos 描边向外扩，TMP 默认居中。因此 `OutlineWidth = pointSize×outlinePixels/(2×sourceSize×GradientScale×ScaleRatioA)`，并令 `FaceDilate` 同值以保留原白色笔画。不能把原作1像素写成 TMP 的1.0，也不能侵蚀字面。原sRGB描边色在材质边界按项目色彩空间转换。DungeonTabOutline 与 StatTitleOutline 共用该入口，保持原主字体、主材质及 meta 不变。实际像素回归检查白色字面保留及外扩距离，材质字段不能替代同词画面对照。
+
+`Textures/DungeonBackdrops` 共享七张原整幅背景供副本菜单与静态战场使用，来源和类别配置由 `Config/Dungeons/Backdrops.json` 及正式作者管理。`CommonAtlases.Generate` 明确排除此用途独占目录，防止未来自动把大场景加入UI小图集；其它目录的原有收集规则不变。背景保原尺寸、sRGB、无压缩且不修改原PNG，不迁移既有其他用途资产或改变其GUID。

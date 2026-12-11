@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "undead_candle_eff",
+      "ani": "skill3_1",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+
+spirit_ice_eff_sk3_self.sct
+size: 680,511
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ex_2_14
+  rotate: false
+  xy: 197, 2
+  size: 172, 176
+  orig: 172, 176
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 508, 324
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_1
+  rotate: false
+  xy: 345, 237
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+heal_2
+  rotate: true
+  xy: 506, 2
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 506, 163
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+water/water_spread_1
+  rotate: false
+  xy: 271, 421
+  size: 143, 76
+  orig: 143, 76
+  offset: 0, 0
+  index: -1
+water/water_spread_2
+  rotate: true
+  xy: 416, 411
+  size: 98, 90
+  orig: 98, 90
+  offset: 0, 0
+  index: -1
+water/water_spread_3
+  rotate: false
+  xy: 197, 180
+  size: 94, 59
+  orig: 94, 59
+  offset: 0, 0
+  index: -1
+water/water_spread_4
+  rotate: false
+  xy: 134, 422
+  size: 82, 83
+  orig: 82, 83
+  offset: 0, 0
+  index: -1
+water/water_spread_5
+  rotate: true
+  xy: 173, 242
+  size: 177, 170
+  orig: 177, 170
+  offset: 0, 0
+  index: -1
+water/water_spread_6
+  rotate: true
+  xy: 2, 2
+  size: 238, 193
+  orig: 238, 193
+  offset: 0, 0
+  index: -1
+water/water_spread_7
+  rotate: true
+  xy: 2, 242
+  size: 178, 169
+  orig: 178, 169
+  offset: 0, 0
+  index: -1
+water_01
+  rotate: false
+  xy: 293, 180
+  size: 71, 55
+  orig: 71, 55
+  offset: 0, 0
+  index: -1
+water_02
+  rotate: true
+  xy: 366, 180
+  size: 48, 43
+  orig: 48, 43
+  offset: 0, 0
+  index: -1
+water_03
+  rotate: true
+  xy: 411, 168
+  size: 67, 39
+  orig: 67, 39
+  offset: 0, 0
+  index: -1
+water_spray_02
+  rotate: false
+  xy: 371, 98
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+water_spray_04
+  rotate: true
+  xy: 218, 421
+  size: 77, 51
+  orig: 77, 51
+  offset: 0, 0
+  index: -1
+water_spray_05
+  rotate: false
+  xy: 371, 2
+  size: 110, 94
+  orig: 110, 94
+  offset: 0, 0
+  index: -1
+water_spray_06
+  rotate: false
+  xy: 2, 422
+  size: 130, 86
+  orig: 130, 86
+  offset: 0, 0
+  index: -1

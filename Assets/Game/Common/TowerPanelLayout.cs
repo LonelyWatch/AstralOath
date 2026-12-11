@@ -25,8 +25,13 @@ namespace AstralOath.Client.Common
             RectTransform Profile(string path)=>Find("Season profile"+(path==""?"":"/"+path));
             RectTransform Nav(string path)=>Find("Mode navigation"+(path==""?"":"/"+path));
             var overlay=map.Require<GameObject>("overlay").GetComponent<BindingMap>();formationScene=overlay.Require<GameObject>("scene");
-            RectTransform Form(string path)=>(RectTransform)formationScene.transform.Find(NodeLabel.Path(path));
-            RectTransform Info(string path)=>Form("Formation information"+(path==""?"":"/"+path));
+            var shared=overlay.GetComponentsInChildren<FormationLayout>(true).FirstOrDefault()?.GetComponent<BindingMap>();
+            RectTransform Form(string path)=>(RectTransform)(formationScene.transform.Find(NodeLabel.Path(path))??(shared?shared.transform.Find(NodeLabel.Path(path)):null));
+            RectTransform Info(string path)
+            {
+                var suffix="Formation information"+(path==""?"":"/"+path);
+                return (RectTransform)(formationScene.transform.Find(NodeLabel.Path(suffix))??(shared?shared.transform.Find(NodeLabel.Path(suffix)):null));
+            }
             header=Find("Header");headerRule=Find("Header/Bottom border");season=Profile("");seasonShadow=Profile("Season shadow");seasonEdge=Profile("Season edge");seasonTitle=Profile("Season");seasonLeft=Profile("Season separator left");seasonRight=Profile("Season separator right");rankEmblem=Profile("Rank emblem");rank=map.Require<GameText>("rank").rectTransform;progress=map.Require<GameText>("progress").rectTransform;profileLeft=Profile("Profile separator left");profileRight=Profile("Profile separator right");currentStage=map.Require<GameText>("currentStage").rectTransform;stageReward=map.Require<GameText>("stageReward").rectTransform;storeIcon=(RectTransform)map.Require<GameButton>("shop").transform.Find(NodeLabel.Format("Store icon"));
             navigation=Nav("");arena=Nav("Arena");arenaIcon=Nav("Arena/Opponent swords");arenaLabel=Nav("Arena/Arena");simulation=(RectTransform)map.Require<GameButton>("simulation").transform;simulationIcon=Nav("Simulation/Icon");simulationLabel=Nav("Simulation/Label");record=(RectTransform)map.Require<GameButton>("record").transform;recordIcon=Nav("Record/Icon");recordLabel=Nav("Record/Label");
             stage=Find("Stage directory");headingIcon=Find("Stage directory/Opponent heading icon");heading=Find("Stage directory/Heading");stageRule=Find("Stage directory/Opponent header separator");status=map.Require<GameText>("status").rectTransform;formationHeader=Form("Formation header");formationRule=Form("Formation header/Header edge");
@@ -57,6 +62,15 @@ namespace AstralOath.Client.Common
                 Bounds(navigation,.814f,.092f,.186f,.908f,Vector2.right,Vector2.one);FillX(arena,0,0,1,.144f);Box(arenaIcon,.075f,.23f,.14f,.54f);Box(arenaLabel,.245f,.05f,.71f,.90f);FillX(simulation,0,.144f,1,.144f);Box(simulationIcon,.075f,.23f,.14f,.54f);Box(simulationLabel,.245f,.05f,.71f,.90f);FillX(record,0,.288f,1,.144f);Box(recordIcon,.075f,.23f,.14f,.54f);Box(recordLabel,.245f,.05f,.71f,.90f);
                 Bounds(stage,.203f,.096f,.597f,.89f,Vector2.zero,Vector2.one);Box(headingIcon,0,.024f,.045f,.07f);Box(heading,.055f,.010f,.70f,.10f);FillX(stageRule,0,.121f,1,.012f);Box(status,.02f,.768f,.96f,.073f);
                 Bounds(formationHeader,0,0,1,.092f,new Vector2(0,1),Vector2.one);FillX(formationRule,0,.995f,1,.012f);
+                if(teamPower.GetComponentInParent<FormationLayout>(true))
+                {
+                Bounds(footer,.109f,.693f,.701f,.297f,new Vector2(.5f,0),new Vector2(.5f,0));Box(opponentRank,.73f,.024f,.26f,.17f);Box(opponentStage,.72f,.186f,.27f,.14f);Box(opponentTier,.71f,.33f,.28f,.14f);FillX(footerRule,0,.511f,1,.012f);Box(streak,.061f,.573f,.25f,.15f);Box(streakPlus,.013f,.632f,.035f,.18f);Box(reward,.061f,.724f,.30f,.16f);
+                // Shared preparation controls are owned by FormationLayout on the nested source.
+                Box(historyCross,.47f,.953f,.018f,.025f);Box(historyHint,.488f,.938f,.16f,.05f);
+                FixedPoint(versus,.466f,.56f,new Vector2(310.5f,310.5f));
+                }
+                else
+                {
                 Bounds(footer,.109f,.693f,.701f,.297f,new Vector2(.5f,0),new Vector2(.5f,0));Box(formationSymbol,.239f,.125f,.072f,.316f);Box(formationGlyph,.13f,.13f,.74f,.74f);Box(powerTitle,.35f,.10f,.31f,.16f);Box(powerGlyph,.326f,.098f,.025f,.13f);Box(teamPower,.326f,.218f,.40f,.26f);Box(opponentRank,.73f,.024f,.26f,.17f);Box(opponentStage,.72f,.186f,.27f,.14f);Box(opponentTier,.71f,.33f,.28f,.14f);FillX(footerRule,0,.511f,1,.012f);Box(streak,.061f,.573f,.25f,.15f);Box(streakPlus,.013f,.632f,.035f,.18f);Box(reward,.061f,.724f,.30f,.16f);Box(feedback,.335f,.565f,.34f,.27f);
                 Bounds(roster,.817f,.092f,.183f,.908f,Vector2.right,Vector2.one);Box(sort,.030f,.012f,.473f,.061f);Box(sortIcon,.01f,.16f,.17f,.68f);Box(search,.52f,.01f,.46f,.072f);Box(searchIcon,.037f,.13f,.21f,.74f);Box(searchCaption,.27f,0,.67f,1);
                 // The existing roster-filter writer takes the power icon when Formation
@@ -65,6 +79,7 @@ namespace AstralOath.Client.Common
                 Bounds(squads,0,.092f,.096f,.908f,Vector2.zero,Vector2.up);FillX(squadRule,0,.834f,1,.012f);FillX(addSquad,0,.838f,1,.159f);Box(addGlyph,.35f,.11f,.30f,.38f);Box(addLabel,.02f,.53f,.96f,.35f);
                 Box(historyCross,.47f,.953f,.018f,.025f);Box(historyHint,.488f,.938f,.16f,.05f);Box(quill,.10f,.10f,.80f,.80f);
                 FixedPoint(versus,.466f,.56f,new Vector2(310.5f,310.5f));FixedPoint(battle,.677f,.92f,new Vector2(378,108));
+                }
                 var bindings=GetComponent<BindingMap>();
                 var shop=(RectTransform)bindings.Require<GameButton>("shop").transform;
                 var challenge=(RectTransform)bindings.Require<GameButton>("challenge").transform;
@@ -72,6 +87,8 @@ namespace AstralOath.Client.Common
                 shop.GetComponent<ButtonDefaultLayout>()?.SetLayoutHorizontal();challenge.GetComponent<ButtonDefaultLayout>()?.SetLayoutHorizontal();
                 var shopCaption=shop.GetComponent<BindingMap>().Require<GameText>("label").rectTransform;
                 DirectoryLayout.Place(shopCaption,(RectTransform)shopCaption.parent,.19f,0,.75f,1);
+                if(!teamPower.GetComponentInParent<FormationLayout>(true))
+                {
                 var command=bindings.Require<GameObject>("overlay").GetComponent<BindingMap>().Require<GameButton>("confirm");
                 var local=command.GetComponent<BindingMap>();
                 Local(local.Require<Image>("costIcon").rectTransform,.015f,.11f,.206f,.747f);
@@ -79,6 +96,7 @@ namespace AstralOath.Client.Common
                 Local(local.Require<Image>("costPlate").rectTransform,.119f,.21f,.338f,.605f);
                 Local(local.Require<GameText>("label").rectTransform,.455f,0,.516f,1);
                 void Local(RectTransform rect,float left,float top,float width,float height)=>DirectoryLayout.Place(rect,(RectTransform)rect.parent,left,top,width,height);
+                }
             }
             finally{applying=false;}
         }

@@ -50,15 +50,16 @@ namespace AstralOath.Client.Tests
             HeroLevelBadgeBinder.Show(fixture.Map, level);
             var value = fixture.Map.Require<GameText>("value");
             value.ForceMeshUpdate(true, true);
-            Assert.That(value.textInfo.characterCount, Is.EqualTo(2));
-            Assert.That(value.text, Is.EqualTo(level.ToString("D2", System.Globalization.CultureInfo.InvariantCulture)));
+            var originalNumber = level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Assert.That(value.textInfo.characterCount, Is.EqualTo(originalNumber.Length));
+            Assert.That(value.text, Is.EqualTo(originalNumber), "The original badge shows one digit for levels below10; it never prepends a zero.");
             float scale = height / 27f;
-            for (int index = 0; index < 2; index++)
+            for (int index = 0; index < originalNumber.Length; index++)
             {
                 var character = value.textInfo.characterInfo[index];
                 Vector2 lower = fixture.ToBadge(value.rectTransform, character.bottomLeft);
                 Vector2 upper = fixture.ToBadge(value.rectTransform, character.topRight);
-                float expectedLeft = index == 0 ? -11.04f : -3.34f;
+                float expectedLeft = -.04f - (14.3f + 7.7f * (originalNumber.Length - 1)) * .5f + index * 7.7f;
                 Assert.That(lower.x, Is.EqualTo(expectedLeft * scale).Within(.03f), "The single text must preserve the source quad origin while its owner is resized.");
                 Assert.That(lower.y, Is.EqualTo(-8.35f * scale).Within(.03f));
                 Assert.That(upper.x - lower.x, Is.EqualTo(14.3f * scale).Within(.03f));

@@ -50,6 +50,7 @@ namespace AstralOath.Client.BattleScene
         internal bool IsReplay => replay != null;
         internal ReplayBattleSession Replay => replay;
         private Dictionary<string, BattleCatalogData.HeroRow> heroes;
+        internal BattleMonsterCatalog Monsters {get;private set;}
         private Task<Update> request;
         private Update openingActions;
         private float nextPoll;
@@ -155,6 +156,13 @@ namespace AstralOath.Client.BattleScene
             return await FetchResponseAsync(null, 0, cancellation.Token);
         }
 
+        internal void BindMonsters(TextAsset asset)
+        {
+            if(Snapshot!=null)throw new InvalidOperationException("Monster rules must be selected before opening the battle.");
+            if(!asset)throw new ArgumentNullException(nameof(asset));
+            Monsters=new BattleMonsterCatalog(JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(asset.text));
+        }
+
         internal void Open(TextAsset asset, BattleCatalogData catalog, (JObject Payload, double SentAt, double ReceivedAt) response)
         {
             using var hash = SHA256.Create();
@@ -178,9 +186,7 @@ namespace AstralOath.Client.BattleScene
                 var opening = ReadSnapshot(initial);
                 if (opening.Outcome != BattleOutcome.InProgress || opening.LastCommandSequence != 0 ||
                     opening.LastEventSequence >= update.Snapshot.LastEventSequence ||
-                    opening.Units.Count != update.Snapshot.Units.Count || opening.Units.Any(unit =>
-                        update.Snapshot.GetUnit(unit.InstanceId) is not BattleUnitSnapshot final ||
-                        final.DefinitionId != unit.DefinitionId || !final.Slot.Equals(unit.Slot)))
+                    !OpeningRosterMatches(opening,update))
                     throw new InvalidDataException("Opening battle state does not match the action history.");
                 OpeningArtifactEvents = update.Events.Where(item => item.Sequence <= opening.LastEventSequence &&
                     item.Kind == BattleFlowEventKind.ArtifactTriggered).ToArray();
@@ -193,6 +199,49 @@ namespace AstralOath.Client.BattleScene
                 update.Events.Where(item => item.Kind == BattleFlowEventKind.ArtifactTriggered).ToArray();
             Snapshot = update.Snapshot;
             ApplyClock(update);
+        }
+
+        private bool OpeningRosterMatches(BattleSnapshot opening,Update update)
+        {
+            var roster=opening.Units.ToDictionary(unit=>unit.InstanceId,StringComparer.Ordinal);
+            if(Mode==OnlineBattleMode.Dungeon)
+            {
+                var defeated=new HashSet<string>(opening.Units.Where(unit=>!unit.IsAlive).Select(unit=>unit.InstanceId),StringComparer.Ordinal);
+                var allies=opening.Units.Where(unit=>unit.Slot.Side==BattleSide.Ally).ToArray();
+                var wave=opening.Wave;
+                foreach(var item in update.Events.Where(item=>item.Sequence>opening.LastEventSequence))
+                {
+                    if(item.Kind==BattleFlowEventKind.UnitDefeated)defeated.Add(item.TargetId);
+                    else if(item.Kind==BattleFlowEventKind.UnitRevived)defeated.Remove(item.TargetId);
+                    else if(item.Kind==BattleFlowEventKind.UnitAdded)
+                    {
+                        var added=item.AddedUnit;
+                        if(added==null || roster.ContainsKey(added.InstanceId) || !roster.TryGetValue(item.SourceId??"",out var source) ||
+                            source.Slot.Side!=BattleSide.Enemy || defeated.Contains(source.InstanceId))return false;
+                        var previous=roster.Values.FirstOrDefault(unit=>unit.Slot.Equals(added.Slot));
+                        if(previous!=null)
+                        {
+                            if(!defeated.Contains(previous.InstanceId))return false;
+                            roster.Remove(previous.InstanceId);
+                        }
+                        roster.Add(added.InstanceId,added);
+                    }
+                    else if(item.Kind==BattleFlowEventKind.WaveStarted)
+                    {
+                        if(item.Wave==null || item.WaveUnits==null || wave==null ||
+                            item.Wave.Index!=wave.Index+1 || item.Wave.Count!=wave.Count ||
+                            item.WaveUnits.Count(unit=>unit.Slot.Side==BattleSide.Ally)!=allies.Length ||
+                            allies.Any(ally=>!item.WaveUnits.Any(unit=>unit.InstanceId==ally.InstanceId &&
+                                unit.DefinitionId==ally.DefinitionId && unit.Slot.Equals(ally.Slot))))return false;
+                        roster=item.WaveUnits.ToDictionary(unit=>unit.InstanceId,StringComparer.Ordinal);wave=item.Wave;
+                        defeated=new HashSet<string>(item.WaveUnits.Where(unit=>!unit.IsAlive).Select(unit=>unit.InstanceId),StringComparer.Ordinal);
+                    }
+                }
+                if(wave?.Index!=update.Snapshot.Wave?.Index || wave?.Count!=update.Snapshot.Wave?.Count)return false;
+            }
+            return roster.Count==update.Snapshot.Units.Count && roster.Values.All(unit=>
+                update.Snapshot.GetUnit(unit.InstanceId) is BattleUnitSnapshot final &&
+                final.DefinitionId==unit.DefinitionId && final.Slot.Equals(unit.Slot));
         }
 
         internal bool Submit(string skillId, string targetId, bool useSoulBurn)
@@ -429,7 +478,20 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("The current battle actor is unavailable.");
             return BattlePresentationWire.Snapshot(battleId, expectedRules,
                 (ulong)state["lastCommandSequence"], (ulong)state["lastEventSequence"], (int)state["turnNumber"], actor, outcome,
-                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units, frenzy: frenzy, mode: mode);
+                (int)state[localIsHost ? "allySoul" : "enemySoul"], (int)state[localIsHost ? "enemySoul" : "allySoul"], units, frenzy: frenzy, mode: mode,
+                wave: ReadWave(state["wave"]));
+        }
+
+        private BattleWaveSnapshot ReadWave(JToken token)
+        {
+            if(token==null || token.Type==JTokenType.Null)return null;
+            if(PresentationMode!=OnlineBattleMode.Dungeon || token is not JObject row ||
+                row["index"]?.Type!=JTokenType.Integer || row["count"]?.Type!=JTokenType.Integer ||
+                row["id"]?.Type!=JTokenType.String || row["isBoss"]?.Type!=JTokenType.Boolean)
+                throw new InvalidDataException("Invalid dungeon wave shape.");
+            try{return new BattleWaveSnapshot((int)row["index"],(int)row["count"],(string)row["id"],(bool)row["isBoss"]);}
+            catch(Exception error)when(error is ArgumentException or OverflowException)
+            {throw new InvalidDataException("Invalid dungeon wave counters.",error);}
         }
 
         private Update Read(JObject root, bool hasContentHash, ulong cursor)
@@ -467,8 +529,10 @@ namespace AstralOath.Client.BattleScene
         private BattleUnitSnapshot ReadUnit(JObject row,BattleFrenzyStage frenzy=null)
         {
             bool monster=!heroes.TryGetValue((string)row["definitionId"], out var hero);
-            if(monster && (PresentationMode!=OnlineBattleMode.Dungeon || (string)row["definitionId"]!="preview.slime" ||
-                (string)row["nameKey"]!="battle.preview.slime"))
+            string definitionId=(string)row["definitionId"];
+            bool slime=definitionId=="preview.slime";
+            if(monster && (PresentationMode!=OnlineBattleMode.Dungeon || !slime && Monsters==null ||
+                slime && (string)row["nameKey"]!="battle.preview.slime"))
                 throw new InvalidDataException("Battle service selected an unknown combatant.");
             var slot = row["slot"];
             var form = row["form"];
@@ -486,10 +550,27 @@ namespace AstralOath.Client.BattleScene
             var statuses=((JArray)row["statuses"]).OfType<JObject>().Select(ReadStatus).ToArray();
             if(monster)
             {
-                if(position.Side!=BattleSide.Enemy || element==BattleElement.Light || row["resource"]!=null && row["resource"].Type!=JTokenType.Null)
+                if(position.Side!=BattleSide.Enemy || slime && element==BattleElement.Light || row["resource"]!=null && row["resource"].Type!=JTokenType.Null)
                     throw new InvalidDataException("Invalid dungeon monster state.");
-                return BattlePresentationWire.Monster((string)row["instanceId"],new MonsterDefinition((string)row["definitionId"],
-                    (string)row["nameKey"],element,body),(int)row["level"],ReadOptional<MonsterRank>(row["monsterRank"]),position,stats,
+                MonsterDefinition definition;
+                if(slime)
+                {
+                    if(body.Id!="preview" || body.PresentationId!="slime" || !body.SkillIds.SequenceEqual(new[]{BattlePreviewFactory.SlimeSkillId}))
+                        throw new InvalidDataException("The preview monster form changed.");
+                    definition=new MonsterDefinition(definitionId,(string)row["nameKey"],element,body);
+                }
+                else
+                {
+                    try{definition=Monsters.GetDefinition(definitionId);}
+                    catch(ArgumentException error){throw new InvalidDataException("Battle service selected an unregistered monster.",error);}
+                    var expected=definition.InitialForm;
+                    if(definition.NameKey!=(string)row["nameKey"] || definition.Element!=element || expected.Id!=body.Id ||
+                        expected.PresentationId!=body.PresentationId || !expected.SkillIds.SequenceEqual(body.SkillIds) ||
+                        cooldowns.Keys.Any(key=>!expected.SkillIds.Contains(key)))
+                        throw new InvalidDataException("Battle service changed the registered monster definition.");
+                }
+                return BattlePresentationWire.Monster((string)row["instanceId"],definition,
+                    (int)row["level"],ReadOptional<MonsterRank>(row["monsterRank"]),position,stats,
                     (int)row["currentHealth"],(int)row["readinessBp"],cooldowns,statuses,(int)row["injuryAmount"],(int)row["openingAttackBonus"],
                     (bool?)row["isExtinct"]??false,(bool?)row["lethalProtectionConsumed"]??false,contribution,frenzy);
             }
@@ -517,14 +598,38 @@ namespace AstralOath.Client.BattleScene
         {
             var side = ReadOptional<BattleSide>(row["side"]);
             var outcome = ReadOptional<BattleOutcome>(row["outcome"]);
+            var kind=ReadEnum<BattleFlowEventKind>(row["kind"]);
+            var wave=ReadWave(row["wave"]);
+            BattleUnitSnapshot added=null;
+            BattleUnitSnapshot[] waveUnits=null;
+            if(kind==BattleFlowEventKind.UnitAdded)
+            {
+                if(PresentationMode!=OnlineBattleMode.Dungeon || row["addedUnit"] is not JObject newUnit)
+                    throw new InvalidDataException("A joined unit must contain its complete dungeon state.");
+                added=ReadUnit(newUnit);
+                if(added.Slot.Side!=BattleSide.Enemy || heroes.ContainsKey(added.DefinitionId) || !added.IsAlive || added.InstanceId!=(string)row["targetId"])
+                    throw new InvalidDataException("Invalid joined dungeon unit.");
+            }
+            if(kind==BattleFlowEventKind.WaveStarted)
+            {
+                if(wave==null || row["waveUnits"] is not JArray units || units.Count<2 || units.Count>8 || (int)row["amount"]!=wave.Index)
+                    throw new InvalidDataException("A wave change must contain its complete dungeon formation.");
+                waveUnits=units.OfType<JObject>().Select(unit=>ReadUnit(unit)).ToArray();
+                if(waveUnits.Length!=units.Count || waveUnits.Select(u=>u.InstanceId).Distinct(StringComparer.Ordinal).Count()!=waveUnits.Length ||
+                    waveUnits.Select(u=>u.Slot).Distinct().Count()!=waveUnits.Length ||
+                    !waveUnits.Any(u=>u.Slot.Side==BattleSide.Ally && u.IsAlive) ||
+                    !waveUnits.Any(u=>u.Slot.Side==BattleSide.Enemy && !heroes.ContainsKey(u.DefinitionId) && u.IsAlive))
+                    throw new InvalidDataException("Invalid dungeon wave formation.");
+            }
             return BattlePresentationWire.Event((ulong)row["sequence"], (int)row["turnNumber"],
-                ReadEnum<BattleFlowEventKind>(row["kind"]), (string)row["sourceId"], (string)row["targetId"], (int)row["amount"],
+                kind, (string)row["sourceId"], (string)row["targetId"], (int)row["amount"],
                 (string)row["skillId"], (string)row["presentationId"], ReadEnum<BattleActionOrigin>(row["origin"]),
                 ReadOptional<BattleStatusKind>(row["statusKind"]), ReadStatus(row["status"] as JObject),
                 side.HasValue ? Side(side.Value) : null, outcome.HasValue ? Outcome(outcome.Value) : null,
                 ReadEnum<BattleHitKind>(row["hitKind"]), ReadOptional<BattleEffectRejection>(row["effectRejection"]),
                 (bool)row["useSoulBurn"], (int?)row["remainingHealth"], (int?)row["maximumHealth"],
-                (bool?)row["immortalityPreventedLethalDamage"] ?? false, (int?)row["cooldownReduction"] ?? 0);
+                (bool?)row["immortalityPreventedLethalDamage"] ?? false, (int?)row["cooldownReduction"] ?? 0,
+                addedUnit:added,wave:wave,waveUnits:waveUnits);
         }
 
         private BattleSide Side(BattleSide side) => localIsHost ? side :

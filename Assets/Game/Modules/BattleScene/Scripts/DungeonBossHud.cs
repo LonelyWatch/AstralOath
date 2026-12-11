@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AstralOath.Client.Core;
+using AstralOath.Client.Common;
+using AstralOath.Shared.Battle;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.BattleScene
+{
+    // hpbar_boss.csb coordinates are authored in 1280x720. The container owns the fit;
+    // each fixed child has a centre anchor and an explicit source size/position.
+    internal sealed class DungeonBossHud : IDisposable
+    {
+        readonly RectTransform parent,root;
+        readonly Image fill,face,element,role;
+        readonly BattleOnlineHud.TeamBar healthTween;
+        readonly BattleStatusIcons statuses;
+        readonly DungeonWaveArt waveArt;
+        readonly Image[] chargeBase=new Image[3],chargeEnd=new Image[3];
+        readonly Image[][] chargeFills={new Image[4],new Image[4],new Image[4]};
+        readonly int[] displayedSkillSlots=new int[3];
+        readonly GameText name,level;
+        readonly Image[] icons=new Image[3];
+        readonly GameLongPress[] holds=new GameLongPress[3];
+        readonly BattleMonsterAssets monsters;
+        readonly Func<string,string> label;
+        BattleUnitSnapshot unit;
+        BattleMonsterArt cachedArt;
+        string cachedForm;
+        BattleMonsterSkill[] ordered=Array.Empty<BattleMonsterSkill>();
+
+        internal DungeonBossHud(BindingMap hud,DungeonWaveArt art,BattleMonsterAssets monsters,
+            IReadOnlyDictionary<string,Sprite> sprites,BattleStatusArt statusArt,Func<string,string> label,
+            Action<BattleStatusSnapshot,Image> inspectStatus,Action<BattleUnitSnapshot,int,Image> inspect)
+        {
+            parent=(RectTransform)hud.transform;this.monsters=monsters;this.label=label;waveArt=art;
+            root=Rect(parent,"DungeonBossHud",Vector2.zero,new Vector2(1280,720));
+            Image Image(string id,Sprite sprite,Vector2 position,Vector2 size)
+            {var image=Rect(root,id,position,size).gameObject.AddComponent<Image>();image.sprite=sprite;image.raycastTarget=false;return image;}
+            var damage=Image("BossHealthTrail",art.healthTrail,new Vector2(-72,314),new Vector2(540,16));
+            damage.type=UnityEngine.UI.Image.Type.Filled;damage.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;
+            fill=Image("BossHealthFill",art.healthFill,new Vector2(-72,314),new Vector2(540,16));
+            fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;
+            Image("BossHealthBorder",art.bossHealthBase,new Vector2(-65,313),new Vector2(570,35)).type=UnityEngine.UI.Image.Type.Sliced;
+            healthTween=new BattleOnlineHud.TeamBar(fill,damage);
+            var marks=Rect(root,"BossHealthMarks",new Vector2(-72,314),new Vector2(540,16)).gameObject.AddComponent<BattleHealthSegments>();
+            marks.SourceSprite=art.healthSplit;marks.UseFixedSections(20);marks.raycastTarget=false;
+            face=Image("BossFace",null,new Vector2(254.1f,307.9f),new Vector2(100.8f,100.8f));
+            Image("BossFaceRing",sprites.GetValueOrDefault("_hero_s_frame_ally"),new Vector2(255,307),new Vector2(113.4f,113.4f));
+            // Cocos child positions are measured from n_boss's 126px lower-left.
+            // Convert that parent domain before applying n_face's .9 scale.
+            Image("BossDecoration",art.bossHealthFrame,new Vector2(259.5f,295.3f),new Vector2(135.6f,116.8f));
+            name=Text("BossName",hud.Require<GameText>("wave"),new Vector2(-249.075f,344),new Vector2(161.85f,35),21.58f);
+            name.alignment=TextAlignmentOptions.Left;
+            Image("BossLevelTag",art.levelTag,new Vector2(145.05f,341.5f),new Vector2(30.1f,21));
+            level=Text("BossLevel",hud.Require<GameText>("wave"),new Vector2(184,342),new Vector2(49,30),30);
+            if(art.levelFont){level.font=art.levelFont;level.fontSharedMaterial=art.levelFont.material;level.color=Color.white;}
+            element=Image("BossElement",null,new Vector2(76,343),new Vector2(34,34));
+            role=Image("BossRole",null,new Vector2(110,342),new Vector2(29.9f,29.9f));
+            var statusFrame=Rect(root,"BossStatuses",new Vector2(-331.1f,249.3f),new Vector2(95.5556f,0));statusFrame.pivot=Vector2.zero;
+            statuses=new BattleStatusIcons(statusFrame,statusArt,12,inspectStatus,maximumColumns:12);
+            for(int i=0;i<3;i++)
+            {
+                int slot=i;
+                icons[i]=Image("BossSkill"+(i+1),null,new Vector2(67+i*55,281),new Vector2(49,51));
+                icons[i].raycastTarget=true;holds[i]=icons[i].gameObject.AddComponent<GameLongPress>();
+                holds[i].Held=()=>{if(unit!=null)inspect(unit,displayedSkillSlots[slot],icons[slot]);};
+                chargeBase[i]=Image("BossChargeBase"+(i+1),null,new Vector2(67+i*55,253),new Vector2(42,10.5f));
+                for(int part=0;part<4;part++)chargeFills[i][part]=Image("ChargeFill"+(i+1)+(part+1),null,new Vector2(67+i*55,253),new Vector2(42,10.5f));
+                chargeEnd[i]=Image("BossChargeEnd"+(i+1),art.chargeEnd,new Vector2(67+i*55,253),new Vector2(42,10.5f));
+            }
+            root.gameObject.SetActive(false);
+            GameText Text(string id,GameText template,Vector2 position,Vector2 size,float fontSize)
+            {
+                var text=Rect(root,id,position,size).gameObject.AddComponent<GameText>();
+                text.font=template.font;text.fontSharedMaterial=template.fontSharedMaterial;text.fontSize=fontSize;
+                text.raycastTarget=false;text.enableWordWrapping=false;return text;
+            }
+        }
+        static RectTransform Rect(Transform parent,string id,Vector2 position,Vector2 size)
+        {
+            var rect=new GameObject(id,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);
+            rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.anchoredPosition=position;rect.sizeDelta=size;return rect;
+        }
+        internal void Show(BattleUnitSnapshot boss,IReadOnlyDictionary<string,Sprite> sprites,long health,int maximum,
+            IReadOnlyList<BattleStatusSnapshot> presentedStatuses,bool visible,float delta,bool updateSkills)
+        {
+            unit=boss;root.gameObject.SetActive(visible && boss!=null);if(!root.gameObject.activeSelf)return;
+            root.localScale=Vector3.one*Mathf.Min(parent.rect.width/1280f,parent.rect.height/720f);
+            var art=monsters.entries.Single(row=>row.id==boss.DefinitionId);
+            name.text=label(boss.NameKey);level.text=boss.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);face.sprite=art.face;
+            element.sprite=sprites.GetValueOrDefault("cm_icon_prom"+boss.Element.ToString().ToLowerInvariant());
+            role.sprite=sprites.GetValueOrDefault("cm_icon_role_"+(art.role=="soul_weaver"?"manauser":art.role=="thief"?"assassin":art.role));role.enabled=role.sprite;
+            healthTween.Set(maximum>0?Mathf.Clamp01(health/(float)maximum):0,maximum);healthTween.Tick(delta);
+            statuses.Reconcile(presentedStatuses);
+            if(cachedArt!=art||cachedForm!=boss.Form.Id)
+            {
+                cachedArt=art;cachedForm=boss.Form.Id;
+                ordered=art.skills.Where(skill=>boss.Form.SkillIds.Contains(skill.id)).OrderBy(skill=>!skill.passive).ThenBy(skill=>skill.slot).ToArray();
+                for(int i=0;i<3;i++)displayedSkillSlots[i]=i<ordered.Length?boss.Form.SkillIds.ToList().IndexOf(ordered[i].id):0;
+            }
+            for(int i=0;i<3;i++)
+            {
+                var skill=i<ordered.Length?ordered[i]:null;
+                icons[i].sprite=skill?.icon;icons[i].gameObject.SetActive(skill?.icon);
+                if(!updateSkills)continue;
+                int remaining=skill==null?0:boss.GetCooldown(skill.id);
+                var row=skill==null||skill.cooldownTurns<2?null:waveArt.skillCharges.FirstOrDefault(value=>value.turns==skill.cooldownTurns);
+                bool show=row?.background;
+                chargeBase[i].sprite=row?.background;chargeBase[i].gameObject.SetActive(show);
+                int completed=row==null?0:Mathf.Clamp(row.turns-remaining,0,row.turns);
+                for(int part=0;part<4;part++)
+                {
+                    chargeFills[i][part].sprite=row!=null&&part<row.fills.Length?row.fills[part]:null;
+                    chargeFills[i][part].gameObject.SetActive(show&&part<completed&&chargeFills[i][part].sprite);
+                }
+                chargeEnd[i].gameObject.SetActive(show&&remaining==0);
+            }
+        }
+        public void Dispose()
+        {
+            statuses.Dispose();foreach(var hold in holds)if(hold)hold.Held=null;
+            if(root){root.gameObject.SetActive(false);UnityEngine.Object.Destroy(root.gameObject);}
+        }
+    }
+}

@@ -33,6 +33,64 @@ MonoBehaviour:
     image: {fileID: 21300000, guid: c5f08d7b4f16abd4a9278c4fcb53c04f, type: 3}
     icon: {fileID: 21300000, guid: aa5cec0ede994352baad72965a37850b, type: 3}
     grade: 0
+  typeCards:
+  - id: equipment
+    image: {fileID: 21300000, guid: 52c45caf81c471d47b246130d96361dc, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: accessory
+    image: {fileID: 21300000, guid: f28dbcff402e22b45810d1897650c4d6, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: equipment_stone
+    image: {fileID: 21300000, guid: 53b0e743776246a4bb0cd2d9cbfe3dee, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: accessory_stone
+    image: {fileID: 21300000, guid: f28dbcff402e22b45810d1897650c4d6, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: gold
+    image: {fileID: 21300000, guid: bf15bc1bea0a94547bd91521049d98ae, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: penguin
+    image: {fileID: 21300000, guid: 53b0e743776246a4bb0cd2d9cbfe3dee, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: spirit_flower
+    image: {fileID: 21300000, guid: bf15bc1bea0a94547bd91521049d98ae, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  stageBackdrops:
+  - id: equipment
+    image: {fileID: 21300000, guid: 5815719e770a5a15b27e5d77cbbc12bd, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: accessory
+    image: {fileID: 21300000, guid: 7c7e2d333cdb53388fc2347477126cf4, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: equipment_stone
+    image: {fileID: 21300000, guid: 6aa0c3919628542dbf31fab281c73c7c, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: accessory_stone
+    image: {fileID: 21300000, guid: 4dc3945a04335c5a9fcc6feeb524ad9e, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: gold
+    image: {fileID: 21300000, guid: 5a883967d0a550048a26f532eae32077, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: penguin
+    image: {fileID: 21300000, guid: efe30c337f3f5da19a77a95719727868, type: 3}
+    icon: {fileID: 0}
+    grade: 0
+  - id: spirit_flower
+    image: {fileID: 21300000, guid: 4db56c44ce475ffda4899ae2634d93d4, type: 3}
+    icon: {fileID: 0}
+    grade: 0
   materialIcons:
   - id: ma_m8011
     image: {fileID: 21300000, guid: 9501595dc06940769a6c0cd4d7e2c2a0, type: 3}
@@ -145,5 +203,7 @@ MonoBehaviour:
     image: {fileID: 21300000, guid: 19f33d37483159a2888a50136afea483, type: 3}
     icon: {fileID: 0}
     grade: 0
-  background: {fileID: 21300000, guid: 822cd26223b95af38f41ca978e1b2507, type: 3}
+  background: {fileID: 21300000, guid: b0e291e07ac31a443989ce613b7e14f3, type: 3}
+  menuBackground: {fileID: 21300000, guid: bd105e271c12474459bd866f849dfb5c, type: 3}
+  rewardBackground: {fileID: 21300000, guid: 2d776b167d3530343885a85b7a2059f3, type: 3}
   levelFrame: {fileID: 21300000, guid: 85949b65e2cd5e6db7ae6c1771855b2d, type: 3}

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AstralOath.Client.Common;
+using AstralOath.Shared.Battle;
 using UnityEngine;
 
 namespace AstralOath.Client.BattleScene
@@ -267,6 +268,17 @@ namespace AstralOath.Client.BattleScene
                     scale = Mathf.Min(scale, (halfWidth - feet) / (bounds.max.x - feet));
                 actor.SetBattleDisplayScale(Mathf.Max(1f, scale));
             }
+        }
+
+        internal void PositionDungeonActor(BattlePreviewActor actor,BattleSlot slot,bool boss,float sourceScale=1f)
+        {
+            // Dungeon reference12:40: the single boss stays on the right, rather than in the PvP front slot.
+            var feet=boss?new Vector2(.84f,.25f):OnlineAllyFeet[slot.Position-1];
+            if(slot.Side==BattleSide.Enemy && !boss)feet.x=1f-feet.x;
+            float height=designSize*2f,width=height*DesignAspect;
+            var position=actor.transform.parent.position;
+            actor.transform.parent.position=new Vector3((feet.x-.5f)*width,(feet.y-.5f)*height,position.z);
+            actor.SetBattleDisplayScale(OnlineBattleActorScale*sourceScale);
         }
 
         internal void BeginOnlineEntry(float wideScale)

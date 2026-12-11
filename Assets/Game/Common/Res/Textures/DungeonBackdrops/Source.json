@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "sourceDirectory": "SevenEpicRaw",
+  "sourcePrefix": "story/bg",
+  "sourcePixel": 0.01,
+  "combatBrightness": 0.5,
+  "entries": [
+    {
+      "id": "equipment",
+      "name": "RockPass",
+      "source": "dungeoncross.png",
+      "sha256": "c81b39a460101af8164ee0c7c280115d761bb770ff3c079cc68f184b14cd20f8",
+      "width": 1185,
+      "height": 540,
+      "menu": true,
+      "battle": false,
+      "battleScale": 1,
+      "battleAnchorY": 0.5,
+      "file": "RockPass.png",
+      "sourceSha256": "c81b39a460101af8164ee0c7c280115d761bb770ff3c079cc68f184b14cd20f8",
+      "outputSha256": "c81b39a460101af8164ee0c7c280115d761bb770ff3c079cc68f184b14cd20f8",
+      "sourceBytes": 283276,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "equipment_1",
+        "equipment_10",
+        "equipment_20",
+        "equipment_30",
+        "equipment_40",
+        "equipment_50",
+        "equipment_60"
+      ]
+    },
+    {
+      "id": "accessory",
+      "name": "AncientRuins",
+      "source": "ruin_bg.png",
+      "sha256": "73a934a445d9802d136d10dcf92f305bb5c657cb0f8e21b61d7298cff5ce707d",
+      "width": 960,
+      "height": 540,
+      "menu": true,
+      "battle": true,
+      "battleScale": 1,
+      "battleAnchorY": 0.5,
+      "file": "AncientRuins.png",
+      "sourceSha256": "73a934a445d9802d136d10dcf92f305bb5c657cb0f8e21b61d7298cff5ce707d",
+      "outputSha256": "73a934a445d9802d136d10dcf92f305bb5c657cb0f8e21b61d7298cff5ce707d",
+      "sourceBytes": 222855,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "accessory_1",
+        "accessory_10",
+        "accessory_20",
+        "accessory_30",
+        "accessory_40",
+        "accessory_50",
+        "accessory_60"
+      ]
+    },
+    {
+      "id": "equipment_stone",
+      "name": "CrystalMine",
+      "source": "cave_bg.png",
+      "sha256": "6b97aa3e3b7373fd10fc6190a797276e39e21deefa390799b4340f56565bba38",
+      "width": 960,
+      "height": 540,
+      "menu": true,
+      "battle": true,
+      "battleScale": 1,
+      "battleAnchorY": 0.5,
+      "file": "CrystalMine.png",
+      "sourceSha256": "6b97aa3e3b7373fd10fc6190a797276e39e21deefa390799b4340f56565bba38",
+      "outputSha256": "6b97aa3e3b7373fd10fc6190a797276e39e21deefa390799b4340f56565bba38",
+      "sourceBytes": 265716,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "equipment_stone_1",
+        "equipment_stone_10",
+        "equipment_stone_20",
+        "equipment_stone_30",
+        "equipment_stone_40",
+        "equipment_stone_50",
+        "equipment_stone_60"
+      ]
+    },
+    {
+      "id": "accessory_stone",
+      "name": "FrozenLake",
+      "source": "frozenlake_1.png",
+      "sha256": "11bc4eef4769fc99e367e11936b0cf591552e3bfecdeec05c6f5cbeb82891cc6",
+      "width": 2370,
+      "height": 1080,
+      "menu": true,
+      "battle": true,
+      "battleScale": 1.4,
+      "battleAnchorY": 0,
+      "file": "FrozenLake.png",
+      "sourceSha256": "11bc4eef4769fc99e367e11936b0cf591552e3bfecdeec05c6f5cbeb82891cc6",
+      "outputSha256": "11bc4eef4769fc99e367e11936b0cf591552e3bfecdeec05c6f5cbeb82891cc6",
+      "sourceBytes": 933155,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "accessory_stone_1",
+        "accessory_stone_10",
+        "accessory_stone_20",
+        "accessory_stone_30",
+        "accessory_stone_40",
+        "accessory_stone_50",
+        "accessory_stone_60"
+      ]
+    },
+    {
+      "id": "gold",
+      "name": "SunlitDesert",
+      "source": "desert1_bg.png",
+      "sha256": "560bda0fcb960e0566829f7fdb6b128eb10b06aeb3c5efc913d9c95e70005e81",
+      "width": 960,
+      "height": 540,
+      "menu": true,
+      "battle": true,
+      "battleScale": 1,
+      "battleAnchorY": 0.5,
+      "file": "SunlitDesert.png",
+      "sourceSha256": "560bda0fcb960e0566829f7fdb6b128eb10b06aeb3c5efc913d9c95e70005e81",
+      "outputSha256": "560bda0fcb960e0566829f7fdb6b128eb10b06aeb3c5efc913d9c95e70005e81",
+      "sourceBytes": 180107,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "gold_1",
+        "gold_10",
+        "gold_20",
+        "gold_30",
+        "gold_40",
+        "gold_50",
+        "gold_60"
+      ]
+    },
+    {
+      "id": "penguin",
+      "name": "GreenForest",
+      "source": "forest_bg.png",
+      "sha256": "f83cc368ab8eeb9f5d08854e99a9e6094d4685ff219c8c5eebd2efdbb5811aca",
+      "width": 960,
+      "height": 540,
+      "menu": true,
+      "battle": true,
+      "battleScale": 1,
+      "battleAnchorY": 0.5,
+      "file": "GreenForest.png",
+      "sourceSha256": "f83cc368ab8eeb9f5d08854e99a9e6094d4685ff219c8c5eebd2efdbb5811aca",
+      "outputSha256": "f83cc368ab8eeb9f5d08854e99a9e6094d4685ff219c8c5eebd2efdbb5811aca",
+      "sourceBytes": 226072,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "penguin_1",
+        "penguin_10",
+        "penguin_20",
+        "penguin_30",
+        "penguin_40",
+        "penguin_50",
+        "penguin_60"
+      ]
+    },
+    {
+      "id": "spirit_flower",
+      "name": "FlowerGarden",
+      "source": "garden1_bg.png",
+      "sha256": "9113baa70b063c03f30092cd27b2aaee52fe77bdfec1cd29024f10841ba55879",
+      "width": 1185,
+      "height": 540,
+      "menu": true,
+      "battle": true,
+      "battleScale": 1.8,
+      "battleAnchorY": 0,
+      "file": "FlowerGarden.png",
+      "sourceSha256": "9113baa70b063c03f30092cd27b2aaee52fe77bdfec1cd29024f10841ba55879",
+      "outputSha256": "9113baa70b063c03f30092cd27b2aaee52fe77bdfec1cd29024f10841ba55879",
+      "sourceBytes": 267041,
+      "alphaRange": [
+        255,
+        255
+      ],
+      "stageIds": [
+        "spirit_flower_1",
+        "spirit_flower_10",
+        "spirit_flower_20",
+        "spirit_flower_30",
+        "spirit_flower_40",
+        "spirit_flower_50",
+        "spirit_flower_60"
+      ]
+    }
+  ],
+  "provenance": {
+    "selection": "Project fixed category mapping using seven distinct original horizontal story images; this is not the unrecovered original giant-tree difficulty background.",
+    "pixels": "Whole original PNG bytes are copied exactly; no crop, stretch, composition, alpha edits, generated art or resolution upscaling.",
+    "battle": "Equipment retains its reviewed original dynamic Damed battle. The other six use their fixed full-image environment and preserve aspect with viewport cover.",
+    "framing": "battleScale and battleAnchorY are project composition calibration only. The original image, sprite rect and actor coordinates remain unchanged; the author enlarges the whole Sprite around the configured vertical anchor. Menus do not consume this world-only framing.",
+    "brightness": "Shared combatBrightness is an explicit project sRGB phase calibration; the runtime converts it once."
+  }
+}

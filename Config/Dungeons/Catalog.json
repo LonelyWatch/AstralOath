@@ -602,7 +602,7 @@
       "accountExperience": 1400,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_1",
-      "enemyRef": "difficulty_1"
+      "enemyRef": "equipment_1"
     },
     {
       "id": "equipment_10",
@@ -614,7 +614,7 @@
       "accountExperience": 1500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_10",
-      "enemyRef": "difficulty_2"
+      "enemyRef": "equipment_10"
     },
     {
       "id": "equipment_20",
@@ -626,7 +626,7 @@
       "accountExperience": 6500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_20",
-      "enemyRef": "difficulty_3"
+      "enemyRef": "equipment_20"
     },
     {
       "id": "equipment_30",
@@ -638,7 +638,7 @@
       "accountExperience": 17000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_30",
-      "enemyRef": "difficulty_4"
+      "enemyRef": "equipment_30"
     },
     {
       "id": "equipment_40",
@@ -650,7 +650,7 @@
       "accountExperience": 21000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_40",
-      "enemyRef": "difficulty_5"
+      "enemyRef": "equipment_40"
     },
     {
       "id": "equipment_50",
@@ -662,7 +662,7 @@
       "accountExperience": 25000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_50",
-      "enemyRef": "difficulty_6"
+      "enemyRef": "equipment_50"
     },
     {
       "id": "equipment_60",
@@ -674,7 +674,7 @@
       "accountExperience": 29000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_60",
-      "enemyRef": "difficulty_7"
+      "enemyRef": "equipment_60"
     },
     {
       "id": "accessory_1",
@@ -686,7 +686,7 @@
       "accountExperience": 1400,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_1",
-      "enemyRef": "difficulty_1"
+      "enemyRef": "accessory_1"
     },
     {
       "id": "accessory_10",
@@ -698,7 +698,7 @@
       "accountExperience": 1500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_10",
-      "enemyRef": "difficulty_2"
+      "enemyRef": "accessory_10"
     },
     {
       "id": "accessory_20",
@@ -710,7 +710,7 @@
       "accountExperience": 6500,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_20",
-      "enemyRef": "difficulty_3"
+      "enemyRef": "accessory_20"
     },
     {
       "id": "accessory_30",
@@ -722,7 +722,7 @@
       "accountExperience": 17000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_30",
-      "enemyRef": "difficulty_4"
+      "enemyRef": "accessory_30"
     },
     {
       "id": "accessory_40",
@@ -734,7 +734,7 @@
       "accountExperience": 21000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_40",
-      "enemyRef": "difficulty_5"
+      "enemyRef": "accessory_40"
     },
     {
       "id": "accessory_50",
@@ -746,7 +746,7 @@
       "accountExperience": 25000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_50",
-      "enemyRef": "difficulty_6"
+      "enemyRef": "accessory_50"
     },
     {
       "id": "accessory_60",
@@ -758,7 +758,7 @@
       "accountExperience": 29000,
       "fixedRewards": [],
       "equipmentDropTableId": "drop_60",
-      "enemyRef": "difficulty_7"
+      "enemyRef": "accessory_60"
     },
     {
       "id": "equipment_stone_1",
@@ -775,7 +775,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_1"
+      "enemyRef": "equipment_stone_1"
     },
     {
       "id": "equipment_stone_10",
@@ -792,7 +792,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_2"
+      "enemyRef": "equipment_stone_10"
     },
     {
       "id": "equipment_stone_20",
@@ -809,7 +809,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_3"
+      "enemyRef": "equipment_stone_20"
     },
     {
       "id": "equipment_stone_30",
@@ -830,7 +830,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_4"
+      "enemyRef": "equipment_stone_30"
     },
     {
       "id": "equipment_stone_40",
@@ -847,7 +847,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_5"
+      "enemyRef": "equipment_stone_40"
     },
     {
       "id": "equipment_stone_50",
@@ -868,7 +868,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_6"
+      "enemyRef": "equipment_stone_50"
     },
     {
       "id": "equipment_stone_60",
@@ -889,7 +889,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_7"
+      "enemyRef": "equipment_stone_60"
     },
     {
       "id": "accessory_stone_1",
@@ -906,7 +906,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_1"
+      "enemyRef": "accessory_stone_1"
     },
     {
       "id": "accessory_stone_10",
@@ -923,7 +923,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_2"
+      "enemyRef": "accessory_stone_10"
     },
     {
       "id": "accessory_stone_20",
@@ -940,7 +940,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_3"
+      "enemyRef": "accessory_stone_20"
     },
     {
       "id": "accessory_stone_30",
@@ -961,7 +961,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_4"
+      "enemyRef": "accessory_stone_30"
     },
     {
       "id": "accessory_stone_40",
@@ -978,7 +978,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_5"
+      "enemyRef": "accessory_stone_40"
     },
     {
       "id": "accessory_stone_50",
@@ -999,7 +999,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_6"
+      "enemyRef": "accessory_stone_50"
     },
     {
       "id": "accessory_stone_60",
@@ -1020,7 +1020,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_7"
+      "enemyRef": "accessory_stone_60"
     },
     {
       "id": "gold_1",
@@ -1037,7 +1037,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_1"
+      "enemyRef": "gold_1"
     },
     {
       "id": "gold_10",
@@ -1054,7 +1054,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_2"
+      "enemyRef": "gold_10"
     },
     {
       "id": "gold_20",
@@ -1071,7 +1071,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_3"
+      "enemyRef": "gold_20"
     },
     {
       "id": "gold_30",
@@ -1088,7 +1088,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_4"
+      "enemyRef": "gold_30"
     },
     {
       "id": "gold_40",
@@ -1105,7 +1105,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_5"
+      "enemyRef": "gold_40"
     },
     {
       "id": "gold_50",
@@ -1122,7 +1122,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_6"
+      "enemyRef": "gold_50"
     },
     {
       "id": "gold_60",
@@ -1139,7 +1139,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_7"
+      "enemyRef": "gold_60"
     },
     {
       "id": "penguin_1",
@@ -1156,7 +1156,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_1"
+      "enemyRef": "penguin_1"
     },
     {
       "id": "penguin_10",
@@ -1173,7 +1173,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_2"
+      "enemyRef": "penguin_10"
     },
     {
       "id": "penguin_20",
@@ -1190,7 +1190,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_3"
+      "enemyRef": "penguin_20"
     },
     {
       "id": "penguin_30",
@@ -1207,7 +1207,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_4"
+      "enemyRef": "penguin_30"
     },
     {
       "id": "penguin_40",
@@ -1224,7 +1224,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_5"
+      "enemyRef": "penguin_40"
     },
     {
       "id": "penguin_50",
@@ -1241,7 +1241,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_6"
+      "enemyRef": "penguin_50"
     },
     {
       "id": "penguin_60",
@@ -1258,7 +1258,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_7"
+      "enemyRef": "penguin_60"
     },
     {
       "id": "spirit_flower_1",
@@ -1275,7 +1275,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_1"
+      "enemyRef": "spirit_flower_1"
     },
     {
       "id": "spirit_flower_10",
@@ -1292,7 +1292,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_2"
+      "enemyRef": "spirit_flower_10"
     },
     {
       "id": "spirit_flower_20",
@@ -1313,7 +1313,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_3"
+      "enemyRef": "spirit_flower_20"
     },
     {
       "id": "spirit_flower_30",
@@ -1334,7 +1334,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_4"
+      "enemyRef": "spirit_flower_30"
     },
     {
       "id": "spirit_flower_40",
@@ -1359,7 +1359,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_5"
+      "enemyRef": "spirit_flower_40"
     },
     {
       "id": "spirit_flower_50",
@@ -1384,7 +1384,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_6"
+      "enemyRef": "spirit_flower_50"
     },
     {
       "id": "spirit_flower_60",
@@ -1409,7 +1409,7 @@
         }
       ],
       "equipmentDropTableId": null,
-      "enemyRef": "difficulty_7"
+      "enemyRef": "spirit_flower_60"
     }
   ]
 }

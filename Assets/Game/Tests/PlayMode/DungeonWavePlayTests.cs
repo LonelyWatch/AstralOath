@@ -1,0 +1,320 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using AstralOath.Client.BattleScene;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Shared.Battle;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Serialization;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object=UnityEngine.Object;
+
+namespace AstralOath.Client.Tests
+{
+    // Real Shared commands, real online decoder/queue, original imported NPCs and actual BattleScene.
+    // The transport is an injected accepted batch, not a live server/database or whole-game claim.
+    public sealed class DungeonWavePlayTests
+    {
+        const BindingFlags Members=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance;
+        Scene scene;BindingScope owner;IDisposable session;
+        static object Field(object target,string name)=>target.GetType().GetField(name,Members).GetValue(target);
+        static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Members).Invoke(target,args);
+        static JObject Json(object value)=>JObject.FromObject(value,JsonSerializer.Create(new JsonSerializerSettings{ContractResolver=new CamelCasePropertyNamesContractResolver()}));
+        static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;task.GetAwaiter().GetResult();}
+
+        [UnityTest]
+        public IEnumerator TheSceneOwnsOneHudGateAcrossCoveredAndReopenedPresentationScopes()
+        {
+            var root=new GameObject("DungeonGateFixture",typeof(Canvas));root.SetActive(false);
+            var host=root.AddComponent<BattleHudPreview>();host.AutoStartBattle=false;
+            var child=new GameObject("BattleHud",typeof(RectTransform),typeof(BindingMap));child.transform.SetParent(root.transform,false);
+            typeof(BattleHudPreview).GetField("hud",Members).SetValue(host,child.GetComponent<BindingMap>());
+            try
+            {
+                var gate=(CanvasGroup)Call(host,"EnsureHudGate");Assert.That(gate,Is.Not.Null);
+                Assert.That((CanvasGroup)Call(host,"EnsureHudGate"),Is.SameAs(gate));
+                Call(host,"ClearBinding");yield return null;
+                Assert.That(gate&&gate.gameObject==child,Is.True,"Closing a presentation may not schedule destruction of the host-owned group.");
+                Assert.That((CanvasGroup)Call(host,"EnsureHudGate"),Is.SameAs(gate));Assert.That(child.GetComponents<CanvasGroup>(),Has.Length.EqualTo(1));
+            }
+            finally{Object.Destroy(root);}
+        }
+
+        [UnityTest,Timeout(150000)]
+        public IEnumerator QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss()
+        {
+            var catalogAsset=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json");
+            var catalog=JsonConvert.DeserializeObject<BattleCatalogData>(catalogAsset.text);
+            var monsterArt=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>("Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+            Assert.That(monsterArt,Is.Not.Null,"Generate the reviewed original monster payload first.");
+            var monsters=new BattleMonsterCatalog(JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(monsterArt.catalog.text));
+            BattleUnit Npc(string id,string definition,int slot,int health,MonsterRank rank,int speed=1)=>BattleUnit.CreateMonster(id,monsters.GetDefinition(definition),
+                new BattleSlot(BattleSide.Enemy,slot),10,rank,new BattleStats(1,health,0,speed,0,15000,0,0));
+            var guards=new[]{Npc("enemy-w1-1","skeleton_d_n_mon1",1,1,MonsterRank.Normal),
+                Npc("enemy-w1-2","undeadcd_d_n_mon1",2,1,MonsterRank.Normal,200),Npc("enemy-w1-3","undeadcd_d_n_mon1",3,1,MonsterRank.Normal)};
+            var boss=Npc("enemy-w2-1","spirit_d_b_mon1",1,2500,MonsterRank.Boss);
+            var waves=new[]{new BattleWaveDefinition("guards",guards,false),new BattleWaveDefinition("boss",new[]{boss},true)};
+            var allies=new[]{"c1001","c1002","c1005","c2007"}.Select(id=>new BattleOwnedHero(id,60,6,6)).ToArray();
+            var match=BattlePreviewFactory.CreateOwnedEncounter("native-waves",73,catalog,allies,guards,monsters:monsters,waves:waves);
+            var initial=match.Snapshot;var actions=new List<BattleFlowEvent>();
+            var ai=new BattleAiPolicy(catalog,monsters:monsters);
+            for(int i=0;i<40 && match.Snapshot.Wave.Index==1;i++)
+            {
+                var state=match.Snapshot;var choice=ai.ChooseAction(state);Assert.That(choice,Is.Not.Null);
+                var reply=match.Submit(new BattleSkillCommand(state.BattleId,state.RulesVersion,state.LastCommandSequence+1,"native-"+i,state.CurrentActorId,choice.SkillId,choice.TargetId,choice.UseSoulBurn));
+                Assert.That(reply.Status,Is.EqualTo(BattleCommandStatus.Accepted));actions.AddRange(reply.Events);
+            }
+            Assert.That(match.Snapshot.Wave.Index,Is.EqualTo(2));Assert.That(match.Snapshot.Outcome,Is.EqualTo(BattleOutcome.InProgress));
+            Assert.That(actions.Any(item=>item.Kind==BattleFlowEventKind.Action && item.SourceId=="enemy-w1-2"),Is.True,
+                "This presentation batch must exercise an original NPC skill, not only stationary monster bodies.");
+            using var hash=SHA256.Create();string digest=BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(catalogAsset.text.TrimStart('\ufeff').Replace("\r\n","\n")))).Replace("-","");
+            var type=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleOnlineSession",true);
+            var mode=Enum.Parse(type.Assembly.GetType("AstralOath.Client.BattleScene.OnlineBattleMode"),"Dungeon");
+            session=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{new Uri("http://127.0.0.1:1"),"native-waves","native-waves","fixture-rules","fixture",true,mode,digest},null);
+            type.GetField("nextPoll",Members).SetValue(session,float.MaxValue);
+            SceneManager.sceneLoaded+=DisablePreview;
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(value=>value);
+            owner=new BindingScope(default);
+            if(!Object.FindObjectsOfType<AudioListener>().Any(value=>value.isActiveAndEnabled))
+            {
+                var audio=new GameObject("DungeonTestAudio",typeof(AudioListener));SceneManager.MoveGameObjectToScene(audio,scene);
+                owner.Add(()=>{if(audio)Object.Destroy(audio);});
+            }
+
+            var providerType=type.Assembly.GetType("AstralOath.Client.BattleScene.BattlePreviewAssets",true);
+            var provider=Activator.CreateInstance(providerType,Members,null,new[]{Field(host,"rosterIndex")},null);
+            host.BindRosterAssets((IAssetService)provider,owner);
+            var opening=new JObject{["contentHash"]="fixture-rules",["snapshot"]=Json(initial),["events"]=new JArray(match.OpeningEvents.Select(Json)),["snapshotReset"]=false};
+            var displayCatalog=(BattleCatalogData)Call(host,"AcceptOnlineSnapshot",session,(opening,0d,0d));
+            yield return Done((Task)Call(host,"ConfigureOnlineRosterAsync",initial,owner.Token));
+            var transitions=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
+            var waveArt=(DungeonWaveArt)Field(host,"waveArt");Assert.That(waveArt.stages,Is.Not.Empty,"Generate the reviewed layered dungeon stage first.");
+            int abandoned=0,restarted=0;
+            Call(host,"SetDungeonUi",new DungeonBattleUi("原素材多波验证",_=>{abandoned++;return Task.CompletedTask;},_=>{restarted++;return Task.CompletedTask;},waveArt.stages[0].stageIds[0]));
+            Call(host,"PrepareOnline",session,transitions,displayCatalog);Call(host,"FinishOnlineEntry");
+            var simulation=Field(host,"simulation");var hud=(BindingMap)Field(host,"hud");
+            WriteRenderState(hud,"WaveOneRenderState");
+            yield return Capture("WaveOne");
+            AssertStageShade(simulation,true);
+            var missing=new List<string>();
+            if(!hud.Require<GameButton>("auto").gameObject.activeSelf)missing.Add("Dungeon automatic combat is a visible PvE control.");
+            if(!hud.Require<GameButton>("pause").gameObject.activeSelf)missing.Add("Dungeon pause is available.");
+            if(!hud.transform.Find("DungeonNpcPortrait"))missing.Add("The acting NPC uses its original large portrait skeleton, not a magnified face.");
+            Assert.That(missing,Is.Empty,string.Join("\n",missing));
+            Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentsInChildren<MeshFilter>(true).Any(filter=>filter.sharedMesh&&filter.sharedMesh.vertexCount>0),Is.True,"The NPC portrait must contain the source skeleton's actual geometry.");
+            hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True);
+            hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.False);
+            hud.Require<GameButton>("pause").onClick.Invoke();Assert.That((bool)simulation.GetType().GetProperty("IsPaused",Members).GetValue(simulation),Is.True);
+            var pause=hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
+            Assert.That(pause.gameObject.activeSelf,Is.True);Assert.That(pause.Require<GameButton>("settings").interactable,Is.False);
+            yield return null;
+            AssertDungeonHud(hud,false,false);
+            AssertStageShade(simulation,true);
+            WriteRenderState(hud,"PauseRenderState");
+            yield return Capture("Pause");
+            pause.Require<GameButton>("abandon").onClick.Invoke();var confirm=pause.Require<BindingMap>("confirmation");
+            Assert.That(confirm.gameObject.activeSelf,Is.True);Assert.That(abandoned,Is.Zero);
+            yield return Capture("AbandonConfirmation");confirm.Require<GameButton>("cancel").onClick.Invoke();
+            Assert.That(confirm.gameObject.activeSelf,Is.False);Assert.That(abandoned,Is.Zero);
+            pause.Require<GameButton>("restart").onClick.Invoke();Assert.That(restarted,Is.Zero);
+            Assert.That(confirm.gameObject.activeSelf,Is.True,"The reopened menu must retain its scoped bindings while covered by confirmation.");
+            yield return Capture("RestartConfirmation");confirm.Require<GameButton>("confirm").onClick.Invoke();
+            Assert.That(restarted,Is.EqualTo(1));Assert.That(abandoned,Is.Zero);
+            pause.Require<GameButton>("close").onClick.Invoke();pause.Require<GameButton>("resume").onClick.Invoke();
+            Assert.That((bool)simulation.GetType().GetProperty("IsPaused",Members).GetValue(simulation),Is.False);
+            yield return null;
+            AssertDungeonHud(hud,true,true);
+            hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True,"Covering the HUD must retain its scoped button listeners.");
+            hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.False);
+
+            var updateType=type.GetNestedType("Update",BindingFlags.NonPublic);var update=Activator.CreateInstance(updateType,true);
+            updateType.GetField("Snapshot",Members).SetValue(update,match.Snapshot);updateType.GetField("Events",Members).SetValue(update,actions.ToArray());
+            type.GetField("openingActions",Members).SetValue(session,update);
+            var phases=new HashSet<int>();bool ready=false;var queueTrace=new List<object>();
+            const double presentationLimitSeconds=60;
+            double queueStart=Time.realtimeSinceStartupAsDouble;float queueDelta=0,nextTraceAt=0;int queueFrames=0;
+            for(;queueDelta<presentationLimitSeconds && Time.realtimeSinceStartupAsDouble-queueStart<presentationLimitSeconds;queueFrames++)
+            {
+                yield return null;queueDelta+=Time.unscaledDeltaTime;
+                if(queueDelta>=nextTraceAt){queueTrace.Add(QueueState(simulation,queueFrames,Time.realtimeSinceStartupAsDouble-queueStart,queueDelta));nextTraceAt+=.5f;}
+                var transition=Field(simulation,"waveTransition");Assert.That(transition,Is.Not.Null);
+                bool running=(bool)transition.GetType().GetProperty("IsRunning",Members).GetValue(transition);
+                int phase=(int)Field(transition,"phase");
+                float phaseTime=phase==0?(float)Field(transition,"elapsed"):((AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"boss")).Time;
+                if(running && !phases.Contains(phase) && phaseTime>(phase==2?1.9f:phase==1?.95f:.5f))
+                {
+                    AssertDungeonHud(hud,false,true);
+                    AssertStageShade(simulation,false);
+                    phases.Add(phase);yield return Capture(phase==0?"Running":phase==1?"Warning":"BossIntro");
+                }
+                var roster=Field(simulation,"presentationRoster");var views=(IDictionary)Field(simulation,"views");var active=(IReadOnlyList<BattleUnitSnapshot>)roster.GetType().GetProperty("ActiveUnits",Members).GetValue(roster);
+                if(!running && active.Any(u=>u.InstanceId=="enemy-w2-1") && !(bool)simulation.GetType().GetProperty("Busy",Members).GetValue(simulation))
+                {ready=true;break;}
+            }
+            queueTrace.Add(QueueState(simulation,queueFrames,Time.realtimeSinceStartupAsDouble-queueStart,queueDelta));
+            string traceDirectory=CaptureDirectory();Directory.CreateDirectory(traceDirectory);
+            File.WriteAllText(Path.Combine(traceDirectory,"WaveQueueTrace.json"),JsonConvert.SerializeObject(new{eventCount=actions.Count,first=actions.First().Sequence,last=actions.Last().Sequence,trace=queueTrace},Formatting.Indented));
+            if(!ready)yield return Capture("QueuePending");
+            Assert.That(ready,Is.True,"The same event queue must finish all old deaths and enter the next boss.");
+            Assert.That(phases,Is.EquivalentTo(new[]{0,1,2}));
+            var world=scene.GetRootGameObjects().Single(root=>root.name==NodeLabel.Format("Units")).transform;
+            var enemy=world.Find(NodeLabel.Path("Enemies")).GetChild(0).GetComponentInChildren<BattlePreviewActor>(true);
+            Assert.That(enemy.GetType().GetProperty("HeroId",Members).GetValue(enemy),Is.EqualTo("spirit_d_b_mon1"));
+            Assert.That(hud.transform.Find("DungeonBossHud").gameObject.activeInHierarchy,Is.True);
+            Assert.That(hud.Require<GameText>("wave").text,Is.EqualTo("2/2"));
+            yield return new WaitForSecondsRealtime(.35f);
+            AssertStageShade(simulation,true);
+            yield return Capture("BossWave");
+            // Reconnect restores a different saved roster without assuming the old dictionary keys.
+            type.GetProperty("Snapshot",Members).SetValue(session,initial);Call(simulation,"RefreshPresentation",true);
+            Assert.That(enemy.GetType().GetProperty("HeroId",Members).GetValue(enemy),Is.EqualTo("skeleton_d_n_mon1"));
+            yield return Capture("RestoredWaveOne");
+            AssertStageShade(simulation,true);
+            type.GetProperty("Snapshot",Members).SetValue(session,match.Snapshot);Call(simulation,"RefreshPresentation",true);
+            Assert.That(enemy.GetType().GetProperty("HeroId",Members).GetValue(enemy),Is.EqualTo("spirit_d_b_mon1"));
+            yield return Capture("RestoredBossWave");
+            AssertStageShade(simulation,true);
+            var terminalEvents=new List<BattleFlowEvent>();
+            for(int i=0;i<40 && match.Snapshot.Outcome==BattleOutcome.InProgress;i++)
+            {
+                var state=match.Snapshot;var choice=ai.ChooseAction(state);Assert.That(choice,Is.Not.Null);
+                var reply=match.Submit(new BattleSkillCommand(state.BattleId,state.RulesVersion,state.LastCommandSequence+1,"terminal-"+i,state.CurrentActorId,choice.SkillId,choice.TargetId,choice.UseSoulBurn));
+                Assert.That(reply.Status,Is.EqualTo(BattleCommandStatus.Accepted));terminalEvents.AddRange(reply.Events);
+            }
+            Assert.That(match.Snapshot.Outcome,Is.EqualTo(BattleOutcome.AllyVictory));
+            int notifications=0;void Finished(string id,BattleSnapshot state){if(id==match.Snapshot.BattleId)notifications++;}
+            BattleOnlineLaunch.DungeonFinished+=Finished;
+            try
+            {
+                var terminal=Activator.CreateInstance(updateType,true);
+                updateType.GetField("Snapshot",Members).SetValue(terminal,match.Snapshot);updateType.GetField("Events",Members).SetValue(terminal,terminalEvents.ToArray());
+                type.GetField("openingActions",Members).SetValue(session,terminal);
+                bool clear=false;double finalStart=Time.realtimeSinceStartupAsDouble;float finalDelta=0;
+                while(notifications==0 && finalDelta<presentationLimitSeconds && Time.realtimeSinceStartupAsDouble-finalStart<presentationLimitSeconds)
+                {
+                    yield return null;finalDelta+=Time.unscaledDeltaTime;
+                    var transition=Field(simulation,"waveTransition");
+                    bool running=(bool)transition.GetType().GetProperty("IsRunning",Members).GetValue(transition);
+                    if(running && (int)Field(transition,"phase")==3)
+                    {
+                        Assert.That(notifications,Is.Zero,"The reward page must wait for the original CLEAR presentation.");
+                        var player=(AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"clear");
+                        if(!clear && player.CurrentAnimation==waveArt.clearLoopAnimation && player.Time>.4f)
+                        {AssertDungeonHud(hud,false,true);clear=true;yield return Capture("Clear");}
+                    }
+                }
+                Assert.That(clear,Is.True,"The actual original CLEAR mesh must be shown between the final death and MVP.");
+                Assert.That(notifications,Is.EqualTo(1));
+                AssertStageShade(simulation,false);
+                for(int i=0;i<5;i++)yield return null;
+                Assert.That(notifications,Is.EqualTo(1));
+            }
+            finally{BattleOnlineLaunch.DungeonFinished-=Finished;}
+            var retainedGate=hud.GetComponent<CanvasGroup>();Call(host,"ClearBinding");yield return null;
+            Assert.That(retainedGate,Is.Not.Null);Assert.That(retainedGate&&retainedGate.gameObject==hud.gameObject,Is.True);
+            Assert.That(hud.GetComponents<CanvasGroup>(),Has.Length.EqualTo(1));
+            Assert.That((CanvasGroup)Call(host,"EnsureHudGate"),Is.SameAs(retainedGate));
+
+        }
+        static void AssertStageShade(object simulation,bool combat)
+        {
+            var stage=Field(simulation,"dungeonStage");Assert.That(stage,Is.Not.Null);
+            var art=(DungeonStageArt)Field(stage,"art");
+            var configured=typeof(DungeonStageArt).GetField("combatBrightness",Members);
+            Assert.That(configured,Is.Not.Null);
+            float value=combat?(float)configured.GetValue(art):1f;
+            if(QualitySettings.activeColorSpace==ColorSpace.Linear)value=Mathf.GammaToLinearSpace(value);
+            var root=(GameObject)stage.GetType().GetProperty("Background",Members).GetValue(stage);
+            foreach(var renderer in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var block=new MaterialPropertyBlock();renderer.GetPropertyBlock(block);
+                Assert.That(block.GetFloat("_PresentationBrightness"),Is.EqualTo(value).Within(.0001f),
+                    "The current presentation phase owns stage brightness independently of CanAct: "+renderer.name);
+            }
+        }
+        static void AssertDungeonHud(BindingMap hud,bool combatVisible,bool topVisible)
+        {
+            bool Visible(Transform item)=>item.gameObject.activeInHierarchy && item.GetComponentsInParent<CanvasGroup>(true).All(group=>group.alpha>.001f);
+            foreach(string name in new[]{"Active Unit","Combat Readiness","Unit Status"})
+            {
+                var group=hud.transform.Find(NodeLabel.Path(name));Assert.That(group,Is.Not.Null,name);
+                Assert.That(Visible(group),Is.EqualTo(combatVisible),
+                    name+" must follow the original dungeon presentation cover and restore afterward.");
+            }
+            Assert.That(Visible(hud.transform.Find(NodeLabel.Path("Top Bar"))),Is.EqualTo(topVisible));
+        }
+        static void DisablePreview(Scene loaded,LoadSceneMode mode)
+        {
+            if(loaded.path!=BattleOnlineLaunch.ScenePath)return;
+            SceneManager.sceneLoaded-=DisablePreview;
+            foreach(var root in loaded.GetRootGameObjects()){var host=root.GetComponent<BattleHudPreview>();if(host)host.AutoStartBattle=false;}
+        }
+        IEnumerator Capture(string name)
+        {
+            string output=CaptureDirectory();
+            return BattleActionFeedbackVisualTests.CaptureScene(scene,name,output,2348,1320);
+        }
+        static string CaptureDirectory()=>Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE")??Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/DungeonRedo/NativeWaves"));
+        static object QueueState(object simulation,int frame,double wall,float delta)
+        {
+            object Property(object value,string name)=>value.GetType().GetProperty(name,Members).GetValue(value);
+            var pending=((IEnumerable)Field(simulation,"playback")).Cast<BattleFlowEvent>().ToArray();
+            var stage=Field(simulation,"skillPresentation");var transition=Field(simulation,"waveTransition");
+            var roster=Field(simulation,"presentationRoster");var views=(IDictionary)Field(simulation,"views");
+            return new{frame,wall,unscaledDelta=delta,currentDelta=Time.unscaledDeltaTime,paused=Property(simulation,"IsPaused"),entering=Field(simulation,"entering"),
+                busy=Property(simulation,"Busy"),hasAction=Property(simulation,"HasActionPresentation"),turnEntry=Property(simulation,"IsTurnEntryPlaying"),
+                skill=Field(simulation,"presentedSkillId"),actionElapsed=Field(simulation,"actionElapsed"),actionDuration=Field(simulation,"actionDuration"),impact=Field(simulation,"impactSeconds"),
+                skipped=Field(simulation,"skippedTurnRemaining"),stageTime=Property(stage,"StageTime"),cutin=Property(stage,"CutinRemainingSeconds"),
+                feedback=((ICollection)Field(simulation,"pendingFeedback")).Count,recoveries=((ICollection)Field(simulation,"recoveryStages")).Count,
+                queue=pending.Length,next=pending.Take(3).Select(value=>new{sequence=value.Sequence,kind=value.Kind.ToString(),source=value.SourceId,target=value.TargetId,skill=value.SkillId}).ToArray(),
+                roster=((IReadOnlyList<BattleUnitSnapshot>)Property(roster,"ActiveUnits")).Select(value=>value.InstanceId).ToArray(),
+                views=views.Keys.Cast<string>().Select(id=>new{id,death=Property(views[id],"DeathStarted"),blocking=Property(views[id],"BlocksNextAction"),health=Property(views[id],"PresentedHealth")}).ToArray(),
+                wave=new{running=Property(transition,"IsRunning"),phase=Field(transition,"phase"),elapsed=Field(transition,"elapsed")}};
+        }
+
+        static void WriteRenderState(BindingMap hud,string name)
+        {
+            string directory=CaptureDirectory();
+            float[] R(Transform item){var rect=((RectTransform)item).rect;return new[]{rect.x,rect.y,rect.width,rect.height};}
+            float[] S(Transform item){var scale=item.lossyScale;return new[]{scale.x,scale.y,scale.z};}
+            int VertexCount(Renderer item)
+            {
+                var filter=item.GetComponent<MeshFilter>();if(!filter)return 0;
+                var mesh=filter.sharedMesh;return mesh?mesh.vertexCount:0;
+            }
+
+            var data=new{screen=new{width=Screen.width,height=Screen.height},hud=new{rect=R(hud.transform),scale=S(hud.transform)},canvases=hud.GetComponentInParent<Canvas>().GetComponentsInChildren<Canvas>(true).Select(value=>new{
+                name=value.name,active=value.isActiveAndEnabled,order=value.sortingOrder,overridden=value.overrideSorting,layer=value.sortingLayerID,
+                root=value.rootCanvas.name,rootOrder=value.rootCanvas.sortingOrder,factor=value.scaleFactor,rect=R(value.transform),scale=S(value.transform),mode=value.renderMode.ToString(),camera=value.worldCamera?value.worldCamera.name:"none"}),
+                foreground=hud.gameObject.scene.GetRootGameObjects().Where(value=>value.name=="DungeonStage").SelectMany(value=>value.GetComponentsInChildren<Renderer>(true)).Select(value=>new{
+                    name=value.name,order=value.sortingOrder,layer=value.sortingLayerID,queue=value.sharedMaterial?value.sharedMaterial.renderQueue:0,
+                    shader=value.sharedMaterial?value.sharedMaterial.shader.name:"none",z=value.transform.position.z,
+                    bounds=new[]{value.bounds.min.x,value.bounds.min.y,value.bounds.max.x,value.bounds.max.y},vertices=VertexCount(value)}),
+                tracks=((IEnumerable)Field(Field(hud.GetComponentInParent<BattleHudPreview>(),"dungeonStage"),"tracks")).Cast<object>().Select(value=>{
+                    var player=(AstralOath.Client.Skeletons.ISkeletonPlayer)Field(value,"Player");return new{name=player.Root.transform.parent.name,active=player.Root.activeInHierarchy,animation=player.CurrentAnimation,time=player.Time,duration=player.Duration};})};
+            Directory.CreateDirectory(directory);File.WriteAllText(Path.Combine(directory,name+".json"),JsonConvert.SerializeObject(data,Formatting.Indented));
+        }
+
+        [UnityTearDown]public IEnumerator Cleanup()
+        {
+            SceneManager.sceneLoaded-=DisablePreview;
+            if(scene.IsValid()&&scene.isLoaded)yield return SceneManager.UnloadSceneAsync(scene);
+            owner?.Dispose();owner=null;session?.Dispose();session=null;
+        }
+    }
+}
+#endif

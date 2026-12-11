@@ -104,7 +104,7 @@ class CatalogTests(unittest.TestCase):
         self.invalid(lambda c: c["stages"][1].update(difficulty=1, unlockRank=1))
 
     def test_known_enemy_formation_can_be_enabled(self):
-        self.catalog["stages"][0]["enemyRef"] = "difficulty_1"
+        self.catalog["stages"][0]["enemyRef"] = read_json(CATALOG.with_name("Enemies.json"))["formations"][0]["id"]
         self.assertEqual([], validate(self.catalog))
 
     def test_unknown_enemy_formation_rejected(self):

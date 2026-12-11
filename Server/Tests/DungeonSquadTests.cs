@@ -11,6 +11,15 @@ public sealed class DungeonSquadTests
     private const string Realm = "undying-memory";
 
     [MySqlFact]
+    public async Task SquadListsExposeTheAuthoritativeConfiguredMaximum()
+    {
+        await using var social=await SocialFixture.Create();var (client,_)=await social.Guest();using var account=client;
+        var read=await SocialFixture.Get(client,Api);
+        Assert.True(read.TryGetProperty("maximumSquads",out var maximum),"The Add button needs the server's configurable capacity.");
+        Assert.Equal(SourceRules().GetProperty("maxSquadCount").GetInt32(),maximum.GetInt32());
+    }
+
+    [MySqlFact]
     public async Task NewPlayerGetsConfiguredIndependentEmptySquads()
     {
         await using var social = await SocialFixture.Create();
@@ -86,24 +95,31 @@ public sealed class DungeonSquadTests
     }
 
     [MySqlFact]
-    public async Task LiveRuleCountAndNamePatternApplyToExistingPlayersAndShrinkKeepsHiddenSquads()
+    public async Task InitialRulesOnlySeedNewPlayersAndMaximumNeverHidesPersistedSquads()
     {
         await using var f = await Fixture.Create(); var (client, _, heroes) = await f.Player(); using var account = client;
+        int initial=(await SocialFixture.Get(client,Api)).GetProperty("squads").GetArrayLength();
         await f.Rule(7, "副本队伍{number}");
         var expanded = await SocialFixture.Get(client, Api);
-        Assert.Equal(7, expanded.GetProperty("squads").GetArrayLength());
-        Assert.Equal("副本队伍7", Squad(expanded, 7).GetProperty("name").GetString());
-        await Save(client, 7, [heroes[0]]); await Select(client, 7);
-        await f.Rule(2, "新的队伍{number}");
+        Assert.Equal(initial, expanded.GetProperty("squads").GetArrayLength());
+        var (newAccount,_)=await f.Social.Guest();using var newcomer=newAccount;
+        Assert.Equal(7,(await SocialFixture.Get(newcomer,Api)).GetProperty("squads").GetArrayLength());
+        int added=initial+1;await SocialFixture.Post(client,Api,new{number=added});
+        await Save(client, added, [heroes[0]]); await Select(client, added);
+        using(var rename=await client.PutAsJsonAsync(Api+"/"+added,new{number=added,name="Custom",heroInstanceIds=new[]{heroes[0],"","",""}}))
+            Assert.Equal(HttpStatusCode.OK,rename.StatusCode);
+        await f.Rule(2, "新的队伍{number}",initial);
         var shrunk = await SocialFixture.Get(client, Api);
-        Assert.Equal(2, shrunk.GetProperty("squads").GetArrayLength());
-        Assert.Equal(1, shrunk.GetProperty("selectedSquad").GetInt32());
-        await Reject(client, Api + "/selected/7", new { }, HttpStatusCode.BadRequest);
-        await f.Rule(7, "再次命名{number}");
+        Assert.Equal(added, shrunk.GetProperty("squads").GetArrayLength());
+        Assert.Equal(added, shrunk.GetProperty("selectedSquad").GetInt32());
+        Assert.Equal("Custom",Squad(shrunk,added).GetProperty("name").GetString());
+        using(var capped=await client.PostAsJsonAsync(Api,new{number=added+1}))Assert.Equal(HttpStatusCode.Conflict,capped.StatusCode);
+        await f.Rule(7, "再次命名{number}",20);
         var restored = await SocialFixture.Get(client, Api);
-        Assert.Equal(1, restored.GetProperty("selectedSquad").GetInt32());
-        Assert.Equal(new[] { heroes[0], "", "", "" }, Slots(Squad(restored, 7)));
-        Assert.Equal("再次命名7", Squad(restored, 7).GetProperty("name").GetString());
+        Assert.Equal(added, restored.GetProperty("selectedSquad").GetInt32());
+        Assert.Equal(new[] { heroes[0], "", "", "" }, Slots(Squad(restored, added)));
+        Assert.Equal("Custom", Squad(restored, added).GetProperty("name").GetString());
+        Assert.Equal("再次命名1",Squad(restored,1).GetProperty("name").GetString());
         await f.Execute("UPDATE dungeon_squad_rule SET name_pattern='missing-placeholder' WHERE realm_id=@realm");
         using var broken = await client.GetAsync(Api);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, broken.StatusCode);
@@ -132,6 +148,71 @@ public sealed class DungeonSquadTests
         Assert.Equal(1, await f.Audits(owner, "dungeon.squad.select"));
     }
 
+    [MySqlFact]
+    public async Task RenamedPveSquadsUseArenaNameLimitsAndPersistWithoutResettingSlots()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var slots=new[]{"",heroes[0],"",heroes[1]};await Save(client,2,slots);
+        foreach(var (name,invalid) in new[]{(new string('A',16),new string('A',17)),(new string('队',14),new string('队',15)),("队"+new string('A',13),"队"+new string('A',14))})
+        {
+            using var write=await client.PutAsJsonAsync(Api+"/2",new{number=2,name,heroInstanceIds=slots});
+            Assert.Equal(HttpStatusCode.OK,write.StatusCode);
+            var saved=await write.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(name,Squad(saved,2).GetProperty("name").GetString());
+            await Reject(client,Api+"/2",new{number=2,name=invalid,heroInstanceIds=slots},HttpStatusCode.BadRequest);
+            Assert.Equal(name,Squad(await SocialFixture.Get(client,Api),2).GetProperty("name").GetString());
+        }
+        foreach(string invalid in new[]{" ","<b>name</b>","bad\nname"})
+            await Reject(client,Api+"/2",new{number=2,name=invalid,heroInstanceIds=slots},HttpStatusCode.BadRequest);
+        var before=await SocialFixture.Get(client,Api);string last=Squad(before,2).GetProperty("name").GetString()!;
+        await Save(client,2,slots); // Omitted name preserves the separately persisted custom name.
+        using var restarted=f.Social.Restart();using var reopened=restarted.CreateBattleClient();
+        reopened.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
+        var read=await SocialFixture.Get(reopened,Api);
+        Assert.Equal(last,Squad(read,2).GetProperty("name").GetString());Assert.Equal(slots,Slots(Squad(read,2)));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM arena_tower_squad WHERE player_id=@player",("@player",owner)));
+    }
+
+    [MySqlFact]
+    public async Task AddingTheSameNextNumberTwiceCreatesAndSelectsOnePersistentIndependentSquad()
+    {
+        await using var f=await Fixture.Create();var (client,owner,_)=await f.Player();using var account=client;
+        int initial=(await SocialFixture.Get(client,Api)).GetProperty("squads").GetArrayLength(),nextNumber=initial+1;
+        var concurrent=await Task.WhenAll(SocialFixture.Post(client,Api,new{number=nextNumber}),SocialFixture.Post(client,Api,new{number=nextNumber}));
+        var added=concurrent[0];Assert.Equal(nextNumber,concurrent[1].GetProperty("squads").GetArrayLength());
+        Assert.Equal(nextNumber,added.GetProperty("selectedSquad").GetInt32());
+        Assert.Equal(nextNumber,added.GetProperty("squads").GetArrayLength());
+        var retry=await SocialFixture.Post(client,Api,new{number=nextNumber});
+        Assert.Equal(nextNumber,retry.GetProperty("squads").GetArrayLength());
+        Assert.Equal(1,await f.Audits(owner,"dungeon.squad.add"));
+        using(var gap=await client.PostAsJsonAsync(Api,new{number=nextNumber+2}))Assert.Equal(HttpStatusCode.Conflict,gap.StatusCode);
+        using var restarted=f.Social.Restart();using var reopened=restarted.CreateBattleClient();
+        reopened.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
+        var saved=await SocialFixture.Get(reopened,Api);
+        Assert.Equal(nextNumber,saved.GetProperty("selectedSquad").GetInt32());Assert.Equal(nextNumber,saved.GetProperty("squads").GetArrayLength());
+        var (other,_)=await f.Social.Guest();using var outsider=other;
+        Assert.Equal(initial,(await SocialFixture.Get(outsider,Api)).GetProperty("squads").GetArrayLength());
+    }
+
+    [MySqlFact]
+    public async Task FailedAuditRollsBackRenamingAddingAndSelectionTogether()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var before=await SocialFixture.Get(client,Api);int initial=before.GetProperty("squads").GetArrayLength();
+        string original=Squad(before,1).GetProperty("name").GetString()!,trigger="SquadEditFail"+SocialFixture.Id()[..10];
+        await f.Execute($"CREATE TRIGGER `{trigger}` BEFORE INSERT ON game_operation_audit FOR EACH ROW BEGIN IF NEW.actor_id='{owner}' AND NEW.operation LIKE 'dungeon.squad.%' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Controlled squad edit audit failure'; END IF; END");
+        try
+        {
+            await Reject(client,Api+"/1",new{number=1,name="Changed",heroInstanceIds=new[]{heroes[0],"","",""}},HttpStatusCode.ServiceUnavailable);
+            using var add=await client.PostAsJsonAsync(Api,new{number=initial+1});Assert.Equal(HttpStatusCode.ServiceUnavailable,add.StatusCode);
+        }
+        finally{await f.Execute($"DROP TRIGGER `{trigger}`");}
+        var after=await SocialFixture.Get(client,Api);
+        Assert.Equal(original,Squad(after,1).GetProperty("name").GetString());Assert.All(Slots(Squad(after,1)),Assert.Empty);
+        Assert.Equal(initial,after.GetProperty("squads").GetArrayLength());Assert.Equal(1,after.GetProperty("selectedSquad").GetInt32());
+        Assert.Equal(0,await f.Audits(owner,"dungeon.squad.add"));Assert.Equal(0,await f.Audits(owner,"dungeon.squad.save"));
+    }
+
     private static JsonElement Squad(JsonElement list, int number) => list.GetProperty("squads").EnumerateArray().Single(s => s.GetProperty("number").GetInt32() == number);
     private static JsonElement SourceRules()
     {
@@ -153,20 +234,21 @@ public sealed class DungeonSquadTests
         internal required SocialFixture Social;
         internal required MySqlConnection Db;
         private int savedCount;
+        private int savedMaximum;
         private string savedPattern = "";
         internal static async Task<Fixture> Create()
         {
             var social = await SocialFixture.Create(); var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")); await db.OpenAsync();
             var fixture = new Fixture { Social = social, Db = db };
-            using var query = new MySqlCommand("SELECT squad_count,name_pattern FROM dungeon_squad_rule WHERE realm_id=@realm", db);
+            using var query = new MySqlCommand("SELECT squad_count,max_count,name_pattern FROM dungeon_squad_rule WHERE realm_id=@realm", db);
             query.Parameters.AddWithValue("@realm", Realm);
             await using var row = await query.ExecuteReaderAsync();
-            Assert.True(await row.ReadAsync()); fixture.savedCount = row.GetInt32(0); fixture.savedPattern = row.GetString(1);
+            Assert.True(await row.ReadAsync()); fixture.savedCount = row.GetInt32(0); fixture.savedMaximum=row.GetInt32(1); fixture.savedPattern = row.GetString(2);
             return fixture;
         }
         internal async Task<(HttpClient, string, string[])> Player()
         { var (client, owner) = await Social.Guest(); var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, default)); return (client, owner, heroes); }
-        internal Task Rule(int count, string pattern) => Execute("UPDATE dungeon_squad_rule SET squad_count=@count,name_pattern=@pattern WHERE realm_id=@realm", ("@count", count), ("@pattern", pattern));
+        internal Task Rule(int count, string pattern,int? maximum=null) => Execute("UPDATE dungeon_squad_rule SET squad_count=@count,max_count=COALESCE(@maximum,max_count),name_pattern=@pattern WHERE realm_id=@realm", ("@count", count),("@maximum",maximum.HasValue?maximum.Value:DBNull.Value), ("@pattern", pattern));
         internal async Task<int> Execute(string sql, params (string Key, object Value)[] args)
         { using var query = Query(sql, args); return await query.ExecuteNonQueryAsync(); }
         internal async Task<long> Count(string sql, params (string Key, object Value)[] args)
@@ -175,6 +257,6 @@ public sealed class DungeonSquadTests
         private MySqlCommand Query(string sql, (string Key, object Value)[] args)
         { var query = new MySqlCommand(sql, Db); query.Parameters.AddWithValue("@realm", Realm); foreach (var (key, value) in args) query.Parameters.AddWithValue(key, value); return query; }
         public async ValueTask DisposeAsync()
-        { try { await Rule(savedCount, savedPattern); } finally { await Db.DisposeAsync(); await Social.DisposeAsync(); } }
+        { try { await Rule(savedCount, savedPattern,savedMaximum); } finally { await Db.DisposeAsync(); await Social.DisposeAsync(); } }
     }
 }

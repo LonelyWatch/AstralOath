@@ -52,11 +52,11 @@ namespace AstralOath.Client.Tests
                 {
                     var result = (BattleSnapshot)typeof(BattleSnapshot).GetConstructors(Members).Single().Invoke(new object[] {
                         original.BattleId, original.RulesVersion, 40UL, 95UL, 17, original.CurrentActorId, outcome,
-                        original.AllySoul, original.EnemySoul, original.Units.ToArray(), original.Frenzy, original.Mode });
+                        original.AllySoul, original.EnemySoul, original.Units.ToArray(), original.Frenzy, original.Mode, original.Wave });
                     var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleResultBinder", true);
                     int exits = 0;
                     using var panel = (IDisposable)Activator.CreateInstance(type, Members, null, new object[] {
-                        host.transform, resources, copy, result, sprites, (Action)(() => exits++) }, null);
+                        host.transform, resources, copy, result, sprites, (Action)(() => exits++), false }, null);
                     type.GetMethod("Tick", Members).Invoke(panel, new object[] { 2f });
                     var view = host.GetComponentsInChildren<BindingMap>(true).Single(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
                     var sound = view.GetComponent<AudioSource>();

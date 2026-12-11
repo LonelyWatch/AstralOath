@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "sourceOrigin": "SevenEpicRaw",
+  "purpose": "Original dark-altar kit and verified regular families. Other Spirit art is a non-playable candidate; project resource-stage compositions are authored separately.",
+  "playableMonsterIds": [
+    "spirit_d_b_mon1",
+    "skeleton_d_n_mon1",
+    "skeleton_d_c_mon",
+    "skeleton_d_c",
+    "undeadcd_d_n_mon1",
+    "skeleton_f_e",
+    "skeleton_i_e",
+    "skeleton_i_c",
+    "skeleton_w_n",
+    "skeleton_w_c",
+    "undeadcd_i_e",
+    "undeadcd_w_n"
+  ],
+  "monsterIds": [
+    "spirit_f_b_tue1",
+    "spirit_i_b_web1",
+    "spirit_w_b_thu1",
+    "spirit_l_b_fri1",
+    "spirit_d_b_mon1",
+    "skeleton_d_n_mon1",
+    "skeleton_d_c_mon",
+    "skeleton_d_c",
+    "undeadcd_d_n_mon1",
+    "skeleton_f_e",
+    "skeleton_i_e",
+    "skeleton_i_c",
+    "skeleton_w_n",
+    "skeleton_w_c",
+    "undeadcd_i_e",
+    "undeadcd_w_n"
+  ]
+}

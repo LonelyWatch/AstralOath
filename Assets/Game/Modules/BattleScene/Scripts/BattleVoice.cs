@@ -21,6 +21,7 @@ namespace AstralOath.Client.BattleScene
         private const string ImpactBankAddress = "battlescene/source/sound/gerneal.bank";
         private readonly Dictionary<string, string> hitVoices = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> readyVoices = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> victoryVoices = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly HashSet<string> failedEvents = new HashSet<string>(StringComparer.Ordinal);
         private FmodCharacterAudioService service;
         private readonly List<ICharacterAudioPlayback> replaySounds;
@@ -31,6 +32,7 @@ namespace AstralOath.Client.BattleScene
         public int StartedHitCount { get; private set; }
         public int StartedBurnReadyCount { get; private set; }
         public int StartedTurnReadyCount { get; private set; }
+        public int StartedVictoryVoiceCount {get;private set;}
 
         public BattleVoice(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank = null,
             IEnumerable<string> activeHeroIds = null, bool replay = false, bool captureDiagnostics = false,
@@ -55,6 +57,8 @@ namespace AstralOath.Client.BattleScene
                             hitVoices[character.id] = path;
                         else if (path?.EndsWith("/ani/b_idle_ready", StringComparison.Ordinal) == true)
                             readyVoices[character.id] = path;
+                        else if(path?.EndsWith("/evt/win",StringComparison.Ordinal)==true)
+                            victoryVoices[character.id]=path;
                     }
                 }
                 // The source slime STG uses the skill1 model animation, not a skill/m_slime event.
@@ -136,6 +140,25 @@ namespace AstralOath.Client.BattleScene
         {
             if (IsAvailable && heroId != null && readyVoices.TryGetValue(heroId, out var path) && Start(path))
                 StartedTurnReadyCount++;
+        }
+
+        internal void RegisterMonsterSkill(string presentationId,string eventPath)
+        {
+            if(string.IsNullOrWhiteSpace(presentationId))return;
+            if(skills.TryGetValue(presentationId,out var previous) && previous.eventPath!=eventPath)
+                throw new InvalidDataException("Conflicting monster audio identity: "+presentationId);
+            skills[presentationId]=new SkillAudio{id=presentationId,eventPath=eventPath};
+        }
+        internal void RegisterMonsterAnimation(string definitionId,string animation,string eventPath)
+        {
+            if(string.IsNullOrEmpty(eventPath))return;
+            if(animation=="attacked")hitVoices[definitionId]=eventPath;
+            else if(animation=="b_idle_ready")readyVoices[definitionId]=eventPath;
+        }
+        internal bool PlayVictory(string heroId)
+        {
+            if(!IsAvailable || heroId==null || !victoryVoices.TryGetValue(heroId,out var path) || !Start(path))return false;
+            StartedVictoryVoiceCount++;return true;
         }
 
         public void PlayBurnReady()

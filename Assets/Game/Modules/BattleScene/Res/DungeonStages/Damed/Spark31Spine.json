@@ -1,0 +1,150 @@
+{
+  "skeleton": {
+    "hash": "L6atjSrOfa7XkG9mDkmBBN002p0",
+    "spine": "2.1.27",
+    "width": 0.0,
+    "height": 0.0
+  },
+  "bones": [
+    {
+      "name": "root",
+      "x": -1177.1500244140625,
+      "y": -3.880000114440918
+    },
+    {
+      "name": "pivot",
+      "parent": "root",
+      "x": 438.8699951171875,
+      "y": -571.1699829101562,
+      "scaleX": 2.0250000953674316,
+      "scaleY": 2.0250000953674316
+    },
+    {
+      "name": "bone2",
+      "parent": "pivot"
+    }
+  ],
+  "slots": [
+    {
+      "name": "png/spark2",
+      "bone": "bone2",
+      "attachment": "png/spark2",
+      "additive": true
+    }
+  ],
+  "skins": {
+    "default": {
+      "png/spark2": {
+        "png/spark2": {
+          "name": "png/spark2",
+          "path": "png/spark2",
+          "scaleX": 1,
+          "scaleY": 1,
+          "color": "FFFFFFFF",
+          "width": 256,
+          "height": 150
+        }
+      }
+    }
+  },
+  "animations": {
+    "animation": {
+      "slots": {
+        "png/spark2": {
+          "attachment": [
+            {
+              "time": 0.0,
+              "name": "png/spark2"
+            },
+            {
+              "time": 0.26660001277923584,
+              "name": "png/spark2"
+            },
+            {
+              "time": 1.100000023841858,
+              "name": null
+            }
+          ],
+          "color": [
+            {
+              "time": 0.0,
+              "color": "FFFFFF00"
+            },
+            {
+              "time": 0.26660001277923584,
+              "color": "FFFFFFFF"
+            },
+            {
+              "time": 0.866599977016449,
+              "color": "FFFFFF00"
+            }
+          ]
+        }
+      },
+      "bones": {
+        "bone2": {
+          "rotate": [
+            {
+              "time": 0.0,
+              "angle": 123.30000305175781
+            },
+            {
+              "time": 0.26660001277923584,
+              "angle": 124.0
+            },
+            {
+              "time": 1.100000023841858,
+              "angle": 126.16999816894531
+            }
+          ],
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.26660001277923584,
+              "x": 115.77999877929688,
+              "y": 68.05999755859375
+            },
+            {
+              "time": 1.100000023841858,
+              "x": 477.5899963378906,
+              "y": 280.739990234375
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 1.0,
+              "y": 1.0,
+              "curve": "stepped"
+            },
+            {
+              "time": 0.26660001277923584,
+              "x": 1.0,
+              "y": 1.0
+            }
+          ]
+        },
+        "root": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": 1177.1500244140625,
+              "y": 3.880000114440918
+            }
+          ]
+        },
+        "pivot": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": -438.8699951171875,
+              "y": 571.1699829101562
+            }
+          ]
+        }
+      }
+    }
+  }
+}

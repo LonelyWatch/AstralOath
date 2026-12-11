@@ -23,7 +23,7 @@ namespace AstralOath.Client.Skeletons
                 else if (version == "3.8" || version.StartsWith("3.8.", StringComparison.Ordinal)) runtime = new Spine38Runtime(source);
                 else throw new NotSupportedException("Unsupported Spine export version: " + version);
             }
-            try { return new SkeletonPlayer(runtime, source.PremultipliedAlpha, version, parent); }
+            try { return new SkeletonPlayer(runtime, source.PremultipliedAlpha, version, parent, source.TemplateMaterial); }
             catch { runtime.Dispose(); throw; }
         }
         public void Prepare(SkeletonPlayerSource source)
@@ -140,13 +140,13 @@ namespace AstralOath.Client.Skeletons
         public bool IsPaused { get; private set; }
         public event Action<SkeletonPlaybackEvent> Event;
         public bool OwnsMaterial(Material material) => !disposed && mesh.OwnsMaterial(material);
-        internal SkeletonPlayer(SkeletonRuntime runtime, bool pma, string version, Transform parent)
+        internal SkeletonPlayer(SkeletonRuntime runtime, bool pma, string version, Transform parent, Material template = null)
         {
             this.runtime = runtime; Version = version;
             Animations = runtime.Animations.AsReadOnly(); Skins = runtime.Skins.AsReadOnly();
             Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Skeleton " + version));
             Root.transform.SetParent(parent, false); Root.layer = parent.gameObject.layer;
-            try { mesh = new SkeletonMesh(Root, pma); Redraw(); }
+            try { mesh = new SkeletonMesh(Root, pma, template); Redraw(); }
             catch { mesh?.Dispose(); Destroy(Root); throw; }
         }
         public void Play(string animation, bool loop, float mixSeconds = 0)

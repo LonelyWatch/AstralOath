@@ -1891,6 +1891,8 @@ MonoBehaviour:
   enemyHeroIds: []
   heroModels: []
   rosterIndex: {fileID: 4900000, guid: 3b4a8d6c0e3254e49b0773e8bd9a8378, type: 3}
+  monsters: {fileID: 11400000, guid: 4c89de3373a5a164ea7bda398094a510, type: 2}
+  waveArt: {fileID: 11400000, guid: 013d28188c8e8de47baf7a9ae5ebe305, type: 2}
 --- !u!114 &1820183974
 MonoBehaviour:
   m_ObjectHideFlags: 0

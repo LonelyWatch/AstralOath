@@ -103,11 +103,14 @@ namespace AstralOath.Client.BattleScene
         private readonly List<Slot> slots = new List<Slot>();
 
         public BattleStatusIcons(RectTransform frame, BattleStatusArt art, int columns,
-            Action<BattleStatusSnapshot, Image> inspect = null)
+            Action<BattleStatusSnapshot, Image> inspect = null) : this(frame,art,columns,inspect,MaximumColumns) { }
+
+        public BattleStatusIcons(RectTransform frame, BattleStatusArt art, int columns,
+            Action<BattleStatusSnapshot, Image> inspect,int maximumColumns)
         {
             this.art = art;
             this.inspect = inspect;
-            this.columns = Mathf.Clamp(columns, 1, MaximumColumns);
+            this.columns = Mathf.Clamp(columns, 1,Mathf.Clamp(maximumColumns,1,12));
             float unit = frame.rect.width / SourceFrameWidth;
             glyphScale = unit * SourceIconScale;
             root = frame.Find(global::AstralOath.Client.Core.NodeLabel.Path("Status Icons")) as RectTransform;
@@ -154,6 +157,9 @@ namespace AstralOath.Client.BattleScene
             statuses.RemoveAt(index);
             Draw();
         }
+
+        internal void CopyPresentedTo(List<BattleStatusSnapshot> target)
+        {target.Clear();foreach(var item in statuses)target.Add(item.Status);}
 
         public void Reconcile(IReadOnlyList<BattleStatusSnapshot> snapshot)
         {

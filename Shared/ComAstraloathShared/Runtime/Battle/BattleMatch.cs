@@ -14,7 +14,7 @@ namespace AstralOath.Shared.Battle
         private readonly ulong seed;
         private readonly IBattleActionResolver resolver;
         private readonly BattleFlowRules rules;
-        private readonly State[] units;
+        private State[] units;
         private readonly Dictionary<string, State> byId;
         private readonly Dictionary<string, (BattleSkillCommand Command, BattleCommandResult Result)> accepted =
             new Dictionary<string, (BattleSkillCommand, BattleCommandResult)>(StringComparer.Ordinal);
@@ -27,7 +27,7 @@ namespace AstralOath.Shared.Battle
         private State extraTurn;
 
         public BattleMatch(string battleId, uint rulesVersion, ulong randomSeed, BattleFormation formation,
-            IBattleActionResolver resolver, BattleFlowRules rules = null)
+            IBattleActionResolver resolver, BattleFlowRules rules = null, IReadOnlyList<BattleWaveDefinition> waves = null)
         {
             id = BattleUnitDefinition.RequireKey(battleId, nameof(battleId));
             if (rulesVersion == 0) throw new ArgumentOutOfRangeException(nameof(rulesVersion));
@@ -41,6 +41,7 @@ namespace AstralOath.Shared.Battle
             units = formation.Units.Select(unit => new State(unit,
                 this.rules.OpeningReadinessMaxBp == 0 ? 0 : (int)(random.NextUInt64() % (ulong)(this.rules.OpeningReadinessMaxBp + 1)))).ToArray();
             byId = units.ToDictionary(unit => unit.Id, StringComparer.Ordinal);
+            InitializeWaves(waves);
             InitializeFrenzy();
             var opening = new List<BattleFlowEvent>();
             Emit(opening, BattleFlowEventKind.BattleStarted);
@@ -72,7 +73,7 @@ namespace AstralOath.Shared.Battle
             if (command.ActorId != actor.Id) return Reject(BattleCommandStatus.WrongActor);
             if (!actor.Unit.Form.SkillIds.Contains(command.SkillId)) return Reject(BattleCommandStatus.UnknownSkill);
             if (actor.Cooldowns.ContainsKey(command.SkillId)) return Reject(BattleCommandStatus.SkillOnCooldown);
-            if (!string.IsNullOrEmpty(command.TargetId) && !byId.ContainsKey(command.TargetId))
+            if (!string.IsNullOrEmpty(command.TargetId) && !units.Any(unit => unit.Id == command.TargetId))
                 return Reject(BattleCommandStatus.UnknownTarget);
             var random = new BattleRandom(unchecked(seed ^ command.Sequence * 0x9E3779B97F4A7C15UL));
             if (!resolver.TryResolve(new BattleActionContext(Snapshot), command, random, out var resolution))
@@ -115,6 +116,11 @@ namespace AstralOath.Shared.Battle
         {
             if (change == null || change.SourceId == null || !byId.TryGetValue(change.SourceId, out var source))
                 return false;
+            if (change.Kind == BattleFlowEventKind.UnitAdded)
+                return rules.Mode == BattleMode.Pve && source.Health > 0 && units.Contains(source) &&
+                    source.Unit.Slot.Side == BattleSide.Enemy && source.Unit.Definition is MonsterDefinition &&
+                    change.SpawnDefinition != null && change.SpawnStats != null && change.SpawnLevel > 0 &&
+                    Enum.IsDefined(typeof(MonsterRank), change.SpawnRank);
             if (change.Kind == BattleFlowEventKind.SoulChanged)
                 return (change.Side == BattleSide.Ally || change.Side == BattleSide.Enemy) &&
                     (source.Unit.Slot.Side == change.Side || change.Amount < 0);
@@ -153,6 +159,11 @@ namespace AstralOath.Shared.Battle
         {
             string source = change.SourceId;
             string target = change.TargetId;
+            if (change.Kind == BattleFlowEventKind.UnitAdded)
+            {
+                AddSummonedMonster(change, events);
+                return;
+            }
             if (change.Kind == BattleFlowEventKind.SoulChanged)
             {
                 int side = (int)change.Side;
@@ -448,6 +459,12 @@ namespace AstralOath.Shared.Battle
             {
                 bool allyAlive = units.Any(unit => unit.Health > 0 && unit.Unit.Slot.Side == BattleSide.Ally);
                 bool enemyAlive = units.Any(unit => unit.Health > 0 && unit.Unit.Slot.Side == BattleSide.Enemy);
+                if (allyAlive && !enemyAlive && HasNextWave)
+                {
+                    if (turn >= rules.MaxTurns) { End(events, BattleOutcome.Draw); return; }
+                    BeginNextWave(events);
+                    continue;
+                }
                 if (!allyAlive || !enemyAlive || turn >= rules.MaxTurns)
                 {
                     End(events, allyAlive == enemyAlive ? BattleOutcome.Draw :
@@ -511,7 +528,8 @@ namespace AstralOath.Shared.Battle
         }
 
         private BattleSnapshot Capture() => new BattleSnapshot(id, version, commandSequence, eventSequence, turn,
-            actor?.Id, outcome, soul[0], soul[1], units.Select(unit => unit.Snapshot()).ToArray(), frenzy: CaptureFrenzy(), mode: rules.Mode);
+            actor?.Id, outcome, soul[0], soul[1], units.Select(unit => unit.Snapshot()).ToArray(), frenzy: CaptureFrenzy(), mode: rules.Mode,
+            wave: CaptureWave());
 
         private void Emit(List<BattleFlowEvent> events, BattleFlowEventKind kind, string source = null,
             string target = null, int amount = 0, string skillId = null, string presentationId = null,
@@ -519,7 +537,8 @@ namespace AstralOath.Shared.Battle
             BattleStatusSnapshot status = null, BattleSide? side = null, BattleOutcome? result = null,
             BattleHitKind hitKind = BattleHitKind.None, BattleEffectRejection? rejection = null,
             bool useSoulBurn = false, int? remainingHealth = null, int? maximumHealth = null,
-            bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0)
+            bool immortalityPreventedLethalDamage = false, int cooldownReduction = 0,
+            BattleUnitSnapshot addedUnit = null, BattleWaveSnapshot wave = null, IReadOnlyList<BattleUnitSnapshot> waveUnits = null)
         {
             if (source != null && byId.TryGetValue(source, out var unit))
             {
@@ -549,7 +568,7 @@ namespace AstralOath.Shared.Battle
             }
             events.Add(new BattleFlowEvent(++eventSequence, turn, kind, source, target, amount, skillId, presentationId,
                 origin, statusKind, status, side, result, hitKind, rejection, useSoulBurn, remainingHealth, maximumHealth,
-                immortalityPreventedLethalDamage, cooldownReduction));
+                immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits));
         }
 
         private long Speed(State unit) => unit.Speed +

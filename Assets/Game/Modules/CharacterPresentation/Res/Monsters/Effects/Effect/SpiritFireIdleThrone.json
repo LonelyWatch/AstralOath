@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_fire_idle_throne",
+      "z": "30",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "spirit_fire_idle_pat",
+      "y": "350",
+      "z": "10",
+      "format": "particle"
+    }
+  ]
+}

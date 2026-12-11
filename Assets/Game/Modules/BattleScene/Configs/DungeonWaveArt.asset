@@ -1,0 +1,811 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95f7e64c815b44d9837d1af803ae39a5, type: 3}
+  m_Name: DungeonWaveArt
+  m_EditorClassIdentifier: 
+  bossIntro:
+    source: effect/uieff_boss_encounter.scsp
+    document: {fileID: 4900000, guid: e3161bb4e9af5424a624acf2d93f93d3, type: 3}
+    atlas: {fileID: 4900000, guid: 8507953f2b4a5f5a965bf0b1b1e36456, type: 3}
+    pageNames:
+    - uieff_boss_encounter.sct
+    pages:
+    - {fileID: 2800000, guid: 9179f100bf1150a5b3e96adf25083f7f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 1
+  clearIntro:
+    source: effect/uieff_stageclear.scsp
+    document: {fileID: 4900000, guid: d8ff852f4a305cbcb5a9dc74f5878ec1, type: 3}
+    atlas: {fileID: 4900000, guid: fea496f6fce8593fa93338949eff7459, type: 3}
+    pageNames:
+    - uieff_stageclear.sct
+    pages:
+    - {fileID: 2800000, guid: 974ec445a9fd5142b42dc4e4d4d7abb7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 1
+  pausePrefab: {fileID: 7688983642108426987, guid: a2442b03521dab24e87d880f36a55fbb, type: 3}
+  stages:
+  - id: damed
+    stageIds:
+    - equipment_1
+    - equipment_10
+    - equipment_20
+    - equipment_30
+    - equipment_40
+    - equipment_50
+    - equipment_60
+    stagePrefab: {fileID: 761665825274778948, guid: df8fb5ce85502664cb4370c9fea8b72a, type: 3}
+    coverViewport: 0
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 1280, y: 720}
+    runDistance: 66
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Layer01
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 500.065
+      sortingOrder: -99
+      loop: 1
+    - path: Layer02
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0.01942
+      timeScale: 1
+      parallax: 0.01942
+      repeatWidth: 570.948
+      sortingOrder: -98
+      loop: 1
+    - path: Layer03
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0.045636997
+      timeScale: 1
+      parallax: 0.01942
+      repeatWidth: 754.46704
+      sortingOrder: -97
+      loop: 1
+    - path: Layer04
+      skeletonSource: bg/thunder1.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0.00029999999
+      timeScale: 1
+      parallax: 0.01
+      repeatWidth: 800
+      sortingOrder: -96
+      loop: 1
+    - path: Layer05
+      skeletonSource: bg/thunder2.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0.00029999999
+      timeScale: 1
+      parallax: 0.01
+      repeatWidth: 800
+      sortingOrder: -95
+      loop: 1
+    - path: Layer06
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0.054376
+      timeScale: 1
+      parallax: 0.01942
+      repeatWidth: 1305.024
+      sortingOrder: -94
+      loop: 1
+    - path: Layer07
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0.03884
+      repeatWidth: 1575.3506
+      sortingOrder: -93
+      loop: 1
+    - path: Layer08
+      skeletonSource: bg/atmosphere.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0.03884
+      repeatWidth: 15536
+      sortingOrder: -92
+      loop: 1
+    - path: Layer09
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0.05826
+      repeatWidth: 2590.628
+      sortingOrder: -91
+      loop: 1
+    - path: Layer10
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0.29130003
+      repeatWidth: 2637.236
+      sortingOrder: -90
+      loop: 1
+    - path: Layer11
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0.8739
+      repeatWidth: 1942
+      sortingOrder: -89
+      loop: 1
+    - path: Layer12
+      skeletonSource: bg/tree3.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 0.8739
+      repeatWidth: 1942
+      sortingOrder: -88
+      loop: 1
+    - path: Layer13
+      skeletonSource: bg/tree1.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 1.1652001
+      repeatWidth: 1747.8
+      sortingOrder: -87
+      loop: 1
+    - path: Layer14
+      skeletonSource: bg/tree2_1.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 1.7478
+      repeatWidth: 2718.8
+      sortingOrder: -86
+      loop: 1
+    - path: Layer15
+      skeletonSource: bg/tree2_2.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 1.7478
+      repeatWidth: 2718.8
+      sortingOrder: -85
+      loop: 1
+    - path: Layer16
+      skeletonSource: bg/fog.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0.005826
+      timeScale: 1
+      parallax: 1.8449
+      repeatWidth: 582.60004
+      sortingOrder: -84
+      loop: 1
+    - path: Layer17
+      skeletonSource: 
+      cfxSource: effect/bgeff_sanctuarycenter_spark_1.cfx
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 1.8449
+      repeatWidth: 1359.4
+      sortingOrder: -83
+      loop: 1
+    - path: Layer18
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 1.942
+      repeatWidth: 1592.4401
+      sortingOrder: -82
+      loop: 1
+    - path: Layer19
+      skeletonSource: bg/front_bush1.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 2.2333
+      repeatWidth: 1553.6
+      sortingOrder: 79
+      loop: 1
+    - path: Layer20
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0.001942
+      timeScale: 1
+      parallax: 2.2333
+      repeatWidth: 1313.9573
+      sortingOrder: 80
+      loop: 1
+    - path: Layer21
+      skeletonSource: bg/front_bush2.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 2.48576
+      repeatWidth: 1942
+      sortingOrder: 81
+      loop: 1
+    - path: Layer22
+      skeletonSource: bg/front_bush3.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 2.64112
+      repeatWidth: 1165.2001
+      sortingOrder: 82
+      loop: 1
+    - path: Layer23
+      skeletonSource: bg/fog.scsp
+      cfxSource: 
+      animation: idle
+      speed: -0.003884
+      timeScale: 1
+      parallax: 2.8353202
+      repeatWidth: 1165.2001
+      sortingOrder: 83
+      loop: 1
+    - path: Layer24
+      skeletonSource: 
+      cfxSource: effect/bgeff_sanctuarycenter_spark_2.cfx
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 3.1072001
+      repeatWidth: 2524.6
+      sortingOrder: 84
+      loop: 1
+    - path: Layer25
+      skeletonSource: 
+      cfxSource: effect/bgeff_sanctuarycenter_spark_3.cfx
+      animation: idle
+      speed: -0
+      timeScale: 1
+      parallax: 3.3014002
+      repeatWidth: 1942
+      sortingOrder: 85
+      loop: 1
+    assets:
+    - source: bg/atmosphere.scsp
+      document: {fileID: 4900000, guid: e50f1d3a36df5398ad973b6286b36fbf, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/fog.scsp
+      document: {fileID: 4900000, guid: f76ee11eb1d05ccbb6edecabca6a9256, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/front_bush1.scsp
+      document: {fileID: 4900000, guid: 4c9c70a1ad9a5cf3aeb80bb46cd538b6, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/front_bush2.scsp
+      document: {fileID: 4900000, guid: b0f782fb68c555cf84dc8994c7022931, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/front_bush3.scsp
+      document: {fileID: 4900000, guid: 36b08f281f395dc18e524f19baec36b5, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/thunder1.scsp
+      document: {fileID: 4900000, guid: 6ab17ec0101a5540bcebf8ef328ba200, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/thunder2.scsp
+      document: {fileID: 4900000, guid: 4a55f8986fb75c5e8211fc1c0d7d48b7, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/tree1.scsp
+      document: {fileID: 4900000, guid: c65e7f37742d50a7b3f60db4eb547375, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/tree2_1.scsp
+      document: {fileID: 4900000, guid: 5718fa4a7045523fb5c8feb8ce8c0a34, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/tree2_2.scsp
+      document: {fileID: 4900000, guid: cc33ea957ce25587bb0e564dae28062e, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: bg/tree3.scsp
+      document: {fileID: 4900000, guid: 8954248ca36357aea7db0d424cb2e70c, type: 3}
+      atlas: {fileID: 4900000, guid: a50be27ab0c855448f34ee148a58fc86, type: 3}
+      pageNames:
+      - damed.sct
+      pages:
+      - {fileID: 2800000, guid: 48d5afcf0a4d56eb8b3e535c681e3991, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: effect/bgeff_sanctuarycenter_spark_1.cfx
+      document: {fileID: 4900000, guid: b3bf26e833f15d2bbca8208bccf31a96, type: 3}
+      atlas: {fileID: 0}
+      pageNames: []
+      pages: []
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 0
+      scale: 0
+    - source: effect/bgeff_sanctuarycenter_spark_2.cfx
+      document: {fileID: 4900000, guid: f45a0c5413245d59896328656ec60738, type: 3}
+      atlas: {fileID: 0}
+      pageNames: []
+      pages: []
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 0
+      scale: 0
+    - source: effect/bgeff_sanctuarycenter_spark_3.cfx
+      document: {fileID: 4900000, guid: 119c19e8fe07534ba47aa3d799bf3930, type: 3}
+      atlas: {fileID: 0}
+      pageNames: []
+      pages: []
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 0
+      scale: 0
+    - source: effect/spark_1_1.scsp
+      document: {fileID: 4900000, guid: 97ac9b68e8b3539eac0fcfd092a53802, type: 3}
+      atlas: {fileID: 4900000, guid: 09ecf0e929715354b6a2d0c93792c559, type: 3}
+      pageNames:
+      - spark_1_1.sct
+      pages:
+      - {fileID: 2800000, guid: 09abeb2b10675b63afe083ed42369d1b, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: effect/spark_1_2.scsp
+      document: {fileID: 4900000, guid: 95b3c07eb37e5148b46f58e6e3fbd70e, type: 3}
+      atlas: {fileID: 4900000, guid: faaf53dc2fb65366a16ab5216bd6a0ef, type: 3}
+      pageNames:
+      - spark_1_2.sct
+      pages:
+      - {fileID: 2800000, guid: 273e1b4917225ea7a6198973ed9a7bbe, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: effect/spark_2_1.scsp
+      document: {fileID: 4900000, guid: 302d1d4851e35d18952ba6e3d2ff0a0b, type: 3}
+      atlas: {fileID: 4900000, guid: 09c9f64b0f6a5f00994570f237482019, type: 3}
+      pageNames:
+      - spark_2_1.sct
+      pages:
+      - {fileID: 2800000, guid: 608a9986859a515b9732cac2923bc4ef, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: effect/spark_2_2.scsp
+      document: {fileID: 4900000, guid: 3861e4e063775660be6188e3ec28aa74, type: 3}
+      atlas: {fileID: 4900000, guid: dfc8ed06f2755e93bf2c7d3d177fb02f, type: 3}
+      pageNames:
+      - spark_2_2.sct
+      pages:
+      - {fileID: 2800000, guid: eef91b32228a500d9c038c076156ca43, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: effect/spark_3_1.scsp
+      document: {fileID: 4900000, guid: 94287652a407556cb96f60309a0f8499, type: 3}
+      atlas: {fileID: 4900000, guid: 1ef506cd811a51ffa4804914905c8d30, type: 3}
+      pageNames:
+      - spark_3_1.sct
+      pages:
+      - {fileID: 2800000, guid: f9d4729941955826a4909a5dd6b7b69b, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    - source: effect/spark_3_2.scsp
+      document: {fileID: 4900000, guid: efc3c00bcc135596be35eaa61ae269a6, type: 3}
+      atlas: {fileID: 4900000, guid: 94b25ebf56e851c2a809c83eaec9c61d, type: 3}
+      pageNames:
+      - spark_3_2.sct
+      pages:
+      - {fileID: 2800000, guid: d3e1f64d07035e9fbe082883ded85aaa, type: 3}
+      texture: {fileID: 0}
+      blackCurtainShader: {fileID: 0}
+      materialTemplate: {fileID: 0}
+      premultipliedAlpha: 1
+      scale: 0.01
+    sourceLayers: {fileID: 4900000, guid: fbe35a48747e598ba1aca217898f18f2, type: 3}
+  - id: accessory
+    stageIds:
+    - accessory_1
+    - accessory_10
+    - accessory_20
+    - accessory_30
+    - accessory_40
+    - accessory_50
+    - accessory_60
+    stagePrefab: {fileID: 6799950528520954314, guid: 259641057df982b4092a1a1787ac2c2d, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: equipment_stone
+    stageIds:
+    - equipment_stone_1
+    - equipment_stone_10
+    - equipment_stone_20
+    - equipment_stone_30
+    - equipment_stone_40
+    - equipment_stone_50
+    - equipment_stone_60
+    stagePrefab: {fileID: 7401816165837425123, guid: beeb7c9acfeba5f47acf1f5841025cd2, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: accessory_stone
+    stageIds:
+    - accessory_stone_1
+    - accessory_stone_10
+    - accessory_stone_20
+    - accessory_stone_30
+    - accessory_stone_40
+    - accessory_stone_50
+    - accessory_stone_60
+    stagePrefab: {fileID: 8793795288677126309, guid: a2e73e5623e1f954282d4dbed0bdd50e, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 2370, y: 1080}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: gold
+    stageIds:
+    - gold_1
+    - gold_10
+    - gold_20
+    - gold_30
+    - gold_40
+    - gold_50
+    - gold_60
+    stagePrefab: {fileID: 4584373251411243880, guid: 1fbfe469323afef44852f1c832063d7f, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: penguin
+    stageIds:
+    - penguin_1
+    - penguin_10
+    - penguin_20
+    - penguin_30
+    - penguin_40
+    - penguin_50
+    - penguin_60
+    stagePrefab: {fileID: 8563271070414609694, guid: abc24ac2c33d4a9418d255b8a8e4aa45, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: spirit_flower
+    stageIds:
+    - spirit_flower_1
+    - spirit_flower_10
+    - spirit_flower_20
+    - spirit_flower_30
+    - spirit_flower_40
+    - spirit_flower_50
+    - spirit_flower_60
+    stagePrefab: {fileID: 2584746631298260167, guid: a7fe48ef41eb72b478a530023dfe5692, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 1185, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  advanceArrow: {fileID: 21300000, guid: 11ef83e9273d60d4582750ba963e2f64, type: 3}
+  bossHealthBase: {fileID: 21300000, guid: 695129654fac52d9aad35c532d83b05b, type: 3}
+  bossHealthFrame: {fileID: 21300000, guid: e42bf63c8e7056a7be4c28b24cfca072, type: 3}
+  bossHealthSub: {fileID: 21300000, guid: 23867630111456a192cfa51ccd6530ec, type: 3}
+  levelFont: {fileID: 11400000, guid: da07f2c6587e4314f877fc576d5da297, type: 2}
+  levelTag: {fileID: 21300000, guid: 8d954c37c988579983710db0fe3112d6, type: 3}
+  topBackdrop: {fileID: 21300000, guid: e015f0e9875d51ccb39e3108acf4bb37, type: 3}
+  waveSwords: {fileID: 21300000, guid: 4098c8f3d6cf5a279233aeb148d79578, type: 3}
+  lootIcon: {fileID: 21300000, guid: dfaf2f08ea955b3f86d05959308f3a95, type: 3}
+  chargeEnd: {fileID: 21300000, guid: 818567231c4752c58c74aaaa1f614fed, type: 3}
+  healthFill: {fileID: 21300000, guid: 3846677d35995a95bfe57c0a8636c961, type: 3}
+  healthTrail: {fileID: 21300000, guid: 66760935ffa1590ca00d89bf2cce68ea, type: 3}
+  healthSplit: {fileID: 21300000, guid: c729f82e3f675e80a64f8773c4d0c729, type: 3}
+  skillCharges:
+  - turns: 2
+    background: {fileID: 21300000, guid: 78c97d4cd0e65e219c2a3b4b5d01dd9e, type: 3}
+    fills:
+    - {fileID: 21300000, guid: dafd0a686f1d570399e6fce59e9bc9ba, type: 3}
+  - turns: 3
+    background: {fileID: 21300000, guid: 9f4ec5c3a6925eb98fe27b1d2d699051, type: 3}
+    fills:
+    - {fileID: 21300000, guid: b4f8a409a90458e49b3ea3d5ebe35a3e, type: 3}
+    - {fileID: 21300000, guid: d0d7087143765e67bb08c450e0b66fa0, type: 3}
+  - turns: 4
+    background: {fileID: 21300000, guid: 55c64f35986a53ac98ac25aa9143c001, type: 3}
+    fills:
+    - {fileID: 21300000, guid: f13588b126ba5d359486701125f4019d, type: 3}
+    - {fileID: 21300000, guid: d13b843596865bd99d758e2b042c7baa, type: 3}
+    - {fileID: 21300000, guid: 9c5c1240911e548987715c237bbb9b7b, type: 3}
+  - turns: 5
+    background: {fileID: 21300000, guid: 37697b06c06e5abeb508526468c6cfd1, type: 3}
+    fills:
+    - {fileID: 21300000, guid: 9eecb0d7fcbb580780da72b62c89f13a, type: 3}
+    - {fileID: 21300000, guid: 1a0bfea7be0f52ea94633d02bc4a7985, type: 3}
+    - {fileID: 21300000, guid: ca82744c87fb59779108560e071ef3e6, type: 3}
+    - {fileID: 21300000, guid: 0616d55c0cb455d28fadf435d904234f, type: 3}
+  bossWarning: {fileID: 8300000, guid: 5625de39315d5099b6615f1163386050, type: 3}
+  bossEncounter: {fileID: 8300000, guid: 10d81071473f5555b3c4b940bcc388a2, type: 3}
+  stageClear: {fileID: 8300000, guid: 870831e61bef5abcbc1dacc33b8c27f4, type: 3}
+  warningAnimation: uieff_warning_mark
+  bossAnimation: animation
+  bossRevealSeconds: 1.3333
+  clearStartAnimation: start_clear
+  clearLoopAnimation: loop_clear
+  sourceScale: 2.24
+  referenceWidth: 2348
+  runSeconds: 1.5
+  clearAnchor: {x: 0.5, y: 0.72}
+  clearScale: 0.7
+  clearHoldSeconds: 3

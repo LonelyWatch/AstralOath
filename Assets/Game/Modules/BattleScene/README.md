@@ -4,13 +4,32 @@
 
 `BattleOnlineLaunch.LoadDungeonAsync` 沿用现有资源准备、场景装载、取消和卸载所有权，接受 endpoint、邀请的 roomId/battleId/contentHash/battleContentHash、现有登录 Bearer 与取消令牌。副本独立使用 `OnlineBattleMode.Dungeon`；该值尾追加，已有模式数值保留。读战斗与命令分别走 `/api/dungeons/battles/{id}` 和 `/commands`，角色操作仍由服务端判定。
 
-副本快照必须是 PvE，水合实际 Slime 定义、技能、数值及可空 monsterRank；缺少旧字段保持未知。只有英雄进入角色资源包，怪物沿场景原 Slime 来源按权威元素切换 fire/ice/wind/dark 皮肤；生产未支持的 Light 在本入口拒绝。副本保留普通战场背景和 HUD，不借用模拟战双方玩家栏、狂热、倒计时、竞技场到场标题或竞技场结算。最后一段事件呈现完成后才通知所属导航读取只读奖励收据。
+副本快照必须是 PvE，怪物由选定的 `BattleMonsterCatalog` 逐字段校验定义、元素、形态和技能，数值以权威快照为准。只有英雄进入角色资源包；原怪物使用 `BattleMonsterAssets` 的独立模型／技能闭包，包含预热后的后续波和召唤目标，不冒用英雄包或皮肤。原 Slime 及其四元素限制只保留预览和旧录制；注册的 Light 怪物按自己的来源正常读取。副本保留独立背景和 HUD，不借用模拟战双方玩家栏、狂热、倒计时、竞技场到场标题或竞技场结算。最后一段事件呈现完成后才通知所属导航读取只读奖励收据。
+
+`BattleMonsterAssets` 是本模块自己的不可变载荷，由 Editor `MonsterBattleAuthor` 投影原角色表现索引，借用同一批模型、纹理、文字与声音对象，不新增运行时业务程序集引用。`DungeonWaveAuthor` 正式调用 `DungeonStageAuthor.Build()` 绑定关卡分层映射，再生成 `DungeonWaveArt` 及独立 `DungeonPause.prefab`（后者由 `DungeonPauseAuthor` 嵌套原 Common 按钮、原弹框生成），场景仍只按字段引用 WaveArt，作者不整写场景。原Boss/Warning闭包通过 `ImportDungeonWaves.py`，UI音频通过 `ImportDungeonAudio.py` 的原事件PCM入口，图形／声音的实际验收状态记入本轮交付记录。
+
+`LoadDungeonAsync` 的可选尾参数 `DungeonBattleUi(stageTitle, abandon, restart, stageId)` 由所属导航提供。实时副本显示暂停与自动按钮；自动选择仍提交到原服务端命令入口，不在本地推进权威结果。暂停只冻结表现、语音和场景动态。暂停页使用原四按钮布局，设置入口保持禁用；放弃／重开先由同一 `WindowCoordinator` 下的嵌套 `SourceConfirmation` 确认，独立 scope 随关窗、换页、退出释放，实际扣费和奖励仍归服务端。
+
+场景选择必须在 `DungeonWaveArt.stages` 中按明确 `stageId` 找到映射；缺失即拒绝，不以森林替代。`DungeonStageCatalog` 承载作者的分层预制、同纹理 Sprite 子资产、原生 Spine/CFX 闭包和原字段审计。`DungeonStage` 只拥有世界层级与表现时钟，换波按各层 parallax 平移，回放跳步和快照重置恢复对应波的相位，退出恢复原背景。镜头构图、runDistance 与原 scroll 时间单位在 Native 对照前仍是项目初值，不称原作精确公式。怪物回合的大立绘直接播放该怪物的原肖像骨骼，借用原纹理并由场景释放，不放大小头像。
+
+云回放的关卡身份从现有详情顶层 `configuration.stage.id/displayName` 读取；它来自开场冻结配置，不按当前列表标题或当前表回推。回放不暴露放弃、重开等写操作。
+
+
+重新提取副本UI声音时先构建当前 `Tools/BattleScene/AudioProbe`，再给 `ImportDungeonAudio.py` 显式传入 `--probe <该次输出的AudioProbe.dll>`、`--dotnet <选定SDK的dotnet.exe>` 和外部只读来源根；不自动复用旧任务目录中的过期探针。重新生成同源PCM使用 `--check` 核对声音与来源收据，三个事件各调用一次，录屏重叠声轨不作为声音作者入口。
+
+## 连续波次与成员显示
+
+`wave`、`WaveStarted.waveUnits` 与 `UnitAdded.addedUnit` 保留完整状态；波数限制与重复 ID／槽在在线边界拒绝。网络发布下一波最终快照时，`BattlePresentationRoster` 仍保留上一波身份用于未播完的技能、伤害及状态来源。队列等最后技能、反馈和死亡尾完成后再走原跑步／蓝箭头、Boss WARNING与FINAL ENCOUNTER，随后替换现有世界槽和HP标记。表现不提交换波操作、不改变权威状态或发放奖励。
+
+召唤复用相同的槽模型／标记加入路径；离场成员从行动队列移除，旧身份继续可被历史状态追溯。Boss使用原横向生命条和来源头像／技能，生命变化跟随已经呈现的伤害时点。重连重置和回放前后单步按所选快照重建实际活跃阵容，清理旧技能／换波演出后恢复该波，保持相邻操作语义。
 
 导航订阅 `BattleOnlineLaunch.DungeonFinished(string battleId, BattleSnapshot snapshot)`，由自己的生命周期取消请求并解绑。场景的 `DungeonOverlayRoot` 提供 Canvas 挂点，位于受控战斗 HUD 输入组之外；完成事件之前自动 `SetDungeonOverlayBlocked(true)`，收据确认后导航调用 false 并展示自己持有的离开／重刷／下一难度控件。该方法只控制显示层输入，不改变快照或发奖。重刷须先通过原 `ExitAsync` 卸载旧场，再用新邀请进入；`Returning/Exited` 继续管理返回和资源释放。卸载及 simulation 释放后挂点失效，调用方应清理自己的窗口作用域。
 
 回放白名单包含 dungeon，保持 PvE 呈现及只读控制，真实放弃的 InProgress 最后快照不会被伪造为胜负；回放不触发 live 完成事件。副本收据、MVP 与后续动作布局由独立副本 UI 模块负责，不能把只支持双方英雄头像的竞技场统计面板直接用于 Slime 阵容。
 
-`BattlePartyStats.Open` 复用原 BattleResult 与列预制，仅呈现玩家一侧并居中，仍保留三个贡献分类与关闭／释放，不索引怪物英雄头像或重新播放胜利徽章和声音。副本奖励首次显示由 `BattleOnlineTransitionAssets.PlayResultSound` 使用同一作用域播放现有胜／败音效一次；打开统计不追加该音效。人工听感与完整场景验收另列，事件调用不替代试听。
+`BattlePartyStats.Open` 复用原 BattleResult 与列预制，仅呈现玩家一侧并居中，仍保留三个贡献分类与关闭／释放，不索引怪物英雄头像或重新播放胜利徽章和声音。副本最终胜利由战斗场景在最后伤害／阵亡尾结束后播放原 `uieff_stageclear` 的 `start_clear` 和有界 `loop_clear`，同场只启动一次原 `stageclear_base` 音效，结束才通知导航打开MVP。原CFX循环由UI退出控制，本项目的有界停留由 `DungeonWaveArt.clearHoldSeconds` 配置；这不是原作未核实时长的结论，不影响权威终局或奖励事务。
+
+`BattleOnlineLaunch.PlayDungeonVictory(definitionId)` 由导航确定本场真实MVP后调用，复用战斗场景现有 `BattleVoice` 的原 `/evt/win` 注册事件；场景终局之前、重复打开奖励／统计和卸载之后均不追加胜利语音。CLEAR、Warning与Encounter使用离线原事件PCM及同一场景的音频所有权，关闭或取消时停止并释放；不会新建第二套FMOD系统或把录屏的重复声轨当作两个业务音效。实际人工听感与完整场景验收另列，事件调用不替代试听。
 
 直接SCSP命中、CFX容器和粒子分别按原引用格式播放。有限父的附着子占用不能超出有效父生命周期；具名循环STOP的结束段分别受显式自身寿命和父截止限制，不能把单次loop周期当作退出截止。[源语义与回归入口](../../../../Docs/Development/CharacterAssetImport.md#2-转换保留原始语义)
 
@@ -495,3 +514,24 @@ HUD 的一般小图位于 `Res/Textures/Hud/General`，脸、技能、状态及�
 ## 源路径起点与展示结束边
 
 MOVE32、CAM32、CFX32 在同一有界源上下文使用共同起点解释路径，保持动画、镜头和特效的源坐标基准一致。COLOR_BLEND 按 completion 边安排后继，后继的 At 可随前置颜色链修正；展示 occupation 的 Duration 独立保持来源定义，不由颜色完成时间或缺少自身后继推算延长。
+
+原暗祭坛世界环境由 `Res/DungeonStages/Damed` 的独占图集／Spine／CFX、`Config/Dungeons/Presentation.json` 和独立 `DungeonStageAuthor` 维护。作者返回中立 `DungeonStageArt[]`，协调者接入当前 `DungeonWaveArt.stages`；不依赖CharacterPresentation，也不把Hero改名充NPC。世界Sprite共用原atlas纹理和稳定Sprite子资产，11背景骨骼与3原CFX持续由Runtime持有及释放。25原层类型/位置/scale/宽度等保真来源和已知相机／平铺映射边界见工具README；原始来源导入通过不能替代Native原片对照。
+
+
+## 副本原生顶栏与首领血条
+
+副本波次计数复用原交叉剑、黑渐隐顶牌和已有背包图标，替换历史蓝色 WavePlate。项目掉落只在最终收据发放，中途背包计数为真实的零，不照搬参考录像已有的两件掉落。Boss 顶栏按原 `hpbar_boss.csb` 坐标/缩放使用原位图 Lv 标签与通用等级数字、角色职业图标、头像装饰、540×16 血条和原分隔图。红血尾使用现有通用 `TeamBar` 表现时钟；状态图标复用 `BattleStatusIcons`，状态来自单位视图已呈现的事件状态，避免显示服务端批次中尚未播放的状态。
+
+首领技能按原可见排布先显示被动，再显示主动技能；长按仍按真实技能槽查询同一怪物详情。充能格使用原 `_game_hud_bar_charge_*` 图片，数值读取冻结技能冷却配置和当前权威 cooldown，不伪造参考录像初入场的 1/3 充能。原版初始充能的运行规则尚未由源表确认，不能据这个 UI 假定本项目已经恢复该机制。新 UI 小图独占 `Res/DungeonWaves/Hud`，由同用途 V2 图集收集；骨骼页和整幅背景继续各司其用。
+
+`DungeonWaveTransition` 只播放一份原完整 Boss 时间线，其中 Warning→Boss 的边界由正式作者从原 attachment 时间提取到 WaveArt；声音按该边界各播放一次，不在完整时间线之前再追加 standalone Warning。CLEAR 使用独立原 start/loop，其上半屏位置与缩放集中在 WaveArt，最终仍以同相位完整原生图核对。
+
+`DungeonHudCover` 在暂停时遮盖既有战斗父组和顶栏，换波／CLEAR保留顶栏。遮盖只改变scene-owned CanvasGroup及其世界Mesh显示，避免停用GameButton节点丢失当前绑定；关闭演出恢复状态，组件随Scene而非每次Simulation销毁。回放的普通暂停／逐步查看不视为实时副本菜单遮盖。原SourceConfirmation保持嵌套GUID，标题／详情分别走 `battle.dungeon.pause.confirm_*`、`abandon_detail/restart_detail` 配置key；不在Binder替换转义文本。
+
+怪物的 `idleAnimations` 显式声明哪份原动画拥有待机环境，默认空保持英雄既有选择。Actor按该声明选择可播放的默认idle；原timeline仍由现有唯一 `ModelEffects` 执行，`idleEffects` 数组只供声明／溯源，不再额外播放一次。声明idle离开后清理本环境，重复进入或Prepare不叠加，返回idle从原帧恢复；死亡、移除、回放roster替换和关闭继续沿Actor所有权释放。
+
+模型的 `materialTemplate` 是借用依赖，Actor预热、换形和实时来源共用同一材质身份缓存键，并传给Core六参 `SkeletonPlayerSource`；玩家只释放各自材质克隆，不销毁作者模板。相同Spine/atlas/page但不同原材质不能共享错误的旧来源。怪物大肖像也透传其来源模板，不复制一套贴图或特效。
+
+副本舞台的 `combatBrightness` 是项目按原录像配准的 sRGB 亮度系数，不是原怪物表数值；默认1，正式场景配置可单独调整。`DungeonStage` 独占自身 Sprite／Spine／舞台 CFX 的 `_PresentationBrightness`，在线性项目只在该边界转换一次，保留原 tint／alpha及其它 MPB 字段，不改 actor 目标强调。遭遇战斗与实际施法保持暗化，换波跑动／Warning／Boss 标示恢复原亮度；CLEAR 延续最后攻击的战斗阶段，结束后恢复。暂停不改变当前阶段，重连／回放复原按所展示的状态恢复；不以 `CanAct` 或提前抵达的终局网络快照选择亮度。
+
+单幅原宽图主题仅在StageArt显式 `coverViewport=true` 时按视口宽、高的较大覆盖倍率等比缩放，保持源图比例并居中裁边；相机aspect改变也会刷新布局。原Damed分层环境默认false，继续按已校准高度配准，不把新背景cover逻辑反写到原层坐标。关卡主题按正式type映射生成，同一类型的各难度不重新抽图。

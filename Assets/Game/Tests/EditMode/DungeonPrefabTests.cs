@@ -25,15 +25,24 @@ namespace AstralOath.Client.Tests
                 c.GetType().Assembly == typeof(DungeonMenu).Assembly), Is.Empty);
         }
         [Test]
-        public void ReadyNestsTheActualCommonControlsWithoutChangingTheirGuid()
+        public void ReadyAndArenaNestTheSameCommonFormationSource()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReady.prefab");
-            Assert.That(prefab, Is.Not.Null);
-            foreach (string guid in new[] { "a99b11b4f67acc646add51836857db3b", "5dd9086a88a2bdc4e84b9300976c7703",
-                "15f320ebca263b143bdebd45eac7f78a", "4555729892a9d08438d32554f911def3", "75cf87a677ef6274ab9860c81ea0645a",
-                "3ec23ddcbd44f4f44baec1359e95dbde" })
-                Assert.That(AssetDatabase.GetDependencies(Path + "DungeonReady.prefab", true),
-                    Does.Contain(AssetDatabase.GUIDToAssetPath(guid)), guid);
+            const string sharedPath="Assets/Game/Common/Res/Prefab/TeamFormation.prefab";
+            var ready=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonReady.prefab").GetComponent<BindingMap>();
+            var arena=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab").GetComponent<BindingMap>();
+            var overlay=arena.Require<GameObject>("overlay").GetComponent<BindingMap>();
+            foreach(var parent in new[]{ready,overlay})
+            {
+                var formation=parent.Require<BindingMap>("formation");
+                var source=PrefabUtility.GetCorrespondingObjectFromOriginalSource(formation.gameObject);
+                Assert.That(AssetDatabase.GetAssetPath(source),Is.EqualTo(sharedPath));
+                new TeamFormation(formation).Validate();
+            }
+            Assert.That(AssetDatabase.GetDependencies(sharedPath,true).Where(path=>path.StartsWith("Assets/Game/Modules/",StringComparison.Ordinal)),Is.Empty,
+                "A common prefab must not retain business asset dependencies.");
+            foreach(string guid in new[]{"a99b11b4f67acc646add51836857db3b","5dd9086a88a2bdc4e84b9300976c7703",
+                "15f320ebca263b143bdebd45eac7f78a","3ec23ddcbd44f4f44baec1359e95dbde"})
+                Assert.That(AssetDatabase.GetDependencies(Path+"DungeonReady.prefab",true),Does.Contain(AssetDatabase.GUIDToAssetPath(guid)),guid);
         }
         [Test]
         public void TemplatesAreInactiveAndTheRewardTerminalHasThreeReusableActions()
@@ -42,27 +51,30 @@ namespace AstralOath.Client.Tests
             var ready = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReady.prefab");
             var reward = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReward.prefab");
             Assert.That(menu && ready && reward, Is.True);
-            foreach (var pair in new[] { (menu, "categoryTemplate"), (menu, "stageTemplate"), (ready, "squadTemplate"),
-                (ready, "rosterTemplate"), (ready, "enemyTemplate"), (ready, "rewardTemplate"), (reward, "rewardTemplate") })
+            foreach (var pair in new[] { (menu, "categoryTemplate"), (menu, "stageTemplate"), (ready, "enemyTemplate"), (ready, "rewardTemplate"), (reward, "rewardTemplate") })
                 Assert.That(pair.Item1.GetComponent<BindingMap>().Require<BindingMap>(pair.Item2).gameObject.activeSelf, Is.False);
+            var formation=ready.GetComponent<BindingMap>().Require<BindingMap>("formation");
+            Assert.That(formation.Require<GameObject>("squadRow").activeSelf,Is.False);
+            Assert.That(formation.Require<GameObject>("row").activeSelf,Is.False);
             var terminal = reward.GetComponent<BindingMap>().Require<BindingMap>("terminal");
             Assert.That(terminal.gameObject.activeSelf, Is.False);
             foreach (string key in new[] { "leave", "repeat", "next" }) terminal.Require<GameButton>(key);
         }
         [Test]
-        public void ReadyReusesTheExistingNumericBadgesAndKeepsPlainLevelLabelsHidden()
+        public void ReadyReusesTheOriginalFormationNumericBadgesAndPowerFont()
         {
-            var ready = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReady.prefab");
-            for (int i = 0; i < 4; i++)
+            var ready=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonReady.prefab");
+            var formation=ready.GetComponent<BindingMap>().Require<BindingMap>("formation");
+            var canonical=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroLevelBadge.prefab").GetComponent<BindingMap>();
+            for(int i=0;i<4;i++)
             {
-                var seat = ready.GetComponent<BindingMap>().Require<BindingMap>("seat" + i);
-                var badge = seat.Require<BindingMap>("head").Require<BindingMap>("badge");
+                var badge=formation.Require<BindingMap>("allyLevel"+i);
                 Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(badge.gameObject)),
                     Is.EqualTo("Assets/Game/Common/Res/Prefab/HeroLevelBadge.prefab"));
-                Assert.That(seat.Require<GameText>("level").gameObject.activeSelf, Is.False);
+                Assert.That(badge.Require<GameText>("value").font,Is.SameAs(canonical.Require<GameText>("value").font));
             }
-            var power = ready.GetComponent<BindingMap>().Require<GameText>("power");
-            Assert.That(AssetDatabase.GetAssetPath(power.font), Is.EqualTo("Assets/Game/Common/Res/Fonts/DinmedNumbers.asset"));
+            Assert.That(AssetDatabase.GetAssetPath(formation.Require<GameText>("teamSize").font),
+                Is.EqualTo("Assets/Game/Common/Res/Fonts/DinmedNumbers.asset"));
         }
         [Test]
         public void DetachedBackgroundHasFiniteSourceAspectAndRectangles()
@@ -72,7 +84,9 @@ namespace AstralOath.Client.Tests
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Path + name + ".prefab");
                 var fitter = prefab.GetComponentInChildren<AspectRatioFitter>(true);
                 Assert.That(fitter, Is.Not.Null);
-                Assert.That(fitter.aspectRatio, Is.EqualTo(1600f / 720f).Within(.00001f));
+                var source=fitter.GetComponent<Image>().sprite;
+                Assert.That(source,Is.Not.Null);
+                Assert.That(fitter.aspectRatio, Is.EqualTo(source.rect.width/source.rect.height).Within(.00001f));
                 foreach (var rect in prefab.GetComponentsInChildren<RectTransform>(true))
                     foreach (float number in new[] { rect.sizeDelta.x, rect.sizeDelta.y, rect.anchoredPosition.x, rect.anchoredPosition.y })
                         Assert.That(float.IsNaN(number) || float.IsInfinity(number), Is.False, name + "/" + rect.name);
@@ -116,23 +130,24 @@ namespace AstralOath.Client.Tests
             Assert.That(art.Material("ma_est8j"), Is.Null);
         }
         [Test]
-        public void RosterToolsExposeTheReusableSearchAndFilterEntryButtons()
+        public void RosterToolsExposeTheExistingNestedSearchAndFilterControls()
         {
-            var ready = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReady.prefab");
-            var tools = ready.GetComponent<BindingMap>().Require<RectTransform>("rosterTools").GetComponent<BindingMap>();
-            Assert.That(tools, Is.Not.Null);
-            tools.Require<GameButton>("search"); tools.Require<GameButton>("filter"); tools.Require<GameText>("filterLabel");
+            var ready=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonReady.prefab");
+            var shared=ready.GetComponent<BindingMap>().Require<BindingMap>("formation");
+            shared.Require<GameButton>("search");shared.Require<GameButton>("sort");shared.Require<GameText>("order");
+            Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(shared.Require<BindingMap>("searchPanel").gameObject)),
+                Is.EqualTo("Assets/Game/Common/Res/Prefab/HeroSearchPanel.prefab"));
+            Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(shared.Require<BindingMap>("filters").gameObject)),
+                Is.EqualTo("Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab"));
         }
         [Test]
-        public void AuthoredCategoryStageAndSeatsCanReceiveActualPointerRaycasts()
+        public void AuthoredCategoryStageAndSharedPositionsReceivePointerRaycasts()
         {
-            foreach (var item in new[] { ("DungeonMenu", "categoryTemplate"), ("DungeonMenu", "stageTemplate"),
-                ("DungeonReady", "seat0"), ("DungeonReady", "seat1"), ("DungeonReady", "seat2"), ("DungeonReady", "seat3") })
-            {
-                var page = AssetDatabase.LoadAssetAtPath<GameObject>(Path + item.Item1 + ".prefab");
-                var button = page.GetComponent<BindingMap>().Require<BindingMap>(item.Item2).Require<GameButton>("button");
-                Assert.That(button.targetGraphic.raycastTarget, Is.True, item.Item1 + "/" + item.Item2);
-            }
+            var menu=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonMenu.prefab").GetComponent<BindingMap>();
+            foreach(string key in new[]{"categoryTemplate","stageTemplate"})
+                Assert.That(menu.Require<BindingMap>(key).Require<GameButton>("button").targetGraphic.raycastTarget,Is.True,key);
+            var shared=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonReady.prefab").GetComponent<BindingMap>().Require<BindingMap>("formation");
+            for(int i=0;i<4;i++)Assert.That(shared.Require<GameButton>("position"+i).targetGraphic.raycastTarget,Is.True,"position"+i);
         }
         [Test]
         public void AuthoredRectanglesHaveSemanticAnchors()

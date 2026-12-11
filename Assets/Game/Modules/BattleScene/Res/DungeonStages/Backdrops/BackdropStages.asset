@@ -1,0 +1,225 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ba4fb15859f47b892fa16e120d14768, type: 3}
+  m_Name: BackdropStages
+  m_EditorClassIdentifier: 
+  stages:
+  - id: accessory
+    stageIds:
+    - accessory_1
+    - accessory_10
+    - accessory_20
+    - accessory_30
+    - accessory_40
+    - accessory_50
+    - accessory_60
+    stagePrefab: {fileID: 6799950528520954314, guid: 259641057df982b4092a1a1787ac2c2d, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: equipment_stone
+    stageIds:
+    - equipment_stone_1
+    - equipment_stone_10
+    - equipment_stone_20
+    - equipment_stone_30
+    - equipment_stone_40
+    - equipment_stone_50
+    - equipment_stone_60
+    stagePrefab: {fileID: 7401816165837425123, guid: beeb7c9acfeba5f47acf1f5841025cd2, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: accessory_stone
+    stageIds:
+    - accessory_stone_1
+    - accessory_stone_10
+    - accessory_stone_20
+    - accessory_stone_30
+    - accessory_stone_40
+    - accessory_stone_50
+    - accessory_stone_60
+    stagePrefab: {fileID: 8793795288677126309, guid: a2e73e5623e1f954282d4dbed0bdd50e, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 2370, y: 1080}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: gold
+    stageIds:
+    - gold_1
+    - gold_10
+    - gold_20
+    - gold_30
+    - gold_40
+    - gold_50
+    - gold_60
+    stagePrefab: {fileID: 4584373251411243880, guid: 1fbfe469323afef44852f1c832063d7f, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: penguin
+    stageIds:
+    - penguin_1
+    - penguin_10
+    - penguin_20
+    - penguin_30
+    - penguin_40
+    - penguin_50
+    - penguin_60
+    stagePrefab: {fileID: 8563271070414609694, guid: abc24ac2c33d4a9418d255b8a8e4aa45, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 960, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
+  - id: spirit_flower
+    stageIds:
+    - spirit_flower_1
+    - spirit_flower_10
+    - spirit_flower_20
+    - spirit_flower_30
+    - spirit_flower_40
+    - spirit_flower_50
+    - spirit_flower_60
+    stagePrefab: {fileID: 2584746631298260167, guid: a7fe48ef41eb72b478a530023dfe5692, type: 3}
+    coverViewport: 1
+    referenceFrame:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    sourcePixel: 0.01
+    combatBrightness: 0.5
+    designSize: {x: 1185, y: 540}
+    runDistance: 0
+    cameraOffset: {x: 0, y: 0}
+    layers:
+    - path: Backdrop
+      skeletonSource: 
+      cfxSource: 
+      animation: idle
+      speed: 0
+      timeScale: 1
+      parallax: 0
+      repeatWidth: 0
+      sortingOrder: -100
+      loop: 1
+    assets: []
+    sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}

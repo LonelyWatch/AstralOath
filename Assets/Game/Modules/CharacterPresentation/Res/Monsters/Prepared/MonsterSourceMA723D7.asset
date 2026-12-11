@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceMA723D7
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: a1ce009a7b1f54e6b15dd30ce45fabe1, type: 3}
+  atlas: {fileID: 4900000, guid: 67a01c72017456708d2610c7d1bde35e, type: 3}
+  pageNames:
+  - spirit_dark.sct
+  pages:
+  - {fileID: 2800000, guid: b098b9ad495f53258da417150c404d56, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 2100000, guid: 38ec57063f3b2534cbfbef1a46074b4d, type: 2}

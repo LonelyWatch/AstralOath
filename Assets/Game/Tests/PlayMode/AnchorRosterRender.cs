@@ -74,7 +74,7 @@ namespace AstralOath.Client.Tests
                             var map=instance.GetComponent<BindingMap>();cards.Add(map);
                             var card=new HeroRosterCard(map);
                             card.DisplayPower("拉斯",AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/C1001L.png"),
-                                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/Filters/IconMenuWarrior.png"),
+                                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Formation/Controls/IconMenuWarrior.png"),
                                 AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Tower/GameHudBarFire.png"),6,1234567);
                             card.Mark(i==2,i==2);FocusedRosterPresentation.Place(focused,(RectTransform)instance.transform,i,step);
                         }

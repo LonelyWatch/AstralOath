@@ -11,6 +11,7 @@ namespace AstralOath.Client.Skeletons
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
         private readonly Shader shader;
+        private readonly Material template;
         private readonly bool pma;
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Vector2> uvs = new List<Vector2>();
@@ -19,11 +20,11 @@ namespace AstralOath.Client.Skeletons
         private readonly List<Material> materials = new List<Material>();
         private readonly List<List<int>> triangles = new List<List<int>>();
         private readonly Dictionary<(Texture2D, SkeletonBlend), Material> cache = new Dictionary<(Texture2D, SkeletonBlend), Material>();
-        internal SkeletonMesh(GameObject root, bool pma)
+        internal SkeletonMesh(GameObject root, bool pma, Material template = null)
         {
-            this.pma = pma;
-            shader = Resources.Load<Shader>("AstralOathSkeleton");
-            if (shader == null) throw new InvalidOperationException("Missing AOT Resources/AstralOathSkeleton shader.");
+            this.pma = pma; this.template = template;
+            shader = template ? template.shader : Resources.Load<Shader>("AstralOathSkeleton");
+            if (shader == null) throw new InvalidOperationException(template ? "Missing borrowed skeleton template shader." : "Missing AOT Resources/AstralOathSkeleton shader.");
             mesh = new Mesh { name = "Skeleton dynamic mesh", indexFormat = IndexFormat.UInt32 };
             mesh.MarkDynamic(); root.AddComponent<MeshFilter>().sharedMesh = mesh;
             renderer = root.AddComponent<MeshRenderer>();
@@ -47,7 +48,8 @@ namespace AstralOath.Client.Skeletons
             if (floatCount == 0 || indexCount == 0) return;
             if (!cache.TryGetValue((texture, blend), out var material))
             {
-                material = new Material(shader) { name = "Skeleton " + blend, mainTexture = texture };
+                material = template ? new Material(template) : new Material(shader);
+                material.name = "Skeleton " + blend; material.mainTexture = texture;
                 material.SetFloat("_PremultipliedAlpha", pma ? 1 : 0);
                 material.SetFloat("_PmaSrgb", pma && texture.isDataSRGB && QualitySettings.activeColorSpace == ColorSpace.Linear ? 1 : 0);
                 material.SetInt("_SrcBlend", (int)(blend == SkeletonBlend.Multiply ? BlendMode.DstColor : BlendMode.One));

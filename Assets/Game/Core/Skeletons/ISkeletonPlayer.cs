@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace AstralOath.Client.Skeletons
 {
-    // Textures are borrowed. The caller keeps their asset handles alive until Dispose.
+    // Textures and the optional material template are borrowed. The caller keeps
+    // their asset handles alive until Dispose; a player owns only its material clones.
     public sealed class SkeletonPlayerSource
     {
         // Source-owned immutable parse cache. No static references or live playback state.
@@ -15,14 +16,18 @@ namespace AstralOath.Client.Skeletons
         public IReadOnlyDictionary<string, Texture2D> Textures { get; }
         public bool PremultipliedAlpha { get; }
         public float Scale { get; }
+        public Material TemplateMaterial { get; }
         public SkeletonPlayerSource(string json, string atlas, IReadOnlyDictionary<string, Texture2D> textures,
             bool premultipliedAlpha = false, float scale = 0.01f)
+            : this(json, atlas, textures, premultipliedAlpha, scale, null) { }
+        public SkeletonPlayerSource(string json, string atlas, IReadOnlyDictionary<string, Texture2D> textures,
+            bool premultipliedAlpha, float scale, Material template)
         {
             Json = json ?? throw new ArgumentNullException(nameof(json));
             Atlas = atlas ?? throw new ArgumentNullException(nameof(atlas));
             Textures = textures ?? throw new ArgumentNullException(nameof(textures));
             if (float.IsNaN(scale) || float.IsInfinity(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
-            Scale = scale; PremultipliedAlpha = premultipliedAlpha;
+            Scale = scale; PremultipliedAlpha = premultipliedAlpha; TemplateMaterial = template;
         }
     }
     public sealed class SkeletonAnimationInfo

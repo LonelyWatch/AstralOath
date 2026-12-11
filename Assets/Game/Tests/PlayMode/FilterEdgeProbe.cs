@@ -19,7 +19,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FilterEdgeProbe
     {
-        const string Source="Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab";
+        const string Source="Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab";
         const string BeforeSource="46266a543376b3faadd659923f88188811c1b97303813c03db68d6479aa4a3aa";
         const string BeforeHome="9a53baf21a4d6945e7060b80940d1486046a42a1ceb925396e43248e365fbf94";
         const string Dynamic="8593203660524678055";

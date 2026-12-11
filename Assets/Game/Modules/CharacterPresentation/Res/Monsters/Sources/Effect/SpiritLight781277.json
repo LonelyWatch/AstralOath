@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/effect/spirit_light_skeff_sk3_ground_m.scsp/json",
+  "atlasAddress": "monster/source/effect/spirit_light_skeff_sk3_ground_m.atlas",
+  "pages": [
+    {
+      "name": "spirit_light_skeff_sk3_ground_m.sct",
+      "address": "monster/source/effect/spirit_light_skeff_sk3_ground_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

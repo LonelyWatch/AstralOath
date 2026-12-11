@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_fire_idle_fire3",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

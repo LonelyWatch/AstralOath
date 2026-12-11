@@ -2,7 +2,13 @@
 
 ## 资源副本快照
 
-BattlePreviewFactory.CreateOwnedEncounter 沿既有纯C#内核建立玩家持有英雄对配置怪物的PvE战斗，接受原始阵位、成长和装备，拒绝把英雄伪造成怪物。当前客户端呈现的Slime定义与元素受显式白名单校验。BattleUnitSnapshot公开可空MonsterRank，BattlePresentationWire.Monster保留显式类型；旧快照缺失该信息时保持未知，不推断普通怪或伪造英雄行。该新增元数据不改原模式枚举值或结算规则；网络、数据库和Unity仍在共享层外。
+RulesVersion 29 沿既有纯C#内核建立玩家持有英雄对配置怪物的连续PvE战斗，保留原阵位、成长、装备及明确的 MonsterDefinition／MonsterRank 身份。原怪物通过 `BattleMonsterCatalog` 注册定义、技能、效果、召唤模板与数值锚点；不把英雄或重命名的Slime当成其他怪物。网络、数据库、Unity资源及动画时钟仍在共享层外。
+
+- `BattlePreviewFactory.CreateOwnedEncounter(..., monsters, waves)` 接受冻结目录及有序 `BattleWaveDefinition`，首波必须与入场敌阵一致，波次和单位身份在整场内唯一。只允许有界PvE波次，不能用波次参数改变PvP模式。
+- `BattleMonsterCatalog(Data)` 严格校验并深拷贝程序和数值；`Export()` 返回可独立保存的副本，`GetDefinition()`／`CreateSummon()` 按该份冻结目录解析。宿主保存完整目录、波次、种子及规则版本，重建历史战斗不能读取当前热改表；AI也须使用同一目录。目录本身不负责读数据库或发放奖励。
+- `BattleSnapshot.Wave` 与 `WaveStarted` 显式给出当前波、总波和新敌阵；`UnitAdded` 携带完整新增单位快照。`BattleChange.SpawnMonster(...)` 仅提交变更，由Match分配同侧可用槽和确定性实例ID；`requiresDefeatedSlot` 可限制只能复用尸位，满位时不新增。调用者不能直接改Match集合或在表现层补出权威单位。
+
+清空中间波只切换敌阵，继续持有同一英雄状态、魂与贡献，不回满生命或重建冷却；正常回合结算仍照常执行。最后一波结束才进入最终胜负，换波不提前发最终BattleEnded。表现、回放与投影消费同一事件序列，服务端负责开场扣费及终局事务；播放跑动、首领提示或CLEAR不会推进权威状态。
 
 
 ## 内容完整校验

@@ -1,0 +1,132 @@
+
+eff_magic_dark_01.sct
+size: 905,1410
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dark_aura
+  rotate: false
+  xy: 457, 2
+  size: 411, 411
+  orig: 411, 411
+  offset: 0, 0
+  index: -1
+dark_ball
+  rotate: false
+  xy: 2, 350
+  size: 411, 411
+  orig: 411, 411
+  offset: 0, 0
+  index: -1
+dark_ball2
+  rotate: false
+  xy: 415, 415
+  size: 411, 411
+  orig: 411, 411
+  offset: 0, 0
+  index: -1
+dark_ball3
+  rotate: false
+  xy: 2, 763
+  size: 411, 411
+  orig: 411, 411
+  offset: 0, 0
+  index: -1
+dark_ball_line
+  rotate: false
+  xy: 591, 1246
+  size: 146, 146
+  orig: 146, 146
+  offset: 0, 0
+  index: -1
+dark_core
+  rotate: false
+  xy: 802, 1146
+  size: 98, 98
+  orig: 98, 98
+  offset: 0, 0
+  index: -1
+dark_metter
+  rotate: true
+  xy: 828, 415
+  size: 187, 61
+  orig: 187, 61
+  offset: 0, 0
+  index: -1
+dark_metter2
+  rotate: true
+  xy: 828, 604
+  size: 187, 61
+  orig: 187, 61
+  offset: 0, 0
+  index: -1
+dark_pulse
+  rotate: true
+  xy: 2, 1176
+  size: 232, 127
+  orig: 232, 127
+  offset: 0, 0
+  index: -1
+dark_ring
+  rotate: false
+  xy: 591, 828
+  size: 275, 115
+  orig: 275, 115
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 591, 1155
+  size: 86, 86
+  orig: 86, 86
+  offset: 0, 0
+  index: -1
+global_ball
+  rotate: false
+  xy: 2, 2
+  size: 453, 346
+  orig: 453, 346
+  offset: 0, 0
+  index: -1
+global_bot
+  rotate: false
+  xy: 415, 999
+  size: 385, 154
+  orig: 385, 154
+  offset: 0, 0
+  index: -1
+ring_01
+  rotate: false
+  xy: 131, 1176
+  size: 228, 228
+  orig: 228, 228
+  offset: 0, 0
+  index: -1
+ring_02
+  rotate: false
+  xy: 361, 1176
+  size: 228, 228
+  orig: 228, 228
+  offset: 0, 0
+  index: -1
+ring_flash
+  rotate: false
+  xy: 739, 1246
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+wind_shock2
+  rotate: false
+  xy: 415, 828
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+wind_wave1
+  rotate: true
+  xy: 802, 945
+  size: 199, 101
+  orig: 199, 101
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_ice_pat",
+      "z": "30",
+      "format": "particle"
+    }
+  ]
+}

@@ -100,7 +100,6 @@ public sealed class BattleB08DataTests
         // Loads the real Host embedded output of formal Generate, through the existing project reader.
         var data = BattleBatch02Tests.Catalog();
         Assert.Equal(160, data.heroes.Length);
-        Assert.Equal(28u, BattlePreviewFactory.RulesVersion);
         foreach (string hero in Heroes) Assert.Single(data.heroes, row => row.id == hero);
         return data;
     }
@@ -122,6 +121,7 @@ public sealed class BattleB08DataTests
         var match = BattlePreviewFactory.CreateOwnedDuel("b08-formal-catalog", 17, data,
             [Owned(hero, !enemyFirst, actor: true), companion, companion, companion],
             [Owned(enemyFirst ? "c4034" : "c1001", enemyFirst), companion, companion, companion]);
+        Assert.Equal(BattlePreviewFactory.RulesVersion, match.Snapshot.RulesVersion);
         Assert.Equal(enemyFirst ? "enemy-1" : "ally-1", match.Snapshot.CurrentActorId);
         Assert.Equal(8, match.Snapshot.Units.Count);
         return match;

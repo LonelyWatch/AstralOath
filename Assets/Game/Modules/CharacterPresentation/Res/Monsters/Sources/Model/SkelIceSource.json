@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "monster/source/model/skeleton_ice.scsp/json",
+  "atlasAddress": "monster/source/model/skeleton_ice.atlas",
+  "pages": [
+    {
+      "name": "skeleton_ice.sct",
+      "address": "monster/source/model/skeleton_ice.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

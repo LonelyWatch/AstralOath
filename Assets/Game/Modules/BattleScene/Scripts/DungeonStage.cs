@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using AstralOath.Client.Skeletons;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace AstralOath.Client.BattleScene
+{
+    // Layered world-stage owner. Sprites retain the author's atlas identity; native Spine/CFX
+    // layers are evaluated in world space and never baked to a flattened background.
+    internal sealed class DungeonStage : IDisposable
+    {
+        sealed class Layer { internal DungeonStageLayer Art;internal Transform Root;internal Vector3 Origin; }
+        sealed class Track { internal ISkeletonPlayer Player;internal float Delay,Speed;internal string Animation;internal bool Loop,Started; }
+        readonly DungeonStageArt art;
+        readonly Camera camera;
+        readonly Transform root;
+        readonly List<Layer> layers=new List<Layer>();
+        readonly List<Track> tracks=new List<Track>();
+        readonly Dictionary<string,BattleSkillPresentationAsset> assets;
+        readonly Dictionary<string,SkeletonPlayerSource> sources=new Dictionary<string,SkeletonPlayerSource>(StringComparer.Ordinal);
+        readonly System.Random random=new System.Random(1729);
+        static readonly int Brightness=Shader.PropertyToID("_PresentationBrightness");
+        readonly MaterialPropertyBlock brightnessBlock=new MaterialPropertyBlock();
+        Renderer[] brightnessRenderers=Array.Empty<Renderer>();
+        float brightness=1f;
+        readonly GameObject prior;
+        readonly bool priorActive;
+        Vector2Int size;
+        float baseline,layoutAspect,elapsed,wavePhase;
+        bool disposed;
+        internal GameObject Background=>root.gameObject;
+        internal GameObject PriorBackground=>prior;
+        internal float WavePosition=>wavePhase;
+        internal DungeonStage(DungeonStageArt art,Camera camera,GameObject prior)
+        {
+            if(art==null||!art.stagePrefab||!camera||art.sourcePixel<=0||art.designSize.x<=0||art.designSize.y<=0||
+                art.referenceFrame.width<=0||art.referenceFrame.height<=0||art.runDistance<0||
+                !float.IsFinite(art.combatBrightness)||art.combatBrightness<0||art.combatBrightness>1)
+                throw new InvalidDataException("The dungeon stage requires its original layered presentation.");
+            this.art=art;this.camera=camera;this.prior=prior;priorActive=prior&&prior.activeSelf;
+            assets=art.assets.ToDictionary(value=>value.source,StringComparer.Ordinal);
+            root=UnityEngine.Object.Instantiate(art.stagePrefab).transform;root.name="DungeonStage";
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root.gameObject,camera.gameObject.scene);
+            try
+            {
+                if(prior)prior.SetActive(false);
+                foreach(var item in art.layers)
+                {
+                    var anchor=root.Find(item.path);if(!anchor)throw new InvalidDataException("Missing original dungeon stage layer: "+item.path);
+                    layers.Add(new Layer{Art=item,Root=anchor,Origin=anchor.localPosition});
+                    int sorting=item.sortingOrder;
+                    bool animated=!string.IsNullOrEmpty(item.skeletonSource)||!string.IsNullOrEmpty(item.cfxSource);
+                    int repeat=animated&&item.repeatWidth>0?Mathf.CeilToInt(art.designSize.x/item.repeatWidth)+1:0;
+                    if(repeat>16)throw new InvalidDataException("The dungeon layer repeat interval exceeds the bounded stage budget: "+item.path);
+                    for(int copy=-repeat;copy<=repeat;copy++)
+                    {
+                        var parent=anchor;
+                        if(copy!=0)
+                        {
+                            parent=new GameObject("Repeat"+(copy+repeat)).transform;parent.SetParent(anchor,false);
+                            parent.localPosition=new Vector3(copy*item.repeatWidth*art.sourcePixel/anchor.localScale.x,0,0);
+                        }
+                        if(!string.IsNullOrEmpty(item.skeletonSource))CreateSkeleton(item.skeletonSource,parent,item.animation,item.loop,0,item.timeScale,sorting);
+                        if(!string.IsNullOrEmpty(item.cfxSource))CreateCfx(item.cfxSource,parent,sorting);
+                    }
+                }
+                brightnessRenderers=root.GetComponentsInChildren<Renderer>(true);
+                Layout();Tick(0);
+            }
+            catch{Dispose();throw;}
+        }
+        SkeletonPlayerSource Source(string id)
+        {
+            if(sources.TryGetValue(id,out var value))return value;
+            if(!assets.TryGetValue(id,out var input)||!input.document||!input.atlas||input.pageNames==null||input.pages==null||input.pages.Length!=input.pageNames.Length)
+                throw new InvalidDataException("Incomplete original dungeon stage skeleton: "+id);
+            var pages=new Dictionary<string,Texture2D>(StringComparer.Ordinal);
+            for(int i=0;i<input.pageNames.Length;i++)pages.Add(input.pageNames[i],input.pages[i]);
+            value=new SkeletonPlayerSource(input.document.text,input.atlas.text,pages,input.premultipliedAlpha,art.sourcePixel);
+            sources.Add(id,value);return value;
+        }
+        void CreateSkeleton(string id,Transform parent,string animation,bool loop,float delay,float speed,int order)
+        {
+            if(speed<=0||delay<0)throw new InvalidDataException("Invalid original stage timeline.");
+            var player=new SkeletonPlayerFactory().Create(Source(id),parent);
+            try
+            {
+                if(string.IsNullOrEmpty(animation))animation=player.Animations.Any(a=>a.Name=="idle")?"idle":"animation";
+                if(!player.Animations.Any(a=>a.Name==animation))throw new InvalidDataException("Missing original stage animation: "+id+"/"+animation);
+                var renderer=player.Root.GetComponent<MeshRenderer>();renderer.sortingOrder=order;
+                tracks.Add(new Track{Player=player,Delay=delay,Speed=speed,Animation=animation,Loop=loop});player.Root.SetActive(false);
+            }
+            catch{player.Dispose();throw;}
+        }
+        void CreateCfx(string id,Transform anchor,int sorting)
+        {
+            if(!assets.TryGetValue(id,out var input)||!input.document)throw new InvalidDataException("Missing original dungeon stage CFX: "+id);
+            var parts=JObject.Parse(input.document.text)["primitive"] as JArray;
+            if(parts==null||parts.Count==0)throw new InvalidDataException("The original stage CFX has no primitives: "+id);
+            int ordinal=0;
+            foreach(var part in parts.OfType<JObject>())
+            {
+                if((string)part["format"]!="spine")throw new InvalidDataException("Unsupported original stage CFX primitive: "+id);
+                var group=new GameObject("StageSpark"+(++ordinal)).transform;group.SetParent(anchor,false);
+                group.localPosition=new Vector3(Number(part,"x"),Number(part,"y"),0)*art.sourcePixel;
+                group.localRotation=Quaternion.Euler(0,0,-Number(part,"rotate"));group.localScale=Vector3.one*Number(part,"scale",1);
+                CreateSkeleton("effect/"+(string)part["source"]+".scsp",group,(string)part["ani"],Number(part,"loop")!=0,
+                    Number(part,"delay")/1000f,Number(part,"timeScale",1),sorting+ordinal);
+            }
+        }
+        float Number(JObject value,string key,float fallback=0)
+        {
+            var token=value[key];if(token==null)return fallback;
+            var text=token.ToString();var parts=text.Split('~');
+            if(parts.Length is <1 or >2)throw new InvalidDataException("Invalid original stage range: "+key);
+            float first=float.Parse(parts[0],CultureInfo.InvariantCulture);
+            float result=parts.Length==1?first:first+(float)random.NextDouble()*(float.Parse(parts[1],CultureInfo.InvariantCulture)-first);
+            if(!float.IsFinite(result))throw new InvalidDataException("Non-finite original stage range: "+key);return result;
+        }
+        void Layout()
+        {
+            float view=camera.GetComponent<BattlePreviewViewport>().BaselineSize;
+            float aspect=camera.aspect;
+            if(size==new Vector2Int(Screen.width,Screen.height)&&Mathf.Approximately(view,baseline)&&Mathf.Approximately(aspect,layoutAspect))return;
+            size=new Vector2Int(Screen.width,Screen.height);baseline=view;layoutAspect=aspect;
+            float height=art.designSize.y*art.sourcePixel*art.referenceFrame.height;
+            float scale=2*view/height;
+            if(art.coverViewport)
+            {
+                float width=art.designSize.x*art.sourcePixel*art.referenceFrame.width;
+                scale=Mathf.Max(scale,2*view*aspect/width);
+            }
+            root.localScale=Vector3.one*scale;
+            root.position=new Vector3((.5f-art.referenceFrame.center.x)*art.designSize.x*art.sourcePixel*scale+art.cameraOffset.x,
+                (.5f-art.referenceFrame.center.y)*art.designSize.y*art.sourcePixel*scale+art.cameraOffset.y,0);
+        }
+        internal void Tick(float delta)
+        {
+            if(disposed)return;Layout();elapsed+=Mathf.Max(0,delta);
+            foreach(var track in tracks)
+            {
+                if(!track.Started&&elapsed>=track.Delay){track.Started=true;track.Player.Root.SetActive(true);track.Player.Play(track.Animation,track.Loop);track.Player.Tick(Mathf.Max(0,elapsed-track.Delay)*track.Speed);}
+                else if(track.Started)track.Player.Tick(Mathf.Max(0,delta)*track.Speed);
+            }
+            Pose();ApplyBrightness();
+        }
+        // This is project display calibration for the encounter phase, independent
+        // of actor target emphasis and of the original stage textures/tint/alpha.
+        internal void SetCombatPhase(bool combat)
+        {
+            if(disposed)return;
+            float value=combat?art.combatBrightness:1f;
+            brightness=QualitySettings.activeColorSpace==ColorSpace.Linear?Mathf.GammaToLinearSpace(value):value;
+            ApplyBrightness();
+        }
+        void ApplyBrightness()
+        {
+            foreach(var renderer in brightnessRenderers)
+            {
+                if(!renderer)continue;
+                brightnessBlock.Clear();renderer.GetPropertyBlock(brightnessBlock);
+                brightnessBlock.SetFloat(Brightness,brightness);renderer.SetPropertyBlock(brightnessBlock);
+            }
+        }
+        internal void SetWavePosition(float phase){wavePhase=Mathf.Max(0,phase);Pose();}
+        void Pose()
+        {
+            foreach(var layer in layers)
+            {
+                float offset=art.runDistance*art.sourcePixel*layer.Art.parallax*wavePhase+layer.Art.speed*elapsed;
+                if(layer.Art.repeatWidth>0)offset=Mathf.Repeat(offset,layer.Art.repeatWidth*art.sourcePixel);
+                layer.Root.localPosition=layer.Origin+Vector3.left*offset;
+            }
+        }
+        internal void SetPaused(bool value){foreach(var track in tracks)track.Player.Pause(value);}
+        public void Dispose()
+        {
+            if(disposed)return;brightness=1f;ApplyBrightness();disposed=true;
+            foreach(var track in tracks)track.Player.Dispose();tracks.Clear();
+            if(prior)prior.SetActive(priorActive);
+            if(root){root.gameObject.SetActive(false);UnityEngine.Object.Destroy(root.gameObject);}
+        }
+    }
+}

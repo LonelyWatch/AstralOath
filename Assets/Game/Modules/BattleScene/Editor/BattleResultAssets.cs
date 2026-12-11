@@ -89,6 +89,7 @@ namespace AstralOath.Client.BattleScene.Editor
                     center,0,-214.3f,964.4f,177.4f);
                 portraitShade.color = new Color32(8,14,23,118);
                 var title = Text(frame, "Title", center, -344, 269, 198, 52, 26);
+                global::AstralOath.Editor.SourceTextAuthor.Apply(title,50,.53f,1,Color.white,"StatTitleOutline");
                 title.alignment = TextAlignmentOptions.MidlineLeft;
                 bindings["title"] = title;
                 for (int i = 0; i < 4; i++)

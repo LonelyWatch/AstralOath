@@ -82,10 +82,8 @@ internal sealed partial class TowerStore
 
     internal async Task<object> UpdateSquad(string owner, int number, TowerSquad? edit, CancellationToken ct)
     {
-        string name = edit?.Name?.Trim() ?? "";
-        int nameLimit = name.All(c => c <= 127) ? 16 : 14;
-        if (edit != null && (edit.Number != number || name.Length == 0 || name.EnumerateRunes().Count() > nameLimit ||
-            name.Any(c => char.IsControl(c) || c is '<' or '>') ||
+        string name = edit==null?"":SquadInput.Name(edit.Name);
+        if (edit != null && (edit.Number != number ||
             edit.HeroInstanceIds is not { Length: 4 } || edit.HeroInstanceIds.Any(id => id == null)))
             throw new EntryProblem(400,"invalid_squad");
         await using var db = await Open(owner,ct);

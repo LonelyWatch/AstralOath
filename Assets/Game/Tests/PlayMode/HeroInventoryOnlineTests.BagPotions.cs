@@ -327,7 +327,7 @@ namespace AstralOath.Client.Tests
                 var rows=Rows(picker);
                 string filterKey=action=="ascend"?"filter":"awakeningFilter";
                 var filter=picker.Require<BindingMap>(filterKey);
-                var sharedFilter=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/HeroRosterFilter.prefab");
+                var sharedFilter=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab");
                 var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
                 var nested=prefab.GetComponent<BindingMap>().Require<BindingMap>("bagPotionPicker").Require<BindingMap>(filterKey);
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(nested.gameObject),Is.SameAs(sharedFilter));

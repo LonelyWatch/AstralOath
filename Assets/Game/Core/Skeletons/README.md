@@ -8,6 +8,8 @@
 
 资源调用方必须保持纹理资产句柄的 BindingScope 存活。播放器拥有自己的 GameObject、Mesh、Material；Dispose 不释放借入的纹理。创建失败回滚自有对象；Dispose 可重复调用。所有 API 在 Unity 主线程调用。没有自动 Update、异步任务或全局注册，Binder 在自己的生命周期内调用 Tick，并在关闭时 Dispose。
 
+`SkeletonPlayerSource` 保留原五参构造，另有六参重载接收借入的 `Material template`，以只读 `TemplateMaterial` 暴露。模板用于原素材指定的特殊骨骼 shader；每个播放器按实际图集页与 blend 创建自己的材质克隆，保留模板 shader、附加纹理、属性、关键字和队列。克隆的 mainTexture 指向当前原图集，PMA／PmaSrgb／RGB 混合因子仍按既有播放参数设置。`OwnsMaterial` 只识别本播放器的克隆；Dispose 不改动或销毁借入模板及其纹理，调用方须将这些资产句柄保持到播放器释放。空模板沿用原默认 shader 和行为。本项稳定 AOT 接口能力需要后续新母包，不是仅替换热更程序集即可分发。
+
 TryGetBonePose 返回官方内核计算后的只读局部位置（已按 source.Scale 缩放）、局部角度和缩放，用于镜头表现；全局 Flip 不改变局部 pose，查无骨骼返回 false，释放后查询抛 ObjectDisposedException。Play 接受动画名、循环及混合秒数；Pause 只阻止 Tick；Stop 清除轨道并回到 setup pose。Seek 取消当前混合、从 setup pose 计算指定时刻且不触发动画事件；循环动画时间按 duration 取模。事件只用于表现，禁止结算战斗或发奖；回调切换播放、停止或释放后，不继续派发先前播放批次的剩余事件。
 
 2.1 使用原生 RegionAttachment/MeshAttachment/SkinnedMeshAttachment 的世界顶点与 Flip 继承。3.8 使用原生 RegionAttachment/MeshAttachment 和 SkeletonClipping；骨架 DrawOrder 原样进入连续材质段，A/B/A 不合并成 A/A/B。Atlas 的裁切和 0/90 度旋转 UV 来自原生 attachment，再将 V 坐标转成 Unity 坐标。固定 3.8 core 的 RegionAttachment 不支持其它旋转角度，桥接对此显式抛出 NotSupportedException，避免静默错图。

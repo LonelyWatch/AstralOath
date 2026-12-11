@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: MonsterSourceEAE5DB0
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: 3d487e850aa85bbf99c97a49aaa44db3, type: 3}
+  atlas: {fileID: 4900000, guid: 0ba444729ce559068161cfae2931dfd3, type: 3}
+  pageNames:
+  - spirit_dark_eff_sk1_hit.sct
+  pages:
+  - {fileID: 2800000, guid: f107ac08c70757b48b9d3742414236ea, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

@@ -1,0 +1,14 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "spirit_light_skeff_sk1_target",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "spirit_light_sk1_target_pat",
+      "format": "particle"
+    }
+  ]
+}

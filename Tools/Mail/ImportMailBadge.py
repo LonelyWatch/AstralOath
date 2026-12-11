@@ -35,7 +35,7 @@ def sha(path):
 def main():
     RAW = SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
     source = RAW / 'font/Dinmed Regular.TTF'
-    target = RES / 'Fonts/MailCount.ttf'
+    target = ROOT / 'Assets/Game/Common/Res/Fonts/MailCount.ttf'
     __name_paths.write_path(target.parent).mkdir(parents=True, exist_ok=True)
     __name_paths.write_path(target).write_bytes(__name_paths.read_path(source).read_bytes())
     meta = Path(str(target) + '.meta')

@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "undead_candle_eff",
+      "ani": "skill1",
+      "format": "spine",
+      "actions": [
+        {
+          "action": "Fire",
+          "delay": "726"
+        }
+      ]
+    }
+  ]
+}
