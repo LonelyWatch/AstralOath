@@ -1,6 +1,12 @@
 # 热更与强更构建
 
-## 当前Windows分发：0.3.0／资源72
+## 当前Windows资源：73
+
+2026-12-12以资源72的App0.3.0母包`c18025ecb0d3497dabee97db3d285dc2`完成兼容签名Hot73，新归档`154d2b9d8dde4ee2a503e38be96dfe41`，补副本备战漏收集的`monster/art`。6097原生输入一致、正式兼容检查／构建、最终资源闭包、签名及独立验签通过。本机原`PackageDec12/Launcher/StartR72.cmd`已接入资源73，保留原32文件客户端与母包Delivery72，当前signed73单独核验；原ZIP不改写，客户端按提示退出重开后才激活新程序集。
+
+API与Feed已实际重启更新PresentationArchiveId，数据库未停或迁移。完整启动校验链通过，实际备战画面待用户更新后确认；不将Editor夹具或bundle完整性称为Native玩法／音画通过。只使用母包原运行时源码及本次生成的collector数据，不绕过AOT输入门禁，也不把新Editor作者源码冒充母包来源。详细组合、SHA及边界见[修复记录](../Delivery/DungeonReadyFix.md)。
+
+## Windows母包：0.3.0／资源72
 
 2026-12-12已构建并独立签名验证新的Windows最小母包`c18025ecb0d3497dabee97db3d285dc2`，资源72／回放归档`bf0b30c63d5e4ecab2f90d8bf83e8db3`，覆盖下方旧R70所缺AOT接口。本机服务配对、账号HTTP与Native冷／暖烟测通过；正常可见窗口被Windows防火墙提示阻挡，未替用户操作安全设置，不称完整账号UI或视听通过。Android不在本次发行内。
 
