@@ -1,5 +1,13 @@
 # Windows 本机试玩入口
 
+## 本机入口的阶段与检查范围
+
+启动脚本在慢检查之前立即输出阶段信息；正常创建客户端时将其输出写入独立日志，不使终端等待Unity退出。CMD保留真实失败退出码，错误提示的等待须有上限。
+
+版本化starter的普通启动保留实际执行物、签名元数据、所有清单结构／路径、ReplayIdentity的signed-entry SHA和母包／进程／数据库身份检查；资源数据沿Feed的同句柄完整SHA和客户端安装／代码加载校验。普通记录明确`SignedMetadataOnDemand`／`payloadHashesVerified=false`，显式`VerifyOnly`等完整审计才为`FullPayload`／true。不得把mtime或大小相同当作可信SHA，也不能以按需资源检查跳过Host／工具／客户端的真实字节检查。
+
+`Tools/Tests/LocalStarterTests.ps1 -StarterPath <实际版本starter> -ReportRoot <新产物目录>`用真实RSA与函数边界核对两模式；`Tests/LocalPlay/ArchiveFeedTests.py`覆盖缓存损坏数据的GET／HEAD／Range拒绝。[资源72入口修复及真实桌面边界](../../Docs/Delivery/Startup72.md)。
+
 ## 签名资源服务的请求成本
 
 `ArchiveFeed.py` 在每个 Store 中仅保留最近一个根目录身份与实际 manifest／signature 字节对应的只读索引。首次选择或根身份、实际签名字节变化时完整预检清单；重复请求不逐项重新检查全部未请求文件。每次请求仍重新读取元数据并验证 RSA；被请求文件的父链、普通文件身份、完整 SHA 与从验证到发送的同一句柄检查保留。未请求文件在预检后缺失不阻塞元数据响应，请求该文件仍拒绝，不把索引命中等同于所有载荷仍然有效。缓存不依赖 mtime／大小建立信任，也不无限保存历史版本索引。

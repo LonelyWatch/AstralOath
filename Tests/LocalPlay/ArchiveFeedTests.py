@@ -523,6 +523,36 @@ class ArchiveFeedTests(unittest.TestCase):
         with self.assertRaises((OSError, ValueError)):
             store.read("/yooasset/Foundation/Test.bundle")
 
+    def test_cached_corrupt_payload_is_refused_for_get_head_and_range(self):
+        server = self.module.make_server(self.current, self.archives, self.trust, ("127.0.0.1", 0))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+            connection.request("GET", "/manifest.json")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            response.read()
+            connection.close()
+            path = self.current / "yooasset/Foundation/Test.bundle"
+            info = path.stat()
+            original = path.read_bytes()
+            path.write_bytes(bytes([original[0] ^ 255]) + original[1:])
+            os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+            for method, headers in (("GET", {}), ("HEAD", {}), ("GET", {"Range": "bytes=0-2"})):
+                with self.subTest(method=method, headers=headers):
+                    connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                    connection.request(method, "/yooasset/Foundation/Test.bundle", headers=headers)
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 404)
+                    response.read()
+                    connection.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=3)
+            self.assertFalse(thread.is_alive())
+
     def test_cached_root_replacement_requires_a_new_complete_preflight(self):
         store = self.store()
         before = self.root / "Before"
