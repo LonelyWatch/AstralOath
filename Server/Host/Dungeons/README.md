@@ -22,6 +22,8 @@
 
 ## HTTP
 
+结算的`DungeonLoot.Equipment`使用带`InstanceId`的`DungeonEquipmentReward`。实例由同次库存INSERT直接返回并同事务冻结，重读结果得到相同身份；模板仍只是定义身份，不承担物品所有权。现目录每次装备／饰品胜利掉落一件，此限制不是长期数据模型保证。旧已结算测试JSON缺实例字段时不做猜测恢复，须重建相应测试数据或重新战斗。此项不引入新迁移，也不实现尚待原售价核验的出售API。
+
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
 - `GET /api/dungeons`：49 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。

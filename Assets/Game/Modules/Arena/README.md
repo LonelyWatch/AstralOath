@@ -2,6 +2,8 @@
 
 ## 共用备战编队
 
+模型等待时保持对应阵位的模型显示入口，不用圆形小头像临时冒充站场角色；换实例、替换及失败反馈由同一 `ArenaHeroSurface` 的持有代际管理。小头像只用于原本要求头像的名册／信息用途，复用方同样遵守这一边界。
+
 竞技场和副本嵌套同一个Common `TeamFormation.prefab`，并由热更通用 `TeamFormationBinder` 管理队伍、四个实例槽位、可见卡池、聚焦滚动和搜索筛选。Arena adapter保留对手、VS、排名、旗帜、改名及加队伍业务；`FormationPresenter` 由组合层注入既有模型、地板灯光和原卡图。修改共用编队时同步生成ArenaTower与副本准备页，不能只给其中一页重做布局。`TeamFormAuthor` 是此共享源的生产作者。
 
 ## 副本记录展示

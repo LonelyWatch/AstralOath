@@ -38,6 +38,31 @@ MonoBehaviour:
     materialTemplate: {fileID: 0}
     premultipliedAlpha: 1
     scale: 1
+  entryEncounter:
+    source: effect/uieff_encounter_banner.scsp
+    document: {fileID: 4900000, guid: 0e965f7ab5af50b5a49819a74a9e8ed7, type: 3}
+    atlas: {fileID: 4900000, guid: 94dfc949a8bb5a8cb9fd2fa75684df0b, type: 3}
+    pageNames:
+    - uieff_encounter_banner.sct
+    pages:
+    - {fileID: 2800000, guid: 134a5dd5897e57c896275159d70c4744, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 1
+  entryEncounterCfx: {fileID: 4900000, guid: 9b71cf03a97858d7947c5a8e766af2b8, type: 3}
+  autoSkillOn: {fileID: 21300000, guid: b1d02a4ed025773449c80141590c6a0a, type: 3}
+  autoSkillOff: {fileID: 21300000, guid: 856369bbbbd733e45902e38c3b0083fe, type: 3}
+  speedSprites:
+  - {fileID: 21300000, guid: 96fd269a9f6453644ab121efe73e098c, type: 3}
+  - {fileID: 21300000, guid: 8d10281eea73f2948b86c6fa3d909a2e, type: 3}
+  - {fileID: 21300000, guid: 57f755d793e649840b99ec30d8b515bb, type: 3}
+  - {fileID: 21300000, guid: 0175b7d555e7ec64182d3f8136bed88f, type: 3}
+  entryIdleSeconds: 0.5
+  entryRunSeconds: 2
+  entryTitleHoldSeconds: 1
+  entryTitleFadeSeconds: 0.5
   pausePrefab: {fileID: 7688983642108426987, guid: a2442b03521dab24e87d880f36a55fbb, type: 3}
   stages:
   - id: damed
@@ -798,6 +823,7 @@ MonoBehaviour:
   bossWarning: {fileID: 8300000, guid: 5625de39315d5099b6615f1163386050, type: 3}
   bossEncounter: {fileID: 8300000, guid: 10d81071473f5555b3c4b940bcc388a2, type: 3}
   stageClear: {fileID: 8300000, guid: 870831e61bef5abcbc1dacc33b8c27f4, type: 3}
+  entryEncounterSound: {fileID: 8300000, guid: 44f93730c9e757f39eb8dc03f9496946, type: 3}
   warningAnimation: uieff_warning_mark
   bossAnimation: animation
   bossRevealSeconds: 1.3333

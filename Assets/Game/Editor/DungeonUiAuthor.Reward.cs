@@ -39,9 +39,9 @@ namespace AstralOath.Editor
             var arrange=Button(sidebar,"Arrange","Black",new Vector2(105,408),new Vector2(295.5f,69));keys.Add(("arrange",arrange.Require<GameButton>("button")));keys.Add(("arrangeLabel",arrange.Require<GameText>("label")));
             RewardRule(sidebar,"TopRule",new Vector2(-.75f,358.5f),513,false);
             var rewards=Scroll(sidebar,"Rewards",new Vector2(0,-9),new Vector2(525,735),false,out var list);
-            var grid=list.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(110,132);grid.spacing=new Vector2(18,14);grid.padding=new RectOffset(16,6,8,8);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;
+            var grid=list.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(110,110);grid.spacing=new Vector2(18,14);grid.padding=new RectOffset(16,6,8,8);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;
             list.gameObject.AddComponent<ContentSizeFitter>().verticalFit=ContentSizeFitter.FitMode.PreferredSize;
-            keys.Add(("rewardScroll",rewards));var item=Item(list);RewardItemExtras(item);keys.Add(("rewardTemplate",item));
+            keys.Add(("rewardScroll",rewards));var item=ReadyRewardItem(list);RewardItemExtras(item);keys.Add(("rewardTemplate",item));
             RewardRule(sidebar,"BottomRule",new Vector2(2.25f,-384),513,false);
             var normal=Box(body,"NormalActions",Vector2.zero,new Vector2(1920,1080));keys.Add(("normalActions",normal.gameObject));
             var details=Button(normal,"Details","Gold",new Vector2(550.5f,-456),new Vector2(228,108));keys.Add(("details",details.Require<GameButton>("button")));keys.Add(("detailsLabel",details.Require<GameText>("label")));
@@ -85,11 +85,8 @@ namespace AstralOath.Editor
         }
         static void RewardItemExtras(BindingMap row)
         {
-            var shade=Picture((RectTransform)row.transform,"UnsellableShade",null,new Vector2(0,13),new Vector2(108,108));shade.color=new Color(0,0,0,.64f);shade.gameObject.SetActive(false);
+            var shade=Picture((RectTransform)row.transform,"UnsellableShade",null,Vector2.zero,new Vector2(100,100));shade.color=new Color(0,0,0,.64f);shade.gameObject.SetActive(false);
             var card=row.transform.GetChild(0).GetComponent<BindingMap>();
-            // result_reward_card's btn_select is an opacity-zero hit surface; its
-            // equipment-shell artwork is not part of the reward icon/quantity presentation.
-            var hit=(Image)card.Require<GameButton>("select").targetGraphic;hit.color=Color.clear;hit.canvasRenderer.cullTransparentMesh=false;
             var selected=card.Require<Image>("selectedPlate").gameObject;var highlight=card.Require<Image>("highlight").gameObject;
             var serialized=new SerializedObject(row);var entries=serialized.FindProperty("entries");int offset=entries.arraySize;entries.arraySize+=3;
             void Add(int index,string key,Object value){var entry=entries.GetArrayElementAtIndex(index);entry.FindPropertyRelative("key").stringValue=key;entry.FindPropertyRelative("component").objectReferenceValue=value;}

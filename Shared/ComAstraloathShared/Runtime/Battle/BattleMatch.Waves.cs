@@ -51,15 +51,29 @@ namespace AstralOath.Shared.Battle
 
         private void BeginNextWave(List<BattleFlowEvent> events)
         {
+            foreach (var ally in units.Where(unit => unit.Unit.Slot.Side == BattleSide.Ally && unit.Health > 0))
+                foreach (var status in ally.Statuses.ToArray())
+                    if (status.RemainingTurns > 0 && (!BattleSkillResolver.IsIntrinsicStatus(status.Kind) ||
+                        status.Kind == BattleStatusKind.CriticalCharge) &&
+                        status.Kind != BattleStatusKind.SpiritlordProtection && status.Kind != BattleStatusKind.SkillNullifier &&
+                        status.Kind != BattleStatusKind.MagicBarrier && status.Kind != BattleStatusKind.WeaknessExploit)
+                        DecreaseStatusDuration(ally, status, events);
             waveIndex++;
-            // Keep the exact ally State objects, including death, statuses, cooldowns, readiness and contribution.
+            // Keep health, death, cooldowns, souls and contribution in one continuous encounter.
             // Retired enemies remain in byId for periodic status/event source attribution, never as active targets.
             units = units.Where(unit => unit.Unit.Slot.Side == BattleSide.Ally)
                 .Concat(waves[waveIndex].Enemies.Select(NewMonster)).ToArray();
             actor = null;
-            if (extraTurn != null && !units.Contains(extraTurn)) extraTurn = null;
+            extraTurn = null;
+            // A dedicated per-wave deterministic stream does not depend on wall time or old CR.
+            var random = new BattleRandom(unchecked(seed ^ (ulong)waveIndex * 0xA24BAED4963EE407UL));
+            foreach (var unit in units)
+                unit.Readiness = unit.Health > 0 && rules.OpeningReadinessMaxBp > 0
+                    ? (int)(random.NextUInt64() % (ulong)(rules.OpeningReadinessMaxBp + 1)) : 0;
             Emit(events, BattleFlowEventKind.WaveStarted, amount: waveIndex + 1, wave: CaptureWave(),
                 waveUnits: units.Select(unit => unit.Snapshot()).ToArray());
+            if (resolver is IBattleWaveLifecycleResolver lifecycle)
+                ApplyLifecycle(lifecycle.WaveStart(Capture(), random), events);
         }
 
         private void AddSummonedMonster(BattleChange change, List<BattleFlowEvent> events)

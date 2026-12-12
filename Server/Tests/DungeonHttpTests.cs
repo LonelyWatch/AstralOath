@@ -13,6 +13,24 @@ public sealed class DungeonHttpTests
     private const string Realm="undying-memory";
 
     [MySqlFact]
+    public async Task EquipmentRewardReceiptKeepsTheExactGrantedInventoryInstanceAcrossRereads()
+    {
+        await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
+        var invitation=await SocialFixture.Post(client,Api+"/stages/equipment_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invitation.GetProperty("roomId").GetString()!;
+        await Win(client,id,invitation.GetProperty("contentHash").GetString()!,invitation.GetProperty("opening").GetProperty("snapshot"));
+        var result=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
+        var reward=Assert.Single(result.GetProperty("rewards").GetProperty("equipment").EnumerateArray());
+        Assert.True(reward.TryGetProperty("instanceId",out var identity),"An awarded equipment receipt must carry the exact generated inventory GUID, not just its template.");
+        string instance=identity.GetString()!;Assert.True(Guid.TryParseExact(instance,"N",out _));
+        Assert.Equal(instance,await f.Text("SELECT instance_id FROM inventory_equipment WHERE player_id=@player AND realm_id=@realm AND source_ref=@source",("@player",owner),("@source","dungeon:"+id)));
+        var inventory=await SocialFixture.Get(client,"/api/inventory/equipment");
+        Assert.Single(inventory.GetProperty("items").EnumerateArray(),item=>item.GetProperty("instanceId").GetString()==instance&&item.GetProperty("templateId").GetString()==reward.GetProperty("templateId").GetString());
+        var reread=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
+        Assert.Equal(instance,reread.GetProperty("rewards").GetProperty("equipment")[0].GetProperty("instanceId").GetString());
+    }
+
+    [MySqlFact]
     public async Task EquipmentDropsAreFrozenAtStartAndAwardedOnceAfterVictory()
     {
         await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;

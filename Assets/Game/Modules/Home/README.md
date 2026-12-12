@@ -1,5 +1,7 @@
 # Home
 
+英雄资料中的技能长按把实际可见技能图标的 `RectTransform` 交给通用介绍面板，弹板按该图标中心定位并受画布边界约束；不再用外层按钮的装饰区域作为介绍锚点。技能卡内容、释放及后续长按继续复用通用生命周期。
+
 ## 资源副本入口与预览舞台
 
 HomeWindowBinder／HomeMoreMenuBinder 的 OpenDungeons 委托由组合层提供，首页战斗按钮与抽屉共用该入口。HomeNavDisplay 对尚未重生的旧预制实例移除该项锁和灰字；生成器仍按 MainAvailable 生成，原预制 GUID 保持。

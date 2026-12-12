@@ -16,6 +16,97 @@ namespace AstralOath.Client.Tests
     public sealed class BattlePassiveSkillHudTests
     {
         private Scene scene;
+        [UnityTest]
+        public IEnumerator PassiveIconKeepsRenderedBrightnessWhenInputIsUnavailable()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1004");
+            yield return null;
+            yield return null;
+            yield return new WaitForSecondsRealtime(.25f);
+            var host = Host();
+            var map = Hud();
+            var button = map.Require<GameButton>("skill2");
+            var icon = (Image)button.targetGraphic;
+            var shade = CooldownMask(button);
+            Assert.That(host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId).DefinitionId,
+                Is.EqualTo("c1004"));
+            Assert.That(SourceAssetKey.Of(icon.sprite), Is.EqualTo("pa_c1004_2"));
+            Assert.That(shade.gameObject.activeSelf, Is.False);
+            Assert.That(button.IsInteractable(), Is.False, "Silk's passive must remain unavailable as an action.");
+            Canvas.ForceUpdateCanvases();
+            yield return Capture("PassiveInitial");
+            AssertRenderedWhite(icon, "A passive with no cooldown must retain the original icon brightness.");
+        }
+
+        [UnityTest]
+        public IEnumerator PassiveIconRestoresRenderedBrightnessAfterCooldownAndInputGateChanges()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1004");
+            yield return null;
+            yield return null;
+            var host = Host();
+            var map = Hud();
+            var button = map.Require<GameButton>("skill2");
+            var active = map.Require<GameButton>("skill1");
+            var icon = (Image)button.targetGraphic;
+            var shade = CooldownMask(button);
+            var simulation = typeof(BattleHudPreview).GetField("simulation", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(host);
+            var turnHud = simulation.GetType().GetField("turnHud", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(simulation);
+            var setCooldown = turnHud.GetType().GetMethod("SetCooldown", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(active.IsInteractable(), Is.True, "The initial current actor must be able to use its active skill.");
+            setCooldown.Invoke(turnHud, new object[] { 1, 2 });
+            Canvas.ForceUpdateCanvases();
+            Assert.That(shade.gameObject.activeSelf, Is.True);
+            Assert.That(SourceAssetKey.Of(shade.sprite), Is.EqualTo("cm_cool_skill_passive"));
+            yield return Capture("PassiveCooling");
+            setCooldown.Invoke(turnHud, new object[] { 1, 0 });
+            host.PauseBattle();
+            yield return null;
+            Assert.That(host.IsPaused, Is.True);
+            Assert.That(active.IsInteractable(), Is.False, "The real pause gate must change action availability.");
+            host.ResumeBattle();
+            yield return null;
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(host.IsPaused, Is.False);
+            Assert.That(active.IsInteractable(), Is.True);
+            Assert.That(button.IsInteractable(), Is.False, "Restoring active input must never make a passive castable.");
+            Assert.That(shade.gameObject.activeSelf, Is.False, "Removing cooldown must remove its actual overlay.");
+            Canvas.ForceUpdateCanvases();
+            yield return Capture("PassiveRestored");
+            AssertRenderedWhite(icon, "A removed cooldown and a real input-gate transition must not leave a passive dimmed.");
+            foreach (string key in new[] { "skill1", "skill2", "skill3" })
+                Assert.That(map.Require<GameButton>(key).KeepBrightnessWhenDisabled, Is.True);
+            host.enabled = false;
+            foreach (string key in new[] { "skill1", "skill2", "skill3" })
+                Assert.That(map.Require<GameButton>(key).KeepBrightnessWhenDisabled, Is.False,
+                    "Disposing the real simulation must restore the prefab's original brightness policy.");
+        }
+
+        private BattleHudPreview Host() => scene.GetRootGameObjects()
+            .Select(root => root.GetComponent<BattleHudPreview>()).Single(component => component);
+
+        private BindingMap Hud() => scene.GetRootGameObjects()
+            .SelectMany(root => root.GetComponentsInChildren<BindingMap>())
+            .Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
+
+        private static Image CooldownMask(GameButton button) => button.transform
+            .Find(global::AstralOath.Client.Core.NodeLabel.Path("Cooldown Overlay")).GetComponent<Image>();
+
+        private static void AssertRenderedWhite(Image icon, string reason)
+        {
+            Assert.That(icon.color, Is.EqualTo(Color.white), "The source Graphic color alone does not prove rendered brightness.");
+            Color rendered = icon.canvasRenderer.GetColor();
+            string actual = reason + " Actual CanvasRenderer color: " + rendered;
+            Assert.That(rendered.r, Is.EqualTo(1f).Within(.01f), actual);
+            Assert.That(rendered.g, Is.EqualTo(1f).Within(.01f), actual);
+            Assert.That(rendered.b, Is.EqualTo(1f).Within(.01f), actual);
+            Assert.That(rendered.a, Is.EqualTo(1f).Within(.01f), actual);
+        }
+
+        private IEnumerator Capture(string name) => BattleActionFeedbackVisualTests.CaptureScene(scene, name,
+            Environment.GetEnvironmentVariable("ASTRAL_PASSIVE_CAPTURE"), 2348, 1320);
 
         [UnityTest]
         public IEnumerator PassiveSkillsUseNativeFrameAndOnlyDarkenWhenCoolingDown()
@@ -25,7 +116,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(component => component);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var skill = map.Require<GameButton>("skill2");
             var activeFrame = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills/Skill 1 Frame")).GetComponent<Image>();
             var frame = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills/Skill 2 Frame")).GetComponent<Image>();

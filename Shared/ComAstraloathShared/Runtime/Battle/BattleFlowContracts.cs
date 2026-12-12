@@ -393,6 +393,11 @@ namespace AstralOath.Shared.Battle
         IReadOnlyList<BattleChange> TurnEnd(BattleSnapshot snapshot, string actorId, BattleRandom random);
     }
 
+    internal interface IBattleWaveLifecycleResolver
+    {
+        IReadOnlyList<BattleChange> WaveStart(BattleSnapshot snapshot, BattleRandom random);
+    }
+
     public sealed class BattleActionContext
     {
         internal BattleActionContext(BattleSnapshot snapshot) => Snapshot = snapshot;

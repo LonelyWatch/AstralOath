@@ -1,0 +1,251 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.BattleScene;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Dungeons;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using Object = UnityEngine.Object;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class DungeonResultTests
+    {
+        const BindingFlags Members = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        const BindingFlags Static = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
+        const string ResultPath = "Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReward.prefab";
+        DungeonWavePlayTests wave;
+        IEnumerator waveSteps;
+        string priorCapture;
+        bool captureChanged;
+
+        [UnityTest, Timeout(170000)]
+        public IEnumerator ARealQueuedVictoryKeepsCombatHudCoveredThroughResultOverlayChanges()
+        {
+            priorCapture = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE");
+            captureChanged = true;
+            Environment.SetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE",
+                Environment.GetEnvironmentVariable("ASTRAL_RESULT_CAPTURE") ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/DungeonResultFlow")));
+            wave = new DungeonWavePlayTests();
+            waveSteps = wave.QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss();
+            bool checkedResult = false;
+            while (waveSteps.MoveNext())
+            {
+                yield return waveSteps.Current;
+                bool finished = (bool)typeof(BattleOnlineLaunch).GetField("dungeonFinished", Static).GetValue(null);
+                if (!finished || checkedResult) continue;
+                checkedResult = true;
+                var scene = (Scene)typeof(DungeonWavePlayTests).GetField("scene", Members).GetValue(wave);
+                var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(value => value);
+                var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Members).GetValue(host);
+                AssertCovered(hud);
+                BattleOnlineLaunch.SetDungeonOverlayBlocked(false);
+                yield return null;
+                AssertCovered(hud, false);
+                BattleOnlineLaunch.SetDungeonOverlayBlocked(true);
+                yield return null;
+                AssertCovered(hud);
+            }
+            Assert.That(checkedResult, Is.True, "The existing real Shared command/scene/event queue must reach its CLEAR-completed result notification.");
+        }
+
+        static void AssertCovered(BindingMap hud, bool top = true)
+        {
+            foreach (string name in new[] { "Active Unit", "Combat Readiness", "Unit Status", "Soul Gauge", "Skills", "Top Bar" })
+            {
+                var group = hud.transform.Find(NodeLabel.Path(name));
+                Assert.That(group, Is.Not.Null, name);
+                bool visible = group.gameObject.activeInHierarchy && group.GetComponentsInParent<CanvasGroup>(true).All(canvas => canvas.alpha > .001f);
+                Assert.That(visible, Is.EqualTo(name == "Top Bar" && !top),
+                    "Combat remains covered after MVP; the original terminal restores only its top bar when unblocked: " + name);
+            }
+        }
+
+        [Test]
+        public void ResultRewardsUseTheSharedSquareCard()
+        {
+            var map = AssetDatabase.LoadAssetAtPath<GameObject>(ResultPath).GetComponent<BindingMap>();
+            var row = map.Require<BindingMap>("rewardTemplate");
+            var layout = row.GetComponentInChildren<EquipmentCardLayout>(true);
+            Assert.That(layout.SquareArtwork, Is.True);
+            Assert.That(layout.ItemProfile, Is.False);
+            Assert.That(((RectTransform)row.transform).sizeDelta, Is.EqualTo(new Vector2(100, 100)));
+            var grid = row.transform.parent.GetComponent<GridLayoutGroup>();
+            Assert.That(grid.cellSize.x, Is.EqualTo(grid.cellSize.y));
+            Assert.That(UnityEditor.PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(layout.gameObject),
+                Is.EqualTo("Assets/Game/Common/Res/Prefab/EquipmentItemCard.prefab"));
+            Assert.That(((Graphic)row.Require<GameButton>("button").targetGraphic).color.a, Is.GreaterThan(0), "The common square shell must not be made invisible for currencies.");
+        }
+
+        [UnityTest]
+        public IEnumerator ActualTerminalComposerResolvesAllFourLabelsBeforeItBecomesVisible()
+        {
+            using var fixture = new TerminalFixture();
+            var task = fixture.Show();
+            yield return Await(task);
+            string failure = task.Exception?.GetBaseException().Message;
+            Assert.That(task.IsFaulted, Is.False, "The real DungeonCopy must include every terminal key: " + failure);
+            task.GetAwaiter().GetResult();
+            var terminal = fixture.Terminal();
+            foreach (string key in new[] { "leave", "lobby", "repeat", "next" })
+                Assert.That(terminal.Require<GameText>(key + "Label").text, Is.EqualTo(fixture.Copy.Resolve("dungeon." + key)));
+            Assert.That(terminal.Require<GameText>("repeatCost").text, Is.EqualTo("4/99"), "The real terminal must show price and current authoritative balance together.");
+            Assert.That(terminal.Require<GameText>("nextCost").text, Is.EqualTo("8/99"));
+        }
+
+        [UnityTest]
+        public IEnumerator FailedTerminalCompositionLeavesNoVisibleCostBarsOverTheUsableResult()
+        {
+            using var fixture = new TerminalFixture();
+            var task = fixture.Show(new ThrowingCopy(fixture.Copy));
+            yield return Await(task);
+            Assert.That(task.IsFaulted, Is.True, "A controlled copy failure must exercise the actual partial-construction path.");
+            Assert.That(task.Exception.GetBaseException(), Is.TypeOf<KeyNotFoundException>());
+            Assert.That(fixture.ActiveTerminals(), Is.Zero, "A failed terminal may not leave active blank energy bars over MVP.");
+            Assert.That(fixture.View.Root.activeInHierarchy, Is.True, "The existing result stays usable when its next panel fails.");
+            Assert.That(fixture.View.Root.GetComponent<BindingMap>().Require<GameButton>("confirm").interactable, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator ResultUsesTheSharedHoldButArrangementStillUsesOrdinarySelection()
+        {
+            using var fixture = new TerminalFixture();
+            var map = fixture.View.Root.GetComponent<BindingMap>();
+            int inspected = 0; BindingScope held = null;
+            var item = new DungeonItemDto { id = "fixture-gear", instanceId = "owned-gear", quantity = 1 };
+            var services = new DungeonUiServices
+            {
+                InspectItem = (_, __, scope) => { inspected++; held = scope; return Task.CompletedTask; },
+                CanSellReward = _ => true, SellRewards = (_, __) => Task.FromResult(false)
+            };
+            var opening = new DungeonRewardBinder(fixture.View, fixture.Copy, services, () => Task.CompletedTask).OpenAsync(fixture.Owner,
+                new DungeonRewardDto { battleId = "result-hold", outcome = "ally_win", rank = 8, items = new[] { item } });
+            yield return Await(opening); opening.GetAwaiter().GetResult();
+            var row = map.Require<ScrollRect>("rewardScroll").content.Cast<Transform>().Single(child => child.gameObject.activeSelf).GetComponent<BindingMap>();
+            var events = EventSystem.current;
+            GameObject input = null;
+            if (!events) { input = new GameObject("ResultHoldEvents", typeof(EventSystem)); events = input.GetComponent<EventSystem>(); }
+            try
+            {
+                var button = row.Require<GameButton>("button");
+                PointerEventData Pointer() => new PointerEventData(events) { pointerId = -1, button = PointerEventData.InputButton.Left, position = new Vector2(200, 200) };
+                var pointer = Pointer();
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+                yield return new WaitForSecondsRealtime(.55f);
+                Assert.That(inspected, Is.EqualTo(1));
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                Assert.That(held.Token.IsCancellationRequested, Is.True);
+                Assert.That(inspected, Is.EqualTo(1));
+                map.Require<GameButton>("arrange").onClick.Invoke();
+                button.onClick.Invoke();
+                Assert.That(row.Require<GameObject>("chosen").activeSelf, Is.True);
+                pointer = Pointer();
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+                yield return new WaitForSecondsRealtime(.55f);
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                Assert.That(inspected, Is.EqualTo(1), "Arrangement holds may not open an item tooltip or compete with selection.");
+                Assert.That(row.Require<GameObject>("chosen").activeSelf, Is.True);
+            }
+            finally { if (input) Object.DestroyImmediate(input); }
+        }
+
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            (waveSteps as IDisposable)?.Dispose(); waveSteps = null;
+            if (wave != null) { yield return wave.Cleanup(); wave = null; }
+            if (captureChanged) Environment.SetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE", priorCapture);
+            captureChanged = false;
+        }
+
+        static IEnumerator Await(Task task)
+        {
+            double until = UnityEditor.EditorApplication.timeSinceStartup + 8;
+            while (!task.IsCompleted && UnityEditor.EditorApplication.timeSinceStartup < until) yield return null;
+            Assert.That(task.IsCompleted, Is.True, "Only the injected in-memory HTTP response is awaited.");
+        }
+
+        sealed class TerminalFixture : IDisposable
+        {
+            const string BattleId = "result-controls";
+            readonly GameObject canvas = new GameObject("ResultOverlay", typeof(RectTransform), typeof(Canvas));
+            readonly BindingScope owner = new BindingScope(default);
+            readonly HttpClient http = new HttpClient(new Feed());
+            readonly object navigation;
+            readonly Type type;
+            public readonly DungeonReward View;
+            public readonly ILocaleService Copy;
+            public BindingScope Owner => owner;
+            public TerminalFixture()
+            {
+                Assert.That(BattleOnlineLaunch.DungeonOverlayRoot, Is.Null, "A previous test must release its scene-owned overlay.");
+                canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ResultPath), canvas.transform, false);
+                View = new DungeonReward(instance.GetComponent<BindingMap>()); View.Show();
+                type = Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation", true);
+                navigation = FormatterServices.GetUninitializedObject(type);
+                void Set(string name, object value) => type.GetField(name, Members).SetValue(navigation, value);
+                Set("exchangeHttp", http); Set("socialBearer", new Func<CancellationToken, Task<string>>(_ => Task.FromResult("fixture")));
+                Set("endpoint", new Uri("http://fixture.invalid/")); Set("token", owner.Token);
+                Set("dungeonStage", new DungeonStageDto { id = "gold_1", typeId = "gold", difficulty = 1 });
+                var labels = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Dungeons/Configs/Labels.json");
+                var copyType = type.GetNestedType("DungeonCopy", BindingFlags.NonPublic);
+                Copy = (ILocaleService)Activator.CreateInstance(copyType, Members, null, new object[] { new MissingCopy(), labels }, null);
+                typeof(BattleOnlineLaunch).GetMethod("BindDungeon", Static).Invoke(null,
+                    new object[] { BattleId, (RectTransform)canvas.transform, (Action<bool>)(_ => { }) });
+            }
+            public Task Show(ILocaleService copy = null) => (Task)type.GetMethod("ShowDungeonActions", Members).Invoke(navigation, new object[] { View, owner, copy ?? Copy });
+            public int ActiveTerminals() => canvas.transform.Cast<Transform>().Count(child => child.gameObject.activeSelf && child.gameObject != View.Root);
+            public BindingMap Terminal() => canvas.transform.Cast<Transform>().Single(child => child.gameObject.activeSelf && child.gameObject != View.Root).GetComponent<BindingMap>();
+            public void Dispose()
+            {
+                owner.Dispose();
+                typeof(BattleOnlineLaunch).GetMethod("ClearDungeon", Static).Invoke(null, new object[] { BattleId });
+                http.Dispose(); Object.DestroyImmediate(canvas);
+            }
+        }
+        sealed class Feed : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                Assert.That(request.RequestUri.AbsolutePath, Is.EqualTo("/api/dungeons")); token.ThrowIfCancellationRequested();
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"rank\":10,\"energy\":99,\"stages\":[{\"id\":\"gold_1\",\"typeId\":\"gold\",\"difficulty\":1,\"energyCost\":4,\"unlockRank\":1,\"unlocked\":true,\"battleAvailable\":true},{\"id\":\"gold_2\",\"typeId\":\"gold\",\"difficulty\":2,\"energyCost\":8,\"unlockRank\":1,\"unlocked\":true,\"battleAvailable\":true}]}") });
+            }
+        }
+        sealed class MissingCopy : ILocaleService
+        {
+            public string TextLocale => "zh-Hans"; public string VoiceLocale => "ja";
+            public event Action TextChanged { add { } remove { } }
+            public void SelectText(string value) { } public void SelectVoice(string value) { }
+            public string Resolve(string key) => throw new KeyNotFoundException("Missing result copy: " + key);
+        }
+        sealed class ThrowingCopy : ILocaleService
+        {
+            readonly ILocaleService source;
+            internal ThrowingCopy(ILocaleService source) { this.source = source; }
+            public string TextLocale => source.TextLocale; public string VoiceLocale => source.VoiceLocale;
+            public event Action TextChanged { add { } remove { } }
+            public void SelectText(string value) { } public void SelectVoice(string value) { }
+            public string Resolve(string key) => key == "dungeon.repeat" ? throw new KeyNotFoundException("Controlled terminal copy failure") : source.Resolve(key);
+        }
+    }
+}
+#endif

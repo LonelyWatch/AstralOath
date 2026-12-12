@@ -6,6 +6,13 @@ namespace AstralOath.Client.BattleScene
     public sealed class DungeonWaveArt : ScriptableObject
     {
         public BattleSkillPresentationAsset bossIntro,clearIntro;
+        public BattleSkillPresentationAsset entryEncounter;
+        public TextAsset entryEncounterCfx;
+        public Sprite autoSkillOn,autoSkillOff;
+        public Sprite[] speedSprites=System.Array.Empty<Sprite>();
+        // Configurable presentation calibration from the visible x2 recording;
+        // these are project phase settings, not recovered source-engine clocks.
+        public float entryIdleSeconds=.5f,entryRunSeconds=2f,entryTitleHoldSeconds=1f,entryTitleFadeSeconds=.5f;
         public GameObject pausePrefab;
         public DungeonStageArt[] stages=System.Array.Empty<DungeonStageArt>();
         public Sprite advanceArrow,bossHealthBase,bossHealthFrame,bossHealthSub;
@@ -14,6 +21,7 @@ namespace AstralOath.Client.BattleScene
         public Sprite healthFill,healthTrail,healthSplit;
         public DungeonSkillCharge[] skillCharges=System.Array.Empty<DungeonSkillCharge>();
         public AudioClip bossWarning,bossEncounter,stageClear;
+        public AudioClip entryEncounterSound;
         public string warningAnimation="uieff_warning_mark",bossAnimation="animation";
         public float bossRevealSeconds=1.3333f;
         public string clearStartAnimation="start_clear",clearLoopAnimation="loop_clear";

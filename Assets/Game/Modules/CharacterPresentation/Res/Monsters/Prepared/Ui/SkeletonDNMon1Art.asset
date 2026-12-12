@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: SkeletonDNMon1Art
+  m_EditorClassIdentifier: 
+  id: skeleton_d_n_mon1
+  nameKey: chrn_skeleton_d_n_mon1
+  skin: default
+  modelSource: model/skeleton_dark.scsp
+  portraitSource: model/skeleton_dark.scsp
+  role: warrior
+  zodiac: scorpion
+  introKey: m0135_2line
+  storyKey: m0135_de_story
+  sourceGrade: 1
+  model: {fileID: 0}
+  portrait: {fileID: 0}
+  face: {fileID: 21300000, guid: 40fece33cb60582cb54b2c5ff6fdad7c, type: 3}
+  displayScale: 0.85
+  skills:
+  - id: ms_skel_d_daily_1
+    nameKey: ms_skel_d_daily_1_sknm
+    descriptionKey: ms_skel_d_daily_1_de
+    effectEvent: 
+    effectBank: 
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds:
+    - 203
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: 05c549728ffd5974925a61c5dba6ea75, type: 3}
+  - id: ms_skel_d_daily_2
+    nameKey: ms_skel_d_daily_2_sknm
+    descriptionKey: ms_skel_d_daily_2_de
+    effectEvent: 
+    effectBank: 
+    slot: 2
+    cooldownTurns: 3
+    passive: 0
+    relatedStatusIds:
+    - 203
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4b8ceeab1d0056b4a95e9a4a69a681bb, type: 3}
+  animationSounds: []
+  immunities: []
+  relatedStatuses:
+  - sourceId: 203
+    nameKey: monster.status.203.name
+    descriptionKey: monster.status.203.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: 742904e6f00a5e11aeffeba18ad4ee24, type: 3}
+  idleAnimations: []
+  idleEffects: []

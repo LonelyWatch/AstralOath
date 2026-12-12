@@ -152,6 +152,8 @@ namespace AstralOath.Client.FoundationDemo
             var create = await views.CreateAsync<ArenaCreateRoom>(assets, context.ViewRoot, owner);
             var room = await views.CreateAsync<ArenaRoom>(assets, context.ViewRoot, owner);
             context.Services.TryGet<GameAccountSession>(out var account);
+            if (DungeonCheckRequested)
+                account = ReadDungeonCheckAccount(context.Services.Get<GameServerEndpoint>().Address);
             if (account == null && TowerBattleVerificationRequested && context.Services.Get<GameServerEndpoint>().Address.IsLoopback)
                 account = ReadTowerVerificationAccount();
             if (account == null && ReplayCheckRequested && context.Services.Get<GameServerEndpoint>().Address.IsLoopback)
@@ -539,7 +541,8 @@ namespace AstralOath.Client.FoundationDemo
                     catch(System.IO.IOException error){Debug.LogWarning("Dungeon abandon was not acknowledged: "+error.GetType().Name);}
                 }
                 firstReads.ReconcileInventories();firstReads.ReconcileEquipment();
-                await ShowDungeonReady(dungeonStage,token);
+                if(dungeonFinal!=null)await ShowDungeons(token,dungeonStage);
+                else await ShowDungeonReady(dungeonStage,token);
                 await RefreshRankAccountAsync(token);
                 return;
             }

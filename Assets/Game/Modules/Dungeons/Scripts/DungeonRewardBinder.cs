@@ -85,12 +85,14 @@ namespace AstralOath.Client.Dungeons
             for(int i=0;i<result.items.Length;i++)
             {
                 var item=result.items[i];var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);DungeonUiBits.Item(row,item,services);cells.Add(item,row);
-                row.Require<GameButton>("button").Bind(scope,async _=>
+                row.Require<GameButton>("button").Bind(scope,_=>
                 {
-                    if(selling)return;
-                    if(arranging){if(!CanSell(item)){Hint("unsellable");return;}if(!chosen.Add(item))chosen.Remove(item);PaintActions();}
-                    else if(services.InspectItem!=null)await services.InspectItem(item,(RectTransform)row.transform,scope);
+                    if(selling||!arranging)return Task.CompletedTask;
+                    if(!CanSell(item)){Hint("unsellable");return Task.CompletedTask;}
+                    if(!chosen.Add(item))chosen.Remove(item);PaintActions();
+                    return Task.CompletedTask;
                 });
+                DungeonItemHold.Bind(row,item,services,scope,()=>!arranging&&!selling);
             }
             PaintActions();
             var image=view.Get<RawImage>("mvpImage");image.texture=null;if(result.mvp!=null&&services.ShowMvp!=null)await services.ShowMvp(result.mvp,image,scope);

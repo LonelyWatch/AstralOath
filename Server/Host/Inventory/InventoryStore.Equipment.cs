@@ -212,7 +212,7 @@ internal sealed partial class InventoryStore
         await revision.ExecuteNonQueryAsync(ct);
     }
 
-    internal static async Task InsertEquipment(MySqlConnection connection, MySqlTransaction tx, string playerId,
+    internal static async Task<string[]> InsertEquipment(MySqlConnection connection, MySqlTransaction tx, string playerId,
         int capacity, IReadOnlyList<EquipmentGrant> items, string source, CancellationToken ct)
     {
         using var count = Command(connection, tx, """
@@ -220,10 +220,12 @@ internal sealed partial class InventoryStore
             """, playerId);
         if (Convert.ToInt32(await count.ExecuteScalarAsync(ct)) + items.Count > capacity)
             throw new EntryProblem(409, "equipment_inventory_full");
+        var identities = new string[items.Count];
         for (int index = 0; index < items.Count; index++)
         {
             var item = items[index];
             string instance = Guid.NewGuid().ToString("N");
+            identities[index] = instance;
             using var add = Command(connection, tx, """
                 INSERT INTO inventory_equipment (instance_id,player_id,realm_id,template_id,slot,set_id,item_level,
                     enhance_level,grade,main_kind,main_value,source_ref,source_index,experience,enhancement_profile_id)
@@ -258,6 +260,7 @@ internal sealed partial class InventoryStore
                 await sub.ExecuteNonQueryAsync(ct);
             }
         }
+        return identities;
     }
 
     internal static Task<IReadOnlyList<OwnedEquipment>> ReadEquippedItems(MySqlConnection connection, MySqlTransaction transaction,

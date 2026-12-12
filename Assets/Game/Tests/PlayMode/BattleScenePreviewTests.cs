@@ -118,19 +118,27 @@ namespace AstralOath.Client.Tests
                 Assert.That(actor.GetComponent<MeshRenderer>().sortingOrder, Is.LessThan(hudCanvas.sortingOrder),
                     "A world actor must not cover the HUD.");
 
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             map.Validate();
             foreach (string key in new[] { "skill1", "skill2", "skill3", "auto", "speed", "pause", "soulBurn" })
                 Assert.That(map.Require<GameButton>(key).targetGraphic, Is.Not.Null, key);
             Assert.That(map.Require<Image>("activePortrait").sprite, Is.Not.Null);
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("orderHourglass").sprite), Is.EqualTo("cm_icon_etctime2"));
             Assert.That(map.Require<GameText>("activeHp").font.name, Is.EqualTo("BattleHpDigits"));
+            var previewSnapshot = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item).SimulationSnapshot;
             foreach (string side in new[] { "Allies", "Enemies" })
             {
                 var bars = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/" + side));
                 Assert.That(bars.childCount, Is.EqualTo(4));
-                foreach (Transform bar in bars)
-                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(bar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")).GetComponent<Image>().sprite), Is.EqualTo(bar.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Personal Resource")) ? "game_hud_bar_bg" : "game_hud_bar_bg_n"));
+                var states = previewSnapshot.Units.Where(unit => unit.Slot.Side == (side == "Allies" ? BattleSide.Ally : BattleSide.Enemy))
+                    .OrderBy(unit => unit.Slot.Position).ToArray();
+                for (int slot = 0; slot < bars.childCount; slot++)
+                {
+                    var bar = bars.GetChild(slot);
+                    bool hasResource = states[slot].Resource != null && states[slot].Resource.Maximum > 0;
+                    Assert.That(bar.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP/Personal Resource")) != null, Is.EqualTo(hasResource));
+                    Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(bar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Frame")).GetComponent<Image>().sprite), Is.EqualTo(hasResource ? "game_hud_bar_bg" : "game_hud_bar_bg_n"));
+                }
             }
             Assert.That(map.Require<GameText>("wave").text, Is.Not.Empty);
 
@@ -219,7 +227,7 @@ namespace AstralOath.Client.Tests
             }
 
             var roots = scene.GetRootGameObjects();
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var canvas = map.GetComponentInParent<Canvas>();
             var eventSystem = roots.Select(root => root.GetComponent<EventSystem>()).SingleOrDefault(item => item != null);
             Assert.That(eventSystem, Is.Not.Null, "The battle scene must own an EventSystem.");
@@ -339,7 +347,7 @@ namespace AstralOath.Client.Tests
 
             var roots = scene.GetRootGameObjects();
             var preview = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var start = map.Require<GameButton>("startPreview");
             var raycaster = map.GetComponentInParent<GraphicRaycaster>();
             var eventSystem = roots.Select(root => root.GetComponent<EventSystem>()).Single(item => item);
@@ -535,7 +543,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var preview = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var target = preview.SimulationSnapshot.GetUnit("enemy-1");
             var words = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies")).GetChild(target.Slot.Position - 1).Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"));
             var simulation = typeof(BattleHudPreview).GetField("simulation", PrivateInstance).GetValue(preview);
@@ -587,7 +595,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var preview = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var hud = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var hud = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var snapshot = preview.SimulationSnapshot;
             var target = snapshot.GetUnit("enemy-1");
             var words = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies")).GetChild(target.Slot.Position - 1).Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"));
@@ -646,7 +654,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var actor = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
             Assert.That(actor.DefinitionId, Is.EqualTo("c1003"));
             var layer = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies")).GetChild(actor.Slot.Position - 1).Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"));
@@ -707,7 +715,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var raycaster = map.GetComponentInParent<GraphicRaycaster>();
             var eventSystem = roots.Select(root => root.GetComponent<EventSystem>()).Single(item => item);
             var actor = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
@@ -730,7 +738,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var simulation = typeof(BattleHudPreview).GetField("simulation", PrivateInstance).GetValue(host);
             var gauge = simulation.GetType().GetField("soulGauge", PrivateInstance).GetValue(simulation);
             var present = simulation.GetType().GetMethod("Present", PrivateInstance);
@@ -809,7 +817,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var raycaster = map.GetComponentInParent<GraphicRaycaster>();
             var eventSystem = roots.Select(root => root.GetComponent<EventSystem>()).Single(item => item);
             var skill = map.Require<GameButton>("skill1");
@@ -837,7 +845,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var raycaster = map.GetComponentInParent<GraphicRaycaster>();
             var eventSystem = roots.Select(root => root.GetComponent<EventSystem>()).Single(item => item);
             var burn = map.Require<GameButton>("soulBurn");
@@ -916,7 +924,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var preview = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             preview.StartBattle();
             var simulation = typeof(BattleHudPreview).GetField("simulation", PrivateInstance).GetValue(preview);
             var presentedSkill = simulation.GetType().GetField("presentedSkillId", PrivateInstance);
@@ -965,7 +973,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             var preview = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             preview.StartBattle();
             const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             var simulation = typeof(BattleHudPreview).GetField("simulation", flags).GetValue(preview);
@@ -1063,7 +1071,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 var roots = scene.GetRootGameObjects();
                 var preview = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-                var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+                var map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
                 var camera = preview.GetComponent<Canvas>().worldCamera;
                 var background = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Forest2Stage"));
                 Vector3 originalPosition = camera.transform.position;

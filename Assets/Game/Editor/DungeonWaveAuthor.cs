@@ -71,7 +71,38 @@ namespace AstralOath.Editor
             // Measured upper-centre placement from the complete 2348x1320 CLEAR reference.
             // Native loop-phase capture remains the acceptance boundary for this calibration.
             art.clearAnchor=new Vector2(.5f,.72f);art.clearScale=.7f;art.clearHoldSeconds=3;
+            ConfigureEntryArt(art);
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+
+        // The entry installer updates only its own art fields; no stage/pause
+        // regeneration, scene save or battle timing is performed here.
+        public static void InstallEntryArt()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset);
+            if(!art)throw new InvalidDataException("Generate the existing dungeon wave art before installing entry artwork.");
+            ConfigureEntryArt(art);
+            EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+        static void ConfigureEntryArt(DungeonWaveArt art)
+        {
+            T Load<T>(string path)where T:Object=>NameAssetDb.LoadAssetAtPath<T>(path)??throw new InvalidDataException("Missing dungeon entry dependency: "+path);
+            art.entryEncounter=new BattleSkillPresentationAsset
+            {
+                source="effect/uieff_encounter_banner.scsp",
+                document=Load<TextAsset>(Root+"Res/DungeonWaves/EntryIntroSpine.json"),
+                atlas=Load<TextAsset>(Root+"Res/DungeonWaves/EntryIntroAtlas.txt"),
+                pageNames=new[]{"uieff_encounter_banner.sct"},pages=new[]{Load<Texture2D>(Root+"Res/DungeonWaves/EntryIntroPage.png")},
+                premultipliedAlpha=true,scale=1
+            };
+            art.entryEncounterCfx=Load<TextAsset>(Root+"Res/DungeonWaves/EntryIntroFx.json");
+            art.entryEncounterSound=Load<AudioClip>(Root+"Res/DungeonWaves/EntryEncounter.wav");
+            art.autoSkillOn=Load<Sprite>(Root+"Res/Textures/Hud/game_hud_skillauto_on.png");
+            art.autoSkillOff=Load<Sprite>(Root+"Res/Textures/Hud/game_hud_skillauto_off.png");
+            art.speedSprites=new[]{"","P","2","2P"}.Select(suffix=>
+                Load<Sprite>(Root+"Res/Textures/Hud/General/CmHudTopBtnSpeed"+suffix+".png")).ToArray();
+            // Named, configurable x2-video calibrations selected by the phase owner.
+            art.entryIdleSeconds=.5f;art.entryRunSeconds=2f;art.entryTitleHoldSeconds=1f;art.entryTitleFadeSeconds=.5f;
         }
     }
 }

@@ -80,7 +80,7 @@ namespace AstralOath.Client.Tests
             var assets = (BattleSkillPresentationAsset[])Field(host, "skillAssets");
             Assert.That(assets.Any(a => a.source == "effect/stse_chain.cfx"), Is.True, "Regenerate BattleScene feedback asset references first.");
             feedback = Create("BattleActionFeedback", assets, null, null);
-            var map = roots.SelectMany(x => x.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(x => x.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var onlineAssets = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>(
                 "Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
             var copyType = typeof(BattleOnlineTransitionAssets).GetNestedType("Copy", BindingFlags.NonPublic);

@@ -32,7 +32,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             var roots = scene.GetRootGameObjects();
             host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
-            map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            map = roots.SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             Assert.That(host.SimulationSnapshot.AllySoul, Is.EqualTo(20));
         }
 

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Arena
 {
-    // The native presenter and its static-image fallback share a visible slot.
+    // Portraits may use detail art while loading; formation actors wait for their real model.
     internal sealed class ArenaHeroSurface : IDisposable
     {
         readonly CharacterUiArt art;
@@ -23,7 +23,11 @@ namespace AstralOath.Client.Arena
         {
             this.art = art;
             this.use = use;
-            sprite = new CharacterArtBinding<Sprite>(owner, value =>
+            if (use == CharacterSkeletonUse.Model)
+            {
+                if (fallback) { fallback.sprite = null; fallback.enabled = false; }
+            }
+            else sprite = new CharacterArtBinding<Sprite>(owner, value =>
             {
                 if (!fallback) return;
                 fallback.sprite = value;
@@ -37,7 +41,7 @@ namespace AstralOath.Client.Arena
                     HasSkeleton = false;
                 }
                 else HasSkeleton = renderer.Show(source, element);
-                if (fallback) fallback.enabled = !HasSkeleton && fallback.sprite;
+                if (fallback) fallback.enabled = use != CharacterSkeletonUse.Model && !HasSkeleton && fallback.sprite;
             }, Debug.LogException);
         }
 
@@ -46,7 +50,7 @@ namespace AstralOath.Client.Arena
             if (string.IsNullOrEmpty(id))
             {
                 skeleton.Clear();
-                sprite.Clear();
+                sprite?.Clear();
                 return Task.CompletedTask;
             }
             element = use == CharacterSkeletonUse.Model ? skin : null;
@@ -56,15 +60,10 @@ namespace AstralOath.Client.Arena
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });
                 return lease.Value;
             });
+            if (use == CharacterSkeletonUse.Model) return model;
             var image = sprite.BindAsync(id, async request =>
             {
                 void Unbind() { if (sprite.IsCurrent(request)) sprite.Clear(); }
-                if (use == CharacterSkeletonUse.Model)
-                {
-                    var lease = await art.AcquireThumbnailsAsync(new[] { id }, request);
-                    lease.BeforeRelease(Unbind);
-                    return lease.Get(id);
-                }
                 var detail = await art.AcquireSpriteAsync(id, CharacterSpriteUse.Detail, request);
                 detail.BeforeRelease(Unbind);
                 return detail.Value;
@@ -75,7 +74,7 @@ namespace AstralOath.Client.Arena
         public void Dispose()
         {
             skeleton.Dispose();
-            sprite.Dispose();
+            sprite?.Dispose();
         }
     }
 }

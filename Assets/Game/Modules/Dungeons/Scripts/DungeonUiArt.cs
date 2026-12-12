@@ -6,6 +6,7 @@ namespace AstralOath.Client.Dungeons
     public sealed class DungeonUiArt : ScriptableObject
     {
         public const string Address = "dungeons/art";
+        public const string EnemyAddress = "monster/ui";
         [Serializable] public sealed class Entry { public string id; public Sprite image, icon; public int grade; }
         public Entry[] categories = Array.Empty<Entry>();
         public Entry[] typeCards = Array.Empty<Entry>();
@@ -13,6 +14,13 @@ namespace AstralOath.Client.Dungeons
         public Entry[] materialIcons = Array.Empty<Entry>(), frames = Array.Empty<Entry>(), monsterFaces = Array.Empty<Entry>();
         public Entry[] levelElements = Array.Empty<Entry>();
         public Sprite background, menuBackground, rewardBackground, levelFrame;
+        // Original formation.csb floor centres/size converted to the existing
+        // centred 1920x1080 design domain. The following offsets/rail dimensions
+        // are separately fitted to the original2348x1320 Ready frame.
+        public Vector2[] readyFloorCenters = { new Vector2(-101.31f, -118.968f), new Vector2(-291.822f, -244.653f),
+            new Vector2(-324.897f, -7.836f), new Vector2(-515.409f, -136.167f) };
+        public Vector2 readyFloorSize = new Vector2(341.334f, 161.406f);
+        public float readyFloorYOffset = -3.75f, readySquadTop = 108f, readySquadWidth = 225f;
         public Sprite Category(string id) => Array.Find(categories, e => e.id == id)?.image;
         public Sprite CategoryIcon(string id) => Array.Find(categories, e => e.id == id)?.icon;
         public Sprite TypeCard(string id) => Array.Find(typeCards,e=>e.id==id)?.image;

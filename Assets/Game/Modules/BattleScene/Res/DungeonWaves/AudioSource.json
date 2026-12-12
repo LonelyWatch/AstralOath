@@ -58,6 +58,18 @@
       "sampleRate": 48000,
       "channels": 2,
       "peak": 11647
+    },
+    {
+      "event": "event:/effect/ui_encounter_baner",
+      "eventId": "8d365a04-1586-4e69-9b25-6d0ea6d92c15",
+      "bank": "ui1",
+      "asset": "EntryEncounter.wav",
+      "sha256": "ada39d4508b85668b6bef0d6ea6739ab419771905d66c77d32436713f368a565",
+      "sampleFrames": 58474,
+      "sampleRate": 48000,
+      "channels": 2,
+      "peak": 20606,
+      "probeSha256": "8853b391abb4819f379f7a05f3a3b3e54655209fd24ef7f11f88eca6fc52cc19"
     }
   ]
 }

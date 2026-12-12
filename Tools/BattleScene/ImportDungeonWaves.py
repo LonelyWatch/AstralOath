@@ -30,6 +30,11 @@ NAMES={'uieff_boss_encounter.spine.json':'BossIntroSpine.json',
        '_game_hud_bar_boss_brd2.png':'BossHealthSub.png'}
 HUD_ROOTS=('img/cm_hud_top_titlebg.png','img/cm_icon_etcbattle.png','img/_game_hud_bar_charge_end.png')+tuple('img/_game_hud_bar_charge_bg_'+str(n)+'.png' for n in range(2,6))+tuple('img/_game_hud_bar_charge_'+str(i)+'_'+str(n)+'.png' for n in range(2,6) for i in range(1,n))
 ROOTS+=HUD_ROOTS
+ROOTS+=('effect/uieff_encounter_banner.cfx',)
+NAMES.update({'uieff_encounter_banner.spine.json':'EntryIntroSpine.json',
+              'uieff_encounter_banner.atlas.txt':'EntryIntroAtlas.txt',
+              'uieff_encounter_banner.png':'EntryIntroPage.png',
+              'uieff_encounter_banner.cfx.json':'EntryIntroFx.json'})
 NAMES.update({'cm_hud_top_titlebg.png':'Hud/TopBackdrop.png','cm_icon_etcbattle.png':'Hud/WaveSwords.png','_game_hud_bar_charge_end.png':'Hud/ChargeEnd.png'})
 NAMES.update({'_game_hud_bar_charge_bg_'+str(n)+'.png':'Hud/ChargeBase'+str(n)+'.png' for n in range(2,6)})
 NAMES.update({'_game_hud_bar_charge_'+str(i)+'_'+str(n)+'.png':'Hud/Charge'+str(i)+'Of'+str(n)+'.png' for n in range(2,6) for i in range(1,n)})

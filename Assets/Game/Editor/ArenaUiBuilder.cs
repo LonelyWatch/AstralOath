@@ -89,6 +89,8 @@ namespace AstralOath.Editor
             ("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset", "dungeons/art"),
             ("Assets/Game/Modules/Dungeons/Configs/Labels.json", "dungeons/text"),
             (MonsterAssets.IndexPath, AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address),
+            (MonsterUiAuthor.IndexPath, AstralOath.Client.Dungeons.DungeonUiArt.EnemyAddress),
+            (Common + "Prefab/ItemTooltip.prefab", "common/item-tooltip"),
             ("Assets/Game/Common/Res/Prefab/TeamFormation.prefab", "common/team-formation"),
             ("Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2", "common/formation-controls"),
         };

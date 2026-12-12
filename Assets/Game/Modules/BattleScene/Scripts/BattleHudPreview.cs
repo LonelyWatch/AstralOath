@@ -119,6 +119,9 @@ namespace AstralOath.Client.BattleScene
         private DungeonStage dungeonStage;
         private BattleOnlineArrival arrival;
         private CanvasGroup entryHud, entryUnitStatus;
+        private bool ownsEntryUnitStatus, priorEntryStatusIgnore, priorEntryStatusBlocks;
+        private float priorEntryStatusAlpha;
+        private bool dungeonArrivalComplete;
         private GameText stageTitle;
         private BattleOnlineTransitionAssets.Copy onlineCopy;
         private readonly SemaphoreSlim modelWorkers = new SemaphoreSlim(2);
@@ -466,12 +469,19 @@ namespace AstralOath.Client.BattleScene
 
         internal void BeginOnlineArrival()
         {
-            if(online.PresentationMode==OnlineBattleMode.Dungeon)return;
-            arrival?.Begin();
+            bool dungeon = online.PresentationMode == OnlineBattleMode.Dungeon;
+            if (dungeon)
+            {
+                dungeonArrivalComplete = false;
+                var intro=hud.Require<BindingMap>("dungeonIntro");
+                intro.Require<GameText>("field").text=dungeonUi?.CategoryTitle??"";
+                intro.Require<GameText>("stage").text=dungeonUi?.StageTitle??"";
+                simulation.BeginDungeonArrival(() => dungeonArrivalComplete = true);
+                return;
+            }
+            else arrival?.Begin();
             // Level and HP follow the characters during the entry without enabling the action HUD.
-            entryUnitStatus = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")).gameObject.AddComponent<CanvasGroup>();
-            entryUnitStatus.ignoreParentGroups = true;
-            entryUnitStatus.blocksRaycasts = false;
+            AcquireEntryUnitStatus();
             if (online.Mode == OnlineBattleMode.ArtifactTrial) return;
             var title = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("PvP Arena Title"), typeof(RectTransform), typeof(GameText));
             title.transform.SetParent(transform, false);
@@ -513,7 +523,7 @@ namespace AstralOath.Client.BattleScene
         internal bool OnlineArrivalIgnitionReady => arrival?.IgnitionReady ?? true;
         internal bool OnlineArrivalActorsReady => arrival?.ActorsReady ?? true;
         internal bool OnlineArrivalCameraBlending => arrival?.CameraBlending == true;
-        internal bool OnlineArrivalComplete => arrival?.Complete ?? true;
+        internal bool OnlineArrivalComplete => online?.PresentationMode == OnlineBattleMode.Dungeon ? dungeonArrivalComplete : arrival?.Complete ?? true;
         internal bool OnlineArrivalEffectsComplete => arrival?.EffectsComplete ?? true;
 
         internal void FinishOnlineEntry()
@@ -669,12 +679,32 @@ namespace AstralOath.Client.BattleScene
                 key => messages.TryGetValue(key, out var message) ? message : key, confirmPrefab);
         }
 
+        private void AcquireEntryUnitStatus()
+        {
+            ReleaseEntryUnitStatus();
+            var root = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status")).gameObject;
+            entryUnitStatus = root.GetComponent<CanvasGroup>();
+            ownsEntryUnitStatus = !entryUnitStatus;
+            if (ownsEntryUnitStatus) entryUnitStatus = root.AddComponent<CanvasGroup>();
+            priorEntryStatusAlpha = entryUnitStatus.alpha;
+            priorEntryStatusIgnore = entryUnitStatus.ignoreParentGroups;
+            priorEntryStatusBlocks = entryUnitStatus.blocksRaycasts;
+            entryUnitStatus.alpha = 1f;
+            entryUnitStatus.ignoreParentGroups = true;
+            entryUnitStatus.blocksRaycasts = false;
+        }
+
         private void ReleaseEntryUnitStatus()
         {
-            if (!entryUnitStatus) return;
-            entryUnitStatus.ignoreParentGroups = false;
-            Destroy(entryUnitStatus);
+            if (entryUnitStatus)
+            {
+                entryUnitStatus.alpha = priorEntryStatusAlpha;
+                entryUnitStatus.ignoreParentGroups = priorEntryStatusIgnore;
+                entryUnitStatus.blocksRaycasts = priorEntryStatusBlocks;
+                if (ownsEntryUnitStatus) Destroy(entryUnitStatus);
+            }
             entryUnitStatus = null;
+            ownsEntryUnitStatus = false;
         }
 
         private void OnDisable()

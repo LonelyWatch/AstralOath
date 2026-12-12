@@ -20,6 +20,97 @@ namespace AstralOath.Client.Tests
     public sealed class GameUiFeedbackTests
     {
         [UnityTest]
+        public IEnumerator DisabledBrightnessOptOutRestoresArtworkWithoutEnablingInput()
+        {
+            var canvas = new GameObject("DisabledFeedback", typeof(Canvas));
+            var events = new GameObject("DisabledEvents", typeof(EventSystem));
+            var surface = new GameObject("SkillSurface", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            surface.transform.SetParent(canvas.transform, false);
+            var image = surface.GetComponent<Image>();
+            var button = surface.GetComponent<GameButton>();
+            var decoration = new GameObject("Decoration", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            decoration.transform.SetParent(surface.transform, false);
+            var rootTint = new Color(.8f, .7f, .6f, .72f);
+            var childTint = new Color(.9f, .72f, .37f, .64f);
+            Color Half(Color value) => new Color(value.r * .5f, value.g * .5f, value.b * .5f, value.a);
+            void Check(Graphic graphic, Color expected, string reason)
+            {
+                Color actual = graphic.canvasRenderer.GetColor();
+                Assert.That(actual.r, Is.EqualTo(expected.r).Within(.005f), reason);
+                Assert.That(actual.g, Is.EqualTo(expected.g).Within(.005f), reason);
+                Assert.That(actual.b, Is.EqualTo(expected.b).Within(.005f), reason);
+                Assert.That(actual.a, Is.EqualTo(expected.a).Within(.005f), reason);
+            }
+            try
+            {
+                button.targetGraphic = image;
+                button.transition = Selectable.Transition.None;
+                image.canvasRenderer.SetColor(rootTint);
+                decoration.canvasRenderer.SetColor(childTint);
+                int activations = 0;
+                button.onClick.AddListener(() => activations++);
+                Assert.That(button.KeepBrightnessWhenDisabled, Is.False);
+                button.interactable = false;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Check(image, Half(rootTint), "Default disabled root artwork must remain half bright.");
+                Check(decoration, Half(childTint), "Default disabled child artwork must remain half bright.");
+                button.KeepBrightnessWhenDisabled = true;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Assert.That(button.IsInteractable(), Is.False);
+                Check(image, rootTint, "A late opt-out must remove the already captured root tint.");
+                Check(decoration, childTint, "A late opt-out must recover the original child tint and alpha.");
+                var pointer = new PointerEventData(events.GetComponent<EventSystem>()) { button = PointerEventData.InputButton.Left };
+                button.OnPointerClick(pointer);
+                button.OnSubmit(new BaseEventData(events.GetComponent<EventSystem>()));
+                Assert.That(activations, Is.Zero, "Brightness must not make a disabled button dispatch mouse or submit input.");
+                var late = new GameObject("LateArtwork", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                late.transform.SetParent(surface.transform, false);
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Check(late, Color.white, "A later Canvas render must not tint new artwork while the opt-out is enabled.");
+                button.KeepBrightnessWhenDisabled = false;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Check(image, Half(rootTint), "Resetting the option must restore default disabled feedback.");
+                Check(decoration, Half(childTint), "Resetting the option must restore default child feedback.");
+                Check(late, Half(Color.white), "The default late-graphic path must remain active after reset.");
+                button.interactable = true;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Check(image, rootTint, "Re-enabling input must recover the original root tint.");
+                Check(decoration, childTint, "Re-enabling input must recover the original child tint.");
+                button.OnPointerClick(pointer);
+                Assert.That(activations, Is.EqualTo(1));
+
+                button.transition = Selectable.Transition.ColorTint;
+                var colors = button.colors;
+                colors.normalColor = Color.white;
+                colors.disabledColor = new Color(.25f, .25f, .25f, 1f);
+                colors.fadeDuration = 0f;
+                button.colors = colors;
+                button.interactable = false;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Check(image, new Color(.25f, .25f, .25f, 1f), "Control: authored disabled ColorTint must remain available by default.");
+                button.KeepBrightnessWhenDisabled = true;
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                Assert.That(button.IsInteractable(), Is.False);
+                Check(image, Color.white, "Opting out must also recover an authored disabled ColorTint target.");
+                Check(decoration, childTint, "A ColorTint target must not leave its child artwork dimmed.");
+                button.OnPointerClick(pointer);
+                Assert.That(activations, Is.EqualTo(1));
+            }
+            finally
+            {
+                Object.Destroy(canvas);
+                Object.Destroy(events);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PressDimsTheCompleteButtonAndRestoresEachTint()
         {
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Button press"), typeof(Canvas));

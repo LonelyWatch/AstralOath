@@ -1,0 +1,146 @@
+
+uieff_encounter_banner.sct
+size: 1623,495
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_01_1
+  rotate: false
+  xy: 2, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+circle_01_2
+  rotate: false
+  xy: 342, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+circle_01_3
+  rotate: false
+  xy: 682, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+circle_01_4
+  rotate: false
+  xy: 1022, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+diamond
+  rotate: false
+  xy: 1362, 263
+  size: 173, 230
+  orig: 173, 230
+  offset: 0, 0
+  index: -1
+f_battle2
+  rotate: false
+  xy: 2, 426
+  size: 315, 49
+  orig: 315, 49
+  offset: 0, 0
+  index: -1
+f_battle_blur
+  rotate: false
+  xy: 2, 342
+  size: 347, 82
+  orig: 347, 82
+  offset: 0, 0
+  index: -1
+f_enemy2
+  rotate: false
+  xy: 319, 426
+  size: 315, 36
+  orig: 315, 36
+  offset: 0, 0
+  index: -1
+f_enemy_blur
+  rotate: false
+  xy: 351, 342
+  size: 315, 36
+  orig: 315, 36
+  offset: 0, 0
+  index: -1
+glow
+  rotate: false
+  xy: 768, 342
+  size: 114, 114
+  orig: 114, 114
+  offset: 0, 0
+  index: -1
+part_05
+  rotate: false
+  xy: 1537, 263
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_06
+  rotate: false
+  xy: 1537, 349
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_07
+  rotate: false
+  xy: 1047, 342
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: false
+  xy: 636, 380
+  size: 130, 101
+  orig: 130, 101
+  offset: 0, 0
+  index: -1
+part_3
+  rotate: false
+  xy: 970, 342
+  size: 75, 107
+  orig: 75, 107
+  offset: 0, 0
+  index: -1
+square_1
+  rotate: false
+  xy: 1133, 342
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+square_2
+  rotate: false
+  xy: 884, 342
+  size: 84, 100
+  orig: 84, 100
+  offset: 0, 0
+  index: -1
+square_3
+  rotate: false
+  xy: 351, 380
+  size: 33, 33
+  orig: 33, 33
+  offset: 0, 0
+  index: -1
+square_4
+  rotate: false
+  xy: 1219, 342
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+tri2
+  rotate: false
+  xy: 1362, 2
+  size: 259, 259
+  orig: 259, 259
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,218 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Dungeons;
+using Newtonsoft.Json;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Assets = AstralOath.Editor.NameAssetDb;
+using Object = UnityEngine.Object;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class FormationEdgeTests
+    {
+        sealed class SourceAssets : IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address, BindingScope owner) where T : Object
+            {
+                owner.Token.ThrowIfCancellationRequested();
+                if (address != DungeonReady.Address) throw new InvalidDataException("Unexpected formation edge asset.");
+                var source = Assets.LoadAssetAtPath<T>("Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab");
+                if (!source) throw new InvalidDataException("Missing real DungeonReady prefab.");
+                return Task.FromResult(source);
+            }
+        }
+
+        static Rect Bounds(RectTransform item, RectTransform viewport)
+        {
+            var corners = new Vector3[4];
+            item.GetWorldCorners(corners);
+            var low = viewport.InverseTransformPoint(corners[0]);
+            var high = viewport.InverseTransformPoint(corners[2]);
+            return Rect.MinMaxRect(low.x, low.y, high.x, high.y);
+        }
+
+        [TestCase(2348, 1320)]
+        [TestCase(2560, 1080)]
+        [TestCase(1280, 960)]
+        public void DungeonRosterEdgeFollowsItsActualPanelAfterPveWidening(int width, int height)
+        {
+            var host = new GameObject("FormationEdge", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+                var viewport = (RectTransform)host.transform;
+                viewport.sizeDelta = new Vector2(width, height);
+                using var scope = new BindingScope(default);
+                var registry = new UIViewRegistry();
+                registry.Register<DungeonReady>();
+                var open = registry.CreateAsync<DungeonReady>(new SourceAssets(), host.transform, scope);
+                Assert.That(open.IsCompleted, Is.True, "The source-prefab asset bridge is synchronous.");
+                var view = open.GetAwaiter().GetResult();
+                view.Show();
+                var map = view.Root.GetComponent<BindingMap>();
+                var fit = typeof(DungeonReady).Assembly.GetType("AstralOath.Client.Dungeons.DungeonUiBits", true)
+                    .GetMethod("Fit", BindingFlags.Static | BindingFlags.NonPublic);
+                Assert.That(fit, Is.Not.Null);
+                fit.Invoke(null, new object[] { view, map.Require<RectTransform>("layout"), scope });
+                var shared = map.Require<BindingMap>("formation");
+                shared.GetComponent<FormationLayout>().ConfigurePve();
+                Canvas.ForceUpdateCanvases();
+                var roster = (RectTransform)shared.Require<ScrollRect>("list").transform.parent;
+                var rosterBounds = Bounds(roster, viewport);
+                var start = Bounds((RectTransform)shared.Require<GameButton>("confirm").transform.parent, viewport);
+                // The button is already inside the real PvE roster column. The stale Arena
+                // divider is what makes it appear to extend across that column boundary.
+                Assert.That(start.xMin, Is.GreaterThanOrEqualTo(rosterBounds.xMin - .1f));
+                Assert.That(start.xMax, Is.LessThanOrEqualTo(rosterBounds.xMax + .1f));
+                var records = new List<object>();
+                var failures = new List<string>();
+                foreach (string name in new[] { "Upper roster edge", "Lower roster edge" })
+                {
+                    var edge = (RectTransform)roster.Find(NodeLabel.Path(name));
+                    Assert.That(edge, Is.Not.Null, "The actual shared divider must be present.");
+                    var rect = Bounds(edge, viewport);
+                    float delta = rect.center.x - rosterBounds.xMin;
+                    records.Add(new { name = edge.name, edgeX = rect.center.x, rosterLeft = rosterBounds.xMin, delta });
+                    if (Mathf.Abs(delta) > .1f) failures.Add(edge.name + " is inside the roster by " + delta + " viewport pixels.");
+                }
+                TestContext.Out.WriteLine(JsonConvert.SerializeObject(new
+                {
+                    fixture = "Actual DungeonReady prefab, shared FormationLayout and production design fit",
+                    native = false, width, height,
+                    roster = new { left = rosterBounds.xMin, right = rosterBounds.xMax, bottom = rosterBounds.yMin, top = rosterBounds.yMax },
+                    start = new { left = start.xMin, right = start.xMax, bottom = start.yMin, top = start.yMax }, records
+                }, Formatting.Indented));
+                Assert.That(failures, Is.Empty, "The divider belongs to the PvE roster's left edge, not the old Arena half-width.");
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
+        [UnityTest]
+        public IEnumerator ActualReadyUsesSourceFloorRectsAndCalibratedSquadRailAcrossViewports()
+        {
+            using var f = new ReadyFixture();
+            var open = f.Open(); while (!open.IsCompleted) yield return null; open.GetAwaiter().GetResult();
+            foreach (var size in new[] { new Vector2(2348, 1320), new Vector2(2560, 1080), new Vector2(1280, 960) })
+            {
+                f.Resize(size);
+                f.Shared.GetComponent<FormationLayout>().Arrange();
+                Canvas.ForceUpdateCanvases(); yield return null; Canvas.ForceUpdateCanvases();
+                f.AssertSourceRects();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ActualSquadChangesAndSeatSwapsKeepTheirMotionWithoutCalibrationDrift()
+        {
+            using var f = new ReadyFixture();
+            var open = f.Open(); while (!open.IsCompleted) yield return null; open.GetAwaiter().GetResult();
+            f.AssertSourceRects();
+            var seats = Enumerable.Range(0, 4).Select(i => f.Shared.Require<RectTransform>("seat" + i)).ToArray();
+            var origins = seats.Select(seat => seat.anchoredPosition).ToArray();
+            for (int repeat = 0; repeat < 3; repeat++)
+            {
+                f.Click("position0"); f.Click("position1");
+                Assert.That(Vector2.Distance(seats[0].anchoredPosition, origins[0]), Is.GreaterThan(1),
+                    "A real common-binder seat swap must start its movement before the Ready profile is reapplied.");
+                var moving = seats[0].anchoredPosition;
+                f.Resize(repeat % 2 == 0 ? new Vector2(1280, 960) : new Vector2(2348, 1320));
+                f.Shared.GetComponent<FormationLayout>().Arrange(); Canvas.ForceUpdateCanvases();
+                Assert.That(Vector2.Distance(seats[0].anchoredPosition, moving), Is.LessThan(.01f),
+                    "The Ready profile owns floor/command parents, never the animated seat offsets.");
+                float until = Time.realtimeSinceStartup + .45f;
+                while (Time.realtimeSinceStartup < until) { Canvas.ForceUpdateCanvases(); yield return null; }
+                Canvas.ForceUpdateCanvases();
+                for (int i = 0; i < 4; i++) Assert.That(Vector2.Distance(seats[i].anchoredPosition, origins[i]), Is.LessThan(.01f));
+                f.Choose(repeat % 2 == 0 ? 2 : 1); yield return null; Canvas.ForceUpdateCanvases();
+                f.AssertSourceRects();
+                for (int i = 0; i < 4; i++) Assert.That(Vector2.Distance(seats[i].anchoredPosition, origins[i]), Is.LessThan(.01f));
+            }
+            Assert.That(f.Saves, Is.EqualTo(3), "Only the actual swaps save a squad; recalibration must not submit writes.");
+        }
+
+        sealed class ReadyFixture : IDisposable
+        {
+            readonly GameObject host = new GameObject("ReadyFit", typeof(RectTransform), typeof(Canvas));
+            readonly BindingScope scope = new BindingScope(default);
+            readonly DungeonSquadsDto squads = new DungeonSquadsDto { selectedSquad = 1, squads = new[] {
+                new DungeonSquadDto { number = 1, name = "One", heroInstanceIds = new[] { "a", "b", "c", "d" } },
+                new DungeonSquadDto { number = 2, name = "Two", heroInstanceIds = new[] { "d", "c", "b", "a" } }
+            } };
+            internal BindingMap Shared;
+            internal int Saves;
+            internal async Task Open()
+            {
+                host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace; Resize(new Vector2(2348, 1320));
+                var registry = new UIViewRegistry(); registry.Register<DungeonReady>();
+                var view = await registry.CreateAsync<DungeonReady>(new SourceAssets(), host.transform, scope);
+                Shared = view.Root.GetComponent<BindingMap>().Require<BindingMap>("formation");
+                var stage = new DungeonStageDto { id = "fit", typeId = "gold", displayName = "Fit", energyCost = 4, unlocked = true, battleAvailable = true, unlockRank = 1 };
+                var heroes = new[] { "a", "b", "c", "d" }.Select((id, i) => new DungeonHeroDto { instanceId = id, templateId = "c100" + (i + 1), name = id, level = 1, stars = 3 }).ToArray();
+                var services = new DungeonUiServices
+                {
+                    Art = Assets.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset"),
+                    ReadHeroes = _ => Task.FromResult(heroes), ReadSquads = _ => Task.FromResult(squads),
+                    ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 20, energy = 100, stages = new[] { stage } }),
+                    ReadEnemies = (_, __) => Task.FromResult(Array.Empty<DungeonEnemyDto>()),
+                    CreateFormationRendering = (_, __, ___) => Task.FromResult(new FormationRendering()),
+                    SaveSquad = (row, _) => { Saves++; squads.squads[row.number - 1] = row; return Task.FromResult(squads); },
+                    SelectSquad = (number, _) => { squads.selectedSquad = number; return Task.FromResult(squads); },
+                    Start = (_, __, ___) => Task.CompletedTask
+                };
+                Assert.That(services.Art, Is.Not.Null);
+                await new DungeonReadyBinder(view, new ReadyCopy(), services, () => Task.CompletedTask).OpenAsync(scope, stage);
+                Canvas.ForceUpdateCanvases();
+            }
+            internal void Resize(Vector2 size) => ((RectTransform)host.transform).sizeDelta = size;
+            internal void Click(string key) => Shared.Require<GameButton>(key).onClick.Invoke();
+            internal void Choose(int number) => Shared.Require<ScrollRect>("squads").content.Cast<Transform>()
+                .Single(row => row.gameObject.activeSelf && row.name == "Squad" + number).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+            internal void AssertSourceRects()
+            {
+                float[] x = { 545, 401, 376, 232 }, y = { 389, 294, 473, 376 };
+                for (int i = 0; i < 4; i++)
+                {
+                    var pad = (RectTransform)Shared.Require<GameButton>("position" + i).transform.parent;
+                    var source = new Vector2((91.77f + .9f * .98f * x[i] - 640) * 1.5f, (-62.41f + .9f * .98f * y[i] - 360) * 1.5f - 3.75f);
+                    Assert.That(Vector2.Distance(pad.anchoredPosition, source), Is.LessThan(.01f), "The actual bound PvE floor must follow the original authored matrix plus the separately documented Y calibration.");
+                    Assert.That(Vector2.Distance(pad.sizeDelta, new Vector2(258, 122) * (.9f * .98f * 1.5f)), Is.LessThan(.01f));
+                    Assert.That(pad.anchorMin, Is.EqualTo(Vector2.one * .5f)); Assert.That(pad.anchorMax, Is.EqualTo(Vector2.one * .5f));
+                }
+                var scroll = Shared.Require<ScrollRect>("squads"); var nav = (RectTransform)scroll.transform.parent;
+                Assert.That(nav.rect.width, Is.EqualTo(225).Within(.01f));
+                var area = (RectTransform)Shared.transform;
+                var corners = new Vector3[4]; nav.GetWorldCorners(corners);
+                Assert.That(area.rect.yMax - area.InverseTransformPoint(corners[1]).y, Is.EqualTo(108).Within(.01f));
+                Assert.That(((RectTransform)scroll.transform).rect.width, Is.EqualTo(225).Within(.01f));
+            }
+            public void Dispose() { scope.Dispose(); Object.DestroyImmediate(host); }
+        }
+
+        sealed class ReadyCopy : ILocaleService
+        {
+            readonly Dictionary<string, string> labels = new Dictionary<string, string>();
+            internal ReadyCopy()
+            {
+                foreach (string path in new[] { "Assets/Game/Modules/Arena/Configs/ArenaZhHans.json", "Assets/Game/Modules/Dungeons/Configs/Labels.json" })
+                    foreach (var row in Newtonsoft.Json.Linq.JObject.Parse(Assets.LoadAssetAtPath<TextAsset>(path).text)["rows"])
+                        labels[(string)row["key"]] = (string)row["text"];
+            }
+            public string TextLocale => "zh-CN"; public string VoiceLocale => "ja-JP";
+            public event Action TextChanged { add { } remove { } }
+            public void SelectText(string value) { } public void SelectVoice(string value) { }
+            public string Resolve(string key) => string.IsNullOrEmpty(key) ? "" : labels.TryGetValue(key, out var value) ? value : throw new KeyNotFoundException(key);
+        }
+    }
+}
+#endif

@@ -37,7 +37,7 @@ namespace AstralOath.Client.Tests
             yield return null;
             yield return null;
             host = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>()).Single();
-            map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
         }
 
         [Test]

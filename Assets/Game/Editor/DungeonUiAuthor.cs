@@ -37,6 +37,7 @@ namespace AstralOath.Editor
             ImportSources();
             Directory.CreateDirectory(Prefabs);
             var art = BuildArt();
+            MonsterUiAuthor.Synchronize();
             DungeonBgAuthor.SynchronizeUi();
             Save(BuildMenu(art), "DungeonMenu");
             Save(BuildReady(art), "DungeonReady");
@@ -122,6 +123,12 @@ namespace AstralOath.Editor
             art.background = Load<Sprite>(FormationArt + "BaseReady.png");
             art.menuBackground = Load<Sprite>(Backdrops + "BaseDungeon.png");
             art.rewardBackground = Load<Sprite>(Backdrops + "BaseResult.png");
+            // Source formation.csb: position(91.77,-62.41), scales .9*.98;
+            // keep the observed insertion/rail calibration separate from it.
+            var floorBases = new[] { new Vector2(545,389), new Vector2(401,294), new Vector2(376,473), new Vector2(232,376) };
+            art.readyFloorCenters = floorBases.Select(point => (new Vector2(91.77f,-62.41f) + point * (.9f*.98f) - new Vector2(640,360)) * 1.5f).ToArray();
+            art.readyFloorSize = new Vector2(258,122) * (.9f*.98f*1.5f);
+            art.readyFloorYOffset = -3.75f; art.readySquadTop = 108f; art.readySquadWidth = 225f;
             var source = JsonUtility.FromJson<SourceList>(File.ReadAllText(Root + "SourceManifest.json"));
             if (source.materialIcons == null || source.materialIcons.Select(row => row.id).Distinct().Count() != source.materialIcons.Length)
                 throw new InvalidDataException("Dungeon material identities must be explicit and unique.");

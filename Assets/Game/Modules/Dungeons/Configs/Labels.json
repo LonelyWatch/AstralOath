@@ -146,7 +146,7 @@
     },
     {
       "key": "dungeon.statistics",
-      "text": "战斗统计"
+      "text": "战斗结果"
     },
     {
       "key": "dungeon.victory",
@@ -173,6 +173,10 @@
       "text": "离开"
     },
     {
+      "key": "dungeon.lobby",
+      "text": "返回大厅"
+    },
+    {
       "key": "dungeon.repeat",
       "text": "再次挑战"
     },
@@ -195,6 +199,10 @@
     {
       "key": "dungeon.item.quantity",
       "text": "数量 {0}"
+    },
+    {
+      "key": "dungeon.item.owned",
+      "text": "当前持有{0}个"
     },
     {
       "key": "dungeon.item.gold",

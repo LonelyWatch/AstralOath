@@ -105,8 +105,30 @@ namespace AstralOath.Client.Tests
             var waveArt=(DungeonWaveArt)Field(host,"waveArt");Assert.That(waveArt.stages,Is.Not.Empty,"Generate the reviewed layered dungeon stage first.");
             int abandoned=0,restarted=0;
             Call(host,"SetDungeonUi",new DungeonBattleUi("原素材多波验证",_=>{abandoned++;return Task.CompletedTask;},_=>{restarted++;return Task.CompletedTask;},waveArt.stages[0].stageIds[0]));
-            Call(host,"PrepareOnline",session,transitions,displayCatalog);Call(host,"FinishOnlineEntry");
+            Call(host,"PrepareOnline",session,transitions,displayCatalog);
             var simulation=Field(host,"simulation");var hud=(BindingMap)Field(host,"hud");
+            Call(host,"BeginOnlineArrival");
+            Assert.That((bool)Field(simulation,"entering"),Is.True);
+            Assert.That((bool)simulation.GetType().GetProperty("CanAct",Members).GetValue(simulation),Is.False);
+            var enteringActors=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<BattlePreviewActor>(true)).Where(actor=>actor.gameObject.activeInHierarchy).ToArray();
+            var enteringEnemies=enteringActors.Where(actor=>actor.transform.parent.parent.name==NodeLabel.Format("Enemies")).ToArray();
+            Assert.That(enteringEnemies.Length,Is.GreaterThan(0));
+            foreach(var enemyActor in enteringEnemies)
+            {
+                Assert.That(enemyActor.gameObject.activeInHierarchy,Is.True,"Do not dispose and rebuild already prepared enemy skeletons to hide an arrival.");
+                Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.True);
+            }
+            float arrivalClock=0;bool capturedArrival=false;
+            while(!(bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host)&&arrivalClock<8)
+            {
+                yield return null;arrivalClock+=Time.unscaledDeltaTime;
+                Assert.That((bool)simulation.GetType().GetProperty("CanAct",Members).GetValue(simulation),Is.False);
+                if(!capturedArrival&&arrivalClock>.5f){capturedArrival=true;yield return Capture("InitialRunning");}
+            }
+            Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.True);
+            Call(host,"FinishOnlineEntry");
+            foreach(var enemyActor in enteringEnemies)
+                Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.False);
             WriteRenderState(hud,"WaveOneRenderState");
             yield return Capture("WaveOne");
             AssertStageShade(simulation,true);

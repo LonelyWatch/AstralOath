@@ -19,6 +19,7 @@ namespace AstralOath.Client.Dungeons
         public Func<DungeonStageDto, string[], CancellationToken, Task> Start;
         public Func<DungeonStageDto, BindingScope, Task<DungeonEnemyDto[]>> ReadEnemies;
         public Func<DungeonHeroDto, RawImage, BindingScope, Task> ShowModel, ShowMvp;
+        public Func<DungeonHeroDto,Image,BindingScope,Task> BindAvatar;
         public Action<BindingMap, BindingScope> BindHeader;
         public Func<RectTransform, BindingScope, Action<string>, Action<Func<DungeonHeroDto, bool>>, Task> MountRosterTools;
         public Func<string, Sprite> RewardIcon, RewardFrame;

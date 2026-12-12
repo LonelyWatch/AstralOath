@@ -13,26 +13,23 @@ namespace AstralOath.Editor
         {
             var setting=AssetBundleCollectorSettingData.Setting;
             var package=setting.Packages.Single(p=>p.PackageName==YooAssetService.PackageName);
-            const string monsterPath=MonsterAssets.IndexPath;
-            string monsterGuid=AssetDatabase.AssetPathToGUID(monsterPath);
-            if(string.IsNullOrEmpty(monsterGuid))throw new InvalidOperationException("Missing monster index: "+monsterPath);
             var home=package.Groups.SingleOrDefault(g=>g.GroupName=="HomeArena")??AssetBundleCollectorSettingData.CreateGroup(package,"HomeArena");
-            var owners=package.Groups.SelectMany(g=>g.Collectors).Where(c=>c.CollectPath==monsterPath || c.CollectorGUID==monsterGuid).ToArray();
-            if(owners.Length>1)throw new InvalidOperationException("Duplicate monster index collectors: "+monsterPath);
-            var monster=owners.SingleOrDefault();
-            if(monster!=null && !home.Collectors.Contains(monster))
-                throw new InvalidOperationException("Monster index must belong to HomeArena: "+monsterPath);
-            if(monster==null)
+            void Addressed(string path,string address)
             {
-                monster=new AssetBundleCollector();
-                AssetBundleCollectorSettingData.CreateCollector(home,monster);
+                string guid=AssetDatabase.AssetPathToGUID(path);
+                if(string.IsNullOrEmpty(guid))throw new InvalidOperationException("Missing required UI asset: "+path);
+                var owners=package.Groups.SelectMany(g=>g.Collectors).Where(c=>c.CollectPath==path||c.CollectorGUID==guid).ToArray();
+                if(owners.Length>1)throw new InvalidOperationException("Duplicate UI collectors: "+path);
+                var entry=owners.SingleOrDefault();
+                if(entry!=null&&!home.Collectors.Contains(entry))throw new InvalidOperationException("Addressed UI asset must belong to HomeArena: "+path);
+                if(entry==null){entry=new AssetBundleCollector();AssetBundleCollectorSettingData.CreateCollector(home,entry);}
+                entry.CollectPath=path;entry.CollectorGUID=guid;entry.CollectorType=ECollectorType.MainAssetCollector;
+                entry.AddressRuleName=nameof(HeroUiCollect);entry.UserData=address;
+                entry.PackRuleName=nameof(PackSeparately);entry.FilterRuleName=nameof(CollectAll);
             }
-            monster.CollectPath=monsterPath;monster.CollectorGUID=monsterGuid;
-            monster.CollectorType=ECollectorType.MainAssetCollector;
-            // Existing non-sprite rule reads the explicit stable address from UserData.
-            monster.AddressRuleName=nameof(HeroUiCollect);
-            monster.UserData=AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address;
-            monster.PackRuleName=nameof(PackSeparately);monster.FilterRuleName=nameof(CollectAll);
+            Addressed(MonsterAssets.IndexPath,AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address);
+            Addressed(MonsterUiAuthor.IndexPath,AstralOath.Client.Dungeons.DungeonUiArt.EnemyAddress);
+            Addressed("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab","common/item-tooltip");
             var group=package.Groups.SingleOrDefault(g=>g.GroupName=="Dungeons")??AssetBundleCollectorSettingData.CreateGroup(package,"Dungeons");
             string root="Assets/Game/Modules/Dungeons/";
             foreach(var suffix in new[]{"Res/Prefab/DungeonMenu.prefab","Res/Prefab/DungeonReady.prefab","Res/Prefab/DungeonReward.prefab","Res/DungeonArt.asset","Configs/Labels.json"})

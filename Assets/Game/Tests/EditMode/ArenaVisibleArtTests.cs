@@ -181,7 +181,7 @@ namespace AstralOath.Client.Tests
             Assert.That(stillReferenced, Is.Empty);
             Assert.That(Shown(), Is.Null);
             Assert.That(fallback.sprite, Is.Null);
-            Assert.That(assets.Reads, Is.EquivalentTo(new[] { CharacterArtIndex.Address, Model(A), Group, Model(B), Group }));
+            Assert.That(assets.Reads, Is.EquivalentTo(new[] { CharacterArtIndex.Address, Model(A), Model(B) }));
             Assert.That(assets.Released, Is.EquivalentTo(assets.Reads));
             ((IDisposable)renderer).Dispose();
         }

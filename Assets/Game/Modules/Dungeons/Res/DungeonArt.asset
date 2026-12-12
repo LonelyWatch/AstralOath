@@ -207,3 +207,12 @@ MonoBehaviour:
   menuBackground: {fileID: 21300000, guid: bd105e271c12474459bd866f849dfb5c, type: 3}
   rewardBackground: {fileID: 21300000, guid: 2d776b167d3530343885a85b7a2059f3, type: 3}
   levelFrame: {fileID: 21300000, guid: 85949b65e2cd5e6db7ae6c1771855b2d, type: 3}
+  readyFloorCenters:
+  - {x: -101.31006, y: -118.96802}
+  - {x: -291.82205, y: -244.65303}
+  - {x: -324.89703, y: -7.8360443}
+  - {x: -515.40906, y: -136.16702}
+  readyFloorSize: {x: 341.33398, y: 161.40599}
+  readyFloorYOffset: -3.75
+  readySquadTop: 108
+  readySquadWidth: 225

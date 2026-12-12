@@ -354,7 +354,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidOperationException("A battle scene is already active or being prepared.");
             loading = true;
             BattleOnlineSession session = null;
-            BattleOnlineGate gate = null;
+            BattleEntryTransition gate = null;
             BattleOnlineTransitionAssets transition = null;
             double started = Time.realtimeSinceStartupAsDouble;
             try
@@ -369,7 +369,7 @@ namespace AstralOath.Client.BattleScene
                 var opening = session.FetchOpeningAsync(cancellationToken);
                 ObserveFault(opening);
                 transition = await activePreparation.Assets;
-                gate = new BattleOnlineGate(transition);
+                gate = new BattleEntryTransition(transition, mode == OnlineBattleMode.Dungeon || replay?.IsDungeon == true, cancellationToken);
                 await gate.CloseAsync(cancellationToken);
                 double closed = Time.realtimeSinceStartupAsDouble;
                 SuspendHome();
@@ -412,18 +412,30 @@ namespace AstralOath.Client.BattleScene
                 {
                     static string Ms(double seconds) => (seconds * 1000).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
                     double installed = Time.realtimeSinceStartupAsDouble;
-                    Debug.Log("ASTRAL_ARENA_LOADING preloaded=" + (prepared != null) +
+                    string loadingLabel=mode==OnlineBattleMode.Dungeon||replay?.IsDungeon==true?"ASTRAL_DUNGEON_LOADING":"ASTRAL_ARENA_LOADING";
+                    Debug.Log(loadingLabel+" preloaded=" + (prepared != null) +
                         " sceneMs=" + Ms(activePreparation.SceneLoadSeconds) + " openingRequestMs=" + Ms(response.ReceivedAt - response.SentAt) +
                         " postCloseWaitMs=" + Ms(installing - closed) + " installMs=" + Ms(installed - installing) +
                         " snapshotMs=" + Ms(authenticated - installing) + " modelWaitMs=" + Ms(rosterReady - authenticated) +
                         " activationMs=" + Ms(activated - rosterReady) +
                         " gateClosedMs=" + Ms(installed - closed) + " launchToOpenMs=" + Ms(installed - started));
                 }
-                await gate.OpenAsync(cancellationToken);
                 if(mode==OnlineBattleMode.Dungeon || replay?.IsDungeon==true)
                 {
-                    staged.Host.FinishOnlineEntry();return;
+                    staged.Host.BeginOnlineArrival();
+                    await gate.OpenAsync(cancellationToken);
+                    double revealed=Time.realtimeSinceStartupAsDouble;
+                    if(Debug.isDebugBuild)Debug.Log("ASTRAL_DUNGEON_REVEAL elapsedMs="+((revealed-started)*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture));
+                    while (!staged.Host.OnlineArrivalComplete)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        await Task.Yield();
+                    }
+                    staged.Host.FinishOnlineEntry();
+                    if(Debug.isDebugBuild)Debug.Log("ASTRAL_DUNGEON_INPUT_READY arrivalMs="+((Time.realtimeSinceStartupAsDouble-revealed)*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture));
+                    return;
                 }
+                await gate.OpenAsync(cancellationToken);
                 if (spectator != null) return;
                 staged.Host.BeginOnlineArrival();
                 while (!staged.Host.OnlineArrivalIgnitionReady)

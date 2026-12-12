@@ -105,7 +105,7 @@ namespace AstralOath.Client.Tests
             AssertEnemy(enemies.Result[0],guard,index,20,"Normal");AssertEnemy(enemies.Result[1],boss,index,10,"Boss");
             Assert.That(enemies.Result[0].name,Is.EqualTo("阴影骸骨士兵"));
             Assert.That(enemies.Result[1].name,Is.EqualTo("暗之雷切尔"));
-            Assert.That(assets.Requested,Does.Contain(MonsterArtIndex.Address).And.Contain(HomeHeroArt.Address),
+            Assert.That(assets.Requested,Does.Contain("monster/ui").And.Contain(HomeHeroArt.Address).And.Not.Contain(MonsterArtIndex.Address),
                 "Actual HomePagePreparation must provide the real role/element glyph catalog.");
             Assert.That(services.RewardIcon("ma_est2e"),Is.Not.Null);
             Assert.That(services.RewardFrame("ma_est2e"),Is.SameAs(assets.Art.Frame("quality2")));
@@ -239,7 +239,7 @@ namespace AstralOath.Client.Tests
             public Task<T> LoadAsync<T>(string address,BindingScope scope) where T:UnityEngine.Object
             {
                 scope.Token.ThrowIfCancellationRequested();Requested.Add(address);
-                UnityEngine.Object value=address==DungeonUiArt.Address?Art:address=="dungeons/text"?labels:address==MonsterArtIndex.Address?Index:address==HomeHeroArt.Address?glyphs:throw new ArgumentException(address);
+                UnityEngine.Object value=address==DungeonUiArt.Address?Art:address=="dungeons/text"?labels:address==MonsterArtIndex.Address||address==DungeonUiArt.EnemyAddress?Index:address==HomeHeroArt.Address?glyphs:throw new ArgumentException(address);
                 return Task.FromResult((T)value);
             }
         }

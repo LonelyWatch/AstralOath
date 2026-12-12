@@ -17,8 +17,27 @@ namespace AstralOath.Editor
         {
             var keys=new List<(string,Object)>();var root=Page("DungeonReady",art,true,out var body,keys);
             var shared=TeamFormAuthor.NestReady(body);shared.GetComponent<FormationLayout>().ConfigurePve();PrefabUtility.RecordPrefabInstancePropertyModifications(shared.GetComponent<FormationLayout>());
+            var roster=(RectTransform)shared.Require<ScrollRect>("list").transform.parent;
+            foreach(string name in new[]{"Upper roster edge","Lower roster edge"})
+            {
+                var edge=(RectTransform)roster.Find(NodeLabel.Path(name));
+                var low=edge.anchorMin;var high=edge.anchorMax;var position=edge.anchoredPosition;
+                low.x=high.x=position.x=0;
+                edge.anchorMin=low;edge.anchorMax=high;edge.anchoredPosition=position;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(edge);
+            }
             // formation.csb uses the same full-size blue floor for all four PvE positions.
             for(int i=0;i<4;i++){var floor=shared.Require<Image>("floor"+i);floor.sprite=ReadyIcon("HeroConfigBg");floor.color=new Color32(51,137,225,255);PrefabUtility.RecordPrefabInstancePropertyModifications(floor);}
+            // hp_bar_norm_2/frame_1: preparation uses the single HP frame.
+            // The double-slot frame_2 belongs to a separate personal-resource branch.
+            var healthFrame=Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudBarNormN.png");
+            for(int i=0;i<4;i++)
+            {
+                var health=shared.Require<GameObject>("health"+i);var plate=health.GetComponent<Image>();
+                plate.sprite=healthFrame;PrefabUtility.RecordPrefabInstancePropertyModifications(plate);
+                var rect=(RectTransform)health.transform;rect.sizeDelta=new Vector2(62f*1.44f,16f*.9f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+            }
             // formation.csb/Layer/new/_bg is hidden. Its legacy blue backing is not the active PvE rail.
             var backing=shared.Require<ScrollRect>("squads").transform.parent.Find(NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();backing.enabled=false;PrefabUtility.RecordPrefabInstancePropertyModifications(backing);
             shared.Require<GameButton>("confirm").GetComponent<BindingMap>().Require<Image>("costIcon").sprite=Load<Sprite>(Common+"Textures/ItemIcon/Energy.png");
@@ -27,13 +46,13 @@ namespace AstralOath.Editor
             var toggle=Button(body,"RosterToggle","Black",new Vector2(895,405),new Vector2(65,55));
             keys.Add(("rosterToggle",toggle.Require<GameButton>("button")));keys.Add(("toggleLabel",toggle.Require<GameText>("label")));
             var info=Box(body,"StageInfo",new Vector2(680,10),new Vector2(530,875));keys.Add(("infoPanel",info.gameObject));
-            ReadySplitRule(info,"ColumnRule",new Vector2(-275,-54),951,true);
+            ReadySplitRule(info,"ColumnRule",new Vector2(-281,-61),951,true);
             keys.Add(("category",Text(info,"Category",new Vector2(0,390),new Vector2(500,45),31,TextAlignmentOptions.MidlineLeft)));
             var stage=Text(info,"StageName",new Vector2(0,332),new Vector2(500,58),29,TextAlignmentOptions.MidlineLeft);stage.color=Color.white;keys.Add(("stageName",stage));
             ReadySplitRule(info,"StageRule",new Vector2(5.25f,286),519);
-            Picture(info,"MissionInfo",ReadyIcon("CmIconEtcinfor"),new Vector2(0,242),new Vector2(34,34)).color=new Color32(105,105,111,255);
-            var mission=Text(info,"Mission",new Vector2(0,188),new Vector2(420,70),28);mission.color=new Color32(105,105,111,255);keys.Add(("mission",mission));
-            ReadyRule(info,"MissionRule",new Vector2(0,132),510);
+            Picture(info,"MissionInfo",ReadyIcon("CmIconEtcinfor"),new Vector2(0,242),new Vector2(36.45f,36.45f)).color=new Color32(105,105,111,255);
+            var mission=Text(info,"Mission",new Vector2(0,188),new Vector2(420,70),28);mission.fontSize=25.2f;mission.color=new Color32(105,105,111,255);keys.Add(("mission",mission));
+            ReadyRule(info,"MissionRule",new Vector2(0,132),516,height:15);
             Picture(info,"EnemyIcon",ReadyIcon("EnemyIcon"),new Vector2(-229,97),new Vector2(38,38));
             keys.Add(("enemyTitle",Text(info,"EnemyTitle",new Vector2(28,97),new Vector2(440,45),30,TextAlignmentOptions.MidlineLeft)));
             var enemyScroll=Scroll(info,"Enemies",new Vector2(0,-3),new Vector2(510,145),true,out var enemies);keys.Add(("enemyScroll",enemyScroll));var horizontal=enemies.gameObject.AddComponent<HorizontalLayoutGroup>();enemies.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;horizontal.spacing=10;horizontal.childControlWidth=horizontal.childControlHeight=false;horizontal.childForceExpandWidth=horizontal.childForceExpandHeight=false;
@@ -41,7 +60,7 @@ namespace AstralOath.Editor
             ReadyRule(info,"EnemyRule",new Vector2(0,-125),510);
             Picture(info,"RewardIcon",ReadyIcon("BagIcon"),new Vector2(-229,-165),new Vector2(38,38));
             keys.Add(("rewardTitle",Text(info,"RewardTitle",new Vector2(28,-165),new Vector2(440,45),30,TextAlignmentOptions.MidlineLeft)));
-            var rewards=Box(info,"Rewards",new Vector2(0,-278),new Vector2(510,160));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,129);grid.spacing=new Vector2(12,5);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;keys.Add(("rewardTemplate",Item(rewards)));
+            var rewards=Box(info,"Rewards",new Vector2(0,-278),new Vector2(510,160));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,100);grid.spacing=new Vector2(12,5);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;keys.Add(("rewardTemplate",ReadyRewardItem(rewards)));
             ReadyRule(info,"RewardRule",new Vector2(0,-390),510);
             var footerRule=Picture(body,"FooterRule",ReadyIcon("Bar2"),new Vector2(-166.5f,-371.5f),new Vector2(1087,15));footerRule.type=Image.Type.Sliced;footerRule.pixelsPerUnitMultiplier=1/1.5f;footerRule.color=new Color32(146,109,62,127);
             var guide=Button(body,"BossGuide","Gold",new Vector2(255,-452),new Vector2(240,92));keys.Add(("bossGuide",guide.Require<GameButton>("button")));keys.Add(("bossGuideLabel",guide.Require<GameText>("label")));
@@ -60,6 +79,48 @@ namespace AstralOath.Editor
             Picture(body,"AssistInfo",ReadyIcon("CmIconEtcinfor"),new Vector2(255,-138),new Vector2(36.45f,36.45f)).color=new Color32(255,255,255,76);
             var assist=Text(body,"AssistUnavailable",new Vector2(255,-186),new Vector2(265,70),29);assist.color=new Color32(155,155,160,255);assist.enableWordWrapping=true;keys.Add(("assistUnavailable",assist));
             BuildReadyGuide(body,keys);BuildReadyEffects(body,keys);Bind(root,keys.ToArray());return root;
+        }
+        static BindingMap ReadyRewardItem(RectTransform parent)
+        {
+            var size = new Vector2(100, 100);
+            var wrapper = Box(parent, "RewardTemplate", Vector2.zero, size);
+            var item = Nest(wrapper, Common + "Prefab/EquipmentItemCard.prefab", "Item", Vector2.zero, size);
+            var layout = item.GetComponent<EquipmentCardLayout>();
+            layout.SetItemProfile(false);
+            layout.SetSquareArtwork(true);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(layout);
+            // A neutral reward backing is independent of an optional rarity frame (gold has no rarity).
+            var shell = (Image)item.Require<GameButton>("select").targetGraphic;
+            shell.sprite = Load<Sprite>(Common + "Textures/ItemCard/ItembgStuff1.png");
+            shell.color = Color.white;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shell);
+            foreach (string key in new[] { "setIcon", "wearerIcon", "statIcon", "level", "enhancement", "selectedPlate", "highlight" })
+            {
+                var component = item.Require<Component>(key);
+                component.gameObject.SetActive(false);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(component.gameObject);
+            }
+            foreach (string key in new[] { "wearer", "badge" })
+            {
+                var map = item.Require<BindingMap>(key);
+                map.gameObject.SetActive(false);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(map.gameObject);
+            }
+            var frame = item.Require<Image>("gradeFrame");
+            frame.sprite = Load<Sprite>(Common + "Textures/ItemCard/ItembgStuff1.png");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(frame);
+            var quantity = item.Require<GameText>("stat");
+            quantity.text = "";
+            quantity.fontSize = 25;
+            quantity.enableWordWrapping = false;
+            quantity.enableAutoSizing = true;
+            quantity.fontSizeMin = 12;
+            quantity.fontSizeMax = 24;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(quantity);
+            Bind(wrapper.gameObject, ("icon", item.Require<Image>("icon")), ("frame", frame), ("quantity", quantity),
+                ("button", item.Require<GameButton>("select")), ("level", item.Require<GameText>("level")), ("setIcon", item.Require<Image>("setIcon")));
+            wrapper.gameObject.SetActive(false);
+            return wrapper.GetComponent<BindingMap>();
         }
         static BindingMap ReadyAvatar(RectTransform parent,string name,Vector2 at,Vector2 size)
         {
@@ -84,7 +145,7 @@ namespace AstralOath.Editor
             local.Add(("otherTitle",Text(area,"OtherTitle",new Vector2(238,302),new Vector2(525,46),30,TextAlignmentOptions.MidlineLeft)));
             var others=Box(area,"OtherEnemies",new Vector2(238,200),new Vector2(525,145));var group=others.gameObject.AddComponent<HorizontalLayoutGroup>();group.spacing=12;group.childControlWidth=group.childControlHeight=false;group.childForceExpandWidth=group.childForceExpandHeight=false;var row=ReadyAvatar(others,"OtherTemplate",Vector2.zero,new Vector2(115,115));local.Add(("enemyTemplate",row));row.gameObject.SetActive(false);
             local.Add(("rewardTitle",Text(area,"RewardTitle",new Vector2(238,83),new Vector2(525,46),30,TextAlignmentOptions.MidlineLeft)));
-            var rewards=Box(area,"Rewards",new Vector2(238,-15),new Vector2(525,135));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,129);grid.spacing=new Vector2(12,0);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;local.Add(("rewardTemplate",Item(rewards)));
+            var rewards=Box(area,"Rewards",new Vector2(238,-15),new Vector2(525,135));var grid=rewards.gameObject.AddComponent<GridLayoutGroup>();grid.cellSize=new Vector2(100,100);grid.spacing=new Vector2(12,0);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;local.Add(("rewardTemplate",ReadyRewardItem(rewards)));
             local.Add(("strategyTitle",Text(area,"StrategyTitle",new Vector2(0,-214),new Vector2(1050,45),29,TextAlignmentOptions.MidlineLeft)));
             var strategyScroll=Scroll(area,"StrategyScroll",new Vector2(0,-298),new Vector2(1050,132),false,out var strategyBody);Vertical(strategyBody,0);var strategyGroup=strategyBody.GetComponent<VerticalLayoutGroup>();strategyGroup.childControlHeight=true;strategyGroup.childControlWidth=true;
             var strategy=Text(strategyBody,"Strategy",Vector2.zero,new Vector2(1050,132),27,TextAlignmentOptions.TopLeft);strategy.enableWordWrapping=true;strategy.color=new Color32(166,204,210,255);local.Add(("strategy",strategy));local.Add(("strategyScroll",strategyScroll));
@@ -118,8 +179,8 @@ namespace AstralOath.Editor
         {
             var so=new SerializedObject(map);var entries=so.FindProperty("entries");var old=new Dictionary<string,Object>();for(int i=0;i<entries.arraySize;i++){var row=entries.GetArrayElementAtIndex(i);old.Add(row.FindPropertyRelative("key").stringValue,row.FindPropertyRelative("component").objectReferenceValue);}foreach(var value in values)old[value.Item1]=value.Item2;entries.arraySize=old.Count;int at=0;foreach(var value in old){var row=entries.GetArrayElementAtIndex(at++);row.FindPropertyRelative("key").stringValue=value.Key;row.FindPropertyRelative("component").objectReferenceValue=value.Value;}so.ApplyModifiedPropertiesWithoutUndo();map.Validate();
         }
-        static void ReadyRule(RectTransform p,string n,Vector2 at,float length,bool vertical=false)
-        {var image=Picture(p,n,Load<Sprite>(Common+"Textures/Formation/Controls/Bar2.png"),at,new Vector2(length,12));image.type=Image.Type.Sliced;image.color=new Color32(137,105,58,200);if(vertical)image.rectTransform.localRotation=Quaternion.Euler(0,0,90);}
+        static void ReadyRule(RectTransform p,string n,Vector2 at,float length,bool vertical=false,float height=12)
+        {var image=Picture(p,n,Load<Sprite>(Common+"Textures/Formation/Controls/Bar2.png"),at,new Vector2(length,height));image.type=Image.Type.Sliced;image.color=new Color32(137,105,58,200);if(vertical)image.rectTransform.localRotation=Quaternion.Euler(0,0,90);}
         static void ReadySplitRule(RectTransform parent,string name,Vector2 position,float length,bool vertical=false)
         {
             // battle_ready_renew uses _bar_4 for RIGHT/bar2 and _bar_1 for n_map_name/bar1.

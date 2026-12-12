@@ -26,13 +26,14 @@ namespace AstralOath.Shared.Battle
         {
             private void ApplyArtifactLifecycle(string phase, string actorId)
             {
-                if (phase == "battle_start")
+                if (phase == "battle_start" || phase == "wave_start")
                 {
                     foreach (var holder in units.Where(unit => unit.Alive && unit.Source.Artifact != null))
                     {
                         switch (holder.ArtifactEffect)
                         {
                             case "opening_soul":
+                                if (phase != "battle_start") break;
                                 ShowArtifact(holder);
                                 Changes.Add(BattleChange.Soul(holder.Id, holder.Side, holder.ArtifactValue));
                                 break;

@@ -29,7 +29,7 @@ namespace AstralOath.Client.FoundationDemo
         async Task<DungeonEnemyDto[]> ReadOriginalDungeonEnemies(DungeonStageDto stage,BindingScope scope,ILocaleService fallback)
         {
             var inspected=await ReadFeature<DungeonInspection>("/api/dungeons/stages/"+Uri.EscapeDataString(stage.id),null,scope.Token);
-            var index=await assets.LoadAsync<MonsterArtIndex>(MonsterArtIndex.Address,scope);var glyphs=await pages.Heroes.Get();scope.Token.ThrowIfCancellationRequested();var copy=MonsterCopy(index,fallback);
+            var index=await assets.LoadAsync<MonsterArtIndex>(DungeonUiArt.EnemyAddress,scope);var glyphs=await pages.Heroes.Get();scope.Token.ThrowIfCancellationRequested();var copy=MonsterCopy(index,fallback);
             return inspected.enemies.GroupBy(row=>new{row.definitionId,row.formId,row.presentationId,row.rank,row.level,skills=string.Join("|",row.skillIds??Array.Empty<string>())}).Select(group=>
             {
                 var row=group.First();var art=index.Find(row.definitionId);
@@ -75,7 +75,7 @@ namespace AstralOath.Client.FoundationDemo
             for(int i=0;i<3;i++)
             {
                 var button=map.Require<GameButton>("skill"+i);var skill=i<skills.Length?skills[i]:null;button.gameObject.SetActive(skill!=null);if(skill==null)continue;
-                var icon=map.Require<Image>("skillIcon"+i);icon.sprite=skill.icon;icon.enabled=icon.sprite;map.Require<Image>("skillSoul"+i).enabled=false;var anchor=map.Require<RectTransform>("skillAnchor"+i);GameLongPress hold=null;
+                var icon=map.Require<Image>("skillIcon"+i);icon.sprite=skill.icon;icon.enabled=icon.sprite;map.Require<Image>("skillSoul"+i).enabled=false;var anchor=icon.rectTransform;GameLongPress hold=null;
                 hold=HoldTooltipBinding.Bind(button.gameObject,scope,()=>inspect.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,copy.Resolve(skill.nameKey),copy.Resolve(skill.descriptionKey),cooldown:skill.cooldownTurns>0?string.Format(copy.Resolve("dungeon.skillCooldown"),skill.cooldownTurns):null),monster.relatedStatuses.Where(status=>skill.relatedStatusIds.Contains(status.sourceId)).Select(status=>InfoPanelBinder.Card.Related(status.icon,copy.Resolve(status.nameKey),copy.Resolve(status.descriptionKey),true,status.debuff)).ToArray(),preferRight:true,hold:hold));
             }
             if(monster.immunities.Length>0)

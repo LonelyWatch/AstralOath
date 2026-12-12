@@ -1,6 +1,6 @@
 # FoundationDemo
 
-备战敌情的`monster/art`必须登记为Foundation公开地址，序列化collector由副本作者同步、主构建必需地址验证共同维护。原怪物索引及依赖沿当前作用域读取，不把缺失索引替换为空敌人或联网错误。R72漏包及后续发行验证分别见[修复记录](../../../../Docs/Delivery/DungeonReadyFix.md)。
+备战敌情的`monster/ui`、动态详情的`monster/art`及通用`common/item-tooltip`必须登记为Foundation公开地址，序列化collector由副本作者同步、主构建必需地址验证共同维护。轻量UI投影不含骨骼／音频依赖；原完整怪物索引留给按需详情和战斗。索引缺失直接失败，不替换为空敌人或联网错误。R72漏包及后续发行验证分别见[修复记录](../../../../Docs/Delivery/DungeonReadyFix.md)。
 
 ## 资源副本组合
 
@@ -13,6 +13,8 @@ StartupNavigation.Dungeons／DungeonBattle 将独立 Dungeons 界面与既有账
 开战请求保留相同参数的请求ID到装载成功；奖励读取服务端只读收据。`DungeonBattleUi` 把当前关卡名、stageId和放弃／重开委托交给既有 BattleScene。放弃先等待权威返回 finished／abandoned，再退出；重开复用已选关卡与阵位重新请求开场，场景卸载期间抑制中间主页路由。动画回调不发奖励，MVP通过冻结阵位映射库存身份，不能把 ally-N 当作库存GUID；胜利语音由终局场景的一次性入口拥有，重新打开奖励不重播。
 
 战后库存、综合统计与离开／大厅／再次／下一难度仍走各自原入口及作用域，旧场景卸载后才允许新开场。云记录沿既有回放路由进入相应归档资源；副本回放从 `configuration.stage` 恢复关卡身份及标题，使用只读 `DungeonBattleUi`，不绑定实时放弃／扣费操作。角色和物品以当前作用域持有，换页释放；列表只加载所需小头像，不预取全部大卡。[界面与服务回调约定](../Dungeons/README.md)
+
+备战敌人列表只读`monster/ui`的轻量投影，原`monster/art`保留骨骼、技能图与音频，敌人详情按需持有重资源；两地址在Foundation同一明确collector登记。英雄先读库存／属性元数据，模型复用竞技场的`FormationPresenter`及同一缓存美术入口，四人铭刻／结果头像在实际使用处持有。调试耗时拆分data、art、binding、total，不把依赖文件尺寸当Native加载时间。战后“离开”直接返回该副本难度选择，放弃仍返回准备；类别与选中难度按原路由保留。
 
 
 角色收集配置由各用途作者增量维护：HeroUiAuthor生成界面用途，BattleRosterBuild生成战斗索引与分包，CharacterLabAssets.SynchronizeCollectors补实验室地址。追加角色后核各组与当前目录一致，保留其他业务收集组，不能只替换整份旧collector。[维护入口](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)

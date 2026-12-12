@@ -15,7 +15,13 @@ namespace AstralOath.Server.Dungeons;
 internal sealed record DungeonStart(string RequestId,string[] HeroInstanceIds);
 internal sealed record DungeonFrozen(DungeonStage Stage,DungeonHero[] Allies,DungeonFormation Enemy,
     DungeonReward[] Rewards,EquipmentGrant[] Equipment,JsonElement? Monsters=null);
-internal sealed record DungeonLoot(DungeonReward[] Materials,EquipmentGrant[] Equipment);
+internal sealed record DungeonLoot(DungeonReward[] Materials,DungeonEquipmentReward[] Equipment);
+internal sealed record DungeonEquipmentReward(string InstanceId,string TemplateId,string Slot,string SetId,int ItemLevel,
+    int EnhanceLevel,string Grade,OwnedEquipmentStat MainStat,OwnedEquipmentStat[] Substats,string? EnhancementProfileId)
+{
+    internal static DungeonEquipmentReward From(string identity,EquipmentGrant item)=>new(identity,item.TemplateId,item.Slot,
+        item.SetId,item.ItemLevel,item.EnhanceLevel,item.Grade,item.MainStat,item.Substats,item.EnhancementProfileId);
+}
 
 internal sealed class DungeonStore(IConfiguration config,InventoryStore inventory,DungeonBattle battle,ArenaBattleCatalog cache)
 {
@@ -282,19 +288,21 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
         await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:reward:"+attempt.Id)),ct);
         foreach(var reward in attempt.Frozen.Rewards)
             await InventoryStore.PostMaterial(db,tx,owner,operation,reward.Id,reward.Quantity,ct);
+        DungeonEquipmentReward[] grantedEquipment=[];
         if(attempt.Frozen.Equipment.Length>0)
         {
             using(var ensure=Sql(db,tx,owner,"INSERT INTO inventory_equipment_capacity(player_id,realm_id) VALUES(@player,@realm) ON DUPLICATE KEY UPDATE player_id=@player"))
                 await ensure.ExecuteNonQueryAsync(ct);
             using var capacity=Sql(db,tx,owner,"SELECT capacity FROM inventory_equipment_capacity WHERE "+Scope);
             int room=Convert.ToInt32(await capacity.ExecuteScalarAsync(ct));
-            await InventoryStore.InsertEquipment(db,tx,owner,room,attempt.Frozen.Equipment,"dungeon:"+attempt.Id,ct);
+            var identities=await InventoryStore.InsertEquipment(db,tx,owner,room,attempt.Frozen.Equipment,"dungeon:"+attempt.Id,ct);
+            grantedEquipment=attempt.Frozen.Equipment.Select((item,index)=>DungeonEquipmentReward.From(identities[index],item)).ToArray();
             using var revision=Sql(db,tx,owner,"UPDATE inventory_equipment_capacity SET revision=revision+1 WHERE "+Scope);
             await revision.ExecuteNonQueryAsync(ct);
         }
         var rank=await RankEnergy.AwardExperience(db,tx,owner,"dungeon:"+attempt.Id,attempt.Frozen.Stage.AccountExperience,ct);
         using var receipt=Sql(db,tx,owner,"UPDATE dungeon_battle SET reward_receipt=@loot,rank_up_receipt=@rank WHERE "+Scope+" AND id=@id",
-            ("@loot",Encode(new DungeonLoot(attempt.Frozen.Rewards,attempt.Frozen.Equipment))),
+            ("@loot",Encode(new DungeonLoot(attempt.Frozen.Rewards,grantedEquipment))),
             ("@rank",rank==null?null:Encode(rank)),("@id",attempt.Id));
         await receipt.ExecuteNonQueryAsync(ct);
         await OperationAudit.Record(db,tx,"dungeon.reward","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);

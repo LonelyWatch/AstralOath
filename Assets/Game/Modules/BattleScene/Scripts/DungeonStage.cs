@@ -30,7 +30,7 @@ namespace AstralOath.Client.BattleScene
         readonly GameObject prior;
         readonly bool priorActive;
         Vector2Int size;
-        float baseline,layoutAspect,elapsed,wavePhase;
+        float baseline,layoutAspect,elapsed,wavePhase,entryRunOffset;
         bool disposed;
         internal GameObject Background=>root.gameObject;
         internal GameObject PriorBackground=>prior;
@@ -167,11 +167,12 @@ namespace AstralOath.Client.BattleScene
             }
         }
         internal void SetWavePosition(float phase){wavePhase=Mathf.Max(0,phase);Pose();}
+        internal void SetEntryRunProgress(float progress){entryRunOffset=Mathf.Clamp01(progress)-1;Pose();}
         void Pose()
         {
             foreach(var layer in layers)
             {
-                float offset=art.runDistance*art.sourcePixel*layer.Art.parallax*wavePhase+layer.Art.speed*elapsed;
+                float offset=art.runDistance*art.sourcePixel*layer.Art.parallax*(wavePhase+entryRunOffset)+layer.Art.speed*elapsed;
                 if(layer.Art.repeatWidth>0)offset=Mathf.Repeat(offset,layer.Art.repeatWidth*art.sourcePixel);
                 layer.Root.localPosition=layer.Origin+Vector3.left*offset;
             }

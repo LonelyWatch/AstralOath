@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: SkeletonWNArt
+  m_EditorClassIdentifier: 
+  id: skeleton_w_n
+  nameKey: chrn_skeleton_w_n
+  skin: default
+  modelSource: model/skeleton_wind.scsp
+  portraitSource: model/skeleton_wind.scsp
+  role: warrior
+  zodiac: scorpion
+  introKey: m0133_2line
+  storyKey: m0133_de_story
+  sourceGrade: 1
+  model: {fileID: 0}
+  portrait: {fileID: 0}
+  face: {fileID: 21300000, guid: bf21627155305deea3cdfbe9a35c2df0, type: 3}
+  displayScale: 0.85
+  skills:
+  - id: ms_skel_w_1
+    nameKey: ms_skel_w_1_sknm
+    descriptionKey: ms_skel_w_1_de
+    effectEvent: 
+    effectBank: 
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds:
+    - 203
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0a87ecfd34285b61a536e3bc829c57e1, type: 3}
+  - id: ms_skel_w_2
+    nameKey: ms_skel_w_2_sknm
+    descriptionKey: ms_skel_w_2_de
+    effectEvent: 
+    effectBank: 
+    slot: 2
+    cooldownTurns: 2
+    passive: 0
+    relatedStatusIds:
+    - 204
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: 76e677ecb04455caa8255eb86b0cc339, type: 3}
+  animationSounds: []
+  immunities: []
+  relatedStatuses:
+  - sourceId: 203
+    nameKey: monster.status.203.name
+    descriptionKey: monster.status.203.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: 742904e6f00a5e11aeffeba18ad4ee24, type: 3}
+  - sourceId: 204
+    nameKey: monster.status.204.name
+    descriptionKey: monster.status.204.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: ecf5312583e9539382cb6f09937b92ab, type: 3}
+  idleAnimations: []
+  idleEffects: []

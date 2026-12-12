@@ -78,7 +78,7 @@ namespace AstralOath.Client.Tests
             yield return null; yield return null;
             var roots = scene.GetRootGameObjects();
             var host = roots.SelectMany(x => x.GetComponentsInChildren<BattleHudPreview>()).Single();
-            var map = roots.SelectMany(x => x.GetComponentsInChildren<BindingMap>()).Single();
+            var map = roots.SelectMany(x => x.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
             var views = (IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation);

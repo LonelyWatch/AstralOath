@@ -48,10 +48,13 @@ namespace AstralOath.Client.FoundationDemo
                 bool verifyArenaPresentation = StartupNavigation.ArenaPresentationVerificationRequested;
                 bool verifyTowerBattle = StartupNavigation.TowerBattleVerificationRequested;
                 bool verifyReplay = StartupNavigation.ReplayCheckRequested;
-                if (context.ShowHome || verifySummon || verifyRoom || verifyEquipment || verifyMail || verifySocial || verifyArenaPresentation || verifyTowerBattle || verifyReplay)
+                bool verifyDungeon = StartupNavigation.DungeonCheckRequested;
+                if (context.ShowHome || verifySummon || verifyRoom || verifyEquipment || verifyMail || verifySocial || verifyArenaPresentation || verifyTowerBattle || verifyReplay || verifyDungeon)
                 {
                     var navigation = await StartupNavigation.StartAsync(context, scope);
-                    if (verifyReplay)
+                    if (verifyDungeon)
+                        navigation.StartDungeonCheck(scope.Token);
+                    else if (verifyReplay)
                         navigation.StartReplayCheck(scope.Token);
                     else if (verifyTowerBattle)
                         navigation.StartTowerBattleVerification(scope.Token);

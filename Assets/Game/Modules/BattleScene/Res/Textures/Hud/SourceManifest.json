@@ -11488,6 +11488,19 @@
         82,
         84
       ]
+    },
+    {
+      "asset": "General/CmHeroCirfrm2.png",
+      "source": "SevenEpicRaw/img/cm_hero_cirfrm2.png",
+      "sha256": "0765bf709d192f4c848f1d06f7c8411cefff30074a2e5500b6d2e8abfd011ff2",
+      "width": 86,
+      "height": 86,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        86,
+        86
+      ]
     }
   ],
   "layoutSchemaReference": "https://raw.githubusercontent.com/cocos2d/cocos2d-x/v3/cocos/editor-support/cocostudio/fbs-files/CSParseBinary.fbs"

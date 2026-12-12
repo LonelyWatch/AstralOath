@@ -22,6 +22,7 @@ namespace AstralOath.Client.FoundationDemo
     {
         private DungeonStageDto dungeonStage;
         private string dungeonBattleId;
+        private string dungeonCategoryTitle;
         private string[] dungeonHeroes;
         private BindingScope dungeonResultScope;
         private bool startingDungeon;
@@ -93,7 +94,7 @@ namespace AstralOath.Client.FoundationDemo
                 SaveSquad=(row,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/"+row.number,
                     JsonUtility.ToJson(row),ct,HttpMethod.Put),
                 SelectSquad=(number,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/selected/"+number,null,ct,HttpMethod.Put),
-                Start=StartDungeon,
+                Start=(stage,heroes,ct)=>{dungeonCategoryTitle=copy.Resolve("dungeon.type."+stage.typeId);return StartDungeon(stage,heroes,ct);},
                 ReadEnemies=(stage,scope)=>ReadOriginalDungeonEnemies(stage,scope,copy),
                 InspectEnemy=(enemy,scope)=>InspectDungeonEnemy(enemy,scope,copy),
                 BindHeader=(map,scope)=>
@@ -104,10 +105,14 @@ namespace AstralOath.Client.FoundationDemo
                 },
                 ShowModel=(hero,image,scope)=>ShowDungeonModel(hero,image,scope,false),
                 ShowMvp=(hero,image,scope)=>ShowDungeonModel(hero,image,scope,true),
+                BindAvatar=BindDungeonAvatar,
                 CreateFormationRendering=async(map,heroes,scope)=>
                 {
-                    var characters=await pages.CharacterArt.Get();
-                    formationArt=await assets.LoadAsync<ArenaDraftArt>(ArenaDraftArt.Address,scope);
+                    var characterLoad=pages.CharacterArt.Get();
+                    var formationLoad=towerArt.Get();
+                    await Task.WhenAll(characterLoad,formationLoad);
+                    var characters=await characterLoad;
+                    formationArt=await formationLoad;
                     scope.Token.ThrowIfCancellationRequested();
                     return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes);
                 },
@@ -127,18 +132,27 @@ namespace AstralOath.Client.FoundationDemo
         {
             var roster=await ReadTowerRoster(scope.Token);
             var art=await pages.Heroes.Get();
-            var characters=await pages.CharacterArt.Get();
-            var thumbs=await characters.AcquireThumbnailsAsync(roster.Select(h=>h.heroId),scope);
             var rows=new List<DungeonHeroDto>();
             foreach(var hero in roster)
             {
                 var definition=art.heroes.First(h=>h.id==hero.heroId);
                 rows.Add(new DungeonHeroDto{instanceId=hero.instanceId,templateId=hero.heroId,name=hero.displayName,
                     level=hero.level,stars=hero.stars,awakenings=hero.awakenings,combatPower=hero.combatPower,
-                    face=thumbs.Get(hero.heroId),role=definition.role,element=definition.element,elementId=definition.elementId,
+                    role=definition.role,element=definition.element,elementId=definition.elementId,
                     classId=definition.heroClass,activeSets=hero.activeSets,filterEffects=definition.filterEffects,imprintFormation=definition.imprintFormation});
             }
             return rows.ToArray();
+        }
+
+        private async Task BindDungeonAvatar(DungeonHeroDto hero,Image image,BindingScope scope)
+        {
+            var characters=await pages.CharacterArt.Get();scope.Token.ThrowIfCancellationRequested();
+            var faces=await characters.AcquireThumbnailsAsync(new[]{hero.templateId},scope);
+            scope.Token.ThrowIfCancellationRequested();
+            if(!image)return;
+            image.sprite=faces.Get(hero.templateId);
+            image.enabled=image.sprite;
+            scope.Add(()=>{if(image){image.sprite=null;image.enabled=false;}});
         }
 
         private async Task ShowDungeonModel(DungeonHeroDto hero,RawImage image,BindingScope scope,bool portrait)
@@ -157,17 +171,49 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task InspectDungeonItem(DungeonItemDto item,RectTransform anchor,BindingScope owner,DungeonUiArt art,ILocaleService copy)
         {
-            var prefab=await assets.LoadAsync<GameObject>("common/item-tooltip",owner);owner.Token.ThrowIfCancellationRequested();
-            windows.ShowOverlay("dungeon-item",scope=>
+            owner.Token.ThrowIfCancellationRequested();
+            async Task<long> ReadOwned()
+            {
+                var growth=await ReadFeature<HeroGrowthBagState>("/api/inventory/growth",null,owner.Token);
+                if(item.id=="gold")
+                {
+                    if(growth.gold<0)throw new System.IO.InvalidDataException("Invalid owned currency balance.");
+                    return growth.gold;
+                }
+                if(growth.items==null)throw new System.IO.InvalidDataException("Missing growth material balances.");
+                var material=growth.items.FirstOrDefault(row=>row.itemId==item.id);
+                if(material!=null)
+                {
+                    if(material.quantity<0)throw new System.IO.InvalidDataException("Invalid owned growth material balance.");
+                    return material.quantity;
+                }
+                var inventory=await ReadFeature<EquipmentInventorySnapshot>("/api/inventory/equipment",null,owner.Token);
+                var enhancement=inventory.materials?.items?.FirstOrDefault(row=>row.kind==item.id);
+                if(enhancement==null||enhancement.quantity<0)
+                    throw new System.IO.InvalidDataException("Missing or invalid owned enhancement material balance.");
+                return enhancement.quantity;
+            }
+            var prefabLoad=assets.LoadAsync<GameObject>("common/item-tooltip",owner);
+            var ownedLoad=ReadOwned();
+            await Task.WhenAll(prefabLoad,ownedLoad);
+            owner.Token.ThrowIfCancellationRequested();
+            var prefab=await prefabLoad;
+            string owned=(await ownedLoad).ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
+            string key="dungeon-item"+Guid.NewGuid().ToString("N");
+            windows.ShowOverlay(key,scope=>
             {
                 var overlay=BattleOnlineLaunch.IsActive?BattleOnlineLaunch.DungeonOverlayRoot:parent;
-                var root=UnityEngine.Object.Instantiate(prefab,overlay,false);scope.Add(()=>UnityEngine.Object.Destroy(root));
+                var root=UnityEngine.Object.Instantiate(prefab,overlay,false);root.SetActive(false);
+                scope.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
                 var map=root.GetComponent<BindingMap>();
                 ItemTooltipBinder.Show(map,anchor,copy.Resolve("dungeon.item.kind"),copy.Resolve("dungeon.item."+item.id),
-                    copy.Resolve("dungeon.item.description"),420,string.Format(copy.Resolve("dungeon.item.quantity"),item.quantity),true);
+                    copy.Resolve("dungeon.item.description"),420,string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
                 map.Require<Image>("tooltipIcon").sprite=art.Material(item.id);
                 map.Require<GameButton>("tooltipClose").KeepBrightnessOnPress=true;
-                map.Require<GameButton>("tooltipClose").BindBack(scope,()=>{windows.CloseOverlay("dungeon-item");return Task.CompletedTask;});
+                map.Require<GameButton>("tooltipClose").BindBack(scope,()=>{windows.CloseOverlay(key);return Task.CompletedTask;});
+                scope.Add(owner.Add(()=>windows.CloseOverlay(key)));
+                owner.Token.ThrowIfCancellationRequested();
+                root.SetActive(true);
             });
         }
 

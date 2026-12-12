@@ -103,6 +103,8 @@ HeroRosterFilter类别内件35来源/210有效引用已先取得6Edit和1Play有
 
 业务将 `GameButton.interactable` 设为 false 时，应让其拥有的整颗按钮底图、文字、费用和图标一起变暗，`Transition.None` 也适用，恢复时保留每个图形原有颜色与透明度。父级 `CanvasGroup` 暂时关闭输入或弹窗淡入不属于资源不足/业务不可用，不应另加整组禁用暗色；独立子 Selectable 各自拥有反馈。大弹板关闭面沿用 `KeepBrightnessOnPress`，不因本项恢复整板按压暗化。
 
+技能冷却等由业务独立拥有显示状态时，可显式设置 `GameButton.KeepBrightnessWhenDisabled=true`，让输入仍不可交互而图形保持自身颜色；冷却遮罩继续由所属表现层管理。默认值false保留普通按钮的禁用暗态。运行时切换该选项会撤销已捕获的旧禁用乘色并重算当前状态，后生成子图也不再额外压暗；持有方关闭时恢复原选项。此属性属于Common AOT控件，旧母包不能仅靠业务热更获得。
+
 原片依据为既有 P2 的 `p2-0720-0728.mp4`：本轮实际查看确认前和确认后原帧，终禁「完成选择」亮态转为「等待中」连底/字一起暗。截帧、来源时间标注、已知版本/倍速缺口和红绿状态保存于 `.artifacts/button-disabled-review/Report.md`；不能用项目截图冒充原片。新增 `ButtonDisabledTests` 与 `ButtonDisableLife` 覆盖三个 Transition、原作者颜色恢复、CanvasGroup、按压转禁用、异步 busy/取消/重绑和池化。协调者实际 Edit RED 4/4 失败后已实施：不覆盖 Graphic.color，普通图形以独立 renderer 缓存按 RGB×0.5 压暗，alpha 保留；ColorTint 底图保留作者 disabled RGB 但修正默认 alpha 衰减，有专用 disabled Sprite 时保留原图。状态切换先清旧反馈，隐藏时释放，重开按自身业务属性重建。Play RED/GREEN、原页面与 Player 均由协调者继续统一运行，不以源码实现称已验收。
 
 原始 Play RED 已自行读取联合 XML，ButtonDisableLife 精确6项为1过5败、0跳过，大弹板按压保护已过；不能把联合26项中的其它模块结果并入本控件。补查 TMP 3.0.7 源码发现 fallback/图集子网格可晚于首次禁用生成，第7项用真实 `TMP_SubMeshUI.AddSubTextObject` 得到有效 RED：R 应低于.612而实为.68，1失败0跳过。收到后才加入仅自身业务禁用期间的 Canvas.willRenderCanvases 回调，遍历不分配临时集合，原有 Graphic 不重写，仅缓存新增 owned Graphic 并暗一次；隐藏/销毁解绑并恢复。最终11项 GREEN、真实页面与 Native 仍待协调者，不能以当前源码或旧回执称已通过。具体来源和过滤器见上述报告。

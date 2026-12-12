@@ -491,6 +491,22 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: monster/art
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/Ui/MonsterUiIndex.asset
+        CollectorGUID: 5a9c354f771d91b42afa09e069fb69f3
+        CollectorType: 0
+        AddressRuleName: HeroUiCollect
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: monster/ui
+      - CollectPath: Assets/Game/Common/Res/Prefab/ItemTooltip.prefab
+        CollectorGUID: 79e2dfcb8d249b64986d726e1ecc7dce
+        CollectorType: 0
+        AddressRuleName: HeroUiCollect
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: common/item-tooltip
     - GroupName: EntryTheme
       GroupDesc: 
       AssetTags: 

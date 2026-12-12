@@ -2,7 +2,7 @@
 
 `ImportDungeonWaves.py` 选择性转换录像中实际可见的 `uieff_boss_encounter`、`uieff_warning_mark` 与 `uieff_stageclear`，以及原Boss生命条三张框图，输出独立 `BattleScene/Res/DungeonWaves`。`--source` 接收外部总根；省略时沿 `ASTRAL_SOURCE_ROOT`，`--check` 重新解码并比对源SHA、生成字节和必要导入字段；沿用既有meta，不重新分配其GUID，也不修改只读原包。原蓝色行进箭头复用已有HUD精灵，入口核对其原PNG字节而不再复制。`Source.json` 保留原CFX scale、动画身份、两个CSB来源哈希及录像时间段；跑步时长和CLEAR循环的有界停留是项目表现配置，不宣称已取得原镜头或页面退出公式。骨骼PMA页不作为Sprite导入，关闭直alpha扩边，保留已有PNG／GUID。旧版 `boss_encounter` 的粗字体与 `stageclear` 的星数版都与本片不符，未混入该闭包。
 
-`ImportDungeonAudio.py` 复用当前 `Tools/BattleScene/AudioProbe --record-ui-event` 将三个原事件 `ui_warning_mark/ui_boss_encounter/stageclear_base` 渲染为独立PCM。先构建当前探针，使用必填 `--probe <该次AudioProbe.dll>` 与 `--dotnet <选定SDK>`，不自动选择旧任务目录中的过期二进制。入口先核原events.yml中的GUID和ui1归属，读取只读master/master.strings/ui1，去除既有探针5120启动帧并保留实际音尾；`AudioSource.json` 记录源SHA、探针SHA、帧数及输出SHA，`--check` 重生成并比对。临时WAV留在仓库D盘 `.artifacts`，不向C盘添加资料。该工具生成声音资产，不安装UI1整库或新建游戏中的FMOD服务，单次播放由场景表现作用域持有；人工听感另验。
+`ImportDungeonAudio.py` 复用当前 `Tools/BattleScene/AudioProbe --record-ui-event` 将四个原事件 `ui_warning_mark/ui_boss_encounter/stageclear_base/ui_encounter_baner` 渲染为独立PCM；普通 BATTLE 横幅使用最后一项，不借用首领提示声。先构建当前探针，使用必填 `--probe <该次AudioProbe.dll>` 与 `--dotnet <选定SDK>`，不自动选择旧任务目录中的过期二进制。入口先核原events.yml中的GUID和ui1归属，读取只读master/master.strings/ui1，去除既有探针5120启动帧并保留实际音尾；`AudioSource.json` 记录源SHA、探针SHA、帧数及输出SHA。`--clip EntryEncounter` 只追加或重生成指定声音，先要求原bank来源未变化，保留其他声音、meta和历史来源字段，新声音独立记录本次探针SHA。`--check` 实际重渲染并比较PCM与来源，保留资产原来记录的历史探针身份；检查所用fresh探针由本次命令明确。临时WAV留在仓库D盘 `.artifacts`，不向C盘添加资料。该工具生成声音资产，不安装UI1整库或新建游戏中的FMOD服务，单次播放由场景表现作用域持有；人工听感另验。
 
 `ImportOnlineHud.py` 与通用PNG导入入口复用 `Common/Res/Textures/Formation/Controls` 下的原HP条／分段纹理；原GUID、PNG和meta保持，来源仍是原始 `img/game_hud_bar_*`。迁移后的物理路径经NameMap集中解析，导入时核对原图内容，不重复生成第二份HP资源。
 

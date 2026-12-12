@@ -24,7 +24,8 @@
     "img/_game_hud_bar_charge_1_5.png",
     "img/_game_hud_bar_charge_2_5.png",
     "img/_game_hud_bar_charge_3_5.png",
-    "img/_game_hud_bar_charge_4_5.png"
+    "img/_game_hud_bar_charge_4_5.png",
+    "effect/uieff_encounter_banner.cfx"
   ],
   "files": [
     {
@@ -87,6 +88,59 @@
         "alpha": "source-preserved"
       },
       "assetSha256": "9cb1fe306d78d106fa8d59f935876be8c990bb8e6d497cf2d565919a0c397bd8"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_encounter_banner.atlas",
+      "sourceSha256": "8af5434e7e53540cd2a693250aeb755c29669eef5ec398220c1fc1f190d4dc6f",
+      "asset": "EntryIntroAtlas.txt",
+      "dependencies": [
+        "EntryIntroPage.png"
+      ],
+      "assetSha256": "8af5434e7e53540cd2a693250aeb755c29669eef5ec398220c1fc1f190d4dc6f"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_encounter_banner.cfx",
+      "sourceSha256": "ae4ac50b10936cf5b6e804763133e96b52d30ee1dff30f7316d002cde355042a",
+      "asset": "EntryIntroFx.json",
+      "dependencies": [
+        "EntryIntroSpine.json"
+      ],
+      "assetSha256": "83711e660707dd0f7af1cc174e12f35371e25a403087e5cf88620d21c7da4b26"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_encounter_banner.scsp",
+      "sourceSha256": "4efd1885846871af8c8dd5d5abbe7647aadf4e0e6be386de545435bd1e13dd4d",
+      "asset": "EntryIntroSpine.json",
+      "dependencies": [
+        "EntryIntroAtlas.txt"
+      ],
+      "spineVersion": "3.8.99",
+      "animations": [
+        {
+          "name": "animation",
+          "duration": 1.100000023841858
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "uieff_encounter_banner.sct",
+          "asset": "EntryIntroPage.png"
+        }
+      ],
+      "assetSha256": "7607a99abfb24e52ab0699d082adbd90ae9808c7d773a50a30737cf1294e909c"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_encounter_banner.sct",
+      "sourceSha256": "43395d4f4f5f1e26ca03ec0875aa07695e52001357294539e2946bb02d23e05e",
+      "asset": "EntryIntroPage.png",
+      "dependencies": [],
+      "texture": {
+        "width": 1623,
+        "height": 495,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "fe71c7e96e656dba5bdbda6b86facec977dfcc77d0b737ccffe5b21b18b7618d"
     },
     {
       "source": "SevenEpicRaw/effect/uieff_stageclear.atlas",

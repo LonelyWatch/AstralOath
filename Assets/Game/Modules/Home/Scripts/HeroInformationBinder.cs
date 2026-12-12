@@ -64,7 +64,7 @@ namespace AstralOath.Client.Home
                 var icon=map.Require<Image>("skillIcon"+i);
                 images.Skill(icon,hero.id,skill.id);
                 map.Require<Image>("skillSoul"+i).enabled=!string.IsNullOrEmpty(skill.burnCost);
-                var anchor = map.Require<RectTransform>("skillAnchor"+i);
+                var anchor = icon.rectTransform;
                 GameLongPress hold = null;
                 hold = HoldTooltipBinding.Bind(button.gameObject,scope,()=>
                 {

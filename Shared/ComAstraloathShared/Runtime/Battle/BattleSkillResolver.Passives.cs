@@ -5,10 +5,13 @@ using static AstralOath.Shared.Battle.EpicSevenCombatMath;
 
 namespace AstralOath.Shared.Battle
 {
-    public sealed partial class BattleSkillResolver
+    public sealed partial class BattleSkillResolver : IBattleWaveLifecycleResolver
     {
         IReadOnlyList<BattleChange> IBattleLifecycleResolver.BattleStart(BattleSnapshot snapshot, BattleRandom random) =>
             new Execution(this, snapshot, random).ApplyLifecycle("battle_start", null);
+
+        IReadOnlyList<BattleChange> IBattleWaveLifecycleResolver.WaveStart(BattleSnapshot snapshot, BattleRandom random) =>
+            new Execution(this, snapshot, random).ApplyLifecycle("battle_start", null, waveStart: true);
 
         IReadOnlyList<BattleChange> IBattleLifecycleResolver.StartOfTurn(BattleSnapshot snapshot, string actorId, BattleRandom random) =>
             new Execution(this, snapshot, random).ApplyPeriodicEffects(actorId);
@@ -25,20 +28,24 @@ namespace AstralOath.Shared.Battle
             private IEnumerable<Program> Passives(Unit unit) =>
                 EquippedPrograms(unit).Where(program => program.Row.target == "passive");
 
-            public IReadOnlyList<BattleChange> ApplyLifecycle(string phase, string actorId)
+            public IReadOnlyList<BattleChange> ApplyLifecycle(string phase, string actorId, bool waveStart = false)
             {
-                ApplyArtifactLifecycle(phase, actorId);
+                ApplyArtifactLifecycle(waveStart ? "wave_start" : phase, actorId);
                 if (phase == "turn_end" && Get(actorId) is { } ending) ResolveOtherTurnEnded(ending);
                 if (phase == "turn_end" && Get(actorId) is { } endingActor && endingActor.Source.Element == BattleElement.Light)
                     ResolveLightEnemyTurnEnded(endingActor);
                 foreach (var actor in units)
                 {
                     if (!actor.Alive || (actorId != null && actorId != actor.Id)) continue;
-                    if (phase == "battle_start") UpdateResourceNullifier(actor);
+                    if (phase == "battle_start" && !waveStart) UpdateResourceNullifier(actor);
                     foreach (var passive in EquippedPrograms(actor))
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != phase) continue;
+                        // Opening panels/cooldowns and the explicitly first-battle-only protections do not restart per wave.
+                        if (waveStart && (effect.operation != "apply_status" ||
+                            effect.status == nameof(BattleStatusKind.SpiritlordProtection) ||
+                            effect.status == nameof(BattleStatusKind.SpiritBlessing))) continue;
                         if (phase == "turn_end" && effect.operation == "readiness_roll")
                         {
                             if (Roll(random, effect.chanceBp)) ChangeReadiness(actor, actor, effect.value);

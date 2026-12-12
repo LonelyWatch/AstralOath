@@ -30,6 +30,7 @@ namespace AstralOath.Client.Common
         private static readonly Color PressTint = new Color(.7f, .7f, .7f, 1f);
         private List<(Graphic graphic, Color tint)> disabledGraphics;
         private bool feedbackDisabled;
+        private bool keepBrightnessWhenDisabled;
         private static readonly Color DisabledTint = new Color(.5f, .5f, .5f, 1f);
         private BindingScope current;
         private bool retainBindingWhileHidden;
@@ -39,6 +40,18 @@ namespace AstralOath.Client.Common
         public GameUiFeedback.Sound FeedbackSound { get => feedbackSound; set => feedbackSound = value; }
         public bool BlockedFeedback { get => blockedFeedback; set => blockedFeedback = value; }
         public bool KeepBrightnessOnPress { get; set; }
+        // Availability can be gated independently from feature-owned cooldown/selection artwork.
+        public bool KeepBrightnessWhenDisabled
+        {
+            get => keepBrightnessWhenDisabled;
+            set
+            {
+                if (keepBrightnessWhenDisabled == value) return;
+                keepBrightnessWhenDisabled = value;
+                // Remove an already captured disabled tint before applying the current state.
+                DoStateTransition(currentSelectionState, true);
+            }
+        }
 
         public override void OnPointerClick(PointerEventData eventData)
         {
@@ -73,11 +86,11 @@ namespace AstralOath.Client.Common
             SetPressFeedback(false);
             bool pressed = state == SelectionState.Pressed;
             // A parent CanvasGroup may gate input during a fade without changing business availability.
-            var visualState = state == SelectionState.Disabled && interactable ? SelectionState.Normal : state;
+            var visualState = state == SelectionState.Disabled && (interactable || keepBrightnessWhenDisabled) ? SelectionState.Normal : state;
             float alpha = targetGraphic ? targetGraphic.canvasRenderer.GetColor().a : 1f;
             base.DoStateTransition(pressed && KeepBrightnessOnPress && transition == Transition.ColorTint
                 ? SelectionState.Normal : visualState, instant);
-            if (!interactable && IsActive() && transition == Transition.ColorTint && targetGraphic)
+            if (!interactable && !keepBrightnessWhenDisabled && IsActive() && transition == Transition.ColorTint && targetGraphic)
             {
                 var tint = colors.disabledColor * colors.colorMultiplier;
                 tint.a = alpha;
@@ -86,7 +99,7 @@ namespace AstralOath.Client.Common
             if (pressed && !KeepBrightnessOnPress && transition == Transition.ColorTint && targetGraphic)
                 targetGraphic.CrossFadeColor(colors.pressedColor * colors.colorMultiplier * PressTint, 0f, true, true);
             SetPressFeedback(pressed);
-            SetDisabledFeedback(!interactable && IsActive());
+            SetDisabledFeedback(!interactable && !keepBrightnessWhenDisabled && IsActive());
         }
 
         protected override void InstantClearState()
@@ -98,6 +111,7 @@ namespace AstralOath.Client.Common
 
         private void SetDisabledFeedback(bool disabled)
         {
+            disabled &= !keepBrightnessWhenDisabled;
             if (feedbackDisabled == disabled) return;
             feedbackDisabled = disabled;
             if (disabled)
@@ -118,7 +132,7 @@ namespace AstralOath.Client.Common
         private void RefreshDisabledGraphics()
         {
             if (!feedbackDisabled) return;
-            if (!IsActive() || interactable) { SetDisabledFeedback(false); return; }
+            if (!IsActive() || interactable || keepBrightnessWhenDisabled) { SetDisabledFeedback(false); return; }
             // TMP can add fallback/atlas submeshes after the first disabled transition.
             TintDisabledGraphics(transform);
         }

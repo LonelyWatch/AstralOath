@@ -95,6 +95,10 @@ namespace AstralOath.Client.BattleScene.Editor
                 entry.FindPropertyRelative("component").objectReferenceValue = item.Value;
             }
             map.ApplyModifiedPropertiesWithoutUndo();
+            ConfigureSoulFrame(root.GetComponent<BindingMap>());
+            ConfigureHudDetails(root.GetComponent<BindingMap>());
+            ConfigureDungeonIntro(root.GetComponent<BindingMap>());
+            ConfigureActiveResource(root.GetComponent<BindingMap>());
             ConfigureHudButtons(root.GetComponent<BindingMap>());
             return root;
         }

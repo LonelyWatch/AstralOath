@@ -17,6 +17,7 @@ namespace AstralOath.Client.Dungeons
         sealed class Loaded {public DungeonHeroDto[] Heroes;public DungeonSquadsDto Squads;public DungeonPageDto Page;public DungeonEnemyDto[] Enemies;}
         public async Task OpenAsync(BindingScope scope,DungeonStageDto selected)
         {
+            double started=Time.realtimeSinceStartupAsDouble;
             view.Show();overlays=new WindowCoordinator(scope.Token);scope.Add(overlays.Dispose);await overlays.ShowPageAsync(_=>Task.CompletedTask);scope.Add(()=>{formation=null;if(view.Root)view.Hide();});
             DungeonUiBits.Fit(view,view.Get<RectTransform>("layout"),scope);
             services.BindHeader?.Invoke(view.Get<BindingMap>("header"),scope);
@@ -47,12 +48,15 @@ namespace AstralOath.Client.Dungeons
             if(loaded==null||loaded.Heroes==null||loaded.Squads?.squads==null||loaded.Squads.squads.Length==0)return;
             var stage=loaded.Page.stages.FirstOrDefault(s=>s.id==selected.id)??throw new System.IO.InvalidDataException("The selected dungeon is no longer available.");
             var heroes=loaded.Heroes;
+            double dataReady=Time.realtimeSinceStartupAsDouble;
             var records=heroes.Select(h=>new FormationHero{instanceId=h.instanceId,templateId=h.templateId,name=h.name,
                 level=h.level,stars=h.stars,awakenings=h.awakenings,combatPower=h.combatPower,elementId=h.elementId,classId=h.classId,activeSets=h.activeSets??Array.Empty<string>(),filterEffects=h.filterEffects??Array.Empty<string>(),
                 portrait=h.card?h.card:h.face,role=h.role,element=h.element,levelBackground=services.Art?services.Art.LevelElement(h.elementId):null}).ToArray();
             if(services.CreateFormationRendering==null)throw new InvalidOperationException("Dungeon composition must supply the shared formation presenter.");
             var rendering=await services.CreateFormationRendering(map,records,scope);scope.Token.ThrowIfCancellationRequested();
+            double artReady=Time.realtimeSinceStartupAsDouble;
             map.gameObject.SetActive(true);
+            ReadyFormationFit.Bind(map,services.Art,scope);
             map.Require<GameText>("startLabel").text=locale.Resolve("dungeon.start");map.Require<GameText>("flagCost").text=stage.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+loaded.Page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
             var controller=formation=new TeamFormationBinder(new TeamFormation(map),new TeamFormationOptions
             {
@@ -74,6 +78,12 @@ namespace AstralOath.Client.Dungeons
             PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);PaintRewards(stage,scope);
             var guide=view.Get<GameButton>("bossGuide");guide.interactable=loaded.Enemies?.Length>0;guide.Bind(scope,_=>{ShowBossGuide(stage,loaded.Enemies);return Task.CompletedTask;});
             toggle.interactable=true;status.text="";rosterVisible=false;Panels();
+            if(Debug.isDebugBuild)
+            {
+                static string Ms(double value)=>(value*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture);
+                Debug.Log("ASTRAL_DUNGEON_READY dataMs="+Ms(dataReady-started)+" artMs="+Ms(artReady-dataReady)+
+                    " bindingMs="+Ms(Time.realtimeSinceStartupAsDouble-artReady)+" totalMs="+Ms(Time.realtimeSinceStartupAsDouble-started));
+            }
         }
         static FormationSquads FormationRows(DungeonSquadsDto rows)=>new FormationSquads{selectedSquad=rows.selectedSquad,maximumSquads=rows.maximumSquads,squads=rows.squads.Select(s=>new FormationSquad{number=s.number,name=s.name,heroInstanceIds=DungeonSelection.CopySlots(s.heroInstanceIds)}).ToArray()};
         void Panels()
@@ -116,10 +126,22 @@ namespace AstralOath.Client.Dungeons
                 {
                     var hero=i<slots.Length?heroes.FirstOrDefault(h=>h.instanceId==slots[i]):null;var avatar=map.Require<BindingMap>("hero"+i);avatar.gameObject.SetActive(hero!=null);
                     map.Require<GameObject>("modePanel"+i).SetActive(hero!=null);
-                    if(hero!=null){DungeonUiBits.Sprite(avatar.Require<Image>("face"),hero.face?hero.face:hero.card);DungeonUiBits.Sprite(map.Require<Image>("mode"+i),hero.imprintFormation);}
+                    if(hero!=null)
+                    {
+                        var face=avatar.Require<Image>("face");
+                        DungeonUiBits.Sprite(face,hero.face?hero.face:hero.card);
+                        if(services.BindAvatar!=null)ObserveAvatar(services.BindAvatar(hero,face,scope),scope);
+                        DungeonUiBits.Sprite(map.Require<Image>("mode"+i),hero.imprintFormation);
+                    }
                     map.Require<GameText>("effect"+i).text=hero==null?"":hero.formationEffect??locale.Resolve("dungeon.effectUnavailable");
                 }
             });return Task.CompletedTask;
+        }
+        static async void ObserveAvatar(Task work,BindingScope scope)
+        {
+            try{await work;}
+            catch(OperationCanceledException)when(scope.Token.IsCancellationRequested){}
+            catch(Exception error){Debug.LogException(error);}
         }
         void ShowBossGuide(DungeonStageDto stage,DungeonEnemyDto[] enemies)
         {
@@ -134,7 +156,7 @@ namespace AstralOath.Client.Dungeons
                 {
                     var row=DungeonUiBits.Clone(map.Require<BindingMap>("enemyTemplate"),scope,"OtherEnemy"+enemyIndex++);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);var badge=row.Require<BindingMap>("badge");DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);HeroLevelBadgeBinder.Show(badge,enemy.level);row.Require<GameButton>("button").interactable=services.InspectEnemy!=null;row.Require<GameButton>("button").Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
                 }
-                int rewardIndex=0;foreach(var reward in stage.fixedRewards){var row=DungeonUiBits.Clone(map.Require<BindingMap>("rewardTemplate"),scope,"GuideReward"+rewardIndex++);DungeonUiBits.Item(row,reward,services);if(services.InspectItem!=null)row.Require<GameButton>("button").Bind(scope,_=>services.InspectItem(reward,(RectTransform)row.transform,scope));}
+                int rewardIndex=0;foreach(var reward in stage.fixedRewards){var row=DungeonUiBits.Clone(map.Require<BindingMap>("rewardTemplate"),scope,"GuideReward"+rewardIndex++);DungeonUiBits.Item(row,reward,services);DungeonItemHold.Bind(row,reward,services,scope);}
             });
         }
         void PaintRewards(DungeonStageDto stage,BindingScope scope)
@@ -143,7 +165,7 @@ namespace AstralOath.Client.Dungeons
             {
                 var item=stage.fixedRewards[i];var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);
                 DungeonUiBits.Item(row,item,services);
-                if(services.InspectItem!=null)row.Require<GameButton>("button").Bind(scope,_=>services.InspectItem(item,(RectTransform)row.transform,scope));
+                DungeonItemHold.Bind(row,item,services,scope);
             }
         }
     }

@@ -1,10 +1,12 @@
 # Dungeons
 
-备战敌情通过`monster/art`读取原怪物索引。该索引须由`DungeonCollect.Synchronize()`唯一登记在Foundation的HomeArena，并由必需地址表与真实构建图检查覆盖。物理资产存在或Editor夹具可读取不代表发行地址可用；漏包修正须检查最终清单及实际客户端备战入口。
+备战敌情通过`monster/ui`读取原怪物UI投影，仅持有原头像、技能图标与文字；动态详情及战斗仍按需读取完整`monster/art`。两个索引和`common/item-tooltip`须由`DungeonCollect.Synchronize()`唯一登记在Foundation的HomeArena，并由必需地址表与真实构建图检查覆盖。物理资产存在或Editor夹具可读取不代表发行地址可用；漏包修正须检查最终清单及实际客户端备战入口。
 
 客户端副本目录、备战和只读结算展示。模块只依赖 Core、Common 和 UI，不静态引用 Home、Arena 或 BattleScene。角色、图片、公共搜索筛选、账号栏和战斗统计由组合层通过 `DungeonUiServices` 注入。
 
 备战直接嵌套Common的 `TeamFormation.prefab`，使用与竞技场相同的 `TeamFormationBinder`，不另造阵位、名单或队伍侧栏。`CreateFormationRendering`、`BindFormationFilter`、`BindFormationPortrait` 由组合层注入原模型／地板特效、筛选及卡图服务；Common和本模块均不静态引用Arena实现。右侧敌情和奖励仍由本模块管理。标题绑定 `dungeon.prepareTitle`，关卡名称独立显示；准备页只表现本项目实际的开场满血，不伪造跨场伤势。
+
+副本嵌套实例的准备血条使用同源`game_hud_bar_norm_n`单槽框，保原GUID、62×16及1.44×.9有效尺寸，不把双槽资源底板带入准备。此为页面皮肤覆盖，不更换共同预制或修改竞技场默认；个人资源由战斗当前行动角色的独立区域展示。
 
 `DungeonMenu`、`DungeonReady`、`DungeonReward` 是普通 `UIBaseView`，业务分别由同名 Binder 管理。预制只通过 `BindingMap` 连接业务。使用 `UIViewRegistry` 注册这三个类型，资源地址为 `dungeons/menu`、`dungeons/ready`、`dungeons/reward`；图像索引为 `dungeons/art`，`Configs/Labels.json` 的 `rows[{key,text}]` 由组合层以 `dungeons/text` 读取并合入语言服务。
 
@@ -12,7 +14,7 @@
 
 `DungeonPageDto.revision` 对应服务器的无符号数字版本。目录 `OpenAsync(scope, selected)` 可在重新读取准入状态后恢复返回前的类别与难度。角色 `elementId` 明确选择通用等级徽章的属性底图，模型头顶复用 `HeroLevelBadge` 与职业图；四位置只改变显示布局，服务器的槽位顺序不变。`DungeonItemDto.itemLevel/setIcon` 由组合层从真实装备收据填写，普通材料保持数量格样式，不从模板字符串推算等级或套装。
 
-`ReadHeroes`、`ReadEnemies`、`ShowModel`、`ShowMvp` 与 `MountRosterTools` 的资源和订阅归传入的 `BindingScope` 所有。网络委托接受取消令牌；页面请求最长十五秒，通用加载提示延迟350毫秒。关闭页面取消请求并释放模型、列表、事件和图像引用。`Start` 只转交当前阵容；客户端不结算战斗、不发放奖励、不调用领取接口。
+`ReadHeroes`、`ReadEnemies`、`ShowModel`、`ShowMvp`、`BindAvatar` 与 `MountRosterTools` 的资源和订阅归传入的 `BindingScope` 所有。英雄目录先读权威库存与属性元数据，公共名册按可见项加载，铭刻弹板仅通过`BindAvatar`读取选中成员头像；不预读全库存头像。网络委托接受取消令牌；页面请求最长十五秒，通用加载提示延迟350毫秒。关闭页面取消请求并释放模型、列表、事件和图像引用。`Start` 只转交当前阵容；客户端不结算战斗、不发放奖励、不调用领取接口。
 
 结算仅显示组合层提供的 `DungeonRewardDto`，未知英雄经验不显示虚构数值。`InspectItem` 组合现有物品提示，`ShowStatistics` 组合战场的己方统计。`DungeonReward` 中隐藏的 `terminal` 子 `BindingMap` 供战场复制到结束动作层，键为 `leave/lobby/repeat/next`、对应 `Label` 及 `repeatCost/nextCost`；这些动作由战场协调者绑定，结算确认前不显示。
 
@@ -24,7 +26,9 @@
 
 结算作者在 `Editor/DungeonUiAuthor.Reward.cs`，沿原MVP页的蓝底／黑色斜纹、头像账号条、四人底条和右侧四列物品组织；按钮、物品格、头像、等级数字和短提示均嵌套现有公共预制或沿用同一字源。账号进度只在收据提供 `rankExpCurrent`／`rankExpRequired` 时显示，英雄上限来自 `maxLevel`。没有英雄经验、亲密度或加成的本项目收据不显示虚构数值或占位进度。
 
-`OpenInventory`、`CanSellReward`、`SellRewards`、`Notify` 由组合层注入。整理模式只改变显示和选择，不发放或删除物品；选项必须有真实库存实例并通过当前库存政策。出售沿现库存确认／事务通道，回调返回false表示取消，只有权威成功true后才从当前显示移除，不改永久战斗收据。材料与货币默认不可售，使用现GameToast单次反馈。普通／出售动作区用CanvasGroup互斥，取消整理后保留原按钮绑定和滚动位置。
+`OpenInventory`、可选的`CanSellReward`／`SellRewards`、`Notify` 由组合层注入。整理模式只改变显示和选择，不发放或删除物品；选项必须有真实库存实例并通过当前库存政策。独立Binder回归使用注入的出售回调验证取消与成功后的显示，生产环境尚无装备出售事务／报价接口，不能把该回归当作已实现出售。用户要求本轮先完成战斗流程，原版售价核清后再接出售。材料与货币默认不可售，使用现GameToast单次反馈。普通／出售动作区用CanvasGroup互斥，取消整理后保留原按钮绑定和滚动位置。
+
+备战、首领攻略与结果页奖励使用同一`EquipmentItemCard`嵌套GUID及原中性方形底图，金币不虚构品质。普通详情由`DungeonItemHold`统一长按触发，松手、离开或关页取消独立作用域；组合层从权威背包读真实持有量，奖励数量不代替余额。装备保持专用属性详情并同样按长按生命周期释放。服务端装备收据携带本次入库的明确实例GUID，客户端不按模板猜所有权；旧测试收据没有该字段时不伪造实例，需同源新战斗验收。
 
 统计继续调用既有 `BattlePartyStats` 的三类指标和同一源列预制。独立 `DungeonRewardCapture` 使用真实界面、原骨骼与该统计组件，夹具收据和贡献值须在产物中明确声明，不能替代真实HTTP开战／云记录／出售和战场返回验收。音效与连续动画以实际视听记录为准。
 
@@ -35,6 +39,8 @@
 首领使用检查接口的 `rank=Boss`，攻略内容显示该怪物实际技能和免疫资料；没有源或实现的神兽、支援和祝福入口保留原位置并禁用。攻略和献身位置图使用公共 `InfoModal`，其开关由页面自己的 `WindowCoordinator` 与独立作用域管理。献身效果只显示组合层提供的真实 `formationEffect`，未提供时明确显示信息不可用，不假称拥有或没有某项效果。
 
 PvE实例使用 `FormationLayout.ConfigurePve` 覆盖四位置和按钮范围，仍是竞技场同一预制、同一选择Binder；服务器槽位保持右前／下／上／左后。制作依据为用户2026-12-10录像09:45–10:15完整帧；生成、实际交互和多视口截图的通过状态以对应交付记录为准，源码实现本身不等于视觉验收通过。
+
+备战实例由页面所属的`ReadyFormationFit`在共同Binder捕捉seat原点前应用静态父矩形，不修改Common预制或动画seat偏移。四阵位的源坐标及尺寸由`DungeonUiAuthor.BuildArt`写入`DungeonUiArt.readyFloorCenters/readyFloorSize`；`readyFloorYOffset`、队列宽与顶边是同分辨率原片校准，区别于原包常量。换位、切队、保存、名册与滚动继续由共同Binder持有；窗口释放时解绑布局回调。
 
 ## 共用队伍写入合同
 

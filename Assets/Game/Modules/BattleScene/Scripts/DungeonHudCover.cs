@@ -12,6 +12,8 @@ namespace AstralOath.Client.BattleScene
     {
         readonly Group[] combat;
         readonly Group top;
+        readonly Group skills;
+        bool combatVisible=true,skillsVisible=true;
         internal DungeonHudCover(BindingMap hud)
         {
             Group Find(string name)
@@ -20,15 +22,19 @@ namespace AstralOath.Client.BattleScene
                 if(!node)throw new InvalidOperationException("Missing dungeon HUD owner: "+name);
                 return new Group(node.gameObject);
             }
-            combat=new[]{Find("Active Unit"),Find("Combat Readiness"),Find("Unit Status"),Find("Soul Gauge"),Find("Skills")};
+            combat=new[]{Find("Active Unit"),Find("Combat Readiness"),Find("Unit Status"),Find("Soul Gauge")};
+            skills=Find("Skills");
             top=Find("Top Bar");
         }
         internal void Show(bool combatVisible,bool topVisible)
         {
+            this.combatVisible=combatVisible;
             foreach(var group in combat)group.Cover(!combatVisible);
+            skills.Cover(!combatVisible||!skillsVisible);
             top.Cover(!topVisible);
         }
-        public void Dispose(){Show(true,true);}
+        internal void SetPlayerSkillsVisible(bool visible){skillsVisible=visible;skills.Cover(!combatVisible||!skillsVisible);}
+        public void Dispose(){skillsVisible=true;Show(true,true);}
 
         sealed class Group
         {

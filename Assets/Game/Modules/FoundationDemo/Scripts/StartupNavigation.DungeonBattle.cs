@@ -38,7 +38,7 @@ namespace AstralOath.Client.FoundationDemo
                     invitation.contentHash,invitation.battleContentHash,await socialBearer(ct),ct,
                     id=>{var item=artifactArt.Find(id);return(item?.template.Name,item?.combatIcon);},currentPresentation,
                     new DungeonBattleUi(stage.displayName,request=>EndDungeonForNavigation(false,request),
-                        request=>EndDungeonForNavigation(true,request),stage.id));
+                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle));
                 dungeonRequestId=dungeonRequestBody=null;
             }
             catch
@@ -91,6 +91,9 @@ namespace AstralOath.Client.FoundationDemo
                 var roster=await services.ReadHeroes(scope);
                 var byId=roster.ToDictionary(h=>h.instanceId);
                 var allies=receipt.allies.Where(h=>byId.ContainsKey(h.instanceId)).Select(h=>byId[h.instanceId]).ToArray();
+                var heroFaces=await (await pages.CharacterArt.Get()).AcquireThumbnailsAsync(allies.Select(hero=>hero.templateId),scope);
+                scope.Token.ThrowIfCancellationRequested();
+                foreach(var hero in allies)hero.face=heroFaces.Get(hero.templateId);
                 await Task.WhenAll(allies.Select(async hero=>hero.maxLevel=(await heroInventory.FetchGrowthAsync(hero.instanceId,scope.Token)).levelCap));
                 var mvpUnit=snapshot.Units.Where(u=>u.Slot.Side==BattleSide.Ally).OrderByDescending(u=>
                     u.Contribution.Damage+u.Contribution.Healing+u.Contribution.DamageTaken).FirstOrDefault();
@@ -99,7 +102,7 @@ namespace AstralOath.Client.FoundationDemo
                 var result=new DungeonRewardDto{battleId=id,outcome=receipt.outcome==(int)BattleOutcome.AllyVictory?"ally_win":"enemy_win",
                     rank=receipt.rank,accountExperience=receipt.accountExperience,energyCredit=receipt.rankUp?.energyCredit??0,
                     mvp=mvp,heroes=allies.Select(h=>new DungeonRewardHero{hero=h}).ToArray(),
-                    items=receipt.rewards.materials.Concat(receipt.rewards.equipment.Select(e=>new DungeonItemDto{id=e.templateId,quantity=1,itemLevel=e.itemLevel})).ToArray()};
+                    items=receipt.rewards.materials.Concat(receipt.rewards.equipment.Select(e=>new DungeonItemDto{id=e.instanceId,instanceId=e.instanceId,quantity=1,itemLevel=e.itemLevel})).ToArray()};
                 var profile=profileSession.Self;
                 if(profile?.rank?.available==true&&profile.rank.value==receipt.rank&&profile.rank.nextThreshold>profile.rank.currentThreshold)
                 {
@@ -114,10 +117,12 @@ namespace AstralOath.Client.FoundationDemo
                 var browser=(await pages.Inventory.Get()).Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
                 foreach(var item in result.items)
                 {
-                    var piece=receipt.rewards.equipment.FirstOrDefault(e=>e.templateId==item.id);
+                    var piece=receipt.rewards.equipment.FirstOrDefault(e=>e.instanceId==item.instanceId);
                     if(piece!=null)item.setIcon=browser.Require<Image>("set_"+piece.setId).sprite;
                 }
-                var gear=receipt.rewards.equipment.ToDictionary(e=>e.templateId);
+                if(receipt.rewards.equipment.Any(e=>!Guid.TryParseExact(e.instanceId,"N",out _)))
+                    throw new InvalidDataException("Dungeon equipment rewards require their awarded inventory identity.");
+                var gear=receipt.rewards.equipment.ToDictionary(e=>e.instanceId);
                 var materialIcon=services.RewardIcon;var materialFrame=services.RewardFrame;var materialInspect=services.InspectItem;
                 services.RewardIcon=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("icon_"+item.slot).sprite:materialIcon(key);
                 services.RewardFrame=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("grade_"+item.grade).sprite:materialFrame(key);
@@ -149,43 +154,57 @@ namespace AstralOath.Client.FoundationDemo
         {
             var page=await ReadFeature<DungeonPageDto>("/api/dungeons",null,scope.Token);
             scope.Token.ThrowIfCancellationRequested();
-            var source=view.Root.GetComponent<BindingMap>().Require<BindingMap>("terminal");
-            var actions=UnityEngine.Object.Instantiate(source,BattleOnlineLaunch.DungeonOverlayRoot,false);
-            scope.Add(()=>{if(actions)UnityEngine.Object.Destroy(actions.gameObject);});
-            actions.gameObject.SetActive(true);
             var next=page.stages.FirstOrDefault(s=>s.typeId==dungeonStage.typeId&&s.difficulty==dungeonStage.difficulty+1);
             var repeat=page.stages.First(s=>s.id==dungeonStage.id);
-            actions.Require<GameText>("leaveLabel").text=copy.Resolve("dungeon.leave");
-            actions.Require<GameText>("lobbyLabel").text=copy.Resolve("dungeon.lobby");
-            actions.Require<GameText>("repeatLabel").text=copy.Resolve("dungeon.repeat");
-            actions.Require<GameText>("nextLabel").text=copy.Resolve("dungeon.next");
-            actions.Require<GameText>("repeatCost").text=repeat.energyCost.ToString();
-            actions.Require<GameText>("nextCost").text=next?.energyCost.ToString()??"";
-            actions.Require<GameButton>("leave").Bind(scope,_=>BattleOnlineLaunch.ExitAsync());
-            actions.Require<GameButton>("lobby").Bind(scope,async _=>
+            string leaveLabel=copy.Resolve("dungeon.leave"),lobbyLabel=copy.Resolve("dungeon.lobby"),
+                repeatLabel=copy.Resolve("dungeon.repeat"),nextLabel=copy.Resolve("dungeon.next");
+            var source=view.Root.GetComponent<BindingMap>().Require<BindingMap>("terminal");
+            var composing=new BindingScope(scope.Token);
+            var detach=scope.Add(composing.Dispose);
+            try
             {
-                string old=dungeonBattleId;dungeonBattleId=null;
-                try{await BattleOnlineLaunch.ExitAsync();}
-                catch{dungeonBattleId=old;throw;}
-                scope.Dispose();if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
-                await ShowHome();
-            });
-            actions.Require<GameButton>("repeat").interactable=page.energy>=repeat.energyCost&&DungeonSelection.CanEnter(repeat,page.rank);
-            actions.Require<GameButton>("next").interactable=next!=null&&page.energy>=next.energyCost&&DungeonSelection.CanEnter(next,page.rank);
-            bool leaving=false;
-            async Task Again(DungeonStageDto stage)
-            {
-                if(leaving)return;leaving=true;
-                var formation=(string[])dungeonHeroes.Clone();
-                // Returning is suppressed only for a new accepted launch after the old scene has fully unloaded.
-                string old=dungeonBattleId;dungeonBattleId=null;
-                try{await BattleOnlineLaunch.ExitAsync();}
-                catch{dungeonBattleId=old;leaving=false;throw;}
-                scope.Dispose();if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
-                await StartDungeon(stage,formation,token);
+                var actions=UnityEngine.Object.Instantiate(source,BattleOnlineLaunch.DungeonOverlayRoot,false);
+                actions.gameObject.SetActive(false);
+                composing.Add(()=>{if(actions){actions.gameObject.SetActive(false);UnityEngine.Object.Destroy(actions.gameObject);}});
+                actions.Require<GameText>("leaveLabel").text=leaveLabel;
+                actions.Require<GameText>("lobbyLabel").text=lobbyLabel;
+                actions.Require<GameText>("repeatLabel").text=repeatLabel;
+                actions.Require<GameText>("nextLabel").text=nextLabel;
+                string balance=page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                actions.Require<GameText>("repeatCost").text=repeat.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+balance;
+                actions.Require<GameText>("nextCost").text=next==null?"":next.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+balance;
+                actions.Require<GameButton>("leave").Bind(composing,_=>BattleOnlineLaunch.ExitAsync());
+                actions.Require<GameButton>("lobby").Bind(composing,async _=>
+                {
+                    string old=dungeonBattleId;dungeonBattleId=null;
+                    try{await BattleOnlineLaunch.ExitAsync();}
+                    catch{dungeonBattleId=old;throw;}
+                    scope.Dispose();if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
+                    await ShowHome();
+                });
+                actions.Require<GameButton>("repeat").interactable=page.energy>=repeat.energyCost&&DungeonSelection.CanEnter(repeat,page.rank);
+                actions.Require<GameButton>("next").interactable=next!=null&&page.energy>=next.energyCost&&DungeonSelection.CanEnter(next,page.rank);
+                bool leaving=false;
+                async Task Again(DungeonStageDto stage)
+                {
+                    if(leaving)return;leaving=true;
+                    var formation=(string[])dungeonHeroes.Clone();
+                    // Returning is suppressed only for a new accepted launch after the old scene has fully unloaded.
+                    string old=dungeonBattleId;dungeonBattleId=null;
+                    try{await BattleOnlineLaunch.ExitAsync();}
+                    catch{dungeonBattleId=old;leaving=false;throw;}
+                    scope.Dispose();if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
+                    await StartDungeon(stage,formation,token);
+                }
+                actions.Require<GameButton>("repeat").Bind(composing,_=>Again(repeat));
+                actions.Require<GameButton>("next").Bind(composing,_=>Again(next));
+                composing.Token.ThrowIfCancellationRequested();
+                actions.gameObject.SetActive(true);
             }
-            actions.Require<GameButton>("repeat").Bind(scope,_=>Again(repeat));
-            actions.Require<GameButton>("next").Bind(scope,_=>Again(next));
+            catch
+            {
+                detach();composing.Dispose();throw;
+            }
         }
 
         private async Task OpenDungeonInventory(BindingScope owner)
@@ -219,9 +238,11 @@ namespace AstralOath.Client.FoundationDemo
         private async Task InspectDungeonEquipment(DungeonEquipRow item,RectTransform anchor,BindingScope owner,BindingMap browser,ILocaleService copy)
         {
             var source=await assets.LoadAsync<GameObject>("common/item-tooltip",owner);owner.Token.ThrowIfCancellationRequested();
-            windows.ShowOverlay("dungeon-gear",scope=>
+            string key="dungeon-gear"+Guid.NewGuid().ToString("N");
+            windows.ShowOverlay(key,scope=>
             {
-                var root=UnityEngine.Object.Instantiate(source,BattleOnlineLaunch.DungeonOverlayRoot,false);scope.Add(()=>UnityEngine.Object.Destroy(root));
+                var root=UnityEngine.Object.Instantiate(source,BattleOnlineLaunch.DungeonOverlayRoot,false);root.SetActive(false);
+                scope.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
                 var map=root.GetComponent<BindingMap>();
                 string Stat(DungeonStat stat)
                 {
@@ -233,7 +254,10 @@ namespace AstralOath.Client.FoundationDemo
                 ItemTooltipBinder.Show(map,anchor,string.Format(copy.Resolve("dungeon.level"),item.itemLevel),name,Stat(item.mainStat)+"\n\n"+string.Join("\n",item.substats.Select(Stat)),500,null,true);
                 map.Require<Image>("tooltipIcon").sprite=browser.Require<Image>("icon_"+item.slot).sprite;
                 map.Require<GameButton>("tooltipClose").KeepBrightnessOnPress=true;
-                map.Require<GameButton>("tooltipClose").BindBack(scope,()=>{windows.CloseOverlay("dungeon-gear");return Task.CompletedTask;});
+                map.Require<GameButton>("tooltipClose").BindBack(scope,()=>{windows.CloseOverlay(key);return Task.CompletedTask;});
+                scope.Add(owner.Add(()=>windows.CloseOverlay(key)));
+                owner.Token.ThrowIfCancellationRequested();
+                root.SetActive(true);
             });
         }
 
@@ -245,7 +269,7 @@ namespace AstralOath.Client.FoundationDemo
         [Serializable,Preserve] private sealed class DungeonAllyRow{public string instanceId;public int slot;}
         [Serializable,Preserve] private sealed class DungeonLootRow{public DungeonItemDto[] materials;public DungeonEquipRow[] equipment;}
         [Serializable,Preserve] private sealed class DungeonEquipRow
-        {public string templateId,slot,grade,setId;public int itemLevel;public DungeonStat mainStat;public DungeonStat[] substats;}
+        {public string instanceId,templateId,slot,grade,setId;public int itemLevel;public DungeonStat mainStat;public DungeonStat[] substats;}
         [Serializable,Preserve] private sealed class DungeonStat{public string kind;public int value;}
     }
 }

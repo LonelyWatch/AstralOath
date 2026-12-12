@@ -2,7 +2,13 @@
 
 ## 副本在线入口
 
+技能栏的亮度由技能可用性和冷却遮罩管理，输入锁、暂停以及被动的不可施放属性不再叠加通用按钮的禁用乘色。所有技能按钮在表现作用域内设置 `GameButton.KeepBrightnessWhenDisabled`，关闭时恢复原值；被动仍不可施放且保留长按介绍，无冷却时维持原图亮度，冷却结束移除对应遮罩。
+
 `BattleOnlineLaunch.LoadDungeonAsync` 沿用现有资源准备、场景装载、取消和卸载所有权，接受 endpoint、邀请的 roomId/battleId/contentHash/battleContentHash、现有登录 Bearer 与取消令牌。副本独立使用 `OnlineBattleMode.Dungeon`；该值尾追加，已有模式数值保留。读战斗与命令分别走 `/api/dungeons/battles/{id}` 和 `/commands`，角色操作仍由服务端判定。
+
+副本入口由`BattleEntryTransition`使用短黑屏淡入淡出，不构造竞技场门或其音效，不用额外最低等待遮盖加载。实际场景、开场快照和模型准备完才淡入；首波调用同一`DungeonWaveTransition.BeginArrival`播放原跑步，完成后开放输入。入场临时隐藏敌方渲染但不关闭已预热骨骼对象，取消／重置／退出恢复原渲染状态。波次跑步沿`WaveStarted`事件队列执行，不用动画回调结算或扣费。
+
+终局在最后击杀及CLEAR播放完成后才覆盖战斗HUD。结果页关闭后继续隐藏Active Unit、HP、技能和CR，恢复战场TopBar供离开／再次挑战使用，不能只跟随输入锁将旧HP大头像重新显示。灵魂槽右端的空神兽圆框复用录像对应`inbattle_hud.csb`的既有`HeroSFrameAlly.png`四段粗金框；`BattleSceneBuilder.InstallSoulFrame()`仅增量更新既有HUD预制，不整写场景，不创建未实现的神兽点击功能。
 
 副本快照必须是 PvE，怪物由选定的 `BattleMonsterCatalog` 逐字段校验定义、元素、形态和技能，数值以权威快照为准。只有英雄进入角色资源包；原怪物使用 `BattleMonsterAssets` 的独立模型／技能闭包，包含预热后的后续波和召唤目标，不冒用英雄包或皮肤。原 Slime 及其四元素限制只保留预览和旧录制；注册的 Light 怪物按自己的来源正常读取。副本保留独立背景和 HUD，不借用模拟战双方玩家栏、狂热、倒计时、竞技场到场标题或竞技场结算。最后一段事件呈现完成后才通知所属导航读取只读奖励收据。
 
@@ -15,7 +21,7 @@
 云回放的关卡身份从现有详情顶层 `configuration.stage.id/displayName` 读取；它来自开场冻结配置，不按当前列表标题或当前表回推。回放不暴露放弃、重开等写操作。
 
 
-重新提取副本UI声音时先构建当前 `Tools/BattleScene/AudioProbe`，再给 `ImportDungeonAudio.py` 显式传入 `--probe <该次输出的AudioProbe.dll>`、`--dotnet <选定SDK的dotnet.exe>` 和外部只读来源根；不自动复用旧任务目录中的过期探针。重新生成同源PCM使用 `--check` 核对声音与来源收据，三个事件各调用一次，录屏重叠声轨不作为声音作者入口。
+重新提取副本UI声音时先构建当前 `Tools/BattleScene/AudioProbe`，再给 `ImportDungeonAudio.py` 显式传入 `--probe <该次输出的AudioProbe.dll>`、`--dotnet <选定SDK的dotnet.exe>` 和外部只读来源根；不自动复用旧任务目录中的过期探针。重新生成同源PCM使用 `--check` 核对声音与来源收据；`--clip EntryEncounter` 增量导入普通 BATTLE 横幅的原 `effect/ui_encounter_baner`，不覆盖旧三项PCM／meta／历史探针来源，由 `DungeonWaveAuthor.InstallEntryArt` 绑定 `DungeonWaveArt.entryEncounterSound`。Warning、Boss、CLEAR和普通横幅各自按对应表现阶段单次调用，录屏重叠声轨不作为声音作者入口。PCM重生成通过不等同于场景播放次数或人工试听通过。
 
 ## 连续波次与成员显示
 
@@ -261,7 +267,7 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 - 每个源 HIT 重播通用受击，包括完全被护盾吸收的命中。源 NODE_ANI 优先，终结命中交给击倒；受击音仍沿用原有首段触发规则。
 - 角色表现 View 统一拥有血条、等级、Buff、个人资源条和护盾。头顶组沿骨骼 `top` 投影到共享 HUD Canvas，护盾光效挂在角色身体 Mesh 下；两者读取同一身体显隐条件。共用 Canvas 让文字和图标保持正向并使用统一排序。
-- 普通单位使用原版无资源槽底板。角色快照含专注或斗志时显示原版黄条或红条，行动值在左侧行动条维护。席可头像按原图等比缩放并固定左下角。
+- 战斗中无个人资源的单位使用原版无资源槽底板。角色快照含真实专注或斗志类型且最大值大于0时，头顶HP下显示对应黄条或红条，左下当前行动者也按相同条件显示；配队不显示个人资源。行动值在左侧行动条维护，席可头像按原图等比缩放并固定左下角。
 - Spine 2.1 兼容桥根据当前与入场姿态的可见附件识别互斥的同级视角分支。跨分支按源关键帧切换，兼容姿态继续混合。测试与发布边界见[本轮交付](../../../../Docs/Delivery/BattleUnitFeedback.md)。
 
 ## 血条跟随、损血与死亡（2026-11-13）
@@ -525,6 +531,14 @@ MOVE32、CAM32、CFX32 在同一有界源上下文使用共同起点解释路径
 首领技能按原可见排布先显示被动，再显示主动技能；长按仍按真实技能槽查询同一怪物详情。充能格使用原 `_game_hud_bar_charge_*` 图片，数值读取冻结技能冷却配置和当前权威 cooldown，不伪造参考录像初入场的 1/3 充能。原版初始充能的运行规则尚未由源表确认，不能据这个 UI 假定本项目已经恢复该机制。新 UI 小图独占 `Res/DungeonWaves/Hud`，由同用途 V2 图集收集；骨骼页和整幅背景继续各司其用。
 
 `DungeonWaveTransition` 只播放一份原完整 Boss 时间线，其中 Warning→Boss 的边界由正式作者从原 attachment 时间提取到 WaveArt；声音按该边界各播放一次，不在完整时间线之前再追加 standalone Warning。CLEAR 使用独立原 start/loop，其上半屏位置与缩放集中在 WaveArt，最终仍以同相位完整原生图核对。
+
+普通副本入场使用`BattleEntryTransition`短黑幕，竞技场继续使用其原门演出。资源与场景就绪后，`DungeonWaveTransition`依次播放待机、原地跑步、原`uieff_encounter_banner`，完成后开放操作；敌人用renderer隐藏保留已预热骨骼。阶段时长是原片可见2倍状态下的项目校准，集中在`DungeonWaveArt`，不伪称原引擎常量，也不添加固定加载等待。分层舞台随跑步位移；当前六幅替代单图的runDistance为0，不能称已还原滚动。
+
+四头像是各英雄真实自动技能开关，关闭后自动策略选择其S1，仍向服务端提交普通指令。`DungeonPlaybackSpeed`只调整动作／角色／特效的表现delta，1×／2×四种按钮图片由WaveArt显式持有；不依赖场景战斗图标索引间接包含，也不改全局Time.timeScale、UI／网络／过场时钟或音频pitch。只读回放沿原回放时钟，不能绑定实时自动指令。
+
+HUD窄作者`InstallSoulFrame`、`InstallDungeonIntro`、`InstallHudDetails`只刷新既有BattleHud及所属美术配置，不重生Scene。右端圆框按录像对应`inbattle_hud.csb`的粗暗金分段素材、尺寸及局部偏移设置；灵魂槽背景独立按相应源节点核对，隐藏源中不存在的容量字样。自动箭头上的A用同源字库静态字形。普通BATTLE、Warning、Boss及CLEAR分别由单一阶段所有者发起声音，不能把录屏的重复音轨实现为重复事件。
+
+个人资源的权威量、最大值和类型来自共享快照，View单独持有`PresentedResource`，只在对应ResourceChanged的反馈时点更新。最终显示合同为：配队一律不显示个人资源；战斗头顶HP下和左下当前行动者均仅在该单位实际具有专注／斗志类型且最大值大于0时显示，无个人资源的单位在任何位置都不保留空资源槽。当前量为0仍是有资源类型的空量状态，左下保留0／最大值；专注使用原CP黄条及按容量分隔，斗志使用原BP红条。左下随实际当前行动者切换，只读该View已呈现的量，其他单位事件不能串改当前条，也不能提前读取尚未呈现的最终快照。数字复用activeHp字体和材质，关闭时随所属Simulation释放并清空显示。原图及几何已确认／未确认范围见[流程记录](../../../../Docs/Delivery/DungeonFlowReview.md)，不把恢复头顶显示冒称为已找回未知原运行时实现。
 
 `DungeonHudCover` 在暂停时遮盖既有战斗父组和顶栏，换波／CLEAR保留顶栏。遮盖只改变scene-owned CanvasGroup及其世界Mesh显示，避免停用GameButton节点丢失当前绑定；关闭演出恢复状态，组件随Scene而非每次Simulation销毁。回放的普通暂停／逐步查看不视为实时副本菜单遮盖。原SourceConfirmation保持嵌套GUID，标题／详情分别走 `battle.dungeon.pause.confirm_*`、`abandon_detail/restart_detail` 配置key；不在Binder替换转义文本。
 

@@ -29,7 +29,7 @@ namespace AstralOath.Client.Tests
             double sceneMs = watch.Elapsed.TotalMilliseconds;
             yield return null; yield return null;
             var host = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>()).Single();
-            var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single();
+            var map = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BindingMap>()).Single(candidate => candidate.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleHud"));
             var catalogAsset = (TextAsset)typeof(BattleHudPreview).GetField("battleCatalog", Flags).GetValue(host);
             var skills = JsonUtility.FromJson<BattleCatalogData>(catalogAsset.text).skills.ToDictionary(row => row.id);
             var simulation = typeof(BattleHudPreview).GetField("simulation", Flags).GetValue(host);

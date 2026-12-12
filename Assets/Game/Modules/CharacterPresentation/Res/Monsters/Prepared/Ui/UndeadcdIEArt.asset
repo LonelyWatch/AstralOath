@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ef43ff73e39c7f6c4e9af8d20135e1, type: 3}
+  m_Name: UndeadcdIEArt
+  m_EditorClassIdentifier: 
+  id: undeadcd_i_e
+  nameKey: chrn_undeadcd_i_e
+  skin: ice
+  modelSource: model/undead_candle.scsp
+  portraitSource: model/undead_candle.scsp
+  role: mage
+  zodiac: twins
+  introKey: m0282_2line
+  storyKey: m0282_de_story
+  sourceGrade: 1
+  model: {fileID: 0}
+  portrait: {fileID: 0}
+  face: {fileID: 21300000, guid: 5849c9d2e6905a9b846c16d0f6ee6a7e, type: 3}
+  displayScale: 1.15
+  skills:
+  - id: ms_undead_c_i_1
+    nameKey: ms_undead_c_i_1_sknm
+    descriptionKey: ms_undead_c_i_1_de
+    effectEvent: 
+    effectBank: 
+    slot: 1
+    cooldownTurns: 0
+    passive: 0
+    relatedStatusIds:
+    - 208
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: d34e027842ca55719ac7d29af6ee5f45, type: 3}
+  - id: ms_undead_c_i_2
+    nameKey: ms_undead_c_i_2_sknm
+    descriptionKey: ms_undead_c_i_2_de
+    effectEvent: 
+    effectBank: 
+    slot: 2
+    cooldownTurns: 3
+    passive: 0
+    relatedStatusIds:
+    - 202
+    graph: {fileID: 0}
+    icon: {fileID: 21300000, guid: 26ad3ab99bad58b4850f9479e9068041, type: 3}
+  animationSounds: []
+  immunities: []
+  relatedStatuses:
+  - sourceId: 208
+    nameKey: monster.status.208.name
+    descriptionKey: monster.status.208.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: bacfcec134c45239beea41bde4af676c, type: 3}
+  - sourceId: 202
+    nameKey: monster.status.202.name
+    descriptionKey: monster.status.202.description
+    debuff: 1
+    icon: {fileID: 21300000, guid: 409cbefbc9155fe5838fd0de0c89c564, type: 3}
+  idleAnimations: []
+  idleEffects: []
