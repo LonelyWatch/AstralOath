@@ -21,6 +21,60 @@ namespace AstralOath.Client.Tests
     public sealed class RosterLayerTests
     {
         GameObject host,ownedEvents;BindingScope scope;BindingMap page,formation,panel;EventSystem events;
+        [UnityTest] public IEnumerator RosterCanOpenAndCloseTwiceThroughItsVisibleButton()
+        {
+            var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+            var toggle=page.Require<GameButton>("rosterToggle");
+            var info=page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>();
+            yield return null;
+            for(int i=0;i<4;i++)
+            {
+                Canvas.ForceUpdateCanvases();
+                var pointer=new PointerEventData(events){position=RectTransformUtility.WorldToScreenPoint(null,toggle.transform.position)};
+                var hits=new List<RaycastResult>();events.RaycastAll(pointer,hits);
+                Assert.That(hits,Is.Not.Empty);
+                var target=ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits[0].gameObject);
+                Assert.That(target,Is.EqualTo(toggle.gameObject));
+                ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerClickHandler);
+                yield return null;
+                Assert.That(info.alpha,Is.EqualTo(i%2));
+                Assert.That(info.blocksRaycasts,Is.EqualTo(i%2==1));
+                Assert.That(toggle.IsInteractable(),Is.True,"Roster must still be usable after click "+(i+1));
+            }
+        }
+        [UnityTest] public IEnumerator RosterHeaderControlsHaveSeparateHitAreas()
+        {
+            var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+            page.Require<GameButton>("rosterToggle").onClick.Invoke();yield return null;Canvas.ForceUpdateCanvases();
+            Rect Bounds(GameButton button)
+            {
+                var points=new Vector3[4];((RectTransform)button.transform).GetWorldCorners(points);
+                return Rect.MinMaxRect(points[0].x,points[0].y,points[2].x,points[2].y);
+            }
+            var toggle=Bounds(page.Require<GameButton>("rosterToggle"));
+            var sort=Bounds(formation.Require<GameButton>("sort"));var search=Bounds(formation.Require<GameButton>("search"));
+            Assert.That(toggle.Overlaps(search)||toggle.Overlaps(sort)||sort.Overlaps(search),Is.False);
+        }
+        [UnityTest] public IEnumerator RosterViewportEndsBeforeStartButton()
+        {
+            var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+            page.Require<GameButton>("rosterToggle").onClick.Invoke();yield return null;Canvas.ForceUpdateCanvases();
+            var list=new Vector3[4];var start=new Vector3[4];
+            ((RectTransform)formation.Require<ScrollRect>("list").transform).GetWorldCorners(list);
+            ((RectTransform)formation.Require<GameButton>("confirm").transform).GetWorldCorners(start);
+            Assert.That(list[0].y,Is.GreaterThan(start[1].y));
+        }
+        [UnityTest] public IEnumerator FiveDigitEnergyRemainsReadableInStartButton()
+        {
+            var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+            yield return null;Canvas.ForceUpdateCanvases();
+            var cost=formation.Require<GameText>("flagCost");cost.ForceMeshUpdate();
+            Assert.That(cost.text,Is.EqualTo("4/10000"));
+            Assert.That(cost.isTextTruncated||cost.isTextOverflowing,Is.False);
+            Assert.That(cost.textInfo.lineCount,Is.EqualTo(1));
+        }
         [UnityTest] public IEnumerator SharedFilterDrawsAboveLaterPageArtworkWithoutLeavingItsOwner()
         {
             var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
@@ -53,6 +107,7 @@ namespace AstralOath.Client.Tests
         }
         async Task Open()
         {
+            if(Debug.isDebugBuild)LogAssert.Expect(LogType.Log,new System.Text.RegularExpressions.Regex(@"^ASTRAL_DUNGEON_READY dataMs=\d+ artMs=\d+ bindingMs=\d+ totalMs=\d+$"));
             events=EventSystem.current;if(!events){ownedEvents=new GameObject("RosterEvents",typeof(EventSystem));events=ownedEvents.GetComponent<EventSystem>();}
             host=new GameObject("RosterLayerFixture",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));host.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=host.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
@@ -60,7 +115,7 @@ namespace AstralOath.Client.Tests
             var stage=new DungeonStageDto{id="fixture",typeId="gold",displayName="Fixture",energyCost=4,unlocked=true,battleAvailable=true,unlockRank=1};
             var squads=new DungeonSquadsDto{selectedSquad=1,squads=new[]{new DungeonSquadDto{number=1,name="Team1",heroInstanceIds=new[]{"a","","",""}}}};
             var art=Assets.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");Assert.That(art,Is.Not.Null);
-            var services=new DungeonUiServices{Art=Assets.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset"),ReadPage=_=>Task.FromResult(new DungeonPageDto{rank=10,energy=100,stages=new[]{stage}}),
+            var services=new DungeonUiServices{Art=Assets.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset"),ReadPage=_=>Task.FromResult(new DungeonPageDto{rank=10,energy=10000,stages=new[]{stage}}),
                 ReadHeroes=_=>Task.FromResult(new[]{new DungeonHeroDto{instanceId="a",templateId="c1001",name="A",level=1,stars=3}}),ReadSquads=_=>Task.FromResult(squads),SelectSquad=(_,__)=>Task.FromResult(squads),SaveSquad=(_,__)=>Task.FromResult(squads),
                 BindFormationFilter=(map,windows,owner,changed)=>FormationPresenter.BindFilter(map,art,new Locale(),windows,owner,changed),
                 CreateFormationRendering=(_,__,___)=>Task.FromResult(new FormationRendering{ShowTeam=_=>{}}),Start=(_,__,___)=>Task.CompletedTask};

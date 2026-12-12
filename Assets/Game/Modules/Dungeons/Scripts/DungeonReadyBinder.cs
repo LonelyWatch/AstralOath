@@ -34,7 +34,6 @@ namespace AstralOath.Client.Dungeons
             var status=view.Get<GameText>("status");
             var map=view.Get<BindingMap>("formation");map.gameObject.SetActive(false);
             var toggle=view.Get<GameButton>("rosterToggle");toggle.interactable=false;
-            toggle.Bind(scope,_=>{rosterVisible=!rosterVisible;Panels();return Task.CompletedTask;});
             view.Get<GameButton>("back").BindBack(scope,Back);
             var loaded=await DungeonUiBits.Request(scope,status,locale,async ct=>
             {
@@ -57,7 +56,10 @@ namespace AstralOath.Client.Dungeons
             double artReady=Time.realtimeSinceStartupAsDouble;
             map.gameObject.SetActive(true);
             ReadyFormationFit.Bind(map,services.Art,scope);
-            map.Require<GameText>("startLabel").text=locale.Resolve("dungeon.start");map.Require<GameText>("flagCost").text=stage.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+loaded.Page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            map.Require<GameText>("startLabel").text=locale.Resolve("dungeon.start");
+            var cost=map.Require<GameText>("flagCost");
+            cost.fontSizeMax=cost.fontSize;cost.fontSizeMin=Mathf.Min(16f,cost.fontSizeMax);cost.enableAutoSizing=true;
+            cost.text=stage.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+loaded.Page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
             var controller=formation=new TeamFormationBinder(new TeamFormation(map),new TeamFormationOptions
             {
                 Copy=new FormationCopy{defaultSquad=locale.Resolve("tower.default_squad"),duplicateHero=locale.Resolve("dungeon.duplicate"),
@@ -77,7 +79,10 @@ namespace AstralOath.Client.Dungeons
             await controller.OpenAsync(scope,records,FormationRows(loaded.Squads));
             PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);PaintRewards(stage,scope);
             var guide=view.Get<GameButton>("bossGuide");guide.interactable=loaded.Enemies?.Length>0;guide.Bind(scope,_=>{ShowBossGuide(stage,loaded.Enemies);return Task.CompletedTask;});
-            toggle.interactable=true;status.text="";rosterVisible=false;Panels();
+            // GameButton restores the availability observed at Bind after each click.
+            toggle.interactable=true;
+            toggle.Bind(scope,_=>{rosterVisible=!rosterVisible;Panels();return Task.CompletedTask;});
+            status.text="";rosterVisible=false;Panels();
             if(Debug.isDebugBuild)
             {
                 static string Ms(double value)=>(value*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture);
@@ -89,6 +94,10 @@ namespace AstralOath.Client.Dungeons
         void Panels()
         {
             DungeonUiBits.Visible(view.Get<GameObject>("infoPanel"),!rosterVisible);
+            // The details panel and the common roster have different header controls.
+            // Keep the collapse button in its own space to the left of the sort button.
+            var toggle=(RectTransform)view.Get<GameButton>("rosterToggle").transform;
+            toggle.anchoredPosition=new Vector2(rosterVisible?445:895,405);
             view.Get<GameText>("toggleLabel").text=locale.Resolve(rosterVisible?"dungeon.hideRoster":"dungeon.showRoster");
             formation?.SetRosterVisible(rosterVisible);
         }

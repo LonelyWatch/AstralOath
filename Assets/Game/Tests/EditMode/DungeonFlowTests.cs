@@ -134,7 +134,13 @@ namespace AstralOath.Client.Tests
             services.SaveSquad=(row,_)=>{saves++;return Task.FromResult(Squads(row.heroInstanceIds));};
             await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
             var shared=map.Require<BindingMap>("formation");
-            for(int i=0;i<3;i++)map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            for(int i=0;i<3;i++)
+            {
+                var toggle=map.Require<GameButton>("rosterToggle");
+                toggle.onClick.Invoke();
+                Assert.That(toggle.IsInteractable(),Is.True);
+                Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().alpha,Is.EqualTo(i%2));
+            }
             Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().alpha,Is.Zero);Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
             Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();
             Assert.That(saves,Is.EqualTo(1));Assert.That(displayedSlots,Is.EqualTo(new[]{"b","","",""}));
@@ -153,6 +159,7 @@ namespace AstralOath.Client.Tests
             } };
             services.ReadSquads = _ => Task.FromResult(saved);
             services.SelectSquad = (number, _) => { saved.selectedSquad = number; return Task.FromResult(saved); };
+            if(Debug.isDebugBuild)LogAssert.Expect(LogType.Log,new System.Text.RegularExpressions.Regex(@"^ASTRAL_DUNGEON_READY dataMs=\d+ artMs=\d+ bindingMs=\d+ totalMs=\d+$"));
             await new DungeonReadyBinder(new DungeonReady(map), new Locale(), services, () => Task.CompletedTask).OpenAsync(scope, Stage);
             var shared=map.Require<BindingMap>("formation");var rows=shared.Require<ScrollRect>("squads").content;
             rows.GetChild(1).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();await Task.Delay(10);

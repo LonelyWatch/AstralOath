@@ -167,6 +167,11 @@ namespace AstralOath.Client.FoundationDemo
                     formation.Require<RawImage>("allyModel" + i).isActiveAndEnabled && !formation.Require<Image>("allyFace" + i).enabled), 60);
                 proof["readyModelSurfaces"] = 4;
                 proof["readyModelsMs"] = (Time.realtimeSinceStartupAsDouble - readyStart) * 1000;
+                var cost = formation.Require<GameText>("flagCost");
+                cost.ForceMeshUpdate();
+                if (cost.isTextTruncated || cost.isTextOverflowing || cost.textInfo.lineCount != 1)
+                    throw new InvalidOperationException("The stage energy price is clipped.");
+                proof["readyEnergy"] = cost.text;
                 await Shot("Ready");
 
                 Step = "Roster";
@@ -174,8 +179,10 @@ namespace AstralOath.Client.FoundationDemo
                 await Click(toggle);
                 await Until(() => !Visible(ready.Require<GameObject>("infoPanel")));
                 await Shot("Roster");
+                Step = "CollapseRoster";
                 await Click(toggle);
                 await Until(() => Visible(ready.Require<GameObject>("infoPanel")));
+                await Shot("RosterClosed");
 
                 Step = "Formation";
                 await Click(formation.Require<GameButton>("formationEffects"));
@@ -527,7 +534,8 @@ namespace AstralOath.Client.FoundationDemo
                 if (!target || !Visible(target) || EventSystem.current == null) return false;
                 Canvas.ForceUpdateCanvases();
                 var rect = (RectTransform)target.transform; var canvas = target.GetComponentInParent<Canvas>();
-                var camera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                var root = canvas ? canvas.rootCanvas : null;
+                var camera = root && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
                 var candidate = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left,
                     pointerId = -1, pointerPress = target, pointerEnter = target, eligibleForClick = true };
                 foreach (var sample in Samples)

@@ -36,6 +36,9 @@ namespace AstralOath.Client.Dungeons
             var root = (RectTransform)formation.transform;
             var scroll = (RectTransform)formation.Require<ScrollRect>("squads").transform;
             var navigation = (RectTransform)scroll.parent;
+            var sort = (RectTransform)formation.Require<GameButton>("sort").transform;
+            var search = (RectTransform)formation.Require<GameButton>("search").transform;
+            var roster = (RectTransform)formation.Require<ScrollRect>("list").transform;
             Vector2 floorSize = art.readyFloorSize;
             float top = art.readySquadTop, width = art.readySquadWidth;
             void Set(RectTransform rect, Vector2 min, Vector2 max, Vector2 size, Vector2 position)
@@ -52,6 +55,13 @@ namespace AstralOath.Client.Dungeons
                 painting = true;
                 try
                 {
+                    // The dungeon's 1920 x 1080 design surface scales as one unit.
+                    // Reserve the first column for the roster toggle, outside both hit areas.
+                    Set(sort, Vector2.up, Vector2.up, new Vector2(220, 60), new Vector2(237, -42));
+                    Set(search, Vector2.one, Vector2.one, new Vector2(184, 60), new Vector2(-108, -42));
+                    const float header = 82, footer = 160;
+                    Set(roster, Vector2.zero, Vector2.one, new Vector2(0, -header - footer),
+                        new Vector2(0, footer - (header + footer) * roster.pivot.y));
                     for (int i = 0; i < 4; i++)
                     {
                         Set(pads[i], Vector2.one * .5f, Vector2.one * .5f, floorSize, centers[i]);

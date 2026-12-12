@@ -67,3 +67,5 @@ PvE准备页保留本项目的真实“添加队伍”操作，与参考录像�
 首次打开已选类型及从目录进入类别时，Binder只将视口外的选中卡最小滚入可见范围。数据回包与右侧换卡不重设滚动位置。横卡、选中框和共同暗罩的来源及SHA集中在 `SourceManifest.json`，由同一作者校验导入；V2图集沿用用途独占的Cards文件夹，新增卡自动收集。
 
 `CommonFormation`保留共用队伍预制及图集的原公开地址；`FormationCtrl`用`UiAtlasPackRule`和无扩展名的原路径固定bundle。自动`UiAtlasDependencies`验证该唯一显式owner后仅补同包成员，不再重复收集图集。`DungeonCollect.Synchronize`幂等创建／校正此条，保留`common/formation-controls`稳定地址；错误或重复owner明确拒绝。
+
+备战页名册在数据可用后启用并绑定，确保每次点击后均可切回敌情。展开时 `DungeonReadyBinder` 将收起入口放在排序控件左侧，`ReadyFormationFit` 为筛选、搜索和底部开战区划出独立空间。开战按钮按可用宽度调整体力数字字号，显示完整的消耗量和当前余额。
