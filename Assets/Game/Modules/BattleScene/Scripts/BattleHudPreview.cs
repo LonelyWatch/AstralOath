@@ -125,8 +125,35 @@ namespace AstralOath.Client.BattleScene
         private GameText stageTitle;
         private BattleOnlineTransitionAssets.Copy onlineCopy;
         private readonly SemaphoreSlim modelWorkers = new SemaphoreSlim(2);
-        private readonly Dictionary<string, Task<BattlePreviewActor.SharedSource>> preparedModels =
-            new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
+        private sealed class ModelWork : IDisposable
+        {
+            internal readonly string Hero;
+            internal readonly BattlePreviewActor.SourceKey Key;
+            internal readonly Task<BattlePreviewActor.SharedSource> Task;
+            private readonly CancellationTokenSource lifetime;
+
+            internal ModelWork(BattleHudPreview host, string hero, BattlePreviewActor.SourceKey key,
+                BattleSkillPresentationAsset model, string skin, string label, CancellationToken token)
+            {
+                Hero = hero;
+                Key = key;
+                lifetime = CancellationTokenSource.CreateLinkedTokenSource(token, host.RequireRoster().Token);
+                Task = BattlePreviewActor.WarmModelAsync(host.gameObject.scene, model, skin, label, host.modelWorkers, lifetime.Token);
+            }
+
+            internal bool Matches(BattlePreviewActor.SourceKey key) =>
+                Key.Equals(key) && !lifetime.IsCancellationRequested && !Task.IsCanceled && !Task.IsFaulted;
+
+            public void Dispose()
+            {
+                if (!Task.IsCompleted) lifetime.Cancel();
+                lifetime.Dispose();
+            }
+        }
+        private readonly Dictionary<string, ModelWork> preparedModels = new Dictionary<string, ModelWork>(StringComparer.Ordinal);
+        private CancellationTokenSource loadingPack;
+        private string loadingHero;
+        private bool selectingRoster;
         private readonly Dictionary<string,BattlePreviewActor.SharedSource> monsterModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
         private string[] inspectedMonsters;
         private readonly Dictionary<string,Task<BattlePreviewActor.SharedSource>> warmingMonsters=new Dictionary<string,Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
@@ -183,11 +210,17 @@ namespace AstralOath.Client.BattleScene
             catch (Exception error) { previewFailed = true; Debug.LogException(error, this); }
         }
 
+        private BattleVoice.DungeonWarmup dungeonAudio;
+        internal Task WarmDungeonAudioAsync(string[] ids, CancellationToken token) =>
+            dungeonAudio.WarmAsync(gameObject.scene, audioCatalog, audioBanks, impactBank, ids, token);
+
         public void BindRosterAssets(IAssetService assets, BindingScope lifetime)
         {
             if (rosterAssets != null) throw new InvalidOperationException("Battle roster provider is already bound.");
             rosterAssets = new BattleRosterAssets(assets, rosterIndex, lifetime);
             rosterProvider = assets;
+            dungeonAudio = new BattleVoice.DungeonWarmup();
+            lifetime.Add(dungeonAudio.Dispose);
         }
 
 #if UNITY_EDITOR
@@ -272,8 +305,52 @@ namespace AstralOath.Client.BattleScene
             catalog.messages=messages.Select(row=>new BattleCatalogData.MessageRow{key=row.Key,zhCn=row.Value}).ToArray();
         }
 
-        internal Task WarmOnlineModelsAsync(IEnumerable<string> heroIds, CancellationToken token) =>
-            RequireRoster().PrepareAsync(heroIds, token);
+        // Stop a superseded formation before SelectAsync can release its packs. Only the
+        // in-flight pack (if still selected) may finish loading under the roster lock.
+        private void RetainModels(string[] ids)
+        {
+            var loading = loadingPack;
+            loadingPack = null;
+            if (loading != null && !ids.Contains(loadingHero)) loading.Cancel();
+            foreach (var pair in preparedModels.Where(pair => !ids.Contains(pair.Value.Hero)).ToArray())
+            {
+                preparedModels.Remove(pair.Key);
+                pair.Value.Dispose();
+            }
+        }
+
+        internal async Task WarmOnlineModelsAsync(IEnumerable<string> heroIds, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (selectingRoster) return;
+            var roster = RequireRoster();
+            var ids = heroIds.Distinct(StringComparer.Ordinal).ToArray();
+            RetainModels(ids);
+            using var loading = CancellationTokenSource.CreateLinkedTokenSource(token, roster.Token);
+            loadingPack = loading;
+            var jobs = new List<Task>();
+            try
+            {
+                foreach (string id in ids)
+                {
+                    loadingHero = id;
+                    await roster.PrepareAsync(new[] { id }, loading.Token);
+                    loading.Token.ThrowIfCancellationRequested();
+                    if (loadingPack != loading) break;
+                    // Parse this pack while the next one is in flight, without publishing
+                    // a speculative graph/skill closure or mutating the selected lineup.
+                    var model = ReadHeroModel(id);
+                    var requested = new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
+                    QueueOnlineModels(model, requested, token);
+                    jobs.AddRange(requested.Values);
+                }
+            }
+            finally
+            {
+                if (loadingPack == loading) loadingPack = null;
+                await Task.WhenAll(jobs);
+            }
+        }
 
         // Inspection includes all waves. A replay without inspection must keep its later waves too.
         static string[] MonsterRoster(string[] available,string[] inspected,string[] opening)
@@ -283,11 +360,13 @@ namespace AstralOath.Client.BattleScene
             return available.Intersect(inspected.Concat(actual),StringComparer.Ordinal).ToArray();
         }
 
-        internal Task WarmDungeonAsync(string[] enemies,CancellationToken token)
+        internal async Task WarmDungeonAsync(string[] enemies,CancellationToken token)
         {
-            if(!monsters||enemies.Length==0)return Task.CompletedTask;
+            if(!monsters||enemies.Length==0)return;
+            using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(token,RequireRoster().Token);
+            lifetime.Token.ThrowIfCancellationRequested();
             inspectedMonsters=enemies;
-            return PrepareMonstersAsync(Array.Empty<string>(),token);
+            await PrepareMonstersAsync(Array.Empty<string>(),lifetime.Token);
         }
 
         async Task PrepareMonstersAsync(string[] opening,CancellationToken token)
@@ -302,23 +381,25 @@ namespace AstralOath.Client.BattleScene
                 var art=rows[id];
                 warmingMonsters[id]=BattlePreviewActor.WarmModelAsync(gameObject.scene,art.model,art.skin,art.id,modelWorkers,token);
             }
-            await Task.WhenAll(required.Select(id=>warmingMonsters[id]));
+            var prepared=await Task.WhenAll(required.Select(id=>warmingMonsters[id]));
             token.ThrowIfCancellationRequested();
-            foreach(var id in required)monsterModels[id]=warmingMonsters[id].Result;
+            for(int i=0;i<required.Length;i++)monsterModels[required[i]]=prepared[i];
         }
 
         private BattleRosterAssets RequireRoster() => rosterAssets ??
             throw new InvalidOperationException("Bind the current or archived battle provider before preparing the roster.");
 
+        private HeroModel ReadHeroModel(string id)
+        {
+            var pack = RequireRoster().GetHero(id);
+            return new HeroModel { id = id, label = pack.label, skin = pack.skin, skeleton = pack.model,
+                forms = (pack.forms ?? Array.Empty<ModelForm>()).Select(form => new ModelForm
+                { status = form.status, skin = form.skin, graphs = form.graphs, skeleton = form.skeleton }).ToArray() };
+        }
+
         private void ReadRoster(IEnumerable<string> ids)
         {
-            heroModels = ids.Distinct(StringComparer.Ordinal).Select(id =>
-            {
-                var pack = RequireRoster().GetHero(id);
-                return new HeroModel { id = id, label = pack.label, skin = pack.skin, skeleton = pack.model,
-                    forms = (pack.forms ?? Array.Empty<ModelForm>()).Select(form => new ModelForm
-                    { status = form.status, skin = form.skin, graphs = form.graphs, skeleton = form.skeleton }).ToArray() };
-            }).ToArray();
+            heroModels = ids.Distinct(StringComparer.Ordinal).Select(ReadHeroModel).ToArray();
             battleGraphs = rosterAssets.Graphs;
             battleSprites = rosterAssets.Sprites;
             skillAssets = rosterAssets.SkillAssets;
@@ -332,33 +413,28 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        private Dictionary<string, Task<BattlePreviewActor.SharedSource>> QueueOnlineModels(
-            IEnumerable<string> heroIds, IReadOnlyDictionary<string, HeroModel> models, CancellationToken token)
+        private void QueueOnlineModels(HeroModel hero,
+            Dictionary<string, Task<BattlePreviewActor.SharedSource>> requested, CancellationToken token)
         {
-            var requested = new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
-            foreach (string id in heroIds.Distinct(StringComparer.Ordinal))
+            Queue(hero.id, hero.skeleton, hero.skin);
+            foreach (var form in hero.forms) Queue(form.skeleton.source, form.skeleton, form.skin);
+
+            void Queue(string destination, BattleSkillPresentationAsset model, string skin)
             {
                 token.ThrowIfCancellationRequested();
-                if (!models.TryGetValue(id, out var model))
-                    throw new InvalidOperationException("Missing battle model for " + id);
-                if (!preparedModels.TryGetValue(id, out var preparation))
+                if (model == null || !model.document || !model.atlas || model.pages?.Length != 1 ||
+                    !model.pages[0] || model.pageNames?.Length != 1 || string.IsNullOrEmpty(model.pageNames[0]))
+                    throw new InvalidOperationException("Missing battle model for " + hero.id);
+                var key = new BattlePreviewActor.SourceKey(gameObject.scene, model.document, model.atlas,
+                    model.pages[0], model.pageNames[0], model.premultipliedAlpha, model.scale, model.materialTemplate);
+                if (!preparedModels.TryGetValue(destination, out var work) || !work.Matches(key))
                 {
-                    preparation = BattlePreviewActor.WarmModelAsync(gameObject.scene, model.skeleton, model.skin, model.label, modelWorkers, token);
-                    preparedModels.Add(id, preparation);
+                    work?.Dispose();
+                    work = new ModelWork(this, hero.id, key, model, skin, hero.label, token);
+                    preparedModels[destination] = work;
                 }
-                requested.Add(id, preparation);
-                foreach (var form in model.forms ?? Array.Empty<ModelForm>())
-                {
-                    string key = form.skeleton.source;
-                    if (!preparedModels.TryGetValue(key, out var alternate))
-                    {
-                        alternate = BattlePreviewActor.WarmModelAsync(gameObject.scene, form.skeleton, form.skin, model.label, modelWorkers, token);
-                        preparedModels.Add(key, alternate);
-                    }
-                    requested[key] = alternate;
-                }
+                requested[destination] = work.Task;
             }
-            return requested;
         }
 
         internal Task ConfigureOnlineRosterAsync(BattleSnapshot snapshot, CancellationToken token) =>
@@ -369,27 +445,61 @@ namespace AstralOath.Client.BattleScene
 
         private async Task ConfigureRosterAsync(BattleSnapshot snapshot, CancellationToken token, bool replay)
         {
+            double started = Time.realtimeSinceStartupAsDouble;
             bool IsMonster(string id)=>id=="preview.slime" || monsters && monsters.entries.Any(art=>art.id==id);
             var ids = snapshot.Units.Where(unit=>!IsMonster(unit.DefinitionId)).Select(unit => unit.DefinitionId).Distinct(StringComparer.Ordinal).ToArray();
             var roster = RequireRoster();
+            using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token, roster.Token);
+            token = lifetime.Token;
+            token.ThrowIfCancellationRequested();
+            selectingRoster = true;
+            var audioWork = replay || dungeonAudio == null ? Task.CompletedTask :
+                dungeonAudio.JoinAsync(gameObject.scene, audioCatalog, audioBanks, impactBank,
+                    snapshot.Units.Select(unit => unit.DefinitionId).Where(id => !IsMonster(id)).ToArray());
+            RetainModels(replay ? Array.Empty<string>() : ids);
             await (replay ? roster.SelectReplayAsync(ids, token) : roster.SelectAsync(ids, token));
             token.ThrowIfCancellationRequested();
             ReadRoster(ids);
-            preparedModels.Clear();
-            var models = ReadHeroModels();
-            var requested = QueueOnlineModels(ids, models, token);
-            await Task.WhenAll(requested.Values);
+            double packsReady = Time.realtimeSinceStartupAsDouble;
+            var warmed = preparedModels.Values.Select(work => work.Task).ToArray();
+            var requested = new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
+            foreach (var hero in heroModels) QueueOnlineModels(hero, requested, token);
+            int hits = requested.Values.Count(task => warmed.Contains(task));
+            int ready = requested.Values.Count(task => warmed.Contains(task) && task.Status == TaskStatus.RanToCompletion);
+            try { await Task.WhenAll(requested.Values); }
+            catch when (!token.IsCancellationRequested && requested.Values.Any(task =>
+                warmed.Contains(task) && (task.IsFaulted || task.IsCanceled)))
+            {
+                // A speculative task could have been cancelled or failed during the
+                // handoff. Retry once under the committed selection's lifetime.
+                foreach (var hero in heroModels) QueueOnlineModels(hero, requested, token);
+                await Task.WhenAll(requested.Values);
+            }
             token.ThrowIfCancellationRequested();
-            var loaded = requested.ToDictionary(entry => entry.Key, entry => entry.Value.Result, StringComparer.Ordinal);
-            onlineModels.Clear();foreach(var item in loaded)onlineModels.Add(item.Key,item.Value);
-            preparedModels.Clear();
+            onlineModels.Clear();
+            foreach(var item in requested) onlineModels.Add(item.Key,item.Value.Result);
+            RetainModels(Array.Empty<string>());
+            double heroesReady = Time.realtimeSinceStartupAsDouble;
             await PrepareMonstersAsync(snapshot.Units.Select(unit=>unit.DefinitionId).ToArray(),token);
+            token.ThrowIfCancellationRequested();
+            double monstersReady = Time.realtimeSinceStartupAsDouble;
+            await audioWork;
+            token.ThrowIfCancellationRequested();
+            double audioReady = Time.realtimeSinceStartupAsDouble;
 
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), snapshot, BattleSide.Ally);
             var enemies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")), snapshot, BattleSide.Enemy);
             foreach (var actor in allies.Actors.Concat(enemies.Actors)) rosterActors.Add(actor);
             ConfigureTeam(allies,BattleSide.Ally);ConfigureTeam(enemies,BattleSide.Enemy);
+            if (Debug.isDebugBuild)
+            {
+                static long Ms(double seconds) => (long)Math.Round(seconds * 1000);
+                Debug.Log("ASTRAL_BATTLE_ROSTER packsMs="+Ms(packsReady-started)+" heroWaitMs="+Ms(heroesReady-packsReady)+
+                    " monsterWaitMs="+Ms(monstersReady-heroesReady)+" audioWaitMs="+Ms(audioReady-monstersReady)+
+                    " applyMs="+Ms(Time.realtimeSinceStartupAsDouble-audioReady)+
+                    " modelCount="+requested.Count+" warmHits="+hits+" warmReady="+ready);
+            }
             void ConfigureTeam((BattlePreviewActor[] Actors,string[] Heroes) team,BattleSide side)
             {
                 for(int i=0;i<team.Actors.Length;i++)
@@ -603,7 +713,7 @@ namespace AstralOath.Client.BattleScene
                 skillAssets, audioCatalog, audioBanks, battleDamageFont, impactBank, stageBackground,
                 soulDisplay, soulConsume, soulGain, particles, particleTextures, nextMatch, inspectionPrefab, readyDust: readyDust,
                 skillTimelineOverrides: skillTimelineOverrides, online: online, onlineCopy: onlineCopy, onlineAssets: onlineAssets,
-                artifactCue: artifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud);
+                artifactCue: artifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud,dungeonAudio:dungeonAudio);
             binder.AttachSimulation(simulation, online != null);
             if(online?.Mode==OnlineBattleMode.Dungeon)
                 binder.ConfigureDungeon(waveArt,dungeonUi,key=>catalog.messages.Single(row=>row.key==key).zhCn);
@@ -746,12 +856,20 @@ namespace AstralOath.Client.BattleScene
             arrival = null;
             Cleanup(ReleaseEntryUnitStatus);
             Cleanup(ClearBinding);
+            Cleanup(() => dungeonAudio?.Dispose());
+            dungeonAudio = null;
             Cleanup(() => online?.Dispose());
             online = null;
             // Actors may be roots in another scene hierarchy. Explicitly drop their players/forms
             // before releasing any Yoo handles, rather than relying on root destruction order.
             foreach (var actor in rosterActors) if (actor) Cleanup(actor.ReleaseRosterModel);
             rosterActors.Clear();
+            Cleanup(() => RetainModels(Array.Empty<string>()));
+            selectingRoster = false;
+            onlineModels.Clear();
+            warmingMonsters.Clear();
+            monsterModels.Clear();
+            inspectedMonsters = null;
             Cleanup(() => previewOwner?.Dispose());
             previewOwner = null;
             Cleanup(() => rosterAssets?.Dispose());
@@ -759,7 +877,6 @@ namespace AstralOath.Client.BattleScene
             rosterProvider = null;
             heroModels = Array.Empty<HeroModel>(); battleGraphs = Array.Empty<TextAsset>();
             skillAssets = Array.Empty<BattleSkillPresentationAsset>(); battleSprites = Array.Empty<Sprite>();
-            preparedModels.Clear();
             previewTask = null;
             previewFailed = false;
             if (errors.Count > 0) throw new AggregateException("Battle presentation cleanup failed.", errors);

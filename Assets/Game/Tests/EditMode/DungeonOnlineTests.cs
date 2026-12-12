@@ -22,6 +22,173 @@ namespace AstralOath.Client.Tests
     public sealed class DungeonOnlineTests
     {
         private static readonly Assembly Battle=Assembly.Load("AstralOath.Client.BattleScene");
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator ReadyRosterProvidesBothBodiesAndEventsWithoutAnotherParse()
+        {
+            using var stage=new WarmStage();
+            var warm=stage.Warm(CancellationToken.None);
+            while(!warm.IsCompleted)yield return null;
+            warm.GetAwaiter().GetResult();
+            // Every pack is local and the editor provider completes synchronously. Occupy
+            // the parser slots so a second parse cannot be concealed by a quick worker.
+            var slots=stage.HoldWorkers();
+            Task install;
+            bool ready;
+            try
+            {
+                install=stage.Install();
+                ready=install.IsCompleted;
+            }
+            finally{stage.Workers.Release(slots);}
+            while(!install.IsCompleted)yield return null;
+            install.GetAwaiter().GetResult();
+            Assert.That(ready,Is.True,"The selected roster queued another parser after formation warm-up.");
+            var sources=(System.Collections.IDictionary)Type("BattleHudPreview").GetField("onlineModels",Instance).GetValue(stage.Host);
+            foreach(var key in new[]{"c1067","characterlab/source/model/tamarinne_t.scsp"})
+            {
+                var source=sources[key];
+                Assert.That(source,Is.Not.Null,key);
+                Assert.That(source.GetType().GetField("Events",Instance).GetValue(source),Is.Not.Null,key);
+            }
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator CancelledFormationParseCanBeRetried()
+        {
+            using var stage=new WarmStage();
+            using var cancel=new CancellationTokenSource();
+            var slots=stage.HoldWorkers();
+            Task blocked;
+            try
+            {
+                blocked=stage.Warm(cancel.Token);
+                cancel.Cancel();
+            }
+            finally{stage.Workers.Release(slots);}
+            while(!blocked.IsCompleted)yield return null;
+            Assert.That(blocked.IsCanceled,Is.True,"Warm-up must include the queued models.");
+            var retry=stage.Warm(CancellationToken.None);
+            while(!retry.IsCompleted)yield return null;
+            retry.GetAwaiter().GetResult();
+            var install=stage.Install();
+            while(!install.IsCompleted)yield return null;
+            install.GetAwaiter().GetResult();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator SameHeroAfterBodyChangeUsesTheCurrentSource()
+        {
+            using var stage=new WarmStage();
+            var warm=stage.Warm(CancellationToken.None);
+            while(!warm.IsCompleted)yield return null;
+            warm.GetAwaiter().GetResult();
+            // Change a private clone only. The logical hero and document are unchanged.
+            stage.Pack.model.scale=.0125f;
+            var install=stage.Install();
+            while(!install.IsCompleted)yield return null;
+            install.GetAwaiter().GetResult();
+            var sources=(System.Collections.IDictionary)Type("BattleHudPreview").GetField("onlineModels",Instance).GetValue(stage.Host);
+            var source=sources["c1067"];
+            var body=source.GetType().GetField("Source",Instance).GetValue(source);
+            Assert.That(Property(body,"Scale"),Is.EqualTo(.0125f));
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator RebindingCancelsOldWorkBeforeReleasingItsPacks()
+        {
+            using var stage=new WarmStage();
+            var slots=stage.HoldWorkers();
+            Task old,enemies,current;
+            try
+            {
+                old=stage.Warm(CancellationToken.None);
+                var monsters=UnityEditor.AssetDatabase.LoadAssetAtPath<global::AstralOath.Client.BattleScene.BattleMonsterAssets>(
+                    "Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+                stage.Host.GetType().GetField("monsters",Instance).SetValue(stage.Host,monsters);
+                enemies=(Task)Invoke(stage.Host,"WarmDungeonAsync",new[]{monsters.entries[0].id},CancellationToken.None);
+                stage.Rebind();
+                current=stage.Warm(CancellationToken.None);
+            }
+            finally{stage.Workers.Release(slots);}
+            while(!old.IsCompleted||!enemies.IsCompleted||!current.IsCompleted)yield return null;
+            current.GetAwaiter().GetResult();
+            Assert.That(old.IsCanceled,Is.True);
+            Assert.That(enemies.IsCanceled,Is.True,enemies.Exception?.ToString());
+            var install=stage.Install();
+            while(!install.IsCompleted)yield return null;
+            install.GetAwaiter().GetResult();
+        }
+
+        private sealed class WarmStage:IDisposable,global::AstralOath.Client.Core.IAssetService
+        {
+            readonly UnityEngine.SceneManagement.Scene scene=UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
+            readonly global::AstralOath.Client.Core.BindingScope owner=new global::AstralOath.Client.Core.BindingScope(CancellationToken.None);
+            readonly global::AstralOath.Client.Core.IAssetService provider;
+            internal global::AstralOath.Client.BattleScene.BattleHeroAssets Pack;
+            readonly BattleSnapshot opening;
+            internal readonly Component Host;
+            internal readonly SemaphoreSlim Workers;
+            internal WarmStage()
+            {
+                using var fixture=new Fixture();
+                var ids=Enumerable.Repeat("c1067",4).ToArray();
+                opening=BattlePreviewFactory.Create("WarmStage",55,fixture.Catalog,ids,ids,true).Snapshot;
+                var units=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Units"));
+                units.SetActive(false);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(units,scene);
+                foreach(var side in new[]{"Allies","Enemies"})
+                {
+                    var team=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format(side));
+                    team.transform.SetParent(units.transform,false);
+                    for(int i=0;i<4;i++)
+                    {
+                        var slot=new GameObject("Slot"+i);
+                        slot.transform.SetParent(team.transform,false);
+                        slot.AddComponent(Type("BattlePreviewActor"));
+                    }
+                }
+                var root=new GameObject("WarmHost",typeof(RectTransform));
+                root.SetActive(false);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root,scene);
+                Host=root.AddComponent(Type("BattleHudPreview"));
+                var index=UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleRoster.json");
+                Host.GetType().GetField("rosterIndex",Instance).SetValue(Host,index);
+                provider=(global::AstralOath.Client.Core.IAssetService)Activator.CreateInstance(Type("BattlePreviewAssets"),Instance,null,new object[]{index},null);
+                Invoke(Host,"BindRosterAssets",this,owner);
+                Workers=(SemaphoreSlim)Host.GetType().GetField("modelWorkers",Instance).GetValue(Host);
+            }
+            public async Task<T> LoadAsync<T>(string address,global::AstralOath.Client.Core.BindingScope scope) where T:UnityEngine.Object
+            {
+                var asset=await provider.LoadAsync<T>(address,scope);
+                if(!(asset is global::AstralOath.Client.BattleScene.BattleHeroAssets pack)||pack.heroId!="c1067")return asset;
+                var clone=UnityEngine.Object.Instantiate(pack);
+                scope.Add(()=>UnityEngine.Object.DestroyImmediate(clone));
+                Assert.That(clone.model,Is.Not.SameAs(pack.model));
+                Pack=clone;
+                return (T)(UnityEngine.Object)clone;
+            }
+            internal void Rebind()
+            {
+                Invoke(Host,"OnDisable");
+                Assert.That(!Pack,Is.True);
+                Invoke(Host,"BindRosterAssets",this,owner);
+            }
+            internal Task Warm(CancellationToken token)=>(Task)Invoke(Host,"WarmOnlineModelsAsync",new[]{"c1067"},token);
+            internal Task Install()=>(Task)Invoke(Host,"ConfigureOnlineRosterAsync",opening,owner.Token);
+            internal int HoldWorkers()
+            {
+                int count=0;
+                while(Workers.Wait(0))count++;
+                Assert.That(count,Is.Positive);
+                return count;
+            }
+            public void Dispose()
+            {
+                try{owner.Dispose();}
+                finally{UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene);}
+            }
+        }
+
         [Test] public void SelectedDungeonWarmsOnlyItsOwnWavesAndTheActualOpening()
         {
             var host=Battle.GetType("AstralOath.Client.BattleScene.BattleHudPreview",true);

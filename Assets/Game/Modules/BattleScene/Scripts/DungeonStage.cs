@@ -35,7 +35,15 @@ namespace AstralOath.Client.BattleScene
         const float RunWidthFraction=231f/2348f;
         readonly int runCount;
         readonly float backdropHalfWidth;
-        float backdropStride;
+        // Ground features move 58-59px per 1/15s on a 1320px-high viewport.
+        const float GroundSpeed=480f;
+        static readonly int RunUv=Shader.PropertyToID("_RunUv");
+        float backdropStride,backdropWidth,runScroll;
+        float entryDuration=2f,betweenDuration=3.2f;
+        internal void SetRunTiming(float entry,float between)
+        {
+            entryDuration=entry;betweenDuration=between;
+        }
         Vector2Int size;
         float baseline,layoutAspect,elapsed,wavePhase,entryRunOffset;
         bool disposed;
@@ -86,6 +94,7 @@ namespace AstralOath.Client.BattleScene
                     if(!image||!image.sprite)throw new InvalidDataException("A whole dungeon backdrop requires a sprite.");
                     var bounds=image.localBounds;
                     float xScale=layer.Root.localScale.x;
+                    backdropWidth=bounds.size.x*Mathf.Abs(xScale);
                     float center=layer.Origin.x+bounds.center.x*xScale+(.5f-art.referenceFrame.center.x)*art.designSize.x*art.sourcePixel;
                     backdropHalfWidth=bounds.extents.x*Mathf.Abs(xScale)-Mathf.Abs(center);
                     if(backdropHalfWidth<=0)throw new InvalidDataException("The dungeon backdrop does not span its frame center.");
@@ -191,24 +200,33 @@ namespace AstralOath.Client.BattleScene
             {
                 if(!renderer)continue;
                 brightnessBlock.Clear();renderer.GetPropertyBlock(brightnessBlock);
-                brightnessBlock.SetFloat(Brightness,brightness);renderer.SetPropertyBlock(brightnessBlock);
+                brightnessBlock.SetFloat(Brightness,brightness);
+                if(backdropHalfWidth>0)brightnessBlock.SetVector(RunUv,new Vector4(runScroll,1,0,0));
+                renderer.SetPropertyBlock(brightnessBlock);
             }
         }
         internal void SetWavePosition(float phase){wavePhase=Mathf.Max(0,phase);entryRunOffset=0;Pose();}
         internal void SetEntryRunProgress(float progress){entryRunOffset=Mathf.Clamp01(progress)-1;Pose();}
         void Pose()
         {
+            float runTime=wavePhase*betweenDuration+entryRunOffset*entryDuration;
             if(backdropHalfWidth>0)
             {
                 // Absolute run progress also restores the same crop after a seek
                 // or resize. Never wrap or turn back at a wave boundary.
                 float progress=Mathf.Clamp(wavePhase+entryRunOffset+1,0,runCount);
                 layers[0].Root.localPosition=layers[0].Origin+Vector3.left*((progress-runCount*.5f)*backdropStride);
+                // Subtract the travel already supplied by the crop. Restore the original
+                // first encounter framing exactly on entry, resize and replay seek.
+                float travel=runTime*GroundSpeed/720f*(2*baseline)/root.localScale.x;
+                runScroll=(travel-(progress-1)*backdropStride)/backdropWidth;
                 return;
             }
             foreach(var layer in layers)
             {
-                float offset=art.runDistance*art.sourcePixel*layer.Art.parallax*(wavePhase+entryRunOffset)+layer.Art.speed*elapsed;
+                // The reference floor is Layer18 (parallax 1.942). Preserve the relative
+                // motion of the other layers and their independent time-based drift.
+                float offset=(art.runDistance>0?runTime*GroundSpeed/1.942f:0)*art.sourcePixel*layer.Art.parallax+layer.Art.speed*elapsed;
                 if(layer.Art.repeatWidth>0)offset=Mathf.Repeat(offset,layer.Art.repeatWidth*art.sourcePixel);
                 layer.Root.localPosition=layer.Origin+Vector3.left*offset;
             }

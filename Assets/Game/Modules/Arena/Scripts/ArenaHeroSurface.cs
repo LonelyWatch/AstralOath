@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Core;
@@ -58,7 +59,10 @@ namespace AstralOath.Client.Arena
             {
                 var lease = await art.AcquireSkeletonAsync(id, use, request);
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });
-                return lease.Value;
+                request.Token.ThrowIfCancellationRequested();
+                var source = lease.Value;
+                if (use != CharacterSkeletonUse.Model) return source;
+                return await PrepareModel(source, request.Token);
             });
             if (use == CharacterSkeletonUse.Model) return model;
             var image = sprite.BindAsync(id, async request =>
@@ -70,6 +74,97 @@ namespace AstralOath.Client.Arena
             });
             return Task.WhenAll(model, image);
         }
+
+        // Only a throttle is shared. The model, parsed pose and borrowed textures
+        // stay with the binding that owns this slot (including A -> B -> A).
+        static readonly SemaphoreSlim PreviewWorkers = new SemaphoreSlim(2, 2);
+
+        static async Task<SkeletonPlayerSource> PrepareModel(SkeletonPlayerSource source, CancellationToken owner)
+        {
+            // Only a skeleton document can be prepared. Preserve the renderer's
+            // existing handling of an empty or non-JSON reference.
+            if (source == null || source.Json.IndexOf('{') < 0) return source;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(owner);
+            deadline.CancelAfter(TimeSpan.FromSeconds(20));
+            var token = deadline.Token;
+            await PreviewWorkers.WaitAsync(token);
+            try
+            {
+                string json = await Task.Run(() => IdleJson(source.Json), token);
+                token.ThrowIfCancellationRequested();
+                var preview = ReferenceEquals(json, source.Json) ? source :
+                    new SkeletonPlayerSource(json, source.Atlas, source.Textures,
+                        source.PremultipliedAlpha, source.Scale, source.TemplateMaterial);
+                // Snapshot texture dimensions here on Unity's thread. The factory
+                // parses managed data off thread and Create reuses that parse.
+                await new SkeletonPlayerFactory().PrepareAsync(preview, token);
+                token.ThrowIfCancellationRequested();
+                return preview;
+            }
+            finally { PreviewWorkers.Release(); }
+        }
+
+        // Convert.py's compact 2.1.27 export ends with an animations map.
+        // Skip entire timelines with native ordinal searches: an interpreted
+        // character loop over several 30 MB files would stall the ready screen.
+        const string Clips = ",\"animations\":{";
+        const string Slots = ":{\"slots\":{";
+        const string Draw = ",\"drawOrder\":[";
+        const string Events = ",\"events\":[";
+        const StringComparison Ordinal = StringComparison.Ordinal;
+
+        static string IdleJson(string json)
+        {
+            if (!json.StartsWith("{\"skeleton\":{\"hash\":", Ordinal) ||
+                json.IndexOf("\"spine\":\"2.1.27\"", 0, Math.Min(json.Length, 256), Ordinal) < 0 ||
+                !json.EndsWith("]}}}", Ordinal) || json.IndexOf('\\') >= 0) return json;
+
+            int map = json.IndexOf(Clips, Ordinal);
+            if (map < 0) return json;
+            int first = map + Clips.Length;
+            // ArenaDraftPortrait prefers idle, then b_idle. Unknown shapes
+            // (including extra root properties) keep the full source.
+            int start = json.IndexOf("\"idle\":", first, Ordinal);
+            if (start < 0) start = json.IndexOf("\"b_idle\":", first, Ordinal);
+            if (start < 0 || (start != first && !At(json, start - 3, "]},"))) return json;
+            int body = json.IndexOf('"', start + 1) + 1;
+            if (!At(json, body, Slots)) return json;
+            int draw = json.IndexOf(Draw, body, Ordinal);
+            if (draw < 0 || json.IndexOf(Slots, body + 1, draw - body - 1, Ordinal) >= 0) return json;
+
+            int end = ClipEnd(json, draw);
+            if (end < 0) return json;
+            if (end != json.Length - 2)
+            {
+                if (!At(json, end, ",\"")) return json;
+                int next = json.IndexOf('"', end + 2) + 1;
+                if (next == 0 || !At(json, next, Slots)) return json;
+                int lastDraw = json.LastIndexOf(Draw, Ordinal);
+                if (lastDraw <= next || ClipEnd(json, lastDraw) != json.Length - 2) return json;
+            }
+            if (start == first && end == json.Length - 2) return json;
+            return json.Substring(0, first) + json.Substring(start, end - start) + "}}";
+        }
+
+        // Exported draw order frames contain a single offsets array. Events,
+        // if present, are flat records. Require the exact end of this clip.
+        static int ClipEnd(string json, int draw)
+        {
+            int tail = json.IndexOf("]}]", draw + Draw.Length, Ordinal);
+            if (tail < 0) return -1;
+            tail += 3;
+            if (At(json, tail, Events))
+            {
+                int events = json.IndexOf(']', tail + Events.Length);
+                if (events < 0) return -1;
+                tail = events + 1;
+            }
+            return tail < json.Length && json[tail] == '}' ? tail + 1 : -1;
+        }
+
+        static bool At(string text, int offset, string pattern) =>
+            offset >= 0 && offset <= text.Length - pattern.Length &&
+            string.CompareOrdinal(text, offset, pattern, 0, pattern.Length) == 0;
 
         public void Dispose()
         {

@@ -209,16 +209,21 @@ namespace AstralOath.Client.BattleScene
                 }
             }
 
+            private bool dungeonInspected;
+            private int audioSelection;
             public void WarmRoster(IEnumerable<string> heroIds)
             {
                 if (disposed || sceneTaken) return;
                 var roster = heroIds.ToArray();
-                if (roster.Length > 0) ObserveFault(WarmRosterAsync(roster));
+                if (roster.Length > 0 || dungeonInspected)
+                    ObserveFault(WarmRosterAsync(roster, ++audioSelection));
             }
 
             public void WarmDungeon(IEnumerable<string> enemies)
             {
-                if(!disposed&&!sceneTaken)ObserveFault(WarmDungeonAsync(enemies.Distinct(StringComparer.Ordinal).ToArray()));
+                if (disposed || sceneTaken) return;
+                dungeonInspected = true;
+                ObserveFault(WarmDungeonAsync(enemies.Distinct(StringComparer.Ordinal).ToArray()));
             }
 
             private async Task WarmDungeonAsync(string[] enemies)
@@ -227,10 +232,13 @@ namespace AstralOath.Client.BattleScene
                 if(!disposed&&!sceneTaken)await staged.Host.WarmDungeonAsync(enemies,scope.Token);
             }
 
-            private async Task WarmRosterAsync(string[] roster)
+            private async Task WarmRosterAsync(string[] roster, int selection)
             {
                 var staged = await scene;
-                if (!disposed && !sceneTaken)
+                if (disposed || sceneTaken || (dungeonInspected && selection != audioSelection)) return;
+                if (dungeonInspected)
+                    ObserveFault(staged.Host.WarmDungeonAudioAsync(roster, scope.Token));
+                if (roster.Length > 0)
                     await staged.Host.WarmOnlineModelsAsync(roster, scope.Token);
             }
 

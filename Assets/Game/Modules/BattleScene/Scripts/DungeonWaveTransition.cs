@@ -61,6 +61,7 @@ namespace AstralOath.Client.BattleScene
                 (string)guide[1]["attach"]!="ui_move_guide_arrow/arrow")
                 throw new ArgumentException("The dungeon guide requires its original moving arrow and attached emitters.");
             arrowDelay=(float)guide[1]["delay"]/1000f;
+            stage?.SetRunTiming(art.entryRunSeconds,art.runSeconds);
             float arrowOffset=(float)guide[1]["x"];
             var owner=canvas.GetComponentInParent<Canvas>();
             ISkeletonPlayer Player(BattleSkillPresentationAsset source,string name)

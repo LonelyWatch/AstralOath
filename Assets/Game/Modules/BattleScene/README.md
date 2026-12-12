@@ -557,3 +557,7 @@ HUD窄作者`InstallSoulFrame`、`InstallDungeonIntro`、`InstallHudDetails`只�
 ## 副本跑动与结算衔接
 
 副本的整幅背景由 DungeonStage 按实际波数分配横向移动范围，随进场及换波的跑步进度向左移动，站定后停止。分层图保留各层参数。DungeonWaveTransition 按 DungeonWaveArt 的跑步时长播放右侧箭头的 intro、loop 和挂点粒子。末波死亡特效完成后显示 CLEAR，BattleOnlineLaunch 按战斗标识保留结束遮层至奖励画面就绪。普通换波在跑动时继续更新死亡烟雾。
+
+## 配队和开战性能
+
+副本配队页的 Preparation 按当前英雄及变身的实际骨骼、图集、贴图、缩放和材质复用解析任务。队伍变化或宿主重绑时取消过期任务。音频按场景、音频库顺序和阵容校验，逐库让出主线程，匹配后移交给本次战斗。回放不借用配队预载。跑动按动画时间累计，分层图按地表速度换算各层位移，独立整图额外在 DamedSprite 中以相邻边缘重叠的方式循环采样，图集精灵保持原 UV。

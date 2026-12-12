@@ -101,6 +101,7 @@ namespace AstralOath.Client.FoundationDemo
             PointerEventData heldPointer;
             BattleHudPreview host;
             string battleId;
+            double battlePressed;
             public string Step { get; private set; } = "Guard";
 
             internal DungeonCheckRun(StartupNavigation app, CancellationToken ct) { this.app = app; this.ct = ct; }
@@ -232,7 +233,8 @@ namespace AstralOath.Client.FoundationDemo
                 await Until(() => !ready.Require<GameObject>("bossRoot").activeInHierarchy);
 
                 Step = "Start";
-                double battleStart = Time.realtimeSinceStartupAsDouble;
+                double battleStart = battlePressed = Time.realtimeSinceStartupAsDouble;
+                proof["readyBeforeStartMs"] = (battleStart - readyStart) * 1000;
                 observer = ObserveBattle();
                 await Click(formation.Require<GameButton>("confirm"));
                 await Until(() => host && host.SimulationSnapshot != null && !app.startingDungeon &&
@@ -333,6 +335,24 @@ namespace AstralOath.Client.FoundationDemo
                     FindMap("DungeonReady") || FindMap("DungeonReward") || FindMap("Terminal"))
                     throw new InvalidOperationException("Leave did not return directly to the same actual type and selected difficulty.");
                 await Shot("LeaveStages");
+                // Time the next ready screen separately, without starting or paying for another run.
+                Step = "RepeatReady";
+                double repeatStart = Time.realtimeSinceStartupAsDouble;
+                await Click(ChildMap(menu, "Difficulty1").Require<GameButton>("button"));
+                var again = await WaitMap("DungeonReady", 60);
+                proof["repeatVisibleMs"] = (Time.realtimeSinceStartupAsDouble - repeatStart) * 1000;
+                var repeatTeam = again.Require<BindingMap>("formation");
+                await Until(() => Hit(repeatTeam.Require<GameButton>("confirm")) &&
+                    Enumerable.Range(0, 4).All(i => repeatTeam.Require<RawImage>("allyModel" + i).texture &&
+                    repeatTeam.Require<RawImage>("allyModel" + i).isActiveAndEnabled &&
+                    !repeatTeam.Require<Image>("allyFace" + i).enabled), 60);
+                proof["repeatModelsMs"] = (Time.realtimeSinceStartupAsDouble - repeatStart) * 1000;
+                await Shot("RepeatReady");
+                await Click(again.Require<GameButton>("back"));
+                menu = await WaitMap("DungeonMenu", 45);
+                await Until(() => !FindMap("DungeonReady") && Visible(menu.Require<GameObject>("stagePanel")) &&
+                    !SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath).isLoaded && !BattleOnlineLaunch.IsActive, 60);
+                await Shot("RepeatReturn");
                 foreach (var pair in screenshots) await Until(() => ValidPng(pair.Value), 15);
                 Check();
                 proof["status"] = "passed"; proof["leaveTarget"] = "same-type-difficulty";
@@ -586,6 +606,9 @@ namespace AstralOath.Client.FoundationDemo
             }
             void ObserveLog(string condition, string stack, LogType type)
             {
+                if (battlePressed > 0 && type == LogType.Log &&
+                    condition.StartsWith("ASTRAL_DUNGEON_REVEAL ", StringComparison.Ordinal))
+                    proof["buttonToRevealMs"] = (Time.realtimeSinceStartupAsDouble - battlePressed) * 1000;
                 if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errorCount++;
             }
             void ReleaseHold()

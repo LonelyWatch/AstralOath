@@ -52,6 +52,73 @@ namespace AstralOath.Client.Tests
             finally{Object.Destroy(root);}
         }
 
+        [UnityTest,Timeout(90000)]
+        public IEnumerator DungeonAudioWarmupIsDeferredRosterBoundAndReleasedWithItsPreparation()
+        {
+            SceneManager.sceneLoaded+=DisablePreview;
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(value=>value);
+            owner=new BindingScope(default);
+            var providerType=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattlePreviewAssets",true);
+            var provider=Activator.CreateInstance(providerType,Members,null,new[]{Field(host,"rosterIndex")},null);
+            host.BindRosterAssets((IAssetService)provider,owner);
+            Assert.That(host.GetType().GetMethod("WarmDungeonAudioAsync",Members),Is.Not.Null,"The staged scene must offer an asynchronous dungeon audio warmup.");
+            object warm=Field(host,"dungeonAudio");
+            var catalog=(TextAsset)Field(host,"audioCatalog");
+            var banks=(TextAsset[])Field(host,"audioBanks");
+            var impact=(TextAsset)Field(host,"impactBank");
+            string[] ids={"c1005","c2007","c2011","c2049"};
+            Task Start(string[] heroes)=>(Task)Call(host,"WarmDungeonAudioAsync",heroes,owner.Token);
+            bool Matches(Scene target,TextAsset source,TextAsset[] assets,TextAsset hit,string[] heroes)=>
+                (bool)Call(warm,"Matches",target,source,assets,hit,heroes);
+            var first=Start(ids);
+            Assert.That(first.IsCompleted,Is.False,"Do not load banks inline in ShowTeam.");
+            Assert.That(Start(ids.Reverse().ToArray()),Is.SameAs(first),"A slot reorder must share the pending load.");
+            int frame=Time.frameCount;
+            yield return Done(first);
+            Assert.That(Time.frameCount-frame,Is.GreaterThan(2),"A single yield followed by the entire synchronous bank load still freezes the formation.");
+            var voice=Field(warm,"voice");
+            Assert.That(voice,Is.Not.Null);
+            var audio=(global::AstralOath.Client.Bootstrap.FmodCharacterAudioService)Field(voice,"service");
+            Assert.That(audio.IsAvailable,Is.True,audio.Diagnostic);
+            Assert.That(Matches(scene,catalog,banks,impact,ids),Is.True);
+            Assert.That(Matches(default,catalog,banks,impact,ids),Is.False);
+            Assert.That(Matches(scene,banks[0],banks,impact,ids),Is.False);
+            Assert.That(Matches(scene,catalog,banks.Reverse().ToArray(),impact,ids),Is.False);
+            Assert.That(Matches(scene,catalog,banks,banks[0],ids),Is.False);
+            var changed=new[]{"c1001","c2007","c2011","c2049"};
+            Assert.That(Matches(scene,catalog,banks,impact,changed),Is.False,"Same bank coverage is not equal hero identity.");
+            Assert.That(Start(ids),Is.SameAs(first));
+            var swapped=Start(changed);
+            Assert.That(audio.IsAvailable,Is.False,"Replacing a warmed roster must release its native service.");
+            var newest=Start(ids);
+            Assert.That(newest,Is.Not.SameAs(swapped));
+            yield return Done(swapped);
+            yield return Done(newest);
+            Assert.That(Matches(scene,catalog,banks,impact,ids),Is.True,"A late superseded task cannot clear the newer voice.");
+            var replacement=Field(warm,"voice");
+            Assert.That(replacement,Is.Not.Null.And.Not.SameAs(voice));
+            Assert.That(Call(warm,"Take",scene,catalog,banks,impact,changed),Is.Null);
+            Assert.That(Field(replacement,"service"),Is.Null,"Never hand off a stale roster at battle start.");
+            var badCatalog=new TextAsset("{}");
+            try
+            {
+                LogAssert.Expect(LogType.Warning,"ASTRAL_BATTLE_AUDIO_UNAVAILABLE Invalid character audio catalog.");
+                yield return Done((Task)Call(warm,"WarmAsync",scene,badCatalog,banks,impact,ids,owner.Token));
+                Assert.That(Field(warm,"voice"),Is.Null,"A failed prewarm cannot poison the real launch.");
+            }
+            finally{Object.Destroy(badCatalog);}
+            var cancel=Start(ids);
+            yield return null;
+            yield return null;
+            Assert.That(cancel.IsCompleted,Is.False);
+            owner.Dispose();
+            yield return Done(cancel);
+            Assert.That(Field(warm,"voice"),Is.Null);
+            Assert.That(Call(warm,"Take",scene,catalog,banks,impact,ids),Is.Null);
+        }
+
         [UnityTest,Timeout(150000)]
         public IEnumerator QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss()
         {
@@ -98,15 +165,23 @@ namespace AstralOath.Client.Tests
             var providerType=type.Assembly.GetType("AstralOath.Client.BattleScene.BattlePreviewAssets",true);
             var provider=Activator.CreateInstance(providerType,Members,null,new[]{Field(host,"rosterIndex")},null);
             host.BindRosterAssets((IAssetService)provider,owner);
+            Assert.That(host.GetType().GetMethod("WarmDungeonAudioAsync",Members),Is.Not.Null,"Warm the actual accepted dungeon heroes before installing the simulation.");
+            var audioWarm=(Task)Call(host,"WarmDungeonAudioAsync",initial.Units.Where(unit=>unit.Slot.Side==BattleSide.Ally).Select(unit=>unit.DefinitionId).ToArray(),owner.Token);
             var opening=new JObject{["contentHash"]="fixture-rules",["snapshot"]=Json(initial),["events"]=new JArray(match.OpeningEvents.Select(Json)),["snapshotReset"]=false};
             var displayCatalog=(BattleCatalogData)Call(host,"AcceptOnlineSnapshot",session,(opening,0d,0d));
             yield return Done((Task)Call(host,"ConfigureOnlineRosterAsync",initial,owner.Token));
+            Assert.That(audioWarm.Status,Is.EqualTo(TaskStatus.RanToCompletion));
+            var stagedVoice=Field(Field(host,"dungeonAudio"),"voice");
+            Assert.That(stagedVoice,Is.Not.Null);
+            Assert.That((bool)stagedVoice.GetType().GetProperty("IsAvailable",Members).GetValue(stagedVoice),Is.True);
             var transitions=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
             var waveArt=(DungeonWaveArt)Field(host,"waveArt");Assert.That(waveArt.stages,Is.Not.Empty,"Generate the reviewed layered dungeon stage first.");
             int abandoned=0,restarted=0;
             Call(host,"SetDungeonUi",new DungeonBattleUi("原素材多波验证",_=>{abandoned++;return Task.CompletedTask;},_=>{restarted++;return Task.CompletedTask;},waveArt.stages[0].stageIds[0]));
             Call(host,"PrepareOnline",session,transitions,displayCatalog);
             var simulation=Field(host,"simulation");var hud=(BindingMap)Field(host,"hud");
+            Assert.That(Field(simulation,"voice"),Is.SameAs(stagedVoice),"The actual combat simulation must consume the preloaded FMOD system, not build a second one.");
+            Assert.That(Field(Field(host,"dungeonAudio"),"voice"),Is.Null,"The simulation is now the only owner.");
             Call(host,"BeginOnlineArrival");
             Assert.That((bool)Field(simulation,"entering"),Is.True);
             Assert.That((bool)simulation.GetType().GetProperty("CanAct",Members).GetValue(simulation),Is.False);

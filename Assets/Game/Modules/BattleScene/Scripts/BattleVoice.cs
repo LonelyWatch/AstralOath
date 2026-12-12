@@ -9,6 +9,7 @@ using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.Scripting;
+using UnityEngine.SceneManagement;
 
 namespace AstralOath.Client.BattleScene
 {
@@ -34,11 +35,21 @@ namespace AstralOath.Client.BattleScene
         public int StartedTurnReadyCount { get; private set; }
         public int StartedVictoryVoiceCount {get;private set;}
 
+        private BattleVoice() { }
+
         public BattleVoice(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank = null,
             IEnumerable<string> activeHeroIds = null, bool replay = false, bool captureDiagnostics = false,
             uint randomSeed = 0)
         {
             if(replay)replaySounds=new List<ICharacterAudioPlayback>();
+            // Ordinary battles keep their synchronous adapter, which never yields.
+            InitializeAsync(audioCatalog, banks, impactBank, activeHeroIds, captureDiagnostics, randomSeed,
+                false, CancellationToken.None).GetAwaiter().GetResult();
+        }
+
+        private async Task InitializeAsync(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank,
+            IEnumerable<string> activeHeroIds, bool captureDiagnostics, uint randomSeed, bool stagger, CancellationToken token)
+        {
             try
             {
                 if (!audioCatalog)
@@ -103,14 +114,16 @@ namespace AstralOath.Client.BattleScene
                         bankAssets.RemoveAt(index);
                     }
                 }
-                var assets = new SceneBanks(addresses.ToArray(), bankAssets.ToArray());
-                service = new FmodCharacterAudioService(CancellationToken.None);
+                var assets = new SceneBanks(addresses.ToArray(), bankAssets.ToArray(), stagger);
+                service = new FmodCharacterAudioService(token);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 service.CapturePerformanceDiagnostics = captureDiagnostics;
 #endif
-                // Scene banks are already loaded TextAssets; the asset adapter always completes inline.
-                service.InitializeAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys,
-                    aliases, randomSeed).GetAwaiter().GetResult();
+                await service.InitializeAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys, aliases, randomSeed);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                Dispose();
             }
             catch (Exception error)
             {
@@ -243,12 +256,119 @@ namespace AstralOath.Client.BattleScene
             Tick();
         }
 
+        // The hidden host owns one roster at a time. All continuations, including disposal
+        // of the native system, stay on the Unity thread. No cross-scene or replay cache.
+        internal sealed class DungeonWarmup : IDisposable
+        {
+            private Scene scene;
+            private TextAsset catalog, impact;
+            private TextAsset[] banks;
+            private string[] heroes;
+            private BattleVoice voice;
+            private CancellationTokenSource lifetime;
+            private Task work;
+            private bool disposed;
+
+            private static string[] Roster(string[] ids) => ids.OrderBy(id => id, StringComparer.Ordinal).ToArray();
+
+            internal bool Matches(Scene target, TextAsset source, TextAsset[] assets, TextAsset hit, string[] ids)
+            {
+                if (voice == null || lifetime.IsCancellationRequested || !target.IsValid() || !target.isLoaded ||
+                    scene != target || !source || !ReferenceEquals(catalog, source) || !ReferenceEquals(impact, hit ? hit : null) ||
+                    assets == null || banks.Length != assets.Length ||
+                    ids == null || !heroes.SequenceEqual(Roster(ids), StringComparer.Ordinal)) return false;
+                for (int i = 0; i < banks.Length; ++i)
+                    if (!assets[i] || !ReferenceEquals(assets[i], banks[i])) return false;
+                return true;
+            }
+
+            internal Task WarmAsync(Scene target, TextAsset source, TextAsset[] assets, TextAsset hit,
+                string[] ids, CancellationToken token)
+            {
+                if (disposed) return Task.CompletedTask;
+                if (!token.IsCancellationRequested && Matches(target, source, assets, hit, ids)) return work;
+                Release();
+                if (token.IsCancellationRequested || !target.IsValid() || !target.isLoaded || !source ||
+                    assets == null || ids == null || ids.Length == 0) return Task.CompletedTask;
+                scene = target;
+                catalog = source;
+                banks = (TextAsset[])assets.Clone();
+                // An unassigned serialized Unity field can be a managed null proxy in the Editor.
+                // Normalize absence at capture and comparison only. An assigned asset that is
+                // destroyed later retains its original managed identity and fails the comparison.
+                impact = hit ? hit : null;
+                heroes = Roster(ids);
+                lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
+                lifetime.CancelAfter(TimeSpan.FromSeconds(30));
+                voice = new BattleVoice();
+                return work = RunAsync(voice, lifetime.Token);
+            }
+
+            private async Task RunAsync(BattleVoice candidate, CancellationToken token)
+            {
+                // Let the formation render before opening FMOD. A superseded task may resume
+                // after a new roster has started, but can never overwrite it or close its service.
+                await Task.Yield();
+                if (!token.IsCancellationRequested)
+                    await candidate.InitializeAsync(catalog, banks, impact, heroes, false, 0, true, token);
+                if (!ReferenceEquals(candidate, voice)) return;
+                if (token.IsCancellationRequested || !candidate.IsAvailable) Release();
+                else lifetime.CancelAfter(Timeout.Infinite);
+            }
+
+            internal Task JoinAsync(Scene target, TextAsset source, TextAsset[] assets, TextAsset hit, string[] ids)
+            {
+                if (Matches(target, source, assets, hit, ids)) return work;
+                Release();
+                return Task.CompletedTask;
+            }
+
+            internal BattleVoice Take(Scene target, TextAsset source, TextAsset[] assets, TextAsset hit, string[] ids)
+            {
+                if (!Matches(target, source, assets, hit, ids) || work.Status != TaskStatus.RanToCompletion || !voice.IsAvailable)
+                {
+                    Release();
+                    return null;
+                }
+                var ready = voice;
+                voice = null;
+                Release();
+                return ready;
+            }
+
+            private void Release()
+            {
+                if (voice != null)
+                {
+                    lifetime.Cancel();
+                    voice.Dispose();
+                    voice = null;
+                }
+                lifetime?.Dispose();
+                lifetime = null;
+                work = null;
+                banks = null;
+                catalog = impact = null;
+                heroes = null;
+                scene = default;
+            }
+
+            public void Dispose()
+            {
+                disposed = true;
+                Release();
+            }
+        }
+
         private sealed class SceneBanks : IAssetService
         {
             private readonly Dictionary<string, TextAsset> banks = new Dictionary<string, TextAsset>(StringComparer.Ordinal);
 
-            public SceneBanks(string[] addresses, TextAsset[] assets)
+            private readonly bool stagger;
+
+            public SceneBanks(string[] addresses, TextAsset[] assets, bool stagger)
             {
+                this.stagger = stagger;
                 if (addresses.Length == 0 || assets == null || addresses.Length != assets.Length)
                     throw new InvalidDataException("Battle scene audio banks do not match the catalog.");
                 for (int i = 0; i < addresses.Length; i++)
@@ -261,11 +381,14 @@ namespace AstralOath.Client.BattleScene
                 }
             }
 
-            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
+            public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
             {
+                // FMOD consumes TextAsset.bytes inline after each await. Yield between
+                // banks rather than moving Unity objects or native handles onto workers.
+                if (stagger) await Task.Yield();
                 scope.Token.ThrowIfCancellationRequested();
                 if (banks.TryGetValue(address, out var asset) && asset is T value)
-                    return Task.FromResult(value);
+                    return value;
                 throw new InvalidDataException("Missing battle scene audio bank " + address);
             }
         }

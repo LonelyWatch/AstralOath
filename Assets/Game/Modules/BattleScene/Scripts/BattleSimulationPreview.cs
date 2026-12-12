@@ -114,7 +114,8 @@ namespace AstralOath.Client.BattleScene
             BattleOnlineTransitionAssets onlineAssets = null,
             Func<string, (string Name, Sprite Icon)> artifactCue = null,
             Action<BattlePreviewActor,BattleUnitSnapshot> configureUnit = null,
-            BattleMonsterAssets monsterArt = null,DungeonWaveArt waveArt = null,DungeonStage dungeonStage=null,CanvasGroup dungeonInputGate=null)
+            BattleMonsterAssets monsterArt = null,DungeonWaveArt waveArt = null,DungeonStage dungeonStage=null,CanvasGroup dungeonInputGate=null,
+            BattleVoice.DungeonWarmup dungeonAudio = null)
         {
             bool measureEntry = online != null && Debug.isDebugBuild;
             double started = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
@@ -305,72 +306,87 @@ namespace AstralOath.Client.BattleScene
                 }
             }
             double prepareVoice = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
-            voice = new BattleVoice(audioCatalog, audioBanks, impactBank, Snapshot.Units.Select(unit => unit.DefinitionId), online?.IsReplay==true);
-            if(monsterArt)
-                foreach(var art in monsterArt.entries)
-                {
-                    foreach(var sound in art.animationSounds)voice.RegisterMonsterAnimation(art.id,sound.animation,sound.eventPath);
-                    foreach(var skill in art.skills)
+            var warmedVoice = online?.Mode == OnlineBattleMode.Dungeon && !online.IsReplay && dungeonAudio != null
+                ? dungeonAudio.Take(scene, audioCatalog, audioBanks, impactBank, Snapshot.Units
+                    .Select(unit => unit.DefinitionId)
+                    .Where(id => id != "preview.slime" && !(monsterArt && monsterArt.entries.Any(art => art.id == id))).ToArray())
+                : null;
+            voice = warmedVoice ?? new BattleVoice(audioCatalog, audioBanks, impactBank, Snapshot.Units.Select(unit => unit.DefinitionId), online?.IsReplay==true);
+            try
+            {
+                if(monsterArt)
+                    foreach(var art in monsterArt.entries)
                     {
-                        if(!skills.TryGetValue(skill.id,out var row) || string.IsNullOrEmpty(row.presentationId))continue;
-                        string source=skill.effectEvent;
-                        if(string.IsNullOrEmpty(source))source=art.animationSounds.FirstOrDefault(sound=>sound.animation=="skill"+skill.slot)?.eventPath;
-                        voice.RegisterMonsterSkill(row.presentationId,source);
+                        foreach(var sound in art.animationSounds)voice.RegisterMonsterAnimation(art.id,sound.animation,sound.eventPath);
+                        foreach(var skill in art.skills)
+                        {
+                            if(!skills.TryGetValue(skill.id,out var row) || string.IsNullOrEmpty(row.presentationId))continue;
+                            string source=skill.effectEvent;
+                            if(string.IsNullOrEmpty(source))source=art.animationSounds.FirstOrDefault(sound=>sound.animation=="skill"+skill.slot)?.eventPath;
+                            voice.RegisterMonsterSkill(row.presentationId,source);
+                        }
                     }
-                }
-            double buildRemainingHud = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
-            turnHud = new BattleTurnHud(hud, unit => Label(unit.NameKey), sprites, damageFont,
-                (unit, slot, image) => InspectSkill(unit, slot, image, true),
-                InspectStatus, CloseInspection, statusArt, skills, unitPresentation,
-                EffectWordLabel("battle.hud.cooldown_turns"));
-            if(online?.PresentationMode==OnlineBattleMode.Dungeon && waveArt && monsterArt)
-                bossHud=new DungeonBossHud(hud,waveArt,monsterArt,sprites,statusArt,Label,InspectStatus,(unit,slot,image)=>InspectSkill(unit,slot,image,true));
-            soulGauge = new BattleSoulGauge(soulFill, soul, match?.MaximumSoul ?? BattleFlowRules.StandardMaximumSoul, soulDisplay, soulConsume, soulGain,
-                particles.Single(item => SourceAssetKey.Of(item) == "soul_pati_01.particle"),
-                particles.Single(item => SourceAssetKey.Of(item) == "soul_consume_pati.particle"),
-                particleTextures.ToDictionary(texture => SourceAssetKey.Of(texture) + ".sct", StringComparer.Ordinal));
-            turnEntryEffects = new BattleTurnEntryEffects(units, views.Values.Select(view => view.Actor), readyDust);
-            sprites.TryGetValue("focus", out var focusSprite);
-            turnFocus = new BattleTurnFocus(units, focusSprite);
-            if (online?.PresentationMode == OnlineBattleMode.MockArena && onlineAssets?.frenzyPrefab)
-            {
-                frenzyScope = new BindingScope(default);
-                frenzyPanel = new BattleFrenzyBinder(hud.transform, onlineAssets.frenzyPrefab, frenzyScope, key => key switch
+                double buildRemainingHud = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
+                turnHud = new BattleTurnHud(hud, unit => Label(unit.NameKey), sprites, damageFont,
+                    (unit, slot, image) => InspectSkill(unit, slot, image, true),
+                    InspectStatus, CloseInspection, statusArt, skills, unitPresentation,
+                    EffectWordLabel("battle.hud.cooldown_turns"));
+                if(online?.PresentationMode==OnlineBattleMode.Dungeon && waveArt && monsterArt)
+                    bossHud=new DungeonBossHud(hud,waveArt,monsterArt,sprites,statusArt,Label,InspectStatus,(unit,slot,image)=>InspectSkill(unit,slot,image,true));
+                soulGauge = new BattleSoulGauge(soulFill, soul, match?.MaximumSoul ?? BattleFlowRules.StandardMaximumSoul, soulDisplay, soulConsume, soulGain,
+                    particles.Single(item => SourceAssetKey.Of(item) == "soul_pati_01.particle"),
+                    particles.Single(item => SourceAssetKey.Of(item) == "soul_consume_pati.particle"),
+                    particleTextures.ToDictionary(texture => SourceAssetKey.Of(texture) + ".sct", StringComparer.Ordinal));
+                turnEntryEffects = new BattleTurnEntryEffects(units, views.Values.Select(view => view.Actor), readyDust);
+                sprites.TryGetValue("focus", out var focusSprite);
+                turnFocus = new BattleTurnFocus(units, focusSprite);
+                if (online?.PresentationMode == OnlineBattleMode.MockArena && onlineAssets?.frenzyPrefab)
                 {
-                    "battle.frenzy.stage" => onlineCopy.frenzyStage, "battle.frenzy.next" => onlineCopy.frenzyNext,
-                    "battle.frenzy.maximum" => onlineCopy.frenzyMaximum, "battle.frenzy.increase" => onlineCopy.frenzyIncrease,
-                    "battle.frenzy.decrease" => onlineCopy.frenzyDecrease, "battle.frenzy.attack" => onlineCopy.frenzyAttack,
-                    "battle.frenzy.effectiveness" => onlineCopy.frenzyEffectiveness, "battle.frenzy.health" => onlineCopy.frenzyHealth,
-                    "battle.frenzy.healing" => onlineCopy.frenzyHealing, "battle.frenzy.barrier" => onlineCopy.frenzyBarrier,
-                    "battle.frenzy.description" => onlineCopy.frenzyDescription, _ => throw new ArgumentOutOfRangeException(nameof(key))
-                });
-            }
-            Refresh();
-            if(online?.Mode==OnlineBattleMode.Dungeon)
-            {
-                this.dungeonInputGate=dungeonInputGate?dungeonInputGate:throw new InvalidOperationException("The scene host must supply its live dungeon input gate.");
-                BattleOnlineLaunch.BindDungeon(Snapshot.BattleId,(RectTransform)hud.GetComponentInParent<Canvas>().transform,
-                    blocked=>
+                    frenzyScope = new BindingScope(default);
+                    frenzyPanel = new BattleFrenzyBinder(hud.transform, onlineAssets.frenzyPrefab, frenzyScope, key => key switch
                     {
-                        if(blocked&&Snapshot.Outcome!=BattleOutcome.InProgress)dungeonResultPresented=true;
-                        dungeonOverlayBlocked=blocked;
-                        if(dungeonInputGate){dungeonInputGate.interactable=!blocked;dungeonInputGate.blocksRaycasts=!blocked;}
-                        UpdateDungeonHudCover();
+                        "battle.frenzy.stage" => onlineCopy.frenzyStage, "battle.frenzy.next" => onlineCopy.frenzyNext,
+                        "battle.frenzy.maximum" => onlineCopy.frenzyMaximum, "battle.frenzy.increase" => onlineCopy.frenzyIncrease,
+                        "battle.frenzy.decrease" => onlineCopy.frenzyDecrease, "battle.frenzy.attack" => onlineCopy.frenzyAttack,
+                        "battle.frenzy.effectiveness" => onlineCopy.frenzyEffectiveness, "battle.frenzy.health" => onlineCopy.frenzyHealth,
+                        "battle.frenzy.healing" => onlineCopy.frenzyHealing, "battle.frenzy.barrier" => onlineCopy.frenzyBarrier,
+                        "battle.frenzy.description" => onlineCopy.frenzyDescription, _ => throw new ArgumentOutOfRangeException(nameof(key))
                     });
-                BattleOnlineLaunch.BindDungeonVictory(Snapshot.BattleId,id=>
+                }
+                Refresh();
+                if(online?.Mode==OnlineBattleMode.Dungeon)
                 {
-                    if(Snapshot.Outcome==BattleOutcome.AllyVictory && Snapshot.Units.Any(unit=>unit.DefinitionId==id && unit.Slot.Side==BattleSide.Ally))
-                        voice.PlayVictory(id);
-                });
+                    this.dungeonInputGate=dungeonInputGate?dungeonInputGate:throw new InvalidOperationException("The scene host must supply its live dungeon input gate.");
+                    BattleOnlineLaunch.BindDungeon(Snapshot.BattleId,(RectTransform)hud.GetComponentInParent<Canvas>().transform,
+                        blocked=>
+                        {
+                            if(blocked&&Snapshot.Outcome!=BattleOutcome.InProgress)dungeonResultPresented=true;
+                            dungeonOverlayBlocked=blocked;
+                            if(dungeonInputGate){dungeonInputGate.interactable=!blocked;dungeonInputGate.blocksRaycasts=!blocked;}
+                            UpdateDungeonHudCover();
+                        });
+                    BattleOnlineLaunch.BindDungeonVictory(Snapshot.BattleId,id=>
+                    {
+                        if(Snapshot.Outcome==BattleOutcome.AllyVictory && Snapshot.Units.Any(unit=>unit.DefinitionId==id && unit.Slot.Side==BattleSide.Ally))
+                            voice.PlayVictory(id);
+                    });
+                }
+                if (!entering) ShowOpeningEffectWords();
+                if(online?.PresentationMode==OnlineBattleMode.Dungeon)dungeonHudCover=new DungeonHudCover(hud);
+                if (measureEntry)
+                {
+                    static string Ms(double start, double end) => ((end - start) * 1000d).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
+                    Debug.Log("ASTRAL_ARENA_INSTALL unitsAndHudMs=" + Ms(started, buildGraphs) +
+                        " graphsMs=" + Ms(buildGraphs, prepareSkills) + " skillsMs=" + Ms(prepareSkills, prepareVoice) +
+                        " audioMs=" + Ms(prepareVoice, buildRemainingHud) + " remainingHudMs=" + Ms(buildRemainingHud, Time.realtimeSinceStartupAsDouble) +
+                        " audioWarmHit=" + (warmedVoice != null));
+                }
             }
-            if (!entering) ShowOpeningEffectWords();
-            if(online?.PresentationMode==OnlineBattleMode.Dungeon)dungeonHudCover=new DungeonHudCover(hud);
-            if (measureEntry)
+            catch
             {
-                static string Ms(double start, double end) => ((end - start) * 1000d).ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
-                Debug.Log("ASTRAL_ARENA_INSTALL unitsAndHudMs=" + Ms(started, buildGraphs) +
-                    " graphsMs=" + Ms(buildGraphs, prepareSkills) + " skillsMs=" + Ms(prepareSkills, prepareVoice) +
-                    " audioMs=" + Ms(prepareVoice, buildRemainingHud) + " remainingHudMs=" + Ms(buildRemainingHud, Time.realtimeSinceStartupAsDouble));
+                // A constructor failure leaves no simulation for the host to dispose.
+                voice.Dispose();
+                throw;
             }
         }
 

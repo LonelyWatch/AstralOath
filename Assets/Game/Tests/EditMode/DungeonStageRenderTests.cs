@@ -51,6 +51,8 @@ namespace AstralOath.Client.Tests
                 var advance=type.GetMethod("SetWavePosition",Members);
                 var tick=type.GetMethod("Tick",Members);
                 float start=0,previous=0;
+                var motion=new MaterialPropertyBlock();
+                float prevGround=0;
                 for(int step=0;step<=waves*8;step++)
                 {
                     float progress=step/8f;
@@ -66,6 +68,16 @@ namespace AstralOath.Client.Tests
                     previous=bounds.center.x;
                     tick.Invoke(stage,new object[]{.5f});
                     Assert.That(image.bounds.center.x,Is.EqualTo(previous).Within(.0001f),art.id+" drifted while stationary");
+                    image.GetPropertyBlock(motion);
+                    float ground=bounds.center.x-motion.GetVector("_RunUv").x*bounds.size.x;
+                    if(step>0)
+                    {
+                        // The reference ground moves 58-59 pixels per 1/15s at 1320px high.
+                        float seconds=(step<=8?2f:3.2f)/8;
+                        float pixels=(prevGround-ground)*1320/(2*halfHeight*seconds);
+                        Assert.That(pixels,Is.InRange(855f,905f),art.id+" ground slipped against the runners");
+                    }
+                    prevGround=ground;
                 }
                 // Two registered Damed combat frames differ by 231 px at 2348 wide.
                 Assert.That((start-previous)/(2*halfWidth),Is.EqualTo(Mathf.Min(2,waves)*231f/2348f).Within(.001f),art.id);
