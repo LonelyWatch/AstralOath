@@ -25,9 +25,77 @@
     "img/_game_hud_bar_charge_2_5.png",
     "img/_game_hud_bar_charge_3_5.png",
     "img/_game_hud_bar_charge_4_5.png",
-    "effect/uieff_encounter_banner.cfx"
+    "effect/uieff_encounter_banner.cfx",
+    "effect/ui_game_hud_go.cfx"
   ],
   "files": [
+    {
+      "source": "SevenEpicRaw/effect/ui_game_hud_go.cfx",
+      "sourceSha256": "52e64efd2505ae333bc65fffc6c2470963cfdf3789b7f37e52ffc186a67453b2",
+      "asset": "RunArrowFx.json",
+      "dependencies": [
+        "RunArrowParticles.json",
+        "RunArrowSpine.json"
+      ],
+      "assetSha256": "eb1f05408566b4bd978a21eb5d2565ff2fa5d6738b21eb36ab862a0030024992"
+    },
+    {
+      "source": "SevenEpicRaw/effect/ui_game_hud_go_pati1.particle",
+      "sourceSha256": "39c81a326a66d3b2719b8ce4582cc6b9424b2004407e319d5409956d605c0677",
+      "asset": "RunArrowParticles.json",
+      "dependencies": [
+        "Assets/Game/Modules/Arena/Res/Animations/DraftFeedback/Particles/Pati03.png"
+      ],
+      "assetSha256": "ce5e27c8bd4d2446f6c21eec45e336a49e36ed35561999200335c4ec279bdcb5"
+    },
+    {
+      "source": "SevenEpicRaw/effect/ui_move_guide_arrow.atlas",
+      "sourceSha256": "b155ea48e7218a687de8abeed6ca610e97653c79fd17d0239446111c7189f107",
+      "asset": "RunArrowAtlas.txt",
+      "dependencies": [
+        "RunArrowIntroPage.png"
+      ],
+      "assetSha256": "b155ea48e7218a687de8abeed6ca610e97653c79fd17d0239446111c7189f107"
+    },
+    {
+      "source": "SevenEpicRaw/effect/ui_move_guide_arrow.scsp",
+      "sourceSha256": "3726ee0ecb1eb5dfad007f1457c2c9e4c3b6677795c8735d2a69d61c7ca094b8",
+      "asset": "RunArrowSpine.json",
+      "dependencies": [
+        "RunArrowAtlas.txt"
+      ],
+      "spineVersion": "2.1.27",
+      "animations": [
+        {
+          "name": "intro",
+          "duration": 0.6000000238418579
+        },
+        {
+          "name": "loop",
+          "duration": 2.0
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "ui_move_guide_arrow.sct",
+          "asset": "RunArrowIntroPage.png"
+        }
+      ],
+      "assetSha256": "ace3de78d8d13c509321ce5868e8f50dc9ce860b6334ce6ce2660c0f80e8d593"
+    },
+    {
+      "source": "SevenEpicRaw/effect/ui_move_guide_arrow.sct",
+      "sourceSha256": "c581cfe30f56d52f960fd4d70798e43595a483e3d3379644df1c4b39e83dd346",
+      "asset": "RunArrowIntroPage.png",
+      "dependencies": [],
+      "texture": {
+        "width": 434,
+        "height": 243,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "29e4b87561b5976c8b363c77cb6a7ecb31d7835b4508c46263a29c54d86d5fe5"
+    },
     {
       "source": "SevenEpicRaw/effect/uieff_boss_encounter.atlas",
       "sourceSha256": "425cf6cec63d965b8a470041e43c3f302fac02ee0e599a6b64108f9dbc7a6329",
@@ -376,6 +444,20 @@
       "asset": "BossHealthBase.png",
       "dependencies": [],
       "assetSha256": "ef32e9bac3bb9ec083d63e41c58db03a33896cde2b5e87dc1d6715b7c40d19cd"
+    },
+    {
+      "source": "SevenEpicRaw/particle/pati_03.sct",
+      "sourceSha256": "5b0dea52e1fb929af01a0ed52cfd671d8632532336e98cfec7948b66b42d74b0",
+      "asset": "Assets/Game/Modules/Arena/Res/Animations/DraftFeedback/Particles/Pati03.png",
+      "dependencies": [],
+      "texture": {
+        "width": 100,
+        "height": 100,
+        "encoding": "SCT1:RGBA8888",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "2f9a947909dd408411a6e000e19b7e24d62f7e03e173423cad10aebdcc8ba692",
+      "assetRoot": "Project"
     }
   ],
   "layouts": [
@@ -388,20 +470,22 @@
       "sha256": "ff55e00c93df4660bb3ff8a5b46007f80db74a5b56989125cee3f67b83cf44de"
     }
   ],
-  "reusedArrow": {
-    "source": "SevenEpicRaw/img/game_hud_arrow.png",
-    "asset": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudArrow.png",
-    "sha256": "1fb862a68db002a35c66fb369e09109e4161a49fa340672236452534cd39c465"
-  },
   "reference": {
     "video": "UserRecording20261210T215549",
-    "interval": "12:34-12:40",
+    "interval": "12:32.817-12:40",
     "selection": "The red skull and serif BOSS match uieff_boss_encounter; the older boss_encounter sans-serif art is deliberately excluded.",
     "sourceScale": 2.24,
     "bossAnimation": "animation",
     "warningAnimation": "uieff_warning_mark",
-    "observedRunSeconds": 1.5,
-    "timingBoundary": "Run duration is a project presentation setting fitted to visible 12:34-12:36; no battle state or rewards are driven by it.",
+    "observedRunSeconds": 3.2,
+    "timingBoundary": "Run duration is fitted to the visible inter-wave guide at x1; no battle state or rewards are driven by it.",
+    "runArrow": {
+      "interval": "12:32.817-12:36.017",
+      "source": "effect/ui_game_hud_go.cfx",
+      "selection": "The right-facing silver guide moves and glows with blue particles at x1. game_hud_arrow is a tap gesture.",
+      "placement": "Right inset 202 and centre offset down 2.5 at 720 design height. Fitted to the 2348x1320 recording.",
+      "clock": "The two-second loop repeats in about 100 frames at 60 fps. The fitted 1.2 scale only applies to the guide."
+    },
     "clear": {
       "interval": "13:36-13:40",
       "source": "effect/uieff_stageclear.cfx",

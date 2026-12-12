@@ -45,18 +45,47 @@ namespace AstralOath.Client.Tests
             wave = new DungeonWavePlayTests();
             waveSteps = wave.QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss();
             bool checkedResult = false;
+            BattleHudPreview host = null;
+            BindingMap hud = null;
+            Transform clear = null, shade = null;
+            bool sawClear = false, dyingDuringClear = false, uncoveredBeforeResult = false;
             while (waveSteps.MoveNext())
             {
                 yield return waveSteps.Current;
+                if (checkedResult) continue;
+                if (!host && BattleOnlineLaunch.DungeonOverlayRoot)
+                {
+                    var scene = (Scene)typeof(DungeonWavePlayTests).GetField("scene", Members).GetValue(wave);
+                    host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(value => value);
+                    hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Members).GetValue(host);
+                    clear = hud.transform.Find("DungeonClear");
+                    shade = hud.transform.Find("DungeonClearShade");
+                }
+                if (!host) continue;
+                if (clear.gameObject.activeInHierarchy)
+                {
+                    sawClear = true;
+                    var simulation = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
+                    var views = (IDictionary)simulation.GetType().GetField("views", Members).GetValue(simulation);
+                    dyingDuringClear |= views.Values.Cast<object>().Any(view => (bool)view.GetType().GetProperty("IsDying", Members).GetValue(view));
+                }
+                if (sawClear && (!clear.gameObject.activeInHierarchy || !shade.gameObject.activeInHierarchy)) uncoveredBeforeResult = true;
                 bool finished = (bool)typeof(BattleOnlineLaunch).GetField("dungeonFinished", Static).GetValue(null);
-                if (!finished || checkedResult) continue;
+                if (!finished) continue;
                 checkedResult = true;
-                var scene = (Scene)typeof(DungeonWavePlayTests).GetField("scene", Members).GetValue(wave);
-                var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(value => value);
-                var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Members).GetValue(host);
+                BattleOnlineLaunch.CompleteDungeonResult("unrelated-battle", visible: false);
+                yield return null; // No result view has been supplied by this controlled subscriber.
+                var errors = new List<string>();
+                if (!sawClear) errors.Add("CLEAR never appeared.");
+                if (dyingDuringClear) errors.Add("CLEAR stopped the source death particles before completion.");
+                if (uncoveredBeforeResult) errors.Add("Uncovered battle frame between CLEAR and the result notification.");
+                if (!clear.gameObject.activeInHierarchy || !shade.gameObject.activeInHierarchy)
+                    errors.Add("The result receipt and MVP are still loading but CLEAR is already hidden.");
+                Assert.That(errors, Is.Empty);
                 AssertCovered(hud);
-                BattleOnlineLaunch.SetDungeonOverlayBlocked(false);
+                BattleOnlineLaunch.CompleteDungeonResult(host.SimulationSnapshot.BattleId, visible: false);
                 yield return null;
+                Assert.That(clear.gameObject.activeSelf || shade.gameObject.activeSelf, Is.False, "Unblocking after failed composition must also release CLEAR.");
                 AssertCovered(hud, false);
                 BattleOnlineLaunch.SetDungeonOverlayBlocked(true);
                 yield return null;
@@ -119,6 +148,25 @@ namespace AstralOath.Client.Tests
             Assert.That(task.Exception.GetBaseException(), Is.TypeOf<KeyNotFoundException>());
             Assert.That(fixture.ActiveTerminals(), Is.Zero, "A failed terminal may not leave active blank energy bars over MVP.");
             Assert.That(fixture.View.Root.activeInHierarchy, Is.True, "The existing result stays usable when its next panel fails.");
+            Assert.That(fixture.View.Root.GetComponent<BindingMap>().Require<GameButton>("confirm").interactable, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator RewardCannotAppearOrReceiveInputBeforeItsPortraitIsReady()
+        {
+            using var fixture = new TerminalFixture();
+            fixture.View.Hide();
+            var portrait = new TaskCompletionSource<bool>();
+            var services = new DungeonUiServices { ShowMvp = (_, __, ___) => portrait.Task };
+            var opening = new DungeonRewardBinder(fixture.View, fixture.Copy, services, () => Task.CompletedTask).OpenAsync(fixture.Owner,
+                new DungeonRewardDto { battleId = "result-controls", outcome = "ally_win", mvp = new DungeonHeroDto { name = "MVP" } });
+            yield return null;
+            bool appearedEarly = fixture.View.Root.activeInHierarchy;
+            Assert.That(opening.IsCompleted, Is.False);
+            portrait.SetResult(true);
+            yield return Await(opening); opening.GetAwaiter().GetResult();
+            Assert.That(appearedEarly, Is.False, "Do not publish a partially loaded result under the CLEAR overlay.");
+            Assert.That(fixture.View.Root.activeInHierarchy, Is.True);
             Assert.That(fixture.View.Root.GetComponent<BindingMap>().Require<GameButton>("confirm").interactable, Is.True);
         }
 

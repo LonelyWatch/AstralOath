@@ -319,3 +319,7 @@ GM 目录使用整项方形卡片网格，原图为主体，名称与持有量�
 ## 副本开发检查
 
 隔离开发 Player 的 `StartupNavigation.DungeonCheck` 通过根画布相机和实际事件命中完成交互。配队分开记录页面可见与四人模型就绪时间、开战费用文本、名册展开及收起截图。费用截断、按钮被遮挡或无法返回敌情均会中断该次检查。
+
+## 副本跑动与结算衔接
+
+StartupNavigation.Dungeons 在配队页作用域内管理预载，开战时将已准备的资源交给战斗入口，取消和离开时释放。StartupNavigation.DungeonBattle 按战斗标识交接结算。Windows 开发检查在 DungeonCheck 中分开记录进场、跑动、末击、死亡尾效、CLEAR 和奖励出现，缺失的阶段不能当作实拍。

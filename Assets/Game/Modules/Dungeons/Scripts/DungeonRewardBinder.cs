@@ -18,7 +18,7 @@ namespace AstralOath.Client.Dungeons
         public async Task OpenAsync(BindingScope scope,DungeonRewardDto result)
         {
             if(result==null||string.IsNullOrEmpty(result.battleId))throw new ArgumentException("An authoritative dungeon receipt is required.",nameof(result));
-            scope.Token.ThrowIfCancellationRequested();view.Show();scope.Add(()=>{if(view.Root)view.Hide();});
+            scope.Token.ThrowIfCancellationRequested();view.Hide();scope.Add(()=>{if(view.Root)view.Hide();});
             DungeonUiBits.Fit(view,view.Get<RectTransform>("layout"),scope);
             var notice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("notice")));scope.Add(notice.Hide);
             var status=view.Get<GameText>("status");status.text="";
@@ -97,6 +97,7 @@ namespace AstralOath.Client.Dungeons
             PaintActions();
             var image=view.Get<RawImage>("mvpImage");image.texture=null;if(result.mvp!=null&&services.ShowMvp!=null)await services.ShowMvp(result.mvp,image,scope);
             scope.Token.ThrowIfCancellationRequested();
+            view.Show();
             string L(string key)=>locale.Resolve("dungeon."+key);
         }
         internal static void PaintAvatar(BindingMap map,DungeonHeroDto hero)

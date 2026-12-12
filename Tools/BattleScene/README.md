@@ -64,3 +64,7 @@ Unity 的SpriteRenderer已将实例颜色转换到渲染色域；本目录Sprite
 菜单按七typeId固定原图，各难度沿用；装备战场保留原动态Damed，另六 `DungeonBgAuthor.BuildStages()` 输出独立单Sprite世界预制与 `BackdropStages.asset`，designSize沿原图尺寸、coverViewport保持比例、runDistance为0、combatBrightness来自共用配置。正式 `DungeonWaveAuthor` 合并两作者结果，`DungeonUiAuthor` 在创建现Art后调用 `SynchronizeUi()`，不由导入器修改场景或手写现有WaveArt。Damed导出只收自己的七stageIds，验证器仍严格覆盖49关并拒绝未知、错类、重复或缺失。七张原图选择是用户允许的本项目主题设计，不能作为原巨树素材已定位或全部原战场已还原的证据。
 
 `battleScale`（有限1..2）与 `battleAnchorY`（有限0..1）为显式战场构图校准，默认1／.5。作者对整张Sprite同比缩放，位置用 `(.5-anchorY)*(scale-1)*原图高*sourcePixel` 保持指定竖向锚点；原图、Sprite rect与人物站位不变，Runtime cover算法也不变，菜单不消费这两个战场字段。冰湖当前1.4／0、花园1.8／0以底部为锚放大，使实际三比例截图暴露的后排山体／花台前脚位回到地面；这不是原引擎参数，最终仍须复拍确认，不能用源验证通过替代脚线验收。
+
+## 副本跑动与结算衔接
+
+ImportDungeonWaves.py 从只读来源登记 ui_game_hud_go、ui_move_guide_arrow 和随箭头移动的粒子数据。用 --check 核对原始输入与项目文件。后续执行 DungeonWaveAuthor.InstallRunArrow 绑定效果，箭头图页由骨骼使用，不作为界面小图打入通用图集。

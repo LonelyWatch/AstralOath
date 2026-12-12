@@ -15,7 +15,10 @@ namespace AstralOath.Client.BattleScene
         public float entryIdleSeconds=.5f,entryRunSeconds=2f,entryTitleHoldSeconds=1f,entryTitleFadeSeconds=.5f;
         public GameObject pausePrefab;
         public DungeonStageArt[] stages=System.Array.Empty<DungeonStageArt>();
-        public Sprite advanceArrow,bossHealthBase,bossHealthFrame,bossHealthSub;
+        public BattleSkillPresentationAsset runArrow;
+        public TextAsset runArrowCfx,runArrowParticles;
+        public Texture2D runArrowDot;
+        public Sprite bossHealthBase,bossHealthFrame,bossHealthSub;
         public TMP_FontAsset levelFont;
         public Sprite levelTag,topBackdrop,waveSwords,lootIcon,chargeEnd;
         public Sprite healthFill,healthTrail,healthSplit;
@@ -25,7 +28,7 @@ namespace AstralOath.Client.BattleScene
         public string warningAnimation="uieff_warning_mark",bossAnimation="animation";
         public float bossRevealSeconds=1.3333f;
         public string clearStartAnimation="start_clear",clearLoopAnimation="loop_clear";
-        public float sourceScale=2.24f,referenceWidth=2348f,runSeconds=1.5f;
+        public float sourceScale=2.24f,referenceWidth=2348f,runSeconds=3.2f;
         public Vector2 clearAnchor=new Vector2(.5f,.72f);
         public float clearScale=.7f,clearHoldSeconds=3f;
     }

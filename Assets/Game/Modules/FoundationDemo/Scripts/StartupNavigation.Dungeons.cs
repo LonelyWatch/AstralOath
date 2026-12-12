@@ -21,6 +21,7 @@ namespace AstralOath.Client.FoundationDemo
     internal sealed partial class StartupNavigation
     {
         private DungeonStageDto dungeonStage;
+        private BattleOnlineLaunch.Preparation dungeonPreparation;
         private string dungeonBattleId;
         private string dungeonCategoryTitle;
         private string[] dungeonHeroes;
@@ -63,6 +64,38 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var view=await views.CreateAsync<DungeonReady>(assets,parent,scope);
                 var (services,copy)=await DungeonServices(scope,true);
+                // Only the visible preparation page owns a preload. Inspection describes every
+                // wave, while the common formation callback supplies the selected four heroes.
+                var inspect=services.ReadEnemies;
+                var render=services.CreateFormationRendering;
+                DungeonEnemyDto[] enemies=null;
+                services.ReadEnemies=async (row,assetsScope)=>enemies=await inspect(row,assetsScope);
+                services.CreateFormationRendering=async (map,heroes,assetsScope)=>
+                {
+                    var rendering=await render(map,heroes,assetsScope);
+                    scope.Token.ThrowIfCancellationRequested();
+                    var lease=BattleOnlineLaunch.BeginPreload(assets,scenes,scope.Token,requireDecisionClock:false);
+                    if(lease==null)return rendering;
+                    dungeonPreparation=lease;
+                    scope.Add(()=>
+                    {
+                        if(dungeonPreparation!=lease)return;
+                        dungeonPreparation=null;lease.Dispose();
+                    });
+                    if(enemies!=null)lease.WarmDungeon(enemies.Select(e=>e.id));
+                    var show=rendering.ShowTeam;
+                    var byId=heroes.ToDictionary(h=>h.instanceId,h=>h.templateId,StringComparer.Ordinal);
+                    string[] last=null;
+                    rendering.ShowTeam=slots=>
+                    {
+                        show?.Invoke(slots);
+                        if(lease!=dungeonPreparation)return;
+                        var selected=slots.Where(s=>!string.IsNullOrEmpty(s)&&byId.ContainsKey(s)).Select(s=>byId[s]).ToArray();
+                        if(last!=null&&last.SequenceEqual(selected))return;
+                        last=selected;lease.WarmRoster(selected);
+                    };
+                    return rendering;
+                };
                 await new DungeonReadyBinder(view,copy,services,()=>ShowDungeons(token,stage)).OpenAsync(scope,stage);
             });
         }

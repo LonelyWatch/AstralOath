@@ -30,6 +30,7 @@ namespace AstralOath.Client.BattleScene
         private static string dungeonBattleId;
         private static RectTransform dungeonOverlayRoot;
         private static Action<bool> dungeonInputBlocker;
+        private static Action releaseDungeonClear;
         private static bool dungeonFinished;
         private static Action<string> dungeonVictoryPlayer;
         private static bool dungeonVictoryPlayed;
@@ -38,6 +39,7 @@ namespace AstralOath.Client.BattleScene
         public static void SetDungeonOverlayBlocked(bool blocked)
         {
             if(!dungeonOverlayRoot || dungeonInputBlocker==null)throw new InvalidOperationException("No dungeon scene owns the overlay.");
+            if(!blocked && dungeonFinished)ReleaseDungeonClear();
             dungeonInputBlocker(blocked);
         }
 
@@ -46,7 +48,28 @@ namespace AstralOath.Client.BattleScene
             if(string.IsNullOrEmpty(battleId)||!root||block==null)throw new ArgumentException("A dungeon overlay requires a scene owner.");
             if(dungeonOverlayRoot)throw new InvalidOperationException("A dungeon overlay is already owned.");
             dungeonBattleId=battleId;dungeonOverlayRoot=root;dungeonInputBlocker=block;dungeonFinished=false;
+            releaseDungeonClear=null;
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
+        }
+
+        internal static void HoldDungeonClear(string battleId,Action release)
+        {
+            if(battleId!=dungeonBattleId || release==null)throw new InvalidOperationException("The dungeon scene does not own CLEAR.");
+            releaseDungeonClear=release;
+        }
+
+        // The scene owns the crest; the composition layer knows when its complete
+        // result can take over, or when a failed load must give input back.
+        public static void CompleteDungeonResult(string battleId,bool visible)
+        {
+            if(!dungeonFinished || battleId!=dungeonBattleId || !dungeonOverlayRoot)return;
+            if(visible)ReleaseDungeonClear();
+            else SetDungeonOverlayBlocked(false);
+        }
+
+        private static void ReleaseDungeonClear()
+        {
+            var release=releaseDungeonClear;releaseDungeonClear=null;release?.Invoke();
         }
 
         internal static void BindDungeonVictory(string battleId,Action<string> play)
@@ -70,6 +93,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(battleId!=dungeonBattleId)return;
             dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
+            releaseDungeonClear=null;
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
@@ -87,6 +111,7 @@ namespace AstralOath.Client.BattleScene
             Returning = null;
             Exited = null;
             DungeonFinished=null;dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
+            releaseDungeonClear=null;
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
@@ -115,11 +140,11 @@ namespace AstralOath.Client.BattleScene
             if (input) input.enabled = true;
         }
 
-        public static Preparation BeginPreload(IAssetService assets, ISceneAssetService scenes, CancellationToken token)
+        public static Preparation BeginPreload(IAssetService assets, ISceneAssetService scenes, CancellationToken token, bool requireDecisionClock=true)
         {
             if (assets == null || scenes == null || token.IsCancellationRequested || IsActive ||
                 pendingPreparation != null || SceneManager.GetSceneByPath(ScenePath).isLoaded) return null;
-            return pendingPreparation = new Preparation(assets, scenes, token);
+            return pendingPreparation = new Preparation(assets, scenes, token, requireDecisionClock);
         }
 
         // The draft owns this lease until launch consumes it or the draft closes.
@@ -189,6 +214,17 @@ namespace AstralOath.Client.BattleScene
                 if (disposed || sceneTaken) return;
                 var roster = heroIds.ToArray();
                 if (roster.Length > 0) ObserveFault(WarmRosterAsync(roster));
+            }
+
+            public void WarmDungeon(IEnumerable<string> enemies)
+            {
+                if(!disposed&&!sceneTaken)ObserveFault(WarmDungeonAsync(enemies.Distinct(StringComparer.Ordinal).ToArray()));
+            }
+
+            private async Task WarmDungeonAsync(string[] enemies)
+            {
+                var staged=await scene;
+                if(!disposed&&!sceneTaken)await staged.Host.WarmDungeonAsync(enemies,scope.Token);
             }
 
             private async Task WarmRosterAsync(string[] roster)
@@ -319,8 +355,8 @@ namespace AstralOath.Client.BattleScene
 
         public static Task LoadDungeonAsync(IAssetService assets,ISceneAssetService scenes,Uri endpoint,
             string roomId,string battleId,string contentHash,string battleContentHash,string bearer,CancellationToken cancellationToken,
-            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null,DungeonBattleUi dungeonUi=null) =>
-            LoadCoreAsync(assets,scenes,endpoint,roomId,battleId,contentHash,bearer,true,cancellationToken,null,null,
+            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null,DungeonBattleUi dungeonUi=null,Preparation prepared=null) =>
+            LoadCoreAsync(assets,scenes,endpoint,roomId,battleId,contentHash,bearer,true,cancellationToken,null,prepared,
                 OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi);
 
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,

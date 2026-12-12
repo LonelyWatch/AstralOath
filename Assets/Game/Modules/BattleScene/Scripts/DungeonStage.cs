@@ -29,19 +29,28 @@ namespace AstralOath.Client.BattleScene
         float brightness=1f;
         readonly GameObject prior;
         readonly bool priorActive;
+        // Registered Damed ground positions in the two 2348-wide combat frames.
+        // A single backdrop has no repeating tiles. Budget at most two such
+        // displacements across the full route and share them among its runs.
+        const float RunWidthFraction=231f/2348f;
+        readonly int runCount;
+        readonly float backdropHalfWidth;
+        float backdropStride;
         Vector2Int size;
         float baseline,layoutAspect,elapsed,wavePhase,entryRunOffset;
         bool disposed;
         internal GameObject Background=>root.gameObject;
         internal GameObject PriorBackground=>prior;
         internal float WavePosition=>wavePhase;
-        internal DungeonStage(DungeonStageArt art,Camera camera,GameObject prior)
+        internal DungeonStage(DungeonStageArt art,Camera camera,GameObject prior):this(art,camera,prior,1){}
+        internal DungeonStage(DungeonStageArt art,Camera camera,GameObject prior,int waveCount)
         {
             if(art==null||!art.stagePrefab||!camera||art.sourcePixel<=0||art.designSize.x<=0||art.designSize.y<=0||
                 art.referenceFrame.width<=0||art.referenceFrame.height<=0||art.runDistance<0||
                 !float.IsFinite(art.combatBrightness)||art.combatBrightness<0||art.combatBrightness>1)
                 throw new InvalidDataException("The dungeon stage requires its original layered presentation.");
             this.art=art;this.camera=camera;this.prior=prior;priorActive=prior&&prior.activeSelf;
+            runCount=Mathf.Max(1,waveCount); // Entry plus one run per wave boundary.
             assets=art.assets.ToDictionary(value=>value.source,StringComparer.Ordinal);
             root=UnityEngine.Object.Instantiate(art.stagePrefab).transform;root.name="DungeonStage";
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root.gameObject,camera.gameObject.scene);
@@ -67,6 +76,19 @@ namespace AstralOath.Client.BattleScene
                         if(!string.IsNullOrEmpty(item.skeletonSource))CreateSkeleton(item.skeletonSource,parent,item.animation,item.loop,0,item.timeScale,sorting);
                         if(!string.IsNullOrEmpty(item.cfxSource))CreateCfx(item.cfxSource,parent,sorting);
                     }
+                }
+                if(art.coverViewport&&art.runDistance==0&&layers.Count==1&&layers[0].Art.repeatWidth==0&&layers[0].Art.speed==0)
+                {
+                    // Respect the authored framing (including the enlarged lake
+                    // and garden) rather than zooming every source a second time.
+                    var layer=layers[0];
+                    var image=layer.Root.GetComponent<SpriteRenderer>();
+                    if(!image||!image.sprite)throw new InvalidDataException("A whole dungeon backdrop requires a sprite.");
+                    var bounds=image.localBounds;
+                    float xScale=layer.Root.localScale.x;
+                    float center=layer.Origin.x+bounds.center.x*xScale+(.5f-art.referenceFrame.center.x)*art.designSize.x*art.sourcePixel;
+                    backdropHalfWidth=bounds.extents.x*Mathf.Abs(xScale)-Mathf.Abs(center);
+                    if(backdropHalfWidth<=0)throw new InvalidDataException("The dungeon backdrop does not span its frame center.");
                 }
                 brightnessRenderers=root.GetComponentsInChildren<Renderer>(true);
                 Layout();Tick(0);
@@ -133,6 +155,12 @@ namespace AstralOath.Client.BattleScene
             {
                 float width=art.designSize.x*art.sourcePixel*art.referenceFrame.width;
                 scale=Mathf.Max(scale,2*view*aspect/width);
+                if(backdropHalfWidth>0)
+                {
+                    float travel=2*view*aspect*RunWidthFraction*Mathf.Min(2,runCount);
+                    scale=Mathf.Max(scale,(view*aspect+Mathf.Abs(art.cameraOffset.x)+travel*.5f)/backdropHalfWidth);
+                    backdropStride=travel/(scale*runCount);
+                }
             }
             root.localScale=Vector3.one*scale;
             root.position=new Vector3((.5f-art.referenceFrame.center.x)*art.designSize.x*art.sourcePixel*scale+art.cameraOffset.x,
@@ -166,10 +194,18 @@ namespace AstralOath.Client.BattleScene
                 brightnessBlock.SetFloat(Brightness,brightness);renderer.SetPropertyBlock(brightnessBlock);
             }
         }
-        internal void SetWavePosition(float phase){wavePhase=Mathf.Max(0,phase);Pose();}
+        internal void SetWavePosition(float phase){wavePhase=Mathf.Max(0,phase);entryRunOffset=0;Pose();}
         internal void SetEntryRunProgress(float progress){entryRunOffset=Mathf.Clamp01(progress)-1;Pose();}
         void Pose()
         {
+            if(backdropHalfWidth>0)
+            {
+                // Absolute run progress also restores the same crop after a seek
+                // or resize. Never wrap or turn back at a wave boundary.
+                float progress=Mathf.Clamp(wavePhase+entryRunOffset+1,0,runCount);
+                layers[0].Root.localPosition=layers[0].Origin+Vector3.left*((progress-runCount*.5f)*backdropStride);
+                return;
+            }
             foreach(var layer in layers)
             {
                 float offset=art.runDistance*art.sourcePixel*layer.Art.parallax*(wavePhase+entryRunOffset)+layer.Art.speed*elapsed;

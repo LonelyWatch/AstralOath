@@ -784,7 +784,22 @@ MonoBehaviour:
       loop: 1
     assets: []
     sourceLayers: {fileID: 4900000, guid: a1a77579fe4a53d1be0c8bfa75bcb805, type: 3}
-  advanceArrow: {fileID: 21300000, guid: 11ef83e9273d60d4582750ba963e2f64, type: 3}
+  runArrow:
+    source: effect/ui_move_guide_arrow.scsp
+    document: {fileID: 4900000, guid: 7ba3747e007a5e049e9b851fbec226a1, type: 3}
+    atlas: {fileID: 4900000, guid: 029a300fb05857e98ff014733ea47413, type: 3}
+    pageNames:
+    - ui_move_guide_arrow.sct
+    pages:
+    - {fileID: 2800000, guid: 6b031633c5ec5f928f0dca1b0e10f957, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    materialTemplate: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 1
+  runArrowCfx: {fileID: 4900000, guid: 91a38b9e04145d5f8e27e76a33440575, type: 3}
+  runArrowParticles: {fileID: 4900000, guid: 7891471566c755a0a1be257bb2c87240, type: 3}
+  runArrowDot: {fileID: 2800000, guid: 78d168fc867d5e2288fb3671aa940a1b, type: 3}
   bossHealthBase: {fileID: 21300000, guid: 695129654fac52d9aad35c532d83b05b, type: 3}
   bossHealthFrame: {fileID: 21300000, guid: e42bf63c8e7056a7be4c28b24cfca072, type: 3}
   bossHealthSub: {fileID: 21300000, guid: 23867630111456a192cfa51ccd6530ec, type: 3}
@@ -831,7 +846,7 @@ MonoBehaviour:
   clearLoopAnimation: loop_clear
   sourceScale: 2.24
   referenceWidth: 2348
-  runSeconds: 1.5
+  runSeconds: 3.2
   clearAnchor: {x: 0.5, y: 0.72}
   clearScale: 0.7
   clearHoldSeconds: 3

@@ -256,7 +256,11 @@ namespace AstralOath.Client.FoundationDemo
                 if (app.dungeonResultTask != null) await Bounded(app.dungeonResultTask, 60);
                 stopped = true; await observer;
                 foreach (string state in new[] { "EntryIdle", "EntryRun", "Encounter", "WaveRun", "Warning", "Boss", "Clear" })
-                    if (!phases.Contains(state)) throw new InvalidOperationException("A required actual presentation phase was not observed: " + state);
+                    if (!phases.Contains(state))
+                    {
+                        proof["missingPhase"] = state;
+                        throw new InvalidOperationException("A required actual presentation phase was not observed: " + state);
+                    }
                 var receipt = await Bounded(app.ReadFeature<DungeonReceipt>("/api/dungeons/battles/" + battleId + "/result", null, ct));
                 if (!receipt.finished || receipt.abandoned || receipt.id != battleId || receipt.outcome != (int)app.dungeonFinal.Outcome)
                     throw new InvalidDataException("The real terminal receipt does not match the completed scene.");
@@ -366,6 +370,7 @@ namespace AstralOath.Client.FoundationDemo
 
             async Task ObserveBattle()
             {
+                double lastHit = -1;
                 while (!stopped)
                 {
                     Check();
@@ -374,11 +379,22 @@ namespace AstralOath.Client.FoundationDemo
                     {
                         object simulation = ReadField(host, "simulation");
                         object transition = ReadField(simulation, "waveTransition");
+                        if (host.SimulationSnapshot.Outcome == AstralOath.Shared.Battle.BattleOutcome.AllyVictory && !phases.Contains("Clear"))
+                        {
+                            if (lastHit < 0) lastHit = Time.realtimeSinceStartupAsDouble;
+                            double seconds = Time.realtimeSinceStartupAsDouble - lastHit;
+                            if (seconds >= .05 && phases.Add("FinalHit")) QueueShot("FinalHit");
+                            if (seconds >= 1.2 && phases.Add("DeathTail")) QueueShot("DeathTail");
+                        }
+                        if (transition != null && phases.Contains("Clear") && ReadField(transition,"completed") == null &&
+                            phases.Add("Handoff")) QueueShot("Handoff");
                         if (transition != null && ReadField(transition, "completed") != null)
                         {
                             bool arrival = (bool)ReadField(transition, "arrival");
                             int phase = (int)ReadField(transition, "phase");
                             float elapsed = (float)ReadField(transition, "elapsed");
+                            if (!arrival && phase == 0 && elapsed >= 2.65f && phases.Add("RunEnd")) QueueShot("RunEnd");
+                            if (!arrival && phase == 3 && elapsed >= 2.0f && phases.Add("Crest")) QueueShot("Crest");
                             string state = arrival ? phase == 4 ? "EntryIdle" : phase == 5 ? "EntryRun" : phase == 6 ? "Encounter" : null :
                                 phase == 0 ? "WaveRun" : phase == 1 ? "Warning" : phase == 2 ? "Boss" : phase == 3 ? "Clear" : null;
                             float trackTime = elapsed;

@@ -38,12 +38,14 @@ namespace AstralOath.Client.FoundationDemo
                     invitation.contentHash,invitation.battleContentHash,await socialBearer(ct),ct,
                     id=>{var item=artifactArt.Find(id);return(item?.template.Name,item?.combatIcon);},currentPresentation,
                     new DungeonBattleUi(stage.displayName,request=>EndDungeonForNavigation(false,request),
-                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle));
+                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle),dungeonPreparation);
+                dungeonPreparation=null;
                 dungeonRequestId=dungeonRequestBody=null;
             }
             catch
             {
                 // Keep the accepted request for an idempotent retry, but no battle route owns a failed entry.
+                dungeonPreparation?.Dispose();dungeonPreparation=null;
                 dungeonBattleId=null;dungeonFinal=null;
                 throw;
             }
@@ -138,15 +140,21 @@ namespace AstralOath.Client.FoundationDemo
                 }
                 await new DungeonRewardBinder(view,copy,services,Confirm).OpenAsync(scope,result);
                 scope.Token.ThrowIfCancellationRequested();
+                BattleOnlineLaunch.CompleteDungeonResult(id,visible:true);
                 if(receipt.outcome==(int)BattleOutcome.AllyVictory&&mvp!=null)BattleOnlineLaunch.PlayDungeonVictory(mvp.templateId);
             }
-            catch(OperationCanceledException)when(scope.Token.IsCancellationRequested){scope.Dispose();}
+            catch(OperationCanceledException)when(scope.Token.IsCancellationRequested){CloseFailedResult();}
             catch(Exception error)
             {
                 Debug.LogError("Dungeon result could not be displayed: "+error.GetType().Name);
+                CloseFailedResult();
+            }
+            void CloseFailedResult()
+            {
                 scope.Dispose();
-                if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
-                BattleOnlineLaunch.SetDungeonOverlayBlocked(false);
+                if(!ReferenceEquals(dungeonResultScope,scope))return;
+                dungeonResultScope=null;
+                BattleOnlineLaunch.CompleteDungeonResult(id,visible:false);
             }
         }
 

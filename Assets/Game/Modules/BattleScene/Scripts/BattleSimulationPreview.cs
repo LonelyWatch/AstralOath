@@ -479,7 +479,7 @@ namespace AstralOath.Client.BattleScene
         }
 
         private bool DungeonMenuCovered=>online?.Mode==OnlineBattleMode.Dungeon&&(IsPaused||dungeonResultPresented&&dungeonOverlayBlocked);
-        private bool DungeonCombatCovered=>DungeonMenuCovered||dungeonResultPresented||waveTransition?.IsRunning==true;
+        private bool DungeonCombatCovered=>DungeonMenuCovered||dungeonResultPresented||waveTransition?.IsRunning==true||waveTransition?.HoldingClear==true;
         private void UpdateDungeonHudCover()
         {
             dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered);
@@ -501,7 +501,10 @@ namespace AstralOath.Client.BattleScene
             get
             {
                 if (playback.Count != 0 || HasActionPresentation || waveTransition?.IsRunning==true) return true;
-                foreach (var view in views.Values) if (view.BlocksNextAction) return true;
+                // An ordinary skill can overlap a particle tail. CLEAR takes over
+                // the clock entirely, so the last dungeon deaths must finish first.
+                bool endingDungeon = online?.Mode == OnlineBattleMode.Dungeon && Snapshot.Outcome != BattleOutcome.InProgress;
+                foreach (var view in views.Values) if (view.BlocksNextAction || (endingDungeon && view.IsDying)) return true;
                 return false;
             }
         }
@@ -635,7 +638,20 @@ namespace AstralOath.Client.BattleScene
             turnEntryEffects.Tick(Mathf.Max(0f, actionDelta));
             voice.Tick();
             soulGauge.Tick(delta);
-            if(waveTransition?.IsRunning==true){waveTransition.Tick(delta);return;}
+            if(waveTransition?.IsRunning==true)
+            {
+                // Travelling starts as soon as the bodies fade. Keep the old
+                // roster's smoke on its action clock without advancing combat.
+                foreach(var view in views.Values)view.TickDeath(Mathf.Max(0f,actionDelta));
+                waveTransition.Tick(delta);
+                return;
+            }
+            if(waveTransition?.HoldingClear==true)
+            {
+                waveTransition.Tick(delta);
+                ShowOnlineResult();
+                return;
+            }
             AdvancePresentation(Mathf.Max(0f, actionDelta));
             if (Busy) return;
             // Soul burn belongs to the whole presented action chain, including
@@ -1427,7 +1443,7 @@ namespace AstralOath.Client.BattleScene
         {
             using var sample = RefreshMarker.Auto();
             presentationRoster.Reset(Snapshot);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition((Snapshot.Wave?.Index??1)-1);
-            if(waveTransition?.IsRunning!=true)dungeonStage?.SetCombatPhase(!entering&&Snapshot.Outcome==BattleOutcome.InProgress);
+            if(waveTransition?.IsRunning!=true && waveTransition?.HoldingClear!=true)dungeonStage?.SetCombatPhase(!entering&&Snapshot.Outcome==BattleOutcome.InProgress);
             hud.Require<GameText>("wave").text=Snapshot.Wave==null?"1 / 1":Snapshot.Wave.Index+"/"+Snapshot.Wave.Count;
             UpdateTurnFocus(0f);
             foreach (var state in Snapshot.Units)
@@ -1756,12 +1772,14 @@ namespace AstralOath.Client.BattleScene
                 {
                     if(!dungeonClearPresented && Snapshot.Outcome==BattleOutcome.AllyVictory && !Busy && !entering && waveTransition!=null)
                     {
-                        dungeonClearPresented=true;waveTransition.BeginClear(()=>{});return;
+                        dungeonClearPresented=true;waveTransition.BeginClear(()=>{});
+                        BattleOnlineLaunch.HoldDungeonClear(Snapshot.BattleId,waveTransition.ReleaseClear);
+                        return;
                     }
                     // The authoritative terminal snapshot can precede the last
                     // attack and CLEAR. Only the completed presentation restores
                     // travel/result light; CanAct and pause never choose this phase.
-                    if(Snapshot.Outcome!=BattleOutcome.InProgress&&!Busy&&!entering)dungeonStage?.SetCombatPhase(false);
+                    if(Snapshot.Outcome!=BattleOutcome.InProgress&&!Busy&&!entering&&waveTransition?.HoldingClear!=true)dungeonStage?.SetCombatPhase(false);
                     BattleOnlineLaunch.NotifyDungeonFinished(Snapshot,Busy||entering);
                 }
                 else if(Snapshot.Outcome!=BattleOutcome.InProgress&&!Busy&&!entering)dungeonStage?.SetCombatPhase(false);
@@ -1990,6 +2008,10 @@ namespace AstralOath.Client.BattleScene
             {
                 status.Tick(delta);
                 SyncStatusEffects(delta);
+                TickDeath(delta);
+            }
+            public void TickDeath(float delta)
+            {
                 if (death?.IsRunning != true) return;
                 Actor.TickDefeatPose(Mathf.Min(delta, death.RemainingPoseSeconds));
                 death.Tick(delta);

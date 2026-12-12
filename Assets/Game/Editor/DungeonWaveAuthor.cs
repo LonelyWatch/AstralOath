@@ -44,7 +44,7 @@ namespace AstralOath.Editor
                 pageNames=new[]{"uieff_stageclear.sct"},pages=new[]{Load<Texture2D>(Root+"Res/DungeonWaves/ClearIntroPage.png")},
                 premultipliedAlpha=true,scale=1
             };
-            art.advanceArrow=Load<Sprite>(Root+"Res/Textures/Hud/game_hud_arrow.png");
+            ConfigureRunArrow(art);
             art.bossHealthBase=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthBase.png");
             art.bossHealthFrame=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthFrame.png");
             art.bossHealthSub=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthSub.png");
@@ -66,13 +66,39 @@ namespace AstralOath.Editor
             art.bossWarning=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/BossWarning.wav");
             art.bossEncounter=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/BossEncounter.wav");
             art.stageClear=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/StageClear.wav");
-            art.sourceScale=2.24f;art.referenceWidth=2348;art.runSeconds=1.5f;
+            art.sourceScale=2.24f;art.referenceWidth=2348;
             art.bossRevealSeconds=JObject.Parse(source.document.text)["animations"]["animation"]["slots"]["boss"]["attachment"][0]["time"].Value<float>();
             // Measured upper-centre placement from the complete 2348x1320 CLEAR reference.
             // Native loop-phase capture remains the acceptance boundary for this calibration.
             art.clearAnchor=new Vector2(.5f,.72f);art.clearScale=.7f;art.clearHoldSeconds=3;
             ConfigureEntryArt(art);
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+
+        // Update just the inter-wave movement guide on a previously generated asset.
+        public static void InstallRunArrow()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset);
+            if(!art)throw new InvalidDataException("Generate the existing dungeon wave art before installing its run guide.");
+            ConfigureRunArrow(art);
+            EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+        static void ConfigureRunArrow(DungeonWaveArt art)
+        {
+            const string stem=Root+"Res/DungeonWaves/RunArrow";
+            T Load<T>(string path)where T:Object=>NameAssetDb.LoadAssetAtPath<T>(path)??throw new InvalidDataException("Missing dungeon run arrow dependency: "+path);
+            art.runArrow=new BattleSkillPresentationAsset
+            {
+                source="effect/ui_move_guide_arrow.scsp",
+                document=Load<TextAsset>(stem+"Spine.json"),
+                atlas=Load<TextAsset>(stem+"Atlas.txt"),
+                pageNames=new[]{"ui_move_guide_arrow.sct"},pages=new[]{Load<Texture2D>(stem+"IntroPage.png")},
+                premultipliedAlpha=true,scale=1
+            };
+            art.runArrowCfx=Load<TextAsset>(stem+"Fx.json");
+            art.runArrowParticles=Load<TextAsset>(stem+"Particles.json");
+            art.runArrowDot=Load<Texture2D>("Assets/Game/Modules/Arena/Res/Animations/DraftFeedback/Particles/Pati03.png");
+            art.runSeconds=3.2f; // x1 inter-wave guide, 12:32.817 to 12:36.017 at 60 fps.
         }
 
         // The entry installer updates only its own art fields; no stage/pause

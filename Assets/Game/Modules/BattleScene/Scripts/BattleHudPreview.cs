@@ -128,6 +128,8 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, Task<BattlePreviewActor.SharedSource>> preparedModels =
             new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
         private readonly Dictionary<string,BattlePreviewActor.SharedSource> monsterModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
+        private string[] inspectedMonsters;
+        private readonly Dictionary<string,Task<BattlePreviewActor.SharedSource>> warmingMonsters=new Dictionary<string,Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
         private readonly Dictionary<string,BattlePreviewActor.SharedSource> onlineModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
 
         private static readonly ProfilerMarker StartMarker = new ProfilerMarker("Astral.Battle.Start");
@@ -273,6 +275,38 @@ namespace AstralOath.Client.BattleScene
         internal Task WarmOnlineModelsAsync(IEnumerable<string> heroIds, CancellationToken token) =>
             RequireRoster().PrepareAsync(heroIds, token);
 
+        // Inspection includes all waves. A replay without inspection must keep its later waves too.
+        static string[] MonsterRoster(string[] available,string[] inspected,string[] opening)
+        {
+            var actual=available.Intersect(opening,StringComparer.Ordinal).ToArray();
+            if(inspected==null)return actual.Length==0?Array.Empty<string>():available;
+            return available.Intersect(inspected.Concat(actual),StringComparer.Ordinal).ToArray();
+        }
+
+        internal Task WarmDungeonAsync(string[] enemies,CancellationToken token)
+        {
+            if(!monsters||enemies.Length==0)return Task.CompletedTask;
+            inspectedMonsters=enemies;
+            return PrepareMonstersAsync(Array.Empty<string>(),token);
+        }
+
+        async Task PrepareMonstersAsync(string[] opening,CancellationToken token)
+        {
+            if(!monsters)return;
+            var rows=monsters.entries.ToDictionary(row=>row.id,StringComparer.Ordinal);
+            var required=MonsterRoster(rows.Keys.ToArray(),inspectedMonsters,opening);
+            foreach(var id in required)
+            {
+                token.ThrowIfCancellationRequested();
+                if(warmingMonsters.TryGetValue(id,out var work)&&!work.IsFaulted&&!work.IsCanceled)continue;
+                var art=rows[id];
+                warmingMonsters[id]=BattlePreviewActor.WarmModelAsync(gameObject.scene,art.model,art.skin,art.id,modelWorkers,token);
+            }
+            await Task.WhenAll(required.Select(id=>warmingMonsters[id]));
+            token.ThrowIfCancellationRequested();
+            foreach(var id in required)monsterModels[id]=warmingMonsters[id].Result;
+        }
+
         private BattleRosterAssets RequireRoster() => rosterAssets ??
             throw new InvalidOperationException("Bind the current or archived battle provider before preparing the roster.");
 
@@ -349,14 +383,7 @@ namespace AstralOath.Client.BattleScene
             var loaded = requested.ToDictionary(entry => entry.Key, entry => entry.Value.Result, StringComparer.Ordinal);
             onlineModels.Clear();foreach(var item in loaded)onlineModels.Add(item.Key,item.Value);
             preparedModels.Clear();
-            monsterModels.Clear();
-            if(monsters)
-                foreach(var art in monsters.entries)
-                {
-                    token.ThrowIfCancellationRequested();
-                    var source=await BattlePreviewActor.WarmModelAsync(gameObject.scene,art.model,art.skin,art.id,modelWorkers,token);
-                    monsterModels.Add(art.id,source);
-                }
+            await PrepareMonstersAsync(snapshot.Units.Select(unit=>unit.DefinitionId).ToArray(),token);
 
             var units = gameObject.scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var allies = OnlineTeam(units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")), snapshot, BattleSide.Ally);
@@ -438,7 +465,7 @@ namespace AstralOath.Client.BattleScene
             {
                 var stage=waveArt?.stages.SingleOrDefault(row=>row.stageIds?.Contains(dungeonUi?.StageId)==true);
                 if(stage==null)throw new InvalidDataException("No original layered presentation is configured for dungeon stage: "+dungeonUi?.StageId);
-                dungeonStage=new DungeonStage(stage,viewport.GetComponent<Camera>(),stageBackground);
+                dungeonStage=new DungeonStage(stage,viewport.GetComponent<Camera>(),stageBackground,session.Snapshot.Wave?.Count??1);
                 stageBackground=dungeonStage.Background;dungeonStage.SetWavePosition((session.Snapshot.Wave?.Index??1)-1);
             }
             viewport.PositionOnlineFormation(allies.Actors, enemies.Actors);
@@ -648,6 +675,10 @@ namespace AstralOath.Client.BattleScene
                 StartBattle();
         }
 
+        // First-frame shader and scene work happened before the player could see the entry.
+        // Do not consume a visible phase with that previous frame's unscaled time.
+        static float EntryFrameDelta(float frame,bool enteringDungeon)=>enteringDungeon?Mathf.Min(frame,.1f):frame;
+
         private void LateUpdate()
         {
             using var sample = FrameMarker.Auto();
@@ -655,7 +686,7 @@ namespace AstralOath.Client.BattleScene
             // EventSystem.Update must use the camera and screen-space HUD pose from the same
             // rendered frame. Advance the cinematic camera only after this frame's input.
             arrival?.Tick(Time.unscaledDeltaTime);
-            simulation?.Tick(Time.unscaledDeltaTime);
+            simulation?.Tick(EntryFrameDelta(Time.unscaledDeltaTime,online?.PresentationMode==OnlineBattleMode.Dungeon&&!dungeonArrivalComplete));
             if (!IsPaused) binder?.Tick(Time.unscaledDeltaTime);
         }
 

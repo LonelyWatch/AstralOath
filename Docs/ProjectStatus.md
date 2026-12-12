@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 2026-12-13 副本实机复核
+
+R76 在结算检查时因入场站立帧丢失失败。换波引导、背景、预载和末波遮层已修订，组合 Editor 测试通过，隔离 Windows 复核见 [流程记录](Delivery/DungeonFlowReview.md)。正式环境未切换。
+
 ## 2026-12-12 副本 Windows 检查捕获名册交互故障
 
 隔离 R75 首次展开名册后无法收起，已修正按钮绑定时机、右栏重叠和体力省略。PlayMode 与 EditMode 各 10 项通过。该次 Native 到名册为止，后续实测独立记录在[副本完整流程复核](Delivery/DungeonFlowReview.md)。

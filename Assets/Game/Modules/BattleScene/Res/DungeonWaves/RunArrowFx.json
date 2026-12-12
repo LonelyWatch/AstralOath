@@ -1,0 +1,19 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ui_move_guide_arrow",
+      "ani": "intro,loop",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "ui_game_hud_go_pati1",
+      "x": "100",
+      "z": "0",
+      "delay": "30",
+      "format": "particle",
+      "attach": "ui_move_guide_arrow/arrow"
+    }
+  ]
+}

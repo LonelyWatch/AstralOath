@@ -553,3 +553,7 @@ HUD窄作者`InstallSoulFrame`、`InstallDungeonIntro`、`InstallHudDetails`只�
 副本舞台的 `combatBrightness` 是项目按原录像配准的 sRGB 亮度系数，不是原怪物表数值；默认1，正式场景配置可单独调整。`DungeonStage` 独占自身 Sprite／Spine／舞台 CFX 的 `_PresentationBrightness`，在线性项目只在该边界转换一次，保留原 tint／alpha及其它 MPB 字段，不改 actor 目标强调。遭遇战斗与实际施法保持暗化，换波跑动／Warning／Boss 标示恢复原亮度；CLEAR 延续最后攻击的战斗阶段，结束后恢复。暂停不改变当前阶段，重连／回放复原按所展示的状态恢复；不以 `CanAct` 或提前抵达的终局网络快照选择亮度。
 
 单幅原宽图主题仅在StageArt显式 `coverViewport=true` 时按视口宽、高的较大覆盖倍率等比缩放，保持源图比例并居中裁边；相机aspect改变也会刷新布局。原Damed分层环境默认false，继续按已校准高度配准，不把新背景cover逻辑反写到原层坐标。关卡主题按正式type映射生成，同一类型的各难度不重新抽图。
+
+## 副本跑动与结算衔接
+
+副本的整幅背景由 DungeonStage 按实际波数分配横向移动范围，随进场及换波的跑步进度向左移动，站定后停止。分层图保留各层参数。DungeonWaveTransition 按 DungeonWaveArt 的跑步时长播放右侧箭头的 intro、loop 和挂点粒子。末波死亡特效完成后显示 CLEAR，BattleOnlineLaunch 按战斗标识保留结束遮层至奖励画面就绪。普通换波在跑动时继续更新死亡烟雾。

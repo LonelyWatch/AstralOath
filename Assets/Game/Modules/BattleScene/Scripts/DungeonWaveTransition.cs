@@ -19,7 +19,15 @@ namespace AstralOath.Client.BattleScene
         readonly ISkeletonPlayer boss,clear;
         readonly ISkeletonPlayer encounter;
         readonly CanvasGroup entryTitle;
-        readonly Image arrow,clearMask;
+        readonly Image clearMask;
+        readonly ISkeletonPlayer arrow;
+        readonly Transform arrowEmitter;
+        readonly BattleHudParticles arrowParticles;
+        readonly float arrowDelay;
+        // Two source seconds per 100 frames at 60 fps in the x1 recording.
+        // The wave owner receives unscaled time, independently of skill speed.
+        const float GuideSpeed=1.2f;
+        bool arrowEmitting;
         readonly DungeonStage stage;
         float stageOrigin;
         readonly BindingScope audioOwner=new BindingScope(default);
@@ -35,15 +43,25 @@ namespace AstralOath.Client.BattleScene
         float entryTime,encounterScale;
         internal Action ArrivalEncounterStarted;
         internal bool IsRunning=>completed!=null;
+        internal bool HoldingClear{get;private set;}
         internal int EncounterAudioCues{get;private set;}
 
         internal DungeonWaveTransition(RectTransform canvas,DungeonWaveArt art,DungeonStage stage=null):this(canvas,art,stage,null){}
         internal DungeonWaveTransition(RectTransform canvas,DungeonWaveArt art,DungeonStage stage,BindingMap intro)
         {
             this.canvas=canvas;this.art=art;this.stage=stage;
-            if(!canvas || !art || art.bossIntro==null || art.clearIntro==null || !art.advanceArrow ||
+            if(!canvas || !art || art.bossIntro==null || art.clearIntro==null || art.runArrow==null ||
+                !art.runArrow.document || !art.runArrowCfx || !art.runArrowParticles || !art.runArrowDot ||
                 art.runSeconds<=0 || art.referenceWidth<=0 || art.sourceScale<=0 || art.clearScale<=0 || art.clearHoldSeconds<0 || art.bossRevealSeconds<=0)
                 throw new ArgumentException("A dungeon wave requires its original transition art and configured timing.");
+            var guide=JObject.Parse(art.runArrowCfx.text)["primitive"] as JArray;
+            if(guide==null || guide.Count!=2 || (string)guide[0]["source"]!="ui_move_guide_arrow" ||
+                (string)guide[0]["format"]!="spine" || (string)guide[0]["ani"]!="intro,loop" || (int?)guide[0]["loop"]!=1 ||
+                (string)guide[1]["format"]!="particle" || (string)guide[1]["source"]!="ui_game_hud_go_pati1" ||
+                (string)guide[1]["attach"]!="ui_move_guide_arrow/arrow")
+                throw new ArgumentException("The dungeon guide requires its original moving arrow and attached emitters.");
+            arrowDelay=(float)guide[1]["delay"]/1000f;
+            float arrowOffset=(float)guide[1]["x"];
             var owner=canvas.GetComponentInParent<Canvas>();
             ISkeletonPlayer Player(BattleSkillPresentationAsset source,string name)
             {
@@ -76,11 +94,15 @@ namespace AstralOath.Client.BattleScene
             var maskCanvas=mask.GetComponent<Canvas>();maskCanvas.overrideSorting=true;maskCanvas.sortingLayerID=owner.sortingLayerID;
             maskCanvas.sortingOrder=owner.sortingOrder+499;maskCanvas.worldCamera=owner.worldCamera;
             clearMask=mask.GetComponent<Image>();clearMask.color=new Color(0,0,0,.52f);clearMask.raycastTarget=false;mask.SetActive(false);
-            var root=new GameObject("DungeonNextArrow",typeof(RectTransform),typeof(Image));root.transform.SetParent(canvas,false);
-            arrow=root.GetComponent<Image>();arrow.sprite=art.advanceArrow;arrow.raycastTarget=false;
-            var rect=arrow.rectTransform;rect.anchorMin=rect.anchorMax=new Vector2(1,.5f);
-            rect.anchoredPosition=new Vector2(-190,0);rect.sizeDelta=art.advanceArrow.rect.size;
-            root.SetActive(false);
+            arrow=Player(art.runArrow,"DungeonNextArrow");
+            arrowEmitter=new GameObject("RunArrowEmitter").transform;
+            arrowEmitter.gameObject.layer=arrow.Root.layer;
+            arrowEmitter.SetParent(arrow.Root.transform,false);
+            arrowParticles=new BattleHudParticles(art.runArrowParticles,
+                new Dictionary<string,Texture2D>{{"particle/pati_03.sct",art.runArrowDot}},
+                arrowEmitter,new Vector2(arrowOffset,0),1,owner.sortingOrder+501);
+            foreach(var renderer in arrowEmitter.GetComponentsInChildren<MeshRenderer>(true))
+                renderer.sortingLayerID=owner.sortingLayerID;
             var soundRoot=new GameObject("DungeonWaveAudio");soundRoot.transform.SetParent(canvas,false);
             audio=soundRoot.AddComponent<AudioSource>();audio.playOnAwake=false;audio.spatialBlend=0;
             sounds=ScopedUiAudio.For(audioOwner);
@@ -93,7 +115,7 @@ namespace AstralOath.Client.BattleScene
             runners=allies.ToArray();isBoss=bossWave;elapsed=0;phase=0;arrival=false;stageOrigin=stage?.WavePosition??0;
             stage?.SetCombatPhase(false);
             foreach(var actor in runners)actor.BeginArrivalRun();
-            arrow.gameObject.SetActive(true);
+            arrow.Root.SetActive(true);arrow.Play("intro",false);LayoutArrow();
         }
 
         // Initial field entry is separate from the authoritative WaveStarted boundary.
@@ -108,22 +130,31 @@ namespace AstralOath.Client.BattleScene
             stage?.SetCombatPhase(false);stage?.SetEntryRunProgress(0);
             foreach(var actor in runners)actor.BeginPresentationControl();
             if(entryTitle)entryTitle.alpha=1;
-            arrow.gameObject.SetActive(false);
+            StopArrow();
         }
 
         internal void BeginClear(Action onCompleted)
         {
-            if(disposed || IsRunning)throw new InvalidOperationException("A dungeon presentation is already owned.");
+            if(disposed || IsRunning || HoldingClear)throw new InvalidOperationException("A dungeon presentation is already owned.");
             completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
             arrival=false;phase=3;elapsed=0;clearLoop=false;clearMask.gameObject.SetActive(true);
             clear.Root.SetActive(true);clear.Play(art.clearStartAnimation,false);clearStartSeconds=clear.Duration;Layout();
             if(art.stageClear)sounds.Play(audio,art.stageClear);
         }
 
+        internal void ReleaseClear()
+        {
+            if(!HoldingClear)return;
+            HoldingClear=false;
+            clear.Stop();clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
+            stage?.SetCombatPhase(false);
+        }
+
         internal void Tick(float delta)
         {
-            if(!IsRunning || disposed)return;
+            if(disposed || (!IsRunning && !HoldingClear))return;
             delta=Mathf.Max(0,delta);
+            if(HoldingClear){Layout();clear.Tick(delta);return;}
             if(arrival){TickArrival(delta);return;}
             elapsed+=delta;
             if(phase==3)
@@ -131,18 +162,22 @@ namespace AstralOath.Client.BattleScene
                 Layout();clear.Tick(delta);
                 if(!clearLoop && clear.Time>=clear.Duration)
                 {clearLoop=true;clear.Play(art.clearLoopAnimation,true);}
-                if(elapsed>=clearStartSeconds+art.clearHoldSeconds)Finish();
+                if(elapsed>=clearStartSeconds+art.clearHoldSeconds)
+                {
+                    // The clip has finished its required time. Keep the original looping
+                    // crest and the dimmed scene visible while the receipt/portrait load.
+                    HoldingClear=true;
+                    var callback=completed;completed=null;callback?.Invoke();
+                }
                 return;
             }
             if(phase==0)
             {
                 if(!arrival)stage?.SetWavePosition(stageOrigin+Mathf.Clamp01(elapsed/art.runSeconds));
                 foreach(var actor in runners)actor.AdvancePresentation(delta);
-                float alpha=.55f+.45f*Mathf.Sin(elapsed*5f);
-                arrow.color=new Color(1,1,1,alpha);
-                if(elapsed<art.runSeconds)return;
+                if(elapsed<art.runSeconds){TickArrow(delta);return;}
                 foreach(var actor in runners)actor.EndArrivalPose();runners=Array.Empty<BattlePreviewActor>();
-                arrow.gameObject.SetActive(false);
+                StopArrow();
                 if(!isBoss){Finish();return;}
                 // This original track contains both Warning and BOSS. Its first boss
                 // attachment is the source boundary; never prepend its standalone variant.
@@ -153,6 +188,49 @@ namespace AstralOath.Client.BattleScene
             if(phase==1 && boss.Time>=bossRevealSeconds)
             {if(art.bossEncounter)sounds.Play(audio,art.bossEncounter);phase=2;}
             if(boss.Time>=boss.Duration)Finish();
+        }
+
+        void LayoutArrow()
+        {
+            if(!arrow.TryGetBoneSkeletonPosition("arrow",out var point))
+                throw new InvalidOperationException("Missing dungeon movement guide attachment.");
+            // The recording centres the moving arrow, not the shadow at the rig origin.
+            float pixel=canvas.rect.height/720f;
+            float scale=pixel/art.sourceScale;
+            var root=arrow.Root.transform;
+            root.localScale=Vector3.one*scale;
+            root.localPosition=new Vector3(canvas.rect.xMax-202*pixel,canvas.rect.center.y-2.5f*pixel-point.y*scale,-.5f);
+            arrowEmitter.localPosition=point;
+        }
+
+        void TickArrow(float delta)
+        {
+            delta*=GuideSpeed;
+            // Start the burst at the source delay even if the first frame crosses it.
+            if(!arrowEmitting)
+            {
+                float guideTime=elapsed*GuideSpeed;
+                float before=Mathf.Clamp(arrowDelay-(guideTime-delta),0,delta);
+                arrow.Tick(before);LayoutArrow();
+                if(guideTime<arrowDelay)return;
+                arrowParticles.Play();arrowEmitting=true;delta-=before;
+            }
+            var previous=arrowEmitter.position;
+            float particleDelta=delta;
+            if(arrow.CurrentAnimation=="intro" && arrow.Time+delta>=arrow.Duration)
+            {
+                delta=Mathf.Max(0,delta-(arrow.Duration-arrow.Time));
+                arrow.Play("loop",true);
+            }
+            arrow.Tick(delta);LayoutArrow();
+            arrowParticles.TickMoving(particleDelta,arrowEmitter.position-previous);
+        }
+
+        void StopArrow()
+        {
+            if(!arrow.Root.activeSelf)return;
+            arrowParticles.Stop();arrowEmitting=false;
+            arrow.Stop();arrow.Root.SetActive(false);
         }
 
         void TickArrival(float delta)
@@ -219,8 +297,8 @@ namespace AstralOath.Client.BattleScene
             {if(arrival&&phase==4)actor.EndPresentationControl();else actor.EndArrivalPose();}
             runners=Array.Empty<BattlePreviewActor>();
             if(IsRunning && phase!=3)stage?.SetWavePosition(stageOrigin);completed=null;
-            arrow.gameObject.SetActive(false);boss.Stop();boss.Root.SetActive(false);
-            clear.Stop();clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
+            StopArrow();boss.Stop();boss.Root.SetActive(false);
+            HoldingClear=false;clear.Stop();clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
             if(encounter!=null){encounter.Stop();encounter.Root.SetActive(false);}
             if(entryTitle)entryTitle.alpha=0;stage?.SetEntryRunProgress(1);
             sounds.FadeOut();
@@ -230,7 +308,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(disposed)return;Cancel();disposed=true;boss.Dispose();clear.Dispose();encounter?.Dispose();audioOwner.Dispose();
             if(audio)UnityEngine.Object.Destroy(audio.gameObject);
-            if(arrow){arrow.gameObject.SetActive(false);UnityEngine.Object.Destroy(arrow.gameObject);}
+            arrowParticles.Dispose();arrow.Dispose();
             if(clearMask)UnityEngine.Object.Destroy(clearMask.gameObject);
         }
     }

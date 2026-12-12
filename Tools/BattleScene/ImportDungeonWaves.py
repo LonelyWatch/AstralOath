@@ -1,4 +1,4 @@
-"""Convert only the observed dungeon boss transition and its original HP frame."""
+"""Convert the observed dungeon entry, wave guide, boss and CLEAR dependencies."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -10,7 +10,7 @@ import uuid
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'Tools'),str(ROOT/'Tools/CharacterAssets')]
 from SourceOrigins import SourceOrigins
-from NamePaths import read_path,write_path,project_path
+from NamePaths import read_path,write_path
 from ImportHudEffects import collect
 
 OUTPUT=ROOT/'Assets/Game/Modules/BattleScene/Res/DungeonWaves'
@@ -30,7 +30,14 @@ NAMES={'uieff_boss_encounter.spine.json':'BossIntroSpine.json',
        '_game_hud_bar_boss_brd2.png':'BossHealthSub.png'}
 HUD_ROOTS=('img/cm_hud_top_titlebg.png','img/cm_icon_etcbattle.png','img/_game_hud_bar_charge_end.png')+tuple('img/_game_hud_bar_charge_bg_'+str(n)+'.png' for n in range(2,6))+tuple('img/_game_hud_bar_charge_'+str(i)+'_'+str(n)+'.png' for n in range(2,6) for i in range(1,n))
 ROOTS+=HUD_ROOTS
-ROOTS+=('effect/uieff_encounter_banner.cfx',)
+ROOTS+=('effect/uieff_encounter_banner.cfx','effect/ui_game_hud_go.cfx')
+SHARED_DOT='Particles/pati_03.png'
+NAMES.update({'ui_game_hud_go.cfx.json':'RunArrowFx.json',
+              'ui_move_guide_arrow.spine.json':'RunArrowSpine.json',
+              'ui_move_guide_arrow.atlas.txt':'RunArrowAtlas.txt',
+              'ui_move_guide_arrow.png':'RunArrowIntroPage.png',
+              'Particles/ui_game_hud_go_pati1.particle.json':'RunArrowParticles.json',
+              SHARED_DOT:'Assets/Game/Modules/Arena/Res/Animations/DraftFeedback/Particles/Pati03.png'})
 NAMES.update({'uieff_encounter_banner.spine.json':'EntryIntroSpine.json',
               'uieff_encounter_banner.atlas.txt':'EntryIntroAtlas.txt',
               'uieff_encounter_banner.png':'EntryIntroPage.png',
@@ -62,20 +69,25 @@ def build(source):
     converted=collect(source,roots=ROOTS,output=OUTPUT,white_pma=True)
     manifest=json.loads(converted.pop('source.json'))
     if set(converted)!=set(NAMES):raise ValueError('The original dependency closure changed; review it before adding files.')
+    # Already imported in the draft feedback. Leave both its bytes and GUID under that owner.
+    dot=read_path(ROOT/NAMES[SHARED_DOT])
+    if not dot.is_file() or dot.read_bytes()!=converted.pop(SHARED_DOT):
+        raise ValueError('The shared run guide particle no longer matches its original source.')
     payload={NAMES[name]:content for name,content in converted.items()}
     for row in manifest['files']:
+        if row['asset']==SHARED_DOT:row['assetRoot']='Project'
         row['asset']=NAMES[row['asset']]
         row['dependencies']=[NAMES[value] for value in row['dependencies']]
         for page in row.get('pages',[]):page['asset']=NAMES[page['asset']]
     manifest['layouts']=[{'source':'SevenEpicRaw/'+name,'sha256':sha((source/name).read_bytes())} for name in LAYOUTS]
-    arrow=read_path(ROOT/'Assets/Game/Modules/BattleScene/Res/Textures/Hud/game_hud_arrow.png')
-    if not arrow.is_file() or arrow.read_bytes()!=(source/'img/game_hud_arrow.png').read_bytes():
-        raise ValueError('The existing shared battle arrow is missing or does not match its original source.')
-    manifest['reusedArrow']={'source':'SevenEpicRaw/img/game_hud_arrow.png','asset':project_path(arrow),'sha256':sha(arrow.read_bytes())}
-    manifest['reference']={'video':'UserRecording20261210T215549','interval':'12:34-12:40',
+    manifest['reference']={'video':'UserRecording20261210T215549','interval':'12:32.817-12:40',
         'selection':'The red skull and serif BOSS match uieff_boss_encounter; the older boss_encounter sans-serif art is deliberately excluded.',
         'sourceScale':2.24,'bossAnimation':'animation','warningAnimation':'uieff_warning_mark',
-        'observedRunSeconds':1.5,'timingBoundary':'Run duration is a project presentation setting fitted to visible 12:34-12:36; no battle state or rewards are driven by it.'}
+        'observedRunSeconds':3.2,'timingBoundary':'Run duration is fitted to the visible inter-wave guide at x1; no battle state or rewards are driven by it.'}
+    manifest['reference']['runArrow']={'interval':'12:32.817-12:36.017','source':'effect/ui_game_hud_go.cfx',
+        'selection':'The right-facing silver guide moves and glows with blue particles at x1. game_hud_arrow is a tap gesture.',
+        'placement':'Right inset 202 and centre offset down 2.5 at 720 design height. Fitted to the 2348x1320 recording.',
+        'clock':'The two-second loop repeats in about 100 frames at 60 fps. The fitted 1.2 scale only applies to the guide.'}
     manifest['reference']['clear']={'interval':'13:36-13:40','source':'effect/uieff_stageclear.cfx',
         'startAnimation':'start_clear','loopAnimation':'loop_clear','startSeconds':1.666700005531311,'loopSeconds':3,
         'selection':'The gold diamond, centre star and separate serif CLEAR glyphs match the full reference frame at 13:38.',

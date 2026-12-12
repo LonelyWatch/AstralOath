@@ -1,5 +1,6 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System.Linq;
+using System.Reflection;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Skeletons;
 using NUnit.Framework;
@@ -11,6 +12,73 @@ namespace AstralOath.Client.Tests
 {
     public sealed class DungeonStageRenderTests
     {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        [TestCase(2348,1320,2)]
+        [TestCase(2560,1080,2)]
+        [TestCase(1280,960,2)]
+        [TestCase(2348,1320,1)]
+        [TestCase(2560,1080,10)]
+        public void WholeBackdropsAdvanceDuringBothRunsAndStayStillInCombat(int width,int height,int waves)
+        {
+            var wave=AssetDatabase.LoadAssetAtPath<DungeonWaveArt>("Assets/Game/Modules/BattleScene/Configs/DungeonWaveArt.asset");
+            var stages=wave.stages.Where(s=>s.coverViewport).ToArray();
+            Assert.That(stages,Has.Length.EqualTo(6));
+            foreach(var art in stages)CheckTravel(art,width,height,waves);
+        }
+
+        static void CheckTravel(DungeonStageArt art,int width,int height,int waves)
+        {
+            var cameraRoot=new GameObject("StageRunCamera",typeof(Camera));
+            var camera=cameraRoot.GetComponent<Camera>();
+            camera.orthographic=true;camera.orthographicSize=3.6f;
+            var viewport=cameraRoot.AddComponent<BattlePreviewViewport>();
+            typeof(BattlePreviewViewport).GetMethod("OnEnable",Members).Invoke(viewport,null);
+            typeof(BattlePreviewViewport).GetMethod("ApplyScreen",Members).Invoke(viewport,
+                new object[]{new Vector2Int(width,height),new Rect(0,0,width,height)});
+            float halfHeight=(float)typeof(BattlePreviewViewport).GetProperty("BaselineSize",Members).GetValue(viewport);
+            float halfWidth=halfHeight*camera.aspect;
+            var type=typeof(DungeonWaveArt).Assembly.GetType("AstralOath.Client.BattleScene.DungeonStage",true);
+            System.IDisposable stage=null;GameObject root=null;
+            try
+            {
+                stage=(System.IDisposable)System.Activator.CreateInstance(type,Members,null,new object[]{art,camera,null,waves},null);
+                root=(GameObject)type.GetProperty("Background",Members).GetValue(stage);
+                var image=root.GetComponentsInChildren<SpriteRenderer>().Single();
+                Assert.That(image.sprite,Is.SameAs(art.stagePrefab.GetComponentInChildren<SpriteRenderer>().sprite));
+                Assert.That(image.transform.lossyScale.x,Is.EqualTo(image.transform.lossyScale.y).Within(.0001f));
+                var entry=type.GetMethod("SetEntryRunProgress",Members);
+                var advance=type.GetMethod("SetWavePosition",Members);
+                var tick=type.GetMethod("Tick",Members);
+                float start=0,previous=0;
+                for(int step=0;step<=waves*8;step++)
+                {
+                    float progress=step/8f;
+                    if(step<=8)entry.Invoke(stage,new object[]{progress});
+                    else advance.Invoke(stage,new object[]{progress-1});
+                    var bounds=image.bounds;
+                    Assert.That(bounds.min.x,Is.LessThanOrEqualTo(-halfWidth+.0001f),art.id);
+                    Assert.That(bounds.max.x,Is.GreaterThanOrEqualTo(halfWidth-.0001f),art.id);
+                    Assert.That(bounds.min.y,Is.LessThanOrEqualTo(-halfHeight+.0001f),art.id);
+                    Assert.That(bounds.max.y,Is.GreaterThanOrEqualTo(halfHeight-.0001f),art.id);
+                    if(step==0)start=bounds.center.x;
+                    else Assert.That(bounds.center.x,Is.LessThan(previous),art.id+" stopped or reversed at run "+progress);
+                    previous=bounds.center.x;
+                    tick.Invoke(stage,new object[]{.5f});
+                    Assert.That(image.bounds.center.x,Is.EqualTo(previous).Within(.0001f),art.id+" drifted while stationary");
+                }
+                // Two registered Damed combat frames differ by 231 px at 2348 wide.
+                Assert.That((start-previous)/(2*halfWidth),Is.EqualTo(Mathf.Min(2,waves)*231f/2348f).Within(.001f),art.id);
+                advance.Invoke(stage,new object[]{0f});
+                Assert.That(image.bounds.center.x,Is.EqualTo(start+(previous-start)/waves).Within(.0001f),art.id+" wave-one seek");
+            }
+            finally
+            {
+                if(root)Object.DestroyImmediate(root);
+                stage?.Dispose();Object.DestroyImmediate(cameraRoot);
+            }
+        }
+
         [Test]
         public void OriginalStaticForegroundMistStaysInTheLowFloorBand()
         {

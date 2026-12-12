@@ -167,6 +167,7 @@ namespace AstralOath.Client.Tests
             updateType.GetField("Snapshot",Members).SetValue(update,match.Snapshot);updateType.GetField("Events",Members).SetValue(update,actions.ToArray());
             type.GetField("openingActions",Members).SetValue(session,update);
             var phases=new HashSet<int>();bool ready=false;var queueTrace=new List<object>();
+            bool runningWithTail=false;
             const double presentationLimitSeconds=60;
             double queueStart=Time.realtimeSinceStartupAsDouble;float queueDelta=0,nextTraceAt=0;int queueFrames=0;
             for(;queueDelta<presentationLimitSeconds && Time.realtimeSinceStartupAsDouble-queueStart<presentationLimitSeconds;queueFrames++)
@@ -176,14 +177,22 @@ namespace AstralOath.Client.Tests
                 var transition=Field(simulation,"waveTransition");Assert.That(transition,Is.Not.Null);
                 bool running=(bool)transition.GetType().GetProperty("IsRunning",Members).GetValue(transition);
                 int phase=(int)Field(transition,"phase");
+                var views=(IDictionary)Field(simulation,"views");
+                bool HasDeathTail()=>views.Values.Cast<object>().Any(view=>(bool)view.GetType().GetProperty("IsDying",Members).GetValue(view));
+                if(running && phase==0 && !runningWithTail)runningWithTail=HasDeathTail();
                 float phaseTime=phase==0?(float)Field(transition,"elapsed"):((AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"boss")).Time;
                 if(running && !phases.Contains(phase) && phaseTime>(phase==2?1.9f:phase==1?.95f:.5f))
                 {
                     AssertDungeonHud(hud,false,true);
                     AssertStageShade(simulation,false);
                     phases.Add(phase);yield return Capture(phase==0?"Running":phase==1?"Warning":"BossIntro");
+                    if(phase==2)
+                    {
+                        Assert.That(runningWithTail,Is.True,"The first wave must hand off without waiting for every particle.");
+                        Assert.That(HasDeathTail(),Is.False,"The previous enemies' smoke must keep fading during movement instead of freezing until the boss arrives.");
+                    }
                 }
-                var roster=Field(simulation,"presentationRoster");var views=(IDictionary)Field(simulation,"views");var active=(IReadOnlyList<BattleUnitSnapshot>)roster.GetType().GetProperty("ActiveUnits",Members).GetValue(roster);
+                var roster=Field(simulation,"presentationRoster");var active=(IReadOnlyList<BattleUnitSnapshot>)roster.GetType().GetProperty("ActiveUnits",Members).GetValue(roster);
                 if(!running && active.Any(u=>u.InstanceId=="enemy-w2-1") && !(bool)simulation.GetType().GetProperty("Busy",Members).GetValue(simulation))
                 {ready=true;break;}
             }
@@ -241,6 +250,9 @@ namespace AstralOath.Client.Tests
                 }
                 Assert.That(clear,Is.True,"The actual original CLEAR mesh must be shown between the final death and MVP.");
                 Assert.That(notifications,Is.EqualTo(1));
+                BattleOnlineLaunch.CompleteDungeonResult(match.Snapshot.BattleId,visible:true);
+                Assert.That(hud.transform.Find("DungeonClear").gameObject.activeSelf,Is.False);
+                Assert.That(hud.transform.Find("DungeonClearShade").gameObject.activeSelf,Is.False);
                 AssertStageShade(simulation,false);
                 for(int i=0;i<5;i++)yield return null;
                 Assert.That(notifications,Is.EqualTo(1));
@@ -304,7 +316,7 @@ namespace AstralOath.Client.Tests
                 feedback=((ICollection)Field(simulation,"pendingFeedback")).Count,recoveries=((ICollection)Field(simulation,"recoveryStages")).Count,
                 queue=pending.Length,next=pending.Take(3).Select(value=>new{sequence=value.Sequence,kind=value.Kind.ToString(),source=value.SourceId,target=value.TargetId,skill=value.SkillId}).ToArray(),
                 roster=((IReadOnlyList<BattleUnitSnapshot>)Property(roster,"ActiveUnits")).Select(value=>value.InstanceId).ToArray(),
-                views=views.Keys.Cast<string>().Select(id=>new{id,death=Property(views[id],"DeathStarted"),blocking=Property(views[id],"BlocksNextAction"),health=Property(views[id],"PresentedHealth")}).ToArray(),
+                views=views.Keys.Cast<string>().Select(id=>new{id,death=Property(views[id],"DeathStarted"),dying=Property(views[id],"IsDying"),blocking=Property(views[id],"BlocksNextAction"),health=Property(views[id],"PresentedHealth")}).ToArray(),
                 wave=new{running=Property(transition,"IsRunning"),phase=Field(transition,"phase"),elapsed=Field(transition,"elapsed")}};
         }
 

@@ -22,6 +22,27 @@ namespace AstralOath.Client.Tests
     public sealed class DungeonOnlineTests
     {
         private static readonly Assembly Battle=Assembly.Load("AstralOath.Client.BattleScene");
+        [Test] public void SelectedDungeonWarmsOnlyItsOwnWavesAndTheActualOpening()
+        {
+            var host=Battle.GetType("AstralOath.Client.BattleScene.BattleHudPreview",true);
+            var method=host.GetMethod("MonsterRoster",BindingFlags.Static|BindingFlags.NonPublic);
+            Assert.That(method,Is.Not.Null);
+            var all=new[]{"opening","otherStage","secondWave","late"};
+            string[] Choose(string[] inspected,string[] opening)=> (string[])method.Invoke(null,new object[]{all,inspected,opening});
+            Assert.That(Choose(new[]{"opening","secondWave","opening"},new[]{"opening","late","hero"}),Is.EquivalentTo(new[]{"opening","secondWave","late"}));
+            Assert.That(Choose(null,new[]{"opening"}),Is.EquivalentTo(all),"Without inspection replay must keep its future monsters.");
+            Assert.That(Choose(null,new[]{"hero"}),Is.Empty);
+        }
+        [Test] public void SceneInstallationTimeDoesNotSkipTheDungeonEntry()
+        {
+            var host=Battle.GetType("AstralOath.Client.BattleScene.BattleHudPreview",true);
+            var method=host.GetMethod("EntryFrameDelta",BindingFlags.Static|BindingFlags.NonPublic);
+            Assert.That(method,Is.Not.Null);
+            float Delta(float frame,bool entering)=>(float)method.Invoke(null,new object[]{frame,entering});
+            Assert.That(Delta(1.2f,true),Is.InRange(.016f,.1f));
+            Assert.That(Delta(.016f,true),Is.EqualTo(.016f));
+            Assert.That(Delta(1.2f,false),Is.EqualTo(1.2f));
+        }
         private const BindingFlags Instance=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
         private const BindingFlags Static=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public;
         private static Type Type(string name)=>Battle.GetType("AstralOath.Client.BattleScene."+name,true);
