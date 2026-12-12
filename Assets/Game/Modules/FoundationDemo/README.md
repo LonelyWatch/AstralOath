@@ -1,5 +1,7 @@
 # FoundationDemo
 
+备战敌情的`monster/art`必须登记为Foundation公开地址，序列化collector由副本作者同步、主构建必需地址验证共同维护。原怪物索引及依赖沿当前作用域读取，不把缺失索引替换为空敌人或联网错误。R72漏包及后续发行验证分别见[修复记录](../../../../Docs/Delivery/DungeonReadyFix.md)。
+
 ## 资源副本组合
 
 共用队伍预制和图集的原公开地址由`CommonFormation`保留，图集用`UiAtlasPackRule`固定其bundle；自动`UiAtlasDependencies`补充同包成员并跳过该已存在的唯一图集owner。`common/formation-controls`地址不变，不以删除校验或丢失地址解决重复收集。真实Foundation构建图回归覆盖完整地址、成员同包与普通预制依赖。

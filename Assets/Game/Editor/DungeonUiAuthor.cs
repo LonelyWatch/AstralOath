@@ -47,6 +47,7 @@ namespace AstralOath.Editor
             Directory.CreateDirectory(Root + "Res/Atlas");
             Atlas(Root + "Res/Atlas/DungeonCards.spriteatlasv2");
             AssetDatabase.SaveAssets();
+            DungeonCollect.Synchronize();
             UIViewRegistry.ValidatePrefab<DungeonMenu>(Load<GameObject>(Prefabs + "DungeonMenu.prefab"));
             UIViewRegistry.ValidatePrefab<DungeonReady>(Load<GameObject>(Prefabs + "DungeonReady.prefab"));
             UIViewRegistry.ValidatePrefab<DungeonReward>(Load<GameObject>(Prefabs + "DungeonReward.prefab"));

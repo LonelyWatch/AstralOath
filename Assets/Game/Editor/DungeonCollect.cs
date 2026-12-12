@@ -13,6 +13,26 @@ namespace AstralOath.Editor
         {
             var setting=AssetBundleCollectorSettingData.Setting;
             var package=setting.Packages.Single(p=>p.PackageName==YooAssetService.PackageName);
+            const string monsterPath=MonsterAssets.IndexPath;
+            string monsterGuid=AssetDatabase.AssetPathToGUID(monsterPath);
+            if(string.IsNullOrEmpty(monsterGuid))throw new InvalidOperationException("Missing monster index: "+monsterPath);
+            var home=package.Groups.SingleOrDefault(g=>g.GroupName=="HomeArena")??AssetBundleCollectorSettingData.CreateGroup(package,"HomeArena");
+            var owners=package.Groups.SelectMany(g=>g.Collectors).Where(c=>c.CollectPath==monsterPath || c.CollectorGUID==monsterGuid).ToArray();
+            if(owners.Length>1)throw new InvalidOperationException("Duplicate monster index collectors: "+monsterPath);
+            var monster=owners.SingleOrDefault();
+            if(monster!=null && !home.Collectors.Contains(monster))
+                throw new InvalidOperationException("Monster index must belong to HomeArena: "+monsterPath);
+            if(monster==null)
+            {
+                monster=new AssetBundleCollector();
+                AssetBundleCollectorSettingData.CreateCollector(home,monster);
+            }
+            monster.CollectPath=monsterPath;monster.CollectorGUID=monsterGuid;
+            monster.CollectorType=ECollectorType.MainAssetCollector;
+            // Existing non-sprite rule reads the explicit stable address from UserData.
+            monster.AddressRuleName=nameof(HeroUiCollect);
+            monster.UserData=AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address;
+            monster.PackRuleName=nameof(PackSeparately);monster.FilterRuleName=nameof(CollectAll);
             var group=package.Groups.SingleOrDefault(g=>g.GroupName=="Dungeons")??AssetBundleCollectorSettingData.CreateGroup(package,"Dungeons");
             string root="Assets/Game/Modules/Dungeons/";
             foreach(var suffix in new[]{"Res/Prefab/DungeonMenu.prefab","Res/Prefab/DungeonReady.prefab","Res/Prefab/DungeonReward.prefab","Res/DungeonArt.asset","Configs/Labels.json"})

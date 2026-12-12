@@ -483,6 +483,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/MonsterArtIndex.asset
+        CollectorGUID: 1ff730b833038a044a5745eb7d0ea7ba
+        CollectorType: 0
+        AddressRuleName: HeroUiCollect
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: monster/art
     - GroupName: EntryTheme
       GroupDesc: 
       AssetTags: 

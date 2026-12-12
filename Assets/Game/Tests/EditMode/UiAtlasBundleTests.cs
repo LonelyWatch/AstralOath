@@ -12,6 +12,47 @@ namespace AstralOath.Editor.Tests
 {
     public sealed class UiAtlasBundleTests
     {
+        [Test]
+        public void MonsterArtIsAddressedExactlyOnceInTheDungeonBuildMap()
+        {
+            DungeonCollect.Synchronize();
+            const string path = MonsterAssets.IndexPath;
+            const string address = AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address;
+            var index = AssetDatabase.LoadAssetAtPath<AstralOath.Client.CharacterPresentation.MonsterArtIndex>(path);
+            Assert.That(index, Is.Not.Null);
+            Assert.That(index.entries.Length, Is.EqualTo(12));
+            var package = AssetBundleCollectorSettingData.Setting.Packages.Single(p => p.PackageName == "Foundation");
+            var owner = package.Groups.SelectMany(g => g.Collectors).Where(c => c.CollectPath == path).ToArray();
+            Assert.That(owner.Length, Is.EqualTo(1), "The generated monster index needs one explicit runtime address, not just an Editor fixture.");
+            string before = JsonUtility.ToJson(package);
+            DungeonCollect.Synchronize();
+            Assert.That(JsonUtility.ToJson(package), Is.EqualTo(before));
+            Assert.DoesNotThrow(ArenaUiBuilder.Validate);
+            var create = typeof(HotUpdateBuilder).GetMethod("CreateUiAtlasDependencies", BindingFlags.NonPublic | BindingFlags.Static);
+            var group = (AssetBundleCollectorGroup)create.Invoke(null, null);
+            var previous = package.Groups.SingleOrDefault(g => g.GroupName == group.GroupName);
+            int position = previous == null ? -1 : package.Groups.IndexOf(previous);
+            if (previous != null) package.Groups.RemoveAt(position);
+            package.Groups.Add(group);
+            try
+            {
+                var map = new TaskGetBuildMap().CreateBuildMap(false, new BuiltinBuildParameters
+                {
+                    BuildTarget = BuildTarget.StandaloneWindows64, PackageName = "Foundation",
+                    BuildPipeline = EBuildPipeline.BuiltinBuildPipeline.ToString(),
+                    BuildBundleType = (int)EBuildBundleType.AssetBundle, UseAssetDependencyDB = false
+                });
+                var assets = map.Collection.SelectMany(b => b.AllPackAssets).ToArray();
+                Assert.That(assets.Count(a => a.AssetInfo.AssetPath == path), Is.EqualTo(1));
+                var root = assets.SingleOrDefault(a => a.Address == address);
+                Assert.That(root, Is.Not.Null, "The actual runtime lookup monster/art must be present in the package map.");
+                Assert.That(root.AssetInfo.AssetPath, Is.EqualTo(path));
+                foreach (string child in AssetDatabase.GetDependencies(path, true).Where(p => p.EndsWith(".asset") && p != path))
+                    Assert.That(assets.Any(a => a.AssetInfo.AssetPath == child) || root.AllDependAssetInfos.Any(a => a.AssetInfo.AssetPath == child), Is.True, child);
+            }
+            finally { package.Groups.Remove(group); if (previous != null) package.Groups.Insert(position, previous); }
+        }
+
         [TestCase("BtnGold")]
         [TestCase("BtnGoldP")]
         public void InventoryGoldUsesTheSharedTextureAndItsOwnSlice(string name)

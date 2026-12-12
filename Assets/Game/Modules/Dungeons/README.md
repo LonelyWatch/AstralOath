@@ -1,5 +1,7 @@
 # Dungeons
 
+备战敌情通过`monster/art`读取原怪物索引。该索引须由`DungeonCollect.Synchronize()`唯一登记在Foundation的HomeArena，并由必需地址表与真实构建图检查覆盖。物理资产存在或Editor夹具可读取不代表发行地址可用；漏包修正须检查最终清单及实际客户端备战入口。
+
 客户端副本目录、备战和只读结算展示。模块只依赖 Core、Common 和 UI，不静态引用 Home、Arena 或 BattleScene。角色、图片、公共搜索筛选、账号栏和战斗统计由组合层通过 `DungeonUiServices` 注入。
 
 备战直接嵌套Common的 `TeamFormation.prefab`，使用与竞技场相同的 `TeamFormationBinder`，不另造阵位、名单或队伍侧栏。`CreateFormationRendering`、`BindFormationFilter`、`BindFormationPortrait` 由组合层注入原模型／地板特效、筛选及卡图服务；Common和本模块均不静态引用Arena实现。右侧敌情和奖励仍由本模块管理。标题绑定 `dungeon.prepareTitle`，关卡名称独立显示；准备页只表现本项目实际的开场满血，不伪造跨场伤势。
