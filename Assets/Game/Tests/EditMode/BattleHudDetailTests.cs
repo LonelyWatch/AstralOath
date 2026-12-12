@@ -24,7 +24,7 @@ namespace AstralOath.Client.Tests
             var count=Hud().Require<GameText>("soulCount");
             Assert.That(count,Is.Not.Null,"Keep the existing view contract and runtime count updates.");
             Assert.That(count.gameObject.activeSelf,Is.False,
-                "inbattle_hud_0 n_soul has the source slot indicators, not an amount/capacity caption.");
+                "inbattle_hud n_soul has the source slot indicators, not an amount/capacity caption.");
         }
 
         [Test]
@@ -52,9 +52,13 @@ namespace AstralOath.Client.Tests
         public void SoulGaugeFillUsesTheRecordedHudSourceGeometry()
         {
             var fill=Hud().Require<Image>("soulFill").rectTransform;
-            Assert.That(fill.anchoredPosition.x,Is.EqualTo((490f+194.008f)*1.5f).Within(.002f));
-            Assert.That(fill.anchoredPosition.y,Is.EqualTo(25.119f*1.5f).Within(.002f));
-            Assert.That(fill.sizeDelta,Is.EqualTo(new Vector2(350,10)*1.5f));
+            Assert.That(fill.anchoredPosition - Vector2.Scale(fill.pivot, fill.sizeDelta),
+                Is.EqualTo(new Vector2(490+18,20)*1.5f), "Source loading bar starts at the lower left of the rail.");
+            Assert.That(fill.sizeDelta,Is.EqualTo(new Vector2(368,23)*1.5f));
+            var image=fill.GetComponent<Image>();
+            Assert.That(image.type,Is.EqualTo(Image.Type.Filled));
+            Assert.That(image.fillMethod,Is.EqualTo(Image.FillMethod.Horizontal));
+            Assert.That(image.fillOrigin,Is.EqualTo((int)Image.OriginHorizontal.Left));
         }
 
         [Test]
@@ -63,13 +67,13 @@ namespace AstralOath.Client.Tests
             var soul=Hud().Require<Image>("soulFill").transform.parent;
             var ornament=soul.Find(NodeLabel.Path("Ornament")).GetComponent<Image>();
             Assert.That(AssetDatabase.GetAssetPath(ornament.sprite),Is.EqualTo(
-                "Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudSoulbg1386D.png"),
-                "This recording and the restored gold circle use inbattle_hud_0, not the older underscore-backed variant.");
-            Assert.That(ornament.rectTransform.anchoredPosition.x,Is.EqualTo((490f+236.911f)*1.5f).Within(.002f));
-            Assert.That(ornament.rectTransform.anchoredPosition.y,Is.EqualTo(55.381f*1.5f).Within(.002f));
+                "Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudSoulbg1.png"),
+                "The segmented ring uses inbattle_hud.csb sbg1 (_game_hud_soulbg1).");
+            Assert.That(ornament.color.a,Is.EqualTo(153f/255f).Within(.001f));
+            Assert.That(ornament.rectTransform.anchoredPosition.x,Is.EqualTo((490f+238.911f)*1.5f).Within(.002f));
+            Assert.That(ornament.rectTransform.anchoredPosition.y,Is.EqualTo(56.381f*1.5f).Within(.002f));
             var track=soul.Find(NodeLabel.Path("Track")).GetComponent<Image>().rectTransform;
-            Assert.That(track.anchoredPosition.x,Is.EqualTo((490f+208.605f)*1.5f).Within(.002f));
-            Assert.That(track.anchoredPosition.y,Is.EqualTo(29.088f*1.5f).Within(.002f));
+            Assert.That(track.anchoredPosition,Is.EqualTo(new Vector2(490+213,29)*1.5f));
         }
     }
 }

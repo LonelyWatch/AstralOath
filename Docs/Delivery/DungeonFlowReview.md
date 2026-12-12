@@ -46,6 +46,16 @@
 
 ## 灵魂槽右端圆框
 
+### 2026-12-12 整组复核
+
+此前换过金圈，槽底仍被 `ConfigureHudDetails` 改回另一版。用户录像 13:00 的 1× 画面与同一原包的 `inbattle_hud.csb` 对应。只读来源 `SevenEpicRaw/img/_game_hud_soulbg1.png` 与项目现有 `General/GameHudSoulbg1.png` SHA-256 同为 `54cf3a326129e4b54b989a5dc5a8313374b1e4e47f6a21e0f90e2a5688839ead`。旧底用另一张图和 255 的节点透明度。正确底图中心原坐标为 (238.911, 56.381)，节点透明度为 153。原轨道中心为 (213, 29)，蓝条起点为 (18, 20)，大小为 368 × 23。原加载条带斜切字段，Unity 沿用水平 Filled，斜切端点仍须按实际填充画面复核。
+
+在 `Assets/Game/Modules/BattleScene/Editor` 的 `BattleSceneBuilder.Hud.cs`、`HudDetail.cs` 和 `SoulFrame.cs` 合并生成入口。只采用实际生成的 `Res/Prefab/BattleHud.prefab` 六行差异，未新增纹理、改 GUID 或重写场景。修改前的完整同状态图看 `.artifacts/FormationFixDec12/SoulFrameReview/Comparison/Current.png`。本次 `SoulSet/Comparison` 保留 2348 × 1320 的 Reference、Current、Overlay、Difference 和 Report。圈本身的约 1 像素中点残差仍在。技能相位、背景、角色和灵魂存量不同，不能据此宣称全页像素一致。
+
+在 `.artifacts/FormationFixDec12/SoulSet` 下，RedEdit 两项失败，正式作者更新后 EditGreen 五项通过，Visual 实景一项通过。开发包首次实测使用 eff683720 的 App 0.3.1、资源 74、归档 `9e6a37effcdc4b369b1005ff6606e00b`。完整截图及首次失败回执在 `OnlineQa/NativeFinal`。两次技能长按均已收起，旧步骤名仍为 Skill1。之后的详情关闭操作固定命中正中弹窗，等不到可点击的外层遮罩。还未发起战斗。备战日志 95 ms 只含页面取数、素材请求和绑定，截图时间差约 3.86 秒，含实际模型等待及截图时间。
+
+真实预制回归先排除了射线系统未等首帧、统计子页未打开两种夹具问题。最终 `RealModalRed` 两项均在外沿命中断言失败，修复后 `RealModalGreen` 两项通过，完全遮挡仍拒绝点击。修改在 `StartupNavigation.DungeonCheck.cs`，只影响开发验收输入和观测。测试入口是 `BattleHudDetailTests.cs` 和 `DungeonItemHoldTests.cs`。普通玩家关闭逻辑及等待时限未改。
+
 用户先指出右端缺框，随后指出所补素材仍不符。重新实际查看用户裁图、原片13:00完整图及两份原CSB后，确认此前选择`inbattle_hud_0.csb`的`cm_hero_cirfrm2`细亮框是错误分支，撤回“另一版是银框”的判断。录像对应`inbattle_hud.csb/base/n_soul/n_sinsu/sinsu_frame`的四段粗暗金框`SevenEpicRaw/img/_hero_s_frame_ally.png`，原图126×126、子缩放.68、父缩放1.2及子偏移(.781,1)。项目已有`HeroSFrameAlly.png`，SHA为`2f6c420bf7f6f60be177f87d1cfae9a11d69bc0fd8961b1df6181f6ae51dd48b`、GUID为`7b89fef24c8ece345b06b7c555112a18`；直接复用，不新造圈图或乘灰伪造。对应`sinsu_bg`原为隐藏，不加蓝底。正确素材预期先取得SoulChoiceRed真实1项失败，再由原增量作者只修改现Image的Sprite、尺寸及偏移；原HUD和其他预制／Scene身份保持。先前SoulVersionRed实际仍跑到旧测试，因同步脚本在单文件时把字符串与Labels路径相连而漏复制，该次通过不计新规则验证，已修正数组及staged输入读取并保留记录。最终完整截图与Native流程仍按后续证据验收。
 
 ## 定向生成与回归进度

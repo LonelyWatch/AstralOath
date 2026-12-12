@@ -10,6 +10,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
+using AstralOath.Client.Home;
 using AstralOath.Client.Skeletons;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -150,19 +151,38 @@ namespace AstralOath.Client.FoundationDemo
                 var menu = await WaitMap("DungeonMenu");
                 await Shot("Directory");
                 var category = ChildMap(menu, "Category" + Array.IndexOf(DungeonSelection.Categories, "gold"));
+                Step = "Stages";
                 await Click(category.Require<GameButton>("button"));
                 await Until(() => Visible(menu.Require<GameObject>("stagePanel")));
                 await Shot("Stages");
                 Step = "Ready";
+                double readyStart = Time.realtimeSinceStartupAsDouble;
                 await Click(ChildMap(menu, "Difficulty1").Require<GameButton>("button"));
                 var ready = await WaitMap("DungeonReady", 60);
+                proof["readyVisibleMs"] = (Time.realtimeSinceStartupAsDouble - readyStart) * 1000;
                 var formation = ready.Require<BindingMap>("formation");
                 await Until(() => Hit(formation.Require<GameButton>("confirm")), 60);
                 // The common Arena presenter owns separate live rendering stages; their meshes are not children of this UI.
                 await Until(() => Enumerable.Range(0, 4).All(i => formation.Require<RawImage>("allyModel" + i).texture &&
                     formation.Require<RawImage>("allyModel" + i).isActiveAndEnabled && !formation.Require<Image>("allyFace" + i).enabled), 60);
                 proof["readyModelSurfaces"] = 4;
+                proof["readyModelsMs"] = (Time.realtimeSinceStartupAsDouble - readyStart) * 1000;
                 await Shot("Ready");
+
+                Step = "Roster";
+                var toggle = ready.Require<GameButton>("rosterToggle");
+                await Click(toggle);
+                await Until(() => !Visible(ready.Require<GameObject>("infoPanel")));
+                await Shot("Roster");
+                await Click(toggle);
+                await Until(() => Visible(ready.Require<GameObject>("infoPanel")));
+
+                Step = "Formation";
+                await Click(formation.Require<GameButton>("formationEffects"));
+                await Until(() => Visible(ready.Require<GameObject>("effectRoot")));
+                await Shot("Formation");
+                await Click(ready.Require<BindingMap>("effectPanel").Require<GameButton>("close"));
+                await Until(() => !ready.Require<GameObject>("effectRoot").activeInHierarchy);
 
                 Step = "Enemy";
                 var enemy = ready.GetComponentsInChildren<BindingMap>().FirstOrDefault(map => map.name.StartsWith("Enemy", StringComparison.Ordinal) && map.name != "EnemyTemplate");
@@ -183,16 +203,29 @@ namespace AstralOath.Client.FoundationDemo
                 }
                 if (skills == 0) throw new InvalidOperationException("Real enemy details contain no inspectable skill.");
                 proof["enemySkillsHeld"] = skills;
+                Step = "CloseEnemy";
                 await Click(information.Require<GameButton>("close"));
                 await Until(() => app.informationPanel?.IsOpen != true);
                 Step = "ReadyHold";
                 var readyReward = ready.GetComponentsInChildren<BindingMap>().FirstOrDefault(map => map.name.StartsWith("Reward", StringComparison.Ordinal) && map.name != "RewardTemplate");
                 if (!readyReward) throw new InvalidOperationException("The real ready reward row is absent.");
-                await Hold(readyReward.Require<GameButton>("button").gameObject, () => ItemTooltip(), "ReadyHold");
-                await Until(() => !ItemTooltip());
+                await HoldGold(readyReward);
                 await Shot("ReadyHoldOff");
 
+                Step = "Guide";
+                await Click(ready.Require<GameButton>("bossGuide"));
+                var guide = ready.Require<BindingMap>("bossPanel");
+                await Until(() => Visible(guide.gameObject));
+                await Shot("Guide");
+                Step = "GuideHold";
+                await HoldGold(ChildMap(guide, "GuideReward0"));
+                await Shot("GuideHoldOff");
+                Step = "CloseGuide";
+                await Click(guide.Require<GameButton>("close"));
+                await Until(() => !ready.Require<GameObject>("bossRoot").activeInHierarchy);
+
                 Step = "Start";
+                double battleStart = Time.realtimeSinceStartupAsDouble;
                 observer = ObserveBattle();
                 await Click(formation.Require<GameButton>("confirm"));
                 await Until(() => host && host.SimulationSnapshot != null && !app.startingDungeon &&
@@ -202,6 +235,7 @@ namespace AstralOath.Client.FoundationDemo
                     host.SimulationSnapshot.Units.Count(unit => unit.Slot.Side == AstralOath.Shared.Battle.BattleSide.Ally) != 4)
                     throw new InvalidOperationException("The scene did not accept the actual four-person invitation.");
                 proof["battleId"] = battleId;
+                proof["battleInteractiveMs"] = (Time.realtimeSinceStartupAsDouble - battleStart) * 1000;
                 await Shot("WaveOne");
                 // This is the existing auto button, not an injected AI/command loop.
                 await Click(HudMap(host).Require<GameButton>("auto"));
@@ -225,8 +259,7 @@ namespace AstralOath.Client.FoundationDemo
                 Step = "ResultHold";
                 var resultItem = reward.GetComponentsInChildren<BindingMap>().FirstOrDefault(map => map.name.StartsWith("Reward", StringComparison.Ordinal) && map.name != "RewardTemplate");
                 if (!resultItem) throw new InvalidOperationException("No actual awarded reward row was bound.");
-                await Hold(resultItem.Require<GameButton>("button").gameObject, () => ItemTooltip(), "ResultHold");
-                await Until(() => !ItemTooltip());
+                await HoldGold(resultItem);
 
                 Step = "Statistics";
                 await Click(reward.Require<GameButton>("details"));
@@ -236,18 +269,32 @@ namespace AstralOath.Client.FoundationDemo
                 string[] pages = { "StatsAll", "StatsAmounts", "StatsSupport" };
                 for (int tab = 0; tab < pages.Length; tab++)
                 {
+                    Step = pages[tab];
                     await Click(stats.Require<GameButton>("tab" + tab));
                     for (int i = 0; i < pages.Length; i++)
                         if (stats.Require<GameObject>("selected" + i).activeInHierarchy != (i == tab))
                             throw new InvalidOperationException("Actual statistics tab selection did not change.");
                     await Shot(pages[tab]);
                 }
+                Step = "CloseStatistics";
                 await Click(stats.Require<GameButton>("close"));
                 await Until(() => !stats);
                 await Shot("MvpReturn");
 
                 Step = "Terminal";
                 await Click(reward.Require<GameButton>("confirm"));
+                bool rankPending = receipt.rankUp?.IsValid == true;
+                if (rankPending)
+                {
+                    Step = "RankUp";
+                    await Until(() => FindMap("RankUp"));
+                    if (Hit(FindMap("RankUp").Require<GameButton>("continue")))
+                    {
+                        await AcknowledgeRank(receipt.rankUp);
+                        rankPending = false;
+                    }
+                }
+                Step = "Terminal";
                 BindingMap terminal = null;
                 await Until(() => (terminal = ActiveMaps().FirstOrDefault(map => map.name.Split('(')[0] == "Terminal")) &&
                     Hit(terminal.Require<GameButton>("leave")), 30);
@@ -266,6 +313,9 @@ namespace AstralOath.Client.FoundationDemo
                 await Until(() => !BattleOnlineLaunch.IsActive && !SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath).isLoaded &&
                     app.dungeonBattleId == null && Visible(menu.Require<GameObject>("stagePanel")) &&
                     !Visible(menu.Require<GameObject>("categoryPanel")), 45);
+                if (rankPending) await AcknowledgeRank(receipt.rankUp);
+                Step = "LeaveStages";
+                await Until(() => Hit(ChildMap(menu, "Difficulty1").Require<GameButton>("button")));
                 var selectedType = ChildMap(menu, "Type" + Array.IndexOf(DungeonSelection.Categories.SelectMany(DungeonSelection.Types).ToArray(), "gold"));
                 if (!selectedType.Require<GameObject>("selected").activeSelf ||
                     !ChildMap(menu, "Difficulty1").Require<GameObject>("selected").activeSelf ||
@@ -276,6 +326,35 @@ namespace AstralOath.Client.FoundationDemo
                 Check();
                 proof["status"] = "passed"; proof["leaveTarget"] = "same-type-difficulty";
                 proof["endedUtc"] = DateTime.UtcNow.ToString("O"); SaveProof();
+            }
+
+            async Task AcknowledgeRank(RankUpReceipt rank)
+            {
+                Step = "RankUp";
+                var notice = await WaitMap("RankUp");
+                await Until(() => Hit(notice.Require<GameButton>("continue")));
+                await Shot("RankUp");
+                await Click(notice.Require<GameButton>("continue"));
+                await Until(() => !notice);
+                if (rank.currentCap <= rank.previousCap) return;
+                Step = "RankCap";
+                var cap = await WaitMap("FeatureNotice");
+                await Shot("RankCap");
+                await Click(cap.Require<GameButton>("dismiss"));
+                await Until(() => !cap);
+            }
+
+            async Task HoldGold(BindingMap row)
+            {
+                var bag = await Bounded(app.ReadFeature<HeroGrowthBagState>("/api/inventory/growth", null, ct));
+                string expected = bag.gold.ToString("N0", CultureInfo.InvariantCulture);
+                await Hold(row.Require<GameButton>("button").gameObject, () =>
+                {
+                    var tip = FindMap("ItemTooltip");
+                    return tip && Visible(tip.Require<GameObject>("tooltipOwnedFrame")) &&
+                        tip.Require<GameText>("tooltipOwned").text.Contains(expected);
+                }, Step);
+                await Until(() => !ItemTooltip());
             }
 
             async Task ObserveBattle()
@@ -318,8 +397,8 @@ namespace AstralOath.Client.FoundationDemo
             async Task Hold(GameObject target, Func<bool> opened, string name)
             {
                 if (!target.GetComponent<GameLongPress>()) throw new InvalidOperationException("The actual control has no common hold gesture.");
-                await Until(() => PointerHit(target));
-                held = target; heldPointer = Pointer(target);
+                await Until(() => TryPointer(target, out heldPointer));
+                held = target;
                 ExecuteEvents.Execute<IPointerDownHandler>(target, heldPointer, ExecuteEvents.pointerDownHandler);
                 try
                 {
@@ -330,13 +409,14 @@ namespace AstralOath.Client.FoundationDemo
 
             async Task Click(GameButton button)
             {
-                await Until(() => Hit(button));
-                var pointer = Pointer(button.gameObject);
+                PointerEventData pointer = null;
+                await Until(() => CanClick(button) && TryPointer(button.gameObject, out pointer));
                 ExecuteEvents.Execute<IPointerDownHandler>(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
                 try { await Task.Delay(60, ct); }
                 finally { if (button) ExecuteEvents.Execute<IPointerUpHandler>(button.gameObject, pointer, ExecuteEvents.pointerUpHandler); }
                 Check();
-                if (!Hit(button)) throw new InvalidOperationException("The real control stopped receiving pointer input before its click.");
+                if (!CanClick(button) || !Visible(button.gameObject) || !PointerHit(button.gameObject, pointer))
+                    throw new InvalidOperationException("The real control stopped receiving pointer input before its click.");
                 ExecuteEvents.Execute<IPointerClickHandler>(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
             }
 
@@ -428,20 +508,37 @@ namespace AstralOath.Client.FoundationDemo
                 }
                 return alpha >= .98f;
             }
-            static bool Hit(GameButton button) => button && button.isActiveAndEnabled && button.IsInteractable() && PointerHit(button.gameObject);
-            static bool PointerHit(GameObject target)
+            static bool CanClick(GameButton button) => button && button.isActiveAndEnabled && button.IsInteractable();
+            static bool Hit(GameButton button) => CanClick(button) && TryPointer(button.gameObject, out _);
+            static bool PointerHit(GameObject target, PointerEventData pointer)
             {
-                if (!target || !Visible(target) || EventSystem.current == null) return false;
-                Canvas.ForceUpdateCanvases(); var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(Pointer(target), hits);
-                return hits.Count > 0 && (hits[0].gameObject == target || hits[0].gameObject.transform.IsChildOf(target.transform));
+                if (EventSystem.current == null) return false;
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer, hits);
+                return hits.Count > 0 && ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits[0].gameObject) == target;
             }
-            static PointerEventData Pointer(GameObject target)
+            // A popup's full-screen dismiss button sits behind the panel. Only use
+            // a visible point where the real event system would deliver the press.
+            static readonly Vector2[] Samples = { new Vector2(.5f, .5f), new Vector2(.05f, .5f),
+                new Vector2(.95f, .5f), new Vector2(.5f, .05f), new Vector2(.5f, .95f) };
+            static bool TryPointer(GameObject target, out PointerEventData pointer)
             {
+                pointer = null;
+                if (!target || !Visible(target) || EventSystem.current == null) return false;
+                Canvas.ForceUpdateCanvases();
                 var rect = (RectTransform)target.transform; var canvas = target.GetComponentInParent<Canvas>();
                 var camera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-                return new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, pointerId = -1,
-                    position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center)),
-                    pointerPress = target, pointerEnter = target, eligibleForClick = true };
+                var candidate = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left,
+                    pointerId = -1, pointerPress = target, pointerEnter = target, eligibleForClick = true };
+                foreach (var sample in Samples)
+                {
+                    var point = Rect.NormalizedToPoint(rect.rect, sample);
+                    candidate.position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(point));
+                    if (!PointerHit(target, candidate)) continue;
+                    pointer = candidate;
+                    return true;
+                }
+                return false;
             }
             static string CaptureDirectory(string requested)
             {

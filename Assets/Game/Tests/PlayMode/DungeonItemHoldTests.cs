@@ -20,6 +20,61 @@ namespace AstralOath.Client.Tests
         const string ReadyPath = "Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab";
         const string CardPath = "Assets/Game/Common/Res/Prefab/EquipmentItemCard.prefab";
 
+        static readonly string[] Popups = { "Home/Res/Prefab/HeroInformation.prefab", "BattleScene/Res/Prefab/BattleResult.prefab" };
+
+        [UnityTest]
+        public IEnumerator DungeonCheckCanReachOnlyAnExposedDismissArea([ValueSource(nameof(Popups))] string relative)
+        {
+            var root = new GameObject("ModalHit", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            try
+            {
+                root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                var scaler = root.GetComponent<CanvasScaler>();
+                scaler.scaleFactor = Mathf.Min(Screen.width / 1920f, Screen.height / 1080f);
+                root.GetComponent<Canvas>().scaleFactor = scaler.scaleFactor;
+                if (!EventSystem.current)
+                    new GameObject("ModalInput", typeof(EventSystem)).transform.SetParent(root.transform, false);
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/" + relative);
+                var instance = UnityEngine.Object.Instantiate(prefab, root.transform, false);
+                instance.SetActive(true);
+                var map = instance.GetComponent<BindingMap>();
+                if (relative == Popups[1])
+                {
+                    var statistics = map.Require<GameObject>("statistics");
+                    statistics.SetActive(true);
+                    var overlay = statistics.GetComponent<Canvas>();
+                    overlay.overrideSorting = true;
+                    overlay.sortingOrder = 2;
+                }
+                var dismiss = map.Require<GameButton>("close");
+                yield return null;
+                Assert.That(dismiss.isActiveAndEnabled && dismiss.IsInteractable(), Is.True);
+                var nav = typeof(AstralOath.Client.FoundationDemo.FoundationEntry).Assembly
+                    .GetType("AstralOath.Client.FoundationDemo.StartupNavigation+DungeonCheckRun", true);
+                var hit = nav.GetMethod("Hit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                bool Reachable() => (bool)hit.Invoke(null, new object[] { dismiss });
+                Canvas.ForceUpdateCanvases();
+                var hits = new System.Collections.Generic.List<RaycastResult>();
+                EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current)
+                    { position = new Vector2(Screen.width, Screen.height) * .5f }, hits);
+                Assert.That(hits.Count, Is.Positive);
+                Assert.That(hits[0].gameObject.transform.IsChildOf(dismiss.transform), Is.False,
+                    "The popup body must intercept the center click.");
+                Assert.That(Reachable(), Is.True, "The actual popup leaves the outer dismissal area exposed.");
+                var cover = new GameObject("Cover", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+                cover.SetParent(root.transform, false);
+                var upper = cover.gameObject.AddComponent<Canvas>();
+                upper.overrideSorting = true;
+                upper.sortingOrder = 10;
+                cover.gameObject.AddComponent<GraphicRaycaster>();
+                cover.anchorMin = Vector2.zero; cover.anchorMax = Vector2.one;
+                cover.offsetMin = cover.offsetMax = Vector2.zero;
+                yield return null;
+                Assert.That(Reachable(), Is.False, "A fully covered dismiss control must never receive input.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void ReadyAndBossRewardsReuseTheSameSquareCard()
         {

@@ -36,20 +36,8 @@ namespace AstralOath.Client.BattleScene.Editor
 
         private static void ConfigureHudDetails(BindingMap map)
         {
-            // inbattle_hud_0.csb: n_soul is at source X490; the source has no amount/capacity caption.
+            ConfigureSoulFrame(map);
             map.Require<GameText>("soulCount").gameObject.SetActive(false);
-            var soul=map.Require<Image>("soulFill").transform.parent;
-            void Geometry(RectTransform rect,float x,float y,float width,float height)
-            {
-                rect.anchorMin=rect.anchorMax=Vector2.zero;rect.pivot=Vector2.one*.5f;
-                rect.anchoredPosition3D=new Vector3(x,y,0)*PixelScale;
-                rect.sizeDelta=new Vector2(width,height)*PixelScale;rect.localScale=Vector3.one;
-            }
-            var ornament=soul.Find(NodeLabel.Path("Ornament")).GetComponent<Image>();
-            ornament.sprite=Asset<Sprite>(HudTextures+"game_hud_soulbg1.png");
-            Geometry(ornament.rectTransform,490f+236.911f,55.381f,471f,114f);
-            Geometry((RectTransform)soul.Find(NodeLabel.Path("Track")),490f+208.605f,29.088f,390f,37f);
-            Geometry(map.Require<Image>("soulFill").rectTransform,490f+194.008f,25.119f,350f,10f);
 
             // inbattle_topbar.csb: n_top_auto/A is a separate Dinmed text over the arrow PNG.
             var button=map.Require<GameButton>("auto");

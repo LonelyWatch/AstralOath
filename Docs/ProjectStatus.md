@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## 2026-12-12 灵魂槽底衬与隔离验证
+
+隔离测试 74 已构建并独立验签，首轮 Native 在敌情关闭位置超时，未进入战斗。已纠正开发验收点位和灵魂槽底衬，实景与回归证据见[副本复核](Delivery/DungeonFlowReview.md)。仅推进隔离验证，未向现有试玩分发。
+
 ## 2026-12-12 多行战斗文案生成一致性
 
 真实CI失败定位到quoted多行CSV在本机CRLF与GitLF下的85条文案差异，读取边界在JSON转义前统一逻辑LF；中文内容、顺序、其余目录字段及源CSV保持。完整1488条实际导出取得RED→GREEN，正式Generate／CheckClient通过，回归已接入Foundation。首轮7d7b7bcd6隔离Full保作未签候选，后续包按最终新源重新冻结与构建；现用试玩未切换。详见[副本复核](Delivery/DungeonFlowReview.md)。

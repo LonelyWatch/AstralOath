@@ -66,7 +66,7 @@ namespace AstralOath.Client.BattleScene.Editor
             bindings.Add("activeHp", hpText);
 
             var soul = Group("Soul Gauge", rect);
-            Picture(soul, "Ornament", "_game_hud_soulbg1", 729, 56, 471, 114);
+            Picture(soul, "Ornament", "_game_hud_soulbg1", 728.911f, 56.381f, 471, 114);
             Picture(soul, "Track", "game_hud_soulbg2", 703, 29, 390, 37);
             var soulFill = Picture(soul, "Fill", "game_hud_soulbg3", 692, 31.5f, 368, 23);
             SetFill(soulFill, 0f);
@@ -95,7 +95,6 @@ namespace AstralOath.Client.BattleScene.Editor
                 entry.FindPropertyRelative("component").objectReferenceValue = item.Value;
             }
             map.ApplyModifiedPropertiesWithoutUndo();
-            ConfigureSoulFrame(root.GetComponent<BindingMap>());
             ConfigureHudDetails(root.GetComponent<BindingMap>());
             ConfigureDungeonIntro(root.GetComponent<BindingMap>());
             ConfigureActiveResource(root.GetComponent<BindingMap>());
