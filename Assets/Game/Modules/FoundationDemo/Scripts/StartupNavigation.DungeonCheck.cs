@@ -246,9 +246,14 @@ namespace AstralOath.Client.FoundationDemo
                 proof["battleId"] = battleId;
                 proof["battleInteractiveMs"] = (Time.realtimeSinceStartupAsDouble - battleStart) * 1000;
                 await Shot("WaveOne");
+                Step = "Auto";
                 // This is the existing auto button, not an injected AI/command loop.
                 await Click(HudMap(host).Require<GameButton>("auto"));
                 await Until(() => (bool)ReadField(ReadField(host, "simulation"), "autoBattle"));
+
+                if (proof["buttonToDispatchMs"] == null || proof["buttonToRevealMs"] == null ||
+                    (double)proof["buttonToDispatchMs"] > (double)proof["buttonToRevealMs"])
+                    throw new InvalidOperationException("The start click must be dispatched before the battle is revealed.");
 
                 Step = "Mvp";
                 var reward = await WaitMap("DungeonReward", 480);
