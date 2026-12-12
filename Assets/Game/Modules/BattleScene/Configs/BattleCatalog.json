@@ -78629,7 +78629,7 @@
     },
     {
       "key": "battle.inspect.dual_attack.description",
-      "zhCn": "其他我军人员以基本技能发动攻击时，若自己处于可行动的状态下，也会使用基本技能攻击相同的目标。\r\n反击时不会触发。"
+      "zhCn": "其他我军人员以基本技能发动攻击时，若自己处于可行动的状态下，也会使用基本技能攻击相同的目标。\n反击时不会触发。"
     },
     {
       "key": "battle.inspect.dual_attack.name",
@@ -78829,7 +78829,7 @@
     },
     {
       "key": "battle.skill.c1004.s2.description",
-      "zhCn": "回合开始时，获得专注力1点。受到攻击时，消耗专注力1点，解除自身的1个弱化效果，使速攻值提升15%。若自身专注力在2点以上，则使用连发射击代替单发射击。\r\n连发射击：用箭攻击敌人，使速攻值降低10%。根据自身速度等比提升伤害量，对目标造成20%的防御力<color=#FFFFFF>穿透</color>。此攻击会受到与基本技能相关效果的影响。"
+      "zhCn": "回合开始时，获得专注力1点。受到攻击时，消耗专注力1点，解除自身的1个弱化效果，使速攻值提升15%。若自身专注力在2点以上，则使用连发射击代替单发射击。\n连发射击：用箭攻击敌人，使速攻值降低10%。根据自身速度等比提升伤害量，对目标造成20%的防御力<color=#FFFFFF>穿透</color>。此攻击会受到与基本技能相关效果的影响。"
     },
     {
       "key": "battle.skill.c1004.s2.name",
@@ -78905,7 +78905,7 @@
     },
     {
       "key": "battle.skill.c1007.s2.description",
-      "zhCn": "我军人员攻击后，若敌人目标生命值在50%以下，则使自身在2回合内获得<color=#FFFFFF>攻击力提升</color>效果，使用御剑飞燕。\r\n御剑飞燕：用剑气攻击全体敌人，使自身速攻值提升20%。根据自身速度等比提升伤害量。"
+      "zhCn": "我军人员攻击后，若敌人目标生命值在50%以下，则使自身在2回合内获得<color=#FFFFFF>攻击力提升</color>效果，使用御剑飞燕。\n御剑飞燕：用剑气攻击全体敌人，使自身速攻值提升20%。根据自身速度等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1007.s2.name",
@@ -78929,7 +78929,7 @@
     },
     {
       "key": "battle.skill.c1008.s2.description",
-      "zhCn": "受到攻击时，有<color=#FF9900>20%</color>的几率发动反击。\r\n我军人员受到单一攻击时，使其获得30%的<color=#FFFFFF>伤害降低</color>效果。"
+      "zhCn": "受到攻击时，有<color=#FF9900>20%</color>的几率发动反击。\n我军人员受到单一攻击时，使其获得30%的<color=#FFFFFF>伤害降低</color>效果。"
     },
     {
       "key": "battle.skill.c1008.s2.name",
@@ -78945,7 +78945,7 @@
     },
     {
       "key": "battle.skill.c1009.s1.description",
-      "zhCn": "用双刀攻击敌人，使自身速攻值提升25%。命中时触发暴击。\r\n在除夹攻外的状况下使用时，若自身处于强化效果状态，则双刀变更为全体攻击，斗志获得量提升为2倍。"
+      "zhCn": "用双刀攻击敌人，使自身速攻值提升25%。命中时触发暴击。\n在除夹攻外的状况下使用时，若自身处于强化效果状态，则双刀变更为全体攻击，斗志获得量提升为2倍。"
     },
     {
       "key": "battle.skill.c1009.s1.name",
@@ -78953,7 +78953,7 @@
     },
     {
       "key": "battle.skill.c1009.s2.description",
-      "zhCn": "战斗开始时和回合结束时，根据攻击力在1回合内获得等比强度的<color=#FFFFFF>防护罩</color>。\r\n若处于强化效果状态，则攻击时，伤害量提升50%；受到攻击时，获得50%的<color=#FFFFFF>伤害降低</color>效果。"
+      "zhCn": "战斗开始时和回合结束时，根据攻击力在1回合内获得等比强度的<color=#FFFFFF>防护罩</color>。\n若处于强化效果状态，则攻击时，伤害量提升50%；受到攻击时，获得50%的<color=#FFFFFF>伤害降低</color>效果。"
     },
     {
       "key": "battle.skill.c1009.s2.name",
@@ -79213,7 +79213,7 @@
     },
     {
       "key": "battle.skill.c1012.s3.description",
-      "zhCn": "释放斗志，在3回合内获得<color=#FFFFFF>不屈</color>效果，根据最大生命值等比恢复生命值后，获得<color=#FFFFFF>额外回合</color>。\r\n首次战斗开始时，获得斗志50点。\r\n受到攻击时，获得斗志10点。"
+      "zhCn": "释放斗志，在3回合内获得<color=#FFFFFF>不屈</color>效果，根据最大生命值等比恢复生命值后，获得<color=#FFFFFF>额外回合</color>。\n首次战斗开始时，获得斗志50点。\n受到攻击时，获得斗志10点。"
     },
     {
       "key": "battle.status.indomitable.name",
@@ -79257,7 +79257,7 @@
     },
     {
       "key": "battle.skill.c1014.s1.description",
-      "zhCn": "用短剑攻击敌人。根据自身速度等比提升伤害量。\r\n若自身处于<color=#FFFFFF>速度提升</color>状态，则使用回转乱舞代替连击。\r\n回转乱舞：连续攻击敌人，在1回合内造成<color=#FFFFFF>防御力降低</color>。根据自身速度等比提升伤害量。"
+      "zhCn": "用短剑攻击敌人。根据自身速度等比提升伤害量。\n若自身处于<color=#FFFFFF>速度提升</color>状态，则使用回转乱舞代替连击。\n回转乱舞：连续攻击敌人，在1回合内造成<color=#FFFFFF>防御力降低</color>。根据自身速度等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1014.s2.name",
@@ -79449,7 +79449,7 @@
     },
     {
       "key": "battle.skill.c1019.s2.description",
-      "zhCn": "首次战斗开始时，获得斗志60点，根据最大生命值等比提升攻击力。\r\n受到攻击后，速攻值提升<color=#FF9900>8%</color>；受到暴击后，解除自身的1个弱化效果。"
+      "zhCn": "首次战斗开始时，获得斗志60点，根据最大生命值等比提升攻击力。\n受到攻击后，速攻值提升<color=#FF9900>8%</color>；受到暴击后，解除自身的1个弱化效果。"
     },
     {
       "key": "battle.skill.c1019.s3.name",
@@ -79477,7 +79477,7 @@
     },
     {
       "key": "battle.skill.c1003.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c1003.s3.unawakened.description",
@@ -79509,7 +79509,7 @@
     },
     {
       "key": "battle.skill.c1007.s2.unawakened.description",
-      "zhCn": "我军人员攻击后，若敌人目标生命值在50%以下，则使用御剑飞燕。\r\n御剑飞燕：用剑气攻击全体敌人，使自身速攻值提升20%。根据自身速度等比提升伤害量。"
+      "zhCn": "我军人员攻击后，若敌人目标生命值在50%以下，则使用御剑飞燕。\n御剑飞燕：用剑气攻击全体敌人，使自身速攻值提升20%。根据自身速度等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1007.s3.burn.description",
@@ -79517,7 +79517,7 @@
     },
     {
       "key": "battle.skill.c1008.s2.unawakened.description",
-      "zhCn": "受到攻击时，有<color=#FF9900>10%</color>的几率发动反击。\r\n我军人员受到单一攻击时，使其获得30%的<color=#FFFFFF>伤害降低</color>效果。"
+      "zhCn": "受到攻击时，有<color=#FF9900>10%</color>的几率发动反击。\n我军人员受到单一攻击时，使其获得30%的<color=#FFFFFF>伤害降低</color>效果。"
     },
     {
       "key": "battle.skill.c1008.s3.burn.description",
@@ -79553,7 +79553,7 @@
     },
     {
       "key": "battle.skill.c1012.s3.unawakened.description",
-      "zhCn": "释放斗志，在3回合内获得<color=#FFFFFF>不屈</color>效果，获得<color=#FFFFFF>额外回合</color>。\r\n首次战斗开始时，获得斗志50点。\r\n受到攻击时，获得斗志10点。"
+      "zhCn": "释放斗志，在3回合内获得<color=#FFFFFF>不屈</color>效果，获得<color=#FFFFFF>额外回合</color>。\n首次战斗开始时，获得斗志50点。\n受到攻击时，获得斗志10点。"
     },
     {
       "key": "battle.skill.c1013.s3.burn.description",
@@ -79617,7 +79617,7 @@
     },
     {
       "key": "battle.skill.c1062.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加2回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加2回合。"
     },
     {
       "key": "battle.skill.c1020.s1.description",
@@ -79629,7 +79629,7 @@
     },
     {
       "key": "battle.skill.c1020.s2.description",
-      "zhCn": "首次战斗开始时，获得专注力3点。\r\n发动暴击后，使除自身外的全体我军人员速攻值提升<color=#FF9900>15%</color>。"
+      "zhCn": "首次战斗开始时，获得专注力3点。\n发动暴击后，使除自身外的全体我军人员速攻值提升<color=#FF9900>15%</color>。"
     },
     {
       "key": "battle.skill.c1020.s2.name",
@@ -79705,7 +79705,7 @@
     },
     {
       "key": "battle.skill.c1022.s3.description",
-      "zhCn": "用恢复魔法解除我军人员的所有弱化效果后，使其恢复全部生命值，并在1回合内获得<color=#FFFFFF>无敌</color>效果。若目标处于死亡状态，则使其以100%的生命值复活后，获得相同效果。\r\n首次战斗开始时，使自身获得<color=#FFFFFF>精灵王的庇护</color>效果。"
+      "zhCn": "用恢复魔法解除我军人员的所有弱化效果后，使其恢复全部生命值，并在1回合内获得<color=#FFFFFF>无敌</color>效果。若目标处于死亡状态，则使其以100%的生命值复活后，获得相同效果。\n首次战斗开始时，使自身获得<color=#FFFFFF>精灵王的庇护</color>效果。"
     },
     {
       "key": "battle.skill.c1022.s3.name",
@@ -79713,7 +79713,7 @@
     },
     {
       "key": "battle.skill.c1022.s3.unawakened.description",
-      "zhCn": "用恢复魔法解除我军人员的所有弱化效果后，使其恢复一半的生命值，并在1回合内获得<color=#FFFFFF>无敌</color>效果。若目标处于死亡状态，则使其以100%的生命值复活后，获得相同效果。\r\n首次战斗开始时，使自身获得<color=#FFFFFF>精灵王的庇护</color>效果。"
+      "zhCn": "用恢复魔法解除我军人员的所有弱化效果后，使其恢复一半的生命值，并在1回合内获得<color=#FFFFFF>无敌</color>效果。若目标处于死亡状态，则使其以100%的生命值复活后，获得相同效果。\n首次战斗开始时，使自身获得<color=#FFFFFF>精灵王的庇护</color>效果。"
     },
     {
       "key": "battle.skill.c1023.s1.burn.description",
@@ -79821,7 +79821,7 @@
     },
     {
       "key": "battle.skill.c1028.s2.description",
-      "zhCn": "用严厉教育、歇斯底里消灭敌人时，使自身在3回合内获得<color=#FFFFFF>狂气</color>效果，使用哇哈哈哈。\r\n哇哈哈哈（<color=#4DA7FF>获得灵魂1点</color>）：疯狂挥舞流星锤攻击全体敌人。"
+      "zhCn": "用严厉教育、歇斯底里消灭敌人时，使自身在3回合内获得<color=#FFFFFF>狂气</color>效果，使用哇哈哈哈。\n哇哈哈哈（<color=#4DA7FF>获得灵魂1点</color>）：疯狂挥舞流星锤攻击全体敌人。"
     },
     {
       "key": "battle.skill.c1028.s2.name",
@@ -79925,7 +79925,7 @@
     },
     {
       "key": "battle.skill.c1031.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加2回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加2回合。"
     },
     {
       "key": "battle.skill.c1031.s3.description",
@@ -80141,7 +80141,7 @@
     },
     {
       "key": "battle.skill.c1035.s2.description",
-      "zhCn": "受到攻击时，有<color=#FF9900>20%</color>的几率发动反击。\r\n反击时，使用滚开！。\r\n滚开！（<color=#4DA7FF>获得灵魂1点</color>）：用巨剑攻击全体敌人。造成与下击技能相同的弱化效果后，有15%的几率在1回合内造成<color=#FFFFFF>晕眩</color>效果。根据自身最大生命值等比提升伤害量。此攻击会受到与基本技能相关效果的影响。"
+      "zhCn": "受到攻击时，有<color=#FF9900>20%</color>的几率发动反击。\n反击时，使用滚开！。\n滚开！（<color=#4DA7FF>获得灵魂1点</color>）：用巨剑攻击全体敌人。造成与下击技能相同的弱化效果后，有15%的几率在1回合内造成<color=#FFFFFF>晕眩</color>效果。根据自身最大生命值等比提升伤害量。此攻击会受到与基本技能相关效果的影响。"
     },
     {
       "key": "battle.skill.c1035.s2.name",
@@ -80209,7 +80209,7 @@
     },
     {
       "key": "battle.skill.c1037.s2.description",
-      "zhCn": "我军之中有人受到暴击时，有35%的几率使用暴雪披风。\r\n暴雪披风：使用冰雪魔法，根据目标最大生命值使全体我军人员在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>、<color=#FFFFFF>反射</color>效果。"
+      "zhCn": "我军之中有人受到暴击时，有35%的几率使用暴雪披风。\n暴雪披风：使用冰雪魔法，根据目标最大生命值使全体我军人员在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>、<color=#FFFFFF>反射</color>效果。"
     },
     {
       "key": "battle.skill.c1037.s2.name",
@@ -80217,7 +80217,7 @@
     },
     {
       "key": "battle.skill.c1037.s2.unawakened.description",
-      "zhCn": "我军之中有人受到暴击时，有35%的几率使用暴雪披风。\r\n暴雪披风：使用冰雪魔法，根据目标最大生命值使全体我军人员在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
+      "zhCn": "我军之中有人受到暴击时，有35%的几率使用暴雪披风。\n暴雪披风：使用冰雪魔法，根据目标最大生命值使全体我军人员在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
     },
     {
       "key": "battle.skill.c1037.s3.description",
@@ -80241,7 +80241,7 @@
     },
     {
       "key": "battle.skill.c1038.s2.description",
-      "zhCn": "受到攻击时，单次所受伤害量上限为最大生命值的<color=#FF9900>70%</color>。\r\n除自身外的我军人员攻击后，若目标生命值在30%以下，则使用蚕食。\r\n蚕食：释放漆黑之息攻击全体敌人，使自身速攻值提升30%。根据目标损失的生命值等比提升伤害量。"
+      "zhCn": "受到攻击时，单次所受伤害量上限为最大生命值的<color=#FF9900>70%</color>。\n除自身外的我军人员攻击后，若目标生命值在30%以下，则使用蚕食。\n蚕食：释放漆黑之息攻击全体敌人，使自身速攻值提升30%。根据目标损失的生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1038.s2.name",
@@ -80337,7 +80337,7 @@
     },
     {
       "key": "battle.skill.c1042.s2.description",
-      "zhCn": "不会被附加<color=#FFFFFF>无法行动类弱化效果</color>。后排我军人员受到攻击后，若处于<color=#FFFFFF>无法行动类弱化效果</color>状态，则对目标使用指挥呐喊。\r\n指挥呐喊：解除我军目标的所有弱化效果，使其在2回合内获得<color=#FFFFFF>免疫</color>效果、根据自身最大生命值使其获得等比强度的<color=#FFFFFF>防护罩</color>。"
+      "zhCn": "不会被附加<color=#FFFFFF>无法行动类弱化效果</color>。后排我军人员受到攻击后，若处于<color=#FFFFFF>无法行动类弱化效果</color>状态，则对目标使用指挥呐喊。\n指挥呐喊：解除我军目标的所有弱化效果，使其在2回合内获得<color=#FFFFFF>免疫</color>效果、根据自身最大生命值使其获得等比强度的<color=#FFFFFF>防护罩</color>。"
     },
     {
       "key": "battle.skill.c1042.s2.name",
@@ -80345,7 +80345,7 @@
     },
     {
       "key": "battle.skill.c1042.s2.unawakened.description",
-      "zhCn": "不会被附加<color=#FFFFFF>无法行动类弱化效果</color>。后排我军人员受到攻击后，若处于<color=#FFFFFF>无法行动类弱化效果</color>状态，则对目标使用指挥呐喊。\r\n指挥呐喊：解除我军目标的所有弱化效果，使其在2回合内获得<color=#FFFFFF>免疫</color>效果。"
+      "zhCn": "不会被附加<color=#FFFFFF>无法行动类弱化效果</color>。后排我军人员受到攻击后，若处于<color=#FFFFFF>无法行动类弱化效果</color>状态，则对目标使用指挥呐喊。\n指挥呐喊：解除我军目标的所有弱化效果，使其在2回合内获得<color=#FFFFFF>免疫</color>效果。"
     },
     {
       "key": "battle.skill.c1042.s3.description",
@@ -80497,7 +80497,7 @@
     },
     {
       "key": "battle.skill.c1047.s3.description",
-      "zhCn": "连续攻击后施展强力一击，在2回合内造成<color=#FFFFFF>攻击力降低</color>，在1回合内造成<color=#FFFFFF>晕眩</color>效果。使自身在3回合内获得<color=#FFFFFF>魄力</color>效果。根据自身最大生命值等比提升伤害量。\r\n首次战斗开始时，获得40点斗志。"
+      "zhCn": "连续攻击后施展强力一击，在2回合内造成<color=#FFFFFF>攻击力降低</color>，在1回合内造成<color=#FFFFFF>晕眩</color>效果。使自身在3回合内获得<color=#FFFFFF>魄力</color>效果。根据自身最大生命值等比提升伤害量。\n首次战斗开始时，获得40点斗志。"
     },
     {
       "key": "battle.skill.c1047.s3.name",
@@ -80505,7 +80505,7 @@
     },
     {
       "key": "battle.skill.c1047.s3.unawakened.description",
-      "zhCn": "连续攻击后施展强力一击，在1回合内造成<color=#FFFFFF>晕眩</color>效果。使自身在3回合内获得<color=#FFFFFF>魄力</color>效果。根据自身最大生命值等比提升伤害量。\r\n首次战斗开始时，获得40点斗志。"
+      "zhCn": "连续攻击后施展强力一击，在1回合内造成<color=#FFFFFF>晕眩</color>效果。使自身在3回合内获得<color=#FFFFFF>魄力</color>效果。根据自身最大生命值等比提升伤害量。\n首次战斗开始时，获得40点斗志。"
     },
     {
       "key": "battle.skill.c1048.s1.description",
@@ -80653,7 +80653,7 @@
     },
     {
       "key": "battle.skill.c1054.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c1054.s3.description",
@@ -80681,7 +80681,7 @@
     },
     {
       "key": "battle.skill.c1055.s2.description",
-      "zhCn": "若受到致命伤害，则在1回合内获得<color=#FFFFFF>不死</color>效果。<color=#FFFFFF>不死</color>效果在战斗中仅能发动1次。\r\n受到攻击后，若生命值在50%以下，则使用A计划。\r\nA计划：解除自身的所有弱化效果，在2回合内获得<color=#FFFFFF>狂气</color>效果后，使速攻值提升50%。"
+      "zhCn": "若受到致命伤害，则在1回合内获得<color=#FFFFFF>不死</color>效果。<color=#FFFFFF>不死</color>效果在战斗中仅能发动1次。\n受到攻击后，若生命值在50%以下，则使用A计划。\nA计划：解除自身的所有弱化效果，在2回合内获得<color=#FFFFFF>狂气</color>效果后，使速攻值提升50%。"
     },
     {
       "key": "battle.skill.c1055.s2.name",
@@ -80757,7 +80757,7 @@
     },
     {
       "key": "battle.skill.c1060.s2.description",
-      "zhCn": "回合开始时，各解除2名我军人员的1个弱化效果。\r\n敌人使用技能后，若我军人员处于<color=#FFFFFF>中毒</color>、<color=#FFFFFF>剧毒</color>状态，则解除自身的所有弱化效果，使用解毒。\r\n解毒：解除全体我军人员的所有弱化效果，使其在1回合内获得<color=#FFFFFF>免疫</color>、<color=#FFFFFF>不屈</color>效果后，使自身技能冷却时间重置。"
+      "zhCn": "回合开始时，各解除2名我军人员的1个弱化效果。\n敌人使用技能后，若我军人员处于<color=#FFFFFF>中毒</color>、<color=#FFFFFF>剧毒</color>状态，则解除自身的所有弱化效果，使用解毒。\n解毒：解除全体我军人员的所有弱化效果，使其在1回合内获得<color=#FFFFFF>免疫</color>、<color=#FFFFFF>不屈</color>效果后，使自身技能冷却时间重置。"
     },
     {
       "key": "battle.skill.c1060.s2.name",
@@ -80825,7 +80825,7 @@
     },
     {
       "key": "battle.skill.c1066.s2.description",
-      "zhCn": "暴击率和暴击抗性提升<color=#FF9900>20%</color>。\r\n若自身生命值在50%以上，则攻击力提升<color=#FF9900>20%</color>；若在50%以下，则防御力提升<color=#FF9900>20%</color>。"
+      "zhCn": "暴击率和暴击抗性提升<color=#FF9900>20%</color>。\n若自身生命值在50%以上，则攻击力提升<color=#FF9900>20%</color>；若在50%以下，则防御力提升<color=#FF9900>20%</color>。"
     },
     {
       "key": "battle.skill.c1066.s2.name",
@@ -80849,7 +80849,7 @@
     },
     {
       "key": "battle.skill.c1067.s1.description",
-      "zhCn": "（塔玛林尔）用寂静旋律攻击敌人后，根据目标最大生命值使生命值比例最低的我军人员等比恢复生命值。闪亮之星☆冷却时间减少1回合。\r\n（歌姬）用迷人音色攻击全体敌人，解除所有强化效果。使攻击力最高的我军人员发动<color=#FFFFFF>夹攻</color>。"
+      "zhCn": "（塔玛林尔）用寂静旋律攻击敌人后，根据目标最大生命值使生命值比例最低的我军人员等比恢复生命值。闪亮之星☆冷却时间减少1回合。\n（歌姬）用迷人音色攻击全体敌人，解除所有强化效果。使攻击力最高的我军人员发动<color=#FFFFFF>夹攻</color>。"
     },
     {
       "key": "battle.skill.c1067.s1.idol.description",
@@ -80865,7 +80865,7 @@
     },
     {
       "key": "battle.skill.c1067.s2.description",
-      "zhCn": "（塔玛林尔）使用平静旋律，根据自身最大生命值使全体我军人员等比恢复生命值。闪亮之星☆冷却时间减少1回合。\r\n（歌姬）用劲歌热舞使全体我军人员在2回合内获得<color=#FFFFFF>攻击力提升</color>效果，使速攻值提升<color=#FF9900>30%</color>，根据自身最大生命值等比恢复生命值。"
+      "zhCn": "（塔玛林尔）使用平静旋律，根据自身最大生命值使全体我军人员等比恢复生命值。闪亮之星☆冷却时间减少1回合。\n（歌姬）用劲歌热舞使全体我军人员在2回合内获得<color=#FFFFFF>攻击力提升</color>效果，使速攻值提升<color=#FF9900>30%</color>，根据自身最大生命值等比恢复生命值。"
     },
     {
       "key": "battle.skill.c1067.s2.idol.description",
@@ -81045,7 +81045,7 @@
     },
     {
       "key": "battle.skill.c1073.s3.description",
-      "zhCn": "用爆炸攻击全体敌人，使自身在2回合内获得<color=#FFFFFF>速度提升</color>效果。对目标造成50%的防御力<color=#FFFFFF>穿透</color>。\r\n首次战斗开始时，获得最大值的斗志；战斗中，若斗志在10点以上，则获得<color=#FFFFFF>魔力力场</color>效果。"
+      "zhCn": "用爆炸攻击全体敌人，使自身在2回合内获得<color=#FFFFFF>速度提升</color>效果。对目标造成50%的防御力<color=#FFFFFF>穿透</color>。\n首次战斗开始时，获得最大值的斗志；战斗中，若斗志在10点以上，则获得<color=#FFFFFF>魔力力场</color>效果。"
     },
     {
       "key": "battle.skill.c1073.s3.name",
@@ -81073,7 +81073,7 @@
     },
     {
       "key": "battle.skill.c1074.s3.description",
-      "zhCn": "用剑锐利刺击后，消耗全部专注力。根据消耗的专注力点数等比提升伤害量，若消耗的专注力达到5点，则蝴蝶斩击冷却时间重置。\r\n若蝴蝶斩击未处于冷却状态，则回避提升35%，回避时，用优雅的砍击发动反击。"
+      "zhCn": "用剑锐利刺击后，消耗全部专注力。根据消耗的专注力点数等比提升伤害量，若消耗的专注力达到5点，则蝴蝶斩击冷却时间重置。\n若蝴蝶斩击未处于冷却状态，则回避提升35%，回避时，用优雅的砍击发动反击。"
     },
     {
       "key": "battle.skill.c1074.s3.name",
@@ -81081,7 +81081,7 @@
     },
     {
       "key": "battle.skill.c1074.s3.unawakened.description",
-      "zhCn": "用剑锐利刺击后，消耗全部专注力。根据消耗的专注力点数等比提升伤害量。\r\n若蝴蝶斩击未处于冷却状态，则回避提升35%，回避时，用优雅的砍击发动反击。"
+      "zhCn": "用剑锐利刺击后，消耗全部专注力。根据消耗的专注力点数等比提升伤害量。\n若蝴蝶斩击未处于冷却状态，则回避提升35%，回避时，用优雅的砍击发动反击。"
     },
     {
       "key": "battle.status.idol.description",
@@ -81289,7 +81289,7 @@
     },
     {
       "key": "battle.skill.c1083.s2.description",
-      "zhCn": "使敌人回避降低<color=#FF9900>30%</color>。\r\n回合开始时，若敌人之中有人处于<color=#FFFFFF>冻伤</color>状态，则使自身在2回合内获得<color=#FFFFFF>狂气</color>、<color=#FFFFFF>防御力提升</color>效果。"
+      "zhCn": "使敌人回避降低<color=#FF9900>30%</color>。\n回合开始时，若敌人之中有人处于<color=#FFFFFF>冻伤</color>状态，则使自身在2回合内获得<color=#FFFFFF>狂气</color>、<color=#FFFFFF>防御力提升</color>效果。"
     },
     {
       "key": "battle.skill.c1083.s2.name",
@@ -81313,7 +81313,7 @@
     },
     {
       "key": "battle.skill.c1085.s1.description",
-      "zhCn": "用火花之球攻击敌人，有<color=#FF9900>25%</color>的几率在2回合内造成<color=#FFFFFF>防御力降低</color>效果。攻击后，有35%的几率使用火焰之息。\r\n火焰之息：使自身速攻值提升20%。"
+      "zhCn": "用火花之球攻击敌人，有<color=#FF9900>25%</color>的几率在2回合内造成<color=#FFFFFF>防御力降低</color>效果。攻击后，有35%的几率使用火焰之息。\n火焰之息：使自身速攻值提升20%。"
     },
     {
       "key": "battle.skill.c1085.s1.name",
@@ -81605,7 +81605,7 @@
     },
     {
       "key": "battle.skill.c2007.s2.description",
-      "zhCn": "回合开始时，若专注力达到上限，则霸剑漆黑冷却时间重置。\r\n死亡时，以<color=#FF9900>70%</color>的生命值复活后，速攻值提升100%，获得最大值的专注力。"
+      "zhCn": "回合开始时，若专注力达到上限，则霸剑漆黑冷却时间重置。\n死亡时，以<color=#FF9900>70%</color>的生命值复活后，速攻值提升100%，获得最大值的专注力。"
     },
     {
       "key": "battle.skill.c2007.s2.name",
@@ -81697,7 +81697,7 @@
     },
     {
       "key": "battle.skill.c2012.s2.description",
-      "zhCn": "不会被附加<color=#FFFFFF>无法行动类弱化效果</color>。\r\n受到攻击后，有<color=#FF9900>70%</color>的几率使技能冷却时间减少1回合。受到暴击后，有<color=#FF9900>70%</color>的几率使技能冷却时间额外减少1回合。"
+      "zhCn": "不会被附加<color=#FFFFFF>无法行动类弱化效果</color>。\n受到攻击后，有<color=#FF9900>70%</color>的几率使技能冷却时间减少1回合。受到暴击后，有<color=#FF9900>70%</color>的几率使技能冷却时间额外减少1回合。"
     },
     {
       "key": "battle.skill.c2012.s2.name",
@@ -81773,7 +81773,7 @@
     },
     {
       "key": "battle.skill.c2022.s3.description",
-      "zhCn": "用精灵王的庇护使死亡的全体我军人员以30%的生命值复活。解除非死亡状态的全体我军人员的所有弱化效果后，根据自身最大生命值使其等比恢复生命值。\r\n首次战斗开始时，使自身在3回合内获得<color=#FFFFFF>精灵的祝福</color>效果。"
+      "zhCn": "用精灵王的庇护使死亡的全体我军人员以30%的生命值复活。解除非死亡状态的全体我军人员的所有弱化效果后，根据自身最大生命值使其等比恢复生命值。\n首次战斗开始时，使自身在3回合内获得<color=#FFFFFF>精灵的祝福</color>效果。"
     },
     {
       "key": "battle.skill.c2022.s3.name",
@@ -81781,7 +81781,7 @@
     },
     {
       "key": "battle.skill.c2022.s3.unawakened.description",
-      "zhCn": "用精灵王的庇护解除全体我军人员的所有弱化效果后，根据自身最大生命值使其等比恢复生命值。\r\n首次战斗开始时，使自身在3回合内获得<color=#FFFFFF>精灵的祝福</color>效果。"
+      "zhCn": "用精灵王的庇护解除全体我军人员的所有弱化效果后，根据自身最大生命值使其等比恢复生命值。\n首次战斗开始时，使自身在3回合内获得<color=#FFFFFF>精灵的祝福</color>效果。"
     },
     {
       "key": "battle.status.spiritblessing.description",
@@ -82029,7 +82029,7 @@
     },
     {
       "key": "battle.skill.c2037.s2.description",
-      "zhCn": "暴击率提升30%。\r\n我军人员的攻击暴击时，根据暴击触发次数提升自身攻击力，每触发一次暴击，速攻值提升10%。该攻击力提升效果可叠加，攻击后解除。"
+      "zhCn": "暴击率提升30%。\n我军人员的攻击暴击时，根据暴击触发次数提升自身攻击力，每触发一次暴击，速攻值提升10%。该攻击力提升效果可叠加，攻击后解除。"
     },
     {
       "key": "battle.skill.c2037.s2.name",
@@ -82037,7 +82037,7 @@
     },
     {
       "key": "battle.skill.c2037.s2.unawakened.description",
-      "zhCn": "暴击率提升30%。\r\n我军人员的攻击暴击时，根据暴击触发次数提升自身攻击力。该攻击力提升效果可叠加，攻击后解除。"
+      "zhCn": "暴击率提升30%。\n我军人员的攻击暴击时，根据暴击触发次数提升自身攻击力。该攻击力提升效果可叠加，攻击后解除。"
     },
     {
       "key": "battle.skill.c2037.s3.description",
@@ -82061,7 +82061,7 @@
     },
     {
       "key": "battle.skill.c2047.s2.description",
-      "zhCn": "战斗开始时，在3回合内获得<color=#FFFFFF>魄力</color>效果。\r\n除自身外的我军人员受到暴击时，发动反击；自身受到暴击时，用龙炎觉发动反击。\r\n龙炎觉（<color=#4DA7FF>获得灵魂1点</color>）：踢击敌人，对目标造成50%的防御力<color=#FFFFFF>穿透</color>。命中时触发暴击，根据自身损失的生命值等比提升伤害量。"
+      "zhCn": "战斗开始时，在3回合内获得<color=#FFFFFF>魄力</color>效果。\n除自身外的我军人员受到暴击时，发动反击；自身受到暴击时，用龙炎觉发动反击。\n龙炎觉（<color=#4DA7FF>获得灵魂1点</color>）：踢击敌人，对目标造成50%的防御力<color=#FFFFFF>穿透</color>。命中时触发暴击，根据自身损失的生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c2047.s2.name",
@@ -82093,7 +82093,7 @@
     },
     {
       "key": "battle.skill.c2050.s2.description",
-      "zhCn": "战斗中持续处于<color=#FFFFFF>幻影</color>状态。\r\n每当有人死亡时，自身攻击力、防御力提升<color=#FF9900>7%</color>。最多可叠加5次。"
+      "zhCn": "战斗中持续处于<color=#FFFFFF>幻影</color>状态。\n每当有人死亡时，自身攻击力、防御力提升<color=#FF9900>7%</color>。最多可叠加5次。"
     },
     {
       "key": "battle.skill.c2050.s2.name",
@@ -82237,7 +82237,7 @@
     },
     {
       "key": "battle.skill.c3004.s2.description",
-      "zhCn": "战斗开始时和自身回合结束时，使自身在1回合内获得<color=#FFFFFF>护卫</color>效果。\r\n除自身外的我军人员受到单一攻击后，使自身速攻值提升<color=#FF9900>15%</color>。"
+      "zhCn": "战斗开始时和自身回合结束时，使自身在1回合内获得<color=#FFFFFF>护卫</color>效果。\n除自身外的我军人员受到单一攻击后，使自身速攻值提升<color=#FF9900>15%</color>。"
     },
     {
       "key": "battle.skill.c3004.s2.name",
@@ -82321,7 +82321,7 @@
     },
     {
       "key": "battle.skill.c3012.s1.description",
-      "zhCn": "用双剑砍击敌人。暴击时，额外使用电光石火。电光石火仅能在自身回合发动1次。\r\n电光石火（<color=#4DA7FF>获得灵魂1点</color>）：用双剑快速攻击敌人。"
+      "zhCn": "用双剑砍击敌人。暴击时，额外使用电光石火。电光石火仅能在自身回合发动1次。\n电光石火（<color=#4DA7FF>获得灵魂1点</color>）：用双剑快速攻击敌人。"
     },
     {
       "key": "battle.skill.c3012.s1.name",
@@ -82329,7 +82329,7 @@
     },
     {
       "key": "battle.skill.c3012.s1.unawakened.description",
-      "zhCn": "用双剑砍击敌人。暴击时，有50%的几率额外使用电光石火。电光石火仅能在自身回合发动1次。\r\n电光石火（<color=#4DA7FF>获得灵魂1点</color>）：用双剑快速攻击敌人。"
+      "zhCn": "用双剑砍击敌人。暴击时，有50%的几率额外使用电光石火。电光石火仅能在自身回合发动1次。\n电光石火（<color=#4DA7FF>获得灵魂1点</color>）：用双剑快速攻击敌人。"
     },
     {
       "key": "battle.skill.c3012.s2.burn.description",
@@ -82425,7 +82425,7 @@
     },
     {
       "key": "battle.skill.c3015.s1.description",
-      "zhCn": "用双剑攻击目标。若自身生命值在50%以下，则额外使用抵抗一击。抵抗一击仅能在自身回合发动1次。\r\n抵抗一击（<color=#4DA7FF>获得灵魂1点</color>）：用双剑连续攻击敌人。根据自身损失的生命值等比提升伤害量。"
+      "zhCn": "用双剑攻击目标。若自身生命值在50%以下，则额外使用抵抗一击。抵抗一击仅能在自身回合发动1次。\n抵抗一击（<color=#4DA7FF>获得灵魂1点</color>）：用双剑连续攻击敌人。根据自身损失的生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c3015.s1.name",
@@ -82521,7 +82521,7 @@
     },
     {
       "key": "battle.skill.c3022.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3022.s3.description",
@@ -82557,7 +82557,7 @@
     },
     {
       "key": "battle.skill.c3023.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3023.s3.description",
@@ -82577,7 +82577,7 @@
     },
     {
       "key": "battle.skill.c3024.s2.description",
-      "zhCn": "攻击力提升<color=#FF9900>50%</color>、暴击抗性提升70%。\r\n攻击时不会触发暴击、强击。"
+      "zhCn": "攻击力提升<color=#FF9900>50%</color>、暴击抗性提升70%。\n攻击时不会触发暴击、强击。"
     },
     {
       "key": "battle.skill.c3024.s2.name",
@@ -82737,7 +82737,7 @@
     },
     {
       "key": "battle.skill.c3034.s2.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3034.s2.description",
@@ -82773,7 +82773,7 @@
     },
     {
       "key": "battle.skill.c3035.s2.description",
-      "zhCn": "效果抗性提升50%。\r\n每次攻击时，攻击力提升<color=#FF9900>10%</color>。最多可叠加5次。"
+      "zhCn": "效果抗性提升50%。\n每次攻击时，攻击力提升<color=#FF9900>10%</color>。最多可叠加5次。"
     },
     {
       "key": "battle.skill.c3035.s2.name",
@@ -82809,7 +82809,7 @@
     },
     {
       "key": "battle.skill.c3041.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3041.s3.description",
@@ -82897,7 +82897,7 @@
     },
     {
       "key": "battle.skill.c3044.s2.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3044.s2.description",
@@ -83033,7 +83033,7 @@
     },
     {
       "key": "battle.skill.c3053.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3053.s3.description",
@@ -83065,7 +83065,7 @@
     },
     {
       "key": "battle.skill.c3054.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3054.s3.description",
@@ -83201,11 +83201,11 @@
     },
     {
       "key": "battle.skill.c3063.s3.description",
-      "zhCn": "强化自身的下一次攻击，获得<color=#FFFFFF>额外回合</color>。\r\n剧毒箭：几率提升为100%，<color=#FFFFFF>中毒</color>效果可叠加3次。\r\n腐蚀性箭雨：弱化效果延长增加为2回合。"
+      "zhCn": "强化自身的下一次攻击，获得<color=#FFFFFF>额外回合</color>。\n剧毒箭：几率提升为100%，<color=#FFFFFF>中毒</color>效果可叠加3次。\n腐蚀性箭雨：弱化效果延长增加为2回合。"
     },
     {
       "key": "battle.skill.c3063.s3.unawakened.description",
-      "zhCn": "强化自身的下一次攻击，速攻值提升50%。\r\n剧毒箭：几率提升为100%，<color=#FFFFFF>中毒</color>效果可叠加3次。\r\n腐蚀性箭雨：弱化效果延长增加为2回合。"
+      "zhCn": "强化自身的下一次攻击，速攻值提升50%。\n剧毒箭：几率提升为100%，<color=#FFFFFF>中毒</color>效果可叠加3次。\n腐蚀性箭雨：弱化效果延长增加为2回合。"
     },
     {
       "key": "battle.skill.c3064.s1.name",
@@ -83301,7 +83301,7 @@
     },
     {
       "key": "battle.skill.c3071.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c3072.s1.name",
@@ -83385,7 +83385,7 @@
     },
     {
       "key": "battle.skill.c3074.s2.description",
-      "zhCn": "若自身处于弱化效果状态，则攻击力提升<color=#FF9900>20%</color>、速度提升<color=#FF9900>10%</color>。\r\n不会被附加<color=#FFFFFF>晕眩</color>、<color=#FFFFFF>睡眠</color>、<color=#FFFFFF>挑衅</color>效果。"
+      "zhCn": "若自身处于弱化效果状态，则攻击力提升<color=#FF9900>20%</color>、速度提升<color=#FF9900>10%</color>。\n不会被附加<color=#FFFFFF>晕眩</color>、<color=#FFFFFF>睡眠</color>、<color=#FFFFFF>挑衅</color>效果。"
     },
     {
       "key": "battle.skill.c3074.s3.name",
@@ -83497,7 +83497,7 @@
     },
     {
       "key": "battle.skill.c4035.s2.description",
-      "zhCn": "效果抗性提升50%。\r\n每次攻击时，攻击力提升<color=#FF9900>10%</color>。最多可叠加5次。"
+      "zhCn": "效果抗性提升50%。\n每次攻击时，攻击力提升<color=#FF9900>10%</color>。最多可叠加5次。"
     },
     {
       "key": "battle.skill.c4035.s3.name",
@@ -83561,7 +83561,7 @@
     },
     {
       "key": "battle.skill.c2049.s2.description",
-      "zhCn": "使我军人员获得50%的<color=#FFFFFF>额外伤害降低</color>效果。\r\n回合开始时，根据自身最大生命值使生命值比例最低的2名我军人员等比恢复生命值。"
+      "zhCn": "使我军人员获得50%的<color=#FFFFFF>额外伤害降低</color>效果。\n回合开始时，根据自身最大生命值使生命值比例最低的2名我军人员等比恢复生命值。"
     },
     {
       "key": "battle.skill.c2049.s3.name",
@@ -83733,7 +83733,7 @@
     },
     {
       "key": "battle.skill.c4041.s3.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c2021.s1.name",
@@ -83789,7 +83789,7 @@
     },
     {
       "key": "battle.skill.c2048.s1.description",
-      "zhCn": "炸开火花，攻击敌人，有<color=#FF9900>65%</color>的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果。攻击后，若目标处于烧伤状态，则额外使用烈火投放。\r\n烈火投放：用火焰之息攻击全体敌人，有60%的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果后，在回合结束时，使目标附带的<color=#FFFFFF>烧伤</color>效果发生<color=#FFFFFF>激爆</color>。"
+      "zhCn": "炸开火花，攻击敌人，有<color=#FF9900>65%</color>的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果。攻击后，若目标处于烧伤状态，则额外使用烈火投放。\n烈火投放：用火焰之息攻击全体敌人，有60%的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果后，在回合结束时，使目标附带的<color=#FFFFFF>烧伤</color>效果发生<color=#FFFFFF>激爆</color>。"
     },
     {
       "key": "battle.skill.c2048.s1.burn.description",
@@ -83801,7 +83801,7 @@
     },
     {
       "key": "battle.skill.c2048.s2.description",
-      "zhCn": "首次战斗开始时，根据效果命中等比提升攻击力。\r\n除自身外的我军人员回合结束时，使自身速攻值提升<color=#FF9900>10%</color>。"
+      "zhCn": "首次战斗开始时，根据效果命中等比提升攻击力。\n除自身外的我军人员回合结束时，使自身速攻值提升<color=#FF9900>10%</color>。"
     },
     {
       "key": "battle.skill.c2048.s3.name",
@@ -83841,7 +83841,7 @@
     },
     {
       "key": "battle.skill.c4034.s2.burn.description",
-      "zhCn": "此技能赋予的强化效果持续回合数\r\n增加1回合。"
+      "zhCn": "此技能赋予的强化效果持续回合数\n增加1回合。"
     },
     {
       "key": "battle.skill.c4034.s3.name",
@@ -83857,7 +83857,7 @@
     },
     {
       "key": "battle.skill.c1092.s1.description",
-      "zhCn": "用剑扬起火柱攻击敌人。若目标未附带强化效果，则伤害量提升。攻击后，若斗志达到100点，则发动浪漫取消。反击时不会发动。\r\n浪漫取消：消耗全部斗志，使自身的强化效果延长1回合后，获得<color=#FFFFFF>额外回合</color>。"
+      "zhCn": "用剑扬起火柱攻击敌人。若目标未附带强化效果，则伤害量提升。攻击后，若斗志达到100点，则发动浪漫取消。反击时不会发动。\n浪漫取消：消耗全部斗志，使自身的强化效果延长1回合后，获得<color=#FFFFFF>额外回合</color>。"
     },
     {
       "key": "battle.skill.c1092.s2.name",
@@ -83865,7 +83865,7 @@
     },
     {
       "key": "battle.skill.c1092.s2.description",
-      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\r\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\r\n各效果在2回合内仅能发动1次。\r\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
+      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\n各效果在2回合内仅能发动1次。\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1092.s3.name",
@@ -83889,7 +83889,7 @@
     },
     {
       "key": "battle.skill.c1092.s4.description",
-      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\r\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\r\n各效果在2回合内仅能发动1次。\r\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
+      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\n各效果在2回合内仅能发动1次。\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1092.s5.name",
@@ -83897,7 +83897,7 @@
     },
     {
       "key": "battle.skill.c1092.s5.description",
-      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\r\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\r\n各效果在2回合内仅能发动1次。\r\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
+      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\n各效果在2回合内仅能发动1次。\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1092.s6.name",
@@ -83905,7 +83905,7 @@
     },
     {
       "key": "battle.skill.c1092.s6.description",
-      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\r\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\r\n各效果在2回合内仅能发动1次。\r\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
+      "zhCn": "敌人使用非攻击类技能时，使自身速攻值提升20%，获得斗志20点。\n受到全体攻击时，对攻击者使用火山毒蛇。额外攻击、反击、夹攻时不会发动。\n各效果在2回合内仅能发动1次。\n火山毒蛇（<color=#4DA7FF>获得灵魂2点</color>）：使敌人浮空后连续攻击，在2回合内造成<color=#FFFFFF>沉默</color>效果。根据目标最大生命值等比提升伤害量。"
     },
     {
       "key": "battle.skill.c1093.s1.name",
@@ -84085,11 +84085,11 @@
     },
     {
       "key": "battle.skill.c2002.s2.description",
-      "zhCn": "使我军人员获得50%的<color=#FFFFFF>额外伤害降低</color>效果。\r\n战斗开始时，使全体我军人员在2回合内获得<color=#FFFFFF>防护罩</color>；回合结束时，使生命值比例最低的我军人员在2回合内获得<color=#FFFFFF>防护罩</color>。根据自身最大生命值等比提升防护罩强度。"
+      "zhCn": "使我军人员获得50%的<color=#FFFFFF>额外伤害降低</color>效果。\n战斗开始时，使全体我军人员在2回合内获得<color=#FFFFFF>防护罩</color>；回合结束时，使生命值比例最低的我军人员在2回合内获得<color=#FFFFFF>防护罩</color>。根据自身最大生命值等比提升防护罩强度。"
     },
     {
       "key": "battle.skill.c2002.s2.unawakened.description",
-      "zhCn": "使我军人员获得50%的<color=#FFFFFF>额外伤害降低</color>效果。\r\n回合结束时，根据自身最大生命值使生命值比例最低的我军人员在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
+      "zhCn": "使我军人员获得50%的<color=#FFFFFF>额外伤害降低</color>效果。\n回合结束时，根据自身最大生命值使生命值比例最低的我军人员在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
     },
     {
       "key": "battle.skill.c2002.s3.name",
@@ -84133,7 +84133,7 @@
     },
     {
       "key": "battle.skill.c2048.s4.description",
-      "zhCn": "炸开火花，攻击敌人，有<color=#FF9900>65%</color>的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果。攻击后，若目标处于烧伤状态，则额外使用烈火投放。\r\n烈火投放：用火焰之息攻击全体敌人，有60%的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果后，在回合结束时，使目标附带的<color=#FFFFFF>烧伤</color>效果发生<color=#FFFFFF>激爆</color>。"
+      "zhCn": "炸开火花，攻击敌人，有<color=#FF9900>65%</color>的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果。攻击后，若目标处于烧伤状态，则额外使用烈火投放。\n烈火投放：用火焰之息攻击全体敌人，有60%的几率在1回合内造成<color=#FFFFFF>烧伤</color>效果后，在回合结束时，使目标附带的<color=#FFFFFF>烧伤</color>效果发生<color=#FFFFFF>激爆</color>。"
     },
     {
       "key": "battle.skill.c1095.s1.name",
@@ -84225,7 +84225,7 @@
     },
     {
       "key": "battle.skill.c5071.s2.description",
-      "zhCn": "受到攻击时，每有一个存活的我军人员，获得10%的<color=#FFFFFF>伤害降低</color>效果。\r\n我军之中有人受到攻击时，获得专注力1点，若专注力达到5点，则使用你，没有魅力。\r\n你，没有魅力（<color=#FF9900>消耗专注力5点</color>）：用扇子攻击全体敌人，有75%的几率在2回合内造成<color=#FFFFFF>防御力降低</color>效果。"
+      "zhCn": "受到攻击时，每有一个存活的我军人员，获得10%的<color=#FFFFFF>伤害降低</color>效果。\n我军之中有人受到攻击时，获得专注力1点，若专注力达到5点，则使用你，没有魅力。\n你，没有魅力（<color=#FF9900>消耗专注力5点</color>）：用扇子攻击全体敌人，有75%的几率在2回合内造成<color=#FFFFFF>防御力降低</color>效果。"
     },
     {
       "key": "battle.skill.c5071.s3.name",
@@ -84245,7 +84245,7 @@
     },
     {
       "key": "battle.skill.c5071.s6.description",
-      "zhCn": "受到攻击时，每有一个存活的我军人员，获得10%的<color=#FFFFFF>伤害降低</color>效果。\r\n我军之中有人受到攻击时，获得专注力1点，若专注力达到5点，则使用你，没有魅力。\r\n你，没有魅力（<color=#FF9900>消耗专注力5点</color>）：用扇子攻击全体敌人，有75%的几率在2回合内造成<color=#FFFFFF>防御力降低</color>效果。"
+      "zhCn": "受到攻击时，每有一个存活的我军人员，获得10%的<color=#FFFFFF>伤害降低</color>效果。\n我军之中有人受到攻击时，获得专注力1点，若专注力达到5点，则使用你，没有魅力。\n你，没有魅力（<color=#FF9900>消耗专注力5点</color>）：用扇子攻击全体敌人，有75%的几率在2回合内造成<color=#FFFFFF>防御力降低</color>效果。"
     },
     {
       "key": "battle.skill.c2019.s1.name",
@@ -84265,7 +84265,7 @@
     },
     {
       "key": "battle.skill.c2019.s2.description",
-      "zhCn": "穿透抗性提升30%。\r\n首次战斗开始时，获得斗志50点。\r\n受到攻击后，消耗斗志10点，使自身速攻值提升15%，根据最大生命值等比恢复生命值。"
+      "zhCn": "穿透抗性提升30%。\n首次战斗开始时，获得斗志50点。\n受到攻击后，消耗斗志10点，使自身速攻值提升15%，根据最大生命值等比恢复生命值。"
     },
     {
       "key": "battle.skill.c2019.s3.name",
@@ -84369,7 +84369,7 @@
     },
     {
       "key": "battle.skill.c1089.s2.description",
-      "zhCn": "暴击率提升50%。\r\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对施展者使用镇压。\r\n镇压：对目标在1回合内造成<color=#FFFFFF>挑衅</color>，根据最大生命值使自身在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
+      "zhCn": "暴击率提升50%。\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对施展者使用镇压。\n镇压：对目标在1回合内造成<color=#FFFFFF>挑衅</color>，根据最大生命值使自身在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
     },
     {
       "key": "battle.skill.c1089.s3.name",
@@ -84389,7 +84389,7 @@
     },
     {
       "key": "battle.skill.c1089.s4.description",
-      "zhCn": "暴击率提升50%。\r\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对施展者使用镇压。\r\n镇压：对目标在1回合内造成<color=#FFFFFF>挑衅</color>，根据最大生命值使自身在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
+      "zhCn": "暴击率提升50%。\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对施展者使用镇压。\n镇压：对目标在1回合内造成<color=#FFFFFF>挑衅</color>，根据最大生命值使自身在2回合内获得等比强度的<color=#FFFFFF>防护罩</color>。"
     },
     {
       "key": "battle.skill.c2053.s1.name",
@@ -84409,7 +84409,7 @@
     },
     {
       "key": "battle.skill.c2053.s2.description",
-      "zhCn": "受到攻击时，获得<color=#FF9900>25%</color>的<color=#FFFFFF>伤害降低</color>效果。\r\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\r\n沙漠暴风：对全体敌人造成<color=#FFFFFF>防护罩转换</color>效果后，使速攻值降低20%。使自身速攻值提升20%。"
+      "zhCn": "受到攻击时，获得<color=#FF9900>25%</color>的<color=#FFFFFF>伤害降低</color>效果。\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\n沙漠暴风：对全体敌人造成<color=#FFFFFF>防护罩转换</color>效果后，使速攻值降低20%。使自身速攻值提升20%。"
     },
     {
       "key": "battle.skill.c2053.s3.name",
@@ -84429,7 +84429,7 @@
     },
     {
       "key": "battle.skill.c2053.s5.description",
-      "zhCn": "受到攻击时，获得<color=#FF9900>25%</color>的<color=#FFFFFF>伤害降低</color>效果。\r\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\r\n沙漠暴风：对全体敌人造成<color=#FFFFFF>防护罩转换</color>效果后，使速攻值降低20%。使自身速攻值提升20%。"
+      "zhCn": "受到攻击时，获得<color=#FF9900>25%</color>的<color=#FFFFFF>伤害降低</color>效果。\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\n沙漠暴风：对全体敌人造成<color=#FFFFFF>防护罩转换</color>效果后，使速攻值降低20%。使自身速攻值提升20%。"
     },
     {
       "key": "battle.skill.c2053.s7.name",
@@ -84437,7 +84437,7 @@
     },
     {
       "key": "battle.skill.c2053.s7.description",
-      "zhCn": "受到攻击时，获得<color=#FF9900>25%</color>的<color=#FFFFFF>伤害降低</color>效果。\r\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\r\n沙漠暴风：对全体敌人造成<color=#FFFFFF>防护罩转换</color>效果后，使速攻值降低20%。使自身速攻值提升20%。"
+      "zhCn": "受到攻击时，获得<color=#FF9900>25%</color>的<color=#FFFFFF>伤害降低</color>效果。\n敌人使用技能后，若处于防护罩状态，则使用沙漠暴风。\n沙漠暴风：对全体敌人造成<color=#FFFFFF>防护罩转换</color>效果后，使速攻值降低20%。使自身速攻值提升20%。"
     },
     {
       "key": "battle.skill.c3091.s1.name",

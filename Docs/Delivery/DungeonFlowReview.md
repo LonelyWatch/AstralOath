@@ -79,3 +79,7 @@ Shared新规则当前32项定向回归全通过，含原c2037电荷的99回合�
 被动技能初始压暗由实际CanvasRenderer验证为(0.5,0.5,0.5,1)，两项新增检查真实失败后，Common显式保亮选项与技能栏作用域恢复修复通过。无冷却被动保持原亮度，输入仍禁用，暂停恢复、冷却2→0、关闭释放、普通按钮默认禁用／按压／拒绝反馈均已检查；不依赖只断言Image.color白。完整2348×1320冷却前／中／后三图见 `.artifacts/FormationFixDec12/PassiveGreen/Images`，属于Editor实景与受控冷却显示检查，非原生在线战斗或人工音效通过。
 
 粗金圆框已按正式增量作者生成并仅采用Sprite／尺寸／偏移三处字段，SoulChoiceGreen Edit1及实际场景截图Play1分别通过，完整当前图在 `.artifacts/FormationFixDec12/SoulChoiceCapture/Images/PassiveInitial.png`。最终备战保原426个对象ID的单血条覆盖及多比例／队伍操作6项通过；HUD旧可解析外引用全部保持，另查出BattleScene三个既有悬空Sprite覆盖，目标在修改前后均不存在（1595／1599／1683行），本次没有新增该问题，也未把它们称为引用完好。对照仍以完整图和实际版本为准，隔离Native尚未执行。
+
+圆框的同视口完整原图、当前图、无配准／无蒙版叠图和差分在 `.artifacts/FormationFixDec12/SoulFrameReview/Comparison`。静态金框原位实面约173×172、当前173×173像素，中点相差约(+1,+.5)像素；边缘色域仍有1–2像素差，未将其称作逐像素一致。技能、角色、数值和背景相位不同的部分单列不可比，未以局部接近掩盖整页差异。
+
+源码提交7d7b7bcd6的远端Foundation实际失败于BattleCatalog快照比较，Server3032通过／170数据库跳过／0失败。此前误判为规则30未同步；真实原因由完整1488条文案和正式Export复现：85条quoted多行文案含111处CRLF，CI的GitLF输入在相同逻辑内容下产生不同JSON字节。本机重复Sync保持71d398，因JSON转义后替换物理CRLF不能规范字符串内换行。读取边界修复前取得真实RED，修后两输入均正式导出8623248c、源CSV／中文顺序／其余目录字段不变且无残余CR；最终正式Generate与CheckClient已分别退出0。首轮隔离Full使用旧快照，在完成后保作未签候选；最终测试包需重新冻结新源、按实际新基线构建，不将运行中的目录或旧来源改名冒用。

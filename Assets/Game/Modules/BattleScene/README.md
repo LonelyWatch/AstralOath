@@ -2,6 +2,8 @@
 
 ## 副本在线入口
 
+`BattleCatalog.json` 的多行技能文案由配置读取器在JSON转义前规范为逻辑LF，源文案键、中文内容与数值规则保持各自身份；更新后通过正式Generate入口同步。资源归档仍按实际快照字节固定身份，不以“仅换行”冒用旧归档或旧构建来源。
+
 技能栏的亮度由技能可用性和冷却遮罩管理，输入锁、暂停以及被动的不可施放属性不再叠加通用按钮的禁用乘色。所有技能按钮在表现作用域内设置 `GameButton.KeepBrightnessWhenDisabled`，关闭时恢复原值；被动仍不可施放且保留长按介绍，无冷却时维持原图亮度，冷却结束移除对应遮罩。
 
 `BattleOnlineLaunch.LoadDungeonAsync` 沿用现有资源准备、场景装载、取消和卸载所有权，接受 endpoint、邀请的 roomId/battleId/contentHash/battleContentHash、现有登录 Bearer 与取消令牌。副本独立使用 `OnlineBattleMode.Dungeon`；该值尾追加，已有模式数值保留。读战斗与命令分别走 `/api/dungeons/battles/{id}` 和 `/commands`，角色操作仍由服务端判定。

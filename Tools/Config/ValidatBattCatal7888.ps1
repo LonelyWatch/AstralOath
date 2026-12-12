@@ -1144,6 +1144,9 @@ function New-BattleCatalogData {
 
     foreach ($message in $messages) {
 
+        # Quoted CSV fields retain physical newlines; canonicalize before JSON escapes them.
+        $message.zhCn = ([string]$message.zhCn).Replace("`r`n", "`n").Replace("`r", "`n")
+
         if ($message.key -cnotmatch '\Abattle\.[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\z' -or
 
             [string]::IsNullOrWhiteSpace($message.zhCn)) {

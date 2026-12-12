@@ -50,7 +50,7 @@ try {
     if ($LASTEXITCODE) { throw 'Config generation failed.' }
     & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path 'Tests/Content/ConfigSmoke.ps1')
     if ($LASTEXITCODE) { throw 'Config editing regression failed.' }
-    foreach ($regression in @('Tests/Content/BattleHiddenSkills.ps1','Tests/Content/BattleEffectBounds.ps1','Tests/Content/BattleCatalogBounds.ps1')) {
+    foreach ($regression in @('Tests/Content/BattleHiddenSkills.ps1','Tests/Content/BattleEffectBounds.ps1','Tests/Content/BattleCatalogBounds.ps1','Tests/Content/MessageLf.ps1')) {
         & (Resolve-NamePath -Path $pwsh -Executable) -NoProfile -File (Resolve-NamePath -Path $regression)
         if ($LASTEXITCODE) { throw "Battle catalog contract regression failed: $regression" }
     }

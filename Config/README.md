@@ -1,5 +1,7 @@
 # 配置源表与生成
 
+战斗文案中的逻辑换行统一导出为LF。编辑源CSV时可以保留quoted多行中文；读取器在JSON转义前规范换行，避免本机CRLF与Git／CI LF生成不同快照。配置源仍是编辑入口，客户端BattleCatalog通过 `Tools/Config/Generate.ps1 -VerifyAccessors -SyncClient` 更新，不能手改生成结果。
+
 国际服英雄的首次开放顺序、项目准入分界及防守换将配置保存在 [英雄时间线](HeroRelease/README.md)。后续接到更新英雄的任务时，先按该表核对国际服发布顺序和项目缺失名单。
 
 账号累计经验门槛、自然体力上限、回复间隔和竞技场账号经验在 MySQL 配表统一维护。新账号从 Rank 1 上限开始。迁移 039 提供种子，迁移 040 移除旧的独立起始体力字段，运营配表事务提交后 Host 下一次请求读取当前值。[账号等级配置](PlayerRank/README.md#运行配置)
