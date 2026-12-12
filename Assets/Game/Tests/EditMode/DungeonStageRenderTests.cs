@@ -222,6 +222,77 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void GoldBackdropWrapMatchesUninterruptedSourceAtTheJoin()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("A real GPU is required.");
+            var art = AssetDatabase.LoadAssetAtPath<DungeonWaveArt>("Assets/Game/Modules/BattleScene/Configs/DungeonWaveArt.asset")
+                .stages.Single(stage => stage.id == "gold");
+            var source = art.stagePrefab.GetComponentInChildren<SpriteRenderer>();
+            Assert.That(source.sprite.texture.width, Is.EqualTo(960));
+            Assert.That(source.sharedMaterial.HasProperty("_RunUv"), Is.True);
+            // The 2348 x 1320 two-wave camera sees a 2810px-wide sprite. At zero scroll,
+            // the 10% join falls between columns 280 and 281, inside one GPU derivative pair.
+            const int width = 2348 + 2 * 231, height = 1580, join = width / 10, readWidth = join + 3;
+            var root = new GameObject("GoldWrapProbe");
+            var target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var image = new Texture2D(readWidth, height, TextureFormat.RGBA32, false);
+            var previous = RenderTexture.active;
+            var commands = new CommandBuffer();
+            try
+            {
+                var renderer = root.AddComponent<SpriteRenderer>();
+                renderer.sprite = source.sprite;
+                renderer.sharedMaterial = source.sharedMaterial;
+                var bounds = source.sprite.bounds;
+                root.transform.localScale = new Vector3(2f / bounds.size.x, 2f / bounds.size.y, 1f);
+                root.transform.position = -Vector3.Scale(bounds.center, root.transform.localScale);
+                Color32[] Draw(bool wrap)
+                {
+                    var props = new MaterialPropertyBlock();
+                    renderer.GetPropertyBlock(props);
+                    props.SetVector("_RunUv", new Vector4(0, wrap ? 1 : 0, 0, 0));
+                    renderer.SetPropertyBlock(props);
+                    commands.Clear();
+                    commands.SetRenderTarget(target);
+                    commands.ClearRenderTarget(false, true, Color.clear);
+                    commands.SetViewProjectionMatrices(Matrix4x4.identity, Matrix4x4.identity);
+                    commands.DrawRenderer(renderer, renderer.sharedMaterial);
+                    Graphics.ExecuteCommandBuffer(commands);
+                    RenderTexture.active = target;
+                    image.ReadPixels(new Rect(0, 0, readWidth, height), 0, 0);
+                    image.Apply();
+                    return image.GetPixels32();
+                }
+
+                var original = Draw(false);
+                var wrapped = Draw(true);
+                int maxError = 0, worst = 0, changed = 0;
+                for (int y = 1; y < height - 1; y++)
+                {
+                    int row = y * readWidth;
+                    if (Mathf.Abs(original[row + 8].r - wrapped[row + 8].r) > 10) changed++;
+                    // The smoothstep left of the join is within 0.0001 of the original,
+                    // and the right side uses the original coordinates directly.
+                    for (int x = join - 2; x <= join + 1; x++)
+                    {
+                        int i = row + x;
+                        var a = original[i]; var b = wrapped[i];
+                        int error = Mathf.Max(Mathf.Abs(a.r - b.r), Mathf.Max(Mathf.Abs(a.g - b.g), Mathf.Abs(a.b - b.b)));
+                        if (error > maxError) { maxError = error; worst = i; }
+                    }
+                }
+                Assert.That(changed, Is.GreaterThan(100), "The real desert must blend at the start of the overlap.");
+                Assert.That(maxError, Is.LessThanOrEqualTo(2), $"Wrap at ({worst % readWidth},{worst / readWidth}): " +
+                    $"original {original[worst]}, moving {wrapped[worst]}, anisotropy {QualitySettings.anisotropicFiltering}");
+            }
+            finally
+            {
+                RenderTexture.active = previous; commands.Release(); RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(root); Object.DestroyImmediate(image);
+            }
+        }
+
+        [Test]
         public void StaticStageSpriteKeepsNeutralOriginalAtlasColor()
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("A real GPU is required.");

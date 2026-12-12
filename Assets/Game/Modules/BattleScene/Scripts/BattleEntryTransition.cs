@@ -34,7 +34,17 @@ namespace AstralOath.Client.BattleScene
             fade = new WindowFade(curtain.GetComponent<CanvasGroup>(), lifetime.Token);
         }
 
-        // Match the existing navigation curtain, without adding a minimum loading hold.
+        private Task dimming;
+        // The formation stays visible while the start request is outstanding.
+        internal Task DimAsync() => dimming ??= DimFormationAsync(lifetime.Token);
+
+        private async Task DimFormationAsync(CancellationToken token)
+        {
+            bool finished = await fade.EnterAsync(.14f, AnimationCurve.Linear(0, 0, 1, .6f));
+            token.ThrowIfCancellationRequested();
+            if (!finished) throw new InvalidOperationException("The invitation curtain lost its owner.");
+        }
+
         internal Task CloseAsync(CancellationToken token) => gate != null ? gate.CloseAsync(token) : FadeAsync(true, token);
         internal Task OpenAsync(CancellationToken token) => gate != null ? gate.OpenAsync(token) : FadeAsync(false, token);
         internal Task IgniteAsync(CancellationToken token) => gate != null ? gate.IgniteAsync(token) : Task.CompletedTask;
@@ -44,7 +54,9 @@ namespace AstralOath.Client.BattleScene
         {
             token.ThrowIfCancellationRequested();
             using var cancel = token.Register(lifetime.Cancel);
-            bool finished = closing ? await fade.EnterAsync(.24f) : await fade.ExitAsync(.20f);
+            if (closing && dimming != null) await dimming;
+            // Reference 10:20.17–10:20.73 at 60 Hz. No artificial hold once install finishes.
+            bool finished = closing ? await fade.EnterAsync(dimming == null ? .24f : .10f) : await fade.ExitAsync(.05f);
             token.ThrowIfCancellationRequested();
             lifetime.Token.ThrowIfCancellationRequested();
             if (!finished) throw new InvalidOperationException("The dungeon entry curtain lost its owner.");

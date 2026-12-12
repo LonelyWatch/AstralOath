@@ -361,11 +361,28 @@ namespace AstralOath.Client.BattleScene
                 cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup, presentation: presentation);
         }
 
+        // The requester owns this scope even if the server rejects the invitation.
+        public sealed class DungeonCurtain : IDisposable
+        {
+            internal BattleEntryTransition Gate { get; }
+            internal Task Dimming { get; }
+
+            public DungeonCurtain(CancellationToken token)
+            {
+                Gate = new BattleEntryTransition(null, true, token);
+                Dimming = Gate.DimAsync();
+                ObserveFault(Dimming);
+            }
+
+            public void Dispose() => Gate.Dispose();
+        }
+
         public static Task LoadDungeonAsync(IAssetService assets,ISceneAssetService scenes,Uri endpoint,
             string roomId,string battleId,string contentHash,string battleContentHash,string bearer,CancellationToken cancellationToken,
-            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null,DungeonBattleUi dungeonUi=null,Preparation prepared=null) =>
+            Func<string,(string Name,Sprite Icon)> artifactCueLookup=null,CurrentPresentation presentation=null,DungeonBattleUi dungeonUi=null,Preparation prepared=null,
+            DungeonCurtain curtain=null) =>
             LoadCoreAsync(assets,scenes,endpoint,roomId,battleId,contentHash,bearer,true,cancellationToken,null,prepared,
-                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi);
+                OnlineBattleMode.Dungeon,battleContentHash??throw new ArgumentNullException(nameof(battleContentHash)),artifactCueLookup,presentation:presentation,dungeonUi:dungeonUi,curtain:curtain);
 
         public static Task LoadReplayAsync(IAssetService assets,ISceneAssetService scenes,BattleReplayData replay,
             GameObject controlPrefab,Func<string,string> label,CancellationToken token,BattleOnlinePlayers players=null)
@@ -385,7 +402,7 @@ namespace AstralOath.Client.BattleScene
             CancellationToken cancellationToken, BattleOnlinePlayers players, Preparation prepared, OnlineBattleMode mode, string battleContentHash,
             Func<string, (string Name, Sprite Icon)> artifactCueLookup,BattleReplayData replay=null,
             GameObject replayControls=null,Func<string,string> replayLabel=null,CurrentPresentation presentation=null,
-            SpectatorSession spectator=null,DungeonBattleUi dungeonUi=null)
+            SpectatorSession spectator=null,DungeonBattleUi dungeonUi=null,DungeonCurtain curtain=null)
         {
             // Validation can reject this offer while a different battle remains active.
             using var offeredPlayers = players;
@@ -413,7 +430,7 @@ namespace AstralOath.Client.BattleScene
                 var opening = session.FetchOpeningAsync(cancellationToken);
                 ObserveFault(opening);
                 transition = await activePreparation.Assets;
-                gate = new BattleEntryTransition(transition, mode == OnlineBattleMode.Dungeon || replay?.IsDungeon == true, cancellationToken);
+                gate = curtain?.Gate ?? new BattleEntryTransition(transition, mode == OnlineBattleMode.Dungeon || replay?.IsDungeon == true, cancellationToken);
                 await gate.CloseAsync(cancellationToken);
                 double closed = Time.realtimeSinceStartupAsDouble;
                 SuspendHome();

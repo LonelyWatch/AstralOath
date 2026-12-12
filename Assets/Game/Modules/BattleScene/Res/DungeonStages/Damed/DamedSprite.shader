@@ -20,6 +20,7 @@ Shader "AstralOath/DungeonStageSprite"
             Cull Off ZWrite Off ZTest LEqual
             Blend One OneMinusSrcAlpha, One OneMinusSrcAlpha
             CGPROGRAM
+            #pragma target 3.0
             #pragma vertex SpriteVert
             #pragma fragment Frag
             #pragma multi_compile_instancing
@@ -33,13 +34,16 @@ Shader "AstralOath/DungeonStageSprite"
                 // A SpriteRenderer supplies position, atlas UV and a single tint. Its
                 // TEXCOORD1 is not the second-color stream emitted by Spine meshes.
                 float2 uv = input.texcoord;
+                // A pixel pair straddling frac sees a jump of nearly 90% of the image.
+                // Filter both samples with the continuous sprite footprint instead.
+                float2 uvDx = ddx(uv), uvDy = ddy(uv);
                 // Only full single-image stages scroll here. Atlas sprites retain original UVs.
                 // Overlap adjacent edges by ten percent to avoid a hard seam or mirrored props.
                 if (_RunUv.y > 0.5)
                     uv.x = 0.1 + 0.9 * frac((uv.x + _RunUv.x - 0.1) / 0.9);
-                float4 tex = tex2D(_MainTex, uv);
+                float4 tex = tex2Dgrad(_MainTex, uv, uvDx, uvDy);
                 if (_RunUv.y > 0.5 && uv.x > 0.9)
-                    tex = lerp(tex, tex2D(_MainTex, uv - float2(0.9,0)), smoothstep(0.9,1.0,uv.x));
+                    tex = lerp(tex, tex2Dgrad(_MainTex, uv - float2(0.9,0), uvDx, uvDy), smoothstep(0.9,1.0,uv.x));
                 if (_PmaSrgb > .5)
                     tex.rgb = GammaToLinearSpace(saturate(LinearToGammaSpace(tex.rgb) / max(tex.a, .00001))) * tex.a;
                 float3 tint = input.color.rgb;

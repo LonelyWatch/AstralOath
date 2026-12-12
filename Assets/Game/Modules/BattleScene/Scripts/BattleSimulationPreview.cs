@@ -3,6 +3,8 @@ using AstralOath.Client.Core;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using TMPro;
@@ -35,6 +37,13 @@ namespace AstralOath.Client.BattleScene
         private bool dungeonResultPresented;
         private bool dungeonOverlayBlocked;
         private Action restoreDungeonArrival;
+        private readonly Queue<(BattlePreviewActor Actor, string Id)> entrySkills;
+        private readonly CancellationTokenSource entrySkillLifetime;
+        private IEnumerator<Task> entrySkillSteps;
+        private bool dungeonArrivalStarted;
+        private Exception entrySkillFailure;
+        private int entrySkillFrames;
+        private double entrySkillSeconds, maxEntrySkillSeconds;
         private bool onlineInputSuspended;
         private string rejectedActionMessage;
         private float rejectionRemaining;
@@ -286,23 +295,35 @@ namespace AstralOath.Client.BattleScene
             skillPresentation = new BattleSkillPresentation(units, graphs, skillAssets, camera, SetCinematicVisible, stageBackground,
                 overrides: skillTimelineOverrides);
             double prepareSkills = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
-            // Resolve the active roster before exposing inputs: no source DOM/Spine parse on an attack click.
+            // Only a live dungeon owns a run-in to cover this work. Replays and PvP stay synchronous.
+            if (online?.Mode == OnlineBattleMode.Dungeon && waveTransition != null)
+            {
+                entrySkills = new Queue<(BattlePreviewActor, string)>();
+                entrySkillLifetime = new CancellationTokenSource();
+            }
+            void PrepareSkill(BattlePreviewActor actor, string id)
+            {
+                if (entrySkills == null) skillPresentation.Prepare(actor, id);
+                else entrySkills.Enqueue((actor, id));
+            }
             foreach (var state in Snapshot.Units)
             {
                 var actorView = views[state.InstanceId].Actor;
+                // Install the actor's own timeline before hiding enemy renderers or starting a run.
+                if (entrySkills != null) actorView.EnsureModelEffects(skillPresentation);
                 foreach (string skillId in state.Form.SkillIds.Concat(skills.Values
                     .Where(row => row.hidden && row.heroId == state.DefinitionId).Select(row => row.id)).Distinct(StringComparer.Ordinal))
                 {
                     skills.TryGetValue(skillId, out var row);
-                    skillPresentation.Prepare(actorView, row?.presentationId ?? skillId);
+                    PrepareSkill(actorView, row?.presentationId ?? skillId);
                     if (!string.IsNullOrEmpty(row?.speedUpPresentationId))
-                        skillPresentation.Prepare(actorView, row.speedUpPresentationId);
+                        PrepareSkill(actorView, row.speedUpPresentationId);
                     if (!string.IsNullOrEmpty(row?.counterPresentationId))
-                        skillPresentation.Prepare(actorView, row.counterPresentationId);
+                        PrepareSkill(actorView, row.counterPresentationId);
                     if (!string.IsNullOrEmpty(row?.alternatePresentationId))
-                        skillPresentation.Prepare(actorView, row.alternatePresentationId);
+                        PrepareSkill(actorView, row.alternatePresentationId);
                     if (!string.IsNullOrEmpty(row?.burnPresentationId))
-                        skillPresentation.Prepare(actorView, row.burnPresentationId);
+                        PrepareSkill(actorView, row.burnPresentationId);
                 }
             }
             double prepareVoice = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
@@ -390,6 +411,66 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // The launcher's await loop owns failure handling and scene teardown. Never lose an
+        // exception to LateUpdate or enable the action HUD after a partially prepared graph.
+        internal bool DungeonSkillsReady
+        {
+            get
+            {
+                if (entrySkillFailure != null)
+                    throw new InvalidOperationException("Dungeon entry skill preparation failed.", entrySkillFailure);
+                return entrySkills == null || entrySkills.Count == 0;
+            }
+        }
+
+        internal void RequireDungeonSkills()
+        {
+            if (DungeonSkillsReady) return;
+            if (dungeonArrivalStarted)
+                throw new InvalidOperationException("Dungeon entry skills are still preparing.");
+            // Direct scene previews can skip the run-in. Finish the same queue before showing input.
+            while (entrySkills.Count > 0)
+            {
+                var skill = entrySkills.Dequeue();
+                skillPresentation.Prepare(skill.Actor, skill.Id);
+            }
+        }
+
+        private void TickEntrySkills()
+        {
+            if (!dungeonArrivalStarted || entrySkills == null || entrySkills.Count == 0) return;
+            if (entrySkillSteps?.Current?.IsCompleted == false) return;
+            double start = Time.realtimeSinceStartupAsDouble;
+            try
+            {
+                // A queued graph still owns the input gate while its current dependency parses.
+                for (int i = 0; i < 2 && entrySkills.Count > 0; i++)
+                {
+                    var skill = entrySkills.Peek();
+                    entrySkillSteps ??= skillPresentation.PrepareEntrySkill(skill.Actor, skill.Id, entrySkillLifetime.Token);
+                    if (entrySkillSteps.MoveNext()) break;
+                    entrySkillSteps.Dispose();
+                    entrySkillSteps = null;
+                    entrySkills.Dequeue();
+                    if (Time.realtimeSinceStartupAsDouble - start >= .004) break;
+                }
+            }
+            catch (Exception error)
+            {
+                entrySkillFailure = error;
+                entrySkills.Clear();
+                return;
+            }
+            if (!Debug.isDebugBuild) return;
+            var elapsed = Time.realtimeSinceStartupAsDouble - start;
+            entrySkillFrames++;
+            entrySkillSeconds += elapsed;
+            maxEntrySkillSeconds = Math.Max(maxEntrySkillSeconds, elapsed);
+            if (entrySkills.Count == 0)
+                Debug.Log("ASTRAL_DUNGEON_SKILLS frames=" + entrySkillFrames +
+                    " workMs=" + Math.Round(entrySkillSeconds * 1000) + " peakMs=" + Math.Round(maxEntrySkillSeconds * 1000));
+        }
+
         internal void FinishOnlineEntry()
         {
             if (!entering) return;
@@ -401,8 +482,9 @@ namespace AstralOath.Client.BattleScene
 
         internal void BeginDungeonArrival(Action completed)
         {
-            if(!entering||online?.PresentationMode!=OnlineBattleMode.Dungeon||waveTransition==null)
+            if(!entering||dungeonArrivalStarted||online?.PresentationMode!=OnlineBattleMode.Dungeon||waveTransition==null)
                 throw new InvalidOperationException("A prepared dungeon owns its arrival presentation.");
+            dungeonArrivalStarted = true;
             var renderers=Snapshot.Units.Where(unit=>unit.Slot.Side==BattleSide.Enemy)
                 .SelectMany(unit=>views[unit.InstanceId].Actor.transform.parent.GetComponentsInChildren<Renderer>(true))
                 .Distinct().ToDictionary(renderer=>renderer,renderer=>renderer.forceRenderingOff);
@@ -628,6 +710,7 @@ namespace AstralOath.Client.BattleScene
             {
                 dungeonStage?.Tick(Mathf.Max(0,delta));
                 if(waveTransition?.IsRunning==true)waveTransition.Tick(delta);
+                TickEntrySkills();
                 return;
             }
             dungeonStage?.Tick(Mathf.Max(0,delta));
@@ -1817,6 +1900,15 @@ namespace AstralOath.Client.BattleScene
 
         public void Dispose()
         {
+            entrySkillLifetime?.Cancel();
+            var pending = entrySkillSteps?.Current;
+            if (pending != null)
+                _ = pending.ContinueWith(task => { _ = task.Exception; }, CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            entrySkillSteps?.Dispose();
+            entrySkillSteps = null;
+            entrySkillLifetime?.Dispose();
+            entrySkills?.Clear();
             if(online?.Mode==OnlineBattleMode.Dungeon)BattleOnlineLaunch.ClearDungeon(Snapshot.BattleId);
             dungeonHudCover?.Dispose();
             waveHud?.Dispose();

@@ -660,11 +660,14 @@ namespace AstralOath.Client.BattleScene
         internal bool OnlineArrivalIgnitionReady => arrival?.IgnitionReady ?? true;
         internal bool OnlineArrivalActorsReady => arrival?.ActorsReady ?? true;
         internal bool OnlineArrivalCameraBlending => arrival?.CameraBlending == true;
-        internal bool OnlineArrivalComplete => online?.PresentationMode == OnlineBattleMode.Dungeon ? dungeonArrivalComplete : arrival?.Complete ?? true;
+        internal bool OnlineArrivalComplete => online?.PresentationMode == OnlineBattleMode.Dungeon
+            ? (simulation?.DungeonSkillsReady ?? throw new OperationCanceledException("Dungeon entry was released.")) && dungeonArrivalComplete
+            : arrival?.Complete ?? true;
         internal bool OnlineArrivalEffectsComplete => arrival?.EffectsComplete ?? true;
 
         internal void FinishOnlineEntry()
         {
+            if (online?.Mode == OnlineBattleMode.Dungeon) simulation.RequireDungeonSkills();
             arrival?.Dispose();
             arrival = null;
             if (stageTitle)

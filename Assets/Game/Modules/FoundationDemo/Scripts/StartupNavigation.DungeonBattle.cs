@@ -30,7 +30,12 @@ namespace AstralOath.Client.FoundationDemo
                 string identity=stage.id+"|"+string.Join("|",heroes);
                 if(dungeonRequestBody!=identity){dungeonRequestBody=identity;dungeonRequestId=Guid.NewGuid().ToString("N");}
                 var input=JsonUtility.ToJson(new ChallengeInput{requestId=dungeonRequestId,heroInstanceIds=heroes});
+                using var curtain = new BattleOnlineLaunch.DungeonCurtain(ct);
+                double requested = Time.realtimeSinceStartupAsDouble;
                 var invitation=await ReadFeature<ArtifactTrialInvitation>("/api/dungeons/stages/"+Uri.EscapeDataString(stage.id)+"/start",input,ct);
+                if (Debug.isDebugBuild)
+                    Debug.Log("ASTRAL_DUNGEON_INVITATION requestMs=" +
+                        ((Time.realtimeSinceStartupAsDouble - requested) * 1000).ToString("F0", System.Globalization.CultureInfo.InvariantCulture));
                 var artifactArt=await pages.Artifacts.Get();ct.ThrowIfCancellationRequested();
                 dungeonStage=stage;dungeonHeroes=(string[])heroes.Clone();dungeonFinal=null;
                 dungeonBattleId=invitation.opening.snapshot.battleId;
@@ -38,7 +43,7 @@ namespace AstralOath.Client.FoundationDemo
                     invitation.contentHash,invitation.battleContentHash,await socialBearer(ct),ct,
                     id=>{var item=artifactArt.Find(id);return(item?.template.Name,item?.combatIcon);},currentPresentation,
                     new DungeonBattleUi(stage.displayName,request=>EndDungeonForNavigation(false,request),
-                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle),dungeonPreparation);
+                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle),dungeonPreparation,curtain);
                 dungeonPreparation=null;
                 dungeonRequestId=dungeonRequestBody=null;
             }

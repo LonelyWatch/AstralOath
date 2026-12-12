@@ -460,6 +460,8 @@ namespace AstralOath.Client.FoundationDemo
                 Check();
                 if (!CanClick(button) || !Visible(button.gameObject) || !PointerHit(button.gameObject, pointer))
                     throw new InvalidOperationException("The real control stopped receiving pointer input before its click.");
+                if (Step == "Start")
+                    proof["buttonToDispatchMs"] = (Time.realtimeSinceStartupAsDouble - battlePressed) * 1000;
                 ExecuteEvents.Execute<IPointerClickHandler>(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
             }
 

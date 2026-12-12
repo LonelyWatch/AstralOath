@@ -1,5 +1,7 @@
 # BattleScene
 
+副本在开战请求期间由 DungeonCurtain 先渐暗，成功后 LoadDungeonAsync 接续同一块黑幕。首波技能的较大骨骼在后台解析，缓存和 Unity 对象只在主线程交接。抵达演出与技能就绪共同决定何时开放输入。竞技场及回放保留同步准备。整图地面回绕时用原始 UV 梯度采样，避免强制各向异性过滤在接缝引入亮线。
+
 ## 副本在线入口
 
 灵魂槽的外圈、底衬、轨道和蓝色填充由 `BattleSceneBuilder.ConfigureSoulFrame` 统一设置。完整生成、更新 HUD 细节、单独补圆框共用这一入口。原始布局取 `inbattle_hud.csb/base/n_soul`，`sbg1` 用 `_game_hud_soulbg1.png` 和原节点透明度 153/255，`sbg2` 与 `soul_gauge` 使用同一布局的坐标。仅更新这组节点时使用菜单中的“补齐灵魂槽圆框”，保留预制、图集和场景实例标识。

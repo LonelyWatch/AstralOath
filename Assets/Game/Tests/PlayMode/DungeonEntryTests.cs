@@ -44,6 +44,49 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator InvitationAndFadeShareOneCurtainAndReleaseItOnFailure()
+        {
+            var type = typeof(BattleOnlineLaunch).GetNestedType("DungeonCurtain", BindingFlags.Public);
+            Assert.That(type, Is.Not.Null, "Start the fade while waiting for the dungeon invitation.");
+            using var owner = new CancellationTokenSource();
+            using var curtain = (IDisposable)Activator.CreateInstance(type, new object[] { owner.Token });
+            var surface = GameObject.Find("DungeonEntryFade").GetComponent<CanvasGroup>();
+            var closed = (System.Threading.Tasks.Task)type.GetProperty("Dimming", Members).GetValue(curtain);
+            Assert.IsFalse(closed.IsCompleted);
+            double start = Time.unscaledTimeAsDouble;
+            while (!closed.IsCompleted && Time.unscaledTimeAsDouble - start < .3) yield return null;
+            Assert.IsTrue(closed.IsCompleted);
+            closed.GetAwaiter().GetResult();
+            Assert.That(surface.alpha, Is.InRange(.5f, .8f), "Keep the formation visible while waiting for a slow server.");
+            var gate = type.GetProperty("Gate", Members).GetValue(curtain);
+            var close = gate.GetType().GetMethod("CloseAsync", Members);
+            var remainder = (System.Threading.Tasks.Task)close.Invoke(gate, new object[] { owner.Token });
+            start = Time.unscaledTimeAsDouble;
+            while (!remainder.IsCompleted && Time.unscaledTimeAsDouble - start < .15) yield return null;
+            Assert.AreEqual(1f, surface.alpha);
+            Assert.IsTrue(remainder.IsCompleted,
+                "A staged launch must not play the closing fade again.");
+            var open = (System.Threading.Tasks.Task)gate.GetType().GetMethod("OpenAsync", Members)
+                .Invoke(gate, new object[] { owner.Token });
+            Assert.IsFalse(open.IsCompleted);
+            start = Time.unscaledTimeAsDouble;
+            while (!open.IsCompleted && Time.unscaledTimeAsDouble - start < .10) yield return null;
+            Assert.IsTrue(open.IsCompleted, "The reference opens over three frames at 60 Hz.");
+            open.GetAwaiter().GetResult();
+            Assert.AreEqual(0f, surface.alpha);
+            curtain.Dispose();
+            Assert.IsFalse(surface.gameObject.activeSelf);
+            yield return null;
+            using var failed = (IDisposable)Activator.CreateInstance(type, new object[] { owner.Token });
+            var retrySurface = GameObject.Find("DungeonEntryFade");
+            var pending = (System.Threading.Tasks.Task)type.GetProperty("Dimming", Members).GetValue(failed);
+            failed.Dispose();
+            Assert.IsFalse(retrySurface.activeSelf);
+            for (int frame = 0; frame < 5 && !pending.IsCompleted; frame++) yield return null;
+            Assert.IsTrue(pending.IsCanceled);
+        }
+
+        [UnityTest]
         public IEnumerator DungeonCurtainUsesTheSharedShortFadeAndHonorsCancellation()
         {
             var type = typeof(BattleOnlineLaunch).Assembly.GetType("AstralOath.Client.BattleScene.BattleEntryTransition", true);

@@ -182,6 +182,14 @@ namespace AstralOath.Client.Tests
             var simulation=Field(host,"simulation");var hud=(BindingMap)Field(host,"hud");
             Assert.That(Field(simulation,"voice"),Is.SameAs(stagedVoice),"The actual combat simulation must consume the preloaded FMOD system, not build a second one.");
             Assert.That(Field(Field(host,"dungeonAudio"),"voice"),Is.Null,"The simulation is now the only owner.");
+            var presentation=Field(simulation,"skillPresentation");
+            var cache=Field(presentation,"cache");
+            var cues=(IDictionary)Field(cache,"Cues");
+            var sources=(IDictionary)Field(cache,"Skeletons");
+            var timings=(IDictionary)Field(cache,"Metadata");
+            const string largeSource="effect/wildred_m_skeff_sk3_2.scsp";
+            bool observedPendingSource=false;
+            Assert.That(cues.Count,Is.Zero,"Live dungeon installation must leave skill preparation for the entry frames.");
             Call(host,"BeginOnlineArrival");
             Assert.That((bool)Field(simulation,"entering"),Is.True);
             Assert.That((bool)simulation.GetType().GetProperty("CanAct",Members).GetValue(simulation),Is.False);
@@ -193,14 +201,38 @@ namespace AstralOath.Client.Tests
                 Assert.That(enemyActor.gameObject.activeInHierarchy,Is.True,"Do not dispose and rebuild already prepared enemy skeletons to hide an arrival.");
                 Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.True);
             }
-            float arrivalClock=0;bool capturedArrival=false;
+            float arrivalClock=0;bool capturedArrival=false;int batches=0,lastCount=0;
             while(!(bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host)&&arrivalClock<8)
             {
                 yield return null;arrivalClock+=Time.unscaledDeltaTime;
                 Assert.That((bool)simulation.GetType().GetProperty("CanAct",Members).GetValue(simulation),Is.False);
+                if(cues.Count>lastCount){batches++;lastCount=cues.Count;}
+                if(sources.Contains(largeSource)&&!timings.Contains(largeSource))
+                {
+                    observedPendingSource=true;
+                    Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.False);
+                }
                 if(!capturedArrival&&arrivalClock>.5f){capturedArrival=true;yield return Capture("InitialRunning");}
             }
             Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.True);
+            Assert.That(batches,Is.GreaterThan(1),"Installation must not simply move the whole stall to one frame of the run.");
+            Assert.That(observedPendingSource,Is.True,"Yield to the player while preparing the large c2007 S3 dependency.");
+            Assert.That(timings.Contains(largeSource),Is.True,"The worker's metadata must be accepted before play.");
+            var entryViews=(IDictionary)Field(simulation,"views");
+            var availableGraphs=(IDictionary)Field(presentation,"graphs");
+            var entrySkills=displayCatalog.skills.ToDictionary(skill=>skill.id);
+            foreach(var unit in initial.Units)
+            {
+                var view=entryViews[unit.InstanceId];
+                var actor=(BattlePreviewActor)view.GetType().GetProperty("Actor",Members).GetValue(view);
+                foreach(var id in unit.Form.SkillIds.Concat(displayCatalog.skills.Where(row=>row.hidden&&row.heroId==unit.DefinitionId).Select(row=>row.id)))
+                {
+                    entrySkills.TryGetValue(id,out var row);
+                    foreach(string key in new[]{row?.presentationId??id,row?.speedUpPresentationId,row?.counterPresentationId,row?.alternatePresentationId,row?.burnPresentationId})
+                        if(!string.IsNullOrEmpty(key)&&availableGraphs.Contains(key))
+                            Assert.That(cues.Contains((actor,key)),Is.True,unit.InstanceId+" needs "+key+" before enabling input.");
+                }
+            }
             Call(host,"FinishOnlineEntry");
             foreach(var enemyActor in enteringEnemies)
                 Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.False);

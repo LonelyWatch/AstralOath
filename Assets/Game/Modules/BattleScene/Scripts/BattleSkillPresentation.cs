@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Skeletons;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -175,6 +177,41 @@ namespace AstralOath.Client.BattleScene
             return next;
         }
 
+        // Only the dungeon run-in has time to parse large effects off-thread. Capture the Unity
+        // assets here, then publish the finished metadata on a later tick of the owning battle.
+        internal IEnumerator<Task> PrepareEntrySkill(BattlePreviewActor actor, string presentationId, CancellationToken token)
+        {
+            if (graphs.TryGetValue(presentationId ?? "", out var graph) && !cache.PreparedAssets.Contains(presentationId))
+            {
+                foreach (var dependency in graph["assets"])
+                {
+                    string key = (string)dependency["source"];
+                    if (!IsEffectSkeleton((string)dependency["type"], key) || cache.Metadata.ContainsKey(key) ||
+                        !assets.TryGetValue(key, out var asset) || !asset.document) continue;
+                    var source = Skeleton(key, asset);
+                    if (source.Json.Length < 32 * 1024) continue;
+                    var work = ReadEntrySkeleton(skeletonFactory, source, token);
+                    yield return work;
+                    token.ThrowIfCancellationRequested();
+                    cache.Metadata[key] = work.GetAwaiter().GetResult();
+                }
+            }
+            // The normal path now sees parsed sources and metadata. It owns the small dependencies,
+            // actor-specific cues, diagnostics and final PreparedAssets marker in both paths.
+            Prepare(actor, presentationId);
+        }
+
+        private static async Task<BattleSkeletonMetadata> ReadEntrySkeleton(SkeletonPlayerFactory factory,
+            SkeletonPlayerSource source, CancellationToken token)
+        {
+            await factory.PrepareAsync(source, token).ConfigureAwait(false);
+            return await Task.Run(() => BattleSkeletonMetadata.Read(source.Json), token).ConfigureAwait(false);
+        }
+
+        private static bool IsEffectSkeleton(string kind, string key) => kind == "skeleton" &&
+            (key.StartsWith("effect/", StringComparison.Ordinal) || key.StartsWith("camera/", StringComparison.Ordinal) ||
+             key.StartsWith("spani/", StringComparison.Ordinal));
+
         // Called before input is enabled: prepare immutable sources and install the actor-owned model environment once.
         public void Prepare(BattlePreviewActor actor, string presentationId)
         {
@@ -189,7 +226,7 @@ namespace AstralOath.Client.BattleScene
                     string key = (string)dependency["source"];
                     string kind = (string)dependency["type"];
                     if (!assets.TryGetValue(key, out var asset) || !asset.document) continue;
-                    if (kind == "skeleton" && (key.StartsWith("effect/", StringComparison.Ordinal) || key.StartsWith("camera/", StringComparison.Ordinal) || key.StartsWith("spani/", StringComparison.Ordinal)))
+                    if (IsEffectSkeleton(kind, key))
                     {
                         try { skeletonFactory.Prepare(Skeleton(key, asset)); }
                         catch(Exception error)when(error is NullReferenceException || error is ArgumentException || error is InvalidDataException)
