@@ -608,8 +608,8 @@ namespace AstralOath.Client.Tests
             internal void Complete()=>completion.TrySetResult(true);
         }
 
-        [UnityTest]
-        public IEnumerator QuickNavigationCoversOnlyThePendingSwap()
+        [UnityTest, Timeout(10000)]
+        public IEnumerator QuickNavigationFadesBothWaysAndSwapsOnlyWhileBlack()
         {
             using var owner = new BindingScope(default);
             using var outgoing = new CancellationTokenSource();
@@ -617,30 +617,63 @@ namespace AstralOath.Client.Tests
             var fade = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[]{ owner }, null);
             var method = type.GetMethod("RunCoveredAsync", BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null);
-            Task Swap(Func<Task> open, CancellationToken request) =>
-                (Task)method.Invoke(fade, new object[] {open, request});
+            Task Swap(Func<Task> open, CancellationToken request, Func<CancellationToken,Task> prepare = null) =>
+                (Task)method.Invoke(fade, new object[] {open, request, prepare});
 
             var pending = new TaskCompletionSource<bool>();
+            var loading = new TaskCompletionSource<bool>();
+            bool started = false;
+            int swaps = 0;
             var opening = Swap(() =>
             {
+                swaps++;
                 outgoing.Cancel(); // Closing the previous page invalidates its button token.
                 return pending.Task;
-            }, outgoing.Token);
-            Assert.That(outgoing.IsCancellationRequested, Is.True, "Do not wait for a fade before requesting the page.");
+            }, outgoing.Token, ct => { started = true; return loading.Task; });
+            Assert.That(started, Is.True, "Page IO starts on the click frame, in parallel with dimming.");
             var cover = GameObject.Find(NodeLabel.Path("Home loading curtain"));
             Assert.That(cover.GetComponent<Image>().color, Is.EqualTo(Color.black));
-            Assert.That(cover.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
+            var group = cover.GetComponent<CanvasGroup>();
+            Assert.That(group.alpha, Is.Zero, "The previous page must not jump to black.");
+            Assert.That(group.blocksRaycasts, Is.True);
+            bool dimmed = false, revealed = false;
+            while (group.alpha < 1)
+            {
+                dimmed |= group.alpha > 0 && group.alpha < 1;
+                yield return null;
+            }
+            Assert.That(dimmed, Is.True, "Render an intermediate sample before closing the old page.");
+            Assert.That(swaps, Is.Zero, "Do not remove the old page if preparation is still pending.");
+            loading.SetResult(true);
+            yield return new WaitUntil(() => outgoing.IsCancellationRequested);
+            Assert.That(group.alpha, Is.EqualTo(1f));
             yield return null;
             Assert.That(cover.activeInHierarchy, Is.True);
+            Assert.That(group.alpha, Is.EqualTo(1f));
             pending.SetResult(true);
-            yield return new WaitUntil(() => opening.IsCompleted);
+            while (!opening.IsCompleted)
+            {
+                revealed |= group.alpha > 0 && group.alpha < 1;
+                yield return null;
+            }
             opening.GetAwaiter().GetResult();
+            Assert.That(revealed, Is.True, "The ready page must not jump back to full brightness.");
+            Assert.That(swaps, Is.EqualTo(1));
             Assert.That(cover.activeInHierarchy, Is.False);
 
             var failed = Swap(() => Task.FromException(new IOException("Page not available")), owner.Token);
+            yield return new WaitUntil(() => failed.IsCompleted);
             Assert.That(failed.Exception?.GetBaseException(), Is.TypeOf<IOException>());
             Assert.That(cover.activeInHierarchy, Is.False);
+            using var abandoned = new CancellationTokenSource();
+            var cancelled = Swap(() => { swaps++; return Task.CompletedTask; }, abandoned.Token);
+            abandoned.Cancel();
+            yield return new WaitUntil(() => cancelled.IsCompleted);
+            Assert.That(cancelled.IsCanceled, Is.True);
+            Assert.That(swaps, Is.EqualTo(1), "Cancelling while dimming must leave the current page in place.");
+            Assert.That(cover.activeInHierarchy, Is.False);
             var retry = Swap(() => Task.CompletedTask, owner.Token);
+            yield return new WaitUntil(() => retry.IsCompleted);
             Assert.That(retry.Status, Is.EqualTo(TaskStatus.RanToCompletion));
             Assert.That(cover.activeInHierarchy, Is.False);
         }

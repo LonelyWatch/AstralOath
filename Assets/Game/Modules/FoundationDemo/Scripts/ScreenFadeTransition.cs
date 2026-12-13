@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -34,12 +35,13 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
-        internal Task RunAsync(Func<Task> swap, CancellationToken request) => SwapAsync(swap, request, true);
+        internal Task RunAsync(Func<Task> swap, CancellationToken request) => SwapAsync(swap, request, false, null);
 
-        // Short page changes cover only the work itself. Never put a fixed timer in front of IO.
-        internal Task RunCoveredAsync(Func<Task> swap, CancellationToken request) => SwapAsync(swap, request, false);
+        // Start work on hidden assets immediately. Only replace the visible page once fully covered.
+        internal Task RunCoveredAsync(Func<Task> swap, CancellationToken request, Func<CancellationToken, Task> prepare = null)
+            => SwapAsync(swap, request, true, prepare);
 
-        private async Task SwapAsync(Func<Task> swap, CancellationToken request, bool animate)
+        private async Task SwapAsync(Func<Task> swap, CancellationToken request, bool quick, Func<CancellationToken, Task> prepare)
         {
             using var beforeSwap = CancellationTokenSource.CreateLinkedTokenSource(request, lifetime);
             await gate.WaitAsync(beforeSwap.Token);
@@ -48,19 +50,28 @@ namespace AstralOath.Client.FoundationDemo
             try
             {
                 beforeSwap.Token.ThrowIfCancellationRequested();
-                curtain.alpha = animate ? 0f : 1f;
+                curtain.alpha = 0f;
                 curtain.gameObject.SetActive(true);
                 if (input) input.SetSelectedGameObject(curtain.gameObject);
-                if (animate)
+                try
                 {
-                    await FadeAsync(0f, 1f, .24f, beforeSwap.Token);
-                    // Draw the opaque frame before entering potentially synchronous view construction.
-                    await Task.Yield();
+                    var ready = prepare?.Invoke(beforeSwap.Token);
+                    var dim = FadeAsync(0f, 1f, quick ? .10f : .24f, beforeSwap.Token);
+                    if (ready != null) await Task.WhenAll(dim, ready);
+                    else await dim;
+                    // Long entries can synchronously construct an entire scene. Quick pages
+                    // already stage their views and wait for the first render before revealing.
+                    if (!quick) await Task.Yield();
+                    beforeSwap.Token.ThrowIfCancellationRequested();
+                    await swap();
                 }
-                beforeSwap.Token.ThrowIfCancellationRequested();
-                await swap();
-                // Swapping pages normally cancels the outgoing button's request token.
-                if (animate) await FadeAsync(1f, 0f, .20f, lifetime);
+                finally
+                {
+                    // Closing the previous page normally cancels its button token. On a
+                    // failed preparation, reveal the still-live previous page from this alpha.
+                    if (curtain && !lifetime.IsCancellationRequested && curtain.alpha > 0f)
+                        await FadeAsync(curtain.alpha, 0f, (quick ? .08f : .20f) * curtain.alpha, lifetime);
+                }
             }
             finally
             {
@@ -76,19 +87,17 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task FadeAsync(float from, float to, float seconds, CancellationToken token)
         {
-            double start = Time.unscaledTimeAsDouble;
-            bool drewIntermediate = false;
-            while (true)
+            // The previous page can take most of a frame to dispose. Count only time
+            // since the reveal actually started, not time spent tearing that page down.
+            double start = Time.realtimeSinceStartupAsDouble;
+            float progress = 0f;
+            curtain.alpha = from;
+            while (progress < 1f)
             {
-                token.ThrowIfCancellationRequested();
-                float progress = (float)((Time.unscaledTimeAsDouble - start) / seconds);
-                // A blocking upload can consume the entire fade between two Unity frames.
-                // Keep one intermediate sample without restarting the elapsed-time clock.
-                if (!drewIntermediate && progress >= 1f) progress = .5f;
-                curtain.alpha = Mathf.Lerp(from, to, progress);
-                if (progress >= 1f) return;
-                if (progress > 0f) drewIntermediate = true;
                 await Task.Yield();
+                token.ThrowIfCancellationRequested();
+                progress = WindowFade.CurtainProgress(progress, (float)((Time.realtimeSinceStartupAsDouble - start) / seconds));
+                curtain.alpha = Mathf.Lerp(from, to, progress);
             }
         }
     }

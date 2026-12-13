@@ -291,7 +291,7 @@ namespace AstralOath.Client.BattleScene
                 opponentSouls.Restore(Snapshot.EnemySoul);
             }
             skillBanner = new BattleSkillBanner((RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")), text, sprites,
-                waveTransition != null ? waveArt.skillBanner : null);
+                waveTransition != null ? waveArt : null);
             actionFeedback = new BattleActionFeedback(skillAssets, hud.transform, unitPresentation.ChainFlash);
             actionFeedback.Clear(Snapshot.LastEventSequence);
             double buildGraphs = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;

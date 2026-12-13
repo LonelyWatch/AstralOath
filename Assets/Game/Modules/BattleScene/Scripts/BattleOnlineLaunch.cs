@@ -210,6 +210,7 @@ namespace AstralOath.Client.BattleScene
             }
 
             private bool dungeonInspected;
+            private string[] squadAudio;
             private int audioSelection;
             public void WarmRoster(IEnumerable<string> heroIds)
             {
@@ -219,9 +220,10 @@ namespace AstralOath.Client.BattleScene
                     ObserveFault(WarmRosterAsync(roster, ++audioSelection));
             }
 
-            public void WarmDungeon(IEnumerable<string> enemies)
+            public void WarmDungeon(IEnumerable<string> enemies, IEnumerable<string> savedHeroes = null)
             {
                 if (disposed || sceneTaken) return;
+                squadAudio = savedHeroes?.Distinct(StringComparer.Ordinal).ToArray();
                 dungeonInspected = true;
                 ObserveFault(WarmDungeonAsync(enemies.Distinct(StringComparer.Ordinal).ToArray()));
             }
@@ -237,7 +239,7 @@ namespace AstralOath.Client.BattleScene
                 var staged = await scene;
                 if (disposed || sceneTaken || (dungeonInspected && selection != audioSelection)) return;
                 if (dungeonInspected)
-                    ObserveFault(staged.Host.WarmDungeonAudioAsync(roster, scope.Token));
+                    ObserveFault(staged.Host.WarmSquadAudioAsync(roster, squadAudio, scope.Token));
                 if (roster.Length > 0)
                     await staged.Host.WarmOnlineModelsAsync(roster, scope.Token);
             }

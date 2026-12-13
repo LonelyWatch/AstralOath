@@ -264,6 +264,7 @@ namespace AstralOath.Client.BattleScene
             private TextAsset catalog, impact;
             private TextAsset[] banks;
             private string[] heroes;
+            private HashSet<string> audioHeroes;
             private BattleVoice voice;
             private CancellationTokenSource lifetime;
             private Task work;
@@ -284,9 +285,24 @@ namespace AstralOath.Client.BattleScene
 
             internal Task WarmAsync(Scene target, TextAsset source, TextAsset[] assets, TextAsset hit,
                 string[] ids, CancellationToken token)
+                => WarmSquadAsync(target, source, assets, hit, ids, null, token);
+
+            internal Task WarmSquadAsync(Scene target, TextAsset source, TextAsset[] assets, TextAsset hit,
+                string[] ids, string[] saved, CancellationToken token)
             {
                 if (disposed) return Task.CompletedTask;
-                if (!token.IsCancellationRequested && Matches(target, source, assets, hit, ids)) return work;
+                if (!token.IsCancellationRequested && ids != null && Matches(target, source, assets, hit, heroes))
+                {
+                    // An empty squad cannot launch. Only a non-empty selection updates the
+                    // exact roster checked again at Join and Take, even while banks are loading.
+                    if (ids.Length == 0) return Task.CompletedTask;
+                    if (saved != null && audioHeroes != null && ids.All(audioHeroes.Contains))
+                    {
+                        heroes = Roster(ids);
+                        return work;
+                    }
+                    if (heroes.SequenceEqual(Roster(ids), StringComparer.Ordinal)) return work;
+                }
                 Release();
                 if (token.IsCancellationRequested || !target.IsValid() || !target.isLoaded || !source ||
                     assets == null || ids == null || ids.Length == 0) return Task.CompletedTask;
@@ -298,6 +314,13 @@ namespace AstralOath.Client.BattleScene
                 // destroyed later retains its original managed identity and fails the comparison.
                 impact = hit ? hit : null;
                 heroes = Roster(ids);
+                // Only the saved squads from this screen plus the current edit. Rebuild if
+                // the player puts a previously unprepared hero on the team.
+                if (saved != null)
+                {
+                    audioHeroes = new HashSet<string>(saved, StringComparer.Ordinal);
+                    audioHeroes.UnionWith(heroes);
+                }
                 lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
                 lifetime.CancelAfter(TimeSpan.FromSeconds(30));
                 voice = new BattleVoice();
@@ -310,7 +333,8 @@ namespace AstralOath.Client.BattleScene
                 // after a new roster has started, but can never overwrite it or close its service.
                 await Task.Yield();
                 if (!token.IsCancellationRequested)
-                    await candidate.InitializeAsync(catalog, banks, impact, heroes, false, 0, true, token);
+                    await candidate.InitializeAsync(catalog, banks, impact, (IEnumerable<string>)audioHeroes ?? heroes,
+                        false, 0, true, token);
                 if (!ReferenceEquals(candidate, voice)) return;
                 if (token.IsCancellationRequested || !candidate.IsAvailable) Release();
                 else lifetime.CancelAfter(Timeout.Infinite);
@@ -350,6 +374,7 @@ namespace AstralOath.Client.BattleScene
                 banks = null;
                 catalog = impact = null;
                 heroes = null;
+                audioHeroes = null;
                 scene = default;
             }
 

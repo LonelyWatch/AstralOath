@@ -213,6 +213,8 @@ namespace AstralOath.Client.BattleScene
         private BattleVoice.DungeonWarmup dungeonAudio;
         internal Task WarmDungeonAudioAsync(string[] ids, CancellationToken token) =>
             dungeonAudio.WarmAsync(gameObject.scene, audioCatalog, audioBanks, impactBank, ids, token);
+        internal Task WarmSquadAudioAsync(string[] ids, string[] saved, CancellationToken token) =>
+            dungeonAudio.WarmSquadAsync(gameObject.scene, audioCatalog, audioBanks, impactBank, ids, saved, token);
 
         public void BindRosterAssets(IAssetService assets, BindingScope lifetime)
         {

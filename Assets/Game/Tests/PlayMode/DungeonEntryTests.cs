@@ -87,6 +87,43 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator CurtainKeepsAnIntermediateSampleWhenOneFrameConsumesTheWholeRamp()
+        {
+            var type = typeof(BattleOnlineLaunch).Assembly.GetType("AstralOath.Client.BattleScene.BattleEntryTransition", true);
+            using var owner = new CancellationTokenSource();
+            using var transition = (IDisposable)Activator.CreateInstance(type, Members, null,
+                new object[] { null, true, owner.Token }, null);
+            var surface = GameObject.Find("DungeonEntryFade").GetComponent<CanvasGroup>();
+            var fade = (WindowFade)type.GetField("fade", Members).GetValue(transition);
+            // Shorter than one real frame, without stalling Unity or changing the project clock.
+            const float shortRamp = 0.000001f;
+            foreach (bool closing in new[] { true, false })
+            {
+                var animation = closing ? fade.EnterAsync(shortRamp) : fade.ExitAsync(shortRamp);
+                int samples = 0;
+                for (int i = 0; i < 10 && !animation.IsCompleted; ++i)
+                {
+                    if (surface.alpha > 0f && surface.alpha < 1f) ++samples;
+                    yield return null;
+                }
+                Assert.That(samples, Is.GreaterThanOrEqualTo(2), closing ? "Dim" : "Reveal");
+                Assert.That(animation.IsCompleted, Is.True);
+                Assert.That(animation.GetAwaiter().GetResult(), Is.True);
+                Assert.That(surface.alpha, Is.EqualTo(closing ? 1f : 0f));
+            }
+            var panel = new WindowFade(surface,owner.Token);
+            var ordinary = panel.EnterAsync(shortRamp);
+            for (int i = 0; i < 10 && !ordinary.IsCompleted; ++i)
+            {
+                Assert.That(surface.alpha, Is.Zero, "Do not stretch an ordinary panel's animation.");
+                yield return null;
+            }
+            Assert.That(ordinary.IsCompleted, Is.True);
+            Assert.That(ordinary.GetAwaiter().GetResult(), Is.True);
+            Assert.That(surface.alpha, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
         public IEnumerator DungeonCurtainUsesTheSharedShortFadeAndHonorsCancellation()
         {
             var type = typeof(BattleOnlineLaunch).Assembly.GetType("AstralOath.Client.BattleScene.BattleEntryTransition", true);

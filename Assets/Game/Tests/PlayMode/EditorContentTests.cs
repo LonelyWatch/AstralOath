@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
@@ -11,6 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
+using AstralOath.Client.BattleScene;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -157,9 +159,47 @@ namespace AstralOath.Client.Tests
                         var prefab = loadPrefab.GetAwaiter().GetResult();
                         Assert.That(prefab.GetComponent<BindingMap>(), Is.Not.Null, address);
                     }
+                    var counters = CheckSignedCounters(assets, deadline.Token);
+                    while (!counters.IsCompleted) yield return null;
+                    counters.GetAwaiter().GetResult();
                 }
             }
             yield return WaitForAssetsToClose(assets);
+        }
+
+        private static async Task CheckSignedCounters(YooAssetService assets, CancellationToken token)
+        {
+            // The signed scene and the locally compiled behaviour may belong to different releases.
+            var lease = BattleOnlineLaunch.BeginPreload(assets, assets, token, requireDecisionClock: false);
+            Assert.That(lease, Is.Not.Null);
+            try
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath);
+                double until = Time.realtimeSinceStartupAsDouble + 45;
+                while (!scene.isLoaded && Time.realtimeSinceStartupAsDouble < until)
+                {
+                    token.ThrowIfCancellationRequested();
+                    await Task.Yield();
+                    scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(BattleOnlineLaunch.ScenePath);
+                }
+                Assert.That(scene.isLoaded, Is.True);
+                var host = scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<BattleHudPreview>(true)).Single();
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
+                var art = (DungeonWaveArt)typeof(BattleHudPreview).GetField("waveArt", flags).GetValue(host);
+                var hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", flags).GetValue(host);
+                var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveHud", true);
+                var counter = hud.Require<GameText>("wave");
+                var font = counter.font;
+                using (var view = (IDisposable)Activator.CreateInstance(type, flags, null, new object[] { hud, art }, null))
+                {
+                    type.GetMethod("SetRoute", flags).Invoke(view, new object[] { 2, 2, true });
+                    foreach (float at in new[] { 0f, .5f, -1f })
+                        type.GetMethod("SetTravel", flags).Invoke(view, new object[] { at, false });
+                    Assert.That(counter.font && counter.font.HasCharacter('/'), Is.True);
+                }
+                Assert.That(counter.font, Is.SameAs(font));
+            }
+            finally { await BattleOnlineLaunch.ShutdownAsync(); }
         }
 
         private static IEnumerator RejectRelease(string signedBaseline, bool damageSignature, string message)

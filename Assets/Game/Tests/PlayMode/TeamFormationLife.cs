@@ -45,11 +45,45 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator FailedSquadSelectionKeepsTheDisplayedTeamAndCanRetry()=>Run(async f=>
         {
+            int shows=f.Shows;
             f.FailSelection=true;f.Choose(2);await Task.Yield();
             Assert.That(f.Selected,Is.EqualTo(1));Assert.That(f.Slots[0],Is.EqualTo("ras-a"));
             Assert.That(f.Ui.Require<GameText>("feedback").text,Is.EqualTo("save-retry"));
+            Assert.That(f.Shows,Is.EqualTo(shows),"A rejected switch must not restart a preview that is still loading.");
             f.FailSelection=false;f.Choose(2);await Task.Yield();
             Assert.That(f.Selected,Is.EqualTo(2));Assert.That(f.Slots,Is.EqualTo(new[]{"merc","","",""}));
+        });
+
+        [UnityTest]
+        public IEnumerator WarmSquadSwitchesDoNotRelayoutTheRosterOrRestartUnchangedPreviews()=>Run(async f=>
+        {
+            await Task.Yield();
+            var list=f.Ui.Require<ScrollRect>("list");
+            var cards=list.content.Cast<Transform>().Where(row=>row.gameObject.activeSelf).ToArray();
+            var positions=cards.Select(card=>card.localPosition).ToArray();
+            var first=cards.Select(c=>c.GetComponent<BindingMap>()).Single(r=>r.Require<GameText>("name").text=="ras-a");
+            var tick=first.Require<Image>("pickedIcon").gameObject;
+            Assert.That(tick.activeSelf,Is.True);
+            int layouts=f.Layouts,shows=f.Shows;
+            f.Choose(3);
+            Assert.That(f.Layouts,Is.EqualTo(layouts),"Choosing an empty team changes check marks, not the pool or focus geometry.");
+            Assert.That(f.Selected,Is.EqualTo(3));Assert.That(tick.activeSelf,Is.False);
+            Assert.That(f.Ui.Require<GameButton>("confirm").interactable,Is.False);
+            f.Choose(1);
+            Assert.That(tick.activeSelf,Is.True);
+            Assert.That(f.Ui.Require<GameButton>("confirm").interactable,Is.True);
+            f.Choose(4);
+            Assert.That(f.Selected,Is.EqualTo(4));
+            Assert.That(f.Shows,Is.EqualTo(shows+2),"Identical instance order must not restart the same four actors.");
+            Assert.That(f.Layouts,Is.EqualTo(layouts));
+            CollectionAssert.AreEqual(cards,list.content.Cast<Transform>().Where(row=>row.gameObject.activeSelf));
+            CollectionAssert.AreEqual(positions,cards.Select(card=>card.localPosition));
+            f.Binder.SetRosterVisible(false);
+            layouts=f.Layouts;
+            for(int i=0;i<3;i++){f.Choose(3);f.Choose(1);}
+            Assert.That(f.Layouts,Is.EqualTo(layouts),"The covered roster cannot move or reshuffle during squad selection.");
+            f.Binder.SetRosterVisible(true);
+            Assert.That(tick.activeSelf,Is.True);
         });
 
         [UnityTest]
@@ -107,8 +141,11 @@ namespace AstralOath.Client.Tests
             readonly GameObject canvas=new GameObject("FormationLife",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             readonly FormationSquads squads=new FormationSquads{selectedSquad=1,squads=new[]{
                 new FormationSquad{number=1,name="one",heroInstanceIds=new[]{"ras-a","merc","rose","angel"}},
-                new FormationSquad{number=2,name="two",heroInstanceIds=new[]{"merc","","",""}}}};
-            public BindingMap Ui;public string[] Slots;public int Saves,Starts,Selected=1;public bool FailSelection;
+                new FormationSquad{number=2,name="two",heroInstanceIds=new[]{"merc","","",""}},
+                new FormationSquad{number=3,name="empty",heroInstanceIds=new[]{"","","",""}},
+                new FormationSquad{number=4,name="copy",heroInstanceIds=new[]{"ras-a","merc","rose","angel"}}}};
+            public BindingMap Ui;public TeamFormationBinder Binder;public string[] Slots;
+            public int Saves,Starts,Shows,Layouts,Selected=1;public bool FailSelection;
             public TaskCompletionSource<bool> PendingSave,PendingSelection;
             public async Task Open()
             {
@@ -119,16 +156,17 @@ namespace AstralOath.Client.Tests
                 var root=UnityEngine.Object.Instantiate(source,canvas.transform,false);root.SetActive(true);Ui=root.GetComponent<BindingMap>();
                 var heroes=new[]{("ras-a","c1001"),("ras-b","c1001"),("merc","c1005"),("rose","c1003"),("angel","c1062")}
                     .Select((h,i)=>new FormationHero{instanceId=h.Item1,templateId=h.Item2,name=h.Item1,level=1,stars=3,combatPower=2000-i}).ToArray();
-                var binder=new TeamFormationBinder(new TeamFormation(Ui),new TeamFormationOptions
+                Binder=new TeamFormationBinder(new TeamFormation(Ui),new TeamFormationOptions
                 {
                     Copy=new FormationCopy{defaultSquad="team{0}",duplicateHero="duplicate",saveRetry="save-retry",squadFull="full",renameRules="rules",invalidSquadName="invalid",search="search"},
-                    Rendering=new FormationRendering{ShowTeam=ids=>Slots=(string[])ids.Clone()},
+                    Rendering=new FormationRendering{ShowTeam=ids=>{Shows++;Slots=(string[])ids.Clone();}},
+                    BindFilter=(map,tools,scope,changed)=>new FormationFilter{Compact=()=>{Layouts++;return false;}},
                     CanStart=()=>true,Start=(ids,ct)=>{Starts++;return Task.CompletedTask;},
                     SaveSquad=async(row,ct)=>{Saves++;if(PendingSave!=null)await PendingSave.Task;},
                     AddSquad=ct=>Task.FromResult(squads),
                     SelectSquad=async(number,ct)=>{if(PendingSelection!=null)await PendingSelection.Task;if(FailSelection)throw new IOException("controlled selection failure");Selected=number;}
                 });
-                await binder.OpenAsync(life,heroes,squads);Canvas.ForceUpdateCanvases();
+                await Binder.OpenAsync(life,heroes,squads);Canvas.ForceUpdateCanvases();
             }
             public void Focus(string id)
             {

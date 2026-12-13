@@ -46,36 +46,65 @@ namespace AstralOath.Client.FoundationDemo
             return fade.RunAsync(()=>ShowDungeons(token),token);
         }
 
-        private Task ShowDungeons(CancellationToken ct,DungeonStageDto selected=null)
+        // Instantiate the inactive prefab and start its asset requests while the old page is
+        // still visible. The new page takes ownership only after successful preparation.
+        private async Task OpenDungeonPage<T>(CancellationToken request, bool quick,
+            Func<BindingScope,T,DungeonUiServices,ILocaleService,Task> open, Action<Task<bool>> firstFrame=null)
+            where T : UIBaseView, new()
         {
-            ct.ThrowIfCancellationRequested();
-            return ShowPageWithMail(async scope=>
+            request.ThrowIfCancellationRequested();
+            var preparation = new BindingScope(token);
+            T view = null;
+            DungeonUiServices services = null;
+            ILocaleService copy = null;
+            async Task Prepare(CancellationToken ct)
             {
-                var view=views.CreateAsync<DungeonMenu>(assets,parent,scope);
-                var setup=DungeonServices(scope);
-                await Task.WhenAll(view,setup);
-                var (services,copy)=await setup;
-                Task Prepare(DungeonStageDto stage,CancellationToken request)=>
-                    fade.RunCoveredAsync(()=>ShowDungeonReady(stage,token),request);
-                await new DungeonMenuBinder(await view,copy,services,Prepare,ShowHome).OpenAsync(scope,selected);
+                var page = views.CreateAsync<T>(assets,parent,preparation);
+                var setup = BuildDungeonServices(preparation,typeof(T)==typeof(DungeonReady),firstFrame);
+                await WaitForPageLoadAsync(Task.WhenAll(page,setup),ct);
+                view = await page;
+                (services,copy) = await setup;
+            }
+            Task Present() => ShowPageWithMail(scope =>
+            {
+                scope.Add(preparation.Dispose);
+                preparation = null;
+                return open(scope,view,services,copy);
             },waitForReadyFrame:true);
+            try
+            {
+                if (quick) await fade.RunCoveredAsync(Present,request,Prepare);
+                else
+                {
+                    await Prepare(request);
+                    await Present();
+                }
+            }
+            finally { preparation?.Dispose(); }
         }
 
-        private Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct)
+        private Task ShowDungeons(CancellationToken ct,DungeonStageDto selected=null,bool quick=false)
         {
-            ct.ThrowIfCancellationRequested();
-            return ShowPageWithMail(async scope=>
+            return OpenDungeonPage<DungeonMenu>(ct,quick,(scope,view,services,copy)=>
             {
-                var view=views.CreateAsync<DungeonReady>(assets,parent,scope);
-                Task<bool> firstFrame=null;
-                var setup=BuildDungeonServices(scope,true,task=>firstFrame=task);
-                await Task.WhenAll(view,setup);
-                var (services,copy)=await setup;
+                Task Prepare(DungeonStageDto stage,CancellationToken request)=>ShowDungeonReady(stage,request,quick:true);
+                return new DungeonMenuBinder(view,copy,services,Prepare,ShowHome).OpenAsync(scope,selected);
+            });
+        }
+
+        private Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct,bool quick=false)
+        {
+            Task<bool> firstFrame=null;
+            return OpenDungeonPage<DungeonReady>(ct,quick,async (scope,view,services,copy)=>
+            {
                 // Only the visible preparation page owns a preload. Inspection describes every
                 // wave, while the common formation callback supplies the selected four heroes.
                 var inspect=services.ReadEnemies;
+                var readSquads=services.ReadSquads;
                 var render=services.CreateFormationRendering;
                 DungeonEnemyDto[] enemies=null;
+                DungeonSquadsDto saved=null;
+                services.ReadSquads=async ct=>saved=await readSquads(ct);
                 services.ReadEnemies=async (row,assetsScope)=>enemies=await inspect(row,assetsScope);
                 services.CreateFormationRendering=async (map,heroes,assetsScope)=>
                 {
@@ -89,9 +118,15 @@ namespace AstralOath.Client.FoundationDemo
                         if(dungeonPreparation!=lease)return;
                         dungeonPreparation=null;lease.Dispose();
                     });
-                    if(enemies!=null)lease.WarmDungeon(enemies.Select(e=>e.id));
                     var show=rendering.ShowTeam;
                     var byId=heroes.ToDictionary(h=>h.instanceId,h=>h.templateId,StringComparer.Ordinal);
+                    if(enemies!=null)
+                    {
+                        // Use the same saved squads as the formation. Never load the whole account's banks.
+                        var audioHeroes=saved.squads.SelectMany(row=>row.heroInstanceIds??Array.Empty<string>())
+                            .Where(id=>!string.IsNullOrEmpty(id)&&byId.ContainsKey(id)).Select(id=>byId[id]);
+                        lease.WarmDungeon(enemies.Select(e=>e.id),audioHeroes);
+                    }
                     string[] last=null;
                     rendering.ShowTeam=slots=>
                     {
@@ -103,13 +138,13 @@ namespace AstralOath.Client.FoundationDemo
                     };
                     return rendering;
                 };
-                Task Back()=>fade.RunCoveredAsync(()=>ShowDungeons(token,stage),scope.Token);
-                await new DungeonReadyBinder(await view,copy,services,Back).OpenAsync(scope,stage);
+                Task Back()=>ShowDungeons(scope.Token,stage,quick:true);
+                await new DungeonReadyBinder(view,copy,services,Back).OpenAsync(scope,stage);
                 // Keep the existing curtain until the initial actors have actually drawn.
                 // A failed data request leaves the page's own error and back control usable.
                 if(firstFrame!=null&&!await firstFrame)
                     Debug.LogWarning("Dungeon formation preview incomplete. The page remains available.");
-            },waitForReadyFrame:true);
+            },task=>firstFrame=task);
         }
 
         private Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner,bool preparing=false)

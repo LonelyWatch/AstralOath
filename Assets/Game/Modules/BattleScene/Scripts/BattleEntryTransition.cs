@@ -31,7 +31,7 @@ namespace AstralOath.Client.BattleScene
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = short.MaxValue;
             curtain.GetComponent<Image>().color = Color.black;
-            fade = new WindowFade(curtain.GetComponent<CanvasGroup>(), lifetime.Token);
+            fade = WindowFade.ForCurtain(curtain.GetComponent<CanvasGroup>(), lifetime.Token);
         }
 
         private Task dimming;

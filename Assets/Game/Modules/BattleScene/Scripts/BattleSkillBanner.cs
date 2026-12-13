@@ -24,11 +24,12 @@ namespace AstralOath.Client.BattleScene
         internal BattleSkillBanner(RectTransform topBar, GameText style, IReadOnlyDictionary<string, Sprite> sprites)
             : this(topBar, style, sprites, null) { }
 
-        internal BattleSkillBanner(RectTransform topBar, GameText style, IReadOnlyDictionary<string, Sprite> sprites, Sprite dungeonPlate)
+        internal BattleSkillBanner(RectTransform topBar, GameText style, IReadOnlyDictionary<string, Sprite> sprites, DungeonWaveArt dungeon)
         {
+            var dungeonPlate = dungeon ? dungeon.skillBanner : null;
             // game_eff_skill.csb at 1.5 design units per source pixel. Its two gold rules
             // are already in the sprite, and the dungeon counters stay above the top rule.
-            home = dungeonPlate ? new Vector2(-1.5f, -21f) : new Vector2(12f, -51f);
+            home = dungeonPlate ? new Vector2(-1.5f, -21f) : new Vector2(12f, dungeon ? -96f : -51f);
             root = Rect(topBar, "Skill Use Banner", home, dungeonPlate ? new Vector2(540f, 186f) : new Vector2(360f, 80f));
             var canvas = root.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
@@ -52,8 +53,11 @@ namespace AstralOath.Client.BattleScene
             }
             else
             {
-                waveLabel = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave"))?.gameObject;
-                wavePlate = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave Plate"))?.gameObject;
+                if (!dungeon)
+                {
+                    waveLabel = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave"))?.gameObject;
+                    wavePlate = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave Plate"))?.gameObject;
+                }
                 var plate = Art(root, "Black Gold Plate", sprites.GetValueOrDefault("_box_black_gold"),
                     new Vector2(-65f, 35f), new Vector2(432f, 150f));
                 if (plate.sprite && plate.sprite.border.sqrMagnitude > 0f) plate.type = Image.Type.Sliced;

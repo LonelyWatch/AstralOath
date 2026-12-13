@@ -38,10 +38,25 @@ namespace AstralOath.Client.BattleScene
         internal DungeonWaveHud(BindingMap hud,DungeonWaveArt art)
         {
             var parent=(RectTransform)hud.transform.Find(NodeLabel.Path("Top Bar"));
-            if(!parent||!art.topBackdrop||!art.waveSwords||!art.lootIcon||!art.skillBanner||!art.counterRule||!art.counterFont)
-                throw new InvalidOperationException("Dungeon wave counters require their original HUD artwork and number font.");
-            if(!art.counterInk||!art.mapNow||!art.mapLight||!art.mapStart||!art.mapRoad||!art.mapEnd||!art.mapAhead||!art.mapGoal||!art.mapBattle||!art.mapBoss||!art.mapDot)
-                throw new InvalidOperationException("Dungeon travel requires the minimap tiles, markers and light.");
+            if(!parent||!art||!art.topBackdrop||!art.waveSwords||!art.lootIcon)
+                throw new InvalidOperationException("Dungeon counters require the top bar, backdrop, wave and loot icons.");
+            // Signed pre-minimap scenes contain only the three original counter sprites.
+            // Never mix an archive with current project art or silently accept a partial new set.
+            bool compact=art.topBackdrop.name=="TopBackdrop" && art.waveSwords.name=="WaveSwords" &&
+                !art.skillBanner&&!art.counterRule&&!art.counterFont&&!art.counterInk&&
+                !art.mapNow&&!art.mapLight&&!art.mapStart&&!art.mapRoad&&!art.mapEnd&&
+                !art.mapAhead&&!art.mapGoal&&!art.mapBattle&&!art.mapBoss&&!art.mapDot;
+            if(!compact)
+            {
+                if(!art.skillBanner||!art.counterRule||!art.counterFont||!art.counterInk)
+                    throw new InvalidOperationException("Incomplete dungeon minimap style. Check the banner, rule, number font and material together.");
+                if(!art.mapNow||!art.mapLight||!art.mapStart||!art.mapRoad||!art.mapEnd||!art.mapAhead||!art.mapGoal||!art.mapBattle||!art.mapBoss||!art.mapDot)
+                    throw new InvalidOperationException("Dungeon travel requires the minimap tiles, markers and light.");
+            }
+            // The old label's dynamic language font need not contain a slash. Its own
+            // level digits already include the ratio glyph in the signed atlas.
+            var digits=compact?art.levelFont:art.counterFont;
+            if(!digits||!digits.HasCharacter('/'))throw new InvalidOperationException("The dungeon counter font must contain '/'.");
             this.art=art;
             counter=hud.Require<GameText>("wave");var rect=counter.rectTransform;
             anchorMin=rect.anchorMin;anchorMax=rect.anchorMax;position=rect.anchoredPosition;size=rect.sizeDelta;
@@ -61,25 +76,34 @@ namespace AstralOath.Client.BattleScene
             waveGroup.blocksRaycasts=false;waveGroup.alpha=1f;waveGroup.ignoreParentGroups=false;
             Image Picture(string name,Sprite sprite,Vector2 at,Vector2 bounds)=>Icon(owner,name,sprite,at,bounds);
             background=Picture("CounterBackdrop",art.topBackdrop,new Vector2(168,67.5f),new Vector2(336,255));
-            background.material=art.counterInk;
-            background.type=Image.Type.Filled;background.fillMethod=Image.FillMethod.Vertical;
-            background.fillOrigin=(int)Image.OriginVertical.Bottom;background.fillAmount=40f/170f;
-            background.color=new Color32(0,0,0,215);
-            var rule=new Color(0f,0f,0f,QualitySettings.activeColorSpace==ColorSpace.Linear?1f-Mathf.GammaToLinearSpace(.8f):.2f);
-            Picture("TopRule",art.counterRule,new Vector2(168,-.75f),new Vector2(336,1.5f)).color=rule;
-            Picture("Divider",art.counterRule,new Vector2(168.75f,-30.75f),new Vector2(1.5f,58.5f)).color=rule;
+            if(compact)
+            {
+                background.rectTransform.anchoredPosition=new Vector2(160,-33);
+                background.rectTransform.sizeDelta=new Vector2(380,70);
+            }
+            else
+            {
+                background.material=art.counterInk;
+                background.type=Image.Type.Filled;background.fillMethod=Image.FillMethod.Vertical;
+                background.fillOrigin=(int)Image.OriginVertical.Bottom;background.fillAmount=40f/170f;
+                background.color=new Color32(0,0,0,215);
+                var rule=new Color(0f,0f,0f,QualitySettings.activeColorSpace==ColorSpace.Linear?1f-Mathf.GammaToLinearSpace(.8f):.2f);
+                Picture("TopRule",art.counterRule,new Vector2(168,-.75f),new Vector2(336,1.5f)).color=rule;
+                Picture("Divider",art.counterRule,new Vector2(168.75f,-30.75f),new Vector2(1.5f,58.5f)).color=rule;
+            }
             Picture("WaveSwords",art.waveSwords,new Vector2(226.5f,-30),new Vector2(43.5f,42));
             Picture("LootIcon",art.lootIcon,new Vector2(67.5f,-28.5f),new Vector2(51,52.5f)*.83f);
             var count=Rect(owner,"LootCount",new Vector2(109.815f,CounterPosition.y),new Vector2(60,48)).gameObject.AddComponent<GameText>();
             count.color=Color.white;count.raycastTarget=false;
             // This project awards only the terminal receipt. It has no fabricated intermediate drops.
             count.text="0";
-            rect.anchorMin=rect.anchorMax=Vector2.up;rect.anchoredPosition=CounterPosition;rect.sizeDelta=new Vector2(92,48);
+            rect.anchorMin=rect.anchorMax=Vector2.up;rect.anchoredPosition=CounterPosition;rect.sizeDelta=new Vector2(compact?110:92,48);
             foreach(var label in new[]{count,counter})
             {
-                label.font=art.counterFont;label.fontSharedMaterial=art.counterFont.material;
-                label.fontSize=24f*.85f*1.5f;label.alignment=TextAlignmentOptions.Midline;
+                label.font=digits;label.fontSharedMaterial=digits.material;
+                label.fontSize=compact?25.5f:24f*.85f*1.5f;label.alignment=TextAlignmentOptions.Midline;
             }
+            if(compact)return;
             map=Rect(owner,"TravelMap",new Vector2(168,MapHeight/2),new Vector2(336,MapHeight));
             map.gameObject.SetActive(false);map.gameObject.AddComponent<RectMask2D>();
             track=Rect(map,"MapTrack",MapCenter,Vector2.zero);
@@ -102,6 +126,7 @@ namespace AstralOath.Client.BattleScene
         }
         internal void SetRoute(int index,int count,bool isBoss)
         {
+            if(!map)return;
             if(waveIndex==index && waveCount==count && bossWave==isBoss)return;
             waveIndex=index;waveCount=count;bossWave=isBoss;lastProgress=-1;
             for(int i=0;i<tiles.Length;i++)
@@ -120,6 +145,7 @@ namespace AstralOath.Client.BattleScene
         }
         internal void SetTravel(float progress,bool arrival)
         {
+            if(!map)return;
             bool show=progress>=0 && waveIndex>0;
             if(travelling!=show)
             {

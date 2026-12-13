@@ -39,8 +39,11 @@ namespace AstralOath.Client.Common
             var roster=ui.Require<ScrollRect>("list");
             var visible=Array.Empty<FormationHero>();
             var cards=new List<HeroRosterCard>();
+            var picked=new List<GameObject>();
             var cardArt = new List<BindingScope>();
             var assigned=new List<FormationHero>();
+            string[] displayed=null;
+            int paintedSquad=selected.number;
             var rename=ui.Require<TMP_InputField>("renameInput");
             var feedback=ui.Require<GameText>("feedback");
             var launch=ui.Require<GameButton>("confirm");var addTeamButton=ui.Require<GameButton>("addSquad");
@@ -92,8 +95,10 @@ namespace AstralOath.Client.Common
                 if(Time.frameCount==lastFrame)return;lastFrame=Time.frameCount;
                 for(int i=0;i<4;i++)
                 {
+                    if(displacement[i]==Vector2.zero)continue;
                     float t=Mathf.Clamp01((Time.unscaledTime-moveStarted[i])/.36f);
                     seats[i].anchoredPosition=origin[i]+displacement[i]*(1-Mathf.SmoothStep(0,1,t));
+                    if(t>=1)displacement[i]=Vector2.zero;
                 }
             }
             void PlayPosition(int slot,bool selectedSlot)=>options.Rendering?.PlayPosition?.Invoke(slot,selectedSlot);
@@ -131,25 +136,60 @@ namespace AstralOath.Client.Common
                 {feedback.text=HasDuplicates()?copy.duplicateHero:copy.saveRetry; return false;}
             }
             bool CanAddSquad()=>!adding&&options.AddSquad!=null&&(maximumSquads<=0||squads.Count<maximumSquads);
+            void PaintSquad(int number)
+            {
+                var row=rows[number];
+                bool active=number==selected.number;
+                row.Require<Image>("selection").enabled=active;
+                var label=row.Require<GameText>("name");
+                label.text=Title(squads[number]);
+                label.color=active?Color.white:new Color32(184,198,207,255);
+            }
+            void RefreshRosterAction()
+            {
+                bool available=focused>=0 && focused<visible.Length;
+                toggle.interactable=available&&!adding;
+                toggleArt.enabled=available;
+                if(!available)return;
+                bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[focused].instanceId)>=0;
+                toggleArt.sprite=ui.Require<Image>(inTeam?"removeIcon":"addIcon").sprite;
+            }
             void Apply()
             {
                 addTeamButton.interactable=CanAddSquad();
-                options.Rendering?.ShowTeam?.Invoke(selected.heroInstanceIds);
-                for(int i=0;i<4;i++)ui.Require<GameObject>("health"+i).SetActive(options.ShowHealthBars&&!string.IsNullOrEmpty(selected.heroInstanceIds[i]));
-                ui.Require<GameText>("teamSize").text=selected.heroInstanceIds.Where(id=>!string.IsNullOrEmpty(id)&&owned.ContainsKey(id)).Sum(id=>(long)owned[id].combatPower).ToString("N0");
+                var slots=selected.heroInstanceIds;
+                // Selection, save completion and retry all refresh the controls. Only a changed
+                // ordered lineup needs another preview. Keep a copy because edits mutate slots.
+                if(displayed==null || !displayed.SequenceEqual(slots))
+                {
+                    options.Rendering?.ShowTeam?.Invoke(slots);
+                    long power=0;
+                    for(int i=0;i<4;i++)
+                    {
+                        bool occupied=!string.IsNullOrEmpty(slots[i]);
+                        if(occupied&&owned.TryGetValue(slots[i],out var hero))power+=hero.combatPower;
+                        if(displayed==null||displayed[i]!=slots[i])
+                            ui.Require<GameObject>("health"+i).SetActive(options.ShowHealthBars&&occupied);
+                    }
+                    ui.Require<GameText>("teamSize").text=power.ToString("N0");
+                    displayed??=new string[4];Array.Copy(slots,displayed,4);
+                    // The roster already knows its focus, row order and portrait leases. Switching
+                    // squads only changes which of its existing cards are marked.
+                    for(int i=0;i<assigned.Count;i++)
+                    {
+                        if(assigned[i]==null)continue;
+                        bool member=Array.IndexOf(slots,assigned[i].instanceId)>=0;
+                        if(picked[i].activeSelf!=member)picked[i].SetActive(member);
+                    }
+                }
                 bool duplicates=HasDuplicates();
                 string duplicateMessage=copy.duplicateHero;
                 if(duplicates)feedback.text=duplicateMessage;
                 else if(feedback.text==duplicateMessage)feedback.text="";
                 launch.interactable=!adding && !writes.IsWriting && !duplicates && !HasMissingHero() && selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)) && (options.CanStart?.Invoke()??true);
-                UpdateCards();
-                foreach(var entry in rows)
-                {
-                    entry.Value.Require<Image>("selection").enabled=entry.Key==selected.number;
-                    var label=entry.Value.Require<GameText>("name");
-                    label.text=Title(squads[entry.Key]);
-                    label.color=entry.Key==selected.number?Color.white:new Color32(184,198,207,255);
-                }
+                RefreshRosterAction();
+                if(paintedSquad!=selected.number)PaintSquad(paintedSquad);
+                PaintSquad(selected.number);paintedSquad=selected.number;
             }
             void StageChanges()
             {
@@ -193,7 +233,9 @@ namespace AstralOath.Client.Common
                 {
                     writes.Select(number);
                     if(!await Save()){writes.CancelSelect(number);return;}
-                    selected=squads[number];renameDialog.SetActive(false);RestoreRename();ClearSelection(true);BringSquadIntoView();
+                    selected=squads[number];
+                    if(renameDialog.activeSelf){renameDialog.SetActive(false);RestoreRename();}
+                    ClearSelection(true);BringSquadIntoView();
                 }
                 finally
                 {
@@ -216,6 +258,8 @@ namespace AstralOath.Client.Common
                     choose.Bind(scope,_=>PickSquad(n));
                     rows.Add(n,row);
                 }
+                foreach(int number in rows.Keys)PaintSquad(number);
+                paintedSquad=selected.number;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
             }
             void PositionPen()
@@ -233,7 +277,7 @@ namespace AstralOath.Client.Common
             }
             void BringSquadIntoView()
             {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
+                // Rows are measured when the pool grows. An ordinary selection only scrolls it.
                 var row=(RectTransform)rows[selected.number].transform;
                 var point=list.viewport.InverseTransformPoint(row.TransformPoint(row.rect.center));
                 var bounds=list.viewport.rect;
@@ -241,8 +285,8 @@ namespace AstralOath.Client.Common
                 float correction=point.y<bounds.yMin+half?bounds.yMin+half-point.y:
                     point.y>bounds.yMax-half?bounds.yMax-half-point.y:0;
                 var offset=list.content.anchoredPosition;
-                list.content.anchoredPosition=new Vector2(offset.x,Mathf.Clamp(offset.y+correction,0f,
-                    Mathf.Max(0,list.content.rect.height-bounds.height)));
+                float y=Mathf.Clamp(offset.y+correction,0f,Mathf.Max(0,list.content.rect.height-bounds.height));
+                if(!Mathf.Approximately(offset.y,y))list.content.anchoredPosition=new Vector2(offset.x,y);
                 PositionPen();
             }
             void ToggleHero()
@@ -414,6 +458,7 @@ namespace AstralOath.Client.Common
                     var row=Clone(ui.Require<GameObject>("row"),roster.content,scope);
                     int poolIndex=cards.Count;row.name="RosterCard"+poolIndex;
                     var card=new HeroRosterCard(row);cards.Add(card);assigned.Add(null);
+                    picked.Add(row.Require<Image>("pickedIcon").gameObject);
                     cardArt.Add(null);
                     void Click()
                     {
@@ -451,15 +496,12 @@ namespace AstralOath.Client.Common
                 }
                 FocusedRosterScroll.RaiseNearest(count,nearest-start,i=>cards[i].Rect.SetAsLastSibling());
                 focused=nearest;
-                toggle.interactable=count>0 && !adding;
-                toggleArt.enabled=count>0;
+                RefreshRosterAction();
                 if(count==0)return;
                 var active=cards[nearest-start].Rect;
                 Vector3 edge=active.TransformPoint(new Vector3(active.rect.xMin+active.rect.width*.095f,active.rect.center.y));
                 var local=actionRect.parent.InverseTransformPoint(edge);
                 actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);
-                bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[nearest].instanceId)>=0;
-                toggleArt.sprite=ui.Require<Image>(inTeam?"removeIcon":"addIcon").sprite;
             }
             void Filter(string term)
             {

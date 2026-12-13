@@ -11,6 +11,7 @@ namespace AstralOath.Client.Common
         private readonly CanvasGroup surface;
         private readonly CancellationToken lifetime;
         private readonly Action<float> opacityChanged;
+        private bool curtain;
         private int revision;
 
         public WindowFade(CanvasGroup surface, CancellationToken lifetime, Action<float> opacityChanged = null)
@@ -22,6 +23,16 @@ namespace AstralOath.Client.Common
             surface.alpha = 0f;
             surface.interactable = true;
         }
+
+        // Only full-screen curtains need a visible ramp even after a blocking frame.
+        // A normal panel or a time-coded effect must stay on its original clock.
+        public static WindowFade ForCurtain(CanvasGroup surface, CancellationToken lifetime)
+            => new WindowFade(surface, lifetime) { curtain = true };
+
+        // A long upload can also happen halfway through a ramp. Limit the change on
+        // every frame, then catch up to elapsed time without restarting the animation.
+        public static float CurtainProgress(float previous, float elapsedFraction)
+            => Mathf.Clamp(elapsedFraction, previous, Mathf.Min(1f, previous + 1f / 3f));
 
         public Task<bool> EnterAsync(float seconds = .18f)
             => EnterAsync(seconds,null);
@@ -54,10 +65,13 @@ namespace AstralOath.Client.Common
         {
             float from = surface.alpha;
             double start = startRealtime ?? Time.unscaledTimeAsDouble;
+            bool smoothCurtain = curtain && !startRealtime.HasValue && seconds > 0f && from != target;
+            float t = 0f;
             while (surface && mine == revision && !lifetime.IsCancellationRequested)
             {
                 double now = startRealtime.HasValue ? Time.realtimeSinceStartupAsDouble : Time.unscaledTimeAsDouble;
-                float t = Mathf.Clamp01((float)((now - start) / seconds));
+                float elapsed = (float)((now - start) / seconds);
+                t = smoothCurtain ? CurtainProgress(t, elapsed) : Mathf.Clamp01(elapsed);
                 float progress=opacityCurve==null?Mathf.SmoothStep(0f,1f,t):opacityCurve.Evaluate(t);
                 surface.alpha = Mathf.Lerp(from,target,progress);
                 opacityChanged?.Invoke(surface.alpha);

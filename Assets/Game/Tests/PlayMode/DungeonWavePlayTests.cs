@@ -90,6 +90,11 @@ namespace AstralOath.Client.Tests
             var changed=new[]{"c1001","c2007","c2011","c2049"};
             Assert.That(Matches(scene,catalog,banks,impact,changed),Is.False,"Same bank coverage is not equal hero identity.");
             Assert.That(Start(ids),Is.SameAs(first));
+            // Empty squads cannot launch. Browsing one must not unload and reopen the same banks.
+            yield return Done(Start(Array.Empty<string>()));
+            Assert.That(audio.IsAvailable,Is.True,"Browsing an empty squad tore down the native service.");
+            Assert.That(Matches(scene,catalog,banks,impact,Array.Empty<string>()),Is.False);
+            Assert.That(Start(ids.Reverse().ToArray()),Is.SameAs(first));
             var swapped=Start(changed);
             Assert.That(audio.IsAvailable,Is.False,"Replacing a warmed roster must release its native service.");
             var newest=Start(ids);
@@ -101,6 +106,23 @@ namespace AstralOath.Client.Tests
             Assert.That(replacement,Is.Not.Null.And.Not.SameAs(voice));
             Assert.That(Call(warm,"Take",scene,catalog,banks,impact,changed),Is.Null);
             Assert.That(Field(replacement,"service"),Is.Null,"Never hand off a stale roster at battle start.");
+            Assert.That(host.GetType().GetMethod("WarmSquadAudioAsync",Members),Is.Not.Null,
+                "Cycling saved dungeon squads should not re-open the same native banks.");
+            var saved=ids.Concat(changed).Distinct().ToArray();
+            Task Browse(string[] team)=>(Task)Call(host,"WarmSquadAudioAsync",team,saved,owner.Token);
+            var shared=Browse(ids);
+            Assert.That(Browse(changed),Is.SameAs(shared),"Retarget an in-flight preparation.");
+            yield return Done(shared);
+            var prepared=Field(warm,"voice");
+            Assert.That(prepared,Is.Not.Null);
+            Assert.That(Matches(scene,catalog,banks,impact,ids),Is.False);
+            Assert.That(Matches(scene,catalog,banks,impact,changed),Is.True);
+            Assert.That(Browse(ids.Take(3).ToArray()),Is.SameAs(shared));
+            Assert.That(Browse(ids),Is.SameAs(shared));
+            Assert.That(Field(warm,"voice"),Is.SameAs(prepared));
+            Assert.That(Call(warm,"Take",scene,catalog,banks,impact,changed),Is.Null,
+                "A cached bank set must never allow a stale squad to enter battle.");
+            Assert.That(Field(prepared,"service"),Is.Null);
             var badCatalog=new TextAsset("{}");
             try
             {
@@ -135,6 +157,16 @@ namespace AstralOath.Client.Tests
             var priorAlpha=gate?gate.alpha:1f;
             bool priorIgnore=gate&&gate.ignoreParentGroups,priorBlocks=!gate||gate.blocksRaycasts;
             var type=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveHud",true);
+            var incomplete=Object.Instantiate(art);
+            try
+            {
+                incomplete.mapLight=null;
+                var error=Assert.Throws<TargetInvocationException>(()=>
+                    Activator.CreateInstance(type,Members,null,new object[]{hud,incomplete},null));
+                Assert.That(error.InnerException,Is.TypeOf<InvalidOperationException>());
+                Assert.That(counter.rectTransform.anchoredPosition,Is.EqualTo(initial));
+            }
+            finally { Object.Destroy(incomplete); }
             const int limit=BattleWaveDefinition.MaximumWaves;
             for(int binding=0;binding<3;binding++)
             {
