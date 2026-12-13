@@ -60,7 +60,7 @@ def rendered(probe, source, temp, direction, native_name, event_id, output_frame
     subprocess.run(__name_paths.process_args([str(probe[0]), str(probe[1]), str(TOOLS.parent), str(source / "sound"),
                     "--record-ui-event", str(target), "event:/" + native_name.replace("\\", "/"),
                     "{" + event_id + "}", str(max(3000, output_frames // 48 + 500))], reads=(1,), writes=()), check=True, env=environment)
-    with wave.open(__name_paths.read_path(str(target)), "rb") as raw:
+    with wave.open(str(__name_paths.read_path(target)), "rb") as raw:
         if (raw.getnchannels(), raw.getsampwidth(), raw.getframerate()) != (2, 2, 48_000):
             raise ValueError("Unexpected PCM format from original PvP event: " + direction)
         raw.setpos(MIXER_PADDING)

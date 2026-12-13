@@ -35,6 +35,9 @@ namespace AstralOath.Client.BattleScene
         }
 
         private Task dimming;
+        // This overlay can live in the home scene. It must render through both
+        // sides of the handoff, including the reveal over the battle cameras.
+        internal Canvas Curtain => curtain ? curtain.GetComponent<Canvas>() : null;
         // The formation stays visible while the start request is outstanding.
         internal Task DimAsync() => dimming ??= DimFormationAsync(lifetime.Token);
 

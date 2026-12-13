@@ -190,14 +190,27 @@ namespace AstralOath.Client.Tests
                 var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveHud", true);
                 var counter = hud.Require<GameText>("wave");
                 var font = counter.font;
+                var material = counter.fontSharedMaterial;
+                var color = counter.color;
                 using (var view = (IDisposable)Activator.CreateInstance(type, flags, null, new object[] { hud, art }, null))
                 {
                     type.GetMethod("SetRoute", flags).Invoke(view, new object[] { 2, 2, true });
                     foreach (float at in new[] { 0f, .5f, -1f })
                         type.GetMethod("SetTravel", flags).Invoke(view, new object[] { at, false });
-                    Assert.That(counter.font && counter.font.HasCharacter('/'), Is.True);
+                    var loot = hud.transform.Find(NodeLabel.Path("Top Bar")).Find("DungeonWaveHud/LootCount").GetComponent<GameText>();
+                    var digits = art.counterFont ? art.counterFont : hud.Require<GameText>("activeHp").font;
+                    foreach (var label in new[] { counter, loot })
+                    {
+                        Assert.That(label.font, Is.Not.SameAs(art.levelFont), "Level digits bake orange into the atlas.");
+                        Assert.That(label.font, Is.SameAs(digits));
+                        Assert.That(label.fontSharedMaterial, Is.SameAs(digits.material));
+                        Assert.That(label.color, Is.EqualTo(Color.white));
+                        foreach (char glyph in "0123456789/") Assert.That(label.font.HasCharacter(glyph), Is.True, glyph.ToString());
+                    }
                 }
                 Assert.That(counter.font, Is.SameAs(font));
+                Assert.That(counter.fontSharedMaterial, Is.SameAs(material));
+                Assert.That(counter.color, Is.EqualTo(color));
             }
             finally { await BattleOnlineLaunch.ShutdownAsync(); }
         }

@@ -538,7 +538,7 @@ MOVE32、CAM32、CFX32 在同一有界源上下文使用共同起点解释路径
 
 首领技能按原可见排布先显示被动，再显示主动技能；长按仍按真实技能槽查询同一怪物详情。充能格使用原 `_game_hud_bar_charge_*` 图片，数值读取冻结技能冷却配置和当前权威 cooldown，不伪造参考录像初入场的 1/3 充能。原版初始充能的运行规则尚未由源表确认，不能据这个 UI 假定本项目已经恢复该机制。新 UI 小图独占 `Res/DungeonWaves/Hud`，由同用途 V2 图集收集；骨骼页和整幅背景继续各司其用。
 
-`DungeonWaveTransition` 只播放一份原完整 Boss 时间线，其中 Warning→Boss 的边界由正式作者从原 attachment 时间提取到 WaveArt；声音按该边界各播放一次，不在完整时间线之前再追加 standalone Warning。CLEAR 使用独立原 start/loop，其上半屏位置与缩放集中在 WaveArt，最终仍以同相位完整原生图核对。
+`DungeonWaveTransition` 只播放一份原完整 Boss 时间线，其中 Warning→Boss 的边界由正式作者从原 attachment 时间提取到 WaveArt；完整首领声音在时间线开始时播放一次，不在完整时间线之前再追加 standalone Warning。CLEAR 使用独立原 start/loop，其上半屏位置与缩放集中在 WaveArt，最终仍以同相位完整原生图核对。
 
 普通副本入场使用`BattleEntryTransition`短黑幕，竞技场继续使用其原门演出。资源与场景就绪后，`DungeonWaveTransition`依次播放待机、原地跑步、原`uieff_encounter_banner`，完成后开放操作；敌人用renderer隐藏保留已预热骨骼。阶段时长是原片可见2倍状态下的项目校准，集中在`DungeonWaveArt`，不伪称原引擎常量，也不添加固定加载等待。分层舞台随跑步位移；当前六幅替代单图的runDistance为0，不能称已还原滚动。
 
@@ -581,3 +581,7 @@ HUD窄作者`InstallSoulFrame`、`InstallDungeonIntro`、`InstallHudDetails`只�
 DungeonWaveHud 在改变共享控件前校验资源。新版需要完整的小地图、材质、计数器字库和技能底图。旧签名场景以原始 TopBackdrop、WaveSwords 和完整缺省的新版引用识别，只使用同场景的计数资源与带斜杠的等级数字，技能条避开计数器。残缺的新版组合继续拒绝，历史场景不混入当前工程资产。
 
 副本准备时 Preparation.WarmDungeon 接收敌人与已保存队伍的英雄模板。当前页面只持有一个 DungeonWarmup，按已保存队伍和当前编辑阵容的并集初始化语音库与日语事件别名。切换至覆盖范围内的非空阵容只更新精确名单，空队不触发重新初始化。加入未覆盖英雄时按当前名单与保存快照重建。实际 Join 和 Take 仍校验场景、目录、音频资产及最终阵容，退出准备页释放未交接的服务。副本入场使用整屏渐变，沿用原有分段时间。
+
+### 副本相机、召唤与行动者
+
+进场时保留遮罩及大厅相机，战斗相机就绪后在同一段同步操作交接显示。波次资源预热从两波出场者沿一般和隐藏技能中的召唤关系递归补全，重复的模型只准备一次。怪物在其主行动开始时接管左下状态面板，普通攻击镜头不遮掉立绘。紧凑波次栏使用白色数字和斜线。副本阵亡事件在同一帧合并播放一次 UnitDeath 音效，场景卸载时随波次音源释放。

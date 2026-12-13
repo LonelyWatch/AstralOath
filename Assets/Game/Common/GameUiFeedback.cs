@@ -14,7 +14,7 @@ namespace AstralOath.Client.Common
             Normal, Confirm, Cancel, Back, Silent, Blocked, RosterScroll,
             PageBack, InventoryOpen, QuickMenuOpen, QuickMenuClose,
             EquipWeapon, EquipHelmet, EquipArmor, EquipNecklace, EquipRing, EquipBoots, EquipArtifact, EquipRemove, ItemLock,
-            HeroPageOpen
+            HeroPageOpen, TeamAdd, TeamSwitch, DungeonStart
         }
 
         [System.Serializable]

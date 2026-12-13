@@ -435,7 +435,7 @@ namespace AstralOath.Client.BattleScene
                 gate = curtain?.Gate ?? new BattleEntryTransition(transition, mode == OnlineBattleMode.Dungeon || replay?.IsDungeon == true, cancellationToken);
                 await gate.CloseAsync(cancellationToken);
                 double closed = Time.realtimeSinceStartupAsDouble;
-                SuspendHome();
+                SuspendHome(gate);
                 while (!activePreparation.IsSceneReady || !opening.IsCompleted)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -464,6 +464,9 @@ namespace AstralOath.Client.BattleScene
                 }
                 await roster;
                 double rosterReady = Time.realtimeSinceStartupAsDouble;
+                // No asynchronous work between the last home frame and activation.
+                // An overlay by itself does not supply a camera for Display 1.
+                if (gate.Curtain) SuspendHomeCameras();
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
                 staged.Host.SetDungeonUi(dungeonUi);
@@ -596,16 +599,23 @@ namespace AstralOath.Client.BattleScene
                 if (item) item.enabled = true;
         }
 
-        private static void SuspendHome()
+        private static void SuspendHome(BattleEntryTransition gate)
         {
             if (!home.IsValid() || !home.isLoaded) return;
+            var curtain = gate.Curtain;
             foreach (var root in home.GetRootGameObjects())
             {
-                Suspend(root.GetComponentsInChildren<Canvas>());
-                Suspend(root.GetComponentsInChildren<Camera>());
+                Suspend(root.GetComponentsInChildren<Canvas>().Where(canvas => canvas != curtain));
+                if (!curtain) Suspend(root.GetComponentsInChildren<Camera>());
                 Suspend(root.GetComponentsInChildren<EventSystem>());
                 Suspend(root.GetComponentsInChildren<AudioListener>());
             }
+        }
+
+        private static void SuspendHomeCameras()
+        {
+            if (!home.IsValid() || !home.isLoaded) return;
+            foreach (var root in home.GetRootGameObjects()) Suspend(root.GetComponentsInChildren<Camera>());
         }
 
         private static void Suspend(IEnumerable<Behaviour> components)

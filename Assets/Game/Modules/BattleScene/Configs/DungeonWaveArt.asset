@@ -853,6 +853,7 @@ MonoBehaviour:
   bossEncounter: {fileID: 8300000, guid: 10d81071473f5555b3c4b940bcc388a2, type: 3}
   stageClear: {fileID: 8300000, guid: 870831e61bef5abcbc1dacc33b8c27f4, type: 3}
   entryEncounterSound: {fileID: 8300000, guid: 44f93730c9e757f39eb8dc03f9496946, type: 3}
+  unitDeath: {fileID: 8300000, guid: e4b1ad884ebc55098374c4127910be55, type: 3}
   warningAnimation: uieff_warning_mark
   bossAnimation: animation
   bossRevealSeconds: 1.3333

@@ -1,8 +1,10 @@
-"""Export a deterministic dungeon_config INSERT to an explicitly chosen artifact."""
+"""Export a deterministic dungeon_config seed or upgrade to an explicitly chosen artifact."""
 import argparse
+import copy
 import hashlib
 import json
 import os
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -43,6 +45,48 @@ def render_wave_upgrade(catalog,enemies,monsters=None):
         "ALTER TABLE dungeon_config MODIFY COLUMN monsters JSON NOT NULL;\n")
 
 
+def validate_balance_scope(catalog, enemies, monsters):
+    """056 is the immutable schema-two baseline for this numeric migration only."""
+    baseline = ROOT / "Server/Host/Foundation/Migrations/056DungeonWaves.sql"
+    values = re.findall(r"CONVERT\(0x([0-9A-F]+) USING utf8mb4\)", baseline.read_text(encoding="ascii"))
+    economy, previous, registry = (json.loads(bytes.fromhex(value).decode("utf-8")) for value in values)
+    if catalog != economy or monsters != registry:
+        raise ValueError("A balance upgrade cannot change the dungeon economy or monster catalog.")
+    balance = enemies["provenance"].get("balance")
+    if not isinstance(balance, str) or not balance.strip():
+        raise ValueError("The balance upgrade needs a nonempty provenance.balance.")
+    original = {row["id"]: row for row in previous["templates"]}
+    if not original.keys() <= {row["id"] for row in enemies["templates"]}:
+        raise ValueError("The balance upgrade cannot remove an original tier template.")
+
+    # A category can split off its own budget for the same level and rank.
+    # Map only those copies back before comparing all wave, unit and identity data.
+    candidate = copy.deepcopy(enemies)
+    for row in candidate["templates"]:
+        source = original.get(re.sub(r"_[2-7]$", "", row["id"]))
+        if not source or row["level"] != source["level"] or row["rank"] != source["rank"]:
+            raise ValueError("Unknown or mismatched tier template: " + row["id"])
+    candidate["templates"] = previous["templates"]
+    candidate["provenance"]["balance"] = previous["provenance"]["balance"]
+    for formation in candidate["formations"]:
+        for wave in formation["waves"]:
+            for unit in wave["units"]:
+                unit["templateRef"] = re.sub(r"_[2-7]$", "", unit["templateRef"])
+    if candidate != previous:
+        raise ValueError("A balance upgrade cannot change waves, enemies or template tiers.")
+
+
+def render_balance_upgrade(catalog, enemies, monsters=None):
+    monsters = source_monsters(enemies) if monsters is None else monsters
+    encoded = encoded_documents(catalog, enemies, monsters)[1]
+    validate_balance_scope(catalog, enemies, monsters)
+    # DatabaseMigrator records its checksum after applying SQL. A retry in
+    # between must not increment the revision a second time.
+    return ("UPDATE dungeon_config JOIN (SELECT " + encoded + " AS next_enemies) AS patch ON TRUE\n"
+            "SET enemies=patch.next_enemies,revision=revision+1\n"
+            "WHERE realm_id='undying-memory' AND NOT (enemies <=> patch.next_enemies);\n")
+
+
 def checked_output(path):
     """Only repository artifacts, or an explicit absolute D-drive output on Windows."""
     path = Path(path)
@@ -70,7 +114,9 @@ def checked_output(path):
     return resolved
 
 
-def write_seed(output,*,wave_upgrade=False):
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False):
+    if wave_upgrade and balance_upgrade:
+        raise ValueError("Choose either a schema upgrade or a balance upgrade.")
     output = checked_output(output)
     documents, pins = [], []
     for source in [CATALOG, CATALOG.with_name("Enemies.json")]:
@@ -83,7 +129,8 @@ def write_seed(output,*,wave_upgrade=False):
     monster_path=(ROOT/'Config'/documents[1]['monsterCatalog']).resolve()
     if not str(monster_path).isascii() or not monster_path.is_relative_to((ROOT/'Config').resolve()):raise ValueError('Unsafe monster source path')
     monster_raw=monster_path.read_bytes();monsters=json.loads(monster_raw.decode('utf-8-sig'));monster_hash=hashlib.sha256(monster_raw).hexdigest()
-    sql = "-- Catalog SHA256 " + pins[0] + "\n-- Enemies SHA256 " + pins[1] + "\n-- Monsters SHA256 "+monster_hash+"\n" + (render_wave_upgrade if wave_upgrade else render_seed)(*documents,monsters)
+    render = render_balance_upgrade if balance_upgrade else render_wave_upgrade if wave_upgrade else render_seed
+    sql = "-- Catalog SHA256 " + pins[0] + "\n-- Enemies SHA256 " + pins[1] + "\n-- Monsters SHA256 "+monster_hash+"\n" + render(*documents,monsters)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name("SeedTmp" + uuid.uuid4().hex[:12] + ".sql")
     created = False
@@ -98,16 +145,19 @@ def write_seed(output,*,wave_upgrade=False):
         if created:
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
-            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
+            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,
+            "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Explicit ASCII .artifacts or absolute D-drive output; never a product migration")
-    parser.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
+    mode.add_argument('--balance-upgrade',action='store_true',help='Export only the reviewed enemy balance changes since 056 for undying-memory.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output,wave_upgrade=args.wave_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

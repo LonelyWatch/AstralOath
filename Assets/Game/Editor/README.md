@@ -15,3 +15,7 @@ DungeonWaveAuthor.InstallRunArrow 从现有副本波次目录读取箭头骨骼�
 ## 配队和战斗左上角的局部生成
 
 `DungeonUiAuthor.InstallReadyLight` 根据副本来源清单只导入队伍暗底，应用准备页背景材质并保存准备页。`ArenaUiBuilder.GenerateDinmedNumbers` 在既有数字字库中补齐波次斜杠。运行波次素材导入后，`DungeonWaveAuthor.InstallCounters` 更新技能横幅、计数和路线引用。完整生成也调用同一配置逻辑。
+
+### 原声绑定入口
+
+ArenaUiBuilder.InstallFormationSounds 将通用配队与开战音频绑定至 GameHome。DungeonWaveAuthor.InstallDeathSound 将副本阵亡音绑定至 DungeonWaveArt。运行前先用 Tools/Common、Tools/BattleScene 的导入工具核验音频，运行后核对已有资产的 GUID 与其他字段。

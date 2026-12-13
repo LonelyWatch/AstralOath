@@ -19,6 +19,10 @@ namespace AstralOath.Client.Arena
         private static readonly Color GuideRailLinear = GuideRailColor.linear;
         private static readonly HashSet<int> ActiveStages = new HashSet<int>();
         private RawImage output;
+        // A cold replacement can measure its destination, but does not own its
+        // RawImage until ResumeFormation. Even Clear/Dispose must leave it alone.
+        private RawImage measurement;
+        private RawImage Surface => output ? output : measurement;
         private readonly bool miniature;
         private readonly bool watching;
         private readonly Vector2? nativeEffectSize;
@@ -61,6 +65,11 @@ namespace AstralOath.Client.Arena
         private const float FeedbackRise = .08f;
         private const float FeedbackHeight = 20f;
 
+        private ArenaDraftPortrait() { miniature = true; }
+
+        internal static ArenaDraftPortrait PrepareFormation(RawImage slot) =>
+            new ArenaDraftPortrait { measurement = slot };
+
         internal ArenaDraftPortrait(RawImage output, bool miniature)
             : this(output, miniature, null) { }
 
@@ -101,7 +110,7 @@ namespace AstralOath.Client.Arena
 
         internal bool Show(SkeletonPlayerSource source, string skin = null, string animation = null)
         {
-            if (disposed || !output) return false;
+            if (disposed || !Surface) return false;
             if (source == null) { Clear(); return false; }
             bool same = !oneShot && ReferenceEquals(this.source, source) && this.skin == skin && this.animation == animation;
             if (same && player != null) return true;
@@ -112,7 +121,7 @@ namespace AstralOath.Client.Arena
             this.source = source;
             this.skin = skin;
             this.animation = animation;
-            if (!output.gameObject.activeInHierarchy)
+            if (!Surface.gameObject.activeInHierarchy)
             {
                 ReleaseStage();
                 return true;
@@ -144,15 +153,15 @@ namespace AstralOath.Client.Arena
         internal bool IsVisible => output && output.enabled;
 
         // Publishing a RawImage texture alone does not guarantee that its preview
-        // camera has ever drawn the idle pose. Flush only the initial covered team.
+        // camera has ever drawn the idle pose. Flush before revealing a cold team.
         internal bool DrawFormationFrame()
         {
-            if (!miniature || !output || !output.isActiveAndEnabled || !camera ||
+            if (!miniature || !Surface || !Surface.gameObject.activeInHierarchy || (output && !output.enabled) || !camera ||
                 player == null || !renderRequested) return false;
             try
             {
                 FrameOutput();
-                if (!camera.isActiveAndEnabled || !target || output.texture != target ||
+                if (!camera.isActiveAndEnabled || !target || (output && output.texture != target) ||
                     camera.targetTexture != target) return false;
                 camera.Render();
                 return target && target.IsCreated();
@@ -170,13 +179,17 @@ namespace AstralOath.Client.Arena
 
         internal bool ParkFormation()
         {
-            if (!miniature || !IsVisible || !target || !stage || !camera || player == null) return false;
+            if (!miniature || (!measurement && !IsVisible) || !target || !stage || !camera || player == null) return false;
             ResetFeedback();
             camera.enabled = false;
             stage.SetActive(false);
-            output.enabled = false;
-            output.texture = null;
-            output.material = originalMaterial;
+            if (output)
+            {
+                output.enabled = false;
+                output.texture = null;
+                output.material = originalMaterial;
+            }
+            measurement = null;
             output = null;
             originalMaterial = null;
             return true;
@@ -389,8 +402,11 @@ namespace AstralOath.Client.Arena
                 }
                 framingBounds = mesh.bounds;
                 FrameOutput();
-                output.material = material;
-                output.enabled = true;
+                if (output)
+                {
+                    output.material = material;
+                    output.enabled = true;
+                }
                 return true;
             }
             catch (Exception error)
@@ -491,7 +507,7 @@ namespace AstralOath.Client.Arena
             stageIndex = 0;
             while (!ActiveStages.Add(stageIndex)) stageIndex++;
             stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Arena draft preview")) { layer = PreviewLayer, hideFlags = HideFlags.HideAndDontSave };
-            var uiScene=output.gameObject.scene;
+            var uiScene=Surface.gameObject.scene;
             if(!uiScene.IsValid()||!uiScene.isLoaded)throw new InvalidOperationException("A preview stage requires its live UI scene.");
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(stage,uiScene);
             // Distinct camera frustums also isolate simultaneous preview slots on this layer.
@@ -522,7 +538,7 @@ namespace AstralOath.Client.Arena
 
         private void FrameOutput()
         {
-            var rect = output.rectTransform.rect;
+            var rect = Surface.rectTransform.rect;
             float aspect = Mathf.Clamp(rect.width / Mathf.Max(rect.height, 1), .1f, 10f);
             camera.aspect = aspect;
             if (nativeEffectSize.HasValue)
@@ -548,7 +564,7 @@ namespace AstralOath.Client.Arena
                 // render area preserves the existing framing allowance for large weapons.
                 const float addedScale = .5f;
                 const float floorY = 50f / 240f;
-                var surface = output.rectTransform;
+                var surface = Surface.rectTransform;
                 surface.anchorMin = new Vector2(-addedScale * .5f, -addedScale * floorY);
                 surface.anchorMax = new Vector2(1f + addedScale * .5f, 1f + addedScale * (1f - floorY));
                 surface.offsetMin = surface.offsetMax = Vector2.zero;
@@ -577,10 +593,10 @@ namespace AstralOath.Client.Arena
 
         private void FitRenderTarget()
         {
-            var canvas = output.canvas;
+            var canvas = Surface.canvas;
             if (canvas) canvas = canvas.rootCanvas;
             var uiCamera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            var surface = output.rectTransform;
+            var surface = Surface.rectTransform;
             var rect = surface.rect;
             Vector2 Project(float x, float y) =>
                 RectTransformUtility.WorldToScreenPoint(uiCamera, surface.TransformPoint(new Vector3(x, y)));
@@ -607,7 +623,7 @@ namespace AstralOath.Client.Arena
                 wrapMode = TextureWrapMode.Clamp
             };
             camera.targetTexture = target;
-            output.texture = target;
+            if (output) output.texture = target;
             camera.enabled = true;
         }
 

@@ -125,6 +125,7 @@ namespace AstralOath.Client.Tests
             internal readonly FormationHero[] Heroes;
             internal readonly RawImage[] Outputs;
             internal readonly Image[] Faces;
+            internal readonly GameObject[] Tags;
             internal Task<bool> Opening=Task.FromResult(true);
             internal int Publications;
             readonly FormationRendering rendering;
@@ -146,6 +147,7 @@ namespace AstralOath.Client.Tests
                 var map=instance.GetComponent<BindingMap>();
                 Outputs=Enumerable.Range(0,4).Select(i=>map.Require<RawImage>("allyModel"+i)).ToArray();
                 Faces=Enumerable.Range(0,4).Select(i=>map.Require<Image>("allyFace"+i)).ToArray();
+                Tags=Enumerable.Range(0,4).Select(i=>map.Require<GameObject>("allyTag"+i)).ToArray();
                 Canvas.ForceUpdateCanvases();
                 rendering=covered
                     ? FormationPresenter.BindModels(map,art,null,Page,Heroes,task=>{Opening=task;Publications++;})
@@ -159,6 +161,13 @@ namespace AstralOath.Client.Tests
                 Assert.That(Outputs.Count(o=>o.enabled&&o.texture),Is.EqualTo(count));
                 Assert.False(Faces.Any(face=>face.enabled||face.sprite));
                 yield return null;
+            }
+            internal IEnumerator Replaced(Texture prior)
+            {
+                double until=Time.realtimeSinceStartupAsDouble+20;
+                while(Outputs[0].texture==prior&&Time.realtimeSinceStartupAsDouble<until)yield return null;
+                Assert.That(Outputs[0].texture,Is.Not.SameAs(prior));
+                Assert.True(Outputs.All(o=>o.enabled&&o.texture));
             }
             internal void Close()
             {
@@ -174,6 +183,31 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        static void CheckFrames(RawImage[] outputs,string phase=null)
+        {
+            var folder=phase==null?null:Environment.GetEnvironmentVariable("ASTRAL_FORMATION_SWAP_DIR");
+            bool capture=!string.IsNullOrWhiteSpace(folder);
+            if(!capture&&phase!=null&&phase!="Ready")return;
+            if(capture)Directory.CreateDirectory(folder);
+            for(int i=0;i<outputs.Length;i++)
+            {
+                var output=outputs[i];
+                Assert.True(output.isActiveAndEnabled);
+                var target=(RenderTexture)output.texture;
+                Assert.True(target&&target.IsCreated(),"A bound but unrendered texture is not a first frame.");
+                var prior=RenderTexture.active;
+                var image=new Texture2D(target.width,target.height,TextureFormat.RGBA32,false);
+                try
+                {
+                    RenderTexture.active=target;
+                    image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
+                    Assert.That(image.GetPixels32().Count(p=>p.a>120),Is.GreaterThan(100),"The actor must have drawn before reveal.");
+                    if(capture)File.WriteAllBytes(Path.Combine(folder,phase+i+".png"),image.EncodeToPNG());
+                }
+                finally{RenderTexture.active=prior;Object.DestroyImmediate(image);}
+            }
+        }
+
         [UnityTest,Timeout(60000)]
         public IEnumerator FirstFrameWaitsForTheLastActorAndPublishesRealPixelsOnce()
         {
@@ -185,21 +219,7 @@ namespace AstralOath.Client.Tests
             gate.SetResult(true);
             yield return Wait(original);
             Assert.True(original.Result);
-            foreach(var output in f.Outputs)
-            {
-                Assert.True(output.isActiveAndEnabled);
-                var target=(RenderTexture)output.texture;
-                Assert.True(target&&target.IsCreated(),"A bound but unrendered texture is not a first frame.");
-                var prior=RenderTexture.active;
-                var image=new Texture2D(target.width,target.height,TextureFormat.RGBA32,false);
-                try
-                {
-                    RenderTexture.active=target;
-                    image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
-                    Assert.That(image.GetPixels32().Count(p=>p.a>120),Is.GreaterThan(100),"The actor must have drawn before reveal.");
-                }
-                finally{RenderTexture.active=prior;Object.DestroyImmediate(image);}
-            }
+            CheckFrames(f.Outputs);
             f.Show();f.Show(3,0,1,2);
             Assert.That(f.Publications,Is.EqualTo(1),"Later swaps do not open another curtain.");
             Assert.True(f.Outputs.All(o=>o.enabled&&o.texture));
@@ -248,14 +268,39 @@ namespace AstralOath.Client.Tests
         {
             using var f=new Teams(8);
             f.Show(0,1,2,3);yield return f.Ready();
+            CheckFrames(f.Outputs,"Before");
             var first=f.Outputs.Select(o=>o.texture).ToArray();
             Assert.That(first.Distinct().Count(),Is.EqualTo(4));
             var cameras=first.Select(t=>Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==t)).ToArray();
             var frames=cameras.Select(c=>(c.orthographicSize,c.transform.localPosition)).ToArray();
             var centers=f.Outputs.Select(o=>o.rectTransform.TransformPoint(o.rectTransform.rect.center)).ToArray();
+            var gate=f.Provider.Delay(Address("c1008"));
+            var priorCameras=Resources.FindObjectsOfTypeAll<Camera>();
             f.Show(4,5,6,7);
-            Assert.False(f.Outputs.Any(o=>o.enabled&&first.Contains(o.texture)),"A cold squad may never show another squad's actors.");
-            yield return f.Ready();
+            CollectionAssert.AreEqual(first,f.Outputs.Select(o=>o.texture),"Do not blank the old team while loading the next one.");
+            // Hold the last model until the other three have real frames. No player may
+            // appear one by one and no new camera should tick while its frame is waiting.
+            var until=Time.realtimeSinceStartupAsDouble+20;
+            int prepared=0;
+            while(prepared<3&&Time.realtimeSinceStartupAsDouble<until)
+            {
+                yield return null;
+                CollectionAssert.AreEqual(first,f.Outputs.Select(o=>o.texture));
+                Assert.True(f.Outputs.All(o=>o.enabled)&&cameras.All(c=>c.isActiveAndEnabled));
+                prepared=Resources.FindObjectsOfTypeAll<Camera>().Count(c=>!priorCameras.Contains(c)&&!c.isActiveAndEnabled&&
+                    c.targetTexture&&c.targetTexture.name=="Arena draft preview"&&c.targetTexture.IsCreated());
+            }
+            Assert.That(prepared,Is.EqualTo(3));
+            CheckFrames(f.Outputs,"Pending");
+            gate.SetResult(true);
+            while(f.Outputs[0].texture==first[0]&&Time.realtimeSinceStartupAsDouble<until)
+            {
+                CollectionAssert.AreEqual(first,f.Outputs.Select(o=>o.texture));
+                yield return null;
+            }
+            Assert.True(f.Outputs.All(o=>o.enabled&&o.texture is RenderTexture rt&&rt.IsCreated()&&!first.Contains(rt)),
+                "All four new textures must be visible in the same rendered frame.");
+            CheckFrames(f.Outputs,"Ready");
             var second=f.Outputs.Select(o=>o.texture).ToArray();
             var secondCameras=second.Select(t=>Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==t)).ToArray();
             int reads=f.Provider.Reads.Count;
@@ -265,6 +310,7 @@ namespace AstralOath.Client.Tests
             Debug.Log("ASTRAL_FORMATION_RETURN elapsedMs="+timer.Elapsed.TotalMilliseconds);
             Assert.True(f.Outputs.All(o=>o.enabled&&o.texture),"Switching back must not leave tags over missing actors for even one frame.");
             CollectionAssert.AreEqual(first,f.Outputs.Select(o=>o.texture));
+            CheckFrames(f.Outputs,"Return");
             Assert.True(cameras.All(c=>c.isActiveAndEnabled));
             Assert.True(secondCameras.All(c=>!c.isActiveAndEnabled&&!c.transform.parent.gameObject.activeSelf),
                 "A squad held for reuse must not continue rendering.");
@@ -290,7 +336,7 @@ namespace AstralOath.Client.Tests
             var first=f.Outputs[0].texture;
             var gate=f.Provider.Delay(Address(B));
             f.Show(1);
-            Assert.False(f.Outputs.Any(o=>o.enabled||o.texture));
+            Assert.That(f.Outputs[0].texture,Is.SameAs(first));
             f.Show(-1,-1,0);
             Assert.True(f.Outputs[2].enabled&&f.Outputs[2].texture);
             Assert.That(f.Outputs[2].texture,Is.SameAs(first));
@@ -303,19 +349,47 @@ namespace AstralOath.Client.Tests
             f.Close();
         }
 
+        [UnityTest]
+        public IEnumerator ColdSwapChangesTagsWithModelsAndDropsFailedAndCancelledActors()
+        {
+            using var f=new Teams(4);
+            f.Show(0);yield return f.Ready(1);
+            var first=f.Outputs[0].texture;
+            var gate=f.Provider.Delay(Address(B));
+            f.Provider.Failure=Address("c1003");
+            LogAssert.Expect(LogType.Exception,new Regex("IOException: Controlled formation model failure\\."));
+            f.Show(-1,1,2);
+            Assert.True(f.Tags[0].activeSelf&&!f.Tags[1].activeSelf&&!f.Tags[2].activeSelf);
+            Assert.That(f.Outputs[0].texture,Is.SameAs(first));
+            gate.SetResult(true);
+            var until=Time.realtimeSinceStartupAsDouble+10;
+            while(!f.Outputs[1].enabled&&Time.realtimeSinceStartupAsDouble<until)yield return null;
+            Assert.True(f.Outputs[1].enabled&&f.Outputs[1].texture);
+            Assert.True(!f.Tags[0].activeSelf&&f.Tags[1].activeSelf&&!f.Tags[2].activeSelf);
+            Assert.False(f.Outputs[0].enabled||f.Outputs[2].enabled);
+            var late=f.Provider.Delay(Address("c1004"));
+            f.Show(3);
+            f.Page.Dispose();
+            late.SetResult(true);
+            while(!f.Provider.Released.Contains(Address("c1004"))&&Time.realtimeSinceStartupAsDouble<until)yield return null;
+            Assert.That(f.Provider.Released,Does.Contain(Address("c1004")));
+            Assert.False(f.Outputs.Any(o=>o.enabled||o.texture));
+        }
+
         [UnityTest,Timeout(90000)]
         public IEnumerator ReadyModelRetentionIsBoundedAndUsesTheSelectedSkin()
         {
             using var f=new Teams(9);
             f.Show(0,1,2,3);yield return f.Ready();
-            f.Show(4,5,6,7);yield return f.Ready();
+            var first=f.Outputs[0].texture;
+            f.Show(4,5,6,7);yield return f.Replaced(first);
             var second=f.Outputs.Select(o=>o.texture).ToArray();
-            f.Show(8,5,6,7);yield return f.Ready();
+            f.Show(8,5,6,7);yield return f.Replaced(second[0]);
             Assert.That(f.Provider.Released.Count(p=>p.EndsWith("/model",StringComparison.Ordinal)),Is.EqualTo(1),
                 "Keep at most four active actors plus four recent ones.");
             f.Show(4,5,6,7);CollectionAssert.AreEqual(second,f.Outputs.Select(o=>o.texture));
             f.Heroes[4].elementId="ice";
-            f.Show(4,5,6,7);yield return f.Ready();
+            f.Show(4,5,6,7);yield return f.Replaced(second[0]);
             Assert.That(f.Outputs[0].texture,Is.Not.SameAs(second[0]),"A different skin must not reuse a stale player.");
             Assert.That(f.Provider.Reads.Count(p=>p==Address("c1005")),Is.EqualTo(2));
             f.Close();

@@ -482,3 +482,7 @@ HomeHeroArt 只新增第五批十人的美术资源块，保留旧110人及现�
 ## 英雄资源维护
 
 HomeHeroArt 按英雄模板 ID 合并头像、卡图与模型引用，背包仍按实例 ID 区分同名角色。转职与联动形态可以用于开发发放，但资源存在不表示已加入普通召唤池；入池仍由召唤白名单独立控制。
+
+### 配队声音
+
+GameHome 的 GameUiFeedback 绑定共享的上阵、换队和副本开战声音。用编辑器 ArenaUiBuilder.InstallFormationSounds 更新对应条目，保留音源和其他控件的引用。

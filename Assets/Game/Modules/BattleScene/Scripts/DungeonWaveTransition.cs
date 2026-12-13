@@ -33,6 +33,7 @@ namespace AstralOath.Client.BattleScene
         readonly BindingScope audioOwner=new BindingScope(default);
         readonly UiAudioPlayback.OneShots sounds;
         readonly AudioSource audio;
+        int lastDeathFrame=-1;
         BattlePreviewActor[] runners=Array.Empty<BattlePreviewActor>();
         bool arrival;
         Action completed;
@@ -138,6 +139,14 @@ namespace AstralOath.Client.BattleScene
             StopArrow();
         }
 
+        internal void PlayUnitDeath()
+        {
+            // A single area hit can start several death presentations in one rendered frame.
+            if(disposed||!art.unitDeath||lastDeathFrame==Time.frameCount)return;
+            lastDeathFrame=Time.frameCount;
+            sounds.Play(audio,art.unitDeath);
+        }
+
         internal void BeginClear(Action onCompleted)
         {
             if(disposed || IsRunning || HoldingClear)throw new InvalidOperationException("A dungeon presentation is already owned.");
@@ -187,14 +196,14 @@ namespace AstralOath.Client.BattleScene
                 StopArrow();
                 Travel?.Invoke(-1,false);
                 if(!isBoss){Finish();return;}
-                // This original track contains both Warning and BOSS. Its first boss
-                // attachment is the source boundary; never prepend its standalone variant.
+                // Both the original Spine track and ui_boss_encounter include WARNING.
+                // The standalone warning clip repeats the same first 1.32 seconds.
                 Play(art.bossAnimation);bossRevealSeconds=art.bossRevealSeconds;
-                if(art.bossWarning)sounds.Play(audio,art.bossWarning);phase=1;return;
+                if(art.bossEncounter)sounds.Play(audio,art.bossEncounter);
+                phase=1;return;
             }
             Layout();boss.Tick(delta);
-            if(phase==1 && boss.Time>=bossRevealSeconds)
-            {if(art.bossEncounter)sounds.Play(audio,art.bossEncounter);phase=2;}
+            if(phase==1 && boss.Time>=bossRevealSeconds)phase=2;
             if(boss.Time>=boss.Duration)Finish();
         }
 

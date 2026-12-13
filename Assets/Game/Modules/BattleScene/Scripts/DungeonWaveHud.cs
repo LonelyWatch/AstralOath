@@ -18,6 +18,7 @@ namespace AstralOath.Client.BattleScene
         readonly TextAlignmentOptions alignment;
         readonly TMP_FontAsset font;
         readonly Material material;
+        readonly Color color;
         // game_hud_minimap.csb: clip_node scale .7 inside a 224 x 130 panel.
         const float MapScale=.7f*1.5f,MapHeight=130f*1.5f,Tile=40f*MapScale;
         // show_pivot and hide_pivot are 130.74 source pixels apart.
@@ -53,14 +54,14 @@ namespace AstralOath.Client.BattleScene
                 if(!art.mapNow||!art.mapLight||!art.mapStart||!art.mapRoad||!art.mapEnd||!art.mapAhead||!art.mapGoal||!art.mapBattle||!art.mapBoss||!art.mapDot)
                     throw new InvalidOperationException("Dungeon travel requires the minimap tiles, markers and light.");
             }
-            // The old label's dynamic language font need not contain a slash. Its own
-            // level digits already include the ratio glyph in the signed atlas.
-            var digits=compact?art.levelFont:art.counterFont;
+            // Pre-minimap scenes already ship a white epic7num atlas with the HP ratio.
+            // Level digits have orange baked into their texture and cannot be tinted white.
+            var digits=compact?hud.Require<GameText>("activeHp").font:art.counterFont;
             if(!digits||!digits.HasCharacter('/'))throw new InvalidOperationException("The dungeon counter font must contain '/'.");
             this.art=art;
             counter=hud.Require<GameText>("wave");var rect=counter.rectTransform;
             anchorMin=rect.anchorMin;anchorMax=rect.anchorMax;position=rect.anchoredPosition;size=rect.sizeDelta;
-            fontSize=counter.fontSize;alignment=counter.alignment;font=counter.font;material=counter.fontSharedMaterial;
+            fontSize=counter.fontSize;alignment=counter.alignment;font=counter.font;material=counter.fontSharedMaterial;color=counter.color;
             plate=parent.Find(NodeLabel.Path("Wave Plate"))?.gameObject;
             if(plate){plateVisible=plate.activeSelf;plate.SetActive(false);}
             // game_hud_minimap.csb keeps just the bottom 224 x 40 strip on screen.
@@ -94,14 +95,15 @@ namespace AstralOath.Client.BattleScene
             Picture("WaveSwords",art.waveSwords,new Vector2(226.5f,-30),new Vector2(43.5f,42));
             Picture("LootIcon",art.lootIcon,new Vector2(67.5f,-28.5f),new Vector2(51,52.5f)*.83f);
             var count=Rect(owner,"LootCount",new Vector2(109.815f,CounterPosition.y),new Vector2(60,48)).gameObject.AddComponent<GameText>();
-            count.color=Color.white;count.raycastTarget=false;
+            count.raycastTarget=false;
             // This project awards only the terminal receipt. It has no fabricated intermediate drops.
             count.text="0";
             rect.anchorMin=rect.anchorMax=Vector2.up;rect.anchoredPosition=CounterPosition;rect.sizeDelta=new Vector2(compact?110:92,48);
             foreach(var label in new[]{count,counter})
             {
-                label.font=digits;label.fontSharedMaterial=digits.material;
-                label.fontSize=compact?25.5f:24f*.85f*1.5f;label.alignment=TextAlignmentOptions.Midline;
+                label.font=digits;label.fontSharedMaterial=digits.material;label.color=Color.white;
+                // The 50-point bitmap's 29-pixel zero is 27 pixels high at 1320p.
+                label.fontSize=compact?38f:24f*.85f*1.5f;label.alignment=TextAlignmentOptions.Midline;
             }
             if(compact)return;
             map=Rect(owner,"TravelMap",new Vector2(168,MapHeight/2),new Vector2(336,MapHeight));
@@ -195,7 +197,7 @@ namespace AstralOath.Client.BattleScene
             if(counter)
             {
                 var rect=counter.rectTransform;rect.anchorMin=anchorMin;rect.anchorMax=anchorMax;rect.anchoredPosition=position;rect.sizeDelta=size;
-                counter.font=font;counter.fontSharedMaterial=material;counter.fontSize=fontSize;counter.alignment=alignment;
+                counter.font=font;counter.fontSharedMaterial=material;counter.color=color;counter.fontSize=fontSize;counter.alignment=alignment;
             }
             if(plate)plate.SetActive(plateVisible);
             if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}

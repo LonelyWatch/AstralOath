@@ -13,6 +13,13 @@ from EnemyConfig import validate_enemies
 from Validate import ROOT, CATALOG, read_json, validate
 
 ENEMIES = CATALOG.with_name("Enemies.json")
+MIGRATIONS = ROOT / "Server/Host/Foundation/Migrations"
+
+
+def migration_documents(name):
+    sql = (MIGRATIONS / name).read_text(encoding="ascii")
+    values = re.findall(r"CONVERT\(0x([0-9A-F]+) USING utf8mb4\)", sql)
+    return [json.loads(bytes.fromhex(value).decode("utf-8")) for value in values]
 
 
 class EnemyTests(unittest.TestCase):
@@ -141,16 +148,18 @@ class EnemyTests(unittest.TestCase):
     def test_schema_one_preview_registry_is_no_longer_a_valid_authoring_source(self):
         self.invalid(lambda e:e.update(schema=1))
 
-    def test_source_budgets_and_economy_are_unchanged_from_the_first_dungeon_migration(self):
-        migration=ROOT/'Server/Host/Foundation/Migrations/054Dungeons.sql'
-        values=re.findall(r'CONVERT\(0x([0-9A-F]+) USING utf8mb4\)',migration.read_text(encoding='ascii'))
-        original=[json.loads(bytes.fromhex(v).decode('utf-8')) for v in values]
-        self.assertEqual(2,len(original))
-        current=read_json(CATALOG);old=original[0]
-        for stage in current['stages']:stage.pop('enemyRef')
-        for stage in old['stages']:stage.pop('enemyRef')
-        self.assertEqual(old,current)
-        self.assertEqual(original[1]['templates'],self.enemies['templates'])
+    def test_wave_migration_preserved_first_budgets_and_only_changed_economy_enemy_refs(self):
+        old, first = migration_documents("054Dungeons.sql")
+        waves, enemies, monsters = migration_documents("056DungeonWaves.sql")
+        script = (MIGRATIONS / "056DungeonWaves.sql").read_text(encoding="ascii").split("\n", 3)[3]
+        self.assertEqual(script, BuildSeed.render_wave_upgrade(waves, enemies, monsters))
+        self.assertEqual(first["templates"], enemies["templates"])
+        self.assertEqual(waves, read_json(CATALOG))
+        self.assertEqual(monsters, read_json(ROOT / "Config/Monsters/Catalog.json"))
+        for document in (old, waves):
+            for stage in document["stages"]:
+                stage.pop("enemyRef")
+        self.assertEqual(old, waves)
 
 
 class SeedTests(unittest.TestCase):
@@ -185,6 +194,99 @@ class SeedTests(unittest.TestCase):
         self.assertNotIn('INSERT',sql)
         values=re.findall(r'CONVERT\(0x([0-9A-F]+) USING utf8mb4\)',sql)
         self.assertEqual([self.catalog,self.enemies,read_json(ROOT/'Config/Monsters/Catalog.json')],[json.loads(bytes.fromhex(v).decode('utf-8')) for v in values])
+
+    def test_balance_upgrade_changes_one_realm_enemies_and_revision_once(self):
+        self.enemies["templates"][0]["stats"]["attack"] += 1
+        sql = BuildSeed.render_balance_upgrade(self.catalog, self.enemies)
+        self.assertTrue(sql.isascii())
+        self.assertRegex(sql, r"\AUPDATE dungeon_config JOIN \(SELECT CAST\(CONVERT\(0x[0-9A-F]+ USING utf8mb4\) AS JSON\) "
+                         r"AS next_enemies\) AS patch ON TRUE\nSET enemies=patch.next_enemies,revision=revision\+1\n"
+                         r"WHERE realm_id='undying-memory' AND NOT \(enemies <=> patch.next_enemies\);\n\Z")
+        encoded, = re.findall(r"CONVERT\(0x([0-9A-F]+) USING utf8mb4\)", sql)
+        self.assertEqual(self.enemies, json.loads(bytes.fromhex(encoded).decode("utf-8")))
+        reordered = dict(reversed(list(self.enemies.items())))
+        self.assertEqual(sql, BuildSeed.render_balance_upgrade(self.catalog, reordered))
+
+    def test_balance_upgrade_validates_enemy_data_and_existing_dependencies(self):
+        with self.assertRaises(ValueError):
+            BuildSeed.render_balance_upgrade(self.catalog, self.enemies, {"schemaVersion": 1, "definitions": []})
+        catalog, enemies, monsters = migration_documents("056DungeonWaves.sql")
+        catalog["stages"][0]["energyCost"] += 1
+        with self.assertRaisesRegex(ValueError, "economy or monster catalog"):
+            BuildSeed.render_balance_upgrade(catalog, enemies, monsters)
+        monsters["definitions"].reverse()
+        with self.assertRaisesRegex(ValueError, "economy or monster catalog"):
+            BuildSeed.render_balance_upgrade(self.catalog, enemies, monsters)
+        invalid = copy.deepcopy(self.enemies)
+        invalid["templates"][0]["stats"]["speed"] = 0
+        with self.assertRaises(ValueError):
+            BuildSeed.render_balance_upgrade(self.catalog, invalid)
+        self.catalog["stages"][0]["enemyRef"] = "missing"
+        with self.assertRaises(ValueError):
+            BuildSeed.render_balance_upgrade(self.catalog, self.enemies)
+
+    def test_balance_accepts_only_stats_and_same_tier_template_splits(self):
+        catalog, enemies, monsters = migration_documents("056DungeonWaves.sql")
+        enemies["provenance"]["balance"] = "Split two legal same-tier templates."
+        for wave in enemies["formations"][0]["waves"]:
+            unit = wave["units"][0]
+            clone = copy.deepcopy(next(t for t in enemies["templates"] if t["id"] == unit["templateRef"]))
+            clone["id"] += "_2"
+            clone["stats"]["attack"] += 1
+            enemies["templates"].append(clone)
+            unit["templateRef"] = clone["id"]
+        sql = BuildSeed.render_balance_upgrade(catalog, enemies, monsters)
+        self.assertIn("SET enemies=patch.next_enemies,revision=revision+1", sql)
+        for mutation in [
+            lambda e: e["templates"][-1].update(rank="Normal"),
+            lambda e: e["templates"][-1].update(level=2),
+            lambda e: e["templates"][0].update(level=2),
+            lambda e: e["provenance"].update(summoning="changed"),
+            lambda e: e["formations"][0]["waves"][0]["units"][0].update(templateRef="tier_2_normal"),
+            lambda e: e["formations"][0]["waves"][0]["units"][0].update(templateRef="tier_1_boss"),
+            lambda e: e["formations"][0]["waves"][0]["units"][0].update(
+                definitionRef=next(row["id"] for row in e["definitions"]
+                                   if row["id"] != e["formations"][0]["waves"][0]["units"][0]["definitionRef"])),
+        ]:
+            changed = copy.deepcopy(enemies)
+            mutation(changed)
+            self.assertEqual([], validate_enemies(changed))
+            with self.assertRaises(ValueError):
+                BuildSeed.render_balance_upgrade(catalog, changed, monsters)
+        self.assertEqual(sql, BuildSeed.render_balance_upgrade(catalog, enemies, monsters))
+
+    def test_balance_export_and_schema_upgrade_are_mutually_exclusive(self):
+        base = ROOT / ".artifacts/DungeonValidation"
+        base.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="Balance", dir=base) as temporary:
+            output = Path(temporary) / "Balance.sql"
+            with self.assertRaises(ValueError):
+                write_seed(output, wave_upgrade=True, balance_upgrade=True)
+            self.assertFalse(output.exists())
+            receipt = write_seed(output, balance_upgrade=True)
+            self.assertTrue(receipt["balanceUpgrade"])
+            self.assertFalse(receipt["waveUpgrade"])
+            self.assertTrue(output.read_text(encoding="ascii").endswith(
+                BuildSeed.render_balance_upgrade(self.catalog, self.enemies)))
+
+    def test_balance_migration_reproduces_live_source_and_separates_all_stage_budgets(self):
+        installed, = migration_documents("058DungeonBalance.sql")
+        self.assertEqual(self.enemies, installed)
+        used = []
+        for formation in installed["formations"]:
+            for wave in formation["waves"]:
+                refs = {unit["templateRef"] for unit in wave["units"]}
+                self.assertEqual(1, len(refs), formation["id"])
+                used.extend(refs)
+        self.assertEqual(98, len(set(used)))
+        self.assertCountEqual(used, [row["id"] for row in installed["templates"]])
+        base = ROOT / ".artifacts/DungeonValidation"
+        base.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="Balance", dir=base) as temporary:
+            output = Path(temporary) / "Balance.sql"
+            write_seed(output, balance_upgrade=True)
+            self.assertEqual((MIGRATIONS / "058DungeonBalance.sql").read_text(encoding="ascii"),
+                             output.read_text(encoding="ascii"))
 
     def test_invalid_sources_never_produce_a_seed(self):
         self.enemies["definitions"][0]["element"] = "Light"

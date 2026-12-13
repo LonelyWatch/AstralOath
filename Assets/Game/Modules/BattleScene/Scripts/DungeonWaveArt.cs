@@ -29,6 +29,7 @@ namespace AstralOath.Client.BattleScene
         public DungeonSkillCharge[] skillCharges=System.Array.Empty<DungeonSkillCharge>();
         public AudioClip bossWarning,bossEncounter,stageClear;
         public AudioClip entryEncounterSound;
+        public AudioClip unitDeath;
         public string warningAnimation="uieff_warning_mark",bossAnimation="animation";
         public float bossRevealSeconds=1.3333f;
         public string clearStartAnimation="start_clear",clearLoopAnimation="loop_clear";

@@ -19,6 +19,47 @@ namespace AstralOath.Client.Tests
     {
         const BindingFlags Members = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
+        [UnityTest]
+        public IEnumerator DungeonHandoffKeepsDisplayAndCurtainUntilBattleActivation()
+        {
+            const BindingFlags statics = BindingFlags.Static | BindingFlags.NonPublic;
+            var owner=typeof(BattleOnlineLaunch);
+            var home=owner.GetField("home",statics);
+            var old=home.GetValue(null);
+            var previous=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            var temp=UnityEngine.SceneManagement.SceneManager.CreateScene("CameraHandoff");
+            var paused=(System.Collections.Generic.List<Behaviour>)owner.GetField("SuspendedHome",statics).GetValue(null);
+            Assert.That(paused,Is.Empty);
+            try
+            {
+                UnityEngine.SceneManagement.SceneManager.SetActiveScene(temp);
+                home.SetValue(null,temp);
+                var display=new GameObject("HomeCamera",typeof(Camera)).GetComponent<Camera>();
+                var menu=new GameObject("Menu",typeof(Canvas)).GetComponent<Canvas>();
+                var type=owner.Assembly.GetType("AstralOath.Client.BattleScene.BattleEntryTransition",true);
+                using var gate=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{null,true,CancellationToken.None},null);
+                var curtain=((GameObject)type.GetField("curtain",Members).GetValue(gate)).GetComponent<Canvas>();
+                var suspend=owner.GetMethod("SuspendHome",statics);
+                suspend.Invoke(null,new object[]{gate});
+                yield return null;
+                Assert.That(menu.enabled,Is.False);
+                Assert.That(display.isActiveAndEnabled,Is.True,"No display camera while waiting for the battle roster.");
+                Assert.That(curtain.isActiveAndEnabled,Is.True,"Home suspension must not hide the independent curtain.");
+                owner.GetMethod("SuspendHomeCameras",statics).Invoke(null,null);
+                Assert.That(display.enabled,Is.False);
+                Assert.That(curtain.enabled,Is.True);
+                BattleOnlineLaunch.RestoreHomeAfterFailedShutdown();
+                Assert.That(display.enabled && menu.enabled,Is.True);
+            }
+            finally
+            {
+                paused.Clear();
+                home.SetValue(null,old);
+                UnityEngine.SceneManagement.SceneManager.SetActiveScene(previous);
+                UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(temp);
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void DungeonEntryDoesNotConstructArenaDoorsOrTheirAudioWhileArenaRetainsThem(bool dungeon)

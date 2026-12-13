@@ -57,6 +57,7 @@ namespace AstralOath.Client.Dungeons
             map.gameObject.SetActive(true);
             ReadyFormationFit.Bind(map,services.Art,scope);
             map.Require<GameText>("startLabel").text=locale.Resolve("dungeon.start");
+            map.Require<GameButton>("confirm").FeedbackSound=GameUiFeedback.Sound.DungeonStart;
             var cost=map.Require<GameText>("flagCost");
             cost.fontSizeMax=cost.fontSize;cost.fontSizeMin=Mathf.Min(16f,cost.fontSizeMax);cost.enableAutoSizing=true;
             cost.text=stage.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+loaded.Page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);

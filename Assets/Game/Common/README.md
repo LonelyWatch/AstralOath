@@ -362,3 +362,7 @@ Editor `SourceTextAuthor` 使用已核验的 EpicSeven 原字体，根据原字�
 共用 TeamFormationBinder 保留右侧名册的焦点、滚动位置和已绑定头像。队伍变更按四个有序实例 ID 比较，仅在站位变化时提交角色预览并更新战斗力和卡片标记。改名、选队失败或相同阵容仍刷新按钮和当前队伍行。筛选与滚动继续由名册布局负责。
 
 整屏黑场使用 WindowFade.ForCurtain 或 CurtainProgress。即使图片上传占满一帧，每帧推进的标准化时间最多为全程的三分之一。普通弹窗和带绝对时间的演出保持原时钟。
+
+### 配队控件与操作声音
+
+共享 TeamFormationBinder 使用 FormationRendering.OwnsSeatVisibility 区分带动画的队伍与普通头像队伍。带动画的站位等表现层完成整队交接再换图。GameUiFeedback 的 TeamAdd 只在英雄实际进入队伍时播放，TeamSwitch 只在队伍发生切换时播放。移除、换位、仅打开名册或点满员队伍不播放上阵音。

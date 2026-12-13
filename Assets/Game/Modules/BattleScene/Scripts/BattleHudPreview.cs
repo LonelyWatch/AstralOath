@@ -156,6 +156,7 @@ namespace AstralOath.Client.BattleScene
         private bool selectingRoster;
         private readonly Dictionary<string,BattlePreviewActor.SharedSource> monsterModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
         private string[] inspectedMonsters;
+        private BattleMonsterCatalog.Data monsterRules;
         private readonly Dictionary<string,Task<BattlePreviewActor.SharedSource>> warmingMonsters=new Dictionary<string,Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
         private readonly Dictionary<string,BattlePreviewActor.SharedSource> onlineModels=new Dictionary<string,BattlePreviewActor.SharedSource>(StringComparer.Ordinal);
 
@@ -292,7 +293,7 @@ namespace AstralOath.Client.BattleScene
 
         private void MergeMonsterPresentation(BattleCatalogData catalog)
         {
-            var rules=JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(monsters.catalog.text);
+            var rules=MonsterRules();
             catalog.skills=catalog.skills.Concat(rules.skills).ToArray();catalog.effects=catalog.effects.Concat(rules.effects).ToArray();
             var messages=catalog.messages.ToDictionary(row=>row.key,row=>row.zhCn,StringComparer.Ordinal);
             if(monsters.texts)
@@ -354,12 +355,36 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        // Inspection includes all waves. A replay without inspection must keep its later waves too.
-        static string[] MonsterRoster(string[] available,string[] inspected,string[] opening)
+        private BattleMonsterCatalog.Data MonsterRules() =>
+            monsterRules ??= JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(monsters.catalog.text);
+
+        // Inspection contains the fixed units of all waves. Follow each possible summon
+        // through the same scene's rules, including hidden skills and nested summons.
+        static string[] MonsterRoster(string[] available,string[] inspected,string[] opening,BattleMonsterCatalog.Data rules)
         {
             var actual=available.Intersect(opening,StringComparer.Ordinal).ToArray();
             if(inspected==null)return actual.Length==0?Array.Empty<string>():available;
-            return available.Intersect(inspected.Concat(actual),StringComparer.Ordinal).ToArray();
+            var wanted=new HashSet<string>(available.Intersect(inspected.Concat(actual),StringComparer.Ordinal),StringComparer.Ordinal);
+            if(rules?.summons?.Length>0)
+            {
+                var definitions=rules.definitions.ToDictionary(row=>row.id,StringComparer.Ordinal);
+                var summons=rules.summons.ToDictionary(row=>row.id,row=>row.definitionId,StringComparer.Ordinal);
+                var effects=rules.effects.Where(row=>row.operation=="monster_summon").ToLookup(row=>row.skillId,StringComparer.Ordinal);
+                var queue=new Queue<string>(wanted);
+                while(queue.Count>0)
+                {
+                    var id=queue.Dequeue();
+                    if(!definitions.TryGetValue(id,out var unit))continue;
+                    foreach(var skill in unit.skillIds.Concat(unit.hiddenSkillIds??Array.Empty<string>()))
+                    foreach(var effect in effects[skill])
+                    {
+                        if(!summons.TryGetValue(effect.status,out var target)||!available.Contains(target,StringComparer.Ordinal))
+                            throw new InvalidOperationException("Missing dungeon summon model for "+effect.status);
+                        if(wanted.Add(target))queue.Enqueue(target);
+                    }
+                }
+            }
+            return available.Where(wanted.Contains).ToArray();
         }
 
         internal async Task WarmDungeonAsync(string[] enemies,CancellationToken token)
@@ -375,7 +400,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(!monsters)return;
             var rows=monsters.entries.ToDictionary(row=>row.id,StringComparer.Ordinal);
-            var required=MonsterRoster(rows.Keys.ToArray(),inspectedMonsters,opening);
+            var required=MonsterRoster(rows.Keys.ToArray(),inspectedMonsters,opening,MonsterRules());
             foreach(var id in required)
             {
                 token.ThrowIfCancellationRequested();

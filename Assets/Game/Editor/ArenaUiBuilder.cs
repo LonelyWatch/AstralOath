@@ -222,6 +222,38 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
+        private static readonly GameUiFeedback.Sound[] FormationSounds =
+            { GameUiFeedback.Sound.TeamAdd, GameUiFeedback.Sound.TeamSwitch, GameUiFeedback.Sound.DungeonStart };
+
+        // Add just the formation cues to an existing GameHome without rebuilding the startup UI.
+        public static void InstallFormationSounds()
+        {
+            if (UnityEngine.SceneManagement.SceneManager.GetSceneByPath(StartupScene).isLoaded)
+                throw new InvalidOperationException("Close GameHome before installing formation audio.");
+            var scene = EditorSceneManager.OpenScene(StartupScene, OpenSceneMode.Additive);
+            try
+            {
+                var feedback = scene.GetRootGameObjects().Select(item => item.GetComponent<GameUiFeedback>()).Single(item => item);
+                using var serialized = new SerializedObject(feedback);
+                var cues = serialized.FindProperty("additionalCues");
+                foreach (var role in FormationSounds)
+                {
+                    var cue = Enumerable.Range(0, cues.arraySize).Select(cues.GetArrayElementAtIndex)
+                        .SingleOrDefault(item => item.FindPropertyRelative("sound").intValue == (int)role);
+                    if (cue == null)
+                    {
+                        int index = cues.arraySize++;
+                        cue = cues.GetArrayElementAtIndex(index);
+                        cue.FindPropertyRelative("sound").intValue = (int)role;
+                    }
+                    cue.FindPropertyRelative("clip").objectReferenceValue = Load<AudioClip>(Common + "Sounds/Ui" + role + ".wav");
+                }
+                if (serialized.ApplyModifiedPropertiesWithoutUndo() && !EditorSceneManager.SaveScene(scene, StartupScene))
+                    throw new IOException("Could not save formation audio on GameHome.");
+            }
+            finally { EditorSceneManager.CloseScene(scene, true); }
+        }
+
         private static void BuildStartupScene()
         {
             var scene = EditorSceneManager.OpenScene(FoundationBuilder.ScenePath);
@@ -244,7 +276,7 @@ namespace AstralOath.Editor
                 GameUiFeedback.Sound.EquipArmor, GameUiFeedback.Sound.EquipNecklace, GameUiFeedback.Sound.EquipRing,
                 GameUiFeedback.Sound.EquipBoots, GameUiFeedback.Sound.EquipArtifact, GameUiFeedback.Sound.EquipRemove,
                 GameUiFeedback.Sound.ItemLock, GameUiFeedback.Sound.HeroPageOpen };
-            feedback.ConfigureAdditionalCues(cueRoles.Select(role => new GameUiFeedback.SoundCue(role,
+            feedback.ConfigureAdditionalCues(cueRoles.Concat(FormationSounds).Select(role => new GameUiFeedback.SoundCue(role,
                 Load<AudioClip>(Common + "Sounds/Ui" + role + ".wav"))).ToArray());
             EditorUtility.SetDirty(feedback);
             canvas.GetComponent<CanvasScaler>().screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;

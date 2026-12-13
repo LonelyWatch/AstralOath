@@ -169,7 +169,8 @@ namespace AstralOath.Client.Common
                         bool occupied=!string.IsNullOrEmpty(slots[i]);
                         if(occupied&&owned.TryGetValue(slots[i],out var hero))power+=hero.combatPower;
                         if(displayed==null||displayed[i]!=slots[i])
-                            ui.Require<GameObject>("health"+i).SetActive(options.ShowHealthBars&&occupied);
+                            ui.Require<GameObject>("health"+i).SetActive(options.ShowHealthBars&&
+                                (occupied||options.Rendering?.OwnsSeatVisibility==true));
                     }
                     ui.Require<GameText>("teamSize").text=power.ToString("N0");
                     displayed??=new string[4];Array.Copy(slots,displayed,4);
@@ -234,6 +235,7 @@ namespace AstralOath.Client.Common
                     writes.Select(number);
                     if(!await Save()){writes.CancelSelect(number);return;}
                     selected=squads[number];
+                    GameUiFeedback.Play(ui,GameUiFeedback.Sound.TeamSwitch);
                     if(renameDialog.activeSelf){renameDialog.SetActive(false);RestoreRename();}
                     ClearSelection(true);BringSquadIntoView();
                 }
@@ -255,6 +257,7 @@ namespace AstralOath.Client.Common
                     int n=squad.number;row.name="Squad"+n;
                     var choose=row.Require<GameButton>("choose");
                     choose.KeepBrightnessWhenDisabled=true;
+                    choose.FeedbackSound=GameUiFeedback.Sound.Silent;
                     choose.Bind(scope,_=>PickSquad(n));
                     rows.Add(n,row);
                 }
@@ -356,12 +359,28 @@ namespace AstralOath.Client.Common
                     if(hero!=null && options.InspectHero!=null)await options.InspectHero(hero,scope.Token);
                 });
             }
+            // Both the roster action and an empty seat can add the focused hero. Decide after
+            // the edit so revealing the roster, swapping seats or a full squad cannot play add.
+            void BindAssignment(GameButton button,Action edit)
+            {
+                button.FeedbackSound=GameUiFeedback.Sound.Silent;
+                button.Bind(scope,_=>
+                {
+                    if(adding)return Task.CompletedTask;
+                    var id=focused>=0&&focused<visible.Length?visible[focused].instanceId:null;
+                    bool outside=!string.IsNullOrEmpty(id)&&Array.IndexOf(selected.heroInstanceIds,id)<0;
+                    edit();
+                    bool joined=outside&&Array.IndexOf(selected.heroInstanceIds,id)>=0;
+                    GameUiFeedback.Play(ui,joined?GameUiFeedback.Sound.TeamAdd:GameUiFeedback.Sound.Normal);
+                    return Task.CompletedTask;
+                });
+            }
             for(int i=0;i<4;i++)
             {
                 int index=i;
-                ui.Require<GameButton>("position"+i).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
+                BindAssignment(ui.Require<GameButton>("position"+i),()=>PickPosition(index));
             }
-            toggle.Bind(scope,_=>{ToggleHero();return Task.CompletedTask;});
+            BindAssignment(toggle,ToggleHero);
             pen.Bind(scope,ignored=>
             {
                 if(adding||!options.CanRename)return Task.CompletedTask;

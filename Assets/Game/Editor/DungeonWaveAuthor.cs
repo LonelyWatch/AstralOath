@@ -64,6 +64,7 @@ namespace AstralOath.Editor
             art.bossWarning=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/BossWarning.wav");
             art.bossEncounter=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/BossEncounter.wav");
             art.stageClear=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/StageClear.wav");
+            art.unitDeath=Load<AudioClip>(Root+"Res/DungeonWaves/UnitDeath.wav");
             art.sourceScale=2.24f;art.referenceWidth=2348;
             art.bossRevealSeconds=JObject.Parse(source.document.text)["animations"]["animation"]["slots"]["boss"]["attachment"][0]["time"].Value<float>();
             // Measured upper-centre placement from the complete 2348x1320 CLEAR reference.
@@ -95,6 +96,16 @@ namespace AstralOath.Editor
             art.counterFont=Load<TMPro.TMP_FontAsset>("Assets/Game/Common/Res/Fonts/DinmedNumbers.asset");
             art.counterInk=Load<Material>("Assets/Game/Common/Res/Materials/SourceOverlay.mat");
             if(!art.counterFont.HasCharacter('/'))throw new InvalidDataException("Generate the Dinmed wave separator first.");
+        }
+
+        public static void InstallDeathSound()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset);
+            var clip=NameAssetDb.LoadAssetAtPath<AudioClip>(Root+"Res/DungeonWaves/UnitDeath.wav");
+            if(!art||!clip)throw new InvalidDataException("Generate the dungeon wave art and battle/die clip first.");
+            if(art.unitDeath==clip)return;
+            art.unitDeath=clip;
+            EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
         }
 
         public static void InstallCounters()

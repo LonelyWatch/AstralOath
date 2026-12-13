@@ -32,6 +32,8 @@ namespace AstralOath.Client.Common
     public sealed class FormationRendering
     {
         public Action<string[]> ShowTeam;
+        // The renderer swaps allyTag (including its health child) with the model.
+        public bool OwnsSeatVisibility;
         public Action<int,bool> PlayPosition;
         public Action<int> ClearPosition;
     }

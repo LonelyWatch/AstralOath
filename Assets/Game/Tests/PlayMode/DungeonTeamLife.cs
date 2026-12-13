@@ -17,12 +17,18 @@ namespace AstralOath.Client.Tests
 {
     public sealed class DungeonTeamLife
     {
+        [UnityTest] public IEnumerator DungeonConfirmUsesBattleReadyCue()=>Run(f=>
+        {
+            Assert.That(f.Ui.Require<GameButton>("confirm").FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.DungeonStart));
+            return Task.CompletedTask;
+        });
+
         [UnityTest] public IEnumerator RenameAndAddUseTheActualSharedControlsAndDurableTypedRows()=>Run(async f=>
         {
             f.Click("rename");await Task.Delay(220);Assert.That(f.Ui.Require<GameObject>("renameDialog").activeSelf,Is.True);
             f.Ui.Require<TMP_InputField>("renameInput").SetTextWithoutNotify("NamedTeam");f.Click("renameConfirm");await Task.Delay(240);
             Assert.That(f.LastSaved.name,Is.EqualTo("NamedTeam"));Assert.That(f.LastSaved.number,Is.EqualTo(1));Assert.That(f.LastSaved.heroInstanceIds,Is.EqualTo(new[]{"a","","",""}));Assert.That(f.Ui.Require<GameObject>("renameDialog").activeSelf,Is.False);
-            f.Click("addSquad");await Task.Yield();Assert.That(f.Adds,Is.EqualTo(1));Assert.That(f.Slots,Is.EqualTo(new string[4]));Assert.That(f.Ui.Require<GameButton>("confirm").interactable,Is.False);
+            f.Click("addSquad");await Task.Yield();Assert.That(f.Adds,Is.EqualTo(1));Assert.That(f.Slots,Is.EqualTo(new[]{"","","",""}));Assert.That(f.Ui.Require<GameButton>("confirm").interactable,Is.False);
             var rows=f.Ui.Require<ScrollRect>("squads").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).ToArray();Assert.That(rows.Length,Is.EqualTo(2));Assert.That(rows[0].GetComponent<BindingMap>().Require<GameText>("name").text,Is.EqualTo("NamedTeam"));
         });
         [UnityTest] public IEnumerator RenameFailureKeepsTheSameDialogAndRetrySavesBeforeClosing()=>Run(async f=>

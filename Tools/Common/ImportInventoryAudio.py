@@ -1,4 +1,4 @@
-"""Render the inventory UI events from the local, read-only FMOD banks."""
+"""Render inventory and formation UI events from the local, read-only FMOD banks."""
 # AstralOath naming I/O boundary
 import importlib.util as __names_import
 import pathlib as __names_pathlib
@@ -45,6 +45,9 @@ EVENTS = {
     "EquipRemove": "ui/equip_off",
     "ItemLock": "ui/unit_detail/btn_lock",
     "HeroPageOpen": "ui/menu/menu_1",
+    "TeamAdd": "unit_team/add_unit",
+    "TeamSwitch": "unit_team/change_team",
+    "DungeonStart": "ui/battle_ready/btn_go",
 }
 
 

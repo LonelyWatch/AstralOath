@@ -880,6 +880,12 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 2ed30c8309fe54a4a5798052bacf9010, type: 3}
   - sound: 20
     clip: {fileID: 8300000, guid: 53f4dc6ded4157d0a3517cbeebf3e6bc, type: 3}
+  - sound: 21
+    clip: {fileID: 8300000, guid: 5a1acd470d5951cebedc7b2cbddc8897, type: 3}
+  - sound: 22
+    clip: {fileID: 8300000, guid: 4155f457deb55101a901d74cba6fb740, type: 3}
+  - sound: 23
+    clip: {fileID: 8300000, guid: 9d032e166276560e857f8544bca98e1a, type: 3}
   pulseFrames: {fileID: 2800000, guid: f699e33b543958afa2a915b075f406d4, type: 3}
   pulseBlend: {fileID: 2100000, guid: 488717896086533ba0aac6bcb6013c60, type: 2}
 --- !u!114 &1384843500

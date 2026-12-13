@@ -62,3 +62,7 @@ Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `
 现有 `PUT /squads/{number}` 可附 `name` 与 `number`，body.number 若出现必须等于路径。省略 name 保留自定义名；显式空白名被拒绝。队名复用 Foundation/SquadInput 与竞技场同一规则：Trim 后纯 ASCII 最多16个 Unicode 标量，其余最多14个，拒绝控制符及富文本尖括号；四槽空位保留，实例与同模板唯一性仍由权威库存校验。
 
 `Squads.json` 的 squadCount 仅初始化玩家数量，maxSquadCount 为项目配置上限，默认5/20，不是原版扩队费用或奖励。数量与选中按玩家/realm 存于 dungeon_squad_selected，自定义名存 dungeon_squad.name；减少上限不隐藏或删除既有队伍，只拒绝继续新增。namePattern 仍作用于未改名队伍。新057迁移回填既有最高队号和选择，不改054–056；操作、选择、姓名与审计共用 owner 锁和事务。
+
+### 难度回归
+
+DungeonBalanceTests 以实际掉落档位、装备生成和强化引擎构造普通四人队，对每个关卡分别提交手动策略、原生自动及卸装手动指令。数值入口是 Config/Dungeons/Enemies.json，线上仍走 dungeon_config 的版本化快照，测试策略不进入服务端的选招逻辑。

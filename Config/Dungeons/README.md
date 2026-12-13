@@ -40,3 +40,7 @@ python -B Tools/Dungeons/Simulate.py --mode stages --format csv
 前景静态雾 `bg/damed6.png` 用独立cameraY700源profile；它与Spine fog不是同一层，不能只验后者的动态网格。所有source例外集中在同表，原alpha／图片与全局岩壁投影不变。
 
 `combatBrightness` 为必填有限0..1的sRGB表现校准，当前.5来自连续录像的阶段配准，不是原表常量。经正式Source导出和Stage作者传给运行时；运行时负责仅战斗阶段的暗化及Linear转换，入场／跨波／战后恢复亮度，原alpha不变。不能用此字段给所有页面常驻加黑。
+
+### 逐关怪物强度
+
+Enemies.json 的 formations 按关卡 ID 关联两波。每波单位通过 templateRef 取模板，按关卡分别调小怪和首领的 stats。基础 ID 末尾附加的 2 至 7 区分同档不同副本，不能用后缀判断难度。等级、身份、技能、掉落与体力各有独立字段。改表后按 [数值基准](../../Docs/Delivery/DungeonTuning.md) 复测，不改变已开始的战斗。

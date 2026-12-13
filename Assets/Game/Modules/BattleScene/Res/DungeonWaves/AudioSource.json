@@ -70,6 +70,18 @@
       "channels": 2,
       "peak": 20606,
       "probeSha256": "8853b391abb4819f379f7a05f3a3b3e54655209fd24ef7f11f88eca6fc52cc19"
+    },
+    {
+      "event": "event:/battle/die",
+      "eventId": "de302a08-820c-4055-9cba-6f647a60bd2a",
+      "bank": "ui1",
+      "asset": "UnitDeath.wav",
+      "sha256": "8fda5830a661d79d5347875440df1677fa6a7751f0f334c1ad80033287ede320",
+      "sampleFrames": 55112,
+      "sampleRate": 48000,
+      "channels": 2,
+      "peak": 16572,
+      "probeSha256": "8853b391abb4819f379f7a05f3a3b3e54655209fd24ef7f11f88eca6fc52cc19"
     }
   ]
 }

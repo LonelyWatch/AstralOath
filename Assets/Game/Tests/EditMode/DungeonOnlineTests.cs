@@ -189,13 +189,30 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase("spirit_d_b_mon1","skeleton_d_c_mon")]
+        [TestCase("undeadcd_d_n_mon1","skeleton_d_c")]
+        [TestCase("undeadcd_i_e","skeleton_i_c")]
+        [TestCase("undeadcd_w_n","skeleton_w_c")]
+        public void SelectedDungeonIncludesOnlyReachableSummons(string caster,string summon)
+        {
+            var art=UnityEditor.AssetDatabase.LoadAssetAtPath<global::AstralOath.Client.BattleScene.BattleMonsterAssets>(
+                "Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+            var rules=JsonConvert.DeserializeObject<BattleMonsterCatalog.Data>(art.catalog.text);
+            var available=art.entries.Select(row=>row.id).ToArray();
+            var host=Battle.GetType("AstralOath.Client.BattleScene.BattleHudPreview",true);
+            var method=host.GetMethod("MonsterRoster",BindingFlags.Static|BindingFlags.NonPublic);
+            var args=new object[]{available,new[]{caster},Array.Empty<string>(),rules};
+            var chosen=(string[])method.Invoke(null,args);
+            Assert.That(chosen,Is.EquivalentTo(new[]{caster,summon}),"Inspection lists the caster but not its future summons.");
+        }
+
         [Test] public void SelectedDungeonWarmsOnlyItsOwnWavesAndTheActualOpening()
         {
             var host=Battle.GetType("AstralOath.Client.BattleScene.BattleHudPreview",true);
             var method=host.GetMethod("MonsterRoster",BindingFlags.Static|BindingFlags.NonPublic);
             Assert.That(method,Is.Not.Null);
             var all=new[]{"opening","otherStage","secondWave","late"};
-            string[] Choose(string[] inspected,string[] opening)=> (string[])method.Invoke(null,new object[]{all,inspected,opening});
+            string[] Choose(string[] inspected,string[] opening)=> (string[])method.Invoke(null,new object[]{all,inspected,opening,null});
             Assert.That(Choose(new[]{"opening","secondWave","opening"},new[]{"opening","late","hero"}),Is.EquivalentTo(new[]{"opening","secondWave","late"}));
             Assert.That(Choose(null,new[]{"opening"}),Is.EquivalentTo(all),"Without inspection replay must keep its future monsters.");
             Assert.That(Choose(null,new[]{"hero"}),Is.Empty);

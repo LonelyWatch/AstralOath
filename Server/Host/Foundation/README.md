@@ -3,3 +3,7 @@
 `SquadInput.Name` 供 ArenaTower 与 Dungeons 共用队名输入规则：去除首尾空白后，纯 ASCII 上限16个 Unicode 标量，其余上限14个，拒绝空名、控制符与富文本尖括号。调用方传入自己的领域错误码，继续拥有所属的账户锁、归属检查和事务。
 
 该校验器不访问数据库、不改队伍数量或业务表、不处理费用或奖励；队伍的 HTTP/持久化入口见各自模块 README。新增057副本队伍迁移由 `Tools/Dungeons/TestSquads.py --sync-seed` 从 `Config/Dungeons/Squads.json` 生成，旧已应用迁移不能重写。
+
+### 副本强度配置
+
+058DungeonBalance 只在 undying-memory 的敌方配置与目标内容不同时替换 enemies 并递增 revision。历史迁移保留，已冻结的战斗仍使用原配置。应用前需核对区服自定义数值，后续调整用新的配置版本。

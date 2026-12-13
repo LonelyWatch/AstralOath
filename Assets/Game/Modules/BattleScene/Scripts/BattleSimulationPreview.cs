@@ -593,7 +593,7 @@ namespace AstralOath.Client.BattleScene
             dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered);
             dungeonHudCover?.SetPlayerSkillsVisible(!autoBattle);
             dungeonSpeed?.SetInteractable(!IsPaused&&!dungeonResultPresented&&Snapshot.Outcome==BattleOutcome.InProgress);
-            monsterPortrait?.SetVisible(!entering&&!cinematicVisible&&!DungeonCombatCovered);
+            monsterPortrait?.SetVisible(!entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered);
             dungeonAutoSkills?.Refresh(autoBattle,!DungeonMenuCovered&&!dungeonResultPresented&&!cinematicVisible,
                 !online.IsReplay&&!IsPaused&&Snapshot.Outcome==BattleOutcome.InProgress);
         }
@@ -690,7 +690,7 @@ namespace AstralOath.Client.BattleScene
                 }
                 if (!IsPaused)
                 {
-                    monsterPortrait?.SetVisible(!entering&&!cinematicVisible&&!DungeonCombatCovered);
+                    monsterPortrait?.SetVisible(!entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered);
                     activePortrait.Tick(delta);
                     monsterPortrait?.Tick(delta);
                     actionFeedback.Tick(dungeonSpeed?.ActionDelta(delta)??delta);
@@ -1170,7 +1170,14 @@ namespace AstralOath.Client.BattleScene
                     CloseInspection();
                     presentingNextTurn = false;
                     if (item.Origin == BattleActionOrigin.Primary)
+                    {
                         turnHud.SetReadiness(item.SourceId, 0);
+                        // An accepted batch may already end on another turn or wave. Move the
+                        // panel only when this turn actually starts playing, not on the preceding
+                        // skill's tail or when a counter, dual attack or passive joins it.
+                        displayedActor = presentationRoster.ActiveUnits.First(unit => unit.InstanceId == item.SourceId);
+                        ShowActorPortrait(displayedActor);
+                    }
                     if (item.Origin == BattleActionOrigin.Primary || item.Origin == BattleActionOrigin.Counter)
                         turnHud.BeginFeedbackAction();
                     if (item.Origin == BattleActionOrigin.Counter)
@@ -1379,7 +1386,10 @@ namespace AstralOath.Client.BattleScene
                     ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () =>
                     {
                         turnHud.RemoveUnit(item.TargetId);
-                        views[item.TargetId].BeginDeath();
+                        var defeated=views[item.TargetId];
+                        if (defeated.DeathStarted) return;
+                        defeated.BeginDeath();
+                        waveTransition?.PlayUnitDeath();
                     });
                     break;
                 case BattleFlowEventKind.EffectRejected:

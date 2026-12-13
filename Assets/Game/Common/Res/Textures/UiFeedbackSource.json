@@ -246,6 +246,39 @@
       ],
       "pcmFrames": 38254,
       "sha256": "a7450e736c13ce305c7850d5dcfdf1f41b9959144ee79f5836c28b3a9664cb18"
+    },
+    {
+      "path": "UiTeamAdd.wav",
+      "event": "event:/unit_team/add_unit",
+      "eventId": "ea480688-5d4e-412d-bcd4-cbbc1bb214dc",
+      "bank": "sound/ui1.bank",
+      "sourceSamples": [
+        "se_ui_chr_btn_add.wav"
+      ],
+      "pcmFrames": 36012,
+      "sha256": "5e52f93f9937412ba2e23998f0eba8f776271dc37584de52d5aefe20a8c6387b"
+    },
+    {
+      "path": "UiTeamSwitch.wav",
+      "event": "event:/unit_team/change_team",
+      "eventId": "b13f3d6e-643e-4580-84e0-ba1d86ad9b9c",
+      "bank": "sound/ui1.bank",
+      "sourceSamples": [
+        "se_ui_chr_btn_teamchange.wav"
+      ],
+      "pcmFrames": 31198,
+      "sha256": "bbb6d58347e5a1c36117d716b0b42cd722d1335064c9572e213552dba89bf6a0"
+    },
+    {
+      "path": "UiDungeonStart.wav",
+      "event": "event:/ui/battle_ready/btn_go",
+      "eventId": "44804dcc-207b-476d-97f1-e6278489bf7b",
+      "bank": "sound/ui1.bank",
+      "sourceSamples": [
+        "se_ui_worldmap_btn_enter.wav"
+      ],
+      "pcmFrames": 83489,
+      "sha256": "d35e1f95f8de133062419c2e9ca2b98c84f3ecfb8590fa588b71de76ebd5b445"
     }
   ],
   "pulseFrameAtlas": {

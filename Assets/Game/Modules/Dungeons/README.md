@@ -81,3 +81,7 @@ PvE准备页保留本项目的真实“添加队伍”操作，与参考录像�
 ## 准备页底图
 
 `DungeonReady` 的 `Backdrop` 保留共用 `BaseReady` 原图。`ReadyBackdrop` 单独校准该图的暗部，角色、文字和按钮保持原显示。左侧队伍栏通过 `TeamFormation` 的嵌套覆盖复用原 `TeamShade`，不影响竞技场实例。来源与导入入口见 `SourceManifest.json` 和 `DungeonUiAuthor.InstallReadyLight`。
+
+### 开战和切队
+
+上阵、切队与站位交接交给通用配队和竞技场的同一套模型显示逻辑。准备页确认挑战用 DungeonStart 音效。战斗过场、召唤预热与怪物回合信息由 BattleScene 负责，服务端按开局冻结的怪物模板计算。

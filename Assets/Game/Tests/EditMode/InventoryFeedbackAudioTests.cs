@@ -16,6 +16,9 @@ namespace AstralOath.Client.Tests
     {
         [TestCase("InventoryOpen", "UiInventoryOpen")]
         [TestCase("HeroPageOpen", "UiHeroPageOpen")]
+        [TestCase("TeamAdd", "UiTeamAdd")]
+        [TestCase("TeamSwitch", "UiTeamSwitch")]
+        [TestCase("DungeonStart", "UiDungeonStart")]
         [TestCase("PageBack", "UiBack")]
         [TestCase("QuickMenuOpen", "UiQuickMenuOpen")]
         [TestCase("QuickMenuClose", "UiQuickMenuClose")]

@@ -17,6 +17,50 @@ namespace AstralOath.Client.Tests
     public sealed class TeamFormationLife
     {
         [UnityTest]
+        public IEnumerator JoiningPlaysOneAddCueButMovingAndRemovingDoNot()=>Run(f=>
+        {
+            f.Focus("ras-b");
+            var check=ObserveCues(f);
+            check(()=>f.Click("rosterAction"),"UiTeamAdd");
+            check(()=>f.Click("rosterAction"),"UiConfirm");
+            check(()=>f.Click("position0"),"UiTeamAdd");
+            check(()=>f.Click("position0"),"UiConfirm");
+            check(()=>f.Click("change1"),"UiConfirm");
+            Assert.That(f.Slots,Is.EqualTo(new[]{"merc","ras-b","rose","angel"}));
+            return Task.CompletedTask;
+        });
+
+        [UnityTest]
+        public IEnumerator OnlyCommittedSquadSwitchPlaysItsCueOnce()=>Run(f=>
+        {
+            var check=ObserveCues(f);
+            check(()=>f.Choose(1),null);
+            f.FailSelection=true;
+            check(()=>f.Choose(2),null);
+            f.FailSelection=false;
+            check(()=>f.Choose(2),"UiTeamSwitch");
+            Assert.That(f.Selected,Is.EqualTo(2));
+            return Task.CompletedTask;
+        });
+
+        static Action<Action,string> ObserveCues(Fixture f)
+        {
+            AudioClip Clip(string name)=>AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Common/Res/Sounds/"+name+".wav");
+            var feedback=f.Ui.GetComponentInParent<Canvas>().rootCanvas.gameObject.AddComponent<GameUiFeedback>();
+            feedback.Configure(null,null,Clip("UiConfirm"),null,null);
+            feedback.ConfigureAdditionalCues(new GameUiFeedback.SoundCue(GameUiFeedback.Sound.TeamAdd,Clip("UiTeamAdd")),
+                new GameUiFeedback.SoundCue(GameUiFeedback.Sound.TeamSwitch,Clip("UiTeamSwitch")));
+            return (click,expected)=>
+            {
+                var before=UnityEngine.Object.FindObjectsOfType<UiAudioPlayback>();
+                click();
+                var started=UnityEngine.Object.FindObjectsOfType<UiAudioPlayback>().Except(before)
+                    .Select(p=>p.GetComponent<AudioSource>().clip.name).ToArray();
+                Assert.That(started,Is.EqualTo(expected==null?Array.Empty<string>():new[]{expected}));
+            };
+        }
+
+        [UnityTest]
         public IEnumerator ActualSharedSideActionReplacesTemplateAndKeepsRosterScroll()=>Run(async f=>
         {
             f.Focus("ras-b");var before=f.Ui.Require<ScrollRect>("list").content.anchoredPosition;

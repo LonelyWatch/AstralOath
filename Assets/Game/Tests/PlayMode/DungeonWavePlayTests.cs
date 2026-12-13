@@ -204,6 +204,66 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator SimultaneousDungeonDeathsShareOneCueAndLaterDeathsCanPlayAgain()
+        {
+            SceneManager.sceneLoaded+=DisablePreview;
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(value=>value);
+            var hud=(BindingMap)Field(host,"hud");
+            var art=(DungeonWaveArt)Field(host,"waveArt");
+            var expected=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<AudioClip>(
+                "Assets/Game/Modules/BattleScene/Res/DungeonWaves/UnitDeath.wav");
+            Assert.That(expected,Is.Not.Null,"The original battle/die event must be available to the dungeon presentation.");
+            var type=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveTransition",true);
+            using var transition=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{hud.transform,art,null},null);
+            Assert.That(type.GetMethod("PlayUnitDeath",Members),Is.Not.Null);
+            var shots=(IList)Field(Field(transition,"sounds"),"playing");
+            Call(transition,"PlayUnitDeath");
+            Call(transition,"PlayUnitDeath");
+            Assert.That(shots.Count,Is.EqualTo(1),"An area hit must not stack the identical death sample.");
+            var first=(UiAudioPlayback)shots[0];
+            Assert.That(first.GetComponent<AudioSource>().clip,Is.SameAs(expected));
+            yield return null;
+            Call(transition,"PlayUnitDeath");
+            Assert.That(shots.Count,Is.Positive);
+            var next=(UiAudioPlayback)shots[shots.Count-1];
+            Assert.That(next,Is.Not.SameAs(first));
+            Assert.That(next.GetComponent<AudioSource>().clip,Is.SameAs(expected));
+        }
+
+        [UnityTest]
+        public IEnumerator BossIntroUsesOneCompositeClipFromWarningThroughReveal()
+        {
+            SceneManager.sceneLoaded+=DisablePreview;
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(value=>value);
+            var hud=(BindingMap)Field(host,"hud");
+            var art=(DungeonWaveArt)Field(host,"waveArt");
+            var type=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveTransition",true);
+            using var transition=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{hud.transform,art,null},null);
+            // Drive the presentation clock within a frame so even short-lived sources are observable.
+            var shots=(IList)Field(Field(transition,"sounds"),"playing");
+            int completed=0;
+            Call(transition,"Begin",Array.Empty<BattlePreviewActor>(),true,(Action)(()=>completed++));
+            Call(transition,"Tick",art.runSeconds);
+            Assert.That((int)Field(transition,"phase"),Is.EqualTo(1));
+            Assert.That(shots.Count,Is.EqualTo(1));
+            var first=(UiAudioPlayback)shots[0];
+            var source=first.GetComponent<AudioSource>();
+            Assert.That(source.clip,Is.SameAs(art.bossEncounter),"The complete encounter already starts with the warning.");
+            Assert.That(source.loop,Is.False);
+            Call(transition,"Tick",art.bossRevealSeconds+.01f);
+            Assert.That((int)Field(transition,"phase"),Is.EqualTo(2));
+            Assert.That(shots.Count,Is.EqualTo(1),"Revealing BOSS must not trigger a second sound.");
+            Assert.That(shots[0],Is.SameAs(first));
+            Call(transition,"Tick",art.bossEncounter.length);
+            Assert.That(shots.Count,Is.EqualTo(1));
+            Assert.That(completed,Is.EqualTo(1));
+        }
+
         [UnityTest,Timeout(150000)]
         public IEnumerator QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss()
         {
@@ -373,6 +433,16 @@ namespace AstralOath.Client.Tests
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True,"Covering the HUD must retain its scoped button listeners.");
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.False);
 
+            // Reproduce the HUD left by a previous hero. Keep the real NPC commands, views,
+            // online queue and authoritative snapshot (which is already on the next wave).
+            var previousHero=initial.Units.First(unit=>unit.DefinitionId=="c2007");
+            simulation.GetType().GetField("displayedActor",Members).SetValue(simulation,previousHero);
+            Call(simulation,"ShowActorPortrait",previousHero,true);
+            Assert.That(hud.Require<GameObject>("activeResource").activeSelf,Is.True);
+            var guard=initial.GetUnit("enemy-w1-2");
+            var guardName=(string)Call(simulation,"Label",guard.NameKey);
+            var casterName=(GameText)Field(Field(simulation,"skillBanner"),"casterName");
+            bool guardShown=false,heroRestored=false;
             var updateType=type.GetNestedType("Update",BindingFlags.NonPublic);var update=Activator.CreateInstance(updateType,true);
             updateType.GetField("Snapshot",Members).SetValue(update,match.Snapshot);updateType.GetField("Events",Members).SetValue(update,actions.ToArray());
             type.GetField("openingActions",Members).SetValue(session,update);
@@ -388,6 +458,27 @@ namespace AstralOath.Client.Tests
                 bool running=(bool)transition.GetType().GetProperty("IsRunning",Members).GetValue(transition);
                 int phase=(int)Field(transition,"phase");
                 var views=(IDictionary)Field(simulation,"views");
+                if(!running && casterName.gameObject.activeInHierarchy && (float)Field(simulation,"actionElapsed")>.2f)
+                {
+                    if(!guardShown && casterName.text==guardName)
+                    {
+                        guardShown=true;
+                        yield return Capture("MonsterTurn");
+                        Assert.That(hud.Require<GameText>("activeName").text,Is.EqualTo(guardName),
+                            "A queued monster turn must not show the previous hero while the snapshot is ahead.");
+                        Assert.That(hud.Require<GameText>("activeHp").text,Is.EqualTo($"{guard.CurrentHealth}/{guard.MaximumHealth}"));
+                        Assert.That(hud.Require<GameObject>("activeResource").activeSelf,Is.False);
+                        Assert.That(hud.Require<UnityEngine.UI.Image>("activePortrait").enabled,Is.False);
+                        Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentInChildren<MeshRenderer>(),Is.Not.Null);
+                    }
+                    else if(guardShown && !heroRestored && casterName.text!=guardName)
+                    {
+                        heroRestored=true;
+                        Assert.That(hud.Require<GameText>("activeName").text,Is.EqualTo(casterName.text));
+                        Assert.That(hud.Require<UnityEngine.UI.Image>("activePortrait").enabled,Is.True);
+                        Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentInChildren<MeshRenderer>(),Is.Null);
+                    }
+                }
                 bool HasDeathTail()=>views.Values.Cast<object>().Any(view=>(bool)view.GetType().GetProperty("IsDying",Members).GetValue(view));
                 if(running)ManualControls();
                 if(running && phase==0 && !runningWithTail)runningWithTail=HasDeathTail();
@@ -413,6 +504,7 @@ namespace AstralOath.Client.Tests
             File.WriteAllText(Path.Combine(traceDirectory,"WaveQueueTrace.json"),JsonConvert.SerializeObject(new{eventCount=actions.Count,first=actions.First().Sequence,last=actions.Last().Sequence,trace=queueTrace},Formatting.Indented));
             if(!ready)yield return Capture("QueuePending");
             Assert.That(ready,Is.True,"The same event queue must finish all old deaths and enter the next boss.");
+            Assert.That(guardShown && heroRestored,Is.True,"The batch must display both the monster's turn and a following hero turn.");
             Assert.That(phases,Is.EquivalentTo(new[]{0,1,2}));
             var world=scene.GetRootGameObjects().Single(root=>root.name==NodeLabel.Format("Units")).transform;
             var enemy=world.Find(NodeLabel.Path("Enemies")).GetChild(0).GetComponentInChildren<BattlePreviewActor>(true);
