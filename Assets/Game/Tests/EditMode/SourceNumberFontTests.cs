@@ -19,6 +19,31 @@ namespace AstralOath.Client.Tests
     {
         private const string Common = "Assets/Game/Common/Res/";
 
+        [Test]
+        public void DinmedNumbersKeepsStaticGlyphsAndSlashInTheOriginalAtlas()
+        {
+            var font = Load("DinmedNumbers");
+            Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
+            Assert.That(font.atlasTextures.Length, Is.EqualTo(1));
+            Assert.That(font.material.mainTexture, Is.SameAs(font.atlasTexture));
+            Assert.That(new string(font.characterTable.Select(ch => (char)ch.unicode).ToArray()),
+                Does.StartWith("0123456789,_ /"), "Keep the existing character order and append the ratio separator.");
+            var slash = font.characterTable.Single(ch => ch.unicode == '/').glyph;
+            Assert.That(slash.atlasIndex, Is.Zero);
+            Assert.That(slash.glyphRect.width * slash.glyphRect.height, Is.Positive);
+            Assert.That(slash.metrics.horizontalAdvance, Is.Positive);
+
+            void SameAsset(Object obj, long expected)
+            {
+                Assert.True(UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(obj, out string guid, out long id));
+                Assert.That(guid, Is.EqualTo("222de02f21a2fc243811dde141589661"));
+                Assert.That(id, Is.EqualTo(expected));
+            }
+            SameAsset(font, 11400000);
+            SameAsset(font.atlasTexture, 7507665648010060143L);
+            SameAsset(font.material, -1463222730850196770L);
+        }
+
         [TestCase("HeroLevelBitmapDigits")]
         [TestCase("EnhancementBitmapDigits")]
         public void SharedBitmapNumberGeneratorsArePublic(string name)

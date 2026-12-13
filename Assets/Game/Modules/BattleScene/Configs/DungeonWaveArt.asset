@@ -805,10 +805,24 @@ MonoBehaviour:
   bossHealthSub: {fileID: 21300000, guid: 23867630111456a192cfa51ccd6530ec, type: 3}
   levelFont: {fileID: 11400000, guid: da07f2c6587e4314f877fc576d5da297, type: 2}
   levelTag: {fileID: 21300000, guid: 8d954c37c988579983710db0fe3112d6, type: 3}
-  topBackdrop: {fileID: 21300000, guid: e015f0e9875d51ccb39e3108acf4bb37, type: 3}
-  waveSwords: {fileID: 21300000, guid: 4098c8f3d6cf5a279233aeb148d79578, type: 3}
-  lootIcon: {fileID: 21300000, guid: dfaf2f08ea955b3f86d05959308f3a95, type: 3}
+  topBackdrop: {fileID: 21300000, guid: 42c60a29c7925b3b89b25c3dc552b113, type: 3}
+  waveSwords: {fileID: 21300000, guid: 487b07b4af645d698e5656e530703741, type: 3}
+  lootIcon: {fileID: 21300000, guid: b1a09a6d8dc35ea9a1fe694fd998471e, type: 3}
   chargeEnd: {fileID: 21300000, guid: 818567231c4752c58c74aaaa1f614fed, type: 3}
+  skillBanner: {fileID: 21300000, guid: c8f5341740295bf5a0b5a78608f87fc2, type: 3}
+  counterRule: {fileID: 21300000, guid: 3f6e011596c74dcea5dd7614d7994e78, type: 3}
+  mapNow: {fileID: 21300000, guid: aa126137e2a45f88b07c76a058cceeac, type: 3}
+  mapLight: {fileID: 21300000, guid: 5039688381f05d9c84a3e59c08f1bfae, type: 3}
+  mapDot: {fileID: 21300000, guid: 8125dedd94cd581f8ffd435e6811bbde, type: 3}
+  mapStart: {fileID: 21300000, guid: 07b08bc409635d6cae71053d5d98306c, type: 3}
+  mapRoad: {fileID: 21300000, guid: 699eebdf281f51efb0e1f4b901d6316e, type: 3}
+  mapEnd: {fileID: 21300000, guid: aad57eec5bf057fbbb675ea2e8555037, type: 3}
+  mapAhead: {fileID: 21300000, guid: 706372c89be3525f99ef9ef8cf8a554d, type: 3}
+  mapGoal: {fileID: 21300000, guid: 0e83f6bd99155d50ba615103cbfdc92e, type: 3}
+  mapBattle: {fileID: 21300000, guid: cd9e2380c43058a8a3c11b37542e7c06, type: 3}
+  mapBoss: {fileID: 21300000, guid: b6df53705091511ba8a3413d288b6072, type: 3}
+  counterFont: {fileID: 11400000, guid: 222de02f21a2fc243811dde141589661, type: 2}
+  counterInk: {fileID: 2100000, guid: 9b78526e42b944eeb5aa7c2106e59474, type: 2}
   healthFill: {fileID: 21300000, guid: 3846677d35995a95bfe57c0a8636c961, type: 3}
   healthTrail: {fileID: 21300000, guid: 66760935ffa1590ca00d89bf2cce68ea, type: 3}
   healthSplit: {fileID: 21300000, guid: c729f82e3f675e80a64f8773c4d0c729, type: 3}

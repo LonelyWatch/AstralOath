@@ -42,6 +42,8 @@ namespace AstralOath.Client.BattleScene
         float clearStartSeconds,bossRevealSeconds;
         float entryTime,encounterScale;
         internal Action ArrivalEncounterStarted;
+        // The minimap follows the same clock as the ground and the party.
+        internal Action<float,bool> Travel;
         internal bool IsRunning=>completed!=null;
         internal bool HoldingClear{get;private set;}
         internal int EncounterAudioCues{get;private set;}
@@ -115,6 +117,7 @@ namespace AstralOath.Client.BattleScene
             completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
             runners=allies.ToArray();isBoss=bossWave;elapsed=0;phase=0;arrival=false;stageOrigin=stage?.WavePosition??0;
             stage?.SetCombatPhase(false);
+            Travel?.Invoke(0,false);
             foreach(var actor in runners)actor.BeginArrivalRun();
             arrow.Root.SetActive(true);arrow.Play("intro",false);LayoutArrow();
         }
@@ -129,6 +132,7 @@ namespace AstralOath.Client.BattleScene
             completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
             runners=allies.ToArray();arrival=true;phase=4;elapsed=entryTime=0;stageOrigin=stage?.WavePosition??0;
             stage?.SetCombatPhase(false);stage?.SetEntryRunProgress(0);
+            Travel?.Invoke(0,true);
             foreach(var actor in runners)actor.BeginPresentationControl();
             if(entryTitle)entryTitle.alpha=1;
             StopArrow();
@@ -174,11 +178,14 @@ namespace AstralOath.Client.BattleScene
             }
             if(phase==0)
             {
-                if(!arrival)stage?.SetWavePosition(stageOrigin+Mathf.Clamp01(elapsed/art.runSeconds));
+                float progress=Mathf.Clamp01(elapsed/art.runSeconds);
+                stage?.SetWavePosition(stageOrigin+progress);
+                Travel?.Invoke(progress,false);
                 foreach(var actor in runners)actor.AdvancePresentation(delta);
                 if(elapsed<art.runSeconds){TickArrow(delta);return;}
                 foreach(var actor in runners)actor.EndArrivalPose();runners=Array.Empty<BattlePreviewActor>();
                 StopArrow();
+                Travel?.Invoke(-1,false);
                 if(!isBoss){Finish();return;}
                 // This original track contains both Warning and BOSS. Its first boss
                 // attachment is the source boundary; never prepend its standalone variant.
@@ -244,7 +251,12 @@ namespace AstralOath.Client.BattleScene
                 elapsed+=step;entryTime+=step;remaining-=step;
                 if(entryTitle)entryTitle.alpha=1-Mathf.Clamp01((entryTime-art.entryTitleHoldSeconds)/art.entryTitleFadeSeconds);
                 foreach(var actor in runners)if(actor)actor.AdvancePresentation(step);
-                if(phase==5)stage?.SetEntryRunProgress(elapsed/art.entryRunSeconds);
+                if(phase==5)
+                {
+                    float progress=Mathf.Clamp01(elapsed/art.entryRunSeconds);
+                    stage?.SetEntryRunProgress(progress);
+                    Travel?.Invoke(progress,true);
+                }
                 if(phase==6){LayoutEncounter();encounter.Tick(step);}
                 if(elapsed<duration)return;
                 elapsed=0;
@@ -257,6 +269,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     foreach(var actor in runners)if(actor)actor.EndArrivalPose();runners=Array.Empty<BattlePreviewActor>();
                     stage?.SetEntryRunProgress(1);
+                    Travel?.Invoke(-1,true);
                     encounter.Root.SetActive(true);encounter.Play("animation",false);LayoutEncounter();
                     if(art.entryEncounterSound){sounds.Play(audio,art.entryEncounterSound);EncounterAudioCues++;}
                     ArrivalEncounterStarted?.Invoke();phase=6;
@@ -294,6 +307,7 @@ namespace AstralOath.Client.BattleScene
         }
         internal void Cancel()
         {
+            if(IsRunning)Travel?.Invoke(-1,arrival);
             foreach(var actor in runners)if(actor)
             {if(arrival&&phase==4)actor.EndPresentationControl();else actor.EndArrivalPose();}
             runners=Array.Empty<BattlePreviewActor>();

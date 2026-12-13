@@ -11,7 +11,7 @@ namespace AstralOath.Client.BattleScene
         private const float EntranceSeconds = .13f;
         private const float VisibleSeconds = 1.8f;
         private const float ExitSeconds = .18f;
-        private static readonly Vector2 Home = new Vector2(12f, -51f);
+        private readonly Vector2 home;
         private readonly RectTransform root;
         private readonly CanvasGroup visibility;
         private readonly Image icon;
@@ -22,30 +22,50 @@ namespace AstralOath.Client.BattleScene
         private float elapsed;
 
         internal BattleSkillBanner(RectTransform topBar, GameText style, IReadOnlyDictionary<string, Sprite> sprites)
+            : this(topBar, style, sprites, null) { }
+
+        internal BattleSkillBanner(RectTransform topBar, GameText style, IReadOnlyDictionary<string, Sprite> sprites, Sprite dungeonPlate)
         {
-            waveLabel = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave"))?.gameObject;
-            wavePlate = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave Plate"))?.gameObject;
-            root = Rect(topBar, "Skill Use Banner", Home, new Vector2(360f, 80f));
+            // game_eff_skill.csb at 1.5 design units per source pixel. Its two gold rules
+            // are already in the sprite, and the dungeon counters stay above the top rule.
+            home = dungeonPlate ? new Vector2(-1.5f, -21f) : new Vector2(12f, -51f);
+            root = Rect(topBar, "Skill Use Banner", home, dungeonPlate ? new Vector2(540f, 186f) : new Vector2(360f, 80f));
             var canvas = root.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
-            canvas.sortingLayerID = topBar.GetComponentInParent<Canvas>().sortingLayerID;
+            var parentCanvas = topBar.GetComponentInParent<Canvas>(true);
+            if (parentCanvas) canvas.sortingLayerID = parentCanvas.sortingLayerID;
             canvas.sortingOrder = BattleHud.SkillBannerOrder;
             visibility = root.gameObject.AddComponent<CanvasGroup>();
             visibility.blocksRaycasts = false;
             visibility.interactable = false;
 
-            var plate = Art(root, "Black Gold Plate", sprites.GetValueOrDefault("_box_black_gold"),
-                new Vector2(-65f, 35f), new Vector2(432f, 150f));
-            if (plate.sprite && plate.sprite.border.sqrMagnitude > 0f) plate.type = Image.Type.Sliced;
-            var line = sprites.GetValueOrDefault("_bar_1");
-            var warm = new Color32(203, 168, 106, 160);
-            Art(root, "Top Rule", line, new Vector2(74f, 4f), new Vector2(222f, 15f)).color = warm;
-            Art(root, "Bottom Rule", line, new Vector2(74f, -74f), new Vector2(222f, 15f)).color = warm;
-
-            icon = Art(root, "Skill Icon", null, new Vector2(0f, -1f), new Vector2(79f, 79f));
+            if (dungeonPlate)
+            {
+                var plate = Art(root, "Skill Plate", dungeonPlate, Vector2.zero, root.sizeDelta);
+                plate.color = new Color32(255, 255, 255, 242);
+                // Keep the node centre at (48,80) in the original top-left coordinates;
+                // the transparent padding belongs to each individual skill sprite.
+                icon = Art(root, "Skill Icon", null, new Vector2(13.5f, -36f), new Vector2(120f, 126f));
+                // The localized TMP glyphs sit one source pixel higher than the original text.
+                casterName = Label(root, style, "Caster Name", new Vector2(135f, -55f), 29.16f, new Color32(196, 153, 99, 255));
+                skillName = Label(root, style, "Skill Name", new Vector2(133.5f, -91f), 27f, Color.white);
+            }
+            else
+            {
+                waveLabel = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave"))?.gameObject;
+                wavePlate = topBar.Find(global::AstralOath.Client.Core.NodeLabel.Path("Wave Plate"))?.gameObject;
+                var plate = Art(root, "Black Gold Plate", sprites.GetValueOrDefault("_box_black_gold"),
+                    new Vector2(-65f, 35f), new Vector2(432f, 150f));
+                if (plate.sprite && plate.sprite.border.sqrMagnitude > 0f) plate.type = Image.Type.Sliced;
+                var line = sprites.GetValueOrDefault("_bar_1");
+                var warm = new Color32(203, 168, 106, 160);
+                Art(root, "Top Rule", line, new Vector2(74f, 4f), new Vector2(222f, 15f)).color = warm;
+                Art(root, "Bottom Rule", line, new Vector2(74f, -74f), new Vector2(222f, 15f)).color = warm;
+                icon = Art(root, "Skill Icon", null, new Vector2(0f, -1f), new Vector2(79f, 79f));
+                casterName = Label(root, style, "Caster Name", new Vector2(96f, -6f), 22f, new Color32(215, 183, 124, 255));
+                skillName = Label(root, style, "Skill Name", new Vector2(96f, -37f), 25f, Color.white);
+            }
             icon.preserveAspect = true;
-            casterName = Label(root, style, "Caster Name", new Vector2(96f, -6f), 22f, new Color32(215, 183, 124, 255));
-            skillName = Label(root, style, "Skill Name", new Vector2(96f, -37f), 25f, Color.white);
             Hide();
         }
 
@@ -62,7 +82,7 @@ namespace AstralOath.Client.BattleScene
             icon.enabled = image;
             elapsed = 0f;
             visibility.alpha = 1f;
-            root.anchoredPosition = Home + Vector2.left * 22f;
+            root.anchoredPosition = home + Vector2.left * 22f;
             root.gameObject.SetActive(true);
         }
 
@@ -77,7 +97,7 @@ namespace AstralOath.Client.BattleScene
                 return;
             }
             float entry = Mathf.Clamp01(elapsed / EntranceSeconds);
-            root.anchoredPosition = Home + Vector2.left * (22f * (1f - entry) + 32f * exit);
+            root.anchoredPosition = home + Vector2.left * (22f * (1f - entry) + 32f * exit);
             visibility.alpha = cutin ? 0f : 1f - exit;
         }
 

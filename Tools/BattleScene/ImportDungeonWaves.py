@@ -29,7 +29,14 @@ NAMES={'uieff_boss_encounter.spine.json':'BossIntroSpine.json',
        '_game_hud_bar_boss_brd.png':'BossHealthFrame.png',
        '_game_hud_bar_boss_brd2.png':'BossHealthSub.png'}
 HUD_ROOTS=('img/cm_hud_top_titlebg.png','img/cm_icon_etcbattle.png','img/_game_hud_bar_charge_end.png')+tuple('img/_game_hud_bar_charge_bg_'+str(n)+'.png' for n in range(2,6))+tuple('img/_game_hud_bar_charge_'+str(i)+'_'+str(n)+'.png' for n in range(2,6) for i in range(1,n))
-ROOTS+=HUD_ROOTS
+COUNTERS={'game_hud_minimap_bg.png':'CounterPanel','cm_icon_etcbp_b.png':'CounterWave',
+          'cm_icon_etcbag_b.png':'CounterBag','game_hud_skill_eff_bg.png':'SkillBanner'}
+ROUTE={'now':'Now','now_lig':'Light','icon_dot':'Dot','icon_battle':'Battle','icon_boss':'Boss',
+       'icon_tile_ok_0100':'Start','icon_tile_ok_1111':'Road','icon_tile_ok_1000':'End',
+       'icon_tile_yet_1111':'Ahead','icon_tile_yet_1000':'Goal'}
+COUNTERS.update({'game_map_'+name+'.png':'Map'+stem for name,stem in ROUTE.items()})
+ROOTS+=HUD_ROOTS+tuple('img/'+name for name in COUNTERS)
+NAMES.update({name:'Hud/'+stem+'.png' for name,stem in COUNTERS.items()})
 ROOTS+=('effect/uieff_encounter_banner.cfx','effect/ui_game_hud_go.cfx')
 SHARED_DOT='Particles/pati_03.png'
 NAMES.update({'ui_game_hud_go.cfx.json':'RunArrowFx.json',
@@ -45,7 +52,8 @@ NAMES.update({'uieff_encounter_banner.spine.json':'EntryIntroSpine.json',
 NAMES.update({'cm_hud_top_titlebg.png':'Hud/TopBackdrop.png','cm_icon_etcbattle.png':'Hud/WaveSwords.png','_game_hud_bar_charge_end.png':'Hud/ChargeEnd.png'})
 NAMES.update({'_game_hud_bar_charge_bg_'+str(n)+'.png':'Hud/ChargeBase'+str(n)+'.png' for n in range(2,6)})
 NAMES.update({'_game_hud_bar_charge_'+str(i)+'_'+str(n)+'.png':'Hud/Charge'+str(i)+'Of'+str(n)+'.png' for n in range(2,6) for i in range(1,n)})
-LAYOUTS=('wnd/game_hud_battle_step.csb','wnd/hpbar_boss.csb')
+LAYOUTS=('wnd/game_hud_battle_step.csb','wnd/hpbar_boss.csb',
+         'wnd/game_hud_minimap.csb','wnd/game_eff_skill.csb')
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 def guid(path):return uuid.uuid5(uuid.NAMESPACE_URL,'AstralOath/'+path.relative_to(ROOT).as_posix()).hex

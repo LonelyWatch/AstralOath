@@ -211,6 +211,11 @@
   ],
   "controlImages": [
     {
+      "name": "TeamShade",
+      "file": "_black_s.png",
+      "sha256": "8283cfd4ce27d8f119c0a214478dd9316d9661a3a2668d61a4e5df574f521eac"
+    },
+    {
       "name": "TitleRibbon",
       "file": "_titlebg_red_big.png",
       "sha256": "0406f1a913a0d02564a8b0105ecc5387c9014f41fc65e9a10ce17247cc8e59cb"

@@ -21,6 +21,10 @@ namespace AstralOath.Client.BattleScene
         public Sprite bossHealthBase,bossHealthFrame,bossHealthSub;
         public TMP_FontAsset levelFont;
         public Sprite levelTag,topBackdrop,waveSwords,lootIcon,chargeEnd;
+        public Sprite skillBanner,counterRule;
+        public Sprite mapNow,mapLight,mapDot,mapStart,mapRoad,mapEnd,mapAhead,mapGoal,mapBattle,mapBoss;
+        public TMP_FontAsset counterFont;
+        public Material counterInk;
         public Sprite healthFill,healthTrail,healthSplit;
         public DungeonSkillCharge[] skillCharges=System.Array.Empty<DungeonSkillCharge>();
         public AudioClip bossWarning,bossEncounter,stageClear;

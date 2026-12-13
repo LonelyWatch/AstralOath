@@ -11,3 +11,7 @@
 ## 副本跑动与结算衔接
 
 DungeonWaveAuthor.InstallRunArrow 从现有副本波次目录读取箭头骨骼、CFX、粒子和图页，复用已有粒子贴图。单独更新共享 DungeonWaveArt 配置时使用此入口，重新生成整套波次配置时保持相同的绑定和时长。
+
+## 配队和战斗左上角的局部生成
+
+`DungeonUiAuthor.InstallReadyLight` 根据副本来源清单只导入队伍暗底，应用准备页背景材质并保存准备页。`ArenaUiBuilder.GenerateDinmedNumbers` 在既有数字字库中补齐波次斜杠。运行波次素材导入后，`DungeonWaveAuthor.InstallCounters` 更新技能横幅、计数和路线引用。完整生成也调用同一配置逻辑。

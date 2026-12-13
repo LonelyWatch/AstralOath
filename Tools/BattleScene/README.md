@@ -68,3 +68,7 @@ Unity 的SpriteRenderer已将实例颜色转换到渲染色域；本目录Sprite
 ## 副本跑动与结算衔接
 
 ImportDungeonWaves.py 从只读来源登记 ui_game_hud_go、ui_move_guide_arrow 和随箭头移动的粒子数据。用 --check 核对原始输入与项目文件。后续执行 DungeonWaveAuthor.InstallRunArrow 绑定效果，箭头图页由骨骼使用，不作为界面小图打入通用图集。
+
+## 副本计数和行进路线
+
+`ImportDungeonWaves.py --source <sourceRoot>` 读取 `SevenEpicRaw` 中的副本素材，按 `game_hud_minimap.csb`、`game_eff_skill.csb` 登记布局来源，把地图分片、事件标记、计数图和技能底图写入 `DungeonWaves/Hud` 供现有 V2 图集收集。附加 `--check` 只核对输出。更新后使用 `DungeonWaveAuthor.InstallCounters` 生成引用。

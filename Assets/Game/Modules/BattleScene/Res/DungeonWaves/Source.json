@@ -25,6 +25,20 @@
     "img/_game_hud_bar_charge_2_5.png",
     "img/_game_hud_bar_charge_3_5.png",
     "img/_game_hud_bar_charge_4_5.png",
+    "img/game_hud_minimap_bg.png",
+    "img/cm_icon_etcbp_b.png",
+    "img/cm_icon_etcbag_b.png",
+    "img/game_hud_skill_eff_bg.png",
+    "img/game_map_now.png",
+    "img/game_map_now_lig.png",
+    "img/game_map_icon_dot.png",
+    "img/game_map_icon_battle.png",
+    "img/game_map_icon_boss.png",
+    "img/game_map_icon_tile_ok_0100.png",
+    "img/game_map_icon_tile_ok_1111.png",
+    "img/game_map_icon_tile_ok_1000.png",
+    "img/game_map_icon_tile_yet_1111.png",
+    "img/game_map_icon_tile_yet_1000.png",
     "effect/uieff_encounter_banner.cfx",
     "effect/ui_game_hud_go.cfx"
   ],
@@ -432,6 +446,13 @@
       "assetSha256": "83eeb1069f8ef3b43d16105002c8a90fb098fd87b5708741f399c0037f04fea7"
     },
     {
+      "source": "SevenEpicRaw/img/cm_icon_etcbag_b.png",
+      "sourceSha256": "c35e39228284cfe4458245f43fdf2f357ee15ca9d2e63bd4d77dd55884994acf",
+      "asset": "Hud/CounterBag.png",
+      "dependencies": [],
+      "assetSha256": "c35e39228284cfe4458245f43fdf2f357ee15ca9d2e63bd4d77dd55884994acf"
+    },
+    {
       "source": "SevenEpicRaw/img/cm_icon_etcbattle.png",
       "sourceSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931",
       "asset": "Hud/WaveSwords.png",
@@ -439,11 +460,102 @@
       "assetSha256": "5f574ce5039edbd15e62ed2f419a10f8493fc7815da7a39acfee56868d4a3931"
     },
     {
+      "source": "SevenEpicRaw/img/cm_icon_etcbp_b.png",
+      "sourceSha256": "c6bc43fe2e05fb84dd416521153231229b3b2faba51a4195ddb236ee3884d062",
+      "asset": "Hud/CounterWave.png",
+      "dependencies": [],
+      "assetSha256": "c6bc43fe2e05fb84dd416521153231229b3b2faba51a4195ddb236ee3884d062"
+    },
+    {
       "source": "SevenEpicRaw/img/game_hud_bar_boss.png",
       "sourceSha256": "ef32e9bac3bb9ec083d63e41c58db03a33896cde2b5e87dc1d6715b7c40d19cd",
       "asset": "BossHealthBase.png",
       "dependencies": [],
       "assetSha256": "ef32e9bac3bb9ec083d63e41c58db03a33896cde2b5e87dc1d6715b7c40d19cd"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_hud_minimap_bg.png",
+      "sourceSha256": "22042f37e9fbae51377263f771620b4ec96137c041354a9b4c87262388871e5e",
+      "asset": "Hud/CounterPanel.png",
+      "dependencies": [],
+      "assetSha256": "22042f37e9fbae51377263f771620b4ec96137c041354a9b4c87262388871e5e"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_hud_skill_eff_bg.png",
+      "sourceSha256": "483262f06212028edd1d05f70c59503d3169cc1d6e77d940eac119b118b3f07e",
+      "asset": "Hud/SkillBanner.png",
+      "dependencies": [],
+      "assetSha256": "483262f06212028edd1d05f70c59503d3169cc1d6e77d940eac119b118b3f07e"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_battle.png",
+      "sourceSha256": "5516309648c2d45490a063861235157f84dec927ffe218943b451024024b2bf3",
+      "asset": "Hud/MapBattle.png",
+      "dependencies": [],
+      "assetSha256": "5516309648c2d45490a063861235157f84dec927ffe218943b451024024b2bf3"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_boss.png",
+      "sourceSha256": "194074f35b4bc16fea7503468f12b27a226b28aa95ae4e97aa20ba82b19aa15c",
+      "asset": "Hud/MapBoss.png",
+      "dependencies": [],
+      "assetSha256": "194074f35b4bc16fea7503468f12b27a226b28aa95ae4e97aa20ba82b19aa15c"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_dot.png",
+      "sourceSha256": "0223afdc2a112015e1a77d85af36a997c09e474f195706105ded2b10a8ef7c50",
+      "asset": "Hud/MapDot.png",
+      "dependencies": [],
+      "assetSha256": "0223afdc2a112015e1a77d85af36a997c09e474f195706105ded2b10a8ef7c50"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_tile_ok_0100.png",
+      "sourceSha256": "beb11570188f6f43007569819377cee088fcde027e74a2d0932fb984ecacb63e",
+      "asset": "Hud/MapStart.png",
+      "dependencies": [],
+      "assetSha256": "beb11570188f6f43007569819377cee088fcde027e74a2d0932fb984ecacb63e"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_tile_ok_1000.png",
+      "sourceSha256": "22e3d7cdf2b658a454a7abace3e5fcd8d462e55cd943ca3bcc3beb2df41ed6c3",
+      "asset": "Hud/MapEnd.png",
+      "dependencies": [],
+      "assetSha256": "22e3d7cdf2b658a454a7abace3e5fcd8d462e55cd943ca3bcc3beb2df41ed6c3"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_tile_ok_1111.png",
+      "sourceSha256": "4f43dd9ed8b51c593d711ad72ce761e31bffa062ec2a0a0d49d90cf5d4965e6d",
+      "asset": "Hud/MapRoad.png",
+      "dependencies": [],
+      "assetSha256": "4f43dd9ed8b51c593d711ad72ce761e31bffa062ec2a0a0d49d90cf5d4965e6d"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_tile_yet_1000.png",
+      "sourceSha256": "1ff4a1934879537cd03768f2f8eb1767846b9cd971bf0d20c73a05c082c8cb10",
+      "asset": "Hud/MapGoal.png",
+      "dependencies": [],
+      "assetSha256": "1ff4a1934879537cd03768f2f8eb1767846b9cd971bf0d20c73a05c082c8cb10"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_icon_tile_yet_1111.png",
+      "sourceSha256": "e2ad810b915bb97f368c733b7db714f0810f60f3c06167f25764f4e2525d601d",
+      "asset": "Hud/MapAhead.png",
+      "dependencies": [],
+      "assetSha256": "e2ad810b915bb97f368c733b7db714f0810f60f3c06167f25764f4e2525d601d"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_now.png",
+      "sourceSha256": "ce49a6a2fd7f109372b71ed18b9d283d45e63eaa7d7145a4a7c6546eea5da28c",
+      "asset": "Hud/MapNow.png",
+      "dependencies": [],
+      "assetSha256": "ce49a6a2fd7f109372b71ed18b9d283d45e63eaa7d7145a4a7c6546eea5da28c"
+    },
+    {
+      "source": "SevenEpicRaw/img/game_map_now_lig.png",
+      "sourceSha256": "02565c3f10fd8f9387537c2be697fc445b58737c16149d7432c2e2a889eb180a",
+      "asset": "Hud/MapLight.png",
+      "dependencies": [],
+      "assetSha256": "02565c3f10fd8f9387537c2be697fc445b58737c16149d7432c2e2a889eb180a"
     },
     {
       "source": "SevenEpicRaw/particle/pati_03.sct",
@@ -468,6 +580,14 @@
     {
       "source": "SevenEpicRaw/wnd/hpbar_boss.csb",
       "sha256": "ff55e00c93df4660bb3ff8a5b46007f80db74a5b56989125cee3f67b83cf44de"
+    },
+    {
+      "source": "SevenEpicRaw/wnd/game_hud_minimap.csb",
+      "sha256": "269a5f2cdbce712b67353d5fe85a41f0566a2001999c5df43313d5b0e297c028"
+    },
+    {
+      "source": "SevenEpicRaw/wnd/game_eff_skill.csb",
+      "sha256": "7a21a382359cbcaf283737dcd9d3d574f72c401ff019be63f0c981c7a576a130"
     }
   ],
   "reference": {

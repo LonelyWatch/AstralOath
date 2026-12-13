@@ -13,6 +13,46 @@ namespace AstralOath.Editor
     public static partial class DungeonUiAuthor
     {
         static Sprite ReadyIcon(string name)=>Load<Sprite>(FormationArt+"Controls/"+name+".png");
+        public static void InstallReadyLight()
+        {
+            ImportSources("TeamShade");
+            const string path=Prefabs+"DungeonReady.prefab";
+            var root=PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                ConfigureReadyLight(root,root.GetComponent<BindingMap>().Require<BindingMap>("formation"));
+                PrefabUtility.SaveAsPrefabAsset(root,path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        static void ConfigureReadyLight(GameObject root,BindingMap shared)
+        {
+            const string path=Root+"Res/ReadyBackdrop.mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material)
+            {
+                material=new Material(Load<Shader>(Common+"Materials/SourceOverlay.shader"));
+                AssetDatabase.CreateAsset(material,path);
+            }
+            material.SetFloat("_ReferenceBlackLevel",1);
+            material.EnableKeyword("REFERENCE_BLACK_LEVEL");
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            root.transform.Find("Backdrop").GetComponent<Image>().material=material;
+
+            // battle_ready/left_bg uses _black_s at 76/255. Keep the shared arena rail intact.
+            var backing=shared.Require<ScrollRect>("squads").transform.parent.Find(NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();
+            backing.sprite=ReadyIcon("TeamShade");
+            backing.color=new Color32(255,255,255,76);
+            backing.material=Load<Material>(Common+"Materials/SourceOverlay.mat");
+            backing.enabled=true;
+            backing.rectTransform.offsetMin=Vector2.zero;
+            backing.rectTransform.offsetMax=new Vector2(-12,4.5f);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(backing);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(backing.rectTransform);
+        }
+
         static GameObject BuildReady(DungeonUiArt art)
         {
             var keys=new List<(string,Object)>();var root=Page("DungeonReady",art,true,out var body,keys);
@@ -38,8 +78,7 @@ namespace AstralOath.Editor
                 var rect=(RectTransform)health.transform;rect.sizeDelta=new Vector2(62f*1.44f,16f*.9f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
             }
-            // formation.csb/Layer/new/_bg is hidden. Its legacy blue backing is not the active PvE rail.
-            var backing=shared.Require<ScrollRect>("squads").transform.parent.Find(NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();backing.enabled=false;PrefabUtility.RecordPrefabInstancePropertyModifications(backing);
+            ConfigureReadyLight(root,shared);
             shared.Require<GameButton>("confirm").GetComponent<BindingMap>().Require<Image>("costIcon").sprite=Load<Sprite>(Common+"Textures/ItemIcon/Energy.png");
             keys.Add(("formation",shared));
             var title=Text(body,"Title",new Vector2(-650,490.5f),new Vector2(420,60),38,TextAlignmentOptions.MidlineLeft);title.color=Color.white;title.fontStyle=FontStyles.Bold;keys.Add(("title",title));

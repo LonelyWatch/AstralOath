@@ -119,6 +119,59 @@ namespace AstralOath.Client.Tests
             Assert.That(Call(warm,"Take",scene,catalog,banks,impact,ids),Is.Null);
         }
 
+        [UnityTest]
+        public IEnumerator DungeonTravelReusesRouteCellsAndReleasesTheHudOnCancellation()
+        {
+            SceneManager.sceneLoaded+=DisablePreview;
+            scene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host=scene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(value=>value);
+            var hud=(BindingMap)Field(host,"hud");
+            var art=(DungeonWaveArt)Field(host,"waveArt");
+            var top=hud.transform.Find(NodeLabel.Path("Top Bar"));
+            var counter=hud.Require<GameText>("wave");
+            var initial=counter.rectTransform.anchoredPosition;
+            var gate=counter.GetComponent<CanvasGroup>();
+            var priorAlpha=gate?gate.alpha:1f;
+            bool priorIgnore=gate&&gate.ignoreParentGroups,priorBlocks=!gate||gate.blocksRaycasts;
+            var type=typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.DungeonWaveHud",true);
+            const int limit=BattleWaveDefinition.MaximumWaves;
+            for(int binding=0;binding<3;binding++)
+            {
+                using(var view=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{hud,art},null))
+                {
+                    // PrepareOnline can replace a binding before Unity flushes delayed destruction.
+                    if(binding==1)yield return null;
+                    Call(view,"SetRoute",limit,limit,true);Call(view,"SetTravel",.5f,false);
+                    var map=top.Find("DungeonWaveHud/TravelMap");
+                    var track=map.Find("MapTrack");
+                    Assert.That(track.childCount,Is.EqualTo(limit+1));
+                    var goal=track.GetChild(limit).GetComponent<UnityEngine.UI.Image>();
+                    Assert.That(goal.sprite,Is.SameAs(Field(art,"mapGoal")));
+                    Assert.That(goal.material,Is.SameAs(Field(art,"counterInk")),"The untouched road is too bright in linear lighting.");
+                    Call(view,"SetTravel",1f,false);
+                    Assert.That(goal.sprite,Is.SameAs(Field(art,"mapEnd")));
+                    Call(view,"SetTravel",-1f,false);
+                    Assert.That(map.gameObject.activeSelf,Is.False);
+                    Call(view,"SetRoute",1,1,false);Call(view,"SetTravel",.5f,true);
+                    Assert.That(track.childCount,Is.EqualTo(limit+1),"Rebinding the route must reuse its tile pool.");
+                    Assert.That(track.Cast<Transform>().Count(tile=>tile.gameObject.activeSelf),Is.EqualTo(2));
+                    Assert.That(map.Find("MapBoss").gameObject.activeSelf,Is.False);
+                    if(binding==0)gate=counter.GetComponent<CanvasGroup>();
+                    Assert.That(counter.GetComponent<CanvasGroup>(),Is.SameAs(gate));
+                    Assert.That(gate.ignoreParentGroups,Is.True);
+                }
+                Assert.That(counter.rectTransform.anchoredPosition,Is.EqualTo(initial));
+                if(binding==0)continue;
+                yield return null;
+                Assert.That(counter.GetComponents<CanvasGroup>(),Is.EqualTo(new[]{gate}));
+                Assert.That(gate.alpha,Is.EqualTo(priorAlpha));
+                Assert.That(gate.blocksRaycasts,Is.EqualTo(priorBlocks));
+                Assert.That(gate.ignoreParentGroups,Is.EqualTo(priorIgnore));
+                Assert.That(top.Find("DungeonWaveHud")==null,Is.True,"Cancelled route cannot survive into a second battle.");
+            }
+        }
+
         [UnityTest,Timeout(150000)]
         public IEnumerator QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss()
         {
@@ -191,6 +244,7 @@ namespace AstralOath.Client.Tests
             bool observedPendingSource=false;
             Assert.That(cues.Count,Is.Zero,"Live dungeon installation must leave skill preparation for the entry frames.");
             Call(host,"BeginOnlineArrival");
+            AssertTravelMap(hud,true,true,0);
             var autoPanel=hud.Require<BindingMap>("dungeonIntro").Require<CanvasGroup>("auto");
             void ManualControls()
             {
@@ -219,8 +273,14 @@ namespace AstralOath.Client.Tests
                     Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.False);
                 }
                 ManualControls();
-                if(!capturedArrival&&arrivalClock>.5f){capturedArrival=true;yield return Capture("InitialRunning");}
+                var entryRun=Field(simulation,"waveTransition");
+                if(!capturedArrival&&(int)Field(entryRun,"phase")==5 && (float)Field(entryRun,"elapsed")>.2f)
+                {
+                    AssertTravelMap(hud,true,true,(float)Field(entryRun,"elapsed")/waveArt.entryRunSeconds);
+                    capturedArrival=true;yield return Capture("InitialRunning");
+                }
             }
+            Assert.That(capturedArrival,Is.True);
             Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.True);
             Assert.That(batches,Is.GreaterThan(1),"Installation must not simply move the whole stall to one frame of the run.");
             Assert.That(observedPendingSource,Is.True,"Yield to the player while preparing the large c2007 S3 dependency.");
@@ -241,6 +301,7 @@ namespace AstralOath.Client.Tests
                 }
             }
             Call(host,"FinishOnlineEntry");
+            AssertTravelMap(hud,false,true);
             foreach(var enemyActor in enteringEnemies)
                 Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.False);
             WriteRenderState(hud,"WaveOneRenderState");
@@ -303,6 +364,7 @@ namespace AstralOath.Client.Tests
                 {
                     AssertDungeonHud(hud,false,true);
                     AssertStageShade(simulation,false);
+                    if(phase==0)AssertTravelMap(hud,true,false,phaseTime/waveArt.runSeconds);
                     phases.Add(phase);yield return Capture(phase==0?"Running":phase==1?"Warning":"BossIntro");
                     if(phase==2)
                     {
@@ -325,6 +387,7 @@ namespace AstralOath.Client.Tests
             Assert.That(enemy.GetType().GetProperty("HeroId",Members).GetValue(enemy),Is.EqualTo("spirit_d_b_mon1"));
             Assert.That(hud.transform.Find("DungeonBossHud").gameObject.activeInHierarchy,Is.True);
             Assert.That(hud.Require<GameText>("wave").text,Is.EqualTo("2/2"));
+            AssertTravelMap(hud,false,false);
             yield return new WaitForSecondsRealtime(.35f);
             AssertStageShade(simulation,true);
             yield return Capture("BossWave");
@@ -416,7 +479,12 @@ namespace AstralOath.Client.Tests
                             BossFailure("Damage must leave a visible red trail, including the lethal hit.");
                         previousHealth=health;
                         if(camera && !sawCamera){sawCamera=true;yield return Capture("BossCamera");}
-                        if(hit && !sawHit){sawHit=true;yield return Capture("BossHit");}
+                        if(hit && !sawHit)
+                        {
+                            sawHit=true;
+                            AssertDungeonSkillBanner(hud,waveArt);
+                            yield return Capture("BossHit");
+                        }
                         if(death && !sawDeath){sawDeath=true;yield return Capture("BossDeath");}
                     }
                     if(running && (int)Field(transition,"phase")==3)
@@ -446,6 +514,79 @@ namespace AstralOath.Client.Tests
             Assert.That(hud.GetComponents<CanvasGroup>(),Has.Length.EqualTo(1));
             Assert.That((CanvasGroup)Call(host,"EnsureHudGate"),Is.SameAs(retainedGate));
 
+        }
+        static void AssertTravelMap(BindingMap hud,bool visible,bool arrival,float progress=0)
+        {
+            var owner=(RectTransform)hud.transform.Find(NodeLabel.Path("Top Bar")).Find("DungeonWaveHud");
+            var wave=hud.Require<GameText>("wave");
+            var map=(RectTransform)owner.Find("TravelMap");
+            Assert.That(map,Is.Not.Null,"The travelling minimap is missing above the dungeon counter strip.");
+            Assert.That(map.gameObject.activeInHierarchy,Is.EqualTo(visible));
+            Assert.That(wave.text,Is.EqualTo(arrival?"1/2":"2/2"));
+            Assert.That(owner.anchoredPosition.y,Is.EqualTo(visible?-196.11f:0).Within(.01f));
+            Assert.That(wave.rectTransform.anchoredPosition.y,Is.EqualTo(owner.anchoredPosition.y-30).Within(.01f));
+            foreach(var item in new Transform[]{owner,wave.transform})
+            {
+                var group=item.GetComponent<CanvasGroup>();
+                Assert.That(group&&group.ignoreParentGroups,Is.EqualTo(visible&&arrival),
+                    "Only the travelling entry map and counters can escape the entry cover.");
+                if(group)Assert.That(group.blocksRaycasts,Is.False);
+            }
+            if(!visible)return;
+            Assert.That(map.rect.size,Is.EqualTo(new Vector2(336,195)));
+            Assert.That(map.GetComponent<UnityEngine.UI.RectMask2D>(),Is.Not.Null);
+            var player=(RectTransform)map.Find("MapNow");
+            Assert.That(player.anchoredPosition,Is.EqualTo(new Vector2(168,-97.5f)));
+            var marker=(RectTransform)map.Find(arrival?"MapBattle":"MapBoss");
+            Assert.That(marker.gameObject.activeInHierarchy,Is.EqualTo(!arrival||progress>0),"No battle glyph before the opening run.");
+            Assert.That(map.Find("MapDot").gameObject.activeInHierarchy,Is.EqualTo(!arrival));
+            var expected=player.anchoredPosition+Vector2.one*(42f/Mathf.Sqrt(2f)*(1-progress));
+            Assert.That(Vector2.Distance(marker.anchoredPosition,expected),Is.LessThan(.05f),"The next encounter must follow the real running clock.");
+            var target=map.Find(arrival?"MapTrack/MapTile1":"MapTrack/MapTile2");
+            Assert.That(Vector3.Distance(marker.position,target.position),Is.LessThan(.05f),"Encounter and track must advance together.");
+            foreach(var image in map.GetComponentsInChildren<UnityEngine.UI.Image>())
+            {
+                Assert.That(image.sprite,Is.Not.Null,image.name);
+                Assert.That(image.raycastTarget,Is.False,image.name);
+            }
+        }
+        static void AssertDungeonSkillBanner(BindingMap hud,DungeonWaveArt art)
+        {
+            var top=hud.transform.Find(NodeLabel.Path("Top Bar"));
+            var banner=top.Find(NodeLabel.Path("Skill Use Banner"));
+            Assert.That(banner.gameObject.activeInHierarchy,Is.True);
+            var wave=hud.Require<GameText>("wave");
+            Assert.That(wave.isActiveAndEnabled,Is.True,"Dungeon skills must keep the current wave visible alongside loot.");
+            Assert.That(wave.text,Is.EqualTo("2/2"));
+            var loot=top.Find("DungeonWaveHud/LootCount").GetComponent<GameText>();
+            Assert.That(loot.isActiveAndEnabled,Is.True);
+            Assert.That(loot.text,Is.EqualTo("0"),"No drops have been delivered in the controlled battle.");
+            Assert.That(wave.font,Is.SameAs(art.counterFont));
+            Assert.That(loot.font,Is.SameAs(art.counterFont));
+            Assert.That(wave.font.HasCharacter('/'),Is.True);
+            wave.ForceMeshUpdate();
+            Assert.That(wave.textInfo.characterCount,Is.EqualTo(3));
+            Assert.That(wave.textInfo.characterInfo.Take(3).All(character=>character.isVisible),Is.True);
+            var plate=art.skillBanner;
+            Assert.That(plate,Is.Not.Null,"The original game_eff_skill plate includes both gold rules.");
+            var images=banner.GetComponentsInChildren<UnityEngine.UI.Image>(true);
+            Assert.That(images.Length,Is.EqualTo(2),"Use the single source plate and the active skill icon.");
+            var background=images.Single(image=>image.sprite==plate);
+            Assert.That(background.color.a,Is.EqualTo(242f/255f).Within(.001f));
+            Assert.That(background.rectTransform.rect.size,Is.EqualTo(new Vector2(540f,186f)));
+            var icon=banner.Find(NodeLabel.Path("Skill Icon")).GetComponent<UnityEngine.UI.Image>();
+            Assert.That(icon.isActiveAndEnabled && icon.sprite,Is.True);
+            var center=icon.rectTransform.anchoredPosition+icon.rectTransform.rect.center;
+            Assert.That(center,Is.EqualTo(new Vector2(73.5f,-99f)),
+                "The skill centre must follow the original plate without a second offset for sprite padding.");
+            foreach(string label in new[]{"Caster Name","Skill Name"})
+            {
+                var text=banner.Find(NodeLabel.Path(label)).GetComponent<GameText>();
+                Assert.That(text.font,Is.Not.SameAs(art.counterFont),"Names must retain the locale font.");
+                text.ForceMeshUpdate();
+                Assert.That(text.textInfo.characterCount,Is.GreaterThan(0));
+                Assert.That(text.isTextTruncated,Is.False,label);
+            }
         }
         static void AssertStageShade(object simulation,bool combat)
         {

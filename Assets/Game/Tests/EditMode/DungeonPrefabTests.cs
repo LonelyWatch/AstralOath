@@ -25,6 +25,23 @@ namespace AstralOath.Client.Tests
                 c.GetType().Assembly == typeof(DungeonMenu).Assembly), Is.Empty);
         }
         [Test]
+        public void OnlyReadyBackdropUsesTheReferenceBlackLevelAndTeamRail()
+        {
+            var ready = AssetDatabase.LoadAssetAtPath<GameObject>(Path + "DungeonReady.prefab");
+            var backdrop = ready.transform.Find("Backdrop").GetComponent<Image>();
+            Assert.That(AssetDatabase.GetAssetPath(backdrop.sprite), Does.EndWith("/Formation/BaseReady.png"));
+            Assert.That(backdrop.material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"), Is.True);
+            Assert.That(ready.GetComponentsInChildren<Image>(true)
+                .Where(i => i.material == backdrop.material), Is.EquivalentTo(new[] { backdrop }));
+            var rail = ready.GetComponentsInChildren<Image>(true).Single(i => i.name == "SquadListBackdrop");
+            Assert.That(rail.enabled && !rail.raycastTarget, Is.True);
+            Assert.That(AssetDatabase.GetAssetPath(rail.sprite), Does.EndWith("/Formation/Controls/TeamShade.png"));
+            Assert.That(((Color32)rail.color).a, Is.EqualTo(76));
+            foreach (var name in new[] { "DungeonMenu", "DungeonReward" })
+                Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(Path + name + ".prefab")
+                    .GetComponentsInChildren<Image>(true).Any(i => i.material == backdrop.material), Is.False);
+        }
+        [Test]
         public void ReadyAndArenaNestTheSameCommonFormationSource()
         {
             const string sharedPath="Assets/Game/Common/Res/Prefab/TeamFormation.prefab";

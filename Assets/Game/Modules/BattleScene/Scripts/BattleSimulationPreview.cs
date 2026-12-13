@@ -177,6 +177,9 @@ namespace AstralOath.Client.BattleScene
             var sleepSymbols = BattleStatusSkeletonEffect.Prepare(unitPresentation.SleepSymbols, unitPresentation.SleepSymbolsEffect);
             var frostbite = BattleStatusSkeletonEffect.PrepareOneShot(unitPresentation.FrostbiteApplication, unitPresentation.FrostbiteApplicationEffect);
             var text = hud.Require<GameText>("wave");
+            // The wave label becomes a digits-only counter in dungeons. New monster views
+            // created after a wave change must still inherit the original language font.
+            var fallbackWordFont = text.font;
             createView=state=>
             {
                     string team = state.Slot.Side == BattleSide.Ally ? "Allies" : "Enemies";
@@ -188,7 +191,7 @@ namespace AstralOath.Client.BattleScene
                     {
                         sprites.TryGetValue("game_hud_bar_" + state.Element.ToString().ToLowerInvariant(), out var element);
                         var created=new View(slot, actor, marker, camera, unitPresentation, deathParticles, deathTextures,
-                            statusArt, shieldAura, invincibleAura, stunStars, sleepSymbols, frostbite, element, state.Resource, text, inspection == null ? null : InspectStatus,
+                            statusArt, shieldAura, invincibleAura, stunStars, sleepSymbols, frostbite, element, state.Resource, fallbackWordFont, inspection == null ? null : InspectStatus,
                             () => ChooseTarget(state.InstanceId));
                         created.SetBossMarkerHidden(state.MonsterRank==MonsterRank.Boss);return created;
                     }
@@ -226,7 +229,6 @@ namespace AstralOath.Client.BattleScene
                     dungeonSpeed.Bind(hud.Require<GameButton>("speed"),waveArt.speedSprites.ToDictionary(SourceAssetKey.Of,StringComparer.Ordinal));
                 }
             }
-            if(online?.PresentationMode==OnlineBattleMode.Dungeon && waveArt)waveHud=new DungeonWaveHud(hud,waveArt);
             activePortrait = new BattleActivePortrait(hud.Require<Image>("activePortrait"));
             activeResource = new BattleActiveResource(hud,unitPresentation);
             if(online?.PresentationMode==OnlineBattleMode.Dungeon)monsterPortrait=new DungeonMonsterPortrait(hud,monsterArt);
@@ -288,7 +290,8 @@ namespace AstralOath.Client.BattleScene
                 opponentSouls = new BattleOpponentSoulRail((RectTransform)hud.transform.parent, soulDisplay, soulDot);
                 opponentSouls.Restore(Snapshot.EnemySoul);
             }
-            skillBanner = new BattleSkillBanner((RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")), text, sprites);
+            skillBanner = new BattleSkillBanner((RectTransform)hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar")), text, sprites,
+                waveTransition != null ? waveArt.skillBanner : null);
             actionFeedback = new BattleActionFeedback(skillAssets, hud.transform, unitPresentation.ChainFlash);
             actionFeedback.Clear(Snapshot.LastEventSequence);
             double buildGraphs = measureEntry ? Time.realtimeSinceStartupAsDouble : 0d;
@@ -373,6 +376,13 @@ namespace AstralOath.Client.BattleScene
                         "battle.frenzy.healing" => onlineCopy.frenzyHealing, "battle.frenzy.barrier" => onlineCopy.frenzyBarrier,
                         "battle.frenzy.description" => onlineCopy.frenzyDescription, _ => throw new ArgumentOutOfRangeException(nameof(key))
                     });
+                }
+                // Construct all text consumers (especially boss names) before switching the counter font.
+                if(waveTransition!=null)
+                {
+                    waveHud=new DungeonWaveHud(hud,waveArt);
+                    if(Snapshot.Wave!=null)waveHud.SetRoute(Snapshot.Wave.Index,Snapshot.Wave.Count,Snapshot.Wave.IsBoss);
+                    waveTransition.Travel=waveHud.SetTravel;
                 }
                 Refresh();
                 if(online?.Mode==OnlineBattleMode.Dungeon)
@@ -1146,6 +1156,7 @@ namespace AstralOath.Client.BattleScene
                         turnHud.Refresh(PresentedFormation());
                     }
                     CloseInspection();SetPlayerControlsVisible(false);
+                    waveHud?.SetRoute(item.Wave.Index,item.Wave.Count,item.Wave.IsBoss);
                     if(waveTransition!=null)waveTransition.Begin(presentationRoster.ActiveUnits.Where(unit=>unit.Slot.Side==BattleSide.Ally && unit.IsAlive)
                         .Select(unit=>views[unit.InstanceId].Actor),item.Wave.IsBoss,EnterWave);
                     else EnterWave();
@@ -1914,6 +1925,7 @@ namespace AstralOath.Client.BattleScene
             entrySkills?.Clear();
             if(online?.Mode==OnlineBattleMode.Dungeon)BattleOnlineLaunch.ClearDungeon(Snapshot.BattleId);
             dungeonHudCover?.Dispose();
+            if(waveTransition!=null)waveTransition.Travel=null;
             waveHud?.Dispose();
             dungeonAutoSkills?.Dispose();
             dungeonSpeed?.Dispose();
@@ -2005,7 +2017,7 @@ namespace AstralOath.Client.BattleScene
                 BattleStatusSkeletonEffect.Definition auraDefinition, BattleStatusSkeletonEffect.Definition invincibleDefinition,
                 BattleStatusSkeletonEffect.Definition stunDefinition, BattleStatusSkeletonEffect.Definition sleepDefinition,
                 BattleStatusSkeletonEffect.Definition frostbiteDefinition,
-                Sprite element, BattleResourceSnapshot resource, GameText fontSource,
+                Sprite element, BattleResourceSnapshot resource, TMP_FontAsset fallbackWordFont,
                 Action<BattleStatusSnapshot, Image> inspectStatus, UnityEngine.Events.UnityAction targetClick)
             {
                 this.slot = slot;
@@ -2056,7 +2068,7 @@ namespace AstralOath.Client.BattleScene
                 var digitOffset = new Vector2(-2f, 4f) * Mathf.Min(targetBadgeSize.x / 40f, targetBadgeSize.y / 39f);
                 targetBadge = new BattleTargetBadge((RectTransform)marker.transform, targetBadgeOffset,
                     targetBadgeSize, profile.LevelFont, targetClick, digitOffset);
-                var wordFont = profile && profile.EffectWordFont ? profile.EffectWordFont : fontSource.font;
+                var wordFont = profile && profile.EffectWordFont ? profile.EffectWordFont : fallbackWordFont;
                 effectWords = new BattleEffectWords((RectTransform)marker.transform, wordFont,
                     profile ? profile.EffectWordOutline : null);
                 try { PrepareDeath(); }

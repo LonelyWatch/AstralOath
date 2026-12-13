@@ -7,6 +7,7 @@ Shader "AstralOath/UI/SourceOverlay"
         _OriginalTint ("Original gamma tint", Vector) = (1,1,1,1)
         _UseOriginalTint ("Use original gamma tint", Float) = 0
         [Toggle(RESULT_BANNER_GAMMA_FILTER)] _GammaPremulFilter ("Original gamma premultiplied filtering", Float) = 0
+        [Toggle(REFERENCE_BLACK_LEVEL)] _ReferenceBlackLevel ("Reference backdrop display curve", Float) = 0
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -44,7 +45,7 @@ Shader "AstralOath/UI/SourceOverlay"
             #pragma target 2.0
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
-            #pragma shader_feature_local _ RESULT_BANNER_GAMMA_FILTER
+            #pragma shader_feature_local _ RESULT_BANNER_GAMMA_FILTER REFERENCE_BLACK_LEVEL
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
 
@@ -134,7 +135,16 @@ Shader "AstralOath/UI/SourceOverlay"
                     coverage *= mask.x * mask.y;
                 #endif
                 float4 result;
-                #if defined(UNITY_COLORSPACE_GAMMA)
+                #if defined(REFERENCE_BLACK_LEVEL)
+                    // Match the reference display EOTF on the opaque backdrop only.
+                    // Preserve UI coverage and fades independently from the sampled color.
+                    #if defined(UNITY_COLORSPACE_GAMMA)
+                        float3 backdrop = ToGamma(pow(saturate(sampled.rgb), 2.4));
+                    #else
+                        float3 backdrop = pow(saturate(ToGamma(sampled.rgb)), 2.4);
+                    #endif
+                    result = float4(backdrop * i.color.rgb * coverage, coverage);
+                #elif defined(UNITY_COLORSPACE_GAMMA)
                     float3 tint = _UseOriginalTint > .5 ? _OriginalTint.rgb : i.color.rgb;
                     result = float4(sampled.rgb * tint * coverage, coverage);
                 #else

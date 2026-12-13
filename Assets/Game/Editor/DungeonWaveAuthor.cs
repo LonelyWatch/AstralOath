@@ -53,9 +53,7 @@ namespace AstralOath.Editor
             art.healthTrail=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarHpRed.png");
             art.healthSplit=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarSplit.png");
             art.levelTag=Load<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv.png");
-            art.lootIcon=Load<Sprite>("Assets/Game/Modules/Home/Res/Textures/Header/CmHudTopBtnBag.png");
-            art.topBackdrop=Load<Sprite>(Root+"Res/DungeonWaves/Hud/TopBackdrop.png");
-            art.waveSwords=Load<Sprite>(Root+"Res/DungeonWaves/Hud/WaveSwords.png");
+            ConfigureCounters(art);
             art.chargeEnd=Load<Sprite>(Root+"Res/DungeonWaves/Hud/ChargeEnd.png");
             art.skillCharges=Enumerable.Range(2,4).Select(n=>new DungeonSkillCharge{turns=n,
                 background=Load<Sprite>(Root+"Res/DungeonWaves/Hud/ChargeBase"+n+".png"),
@@ -72,6 +70,38 @@ namespace AstralOath.Editor
             // Native loop-phase capture remains the acceptance boundary for this calibration.
             art.clearAnchor=new Vector2(.5f,.72f);art.clearScale=.7f;art.clearHoldSeconds=3;
             ConfigureEntryArt(art);
+            EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+
+        static void ConfigureCounters(DungeonWaveArt art)
+        {
+            const string hud=Root+"Res/DungeonWaves/Hud/";
+            T Load<T>(string path) where T:Object=>NameAssetDb.LoadAssetAtPath<T>(path)??throw new InvalidDataException("Missing dungeon HUD asset: "+path);
+            art.lootIcon=Load<Sprite>(hud+"CounterBag.png");
+            art.topBackdrop=Load<Sprite>(hud+"CounterPanel.png");
+            art.waveSwords=Load<Sprite>(hud+"CounterWave.png");
+            art.skillBanner=Load<Sprite>(hud+"SkillBanner.png");
+            art.mapNow=Load<Sprite>(hud+"MapNow.png");
+            art.mapLight=Load<Sprite>(hud+"MapLight.png");
+            art.mapDot=Load<Sprite>(hud+"MapDot.png");
+            art.mapStart=Load<Sprite>(hud+"MapStart.png");
+            art.mapRoad=Load<Sprite>(hud+"MapRoad.png");
+            art.mapEnd=Load<Sprite>(hud+"MapEnd.png");
+            art.mapAhead=Load<Sprite>(hud+"MapAhead.png");
+            art.mapGoal=Load<Sprite>(hud+"MapGoal.png");
+            art.mapBattle=Load<Sprite>(hud+"MapBattle.png");
+            art.mapBoss=Load<Sprite>(hud+"MapBoss.png");
+            art.counterRule=Load<Sprite>(Root+"Res/Textures/Replay/ReplayWhite.png");
+            art.counterFont=Load<TMPro.TMP_FontAsset>("Assets/Game/Common/Res/Fonts/DinmedNumbers.asset");
+            art.counterInk=Load<Material>("Assets/Game/Common/Res/Materials/SourceOverlay.mat");
+            if(!art.counterFont.HasCharacter('/'))throw new InvalidDataException("Generate the Dinmed wave separator first.");
+        }
+
+        public static void InstallCounters()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset);
+            if(!art)throw new InvalidDataException("Generate the dungeon wave art first.");
+            ConfigureCounters(art);
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
         }
 

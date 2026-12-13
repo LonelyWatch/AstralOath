@@ -352,3 +352,7 @@ Editor `SourceTextAuthor` 使用已核验的 EpicSeven 原字体，根据原字�
 ## 选队期间的操作反馈
 
 `HotUI/TeamFormationBinder.cs` 的 `PickSquad` 等服务器确认后再切换队伍。等待期间锁住选队行、添加队伍、名册加减和战斗开始，临时锁定保留可用按钮的亮度。原本不可用的按钮维持禁用样式。收到结果后按实际队伍和容量刷新，选择失败保留原队。
+
+## 副本配队的背景显示
+
+`SourceOverlay` 的 `REFERENCE_BLACK_LEVEL` 供不透明的副本配队底图使用。仅专用材质启用该变体，默认半透明合成和结算横幅保持各自的采样方式。队伍栏使用 `Formation/Controls/TeamShade`，随共用控件图集收集。`DinmedNumbers` 支持整数、原有分隔符和波次使用的 `/`，不用于角色或技能名。

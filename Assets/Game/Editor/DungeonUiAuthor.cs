@@ -72,7 +72,7 @@ namespace AstralOath.Editor
             importer.packingSettings = packing; importer.includeInBuild = true; importer.SaveAndReimport();
         }
 
-        static void ImportSources()
+        static void ImportSources(string only = null)
         {
             var manifest = JsonUtility.FromJson<SourceList>(File.ReadAllText(Root + "SourceManifest.json"));
             if (manifest.version != 1 || manifest.targetDirectory != "Res/Textures/Cards") throw new InvalidDataException("Unsupported dungeon source manifest.");
@@ -84,6 +84,7 @@ namespace AstralOath.Editor
             foreach (var entry in images)
             {
                 var row = entry.Image;
+                if (only != null && row.name != only) continue;
                 if (!System.Text.RegularExpressions.Regex.IsMatch(row.name, "^[A-Z][A-Za-z0-9]{0,19}$") ||
                     row.file != Path.GetFileName(row.file) || row.file.Any(c => c > 127)) throw new InvalidDataException("Invalid dungeon image identity.");
                 string source = SourceOrigins.Resolve(manifest.sourceDirectory + "/" + row.file);

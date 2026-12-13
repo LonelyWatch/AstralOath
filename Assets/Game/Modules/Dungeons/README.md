@@ -77,3 +77,7 @@ PvE准备页保留本项目的真实“添加队伍”操作，与参考录像�
 ## 副本跑动与结算衔接
 
 副本配队页显示后可预载当前关卡的敌人及所选队员，预载不请求扣体力或开战。结算的 DungeonRewardBinder 等待 MVP 立绘绑定完成后通知战斗层解除 CLEAR 遮层，异常退出也释放当次交接。奖励和战斗结果仍取服务端回执。
+
+## 准备页底图
+
+`DungeonReady` 的 `Backdrop` 保留共用 `BaseReady` 原图。`ReadyBackdrop` 单独校准该图的暗部，角色、文字和按钮保持原显示。左侧队伍栏通过 `TeamFormation` 的嵌套覆盖复用原 `TeamShade`，不影响竞技场实例。来源与导入入口见 `SourceManifest.json` 和 `DungeonUiAuthor.InstallReadyLight`。

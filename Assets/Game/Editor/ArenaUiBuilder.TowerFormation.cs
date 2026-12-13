@@ -150,16 +150,38 @@ namespace AstralOath.Editor
             catalog.FormationStar=Load<Texture2D>(folder+"Particles/zodiac_star1.png");
         }
 
+        // Generate this shared font without rebuilding the arena or any of its consumers.
+        public static void GenerateDinmedNumbers()=>AssetDatabase.SaveAssetIfDirty(FormationPowerFont());
+
         private static TMP_FontAsset FormationPowerFont()
         {
             const string path="Assets/Game/Common/Res/Fonts/DinmedNumbers.asset";
             var asset=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
-            if(asset)return asset;
-            asset=TMP_FontAsset.CreateFontAsset(Load<Font>(Common+"Fonts/MailCount.ttf"),72,6,
-                GlyphRenderMode.SDFAA,512,512,AtlasPopulationMode.Dynamic,false);
-            if(!asset.TryAddCharacters("0123456789,_ "))throw new InvalidDataException("Missing Dinmed number glyphs.");
+            if(asset&&asset.characterTable.Any(c=>c.unicode=='/'))return asset;
+            var source=Load<Font>(Common+"Fonts/MailCount.ttf");
+            bool create=!asset;
+            if(create)
+            {
+                asset=TMP_FontAsset.CreateFontAsset(source,72,6,GlyphRenderMode.SDFAA,512,512,AtlasPopulationMode.Dynamic,false);
+                if(!asset.TryAddCharacters("0123456789,_ "))throw new InvalidDataException("Missing Dinmed number glyphs.");
+            }
+            // Append to the original atlas so existing glyph UVs and subasset references stay valid.
+            if(asset.isMultiAtlasTexturesEnabled||asset.atlasTextures.Length!=1||!asset.atlasTexture.isReadable)
+                throw new InvalidDataException("DinmedNumbers requires its single readable atlas.");
+            try
+            {
+                asset.atlasPopulationMode=AtlasPopulationMode.Dynamic;
+                if(asset.sourceFontFile!=source||!asset.TryAddCharacters("/"))
+                    throw new InvalidDataException("Cannot add the Dinmed ratio separator to the original atlas.");
+            }
+            finally{asset.atlasPopulationMode=AtlasPopulationMode.Static;}
+            if(!create)
+            {
+                EditorUtility.SetDirty(asset.atlasTexture);
+                EditorUtility.SetDirty(asset);
+                return asset;
+            }
             asset.name="DinmedNumbers";
-            asset.atlasPopulationMode=AtlasPopulationMode.Static;
             asset.atlasTexture.name="DinmedNumbers Atlas";
             asset.material.name="DinmedNumbers Material";
             AssetDatabase.CreateAsset(asset,path);
