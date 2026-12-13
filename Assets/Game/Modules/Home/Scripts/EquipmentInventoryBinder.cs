@@ -19,8 +19,9 @@ namespace AstralOath.Client.Home
     {
         internal static readonly string[] Slots = { "weapon", "helmet", "armor", "necklace", "ring", "boots" };
         private static readonly string[] AuthoredSlots = { "weapon", "helm", "armor", "neck", "ring", "boots" };
-        private const string Prefix = "home.gear.";
+        internal const string Prefix = "home.gear.";
         private readonly BindingMap page, ui, bagPane;
+        private readonly SingleSlotEquipmentBinder.Details slotDetails;
         private readonly Action<Image,string> heroPortrait;
         private readonly Dictionary<string,EquipmentItemCardBinder> itemCards = new Dictionary<string,EquipmentItemCardBinder>();
         private readonly EquipmentStatRowBinder bagMain;
@@ -38,7 +39,6 @@ namespace AstralOath.Client.Home
         private readonly Action changed;
         private readonly WornSlot[] slots;
         private readonly WornSlot[] managerCurrent, managerPreview;
-        private readonly Dictionary<string,Sprite> art;
         private readonly Dictionary<string,EquipmentInventoryItem[]> loadouts = new Dictionary<string,EquipmentInventoryItem[]>();
         private readonly List<GameObject> cards = new List<GameObject>(), targets = new List<GameObject>();
         private EquipmentInventorySnapshot snapshot;
@@ -76,6 +76,7 @@ namespace AstralOath.Client.Home
             this.gradeGold = gradeGold;
             this.gradeAwakened = gradeAwakened;
             ui = page.Require<BindingMap>("gearBrowser");
+            slotDetails = new SingleSlotEquipmentBinder.Details(ui, locale, heroPortrait);
             bagPane = Get<BindingMap>("bagPane");
             bagThumbnail = new EquipmentItemCardBinder(bagPane.Require<BindingMap>("thumbnail"));
             bagMain = new EquipmentStatRowBinder(Get<BindingMap>("bagMain"));
@@ -83,9 +84,6 @@ namespace AstralOath.Client.Home
             slots = AuthoredSlots.Select(key => new WornSlot(page.Require<BindingMap>("equipmentSlot_" + key))).ToArray();
             managerCurrent = Slots.Select(key => new WornSlot(Get<BindingMap>("manageCurrent_" + key))).ToArray();
             managerPreview = Slots.Select(key => new WornSlot(Get<BindingMap>("managePreview_" + key))).ToArray();
-            art = Slots.ToDictionary(key => key,key => Get<Image>("icon_" + key).sprite);
-            art.Add("training_speed_weapon", Get<Image>("icon_training_speed_weapon").sprite);
-            art.Add("training_critical_weapon", Get<Image>("icon_training_critical_weapon").sprite);
         }
 
         internal void Bind(BindingScope scope)
@@ -277,42 +275,29 @@ namespace AstralOath.Client.Home
         }
 
         private void Filter(string key) { if (!busy) { filter = key; selected = null; Refresh(); } }
-        private Sprite Icon(EquipmentInventoryItem item)
-        {
-            if (!string.IsNullOrEmpty(item.templateId) && art.TryGetValue(item.templateId, out var icon)) return icon;
-            return art.TryGetValue(item.slot, out var fallback) ? fallback : null;
-        }
-        private string ItemName(EquipmentInventoryItem item) => F(
-            item.templateId?.StartsWith("gm_forge_", StringComparison.Ordinal) == true ? "forgeTitle" : "title", L(item.slot));
-        private string ItemDescription(EquipmentInventoryItem item)
-        {
-            try { return L("description." + item.templateId); }
-            catch (KeyNotFoundException) { return F("description.unknown", SetName(item.setId), L(item.slot)); }
-        }
+        private Sprite Icon(EquipmentInventoryItem item) => slotDetails.Icon(item);
+        private string ItemName(EquipmentInventoryItem item) => slotDetails.ItemName(item);
+        private string ItemDescription(EquipmentInventoryItem item) => slotDetails.ItemDescription(item);
 
-        private static int ItemScore(EquipmentInventoryItem item) => EquipmentScoreCalculator.Calculate(item.ToPiece());
+        internal static int ItemScore(EquipmentInventoryItem item) => EquipmentScoreCalculator.Calculate(item.ToPiece());
 
         private void PaintEquipmentScore(string key, EquipmentInventoryItem item)
         {
             new EquipmentStatRowBinder(Get<BindingMap>(key)).Set(locale.Resolve("home.hero_inventory.sort_equipment_score"),Num(ItemScore(item)));
         }
-        private string SetName(string key) => key == "speed" ? L("speedSet") : key == "critical" ? L("criticalSet") : key;
-        private string SetProgress(EquipmentInventoryItem item, bool emphasizeName = false)
-        {
-            int count = string.IsNullOrEmpty(item.equippedHeroId) ? 0 :
-                Items.Count(other => other.equippedHeroId == item.equippedHeroId && other.setId == item.setId);
-            string name = SetName(item.setId);
-            if (emphasizeName) name = "<b><noparse>" + name + "</noparse></b>";
-            return name + " (" + count + "/" + (item.setId == "speed" ? 4 : 2) + ")";
-        }
+        private string SetName(string key) => slotDetails.SetName(key);
+        private int SetCount(EquipmentInventoryItem item) => string.IsNullOrEmpty(item?.equippedHeroId) ? 0 :
+            Items.Count(other => other.equippedHeroId == item.equippedHeroId && other.setId == item.setId);
+        private string SetProgress(EquipmentInventoryItem item, bool emphasizeName = false) =>
+            slotDetails.SetProgress(item, SetCount(item), emphasizeName);
+        private void BindSlotArt(EquipmentItemCardBinder card, EquipmentInventoryItem item) => slotDetails.BindSlotArt(card, item);
         private static string Num(int value) => value.ToString(CultureInfo.InvariantCulture);
         private static string Percent(int bp) => (bp / 100m).ToString("0.##",CultureInfo.InvariantCulture) + "%";
-        private static string StatValue(EquipmentStatValue s) =>
+        internal static string StatValue(EquipmentStatValue s) =>
             s.kind.EndsWith("Pct",StringComparison.Ordinal) || s.kind.EndsWith("Bp",StringComparison.Ordinal) ? Percent(s.value) : Num(s.value);
-        private Sprite GradeArt(EquipmentInventoryItem item) => Get<Image>("grade_" + item.grade).sprite;
-        private Sprite SetArt(EquipmentInventoryItem item) => Get<Image>("set_" + item.setId).sprite;
-        private Sprite StatArt(EquipmentStatValue stat) => Get<Image>("stat_" + stat.kind.Replace("Pct",string.Empty)).sprite;
-
+        private Sprite GradeArt(EquipmentInventoryItem item) => slotDetails.GradeArt(item);
+        private Sprite SetArt(EquipmentInventoryItem item) => slotDetails.SetArt(item);
+        private Sprite StatArt(EquipmentStatValue stat) => slotDetails.StatArt(stat);
 
         private EquipmentItemCardBinder CreateCard(EquipmentInventoryItem item, GameObject source, RectTransform parent, Action click)
         {

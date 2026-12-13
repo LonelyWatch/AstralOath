@@ -44,7 +44,7 @@ namespace AstralOath.Editor
             var outputObject=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CharacterLab Screen Output Camera"),typeof(Camera));
             var output=outputObject.GetComponent<Camera>();
             output.targetTexture=null;output.cullingMask=0;output.depth=camera.depth+1;
-            output.clearFlags=CameraClearFlags.SolidColor;output.backgroundColor=camera.backgroundColor;
+            output.clearFlags=CameraClearFlags.SolidColor;output.backgroundColor=Color.black;
             output.allowHDR=false;output.allowMSAA=false;output.useOcclusionCulling=false;
             var stage=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Character Stage"));
             var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("CharacterLab Canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));

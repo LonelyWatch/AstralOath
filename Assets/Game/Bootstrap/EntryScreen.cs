@@ -163,7 +163,7 @@ namespace AstralOath.Client.Bootstrap
                         blocked: Resources.Load<AudioClip>("Entry/UiBlocked"));
                 }
             }
-            var curtain = Picture(Box("Background matte", root), null, DarkInk);
+            var curtain = Picture(Box("Background matte", root), null, Color.black);
             curtain.raycastTarget = true;
             backdrop = Picture(Box("Title background", root), null, White);
             backdrop.enabled = false;

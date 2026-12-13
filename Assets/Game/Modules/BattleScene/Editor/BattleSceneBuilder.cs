@@ -73,7 +73,7 @@ namespace AstralOath.Client.BattleScene.Editor
             frameCamera.depth = -10;
             frameCamera.cullingMask = 0;
             frameCamera.clearFlags = CameraClearFlags.SolidColor;
-            frameCamera.backgroundColor = new Color32(18, 22, 25, 255);
+            frameCamera.backgroundColor = Color.black;
             frameCamera.allowHDR = false;
             frameCamera.allowMSAA = false;
 

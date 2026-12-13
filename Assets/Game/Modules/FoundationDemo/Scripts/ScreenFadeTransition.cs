@@ -34,7 +34,12 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
-        internal async Task RunAsync(Func<Task> swap, CancellationToken request)
+        internal Task RunAsync(Func<Task> swap, CancellationToken request) => SwapAsync(swap, request, true);
+
+        // Short page changes cover only the work itself. Never put a fixed timer in front of IO.
+        internal Task RunCoveredAsync(Func<Task> swap, CancellationToken request) => SwapAsync(swap, request, false);
+
+        private async Task SwapAsync(Func<Task> swap, CancellationToken request, bool animate)
         {
             using var beforeSwap = CancellationTokenSource.CreateLinkedTokenSource(request, lifetime);
             await gate.WaitAsync(beforeSwap.Token);
@@ -43,16 +48,19 @@ namespace AstralOath.Client.FoundationDemo
             try
             {
                 beforeSwap.Token.ThrowIfCancellationRequested();
-                curtain.alpha = 0f;
+                curtain.alpha = animate ? 0f : 1f;
                 curtain.gameObject.SetActive(true);
                 if (input) input.SetSelectedGameObject(curtain.gameObject);
-                await FadeAsync(0f, 1f, .24f, beforeSwap.Token);
-                // Draw the opaque frame before entering potentially synchronous view construction.
-                await Task.Yield();
+                if (animate)
+                {
+                    await FadeAsync(0f, 1f, .24f, beforeSwap.Token);
+                    // Draw the opaque frame before entering potentially synchronous view construction.
+                    await Task.Yield();
+                }
                 beforeSwap.Token.ThrowIfCancellationRequested();
                 await swap();
                 // Swapping pages normally cancels the outgoing button's request token.
-                await FadeAsync(1f, 0f, .20f, lifetime);
+                if (animate) await FadeAsync(1f, 0f, .20f, lifetime);
             }
             finally
             {
@@ -69,12 +77,17 @@ namespace AstralOath.Client.FoundationDemo
         private async Task FadeAsync(float from, float to, float seconds, CancellationToken token)
         {
             double start = Time.unscaledTimeAsDouble;
+            bool drewIntermediate = false;
             while (true)
             {
                 token.ThrowIfCancellationRequested();
                 float progress = (float)((Time.unscaledTimeAsDouble - start) / seconds);
+                // A blocking upload can consume the entire fade between two Unity frames.
+                // Keep one intermediate sample without restarting the elapsed-time clock.
+                if (!drewIntermediate && progress >= 1f) progress = .5f;
                 curtain.alpha = Mathf.Lerp(from, to, progress);
                 if (progress >= 1f) return;
+                if (progress > 0f) drewIntermediate = true;
                 await Task.Yield();
             }
         }

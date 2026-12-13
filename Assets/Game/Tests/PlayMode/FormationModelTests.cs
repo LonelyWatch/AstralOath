@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Skeletons;
 using Newtonsoft.Json;
@@ -87,14 +88,14 @@ namespace AstralOath.Client.Tests
                 renderer=Activator.CreateInstance(Type("ArenaDraftPortrait"),Private,null,new object[]{Output,!portrait},null);
                 surface=Activator.CreateInstance(Type("ArenaHeroSurface"),Private,null,new[]{art,(object)lifetime,renderer,Fallback,portrait?CharacterSkeletonUse.Portrait:CharacterSkeletonUse.Model},null);
             }
-            static CharacterSkeletonArt Load(string id,string kind)
+            internal static CharacterSkeletonArt Load(string id,string kind)
             {
                 string path="Assets/Game/Modules/CharacterPresentation/Res/Characters/"+id.ToUpperInvariant()+"/Ui/"+kind+".asset";
                 var result=AssetDatabase.LoadAssetAtPath<CharacterSkeletonArt>(path);
                 Assert.That(result,Is.Not.Null,"Exercise the real imported skeleton: "+path);return result;
             }
             static string Guid(string id)=>new string(id==B?'2':'1',32);
-            static string Row(string id)
+            internal static string Row(string id)
             {
                 string sprite="character/ui/sprite/"+Guid(id),skeleton="character/ui/skeleton/"+id+"/";
                 return "{\"id\":\""+id+"\",\"thumbnailGroupAddress\":\""+Group(id)+"\",\"detailAddress\":\""+sprite+"\",\"wideAddress\":\""+sprite+"\",\"cardAddress\":\""+sprite+"\",\"portraitAddress\":\""+skeleton+"portrait\",\"modelAddress\":\""+skeleton+"model\",\"skills\":[]}";
@@ -104,6 +105,9 @@ namespace AstralOath.Client.Tests
             internal bool HasSkeleton=>(bool)surface.GetType().GetProperty("HasSkeleton",Private).GetValue(surface);
             internal SkeletonPlayerSource Source=>(SkeletonPlayerSource)renderer.GetType().GetField("source",Private).GetValue(renderer);
             internal string Json=>Source?.Json;
+            internal CharacterArtLease<SkeletonPlayerSource> ModelLease=>
+                ((IEnumerable<Action>)typeof(BindingScope).GetField("cleanup",Private).GetValue(lifetime))
+                    .Select(cleanup=>cleanup.Target).OfType<CharacterArtLease<SkeletonPlayerSource>>().Single();
             internal bool ReadThumbnail=>Provider.Reads.Any(p=>p.StartsWith("character/ui/thumbs/",StringComparison.Ordinal));
             public void Dispose()
             {
@@ -112,6 +116,136 @@ namespace AstralOath.Client.Tests
                 ((IDisposable)renderer).Dispose();
                 for(int i=owned.Count-1;i>=0;i--)if(owned[i])Object.DestroyImmediate(owned[i]);
             }
+        }
+
+        sealed class Teams:IDisposable
+        {
+            internal readonly Assets Provider=new();
+            internal readonly BindingScope Page=new(default);
+            internal readonly FormationHero[] Heroes;
+            internal readonly RawImage[] Outputs;
+            internal readonly Image[] Faces;
+            readonly FormationRendering rendering;
+            readonly BindingScope library=new(default);
+            readonly GameObject root;
+            readonly TextAsset index;
+            internal Teams(int count)
+            {
+                var ids=Enumerable.Range(1001,count).Select(n=>"c"+n).ToArray();
+                Heroes=ids.Select(id=>new FormationHero{instanceId=id,templateId=id,elementId="fire",level=10}).ToArray();
+                foreach(string id in ids)Provider.Values[Address(id)]=Fixture.Load(id,"Model");
+                index=new TextAsset("{\"schema\":1,\"heroes\":["+string.Join(",",ids.Select(Fixture.Row))+"]}");
+                Provider.Values[CharacterArtIndex.Address]=index;
+                var art=CharacterUiArt.CreateAsync(Provider,library).GetAwaiter().GetResult();
+                root=new GameObject("FormationTeams",typeof(RectTransform),typeof(Canvas));
+                root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+                var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab");
+                var instance=Object.Instantiate(source,root.transform,false);instance.SetActive(true);
+                var map=instance.GetComponent<BindingMap>();
+                Outputs=Enumerable.Range(0,4).Select(i=>map.Require<RawImage>("allyModel"+i)).ToArray();
+                Faces=Enumerable.Range(0,4).Select(i=>map.Require<Image>("allyFace"+i)).ToArray();
+                Canvas.ForceUpdateCanvases();
+                rendering=FormationPresenter.BindModels(map,art,null,Page,Heroes);
+            }
+            internal void Show(params int[] team)=>rendering.ShowTeam(team.Select(i=>i<0?null:Heroes[i].instanceId).ToArray());
+            internal IEnumerator Ready(int count=4)
+            {
+                double until=Time.realtimeSinceStartupAsDouble+20;
+                while(Outputs.Count(o=>o.enabled&&o.texture)!=count && Time.realtimeSinceStartupAsDouble<until)yield return null;
+                Assert.That(Outputs.Count(o=>o.enabled&&o.texture),Is.EqualTo(count));
+                Assert.False(Faces.Any(face=>face.enabled||face.sprite));
+                yield return null;
+            }
+            internal void Close()
+            {
+                Page.Dispose();
+                Assert.False(Outputs.Any(o=>o.enabled||o.texture));
+                CollectionAssert.AreEquivalent(Provider.Reads,Provider.Released,"The character library outlives the page. No warm model may outlive that page.");
+            }
+            public void Dispose()
+            {
+                Page.Dispose();library.Dispose();
+                foreach(var gate in Provider.Gates.Values)gate.TrySetResult(true);
+                Object.DestroyImmediate(root);Object.DestroyImmediate(index);
+            }
+        }
+
+        [UnityTest,Timeout(90000)]
+        public IEnumerator ReturnToReadySquadRestoresAllFourSurfacesBeforeTheNextFrame()
+        {
+            using var f=new Teams(8);
+            f.Show(0,1,2,3);yield return f.Ready();
+            var first=f.Outputs.Select(o=>o.texture).ToArray();
+            Assert.That(first.Distinct().Count(),Is.EqualTo(4));
+            var cameras=first.Select(t=>Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==t)).ToArray();
+            var frames=cameras.Select(c=>(c.orthographicSize,c.transform.localPosition)).ToArray();
+            var centers=f.Outputs.Select(o=>o.rectTransform.TransformPoint(o.rectTransform.rect.center)).ToArray();
+            f.Show(4,5,6,7);
+            Assert.False(f.Outputs.Any(o=>o.enabled&&first.Contains(o.texture)),"A cold squad may never show another squad's actors.");
+            yield return f.Ready();
+            var second=f.Outputs.Select(o=>o.texture).ToArray();
+            var secondCameras=second.Select(t=>Resources.FindObjectsOfTypeAll<Camera>().Single(c=>c.targetTexture==t)).ToArray();
+            int reads=f.Provider.Reads.Count;
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            f.Show(0,1,2,3);
+            timer.Stop();
+            Debug.Log("ASTRAL_FORMATION_RETURN elapsedMs="+timer.Elapsed.TotalMilliseconds);
+            Assert.True(f.Outputs.All(o=>o.enabled&&o.texture),"Switching back must not leave tags over missing actors for even one frame.");
+            CollectionAssert.AreEqual(first,f.Outputs.Select(o=>o.texture));
+            Assert.True(cameras.All(c=>c.isActiveAndEnabled));
+            Assert.True(secondCameras.All(c=>!c.isActiveAndEnabled&&!c.transform.parent.gameObject.activeSelf),
+                "A squad held for reuse must not continue rendering.");
+            f.Show(3,0,1,2);
+            CollectionAssert.AreEqual(new[]{first[3],first[0],first[1],first[2]},f.Outputs.Select(o=>o.texture));
+            CollectionAssert.AreEqual(frames,cameras.Select(c=>(c.orthographicSize,c.transform.localPosition)));
+            CollectionAssert.AreEqual(centers,f.Outputs.Select(o=>o.rectTransform.TransformPoint(o.rectTransform.rect.center)));
+            f.Show();Assert.False(f.Outputs.Any(o=>o.enabled||o.texture));
+            f.Show(3,0,1,2);
+            CollectionAssert.AreEqual(new[]{first[3],first[0],first[1],first[2]},f.Outputs.Select(o=>o.texture));
+            Assert.That(f.Provider.Reads.Count,Is.EqualTo(reads));
+            f.Close();
+            yield return null;
+            Assert.False(cameras.Concat(secondCameras).Any(c=>c));
+            Assert.False(first.Concat(second).Any(t=>t));
+        }
+
+        [UnityTest]
+        public IEnumerator ReturningDuringAColdLoadCannotReplaceOrClearTheReboundModel()
+        {
+            using var f=new Teams(2);
+            f.Show(0);yield return f.Ready(1);
+            var first=f.Outputs[0].texture;
+            var gate=f.Provider.Delay(Address(B));
+            f.Show(1);
+            Assert.False(f.Outputs.Any(o=>o.enabled||o.texture));
+            f.Show(-1,-1,0);
+            Assert.True(f.Outputs[2].enabled&&f.Outputs[2].texture);
+            Assert.That(f.Outputs[2].texture,Is.SameAs(first));
+            gate.SetResult(true);
+            yield return Wait(WaitForRelease());
+            async Task WaitForRelease(){while(!f.Provider.Released.Contains(Address(B))&&!f.Page.Token.IsCancellationRequested)await Task.Yield();}
+            Assert.That(f.Outputs[2].texture,Is.SameAs(first));
+            Assert.False(f.Outputs[0].enabled||f.Outputs[0].texture);
+            Assert.That(f.Provider.Reads.Count(p=>p==Address(A)),Is.EqualTo(1));
+            f.Close();
+        }
+
+        [UnityTest,Timeout(90000)]
+        public IEnumerator ReadyModelRetentionIsBoundedAndUsesTheSelectedSkin()
+        {
+            using var f=new Teams(9);
+            f.Show(0,1,2,3);yield return f.Ready();
+            f.Show(4,5,6,7);yield return f.Ready();
+            var second=f.Outputs.Select(o=>o.texture).ToArray();
+            f.Show(8,5,6,7);yield return f.Ready();
+            Assert.That(f.Provider.Released.Count(p=>p.EndsWith("/model",StringComparison.Ordinal)),Is.EqualTo(1),
+                "Keep at most four active actors plus four recent ones.");
+            f.Show(4,5,6,7);CollectionAssert.AreEqual(second,f.Outputs.Select(o=>o.texture));
+            f.Heroes[4].elementId="ice";
+            f.Show(4,5,6,7);yield return f.Ready();
+            Assert.That(f.Outputs[0].texture,Is.Not.SameAs(second[0]),"A different skin must not reuse a stale player.");
+            Assert.That(f.Provider.Reads.Count(p=>p==Address("c1005")),Is.EqualTo(2));
+            f.Close();
         }
 
         static IEnumerator Wait(Task task)
@@ -187,6 +321,22 @@ namespace AstralOath.Client.Tests
                 }
             }
             finally{foreach(var view in views)view.Dispose();}
+        }
+
+        [UnityTest]
+        public IEnumerator ModelLeaseOnlyRetainsThePreparedPreview()
+        {
+            const string id="c1005";
+            using var f=new Fixture(first:id);
+            yield return Wait(f.Show(id));
+            Assert.True(f.HasSkeleton);
+            Assert.That(f.Source.Json.Length,Is.LessThan(((CharacterSkeletonArt)f.Provider.Values[Address(id)]).skeleton.text.Length));
+            var lease=f.ModelLease;
+            Assert.True(ReferenceEquals(lease.Value,f.Source),"The page still holds the full combat JSON alongside its idle preview.");
+            Assert.That(f.Provider.Released,Does.Not.Contain(Address(id)),"Borrowed textures must stay leased.");
+            yield return Wait(f.Show(null));
+            Assert.That(lease.Value,Is.Null);
+            Assert.That(f.Provider.Released.Count(p=>p==Address(id)),Is.EqualTo(1));
         }
 
         [UnityTest]

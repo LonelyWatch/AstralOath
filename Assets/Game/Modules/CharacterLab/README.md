@@ -1,5 +1,7 @@
 # CharacterLab
 
+实验室的独立屏幕输出相机在画面尚未就绪时清为黑场。预览相机仍按实验室背景选项渲染到纹理。
+
 追加角色后用 `AstralOath.Editor.CharacterLabAssets.SynchronizeCollectors` 同步实验室采集地址；该入口与界面索引作者各有范围，不用全量导入或重设纹理来补采集缺项。完整生成顺序和原始资源边界见[导入说明](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)。
 
 角色切换时立即开始骨骼读取，只有等待超过 350 ms 才显示 `lab.loading`；提示由本次选择作用域持有，旧选择或关闭后不会覆盖新角色状态。该共享实现位于热更 UI 程序集，因此角色实验室 asmdef 与热更程序集清单同时包含 `AstralOath.Client.UI`。稳定启动页使用独立 AOT 提示设施，不反向引用业务或热更 UI。

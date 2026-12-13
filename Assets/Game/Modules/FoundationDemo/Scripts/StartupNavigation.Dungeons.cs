@@ -51,10 +51,14 @@ namespace AstralOath.Client.FoundationDemo
             ct.ThrowIfCancellationRequested();
             return ShowPageWithMail(async scope=>
             {
-                var view=await views.CreateAsync<DungeonMenu>(assets,parent,scope);
-                var (services,copy)=await DungeonServices(scope);
-                await new DungeonMenuBinder(view,copy,services,ShowDungeonReady,ShowHome).OpenAsync(scope,selected);
-            });
+                var view=views.CreateAsync<DungeonMenu>(assets,parent,scope);
+                var setup=DungeonServices(scope);
+                await Task.WhenAll(view,setup);
+                var (services,copy)=await setup;
+                Task Prepare(DungeonStageDto stage,CancellationToken request)=>
+                    fade.RunCoveredAsync(()=>ShowDungeonReady(stage,token),request);
+                await new DungeonMenuBinder(await view,copy,services,Prepare,ShowHome).OpenAsync(scope,selected);
+            },waitForReadyFrame:true);
         }
 
         private Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct)
@@ -62,8 +66,10 @@ namespace AstralOath.Client.FoundationDemo
             ct.ThrowIfCancellationRequested();
             return ShowPageWithMail(async scope=>
             {
-                var view=await views.CreateAsync<DungeonReady>(assets,parent,scope);
-                var (services,copy)=await DungeonServices(scope,true);
+                var view=views.CreateAsync<DungeonReady>(assets,parent,scope);
+                var setup=DungeonServices(scope,true);
+                await Task.WhenAll(view,setup);
+                var (services,copy)=await setup;
                 // Only the visible preparation page owns a preload. Inspection describes every
                 // wave, while the common formation callback supplies the selected four heroes.
                 var inspect=services.ReadEnemies;
@@ -96,14 +102,18 @@ namespace AstralOath.Client.FoundationDemo
                     };
                     return rendering;
                 };
-                await new DungeonReadyBinder(view,copy,services,()=>ShowDungeons(token,stage)).OpenAsync(scope,stage);
-            });
+                Task Back()=>fade.RunCoveredAsync(()=>ShowDungeons(token,stage),scope.Token);
+                await new DungeonReadyBinder(await view,copy,services,Back).OpenAsync(scope,stage);
+            },waitForReadyFrame:true);
         }
 
         private async Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner,bool preparing=false)
         {
-            var art=await assets.LoadAsync<DungeonUiArt>(DungeonUiArt.Address,owner);
-            var copy=new DungeonCopy(locale,await assets.LoadAsync<TextAsset>("dungeons/text",owner));
+            var artLoad=assets.LoadAsync<DungeonUiArt>(DungeonUiArt.Address,owner);
+            var textLoad=assets.LoadAsync<TextAsset>("dungeons/text",owner);
+            await Task.WhenAll(artLoad,textLoad);
+            var art=await artLoad;
+            var copy=new DungeonCopy(locale,await textLoad);
             ArenaDraftArt formationArt=null;
             int squadCount=0,pendingSquadNumber=0;
             async Task<DungeonSquadsDto> ReadSquads(CancellationToken ct)
@@ -232,21 +242,12 @@ namespace AstralOath.Client.FoundationDemo
             owner.Token.ThrowIfCancellationRequested();
             var prefab=await prefabLoad;
             string owned=(await ownedLoad).ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
-            string key="dungeon-item"+Guid.NewGuid().ToString("N");
-            windows.ShowOverlay(key,scope=>
+            var overlay=BattleOnlineLaunch.IsActive?BattleOnlineLaunch.DungeonOverlayRoot:parent;
+            ShowDungeonHold("dungeon-item",prefab,overlay,owner,map=>
             {
-                var overlay=BattleOnlineLaunch.IsActive?BattleOnlineLaunch.DungeonOverlayRoot:parent;
-                var root=UnityEngine.Object.Instantiate(prefab,overlay,false);root.SetActive(false);
-                scope.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
-                var map=root.GetComponent<BindingMap>();
                 ItemTooltipBinder.Show(map,anchor,copy.Resolve("dungeon.item.kind"),copy.Resolve("dungeon.item."+item.id),
                     copy.Resolve("dungeon.item.description"),420,string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
                 map.Require<Image>("tooltipIcon").sprite=art.Material(item.id);
-                map.Require<GameButton>("tooltipClose").KeepBrightnessOnPress=true;
-                map.Require<GameButton>("tooltipClose").BindBack(scope,()=>{windows.CloseOverlay(key);return Task.CompletedTask;});
-                scope.Add(owner.Add(()=>windows.CloseOverlay(key)));
-                owner.Token.ThrowIfCancellationRequested();
-                root.SetActive(true);
             });
         }
 

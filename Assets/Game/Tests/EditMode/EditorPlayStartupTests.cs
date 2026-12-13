@@ -296,6 +296,43 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase("Home/Scenes/GameHome", true)]
+        [TestCase("FoundationDemo/Scenes/FoundationDemo", true)]
+        [TestCase("CharacterLab/Scenes/CharacterLab", false)]
+        [TestCase("BattleScene/Scenes/BattleScene", false)]
+        public void EmptyScreenClearsToBlack(string sceneName, bool hasPageBackground)
+        {
+            var path = $"Assets/Game/Modules/{sceneName}.unity";
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+            bool owned = !scene.isLoaded;
+            if (owned) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                int clears = 0, backgrounds = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    foreach (var camera in root.GetComponentsInChildren<Camera>(true))
+                    {
+                        if (camera.cullingMask != 0 || camera.targetTexture) continue;
+                        Assert.That(camera.clearFlags, Is.EqualTo(CameraClearFlags.SolidColor));
+                        Assert.That(camera.backgroundColor, Is.EqualTo(Color.black), camera.name);
+                        clears++;
+                    }
+                    if (!hasPageBackground || !root.GetComponent<Canvas>()) continue;
+                    var background = root.transform.Find("Background");
+                    if (!background) continue;
+                    Assert.That(background.GetComponent<UnityEngine.UI.Image>().color, Is.EqualTo(Color.black));
+                    backgrounds++;
+                }
+                Assert.That(clears, Is.EqualTo(1));
+                Assert.That(backgrounds, Is.EqualTo(hasPageBackground ? 1 : 0));
+            }
+            finally
+            {
+                if (owned) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
         private static void ArrangePreviousSettings()
         {
             Environment.SetEnvironmentVariable(Endpoint, "http://127.0.0.4:7728");

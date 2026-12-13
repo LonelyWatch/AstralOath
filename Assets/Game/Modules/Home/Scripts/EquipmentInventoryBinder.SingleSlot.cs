@@ -48,12 +48,6 @@ namespace AstralOath.Client.Home
             scope.Add(ResetSingleSlot);
         }
 
-        private void BindSlotArt(EquipmentItemCardBinder card, EquipmentInventoryItem item)
-        {
-            card.Set(Icon(item), GradeArt(item), SetArt(item), null, null, item.itemLevel, item.enhanceLevel, null);
-            card.BindWearer(item.equippedHeroId,heroPortrait);
-        }
-
         private EquipmentInventoryItem WornSlotItem() =>
             Items.FirstOrDefault(item => item.equippedHeroId == slotHero && item.slot == slotName);
 
@@ -137,14 +131,13 @@ namespace AstralOath.Client.Home
             singleView.Map.Require<GameText>("feedback").text = loadFailed ? L("loadFailed") : slotFeedback;
             if (showingWornPopup)
             {
-                singleView.Map.Require<Image>("popupPlate").sprite = singleView.Map.Require<Image>("popup_" + worn.grade).sprite;
-                PaintSlotColumn("popupItem", worn);
+                slotDetails.PaintPopup(singleView, worn, SetCount(worn));
             }
             else
             {
                 singleCards.ShowList(snapshot, slotName, slotHero, candidateId, ChooseSlotItem);
-                PaintSlotColumn("current", worn);
-                PaintSlotColumn("candidate", candidate);
+                slotDetails.PaintSlotColumn(singleView, "current", worn, SetCount(worn));
+                slotDetails.PaintSlotColumn(singleView, "candidate", candidate, SetCount(candidate));
                 singleView.Map.Require<GameButton>("equip").gameObject.SetActive(candidate != null);
                 singleView.Map.Require<GameButton>("unequip").gameObject.SetActive(worn != null);
             }
@@ -159,45 +152,6 @@ namespace AstralOath.Client.Home
             candidateId = id;
             SetSingleSlotFeedback("");
             RefreshSingleSlot();
-        }
-
-        private void PaintSlotColumn(string key, EquipmentInventoryItem item)
-        {
-            var map = singleView.Map.Require<BindingMap>(key);
-            map.Require<GameObject>("empty").SetActive(item == null);
-            map.Require<GameObject>("detail").SetActive(item != null);
-            if (item == null) return;
-            BindSlotArt(new EquipmentItemCardBinder(map.Require<BindingMap>("card")),item);
-            var grade = map.Require<GameText>("grade");
-            grade.text = L(item.grade) + L(item.slot);
-            grade.color = item.grade switch
-            {
-                "good" => new Color32(121,203,104,255), "rare" => new Color32(116,181,243,255),
-                "heroic" => new Color32(218,122,234,255), "epic" => new Color32(238,87,62,255),
-                _ => new Color32(200,193,180,255)
-            };
-            map.Require<GameText>("name").text = ItemName(item);
-            map.Require<GameText>("description").text = ItemDescription(item);
-            if (key != "popupItem")
-            {
-                var image=map.Require<Image>("mainIcon");
-                image.sprite = StatArt(item.mainStat);
-                image.enabled = image.sprite;
-            }
-            new EquipmentStatRowBinder(map.Require<BindingMap>("main")).Set(L(item.mainStat.kind),StatValue(item.mainStat));
-            for (int i=0; i<4; ++i)
-            {
-                var row = map.Require<BindingMap>("sub"+i);
-                bool hasStat = i < item.substats.Length;
-                row.gameObject.SetActive(hasStat);
-                if (hasStat) new EquipmentStatRowBinder(row).Set(L(item.substats[i].kind),StatValue(item.substats[i]));
-            }
-            new EquipmentStatRowBinder(map.Require<BindingMap>("score")).Set(
-                locale.Resolve("home.hero_inventory.sort_equipment_score"), Num(ItemScore(item)));
-            var emblem = map.Require<Image>("setIcon");
-            emblem.sprite = SetArt(item);
-            emblem.enabled = emblem.sprite;
-            map.Require<GameText>("set").text = SetProgress(item, emphasizeName: true);
         }
 
         private void SubmitSlotItem(string operation)

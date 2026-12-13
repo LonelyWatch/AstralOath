@@ -18,7 +18,7 @@ namespace AstralOath.Client.Arena
         private static readonly Color GuideRailColor = new Color32(200, 173, 136, 255);
         private static readonly Color GuideRailLinear = GuideRailColor.linear;
         private static readonly HashSet<int> ActiveStages = new HashSet<int>();
-        private readonly RawImage output;
+        private RawImage output;
         private readonly bool miniature;
         private readonly bool watching;
         private readonly Vector2? nativeEffectSize;
@@ -29,7 +29,7 @@ namespace AstralOath.Client.Arena
         private RectTransform effectPlacement;
         private float effectScale = 1f;
         private bool BanLight => centralBanLight || effectPlacement != null;
-        private readonly Material originalMaterial;
+        private Material originalMaterial;
         private readonly ISkeletonPlayerFactory factory = new SkeletonPlayerFactory();
 
         private SkeletonPlayerSource source;
@@ -142,6 +142,39 @@ namespace AstralOath.Client.Arena
         }
 
         internal bool IsVisible => output && output.enabled;
+
+        // Ready teams may exchange slots. Leave the last frame with its actor, not
+        // with the old slot. Parked stages have no active camera or mesh renderer.
+        internal long FormationPixels => target ? (long)target.width * target.height : 0;
+
+        internal bool ParkFormation()
+        {
+            if (!miniature || !IsVisible || !target || !stage || !camera || player == null) return false;
+            ResetFeedback();
+            camera.enabled = false;
+            stage.SetActive(false);
+            output.enabled = false;
+            output.texture = null;
+            output.material = originalMaterial;
+            output = null;
+            originalMaterial = null;
+            return true;
+        }
+
+        internal bool ResumeFormation(RawImage slot)
+        {
+            if (!miniature || output || !slot || !target || !stage || !camera || player == null) return false;
+            output = slot;
+            originalMaterial = output.material;
+            output.raycastTarget = false;
+            stage.SetActive(true);
+            FrameOutput(); // Fit the destination slot, including previously empty positions.
+            output.texture = target;
+            output.material = material;
+            output.enabled = true;
+            camera.enabled = renderRequested && target;
+            return true;
+        }
 
         internal void SetRenderCameraActive(bool active)
         {

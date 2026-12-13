@@ -83,15 +83,29 @@ namespace AstralOath.Client.Tests
                 Assert.That(score.transform.parent.GetComponent<VerticalLayoutGroup>(), Is.Not.Null,
                     "The gold score row must follow the last visible substat, including on one-substat training gear.");
             }
-            foreach (var key in new[] { "equip", "unequip" })
+            // SingleSlotLayout positions fixed anchors at runtime. Measure the laid-out buttons, not the serialized anchor span.
+            var live = Object.Instantiate(view);
+            try
             {
-                var button = view.Require<GameButton>(key);
-                var rect = (RectTransform)button.transform;
-                Assert.That(rect.anchorMax.y - rect.anchorMin.y, Is.GreaterThan(.107f));
-                var caption = button.GetComponentInChildren<GameText>(true);
-                Assert.That(caption.fontSize, Is.GreaterThanOrEqualTo(30));
-                Assert.That(caption.fontStyle.HasFlag(TMPro.FontStyles.Bold), Is.True);
+                var root = (RectTransform)live.transform;
+                root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 1920);
+                root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 1080);
+                var layout = live.GetComponent<SingleSlotLayout>();
+                layout.SetLayoutHorizontal();
+                layout.SetLayoutVertical();
+                foreach (var key in new[] { "equip", "unequip" })
+                {
+                    var button = live.Require<GameButton>(key);
+                    var rect = (RectTransform)button.transform;
+                    float parentHeight = ((RectTransform)rect.parent).rect.height;
+                    Assert.That(parentHeight, Is.Positive);
+                    Assert.That(rect.rect.height / parentHeight, Is.EqualTo(.110f).Within(.0001f), key);
+                    var caption = button.GetComponentInChildren<GameText>(true);
+                    Assert.That(caption.fontSize, Is.GreaterThanOrEqualTo(30));
+                    Assert.That(caption.fontStyle.HasFlag(TMPro.FontStyles.Bold), Is.True);
+                }
             }
+            finally { Object.DestroyImmediate(live.gameObject); }
         }
 
         [Test]

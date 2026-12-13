@@ -106,7 +106,7 @@ namespace AstralOath.Editor
             cameraObject.tag = "MainCamera";
             var camera = cameraObject.GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color32(17, 24, 39, 255);
+            camera.backgroundColor = Color.black;
             camera.cullingMask = 0;
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Foundation Canvas"), typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -116,7 +116,7 @@ namespace AstralOath.Editor
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
 
-            var background = Panel("Background", canvas.transform, new Color32(17, 24, 39, 255));
+            var background = Panel("Background", canvas.transform, Color.black);
             Stretch(background);
             var safe = Rect("Safe Area", canvas.transform);
             Stretch(safe);

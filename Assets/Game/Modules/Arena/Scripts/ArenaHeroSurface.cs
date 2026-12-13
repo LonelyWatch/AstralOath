@@ -57,12 +57,12 @@ namespace AstralOath.Client.Arena
             element = use == CharacterSkeletonUse.Model ? skin : null;
             var model = skeleton.BindAsync(id, async request =>
             {
-                var lease = await art.AcquireSkeletonAsync(id, use, request);
+                var lease = use == CharacterSkeletonUse.Model
+                    ? await art.AcquireModelPreviewAsync(id, request, PrepareModel)
+                    : await art.AcquireSkeletonAsync(id, use, request);
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });
                 request.Token.ThrowIfCancellationRequested();
-                var source = lease.Value;
-                if (use != CharacterSkeletonUse.Model) return source;
-                return await PrepareModel(source, request.Token);
+                return lease.Value;
             });
             if (use == CharacterSkeletonUse.Model) return model;
             var image = sprite.BindAsync(id, async request =>
@@ -75,18 +75,16 @@ namespace AstralOath.Client.Arena
             return Task.WhenAll(model, image);
         }
 
-        // Only a throttle is shared. The model, parsed pose and borrowed textures
-        // stay with the binding that owns this slot (including A -> B -> A).
+        // Only a throttle is shared. The preview and textures stay with their
+        // actor's binding, including while parked or moving between slots.
         static readonly SemaphoreSlim PreviewWorkers = new SemaphoreSlim(2, 2);
 
-        static async Task<SkeletonPlayerSource> PrepareModel(SkeletonPlayerSource source, CancellationToken owner)
+        static async Task<SkeletonPlayerSource> PrepareModel(SkeletonPlayerSource source, CancellationToken token)
         {
             // Only a skeleton document can be prepared. Preserve the renderer's
             // existing handling of an empty or non-JSON reference.
             if (source == null || source.Json.IndexOf('{') < 0) return source;
-            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(owner);
-            deadline.CancelAfter(TimeSpan.FromSeconds(20));
-            var token = deadline.Token;
+            // CharacterUiArt's 20-second acquisition deadline now includes preparation.
             await PreviewWorkers.WaitAsync(token);
             try
             {

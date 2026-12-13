@@ -18,8 +18,11 @@ namespace AstralOath.Client.Dungeons
         internal static BindingMap Clone(BindingMap template, BindingScope scope, string name)
         {
             var row = Object.Instantiate(template, template.transform.parent, false);
-            row.name = name; row.gameObject.SetActive(true);
-            scope.Add(() => Release(row.gameObject));
+            var root = row.gameObject;
+            root.name = name;
+            root.SetActive(true);
+            // Battle scene teardown can destroy the component before this scope closes.
+            scope.Add(() => Release(root));
             return row;
         }
         internal static void Release(GameObject value)

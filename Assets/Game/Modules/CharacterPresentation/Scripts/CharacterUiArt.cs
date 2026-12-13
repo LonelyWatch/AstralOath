@@ -79,6 +79,21 @@ namespace AstralOath.Client.CharacterPresentation
             return Acquire(owner, lifetime, async scope => (await Read<CharacterSkeletonArt>(assets, address, scope)).CreateSource());
         }
 
+        // Create the preview inside the asset lease. This pins the borrowed atlas
+        // pages but only stores the prepared source, not a second full JSON string.
+        public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
+            Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
+        {
+            if (prepare == null) throw new ArgumentNullException(nameof(prepare));
+            string address = index.Get(heroId).modelAddress;
+            return Acquire(owner, lifetime, async scope =>
+            {
+                var model = await Read<CharacterSkeletonArt>(assets, address, scope);
+                return await prepare(model.CreateSource(), scope.Token)
+                    ?? throw new InvalidDataException("Empty character model preview: " + address);
+            });
+        }
+
         static async Task<T> Read<T>(IAssetService assets, string address, BindingScope scope) where T : Object
         {
             scope.Token.ThrowIfCancellationRequested();

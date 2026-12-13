@@ -608,6 +608,43 @@ namespace AstralOath.Client.Tests
             internal void Complete()=>completion.TrySetResult(true);
         }
 
+        [UnityTest]
+        public IEnumerator QuickNavigationCoversOnlyThePendingSwap()
+        {
+            using var owner = new BindingScope(default);
+            using var outgoing = new CancellationTokenSource();
+            var type = typeof(FoundationEntry).Assembly.GetType("AstralOath.Client.FoundationDemo.ScreenFadeTransition", true);
+            var fade = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[]{ owner }, null);
+            var method = type.GetMethod("RunCoveredAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            Task Swap(Func<Task> open, CancellationToken request) =>
+                (Task)method.Invoke(fade, new object[] {open, request});
+
+            var pending = new TaskCompletionSource<bool>();
+            var opening = Swap(() =>
+            {
+                outgoing.Cancel(); // Closing the previous page invalidates its button token.
+                return pending.Task;
+            }, outgoing.Token);
+            Assert.That(outgoing.IsCancellationRequested, Is.True, "Do not wait for a fade before requesting the page.");
+            var cover = GameObject.Find(NodeLabel.Path("Home loading curtain"));
+            Assert.That(cover.GetComponent<Image>().color, Is.EqualTo(Color.black));
+            Assert.That(cover.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
+            yield return null;
+            Assert.That(cover.activeInHierarchy, Is.True);
+            pending.SetResult(true);
+            yield return new WaitUntil(() => opening.IsCompleted);
+            opening.GetAwaiter().GetResult();
+            Assert.That(cover.activeInHierarchy, Is.False);
+
+            var failed = Swap(() => Task.FromException(new IOException("Page not available")), owner.Token);
+            Assert.That(failed.Exception?.GetBaseException(), Is.TypeOf<IOException>());
+            Assert.That(cover.activeInHierarchy, Is.False);
+            var retry = Swap(() => Task.CompletedTask, owner.Token);
+            Assert.That(retry.Status, Is.EqualTo(TaskStatus.RanToCompletion));
+            Assert.That(cover.activeInHierarchy, Is.False);
+        }
+
         [UnityTest] public IEnumerator HomeReusesLoginResourcesForBagHeroesAndSummon() => Check(false, false);
         [UnityTest, Timeout(30000)] public IEnumerator TowerFirstReadIsCoveredUntilReadyFrame() => Check(false, false, coverTower: true);
         [UnityTest, Timeout(120000)] public IEnumerator GmActionsRetryAndRefreshTheAccount() => Check(false, false, gm: true);

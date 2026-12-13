@@ -16,7 +16,9 @@ using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using Object = UnityEngine.Object;
 
@@ -105,18 +107,99 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator EquipmentKeepsItsRealDetailOverrideButReleaseStillClosesThatHold()
+        public IEnumerator EquipmentUsesTheSharedSlotPopupWithReceiptStatsAndNoBagActions()
         {
             using var fixture = new Fixture();
             var hold = fixture.Hold();
             var showing = fixture.ShowEquipment(hold);
             yield return Await(showing); showing.GetAwaiter().GetResult();
             var tip = fixture.Tooltip();
-            Assert.That(tip.Require<GameText>("tooltipBody").text, Does.Contain("47"), "Equipment retains its actual stat detail override.");
-            Assert.That(tip.Require<GameObject>("tooltipOwnedFrame").activeSelf, Is.False, "A specific gear detail must not fabricate a material balance.");
+            Assert.That(fixture.Assets.RequestOwner, Is.Null, "An equipment receipt must never load the material tooltip.");
+            Assert.That(tip.Require<GameObject>("popup").activeInHierarchy, Is.True);
+            Assert.That(tip.Require<GameObject>("comparison").activeInHierarchy, Is.False);
+            Assert.That(tip.Require<Image>("popupPlate").sprite, Is.EqualTo(tip.Require<Image>("popup_good").sprite));
+            var detail = tip.Require<BindingMap>("popupItem");
+            string Value(string key) => detail.Require<BindingMap>(key).Require<GameText>("value").text;
+            Assert.That(detail.Require<BindingMap>("card").Require<GameText>("level").text, Is.EqualTo("30"));
+            Assert.That(detail.Require<GameText>("name").text, Does.Contain("home.gear.boots"));
+            Assert.That(Value("main"), Is.EqualTo("50"));
+            Assert.That(Value("sub0"), Is.EqualTo("5%"));
+            Assert.That(detail.Require<BindingMap>("sub1").gameObject.activeSelf, Is.False);
+            Assert.That(Value("score"), Is.EqualTo("7"));
+            Assert.That(detail.Require<GameText>("set").text, Does.Contain("home.gear.speedSet").And.Contain("(0/4)"));
+            Assert.That(detail.Require<Image>("setIcon").sprite, Is.Not.Null);
+            foreach (var key in new[] { "popupRemove", "change", "popupEnhance" })
+                Assert.That(tip.Require<GameButton>(key).gameObject.activeInHierarchy, Is.False);
             Assert.That(fixture.Feed.Requests, Is.Empty, "Gear templates do not go through growth-material balance lookup.");
             hold.Dispose();
             Assert.That(fixture.ActiveTooltips(), Is.Zero, "The equipment override must honor the same held lifetime.");
+        }
+
+        static readonly string[] ResultHolds = { "boots", "gold", "close", "unload" };
+
+        [UnityTest]
+        public IEnumerator ResultTooltipStaysVisibleUntilRelease([ValueSource(nameof(ResultHolds))] string scenario)
+        {
+            using var fixture = new Fixture();
+            var result = fixture.CreateResult();
+            bool gear = scenario != "gold";
+            var reward = gear ? new DungeonItemDto { id = "boots", instanceId = "boots", itemLevel = 30, quantity = 1 }
+                              : new DungeonItemDto { id = "gold", quantity = 5000 };
+            var services = new DungeonUiServices
+            {
+                InspectItem = (item, origin, hold) => gear ? fixture.ShowEquipment(hold) : fixture.Show(item.id, hold, origin)
+            };
+            var opening = new DungeonRewardBinder(result, new Labels(), services, () => Task.CompletedTask)
+                .OpenAsync(fixture.Owner, new DungeonRewardDto { battleId = "result", outcome = "ally_win", items = new[] { reward } });
+            yield return Await(opening); opening.GetAwaiter().GetResult();
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var content = result.Root.GetComponent<BindingMap>().Require<ScrollRect>("rewardScroll").content;
+            var row = content.Cast<Transform>().Single(child => child.gameObject.activeSelf).GetComponent<BindingMap>();
+            var button = row.Require<GameButton>("button");
+            var rect = (RectTransform)button.transform;
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                pointerId = -1, button = PointerEventData.InputButton.Left, eligibleForClick = true,
+                position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center))
+            };
+            var hits = new List<RaycastResult>();
+            GameObject Hit()
+            {
+                hits.Clear();
+                EventSystem.current.RaycastAll(pointer, hits);
+                return hits.FirstOrDefault().gameObject;
+            }
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerDownHandler>(Hit()), Is.EqualTo(button.gameObject));
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            double deadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (fixture.ActiveTooltips() == 0 && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            var tip = fixture.Tooltip();
+            for (int i = 0; i < 3; i++)
+            {
+                yield return null;
+                var target = Hit();
+                // The input module sends Exit when a newly rendered overlay takes the stationary pointer.
+                if (!target || !target.transform.IsChildOf(button.transform))
+                    ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+                Assert.That(tip && tip.gameObject.activeInHierarchy, Is.True,
+                    $"The held reward lost its pointer to {target?.name} before any movement or release.");
+            }
+            if (scenario == "unload")
+            {
+                // On exit Unity may unload the battle canvas before the navigation scope is disposed.
+                Object.Destroy(result.Root);
+                yield return null;
+                Assert.That(!row, Is.True);
+                Assert.DoesNotThrow(fixture.Owner.Dispose);
+            }
+            else if (scenario == "close") fixture.Owner.Dispose();
+            else if (scenario == "gold") ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+            else ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
+            Assert.That(fixture.ActiveTooltips(), Is.Zero);
+            if (gear) Assert.That(fixture.Assets.RequestOwner, Is.Null);
+            else Assert.That(fixture.Assets.RequestOwner.Token.IsCancellationRequested, Is.True);
+            Assert.That(pointer.eligibleForClick, Is.False);
         }
 
         static IEnumerator Await(Task task)
@@ -159,26 +242,33 @@ namespace AstralOath.Client.Tests
                 Assert.That(art, Is.Not.Null);
             }
             internal BindingScope Hold() { var hold = new BindingScope(Owner.Token); holds.Add(hold); return hold; }
-            internal Task Show(string id, BindingScope hold) => (Task)type.GetMethod("InspectDungeonItem", Members).Invoke(navigation,
-                new object[] { new DungeonItemDto { id = id, quantity = 5000 }, (RectTransform)anchor.transform, hold, art, new Labels() });
+            internal DungeonReward CreateResult()
+            {
+                root.AddComponent<GraphicRaycaster>();
+                if (!EventSystem.current) new GameObject("ResultInput", typeof(EventSystem)).transform.SetParent(root.transform, false);
+                var parent = (RectTransform)anchor.transform;
+                parent.anchorMin = Vector2.zero; parent.anchorMax = Vector2.one;
+                parent.offsetMin = parent.offsetMax = Vector2.zero;
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReward.prefab");
+                return new DungeonReward(Object.Instantiate(prefab, parent, false).GetComponent<BindingMap>());
+            }
+            internal Task Show(string id, BindingScope hold, RectTransform origin = null) => (Task)type.GetMethod("InspectDungeonItem", Members).Invoke(navigation,
+                new object[] { new DungeonItemDto { id = id, quantity = 5000 }, origin ?? (RectTransform)anchor.transform, hold, art, new Labels() });
             internal Task ShowEquipment(BindingScope hold)
             {
                 Assert.That(BattleOnlineLaunch.DungeonOverlayRoot, Is.Null, "The equipment fixture only owns its own temporary dungeon overlay.");
                 typeof(BattleOnlineLaunch).GetMethod("BindDungeon", Static).Invoke(null,
                     new object[] { "owned-equipment", (RectTransform)root.transform, (Action<bool>)(_ => { }) });
                 equipmentOverlay = true;
-                var pieceType = type.GetNestedType("DungeonEquipRow", BindingFlags.NonPublic);
-                var statType = type.GetNestedType("DungeonStat", BindingFlags.NonPublic);
-                var stat = Activator.CreateInstance(statType, true);
-                statType.GetField("kind", Members).SetValue(stat, "attack"); statType.GetField("value", Members).SetValue(stat, 47);
-                var piece = Activator.CreateInstance(pieceType, true);
-                pieceType.GetField("templateId", Members).SetValue(piece, "fixture-weapon");
-                pieceType.GetField("slot", Members).SetValue(piece, "weapon"); pieceType.GetField("itemLevel", Members).SetValue(piece, 85);
-                pieceType.GetField("mainStat", Members).SetValue(piece, stat); pieceType.GetField("substats", Members).SetValue(piece, Array.CreateInstance(statType, 0));
+                const string json = @"{""equipment"":[{""instanceId"":""boots"",""templateId"":""dungeon_30_good_boots_speed"",
+                    ""slot"":""boots"",""itemLevel"":30,""grade"":""good"",""setId"":""speed"",""enhanceLevel"":0,
+                    ""mainStat"":{""kind"":""attack"",""value"":50},""substats"":[{""kind"":""healthPct"",""value"":500}]}]}";
+                var loot = type.GetNestedType("DungeonLootRow", BindingFlags.NonPublic);
+                var piece = ((Array)loot.GetField("equipment", Members).GetValue(JsonUtility.FromJson(json, loot))).GetValue(0);
                 var inventory = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
                 var browser = inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
                 return (Task)type.GetMethod("InspectDungeonEquipment", Members).Invoke(navigation,
-                    new object[] { piece, (RectTransform)anchor.transform, hold, browser, new Labels() });
+                    new object[] { piece, hold, browser });
             }
             IEnumerable<BindingMap> Tooltips() => root.transform.Cast<Transform>().Where(child => child.gameObject.activeSelf && child != anchor.transform)
                 .Select(child => child.GetComponent<BindingMap>()).Where(map => map);

@@ -123,7 +123,7 @@ namespace AstralOath.Client.Tests
         public IEnumerator ModelPreservesSourcePagesAndLoadBoundary() =>
             Complete(SkeletonPreservesSourcePagesAndLoadBoundaryCore(CharacterSkeletonUse.Model, "model"));
 
-        async Task SkeletonPreservesSourcePagesAndLoadBoundaryCore(CharacterSkeletonUse use, string suffix)
+        CharacterSkeletonArt SkeletonAsset(string address)
         {
             var data = Own(ScriptableObject.CreateInstance<CharacterSkeletonArt>());
             data.skeleton = Own(new TextAsset("skeleton"));
@@ -131,8 +131,14 @@ namespace AstralOath.Client.Tests
             data.pageNames = new[] { "Hero (A).png", "part-2.png" };
             data.pages = new[] { Own(new Texture2D(2,2)), Own(new Texture2D(1,1)) };
             data.scale = 0.7f; data.premultipliedAlpha = true;
-            string address = "character/ui/skeleton/c1001/" + suffix;
             values[address] = data;
+            return data;
+        }
+
+        async Task SkeletonPreservesSourcePagesAndLoadBoundaryCore(CharacterSkeletonUse use, string suffix)
+        {
+            string address = "character/ui/skeleton/c1001/" + suffix;
+            var data = SkeletonAsset(address);
             var art = await CharacterUiArt.CreateAsync(assets, lifetime);
             using var lease = await art.AcquireSkeletonAsync("c1001", use, owner);
             Assert.That(requests, Is.EqualTo(new[] { Index, address }));
@@ -142,6 +148,32 @@ namespace AstralOath.Client.Tests
             Assert.That(lease.Value.PremultipliedAlpha, Is.True);
             for (int i = 0; i < data.pages.Length; i++)
                 Assert.That(lease.Value.Textures[data.pageNames[i]], Is.SameAs(data.pages[i]));
+        }
+
+        [UnityTest]
+        public IEnumerator PreviewCancelledDuringPreparationReleasesTheModelExactlyOnce() => Complete(CancelPreview());
+
+        async Task CancelPreview()
+        {
+            const string address = "character/ui/skeleton/c1001/model";
+            SkeletonAsset(address);
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            CancellationToken preparing = default;
+            var pending = art.AcquireModelPreviewAsync("c1001", owner, async (source, token) =>
+            {
+                preparing = token;
+                await assets.gate.Task;
+                token.ThrowIfCancellationRequested();
+                return source;
+            });
+            Assert.That(preparing.CanBeCanceled, Is.True);
+            Assert.That(releases, Does.Not.Contain(address));
+            owner.Dispose();
+            Assert.That(preparing.IsCancellationRequested, Is.True);
+            await AssertCancelled(pending);
+            assets.gate.SetResult(true);
+            await Task.Yield();
+            Assert.That(releases.Count(a => a == address), Is.EqualTo(1));
         }
 
         [UnityTest]

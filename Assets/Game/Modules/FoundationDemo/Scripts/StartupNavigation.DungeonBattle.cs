@@ -133,7 +133,7 @@ namespace AstralOath.Client.FoundationDemo
                 var materialIcon=services.RewardIcon;var materialFrame=services.RewardFrame;var materialInspect=services.InspectItem;
                 services.RewardIcon=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("icon_"+item.slot).sprite:materialIcon(key);
                 services.RewardFrame=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("grade_"+item.grade).sprite:materialFrame(key);
-                services.InspectItem=(item,anchor,owner)=>gear.TryGetValue(item.id,out var piece)?InspectDungeonEquipment(piece,anchor,owner,browser,copy):materialInspect(item,anchor,owner);
+                services.InspectItem=(item,anchor,owner)=>gear.TryGetValue(item.id,out var piece)?InspectDungeonEquipment(piece,owner,browser):materialInspect(item,anchor,owner);
                 async Task Confirm()
                 {
                     await ShowDungeonActions(view,scope,copy);
@@ -248,26 +248,26 @@ namespace AstralOath.Client.FoundationDemo
             owner.Add(panel.Dispose);
         }
 
-        private async Task InspectDungeonEquipment(DungeonEquipRow item,RectTransform anchor,BindingScope owner,BindingMap browser,ILocaleService copy)
+        private Task InspectDungeonEquipment(EquipmentInventoryItem item,BindingScope owner,BindingMap browser)
         {
-            var source=await assets.LoadAsync<GameObject>("common/item-tooltip",owner);owner.Token.ThrowIfCancellationRequested();
-            string key="dungeon-gear"+Guid.NewGuid().ToString("N");
+            owner.Token.ThrowIfCancellationRequested();
+            var source=browser.Require<BindingMap>("singleSlot").gameObject;
+            ShowDungeonHold("dungeon-gear",source,BattleOnlineLaunch.DungeonOverlayRoot,owner,
+                map=>SingleSlotEquipmentBinder.ShowPreview(map,browser,locale,item));
+            return Task.CompletedTask;
+        }
+
+        private void ShowDungeonHold(string prefix,GameObject prefab,Transform overlay,BindingScope owner,Action<BindingMap> present)
+        {
+            string key=prefix+Guid.NewGuid().ToString("N");
             windows.ShowOverlay(key,scope=>
             {
-                var root=UnityEngine.Object.Instantiate(source,BattleOnlineLaunch.DungeonOverlayRoot,false);root.SetActive(false);
+                var root=UnityEngine.Object.Instantiate(prefab,overlay,false);root.SetActive(false);
                 scope.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
-                var map=root.GetComponent<BindingMap>();
-                string Stat(DungeonStat stat)
-                {
-                    bool ratio=stat.kind.EndsWith("Pct",StringComparison.Ordinal)||stat.kind.EndsWith("Bp",StringComparison.Ordinal);
-                    string value=ratio?(stat.value/100m).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)+"%":stat.value.ToString();
-                    return locale.Resolve("home.gear."+stat.kind)+" "+value;
-                }
-                string name=string.Format(locale.Resolve("home.gear.title"),locale.Resolve("home.gear."+item.slot));
-                ItemTooltipBinder.Show(map,anchor,string.Format(copy.Resolve("dungeon.level"),item.itemLevel),name,Stat(item.mainStat)+"\n\n"+string.Join("\n",item.substats.Select(Stat)),500,null,true);
-                map.Require<Image>("tooltipIcon").sprite=browser.Require<Image>("icon_"+item.slot).sprite;
-                map.Require<GameButton>("tooltipClose").KeepBrightnessOnPress=true;
-                map.Require<GameButton>("tooltipClose").BindBack(scope,()=>{windows.CloseOverlay(key);return Task.CompletedTask;});
+                // Both detail panels have a full-screen dismiss button. A hold must keep its original pointer target.
+                if(!root.TryGetComponent<CanvasGroup>(out var group))group=root.AddComponent<CanvasGroup>();
+                group.blocksRaycasts=group.interactable=false;
+                present(root.GetComponent<BindingMap>());
                 scope.Add(owner.Add(()=>windows.CloseOverlay(key)));
                 owner.Token.ThrowIfCancellationRequested();
                 root.SetActive(true);
@@ -280,9 +280,6 @@ namespace AstralOath.Client.FoundationDemo
             public long accountExperience;public RankUpReceipt rankUp;public DungeonLootRow rewards;public DungeonAllyRow[] allies;
         }
         [Serializable,Preserve] private sealed class DungeonAllyRow{public string instanceId;public int slot;}
-        [Serializable,Preserve] private sealed class DungeonLootRow{public DungeonItemDto[] materials;public DungeonEquipRow[] equipment;}
-        [Serializable,Preserve] private sealed class DungeonEquipRow
-        {public string instanceId,templateId,slot,grade,setId;public int itemLevel;public DungeonStat mainStat;public DungeonStat[] substats;}
-        [Serializable,Preserve] private sealed class DungeonStat{public string kind;public int value;}
+        [Serializable,Preserve] private sealed class DungeonLootRow{public DungeonItemDto[] materials;public EquipmentInventoryItem[] equipment;}
     }
 }

@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace AstralOath.Client.Home
 {
-    internal sealed class SingleSlotEquipmentBinder
+    public sealed class SingleSlotEquipmentBinder
     {
         private readonly SingleSlotEquipment view;
         private readonly Action<EquipmentItemCardBinder, EquipmentInventoryItem> bindCard;
@@ -30,6 +31,120 @@ namespace AstralOath.Client.Home
             this.itemName = itemName;
             this.statArt = statArt;
             this.statValue = statValue;
+        }
+
+        // Use an independent clone of the embedded SingleSlotEquipment; the live inventory keeps its own selection.
+        public static void ShowPreview(BindingMap instance, BindingMap browser, ILocaleService locale, EquipmentInventoryItem item)
+        {
+            var view = new SingleSlotEquipment(instance);
+            var details = new Details(browser, locale, null);
+            view.Comparison.SetActive(false);
+            instance.Require<GameText>("feedback").gameObject.SetActive(false);
+            foreach (string key in new[] { "retry", "popupRemove", "change", "popupEnhance" })
+                instance.Require<GameButton>(key).gameObject.SetActive(false);
+            // Keep the authored shade. The click-to-close caption belongs to the interactive inventory only.
+            foreach (Transform child in view.Popup.transform)
+                if (child.TryGetComponent<GameText>(out var caption)) caption.gameObject.SetActive(false);
+            details.PaintPopup(view, item, 0);
+            view.Popup.SetActive(true);
+        }
+
+        internal sealed class Details
+        {
+            private readonly BindingMap browser;
+            private readonly ILocaleService locale;
+            private readonly Action<Image,string> heroPortrait;
+            private readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>();
+
+            internal Details(BindingMap browser, ILocaleService locale, Action<Image,string> heroPortrait)
+            {
+                this.browser = browser;
+                this.locale = locale;
+                this.heroPortrait = heroPortrait;
+            }
+
+            internal void PaintPopup(SingleSlotEquipment view, EquipmentInventoryItem item, int count)
+            {
+                view.Map.Require<Image>("popupPlate").sprite = view.Map.Require<Image>("popup_" + item.grade).sprite;
+                PaintSlotColumn(view, "popupItem", item, count);
+            }
+
+            private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);
+            private string F(string key, params object[] args) => GameText.Format(locale, EquipmentInventoryBinder.Prefix + key, args);
+            private static bool IsDungeon(EquipmentInventoryItem item) => item.templateId?.StartsWith("dungeon_", StringComparison.Ordinal) == true;
+            internal Sprite Icon(EquipmentInventoryItem item)
+            {
+                string key = item.templateId is "training_speed_weapon" or "training_critical_weapon" ? item.templateId : item.slot;
+                if (string.IsNullOrEmpty(key) || (key == item.slot && !EquipmentInventoryBinder.Slots.Contains(key))) return null;
+                if (!icons.TryGetValue(key, out var icon))
+                    icons[key] = icon = browser.Require<Image>("icon_" + key).sprite;
+                return icon;
+            }
+            internal string ItemName(EquipmentInventoryItem item) =>
+                IsDungeon(item) ? SetName(item.setId) + L(item.slot) : F(
+                    item.templateId?.StartsWith("gm_forge_", StringComparison.Ordinal) == true ? "forgeTitle" : "title", L(item.slot));
+            internal string ItemDescription(EquipmentInventoryItem item)
+            {
+                if (IsDungeon(item)) return F("description.unknown", SetName(item.setId), L(item.slot));
+                try { return L("description." + item.templateId); }
+                catch (KeyNotFoundException) { return F("description.unknown", SetName(item.setId), L(item.slot)); }
+            }
+
+            internal string SetName(string key) => key == "speed" ? L("speedSet") : key == "critical" ? L("criticalSet") : key;
+            internal string SetProgress(EquipmentInventoryItem item, int count, bool emphasizeName = false)
+            {
+                string name = SetName(item.setId);
+                if (emphasizeName) name = "<b><noparse>" + name + "</noparse></b>";
+                return name + " (" + count + "/" + (item.setId == "speed" ? 4 : 2) + ")";
+            }
+            internal Sprite GradeArt(EquipmentInventoryItem item) => browser.Require<Image>("grade_" + item.grade).sprite;
+            internal Sprite SetArt(EquipmentInventoryItem item) => browser.Require<Image>("set_" + item.setId).sprite;
+            internal Sprite StatArt(EquipmentStatValue stat) => browser.Require<Image>("stat_" + stat.kind.Replace("Pct",string.Empty)).sprite;
+
+            internal void BindSlotArt(EquipmentItemCardBinder card, EquipmentInventoryItem item)
+            {
+                card.Set(Icon(item), GradeArt(item), SetArt(item), null, null, item.itemLevel, item.enhanceLevel, null);
+                if (heroPortrait != null) card.BindWearer(item.equippedHeroId,heroPortrait);
+            }
+
+            internal void PaintSlotColumn(SingleSlotEquipment view, string key, EquipmentInventoryItem item, int setCount)
+            {
+                var map = view.Map.Require<BindingMap>(key);
+                map.Require<GameObject>("empty").SetActive(item == null);
+                map.Require<GameObject>("detail").SetActive(item != null);
+                if (item == null) return;
+                BindSlotArt(new EquipmentItemCardBinder(map.Require<BindingMap>("card")),item);
+                var grade = map.Require<GameText>("grade");
+                grade.text = L(item.grade) + L(item.slot);
+                grade.color = item.grade switch
+                {
+                    "good" => new Color32(121,203,104,255), "rare" => new Color32(116,181,243,255),
+                    "heroic" => new Color32(218,122,234,255), "epic" => new Color32(238,87,62,255),
+                    _ => new Color32(200,193,180,255)
+                };
+                map.Require<GameText>("name").text = ItemName(item);
+                map.Require<GameText>("description").text = ItemDescription(item);
+                if (key != "popupItem")
+                {
+                    var image=map.Require<Image>("mainIcon");
+                    image.sprite = StatArt(item.mainStat);
+                    image.enabled = image.sprite;
+                }
+                new EquipmentStatRowBinder(map.Require<BindingMap>("main")).Set(L(item.mainStat.kind),EquipmentInventoryBinder.StatValue(item.mainStat));
+                for (int i=0; i<4; ++i)
+                {
+                    var row = map.Require<BindingMap>("sub"+i);
+                    bool hasStat = i < item.substats.Length;
+                    row.gameObject.SetActive(hasStat);
+                    if (hasStat) new EquipmentStatRowBinder(row).Set(L(item.substats[i].kind),EquipmentInventoryBinder.StatValue(item.substats[i]));
+                }
+                new EquipmentStatRowBinder(map.Require<BindingMap>("score")).Set(
+                    locale.Resolve("home.hero_inventory.sort_equipment_score"), EquipmentInventoryBinder.ItemScore(item).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                var emblem = map.Require<Image>("setIcon");
+                emblem.sprite = SetArt(item);
+                emblem.enabled = emblem.sprite;
+                map.Require<GameText>("set").text = SetProgress(item, setCount, emphasizeName: true);
+            }
         }
 
         internal void ShowList(EquipmentInventorySnapshot snapshot, string slot, string hero, string selectedId,

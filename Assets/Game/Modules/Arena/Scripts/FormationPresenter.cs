@@ -14,18 +14,45 @@ namespace AstralOath.Client.Arena
     // Composition bridge: Common owns selection/UI; this module supplies existing native rendering and filter metadata.
     public static class FormationPresenter
     {
+        // This page owns four live models and at most one squad's worth of paused
+        // previews. Each entry owns its art lease, idle player, camera and last frame.
+        sealed class Model : IDisposable
+        {
+            readonly string template, skin;
+            readonly ArenaHeroSurface surface;
+            internal readonly ArenaDraftPortrait Portrait;
+
+            internal Model(FormationHero hero,RawImage output,CharacterUiArt characters,BindingScope scope)
+            {
+                template=hero.templateId;skin=hero.elementId;
+                Portrait=new ArenaDraftPortrait(output,miniature:true);
+                surface=new ArenaHeroSurface(characters,scope,Portrait,null,CharacterSkeletonUse.Model);
+            }
+
+            internal bool Matches(FormationHero hero)=>hero!=null&&hero.templateId==template&&hero.elementId==skin;
+            internal void Load(CancellationToken token)
+            {
+                if(!surface.HasSkeleton)_=Observe(surface.ShowAsync(template,skin),token);
+            }
+            internal bool Park()=>surface.HasSkeleton&&Portrait.ParkFormation();
+            public void Dispose(){surface.Dispose();Portrait.Dispose();}
+        }
+
         public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
             BindingScope scope,FormationHero[] heroes)
         {
             var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
-            var surfaces=new ArenaDraftPortrait[4];var models=new ArenaHeroSurface[4];
+            var slotsForModels=new RawImage[4];var models=new Model[4];
+            var wanted=new FormationHero[4];var parked=new List<Model>(8);
+            const long parkedPixelLimit=8L*1024*1024; // ARGB32, no depth: at most 32 MiB of spare render targets.
             var front=new ArenaDraftPortrait[4];var back=new ArenaDraftPortrait[4];
             var particles=effects?effects.ParticleTextures.ToDictionary(t=>SourceAssetKey.Of(t)):new Dictionary<string,Texture2D>();
             if(effects&&effects.FormationStar)particles[SourceAssetKey.Of(effects.FormationStar)]=effects.FormationStar;
             for(int i=0;i<4;i++)
             {
-                surfaces[i]=new ArenaDraftPortrait(ui.Require<RawImage>("allyModel"+i),miniature:true);
-                models[i]=new ArenaHeroSurface(characters,scope,surfaces[i],ui.Require<Image>("allyFace"+i),CharacterSkeletonUse.Model);
+                var slot=slotsForModels[i]=ui.Require<RawImage>("allyModel"+i);
+                slot.enabled=false;slot.texture=null;slot.raycastTarget=false;
+                var face=ui.Require<Image>("allyFace"+i);face.sprite=null;face.enabled=false;
                 front[i]=new ArenaDraftPortrait(ui.Require<RawImage>("positionFront"+i),nativeEffectSize:new Vector2(2560,2560),formationLight:true);
                 back[i]=new ArenaDraftPortrait(ui.Require<RawImage>("positionBack"+i),nativeEffectSize:new Vector2(2560,2560),formationLight:true);
             }
@@ -33,23 +60,64 @@ namespace AstralOath.Client.Arena
             void Tick()
             {
                 if(scope.Token.IsCancellationRequested||lastFrame==Time.frameCount)return;lastFrame=Time.frameCount;
-                for(int i=0;i<4;i++){surfaces[i].Tick(Time.unscaledDeltaTime);front[i].Tick(Time.unscaledDeltaTime);back[i].Tick(Time.unscaledDeltaTime);}
+                for(int i=0;i<4;i++){models[i]?.Portrait.Tick(Time.unscaledDeltaTime);front[i].Tick(Time.unscaledDeltaTime);back[i].Tick(Time.unscaledDeltaTime);}
             }
             Canvas.willRenderCanvases+=Tick;
-            scope.Add(()=>{Canvas.willRenderCanvases-=Tick;for(int i=0;i<4;i++){models[i].Dispose();surfaces[i].Dispose();front[i].Dispose();back[i].Dispose();}});
+            scope.Add(()=>
+            {
+                Canvas.willRenderCanvases-=Tick;
+                for(int i=0;i<4;i++){models[i]?.Dispose();front[i].Dispose();back[i].Dispose();}
+                foreach(var model in parked)model.Dispose();
+                parked.Clear();
+            });
             return new FormationRendering
             {
                 ShowTeam=slots=>
                 {
+                    if(scope.Token.IsCancellationRequested)return;
+                    // Detach all displaced actors before filling any slot. This also
+                    // handles swaps without a late callback clearing a new occupant.
                     for(int i=0;i<4;i++)
                     {
                         FormationHero hero=null;if(i<slots.Length&&!string.IsNullOrEmpty(slots[i]))owned.TryGetValue(slots[i],out hero);
+                        wanted[i]=hero;
+                        var current=models[i];
+                        if(current==null||current.Matches(hero))continue;
+                        models[i]=null;
+                        if(current.Park())parked.Add(current);
+                        else current.Dispose(); // Cancel cold loads; only complete previews are reusable.
+                    }
+                    for(int i=0;i<4;i++)
+                    {
+                        if(models[i]!=null||wanted[i]==null)continue;
+                        for(int j=parked.Count-1;j>=0;j--)
+                        {
+                            var model=parked[j];
+                            if(!model.Matches(wanted[i]))continue;
+                            parked.RemoveAt(j);
+                            if(model.Portrait.ResumeFormation(slotsForModels[i])){models[i]=model;break;}
+                            model.Dispose();
+                        }
+                    }
+                    // Evict only after every slot has had a chance to claim its old model.
+                    long pixels=0;
+                    foreach(var model in parked)pixels+=model.Portrait.FormationPixels;
+                    while(parked.Count>4||pixels>parkedPixelLimit)
+                    {
+                        var oldest=parked[0];parked.RemoveAt(0);
+                        pixels-=oldest.Portrait.FormationPixels;oldest.Dispose();
+                    }
+                    for(int i=0;i<4;i++)
+                    {
+                        var hero=wanted[i];
                         ui.Require<GameObject>("allyTag"+i).SetActive(hero!=null);
                         var role=ui.Require<Image>("allyClass"+i);role.sprite=hero?.role;role.enabled=role.sprite;
                         var badge=ui.Require<BindingMap>("allyLevel"+i);var affinity=badge.Require<Image>("element");
                         affinity.sprite=hero?.levelBackground;affinity.enabled=affinity.sprite;
                         if(hero!=null)HeroLevelBadgeBinder.Show(badge,hero.level);
-                        _=Observe(models[i].ShowAsync(hero?.templateId,hero?.elementId),scope.Token);
+                        if(hero==null)continue;
+                        models[i]??=new Model(hero,slotsForModels[i],characters,scope);
+                        models[i].Load(scope.Token);
                     }
                 },
                 ClearPosition=i=>{front[i].Clear();back[i].Clear();},
