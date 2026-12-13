@@ -11,7 +11,10 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Bootstrap;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.Dungeons;
 using AstralOath.Shared;
 using AstralOath.Shared.Updates;
 using NUnit.Framework;
@@ -106,7 +109,14 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator RealSignedReleaseMountsTheExpectedFoundationAndReplayIdentity()
+        public IEnumerator RealSignedReleaseMountsTheExpectedFoundationAndReplayIdentity() =>
+            CheckSignedRelease(false);
+
+        [UnityTest]
+        public IEnumerator SignedDungeonLoadsReadyEnemiesAndRewardTooltip() =>
+            CheckSignedRelease(true);
+
+        private static IEnumerator CheckSignedRelease(bool checkDungeon)
         {
             string profilePath = Environment.GetEnvironmentVariable(ProfileVariable);
             string expectedArchive = Environment.GetEnvironmentVariable("ASTRAL_EDITOR_TEST_ARCHIVE");
@@ -132,6 +142,22 @@ namespace AstralOath.Client.Tests
                 var asset = assets.LoadAsync<TextAsset>("code/manifest", scope);
                 while (!asset.IsCompleted) yield return null;
                 HotUpdateManifest.Parse(asset.GetAwaiter().GetResult().bytes).Validate(baseline.baselineId, baseline.platform, baseline.architecture);
+
+                if (checkDungeon)
+                {
+                    var enemies = assets.LoadAsync<MonsterArtIndex>(DungeonUiArt.EnemyAddress, scope);
+                    while (!enemies.IsCompleted) yield return null;
+                    var index = enemies.GetAwaiter().GetResult();
+                    Assert.That(index.entries, Is.Not.Empty);
+                    Assert.That(index.entries[0].face, Is.Not.Null);
+                    foreach (var address in new[] { "dungeons/ready", "common/item-tooltip" })
+                    {
+                        var loadPrefab = assets.LoadAsync<GameObject>(address, scope);
+                        while (!loadPrefab.IsCompleted) yield return null;
+                        var prefab = loadPrefab.GetAwaiter().GetResult();
+                        Assert.That(prefab.GetComponent<BindingMap>(), Is.Not.Null, address);
+                    }
+                }
             }
             yield return WaitForAssetsToClose(assets);
         }

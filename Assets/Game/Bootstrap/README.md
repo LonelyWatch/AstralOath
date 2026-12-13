@@ -48,7 +48,11 @@ Windows 历史回放初次下载使用与启动更新相同的 `GetDiskFreeSpace
 
 ## 编辑器连接与账号准入
 
-普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，默认游戏 API 为 `http://127.0.0.1:7728`，显式 `ASTRAL_FOUNDATION_URL` 优先；可用的签名配对仍按明确的来源与进程身份读取。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均先检查网络和资源，再账号登录、交换默认区服会话并等待轻触进入；区服列表只在主动点击服务器按钮时出现，不根据 debug 构建或缺少测试标志跳过账号。
+普通 Editor Play 由 EditorPlayStartup 临时选定 GameHome，显式 `ASTRAL_FOUNDATION_URL` 优先。未指定端点时，优先使用本机通过进程身份校验的签名配对地址。没有可用配对时，内置游戏 API 地址为 `http://127.0.0.1:7728`。游戏 API 与内容 Feed 是不同服务。普通 Editor 和开发 Player 均先检查网络和资源，再账号登录、交换默认区服会话并等待轻触进入；区服列表只在主动点击服务器按钮时出现，不根据 debug 构建或缺少测试标志跳过账号。
+
+Editor 使用当前工作区编译的业务代码。切换本机环境时，应同时核对 `.artifacts/BattleCompat/EditorContent.json`、`ServiceStarter.json`、母包基线、签名资源和服务端战斗规则。显式指定 `ASTRAL_EDITOR_CONTENT` 时，使用与该配置一致的 API。换服务地址可能需要重新输入账号。
+
+在独立 Unity 进程中设置 `ASTRAL_EDITOR_CONTENT`、`ASTRAL_FOUNDATION_URL` 和独立核对的 `ASTRAL_EDITOR_TEST_ARCHIVE` 后，运行 PlayMode 的 `EditorContentTests.SignedDungeonLoadsReadyEnemiesAndRewardTooltip`。该测试实际加载副本怪物索引、配队预制和通用物品弹板。若提示缺少地址，请核对实际挂载的版本与签名清单，单独检查工程收集器无法证明已安装资源可用。
 
 Play 的 SessionState 保存实际 AssignedEndpoint，停止／重载时仅归还自己仍拥有的环境值和起始场景。batch 不改场景或环境；隔离战斗测试可在 Editor 显式跳过入口，但正常启动没有游客路径。登录流程属于稳定启动层，Player 更新须重新构建母包，不能以旧签名包验收新行为。
 

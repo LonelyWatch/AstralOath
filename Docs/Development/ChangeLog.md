@@ -1,5 +1,13 @@
 # 变更与交接日志
 
+## 2026-12-13 修复本机 Unity Play 副本资源配对
+
+本机 Editor 日志先报签名资源 R73 激活，随后在 `StartupNavigation.DungeonEnemy.cs` 读取 `monster/ui` 失败。对照签名元数据、YooAsset 地址及资源包哈希，R73 缺少 `monster/ui` 和 `common/item-tooltip`，使用规则 29。当前源码需要规则 30，R79 的十项副本相关地址齐全。修复发生在本机 Editor 默认配对，原 R73 启动器和分发资源保留。没有关闭签名检查或向旧包借用表现身份。
+
+本机 `.artifacts/BattleCompat` 的 Editor 配置与启动描述已配套切换。Editor 专用服务读取本机试玩数据的一致性副本，88 张表的数据和结构摘要、56 条迁移核对通过，源库前后摘要相同。复制后的进度独立。启动脚本、旧配置备份和私有凭据仅存本机，不随 Git 分发。保留 `.artifacts/EditorAssetDec13/LocalPlay`、配套的 R79 资源、母包、服务及已安装的测试资源目录。
+
+`EditorContentTests.SignedDungeonLoadsReadyEnemiesAndRewardTooltip` 在 R73 重现同一异常。在实际启用的 R79 配置上，签名挂载与副本资源测试 2/2、默认配对和版本通信 1/1 通过。隔离测试账号另用同版资源与规则 30 服务，通过金币副本配队、两处长按显示持有量和松手关闭、敌人详情、提交开战和第一波快照检查。未用玩家账号消耗体力。首轮批处理截图缺少角色相机画面，补齐相机渲染后复测通过。证据在本机 `.artifacts/EditorAssetDec13` 的 Red73、Auto1、Actual79、Flow3 和 Flow4 及相应 Views 目录。截图为离屏取样，未做视觉或音效还原验收，未重新打包。
+
 ## 2026-12-13 记录副本加载与卷动实机复验
 
 补充同一测试队伍分段计时、实际场景截图、回归结果和复测边界。
