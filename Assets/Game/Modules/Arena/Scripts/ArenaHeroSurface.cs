@@ -77,7 +77,13 @@ namespace AstralOath.Client.Arena
 
         // Only a throttle is shared. The preview and textures stay with their
         // actor's binding, including while parked or moving between slots.
-        static readonly SemaphoreSlim PreviewWorkers = new SemaphoreSlim(2, 2);
+        // Resolve hardware capabilities on the first main-thread acquisition, not
+        // in a Unity loading-thread type initializer. At most one team can parse at once.
+        static readonly Lazy<SemaphoreSlim> PreviewWorkers = new Lazy<SemaphoreSlim>(() =>
+        {
+            int capacity = SystemInfo.processorCount >= 8 && SystemInfo.systemMemorySize >= 8192 ? 4 : 2;
+            return new SemaphoreSlim(capacity, capacity);
+        });
 
         static async Task<SkeletonPlayerSource> PrepareModel(SkeletonPlayerSource source, CancellationToken token)
         {
@@ -85,7 +91,8 @@ namespace AstralOath.Client.Arena
             // existing handling of an empty or non-JSON reference.
             if (source == null || source.Json.IndexOf('{') < 0) return source;
             // CharacterUiArt's 20-second acquisition deadline now includes preparation.
-            await PreviewWorkers.WaitAsync(token);
+            var workers = PreviewWorkers.Value;
+            await workers.WaitAsync(token);
             try
             {
                 string json = await Task.Run(() => IdleJson(source.Json), token);
@@ -99,7 +106,7 @@ namespace AstralOath.Client.Arena
                 token.ThrowIfCancellationRequested();
                 return preview;
             }
-            finally { PreviewWorkers.Release(); }
+            finally { workers.Release(); }
         }
 
         // Convert.py's compact 2.1.27 export ends with an animations map.

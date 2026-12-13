@@ -48,8 +48,13 @@ namespace AstralOath.Client.Tests
                 Assert.That(((RectTransform)ready.Require<GameButton>("position"+i).transform.parent).sizeDelta,Is.EqualTo(new Vector2(341.334f,161.406f)));
                 Assert.That(ready.Require<Image>("floor"+i).sprite,Is.SameAs(ready.Require<Image>("floor0").sprite),"PvE source uses four identical floor skins.");
                 Assert.That(ready.Require<RawImage>("allyModel"+i).rectTransform.sizeDelta,Is.EqualTo(arena.Require<RawImage>("allyModel"+i).rectTransform.sizeDelta),"A floor resize must not enlarge the actual actor viewport.");
-                Assert.That(((RectTransform)ready.Require<GameObject>("health"+i).transform).sizeDelta,Is.EqualTo(new Vector2(89.28f,16)));
-                Assert.That(ready.Require<GameObject>("health"+i).GetComponentsInChildren<Image>(true).Count(),Is.EqualTo(11),"Frame, fill, nine original-sprite dividers.");
+                var health=ready.Require<GameObject>("health"+i).GetComponent<Image>();
+                Assert.That(health.sprite,Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(health.sprite),Is.EqualTo("Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/GameHudBarNormN.png"),
+                    "The nested PvE instance must use the single HP frame without a personal resource slot.");
+                Assert.That(health.rectTransform.sizeDelta.x,Is.EqualTo(62f*1.44f).Within(.0001f));
+                Assert.That(health.rectTransform.sizeDelta.y,Is.EqualTo(16f*.9f).Within(.0001f));
+                Assert.That(health.GetComponentsInChildren<Image>(true).Length,Is.EqualTo(11),"Frame, fill, nine original-sprite dividers.");
             }
             var order=Enumerable.Range(0,4).OrderBy(i=>ready.Require<GameButton>("position"+i).transform.parent.GetSiblingIndex()).ToArray();
             Assert.That(order,Is.EqualTo(new[]{2,3,0,1}),"Shared extraction must retain the actual Arena factory's authored actor order.");

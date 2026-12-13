@@ -191,6 +191,12 @@ namespace AstralOath.Client.Tests
             bool observedPendingSource=false;
             Assert.That(cues.Count,Is.Zero,"Live dungeon installation must leave skill preparation for the entry frames.");
             Call(host,"BeginOnlineArrival");
+            var autoPanel=hud.Require<BindingMap>("dungeonIntro").Require<CanvasGroup>("auto");
+            void ManualControls()
+            {
+                Assert.That(autoPanel.alpha,Is.Zero,"Manual play must not show the four automatic skill toggles.");
+                Assert.That(autoPanel.blocksRaycasts,Is.False);
+            }
             Assert.That((bool)Field(simulation,"entering"),Is.True);
             Assert.That((bool)simulation.GetType().GetProperty("CanAct",Members).GetValue(simulation),Is.False);
             var enteringActors=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<BattlePreviewActor>(true)).Where(actor=>actor.gameObject.activeInHierarchy).ToArray();
@@ -212,6 +218,7 @@ namespace AstralOath.Client.Tests
                     observedPendingSource=true;
                     Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.False);
                 }
+                ManualControls();
                 if(!capturedArrival&&arrivalClock>.5f){capturedArrival=true;yield return Capture("InitialRunning");}
             }
             Assert.That((bool)host.GetType().GetProperty("OnlineArrivalComplete",Members).GetValue(host),Is.True);
@@ -246,7 +253,10 @@ namespace AstralOath.Client.Tests
             Assert.That(missing,Is.Empty,string.Join("\n",missing));
             Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentsInChildren<MeshFilter>(true).Any(filter=>filter.sharedMesh&&filter.sharedMesh.vertexCount>0),Is.True,"The NPC portrait must contain the source skeleton's actual geometry.");
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True);
+            Assert.That(autoPanel.alpha,Is.EqualTo(1f));
+            Assert.That(autoPanel.blocksRaycasts,Is.True);
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.False);
+            ManualControls();
             hud.Require<GameButton>("pause").onClick.Invoke();Assert.That((bool)simulation.GetType().GetProperty("IsPaused",Members).GetValue(simulation),Is.True);
             var pause=hud.transform.Find("DungeonPause").GetComponent<BindingMap>();
             Assert.That(pause.gameObject.activeSelf,Is.True);Assert.That(pause.Require<GameButton>("settings").interactable,Is.False);
@@ -286,6 +296,7 @@ namespace AstralOath.Client.Tests
                 int phase=(int)Field(transition,"phase");
                 var views=(IDictionary)Field(simulation,"views");
                 bool HasDeathTail()=>views.Values.Cast<object>().Any(view=>(bool)view.GetType().GetProperty("IsDying",Members).GetValue(view));
+                if(running)ManualControls();
                 if(running && phase==0 && !runningWithTail)runningWithTail=HasDeathTail();
                 float phaseTime=phase==0?(float)Field(transition,"elapsed"):((AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"boss")).Time;
                 if(running && !phases.Contains(phase) && phaseTime>(phase==2?1.9f:phase==1?.95f:.5f))
@@ -338,17 +349,79 @@ namespace AstralOath.Client.Tests
             BattleOnlineLaunch.DungeonFinished+=Finished;
             try
             {
+                // The accepted snapshot already says victory. Only the presented hits may drain the header.
+                var bossView=((IDictionary)Field(simulation,"views"))["enemy-w2-1"];
+                var marker=(GameObject)Field(bossView,"marker");
+                var header=hud.transform.Find("DungeonBossHud");
+                var fill=header.Find("BossHealthFill").GetComponent<UnityEngine.UI.Image>();
+                var trail=header.Find("BossHealthTrail").GetComponent<UnityEngine.UI.Image>();
+                var presented=bossView.GetType().GetProperty("PresentedHealth",Members);
+                var dying=bossView.GetType().GetProperty("IsDying",Members);
+                var cutinTime=presentation.GetType().GetProperty("CutinRemainingSeconds",Members);
+                long previousHealth=(long)presented.GetValue(bossView);
+                int maximum=(int)bossView.GetType().GetProperty("PresentedMaximumHealth",Members).GetValue(bossView);
+                bool sawCamera=false,sawHit=false,sawDeath=false;
+                var bossFailures=new HashSet<string>();
                 var terminal=Activator.CreateInstance(updateType,true);
                 updateType.GetField("Snapshot",Members).SetValue(terminal,match.Snapshot);updateType.GetField("Events",Members).SetValue(terminal,terminalEvents.ToArray());
                 type.GetField("openingActions",Members).SetValue(session,terminal);
-                bool clear=false;double finalStart=Time.realtimeSinceStartupAsDouble;float finalDelta=0;
+                bool clear=false,sawClearHold=false;double finalStart=Time.realtimeSinceStartupAsDouble;float finalDelta=0;
+                void TraceBoss(string stage)
+                {
+                    object Property(object value,string key)=>value.GetType().GetProperty(key,Members).GetValue(value);
+                    var snapshot=(BattleSnapshot)Property(simulation,"Snapshot");
+                    var transition=Field(simulation,"waveTransition");
+                    double timestamp=Time.realtimeSinceStartupAsDouble;
+                    Debug.Log("ASTRAL_BOSS_FRAME "+JsonConvert.SerializeObject(new
+                    {
+                        timestamp,frame=Time.frameCount,stage,notifications,
+                        snapshot=new{outcome=snapshot.Outcome.ToString(),snapshot.CurrentActorId,snapshot.LastCommandSequence},
+                        camera=Field(simulation,"cinematicVisible"),covered=Property(simulation,"DungeonCombatCovered"),
+                        holdingClear=Property(transition,"HoldingClear"),result=Field(simulation,"dungeonResultPresented"),
+                        headerActive=header.gameObject.activeInHierarchy,fillActive=fill.isActiveAndEnabled,
+                        alpha=header.GetComponentsInParent<CanvasGroup>(true).Select(group=>group.alpha).ToArray(),
+                        health=presented.GetValue(bossView),maximum,fill=fill.fillAmount,trail=trail.fillAmount,
+                        presentation=QueueState(simulation,Time.frameCount,timestamp-finalStart,finalDelta)
+                    }));
+                }
+                void BossFailure(string message){if(bossFailures.Add(message))TraceBoss(message);}
                 while(notifications==0 && finalDelta<presentationLimitSeconds && Time.realtimeSinceStartupAsDouble-finalStart<presentationLimitSeconds)
                 {
                     yield return null;finalDelta+=Time.unscaledDeltaTime;
                     var transition=Field(simulation,"waveTransition");
                     bool running=(bool)transition.GetType().GetProperty("IsRunning",Members).GetValue(transition);
+                    bool holding=(bool)transition.GetType().GetProperty("HoldingClear",Members).GetValue(transition);
+                    if(marker.activeInHierarchy)BossFailure("Boss must not also have an ordinary overhead bar.");
+                    // CLEAR can finish its required time a frame before the result callback. Its crest
+                    // and shade still own that frame, so the boss header must remain retired.
+                    if(holding)
+                    {
+                        if(!sawClearHold){sawClearHold=true;TraceBoss("ClearHold");}
+                        Assert.That((int)Field(transition,"phase"),Is.EqualTo(3));
+                        Assert.That(hud.transform.Find("DungeonClear").gameObject.activeInHierarchy,Is.True);
+                        Assert.That(hud.transform.Find("DungeonClearShade").gameObject.activeInHierarchy,Is.True);
+                        Assert.That(header.gameObject.activeInHierarchy,Is.False,"The header must not return during the CLEAR hold.");
+                    }
+                    else if(!running && notifications==0 && (float)cutinTime.GetValue(Field(simulation,"skillPresentation"))<=0f)
+                    {
+                        bool camera=(bool)Field(simulation,"cinematicVisible");
+                        long health=(long)presented.GetValue(bossView);
+                        bool hit=health<previousHealth;
+                        bool death=health==0 && (bool)dying.GetValue(bossView);
+                        bool visible=fill.isActiveAndEnabled && header.GetComponentsInParent<CanvasGroup>(true).All(group=>group.alpha>.001f);
+                        if(!visible)BossFailure("Boss header disappeared during "+(death?"defeat":hit?"damage":camera?"a non-cut-in camera move":"ordinary combat")+".");
+                        if(Mathf.Abs(fill.fillAmount-health/(float)maximum)>.0001f)
+                            BossFailure("Boss fill does not match presented health on the same frame.");
+                        if(hit && trail.fillAmount<=fill.fillAmount)
+                            BossFailure("Damage must leave a visible red trail, including the lethal hit.");
+                        previousHealth=health;
+                        if(camera && !sawCamera){sawCamera=true;yield return Capture("BossCamera");}
+                        if(hit && !sawHit){sawHit=true;yield return Capture("BossHit");}
+                        if(death && !sawDeath){sawDeath=true;yield return Capture("BossDeath");}
+                    }
                     if(running && (int)Field(transition,"phase")==3)
                     {
+                        Assert.That(header.gameObject.activeInHierarchy,Is.False,"CLEAR must retire the boss header.");
                         Assert.That(notifications,Is.Zero,"The reward page must wait for the original CLEAR presentation.");
                         var player=(AstralOath.Client.Skeletons.ISkeletonPlayer)Field(transition,"clear");
                         if(!clear && player.CurrentAnimation==waveArt.clearLoopAnimation && player.Time>.4f)
@@ -356,6 +429,9 @@ namespace AstralOath.Client.Tests
                     }
                 }
                 Assert.That(clear,Is.True,"The actual original CLEAR mesh must be shown between the final death and MVP.");
+                Assert.That(sawClearHold,Is.True,"The CLEAR cover must survive until result delivery.");
+                Assert.That(sawCamera && sawHit && sawDeath,Is.True,$"Missing actual boss phases: camera={sawCamera}, damage={sawHit}, death={sawDeath}.");
+                Assert.That(bossFailures,Is.Empty);
                 Assert.That(notifications,Is.EqualTo(1));
                 BattleOnlineLaunch.CompleteDungeonResult(match.Snapshot.BattleId,visible:true);
                 Assert.That(hud.transform.Find("DungeonClear").gameObject.activeSelf,Is.False);

@@ -23,7 +23,7 @@ namespace AstralOath.Client.BattleScene
         readonly Func<BattleSnapshot> snapshot;
         readonly IReadOnlyDictionary<string,Sprite> sprites;
         readonly DungeonWaveArt art;
-        bool canToggle;
+        BattleSnapshot rendered;
 
         internal DungeonAutoSkills(BindingMap map,DungeonWaveArt art,Func<BattleSnapshot> snapshot,IReadOnlyDictionary<string,Sprite> sprites)
         {
@@ -34,16 +34,38 @@ namespace AstralOath.Client.BattleScene
             {
                 int slot=i;buttons[i]=map.Require<GameButton>("autoButton"+i);faces[i]=map.Require<Image>("autoFace"+i);states[i]=map.Require<Image>("autoState"+i);
                 slotImages[i]=buttons[i].GetComponentsInChildren<Image>(true);
-                clicks[i]=()=>{if(canToggle&&identities[slot]!=null){if(!disabled.Add(identities[slot]))disabled.Remove(identities[slot]);Refresh(surface.alpha>0,canToggle);}};
+                clicks[i]=()=>Toggle(slot);
                 buttons[i].onClick.AddListener(clicks[i]);
             }
-            Refresh(false,false);
+            Refresh(false,false,false);
         }
 
-        internal void Refresh(bool visible,bool interactable)
+        void Toggle(int slot)
         {
-            canToggle=interactable;surface.alpha=visible?1:0;surface.interactable=visible&&interactable;surface.blocksRaycasts=visible&&interactable;
-            var units=snapshot().Units.Where(unit=>unit.Slot.Side==BattleSide.Ally).OrderBy(unit=>unit.Slot.Position).ToArray();
+            var button=buttons[slot];
+            string id=identities[slot];
+            if(id==null||!surface.blocksRaycasts||!button.isActiveAndEnabled||!button.IsInteractable())return;
+            if(!disabled.Add(id))disabled.Remove(id);
+            states[slot].sprite=disabled.Contains(id)?art.autoSkillOff:art.autoSkillOn;
+        }
+
+        internal void Refresh(bool autoBattle,bool visible,bool interactable)
+        {
+            bool show=autoBattle&&visible;
+            bool canToggle=show&&interactable;
+            float alpha=show?1f:0f;
+            var current=show?snapshot():null;
+            // This runs every frame. Rebind the immutable roster only when it or the HUD mode changes.
+            if(ReferenceEquals(current,rendered)&&surface.alpha==alpha&&surface.interactable==canToggle&&surface.blocksRaycasts==canToggle)return;
+            rendered=current;
+            surface.alpha=alpha;
+            surface.interactable=surface.blocksRaycasts=canToggle;
+            if(!show)
+            {
+                foreach(var button in buttons)button.interactable=false;
+                return;
+            }
+            var units=current.Units.Where(unit=>unit.Slot.Side==BattleSide.Ally).OrderBy(unit=>unit.Slot.Position).ToArray();
             for(int i=0;i<4;i++)
             {
                 var unit=i<units.Length?units[i]:null;identities[i]=unit?.InstanceId;
@@ -51,7 +73,7 @@ namespace AstralOath.Client.BattleScene
                 faces[i].sprite=unit!=null&&sprites.TryGetValue(unit.DefinitionId+"_s",out var face)?face:null;
                 faces[i].enabled=faces[i].sprite;states[i].enabled=unit!=null;
                 states[i].sprite=unit!=null&&disabled.Contains(unit.InstanceId)?art.autoSkillOff:art.autoSkillOn;
-                buttons[i].interactable=visible&&interactable&&unit?.IsAlive==true;
+                buttons[i].interactable=canToggle&&unit?.IsAlive==true;
             }
         }
 

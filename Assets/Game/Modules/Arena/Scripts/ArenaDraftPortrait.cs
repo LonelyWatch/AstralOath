@@ -143,6 +143,27 @@ namespace AstralOath.Client.Arena
 
         internal bool IsVisible => output && output.enabled;
 
+        // Publishing a RawImage texture alone does not guarantee that its preview
+        // camera has ever drawn the idle pose. Flush only the initial covered team.
+        internal bool DrawFormationFrame()
+        {
+            if (!miniature || !output || !output.isActiveAndEnabled || !camera ||
+                player == null || !renderRequested) return false;
+            try
+            {
+                FrameOutput();
+                if (!camera.isActiveAndEnabled || !target || output.texture != target ||
+                    camera.targetTexture != target) return false;
+                camera.Render();
+                return target && target.IsCreated();
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error, output);
+                return false;
+            }
+        }
+
         // Ready teams may exchange slots. Leave the last frame with its actor, not
         // with the old slot. Parked stages have no active camera or mesh renderer.
         internal long FormationPixels => target ? (long)target.width * target.height : 0;

@@ -71,7 +71,8 @@ namespace AstralOath.Client.BattleScene
             {
                 lifetime.Cancel();
                 curtain.SetActive(false);
-                UnityEngine.Object.Destroy(curtain);
+                if (Application.isPlaying) UnityEngine.Object.Destroy(curtain);
+                else UnityEngine.Object.DestroyImmediate(curtain);
             }
             lifetime?.Dispose();
         }

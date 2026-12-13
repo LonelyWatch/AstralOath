@@ -53,6 +53,34 @@ namespace AstralOath.Client.Tests
         });
 
         [UnityTest]
+        public IEnumerator SelectingAnotherTeamLocksInputWithoutFlashingButtons()=>Run(async f=>
+        {
+            var choose=f.Row(2);
+            var locked=new[]{f.Ui.Require<GameButton>("confirm"),f.Ui.Require<GameButton>("rosterAction"),
+                f.Ui.Require<GameButton>("addSquad"),choose};
+            await Task.Yield();
+            var graphics=locked.SelectMany(button=>button.GetComponentsInChildren<Graphic>()).ToArray();
+            var colors=graphics.Select(g=>(Color32)g.canvasRenderer.GetColor()).ToArray();
+            Assert.That(locked.All(b=>b.interactable),Is.True);
+            f.PendingSelection=new TaskCompletionSource<bool>();
+            f.Choose(2);
+            try
+            {
+                Canvas.ForceUpdateCanvases();await Task.Yield();
+                Assert.That(locked.All(b=>!b.IsInteractable()),Is.True);
+                Assert.That(f.Selected,Is.EqualTo(1));
+                for(int i=0;i<graphics.Length;i++)
+                    Assert.That((Color32)graphics[i].canvasRenderer.GetColor(),Is.EqualTo(colors[i]),graphics[i].name);
+            }
+            finally{f.PendingSelection.TrySetResult(true);}
+            await Task.Yield();await Task.Yield();
+            Assert.That(f.Selected,Is.EqualTo(2));
+            Assert.That(locked.All(b=>b.interactable),Is.True);
+            Assert.That(f.Ui.Require<GameButton>("confirm").KeepBrightnessWhenDisabled,Is.False);
+            Assert.That(f.Starts,Is.Zero);
+        });
+
+        [UnityTest]
         public IEnumerator PendingSaveDisablesStartAndDoesNotQueueAnAccidentalLaunch()=>Run(async f=>
         {
             f.PendingSave=new TaskCompletionSource<bool>();f.Focus("ras-b");f.Click("rosterAction");
@@ -81,7 +109,7 @@ namespace AstralOath.Client.Tests
                 new FormationSquad{number=1,name="one",heroInstanceIds=new[]{"ras-a","merc","rose","angel"}},
                 new FormationSquad{number=2,name="two",heroInstanceIds=new[]{"merc","","",""}}}};
             public BindingMap Ui;public string[] Slots;public int Saves,Starts,Selected=1;public bool FailSelection;
-            public TaskCompletionSource<bool> PendingSave;
+            public TaskCompletionSource<bool> PendingSave,PendingSelection;
             public async Task Open()
             {
                 canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
@@ -97,7 +125,8 @@ namespace AstralOath.Client.Tests
                     Rendering=new FormationRendering{ShowTeam=ids=>Slots=(string[])ids.Clone()},
                     CanStart=()=>true,Start=(ids,ct)=>{Starts++;return Task.CompletedTask;},
                     SaveSquad=async(row,ct)=>{Saves++;if(PendingSave!=null)await PendingSave.Task;},
-                    SelectSquad=(number,ct)=>{if(FailSelection)throw new IOException("controlled selection failure");Selected=number;return Task.CompletedTask;}
+                    AddSquad=ct=>Task.FromResult(squads),
+                    SelectSquad=async(number,ct)=>{if(PendingSelection!=null)await PendingSelection.Task;if(FailSelection)throw new IOException("controlled selection failure");Selected=number;}
                 });
                 await binder.OpenAsync(life,heroes,squads);Canvas.ForceUpdateCanvases();
             }
@@ -108,7 +137,8 @@ namespace AstralOath.Client.Tests
                 row.Require<GameButton>("button").onClick.Invoke();
             }
             public void Click(string key)=>Ui.Require<GameButton>(key).onClick.Invoke();
-            public void Choose(int number)=>Ui.Require<ScrollRect>("squads").content.GetChild(number-1).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+            public GameButton Row(int number)=>Ui.Require<ScrollRect>("squads").content.GetChild(number-1).GetComponent<BindingMap>().Require<GameButton>("choose");
+            public void Choose(int number)=>Row(number).onClick.Invoke();
             public void Dispose(){life.Dispose();UnityEngine.Object.DestroyImmediate(canvas);}
         }
     }

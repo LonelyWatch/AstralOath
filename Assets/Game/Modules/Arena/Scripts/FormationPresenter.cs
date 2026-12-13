@@ -30,16 +30,19 @@ namespace AstralOath.Client.Arena
             }
 
             internal bool Matches(FormationHero hero)=>hero!=null&&hero.templateId==template&&hero.elementId==skin;
-            internal void Load(CancellationToken token)
-            {
-                if(!surface.HasSkeleton)_=Observe(surface.ShowAsync(template,skin),token);
-            }
+            internal Task Load(CancellationToken token)=>surface.HasSkeleton?Task.CompletedTask:Observe(surface.ShowAsync(template,skin),token);
+            internal bool DrawFirstFrame()=>surface.HasSkeleton&&Portrait.DrawFormationFrame();
             internal bool Park()=>surface.HasSkeleton&&Portrait.ParkFormation();
             public void Dispose(){surface.Dispose();Portrait.Dispose();}
         }
 
         public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
-            BindingScope scope,FormationHero[] heroes)
+            BindingScope scope,FormationHero[] heroes)=>BindModels(ui,characters,effects,scope,heroes,null);
+
+        // The existing ShowTeam contract stays synchronous. Only a caller already covering
+        // the new page can request a one-shot notification for its initial occupied seats.
+        public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
+            BindingScope scope,FormationHero[] heroes,Action<Task<bool>> firstFrame)
         {
             var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
             var slotsForModels=new RawImage[4];var models=new Model[4];
@@ -107,6 +110,9 @@ namespace AstralOath.Client.Arena
                         var oldest=parked[0];parked.RemoveAt(0);
                         pixels-=oldest.Portrait.FormationPixels;oldest.Dispose();
                     }
+                    var publish=firstFrame;
+                    firstFrame=null;
+                    var opening=publish==null?null:new List<Task>(4);
                     for(int i=0;i<4;i++)
                     {
                         var hero=wanted[i];
@@ -117,8 +123,10 @@ namespace AstralOath.Client.Arena
                         if(hero!=null)HeroLevelBadgeBinder.Show(badge,hero.level);
                         if(hero==null)continue;
                         models[i]??=new Model(hero,slotsForModels[i],characters,scope);
-                        models[i].Load(scope.Token);
+                        var load=models[i].Load(scope.Token);
+                        opening?.Add(load);
                     }
+                    publish?.Invoke(DrawInitialTeam(models,opening,scope.Token));
                 },
                 ClearPosition=i=>{front[i].Clear();back[i].Clear();},
                 PlayPosition=(i,selected)=>
@@ -131,6 +139,37 @@ namespace AstralOath.Client.Arena
                     else front[i].AddParticleTrack(effects.FormationFront.Particles,particles,0,0,3);
                 }
             };
+        }
+
+        static async Task<bool> DrawInitialTeam(Model[] current,List<Task> loads,CancellationToken owner)
+        {
+            if(loads.Count==0)return true;
+            var initial=(Model[])current.Clone();
+            using var limit=CancellationTokenSource.CreateLinkedTokenSource(owner);
+            try
+            {
+                // Cap the curtain separately from the art lease. On a timeout an active
+                // page can still receive a late model, or the user can leave immediately.
+                var loaded=Task.WhenAll(loads);
+                if(!loaded.IsCompleted)
+                {
+                    var timeout=Task.Delay(TimeSpan.FromSeconds(15),limit.Token);
+                    await Task.WhenAny(loaded,timeout);
+                }
+                owner.ThrowIfCancellationRequested();
+                if(!loaded.IsCompleted)return false;
+                await loaded;
+                Canvas.ForceUpdateCanvases();
+                owner.ThrowIfCancellationRequested();
+                bool ready=true;
+                for(int i=0;i<initial.Length;i++)
+                {
+                    if(current[i]!=initial[i])return false;
+                    if(initial[i]!=null&&!initial[i].DrawFirstFrame())ready=false;
+                }
+                return ready;
+            }
+            finally{limit.Cancel();}
         }
 
         public static FormationFilter BindFilter(BindingMap ui,ArenaDraftArt art,ILocaleService locale,

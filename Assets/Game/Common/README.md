@@ -348,3 +348,7 @@ SourceKeys追加本批新资源的原身份映射，供Pascal物理文件名还�
 Editor `SourceTextAuthor` 使用已核验的 EpicSeven 原字体，根据原字号、节点缩放、描边像素和颜色生成用途独占的持久材质。字号换算为 `sourceSize × sourceScale × designScale`。当前字体实际 SDF 每图集像素变化为 `1/(2×GradientScale)`；原 Cocos 描边向外扩，TMP 默认居中。因此 `OutlineWidth = pointSize×outlinePixels/(2×sourceSize×GradientScale×ScaleRatioA)`，并令 `FaceDilate` 同值以保留原白色笔画。不能把原作1像素写成 TMP 的1.0，也不能侵蚀字面。原sRGB描边色在材质边界按项目色彩空间转换。DungeonTabOutline 与 StatTitleOutline 共用该入口，保持原主字体、主材质及 meta 不变。实际像素回归检查白色字面保留及外扩距离，材质字段不能替代同词画面对照。
 
 `Textures/DungeonBackdrops` 共享七张原整幅背景供副本菜单与静态战场使用，来源和类别配置由 `Config/Dungeons/Backdrops.json` 及正式作者管理。`CommonAtlases.Generate` 明确排除此用途独占目录，防止未来自动把大场景加入UI小图集；其它目录的原有收集规则不变。背景保原尺寸、sRGB、无压缩且不修改原PNG，不迁移既有其他用途资产或改变其GUID。
+
+## 选队期间的操作反馈
+
+`HotUI/TeamFormationBinder.cs` 的 `PickSquad` 等服务器确认后再切换队伍。等待期间锁住选队行、添加队伍、名册加减和战斗开始，临时锁定保留可用按钮的亮度。原本不可用的按钮维持禁用样式。收到结果后按实际队伍和容量刷新，选择失败保留原队。

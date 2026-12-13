@@ -67,7 +67,8 @@ namespace AstralOath.Client.FoundationDemo
             return ShowPageWithMail(async scope=>
             {
                 var view=views.CreateAsync<DungeonReady>(assets,parent,scope);
-                var setup=DungeonServices(scope,true);
+                Task<bool> firstFrame=null;
+                var setup=BuildDungeonServices(scope,true,task=>firstFrame=task);
                 await Task.WhenAll(view,setup);
                 var (services,copy)=await setup;
                 // Only the visible preparation page owns a preload. Inspection describes every
@@ -104,14 +105,24 @@ namespace AstralOath.Client.FoundationDemo
                 };
                 Task Back()=>fade.RunCoveredAsync(()=>ShowDungeons(token,stage),scope.Token);
                 await new DungeonReadyBinder(await view,copy,services,Back).OpenAsync(scope,stage);
+                // Keep the existing curtain until the initial actors have actually drawn.
+                // A failed data request leaves the page's own error and back control usable.
+                if(firstFrame!=null&&!await firstFrame)
+                    Debug.LogWarning("Dungeon formation preview incomplete. The page remains available.");
             },waitForReadyFrame:true);
         }
 
-        private async Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner,bool preparing=false)
+        private Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner,bool preparing=false)
+            =>BuildDungeonServices(owner,preparing,null);
+
+        private async Task<(DungeonUiServices Services,ILocaleService Copy)> BuildDungeonServices(
+            BindingScope owner,bool preparing,Action<Task<bool>> firstFrame)
         {
             var artLoad=assets.LoadAsync<DungeonUiArt>(DungeonUiArt.Address,owner);
             var textLoad=assets.LoadAsync<TextAsset>("dungeons/text",owner);
-            await Task.WhenAll(artLoad,textLoad);
+            // Overlap the shared formation assets with page creation on the ready route only.
+            if(preparing)await Task.WhenAll(artLoad,textLoad,pages.CharacterArt.Get(),towerArt.Get());
+            else await Task.WhenAll(artLoad,textLoad);
             var art=await artLoad;
             var copy=new DungeonCopy(locale,await textLoad);
             ArenaDraftArt formationArt=null;
@@ -157,7 +168,7 @@ namespace AstralOath.Client.FoundationDemo
                     var characters=await characterLoad;
                     formationArt=await formationLoad;
                     scope.Token.ThrowIfCancellationRequested();
-                    return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes);
+                    return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes,firstFrame);
                 },
                 BindFormationFilter=(map,coordinator,scope,changed)=>
                     FormationPresenter.BindFilter(map,formationArt??throw new InvalidOperationException("Formation art is not ready."),copy,coordinator,scope,changed),

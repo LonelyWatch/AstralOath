@@ -125,11 +125,13 @@ namespace AstralOath.Client.Tests
             internal readonly FormationHero[] Heroes;
             internal readonly RawImage[] Outputs;
             internal readonly Image[] Faces;
+            internal Task<bool> Opening=Task.FromResult(true);
+            internal int Publications;
             readonly FormationRendering rendering;
             readonly BindingScope library=new(default);
             readonly GameObject root;
             readonly TextAsset index;
-            internal Teams(int count)
+            internal Teams(int count,bool covered=false)
             {
                 var ids=Enumerable.Range(1001,count).Select(n=>"c"+n).ToArray();
                 Heroes=ids.Select(id=>new FormationHero{instanceId=id,templateId=id,elementId="fire",level=10}).ToArray();
@@ -145,7 +147,9 @@ namespace AstralOath.Client.Tests
                 Outputs=Enumerable.Range(0,4).Select(i=>map.Require<RawImage>("allyModel"+i)).ToArray();
                 Faces=Enumerable.Range(0,4).Select(i=>map.Require<Image>("allyFace"+i)).ToArray();
                 Canvas.ForceUpdateCanvases();
-                rendering=FormationPresenter.BindModels(map,art,null,Page,Heroes);
+                rendering=covered
+                    ? FormationPresenter.BindModels(map,art,null,Page,Heroes,task=>{Opening=task;Publications++;})
+                    : FormationPresenter.BindModels(map,art,null,Page,Heroes);
             }
             internal void Show(params int[] team)=>rendering.ShowTeam(team.Select(i=>i<0?null:Heroes[i].instanceId).ToArray());
             internal IEnumerator Ready(int count=4)
@@ -168,6 +172,75 @@ namespace AstralOath.Client.Tests
                 foreach(var gate in Provider.Gates.Values)gate.TrySetResult(true);
                 Object.DestroyImmediate(root);Object.DestroyImmediate(index);
             }
+        }
+
+        [UnityTest,Timeout(60000)]
+        public IEnumerator FirstFrameWaitsForTheLastActorAndPublishesRealPixelsOnce()
+        {
+            using var f=new Teams(4,covered:true);
+            var gate=f.Provider.Delay(Address("c1004"));
+            f.Show(0,1,2,3);yield return f.Ready(3);
+            Assert.False(f.Opening.IsCompleted,"The page must stay covered with just three actors.");
+            var original=f.Opening;
+            gate.SetResult(true);
+            yield return Wait(original);
+            Assert.True(original.Result);
+            foreach(var output in f.Outputs)
+            {
+                Assert.True(output.isActiveAndEnabled);
+                var target=(RenderTexture)output.texture;
+                Assert.True(target&&target.IsCreated(),"A bound but unrendered texture is not a first frame.");
+                var prior=RenderTexture.active;
+                var image=new Texture2D(target.width,target.height,TextureFormat.RGBA32,false);
+                try
+                {
+                    RenderTexture.active=target;
+                    image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
+                    Assert.That(image.GetPixels32().Count(p=>p.a>120),Is.GreaterThan(100),"The actor must have drawn before reveal.");
+                }
+                finally{RenderTexture.active=prior;Object.DestroyImmediate(image);}
+            }
+            f.Show();f.Show(3,0,1,2);
+            Assert.That(f.Publications,Is.EqualTo(1),"Later swaps do not open another curtain.");
+            Assert.True(f.Outputs.All(o=>o.enabled&&o.texture));
+            f.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator FirstFrameOnlyWaitsForOccupiedSlots()
+        {
+            using var f=new Teams(1,covered:true);
+            f.Show(-1,0,-1,-1);
+            yield return Wait(f.Opening);
+            Assert.True(f.Opening.Result);
+            Assert.True(f.Outputs[1].enabled&&f.Outputs[1].texture);
+            Assert.That(f.Provider.Reads.Count(x=>x==Address(A)),Is.EqualTo(1));
+            f.Close();
+            using var empty=new Teams(1,covered:true);
+            empty.Show(-1,-1,-1,-1);
+            Assert.True(empty.Opening.IsCompleted&&empty.Opening.Result);
+            Assert.That(empty.Publications,Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator FirstFrameExitsOnFailureOrCancellationWithoutWaitingForLateArt()
+        {
+            using var failed=new Teams(1,covered:true);
+            failed.Provider.Failure=Address(A);
+            LogAssert.Expect(LogType.Exception,new Regex("IOException: Controlled formation model failure\\."));
+            failed.Show(0);
+            yield return Wait(failed.Opening);
+            Assert.False(failed.Opening.Result,"Failure releases the curtain without claiming a rendered frame.");
+            using var f=new Teams(1,covered:true);
+            var gate=f.Provider.Delay(Address(A));
+            f.Show(0);
+            Assert.False(f.Opening.IsCompleted);
+            f.Page.Dispose();
+            for(int i=0;i<10&&!f.Opening.IsCompleted;i++)yield return null;
+            Assert.True(f.Opening.IsCanceled);
+            gate.SetResult(true);
+            for(int i=0;i<10&&!f.Provider.Released.Contains(Address(A));i++)yield return null;
+            f.Close();
         }
 
         [UnityTest,Timeout(90000)]

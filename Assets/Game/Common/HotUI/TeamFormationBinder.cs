@@ -178,14 +178,31 @@ namespace AstralOath.Client.Common
             async Task PickSquad(int number)
             {
                 if(adding || selected.number==number)return;
-                adding=true;Apply();
+                // Keep the last confirmed team on screen while the selection is in flight.
+                // A temporary input lock must not flash disabled artwork on available actions.
+                static bool Lock(GameButton button)
+                {
+                    bool prior=button.KeepBrightnessWhenDisabled;
+                    if(button.interactable)button.KeepBrightnessWhenDisabled=true;
+                    button.interactable=false;
+                    return prior;
+                }
+                adding=true;
+                bool launchTint=Lock(launch),addTint=Lock(addTeamButton),toggleTint=Lock(toggle);
                 try
                 {
                     writes.Select(number);
                     if(!await Save()){writes.CancelSelect(number);return;}
-                    selected=squads[number];renameDialog.SetActive(false);RestoreRename();ClearSelection(true);Apply();BringSquadIntoView();
+                    selected=squads[number];renameDialog.SetActive(false);RestoreRename();ClearSelection(true);BringSquadIntoView();
                 }
-                finally{adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
+                finally
+                {
+                    adding=false;
+                    if(!scope.Token.IsCancellationRequested)Apply();
+                    if(launch)launch.KeepBrightnessWhenDisabled=launchTint;
+                    if(addTeamButton)addTeamButton.KeepBrightnessWhenDisabled=addTint;
+                    if(toggle)toggle.KeepBrightnessWhenDisabled=toggleTint;
+                }
             }
             void EnsureSquadRows()
             {
@@ -194,7 +211,9 @@ namespace AstralOath.Client.Common
                     if(rows.ContainsKey(squad.number))continue;
                     var row=Clone(ui.Require<GameObject>("squadRow"),list.content,scope);
                     int n=squad.number;row.name="Squad"+n;
-                    row.Require<GameButton>("choose").Bind(scope,_=>PickSquad(n));
+                    var choose=row.Require<GameButton>("choose");
+                    choose.KeepBrightnessWhenDisabled=true;
+                    choose.Bind(scope,_=>PickSquad(n));
                     rows.Add(n,row);
                 }
                 LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);

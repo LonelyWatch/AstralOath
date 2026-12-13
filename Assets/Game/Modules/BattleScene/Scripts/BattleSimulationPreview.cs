@@ -584,7 +584,7 @@ namespace AstralOath.Client.BattleScene
             dungeonHudCover?.SetPlayerSkillsVisible(!autoBattle);
             dungeonSpeed?.SetInteractable(!IsPaused&&!dungeonResultPresented&&Snapshot.Outcome==BattleOutcome.InProgress);
             monsterPortrait?.SetVisible(!entering&&!cinematicVisible&&!DungeonCombatCovered);
-            dungeonAutoSkills?.Refresh((entering||autoBattle||waveTransition?.IsRunning==true)&&!DungeonMenuCovered&&!dungeonResultPresented&&!cinematicVisible,
+            dungeonAutoSkills?.Refresh(autoBattle,!DungeonMenuCovered&&!dungeonResultPresented&&!cinematicVisible,
                 !online.IsReplay&&!IsPaused&&Snapshot.Outcome==BattleOutcome.InProgress);
         }
 
@@ -673,8 +673,10 @@ namespace AstralOath.Client.BattleScene
                     var boss=presentationRoster.ActiveUnits.FirstOrDefault(unit=>unit.Slot.Side==BattleSide.Enemy && unit.MonsterRank==MonsterRank.Boss);
                     views.TryGetValue(boss?.InstanceId??"",out var bossView);
                     bossView?.CopyPresentedStatuses(bossStatuses);
+                    // Camera moves and hit effects still show the boss and its damage trail.
+                    // Only an actual cut-in replaces the battlefield during a skill.
                     bossHud.Show(boss,sprites,bossView?.PresentedHealth??0,bossView?.PresentedMaximumHealth??1,bossStatuses,
-                        !entering && !cinematicVisible && !DungeonCombatCovered,IsPaused?0:delta,!Busy);
+                        !entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered,IsPaused?0:delta,!Busy);
                 }
                 if (!IsPaused)
                 {
@@ -916,6 +918,7 @@ namespace AstralOath.Client.BattleScene
             autoBattle = !autoBattle;
             lastClickedSkill = -1;
             binder.SetAutoEnabled(autoBattle);
+            UpdateDungeonHudCover();
             if (Busy) return;
             binder.SetSimulationSelection(CanAct ? selected : -1);
             UpdateSkillAvailability();
