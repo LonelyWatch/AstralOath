@@ -37,7 +37,8 @@ namespace AstralOath.Client.Dungeons
         {
             Sprite(row.Require<Image>("icon"), services.RewardIcon?.Invoke(item.id));
             Sprite(row.Require<Image>("frame"), services.RewardFrame?.Invoke(item.id));
-            row.Require<GameText>("quantity").text = Number(item.quantity);
+            bool singleEquipment = item.quantity == 1 && (item.itemLevel > 0 || !string.IsNullOrEmpty(item.instanceId));
+            row.Require<GameText>("quantity").text = singleEquipment ? string.Empty : Number(item.quantity);
             var level = row.Require<GameText>("level"); level.gameObject.SetActive(item.itemLevel > 0);
             level.text = item.itemLevel > 0 ? Number(item.itemLevel) : "";
             var set = row.Require<Image>("setIcon");

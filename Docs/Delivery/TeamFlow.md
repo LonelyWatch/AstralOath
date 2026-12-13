@@ -48,3 +48,11 @@
 - [装备 EditMode 10/10](../../.artifacts/TeamFlowDec13/SlotVerified/EditMode.xml)。初次附加检查有 7 项失败。原 `Tests/EditMode/EquipmentCombatPowerQuoteTests.cs` 反射构造少传两张星级图的参数，已按现有签名补齐。`SingleSlotEquipmentTests.cs` 曾用固定锚点的差值代替按钮高度，改在克隆的 1920 × 1080 页面调用真实布局，要求穿戴和卸下按钮的高度均为父级的 11%。保留[首轮失败记录](../../.artifacts/TeamFlowDec13/EquipmentEdit/EditMode.xml)。
 - [切队和返回](../../.artifacts/TeamFlowDec13/TeamFinal/PlayMode.xml)、[战斗至正常离开](../../.artifacts/TeamFlowDec13/LootGreen/PlayMode.xml)在先前迭代通过，早于退出清理修正和装备分流。最终使用[真实掉落、松手、停留在结算时退出](../../.artifacts/TeamFlowDec13/EquipmentFinal/PlayMode.xml)验证本次装备修改。隔离测试服务已停止。核对[26 个客户端、场景和测试文件](../../.artifacts/TeamFlowDec13/PassedFiles.json)与验证工程一致，换行统一后计算散列。
 - 以用户提供的配队与 30 级鞋子截图核对故障。用户录像 2026-12-10 21-55-49 的 10:20.000 为备战构图，13:49.050 为整理状态金币详情，发布日期、该帧倍速与角色形态未确认。账号、动作相位、掉落与状态不同，图册保留完整差分，不作像素一致声明。未变更音效、技能特效，未试听。未执行新 Windows 包或安卓设备验收。
+
+## 单件装备数量
+
+在 `e92e5e7d1` 上追加。用户明确单件装备无需数量。`Assets/Game/Modules/Dungeons/Scripts/DungeonUiBits.cs` 的 `Item` 在装备数量为 1 时清空数量文本，保留等级、套装标识和右上角总数，不改发奖数据。录像同场景 [13:44.000](../../.artifacts/FormationFixDec12/NativeGallery/Frames77Plus/Frame13m44s0.png) 为普通材料和金币，保留这些物品的数量。
+
+`Assets/Game/Tests/PlayMode/DungeonResultTests.cs` 增加真实预制回归，旧版[复现多余的 1](../../.artifacts/TeamFlowDec13/CountRed/PlayMode.xml)，修复后[22 项通过](../../.artifacts/TeamFlowDec13/CountGreen/PlayMode.xml)。覆盖单件、多件、单个材料、金币和原始发奖数量。隔离 PlayMode 加载 R79 资源实际完成装备副本，[30 级铠甲](../../.artifacts/TeamFlowDec13/CountLiveViews/Reward.png)保留等级与套装，右上角显示 +1。[长按看装备](../../.artifacts/TeamFlowDec13/CountLiveViews/RewardHeld.png)连续 544 帧命中原格，[松手](../../.artifacts/TeamFlowDec13/CountLiveViews/RewardUp.png)关闭。[实战记录](../../.artifacts/TeamFlowDec13/CountLiveViews/Flow.log)及[结果](../../.artifacts/TeamFlowDec13/CountLive/PlayMode.xml)。
+
+[修改前头盔](../../.artifacts/TeamFlowDec13/EquipmentFinalViews/Reward.png)和修改后的铠甲均为 2348 × 1320 实际全帧。[叠图](../../.artifacts/TeamFlowDec13/ItemCountMix.png)与[差分](../../.artifacts/TeamFlowDec13/ItemCountDiff.png)包含物品、经验、动画相位差异。未改预制、音效或特效，未重新打包。

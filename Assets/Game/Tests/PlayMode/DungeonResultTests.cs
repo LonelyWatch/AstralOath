@@ -171,6 +171,30 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ResultHidesOnlySingleEquipmentCounts()
+        {
+            using var fixture = new TerminalFixture();
+            var items = new[]
+            {
+                new DungeonItemDto { id = "boots", instanceId = "boots", itemLevel = 30, quantity = 1 },
+                new DungeonItemDto { id = "helmet", instanceId = "helmet", itemLevel = 30, quantity = 2 },
+                new DungeonItemDto { id = "ring", itemLevel = 30, quantity = 1 },
+                new DungeonItemDto { id = "armor", instanceId = "armor", quantity = 1 },
+                new DungeonItemDto { id = "ma_m8011", quantity = 1 },
+                new DungeonItemDto { id = "gold", quantity = 5000 }
+            };
+            var opening = new DungeonRewardBinder(fixture.View, fixture.Copy, new DungeonUiServices(), () => Task.CompletedTask)
+                .OpenAsync(fixture.Owner, new DungeonRewardDto { battleId = "result-quantity", outcome = "ally_win", items = items });
+            yield return Await(opening); opening.GetAwaiter().GetResult();
+            var content = fixture.View.Root.GetComponent<BindingMap>().Require<ScrollRect>("rewardScroll").content;
+            var rows = content.Cast<Transform>().Where(child => child.gameObject.activeSelf)
+                .Select(child => child.GetComponent<BindingMap>()).ToArray();
+            Assert.That(rows.Select(row => row.Require<GameText>("quantity").text), Is.EqualTo(new[] { "", "2", "", "", "1", "5000" }));
+            Assert.That(rows[0].Require<GameText>("level").text, Is.EqualTo("30"));
+            Assert.That(items[0].quantity, Is.EqualTo(1), "Rendering must not mutate the reward.");
+        }
+
+        [UnityTest]
         public IEnumerator ResultUsesTheSharedHoldButArrangementStillUsesOrdinarySelection()
         {
             using var fixture = new TerminalFixture();
