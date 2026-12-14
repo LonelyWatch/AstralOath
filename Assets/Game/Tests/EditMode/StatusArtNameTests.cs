@@ -40,6 +40,8 @@ namespace AstralOath.Client.Tests
         [TestCase("MindsEye", "stic_wildeye", true)]
         [TestCase("Lifesteal", "stic_suck", true)]
         [TestCase("BloodAura", "stic_bloodaura_keep", true)]
+        [TestCase("HitChanceUp", "stic_increase_hit", true)]
+        [TestCase("Torrent", "stic_torrent_keep", true)]
         public void PersistedStatusGlyphsResolveTimedEffects(string name, string source, bool isBuff)
         {
             Assert.That(Enum.TryParse<BattleStatusKind>(name, out var kind), Is.True, name);
@@ -56,7 +58,7 @@ namespace AstralOath.Client.Tests
             var icon = (Sprite)entry.GetType().GetField("Icon").GetValue(entry);
             Assert.That(SourceAssetKey.Of(icon), Is.EqualTo(source), name);
             Assert.That(entry.GetType().GetField("IsBuff").GetValue(entry), Is.EqualTo(isBuff), name);
-            Assert.That(entry.GetType().GetField("HideTurns").GetValue(entry), Is.False, name);
+            Assert.That(entry.GetType().GetField("HideTurns").GetValue(entry), Is.EqualTo(name == "Torrent"), name);
         }
 
         [TestCase(BattleStatusKind.CriticalCharge)]

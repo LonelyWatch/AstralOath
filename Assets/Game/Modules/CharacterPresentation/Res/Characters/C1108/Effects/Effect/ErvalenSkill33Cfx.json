@@ -1,0 +1,30 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ervalen_3skill_3b_spine",
+      "y": "0",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ervalen_3skill_3f_spine",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ervalen_gr_ticl",
+      "delay": "233",
+      "format": "particle",
+      "globalZ": 2.0,
+      "lifeTime": "1566"
+    },
+    {
+      "source": "ervalen_gr_ticl",
+      "delay": "233",
+      "format": "particle",
+      "globalZ": -2.0,
+      "lifeTime": "1566"
+    }
+  ]
+}

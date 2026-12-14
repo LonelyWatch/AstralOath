@@ -100,7 +100,9 @@ namespace AstralOath.Client.BattleScene
                     yield return (Label("battle.inspect.dual_attack.name"), Label("battle.inspect.dual_attack.description"), null);
                 }
                 if ((effect.operation == "apply_status" || effect.operation == "initial_status" ||
+                    effect.operation == "shorten_then_apply" ||
                     effect.operation == "apply_status_fixed_chance" || effect.operation == "attacked_status_proc" ||
+                    effect.operation == "barrier_lowest_other_by_caster" || effect.operation == "team_defense_after_dark" ||
                     effect.operation == "defense_every_hits" || effect.operation == "revive_all_on_kill") &&
                     Enum.TryParse(effect.status, out BattleStatusKind kind) &&
                     BattleStatusArt.IsDisplayed(kind) && shown.Add(kind))

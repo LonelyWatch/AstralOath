@@ -1,0 +1,27 @@
+
+secrete_m_b_idle_ready_eff_f.sct
+size: 350,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sct_obk_b_1
+  rotate: false
+  xy: 262, 2
+  size: 86, 98
+  orig: 86, 98
+  offset: 0, 0
+  index: -1
+sct_obk_b_2
+  rotate: false
+  xy: 173, 2
+  size: 87, 166
+  orig: 87, 166
+  offset: 0, 0
+  index: -1

@@ -324,6 +324,17 @@
       "kind": "BloodAura",
       "group": "Buff",
       "asset": "SticBloodauraKeep.png"
+    },
+    {
+      "kind": "HitChanceUp",
+      "group": "Buff",
+      "asset": "SticIncreaseHit.png"
+    },
+    {
+      "kind": "Torrent",
+      "group": "Buff",
+      "asset": "SticTorrentKeep.png",
+      "hideTurns": true
     }
   ],
   "files": [
@@ -754,6 +765,18 @@
       "asset": "SticBloodauraKeep.png",
       "sourceSha256": "b26352cb06e06fc4ea1e0b6d76029fdb3b5692b5bcf327f251b5e6e408800386",
       "assetSha256": "7b1b03815152905c8e7a18cb39bf5987679b786e43e67be28580ec79827f8b5c"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_increase_hit.png",
+      "asset": "SticIncreaseHit.png",
+      "sourceSha256": "e7bf6def2e2481aa27b3eb088d9a1ae6540634f6117185a553b37f32f121f57e",
+      "assetSha256": "69922c9ea61785635c18eedbbb7c639ebfd7611fdc625c4b4ef9d5dec6b6c270"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_torrent_keep.png",
+      "asset": "SticTorrentKeep.png",
+      "sourceSha256": "210219156943573d89994cd7ae21f327590e5aeac27833ae843b1883fb79f9c6",
+      "assetSha256": "2343b197bc905e6728978f9b29e6463b675412b3208de8b56421a0ab436035c8"
     }
   ]
 }

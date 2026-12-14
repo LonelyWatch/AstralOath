@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_light_c_end_particle",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

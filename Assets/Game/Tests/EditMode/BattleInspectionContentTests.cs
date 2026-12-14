@@ -95,6 +95,10 @@ namespace AstralOath.Client.Tests
         [TestCase("c1103.s2", "隐身", "Stealth")]
         [TestCase("c1109.s2", "隐身", "Stealth")]
         [TestCase("c2024.s3", "无法强化", "Unbuffable")]
+        [TestCase("c3103.s2", "激流（无法解除）", "Torrent")]
+        [TestCase("c3103.s3", "命中提升", "HitChanceUp")]
+        [TestCase("c3104.s1", "防护罩", "Barrier")]
+        [TestCase("c4044.s1", "防御力提升", "DefenseUp")]
         public void RelatedCardsIncludeTriggeredEffectsExactlyOnce(string skillId, string title, string status)
         {
             var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
@@ -195,6 +199,9 @@ namespace AstralOath.Client.Tests
                 Is.EqualTo(new[] { "无法强化", "防御力降低" }), "Preserve original effect-card order and deduplication.");
         }
 
+        [TestCase("c2028.s2", 2, "Unhealable")]
+        [TestCase("c2028.s2", 3, "Unhealable")]
+        [TestCase("c2028.s2", 6, "Unhealable")]
         [TestCase("c2024.s3", 2, "Unbuffable")]
         [TestCase("c2024.s3", 3, "DefenseDown,Unbuffable")]
         [TestCase("c2070.s2", 0, "Barrier")]
@@ -214,7 +221,7 @@ namespace AstralOath.Client.Tests
             var cards = (IEnumerable<(string, string, BattleStatusKind?)>)type
                 .GetMethod("SkillAuxiliaryEffectsAtAwakening").Invoke(content, args);
             Assert.That(string.Join(",", cards.Select(c => c.Item3.ToString())), Is.EqualTo(expected));
-            string key = "battle.skill." + id + (awakening < 3 && skill.slot == 3 ? ".unawakened" : "") + ".description";
+            string key = "battle.skill." + id + (awakening < 3 && (skill.slot == 3 || id == "c2028.s2") ? ".unawakened" : "") + ".description";
             string actual = (string)type.GetMethod("SkillDescriptionAtAwakening").Invoke(content, args);
             Assert.That(actual, Does.StartWith(data.messages.Single(m => m.key == key).zhCn));
         }

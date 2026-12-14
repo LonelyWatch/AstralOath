@@ -1,0 +1,273 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C3101
+  m_EditorClassIdentifier:
+  heroId: c3101
+  label: "教母"
+  skin: default
+  model:
+    source: characterlab/source/model/cyborg_fire.scsp
+    document: {fileID: 4900000, guid: 85a5513e29ae549494843038ceafe2b3, type: 3}
+    atlas: {fileID: 4900000, guid: 401e9e1fbbcd564a8054c588d6cfc33c, type: 3}
+    pageNames:
+    - cyborg_fire.sct
+    pages:
+    - {fileID: 2800000, guid: cfbc68e00bce560a8360cb5f12680f56, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 7a05ae87e935574882627e2924a30740, type: 3}
+  - {fileID: 4900000, guid: 2e6f417d8009550184ef34156f4c9cb0, type: 3}
+  - {fileID: 4900000, guid: 8e8d8c04cf78514b9ae3a668e6ea87f2, type: 3}
+  skillAssets:
+  - source: camera/cm_cyborg_sk1.scsp
+    document: {fileID: 4900000, guid: 30128313ee5053b1b116d0f7a97a69bf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cm_cyborg_sk3.scsp
+    document: {fileID: 4900000, guid: a98dbd7e56fe5fb6a8725eccd0599620, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/cm_cyborg_sk6.scsp
+    document: {fileID: 4900000, guid: 9335f3233fe056c59c3d820036bbea86, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ballista_fire_skill1_parti.particle
+    document: {fileID: 4900000, guid: 2c24370a18d75df58640f8f00fad614f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/cyborg_pat_sk6.particle
+    document: {fileID: 4900000, guid: f27c40928d225e549ef8fe035b461745, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_cyborg_sk1.cfx
+    document: {fileID: 4900000, guid: 4a16ff2bb74b587d870fb9d0aee8d4e1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_cyborg_sk1.scsp
+    document: {fileID: 4900000, guid: 59d2b4bc11a356868ad5fb9750c013d0, type: 3}
+    atlas: {fileID: 4900000, guid: 4f2b091086da524fa314142211887b9a, type: 3}
+    pageNames:
+    - eff_cyborg_sk1.sct
+    pages:
+    - {fileID: 2800000, guid: 6ad279ab7fb1573890f7a5d6c128368d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_cyborg_sk1_gunsmoke.scsp
+    document: {fileID: 4900000, guid: 2961a07ea8c8595a8d51c3c50cb0f04e, type: 3}
+    atlas: {fileID: 4900000, guid: dcad3d5fc5375176aea05813e684cd03, type: 3}
+    pageNames:
+    - eff_cyborg_sk1_gunsmoke.sct
+    pages:
+    - {fileID: 2800000, guid: 0696b2f2fa4e5fc6a62de889b17f4369, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_cyborg_sk3.scsp
+    document: {fileID: 4900000, guid: 6069aae4e358521fb26e015be0c0f866, type: 3}
+    atlas: {fileID: 4900000, guid: f1bcc3044ea35fbdaa227c3c3d65a662, type: 3}
+    pageNames:
+    - eff_cyborg_sk3.sct
+    pages:
+    - {fileID: 2800000, guid: 531a29b650535d9681bdb9596e4a07c7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_cyborg_sk3_exp.scsp
+    document: {fileID: 4900000, guid: 3b2e83b2ff8b59ea918e1aba92784df0, type: 3}
+    atlas: {fileID: 4900000, guid: e6f6ee252bed557e890aaa2c139bdd8c, type: 3}
+    pageNames:
+    - eff_cyborg_sk3_exp.sct
+    pages:
+    - {fileID: 2800000, guid: dca42634c4ad56c49e3ff9015925feff, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_cyborg_sk3_self.cfx
+    document: {fileID: 4900000, guid: e1e42d5a9c075b28b02261caaf1ce591, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_cyborg_sk3_target.cfx
+    document: {fileID: 4900000, guid: 570aa42286c75d9db23e902bf0ed80c1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_cyborg_sk3_target_pat.cfx
+    document: {fileID: 4900000, guid: 483c0ff873fa5968b0d22b747c7ea8a6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_cyborg_sk6.cfx
+    document: {fileID: 4900000, guid: 0895945835405efbae1b0c36c762a763, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/eff_cyborg_sk6_b.scsp
+    document: {fileID: 4900000, guid: 186d6af5e39c576db42da950e3d93f16, type: 3}
+    atlas: {fileID: 4900000, guid: d475842ed8d55741a2e19e174533b7ae, type: 3}
+    pageNames:
+    - eff_cyborg_sk6_b.sct
+    pages:
+    - {fileID: 2800000, guid: 0555c3de630f5578b35630d5115f2ffe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/eff_cyborg_sk6_f.scsp
+    document: {fileID: 4900000, guid: 621efe8a91e35249a593a06e59fd0cea, type: 3}
+    atlas: {fileID: 4900000, guid: a5e0e42155f0514ca2a0283bf189656f, type: 3}
+    pageNames:
+    - eff_cyborg_sk6_f.sct
+    pages:
+    - {fileID: 2800000, guid: edbc79d142c952babfd6534c89cf7060, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e42112fe9a7aa364b80601c41eac7ec7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: bec4ed7ee3915c0f9cda33bb6b47e820, type: 3}
+  - {fileID: 21300000, guid: a494075106a35e7ab8a859d762b3bf2d, type: 3}
+  - {fileID: 21300000, guid: ad1d9d1a7e5b5c0fad3c68a1aaac5990, type: 3}
+  - {fileID: 21300000, guid: d028d9d27b9d5ce982ff5556d38077cb, type: 3}
+  - {fileID: 21300000, guid: e183f7f72f965ec2af02151e68145e1d, type: 3}

@@ -1,0 +1,27 @@
+
+flan_idle_rotate_front.sct
+size: 448,290
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rotate_2
+  rotate: false
+  xy: 2, 2
+  size: 444, 94
+  orig: 444, 94
+  offset: 0, 0
+  index: -1
+rotate_3
+  rotate: false
+  xy: 2, 98
+  size: 444, 94
+  orig: 444, 94
+  offset: 0, 0
+  index: -1
+rotate_4
+  rotate: false
+  xy: 2, 194
+  size: 444, 94
+  orig: 444, 94
+  offset: 0, 0
+  index: -1

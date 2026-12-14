@@ -1,0 +1,766 @@
+{
+  "id": "c_flan_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "guid": 2,
+        "etty": "IDLE"
+      },
+      {
+        "ani": "skill3_1",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "source": "flan_skill_03.cfx",
+        "scale": 1.0,
+        "location": 11,
+        "guid": 4,
+        "etty": "EFFECT"
+      },
+      {
+        "time": 200,
+        "guid": 5,
+        "etty": "BGSHOW"
+      },
+      {
+        "location": 11,
+        "curve": "0.2298851,-2.980232E-08,0.03448276,0.9791666",
+        "time": 300,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.2298851,-2.980232E-08,0.03448276,0.9791666",
+        "time": 300,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "args": "sk_c1110_3",
+        "curtain_color": "0,0,0,255",
+        "guid": 8,
+        "etty": "CUTIN"
+      },
+      {
+        "target_node": 5,
+        "pivot": "root",
+        "bone": "node",
+        "source": "flan_skill_03_node.scsp",
+        "guid": 9,
+        "etty": "NODE_ANI"
+      },
+      {
+        "ani": "skill3_2",
+        "guid": 10,
+        "etty": "ANI"
+      },
+      {
+        "alone": true,
+        "fade": 200,
+        "time": 200,
+        "guid": 11,
+        "etty": "LAYOUT"
+      },
+      {
+        "color": "0,0,0,255",
+        "duration": 2364,
+        "alpha_channel": 0.0,
+        "id": "self1",
+        "guid": 12,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 400,
+        "localZ": -1,
+        "globalZ": 3,
+        "fadeIn": 100,
+        "fadeOut": 200,
+        "id": "dark",
+        "guid": 13,
+        "etty": "DARK"
+      },
+      {
+        "curve": "0.2298851,-2.980232E-08,0.03448276,0.9791666",
+        "time": 100,
+        "guid": 14,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.2298851,-2.980232E-08,0.03448276,0.9791666",
+        "time": 100,
+        "guid": 15,
+        "etty": "ZOOM"
+      },
+      {
+        "show": true,
+        "time": 200,
+        "guid": 16,
+        "etty": "BGSHOW"
+      },
+      {
+        "mode": 1,
+        "time": 200,
+        "guid": 17,
+        "etty": "LAYOUT"
+      },
+      {
+        "targetId": "dark",
+        "guid": 18,
+        "etty": "STOP"
+      },
+      {
+        "color": "255,255,255,0",
+        "duration": -1,
+        "id": "self2",
+        "guid": 19,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "blend_target": 6,
+        "color": "0,0,0,255",
+        "duration": -1,
+        "fadeIn": 200,
+        "alpha_channel": 0.0,
+        "id": "target",
+        "guid": 20,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "target",
+        "guid": 21,
+        "etty": "STOP"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 22,
+        "etty": "HIT"
+      },
+      {
+        "source": "flan_skill_03_end.cfx",
+        "scale": 1.0,
+        "guid": 23,
+        "etty": "EFFECT"
+      },
+      {
+        "scale": "1",
+        "curve": "0.1915709,0.05555553,0.1455939,0.8263888",
+        "time": 700,
+        "guid": 24,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "flan_skill_03_target.cfx",
+        "scale": 0.7,
+        "location": 12,
+        "guid": 25,
+        "etty": "EFFECT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "flan_skill_02_cm",
+        "guid": 26,
+        "etty": "SHAKE"
+      },
+      {
+        "targetId": "self2",
+        "guid": 27,
+        "etty": "STOP"
+      }
+    ],
+    "connections": [
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "delay": 200,
+        "when": 1,
+        "Desc": "200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 13,
+        "delay": 4695,
+        "when": 1,
+        "Desc": "4695",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 17,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 19,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 23,
+        "delay": 550,
+        "Desc": "550",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 24,
+        "delay": 300,
+        "Desc": "300",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 25,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 25,
+        "to": 22,
+        "delay": 1065,
+        "when": 1,
+        "Desc": "1065",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 27,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/flan_skill_02_cm.scsp",
+      "address": "characterlab/source/camera/flan_skill_02_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "cut/fhd/sk_c1110_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c1110_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/flan_b_idle_fx.atlas",
+      "address": "characterlab/source/effect/flan_b_idle_fx.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_b_idle_fx.cfx",
+      "address": "characterlab/source/effect/flan_b_idle_fx.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/flan_b_idle_fx.scsp",
+      "address": "characterlab/source/effect/flan_b_idle_fx.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_b_idle_fx.sct",
+      "address": "characterlab/source/effect/flan_b_idle_fx.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle.atlas",
+      "address": "characterlab/source/effect/flan_idle.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle.scsp",
+      "address": "characterlab/source/effect/flan_idle.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle.sct",
+      "address": "characterlab/source/effect/flan_idle.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_back.atlas",
+      "address": "characterlab/source/effect/flan_idle_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_back.scsp",
+      "address": "characterlab/source/effect/flan_idle_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_back.sct",
+      "address": "characterlab/source/effect/flan_idle_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_end.atlas",
+      "address": "characterlab/source/effect/flan_idle_end.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_end.cfx",
+      "address": "characterlab/source/effect/flan_idle_end.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/flan_idle_end.scsp",
+      "address": "characterlab/source/effect/flan_idle_end.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_end.sct",
+      "address": "characterlab/source/effect/flan_idle_end.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_end_b.atlas",
+      "address": "characterlab/source/effect/flan_idle_end_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_end_b.scsp",
+      "address": "characterlab/source/effect/flan_idle_end_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_end_b.sct",
+      "address": "characterlab/source/effect/flan_idle_end_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_fx.cfx",
+      "address": "characterlab/source/effect/flan_idle_fx.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/flan_idle_intro.atlas",
+      "address": "characterlab/source/effect/flan_idle_intro.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_intro.scsp",
+      "address": "characterlab/source/effect/flan_idle_intro.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_intro.sct",
+      "address": "characterlab/source/effect/flan_idle_intro.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_intro_b.atlas",
+      "address": "characterlab/source/effect/flan_idle_intro_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_intro_b.scsp",
+      "address": "characterlab/source/effect/flan_idle_intro_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_intro_b.sct",
+      "address": "characterlab/source/effect/flan_idle_intro_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_rotate_back.atlas",
+      "address": "characterlab/source/effect/flan_idle_rotate_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_rotate_back.scsp",
+      "address": "characterlab/source/effect/flan_idle_rotate_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_rotate_back.sct",
+      "address": "characterlab/source/effect/flan_idle_rotate_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_rotate_front.atlas",
+      "address": "characterlab/source/effect/flan_idle_rotate_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_rotate_front.scsp",
+      "address": "characterlab/source/effect/flan_idle_rotate_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_rotate_front.sct",
+      "address": "characterlab/source/effect/flan_idle_rotate_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_idle_touch.atlas",
+      "address": "characterlab/source/effect/flan_idle_touch.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_idle_touch.scsp",
+      "address": "characterlab/source/effect/flan_idle_touch.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_idle_touch.sct",
+      "address": "characterlab/source/effect/flan_idle_touch.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill03_p1.particle",
+      "address": "characterlab/source/effect/flan_skill03_p1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/flan_skill03_target_p.particle",
+      "address": "characterlab/source/effect/flan_skill03_target_p.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/flan_skill_03-1_back.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-1_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-1_back.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-1_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-1_back.sct",
+      "address": "characterlab/source/effect/flan_skill_03-1_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03-1_front.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-1_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-1_front.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-1_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-1_front.sct",
+      "address": "characterlab/source/effect/flan_skill_03-1_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03-2_box.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-2_box.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-2_box.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-2_box.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-2_box.sct",
+      "address": "characterlab/source/effect/flan_skill_03-2_box.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03-3_bottom.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-3_bottom.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-3_bottom.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-3_bottom.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-3_bottom.sct",
+      "address": "characterlab/source/effect/flan_skill_03-3_bottom.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03-3_earth1.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-3_earth1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-3_earth1.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-3_earth1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-3_earth1.sct",
+      "address": "characterlab/source/effect/flan_skill_03-3_earth1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03-3_earth2.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-3_earth2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-3_earth2.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-3_earth2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-3_earth2.sct",
+      "address": "characterlab/source/effect/flan_skill_03-3_earth2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03-3_noise.atlas",
+      "address": "characterlab/source/effect/flan_skill_03-3_noise.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03-3_noise.scsp",
+      "address": "characterlab/source/effect/flan_skill_03-3_noise.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03-3_noise.sct",
+      "address": "characterlab/source/effect/flan_skill_03-3_noise.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03.cfx",
+      "address": "characterlab/source/effect/flan_skill_03.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/flan_skill_03_end.atlas",
+      "address": "characterlab/source/effect/flan_skill_03_end.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03_end.cfx",
+      "address": "characterlab/source/effect/flan_skill_03_end.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/flan_skill_03_end.scsp",
+      "address": "characterlab/source/effect/flan_skill_03_end.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03_end.sct",
+      "address": "characterlab/source/effect/flan_skill_03_end.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03_target.cfx",
+      "address": "characterlab/source/effect/flan_skill_03_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/flan_skill_03_target_down.atlas",
+      "address": "characterlab/source/effect/flan_skill_03_target_down.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03_target_down.scsp",
+      "address": "characterlab/source/effect/flan_skill_03_target_down.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03_target_down.sct",
+      "address": "characterlab/source/effect/flan_skill_03_target_down.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03_target_pil.atlas",
+      "address": "characterlab/source/effect/flan_skill_03_target_pil.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03_target_pil.scsp",
+      "address": "characterlab/source/effect/flan_skill_03_target_pil.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03_target_pil.sct",
+      "address": "characterlab/source/effect/flan_skill_03_target_pil.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/flan_skill_03_target_up.atlas",
+      "address": "characterlab/source/effect/flan_skill_03_target_up.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/flan_skill_03_target_up.scsp",
+      "address": "characterlab/source/effect/flan_skill_03_target_up.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/flan_skill_03_target_up.sct",
+      "address": "characterlab/source/effect/flan_skill_03_target_up.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/flan.timeline",
+      "address": "characterlab/source/model/flan.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/squar_01.sct",
+      "address": "characterlab/source/particle/squar_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/flan_skill_03_node.scsp",
+      "address": "characterlab/source/spani/flan_skill_03_node.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

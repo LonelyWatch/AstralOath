@@ -1,0 +1,311 @@
+{
+  "id": "c_cyborg_fire_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 5
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": 2000,
+        "localZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "d1",
+        "guid": 1,
+        "etty": "DARK"
+      },
+      {
+        "location": 11,
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.8",
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 3,
+        "etty": "ZOOM"
+      },
+      {
+        "ani": "skill3",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "state": "start",
+        "guid": 5,
+        "etty": "ENTRY"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "cm_cyborg_sk6",
+        "guid": 6,
+        "etty": "SHAKE"
+      },
+      {
+        "curve": "0,1,1,1",
+        "time": 500,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 500,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "eff_cyborg_sk6.cfx",
+        "scale": 1.0,
+        "location": 5,
+        "locationParam": "shadow",
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "guid": 10,
+        "etty": "IDLE"
+      },
+      {
+        "rand_x": 50,
+        "rand_y": 80,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 11,
+        "etty": "HIT"
+      },
+      {
+        "location": 11,
+        "y": -100.0,
+        "curve": "0.383378,0.02777775,0.3485255,0.9953703",
+        "time": 200,
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0.383378,0.02777775,0.3485255,0.9953703",
+        "time": 200,
+        "guid": 13,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 11,
+        "y": -50.0,
+        "curve": "0.09383378,0.5532407,0.613941,0.9884259",
+        "time": 800,
+        "guid": 14,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.09383378,0.5532407,0.613941,0.9884259",
+        "time": 800,
+        "guid": 15,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 11,
+        "y": 100.0,
+        "curve": "0,1,1,1",
+        "time": 300,
+        "guid": 16,
+        "etty": "CAM"
+      },
+      {
+        "scale": "3",
+        "curve": "0,1,1,1",
+        "time": 300,
+        "guid": 17,
+        "etty": "ZOOM"
+      }
+    ],
+    "connections": [
+      {
+        "from": 5,
+        "to": 1,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 11,
+        "delay": 2000,
+        "when": 1,
+        "Desc": "2000",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 16,
+        "delay": 700,
+        "when": 1,
+        "Desc": "700",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 12,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 7,
+        "delay": 200,
+        "Desc": "200",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/cm_cyborg_sk6.scsp",
+      "address": "characterlab/source/camera/cm_cyborg_sk6.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/cyborg_pat_sk6.particle",
+      "address": "characterlab/source/effect/cyborg_pat_sk6.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6.cfx",
+      "address": "characterlab/source/effect/eff_cyborg_sk6.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6_b.atlas",
+      "address": "characterlab/source/effect/eff_cyborg_sk6_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6_b.scsp",
+      "address": "characterlab/source/effect/eff_cyborg_sk6_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6_b.sct",
+      "address": "characterlab/source/effect/eff_cyborg_sk6_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6_f.atlas",
+      "address": "characterlab/source/effect/eff_cyborg_sk6_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6_f.scsp",
+      "address": "characterlab/source/effect/eff_cyborg_sk6_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/eff_cyborg_sk6_f.sct",
+      "address": "characterlab/source/effect/eff_cyborg_sk6_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

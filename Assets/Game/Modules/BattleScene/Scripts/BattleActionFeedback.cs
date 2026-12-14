@@ -59,7 +59,8 @@ namespace AstralOath.Client.BattleScene
         // cs_player.cs_effect and cs_eff_bone describe the gain animation separately from the HUD icon.
         private static (string Source, string Bone) StatusCue(BattleStatusKind kind) => kind switch
             {
-                BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp => ("stse_attackpower_up", "top"),
+                BattleStatusKind.HitChanceUp => ("stse_accuracy_up", "top"),
+                BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp or BattleStatusKind.Torrent => ("stse_attackpower_up", "top"),
                 BattleStatusKind.DefenseUp or BattleStatusKind.CriticalResistanceUp or BattleStatusKind.EffectivenessUp
                     or BattleStatusKind.EffectResistanceUp or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort => ("stse_defense_up", "top"),
                 BattleStatusKind.Curse => ("stse_bleed", "target"),

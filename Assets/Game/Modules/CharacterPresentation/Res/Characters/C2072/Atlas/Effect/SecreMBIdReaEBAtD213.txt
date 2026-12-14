@@ -1,0 +1,41 @@
+
+secrete_m_b_idle_ready_eff_b.sct
+size: 463,289
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sct_obk_b_1
+  rotate: false
+  xy: 375, 2
+  size: 86, 98
+  orig: 86, 98
+  offset: 0, 0
+  index: -1
+sct_obk_b_3
+  rotate: false
+  xy: 173, 2
+  size: 200, 151
+  orig: 200, 151
+  offset: 0, 0
+  index: -1
+sct_obk_b_4
+  rotate: false
+  xy: 356, 155
+  size: 97, 123
+  orig: 97, 123
+  offset: 0, 0
+  index: -1
+weapon
+  rotate: false
+  xy: 2, 173
+  size: 352, 114
+  orig: 352, 114
+  offset: 0, 0
+  index: -1

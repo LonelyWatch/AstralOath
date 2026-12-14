@@ -1,0 +1,55 @@
+
+eff_cyborg_sk4_self.sct
+size: 611,254
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cy_holocube_1
+  rotate: false
+  xy: 404, 126
+  size: 102, 103
+  orig: 102, 103
+  offset: 0, 0
+  index: -1
+cy_holocube_2
+  rotate: false
+  xy: 508, 126
+  size: 101, 101
+  orig: 101, 101
+  offset: 0, 0
+  index: -1
+cy_holocube_3
+  rotate: false
+  xy: 223, 173
+  size: 30, 30
+  orig: 30, 30
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 223, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+line
+  rotate: false
+  xy: 2, 223
+  size: 400, 29
+  orig: 400, 29
+  offset: 0, 0
+  index: -1
+prismlight_12
+  rotate: false
+  xy: 394, 2
+  size: 122, 122
+  orig: 122, 122
+  offset: 0, 0
+  index: -1
+prismlight_26
+  rotate: false
+  xy: 2, 2
+  size: 219, 219
+  orig: 219, 219
+  offset: 0, 0
+  index: -1

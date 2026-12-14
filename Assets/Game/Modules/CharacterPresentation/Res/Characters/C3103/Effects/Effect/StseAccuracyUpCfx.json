@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_accuracy",
+      "z": "1",
+      "scale": "1.2",
+      "format": "spine"
+    }
+  ]
+}

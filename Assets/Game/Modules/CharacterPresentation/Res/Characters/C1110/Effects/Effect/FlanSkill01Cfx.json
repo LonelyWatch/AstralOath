@@ -1,0 +1,25 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "flan_skill_01_1",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill_01_2",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill_01_bottom1",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill_01_bottom2",
+      "z": "-20",
+      "format": "spine"
+    }
+  ]
+}

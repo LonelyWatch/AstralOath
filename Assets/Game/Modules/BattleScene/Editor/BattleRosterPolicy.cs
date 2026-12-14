@@ -160,10 +160,14 @@ namespace AstralOath.Client.BattleScene.Editor
             var paths = Paths(entries.Values);
             var characters = JObject.Parse(Read(Lab))["characters"].ToDictionary(row => (string)row["id"], StringComparer.Ordinal);
             var battle = JObject.Parse(Read(Catalog));
-            var curseSkills = battle["effects"].Where(row => (string)row["operation"] == "apply_status" && (string)row["status"] == "Curse")
-                .Select(row => (string)row["skillId"]).ToHashSet(StringComparer.Ordinal);
-            var statusRoots = battle["skills"].Where(row => curseSkills.Contains((string)row["id"]))
-                .ToLookup(row => (string)row["heroId"], _ => "characterlab/source/effect/stse_bleed.cfx", StringComparer.Ordinal);
+            var statusEffects = battle["effects"].Where(row => (string)row["operation"] == "apply_status" &&
+                    (string)row["status"] is "Curse" or "HitChanceUp")
+                .ToLookup(row => (string)row["skillId"], row => (string)row["status"] == "Curse"
+                    ? "characterlab/source/effect/stse_bleed.cfx" : "characterlab/source/effect/stse_accuracy_up.cfx",
+                    StringComparer.Ordinal);
+            var statusRoots = battle["skills"].SelectMany(row => statusEffects[(string)row["id"]],
+                    (row, source) => (Hero: (string)row["heroId"], Source: source))
+                .ToLookup(item => item.Hero, item => item.Source, StringComparer.Ordinal);
             var feedback = FeedbackRows(Read);
             var commonNames = feedback.Select(row => row.Source).ToHashSet(StringComparer.Ordinal);
             var documents = new Dictionary<string, string>(StringComparer.Ordinal);

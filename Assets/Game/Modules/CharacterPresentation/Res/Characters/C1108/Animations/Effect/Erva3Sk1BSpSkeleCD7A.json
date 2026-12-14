@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ervalen_3skill_1b_spine.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ervalen_3skill_1b_spine.atlas",
+  "pages": [
+    {
+      "name": "ervalen_3skill_1b_spine.sct",
+      "address": "characterlab/source/effect/ervalen_3skill_1b_spine.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

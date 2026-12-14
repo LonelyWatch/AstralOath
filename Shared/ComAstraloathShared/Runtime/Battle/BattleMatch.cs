@@ -424,7 +424,8 @@ namespace AstralOath.Shared.Battle
             {
                 if (status.DecreasesAtTurnStart || refreshed?.Contains(status.Kind) == true || status.Kind == BattleStatusKind.SpiritlordProtection ||
                     status.Kind == BattleStatusKind.SkillNullifier || status.Kind == BattleStatusKind.MagicBarrier ||
-                    (BattleSkillResolver.IsIntrinsicStatus(status.Kind) && status.Kind != BattleStatusKind.CriticalCharge) || status.Kind == BattleStatusKind.WeaknessExploit) continue;
+                    (BattleSkillResolver.IsIntrinsicStatus(status.Kind) && status.Kind != BattleStatusKind.CriticalCharge) || status.Kind == BattleStatusKind.WeaknessExploit ||
+                    status.Kind == BattleStatusKind.Torrent) continue;
                 DecreaseStatusDuration(unit, status, events);
             }
             if (unit.Health > 0 && resolver is IBattleLifecycleResolver lifecycle)

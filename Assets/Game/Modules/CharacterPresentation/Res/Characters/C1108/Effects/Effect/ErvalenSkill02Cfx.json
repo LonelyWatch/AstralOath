@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ervalen_2skill_f_spine",
+      "z": "0",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ervalen_2skill_b_spine",
+      "z": "-10",
+      "format": "spine"
+    }
+  ]
+}

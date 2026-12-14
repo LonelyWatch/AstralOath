@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_light_c_skill3_1",
+      "y": "0",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "magicbook_light_c_skill3_boots",
+      "y": "0",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

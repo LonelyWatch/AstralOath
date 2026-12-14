@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "luluka_m_sk3eff_final",
+      "format": "spine",
+      "globalZ": 998.0
+    },
+    {
+      "source": "luluka_m_skill_03_final_pati01",
+      "format": "particle",
+      "globalZ": 997.0
+    }
+  ]
+}

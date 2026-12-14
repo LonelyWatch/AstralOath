@@ -1,0 +1,55 @@
+
+secrete_m_sk2eff_target_b.sct
+size: 186,953
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_wave_1_1
+  rotate: false
+  xy: 2, 269
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 2, 440
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 2, 611
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 782
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sc_b_dust_2_1b
+  rotate: false
+  xy: 2, 50
+  size: 168, 57
+  orig: 168, 57
+  offset: 0, 0
+  index: -1
+sc_b_dust_2_2b
+  rotate: false
+  xy: 2, 2
+  size: 137, 46
+  orig: 137, 46
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 109
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1

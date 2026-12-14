@@ -462,7 +462,7 @@ namespace AstralOath.Editor
                         changed = true;
                     }
                     // Keep the fixed source order. Only append new project-specific icons after it.
-                    foreach (string key in new[] { "status_Laceration", "status_MindsEye", "status_BloodAura" })
+                    foreach (string key in new[] { "status_Laceration", "status_MindsEye", "status_BloodAura", "status_Torrent" })
                     {
                         if (!CollectEffectKeys(data, group).Contains(key) || choices.Any(item => Key(item) == key)) continue;
                         string label = texts["battle.status." + key.Substring(7).ToLowerInvariant() + ".name"];
@@ -510,7 +510,7 @@ namespace AstralOath.Editor
 
         private static string EffectGroup(RosterFilterEffect effect)
         {
-            if(effect.operation=="resource_nullifier")return "enhance";
+            if (effect.operation is "resource_nullifier" or "team_defense_after_dark" or "barrier_lowest_other_by_caster") return "enhance";
             if (effect.operation is "apply_status" or "initial_status" or "apply_status_fixed_chance" or "random_enemy_status" or "random_buff" or "random_buff_option" or "random_status_option")
             {
                 return effect.status switch
@@ -530,15 +530,19 @@ namespace AstralOath.Editor
         {
             "apply_status" or "initial_status" or "apply_status_fixed_chance" or "random_enemy_status" or "random_buff" or "random_buff_option" or "random_status_option" when !string.IsNullOrWhiteSpace(effect.status) && effect.status != "none" => "status_" + effect.status,
             "resource_nullifier" => "status_MagicBarrier",
+            "team_defense_after_dark" or "barrier_lowest_other_by_caster" => "status_" + effect.status,
             "heal" or "heal_target_health" or "heal_target_health_fixed" or "lifesteal"
-                or "reaction_team_heal" or "death_target_heal" or "heal_lowest_by_caster" => "effect_heal",
+                or "reaction_team_heal" or "death_target_heal" or "heal_lowest_by_caster"
+                or "team_heal_after_dark" or "heal_caster_attack" => "effect_heal",
             "trigger_skill" or "trigger_random_skill" when effect.phase == "after_enemy_non_attack_trigger" => "effect_cleanse",
-            "cleanse" or "cleanse_all" or "cleanse_once_on_critical" or "transfer_debuff" => "effect_cleanse",
+            "cleanse" or "cleanse_all" or "cleanse_once_on_critical" or "transfer_debuff"
+                or "cleanse_debuffed_ally_group" => "effect_cleanse",
             "dispel" or "dispel_all" => "effect_dispel",
             "readiness" or "readiness_bonus" or "readiness_per_critical" or "readiness_per_target" or "readiness_per_status_applied"
                 or "readiness_per_target_status" or "readiness_fixed" or "off_turn_readiness" or "trigger_readiness"
-                or "reaction_team_readiness" or "readiness_other_ally_attacked" => "effect_raise",
-            "reduce_readiness" or "reduce_readiness_double" or "reduce_readiness_random" => "effect_reduce",
+                or "reaction_team_readiness" or "readiness_other_ally_attacked" or "readiness_per_health_gap_ppm" => "effect_raise",
+            "reduce_readiness" or "reduce_readiness_double" or "reduce_readiness_random"
+                or "reduce_readiness_fixed_chance" => "effect_reduce",
             "grant_extra_turn" => "effect_extra_turn",
             "revive" or "revive_random_ally_on_kill" or "revive_all_on_kill" => "effect_revive",
             "block_enemy_revive" or "block_all_revive" or "extinction" => "effect_no_revive",
@@ -548,7 +552,7 @@ namespace AstralOath.Editor
             "shorten_buffs" => "effect_reduce_buff",
             "suppress_counter" => "effect_no_counter",
             "passive_damage_share" => "effect_share",
-            "damage_reduction" or "chance_damage_reduction" => "effect_guard",
+            "damage_reduction" or "chance_damage_reduction" or "dark_critical_reduction" => "effect_guard",
             "hit_chance_bonus" or "passive_hit_chance" => "effect_hit",
             "passive_evasion" or "passive_evasion_fixed" or "evasion_above_half" or "ally_evasion" => "effect_evasion",
             "ignore_damage_share" => "effect_ignore_damage_share",
@@ -557,7 +561,7 @@ namespace AstralOath.Editor
                 or "team_barrier_on_area" => "effect_barrier",
             "reduce_cooldown" or "reduce_own_cooldown" or "reduce_third_cooldown" or "reduce_third_on_mark" or "reset_cooldown"
                 or "third_cooldown_response" or "reduce_second_cooldown_roll" => "effect_reduce_cd",
-            "extend_cooldown" or "max_cooldowns" => "effect_extend_cd",
+            "extend_cooldown" or "extend_cooldown_once" or "max_cooldowns" => "effect_extend_cd",
             "injury" => "effect_injury",
             "grant_soul" => "effect_soul",
             "reduce_enemy_soul" => "effect_reduce_soul",

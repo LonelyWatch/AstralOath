@@ -56,7 +56,8 @@ namespace AstralOath.Shared.Battle
                     if (status.RemainingTurns > 0 && (!BattleSkillResolver.IsIntrinsicStatus(status.Kind) ||
                         status.Kind == BattleStatusKind.CriticalCharge) &&
                         status.Kind != BattleStatusKind.SpiritlordProtection && status.Kind != BattleStatusKind.SkillNullifier &&
-                        status.Kind != BattleStatusKind.MagicBarrier && status.Kind != BattleStatusKind.WeaknessExploit)
+                        status.Kind != BattleStatusKind.MagicBarrier && status.Kind != BattleStatusKind.WeaknessExploit &&
+                        status.Kind != BattleStatusKind.Torrent)
                         DecreaseStatusDuration(ally, status, events);
             waveIndex++;
             // Keep health, death, cooldowns, souls and contribution in one continuous encounter.

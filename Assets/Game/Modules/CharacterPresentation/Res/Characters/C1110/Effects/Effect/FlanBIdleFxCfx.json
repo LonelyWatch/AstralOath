@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "flan_b_idle_fx",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

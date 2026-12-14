@@ -1,0 +1,27 @@
+
+luluka_m_sk3_3eff_b3.sct
+size: 1438,710
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_lkm1
+  rotate: false
+  xy: 2, 2
+  size: 1263, 519
+  orig: 1263, 519
+  offset: 0, 0
+  index: -1
+bg_lkm2
+  rotate: false
+  xy: 2, 523
+  size: 1263, 185
+  orig: 1263, 185
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1267, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

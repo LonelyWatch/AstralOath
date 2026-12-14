@@ -1,0 +1,83 @@
+
+magicbook_light_c_skill3_2-1.sct
+size: 736,868
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+doris_leaf_1
+  rotate: false
+  xy: 591, 693
+  size: 137, 57
+  orig: 137, 57
+  offset: 0, 0
+  index: -1
+doris_leaf_2
+  rotate: false
+  xy: 2, 807
+  size: 142, 56
+  orig: 142, 56
+  offset: 0, 0
+  index: -1
+doris_leaf_3
+  rotate: false
+  xy: 591, 752
+  size: 127, 54
+  orig: 127, 54
+  offset: 0, 0
+  index: -1
+doris_leaf_4
+  rotate: false
+  xy: 146, 807
+  size: 113, 59
+  orig: 113, 59
+  offset: 0, 0
+  index: -1
+doris_leaf_5
+  rotate: false
+  xy: 2, 2
+  size: 516, 327
+  orig: 516, 327
+  offset: 0, 0
+  index: -1
+doris_leaf_5-2
+  rotate: false
+  xy: 2, 331
+  size: 516, 327
+  orig: 516, 327
+  offset: 0, 0
+  index: -1
+doris_leaf_6
+  rotate: true
+  xy: 492, 693
+  size: 139, 97
+  orig: 139, 97
+  offset: 0, 0
+  index: -1
+doris_wood_strut
+  rotate: true
+  xy: 520, 2
+  size: 689, 214
+  orig: 689, 214
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 271, 660
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_long
+  rotate: true
+  xy: 2, 693
+  size: 112, 267
+  orig: 112, 267
+  offset: 0, 0
+  index: -1
+weed_2
+  rotate: true
+  xy: 442, 660
+  size: 183, 48
+  orig: 183, 48
+  offset: 0, 0
+  index: -1

@@ -15,7 +15,10 @@ public sealed class BattleB12DataTests
 
     [Theory]
     [MemberData(nameof(PublicActions))]
-    public void EveryPublicActionAcceptsAnOwnedEightHeroCommandFromTheFormalCatalog(string hero, int slot)
+    public void EveryPublicActionAcceptsAnOwnedEightHeroCommandFromTheFormalCatalog(string hero, int slot) =>
+        VerifyOwnedAction(hero, slot);
+
+    internal static void VerifyOwnedAction(string hero, int slot)
     {
         var data = BattleBatch02Tests.Catalog();
         var skill = Assert.Single(data.skills, row => row.id == $"{hero}.s{slot}");

@@ -1,0 +1,251 @@
+
+luluka_m_sk3_1eff_b.sct
+size: 251,907
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_wave_1_2
+  rotate: false
+  xy: 2, 114
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 2, 285
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+cosmicdust_1_1
+  rotate: false
+  xy: 169, 641
+  size: 65, 36
+  orig: 65, 36
+  offset: 0, 0
+  index: -1
+cosmicdust_1_2
+  rotate: true
+  xy: 209, 2
+  size: 69, 39
+  orig: 69, 39
+  offset: 0, 0
+  index: -1
+cosmicdust_1_3
+  rotate: true
+  xy: 143, 656
+  size: 56, 24
+  orig: 56, 24
+  offset: 0, 0
+  index: -1
+cosmicdust_1_4
+  rotate: true
+  xy: 225, 727
+  size: 28, 20
+  orig: 28, 20
+  offset: 0, 0
+  index: -1
+cosmicdust_1_7
+  rotate: true
+  xy: 207, 857
+  size: 24, 32
+  orig: 24, 32
+  offset: 0, 0
+  index: -1
+cosmicdust_1_8
+  rotate: true
+  xy: 131, 857
+  size: 43, 36
+  orig: 43, 36
+  offset: 0, 0
+  index: -1
+cosmicdust_1_9
+  rotate: false
+  xy: 41, 656
+  size: 100, 100
+  orig: 100, 100
+  offset: 0, 0
+  index: -1
+cosmicdust_2_3
+  rotate: true
+  xy: 188, 727
+  size: 28, 35
+  orig: 28, 35
+  offset: 0, 0
+  index: -1
+cosmicdust_2_4
+  rotate: false
+  xy: 143, 714
+  size: 43, 38
+  orig: 43, 38
+  offset: 0, 0
+  index: -1
+cosmicdust_2_5
+  rotate: false
+  xy: 173, 557
+  size: 69, 38
+  orig: 69, 38
+  offset: 0, 0
+  index: -1
+cosmicdust_2_6
+  rotate: false
+  xy: 173, 597
+  size: 66, 42
+  orig: 66, 42
+  offset: 0, 0
+  index: -1
+cosmicdust_2_9
+  rotate: false
+  xy: 169, 856
+  size: 36, 34
+  orig: 36, 34
+  offset: 0, 0
+  index: -1
+cosmicdust_3_1
+  rotate: false
+  xy: 219, 820
+  size: 30, 35
+  orig: 30, 35
+  offset: 0, 0
+  index: -1
+cosmicdust_3_6
+  rotate: false
+  xy: 169, 679
+  size: 28, 33
+  orig: 28, 33
+  offset: 0, 0
+  index: -1
+cosmicdust_3_7
+  rotate: true
+  xy: 173, 417
+  size: 138, 71
+  orig: 138, 71
+  offset: 0, 0
+  index: -1
+cosmicdust_3_8
+  rotate: false
+  xy: 207, 883
+  size: 24, 18
+  orig: 24, 18
+  offset: 0, 0
+  index: -1
+cosmicdust_3_9
+  rotate: true
+  xy: 173, 247
+  size: 168, 73
+  orig: 168, 73
+  offset: 0, 0
+  index: -1
+cosmicdust_4_1
+  rotate: false
+  xy: 85, 820
+  size: 132, 34
+  orig: 132, 34
+  offset: 0, 0
+  index: -1
+cosmicdust_4_2
+  rotate: true
+  xy: 41, 758
+  size: 132, 42
+  orig: 132, 42
+  offset: 0, 0
+  index: -1
+cosmicdust_4_3
+  rotate: false
+  xy: 2, 76
+  size: 183, 36
+  orig: 183, 36
+  offset: 0, 0
+  index: -1
+cosmicdust_5_1
+  rotate: false
+  xy: 41, 627
+  size: 126, 27
+  orig: 126, 27
+  offset: 0, 0
+  index: -1
+cosmicdust_5_2
+  rotate: false
+  xy: 85, 758
+  size: 156, 60
+  orig: 156, 60
+  offset: 0, 0
+  index: -1
+cosmicdust_5_5
+  rotate: false
+  xy: 2, 2
+  size: 205, 28
+  orig: 205, 28
+  offset: 0, 0
+  index: -1
+cosmicdust_5_9
+  rotate: true
+  xy: 2, 641
+  size: 264, 37
+  orig: 264, 37
+  offset: 0, 0
+  index: -1
+cosmicdust_6_2
+  rotate: false
+  xy: 2, 32
+  size: 193, 42
+  orig: 193, 42
+  offset: 0, 0
+  index: -1
+cosmicdust_6_3
+  rotate: true
+  xy: 173, 114
+  size: 131, 20
+  orig: 131, 20
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 456
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+gtr_1
+  rotate: false
+  xy: 199, 679
+  size: 46, 46
+  orig: 46, 46
+  offset: 0, 0
+  index: -1
+gtr_2
+  rotate: false
+  xy: 195, 123
+  size: 54, 54
+  orig: 54, 54
+  offset: 0, 0
+  index: -1
+gtr_3
+  rotate: false
+  xy: 195, 179
+  size: 54, 54
+  orig: 54, 54
+  offset: 0, 0
+  index: -1
+gtr_4
+  rotate: false
+  xy: 85, 857
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1
+whitebox
+  rotate: false
+  xy: 197, 32
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1
+whitebox72
+  rotate: false
+  xy: 197, 73
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1

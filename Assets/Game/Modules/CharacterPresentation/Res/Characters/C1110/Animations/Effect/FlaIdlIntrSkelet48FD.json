@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/flan_idle_intro.scsp/json",
+  "atlasAddress": "characterlab/source/effect/flan_idle_intro.atlas",
+  "pages": [
+    {
+      "name": "flan_idle_intro.sct",
+      "address": "characterlab/source/effect/flan_idle_intro.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

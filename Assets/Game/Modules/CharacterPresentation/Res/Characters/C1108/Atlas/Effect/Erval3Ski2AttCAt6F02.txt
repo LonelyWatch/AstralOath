@@ -1,0 +1,83 @@
+
+ervalen_3skill_2_attach_char.sct
+size: 423,487
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_2_sonic_boom1
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+3_2_sonic_boom2
+  rotate: false
+  xy: 2, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+3_2_sonic_boom3
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 173, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+p
+  rotate: false
+  xy: 344, 2
+  size: 77, 81
+  orig: 77, 81
+  offset: 0, 0
+  index: -1
+p_1
+  rotate: false
+  xy: 344, 85
+  size: 77, 81
+  orig: 77, 81
+  offset: 0, 0
+  index: -1
+p_3
+  rotate: false
+  xy: 344, 168
+  size: 77, 81
+  orig: 77, 81
+  offset: 0, 0
+  index: -1
+soft_dust_5
+  rotate: false
+  xy: 272, 344
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+soft_dust_6
+  rotate: true
+  xy: 2, 344
+  size: 141, 145
+  orig: 141, 145
+  offset: 0, 0
+  index: -1
+soft_dust_7
+  rotate: true
+  xy: 149, 344
+  size: 118, 121
+  orig: 118, 121
+  offset: 0, 0
+  index: -1
+sting_head
+  rotate: true
+  xy: 272, 430
+  size: 31, 75
+  orig: 31, 75
+  offset: 0, 0
+  index: -1

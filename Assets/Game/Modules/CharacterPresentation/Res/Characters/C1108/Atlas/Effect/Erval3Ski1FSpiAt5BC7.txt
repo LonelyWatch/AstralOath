@@ -1,0 +1,146 @@
+
+ervalen_3skill_1f_spine.sct
+size: 492,515
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_1sdw
+  rotate: false
+  xy: 323, 359
+  size: 28, 27
+  orig: 28, 27
+  offset: 0, 0
+  index: -1
+attention_line1
+  rotate: false
+  xy: 344, 2
+  size: 146, 183
+  orig: 146, 183
+  offset: 0, 0
+  index: -1
+attention_line2
+  rotate: true
+  xy: 361, 445
+  size: 18, 83
+  orig: 18, 83
+  offset: 0, 0
+  index: -1
+attention_line3
+  rotate: true
+  xy: 361, 465
+  size: 18, 83
+  orig: 18, 83
+  offset: 0, 0
+  index: -1
+attention_line4
+  rotate: true
+  xy: 361, 485
+  size: 18, 83
+  orig: 18, 83
+  offset: 0, 0
+  index: -1
+attention_swing1
+  rotate: false
+  xy: 2, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+attention_swing2
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+attention_swing3
+  rotate: false
+  xy: 2, 344
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+attention_swing4
+  rotate: false
+  xy: 173, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+attention_swing5
+  rotate: true
+  xy: 457, 259
+  size: 76, 25
+  orig: 76, 25
+  offset: 0, 0
+  index: -1
+attention_swing6
+  rotate: true
+  xy: 430, 259
+  size: 76, 25
+  orig: 76, 25
+  offset: 0, 0
+  index: -1
+blur_idle
+  rotate: false
+  xy: 173, 344
+  size: 100, 169
+  orig: 100, 169
+  offset: 0, 0
+  index: -1
+dot_b_idle
+  rotate: false
+  xy: 323, 388
+  size: 21, 21
+  orig: 21, 21
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+leaf_01
+  rotate: true
+  xy: 275, 344
+  size: 73, 46
+  orig: 73, 46
+  offset: 0, 0
+  index: -1
+leaf_02
+  rotate: false
+  xy: 344, 187
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+leaf_03
+  rotate: false
+  xy: 344, 273
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+leaf_04
+  rotate: false
+  xy: 275, 419
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+leaf_05
+  rotate: true
+  xy: 430, 187
+  size: 70, 57
+  orig: 70, 57
+  offset: 0, 0
+  index: -1
+light
+  rotate: false
+  xy: 361, 359
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1

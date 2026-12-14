@@ -1,0 +1,48 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "flan_idle_touch",
+      "z": "20",
+      "delay": "0",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "flan_idle",
+      "z": "20",
+      "delay": "200",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "flan_idle_back",
+      "z": "-20",
+      "delay": "200",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "flan_idle_intro",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "flan_idle_intro_b",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "flan_idle_rotate_front",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "flan_idle_rotate_back",
+      "z": "-20",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

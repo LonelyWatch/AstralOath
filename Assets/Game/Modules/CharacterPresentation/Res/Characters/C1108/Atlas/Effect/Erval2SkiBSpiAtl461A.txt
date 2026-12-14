@@ -1,0 +1,146 @@
+
+ervalen_2skill_b_spine.sct
+size: 254,533
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1skill2_obk1
+  rotate: false
+  xy: 2, 2
+  size: 210, 78
+  orig: 210, 78
+  offset: 0, 0
+  index: -1
+1skill2_obk2
+  rotate: false
+  xy: 2, 82
+  size: 197, 78
+  orig: 197, 78
+  offset: 0, 0
+  index: -1
+1skill2_obk3
+  rotate: true
+  xy: 173, 356
+  size: 123, 72
+  orig: 123, 72
+  offset: 0, 0
+  index: -1
+1skill_obk1
+  rotate: false
+  xy: 2, 480
+  size: 166, 49
+  orig: 166, 49
+  offset: 0, 0
+  index: -1
+1skill_obk2
+  rotate: true
+  xy: 201, 140
+  size: 190, 51
+  orig: 190, 51
+  offset: 0, 0
+  index: -1
+1skill_obk3
+  rotate: false
+  xy: 2, 162
+  size: 183, 43
+  orig: 183, 43
+  offset: 0, 0
+  index: -1
+back_dust_b1
+  rotate: false
+  xy: 187, 162
+  size: 10, 79
+  orig: 10, 79
+  offset: 0, 0
+  index: -1
+back_dust_b2
+  rotate: true
+  xy: 173, 332
+  size: 10, 79
+  orig: 10, 79
+  offset: 0, 0
+  index: -1
+back_dust_b3
+  rotate: true
+  xy: 173, 344
+  size: 10, 79
+  orig: 10, 79
+  offset: 0, 0
+  index: -1
+back_dust_c1
+  rotate: true
+  xy: 170, 515
+  size: 16, 52
+  orig: 16, 52
+  offset: 0, 0
+  index: -1
+back_dust_c2
+  rotate: false
+  xy: 214, 25
+  size: 16, 52
+  orig: 16, 52
+  offset: 0, 0
+  index: -1
+back_dust_c3
+  rotate: false
+  xy: 214, 79
+  size: 16, 52
+  orig: 16, 52
+  offset: 0, 0
+  index: -1
+back_dust_c4
+  rotate: false
+  xy: 232, 86
+  size: 16, 52
+  orig: 16, 52
+  offset: 0, 0
+  index: -1
+back_dust_e1
+  rotate: false
+  xy: 237, 2
+  size: 15, 82
+  orig: 15, 82
+  offset: 0, 0
+  index: -1
+back_dust_e2
+  rotate: false
+  xy: 173, 243
+  size: 15, 82
+  orig: 15, 82
+  offset: 0, 0
+  index: -1
+back_dust_e3
+  rotate: true
+  xy: 170, 481
+  size: 15, 82
+  orig: 15, 82
+  offset: 0, 0
+  index: -1
+back_dust_e4
+  rotate: true
+  xy: 170, 498
+  size: 15, 82
+  orig: 15, 82
+  offset: 0, 0
+  index: -1
+blur_idle
+  rotate: true
+  xy: 2, 378
+  size: 100, 169
+  orig: 100, 169
+  offset: 0, 0
+  index: -1
+dot_b_idle
+  rotate: false
+  xy: 214, 2
+  size: 21, 21
+  orig: 21, 21
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 207
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

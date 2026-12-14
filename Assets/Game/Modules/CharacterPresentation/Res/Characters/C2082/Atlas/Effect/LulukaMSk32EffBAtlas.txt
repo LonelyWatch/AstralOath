@@ -1,0 +1,90 @@
+
+luluka_m_sk3_2eff_b.sct
+size: 486,490
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_lkm_1_1
+  rotate: true
+  xy: 385, 254
+  size: 63, 96
+  orig: 63, 96
+  offset: 0, 0
+  index: -1
+dust_lkm_1_2
+  rotate: false
+  xy: 385, 199
+  size: 98, 53
+  orig: 98, 53
+  offset: 0, 0
+  index: -1
+dust_lkm_1_4
+  rotate: false
+  xy: 167, 353
+  size: 174, 132
+  orig: 174, 132
+  offset: 0, 0
+  index: -1
+dust_lkm_1_5
+  rotate: false
+  xy: 2, 353
+  size: 163, 135
+  orig: 163, 135
+  offset: 0, 0
+  index: -1
+dust_lkm_1_6
+  rotate: false
+  xy: 2, 201
+  size: 163, 139
+  orig: 163, 139
+  offset: 0, 0
+  index: -1
+dust_lkm_1_7
+  rotate: false
+  xy: 392, 96
+  size: 92, 50
+  orig: 92, 50
+  offset: 0, 0
+  index: -1
+dust_lkm_1_8
+  rotate: false
+  xy: 392, 148
+  size: 78, 49
+  orig: 78, 49
+  offset: 0, 0
+  index: -1
+gtr_5
+  rotate: false
+  xy: 201, 2
+  size: 189, 189
+  orig: 189, 189
+  offset: 0, 0
+  index: -1
+gtr_6
+  rotate: false
+  xy: 343, 353
+  size: 103, 103
+  orig: 103, 103
+  offset: 0, 0
+  index: -1
+gtr_7
+  rotate: false
+  xy: 392, 2
+  size: 92, 92
+  orig: 92, 92
+  offset: 0, 0
+  index: -1
+gtr_8
+  rotate: false
+  xy: 2, 2
+  size: 197, 197
+  orig: 197, 197
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 201, 193
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1

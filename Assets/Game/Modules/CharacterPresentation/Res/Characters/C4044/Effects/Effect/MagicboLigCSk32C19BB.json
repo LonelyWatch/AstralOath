@@ -1,0 +1,32 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "magicbook_light_c_skill3_2-1",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "magicbook_light_c_skill3_2-2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "magicbook_light_c_skill3_2_particle",
+      "z": "20",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "magicbook_light_c_skill3_2-3",
+      "z": "10",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "magicbook_light_c_skill3-2_paritcle1",
+      "delay": "1165",
+      "format": "particle"
+    }
+  ]
+}

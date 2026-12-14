@@ -1,0 +1,501 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1108
+  m_EditorClassIdentifier:
+  heroId: c1108
+  label: "艾尔巴伦"
+  skin: default
+  model:
+    source: characterlab/source/model/ervalen.scsp
+    document: {fileID: 4900000, guid: 8fa64b8d6e8459c08c44724e7d9e02a5, type: 3}
+    atlas: {fileID: 4900000, guid: 5c36917813a35115bf6ffc8d904279a6, type: 3}
+    pageNames:
+    - ervalen.sct
+    pages:
+    - {fileID: 2800000, guid: e9169aeefd7f5143ad3e0fd0b41ad4f6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 42b718dbc13d50da9415f0ca73c3203e, type: 3}
+  - {fileID: 4900000, guid: d30513e88b965f28bdb0b26718dc362f, type: 3}
+  - {fileID: 4900000, guid: 8ece1575cf10565aaf4d9cb5d18a0a2a, type: 3}
+  skillAssets:
+  - source: camera/ervalen_1skill_camera.scsp
+    document: {fileID: 4900000, guid: dc0a6c1bec4f5332b91bb1c00cd12ec9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ervalen_2skill_camera.scsp
+    document: {fileID: 4900000, guid: 169d386b1b4a54f1b8eacf24614ce0c0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ervalen_3skill_camera.scsp
+    document: {fileID: 4900000, guid: f67fe450148c54cdb9fa5d7d5d4a787a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ervalen_3skill_final_camera.scsp
+    document: {fileID: 4900000, guid: 3e6e88f17428503cb6ff47455ed4b7d2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1108_3.webp
+    document: {fileID: 4900000, guid: ec9d6741d25e5c1b99dd9af5a8e3e2e6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: a576ae05c4375c1c8c300d6384616eb9, type: 3}
+    - {fileID: 2800000, guid: a534c3256baf54ada55917bd0040d9dc, type: 3}
+    - {fileID: 2800000, guid: 13ff9f83857b58c68d1014d93dfce8bf, type: 3}
+    - {fileID: 2800000, guid: 8418a03faf6a578d89fcf981275f3d4a, type: 3}
+    - {fileID: 2800000, guid: 747d8a9922aa532189f4d133827c9d13, type: 3}
+    - {fileID: 2800000, guid: 8af5ad43a2f95705ac0a9135b75362d3, type: 3}
+    - {fileID: 2800000, guid: b23f71b2680a59079bfe761879e4afdd, type: 3}
+    - {fileID: 2800000, guid: 0fcce8f249a15a02931615e711779f9a, type: 3}
+    - {fileID: 2800000, guid: f14d903fa6a35bb78f1ac8c833486d6f, type: 3}
+    - {fileID: 2800000, guid: 88d94ef0422a544a9b88528d5f2c30b6, type: 3}
+    - {fileID: 2800000, guid: 642401be533258239b665802839c8208, type: 3}
+    - {fileID: 2800000, guid: e1bc3397c0985b3299c15f04c8aad0cd, type: 3}
+    - {fileID: 2800000, guid: 04a1a8327c5b553884efd896a6c14ec1, type: 3}
+    - {fileID: 2800000, guid: 8b96e1bb41fe567fbc78ad141deb701f, type: 3}
+    - {fileID: 2800000, guid: 295e82c9aaa25ffc89a6c38ec0e3248b, type: 3}
+    - {fileID: 2800000, guid: 5497a6ed6a8e56d6985688bf0c9db201, type: 3}
+    - {fileID: 2800000, guid: f88334bf372b5d3588ab9cfaa58b7fd1, type: 3}
+    - {fileID: 2800000, guid: ea90001118ad56f999ae8a953f1af65c, type: 3}
+    - {fileID: 2800000, guid: 054e9248430a58df9d63e6be6a68c9e2, type: 3}
+    - {fileID: 2800000, guid: e6e141c2663c52d78fdfdb17af2d4f50, type: 3}
+    - {fileID: 2800000, guid: 53a660499f2359a19bc916e8a2f6997d, type: 3}
+    - {fileID: 2800000, guid: f2b530dd93d352ceb78447e7b3943ebb, type: 3}
+    - {fileID: 2800000, guid: 1372ef4df6605ac185cc491a5b1b654e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_1skill_spine.scsp
+    document: {fileID: 4900000, guid: fbdb91fca16d54de87089767c414011d, type: 3}
+    atlas: {fileID: 4900000, guid: fa6d1b70881c5f9eb0fc917e98c39b02, type: 3}
+    pageNames:
+    - ervalen_1skill_spine.sct
+    pages:
+    - {fileID: 2800000, guid: a7f9ac2081305d7fb35b18fb0202c688, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_2skill_b_spine.scsp
+    document: {fileID: 4900000, guid: 79df4283304f5d258f6daf6fedb7ad50, type: 3}
+    atlas: {fileID: 4900000, guid: 5b33a6d3fcad5be48117497d82b5d3f1, type: 3}
+    pageNames:
+    - ervalen_2skill_b_spine.sct
+    pages:
+    - {fileID: 2800000, guid: e5d35de975305a7eb6207ab8ab5320ca, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_2skill_f_spine.scsp
+    document: {fileID: 4900000, guid: f2b756aa5e7f598e9a0e64f18b2f72ee, type: 3}
+    atlas: {fileID: 4900000, guid: 954f42da9ae856cdb0f943aad89d9f4c, type: 3}
+    pageNames:
+    - ervalen_2skill_f_spine.sct
+    pages:
+    - {fileID: 2800000, guid: fd330c2a4fd3588288ad3b15a797128d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_2skill_self.scsp
+    document: {fileID: 4900000, guid: e84d615150cd5cf2a2e3d2b76603c153, type: 3}
+    atlas: {fileID: 4900000, guid: 6b507a3c5eef5e6082fefad260b3623e, type: 3}
+    pageNames:
+    - ervalen_2skill_self.sct
+    pages:
+    - {fileID: 2800000, guid: 284fac41b4c85939ad62788dff71ee1a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_1b_spine.scsp
+    document: {fileID: 4900000, guid: 3f04e26bc8f05d369f6e3a6b3a19bfb0, type: 3}
+    atlas: {fileID: 4900000, guid: af957e8efcea59df8bfe80a84bb0dc59, type: 3}
+    pageNames:
+    - ervalen_3skill_1b_spine.sct
+    pages:
+    - {fileID: 2800000, guid: 78b9e87733e65c80a5ed9a076df7ed26, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_1f_spine.scsp
+    document: {fileID: 4900000, guid: 8ae7d2d0ecc95320bb982e0a3e44ae60, type: 3}
+    atlas: {fileID: 4900000, guid: 3ad1d4ad0a0e5a72921a98a4471b3424, type: 3}
+    pageNames:
+    - ervalen_3skill_1f_spine.sct
+    pages:
+    - {fileID: 2800000, guid: bb978e55ea6c5372b3d541d545fdd52b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_2_attach_char.scsp
+    document: {fileID: 4900000, guid: edcded8a09685e4ebb2d994bfe7f9c87, type: 3}
+    atlas: {fileID: 4900000, guid: 38f9e74ce8295452a63d009bb4c210d7, type: 3}
+    pageNames:
+    - ervalen_3skill_2_attach_char.sct
+    pages:
+    - {fileID: 2800000, guid: d44213f323da5ae78432aadc67726722, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_2b_spine.scsp
+    document: {fileID: 4900000, guid: ddac17526d7b54088e3dbf5e205b6415, type: 3}
+    atlas: {fileID: 4900000, guid: aeaba476f4275d7188ac4b00bc3b3129, type: 3}
+    pageNames:
+    - ervalen_3skill_2b_spine.sct
+    pages:
+    - {fileID: 2800000, guid: 91975980e6bb53d1b264bdf59b2a5e90, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_2f_spine.scsp
+    document: {fileID: 4900000, guid: dce6fb584e425bebb2038b577e2780bc, type: 3}
+    atlas: {fileID: 4900000, guid: e148c56acb2b5104b0f741134d646f92, type: 3}
+    pageNames:
+    - ervalen_3skill_2f_spine.sct
+    pages:
+    - {fileID: 2800000, guid: 56bf46d7e2735cd49fe8ec218dc7d250, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_3b_spine.scsp
+    document: {fileID: 4900000, guid: b1c0475e173c593ab45fe950bd268342, type: 3}
+    atlas: {fileID: 4900000, guid: a2449adc1c8052fea021e7b7767e65cc, type: 3}
+    pageNames:
+    - ervalen_3skill_3b_spine.sct
+    pages:
+    - {fileID: 2800000, guid: af8c8795e41658b08d928f890beb5f75, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_3f_spine.scsp
+    document: {fileID: 4900000, guid: bc64149b82b8562baf5784f62b77b0c5, type: 3}
+    atlas: {fileID: 4900000, guid: 8b81c5504a36533799f14d6107bb1209, type: 3}
+    pageNames:
+    - ervalen_3skill_3f_spine.sct
+    pages:
+    - {fileID: 2800000, guid: cfdfe3f973c45c87864a249572426c2e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_3skill_final_spine.scsp
+    document: {fileID: 4900000, guid: a0b1aa1c186a557ca3be7832fa745ba6, type: 3}
+    atlas: {fileID: 4900000, guid: b1a51881338557eca580aeb7b76d2a89, type: 3}
+    pageNames:
+    - ervalen_3skill_final_spine.sct
+    pages:
+    - {fileID: 2800000, guid: 031b7bc09dc05a2cad91cd8e98fefb41, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_b-idle_spine.scsp
+    document: {fileID: 4900000, guid: a0cb057aeb7458e0abe8dabc3c88898c, type: 3}
+    atlas: {fileID: 4900000, guid: 99234a3acb695922b02130f515fca4a2, type: 3}
+    pageNames:
+    - ervalen_b-idle_spine.sct
+    pages:
+    - {fileID: 2800000, guid: 16b6f1030ebc58f2ac56b009f5a334b0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ervalen_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 8677de85b9765121a496550a4c6ca819, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_gr_ash.particle
+    document: {fileID: 4900000, guid: 662634abb6d357cc86f4a279d2e65dd8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_gr_ticl.particle
+    document: {fileID: 4900000, guid: a7a86f22feca568789fd0643bea2bbc0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_01.cfx
+    document: {fileID: 4900000, guid: 2cc87d551c79599896017039fe16da1f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_02.cfx
+    document: {fileID: 4900000, guid: 4fe99b530b0f57dbacb05bee79974e86, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_2_self.cfx
+    document: {fileID: 4900000, guid: 00d7c0d071255c5799021db45883e5a4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_3_1.cfx
+    document: {fileID: 4900000, guid: fedbad0bdc3750e3af051f418a314774, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_3_2.cfx
+    document: {fileID: 4900000, guid: 8697a31c40345375ac16a2ac9edb54ff, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_3_2_salf.cfx
+    document: {fileID: 4900000, guid: 484c0ef825fc5280811b2befc529369a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skill_3_3.cfx
+    document: {fileID: 4900000, guid: 2f600362c9da5fec9d47a0fbf7b7e65f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_skilll_3final.cfx
+    document: {fileID: 4900000, guid: 9cf71fd30b2e5ca5adfd339540e63a95, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ervalen_ticl.particle
+    document: {fileID: 4900000, guid: d1eb10da516f5a5eaaddaef9b103b62c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/ervalen.timeline
+    document: {fileID: 4900000, guid: f9b9902b45d35785bf117e2780529932, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ice_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 8a4df933f6b5dc742a4838488cc2621b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e42112fe9a7aa364b80601c41eac7ec7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/ervalen_skill2_node_target.scsp
+    document: {fileID: 4900000, guid: cbaa77d4673a562bb7240d2cc0f9a1e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/ervalen_skill3_char_node.scsp
+    document: {fileID: 4900000, guid: c0827fce354253d6bd458b54c919572e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/ervalen_skill3_target_node.scsp
+    document: {fileID: 4900000, guid: 5b0a52f308855ced903237b303eb5eaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: e044334b13e058d19eb370c4848bfb72, type: 3}
+  - {fileID: 21300000, guid: d37f925e407d53e6ada18e1933a1d2d2, type: 3}
+  - {fileID: 21300000, guid: 81015f32ca855639b56d7bd6f54295b1, type: 3}
+  - {fileID: 21300000, guid: 210b66cc329658d0aac27078b27c209c, type: 3}
+  - {fileID: 21300000, guid: 8257cccbade75673a377c1c3d90a97ee, type: 3}

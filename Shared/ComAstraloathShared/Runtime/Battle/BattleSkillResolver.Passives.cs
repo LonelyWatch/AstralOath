@@ -79,6 +79,21 @@ namespace AstralOath.Shared.Battle
                             ApplyStatus(actor, actor, ParseStatus(effect.status), effect.turns, effect.value);
                             continue;
                         }
+                        if (phase == "turn_end" && effect.operation == "readiness" &&
+                            effect.recipient == "highest_attack_other_ally")
+                        {
+                            foreach (var ally in Recipients(effect.recipient, actor, Array.Empty<Unit>()))
+                                if (ConditionMet(effect, actor, ally, false))
+                                    ApplyEffect(actor, ally, passive.Row, effect, owner.ModifiersFor(actor, passive), false,
+                                        BattleHitKind.None, null, false);
+                            continue;
+                        }
+                        if (phase == "turn_end" && effect.operation == "cleanse_debuffed_ally_group")
+                        {
+                            if (ConditionMet(effect, actor, actor, false))
+                                CleanseDebuffedAllyGroup(actor, passive, effect);
+                            continue;
+                        }
                         if (phase == "turn_end" && effect.operation == "heal_lowest_by_caster")
                         {
                             HealLowestByCaster(actor, passive, effect);
@@ -263,6 +278,11 @@ namespace AstralOath.Shared.Battle
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != "on_attacked" || !ConditionMet(effect, target, target, false)) continue;
+                        if (effect.operation == "team_heal_after_dark" || effect.operation == "team_defense_after_dark")
+                        {
+                            RespondToDarkAttack(target, attacker, effect);
+                            continue;
+                        }
                         if (effect.operation == "third_cooldown_response")
                         {
                             ReduceThirdAfterAttack(target, effect.value, allTargetAttack);
@@ -505,6 +525,10 @@ namespace AstralOath.Shared.Battle
                 foreach (var passive in EquippedPrograms(ally))
                 foreach (var effect in passive.Effects)
                 {
+                    if (effect.phase == "damage_guard" && effect.operation == "dark_critical_reduction" &&
+                        ally == recipient && hit == BattleHitKind.Critical && attacker != null &&
+                        attacker.Side != recipient.Side && attacker.Source.Element == BattleElement.Dark)
+                        highest = Math.Max(highest, effect.value);
                     if (effect.phase != "damage_guard" || effect.operation != "damage_reduction" ||
                         (effect.recipient == "self" && ally != recipient)) continue;
                     bool eligible = effect.condition == "attacker_not_elite_or_boss"
@@ -522,9 +546,13 @@ namespace AstralOath.Shared.Battle
                 int amount = operation == "damage_bonus" && program.Effects.Any(row => row.operation == "stack_skill_damage")
                     ? caster.Strength(BattleStatusKind.SkillDamageMomentum) : 0;
                 foreach (var effect in program.Effects)
-                    if (effect.operation == operation && ConditionMet(effect, caster, recipient, allTargets, speedBuffed: speedBuffed,
-                        fullResource: fullResource, nonDualBuffed: nonDualBuffed, soulBurn: soulBurn))
-                        amount += effect.value;
+                {
+                    bool speedPenetration = operation == "defense_penetration" && effect.operation == "speed_advantage_penetration";
+                    if ((effect.operation == operation || speedPenetration) &&
+                        ConditionMet(effect, caster, recipient, allTargets, speedBuffed: speedBuffed,
+                            fullResource: fullResource, nonDualBuffed: nonDualBuffed, soulBurn: soulBurn))
+                        amount += speedPenetration ? PenetrationFromSpeedAdvantage(caster, recipient, effect.value) : effect.value;
+                }
                 return amount;
             }
 
@@ -537,7 +565,8 @@ namespace AstralOath.Shared.Battle
                 return effect.condition switch
                 {
                     null or "" or "none" => true,
-                    "recipient_started_alive" => recipient.Source.IsAlive,
+                    "recipient_started_shielded" => castFacts != null && castFacts[recipient.Id].Shielded,
+                "recipient_started_alive" => recipient.Source.IsAlive,
                     "recipient_started_below_half" => castFacts != null && castFacts[recipient.Id].BelowHalf,
                     "recipient_started_debuffed" => castFacts != null && castFacts[recipient.Id].Debuffed,
                     "recipient_started_unbuffed" => castFacts != null && castFacts[recipient.Id].Unbuffed,

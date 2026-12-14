@@ -1,0 +1,34 @@
+
+magicbook_light_c_skill3_boots.sct
+size: 685,764
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+doris_boots_left
+  rotate: true
+  xy: 2, 137
+  size: 262, 681
+  orig: 262, 681
+  offset: 0, 0
+  index: -1
+doris_boots_left_glow
+  rotate: true
+  xy: 2, 2
+  size: 106, 286
+  orig: 106, 286
+  offset: 0, 0
+  index: -1
+doris_boots_right
+  rotate: true
+  xy: 2, 401
+  size: 361, 630
+  orig: 361, 630
+  offset: 0, 0
+  index: -1
+doris_boots_right_glow
+  rotate: true
+  xy: 290, 2
+  size: 133, 265
+  orig: 133, 265
+  offset: 0, 0
+  index: -1

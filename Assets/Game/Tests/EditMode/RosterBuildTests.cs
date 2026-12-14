@@ -20,6 +20,8 @@ namespace AstralOath.Client.Tests
 
         [TestCase("Curse", "stse_bleed", "target")]
         [TestCase("EffectResistanceUp", "stse_defense_up", "top")]
+        [TestCase("HitChanceUp", "stse_accuracy_up", "top")]
+        [TestCase("Torrent", "stse_attackpower_up", "top")]
         public void StatusGainUsesTheConfiguredEffectAndBone(string kind, string source, string bone)
         {
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleActionFeedback, AstralOath.Client.BattleScene", true);
@@ -47,6 +49,19 @@ namespace AstralOath.Client.Tests
                 Assert.That(caster, Does.Not.Contain("- source: " + source));
                 Assert.That(other, Does.Not.Contain("- source: " + source));
             }
+        }
+
+        [Test]
+        public void GlennLoadsTheHitChanceCueAndSharesTheExistingAttackPowerCue()
+        {
+            var index = JObject.Parse(File.ReadAllText(Index));
+            var glenn = index["heroes"].Single(row => (string)row["id"] == "c3103");
+            var pack = File.ReadAllText((string)glenn["path"]);
+            var common = File.ReadAllText((string)index["sharedPath"]);
+            foreach (string source in new[] { "stse_accuracy_up.cfx", "stse_accuracy.scsp" })
+                Assert.That(Regex.Matches(pack, Regex.Escape("- source: effect/" + source)).Count, Is.EqualTo(1), source);
+            Assert.That(common, Does.Contain("- source: effect/stse_attackpower_up.cfx"));
+            Assert.That(pack, Does.Not.Contain("- source: effect/stse_attackpower_up.cfx"));
         }
 
         [TestCase("c5016", 1, "c_yupine_a01_skill_01", "c_yupine_a01_skill_02")]

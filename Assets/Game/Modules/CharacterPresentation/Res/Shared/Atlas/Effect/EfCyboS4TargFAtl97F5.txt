@@ -1,0 +1,27 @@
+
+eff_cyborg_sk4_target_f.sct
+size: 386,475
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cy_mriong_4
+  rotate: false
+  xy: 2, 2
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 304
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 173, 304
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1

@@ -13093,6 +13093,10 @@
       "Source": "status_HitChanceDown"
     },
     {
+      "Name": "StatusHitChanceUp",
+      "Source": "status_HitChanceUp"
+    },
+    {
       "Name": "StatusIcons",
       "Source": "Status Icons"
     },
@@ -13199,6 +13203,10 @@
     {
       "Name": "StatusTemplate",
       "Source": "StatusTemplate"
+    },
+    {
+      "Name": "StatusTorrent",
+      "Source": "status_Torrent"
     },
     {
       "Name": "StatusUnbuffable",

@@ -1,0 +1,48 @@
+
+eff_cyborg_sk4_target_b.sct
+size: 512,587
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cy_mriong_1
+  rotate: false
+  xy: 400, 381
+  size: 101, 101
+  orig: 101, 101
+  offset: 0, 0
+  index: -1
+cy_mriong_2
+  rotate: false
+  xy: 248, 381
+  size: 150, 150
+  orig: 150, 150
+  offset: 0, 0
+  index: -1
+cy_mriong_3
+  rotate: false
+  xy: 2, 341
+  size: 244, 244
+  orig: 244, 244
+  offset: 0, 0
+  index: -1
+cy_mriong_5
+  rotate: false
+  xy: 2, 2
+  size: 337, 337
+  orig: 337, 337
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 341, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_pillar_2
+  rotate: false
+  xy: 341, 173
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1

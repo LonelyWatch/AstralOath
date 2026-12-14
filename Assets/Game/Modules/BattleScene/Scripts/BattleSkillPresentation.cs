@@ -1207,6 +1207,11 @@ namespace AstralOath.Client.BattleScene
         // moon rig at y=438.78. Both offsets are in the same source pixels.
         private static readonly Vector2 MoonShotOrigin = new Vector2(0f, -435.36f);
 
+        // The sprout, boots and tree share one screen-space stage with Doris's flight rig.
+        private const float DorisStageScale = 720f / 1080f;
+        // At 960 x 540, the sprout meets the ground around y=414 from the top.
+        private static readonly Vector2 DorisStageOrigin = new Vector2(0f, -288f);
+
         private void Effect(JObject node, BattlePreviewActor primary, BattlePreviewActor[] targets)
         {
             string source = (string)node["source"];
@@ -1215,6 +1220,14 @@ namespace AstralOath.Client.BattleScene
             string anchorName = (string)node["locationParam"];
             var offset = new Vector2(Number(node, "x"), Number(node, "y"));
             bool disableAutoFlipX = (bool?)node["disableAutoFlipX"] == true;
+            if (!location.HasValue && string.IsNullOrEmpty(anchorName) &&
+                source is "magicbook_light_c_skill3_1.cfx" or "magicbook_light_c_skill3_2.cfx")
+            {
+                CfxLayered(source, primary, targets, null, Number(node, "scale", 1f) * DorisStageScale,
+                    DorisStageOrigin + offset * DorisStageScale, false,
+                    disableAutoFlipX: disableAutoFlipX, layerContext: node);
+                return;
+            }
             if (!location.HasValue && string.IsNullOrEmpty(anchorName) && source == "haste_m_sk3_bg_b.cfx")
             {
                 // The backdrop uses the 720-unit shot against a 1080-unit battle frame.

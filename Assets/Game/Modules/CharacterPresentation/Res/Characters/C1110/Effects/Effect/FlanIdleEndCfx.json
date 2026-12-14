@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "flan_idle_end",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "flan_idle_end_b",
+      "z": "-20",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "flan_skill_03_target_pil",
+      "z": "25",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill_03_target_up",
+      "z": "20",
+      "scale": "1,0.25",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill_03_target_down",
+      "z": "-20",
+      "scale": "1,0.25",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill03_target_p",
+      "z": "5",
+      "delay": "1165",
+      "format": "particle"
+    }
+  ]
+}

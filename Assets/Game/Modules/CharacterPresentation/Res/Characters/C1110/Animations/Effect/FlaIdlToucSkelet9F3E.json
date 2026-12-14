@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/flan_idle_touch.scsp/json",
+  "atlasAddress": "characterlab/source/effect/flan_idle_touch.atlas",
+  "pages": [
+    {
+      "name": "flan_idle_touch.sct",
+      "address": "characterlab/source/effect/flan_idle_touch.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

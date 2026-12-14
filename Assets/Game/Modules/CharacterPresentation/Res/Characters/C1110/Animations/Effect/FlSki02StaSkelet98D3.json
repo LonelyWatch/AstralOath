@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/flan_skill_02_staff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/flan_skill_02_staff.atlas",
+  "pages": [
+    {
+      "name": "flan_skill_02_staff.sct",
+      "address": "characterlab/source/effect/flan_skill_02_staff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

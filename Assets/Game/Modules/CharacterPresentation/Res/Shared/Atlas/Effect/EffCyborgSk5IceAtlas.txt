@@ -1,0 +1,76 @@
+
+eff_cyborg_sk5_ice.sct
+size: 432,470
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cyborg_cube_water_1
+  rotate: false
+  xy: 2, 363
+  size: 61, 61
+  orig: 61, 61
+  offset: 0, 0
+  index: -1
+cyborg_cube_water_2
+  rotate: false
+  xy: 65, 363
+  size: 61, 61
+  orig: 61, 61
+  offset: 0, 0
+  index: -1
+cyborg_cube_water_3
+  rotate: false
+  xy: 128, 363
+  size: 61, 61
+  orig: 61, 61
+  offset: 0, 0
+  index: -1
+cyborg_cube_water_inner
+  rotate: true
+  xy: 191, 363
+  size: 35, 36
+  orig: 35, 36
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 246, 187
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_cross_1
+  rotate: false
+  xy: 2, 2
+  size: 242, 239
+  orig: 242, 239
+  offset: 0, 0
+  index: -1
+glow_edge
+  rotate: false
+  xy: 246, 2
+  size: 183, 183
+  orig: 183, 183
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 439
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+spot_light
+  rotate: false
+  xy: 235, 358
+  size: 195, 79
+  orig: 195, 79
+  offset: 0, 0
+  index: -1
+spot_light_br
+  rotate: false
+  xy: 2, 243
+  size: 231, 118
+  orig: 231, 118
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,647 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2082
+  m_EditorClassIdentifier:
+  heroId: c2082
+  label: "最强模特璐璐卡"
+  skin: default
+  model:
+    source: characterlab/source/model/luluka_m.scsp
+    document: {fileID: 4900000, guid: 3df13e4a34775b3484885ad77390ea6d, type: 3}
+    atlas: {fileID: 4900000, guid: c6b388a523bb5374b1f9359537459153, type: 3}
+    pageNames:
+    - luluka_m.sct
+    pages:
+    - {fileID: 2800000, guid: ddc4f007546e5e93a95bec7b7b98e471, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 968286b8d9cc5444a72dcdf42a7311e1, type: 3}
+  - {fileID: 4900000, guid: 3a5550fdf4e1506f9922e81d9639a6e7, type: 3}
+  - {fileID: 4900000, guid: d1c5014487f25ffcbd52725f8efbb58c, type: 3}
+  skillAssets:
+  - source: camera/luluka_m_sk3_1eff_cm.scsp
+    document: {fileID: 4900000, guid: b6f670a0af1f5100900836191cbd6189, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/luluka_m_sk3_2eff_cm.scsp
+    document: {fileID: 4900000, guid: 4ee7f027bd0150b78861cb2342148863, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/luluka_m_sk3_3eff_cm.scsp
+    document: {fileID: 4900000, guid: b922185838635ee4b907fdf9152e33d0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/luluka_m_sk3eff_final_cm.scsp
+    document: {fileID: 4900000, guid: 1a35fecb5dd15e3f81b392709d957242, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/luluka_skill1_camera.scsp
+    document: {fileID: 4900000, guid: e3c18c2fbc3d19541806cc3c8b4156aa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2082_3.webp
+    document: {fileID: 4900000, guid: 7b49c196a582508599b96bc42697be9d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 6c7c99d7823955fe88a35f7b88fca899, type: 3}
+    - {fileID: 2800000, guid: ed4b75f71a1f5262945043f02164eeca, type: 3}
+    - {fileID: 2800000, guid: 42356ce5b24b5d3cbe9fab0fa0cbb6c3, type: 3}
+    - {fileID: 2800000, guid: e56a70fb2c9c59319a3e4dc9123e6f61, type: 3}
+    - {fileID: 2800000, guid: 14f174b598cb547cbba2e61ac7697382, type: 3}
+    - {fileID: 2800000, guid: aeb7f70d9fa25287b084a016c8f998b2, type: 3}
+    - {fileID: 2800000, guid: 593ad041560c5f8982edbd6a4664c57e, type: 3}
+    - {fileID: 2800000, guid: 4ac696d5a93457e4af22ff7e770b69e3, type: 3}
+    - {fileID: 2800000, guid: c53d2b5144d058768cd7cd6a35e970e4, type: 3}
+    - {fileID: 2800000, guid: 9417e79a56c55ce9be3e955e93f4d369, type: 3}
+    - {fileID: 2800000, guid: 70733c1c11f75f2f9e69c692b45ea220, type: 3}
+    - {fileID: 2800000, guid: 1a077d48bb235f9eb126f6f9eb7d3338, type: 3}
+    - {fileID: 2800000, guid: 52e82070fcac574e82ddfc2110d61397, type: 3}
+    - {fileID: 2800000, guid: b8763f3c19355aeb8f49de5aa537ce22, type: 3}
+    - {fileID: 2800000, guid: 618c39b42f515961b3a21761de6c0a2c, type: 3}
+    - {fileID: 2800000, guid: b6df63eb5eae56bf88d6e5f2fbd29322, type: 3}
+    - {fileID: 2800000, guid: 8819c854a8805231bb7cada42ab36c6b, type: 3}
+    - {fileID: 2800000, guid: e440577a9fe45184be148d90d9bf0bce, type: 3}
+    - {fileID: 2800000, guid: 07564acd2d185999b9a063898b59126d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_b_idle.scsp
+    document: {fileID: 4900000, guid: 3565541934620c546b20af741f17492c, type: 3}
+    atlas: {fileID: 4900000, guid: dc4769ccac4bd8b4eb9a58e94b6b8163, type: 3}
+    pageNames:
+    - luluka_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: be3df110cb6d5fb44baca19ba4297662, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_b_idle_par.particle
+    document: {fileID: 4900000, guid: 8bf9d925fbdb5bf48811dfe4351aa350, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: d828165ca832dc748a1052a7eb49b771, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_b_idle_ready_boom.particle
+    document: {fileID: 4900000, guid: e99605d5898ff094aa0408727f7e6f4c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_b_idle_ready_par.particle
+    document: {fileID: 4900000, guid: eb0be7db37da64744a67613b0c34550c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_b_idle_roof.scsp
+    document: {fileID: 4900000, guid: 8b78c75cf00ed70459ec78bcba14d8b9, type: 3}
+    atlas: {fileID: 4900000, guid: eb07e87095a83d64691f87146c0db2df, type: 3}
+    pageNames:
+    - luluka_b_idle_roof.sct
+    pages:
+    - {fileID: 2800000, guid: ad62174371fd3cd40ae97823faeb1556, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: ed7efd91c0965a79a24b278ff3470633, type: 3}
+    atlas: {fileID: 4900000, guid: b878dc6fbb6c51a782419792a589e749, type: 3}
+    pageNames:
+    - luluka_m_sk3_1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: fb7f5d361056580daf5c47d31e1a62e2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 234e608f71f357658a4bf84e914bf9c7, type: 3}
+    atlas: {fileID: 4900000, guid: 15e47eeeb6625fbc93c998b1044fbcdc, type: 3}
+    pageNames:
+    - luluka_m_sk3_1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 2d5be85a717d5c28afda8200d34f8be8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 4e8f61c1b02f5125ad76877a546e5f15, type: 3}
+    atlas: {fileID: 4900000, guid: dfb594c1c66c5da397899585504ecdb8, type: 3}
+    pageNames:
+    - luluka_m_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 0aa697944fe055419ca70081a1b0a0f3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: 6847978b320d5372b1bb42e4abe48721, type: 3}
+    atlas: {fileID: 4900000, guid: badf23838f86511daa2a4375aad8ab4d, type: 3}
+    pageNames:
+    - luluka_m_sk3_2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 5b1196c24a5b5cde819300ad14c90271, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_3eff_b.scsp
+    document: {fileID: 4900000, guid: 9778e4544daf55d7be463ae1d4063af5, type: 3}
+    atlas: {fileID: 4900000, guid: c29a7c4f355254ae907da417f0483f23, type: 3}
+    pageNames:
+    - luluka_m_sk3_3eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 227815cc1baa5dd690bdf29baf3a2a2a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_3eff_b2.scsp
+    document: {fileID: 4900000, guid: 5abab9b4ff575dfdaba5f568b5e7d5ab, type: 3}
+    atlas: {fileID: 4900000, guid: b0c00f11e4a15ef58489eed42771f3ee, type: 3}
+    pageNames:
+    - luluka_m_sk3_3eff_b2.sct
+    pages:
+    - {fileID: 2800000, guid: 383a981fe4a05a298a0a312f21cceb1e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_3eff_b3.scsp
+    document: {fileID: 4900000, guid: 44f17d5caa4b5ee3826598323cd6b2d0, type: 3}
+    atlas: {fileID: 4900000, guid: 10c0ecc4af99536496a5e02adfdac332, type: 3}
+    pageNames:
+    - luluka_m_sk3_3eff_b3.sct
+    pages:
+    - {fileID: 2800000, guid: cf5d9c26078e54d2a3e5e18c0374e2e0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_3eff_f.scsp
+    document: {fileID: 4900000, guid: b6f542fcc19c51a9b51eabe3f6ed6ff4, type: 3}
+    atlas: {fileID: 4900000, guid: 3f7d0b90bb0c5520bc97a6592de8b9b0, type: 3}
+    pageNames:
+    - luluka_m_sk3_3eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: b4db47dc5825569e9c754000c991fcd9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3_3eff_f2.scsp
+    document: {fileID: 4900000, guid: 2d55dd470ab4592c8659e7f4289f1bea, type: 3}
+    atlas: {fileID: 4900000, guid: b6c89829805358e9b6fadf6459a99cb8, type: 3}
+    pageNames:
+    - luluka_m_sk3_3eff_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 4ab3828987d85c279ee2599bb76a0c0c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_sk3eff_final.scsp
+    document: {fileID: 4900000, guid: afc2e5e6da105c7daf9b8751ad913532, type: 3}
+    atlas: {fileID: 4900000, guid: ca1212da4be25faf92de69ae9abcff82, type: 3}
+    pageNames:
+    - luluka_m_sk3eff_final.sct
+    pages:
+    - {fileID: 2800000, guid: b6c1bb7afdae55a4af0954ed86e7fc83, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_m_skill_03_01.cfx
+    document: {fileID: 4900000, guid: 2fc639dd6b9753079069ca30ec718e17, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_m_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 15cb813cf86a53ba9f79b942302b483f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_m_skill_03_03.cfx
+    document: {fileID: 4900000, guid: 070d0506391255f6b5229fe1a15d5db6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_m_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 8dc5fdf86f44547c8fafa825647c0d7f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_m_skill_03_final_pati01.particle
+    document: {fileID: 4900000, guid: a567bf590b6d53518e2a7b3d0f83e87c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_run.cfx
+    document: {fileID: 4900000, guid: fa6299fb091f9944fac79410deca3314, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_run.particle
+    document: {fileID: 4900000, guid: 86ad025d17d3ee04498f0acea9f660ec, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill1_self.cfx
+    document: {fileID: 4900000, guid: 71f23a0af5e64904bb5b765d2d3613e9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill1_self.scsp
+    document: {fileID: 4900000, guid: cff810565c027c043a8d00c2e89ea152, type: 3}
+    atlas: {fileID: 4900000, guid: dc2f1351335316b40a41affc6423f7a7, type: 3}
+    pageNames:
+    - luluka_skill1_self.sct
+    pages:
+    - {fileID: 2800000, guid: bd9d2f3ece1a9944788b91d0d26403d2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_skill1_self_boom.particle
+    document: {fileID: 4900000, guid: a0b6f36783149f6448a8c4eefd7e0e37, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill1_self_obake.particle
+    document: {fileID: 4900000, guid: fb4451a84f3a09842bd0ef2260a7dfb5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill1_target_back.scsp
+    document: {fileID: 4900000, guid: 1889087efbc7ba7408ff35b8e1eca789, type: 3}
+    atlas: {fileID: 4900000, guid: 2cb3d8cecb2a28c4e83004f9c9aa2932, type: 3}
+    pageNames:
+    - luluka_skill1_target_back.sct
+    pages:
+    - {fileID: 2800000, guid: a39b77e3d205bb545b614dfc0e4bb8fe, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_skill1_target_bot.particle
+    document: {fileID: 4900000, guid: 0d4c06a6ccdb47d4ba3a9f981facba14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill1_target_front.scsp
+    document: {fileID: 4900000, guid: 1d1b68da896551e41bf77b87e4fb22fb, type: 3}
+    atlas: {fileID: 4900000, guid: 2332412f611320a4aa3ad35f25b6d6a4, type: 3}
+    pageNames:
+    - luluka_skill1_target_front.sct
+    pages:
+    - {fileID: 2800000, guid: e070db81092a0aa4995ead1ab9c8655f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_skill2.cfx
+    document: {fileID: 4900000, guid: ceff12fd2b9478644b3561bdb6ae617d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_back.scsp
+    document: {fileID: 4900000, guid: 046658bd28a2416448c1c5319f1d631a, type: 3}
+    atlas: {fileID: 4900000, guid: 58674d2f66d11694d8837de7a2eda861, type: 3}
+    pageNames:
+    - luluka_skill2_back.sct
+    pages:
+    - {fileID: 2800000, guid: 31a5fc684d76e5640bd5a511a5473627, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_skill2_bg.cfx
+    document: {fileID: 4900000, guid: 9069ec5c2dd92324c92a6e479274b6a5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_boom.particle
+    document: {fileID: 4900000, guid: d647a4e129eb04c4ea6c975380487c69, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_boom2.particle
+    document: {fileID: 4900000, guid: 1906bdfbc88dae84f9f0928299eb97d1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_boom_bg.particle
+    document: {fileID: 4900000, guid: 98d354939fdc3ae4ab9b3f5ab70c0ab8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_boomobake_part1.particle
+    document: {fileID: 4900000, guid: 9223e8d12fc927648b200691a595c807, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_front.scsp
+    document: {fileID: 4900000, guid: b7bab65a4d962554895bc6b5d105bc32, type: 3}
+    atlas: {fileID: 4900000, guid: 5888546767077f84ea7f01f06cb17d11, type: 3}
+    pageNames:
+    - luluka_skill2_front.sct
+    pages:
+    - {fileID: 2800000, guid: eed59b88706c40849a8b9a83ba628fcf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/luluka_skill2_logo_par.particle
+    document: {fileID: 4900000, guid: 3ff7cbcd71c97a24e8fdb3c0ae2bd336, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_obake_part1.particle
+    document: {fileID: 4900000, guid: 3bc36f07399220c489be6916396467cd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_obake_part2.particle
+    document: {fileID: 4900000, guid: 6e86836d0cc21e14e88b66e2738fdaad, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_obake_part3.particle
+    document: {fileID: 4900000, guid: 9f19ed99077e3564cb1ddd6ca0d25c4d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/luluka_skill2_self.scsp
+    document: {fileID: 4900000, guid: ee868e39058532941b5bf8dae3258812, type: 3}
+    atlas: {fileID: 4900000, guid: 0754ba6e86cf0db489df7537b0e5d7c8, type: 3}
+    pageNames:
+    - luluka_skill2_self.sct
+    pages:
+    - {fileID: 2800000, guid: f8d18228316d7344395f735af17e6b19, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/luluka_m.timeline
+    document: {fileID: 4900000, guid: b3d873b3b4ec51268a0854800c7181e1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/petal_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: a26e479eefe745f4fbdffc4e6b830524, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/petal_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 3c2f45cf19401ed4e9dec3e3de13cf77, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/luluka_m_3_1eff_node_self.scsp
+    document: {fileID: 4900000, guid: f4166be00d7c50c8bc214ca85acdf9a5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/luluka_m_3_2eff_node_target.scsp
+    document: {fileID: 4900000, guid: 831c6dc8289e5764b6c760da3534891a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/luluka_m_3_3eff_node_self.scsp
+    document: {fileID: 4900000, guid: 6f14d313691e5116b1e549d9eb535510, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/luluka_m_3_3eff_node_target.scsp
+    document: {fileID: 4900000, guid: fa775ff5dd48558cabc1e92e28689288, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: c2ab5bda1e0e504598dac65c7f6bc3db, type: 3}
+  - {fileID: 21300000, guid: 4d3d227315f151fe91dfaaa0e6868066, type: 3}
+  - {fileID: 21300000, guid: 1cbc761911b7594eab36351674e42596, type: 3}
+  - {fileID: 21300000, guid: 023c9c201cf456b9904047d536a5d1cf, type: 3}
+  - {fileID: 21300000, guid: a7eff6f46a065aa89ab93a6fd11b73a5, type: 3}

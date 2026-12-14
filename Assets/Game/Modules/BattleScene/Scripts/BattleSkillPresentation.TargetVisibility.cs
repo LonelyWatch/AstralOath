@@ -39,6 +39,12 @@ namespace AstralOath.Client.BattleScene
             (float At, JObject Node, float Duration, JObject[] Modulators)[] cues)
         {
             string id = (string)node["id"];
+            // Doris has two explicitly stopped caster fades, one per side of the portrait.
+            if (node["blend_target"] == null && node["category"] == null && id is "self" or "self_final" &&
+                Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f &&
+                cues.Any(c => Kind(c.Node) == "CUTIN" && (string)c.Node["args"] == "sk_c4044_3"))
+                return cues.Any(stop => stop.At >= at && Kind(stop.Node) == "STOP" &&
+                    (string)stop.Node["targetId"] == id && Number(stop.Node, "time") == 0f);
             bool explicitSelf = (string)node["category"] == "self";
             if (node["blend_target"] != null || (node["category"] != null && !explicitSelf) || node["color"] != null ||
                 string.IsNullOrEmpty(id) || Number(node, "alpha_channel", 1f) != 0f ||

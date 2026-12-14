@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ervalen_3skill_2f_spine",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ervalen_3skill_2b_spine",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ervalen_ticl",
+      "x": "220",
+      "y": "300",
+      "delay": "800",
+      "format": "particle"
+    }
+  ]
+}

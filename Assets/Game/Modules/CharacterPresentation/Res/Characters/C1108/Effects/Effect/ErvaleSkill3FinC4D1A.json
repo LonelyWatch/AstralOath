@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ervalen_3skill_final_spine",
+      "y": "442",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ervalen_gr_ash",
+      "z": "0",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

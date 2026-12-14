@@ -1,0 +1,244 @@
+
+magicbook_light_c_skill3_1.sct
+size: 1822,509
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bottom
+  rotate: false
+  xy: 2, 470
+  size: 242, 30
+  orig: 242, 30
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1598, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 1450, 415
+  size: 81, 81
+  orig: 81, 81
+  offset: 0, 0
+  index: -1
+highlight_1
+  rotate: true
+  xy: 1535, 357
+  size: 44, 134
+  orig: 44, 134
+  offset: 0, 0
+  index: -1
+leaf_01
+  rotate: false
+  xy: 990, 422
+  size: 57, 68
+  orig: 57, 68
+  offset: 0, 0
+  index: -1
+leaf_02
+  rotate: true
+  xy: 1671, 357
+  size: 90, 43
+  orig: 90, 43
+  offset: 0, 0
+  index: -1
+leaf_02-g
+  rotate: true
+  xy: 1716, 357
+  size: 90, 43
+  orig: 90, 43
+  offset: 0, 0
+  index: -1
+leaf_02-g2
+  rotate: true
+  xy: 1737, 240
+  size: 55, 31
+  orig: 55, 31
+  offset: 0, 0
+  index: -1
+leaf_03
+  rotate: false
+  xy: 933, 446
+  size: 55, 61
+  orig: 55, 61
+  offset: 0, 0
+  index: -1
+leaf_05
+  rotate: false
+  xy: 1717, 298
+  size: 51, 53
+  orig: 51, 53
+  offset: 0, 0
+  index: -1
+leaf_06
+  rotate: true
+  xy: 1628, 403
+  size: 88, 41
+  orig: 88, 41
+  offset: 0, 0
+  index: -1
+leaf_07
+  rotate: false
+  xy: 1671, 449
+  size: 71, 53
+  orig: 71, 53
+  offset: 0, 0
+  index: -1
+leaf_08
+  rotate: false
+  xy: 246, 470
+  size: 73, 30
+  orig: 73, 30
+  offset: 0, 0
+  index: -1
+leaf_10
+  rotate: false
+  xy: 1744, 462
+  size: 71, 36
+  orig: 71, 36
+  offset: 0, 0
+  index: -1
+leaf_40
+  rotate: true
+  xy: 1560, 298
+  size: 57, 155
+  orig: 57, 155
+  offset: 0, 0
+  index: -1
+leaf_42-1
+  rotate: true
+  xy: 1259, 153
+  size: 93, 308
+  orig: 93, 308
+  offset: 0, 0
+  index: -1
+leaf_42-2
+  rotate: true
+  xy: 1243, 430
+  size: 65, 202
+  orig: 65, 202
+  offset: 0, 0
+  index: -1
+leaf_42-2-2
+  rotate: true
+  xy: 1569, 173
+  size: 65, 202
+  orig: 65, 202
+  offset: 0, 0
+  index: -1
+leaf_44-1
+  rotate: false
+  xy: 970, 2
+  size: 100, 418
+  orig: 100, 418
+  offset: 0, 0
+  index: -1
+leaf_44-2
+  rotate: true
+  xy: 1569, 240
+  size: 56, 166
+  orig: 56, 166
+  offset: 0, 0
+  index: -1
+leaf_46-1
+  rotate: false
+  xy: 703, 2
+  size: 265, 442
+  orig: 265, 442
+  offset: 0, 0
+  index: -1
+leaf_46-2
+  rotate: true
+  xy: 1259, 2
+  size: 149, 337
+  orig: 149, 337
+  offset: 0, 0
+  index: -1
+leaf_46-3
+  rotate: false
+  xy: 1072, 2
+  size: 185, 325
+  orig: 185, 325
+  offset: 0, 0
+  index: -1
+leaf_46-4
+  rotate: true
+  xy: 1259, 248
+  size: 80, 299
+  orig: 80, 299
+  offset: 0, 0
+  index: -1
+leaf_46-5
+  rotate: true
+  xy: 1243, 330
+  size: 98, 205
+  orig: 98, 205
+  offset: 0, 0
+  index: -1
+leaf_48
+  rotate: false
+  xy: 357, 2
+  size: 344, 461
+  orig: 344, 461
+  offset: 0, 0
+  index: -1
+leaf_50
+  rotate: false
+  xy: 2, 2
+  size: 353, 466
+  orig: 353, 466
+  offset: 0, 0
+  index: -1
+paticle1
+  rotate: false
+  xy: 1450, 330
+  size: 83, 83
+  orig: 83, 83
+  offset: 0, 0
+  index: -1
+paticle2
+  rotate: true
+  xy: 1535, 403
+  size: 75, 91
+  orig: 75, 91
+  offset: 0, 0
+  index: -1
+stem_1
+  rotate: true
+  xy: 703, 446
+  size: 47, 228
+  orig: 47, 228
+  offset: 0, 0
+  index: -1
+stem_1-2
+  rotate: false
+  xy: 1773, 2
+  size: 47, 228
+  orig: 47, 228
+  offset: 0, 0
+  index: -1
+stem_1-g
+  rotate: false
+  xy: 1773, 232
+  size: 47, 228
+  orig: 47, 228
+  offset: 0, 0
+  index: -1
+stem_2
+  rotate: true
+  xy: 321, 470
+  size: 33, 40
+  orig: 33, 40
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 1072, 329
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

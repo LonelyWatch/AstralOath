@@ -1,0 +1,41 @@
+
+flan_skill_01_bottom1.sct
+size: 230,408
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sand_03
+  rotate: true
+  xy: 2, 294
+  size: 109, 118
+  orig: 109, 118
+  offset: 0, 0
+  index: -1
+sand_07
+  rotate: false
+  xy: 124, 173
+  size: 104, 122
+  orig: 104, 122
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 173
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: true
+  xy: 122, 297
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1

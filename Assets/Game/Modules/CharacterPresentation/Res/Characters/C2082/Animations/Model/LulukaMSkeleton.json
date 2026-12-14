@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/luluka_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/luluka_m.atlas",
+  "pages": [
+    {
+      "name": "luluka_m.sct",
+      "address": "characterlab/source/model/luluka_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

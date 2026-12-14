@@ -97,12 +97,14 @@ STATUSES = (
     ("EffectResistanceUp", "Buff", "stic_res_inc"),
     ("Lifesteal", "Buff", "stic_suck"),
     ("BloodAura", "Buff", "stic_bloodaura_keep"),
+    ("HitChanceUp", "Buff", "stic_increase_hit"),
+    ("Torrent", "Buff", "stic_torrent_keep"),
 )
 
 
-# cs1315 is visible with cs_turn=0; its permanent marker has no HUD numeral.
+# cs1310 (Torrent) and cs1315 are visible with cs_turn=0 and have no HUD numeral.
 # Lifetime and targeting remain authoritative Shared rules.
-HIDE_TURNS = frozenset(("Phantom", "WarGod"))
+HIDE_TURNS = frozenset(("Phantom", "WarGod", "Torrent"))
 
 
 def guid(path):

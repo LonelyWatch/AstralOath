@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "flan_skill_02_staff",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "flan_skill_02_self_up",
+      "z": "20",
+      "scale": "1,0.25",
+      "delay": "0",
+      "format": "spine"
+    },
+    {
+      "source": "flan_skill_02_self_down",
+      "z": "-20",
+      "scale": "1,0.25",
+      "delay": "0",
+      "format": "spine"
+    }
+  ]
+}

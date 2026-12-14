@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "eff_cyborg_sk5_ice",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "eff_cyborg_sk5_whiteout",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "eff_cyborg_sk5_exp",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

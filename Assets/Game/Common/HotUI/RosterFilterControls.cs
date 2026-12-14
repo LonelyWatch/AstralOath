@@ -305,7 +305,13 @@ namespace AstralOath.Client.Common
 
         private bool Accept(string group, string value) => !selections.TryGetValue(group, out var set) || set.Count == 0 || set.Contains(value);
         private bool AcceptEffect(string group, string[] values) => !selections.TryGetValue(group, out var set) || set.Count == 0 ||
-            (values != null && set.Overlaps(values));
+            MatchesSelectedEffect(set, values);
+
+        private static bool MatchesSelectedEffect(HashSet<string> selected, string[] values) =>
+            values != null && (selected.Overlaps(values) ||
+                // A computed shield grants Barrier. A counter buff enables counters, but a passive counter grants no buff.
+                (selected.Contains("status_Barrier") && Array.IndexOf(values, "effect_barrier") >= 0) ||
+                (selected.Contains("effect_counter") && Array.IndexOf(values, "status_Counter") >= 0));
 
         private HashSet<string> GetSelection(string group)
         {

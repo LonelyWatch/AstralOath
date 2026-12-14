@@ -1,0 +1,104 @@
+
+magicbook_light_c_skill3_2-3.sct
+size: 990,969
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_1
+  rotate: false
+  xy: 2, 828
+  size: 325, 139
+  orig: 325, 139
+  offset: 0, 0
+  index: -1
+circle_2
+  rotate: false
+  xy: 329, 828
+  size: 325, 139
+  orig: 325, 139
+  offset: 0, 0
+  index: -1
+circle_3
+  rotate: true
+  xy: 656, 368
+  size: 325, 139
+  orig: 325, 139
+  offset: 0, 0
+  index: -1
+circle_4
+  rotate: false
+  xy: 656, 809
+  size: 325, 139
+  orig: 325, 139
+  offset: 0, 0
+  index: -1
+end_bg/cloud
+  rotate: true
+  xy: 868, 2
+  size: 367, 120
+  orig: 367, 120
+  offset: 0, 0
+  index: -1
+end_bg/tree_detail_light
+  rotate: true
+  xy: 797, 542
+  size: 107, 104
+  orig: 107, 104
+  offset: 0, 0
+  index: -1
+end_bg/tree_detail_original
+  rotate: true
+  xy: 823, 651
+  size: 107, 104
+  orig: 107, 104
+  offset: 0, 0
+  index: -1
+end_bg/tree_leaf_light
+  rotate: true
+  xy: 2, 368
+  size: 458, 274
+  orig: 458, 274
+  offset: 0, 0
+  index: -1
+end_bg/tree_leaf_original
+  rotate: true
+  xy: 278, 368
+  size: 458, 274
+  orig: 458, 274
+  offset: 0, 0
+  index: -1
+end_bg/tree_strut_light
+  rotate: false
+  xy: 435, 2
+  size: 431, 364
+  orig: 431, 364
+  offset: 0, 0
+  index: -1
+end_bg/tree_strut_original
+  rotate: false
+  xy: 2, 2
+  size: 431, 364
+  orig: 431, 364
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 797, 371
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_long
+  rotate: true
+  xy: 554, 695
+  size: 112, 267
+  orig: 112, 267
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: true
+  xy: 554, 368
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1

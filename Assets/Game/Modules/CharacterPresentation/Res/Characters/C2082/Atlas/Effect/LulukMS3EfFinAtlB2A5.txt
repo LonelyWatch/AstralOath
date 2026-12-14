@@ -1,0 +1,48 @@
+
+luluka_m_sk3eff_final.sct
+size: 454,291
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fa_lmk_6_7
+  rotate: true
+  xy: 395, 2
+  size: 210, 57
+  orig: 210, 57
+  offset: 0, 0
+  index: -1
+fa_lmk_6_8
+  rotate: true
+  xy: 329, 120
+  size: 143, 42
+  orig: 143, 42
+  offset: 0, 0
+  index: -1
+fa_lmk_6_9
+  rotate: false
+  xy: 2, 2
+  size: 391, 116
+  orig: 391, 116
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 120
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rock_lkm_1
+  rotate: true
+  xy: 173, 120
+  size: 87, 132
+  orig: 87, 132
+  offset: 0, 0
+  index: -1
+rock_lkm_2
+  rotate: true
+  xy: 173, 214
+  size: 67, 154
+  orig: 67, 154
+  offset: 0, 0
+  index: -1

@@ -189,3 +189,13 @@
 ,c1101,character.chou.name,ice,warrior,capricorn,warrior_capricorn_5,5,60,6,6,standard,966,7323,657,102,1500,15000,0,0,focus,5,0,0,0,0
 ,c2070,character.krau_m.name,light,knight,pisces,knight_pisces_5,5,60,6,6,standard,839,6405,752,100,1500,15000,0,1800,none,0,0,0,0,0
 ,c1109,character.landy.name,wind,ranger,leo,ranger_leo_5,5,60,6,6,standard,1158,6002,553,112,2300,15000,0,0,fighting_spirit,100,0,0,50,0
+,c3101,character.cyborg_fire.name,fire,ranger,gemini,ranger_gemini_3,3,60,6,6,standard,1005,4693,532,109,1500,15000,1800,0,none,0,0,0,0,0
+,c3102,character.cyborg_ice.name,ice,ranger,virgo,ranger_virgo_3,3,60,6,6,standard,1081,4450,504,118,1500,15000,0,0,none,0,0,0,0,0
+,c3103,character.cyborg_wind.name,wind,ranger,libra,ranger_libra_3,3,60,6,6,standard,920,4855,525,110,2700,16000,0,0,none,0,0,0,0,0
+,c3104,character.cyborg_light.name,light,soul_weaver,pisces,soul_weaver_pisces_3,3,60,6,6,standard,540,4900,729,98,1500,15000,0,1200,none,0,0,0,0,0
+,c3105,character.cyborg_dark.name,dark,soul_weaver,sagittarius,soul_weaver_sagittarius_3,3,60,6,6,standard,812,3925,599,107,1500,15000,1200,1800,none,0,0,0,0,0
+,c1108,character.ervalen.name,wind,thief,scorpio,thief_scorpio_5,5,60,6,6,standard,1228,6266,473,113,2300,15000,0,0,none,0,0,0,0,0
+,c2082,character.luluka_m.name,dark,mage,sagittarius,mage_sagittarius_5,5,60,6,6,standard,1228,4370,662,119,2700,15000,0,0,none,0,0,0,0,0
+,c4044,character.magicbook_light_c.name,light,soul_weaver,cancer,soul_weaver_cancer_3,3,60,6,6,standard,540,5319,705,96,1500,15000,0,0,none,0,0,0,0,0
+,c1110,character.flan.name,ice,ranger,capricorn,ranger_capricorn_5,5,60,6,6,standard,1003,5704,585,115,1500,15000,3000,0,none,0,0,0,0,0
+,c2072,character.secrete_m.name,dark,ranger,libra,ranger_libra_5,5,60,6,6,standard,1079,5502,564,115,2700,16000,0,0,none,0,0,0,0,0

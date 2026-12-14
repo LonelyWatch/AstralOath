@@ -1,0 +1,55 @@
+
+ervalen_3skill_2b_spine.sct
+size: 884,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_2_line_wave3
+  rotate: true
+  xy: 344, 2
+  size: 169, 129
+  orig: 169, 129
+  offset: 0, 0
+  index: -1
+3_2_line_wave4
+  rotate: true
+  xy: 475, 2
+  size: 169, 129
+  orig: 169, 129
+  offset: 0, 0
+  index: -1
+3_2_line_wave5
+  rotate: true
+  xy: 606, 2
+  size: 169, 129
+  orig: 169, 129
+  offset: 0, 0
+  index: -1
+box_in
+  rotate: false
+  xy: 798, 2
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flasha
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ring_blur_1
+  rotate: false
+  xy: 737, 2
+  size: 59, 168
+  orig: 59, 168
+  offset: 0, 0
+  index: -1

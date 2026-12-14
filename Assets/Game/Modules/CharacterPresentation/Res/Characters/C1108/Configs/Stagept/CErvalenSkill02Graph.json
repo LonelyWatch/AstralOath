@@ -1,0 +1,651 @@
+{
+  "id": "c_ervalen_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 3
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "time": 200,
+        "guid": 1,
+        "etty": "BGSHOW"
+      },
+      {
+        "alone": true,
+        "fade": 200,
+        "time": 200,
+        "away_x": 150.0,
+        "guid": 2,
+        "etty": "LAYOUT"
+      },
+      {
+        "state": "start",
+        "guid": 3,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "source": "ervalen_skill_02.cfx",
+        "x": 220.0,
+        "scale": 1.0,
+        "location": 11,
+        "guid": 5,
+        "etty": "EFFECT"
+      },
+      {
+        "guid": 6,
+        "etty": "IDLE"
+      },
+      {
+        "mode": 1,
+        "fade": 200,
+        "time": 200,
+        "away_x": 500.0,
+        "guid": 7,
+        "etty": "LAYOUT"
+      },
+      {
+        "show": true,
+        "time": 200,
+        "guid": 8,
+        "etty": "BGSHOW"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 9,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ver": 2,
+        "power": 20,
+        "location": 11,
+        "style": 2,
+        "guid": 10,
+        "etty": "MOVE"
+      },
+      {
+        "ani": "jump_back",
+        "guid": 11,
+        "etty": "ANI"
+      },
+      {
+        "ver": 2,
+        "time": 133,
+        "curve": "0.09961686,0.9618055,0.3716475,0.9479166",
+        "location": 16,
+        "style": 1,
+        "x": -30.0,
+        "guid": 12,
+        "etty": "MOVE"
+      },
+      {
+        "location": 16,
+        "x": 100.0,
+        "curve": "0.1187739,0.9340278,0.1915709,0.9409722",
+        "time": 233,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.8",
+        "curve": "0.1187739,0.9340278,0.1915709,0.9409722",
+        "time": 233,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "pivot": "root",
+        "bone": "bone",
+        "source": "ervalen_skill2_node_target.scsp",
+        "timeline": [
+          "2000,knock_down,0",
+          "866,flying,1"
+        ],
+        "guid": 15,
+        "etty": "NODE_ANI"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "ervalen_2skill_camera",
+        "guid": 16,
+        "etty": "SHAKE"
+      },
+      {
+        "location": 12,
+        "x": 100.0,
+        "curve": "0.5210728,0.09722219,0.9731801,0.9027778",
+        "time": 799,
+        "guid": 17,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.5",
+        "curve": "0.7088122,0.2777778,0.9731801,0.9027778",
+        "time": 799,
+        "guid": 18,
+        "etty": "ZOOM"
+      },
+      {
+        "effect": "hit_new_pierce_normal.scsp",
+        "offset_x": 0.0,
+        "offset_y": 30.0,
+        "scale": 0.7,
+        "guid": 19,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_slash_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 20,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_pierce_normal.scsp",
+        "rand_y": -80,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 21,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_pierce_normal.scsp",
+        "rand_y": -50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 22,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_pierce_normal.scsp",
+        "rand_y": -50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 23,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_pierce_normal.scsp",
+        "rand_y": -80,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 24,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_pierce_normal.scsp",
+        "rand_y": -80,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 25,
+        "etty": "HIT"
+      },
+      {
+        "location": 12,
+        "curve": "0.1532567,0.6076388,0.5019157,0.9479166",
+        "time": 200,
+        "guid": 26,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0.1532567,0.6076388,0.5019157,0.9479166",
+        "time": 200,
+        "guid": 27,
+        "etty": "ZOOM"
+      },
+      {
+        "time": 200,
+        "guid": 28,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "time": 200,
+        "guid": 29,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "curve": "0.5440613,0.01388886,0.7088122,0.9756944",
+        "time": 1000,
+        "guid": 30,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.5440613,0.01388886,0.7088122,0.9756944",
+        "time": 1000,
+        "guid": 31,
+        "etty": "ZOOM"
+      },
+      {
+        "x": 50.0,
+        "time": 200,
+        "guid": 32,
+        "etty": "CAM"
+      }
+    ],
+    "connections": [
+      {
+        "from": 3,
+        "to": 1,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 12,
+        "delay": 548,
+        "when": 1,
+        "Desc": "548",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 19,
+        "delay": 66,
+        "when": 1,
+        "Desc": "66",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 20,
+        "delay": 1899,
+        "when": 1,
+        "Desc": "1899",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 21,
+        "delay": 200,
+        "Desc": "200",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 22,
+        "delay": 2,
+        "Desc": "2",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 23,
+        "delay": 200,
+        "Desc": "200",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "delay": 150,
+        "Desc": "150",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 23,
+        "to": 25,
+        "delay": 150,
+        "Desc": "150",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 26,
+        "to": 27,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 28,
+        "to": 29,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 17,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "delay": 700,
+        "Desc": "700",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 30,
+        "to": 31,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 26,
+        "to": 30,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 32,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 28,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/ervalen_2skill_camera.scsp",
+      "address": "characterlab/source/camera/ervalen_2skill_camera.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_1skill_spine.atlas",
+      "address": "characterlab/source/effect/ervalen_1skill_spine.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ervalen_1skill_spine.scsp",
+      "address": "characterlab/source/effect/ervalen_1skill_spine.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_1skill_spine.sct",
+      "address": "characterlab/source/effect/ervalen_1skill_spine.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ervalen_2skill_b_spine.atlas",
+      "address": "characterlab/source/effect/ervalen_2skill_b_spine.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ervalen_2skill_b_spine.scsp",
+      "address": "characterlab/source/effect/ervalen_2skill_b_spine.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_2skill_b_spine.sct",
+      "address": "characterlab/source/effect/ervalen_2skill_b_spine.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ervalen_2skill_f_spine.atlas",
+      "address": "characterlab/source/effect/ervalen_2skill_f_spine.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ervalen_2skill_f_spine.scsp",
+      "address": "characterlab/source/effect/ervalen_2skill_f_spine.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_2skill_f_spine.sct",
+      "address": "characterlab/source/effect/ervalen_2skill_f_spine.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ervalen_2skill_self.atlas",
+      "address": "characterlab/source/effect/ervalen_2skill_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ervalen_2skill_self.scsp",
+      "address": "characterlab/source/effect/ervalen_2skill_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_2skill_self.sct",
+      "address": "characterlab/source/effect/ervalen_2skill_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ervalen_3skill_2_attach_char.atlas",
+      "address": "characterlab/source/effect/ervalen_3skill_2_attach_char.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ervalen_3skill_2_attach_char.scsp",
+      "address": "characterlab/source/effect/ervalen_3skill_2_attach_char.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_3skill_2_attach_char.sct",
+      "address": "characterlab/source/effect/ervalen_3skill_2_attach_char.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ervalen_b-idle_spine.atlas",
+      "address": "characterlab/source/effect/ervalen_b-idle_spine.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ervalen_b-idle_spine.scsp",
+      "address": "characterlab/source/effect/ervalen_b-idle_spine.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ervalen_b-idle_spine.sct",
+      "address": "characterlab/source/effect/ervalen_b-idle_spine.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ervalen_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/ervalen_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ervalen_skill_01.cfx",
+      "address": "characterlab/source/effect/ervalen_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ervalen_skill_02.cfx",
+      "address": "characterlab/source/effect/ervalen_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ervalen_skill_2_self.cfx",
+      "address": "characterlab/source/effect/ervalen_skill_2_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ervalen_skill_3_2_salf.cfx",
+      "address": "characterlab/source/effect/ervalen_skill_3_2_salf.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_pierce_normal.atlas",
+      "address": "characterlab/source/effect/hit_new_pierce_normal.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_pierce_normal.scsp",
+      "address": "characterlab/source/effect/hit_new_pierce_normal.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_pierce_normal.sct",
+      "address": "characterlab/source/effect/hit_new_pierce_normal.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_slash_01.atlas",
+      "address": "characterlab/source/effect/hit_new_slash_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_slash_01.scsp",
+      "address": "characterlab/source/effect/hit_new_slash_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_slash_01.sct",
+      "address": "characterlab/source/effect/hit_new_slash_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_slash_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_slash_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_slash_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_slash_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/ervalen.timeline",
+      "address": "characterlab/source/model/ervalen.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/ervalen_skill2_node_target.scsp",
+      "address": "characterlab/source/spani/ervalen_skill2_node_target.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

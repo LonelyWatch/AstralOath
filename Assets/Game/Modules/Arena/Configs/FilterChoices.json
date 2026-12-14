@@ -235,7 +235,7 @@
       "id": "buff_23",
       "group": "enhance",
       "order": 23,
-      "key": "native_buff_23",
+      "key": "status_HitChanceUp",
       "icon": "EffectBuff23",
       "labelKey": "arena.draft.filter.native.buff_23",
       "text": "命中提升",

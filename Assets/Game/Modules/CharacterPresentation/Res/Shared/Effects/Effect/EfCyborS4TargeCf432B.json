@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "eff_cyborg_sk4_target_f",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "eff_cyborg_sk4_target_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "cyborg_pat_sk4",
+      "y": "50",
+      "z": "50",
+      "delay": "1200",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ballista_fire_skill1_parti",
+      "z": "30",
+      "format": "particle"
+    }
+  ]
+}

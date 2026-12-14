@@ -1,0 +1,83 @@
+
+secrete_m_sk1eff_target.sct
+size: 478,286
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bld1_1
+  rotate: false
+  xy: 2, 193
+  size: 100, 90
+  orig: 100, 90
+  offset: 0, 0
+  index: -1
+bld1_2
+  rotate: false
+  xy: 104, 193
+  size: 79, 64
+  orig: 79, 64
+  offset: 0, 0
+  index: -1
+bld1_3
+  rotate: false
+  xy: 185, 204
+  size: 69, 35
+  orig: 69, 35
+  offset: 0, 0
+  index: -1
+bld1_4
+  rotate: false
+  xy: 256, 204
+  size: 58, 32
+  orig: 58, 32
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 186, 33
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+kr_ptc_3
+  rotate: true
+  xy: 316, 204
+  size: 24, 39
+  orig: 24, 39
+  offset: 0, 0
+  index: -1
+light_box
+  rotate: false
+  xy: 256, 238
+  size: 46, 46
+  orig: 46, 46
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 33
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 357, 33
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+water_spray_01
+  rotate: true
+  xy: 357, 155
+  size: 105, 112
+  orig: 105, 112
+  offset: 0, 0
+  index: -1

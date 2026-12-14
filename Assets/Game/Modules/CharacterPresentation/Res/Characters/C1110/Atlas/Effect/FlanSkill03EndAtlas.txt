@@ -1,0 +1,27 @@
+
+flan_skill_03_end.sct
+size: 110,37
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+noise/noise2
+  rotate: false
+  xy: 2, 2
+  size: 71, 11
+  orig: 71, 11
+  offset: 0, 0
+  index: -1
+noise/noise3
+  rotate: false
+  xy: 2, 15
+  size: 61, 11
+  orig: 61, 11
+  offset: 0, 0
+  index: -1
+pixel
+  rotate: false
+  xy: 75, 2
+  size: 33, 33
+  orig: 33, 33
+  offset: 0, 0
+  index: -1

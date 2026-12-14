@@ -1,0 +1,55 @@
+
+stse_accuracy.sct
+size: 499,234
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sprite/accu_cross
+  rotate: false
+  xy: 384, 2
+  size: 113, 113
+  orig: 113, 113
+  offset: 0, 0
+  index: -1
+sprite/cross_02
+  rotate: false
+  xy: 219, 167
+  size: 65, 65
+  orig: 65, 65
+  offset: 0, 0
+  index: -1
+sprite/eagleeye_b
+  rotate: true
+  xy: 349, 167
+  size: 48, 33
+  orig: 48, 33
+  offset: 0, 0
+  index: -1
+sprite/eagleeye_f
+  rotate: false
+  xy: 286, 167
+  size: 61, 53
+  orig: 61, 53
+  offset: 0, 0
+  index: -1
+sprite/flash
+  rotate: false
+  xy: 219, 2
+  size: 163, 163
+  orig: 163, 163
+  offset: 0, 0
+  index: -1
+sprite/lightning_core_05
+  rotate: false
+  xy: 384, 117
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+sprite/shine_01
+  rotate: false
+  xy: 2, 2
+  size: 215, 215
+  orig: 215, 215
+  offset: 0, 0
+  index: -1

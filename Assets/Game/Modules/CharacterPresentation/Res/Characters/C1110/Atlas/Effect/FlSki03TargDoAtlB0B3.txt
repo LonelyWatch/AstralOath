@@ -1,0 +1,97 @@
+
+flan_skill_03_target_down.sct
+size: 1272,501
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 293
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_edge2
+  rotate: false
+  xy: 337, 292
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+in1
+  rotate: false
+  xy: 1050, 258
+  size: 220, 221
+  orig: 220, 221
+  offset: 0, 0
+  index: -1
+in2
+  rotate: false
+  xy: 2, 2
+  size: 289, 289
+  orig: 289, 289
+  offset: 0, 0
+  index: -1
+out1
+  rotate: false
+  xy: 484, 292
+  size: 59, 117
+  orig: 59, 117
+  offset: 0, 0
+  index: -1
+out2
+  rotate: false
+  xy: 173, 293
+  size: 162, 171
+  orig: 162, 171
+  offset: 0, 0
+  index: -1
+out3
+  rotate: false
+  xy: 1127, 2
+  size: 115, 164
+  orig: 115, 164
+  offset: 0, 0
+  index: -1
+out4
+  rotate: false
+  xy: 824, 258
+  size: 224, 224
+  orig: 224, 224
+  offset: 0, 0
+  index: -1
+out5
+  rotate: true
+  xy: 574, 252
+  size: 247, 248
+  orig: 247, 248
+  offset: 0, 0
+  index: -1
+out6
+  rotate: false
+  xy: 871, 2
+  size: 254, 254
+  orig: 254, 254
+  offset: 0, 0
+  index: -1
+out7
+  rotate: false
+  xy: 293, 2
+  size: 279, 288
+  orig: 279, 288
+  offset: 0, 0
+  index: -1
+out8
+  rotate: false
+  xy: 574, 2
+  size: 295, 248
+  orig: 295, 248
+  offset: 0, 0
+  index: -1
+rotate_sep1
+  rotate: true
+  xy: 824, 484
+  size: 8, 234
+  orig: 8, 234
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ervalen_3skill_2_attach_char.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ervalen_3skill_2_attach_char.atlas",
+  "pages": [
+    {
+      "name": "ervalen_3skill_2_attach_char.sct",
+      "address": "characterlab/source/effect/ervalen_3skill_2_attach_char.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -50,6 +50,52 @@ namespace AstralOath.Tests
         }
 
         [TestCase(false, 960), TestCase(true, 960)]
+        public void DorisSproutShotHidesTheCasterUntilTheSceneSwitch(bool right, int width)
+        {
+            using var shot = new Shot("c4044", "c_magicbook_light_c_skill_03", right, width);
+            var body = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            shot.Seek(.94f);
+            Assert.That(body.forceRenderingOff, Is.True, "Self layer 14 hides the field actor behind the close-up.");
+            shot.Seek(6.7f);
+            Assert.That(body.forceRenderingOff, Is.False, "Both named stops must restore the field actor.");
+        }
+
+        [TestCase(false, 960), TestCase(true, 960)]
+        public void DorisSproutShotFramesBothBootsAroundTheScreenCenter(bool right, int width)
+        {
+            using var shot = new Shot("c4044", "c_magicbook_light_c_skill_03", right, width);
+            // The boots frame the center in the 2240.773 s recording, rather than following an ally.
+            shot.Seek(1.38666f);
+            var sprout = shot.View(shot.Effect("magicbook_light_c_skill3_1").transform.position);
+            var boots = shot.Effect("magicbook_light_c_skill3_boots").transform;
+            Vector2 atlas = new Vector2(685, 764);
+            var left = shot.AtlasCorners(boots, atlas, new Rect(2, 137, 681, 262));
+            var rightBoot = shot.AtlasCorners(boots, atlas, new Rect(2, 401, 630, 361));
+            Assert.That(sprout.x, Is.EqualTo(.5f).Within(.015f));
+            Assert.That(left.Length, Is.EqualTo(4));
+            Assert.That(rightBoot.Length, Is.EqualTo(4));
+            Assert.That(left.Min(v => v.y), Is.EqualTo(.22f).Within(.045f));
+            Assert.That(rightBoot.Min(v => v.y), Is.EqualTo(.33f).Within(.045f));
+        }
+
+        [TestCase(false, 960), TestCase(true, 960)]
+        public void DorisSproutShotRestoresHerBelowTheTreeAfterThePortrait(bool right, int width)
+        {
+            using var shot = new Shot("c4044", "c_magicbook_light_c_skill_03", right, width);
+            var body = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            foreach (float t in new[] { 4.16f, 4.62f })
+            {
+                shot.Seek(t);
+                var center = shot.View(body.bounds.center);
+                var tree = shot.View(shot.Effect("magicbook_light_c_skill3_2-1").transform.position);
+                Assert.That(body.forceRenderingOff, Is.False);
+                Assert.That(center.x, Is.EqualTo(right ? .76f : .24f).Within(.10f));
+                Assert.That(center.y, Is.EqualTo(.38f).Within(.11f));
+                Assert.That(tree.x, Is.EqualTo(.50f).Within(.015f));
+            }
+        }
+
+        [TestCase(false, 960), TestCase(true, 960)]
         public void BloodMoonHasteStaysInsideTheMoonDuringTheSkyShot(bool right, int width)
         {
             using var shot = new Shot("c2039", "c_haste_m_skill_03", right, width);

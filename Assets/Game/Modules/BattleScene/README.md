@@ -1,6 +1,6 @@
 # BattleScene
 
-状态图标以 `Statuses/Source.json` 为入口。`BattleUnitPresentationAssets.RefreshStatusArt` 按原始键解析已移动到共用目录的图片。状态反馈依赖还须由 `BattleRosterBuild.Generate` 计入施加者分包。随机技能分支用配表中的演出与名称键，预览选择不参与战斗判定。长按详情用 `SkillDescriptionAtAwakening` 与 `SkillAuxiliaryEffectsAtAwakening` 读取同一觉醒阶数。用 `BattleInspectionContentTests` 核对三觉前后文案、状态卡顺序及护盾去重。过场停顿请对照 `BattleSkillTimelineDurationTests` 检查镜头结束、特写开始和粒子消散的时间。回场位置用 `BattleStageContactTests` 检查双方视角，另须确认遮罩解除前已恢复站位。
+状态图标以 `Statuses/Source.json` 为入口。对攻击后消耗且没有回合数的强化，按激流的用例检查图标常驻、隐藏数字和消耗时移除。`BattleUnitPresentationAssets.RefreshStatusArt` 按原始键解析已移动到共用目录的图片。状态反馈依赖还须由 `BattleRosterBuild.Generate` 计入施加者分包。随机技能分支用配表中的演出与名称键，预览选择不参与战斗判定。长按详情用 `SkillDescriptionAtAwakening` 与 `SkillAuxiliaryEffectsAtAwakening` 读取同一觉醒阶数。用 `BattleInspectionContentTests` 核对三觉前后文案、状态卡顺序及护盾去重。过场停顿请对照 `BattleSkillTimelineDurationTests` 检查镜头结束、特写开始和粒子消散的时间。回场位置用 `BattleStageContactTests` 检查双方视角，另须确认遮罩解除前已恢复站位。
 
 `FrameCamera` 只负责屏幕底色，在场景切换与视口外清为黑色。战斗世界的相机、背景和技能演出继续按自身设置绘制。
 

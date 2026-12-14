@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/cyborg_fire.scsp/json",
+  "atlasAddress": "characterlab/source/model/cyborg_fire.atlas",
+  "pages": [
+    {
+      "name": "cyborg_fire.sct",
+      "address": "characterlab/source/model/cyborg_fire.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

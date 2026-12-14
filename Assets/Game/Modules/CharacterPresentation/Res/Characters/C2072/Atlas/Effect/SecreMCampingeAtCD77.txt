@@ -1,0 +1,41 @@
+
+secrete_m_campingeff.sct
+size: 187,307
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 136
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+hologram_krau_m
+  rotate: true
+  xy: 2, 50
+  size: 84, 171
+  orig: 84, 171
+  offset: 0, 0
+  index: -1
+hologram_krau_m2
+  rotate: false
+  xy: 2, 2
+  size: 57, 18
+  orig: 57, 18
+  offset: 0, 0
+  index: -1
+light_box
+  rotate: false
+  xy: 139, 2
+  size: 46, 46
+  orig: 46, 46
+  offset: 0, 0
+  index: -1
+tell
+  rotate: true
+  xy: 61, 2
+  size: 35, 76
+  orig: 35, 76
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,160 @@
+
+eff_cyborg_sk1.sct
+size: 672,248
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+gunfire_10_b
+  rotate: true
+  xy: 526, 221
+  size: 20, 21
+  orig: 20, 21
+  offset: 0, 0
+  index: -1
+gunfire_1_1_b
+  rotate: true
+  xy: 434, 170
+  size: 73, 90
+  orig: 73, 90
+  offset: 0, 0
+  index: -1
+gunfire_1_2_b
+  rotate: false
+  xy: 604, 2
+  size: 65, 93
+  orig: 65, 93
+  offset: 0, 0
+  index: -1
+gunfire_1_3_b
+  rotate: false
+  xy: 526, 170
+  size: 22, 49
+  orig: 22, 49
+  offset: 0, 0
+  index: -1
+gunfire_2_1_b
+  rotate: false
+  xy: 173, 2
+  size: 186, 86
+  orig: 186, 86
+  offset: 0, 0
+  index: -1
+gunfire_2_2_b
+  rotate: false
+  xy: 2, 173
+  size: 123, 69
+  orig: 123, 69
+  offset: 0, 0
+  index: -1
+gunfire_3_1_b
+  rotate: false
+  xy: 313, 90
+  size: 117, 78
+  orig: 117, 78
+  offset: 0, 0
+  index: -1
+gunfire_4_1_b
+  rotate: false
+  xy: 488, 2
+  size: 114, 82
+  orig: 114, 82
+  offset: 0, 0
+  index: -1
+gunfire_4_2_b
+  rotate: false
+  xy: 345, 170
+  size: 87, 76
+  orig: 87, 76
+  offset: 0, 0
+  index: -1
+gunfire_5_1_b
+  rotate: false
+  xy: 432, 87
+  size: 116, 81
+  orig: 116, 81
+  offset: 0, 0
+  index: -1
+gunfire_5_2_b
+  rotate: false
+  xy: 550, 157
+  size: 96, 77
+  orig: 96, 77
+  offset: 0, 0
+  index: -1
+gunfire_6_1_b
+  rotate: false
+  xy: 173, 90
+  size: 138, 79
+  orig: 138, 79
+  offset: 0, 0
+  index: -1
+gunfire_6_2_b
+  rotate: false
+  xy: 127, 173
+  size: 113, 70
+  orig: 113, 70
+  offset: 0, 0
+  index: -1
+gunfire_7_1_b
+  rotate: false
+  xy: 361, 2
+  size: 125, 83
+  orig: 125, 83
+  offset: 0, 0
+  index: -1
+gunfire_7_2_b
+  rotate: false
+  xy: 242, 171
+  size: 101, 74
+  orig: 101, 74
+  offset: 0, 0
+  index: -1
+gunfire_8_1_b
+  rotate: true
+  xy: 550, 86
+  size: 69, 32
+  orig: 69, 32
+  offset: 0, 0
+  index: -1
+gunfire_8_2_b
+  rotate: false
+  xy: 636, 127
+  size: 33, 28
+  orig: 33, 28
+  offset: 0, 0
+  index: -1
+gunfire_9_1_b
+  rotate: true
+  xy: 603, 97
+  size: 57, 31
+  orig: 57, 31
+  offset: 0, 0
+  index: -1
+gunfire_9_2_b
+  rotate: false
+  xy: 636, 97
+  size: 34, 28
+  orig: 34, 28
+  offset: 0, 0
+  index: -1
+sk1_bs1
+  rotate: false
+  xy: 549, 236
+  size: 16, 5
+  orig: 16, 5
+  offset: 0, 0
+  index: -1
+sk1_bs2
+  rotate: true
+  xy: 584, 86
+  size: 19, 17
+  orig: 19, 17
+  offset: 0, 0
+  index: -1

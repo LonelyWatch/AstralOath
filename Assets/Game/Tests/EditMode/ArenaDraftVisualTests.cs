@@ -153,6 +153,21 @@ namespace AstralOath.Client.Tests
         [TestCase("c2012", "status_Provoke effect_heal effect_ignore_damage_share effect_no_revive")]
         [TestCase("c2013", "status_Provoke effect_evasion status_DefenseDown status_Stun")]
         [TestCase("c3014", "status_SpeedDown effect_evasion effect_reduce_cd status_SpeedUp status_Silence")]
+        [TestCase("c3101", "status_Targeted status_HitChanceDown status_AttackDown status_SpeedUp status_EffectivenessUp")]
+        [TestCase("c3102", "effect_dispel status_AttackUp effect_extra_turn status_HitChanceDown status_SkillNullifier")]
+        [TestCase("c3103", "status_DefenseDown effect_hit effect_no_revive status_Torrent status_GreaterAttackUp status_HitChanceUp effect_extra_turn")]
+        [TestCase("c3104", "status_Barrier effect_heal effect_cleanse status_Immunity")]
+        [TestCase("c3105", "status_DefenseDown effect_raise effect_cleanse effect_heal status_AttackUp status_SpeedUp")]
+        [TestCase("c1108", "status_DefenseDown effect_raise status_Immunity status_Counter effect_barrier effect_extra_turn")]
+        [TestCase("c2082", "effect_ignore_damage_share effect_raise status_SpeedUp effect_extra_turn status_AttackUp effect_no_revive status_Stealth status_Barrier effect_reduce_cd")]
+        [TestCase("c4044", "status_HitChanceDown effect_raise effect_guard effect_heal status_DefenseUp status_ContinuousHealing effect_cleanse")]
+        [TestCase("c1110", "status_DefenseDown status_AttackUp status_CriticalDamageUp effect_raise effect_extend_cd effect_reduce")]
+        [TestCase("c2072", "effect_heal status_AttackUp effect_extra_turn effect_reduce_buff effect_reduce")]
+        [TestCase("c2018", "status_SpeedDown effect_heal status_Barrier effect_dispel status_AttackUp effect_raise")]
+        [TestCase("c3053", "status_HitChanceDown effect_cleanse status_ContinuousHealing status_SpeedUp")]
+        [TestCase("c4035", "effect_raise effect_heal status_DamageLimit effect_reduce")]
+        [TestCase("c4025", "effect_injury effect_extend_cd effect_heal effect_raise effect_dispel effect_reduce_cd")]
+        [TestCase("c2021", "status_DefenseDown effect_heal status_Invincible status_AttackUp")]
         public void DraftAndHomeFilterActualOutcomesAcrossAllSlots(string id, string keys)
         {
             var expected = keys.Split(' ');
@@ -170,12 +185,30 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase("status_Barrier", "effect_barrier", true)]
+        [TestCase("status_Barrier", "status_Barrier", true)]
+        [TestCase("status_Barrier", "effect_heal", false)]
+        [TestCase("effect_counter", "status_Counter", true)]
+        [TestCase("effect_counter", "effect_counter", true)]
+        [TestCase("status_Counter", "effect_counter", false)]
+        [TestCase("status_HitChanceUp", "effect_hit", false)]
+        public void RosterSelectionRespectsNativeAndComputedEffects(string filter, string effect, bool expected)
+        {
+            var match = typeof(RosterFilterControls).GetMethod("MatchesSelectedEffect",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(match, Is.Not.Null);
+            var selected = new System.Collections.Generic.HashSet<string> { filter };
+            Assert.That(match.Invoke(null, new object[] { selected, new[] { effect } }), Is.EqualTo(expected));
+        }
+
         [TestCase("weaken", "status_Curse")]
         [TestCase("weaken", "status_Laceration")]
         [TestCase("enhance", "status_EffectResistanceUp")]
         [TestCase("enhance", "status_MindsEye")]
         [TestCase("enhance", "status_Lifesteal")]
         [TestCase("enhance", "status_BloodAura")]
+        [TestCase("enhance", "status_HitChanceUp")]
+        [TestCase("enhance", "status_Torrent")]
         [TestCase("general", "effect_no_revive")]
         [TestCase("general", "effect_reduce_soul")]
         [TestCase("general", "effect_evasion")]

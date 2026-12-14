@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/ervalen.scsp/json",
+  "atlasAddress": "characterlab/source/model/ervalen.atlas",
+  "pages": [
+    {
+      "name": "ervalen.sct",
+      "address": "characterlab/source/model/ervalen.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

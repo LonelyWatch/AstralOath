@@ -1,0 +1,34 @@
+
+magicbook_light_c_skill3_2_particle.sct
+size: 256,232
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 173, 2
+  size: 81, 81
+  orig: 81, 81
+  offset: 0, 0
+  index: -1
+particle_1
+  rotate: false
+  xy: 2, 173
+  size: 107, 57
+  orig: 107, 57
+  offset: 0, 0
+  index: -1
+particle_2
+  rotate: false
+  xy: 111, 173
+  size: 107, 57
+  orig: 107, 57
+  offset: 0, 0
+  index: -1

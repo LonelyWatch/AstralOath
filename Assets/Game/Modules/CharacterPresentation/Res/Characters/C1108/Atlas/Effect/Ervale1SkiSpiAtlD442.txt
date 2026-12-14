@@ -1,0 +1,62 @@
+
+ervalen_1skill_spine.sct
+size: 247,392
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1skill2_obk1
+  rotate: false
+  xy: 2, 2
+  size: 210, 78
+  orig: 210, 78
+  offset: 0, 0
+  index: -1
+1skill2_obk2
+  rotate: false
+  xy: 2, 82
+  size: 197, 78
+  orig: 197, 78
+  offset: 0, 0
+  index: -1
+1skill2_obk3
+  rotate: true
+  xy: 2, 267
+  size: 123, 72
+  orig: 123, 72
+  offset: 0, 0
+  index: -1
+1skill_obk1
+  rotate: false
+  xy: 2, 215
+  size: 166, 49
+  orig: 166, 49
+  offset: 0, 0
+  index: -1
+1skill_obk2
+  rotate: false
+  xy: 2, 162
+  size: 190, 51
+  orig: 190, 51
+  offset: 0, 0
+  index: -1
+1skill_obk3
+  rotate: true
+  xy: 201, 82
+  size: 183, 43
+  orig: 183, 43
+  offset: 0, 0
+  index: -1
+blur_idle
+  rotate: true
+  xy: 76, 267
+  size: 100, 169
+  orig: 100, 169
+  offset: 0, 0
+  index: -1
+dot_b_idle
+  rotate: false
+  xy: 214, 2
+  size: 21, 21
+  orig: 21, 21
+  offset: 0, 0
+  index: -1

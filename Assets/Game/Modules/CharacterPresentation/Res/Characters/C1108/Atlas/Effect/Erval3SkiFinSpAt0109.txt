@@ -1,0 +1,111 @@
+
+ervalen_3skill_final_spine.sct
+size: 255,509
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beam_out_pati1
+  rotate: false
+  xy: 2, 173
+  size: 123, 172
+  orig: 123, 172
+  offset: 0, 0
+  index: -1
+box_in
+  rotate: false
+  xy: 167, 194
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+final_1
+  rotate: false
+  xy: 2, 440
+  size: 58, 47
+  orig: 58, 47
+  offset: 0, 0
+  index: -1
+final_2
+  rotate: true
+  xy: 209, 423
+  size: 54, 39
+  orig: 54, 39
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+stone_back_5
+  rotate: true
+  xy: 108, 471
+  size: 36, 38
+  orig: 36, 38
+  offset: 0, 0
+  index: -1
+stone_front_1
+  rotate: true
+  xy: 141, 423
+  size: 46, 66
+  orig: 46, 66
+  offset: 0, 0
+  index: -1
+stone_front_2
+  rotate: true
+  xy: 127, 297
+  size: 16, 27
+  orig: 16, 27
+  offset: 0, 0
+  index: -1
+stone_front_3
+  rotate: false
+  xy: 127, 244
+  size: 27, 51
+  orig: 27, 51
+  offset: 0, 0
+  index: -1
+stone_front_4
+  rotate: false
+  xy: 62, 440
+  size: 44, 40
+  orig: 44, 40
+  offset: 0, 0
+  index: -1
+stone_front_5
+  rotate: false
+  xy: 127, 173
+  size: 38, 69
+  orig: 38, 69
+  offset: 0, 0
+  index: -1
+stone_front_6
+  rotate: true
+  xy: 2, 347
+  size: 91, 137
+  orig: 91, 137
+  offset: 0, 0
+  index: -1
+stone_front_7
+  rotate: false
+  xy: 156, 280
+  size: 96, 141
+  orig: 96, 141
+  offset: 0, 0
+  index: -1
+stone_front_8
+  rotate: false
+  xy: 173, 2
+  size: 80, 94
+  orig: 80, 94
+  offset: 0, 0
+  index: -1
+stone_front_9
+  rotate: false
+  xy: 173, 98
+  size: 80, 94
+  orig: 80, 94
+  offset: 0, 0
+  index: -1

@@ -118,7 +118,8 @@ namespace AstralOath.Client.BattleScene
                 WarnSource($"NODE_ANI {node["guid"]} needs a camera for its screen pivot.");
                 return;
             }
-            if (screenPivot)
+            bool dorisFlight = screenPivot && !affectedActors && source == "spani/magicbook_light_c_skill3_2_node.scsp";
+            if (screenPivot && !dorisFlight)
                 WarnSource($"NODE_ANI {node["guid"]} uses a reconstructed screen-center pivot.");
 
             ISkeletonPlayer sampler = skeletonFactory.Create(Skeleton(source, asset), root);
@@ -243,6 +244,9 @@ namespace AstralOath.Client.BattleScene
                 var translation = new Vector3((position.x + offset.x) * facing, position.y + offset.y, 0f);
                 var rotation = Quaternion.Euler(0f, 0f, pose.LocalRotation * facing);
                 var scale = new Vector3(pose.LocalScale.x, pose.LocalScale.y, 1f);
+                // The field model already carries its unit scale. Convert the flight path only.
+                if (dorisFlight)
+                    translation = translation * DorisStageScale + (Vector3)(DorisStageOrigin * SourcePixel);
                 for (int index = 0; index < bindings.Length; index++)
                 {
                     var binding = bindings[index];

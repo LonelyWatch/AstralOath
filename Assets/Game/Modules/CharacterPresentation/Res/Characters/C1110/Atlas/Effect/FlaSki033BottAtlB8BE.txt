@@ -1,0 +1,76 @@
+
+flan_skill_03-3_bottom.sct
+size: 1047,457
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 701, 272
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 516, 272
+  size: 183, 183
+  orig: 183, 183
+  offset: 0, 0
+  index: -1
+hexahedron
+  rotate: false
+  xy: 2, 319
+  size: 76, 108
+  orig: 76, 108
+  offset: 0, 0
+  index: -1
+hexahedron2
+  rotate: false
+  xy: 189, 319
+  size: 37, 49
+  orig: 37, 49
+  offset: 0, 0
+  index: -1
+lightning_core
+  rotate: false
+  xy: 80, 319
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+outline_3
+  rotate: false
+  xy: 2, 2
+  size: 1043, 51
+  orig: 1043, 51
+  offset: 0, 0
+  index: -1
+rune1
+  rotate: false
+  xy: 516, 55
+  size: 215, 215
+  orig: 215, 215
+  offset: 0, 0
+  index: -1
+rune2
+  rotate: false
+  xy: 266, 55
+  size: 248, 248
+  orig: 248, 248
+  offset: 0, 0
+  index: -1
+rune3
+  rotate: false
+  xy: 733, 55
+  size: 215, 215
+  orig: 215, 215
+  offset: 0, 0
+  index: -1
+rune4
+  rotate: false
+  xy: 2, 55
+  size: 262, 262
+  orig: 262, 262
+  offset: 0, 0
+  index: -1

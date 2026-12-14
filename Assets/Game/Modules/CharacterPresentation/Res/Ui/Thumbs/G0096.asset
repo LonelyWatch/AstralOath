@@ -29,3 +29,11 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 6a55c595ebf750749f69318f4b53690d, type: 3}
   - id: c3095
     sprite: {fileID: 21300000, guid: c8b1e4512b635b239cdf1bf4add51228, type: 3}
+  - id: c3101
+    sprite: {fileID: 21300000, guid: e183f7f72f965ec2af02151e68145e1d, type: 3}
+  - id: c3102
+    sprite: {fileID: 21300000, guid: 85c1ac33971258d19c3418b245620187, type: 3}
+  - id: c3103
+    sprite: {fileID: 21300000, guid: 221e69693f7454e785f1859841e2a06a, type: 3}
+  - id: c3104
+    sprite: {fileID: 21300000, guid: 6496824c00c75be080a4e5c24f6ecbbd, type: 3}

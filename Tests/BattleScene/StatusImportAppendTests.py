@@ -19,6 +19,8 @@ class AppendOnlyGeneratorTests(unittest.TestCase):
   self.assertEqual(rows['Lifesteal'],{'kind':'Lifesteal','group':'Buff','asset':'SticSuck.png'})
   self.assertEqual(rows['BloodAura'],{'kind':'BloodAura','group':'Buff','asset':'SticBloodauraKeep.png'})
   self.assertTrue(rows['WarGod']['hideTurns'])
+  self.assertEqual(rows['HitChanceUp'],{'kind':'HitChanceUp','group':'Buff','asset':'SticIncreaseHit.png'})
+  self.assertEqual(rows['Torrent'],{'kind':'Torrent','group':'Buff','asset':'SticTorrentKeep.png','hideTurns':True})
   self.assertEqual(list(rows.values()), json.loads((P/'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/Source.json').read_text(encoding='utf-8'))['statuses'])
  def test_status_new_icon_after_old_digits_preserves_entire_old_prefix(self):
   self.assertTrue(callable(getattr(status,'append_manifest',None)),'Missing append-only status manifest merge')

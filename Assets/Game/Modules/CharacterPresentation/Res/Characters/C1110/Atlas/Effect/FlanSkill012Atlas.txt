@@ -1,0 +1,62 @@
+
+flan_skill_01_2.sct
+size: 461,209
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_13
+  rotate: false
+  xy: 358, 134
+  size: 95, 68
+  orig: 95, 68
+  offset: 0, 0
+  index: -1
+flan_circle1
+  rotate: true
+  xy: 227, 173
+  size: 22, 94
+  orig: 22, 94
+  offset: 0, 0
+  index: -1
+flan_circle2
+  rotate: true
+  xy: 98, 187
+  size: 20, 92
+  orig: 20, 92
+  offset: 0, 0
+  index: -1
+flan_circle3
+  rotate: true
+  xy: 2, 187
+  size: 20, 94
+  orig: 20, 94
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 187, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash_edge
+  rotate: false
+  xy: 2, 2
+  size: 183, 183
+  orig: 183, 183
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: true
+  xy: 358, 2
+  size: 130, 101
+  orig: 130, 101
+  offset: 0, 0
+  index: -1
+pixel
+  rotate: false
+  xy: 192, 173
+  size: 33, 33
+  orig: 33, 33
+  offset: 0, 0
+  index: -1
