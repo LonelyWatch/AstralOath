@@ -1,0 +1,90 @@
+
+chou_sk03_target_ice_eff.sct
+size: 242,491
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chou_ice_02_01
+  rotate: false
+  xy: 153, 2
+  size: 87, 113
+  orig: 87, 113
+  offset: 0, 0
+  index: -1
+chou_ice_02_02
+  rotate: false
+  xy: 153, 117
+  size: 87, 113
+  orig: 87, 113
+  offset: 0, 0
+  index: -1
+chou_ice_02_03
+  rotate: true
+  xy: 123, 232
+  size: 87, 113
+  orig: 87, 113
+  offset: 0, 0
+  index: -1
+chou_ice_02_04
+  rotate: true
+  xy: 123, 321
+  size: 87, 113
+  orig: 87, 113
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 149, 149
+  orig: 149, 149
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 115, 410
+  size: 75, 75
+  orig: 75, 75
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: true
+  xy: 2, 153
+  size: 185, 119
+  orig: 185, 119
+  offset: 0, 0
+  index: -1
+target_ice_01
+  rotate: true
+  xy: 2, 340
+  size: 87, 111
+  orig: 87, 111
+  offset: 0, 0
+  index: -1
+target_ice_02
+  rotate: false
+  xy: 192, 410
+  size: 29, 73
+  orig: 29, 73
+  offset: 0, 0
+  index: -1
+target_ice_03
+  rotate: true
+  xy: 2, 460
+  size: 29, 49
+  orig: 29, 49
+  offset: 0, 0
+  index: -1
+target_ice_04
+  rotate: true
+  xy: 2, 429
+  size: 29, 82
+  orig: 29, 82
+  offset: 0, 0
+  index: -1
+target_ice_05
+  rotate: false
+  xy: 123, 153
+  size: 23, 47
+  orig: 23, 47
+  offset: 0, 0
+  index: -1

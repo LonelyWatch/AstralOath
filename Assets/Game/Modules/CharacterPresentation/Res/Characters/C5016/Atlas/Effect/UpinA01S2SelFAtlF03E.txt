@@ -1,0 +1,174 @@
+
+upine_a01_sk2_self_f.sct
+size: 1943,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_04
+  rotate: false
+  xy: 724, 154
+  size: 111, 81
+  orig: 111, 81
+  offset: 0, 0
+  index: -1
+cloud_09
+  rotate: true
+  xy: 1454, 152
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_13
+  rotate: false
+  xy: 466, 148
+  size: 95, 68
+  orig: 95, 68
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: false
+  xy: 1304, 210
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: false
+  xy: 297, 2
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 578, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 2, 2
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+dusts_midlle_1
+  rotate: false
+  xy: 1304, 2
+  size: 218, 148
+  orig: 218, 148
+  offset: 0, 0
+  index: -1
+dusts_midlle_2
+  rotate: false
+  xy: 2, 114
+  size: 240, 137
+  orig: 240, 137
+  offset: 0, 0
+  index: -1
+dusts_midlle_3
+  rotate: false
+  xy: 1081, 2
+  size: 221, 218
+  orig: 221, 218
+  offset: 0, 0
+  index: -1
+heal_1
+  rotate: true
+  xy: 1524, 2
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 851, 118
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 1698, 82
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: true
+  xy: 1831, 2
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 1819, 130
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+upi/backwave_01
+  rotate: true
+  xy: 563, 154
+  size: 67, 159
+  orig: 67, 159
+  offset: 0, 0
+  index: -1
+upi/backwave_02
+  rotate: true
+  xy: 1698, 2
+  size: 78, 131
+  orig: 78, 131
+  offset: 0, 0
+  index: -1
+upi/backwave_03
+  rotate: false
+  xy: 244, 114
+  size: 44, 135
+  orig: 44, 135
+  offset: 0, 0
+  index: -1
+upi/backwave_04
+  rotate: true
+  xy: 290, 148
+  size: 49, 174
+  orig: 49, 174
+  offset: 0, 0
+  index: -1
+upi/backwave_05
+  rotate: true
+  xy: 851, 2
+  size: 114, 228
+  orig: 114, 228
+  offset: 0, 0
+  index: -1
+upi/backwave_06
+  rotate: true
+  xy: 1304, 152
+  size: 56, 148
+  orig: 56, 148
+  offset: 0, 0
+  index: -1
+upi/backwave_09
+  rotate: true
+  xy: 536, 223
+  size: 25, 133
+  orig: 25, 133
+  offset: 0, 0
+  index: -1
+upi/backwave_10
+  rotate: true
+  xy: 445, 218
+  size: 16, 89
+  orig: 16, 89
+  offset: 0, 0
+  index: -1
+upi/backwave_11
+  rotate: true
+  xy: 290, 199
+  size: 40, 153
+  orig: 40, 153
+  offset: 0, 0
+  index: -1

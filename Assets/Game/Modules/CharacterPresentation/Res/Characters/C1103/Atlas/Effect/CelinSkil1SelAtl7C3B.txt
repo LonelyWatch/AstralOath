@@ -1,0 +1,34 @@
+
+celine_skill1_self.sct
+size: 123,260
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_crack_04
+  rotate: true
+  xy: 54, 124
+  size: 93, 49
+  orig: 93, 49
+  offset: 0, 0
+  index: -1
+cloud_crack_06
+  rotate: false
+  xy: 2, 215
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 2, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+w_cloud_09
+  rotate: true
+  xy: 2, 124
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1

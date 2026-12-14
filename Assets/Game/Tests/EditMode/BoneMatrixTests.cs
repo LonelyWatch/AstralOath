@@ -96,6 +96,44 @@ namespace AstralOath.Tests
             }
             finally{Object.DestroyImmediate(child);Object.DestroyImmediate(owner);}
         }
+        [TestCase("BattleScene.BattleSkillPresentation", "BattleScene")]
+        [TestCase("CharacterLab.CharacterEffectStage", "CharacterLab")]
+        public void CfxBoneOptionsKeepInheritedScaleAndRejectUnknownModes(string type, string module)
+        {
+            var owner = new GameObject("MatrixOwner");
+            var child = new GameObject("MatrixChild");
+            try
+            {
+                var group = Type.GetType($"AstralOath.Client.{type}+CfxLinkGroup, AstralOath.Client.{module}", true);
+                var source = new JObject { ["source"] = "bg" };
+                var part = new JObject();
+                var errors = new List<string>();
+                var player = new MatrixPlayer(owner) { Matrix = Frame(2) };
+                using var links = (IDisposable)Activator.CreateInstance(group, new[] { source, part }, new Action<string>(errors.Add));
+                group.GetMethod("Register").Invoke(links, new object[] { "bg", player, null });
+                object Attach(string value)
+                {
+                    part["attach"] = value;
+                    return group.GetMethod("Bind").Invoke(links, new object[] { part, child.transform,
+                        Vector3.zero, Quaternion.identity, Vector3.one, new Action(() => { }) });
+                }
+                foreach (string unsupported in new[] { "bg/pin?inherit_scale=0", "bg/pin?unknown=1", "bg/missing?inherit_scale=1" })
+                {
+                    Assert.That(Attach(unsupported), Is.Null, unsupported);
+                    Assert.That(errors, Has.Count.EqualTo(1));
+                    Assert.That(child.transform.parent, Is.Null);
+                    errors.Clear();
+                }
+                using var binding = (SkeletonBoneBind)Attach("bg/pin?inherit_scale=1");
+                Assert.That(binding, Is.Not.Null, string.Join(", ", errors));
+                Assert.That(errors, Is.Empty);
+                foreach (var point in new[] { Vector3.zero, Vector3.right, Vector3.up })
+                    Assert.That(Vector2.Distance(child.transform.TransformPoint(point), player.Matrix.MultiplyPoint3x4(point)), Is.LessThan(.0005f));
+                Assert.That((string)part["attach"], Is.EqualTo("bg/pin?inherit_scale=1"));
+            }
+            finally { Object.DestroyImmediate(child); Object.DestroyImmediate(owner); }
+        }
+
         sealed class MatrixPlayer:ISkeletonPlayer,ISkeletonBoneMatrix
         {
             public Matrix4x4 Matrix;public GameObject Root{get;}public MatrixPlayer(GameObject root){Root=root;}

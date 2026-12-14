@@ -42,7 +42,8 @@ namespace AstralOath.Client.Tests
                 "Luluca's permanent attack increase is a hidden passive.");
             var otherHiddenKinds = new[] { BattleStatusKind.CriticalCharge, BattleStatusKind.DeathGrowth,
                 BattleStatusKind.DefenseGrowth, BattleStatusKind.GuardHitCount,
-                BattleStatusKind.AttackMomentum, BattleStatusKind.SpeedMomentum, BattleStatusKind.KirisFocus };
+                BattleStatusKind.AttackMomentum, BattleStatusKind.SpeedMomentum, BattleStatusKind.KirisFocus,
+                BattleStatusKind.SkillDamageMomentum };
             foreach (var kind in otherHiddenKinds)
                 Assert.That(isDisplayed(kind), Is.False, kind + " is an intrinsic passive state, not a public status icon.");
             foreach (BattleStatusKind kind in Enum.GetValues(typeof(BattleStatusKind)))
@@ -91,6 +92,9 @@ namespace AstralOath.Client.Tests
         [TestCase("c2039.s2", "血气（无法解除）", "BloodAura")]
         [TestCase("c2039.s3", "不死", "Immortality")]
         [TestCase("c2062.s1", "夹攻", null)]
+        [TestCase("c1103.s2", "隐身", "Stealth")]
+        [TestCase("c1109.s2", "隐身", "Stealth")]
+        [TestCase("c2024.s3", "无法强化", "Unbuffable")]
         public void RelatedCardsIncludeTriggeredEffectsExactlyOnce(string skillId, string title, string status)
         {
             var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
@@ -189,6 +193,30 @@ namespace AstralOath.Client.Tests
             Assert.That(direct.Description, Is.EqualTo("防御力提升60%。"));
             Assert.That(Batch03Related(catalog, "c1024.s3").Select(card => card.Title),
                 Is.EqualTo(new[] { "无法强化", "防御力降低" }), "Preserve original effect-card order and deduplication.");
+        }
+
+        [TestCase("c2024.s3", 2, "Unbuffable")]
+        [TestCase("c2024.s3", 3, "DefenseDown,Unbuffable")]
+        [TestCase("c2070.s2", 0, "Barrier")]
+        [TestCase("c2070.s3", 2, "")]
+        [TestCase("c2070.s3", 3, "Immunity")]
+        [TestCase("c2074.s3", 2, "")]
+        [TestCase("c2074.s3", 3, "AttackUp")]
+        [TestCase("c1107.s3", 2, "Barrier,SpeedUp")]
+        [TestCase("c1107.s3", 3, "AttackUp,Barrier,SpeedUp")]
+        public void SkillCardsFollowActualAwakeningAndRecognizeTeamShields(string id, int awakening, string expected)
+        {
+            var data = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var skill = data.skills.Single(row => row.id == id);
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
+            var content = Activator.CreateInstance(type, data);
+            var args = new object[] { skill, awakening };
+            var cards = (IEnumerable<(string, string, BattleStatusKind?)>)type
+                .GetMethod("SkillAuxiliaryEffectsAtAwakening").Invoke(content, args);
+            Assert.That(string.Join(",", cards.Select(c => c.Item3.ToString())), Is.EqualTo(expected));
+            string key = "battle.skill." + id + (awakening < 3 && skill.slot == 3 ? ".unawakened" : "") + ".description";
+            string actual = (string)type.GetMethod("SkillDescriptionAtAwakening").Invoke(content, args);
+            Assert.That(actual, Does.StartWith(data.messages.Single(m => m.key == key).zhCn));
         }
 
         private static BattleCatalogData Batch03FormalCatalog()

@@ -1,0 +1,407 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C4073
+  m_EditorClassIdentifier:
+  heroId: c4073
+  label: "制偶师波萝莱珍"
+  skin: wind
+  model:
+    source: characterlab/source/model/banshee_wind_c.scsp
+    document: {fileID: 4900000, guid: 6284ecd55ecf526f866faec13110b968, type: 3}
+    atlas: {fileID: 4900000, guid: 49d040d33a775b39802c38d05a834fe8, type: 3}
+    pageNames:
+    - banshee_wind_c.sct
+    pages:
+    - {fileID: 2800000, guid: fe376eebf0cf5b229e9201c81cfa97f4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 473a88799fb85ae9a550439a51d2ae6c, type: 3}
+  - {fileID: 4900000, guid: 22622e69e89e5adcb1a44be6ca4e1fc9, type: 3}
+  - {fileID: 4900000, guid: 45ff18997a38551d810d3d3fd83675a2, type: 3}
+  skillAssets:
+  - source: camera/banshee_sk1_cm.scsp
+    document: {fileID: 4900000, guid: 5156b8ec8d37bbd48bc1d74217f331f1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/banshee_sk2_cm.scsp
+    document: {fileID: 4900000, guid: 234b9d119c7ba494ba131610914fe540, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/banshee_wind_sk03_01_cm.scsp
+    document: {fileID: 4900000, guid: ab15bd4784f55cd0ba40bf7ff5ad8dad, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/banshee_wind_sk03_02_cm.scsp
+    document: {fileID: 4900000, guid: 87052b17f6f4532a90a02241b60bc390, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c4073_3.webp
+    document: {fileID: 4900000, guid: 0b0226d1d0ca542088eef68c3091dd9d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: dea766e3c8f55cc2801f8866fbca3653, type: 3}
+    - {fileID: 2800000, guid: bce8fc4bf8c95a90a8e35a0e3a78eccd, type: 3}
+    - {fileID: 2800000, guid: d738459433c65802a8f870540dd939e5, type: 3}
+    - {fileID: 2800000, guid: f077ad777acb530f9d50d8cdbcf9439e, type: 3}
+    - {fileID: 2800000, guid: e633d02fb9a457b2ac3587b5fc8abe78, type: 3}
+    - {fileID: 2800000, guid: 48fb386d87f9587287ba41f7bf0fdea4, type: 3}
+    - {fileID: 2800000, guid: a383750329475a05b78cdccc36eef586, type: 3}
+    - {fileID: 2800000, guid: 5cd26bfeacf9523b9f52736235cb6a35, type: 3}
+    - {fileID: 2800000, guid: 5eb71812056254d59a33541bf790cd3d, type: 3}
+    - {fileID: 2800000, guid: 3e762c1fa98c52baa9fd8a650a4082cd, type: 3}
+    - {fileID: 2800000, guid: f78ea05783f75fe8ab6bdb23f1632983, type: 3}
+    - {fileID: 2800000, guid: 7a9b1b117d745bc99d5f6db38c5510cc, type: 3}
+    - {fileID: 2800000, guid: 512096ad55e75e349805b6d0f6c8662e, type: 3}
+    - {fileID: 2800000, guid: 420140c43b16538c976a2eee17903017, type: 3}
+    - {fileID: 2800000, guid: 748a230f10f35ddc91b2ae2ec0ab9863, type: 3}
+    - {fileID: 2800000, guid: 5fb69488dbd7515981cf1469156038e8, type: 3}
+    - {fileID: 2800000, guid: 57996baa828c54ec98d02b16247bc598, type: 3}
+    - {fileID: 2800000, guid: 9f9af9c35a0352c3a95bd0bf009354dc, type: 3}
+    - {fileID: 2800000, guid: 7c89278c55c35e499245a82a6a116869, type: 3}
+    - {fileID: 2800000, guid: 3f7d933dac985d1b9fa9a03f308aca3c, type: 3}
+    - {fileID: 2800000, guid: 0d64fd62ea95575c9cdde71c767f8d97, type: 3}
+    - {fileID: 2800000, guid: c1a899afb12a5fdda02236af93c34c26, type: 3}
+    - {fileID: 2800000, guid: a2d9a0d2c316522e8f7743900c9dc555, type: 3}
+    - {fileID: 2800000, guid: e090e6fdbbaa50ceb0aa5d38aa789bd2, type: 3}
+    - {fileID: 2800000, guid: 360fda54520358d88999cbb5dcd24a46, type: 3}
+    - {fileID: 2800000, guid: 3ff78af915a75cf68a657ad00c6334da, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_sk1eff.scsp
+    document: {fileID: 4900000, guid: e367fa9ff5f5bd5409cfbab738bb44db, type: 3}
+    atlas: {fileID: 4900000, guid: b2ca6dc1fdcdbe649b27ffb85ae7cca9, type: 3}
+    pageNames:
+    - banshee_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 1dd20174f85a2d7458c35e4befa4ea37, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_sk2eff.scsp
+    document: {fileID: 4900000, guid: 7d01393259a2ba44a9e343b1f183b2b2, type: 3}
+    atlas: {fileID: 4900000, guid: f7d2657d89c6d294ab360377204084a8, type: 3}
+    pageNames:
+    - banshee_skill_01.sct
+    pages:
+    - {fileID: 2800000, guid: 1dd20174f85a2d7458c35e4befa4ea37, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_skill_01.cfx
+    document: {fileID: 4900000, guid: 63deef9d9f2615f4db03828ceed23252, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_skill_02.cfx
+    document: {fileID: 4900000, guid: bf02c6ab6e1ac8541bd54c9e54ffb58f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_oba_front.scsp
+    document: {fileID: 4900000, guid: 6ceb9dbf22b3560b8204cf8808181fa0, type: 3}
+    atlas: {fileID: 4900000, guid: f51515516b185dec813f77869ff81bc3, type: 3}
+    pageNames:
+    - banshee_wind_c_oba_front.sct
+    pages:
+    - {fileID: 2800000, guid: e3e0d6e5dded541d95fcd17d2ca2330b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_wind_c_sk03_01_back.scsp
+    document: {fileID: 4900000, guid: 036fdb849d8c54bc9651856dcdb108b7, type: 3}
+    atlas: {fileID: 4900000, guid: 72a9c33f9c1e576aae7123d779492a9e, type: 3}
+    pageNames:
+    - banshee_wind_c_sk03_01_back.sct
+    pages:
+    - {fileID: 2800000, guid: d4365f294eb95d9b8e4db9de6f97c7cc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_wind_c_sk03_01_eff.cfx
+    document: {fileID: 4900000, guid: 20b2a28b7d8e52808e16ee89fec11f77, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_01_front.scsp
+    document: {fileID: 4900000, guid: a962650f59c95745b5e12a62e182aa7b, type: 3}
+    atlas: {fileID: 4900000, guid: 16f363a1db6e506c97c21a78157f2854, type: 3}
+    pageNames:
+    - banshee_wind_c_sk03_01_front.sct
+    pages:
+    - {fileID: 2800000, guid: 63daa8c1715751cf8c15e515552154ba, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_wind_c_sk03_01_oba_eff.cfx
+    document: {fileID: 4900000, guid: 1198a40823ac5c91a59e45d568ae3acc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_01_pati.particle
+    document: {fileID: 4900000, guid: fcb6b2c3fba55ccba8ebce6d130b7fea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_02_back.scsp
+    document: {fileID: 4900000, guid: 0feb5bff963d54b69a6fe9c9f5b36fef, type: 3}
+    atlas: {fileID: 4900000, guid: c8228544bdba5091be9428c2f6d8f92b, type: 3}
+    pageNames:
+    - banshee_wind_c_sk03_02_back.sct
+    pages:
+    - {fileID: 2800000, guid: 4f5c0a4fe9ad5fbbb6c383f9779925ca, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_wind_c_sk03_02_eff.cfx
+    document: {fileID: 4900000, guid: 7365ebe60def532c9e9bb6641818b1d0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_02_front.scsp
+    document: {fileID: 4900000, guid: 21a7bbdeb27f5836a0c61c9753ea707d, type: 3}
+    atlas: {fileID: 4900000, guid: 08c7b3c64fce5fbe93d4b05d4a9db6bb, type: 3}
+    pageNames:
+    - banshee_wind_c_sk03_02_front.sct
+    pages:
+    - {fileID: 2800000, guid: 576beae7f0205976b705df93359b17bb, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/banshee_wind_c_sk03_02_pati.particle
+    document: {fileID: 4900000, guid: 2e5646d58a9e56da8ab00ff724aa8896, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_03_eff.cfx
+    document: {fileID: 4900000, guid: 6374466ce1705cb0b0bdb0d4ad2e7929, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_03_pati.particle
+    document: {fileID: 4900000, guid: 91f4c3ab9bae505cbc92c94df96883ea, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_04_pati.particle
+    document: {fileID: 4900000, guid: 82f09ffcda9959f2acb39cc7d1a4a0e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/banshee_wind_c_sk03_05_pat.particle
+    document: {fileID: 4900000, guid: b42e1fc03d935d2f81e4766c6db8e9a3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/banshee_wind_c.timeline
+    document: {fileID: 4900000, guid: 07bf6edbaff4588699a21bb94560c9bd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/glass_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: f5496f0d3da53f54cba6462a49f19c0b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/soft_smoke.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 96d266d83741bcd44a68f2e31e71231a, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/wind_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1cb2b8538fe5b1248a34a8fdfdd62ab5, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/banshee_wind_c_sk03_01_self_node.scsp
+    document: {fileID: 4900000, guid: 1378bb164b4e57839345db31a9bead6a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/banshee_wind_c_sk03_02_self_node.scsp
+    document: {fileID: 4900000, guid: 851cdb30f3155059b1047f272f13b877, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/banshee_wind_c_sk03_02_target_node.scsp
+    document: {fileID: 4900000, guid: cbe701298aa058a98aba2be9abf8d356, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 517686dfd6cb5801b2392c9338cb8099, type: 3}
+  - {fileID: 21300000, guid: 13b1a6c95f9157418268e4fea1e59f73, type: 3}
+  - {fileID: 21300000, guid: ac45a9bd56905b549dd250b927fb2559, type: 3}
+  - {fileID: 21300000, guid: bde774d7b8c951879e6675ba8ea07bc3, type: 3}
+  - {fileID: 21300000, guid: a8f3ee6fc36e5497b03efbaeec137dfc, type: 3}

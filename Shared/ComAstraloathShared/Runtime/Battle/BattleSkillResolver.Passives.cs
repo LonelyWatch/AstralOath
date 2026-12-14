@@ -74,6 +74,16 @@ namespace AstralOath.Shared.Battle
                             effect.status == nameof(BattleStatusKind.SpiritlordProtection) ||
                             effect.status == nameof(BattleStatusKind.SpiritBlessing))) continue;
                         if (phase == "battle_start" && effect.operation == "opening_max_health" && passive.Row.target == "passive") continue;
+                        if (phase == "battle_start" && effect.operation == "initial_status")
+                        {
+                            ApplyStatus(actor, actor, ParseStatus(effect.status), effect.turns, effect.value);
+                            continue;
+                        }
+                        if (phase == "turn_end" && effect.operation == "heal_lowest_by_caster")
+                        {
+                            HealLowestByCaster(actor, passive, effect);
+                            continue;
+                        }
                         if (phase == "turn_end" && effect.operation == "readiness_roll")
                         {
                             if (Roll(random, effect.chanceBp)) ChangeReadiness(actor, actor, effect.value);
@@ -240,7 +250,7 @@ namespace AstralOath.Shared.Battle
             }
 
             private void ResolveAttackedPassives(Unit attacker, Unit[] targets, HashSet<string> attacked,
-                HashSet<string> criticallyHit, Dictionary<string, BattleHitKind> hits)
+                HashSet<string> criticallyHit, Dictionary<string, BattleHitKind> hits, bool allTargetAttack)
             {
                 foreach (var target in targets)
                 {
@@ -253,6 +263,22 @@ namespace AstralOath.Shared.Battle
                     foreach (var effect in passive.Effects)
                     {
                         if (effect.phase != "on_attacked" || !ConditionMet(effect, target, target, false)) continue;
+                        if (effect.operation == "third_cooldown_response")
+                        {
+                            ReduceThirdAfterAttack(target, effect.value, allTargetAttack);
+                            continue;
+                        }
+                        if (effect.operation == "team_barrier_on_area")
+                        {
+                            if (allTargetAttack) GrantTeamAreaBarrier(target, passive, effect);
+                            continue;
+                        }
+                        if (effect.operation == "resource_on_evasion")
+                        {
+                            if (hits.GetValueOrDefault(target.Id) == BattleHitKind.Miss)
+                                ChangeResource(target, target, effect.value);
+                            continue;
+                        }
                         if (effect.operation == "cooldown_on_attacked" || effect.operation == "cooldown_on_critical")
                         {
                             if (effect.operation == "cooldown_on_critical" && criticallyHit?.Contains(target.Id) != true) continue;
@@ -493,7 +519,8 @@ namespace AstralOath.Shared.Battle
                 bool speedBuffed = false, bool fullResource = false, bool nonDualBuffed = false, bool soulBurn = false)
             {
                 if (program == null) return 0;
-                int amount = 0;
+                int amount = operation == "damage_bonus" && program.Effects.Any(row => row.operation == "stack_skill_damage")
+                    ? caster.Strength(BattleStatusKind.SkillDamageMomentum) : 0;
                 foreach (var effect in program.Effects)
                     if (effect.operation == operation && ConditionMet(effect, caster, recipient, allTargets, speedBuffed: speedBuffed,
                         fullResource: fullResource, nonDualBuffed: nonDualBuffed, soulBurn: soulBurn))
@@ -515,6 +542,8 @@ namespace AstralOath.Shared.Battle
                     "recipient_started_debuffed" => castFacts != null && castFacts[recipient.Id].Debuffed,
                     "recipient_started_unbuffed" => castFacts != null && castFacts[recipient.Id].Unbuffed,
                     "recipient_dark" => recipient.Source.Element == BattleElement.Dark,
+                    "target_hit_landed" => targetHit != BattleHitKind.None && targetHit != BattleHitKind.Miss,
+                    "selected_started_buffed" => selected != null && castFacts != null && !castFacts[selected.Id].Unbuffed,
                     "selected_started_asleep" => selected != null && castFacts != null && castFacts[selected.Id].Asleep,
                     "caster_health_at_most_seventy" => 10L * caster.Health <= 7L * caster.MaximumHealth,
                     "recipient_started_asleep" => castFacts != null && castFacts[recipient.Id].Asleep,

@@ -1,0 +1,55 @@
+
+violetto_m_03-3_rune_front.sct
+size: 241,1391
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_mini
+  rotate: true
+  xy: 225, 525
+  size: 24, 12
+  orig: 24, 12
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: true
+  xy: 2, 998
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+end_flash1
+  rotate: false
+  xy: 2, 861
+  size: 154, 135
+  orig: 154, 135
+  offset: 0, 0
+  index: -1
+end_flash2
+  rotate: true
+  xy: 2, 2
+  size: 521, 237
+  orig: 521, 237
+  offset: 0, 0
+  index: -1
+pillar
+  rotate: false
+  xy: 2, 525
+  size: 221, 334
+  orig: 221, 334
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: true
+  xy: 122, 1279
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 2, 1279
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

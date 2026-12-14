@@ -20,6 +20,7 @@ COMMON={
     'reviveblock':'effect_no_revive','soul_down':'effect_reduce_soul','ab_up':'effect_raise','ab_down':'effect_reduce',
     'add_turn':'effect_extra_turn','cool_down':'effect_reduce_cd','cool_up':'effect_extend_cd',
     'con_up':'effect_hit','cri_confirmed':'effect_critical','dmg_reduce':'effect_guard','guard':'effect_share',
+    'dodge_up':'effect_evasion','ignore_guard':'effect_ignore_damage_share',
     'dmg_limit':'status_DamageLimit','defpen_reduce':'status_PenetrationResistanceUp'}
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()

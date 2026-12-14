@@ -1,0 +1,32 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_sk03_01_eff_self_f",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "chou_sk03_01_eff_self_b",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "chou_sk03_01_self_pati",
+      "x": "50",
+      "y": "350",
+      "z": "22",
+      "scale": "0.95, 0.95",
+      "delay": "300",
+      "format": "particle"
+    },
+    {
+      "source": "chou_sk03_01_02_self_pati",
+      "x": "150",
+      "y": "300",
+      "z": "24",
+      "delay": "1100",
+      "format": "particle"
+    }
+  ]
+}

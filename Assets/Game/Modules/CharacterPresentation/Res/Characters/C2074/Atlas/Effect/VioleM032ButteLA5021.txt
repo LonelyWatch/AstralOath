@@ -1,0 +1,104 @@
+
+violetto_m_03-2_butterfly_left.sct
+size: 475,1828
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg/bg
+  rotate: false
+  xy: 142, 1536
+  size: 244, 119
+  orig: 244, 119
+  offset: 0, 0
+  index: -1
+butterfly_big_1-1
+  rotate: false
+  xy: 157, 754
+  size: 270, 389
+  orig: 270, 389
+  offset: 0, 0
+  index: -1
+butterfly_big_1-2
+  rotate: false
+  xy: 157, 1145
+  size: 270, 389
+  orig: 270, 389
+  offset: 0, 0
+  index: -1
+butterfly_big_2-1
+  rotate: false
+  xy: 112, 2
+  size: 359, 374
+  orig: 359, 374
+  offset: 0, 0
+  index: -1
+butterfly_big_2-2
+  rotate: false
+  xy: 112, 378
+  size: 359, 374
+  orig: 359, 374
+  offset: 0, 0
+  index: -1
+butterfly_big_3-1
+  rotate: true
+  xy: 57, 823
+  size: 817, 52
+  orig: 817, 52
+  offset: 0, 0
+  index: -1
+butterfly_big_3-2
+  rotate: true
+  xy: 2, 2
+  size: 819, 53
+  orig: 819, 53
+  offset: 0, 0
+  index: -1
+butterfly_big_3-3
+  rotate: true
+  xy: 2, 823
+  size: 819, 53
+  orig: 819, 53
+  offset: 0, 0
+  index: -1
+butterfly_big_3-4
+  rotate: true
+  xy: 57, 2
+  size: 819, 53
+  orig: 819, 53
+  offset: 0, 0
+  index: -1
+butterfly_big_4-1
+  rotate: true
+  xy: 429, 1258
+  size: 502, 44
+  orig: 502, 44
+  offset: 0, 0
+  index: -1
+butterfly_big_4-2
+  rotate: true
+  xy: 111, 823
+  size: 502, 44
+  orig: 502, 44
+  offset: 0, 0
+  index: -1
+butterfly_big_4-3
+  rotate: true
+  xy: 429, 754
+  size: 502, 44
+  orig: 502, 44
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 142, 1657
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: true
+  xy: 111, 1327
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1

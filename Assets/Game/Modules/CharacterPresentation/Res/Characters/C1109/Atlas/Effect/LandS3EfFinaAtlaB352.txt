@@ -1,0 +1,55 @@
+
+landy_sk3eff_final.sct
+size: 491,269
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_ld_f_1_2
+  rotate: true
+  xy: 333, 2
+  size: 124, 156
+  orig: 124, 156
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 162, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 333, 128
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+wind_2
+  rotate: false
+  xy: 145, 186
+  size: 90, 43
+  orig: 90, 43
+  offset: 0, 0
+  index: -1
+wind_5
+  rotate: false
+  xy: 2, 186
+  size: 141, 74
+  orig: 141, 74
+  offset: 0, 0
+  index: -1
+wind_6
+  rotate: false
+  xy: 145, 231
+  size: 162, 36
+  orig: 162, 36
+  offset: 0, 0
+  index: -1

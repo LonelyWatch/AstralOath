@@ -1,0 +1,153 @@
+
+kizuna_skeff_sk3_last_target_f.sct
+size: 1356,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flame_s_1
+  rotate: false
+  xy: 939, 146
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 537, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+kiz_circle_line_1
+  rotate: false
+  xy: 1057, 2
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+kiz_circle_line_2
+  rotate: false
+  xy: 1158, 2
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+kiz_circle_line_3
+  rotate: false
+  xy: 1160, 103
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+kiz_circle_line_4
+  rotate: false
+  xy: 804, 2
+  size: 142, 142
+  orig: 142, 142
+  offset: 0, 0
+  index: -1
+kiz_line
+  rotate: false
+  xy: 2, 215
+  size: 7, 24
+  orig: 7, 24
+  offset: 0, 0
+  index: -1
+kiz_square_4
+  rotate: false
+  xy: 140, 2
+  size: 206, 206
+  orig: 206, 206
+  offset: 0, 0
+  index: -1
+kiz_square_line_1
+  rotate: false
+  xy: 1261, 99
+  size: 73, 74
+  orig: 73, 74
+  offset: 0, 0
+  index: -1
+kiz_square_line_2
+  rotate: false
+  xy: 1261, 175
+  size: 73, 74
+  orig: 73, 74
+  offset: 0, 0
+  index: -1
+kiz_square_line_3
+  rotate: false
+  xy: 744, 169
+  size: 73, 74
+  orig: 73, 74
+  offset: 0, 0
+  index: -1
+kiz_square_line_4
+  rotate: false
+  xy: 1042, 126
+  size: 116, 116
+  orig: 116, 116
+  offset: 0, 0
+  index: -1
+kiz_square_t2
+  rotate: false
+  xy: 1259, 2
+  size: 95, 95
+  orig: 95, 95
+  offset: 0, 0
+  index: -1
+kiz_tangle_4
+  rotate: false
+  xy: 348, 2
+  size: 187, 187
+  orig: 187, 187
+  offset: 0, 0
+  index: -1
+kiz_tangle_line_1
+  rotate: true
+  xy: 537, 173
+  size: 77, 67
+  orig: 77, 67
+  offset: 0, 0
+  index: -1
+kiz_tangle_line_2
+  rotate: true
+  xy: 606, 173
+  size: 77, 67
+  orig: 77, 67
+  offset: 0, 0
+  index: -1
+kiz_tangle_line_3
+  rotate: true
+  xy: 675, 173
+  size: 77, 67
+  orig: 77, 67
+  offset: 0, 0
+  index: -1
+kiz_tangle_line_4
+  rotate: false
+  xy: 819, 146
+  size: 118, 108
+  orig: 118, 108
+  offset: 0, 0
+  index: -1
+kiz_tangle_t2
+  rotate: true
+  xy: 948, 2
+  size: 122, 107
+  orig: 122, 107
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: true
+  xy: 2, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+light_up_L
+  rotate: false
+  xy: 708, 2
+  size: 94, 165
+  orig: 94, 165
+  offset: 0, 0
+  index: -1

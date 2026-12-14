@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "krau_m_sk3eff_final",
+      "format": "spine",
+      "globalZ": 998.0
+    },
+    {
+      "source": "krau_m_skill_03_final_pati01",
+      "delay": "100",
+      "format": "particle",
+      "globalZ": 999.0
+    }
+  ]
+}

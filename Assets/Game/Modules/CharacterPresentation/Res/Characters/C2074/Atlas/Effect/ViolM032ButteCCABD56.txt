@@ -1,0 +1,76 @@
+
+violetto_m_03-2_butterfly_ch_color.sct
+size: 1004,311
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ch_color/skill3_data1_br_color
+  rotate: false
+  xy: 245, 2
+  size: 253, 127
+  orig: 253, 127
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data1_color
+  rotate: false
+  xy: 2, 2
+  size: 241, 126
+  orig: 241, 126
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data2_br_color
+  rotate: true
+  xy: 662, 2
+  size: 137, 156
+  orig: 137, 156
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data2_color
+  rotate: true
+  xy: 500, 2
+  size: 135, 160
+  orig: 135, 160
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data3_br_color
+  rotate: false
+  xy: 385, 139
+  size: 198, 154
+  orig: 198, 154
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data3_color
+  rotate: false
+  xy: 192, 131
+  size: 191, 153
+  orig: 191, 153
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data4_br_color
+  rotate: false
+  xy: 774, 152
+  size: 192, 157
+  orig: 192, 157
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data4_color
+  rotate: false
+  xy: 585, 141
+  size: 187, 156
+  orig: 187, 156
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data5_br_color
+  rotate: false
+  xy: 2, 130
+  size: 188, 150
+  orig: 188, 150
+  offset: 0, 0
+  index: -1
+ch_color/skill3_data5_color
+  rotate: false
+  xy: 820, 2
+  size: 182, 148
+  orig: 182, 148
+  offset: 0, 0
+  index: -1

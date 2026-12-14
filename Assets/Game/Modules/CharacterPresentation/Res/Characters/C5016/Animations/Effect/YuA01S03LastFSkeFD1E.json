@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/yupine_a01_skill_03_lastscene_fx.scsp/json",
+  "atlasAddress": "characterlab/source/effect/yupine_a01_skill_03_lastscene_fx.atlas",
+  "pages": [
+    {
+      "name": "yupine_a01_skill_03_lastscene_fx.sct",
+      "address": "characterlab/source/effect/yupine_a01_skill_03_lastscene_fx.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "celine_skill3_2_self",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "celine_skill3_2_skar",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/landy_sk01_eff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/landy_sk01_eff.atlas",
+  "pages": [
+    {
+      "name": "landy_sk0102.sct",
+      "address": "characterlab/source/effect/landy_sk0102.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

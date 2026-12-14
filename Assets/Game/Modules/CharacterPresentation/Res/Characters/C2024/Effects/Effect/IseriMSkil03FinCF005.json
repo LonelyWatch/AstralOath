@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "iseria_m_sk3eff_final",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "iseria_m_skill_03_final_pati01",
+      "format": "particle",
+      "globalZ": 998.0
+    }
+  ]
+}

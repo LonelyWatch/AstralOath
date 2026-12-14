@@ -1,0 +1,160 @@
+
+violetto_m_03-2_slash2.sct
+size: 1434,994
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+slash5-1
+  rotate: false
+  xy: 1326, 242
+  size: 69, 113
+  orig: 69, 113
+  offset: 0, 0
+  index: -1
+slash5-2
+  rotate: false
+  xy: 1212, 722
+  size: 106, 238
+  orig: 106, 238
+  offset: 0, 0
+  index: -1
+slash5-3
+  rotate: false
+  xy: 1320, 722
+  size: 106, 238
+  orig: 106, 238
+  offset: 0, 0
+  index: -1
+slash5-4
+  rotate: false
+  xy: 1218, 2
+  size: 106, 238
+  orig: 106, 238
+  offset: 0, 0
+  index: -1
+slash5-5
+  rotate: false
+  xy: 1218, 242
+  size: 106, 238
+  orig: 106, 238
+  offset: 0, 0
+  index: -1
+slash5-6
+  rotate: false
+  xy: 1326, 2
+  size: 106, 238
+  orig: 106, 238
+  offset: 0, 0
+  index: -1
+slash6-1
+  rotate: false
+  xy: 1326, 357
+  size: 71, 98
+  orig: 71, 98
+  offset: 0, 0
+  index: -1
+slash6-2
+  rotate: false
+  xy: 1083, 2
+  size: 133, 238
+  orig: 133, 238
+  offset: 0, 0
+  index: -1
+slash6-3
+  rotate: false
+  xy: 1083, 242
+  size: 133, 238
+  orig: 133, 238
+  offset: 0, 0
+  index: -1
+slash6-4
+  rotate: false
+  xy: 1212, 482
+  size: 133, 238
+  orig: 133, 238
+  offset: 0, 0
+  index: -1
+slash6-5
+  rotate: false
+  xy: 1077, 482
+  size: 133, 238
+  orig: 133, 238
+  offset: 0, 0
+  index: -1
+slash6-6
+  rotate: false
+  xy: 1077, 722
+  size: 133, 238
+  orig: 133, 238
+  offset: 0, 0
+  index: -1
+slash7-1
+  rotate: true
+  xy: 2, 2
+  size: 494, 237
+  orig: 494, 237
+  offset: 0, 0
+  index: -1
+slash7-2
+  rotate: true
+  xy: 2, 498
+  size: 494, 237
+  orig: 494, 237
+  offset: 0, 0
+  index: -1
+slash7-3
+  rotate: true
+  xy: 241, 2
+  size: 494, 237
+  orig: 494, 237
+  offset: 0, 0
+  index: -1
+slash7-4
+  rotate: true
+  xy: 241, 498
+  size: 494, 237
+  orig: 494, 237
+  offset: 0, 0
+  index: -1
+slash7-5
+  rotate: true
+  xy: 480, 2
+  size: 494, 237
+  orig: 494, 237
+  offset: 0, 0
+  index: -1
+slash7-6
+  rotate: true
+  xy: 480, 498
+  size: 494, 237
+  orig: 494, 237
+  offset: 0, 0
+  index: -1
+slash8-1
+  rotate: true
+  xy: 719, 2
+  size: 478, 180
+  orig: 478, 180
+  offset: 0, 0
+  index: -1
+slash8-2
+  rotate: true
+  xy: 719, 482
+  size: 478, 180
+  orig: 478, 180
+  offset: 0, 0
+  index: -1
+slash8-3
+  rotate: true
+  xy: 901, 2
+  size: 478, 180
+  orig: 478, 180
+  offset: 0, 0
+  index: -1
+slash8-4
+  rotate: true
+  xy: 901, 482
+  size: 478, 174
+  orig: 478, 174
+  offset: 0, 0
+  index: -1

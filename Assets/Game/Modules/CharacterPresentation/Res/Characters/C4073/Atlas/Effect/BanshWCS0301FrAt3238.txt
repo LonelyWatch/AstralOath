@@ -1,0 +1,195 @@
+
+banshee_wind_c_sk03_01_front.sct
+size: 1609,255
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_1
+  rotate: false
+  xy: 877, 2
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 497, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 1266, 2
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+dust_tt_1_2
+  rotate: true
+  xy: 1112, 148
+  size: 89, 88
+  orig: 89, 88
+  offset: 0, 0
+  index: -1
+eff_smoke
+  rotate: true
+  xy: 776, 154
+  size: 99, 108
+  orig: 99, 108
+  offset: 0, 0
+  index: -1
+flame_s_1
+  rotate: true
+  xy: 886, 148
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+flame_s_2
+  rotate: true
+  xy: 996, 148
+  size: 100, 114
+  orig: 100, 114
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 203, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lense_glow
+  rotate: false
+  xy: 1266, 135
+  size: 113, 113
+  orig: 113, 113
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 1515, 135
+  size: 46, 46
+  orig: 46, 46
+  offset: 0, 0
+  index: -1
+light_pillar_3
+  rotate: false
+  xy: 2, 2
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1
+light_trg
+  rotate: false
+  xy: 770, 2
+  size: 105, 150
+  orig: 105, 150
+  offset: 0, 0
+  index: -1
+light_trg1
+  rotate: false
+  xy: 374, 2
+  size: 121, 165
+  orig: 121, 165
+  offset: 0, 0
+  index: -1
+light_trg2
+  rotate: false
+  xy: 1158, 2
+  size: 106, 142
+  orig: 106, 142
+  offset: 0, 0
+  index: -1
+per_sk01_01
+  rotate: false
+  xy: 380, 169
+  size: 39, 69
+  orig: 39, 69
+  offset: 0, 0
+  index: -1
+per_sk01_02
+  rotate: true
+  xy: 491, 169
+  size: 66, 143
+  orig: 66, 143
+  offset: 0, 0
+  index: -1
+per_sk01_03
+  rotate: true
+  xy: 2, 210
+  size: 40, 133
+  orig: 40, 133
+  offset: 0, 0
+  index: -1
+per_sk01_04
+  rotate: false
+  xy: 1561, 2
+  size: 46, 131
+  orig: 46, 131
+  offset: 0, 0
+  index: -1
+per_sk01_05
+  rotate: true
+  xy: 636, 154
+  size: 99, 138
+  orig: 99, 138
+  offset: 0, 0
+  index: -1
+prismlight_01
+  rotate: false
+  xy: 1381, 114
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+shockwave_3_1
+  rotate: true
+  xy: 273, 173
+  size: 69, 105
+  orig: 69, 105
+  offset: 0, 0
+  index: -1
+shockwave_3_1_soo
+  rotate: false
+  xy: 137, 203
+  size: 39, 50
+  orig: 39, 50
+  offset: 0, 0
+  index: -1
+shockwave_3_5
+  rotate: false
+  xy: 178, 203
+  size: 40, 49
+  orig: 40, 49
+  offset: 0, 0
+  index: -1
+star
+  rotate: false
+  xy: 117, 2
+  size: 84, 199
+  orig: 84, 199
+  offset: 0, 0
+  index: -1
+water_spray_02
+  rotate: false
+  xy: 421, 169
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: false
+  xy: 1202, 146
+  size: 61, 63
+  orig: 61, 63
+  offset: 0, 0
+  index: -1
+water_spray_04
+  rotate: true
+  xy: 220, 173
+  size: 77, 51
+  orig: 77, 51
+  offset: 0, 0
+  index: -1

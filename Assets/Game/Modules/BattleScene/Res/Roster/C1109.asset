@@ -1,0 +1,598 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1109
+  m_EditorClassIdentifier:
+  heroId: c1109
+  label: "兰蒂"
+  skin: default
+  model:
+    source: characterlab/source/model/landy.scsp
+    document: {fileID: 4900000, guid: a5e7e1159ca759e6b44ff67b1c6c4fb3, type: 3}
+    atlas: {fileID: 4900000, guid: fa1372d8e8f35898a7d9cdb65de4576e, type: 3}
+    pageNames:
+    - landy.sct
+    pages:
+    - {fileID: 2800000, guid: 4ecfa17fbf645de5bb58f7bc85f15c82, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 2b14450e5378506c83b8b0807db9de30, type: 3}
+  - {fileID: 4900000, guid: d71cd4dde6be500bb23ea249fbcb6421, type: 3}
+  - {fileID: 4900000, guid: 58c769d22cf452fbaa30df930a460f79, type: 3}
+  skillAssets:
+  - source: camera/landy_sk01_cm.scsp
+    document: {fileID: 4900000, guid: 32aae8950d375c9d87174c104a7ca319, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/landy_sk02_01_cm.scsp
+    document: {fileID: 4900000, guid: 7cdd57e5e4655b989d7c95f1d50cf7c2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/landy_sk02_02_cm.scsp
+    document: {fileID: 4900000, guid: 3c9d1d56c4045bc583d25298adbc8e9a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/landy_sk3_2eff_cm.scsp
+    document: {fileID: 4900000, guid: 8561107ca8a35fed8f9aab4c45a39b96, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/landy_sk3_3eff_cm.scsp
+    document: {fileID: 4900000, guid: 9a452709667a5c908623041967e86050, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/landy_sk3eff_final_cm.scsp
+    document: {fileID: 4900000, guid: f9791b96fc0259e9a435764fe6ecc35a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1109_3.webp
+    document: {fileID: 4900000, guid: 4c0e48fe72055a81a328cbb058174c53, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: d58503849a485679a0a2296ff3d10b38, type: 3}
+    - {fileID: 2800000, guid: a0f2c456495d55f8920629d4304778cc, type: 3}
+    - {fileID: 2800000, guid: b343baab324c5202a351359a11dbc0a9, type: 3}
+    - {fileID: 2800000, guid: 8daf789c8349553d8e7cd6d818322f12, type: 3}
+    - {fileID: 2800000, guid: bf424d5fec8a50658179e3d7a0de2e93, type: 3}
+    - {fileID: 2800000, guid: 7d0047a28ec45c86923540c3ceed7c9e, type: 3}
+    - {fileID: 2800000, guid: 2764fd12054959599213e4e374ca08a3, type: 3}
+    - {fileID: 2800000, guid: f57c2914f59c582dad449089cb8e53df, type: 3}
+    - {fileID: 2800000, guid: 351fbb81372a539b81af78693a5374a4, type: 3}
+    - {fileID: 2800000, guid: ed0e189c9d6c5b60b38f12fb47feec23, type: 3}
+    - {fileID: 2800000, guid: 06795a98ba4054b888f9c2f8b1df406e, type: 3}
+    - {fileID: 2800000, guid: 5e752aa1587d58c58d1203a6e1d2ff6a, type: 3}
+    - {fileID: 2800000, guid: 207236e21b975335951104af83ea685f, type: 3}
+    - {fileID: 2800000, guid: faf1c239729850e58211fcdd5eea6247, type: 3}
+    - {fileID: 2800000, guid: 27ee8496fd825f2fb5ac80f5c3f70c99, type: 3}
+    - {fileID: 2800000, guid: 7c21a82a47495f16a6062e8d1a0f48ca, type: 3}
+    - {fileID: 2800000, guid: c9c697c3d38d58eca10ea2beee207346, type: 3}
+    - {fileID: 2800000, guid: 272db8980afc5985888fcbe966ad0dc9, type: 3}
+    - {fileID: 2800000, guid: 09e8c6b3c71c526eafdbba9df38fc791, type: 3}
+    - {fileID: 2800000, guid: 56a18f028b3f5683b316adadf49ac1ec, type: 3}
+    - {fileID: 2800000, guid: 0192d0714ca95c75aea1b10bb645446c, type: 3}
+    - {fileID: 2800000, guid: 755f88ca117858a6be47e52a28e0ec31, type: 3}
+    - {fileID: 2800000, guid: 85c7080628e0504e88279a0089160238, type: 3}
+    - {fileID: 2800000, guid: 110a9c56bd31524c94c53d47feb3731d, type: 3}
+    - {fileID: 2800000, guid: 36751aa8c1845bdd842513f114cbb835, type: 3}
+    - {fileID: 2800000, guid: c94553fccc005f39932c5e0d1ec95880, type: 3}
+    - {fileID: 2800000, guid: be35ae31374d5a68a654145f6c812b78, type: 3}
+    - {fileID: 2800000, guid: 0f95db41b2435011a1e8167ffe44c216, type: 3}
+    - {fileID: 2800000, guid: b0381dc7a98352618a0972608729e12b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/bri_sk01_pati.particle
+    document: {fileID: 4900000, guid: 7edc79584a3c5aefbed46023b1aaa68f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_b_idle_01.cfx
+    document: {fileID: 4900000, guid: d6962eaa2f6356a798d2691ef129044f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_b_idle_pati1.particle
+    document: {fileID: 4900000, guid: ae53331291fd52c8a8ab3dd9465b3f72, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_b_idle_ready_01.cfx
+    document: {fileID: 4900000, guid: 95484cb2d9a75043ad2e41c1f7848ee9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_b_idle_ready_02.cfx
+    document: {fileID: 4900000, guid: 3c0066c46b6755b1ba56f69cb6cf7bd9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_b_idle_ready_eff_b.scsp
+    document: {fileID: 4900000, guid: fb01c82b972b55bc8443e02be2aa01cc, type: 3}
+    atlas: {fileID: 4900000, guid: 3530dbe746f4570d8999c2ffae6a5244, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_b_idle_ready_eff_f.scsp
+    document: {fileID: 4900000, guid: aed35f11bf8151439a72c81f6252d6b1, type: 3}
+    atlas: {fileID: 4900000, guid: 02d02559a51f5c95980ce282a3b43c85, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_robot.scsp
+    document: {fileID: 4900000, guid: 7434f0c234d15e6e86170b569680c7c6, type: 3}
+    atlas: {fileID: 4900000, guid: 8e125529828d5b48a6322e59b1049b82, type: 3}
+    pageNames:
+    - landy_robot.sct
+    pages:
+    - {fileID: 2800000, guid: 905b4c1e51c65739ad744866ec2a3fd5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk01_eff.cfx
+    document: {fileID: 4900000, guid: bf7c4e6178a25485b033052b5ef7b72d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk01_eff.scsp
+    document: {fileID: 4900000, guid: bab0e3ae874d558ebc57c67d6082b202, type: 3}
+    atlas: {fileID: 4900000, guid: 56af61c1dc625ea38302551eb44249be, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_pati1.particle
+    document: {fileID: 4900000, guid: 35fd0a838a1a5175a6e4140b07b18dc8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk02_pati2.particle
+    document: {fileID: 4900000, guid: 2d616fe9d44859fd907af1bec8f8fa5d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk02_pati3.particle
+    document: {fileID: 4900000, guid: 10e602d3fe885f47994a63ae5a83cf4e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk02_pati4.particle
+    document: {fileID: 4900000, guid: 68773059135752769e82459522b75a56, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk02_self_eff.cfx
+    document: {fileID: 4900000, guid: 6d05f2c59a75539598581f38216a1027, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk02_self_eff_b.scsp
+    document: {fileID: 4900000, guid: f3021a80d8495fc78ac105e8ce5b5929, type: 3}
+    atlas: {fileID: 4900000, guid: e9a7b44bda2e5d728ea8dcaf80d30a64, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_self_eff_f.scsp
+    document: {fileID: 4900000, guid: 0504d6781c5e54cdb4aa1e3ccf5474e0, type: 3}
+    atlas: {fileID: 4900000, guid: afe05b57a2f959bfa329a2a5da9e9245, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_eff.cfx
+    document: {fileID: 4900000, guid: f50b399f356b5a5aa5a7f6ba91c01d0c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_sk02_target_mi01_eff.scsp
+    document: {fileID: 4900000, guid: de3946ec70695a36b96b7b4c5e4954e3, type: 3}
+    atlas: {fileID: 4900000, guid: 315aeef7dbcb5b0e915e9ca4fe9743ff, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_mi02_eff.scsp
+    document: {fileID: 4900000, guid: a48446def90a50a19785198de986fb37, type: 3}
+    atlas: {fileID: 4900000, guid: 754d3f2e1f575eb2ac5b7c50e37a02e8, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_mi03_eff.scsp
+    document: {fileID: 4900000, guid: 181e0b82bd465b568209dab83e45a79c, type: 3}
+    atlas: {fileID: 4900000, guid: 0dae9671282b5d67870aa6691a24989d, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_pang01_eff_b.scsp
+    document: {fileID: 4900000, guid: ff8ba0cab4485c159b023ff765d76144, type: 3}
+    atlas: {fileID: 4900000, guid: cb60e0915313559cb824d043fae27af5, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_pang01_eff_f.scsp
+    document: {fileID: 4900000, guid: b1ddf63148385ef580dc52443613a91a, type: 3}
+    atlas: {fileID: 4900000, guid: 5d50a9e21f605564a31b6d95c627a13f, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_pang02_eff_b.scsp
+    document: {fileID: 4900000, guid: 54c233d125c253898f27c69af817255f, type: 3}
+    atlas: {fileID: 4900000, guid: bd56257ed49552f2b963d4b7f6872555, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk02_target_pang02_eff_f.scsp
+    document: {fileID: 4900000, guid: 5b02868d2f3356d5882c673de930f9fb, type: 3}
+    atlas: {fileID: 4900000, guid: 2311e7d15e715de68c58646f26fdd31b, type: 3}
+    pageNames:
+    - landy_sk0102.sct
+    pages:
+    - {fileID: 2800000, guid: ce87c8a11afb5b449464aae4ae400c9c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: 51ea54a0acbc5973aae356c15f393a19, type: 3}
+    atlas: {fileID: 4900000, guid: d45daf62081c5b95a0a619bd72fd81c3, type: 3}
+    pageNames:
+    - landy_sk3_1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 2ad5da7fba7058cbbdafdaa39a91ae95, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: ad8c7fd27bc55e40847d3da759462f03, type: 3}
+    atlas: {fileID: 4900000, guid: 1a72e0587c5f5e51b2fc1d8716268604, type: 3}
+    pageNames:
+    - landy_sk3_1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: b73bf8f1e91a58eb8f675b1c328fafa0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 8c3fe116ddfe57d38b4aff384a4c3b46, type: 3}
+    atlas: {fileID: 4900000, guid: e40591d6073352c2b5e4f777708c6cb8, type: 3}
+    pageNames:
+    - landy_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 6c19b92958a7544eadc6f86fe7deae56, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: f22fb384b3fc5db2b6ae43794b1cdc71, type: 3}
+    atlas: {fileID: 4900000, guid: c5e7591280ee5ba0b94cd9059c616740, type: 3}
+    pageNames:
+    - landy_sk3_2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 93fbde89a1f25d55bf9d82d3dbd397ed, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3_3eff_b.scsp
+    document: {fileID: 4900000, guid: fccb4859ca8256a1a2fac64f645b5a3f, type: 3}
+    atlas: {fileID: 4900000, guid: 2f0bbeaad15851b3a14e7d3ff2fd8cc4, type: 3}
+    pageNames:
+    - landy_sk3_3eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: be3a37b75f705b7e9e464faf8c36ae17, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3_3eff_f.scsp
+    document: {fileID: 4900000, guid: 5c3b92f7c8f85adab176577855248b8a, type: 3}
+    atlas: {fileID: 4900000, guid: c346f1d652915ad4bd408a0dc96e97a8, type: 3}
+    pageNames:
+    - landy_sk3_3eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 4c958f3fb2805186b975fbda8ac9d74b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_sk3eff_final.scsp
+    document: {fileID: 4900000, guid: bdcc41ee280c52fbb853130a2ac236d4, type: 3}
+    atlas: {fileID: 4900000, guid: feb83e62a9bf5ecc93bd7a9403365bc0, type: 3}
+    pageNames:
+    - landy_sk3eff_final.sct
+    pages:
+    - {fileID: 2800000, guid: 7246d0fa318d5c138faa8c4b2ceef57b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/landy_skill_03_01.cfx
+    document: {fileID: 4900000, guid: 9348e85869fc546986e0f6b42a9e372d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 5d0bf6d11bee5f24a92e9c849277d3eb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_skill_03_03.cfx
+    document: {fileID: 4900000, guid: c0409fded10f5f59905225e3a463e2dc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 8fe06a7b03a95a6e851b0ba3528b8e5f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/landy_skill_03_final_pati01.particle
+    document: {fileID: 4900000, guid: f77178f3edb75b8185eae7efc9faf582, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/landy.timeline
+    document: {fileID: 4900000, guid: f43957cdb3a35801a438b2e585ee993a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e42112fe9a7aa364b80601c41eac7ec7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/landy_sk3_2eff_node_self.scsp
+    document: {fileID: 4900000, guid: 8c49e9cdec2c5194b1dc1636d8b3417f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/landy_sk3_3eff_node_target.scsp
+    document: {fileID: 4900000, guid: 6f1ffd08ef1259ffa11176937891e3e2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 209941fa0ce85ccf8a04f0293069bed3, type: 3}
+  - {fileID: 21300000, guid: d65c31cfa77c5bc6b9b4022d7cf3b479, type: 3}
+  - {fileID: 21300000, guid: 078cb2648aa853f3a258ff8081a1cb44, type: 3}
+  - {fileID: 21300000, guid: 9bd0f2df4928559db0a2f25bbf3d67c2, type: 3}
+  - {fileID: 21300000, guid: 4eb75fde4f675fc1a67167657ca79184, type: 3}

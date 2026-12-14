@@ -58,7 +58,8 @@ namespace AstralOath.Client.BattleScene
         internal static bool IsDisplayed(BattleStatusKind kind) => kind != BattleStatusKind.AttackGrowth &&
             kind != BattleStatusKind.CriticalCharge && kind != BattleStatusKind.DeathGrowth &&
             kind != BattleStatusKind.DefenseGrowth && kind != BattleStatusKind.GuardHitCount &&
-            kind != BattleStatusKind.AttackMomentum && kind != BattleStatusKind.SpeedMomentum && kind != BattleStatusKind.KirisFocus;
+            kind != BattleStatusKind.AttackMomentum && kind != BattleStatusKind.SpeedMomentum &&
+            kind != BattleStatusKind.KirisFocus && kind != BattleStatusKind.SkillDamageMomentum;
 
         public void Validate()
         {

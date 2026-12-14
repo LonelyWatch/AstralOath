@@ -1,0 +1,391 @@
+
+axe_fire_m_skill3_2.sct
+size: 506,1250
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cu_acc_hair
+  rotate: true
+  xy: 287, 555
+  size: 20, 17
+  orig: 20, 17
+  offset: 0, 0
+  index: -1
+cu_acc_hair_ball_l
+  rotate: false
+  xy: 410, 1152
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+cu_acc_hair_ball_l_sh
+  rotate: false
+  xy: 448, 1152
+  size: 36, 36
+  orig: 36, 36
+  offset: 0, 0
+  index: -1
+cu_acc_hair_ball_r
+  rotate: false
+  xy: 348, 1211
+  size: 35, 32
+  orig: 35, 32
+  offset: 0, 0
+  index: -1
+cu_acc_hair_ball_r_sh
+  rotate: false
+  xy: 414, 1190
+  size: 35, 32
+  orig: 35, 32
+  offset: 0, 0
+  index: -1
+cu_acc_hair_l
+  rotate: true
+  xy: 443, 191
+  size: 73, 61
+  orig: 73, 61
+  offset: 0, 0
+  index: -1
+cu_acc_hair_l_sh
+  rotate: true
+  xy: 443, 266
+  size: 73, 61
+  orig: 73, 61
+  offset: 0, 0
+  index: -1
+cu_acc_hair_r
+  rotate: false
+  xy: 411, 871
+  size: 65, 57
+  orig: 65, 57
+  offset: 0, 0
+  index: -1
+cu_acc_hair_r_sh
+  rotate: false
+  xy: 433, 394
+  size: 65, 57
+  orig: 65, 57
+  offset: 0, 0
+  index: -1
+cu_acc_hair_ribbon
+  rotate: true
+  xy: 408, 564
+  size: 104, 96
+  orig: 104, 96
+  offset: 0, 0
+  index: -1
+cu_acc_hair_ribbon_sh
+  rotate: true
+  xy: 408, 458
+  size: 104, 96
+  orig: 104, 96
+  offset: 0, 0
+  index: -1
+cu_acc_waist_ribbon
+  rotate: false
+  xy: 437, 2
+  size: 67, 50
+  orig: 67, 50
+  offset: 0, 0
+  index: -1
+cu_acc_waist_ribbon_sh
+  rotate: false
+  xy: 437, 54
+  size: 67, 50
+  orig: 67, 50
+  offset: 0, 0
+  index: -1
+cu_add_waist
+  rotate: false
+  xy: 306, 555
+  size: 100, 118
+  orig: 100, 118
+  offset: 0, 0
+  index: -1
+cu_add_waist_sh
+  rotate: false
+  xy: 306, 675
+  size: 100, 118
+  orig: 100, 118
+  offset: 0, 0
+  index: -1
+cu_arm_front
+  rotate: true
+  xy: 267, 2
+  size: 238, 168
+  orig: 238, 168
+  offset: 0, 0
+  index: -1
+cu_arm_front_sh
+  rotate: false
+  xy: 2, 410
+  size: 238, 168
+  orig: 238, 168
+  offset: 0, 0
+  index: -1
+cu_body
+  rotate: true
+  xy: 267, 242
+  size: 117, 174
+  orig: 117, 174
+  offset: 0, 0
+  index: -1
+cu_body_sh
+  rotate: false
+  xy: 187, 580
+  size: 117, 174
+  orig: 117, 174
+  offset: 0, 0
+  index: -1
+cu_dress
+  rotate: false
+  xy: 2, 580
+  size: 183, 160
+  orig: 183, 160
+  offset: 0, 0
+  index: -1
+cu_dress_sh
+  rotate: false
+  xy: 2, 742
+  size: 183, 160
+  orig: 183, 160
+  offset: 0, 0
+  index: -1
+cu_earring
+  rotate: true
+  xy: 411, 930
+  size: 12, 26
+  orig: 12, 26
+  offset: 0, 0
+  index: -1
+cu_earring_sh
+  rotate: true
+  xy: 439, 930
+  size: 12, 26
+  orig: 12, 26
+  offset: 0, 0
+  index: -1
+cu_finger
+  rotate: true
+  xy: 478, 871
+  size: 27, 13
+  orig: 27, 13
+  offset: 0, 0
+  index: -1
+cu_finger_sh
+  rotate: true
+  xy: 486, 1152
+  size: 27, 13
+  orig: 27, 13
+  offset: 0, 0
+  index: -1
+cu_frill
+  rotate: false
+  xy: 2, 904
+  size: 171, 149
+  orig: 171, 149
+  offset: 0, 0
+  index: -1
+cu_frill_sh
+  rotate: false
+  xy: 2, 1055
+  size: 171, 149
+  orig: 171, 149
+  offset: 0, 0
+  index: -1
+cu_hair_inner_l
+  rotate: true
+  xy: 385, 1211
+  size: 34, 27
+  orig: 34, 27
+  offset: 0, 0
+  index: -1
+cu_hair_inner_l_sh
+  rotate: false
+  xy: 173, 1217
+  size: 34, 27
+  orig: 34, 27
+  offset: 0, 0
+  index: -1
+cu_hair_inner_r
+  rotate: false
+  xy: 209, 1217
+  size: 27, 24
+  orig: 27, 24
+  offset: 0, 0
+  index: -1
+cu_hair_inner_r_sh
+  rotate: false
+  xy: 238, 1217
+  size: 27, 24
+  orig: 27, 24
+  offset: 0, 0
+  index: -1
+cu_hair_la
+  rotate: false
+  xy: 2, 1206
+  size: 53, 42
+  orig: 53, 42
+  offset: 0, 0
+  index: -1
+cu_hair_la_sh
+  rotate: false
+  xy: 57, 1206
+  size: 53, 42
+  orig: 53, 42
+  offset: 0, 0
+  index: -1
+cu_hair_lb
+  rotate: false
+  xy: 112, 1206
+  size: 59, 29
+  orig: 59, 29
+  offset: 0, 0
+  index: -1
+cu_hair_lb_sh
+  rotate: false
+  xy: 348, 1180
+  size: 59, 29
+  orig: 59, 29
+  offset: 0, 0
+  index: -1
+cu_hair_lc
+  rotate: false
+  xy: 242, 410
+  size: 17, 43
+  orig: 17, 43
+  offset: 0, 0
+  index: -1
+cu_hair_lc_sh
+  rotate: true
+  xy: 242, 555
+  size: 17, 43
+  orig: 17, 43
+  offset: 0, 0
+  index: -1
+cu_hair_r
+  rotate: true
+  xy: 443, 341
+  size: 51, 61
+  orig: 51, 61
+  offset: 0, 0
+  index: -1
+cu_hair_r_sh
+  rotate: true
+  xy: 285, 1180
+  size: 51, 61
+  orig: 51, 61
+  offset: 0, 0
+  index: -1
+cu_hair_tail_l
+  rotate: false
+  xy: 267, 361
+  size: 164, 95
+  orig: 164, 95
+  offset: 0, 0
+  index: -1
+cu_hair_tail_l_sh
+  rotate: false
+  xy: 242, 458
+  size: 164, 95
+  orig: 164, 95
+  offset: 0, 0
+  index: -1
+cu_hair_tail_r
+  rotate: false
+  xy: 410, 944
+  size: 94, 102
+  orig: 94, 102
+  offset: 0, 0
+  index: -1
+cu_hair_tail_r_sh
+  rotate: false
+  xy: 410, 1048
+  size: 94, 102
+  orig: 94, 102
+  offset: 0, 0
+  index: -1
+cu_head
+  rotate: true
+  xy: 187, 756
+  size: 154, 112
+  orig: 154, 112
+  offset: 0, 0
+  index: -1
+cu_head_sh
+  rotate: true
+  xy: 175, 912
+  size: 154, 112
+  orig: 154, 112
+  offset: 0, 0
+  index: -1
+cu_red
+  rotate: true
+  xy: 437, 106
+  size: 83, 65
+  orig: 83, 65
+  offset: 0, 0
+  index: -1
+cu_red_sh
+  rotate: false
+  xy: 411, 804
+  size: 83, 65
+  orig: 83, 65
+  offset: 0, 0
+  index: -1
+cu_skirt
+  rotate: false
+  xy: 408, 670
+  size: 93, 65
+  orig: 93, 65
+  offset: 0, 0
+  index: -1
+cu_skirt_sh
+  rotate: false
+  xy: 411, 737
+  size: 93, 65
+  orig: 93, 65
+  offset: 0, 0
+  index: -1
+cu_tail
+  rotate: false
+  xy: 175, 1068
+  size: 108, 147
+  orig: 108, 147
+  offset: 0, 0
+  index: -1
+cu_tail_sh
+  rotate: false
+  xy: 301, 795
+  size: 108, 147
+  orig: 108, 147
+  offset: 0, 0
+  index: -1
+cu_thigh
+  rotate: false
+  xy: 289, 944
+  size: 119, 116
+  orig: 119, 116
+  offset: 0, 0
+  index: -1
+cu_thigh_sh
+  rotate: false
+  xy: 289, 1062
+  size: 119, 116
+  orig: 119, 116
+  offset: 0, 0
+  index: -1
+cu_weapon
+  rotate: false
+  xy: 2, 2
+  size: 263, 202
+  orig: 263, 202
+  offset: 0, 0
+  index: -1
+cu_weapon_sh
+  rotate: false
+  xy: 2, 206
+  size: 263, 202
+  orig: 263, 202
+  offset: 0, 0
+  index: -1

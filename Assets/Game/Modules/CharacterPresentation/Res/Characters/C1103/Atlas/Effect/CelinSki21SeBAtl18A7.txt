@@ -1,0 +1,62 @@
+
+celine_skill2_1_self_b.sct
+size: 123,435
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_08
+  rotate: true
+  xy: 83, 256
+  size: 58, 34
+  orig: 58, 34
+  offset: 0, 0
+  index: -1
+cloud_big_09
+  rotate: false
+  xy: 2, 201
+  size: 96, 53
+  orig: 96, 53
+  offset: 0, 0
+  index: -1
+cloud_big_10
+  rotate: false
+  xy: 2, 124
+  size: 118, 75
+  orig: 118, 75
+  offset: 0, 0
+  index: -1
+self_fire_b1_1
+  rotate: false
+  xy: 2, 256
+  size: 79, 47
+  orig: 79, 47
+  offset: 0, 0
+  index: -1
+self_fire_b1_2
+  rotate: false
+  xy: 2, 305
+  size: 79, 47
+  orig: 79, 47
+  offset: 0, 0
+  index: -1
+self_fire_b1_3
+  rotate: true
+  xy: 2, 354
+  size: 79, 47
+  orig: 79, 47
+  offset: 0, 0
+  index: -1
+self_fire_b1_4
+  rotate: true
+  xy: 51, 354
+  size: 79, 47
+  orig: 79, 47
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 2, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

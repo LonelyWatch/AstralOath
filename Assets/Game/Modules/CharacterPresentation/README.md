@@ -1,6 +1,6 @@
 # CharacterPresentation
 
-角色专属界面素材按 ID 和用途读取，小头像分组按 `(角色数字 ID - 1) / 32` 向下取整。增量接入时保留既有 GUID 和分组，检查 `HeroUiYooLoadTests` 的逐角色释放记录。遇到同一骨骼有多条旋转轨时，保留源顺序并检查母包是否支持 `astraloath-scsp/6`。演出清单内的 PNG 使用角色纹理导入规则，界面小头像仍使用 Sprite 导入规则。
+角色专属界面素材按 ID 和用途读取，小头像分组按 `(角色数字 ID - 1) / 32` 向下取整。增量接入时保留既有 GUID 和分组，检查 `HeroUiYooLoadTests` 的逐角色释放记录。遇到同一骨骼有多条旋转轨时，保留源顺序并检查母包是否支持 `astraloath-scsp/6`。如果特效包装文件缺失，先核对同帧父节点是否已包含该发射器。仅在源文件哈希、节点和时序均吻合时用 `reviewed_stage` 排除重复引用，换包后重验。演出清单内的 PNG 使用角色纹理导入规则，界面小头像仍使用 Sprite 导入规则。
 
 编队通过 `CharacterUiArt.AcquireModelPreviewAsync` 在资源租约内准备待机模型。它保留预览数据和借用图集所需的句柄，支持取消，遵循原加载期限。战斗和立绘继续用 `AcquireSkeletonAsync` 取得完整数据。
 

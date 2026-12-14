@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/chou_sk03_01_eff_self_b.scsp/json",
+  "atlasAddress": "characterlab/source/effect/chou_sk03_01_eff_self_b.atlas",
+  "pages": [
+    {
+      "name": "chou_sk03_01_eff_self_b.sct",
+      "address": "characterlab/source/effect/chou_sk03_01_eff_self_b.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,104 @@
+
+violetto_m_03-2_butterfly_right.sct
+size: 415,2011
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+butterfly_big_1-1
+  rotate: true
+  xy: 2, 745
+  size: 270, 389
+  orig: 270, 389
+  offset: 0, 0
+  index: -1
+butterfly_big_1-2
+  rotate: true
+  xy: 2, 1017
+  size: 270, 389
+  orig: 270, 389
+  offset: 0, 0
+  index: -1
+butterfly_big_2-1
+  rotate: true
+  xy: 2, 1289
+  size: 359, 374
+  orig: 359, 374
+  offset: 0, 0
+  index: -1
+butterfly_big_2-2
+  rotate: true
+  xy: 2, 1650
+  size: 359, 374
+  orig: 359, 374
+  offset: 0, 0
+  index: -1
+ch/skill3_data1
+  rotate: false
+  xy: 2, 2
+  size: 241, 126
+  orig: 241, 126
+  offset: 0, 0
+  index: -1
+ch/skill3_data1_br
+  rotate: false
+  xy: 2, 139
+  size: 253, 127
+  orig: 253, 127
+  offset: 0, 0
+  index: -1
+ch/skill3_data2
+  rotate: true
+  xy: 245, 2
+  size: 135, 160
+  orig: 135, 160
+  offset: 0, 0
+  index: -1
+ch/skill3_data2_br
+  rotate: true
+  xy: 257, 139
+  size: 137, 156
+  orig: 137, 156
+  offset: 0, 0
+  index: -1
+ch/skill3_data3
+  rotate: false
+  xy: 2, 430
+  size: 191, 153
+  orig: 191, 153
+  offset: 0, 0
+  index: -1
+ch/skill3_data3_br
+  rotate: false
+  xy: 195, 430
+  size: 198, 154
+  orig: 198, 154
+  offset: 0, 0
+  index: -1
+ch/skill3_data4
+  rotate: false
+  xy: 2, 585
+  size: 187, 156
+  orig: 187, 156
+  offset: 0, 0
+  index: -1
+ch/skill3_data4_br
+  rotate: false
+  xy: 191, 586
+  size: 192, 157
+  orig: 192, 157
+  offset: 0, 0
+  index: -1
+ch/skill3_data5
+  rotate: false
+  xy: 2, 268
+  size: 182, 148
+  orig: 182, 148
+  offset: 0, 0
+  index: -1
+ch/skill3_data5_br
+  rotate: false
+  xy: 186, 278
+  size: 188, 150
+  orig: 188, 150
+  offset: 0, 0
+  index: -1

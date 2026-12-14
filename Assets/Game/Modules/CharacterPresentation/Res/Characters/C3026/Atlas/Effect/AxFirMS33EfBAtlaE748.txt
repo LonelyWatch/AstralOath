@@ -1,0 +1,146 @@
+
+axe_fire_m_sk3_3eff_b.sct
+size: 482,1497
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_axe_fire_m
+  rotate: false
+  xy: 2, 2
+  size: 478, 312
+  orig: 478, 312
+  offset: 0, 0
+  index: -1
+bg_axe_fire_m_spdln1
+  rotate: false
+  xy: 2, 316
+  size: 420, 231
+  orig: 420, 231
+  offset: 0, 0
+  index: -1
+bg_axe_fire_m_spdln2
+  rotate: false
+  xy: 2, 549
+  size: 420, 231
+  orig: 420, 231
+  offset: 0, 0
+  index: -1
+dust_afm_1_4
+  rotate: false
+  xy: 424, 765
+  size: 22, 156
+  orig: 22, 156
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 294, 1019
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lightning_afm_2_7
+  rotate: true
+  xy: 424, 736
+  size: 27, 35
+  orig: 27, 35
+  offset: 0, 0
+  index: -1
+lightning_afm_3_1
+  rotate: true
+  xy: 294, 782
+  size: 69, 96
+  orig: 69, 96
+  offset: 0, 0
+  index: -1
+lightning_afm_3_2
+  rotate: true
+  xy: 294, 853
+  size: 59, 69
+  orig: 59, 69
+  offset: 0, 0
+  index: -1
+rock_afm_1
+  rotate: true
+  xy: 424, 495
+  size: 25, 49
+  orig: 25, 49
+  offset: 0, 0
+  index: -1
+smoke_afm_1_1
+  rotate: true
+  xy: 358, 1296
+  size: 143, 111
+  orig: 143, 111
+  offset: 0, 0
+  index: -1
+smoke_afm_1_2
+  rotate: false
+  xy: 2, 1345
+  size: 238, 150
+  orig: 238, 150
+  offset: 0, 0
+  index: -1
+smoke_afm_1_3
+  rotate: false
+  xy: 294, 923
+  size: 176, 94
+  orig: 176, 94
+  offset: 0, 0
+  index: -1
+smoke_afm_1_4
+  rotate: true
+  xy: 424, 522
+  size: 124, 42
+  orig: 124, 42
+  offset: 0, 0
+  index: -1
+smoke_afm_1_5
+  rotate: true
+  xy: 424, 648
+  size: 86, 37
+  orig: 86, 37
+  offset: 0, 0
+  index: -1
+smoke_afm_1_6
+  rotate: false
+  xy: 273, 1190
+  size: 201, 104
+  orig: 201, 104
+  offset: 0, 0
+  index: -1
+wave_afm_round_1
+  rotate: false
+  xy: 2, 782
+  size: 290, 290
+  orig: 290, 290
+  offset: 0, 0
+  index: -1
+wave_afm_round_2
+  rotate: false
+  xy: 2, 1074
+  size: 269, 269
+  orig: 269, 269
+  offset: 0, 0
+  index: -1
+whitebox_1
+  rotate: false
+  xy: 468, 522
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1
+wind_round_1
+  rotate: true
+  xy: 242, 1345
+  size: 147, 114
+  orig: 147, 114
+  offset: 0, 0
+  index: -1
+wind_round_2
+  rotate: false
+  xy: 424, 316
+  size: 56, 177
+  orig: 56, 177
+  offset: 0, 0
+  index: -1

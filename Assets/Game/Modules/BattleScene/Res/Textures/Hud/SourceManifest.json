@@ -12801,6 +12801,656 @@
         82,
         84
       ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1101/Ui/List/C1101S.png",
+      "source": "SevenEpicRaw/face/c1101_s.png",
+      "sha256": "78620b66522cb592d78b786e3541091837acdf9c89244373f33ab3808b0ae51c",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1101/Ui/Wide/C1101Su.png",
+      "source": "SevenEpicRaw/face/c1101_su.png",
+      "sha256": "740062f820184006e457ee5fcb865ce44a2fb90f4d45799cbb1cfb67ca808f84",
+      "width": 324,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        322,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1103/Ui/List/C1103S.png",
+      "source": "SevenEpicRaw/face/c1103_s.png",
+      "sha256": "4b36fa7fb9b37c5241f7cd3d55f23b1c77bc662f50d7bfff5de839262cbf8ea3",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1103/Ui/Wide/C1103Su.png",
+      "source": "SevenEpicRaw/face/c1103_su.png",
+      "sha256": "c186ef7423df384a06ad3a2639b559bfb625de5ebe3d5918dc348470636ef59b",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        11,
+        361,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1107/Ui/List/C1107S.png",
+      "source": "SevenEpicRaw/face/c1107_s.png",
+      "sha256": "0bd3fc100ed4bc4ce872d02ed1ca1c9bc20bf6ae674e6df257054be9bba74514",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1107/Ui/Wide/C1107Su.png",
+      "source": "SevenEpicRaw/face/c1107_su.png",
+      "sha256": "c0dd690c01b9a1c5f7d6b62f4c95f382263bc1016b5f8ae8e9cf369ba44bfd1f",
+      "width": 268,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        254,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1109/Ui/List/C1109S.png",
+      "source": "SevenEpicRaw/face/c1109_s.png",
+      "sha256": "a3cdeab891463941c31c9795c4a0e43e081b1bf14943cf29314669ff2c5bae2d",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1109/Ui/Wide/C1109Su.png",
+      "source": "SevenEpicRaw/face/c1109_su.png",
+      "sha256": "957be282752b4ebb08235bd87fb1071f65edf4ae82a1c9b1ddcd78c343eda067",
+      "width": 373,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        371,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2024/Ui/List/C2024S.png",
+      "source": "SevenEpicRaw/face/c2024_s.png",
+      "sha256": "dd78bd76448e34d9a1b517dffb69ae28e5695aed63706427ede07887f6b6cc9f",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2024/Ui/Wide/C2024Su.png",
+      "source": "SevenEpicRaw/face/c2024_su.png",
+      "sha256": "4b20f0dd64811673f0d098398a3903ff8c0a5709d3a2134289b055088f0e9500",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        8,
+        382,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2070/Ui/List/C2070S.png",
+      "source": "SevenEpicRaw/face/c2070_s.png",
+      "sha256": "08256aa724d45356b5ccb9340b0926829a931bb6d1595edaefdc267830b77850",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2070/Ui/Wide/C2070Su.png",
+      "source": "SevenEpicRaw/face/c2070_su.png",
+      "sha256": "bce85510fdcdb4df4113fea5f5b8478da02d745e3a98d8155d6cf5b0ce2823ef",
+      "width": 246,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        234,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2074/Ui/List/C2074S.png",
+      "source": "SevenEpicRaw/face/c2074_s.png",
+      "sha256": "6ac8324738c4dbf0600c35691b66e6d461a2fa4d7f39afc402bd0e40c8d453f8",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2074/Ui/Wide/C2074Su.png",
+      "source": "SevenEpicRaw/face/c2074_su.png",
+      "sha256": "e1b14c69275c83fe2cbc1bf3f2b23e73a9769861a21a43c12580a09fcad491f7",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        428,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C3026/Ui/List/C3026S.png",
+      "source": "SevenEpicRaw/face/c3026_s.png",
+      "sha256": "8075d84a76dd04725e85e19ce8f9833ba02e4cafd9128e0cde57892eecbb2d37",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C3026/Ui/Wide/C3026Su.png",
+      "source": "SevenEpicRaw/face/c3026_su.png",
+      "sha256": "42a41a023d525cbc5b7be8e891a267350f4551ebaeeaf26622d49032c534d76a",
+      "width": 290,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        288,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C4073/Ui/List/C4073S.png",
+      "source": "SevenEpicRaw/face/c4073_s.png",
+      "sha256": "0528859748201d307fba87d8afc22586f85d5329a62a860d8b12e39060d46cec",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C4073/Ui/Wide/C4073Su.png",
+      "source": "SevenEpicRaw/face/c4073_su.png",
+      "sha256": "17944a83435592b5ef4d6de9414c71c2329a3faf5cd8d066aaef7cca6ee5aa26",
+      "width": 436,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        8,
+        397,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C5016/Ui/List/C5016S.png",
+      "source": "SevenEpicRaw/face/c5016_s.png",
+      "sha256": "3dce12cc3ca1d7bf9147d5f638f347d323cbcaa1f9549bb30e872141c4509d29",
+      "width": 112,
+      "height": 112,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        112,
+        112
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C5016/Ui/Wide/C5016Su.png",
+      "source": "SevenEpicRaw/face/c5016_su.png",
+      "sha256": "cc03d9b48df57a9dfc6d95eb208034a24a64688048f7d6b7c0b576cef21323cc",
+      "width": 322,
+      "height": 206,
+      "alphaBoundsLTRB": [
+        0,
+        5,
+        320,
+        206
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1101/Ui/Skills/SkC11011.png",
+      "source": "SevenEpicRaw/skill/sk_c1101_1.png",
+      "sha256": "724a873f71b8f68212d74b7e1e8398b77ee6fb79695baa29a36ee62c13c7e115",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1101/Ui/Skills/SkC11012.png",
+      "source": "SevenEpicRaw/skill/sk_c1101_2.png",
+      "sha256": "ca00e18359a4f7aaee56039cde0836c0813a061173c6af5aa46df53994bd968c",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1101/Ui/Skills/SkC11013.png",
+      "source": "SevenEpicRaw/skill/sk_c1101_3.png",
+      "sha256": "1690b99cc1f8753e1192794029b42b4def6d7064c342cfdc5916ad5348c24401",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1103/Ui/Skills/SkC11031.png",
+      "source": "SevenEpicRaw/skill/sk_c1103_1.png",
+      "sha256": "aba2e8bb5e3755de11dbb816da06ff3f8fe3cdc901d4f8805a6ecc10582d3ca3",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1103/Ui/Skills/SkC11032.png",
+      "source": "SevenEpicRaw/skill/sk_c1103_2.png",
+      "sha256": "8415f690ce88cd092dd6e626f0b7cbbf651ee4b79957b447d472104186850ca3",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1103/Ui/Skills/SkC11033.png",
+      "source": "SevenEpicRaw/skill/sk_c1103_3.png",
+      "sha256": "6ca9fd1e08a75dfc7f1a4c5a8e3f2feefb1435e99bd0cfc1b49d021777b3b900",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1107/Ui/Skills/SkC11071.png",
+      "source": "SevenEpicRaw/skill/sk_c1107_1.png",
+      "sha256": "5f7894cfd787954f1ab15d921143385d7dfd21edaae6842a5c4b635b84c95518",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1107/Ui/Skills/SkC11072.png",
+      "source": "SevenEpicRaw/skill/sk_c1107_2.png",
+      "sha256": "00e08375b97378da70760b4772ca4c623ca85a4a432be80dafcdea5c1dbfa1ee",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1107/Ui/Skills/SkC11073.png",
+      "source": "SevenEpicRaw/skill/sk_c1107_3.png",
+      "sha256": "66c27083ae8a09763376cd8f29a0b657fa0e43aa874729e6cb1bdf4aaecf356c",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1109/Ui/Skills/SkC11091.png",
+      "source": "SevenEpicRaw/skill/sk_c1109_1.png",
+      "sha256": "11940e677c009605640293f9594b5f9070f62396c4b427f84c5d822d64ccfb80",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1109/Ui/Skills/SkC11092.png",
+      "source": "SevenEpicRaw/skill/sk_c1109_2.png",
+      "sha256": "5798a313dd19fd88263a1e991cf4b025c1f8709ca1ea6e1b639deb1b41479ec5",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C1109/Ui/Skills/SkC11093.png",
+      "source": "SevenEpicRaw/skill/sk_c1109_3.png",
+      "sha256": "b4beacb7c9c5c627d17c6c2788f2e925d37591fcf156b2344493b05cf4d39ea1",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2024/Ui/Skills/SkC20241.png",
+      "source": "SevenEpicRaw/skill/sk_c2024_1.png",
+      "sha256": "eee0b977c8df0cb608e8f4f9f83332860ad52c95a72c4d5983751e658eedd37c",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2024/Ui/Skills/SkC20242.png",
+      "source": "SevenEpicRaw/skill/sk_c2024_2.png",
+      "sha256": "43ea7a912263e11932ad6b9124140dcdf514021a0a17168e4a3bcf4515e1dece",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2024/Ui/Skills/SkC20243.png",
+      "source": "SevenEpicRaw/skill/sk_c2024_3.png",
+      "sha256": "da562600eac5b52655af9bd24662d37c2348c0f0b9633c372f68fc477326de0c",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2070/Ui/Skills/SkC20701.png",
+      "source": "SevenEpicRaw/skill/sk_c2070_1.png",
+      "sha256": "7e152d6884bebfd0910b43ae5c9f68033c8bfade5ae4f671d8762fe67f5b23f2",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2070/Ui/Skills/SkC20702.png",
+      "source": "SevenEpicRaw/skill/sk_c2070_2.png",
+      "sha256": "5479a4dee2ae4c2350e62eecff6e302901532097a37a6cbd603719f768a1dc20",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2070/Ui/Skills/SkC20703.png",
+      "source": "SevenEpicRaw/skill/sk_c2070_3.png",
+      "sha256": "b4f330912c1f475916c7c1dccf4b5e4072b2d6ae5c7706440d86308f20f67f16",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2074/Ui/Skills/SkC20741.png",
+      "source": "SevenEpicRaw/skill/sk_c2074_1.png",
+      "sha256": "4bcb24c8fe8429af257a4cb7cb99b5fedb06e7f5986c061c6922aabbf26d296b",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2074/Ui/Skills/SkC20742.png",
+      "source": "SevenEpicRaw/skill/sk_c2074_2.png",
+      "sha256": "d0c485e394f3b71fd916d2613482cbb70a473cff9816dbe8c3c086bd19bea2f7",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C2074/Ui/Skills/SkC20743.png",
+      "source": "SevenEpicRaw/skill/sk_c2074_3.png",
+      "sha256": "ef51b64fa7fb5dcb29be51727f354505d22e2910d5054bf90ca6886ea125622d",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C3026/Ui/Skills/SkC30261.png",
+      "source": "SevenEpicRaw/skill/sk_c3026_1.png",
+      "sha256": "a4860c825f30e702267e0fad835ee0378c545fc910c47e355e3c798b5afed22a",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C3026/Ui/Skills/SkC30262.png",
+      "source": "SevenEpicRaw/skill/sk_c3026_2.png",
+      "sha256": "46486e062d72afaa8323195b36d5f45db0d0125b48451f2b8f4e2769823d9747",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C3026/Ui/Skills/SkC30263.png",
+      "source": "SevenEpicRaw/skill/sk_c3026_3.png",
+      "sha256": "2d4813a9960842770f96d8e55ebb9fd49b2cbe5a75a450b1b92fbfea4c5e0163",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C4073/Ui/Skills/SkC40731.png",
+      "source": "SevenEpicRaw/skill/sk_c4073_1.png",
+      "sha256": "97d704076d783ae864c79fbca69fc2df451602e9eda360346f0cb10b7a5a75de",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C4073/Ui/Skills/SkC40732.png",
+      "source": "SevenEpicRaw/skill/sk_c4073_2.png",
+      "sha256": "85b1371e93779288c41d8ce811757a91824d289bf55cd6c83650169c1587442c",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C4073/Ui/Skills/SkC40733.png",
+      "source": "SevenEpicRaw/skill/sk_c4073_3.png",
+      "sha256": "5af38e2ba1455f3dc7f04c79072722dd3c57111bdbe9a8b2b8bf0dbe16077edb",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        81,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C5016/Ui/Skills/SkC50161.png",
+      "source": "SevenEpicRaw/skill/sk_c5016_1.png",
+      "sha256": "8cb895f0be2b37c4443f1f8cc35753fdb91cc12723a2e15c97189b50cb83aa8d",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        80,
+        84
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C5016/Ui/Skills/SkC50162.png",
+      "source": "SevenEpicRaw/skill/sk_c5016_2.png",
+      "sha256": "a9d95d1b986f5ccd05dfe4f7de5115b00736a6123b95c11aa989f6d5561817a1",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        1,
+        1,
+        79,
+        83
+      ]
+    },
+    {
+      "asset": "../../../../CharacterPresentation/Res/Characters/C5016/Ui/Skills/SkC50163.png",
+      "source": "SevenEpicRaw/skill/sk_c5016_3.png",
+      "sha256": "79d1f46524c449743771639cb2fd4cd7d40585e73d20f83c92a34c8390f5890d",
+      "width": 82,
+      "height": 84,
+      "alphaBoundsLTRB": [
+        0,
+        0,
+        82,
+        84
+      ]
     }
   ],
   "layoutSchemaReference": "https://raw.githubusercontent.com/cocos2d/cocos2d-x/v3/cocos/editor-support/cocostudio/fbs-files/CSParseBinary.fbs"

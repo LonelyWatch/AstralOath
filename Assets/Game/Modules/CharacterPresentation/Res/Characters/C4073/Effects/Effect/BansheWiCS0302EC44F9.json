@@ -1,0 +1,37 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_wind_c_sk03_04_pati",
+      "y": "-216",
+      "delay": "1333",
+      "format": "particle",
+      "globalZ": 4.0,
+      "attach": "banshee_wind_c_sk03_02_front/pati2",
+      "lifeTime": "550"
+    },
+    {
+      "source": "banshee_wind_c_sk03_03_pati",
+      "delay": "633",
+      "format": "particle",
+      "globalZ": 3.0,
+      "attach": "banshee_wind_c_sk03_02_front/pati1"
+    },
+    {
+      "source": "banshee_wind_c_sk03_02_pati",
+      "delay": "233",
+      "format": "particle",
+      "globalZ": 2.0
+    },
+    {
+      "source": "banshee_wind_c_sk03_02_front",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "banshee_wind_c_sk03_02_back",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

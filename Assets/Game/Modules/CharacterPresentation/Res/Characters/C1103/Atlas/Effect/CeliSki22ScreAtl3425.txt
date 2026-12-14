@@ -1,0 +1,174 @@
+
+celine_skill2_2_screen.sct
+size: 255,721
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c_wind_10
+  rotate: false
+  xy: 2, 676
+  size: 158, 43
+  orig: 158, 43
+  offset: 0, 0
+  index: -1
+c_wind_9
+  rotate: true
+  xy: 188, 169
+  size: 158, 43
+  orig: 158, 43
+  offset: 0, 0
+  index: -1
+cloud_07
+  rotate: true
+  xy: 145, 569
+  size: 43, 23
+  orig: 43, 23
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_pillar_2
+  rotate: false
+  xy: 2, 393
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1
+ray
+  rotate: true
+  xy: 117, 373
+  size: 225, 26
+  orig: 225, 26
+  offset: 0, 0
+  index: -1
+skill2_sk1
+  rotate: false
+  xy: 145, 370
+  size: 23, 197
+  orig: 23, 197
+  offset: 0, 0
+  index: -1
+skill2_sk10
+  rotate: true
+  xy: 162, 675
+  size: 20, 77
+  orig: 20, 77
+  offset: 0, 0
+  index: -1
+skill2_sk11
+  rotate: false
+  xy: 173, 2
+  size: 61, 165
+  orig: 61, 165
+  offset: 0, 0
+  index: -1
+skill2_sk12
+  rotate: true
+  xy: 136, 614
+  size: 33, 66
+  orig: 33, 66
+  offset: 0, 0
+  index: -1
+skill2_sk13
+  rotate: false
+  xy: 170, 470
+  size: 18, 129
+  orig: 18, 129
+  offset: 0, 0
+  index: -1
+skill2_sk14
+  rotate: true
+  xy: 168, 173
+  size: 161, 18
+  orig: 161, 18
+  offset: 0, 0
+  index: -1
+skill2_sk15
+  rotate: false
+  xy: 170, 336
+  size: 16, 132
+  orig: 16, 132
+  offset: 0, 0
+  index: -1
+skill2_sk16
+  rotate: false
+  xy: 2, 173
+  size: 101, 218
+  orig: 101, 218
+  offset: 0, 0
+  index: -1
+skill2_sk17
+  rotate: true
+  xy: 2, 601
+  size: 73, 132
+  orig: 73, 132
+  offset: 0, 0
+  index: -1
+skill2_sk18
+  rotate: true
+  xy: 136, 649
+  size: 24, 99
+  orig: 24, 99
+  offset: 0, 0
+  index: -1
+skill2_sk2
+  rotate: false
+  xy: 105, 173
+  size: 31, 198
+  orig: 31, 198
+  offset: 0, 0
+  index: -1
+skill2_sk3
+  rotate: false
+  xy: 236, 2
+  size: 17, 198
+  orig: 17, 198
+  offset: 0, 0
+  index: -1
+skill2_sk4
+  rotate: false
+  xy: 236, 467
+  size: 17, 131
+  orig: 17, 131
+  offset: 0, 0
+  index: -1
+skill2_sk5
+  rotate: false
+  xy: 188, 329
+  size: 29, 132
+  orig: 29, 132
+  offset: 0, 0
+  index: -1
+skill2_sk6
+  rotate: true
+  xy: 219, 333
+  size: 132, 26
+  orig: 132, 26
+  offset: 0, 0
+  index: -1
+skill2_sk7
+  rotate: false
+  xy: 190, 467
+  size: 44, 131
+  orig: 44, 131
+  offset: 0, 0
+  index: -1
+skill2_sk8
+  rotate: false
+  xy: 233, 202
+  size: 20, 129
+  orig: 20, 129
+  offset: 0, 0
+  index: -1
+skill2_sk9
+  rotate: false
+  xy: 138, 173
+  size: 28, 195
+  orig: 28, 195
+  offset: 0, 0
+  index: -1

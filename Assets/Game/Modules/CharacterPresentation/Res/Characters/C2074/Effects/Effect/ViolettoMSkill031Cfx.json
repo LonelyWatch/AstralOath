@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "violetto_m_03-1_front",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "violetto_m_03-1_back",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "timeline": {
+    "default": {
+      "camping": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "kizuna_campingeff",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

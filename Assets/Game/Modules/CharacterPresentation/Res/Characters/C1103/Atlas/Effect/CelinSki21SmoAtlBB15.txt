@@ -1,0 +1,153 @@
+
+celine_skill2_1_smoke.sct
+size: 255,972
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_07
+  rotate: false
+  xy: 210, 83
+  size: 43, 23
+  orig: 43, 23
+  offset: 0, 0
+  index: -1
+cloud_08
+  rotate: true
+  xy: 209, 156
+  size: 58, 34
+  orig: 58, 34
+  offset: 0, 0
+  index: -1
+cloud_big_09
+  rotate: true
+  xy: 154, 117
+  size: 96, 53
+  orig: 96, 53
+  offset: 0, 0
+  index: -1
+cloud_big_10
+  rotate: true
+  xy: 136, 707
+  size: 118, 75
+  orig: 118, 75
+  offset: 0, 0
+  index: -1
+light_pillar_2
+  rotate: true
+  xy: 2, 2
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1
+sand_03
+  rotate: false
+  xy: 137, 463
+  size: 109, 118
+  orig: 109, 118
+  offset: 0, 0
+  index: -1
+sand_04
+  rotate: true
+  xy: 137, 216
+  size: 125, 112
+  orig: 125, 112
+  offset: 0, 0
+  index: -1
+sand_07
+  rotate: false
+  xy: 137, 583
+  size: 104, 122
+  orig: 104, 122
+  offset: 0, 0
+  index: -1
+shoot1_g2_2
+  rotate: true
+  xy: 2, 711
+  size: 125, 132
+  orig: 125, 132
+  offset: 0, 0
+  index: -1
+shoot1_g2_3
+  rotate: false
+  xy: 2, 838
+  size: 125, 132
+  orig: 125, 132
+  offset: 0, 0
+  index: -1
+shoot1_g2_4
+  rotate: true
+  xy: 2, 584
+  size: 125, 132
+  orig: 125, 132
+  offset: 0, 0
+  index: -1
+shoot2_g2_2
+  rotate: false
+  xy: 2, 188
+  size: 133, 97
+  orig: 133, 97
+  offset: 0, 0
+  index: -1
+shoot2_g2_3
+  rotate: false
+  xy: 2, 287
+  size: 133, 97
+  orig: 133, 97
+  offset: 0, 0
+  index: -1
+shoot2_g2_4
+  rotate: false
+  xy: 2, 386
+  size: 133, 97
+  orig: 133, 97
+  offset: 0, 0
+  index: -1
+shoot2_g2_5
+  rotate: false
+  xy: 2, 485
+  size: 133, 97
+  orig: 133, 97
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 129, 838
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 137, 343
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+smoke_skill2_1
+  rotate: true
+  xy: 210, 2
+  size: 79, 43
+  orig: 79, 43
+  offset: 0, 0
+  index: -1
+smoke_skill2_2
+  rotate: false
+  xy: 2, 117
+  size: 150, 69
+  orig: 150, 69
+  offset: 0, 0
+  index: -1
+smoke_skill2_par1
+  rotate: true
+  xy: 210, 108
+  size: 22, 36
+  orig: 22, 36
+  offset: 0, 0
+  index: -1
+smoke_skill2_par2
+  rotate: true
+  xy: 209, 132
+  size: 22, 36
+  orig: 22, 36
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,55 @@
+
+iseria_m_sk3eff_final.sct
+size: 478,228
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+black_wind_2_3
+  rotate: false
+  xy: 357, 124
+  size: 116, 90
+  orig: 116, 90
+  offset: 0, 0
+  index: -1
+black_wind_2_7
+  rotate: true
+  xy: 2, 162
+  size: 46, 145
+  orig: 46, 145
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 186, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rock_dtblur_1
+  rotate: false
+  xy: 149, 173
+  size: 119, 53
+  orig: 119, 53
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 357, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+whitebox_1
+  rotate: false
+  xy: 149, 162
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1

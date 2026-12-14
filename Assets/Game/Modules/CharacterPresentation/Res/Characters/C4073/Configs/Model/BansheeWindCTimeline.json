@@ -1,0 +1,41 @@
+{
+  "timeline": {
+    "wind": {
+      "skill2": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill1": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill3_1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "banshee_wind_c_sk03_01_oba_eff",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3_2": {
+        "duration": 0,
+        "frames": [
+          {
+            "param": {}
+          }
+        ]
+      }
+    },
+    "default": {
+      "skill3_1": {
+        "duration": 0,
+        "frames": []
+      }
+    }
+  }
+}

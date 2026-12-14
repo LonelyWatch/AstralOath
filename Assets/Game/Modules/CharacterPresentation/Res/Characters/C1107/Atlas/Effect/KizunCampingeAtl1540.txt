@@ -1,0 +1,62 @@
+
+kizuna_campingeff.sct
+size: 378,249
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+kiz_camp_sc_1
+  rotate: false
+  xy: 2, 173
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+kiz_camp_sc_2
+  rotate: false
+  xy: 60, 173
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+kiz_camp_sc_3
+  rotate: false
+  xy: 118, 173
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+kiz_camp_sc_4
+  rotate: false
+  xy: 262, 154
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+kiz_camp_sc_5
+  rotate: false
+  xy: 320, 154
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+kiz_camp_sc_6
+  rotate: false
+  xy: 176, 154
+  size: 84, 93
+  orig: 84, 93
+  offset: 0, 0
+  index: -1
+stlight_circle_2
+  rotate: false
+  xy: 173, 2
+  size: 150, 150
+  orig: 150, 150
+  offset: 0, 0
+  index: -1

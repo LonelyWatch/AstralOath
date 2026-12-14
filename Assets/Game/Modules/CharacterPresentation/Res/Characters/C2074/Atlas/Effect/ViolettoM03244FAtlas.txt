@@ -1,0 +1,13 @@
+
+violetto_m_03-2_44f.sct
+size: 525,241
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+44f
+  rotate: false
+  xy: 2, 2
+  size: 521, 237
+  orig: 521, 237
+  offset: 0, 0
+  index: -1

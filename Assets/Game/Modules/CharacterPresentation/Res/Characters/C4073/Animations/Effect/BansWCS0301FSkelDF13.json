@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/banshee_wind_c_sk03_01_front.scsp/json",
+  "atlasAddress": "characterlab/source/effect/banshee_wind_c_sk03_01_front.atlas",
+  "pages": [
+    {
+      "name": "banshee_wind_c_sk03_01_front.sct",
+      "address": "characterlab/source/effect/banshee_wind_c_sk03_01_front.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,104 @@
+
+chou_sk03_03_node.sct
+size: 432,1381
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chou_sk03_01
+  rotate: false
+  xy: 2, 2
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_02
+  rotate: false
+  xy: 217, 2
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_03
+  rotate: false
+  xy: 2, 593
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_04
+  rotate: false
+  xy: 217, 593
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_05
+  rotate: false
+  xy: 2, 790
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_06
+  rotate: false
+  xy: 217, 790
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_07
+  rotate: false
+  xy: 2, 987
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_08
+  rotate: false
+  xy: 217, 987
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_09
+  rotate: false
+  xy: 2, 1184
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_10
+  rotate: false
+  xy: 217, 1184
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_11
+  rotate: false
+  xy: 2, 199
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_12
+  rotate: false
+  xy: 217, 199
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_13
+  rotate: false
+  xy: 2, 396
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1
+chou_sk03_14
+  rotate: false
+  xy: 217, 396
+  size: 213, 195
+  orig: 213, 195
+  offset: 0, 0
+  index: -1

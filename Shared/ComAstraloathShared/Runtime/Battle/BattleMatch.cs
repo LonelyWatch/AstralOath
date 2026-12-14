@@ -428,7 +428,7 @@ namespace AstralOath.Shared.Battle
                 DecreaseStatusDuration(unit, status, events);
             }
             if (unit.Health > 0 && resolver is IBattleLifecycleResolver lifecycle)
-                ApplyLifecycle(lifecycle.TurnEnd(Capture(), unit.Id, ArtifactRandom(2)), events);
+                ApplyLifecycle(lifecycle.TurnEnd(Capture(), unit.Id, ArtifactRandom(2)), events, endingActorId: unit.Id);
             Emit(events, BattleFlowEventKind.TurnEnded, unit.Id);
             CompleteFrenzyTurn(events);
         }
@@ -449,13 +449,19 @@ namespace AstralOath.Shared.Battle
             }
         }
 
-        private void ApplyLifecycle(IReadOnlyList<BattleChange> changes, List<BattleFlowEvent> events, bool isOpening = false)
+        private void ApplyLifecycle(IReadOnlyList<BattleChange> changes, List<BattleFlowEvent> events,
+            bool isOpening = false, string endingActorId = null)
         {
             if (changes.Count > 512 || changes.Any(change => !IsValid(change, isOpening) ||
                 change.Kind != BattleFlowEventKind.StatusApplied && change.Kind != BattleFlowEventKind.StatusRemoved &&
                 change.Kind != BattleFlowEventKind.ArtifactStateChanged && change.Kind != BattleFlowEventKind.ArtifactTriggered &&
                 change.Kind != BattleFlowEventKind.ReadinessChanged && change.Kind != BattleFlowEventKind.ExtraTurnGranted &&
                 change.Kind != BattleFlowEventKind.CooldownChanged &&
+                !(endingActorId != null && change.SourceId == endingActorId &&
+                    (change.Kind == BattleFlowEventKind.Healing ||
+                     change.Kind == BattleFlowEventKind.EffectRejected && change.Status == BattleStatusKind.Unhealable &&
+                     change.Rejection == BattleEffectRejection.HealingPrevented) &&
+                    byId[endingActorId].Unit.Slot.Side == byId[change.TargetId].Unit.Slot.Side) &&
                 !(isOpening && change.Kind == BattleFlowEventKind.OpeningMaxHealthApplied) &&
                 !(turn == 0 && (change.Kind == BattleFlowEventKind.OpeningAttackBonusApplied ||
                     change.Kind == BattleFlowEventKind.SoulChanged))))

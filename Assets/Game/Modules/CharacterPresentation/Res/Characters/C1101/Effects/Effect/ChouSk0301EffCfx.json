@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_sk03_01_eff_f",
+      "format": "spine",
+      "globalZ": 3.0
+    },
+    {
+      "source": "chou_sk03_01_pati",
+      "y": "600",
+      "z": "20",
+      "delay": "1433",
+      "format": "particle",
+      "attach": "chou_sk03_01_eff_b/pati"
+    },
+    {
+      "source": "chou_sk03_01_eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

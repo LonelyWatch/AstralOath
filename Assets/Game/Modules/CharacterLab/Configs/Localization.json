@@ -23555,6 +23555,1498 @@
     {
       "key": "character.voice.voc_c1090_win_1",
       "zhCn": "voc_c1090_win_1"
+    },
+    {
+      "key": "character.kizunaai.name",
+      "zhCn": "绊爱"
+    },
+    {
+      "key": "character.kizunaai.skill1",
+      "zhCn": "爱酱，哔～哩～"
+    },
+    {
+      "key": "character.kizunaai.skill3",
+      "zhCn": "聪明的人工智能证明"
+    },
+    {
+      "key": "character.voice.voc_c1107_answer_1",
+      "zhCn": "voc_c1107_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_answer_2",
+      "zhCn": "voc_c1107_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_answer_3",
+      "zhCn": "voc_c1107_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_attacked_1",
+      "zhCn": "voc_c1107_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_attacked_2",
+      "zhCn": "voc_c1107_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_attacked_3",
+      "zhCn": "voc_c1107_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_attacked_4",
+      "zhCn": "voc_c1107_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c1107_call_1",
+      "zhCn": "voc_c1107_call_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_call_2",
+      "zhCn": "voc_c1107_call_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_call_3",
+      "zhCn": "voc_c1107_call_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_dead_1",
+      "zhCn": "voc_c1107_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_dead_2",
+      "zhCn": "voc_c1107_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_dead_3",
+      "zhCn": "voc_c1107_dead_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_dead_4",
+      "zhCn": "voc_c1107_dead_4"
+    },
+    {
+      "key": "character.voice.voc_c1107_get_1",
+      "zhCn": "voc_c1107_get_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_idle_1",
+      "zhCn": "voc_c1107_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_idle_2",
+      "zhCn": "voc_c1107_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_idle_3",
+      "zhCn": "voc_c1107_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_idle_4",
+      "zhCn": "voc_c1107_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c1107_lose_1",
+      "zhCn": "voc_c1107_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_lvup_1",
+      "zhCn": "voc_c1107_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill1_1",
+      "zhCn": "voc_c1107_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill1_2",
+      "zhCn": "voc_c1107_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill1_3",
+      "zhCn": "voc_c1107_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill1_4",
+      "zhCn": "voc_c1107_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_1_1",
+      "zhCn": "voc_c1107_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_1_2",
+      "zhCn": "voc_c1107_skill3_1_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_2_1",
+      "zhCn": "voc_c1107_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_2_2",
+      "zhCn": "voc_c1107_skill3_2_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_3_1",
+      "zhCn": "voc_c1107_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_3_2",
+      "zhCn": "voc_c1107_skill3_3_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_4_1",
+      "zhCn": "voc_c1107_skill3_4_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_4_2",
+      "zhCn": "voc_c1107_skill3_4_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_skill3_4_3",
+      "zhCn": "voc_c1107_skill3_4_3"
+    },
+    {
+      "key": "character.voice.voc_c1107_utterance_1",
+      "zhCn": "voc_c1107_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c1107_utterance_2",
+      "zhCn": "voc_c1107_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c1107_win_1",
+      "zhCn": "voc_c1107_win_1"
+    },
+    {
+      "key": "character.axe_fire_m.name",
+      "zhCn": "永恒不变的黛莉亚"
+    },
+    {
+      "key": "character.axe_fire_m.skill1",
+      "zhCn": "半斩击"
+    },
+    {
+      "key": "character.axe_fire_m.skill2",
+      "zhCn": "气功波"
+    },
+    {
+      "key": "character.axe_fire_m.skill3",
+      "zhCn": "追踪砍击"
+    },
+    {
+      "key": "character.voice.voc_c3026_answer_1",
+      "zhCn": "voc_c3026_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_answer_2",
+      "zhCn": "voc_c3026_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_answer_3",
+      "zhCn": "voc_c3026_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_attacked_1",
+      "zhCn": "voc_c3026_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_attacked_2",
+      "zhCn": "voc_c3026_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_attacked_3",
+      "zhCn": "voc_c3026_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_call_1",
+      "zhCn": "voc_c3026_call_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_call_2",
+      "zhCn": "voc_c3026_call_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_call_3",
+      "zhCn": "voc_c3026_call_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_dead_1",
+      "zhCn": "voc_c3026_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_dead_2",
+      "zhCn": "voc_c3026_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_dead_3",
+      "zhCn": "voc_c3026_dead_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_get_1",
+      "zhCn": "voc_c3026_get_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_idle_1",
+      "zhCn": "voc_c3026_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_idle_2",
+      "zhCn": "voc_c3026_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_idle_3",
+      "zhCn": "voc_c3026_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_idle_4",
+      "zhCn": "voc_c3026_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c3026_lose_1",
+      "zhCn": "voc_c3026_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_lvup_1",
+      "zhCn": "voc_c3026_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill1_1",
+      "zhCn": "voc_c3026_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill1_2",
+      "zhCn": "voc_c3026_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill1_3",
+      "zhCn": "voc_c3026_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill2_1",
+      "zhCn": "voc_c3026_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill2_2",
+      "zhCn": "voc_c3026_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill2_3",
+      "zhCn": "voc_c3026_skill2_3"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill3_1_1",
+      "zhCn": "voc_c3026_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill3_2_1",
+      "zhCn": "voc_c3026_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_skill3_3_1",
+      "zhCn": "voc_c3026_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_utterance_1",
+      "zhCn": "voc_c3026_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c3026_utterance_2",
+      "zhCn": "voc_c3026_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c3026_win_1",
+      "zhCn": "voc_c3026_win_1"
+    },
+    {
+      "key": "character.celine.name",
+      "zhCn": "瑟琳"
+    },
+    {
+      "key": "character.celine.skill1",
+      "zhCn": "上挥击"
+    },
+    {
+      "key": "character.celine.skill3",
+      "zhCn": "雷光"
+    },
+    {
+      "key": "character.celine.passive_source",
+      "zhCn": "闪光"
+    },
+    {
+      "key": "character.voice.voc_c1103_answer_1",
+      "zhCn": "voc_c1103_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_answer_2",
+      "zhCn": "voc_c1103_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_answer_3",
+      "zhCn": "voc_c1103_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c1103_attacked_1",
+      "zhCn": "voc_c1103_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_attacked_2",
+      "zhCn": "voc_c1103_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_attacked_3",
+      "zhCn": "voc_c1103_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c1103_attacked_4",
+      "zhCn": "voc_c1103_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c1103_call_1",
+      "zhCn": "voc_c1103_call_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_call_2",
+      "zhCn": "voc_c1103_call_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_call_3",
+      "zhCn": "voc_c1103_call_3"
+    },
+    {
+      "key": "character.voice.voc_c1103_dead_1",
+      "zhCn": "voc_c1103_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_dead_2",
+      "zhCn": "voc_c1103_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_get_1",
+      "zhCn": "voc_c1103_get_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_idle_1",
+      "zhCn": "voc_c1103_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_idle_2",
+      "zhCn": "voc_c1103_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_idle_3",
+      "zhCn": "voc_c1103_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c1103_idle_4",
+      "zhCn": "voc_c1103_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c1103_lose_1",
+      "zhCn": "voc_c1103_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_lvup_1",
+      "zhCn": "voc_c1103_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill1_1",
+      "zhCn": "voc_c1103_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill1_2",
+      "zhCn": "voc_c1103_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill1_3",
+      "zhCn": "voc_c1103_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill1_4",
+      "zhCn": "voc_c1103_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill2_1",
+      "zhCn": "voc_c1103_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill2_2",
+      "zhCn": "voc_c1103_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill2_3",
+      "zhCn": "voc_c1103_skill2_3"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill3_1_1",
+      "zhCn": "voc_c1103_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill3_1_2",
+      "zhCn": "voc_c1103_skill3_1_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill3_2_1",
+      "zhCn": "voc_c1103_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill3_2_2",
+      "zhCn": "voc_c1103_skill3_2_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill3_3_1",
+      "zhCn": "voc_c1103_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_skill3_3_2",
+      "zhCn": "voc_c1103_skill3_3_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_utterance_1",
+      "zhCn": "voc_c1103_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c1103_utterance_2",
+      "zhCn": "voc_c1103_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c1103_win_1",
+      "zhCn": "voc_c1103_win_1"
+    },
+    {
+      "key": "character.violetto_m.name",
+      "zhCn": "残影的菲奥雷托"
+    },
+    {
+      "key": "character.violetto_m.skill1",
+      "zhCn": "剑光"
+    },
+    {
+      "key": "character.violetto_m.skill3",
+      "zhCn": "虐杀"
+    },
+    {
+      "key": "character.voice.voc_c2074_answer_1",
+      "zhCn": "voc_c2074_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_answer_2",
+      "zhCn": "voc_c2074_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_answer_3",
+      "zhCn": "voc_c2074_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c2074_attacked_1",
+      "zhCn": "voc_c2074_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_attacked_2",
+      "zhCn": "voc_c2074_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_attacked_3",
+      "zhCn": "voc_c2074_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c2074_attacked_4",
+      "zhCn": "voc_c2074_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c2074_call_1",
+      "zhCn": "voc_c2074_call_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_call_2",
+      "zhCn": "voc_c2074_call_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_call_3",
+      "zhCn": "voc_c2074_call_3"
+    },
+    {
+      "key": "character.voice.voc_c2074_dead_1",
+      "zhCn": "voc_c2074_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_dead_2",
+      "zhCn": "voc_c2074_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_dead_3",
+      "zhCn": "voc_c2074_dead_3"
+    },
+    {
+      "key": "character.voice.voc_c2074_get_1",
+      "zhCn": "voc_c2074_get_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_idle_1",
+      "zhCn": "voc_c2074_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_idle_2",
+      "zhCn": "voc_c2074_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_idle_3",
+      "zhCn": "voc_c2074_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c2074_idle_4",
+      "zhCn": "voc_c2074_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c2074_lose_1",
+      "zhCn": "voc_c2074_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_lvup_1",
+      "zhCn": "voc_c2074_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill1_1",
+      "zhCn": "voc_c2074_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill1_2",
+      "zhCn": "voc_c2074_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill1_3",
+      "zhCn": "voc_c2074_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill1_4",
+      "zhCn": "voc_c2074_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill3_1_1",
+      "zhCn": "voc_c2074_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill3_1_2",
+      "zhCn": "voc_c2074_skill3_1_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill3_2_1",
+      "zhCn": "voc_c2074_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill3_2_2",
+      "zhCn": "voc_c2074_skill3_2_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill3_3_1",
+      "zhCn": "voc_c2074_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_skill3_3_2",
+      "zhCn": "voc_c2074_skill3_3_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_utterance_1",
+      "zhCn": "voc_c2074_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c2074_utterance_2",
+      "zhCn": "voc_c2074_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c2074_win_1",
+      "zhCn": "voc_c2074_win_1"
+    },
+    {
+      "key": "character.yupine_a01.name",
+      "zhCn": "度假风优芬妮"
+    },
+    {
+      "key": "character.yupine_a01.skill1",
+      "zhCn": "一口吃掉，啊姆～♡"
+    },
+    {
+      "key": "character.yupine_a01.skill2",
+      "zhCn": "一口吃掉，啊姆～♡（自身回合）"
+    },
+    {
+      "key": "character.yupine_a01.skill3",
+      "zhCn": "优芬妮☆特制"
+    },
+    {
+      "key": "character.voice.voc_c5016_answer_1",
+      "zhCn": "voc_c5016_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_answer_2",
+      "zhCn": "voc_c5016_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_answer_3",
+      "zhCn": "voc_c5016_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c5016_attacked_1",
+      "zhCn": "voc_c5016_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_attacked_2",
+      "zhCn": "voc_c5016_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_attacked_3",
+      "zhCn": "voc_c5016_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c5016_attacked_4",
+      "zhCn": "voc_c5016_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c5016_call_1",
+      "zhCn": "voc_c5016_call_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_call_2",
+      "zhCn": "voc_c5016_call_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_call_3",
+      "zhCn": "voc_c5016_call_3"
+    },
+    {
+      "key": "character.voice.voc_c5016_dead_1",
+      "zhCn": "voc_c5016_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_dead_2",
+      "zhCn": "voc_c5016_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_get_1",
+      "zhCn": "voc_c5016_get_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_idle_1",
+      "zhCn": "voc_c5016_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_idle_2",
+      "zhCn": "voc_c5016_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_idle_3",
+      "zhCn": "voc_c5016_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c5016_idle_4",
+      "zhCn": "voc_c5016_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c5016_lose_1",
+      "zhCn": "voc_c5016_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_lvup_1",
+      "zhCn": "voc_c5016_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill1_1",
+      "zhCn": "voc_c5016_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill1_2",
+      "zhCn": "voc_c5016_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill1_3",
+      "zhCn": "voc_c5016_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill1_4",
+      "zhCn": "voc_c5016_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_1",
+      "zhCn": "voc_c5016_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_2",
+      "zhCn": "voc_c5016_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_3",
+      "zhCn": "voc_c5016_skill2_3"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_4",
+      "zhCn": "voc_c5016_skill2_4"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_5",
+      "zhCn": "voc_c5016_skill2_5"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_6_j",
+      "zhCn": "voc_c5016_skill2_6(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill2_7_j",
+      "zhCn": "voc_c5016_skill2_7(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill3_1_1_j",
+      "zhCn": "voc_c5016_skill3_1_1(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill3_1_2_j",
+      "zhCn": "voc_c5016_skill3_1_2(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill3_2_1_j",
+      "zhCn": "voc_c5016_skill3_2_1(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill3_2_2_j",
+      "zhCn": "voc_c5016_skill3_2_2(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill3_3_1_j",
+      "zhCn": "voc_c5016_skill3_3_1(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_skill3_3_2_j",
+      "zhCn": "voc_c5016_skill3_3_2(J)"
+    },
+    {
+      "key": "character.voice.voc_c5016_utterance_1",
+      "zhCn": "voc_c5016_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c5016_utterance_2",
+      "zhCn": "voc_c5016_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c5016_win_1",
+      "zhCn": "voc_c5016_win_1"
+    },
+    {
+      "key": "character.iseria_m.name",
+      "zhCn": "灰光森林的伊赛丽亚"
+    },
+    {
+      "key": "character.iseria_m.skill1",
+      "zhCn": "落火"
+    },
+    {
+      "key": "character.iseria_m.skill3",
+      "zhCn": "被诅咒的尖刺"
+    },
+    {
+      "key": "character.voice.voc_c2024_answer_1",
+      "zhCn": "voc_c2024_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_answer_2",
+      "zhCn": "voc_c2024_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_answer_3",
+      "zhCn": "voc_c2024_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c2024_attacked_1",
+      "zhCn": "voc_c2024_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_attacked_2",
+      "zhCn": "voc_c2024_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_attacked_3",
+      "zhCn": "voc_c2024_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c2024_attacked_4",
+      "zhCn": "voc_c2024_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c2024_call_1",
+      "zhCn": "voc_c2024_call_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_call_2",
+      "zhCn": "voc_c2024_call_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_call_3",
+      "zhCn": "voc_c2024_call_3"
+    },
+    {
+      "key": "character.voice.voc_c2024_dead_1",
+      "zhCn": "voc_c2024_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_dead_2",
+      "zhCn": "voc_c2024_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_get_1",
+      "zhCn": "voc_c2024_get_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_idle_1",
+      "zhCn": "voc_c2024_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_idle_2",
+      "zhCn": "voc_c2024_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_idle_3",
+      "zhCn": "voc_c2024_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c2024_idle_4",
+      "zhCn": "voc_c2024_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c2024_lose_1",
+      "zhCn": "voc_c2024_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_lvup_1",
+      "zhCn": "voc_c2024_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill1_1",
+      "zhCn": "voc_c2024_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill1_2",
+      "zhCn": "voc_c2024_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill1_3",
+      "zhCn": "voc_c2024_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill1_4",
+      "zhCn": "voc_c2024_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill3_1",
+      "zhCn": "voc_c2024_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill3_2",
+      "zhCn": "voc_c2024_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill3_3_1",
+      "zhCn": "voc_c2024_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_skill3_3_2",
+      "zhCn": "voc_c2024_skill3_3_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_utterance_1",
+      "zhCn": "voc_c2024_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c2024_utterance_2",
+      "zhCn": "voc_c2024_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c2024_win_1",
+      "zhCn": "voc_c2024_win_1"
+    },
+    {
+      "key": "character.banshee_wind_c.name",
+      "zhCn": "制偶师波萝莱珍"
+    },
+    {
+      "key": "character.banshee_wind_c.skill1",
+      "zhCn": "混乱一击"
+    },
+    {
+      "key": "character.banshee_wind_c.skill2",
+      "zhCn": "催眠"
+    },
+    {
+      "key": "character.banshee_wind_c.skill3",
+      "zhCn": "无止境的噩梦"
+    },
+    {
+      "key": "character.voice.voc_c4073_answer_1",
+      "zhCn": "voc_c4073_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_answer_2",
+      "zhCn": "voc_c4073_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_answer_3",
+      "zhCn": "voc_c4073_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c4073_attacked_1",
+      "zhCn": "voc_c4073_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_attacked_2",
+      "zhCn": "voc_c4073_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_attacked_3",
+      "zhCn": "voc_c4073_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c4073_attacked_4",
+      "zhCn": "voc_c4073_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c4073_call_1",
+      "zhCn": "voc_c4073_call_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_call_2",
+      "zhCn": "voc_c4073_call_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_call_3",
+      "zhCn": "voc_c4073_call_3"
+    },
+    {
+      "key": "character.voice.voc_c4073_dead_1",
+      "zhCn": "voc_c4073_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_dead_2",
+      "zhCn": "voc_c4073_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_idle_1",
+      "zhCn": "voc_c4073_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_idle_2",
+      "zhCn": "voc_c4073_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_idle_3",
+      "zhCn": "voc_c4073_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c4073_idle_4",
+      "zhCn": "voc_c4073_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c4073_lose_1",
+      "zhCn": "voc_c4073_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_lvup_1",
+      "zhCn": "voc_c4073_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill1_1",
+      "zhCn": "voc_c4073_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill1_2",
+      "zhCn": "voc_c4073_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill1_3",
+      "zhCn": "voc_c4073_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill1_4",
+      "zhCn": "voc_c4073_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill2_1",
+      "zhCn": "voc_c4073_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill2_2",
+      "zhCn": "voc_c4073_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill2_3",
+      "zhCn": "voc_c4073_skill2_3"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill3_1_1",
+      "zhCn": "voc_c4073_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill3_2_1",
+      "zhCn": "voc_c4073_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_skill3_3_1",
+      "zhCn": "voc_c4073_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_utterance_1",
+      "zhCn": "voc_c4073_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c4073_utterance_2",
+      "zhCn": "voc_c4073_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c4073_win_1",
+      "zhCn": "voc_c4073_win_1"
+    },
+    {
+      "key": "character.chou.name",
+      "zhCn": "小泡芙"
+    },
+    {
+      "key": "character.chou.skill1",
+      "zhCn": "向下重击"
+    },
+    {
+      "key": "character.chou.skill2",
+      "zhCn": "咻哩哩哩！"
+    },
+    {
+      "key": "character.chou.skill3",
+      "zhCn": "帮帮我奶油！"
+    },
+    {
+      "key": "character.voice.voc_c1101_answer_1",
+      "zhCn": "voc_c1101_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_answer_2",
+      "zhCn": "voc_c1101_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_answer_3",
+      "zhCn": "voc_c1101_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_attacked_1",
+      "zhCn": "voc_c1101_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_attacked_2",
+      "zhCn": "voc_c1101_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_attacked_3",
+      "zhCn": "voc_c1101_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_attacked_4",
+      "zhCn": "voc_c1101_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c1101_call_1",
+      "zhCn": "voc_c1101_call_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_call_2",
+      "zhCn": "voc_c1101_call_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_call_3",
+      "zhCn": "voc_c1101_call_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_dead_1",
+      "zhCn": "voc_c1101_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_dead_2",
+      "zhCn": "voc_c1101_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_get_1",
+      "zhCn": "voc_c1101_get_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_idle_1",
+      "zhCn": "voc_c1101_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_idle_2",
+      "zhCn": "voc_c1101_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_idle_3",
+      "zhCn": "voc_c1101_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_idle_4",
+      "zhCn": "voc_c1101_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c1101_lose_1",
+      "zhCn": "voc_c1101_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_lvup_1",
+      "zhCn": "voc_c1101_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill1_1",
+      "zhCn": "voc_c1101_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill1_2",
+      "zhCn": "voc_c1101_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill1_3",
+      "zhCn": "voc_c1101_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill1_4",
+      "zhCn": "voc_c1101_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill2_1",
+      "zhCn": "voc_c1101_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill2_2",
+      "zhCn": "voc_c1101_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill2_3",
+      "zhCn": "voc_c1101_skill2_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill3_1",
+      "zhCn": "voc_c1101_skill3_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill3_2",
+      "zhCn": "voc_c1101_skill3_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill3_3",
+      "zhCn": "voc_c1101_skill3_3"
+    },
+    {
+      "key": "character.voice.voc_c1101_skill3_4",
+      "zhCn": "voc_c1101_skill3_4"
+    },
+    {
+      "key": "character.voice.voc_c1101_utterance_1",
+      "zhCn": "voc_c1101_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c1101_utterance_2",
+      "zhCn": "voc_c1101_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c1101_win_1",
+      "zhCn": "voc_c1101_win_1"
+    },
+    {
+      "key": "character.krau_m.name",
+      "zhCn": "最后的骑士克劳乌"
+    },
+    {
+      "key": "character.krau_m.skill1",
+      "zhCn": "处决"
+    },
+    {
+      "key": "character.krau_m.skill3",
+      "zhCn": "机动兵器吉柯佛里德"
+    },
+    {
+      "key": "character.voice.voc_c2070_answer_1",
+      "zhCn": "voc_c2070_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_answer_2",
+      "zhCn": "voc_c2070_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_answer_3",
+      "zhCn": "voc_c2070_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c2070_attacked_1",
+      "zhCn": "voc_c2070_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_attacked_2",
+      "zhCn": "voc_c2070_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_attacked_3",
+      "zhCn": "voc_c2070_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c2070_attacked_4",
+      "zhCn": "voc_c2070_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c2070_call_1",
+      "zhCn": "voc_c2070_call_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_call_2",
+      "zhCn": "voc_c2070_call_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_call_3",
+      "zhCn": "voc_c2070_call_3"
+    },
+    {
+      "key": "character.voice.voc_c2070_dead_1",
+      "zhCn": "voc_c2070_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_dead_2",
+      "zhCn": "voc_c2070_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_get_1",
+      "zhCn": "voc_c2070_get_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_idle_1",
+      "zhCn": "voc_c2070_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_idle_2",
+      "zhCn": "voc_c2070_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_idle_3",
+      "zhCn": "voc_c2070_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c2070_idle_4",
+      "zhCn": "voc_c2070_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c2070_lose_1",
+      "zhCn": "voc_c2070_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_lvup_1",
+      "zhCn": "voc_c2070_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill1_1",
+      "zhCn": "voc_c2070_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill1_2",
+      "zhCn": "voc_c2070_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill1_3",
+      "zhCn": "voc_c2070_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill1_4",
+      "zhCn": "voc_c2070_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill3_1_1",
+      "zhCn": "voc_c2070_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill3_1_2",
+      "zhCn": "voc_c2070_skill3_1_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill3_2_1",
+      "zhCn": "voc_c2070_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill3_2_2",
+      "zhCn": "voc_c2070_skill3_2_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill3_3_1",
+      "zhCn": "voc_c2070_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_skill3_3_2",
+      "zhCn": "voc_c2070_skill3_3_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_utterance_1",
+      "zhCn": "voc_c2070_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c2070_utterance_2",
+      "zhCn": "voc_c2070_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c2070_win_1",
+      "zhCn": "voc_c2070_win_1"
+    },
+    {
+      "key": "character.landy.name",
+      "zhCn": "兰蒂"
+    },
+    {
+      "key": "character.landy.skill1",
+      "zhCn": "击发"
+    },
+    {
+      "key": "character.landy.skill2",
+      "zhCn": "全弹炮击（普通）"
+    },
+    {
+      "key": "character.landy.skill3",
+      "zhCn": "全弹炮击"
+    },
+    {
+      "key": "character.voice.voc_c1109_answer_1",
+      "zhCn": "voc_c1109_answer_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_answer_2",
+      "zhCn": "voc_c1109_answer_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_answer_3",
+      "zhCn": "voc_c1109_answer_3"
+    },
+    {
+      "key": "character.voice.voc_c1109_attacked_1",
+      "zhCn": "voc_c1109_attacked_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_attacked_2",
+      "zhCn": "voc_c1109_attacked_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_attacked_3",
+      "zhCn": "voc_c1109_attacked_3"
+    },
+    {
+      "key": "character.voice.voc_c1109_attacked_4",
+      "zhCn": "voc_c1109_attacked_4"
+    },
+    {
+      "key": "character.voice.voc_c1109_call_1",
+      "zhCn": "voc_c1109_call_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_call_2",
+      "zhCn": "voc_c1109_call_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_call_3",
+      "zhCn": "voc_c1109_call_3"
+    },
+    {
+      "key": "character.voice.voc_c1109_dead_1",
+      "zhCn": "voc_c1109_dead_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_dead_2",
+      "zhCn": "voc_c1109_dead_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_get_1",
+      "zhCn": "voc_c1109_get_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_idle_1",
+      "zhCn": "voc_c1109_idle_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_idle_2",
+      "zhCn": "voc_c1109_idle_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_idle_3",
+      "zhCn": "voc_c1109_idle_3"
+    },
+    {
+      "key": "character.voice.voc_c1109_idle_4",
+      "zhCn": "voc_c1109_idle_4"
+    },
+    {
+      "key": "character.voice.voc_c1109_lose_1",
+      "zhCn": "voc_c1109_lose_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_lvup_1",
+      "zhCn": "voc_c1109_lvup_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill1_1",
+      "zhCn": "voc_c1109_skill1_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill1_2",
+      "zhCn": "voc_c1109_skill1_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill1_3",
+      "zhCn": "voc_c1109_skill1_3"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill1_4",
+      "zhCn": "voc_c1109_skill1_4"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill2_1",
+      "zhCn": "voc_c1109_skill2_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill2_2",
+      "zhCn": "voc_c1109_skill2_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill2_3",
+      "zhCn": "voc_c1109_skill2_3"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill2_4",
+      "zhCn": "voc_c1109_skill2_4"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill3_1_1",
+      "zhCn": "voc_c1109_skill3_1_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill3_1_2",
+      "zhCn": "voc_c1109_skill3_1_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill3_2_1",
+      "zhCn": "voc_c1109_skill3_2_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill3_2_2_j",
+      "zhCn": "voc_c1109_skill3_2_2(J)"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill3_3_1",
+      "zhCn": "voc_c1109_skill3_3_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_skill3_3_2",
+      "zhCn": "voc_c1109_skill3_3_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_utterance_1",
+      "zhCn": "voc_c1109_utterance_1"
+    },
+    {
+      "key": "character.voice.voc_c1109_utterance_2",
+      "zhCn": "voc_c1109_utterance_2"
+    },
+    {
+      "key": "character.voice.voc_c1109_win_1",
+      "zhCn": "voc_c1109_win_1"
     }
   ]
 }

@@ -1,0 +1,307 @@
+
+cream_sk03_02_02_eff.sct
+size: 1799,980
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cream-skill3_1_0
+  rotate: false
+  xy: 2, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_1
+  rotate: false
+  xy: 2, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_10
+  rotate: false
+  xy: 784, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_11
+  rotate: false
+  xy: 784, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_12
+  rotate: false
+  xy: 784, 654
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_13
+  rotate: false
+  xy: 784, 654
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_14
+  rotate: false
+  xy: 1175, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_15
+  rotate: false
+  xy: 1175, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_16
+  rotate: false
+  xy: 1175, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_17
+  rotate: false
+  xy: 1175, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_18
+  rotate: false
+  xy: 2, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_19
+  rotate: false
+  xy: 2, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_2
+  rotate: false
+  xy: 2, 654
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_3
+  rotate: false
+  xy: 2, 654
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_20
+  rotate: false
+  xy: 393, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_4
+  rotate: false
+  xy: 393, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_5
+  rotate: false
+  xy: 393, 328
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_6
+  rotate: false
+  xy: 393, 654
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_7
+  rotate: false
+  xy: 393, 654
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_8
+  rotate: false
+  xy: 784, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream-skill3_1_9
+  rotate: false
+  xy: 784, 2
+  size: 389, 324
+  orig: 389, 324
+  offset: 0, 0
+  index: -1
+cream_01_01
+  rotate: false
+  xy: 1566, 2
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_01_02
+  rotate: false
+  xy: 1175, 654
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_02_01
+  rotate: false
+  xy: 1566, 106
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_02_02
+  rotate: true
+  xy: 1695, 2
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_03_01
+  rotate: false
+  xy: 1175, 758
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_03_02
+  rotate: false
+  xy: 1304, 654
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_04_01
+  rotate: false
+  xy: 1566, 210
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_04_02
+  rotate: true
+  xy: 1695, 131
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_05_01
+  rotate: false
+  xy: 1175, 862
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_05_02
+  rotate: false
+  xy: 1304, 758
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_06_01
+  rotate: false
+  xy: 1433, 654
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_06_02
+  rotate: false
+  xy: 1566, 314
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_07_01
+  rotate: true
+  xy: 1695, 260
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_07_02
+  rotate: false
+  xy: 1304, 862
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_08_01
+  rotate: false
+  xy: 1433, 758
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_08_02
+  rotate: false
+  xy: 1566, 418
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_09_01
+  rotate: true
+  xy: 1695, 389
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_09_02
+  rotate: false
+  xy: 1433, 862
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_10_01
+  rotate: false
+  xy: 1566, 522
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_10_02
+  rotate: true
+  xy: 1695, 518
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_11_01
+  rotate: false
+  xy: 1566, 626
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1
+cream_11_02
+  rotate: false
+  xy: 1562, 730
+  size: 127, 102
+  orig: 127, 102
+  offset: 0, 0
+  index: -1

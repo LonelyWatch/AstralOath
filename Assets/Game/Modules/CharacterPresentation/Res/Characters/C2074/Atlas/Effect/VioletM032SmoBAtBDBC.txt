@@ -1,0 +1,41 @@
+
+violetto_m_03-2_smoke_back.sct
+size: 208,602
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 284
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_edge2
+  rotate: false
+  xy: 2, 455
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+speed_smoke_n12-1
+  rotate: false
+  xy: 2, 2
+  size: 204, 92
+  orig: 204, 92
+  offset: 0, 0
+  index: -1
+speed_smoke_n12-2
+  rotate: false
+  xy: 2, 96
+  size: 204, 92
+  orig: 204, 92
+  offset: 0, 0
+  index: -1
+speed_smoke_n12-3
+  rotate: false
+  xy: 2, 190
+  size: 204, 92
+  orig: 204, 92
+  offset: 0, 0
+  index: -1

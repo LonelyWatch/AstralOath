@@ -1,0 +1,33 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_sk03_03_eff",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "chou_sk03_02_pati",
+      "y": "-216",
+      "z": "40",
+      "format": "particle"
+    },
+    {
+      "source": "cream_sk03_04_eff2",
+      "z": "25",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "cream_sk03_04_eff",
+      "z": "15",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "chou_sk03_04_eff_bg",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

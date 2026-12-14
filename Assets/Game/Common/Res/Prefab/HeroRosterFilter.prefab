@@ -32182,7 +32182,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.49411765, g: 0.58431375, b: 0.6509804, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -52119,7 +52119,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.49411765, g: 0.58431375, b: 0.6509804, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -81429,7 +81429,7 @@ GameObject:
   - component: {fileID: 4231109919291985279}
   - component: {fileID: 908379210921603675}
   m_Layer: 0
-  m_Name: NativeCommon17
+  m_Name: EffectEvasion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81535,7 +81535,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 8215689823521831446}
   m_OnClick:
     m_PersistentCalls:
@@ -98724,7 +98724,7 @@ GameObject:
   - component: {fileID: 5346137260987014011}
   - component: {fileID: 3479342294046980682}
   m_Layer: 0
-  m_Name: NativeCommon21
+  m_Name: EffecIgnoDamaShaF9D8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98830,7 +98830,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 2126997633325895557}
   m_OnClick:
     m_PersistentCalls:

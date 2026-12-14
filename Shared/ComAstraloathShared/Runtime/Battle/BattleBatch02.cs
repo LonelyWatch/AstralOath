@@ -16,7 +16,8 @@ namespace AstralOath.Shared.Battle
         internal static bool IsIntrinsicStatus(BattleStatusKind kind) => kind == BattleStatusKind.AttackGrowth ||
             kind == BattleStatusKind.Phantom || kind == BattleStatusKind.CriticalCharge || kind == BattleStatusKind.DeathGrowth ||
             kind == BattleStatusKind.DefenseGrowth || kind == BattleStatusKind.GuardHitCount ||
-            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum || kind == BattleStatusKind.WarGod;
+            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum ||
+            kind == BattleStatusKind.SkillDamageMomentum || kind == BattleStatusKind.WarGod;
 
         private sealed partial class Execution
         {

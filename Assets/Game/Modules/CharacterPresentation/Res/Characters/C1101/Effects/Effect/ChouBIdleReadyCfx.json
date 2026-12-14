@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_b_idle_ready_eff",
+      "ani": "intro,loop",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "chou_b_idle_ready_01_pati",
+      "x": "60",
+      "y": "580",
+      "z": "25",
+      "delay": "433",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+
+upine_a01_sk2_mon.sct
+size: 247,1522
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+apron1_mon
+  rotate: true
+  xy: 213, 845
+  size: 45, 32
+  orig: 45, 32
+  offset: 0, 0
+  index: -1
+bag1_mon
+  rotate: false
+  xy: 101, 1470
+  size: 39, 40
+  orig: 39, 40
+  offset: 0, 0
+  index: -1
+bag2_mon
+  rotate: true
+  xy: 172, 1500
+  size: 20, 22
+  orig: 20, 22
+  offset: 0, 0
+  index: -1
+body1_mon
+  rotate: true
+  xy: 130, 1315
+  size: 53, 66
+  orig: 53, 66
+  offset: 0, 0
+  index: -1
+body2_mon
+  rotate: false
+  xy: 142, 1465
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+body3_mon
+  rotate: true
+  xy: 176, 1465
+  size: 30, 33
+  orig: 30, 33
+  offset: 0, 0
+  index: -1
+colddust_1_1
+  rotate: true
+  xy: 144, 342
+  size: 85, 101
+  orig: 85, 101
+  offset: 0, 0
+  index: -1
+colddust_1_2
+  rotate: true
+  xy: 144, 429
+  size: 85, 101
+  orig: 85, 101
+  offset: 0, 0
+  index: -1
+colddust_1_3
+  rotate: true
+  xy: 144, 516
+  size: 85, 101
+  orig: 85, 101
+  offset: 0, 0
+  index: -1
+colddust_2_1
+  rotate: false
+  xy: 102, 682
+  size: 102, 117
+  orig: 102, 117
+  offset: 0, 0
+  index: -1
+colddust_2_2
+  rotate: false
+  xy: 2, 1232
+  size: 102, 117
+  orig: 102, 117
+  offset: 0, 0
+  index: -1
+colddust_2_3
+  rotate: false
+  xy: 2, 1351
+  size: 102, 117
+  orig: 102, 117
+  offset: 0, 0
+  index: -1
+dust_fw_f_2_1
+  rotate: true
+  xy: 2, 677
+  size: 153, 98
+  orig: 153, 98
+  offset: 0, 0
+  index: -1
+dust_fw_f_2_2
+  rotate: false
+  xy: 2, 2
+  size: 229, 178
+  orig: 229, 178
+  offset: 0, 0
+  index: -1
+dust_k_s_1
+  rotate: false
+  xy: 186, 307
+  size: 56, 33
+  orig: 56, 33
+  offset: 0, 0
+  index: -1
+dust_k_s_2
+  rotate: true
+  xy: 180, 908
+  size: 56, 53
+  orig: 56, 53
+  offset: 0, 0
+  index: -1
+dust_k_s_3
+  rotate: false
+  xy: 129, 1370
+  size: 54, 53
+  orig: 54, 53
+  offset: 0, 0
+  index: -1
+dust_ky_1_3
+  rotate: true
+  xy: 186, 182
+  size: 123, 59
+  orig: 123, 59
+  offset: 0, 0
+  index: -1
+dust_ky_1_4
+  rotate: false
+  xy: 114, 603
+  size: 131, 77
+  orig: 131, 77
+  offset: 0, 0
+  index: -1
+dust_tt_1_3
+  rotate: true
+  xy: 123, 1151
+  size: 74, 86
+  orig: 74, 86
+  offset: 0, 0
+  index: -1
+dust_tt_1_4
+  rotate: true
+  xy: 114, 966
+  size: 95, 88
+  orig: 95, 88
+  offset: 0, 0
+  index: -1
+dust_tt_1_5
+  rotate: true
+  xy: 91, 908
+  size: 56, 87
+  orig: 56, 87
+  offset: 0, 0
+  index: -1
+dust_tt_1_7
+  rotate: false
+  xy: 42, 1470
+  size: 57, 45
+  orig: 57, 45
+  offset: 0, 0
+  index: -1
+dustu_1_1
+  rotate: false
+  xy: 2, 342
+  size: 140, 179
+  orig: 140, 179
+  offset: 0, 0
+  index: -1
+dustu_1_2
+  rotate: false
+  xy: 2, 523
+  size: 108, 152
+  orig: 108, 152
+  offset: 0, 0
+  index: -1
+dustu_2_1
+  rotate: true
+  xy: 123, 1063
+  size: 86, 85
+  orig: 86, 85
+  offset: 0, 0
+  index: -1
+dustu_2_1_1
+  rotate: true
+  xy: 130, 1227
+  size: 86, 85
+  orig: 86, 85
+  offset: 0, 0
+  index: -1
+eye1_mon
+  rotate: true
+  xy: 211, 1465
+  size: 33, 15
+  orig: 33, 15
+  offset: 0, 0
+  index: -1
+eye2_mon
+  rotate: true
+  xy: 91, 832
+  size: 33, 9
+  orig: 33, 9
+  offset: 0, 0
+  index: -1
+face1_mon
+  rotate: true
+  xy: 198, 1315
+  size: 46, 47
+  orig: 46, 47
+  offset: 0, 0
+  index: -1
+flag1_mon
+  rotate: false
+  xy: 2, 832
+  size: 87, 148
+  orig: 87, 148
+  offset: 0, 0
+  index: -1
+foot1_mon
+  rotate: false
+  xy: 229, 1430
+  size: 16, 21
+  orig: 16, 21
+  offset: 0, 0
+  index: -1
+foot2_mon
+  rotate: true
+  xy: 217, 1296
+  size: 17, 24
+  orig: 17, 24
+  offset: 0, 0
+  index: -1
+foot3_mon
+  rotate: false
+  xy: 228, 1470
+  size: 17, 13
+  orig: 17, 13
+  offset: 0, 0
+  index: -1
+foot4_mon
+  rotate: true
+  xy: 213, 1500
+  size: 18, 15
+  orig: 18, 15
+  offset: 0, 0
+  index: -1
+forearm1_mon
+  rotate: false
+  xy: 91, 966
+  size: 15, 14
+  orig: 15, 14
+  offset: 0, 0
+  index: -1
+forearm2_mon
+  rotate: false
+  xy: 234, 705
+  size: 11, 11
+  orig: 11, 11
+  offset: 0, 0
+  index: -1
+global_base_shadow
+  rotate: true
+  xy: 234, 682
+  size: 21, 11
+  orig: 21, 11
+  offset: 0, 0
+  index: -1
+hand1_mon
+  rotate: false
+  xy: 213, 892
+  size: 13, 14
+  orig: 13, 14
+  offset: 0, 0
+  index: -1
+hand2_mon
+  rotate: false
+  xy: 204, 1019
+  size: 11, 12
+  orig: 11, 12
+  offset: 0, 0
+  index: -1
+hood1_mon
+  rotate: true
+  xy: 185, 1370
+  size: 58, 44
+  orig: 58, 44
+  offset: 0, 0
+  index: -1
+hood2_mon
+  rotate: true
+  xy: 204, 966
+  size: 51, 41
+  orig: 51, 41
+  offset: 0, 0
+  index: -1
+horn1_mon
+  rotate: false
+  xy: 129, 1425
+  size: 53, 38
+  orig: 53, 38
+  offset: 0, 0
+  index: -1
+meat1_mon
+  rotate: true
+  xy: 210, 1080
+  size: 65, 33
+  orig: 65, 33
+  offset: 0, 0
+  index: -1
+meat2_mon
+  rotate: true
+  xy: 112, 523
+  size: 55, 30
+  orig: 55, 30
+  offset: 0, 0
+  index: -1
+meat3_mon
+  rotate: true
+  xy: 217, 1242
+  size: 52, 26
+  orig: 52, 26
+  offset: 0, 0
+  index: -1
+meat4_mon
+  rotate: true
+  xy: 217, 1019
+  size: 59, 28
+  orig: 59, 28
+  offset: 0, 0
+  index: -1
+mouth1_mon
+  rotate: false
+  xy: 198, 1363
+  size: 6, 5
+  orig: 6, 5
+  offset: 0, 0
+  index: -1
+mouth2_mon
+  rotate: false
+  xy: 101, 1512
+  size: 15, 8
+  orig: 15, 8
+  offset: 0, 0
+  index: -1
+neck1_mon
+  rotate: false
+  xy: 229, 1453
+  size: 16, 15
+  orig: 16, 15
+  offset: 0, 0
+  index: -1
+neckribbon1_mon
+  rotate: true
+  xy: 196, 1500
+  size: 20, 15
+  orig: 20, 15
+  offset: 0, 0
+  index: -1
+neckribbon2_mon
+  rotate: true
+  xy: 235, 892
+  size: 19, 10
+  orig: 19, 10
+  offset: 0, 0
+  index: -1
+nose1_mon
+  rotate: false
+  xy: 102, 677
+  size: 4, 3
+  orig: 4, 3
+  offset: 0, 0
+  index: -1
+q
+  rotate: false
+  xy: 217, 1200
+  size: 28, 40
+  orig: 28, 40
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 182
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 2, 1110
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: true
+  xy: 2, 982
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 102, 801
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+string1_mon
+  rotate: false
+  xy: 2, 1470
+  size: 38, 50
+  orig: 38, 50
+  offset: 0, 0
+  index: -1
+string2_mon
+  rotate: false
+  xy: 213, 795
+  size: 32, 48
+  orig: 32, 48
+  offset: 0, 0
+  index: -1
+tail1_mon
+  rotate: true
+  xy: 211, 1147
+  size: 51, 29
+  orig: 51, 29
+  offset: 0, 0
+  index: -1
+tray1_mon
+  rotate: true
+  xy: 106, 1232
+  size: 112, 22
+  orig: 112, 22
+  offset: 0, 0
+  index: -1
+tray2_mon
+  rotate: true
+  xy: 106, 1346
+  size: 87, 21
+  orig: 87, 21
+  offset: 0, 0
+  index: -1
+tray3_mon
+  rotate: true
+  xy: 206, 682
+  size: 111, 26
+  orig: 111, 26
+  offset: 0, 0
+  index: -1
+upprerarm1_mon
+  rotate: true
+  xy: 142, 1499
+  size: 18, 28
+  orig: 18, 28
+  offset: 0, 0
+  index: -1
+upprerarm2_mon
+  rotate: true
+  xy: 106, 1435
+  size: 20, 21
+  orig: 20, 21
+  offset: 0, 0
+  index: -1
+wing1_mon
+  rotate: true
+  xy: 112, 580
+  size: 21, 24
+  orig: 21, 24
+  offset: 0, 0
+  index: -1
+wing2_mon
+  rotate: false
+  xy: 184, 1430
+  size: 43, 33
+  orig: 43, 33
+  offset: 0, 0
+  index: -1

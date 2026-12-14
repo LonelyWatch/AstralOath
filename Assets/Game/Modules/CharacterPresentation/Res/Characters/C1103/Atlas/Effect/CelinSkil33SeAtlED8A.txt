@@ -1,0 +1,146 @@
+
+celine_skill3_3_self.sct
+size: 503,744
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_3_light1
+  rotate: false
+  xy: 169, 2
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light10
+  rotate: false
+  xy: 336, 2
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light11
+  rotate: false
+  xy: 336, 329
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light12
+  rotate: true
+  xy: 169, 438
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light13
+  rotate: false
+  xy: 2, 439
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light14
+  rotate: false
+  xy: 2, 548
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light15
+  rotate: false
+  xy: 169, 605
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light16
+  rotate: true
+  xy: 278, 438
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light17
+  rotate: false
+  xy: 336, 605
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light18
+  rotate: true
+  xy: 387, 438
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light19
+  rotate: false
+  xy: 169, 111
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light2
+  rotate: false
+  xy: 2, 112
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light3
+  rotate: false
+  xy: 336, 111
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light4
+  rotate: false
+  xy: 169, 220
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light5
+  rotate: false
+  xy: 2, 221
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light6
+  rotate: false
+  xy: 336, 220
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light7
+  rotate: false
+  xy: 169, 329
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light8
+  rotate: false
+  xy: 2, 330
+  size: 165, 107
+  orig: 165, 107
+  offset: 0, 0
+  index: -1
+3_3_light9
+  rotate: false
+  xy: 2, 2
+  size: 165, 108
+  orig: 165, 108
+  offset: 0, 0
+  index: -1
+3_3_light9_shadow
+  rotate: false
+  xy: 2, 714
+  size: 203, 28
+  orig: 203, 28
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,304 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1107
+  m_EditorClassIdentifier:
+  heroId: c1107
+  label: "绊爱"
+  skin: default
+  model:
+    source: characterlab/source/model/kizunaai.scsp
+    document: {fileID: 4900000, guid: 17d70b6377e75e538f79c9e305cd4caf, type: 3}
+    atlas: {fileID: 4900000, guid: 7cef5540027c53eb8b48e172a2d1e648, type: 3}
+    pageNames:
+    - kizunaai.sct
+    pages:
+    - {fileID: 2800000, guid: b03abef2e09f59a5898d0bcae3a5ede9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 7d40f4400e9455ba82dea9457f184e35, type: 3}
+  - {fileID: 4900000, guid: cae27ec43d1154e1aa955ab4f8ff1cf8, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/kizuna_sk3_cm.scsp
+    document: {fileID: 4900000, guid: 9c644808166a5081b05c5ec0fc571c65, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1107_3.webp
+    document: {fileID: 4900000, guid: b7c970e809845bfcbdb592a89f922a48, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 258d25b70fca51bf8155b8f994d95525, type: 3}
+    - {fileID: 2800000, guid: db6a678ac7295e7cbbdbfdfafcc1a6c6, type: 3}
+    - {fileID: 2800000, guid: 7a32c70bbda35e44965caf2de94e2329, type: 3}
+    - {fileID: 2800000, guid: 41b6905206af5a6aae8ed247fdb7dfbc, type: 3}
+    - {fileID: 2800000, guid: fbc0c7f0519a5706a5171d5734caaffb, type: 3}
+    - {fileID: 2800000, guid: 0dd58ab2165c5db1a7d0003ad0fb6f33, type: 3}
+    - {fileID: 2800000, guid: 7a913d81a5ba5b90bfad4a8678285fa6, type: 3}
+    - {fileID: 2800000, guid: 8c75e814481c5b66adbcf3d16f727bcc, type: 3}
+    - {fileID: 2800000, guid: 56e553261eff52d1a31b9da1a3b51a7a, type: 3}
+    - {fileID: 2800000, guid: b6d5bcd9877b5d47b210d5ed9a13a731, type: 3}
+    - {fileID: 2800000, guid: 911a180940bb59eeadc339b3a5f86b64, type: 3}
+    - {fileID: 2800000, guid: 064eb6ca7a69552482490bf5a7e2a341, type: 3}
+    - {fileID: 2800000, guid: a8667507f351598a8f84e08a74bead9d, type: 3}
+    - {fileID: 2800000, guid: ccfd9005ed0b5ac4ba48aff633da3bbb, type: 3}
+    - {fileID: 2800000, guid: d7cfddc425065d05a06932a55c2700d5, type: 3}
+    - {fileID: 2800000, guid: 49028b61beb65d838f62490aa6036263, type: 3}
+    - {fileID: 2800000, guid: 72db51c023095b849b12999af0eeb136, type: 3}
+    - {fileID: 2800000, guid: 6cd951d743335ea19cde8d35ebcfc5db, type: 3}
+    - {fileID: 2800000, guid: 4bccebf3ec7a5c6896d87253cabed07b, type: 3}
+    - {fileID: 2800000, guid: d2d40b72ea015117bea3e4bd1280b17d, type: 3}
+    - {fileID: 2800000, guid: abb5561a3aa35b15bd77ba88a183e9b1, type: 3}
+    - {fileID: 2800000, guid: e4cffe5321025872b2b1d8cd6f97e60c, type: 3}
+    - {fileID: 2800000, guid: b5572797ae7757f7977f60e475cfaa01, type: 3}
+    - {fileID: 2800000, guid: b8b0813abb3a5f47a76320962516bd8d, type: 3}
+    - {fileID: 2800000, guid: 020d3bf31d5757029776b561f19ad041, type: 3}
+    - {fileID: 2800000, guid: 1a54e4d9d68a51459dad4ee4bb682337, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_campingeff.cfx
+    document: {fileID: 4900000, guid: 54dafd628b6a54b689d3dd5cdd384f50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_campingeff.scsp
+    document: {fileID: 4900000, guid: efe7d041db895a85bed05b7f69fc5aa3, type: 3}
+    atlas: {fileID: 4900000, guid: 57f97a9688515a27b2b952c2b6941ecb, type: 3}
+    pageNames:
+    - kizuna_campingeff.sct
+    pages:
+    - {fileID: 2800000, guid: c2f29b8c2ccf5fb499e0468600ff8de8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_sk1_pat.particle
+    document: {fileID: 4900000, guid: 2126b938818b59d2852a6381f5256fa9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: e3a73a9f6b5958f592a25c75b2d2555e, type: 3}
+    atlas: {fileID: 4900000, guid: 325e6f611d065fcb8385f80443825256, type: 3}
+    pageNames:
+    - kizuna_sk3_1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: ac264bfacc06507681aa3b3d7dc225d0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 8e30c077478653b5b9b0d3b3951beab5, type: 3}
+    atlas: {fileID: 4900000, guid: eba4d0a8c41b59849e8e923f6a7acc66, type: 3}
+    pageNames:
+    - kizuna_sk3_1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 2d4967c78dd05a69bf3e2b51c7eab8cc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_sk3_2_eff_f2.scsp
+    document: {fileID: 4900000, guid: be9f20db2cd8508a9ee8e1a60bd3325e, type: 3}
+    atlas: {fileID: 4900000, guid: ec014ee695575701ae3de13b8dc05b6c, type: 3}
+    pageNames:
+    - kizuna_sk3_2_eff_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 1a17bd0d8b80589a93bc699423c037b3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 9aed54b48a7151a598df86b379cb7f1b, type: 3}
+    atlas: {fileID: 4900000, guid: cbcf07f1deca561f827202a70e53bf23, type: 3}
+    pageNames:
+    - kizuna_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: c72c33cddd9b52cf97bb3ac945235186, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_skeff_sk1_self.cfx
+    document: {fileID: 4900000, guid: 3389f631deba5a33ac71c18346a070c7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: 4e29674860d05b3a9ee3ef760c04510a, type: 3}
+    atlas: {fileID: 4900000, guid: 490435c4dee259ec978d415b26d6e4a5, type: 3}
+    pageNames:
+    - kizuna_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 9b043aabd2035d469d03e6cda90bc6dd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_skeff_sk1_target_b.cfx
+    document: {fileID: 4900000, guid: 7d32af4e924657ee8850f5a75ff4ab1a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk1_target_b.scsp
+    document: {fileID: 4900000, guid: af512594a1a254719ba598c66f9bbf14, type: 3}
+    atlas: {fileID: 4900000, guid: b3073d74497b5a78b28925c4f94c2799, type: 3}
+    pageNames:
+    - kizuna_skeff_sk1_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 2cf603cbc21e51e495e9c12f78b190e7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_skeff_sk1_target_f.cfx
+    document: {fileID: 4900000, guid: 9ef7e96faed550799c4083622a88ad1a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk1_target_f.scsp
+    document: {fileID: 4900000, guid: 6300e966a70850d7b86f00e0b878ad21, type: 3}
+    atlas: {fileID: 4900000, guid: a0c3f0eb4ff959b3bd52608d3764826d, type: 3}
+    pageNames:
+    - kizuna_skeff_sk1_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 3e996949d778561489ab4996a764cb18, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_skeff_sk3_1.cfx
+    document: {fileID: 4900000, guid: 80aa988e6d2b5f13ac1caea9847f519f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk3_2.cfx
+    document: {fileID: 4900000, guid: cbda49ee8dae5778b5297cd40151d163, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk3_last.cfx
+    document: {fileID: 4900000, guid: e4008f6da7d75848b6639f0028fc0e42, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk3_last.scsp
+    document: {fileID: 4900000, guid: 5ab1af37c7e95702b48bcb0460f58e2b, type: 3}
+    atlas: {fileID: 4900000, guid: c2866b4d832e5aee83cf464c689e3f08, type: 3}
+    pageNames:
+    - kizuna_skeff_sk3_last.sct
+    pages:
+    - {fileID: 2800000, guid: 7e67700426c354e7853b7daba73650d5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_skeff_sk3_last_target.cfx
+    document: {fileID: 4900000, guid: 114a72e03f205fd7909e3c6d2e72b402, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/kizuna_skeff_sk3_last_target_b.scsp
+    document: {fileID: 4900000, guid: 463d9d10a2c75827a534fb6743fb0602, type: 3}
+    atlas: {fileID: 4900000, guid: 19c80967eedb5047ad23c00e9f1e0f3c, type: 3}
+    pageNames:
+    - kizuna_skeff_sk3_last_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 38a51668f6d4550c8fc767a2b4d13de1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/kizuna_skeff_sk3_last_target_f.scsp
+    document: {fileID: 4900000, guid: a422009bc1dc57fb96e6bfa8565dd613, type: 3}
+    atlas: {fileID: 4900000, guid: 5b850f27ccb35995bae6f31a27c1fbd6, type: 3}
+    pageNames:
+    - kizuna_skeff_sk3_last_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 7adc0b27eaf956ce9f2951b9c98ebd37, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/kizunaai.timeline
+    document: {fileID: 4900000, guid: 060ab5a7acce5d00b51c18ed9c6766b6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 422920724df556f08b72580324c14f62, type: 3}
+  - {fileID: 21300000, guid: fced72c4b8535963944e9d3dbb599ff0, type: 3}
+  - {fileID: 21300000, guid: 08fbf6ac79e659f8a69bf5adef8b6eeb, type: 3}
+  - {fileID: 21300000, guid: fe141169e22454aab06b9726a24add2d, type: 3}
+  - {fileID: 21300000, guid: 131c035b969858d9a3e34e2c57290354, type: 3}

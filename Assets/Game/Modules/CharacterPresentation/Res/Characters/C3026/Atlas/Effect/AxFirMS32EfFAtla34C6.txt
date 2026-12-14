@@ -1,0 +1,146 @@
+
+axe_fire_m_sk3_2eff_f.sct
+size: 254,790
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+afm_head
+  rotate: true
+  xy: 2, 2
+  size: 264, 180
+  orig: 264, 180
+  offset: 0, 0
+  index: -1
+dust_axam_3_1_3
+  rotate: false
+  xy: 184, 236
+  size: 15, 24
+  orig: 15, 24
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 468
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+groundbox_1
+  rotate: false
+  xy: 2, 268
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+lightning_axe_a_m_2_7
+  rotate: false
+  xy: 126, 749
+  size: 40, 39
+  orig: 40, 39
+  offset: 0, 0
+  index: -1
+lightning_axe_a_m_2_9
+  rotate: false
+  xy: 2, 639
+  size: 166, 59
+  orig: 166, 59
+  offset: 0, 0
+  index: -1
+lightning_axe_a_m_3_1
+  rotate: true
+  xy: 202, 400
+  size: 58, 43
+  orig: 58, 43
+  offset: 0, 0
+  index: -1
+lightning_axe_a_m_3_2
+  rotate: true
+  xy: 168, 759
+  size: 29, 20
+  orig: 29, 20
+  offset: 0, 0
+  index: -1
+rock_axam_1_3
+  rotate: true
+  xy: 203, 544
+  size: 54, 34
+  orig: 54, 34
+  offset: 0, 0
+  index: -1
+rock_axam_1_4
+  rotate: false
+  xy: 203, 600
+  size: 44, 43
+  orig: 44, 43
+  offset: 0, 0
+  index: -1
+wind_axam_1_2
+  rotate: false
+  xy: 2, 774
+  size: 121, 14
+  orig: 121, 14
+  offset: 0, 0
+  index: -1
+wind_axam_2_6
+  rotate: false
+  xy: 170, 645
+  size: 78, 112
+  orig: 78, 112
+  offset: 0, 0
+  index: -1
+wind_axam_2_7
+  rotate: false
+  xy: 184, 2
+  size: 68, 158
+  orig: 68, 158
+  offset: 0, 0
+  index: -1
+wind_axam_2_8
+  rotate: true
+  xy: 2, 749
+  size: 23, 122
+  orig: 23, 122
+  offset: 0, 0
+  index: -1
+wind_axam_2_9
+  rotate: false
+  xy: 184, 162
+  size: 30, 72
+  orig: 30, 72
+  offset: 0, 0
+  index: -1
+wind_axam_3_1
+  rotate: false
+  xy: 173, 468
+  size: 28, 166
+  orig: 28, 166
+  offset: 0, 0
+  index: -1
+wind_axam_3_2
+  rotate: false
+  xy: 216, 162
+  size: 33, 112
+  orig: 33, 112
+  offset: 0, 0
+  index: -1
+wind_axam_3_3
+  rotate: true
+  xy: 2, 700
+  size: 47, 154
+  orig: 47, 154
+  offset: 0, 0
+  index: -1
+wind_axam_3_4
+  rotate: false
+  xy: 202, 276
+  size: 48, 122
+  orig: 48, 122
+  offset: 0, 0
+  index: -1
+wind_axam_3_5
+  rotate: true
+  xy: 203, 460
+  size: 82, 15
+  orig: 82, 15
+  offset: 0, 0
+  index: -1

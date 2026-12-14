@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "landy_sk3_2eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "landy_sk3_2eff_f",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "landy_robot",
+      "ani": "skill3_3",
+      "z": "-50",
+      "format": "spine"
+    }
+  ]
+}

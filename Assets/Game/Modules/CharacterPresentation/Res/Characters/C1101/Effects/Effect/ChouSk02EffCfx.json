@@ -1,0 +1,114 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_sk02_eff_f",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "chou_sk02_eff_b",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "chou_sk02_pati",
+      "x": "450",
+      "y": "300",
+      "z": "22",
+      "delay": "1367",
+      "format": "particle"
+    },
+    {
+      "source": "chou_sk02_pati",
+      "x": "450",
+      "y": "300",
+      "z": "24",
+      "rotate": "40",
+      "delay": "1500",
+      "format": "particle"
+    },
+    {
+      "source": "chou_sk02_pati",
+      "x": "450",
+      "y": "300",
+      "z": "26",
+      "delay": "1766",
+      "format": "particle"
+    },
+    {
+      "source": "chou_sk02_02_pati",
+      "x": "450",
+      "y": "300",
+      "z": "28",
+      "delay": "1766",
+      "format": "particle"
+    },
+    {
+      "source": "chou_sk02_03_pati",
+      "x": "160",
+      "y": "430",
+      "z": "30",
+      "scale": "1.6,1.2",
+      "rotate": "-20",
+      "delay": "1966",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_04_pati",
+      "z": "32",
+      "delay": "1367",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_05_pati",
+      "z": "34",
+      "delay": "1367",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_04_pati",
+      "z": "36",
+      "delay": "1467",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_05_pati",
+      "z": "38",
+      "delay": "1467",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_04_pati",
+      "z": "40",
+      "delay": "1567",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_05_pati",
+      "z": "42",
+      "delay": "1567",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_04_02_pati",
+      "z": "5",
+      "delay": "1833",
+      "format": "particle"
+    },
+    {
+      "source": "chou_02_05_02_pati",
+      "z": "44",
+      "delay": "1833",
+      "format": "particle"
+    },
+    {
+      "source": "chou_sk02_06_pati",
+      "x": "450",
+      "y": "300",
+      "z": "45",
+      "delay": "1833",
+      "format": "particle"
+    }
+  ]
+}

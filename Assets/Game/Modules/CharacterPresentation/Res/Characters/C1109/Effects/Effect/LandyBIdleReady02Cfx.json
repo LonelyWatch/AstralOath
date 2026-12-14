@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "landy_b_idle_pati1",
+      "z": "30",
+      "delay": "367",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+
+krau_m_sk3eff_final.sct
+size: 491,501
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+blackflash_2
+  rotate: false
+  xy: 426, 380
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+crus_1_2
+  rotate: true
+  xy: 67, 461
+  size: 37, 61
+  orig: 37, 61
+  offset: 0, 0
+  index: -1
+crus_1_6
+  rotate: true
+  xy: 2, 277
+  size: 191, 63
+  orig: 191, 63
+  offset: 0, 0
+  index: -1
+crus_1_7
+  rotate: true
+  xy: 2, 2
+  size: 273, 67
+  orig: 273, 67
+  offset: 0, 0
+  index: -1
+crus_1_8
+  rotate: true
+  xy: 227, 260
+  size: 227, 75
+  orig: 227, 75
+  offset: 0, 0
+  index: -1
+crus_1_9
+  rotate: true
+  xy: 71, 2
+  size: 268, 65
+  orig: 268, 65
+  offset: 0, 0
+  index: -1
+crus_2_1
+  rotate: true
+  xy: 138, 2
+  size: 256, 108
+  orig: 256, 108
+  offset: 0, 0
+  index: -1
+crus_2_2
+  rotate: true
+  xy: 248, 2
+  size: 244, 67
+  orig: 244, 67
+  offset: 0, 0
+  index: -1
+crus_2_3
+  rotate: false
+  xy: 317, 237
+  size: 148, 141
+  orig: 148, 141
+  offset: 0, 0
+  index: -1
+crus_2_4
+  rotate: false
+  xy: 317, 173
+  size: 167, 62
+  orig: 167, 62
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 317, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rock_krm_1
+  rotate: true
+  xy: 130, 461
+  size: 36, 65
+  orig: 36, 65
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 67, 277
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 304, 380
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

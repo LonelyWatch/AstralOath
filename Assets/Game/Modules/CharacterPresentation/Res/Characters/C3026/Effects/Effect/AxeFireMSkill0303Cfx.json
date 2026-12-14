@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "axe_fire_m_sk3_3eff_f",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "axe_fire_m_skill3_2",
+      "ani": "skill3_2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "axe_fire_m_sk3_3eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

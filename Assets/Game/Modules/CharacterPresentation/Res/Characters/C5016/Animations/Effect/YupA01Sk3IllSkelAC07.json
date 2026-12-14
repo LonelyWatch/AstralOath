@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/yupine_a01_skill3_illust.scsp/json",
+  "atlasAddress": "characterlab/source/effect/yupine_a01_skill3_illust.atlas",
+  "pages": [
+    {
+      "name": "yupine_a01_skill3_illust.sct",
+      "address": "characterlab/source/effect/yupine_a01_skill3_illust.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,62 @@
+
+chou_sk03_02_02_eff_bg.sct
+size: 454,496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back_ground
+  rotate: false
+  xy: 2, 2
+  size: 290, 134
+  orig: 290, 134
+  offset: 0, 0
+  index: -1
+cloud_01
+  rotate: false
+  xy: 2, 138
+  size: 290, 134
+  orig: 290, 134
+  offset: 0, 0
+  index: -1
+cloud_02
+  rotate: false
+  xy: 2, 410
+  size: 116, 69
+  orig: 116, 69
+  offset: 0, 0
+  index: -1
+cloud_03
+  rotate: false
+  xy: 2, 274
+  size: 290, 134
+  orig: 290, 134
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 294, 162
+  size: 149, 149
+  orig: 149, 149
+  offset: 0, 0
+  index: -1
+lensflare_1
+  rotate: false
+  xy: 294, 313
+  size: 148, 148
+  orig: 148, 148
+  offset: 0, 0
+  index: -1
+lensflare_2
+  rotate: false
+  xy: 294, 2
+  size: 158, 158
+  orig: 158, 158
+  offset: 0, 0
+  index: -1
+sun
+  rotate: false
+  xy: 120, 410
+  size: 87, 84
+  orig: 87, 84
+  offset: 0, 0
+  index: -1

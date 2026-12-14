@@ -1,0 +1,97 @@
+
+landy_robot.sct
+size: 916,787
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bot_arm1
+  rotate: false
+  xy: 716, 211
+  size: 198, 210
+  orig: 198, 210
+  offset: 0, 0
+  index: -1
+bot_arm2
+  rotate: true
+  xy: 2, 473
+  size: 197, 341
+  orig: 197, 341
+  offset: 0, 0
+  index: -1
+bot_arm3
+  rotate: true
+  xy: 345, 437
+  size: 184, 445
+  orig: 184, 445
+  offset: 0, 0
+  index: -1
+bot_body
+  rotate: false
+  xy: 2, 2
+  size: 282, 469
+  orig: 282, 469
+  offset: 0, 0
+  index: -1
+bot_gun1
+  rotate: true
+  xy: 2, 672
+  size: 30, 325
+  orig: 30, 325
+  offset: 0, 0
+  index: -1
+bot_gun2
+  rotate: true
+  xy: 2, 734
+  size: 30, 284
+  orig: 30, 284
+  offset: 0, 0
+  index: -1
+bot_gun3
+  rotate: true
+  xy: 2, 704
+  size: 28, 290
+  orig: 28, 290
+  offset: 0, 0
+  index: -1
+bot_gun4
+  rotate: false
+  xy: 813, 2
+  size: 26, 207
+  orig: 26, 207
+  offset: 0, 0
+  index: -1
+bot_hand1
+  rotate: false
+  xy: 286, 211
+  size: 428, 224
+  orig: 428, 224
+  offset: 0, 0
+  index: -1
+bot_hand2
+  rotate: true
+  xy: 792, 423
+  size: 229, 87
+  orig: 229, 87
+  offset: 0, 0
+  index: -1
+bot_head
+  rotate: false
+  xy: 728, 654
+  size: 110, 113
+  orig: 110, 113
+  offset: 0, 0
+  index: -1
+bot_shield1
+  rotate: true
+  xy: 286, 2
+  size: 207, 525
+  orig: 207, 525
+  offset: 0, 0
+  index: -1
+bot_shield2
+  rotate: true
+  xy: 345, 623
+  size: 162, 381
+  orig: 162, 381
+  offset: 0, 0
+  index: -1

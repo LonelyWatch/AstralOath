@@ -1,0 +1,146 @@
+
+krau_m_sk3_2eff_b.sct
+size: 252,1771
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_dustline_1_1
+  rotate: true
+  xy: 174, 1169
+  size: 168, 39
+  orig: 168, 39
+  offset: 0, 0
+  index: -1
+b_dustline_1_2
+  rotate: true
+  xy: 215, 1169
+  size: 161, 31
+  orig: 161, 31
+  offset: 0, 0
+  index: -1
+b_dustline_1_3
+  rotate: true
+  xy: 94, 1602
+  size: 161, 31
+  orig: 161, 31
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 1318
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+krm_dust_1_1
+  rotate: true
+  xy: 2, 1051
+  size: 265, 170
+  orig: 265, 170
+  offset: 0, 0
+  index: -1
+krm_dust_1_2
+  rotate: false
+  xy: 2, 702
+  size: 192, 67
+  orig: 192, 67
+  offset: 0, 0
+  index: -1
+krm_dust_1_3
+  rotate: false
+  xy: 2, 981
+  size: 173, 68
+  orig: 173, 68
+  offset: 0, 0
+  index: -1
+krm_dust_1_4
+  rotate: false
+  xy: 2, 931
+  size: 180, 48
+  orig: 180, 48
+  offset: 0, 0
+  index: -1
+krm_dust_1_5
+  rotate: true
+  xy: 186, 820
+  size: 347, 63
+  orig: 347, 63
+  offset: 0, 0
+  index: -1
+krm_dust_1_6
+  rotate: true
+  xy: 173, 1339
+  size: 261, 77
+  orig: 261, 77
+  offset: 0, 0
+  index: -1
+krm_dust_1_7
+  rotate: true
+  xy: 2, 658
+  size: 42, 212
+  orig: 42, 212
+  offset: 0, 0
+  index: -1
+krm_dust_1_8
+  rotate: false
+  xy: 2, 359
+  size: 221, 96
+  orig: 221, 96
+  offset: 0, 0
+  index: -1
+krm_dust_1_9
+  rotate: false
+  xy: 2, 254
+  size: 226, 103
+  orig: 226, 103
+  offset: 0, 0
+  index: -1
+lav_1_1
+  rotate: false
+  xy: 2, 90
+  size: 232, 162
+  orig: 232, 162
+  offset: 0, 0
+  index: -1
+shard_sdw_1
+  rotate: false
+  xy: 2, 457
+  size: 219, 199
+  orig: 219, 199
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 771
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 127, 1602
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+steam_1_1
+  rotate: true
+  xy: 2, 1489
+  size: 280, 90
+  orig: 280, 90
+  offset: 0, 0
+  index: -1
+steam_1_2
+  rotate: false
+  xy: 2, 2
+  size: 234, 86
+  orig: 234, 86
+  offset: 0, 0
+  index: -1
+steam_1_3
+  rotate: true
+  xy: 216, 658
+  size: 160, 34
+  orig: 160, 34
+  offset: 0, 0
+  index: -1

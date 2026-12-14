@@ -1,0 +1,104 @@
+
+violetto_m_03-3_shadow.sct
+size: 457,132
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+violeto_m-skill3_3_0
+  rotate: false
+  xy: 2, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_10
+  rotate: false
+  xy: 67, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_12
+  rotate: false
+  xy: 392, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_14
+  rotate: false
+  xy: 2, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_16
+  rotate: false
+  xy: 67, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_18
+  rotate: false
+  xy: 132, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_2
+  rotate: false
+  xy: 197, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_21
+  rotate: false
+  xy: 262, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_23
+  rotate: false
+  xy: 327, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_25
+  rotate: false
+  xy: 392, 67
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_27
+  rotate: false
+  xy: 132, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_4
+  rotate: false
+  xy: 197, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_6
+  rotate: false
+  xy: 262, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+violeto_m-skill3_3_8
+  rotate: false
+  xy: 327, 2
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,167 @@
+
+celine_skill3_2_smoke_b2.sct
+size: 252,597
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+67_sk1
+  rotate: false
+  xy: 149, 363
+  size: 29, 99
+  orig: 29, 99
+  offset: 0, 0
+  index: -1
+c_wind_10
+  rotate: true
+  xy: 84, 169
+  size: 158, 43
+  orig: 158, 43
+  offset: 0, 0
+  index: -1
+c_wind_8
+  rotate: true
+  xy: 224, 195
+  size: 132, 24
+  orig: 132, 24
+  offset: 0, 0
+  index: -1
+c_wind_9
+  rotate: true
+  xy: 179, 195
+  size: 158, 43
+  orig: 158, 43
+  offset: 0, 0
+  index: -1
+cloud_07
+  rotate: false
+  xy: 131, 556
+  size: 43, 23
+  orig: 43, 23
+  offset: 0, 0
+  index: -1
+dust_fw_f_1_3
+  rotate: false
+  xy: 131, 124
+  size: 119, 69
+  orig: 119, 69
+  offset: 0, 0
+  index: -1
+self_fire_b1_1
+  rotate: true
+  xy: 180, 355
+  size: 79, 47
+  orig: 79, 47
+  offset: 0, 0
+  index: -1
+skill3_smoke1
+  rotate: false
+  xy: 129, 195
+  size: 48, 132
+  orig: 48, 132
+  offset: 0, 0
+  index: -1
+skill3_smoke11_2
+  rotate: true
+  xy: 184, 436
+  size: 55, 66
+  orig: 55, 66
+  offset: 0, 0
+  index: -1
+skill3_smoke12_1
+  rotate: true
+  xy: 184, 493
+  size: 46, 66
+  orig: 46, 66
+  offset: 0, 0
+  index: -1
+skill3_smoke15
+  rotate: false
+  xy: 131, 496
+  size: 45, 58
+  orig: 45, 58
+  offset: 0, 0
+  index: -1
+skill3_smoke17
+  rotate: false
+  xy: 2, 2
+  size: 127, 165
+  orig: 127, 165
+  offset: 0, 0
+  index: -1
+skill3_smoke18
+  rotate: false
+  xy: 116, 363
+  size: 31, 99
+  orig: 31, 99
+  offset: 0, 0
+  index: -1
+skill3_smoke22
+  rotate: false
+  xy: 2, 169
+  size: 80, 198
+  orig: 80, 198
+  offset: 0, 0
+  index: -1
+skill3_smoke24
+  rotate: true
+  xy: 176, 567
+  size: 23, 66
+  orig: 23, 66
+  offset: 0, 0
+  index: -1
+skill3_smoke26
+  rotate: true
+  xy: 116, 464
+  size: 30, 66
+  orig: 30, 66
+  offset: 0, 0
+  index: -1
+skill3_smoke27
+  rotate: true
+  xy: 84, 329
+  size: 32, 66
+  orig: 32, 66
+  offset: 0, 0
+  index: -1
+skill3_smoke29
+  rotate: true
+  xy: 2, 369
+  size: 198, 75
+  orig: 198, 75
+  offset: 0, 0
+  index: -1
+skill3_smoke30
+  rotate: true
+  xy: 79, 369
+  size: 132, 35
+  orig: 132, 35
+  offset: 0, 0
+  index: -1
+skill3_smoke4
+  rotate: false
+  xy: 2, 569
+  size: 65, 26
+  orig: 65, 26
+  offset: 0, 0
+  index: -1
+skill3_smoke7
+  rotate: true
+  xy: 178, 541
+  size: 24, 72
+  orig: 24, 72
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 131, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+w_cloud_09
+  rotate: true
+  xy: 79, 503
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1

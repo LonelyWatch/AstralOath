@@ -1,0 +1,104 @@
+
+cream_sk03_04_eff.sct
+size: 976,1552
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cream-skill3_3_0
+  rotate: false
+  xy: 2, 2
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_10
+  rotate: false
+  xy: 334, 2
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_12
+  rotate: false
+  xy: 2, 622
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_14
+  rotate: false
+  xy: 334, 622
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_16
+  rotate: true
+  xy: 666, 666
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_18
+  rotate: false
+  xy: 2, 932
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_2
+  rotate: false
+  xy: 334, 932
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_20
+  rotate: true
+  xy: 666, 998
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_22
+  rotate: false
+  xy: 2, 1242
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_24
+  rotate: false
+  xy: 334, 1242
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_26
+  rotate: true
+  xy: 666, 2
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_4
+  rotate: false
+  xy: 2, 312
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_6
+  rotate: false
+  xy: 334, 312
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1
+cream-skill3_3_8
+  rotate: true
+  xy: 666, 334
+  size: 330, 308
+  orig: 330, 308
+  offset: 0, 0
+  index: -1

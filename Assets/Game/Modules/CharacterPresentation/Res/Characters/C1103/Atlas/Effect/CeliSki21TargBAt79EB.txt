@@ -1,0 +1,111 @@
+
+celine_skill2_1_target_b.sct
+size: 230,506
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fire2_1
+  rotate: true
+  xy: 136, 59
+  size: 60, 76
+  orig: 60, 76
+  offset: 0, 0
+  index: -1
+fire2_2
+  rotate: true
+  xy: 136, 121
+  size: 60, 76
+  orig: 60, 76
+  offset: 0, 0
+  index: -1
+fire2_3
+  rotate: true
+  xy: 136, 183
+  size: 60, 76
+  orig: 60, 76
+  offset: 0, 0
+  index: -1
+fire3_1
+  rotate: false
+  xy: 2, 299
+  size: 106, 85
+  orig: 106, 85
+  offset: 0, 0
+  index: -1
+fire3_2
+  rotate: false
+  xy: 110, 307
+  size: 106, 85
+  orig: 106, 85
+  offset: 0, 0
+  index: -1
+fire3_3
+  rotate: false
+  xy: 2, 386
+  size: 106, 85
+  orig: 106, 85
+  offset: 0, 0
+  index: -1
+fire_s1_5
+  rotate: true
+  xy: 2, 237
+  size: 60, 107
+  orig: 60, 107
+  offset: 0, 0
+  index: -1
+fireboom_p_2_1
+  rotate: true
+  xy: 111, 245
+  size: 60, 76
+  orig: 60, 76
+  offset: 0, 0
+  index: -1
+fireboom_p_2_2
+  rotate: true
+  xy: 155, 2
+  size: 55, 64
+  orig: 55, 64
+  offset: 0, 0
+  index: -1
+fireboom_p_2_3
+  rotate: true
+  xy: 2, 2
+  size: 45, 60
+  orig: 45, 60
+  offset: 0, 0
+  index: -1
+skill2_fire2_2
+  rotate: true
+  xy: 2, 54
+  size: 59, 132
+  orig: 59, 132
+  offset: 0, 0
+  index: -1
+skill2_fire2_3
+  rotate: true
+  xy: 2, 115
+  size: 59, 132
+  orig: 59, 132
+  offset: 0, 0
+  index: -1
+skill2_fire2_4
+  rotate: true
+  xy: 2, 176
+  size: 59, 132
+  orig: 59, 132
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 110, 394
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+w_cloud_09
+  rotate: false
+  xy: 64, 2
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1

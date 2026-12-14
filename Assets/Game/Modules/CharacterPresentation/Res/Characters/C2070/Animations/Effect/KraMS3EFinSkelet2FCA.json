@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/krau_m_sk3eff_final.scsp/json",
+  "atlasAddress": "characterlab/source/effect/krau_m_sk3eff_final.atlas",
+  "pages": [
+    {
+      "name": "krau_m_sk3eff_final.sct",
+      "address": "characterlab/source/effect/krau_m_sk3eff_final.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

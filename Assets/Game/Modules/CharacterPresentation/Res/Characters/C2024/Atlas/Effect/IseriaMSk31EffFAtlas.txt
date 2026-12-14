@@ -1,0 +1,174 @@
+
+iseria_m_sk3_1eff_f.sct
+size: 508,1021
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+big_slash_01
+  rotate: true
+  xy: 2, 195
+  size: 223, 226
+  orig: 223, 226
+  offset: 0, 0
+  index: -1
+big_slash_01_g
+  rotate: true
+  xy: 230, 195
+  size: 223, 226
+  orig: 223, 226
+  offset: 0, 0
+  index: -1
+big_slash_01_s
+  rotate: true
+  xy: 296, 868
+  size: 135, 138
+  orig: 135, 138
+  offset: 0, 0
+  index: -1
+big_slash_02
+  rotate: true
+  xy: 2, 2
+  size: 191, 240
+  orig: 191, 240
+  offset: 0, 0
+  index: -1
+big_slash_02_g
+  rotate: true
+  xy: 244, 2
+  size: 191, 240
+  orig: 191, 240
+  offset: 0, 0
+  index: -1
+big_slash_02_s
+  rotate: true
+  xy: 296, 605
+  size: 120, 144
+  orig: 120, 144
+  offset: 0, 0
+  index: -1
+first_swing
+  rotate: false
+  xy: 2, 420
+  size: 199, 183
+  orig: 199, 183
+  offset: 0, 0
+  index: -1
+first_swing_g
+  rotate: false
+  xy: 203, 420
+  size: 199, 183
+  orig: 199, 183
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 850
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ise_sword_shine
+  rotate: false
+  xy: 2, 668
+  size: 62, 180
+  orig: 62, 180
+  offset: 0, 0
+  index: -1
+ism_blueline_1_1
+  rotate: false
+  xy: 66, 668
+  size: 67, 173
+  orig: 67, 173
+  offset: 0, 0
+  index: -1
+ism_blueline_1_2
+  rotate: false
+  xy: 404, 420
+  size: 52, 183
+  orig: 52, 183
+  offset: 0, 0
+  index: -1
+ism_blueline_1_3
+  rotate: false
+  xy: 458, 564
+  size: 30, 102
+  orig: 30, 102
+  offset: 0, 0
+  index: -1
+ism_blueline_1_4
+  rotate: true
+  xy: 2, 605
+  size: 61, 113
+  orig: 61, 113
+  offset: 0, 0
+  index: -1
+ism_blueline_1_5
+  rotate: true
+  xy: 173, 829
+  size: 75, 121
+  orig: 75, 121
+  offset: 0, 0
+  index: -1
+ism_blueline_1_6
+  rotate: false
+  xy: 458, 422
+  size: 44, 140
+  orig: 44, 140
+  offset: 0, 0
+  index: -1
+ism_blueline_1_7
+  rotate: false
+  xy: 442, 668
+  size: 64, 123
+  orig: 64, 123
+  offset: 0, 0
+  index: -1
+ism_blueline_1_8
+  rotate: false
+  xy: 438, 861
+  size: 62, 77
+  orig: 62, 77
+  offset: 0, 0
+  index: -1
+ism_blueline_1_9
+  rotate: false
+  xy: 458, 195
+  size: 48, 60
+  orig: 48, 60
+  offset: 0, 0
+  index: -1
+ism_blueline_p1
+  rotate: true
+  xy: 438, 793
+  size: 66, 67
+  orig: 66, 67
+  offset: 0, 0
+  index: -1
+swing_circle1
+  rotate: false
+  xy: 135, 668
+  size: 159, 159
+  orig: 159, 159
+  offset: 0, 0
+  index: -1
+sword_burst1
+  rotate: true
+  xy: 117, 605
+  size: 57, 115
+  orig: 57, 115
+  offset: 0, 0
+  index: -1
+sword_swing
+  rotate: true
+  xy: 296, 727
+  size: 139, 140
+  orig: 139, 140
+  offset: 0, 0
+  index: -1
+weapon
+  rotate: false
+  xy: 458, 257
+  size: 44, 163
+  orig: 44, 163
+  offset: 0, 0
+  index: -1

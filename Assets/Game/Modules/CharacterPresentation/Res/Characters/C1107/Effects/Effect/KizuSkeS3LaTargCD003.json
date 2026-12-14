@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kizuna_skeff_sk3_last_target_f",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "kizuna_skeff_sk3_last_target_b",
+      "z": "-20",
+      "format": "spine"
+    }
+  ]
+}

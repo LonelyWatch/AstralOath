@@ -1,0 +1,20 @@
+
+landy_sk3_1eff_b.sct
+size: 288,210
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 117, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_pillar_2
+  rotate: false
+  xy: 2, 2
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1

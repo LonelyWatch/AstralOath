@@ -2,7 +2,7 @@
 
 实验室的独立屏幕输出相机在画面尚未就绪时清为黑场。预览相机仍按实验室背景选项渲染到纹理。
 
-追加角色后用 `AstralOath.Editor.CharacterLabAssets.SynchronizeCollectors` 同步实验室采集地址；它保留既有采集地址和 GUID，只为演出清单中未设专用导入标记的 PNG 补齐纹理设置。已标记但配置不符时会报错。再运行 `CharacterLabAssets.Validate` 校验资源哈希、依赖、皮肤与采集地址。技能预览请分别抽查主动技能和隐藏追加动作。只有动作引用的被动槽应核对触发路径，不能计作独立播放。完整生成顺序和原始资源边界见[导入说明](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)。
+追加角色后用 `AstralOath.Editor.CharacterLabAssets.SynchronizeCollectors` 同步实验室采集地址；它保留既有采集地址和 GUID，只为演出清单中未设专用导入标记的 PNG 补齐纹理设置。已标记但配置不符时会报错。再运行 `CharacterLabAssets.Validate` 校验资源哈希、依赖、皮肤与采集地址。技能预览请分别抽查主动技能和隐藏追加动作。遇到 `presentation_from_slot` 时，保留 `publicPrimaryGraphs` 的原槽号，分别播放触发和未触发分支。只有动作引用的被动槽应核对触发路径，不能计作独立播放。完整生成顺序和原始资源边界见[导入说明](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)。
 
 角色切换时立即开始骨骼读取，只有等待超过 350 ms 才显示 `lab.loading`；提示由本次选择作用域持有，旧选择或关闭后不会覆盖新角色状态。该共享实现位于热更 UI 程序集，因此角色实验室 asmdef 与热更程序集清单同时包含 `AstralOath.Client.UI`。稳定启动页使用独立 AOT 提示设施，不反向引用业务或热更 UI。
 

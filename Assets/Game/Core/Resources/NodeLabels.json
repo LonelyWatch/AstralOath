@@ -3485,6 +3485,10 @@
       "Source": "Edit greeting"
     },
     {
+      "Name": "EffecIgnoDamaShaF9D8",
+      "Source": "effect_ignore_damage_share"
+    },
+    {
       "Name": "Effect",
       "Source": "Effect"
     },
@@ -3527,6 +3531,10 @@
     {
       "Name": "EffectDualAttack",
       "Source": "effect_dual_attack"
+    },
+    {
+      "Name": "EffectEvasion",
+      "Source": "effect_evasion"
     },
     {
       "Name": "EffectExtendCd",

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/celine_skill2_1_smoke.scsp/json",
+  "atlasAddress": "characterlab/source/effect/celine_skill2_1_smoke.atlas",
+  "pages": [
+    {
+      "name": "celine_skill2_1_smoke.sct",
+      "address": "characterlab/source/effect/celine_skill2_1_smoke.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

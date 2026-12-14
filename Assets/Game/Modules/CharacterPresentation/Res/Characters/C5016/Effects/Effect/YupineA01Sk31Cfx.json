@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "upine_a01_sk3_1_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "upine_a01_sk3_1_b_f",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "upine_a01_sk3_1_b_b",
+      "format": "spine",
+      "globalZ": -0.8
+    }
+  ]
+}

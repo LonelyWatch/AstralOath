@@ -1,0 +1,48 @@
+
+celine_skill3_2_smoke_b1.sct
+size: 235,214
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c_wind_10
+  rotate: true
+  xy: 124, 2
+  size: 158, 43
+  orig: 158, 43
+  offset: 0, 0
+  index: -1
+skill3_smoke1
+  rotate: true
+  xy: 101, 162
+  size: 48, 132
+  orig: 48, 132
+  offset: 0, 0
+  index: -1
+skill3_smoke2
+  rotate: false
+  xy: 54, 123
+  size: 45, 81
+  orig: 45, 81
+  offset: 0, 0
+  index: -1
+skill3_smoke3
+  rotate: false
+  xy: 169, 2
+  size: 34, 132
+  orig: 34, 132
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+w_cloud_09
+  rotate: true
+  xy: 2, 123
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1

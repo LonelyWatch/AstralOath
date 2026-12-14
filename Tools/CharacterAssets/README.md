@@ -1,6 +1,6 @@
 # 角色资源白名单导入
 
-本工具接受显式白名单内的 50 名英雄，以各自的模型、立绘、基础技能及已确认的独立分支 STG 为根。递归收集实际引用的 atlas、纹理、CFX、particle、camera、cutin 及原有 timeline，FMOD bank 共用。外部原始来源保持只读，物理根由来源配置与显式参数提供。角色顺序与纳入标准见[逐人接入规范](../../Docs/Development/BattlRostExpansi6365.md)。
+本工具接受显式白名单内的英雄，以各自的模型、立绘、基础技能及已确认的独立分支 STG 为根。递归收集实际引用的 atlas、纹理、CFX、particle、camera、cutin 及原有 timeline，FMOD bank 共用。外部原始来源保持只读，物理根由来源配置与显式参数提供。角色顺序与纳入标准见[逐人接入规范](../../Docs/Development/BattlRostExpansi6365.md)。
 
 额外技能图按源行动配置本地化键。法济斯的 `c_fuzzies_skill_03_2` 来自被动反击；光之瑞儿与伊赛丽亚的额外图来自燃魂。日语原始取样名可能含连字符或语言后缀，例如 `voc_c1034_skill1_1(J)`。保留取样 ID 与 FMOD 路径的大小写和标点，仅对界面文案键转小写并规范分隔符；同一角色的两个取样若生成相同文案键，导入失败。[第 31–40 名资源核验](../../Docs/Delivery/Roster3140Assets.md)
 

@@ -1,0 +1,55 @@
+
+chou_sk03_04_eff_bg.sct
+size: 511,1684
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 334, 994
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sk03_03_bg
+  rotate: true
+  xy: 2, 2
+  size: 990, 507
+  orig: 990, 507
+  offset: 0, 0
+  index: -1
+sk03_03_cluod_01
+  rotate: false
+  xy: 2, 1236
+  size: 329, 222
+  orig: 329, 222
+  offset: 0, 0
+  index: -1
+sk03_03_cluod_02
+  rotate: true
+  xy: 334, 1165
+  size: 66, 154
+  orig: 66, 154
+  offset: 0, 0
+  index: -1
+sk03_03_cluod_03
+  rotate: false
+  xy: 2, 1460
+  size: 296, 222
+  orig: 296, 222
+  offset: 0, 0
+  index: -1
+sk03_03_moon_01
+  rotate: false
+  xy: 2, 994
+  size: 330, 240
+  orig: 330, 240
+  offset: 0, 0
+  index: -1
+sk03_03_star
+  rotate: false
+  xy: 300, 1460
+  size: 198, 214
+  orig: 198, 214
+  offset: 0, 0
+  index: -1

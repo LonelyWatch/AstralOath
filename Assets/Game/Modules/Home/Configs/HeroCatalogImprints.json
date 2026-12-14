@@ -1439,6 +1439,86 @@
       "release": "B  +5%    A  +8%    S  +11%    SS  +13%    SSS  +15%",
       "selfStat": "生命值 %",
       "focus": "B  +7%    A  +11%    S  +15%    SS  +18%    SSS  +21%"
+    },
+    {
+      "id": "c1107",
+      "direction": "1234",
+      "stat": "攻击力 %",
+      "release": "C  +3%    B  +5%    A  +6%    S  +7%    SS  +8%    SSS  +9%",
+      "selfStat": "生命值 %",
+      "focus": "C  +6%    B  +9%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
+    },
+    {
+      "id": "c3026",
+      "direction": "1234",
+      "stat": "生命值 %",
+      "release": "C  +3%    B  +5%    A  +6%    S  +7%    SS  +8%    SSS  +9%",
+      "selfStat": "暴击率",
+      "focus": "C  +5%    B  +7%    A  +9%    S  +11%    SS  +13%    SSS  +15%"
+    },
+    {
+      "id": "c1103",
+      "direction": "1234",
+      "stat": "生命值 %",
+      "release": "B  +4%    A  +6%    S  +8%    SS  +10%    SSS  +12%",
+      "selfStat": "攻击力 %",
+      "focus": "B  +7%    A  +11%    S  +15%    SS  +18%    SSS  +21%"
+    },
+    {
+      "id": "c2074",
+      "direction": "23",
+      "stat": "效果命中",
+      "release": "B  +6%    A  +9%    S  +12%    SS  +15%    SSS  +18%",
+      "selfStat": "暴击率",
+      "focus": "B  +6%    A  +9%    S  +12%    SS  +15%    SSS  +18%"
+    },
+    {
+      "id": "c5016",
+      "direction": "12",
+      "stat": "生命值 %",
+      "release": "B  +5%    A  +8%    S  +11%    SS  +13%    SSS  +15%",
+      "selfStat": "攻击力 %",
+      "focus": "B  +7%    A  +11%    S  +15%    SS  +18%    SSS  +21%"
+    },
+    {
+      "id": "c2024",
+      "direction": "1234",
+      "stat": "攻击力 %",
+      "release": "B  +4%    A  +6%    S  +8%    SS  +10%    SSS  +12%",
+      "selfStat": "攻击力 %",
+      "focus": "B  +7%    A  +11%    S  +15%    SS  +18%    SSS  +21%"
+    },
+    {
+      "id": "c4073",
+      "direction": "1234",
+      "stat": "攻击力",
+      "release": "D  +30    C  +45    B  +60    A  +75    S  +90    SS  +105    SSS  +120",
+      "selfStat": "效果命中",
+      "focus": "D  +6%    C  +8%    B  +10%    A  +12%    S  +14%    SS  +16%    SSS  +18%"
+    },
+    {
+      "id": "c1101",
+      "direction": "1234",
+      "stat": "效果抗性",
+      "release": "B  +5%    A  +8%    S  +11%    SS  +13%    SSS  +15%",
+      "selfStat": "暴击率",
+      "focus": "B  +6%    A  +9%    S  +12%    SS  +15%    SSS  +18%"
+    },
+    {
+      "id": "c2070",
+      "direction": "24",
+      "stat": "暴击率",
+      "release": "B  +6%    A  +9%    S  +12%    SS  +15%    SSS  +18%",
+      "selfStat": "生命值 %",
+      "focus": "B  +7%    A  +11%    S  +15%    SS  +18%    SSS  +21%"
+    },
+    {
+      "id": "c1109",
+      "direction": "34",
+      "stat": "效果抗性",
+      "release": "B  +6%    A  +9%    S  +12%    SS  +15%    SSS  +18%",
+      "selfStat": "攻击力 %",
+      "focus": "B  +7%    A  +11%    S  +15%    SS  +18%    SSS  +21%"
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/upine_a01_sk2_skeff_f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/upine_a01_sk2_skeff_f.atlas",
+  "pages": [
+    {
+      "name": "upine_a01_sk2_skeff_f.sct",
+      "address": "characterlab/source/effect/upine_a01_sk2_skeff_f.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

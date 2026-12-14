@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_wind_c_sk03_01_pati",
+      "y": "-216",
+      "delay": "1067",
+      "format": "particle",
+      "globalZ": 2.0,
+      "attach": "banshee_wind_c_sk03_01_front/pati"
+    },
+    {
+      "source": "banshee_wind_c_sk03_01_front",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "banshee_wind_c_sk03_01_back",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+
+krau_m_sk1eff_b.sct
+size: 246,967
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk4_3_1
+  rotate: false
+  xy: 173, 445
+  size: 71, 95
+  orig: 71, 95
+  offset: 0, 0
+  index: -1
+add_sk4_3_2
+  rotate: false
+  xy: 186, 2
+  size: 58, 34
+  orig: 58, 34
+  offset: 0, 0
+  index: -1
+add_sk4_4_1
+  rotate: false
+  xy: 186, 38
+  size: 55, 54
+  orig: 55, 54
+  offset: 0, 0
+  index: -1
+add_sk4_4_2
+  rotate: true
+  xy: 173, 658
+  size: 40, 44
+  orig: 40, 44
+  offset: 0, 0
+  index: -1
+b_wave_1_1
+  rotate: false
+  xy: 2, 162
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 2, 333
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 2, 504
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: true
+  xy: 186, 94
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_06
+  rotate: false
+  xy: 186, 155
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 675
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+kr_ptc_1
+  rotate: true
+  xy: 173, 624
+  size: 32, 46
+  orig: 32, 46
+  offset: 0, 0
+  index: -1
+kr_ptc_2
+  rotate: true
+  xy: 173, 700
+  size: 27, 44
+  orig: 27, 44
+  offset: 0, 0
+  index: -1
+kr_ptc_3
+  rotate: false
+  xy: 219, 658
+  size: 24, 39
+  orig: 24, 39
+  offset: 0, 0
+  index: -1
+kr_sk1_tg_d_12
+  rotate: true
+  xy: 173, 729
+  size: 28, 35
+  orig: 28, 35
+  offset: 0, 0
+  index: -1
+kr_sk1back
+  rotate: true
+  xy: 173, 200
+  size: 243, 71
+  orig: 243, 71
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 846
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 124, 846
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+smoke_s1
+  rotate: false
+  xy: 173, 542
+  size: 65, 80
+  orig: 65, 80
+  offset: 0, 0
+  index: -1

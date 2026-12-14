@@ -53687,6 +53687,3926 @@
     {
       "Name": "SticBloodauraKeep",
       "Source": "stic_bloodaura_keep"
+    },
+    {
+      "Name": "AxeFireM",
+      "Source": "axe_fire_m"
+    },
+    {
+      "Name": "AxeFireMAtlas",
+      "Source": "axe_fire_m.atlas"
+    },
+    {
+      "Name": "AxeFireMSkeleton",
+      "Source": "axe_fire_m.skeleton"
+    },
+    {
+      "Name": "AxeFireMSpine",
+      "Source": "axe_fire_m.spine"
+    },
+    {
+      "Name": "AxeFireMSk2EffB",
+      "Source": "axe_fire_m_sk2eff_b"
+    },
+    {
+      "Name": "AxeFireMSk2EffBAtlas",
+      "Source": "axe_fire_m_sk2eff_b.atlas"
+    },
+    {
+      "Name": "AxFirMS2EBSkeletC06C",
+      "Source": "axe_fire_m_sk2eff_b.skeleton"
+    },
+    {
+      "Name": "AxeFireMSk2EffBSpine",
+      "Source": "axe_fire_m_sk2eff_b.spine"
+    },
+    {
+      "Name": "AxFirMS2ECSkelet356F",
+      "Source": "axe_fire_m_sk2eff_cm.skeleton"
+    },
+    {
+      "Name": "AxeFirMS2EfCSpin0657",
+      "Source": "axe_fire_m_sk2eff_cm.spine"
+    },
+    {
+      "Name": "AxeFireMSk2EffF",
+      "Source": "axe_fire_m_sk2eff_f"
+    },
+    {
+      "Name": "AxeFireMSk2EffFAtlas",
+      "Source": "axe_fire_m_sk2eff_f.atlas"
+    },
+    {
+      "Name": "AxFirMS2EFSkelet2839",
+      "Source": "axe_fire_m_sk2eff_f.skeleton"
+    },
+    {
+      "Name": "AxeFireMSk2EffFSpine",
+      "Source": "axe_fire_m_sk2eff_f.spine"
+    },
+    {
+      "Name": "AxeFireMSk31EffB",
+      "Source": "axe_fire_m_sk3_1eff_b"
+    },
+    {
+      "Name": "AxFirMS31EfBAtla7799",
+      "Source": "axe_fire_m_sk3_1eff_b.atlas"
+    },
+    {
+      "Name": "AxFiMS31EBSkeletA316",
+      "Source": "axe_fire_m_sk3_1eff_b.skeleton"
+    },
+    {
+      "Name": "AxFirMS31EfBSpinD038",
+      "Source": "axe_fire_m_sk3_1eff_b.spine"
+    },
+    {
+      "Name": "AxeFireMSk31EffF",
+      "Source": "axe_fire_m_sk3_1eff_f"
+    },
+    {
+      "Name": "AxFirMS31EfFAtla61EF",
+      "Source": "axe_fire_m_sk3_1eff_f.atlas"
+    },
+    {
+      "Name": "AxFiMS31EFSkelet453D",
+      "Source": "axe_fire_m_sk3_1eff_f.skeleton"
+    },
+    {
+      "Name": "AxFirMS31EfFSpin0132",
+      "Source": "axe_fire_m_sk3_1eff_f.spine"
+    },
+    {
+      "Name": "AFiMS31ENoSSkeleF507",
+      "Source": "axe_fire_m_sk3_1eff_node_self.skeleton"
+    },
+    {
+      "Name": "AxFiMS31ENoSeSpi08E6",
+      "Source": "axe_fire_m_sk3_1eff_node_self.spine"
+    },
+    {
+      "Name": "AxeFireMSk32EffB",
+      "Source": "axe_fire_m_sk3_2eff_b"
+    },
+    {
+      "Name": "AxFirMS32EfBAtlaBBF1",
+      "Source": "axe_fire_m_sk3_2eff_b.atlas"
+    },
+    {
+      "Name": "AxFiMS32EBSkeletDEE6",
+      "Source": "axe_fire_m_sk3_2eff_b.skeleton"
+    },
+    {
+      "Name": "AxFirMS32EfBSpin86DD",
+      "Source": "axe_fire_m_sk3_2eff_b.spine"
+    },
+    {
+      "Name": "AxeFireMSk32EffF",
+      "Source": "axe_fire_m_sk3_2eff_f"
+    },
+    {
+      "Name": "AxFirMS32EfFAtla34C6",
+      "Source": "axe_fire_m_sk3_2eff_f.atlas"
+    },
+    {
+      "Name": "AxFiMS32EFSkelet96D7",
+      "Source": "axe_fire_m_sk3_2eff_f.skeleton"
+    },
+    {
+      "Name": "AxFirMS32EfFSpin1D74",
+      "Source": "axe_fire_m_sk3_2eff_f.spine"
+    },
+    {
+      "Name": "AFMS32ENTarSkele7D11",
+      "Source": "axe_fire_m_sk3_2eff_node_target.skeleton"
+    },
+    {
+      "Name": "AFiMS32ENoTargSp65B4",
+      "Source": "axe_fire_m_sk3_2eff_node_target.spine"
+    },
+    {
+      "Name": "AxeFireMSk33EffB",
+      "Source": "axe_fire_m_sk3_3eff_b"
+    },
+    {
+      "Name": "AxFirMS33EfBAtlaE748",
+      "Source": "axe_fire_m_sk3_3eff_b.atlas"
+    },
+    {
+      "Name": "AxFiMS33EBSkelet0B86",
+      "Source": "axe_fire_m_sk3_3eff_b.skeleton"
+    },
+    {
+      "Name": "AxFirMS33EfBSpinB53D",
+      "Source": "axe_fire_m_sk3_3eff_b.spine"
+    },
+    {
+      "Name": "AxFiMS33ECSkelet07F6",
+      "Source": "axe_fire_m_sk3_3eff_cm.skeleton"
+    },
+    {
+      "Name": "AxFirMS33EfCSpin847E",
+      "Source": "axe_fire_m_sk3_3eff_cm.spine"
+    },
+    {
+      "Name": "AxeFireMSk33EffF",
+      "Source": "axe_fire_m_sk3_3eff_f"
+    },
+    {
+      "Name": "AxFirMS33EfFAtla7F2D",
+      "Source": "axe_fire_m_sk3_3eff_f.atlas"
+    },
+    {
+      "Name": "AxFiMS33EFSkeletBF87",
+      "Source": "axe_fire_m_sk3_3eff_f.skeleton"
+    },
+    {
+      "Name": "AxFirMS33EfFSpinBE92",
+      "Source": "axe_fire_m_sk3_3eff_f.spine"
+    },
+    {
+      "Name": "AFMS33ENTarSkele3540",
+      "Source": "axe_fire_m_sk3_3eff_node_target.skeleton"
+    },
+    {
+      "Name": "AFiMS33ENoTargSpDD03",
+      "Source": "axe_fire_m_sk3_3eff_node_target.spine"
+    },
+    {
+      "Name": "AxeFireMSkill32",
+      "Source": "axe_fire_m_skill3_2"
+    },
+    {
+      "Name": "AxeFireMSkill32Atlas",
+      "Source": "axe_fire_m_skill3_2.atlas"
+    },
+    {
+      "Name": "AxFiMSki32Skelet6C78",
+      "Source": "axe_fire_m_skill3_2.skeleton"
+    },
+    {
+      "Name": "AxeFireMSkill32Spine",
+      "Source": "axe_fire_m_skill3_2.spine"
+    },
+    {
+      "Name": "AxeFireMSkill02Cfx",
+      "Source": "axe_fire_m_skill_02.cfx"
+    },
+    {
+      "Name": "AxeFireMSkill0301Cfx",
+      "Source": "axe_fire_m_skill_03_01.cfx"
+    },
+    {
+      "Name": "AxeFireMSkill0302Cfx",
+      "Source": "axe_fire_m_skill_03_02.cfx"
+    },
+    {
+      "Name": "AxeFireMSkill0303Cfx",
+      "Source": "axe_fire_m_skill_03_03.cfx"
+    },
+    {
+      "Name": "AxFirMSkil03FinCC335",
+      "Source": "axe_fire_m_skill_03_final.cfx"
+    },
+    {
+      "Name": "AFMSk03FiP01PartB2B4",
+      "Source": "axe_fire_m_skill_03_final_pati01.particle"
+    },
+    {
+      "Name": "BansheeWindC",
+      "Source": "banshee_wind_c"
+    },
+    {
+      "Name": "BansheeWindCAtlas",
+      "Source": "banshee_wind_c.atlas"
+    },
+    {
+      "Name": "BansheeWindCSkeleton",
+      "Source": "banshee_wind_c.skeleton"
+    },
+    {
+      "Name": "BansheeWindCSpine",
+      "Source": "banshee_wind_c.spine"
+    },
+    {
+      "Name": "BansheeWindCTimeline",
+      "Source": "banshee_wind_c.timeline"
+    },
+    {
+      "Name": "BansheeWindCObaFront",
+      "Source": "banshee_wind_c_oba_front"
+    },
+    {
+      "Name": "BansheWiCOFroAtlAAEF",
+      "Source": "banshee_wind_c_oba_front.atlas"
+    },
+    {
+      "Name": "BanshWiCOFrSkeleA182",
+      "Source": "banshee_wind_c_oba_front.skeleton"
+    },
+    {
+      "Name": "BansheWiCOFroSpi6DA4",
+      "Source": "banshee_wind_c_oba_front.spine"
+    },
+    {
+      "Name": "BansheWiCS0301BaA174",
+      "Source": "banshee_wind_c_sk03_01_back"
+    },
+    {
+      "Name": "BanshWiCS0301BAt76AF",
+      "Source": "banshee_wind_c_sk03_01_back.atlas"
+    },
+    {
+      "Name": "BansWCS0301BSkel308C",
+      "Source": "banshee_wind_c_sk03_01_back.skeleton"
+    },
+    {
+      "Name": "BanshWiCS0301BSpF5DE",
+      "Source": "banshee_wind_c_sk03_01_back.spine"
+    },
+    {
+      "Name": "BansheWiCS0301EC345C",
+      "Source": "banshee_wind_c_sk03_01_eff.cfx"
+    },
+    {
+      "Name": "BanshWiCS0301FroDA51",
+      "Source": "banshee_wind_c_sk03_01_front"
+    },
+    {
+      "Name": "BanshWCS0301FrAt3238",
+      "Source": "banshee_wind_c_sk03_01_front.atlas"
+    },
+    {
+      "Name": "BansWCS0301FSkelDF13",
+      "Source": "banshee_wind_c_sk03_01_front.skeleton"
+    },
+    {
+      "Name": "BanshWCS0301FrSp8C58",
+      "Source": "banshee_wind_c_sk03_01_front.spine"
+    },
+    {
+      "Name": "BanshWiCS0301OECA8D3",
+      "Source": "banshee_wind_c_sk03_01_oba_eff.cfx"
+    },
+    {
+      "Name": "BansWCS0301PPart70A2",
+      "Source": "banshee_wind_c_sk03_01_pati.particle"
+    },
+    {
+      "Name": "BanWCS0301SNSkelF473",
+      "Source": "banshee_wind_c_sk03_01_self_node.skeleton"
+    },
+    {
+      "Name": "BanshWCS0301SNSpF2F3",
+      "Source": "banshee_wind_c_sk03_01_self_node.spine"
+    },
+    {
+      "Name": "BansheWiCS0302Ba1F12",
+      "Source": "banshee_wind_c_sk03_02_back"
+    },
+    {
+      "Name": "BanshWiCS0302BAtE1AD",
+      "Source": "banshee_wind_c_sk03_02_back.atlas"
+    },
+    {
+      "Name": "BansWCS0302BSkelC90F",
+      "Source": "banshee_wind_c_sk03_02_back.skeleton"
+    },
+    {
+      "Name": "BanshWiCS0302BSp04DA",
+      "Source": "banshee_wind_c_sk03_02_back.spine"
+    },
+    {
+      "Name": "BansheWiCS0302EC44F9",
+      "Source": "banshee_wind_c_sk03_02_eff.cfx"
+    },
+    {
+      "Name": "BanshWiCS0302Fro51B0",
+      "Source": "banshee_wind_c_sk03_02_front"
+    },
+    {
+      "Name": "BanshWCS0302FrAtEEDB",
+      "Source": "banshee_wind_c_sk03_02_front.atlas"
+    },
+    {
+      "Name": "BansWCS0302FSkel4577",
+      "Source": "banshee_wind_c_sk03_02_front.skeleton"
+    },
+    {
+      "Name": "BanshWCS0302FrSpE021",
+      "Source": "banshee_wind_c_sk03_02_front.spine"
+    },
+    {
+      "Name": "BansWCS0302PPart4560",
+      "Source": "banshee_wind_c_sk03_02_pati.particle"
+    },
+    {
+      "Name": "BanWCS0302SNSkelF988",
+      "Source": "banshee_wind_c_sk03_02_self_node.skeleton"
+    },
+    {
+      "Name": "BanshWCS0302SNSp82B8",
+      "Source": "banshee_wind_c_sk03_02_self_node.spine"
+    },
+    {
+      "Name": "BanWCS0302TaNSke8259",
+      "Source": "banshee_wind_c_sk03_02_target_node.skeleton"
+    },
+    {
+      "Name": "BansWCS0302TarNSD9ED",
+      "Source": "banshee_wind_c_sk03_02_target_node.spine"
+    },
+    {
+      "Name": "BansheWiCS0303EC11E9",
+      "Source": "banshee_wind_c_sk03_03_eff.cfx"
+    },
+    {
+      "Name": "BansWCS0303PPart8473",
+      "Source": "banshee_wind_c_sk03_03_pati.particle"
+    },
+    {
+      "Name": "BansWCS0304PPartB1D2",
+      "Source": "banshee_wind_c_sk03_04_pati.particle"
+    },
+    {
+      "Name": "BansWCS0305PPart19DC",
+      "Source": "banshee_wind_c_sk03_05_pat.particle"
+    },
+    {
+      "Name": "BansWS0301CSkele29F4",
+      "Source": "banshee_wind_sk03_01_cm.skeleton"
+    },
+    {
+      "Name": "BanshWiS0301CSpi8069",
+      "Source": "banshee_wind_sk03_01_cm.spine"
+    },
+    {
+      "Name": "BansWS0302CSkele5726",
+      "Source": "banshee_wind_sk03_02_cm.skeleton"
+    },
+    {
+      "Name": "BanshWiS0302CSpiBE51",
+      "Source": "banshee_wind_sk03_02_cm.spine"
+    },
+    {
+      "Name": "BriSk01PatiParticle",
+      "Source": "bri_sk01_pati.particle"
+    },
+    {
+      "Name": "C1101",
+      "Source": "c1101"
+    },
+    {
+      "Name": "C1101Atlas",
+      "Source": "c1101.atlas"
+    },
+    {
+      "Name": "C1101Skeleton",
+      "Source": "c1101.skeleton"
+    },
+    {
+      "Name": "C1101Spine",
+      "Source": "c1101.spine"
+    },
+    {
+      "Name": "C1101L",
+      "Source": "c1101_l"
+    },
+    {
+      "Name": "C1101S",
+      "Source": "c1101_s"
+    },
+    {
+      "Name": "C1101Su",
+      "Source": "c1101_su"
+    },
+    {
+      "Name": "C1103",
+      "Source": "c1103"
+    },
+    {
+      "Name": "C1103Atlas",
+      "Source": "c1103.atlas"
+    },
+    {
+      "Name": "C1103Skeleton",
+      "Source": "c1103.skeleton"
+    },
+    {
+      "Name": "C1103Spine",
+      "Source": "c1103.spine"
+    },
+    {
+      "Name": "C1103L",
+      "Source": "c1103_l"
+    },
+    {
+      "Name": "C1103S",
+      "Source": "c1103_s"
+    },
+    {
+      "Name": "C1103Su",
+      "Source": "c1103_su"
+    },
+    {
+      "Name": "C1107",
+      "Source": "c1107"
+    },
+    {
+      "Name": "C1107Atlas",
+      "Source": "c1107.atlas"
+    },
+    {
+      "Name": "C1107Skeleton",
+      "Source": "c1107.skeleton"
+    },
+    {
+      "Name": "C1107Spine",
+      "Source": "c1107.spine"
+    },
+    {
+      "Name": "C1107L",
+      "Source": "c1107_l"
+    },
+    {
+      "Name": "C1107S",
+      "Source": "c1107_s"
+    },
+    {
+      "Name": "C1107Su",
+      "Source": "c1107_su"
+    },
+    {
+      "Name": "C1109",
+      "Source": "c1109"
+    },
+    {
+      "Name": "C1109Atlas",
+      "Source": "c1109.atlas"
+    },
+    {
+      "Name": "C1109Skeleton",
+      "Source": "c1109.skeleton"
+    },
+    {
+      "Name": "C1109Spine",
+      "Source": "c1109.spine"
+    },
+    {
+      "Name": "C1109L",
+      "Source": "c1109_l"
+    },
+    {
+      "Name": "C1109S",
+      "Source": "c1109_s"
+    },
+    {
+      "Name": "C1109Su",
+      "Source": "c1109_su"
+    },
+    {
+      "Name": "C2024",
+      "Source": "c2024"
+    },
+    {
+      "Name": "C2024Atlas",
+      "Source": "c2024.atlas"
+    },
+    {
+      "Name": "C2024Skeleton",
+      "Source": "c2024.skeleton"
+    },
+    {
+      "Name": "C2024Spine",
+      "Source": "c2024.spine"
+    },
+    {
+      "Name": "C2024L",
+      "Source": "c2024_l"
+    },
+    {
+      "Name": "C2024S",
+      "Source": "c2024_s"
+    },
+    {
+      "Name": "C2024Su",
+      "Source": "c2024_su"
+    },
+    {
+      "Name": "C2070",
+      "Source": "c2070"
+    },
+    {
+      "Name": "C2070Atlas",
+      "Source": "c2070.atlas"
+    },
+    {
+      "Name": "C2070Skeleton",
+      "Source": "c2070.skeleton"
+    },
+    {
+      "Name": "C2070Spine",
+      "Source": "c2070.spine"
+    },
+    {
+      "Name": "C2070L",
+      "Source": "c2070_l"
+    },
+    {
+      "Name": "C2070S",
+      "Source": "c2070_s"
+    },
+    {
+      "Name": "C2070Su",
+      "Source": "c2070_su"
+    },
+    {
+      "Name": "C2074",
+      "Source": "c2074"
+    },
+    {
+      "Name": "C2074Atlas",
+      "Source": "c2074.atlas"
+    },
+    {
+      "Name": "C2074Skeleton",
+      "Source": "c2074.skeleton"
+    },
+    {
+      "Name": "C2074Spine",
+      "Source": "c2074.spine"
+    },
+    {
+      "Name": "C2074L",
+      "Source": "c2074_l"
+    },
+    {
+      "Name": "C2074S",
+      "Source": "c2074_s"
+    },
+    {
+      "Name": "C2074Su",
+      "Source": "c2074_su"
+    },
+    {
+      "Name": "C3026",
+      "Source": "c3026"
+    },
+    {
+      "Name": "C3026Atlas",
+      "Source": "c3026.atlas"
+    },
+    {
+      "Name": "C3026Skeleton",
+      "Source": "c3026.skeleton"
+    },
+    {
+      "Name": "C3026Spine",
+      "Source": "c3026.spine"
+    },
+    {
+      "Name": "C3026L",
+      "Source": "c3026_l"
+    },
+    {
+      "Name": "C3026S",
+      "Source": "c3026_s"
+    },
+    {
+      "Name": "C3026Su",
+      "Source": "c3026_su"
+    },
+    {
+      "Name": "C4073",
+      "Source": "c4073"
+    },
+    {
+      "Name": "C4073Atlas",
+      "Source": "c4073.atlas"
+    },
+    {
+      "Name": "C4073Skeleton",
+      "Source": "c4073.skeleton"
+    },
+    {
+      "Name": "C4073Spine",
+      "Source": "c4073.spine"
+    },
+    {
+      "Name": "C4073L",
+      "Source": "c4073_l"
+    },
+    {
+      "Name": "C4073S",
+      "Source": "c4073_s"
+    },
+    {
+      "Name": "C4073Su",
+      "Source": "c4073_su"
+    },
+    {
+      "Name": "C5016",
+      "Source": "c5016"
+    },
+    {
+      "Name": "C5016Atlas",
+      "Source": "c5016.atlas"
+    },
+    {
+      "Name": "C5016Skeleton",
+      "Source": "c5016.skeleton"
+    },
+    {
+      "Name": "C5016Spine",
+      "Source": "c5016.spine"
+    },
+    {
+      "Name": "C5016L",
+      "Source": "c5016_l"
+    },
+    {
+      "Name": "C5016S",
+      "Source": "c5016_s"
+    },
+    {
+      "Name": "C5016Su",
+      "Source": "c5016_su"
+    },
+    {
+      "Name": "CAxFirMSkil01GraC4C9",
+      "Source": "c_axe_fire_m_skill_01.graph"
+    },
+    {
+      "Name": "CAxFirMSkil02Gra06E2",
+      "Source": "c_axe_fire_m_skill_02.graph"
+    },
+    {
+      "Name": "CAxFirMSkil03Gra615F",
+      "Source": "c_axe_fire_m_skill_03.graph"
+    },
+    {
+      "Name": "CBanshWiCSki01Gr8494",
+      "Source": "c_banshee_wind_c_skill_01.graph"
+    },
+    {
+      "Name": "CBanshWiCSki02Gr962D",
+      "Source": "c_banshee_wind_c_skill_02.graph"
+    },
+    {
+      "Name": "CBanshWiCSki03Gr825E",
+      "Source": "c_banshee_wind_c_skill_03.graph"
+    },
+    {
+      "Name": "CCelineSkill01Graph",
+      "Source": "c_celine_skill_01.graph"
+    },
+    {
+      "Name": "CCelineSkill02Graph",
+      "Source": "c_celine_skill_02.graph"
+    },
+    {
+      "Name": "CCelineSkill03Graph",
+      "Source": "c_celine_skill_03.graph"
+    },
+    {
+      "Name": "CChouSkill01Graph",
+      "Source": "c_chou_skill_01.graph"
+    },
+    {
+      "Name": "CChouSkill02Graph",
+      "Source": "c_chou_skill_02.graph"
+    },
+    {
+      "Name": "CChouSkill03Graph",
+      "Source": "c_chou_skill_03.graph"
+    },
+    {
+      "Name": "CIseriaMSkill01Graph",
+      "Source": "c_iseria_m_skill_01.graph"
+    },
+    {
+      "Name": "CIseriaMSkill03Graph",
+      "Source": "c_iseria_m_skill_03.graph"
+    },
+    {
+      "Name": "CKizunaaSki01Gra8F6D",
+      "Source": "c_kizunaai_skill_01.graph"
+    },
+    {
+      "Name": "CKizunaaSki03Gra7522",
+      "Source": "c_kizunaai_skill_03.graph"
+    },
+    {
+      "Name": "CKrauMSkill01Graph",
+      "Source": "c_krau_m_skill_01.graph"
+    },
+    {
+      "Name": "CKrauMSkill03Graph",
+      "Source": "c_krau_m_skill_03.graph"
+    },
+    {
+      "Name": "CLandySkill01Graph",
+      "Source": "c_landy_skill_01.graph"
+    },
+    {
+      "Name": "CLandySkill02Graph",
+      "Source": "c_landy_skill_02.graph"
+    },
+    {
+      "Name": "CLandySkill03Graph",
+      "Source": "c_landy_skill_03.graph"
+    },
+    {
+      "Name": "CVioletMSki01Gra8761",
+      "Source": "c_violetto_m_skill_01.graph"
+    },
+    {
+      "Name": "CVioletMSki03GraB85E",
+      "Source": "c_violetto_m_skill_03.graph"
+    },
+    {
+      "Name": "CYupiA01Ski01Gra6A8A",
+      "Source": "c_yupine_a01_skill_01.graph"
+    },
+    {
+      "Name": "CYupiA01Ski02GraCDFC",
+      "Source": "c_yupine_a01_skill_02.graph"
+    },
+    {
+      "Name": "CYupiA01Ski03GraAA06",
+      "Source": "c_yupine_a01_skill_03.graph"
+    },
+    {
+      "Name": "Celine",
+      "Source": "celine"
+    },
+    {
+      "Name": "CelineAtlas",
+      "Source": "celine.atlas"
+    },
+    {
+      "Name": "CelineSkeleton",
+      "Source": "celine.skeleton"
+    },
+    {
+      "Name": "CelineSpine",
+      "Source": "celine.spine"
+    },
+    {
+      "Name": "CelineTimeline",
+      "Source": "celine.timeline"
+    },
+    {
+      "Name": "CelineBIdleEff",
+      "Source": "celine_b_idle_eff"
+    },
+    {
+      "Name": "CelineBIdleEffAtlas",
+      "Source": "celine_b_idle_eff.atlas"
+    },
+    {
+      "Name": "CelinBIdlESkelet3D09",
+      "Source": "celine_b_idle_eff.skeleton"
+    },
+    {
+      "Name": "CelineBIdleEffSpine",
+      "Source": "celine_b_idle_eff.spine"
+    },
+    {
+      "Name": "CelinBIdlReadEfC8E2F",
+      "Source": "celine_b_idle_ready_eff.cfx"
+    },
+    {
+      "Name": "CeliSSk32N3Skele08AA",
+      "Source": "celine_self_skill3_2_node3.skeleton"
+    },
+    {
+      "Name": "CeliSeSki32No3Sp0CD1",
+      "Source": "celine_self_skill3_2_node3.spine"
+    },
+    {
+      "Name": "CelineSkill1Self",
+      "Source": "celine_skill1_self"
+    },
+    {
+      "Name": "CelinSkil1SelAtl7C3B",
+      "Source": "celine_skill1_self.atlas"
+    },
+    {
+      "Name": "CelineSkill1SelfCfx",
+      "Source": "celine_skill1_self.cfx"
+    },
+    {
+      "Name": "CeliSki1SeSkelet11BA",
+      "Source": "celine_skill1_self.skeleton"
+    },
+    {
+      "Name": "CelinSkil1SelSpi1C29",
+      "Source": "celine_skill1_self.spine"
+    },
+    {
+      "Name": "CelineSkill1Target",
+      "Source": "celine_skill1_target"
+    },
+    {
+      "Name": "CelinSki1TargAtlC155",
+      "Source": "celine_skill1_target.atlas"
+    },
+    {
+      "Name": "CelinSkil1TargeC1262",
+      "Source": "celine_skill1_target.cfx"
+    },
+    {
+      "Name": "CeliSki1TarParti9AD7",
+      "Source": "celine_skill1_target.particle"
+    },
+    {
+      "Name": "CeliSki1TarSkeleD2C3",
+      "Source": "celine_skill1_target.skeleton"
+    },
+    {
+      "Name": "CelinSki1TargSpi7575",
+      "Source": "celine_skill1_target.spine"
+    },
+    {
+      "Name": "CelineSkill21SelfCfx",
+      "Source": "celine_skill2_1_self.cfx"
+    },
+    {
+      "Name": "CelineSkill21SelfB",
+      "Source": "celine_skill2_1_self_b"
+    },
+    {
+      "Name": "CelinSki21SeBAtl18A7",
+      "Source": "celine_skill2_1_self_b.atlas"
+    },
+    {
+      "Name": "CeliSki21SBSkeleE8C0",
+      "Source": "celine_skill2_1_self_b.skeleton"
+    },
+    {
+      "Name": "CelinSki21SeBSpi5DC8",
+      "Source": "celine_skill2_1_self_b.spine"
+    },
+    {
+      "Name": "CelineSkill21SelfF",
+      "Source": "celine_skill2_1_self_f"
+    },
+    {
+      "Name": "CelinSki21SeFAtl2CF1",
+      "Source": "celine_skill2_1_self_f.atlas"
+    },
+    {
+      "Name": "CeliSki21SFSkele09A6",
+      "Source": "celine_skill2_1_self_f.skeleton"
+    },
+    {
+      "Name": "CelinSki21SeFSpi2E3F",
+      "Source": "celine_skill2_1_self_f.spine"
+    },
+    {
+      "Name": "CelineSkill21Smoke",
+      "Source": "celine_skill2_1_smoke"
+    },
+    {
+      "Name": "CelinSki21SmoAtlBB15",
+      "Source": "celine_skill2_1_smoke.atlas"
+    },
+    {
+      "Name": "CelinSkil21SmokC1403",
+      "Source": "celine_skill2_1_smoke.cfx"
+    },
+    {
+      "Name": "CeliSki21SmSkeleC2A8",
+      "Source": "celine_skill2_1_smoke.skeleton"
+    },
+    {
+      "Name": "CelinSki21SmoSpiF05E",
+      "Source": "celine_skill2_1_smoke.spine"
+    },
+    {
+      "Name": "CelinSkil21TargC2DA7",
+      "Source": "celine_skill2_1_target.cfx"
+    },
+    {
+      "Name": "CelineSkill21TargetB",
+      "Source": "celine_skill2_1_target_b"
+    },
+    {
+      "Name": "CeliSki21TargBAt79EB",
+      "Source": "celine_skill2_1_target_b.atlas"
+    },
+    {
+      "Name": "CelSk21TarBSkeleF86D",
+      "Source": "celine_skill2_1_target_b.skeleton"
+    },
+    {
+      "Name": "CeliSki21TargBSpB8FF",
+      "Source": "celine_skill2_1_target_b.spine"
+    },
+    {
+      "Name": "CelineSkill21TargetF",
+      "Source": "celine_skill2_1_target_f"
+    },
+    {
+      "Name": "CeliSki21TargFAt2522",
+      "Source": "celine_skill2_1_target_f.atlas"
+    },
+    {
+      "Name": "CelSk21TarFSkele363E",
+      "Source": "celine_skill2_1_target_f.skeleton"
+    },
+    {
+      "Name": "CeliSki21TargFSp68C2",
+      "Source": "celine_skill2_1_target_f.spine"
+    },
+    {
+      "Name": "CelineSkill22Screen",
+      "Source": "celine_skill2_2_screen"
+    },
+    {
+      "Name": "CeliSki22ScreAtl3425",
+      "Source": "celine_skill2_2_screen.atlas"
+    },
+    {
+      "Name": "CelinSkil22ScreCE231",
+      "Source": "celine_skill2_2_screen.cfx"
+    },
+    {
+      "Name": "CeliSk22ScrSkele0AEF",
+      "Source": "celine_skill2_2_screen.skeleton"
+    },
+    {
+      "Name": "CeliSki22ScreSpiC08F",
+      "Source": "celine_skill2_2_screen.spine"
+    },
+    {
+      "Name": "CelSk22ScrCSkele8FE9",
+      "Source": "celine_skill2_2_screen_cm.skeleton"
+    },
+    {
+      "Name": "CeliSki22ScreCSpDBBA",
+      "Source": "celine_skill2_2_screen_cm.spine"
+    },
+    {
+      "Name": "CelineSkill22Self",
+      "Source": "celine_skill2_2_self"
+    },
+    {
+      "Name": "CelinSkil22SeAtl5E2C",
+      "Source": "celine_skill2_2_self.atlas"
+    },
+    {
+      "Name": "CelineSkill22SelfCfx",
+      "Source": "celine_skill2_2_self.cfx"
+    },
+    {
+      "Name": "CeliSki22SeSkele2988",
+      "Source": "celine_skill2_2_self.skeleton"
+    },
+    {
+      "Name": "CelinSkil22SeSpiCB6D",
+      "Source": "celine_skill2_2_self.spine"
+    },
+    {
+      "Name": "CeliSki22SCSkeleFB2B",
+      "Source": "celine_skill2_2_self_cm.skeleton"
+    },
+    {
+      "Name": "CelinSki22SeCSpiB887",
+      "Source": "celine_skill2_2_self_cm.spine"
+    },
+    {
+      "Name": "CelineSkill2BgCfx",
+      "Source": "celine_skill2_bg.cfx"
+    },
+    {
+      "Name": "CelinSki2BPartic5224",
+      "Source": "celine_skill2_bg.particle"
+    },
+    {
+      "Name": "CeliSk2Tar1Parti28F4",
+      "Source": "celine_skill2_target1.particle"
+    },
+    {
+      "Name": "CeliSk2Tar2PartiDDB7",
+      "Source": "celine_skill2_target2.particle"
+    },
+    {
+      "Name": "CeliSk2Tar3PartiCB6D",
+      "Source": "celine_skill2_target3.particle"
+    },
+    {
+      "Name": "CelineSkill31",
+      "Source": "celine_skill3_1"
+    },
+    {
+      "Name": "CelineSkill31Atlas",
+      "Source": "celine_skill3_1.atlas"
+    },
+    {
+      "Name": "CelinSki31Skelet16F4",
+      "Source": "celine_skill3_1.skeleton"
+    },
+    {
+      "Name": "CelineSkill31Spine",
+      "Source": "celine_skill3_1.spine"
+    },
+    {
+      "Name": "CelineSkill31SelfCfx",
+      "Source": "celine_skill3_1_self.cfx"
+    },
+    {
+      "Name": "CeliSki32CSkeletEB9D",
+      "Source": "celine_skill3_2_cm.skeleton"
+    },
+    {
+      "Name": "CelineSkill32CmSpine",
+      "Source": "celine_skill3_2_cm.spine"
+    },
+    {
+      "Name": "CelineSkill32Self",
+      "Source": "celine_skill3_2_self"
+    },
+    {
+      "Name": "CelinSkil32SeAtlC05F",
+      "Source": "celine_skill3_2_self.atlas"
+    },
+    {
+      "Name": "CelineSkill32SelfCfx",
+      "Source": "celine_skill3_2_self.cfx"
+    },
+    {
+      "Name": "CeliSki32SeSkele0BF9",
+      "Source": "celine_skill3_2_self.skeleton"
+    },
+    {
+      "Name": "CelinSkil32SeSpiD4D2",
+      "Source": "celine_skill3_2_self.spine"
+    },
+    {
+      "Name": "CelineSkill32Skar",
+      "Source": "celine_skill3_2_skar"
+    },
+    {
+      "Name": "CelinSkil32SkAtl4660",
+      "Source": "celine_skill3_2_skar.atlas"
+    },
+    {
+      "Name": "CeliSki32SkSkele01A0",
+      "Source": "celine_skill3_2_skar.skeleton"
+    },
+    {
+      "Name": "CelinSkil32SkSpiFDB2",
+      "Source": "celine_skill3_2_skar.spine"
+    },
+    {
+      "Name": "CelinSkil32Smo1CC7BF",
+      "Source": "celine_skill3_2_smoke1.cfx"
+    },
+    {
+      "Name": "CelinSkil32Smo2C91B2",
+      "Source": "celine_skill3_2_smoke2.cfx"
+    },
+    {
+      "Name": "CelineSkill32SmokeB1",
+      "Source": "celine_skill3_2_smoke_b1"
+    },
+    {
+      "Name": "CeliSki32SmoB1At0036",
+      "Source": "celine_skill3_2_smoke_b1.atlas"
+    },
+    {
+      "Name": "CelSk32SmB1SkeleE6B9",
+      "Source": "celine_skill3_2_smoke_b1.skeleton"
+    },
+    {
+      "Name": "CeliSki32SmoB1Sp4CC6",
+      "Source": "celine_skill3_2_smoke_b1.spine"
+    },
+    {
+      "Name": "CelineSkill32SmokeB2",
+      "Source": "celine_skill3_2_smoke_b2"
+    },
+    {
+      "Name": "CeliSki32SmoB2At8CAE",
+      "Source": "celine_skill3_2_smoke_b2.atlas"
+    },
+    {
+      "Name": "CelSk32SmB2Skele5F6C",
+      "Source": "celine_skill3_2_smoke_b2.skeleton"
+    },
+    {
+      "Name": "CeliSki32SmoB2SpCBB7",
+      "Source": "celine_skill3_2_smoke_b2.spine"
+    },
+    {
+      "Name": "CelineSkill32SmokeF1",
+      "Source": "celine_skill3_2_smoke_f1"
+    },
+    {
+      "Name": "CeliSki32SmoF1At9996",
+      "Source": "celine_skill3_2_smoke_f1.atlas"
+    },
+    {
+      "Name": "CelSk32SmF1Skele8A93",
+      "Source": "celine_skill3_2_smoke_f1.skeleton"
+    },
+    {
+      "Name": "CeliSki32SmoF1Sp8D23",
+      "Source": "celine_skill3_2_smoke_f1.spine"
+    },
+    {
+      "Name": "CelineSkill32SmokeF2",
+      "Source": "celine_skill3_2_smoke_f2"
+    },
+    {
+      "Name": "CeliSki32SmoF2AtD6C6",
+      "Source": "celine_skill3_2_smoke_f2.atlas"
+    },
+    {
+      "Name": "CelSk32SmF2Skele5DCE",
+      "Source": "celine_skill3_2_smoke_f2.skeleton"
+    },
+    {
+      "Name": "CeliSki32SmoF2Sp017C",
+      "Source": "celine_skill3_2_smoke_f2.spine"
+    },
+    {
+      "Name": "CelineSkill33B",
+      "Source": "celine_skill3_3_b"
+    },
+    {
+      "Name": "CelineSkill33BAtlas",
+      "Source": "celine_skill3_3_b.atlas"
+    },
+    {
+      "Name": "CeliSki33BSkeletF720",
+      "Source": "celine_skill3_3_b.skeleton"
+    },
+    {
+      "Name": "CelineSkill33BSpine",
+      "Source": "celine_skill3_3_b.spine"
+    },
+    {
+      "Name": "CelineSkill33B2",
+      "Source": "celine_skill3_3_b2"
+    },
+    {
+      "Name": "CelineSkill33B2Atlas",
+      "Source": "celine_skill3_3_b2.atlas"
+    },
+    {
+      "Name": "CeliSki33B2SkeleBDCA",
+      "Source": "celine_skill3_3_b2.skeleton"
+    },
+    {
+      "Name": "CelineSkill33B2Spine",
+      "Source": "celine_skill3_3_b2.spine"
+    },
+    {
+      "Name": "CelineSkill33BgCfx",
+      "Source": "celine_skill3_3_bg.cfx"
+    },
+    {
+      "Name": "CeliSki33CSkelet2628",
+      "Source": "celine_skill3_3_cm.skeleton"
+    },
+    {
+      "Name": "CelineSkill33CmSpine",
+      "Source": "celine_skill3_3_cm.spine"
+    },
+    {
+      "Name": "CelineSkill33Self",
+      "Source": "celine_skill3_3_self"
+    },
+    {
+      "Name": "CelinSkil33SeAtlED8A",
+      "Source": "celine_skill3_3_self.atlas"
+    },
+    {
+      "Name": "CelineSkill33SelfCfx",
+      "Source": "celine_skill3_3_self.cfx"
+    },
+    {
+      "Name": "CeliSki33SeSkele72F1",
+      "Source": "celine_skill3_3_self.skeleton"
+    },
+    {
+      "Name": "CelinSkil33SeSpi61AD",
+      "Source": "celine_skill3_3_self.spine"
+    },
+    {
+      "Name": "CelineSkill33Target",
+      "Source": "celine_skill3_3_target"
+    },
+    {
+      "Name": "CeliSki33TargAtlF6E1",
+      "Source": "celine_skill3_3_target.atlas"
+    },
+    {
+      "Name": "CelinSkil33TargC8B16",
+      "Source": "celine_skill3_3_target.cfx"
+    },
+    {
+      "Name": "CeliSk33TarSkeleC415",
+      "Source": "celine_skill3_3_target.skeleton"
+    },
+    {
+      "Name": "CeliSki33TargSpi67FC",
+      "Source": "celine_skill3_3_target.spine"
+    },
+    {
+      "Name": "CeliTarNSk2SkeleFC88",
+      "Source": "celine_target_node_skill2.skeleton"
+    },
+    {
+      "Name": "CeliTargNoSki2Sp1E77",
+      "Source": "celine_target_node_skill2.spine"
+    },
+    {
+      "Name": "CelTarNSk33SkeleA194",
+      "Source": "celine_target_node_skill3_3.skeleton"
+    },
+    {
+      "Name": "CeliTargNoSk33Sp630F",
+      "Source": "celine_target_node_skill3_3.spine"
+    },
+    {
+      "Name": "Chou",
+      "Source": "chou"
+    },
+    {
+      "Name": "ChouAtlas",
+      "Source": "chou.atlas"
+    },
+    {
+      "Name": "ChouSkeleton",
+      "Source": "chou.skeleton"
+    },
+    {
+      "Name": "ChouSpine",
+      "Source": "chou.spine"
+    },
+    {
+      "Name": "ChouTimeline",
+      "Source": "chou.timeline"
+    },
+    {
+      "Name": "Ch020402PaPartic700E",
+      "Source": "chou_02_04_02_pati.particle"
+    },
+    {
+      "Name": "Chou0204PatiParticle",
+      "Source": "chou_02_04_pati.particle"
+    },
+    {
+      "Name": "Ch020502PaParticCBCB",
+      "Source": "chou_02_05_02_pati.particle"
+    },
+    {
+      "Name": "Chou0205PatiParticle",
+      "Source": "chou_02_05_pati.particle"
+    },
+    {
+      "Name": "ChouBIdleReadyCfx",
+      "Source": "chou_b_idle_ready.cfx"
+    },
+    {
+      "Name": "ChouBIdleReady02Cfx",
+      "Source": "chou_b_idle_ready02.cfx"
+    },
+    {
+      "Name": "ChBIdRea01PParti40CB",
+      "Source": "chou_b_idle_ready_01_pati.particle"
+    },
+    {
+      "Name": "ChBIdRea03PParti671B",
+      "Source": "chou_b_idle_ready_03_pati.particle"
+    },
+    {
+      "Name": "ChouBIdleReadyEff",
+      "Source": "chou_b_idle_ready_eff"
+    },
+    {
+      "Name": "ChoBIdlReadEfAtl428B",
+      "Source": "chou_b_idle_ready_eff.atlas"
+    },
+    {
+      "Name": "ChoBIdReaESkelet00A6",
+      "Source": "chou_b_idle_ready_eff.skeleton"
+    },
+    {
+      "Name": "ChoBIdlReadEfSpiA445",
+      "Source": "chou_b_idle_ready_eff.spine"
+    },
+    {
+      "Name": "ChouSk0101EffCfx",
+      "Source": "chou_sk01_01_eff.cfx"
+    },
+    {
+      "Name": "ChouSk01CmSkeleton",
+      "Source": "chou_sk01_cm.skeleton"
+    },
+    {
+      "Name": "ChouSk01CmSpine",
+      "Source": "chou_sk01_cm.spine"
+    },
+    {
+      "Name": "ChouSk01EffCfx",
+      "Source": "chou_sk01_eff.cfx"
+    },
+    {
+      "Name": "ChouSk01EffB",
+      "Source": "chou_sk01_eff_b"
+    },
+    {
+      "Name": "ChouSk01EffBAtlas",
+      "Source": "chou_sk01_eff_b.atlas"
+    },
+    {
+      "Name": "ChouSk01EffBSkeleton",
+      "Source": "chou_sk01_eff_b.skeleton"
+    },
+    {
+      "Name": "ChouSk01EffBSpine",
+      "Source": "chou_sk01_eff_b.spine"
+    },
+    {
+      "Name": "ChouSk01EffF",
+      "Source": "chou_sk01_eff_f"
+    },
+    {
+      "Name": "ChouSk01EffFAtlas",
+      "Source": "chou_sk01_eff_f.atlas"
+    },
+    {
+      "Name": "ChouSk01EffFSkeleton",
+      "Source": "chou_sk01_eff_f.skeleton"
+    },
+    {
+      "Name": "ChouSk01EffFSpine",
+      "Source": "chou_sk01_eff_f.spine"
+    },
+    {
+      "Name": "ChouSk01PatiParticle",
+      "Source": "chou_sk01_pati.particle"
+    },
+    {
+      "Name": "ChoS0202PaParticB80A",
+      "Source": "chou_sk02_02_pati.particle"
+    },
+    {
+      "Name": "ChoS0203PaPartic68AC",
+      "Source": "chou_sk02_03_pati.particle"
+    },
+    {
+      "Name": "ChoS0206PaParticBE20",
+      "Source": "chou_sk02_06_pati.particle"
+    },
+    {
+      "Name": "ChouSk02CmSkeleton",
+      "Source": "chou_sk02_cm.skeleton"
+    },
+    {
+      "Name": "ChouSk02CmSpine",
+      "Source": "chou_sk02_cm.spine"
+    },
+    {
+      "Name": "ChouSk02EffCfx",
+      "Source": "chou_sk02_eff.cfx"
+    },
+    {
+      "Name": "ChouSk02EffB",
+      "Source": "chou_sk02_eff_b"
+    },
+    {
+      "Name": "ChouSk02EffBAtlas",
+      "Source": "chou_sk02_eff_b.atlas"
+    },
+    {
+      "Name": "ChouSk02EffBSkeleton",
+      "Source": "chou_sk02_eff_b.skeleton"
+    },
+    {
+      "Name": "ChouSk02EffBSpine",
+      "Source": "chou_sk02_eff_b.spine"
+    },
+    {
+      "Name": "ChouSk02EffF",
+      "Source": "chou_sk02_eff_f"
+    },
+    {
+      "Name": "ChouSk02EffFAtlas",
+      "Source": "chou_sk02_eff_f.atlas"
+    },
+    {
+      "Name": "ChouSk02EffFSkeleton",
+      "Source": "chou_sk02_eff_f.skeleton"
+    },
+    {
+      "Name": "ChouSk02EffFSpine",
+      "Source": "chou_sk02_eff_f.spine"
+    },
+    {
+      "Name": "ChouSk02PatiParticle",
+      "Source": "chou_sk02_pati.particle"
+    },
+    {
+      "Name": "ChS030102SPParti4053",
+      "Source": "chou_sk03_01_02_self_pati.particle"
+    },
+    {
+      "Name": "ChouSk0301CmSkeleton",
+      "Source": "chou_sk03_01_cm.skeleton"
+    },
+    {
+      "Name": "ChouSk0301CmSpine",
+      "Source": "chou_sk03_01_cm.spine"
+    },
+    {
+      "Name": "ChouSk0301EffCfx",
+      "Source": "chou_sk03_01_eff.cfx"
+    },
+    {
+      "Name": "ChouSk0301EffB",
+      "Source": "chou_sk03_01_eff_b"
+    },
+    {
+      "Name": "ChouSk0301EffBAtlas",
+      "Source": "chou_sk03_01_eff_b.atlas"
+    },
+    {
+      "Name": "ChoS0301EBSkeletDFAF",
+      "Source": "chou_sk03_01_eff_b.skeleton"
+    },
+    {
+      "Name": "ChouSk0301EffBSpine",
+      "Source": "chou_sk03_01_eff_b.spine"
+    },
+    {
+      "Name": "ChouSk0301EffF",
+      "Source": "chou_sk03_01_eff_f"
+    },
+    {
+      "Name": "ChouSk0301EffFAtlas",
+      "Source": "chou_sk03_01_eff_f.atlas"
+    },
+    {
+      "Name": "ChoS0301EFSkelet57C2",
+      "Source": "chou_sk03_01_eff_f.skeleton"
+    },
+    {
+      "Name": "ChouSk0301EffFSpine",
+      "Source": "chou_sk03_01_eff_f.spine"
+    },
+    {
+      "Name": "ChouSk0301EffSelfB",
+      "Source": "chou_sk03_01_eff_self_b"
+    },
+    {
+      "Name": "ChoS0301EfSeBAtlD90D",
+      "Source": "chou_sk03_01_eff_self_b.atlas"
+    },
+    {
+      "Name": "ChS0301ESeBSkele098B",
+      "Source": "chou_sk03_01_eff_self_b.skeleton"
+    },
+    {
+      "Name": "ChoS0301EfSeBSpi3347",
+      "Source": "chou_sk03_01_eff_self_b.spine"
+    },
+    {
+      "Name": "ChouSk0301EffSelfF",
+      "Source": "chou_sk03_01_eff_self_f"
+    },
+    {
+      "Name": "ChoS0301EfSeFAtl8DF7",
+      "Source": "chou_sk03_01_eff_self_f.atlas"
+    },
+    {
+      "Name": "ChS0301ESeFSkele957D",
+      "Source": "chou_sk03_01_eff_self_f.skeleton"
+    },
+    {
+      "Name": "ChoS0301EfSeFSpi8E43",
+      "Source": "chou_sk03_01_eff_self_f.spine"
+    },
+    {
+      "Name": "ChoS0301PaPartic3EB6",
+      "Source": "chou_sk03_01_pati.particle"
+    },
+    {
+      "Name": "ChouSk0301SelfEffCfx",
+      "Source": "chou_sk03_01_self_eff.cfx"
+    },
+    {
+      "Name": "ChS0301SePaPartiE9FE",
+      "Source": "chou_sk03_01_self_pati.particle"
+    },
+    {
+      "Name": "CS0301Tar1NSkeleCAF0",
+      "Source": "chou_sk03_01_target1_node.skeleton"
+    },
+    {
+      "Name": "ChS0301Targ1NoSp511F",
+      "Source": "chou_sk03_01_target1_node.spine"
+    },
+    {
+      "Name": "ChouSk03020102Eff",
+      "Source": "chou_sk03_02_01_02_eff"
+    },
+    {
+      "Name": "ChoS03020102EAtl81CA",
+      "Source": "chou_sk03_02_01_02_eff.atlas"
+    },
+    {
+      "Name": "CS03020102ESkele1D3B",
+      "Source": "chou_sk03_02_01_02_eff.skeleton"
+    },
+    {
+      "Name": "ChoS03020102ESpi67D4",
+      "Source": "chou_sk03_02_01_02_eff.spine"
+    },
+    {
+      "Name": "ChouSk030201EffB",
+      "Source": "chou_sk03_02_01_eff_b"
+    },
+    {
+      "Name": "ChoS030201EfBAtl84F6",
+      "Source": "chou_sk03_02_01_eff_b.atlas"
+    },
+    {
+      "Name": "ChS030201EBSkele2B46",
+      "Source": "chou_sk03_02_01_eff_b.skeleton"
+    },
+    {
+      "Name": "ChoS030201EfBSpiC074",
+      "Source": "chou_sk03_02_01_eff_b.spine"
+    },
+    {
+      "Name": "ChS030201NoSkeleDA30",
+      "Source": "chou_sk03_02_01_node.skeleton"
+    },
+    {
+      "Name": "ChoS030201NodSpiC11B",
+      "Source": "chou_sk03_02_01_node.spine"
+    },
+    {
+      "Name": "ChouSk030202EffBg",
+      "Source": "chou_sk03_02_02_eff_bg"
+    },
+    {
+      "Name": "ChoS030202EfBAtl630E",
+      "Source": "chou_sk03_02_02_eff_bg.atlas"
+    },
+    {
+      "Name": "ChS030202EBSkele2578",
+      "Source": "chou_sk03_02_02_eff_bg.skeleton"
+    },
+    {
+      "Name": "ChoS030202EfBSpiFB8F",
+      "Source": "chou_sk03_02_02_eff_bg.spine"
+    },
+    {
+      "Name": "ChouSk030203EffB",
+      "Source": "chou_sk03_02_03_eff_b"
+    },
+    {
+      "Name": "ChoS030203EfBAtlF342",
+      "Source": "chou_sk03_02_03_eff_b.atlas"
+    },
+    {
+      "Name": "ChS030203EBSkeleE592",
+      "Source": "chou_sk03_02_03_eff_b.skeleton"
+    },
+    {
+      "Name": "ChoS030203EfBSpiE1F1",
+      "Source": "chou_sk03_02_03_eff_b.spine"
+    },
+    {
+      "Name": "ChouSk030203EffF",
+      "Source": "chou_sk03_02_03_eff_f"
+    },
+    {
+      "Name": "ChoS030203EfFAtlA3DF",
+      "Source": "chou_sk03_02_03_eff_f.atlas"
+    },
+    {
+      "Name": "ChS030203EFSkele6213",
+      "Source": "chou_sk03_02_03_eff_f.skeleton"
+    },
+    {
+      "Name": "ChoS030203EfFSpiF96F",
+      "Source": "chou_sk03_02_03_eff_f.spine"
+    },
+    {
+      "Name": "ChouSk0302CmSkeleton",
+      "Source": "chou_sk03_02_cm.skeleton"
+    },
+    {
+      "Name": "ChouSk0302CmSpine",
+      "Source": "chou_sk03_02_cm.spine"
+    },
+    {
+      "Name": "ChouSk0302EffCfx",
+      "Source": "chou_sk03_02_eff.cfx"
+    },
+    {
+      "Name": "ChoS0302PaParticA28F",
+      "Source": "chou_sk03_02_pati.particle"
+    },
+    {
+      "Name": "ChouSk0303Eff",
+      "Source": "chou_sk03_03_eff"
+    },
+    {
+      "Name": "ChouSk0303EffAtlas",
+      "Source": "chou_sk03_03_eff.atlas"
+    },
+    {
+      "Name": "ChouSk0303EffCfx",
+      "Source": "chou_sk03_03_eff.cfx"
+    },
+    {
+      "Name": "ChoS0303EfSkelet61AF",
+      "Source": "chou_sk03_03_eff.skeleton"
+    },
+    {
+      "Name": "ChouSk0303EffSpine",
+      "Source": "chou_sk03_03_eff.spine"
+    },
+    {
+      "Name": "ChouSk0303Node",
+      "Source": "chou_sk03_03_node"
+    },
+    {
+      "Name": "ChouSk0303NodeAtlas",
+      "Source": "chou_sk03_03_node.atlas"
+    },
+    {
+      "Name": "ChoS0303NoSkeletFB76",
+      "Source": "chou_sk03_03_node.skeleton"
+    },
+    {
+      "Name": "ChouSk0303NodeSpine",
+      "Source": "chou_sk03_03_node.spine"
+    },
+    {
+      "Name": "ChoS0303PaParticAD62",
+      "Source": "chou_sk03_03_pati.particle"
+    },
+    {
+      "Name": "ChouSk0303ShadowCfx",
+      "Source": "chou_sk03_03_shadow.cfx"
+    },
+    {
+      "Name": "ChouSk0304EffCfx",
+      "Source": "chou_sk03_04_eff.cfx"
+    },
+    {
+      "Name": "ChouSk0304EffBg",
+      "Source": "chou_sk03_04_eff_bg"
+    },
+    {
+      "Name": "ChouSk0304EffBgAtlas",
+      "Source": "chou_sk03_04_eff_bg.atlas"
+    },
+    {
+      "Name": "ChoS0304EBSkelet4A16",
+      "Source": "chou_sk03_04_eff_bg.skeleton"
+    },
+    {
+      "Name": "ChouSk0304EffBgSpine",
+      "Source": "chou_sk03_04_eff_bg.spine"
+    },
+    {
+      "Name": "ChoS0304NoSkelet47E5",
+      "Source": "chou_sk03_04_node.skeleton"
+    },
+    {
+      "Name": "ChouSk0304NodeSpine",
+      "Source": "chou_sk03_04_node.spine"
+    },
+    {
+      "Name": "ChoS0304PaParticE222",
+      "Source": "chou_sk03_04_pati.particle"
+    },
+    {
+      "Name": "ChouSk0305EffCfx",
+      "Source": "chou_sk03_05_eff.cfx"
+    },
+    {
+      "Name": "ChoS0305PaPartic23AB",
+      "Source": "chou_sk03_05_pati.particle"
+    },
+    {
+      "Name": "ChoS0306PaPartic22D4",
+      "Source": "chou_sk03_06_pati.particle"
+    },
+    {
+      "Name": "ChoS0307PaPartic6CC6",
+      "Source": "chou_sk03_07_pati.particle"
+    },
+    {
+      "Name": "ChouSk03CmSkeleton",
+      "Source": "chou_sk03_cm.skeleton"
+    },
+    {
+      "Name": "ChouSk03CmSpine",
+      "Source": "chou_sk03_cm.spine"
+    },
+    {
+      "Name": "ChoS03TargeEf1Cf90DD",
+      "Source": "chou_sk03_target_eff1.cfx"
+    },
+    {
+      "Name": "ChoS03TargeEf2CfCD33",
+      "Source": "chou_sk03_target_eff2.cfx"
+    },
+    {
+      "Name": "ChouSk03TargetIceEff",
+      "Source": "chou_sk03_target_ice_eff"
+    },
+    {
+      "Name": "ChoS03TargeIEAtl8ED9",
+      "Source": "chou_sk03_target_ice_eff.atlas"
+    },
+    {
+      "Name": "ChS03TargIESkele4C70",
+      "Source": "chou_sk03_target_ice_eff.skeleton"
+    },
+    {
+      "Name": "ChoS03TargeIESpiC966",
+      "Source": "chou_sk03_target_ice_eff.spine"
+    },
+    {
+      "Name": "ChS03TargNoSkeleA440",
+      "Source": "chou_sk03_target_node.skeleton"
+    },
+    {
+      "Name": "ChoS03TargeNoSpi8EF0",
+      "Source": "chou_sk03_target_node.spine"
+    },
+    {
+      "Name": "CreamSk030202Eff",
+      "Source": "cream_sk03_02_02_eff"
+    },
+    {
+      "Name": "CreaS030202EfAtl84B3",
+      "Source": "cream_sk03_02_02_eff.atlas"
+    },
+    {
+      "Name": "CreS030202ESkeleA11C",
+      "Source": "cream_sk03_02_02_eff.skeleton"
+    },
+    {
+      "Name": "CreaS030202EfSpi3CF3",
+      "Source": "cream_sk03_02_02_eff.spine"
+    },
+    {
+      "Name": "CreamSk030203Eff",
+      "Source": "cream_sk03_02_03_eff"
+    },
+    {
+      "Name": "CreaS030203EfAtl40B5",
+      "Source": "cream_sk03_02_03_eff.atlas"
+    },
+    {
+      "Name": "CreS030203ESkeleFAA9",
+      "Source": "cream_sk03_02_03_eff.skeleton"
+    },
+    {
+      "Name": "CreaS030203EfSpiEE20",
+      "Source": "cream_sk03_02_03_eff.spine"
+    },
+    {
+      "Name": "CreamSk030203Eff2",
+      "Source": "cream_sk03_02_03_eff2"
+    },
+    {
+      "Name": "CreaS030203E2AtlCC23",
+      "Source": "cream_sk03_02_03_eff2.atlas"
+    },
+    {
+      "Name": "CrS030203E2Skele0374",
+      "Source": "cream_sk03_02_03_eff2.skeleton"
+    },
+    {
+      "Name": "CreaS030203E2Spi173E",
+      "Source": "cream_sk03_02_03_eff2.spine"
+    },
+    {
+      "Name": "CreamSk0304Eff",
+      "Source": "cream_sk03_04_eff"
+    },
+    {
+      "Name": "CreamSk0304EffAtlas",
+      "Source": "cream_sk03_04_eff.atlas"
+    },
+    {
+      "Name": "CreaS0304ESkeletDE5A",
+      "Source": "cream_sk03_04_eff.skeleton"
+    },
+    {
+      "Name": "CreamSk0304EffSpine",
+      "Source": "cream_sk03_04_eff.spine"
+    },
+    {
+      "Name": "CreamSk0304Eff2",
+      "Source": "cream_sk03_04_eff2"
+    },
+    {
+      "Name": "CreamSk0304Eff2Atlas",
+      "Source": "cream_sk03_04_eff2.atlas"
+    },
+    {
+      "Name": "CreS0304E2Skelet0F74",
+      "Source": "cream_sk03_04_eff2.skeleton"
+    },
+    {
+      "Name": "CreamSk0304Eff2Spine",
+      "Source": "cream_sk03_04_eff2.spine"
+    },
+    {
+      "Name": "IseriaM",
+      "Source": "iseria_m"
+    },
+    {
+      "Name": "IseriaMAtlas",
+      "Source": "iseria_m.atlas"
+    },
+    {
+      "Name": "IseriaMSkeleton",
+      "Source": "iseria_m.skeleton"
+    },
+    {
+      "Name": "IseriaMSpine",
+      "Source": "iseria_m.spine"
+    },
+    {
+      "Name": "IseriaMTimeline",
+      "Source": "iseria_m.timeline"
+    },
+    {
+      "Name": "IseriaMSk31EffB",
+      "Source": "iseria_m_sk3_1eff_b"
+    },
+    {
+      "Name": "IseriaMSk31EffBAtlas",
+      "Source": "iseria_m_sk3_1eff_b.atlas"
+    },
+    {
+      "Name": "IserMS31EBSkelet0BF7",
+      "Source": "iseria_m_sk3_1eff_b.skeleton"
+    },
+    {
+      "Name": "IseriaMSk31EffBSpine",
+      "Source": "iseria_m_sk3_1eff_b.spine"
+    },
+    {
+      "Name": "IseriaMSk31EffF",
+      "Source": "iseria_m_sk3_1eff_f"
+    },
+    {
+      "Name": "IseriaMSk31EffFAtlas",
+      "Source": "iseria_m_sk3_1eff_f.atlas"
+    },
+    {
+      "Name": "IserMS31EFSkeletF2D2",
+      "Source": "iseria_m_sk3_1eff_f.skeleton"
+    },
+    {
+      "Name": "IseriaMSk31EffFSpine",
+      "Source": "iseria_m_sk3_1eff_f.spine"
+    },
+    {
+      "Name": "IseriaMSk32Eff",
+      "Source": "iseria_m_sk3_2eff"
+    },
+    {
+      "Name": "IseriaMSk32EffAtlas",
+      "Source": "iseria_m_sk3_2eff.atlas"
+    },
+    {
+      "Name": "IseriMS32ESkelet3DAA",
+      "Source": "iseria_m_sk3_2eff.skeleton"
+    },
+    {
+      "Name": "IseriaMSk32EffSpine",
+      "Source": "iseria_m_sk3_2eff.spine"
+    },
+    {
+      "Name": "IseriaMSk33EffB",
+      "Source": "iseria_m_sk3_3eff_b"
+    },
+    {
+      "Name": "IseriaMSk33EffBAtlas",
+      "Source": "iseria_m_sk3_3eff_b.atlas"
+    },
+    {
+      "Name": "IserMS33EBSkelet23B0",
+      "Source": "iseria_m_sk3_3eff_b.skeleton"
+    },
+    {
+      "Name": "IseriaMSk33EffBSpine",
+      "Source": "iseria_m_sk3_3eff_b.spine"
+    },
+    {
+      "Name": "IserMS33ECSkelet6362",
+      "Source": "iseria_m_sk3_3eff_cm.skeleton"
+    },
+    {
+      "Name": "IseriMS33EfCSpinC30A",
+      "Source": "iseria_m_sk3_3eff_cm.spine"
+    },
+    {
+      "Name": "IseriaMSk33EffF",
+      "Source": "iseria_m_sk3_3eff_f"
+    },
+    {
+      "Name": "IseriaMSk33EffFAtlas",
+      "Source": "iseria_m_sk3_3eff_f.atlas"
+    },
+    {
+      "Name": "IserMS33EFSkelet08A5",
+      "Source": "iseria_m_sk3_3eff_f.skeleton"
+    },
+    {
+      "Name": "IseriaMSk33EffFSpine",
+      "Source": "iseria_m_sk3_3eff_f.spine"
+    },
+    {
+      "Name": "IserMS33ENSSkele91D2",
+      "Source": "iseria_m_sk3_3eff_node_self.skeleton"
+    },
+    {
+      "Name": "IserMS33ENoSeSpiED33",
+      "Source": "iseria_m_sk3_3eff_node_self.spine"
+    },
+    {
+      "Name": "IseMS33ENTarSkelDD95",
+      "Source": "iseria_m_sk3_3eff_node_target.skeleton"
+    },
+    {
+      "Name": "IserMS33ENoTarSp89D2",
+      "Source": "iseria_m_sk3_3eff_node_target.spine"
+    },
+    {
+      "Name": "IseriaMSk34EffF",
+      "Source": "iseria_m_sk3_4eff_f"
+    },
+    {
+      "Name": "IseriaMSk34EffFAtlas",
+      "Source": "iseria_m_sk3_4eff_f.atlas"
+    },
+    {
+      "Name": "IserMS34EFSkeletEEB5",
+      "Source": "iseria_m_sk3_4eff_f.skeleton"
+    },
+    {
+      "Name": "IseriaMSk34EffFSpine",
+      "Source": "iseria_m_sk3_4eff_f.spine"
+    },
+    {
+      "Name": "IseriaMSk3EffFinal",
+      "Source": "iseria_m_sk3eff_final"
+    },
+    {
+      "Name": "IseriMS3EfFinAtl9D31",
+      "Source": "iseria_m_sk3eff_final.atlas"
+    },
+    {
+      "Name": "IserMS3EFinSkele89C8",
+      "Source": "iseria_m_sk3eff_final.skeleton"
+    },
+    {
+      "Name": "IseriMS3EfFinSpi269B",
+      "Source": "iseria_m_sk3eff_final.spine"
+    },
+    {
+      "Name": "IserMS3EFiCSkeleC4AB",
+      "Source": "iseria_m_sk3eff_final_cm.skeleton"
+    },
+    {
+      "Name": "IseriMS3EFinCSpi4E7E",
+      "Source": "iseria_m_sk3eff_final_cm.spine"
+    },
+    {
+      "Name": "IseriaMSkill0301Cfx",
+      "Source": "iseria_m_skill_03_01.cfx"
+    },
+    {
+      "Name": "IseriaMSkill0302Cfx",
+      "Source": "iseria_m_skill_03_02.cfx"
+    },
+    {
+      "Name": "IseriaMSkill0303Cfx",
+      "Source": "iseria_m_skill_03_03.cfx"
+    },
+    {
+      "Name": "IseriMSkil03FinCF005",
+      "Source": "iseria_m_skill_03_final.cfx"
+    },
+    {
+      "Name": "IseMSk03FP01PartB969",
+      "Source": "iseria_m_skill_03_final_pati01.particle"
+    },
+    {
+      "Name": "KizunaCampingeff",
+      "Source": "kizuna_campingeff"
+    },
+    {
+      "Name": "KizunCampingeAtl1540",
+      "Source": "kizuna_campingeff.atlas"
+    },
+    {
+      "Name": "KizunaCampingeffCfx",
+      "Source": "kizuna_campingeff.cfx"
+    },
+    {
+      "Name": "KizuCampingSkele605A",
+      "Source": "kizuna_campingeff.skeleton"
+    },
+    {
+      "Name": "KizunCampingeSpiBC70",
+      "Source": "kizuna_campingeff.spine"
+    },
+    {
+      "Name": "KizunaSk1PatParticle",
+      "Source": "kizuna_sk1_pat.particle"
+    },
+    {
+      "Name": "KizunaSk31EffB",
+      "Source": "kizuna_sk3_1eff_b"
+    },
+    {
+      "Name": "KizunaSk31EffBAtlas",
+      "Source": "kizuna_sk3_1eff_b.atlas"
+    },
+    {
+      "Name": "KizunS31EBSkeletF45D",
+      "Source": "kizuna_sk3_1eff_b.skeleton"
+    },
+    {
+      "Name": "KizunaSk31EffBSpine",
+      "Source": "kizuna_sk3_1eff_b.spine"
+    },
+    {
+      "Name": "KizunaSk31EffF",
+      "Source": "kizuna_sk3_1eff_f"
+    },
+    {
+      "Name": "KizunaSk31EffFAtlas",
+      "Source": "kizuna_sk3_1eff_f.atlas"
+    },
+    {
+      "Name": "KizunS31EFSkelet7151",
+      "Source": "kizuna_sk3_1eff_f.skeleton"
+    },
+    {
+      "Name": "KizunaSk31EffFSpine",
+      "Source": "kizuna_sk3_1eff_f.spine"
+    },
+    {
+      "Name": "KizunaSk32EffF2",
+      "Source": "kizuna_sk3_2_eff_f2"
+    },
+    {
+      "Name": "KizunaSk32EffF2Atlas",
+      "Source": "kizuna_sk3_2_eff_f2.atlas"
+    },
+    {
+      "Name": "KizuS32EF2SkeletA442",
+      "Source": "kizuna_sk3_2_eff_f2.skeleton"
+    },
+    {
+      "Name": "KizunaSk32EffF2Spine",
+      "Source": "kizuna_sk3_2_eff_f2.spine"
+    },
+    {
+      "Name": "KizunaSk32EffB",
+      "Source": "kizuna_sk3_2eff_b"
+    },
+    {
+      "Name": "KizunaSk32EffBAtlas",
+      "Source": "kizuna_sk3_2eff_b.atlas"
+    },
+    {
+      "Name": "KizunS32EBSkelet684C",
+      "Source": "kizuna_sk3_2eff_b.skeleton"
+    },
+    {
+      "Name": "KizunaSk32EffBSpine",
+      "Source": "kizuna_sk3_2eff_b.spine"
+    },
+    {
+      "Name": "KizunaSk3CmSkeleton",
+      "Source": "kizuna_sk3_cm.skeleton"
+    },
+    {
+      "Name": "KizunaSk3CmSpine",
+      "Source": "kizuna_sk3_cm.spine"
+    },
+    {
+      "Name": "KizunaSkeffSk1Self",
+      "Source": "kizuna_skeff_sk1_self"
+    },
+    {
+      "Name": "KizunSkefS1SeAtlB711",
+      "Source": "kizuna_skeff_sk1_self.atlas"
+    },
+    {
+      "Name": "KizunSkefS1SelCfEFF7",
+      "Source": "kizuna_skeff_sk1_self.cfx"
+    },
+    {
+      "Name": "KizuSkeS1SeSkeleC304",
+      "Source": "kizuna_skeff_sk1_self.skeleton"
+    },
+    {
+      "Name": "KizunSkefS1SeSpiC966",
+      "Source": "kizuna_skeff_sk1_self.spine"
+    },
+    {
+      "Name": "KizunSkefS1TargB36D5",
+      "Source": "kizuna_skeff_sk1_target_b"
+    },
+    {
+      "Name": "KizuSkeS1TargBAt671E",
+      "Source": "kizuna_skeff_sk1_target_b.atlas"
+    },
+    {
+      "Name": "KizunSkeS1TargBC8670",
+      "Source": "kizuna_skeff_sk1_target_b.cfx"
+    },
+    {
+      "Name": "KizSkS1TarBSkeleEFE9",
+      "Source": "kizuna_skeff_sk1_target_b.skeleton"
+    },
+    {
+      "Name": "KizuSkeS1TargBSp7B04",
+      "Source": "kizuna_skeff_sk1_target_b.spine"
+    },
+    {
+      "Name": "KizunSkefS1TargFF021",
+      "Source": "kizuna_skeff_sk1_target_f"
+    },
+    {
+      "Name": "KizuSkeS1TargFAt414F",
+      "Source": "kizuna_skeff_sk1_target_f.atlas"
+    },
+    {
+      "Name": "KizunSkeS1TargFCE068",
+      "Source": "kizuna_skeff_sk1_target_f.cfx"
+    },
+    {
+      "Name": "KizSkS1TarFSkele6496",
+      "Source": "kizuna_skeff_sk1_target_f.skeleton"
+    },
+    {
+      "Name": "KizuSkeS1TargFSpDFD4",
+      "Source": "kizuna_skeff_sk1_target_f.spine"
+    },
+    {
+      "Name": "KizunaSkeffSk31Cfx",
+      "Source": "kizuna_skeff_sk3_1.cfx"
+    },
+    {
+      "Name": "KizunaSkeffSk32Cfx",
+      "Source": "kizuna_skeff_sk3_2.cfx"
+    },
+    {
+      "Name": "KizunaSkeffSk3Last",
+      "Source": "kizuna_skeff_sk3_last"
+    },
+    {
+      "Name": "KizunSkefS3LaAtl653E",
+      "Source": "kizuna_skeff_sk3_last.atlas"
+    },
+    {
+      "Name": "KizunSkefS3LasCf94E9",
+      "Source": "kizuna_skeff_sk3_last.cfx"
+    },
+    {
+      "Name": "KizuSkeS3LaSkele2786",
+      "Source": "kizuna_skeff_sk3_last.skeleton"
+    },
+    {
+      "Name": "KizunSkefS3LaSpi4DDE",
+      "Source": "kizuna_skeff_sk3_last.spine"
+    },
+    {
+      "Name": "KizuSkeS3LaTargCD003",
+      "Source": "kizuna_skeff_sk3_last_target.cfx"
+    },
+    {
+      "Name": "KizuSkeS3LaTargBEE96",
+      "Source": "kizuna_skeff_sk3_last_target_b"
+    },
+    {
+      "Name": "KizuSkeS3LTarBAt2BEF",
+      "Source": "kizuna_skeff_sk3_last_target_b.atlas"
+    },
+    {
+      "Name": "KizSkS3LTarBSkel7146",
+      "Source": "kizuna_skeff_sk3_last_target_b.skeleton"
+    },
+    {
+      "Name": "KizuSkeS3LTarBSp7DE8",
+      "Source": "kizuna_skeff_sk3_last_target_b.spine"
+    },
+    {
+      "Name": "KizuSkeS3LaTargF964D",
+      "Source": "kizuna_skeff_sk3_last_target_f"
+    },
+    {
+      "Name": "KizuSkeS3LTarFAt761E",
+      "Source": "kizuna_skeff_sk3_last_target_f.atlas"
+    },
+    {
+      "Name": "KizSkS3LTarFSkelE9DB",
+      "Source": "kizuna_skeff_sk3_last_target_f.skeleton"
+    },
+    {
+      "Name": "KizuSkeS3LTarFSpF885",
+      "Source": "kizuna_skeff_sk3_last_target_f.spine"
+    },
+    {
+      "Name": "Kizunaai",
+      "Source": "kizunaai"
+    },
+    {
+      "Name": "KizunaaiAtlas",
+      "Source": "kizunaai.atlas"
+    },
+    {
+      "Name": "KizunaaiSkeleton",
+      "Source": "kizunaai.skeleton"
+    },
+    {
+      "Name": "KizunaaiSpine",
+      "Source": "kizunaai.spine"
+    },
+    {
+      "Name": "KizunaaiTimeline",
+      "Source": "kizunaai.timeline"
+    },
+    {
+      "Name": "KrauM",
+      "Source": "krau_m"
+    },
+    {
+      "Name": "KrauMAtlas",
+      "Source": "krau_m.atlas"
+    },
+    {
+      "Name": "KrauMSkeleton",
+      "Source": "krau_m.skeleton"
+    },
+    {
+      "Name": "KrauMSpine",
+      "Source": "krau_m.spine"
+    },
+    {
+      "Name": "KrauMTimeline",
+      "Source": "krau_m.timeline"
+    },
+    {
+      "Name": "KrauMBIdleReadyCfx",
+      "Source": "krau_m_b_idle_ready.cfx"
+    },
+    {
+      "Name": "KrauMBIdleReadyEffB",
+      "Source": "krau_m_b_idle_ready_eff_b"
+    },
+    {
+      "Name": "KraMBIdlReaEBAtl7122",
+      "Source": "krau_m_b_idle_ready_eff_b.atlas"
+    },
+    {
+      "Name": "KrMBIdReaEBSkele1A62",
+      "Source": "krau_m_b_idle_ready_eff_b.skeleton"
+    },
+    {
+      "Name": "KraMBIdlReaEBSpi394B",
+      "Source": "krau_m_b_idle_ready_eff_b.spine"
+    },
+    {
+      "Name": "KrauMBIdleReadyEffF",
+      "Source": "krau_m_b_idle_ready_eff_f"
+    },
+    {
+      "Name": "KraMBIdlReaEFAtl014A",
+      "Source": "krau_m_b_idle_ready_eff_f.atlas"
+    },
+    {
+      "Name": "KrMBIdReaEFSkeleB45E",
+      "Source": "krau_m_b_idle_ready_eff_f.skeleton"
+    },
+    {
+      "Name": "KraMBIdlReaEFSpi2142",
+      "Source": "krau_m_b_idle_ready_eff_f.spine"
+    },
+    {
+      "Name": "KrauMCampingCfx",
+      "Source": "krau_m_camping.cfx"
+    },
+    {
+      "Name": "KrauMCampingeff",
+      "Source": "krau_m_campingeff"
+    },
+    {
+      "Name": "KrauMCampingeffAtlas",
+      "Source": "krau_m_campingeff.atlas"
+    },
+    {
+      "Name": "KrMCampingeSkele6665",
+      "Source": "krau_m_campingeff.skeleton"
+    },
+    {
+      "Name": "KrauMCampingeffSpine",
+      "Source": "krau_m_campingeff.spine"
+    },
+    {
+      "Name": "KrauMSk1EffB",
+      "Source": "krau_m_sk1eff_b"
+    },
+    {
+      "Name": "KrauMSk1EffBAtlas",
+      "Source": "krau_m_sk1eff_b.atlas"
+    },
+    {
+      "Name": "KrauMSk1EffBSkeleton",
+      "Source": "krau_m_sk1eff_b.skeleton"
+    },
+    {
+      "Name": "KrauMSk1EffBSpine",
+      "Source": "krau_m_sk1eff_b.spine"
+    },
+    {
+      "Name": "KrauMSk1EffF",
+      "Source": "krau_m_sk1eff_f"
+    },
+    {
+      "Name": "KrauMSk1EffFAtlas",
+      "Source": "krau_m_sk1eff_f.atlas"
+    },
+    {
+      "Name": "KrauMSk1EffFSkeleton",
+      "Source": "krau_m_sk1eff_f.skeleton"
+    },
+    {
+      "Name": "KrauMSk1EffFSpine",
+      "Source": "krau_m_sk1eff_f.spine"
+    },
+    {
+      "Name": "KrauMSk31EffB",
+      "Source": "krau_m_sk3_1eff_b"
+    },
+    {
+      "Name": "KrauMSk31EffBAtlas",
+      "Source": "krau_m_sk3_1eff_b.atlas"
+    },
+    {
+      "Name": "KraMS31EfBSkelet0D7D",
+      "Source": "krau_m_sk3_1eff_b.skeleton"
+    },
+    {
+      "Name": "KrauMSk31EffBSpine",
+      "Source": "krau_m_sk3_1eff_b.spine"
+    },
+    {
+      "Name": "KrauMSk31EffF",
+      "Source": "krau_m_sk3_1eff_f"
+    },
+    {
+      "Name": "KrauMSk31EffFAtlas",
+      "Source": "krau_m_sk3_1eff_f.atlas"
+    },
+    {
+      "Name": "KraMS31EfFSkelet1173",
+      "Source": "krau_m_sk3_1eff_f.skeleton"
+    },
+    {
+      "Name": "KrauMSk31EffFSpine",
+      "Source": "krau_m_sk3_1eff_f.spine"
+    },
+    {
+      "Name": "KrauMSk32EffB",
+      "Source": "krau_m_sk3_2eff_b"
+    },
+    {
+      "Name": "KrauMSk32EffBAtlas",
+      "Source": "krau_m_sk3_2eff_b.atlas"
+    },
+    {
+      "Name": "KraMS32EfBSkelet52E6",
+      "Source": "krau_m_sk3_2eff_b.skeleton"
+    },
+    {
+      "Name": "KrauMSk32EffBSpine",
+      "Source": "krau_m_sk3_2eff_b.spine"
+    },
+    {
+      "Name": "KraMS32EfCSkelet9B85",
+      "Source": "krau_m_sk3_2eff_cm.skeleton"
+    },
+    {
+      "Name": "KrauMSk32EffCmSpine",
+      "Source": "krau_m_sk3_2eff_cm.spine"
+    },
+    {
+      "Name": "KrauMSk32EffF",
+      "Source": "krau_m_sk3_2eff_f"
+    },
+    {
+      "Name": "KrauMSk32EffFAtlas",
+      "Source": "krau_m_sk3_2eff_f.atlas"
+    },
+    {
+      "Name": "KraMS32EfFSkeletDDFB",
+      "Source": "krau_m_sk3_2eff_f.skeleton"
+    },
+    {
+      "Name": "KrauMSk32EffFSpine",
+      "Source": "krau_m_sk3_2eff_f.spine"
+    },
+    {
+      "Name": "KrMS32ENoSeSkele780E",
+      "Source": "krau_m_sk3_2eff_node_self.skeleton"
+    },
+    {
+      "Name": "KraMS32EfNoSeSpi3FB1",
+      "Source": "krau_m_sk3_2eff_node_self.spine"
+    },
+    {
+      "Name": "KrMS32ENTarSkeleCCAC",
+      "Source": "krau_m_sk3_2eff_node_target.skeleton"
+    },
+    {
+      "Name": "KrMS32ENoTargSpi8393",
+      "Source": "krau_m_sk3_2eff_node_target.spine"
+    },
+    {
+      "Name": "KrauMSk3EffFinal",
+      "Source": "krau_m_sk3eff_final"
+    },
+    {
+      "Name": "KraMS3EfFinaAtlaD81D",
+      "Source": "krau_m_sk3eff_final.atlas"
+    },
+    {
+      "Name": "KraMS3EFinSkelet2FCA",
+      "Source": "krau_m_sk3eff_final.skeleton"
+    },
+    {
+      "Name": "KraMS3EfFinaSpinCEF8",
+      "Source": "krau_m_sk3eff_final.spine"
+    },
+    {
+      "Name": "KrMS3EFinCSkelet3E3A",
+      "Source": "krau_m_sk3eff_final_cm.skeleton"
+    },
+    {
+      "Name": "KraMS3EfFinaCSpiD1D8",
+      "Source": "krau_m_sk3eff_final_cm.spine"
+    },
+    {
+      "Name": "KraMS3EfSilhouet6A89",
+      "Source": "krau_m_sk3eff_silhouette"
+    },
+    {
+      "Name": "KrMS3ESilhouetAt3EE5",
+      "Source": "krau_m_sk3eff_silhouette.atlas"
+    },
+    {
+      "Name": "KraMS3ESilhouetC44E4",
+      "Source": "krau_m_sk3eff_silhouette.cfx"
+    },
+    {
+      "Name": "KMS3ESilhoueSkelAEC1",
+      "Source": "krau_m_sk3eff_silhouette.skeleton"
+    },
+    {
+      "Name": "KrMS3ESilhouetSp97F1",
+      "Source": "krau_m_sk3eff_silhouette.spine"
+    },
+    {
+      "Name": "KrauMSkill01Cfx",
+      "Source": "krau_m_skill_01.cfx"
+    },
+    {
+      "Name": "KrauMSkill0301Cfx",
+      "Source": "krau_m_skill_03_01.cfx"
+    },
+    {
+      "Name": "KrauMSkill0302Cfx",
+      "Source": "krau_m_skill_03_02.cfx"
+    },
+    {
+      "Name": "KrauMSkill03FinalCfx",
+      "Source": "krau_m_skill_03_final.cfx"
+    },
+    {
+      "Name": "KMSk03FiP01Parti0AEE",
+      "Source": "krau_m_skill_03_final_pati01.particle"
+    },
+    {
+      "Name": "Landy",
+      "Source": "landy"
+    },
+    {
+      "Name": "LandyAtlas",
+      "Source": "landy.atlas"
+    },
+    {
+      "Name": "LandySkeleton",
+      "Source": "landy.skeleton"
+    },
+    {
+      "Name": "LandySpine",
+      "Source": "landy.spine"
+    },
+    {
+      "Name": "LandyTimeline",
+      "Source": "landy.timeline"
+    },
+    {
+      "Name": "LandyBIdle01Cfx",
+      "Source": "landy_b_idle_01.cfx"
+    },
+    {
+      "Name": "LandBIdPa1Partic58FF",
+      "Source": "landy_b_idle_pati1.particle"
+    },
+    {
+      "Name": "LandyBIdleReady01Cfx",
+      "Source": "landy_b_idle_ready_01.cfx"
+    },
+    {
+      "Name": "LandyBIdleReady02Cfx",
+      "Source": "landy_b_idle_ready_02.cfx"
+    },
+    {
+      "Name": "LandBIdlReaEBAtlC9FA",
+      "Source": "landy_b_idle_ready_eff_b.atlas"
+    },
+    {
+      "Name": "LanBIdReaEBSkele59EB",
+      "Source": "landy_b_idle_ready_eff_b.skeleton"
+    },
+    {
+      "Name": "LandBIdlReaEBSpi838C",
+      "Source": "landy_b_idle_ready_eff_b.spine"
+    },
+    {
+      "Name": "LandBIdlReaEFAtlCE24",
+      "Source": "landy_b_idle_ready_eff_f.atlas"
+    },
+    {
+      "Name": "LanBIdReaEFSkeleCEBE",
+      "Source": "landy_b_idle_ready_eff_f.skeleton"
+    },
+    {
+      "Name": "LandBIdlReaEFSpiA10C",
+      "Source": "landy_b_idle_ready_eff_f.spine"
+    },
+    {
+      "Name": "LandyRobot",
+      "Source": "landy_robot"
+    },
+    {
+      "Name": "LandyRobotAtlas",
+      "Source": "landy_robot.atlas"
+    },
+    {
+      "Name": "LandyRobotSkeleton",
+      "Source": "landy_robot.skeleton"
+    },
+    {
+      "Name": "LandyRobotSpine",
+      "Source": "landy_robot.spine"
+    },
+    {
+      "Name": "LandySk0102",
+      "Source": "landy_sk0102"
+    },
+    {
+      "Name": "LandySk0102Atlas",
+      "Source": "landy_sk0102.atlas"
+    },
+    {
+      "Name": "LandySk01CmSkeleton",
+      "Source": "landy_sk01_cm.skeleton"
+    },
+    {
+      "Name": "LandySk01CmSpine",
+      "Source": "landy_sk01_cm.spine"
+    },
+    {
+      "Name": "LandySk01EffAtlas",
+      "Source": "landy_sk01_eff.atlas"
+    },
+    {
+      "Name": "LandySk01EffCfx",
+      "Source": "landy_sk01_eff.cfx"
+    },
+    {
+      "Name": "LandySk01EffSkeleton",
+      "Source": "landy_sk01_eff.skeleton"
+    },
+    {
+      "Name": "LandySk01EffSpine",
+      "Source": "landy_sk01_eff.spine"
+    },
+    {
+      "Name": "LandS0201CSkelet5C47",
+      "Source": "landy_sk02_01_cm.skeleton"
+    },
+    {
+      "Name": "LandySk0201CmSpine",
+      "Source": "landy_sk02_01_cm.spine"
+    },
+    {
+      "Name": "LandS0202CSkelet661C",
+      "Source": "landy_sk02_02_cm.skeleton"
+    },
+    {
+      "Name": "LandySk0202CmSpine",
+      "Source": "landy_sk02_02_cm.spine"
+    },
+    {
+      "Name": "LandS02Pa1Partic53D1",
+      "Source": "landy_sk02_pati1.particle"
+    },
+    {
+      "Name": "LandS02Pa2ParticE945",
+      "Source": "landy_sk02_pati2.particle"
+    },
+    {
+      "Name": "LandS02Pa3Partic1849",
+      "Source": "landy_sk02_pati3.particle"
+    },
+    {
+      "Name": "LandS02Pa4ParticAEB3",
+      "Source": "landy_sk02_pati4.particle"
+    },
+    {
+      "Name": "LandySk02SelfEffCfx",
+      "Source": "landy_sk02_self_eff.cfx"
+    },
+    {
+      "Name": "LandS02SelEfBAtl4953",
+      "Source": "landy_sk02_self_eff_b.atlas"
+    },
+    {
+      "Name": "LanS02SeEBSkelet21D0",
+      "Source": "landy_sk02_self_eff_b.skeleton"
+    },
+    {
+      "Name": "LandS02SelEfBSpi63AA",
+      "Source": "landy_sk02_self_eff_b.spine"
+    },
+    {
+      "Name": "LandS02SelEfFAtl8405",
+      "Source": "landy_sk02_self_eff_f.atlas"
+    },
+    {
+      "Name": "LanS02SeEFSkeletD847",
+      "Source": "landy_sk02_self_eff_f.skeleton"
+    },
+    {
+      "Name": "LandS02SelEfFSpi20BE",
+      "Source": "landy_sk02_self_eff_f.spine"
+    },
+    {
+      "Name": "LandS02TargeEfCf0ACD",
+      "Source": "landy_sk02_target_eff.cfx"
+    },
+    {
+      "Name": "LanS02TargM01EAt7EC9",
+      "Source": "landy_sk02_target_mi01_eff.atlas"
+    },
+    {
+      "Name": "LaS02TarM01ESkel6D4F",
+      "Source": "landy_sk02_target_mi01_eff.skeleton"
+    },
+    {
+      "Name": "LanS02TargM01ESpA537",
+      "Source": "landy_sk02_target_mi01_eff.spine"
+    },
+    {
+      "Name": "LanS02TargM02EAtE720",
+      "Source": "landy_sk02_target_mi02_eff.atlas"
+    },
+    {
+      "Name": "LaS02TarM02ESkel5E46",
+      "Source": "landy_sk02_target_mi02_eff.skeleton"
+    },
+    {
+      "Name": "LanS02TargM02ESpA7DA",
+      "Source": "landy_sk02_target_mi02_eff.spine"
+    },
+    {
+      "Name": "LanS02TargM03EAt2708",
+      "Source": "landy_sk02_target_mi03_eff.atlas"
+    },
+    {
+      "Name": "LaS02TarM03ESkelAACE",
+      "Source": "landy_sk02_target_mi03_eff.skeleton"
+    },
+    {
+      "Name": "LanS02TargM03ESpE321",
+      "Source": "landy_sk02_target_mi03_eff.spine"
+    },
+    {
+      "Name": "LanS02TarP01EBAtC8F1",
+      "Source": "landy_sk02_target_pang01_eff_b.atlas"
+    },
+    {
+      "Name": "LaS02TaP01EBSkelD04E",
+      "Source": "landy_sk02_target_pang01_eff_b.skeleton"
+    },
+    {
+      "Name": "LanS02TarP01EBSpA641",
+      "Source": "landy_sk02_target_pang01_eff_b.spine"
+    },
+    {
+      "Name": "LanS02TarP01EFAt8949",
+      "Source": "landy_sk02_target_pang01_eff_f.atlas"
+    },
+    {
+      "Name": "LaS02TaP01EFSkel905E",
+      "Source": "landy_sk02_target_pang01_eff_f.skeleton"
+    },
+    {
+      "Name": "LanS02TarP01EFSpCD92",
+      "Source": "landy_sk02_target_pang01_eff_f.spine"
+    },
+    {
+      "Name": "LanS02TarP02EBAt5725",
+      "Source": "landy_sk02_target_pang02_eff_b.atlas"
+    },
+    {
+      "Name": "LaS02TaP02EBSkelC3FB",
+      "Source": "landy_sk02_target_pang02_eff_b.skeleton"
+    },
+    {
+      "Name": "LanS02TarP02EBSp5DD4",
+      "Source": "landy_sk02_target_pang02_eff_b.spine"
+    },
+    {
+      "Name": "LanS02TarP02EFAtF977",
+      "Source": "landy_sk02_target_pang02_eff_f.atlas"
+    },
+    {
+      "Name": "LaS02TaP02EFSkel5A09",
+      "Source": "landy_sk02_target_pang02_eff_f.skeleton"
+    },
+    {
+      "Name": "LanS02TarP02EFSp393D",
+      "Source": "landy_sk02_target_pang02_eff_f.spine"
+    },
+    {
+      "Name": "LandySk31EffB",
+      "Source": "landy_sk3_1eff_b"
+    },
+    {
+      "Name": "LandySk31EffBAtlas",
+      "Source": "landy_sk3_1eff_b.atlas"
+    },
+    {
+      "Name": "LandS31EfBSkelet6B12",
+      "Source": "landy_sk3_1eff_b.skeleton"
+    },
+    {
+      "Name": "LandySk31EffBSpine",
+      "Source": "landy_sk3_1eff_b.spine"
+    },
+    {
+      "Name": "LandySk31EffF",
+      "Source": "landy_sk3_1eff_f"
+    },
+    {
+      "Name": "LandySk31EffFAtlas",
+      "Source": "landy_sk3_1eff_f.atlas"
+    },
+    {
+      "Name": "LandS31EfFSkeletD0F4",
+      "Source": "landy_sk3_1eff_f.skeleton"
+    },
+    {
+      "Name": "LandySk31EffFSpine",
+      "Source": "landy_sk3_1eff_f.spine"
+    },
+    {
+      "Name": "LandySk32EffB",
+      "Source": "landy_sk3_2eff_b"
+    },
+    {
+      "Name": "LandySk32EffBAtlas",
+      "Source": "landy_sk3_2eff_b.atlas"
+    },
+    {
+      "Name": "LandS32EfBSkeletA2A9",
+      "Source": "landy_sk3_2eff_b.skeleton"
+    },
+    {
+      "Name": "LandySk32EffBSpine",
+      "Source": "landy_sk3_2eff_b.spine"
+    },
+    {
+      "Name": "LandS32EfCSkeletE087",
+      "Source": "landy_sk3_2eff_cm.skeleton"
+    },
+    {
+      "Name": "LandySk32EffCmSpine",
+      "Source": "landy_sk3_2eff_cm.spine"
+    },
+    {
+      "Name": "LandySk32EffF",
+      "Source": "landy_sk3_2eff_f"
+    },
+    {
+      "Name": "LandySk32EffFAtlas",
+      "Source": "landy_sk3_2eff_f.atlas"
+    },
+    {
+      "Name": "LandS32EfFSkeletDCFC",
+      "Source": "landy_sk3_2eff_f.skeleton"
+    },
+    {
+      "Name": "LandySk32EffFSpine",
+      "Source": "landy_sk3_2eff_f.spine"
+    },
+    {
+      "Name": "LanS32ENoSeSkele2087",
+      "Source": "landy_sk3_2eff_node_self.skeleton"
+    },
+    {
+      "Name": "LandS32EfNoSeSpi3609",
+      "Source": "landy_sk3_2eff_node_self.spine"
+    },
+    {
+      "Name": "LandySk33EffB",
+      "Source": "landy_sk3_3eff_b"
+    },
+    {
+      "Name": "LandySk33EffBAtlas",
+      "Source": "landy_sk3_3eff_b.atlas"
+    },
+    {
+      "Name": "LandS33EfBSkelet604A",
+      "Source": "landy_sk3_3eff_b.skeleton"
+    },
+    {
+      "Name": "LandySk33EffBSpine",
+      "Source": "landy_sk3_3eff_b.spine"
+    },
+    {
+      "Name": "LandS33EfCSkeletEC65",
+      "Source": "landy_sk3_3eff_cm.skeleton"
+    },
+    {
+      "Name": "LandySk33EffCmSpine",
+      "Source": "landy_sk3_3eff_cm.spine"
+    },
+    {
+      "Name": "LandySk33EffF",
+      "Source": "landy_sk3_3eff_f"
+    },
+    {
+      "Name": "LandySk33EffFAtlas",
+      "Source": "landy_sk3_3eff_f.atlas"
+    },
+    {
+      "Name": "LandS33EfFSkelet1CE4",
+      "Source": "landy_sk3_3eff_f.skeleton"
+    },
+    {
+      "Name": "LandySk33EffFSpine",
+      "Source": "landy_sk3_3eff_f.spine"
+    },
+    {
+      "Name": "LanS33ENTarSkele6677",
+      "Source": "landy_sk3_3eff_node_target.skeleton"
+    },
+    {
+      "Name": "LanS33ENoTargSpi3C12",
+      "Source": "landy_sk3_3eff_node_target.spine"
+    },
+    {
+      "Name": "LandySk3EffFinal",
+      "Source": "landy_sk3eff_final"
+    },
+    {
+      "Name": "LandS3EfFinaAtlaB352",
+      "Source": "landy_sk3eff_final.atlas"
+    },
+    {
+      "Name": "LandS3EFinSkeletE07A",
+      "Source": "landy_sk3eff_final.skeleton"
+    },
+    {
+      "Name": "LandS3EfFinaSpinDFE2",
+      "Source": "landy_sk3eff_final.spine"
+    },
+    {
+      "Name": "LanS3EFinCSkeletD54D",
+      "Source": "landy_sk3eff_final_cm.skeleton"
+    },
+    {
+      "Name": "LandS3EfFinaCSpi8315",
+      "Source": "landy_sk3eff_final_cm.spine"
+    },
+    {
+      "Name": "LandySkill0301Cfx",
+      "Source": "landy_skill_03_01.cfx"
+    },
+    {
+      "Name": "LandySkill0302Cfx",
+      "Source": "landy_skill_03_02.cfx"
+    },
+    {
+      "Name": "LandySkill0303Cfx",
+      "Source": "landy_skill_03_03.cfx"
+    },
+    {
+      "Name": "LandySkill03FinalCfx",
+      "Source": "landy_skill_03_final.cfx"
+    },
+    {
+      "Name": "LaSk03FiP01Parti1641",
+      "Source": "landy_skill_03_final_pati01.particle"
+    },
+    {
+      "Name": "SkC11011",
+      "Source": "sk_c1101_1"
+    },
+    {
+      "Name": "SkC11012",
+      "Source": "sk_c1101_2"
+    },
+    {
+      "Name": "SkC11013",
+      "Source": "sk_c1101_3"
+    },
+    {
+      "Name": "SkC110131Cutin",
+      "Source": "sk_c1101_3_1.cutin"
+    },
+    {
+      "Name": "SkC110132Cutin",
+      "Source": "sk_c1101_3_2.cutin"
+    },
+    {
+      "Name": "SkC11031",
+      "Source": "sk_c1103_1"
+    },
+    {
+      "Name": "SkC11032",
+      "Source": "sk_c1103_2"
+    },
+    {
+      "Name": "SkC11033",
+      "Source": "sk_c1103_3"
+    },
+    {
+      "Name": "SkC110331Cutin",
+      "Source": "sk_c1103_3_1.cutin"
+    },
+    {
+      "Name": "SkC110332Cutin",
+      "Source": "sk_c1103_3_2.cutin"
+    },
+    {
+      "Name": "SkC11071",
+      "Source": "sk_c1107_1"
+    },
+    {
+      "Name": "SkC11072",
+      "Source": "sk_c1107_2"
+    },
+    {
+      "Name": "SkC11073",
+      "Source": "sk_c1107_3"
+    },
+    {
+      "Name": "SkC11073Cutin",
+      "Source": "sk_c1107_3.cutin"
+    },
+    {
+      "Name": "SkC11091",
+      "Source": "sk_c1109_1"
+    },
+    {
+      "Name": "SkC11092",
+      "Source": "sk_c1109_2"
+    },
+    {
+      "Name": "SkC11093",
+      "Source": "sk_c1109_3"
+    },
+    {
+      "Name": "SkC11093Cutin",
+      "Source": "sk_c1109_3.cutin"
+    },
+    {
+      "Name": "SkC20241",
+      "Source": "sk_c2024_1"
+    },
+    {
+      "Name": "SkC20242",
+      "Source": "sk_c2024_2"
+    },
+    {
+      "Name": "SkC20243",
+      "Source": "sk_c2024_3"
+    },
+    {
+      "Name": "SkC20243Cutin",
+      "Source": "sk_c2024_3.cutin"
+    },
+    {
+      "Name": "SkC20701",
+      "Source": "sk_c2070_1"
+    },
+    {
+      "Name": "SkC20702",
+      "Source": "sk_c2070_2"
+    },
+    {
+      "Name": "SkC20703",
+      "Source": "sk_c2070_3"
+    },
+    {
+      "Name": "SkC20703Cutin",
+      "Source": "sk_c2070_3.cutin"
+    },
+    {
+      "Name": "SkC20741",
+      "Source": "sk_c2074_1"
+    },
+    {
+      "Name": "SkC20742",
+      "Source": "sk_c2074_2"
+    },
+    {
+      "Name": "SkC20743",
+      "Source": "sk_c2074_3"
+    },
+    {
+      "Name": "SkC20743Cutin",
+      "Source": "sk_c2074_3.cutin"
+    },
+    {
+      "Name": "SkC30261",
+      "Source": "sk_c3026_1"
+    },
+    {
+      "Name": "SkC30262",
+      "Source": "sk_c3026_2"
+    },
+    {
+      "Name": "SkC30263",
+      "Source": "sk_c3026_3"
+    },
+    {
+      "Name": "SkC30263Cutin",
+      "Source": "sk_c3026_3.cutin"
+    },
+    {
+      "Name": "SkC40731",
+      "Source": "sk_c4073_1"
+    },
+    {
+      "Name": "SkC40732",
+      "Source": "sk_c4073_2"
+    },
+    {
+      "Name": "SkC40733",
+      "Source": "sk_c4073_3"
+    },
+    {
+      "Name": "SkC40733Cutin",
+      "Source": "sk_c4073_3.cutin"
+    },
+    {
+      "Name": "SkC50161",
+      "Source": "sk_c5016_1"
+    },
+    {
+      "Name": "SkC50162",
+      "Source": "sk_c5016_2"
+    },
+    {
+      "Name": "SkC50163",
+      "Source": "sk_c5016_3"
+    },
+    {
+      "Name": "SkC501631Cutin",
+      "Source": "sk_c5016_3_1.cutin"
+    },
+    {
+      "Name": "SkC501632Cutin",
+      "Source": "sk_c5016_3_2.cutin"
+    },
+    {
+      "Name": "UpinA01S2CSkeletA9D2",
+      "Source": "upine_a01_sk2_cm.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk2CmSpine",
+      "Source": "upine_a01_sk2_cm.spine"
+    },
+    {
+      "Name": "UpineA01Sk2Mon",
+      "Source": "upine_a01_sk2_mon"
+    },
+    {
+      "Name": "UpineA01Sk2MonAtlas",
+      "Source": "upine_a01_sk2_mon.atlas"
+    },
+    {
+      "Name": "UpinA01S2MSkeletC148",
+      "Source": "upine_a01_sk2_mon.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk2MonSpine",
+      "Source": "upine_a01_sk2_mon.spine"
+    },
+    {
+      "Name": "UpineA01Sk2SelfB",
+      "Source": "upine_a01_sk2_self_b"
+    },
+    {
+      "Name": "UpinA01S2SelBAtlBE90",
+      "Source": "upine_a01_sk2_self_b.atlas"
+    },
+    {
+      "Name": "UpiA01S2SeBSkele39ED",
+      "Source": "upine_a01_sk2_self_b.skeleton"
+    },
+    {
+      "Name": "UpinA01S2SelBSpiB297",
+      "Source": "upine_a01_sk2_self_b.spine"
+    },
+    {
+      "Name": "UpineA01Sk2SelfF",
+      "Source": "upine_a01_sk2_self_f"
+    },
+    {
+      "Name": "UpinA01S2SelFAtlF03E",
+      "Source": "upine_a01_sk2_self_f.atlas"
+    },
+    {
+      "Name": "UpiA01S2SeFSkele0B14",
+      "Source": "upine_a01_sk2_self_f.skeleton"
+    },
+    {
+      "Name": "UpinA01S2SelFSpi0AB1",
+      "Source": "upine_a01_sk2_self_f.spine"
+    },
+    {
+      "Name": "UpineA01Sk2SkeffB",
+      "Source": "upine_a01_sk2_skeff_b"
+    },
+    {
+      "Name": "UpinA01S2SkeBAtl46E2",
+      "Source": "upine_a01_sk2_skeff_b.atlas"
+    },
+    {
+      "Name": "UpiA01S2SkBSkele31CF",
+      "Source": "upine_a01_sk2_skeff_b.skeleton"
+    },
+    {
+      "Name": "UpinA01S2SkeBSpi0BC3",
+      "Source": "upine_a01_sk2_skeff_b.spine"
+    },
+    {
+      "Name": "UpineA01Sk2SkeffF",
+      "Source": "upine_a01_sk2_skeff_f"
+    },
+    {
+      "Name": "UpinA01S2SkeFAtlF0CA",
+      "Source": "upine_a01_sk2_skeff_f.atlas"
+    },
+    {
+      "Name": "UpiA01S2SkFSkele236D",
+      "Source": "upine_a01_sk2_skeff_f.skeleton"
+    },
+    {
+      "Name": "UpinA01S2SkeFSpi6977",
+      "Source": "upine_a01_sk2_skeff_f.spine"
+    },
+    {
+      "Name": "UpineA01Sk2EffDust1",
+      "Source": "upine_a01_sk2eff_dust1"
+    },
+    {
+      "Name": "UpinA01S2EDu1Atl626B",
+      "Source": "upine_a01_sk2eff_dust1.atlas"
+    },
+    {
+      "Name": "UpiA01S2ED1Skele3D5C",
+      "Source": "upine_a01_sk2eff_dust1.skeleton"
+    },
+    {
+      "Name": "UpinA01S2EDu1Spi02A6",
+      "Source": "upine_a01_sk2eff_dust1.spine"
+    },
+    {
+      "Name": "UpineA01Sk2EffDust2",
+      "Source": "upine_a01_sk2eff_dust2"
+    },
+    {
+      "Name": "UpinA01S2EDu2Atl78CC",
+      "Source": "upine_a01_sk2eff_dust2.atlas"
+    },
+    {
+      "Name": "UpiA01S2ED2Skele6ACF",
+      "Source": "upine_a01_sk2eff_dust2.skeleton"
+    },
+    {
+      "Name": "UpinA01S2EDu2SpiD758",
+      "Source": "upine_a01_sk2eff_dust2.spine"
+    },
+    {
+      "Name": "UpineA01Sk31BB",
+      "Source": "upine_a01_sk3_1_b_b"
+    },
+    {
+      "Name": "UpineA01Sk31BBAtlas",
+      "Source": "upine_a01_sk3_1_b_b.atlas"
+    },
+    {
+      "Name": "UpiA01S31BBSkele80A3",
+      "Source": "upine_a01_sk3_1_b_b.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk31BBSpine",
+      "Source": "upine_a01_sk3_1_b_b.spine"
+    },
+    {
+      "Name": "UpineA01Sk31BF",
+      "Source": "upine_a01_sk3_1_b_f"
+    },
+    {
+      "Name": "UpineA01Sk31BFAtlas",
+      "Source": "upine_a01_sk3_1_b_f.atlas"
+    },
+    {
+      "Name": "UpiA01S31BFSkeleEFBA",
+      "Source": "upine_a01_sk3_1_b_f.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk31BFSpine",
+      "Source": "upine_a01_sk3_1_b_f.spine"
+    },
+    {
+      "Name": "UpineA01Sk31F",
+      "Source": "upine_a01_sk3_1_f"
+    },
+    {
+      "Name": "UpineA01Sk31FAtlas",
+      "Source": "upine_a01_sk3_1_f.atlas"
+    },
+    {
+      "Name": "UpiA01S31FSkeletEA68",
+      "Source": "upine_a01_sk3_1_f.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk31FSpine",
+      "Source": "upine_a01_sk3_1_f.spine"
+    },
+    {
+      "Name": "UA01S31TargetSkeBF6E",
+      "Source": "upine_a01_sk3_1_targetnode.skeleton"
+    },
+    {
+      "Name": "UpA01S31TargetnS8199",
+      "Source": "upine_a01_sk3_1_targetnode.spine"
+    },
+    {
+      "Name": "UpineA01Sk32B",
+      "Source": "upine_a01_sk3_2_b"
+    },
+    {
+      "Name": "UpineA01Sk32BAtlas",
+      "Source": "upine_a01_sk3_2_b.atlas"
+    },
+    {
+      "Name": "UpiA01S32BSkelet909C",
+      "Source": "upine_a01_sk3_2_b.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk32BSpine",
+      "Source": "upine_a01_sk3_2_b.spine"
+    },
+    {
+      "Name": "UpineA01Sk32F",
+      "Source": "upine_a01_sk3_2_f"
+    },
+    {
+      "Name": "UpineA01Sk32FAtlas",
+      "Source": "upine_a01_sk3_2_f.atlas"
+    },
+    {
+      "Name": "UpiA01S32FSkelet5DA2",
+      "Source": "upine_a01_sk3_2_f.skeleton"
+    },
+    {
+      "Name": "UpineA01Sk32FSpine",
+      "Source": "upine_a01_sk3_2_f.spine"
+    },
+    {
+      "Name": "UpineA01Sk32Slash",
+      "Source": "upine_a01_sk3_2_slash"
+    },
+    {
+      "Name": "UpinA01S32SlaAtl4E50",
+      "Source": "upine_a01_sk3_2_slash.atlas"
+    },
+    {
+      "Name": "UpiA01S32SlSkele467F",
+      "Source": "upine_a01_sk3_2_slash.skeleton"
+    },
+    {
+      "Name": "UpinA01S32SlaSpiFFB2",
+      "Source": "upine_a01_sk3_2_slash.spine"
+    },
+    {
+      "Name": "UA01S32TargetSke520D",
+      "Source": "upine_a01_sk3_2_targetnode.skeleton"
+    },
+    {
+      "Name": "UpA01S32TargetnS9DBF",
+      "Source": "upine_a01_sk3_2_targetnode.spine"
+    },
+    {
+      "Name": "ViolettoM",
+      "Source": "violetto_m"
+    },
+    {
+      "Name": "ViolettoMAtlas",
+      "Source": "violetto_m.atlas"
+    },
+    {
+      "Name": "ViolettoMSkeleton",
+      "Source": "violetto_m.skeleton"
+    },
+    {
+      "Name": "ViolettoMSpine",
+      "Source": "violetto_m.spine"
+    },
+    {
+      "Name": "ViolettoMTimeline",
+      "Source": "violetto_m.timeline"
+    },
+    {
+      "Name": "ViolettoM031Back",
+      "Source": "violetto_m_03-1_back"
+    },
+    {
+      "Name": "ViolettM031BaAtlCE2A",
+      "Source": "violetto_m_03-1_back.atlas"
+    },
+    {
+      "Name": "VioletM031BSkele53CD",
+      "Source": "violetto_m_03-1_back.skeleton"
+    },
+    {
+      "Name": "ViolettM031BaSpiD8C9",
+      "Source": "violetto_m_03-1_back.spine"
+    },
+    {
+      "Name": "ViolettoM031Blur",
+      "Source": "violetto_m_03-1_blur"
+    },
+    {
+      "Name": "ViolettM031BlAtlE7F2",
+      "Source": "violetto_m_03-1_blur.atlas"
+    },
+    {
+      "Name": "VioletM031BSkele8174",
+      "Source": "violetto_m_03-1_blur.skeleton"
+    },
+    {
+      "Name": "ViolettM031BlSpi468B",
+      "Source": "violetto_m_03-1_blur.spine"
+    },
+    {
+      "Name": "ViolettoM031Front",
+      "Source": "violetto_m_03-1_front"
+    },
+    {
+      "Name": "VioletM031FroAtl7DD0",
+      "Source": "violetto_m_03-1_front.atlas"
+    },
+    {
+      "Name": "VioleM031FrSkele003B",
+      "Source": "violetto_m_03-1_front.skeleton"
+    },
+    {
+      "Name": "VioletM031FroSpiE75D",
+      "Source": "violetto_m_03-1_front.spine"
+    },
+    {
+      "Name": "VioleM031NodSkel2297",
+      "Source": "violetto_m_03-1_nodeani.skeleton"
+    },
+    {
+      "Name": "VioletM031NodeSpA7E7",
+      "Source": "violetto_m_03-1_nodeani.spine"
+    },
+    {
+      "Name": "ViolettoM03244F",
+      "Source": "violetto_m_03-2_44f"
+    },
+    {
+      "Name": "ViolettoM03244FAtlas",
+      "Source": "violetto_m_03-2_44f.atlas"
+    },
+    {
+      "Name": "VioleM03244FSkel62F3",
+      "Source": "violetto_m_03-2_44f.skeleton"
+    },
+    {
+      "Name": "ViolettoM03244FSpine",
+      "Source": "violetto_m_03-2_44f.spine"
+    },
+    {
+      "Name": "VioleM032ButteCCAB91",
+      "Source": "violetto_m_03-2_butterfly_ch_color"
+    },
+    {
+      "Name": "ViolM032ButteCCABD56",
+      "Source": "violetto_m_03-2_butterfly_ch_color.atlas"
+    },
+    {
+      "Name": "VioM032ButtCCSkeAE91",
+      "Source": "violetto_m_03-2_butterfly_ch_color.skeleton"
+    },
+    {
+      "Name": "ViolM032ButteCCS5713",
+      "Source": "violetto_m_03-2_butterfly_ch_color.spine"
+    },
+    {
+      "Name": "VioleM032ButterL7DCF",
+      "Source": "violetto_m_03-2_butterfly_left"
+    },
+    {
+      "Name": "VioleM032ButteLA5021",
+      "Source": "violetto_m_03-2_butterfly_left.atlas"
+    },
+    {
+      "Name": "ViolM032ButtLSke9075",
+      "Source": "violetto_m_03-2_butterfly_left.skeleton"
+    },
+    {
+      "Name": "VioleM032ButteLS8945",
+      "Source": "violetto_m_03-2_butterfly_left.spine"
+    },
+    {
+      "Name": "VioleM032ButterR3181",
+      "Source": "violetto_m_03-2_butterfly_right"
+    },
+    {
+      "Name": "VioleM032ButteRACF3B",
+      "Source": "violetto_m_03-2_butterfly_right.atlas"
+    },
+    {
+      "Name": "ViolM032ButtRSkeDAAF",
+      "Source": "violetto_m_03-2_butterfly_right.skeleton"
+    },
+    {
+      "Name": "VioleM032ButteRS87EA",
+      "Source": "violetto_m_03-2_butterfly_right.spine"
+    },
+    {
+      "Name": "ViolettoM032Exp",
+      "Source": "violetto_m_03-2_exp"
+    },
+    {
+      "Name": "ViolettoM032ExpAtlas",
+      "Source": "violetto_m_03-2_exp.atlas"
+    },
+    {
+      "Name": "VioletM032ESkeleE27E",
+      "Source": "violetto_m_03-2_exp.skeleton"
+    },
+    {
+      "Name": "ViolettoM032ExpSpine",
+      "Source": "violetto_m_03-2_exp.spine"
+    },
+    {
+      "Name": "ViolettoM032ExpBack",
+      "Source": "violetto_m_03-2_exp_back"
+    },
+    {
+      "Name": "VioletM032EBaAtl887E",
+      "Source": "violetto_m_03-2_exp_back.atlas"
+    },
+    {
+      "Name": "VioleM032EBSkele5560",
+      "Source": "violetto_m_03-2_exp_back.skeleton"
+    },
+    {
+      "Name": "VioletM032EBaSpi7410",
+      "Source": "violetto_m_03-2_exp_back.spine"
+    },
+    {
+      "Name": "ViolettM032ExChaAF8A",
+      "Source": "violetto_m_03-2_exp_character"
+    },
+    {
+      "Name": "VioletM032EChAtlF144",
+      "Source": "violetto_m_03-2_exp_character.atlas"
+    },
+    {
+      "Name": "VioleM032ECSkele351E",
+      "Source": "violetto_m_03-2_exp_character.skeleton"
+    },
+    {
+      "Name": "VioletM032EChSpi3DF4",
+      "Source": "violetto_m_03-2_exp_character.spine"
+    },
+    {
+      "Name": "ViolettoM032Slash1",
+      "Source": "violetto_m_03-2_slash1"
+    },
+    {
+      "Name": "VioletM032Sla1At4B5C",
+      "Source": "violetto_m_03-2_slash1.atlas"
+    },
+    {
+      "Name": "VioleM032Sl1Skel3DC2",
+      "Source": "violetto_m_03-2_slash1.skeleton"
+    },
+    {
+      "Name": "VioletM032Sla1Sp25FB",
+      "Source": "violetto_m_03-2_slash1.spine"
+    },
+    {
+      "Name": "ViolettoM032Slash2",
+      "Source": "violetto_m_03-2_slash2"
+    },
+    {
+      "Name": "VioletM032Sla2At5255",
+      "Source": "violetto_m_03-2_slash2.atlas"
+    },
+    {
+      "Name": "VioleM032Sl2Skel57F8",
+      "Source": "violetto_m_03-2_slash2.skeleton"
+    },
+    {
+      "Name": "VioletM032Sla2Sp5AC8",
+      "Source": "violetto_m_03-2_slash2.spine"
+    },
+    {
+      "Name": "ViolettoM032Smoke",
+      "Source": "violetto_m_03-2_smoke"
+    },
+    {
+      "Name": "VioletM032SmoAtlE313",
+      "Source": "violetto_m_03-2_smoke.atlas"
+    },
+    {
+      "Name": "VioleM032SmSkele798C",
+      "Source": "violetto_m_03-2_smoke.skeleton"
+    },
+    {
+      "Name": "VioletM032SmoSpiADAF",
+      "Source": "violetto_m_03-2_smoke.spine"
+    },
+    {
+      "Name": "ViolettM032SmoBaA28A",
+      "Source": "violetto_m_03-2_smoke_back"
+    },
+    {
+      "Name": "VioletM032SmoBAtBDBC",
+      "Source": "violetto_m_03-2_smoke_back.atlas"
+    },
+    {
+      "Name": "VioleM032SmBSkel56FC",
+      "Source": "violetto_m_03-2_smoke_back.skeleton"
+    },
+    {
+      "Name": "VioletM032SmoBSp72F1",
+      "Source": "violetto_m_03-2_smoke_back.spine"
+    },
+    {
+      "Name": "ViolettoM033",
+      "Source": "violetto_m_03-3"
+    },
+    {
+      "Name": "ViolettoM033Atlas",
+      "Source": "violetto_m_03-3.atlas"
+    },
+    {
+      "Name": "ViolettoM033Skeleton",
+      "Source": "violetto_m_03-3.skeleton"
+    },
+    {
+      "Name": "ViolettoM033Spine",
+      "Source": "violetto_m_03-3.spine"
+    },
+    {
+      "Name": "VioletM033Highli034B",
+      "Source": "violetto_m_03-3_highlight"
+    },
+    {
+      "Name": "VioleM033HighliA116D",
+      "Source": "violetto_m_03-3_highlight.atlas"
+    },
+    {
+      "Name": "ViolM033HighlSke6954",
+      "Source": "violetto_m_03-3_highlight.skeleton"
+    },
+    {
+      "Name": "VioleM033HighliS15B8",
+      "Source": "violetto_m_03-3_highlight.spine"
+    },
+    {
+      "Name": "VioleM033NodSkel4491",
+      "Source": "violetto_m_03-3_nodeani.skeleton"
+    },
+    {
+      "Name": "VioletM033NodeSpE78B",
+      "Source": "violetto_m_03-3_nodeani.spine"
+    },
+    {
+      "Name": "ViolettoM033RuneBack",
+      "Source": "violetto_m_03-3_rune_back"
+    },
+    {
+      "Name": "VioletM033RuBaAtF537",
+      "Source": "violetto_m_03-3_rune_back.atlas"
+    },
+    {
+      "Name": "VioleM033RBSkele993E",
+      "Source": "violetto_m_03-3_rune_back.skeleton"
+    },
+    {
+      "Name": "VioletM033RuBaSpF0C9",
+      "Source": "violetto_m_03-3_rune_back.spine"
+    },
+    {
+      "Name": "ViolettM033RuFroBD7B",
+      "Source": "violetto_m_03-3_rune_front"
+    },
+    {
+      "Name": "VioletM033RuFrAtBB39",
+      "Source": "violetto_m_03-3_rune_front.atlas"
+    },
+    {
+      "Name": "VioleM033RFrSkel921F",
+      "Source": "violetto_m_03-3_rune_front.skeleton"
+    },
+    {
+      "Name": "VioletM033RuFrSpB929",
+      "Source": "violetto_m_03-3_rune_front.spine"
+    },
+    {
+      "Name": "ViolettoM033Shadow",
+      "Source": "violetto_m_03-3_shadow"
+    },
+    {
+      "Name": "VioletM033ShadAtBCD8",
+      "Source": "violetto_m_03-3_shadow.atlas"
+    },
+    {
+      "Name": "VioleM033ShaSkelDD8F",
+      "Source": "violetto_m_03-3_shadow.skeleton"
+    },
+    {
+      "Name": "VioletM033ShadSp668A",
+      "Source": "violetto_m_03-3_shadow.spine"
+    },
+    {
+      "Name": "ViolettoM033Slash",
+      "Source": "violetto_m_03-3_slash"
+    },
+    {
+      "Name": "VioletM033SlaAtl2373",
+      "Source": "violetto_m_03-3_slash.atlas"
+    },
+    {
+      "Name": "VioleM033SlSkele9416",
+      "Source": "violetto_m_03-3_slash.skeleton"
+    },
+    {
+      "Name": "VioletM033SlaSpi4DE3",
+      "Source": "violetto_m_03-3_slash.spine"
+    },
+    {
+      "Name": "VioleMSk031CSkelF4C7",
+      "Source": "violetto_m_skill03-1_cm.skeleton"
+    },
+    {
+      "Name": "VioletMSki031CSp166B",
+      "Source": "violetto_m_skill03-1_cm.spine"
+    },
+    {
+      "Name": "VioleMSk033CSkel004F",
+      "Source": "violetto_m_skill03-3_cm.skeleton"
+    },
+    {
+      "Name": "VioletMSki033CSp5B47",
+      "Source": "violetto_m_skill03-3_cm.spine"
+    },
+    {
+      "Name": "ViolettoMSkill031Cfx",
+      "Source": "violetto_m_skill_03-1.cfx"
+    },
+    {
+      "Name": "VioletMSki031CBC3DC5",
+      "Source": "violetto_m_skill_03-1_ch_blur.cfx"
+    },
+    {
+      "Name": "ViolettoMSkill032Cfx",
+      "Source": "violetto_m_skill_03-2.cfx"
+    },
+    {
+      "Name": "ViolettoMSkill033Cfx",
+      "Source": "violetto_m_skill_03-3.cfx"
+    },
+    {
+      "Name": "VioletMSk033ShaCDC49",
+      "Source": "violetto_m_skill_03-3_shadow.cfx"
+    },
+    {
+      "Name": "ViolMS03ButtPPar0672",
+      "Source": "violetto_m_skill_03_butterfly_p.particle"
+    },
+    {
+      "Name": "VioleMSk03LPartCE2F8",
+      "Source": "violetto_m_skill_03_last_particle.cfx"
+    },
+    {
+      "Name": "VioMS03LastparPa7436",
+      "Source": "violetto_m_skill_03_lastparticle.particle"
+    },
+    {
+      "Name": "YupineA01",
+      "Source": "yupine_a01"
+    },
+    {
+      "Name": "YupineA01Atlas",
+      "Source": "yupine_a01.atlas"
+    },
+    {
+      "Name": "YupineA01Skeleton",
+      "Source": "yupine_a01.skeleton"
+    },
+    {
+      "Name": "YupineA01Spine",
+      "Source": "yupine_a01.spine"
+    },
+    {
+      "Name": "YupineA01Sk2Cfx",
+      "Source": "yupine_a01_sk2.cfx"
+    },
+    {
+      "Name": "YupineA01Sk31Cfx",
+      "Source": "yupine_a01_sk3_1.cfx"
+    },
+    {
+      "Name": "YupineA01Sk32Cfx",
+      "Source": "yupine_a01_sk3_2.cfx"
+    },
+    {
+      "Name": "YupinA01Ski3IlluCAF9",
+      "Source": "yupine_a01_skill3_illust"
+    },
+    {
+      "Name": "YupiA01Ski3IllAt6E8A",
+      "Source": "yupine_a01_skill3_illust.atlas"
+    },
+    {
+      "Name": "YupA01Sk3IllSkelAC07",
+      "Source": "yupine_a01_skill3_illust.skeleton"
+    },
+    {
+      "Name": "YupiA01Ski3IllSp8CEF",
+      "Source": "yupine_a01_skill3_illust.spine"
+    },
+    {
+      "Name": "YupA01Sk02P1PartB7EE",
+      "Source": "yupine_a01_skill_02_pati1.particle"
+    },
+    {
+      "Name": "YupA01Sk02P2Part386D",
+      "Source": "yupine_a01_skill_02_pati2.particle"
+    },
+    {
+      "Name": "YupiA01Ski03HooC4F3C",
+      "Source": "yupine_a01_skill_03_hookup.cfx"
+    },
+    {
+      "Name": "YupinA01Ski03LaB5288",
+      "Source": "yupine_a01_skill_03_last_bg"
+    },
+    {
+      "Name": "YupiA01Ski03LBAt9C8A",
+      "Source": "yupine_a01_skill_03_last_bg.atlas"
+    },
+    {
+      "Name": "YupA01Sk03LBSkel2F88",
+      "Source": "yupine_a01_skill_03_last_bg.skeleton"
+    },
+    {
+      "Name": "YupiA01Ski03LBSpDF81",
+      "Source": "yupine_a01_skill_03_last_bg.spine"
+    },
+    {
+      "Name": "YupA01Sk03LastsC2843",
+      "Source": "yupine_a01_skill_03_lastscene.cfx"
+    },
+    {
+      "Name": "YupA01Sk03LastsF5856",
+      "Source": "yupine_a01_skill_03_lastscene_fx"
+    },
+    {
+      "Name": "YupA01S03LastsFA7739",
+      "Source": "yupine_a01_skill_03_lastscene_fx.atlas"
+    },
+    {
+      "Name": "YuA01S03LastFSkeFD1E",
+      "Source": "yupine_a01_skill_03_lastscene_fx.skeleton"
+    },
+    {
+      "Name": "YupA01S03LastsFSB6F2",
+      "Source": "yupine_a01_skill_03_lastscene_fx.spine"
+    },
+    {
+      "Name": "YA01S03LastP11Pa368D",
+      "Source": "yupine_a01_skill_03_lastscene_pati1_1.particle"
+    },
+    {
+      "Name": "YA01S03LastP12PaB5F8",
+      "Source": "yupine_a01_skill_03_lastscene_pati1_2.particle"
+    },
+    {
+      "Name": "YA01S03LastP21Pa0132",
+      "Source": "yupine_a01_skill_03_lastscene_pati2_1.particle"
+    },
+    {
+      "Name": "YA01S03LastP23Pa0F8C",
+      "Source": "yupine_a01_skill_03_lastscene_pati2_3.particle"
+    },
+    {
+      "Name": "YA01S03LastP3Par03E7",
+      "Source": "yupine_a01_skill_03_lastscene_pati3.particle"
+    },
+    {
+      "Name": "YA01S03LastP41Pa1ADE",
+      "Source": "yupine_a01_skill_03_lastscene_pati4_1.particle"
+    },
+    {
+      "Name": "YA01S03LastP42Pa113E",
+      "Source": "yupine_a01_skill_03_lastscene_pati4_2.particle"
     }
   ]
 }

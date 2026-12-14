@@ -1,0 +1,678 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1103
+  m_EditorClassIdentifier:
+  heroId: c1103
+  label: "瑟琳"
+  skin: default
+  model:
+    source: characterlab/source/model/celine.scsp
+    document: {fileID: 4900000, guid: ba5683eec6605bd584117d23459200d8, type: 3}
+    atlas: {fileID: 4900000, guid: c07cae14d94e5d7ab702de68c6a25aef, type: 3}
+    pageNames:
+    - celine.sct
+    pages:
+    - {fileID: 2800000, guid: 56f8f093613a5fb7b45b640ebeffd0c6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: cd69c5e01e2058c99761671f54cd42c4, type: 3}
+  - {fileID: 4900000, guid: 3d6c764d27c9522993519e2543f5082c, type: 3}
+  - {fileID: 4900000, guid: e3d964c17a2751c39476ae9551ccebea, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_power_up.scsp
+    document: {fileID: 4900000, guid: 4372c1f858dbba14ab53db57ef015cba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/celine_skill2_2_screen_cm.scsp
+    document: {fileID: 4900000, guid: 14124d34cb2c5a1f81cac6c57fb1fbc4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/celine_skill2_2_self_cm.scsp
+    document: {fileID: 4900000, guid: e1ac3958d36b503da16586efb8e43532, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/celine_skill3_2_cm.scsp
+    document: {fileID: 4900000, guid: 786166fb0b0d541c9098adc5bdb194ec, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/celine_skill3_3_cm.scsp
+    document: {fileID: 4900000, guid: 04ce574681ae5a5aa03e3ee0c73c268c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1103_3_1.webp
+    document: {fileID: 4900000, guid: 192be5a544ed5cbcb982ae25aeaa7506, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: bec810114b96545faf95aea32291706a, type: 3}
+    - {fileID: 2800000, guid: f03be1b4c3d156929eebe810ed854dbf, type: 3}
+    - {fileID: 2800000, guid: 90f428e2b4d45ce78885d7a10b3e086a, type: 3}
+    - {fileID: 2800000, guid: c5008fe5866f5817a736339620690744, type: 3}
+    - {fileID: 2800000, guid: 4c4e9fe5702056a4bfac9da666e0ad16, type: 3}
+    - {fileID: 2800000, guid: 1e66328d82eb5dfea1fbcd7ec3430716, type: 3}
+    - {fileID: 2800000, guid: 7f49c6a40dd653feba7abf2cb4b79b6e, type: 3}
+    - {fileID: 2800000, guid: a57eab97257b55578159f8414ba5d888, type: 3}
+    - {fileID: 2800000, guid: b3112db7837157949e87e4c54744ac10, type: 3}
+    - {fileID: 2800000, guid: b533f2e8dcc054ae839934f475d216ae, type: 3}
+    - {fileID: 2800000, guid: ce932a496c735a0195c3afc145b34344, type: 3}
+    - {fileID: 2800000, guid: 3b689cc45579551e97baa28afdee9921, type: 3}
+    - {fileID: 2800000, guid: bd828ecf17695096a8e529fde79c477e, type: 3}
+    - {fileID: 2800000, guid: c20ff32ab4c75bacad22cdb0084500b9, type: 3}
+    - {fileID: 2800000, guid: 652ee658c6d05f358f1033278aca2715, type: 3}
+    - {fileID: 2800000, guid: 105962dac8dc54e7b2e07ba736caed6c, type: 3}
+    - {fileID: 2800000, guid: 5db60534ea3d5ce6aa5bc7eb07b1a917, type: 3}
+    - {fileID: 2800000, guid: e0f881f56d3a5e888d0439402a75e520, type: 3}
+    - {fileID: 2800000, guid: a3763ed4a4fc571c919d330c8f4c39b4, type: 3}
+    - {fileID: 2800000, guid: b97b6e39414e51cfbd49ff509323f432, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c1103_3_2.webp
+    document: {fileID: 4900000, guid: 46eb09d9b7e25a55a979870245552e1f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 66e747ff7d0f5f148b5fd426ba2808d1, type: 3}
+    - {fileID: 2800000, guid: ab3b1e2be29a58e3a51477456e0a886e, type: 3}
+    - {fileID: 2800000, guid: 9fe6111d58e15c498d14a92baa8b528c, type: 3}
+    - {fileID: 2800000, guid: 71f3feb4a4e7523c8ed35fca68e422ed, type: 3}
+    - {fileID: 2800000, guid: 03a602254083566a980403adf11323c0, type: 3}
+    - {fileID: 2800000, guid: 7047660ade2054c19b100f614be6901f, type: 3}
+    - {fileID: 2800000, guid: f8b32df191a05f54a00ef3584122b9d9, type: 3}
+    - {fileID: 2800000, guid: 263ac10020395c2982a3789c23939b4c, type: 3}
+    - {fileID: 2800000, guid: 7106b9a6354d59ffb28ee9a629840494, type: 3}
+    - {fileID: 2800000, guid: e6c67ca7812f5974a369067f2d9535f4, type: 3}
+    - {fileID: 2800000, guid: 5027652ae4ce55b6bbc556126099ed7d, type: 3}
+    - {fileID: 2800000, guid: ebb67fdd9ccf55e18df47657b016df25, type: 3}
+    - {fileID: 2800000, guid: dd9b6dc605ff5b2e968661e6876a45b3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_b_idle_eff.scsp
+    document: {fileID: 4900000, guid: 106313133c0e5646961a1c989620eb0d, type: 3}
+    atlas: {fileID: 4900000, guid: f74963427c39558f8a48c9a5d4f62fab, type: 3}
+    pageNames:
+    - celine_b_idle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: c2d6309b34a159af8557278c8b2d1773, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_b_idle_ready_eff.cfx
+    document: {fileID: 4900000, guid: 34271a8123ab532797d7f953e69d8c53, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill1_self.cfx
+    document: {fileID: 4900000, guid: b323ab6b1afd50de83c3f2fa94f2066b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill1_self.scsp
+    document: {fileID: 4900000, guid: 324423410ba356469865c6904be25519, type: 3}
+    atlas: {fileID: 4900000, guid: 57095714570b5aab9d9f8493e1420fa4, type: 3}
+    pageNames:
+    - celine_skill1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 5ac1191b587451c2ba7b4375d1eb9da2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill1_target.cfx
+    document: {fileID: 4900000, guid: 6d847659b9d95f82be1a7bec6230897a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill1_target.particle
+    document: {fileID: 4900000, guid: 6a1f7d35dd03596c992643b2a2460f2a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill1_target.scsp
+    document: {fileID: 4900000, guid: 8dce71975170501f924859749f3f8c89, type: 3}
+    atlas: {fileID: 4900000, guid: 98c2e789da4056a0827420558160d9a5, type: 3}
+    pageNames:
+    - celine_skill1_target.sct
+    pages:
+    - {fileID: 2800000, guid: 3b406c3c3a01544bbe6b7099b87e35c1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_1_self.cfx
+    document: {fileID: 4900000, guid: 904650a36c925ae8b8f9c7b432a1f211, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_1_self_b.scsp
+    document: {fileID: 4900000, guid: d3b95ebe29dd5962b1146401db685ebc, type: 3}
+    atlas: {fileID: 4900000, guid: 7ec84c5a5c115ce19855b15b6c254477, type: 3}
+    pageNames:
+    - celine_skill2_1_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 9c8cbab3173053b8b935821c26d5f2aa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_1_self_f.scsp
+    document: {fileID: 4900000, guid: f4fb529d6d545904a847de48b84a7010, type: 3}
+    atlas: {fileID: 4900000, guid: e64b23a8f6775ed0908d5dce6adcc249, type: 3}
+    pageNames:
+    - celine_skill2_1_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: 6d1ac05a02e45241a092a1ef423aef99, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_1_smoke.cfx
+    document: {fileID: 4900000, guid: c6559bc27a7854d2892c344b1ac4bae8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_1_smoke.scsp
+    document: {fileID: 4900000, guid: 2fe3eb4393ae5e63ace683f3e86cd49e, type: 3}
+    atlas: {fileID: 4900000, guid: 579530745fda542498d28febc448ccc5, type: 3}
+    pageNames:
+    - celine_skill2_1_smoke.sct
+    pages:
+    - {fileID: 2800000, guid: 24630c3559d75a15884c2d2a04313c1e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_1_target.cfx
+    document: {fileID: 4900000, guid: 5a8b3a93ec5b5fa9902184367bc984b1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_1_target_b.scsp
+    document: {fileID: 4900000, guid: b7857d01b5a25e9ea8fbf4d7c677c98a, type: 3}
+    atlas: {fileID: 4900000, guid: f386411a2df95602a587ed3fc768a857, type: 3}
+    pageNames:
+    - celine_skill2_1_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: d7bfcd91f5685bcd890c8b54107c132b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_1_target_f.scsp
+    document: {fileID: 4900000, guid: 92ea2bcfd9b75d038a1644f0c257ace6, type: 3}
+    atlas: {fileID: 4900000, guid: 1007f02906685a08904ba6950920c8df, type: 3}
+    pageNames:
+    - celine_skill2_1_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: a7c1deeca7e2564d9a8ff81f5b74c0fc, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_2_screen.cfx
+    document: {fileID: 4900000, guid: e94bf21e93ff5af7a451819601d1df68, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_2_screen.scsp
+    document: {fileID: 4900000, guid: a042de86257959db9469bcf0e86c8ff3, type: 3}
+    atlas: {fileID: 4900000, guid: 38ba5ce1489552ef9c8aebee494ae0db, type: 3}
+    pageNames:
+    - celine_skill2_2_screen.sct
+    pages:
+    - {fileID: 2800000, guid: 7d5544a38b515ad9b47e59efdc37551f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_2_self.cfx
+    document: {fileID: 4900000, guid: 9b7678660b665218b0291cf0305b12ba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_2_self.scsp
+    document: {fileID: 4900000, guid: 9df01777b3ef5a9fb963fe1d27a9df98, type: 3}
+    atlas: {fileID: 4900000, guid: 33d7569a03085d1290c02e6b19e5d989, type: 3}
+    pageNames:
+    - celine_skill2_2_self.sct
+    pages:
+    - {fileID: 2800000, guid: 4bc557497a775749821e459fff8b4939, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill2_bg.cfx
+    document: {fileID: 4900000, guid: b9e3a1b6adf75466acb4c166eba1221f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_bg.particle
+    document: {fileID: 4900000, guid: b52b3268f5e05402aaf378b9bbe771a8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_target1.particle
+    document: {fileID: 4900000, guid: 35a1e7d845f3527fb910f9ea34d57e09, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_target2.particle
+    document: {fileID: 4900000, guid: 8a29179c919e5d9bae35e81dc9005261, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill2_target3.particle
+    document: {fileID: 4900000, guid: c60d25b3279e590b877bf6af42acc88d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_1.scsp
+    document: {fileID: 4900000, guid: 234627aa9cfc5fa5a6021d7999709b37, type: 3}
+    atlas: {fileID: 4900000, guid: 03b478b71413574cb234351c3505e77e, type: 3}
+    pageNames:
+    - celine_skill3_1.sct
+    pages:
+    - {fileID: 2800000, guid: 1d9d52f94445587eb3ab483f635abb38, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_1_self.cfx
+    document: {fileID: 4900000, guid: 0ddc27e122635676b5f390d323d07505, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_2_self.cfx
+    document: {fileID: 4900000, guid: 92a9297321a05870b448b5aecaf70fdb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_2_self.scsp
+    document: {fileID: 4900000, guid: 5a8dd0792acc53db8bca8efa78cc0d06, type: 3}
+    atlas: {fileID: 4900000, guid: ced43f36ea985a55a7f8deb58034f11e, type: 3}
+    pageNames:
+    - celine_skill3_2_self.sct
+    pages:
+    - {fileID: 2800000, guid: b531547868675a0793d6c4e04c437faa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_2_skar.scsp
+    document: {fileID: 4900000, guid: 2558d1156ebb5fa6bc43deee8a32c594, type: 3}
+    atlas: {fileID: 4900000, guid: 087086f9528e588a948c44e693aa7d17, type: 3}
+    pageNames:
+    - celine_skill3_2_skar.sct
+    pages:
+    - {fileID: 2800000, guid: b3aad3d37efc5a56a6c9c60b5cf008bd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_2_smoke1.cfx
+    document: {fileID: 4900000, guid: 82b758c1854155f9a7a354c8e9aa9ce8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_2_smoke2.cfx
+    document: {fileID: 4900000, guid: 6d05d2d646a651028ee96c89b8f36020, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_2_smoke_b1.scsp
+    document: {fileID: 4900000, guid: affd86050d5b5b6bb01bce1626571b65, type: 3}
+    atlas: {fileID: 4900000, guid: 86678acb375759e194fb38e283112877, type: 3}
+    pageNames:
+    - celine_skill3_2_smoke_b1.sct
+    pages:
+    - {fileID: 2800000, guid: 205f4b1aca2a5b88a057621b0d37ce27, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_2_smoke_b2.scsp
+    document: {fileID: 4900000, guid: 0fb906734e23533fb79a13bb51d56a71, type: 3}
+    atlas: {fileID: 4900000, guid: 8da946135b1856009f9a9c6bdd395897, type: 3}
+    pageNames:
+    - celine_skill3_2_smoke_b2.sct
+    pages:
+    - {fileID: 2800000, guid: 2dec3c47895c54dfac4caa856d9cfb80, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_2_smoke_f1.scsp
+    document: {fileID: 4900000, guid: 3e043d1490445e8f96c19b23aa73f197, type: 3}
+    atlas: {fileID: 4900000, guid: 32d6af367d955ae9a520109ed776bda7, type: 3}
+    pageNames:
+    - celine_skill3_2_smoke_f1.sct
+    pages:
+    - {fileID: 2800000, guid: b466eb35b55c5b078ce7e68096c1fb6f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_2_smoke_f2.scsp
+    document: {fileID: 4900000, guid: a9a2aa09313653608ed17ba505a4ebeb, type: 3}
+    atlas: {fileID: 4900000, guid: 3718a264f2045f5fa7472b3bac4b724b, type: 3}
+    pageNames:
+    - celine_skill3_2_smoke_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 888f595f2ca7516383464c2bbb22a294, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_3_b.scsp
+    document: {fileID: 4900000, guid: 8293a3ccd56d5186a6301873baa63720, type: 3}
+    atlas: {fileID: 4900000, guid: a05fdb0a982653268b5928099de5cf81, type: 3}
+    pageNames:
+    - celine_skill3_3_b.sct
+    pages:
+    - {fileID: 2800000, guid: d8ba355649e15aadb6fe82aa4c239974, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_3_b2.scsp
+    document: {fileID: 4900000, guid: 594b80b84e4d5d5cb540e33e89f5b699, type: 3}
+    atlas: {fileID: 4900000, guid: 1d8e1234a5745c9d9ec8c2721791a7bb, type: 3}
+    pageNames:
+    - celine_skill3_3_b2.sct
+    pages:
+    - {fileID: 2800000, guid: c6132faee4c35a25bb96fd22cf473310, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_3_bg.cfx
+    document: {fileID: 4900000, guid: 52299fdd62fb56dc9af291e421c3f569, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_3_self.cfx
+    document: {fileID: 4900000, guid: 9761cea095a05bacb93bcb802fecd24e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_3_self.scsp
+    document: {fileID: 4900000, guid: 7462011e559b5fa09003120ff6c7df58, type: 3}
+    atlas: {fileID: 4900000, guid: 9c4c36afb15958f1bbae505fc5a482cb, type: 3}
+    pageNames:
+    - celine_skill3_3_self.sct
+    pages:
+    - {fileID: 2800000, guid: 64a5c9e3c26c59ce9040cfbd5133f59e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/celine_skill3_3_target.cfx
+    document: {fileID: 4900000, guid: 3ec55fb6a12750079cad770c6b7efad9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/celine_skill3_3_target.scsp
+    document: {fileID: 4900000, guid: b1d310870fdd5d9d9db6a6bcae273697, type: 3}
+    atlas: {fileID: 4900000, guid: 92ccd3140d745dc29d1152ca71ab1db8, type: 3}
+    pageNames:
+    - celine_skill3_3_target.sct
+    pages:
+    - {fileID: 2800000, guid: 1b46bf8db4e8585e97cc2f7661cebf33, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/celine.timeline
+    document: {fileID: 4900000, guid: f4aefb1ba4455bb59e7b96f4384cb493, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/celine_self_skill3_2_node3.scsp
+    document: {fileID: 4900000, guid: aa9fc59e949e5401a09ba2eac5ae016c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/celine_target_node_skill2.scsp
+    document: {fileID: 4900000, guid: 3e2b30ea71db5a719147a5c6b2d3b740, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/celine_target_node_skill3_3.scsp
+    document: {fileID: 4900000, guid: 370d002889cc5427a61239f96fb6d188, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 661fcfe3140b562a82bd255289cbbb0e, type: 3}
+  - {fileID: 21300000, guid: 442df8f7b12f5f53992b6faddcbee877, type: 3}
+  - {fileID: 21300000, guid: 3741d2c7412150c6821a544eeee3d84f, type: 3}
+  - {fileID: 21300000, guid: d4d47cbb8d7856779302531f0ef64241, type: 3}
+  - {fileID: 21300000, guid: 60639fa6837d521f92bdd9dfa32474fa, type: 3}

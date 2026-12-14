@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/celine_skill3_3_target.scsp/json",
+  "atlasAddress": "characterlab/source/effect/celine_skill3_3_target.atlas",
+  "pages": [
+    {
+      "name": "celine_skill3_3_target.sct",
+      "address": "characterlab/source/effect/celine_skill3_3_target.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

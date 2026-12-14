@@ -1,0 +1,104 @@
+
+cream_sk03_02_03_eff2.sct
+size: 822,1899
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cream_03_01
+  rotate: false
+  xy: 2, 2
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_02
+  rotate: false
+  xy: 412, 2
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_03
+  rotate: false
+  xy: 2, 815
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_04
+  rotate: false
+  xy: 412, 815
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_05
+  rotate: false
+  xy: 2, 1086
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_06
+  rotate: false
+  xy: 412, 1086
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_07
+  rotate: false
+  xy: 2, 1357
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_08
+  rotate: false
+  xy: 412, 1357
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_09
+  rotate: false
+  xy: 2, 1628
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_10
+  rotate: false
+  xy: 412, 1628
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_11
+  rotate: false
+  xy: 2, 273
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_12
+  rotate: false
+  xy: 412, 273
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_13
+  rotate: false
+  xy: 2, 544
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1
+cream_03_14
+  rotate: false
+  xy: 412, 544
+  size: 408, 269
+  orig: 408, 269
+  offset: 0, 0
+  index: -1

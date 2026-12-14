@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/violetto_m_03-2_butterfly_left.scsp/json",
+  "atlasAddress": "characterlab/source/effect/violetto_m_03-2_butterfly_left.atlas",
+  "pages": [
+    {
+      "name": "violetto_m_03-2_butterfly_left.sct",
+      "address": "characterlab/source/effect/violetto_m_03-2_butterfly_left.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

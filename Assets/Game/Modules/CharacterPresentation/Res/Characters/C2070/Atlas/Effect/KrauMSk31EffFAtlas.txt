@@ -1,0 +1,41 @@
+
+krau_m_sk3_1eff_f.sct
+size: 324,246
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 153, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+krm_sk3_1_obk_1
+  rotate: false
+  xy: 2, 189
+  size: 98, 37
+  orig: 98, 37
+  offset: 0, 0
+  index: -1
+krm_sk3_1_obk_2
+  rotate: true
+  xy: 192, 173
+  size: 71, 124
+  orig: 71, 124
+  offset: 0, 0
+  index: -1
+krm_sk3_1_obk_3
+  rotate: false
+  xy: 2, 2
+  size: 149, 185
+  orig: 149, 185
+  offset: 0, 0
+  index: -1
+krm_sk3_1_obk_4
+  rotate: false
+  xy: 102, 189
+  size: 88, 34
+  orig: 88, 34
+  offset: 0, 0
+  index: -1

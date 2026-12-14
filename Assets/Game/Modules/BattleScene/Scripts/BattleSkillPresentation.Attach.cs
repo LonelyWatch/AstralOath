@@ -123,7 +123,13 @@ namespace AstralOath.Client.BattleScene
                 if(!Resolve(part,out var parent,out _))return null;
                 try
                 {
-                    var binding=new SkeletonBoneBind(parent,((string)part["attach"]).Split('/')[1],child,position,rotation,scale);
+                    // The bone matrix already carries scale. Only this explicit opt-in has identical semantics.
+                    string bone = ((string)part["attach"]).Split('/')[1];
+                    const string inheritScale = "?inherit_scale=1";
+                    int query = bone.IndexOf('?');
+                    if (query > 0 && bone.Substring(query) == inheritScale)
+                        bone = bone.Substring(0, query);
+                    var binding=new SkeletonBoneBind(parent,bone,child,position,rotation,scale);
                     if(layerNodes.TryGetValue(part,out var childNode)&&layerPlayers.TryGetValue(parent,out var parentNode))
                         layerDomain.Attach(childNode,parentNode);
                     links.Add((binding,release));return binding;

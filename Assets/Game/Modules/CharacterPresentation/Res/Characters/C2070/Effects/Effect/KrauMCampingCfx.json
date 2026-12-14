@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "krau_m_campingeff",
+      "z": "10",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

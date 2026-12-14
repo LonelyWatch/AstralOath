@@ -33,7 +33,8 @@ namespace AstralOath.Shared.Battle
                 foreach (var holder in units.Where(unit => unit.Alive && unit.Side != enemy.Side && CanActivateOffTurn(unit)))
                 foreach (var program in Passives(holder))
                 {
-                    var trigger = program.Effects.FirstOrDefault(row => row.phase == "after_enemy_non_attack_trigger" && row.operation == "trigger_skill");
+                    var trigger = program.Effects.FirstOrDefault(row => row.phase == "after_enemy_non_attack_trigger" &&
+                        (row.operation == "trigger_skill" || row.operation == "trigger_random_skill"));
                     if (trigger == null || holder.Cooldowns.GetValueOrDefault(program.Row.id) > 0) continue;
                     // The passive cleanses before its non-attack follow-up, including incapacitating debuffs.
                     foreach (var status in holder.Statuses.Where(status => IsHarmful(status.Kind)).ToArray())
@@ -43,7 +44,7 @@ namespace AstralOath.Shared.Battle
                     }
                     ChangeCooldown(holder, holder, program.Row.id,
                         Math.Max(0, program.Row.cooldownTurns - owner.ModifiersFor(holder, program).CooldownTurns));
-                    TriggerSkill(holder, trigger, enemy);
+                    TriggerSkill(holder, trigger, trigger.operation == "trigger_random_skill" ? RandomLivingEnemy(holder) : enemy);
                 }
             }
 

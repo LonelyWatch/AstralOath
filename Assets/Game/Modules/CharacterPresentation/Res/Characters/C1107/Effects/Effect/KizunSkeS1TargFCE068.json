@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "kizuna_skeff_sk1_target_f",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "kizuna_sk1_pat",
+      "y": "0",
+      "z": "15",
+      "delay": "700",
+      "format": "particle"
+    }
+  ]
+}

@@ -15,3 +15,5 @@ MonoBehaviour:
   heroes:
   - id: c4065
     sprite: {fileID: 21300000, guid: eb22172f4e625b9b88d25e23d5bdf1b5, type: 3}
+  - id: c4073
+    sprite: {fileID: 21300000, guid: a8f3ee6fc36e5497b03efbaeec137dfc, type: 3}

@@ -1,0 +1,139 @@
+
+chou_sk03_01_eff_self_b.sct
+size: 256,1021
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chou_oba_sk03_05_01
+  rotate: false
+  xy: 153, 302
+  size: 101, 177
+  orig: 101, 177
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_01_glow
+  rotate: false
+  xy: 110, 914
+  size: 58, 101
+  orig: 58, 101
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_02
+  rotate: false
+  xy: 2, 612
+  size: 115, 157
+  orig: 115, 157
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_02_glow
+  rotate: true
+  xy: 119, 766
+  size: 58, 79
+  orig: 58, 79
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_03
+  rotate: false
+  xy: 2, 771
+  size: 113, 141
+  orig: 113, 141
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_03_glow
+  rotate: false
+  xy: 176, 826
+  size: 58, 72
+  orig: 58, 72
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_04
+  rotate: false
+  xy: 127, 481
+  size: 114, 116
+  orig: 114, 116
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_04_glow
+  rotate: false
+  xy: 176, 900
+  size: 58, 59
+  orig: 58, 59
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_05
+  rotate: true
+  xy: 205, 687
+  size: 66, 26
+  orig: 66, 26
+  offset: 0, 0
+  index: -1
+chou_oba_sk03_05_05_glow
+  rotate: true
+  xy: 236, 821
+  size: 46, 18
+  orig: 46, 18
+  offset: 0, 0
+  index: -1
+dust_b_idle_2_10
+  rotate: false
+  xy: 127, 599
+  size: 110, 86
+  orig: 110, 86
+  offset: 0, 0
+  index: -1
+dust_d_1_5
+  rotate: true
+  xy: 2, 2
+  size: 298, 239
+  orig: 298, 239
+  offset: 0, 0
+  index: -1
+dust_tt_1_10
+  rotate: false
+  xy: 117, 826
+  size: 57, 78
+  orig: 57, 78
+  offset: 0, 0
+  index: -1
+dust_tt_1_4
+  rotate: false
+  xy: 119, 687
+  size: 84, 77
+  orig: 84, 77
+  offset: 0, 0
+  index: -1
+dustu_1_1
+  rotate: false
+  xy: 2, 453
+  size: 123, 157
+  orig: 123, 157
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 302
+  size: 149, 149
+  orig: 149, 149
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 914
+  size: 106, 105
+  orig: 106, 105
+  offset: 0, 0
+  index: -1
+soo_fire_s3_2
+  rotate: false
+  xy: 200, 766
+  size: 43, 53
+  orig: 43, 53
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: true
+  xy: 170, 961
+  size: 53, 55
+  orig: 53, 55
+  offset: 0, 0
+  index: -1

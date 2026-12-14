@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/kizuna_skeff_sk3_last.scsp/json",
+  "atlasAddress": "characterlab/source/effect/kizuna_skeff_sk3_last.atlas",
+  "pages": [
+    {
+      "name": "kizuna_skeff_sk3_last.sct",
+      "address": "characterlab/source/effect/kizuna_skeff_sk3_last.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

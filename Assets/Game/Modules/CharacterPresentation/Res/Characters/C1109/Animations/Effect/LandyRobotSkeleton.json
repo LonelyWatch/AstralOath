@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/landy_robot.scsp/json",
+  "atlasAddress": "characterlab/source/effect/landy_robot.atlas",
+  "pages": [
+    {
+      "name": "landy_robot.sct",
+      "address": "characterlab/source/effect/landy_robot.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

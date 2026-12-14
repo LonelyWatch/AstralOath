@@ -1,0 +1,12 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_sk03_target_ice_eff",
+      "z": "10",
+      "format": "spine",
+      "loop": 1,
+      "lifeTime": "500"
+    }
+  ]
+}

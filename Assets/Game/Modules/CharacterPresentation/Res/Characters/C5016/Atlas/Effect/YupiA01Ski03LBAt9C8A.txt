@@ -1,0 +1,13 @@
+
+yupine_a01_skill_03_last_bg.sct
+size: 560,267
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sk3_bg_2
+  rotate: false
+  xy: 2, 2
+  size: 556, 263
+  orig: 556, 263
+  offset: 0, 0
+  index: -1

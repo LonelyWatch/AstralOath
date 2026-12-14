@@ -1,0 +1,34 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "landy_sk01_eff",
+      "z": "15",
+      "format": "spine"
+    },
+    {
+      "source": "bri_sk01_pati",
+      "x": "200",
+      "y": "350",
+      "z": "16",
+      "delay": "1033",
+      "format": "particle"
+    },
+    {
+      "source": "bri_sk01_pati",
+      "x": "200",
+      "y": "350",
+      "z": "18",
+      "delay": "1233",
+      "format": "particle"
+    },
+    {
+      "source": "bri_sk01_pati",
+      "x": "200",
+      "y": "350",
+      "z": "20",
+      "delay": "1600",
+      "format": "particle"
+    }
+  ]
+}

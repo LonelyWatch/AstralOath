@@ -271,6 +271,13 @@ SKILL_VARIANTS.update({('c2042', 1): 'c_tywin_m_skill_01', ('c2042', 2): None, (
 EXTRA_SKILL_GRAPHS.update({'c2042': {'c_tywin_m_skill_02': 'character.tywin_m.passive_source'}, 'c2065': {'c_surin_m_skill_02': 'character.surin_m.passive_source'}, 'c2062': {'c_angelica_m_skill_02': 'character.angelica_m.passive_source'}, 'c2039': {'c_haste_m_skill_02': 'character.haste_m.passive_source'}})
 SOURCE_VISUALS_BY_CHARACTER.update({'c2042': ('effect/stse_defense_down.cfx', 'effect/stse_stun.cfx', 'effect/taunt_angry.cfx'), 'c2065': ('effect/stse_bleed.cfx', 'effect/stse_hide.cfx', 'effect/stse_silence.cfx', 'effect/stse_weak.cfx'), 'c4023': ('effect/stse_attackpower_up.cfx', 'effect/stse_critup.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_defense_up.cfx'), 'c2009': ('effect/stse_immune_weak.cfx',), 'c1102': ('effect/stse_revive.cfx',), 'c2062': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_immortality.cfx', 'effect/stse_speed_up.cfx'), 'c5001': ('effect/stse_defense_down.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_immune_weak.cfx'), 'c1105': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_sleep.cfx', 'effect/stse_weak.cfx'), 'c2039': ('effect/stse_immune_weak.cfx',), 'c1090': ('effect/stse_defense_up.cfx', 'effect/stse_immune_weak.cfx')})
 
+# B12 fixed-source ordinary/independent form identities; no guessed action fallback.
+REVIEWED_CHARACTER_MODELS.update({'c1107': ('kizunaai', '绊爱'), 'c3026': ('axe_fire_m', '永恒不变的黛莉亚'), 'c1103': ('celine', '瑟琳'), 'c2074': ('violetto_m', '残影的菲奥雷托'), 'c5016': ('yupine_a01', '度假风优芬妮'), 'c2024': ('iseria_m', '灰光森林的伊赛丽亚'), 'c4073': ('banshee_wind_c', '制偶师波萝莱珍'), 'c1101': ('chou', '小泡芙'), 'c2070': ('krau_m', '最后的骑士克劳乌'), 'c1109': ('landy', '兰蒂')})
+CHARACTERS.update(REVIEWED_CHARACTER_MODELS)
+SKILL_VARIANTS.update({('c1107', 1): 'c_kizunaai_skill_01', ('c1107', 2): None, ('c1107', 3): 'c_kizunaai_skill_03', ('c3026', 1): 'c_axe_fire_m_skill_01', ('c3026', 2): 'c_axe_fire_m_skill_02', ('c3026', 3): 'c_axe_fire_m_skill_03', ('c1103', 1): 'c_celine_skill_01', ('c1103', 2): None, ('c1103', 3): 'c_celine_skill_03', ('c2074', 1): 'c_violetto_m_skill_01', ('c2074', 2): None, ('c2074', 3): 'c_violetto_m_skill_03', ('c5016', 1): 'c_yupine_a01_skill_01', ('c5016', 2): 'c_yupine_a01_skill_02', ('c5016', 3): 'c_yupine_a01_skill_03', ('c2024', 1): 'c_iseria_m_skill_01', ('c2024', 2): None, ('c2024', 3): 'c_iseria_m_skill_03', ('c4073', 1): 'c_banshee_wind_c_skill_01', ('c4073', 2): 'c_banshee_wind_c_skill_02', ('c4073', 3): 'c_banshee_wind_c_skill_03', ('c1101', 1): 'c_chou_skill_01', ('c1101', 2): 'c_chou_skill_02', ('c1101', 3): 'c_chou_skill_03', ('c2070', 1): 'c_krau_m_skill_01', ('c2070', 2): None, ('c2070', 3): 'c_krau_m_skill_03', ('c1109', 1): 'c_landy_skill_01', ('c1109', 2): 'c_landy_skill_02', ('c1109', 3): 'c_landy_skill_03'})
+EXTRA_SKILL_GRAPHS.update({'c1103': {'c_celine_skill_02': 'character.celine.passive_source'}})
+SOURCE_VISUALS_BY_CHARACTER.update({'c1107': ('effect/stse_attackpower_up.cfx', 'effect/stse_speed_up.cfx'), 'c3026': ('effect/stse_attackpower_down.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_immune_weak.cfx'), 'c1103': ('effect/stse_evade.cfx', 'effect/stse_hide.cfx', 'effect/stse_stun.cfx'), 'c2074': ('effect/stse_attackpower_up.cfx', 'effect/stse_blind.cfx'), 'c5016': ('effect/stse_attackpower_up.cfx', 'effect/stse_burn.cfx'), 'c2024': ('effect/stse_defense_down.cfx', 'effect/stse_immortality.cfx', 'effect/stse_weak.cfx'), 'c4073': ('effect/stse_blind.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_sleep.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_stun.cfx'), 'c1101': ('effect/stse_defense_up.cfx', 'effect/stse_immune_weak.cfx'), 'c2070': ('effect/stse_immune_weak.cfx', 'effect/stse_speed_up.cfx'), 'c1109': ('effect/stse_hide.cfx',)})
+
 def primary_graphs(cid):
     stem=SKILL_STEMS.get(cid, f"c_{CHARACTERS[cid][0]}_skill")
     graphs={slot:SKILL_VARIANTS.get((cid,slot),f"{stem}_{slot:02}") for slot in range(1,4)}
@@ -344,6 +351,8 @@ JAPANESE_BANK_BY_CHARACTER.update({'c1095': 'sound/ja/voc3.audio_ja.bank', 'c400
 JAPANESE_BANK_BY_CHARACTER.update({'c3093': 'sound/ja/voc2.audio_ja.bank', 'c3094': 'sound/ja/voc2.audio_ja.bank', 'c3095': 'sound/ja/voc2.audio_ja.bank', 'c2036': 'sound/ja/voc3.audio_ja.bank', 'c1096': 'sound/ja/voc3.audio_ja.bank', 'c2046': 'sound/ja/voc4.audio_ja.bank', 'c1091': 'sound/ja/voc3.audio_ja.bank', 'c4065': 'sound/ja/voc2.audio_ja.bank', 'c2043': 'sound/ja/voc4.audio_ja.bank', 'c1100': 'sound/ja/voc3.audio_ja.bank'})
 
 JAPANESE_BANK_BY_CHARACTER.update({'c2042': 'sound/ja/voc4.audio_ja.bank', 'c2065': 'sound/ja/voc4.audio_ja.bank', 'c4023': 'sound/ja/voc2.audio_ja.bank', 'c2009': 'sound/ja/voc3.audio_ja.bank', 'c1102': 'sound/ja/voc3.audio_ja.bank', 'c2062': 'sound/ja/voc4.audio_ja.bank', 'c5001': 'sound/ja/voc4.audio_ja.bank', 'c1105': 'sound/ja/voc3.audio_ja.bank', 'c2039': 'sound/ja/voc3.audio_ja.bank', 'c1090': 'sound/ja/voc3.audio_ja.bank'})
+
+JAPANESE_BANK_BY_CHARACTER.update({'c1107': 'sound/ja/voc3.audio_ja.bank', 'c3026': 'sound/ja/voc4.audio_ja.bank', 'c1103': 'sound/ja/voc3.audio_ja.bank', 'c2074': 'sound/ja/voc4.audio_ja.bank', 'c5016': 'sound/ja/voc4.audio_ja.bank', 'c2024': 'sound/ja/voc3.audio_ja.bank', 'c4073': 'sound/ja/voc4.audio_ja.bank', 'c1101': 'sound/ja/voc3.audio_ja.bank', 'c2070': 'sound/ja/voc4.audio_ja.bank', 'c1109': 'sound/ja/voc3.audio_ja.bank'})
 
 def japanese_bank(character_id):
     return JAPANESE_BANK_BY_CHARACTER.get(character_id, DEFAULT_JAPANESE_BANK)
@@ -494,6 +503,45 @@ GRAPH_REFERENCE_CORRECTION_HASHES = {
 }
 
 
+# pack15r4262 embeds the butterfly emitter in scene 2. Its same-start child
+# points to an absent wrapper. Never replay the parent or invent a second burst.
+BUTTERFLY_SOURCE_HASHES = {
+    "stagept/c_violetto_m_skill_03.stg": "4969984bba2f30d316911e910ba79360c643bee60b4b8450037adc9841fbc3c5",
+    "effect/violetto_m_skill_03-2.cfx": "7c730205d8057cc1d96c22ca87af050197a157614ac6ed5a6089b3b212d12549",
+    "effect/violetto_m_skill_03_butterfly_p.particle": "155af025f2ff9dc91915ce1d438d49aeee9af8d88d60976150688c457d632ea1",
+}
+
+
+def reviewed_stage(root, source, graph):
+    if source != "stagept/c_violetto_m_skill_03.stg":
+        return graph
+    wrapper = "violetto_m_skill_03-2_butterfly_p.cfx"
+    if safe_source(root, "effect/" + wrapper).exists():
+        raise ValueError("Review restored butterfly wrapper before importing " + source)
+    for key, digest in BUTTERFLY_SOURCE_HASHES.items():
+        if hash_file(safe_source(root, key)) != digest:
+            raise ValueError("Unreviewed butterfly source: " + key)
+
+    entities, links = graph["entities"], graph["connections"]
+    leaf = [item for item in entities if item["guid"] == 52]
+    scene = [item for item in entities if item["guid"] == 8]
+    incoming = [edge for edge in links if edge["to"] == 52]
+    if (len(scene) != 1 or scene[0].get("etty") != "EFFECT" or
+            scene[0].get("source") != "violetto_m_skill_03-2.cfx" or
+            leaf != [{"guid": 52, "etty": "EFFECT", "source": wrapper, "id": "butterfly_particle", "scale": 1.0}] or
+            len(incoming) != 1 or incoming[0]["from"] != 8 or incoming[0].get("when") != 1 or
+            incoming[0].get("delay", 0) != 0 or any(edge["from"] == 52 for edge in links) or
+            any(node.get("targetId") == "butterfly_particle" for node in entities)):
+        raise ValueError("Butterfly wrapper is not an independent leaf: " + source)
+    effect = load_structure(safe_source(root, "effect/" + scene[0]["source"]))
+    emitters = [part for part in effect["primitive"] if part.get("source") == "violetto_m_skill_03_butterfly_p"]
+    if (len(emitters) != 1 or emitters[0].get("format") != "particle" or
+            emitters[0].get("delay") != "2564" or emitters[0].get("scale") != "1.2"):
+        raise ValueError("Missing reviewed butterfly emitter: " + source)
+    return {**graph, "entities": [item for item in entities if item["guid"] != 52],
+            "connections": [edge for edge in links if edge["to"] != 52]}
+
+
 def corrected_graph_reference(root, graph_source, reference):
     target = GRAPH_REFERENCE_CORRECTIONS.get(graph_source, {}).get(reference, reference)
     if target == reference:
@@ -609,7 +657,10 @@ class Closure:
             if resolved!=source:deps.add(resolved)
             deps.update(p["source"] for p in atlas_pages(self.root,source))
         elif suffix in (".stg",".cfx",".particle",".timeline"):
-            document=load_structure(path);self.structures[source]=document
+            document=load_structure(path)
+            if suffix==".stg":
+                document=reviewed_stage(self.root,source,document)
+            self.structures[source]=document
             if suffix==".stg":
                 for entity in document["entities"]:
                     kind=entity.get("etty");name=entity.get("source")

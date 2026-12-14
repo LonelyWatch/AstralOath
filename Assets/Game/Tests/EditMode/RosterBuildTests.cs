@@ -49,6 +49,29 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase("c5016", 1, "c_yupine_a01_skill_01", "c_yupine_a01_skill_02")]
+        [TestCase("c1109", 3, "c_landy_skill_03", "c_landy_skill_02")]
+        public void ActionVariantsKeepThePassiveSlotGraphInTheHeroPack(string heroId, int activeSlot, string main, string variant)
+        {
+            var skills = JObject.Parse(File.ReadAllText("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json"))["skills"];
+            string Graph(int slot) => (string)skills.Single(row => (string)row["id"] == $"{heroId}.s{slot}")["presentationId"];
+            Assert.That(Graph(activeSlot), Is.EqualTo(main));
+            Assert.That(Graph(2), Is.EqualTo(variant));
+            var character = JObject.Parse(File.ReadAllText("Assets/Game/Modules/CharacterLab/Configs/Catalog.json"))["characters"]
+                .Single(row => (string)row["id"] == heroId);
+            var entries = JObject.Parse(File.ReadAllText("Assets/Game/Modules/CharacterPresentation/Configs/ImportManifest.json"))["entries"];
+            var pack = JObject.Parse(File.ReadAllText(Index))["heroes"].Single(row => (string)row["id"] == heroId);
+            var source = File.ReadAllText((string)pack["path"]);
+            foreach (string graph in new[] { main, variant })
+            {
+                string address = (string)character["skills"].Single(row => (string)row["id"] == graph)["graphAddress"];
+                string path = (string)entries.Single(entry => (string)entry["address"] == address)["path"];
+                string guid = AssetDatabase.AssetPathToGUID(path);
+                Assert.That(guid, Is.Not.Empty, path);
+                Assert.That(source, Does.Contain("fileID: 4900000, guid: " + guid), graph);
+            }
+        }
+
         [Test]
         public void GeneratedObjectNamesMatchPascalCaseFileStems()
         {

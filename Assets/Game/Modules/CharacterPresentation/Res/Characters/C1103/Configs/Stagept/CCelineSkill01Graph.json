@@ -1,0 +1,569 @@
+{
+  "id": "c_celine_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 11
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "guid": 1,
+        "etty": "ZOOM"
+      },
+      {
+        "ver": 2,
+        "power": 10,
+        "location": 11,
+        "style": 2,
+        "guid": 2,
+        "etty": "MOVE"
+      },
+      {
+        "curve": "0.4214559,0.9513889,0.48659,0.9340278",
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "from": "jump2",
+        "to": "landing2",
+        "guid": 4,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.2911877,0.9548611,1,1",
+        "guid": 5,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 6,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ver": 2,
+        "power": 10,
+        "location": 16,
+        "style": 2,
+        "x": -60.0,
+        "guid": 7,
+        "etty": "MOVE"
+      },
+      {
+        "ani": "skill1",
+        "guid": 8,
+        "etty": "ANI"
+      },
+      {
+        "guid": 9,
+        "etty": "IDLE"
+      },
+      {
+        "location": 16,
+        "x": -50.0,
+        "y": -30.0,
+        "curve": "0.2720307,0.96875,0.3831418,0.9652778",
+        "guid": 10,
+        "etty": "CAM"
+      },
+      {
+        "state": "start",
+        "id": "start",
+        "guid": 11,
+        "etty": "ENTRY"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "boom_cm_power_lf",
+        "guid": 12,
+        "etty": "SHAKE"
+      },
+      {
+        "source": "celine_skill1_target.cfx",
+        "y": 60.0,
+        "z": 50,
+        "scale": 1.0,
+        "location": 2,
+        "guid": 13,
+        "etty": "EFFECT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 20,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.2,
+        "rand_scale": 1.2,
+        "guid": 14,
+        "etty": "HIT"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.8,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 300,
+        "id": "dk",
+        "guid": 15,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "dk",
+        "guid": 16,
+        "etty": "STOP"
+      }
+    ],
+    "connections": [
+      {
+        "from": 4,
+        "to": 1,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 13,
+        "delay": 1400,
+        "when": 1,
+        "Desc": "1400",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/boom_cm_power_lf.scsp",
+      "address": "characterlab/source/camera/boom_cm_power_lf.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_b_idle_eff.atlas",
+      "address": "characterlab/source/effect/celine_b_idle_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_b_idle_eff.scsp",
+      "address": "characterlab/source/effect/celine_b_idle_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_b_idle_eff.sct",
+      "address": "characterlab/source/effect/celine_b_idle_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_b_idle_ready_eff.cfx",
+      "address": "characterlab/source/effect/celine_b_idle_ready_eff.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill1_self.atlas",
+      "address": "characterlab/source/effect/celine_skill1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill1_self.cfx",
+      "address": "characterlab/source/effect/celine_skill1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill1_self.scsp",
+      "address": "characterlab/source/effect/celine_skill1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill1_self.sct",
+      "address": "characterlab/source/effect/celine_skill1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill1_target.atlas",
+      "address": "characterlab/source/effect/celine_skill1_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill1_target.cfx",
+      "address": "characterlab/source/effect/celine_skill1_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill1_target.particle",
+      "address": "characterlab/source/effect/celine_skill1_target.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/celine_skill1_target.scsp",
+      "address": "characterlab/source/effect/celine_skill1_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill1_target.sct",
+      "address": "characterlab/source/effect/celine_skill1_target.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill2_1_self.cfx",
+      "address": "characterlab/source/effect/celine_skill2_1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill2_1_self_b.atlas",
+      "address": "characterlab/source/effect/celine_skill2_1_self_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill2_1_self_b.scsp",
+      "address": "characterlab/source/effect/celine_skill2_1_self_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill2_1_self_b.sct",
+      "address": "characterlab/source/effect/celine_skill2_1_self_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill2_1_self_f.atlas",
+      "address": "characterlab/source/effect/celine_skill2_1_self_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill2_1_self_f.scsp",
+      "address": "characterlab/source/effect/celine_skill2_1_self_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill2_1_self_f.sct",
+      "address": "characterlab/source/effect/celine_skill2_1_self_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill2_1_smoke.atlas",
+      "address": "characterlab/source/effect/celine_skill2_1_smoke.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill2_1_smoke.cfx",
+      "address": "characterlab/source/effect/celine_skill2_1_smoke.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill2_1_smoke.scsp",
+      "address": "characterlab/source/effect/celine_skill2_1_smoke.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill2_1_smoke.sct",
+      "address": "characterlab/source/effect/celine_skill2_1_smoke.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill2_2_self.atlas",
+      "address": "characterlab/source/effect/celine_skill2_2_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill2_2_self.cfx",
+      "address": "characterlab/source/effect/celine_skill2_2_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill2_2_self.scsp",
+      "address": "characterlab/source/effect/celine_skill2_2_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill2_2_self.sct",
+      "address": "characterlab/source/effect/celine_skill2_2_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_1.atlas",
+      "address": "characterlab/source/effect/celine_skill3_1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_1.scsp",
+      "address": "characterlab/source/effect/celine_skill3_1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_1.sct",
+      "address": "characterlab/source/effect/celine_skill3_1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_1_self.cfx",
+      "address": "characterlab/source/effect/celine_skill3_1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill3_2_self.atlas",
+      "address": "characterlab/source/effect/celine_skill3_2_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_2_self.cfx",
+      "address": "characterlab/source/effect/celine_skill3_2_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill3_2_self.scsp",
+      "address": "characterlab/source/effect/celine_skill3_2_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_2_self.sct",
+      "address": "characterlab/source/effect/celine_skill3_2_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_2_skar.atlas",
+      "address": "characterlab/source/effect/celine_skill3_2_skar.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_2_skar.scsp",
+      "address": "characterlab/source/effect/celine_skill3_2_skar.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_2_skar.sct",
+      "address": "characterlab/source/effect/celine_skill3_2_skar.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke1.cfx",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke2.cfx",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_b1.atlas",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_b1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_b1.scsp",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_b1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_b1.sct",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_b1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_b2.atlas",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_b2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_b2.scsp",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_b2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_b2.sct",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_b2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_f1.atlas",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_f1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_f1.scsp",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_f1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_f1.sct",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_f1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_f2.atlas",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_f2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_f2.scsp",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_f2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_2_smoke_f2.sct",
+      "address": "characterlab/source/effect/celine_skill3_2_smoke_f2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/celine_skill3_3_self.atlas",
+      "address": "characterlab/source/effect/celine_skill3_3_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/celine_skill3_3_self.cfx",
+      "address": "characterlab/source/effect/celine_skill3_3_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/celine_skill3_3_self.scsp",
+      "address": "characterlab/source/effect/celine_skill3_3_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/celine_skill3_3_self.sct",
+      "address": "characterlab/source/effect/celine_skill3_3_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/celine.timeline",
+      "address": "characterlab/source/model/celine.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

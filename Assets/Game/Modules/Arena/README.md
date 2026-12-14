@@ -1,6 +1,6 @@
 # Arena
 
-角色效果筛选使用战斗效果表。增加新效果时，先用 `Tools/Arena/ImportFilterList.py --refresh-keys --check` 检查原位映射，用 `EffectFilterKey` 汇总能触发相同效果的不同战斗操作。原生槽位存在时沿用其顺序和节点 ID，仅给缺少原生槽位的状态追加选项，再运行 `HeroUiAuthor.Generate` 及 `ArenaUiBuilder.SyncRosterEffects`。后者同步已有选项的可选性和扩展项。主页与竞技场共用一份筛选预制，须同时检查两边的英雄索引。
+角色效果筛选使用战斗效果表。增加新效果时，先用 `Tools/Arena/ImportFilterList.py --refresh-keys --check` 检查原位映射，用 `EffectFilterKey` 汇总能触发相同效果的不同战斗操作。回避、无视伤害分配分别对应 `common_17`、`common_21`。原生槽位存在时沿用其顺序和节点 ID，仅给缺少原生槽位的状态追加选项，再运行 `HeroUiAuthor.Generate` 及 `ArenaUiBuilder.SyncRosterEffects`。后者同步已有选项的可选性和扩展项。主页与竞技场共用一份筛选预制，须同时检查两边的英雄索引。
 
 ## 共用备战编队
 

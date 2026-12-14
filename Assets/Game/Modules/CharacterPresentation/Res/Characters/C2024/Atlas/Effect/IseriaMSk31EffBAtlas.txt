@@ -1,0 +1,27 @@
+
+iseria_m_sk3_1eff_b.sct
+size: 575,187
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+first_swing
+  rotate: false
+  xy: 2, 2
+  size: 199, 183
+  orig: 199, 183
+  offset: 0, 0
+  index: -1
+first_swing_g
+  rotate: false
+  xy: 203, 2
+  size: 199, 183
+  orig: 199, 183
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 404, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/upine_a01_sk3_2_slash.scsp/json",
+  "atlasAddress": "characterlab/source/effect/upine_a01_sk3_2_slash.atlas",
+  "pages": [
+    {
+      "name": "upine_a01_sk3_2_slash.sct",
+      "address": "characterlab/source/effect/upine_a01_sk3_2_slash.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

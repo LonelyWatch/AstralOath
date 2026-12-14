@@ -1,0 +1,62 @@
+
+violetto_m_03-1_blur.sct
+size: 126,646
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ch/3-1
+  rotate: true
+  xy: 2, 2
+  size: 184, 104
+  orig: 184, 104
+  offset: 0, 0
+  index: -1
+ch/3-1w
+  rotate: true
+  xy: 2, 188
+  size: 184, 104
+  orig: 184, 104
+  offset: 0, 0
+  index: -1
+obake/bio_m_obake_01
+  rotate: true
+  xy: 77, 374
+  size: 166, 47
+  orig: 166, 47
+  offset: 0, 0
+  index: -1
+obake/bio_m_obake_02
+  rotate: false
+  xy: 2, 550
+  size: 94, 42
+  orig: 94, 42
+  offset: 0, 0
+  index: -1
+obake/bio_m_obake_03
+  rotate: false
+  xy: 2, 374
+  size: 73, 174
+  orig: 73, 174
+  offset: 0, 0
+  index: -1
+obake/bio_m_obake_04
+  rotate: true
+  xy: 2, 594
+  size: 29, 117
+  orig: 29, 117
+  offset: 0, 0
+  index: -1
+obake/bio_m_obake_05
+  rotate: true
+  xy: 2, 625
+  size: 19, 73
+  orig: 19, 73
+  offset: 0, 0
+  index: -1
+obake/bio_m_obake_06
+  rotate: false
+  xy: 98, 542
+  size: 12, 19
+  orig: 12, 19
+  offset: 0, 0
+  index: -1

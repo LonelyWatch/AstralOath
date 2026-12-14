@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "celine_skill3_2_smoke_f2",
+      "z": "15",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "celine_skill3_2_smoke_b2",
+      "z": "15",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

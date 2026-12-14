@@ -7,7 +7,8 @@ namespace AstralOath.Shared.Battle
     public sealed partial class BattleSkillResolver
     {
         internal static bool IsResetOnDefeat(BattleStatusKind kind) => IsGuardStateResetOnDefeat(kind) ||
-            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum || kind == BattleStatusKind.WarGod;
+            kind == BattleStatusKind.AttackMomentum || kind == BattleStatusKind.SpeedMomentum ||
+            kind == BattleStatusKind.SkillDamageMomentum || kind == BattleStatusKind.WarGod;
 
         private sealed partial class Execution
         {

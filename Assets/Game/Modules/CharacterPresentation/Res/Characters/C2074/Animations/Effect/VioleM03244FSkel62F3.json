@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/violetto_m_03-2_44f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/violetto_m_03-2_44f.atlas",
+  "pages": [
+    {
+      "name": "violetto_m_03-2_44f.sct",
+      "address": "characterlab/source/effect/violetto_m_03-2_44f.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

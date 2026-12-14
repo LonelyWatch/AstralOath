@@ -1,0 +1,149 @@
+{
+  "timeline": {
+    "default": {
+      "skill1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          },
+          {
+            "time": 1400,
+            "func": "effect",
+            "param": {
+              "source": "celine_skill1_self",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "celine_skill2_1_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          },
+          {
+            "time": 633,
+            "func": "effect",
+            "param": {
+              "source": "celine_skill2_1_smoke",
+              "location": 5,
+              "x": 200,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 1166,
+            "func": "effect",
+            "param": {
+              "source": "celine_skill2_2_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3_3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "celine_skill3_3_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill3_1": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "celine_skill3_1_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "func": "remove",
+            "param": {
+              "targetId": "b_idle"
+            }
+          }
+        ]
+      },
+      "skill3_2": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "celine_skill3_2_self",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 100,
+            "func": "effect",
+            "param": {
+              "source": "celine_skill3_2_smoke1",
+              "location": 1,
+              "scale": 1.0
+            }
+          },
+          {
+            "time": 366,
+            "func": "effect",
+            "param": {
+              "source": "celine_skill3_2_smoke2",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "b_idle_ready": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "id": "b_idle",
+              "source": "celine_b_idle_ready_eff",
+              "location": 1,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "b_idle": {
+        "duration": 0,
+        "frames": [
+          {
+            "param": {}
+          }
+        ]
+      }
+    }
+  }
+}

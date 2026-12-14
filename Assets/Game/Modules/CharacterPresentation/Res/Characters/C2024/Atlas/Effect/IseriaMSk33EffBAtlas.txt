@@ -1,0 +1,125 @@
+
+iseria_m_sk3_3eff_b.sct
+size: 1361,452
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ballpati_blue
+  rotate: false
+  xy: 829, 333
+  size: 78, 78
+  orig: 78, 78
+  offset: 0, 0
+  index: -1
+cloud_ism_1_1
+  rotate: false
+  xy: 2, 292
+  size: 328, 130
+  orig: 328, 130
+  offset: 0, 0
+  index: -1
+cloud_ism_1_2
+  rotate: false
+  xy: 522, 292
+  size: 197, 80
+  orig: 197, 80
+  offset: 0, 0
+  index: -1
+cloud_ism_1_3
+  rotate: false
+  xy: 332, 402
+  size: 188, 48
+  orig: 188, 48
+  offset: 0, 0
+  index: -1
+engball_1
+  rotate: false
+  xy: 721, 333
+  size: 106, 106
+  orig: 106, 106
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1117, 253
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+iseria_m_bg_1
+  rotate: false
+  xy: 2, 2
+  size: 737, 288
+  orig: 737, 288
+  offset: 0, 0
+  index: -1
+iseria_m_bg_5
+  rotate: false
+  xy: 741, 2
+  size: 618, 249
+  orig: 618, 249
+  offset: 0, 0
+  index: -1
+rock_dt_1
+  rotate: false
+  xy: 909, 345
+  size: 91, 54
+  orig: 91, 54
+  offset: 0, 0
+  index: -1
+rock_dts_1
+  rotate: true
+  xy: 332, 292
+  size: 108, 188
+  orig: 108, 188
+  offset: 0, 0
+  index: -1
+rock_s_1
+  rotate: false
+  xy: 1091, 345
+  size: 24, 17
+  orig: 24, 17
+  offset: 0, 0
+  index: -1
+thorn_1_1
+  rotate: true
+  xy: 1002, 345
+  size: 53, 87
+  orig: 53, 87
+  offset: 0, 0
+  index: -1
+thorn_1_2
+  rotate: true
+  xy: 1288, 253
+  size: 113, 38
+  orig: 113, 38
+  offset: 0, 0
+  index: -1
+thorn_1_3
+  rotate: true
+  xy: 522, 374
+  size: 53, 168
+  orig: 53, 168
+  offset: 0, 0
+  index: -1
+thorn_1_4
+  rotate: true
+  xy: 741, 253
+  size: 78, 187
+  orig: 78, 187
+  offset: 0, 0
+  index: -1
+thorn_1_5
+  rotate: true
+  xy: 930, 253
+  size: 90, 185
+  orig: 90, 185
+  offset: 0, 0
+  index: -1
+whitebox_1
+  rotate: false
+  xy: 2, 424
+  size: 7, 7
+  orig: 7, 7
+  offset: 0, 0
+  index: -1

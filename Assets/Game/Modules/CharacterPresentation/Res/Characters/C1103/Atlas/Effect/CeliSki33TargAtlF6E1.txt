@@ -1,0 +1,132 @@
+
+celine_skill3_3_target.sct
+size: 245,771
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beam
+  rotate: true
+  xy: 202, 136
+  size: 80, 22
+  orig: 80, 22
+  offset: 0, 0
+  index: -1
+c_wind_8
+  rotate: true
+  xy: 202, 2
+  size: 132, 24
+  orig: 132, 24
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 400
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_star1
+  rotate: true
+  xy: 114, 622
+  size: 107, 118
+  orig: 107, 118
+  offset: 0, 0
+  index: -1
+moon1
+  rotate: true
+  xy: 2, 2
+  size: 197, 198
+  orig: 197, 198
+  offset: 0, 0
+  index: -1
+moon2
+  rotate: true
+  xy: 2, 201
+  size: 197, 198
+  orig: 197, 198
+  offset: 0, 0
+  index: -1
+moon3
+  rotate: false
+  xy: 2, 571
+  size: 110, 198
+  orig: 110, 198
+  offset: 0, 0
+  index: -1
+moone_g
+  rotate: false
+  xy: 173, 521
+  size: 63, 99
+  orig: 63, 99
+  offset: 0, 0
+  index: -1
+obake_blue1_5_1
+  rotate: true
+  xy: 226, 138
+  size: 65, 17
+  orig: 65, 17
+  offset: 0, 0
+  index: -1
+skar1
+  rotate: true
+  xy: 114, 731
+  size: 35, 70
+  orig: 35, 70
+  offset: 0, 0
+  index: -1
+skar2
+  rotate: false
+  xy: 202, 252
+  size: 30, 98
+  orig: 30, 98
+  offset: 0, 0
+  index: -1
+skar3
+  rotate: false
+  xy: 202, 452
+  size: 38, 67
+  orig: 38, 67
+  offset: 0, 0
+  index: -1
+skar4
+  rotate: false
+  xy: 226, 205
+  size: 17, 40
+  orig: 17, 40
+  offset: 0, 0
+  index: -1
+skar5
+  rotate: false
+  xy: 202, 218
+  size: 22, 32
+  orig: 22, 32
+  offset: 0, 0
+  index: -1
+skar6
+  rotate: false
+  xy: 173, 400
+  size: 27, 95
+  orig: 27, 95
+  offset: 0, 0
+  index: -1
+skar7
+  rotate: false
+  xy: 202, 352
+  size: 30, 98
+  orig: 30, 98
+  offset: 0, 0
+  index: -1
+skar8
+  rotate: false
+  xy: 228, 2
+  size: 15, 66
+  orig: 15, 66
+  offset: 0, 0
+  index: -1
+skar9
+  rotate: false
+  xy: 228, 70
+  size: 10, 66
+  orig: 10, 66
+  offset: 0, 0
+  index: -1

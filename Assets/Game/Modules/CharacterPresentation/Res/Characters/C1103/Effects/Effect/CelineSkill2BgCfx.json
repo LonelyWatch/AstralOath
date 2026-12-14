@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "celine_skill2_bg",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

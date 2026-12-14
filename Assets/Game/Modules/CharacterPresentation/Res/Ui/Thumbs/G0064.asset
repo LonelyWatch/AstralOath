@@ -25,3 +25,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e20da04ed06a563fa7e30382153f0695, type: 3}
   - id: c2065
     sprite: {fileID: 21300000, guid: 19f2453543ee50dcacb792a76a8bd5e9, type: 3}
+  - id: c2070
+    sprite: {fileID: 21300000, guid: ac4f592d29a4560eb0adc6ccc948ca96, type: 3}
+  - id: c2074
+    sprite: {fileID: 21300000, guid: f8b799fd927554019703248e423f584e, type: 3}

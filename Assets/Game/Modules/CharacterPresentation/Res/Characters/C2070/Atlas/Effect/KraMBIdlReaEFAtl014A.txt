@@ -1,0 +1,34 @@
+
+krau_m_b_idle_ready_eff_f.sct
+size: 221,230
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_e_1
+  rotate: false
+  xy: 115, 173
+  size: 101, 55
+  orig: 101, 55
+  offset: 0, 0
+  index: -1
+light_e_2
+  rotate: true
+  xy: 173, 2
+  size: 109, 46
+  orig: 109, 46
+  offset: 0, 0
+  index: -1
+light_e_3
+  rotate: false
+  xy: 2, 173
+  size: 111, 55
+  orig: 111, 55
+  offset: 0, 0
+  index: -1

@@ -26,8 +26,15 @@ namespace AstralOath.Client.BattleScene
         public string SkillDescription(BattleCatalogData.SkillRow skill) =>
             SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note");
 
-        public string SkillDescriptionAtAwakening(BattleCatalogData.SkillRow skill, int? awakenings) =>
-            ShowKarinBase(skill, awakenings) ? Label("battle.skill.c1011.s2.unawakened.description") : SkillDescription(skill);
+        public string SkillDescriptionAtAwakening(BattleCatalogData.SkillRow skill, int? awakenings)
+        {
+            if ((awakenings ?? 0) < 3)
+            {
+                string original = Label("battle.skill." + skill.id + ".unawakened.description");
+                if (!string.IsNullOrEmpty(original)) return original;
+            }
+            return SkillDescription(skill);
+        }
 
         internal int? PreviewAwakenings(string heroId) =>
             previewHeroes?.FirstOrDefault(hero => hero.id == heroId)?.awakenings;
@@ -70,10 +77,20 @@ namespace AstralOath.Client.BattleScene
             BattleCatalogData.SkillRow skill, int? awakenings)
         {
             var shown = new HashSet<BattleStatusKind>();
+            bool awakened = (awakenings ?? 0) >= 3;
             bool shownDual = false;
             bool grantsExtraTurn = skill.soulBurnCost > 0 && skill.soulBurnKind == "extra_turn";
             foreach (var effect in effects[skill.id])
             {
+                if ((!awakened && effect.condition == "caster_skill_awakened") ||
+                    (awakened && (effect.condition is "caster_skill_not_awakened" or "caster_skill_unawakened"))) continue;
+                if (effect.operation is "team_barrier_on_area" or "caster_health_barrier" or
+                    "caster_attack_barrier" or "target_health_barrier")
+                {
+                    const BattleStatusKind barrier = BattleStatusKind.Barrier;
+                    if (shown.Add(barrier)) yield return (StatusName(barrier), StatusDescription(barrier), barrier);
+                    continue;
+                }
                 if ((effect.operation is "grant_extra_turn" or "debuff_extra_turn") &&
                     !(ShowKarinBase(skill, awakenings) && effect.condition == "attack_critical_after_skill_awakening"))
                     grantsExtraTurn = true;
@@ -82,7 +99,8 @@ namespace AstralOath.Client.BattleScene
                     shownDual = true;
                     yield return (Label("battle.inspect.dual_attack.name"), Label("battle.inspect.dual_attack.description"), null);
                 }
-                if ((effect.operation == "apply_status" || effect.operation == "attacked_status_proc" ||
+                if ((effect.operation == "apply_status" || effect.operation == "initial_status" ||
+                    effect.operation == "apply_status_fixed_chance" || effect.operation == "attacked_status_proc" ||
                     effect.operation == "defense_every_hits" || effect.operation == "revive_all_on_kill") &&
                     Enum.TryParse(effect.status, out BattleStatusKind kind) &&
                     BattleStatusArt.IsDisplayed(kind) && shown.Add(kind))

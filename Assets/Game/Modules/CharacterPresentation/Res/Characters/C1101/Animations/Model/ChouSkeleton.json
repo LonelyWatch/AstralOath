@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/chou.scsp/json",
+  "atlasAddress": "characterlab/source/model/chou.atlas",
+  "pages": [
+    {
+      "name": "chou.sct",
+      "address": "characterlab/source/model/chou.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

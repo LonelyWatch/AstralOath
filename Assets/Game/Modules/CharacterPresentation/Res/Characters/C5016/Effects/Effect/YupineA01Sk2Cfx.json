@@ -1,0 +1,113 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "upine_a01_sk2_mon",
+      "ani": "skill2_mon",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "upine_a01_sk2_self_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "upine_a01_sk2_self_f",
+      "format": "spine",
+      "globalZ": 1.8
+    },
+    {
+      "source": "upine_a01_sk2_skeff_b",
+      "format": "spine",
+      "globalZ": 1.9
+    },
+    {
+      "source": "upine_a01_sk2_skeff_f",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "upine_a01_sk2eff_dust1",
+      "ani": "animation2",
+      "z": "150",
+      "format": "spine"
+    },
+    {
+      "source": "upine_a01_sk2eff_dust2",
+      "ani": "animation2",
+      "z": "200",
+      "format": "spine"
+    },
+    {
+      "source": "yupine_a01_skill_02_pati2",
+      "x": "500",
+      "y": "260",
+      "scale": "1.1",
+      "delay": "3100",
+      "format": "particle",
+      "globalZ": 5.0,
+      "lifeTime": "800"
+    },
+    {
+      "source": "yupine_a01_skill_02_pati1",
+      "x": "420",
+      "y": "260",
+      "scale": "0.5,0.7",
+      "rotate": "30",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 6.0
+    },
+    {
+      "source": "yupine_a01_skill_02_pati1",
+      "x": "720",
+      "y": "260",
+      "scale": "0.65,0.95",
+      "rotate": "30",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 6.0
+    },
+    {
+      "source": "yupine_a01_skill_02_pati1",
+      "x": "1020",
+      "y": "260",
+      "scale": "0.85,1.15",
+      "rotate": "30",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 6.0
+    },
+    {
+      "source": "yupine_a01_skill_02_pati1",
+      "x": "1320",
+      "y": "260",
+      "scale": "1,1.25",
+      "rotate": "30",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 6.0
+    },
+    {
+      "source": "yupine_a01_skill_02_pati1",
+      "x": "1620",
+      "y": "260",
+      "scale": "1.2,1.45",
+      "rotate": "30",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 6.0
+    },
+    {
+      "source": "yupine_a01_skill_02_pati1",
+      "x": "1920",
+      "y": "260",
+      "scale": "1.4,1.65",
+      "rotate": "30",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 6.0
+    }
+  ]
+}

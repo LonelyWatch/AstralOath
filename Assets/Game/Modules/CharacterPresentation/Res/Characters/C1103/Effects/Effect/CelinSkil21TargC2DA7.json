@@ -1,0 +1,36 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "celine_skill2_1_target_f",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "celine_skill2_1_target_b",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "celine_skill2_target1",
+      "x": "100",
+      "z": "-30",
+      "format": "particle"
+    },
+    {
+      "source": "celine_skill2_target2",
+      "x": "300",
+      "z": "10",
+      "format": "particle"
+    },
+    {
+      "source": "celine_skill2_target3",
+      "x": "-500",
+      "y": "250",
+      "z": "-20",
+      "rotate": "10",
+      "delay": "99",
+      "format": "particle"
+    }
+  ]
+}

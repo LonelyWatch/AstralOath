@@ -1,0 +1,62 @@
+
+violetto_m_03-3_rune_back.sct
+size: 483,856
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_1
+  rotate: false
+  xy: 2, 2
+  size: 479, 211
+  orig: 479, 211
+  offset: 0, 0
+  index: -1
+bg_2
+  rotate: false
+  xy: 2, 215
+  size: 479, 211
+  orig: 479, 211
+  offset: 0, 0
+  index: -1
+bg_mini
+  rotate: true
+  xy: 2, 830
+  size: 24, 12
+  orig: 24, 12
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 309, 428
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rune1
+  rotate: true
+  xy: 316, 599
+  size: 187, 138
+  orig: 187, 138
+  offset: 0, 0
+  index: -1
+rune2
+  rotate: true
+  xy: 193, 428
+  size: 258, 114
+  orig: 258, 114
+  offset: 0, 0
+  index: -1
+rune3
+  rotate: true
+  xy: 2, 428
+  size: 263, 189
+  orig: 263, 189
+  offset: 0, 0
+  index: -1
+rune4
+  rotate: false
+  xy: 2, 693
+  size: 312, 135
+  orig: 312, 135
+  offset: 0, 0
+  index: -1

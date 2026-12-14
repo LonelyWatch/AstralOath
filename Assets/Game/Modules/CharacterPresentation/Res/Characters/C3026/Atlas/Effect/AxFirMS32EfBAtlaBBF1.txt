@@ -1,0 +1,104 @@
+
+axe_fire_m_sk3_2eff_b.sct
+size: 231,654
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 362
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+groundbox_1
+  rotate: false
+  xy: 2, 2
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+groundrock_10
+  rotate: false
+  xy: 202, 112
+  size: 22, 116
+  orig: 22, 116
+  offset: 0, 0
+  index: -1
+groundrock_2
+  rotate: true
+  xy: 202, 2
+  size: 108, 27
+  orig: 108, 27
+  offset: 0, 0
+  index: -1
+groundrock_3
+  rotate: true
+  xy: 211, 230
+  size: 126, 17
+  orig: 126, 17
+  offset: 0, 0
+  index: -1
+groundrock_4
+  rotate: true
+  xy: 186, 230
+  size: 99, 23
+  orig: 99, 23
+  offset: 0, 0
+  index: -1
+groundrock_6
+  rotate: false
+  xy: 173, 376
+  size: 51, 102
+  orig: 51, 102
+  offset: 0, 0
+  index: -1
+groundrock_7
+  rotate: true
+  xy: 124, 589
+  size: 58, 69
+  orig: 58, 69
+  offset: 0, 0
+  index: -1
+groundrock_8
+  rotate: true
+  xy: 186, 331
+  size: 43, 23
+  orig: 43, 23
+  offset: 0, 0
+  index: -1
+groundrock_9
+  rotate: true
+  xy: 160, 544
+  size: 30, 48
+  orig: 30, 48
+  offset: 0, 0
+  index: -1
+light_pt_axam_1_1
+  rotate: true
+  xy: 173, 480
+  size: 62, 55
+  orig: 62, 55
+  offset: 0, 0
+  index: -1
+rock_axam_1_3
+  rotate: true
+  xy: 124, 533
+  size: 54, 34
+  orig: 54, 34
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 202
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 533
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

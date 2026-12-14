@@ -1,0 +1,27 @@
+
+krau_m_campingeff.sct
+size: 173,209
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+laser_1
+  rotate: true
+  xy: 2, 173
+  size: 34, 114
+  orig: 34, 114
+  offset: 0, 0
+  index: -1
+laser_2
+  rotate: true
+  xy: 118, 173
+  size: 34, 38
+  orig: 34, 38
+  offset: 0, 0
+  index: -1

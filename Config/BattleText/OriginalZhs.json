@@ -12326,6 +12326,626 @@
       "textId": "stic_suck_skeffnm",
       "text": "吸血",
       "displaySha256": "0c8abadacd7fb6716251de01c874a5ffdbcc1f5881f3732c2fe4b6d6db171b1d"
+    },
+    "battle.skill.c1101.s1.burn.description": {
+      "sourceId": "sk_c1101_1s",
+      "textId": "sk_c1101_1s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c1101.s1.description": {
+      "sourceId": "sk_c1101_1",
+      "textId": "sk_c1101_1_de",
+      "text": "用长矛攻击敌人后，使自身速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。暴击时，专注力获得量提升为2倍。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c1101_1.sk_eff_value1",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "18c04c6675916e0cdbbe927dc28b4d3035e64be51ab9d319e388c0528e9ce712"
+    },
+    "battle.skill.c1101.s1.name": {
+      "sourceId": "sk_c1101_1",
+      "textId": "sk_c1101_1_sknm",
+      "text": "向下重击",
+      "sourceIcon": "sk_c1101_1",
+      "displaySha256": "8755e33bec6566477e5ad0997cfd4ee4fe4cb013f9f5472a933d28b006074973"
+    },
+    "battle.skill.c1101.s2.description": {
+      "sourceId": "sk_c1101_2",
+      "textId": "sk_c1101_2_de",
+      "text": "疯狂挥舞长矛攻击敌人，将部分伤害量作为生命值恢复。对目标造成70%的防御力<#FFFFFF>穿透</>。专注力为5点时，消耗所有专注力，使伤害量提升，并使咻哩哩哩！的冷却时间重置。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "364b0c19d4e4570b833dd368506601f8b42399bbc9629209246da7ffd4467fc8"
+    },
+    "battle.skill.c1101.s2.name": {
+      "sourceId": "sk_c1101_2",
+      "textId": "sk_c1101_2_sknm",
+      "text": "咻哩哩哩！",
+      "sourceIcon": "sk_c1101_2",
+      "displaySha256": "6fefd34c3b3334fc3ce15d1169e28f3bbda289056610e16cb776c006e08f1d01"
+    },
+    "battle.skill.c1101.s3.description": {
+      "sourceId": "sk_c1101_3u",
+      "textId": "sk_c1101_3u_de",
+      "text": "冻结全体敌人后，召唤奶油进行攻击。使全体我军人员在2回合内获得<#FFFFFF>暴击抗性提升</>、使自身在2回合内获得<#FFFFFF>免疫</>效果。根据自身最大生命值等比提升伤害量。若此技能处于冷却状态，则除自身外的我军人员受到攻击后，有20%的几率发动反击。",
+      "displaySha256": "c945462e9e5542d60e0514846e5dcee22d0c05535f282e1502b6c25a65ebc7fa"
+    },
+    "battle.skill.c1101.s3.name": {
+      "sourceId": "sk_c1101_3u",
+      "textId": "sk_c1101_3u_sknm",
+      "text": "帮帮我奶油！",
+      "sourceIcon": "sk_c1101_3",
+      "displaySha256": "973ff5b94306b420f11c342d07748b1923c3209ce3d5a16c7ad45ca344b9d43b"
+    },
+    "battle.skill.c1101.s3.unawakened.description": {
+      "sourceId": "sk_c1101_3",
+      "textId": "sk_c1101_3_de",
+      "text": "冻结全体敌人后，召唤奶油进行攻击。使全体我军人员在2回合内获得<#FFFFFF>暴击抗性提升</>效果。根据自身最大生命值等比提升伤害量。若此技能处于冷却状态，则除自身外的我军人员受到攻击后，有20%的几率发动反击。",
+      "displaySha256": "8613c7367a8789e8dda9398bf1190840d1e098bb22661f756fc8dbffda1add49"
+    },
+    "battle.skill.c1103.s1.description": {
+      "sourceId": "sk_c1103_1",
+      "textId": "sk_c1103_1_de",
+      "text": "用剑鞘攻击敌人，并使自身在1回合内获得<#FFFFFF>隐身</>效果。",
+      "displaySha256": "d104bf6e07e9cafed701671049d931f3345c1180b83576b32c5da9caa590d93b"
+    },
+    "battle.skill.c1103.s1.name": {
+      "sourceId": "sk_c1103_1",
+      "textId": "sk_c1103_1_sknm",
+      "text": "上挥击",
+      "sourceIcon": "sk_c1103_1",
+      "displaySha256": "af5a72a82fbd6dde74ca8e386b58714822aa7dd33706c1890395703e3cae98ae"
+    },
+    "battle.skill.c1103.s2.description": {
+      "sourceId": "sk_c1103_2",
+      "textId": "sk_c1103_2_de",
+      "text": "首次战斗开始时，在2回合内获得<#FFFFFF>隐身</>效果。\\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对随机敌人使用闪光。\\n闪光（<#4DA7FF>获得灵魂10点</>）：用无法捕捉的速度刺击敌人，使自身速攻值提升30%。不受不利属性的影响。",
+      "displaySha256": "1708217b0f6484ba5e0c1e6142fbf1551b59e7718ac9492d067bbe81e7814810"
+    },
+    "battle.skill.c1103.s2.name": {
+      "sourceId": "sk_c1103_2",
+      "textId": "sk_c1103_2_sknm",
+      "text": "直觉",
+      "sourceIcon": "sk_c1103_2",
+      "displaySha256": "c24c4bcf8a6c3c800ff54b988b4910e6ede5d9b90b4c50190dc3fe593649a2d9"
+    },
+    "battle.skill.c1103.s3.burn.description": {
+      "sourceId": "sk_c1103_3us",
+      "textId": "sk_c1103_3us_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c1103.s3.description": {
+      "sourceId": "sk_c1103_3u",
+      "textId": "sk_c1103_3u_de",
+      "text": "连续攻击敌人，将部分伤害量作为生命值恢复。使自身在2回合内获得<#FFFFFF>回避提升</>效果、根据攻击力获得等比强度的<#FFFFFF>防护罩</>。若目标非精英、首领怪物，则无视<#FFFFFF>伤害分配</>效果。",
+      "displaySha256": "593936e65de941774d8e5898b8a1fda9217ec1366192ffd5dc393157988b61b8"
+    },
+    "battle.skill.c1103.s3.name": {
+      "sourceId": "sk_c1103_3u",
+      "textId": "sk_c1103_3u_sknm",
+      "text": "雷光",
+      "sourceIcon": "sk_c1103_3",
+      "displaySha256": "4379721f1b6d495651e111e0c9f88938a53c618a04368bca54636880a0e573c2"
+    },
+    "battle.skill.c1103.s3.unawakened.description": {
+      "sourceId": "sk_c1103_3",
+      "textId": "sk_c1103_3_de",
+      "text": "连续攻击敌人，使自身在2回合内获得<#FFFFFF>回避提升</>效果、根据攻击力获得等比强度的<#FFFFFF>防护罩</>。若目标非精英、首领怪物，则无视<#FFFFFF>伤害分配</>效果。",
+      "displaySha256": "0eb39b5f5b5b54713b8d5075daf438b36090658c8663fb4d017979000ab28fdb"
+    },
+    "battle.skill.c1103.s4.description": {
+      "sourceId": "sk_c1103_2",
+      "textId": "sk_c1103_2_de",
+      "text": "首次战斗开始时，在2回合内获得<#FFFFFF>隐身</>效果。\\n敌人使用非攻击类技能后，解除自身的所有弱化效果，对随机敌人使用闪光。\\n闪光（<#4DA7FF>获得灵魂10点</>）：用无法捕捉的速度刺击敌人，使自身速攻值提升30%。不受不利属性的影响。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "1708217b0f6484ba5e0c1e6142fbf1551b59e7718ac9492d067bbe81e7814810"
+    },
+    "battle.skill.c1103.s4.name": {
+      "sourceId": "sk_c1103_4",
+      "textId": "sk_c1103_4_sknm",
+      "text": "闪光",
+      "sourceIcon": "sk_c1103_2",
+      "displaySha256": "c687c64eecc48c5d658368b13f23a7db30f36d3bdab58bf053a9111d45727ae7"
+    },
+    "battle.skill.c1107.s1.burn.description": {
+      "sourceId": "sk_c1107_1s",
+      "textId": "sk_c1107_1s_de",
+      "text": "解除全体我军人员的1个弱化效果。",
+      "displaySha256": "30d2c6ebaba322b29b1be647cb50fbc8fe9045f4831c9b45eead7fba2d1da0e6"
+    },
+    "battle.skill.c1107.s1.description": {
+      "sourceId": "sk_c1107_1",
+      "textId": "sk_c1107_1_de",
+      "text": "发射爱心攻击敌人后，解除我军人员的1个弱化效果。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "d6265ca3bcb2dd956fdd7b5fe665586616b839d232882175693e4bc6ea9c5226"
+    },
+    "battle.skill.c1107.s1.name": {
+      "sourceId": "sk_c1107_1",
+      "textId": "sk_c1107_1_sknm",
+      "text": "爱酱，哔～哩～",
+      "sourceIcon": "sk_c1107_1",
+      "displaySha256": "c9fe1998316ccabf8aae7a5e2f3b80a56c2bf7c757168f6d12547fc2a5261d33"
+    },
+    "battle.skill.c1107.s2.description": {
+      "sourceId": "sk_c1107_2",
+      "textId": "sk_c1107_2_de",
+      "text": "回合结束时，根据自身最大生命值使生命值比例最低的我军人员等比恢复生命值。",
+      "displaySha256": "861605211551ffc4bb3feb2b7931765e193fce65cc9bd2a1f70e2ad79873c744"
+    },
+    "battle.skill.c1107.s2.name": {
+      "sourceId": "sk_c1107_2",
+      "textId": "sk_c1107_2_sknm",
+      "text": "回避危机～♪",
+      "sourceIcon": "sk_c1107_2",
+      "displaySha256": "2dabc29f0c637f6de2c381b04575ef83f723a17ff6ef6f094d6651087eb45be4"
+    },
+    "battle.skill.c1107.s3.description": {
+      "sourceId": "sk_c1107_3u",
+      "textId": "sk_c1107_3u_de",
+      "text": "在绊爱的应援下，使全体我军人员在3回合内获得<#FFFFFF>攻击力提升</>效果、根据自身最大生命值使其获得等比强度的<#FFFFFF>防护罩</>后，使自身在2回合内获得<#FFFFFF>速度提升</>效果。",
+      "displaySha256": "b2a279e7176f83e717bf61c81885dc655094841f1d725a482eff28727aedec96"
+    },
+    "battle.skill.c1107.s3.name": {
+      "sourceId": "sk_c1107_3u",
+      "textId": "sk_c1107_3u_sknm",
+      "text": "聪明的人工智能证明",
+      "sourceIcon": "sk_c1107_3",
+      "displaySha256": "f1ee084bb1ed9bd17ac55d892c871476ce61494187430ea2694f31f431eefd67"
+    },
+    "battle.skill.c1107.s3.unawakened.description": {
+      "sourceId": "sk_c1107_3",
+      "textId": "sk_c1107_3_de",
+      "text": "在绊爱的应援下，根据自身最大生命值使全体我军人员在3回合内获得等比强度的<#FFFFFF>防护罩</>后，使自身在2回合内获得<#FFFFFF>速度提升</>效果。",
+      "displaySha256": "8f67ab128f1b65ff22b2e8748b2ca4fedc97c62781b09825657b970463232e43"
+    },
+    "battle.skill.c1109.s1.description": {
+      "sourceId": "sk_c1109_1",
+      "textId": "sk_c1109_1_de",
+      "text": "射击敌人，并使自身速攻值提升<#FF9900>{per(sk_eff_value1)}%</>。若目标处于强化效果状态，则速攻值提升量和斗志获得量提升为2倍。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c1109_1.sk_eff_value1",
+          "value": "0.1"
+        }
+      },
+      "displaySha256": "3d88ecc8ccb5e97cd0b1fbab85ce6a3205a907e379180bf109f9bad83c4c4a7d"
+    },
+    "battle.skill.c1109.s1.name": {
+      "sourceId": "sk_c1109_1",
+      "textId": "sk_c1109_1_sknm",
+      "text": "击发",
+      "sourceIcon": "sk_c1109_1",
+      "displaySha256": "e204f8a6b284b7a351f1ca80ed2ff8e8f85c7dd15f64e646f845be184a189aa3"
+    },
+    "battle.skill.c1109.s2.description": {
+      "sourceId": "sk_c1109_2",
+      "textId": "sk_c1109_2_de",
+      "text": "首次战斗开始时，获得50点斗志，并在1回合内获得<#FFFFFF>隐身</>效果。\\n回合开始时，获得相当于全体敌人强化效果数x10的斗志，若斗志达到上限，则技能冷却时间重置。\\n攻击后，自身攻击力提升<#FF9900>{per_s(ps_refer)}%</>。该效果最多可叠加3次。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c1109_2.cs_refer",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "c6f8b16ef18c00b4c286fe411936736970ba85e20865057711b97c309738dde0"
+    },
+    "battle.skill.c1109.s2.name": {
+      "sourceId": "sk_c1109_2",
+      "textId": "sk_c1109_2_sknm",
+      "text": "警察厅长参战",
+      "sourceIcon": "sk_c1109_2",
+      "displaySha256": "9bbd63f3025badbbc5088d6eb65282ca5d7622afb389ff0487b85358acd26499"
+    },
+    "battle.skill.c1109.s3.burn.description": {
+      "sourceId": "sk_c1109_3us",
+      "textId": "sk_c1109_3us_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c1109.s3.description": {
+      "sourceId": "sk_c1109_3u",
+      "textId": "sk_c1109_3u_de",
+      "text": "炮击全体敌人，使全体我军人员速攻值提升25%后，根据攻击力使自身在2回合内获得等比强度的<#FFFFFF>防护罩</>。若斗志达到上限，则消耗全部斗志，对目标造成50%的防御力<#FFFFFF>穿透</>。此攻击不会触发反击。",
+      "displaySha256": "277c9de7c8f28f23b93cb67803f04d45b0fb79c828c5972266e0b2f7ff47c683"
+    },
+    "battle.skill.c1109.s3.name": {
+      "sourceId": "sk_c1109_3u",
+      "textId": "sk_c1109_3u_sknm",
+      "text": "全弹炮击",
+      "sourceIcon": "sk_c1109_3",
+      "displaySha256": "af5c2c7038a266b5310745554fcc196944a32091c1dc7ec59c5ff3bca4c86ed1"
+    },
+    "battle.skill.c1109.s3.unawakened.description": {
+      "sourceId": "sk_c1109_3",
+      "textId": "sk_c1109_3_de",
+      "text": "炮击全体敌人，使全体我军人员速攻值提升25%后，根据攻击力使自身在2回合内获得等比强度的<#FFFFFF>防护罩</>。若斗志达到上限，则消耗全部斗志，对目标造成50%的防御力<#FFFFFF>穿透</>。",
+      "displaySha256": "edd5eb50fd02540a52a6a0c1358033272296b44744373ec29d69c21f1487c919"
+    },
+    "battle.skill.c2024.s1.description": {
+      "sourceId": "sk_c2024_1",
+      "textId": "sk_c2024_1_de",
+      "text": "出剑攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>防御力降低</>效果后，根据自身攻击力造成等比的额外伤害。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2024_1.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "0cbfad30549a4a9c7500f2d5d8871fb3549f29a9af80f1d64f3223dd7c24a77b"
+    },
+    "battle.skill.c2024.s1.name": {
+      "sourceId": "sk_c2024_1",
+      "textId": "sk_c2024_1_sknm",
+      "text": "落火",
+      "sourceIcon": "sk_c2024_1",
+      "displaySha256": "fb91fd3bc0a0defc8b83729cde72d30caf5b19e9286710e018ba4a1015daba87"
+    },
+    "battle.skill.c2024.s2.description": {
+      "sourceId": "sk_c2024_2",
+      "textId": "sk_c2024_2_de",
+      "text": "命中提升<#FF9900>{per(ps_refer)}%</>。\\n我军人员和敌人无法复活。\\n若受到致命伤害，则在1回合内获得<#FFFFFF>不死</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2024_2.cs_refer",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "05b8d56143e7b965e711b602183082f8a0ebbd39df0efa2d60d706fced3ca0e3"
+    },
+    "battle.skill.c2024.s2.name": {
+      "sourceId": "sk_c2024_2",
+      "textId": "sk_c2024_2_sknm",
+      "text": "魔女的诅咒",
+      "sourceIcon": "sk_c2024_2",
+      "displaySha256": "7c60905f83e2ecf33b68ab77adbc92d5d0654d2baec70171e97eb18b1a9dae76"
+    },
+    "battle.skill.c2024.s3.burn.description": {
+      "sourceId": "sk_c2024_3us",
+      "textId": "sk_c2024_3us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c2024.s3.description": {
+      "sourceId": "sk_c2024_3u",
+      "textId": "sk_c2024_3u_de",
+      "text": "用被诅咒的荆棘攻击全体敌人，解除所有强化效果，有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>、有<#FF9900>{per(sk_add_rate3)}%</>的几率在2回合内造成<#FFFFFF>无法强化</>效果。根据自身攻击力造成等比的额外伤害。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c2024_3u.sk_add_rate2",
+          "value": "0.5"
+        },
+        "sk_add_rate3": {
+          "sourceField": "sk_c2024_3u.sk_add_rate3",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "9ca2c777f04e17691e64337fbea5b9f78495a4dd63e453b2c66d2fd514a1b567"
+    },
+    "battle.skill.c2024.s3.name": {
+      "sourceId": "sk_c2024_3u",
+      "textId": "sk_c2024_3u_sknm",
+      "text": "被诅咒的尖刺",
+      "sourceIcon": "sk_c2024_3",
+      "displaySha256": "ca063aa6132f6d5944840fd55d9b2048ddfcb1d5e087cf40e3806b26fabed2c3"
+    },
+    "battle.skill.c2024.s3.unawakened.description": {
+      "sourceId": "sk_c2024_3",
+      "textId": "sk_c2024_3_de",
+      "text": "用被诅咒的荆棘攻击全体敌人，解除所有强化效果，有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成<#FFFFFF>无法强化</>效果后，根据自身攻击力造成等比的额外伤害。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c2024_3.sk_add_rate2",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "fe0ad4ded983885c9209b5c9bc3218a4b6aa8599d000efeaa51d7623871818e1"
+    },
+    "battle.skill.c2070.s1.description": {
+      "sourceId": "sk_c2070_1",
+      "textId": "sk_c2070_1_de",
+      "text": "用剑气攻击敌人后，自身在1回合内<#FFFFFF>速度提升</>。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "e13cf013c77ccd64706dfa39a70ad70b88df16b11ff7893f8f6eeb993b5488c9"
+    },
+    "battle.skill.c2070.s1.name": {
+      "sourceId": "sk_c2070_1",
+      "textId": "sk_c2070_1_sknm",
+      "text": "处决",
+      "sourceIcon": "sk_c2070_1",
+      "displaySha256": "6d6d9ee1cf41d0de00a509a4fe640324fa8738bca51ad67eaca3a8698cd1655e"
+    },
+    "battle.skill.c2070.s2.description": {
+      "sourceId": "sk_c2070_2",
+      "textId": "sk_c2070_2_de",
+      "text": "受到攻击后，技能冷却时间减少1回合。\\n受到全体攻击后，技能冷却时间额外减少1回合，根据自身最大生命值使全体我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>。",
+      "displaySha256": "74abf41459affbe2de087598bd94aedb479553690ffeb4c09d0227084e4067dc"
+    },
+    "battle.skill.c2070.s2.name": {
+      "sourceId": "sk_c2070_2",
+      "textId": "sk_c2070_2_sknm",
+      "text": "代号【00】",
+      "sourceIcon": "sk_c2070_2",
+      "displaySha256": "661f4156b2e60fa92324c487519ba4ba7a1136447867dd27e307caac377bf69d"
+    },
+    "battle.skill.c2070.s3.burn.description": {
+      "sourceId": "sk_c2070_3us",
+      "textId": "sk_c2070_3us_de",
+      "text": "该技能冷却时间减少2回合。",
+      "displaySha256": "18d8abc4c1a5b963d29e3b6fbffe3846c70273cc25922d663cccf50058d6d73c"
+    },
+    "battle.skill.c2070.s3.description": {
+      "sourceId": "sk_c2070_3u",
+      "textId": "sk_c2070_3u_de",
+      "text": "召唤吉柯佛里德攻击全体敌人后，使全体我军人员在2回合内获得<#FFFFFF>免疫</>效果，使技能冷却时间减少1回合。造成防御力<#FFFFFF>穿透</>，不会触发暴击、强击。根据自身最大生命值和速度等比提升伤害量。每次使用此技能时，伤害量提升，最多可叠加3次。",
+      "displaySha256": "adc8ada11cbbf0736fd421522b826df0a348a6744cc4b676335be77df984844b"
+    },
+    "battle.skill.c2070.s3.name": {
+      "sourceId": "sk_c2070_3u",
+      "textId": "sk_c2070_3u_sknm",
+      "text": "机动兵器吉柯佛里德",
+      "sourceIcon": "sk_c2070_3",
+      "displaySha256": "a00a5dd7aab6b2f0607920ab9f3c092150a06ea5202ce886732fcb96edb7a0f3"
+    },
+    "battle.skill.c2070.s3.unawakened.description": {
+      "sourceId": "sk_c2070_3",
+      "textId": "sk_c2070_3_de",
+      "text": "召唤吉柯佛里德攻击全体敌人，使全体我军人员技能冷却时间减少1回合。造成防御力<#FFFFFF>穿透</>，不会触发暴击、强击。根据自身最大生命值和速度等比提升伤害量。每次使用此技能时，伤害量提升，最多可叠加3次。",
+      "displaySha256": "a29dda6f41cae6913e77bb53470e17ec9411f4b3bd6b1f973fc5e81c9004723a"
+    },
+    "battle.skill.c2074.s1.burn.description": {
+      "sourceId": "sk_c2074_1s",
+      "textId": "sk_c2074_1s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c2074.s1.description": {
+      "sourceId": "sk_c2074_1",
+      "textId": "sk_c2074_1_de",
+      "text": "锐利砍击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>命中降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2074_1.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "bdc1634eba93f356ebc732f2b92b64950cf4a18ae6413da015a6a82762d34c65"
+    },
+    "battle.skill.c2074.s1.name": {
+      "sourceId": "sk_c2074_1",
+      "textId": "sk_c2074_1_sknm",
+      "text": "剑光",
+      "sourceIcon": "sk_c2074_1",
+      "displaySha256": "0af89e35e2cf6399e572ab88972cb17a5ece53bbbcf1a756bd4b25a8eac1e0cd"
+    },
+    "battle.skill.c2074.s2.description": {
+      "sourceId": "sk_c2074_2",
+      "textId": "sk_c2074_2_de",
+      "text": "回避提升<#FF9900>{per(ps_refer)}%</>，回避时，获得专注力1点。发动攻击及受到攻击后，若专注力达到5点，则对随机敌人使用虐杀，消耗全部专注力。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2074_2.cs_refer",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "788163d72da5e2a9bd54e65e9bc6d9aa0ca3441dfce8f8d4343b0428b039e5c3"
+    },
+    "battle.skill.c2074.s2.name": {
+      "sourceId": "sk_c2074_2",
+      "textId": "sk_c2074_2_sknm",
+      "text": "集中力",
+      "sourceIcon": "sk_c2074_2",
+      "displaySha256": "b9bf1948f838302d96532da8815d4a2c7750d5b966a7fd6a76671d6e8ae9a792"
+    },
+    "battle.skill.c2074.s3.description": {
+      "sourceId": "sk_c2074_3u",
+      "textId": "sk_c2074_3u_de",
+      "text": "使自身在3回合内<#FFFFFF>攻击力提升</>后，用剑攻击敌人，并使自身速攻值提升50%。对目标造成50%的防御力<#FFFFFF>穿透</>。",
+      "displaySha256": "4bbd00f188fdd05a3477803b7a301f89c98c48e35a5f0e48c8a0396d48bb2915"
+    },
+    "battle.skill.c2074.s3.name": {
+      "sourceId": "sk_c2074_3u",
+      "textId": "sk_c2074_3_sknm",
+      "text": "虐杀",
+      "sourceIcon": "sk_c2074_3",
+      "displaySha256": "3b8d5b02631b7e908038f3aef81685ba4269566d9d304492296c5a5b9aa9801d"
+    },
+    "battle.skill.c2074.s3.unawakened.description": {
+      "sourceId": "sk_c2074_3",
+      "textId": "sk_c2074_3_de",
+      "text": "用剑攻击敌人，并使自身速攻值提升50%。对目标造成50%的防御力<#FFFFFF>穿透</>。",
+      "displaySha256": "457c9b5b7237e3e7432639eccc8f52add864873acc08a0e2f5952afbea129879"
+    },
+    "battle.skill.c2074.s4.description": {
+      "sourceId": "sk_c2074_3u",
+      "textId": "sk_c2074_3u_de",
+      "text": "使自身在3回合内<#FFFFFF>攻击力提升</>后，用剑攻击敌人，并使自身速攻值提升50%。对目标造成50%的防御力<#FFFFFF>穿透</>。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "4bbd00f188fdd05a3477803b7a301f89c98c48e35a5f0e48c8a0396d48bb2915"
+    },
+    "battle.skill.c2074.s4.name": {
+      "sourceId": "sk_c2074_8",
+      "textId": "sk_c2074_3_sknm",
+      "text": "虐杀",
+      "sourceIcon": "sk_c2074_3",
+      "displaySha256": "3b8d5b02631b7e908038f3aef81685ba4269566d9d304492296c5a5b9aa9801d"
+    },
+    "battle.skill.c3026.s1.description": {
+      "sourceId": "sk_c3026_1",
+      "textId": "sk_c3026_1_de",
+      "text": "挥舞斧头攻击敌人，有50%的几率在2回合内造成<#FFFFFF>攻击力降低</>。根据目标的最大生命值等比提升伤害量。",
+      "displaySha256": "c7b0c04de0b7af90b04ae243d706d205a07169be0e713394018fc1fb762a9c0c"
+    },
+    "battle.skill.c3026.s1.name": {
+      "sourceId": "sk_c3026_1",
+      "textId": "sk_c3026_1_sknm",
+      "text": "半斩击",
+      "sourceIcon": "sk_c3026_1",
+      "displaySha256": "5c3226d2a6287bd5a16ba794a9aa1768fdcc33273c8a78e5fa92b11ee171276a"
+    },
+    "battle.skill.c3026.s2.description": {
+      "sourceId": "sk_c3026_2u",
+      "textId": "sk_c3026_2u_de",
+      "text": "用凝聚之气攻击全体敌人，并将部分伤害量作为生命值恢复。消灭敌人时，该技能的冷却时间重置。",
+      "displaySha256": "8232e858cb4b0e934ebb1e3178966099bf6fdd3fdd67cfbda26c918e2759ee12"
+    },
+    "battle.skill.c3026.s2.name": {
+      "sourceId": "sk_c3026_2u",
+      "textId": "sk_c3026_2u_sknm",
+      "text": "气功波",
+      "sourceIcon": "sk_c3026_2",
+      "displaySha256": "68bd8a2b41eb428176f262ff06b95da65db207620054b634ee75ae7c90c30149"
+    },
+    "battle.skill.c3026.s2.unawakened.description": {
+      "sourceId": "sk_c3026_2",
+      "textId": "sk_c3026_2_de",
+      "text": "用凝聚之气攻击全体敌人，并将部分伤害量作为生命值恢复。",
+      "displaySha256": "ee0c1fac1becaba5f68ff046f27aa05ef759c78da440fc14ae26ca111a6e074a"
+    },
+    "battle.skill.c3026.s3.burn.description": {
+      "sourceId": "sk_c3026_3s",
+      "textId": "sk_c3026_3s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c3026.s3.description": {
+      "sourceId": "sk_c3026_3",
+      "textId": "sk_c3026_3_de",
+      "text": "飞奔上前攻击敌人，并在2回合内造成<#FFFFFF>防御力降低</>。发生暴击时，使自身在2回合内获得<#FFFFFF>免疫</>效果。根据目标的最大生命值等比提升伤害量。",
+      "displaySha256": "383ce9e5f74d0686e4060989fb6759967eea3436df10934b04f4d88974a5c033"
+    },
+    "battle.skill.c3026.s3.name": {
+      "sourceId": "sk_c3026_3",
+      "textId": "sk_c3026_3_sknm",
+      "text": "追踪砍击",
+      "sourceIcon": "sk_c3026_3",
+      "displaySha256": "9432732b6155c70b14fdf6a4c4fb7d24b4d44f97c6d40e86e438afc19e12979b"
+    },
+    "battle.skill.c4073.s1.description": {
+      "sourceId": "sk_c4073_1",
+      "textId": "sk_c4073_1_de",
+      "text": "锐利抓击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>命中降低</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c4073_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "19befc97b6957ba09eb2c4a45a4e44c0282fd749f3cd62768a16842f985cc175"
+    },
+    "battle.skill.c4073.s1.name": {
+      "sourceId": "sk_c4073_1",
+      "textId": "sk_c4073_1_sknm",
+      "text": "混乱一击",
+      "sourceIcon": "sk_c4073_1",
+      "displaySha256": "94456ccd2a4c84f1db7e758f62d310a916d8d140ae8d57cfe708bd326253d71a"
+    },
+    "battle.skill.c4073.s2.description": {
+      "sourceId": "sk_c4073_2",
+      "textId": "sk_c4073_2_de",
+      "text": "攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>睡眠</>效果。每造成一次睡眠，自身速攻值提升10%。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c4073_2.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "8136259759938454946d46519ca3ba8217227b4ef4f8161ca7106d2a18bbf1c4"
+    },
+    "battle.skill.c4073.s2.name": {
+      "sourceId": "sk_c4073_2",
+      "textId": "sk_c4073_2_sknm",
+      "text": "催眠",
+      "sourceIcon": "sk_c4073_2",
+      "displaySha256": "717a1458bd9707099c57c330cef622dfa1de0f722dcc24c47d36813b4b8e1ac5"
+    },
+    "battle.skill.c4073.s3.burn.description": {
+      "sourceId": "sk_c4073_3us",
+      "textId": "sk_c4073_3us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c4073.s3.description": {
+      "sourceId": "sk_c4073_3u",
+      "textId": "sk_c4073_3u_de",
+      "text": "攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果。若目标处于<#FFFFFF>睡眠</>状态，则在2回合内造成<#FFFFFF>防御力降低</>效果后，造成相当于目标最大生命值30%的额外伤害。",
+      "displaySha256": "50e4e0e8497e84a5d487bc6300028c42f47b85a42aeed099fd9cf89dcde9f92f"
+    },
+    "battle.skill.c4073.s3.name": {
+      "sourceId": "sk_c4073_3u",
+      "textId": "sk_c4073_3u_sknm",
+      "text": "无止境的噩梦",
+      "sourceIcon": "sk_c4073_3",
+      "displaySha256": "420e570e31b00482025406f67cb42c063a34362aaaa67c9d5dab25301f058163"
+    },
+    "battle.skill.c4073.s3.unawakened.description": {
+      "sourceId": "sk_c4073_3",
+      "textId": "sk_c4073_3_de",
+      "text": "攻击敌人，在1回合内造成<#FFFFFF>晕眩</>效果。若目标处于<#FFFFFF>睡眠</>状态，则在2回合内造成<#FFFFFF>防御力降低</>效果后，造成相当于目标最大生命值15%的额外伤害。",
+      "displaySha256": "ae3792b70302d5f078179290d5249c1b8ca2e99b5e609cdd530d758fee8cfebd"
+    },
+    "battle.skill.c5016.s1.description": {
+      "sourceId": "sk_c5016_1",
+      "textId": "sk_c5016_1_de",
+      "text": "搅乱美食街，攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>烧伤</>效果。在自身回合使用时，一口吃掉，啊姆～♡变更为全体攻击。变更后的攻击不受不利属性的影响，不会触发夹攻。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c5016_1.sk_add_rate1",
+          "value": "0.85"
+        }
+      },
+      "displaySha256": "c57597cb55faa2df764af9c812d09287ec260c2fd5f67fcc5dc336d22f2e0196"
+    },
+    "battle.skill.c5016.s1.name": {
+      "sourceId": "sk_c5016_1",
+      "textId": "sk_c5016_1_sknm",
+      "text": "一口吃掉，啊姆～♡",
+      "sourceIcon": "sk_c5016_1",
+      "displaySha256": "9ff88cf91c9316178ae2e2502b0a196af97f6fa4dd5a79ee79140a8d1c956dc0"
+    },
+    "battle.skill.c5016.s2.description": {
+      "sourceId": "sk_c5016_2",
+      "textId": "sk_c5016_2_de",
+      "text": "全体我军人员所受速攻值降低效果降低<#FF9900>{per(ps_refer)}%</>。\\n回避提升35%，若生命值在50%以上，则回避额外提升35%。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c5016_2.cs_refer",
+          "value": "0.3"
+        }
+      },
+      "displaySha256": "7b6218ff27713af617f4313ea4bf4b584146a51b3f7c0fe58ab0d3e094ed39a9"
+    },
+    "battle.skill.c5016.s2.name": {
+      "sourceId": "sk_c5016_2",
+      "textId": "sk_c5016_2_sknm",
+      "text": "要不要一起吃呀？",
+      "sourceIcon": "sk_c5016_2",
+      "displaySha256": "f328e16176d9f3358a34b4132abb4c7b7cd3eccf3c2ea9a4ef7ce1eba5346f08"
+    },
+    "battle.skill.c5016.s3.burn.description": {
+      "sourceId": "sk_c5016_3us",
+      "textId": "sk_c5016_3us_de",
+      "text": "该技能冷却时间减少2回合。",
+      "displaySha256": "18d8abc4c1a5b963d29e3b6fbffe3846c70273cc25922d663cccf50058d6d73c"
+    },
+    "battle.skill.c5016.s3.description": {
+      "sourceId": "sk_c5016_3u",
+      "textId": "sk_c5016_3u_de",
+      "text": "解除全体我军人员的2个弱化效果，在夜市中央攻击全体敌人。使全体我军人员在2回合内获得<#FFFFFF>攻击力提升</>效果，使速攻值提升25%。",
+      "displaySha256": "6f867ea750ddfda5f0090db4eaa4fefc0dd164a43edb8a674f74261c16c08d0b"
+    },
+    "battle.skill.c5016.s3.name": {
+      "sourceId": "sk_c5016_3u",
+      "textId": "sk_c5016_3u_sknm",
+      "text": "优芬妮☆特制",
+      "sourceIcon": "sk_c5016_3",
+      "displaySha256": "b74dd796497d068e0256b6894a98f39fd79b086f9a330acc4dd5cae1469d8b33"
+    },
+    "battle.skill.c5016.s3.unawakened.description": {
+      "sourceId": "sk_c5016_3",
+      "textId": "sk_c5016_3_de",
+      "text": "解除全体我军人员的2个弱化效果，在夜市中央攻击全体敌人。使全体我军人员在2回合内获得<#FFFFFF>攻击力提升</>效果。",
+      "displaySha256": "d88edc0c8f73f72c55ae4f82fccaa893bf58ee800cfe15f3514139cf49047fd1"
     }
   }
 }

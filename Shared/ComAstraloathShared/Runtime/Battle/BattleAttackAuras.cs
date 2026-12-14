@@ -21,8 +21,11 @@ namespace AstralOath.Shared.Battle
                 private readonly Dictionary<string, (int Attack, int Effectiveness)> fireAuras;
                 private readonly Dictionary<BattleSide, decimal> highestAlliedAttack;
 
+                public readonly bool BlocksAllRevives;
+
                 public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets, Unit attacker)
                 {
+                    BlocksAllRevives = execution.units.Any(unit => unit.Alive && unit.BlocksAllRevives);
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
                     healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
                     outgoingHealing = execution.units.ToDictionary(unit => unit.Id, execution.OutgoingHealing, StringComparer.Ordinal);

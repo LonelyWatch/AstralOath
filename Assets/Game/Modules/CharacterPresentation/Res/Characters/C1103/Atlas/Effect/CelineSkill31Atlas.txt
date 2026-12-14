@@ -1,0 +1,48 @@
+
+celine_skill3_1.sct
+size: 653,202
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+skill3_1_obake1
+  rotate: false
+  xy: 173, 2
+  size: 118, 198
+  orig: 118, 198
+  offset: 0, 0
+  index: -1
+skill3_1_obake2
+  rotate: false
+  xy: 293, 2
+  size: 118, 198
+  orig: 118, 198
+  offset: 0, 0
+  index: -1
+skill3_1_obake3
+  rotate: false
+  xy: 413, 2
+  size: 118, 198
+  orig: 118, 198
+  offset: 0, 0
+  index: -1
+skill3_1_obake4
+  rotate: false
+  xy: 533, 2
+  size: 118, 198
+  orig: 118, 198
+  offset: 0, 0
+  index: -1
+skill3_2_obake_sword_blue1
+  rotate: true
+  xy: 2, 173
+  size: 20, 97
+  orig: 20, 97
+  offset: 0, 0
+  index: -1

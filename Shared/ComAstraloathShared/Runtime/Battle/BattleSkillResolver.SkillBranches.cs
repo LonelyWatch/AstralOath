@@ -31,6 +31,8 @@ namespace AstralOath.Shared.Battle
                     int bonus = stat.value + owner.ModifiersFor(unit, program).PassiveStatBp;
                     switch (stat.operation)
                     {
+                        case "block_all_revive": unit.BlocksAllRevives = true; break;
+                        case "passive_hit_chance": unit.PassiveHitChance += bonus; break;
                         case "block_enemy_revive": unit.BlocksEnemyRevives = true; break;
                         case "normal_hit_only": unit.NormalHitsOnly = true; break;
                         case "defense_penetration": unit.PassivePenetration += stat.value; break;
@@ -46,6 +48,8 @@ namespace AstralOath.Shared.Battle
                         case "passive_critical_chance_fixed": unit.PassiveCriticalChance += stat.value; break;
                         case "passive_critical_chance": unit.PassiveCriticalChance += bonus; break;
                         case "passive_critical_resistance": unit.PassiveCriticalResistance += bonus; break;
+                        case "passive_evasion_fixed": unit.PassiveEvasion = Math.Max(unit.PassiveEvasion, stat.value); break;
+                        case "evasion_above_half": unit.HighHealthEvasion = Math.Max(unit.HighHealthEvasion, stat.value); break;
                         case "passive_evasion": unit.PassiveEvasion = Math.Max(unit.PassiveEvasion, bonus); break;
                         case "ally_evasion": unit.AllyEvasion = Math.Max(unit.AllyEvasion, stat.value); break;
                         case "missing_health_stats": unit.MissingHealthStats = Math.Max(unit.MissingHealthStats, bonus); break;

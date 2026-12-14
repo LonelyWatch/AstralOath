@@ -1,0 +1,111 @@
+
+chou_sk01_eff_b.sct
+size: 245,850
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_09
+  rotate: true
+  xy: 173, 256
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: true
+  xy: 185, 761
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+cloud_crack_03
+  rotate: true
+  xy: 54, 785
+  size: 63, 34
+  orig: 63, 34
+  offset: 0, 0
+  index: -1
+dust_1_2
+  rotate: false
+  xy: 2, 337
+  size: 147, 123
+  orig: 147, 123
+  offset: 0, 0
+  index: -1
+dust_b_idle_2_8
+  rotate: false
+  xy: 2, 785
+  size: 50, 59
+  orig: 50, 59
+  offset: 0, 0
+  index: -1
+dust_d_1_1
+  rotate: true
+  xy: 124, 529
+  size: 123, 111
+  orig: 123, 111
+  offset: 0, 0
+  index: -1
+dust_d_1_2
+  rotate: true
+  xy: 151, 347
+  size: 180, 84
+  orig: 180, 84
+  offset: 0, 0
+  index: -1
+dust_d_1_3
+  rotate: false
+  xy: 2, 2
+  size: 226, 162
+  orig: 226, 162
+  offset: 0, 0
+  index: -1
+dust_d_1_7
+  rotate: false
+  xy: 122, 654
+  size: 121, 105
+  orig: 121, 105
+  offset: 0, 0
+  index: -1
+dust_tt_1_10
+  rotate: false
+  xy: 173, 166
+  size: 64, 88
+  orig: 64, 88
+  offset: 0, 0
+  index: -1
+dust_tt_1_4
+  rotate: false
+  xy: 2, 695
+  size: 95, 88
+  orig: 95, 88
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 166
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 99, 761
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 462
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 2, 583
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

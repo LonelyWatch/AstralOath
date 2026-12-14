@@ -81,8 +81,14 @@ namespace AstralOath.Client.Tests
                     }
                     else
                     {
-                        Assert.That((string)skill["presentationId"], Is.Null.Or.Empty, id);
-                        Assert.That(lab[hero]["publicPrimaryGraphs"][(string)skill["slot"]], Is.Null, id);
+                        string graphId = (string)skill["presentationId"];
+                        var primary = lab[hero]["publicPrimaryGraphs"][(string)skill["slot"]];
+                        if (string.IsNullOrEmpty(graphId)) Assert.That(primary, Is.Null, id);
+                        else
+                        {
+                            Assert.That((string)primary, Is.EqualTo(graphId), id);
+                            Assert.That(expected, Does.Contain(graphId), id);
+                        }
                     }
                     foreach (string graph in expected)
                         Assert.That((string)graphs[graph]["graphAddress"], Is.Not.Null.And.Not.Empty, id);
@@ -98,8 +104,19 @@ namespace AstralOath.Client.Tests
                     if (variant != null)
                     {
                         Assert.That(hidden, Is.False, id);
-                        Assert.That(variant, Is.EqualTo("alternate").Or.EqualTo("burn"), id);
-                        graphId = (string)skill[variant + "PresentationId"];
+                        if (variant == "alternate" || variant == "burn")
+                            graphId = (string)skill[variant + "PresentationId"];
+                        else
+                        {
+                            // A conditional slot borrows the animation, never the target or the combat rule.
+                            var effect = catalog["effects"].Single(e => (string)e["skillId"] == id &&
+                                (string)e["operation"] == "presentation_from_slot" && (string)e["condition"] == variant);
+                            int slot = (int)effect["value"];
+                            var source = skills.Values.Single(s => (string)s["heroId"] == hero &&
+                                (int)s["slot"] == slot && !((bool?)s["hidden"] ?? false));
+                            graphId = (string)source["presentationId"];
+                            Assert.That(graphId, Is.EqualTo((string)lab[hero]["publicPrimaryGraphs"][slot.ToString()]), id);
+                        }
                         Assert.That(graphId, Is.Not.Null.And.Not.Empty.And.Not.EqualTo(primary), id);
                         if (variant == "burn")
                         {

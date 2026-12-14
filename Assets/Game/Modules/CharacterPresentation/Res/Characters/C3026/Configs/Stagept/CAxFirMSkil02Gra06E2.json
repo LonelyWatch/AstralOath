@@ -1,0 +1,499 @@
+{
+  "id": "c_axe_fire_m_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "axe_fire_m_sk2eff_cm",
+        "guid": 3,
+        "etty": "SHAKE"
+      },
+      {
+        "time": 200,
+        "guid": 4,
+        "etty": "LAYOUT"
+      },
+      {
+        "time": 200,
+        "guid": 5,
+        "etty": "BGSHOW"
+      },
+      {
+        "location": 1,
+        "x": 20.0,
+        "time": 167,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "guid": 7,
+        "etty": "IDLE"
+      },
+      {
+        "source": "axe_fire_m_skill_02.cfx",
+        "scale": 1.0,
+        "location": 1,
+        "guid": 8,
+        "etty": "EFFECT"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.2911877,0.9548611,1,1",
+        "time": 167,
+        "guid": 9,
+        "etty": "ZOOM"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 70,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 1.1,
+        "rand_scale": 0.3,
+        "guid": 10,
+        "etty": "HIT"
+      },
+      {
+        "mode": 1,
+        "time": 200,
+        "guid": 11,
+        "etty": "LAYOUT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 70,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "rand_scale": 0.3,
+        "guid": 12,
+        "etty": "HIT"
+      },
+      {
+        "time": 200,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 70,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "rand_scale": 0.3,
+        "guid": 14,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 70,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "rand_scale": 0.3,
+        "guid": 15,
+        "etty": "HIT"
+      },
+      {
+        "show": true,
+        "time": 200,
+        "guid": 16,
+        "etty": "BGSHOW"
+      },
+      {
+        "scale": "1",
+        "time": 200,
+        "guid": 17,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 1,
+        "x": 5.0,
+        "y": 5.0,
+        "time": 867,
+        "guid": 18,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.45",
+        "curve": "0.2911877,0.9548611,1,1",
+        "time": 867,
+        "guid": 19,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 1,
+        "y": 7.0,
+        "time": 33,
+        "guid": 20,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.49",
+        "curve": "0.2911877,0.9548611,1,1",
+        "time": 33,
+        "guid": 21,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 1,
+        "x": 5.0,
+        "y": 7.0,
+        "time": 99,
+        "guid": 22,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.49",
+        "curve": "0.2911877,0.9548611,1,1",
+        "time": 99,
+        "guid": 23,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.2911877,0.9548611,1,1",
+        "time": 33,
+        "guid": 24,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "time": 33,
+        "guid": 25,
+        "etty": "CAM"
+      },
+      {
+        "location": 1,
+        "x": 200.0,
+        "curve": "0,1,1,1",
+        "time": 500,
+        "guid": 26,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 500,
+        "guid": 27,
+        "etty": "ZOOM"
+      },
+      {
+        "blend_target": 66,
+        "duration": -1,
+        "alpha_channel": 0.0,
+        "id": "cb_target",
+        "guid": 28,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_target",
+        "guid": 29,
+        "etty": "STOP"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 14,
+        "delay": 1234,
+        "when": 1,
+        "Desc": "1234",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 10,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 12,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 15,
+        "delay": 100,
+        "when": 1,
+        "Desc": "100",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 19,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 18,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 20,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 23,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 22,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 25,
+        "to": 24,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 25,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 26,
+        "to": 27,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 25,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 28,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 29,
+        "delay": 1170,
+        "when": 1,
+        "Desc": "1170",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/axe_fire_m_sk2eff_cm.scsp",
+      "address": "characterlab/source/camera/axe_fire_m_sk2eff_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/axe_fire_m_sk2eff_b.atlas",
+      "address": "characterlab/source/effect/axe_fire_m_sk2eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/axe_fire_m_sk2eff_b.scsp",
+      "address": "characterlab/source/effect/axe_fire_m_sk2eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/axe_fire_m_sk2eff_b.sct",
+      "address": "characterlab/source/effect/axe_fire_m_sk2eff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/axe_fire_m_sk2eff_f.atlas",
+      "address": "characterlab/source/effect/axe_fire_m_sk2eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/axe_fire_m_sk2eff_f.scsp",
+      "address": "characterlab/source/effect/axe_fire_m_sk2eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/axe_fire_m_sk2eff_f.sct",
+      "address": "characterlab/source/effect/axe_fire_m_sk2eff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/axe_fire_m_skill_02.cfx",
+      "address": "characterlab/source/effect/axe_fire_m_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_mult_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_mult_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,27 @@
+
+upine_a01_sk2_self_b.sct
+size: 233,178
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+tornado_wave_01
+  rotate: false
+  xy: 2, 2
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1
+upi/backwave_07
+  rotate: true
+  xy: 2, 90
+  size: 86, 159
+  orig: 86, 159
+  offset: 0, 0
+  index: -1
+upi/backwave_08
+  rotate: false
+  xy: 211, 2
+  size: 20, 168
+  orig: 20, 168
+  offset: 0, 0
+  index: -1

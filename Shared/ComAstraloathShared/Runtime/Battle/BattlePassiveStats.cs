@@ -22,6 +22,7 @@ namespace AstralOath.Shared.Battle
         private sealed partial class Execution
         {
             private int PassiveEvasion(Unit target) => target.PassiveEvasion +
+                (2L * target.Health >= target.MaximumHealth ? target.HighHealthEvasion : 0) +
                 Allies(target).Where(ally => ally != target).Select(ally => ally.AllyEvasion).DefaultIfEmpty(0).Max();
 
             private void ReduceAllCooldowns(Unit actor, int turns)

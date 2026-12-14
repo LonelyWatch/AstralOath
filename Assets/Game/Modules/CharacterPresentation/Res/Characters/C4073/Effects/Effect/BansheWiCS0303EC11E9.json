@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_wind_c_sk03_05_pat",
+      "z": "20",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+krau_m_sk3eff_silhouette.sct
+size: 333,227
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+silhouette_krm_2
+  rotate: false
+  xy: 2, 2
+  size: 329, 223
+  orig: 329, 223
+  offset: 0, 0
+  index: -1

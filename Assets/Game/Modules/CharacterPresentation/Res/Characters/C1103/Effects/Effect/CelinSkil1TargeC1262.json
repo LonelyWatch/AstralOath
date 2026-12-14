@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "celine_skill1_target",
+      "z": "20",
+      "rotate": "0",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "celine_skill1_target",
+      "x": "100",
+      "y": "100",
+      "z": "10",
+      "rotate": "-50",
+      "format": "particle"
+    }
+  ]
+}

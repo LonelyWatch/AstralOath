@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "landy_sk3eff_final",
+      "format": "spine",
+      "globalZ": 997.0
+    },
+    {
+      "source": "landy_skill_03_final_pati01",
+      "format": "particle",
+      "globalZ": 996.0
+    },
+    {
+      "source": "landy_skill_03_final_pati01",
+      "y": "0",
+      "format": "particle",
+      "globalZ": 998.0
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "chou_sk03_05_pati",
+      "x": "-130",
+      "y": "50",
+      "delay": "467",
+      "format": "particle",
+      "globalZ": 3.0
+    },
+    {
+      "source": "chou_sk03_04_pati",
+      "y": "-216",
+      "z": "50",
+      "format": "particle",
+      "globalZ": 2.0
+    },
+    {
+      "source": "chou_sk03_02_01_02_eff",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "cream_sk03_02_02_eff",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "chou_sk03_02_02_eff_bg",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "chou_sk03_02_01_eff_b",
+      "format": "spine",
+      "globalZ": -2.0
+    }
+  ]
+}
