@@ -1,0 +1,97 @@
+
+tenebria_a01_sk3_3eff_b.sct
+size: 375,986
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 176, 709
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+table_tea_b
+  rotate: true
+  xy: 2, 2
+  size: 705, 371
+  orig: 705, 371
+  offset: 0, 0
+  index: -1
+table_tea_b2
+  rotate: false
+  xy: 2, 883
+  size: 228, 50
+  orig: 228, 50
+  offset: 0, 0
+  index: -1
+table_tea_b3
+  rotate: false
+  xy: 2, 709
+  size: 172, 172
+  orig: 172, 172
+  offset: 0, 0
+  index: -1
+wind_tna_b_1
+  rotate: true
+  xy: 347, 709
+  size: 70, 26
+  orig: 70, 26
+  offset: 0, 0
+  index: -1
+wind_tna_b_2
+  rotate: false
+  xy: 147, 964
+  size: 66, 20
+  orig: 66, 20
+  offset: 0, 0
+  index: -1
+wind_tna_b_3
+  rotate: false
+  xy: 147, 935
+  size: 79, 27
+  orig: 79, 27
+  offset: 0, 0
+  index: -1
+wind_tna_b_4
+  rotate: true
+  xy: 350, 867
+  size: 80, 23
+  orig: 80, 23
+  offset: 0, 0
+  index: -1
+wind_tna_b_5
+  rotate: true
+  xy: 347, 781
+  size: 84, 25
+  orig: 84, 25
+  offset: 0, 0
+  index: -1
+wind_tna_b_6
+  rotate: false
+  xy: 232, 913
+  size: 97, 32
+  orig: 97, 32
+  offset: 0, 0
+  index: -1
+wind_tna_b_7
+  rotate: false
+  xy: 228, 947
+  size: 92, 27
+  orig: 92, 27
+  offset: 0, 0
+  index: -1
+wind_tna_b_8
+  rotate: false
+  xy: 232, 880
+  size: 116, 31
+  orig: 116, 31
+  offset: 0, 0
+  index: -1
+wind_tna_b_9
+  rotate: false
+  xy: 2, 935
+  size: 143, 38
+  orig: 143, 38
+  offset: 0, 0
+  index: -1

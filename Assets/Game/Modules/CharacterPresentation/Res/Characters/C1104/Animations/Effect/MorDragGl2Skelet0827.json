@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/mort_dragon_glow2.scsp/json",
+  "atlasAddress": "characterlab/source/effect/mort_dragon_glow2.atlas",
+  "pages": [
+    {
+      "name": "mort_dragon_glow2.sct",
+      "address": "characterlab/source/effect/mort_dragon_glow2.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

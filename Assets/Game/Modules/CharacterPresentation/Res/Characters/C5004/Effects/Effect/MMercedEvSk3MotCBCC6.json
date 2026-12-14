@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "m_mercedes_evil_skill_motion",
+      "ani": "skill3",
+      "z": "3",
+      "format": "spine"
+    }
+  ]
+}

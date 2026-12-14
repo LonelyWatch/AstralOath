@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "poli_skeff_sk2_target",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "poli_pat_sk2",
+      "y": "200",
+      "scale": "1.5",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+
+m_mercedes_evil_skill_01_dw.sct
+size: 368,308
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+color_back
+  rotate: false
+  xy: 265, 137
+  size: 66, 66
+  orig: 66, 66
+  offset: 0, 0
+  index: -1
+dw1
+  rotate: false
+  xy: 2, 173
+  size: 261, 133
+  orig: 261, 133
+  offset: 0, 0
+  index: -1
+dw2
+  rotate: false
+  xy: 173, 2
+  size: 193, 133
+  orig: 193, 133
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/m_mercedes_evil_skill_03_f.scsp/json",
+  "atlasAddress": "characterlab/source/effect/m_mercedes_evil_skill_03_f.atlas",
+  "pages": [
+    {
+      "name": "m_mercedes_evil_skill_03_f.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_f.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

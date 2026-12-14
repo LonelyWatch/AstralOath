@@ -1,0 +1,77 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "m_mercedes_evil_skill_02_1",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_2",
+      "z": "-50",
+      "format": "spine"
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_3",
+      "z": "-900",
+      "format": "spine"
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_ground",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_pati1",
+      "x": "230",
+      "y": "50",
+      "rotate": "28",
+      "delay": "200",
+      "format": "particle",
+      "globalZ": 5.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_pati1",
+      "x": "-200",
+      "y": "50",
+      "rotate": "-30",
+      "delay": "200",
+      "format": "particle",
+      "globalZ": 5.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_pati1",
+      "x": "-100",
+      "y": "80",
+      "z": "70",
+      "rotate": "-30",
+      "delay": "450",
+      "format": "particle"
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_pati1",
+      "x": "180",
+      "y": "150",
+      "z": "-800",
+      "scale": "0.8",
+      "rotate": "15",
+      "delay": "600",
+      "format": "particle"
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_pati1",
+      "x": "230",
+      "y": "50",
+      "rotate": "28",
+      "delay": "200",
+      "format": "particle",
+      "globalZ": 15.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_02_pati2",
+      "delay": "2267",
+      "format": "particle",
+      "globalZ": 25.0
+    }
+  ]
+}

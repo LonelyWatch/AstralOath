@@ -120,7 +120,7 @@ namespace AstralOath.Shared.Battle
             {
                 var countered = new HashSet<string>(StringComparer.Ordinal);
                 if (critical == null || !attacker.Alive) return countered;
-                foreach (var holder in units.Where(unit => unit.Side != attacker.Side && CanReact(unit) && CanActivateOffTurn(unit)))
+                foreach (var holder in units.Where(unit => unit.Side != attacker.Side && CanCounter(unit)))
                 foreach (var passive in Passives(holder).Where(program => program.Effects.Any(effect =>
                     effect.phase == "on_critical_attacked" && effect.operation == "critical_counter_trigger")))
                 {

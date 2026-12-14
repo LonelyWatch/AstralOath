@@ -1,0 +1,48 @@
+
+tenebria_a01_sk3eff_final.sct
+size: 409,301
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 175, 130
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_2_1
+  rotate: false
+  xy: 175, 2
+  size: 224, 48
+  orig: 224, 48
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_2_2
+  rotate: true
+  xy: 114, 2
+  size: 271, 59
+  orig: 271, 59
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_2_3
+  rotate: false
+  xy: 175, 52
+  size: 182, 76
+  orig: 182, 76
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_2_4
+  rotate: true
+  xy: 2, 2
+  size: 288, 110
+  orig: 288, 110
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_2_5
+  rotate: true
+  xy: 359, 52
+  size: 155, 48
+  orig: 155, 48
+  offset: 0, 0
+  index: -1

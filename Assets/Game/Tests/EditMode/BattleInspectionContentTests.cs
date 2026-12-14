@@ -99,6 +99,11 @@ namespace AstralOath.Client.Tests
         [TestCase("c3103.s3", "命中提升", "HitChanceUp")]
         [TestCase("c3104.s1", "防护罩", "Barrier")]
         [TestCase("c4044.s1", "防御力提升", "DefenseUp")]
+        [TestCase("c1104.s3", "恐惧", "Fear")]
+        [TestCase("c5050.s1", "指定挑衅", "RedirectedProvoke")]
+        [TestCase("c5050.s3", "指定挑衅", "RedirectedProvoke")]
+        [TestCase("c5004.s1", "封印", "Seal")]
+        [TestCase("c4071.s3", "效果命中提升", "EffectivenessUp")]
         public void RelatedCardsIncludeTriggeredEffectsExactlyOnce(string skillId, string title, string status)
         {
             var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));

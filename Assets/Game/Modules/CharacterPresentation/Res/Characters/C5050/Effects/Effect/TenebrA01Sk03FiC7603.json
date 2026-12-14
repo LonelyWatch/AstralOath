@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "tenebria_a01_sk3eff_final",
+      "format": "spine",
+      "globalZ": 997.0
+    },
+    {
+      "source": "tenebria_a01_skill_03_final_pati1",
+      "delay": "0",
+      "format": "particle",
+      "globalZ": 998.0
+    }
+  ]
+}

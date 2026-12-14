@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "mort_skeff_sk2_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "mort_skeff_sk2_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "mort_pat_sk2",
+      "x": "200",
+      "y": "300",
+      "scale": "1.5",
+      "delay": "2333",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

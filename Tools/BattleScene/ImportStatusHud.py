@@ -99,6 +99,9 @@ STATUSES = (
     ("BloodAura", "Buff", "stic_bloodaura_keep"),
     ("HitChanceUp", "Buff", "stic_increase_hit"),
     ("Torrent", "Buff", "stic_torrent_keep"),
+    ("Fear", "Debuff", "stic_fear"),
+    ("RedirectedProvoke", "Debuff", "stic_provoke_hp"),
+    ("Seal", "Debuff", "stic_dizzy"),
 )
 
 

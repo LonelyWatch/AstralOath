@@ -1,0 +1,44 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_fire_c_skill3_1_front",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "banshee_fire_c_skill3_1_back",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "banshee_fire_c_skill3_1_p_slice",
+      "x": "490",
+      "y": "270",
+      "rotate": "-30",
+      "delay": "166",
+      "format": "particle"
+    },
+    {
+      "source": "banshee_fire_c_skill3_1_p_blunt",
+      "x": "480",
+      "y": "250",
+      "delay": "299",
+      "format": "particle"
+    },
+    {
+      "source": "banshee_fire_c_skill3_1_p_blunt",
+      "x": "455",
+      "y": "275",
+      "delay": "500",
+      "format": "particle"
+    },
+    {
+      "source": "banshee_fire_c_skill3_1_p_blunt",
+      "x": "470",
+      "y": "280",
+      "delay": "799",
+      "format": "particle"
+    }
+  ]
+}

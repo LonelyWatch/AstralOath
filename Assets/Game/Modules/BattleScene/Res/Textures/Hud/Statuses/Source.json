@@ -335,6 +335,21 @@
       "group": "Buff",
       "asset": "SticTorrentKeep.png",
       "hideTurns": true
+    },
+    {
+      "kind": "Fear",
+      "group": "Debuff",
+      "asset": "SticFear.png"
+    },
+    {
+      "kind": "RedirectedProvoke",
+      "group": "Debuff",
+      "asset": "SticProvokeHp.png"
+    },
+    {
+      "kind": "Seal",
+      "group": "Debuff",
+      "asset": "SticDizzy.png"
     }
   ],
   "files": [
@@ -777,6 +792,24 @@
       "asset": "SticTorrentKeep.png",
       "sourceSha256": "210219156943573d89994cd7ae21f327590e5aeac27833ae843b1883fb79f9c6",
       "assetSha256": "2343b197bc905e6728978f9b29e6463b675412b3208de8b56421a0ab436035c8"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_fear.png",
+      "asset": "SticFear.png",
+      "sourceSha256": "94ffe4d42dd027aef0c7c1a4b5e007be7a479a70baea430113254e05ab6865a3",
+      "assetSha256": "c8d0971065b38efdea9d1552a5a9fb3b1184bc0b0b0eb388c0c4e5063ca651af"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_provoke_hp.png",
+      "asset": "SticProvokeHp.png",
+      "sourceSha256": "e11c8ffddece5310aa91c304ff3be4c9e6cfc2e9c7d49600ef516dbf28b8edbd",
+      "assetSha256": "187f1292ba8da5509ad3cd19fe3cedbb810a95da95f1252344c1137885b874fe"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_dizzy.png",
+      "asset": "SticDizzy.png",
+      "sourceSha256": "916d5afeed959dc698958f77622dbeaf293267882741002cbc9da45682cf06f3",
+      "assetSha256": "885292f453b3654a6a76cd0f6b16ba54ea0a1f9134e2a8c815b346ae4b81b518"
     }
   ]
 }

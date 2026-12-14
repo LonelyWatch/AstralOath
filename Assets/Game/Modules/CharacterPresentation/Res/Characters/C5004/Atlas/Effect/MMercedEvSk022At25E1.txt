@@ -1,0 +1,104 @@
+
+m_mercedes_evil_skill_02_2.sct
+size: 1703,247
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_shock
+  rotate: true
+  xy: 1253, 170
+  size: 75, 198
+  orig: 75, 198
+  offset: 0, 0
+  index: -1
+mer_spike
+  rotate: true
+  xy: 365, 2
+  size: 99, 271
+  orig: 99, 271
+  offset: 0, 0
+  index: -1
+mer_spike_glow
+  rotate: true
+  xy: 365, 103
+  size: 99, 271
+  orig: 99, 271
+  offset: 0, 0
+  index: -1
+mer_spike_glow_g
+  rotate: true
+  xy: 638, 2
+  size: 99, 271
+  orig: 99, 271
+  offset: 0, 0
+  index: -1
+mer_spike_lineglow
+  rotate: true
+  xy: 638, 103
+  size: 99, 271
+  orig: 99, 271
+  offset: 0, 0
+  index: -1
+pil_fire_01_1
+  rotate: false
+  xy: 1253, 2
+  size: 148, 166
+  orig: 148, 166
+  offset: 0, 0
+  index: -1
+pil_fire_01_2
+  rotate: false
+  xy: 1403, 2
+  size: 148, 166
+  orig: 148, 166
+  offset: 0, 0
+  index: -1
+pil_fire_01_3
+  rotate: false
+  xy: 1553, 2
+  size: 148, 166
+  orig: 148, 166
+  offset: 0, 0
+  index: -1
+spike_fire1_1
+  rotate: false
+  xy: 123, 2
+  size: 119, 241
+  orig: 119, 241
+  offset: 0, 0
+  index: -1
+spike_fire1_2
+  rotate: false
+  xy: 244, 2
+  size: 119, 241
+  orig: 119, 241
+  offset: 0, 0
+  index: -1
+spike_fire1_3
+  rotate: false
+  xy: 2, 2
+  size: 119, 241
+  orig: 119, 241
+  offset: 0, 0
+  index: -1
+spike_fire2_1
+  rotate: false
+  xy: 911, 2
+  size: 112, 233
+  orig: 112, 233
+  offset: 0, 0
+  index: -1
+spike_fire2_2
+  rotate: false
+  xy: 1025, 2
+  size: 112, 233
+  orig: 112, 233
+  offset: 0, 0
+  index: -1
+spike_fire2_3
+  rotate: false
+  xy: 1139, 2
+  size: 112, 233
+  orig: 112, 233
+  offset: 0, 0
+  index: -1

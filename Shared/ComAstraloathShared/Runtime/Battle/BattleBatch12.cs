@@ -42,7 +42,7 @@ namespace AstralOath.Shared.Battle
                 foreach (var holder in units)
                 {
                     if (!attacker.Alive) return;
-                    if (!holder.Alive || holder.Side == attacker.Side || !CanReact(holder) || !CanActivateOffTurn(holder) ||
+                    if (holder.Side == attacker.Side || !CanCounter(holder) ||
                         countered?.Contains(holder.Id) == true) continue;
                     foreach (var program in EquippedPrograms(holder))
                     {

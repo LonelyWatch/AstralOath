@@ -1,0 +1,202 @@
+
+m_mercedes_evil_skill_01_front.sct
+size: 1637,509
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ecle_01
+  rotate: false
+  xy: 887, 2
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+ecle_02
+  rotate: false
+  xy: 1087, 2
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+ecle_03
+  rotate: false
+  xy: 1287, 2
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+ecle_04
+  rotate: false
+  xy: 534, 268
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1460, 204
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+impact_shock
+  rotate: false
+  xy: 1088, 202
+  size: 185, 135
+  orig: 185, 135
+  offset: 0, 0
+  index: -1
+lightningball_spark_t1_1
+  rotate: true
+  xy: 1552, 375
+  size: 100, 83
+  orig: 100, 83
+  offset: 0, 0
+  index: -1
+lightningball_spark_t1_2
+  rotate: true
+  xy: 1005, 346
+  size: 108, 99
+  orig: 108, 99
+  offset: 0, 0
+  index: -1
+lightningball_spark_t1_3
+  rotate: false
+  xy: 1106, 339
+  size: 113, 102
+  orig: 113, 102
+  offset: 0, 0
+  index: -1
+lightningball_spark_t1_4
+  rotate: false
+  xy: 882, 346
+  size: 121, 106
+  orig: 121, 106
+  offset: 0, 0
+  index: -1
+lightningball_spark_t4_2
+  rotate: false
+  xy: 1235, 443
+  size: 120, 64
+  orig: 120, 64
+  offset: 0, 0
+  index: -1
+lightningball_spark_t4_3
+  rotate: false
+  xy: 1106, 443
+  size: 127, 64
+  orig: 127, 64
+  offset: 0, 0
+  index: -1
+lightningball_spark_t4_4
+  rotate: false
+  xy: 1313, 340
+  size: 133, 70
+  orig: 133, 70
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+m_mec_l1
+  rotate: false
+  xy: 2, 33
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+m_mec_l2
+  rotate: false
+  xy: 179, 33
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+m_mec_l3
+  rotate: true
+  xy: 2, 299
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+m_mec_l4
+  rotate: false
+  xy: 356, 33
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+m_mec_l5
+  rotate: true
+  xy: 268, 299
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+m_mec_l6
+  rotate: false
+  xy: 533, 2
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+m_mec_l7
+  rotate: false
+  xy: 710, 2
+  size: 175, 264
+  orig: 175, 264
+  offset: 0, 0
+  index: -1
+slash_electro_21
+  rotate: false
+  xy: 1275, 202
+  size: 183, 136
+  orig: 183, 136
+  offset: 0, 0
+  index: -1
+slash_electro_22
+  rotate: false
+  xy: 887, 202
+  size: 199, 142
+  orig: 199, 142
+  offset: 0, 0
+  index: -1
+slash_electro_23
+  rotate: true
+  xy: 1487, 2
+  size: 200, 148
+  orig: 200, 148
+  offset: 0, 0
+  index: -1
+slash_electro_24
+  rotate: true
+  xy: 734, 268
+  size: 200, 146
+  orig: 200, 146
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_02
+  rotate: true
+  xy: 1357, 412
+  size: 93, 85
+  orig: 93, 85
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_03
+  rotate: false
+  xy: 1448, 375
+  size: 102, 89
+  orig: 102, 89
+  offset: 0, 0
+  index: -1
+thunder_spark_t3_04
+  rotate: true
+  xy: 1221, 340
+  size: 101, 90
+  orig: 101, 90
+  offset: 0, 0
+  index: -1

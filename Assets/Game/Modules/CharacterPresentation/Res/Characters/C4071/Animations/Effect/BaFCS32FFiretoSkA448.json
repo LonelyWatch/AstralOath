@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/banshee_fire_c_skill3_2__front_firetornado.scsp/json",
+  "atlasAddress": "characterlab/source/effect/banshee_fire_c_skill3_2__front_firetornado.atlas",
+  "pages": [
+    {
+      "name": "banshee_fire_c_skill3_2__front_firetornado.sct",
+      "address": "characterlab/source/effect/banshee_fire_c_skill3_2__front_firetornado.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

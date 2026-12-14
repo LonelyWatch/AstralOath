@@ -1,0 +1,69 @@
+
+mort_dragon3.sct
+size: 507,434
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+drg_finger_0
+  rotate: true
+  xy: 277, 173
+  size: 136, 125
+  orig: 136, 125
+  offset: 0, 0
+  index: -1
+drg_finger_a1
+  rotate: false
+  xy: 448, 2
+  size: 57, 133
+  orig: 57, 133
+  offset: 0, 0
+  index: -1
+drg_finger_a2
+  rotate: true
+  xy: 2, 352
+  size: 75, 128
+  orig: 75, 128
+  offset: 0, 0
+  index: -1
+drg_finger_a3
+  rotate: false
+  xy: 404, 173
+  size: 92, 104
+  orig: 92, 104
+  offset: 0, 0
+  index: -1
+drg_finger_b1
+  rotate: true
+  xy: 132, 352
+  size: 51, 162
+  orig: 51, 162
+  offset: 0, 0
+  index: -1
+drg_finger_b2
+  rotate: false
+  xy: 416, 279
+  size: 89, 146
+  orig: 89, 146
+  offset: 0, 0
+  index: -1
+drg_finger_b3
+  rotate: false
+  xy: 296, 311
+  size: 118, 121
+  orig: 118, 121
+  offset: 0, 0
+  index: -1
+drg_hand
+  rotate: false
+  xy: 2, 2
+  size: 273, 348
+  orig: 273, 348
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 277, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -120,12 +120,16 @@ namespace AstralOath.Client.CharacterLab
                 if(!Resolve(part,out var parent,out _))return null;
                 try
                 {
-                    // The bone matrix already carries scale. Only this explicit opt-in has identical semantics.
+                    // Source CFX repeats '?' for each flag. The full matrix already inherits both transforms.
                     string bone = ((string)part["attach"]).Split('/')[1];
-                    const string inheritScale = "?inherit_scale=1";
                     int query = bone.IndexOf('?');
-                    if (query > 0 && bone.Substring(query) == inheritScale)
+                    if (query >= 0)
+                    {
+                        string options = bone.Substring(query);
+                        if (options != "?inherit_scale=1" && options != "?inherit_scale=1?inherit_rotate=1")
+                            throw new NotSupportedException("Unsupported CFX attachment options: " + options);
                         bone = bone.Substring(0, query);
+                    }
                     var binding=new SkeletonBoneBind(parent,bone,child,position,rotation,scale);
                     if(layerNodes.TryGetValue(part,out var childNode)&&layerPlayers.TryGetValue(parent,out var parentNode))
                         layerDomain.Attach(childNode,parentNode);

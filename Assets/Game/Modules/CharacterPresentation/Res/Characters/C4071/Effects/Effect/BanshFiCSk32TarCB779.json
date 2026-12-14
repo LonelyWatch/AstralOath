@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_fire_c_skill3_2_target_f",
+      "z": "10",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "banshee_fire_c_skill3_2_target_b",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

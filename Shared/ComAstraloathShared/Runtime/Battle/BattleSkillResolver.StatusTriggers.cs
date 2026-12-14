@@ -6,7 +6,7 @@ namespace AstralOath.Shared.Battle
     public sealed partial class BattleSkillResolver
     {
         internal static bool IsImmobilizing(BattleStatusKind kind) =>
-            kind == BattleStatusKind.Stun || kind == BattleStatusKind.Sleep;
+            kind == BattleStatusKind.Stun || kind == BattleStatusKind.Sleep || kind == BattleStatusKind.Fear;
 
         private sealed partial class Execution
         {

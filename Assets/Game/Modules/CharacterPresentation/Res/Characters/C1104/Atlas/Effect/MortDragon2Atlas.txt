@@ -1,0 +1,62 @@
+
+mort_dragon2.sct
+size: 1855,840
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+drg_hair_l
+  rotate: true
+  xy: 553, 500
+  size: 295, 430
+  orig: 295, 430
+  offset: 0, 0
+  index: -1
+drg_hair_r
+  rotate: true
+  xy: 2, 500
+  size: 338, 549
+  orig: 338, 549
+  offset: 0, 0
+  index: -1
+drg_head_d
+  rotate: false
+  xy: 1029, 2
+  size: 824, 631
+  orig: 824, 631
+  offset: 0, 0
+  index: -1
+drg_head_u
+  rotate: false
+  xy: 2, 2
+  size: 1025, 496
+  orig: 1025, 496
+  offset: 0, 0
+  index: -1
+drg_jaw_b
+  rotate: false
+  xy: 1366, 635
+  size: 242, 82
+  orig: 242, 82
+  offset: 0, 0
+  index: -1
+drg_jaw_f
+  rotate: false
+  xy: 985, 635
+  size: 379, 194
+  orig: 379, 194
+  offset: 0, 0
+  index: -1
+drg_jaw_horn
+  rotate: false
+  xy: 1366, 719
+  size: 183, 110
+  orig: 183, 110
+  offset: 0, 0
+  index: -1
+drg_jaw_tooth
+  rotate: false
+  xy: 1610, 635
+  size: 76, 59
+  orig: 76, 59
+  offset: 0, 0
+  index: -1

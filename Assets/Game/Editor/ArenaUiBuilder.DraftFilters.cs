@@ -484,6 +484,11 @@ namespace AstralOath.Editor
                     .Concat(effects[skill.id].Where(effect => effect.operation == "revive_all_on_kill" &&
                         !string.IsNullOrEmpty(effect.status) && effect.status != "none").Select(effect => "status_" + effect.status))
                     .Concat(skill.alwaysCritical ? new[] { "effect_critical" } : Array.Empty<string>()))
+                // Append conditional outcomes after the existing skill-order tags.
+                .Concat(skills.Where(skill => skill.soulBurnCost > 0 && skill.soulBurnKind == "extra_turn")
+                    .Select(_ => "effect_extra_turn"))
+                .Concat(skills.Where(skill => effects[skill.id].Any(effect => effect.operation == "readiness_if_dispelled"))
+                    .Select(_ => "effect_raise"))
                 .Where(key => key != null).Distinct(StringComparer.Ordinal).ToArray();
 
         private static void PopulateDraftFilterData(ArenaDraftArt target)
@@ -518,7 +523,7 @@ namespace AstralOath.Editor
                     "AttackDown" or "DefenseDown" or "SpeedDown" or "Stun" or "Silence" or "Provoke" or "Burn" or "Bleed" or
                     "Poison" or "Unhealable" or "Unbuffable" or "HitChanceDown" or "Bomb" or "VampiricTouch" or
                     "MagicNail" or "Sleep" or "Restrict" or "Bind" or "Venom" or "Frostbite" or "Rupture" or
-                    "Targeted" or "Laceration" or "Curse" => "weaken",
+                    "Targeted" or "Laceration" or "Curse" or "Fear" or "RedirectedProvoke" or "Seal" => "weaken",
                     "Indomitable" or "Rage" or "SpiritlordProtection" or "DamageLimit" => "general",
                     _ => "enhance"
                 };
@@ -548,11 +553,12 @@ namespace AstralOath.Editor
             "block_enemy_revive" or "block_all_revive" or "extinction" => "effect_no_revive",
             "attack_damage_limit" => "status_DamageLimit",
             "dual_attack" or "force_dual_exclusive" => "effect_dual_attack",
-            "counterattack" or "counter_while_cooling" => "effect_counter",
+            "counterattack" or "counter_while_cooling" or "counter_any_ally" => "effect_counter",
             "shorten_buffs" => "effect_reduce_buff",
-            "suppress_counter" => "effect_no_counter",
+            "suppress_counter" or "suppress_other_hero_counters" => "effect_no_counter",
             "passive_damage_share" => "effect_share",
-            "damage_reduction" or "chance_damage_reduction" or "dark_critical_reduction" => "effect_guard",
+            "damage_reduction" or "chance_damage_reduction" or "dark_critical_reduction"
+                or "critical_damage_reduction" => "effect_guard",
             "hit_chance_bonus" or "passive_hit_chance" => "effect_hit",
             "passive_evasion" or "passive_evasion_fixed" or "evasion_above_half" or "ally_evasion" => "effect_evasion",
             "ignore_damage_share" => "effect_ignore_damage_share",
@@ -577,7 +583,7 @@ namespace AstralOath.Editor
         }
 
         [Serializable] private sealed class RosterFilterHero { public string id; public int baseStars, attack, defense, health, speed; }
-        [Serializable] private sealed class RosterFilterSkill { public string id, heroId; public bool alwaysCritical; }
+        [Serializable] private sealed class RosterFilterSkill { public string id, heroId, soulBurnKind; public int soulBurnCost; public bool alwaysCritical; }
         [Serializable] private sealed class RosterFilterEffect { public string skillId, operation, status, phase; }
     }
 }

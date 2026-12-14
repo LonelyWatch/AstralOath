@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f0442117304f83af782d67be5010f8, type: 3}
+  m_Name: Model
+  m_EditorClassIdentifier: 
+  skeleton: {fileID: 4900000, guid: f6b24963f0ea5f9c836e4346e17f3179, type: 3}
+  atlas: {fileID: 4900000, guid: 75def1b45757526e8726386f11720a0c, type: 3}
+  pageNames:
+  - tenebria_a01.sct
+  pages:
+  - {fileID: 2800000, guid: 8858b475a97f544d81be99adaea566d7, type: 3}
+  premultipliedAlpha: 1
+  scale: 0.01
+  materialTemplate: {fileID: 0}

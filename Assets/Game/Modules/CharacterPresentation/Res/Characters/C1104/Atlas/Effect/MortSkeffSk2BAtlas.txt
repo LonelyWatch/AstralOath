@@ -1,0 +1,69 @@
+
+mort_skeff_sk2_b.sct
+size: 851,470
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 678, 261
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sk2_ground
+  rotate: false
+  xy: 590, 2
+  size: 259, 257
+  orig: 259, 257
+  offset: 0, 0
+  index: -1
+sk2_ground_1
+  rotate: true
+  xy: 2, 2
+  size: 466, 96
+  orig: 466, 96
+  offset: 0, 0
+  index: -1
+sk2_ground_2
+  rotate: true
+  xy: 100, 2
+  size: 466, 96
+  orig: 466, 96
+  offset: 0, 0
+  index: -1
+sk2_ground_3
+  rotate: true
+  xy: 198, 2
+  size: 466, 96
+  orig: 466, 96
+  offset: 0, 0
+  index: -1
+sk2_ground_4
+  rotate: true
+  xy: 296, 2
+  size: 466, 96
+  orig: 466, 96
+  offset: 0, 0
+  index: -1
+sk2_ground_5
+  rotate: true
+  xy: 394, 2
+  size: 466, 96
+  orig: 466, 96
+  offset: 0, 0
+  index: -1
+sk2_ground_6
+  rotate: true
+  xy: 492, 2
+  size: 466, 96
+  orig: 466, 96
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: true
+  xy: 590, 261
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1

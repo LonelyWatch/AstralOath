@@ -1,0 +1,90 @@
+
+mort_skeff_sk3_1_bg.sct
+size: 1700,483
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1194, 311
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_1
+  rotate: true
+  xy: 1554, 2
+  size: 219, 131
+  orig: 219, 131
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_10
+  rotate: false
+  xy: 1365, 257
+  size: 99, 224
+  orig: 99, 224
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_2
+  rotate: true
+  xy: 1314, 2
+  size: 253, 238
+  orig: 253, 238
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_3
+  rotate: true
+  xy: 1033, 2
+  size: 388, 159
+  orig: 388, 159
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_4
+  rotate: true
+  xy: 1194, 2
+  size: 307, 118
+  orig: 307, 118
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_5
+  rotate: false
+  xy: 1466, 257
+  size: 232, 112
+  orig: 232, 112
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_6
+  rotate: false
+  xy: 1092, 392
+  size: 42, 85
+  orig: 42, 85
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_7
+  rotate: false
+  xy: 1033, 392
+  size: 57, 88
+  orig: 57, 88
+  offset: 0, 0
+  index: -1
+mort_sk3_bg2_8
+  rotate: true
+  xy: 1466, 371
+  size: 93, 121
+  orig: 93, 121
+  offset: 0, 0
+  index: -1
+mort_sk3_bg_1
+  rotate: false
+  xy: 2, 2
+  size: 1029, 475
+  orig: 1029, 475
+  offset: 0, 0
+  index: -1
+white
+  rotate: true
+  xy: 1136, 392
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1

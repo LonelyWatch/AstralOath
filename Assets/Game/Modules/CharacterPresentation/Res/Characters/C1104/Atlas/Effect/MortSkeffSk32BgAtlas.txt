@@ -1,0 +1,13 @@
+
+mort_skeff_sk3_2_bg.sct
+size: 1034,566
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+mort_sk3_bg_2
+  rotate: false
+  xy: 2, 2
+  size: 1030, 562
+  orig: 1030, 562
+  offset: 0, 0
+  index: -1

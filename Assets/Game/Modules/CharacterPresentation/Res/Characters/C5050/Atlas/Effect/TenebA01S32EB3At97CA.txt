@@ -1,0 +1,272 @@
+
+tenebria_a01_sk3_2eff_b3.sct
+size: 951,1898
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 779, 1389
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+steam_tna_1
+  rotate: false
+  xy: 842, 540
+  size: 101, 69
+  orig: 101, 69
+  offset: 0, 0
+  index: -1
+steam_tna_2
+  rotate: false
+  xy: 185, 1822
+  size: 108, 73
+  orig: 108, 73
+  offset: 0, 0
+  index: -1
+steam_tna_3
+  rotate: true
+  xy: 295, 1822
+  size: 73, 70
+  orig: 73, 70
+  offset: 0, 0
+  index: -1
+steam_tna_4
+  rotate: true
+  xy: 747, 1221
+  size: 69, 59
+  orig: 69, 59
+  offset: 0, 0
+  index: -1
+steam_tna_5
+  rotate: true
+  xy: 2, 1829
+  size: 63, 76
+  orig: 63, 76
+  offset: 0, 0
+  index: -1
+steam_tna_6
+  rotate: false
+  xy: 842, 395
+  size: 104, 84
+  orig: 104, 84
+  offset: 0, 0
+  index: -1
+steam_tna_7
+  rotate: true
+  xy: 430, 1339
+  size: 117, 83
+  orig: 117, 83
+  offset: 0, 0
+  index: -1
+steam_tna_8
+  rotate: false
+  xy: 307, 1460
+  size: 120, 77
+  orig: 120, 77
+  offset: 0, 0
+  index: -1
+steam_tna_9
+  rotate: false
+  xy: 842, 481
+  size: 102, 57
+  orig: 102, 57
+  offset: 0, 0
+  index: -1
+tna_bg_1_3
+  rotate: true
+  xy: 543, 1339
+  size: 194, 234
+  orig: 194, 234
+  offset: 0, 0
+  index: -1
+tna_bg_1_4
+  rotate: true
+  xy: 439, 1148
+  size: 189, 306
+  orig: 189, 306
+  offset: 0, 0
+  index: -1
+tna_bg_2_1
+  rotate: false
+  xy: 747, 1148
+  size: 60, 71
+  orig: 60, 71
+  offset: 0, 0
+  index: -1
+tna_bg_2_2
+  rotate: false
+  xy: 850, 290
+  size: 92, 103
+  orig: 92, 103
+  offset: 0, 0
+  index: -1
+tna_bg_2_3
+  rotate: false
+  xy: 850, 186
+  size: 93, 102
+  orig: 93, 102
+  offset: 0, 0
+  index: -1
+tna_bg_3_1
+  rotate: true
+  xy: 2, 972
+  size: 333, 435
+  orig: 333, 435
+  offset: 0, 0
+  index: -1
+tna_bg_3_2
+  rotate: false
+  xy: 2, 2
+  size: 846, 326
+  orig: 846, 326
+  offset: 0, 0
+  index: -1
+tna_bg_3_3
+  rotate: true
+  xy: 2, 330
+  size: 364, 490
+  orig: 364, 490
+  offset: 0, 0
+  index: -1
+tna_bg_3_4
+  rotate: true
+  xy: 2, 696
+  size: 274, 463
+  orig: 274, 463
+  offset: 0, 0
+  index: -1
+tna_bg_3_5
+  rotate: false
+  xy: 494, 330
+  size: 346, 397
+  orig: 346, 397
+  offset: 0, 0
+  index: -1
+tna_bg_4_1
+  rotate: true
+  xy: 842, 611
+  size: 128, 85
+  orig: 128, 85
+  offset: 0, 0
+  index: -1
+tna_bg_4_2
+  rotate: false
+  xy: 429, 1460
+  size: 112, 77
+  orig: 112, 77
+  offset: 0, 0
+  index: -1
+tna_bg_4_3
+  rotate: true
+  xy: 850, 2
+  size: 182, 98
+  orig: 182, 98
+  offset: 0, 0
+  index: -1
+tna_bg_4_4
+  rotate: false
+  xy: 809, 988
+  size: 133, 120
+  orig: 133, 120
+  offset: 0, 0
+  index: -1
+tna_bg_4_5
+  rotate: false
+  xy: 657, 1782
+  size: 211, 111
+  orig: 211, 111
+  offset: 0, 0
+  index: -1
+tna_bg_4_6
+  rotate: false
+  xy: 367, 1815
+  size: 194, 81
+  orig: 194, 81
+  offset: 0, 0
+  index: -1
+tna_bg_4_7
+  rotate: true
+  xy: 839, 741
+  size: 245, 110
+  orig: 245, 110
+  offset: 0, 0
+  index: -1
+tna_bg_4_8
+  rotate: true
+  xy: 809, 1110
+  size: 277, 131
+  orig: 277, 131
+  offset: 0, 0
+  index: -1
+tna_bg_4_9
+  rotate: false
+  xy: 657, 1535
+  size: 113, 168
+  orig: 113, 168
+  offset: 0, 0
+  index: -1
+tna_bg_5_1
+  rotate: true
+  xy: 2, 1541
+  size: 286, 181
+  orig: 286, 181
+  offset: 0, 0
+  index: -1
+tna_bg_5_2
+  rotate: true
+  xy: 185, 1541
+  size: 279, 170
+  orig: 279, 170
+  offset: 0, 0
+  index: -1
+tna_bg_5_3
+  rotate: true
+  xy: 509, 1539
+  size: 273, 146
+  orig: 273, 146
+  offset: 0, 0
+  index: -1
+tna_bg_5_4
+  rotate: false
+  xy: 467, 729
+  size: 370, 237
+  orig: 370, 237
+  offset: 0, 0
+  index: -1
+tna_bg_5_5
+  rotate: false
+  xy: 772, 1560
+  size: 152, 220
+  orig: 152, 220
+  offset: 0, 0
+  index: -1
+tna_bg_5_6
+  rotate: false
+  xy: 2, 1307
+  size: 303, 232
+  orig: 303, 232
+  offset: 0, 0
+  index: -1
+tna_bg_5_7
+  rotate: false
+  xy: 467, 968
+  size: 340, 178
+  orig: 340, 178
+  offset: 0, 0
+  index: -1
+tna_bg_5_8
+  rotate: false
+  xy: 307, 1307
+  size: 121, 151
+  orig: 121, 151
+  offset: 0, 0
+  index: -1
+tna_bg_5_9
+  rotate: true
+  xy: 357, 1539
+  size: 274, 150
+  orig: 274, 150
+  offset: 0, 0
+  index: -1

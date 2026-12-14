@@ -1,0 +1,160 @@
+
+tenebria_a01_sk3_3eff_f2.sct
+size: 256,756
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 295
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_tna_1
+  rotate: true
+  xy: 173, 426
+  size: 88, 73
+  orig: 88, 73
+  offset: 0, 0
+  index: -1
+table_tea_f
+  rotate: false
+  xy: 150, 516
+  size: 99, 53
+  orig: 99, 53
+  offset: 0, 0
+  index: -1
+table_tea_f2
+  rotate: false
+  xy: 2, 2
+  size: 242, 59
+  orig: 242, 59
+  offset: 0, 0
+  index: -1
+tea_tna_1_1
+  rotate: false
+  xy: 194, 253
+  size: 59, 139
+  orig: 59, 139
+  offset: 0, 0
+  index: -1
+tea_tna_1_2
+  rotate: false
+  xy: 77, 663
+  size: 48, 68
+  orig: 48, 68
+  offset: 0, 0
+  index: -1
+tea_tna_1_3
+  rotate: true
+  xy: 2, 223
+  size: 70, 190
+  orig: 70, 190
+  offset: 0, 0
+  index: -1
+tea_tna_1_4
+  rotate: true
+  xy: 2, 466
+  size: 42, 153
+  orig: 42, 153
+  offset: 0, 0
+  index: -1
+tea_tna_1_5
+  rotate: true
+  xy: 150, 571
+  size: 59, 97
+  orig: 59, 97
+  offset: 0, 0
+  index: -1
+tea_tna_1_6
+  rotate: false
+  xy: 2, 510
+  size: 146, 63
+  orig: 146, 63
+  offset: 0, 0
+  index: -1
+tea_tna_1_7
+  rotate: false
+  xy: 2, 619
+  size: 128, 42
+  orig: 128, 42
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_1_1
+  rotate: true
+  xy: 132, 632
+  size: 93, 122
+  orig: 93, 122
+  offset: 0, 0
+  index: -1
+tna_sk3_shot_1_2
+  rotate: true
+  xy: 2, 63
+  size: 158, 209
+  orig: 158, 209
+  offset: 0, 0
+  index: -1
+wind_tna_f_1
+  rotate: false
+  xy: 127, 727
+  size: 63, 27
+  orig: 63, 27
+  offset: 0, 0
+  index: -1
+wind_tna_f_2
+  rotate: false
+  xy: 2, 720
+  size: 71, 28
+  orig: 71, 28
+  offset: 0, 0
+  index: -1
+wind_tna_f_3
+  rotate: false
+  xy: 192, 727
+  size: 59, 23
+  orig: 59, 23
+  offset: 0, 0
+  index: -1
+wind_tna_f_4
+  rotate: false
+  xy: 2, 693
+  size: 73, 25
+  orig: 73, 25
+  offset: 0, 0
+  index: -1
+wind_tna_f_5
+  rotate: false
+  xy: 2, 663
+  size: 73, 28
+  orig: 73, 28
+  offset: 0, 0
+  index: -1
+wind_tna_f_6
+  rotate: false
+  xy: 173, 394
+  size: 79, 30
+  orig: 79, 30
+  offset: 0, 0
+  index: -1
+wind_tna_f_7
+  rotate: true
+  xy: 213, 63
+  size: 88, 39
+  orig: 88, 39
+  offset: 0, 0
+  index: -1
+wind_tna_f_8
+  rotate: true
+  xy: 213, 153
+  size: 98, 37
+  orig: 98, 37
+  offset: 0, 0
+  index: -1
+wind_tna_f_9
+  rotate: false
+  xy: 2, 575
+  size: 131, 42
+  orig: 131, 42
+  offset: 0, 0
+  index: -1

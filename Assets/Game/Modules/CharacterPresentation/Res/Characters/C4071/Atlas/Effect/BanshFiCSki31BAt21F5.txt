@@ -1,0 +1,167 @@
+
+banshee_fire_c_skill3_1_back.sct
+size: 243,644
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sep1
+  rotate: false
+  xy: 2, 2
+  size: 166, 15
+  orig: 166, 15
+  offset: 0, 0
+  index: -1
+slash/3-1
+  rotate: false
+  xy: 141, 433
+  size: 100, 61
+  orig: 100, 61
+  offset: 0, 0
+  index: -1
+slash/3-2
+  rotate: false
+  xy: 141, 496
+  size: 100, 61
+  orig: 100, 61
+  offset: 0, 0
+  index: -1
+slash/3-3
+  rotate: true
+  xy: 2, 538
+  size: 100, 61
+  orig: 100, 61
+  offset: 0, 0
+  index: -1
+slash/6-1
+  rotate: false
+  xy: 2, 127
+  size: 137, 58
+  orig: 137, 58
+  offset: 0, 0
+  index: -1
+slash/6-2
+  rotate: false
+  xy: 2, 187
+  size: 137, 58
+  orig: 137, 58
+  offset: 0, 0
+  index: -1
+slash/6-3
+  rotate: false
+  xy: 2, 247
+  size: 137, 58
+  orig: 137, 58
+  offset: 0, 0
+  index: -1
+slash/6-4
+  rotate: false
+  xy: 2, 307
+  size: 137, 58
+  orig: 137, 58
+  offset: 0, 0
+  index: -1
+slash/6-5
+  rotate: false
+  xy: 2, 367
+  size: 137, 58
+  orig: 137, 58
+  offset: 0, 0
+  index: -1
+splash22-1
+  rotate: true
+  xy: 141, 135
+  size: 296, 100
+  orig: 296, 100
+  offset: 0, 0
+  index: -1
+splash22-2
+  rotate: true
+  xy: 170, 2
+  size: 20, 70
+  orig: 20, 70
+  offset: 0, 0
+  index: -1
+splash22-3-1
+  rotate: false
+  xy: 2, 427
+  size: 137, 35
+  orig: 137, 35
+  offset: 0, 0
+  index: -1
+splash22-3-2
+  rotate: false
+  xy: 2, 464
+  size: 137, 35
+  orig: 137, 35
+  offset: 0, 0
+  index: -1
+splash22-3-3
+  rotate: false
+  xy: 2, 501
+  size: 137, 35
+  orig: 137, 35
+  offset: 0, 0
+  index: -1
+splash22-4-1
+  rotate: false
+  xy: 2, 19
+  size: 153, 34
+  orig: 153, 34
+  offset: 0, 0
+  index: -1
+splash22-4-2
+  rotate: false
+  xy: 2, 55
+  size: 153, 34
+  orig: 153, 34
+  offset: 0, 0
+  index: -1
+splash22-4-3
+  rotate: false
+  xy: 2, 91
+  size: 153, 34
+  orig: 153, 34
+  offset: 0, 0
+  index: -1
+splash_9-2-b
+  rotate: true
+  xy: 172, 610
+  size: 32, 65
+  orig: 32, 65
+  offset: 0, 0
+  index: -1
+splash_9-3-b
+  rotate: false
+  xy: 65, 538
+  size: 54, 97
+  orig: 54, 97
+  offset: 0, 0
+  index: -1
+splash_9-4-b
+  rotate: true
+  xy: 157, 24
+  size: 58, 81
+  orig: 58, 81
+  offset: 0, 0
+  index: -1
+splash_9-5-b
+  rotate: true
+  xy: 157, 84
+  size: 49, 66
+  orig: 49, 66
+  offset: 0, 0
+  index: -1
+splash_9-6-b
+  rotate: false
+  xy: 121, 559
+  size: 49, 66
+  orig: 49, 66
+  offset: 0, 0
+  index: -1
+splash_9-7-b
+  rotate: true
+  xy: 172, 559
+  size: 49, 66
+  orig: 49, 66
+  offset: 0, 0
+  index: -1

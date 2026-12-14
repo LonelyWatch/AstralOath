@@ -13596,6 +13596,438 @@
       "textId": "stic_wintersword_skeffnm",
       "text": "激流（无法解除）",
       "displaySha256": "2db5fd587acc6cf1db8db0e5ed5fe9e555d21b8eda2f837e2beb5449393715c9"
+    },
+    "battle.skill.c1104.s1.burn.description": {
+      "sourceId": "sk_c1104_1us",
+      "textId": "sk_c1104_1us_de",
+      "text": "效果发生率提升为100%。",
+      "displaySha256": "baa9cdd5a86f332381442e0b7dc021d989b1c1e5e0c3d3ec3ca17c8752de464c"
+    },
+    "battle.skill.c1104.s1.description": {
+      "sourceId": "sk_c1104_1u",
+      "textId": "sk_c1104_1u_de",
+      "text": "刺穿攻击敌人，并有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。无视最大生命值低于自身目标的效果抗性。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1104_1u.sk_add_rate1",
+          "value": "0.4"
+        }
+      },
+      "displaySha256": "b140409c084a6569a9d923d4402fc414969f666b48a422b13254d79ba4c374c5"
+    },
+    "battle.skill.c1104.s1.name": {
+      "sourceId": "sk_c1104_1u",
+      "textId": "sk_c1104_1u_sknm",
+      "text": "灭绝",
+      "sourceIcon": "sk_c1104_1",
+      "displaySha256": "958c9351a32a555b74c9bafe6bd0a81ec259b84e916debcc9755fc932f6663f6"
+    },
+    "battle.skill.c1104.s1.unawakened.description": {
+      "sourceId": "sk_c1104_1",
+      "textId": "sk_c1104_1_de",
+      "text": "刺穿攻击敌人，并有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。无视最大生命值低于自身目标的效果抗性。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1104_1.sk_add_rate1",
+          "value": "0.4"
+        }
+      },
+      "displaySha256": "0a5b514fe2c79540c3c6f5ce30e0c16216bac27c8d2364b30eb1ffe8e8248985"
+    },
+    "battle.skill.c1104.s2.description": {
+      "sourceId": "sk_c1104_2",
+      "textId": "sk_c1104_2_de",
+      "text": "不会被附加<#FFFFFF>无法行动类弱化效果</>。\\n除自身外的英雄无法发动反击。\\n我军人员受到攻击时，有20%的几率发动反击，反击时使用圣恩。\\n圣恩：根据自身最大生命值使全体我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>、使自身在2回合内获得<#FFFFFF>速度提升</>效果。",
+      "displaySha256": "22b2acaf68fab8b6f88cc5434e1915910a542ff97dd4f1392ac1942326aa9a19"
+    },
+    "battle.skill.c1104.s2.name": {
+      "sourceId": "sk_c1104_2",
+      "textId": "sk_c1104_2_sknm",
+      "text": "绝对威严",
+      "sourceIcon": "sk_c1104_2",
+      "displaySha256": "f1f3f8674d47a602ff55e3eeb2773482f170a0054fb069eb3758ae570e7e89c2"
+    },
+    "battle.skill.c1104.s3.description": {
+      "sourceId": "sk_c1104_3",
+      "textId": "sk_c1104_3_de",
+      "text": "降临后攻击全体敌人，在2回合内造成<#FFFFFF>恐惧</>效果后，恢复自身生命值。对最大生命值最高的敌人造成70%的防御力<#FFFFFF>穿透</>，且无视最大生命值低于自身目标的效果抗性。根据自身最大生命值等比提升伤害量和恢复量。",
+      "displaySha256": "82bba907a9bb7ba9f16a04e71f81505321505e8a4c75942135d16b576622207e"
+    },
+    "battle.skill.c1104.s3.name": {
+      "sourceId": "sk_c1104_3",
+      "textId": "sk_c1104_3_sknm",
+      "text": "降临：魔勒特雷斯",
+      "sourceIcon": "sk_c1104_3",
+      "displaySha256": "b8a2c2e40a8d63feb5da2fa3e9bc537e37490960021459ac5e0baa38c9a5dc94"
+    },
+    "battle.skill.c1104.s4.description": {
+      "sourceId": "sk_c1104_2",
+      "textId": "sk_c1104_2_de",
+      "text": "不会被附加<#FFFFFF>无法行动类弱化效果</>。\\n除自身外的英雄无法发动反击。\\n我军人员受到攻击时，有20%的几率发动反击，反击时使用圣恩。\\n圣恩：根据自身最大生命值使全体我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>、使自身在2回合内获得<#FFFFFF>速度提升</>效果。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "22b2acaf68fab8b6f88cc5434e1915910a542ff97dd4f1392ac1942326aa9a19"
+    },
+    "battle.skill.c1104.s4.name": {
+      "sourceId": "sk_c1104_4",
+      "textId": "sk_c1104_4_sknm",
+      "text": "圣恩",
+      "sourceIcon": "sk_c1104_2",
+      "displaySha256": "83bf7c64a86bed27c940c23ff6c1719d427d7245eff41652c2b65745a024ae9c"
+    },
+    "battle.skill.c1112.s1.burn.description": {
+      "sourceId": "sk_c1112_1s",
+      "textId": "sk_c1112_1s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c1112.s1.description": {
+      "sourceId": "sk_c1112_1",
+      "textId": "sk_c1112_1_de",
+      "text": "召唤人偶攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1112_1.sk_add_rate1",
+          "value": "0.25"
+        }
+      },
+      "displaySha256": "b5d01c101060203c71e8a206909935248e97a0ece767c27a247b8a2fe818adc5"
+    },
+    "battle.skill.c1112.s1.name": {
+      "sourceId": "sk_c1112_1",
+      "textId": "sk_c1112_1_sknm",
+      "text": "行星的呼唤",
+      "sourceIcon": "sk_c1112_1",
+      "displaySha256": "19f1c6c0836973f85eb288d3bccea22012f4b99190f34e376623289f84ce0cf0"
+    },
+    "battle.skill.c1112.s2.description": {
+      "sourceId": "sk_c1112_2",
+      "textId": "sk_c1112_2_de",
+      "text": "使非精英、首领的敌人速攻值提升效果降低50%。\\n若敌人使用非攻击类技能，则使用平静。\\n平静：攻击全体敌人，使强化效果减少1回合后，使自身速攻值提升30%。",
+      "displaySha256": "61c234ddabc55a0ac784c0ca52d004139f3fa8481ff18935705b9c9c9ef06f4f"
+    },
+    "battle.skill.c1112.s2.name": {
+      "sourceId": "sk_c1112_2",
+      "textId": "sk_c1112_2_sknm",
+      "text": "行星的引导者",
+      "sourceIcon": "sk_c1112_2",
+      "displaySha256": "4d030abe86d37288f417e7e688d0a18b00d532eebcd12935d4c7f69aa67381e9"
+    },
+    "battle.skill.c1112.s3.description": {
+      "sourceId": "sk_c1112_3u",
+      "textId": "sk_c1112_3u_de",
+      "text": "用行星科技攻击全体敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>命中降低</>、<#FFFFFF>无法强化</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1112_3u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "3d1a21a2ab890e8d2f7e4533f7010e47dd39c85f5726dbc98c6e856cf0060110"
+    },
+    "battle.skill.c1112.s3.name": {
+      "sourceId": "sk_c1112_3u",
+      "textId": "sk_c1112_3u_sknm",
+      "text": "星陨",
+      "sourceIcon": "sk_c1112_3",
+      "displaySha256": "5b69e3122fcba76b002f9f47d387b129318a5e7e467c72aa2062629b224b9169"
+    },
+    "battle.skill.c1112.s3.unawakened.description": {
+      "sourceId": "sk_c1112_3",
+      "textId": "sk_c1112_3_de",
+      "text": "用行星科技攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>无法强化</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1112_3.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "a4a56c9a34137b95902b9ef5f281fd8d71a442618abfc8dde6ee4026e4478a54"
+    },
+    "battle.skill.c1112.s4.description": {
+      "sourceId": "sk_c1112_2",
+      "textId": "sk_c1112_2_de",
+      "text": "使非精英、首领的敌人速攻值提升效果降低50%。\\n若敌人使用非攻击类技能，则使用平静。\\n平静：攻击全体敌人，使强化效果减少1回合后，使自身速攻值提升30%。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "61c234ddabc55a0ac784c0ca52d004139f3fa8481ff18935705b9c9c9ef06f4f"
+    },
+    "battle.skill.c1112.s4.name": {
+      "sourceId": "sk_c1112_4",
+      "textId": "sk_c1112_4_sknm",
+      "text": "平静",
+      "sourceIcon": "sk_c1112_2",
+      "displaySha256": "648e6fb8bce1f993bc332c7d0d25288e7060871f287d65eae827f87511309e59"
+    },
+    "battle.skill.c4071.s1.description": {
+      "sourceId": "sk_c4071_1",
+      "textId": "sk_c4071_1_de",
+      "text": "尖锐地抓击目标后，将部分伤害量作为生命值恢复。",
+      "displaySha256": "7705ce90176e1844f64225330d12d43296780b15c07bc9f2671200546a6aae42"
+    },
+    "battle.skill.c4071.s1.name": {
+      "sourceId": "sk_c4071_1",
+      "textId": "sk_c4071_1_sknm",
+      "text": "吸血",
+      "sourceIcon": "sk_c4071_1",
+      "displaySha256": "0c8abadacd7fb6716251de01c874a5ffdbcc1f5881f3732c2fe4b6d6db171b1d"
+    },
+    "battle.skill.c4071.s2.description": {
+      "sourceId": "sk_c4071_2u",
+      "textId": "sk_c4071_2u_de",
+      "text": "攻击敌人，使其速攻值降低<#FF9900>{per(sk_eff_value1)}%</>，且在2回合内造成<#FFFFFF>速度降低</>，使自身在2回合内<#FFFFFF>速度提升</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c4071_2u.sk_eff_value1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "01e16fa4a84864a5ddf0cf31ab83325d7c392514f22fbe80f594a3111f252405"
+    },
+    "battle.skill.c4071.s2.name": {
+      "sourceId": "sk_c4071_2u",
+      "textId": "sk_c4071_2u_sknm",
+      "text": "仇恨一击",
+      "sourceIcon": "sk_c4071_2",
+      "displaySha256": "7f52e9c69ec5c4d5d2bbd38a8aba3c2bf05fcd20837ad15d6d2bad0cbdf72773"
+    },
+    "battle.skill.c4071.s2.unawakened.description": {
+      "sourceId": "sk_c4071_2",
+      "textId": "sk_c4071_2_de",
+      "text": "攻击敌人，使其速攻值降低<#FF9900>{per(sk_eff_value1)}%</>。",
+      "parameters": {
+        "sk_eff_value1": {
+          "sourceField": "sk_c4071_2.sk_eff_value1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "17a815131cf6a73c513bce25157fac675e76df91e6b1e71c800c9a8af16cda63"
+    },
+    "battle.skill.c4071.s3.burn.description": {
+      "sourceId": "sk_c4071_3s",
+      "textId": "sk_c4071_3s_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c4071.s3.description": {
+      "sourceId": "sk_c4071_3",
+      "textId": "sk_c4071_3_de",
+      "text": "攻击敌人，解除目标身上的所有强化效果，在2回合内造成<#FFFFFF>无法强化</>效果后，使自身在2回合内<#FFFFFF>攻击力提升</>且<#FFFFFF>防御力提升</>。",
+      "displaySha256": "708c7a64ab14daa7b629af0e56454e835b1a05b25a765be21ce2991003b2c329"
+    },
+    "battle.skill.c4071.s3.name": {
+      "sourceId": "sk_c4071_3",
+      "textId": "sk_c4071_3_sknm",
+      "text": "冤魂抹杀",
+      "sourceIcon": "sk_c4071_3",
+      "displaySha256": "5edc9f16147ef08acc9caf764c331d155bf594e2bd409853f17b2af6ba99bc06"
+    },
+    "battle.skill.c5004.s1.burn.description": {
+      "sourceId": "sk_c5004_1s",
+      "textId": "sk_c5004_1s_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c5004.s1.description": {
+      "sourceId": "sk_c5004_1",
+      "textId": "sk_c5004_1_de",
+      "text": "有<#FF9900>{per(sk_start_rate)}%</>的几率在2回合内对敌人造成<#FFFFFF>封印</>效果后，用闪电进行攻击。",
+      "parameters": {
+        "sk_start_rate": {
+          "sourceField": "sk_c5004_1.sk_start_rate",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "8f81f06eea588cd9511b7c4e7833d9cdb4b8cb9a4386c4dbc39aa2b6613a4d06"
+    },
+    "battle.skill.c5004.s1.name": {
+      "sourceId": "sk_c5004_1",
+      "textId": "sk_c5004_1_sknm",
+      "text": "混沌之手",
+      "sourceIcon": "sk_m9194_1",
+      "displaySha256": "203367359c6c5620b25c4b7af3a22dfdae69645378b42ba3aaef15b2495d500a"
+    },
+    "battle.skill.c5004.s2.description": {
+      "sourceId": "sk_c5004_2",
+      "textId": "sk_c5004_2_de",
+      "text": "受到暴击时，获得<#FF9900>{per(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。\\n使用基本技能后，若目标处于<#FFFFFF>封印</>状态，则使自身在1回合内获得<#FFFFFF>攻击力提升</>效果后，使用喷发。\\n喷发：攻击全体敌人，根据自身攻击力造成等比的额外伤害。使自身速攻值提升25%后，获得专注力1点。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c5004_2.cs_refer",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "a5541a57f2df21cdf62a370372c93325cfd7939090d6481687f18447a4cad556"
+    },
+    "battle.skill.c5004.s2.name": {
+      "sourceId": "sk_c5004_2",
+      "textId": "sk_c5004_2_sknm",
+      "text": "扭曲的魔力",
+      "sourceIcon": "pa_m9194_2",
+      "displaySha256": "ed4744987b0d4bb36bf22d702ff4156457aec5f8642faff2615fee83b2e0581b"
+    },
+    "battle.skill.c5004.s3.description": {
+      "sourceId": "sk_c5004_3u",
+      "textId": "sk_c5004_3u_de",
+      "text": "用伊利欧斯的魔力攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>、各有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成2个<#FFFFFF>烧伤</>效果。获得<#FFFFFF>额外回合</>。此攻击不会触发反击。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c5004_3u.sk_add_rate1",
+          "value": "0.55"
+        },
+        "sk_add_rate2": {
+          "sourceField": "sk_c5004_3u.sk_add_rate2",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "2f4b81528473dcdf51bc9e9310f47b2d01554df1af10a66d6840d1d8b1204ccd"
+    },
+    "battle.skill.c5004.s3.name": {
+      "sourceId": "sk_c5004_3u",
+      "textId": "sk_c5004_3u_sknm",
+      "text": "败局",
+      "sourceIcon": "sk_m9194_3",
+      "displaySha256": "99f600c08113cb779e62d1c01c0a5a7df463e481583654f9f4544afe13965ea4"
+    },
+    "battle.skill.c5004.s3.unawakened.description": {
+      "sourceId": "sk_c5004_3",
+      "textId": "sk_c5004_3_de",
+      "text": "用伊利欧斯的魔力攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>、各有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成2个<#FFFFFF>烧伤</>效果。获得<#FFFFFF>额外回合</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c5004_3.sk_add_rate1",
+          "value": "0.55"
+        },
+        "sk_add_rate2": {
+          "sourceField": "sk_c5004_3.sk_add_rate2",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "6594a8a5a7d2b3ae74a03045e09eadd6bdf40f08851003568d8933c85be36994"
+    },
+    "battle.skill.c5004.s4.description": {
+      "sourceId": "sk_c5004_2",
+      "textId": "sk_c5004_2_de",
+      "text": "受到暴击时，获得<#FF9900>{per(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。\\n使用基本技能后，若目标处于<#FFFFFF>封印</>状态，则使自身在1回合内获得<#FFFFFF>攻击力提升</>效果后，使用喷发。\\n喷发：攻击全体敌人，根据自身攻击力造成等比的额外伤害。使自身速攻值提升25%后，获得专注力1点。",
+      "sourceAliasReason": "Hidden owner description",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c5004_2.cs_refer",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "a5541a57f2df21cdf62a370372c93325cfd7939090d6481687f18447a4cad556"
+    },
+    "battle.skill.c5004.s4.name": {
+      "sourceId": "sk_c5004_4",
+      "textId": "sk_c5004_4_sknm",
+      "text": "喷发",
+      "sourceIcon": "pa_m9194_2",
+      "displaySha256": "caeb6f71060e4e6a629e82026f799d482771a0c621b68a55180876db345f4a91"
+    },
+    "battle.skill.c5050.s1.burn.description": {
+      "sourceId": "sk_c5050_1s",
+      "textId": "sk_c5050_1s_de",
+      "text": "获得额外回合。",
+      "displaySha256": "65c9b7cc071587bb844b8f96a8fd88a62f9bf6814159429aa054a34b8c4723fa"
+    },
+    "battle.skill.c5050.s1.description": {
+      "sourceId": "sk_c5050_1",
+      "textId": "sk_c5050_1_de",
+      "text": "用神秘之力攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>指定挑衅</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c5050_1.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "1f7dd56cbc7af5b27a5a31af691cc3bcfb3de014daf2df40bc02e9f0263d9511"
+    },
+    "battle.skill.c5050.s1.name": {
+      "sourceId": "sk_c5050_1",
+      "textId": "sk_c5050_1_sknm",
+      "text": "一对",
+      "sourceIcon": "sk_c5050_1",
+      "displaySha256": "448a2107c7f32ed6cb25a7b33442b088cb95011153a46e0574904694bffffea1"
+    },
+    "battle.skill.c5050.s2.description": {
+      "sourceId": "sk_c5050_2",
+      "textId": "sk_c5050_2_de",
+      "text": "我军之中有人受到处于<#FFFFFF>挑衅</>、<#FFFFFF>指定挑衅</>状态的敌人攻击时，使用洗牌。\\n洗牌：攻击全体敌人，在1回合内造成<#FFFFFF>随机弱化效果</>。根据目标最大生命值对处于挑衅、指定挑衅状态的目标造成等比的额外伤害。",
+      "displaySha256": "be0e8417d5f00349ea9d0a59fea4cde94f20eae4b9a61a7fd526272b6ea1f7e3"
+    },
+    "battle.skill.c5050.s2.name": {
+      "sourceId": "sk_c5050_2",
+      "textId": "sk_c5050_2_sknm",
+      "text": "万用牌",
+      "sourceIcon": "sk_c5050_2",
+      "displaySha256": "c7479faf17ed96b4833bb78402a168a06d6a3d7201159b2ed0538a4093088934"
+    },
+    "battle.skill.c5050.s3.description": {
+      "sourceId": "sk_c5050_3u",
+      "textId": "sk_c5050_3u_de",
+      "text": "攻击被茶会迷惑的全体敌人，解除1个强化效果，并在2回合内造成<#FFFFFF>无法强化</>效果，在1回合内造成<#FFFFFF>指定挑衅</>。",
+      "displaySha256": "c4aa2337d7ff631ecf55a1720c385adfedeb8ca361e0b35d4c7b270c4b5b2867"
+    },
+    "battle.skill.c5050.s3.name": {
+      "sourceId": "sk_c5050_3u",
+      "textId": "sk_c5050_3u_sknm",
+      "text": "茶会",
+      "sourceIcon": "sk_c5050_3",
+      "displaySha256": "9ac68581439a400c74a3e21fd3073398b6427355663e416ae9b57abc79e95dde"
+    },
+    "battle.skill.c5050.s3.unawakened.description": {
+      "sourceId": "sk_c5050_3",
+      "textId": "sk_c5050_3_de",
+      "text": "攻击被茶会迷惑的全体敌人，在2回合内造成<#FFFFFF>无法强化</>效果，并在1回合内造成<#FFFFFF>指定挑衅</>。",
+      "displaySha256": "ca53bad28ef2c48873baf95da0bb805f37eb66544f48949933489a6fe7654968"
+    },
+    "battle.skill.c5050.s4.description": {
+      "sourceId": "sk_c5050_4",
+      "textId": "sk_c5050_2_de",
+      "text": "我军之中有人受到处于<#FFFFFF>挑衅</>、<#FFFFFF>指定挑衅</>状态的敌人攻击时，使用洗牌。\\n洗牌：攻击全体敌人，在1回合内造成<#FFFFFF>随机弱化效果</>。根据目标最大生命值对处于挑衅、指定挑衅状态的目标造成等比的额外伤害。",
+      "displaySha256": "be0e8417d5f00349ea9d0a59fea4cde94f20eae4b9a61a7fd526272b6ea1f7e3"
+    },
+    "battle.skill.c5050.s4.name": {
+      "sourceId": "sk_c5050_4",
+      "textId": "sk_c5050_4_sknm",
+      "text": "洗牌",
+      "sourceIcon": "sk_c5050_2",
+      "displaySha256": "39422bfba14886c3e065cc3de16f4f7fe53831ced117d000efbc2a67765d08c2"
+    },
+    "battle.status.fear.description": {
+      "sourceId": "fear",
+      "textId": "stic_fear_de",
+      "text": "在持续回合内无法行动。回合开始时，有40%的几率解除。",
+      "displaySha256": "141eddb3363e22c035df7f855189d816273d9b826881c34c8c1d7a50be1d9de7"
+    },
+    "battle.status.fear.name": {
+      "sourceId": "fear",
+      "textId": "stic_fear_skeffnm",
+      "text": "恐惧",
+      "displaySha256": "aa23878467ce0d30be7987ea0019848f28280434dda6d84c0bbb0999e6aadda9"
+    },
+    "battle.status.redirectedprovoke.description": {
+      "sourceId": "redirectedprovoke",
+      "textId": "stic_provoke_hp_de",
+      "text": "回合开始时，会被迫对最大生命值最高的敌人使用基本技能。",
+      "displaySha256": "f17c5ca76be19f7edebea29db5c30886aeaca952f1230a8470a4f4ba1ab804c6"
+    },
+    "battle.status.redirectedprovoke.name": {
+      "sourceId": "redirectedprovoke",
+      "textId": "stic_provoke_hp_skeffnm",
+      "text": "指定挑衅",
+      "displaySha256": "50fab3c2c678cd947e618ee8602798dad6f91c7e5fdc8d112ed736c5661c4e8a"
+    },
+    "battle.status.seal.description": {
+      "sourceId": "seal",
+      "textId": "stic_dizzy_de",
+      "text": "被动技能的效果将不会发动。只适用于英雄。",
+      "displaySha256": "da260c27b829f88b856bcf0165d696464e65e5c2faf68c339227f79ac6250f5b"
+    },
+    "battle.status.seal.name": {
+      "sourceId": "seal",
+      "textId": "stic_dizzy_skeffnm",
+      "text": "封印",
+      "displaySha256": "8dce51857e2dc21ecf80ef98388092f0470326c4b0728a919e168af74dda7610"
     }
   }
 }

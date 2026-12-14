@@ -1,0 +1,69 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "m_mercedes_evil_skill_01_dw",
+      "format": "spine",
+      "globalZ": 990.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_01_front",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "m_mercedes_evil_skill_01_back",
+      "z": "-5",
+      "format": "spine"
+    },
+    {
+      "source": "m_mercedes_evil_skill_01_pati1",
+      "z": "7",
+      "delay": "734",
+      "format": "particle"
+    },
+    {
+      "source": "m_mercedes_evil_skill_01_pati2",
+      "y": "50",
+      "z": "9",
+      "delay": "1600",
+      "format": "particle"
+    },
+    {
+      "source": "m_mercedes_evil_skill_01_pati2",
+      "y": "350",
+      "z": "9",
+      "delay": "1667",
+      "format": "particle"
+    },
+    {
+      "source": "m_mercedes_evil_skill_01_pati3",
+      "z": "-7",
+      "delay": "1050",
+      "format": "particle"
+    },
+    {
+      "source": "m_mercedes_skill_01_circle_node",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "m_mercedes_skill_01_circle1",
+      "format": "spine",
+      "globalZ": 998.0,
+      "attach": "m_mercedes_skill_01_circle_node/rot1?inherit_scale=1?inherit_rotate=1"
+    },
+    {
+      "source": "m_mercedes_skill_01_circle2",
+      "format": "spine",
+      "globalZ": 997.0,
+      "attach": "m_mercedes_skill_01_circle_node/rot2?inherit_scale=1?inherit_rotate=1"
+    },
+    {
+      "source": "m_mercedes_skill_01_circle3",
+      "format": "spine",
+      "globalZ": 996.0,
+      "attach": "m_mercedes_skill_01_circle_node/rot3?inherit_scale=1?inherit_rotate=1"
+    }
+  ]
+}

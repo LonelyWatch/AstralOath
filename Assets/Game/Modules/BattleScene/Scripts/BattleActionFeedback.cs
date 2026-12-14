@@ -60,6 +60,9 @@ namespace AstralOath.Client.BattleScene
         private static (string Source, string Bone) StatusCue(BattleStatusKind kind) => kind switch
             {
                 BattleStatusKind.HitChanceUp => ("stse_accuracy_up", "top"),
+                BattleStatusKind.Fear => ("stse_fear", "top"),
+                BattleStatusKind.RedirectedProvoke => ("taunt_angry", "top"),
+                BattleStatusKind.Seal => ("stse_dizzy", "top"),
                 BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp or BattleStatusKind.Torrent => ("stse_attackpower_up", "top"),
                 BattleStatusKind.DefenseUp or BattleStatusKind.CriticalResistanceUp or BattleStatusKind.EffectivenessUp
                     or BattleStatusKind.EffectResistanceUp or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort => ("stse_defense_up", "top"),

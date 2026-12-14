@@ -12917,6 +12917,10 @@
       "Source": "statName9"
     },
     {
+      "Name": "StatRedirectProvF810",
+      "Source": "status_RedirectedProvoke"
+    },
+    {
       "Name": "StatResistance",
       "Source": "Stat resistance"
     },
@@ -13081,6 +13085,10 @@
       "Source": "status_EvasionUp"
     },
     {
+      "Name": "StatusFear",
+      "Source": "status_Fear"
+    },
+    {
       "Name": "StatusFrostbite",
       "Source": "status_Frostbite"
     },
@@ -13167,6 +13175,10 @@
     {
       "Name": "StatusRupture",
       "Source": "status_Rupture"
+    },
+    {
+      "Name": "StatusSeal",
+      "Source": "status_Seal"
     },
     {
       "Name": "StatusSilence",

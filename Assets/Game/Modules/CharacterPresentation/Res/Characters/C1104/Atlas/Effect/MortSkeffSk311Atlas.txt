@@ -1,0 +1,307 @@
+
+mort_skeff_sk3_1_1.sct
+size: 993,1011
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_17
+  rotate: true
+  xy: 464, 63
+  size: 78, 44
+  orig: 78, 44
+  offset: 0, 0
+  index: -1
+cloud_big_01
+  rotate: false
+  xy: 881, 813
+  size: 97, 86
+  orig: 97, 86
+  offset: 0, 0
+  index: -1
+cloud_big_03
+  rotate: false
+  xy: 881, 696
+  size: 110, 115
+  orig: 110, 115
+  offset: 0, 0
+  index: -1
+cloud_big_04
+  rotate: false
+  xy: 702, 872
+  size: 85, 84
+  orig: 85, 84
+  offset: 0, 0
+  index: -1
+cloud_big_05
+  rotate: false
+  xy: 867, 578
+  size: 123, 116
+  orig: 123, 116
+  offset: 0, 0
+  index: -1
+cloud_big_06
+  rotate: false
+  xy: 765, 640
+  size: 91, 75
+  orig: 91, 75
+  offset: 0, 0
+  index: -1
+dust_fu3_1_9
+  rotate: true
+  xy: 2, 935
+  size: 74, 106
+  orig: 74, 106
+  offset: 0, 0
+  index: -1
+dust_fu3_2_1
+  rotate: false
+  xy: 702, 720
+  size: 67, 150
+  orig: 67, 150
+  offset: 0, 0
+  index: -1
+dust_si_2
+  rotate: false
+  xy: 789, 862
+  size: 81, 93
+  orig: 81, 93
+  offset: 0, 0
+  index: -1
+dust_tt_1_10
+  rotate: true
+  xy: 872, 901
+  size: 64, 88
+  orig: 64, 88
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 309, 832
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_1
+  rotate: false
+  xy: 524, 60
+  size: 424, 99
+  orig: 424, 99
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_2
+  rotate: true
+  xy: 560, 733
+  size: 235, 87
+  orig: 235, 87
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_3
+  rotate: false
+  xy: 560, 970
+  size: 180, 39
+  orig: 180, 39
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_4
+  rotate: true
+  xy: 649, 733
+  size: 190, 51
+  orig: 190, 51
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_5
+  rotate: true
+  xy: 549, 383
+  size: 348, 127
+  orig: 348, 127
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_6
+  rotate: true
+  xy: 309, 437
+  size: 393, 154
+  orig: 393, 154
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_7
+  rotate: false
+  xy: 2, 63
+  size: 460, 115
+  orig: 460, 115
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_8
+  rotate: true
+  xy: 480, 790
+  size: 214, 78
+  orig: 214, 78
+  offset: 0, 0
+  index: -1
+mort_sk3_smk8_9
+  rotate: true
+  xy: 970, 60
+  size: 104, 18
+  orig: 104, 18
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_01
+  rotate: true
+  xy: 678, 383
+  size: 335, 85
+  orig: 335, 85
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_02
+  rotate: false
+  xy: 524, 2
+  size: 467, 56
+  orig: 467, 56
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_03
+  rotate: true
+  xy: 180, 456
+  size: 489, 60
+  orig: 489, 60
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_04
+  rotate: true
+  xy: 242, 456
+  size: 450, 65
+  orig: 450, 65
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_05
+  rotate: true
+  xy: 96, 456
+  size: 477, 82
+  orig: 477, 82
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_06
+  rotate: true
+  xy: 950, 275
+  size: 42, 14
+  orig: 42, 14
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_07
+  rotate: false
+  xy: 2, 2
+  size: 520, 59
+  orig: 520, 59
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_08
+  rotate: true
+  xy: 950, 60
+  size: 213, 18
+  orig: 213, 18
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_09
+  rotate: true
+  xy: 465, 437
+  size: 351, 82
+  orig: 351, 82
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_10
+  rotate: true
+  xy: 283, 908
+  size: 36, 24
+  orig: 36, 24
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_11
+  rotate: false
+  xy: 488, 383
+  size: 41, 46
+  orig: 41, 46
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_12
+  rotate: true
+  xy: 242, 908
+  size: 36, 39
+  orig: 36, 39
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_13
+  rotate: true
+  xy: 771, 717
+  size: 143, 61
+  orig: 143, 61
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_14
+  rotate: true
+  xy: 834, 717
+  size: 119, 45
+  orig: 119, 45
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_15
+  rotate: false
+  xy: 110, 935
+  size: 63, 46
+  orig: 63, 46
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_16
+  rotate: false
+  xy: 766, 321
+  size: 75, 59
+  orig: 75, 59
+  offset: 0, 0
+  index: -1
+mort_sk3_steam_17
+  rotate: true
+  xy: 2, 456
+  size: 472, 92
+  orig: 472, 92
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 766, 161
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_purio_1_1
+  rotate: false
+  xy: 2, 180
+  size: 298, 274
+  orig: 298, 274
+  offset: 0, 0
+  index: -1
+smoke_purio_1_2
+  rotate: true
+  xy: 302, 180
+  size: 255, 184
+  orig: 255, 184
+  offset: 0, 0
+  index: -1
+smoke_purio_1_3
+  rotate: true
+  xy: 488, 161
+  size: 220, 276
+  orig: 220, 276
+  offset: 0, 0
+  index: -1
+smoke_purio_1_4
+  rotate: true
+  xy: 765, 383
+  size: 255, 100
+  orig: 255, 100
+  offset: 0, 0
+  index: -1
+smoke_purio_1_5
+  rotate: true
+  xy: 867, 321
+  size: 255, 119
+  orig: 255, 119
+  offset: 0, 0
+  index: -1

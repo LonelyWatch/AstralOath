@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/m_mercedes_skill_01_circle_node.scsp/json",
+  "atlasAddress": "characterlab/source/effect/m_mercedes_skill_01_circle_node.atlas",
+  "pages": [
+    {
+      "name": "m_mercedes_skill_01_circle_node.sct",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle_node.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

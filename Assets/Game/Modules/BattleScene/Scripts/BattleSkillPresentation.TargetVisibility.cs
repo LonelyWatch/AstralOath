@@ -39,6 +39,12 @@ namespace AstralOath.Client.BattleScene
             (float At, JObject Node, float Duration, JObject[] Modulators)[] cues)
         {
             string id = (string)node["id"];
+            // Mort's ca layer starts with the portrait and ends after the landing. Other 65 cues remain unverified.
+            if ((int?)node["blend_target"] == 65 && (string)node["category"] == "m2" && id == "ca" &&
+                node["color"] == null && Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f &&
+                Number(node, "fadeIn") == 0f && cues.Any(c => Kind(c.Node) == "CUTIN" && (string)c.Node["args"] == "sk_c1104_3"))
+                return cues.Any(stop => stop.At >= at && Kind(stop.Node) == "STOP" &&
+                    (string)stop.Node["targetId"] == id && Number(stop.Node, "time") == 0f);
             // Doris has two explicitly stopped caster fades, one per side of the portrait.
             if (node["blend_target"] == null && node["category"] == null && id is "self" or "self_final" &&
                 Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f &&
@@ -64,14 +70,17 @@ namespace AstralOath.Client.BattleScene
             // The fixed graphs explicitly call 55 "cb_without_self" and 66 "target_hide".
             IEnumerable<BattlePreviewActor> affected = (int?)node["blend_target"] switch
             {
-                null => new[] { caster },
+                null or 65 => new[] { caster },
                 55 => participants.Where(actor => actor != caster),
                 _ => recipients
             };
+            var renderers = affected.Where(actor => actor && actor.PresentationRenderer)
+                .Select(actor => actor.PresentationRenderer);
+            if ((int?)node["blend_target"] == 65 && casterShadow && casterShadow.TryGetComponent<Renderer>(out var shadow))
+                renderers = renderers.Append(shadow);
             var layer = new TargetLayer
             {
-                Bodies = affected.Where(actor => actor && actor.PresentationRenderer)
-                    .Select(actor => actor.PresentationRenderer).Distinct().ToArray(),
+                Bodies = renderers.Distinct().ToArray(),
                 Start = time,
                 FadeSeconds = Seconds(node, "fadeIn"),
                 HoldSeconds = Number(node, "duration") / 1000f,

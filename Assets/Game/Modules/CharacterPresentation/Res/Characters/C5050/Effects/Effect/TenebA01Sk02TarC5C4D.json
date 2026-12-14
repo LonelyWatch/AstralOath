@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "tenebria_a01_sk2eff_target_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "tenebria_a01_skill_02_pati",
+      "y": "100",
+      "delay": "567",
+      "format": "particle",
+      "globalZ": 2.0,
+      "lifeTime": "1400"
+    }
+  ]
+}

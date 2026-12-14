@@ -1,0 +1,48 @@
+
+mort_skeff_sk1_1.sct
+size: 239,761
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+mort_sk1_obk_1
+  rotate: true
+  xy: 129, 556
+  size: 113, 102
+  orig: 113, 102
+  offset: 0, 0
+  index: -1
+mort_sk1_obk_2
+  rotate: true
+  xy: 2, 145
+  size: 185, 234
+  orig: 185, 234
+  offset: 0, 0
+  index: -1
+mort_sk1_obk_3
+  rotate: true
+  xy: 2, 332
+  size: 222, 224
+  orig: 222, 224
+  offset: 0, 0
+  index: -1
+mort_sk1_obk_4
+  rotate: true
+  xy: 2, 2
+  size: 141, 235
+  orig: 141, 235
+  offset: 0, 0
+  index: -1
+mort_sk1_obk_5
+  rotate: true
+  xy: 2, 556
+  size: 134, 125
+  orig: 134, 125
+  offset: 0, 0
+  index: -1
+mort_sk1_obk_6
+  rotate: true
+  xy: 129, 671
+  size: 88, 100
+  orig: 88, 100
+  offset: 0, 0
+  index: -1

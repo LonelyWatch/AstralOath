@@ -1,0 +1,139 @@
+
+mort_dragon.sct
+size: 985,1766
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+drg_arm_l1
+  rotate: true
+  xy: 907, 1215
+  size: 77, 75
+  orig: 77, 75
+  offset: 0, 0
+  index: -1
+drg_arm_l2
+  rotate: false
+  xy: 475, 1506
+  size: 267, 258
+  orig: 267, 258
+  offset: 0, 0
+  index: -1
+drg_arm_r
+  rotate: false
+  xy: 338, 431
+  size: 441, 494
+  orig: 441, 494
+  offset: 0, 0
+  index: -1
+drg_arm_r_acc
+  rotate: false
+  xy: 789, 919
+  size: 192, 294
+  orig: 192, 294
+  offset: 0, 0
+  index: -1
+drg_body
+  rotate: true
+  xy: 2, 431
+  size: 892, 334
+  orig: 892, 334
+  offset: 0, 0
+  index: -1
+drg_head
+  rotate: true
+  xy: 338, 927
+  size: 228, 449
+  orig: 228, 449
+  offset: 0, 0
+  index: -1
+drg_head_acc
+  rotate: false
+  xy: 526, 1157
+  size: 224, 347
+  orig: 224, 347
+  offset: 0, 0
+  index: -1
+drg_head_acc_b
+  rotate: true
+  xy: 847, 1294
+  size: 101, 120
+  orig: 101, 120
+  offset: 0, 0
+  index: -1
+drg_head_b
+  rotate: true
+  xy: 744, 1506
+  size: 137, 161
+  orig: 137, 161
+  offset: 0, 0
+  index: -1
+drg_head_b2
+  rotate: true
+  xy: 2, 1696
+  size: 57, 94
+  orig: 57, 94
+  offset: 0, 0
+  index: -1
+drg_head_b3
+  rotate: true
+  xy: 744, 1645
+  size: 89, 229
+  orig: 89, 229
+  offset: 0, 0
+  index: -1
+drg_leg_l
+  rotate: true
+  xy: 338, 1157
+  size: 153, 186
+  orig: 153, 186
+  offset: 0, 0
+  index: -1
+drg_leg_r
+  rotate: false
+  xy: 781, 642
+  size: 199, 275
+  orig: 199, 275
+  offset: 0, 0
+  index: -1
+drg_ring_b
+  rotate: true
+  xy: 752, 1411
+  size: 82, 193
+  orig: 82, 193
+  offset: 0, 0
+  index: -1
+drg_ring_f
+  rotate: false
+  xy: 752, 1215
+  size: 93, 194
+  orig: 93, 194
+  offset: 0, 0
+  index: -1
+drg_tail_r
+  rotate: true
+  xy: 797, 369
+  size: 271, 186
+  orig: 271, 186
+  offset: 0, 0
+  index: -1
+drg_wing_l
+  rotate: true
+  xy: 797, 2
+  size: 365, 163
+  orig: 365, 163
+  offset: 0, 0
+  index: -1
+drg_wing_r1
+  rotate: false
+  xy: 2, 1325
+  size: 471, 369
+  orig: 471, 369
+  offset: 0, 0
+  index: -1
+drg_wing_r2
+  rotate: false
+  xy: 2, 2
+  size: 793, 427
+  orig: 793, 427
+  offset: 0, 0
+  index: -1

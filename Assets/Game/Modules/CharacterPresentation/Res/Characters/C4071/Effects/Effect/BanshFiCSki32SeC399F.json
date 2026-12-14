@@ -1,0 +1,25 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_fire_c_skill3_2_front",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "banshee_fire_c_skill3_2_back",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "banshee_fire_c_skill3_2__front_firetornado",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "banshee_fire_c_skill3_1",
+      "delay": "166",
+      "format": "particle"
+    }
+  ]
+}

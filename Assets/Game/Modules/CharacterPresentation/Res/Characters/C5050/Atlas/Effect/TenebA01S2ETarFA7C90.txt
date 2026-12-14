@@ -1,0 +1,258 @@
+
+tenebria_a01_sk2eff_target_f.sct
+size: 961,799
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+btf_b_1
+  rotate: true
+  xy: 885, 545
+  size: 83, 74
+  orig: 83, 74
+  offset: 0, 0
+  index: -1
+btf_b_2
+  rotate: true
+  xy: 885, 365
+  size: 88, 74
+  orig: 88, 74
+  offset: 0, 0
+  index: -1
+btf_b_3
+  rotate: true
+  xy: 780, 686
+  size: 88, 89
+  orig: 88, 89
+  offset: 0, 0
+  index: -1
+btf_r_1
+  rotate: false
+  xy: 537, 718
+  size: 83, 74
+  orig: 83, 74
+  offset: 0, 0
+  index: -1
+btf_r_2
+  rotate: true
+  xy: 885, 455
+  size: 88, 74
+  orig: 88, 74
+  offset: 0, 0
+  index: -1
+btf_r_3
+  rotate: false
+  xy: 871, 686
+  size: 88, 89
+  orig: 88, 89
+  offset: 0, 0
+  index: -1
+card_clubs
+  rotate: true
+  xy: 811, 98
+  size: 94, 148
+  orig: 94, 148
+  offset: 0, 0
+  index: -1
+card_diamonds
+  rotate: false
+  xy: 693, 180
+  size: 94, 148
+  orig: 94, 148
+  offset: 0, 0
+  index: -1
+card_heart
+  rotate: true
+  xy: 649, 553
+  size: 94, 148
+  orig: 94, 148
+  offset: 0, 0
+  index: -1
+card_line_1_1
+  rotate: false
+  xy: 2, 91
+  size: 807, 87
+  orig: 807, 87
+  offset: 0, 0
+  index: -1
+card_line_1_2
+  rotate: false
+  xy: 2, 2
+  size: 807, 87
+  orig: 807, 87
+  offset: 0, 0
+  index: -1
+card_line_2_1
+  rotate: false
+  xy: 2, 180
+  size: 414, 89
+  orig: 414, 89
+  offset: 0, 0
+  index: -1
+card_line_2_2
+  rotate: false
+  xy: 2, 271
+  size: 414, 89
+  orig: 414, 89
+  offset: 0, 0
+  index: -1
+card_line_3_1
+  rotate: false
+  xy: 517, 637
+  size: 115, 79
+  orig: 115, 79
+  offset: 0, 0
+  index: -1
+card_line_3_2
+  rotate: false
+  xy: 319, 715
+  size: 115, 79
+  orig: 115, 79
+  offset: 0, 0
+  index: -1
+card_line_4_1
+  rotate: false
+  xy: 436, 718
+  size: 99, 79
+  orig: 99, 79
+  offset: 0, 0
+  index: -1
+card_line_4_2
+  rotate: true
+  xy: 799, 585
+  size: 99, 79
+  orig: 99, 79
+  offset: 0, 0
+  index: -1
+card_line_5_1
+  rotate: false
+  xy: 418, 321
+  size: 265, 76
+  orig: 265, 76
+  offset: 0, 0
+  index: -1
+card_line_5_2
+  rotate: false
+  xy: 382, 559
+  size: 265, 76
+  orig: 265, 76
+  offset: 0, 0
+  index: -1
+card_line_6_1
+  rotate: true
+  xy: 807, 365
+  size: 218, 76
+  orig: 218, 76
+  offset: 0, 0
+  index: -1
+card_line_6_2
+  rotate: false
+  xy: 297, 637
+  size: 218, 76
+  orig: 218, 76
+  offset: 0, 0
+  index: -1
+card_spade
+  rotate: true
+  xy: 811, 2
+  size: 94, 148
+  orig: 94, 148
+  offset: 0, 0
+  index: -1
+clubs
+  rotate: false
+  xy: 2, 362
+  size: 201, 227
+  orig: 201, 227
+  offset: 0, 0
+  index: -1
+diamonds
+  rotate: true
+  xy: 382, 399
+  size: 158, 220
+  orig: 158, 220
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 789, 194
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heart
+  rotate: false
+  xy: 2, 591
+  size: 197, 183
+  orig: 197, 183
+  offset: 0, 0
+  index: -1
+hit_tna_s2_1
+  rotate: true
+  xy: 418, 180
+  size: 139, 273
+  orig: 139, 273
+  offset: 0, 0
+  index: -1
+hit_tna_s2_2
+  rotate: true
+  xy: 604, 399
+  size: 152, 201
+  orig: 152, 201
+  offset: 0, 0
+  index: -1
+hit_tna_s2_3
+  rotate: true
+  xy: 634, 683
+  size: 40, 144
+  orig: 40, 144
+  offset: 0, 0
+  index: -1
+hit_tna_s2_4
+  rotate: true
+  xy: 201, 730
+  size: 61, 116
+  orig: 61, 116
+  offset: 0, 0
+  index: -1
+hit_tna_s2_5
+  rotate: false
+  xy: 201, 623
+  size: 94, 105
+  orig: 94, 105
+  offset: 0, 0
+  index: -1
+linepaper_1
+  rotate: false
+  xy: 634, 649
+  size: 154, 32
+  orig: 154, 32
+  offset: 0, 0
+  index: -1
+linepaper_2
+  rotate: false
+  xy: 205, 587
+  size: 156, 34
+  orig: 156, 34
+  offset: 0, 0
+  index: -1
+spade
+  rotate: false
+  xy: 205, 362
+  size: 175, 223
+  orig: 175, 223
+  offset: 0, 0
+  index: -1
+star_n_1
+  rotate: false
+  xy: 880, 630
+  size: 44, 51
+  orig: 44, 51
+  offset: 0, 0
+  index: -1
+star_n_2
+  rotate: false
+  xy: 685, 330
+  size: 44, 49
+  orig: 44, 49
+  offset: 0, 0
+  index: -1

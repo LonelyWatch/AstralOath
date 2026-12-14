@@ -7,6 +7,22 @@ namespace AstralOath.Shared.Battle
     {
         private sealed partial class Execution
         {
+            private int ReduceReadinessGain(Unit target, int delta)
+            {
+                if (target.Source.MonsterRank == MonsterRank.Elite || target.Source.MonsterRank == MonsterRank.Boss)
+                    return delta;
+                int reduction = 0;
+                foreach (var opponent in units)
+                {
+                    if (!opponent.Alive || opponent.Side == target.Side) continue;
+                    foreach (var passive in Passives(opponent))
+                    foreach (var row in passive.Effects)
+                        if (row.phase == "passive" && row.operation == "enemy_readiness_gain_reduction")
+                            reduction = Math.Max(reduction, row.value);
+                }
+                return (int)((long)delta * Math.Max(0, Basis - reduction) / Basis);
+            }
+
             private int ResistReadinessReduction(Unit target, int delta)
             {
                 int strongest = 0;

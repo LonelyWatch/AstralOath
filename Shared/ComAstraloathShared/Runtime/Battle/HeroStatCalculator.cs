@@ -31,7 +31,7 @@ namespace AstralOath.Shared.Battle
             long defensePercent = specialtyStats?.DefensePercentBp ?? 0;
             long attackFlat = 0, healthFlat = 0;
             long critChance = 1500L + (specialtyStats?.CritChanceBp ?? 0);
-            long critDamage = 15000;
+            long critDamage = 15000L + (specialtyStats?.CritDamageBp ?? 0);
             long effectiveness = specialtyStats?.EffectivenessBp ?? 0;
             long effectResistance = specialtyStats?.EffectResistanceBp ?? 0;
             for (int i = 0; i < steps.Count; i++)

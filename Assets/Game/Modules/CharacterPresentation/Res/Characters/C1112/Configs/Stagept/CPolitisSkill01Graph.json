@@ -1,0 +1,345 @@
+{
+  "id": "c_politis_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 3
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "source": "politis_skeff_sk1_self.cfx",
+        "scale": 1.0,
+        "location": 5,
+        "locationParam": "shadow",
+        "guid": 1,
+        "etty": "EFFECT"
+      },
+      {
+        "ani": "skill1",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "state": "start",
+        "guid": 3,
+        "etty": "ENTRY"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "cm_cyborg_sk1",
+        "guid": 4,
+        "etty": "SHAKE"
+      },
+      {
+        "guid": 5,
+        "etty": "IDLE"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 80,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 6,
+        "etty": "HIT"
+      },
+      {
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 7,
+        "etty": "CAM"
+      },
+      {
+        "location": 11,
+        "x": 200.0,
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "location": 41,
+        "x": 50.0,
+        "curve": "0,1,1,1",
+        "time": 850,
+        "guid": 9,
+        "etty": "CAM"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.7,
+        "duration": 2000,
+        "localZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "d1",
+        "guid": 10,
+        "etty": "DARK"
+      },
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "2",
+        "curve": "0,1,1,1",
+        "time": 200,
+        "guid": 12,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0,1,1,1",
+        "time": 850,
+        "guid": 13,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "politis_skeff_sk1_target.cfx",
+        "y": -80.0,
+        "scale": 1.0,
+        "location": 6,
+        "locationParam": "hit",
+        "guid": 14,
+        "etty": "EFFECT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "delay": 1833,
+        "when": 1,
+        "Desc": "1833",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "delay": 900,
+        "when": 1,
+        "Desc": "900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "delay": 500,
+        "when": 1,
+        "Desc": "500",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "delay": 1266,
+        "when": 1,
+        "Desc": "1266",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/cm_cyborg_sk1.scsp",
+      "address": "characterlab/source/camera/cm_cyborg_sk1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_doll.atlas",
+      "address": "characterlab/source/effect/poli_skeff_sk1_doll.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_doll.scsp",
+      "address": "characterlab/source/effect/poli_skeff_sk1_doll.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_doll.sct",
+      "address": "characterlab/source/effect/poli_skeff_sk1_doll.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_doll2.atlas",
+      "address": "characterlab/source/effect/poli_skeff_sk1_doll2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_doll2.scsp",
+      "address": "characterlab/source/effect/poli_skeff_sk1_doll2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_doll2.sct",
+      "address": "characterlab/source/effect/poli_skeff_sk1_doll2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_self.atlas",
+      "address": "characterlab/source/effect/poli_skeff_sk1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_self.scsp",
+      "address": "characterlab/source/effect/poli_skeff_sk1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/poli_skeff_sk1_self.sct",
+      "address": "characterlab/source/effect/poli_skeff_sk1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/politis_skeff_sk1_self.cfx",
+      "address": "characterlab/source/effect/politis_skeff_sk1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/politis_skeff_sk1_target.cfx",
+      "address": "characterlab/source/effect/politis_skeff_sk1_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/skill1_dolls1.atlas",
+      "address": "characterlab/source/effect/skill1_dolls1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/skill1_dolls1.scsp",
+      "address": "characterlab/source/effect/skill1_dolls1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/skill1_dolls1.sct",
+      "address": "characterlab/source/effect/skill1_dolls1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/skill1_dolls2.atlas",
+      "address": "characterlab/source/effect/skill1_dolls2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/skill1_dolls2.scsp",
+      "address": "characterlab/source/effect/skill1_dolls2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/skill1_dolls2.sct",
+      "address": "characterlab/source/effect/skill1_dolls2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,45 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "poli_skeff_sk3_p3",
+      "format": "spine",
+      "globalZ": 1.3
+    },
+    {
+      "source": "poli_skeff_sk3_p2_3",
+      "format": "spine",
+      "globalZ": 1.2
+    },
+    {
+      "source": "poli_skeff_sk3_p2_2",
+      "format": "spine",
+      "globalZ": 1.1
+    },
+    {
+      "source": "poli_skeff_sk3_p2_1_2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "poli_skeff_sk3_p2_1_1c",
+      "format": "spine",
+      "globalZ": 0.9
+    },
+    {
+      "source": "poli_skeff_sk3_p2_1_1b",
+      "format": "spine",
+      "globalZ": 0.8
+    },
+    {
+      "source": "poli_skeff_sk3_p2_1_1a",
+      "format": "spine",
+      "globalZ": 0.7
+    },
+    {
+      "source": "poli_skeff_sk3_p1",
+      "format": "spine",
+      "globalZ": 0.6
+    }
+  ]
+}

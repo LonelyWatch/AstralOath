@@ -1,0 +1,125 @@
+
+poli_skeff_sk1_self.sct
+size: 505,588
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pol_sk1_self_01
+  rotate: true
+  xy: 391, 436
+  size: 93, 105
+  orig: 93, 105
+  offset: 0, 0
+  index: -1
+pol_sk1_self_02
+  rotate: false
+  xy: 363, 121
+  size: 117, 110
+  orig: 117, 110
+  offset: 0, 0
+  index: -1
+pol_sk1_self_03
+  rotate: false
+  xy: 366, 2
+  size: 129, 117
+  orig: 129, 117
+  offset: 0, 0
+  index: -1
+pol_sk1_self_04
+  rotate: true
+  xy: 176, 436
+  size: 150, 109
+  orig: 150, 109
+  offset: 0, 0
+  index: -1
+pol_sk1_self_05
+  rotate: false
+  xy: 2, 449
+  size: 168, 95
+  orig: 168, 95
+  offset: 0, 0
+  index: -1
+pol_sk1_self_06
+  rotate: false
+  xy: 179, 326
+  size: 175, 86
+  orig: 175, 86
+  offset: 0, 0
+  index: -1
+pol_sk1_self_07
+  rotate: false
+  xy: 179, 232
+  size: 175, 92
+  orig: 175, 92
+  offset: 0, 0
+  index: -1
+pol_sk1_self_08
+  rotate: false
+  xy: 2, 346
+  size: 172, 101
+  orig: 172, 101
+  offset: 0, 0
+  index: -1
+pol_sk1_self_09
+  rotate: false
+  xy: 2, 232
+  size: 175, 112
+  orig: 175, 112
+  offset: 0, 0
+  index: -1
+pol_sk1_self_10
+  rotate: false
+  xy: 356, 338
+  size: 147, 96
+  orig: 147, 96
+  offset: 0, 0
+  index: -1
+pol_sk1_self_11
+  rotate: true
+  xy: 287, 436
+  size: 150, 102
+  orig: 150, 102
+  offset: 0, 0
+  index: -1
+pol_sk1_self_12
+  rotate: false
+  xy: 356, 233
+  size: 147, 103
+  orig: 147, 103
+  offset: 0, 0
+  index: -1
+pol_sk1_self_13
+  rotate: false
+  xy: 2, 2
+  size: 362, 45
+  orig: 362, 45
+  offset: 0, 0
+  index: -1
+pol_sk1_self_14
+  rotate: false
+  xy: 2, 49
+  size: 359, 46
+  orig: 359, 46
+  offset: 0, 0
+  index: -1
+pol_sk1_self_15
+  rotate: false
+  xy: 2, 97
+  size: 359, 45
+  orig: 359, 45
+  offset: 0, 0
+  index: -1
+pol_sk1_self_16
+  rotate: false
+  xy: 2, 144
+  size: 358, 44
+  orig: 358, 44
+  offset: 0, 0
+  index: -1
+pol_sk1_self_17
+  rotate: false
+  xy: 2, 190
+  size: 332, 40
+  orig: 332, 40
+  offset: 0, 0
+  index: -1

@@ -37,6 +37,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 2e92c7be97a2539ab172f6d93a7b3e40, type: 3}
   - id: c1103
     sprite: {fileID: 21300000, guid: 60639fa6837d521f92bdd9dfa32474fa, type: 3}
+  - id: c1104
+    sprite: {fileID: 21300000, guid: 2c6bfa2a3b0d57d7898110a29787927d, type: 3}
   - id: c1105
     sprite: {fileID: 21300000, guid: 962a31a7e0655e88a16ef5af6929df9a, type: 3}
   - id: c1107
@@ -47,3 +49,5 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 4eb75fde4f675fc1a67167657ca79184, type: 3}
   - id: c1110
     sprite: {fileID: 21300000, guid: 09d9362a961d51e7aac5b7b0e3c035bc, type: 3}
+  - id: c1112
+    sprite: {fileID: 21300000, guid: a5f55b07622756cc821dafdb6ad02a0f, type: 3}

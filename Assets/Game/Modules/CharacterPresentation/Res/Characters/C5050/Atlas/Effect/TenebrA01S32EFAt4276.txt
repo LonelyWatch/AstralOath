@@ -1,0 +1,111 @@
+
+tenebria_a01_sk3_2eff_f.sct
+size: 501,1216
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cheshire_11
+  rotate: false
+  xy: 2, 869
+  size: 277, 238
+  orig: 277, 238
+  offset: 0, 0
+  index: -1
+cheshire_12
+  rotate: false
+  xy: 2, 619
+  size: 297, 248
+  orig: 297, 248
+  offset: 0, 0
+  index: -1
+cheshire_13
+  rotate: false
+  xy: 2, 374
+  size: 315, 243
+  orig: 315, 243
+  offset: 0, 0
+  index: -1
+dust_chc_4_8
+  rotate: false
+  xy: 319, 558
+  size: 180, 111
+  orig: 180, 111
+  offset: 0, 0
+  index: -1
+dust_chc_4_9
+  rotate: false
+  xy: 301, 1086
+  size: 166, 127
+  orig: 166, 127
+  offset: 0, 0
+  index: -1
+dust_chc_5_1
+  rotate: false
+  xy: 2, 1109
+  size: 145, 105
+  orig: 145, 105
+  offset: 0, 0
+  index: -1
+dust_chc_5_7
+  rotate: false
+  xy: 149, 1172
+  size: 150, 30
+  orig: 150, 30
+  offset: 0, 0
+  index: -1
+dust_chc_5_8
+  rotate: false
+  xy: 149, 1109
+  size: 150, 61
+  orig: 150, 61
+  offset: 0, 0
+  index: -1
+dust_chc_5_9
+  rotate: true
+  xy: 443, 2
+  size: 182, 42
+  orig: 182, 42
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 301, 671
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lightline_tna_pp_1
+  rotate: true
+  xy: 374, 2
+  size: 244, 67
+  orig: 244, 67
+  offset: 0, 0
+  index: -1
+lightline_tna_pp_2
+  rotate: false
+  xy: 281, 869
+  size: 215, 215
+  orig: 215, 215
+  offset: 0, 0
+  index: -1
+lightline_tna_pp_3
+  rotate: false
+  xy: 2, 2
+  size: 370, 370
+  orig: 370, 370
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 319, 374
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 374, 248
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

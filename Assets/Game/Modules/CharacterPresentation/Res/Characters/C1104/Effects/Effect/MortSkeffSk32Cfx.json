@@ -1,0 +1,37 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "mort_skeff_sk3_2_bg",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "mort_skeff_sk3_2_1",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "mort_dragon4_2",
+      "ani": "skill3_4_dragon",
+      "format": "spine",
+      "globalZ": -0.2
+    },
+    {
+      "source": "mort_skeff_sk3_2_2",
+      "format": "spine",
+      "globalZ": 0.5
+    },
+    {
+      "source": "mort_dragon4_1",
+      "ani": "skill3_4_dragon",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "mort_skeff_sk3_2_3",
+      "format": "spine",
+      "globalZ": 2.0
+    }
+  ]
+}

@@ -1270,7 +1270,17 @@ namespace AstralOath.Client.BattleScene
             }
             float scale = Number(node, "scale", 1f);
             if (fullSky && camera) scale *= Mathf.Max(1f, camera.aspect / (16f / 9f));
-            if ((int?)node["location"] == 5 && SharesCasterMotion(node, source)) primary = caster;
+            // Mort's pre-impact dragon and opening flare share the caster camera. The landing uses formation 41.
+            if ((int?)node["location"] == 5 && source == "mort_skeff_sk3_1.cfx")
+            {
+                // Fit the composite, including its glow layers, in source units. The three dragon
+                // close-ups at 1129.523–1130.023 s agree on a 9:8 ratio around the caster origin.
+                primary = caster;
+                scale *= 9f / 8f;
+                offset.y -= 60f;
+            }
+            else if ((int?)node["location"] == 5 && (source == "mort_skeff_sk3_ready.cfx" || SharesCasterMotion(node, source)))
+                primary = caster;
             CfxLayered(source, primary, targets, location, scale, offset, false,
                 anchorName: anchorName, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork,
                 effectId: (string)node["id"], layerContext: node);

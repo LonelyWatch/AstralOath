@@ -22,6 +22,9 @@ namespace AstralOath.Client.Tests
         [TestCase("EffectResistanceUp", "stse_defense_up", "top")]
         [TestCase("HitChanceUp", "stse_accuracy_up", "top")]
         [TestCase("Torrent", "stse_attackpower_up", "top")]
+        [TestCase("Fear", "stse_fear", "top")]
+        [TestCase("RedirectedProvoke", "taunt_angry", "top")]
+        [TestCase("Seal", "stse_dizzy", "top")]
         public void StatusGainUsesTheConfiguredEffectAndBone(string kind, string source, string bone)
         {
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleActionFeedback, AstralOath.Client.BattleScene", true);
@@ -62,6 +65,18 @@ namespace AstralOath.Client.Tests
                 Assert.That(Regex.Matches(pack, Regex.Escape("- source: effect/" + source)).Count, Is.EqualTo(1), source);
             Assert.That(common, Does.Contain("- source: effect/stse_attackpower_up.cfx"));
             Assert.That(pack, Does.Not.Contain("- source: effect/stse_attackpower_up.cfx"));
+        }
+
+        [TestCase("c1104", "stse_fear.cfx", "stse_fear.scsp")]
+        [TestCase("c5050", "taunt_angry.cfx", "angry_mark.scsp")]
+        [TestCase("c5004", "stse_dizzy.cfx", "stse_dizzy.scsp")]
+        public void HeroPackKeepsOneStatusCueWithItsSpineDependency(string heroId, string cue, string spine)
+        {
+            var index = JObject.Parse(File.ReadAllText(Index));
+            var hero = index["heroes"].Single(row => (string)row["id"] == heroId);
+            var pack = File.ReadAllText((string)hero["path"]);
+            foreach (var source in new[] { cue, spine })
+                Assert.That(Regex.Matches(pack, Regex.Escape("- source: effect/" + source)).Count, Is.EqualTo(1), source);
         }
 
         [TestCase("c5016", 1, "c_yupine_a01_skill_01", "c_yupine_a01_skill_02")]

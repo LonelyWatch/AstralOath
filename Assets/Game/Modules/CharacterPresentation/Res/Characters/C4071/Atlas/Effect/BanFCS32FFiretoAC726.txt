@@ -1,0 +1,125 @@
+
+banshee_fire_c_skill3_2__front_firetornado.sct
+size: 1511,488
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fire_blast1_01
+  rotate: true
+  xy: 170, 317
+  size: 48, 40
+  orig: 48, 40
+  offset: 0, 0
+  index: -1
+fire_blast1_04
+  rotate: false
+  xy: 1367, 207
+  size: 88, 87
+  orig: 88, 87
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 242, 317
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+tornado_1
+  rotate: false
+  xy: 1457, 207
+  size: 43, 72
+  orig: 43, 72
+  offset: 0, 0
+  index: -1
+tornado_2
+  rotate: false
+  xy: 1345, 296
+  size: 83, 170
+  orig: 83, 170
+  offset: 0, 0
+  index: -1
+tornado_3
+  rotate: true
+  xy: 605, 2
+  size: 240, 237
+  orig: 240, 237
+  offset: 0, 0
+  index: -1
+tornado_3-2
+  rotate: true
+  xy: 2, 368
+  size: 116, 238
+  orig: 116, 238
+  offset: 0, 0
+  index: -1
+tornado_4
+  rotate: true
+  xy: 315, 2
+  size: 313, 143
+  orig: 313, 143
+  offset: 0, 0
+  index: -1
+tornado_4-2
+  rotate: true
+  xy: 2, 2
+  size: 364, 166
+  orig: 364, 166
+  offset: 0, 0
+  index: -1
+tornado_5
+  rotate: true
+  xy: 460, 2
+  size: 313, 143
+  orig: 313, 143
+  offset: 0, 0
+  index: -1
+tornado_5-2
+  rotate: true
+  xy: 170, 2
+  size: 313, 143
+  orig: 313, 143
+  offset: 0, 0
+  index: -1
+tornado_6
+  rotate: false
+  xy: 413, 317
+  size: 215, 166
+  orig: 215, 166
+  offset: 0, 0
+  index: -1
+tornado_6-2
+  rotate: true
+  xy: 1153, 241
+  size: 221, 190
+  orig: 221, 190
+  offset: 0, 0
+  index: -1
+tornado_7
+  rotate: false
+  xy: 630, 244
+  size: 521, 237
+  orig: 521, 237
+  offset: 0, 0
+  index: -1
+tornado_7-2
+  rotate: false
+  xy: 844, 2
+  size: 521, 237
+  orig: 521, 237
+  offset: 0, 0
+  index: -1
+tornado_8
+  rotate: true
+  xy: 1367, 2
+  size: 203, 142
+  orig: 203, 142
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: true
+  xy: 1430, 296
+  size: 61, 63
+  orig: 61, 63
+  offset: 0, 0
+  index: -1

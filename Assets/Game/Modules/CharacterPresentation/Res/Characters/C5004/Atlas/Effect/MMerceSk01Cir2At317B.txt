@@ -1,0 +1,13 @@
+
+m_mercedes_skill_01_circle2.sct
+size: 195,194
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+magiccircle_03
+  rotate: false
+  xy: 2, 2
+  size: 191, 190
+  orig: 191, 190
+  offset: 0, 0
+  index: -1

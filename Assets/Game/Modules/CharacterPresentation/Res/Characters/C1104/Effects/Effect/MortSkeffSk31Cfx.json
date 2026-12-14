@@ -1,0 +1,58 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "mort_dragon",
+      "ani": "skill3_1_dragon",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "mort_dragon2",
+      "ani": "skill3_2_dragon",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "mort_dragon3",
+      "ani": "skill3_3_dragon",
+      "z": "100",
+      "format": "spine"
+    },
+    {
+      "source": "mort_skeff_sk3_1_3",
+      "format": "spine",
+      "globalZ": 4.0
+    },
+    {
+      "source": "mort_skeff_sk3_1_2",
+      "format": "spine",
+      "globalZ": 3.0
+    },
+    {
+      "source": "mort_skeff_sk3_1_1_2",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "mort_skeff_sk3_1_1",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "mort_skeff_sk3_1_bg",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "mort_dragon_glow",
+      "z": "100",
+      "format": "spine"
+    },
+    {
+      "source": "mort_dragon_glow2",
+      "z": "150",
+      "format": "spine"
+    }
+  ]
+}

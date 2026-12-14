@@ -1,0 +1,20 @@
+
+m_mercedes_evil_skill_motion.sct
+size: 263,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+book_glow
+  rotate: false
+  xy: 173, 2
+  size: 88, 164
+  orig: 88, 164
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

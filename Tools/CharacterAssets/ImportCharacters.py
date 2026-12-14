@@ -285,6 +285,13 @@ SKILL_VARIANTS.update({('c3101', 1): 'c_cyborg_fire_skill_01', ('c3101', 2): 'c_
 EXTRA_SKILL_GRAPHS.update({'c3105': {'c_cyborg_dark_skill_02': 'character.cyborg_dark.passive_source'}})
 SOURCE_VISUALS_BY_CHARACTER.update({'c3101': ('effect/stse_attackpower_down.cfx', 'effect/stse_blind.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_marktarget.cfx', 'effect/stse_speed_up.cfx'), 'c3102': ('effect/stse_attackpower_up.cfx', 'effect/stse_blind.cfx', 'effect/stse_defense_up.cfx'), 'c3103': ('effect/stse_accuracy_up.cfx', 'effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx'), 'c3104': ('effect/stse_immune_weak.cfx',), 'c3105': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_speed_up.cfx'), 'c1108': ('effect/stse_counter.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_immune_weak.cfx'), 'c2082': ('effect/stse_attackpower_up.cfx', 'effect/stse_hide.cfx', 'effect/stse_speed_up.cfx'), 'c4044': ('effect/heal_hp_01.cfx', 'effect/stse_blind.cfx', 'effect/stse_defense_up.cfx'), 'c1110': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_rage.cfx'), 'c2072': ('effect/stse_attackpower_up.cfx',)})
 
+# B14 fixed-source ordinary/independent form identities; no guessed action fallback.
+REVIEWED_CHARACTER_MODELS.update({'c1104': ('mort', '魔勒'), 'c5050': ('tenebria_a01', '童话泰妮布里雅'), 'c4071': ('banshee_fire_c', '传道者卡麦萝兹'), 'c5004': ('mercedes_a01', '魔神的暗影'), 'c1112': ('politis', '佛里蒂丝')})
+CHARACTERS.update(REVIEWED_CHARACTER_MODELS)
+SKILL_VARIANTS.update({('c1104', 1): 'c_mort_skill_01', ('c1104', 2): None, ('c1104', 3): 'c_mort_skill_03', ('c5050', 1): 'c_tenebria_a01_skill_01', ('c5050', 2): None, ('c5050', 3): 'c_tenebria_a01_skill_03', ('c4071', 1): 'c_banshee_fire_c_skill_01', ('c4071', 2): 'c_banshee_fire_c_skill_02', ('c4071', 3): 'c_banshee_fire_c_skill_03', ('c5004', 1): 'c_mercedes_a01_skill_01', ('c5004', 2): None, ('c5004', 3): 'c_mercedes_a01_skill_03', ('c1112', 1): 'c_politis_skill_01', ('c1112', 2): None, ('c1112', 3): 'c_politis_skill_03'})
+EXTRA_SKILL_GRAPHS.update({'c1104': {'c_mort_skill_02': 'character.mort.passive_source'}, 'c5050': {'c_tenebria_a01_skill_02': 'character.tenebria_a01.passive_source'}, 'c5004': {'c_mercedes_a01_skill_02': 'character.mercedes_a01.passive_source'}, 'c1112': {'c_politis_skill_02': 'character.politis.passive_source'}})
+SOURCE_VISUALS_BY_CHARACTER.update({'c1104': ('effect/stse_defense_down.cfx', 'effect/stse_del_buff.cfx', 'effect/stse_fear.cfx', 'effect/stse_speed_up.cfx'), 'c5050': ('effect/stse_defense_down.cfx', 'effect/stse_silence.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_weak.cfx', 'effect/taunt_angry.cfx'), 'c4071': ('effect/stse_attackpower_up.cfx', 'effect/stse_defense_up.cfx', 'effect/stse_dizzy.cfx', 'effect/stse_speed_down.cfx', 'effect/stse_speed_up.cfx', 'effect/stse_weak.cfx'), 'c5004': ('effect/stse_attackpower_up.cfx', 'effect/stse_burn.cfx', 'effect/stse_defense_down.cfx', 'effect/stse_dizzy.cfx'), 'c1112': ('effect/stse_blind.cfx', 'effect/stse_stun.cfx', 'effect/stse_weak.cfx')})
+
 def primary_graphs(cid):
     stem=SKILL_STEMS.get(cid, f"c_{CHARACTERS[cid][0]}_skill")
     graphs={slot:SKILL_VARIANTS.get((cid,slot),f"{stem}_{slot:02}") for slot in range(1,4)}
@@ -362,6 +369,8 @@ JAPANESE_BANK_BY_CHARACTER.update({'c2042': 'sound/ja/voc4.audio_ja.bank', 'c206
 JAPANESE_BANK_BY_CHARACTER.update({'c1107': 'sound/ja/voc3.audio_ja.bank', 'c3026': 'sound/ja/voc4.audio_ja.bank', 'c1103': 'sound/ja/voc3.audio_ja.bank', 'c2074': 'sound/ja/voc4.audio_ja.bank', 'c5016': 'sound/ja/voc4.audio_ja.bank', 'c2024': 'sound/ja/voc3.audio_ja.bank', 'c4073': 'sound/ja/voc4.audio_ja.bank', 'c1101': 'sound/ja/voc3.audio_ja.bank', 'c2070': 'sound/ja/voc4.audio_ja.bank', 'c1109': 'sound/ja/voc3.audio_ja.bank'})
 
 JAPANESE_BANK_BY_CHARACTER.update({'c3101': 'sound/ja/voc4.audio_ja.bank', 'c3102': 'sound/ja/voc4.audio_ja.bank', 'c3103': 'sound/ja/voc4.audio_ja.bank', 'c3104': 'sound/ja/voc4.audio_ja.bank', 'c3105': 'sound/ja/voc4.audio_ja.bank', 'c1108': 'sound/ja/voc3.audio_ja.bank', 'c2082': 'sound/ja/voc4.audio_ja.bank', 'c4044': 'sound/ja/voc4.audio_ja.bank', 'c1110': 'sound/ja/voc3.audio_ja.bank', 'c2072': 'sound/ja/voc4.audio_ja.bank'})
+
+JAPANESE_BANK_BY_CHARACTER.update({'c1104': 'sound/ja/voc3.audio_ja.bank', 'c5050': 'sound/ja/voc4.audio_ja.bank', 'c4071': 'sound/ja/voc4.audio_ja.bank', 'c5004': 'sound/ja/voc4.audio_ja.bank', 'c1112': 'sound/ja/voc3.audio_ja.bank'})
 
 def japanese_bank(character_id):
     return JAPANESE_BANK_BY_CHARACTER.get(character_id, DEFAULT_JAPANESE_BANK)
@@ -570,6 +579,14 @@ def graph_asset_rows(graph_source, dependencies):
     return rows
 
 
+# The fixed character table uses face_id=m9194 for c5004. HUD icons still use the hero ID.
+PORTRAIT_FACE_IDS = {"c5004": "m9194"}
+
+
+def portrait_source(cid):
+    return f"portrait/{PORTRAIT_FACE_IDS.get(cid, cid)}.scsp"
+
+
 class Closure:
     def __init__(self,root):
         self.root=Path(root);self.dependencies={};self.structures={};self.owners=defaultdict(set);self.diagnostics=[]
@@ -743,7 +760,7 @@ class Closure:
 
     def build(self,characters,include_banks=True):
         for cid,(hero,_) in characters.items():
-            roots=[f"model/{hero}.scsp",f"portrait/{cid}.scsp"]
+            roots=[f"model/{hero}.scsp",portrait_source(cid)]
             roots += [f"stagept/{skill}.stg" for skill in presentation_ids(cid)]
             timeline=f"model/{hero}.timeline"
             if _name_paths.read_path(safe_source(self.root,timeline)).is_file():roots.append(timeline)
@@ -947,6 +964,8 @@ JAPANESE_PROGRAMMER_ALIASES.update({'event:/voc/skill/c_basar_m_skill_03': (('vo
 # B10 aliases proven by the same event, JA sample table and @master JA paths.
 JAPANESE_PROGRAMMER_ALIASES.update({'event:/voc/skill/c_bow_dark_c_skill_01': (('voc_c4065_skill_1_1', 'voc_c4065_skill1_1'), ('voc_c4065_skill_1_2', 'voc_c4065_skill1_2'), ('voc_c4065_skill_1_3', 'voc_c4065_skill1_3'), ('voc_c4065_skill_1_4', 'voc_c4065_skill1_4')), 'event:/voc/skill/c_bow_dark_c_skill_02': (('voc_c4065_skill_3_1_1', 'voc_c4065_skill3_1_1'), ('voc_c4065_skill_3_1_2', 'voc_c4065_skill3_1_2'), ('voc_c4065_skill_3_2_1', 'voc_c4065_skill3_2_1'), ('voc_c4065_skill_3_2_2', 'voc_c4065_skill3_2_2'), ('voc_c4065_skill_3_3_1', 'voc_c4065_skill3_3_1'), ('voc_c4065_skill_3_3_2', 'voc_c4065_skill3_3_2'))})
 
+JAPANESE_PROGRAMMER_ALIASES.update({'event:/voc/skill/c_banshee_fire_c_skill_03': (('voc_c4071_skill3_1_2', 'voc_c4071_skill3_1_2(J)'),), 'event:/voc/skill/c_mercedes_a01_skill_03': (('voc_c5004_skill3_3_2', 'voc_c5004_skill3_3_2(j)'),)})
+
 def verified_japanese_aliases(used_events, audio, loaded_keys, source_events):
     aliases = {}
     for event in sorted(JAPANESE_PROGRAMMER_ALIASES.keys() & used_events):
@@ -976,8 +995,10 @@ def voice_display_keys(samples):
     return labels
 
 
-# The source table requests dark; this dedicated SC form has a single skin.
+# These specialty change models have a single skin despite the base character color in the source table.
 BATTLE_SKIN_CHOICES = {
+    ("c4071", "model/banshee_fire_c.scsp", "fire"):
+        ("3420d24cef25de79bb68d681774b3147446b7ad334f2fca583408843963a0413", "default"),
     ("c4025", "model/axe_dark_c.scsp", "dark"):
         ("911ca6950b1c28ca9966e5b8fa8ef6aeaf521e11899dedc573d404bff272c3e1", "default"),
 }
@@ -1005,6 +1026,24 @@ def apply_reviewed_battle_skin(record, root, model):
         record["battleSkin"] = resolve_battle_skin(cid, source, requested, digest, available)
         record["battleSkinSource"] = {"requested": requested, "model": source, "sourceSha256": digest}
 
+def master_character_voices(cid, model, keys, source_events):
+    """Only bind direct Japanese character references on the exact model, never a sibling form or skill."""
+    prefix = f"event:/voc/character/{model}/"
+    allowed = {key for key in keys if key.startswith(f"voc_{cid}_")}
+    result = {}
+    for event, samples in source_events.items():
+        if not event.startswith(prefix):
+            continue
+        for path in samples:
+            match = re.fullmatch(r"assets\\voc\\ja_\d+\\([^\\]+)\.wav", path)
+            if not match or match[1] not in allowed:
+                continue
+            key = match[1]
+            if result.setdefault(key, event) != event:
+                raise ValueError(f"Ambiguous Japanese character voice: {key}")
+    return result
+
+
 def build_catalog(closure,characters,include_banks):
     voice_tables = {}
     for bank in sorted({japanese_bank(cid) for cid in characters}):
@@ -1020,6 +1059,10 @@ def build_catalog(closure,characters,include_banks):
         document=_name_paths.read_path(safe_source(closure.root,f"sound/{name}.yml")).read_text(encoding="utf-8-sig")
         for event,keys in audio_events(document).items():
             audio.setdefault(event,[]).extend(keys)
+    # c5050's character events are present in the master, absent from voc.event.yml.
+    source_events = {}
+    if "c5050" in characters:
+        source_events = audio_events(_name_paths.read_path(safe_source(closure.root,"sound/@master.yml")).read_text(encoding="utf-8-sig"))
     records=[]
     used_events=set()
     for cid,(hero,name) in characters.items():
@@ -1028,6 +1071,11 @@ def build_catalog(closure,characters,include_banks):
         timeline=f"model/{hero}.timeline"
         if cid in REVIEWED_CHARACTER_MODELS:
             keys = [key for key in keys if not re.match(rf"voc_{cid}_s[0-9]+_", key)]
+        if cid == "c5050":
+            recovered = master_character_voices(cid, hero, keys, source_events)
+            for key, event in recovered.items():
+                if voice_events.setdefault(key, event) != event:
+                    raise ValueError(f"Conflicting Japanese character voice: {key}")
         labels = voice_display_keys(keys)
         voices=[{"id":key,"audioTableKey":key,"eventPath":voice_events.get(key,""),"displayNameKey":label} for key,label in zip(keys,labels)]
         skills=[]
@@ -1058,7 +1106,7 @@ def build_catalog(closure,characters,include_banks):
             used_events.update((effect,voice,call,answer))
         used_events.update(voice["eventPath"] for voice in voices)
         records.append({"id":cid,"name":name,"displayNameKey":f"character.{hero}.name",
-            "battleSkeletonAddress":address(f"model/{hero}.scsp"),"portraitSkeletonAddress":address(f"portrait/{cid}.scsp"),
+            "battleSkeletonAddress":address(f"model/{hero}.scsp"),"portraitSkeletonAddress":address(portrait_source(cid)),
             "voiceBankAddress":address(bank) if include_banks else "",
             "timelineAddress":address(timeline) if timeline in closure.dependencies else "","voices":voices,"skills":skills})
         apply_reviewed_battle_skin(records[-1], closure.root, hero)
@@ -1066,8 +1114,7 @@ def build_catalog(closure,characters,include_banks):
         if cid in {"c3041","c3042","c3043","c3044","c3045","c3051","c3052","c3053","c3054","c3055"} | {'c3061','c3062','c3063','c3064','c3065','c3071','c3072','c3073','c3074','c3075'} | REVIEWED_CHARACTER_MODELS.keys():
             records[-1]["publicPrimaryGraphs"]={str(slot):graph for slot,graph in primary_graphs(cid).items()}
         if forms:records[-1]["statusForms"]=forms
-    source_events = {}
-    if include_banks and JAPANESE_PROGRAMMER_ALIASES.keys() & used_events:
+    if include_banks and not source_events and JAPANESE_PROGRAMMER_ALIASES.keys() & used_events:
         source_events = audio_events(_name_paths.read_path(safe_source(closure.root,"sound/@master.yml")).read_text(encoding="utf-8-sig"))
     aliases = verified_japanese_aliases(used_events, audio, loaded_keys, source_events) if include_banks else {}
     requested = {(event, canonical_programmer_key(key))

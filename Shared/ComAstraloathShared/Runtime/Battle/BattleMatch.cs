@@ -592,7 +592,7 @@ namespace AstralOath.Shared.Battle
                 immortalityPreventedLethalDamage, cooldownReduction, addedUnit, wave, waveUnits));
         }
 
-        private long Speed(State unit) => unit.Speed +
+        private long Speed(State unit) => unit.Statuses.Any(status => status.Kind == BattleStatusKind.Seal) ? unit.Speed : unit.Speed +
             (resolver is IBattleSpeedResolver stats ? stats.SpeedBonus(unit.Unit, unit.Health, unit.MaximumHealth) : 0) +
             (resolver is IBattleStatusSpeedResolver conditional ? conditional.StatusSpeedBonus(unit.Unit, unit.Statuses, unit.SpeedRateBp) : 0);
 

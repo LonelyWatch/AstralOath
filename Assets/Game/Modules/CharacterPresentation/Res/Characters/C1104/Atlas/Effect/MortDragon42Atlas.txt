@@ -1,0 +1,13 @@
+
+mort_dragon4_2.sct
+size: 519,356
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+drg_hand_l
+  rotate: false
+  xy: 2, 2
+  size: 515, 352
+  orig: 515, 352
+  offset: 0, 0
+  index: -1

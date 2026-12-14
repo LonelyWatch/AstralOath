@@ -21,9 +21,12 @@ namespace AstralOath.Shared.Battle
 
         private sealed partial class Execution
         {
-            private IEnumerable<Program> EquippedPrograms(Unit unit) => unit.Source.Form.SkillIds.Concat(
+            private IEnumerable<Program> KnownPrograms(Unit unit) => unit.Source.Form.SkillIds.Concat(
                 unit.Source.Form.HiddenSkillIds.Where(id => owner.skills.TryGetValue(id, out var program) && program.Row.target == "passive"))
                 .Select(id => owner.skills.GetValueOrDefault(id)).Where(program => program != null);
+
+            private IEnumerable<Program> EquippedPrograms(Unit unit) => KnownPrograms(unit)
+                .Where(program => program.Row.target != "passive" || !unit.Has(BattleStatusKind.Seal));
 
             private IEnumerable<Program> Passives(Unit unit) =>
                 EquippedPrograms(unit).Where(program => program.Row.target == "passive");
@@ -139,6 +142,8 @@ namespace AstralOath.Shared.Battle
             {
                 var target = Get(actorId);
                 CleanseAtTurnStart(target);
+                if (target.Has(BattleStatusKind.Fear) && Roll(random, 4000))
+                    RemoveAttackStatus(target, BattleStatusKind.Fear);
                 foreach (var status in target.Statuses.Where(item => item.DecreasesAtTurnStart).ToArray())
                 {
                     if (!target.Statuses.Contains(status)) break; // A preceding lethal tick may have triggered self-revival.
@@ -375,7 +380,7 @@ namespace AstralOath.Shared.Battle
                             ChangeReadiness(holder, ally, effect.value);
                     }
                     else if (effect.phase == "on_light_ally_attacked" && !counterSuppressed && attacker.Alive &&
-                        CanReact(holder) && (origin == BattleActionOrigin.Primary || origin == BattleActionOrigin.DualAttack) &&
+                        CanCounter(holder) && (origin == BattleActionOrigin.Primary || origin == BattleActionOrigin.DualAttack) &&
                         countered?.Contains(holder.Id) != true && Roll(random, effect.chanceBp))
                     {
                         countered ??= new HashSet<string>(StringComparer.Ordinal);
@@ -525,6 +530,9 @@ namespace AstralOath.Shared.Battle
                 foreach (var passive in EquippedPrograms(ally))
                 foreach (var effect in passive.Effects)
                 {
+                    if (effect.phase == "damage_guard" && effect.operation == "critical_damage_reduction" &&
+                        ally == recipient && hit == BattleHitKind.Critical)
+                        highest = Math.Max(highest, effect.value + owner.ModifiersFor(ally, passive).PassiveStatBp);
                     if (effect.phase == "damage_guard" && effect.operation == "dark_critical_reduction" &&
                         ally == recipient && hit == BattleHitKind.Critical && attacker != null &&
                         attacker.Side != recipient.Side && attacker.Source.Element == BattleElement.Dark)
@@ -667,6 +675,8 @@ namespace AstralOath.Shared.Battle
                     "caster_skill_not_awakened_recipient_not_fire" => caster.Source.Awakenings < 3 && recipient.Source.Element != BattleElement.Fire,
                     "caster_skill_not_awakened" => caster.Source.Awakenings < 3,
                     "target_readiness_drained" => readinessDrained,
+                    "recipient_lower_max_health" => recipient.MaximumHealth < caster.MaximumHealth,
+                    "recipient_taunted" => Taunted(recipient),
                     "recipient_lower_attack" => EffectiveAttack(recipient, currentAttackAuras) < EffectiveAttack(caster, currentAttackAuras),
                     "recipient_above_thirty_percent" => 10L * recipient.Health > 3L * recipient.MaximumHealth,
                     "recipient_low_thirty_awakened" => 10L * recipient.Health <= 3L * recipient.MaximumHealth && caster.Source.Awakenings >= 3,

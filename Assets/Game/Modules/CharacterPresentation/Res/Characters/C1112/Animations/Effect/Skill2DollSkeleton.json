@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/skill2_doll.scsp/json",
+  "atlasAddress": "characterlab/source/effect/skill2_doll.atlas",
+  "pages": [
+    {
+      "name": "skill2_doll.sct",
+      "address": "characterlab/source/effect/skill2_doll.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

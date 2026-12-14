@@ -1,0 +1,132 @@
+
+tenebria_a01_sk2eff_self_f.sct
+size: 985,244
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+btf_p_1
+  rotate: false
+  xy: 460, 147
+  size: 88, 90
+  orig: 88, 90
+  offset: 0, 0
+  index: -1
+btf_p_2
+  rotate: false
+  xy: 869, 107
+  size: 98, 97
+  orig: 98, 97
+  offset: 0, 0
+  index: -1
+btf_p_3
+  rotate: false
+  xy: 375, 147
+  size: 83, 92
+  orig: 83, 92
+  offset: 0, 0
+  index: -1
+btf_p_4
+  rotate: true
+  xy: 83, 173
+  size: 69, 97
+  orig: 69, 97
+  offset: 0, 0
+  index: -1
+circle_tna_1
+  rotate: false
+  xy: 182, 173
+  size: 88, 62
+  orig: 88, 62
+  offset: 0, 0
+  index: -1
+circle_tna_2
+  rotate: true
+  xy: 2, 2
+  size: 239, 24
+  orig: 239, 24
+  offset: 0, 0
+  index: -1
+circle_tna_3
+  rotate: true
+  xy: 908, 46
+  size: 59, 60
+  orig: 59, 60
+  offset: 0, 0
+  index: -1
+cross_tna_1
+  rotate: false
+  xy: 701, 2
+  size: 131, 131
+  orig: 131, 131
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 83, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+piece_tna_1
+  rotate: false
+  xy: 272, 147
+  size: 74, 94
+  orig: 74, 94
+  offset: 0, 0
+  index: -1
+piece_tna_2
+  rotate: false
+  xy: 834, 2
+  size: 72, 102
+  orig: 72, 102
+  offset: 0, 0
+  index: -1
+trail_tna_1
+  rotate: false
+  xy: 550, 147
+  size: 275, 81
+  orig: 275, 81
+  offset: 0, 0
+  index: -1
+trail_tna_2
+  rotate: true
+  xy: 28, 2
+  size: 224, 53
+  orig: 224, 53
+  offset: 0, 0
+  index: -1
+trail_tna_3
+  rotate: true
+  xy: 827, 135
+  size: 103, 40
+  orig: 103, 40
+  offset: 0, 0
+  index: -1
+trail_tna_4
+  rotate: false
+  xy: 908, 2
+  size: 75, 42
+  orig: 75, 42
+  offset: 0, 0
+  index: -1
+trail_tna_5
+  rotate: true
+  xy: 348, 147
+  size: 93, 25
+  orig: 93, 25
+  offset: 0, 0
+  index: -1
+wave_tna_1_1
+  rotate: false
+  xy: 574, 2
+  size: 125, 139
+  orig: 125, 139
+  offset: 0, 0
+  index: -1
+wave_tna_1_2
+  rotate: true
+  xy: 254, 2
+  size: 143, 318
+  orig: 143, 318
+  offset: 0, 0
+  index: -1

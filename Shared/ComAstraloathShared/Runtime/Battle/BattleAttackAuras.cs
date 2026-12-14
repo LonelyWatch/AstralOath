@@ -25,7 +25,7 @@ namespace AstralOath.Shared.Battle
 
                 public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets, Unit attacker)
                 {
-                    BlocksAllRevives = execution.units.Any(unit => unit.Alive && unit.BlocksAllRevives);
+                    BlocksAllRevives = execution.units.Any(unit => unit.Alive && unit.Bonuses.BlocksAllRevives);
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
                     healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
                     outgoingHealing = execution.units.ToDictionary(unit => unit.Id, execution.OutgoingHealing, StringComparer.Ordinal);

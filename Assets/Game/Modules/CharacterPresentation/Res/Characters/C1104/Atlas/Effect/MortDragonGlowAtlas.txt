@@ -1,0 +1,118 @@
+
+mort_dragon_glow.sct
+size: 1024,1414
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+light_halfcicle_01
+  rotate: false
+  xy: 2, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+mort_dragonglow_1
+  rotate: false
+  xy: 606, 2
+  size: 389, 218
+  orig: 389, 218
+  offset: 0, 0
+  index: -1
+mort_dragonglow_10
+  rotate: false
+  xy: 383, 909
+  size: 383, 238
+  orig: 383, 238
+  offset: 0, 0
+  index: -1
+mort_dragonglow_11
+  rotate: true
+  xy: 781, 222
+  size: 380, 241
+  orig: 380, 241
+  offset: 0, 0
+  index: -1
+mort_dragonglow_12
+  rotate: true
+  xy: 777, 604
+  size: 382, 243
+  orig: 382, 243
+  offset: 0, 0
+  index: -1
+mort_dragonglow_13
+  rotate: false
+  xy: 2, 899
+  size: 379, 247
+  orig: 379, 247
+  offset: 0, 0
+  index: -1
+mort_dragonglow_14
+  rotate: true
+  xy: 768, 988
+  size: 380, 252
+  orig: 380, 252
+  offset: 0, 0
+  index: -1
+mort_dragonglow_15
+  rotate: false
+  xy: 2, 1149
+  size: 380, 257
+  orig: 380, 257
+  offset: 0, 0
+  index: -1
+mort_dragonglow_16
+  rotate: false
+  xy: 384, 1149
+  size: 380, 263
+  orig: 380, 263
+  offset: 0, 0
+  index: -1
+mort_dragonglow_3
+  rotate: false
+  xy: 2, 221
+  size: 387, 218
+  orig: 387, 218
+  offset: 0, 0
+  index: -1
+mort_dragonglow_4
+  rotate: false
+  xy: 215, 2
+  size: 389, 217
+  orig: 389, 217
+  offset: 0, 0
+  index: -1
+mort_dragonglow_5
+  rotate: false
+  xy: 391, 222
+  size: 388, 222
+  orig: 388, 222
+  offset: 0, 0
+  index: -1
+mort_dragonglow_6
+  rotate: false
+  xy: 2, 441
+  size: 385, 224
+  orig: 385, 224
+  offset: 0, 0
+  index: -1
+mort_dragonglow_7
+  rotate: false
+  xy: 389, 446
+  size: 386, 226
+  orig: 386, 226
+  offset: 0, 0
+  index: -1
+mort_dragonglow_8
+  rotate: false
+  xy: 2, 667
+  size: 382, 230
+  orig: 382, 230
+  offset: 0, 0
+  index: -1
+mort_dragonglow_9
+  rotate: false
+  xy: 386, 674
+  size: 382, 233
+  orig: 382, 233
+  offset: 0, 0
+  index: -1

@@ -9,7 +9,13 @@ namespace AstralOath.Shared.Battle
 
         public HeroSpecialtyStats(int attackPercentBp, int healthPercentBp, int defensePercentBp, int speedFlat,
             int critChanceBp = 0, int effectivenessBp = 0, int effectResistanceBp = 0)
+            : this(attackPercentBp, healthPercentBp, defensePercentBp, speedFlat, critChanceBp, effectivenessBp,
+                effectResistanceBp, 0) { }
+
+        public HeroSpecialtyStats(int attackPercentBp, int healthPercentBp, int defensePercentBp, int speedFlat,
+            int critChanceBp, int effectivenessBp, int effectResistanceBp, int critDamageBp)
         {
+            CritDamageBp = Bounded(critDamageBp, 35000, nameof(critDamageBp));
             AttackPercentBp = Bounded(attackPercentBp, 10000, nameof(attackPercentBp));
             HealthPercentBp = Bounded(healthPercentBp, 10000, nameof(healthPercentBp));
             DefensePercentBp = Bounded(defensePercentBp, 10000, nameof(defensePercentBp));
@@ -24,6 +30,7 @@ namespace AstralOath.Shared.Battle
         public int DefensePercentBp { get; }
         public int SpeedFlat { get; }
         public int CritChanceBp { get; }
+        public int CritDamageBp { get; }
         public int EffectivenessBp { get; }
         public int EffectResistanceBp { get; }
 

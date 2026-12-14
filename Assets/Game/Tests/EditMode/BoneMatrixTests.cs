@@ -96,9 +96,11 @@ namespace AstralOath.Tests
             }
             finally{Object.DestroyImmediate(child);Object.DestroyImmediate(owner);}
         }
-        [TestCase("BattleScene.BattleSkillPresentation", "BattleScene")]
-        [TestCase("CharacterLab.CharacterEffectStage", "CharacterLab")]
-        public void CfxBoneOptionsKeepInheritedScaleAndRejectUnknownModes(string type, string module)
+        [TestCase("BattleScene.BattleSkillPresentation", "BattleScene", "?inherit_scale=1")]
+        [TestCase("CharacterLab.CharacterEffectStage", "CharacterLab", "?inherit_scale=1")]
+        [TestCase("BattleScene.BattleSkillPresentation", "BattleScene", "?inherit_scale=1?inherit_rotate=1")]
+        [TestCase("CharacterLab.CharacterEffectStage", "CharacterLab", "?inherit_scale=1?inherit_rotate=1")]
+        public void CfxBoneOptionsKeepInheritedScaleAndRejectUnknownModes(string type, string module, string options)
         {
             var owner = new GameObject("MatrixOwner");
             var child = new GameObject("MatrixChild");
@@ -117,19 +119,21 @@ namespace AstralOath.Tests
                     return group.GetMethod("Bind").Invoke(links, new object[] { part, child.transform,
                         Vector3.zero, Quaternion.identity, Vector3.one, new Action(() => { }) });
                 }
-                foreach (string unsupported in new[] { "bg/pin?inherit_scale=0", "bg/pin?unknown=1", "bg/missing?inherit_scale=1" })
+                foreach (string unsupported in new[] { "bg/pin?inherit_scale=0", "bg/pin?unknown=1",
+                    "bg/pin?inherit_scale=1?inherit_rotate=0", "bg/pin?inherit_scale=1?unknown=1",
+                    "bg/pin?inherit_scale=1?inherit_rotate=1?unknown=1", "bg/missing?inherit_scale=1" })
                 {
                     Assert.That(Attach(unsupported), Is.Null, unsupported);
                     Assert.That(errors, Has.Count.EqualTo(1));
                     Assert.That(child.transform.parent, Is.Null);
                     errors.Clear();
                 }
-                using var binding = (SkeletonBoneBind)Attach("bg/pin?inherit_scale=1");
+                using var binding = (SkeletonBoneBind)Attach("bg/pin" + options);
                 Assert.That(binding, Is.Not.Null, string.Join(", ", errors));
                 Assert.That(errors, Is.Empty);
                 foreach (var point in new[] { Vector3.zero, Vector3.right, Vector3.up })
                     Assert.That(Vector2.Distance(child.transform.TransformPoint(point), player.Matrix.MultiplyPoint3x4(point)), Is.LessThan(.0005f));
-                Assert.That((string)part["attach"], Is.EqualTo("bg/pin?inherit_scale=1"));
+                Assert.That((string)part["attach"], Is.EqualTo("bg/pin" + options));
             }
             finally { Object.DestroyImmediate(child); Object.DestroyImmediate(owner); }
         }

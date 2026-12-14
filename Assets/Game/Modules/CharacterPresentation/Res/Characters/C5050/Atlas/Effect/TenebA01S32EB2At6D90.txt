@@ -1,0 +1,55 @@
+
+tenebria_a01_sk3_2eff_b2.sct
+size: 461,700
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_wave_1_1
+  rotate: false
+  xy: 290, 307
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 290, 478
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 291, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 291, 186
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_tna_1
+  rotate: false
+  xy: 2, 579
+  size: 196, 119
+  orig: 196, 119
+  offset: 0, 0
+  index: -1
+wave_tna_1_1
+  rotate: false
+  xy: 2, 2
+  size: 287, 287
+  orig: 287, 287
+  offset: 0, 0
+  index: -1
+wave_tna_1_2
+  rotate: false
+  xy: 2, 291
+  size: 286, 286
+  orig: 286, 286
+  offset: 0, 0
+  index: -1

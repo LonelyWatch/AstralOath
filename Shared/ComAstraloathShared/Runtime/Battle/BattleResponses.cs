@@ -63,7 +63,7 @@ namespace AstralOath.Shared.Battle
                     if (effect.phase != "on_back_row_attacked") continue;
                     if (effect.operation == "readiness_fixed") ChangeReadiness(holder, holder, effect.value);
                     if (effect.operation != "counterattack" || suppressCounter || origin != BattleActionOrigin.Primary ||
-                        !attacker.Alive || !CanReact(holder) || countered?.Contains(holder.Id) == true ||
+                        !attacker.Alive || !CanCounter(holder) || countered?.Contains(holder.Id) == true ||
                         !Roll(random, effect.chanceBp)) continue;
                     countered ??= new HashSet<string>(StringComparer.Ordinal);
                     countered.Add(holder.Id);

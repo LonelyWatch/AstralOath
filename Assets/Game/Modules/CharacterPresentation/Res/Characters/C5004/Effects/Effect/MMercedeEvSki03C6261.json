@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "m_mercedes_evil_skill_03_f",
+      "format": "spine",
+      "globalZ": 10.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_03_b",
+      "format": "spine",
+      "globalZ": -10.0
+    },
+    {
+      "source": "m_mercedes_evil_skill_03_white",
+      "format": "spine",
+      "globalZ": 995.0
+    }
+  ]
+}

@@ -34,13 +34,20 @@ namespace AstralOath.Shared.Battle
                 foreach (var program in Passives(holder))
                 {
                     var trigger = program.Effects.FirstOrDefault(row => row.phase == "after_enemy_non_attack_trigger" &&
-                        (row.operation == "trigger_skill" || row.operation == "trigger_random_skill"));
+                        (row.operation == "trigger_skill" || row.operation == "trigger_random_skill" || row.operation == "trigger_area_response"));
                     if (trigger == null || holder.Cooldowns.GetValueOrDefault(program.Row.id) > 0) continue;
-                    // The passive cleanses before its non-attack follow-up, including incapacitating debuffs.
-                    foreach (var status in holder.Statuses.Where(status => IsHarmful(status.Kind)).ToArray())
+                    // An offensive response cannot cleanse its own crowd control before triggering.
+                    if (trigger.operation == "trigger_area_response")
                     {
-                        holder.Statuses.Remove(status);
-                        Changes.Add(BattleChange.RemoveStatus(holder.Id, holder.Id, status));
+                        if (!CanReact(holder)) continue;
+                    }
+                    else
+                    {
+                        foreach (var status in holder.Statuses.Where(status => IsHarmful(status.Kind)).ToArray())
+                        {
+                            holder.Statuses.Remove(status);
+                            Changes.Add(BattleChange.RemoveStatus(holder.Id, holder.Id, status));
+                        }
                     }
                     ChangeCooldown(holder, holder, program.Row.id,
                         Math.Max(0, program.Row.cooldownTurns - owner.ModifiersFor(holder, program).CooldownTurns));

@@ -1,0 +1,628 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C5050
+  m_EditorClassIdentifier:
+  heroId: c5050
+  label: "童话泰妮布里雅"
+  skin: default
+  model:
+    source: characterlab/source/model/tenebria_a01.scsp
+    document: {fileID: 4900000, guid: f6b24963f0ea5f9c836e4346e17f3179, type: 3}
+    atlas: {fileID: 4900000, guid: 75def1b45757526e8726386f11720a0c, type: 3}
+    pageNames:
+    - tenebria_a01.sct
+    pages:
+    - {fileID: 2800000, guid: 8858b475a97f544d81be99adaea566d7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 4b280c6136ff5a1788a90fe753be43f1, type: 3}
+  - {fileID: 4900000, guid: 56c554a7d2bd50eba3e9181354336fe5, type: 3}
+  - {fileID: 4900000, guid: 6b1be75ab83d547c8a0e046f940908aa, type: 3}
+  skillAssets:
+  - source: camera/tenebria_a01_sk2eff_self_cm.scsp
+    document: {fileID: 4900000, guid: 3d045d84cc5a54af98ad4e495da510e1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/tenebria_a01_sk2eff_target_cm.scsp
+    document: {fileID: 4900000, guid: 33f6511b120a5cce8efe503c806b3d42, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/tenebria_a01_sk3eff_cm.scsp
+    document: {fileID: 4900000, guid: 58a039df5b9d5f488eac71af7604da99, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/tenebria_a01_sk3eff_final_cm.scsp
+    document: {fileID: 4900000, guid: 9ff212868eba53e0b030bc4a61468d1e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/tenebria_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: dcd10acdfd34b0e4bbafe7129bdcab06, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c5050_3.webp
+    document: {fileID: 4900000, guid: 6ce0873bc348526ea991ea547cf576a5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 2695a039b7125676995cfb3ec59e9fbd, type: 3}
+    - {fileID: 2800000, guid: ce9e723511055a3a892c113defeb61d3, type: 3}
+    - {fileID: 2800000, guid: 36fd28d0f81c53e79e54e144cc02fd1c, type: 3}
+    - {fileID: 2800000, guid: b9a363072e575b628747affb9b609230, type: 3}
+    - {fileID: 2800000, guid: 94d3b6aee840579a984933437f566bee, type: 3}
+    - {fileID: 2800000, guid: 4fb41c4ca1f15a7b9ac02389e087d013, type: 3}
+    - {fileID: 2800000, guid: 976253d3712b5601a37aea08f400b05c, type: 3}
+    - {fileID: 2800000, guid: e94bf07a5ba45bc795768205556286f8, type: 3}
+    - {fileID: 2800000, guid: d84dd3be2b9e5426bcac75961754745c, type: 3}
+    - {fileID: 2800000, guid: e8a41a49d72a5c98ae93d8ff2f42f624, type: 3}
+    - {fileID: 2800000, guid: 7c971d5edc225f17a89cba37b7d99cfc, type: 3}
+    - {fileID: 2800000, guid: 899cdc7f376c5b7a993d59ad56722859, type: 3}
+    - {fileID: 2800000, guid: 04022aef8eb057c2a0dbd3bdfa408f6f, type: 3}
+    - {fileID: 2800000, guid: 9f700cfb7c4f513ea976791657602cef, type: 3}
+    - {fileID: 2800000, guid: f89b7660c61252b9b175368ad22db606, type: 3}
+    - {fileID: 2800000, guid: 05b0ec86c13d5de582a0a6511333d01a, type: 3}
+    - {fileID: 2800000, guid: e31071e1d7035c3e90b04228514a6b18, type: 3}
+    - {fileID: 2800000, guid: 8270d1f602e55dbd99ae73ea43744ef8, type: 3}
+    - {fileID: 2800000, guid: 48706048f24658edaac229db1e5bd35d, type: 3}
+    - {fileID: 2800000, guid: 201d84151dfe52b69089b1321626396b, type: 3}
+    - {fileID: 2800000, guid: f566d6267ed1578088e789447e43f473, type: 3}
+    - {fileID: 2800000, guid: 85574cff504c55e2969a00213517dbfa, type: 3}
+    - {fileID: 2800000, guid: e4616c328d4b5a7899e6e2561e3f2c63, type: 3}
+    - {fileID: 2800000, guid: 519453669544568a988b96a4936844ca, type: 3}
+    - {fileID: 2800000, guid: 9b7ba4889b3151909950cd6fa48d1ba5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/angry_mark.scsp
+    document: {fileID: 4900000, guid: 5ceccee0a8a1c8443bfbe13e46d41aa4, type: 3}
+    atlas: {fileID: 4900000, guid: 68ce0e3550d7cd54a9e43dada0fdd3e7, type: 3}
+    pageNames:
+    - angry_mark.sct
+    pages:
+    - {fileID: 2800000, guid: 2157d0801cb5a01469290d9448fce39f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/taunt_angry.cfx
+    document: {fileID: 4900000, guid: 8a87655d8160a3943966dcbb325d4e0a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_b_idle_orb.cfx
+    document: {fileID: 4900000, guid: 20044181b93d542db265c871203b263b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_b_idle_ready.cfx
+    document: {fileID: 4900000, guid: 22ab608404ca5a4cb938f836c134832c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_b_idle_ready_eff.scsp
+    document: {fileID: 4900000, guid: b840f9400633542d8868dc59258f83b4, type: 3}
+    atlas: {fileID: 4900000, guid: 2c47400cc0ee5954904758c7c0756a90, type: 3}
+    pageNames:
+    - tenebria_a01_b_idle_ready_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 95eb012f2aa2560dbe65a5ef870f7f3b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_idle_eff.scsp
+    document: {fileID: 4900000, guid: 7f6b8022b07758eb86ec5fcfebbf1c28, type: 3}
+    atlas: {fileID: 4900000, guid: c0020d2c3e17551b90ee56743fb5de41, type: 3}
+    pageNames:
+    - tenebria_a01_idle_eff.sct
+    pages:
+    - {fileID: 2800000, guid: fc87f0fb7f1d5f9cb51b2d689a4245bd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_idle_orb.cfx
+    document: {fileID: 4900000, guid: cd4abd2dc252581fa0c1e991e0d9bebc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_sk2eff_self_b.scsp
+    document: {fileID: 4900000, guid: 5f08516ab85e5a7b92acdb3e7e4288a6, type: 3}
+    atlas: {fileID: 4900000, guid: a7e9b82dc32459a1a37aa05df3131539, type: 3}
+    pageNames:
+    - tenebria_a01_sk2eff_self_b.sct
+    pages:
+    - {fileID: 2800000, guid: 489e9b6ba0245dcfb2f549a76d792026, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk2eff_self_f.scsp
+    document: {fileID: 4900000, guid: 0b6f78a503715ad3880829824f295ec0, type: 3}
+    atlas: {fileID: 4900000, guid: 8f69b60d7b6854d7a3cf46c6eacd235a, type: 3}
+    pageNames:
+    - tenebria_a01_sk2eff_self_f.sct
+    pages:
+    - {fileID: 2800000, guid: ce1b4fa23f2059df8d52ecb88e3eb002, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk2eff_target_f.scsp
+    document: {fileID: 4900000, guid: 6f08184a039a59908d9b19dfa3ae113c, type: 3}
+    atlas: {fileID: 4900000, guid: c65750a90eed5bc39be6c2c7ae82fa86, type: 3}
+    pageNames:
+    - tenebria_a01_sk2eff_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 775aa5ac41a15fa1ab09f26be3b8374e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_1eff.scsp
+    document: {fileID: 4900000, guid: 0f68b3e80c6c5a2d9ae0994e38493c6a, type: 3}
+    atlas: {fileID: 4900000, guid: 1e19855d89615d30a9ef36bf1bc75f59, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_1eff.sct
+    pages:
+    - {fileID: 2800000, guid: 1c60806f1c3e512ab26095e817b197b4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: 627531d57d0c57e3a083f4cc4bef0ce7, type: 3}
+    atlas: {fileID: 4900000, guid: bf0ce8234eb158669707506551332d40, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 8facd1a04f525689a26db8a456dcf530, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_2eff_b2.scsp
+    document: {fileID: 4900000, guid: 1ec1f837185c5f6682fd33127fe9886e, type: 3}
+    atlas: {fileID: 4900000, guid: b1d066b685f959afbc473d09e4c39d62, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_2eff_b2.sct
+    pages:
+    - {fileID: 2800000, guid: e558fa8226865b6db6e54a9fdf5be427, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_2eff_b3.scsp
+    document: {fileID: 4900000, guid: 43ead0c6a21e5fb89a7081ab0992d2a8, type: 3}
+    atlas: {fileID: 4900000, guid: 05af8f33b20c5ecc9eeec9940c744782, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_2eff_b3.sct
+    pages:
+    - {fileID: 2800000, guid: db82a080024d524bb296fdeffc95e1f6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_2eff_b4.scsp
+    document: {fileID: 4900000, guid: b1fa8e88657358f6942c4632b3991b1e, type: 3}
+    atlas: {fileID: 4900000, guid: fefd9c21fa645abfb19a3b6519387c29, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_2eff_b4.sct
+    pages:
+    - {fileID: 2800000, guid: 405095c9a63757e289778b1eaee8132a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: fc97fd67e9a057d491d7dcc6d3cd87a6, type: 3}
+    atlas: {fileID: 4900000, guid: ce9919429f9359c1b0d9e689588e1e27, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 31abd6017b79526699208d3b42c2e896, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_3eff_b.scsp
+    document: {fileID: 4900000, guid: dda470b925845566b81faaa82520ac7f, type: 3}
+    atlas: {fileID: 4900000, guid: 559e8fcc636458d8a368501f28184e2b, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_3eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: d5fd0d4ec4a15562830bd235c54ac42c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_3eff_f.scsp
+    document: {fileID: 4900000, guid: c94cfff5e0e95a19b9c57ef10095fc64, type: 3}
+    atlas: {fileID: 4900000, guid: 92b2b275fc6d5981b9cb09e61b60b27b, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_3eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: b91830def0b15c3b91272e208c95e22c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3_3eff_f2.scsp
+    document: {fileID: 4900000, guid: 39dd17a2adf7547a8e22f5d92ba27433, type: 3}
+    atlas: {fileID: 4900000, guid: 48993e4edc6e58a89fb948c80f9dad8d, type: 3}
+    pageNames:
+    - tenebria_a01_sk3_3eff_f2.sct
+    pages:
+    - {fileID: 2800000, guid: f28ec9c720405630b17567491f2870a4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_sk3eff_final.scsp
+    document: {fileID: 4900000, guid: 1cf1c630c09553949fe6fee7e91aa109, type: 3}
+    atlas: {fileID: 4900000, guid: d9b7e8f9a925581699a5f9571d4ab619, type: 3}
+    pageNames:
+    - tenebria_a01_sk3eff_final.sct
+    pages:
+    - {fileID: 2800000, guid: 9b92877e0c7d5ba6a689cae72ea6c9c1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_skill_01_orb.cfx
+    document: {fileID: 4900000, guid: 2128f116c4ad520f99b5761b00265a8a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_01_orb.scsp
+    document: {fileID: 4900000, guid: e6aa46ed22f85bc8b9a9dda94965982e, type: 3}
+    atlas: {fileID: 4900000, guid: b4e46d9adb495588bbf3b051e24024f0, type: 3}
+    pageNames:
+    - tenebria_a01_skill_01_orb.sct
+    pages:
+    - {fileID: 2800000, guid: b30dc6a4e5a257b5978196dce736c09a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_a01_skill_02_pati.particle
+    document: {fileID: 4900000, guid: 74bba3f31d3d50628715f7196a70b8bb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_02_self.cfx
+    document: {fileID: 4900000, guid: 6e1ba97bd33654d38cefa4378ce14882, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_02_target.cfx
+    document: {fileID: 4900000, guid: 0664304d1242588496b13664ab303f05, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_03_01.cfx
+    document: {fileID: 4900000, guid: c4e947fe83af51d2a6242bc819e61df4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 85708bcd6cc15c4e8ef7fc54e6c8ccec, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_03_03.cfx
+    document: {fileID: 4900000, guid: 408ad06d64fc57d5b26d84d99e3e5f37, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 90bd3a526a2e594daf5a298732136baa, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_a01_skill_03_final_pati1.particle
+    document: {fileID: 4900000, guid: d218a39277cb5a8b958efe584bd73514, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_b_idle_ready_pati1.particle
+    document: {fileID: 4900000, guid: b5e41c9eb04865c4f88bde1acdb49200, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_idle_orb_pati1.particle
+    document: {fileID: 4900000, guid: acad98b23d56be44c8fad2cfae4b0ab5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_skill1_orb_pati1.particle
+    document: {fileID: 4900000, guid: acfaad3cc6aa77748a132c6eef7c8865, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_skill_01_target.cfx
+    document: {fileID: 4900000, guid: cfe352eb8f298e64480f70c3d0eb449d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_skill_01_target_back.scsp
+    document: {fileID: 4900000, guid: 717e5699dfd25b049883a0598e11c3b6, type: 3}
+    atlas: {fileID: 4900000, guid: 44e44cd75ca962e45bb5972c435515b0, type: 3}
+    pageNames:
+    - tenebria_skill_01_target_back.sct
+    pages:
+    - {fileID: 2800000, guid: 70fea6d9fadd2f548a2d41f1cd65eab1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_skill_01_target_front.scsp
+    document: {fileID: 4900000, guid: f2b748c07bdb09545b6999af622d5db1, type: 3}
+    atlas: {fileID: 4900000, guid: 322bfa22dbf8e2041aaf9862da7bc925, type: 3}
+    pageNames:
+    - tenebria_skill_01_target_front.sct
+    pages:
+    - {fileID: 2800000, guid: ef548e19fef48844ea34dbe545e52582, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tenebria_skill_01_target_pati1.particle
+    document: {fileID: 4900000, guid: 496423330d6955640b6c55214115f1c9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_skill_01_target_pati2.particle
+    document: {fileID: 4900000, guid: 2cf6758f4d5596340821644ffc3a5b07, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tenebria_skill_01_target_pati3.particle
+    document: {fileID: 4900000, guid: 3aec3df00b152e64882672ecac2c3d41, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/tenebria_a01.timeline
+    document: {fileID: 4900000, guid: daf9e8114d8958e29e8a5c9c15ab42c1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/bubble_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 88bdf8ee889f5c62b70adb46881de504, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/bubble_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5d4f52eb0efd51098d5bb53709eed023, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/bubble_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 2c18d2117c4f5a75be9765de1ea3c691, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/bubble_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 562fc55313d155c78c13648d78dd3e43, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ice_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 8a4df933f6b5dc742a4838488cc2621b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/tenebria_a01_sk3_2eff_node_target.scsp
+    document: {fileID: 4900000, guid: b3e21ae3c30c5caab3cde871d8d25da8, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/tenebria_a01_sk3_3eff_node_target.scsp
+    document: {fileID: 4900000, guid: 3417a3514e1552bb8c737e79d3bef466, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: eef1f2a654285fc8a6c9e29367ace1ed, type: 3}
+  - {fileID: 21300000, guid: d14f718ff6455bdaa11d445b7b170c03, type: 3}
+  - {fileID: 21300000, guid: a56a1ddb02d754ef8be18374e44d1464, type: 3}
+  - {fileID: 21300000, guid: a248ce1d6d1b552bb80596fb4ed7d8e0, type: 3}
+  - {fileID: 21300000, guid: eaa744f2f1cd5908b0497d657ced7b8c, type: 3}

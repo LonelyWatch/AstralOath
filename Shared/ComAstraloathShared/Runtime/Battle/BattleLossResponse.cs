@@ -56,8 +56,8 @@ namespace AstralOath.Shared.Battle
             }
 
             private bool ReviveBlocked(Unit target) =>
-                (currentAttackAuras?.BlocksAllRevives ?? units.Any(holder => holder.Alive && holder.BlocksAllRevives)) ||
-                units.Any(holder => holder.Alive && holder.Side != target.Side && holder.BlocksEnemyRevives);
+                (currentAttackAuras?.BlocksAllRevives ?? units.Any(holder => holder.Alive && holder.Bonuses.BlocksAllRevives)) ||
+                units.Any(holder => holder.Alive && holder.Side != target.Side && holder.Bonuses.BlocksEnemyRevives);
 
             private void ReviveFallenTeam(Unit actor, BattleCatalogData.EffectRow effect)
             {

@@ -1,0 +1,41 @@
+
+m_mercedes_evil_skill_03_b.sct
+size: 414,298
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_pil
+  rotate: false
+  xy: 2, 2
+  size: 194, 170
+  orig: 194, 170
+  offset: 0, 0
+  index: -1
+burst_skrew_b
+  rotate: false
+  xy: 2, 174
+  size: 176, 122
+  orig: 176, 122
+  offset: 0, 0
+  index: -1
+dome_wave7
+  rotate: false
+  xy: 198, 173
+  size: 143, 92
+  orig: 143, 92
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 198, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shockwave_3_1
+  rotate: false
+  xy: 343, 173
+  size: 69, 105
+  orig: 69, 105
+  offset: 0, 0
+  index: -1

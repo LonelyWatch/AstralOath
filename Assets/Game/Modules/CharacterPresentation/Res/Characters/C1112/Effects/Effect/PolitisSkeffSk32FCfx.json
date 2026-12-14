@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "politis_pat_sk3_f",
+      "format": "particle",
+      "globalZ": 1.0
+    },
+    {
+      "source": "kawana_skill_03_pati",
+      "y": "-1000",
+      "format": "particle"
+    }
+  ]
+}

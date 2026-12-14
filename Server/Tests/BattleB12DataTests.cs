@@ -18,12 +18,18 @@ public sealed class BattleB12DataTests
     public void EveryPublicActionAcceptsAnOwnedEightHeroCommandFromTheFormalCatalog(string hero, int slot) =>
         VerifyOwnedAction(hero, slot);
 
-    internal static void VerifyOwnedAction(string hero, int slot)
+    internal static void VerifyOwnedAction(string hero, int slot, bool fullResource = false)
     {
         var data = BattleBatch02Tests.Catalog();
         var skill = Assert.Single(data.skills, row => row.id == $"{hero}.s{slot}");
         Assert.False(skill.hidden);
         Assert.NotEqual("passive", skill.target);
+        if (fullResource)
+        {
+            var row = Assert.Single(data.heroes, h => h.id == hero);
+            Assert.True(row.resourceMaximum > 0);
+            row.resourceOpeningGain = row.resourceMaximum;
+        }
         var match = Roster(data, hero);
         string? target = skill.target switch
         {

@@ -50,6 +50,48 @@ namespace AstralOath.Tests
         }
 
         [TestCase(false, 960), TestCase(true, 960)]
+        public void MortDragonShotFollowsTheCasterCameraAndKeepsTheClawInFrame(bool right, int width)
+        {
+            using var shot = new Shot("c1104", "c_mort_skill_03", right, width, true);
+            // In the recordings at 1129.773 and 1130.023 s the iris sits above the center
+            // and the horizontal distance from the iris to the snout spans 22–23% of the shot.
+            foreach (var (time, x, y) in new[] { (4.95f, .51f, .62f), (5.13243f, .54f, .67f) })
+            {
+                shot.Seek(time);
+                var head = shot.Effect("mort_dragon2").transform;
+                var atlas = new Vector2(1855, 840);
+                Vector3 Vertex(float u, float v) =>
+                    shot.AtlasCorners(head, atlas, new Rect(u - 1f, v - 1f, 2f, 2f)).Single();
+                // The iris is vertex 32. The tip at (829,407) lies inside triangle 1,58,0 of drg_head_u.
+                var eye = Vertex(674, 354);
+                var snout = .12813f * Vertex(726, 498) + .67047f * Vertex(789, 362) + .2014f * Vertex(1027, 498);
+                TestContext.WriteLine($"At {time:F3} eye {eye.ToString("F4")} snout {snout.ToString("F4")}.");
+                Assert.That(eye.x, Is.EqualTo(right ? 1f - x : x).Within(.04f));
+                Assert.That(eye.y, Is.EqualTo(y).Within(.035f));
+                Assert.That((snout.x - eye.x) * (right ? -1f : 1f), Is.EqualTo(.226f).Within(.012f));
+            }
+            shot.Seek(6.30f);
+            var hand = shot.AtlasCorners(shot.Effect("mort_dragon3").transform, new Vector2(507, 434), new Rect(2, 2, 273, 348));
+            TestContext.WriteLine($"Projected claw x {hand.Min(p => p.x):F4}..{hand.Max(p => p.x):F4}, y {hand.Min(p => p.y):F4}..{hand.Max(p => p.y):F4}.");
+            Assert.That(hand.Min(p => p.x), Is.LessThan(.5f));
+            Assert.That(hand.Max(p => p.x), Is.GreaterThan(.5f));
+        }
+
+        [TestCase(false, 960), TestCase(true, 960)]
+        public void MortDragonShotHidesTheFieldActorAndShadowUntilTheNamedStop(bool right, int width)
+        {
+            using var shot = new Shot("c1104", "c_mort_skill_03", right, width, true);
+            var body = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            var shadow = ((Transform)shot.Caster.GetType().GetProperty("PresentationShadow", Members).GetValue(shot.Caster)).GetComponent<Renderer>();
+            shot.Seek(6.41553f);
+            Assert.That(body.forceRenderingOff, Is.True, "The caster should be hidden behind the descending claw.");
+            Assert.That(shadow.forceRenderingOff, Is.True, "The white backdrop should have no caster shadow.");
+            shot.Seek(8.98175f);
+            Assert.That(body.forceRenderingOff, Is.False);
+            Assert.That(shadow.forceRenderingOff, Is.False);
+        }
+
+        [TestCase(false, 960), TestCase(true, 960)]
         public void DorisSproutShotHidesTheCasterUntilTheSceneSwitch(bool right, int width)
         {
             using var shot = new Shot("c4044", "c_magicbook_light_c_skill_03", right, width);

@@ -199,3 +199,8 @@
 ,c4044,character.magicbook_light_c.name,light,soul_weaver,cancer,soul_weaver_cancer_3,3,60,6,6,standard,540,5319,705,96,1500,15000,0,0,none,0,0,0,0,0
 ,c1110,character.flan.name,ice,ranger,capricorn,ranger_capricorn_5,5,60,6,6,standard,1003,5704,585,115,1500,15000,3000,0,none,0,0,0,0,0
 ,c2072,character.secrete_m.name,dark,ranger,libra,ranger_libra_5,5,60,6,6,standard,1079,5502,564,115,2700,16000,0,0,none,0,0,0,0,0
+,c1104,character.mort.name,wind,knight,gemini,knight_gemini_5,5,60,6,6,standard,957,6148,634,109,2700,15000,0,0,none,0,0,0,0,0
+,c5050,character.tenebria_a01.name,ice,mage,taurus,mage_taurus_5,5,60,6,6,standard,1039,5299,673,115,1500,15000,1800,1800,none,0,0,0,0,0
+,c4071,character.banshee_fire_c.name,fire,mage,aquarius,mage_aquarius_3,3,60,6,6,standard,1168,3877,666,101,1500,15000,1800,0,none,0,0,0,0,0
+,c5004,character.mercedes_a01.name,dark,mage,aquarius,mage_aquarius_5,5,60,6,6,standard,1316,4777,715,108,1500,15000,1800,0,focus,5,0,0,0,0
+,c1112,character.politis.name,fire,mage,gemini,mage_gemini_5,5,60,6,6,standard,1197,4572,683,106,1500,15000,3000,0,none,0,0,0,0,0

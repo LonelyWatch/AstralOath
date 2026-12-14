@@ -1,0 +1,20 @@
+
+banshee_fire_c_skill3_2_target_f.sct
+size: 228,213
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 57, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+target_fx
+  rotate: false
+  xy: 2, 2
+  size: 53, 209
+  orig: 53, 209
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,27 @@
+
+tenebria_a01_sk2eff_self_b.sct
+size: 243,199
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_tna_2
+  rotate: false
+  xy: 2, 173
+  size: 239, 24
+  orig: 239, 24
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shadow_tna
+  rotate: true
+  xy: 173, 2
+  size: 86, 41
+  orig: 86, 41
+  offset: 0, 0
+  index: -1

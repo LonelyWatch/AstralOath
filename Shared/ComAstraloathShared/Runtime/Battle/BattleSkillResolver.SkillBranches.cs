@@ -25,35 +25,35 @@ namespace AstralOath.Shared.Battle
 
             private void InitializePassiveStats(Unit unit)
             {
-                foreach (var program in Passives(unit))
+                foreach (var program in KnownPrograms(unit).Where(p => p.Row.target == "passive"))
                 foreach (var stat in program.Effects.Where(e => e.phase == "passive"))
                 {
                     int bonus = stat.value + owner.ModifiersFor(unit, program).PassiveStatBp;
                     switch (stat.operation)
                     {
-                        case "block_all_revive": unit.BlocksAllRevives = true; break;
-                        case "passive_hit_chance": unit.PassiveHitChance += bonus; break;
-                        case "block_enemy_revive": unit.BlocksEnemyRevives = true; break;
-                        case "normal_hit_only": unit.NormalHitsOnly = true; break;
-                        case "defense_penetration": unit.PassivePenetration += stat.value; break;
-                        case "passive_attack": unit.HighHealthAttack += bonus; break;
-                        case "debuff_attack": unit.DebuffedAttackBonus += bonus; break;
-                        case "debuff_speed": unit.DebuffedSpeedBonus += bonus; break;
-                        case "passive_attack_fixed": unit.FixedAttackBonus += bonus; break;
-                        case "passive_critical_resistance_fixed": unit.PassiveCriticalResistance += stat.value; break;
-                        case "passive_effect_resistance_fixed": unit.FixedEffectResistance += stat.value; break;
-                        case "passive_dual_chance": unit.NativeDualChance += bonus; break;
-                        case "passive_dual_chance_fixed": unit.NativeDualChance += stat.value; break;
-                        case "passive_defense": unit.LowHealthDefense += bonus; break;
-                        case "passive_critical_chance_fixed": unit.PassiveCriticalChance += stat.value; break;
-                        case "passive_critical_chance": unit.PassiveCriticalChance += bonus; break;
-                        case "passive_critical_resistance": unit.PassiveCriticalResistance += bonus; break;
-                        case "passive_evasion_fixed": unit.PassiveEvasion = Math.Max(unit.PassiveEvasion, stat.value); break;
-                        case "evasion_above_half": unit.HighHealthEvasion = Math.Max(unit.HighHealthEvasion, stat.value); break;
-                        case "passive_evasion": unit.PassiveEvasion = Math.Max(unit.PassiveEvasion, bonus); break;
-                        case "ally_evasion": unit.AllyEvasion = Math.Max(unit.AllyEvasion, stat.value); break;
-                        case "missing_health_stats": unit.MissingHealthStats = Math.Max(unit.MissingHealthStats, bonus); break;
-                        case "enemy_evasion_reduction": unit.EnemyEvasionReduction = Math.Max(unit.EnemyEvasionReduction, bonus); break;
+                        case "block_all_revive": unit.Innate.BlocksAllRevives = true; break;
+                        case "passive_hit_chance": unit.Innate.PassiveHitChance += bonus; break;
+                        case "block_enemy_revive": unit.Innate.BlocksEnemyRevives = true; break;
+                        case "normal_hit_only": unit.Innate.NormalHitsOnly = true; break;
+                        case "defense_penetration": unit.Innate.PassivePenetration += stat.value; break;
+                        case "passive_attack": unit.Innate.HighHealthAttack += bonus; break;
+                        case "debuff_attack": unit.Innate.DebuffedAttackBonus += bonus; break;
+                        case "debuff_speed": unit.Innate.DebuffedSpeedBonus += bonus; break;
+                        case "passive_attack_fixed": unit.Innate.FixedAttackBonus += bonus; break;
+                        case "passive_critical_resistance_fixed": unit.Innate.PassiveCriticalResistance += stat.value; break;
+                        case "passive_effect_resistance_fixed": unit.Innate.FixedEffectResistance += stat.value; break;
+                        case "passive_dual_chance": unit.Innate.NativeDualChance += bonus; break;
+                        case "passive_dual_chance_fixed": unit.Innate.NativeDualChance += stat.value; break;
+                        case "passive_defense": unit.Innate.LowHealthDefense += bonus; break;
+                        case "passive_critical_chance_fixed": unit.Innate.PassiveCriticalChance += stat.value; break;
+                        case "passive_critical_chance": unit.Innate.PassiveCriticalChance += bonus; break;
+                        case "passive_critical_resistance": unit.Innate.PassiveCriticalResistance += bonus; break;
+                        case "passive_evasion_fixed": unit.Innate.PassiveEvasion = Math.Max(unit.Innate.PassiveEvasion, stat.value); break;
+                        case "evasion_above_half": unit.Innate.HighHealthEvasion = Math.Max(unit.Innate.HighHealthEvasion, stat.value); break;
+                        case "passive_evasion": unit.Innate.PassiveEvasion = Math.Max(unit.Innate.PassiveEvasion, bonus); break;
+                        case "ally_evasion": unit.Innate.AllyEvasion = Math.Max(unit.Innate.AllyEvasion, stat.value); break;
+                        case "missing_health_stats": unit.Innate.MissingHealthStats = Math.Max(unit.Innate.MissingHealthStats, bonus); break;
+                        case "enemy_evasion_reduction": unit.Innate.EnemyEvasionReduction = Math.Max(unit.Innate.EnemyEvasionReduction, bonus); break;
                     }
                 }
             }
@@ -63,7 +63,7 @@ namespace AstralOath.Shared.Battle
                 int highest = 0;
                 foreach (var opponent in units)
                     if (opponent.Alive && opponent.Side != target.Side)
-                        highest = Math.Max(highest, opponent.EnemyEvasionReduction);
+                        highest = Math.Max(highest, opponent.Bonuses.EnemyEvasionReduction);
                 return highest;
             }
 

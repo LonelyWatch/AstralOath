@@ -1,0 +1,139 @@
+
+banshee_fire_c_skill3_2_back.sct
+size: 441,994
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bottom_1b
+  rotate: true
+  xy: 2, 308
+  size: 309, 72
+  orig: 309, 72
+  offset: 0, 0
+  index: -1
+bottom_2b
+  rotate: false
+  xy: 2, 2
+  size: 435, 64
+  orig: 435, 64
+  offset: 0, 0
+  index: -1
+bottom_3b
+  rotate: true
+  xy: 2, 619
+  size: 228, 76
+  orig: 228, 76
+  offset: 0, 0
+  index: -1
+bottom_4b-1
+  rotate: true
+  xy: 76, 308
+  size: 219, 86
+  orig: 219, 86
+  offset: 0, 0
+  index: -1
+bottom_4b-2
+  rotate: true
+  xy: 164, 308
+  size: 219, 86
+  orig: 219, 86
+  offset: 0, 0
+  index: -1
+bottom_4b-3
+  rotate: true
+  xy: 80, 617
+  size: 219, 86
+  orig: 219, 86
+  offset: 0, 0
+  index: -1
+ch_around_1
+  rotate: true
+  xy: 308, 518
+  size: 138, 131
+  orig: 138, 131
+  offset: 0, 0
+  index: -1
+ch_around_2
+  rotate: false
+  xy: 252, 378
+  size: 144, 138
+  orig: 144, 138
+  offset: 0, 0
+  index: -1
+ch_around_3
+  rotate: true
+  xy: 2, 849
+  size: 143, 147
+  orig: 143, 147
+  offset: 0, 0
+  index: -1
+ch_around_4
+  rotate: false
+  xy: 168, 617
+  size: 137, 150
+  orig: 137, 150
+  offset: 0, 0
+  index: -1
+ch_around_5
+  rotate: true
+  xy: 308, 658
+  size: 135, 131
+  orig: 135, 131
+  offset: 0, 0
+  index: -1
+ch_around_6
+  rotate: true
+  xy: 307, 239
+  size: 137, 132
+  orig: 137, 132
+  offset: 0, 0
+  index: -1
+ch_around_7
+  rotate: false
+  xy: 168, 769
+  size: 138, 133
+  orig: 138, 133
+  offset: 0, 0
+  index: -1
+ch_around_8
+  rotate: true
+  xy: 308, 795
+  size: 141, 116
+  orig: 141, 116
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 243, 68
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_cross_1
+  rotate: false
+  xy: 2, 68
+  size: 239, 238
+  orig: 239, 238
+  offset: 0, 0
+  index: -1
+particle1
+  rotate: false
+  xy: 398, 378
+  size: 28, 115
+  orig: 28, 115
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 151, 904
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+tornado_wave_01
+  rotate: false
+  xy: 76, 529
+  size: 207, 86
+  orig: 207, 86
+  offset: 0, 0
+  index: -1

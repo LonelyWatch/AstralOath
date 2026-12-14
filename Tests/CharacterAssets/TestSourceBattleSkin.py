@@ -22,6 +22,16 @@ class SourceBattleSkinTests(unittest.TestCase):
                 ('c4025','model/axe_dark_c.scsp','dark',sha,['default','fire'])]:
             with self.subTest(cid=cid,model=model,asked=asked,digest=digest):
                 with self.assertRaises(ValueError):importer.resolve_battle_skin(cid,model,asked,digest,available)
+    def test_missionary_form_has_its_own_single_skin(self):
+        model='model/banshee_fire_c.scsp'
+        skins,digest=self.prepare(model)
+        self.assertEqual(skins,['default'])
+        self.assertEqual(importer.resolve_battle_skin('c4071',model,'fire',digest,skins),'default')
+        for args in [('c4071',model,'fire','0'*64,skins),('c4071',model,'other',digest,skins),
+                     ('c4071','model/banshee_fire.scsp','fire',digest,skins),('c3071',model,'fire',digest,skins)]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):importer.resolve_battle_skin(*args)
+
     def test_original_normal_dark_is_preserved(self):
         skin,sha=self.prepare('model/axe_dark.scsp')
         self.assertEqual(importer.resolve_battle_skin('c3025','model/axe_dark.scsp','dark',sha,skin),'dark')

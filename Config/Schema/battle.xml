@@ -63,6 +63,7 @@
     <var name="critChanceBp" type="int#range=[0,10000]"/>
     <var name="effectivenessBp" type="int#range=[0,100000]"/>
     <var name="effectResistanceBp" type="int#range=[0,100000]"/>
+    <var name="critDamageBp" type="int#range=[0,35000]"/>
   </bean>
 
   <bean name="SkillRow">

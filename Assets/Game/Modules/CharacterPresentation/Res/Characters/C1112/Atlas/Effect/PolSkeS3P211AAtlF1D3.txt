@@ -1,0 +1,13 @@
+
+poli_skeff_sk3_p2_1_1a.sct
+size: 865,766
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+pol_sk3_p2_bg_01
+  rotate: false
+  xy: 2, 2
+  size: 861, 762
+  orig: 861, 762
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "mort_pat_sk3",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

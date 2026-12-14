@@ -15,6 +15,9 @@ namespace AstralOath.Shared.Battle
 
         internal static BattleUnitSnapshot ActiveProvoker(BattleSnapshot snapshot, BattleUnitSnapshot actor)
         {
+            if (actor.GetStatus(BattleStatusKind.RedirectedProvoke) != null)
+                return snapshot.Units.Where(unit => unit.IsAlive && unit.Slot.Side != actor.Slot.Side)
+                    .OrderByDescending(unit => unit.MaximumHealth).FirstOrDefault();
             var sourceId = actor.GetStatus(BattleStatusKind.Provoke)?.SourceId;
             var source = sourceId == null ? null : snapshot.GetUnit(sourceId);
             return source?.IsAlive == true && source.Slot.Side != actor.Slot.Side ? source : null;
@@ -53,6 +56,7 @@ namespace AstralOath.Shared.Battle
         }
 
         private static bool HasPrimaryProtection(BattleUnitSnapshot unit) =>
-            unit.GetStatus(BattleStatusKind.Phantom) != null || unit.GetStatus(BattleStatusKind.Stealth) != null;
+            unit.GetStatus(BattleStatusKind.Stealth) != null ||
+            (unit.GetStatus(BattleStatusKind.Phantom) != null && unit.GetStatus(BattleStatusKind.Seal) == null);
     }
 }

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/poli_skeff_sk3_p2_1_1c.scsp/json",
+  "atlasAddress": "characterlab/source/effect/poli_skeff_sk3_p2_1_1c.atlas",
+  "pages": [
+    {
+      "name": "poli_skeff_sk3_p2_1_1c.sct",
+      "address": "characterlab/source/effect/poli_skeff_sk3_p2_1_1c.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

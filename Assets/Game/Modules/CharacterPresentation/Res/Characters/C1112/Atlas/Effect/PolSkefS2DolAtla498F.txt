@@ -1,0 +1,118 @@
+
+poli_skeff_sk2_doll.sct
+size: 241,1448
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bubble_b_06
+  rotate: false
+  xy: 2, 2
+  size: 94, 57
+  orig: 94, 57
+  offset: 0, 0
+  index: -1
+bubble_s_06
+  rotate: false
+  xy: 2, 61
+  size: 92, 82
+  orig: 92, 82
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 358
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+pol_sk2_dollobk_1
+  rotate: false
+  xy: 2, 529
+  size: 215, 149
+  orig: 215, 149
+  offset: 0, 0
+  index: -1
+pol_sk2_dollobk_2
+  rotate: false
+  xy: 2, 680
+  size: 198, 151
+  orig: 198, 151
+  offset: 0, 0
+  index: -1
+pol_sk2_dollobk_3
+  rotate: false
+  xy: 2, 1139
+  size: 223, 152
+  orig: 223, 152
+  offset: 0, 0
+  index: -1
+pol_sk2_dollobk_4
+  rotate: false
+  xy: 2, 833
+  size: 223, 151
+  orig: 223, 151
+  offset: 0, 0
+  index: -1
+pol_sk2_dollobk_5
+  rotate: false
+  xy: 2, 1293
+  size: 229, 153
+  orig: 229, 153
+  offset: 0, 0
+  index: -1
+pol_sk2_dollobk_6
+  rotate: false
+  xy: 2, 986
+  size: 237, 151
+  orig: 237, 151
+  offset: 0, 0
+  index: -1
+selfling_1
+  rotate: false
+  xy: 89, 157
+  size: 85, 85
+  orig: 85, 85
+  offset: 0, 0
+  index: -1
+selfling_2
+  rotate: false
+  xy: 2, 145
+  size: 85, 85
+  orig: 85, 85
+  offset: 0, 0
+  index: -1
+selfling_3
+  rotate: true
+  xy: 96, 73
+  size: 82, 83
+  orig: 82, 83
+  offset: 0, 0
+  index: -1
+selfling_4
+  rotate: true
+  xy: 98, 2
+  size: 69, 81
+  orig: 69, 81
+  offset: 0, 0
+  index: -1
+stlight_line_1
+  rotate: true
+  xy: 181, 2
+  size: 401, 18
+  orig: 401, 18
+  offset: 0, 0
+  index: -1
+stlight_line_2
+  rotate: true
+  xy: 201, 2
+  size: 412, 38
+  orig: 412, 38
+  offset: 0, 0
+  index: -1
+stlight_star_2
+  rotate: false
+  xy: 2, 244
+  size: 112, 112
+  orig: 112, 112
+  offset: 0, 0
+  index: -1

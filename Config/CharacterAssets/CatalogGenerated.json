@@ -43127,6 +43127,1259 @@
         "2": "c_magicbook_light_c_skill_02",
         "3": "c_magicbook_light_c_skill_03"
       }
+    },
+    {
+      "id": "c1104",
+      "name": "魔勒",
+      "displayNameKey": "character.mort.name",
+      "battleSkeletonAddress": "characterlab/source/model/mort.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c1104.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc3.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c1104_answer_1",
+          "audioTableKey": "voc_c1104_answer_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_01_a",
+          "displayNameKey": "character.voice.voc_c1104_answer_1"
+        },
+        {
+          "id": "voc_c1104_answer_2",
+          "audioTableKey": "voc_c1104_answer_2",
+          "eventPath": "event:/voc/skill/c_mort_skill_01_a",
+          "displayNameKey": "character.voice.voc_c1104_answer_2"
+        },
+        {
+          "id": "voc_c1104_answer_3",
+          "audioTableKey": "voc_c1104_answer_3",
+          "eventPath": "event:/voc/skill/c_mort_skill_01_a",
+          "displayNameKey": "character.voice.voc_c1104_answer_3"
+        },
+        {
+          "id": "voc_c1104_attacked_1",
+          "audioTableKey": "voc_c1104_attacked_1",
+          "eventPath": "event:/voc/character/mort/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1104_attacked_1"
+        },
+        {
+          "id": "voc_c1104_attacked_2",
+          "audioTableKey": "voc_c1104_attacked_2",
+          "eventPath": "event:/voc/character/mort/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1104_attacked_2"
+        },
+        {
+          "id": "voc_c1104_attacked_3",
+          "audioTableKey": "voc_c1104_attacked_3",
+          "eventPath": "event:/voc/character/mort/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1104_attacked_3"
+        },
+        {
+          "id": "voc_c1104_attacked_4",
+          "audioTableKey": "voc_c1104_attacked_4",
+          "eventPath": "event:/voc/character/mort/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1104_attacked_4"
+        },
+        {
+          "id": "voc_c1104_call_1",
+          "audioTableKey": "voc_c1104_call_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_01_c",
+          "displayNameKey": "character.voice.voc_c1104_call_1"
+        },
+        {
+          "id": "voc_c1104_call_2",
+          "audioTableKey": "voc_c1104_call_2",
+          "eventPath": "event:/voc/skill/c_mort_skill_01_c",
+          "displayNameKey": "character.voice.voc_c1104_call_2"
+        },
+        {
+          "id": "voc_c1104_call_3",
+          "audioTableKey": "voc_c1104_call_3",
+          "eventPath": "event:/voc/skill/c_mort_skill_01_c",
+          "displayNameKey": "character.voice.voc_c1104_call_3"
+        },
+        {
+          "id": "voc_c1104_dead_1",
+          "audioTableKey": "voc_c1104_dead_1",
+          "eventPath": "event:/voc/character/mort/evt/dead",
+          "displayNameKey": "character.voice.voc_c1104_dead_1"
+        },
+        {
+          "id": "voc_c1104_dead_2",
+          "audioTableKey": "voc_c1104_dead_2",
+          "eventPath": "event:/voc/character/mort/evt/dead",
+          "displayNameKey": "character.voice.voc_c1104_dead_2"
+        },
+        {
+          "id": "voc_c1104_get_1",
+          "audioTableKey": "voc_c1104_get_1",
+          "eventPath": "event:/voc/character/mort/evt/get",
+          "displayNameKey": "character.voice.voc_c1104_get_1"
+        },
+        {
+          "id": "voc_c1104_idle_1",
+          "audioTableKey": "voc_c1104_idle_1",
+          "eventPath": "event:/voc/character/mort/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1104_idle_1"
+        },
+        {
+          "id": "voc_c1104_idle_2",
+          "audioTableKey": "voc_c1104_idle_2",
+          "eventPath": "event:/voc/character/mort/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1104_idle_2"
+        },
+        {
+          "id": "voc_c1104_idle_3",
+          "audioTableKey": "voc_c1104_idle_3",
+          "eventPath": "event:/voc/character/mort/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1104_idle_3"
+        },
+        {
+          "id": "voc_c1104_idle_4",
+          "audioTableKey": "voc_c1104_idle_4",
+          "eventPath": "event:/voc/character/mort/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1104_idle_4"
+        },
+        {
+          "id": "voc_c1104_lose_1",
+          "audioTableKey": "voc_c1104_lose_1",
+          "eventPath": "event:/voc/character/mort/evt/defeat",
+          "displayNameKey": "character.voice.voc_c1104_lose_1"
+        },
+        {
+          "id": "voc_c1104_lvup_1",
+          "audioTableKey": "voc_c1104_lvup_1",
+          "eventPath": "event:/voc/character/mort/evt/lvup",
+          "displayNameKey": "character.voice.voc_c1104_lvup_1"
+        },
+        {
+          "id": "voc_c1104_skill1_1",
+          "audioTableKey": "voc_c1104_skill1_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_01",
+          "displayNameKey": "character.voice.voc_c1104_skill1_1"
+        },
+        {
+          "id": "voc_c1104_skill1_2",
+          "audioTableKey": "voc_c1104_skill1_2",
+          "eventPath": "event:/voc/skill/c_mort_skill_01",
+          "displayNameKey": "character.voice.voc_c1104_skill1_2"
+        },
+        {
+          "id": "voc_c1104_skill1_3",
+          "audioTableKey": "voc_c1104_skill1_3",
+          "eventPath": "event:/voc/skill/c_mort_skill_01",
+          "displayNameKey": "character.voice.voc_c1104_skill1_3"
+        },
+        {
+          "id": "voc_c1104_skill1_4",
+          "audioTableKey": "voc_c1104_skill1_4",
+          "eventPath": "event:/voc/skill/c_mort_skill_01",
+          "displayNameKey": "character.voice.voc_c1104_skill1_4"
+        },
+        {
+          "id": "voc_c1104_skill2_1",
+          "audioTableKey": "voc_c1104_skill2_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_02",
+          "displayNameKey": "character.voice.voc_c1104_skill2_1"
+        },
+        {
+          "id": "voc_c1104_skill2_2",
+          "audioTableKey": "voc_c1104_skill2_2",
+          "eventPath": "event:/voc/skill/c_mort_skill_02",
+          "displayNameKey": "character.voice.voc_c1104_skill2_2"
+        },
+        {
+          "id": "voc_c1104_skill2_3",
+          "audioTableKey": "voc_c1104_skill2_3",
+          "eventPath": "event:/voc/skill/c_mort_skill_02",
+          "displayNameKey": "character.voice.voc_c1104_skill2_3"
+        },
+        {
+          "id": "voc_c1104_skill3_1_1",
+          "audioTableKey": "voc_c1104_skill3_1_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_03",
+          "displayNameKey": "character.voice.voc_c1104_skill3_1_1"
+        },
+        {
+          "id": "voc_c1104_skill3_2_1",
+          "audioTableKey": "voc_c1104_skill3_2_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_03",
+          "displayNameKey": "character.voice.voc_c1104_skill3_2_1"
+        },
+        {
+          "id": "voc_c1104_skill3_3_1",
+          "audioTableKey": "voc_c1104_skill3_3_1",
+          "eventPath": "event:/voc/skill/c_mort_skill_03",
+          "displayNameKey": "character.voice.voc_c1104_skill3_3_1"
+        },
+        {
+          "id": "voc_c1104_utterance_1",
+          "audioTableKey": "voc_c1104_utterance_1",
+          "eventPath": "event:/voc/character/mort/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c1104_utterance_1"
+        },
+        {
+          "id": "voc_c1104_utterance_2",
+          "audioTableKey": "voc_c1104_utterance_2",
+          "eventPath": "event:/voc/character/mort/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c1104_utterance_2"
+        },
+        {
+          "id": "voc_c1104_win_1",
+          "audioTableKey": "voc_c1104_win_1",
+          "eventPath": "event:/voc/character/mort/evt/win",
+          "displayNameKey": "character.voice.voc_c1104_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_mort_skill_01",
+          "displayNameKey": "character.mort.skill1",
+          "graphAddress": "characterlab/source/stagept/c_mort_skill_01.stg",
+          "eventPath": "event:/skill/c_mort_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_mort_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_mort_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_mort_skill_01_a"
+        },
+        {
+          "id": "c_mort_skill_03",
+          "displayNameKey": "character.mort.skill3",
+          "graphAddress": "characterlab/source/stagept/c_mort_skill_03.stg",
+          "eventPath": "event:/skill/c_mort_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_mort_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_mort_skill_02",
+          "displayNameKey": "character.mort.passive_source",
+          "graphAddress": "characterlab/source/stagept/c_mort_skill_02.stg",
+          "eventPath": "event:/skill/c_mort_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_mort_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_mort_skill_01",
+        "3": "c_mort_skill_03"
+      }
+    },
+    {
+      "id": "c1112",
+      "name": "佛里蒂丝",
+      "displayNameKey": "character.politis.name",
+      "battleSkeletonAddress": "characterlab/source/model/politis.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c1112.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc3.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c1112_answer_1",
+          "audioTableKey": "voc_c1112_answer_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_01_a",
+          "displayNameKey": "character.voice.voc_c1112_answer_1"
+        },
+        {
+          "id": "voc_c1112_answer_2",
+          "audioTableKey": "voc_c1112_answer_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_01_a",
+          "displayNameKey": "character.voice.voc_c1112_answer_2"
+        },
+        {
+          "id": "voc_c1112_answer_3",
+          "audioTableKey": "voc_c1112_answer_3",
+          "eventPath": "event:/voc/skill/c_politis_skill_01_a",
+          "displayNameKey": "character.voice.voc_c1112_answer_3"
+        },
+        {
+          "id": "voc_c1112_attacked_1",
+          "audioTableKey": "voc_c1112_attacked_1",
+          "eventPath": "event:/voc/character/politis/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1112_attacked_1"
+        },
+        {
+          "id": "voc_c1112_attacked_2",
+          "audioTableKey": "voc_c1112_attacked_2",
+          "eventPath": "event:/voc/character/politis/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1112_attacked_2"
+        },
+        {
+          "id": "voc_c1112_attacked_3",
+          "audioTableKey": "voc_c1112_attacked_3",
+          "eventPath": "event:/voc/character/politis/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1112_attacked_3"
+        },
+        {
+          "id": "voc_c1112_attacked_4",
+          "audioTableKey": "voc_c1112_attacked_4",
+          "eventPath": "event:/voc/character/politis/ani/attacked",
+          "displayNameKey": "character.voice.voc_c1112_attacked_4"
+        },
+        {
+          "id": "voc_c1112_call_1",
+          "audioTableKey": "voc_c1112_call_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_01_c",
+          "displayNameKey": "character.voice.voc_c1112_call_1"
+        },
+        {
+          "id": "voc_c1112_call_2",
+          "audioTableKey": "voc_c1112_call_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_01_c",
+          "displayNameKey": "character.voice.voc_c1112_call_2"
+        },
+        {
+          "id": "voc_c1112_call_3",
+          "audioTableKey": "voc_c1112_call_3",
+          "eventPath": "event:/voc/skill/c_politis_skill_01_c",
+          "displayNameKey": "character.voice.voc_c1112_call_3"
+        },
+        {
+          "id": "voc_c1112_dead_1",
+          "audioTableKey": "voc_c1112_dead_1",
+          "eventPath": "event:/voc/character/politis/evt/dead",
+          "displayNameKey": "character.voice.voc_c1112_dead_1"
+        },
+        {
+          "id": "voc_c1112_dead_2",
+          "audioTableKey": "voc_c1112_dead_2",
+          "eventPath": "event:/voc/character/politis/evt/dead",
+          "displayNameKey": "character.voice.voc_c1112_dead_2"
+        },
+        {
+          "id": "voc_c1112_get_1",
+          "audioTableKey": "voc_c1112_get_1",
+          "eventPath": "event:/voc/character/politis/evt/get",
+          "displayNameKey": "character.voice.voc_c1112_get_1"
+        },
+        {
+          "id": "voc_c1112_idle_1",
+          "audioTableKey": "voc_c1112_idle_1",
+          "eventPath": "event:/voc/character/politis/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1112_idle_1"
+        },
+        {
+          "id": "voc_c1112_idle_2",
+          "audioTableKey": "voc_c1112_idle_2",
+          "eventPath": "event:/voc/character/politis/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1112_idle_2"
+        },
+        {
+          "id": "voc_c1112_idle_3",
+          "audioTableKey": "voc_c1112_idle_3",
+          "eventPath": "event:/voc/character/politis/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1112_idle_3"
+        },
+        {
+          "id": "voc_c1112_idle_4",
+          "audioTableKey": "voc_c1112_idle_4",
+          "eventPath": "event:/voc/character/politis/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c1112_idle_4"
+        },
+        {
+          "id": "voc_c1112_lose_1",
+          "audioTableKey": "voc_c1112_lose_1",
+          "eventPath": "event:/voc/character/politis/evt/defeat",
+          "displayNameKey": "character.voice.voc_c1112_lose_1"
+        },
+        {
+          "id": "voc_c1112_lvup_1",
+          "audioTableKey": "voc_c1112_lvup_1",
+          "eventPath": "event:/voc/character/politis/evt/lvup",
+          "displayNameKey": "character.voice.voc_c1112_lvup_1"
+        },
+        {
+          "id": "voc_c1112_skill1_1",
+          "audioTableKey": "voc_c1112_skill1_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_01",
+          "displayNameKey": "character.voice.voc_c1112_skill1_1"
+        },
+        {
+          "id": "voc_c1112_skill1_2",
+          "audioTableKey": "voc_c1112_skill1_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_01",
+          "displayNameKey": "character.voice.voc_c1112_skill1_2"
+        },
+        {
+          "id": "voc_c1112_skill1_3",
+          "audioTableKey": "voc_c1112_skill1_3",
+          "eventPath": "event:/voc/skill/c_politis_skill_01",
+          "displayNameKey": "character.voice.voc_c1112_skill1_3"
+        },
+        {
+          "id": "voc_c1112_skill1_4",
+          "audioTableKey": "voc_c1112_skill1_4",
+          "eventPath": "event:/voc/skill/c_politis_skill_01",
+          "displayNameKey": "character.voice.voc_c1112_skill1_4"
+        },
+        {
+          "id": "voc_c1112_skill2_1",
+          "audioTableKey": "voc_c1112_skill2_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_02",
+          "displayNameKey": "character.voice.voc_c1112_skill2_1"
+        },
+        {
+          "id": "voc_c1112_skill2_2",
+          "audioTableKey": "voc_c1112_skill2_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_02",
+          "displayNameKey": "character.voice.voc_c1112_skill2_2"
+        },
+        {
+          "id": "voc_c1112_skill2_3",
+          "audioTableKey": "voc_c1112_skill2_3",
+          "eventPath": "event:/voc/skill/c_politis_skill_02",
+          "displayNameKey": "character.voice.voc_c1112_skill2_3"
+        },
+        {
+          "id": "voc_c1112_skill3_1_1",
+          "audioTableKey": "voc_c1112_skill3_1_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_03",
+          "displayNameKey": "character.voice.voc_c1112_skill3_1_1"
+        },
+        {
+          "id": "voc_c1112_skill3_1_2",
+          "audioTableKey": "voc_c1112_skill3_1_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_03",
+          "displayNameKey": "character.voice.voc_c1112_skill3_1_2"
+        },
+        {
+          "id": "voc_c1112_skill3_2_1",
+          "audioTableKey": "voc_c1112_skill3_2_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_03",
+          "displayNameKey": "character.voice.voc_c1112_skill3_2_1"
+        },
+        {
+          "id": "voc_c1112_skill3_2_2",
+          "audioTableKey": "voc_c1112_skill3_2_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_03",
+          "displayNameKey": "character.voice.voc_c1112_skill3_2_2"
+        },
+        {
+          "id": "voc_c1112_skill3_3_1",
+          "audioTableKey": "voc_c1112_skill3_3_1",
+          "eventPath": "event:/voc/skill/c_politis_skill_03",
+          "displayNameKey": "character.voice.voc_c1112_skill3_3_1"
+        },
+        {
+          "id": "voc_c1112_skill3_3_2",
+          "audioTableKey": "voc_c1112_skill3_3_2",
+          "eventPath": "event:/voc/skill/c_politis_skill_03",
+          "displayNameKey": "character.voice.voc_c1112_skill3_3_2"
+        },
+        {
+          "id": "voc_c1112_utterance_1",
+          "audioTableKey": "voc_c1112_utterance_1",
+          "eventPath": "event:/voc/character/politis/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c1112_utterance_1"
+        },
+        {
+          "id": "voc_c1112_utterance_2",
+          "audioTableKey": "voc_c1112_utterance_2",
+          "eventPath": "event:/voc/character/politis/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c1112_utterance_2"
+        },
+        {
+          "id": "voc_c1112_win_1",
+          "audioTableKey": "voc_c1112_win_1",
+          "eventPath": "event:/voc/character/politis/evt/win",
+          "displayNameKey": "character.voice.voc_c1112_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_politis_skill_01",
+          "displayNameKey": "character.politis.skill1",
+          "graphAddress": "characterlab/source/stagept/c_politis_skill_01.stg",
+          "eventPath": "event:/skill/c_politis_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_politis_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_politis_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_politis_skill_01_a"
+        },
+        {
+          "id": "c_politis_skill_03",
+          "displayNameKey": "character.politis.skill3",
+          "graphAddress": "characterlab/source/stagept/c_politis_skill_03.stg",
+          "eventPath": "event:/skill/c_politis_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_politis_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_politis_skill_02",
+          "displayNameKey": "character.politis.passive_source",
+          "graphAddress": "characterlab/source/stagept/c_politis_skill_02.stg",
+          "eventPath": "event:/skill/c_politis_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_politis_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_politis_skill_01",
+        "3": "c_politis_skill_03"
+      }
+    },
+    {
+      "id": "c4071",
+      "name": "传道者卡麦萝兹",
+      "displayNameKey": "character.banshee_fire_c.name",
+      "battleSkeletonAddress": "characterlab/source/model/banshee_fire_c.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c4071.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc4.audio_ja.bank",
+      "timelineAddress": "",
+      "voices": [
+        {
+          "id": "voc_c4071_answer_1",
+          "audioTableKey": "voc_c4071_answer_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_a",
+          "displayNameKey": "character.voice.voc_c4071_answer_1"
+        },
+        {
+          "id": "voc_c4071_answer_2",
+          "audioTableKey": "voc_c4071_answer_2",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_a",
+          "displayNameKey": "character.voice.voc_c4071_answer_2"
+        },
+        {
+          "id": "voc_c4071_answer_3",
+          "audioTableKey": "voc_c4071_answer_3",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_a",
+          "displayNameKey": "character.voice.voc_c4071_answer_3"
+        },
+        {
+          "id": "voc_c4071_attacked_1",
+          "audioTableKey": "voc_c4071_attacked_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/attacked",
+          "displayNameKey": "character.voice.voc_c4071_attacked_1"
+        },
+        {
+          "id": "voc_c4071_attacked_2",
+          "audioTableKey": "voc_c4071_attacked_2",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/attacked",
+          "displayNameKey": "character.voice.voc_c4071_attacked_2"
+        },
+        {
+          "id": "voc_c4071_attacked_3",
+          "audioTableKey": "voc_c4071_attacked_3",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/attacked",
+          "displayNameKey": "character.voice.voc_c4071_attacked_3"
+        },
+        {
+          "id": "voc_c4071_attacked_4",
+          "audioTableKey": "voc_c4071_attacked_4",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/attacked",
+          "displayNameKey": "character.voice.voc_c4071_attacked_4"
+        },
+        {
+          "id": "voc_c4071_call_1",
+          "audioTableKey": "voc_c4071_call_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_c",
+          "displayNameKey": "character.voice.voc_c4071_call_1"
+        },
+        {
+          "id": "voc_c4071_call_2",
+          "audioTableKey": "voc_c4071_call_2",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_c",
+          "displayNameKey": "character.voice.voc_c4071_call_2"
+        },
+        {
+          "id": "voc_c4071_call_3",
+          "audioTableKey": "voc_c4071_call_3",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_c",
+          "displayNameKey": "character.voice.voc_c4071_call_3"
+        },
+        {
+          "id": "voc_c4071_dead_1",
+          "audioTableKey": "voc_c4071_dead_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/dead",
+          "displayNameKey": "character.voice.voc_c4071_dead_1"
+        },
+        {
+          "id": "voc_c4071_dead_2",
+          "audioTableKey": "voc_c4071_dead_2",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/dead",
+          "displayNameKey": "character.voice.voc_c4071_dead_2"
+        },
+        {
+          "id": "voc_c4071_idle_1",
+          "audioTableKey": "voc_c4071_idle_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c4071_idle_1"
+        },
+        {
+          "id": "voc_c4071_idle_2",
+          "audioTableKey": "voc_c4071_idle_2",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c4071_idle_2"
+        },
+        {
+          "id": "voc_c4071_idle_3",
+          "audioTableKey": "voc_c4071_idle_3",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c4071_idle_3"
+        },
+        {
+          "id": "voc_c4071_idle_4",
+          "audioTableKey": "voc_c4071_idle_4",
+          "eventPath": "event:/voc/character/banshee_fire_c/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c4071_idle_4"
+        },
+        {
+          "id": "voc_c4071_lose_1",
+          "audioTableKey": "voc_c4071_lose_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/defeat",
+          "displayNameKey": "character.voice.voc_c4071_lose_1"
+        },
+        {
+          "id": "voc_c4071_lvup_1",
+          "audioTableKey": "voc_c4071_lvup_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/lvup",
+          "displayNameKey": "character.voice.voc_c4071_lvup_1"
+        },
+        {
+          "id": "voc_c4071_skill1_1",
+          "audioTableKey": "voc_c4071_skill1_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01",
+          "displayNameKey": "character.voice.voc_c4071_skill1_1"
+        },
+        {
+          "id": "voc_c4071_skill1_2",
+          "audioTableKey": "voc_c4071_skill1_2",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01",
+          "displayNameKey": "character.voice.voc_c4071_skill1_2"
+        },
+        {
+          "id": "voc_c4071_skill1_3",
+          "audioTableKey": "voc_c4071_skill1_3",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01",
+          "displayNameKey": "character.voice.voc_c4071_skill1_3"
+        },
+        {
+          "id": "voc_c4071_skill1_4",
+          "audioTableKey": "voc_c4071_skill1_4",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_01",
+          "displayNameKey": "character.voice.voc_c4071_skill1_4"
+        },
+        {
+          "id": "voc_c4071_skill2_1",
+          "audioTableKey": "voc_c4071_skill2_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_02",
+          "displayNameKey": "character.voice.voc_c4071_skill2_1"
+        },
+        {
+          "id": "voc_c4071_skill2_2",
+          "audioTableKey": "voc_c4071_skill2_2",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_02",
+          "displayNameKey": "character.voice.voc_c4071_skill2_2"
+        },
+        {
+          "id": "voc_c4071_skill2_3",
+          "audioTableKey": "voc_c4071_skill2_3",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_02",
+          "displayNameKey": "character.voice.voc_c4071_skill2_3"
+        },
+        {
+          "id": "voc_c4071_skill3_1_1",
+          "audioTableKey": "voc_c4071_skill3_1_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.voice.voc_c4071_skill3_1_1"
+        },
+        {
+          "id": "voc_c4071_skill3_1_2(J)",
+          "audioTableKey": "voc_c4071_skill3_1_2(J)",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.voice.voc_c4071_skill3_1_2_j"
+        },
+        {
+          "id": "voc_c4071_skill3_2_1",
+          "audioTableKey": "voc_c4071_skill3_2_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.voice.voc_c4071_skill3_2_1"
+        },
+        {
+          "id": "voc_c4071_skill3_2_2",
+          "audioTableKey": "voc_c4071_skill3_2_2",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.voice.voc_c4071_skill3_2_2"
+        },
+        {
+          "id": "voc_c4071_skill3_3_1",
+          "audioTableKey": "voc_c4071_skill3_3_1",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.voice.voc_c4071_skill3_3_1"
+        },
+        {
+          "id": "voc_c4071_skill3_3_2",
+          "audioTableKey": "voc_c4071_skill3_3_2",
+          "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.voice.voc_c4071_skill3_3_2"
+        },
+        {
+          "id": "voc_c4071_utterance_1",
+          "audioTableKey": "voc_c4071_utterance_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c4071_utterance_1"
+        },
+        {
+          "id": "voc_c4071_utterance_2",
+          "audioTableKey": "voc_c4071_utterance_2",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c4071_utterance_2"
+        },
+        {
+          "id": "voc_c4071_win_1",
+          "audioTableKey": "voc_c4071_win_1",
+          "eventPath": "event:/voc/character/banshee_fire_c/evt/win",
+          "displayNameKey": "character.voice.voc_c4071_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_banshee_fire_c_skill_01",
+          "displayNameKey": "character.banshee_fire_c.skill1",
+          "graphAddress": "characterlab/source/stagept/c_banshee_fire_c_skill_01.stg",
+          "eventPath": "event:/skill/c_banshee_fire_c_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_banshee_fire_c_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_banshee_fire_c_skill_01_a"
+        },
+        {
+          "id": "c_banshee_fire_c_skill_02",
+          "displayNameKey": "character.banshee_fire_c.skill2",
+          "graphAddress": "characterlab/source/stagept/c_banshee_fire_c_skill_02.stg",
+          "eventPath": "event:/skill/c_banshee_fire_c_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_banshee_fire_c_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_banshee_fire_c_skill_03",
+          "displayNameKey": "character.banshee_fire_c.skill3",
+          "graphAddress": "characterlab/source/stagept/c_banshee_fire_c_skill_03.stg",
+          "eventPath": "event:/skill/c_banshee_fire_c_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "battleSkin": "default",
+      "battleSkinSource": {
+        "requested": "fire",
+        "model": "model/banshee_fire_c.scsp",
+        "sourceSha256": "3420d24cef25de79bb68d681774b3147446b7ad334f2fca583408843963a0413"
+      },
+      "publicPrimaryGraphs": {
+        "1": "c_banshee_fire_c_skill_01",
+        "2": "c_banshee_fire_c_skill_02",
+        "3": "c_banshee_fire_c_skill_03"
+      }
+    },
+    {
+      "id": "c5004",
+      "name": "魔神的暗影",
+      "displayNameKey": "character.mercedes_a01.name",
+      "battleSkeletonAddress": "characterlab/source/model/mercedes_a01.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/m9194.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc4.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/mercedes_a01.timeline",
+      "voices": [
+        {
+          "id": "voc_c5004_answer_1",
+          "audioTableKey": "voc_c5004_answer_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01_a",
+          "displayNameKey": "character.voice.voc_c5004_answer_1"
+        },
+        {
+          "id": "voc_c5004_answer_2",
+          "audioTableKey": "voc_c5004_answer_2",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01_a",
+          "displayNameKey": "character.voice.voc_c5004_answer_2"
+        },
+        {
+          "id": "voc_c5004_answer_3",
+          "audioTableKey": "voc_c5004_answer_3",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01_a",
+          "displayNameKey": "character.voice.voc_c5004_answer_3"
+        },
+        {
+          "id": "voc_c5004_attacked_1",
+          "audioTableKey": "voc_c5004_attacked_1",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5004_attacked_1"
+        },
+        {
+          "id": "voc_c5004_attacked_2",
+          "audioTableKey": "voc_c5004_attacked_2",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5004_attacked_2"
+        },
+        {
+          "id": "voc_c5004_attacked_3",
+          "audioTableKey": "voc_c5004_attacked_3",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5004_attacked_3"
+        },
+        {
+          "id": "voc_c5004_attacked_4",
+          "audioTableKey": "voc_c5004_attacked_4",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5004_attacked_4"
+        },
+        {
+          "id": "voc_c5004_call_1",
+          "audioTableKey": "voc_c5004_call_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01_c",
+          "displayNameKey": "character.voice.voc_c5004_call_1"
+        },
+        {
+          "id": "voc_c5004_call_2",
+          "audioTableKey": "voc_c5004_call_2",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01_c",
+          "displayNameKey": "character.voice.voc_c5004_call_2"
+        },
+        {
+          "id": "voc_c5004_call_3",
+          "audioTableKey": "voc_c5004_call_3",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01_c",
+          "displayNameKey": "character.voice.voc_c5004_call_3"
+        },
+        {
+          "id": "voc_c5004_dead_1",
+          "audioTableKey": "voc_c5004_dead_1",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/dead",
+          "displayNameKey": "character.voice.voc_c5004_dead_1"
+        },
+        {
+          "id": "voc_c5004_dead_2",
+          "audioTableKey": "voc_c5004_dead_2",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/dead",
+          "displayNameKey": "character.voice.voc_c5004_dead_2"
+        },
+        {
+          "id": "voc_c5004_get_1",
+          "audioTableKey": "voc_c5004_get_1",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/get",
+          "displayNameKey": "character.voice.voc_c5004_get_1"
+        },
+        {
+          "id": "voc_c5004_idle_1",
+          "audioTableKey": "voc_c5004_idle_1",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5004_idle_1"
+        },
+        {
+          "id": "voc_c5004_idle_2",
+          "audioTableKey": "voc_c5004_idle_2",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5004_idle_2"
+        },
+        {
+          "id": "voc_c5004_idle_3",
+          "audioTableKey": "voc_c5004_idle_3",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5004_idle_3"
+        },
+        {
+          "id": "voc_c5004_idle_4",
+          "audioTableKey": "voc_c5004_idle_4",
+          "eventPath": "event:/voc/character/mercedes_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5004_idle_4"
+        },
+        {
+          "id": "voc_c5004_lose_1",
+          "audioTableKey": "voc_c5004_lose_1",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/defeat",
+          "displayNameKey": "character.voice.voc_c5004_lose_1"
+        },
+        {
+          "id": "voc_c5004_lvup_1",
+          "audioTableKey": "voc_c5004_lvup_1",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/lvup",
+          "displayNameKey": "character.voice.voc_c5004_lvup_1"
+        },
+        {
+          "id": "voc_c5004_skill1_1",
+          "audioTableKey": "voc_c5004_skill1_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5004_skill1_1"
+        },
+        {
+          "id": "voc_c5004_skill1_2",
+          "audioTableKey": "voc_c5004_skill1_2",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5004_skill1_2"
+        },
+        {
+          "id": "voc_c5004_skill1_3",
+          "audioTableKey": "voc_c5004_skill1_3",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5004_skill1_3"
+        },
+        {
+          "id": "voc_c5004_skill1_4",
+          "audioTableKey": "voc_c5004_skill1_4",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5004_skill1_4"
+        },
+        {
+          "id": "voc_c5004_skill2_1",
+          "audioTableKey": "voc_c5004_skill2_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_02",
+          "displayNameKey": "character.voice.voc_c5004_skill2_1"
+        },
+        {
+          "id": "voc_c5004_skill2_2",
+          "audioTableKey": "voc_c5004_skill2_2",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_02",
+          "displayNameKey": "character.voice.voc_c5004_skill2_2"
+        },
+        {
+          "id": "voc_c5004_skill2_3",
+          "audioTableKey": "voc_c5004_skill2_3",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_02",
+          "displayNameKey": "character.voice.voc_c5004_skill2_3"
+        },
+        {
+          "id": "voc_c5004_skill3_1_1",
+          "audioTableKey": "voc_c5004_skill3_1_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5004_skill3_1_1"
+        },
+        {
+          "id": "voc_c5004_skill3_1_2",
+          "audioTableKey": "voc_c5004_skill3_1_2",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5004_skill3_1_2"
+        },
+        {
+          "id": "voc_c5004_skill3_2_1",
+          "audioTableKey": "voc_c5004_skill3_2_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5004_skill3_2_1"
+        },
+        {
+          "id": "voc_c5004_skill3_2_2",
+          "audioTableKey": "voc_c5004_skill3_2_2",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5004_skill3_2_2"
+        },
+        {
+          "id": "voc_c5004_skill3_3_1",
+          "audioTableKey": "voc_c5004_skill3_3_1",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5004_skill3_3_1"
+        },
+        {
+          "id": "voc_c5004_skill3_3_2(j)",
+          "audioTableKey": "voc_c5004_skill3_3_2(j)",
+          "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5004_skill3_3_2_j"
+        },
+        {
+          "id": "voc_c5004_utterance_1",
+          "audioTableKey": "voc_c5004_utterance_1",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c5004_utterance_1"
+        },
+        {
+          "id": "voc_c5004_utterance_2",
+          "audioTableKey": "voc_c5004_utterance_2",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c5004_utterance_2"
+        },
+        {
+          "id": "voc_c5004_win_1",
+          "audioTableKey": "voc_c5004_win_1",
+          "eventPath": "event:/voc/character/mercedes_a01/evt/win",
+          "displayNameKey": "character.voice.voc_c5004_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_mercedes_a01_skill_01",
+          "displayNameKey": "character.mercedes_a01.skill1",
+          "graphAddress": "characterlab/source/stagept/c_mercedes_a01_skill_01.stg",
+          "eventPath": "event:/skill/c_mercedes_a01_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_mercedes_a01_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_mercedes_a01_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_mercedes_a01_skill_01_a"
+        },
+        {
+          "id": "c_mercedes_a01_skill_03",
+          "displayNameKey": "character.mercedes_a01.skill3",
+          "graphAddress": "characterlab/source/stagept/c_mercedes_a01_skill_03.stg",
+          "eventPath": "event:/skill/c_mercedes_a01_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_mercedes_a01_skill_02",
+          "displayNameKey": "character.mercedes_a01.passive_source",
+          "graphAddress": "characterlab/source/stagept/c_mercedes_a01_skill_02.stg",
+          "eventPath": "event:/skill/c_mercedes_a01_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_mercedes_a01_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_mercedes_a01_skill_01",
+        "3": "c_mercedes_a01_skill_03"
+      }
+    },
+    {
+      "id": "c5050",
+      "name": "童话泰妮布里雅",
+      "displayNameKey": "character.tenebria_a01.name",
+      "battleSkeletonAddress": "characterlab/source/model/tenebria_a01.scsp",
+      "portraitSkeletonAddress": "characterlab/source/portrait/c5050.scsp",
+      "voiceBankAddress": "characterlab/source/sound/ja/voc4.audio_ja.bank",
+      "timelineAddress": "characterlab/source/model/tenebria_a01.timeline",
+      "voices": [
+        {
+          "id": "voc_c5050_answer_1",
+          "audioTableKey": "voc_c5050_answer_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01_a",
+          "displayNameKey": "character.voice.voc_c5050_answer_1"
+        },
+        {
+          "id": "voc_c5050_answer_2",
+          "audioTableKey": "voc_c5050_answer_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01_a",
+          "displayNameKey": "character.voice.voc_c5050_answer_2"
+        },
+        {
+          "id": "voc_c5050_answer_3",
+          "audioTableKey": "voc_c5050_answer_3",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01_a",
+          "displayNameKey": "character.voice.voc_c5050_answer_3"
+        },
+        {
+          "id": "voc_c5050_attacked_1",
+          "audioTableKey": "voc_c5050_attacked_1",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5050_attacked_1"
+        },
+        {
+          "id": "voc_c5050_attacked_2",
+          "audioTableKey": "voc_c5050_attacked_2",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5050_attacked_2"
+        },
+        {
+          "id": "voc_c5050_attacked_3",
+          "audioTableKey": "voc_c5050_attacked_3",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5050_attacked_3"
+        },
+        {
+          "id": "voc_c5050_attacked_4",
+          "audioTableKey": "voc_c5050_attacked_4",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/attacked",
+          "displayNameKey": "character.voice.voc_c5050_attacked_4"
+        },
+        {
+          "id": "voc_c5050_call_1",
+          "audioTableKey": "voc_c5050_call_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01_c",
+          "displayNameKey": "character.voice.voc_c5050_call_1"
+        },
+        {
+          "id": "voc_c5050_call_2",
+          "audioTableKey": "voc_c5050_call_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01_c",
+          "displayNameKey": "character.voice.voc_c5050_call_2"
+        },
+        {
+          "id": "voc_c5050_call_3",
+          "audioTableKey": "voc_c5050_call_3",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01_c",
+          "displayNameKey": "character.voice.voc_c5050_call_3"
+        },
+        {
+          "id": "voc_c5050_dead_1",
+          "audioTableKey": "voc_c5050_dead_1",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/dead",
+          "displayNameKey": "character.voice.voc_c5050_dead_1"
+        },
+        {
+          "id": "voc_c5050_dead_2",
+          "audioTableKey": "voc_c5050_dead_2",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/dead",
+          "displayNameKey": "character.voice.voc_c5050_dead_2"
+        },
+        {
+          "id": "voc_c5050_get_1",
+          "audioTableKey": "voc_c5050_get_1",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/get",
+          "displayNameKey": "character.voice.voc_c5050_get_1"
+        },
+        {
+          "id": "voc_c5050_idle_1",
+          "audioTableKey": "voc_c5050_idle_1",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5050_idle_1"
+        },
+        {
+          "id": "voc_c5050_idle_2",
+          "audioTableKey": "voc_c5050_idle_2",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5050_idle_2"
+        },
+        {
+          "id": "voc_c5050_idle_3",
+          "audioTableKey": "voc_c5050_idle_3",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5050_idle_3"
+        },
+        {
+          "id": "voc_c5050_idle_4",
+          "audioTableKey": "voc_c5050_idle_4",
+          "eventPath": "event:/voc/character/tenebria_a01/ani/b_idle_ready",
+          "displayNameKey": "character.voice.voc_c5050_idle_4"
+        },
+        {
+          "id": "voc_c5050_lose_1",
+          "audioTableKey": "voc_c5050_lose_1",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/defeat",
+          "displayNameKey": "character.voice.voc_c5050_lose_1"
+        },
+        {
+          "id": "voc_c5050_lvup_1",
+          "audioTableKey": "voc_c5050_lvup_1",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/lvup",
+          "displayNameKey": "character.voice.voc_c5050_lvup_1"
+        },
+        {
+          "id": "voc_c5050_skill1_1",
+          "audioTableKey": "voc_c5050_skill1_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5050_skill1_1"
+        },
+        {
+          "id": "voc_c5050_skill1_2",
+          "audioTableKey": "voc_c5050_skill1_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5050_skill1_2"
+        },
+        {
+          "id": "voc_c5050_skill1_3",
+          "audioTableKey": "voc_c5050_skill1_3",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5050_skill1_3"
+        },
+        {
+          "id": "voc_c5050_skill1_4",
+          "audioTableKey": "voc_c5050_skill1_4",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_01",
+          "displayNameKey": "character.voice.voc_c5050_skill1_4"
+        },
+        {
+          "id": "voc_c5050_skill2_1",
+          "audioTableKey": "voc_c5050_skill2_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_02",
+          "displayNameKey": "character.voice.voc_c5050_skill2_1"
+        },
+        {
+          "id": "voc_c5050_skill2_2",
+          "audioTableKey": "voc_c5050_skill2_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_02",
+          "displayNameKey": "character.voice.voc_c5050_skill2_2"
+        },
+        {
+          "id": "voc_c5050_skill2_3",
+          "audioTableKey": "voc_c5050_skill2_3",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_02",
+          "displayNameKey": "character.voice.voc_c5050_skill2_3"
+        },
+        {
+          "id": "voc_c5050_skill3_1_1",
+          "audioTableKey": "voc_c5050_skill3_1_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5050_skill3_1_1"
+        },
+        {
+          "id": "voc_c5050_skill3_1_2",
+          "audioTableKey": "voc_c5050_skill3_1_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5050_skill3_1_2"
+        },
+        {
+          "id": "voc_c5050_skill3_2_1",
+          "audioTableKey": "voc_c5050_skill3_2_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5050_skill3_2_1"
+        },
+        {
+          "id": "voc_c5050_skill3_2_2",
+          "audioTableKey": "voc_c5050_skill3_2_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5050_skill3_2_2"
+        },
+        {
+          "id": "voc_c5050_skill3_3_1",
+          "audioTableKey": "voc_c5050_skill3_3_1",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5050_skill3_3_1"
+        },
+        {
+          "id": "voc_c5050_skill3_3_2",
+          "audioTableKey": "voc_c5050_skill3_3_2",
+          "eventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "displayNameKey": "character.voice.voc_c5050_skill3_3_2"
+        },
+        {
+          "id": "voc_c5050_utterance_1",
+          "audioTableKey": "voc_c5050_utterance_1",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/utterance_01",
+          "displayNameKey": "character.voice.voc_c5050_utterance_1"
+        },
+        {
+          "id": "voc_c5050_utterance_2",
+          "audioTableKey": "voc_c5050_utterance_2",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/utterance_02",
+          "displayNameKey": "character.voice.voc_c5050_utterance_2"
+        },
+        {
+          "id": "voc_c5050_win_1",
+          "audioTableKey": "voc_c5050_win_1",
+          "eventPath": "event:/voc/character/tenebria_a01/evt/win",
+          "displayNameKey": "character.voice.voc_c5050_win_1"
+        }
+      ],
+      "skills": [
+        {
+          "id": "c_tenebria_a01_skill_01",
+          "displayNameKey": "character.tenebria_a01.skill1",
+          "graphAddress": "characterlab/source/stagept/c_tenebria_a01_skill_01.stg",
+          "eventPath": "event:/skill/c_tenebria_a01_skill_01",
+          "voiceEventPath": "event:/voc/skill/c_tenebria_a01_skill_01",
+          "dualCallVoiceEventPath": "event:/voc/skill/c_tenebria_a01_skill_01_c",
+          "dualAnswerVoiceEventPath": "event:/voc/skill/c_tenebria_a01_skill_01_a"
+        },
+        {
+          "id": "c_tenebria_a01_skill_03",
+          "displayNameKey": "character.tenebria_a01.skill3",
+          "graphAddress": "characterlab/source/stagept/c_tenebria_a01_skill_03.stg",
+          "eventPath": "event:/skill/c_tenebria_a01_skill_03",
+          "voiceEventPath": "event:/voc/skill/c_tenebria_a01_skill_03",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        },
+        {
+          "id": "c_tenebria_a01_skill_02",
+          "displayNameKey": "character.tenebria_a01.passive_source",
+          "graphAddress": "characterlab/source/stagept/c_tenebria_a01_skill_02.stg",
+          "eventPath": "event:/skill/c_tenebria_a01_skill_02",
+          "voiceEventPath": "event:/voc/skill/c_tenebria_a01_skill_02",
+          "dualCallVoiceEventPath": "",
+          "dualAnswerVoiceEventPath": ""
+        }
+      ],
+      "publicPrimaryGraphs": {
+        "1": "c_tenebria_a01_skill_01",
+        "3": "c_tenebria_a01_skill_03"
+      }
     }
   ],
   "sharedBanks": [
@@ -43218,7 +44471,10 @@
     "voc_c5016_skill3_3_1",
     "voc_c5016_skill3_3_2",
     "voc_c5016_skill3_3_2(E)",
-    "voc_c1108_skill3_1_0_3"
+    "voc_c1108_skill3_1_0_3",
+    "voc_c1104_skill3_1_2",
+    "voc_c1104_skill3_2_2",
+    "voc_c1104_skill3_3_2"
   ],
   "japaneseProgrammerAliases": [
     {
@@ -43605,6 +44861,16 @@
       "eventPath": "event:/voc/skill/c_bow_dark_c_skill_02",
       "requestedKey": "voc_c4065_skill_3_3_2",
       "audioTableKey": "voc_c4065_skill3_3_2"
+    },
+    {
+      "eventPath": "event:/voc/skill/c_banshee_fire_c_skill_03",
+      "requestedKey": "voc_c4071_skill3_1_2",
+      "audioTableKey": "voc_c4071_skill3_1_2(J)"
+    },
+    {
+      "eventPath": "event:/voc/skill/c_mercedes_a01_skill_03",
+      "requestedKey": "voc_c5004_skill3_3_2",
+      "audioTableKey": "voc_c5004_skill3_3_2(j)"
     }
   ]
 }

@@ -1,0 +1,286 @@
+
+poli_skeff_sk2_self_f.sct
+size: 1024,1178
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+blight
+  rotate: false
+  xy: 678, 434
+  size: 174, 142
+  orig: 174, 142
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 301, 741
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+glow_starlight_1
+  rotate: false
+  xy: 907, 984
+  size: 94, 93
+  orig: 94, 93
+  offset: 0, 0
+  index: -1
+glow_starlight_2
+  rotate: false
+  xy: 883, 1079
+  size: 55, 55
+  orig: 55, 55
+  offset: 0, 0
+  index: -1
+pol_ring_1
+  rotate: false
+  xy: 2, 342
+  size: 293, 292
+  orig: 293, 292
+  offset: 0, 0
+  index: -1
+pol_ring_2
+  rotate: false
+  xy: 342, 2
+  size: 293, 292
+  orig: 293, 292
+  offset: 0, 0
+  index: -1
+pol_sk1_self_01
+  rotate: true
+  xy: 800, 984
+  size: 93, 105
+  orig: 93, 105
+  offset: 0, 0
+  index: -1
+pol_sk1_self_02
+  rotate: true
+  xy: 560, 690
+  size: 117, 110
+  orig: 117, 110
+  offset: 0, 0
+  index: -1
+pol_sk1_self_03
+  rotate: false
+  xy: 669, 920
+  size: 129, 117
+  orig: 129, 117
+  offset: 0, 0
+  index: -1
+pol_sk1_self_04
+  rotate: false
+  xy: 854, 531
+  size: 150, 109
+  orig: 150, 109
+  offset: 0, 0
+  index: -1
+pol_sk1_self_05
+  rotate: false
+  xy: 854, 434
+  size: 168, 95
+  orig: 168, 95
+  offset: 0, 0
+  index: -1
+pol_sk1_self_06
+  rotate: true
+  xy: 472, 741
+  size: 175, 86
+  orig: 175, 86
+  offset: 0, 0
+  index: -1
+pol_sk1_self_07
+  rotate: true
+  xy: 472, 918
+  size: 175, 92
+  orig: 175, 92
+  offset: 0, 0
+  index: -1
+pol_sk1_self_08
+  rotate: true
+  xy: 566, 916
+  size: 172, 101
+  orig: 172, 101
+  offset: 0, 0
+  index: -1
+pol_sk1_self_09
+  rotate: false
+  xy: 495, 576
+  size: 175, 112
+  orig: 175, 112
+  offset: 0, 0
+  index: -1
+pol_sk1_self_18
+  rotate: false
+  xy: 560, 809
+  size: 102, 105
+  orig: 102, 105
+  offset: 0, 0
+  index: -1
+pol_sk1_self_19
+  rotate: true
+  xy: 786, 1079
+  size: 97, 95
+  orig: 97, 95
+  offset: 0, 0
+  index: -1
+pol_sk1_self_20
+  rotate: true
+  xy: 669, 1039
+  size: 95, 115
+  orig: 95, 115
+  offset: 0, 0
+  index: -1
+pol_sk1_self_21
+  rotate: true
+  xy: 566, 1090
+  size: 86, 97
+  orig: 86, 97
+  offset: 0, 0
+  index: -1
+pol_sk1_self_22
+  rotate: false
+  xy: 940, 306
+  size: 75, 105
+  orig: 75, 105
+  offset: 0, 0
+  index: -1
+pol_sk2_dolls_1
+  rotate: false
+  xy: 297, 432
+  size: 196, 154
+  orig: 196, 154
+  offset: 0, 0
+  index: -1
+pol_sk2_dolls_2
+  rotate: false
+  xy: 301, 588
+  size: 189, 151
+  orig: 189, 151
+  offset: 0, 0
+  index: -1
+pol_sk2_dolls_3
+  rotate: true
+  xy: 337, 912
+  size: 202, 133
+  orig: 202, 133
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_1
+  rotate: false
+  xy: 342, 296
+  size: 203, 134
+  orig: 203, 134
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_2
+  rotate: false
+  xy: 547, 306
+  size: 197, 124
+  orig: 197, 124
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_3
+  rotate: false
+  xy: 746, 306
+  size: 192, 126
+  orig: 192, 126
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_4
+  rotate: false
+  xy: 495, 432
+  size: 181, 142
+  orig: 181, 142
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_5
+  rotate: false
+  xy: 176, 636
+  size: 123, 280
+  orig: 123, 280
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_6
+  rotate: false
+  xy: 208, 918
+  size: 127, 216
+  orig: 127, 216
+  offset: 0, 0
+  index: -1
+pol_sk2_mix_7
+  rotate: false
+  xy: 2, 636
+  size: 172, 305
+  orig: 172, 305
+  offset: 0, 0
+  index: -1
+pol_sk2_ring_1
+  rotate: false
+  xy: 637, 2
+  size: 368, 74
+  orig: 368, 74
+  offset: 0, 0
+  index: -1
+pol_sk2_ring_2
+  rotate: false
+  xy: 637, 78
+  size: 368, 74
+  orig: 368, 74
+  offset: 0, 0
+  index: -1
+pol_sk2_ring_3
+  rotate: false
+  xy: 637, 154
+  size: 368, 74
+  orig: 368, 74
+  offset: 0, 0
+  index: -1
+pol_sk2_ring_4
+  rotate: false
+  xy: 637, 230
+  size: 368, 74
+  orig: 368, 74
+  offset: 0, 0
+  index: -1
+prismlight_02
+  rotate: true
+  xy: 2, 943
+  size: 233, 204
+  orig: 233, 204
+  offset: 0, 0
+  index: -1
+scan_glow
+  rotate: false
+  xy: 2, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+shockwave03_01
+  rotate: false
+  xy: 672, 578
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shockwave03_04
+  rotate: false
+  xy: 843, 642
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shockwave_light_01
+  rotate: false
+  xy: 672, 749
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shockwave_light_02
+  rotate: false
+  xy: 843, 813
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "poli_skeff_sk3_p4_1",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "poli_skeff_sk3_p4_2",
+      "format": "spine",
+      "globalZ": 1.0
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "poli_skeff_sk1_doll",
+      "z": "80",
+      "format": "spine"
+    },
+    {
+      "source": "poli_skeff_sk1_self",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "skill1_dolls1",
+      "z": "30",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,519 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C5004
+  m_EditorClassIdentifier:
+  heroId: c5004
+  label: "魔神的暗影"
+  skin: default
+  model:
+    source: characterlab/source/model/mercedes_a01.scsp
+    document: {fileID: 4900000, guid: e7757d3abb6a5ae59fa758117649334f, type: 3}
+    atlas: {fileID: 4900000, guid: 0f9d21e5c18e51c9918656fefc753f78, type: 3}
+    pageNames:
+    - mercedes_a01.sct
+    pages:
+    - {fileID: 2800000, guid: 04ece4e150bc5210bc4e53e9cfe44c0e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 408f9ba9432552199287ac9b47aec1e5, type: 3}
+  - {fileID: 4900000, guid: c78141a466895747a22caa6723dee542, type: 3}
+  - {fileID: 4900000, guid: b07052978a2d5bcdbea3cb10e69224ae, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/boom_cm_power_up.scsp
+    document: {fileID: 4900000, guid: 4372c1f858dbba14ab53db57ef015cba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/m_mercedes_evil_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: f9a0b1bcb47e5146b2d73e09e1a11e10, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/m_mercedes_evil_skill_02_cm.scsp
+    document: {fileID: 4900000, guid: b312769a02385ea4a1ae23eac055b15a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_m9194_3.webp
+    document: {fileID: 4900000, guid: 2dfa757c368053608697df6edd6ce961, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 0b24338bb3eb52b583cda4c2d466714f, type: 3}
+    - {fileID: 2800000, guid: c71973fb703e5e23a642e1b61342a877, type: 3}
+    - {fileID: 2800000, guid: dfae45bb4143513baffe86b5e64cf967, type: 3}
+    - {fileID: 2800000, guid: e4c2b8a8e41252b0b0eaeb94582ad12b, type: 3}
+    - {fileID: 2800000, guid: a7892fb3efa05bb7b67846b816ac42df, type: 3}
+    - {fileID: 2800000, guid: c67576dd13045e8cafbe9d13d586ad73, type: 3}
+    - {fileID: 2800000, guid: 0ffc01fc33a45a98b30ffc05719b4691, type: 3}
+    - {fileID: 2800000, guid: 071941a8fae0565d96777198d996c4e5, type: 3}
+    - {fileID: 2800000, guid: 6c357e285a8559edb5d8a7fc9c7f68eb, type: 3}
+    - {fileID: 2800000, guid: ead489fbc2535b6dad8150556d8dc0de, type: 3}
+    - {fileID: 2800000, guid: 9470639b84c45e81999e91cca25d1acd, type: 3}
+    - {fileID: 2800000, guid: b5ca65ec494f51908d2238a4cea0155c, type: 3}
+    - {fileID: 2800000, guid: 3c086558478351afbaf91b7c54cef356, type: 3}
+    - {fileID: 2800000, guid: bf89c10dc4c0596eb018c19d52933d55, type: 3}
+    - {fileID: 2800000, guid: 938d922a40a95dcaba0136d6f4cc26ed, type: 3}
+    - {fileID: 2800000, guid: a78f4a7ed96c56c0b9416f1b5fccd429, type: 3}
+    - {fileID: 2800000, guid: 3fd97fea3b215943abb8ada54dc497c4, type: 3}
+    - {fileID: 2800000, guid: c182e48146f95ff7b6f901f557134a34, type: 3}
+    - {fileID: 2800000, guid: 8a2f985e987b537680774b813324c620, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill12_motion.cfx
+    document: {fileID: 4900000, guid: fd847e4dde5853089113dcc573f57d4c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill3_motion.cfx
+    document: {fileID: 4900000, guid: d3698fb479ae54e889138015592b6f6b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_01.cfx
+    document: {fileID: 4900000, guid: 933adc071fe85d58b38090ae219c80fb, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_01_back.scsp
+    document: {fileID: 4900000, guid: b4e878e6082b519f8135c5b103d8c51f, type: 3}
+    atlas: {fileID: 4900000, guid: dcbbddafef0859b3b8d9cf1bf5195a6a, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_01_back.sct
+    pages:
+    - {fileID: 2800000, guid: f50a4a3e8982511f833abfbdbeca840b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_01_dw.scsp
+    document: {fileID: 4900000, guid: f224bdaf92db50199930c9f8ef9a87f5, type: 3}
+    atlas: {fileID: 4900000, guid: 51ebb6555b2c5f87a4b625ff1d4e477d, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_01_dw.sct
+    pages:
+    - {fileID: 2800000, guid: 0e25895703735472a68b48ae34e1f3ba, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_01_front.scsp
+    document: {fileID: 4900000, guid: 3f9cc1336ff457b98a7d45fe13c62bb2, type: 3}
+    atlas: {fileID: 4900000, guid: a86faeb2b41f545180def6c942e36f6d, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_01_front.sct
+    pages:
+    - {fileID: 2800000, guid: bcda8206972857dca289dd2f730fad79, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_01_pati1.particle
+    document: {fileID: 4900000, guid: 335ad264df8956e5a56a4c0d1e8a3c6c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_01_pati2.particle
+    document: {fileID: 4900000, guid: b429757de32655ebb34339e589de219a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_01_pati3.particle
+    document: {fileID: 4900000, guid: 718fa3e5e4e15a4da91d984bd6763fc6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_02.cfx
+    document: {fileID: 4900000, guid: b88af93d58455da799c15443c5fd4e5f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_02_1.scsp
+    document: {fileID: 4900000, guid: f8cc142ed9665fc79b0d5178a2758334, type: 3}
+    atlas: {fileID: 4900000, guid: c0298fc1788555afa1572ae872fe1736, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_02_1.sct
+    pages:
+    - {fileID: 2800000, guid: f468345f56ca5b438c2979060c4f5e2a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_02_2.scsp
+    document: {fileID: 4900000, guid: 6083fbbaa6d154b78a34237cb380f4b4, type: 3}
+    atlas: {fileID: 4900000, guid: 98638b534edd5f03b2fb3d2814a3da0b, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_02_2.sct
+    pages:
+    - {fileID: 2800000, guid: 14adb7e4a971573e8edf5720e6bfa866, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_02_3.scsp
+    document: {fileID: 4900000, guid: 95f015d119f05642a6495ab46edc7c6f, type: 3}
+    atlas: {fileID: 4900000, guid: a3cf3c70c0635321b5d53f7586cfb137, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_02_3.sct
+    pages:
+    - {fileID: 2800000, guid: ba840b27477f525c9983c269755ba2f3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_02_ground.scsp
+    document: {fileID: 4900000, guid: eb2e0b9931d359f68eac879561ffd0e6, type: 3}
+    atlas: {fileID: 4900000, guid: 861cd548cb14551c9a5544e4f3987558, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_02_ground.sct
+    pages:
+    - {fileID: 2800000, guid: c08a26eb5cb05effaebb242674216991, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_02_pati1.particle
+    document: {fileID: 4900000, guid: e5e1d6995de5528a8abe2897be97f1e3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_02_pati2.particle
+    document: {fileID: 4900000, guid: 68b8d8859d435c6cbc27a4f47412c0db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_03.cfx
+    document: {fileID: 4900000, guid: 45e42e3b0db356238c6b4ccd0f0cf6e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_03_b.scsp
+    document: {fileID: 4900000, guid: 6cba8d29fc7f53e1a16daeb9eb2ed78a, type: 3}
+    atlas: {fileID: 4900000, guid: 8f44b8fdc6685e75bc86da788d7bf2d7, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_03_b.sct
+    pages:
+    - {fileID: 2800000, guid: c7bf9e365e9e51ad9d2bd1aa3c02fac6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_03_f.scsp
+    document: {fileID: 4900000, guid: 74f53e8e910c5bb093df2cf7e4481b09, type: 3}
+    atlas: {fileID: 4900000, guid: 2b3e96a4044e53d19cab0b2c059d7580, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_03_f.sct
+    pages:
+    - {fileID: 2800000, guid: 37aa99e7620050b3b160a01f35287f56, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_03_pati.cfx
+    document: {fileID: 4900000, guid: 76c715ec368655849959fd673226794f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_evil_skill_03_white.scsp
+    document: {fileID: 4900000, guid: 5de79a0d105a57629cad22acea6748f0, type: 3}
+    atlas: {fileID: 4900000, guid: d25e42c4574754bc9faf6ae6437e1b7a, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_03_white.sct
+    pages:
+    - {fileID: 2800000, guid: 7ceff2f8279e5847a0ff832b819a4cec, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_evil_skill_motion.scsp
+    document: {fileID: 4900000, guid: f09247072d665c0c94873566da20bd1c, type: 3}
+    atlas: {fileID: 4900000, guid: 009ebbe2db6052899e560d69c6f6274b, type: 3}
+    pageNames:
+    - m_mercedes_evil_skill_motion.sct
+    pages:
+    - {fileID: 2800000, guid: 7fe4c1106f8d59ad911ff2d5a3621ad3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_skill_01_circle1.scsp
+    document: {fileID: 4900000, guid: 9f511ea68de855ba81ae72b18d2f4f48, type: 3}
+    atlas: {fileID: 4900000, guid: 602cc47760045902accfd6d583d0749c, type: 3}
+    pageNames:
+    - m_mercedes_skill_01_circle1.sct
+    pages:
+    - {fileID: 2800000, guid: 49304bb1c33f5084b014636326d2ab16, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_skill_01_circle2.scsp
+    document: {fileID: 4900000, guid: dfdb65fbb607595aa6e9ecf2abfad65d, type: 3}
+    atlas: {fileID: 4900000, guid: 55a543af6652543fbfde7cf6f3f192ef, type: 3}
+    pageNames:
+    - m_mercedes_skill_01_circle2.sct
+    pages:
+    - {fileID: 2800000, guid: e976ad7ce7665c359908d414fd60a747, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_skill_01_circle3.scsp
+    document: {fileID: 4900000, guid: fd1b644f0da2578181f4eb486cc2a8f7, type: 3}
+    atlas: {fileID: 4900000, guid: 4360ccbf8efe577f84ab27e750a09e7e, type: 3}
+    pageNames:
+    - m_mercedes_skill_01_circle3.sct
+    pages:
+    - {fileID: 2800000, guid: 8c8739b2f8ee594b9ee3d84b672c1ab6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_skill_01_circle_node.scsp
+    document: {fileID: 4900000, guid: a1bc759ee1eb5b049faed00869bb1497, type: 3}
+    atlas: {fileID: 4900000, guid: 08d67191ab675f6bab152412a9a8ffec, type: 3}
+    pageNames:
+    - m_mercedes_skill_01_circle_node.sct
+    pages:
+    - {fileID: 2800000, guid: a52d9a891c2f526cb08c70408f9f2741, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/m_mercedes_skill_03_pati1.particle
+    document: {fileID: 4900000, guid: a06df27897ac5f6c8b2eff04c65c8517, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_skill_motion_pati1.particle
+    document: {fileID: 4900000, guid: b757753989545bc7beeb2e89a93c6d20, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/m_mercedes_skill_motion_pati2.particle
+    document: {fileID: 4900000, guid: 6b6f3918d9675296aa810c7cc11059f5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/stse_dizzy.cfx
+    document: {fileID: 4900000, guid: 6731dc7377ae9754caaafaac146adb8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/stse_dizzy.scsp
+    document: {fileID: 4900000, guid: 50de777762d02cd43a49d0c0bb24edd1, type: 3}
+    atlas: {fileID: 4900000, guid: 35b38f8293e178c4fbde9ce47c42bb92, type: 3}
+    pageNames:
+    - stse_dizzy.sct
+    pages:
+    - {fileID: 2800000, guid: 31739699859ae4c4c88b9aa09c004977, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: model/mercedes_a01.timeline
+    document: {fileID: 4900000, guid: 66d4942073de523d8e5c6d6e58c73eff, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: 0e9e0e54c9b951758392a1a228dca466, type: 3}
+  - {fileID: 21300000, guid: 3f87b11931a056a28be2a611b0d8b6e8, type: 3}
+  - {fileID: 21300000, guid: 61711c880ddc5dbeaf54a23c3fdadb60, type: 3}
+  - {fileID: 21300000, guid: 78f20a01373e5c6abdde7e0b93e09a66, type: 3}
+  - {fileID: 21300000, guid: 517dd1b253e856e9becc63e4150ea4c2, type: 3}

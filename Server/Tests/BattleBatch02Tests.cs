@@ -44,7 +44,7 @@ public sealed class BattleBatch02Tests
         }
     }
 
-    internal const int ExpectedRosterSize = 200;
+    internal const int ExpectedRosterSize = 205;
 
     internal static BattleCatalogData Catalog()
     {

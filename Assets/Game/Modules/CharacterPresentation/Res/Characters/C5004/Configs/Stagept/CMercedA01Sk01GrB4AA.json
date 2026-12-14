@@ -1,0 +1,579 @@
+{
+  "id": "c_mercedes_a01_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 13
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "scale": "1",
+        "curve": "0.3180076,0.1840277,0.1034483,0.9305555",
+        "time": 500,
+        "guid": 1,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.3180076,0.1840277,0.1034483,0.9305555",
+        "time": 500,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "targetId": "dk",
+        "guid": 3,
+        "etty": "STOP"
+      },
+      {
+        "scale": "1.1",
+        "curve": "0.164751,0.1076389,0,0.9930555",
+        "time": 1700,
+        "guid": 4,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -150.0,
+        "curve": "0.164751,0.1076389,0,0.9930555",
+        "time": 1700,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "source": "m_mercedes_evil_skill_01.cfx",
+        "scale": 1.0,
+        "location": 12,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 7,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 8,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 50,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 9,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill1",
+        "guid": 10,
+        "etty": "ANI"
+      },
+      {
+        "location": 11,
+        "x": 100.0,
+        "y": 25.0,
+        "curve": "0.1455939,0.7013888,0.09578544,0.9756944",
+        "time": 1000,
+        "guid": 11,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0.1455939,0.7013888,0.09578544,0.9756944",
+        "time": 1000,
+        "guid": 12,
+        "etty": "ZOOM"
+      },
+      {
+        "state": "start",
+        "guid": 13,
+        "etty": "ENTRY"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 1000,
+        "fadeOut": 500,
+        "id": "dk",
+        "guid": 14,
+        "etty": "DARK"
+      },
+      {
+        "guid": 15,
+        "etty": "IDLE"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "m_mercedes_evil_skill_01_cm",
+        "guid": 16,
+        "etty": "SHAKE"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "boom_cm_power_up",
+        "guid": 17,
+        "etty": "SHAKE"
+      },
+      {
+        "name": "u_range",
+        "duration": 200,
+        "power": 25.0,
+        "start_rad": 0.5,
+        "finish_rad": 1.0,
+        "guid": 18,
+        "etty": "SINE_VALUE"
+      },
+      {
+        "duration": 200,
+        "program": "sprite_blur",
+        "direction_y": 1.0,
+        "u_sample": 3.0,
+        "u_range": 40.0,
+        "guid": 19,
+        "etty": "PPEFFECT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "delay": 200,
+        "when": 1,
+        "Desc": "200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "delay": 800,
+        "when": 1,
+        "Desc": "800",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "delay": 150,
+        "Desc": "150",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 16,
+        "delay": 50,
+        "when": 1,
+        "Desc": "50",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 17,
+        "delay": 784,
+        "when": 1,
+        "Desc": "784",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 18,
+        "when": 2,
+        "Desc": "",
+        "Style": 2,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 19,
+        "delay": 50,
+        "when": 1,
+        "Desc": "50",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/boom_cm_power_up.scsp",
+      "address": "characterlab/source/camera/boom_cm_power_up.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "camera/m_mercedes_evil_skill_01_cm.scsp",
+      "address": "characterlab/source/camera/m_mercedes_evil_skill_01_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_mult_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_mult_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill12_motion.cfx",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill12_motion.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill3_motion.cfx",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill3_motion.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01.cfx",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_back.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_back.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_back.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_dw.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_dw.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_dw.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_dw.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_dw.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_dw.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_front.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_front.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_front.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_pati1.particle",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_pati2.particle",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_pati2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_01_pati3.particle",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_01_pati3.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03.cfx",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_b.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_b.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_b.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_f.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_f.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_f.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_white.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_white.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_white.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_white.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_03_white.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_03_white.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_motion.atlas",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_motion.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_motion.scsp",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_motion.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_evil_skill_motion.sct",
+      "address": "characterlab/source/effect/m_mercedes_evil_skill_motion.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle1.atlas",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle1.scsp",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle1.sct",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle2.atlas",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle2.scsp",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle2.sct",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle3.atlas",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle3.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle3.scsp",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle3.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle3.sct",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle3.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle_node.atlas",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle_node.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle_node.scsp",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle_node.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/m_mercedes_skill_01_circle_node.sct",
+      "address": "characterlab/source/effect/m_mercedes_skill_01_circle_node.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/m_mercedes_skill_motion_pati1.particle",
+      "address": "characterlab/source/effect/m_mercedes_skill_motion_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/m_mercedes_skill_motion_pati2.particle",
+      "address": "characterlab/source/effect/m_mercedes_skill_motion_pati2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/mercedes_a01.timeline",
+      "address": "characterlab/source/model/mercedes_a01.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_01.sct",
+      "address": "characterlab/source/particle/ticle_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/tri_pati_01.sct",
+      "address": "characterlab/source/particle/tri_pati_01.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

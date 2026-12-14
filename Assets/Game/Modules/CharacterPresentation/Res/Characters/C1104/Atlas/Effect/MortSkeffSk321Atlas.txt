@@ -1,0 +1,62 @@
+
+mort_skeff_sk3_2_1.sct
+size: 221,493
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_17
+  rotate: true
+  xy: 173, 2
+  size: 78, 44
+  orig: 78, 44
+  offset: 0, 0
+  index: -1
+cloud_big_01
+  rotate: true
+  xy: 124, 173
+  size: 97, 86
+  orig: 97, 86
+  offset: 0, 0
+  index: -1
+cloud_big_04
+  rotate: false
+  xy: 124, 272
+  size: 85, 84
+  orig: 85, 84
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 2, 173
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: true
+  xy: 114, 373
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 2, 294
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 2, 373
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

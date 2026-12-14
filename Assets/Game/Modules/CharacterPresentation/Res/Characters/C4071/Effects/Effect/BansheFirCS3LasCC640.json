@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "banshee_fire_c_sk3_last",
+      "scale": "-1,1",
+      "format": "particle"
+    }
+  ]
+}
