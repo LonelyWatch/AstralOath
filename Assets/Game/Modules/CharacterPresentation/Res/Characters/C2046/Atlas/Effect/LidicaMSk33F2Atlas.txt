@@ -1,0 +1,146 @@
+
+lidica_m_sk3_3_f2.sct
+size: 965,494
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg&filter/white
+  rotate: false
+  xy: 2, 473
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+flare/shockwave03_04
+  rotate: false
+  xy: 787, 68
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 787, 239
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lidica_m/fin_01
+  rotate: true
+  xy: 2, 2
+  size: 469, 354
+  orig: 469, 354
+  offset: 0, 0
+  index: -1
+lidica_m/fin_02
+  rotate: false
+  xy: 561, 325
+  size: 31, 156
+  orig: 31, 156
+  offset: 0, 0
+  index: -1
+lidica_m/fin_03
+  rotate: true
+  xy: 640, 324
+  size: 71, 143
+  orig: 71, 143
+  offset: 0, 0
+  index: -1
+lidica_m/fin_04
+  rotate: false
+  xy: 624, 2
+  size: 50, 274
+  orig: 50, 274
+  offset: 0, 0
+  index: -1
+lidica_m/fin_05
+  rotate: false
+  xy: 782, 410
+  size: 28, 77
+  orig: 28, 77
+  offset: 0, 0
+  index: -1
+lidica_m/fin_06
+  rotate: false
+  xy: 787, 2
+  size: 176, 64
+  orig: 176, 64
+  offset: 0, 0
+  index: -1
+lidica_m/fin_07
+  rotate: true
+  xy: 389, 2
+  size: 321, 233
+  orig: 321, 233
+  offset: 0, 0
+  index: -1
+lidica_m/fin_08
+  rotate: false
+  xy: 676, 2
+  size: 109, 273
+  orig: 109, 273
+  offset: 0, 0
+  index: -1
+lidica_m/fin_09
+  rotate: true
+  xy: 640, 397
+  size: 95, 88
+  orig: 95, 88
+  offset: 0, 0
+  index: -1
+lidica_m/fin_10
+  rotate: true
+  xy: 812, 410
+  size: 40, 141
+  orig: 40, 141
+  offset: 0, 0
+  index: -1
+lidica_m/fin_11
+  rotate: true
+  xy: 624, 278
+  size: 44, 123
+  orig: 44, 123
+  offset: 0, 0
+  index: -1
+lidica_m/fin_12
+  rotate: false
+  xy: 594, 325
+  size: 44, 144
+  orig: 44, 144
+  offset: 0, 0
+  index: -1
+lidica_m/fin_13
+  rotate: true
+  xy: 812, 452
+  size: 33, 102
+  orig: 33, 102
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: true
+  xy: 358, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+ludwig/ludwig_bg_07
+  rotate: true
+  xy: 358, 432
+  size: 52, 51
+  orig: 52, 51
+  offset: 0, 0
+  index: -1
+pil_fire_01_1
+  rotate: false
+  xy: 411, 325
+  size: 148, 166
+  orig: 148, 166
+  offset: 0, 0
+  index: -1
+wind/eff_wind_twist_01
+  rotate: false
+  xy: 730, 397
+  size: 50, 44
+  orig: 50, 44
+  offset: 0, 0
+  index: -1

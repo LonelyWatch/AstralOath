@@ -1,0 +1,69 @@
+
+wanda_skill_1_self.sct
+size: 493,280
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust&smoke/cloud_09
+  rotate: false
+  xy: 355, 173
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_10
+  rotate: true
+  xy: 446, 2
+  size: 50, 39
+  orig: 50, 39
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_18
+  rotate: false
+  xy: 355, 225
+  size: 75, 53
+  orig: 75, 53
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_crack_02
+  rotate: false
+  xy: 432, 225
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_soft_2
+  rotate: false
+  xy: 2, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_1
+  rotate: false
+  xy: 2, 154
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_3
+  rotate: false
+  xy: 244, 173
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_5
+  rotate: false
+  xy: 124, 154
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 275, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,653 @@
+{
+  "id": "c_elena_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 3
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "ani": "skill3_1",
+        "guid": 1,
+        "etty": "ANI"
+      },
+      {
+        "guid": 2,
+        "etty": "IDLE"
+      },
+      {
+        "state": "start",
+        "guid": 3,
+        "etty": "ENTRY"
+      },
+      {
+        "args": "sk_c1091_3",
+        "curtain_color": "0,0,0,255",
+        "guid": 4,
+        "etty": "CUTIN"
+      },
+      {
+        "ani": "skill3_2",
+        "guid": 5,
+        "etty": "ANI"
+      },
+      {
+        "source": "ellena_sk03_eff_02.cfx",
+        "scale": 1.0,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "scale": "2",
+        "curve": "0.03448276,0.8020833,0.2068966,0.9340278",
+        "time": 900,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 1,
+        "curve": "0.03448276,0.8020833,0.2068966,0.9340278",
+        "time": 900,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "source": "ellena_sk03_eff_03.cfx",
+        "scale": 1.0,
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "show": true,
+        "time": 300,
+        "guid": 10,
+        "etty": "BGSHOW"
+      },
+      {
+        "screen_pivot": true,
+        "target_node": 5,
+        "bone": "node",
+        "source": "ellena_sk03_node.scsp",
+        "timeline": [],
+        "guid": 11,
+        "etty": "NODE_ANI"
+      },
+      {
+        "blend_target": 55,
+        "color": "0,0,77,255",
+        "duration": -1,
+        "fadeIn": 200,
+        "alpha_channel": 0.0,
+        "id": "cr1",
+        "guid": 12,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "source": "ellena_sk03_eff_05.cfx",
+        "scale": 1.0,
+        "location": 2,
+        "locationParam": "target",
+        "guid": 13,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "ellena_sk03_eff_04.cfx",
+        "scale": 1.0,
+        "guid": 14,
+        "etty": "EFFECT"
+      },
+      {
+        "targetId": "cr2",
+        "guid": 15,
+        "etty": "STOP"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 100,
+        "localZ": -1,
+        "globalZ": 999,
+        "fadeIn": 134,
+        "fadeOut": 450,
+        "id": "dk",
+        "guid": 16,
+        "etty": "DARK"
+      },
+      {
+        "time": 200,
+        "guid": 17,
+        "etty": "BGSHOW"
+      },
+      {
+        "targetId": "cr1",
+        "guid": 18,
+        "etty": "STOP"
+      },
+      {
+        "color": "20,0,76,116",
+        "duration": -1,
+        "category": "self",
+        "id": "cr2",
+        "guid": 19,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "scale": "1",
+        "curve": "0.07662835,0.6597221,0.4252874,0.9236111",
+        "guid": 20,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.07662835,0.6597221,0.4252874,0.9236111",
+        "guid": 21,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0.07662835,0.6597221,0.4252874,0.9236111",
+        "guid": 22,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.07662835,0.6597221,0.4252874,0.9236111",
+        "guid": 23,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.1149425,0.8124999,0.1992337,0.9201389",
+        "time": 2000,
+        "guid": 24,
+        "etty": "ZOOM"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 10.0,
+        "scale": 0.8,
+        "guid": 25,
+        "etty": "HIT"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 150,
+        "localZ": -1,
+        "globalZ": 999,
+        "fadeOut": 100,
+        "id": "dk",
+        "guid": 26,
+        "etty": "DARK"
+      }
+    ],
+    "connections": [
+      {
+        "from": 4,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 9,
+        "delay": 100,
+        "Desc": "100",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 1,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 13,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 10,
+        "delay": 350,
+        "when": 1,
+        "Desc": "350",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 19,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 21,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 23,
+        "to": 22,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 16,
+        "delay": 2200,
+        "when": 1,
+        "Desc": "2200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 23,
+        "delay": 50,
+        "Desc": "50",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 24,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 25,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "cut/fhd/sk_c1091_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c1091_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/ellena_b_idle.atlas",
+      "address": "characterlab/source/effect/ellena_b_idle.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_b_idle.cfx",
+      "address": "characterlab/source/effect/ellena_b_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_b_idle.scsp",
+      "address": "characterlab/source/effect/ellena_b_idle.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_b_idle.sct",
+      "address": "characterlab/source/effect/ellena_b_idle.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk01_self_end.atlas",
+      "address": "characterlab/source/effect/ellena_sk01_self_end.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk01_self_end.cfx",
+      "address": "characterlab/source/effect/ellena_sk01_self_end.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk01_self_end.scsp",
+      "address": "characterlab/source/effect/ellena_sk01_self_end.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk01_self_end.sct",
+      "address": "characterlab/source/effect/ellena_sk01_self_end.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk02_eff_self.atlas",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk02_eff_self.scsp",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk02_eff_self.sct",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk02_eff_self_back.atlas",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk02_eff_self_back.scsp",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk02_eff_self_back.sct",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk02_pati01.particle",
+      "address": "characterlab/source/effect/ellena_sk02_pati01.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ellena_sk02_self.cfx",
+      "address": "characterlab/source/effect/ellena_sk02_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk03_BG01.atlas",
+      "address": "characterlab/source/effect/ellena_sk03_BG01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk03_BG01.scsp",
+      "address": "characterlab/source/effect/ellena_sk03_BG01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk03_BG01.sct",
+      "address": "characterlab/source/effect/ellena_sk03_BG01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk03_BG_back02.atlas",
+      "address": "characterlab/source/effect/ellena_sk03_BG_back02.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk03_BG_back02.scsp",
+      "address": "characterlab/source/effect/ellena_sk03_BG_back02.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk03_BG_back02.sct",
+      "address": "characterlab/source/effect/ellena_sk03_BG_back02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_01.atlas",
+      "address": "characterlab/source/effect/ellena_sk03_eff_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_01.cfx",
+      "address": "characterlab/source/effect/ellena_sk03_eff_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_01.scsp",
+      "address": "characterlab/source/effect/ellena_sk03_eff_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_01.sct",
+      "address": "characterlab/source/effect/ellena_sk03_eff_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_02.atlas",
+      "address": "characterlab/source/effect/ellena_sk03_eff_02.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_02.cfx",
+      "address": "characterlab/source/effect/ellena_sk03_eff_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_02.scsp",
+      "address": "characterlab/source/effect/ellena_sk03_eff_02.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_02.sct",
+      "address": "characterlab/source/effect/ellena_sk03_eff_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_03.atlas",
+      "address": "characterlab/source/effect/ellena_sk03_eff_03.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_03.cfx",
+      "address": "characterlab/source/effect/ellena_sk03_eff_03.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_03.scsp",
+      "address": "characterlab/source/effect/ellena_sk03_eff_03.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_03.sct",
+      "address": "characterlab/source/effect/ellena_sk03_eff_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_04.atlas",
+      "address": "characterlab/source/effect/ellena_sk03_eff_04.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_04.cfx",
+      "address": "characterlab/source/effect/ellena_sk03_eff_04.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_04.scsp",
+      "address": "characterlab/source/effect/ellena_sk03_eff_04.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_04.sct",
+      "address": "characterlab/source/effect/ellena_sk03_eff_04.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ellena_sk03_eff_05.cfx",
+      "address": "characterlab/source/effect/ellena_sk03_eff_05.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ellena_sk03_pati01.particle",
+      "address": "characterlab/source/effect/ellena_sk03_pati01.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ellena_sk03_pati02.particle",
+      "address": "characterlab/source/effect/ellena_sk03_pati02.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ellena_sk03_pati03.particle",
+      "address": "characterlab/source/effect/ellena_sk03_pati03.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/elena.timeline",
+      "address": "characterlab/source/model/elena.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/cross_01.sct",
+      "address": "characterlab/source/particle/cross_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/zodiac_star1.sct",
+      "address": "characterlab/source/particle/zodiac_star1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/ellena_sk03_node.scsp",
+      "address": "characterlab/source/spani/ellena_sk03_node.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

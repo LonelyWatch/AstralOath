@@ -119,6 +119,59 @@ namespace AstralOath.Client.Tests
             if(id=="c1060")Assert.That(actual,Does.Not.Contain("status_Venom"),"Reacting to venom does not apply it.");
         }
 
+        [TestCase("c3093", "effect_critical effect_counter status_Stun")]
+        [TestCase("c3094", "status_Provoke effect_share effect_cleanse effect_barrier status_Immunity")]
+        [TestCase("c3095", "status_AttackDown status_DefenseDown")]
+        [TestCase("c2036", "status_Stun effect_share effect_raise effect_counter effect_cleanse status_DefenseUp status_CriticalResistanceUp effect_barrier")]
+        [TestCase("c1096", "status_Unhealable status_Immortality status_Immunity effect_reduce_cd effect_dispel status_Curse effect_extra_turn")]
+        [TestCase("c2046", "status_DefenseDown effect_no_counter effect_dispel status_Laceration effect_extra_turn effect_extend_cd effect_raise status_SkillNullifier status_Stealth")]
+        [TestCase("c1091", "effect_cleanse effect_guard status_Invincible status_EffectResistanceUp effect_heal effect_raise")]
+        [TestCase("c4065", "effect_hit effect_reduce effect_raise effect_reduce_cd status_Targeted status_Stealth effect_reduce_buff status_Stun status_SpeedDown")]
+        [TestCase("c2043", "effect_dispel status_DefenseDown status_Silence effect_reduce")]
+        [TestCase("c1100", "status_DefenseDown effect_injury status_MindsEye effect_dispel status_DefenseUp effect_raise")]
+        public void DraftAndHomeFilterActualOutcomesAcrossAllSlots(string id, string keys)
+        {
+            var expected = keys.Split(' ');
+            AssertEffects("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset", "Heroes", "Id", "FilterEffects");
+            AssertEffects("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset", "heroes", "id", "filterEffects");
+
+            void AssertEffects(string asset, string rows, string key, string field)
+            {
+                var data = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(asset)).FindProperty(rows);
+                var hero = Enumerable.Range(0, data.arraySize).Select(data.GetArrayElementAtIndex)
+                    .Single(item => item.FindPropertyRelative(key).stringValue == id);
+                var effects = hero.FindPropertyRelative(field);
+                var actual = Enumerable.Range(0, effects.arraySize).Select(i => effects.GetArrayElementAtIndex(i).stringValue);
+                Assert.That(actual, Is.EquivalentTo(expected), asset + "/" + id);
+            }
+        }
+
+        [TestCase("weaken", "status_Curse")]
+        [TestCase("weaken", "status_Laceration")]
+        [TestCase("enhance", "status_EffectResistanceUp")]
+        [TestCase("enhance", "status_MindsEye")]
+        [TestCase("general", "effect_no_counter")]
+        [TestCase("general", "effect_reduce_buff")]
+        [TestCase("general", "effect_critical")]
+        [TestCase("general", "effect_share")]
+        [TestCase("general", "effect_hit")]
+        [TestCase("general", "effect_guard")]
+        public void RosterEffectsUseOneSelectableSourceSlot(string group, string key)
+        {
+            var view = AssetDatabase.LoadAssetAtPath<GameObject>(Path).GetComponent<BindingMap>();
+            var filters = view.Require<GameObject>("rosterFilters").GetComponent<BindingMap>();
+            var choices = new[] { "weaken", "enhance", "general" }.SelectMany(kind =>
+                filters.Require<BindingMap>(kind).Require<RectTransform>("options").Cast<Transform>());
+            var slot = choices.Single(t => global::AstralOath.Client.Core.NodeLabel.Original(t.name) == key);
+            Assert.That(slot.parent, Is.EqualTo(filters.Require<BindingMap>(group).Require<RectTransform>("options")));
+            Assert.That(slot.GetComponent<BindingMap>().Require<GameButton>("button").interactable, Is.True, key);
+            if (group == "general") return;
+            var icon = slot.Find(global::AstralOath.Client.Core.NodeLabel.Path("Filter choice icon")).GetComponent<Image>();
+            Assert.That(icon.sprite, Is.Not.Null, key);
+            Assert.That(icon.color.a, Is.EqualTo(1f), key);
+            Assert.That(icon.material.HasProperty("_Desaturation") && icon.material.GetFloat("_Desaturation") > 0f, Is.False, key);
+        }
+
         [TestCase("weaken", "MagicNail")]
         [TestCase("weaken", "Sleep")]
         [TestCase("weaken", "Restrict")]
@@ -133,13 +186,21 @@ namespace AstralOath.Client.Tests
         [TestCase("weaken", "VampiricTouch")]
         [TestCase("weaken", "Frostbite")]
         [TestCase("weaken", "Rupture")]
-        [TestCase("enhance", "PenetrationResistanceUp")]
+        [TestCase("general", "PenetrationResistanceUp")]
         public void NewStatusFiltersAppearInTheirSourceGroup(string group, string status)
         {
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(Path).GetComponent<BindingMap>();
             var filters = view.Require<GameObject>("rosterFilters").GetComponent<BindingMap>();
             var options = filters.Require<BindingMap>(group).Require<RectTransform>("options");
-            Assert.That(options.Find(global::AstralOath.Client.Core.NodeLabel.Path("status_" + status)), Is.Not.Null);
+            string key = "status_" + status;
+            var option = options.Find(global::AstralOath.Client.Core.NodeLabel.Path(key));
+            Assert.That(option, Is.Not.Null);
+            var choices = JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/FilterChoices.json"))["choices"];
+            var source = choices.SingleOrDefault(row => (string)row["key"] == key);
+            if (source == null) return; // Extra project statuses follow the fixed source slots.
+            Assert.That((string)source["group"], Is.EqualTo(group));
+            var slots = options.Cast<Transform>().Where(t => global::AstralOath.Client.Core.NodeLabel.Original(t.name) != "all");
+            Assert.That(slots.ElementAt((int)source["order"] - 1), Is.EqualTo(option));
         }
 
         [Test]

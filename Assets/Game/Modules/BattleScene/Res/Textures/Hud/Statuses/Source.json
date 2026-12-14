@@ -294,6 +294,26 @@
       "group": "Buff",
       "asset": "SticWargodAura.png",
       "hideTurns": true
+    },
+    {
+      "kind": "Laceration",
+      "group": "Debuff",
+      "asset": "SticLaceration.png"
+    },
+    {
+      "kind": "Curse",
+      "group": "Debuff",
+      "asset": "SticCurse2.png"
+    },
+    {
+      "kind": "MindsEye",
+      "group": "Buff",
+      "asset": "SticWildeye.png"
+    },
+    {
+      "kind": "EffectResistanceUp",
+      "group": "Buff",
+      "asset": "SticResInc.png"
     }
   ],
   "files": [
@@ -688,6 +708,30 @@
       "asset": "SticWargodAura.png",
       "sourceSha256": "d894d8abc0cb36ee526294fc4f5166c5f7a02422b93e1da85c2207a019b74a24",
       "assetSha256": "94e37882e30086b9ab745ca20379370f75f886ed9f573a054208a8783b0c71a7"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_laceration.png",
+      "asset": "SticLaceration.png",
+      "sourceSha256": "3209f9909303a480e60d757752f1af457e143aed8a39afbabb9299911e98a723",
+      "assetSha256": "101b0b71eca6f8c5556be37142f415ca1e430f0ec3586c100d8a4e0db19c90dc"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_curse2.png",
+      "asset": "SticCurse2.png",
+      "sourceSha256": "c223f911b273f9219dbe58d9d69459072940636c855ff32336a3301f2a212035",
+      "assetSha256": "0a46b511c302975e1138806ef0b47ed74ae705d993abfb6000dde229b94b6584"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_wildeye.png",
+      "asset": "SticWildeye.png",
+      "sourceSha256": "a478a7933da758e7822e98a5efb90357bd009185630905b96883ba7efff808a2",
+      "assetSha256": "3d87739cd86a7e65c2612a81ad5137a3b857d606ef4e3cdd33ae2d56aa1345d8"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_res_inc.png",
+      "asset": "SticResInc.png",
+      "sourceSha256": "e638337e9f9425cfd84f97b709f15a70341ef9d22a7b5aa75209a34758c067ba",
+      "assetSha256": "fd8d3b7f5e02b4af00ad1939b48946f62d0c8c7a916581f3cd6bcd06af5cce9e"
     }
   ]
 }

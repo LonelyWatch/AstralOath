@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/alensia.scsp/json",
+  "atlasAddress": "characterlab/source/model/alensia.atlas",
+  "pages": [
+    {
+      "name": "alensia.sct",
+      "address": "characterlab/source/model/alensia.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

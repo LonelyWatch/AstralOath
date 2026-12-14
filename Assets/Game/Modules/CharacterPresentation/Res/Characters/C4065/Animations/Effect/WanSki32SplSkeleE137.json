@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/wanda_skill_3-2_splash.scsp/json",
+  "atlasAddress": "characterlab/source/effect/wanda_skill_3-2_splash.atlas",
+  "pages": [
+    {
+      "name": "wanda_skill_3-2_splash.sct",
+      "address": "characterlab/source/effect/wanda_skill_3-2_splash.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

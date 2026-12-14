@@ -1,0 +1,97 @@
+
+melisa_sk3eff_b2.sct
+size: 1008,951
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_mel_b1
+  rotate: true
+  xy: 538, 661
+  size: 261, 119
+  orig: 261, 119
+  offset: 0, 0
+  index: -1
+bg_mel_b2
+  rotate: true
+  xy: 2, 2
+  size: 521, 237
+  orig: 521, 237
+  offset: 0, 0
+  index: -1
+bg_mel_castle
+  rotate: true
+  xy: 241, 2
+  size: 411, 389
+  orig: 411, 389
+  offset: 0, 0
+  index: -1
+bg_mel_castle_b
+  rotate: true
+  xy: 832, 860
+  size: 77, 115
+  orig: 77, 115
+  offset: 0, 0
+  index: -1
+bg_mel_castletree_1
+  rotate: false
+  xy: 672, 608
+  size: 311, 79
+  orig: 311, 79
+  offset: 0, 0
+  index: -1
+bg_mel_castletree_2
+  rotate: false
+  xy: 632, 2
+  size: 374, 240
+  orig: 374, 240
+  offset: 0, 0
+  index: -1
+bg_mel_moon
+  rotate: false
+  xy: 632, 244
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+bg_mel_tree_1
+  rotate: true
+  xy: 266, 661
+  size: 271, 270
+  orig: 271, 270
+  offset: 0, 0
+  index: -1
+bg_mel_tree_2
+  rotate: true
+  xy: 266, 415
+  size: 244, 354
+  orig: 244, 354
+  offset: 0, 0
+  index: -1
+bg_mel_tree_3
+  rotate: false
+  xy: 2, 525
+  size: 262, 424
+  orig: 262, 424
+  offset: 0, 0
+  index: -1
+bg_mel_tree_4
+  rotate: false
+  xy: 659, 689
+  size: 171, 238
+  orig: 171, 238
+  offset: 0, 0
+  index: -1
+bluelight
+  rotate: false
+  xy: 622, 608
+  size: 48, 48
+  orig: 48, 48
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 832, 689
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

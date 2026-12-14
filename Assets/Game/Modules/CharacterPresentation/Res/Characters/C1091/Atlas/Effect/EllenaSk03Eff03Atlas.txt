@@ -1,0 +1,55 @@
+
+ellena_sk03_eff_03.sct
+size: 355,952
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_sphear_g
+  rotate: false
+  xy: 173, 695
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+circle_light2
+  rotate: false
+  xy: 2, 2
+  size: 351, 351
+  orig: 351, 351
+  offset: 0, 0
+  index: -1
+dot_01
+  rotate: false
+  xy: 307, 695
+  size: 24, 24
+  orig: 24, 24
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 695
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 2, 866
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 173, 829
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+scan_glow
+  rotate: false
+  xy: 2, 355
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1

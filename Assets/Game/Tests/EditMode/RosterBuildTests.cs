@@ -18,6 +18,37 @@ namespace AstralOath.Client.Tests
     {
         private const string Index = "Assets/Game/Modules/BattleScene/Configs/BattleRoster.json";
 
+        [TestCase("Curse", "stse_bleed", "target")]
+        [TestCase("EffectResistanceUp", "stse_defense_up", "top")]
+        public void StatusGainUsesTheConfiguredEffectAndBone(string kind, string source, string bone)
+        {
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleActionFeedback, AstralOath.Client.BattleScene", true);
+            var method = type.GetMethod("StatusCue", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.That(method, Is.Not.Null);
+            var status = Enum.Parse(method.GetParameters()[0].ParameterType, kind);
+            Assert.That(method.Invoke(null, new[] { status }), Is.EqualTo((source, bone)));
+        }
+
+        [Test]
+        public void CurseFeedbackLoadsWithItsCasterAndReusesSharedParticleTexture()
+        {
+            var index = JObject.Parse(File.ReadAllText(Index));
+            string Pack(string id) => File.ReadAllText((string)index["heroes"].Single(row => (string)row["id"] == id)["path"]);
+            string caster = Pack("c1096"), other = Pack("c1091"), shared = File.ReadAllText((string)index["sharedPath"]);
+            foreach (string source in new[] { "effect/stse_bleed.cfx", "effect/stse_bleed.scsp", "effect/stse_bleed_pati.particle" })
+            {
+                Assert.That(Regex.Matches(caster, Regex.Escape("- source: " + source)).Count, Is.EqualTo(1), source);
+                Assert.That(other, Does.Not.Contain("- source: " + source));
+                Assert.That(shared, Does.Not.Contain("- source: " + source));
+            }
+            foreach (string source in new[] { "particle/pati_01.sct", "effect/stse_defense_up.cfx" })
+            {
+                Assert.That(Regex.Matches(shared, Regex.Escape("- source: " + source)).Count, Is.EqualTo(1), source);
+                Assert.That(caster, Does.Not.Contain("- source: " + source));
+                Assert.That(other, Does.Not.Contain("- source: " + source));
+            }
+        }
+
         [Test]
         public void GeneratedObjectNamesMatchPascalCaseFileStems()
         {

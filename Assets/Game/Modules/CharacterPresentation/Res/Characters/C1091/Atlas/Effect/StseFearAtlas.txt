@@ -1,0 +1,90 @@
+
+stse_fear.sct
+size: 461,333
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ex_par4
+  rotate: true
+  xy: 344, 162
+  size: 90, 67
+  orig: 90, 67
+  offset: 0, 0
+  index: -1
+ex_par5
+  rotate: false
+  xy: 434, 251
+  size: 13, 13
+  orig: 13, 13
+  offset: 0, 0
+  index: -1
+face_1
+  rotate: false
+  xy: 413, 161
+  size: 35, 88
+  orig: 35, 88
+  offset: 0, 0
+  index: -1
+face_2
+  rotate: true
+  xy: 344, 254
+  size: 35, 88
+  orig: 35, 88
+  offset: 0, 0
+  index: -1
+face_3
+  rotate: true
+  xy: 370, 2
+  size: 51, 89
+  orig: 51, 89
+  offset: 0, 0
+  index: -1
+face_4
+  rotate: true
+  xy: 370, 55
+  size: 51, 89
+  orig: 51, 89
+  offset: 0, 0
+  index: -1
+face_glow
+  rotate: true
+  xy: 344, 291
+  size: 35, 88
+  orig: 35, 88
+  offset: 0, 0
+  index: -1
+face_glow_1
+  rotate: true
+  xy: 370, 108
+  size: 51, 89
+  orig: 51, 89
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 162
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash_1
+  rotate: false
+  xy: 173, 162
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_03
+  rotate: false
+  xy: 186, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1

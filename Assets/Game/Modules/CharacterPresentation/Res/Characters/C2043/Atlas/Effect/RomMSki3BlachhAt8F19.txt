@@ -1,0 +1,27 @@
+
+roman_m_skill_3_blachhole.sct
+size: 635,268
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_world_1
+  rotate: false
+  xy: 2, 2
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+circle_world_2
+  rotate: false
+  xy: 268, 2
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+one_1
+  rotate: false
+  xy: 534, 2
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1

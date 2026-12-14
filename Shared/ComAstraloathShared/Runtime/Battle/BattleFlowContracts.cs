@@ -18,14 +18,14 @@ namespace AstralOath.Shared.Battle
         CriticalChanceUp, ContinuousHealing, Burn, Bleed, Immortality, HitChanceDown,
         GreaterAttackUp, Unbuffable, DamageLimit, SpiritlordProtection, Rage, Targeted, Reflect, Bomb, VampiricTouch,
         MagicNail, Sleep, Restrict, Bind, SkillNullifier, Vigor, Idol, Venom, Perception, MagicBarrier,
-        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount, AttackMomentum, SpeedMomentum, KirisFocus, ReviveBuff, Lovely, WarGod
+        Frostbite, Rupture, PenetrationResistanceUp, AttackGrowth, SpiritBlessing, WeaknessExploit, Phantom, CriticalCharge, DeathGrowth, Escort, DefenseGrowth, GuardHitCount, AttackMomentum, SpeedMomentum, KirisFocus, ReviveBuff, Lovely, WarGod, Laceration, Curse, MindsEye, EffectResistanceUp
     }
     public enum BattleFlowEventKind
     {
         BattleStarted, TurnStarted, Action, Damage, Healing, ReadinessChanged,
         StatusApplied, StatusRemoved, CooldownChanged, SoulChanged, BarrierAbsorbed,
         UnitDefeated, TurnSkipped, TurnEnded, BattleEnded, EffectRejected, ResourceChanged, StatusDurationChanged, ExtraTurnGranted, InjuryApplied, OpeningAttackBonusApplied, TurnEffectTriggered, UnitRevived, ArtifactStateChanged, ArtifactTriggered, UnitExtinct, LethalProtectionConsumed, HealthSpent, HealthBalanced, FrenzyChanged,
-        WaveStarted, UnitAdded
+        WaveStarted, UnitAdded, OpeningMaxHealthApplied
     }
     internal enum ArtifactCounter { Stack, Cooldown, DelayedTurn }
 
@@ -159,16 +159,16 @@ namespace AstralOath.Shared.Battle
 
     public sealed class BattleUnitSnapshot
     {
-        internal BattleUnitSnapshot(BattleUnit unit, int health, int readinessBp,
+        internal BattleUnitSnapshot(BattleUnit unit, BattleStats battleStats, int health, int readinessBp,
             IReadOnlyDictionary<string, int> cooldowns, IReadOnlyList<BattleStatusSnapshot> statuses,
             int resourceAmount, int injuryAmount, int openingAttackBonus, IReadOnlyCollection<string> triggeredTurnEffects,
             IReadOnlyDictionary<ArtifactCounter, int> artifactCounters, bool isExtinct = false, bool lethalProtectionConsumed = false,
             BattleFrenzyStage frenzy = null)
             : this(unit.InstanceId, unit.Definition.Id, unit.Definition.NameKey, unit.Level, unit.Definition.Element,
-                unit.Slot, unit.Form, unit.Stats, health, readinessBp, cooldowns, statuses,
+                unit.Slot, unit.Form, battleStats, health, readinessBp, cooldowns, statuses,
                 (unit.Definition as HeroDefinition)?.Resource, resourceAmount, injuryAmount, openingAttackBonus,
                 unit.Awakenings ?? 0, unit.Definition is HeroDefinition, triggeredTurnEffects, unit.Artifact, unit.ArtifactLevel, artifactCounters, isExtinct, lethalProtectionConsumed, frenzy)
-        { MonsterRank = unit.MonsterRank; }
+        { MonsterRank = unit.MonsterRank; HeroClass = (unit.Definition as HeroDefinition)?.HeroClass; }
 
         internal BattleUnitSnapshot(string instanceId, string definitionId, string nameKey, int level, BattleElement element,
             BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readinessBp,
@@ -220,6 +220,7 @@ namespace AstralOath.Shared.Battle
         public int OpeningAttackBonus { get; }
         internal IReadOnlyCollection<string> TriggeredTurnEffects { get; }
         internal bool IsHero { get; }
+        internal string HeroClass { get; set; }
         public MonsterRank? MonsterRank { get; }
         internal ArtifactTemplate Artifact { get; }
         internal int ArtifactLevel { get; }
@@ -522,6 +523,9 @@ namespace AstralOath.Shared.Battle
         internal static BattleChange BalanceHealth(string source, string target, int amount) =>
             new BattleChange(BattleFlowEventKind.HealthBalanced, source, target, amount);
 
+        internal static BattleChange OpeningMaxHealth(string actor, int permanentHealth) =>
+            new BattleChange(BattleFlowEventKind.OpeningMaxHealthApplied, actor, actor, permanentHealth);
+
         internal static BattleChange OpeningAttackBonus(string actor, int amount) =>
             new BattleChange(BattleFlowEventKind.OpeningAttackBonusApplied, actor, actor, amount);
         internal static BattleChange MarkTurnEffect(string actor, string effectId) =>
@@ -558,7 +562,7 @@ namespace AstralOath.Shared.Battle
             var timers = new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(cooldowns));
             var effects = Array.AsReadOnly(statuses.ToArray());
             if (rank.HasValue)
-                return new BattleUnitSnapshot(BattleUnit.CreateMonster(instanceId, definition, slot, level, rank.Value, stats),
+                return new BattleUnitSnapshot(BattleUnit.CreateMonster(instanceId, definition, slot, level, rank.Value, stats), stats,
                     health, readiness, timers, effects, 0, injury, openingAttackBonus, Array.Empty<string>(), null,
                     isExtinct, lethalProtectionConsumed, frenzy) { Contribution = contribution };
             // Older presentation payloads omit rank. Preserve unknown rather than inventing Normal.
@@ -590,7 +594,7 @@ namespace AstralOath.Shared.Battle
             new BattleUnitSnapshot(instanceId, hero.id, hero.nameKey, level, element, slot, form, stats, health,
                 readiness, new ReadOnlyDictionary<string, int>(cooldowns), Array.AsReadOnly(statuses),
                 hero.GetResourceDefinition(), resourceAmount, injury, openingAttackBonus, hero.awakenings, true,
-                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed, frenzy: frenzy) { Contribution = contribution };
+                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed, frenzy: frenzy) { Contribution = contribution, HeroClass = hero.heroClass };
 
         public static BattleSnapshot Snapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units,

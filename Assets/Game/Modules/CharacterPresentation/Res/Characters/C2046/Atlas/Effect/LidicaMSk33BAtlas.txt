@@ -1,0 +1,195 @@
+
+lidica_m_sk3_3_b.sct
+size: 1021,1151
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_2
+  rotate: false
+  xy: 2, 1041
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 327, 810
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 438, 498
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+beam_01
+  rotate: false
+  xy: 750, 789
+  size: 197, 104
+  orig: 197, 104
+  offset: 0, 0
+  index: -1
+bg&filter/white
+  rotate: false
+  xy: 403, 556
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1
+bladewave_1_1
+  rotate: true
+  xy: 831, 2
+  size: 358, 181
+  orig: 358, 181
+  offset: 0, 0
+  index: -1
+bladewave_1_2
+  rotate: false
+  xy: 403, 592
+  size: 345, 178
+  orig: 345, 178
+  offset: 0, 0
+  index: -1
+bladewave_1_3
+  rotate: false
+  xy: 792, 895
+  size: 154, 132
+  orig: 154, 132
+  offset: 0, 0
+  index: -1
+bladewave_1_4
+  rotate: false
+  xy: 792, 1029
+  size: 145, 111
+  orig: 145, 111
+  offset: 0, 0
+  index: -1
+bladewave_1_6
+  rotate: false
+  xy: 2, 556
+  size: 399, 236
+  orig: 399, 236
+  offset: 0, 0
+  index: -1
+boom_pillar
+  rotate: true
+  xy: 438, 273
+  size: 223, 383
+  orig: 223, 383
+  offset: 0, 0
+  index: -1
+dizzy/sk2_lay_energe_01
+  rotate: false
+  xy: 403, 772
+  size: 345, 36
+  orig: 345, 36
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 823, 362
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_1
+  rotate: true
+  xy: 667, 1080
+  size: 68, 79
+  orig: 68, 79
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_2
+  rotate: false
+  xy: 949, 789
+  size: 69, 91
+  orig: 69, 91
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_3
+  rotate: false
+  xy: 786, 533
+  size: 129, 52
+  orig: 129, 52
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_4
+  rotate: false
+  xy: 917, 533
+  size: 89, 48
+  orig: 89, 48
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_5
+  rotate: false
+  xy: 673, 810
+  size: 67, 83
+  orig: 67, 83
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_6
+  rotate: true
+  xy: 994, 362
+  size: 43, 25
+  orig: 43, 25
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_7
+  rotate: false
+  xy: 994, 407
+  size: 24, 69
+  orig: 24, 69
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_8
+  rotate: true
+  xy: 667, 906
+  size: 172, 123
+  orig: 172, 123
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_c_9
+  rotate: false
+  xy: 750, 592
+  size: 269, 195
+  orig: 269, 195
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_l_1
+  rotate: false
+  xy: 350, 906
+  size: 315, 236
+  orig: 315, 236
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_l_2
+  rotate: false
+  xy: 2, 794
+  size: 323, 245
+  orig: 323, 245
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_r_1
+  rotate: false
+  xy: 2, 2
+  size: 434, 275
+  orig: 434, 275
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_r_2
+  rotate: false
+  xy: 438, 2
+  size: 391, 269
+  orig: 391, 269
+  offset: 0, 0
+  index: -1
+lidica_m/sk3_mask_r_3
+  rotate: false
+  xy: 2, 279
+  size: 434, 275
+  orig: 434, 275
+  offset: 0, 0
+  index: -1

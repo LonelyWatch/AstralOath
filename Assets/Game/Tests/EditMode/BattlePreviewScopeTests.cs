@@ -70,6 +70,7 @@ namespace AstralOath.Client.Tests
                 var receipt = new JObject { ["skillId"] = id, ["hidden"] = hidden, ["passive"] = passive, ["auditioned"] = false };
                 if (passive)
                 {
+                    Assert.That(row["variant"], Is.Null, id);
                     var expected = row["inspectionGraphs"].Values<string>().ToArray();
                     if (hidden)
                     {
@@ -89,10 +90,27 @@ namespace AstralOath.Client.Tests
                 }
                 else
                 {
-                    string graphId = (string)skill["presentationId"];
-                    Assert.That(graphId, Is.EqualTo((string)row["graphId"]), id);
+                    string primary = (string)skill["presentationId"];
                     if (!hidden)
-                        Assert.That(graphId, Is.EqualTo((string)lab[hero]["publicPrimaryGraphs"][(string)skill["slot"]]), id);
+                        Assert.That(primary, Is.EqualTo((string)lab[hero]["publicPrimaryGraphs"][(string)skill["slot"]]), id);
+                    string graphId = primary;
+                    string variant = (string)row["variant"];
+                    if (variant != null)
+                    {
+                        Assert.That(hidden, Is.False, id);
+                        Assert.That(variant, Is.EqualTo("alternate").Or.EqualTo("burn"), id);
+                        graphId = (string)skill[variant + "PresentationId"];
+                        Assert.That(graphId, Is.Not.Null.And.Not.Empty.And.Not.EqualTo(primary), id);
+                        if (variant == "burn")
+                        {
+                            Assert.That((int)skill["soulBurnCost"], Is.GreaterThan(0), id);
+                            if ((string)skill["soulBurnKind"] == "all_enemies") target = "all_enemies";
+                        }
+                        Assert.That(target, Is.EqualTo((string)row["target"]), id);
+                        receipt["variant"] = variant;
+                    }
+                    Assert.That(graphId, Is.EqualTo((string)row["graphId"]), id);
+                    receipt["target"] = target;
                     var graph = graphs[graphId];
                     Assert.That((string)graph["graphAddress"], Is.Not.Null.And.Not.Empty, id);
                     var playback = InspectPlayback(hero, graphId, graph, target, output, receipt, row["samples"]);

@@ -1,0 +1,167 @@
+
+melisa_sk2eff_b.sct
+size: 504,477
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+atk2_wave_4_4
+  rotate: false
+  xy: 429, 374
+  size: 71, 45
+  orig: 71, 45
+  offset: 0, 0
+  index: -1
+coffin3
+  rotate: false
+  xy: 2, 2
+  size: 154, 340
+  orig: 154, 340
+  offset: 0, 0
+  index: -1
+coffin4
+  rotate: false
+  xy: 158, 2
+  size: 173, 267
+  orig: 173, 267
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 333, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+melfire_1_1
+  rotate: false
+  xy: 429, 265
+  size: 51, 107
+  orig: 51, 107
+  offset: 0, 0
+  index: -1
+melfire_1_2
+  rotate: true
+  xy: 308, 431
+  size: 37, 57
+  orig: 37, 57
+  offset: 0, 0
+  index: -1
+melfire_1_3
+  rotate: true
+  xy: 123, 442
+  size: 33, 69
+  orig: 33, 69
+  offset: 0, 0
+  index: -1
+melfire_1_4
+  rotate: false
+  xy: 367, 431
+  size: 33, 39
+  orig: 33, 39
+  offset: 0, 0
+  index: -1
+melfire_1_5
+  rotate: false
+  xy: 432, 421
+  size: 30, 32
+  orig: 30, 32
+  offset: 0, 0
+  index: -1
+melfire_1_6
+  rotate: true
+  xy: 412, 236
+  size: 20, 60
+  orig: 20, 60
+  offset: 0, 0
+  index: -1
+melfire_1_7
+  rotate: false
+  xy: 123, 344
+  size: 74, 96
+  orig: 74, 96
+  offset: 0, 0
+  index: -1
+melfire_1_8
+  rotate: false
+  xy: 333, 173
+  size: 77, 89
+  orig: 77, 89
+  offset: 0, 0
+  index: -1
+melfire_1_9
+  rotate: true
+  xy: 412, 173
+  size: 61, 72
+  orig: 61, 72
+  offset: 0, 0
+  index: -1
+melfire_2_1
+  rotate: false
+  xy: 158, 271
+  size: 85, 66
+  orig: 85, 66
+  offset: 0, 0
+  index: -1
+melfire_2_2
+  rotate: true
+  xy: 199, 404
+  size: 34, 39
+  orig: 34, 39
+  offset: 0, 0
+  index: -1
+melfire_2_3
+  rotate: false
+  xy: 194, 442
+  size: 55, 31
+  orig: 55, 31
+  offset: 0, 0
+  index: -1
+melisa_b_idle_ready_1_5
+  rotate: true
+  xy: 402, 431
+  size: 44, 28
+  orig: 44, 28
+  offset: 0, 0
+  index: -1
+melisa_b_idle_ready_1_7
+  rotate: false
+  xy: 251, 431
+  size: 55, 40
+  orig: 55, 40
+  offset: 0, 0
+  index: -1
+melisa_idle_p_1
+  rotate: false
+  xy: 474, 236
+  size: 28, 27
+  orig: 28, 27
+  offset: 0, 0
+  index: -1
+melisa_idle_p_2
+  rotate: false
+  xy: 464, 421
+  size: 31, 29
+  orig: 31, 29
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 245, 271
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 2, 344
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+trf_1_5
+  rotate: false
+  xy: 199, 339
+  size: 44, 63
+  orig: 44, 63
+  offset: 0, 0
+  index: -1

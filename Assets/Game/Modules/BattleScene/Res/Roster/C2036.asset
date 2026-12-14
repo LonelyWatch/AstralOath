@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2036
+  m_EditorClassIdentifier:
+  heroId: c2036
+  label: "不法之徒克罗泽"
+  skin: default
+  model:
+    source: characterlab/source/model/crozet_m.scsp
+    document: {fileID: 4900000, guid: efdd6bdb480f0fb44bfa2a0c5ff2d84d, type: 3}
+    atlas: {fileID: 4900000, guid: 7f1051e352049524aa86f13595e0a5a1, type: 3}
+    pageNames:
+    - crozet_m.sct
+    pages:
+    - {fileID: 2800000, guid: 8e50a7ea51927c445a295cef4dc52713, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: bc6f4328d04c5e443bd1f84b89886c77, type: 3}
+  - {fileID: 4900000, guid: b29ec521c26def248a91052796ff2097, type: 3}
+  - {fileID: 4900000, guid: ed4954a38279e19478e1d66d6e0c09b3, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_dn.scsp
+    document: {fileID: 4900000, guid: 3b03a85d814a3af419394868c94ca4db, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/crozet_m_skill_03_ca.scsp
+    document: {fileID: 4900000, guid: 4cd3f151bb54d414e8bd0a331d5fa1d5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/crozet_skill_01_cm.scsp
+    document: {fileID: 4900000, guid: 5bcaaea1da0cf6346a7958bc75a9ee50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2036_3.webp
+    document: {fileID: 4900000, guid: 2692c16fc0bb8fb42a729e3502c8208d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 6f090feeeb7215b458718e64b293e4e2, type: 3}
+    - {fileID: 2800000, guid: ee7204aebfedc734daf1ba055185b39c, type: 3}
+    - {fileID: 2800000, guid: 71c9ed8e6e0e594408b941ac0dba6596, type: 3}
+    - {fileID: 2800000, guid: 7cc463e5456acfc4195de980d252d125, type: 3}
+    - {fileID: 2800000, guid: f9da6ce8425f1e145a2f26a37c1979cc, type: 3}
+    - {fileID: 2800000, guid: 7cf9c5456062fdf4fa27a443ae558f92, type: 3}
+    - {fileID: 2800000, guid: dfa6ef505ebd83e4c9dc7f58b10fa3f7, type: 3}
+    - {fileID: 2800000, guid: 475ac2f5ba1a3184192f1b761df5030f, type: 3}
+    - {fileID: 2800000, guid: ce3c0c368a2fa9247b22545b73ab744f, type: 3}
+    - {fileID: 2800000, guid: 7a0a1892770403c4fb1197e3ea3b5f71, type: 3}
+    - {fileID: 2800000, guid: fefc6323483e36e4e8407228593d9702, type: 3}
+    - {fileID: 2800000, guid: 53513f9bcf2977740afc3eab04e745e3, type: 3}
+    - {fileID: 2800000, guid: 4fd97e5f85175ee489efcbf304922e34, type: 3}
+    - {fileID: 2800000, guid: 48aa19cb406639e47ab646f99c38c8c9, type: 3}
+    - {fileID: 2800000, guid: e80fdefb31bbbc9479f0eb247ab85a88, type: 3}
+    - {fileID: 2800000, guid: 774a3bb6a8046a24b958d5f600a073f8, type: 3}
+    - {fileID: 2800000, guid: 09fde2106b57fb6498fe7936b8b29ae8, type: 3}
+    - {fileID: 2800000, guid: 82dec5da56c3fe544b69d1beb3a0835d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/crozet_m_skill_03.cfx
+    document: {fileID: 4900000, guid: 4ca8c0690dc845f4e9f84255d1d49cf0, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/crozet_m_skill_03.scsp
+    document: {fileID: 4900000, guid: 90f2390fecc4117479152db20afd2290, type: 3}
+    atlas: {fileID: 4900000, guid: ca01d2fb54ee8994db7cbcf6828ee94e, type: 3}
+    pageNames:
+    - crozet_m_skill_03.sct
+    pages:
+    - {fileID: 2800000, guid: 1c514fa95172ca441a81ca4b2c23b73d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/crozet_m_skill_03_magicsircle.scsp
+    document: {fileID: 4900000, guid: b84955d5704d60f499d98c8d9c93ffd7, type: 3}
+    atlas: {fileID: 4900000, guid: 02afca2ac5be9294b8ed003d59a14412, type: 3}
+    pageNames:
+    - crozet_m_skill_03_magicsircle.sct
+    pages:
+    - {fileID: 2800000, guid: d977c7169fc76c448b0d68b411a467d0, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/crozet_m_skill_03_pati.particle
+    document: {fileID: 4900000, guid: f6fa79e478f7b8244b9117314748476e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tanker_buff_01.cfx
+    document: {fileID: 4900000, guid: 677c2129405d54743b0394d4a4329da1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/tanker_buff_01.scsp
+    document: {fileID: 4900000, guid: 9b98789aadebc2c4aa3c759c9686226c, type: 3}
+    atlas: {fileID: 4900000, guid: 1279cf1b603d3d146b4331f064941918, type: 3}
+    pageNames:
+    - tanker_buff_01.sct
+    pages:
+    - {fileID: 2800000, guid: 6d6d6396af39acc469fde35324fced7a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/tanker_buff_pati.particle
+    document: {fileID: 4900000, guid: af797bd784a43024495a46828868a230, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/crozet_m.timeline
+    document: {fileID: 4900000, guid: eed2e3b4e1074834db14fab504d93acd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  sprites:
+  - {fileID: 21300000, guid: b4a86797e92d5bf4992d03c499143e20, type: 3}
+  - {fileID: 21300000, guid: adc21fa47500509aa7ec6960d36dbe2b, type: 3}
+  - {fileID: 21300000, guid: 181afb1866be5b5982118e71c747d59a, type: 3}
+  - {fileID: 21300000, guid: 4ca7e087e1a95cc2b3ada5d86d19a6b7, type: 3}
+  - {fileID: 21300000, guid: 8b2d962ad65358d389162ee9cdeecd38, type: 3}

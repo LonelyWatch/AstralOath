@@ -476,7 +476,7 @@ namespace AstralOath.Editor
             var profile=Load<BattleUnitPresentationProfile>("Assets/Game/Modules/BattleScene/Res/Configs/UnitPresentation.asset");
             var glyphs=profile.StatusGlyphs.Where(sprite=>sprite).ToDictionary(sprite=>SourceAssetKey.Of(sprite)+".png",StringComparer.Ordinal);
             return JsonUtility.FromJson<FilterStatusManifest>(profile.StatusManifest.text).statuses
-                .ToDictionary(row=>"status_"+row.kind,row=>glyphs[row.asset],StringComparer.Ordinal);
+                .ToDictionary(row=>"status_"+row.kind,row=>glyphs[SourceAssetKey.Resolve(System.IO.Path.GetFileNameWithoutExtension(row.asset))+".png"],StringComparer.Ordinal);
         }
 
         private static readonly (string Key,string Source,string Asset)[] FilterSets =

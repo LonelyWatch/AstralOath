@@ -1,0 +1,62 @@
+
+wanda_skill_3-2_splash.sct
+size: 240,350
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust&smoke/dust_tt_1_2
+  rotate: false
+  xy: 149, 123
+  size: 89, 88
+  orig: 89, 88
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_1
+  rotate: false
+  xy: 2, 136
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_4
+  rotate: true
+  xy: 149, 2
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+energy/skill2_target_fire_s3_1
+  rotate: true
+  xy: 2, 2
+  size: 132, 145
+  orig: 132, 145
+  offset: 0, 0
+  index: -1
+shockwave_3_1
+  rotate: true
+  xy: 112, 279
+  size: 69, 105
+  orig: 69, 105
+  offset: 0, 0
+  index: -1
+shockwave_3_3
+  rotate: false
+  xy: 139, 213
+  size: 91, 61
+  orig: 91, 61
+  offset: 0, 0
+  index: -1
+shockwave_3_4
+  rotate: false
+  xy: 2, 257
+  size: 108, 70
+  orig: 108, 70
+  offset: 0, 0
+  index: -1
+wanda/glow1
+  rotate: true
+  xy: 124, 136
+  size: 141, 13
+  orig: 141, 13
+  offset: 0, 0
+  index: -1

@@ -253,16 +253,24 @@ namespace AstralOath.Shared.Battle
                     "debuffed_target_damage" when target.Statuses.Any(item => IsHarmful(item.Kind)) => actor.ArtifactValue,
                     _ => 0
                 };
-                return bonus + target.Strength(BattleStatusKind.Targeted);
+                return bonus + target.Strength(BattleStatusKind.Targeted) + target.Strength(BattleStatusKind.Laceration);
             }
 
-            private Unit DamageShareHolder(Unit target) => Allies(target)
-                .Where(unit => unit != target && ShareStrength(unit) > 0)
-                .OrderByDescending(ShareStrength).FirstOrDefault();
-
-            private void ApplyArtifactDamageShare(Unit attacker, Unit holder, int shared)
+            private (Unit Holder, int Strength) DamageShareHolder(Unit target)
             {
-                if (holder.ArtifactEffect == "aurius" && holder.ArtifactValue == ShareStrength(holder)) ShowArtifact(holder);
+                (Unit Holder, int Strength) best = default;
+                foreach (var ally in Allies(target))
+                {
+                    if (ally == target) continue;
+                    int strength = Math.Max(ShareStrength(ally), IntrinsicShareStrength(ally, target));
+                    if (strength > best.Strength) best = (ally, strength);
+                }
+                return best;
+            }
+
+            private void ApplyArtifactDamageShare(Unit attacker, Unit holder, int shared, int strength)
+            {
+                if (holder.ArtifactEffect == "aurius" && holder.ArtifactValue == strength) ShowArtifact(holder);
                 ProjectDamage(attacker, holder, shared, BattleHitKind.None);
                 if (!holder.Alive) ResolveEnemyDefeats(attacker, 1);
             }

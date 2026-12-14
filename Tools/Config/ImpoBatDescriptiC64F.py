@@ -106,6 +106,9 @@ DESCRIPTION_SOURCE_ALIASES = {
     "sk_c2053_5": "sk_c2053_2",
     "sk_c2053_7": "sk_c2053_2",
     "sk_c3091_4": "sk_c3091_2",
+    "sk_c3095_4": "sk_c3095_1",
+    "sk_c2043_4": "sk_c2043_1",
+    "sk_c1100_4": "sk_c1100_2",
 }
 
 
@@ -134,7 +137,14 @@ def build_source(export, release, manifest_sha256):
         fields = {}
         for name in PERCENT.findall(raw):
             if name in ("ps_refer", "ps_refer2"):
-                passive = statuses[row["sk_passive"]]
+                owner = row
+                # Elena's hidden heal uses the visible passive's exact description and parameter.
+                if not row["sk_passive"] and row["id"] == "sk_c1091_4":
+                    owner = skills.get("sk_c1091_2")
+                    require(owner and owner["sk_description"] == text_id,
+                            f"Mismatched passive parameter owner for {source_id}")
+                require(owner["sk_passive"] in statuses, f"Missing passive parameter owner for {source_id}")
+                passive = statuses[owner["sk_passive"]]
                 field = "cs_refer" if name == "ps_refer" else "cs_refer2"
                 fields[name] = {"sourceField": passive["id"] + "." + field, "value": passive[field]}
             else:
@@ -175,9 +185,20 @@ def build_source(export, release, manifest_sha256):
             variants = selected["skillset"].split(",")
             require(len(variants) == 2, f"Expected two form-dependent variants for {base_id}")
             variant = skills[records(export, "skillset_player")[variants[1]]["id"]]
-            add(skill["alternateNameKey"], variant["name"], variant["id"])
-            add(skill["alternateDescriptionKey"], variant["sk_description"], variant["id"], variant,
-                section_prefix="（歌姬）")
+            if variant["id"] == "sk_c3093_1_ss_2" and variant["sk_description"] not in text:
+                # The second random branch repeats the first name field. Its own title
+                # identifies a unique section of the explicitly linked parent skill.
+                title = variant["id"] + "_sknm"
+                require(variant["parent_skill"] == selected["id"] and title in text,
+                        f"Missing reviewed random branch text for {base_id}")
+                add(skill["alternateNameKey"], title, variant["id"])
+                entries[skill["alternateNameKey"]]["sourceAliasReason"] = "Branch title from parent section"
+                add(skill["alternateDescriptionKey"], selected["sk_description"], selected["id"], selected,
+                    section_prefix=text[title] + "：")
+            else:
+                add(skill["alternateNameKey"], variant["name"], variant["id"])
+                add(skill["alternateDescriptionKey"], variant["sk_description"], variant["id"], variant,
+                    section_prefix="（歌姬）" if skill.get("alternatePresentationStatus") == "Idol" else None)
         if skill["speedUpDescriptionKey"]:
             options = selected["skillset"].split(",")
             require(len(options) == 2, f"Review original speed-up variant selection for {base_id}")

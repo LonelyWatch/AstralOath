@@ -1,0 +1,104 @@
+
+ellena_sk03_BG_back02.sct
+size: 1888,936
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1185, 763
+  size: 79, 79
+  orig: 79, 79
+  offset: 0, 0
+  index: -1
+lense_glow
+  rotate: false
+  xy: 1266, 763
+  size: 53, 53
+  orig: 53, 53
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: true
+  xy: 1855, 467
+  size: 202, 14
+  orig: 202, 14
+  offset: 0, 0
+  index: -1
+sk03_BG/BG
+  rotate: true
+  xy: 971, 2
+  size: 465, 511
+  orig: 465, 511
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_01
+  rotate: true
+  xy: 1438, 469
+  size: 465, 206
+  orig: 465, 206
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_02
+  rotate: true
+  xy: 1646, 469
+  size: 465, 140
+  orig: 465, 140
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_03
+  rotate: true
+  xy: 1484, 2
+  size: 465, 306
+  orig: 465, 306
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_04
+  rotate: false
+  xy: 935, 763
+  size: 248, 166
+  orig: 248, 166
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_05
+  rotate: false
+  xy: 469, 688
+  size: 464, 193
+  orig: 464, 193
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_06
+  rotate: false
+  xy: 2, 688
+  size: 465, 198
+  orig: 465, 198
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_07
+  rotate: false
+  xy: 2, 2
+  size: 967, 684
+  orig: 967, 684
+  offset: 0, 0
+  index: -1
+sk03_BG/cloud_08
+  rotate: false
+  xy: 971, 469
+  size: 465, 292
+  orig: 465, 292
+  offset: 0, 0
+  index: -1
+sk03_BG/mountain_01
+  rotate: true
+  xy: 1792, 467
+  size: 462, 61
+  orig: 462, 61
+  offset: 0, 0
+  index: -1
+sk03_BG/smoke_01
+  rotate: true
+  xy: 1792, 2
+  size: 463, 94
+  orig: 463, 94
+  offset: 0, 0
+  index: -1

@@ -279,6 +279,21 @@ public sealed class BattleWaveStartTests
         while(directory!=null){if(File.Exists(Path.Combine(directory.FullName,"Config","HotUpdate","assemblies.json")))return directory.FullName;directory=directory.Parent;}
         throw new DirectoryNotFoundException("The repository configuration root is required for source-catalog tests.");
     }
+
+    [Fact]
+    public void OpeningMaxHealthIsAppliedOnlyOnceAcrossWaves()
+    {
+        var data = BattleBatch04PrimitivesTests.D([BattleBatch04PrimitivesTests.S("boost", 2, "passive")],
+            [BattleBatch04PrimitivesTests.E("boost", 1, "battle_start", "opening_max_health", "self", 2000)]);
+        var hero = Hero("killer", "test.knight", 1, 300, 6, ["probe.hit", "boost"]);
+        var match = CatalogFixture(data, [hero]);
+        int boosted = hero.Stats.MaxHealth * 12 / 10;
+        Assert.Equal(boosted, match.Snapshot.GetUnit("killer").MaximumHealth);
+        var result = Act(match, "probe.hit");
+        Assert.Equal(boosted, Transition(result).WaveUnits!.Single(u => u.InstanceId == "killer").MaximumHealth);
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.OpeningMaxHealthApplied);
+    }
+
     static void AddProbeSkill(BattleCatalogData data)
     {
         if(data.skills.Any(s=>s.id=="probe.hit"))return;

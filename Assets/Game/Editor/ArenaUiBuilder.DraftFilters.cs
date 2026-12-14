@@ -418,6 +418,72 @@ namespace AstralOath.Editor
 
         private static RosterFilterCatalog ReadDraftFilterCatalog() => JsonUtility.FromJson<RosterFilterCatalog>(File.ReadAllText(FilterCatalogPath));
 
+        // Update only the shared filter. Preserve all existing child identities and nested page overrides.
+        public static void SyncRosterEffects()
+        {
+            var data = ReadDraftFilterCatalog();
+            var available = data.effects.Select(EffectFilterKey).Where(key => key != null).ToHashSet(StringComparer.Ordinal);
+            var source = RosterFilterChoices();
+            var icons = RosterStatusIcons();
+            var texts = data.messages.ToDictionary(row => row.key, row => row.zhCn, StringComparer.Ordinal);
+            string Key(Transform child) => global::AstralOath.Client.Core.NodeLabel.Original(child.name);
+            var root = PrefabUtility.LoadPrefabContents(RosterFilterPath);
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                bool changed = false;
+                foreach (string group in new[] { "enhance", "weaken", "general" })
+                {
+                    var content = map.Require<BindingMap>(group).Require<RectTransform>("options");
+                    RequireRosterEffectGrid(content, group == "general");
+                    var choices = content.Cast<Transform>().Where(child => Key(child) != "all").ToArray();
+                    foreach (var row in source.Where(item => item.group == group))
+                    {
+                        var item = choices[row.order - 1];
+                        if (Key(item) != row.key)
+                        {
+                            if (Key(item) != "native_" + row.id || !available.Contains(row.key))
+                                throw new InvalidOperationException("Unexpected source filter slot: " + row.id);
+                            item.name = global::AstralOath.Client.Core.NodeLabel.Format(row.key);
+                            if (Key(item) != row.key) throw new InvalidOperationException("Missing node label: " + row.key);
+                            changed = true;
+                        }
+                        var choice = item.GetComponent<BindingMap>();
+                        if (!available.Contains(row.key) || choice.Require<GameButton>("button").interactable) continue;
+                        RosterEffectAvailability(choice, true);
+                        choice.Require<GameText>("label").color = Color.white;
+                        var glyph = item.Find(global::AstralOath.Client.Core.NodeLabel.Path("Filter choice icon"));
+                        if (glyph)
+                        {
+                            var image = glyph.GetComponent<Image>();
+                            image.material = null;
+                            image.color = Color.white;
+                        }
+                        changed = true;
+                    }
+                    // Keep the fixed source order. Only append new project-specific icons after it.
+                    foreach (string key in new[] { "status_Laceration", "status_MindsEye" })
+                    {
+                        if (!CollectEffectKeys(data, group).Contains(key) || choices.Any(item => Key(item) == key)) continue;
+                        string label = texts["battle.status." + key.Substring(7).ToLowerInvariant() + ".name"];
+                        font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+                        BuildRosterEffectChoice(content, key, label, icons[key], false);
+                        if (Key(content.GetChild(content.childCount - 1)) != key)
+                            throw new InvalidOperationException("Missing node label: " + key);
+                        changed = true;
+                    }
+                }
+                if (changed && !PrefabUtility.SaveAsPrefabAsset(root, RosterFilterPath))
+                    throw new InvalidOperationException("Cannot save the roster effect choices.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        private static string[] HeroEffectKeys(IEnumerable<RosterFilterSkill> skills, ILookup<string, RosterFilterEffect> effects) =>
+            skills.SelectMany(skill => effects[skill.id].Select(EffectFilterKey)
+                    .Concat(skill.alwaysCritical ? new[] { "effect_critical" } : Array.Empty<string>()))
+                .Where(key => key != null).Distinct(StringComparer.Ordinal).ToArray();
+
         private static void PopulateDraftFilterData(ArenaDraftArt target)
         {
             var data = ReadDraftFilterCatalog();
@@ -432,8 +498,7 @@ namespace AstralOath.Editor
                 hero.Defense = row.defense;
                 hero.Health = row.health;
                 hero.Speed = row.speed;
-                hero.FilterEffects = skills[hero.Id].SelectMany(skill => effects[skill.id])
-                    .Select(EffectFilterKey).Where(key => key != null).Distinct(StringComparer.Ordinal).ToArray();
+                hero.FilterEffects = HeroEffectKeys(skills[hero.Id], effects);
             }
         }
 
@@ -444,13 +509,14 @@ namespace AstralOath.Editor
         private static string EffectGroup(RosterFilterEffect effect)
         {
             if(effect.operation=="resource_nullifier")return "enhance";
-            if (effect.operation is "apply_status" or "random_buff" or "random_buff_option" or "random_status_option")
+            if (effect.operation is "apply_status" or "random_enemy_status" or "random_buff" or "random_buff_option" or "random_status_option")
             {
                 return effect.status switch
                 {
                     "AttackDown" or "DefenseDown" or "SpeedDown" or "Stun" or "Silence" or "Provoke" or "Burn" or "Bleed" or
                     "Poison" or "Unhealable" or "Unbuffable" or "HitChanceDown" or "Bomb" or "VampiricTouch" or
-                    "MagicNail" or "Sleep" or "Restrict" or "Bind" or "Venom" or "Frostbite" or "Rupture" => "weaken",
+                    "MagicNail" or "Sleep" or "Restrict" or "Bind" or "Venom" or "Frostbite" or "Rupture" or
+                    "Targeted" or "Laceration" or "Curse" => "weaken",
                     "Indomitable" or "Rage" or "SpiritlordProtection" or "DamageLimit" => "general",
                     _ => "enhance"
                 };
@@ -460,20 +526,26 @@ namespace AstralOath.Editor
 
         private static string EffectFilterKey(RosterFilterEffect effect) => effect.operation switch
         {
-            "apply_status" or "random_buff" or "random_buff_option" or "random_status_option" when !string.IsNullOrWhiteSpace(effect.status) && effect.status != "none" => "status_" + effect.status,
+            "apply_status" or "random_enemy_status" or "random_buff" or "random_buff_option" or "random_status_option" when !string.IsNullOrWhiteSpace(effect.status) && effect.status != "none" => "status_" + effect.status,
             "resource_nullifier" => "status_MagicBarrier",
             "heal" or "heal_target_health" or "lifesteal" => "effect_heal",
             "cleanse" or "cleanse_all" or "cleanse_once_on_critical" or "transfer_debuff" => "effect_cleanse",
             "dispel" or "dispel_all" => "effect_dispel",
             "readiness" or "readiness_bonus" or "readiness_per_critical" or "readiness_per_target" or "readiness_per_status_applied"
                 or "readiness_per_target_status" or "readiness_fixed" or "off_turn_readiness" or "trigger_readiness" => "effect_raise",
-            "reduce_readiness" or "reduce_readiness_double" => "effect_reduce",
+            "reduce_readiness" or "reduce_readiness_double" or "reduce_readiness_random" => "effect_reduce",
             "grant_extra_turn" => "effect_extra_turn",
             "revive" or "revive_random_ally_on_kill" => "effect_revive",
             "dual_attack" => "effect_dual_attack",
             "counterattack" => "effect_counter",
+            "shorten_buffs" => "effect_reduce_buff",
+            "suppress_counter" => "effect_no_counter",
+            "passive_damage_share" => "effect_share",
+            "damage_reduction" => "effect_guard",
+            "hit_chance_bonus" => "effect_hit",
+            "weighted_critical_variant" or "guaranteed_critical" => "effect_critical",
             "target_health_barrier" or "caster_health_barrier" or "caster_attack_barrier" => "effect_barrier",
-            "reduce_cooldown" or "reduce_own_cooldown" or "reduce_third_cooldown" or "reset_cooldown" => "effect_reduce_cd",
+            "reduce_cooldown" or "reduce_own_cooldown" or "reduce_third_cooldown" or "reduce_third_on_mark" or "reset_cooldown" => "effect_reduce_cd",
             "extend_cooldown" or "max_cooldowns" => "effect_extend_cd",
             "injury" => "effect_injury",
             "grant_soul" => "effect_soul",
@@ -489,7 +561,7 @@ namespace AstralOath.Editor
         }
 
         [Serializable] private sealed class RosterFilterHero { public string id; public int baseStars, attack, defense, health, speed; }
-        [Serializable] private sealed class RosterFilterSkill { public string id, heroId; }
+        [Serializable] private sealed class RosterFilterSkill { public string id, heroId; public bool alwaysCritical; }
         [Serializable] private sealed class RosterFilterEffect { public string skillId, operation, status; }
     }
 }

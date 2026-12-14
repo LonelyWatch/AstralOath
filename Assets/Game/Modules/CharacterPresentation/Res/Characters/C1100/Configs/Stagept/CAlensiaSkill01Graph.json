@@ -1,0 +1,393 @@
+{
+  "id": "c_alensia_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill1",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": -30.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 3,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": -40.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 4,
+        "etty": "HIT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "alencia_sk1eff_cm",
+        "guid": 5,
+        "etty": "SHAKE"
+      },
+      {
+        "source": "alencia_skill_01.cfx",
+        "scale": 1.0,
+        "location": 5,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "guid": 7,
+        "etty": "IDLE"
+      },
+      {
+        "rand_x": 30,
+        "rand_y": 30,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.7,
+        "guid": 8,
+        "etty": "HIT"
+      },
+      {
+        "from": "jump",
+        "to": "landing",
+        "guid": 9,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "scale": "1.8",
+        "curve": "0.2911877,0.9548611,1,1",
+        "guid": 10,
+        "etty": "ZOOM"
+      },
+      {
+        "from": "jump2",
+        "to": "landing2",
+        "guid": 11,
+        "etty": "ANI_SCOPE"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 16,
+        "style": 2,
+        "guid": 12,
+        "etty": "MOVE"
+      },
+      {
+        "location": 1,
+        "x": 100.0,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "guid": 14,
+        "etty": "CAM"
+      },
+      {
+        "ver": 2,
+        "power": 50,
+        "location": 11,
+        "style": 2,
+        "guid": 15,
+        "etty": "MOVE"
+      },
+      {
+        "scale": "1",
+        "guid": 16,
+        "etty": "ZOOM"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.5,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 200,
+        "id": "dk",
+        "guid": 17,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "dk",
+        "guid": 18,
+        "etty": "STOP"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "delay": 600,
+        "when": 1,
+        "Desc": "600",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "delay": 834,
+        "when": 1,
+        "Desc": "834",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "delay": 1067,
+        "when": 1,
+        "Desc": "1067",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 13,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 14,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "delay": 1534,
+        "when": 1,
+        "Desc": "1534",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 18,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/alencia_sk1eff_cm.scsp",
+      "address": "characterlab/source/camera/alencia_sk1eff_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/alencia_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_b.atlas",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_b.scsp",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_b.sct",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_b2.atlas",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_b2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_b2.scsp",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_b2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_b2.sct",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_b2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_f.atlas",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_f.scsp",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/alencia_b_idle_ready_f.sct",
+      "address": "characterlab/source/effect/alencia_b_idle_ready_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/alencia_sk1eff_b.atlas",
+      "address": "characterlab/source/effect/alencia_sk1eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/alencia_sk1eff_b.scsp",
+      "address": "characterlab/source/effect/alencia_sk1eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/alencia_sk1eff_b.sct",
+      "address": "characterlab/source/effect/alencia_sk1eff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/alencia_sk1eff_f.atlas",
+      "address": "characterlab/source/effect/alencia_sk1eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/alencia_sk1eff_f.scsp",
+      "address": "characterlab/source/effect/alencia_sk1eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/alencia_sk1eff_f.sct",
+      "address": "characterlab/source/effect/alencia_sk1eff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/alencia_skill_01.cfx",
+      "address": "characterlab/source/effect/alencia_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/alensia.timeline",
+      "address": "characterlab/source/model/alensia.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

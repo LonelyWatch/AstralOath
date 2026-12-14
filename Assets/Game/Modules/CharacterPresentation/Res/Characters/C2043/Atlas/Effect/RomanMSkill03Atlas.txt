@@ -1,0 +1,104 @@
+
+roman_m_skill_03.sct
+size: 561,1023
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_world_1
+  rotate: false
+  xy: 2, 682
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+circle_world_2
+  rotate: false
+  xy: 268, 682
+  size: 264, 264
+  orig: 264, 264
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 342, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+line_1
+  rotate: false
+  xy: 513, 2
+  size: 24, 214
+  orig: 24, 214
+  offset: 0, 0
+  index: -1
+one_1
+  rotate: false
+  xy: 457, 569
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+particle1
+  rotate: true
+  xy: 342, 569
+  size: 105, 113
+  orig: 105, 113
+  offset: 0, 0
+  index: -1
+particle2
+  rotate: false
+  xy: 342, 344
+  size: 198, 89
+  orig: 198, 89
+  offset: 0, 0
+  index: -1
+push_1
+  rotate: false
+  xy: 342, 435
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+ring
+  rotate: false
+  xy: 113, 948
+  size: 131, 57
+  orig: 131, 57
+  offset: 0, 0
+  index: -1
+scan_glow
+  rotate: false
+  xy: 2, 342
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+scan_glow2
+  rotate: false
+  xy: 2, 2
+  size: 338, 338
+  orig: 338, 338
+  offset: 0, 0
+  index: -1
+smoke1
+  rotate: false
+  xy: 476, 435
+  size: 83, 84
+  orig: 83, 84
+  offset: 0, 0
+  index: -1
+smoke2
+  rotate: false
+  xy: 2, 948
+  size: 109, 73
+  orig: 109, 73
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 342, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -73,8 +73,14 @@ namespace AstralOath.Client.BattleScene.Editor
             profile.EffectWordOutline = AssetDatabase.LoadAssetAtPath<Material>(Root + "Res/Fonts/BattleEffectWordOutline.mat");
             if (!profile.EffectWordCopy || !profile.EffectWordFont || !profile.EffectWordOutline)
                 throw new InvalidOperationException("Missing native battle effect word font or localization.");
-            profile.StatusGlyphs = Directory.GetFiles(status, "stic_*.png").OrderBy(path => path, StringComparer.Ordinal)
-                .Select(path => AssetDatabase.LoadAssetAtPath<Sprite>(path.Replace('\\', '/'))).ToArray();
+            // Several status sprites share their physical assets with the formation controls.
+            // Resolve the manifest's original keys through the project mapping, including moved icons.
+            if (!profile.StatusManifest) throw new InvalidDataException("Missing status manifest.");
+            profile.StatusGlyphs = Newtonsoft.Json.Linq.JObject.Parse(profile.StatusManifest.text)["statuses"]
+                .Select(row => global::AstralOath.Client.Common.SourceAssetKey.Resolve(
+                    Path.GetFileNameWithoutExtension((string)row["asset"])))
+                .Distinct(StringComparer.Ordinal).OrderBy(key => key, StringComparer.Ordinal)
+                .Select(key => AssetDatabase.LoadAssetAtPath<Sprite>(status + key + ".png")).ToArray();
             global::AstralOath.Editor.UiDigitFonts.BindBattleDigits(profile);
             profile.LevelFont = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
                 "Assets/Game/Common/Res/Fonts/EquipmentEnhancementDigits.asset");

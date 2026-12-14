@@ -189,6 +189,7 @@ namespace AstralOath.Editor
             var inspection = new BattleInspectionContent(source);
             var imprints = JsonUtility.FromJson<ImprintTable>(File.ReadAllText(Home + "Configs/hero-catalog-imprints.json")).heroes.ToDictionary(row => row.id);
             const string statusPath = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/";
+            var statusIcons = RosterStatusIcons();
             var statusArt = JsonUtility.FromJson<StatusArtworkTable>(File.ReadAllText(statusPath + "source.json")).statuses.ToDictionary(row => row.kind);
             catalog.specialties = source.specialties ?? Array.Empty<BattleCatalogData.SpecialtyRow>();
             catalog.heroes = source.heroes.OrderBy(hero => hero.id, StringComparer.Ordinal).Select(hero =>
@@ -199,8 +200,7 @@ namespace AstralOath.Editor
                     id = hero.id,
                     name = names[hero.nameKey],
                     heroClass = hero.heroClass,
-                    filterEffects = filterEffects[hero.id].SelectMany(skill=>effectsBySkill[skill.id]).Select(EffectFilterKey)
-                        .Where(key=>key!=null).Distinct(StringComparer.Ordinal).ToArray(),
+                    filterEffects = HeroEffectKeys(filterEffects[hero.id], effectsBySkill),
                     elementId = hero.element,
                     zodiac = hero.zodiac,
                     zodiacIcon = HeroZodiacArt(hero.zodiac),
@@ -235,7 +235,7 @@ namespace AstralOath.Editor
                         return new HomeHeroArt.RelatedEffect
                         {
                             name = effect.Title, description = effect.Description, isStatus = effect.Status.HasValue,
-                            icon = metadata == null ? null : Load<Sprite>(statusPath + metadata.asset),
+                            icon = metadata == null ? null : statusIcons["status_" + metadata.kind],
                             debuff = metadata?.group == "Debuff"
                         };
                     }).ToArray()

@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/ains.scsp/json",
+  "atlasAddress": "characterlab/source/model/ains.atlas",
+  "pages": [
+    {
+      "name": "ains.sct",
+      "address": "characterlab/source/model/ains.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

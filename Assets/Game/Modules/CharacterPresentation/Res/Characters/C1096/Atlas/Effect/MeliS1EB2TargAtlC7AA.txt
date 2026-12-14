@@ -1,0 +1,62 @@
+
+melisa_sk1eff_b2_target.sct
+size: 454,230
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 162, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+melisa_b_idle_ready_1_5
+  rotate: true
+  xy: 368, 154
+  size: 44, 28
+  orig: 44, 28
+  offset: 0, 0
+  index: -1
+melisa_idle_p_2
+  rotate: false
+  xy: 398, 154
+  size: 31, 29
+  orig: 31, 29
+  offset: 0, 0
+  index: -1
+melisa_sk1_b_1
+  rotate: true
+  xy: 333, 124
+  size: 28, 108
+  orig: 28, 108
+  offset: 0, 0
+  index: -1
+melisa_sk1_b_2
+  rotate: true
+  xy: 2, 186
+  size: 38, 177
+  orig: 38, 177
+  offset: 0, 0
+  index: -1
+melisa_sk1_b_3
+  rotate: true
+  xy: 181, 173
+  size: 55, 185
+  orig: 55, 185
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 333, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

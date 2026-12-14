@@ -1,0 +1,534 @@
+{
+  "id": "c_melissa_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 31,
+        "x": -120.0,
+        "y": -20.0,
+        "curve": "0.4750958,-2.980232E-08,0.7969348,0.9895833",
+        "time": 500,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "ani": "skill1",
+        "guid": 3,
+        "etty": "ANI"
+      },
+      {
+        "guid": 4,
+        "etty": "IDLE"
+      },
+      {
+        "time": 200,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.4750958,-2.980232E-08,0.7969348,0.9895833",
+        "time": 500,
+        "guid": 6,
+        "etty": "ZOOM"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "melisa_sk1eff_cm",
+        "guid": 7,
+        "etty": "SHAKE"
+      },
+      {
+        "scale": "1.0",
+        "time": 200,
+        "guid": 8,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "melissa_skill_01_target.cfx",
+        "x": -15.0,
+        "scale": 1.1,
+        "location": 2,
+        "guid": 9,
+        "etty": "EFFECT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": -40.0,
+        "offset_y": -10.0,
+        "scale": 0.5,
+        "guid": 10,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": -30.0,
+        "offset_y": 20.0,
+        "scale": 0.6,
+        "guid": 11,
+        "etty": "HIT"
+      },
+      {
+        "location": 41,
+        "x": 100.0,
+        "y": -30.0,
+        "curve": "0.1570881,0.003472192,0.08812261,0.96875",
+        "time": 600,
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.1570881,0.003472192,0.08812261,0.96875",
+        "time": 600,
+        "guid": 13,
+        "etty": "ZOOM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0,1,1,1",
+        "time": 550,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 41,
+        "x": 150.0,
+        "y": -10.0,
+        "curve": "0,1,1,1",
+        "time": 550,
+        "guid": 15,
+        "etty": "CAM"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 50.0,
+        "scale": 0.7,
+        "guid": 16,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "offset_x": 10.0,
+        "offset_y": 60.0,
+        "scale": 0.8,
+        "guid": 17,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 9,
+        "delay": 1067,
+        "when": 1,
+        "Desc": "1067",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "delay": 2500,
+        "when": 1,
+        "Desc": "2500",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "delay": 66,
+        "when": 1,
+        "Desc": "66",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "delay": 150,
+        "when": 1,
+        "Desc": "150",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 12,
+        "delay": 900,
+        "when": 1,
+        "Desc": "900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 16,
+        "delay": 150,
+        "when": 1,
+        "Desc": "150",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 17,
+        "delay": 150,
+        "when": 1,
+        "Desc": "150",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/melisa_sk1eff_cm.scsp",
+      "address": "characterlab/source/camera/melisa_sk1eff_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_b.atlas",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_b.scsp",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_b.sct",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_b2.atlas",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_b2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_b2.scsp",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_b2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_b2.sct",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_b2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_f.atlas",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_f.scsp",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_b_idle_readyeff_f.sct",
+      "address": "characterlab/source/effect/melisa_b_idle_readyeff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_b_idleeff_b.atlas",
+      "address": "characterlab/source/effect/melisa_b_idleeff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_b_idleeff_b.scsp",
+      "address": "characterlab/source/effect/melisa_b_idleeff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_b_idleeff_b.sct",
+      "address": "characterlab/source/effect/melisa_b_idleeff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_b_idleeff_b2.atlas",
+      "address": "characterlab/source/effect/melisa_b_idleeff_b2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_b_idleeff_b2.scsp",
+      "address": "characterlab/source/effect/melisa_b_idleeff_b2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_b_idleeff_b2.sct",
+      "address": "characterlab/source/effect/melisa_b_idleeff_b2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_coffin.atlas",
+      "address": "characterlab/source/effect/melisa_coffin.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_coffin.scsp",
+      "address": "characterlab/source/effect/melisa_coffin.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_coffin.sct",
+      "address": "characterlab/source/effect/melisa_coffin.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_idleeff.atlas",
+      "address": "characterlab/source/effect/melisa_idleeff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_idleeff.scsp",
+      "address": "characterlab/source/effect/melisa_idleeff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_idleeff.sct",
+      "address": "characterlab/source/effect/melisa_idleeff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b2_self.atlas",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b2_self.scsp",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b2_self.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b2_target.atlas",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b2_target.scsp",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b2_target.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_target.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b_self.atlas",
+      "address": "characterlab/source/effect/melisa_sk1eff_b_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b_self.scsp",
+      "address": "characterlab/source/effect/melisa_sk1eff_b_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b_self.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_b_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b_target.atlas",
+      "address": "characterlab/source/effect/melisa_sk1eff_b_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b_target.scsp",
+      "address": "characterlab/source/effect/melisa_sk1eff_b_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_sk1eff_b_target.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_b_target.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_sk1eff_f_self.atlas",
+      "address": "characterlab/source/effect/melisa_sk1eff_f_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_sk1eff_f_self.scsp",
+      "address": "characterlab/source/effect/melisa_sk1eff_f_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_sk1eff_f_self.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_f_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melisa_sk1eff_f_target.atlas",
+      "address": "characterlab/source/effect/melisa_sk1eff_f_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/melisa_sk1eff_f_target.scsp",
+      "address": "characterlab/source/effect/melisa_sk1eff_f_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/melisa_sk1eff_f_target.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_f_target.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/melissa_b_idle_ready.cfx",
+      "address": "characterlab/source/effect/melissa_b_idle_ready.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/melissa_idle.cfx",
+      "address": "characterlab/source/effect/melissa_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/melissa_skill_01_pati01.particle",
+      "address": "characterlab/source/effect/melissa_skill_01_pati01.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/melissa_skill_01_self.cfx",
+      "address": "characterlab/source/effect/melissa_skill_01_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/melissa_skill_01_target.cfx",
+      "address": "characterlab/source/effect/melissa_skill_01_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/melissa.timeline",
+      "address": "characterlab/source/model/melissa.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

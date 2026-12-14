@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/melisa_idleeff.scsp/json",
+  "atlasAddress": "characterlab/source/effect/melisa_idleeff.atlas",
+  "pages": [
+    {
+      "name": "melisa_idleeff.sct",
+      "address": "characterlab/source/effect/melisa_idleeff.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

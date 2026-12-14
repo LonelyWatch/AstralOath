@@ -1,0 +1,33 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "melisa_sk2eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "melisa_sk2eff_b2",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "melisa_sk2eff_b",
+      "z": "-10",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_coffin",
+      "ani": "skill2",
+      "z": "-11",
+      "format": "spine"
+    },
+    {
+      "source": "melissa_skill_02pati_02",
+      "delay": "500",
+      "format": "particle",
+      "attach": "melisa_sk2eff_f/flash3",
+      "lifeTime": "1500"
+    }
+  ]
+}

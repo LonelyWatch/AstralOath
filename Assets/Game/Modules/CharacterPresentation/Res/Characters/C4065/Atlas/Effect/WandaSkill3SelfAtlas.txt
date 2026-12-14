@@ -1,0 +1,118 @@
+
+wanda_skill_3_self.sct
+size: 244,729
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust&smoke/cloud_08
+  rotate: false
+  xy: 173, 371
+  size: 55, 44
+  orig: 55, 44
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_09
+  rotate: true
+  xy: 191, 558
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_10
+  rotate: false
+  xy: 191, 649
+  size: 50, 39
+  orig: 50, 39
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_18
+  rotate: false
+  xy: 2, 674
+  size: 75, 53
+  orig: 75, 53
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_crack_02
+  rotate: false
+  xy: 79, 675
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+dust&smoke/cloud_crack_06
+  rotate: false
+  xy: 140, 675
+  size: 47, 43
+  orig: 47, 43
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_soft_2
+  rotate: true
+  xy: 2, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_4
+  rotate: true
+  xy: 154, 2
+  size: 95, 88
+  orig: 95, 88
+  offset: 0, 0
+  index: -1
+dust&smoke/dust_tt_1_5
+  rotate: true
+  xy: 154, 207
+  size: 56, 87
+  orig: 56, 87
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_1
+  rotate: false
+  xy: 2, 446
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_3
+  rotate: false
+  xy: 2, 567
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_5
+  rotate: false
+  xy: 124, 446
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_ky_1_1
+  rotate: false
+  xy: 113, 567
+  size: 76, 106
+  orig: 76, 106
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_ky_1_2
+  rotate: true
+  xy: 154, 99
+  size: 106, 86
+  orig: 106, 86
+  offset: 0, 0
+  index: -1
+dust&smoke/smoke_ky_1_3
+  rotate: false
+  xy: 173, 265
+  size: 66, 104
+  orig: 66, 104
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 275
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

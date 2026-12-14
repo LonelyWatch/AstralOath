@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ellena_sk03_BG01.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ellena_sk03_BG01.atlas",
+  "pages": [
+    {
+      "name": "ellena_sk03_BG01.sct",
+      "address": "characterlab/source/effect/ellena_sk03_BG01.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

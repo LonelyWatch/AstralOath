@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "wanda_skill_3_self",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "wanda_skill_3_self_bow",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "wanda_c_self",
+      "y": "270",
+      "delay": "166",
+      "format": "particle"
+    }
+  ]
+}

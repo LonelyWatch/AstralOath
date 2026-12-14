@@ -1,5 +1,7 @@
 # BattleScene
 
+状态图标以 `Statuses/Source.json` 为入口。`BattleUnitPresentationAssets.RefreshStatusArt` 按原始键解析已移动到共用目录的图片。状态反馈依赖还须由 `BattleRosterBuild.Generate` 计入施加者分包。随机技能分支用配表中的演出与名称键，预览选择不参与战斗判定。
+
 `FrameCamera` 只负责屏幕底色，在场景切换与视口外清为黑色。战斗世界的相机、背景和技能演出继续按自身设置绘制。
 
 副本在开战请求期间由 DungeonCurtain 先渐暗，成功后 LoadDungeonAsync 接续同一块黑幕。首波技能的较大骨骼在后台解析，缓存和 Unity 对象只在主线程交接。抵达演出与技能就绪共同决定何时开放输入。竞技场及回放保留同步准备。整图地面回绕时用原始 UV 梯度采样，避免强制各向异性过滤在接缝引入亮线。

@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "stse_fear",
+      "z": "1",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ellena_sk03_eff_04",
+      "y": "335",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "ellena_sk03_pati02",
+      "z": "30",
+      "format": "particle"
+    }
+  ]
+}

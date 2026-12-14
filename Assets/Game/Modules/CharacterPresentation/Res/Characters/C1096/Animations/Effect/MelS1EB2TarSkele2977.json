@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/melisa_sk1eff_b2_target.scsp/json",
+  "atlasAddress": "characterlab/source/effect/melisa_sk1eff_b2_target.atlas",
+  "pages": [
+    {
+      "name": "melisa_sk1eff_b2_target.sct",
+      "address": "characterlab/source/effect/melisa_sk1eff_b2_target.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

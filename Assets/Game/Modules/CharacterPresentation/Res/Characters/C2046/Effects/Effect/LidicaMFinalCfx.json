@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "lidica_m_pat2",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

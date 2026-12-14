@@ -1,0 +1,167 @@
+
+ellena_b_idle.sct
+size: 499,1569
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+blight
+  rotate: true
+  xy: 355, 90
+  size: 174, 142
+  orig: 174, 142
+  offset: 0, 0
+  index: -1
+circle_light2
+  rotate: false
+  xy: 2, 33
+  size: 351, 351
+  orig: 351, 351
+  offset: 0, 0
+  index: -1
+cross_02
+  rotate: false
+  xy: 412, 1279
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+flamedust_1
+  rotate: false
+  xy: 355, 266
+  size: 139, 182
+  orig: 139, 182
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: true
+  xy: 2, 1202
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: true
+  xy: 270, 614
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 173, 1398
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 412, 1193
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+ice_pt2
+  rotate: true
+  xy: 271, 459
+  size: 153, 218
+  orig: 153, 218
+  offset: 0, 0
+  index: -1
+light_star2
+  rotate: false
+  xy: 2, 798
+  size: 231, 197
+  orig: 231, 197
+  offset: 0, 0
+  index: -1
+lightning_core_05
+  rotate: false
+  xy: 344, 1398
+  size: 107, 107
+  orig: 107, 107
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+prismlight_02
+  rotate: false
+  xy: 2, 592
+  size: 233, 204
+  orig: 233, 204
+  offset: 0, 0
+  index: -1
+scan_glow2
+  rotate: false
+  xy: 2, 1398
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+septc_1
+  rotate: false
+  xy: 2, 386
+  size: 267, 204
+  orig: 267, 204
+  offset: 0, 0
+  index: -1
+weaphon
+  rotate: true
+  xy: 271, 386
+  size: 71, 80
+  orig: 71, 80
+  offset: 0, 0
+  index: -1
+weaphon_02
+  rotate: false
+  xy: 237, 728
+  size: 30, 84
+  orig: 30, 84
+  offset: 0, 0
+  index: -1
+weaphon_03
+  rotate: false
+  xy: 432, 2
+  size: 52, 86
+  orig: 52, 86
+  offset: 0, 0
+  index: -1
+zzz_soo/ellena_ring_01_01
+  rotate: false
+  xy: 269, 783
+  size: 203, 203
+  orig: 203, 203
+  offset: 0, 0
+  index: -1
+zzz_soo/ellena_ring_01_02
+  rotate: false
+  xy: 235, 988
+  size: 203, 203
+  orig: 203, 203
+  offset: 0, 0
+  index: -1
+zzz_soo/ellena_ring_01_04
+  rotate: false
+  xy: 2, 997
+  size: 203, 203
+  orig: 203, 203
+  offset: 0, 0
+  index: -1
+zzz_soo/ellena_ring_01_05
+  rotate: false
+  xy: 207, 1193
+  size: 203, 203
+  orig: 203, 203
+  offset: 0, 0
+  index: -1
+zzz_soo/soo_fire_s2
+  rotate: true
+  xy: 237, 592
+  size: 134, 31
+  orig: 134, 31
+  offset: 0, 0
+  index: -1

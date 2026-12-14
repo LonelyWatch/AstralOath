@@ -12,6 +12,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class StatusArtNameTests
     {
+        [TestCase(BattleStatusKind.Indomitable, "stic_indomitable")]
         [TestCase(BattleStatusKind.WeaknessExploit, "stic_att_inc")]
         [TestCase(BattleStatusKind.Phantom, "stic_illusion_aura")]
         [TestCase(BattleStatusKind.Escort, "stic_guard")]
@@ -21,8 +22,9 @@ namespace AstralOath.Client.Tests
             const string folder = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses";
             var manifest = AssetDatabase.LoadAssetAtPath<TextAsset>(folder + "/Source.json");
             Assert.That(manifest, Is.Not.Null);
-            var glyphs = AssetDatabase.FindAssets("t:Sprite", new[] { folder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
+            var profile = AssetDatabase.LoadAssetAtPath<ScriptableObject>(
+                "Assets/Game/Modules/BattleScene/Res/Configs/UnitPresentation.asset");
+            var glyphs = (Sprite[])profile.GetType().GetField("StatusGlyphs").GetValue(profile);
             Assert.That(glyphs, Is.Not.Empty);
             var type = Type.GetType("AstralOath.Client.BattleScene.BattleStatusArt, AstralOath.Client.BattleScene", true);
             object art = Activator.CreateInstance(type, manifest, glyphs, null);
@@ -30,6 +32,29 @@ namespace AstralOath.Client.Tests
             Assert.That(type.GetMethod("TryGet").Invoke(art, arguments), Is.True);
             var icon = (Sprite)arguments[1].GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.Public).GetValue(arguments[1]);
             Assert.That(SourceAssetKey.Of(icon), Is.EqualTo(source));
+        }
+
+        [TestCase("Curse", "stic_curse2", false)]
+        [TestCase("EffectResistanceUp", "stic_res_inc", true)]
+        [TestCase("Laceration", "stic_laceration", false)]
+        [TestCase("MindsEye", "stic_wildeye", true)]
+        public void PersistedStatusGlyphsResolveTimedEffects(string name, string source, bool isBuff)
+        {
+            Assert.That(Enum.TryParse<BattleStatusKind>(name, out var kind), Is.True, name);
+            var profile = AssetDatabase.LoadAssetAtPath<ScriptableObject>(
+                "Assets/Game/Modules/BattleScene/Res/Configs/UnitPresentation.asset");
+            Assert.That(profile, Is.Not.Null);
+            var type = profile.GetType();
+            var glyphs = (Sprite[])type.GetField("StatusGlyphs").GetValue(profile);
+            Assert.That(glyphs.Count(sprite => sprite && SourceAssetKey.Of(sprite) == source), Is.EqualTo(1), name);
+            object art = type.GetMethod("CreateStatusArt", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(profile, null);
+            object[] arguments = { kind, null };
+            Assert.That(art.GetType().GetMethod("TryGet").Invoke(art, arguments), Is.True, name);
+            object entry = arguments[1];
+            var icon = (Sprite)entry.GetType().GetField("Icon").GetValue(entry);
+            Assert.That(SourceAssetKey.Of(icon), Is.EqualTo(source), name);
+            Assert.That(entry.GetType().GetField("IsBuff").GetValue(entry), Is.EqualTo(isBuff), name);
+            Assert.That(entry.GetType().GetField("HideTurns").GetValue(entry), Is.False, name);
         }
 
         [TestCase(BattleStatusKind.CriticalCharge)]
@@ -53,8 +78,9 @@ namespace AstralOath.Client.Tests
             const string folder = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses";
             var manifest = AssetDatabase.LoadAssetAtPath<TextAsset>(folder + "/Source.json");
             Assert.That(manifest, Is.Not.Null);
-            var glyphs = AssetDatabase.FindAssets("t:Sprite", new[] { folder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid))).ToArray();
+            var profile = AssetDatabase.LoadAssetAtPath<ScriptableObject>(
+                "Assets/Game/Modules/BattleScene/Res/Configs/UnitPresentation.asset");
+            var glyphs = (Sprite[])profile.GetType().GetField("StatusGlyphs").GetValue(profile);
             var font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Game/Modules/BattleScene/Res/Fonts/BattleStatusDigits.asset");
             var phantomIcon = glyphs.Single(sprite => SourceAssetKey.Of(sprite) == "stic_illusion_aura");
             var attackIcon = glyphs.Single(sprite => SourceAssetKey.Of(sprite) == "stic_att_up");

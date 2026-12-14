@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/wanda_skill_3_self_bow.scsp/json",
+  "atlasAddress": "characterlab/source/effect/wanda_skill_3_self_bow.atlas",
+  "pages": [
+    {
+      "name": "wanda_skill_3_self_bow.sct",
+      "address": "characterlab/source/effect/wanda_skill_3_self_bow.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

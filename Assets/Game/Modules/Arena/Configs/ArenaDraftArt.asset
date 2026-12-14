@@ -240,6 +240,7 @@ MonoBehaviour:
     FilterEffects:
     - status_Stun
     - effect_counter
+    - effect_guard
     - effect_cleanse
     - status_DefenseUp
     - status_Barrier
@@ -259,7 +260,9 @@ MonoBehaviour:
     Speed: 99
     FilterEffects:
     - effect_raise
+    - effect_critical
     - status_Barrier
+    - effect_guard
     - status_Unhealable
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
@@ -459,6 +462,7 @@ MonoBehaviour:
     Speed: 102
     FilterEffects:
     - effect_heal
+    - effect_critical
     - effect_raise
     - effect_cleanse
     - effect_injury
@@ -699,6 +703,7 @@ MonoBehaviour:
     Speed: 111
     FilterEffects:
     - status_Stealth
+    - effect_reduce_buff
     - status_Bleed
     - status_Bomb
     - effect_raise
@@ -719,6 +724,7 @@ MonoBehaviour:
     FilterEffects:
     - effect_raise
     - effect_dispel
+    - effect_no_counter
     - status_Invincible
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
@@ -815,6 +821,7 @@ MonoBehaviour:
     - status_DefenseDown
     - status_Unhealable
     - status_VampiricTouch
+    - effect_no_counter
     - effect_dispel
     - status_Bleed
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
@@ -1195,6 +1202,7 @@ MonoBehaviour:
     Speed: 112
     FilterEffects:
     - effect_raise
+    - effect_reduce_buff
     - status_Stun
     - status_Invincible
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
@@ -1351,6 +1359,7 @@ MonoBehaviour:
     FilterEffects:
     - status_HitChanceDown
     - status_AttackUp
+    - effect_no_counter
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
   - Id: c1081
@@ -1369,6 +1378,7 @@ MonoBehaviour:
     - effect_raise
     - status_Stun
     - status_Unbuffable
+    - effect_reduce_buff
     - status_SpeedDown
     - status_Restrict
     - status_Invincible
@@ -1512,6 +1522,27 @@ MonoBehaviour:
     - status_Barrier
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
+  - Id: c1091
+    Name: "\u827E\u857E\u5A1C"
+    Element: ice
+    Class: soul_weaver
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 649
+    Defense: 694
+    Health: 5254
+    Speed: 105
+    FilterEffects:
+    - effect_cleanse
+    - effect_guard
+    - status_Invincible
+    - status_EffectResistanceUp
+    - effect_heal
+    - effect_raise
+    ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    ClassIcon: {fileID: 21300000, guid: c99872c1997abca4085510777ee17d9e, type: 3}
   - Id: c1092
     Name: "\u7D22\u5C14"
     Element: fire
@@ -1583,7 +1614,51 @@ MonoBehaviour:
     - effect_raise
     - effect_dispel
     - effect_extra_turn
+    - effect_hit
     - status_SkillNullifier
+    ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+  - Id: c1096
+    Name: "\u6885\u4E3D\u838E"
+    Element: fire
+    Class: mage
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1412
+    Defense: 645
+    Health: 4248
+    Speed: 112
+    FilterEffects:
+    - status_Unhealable
+    - status_Immortality
+    - status_Immunity
+    - effect_reduce_cd
+    - effect_dispel
+    - status_Curse
+    - effect_extra_turn
+    ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+  - Id: c1100
+    Name: "\u827E\u83B2\u897F\u96C5"
+    Element: wind
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 975
+    Defense: 652
+    Health: 7054
+    Speed: 106
+    FilterEffects:
+    - status_DefenseDown
+    - effect_injury
+    - status_MindsEye
+    - effect_dispel
+    - status_DefenseUp
+    - effect_raise
     ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
   - Id: c2002
@@ -1680,6 +1755,7 @@ MonoBehaviour:
     Health: 5542
     Speed: 119
     FilterEffects:
+    - effect_no_counter
     - effect_dispel
     - status_HitChanceDown
     - status_DefenseDown
@@ -1722,6 +1798,7 @@ MonoBehaviour:
     Speed: 97
     FilterEffects:
     - status_Provoke
+    - effect_guard
     - status_Immunity
     - status_Invincible
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
@@ -1762,6 +1839,7 @@ MonoBehaviour:
     - effect_heal
     - effect_raise
     - status_Immortality
+    - effect_no_counter
     - status_AttackUp
     - effect_extra_turn
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
@@ -1916,6 +1994,7 @@ MonoBehaviour:
     - status_Targeted
     - effect_dispel
     - status_SpeedUp
+    - effect_hit
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
   - Id: c2021
@@ -1991,6 +2070,7 @@ MonoBehaviour:
     - status_AttackDown
     - status_DefenseDown
     - effect_reduce_cd
+    - effect_reduce_buff
     - status_SpeedDown
     - status_Bomb
     - status_SkillNullifier
@@ -2071,6 +2151,29 @@ MonoBehaviour:
     - status_AttackUp
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+  - Id: c2036
+    Name: "\u4E0D\u6CD5\u4E4B\u5F92\u514B\u7F57\u6CFD"
+    Element: dark
+    Class: knight
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 4
+    Attack: 776
+    Defense: 718
+    Health: 6021
+    Speed: 98
+    FilterEffects:
+    - status_Stun
+    - effect_share
+    - effect_raise
+    - effect_counter
+    - effect_cleanse
+    - status_DefenseUp
+    - status_CriticalResistanceUp
+    - effect_barrier
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
   - Id: c2037
     Name: "\u6311\u6218\u8005\u591A\u7C73\u59AE\u5C14"
     Element: dark
@@ -2109,6 +2212,49 @@ MonoBehaviour:
     - effect_reduce_cd
     ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
     ClassIcon: {fileID: 21300000, guid: 36e1a1966c47543694055c3a4ac533d3, type: 3}
+  - Id: c2043
+    Name: "\u4EC1\u6148\u7684\u6D1B\u66FC"
+    Element: light
+    Class: mage
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 4
+    Attack: 957
+    Defense: 645
+    Health: 5016
+    Speed: 112
+    FilterEffects:
+    - effect_dispel
+    - status_DefenseDown
+    - status_Silence
+    - effect_reduce
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+  - Id: c2046
+    Name: "\u65E0\u795E\u8BBA\u8005\u4E3D\u8FEA\u5361"
+    Element: light
+    Class: ranger
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 5
+    Attack: 1182
+    Defense: 571
+    Health: 5299
+    Speed: 114
+    FilterEffects:
+    - status_DefenseDown
+    - effect_no_counter
+    - effect_dispel
+    - status_Laceration
+    - effect_extra_turn
+    - effect_extend_cd
+    - effect_raise
+    - status_SkillNullifier
+    - status_Stealth
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
   - Id: c2047
     Name: "\u6B66\u6597\u5BB6\u80AF\u6069"
     Element: dark
@@ -2123,6 +2269,7 @@ MonoBehaviour:
     Speed: 105
     FilterEffects:
     - status_Provoke
+    - effect_critical
     - effect_soul
     - status_Vigor
     - status_DefenseDown
@@ -2183,6 +2330,7 @@ MonoBehaviour:
     Health: 4572
     Speed: 106
     FilterEffects:
+    - effect_no_counter
     - status_Poison
     - status_Phantom
     - status_Stun
@@ -2204,6 +2352,7 @@ MonoBehaviour:
     FilterEffects:
     - status_Stun
     - effect_heal
+    - effect_guard
     - effect_cleanse
     - status_Immunity
     - effect_raise
@@ -2688,6 +2837,7 @@ MonoBehaviour:
     Speed: 110
     FilterEffects:
     - status_Unhealable
+    - effect_guard
     - effect_reduce
     - status_Unbuffable
     - status_Silence
@@ -2726,6 +2876,7 @@ MonoBehaviour:
     Speed: 101
     FilterEffects:
     - status_Stun
+    - effect_reduce_buff
     - status_Frostbite
     - status_Immunity
     - status_DefenseDown
@@ -2878,6 +3029,7 @@ MonoBehaviour:
     Speed: 109
     FilterEffects:
     - effect_reduce
+    - status_Targeted
     - status_Stun
     ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
@@ -3010,6 +3162,61 @@ MonoBehaviour:
     - status_AttackUp
     - effect_reduce_cd
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+  - Id: c3093
+    Name: "\u827E\u56E0\u5179"
+    Element: wind
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 951
+    Defense: 583
+    Health: 5517
+    Speed: 104
+    FilterEffects:
+    - effect_critical
+    - effect_counter
+    - status_Stun
+    ElementIcon: {fileID: 21300000, guid: 1fc8c70c515e513ea88829bd074402e8, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
+  - Id: c3094
+    Name: "\u4F0A\u987F"
+    Element: light
+    Class: knight
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 685
+    Defense: 703
+    Health: 6403
+    Speed: 91
+    FilterEffects:
+    - status_Provoke
+    - effect_share
+    - effect_cleanse
+    - effect_barrier
+    - status_Immunity
+    ElementIcon: {fileID: 21300000, guid: 2c3850f8066c5f51a8c3a6203840e6fc, type: 3}
+    ClassIcon: {fileID: 21300000, guid: 50a1bc58c7b135e4496e9b70e5062a87, type: 3}
+  - Id: c3095
+    Name: "\u5DF4\u6258\u65AF"
+    Element: dark
+    Class: warrior
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1039
+    Defense: 518
+    Health: 5097
+    Speed: 104
+    FilterEffects:
+    - status_AttackDown
+    - status_DefenseDown
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
     ClassIcon: {fileID: 21300000, guid: ab70e30159c054cdba7fef2f4197a5ba, type: 3}
   - Id: c4001
     Name: "\u6DF7\u6C8C\u6559\u5C60\u6740\u8FFD\u51FB\u8005"
@@ -3170,6 +3377,7 @@ MonoBehaviour:
     - effect_cleanse
     - effect_heal
     - effect_raise
+    - effect_guard
     - status_Immunity
     - effect_reduce_cd
     ElementIcon: {fileID: 21300000, guid: c4381d6a80c91cb4d86a72515d4df803, type: 3}
@@ -3191,11 +3399,36 @@ MonoBehaviour:
     - effect_raise
     - status_AttackUp
     - status_Barrier
+    - effect_guard
     - effect_dispel
     - status_ContinuousHealing
     - effect_cleanse
     ElementIcon: {fileID: 21300000, guid: 0c628788b569a3b48a97d60c9b405e67, type: 3}
     ClassIcon: {fileID: 21300000, guid: 093bf47c26044c24c9dfdb2e13c755cf, type: 3}
+  - Id: c4065
+    Name: "\u7591\u96BE\u6742\u75C7\u4E13\u5BB6\u6C6A\u8FBE"
+    Element: dark
+    Class: ranger
+    Level: 60
+    Stars: 6
+    Awakenings: 6
+    BaseStars: 3
+    Attack: 1005
+    Defense: 532
+    Health: 4693
+    Speed: 109
+    FilterEffects:
+    - effect_hit
+    - effect_reduce
+    - effect_raise
+    - effect_reduce_cd
+    - status_Targeted
+    - status_Stealth
+    - effect_reduce_buff
+    - status_Stun
+    - status_SpeedDown
+    ElementIcon: {fileID: 21300000, guid: 9259fc2bdf0d58509677218db98b349a, type: 3}
+    ClassIcon: {fileID: 21300000, guid: ecd53c2f9ea05742a2119a180ad27b97, type: 3}
   - Id: c5071
     Name: "\u6D77\u8FB9\u7684\u7EF4\u5C14\u841D\u5A1C"
     Element: ice

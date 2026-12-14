@@ -1,0 +1,40 @@
+{
+  "timeline": {
+    "default": {
+      "idle": {
+        "duration": 0,
+        "frames": []
+      },
+      "skill3": {
+        "duration": 0,
+        "frames": [
+          {
+            "func": "effect",
+            "param": {
+              "source": "crozet_m_skill_03",
+              "location": 5,
+              "scale": 1.0
+            }
+          }
+        ]
+      },
+      "skill2": {
+        "duration": 0,
+        "frames": [
+          {
+            "time": 900,
+            "func": "effect",
+            "param": {
+              "source": "tanker_buff_01",
+              "location": 5,
+              "locationBone": "eff_pos",
+              "x": 30,
+              "y": 20,
+              "scale": 1.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

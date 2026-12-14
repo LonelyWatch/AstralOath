@@ -1,0 +1,181 @@
+
+ellena_sk02_eff_target_back.sct
+size: 475,963
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_sphear
+  rotate: false
+  xy: 161, 482
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+cross_02
+  rotate: false
+  xy: 373, 845
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+dust_soft_1
+  rotate: true
+  xy: 161, 201
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+ellena_light_line_15_01
+  rotate: false
+  xy: 157, 677
+  size: 96, 47
+  orig: 96, 47
+  offset: 0, 0
+  index: -1
+ellena_light_line_15_02
+  rotate: false
+  xy: 373, 915
+  size: 74, 46
+  orig: 74, 46
+  offset: 0, 0
+  index: -1
+ellena_light_line_15_03
+  rotate: true
+  xy: 253, 616
+  size: 51, 37
+  orig: 51, 37
+  offset: 0, 0
+  index: -1
+ellena_light_line_15_04
+  rotate: true
+  xy: 443, 845
+  size: 60, 30
+  orig: 60, 30
+  offset: 0, 0
+  index: -1
+ellena_light_line_15_05
+  rotate: true
+  xy: 449, 2
+  size: 60, 24
+  orig: 60, 24
+  offset: 0, 0
+  index: -1
+ellena_light_line_16_01
+  rotate: true
+  xy: 394, 2
+  size: 180, 20
+  orig: 180, 20
+  offset: 0, 0
+  index: -1
+ellena_light_line_16_02
+  rotate: true
+  xy: 448, 404
+  size: 142, 18
+  orig: 142, 18
+  offset: 0, 0
+  index: -1
+ellena_light_line_16_03
+  rotate: false
+  xy: 202, 930
+  size: 112, 18
+  orig: 112, 18
+  offset: 0, 0
+  index: -1
+ellena_light_line_16_04
+  rotate: true
+  xy: 449, 64
+  size: 84, 16
+  orig: 84, 16
+  offset: 0, 0
+  index: -1
+ellena_light_line_16_05
+  rotate: true
+  xy: 459, 759
+  size: 58, 14
+  orig: 58, 14
+  offset: 0, 0
+  index: -1
+ellena_sk02_ring_01
+  rotate: true
+  xy: 84, 2
+  size: 510, 75
+  orig: 510, 75
+  offset: 0, 0
+  index: -1
+ellena_sk02_ring_02
+  rotate: true
+  xy: 2, 2
+  size: 515, 80
+  orig: 515, 80
+  offset: 0, 0
+  index: -1
+flamedust_1
+  rotate: false
+  xy: 307, 404
+  size: 139, 182
+  orig: 139, 182
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: false
+  xy: 307, 201
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 295, 588
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 373, 759
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+ice_pt2
+  rotate: false
+  xy: 2, 519
+  size: 153, 218
+  orig: 153, 218
+  offset: 0, 0
+  index: -1
+light_star2
+  rotate: false
+  xy: 161, 2
+  size: 231, 197
+  orig: 231, 197
+  offset: 0, 0
+  index: -1
+shockwave03_04
+  rotate: false
+  xy: 202, 759
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+water_spread_3
+  rotate: false
+  xy: 157, 616
+  size: 94, 59
+  orig: 94, 59
+  offset: 0, 0
+  index: -1
+zzz_soo/soo_fire_s2
+  rotate: true
+  xy: 416, 2
+  size: 134, 31
+  orig: 134, 31
+  offset: 0, 0
+  index: -1
+zzz_soo/star_glow
+  rotate: false
+  xy: 2, 739
+  size: 198, 215
+  orig: 198, 215
+  offset: 0, 0
+  index: -1

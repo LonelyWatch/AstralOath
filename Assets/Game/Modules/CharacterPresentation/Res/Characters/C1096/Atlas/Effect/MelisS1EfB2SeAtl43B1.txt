@@ -1,0 +1,118 @@
+
+melisa_sk1eff_b2_self.sct
+size: 474,729
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 209, 191
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+melisa_b_idle_1_1
+  rotate: true
+  xy: 203, 380
+  size: 220, 134
+  orig: 220, 134
+  offset: 0, 0
+  index: -1
+melisa_b_idle_1_2
+  rotate: false
+  xy: 2, 188
+  size: 205, 190
+  orig: 205, 190
+  offset: 0, 0
+  index: -1
+melisa_b_idle_1_3
+  rotate: false
+  xy: 2, 2
+  size: 212, 184
+  orig: 212, 184
+  offset: 0, 0
+  index: -1
+melisa_b_idle_1_4
+  rotate: false
+  xy: 2, 380
+  size: 199, 187
+  orig: 199, 187
+  offset: 0, 0
+  index: -1
+melisa_b_idle_1_5
+  rotate: false
+  xy: 216, 2
+  size: 196, 187
+  orig: 196, 187
+  offset: 0, 0
+  index: -1
+melisa_b_idle_ready_1_5
+  rotate: false
+  xy: 296, 698
+  size: 44, 28
+  orig: 44, 28
+  offset: 0, 0
+  index: -1
+melisa_idle_p_2
+  rotate: false
+  xy: 420, 189
+  size: 31, 29
+  orig: 31, 29
+  offset: 0, 0
+  index: -1
+melisa_sk1_1_1
+  rotate: true
+  xy: 339, 370
+  size: 134, 108
+  orig: 134, 108
+  offset: 0, 0
+  index: -1
+melisa_sk1_1_2
+  rotate: true
+  xy: 186, 602
+  size: 94, 164
+  orig: 94, 164
+  offset: 0, 0
+  index: -1
+melisa_sk1_1_3
+  rotate: false
+  xy: 339, 506
+  size: 125, 86
+  orig: 125, 86
+  offset: 0, 0
+  index: -1
+melisa_sk1_b_1
+  rotate: true
+  xy: 186, 698
+  size: 28, 108
+  orig: 28, 108
+  offset: 0, 0
+  index: -1
+melisa_sk1_b_2
+  rotate: false
+  xy: 380, 191
+  size: 38, 177
+  orig: 38, 177
+  offset: 0, 0
+  index: -1
+melisa_sk1_b_3
+  rotate: false
+  xy: 414, 2
+  size: 55, 185
+  orig: 55, 185
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 569
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 352, 594
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

@@ -77,7 +77,7 @@
 ,c2007,character.wildred_m.name,76,default,normal
 ,c2008,character.arming_m.name,77,default,normal
 ,c2011,character.karin_m.name,78,default,normal
-,c2012,character.corvus_m.name,79,default,normal
+,c2012,character.corvus_m.name,79,default,default
 ,c2013,character.kartua_m.name,80,default,normal
 ,c2017,character.achates_m.name,81,default,normal
 ,c2018,character.aither_m.name,82,default,normal
@@ -90,7 +90,7 @@
 ,c2047,character.ken_m.name,89,default,normal
 ,c2050,character.tenebria_m.name,90,default,normal
 ,c3001,character.onehanded_fire.name,91,fire,normal
-,c3002,character.onehanded_ice.name,92,ice,normal
+,c3002,character.onehanded_ice.name,92,ice,default
 ,c3003,character.onehanded_wind.name,93,wind,normal
 ,c3004,character.onehanded_light.name,94,light,normal
 ,c3005,character.onehanded_dark.name,95,dark,normal
@@ -159,3 +159,13 @@
 ,c2053,character.basar_m.name,158,default,normal
 ,c3091,character.haatan.name,159,default,normal
 ,c3092,character.lena.name,160,default,normal
+,c3093,character.ains.name,161,default,normal
+,c3094,character.eaton.name,162,default,normal
+,c3095,character.batters.name,163,default,normal
+,c2036,character.crozet_m.name,164,default,normal
+,c1096,character.melissa.name,165,default,normal
+,c2046,character.lidica_m.name,166,default,normal
+,c1091,character.elena.name,167,default,normal
+,c4065,character.archer_dark_c.name,168,default,normal
+,c2043,character.roman_m.name,169,default,normal
+,c1100,character.alensia.name,170,default,normal

@@ -1,5 +1,7 @@
 # Home
 
+英雄详情的技能关联图标复用战斗状态清单与 `UnitPresentation` 引用。同步新状态时，先刷新战斗状态，再重建英雄美术索引。角色的普通形态和转职形态使用各自的 ID 查找刻印、成长与筛选数据。
+
 `GameHome` 在页面交接的空帧使用纯黑底图和清屏色。页面内容、主页主题与角色图保持各自的颜色。
 
 `SingleSlotEquipmentBinder.ShowPreview` 在已加载的 `HeroInventory → gearBrowser → singleSlot` 独立副本里显示未穿戴装备。与已穿戴详情共用 `Details.PaintPopup`，按实际品质、部位、主副属性、评分与套装渲染，仅隐藏操作按钮和点击关闭提示。副本生成装备在背包与结算均按套装和部位命名，训练装备及锻造装备沿用各自的名称。

@@ -1,0 +1,55 @@
+
+ellena_sk02_eff_self_back.sct
+size: 990,255
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+burst_sphear_g
+  rotate: false
+  xy: 344, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+ellena_sk02_ring_01
+  rotate: false
+  xy: 478, 2
+  size: 510, 75
+  orig: 510, 75
+  offset: 0, 0
+  index: -1
+ellena_sk02_ring_02
+  rotate: false
+  xy: 2, 173
+  size: 515, 80
+  orig: 515, 80
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 478, 79
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+scan_glow2
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+soo_glow
+  rotate: false
+  xy: 564, 79
+  size: 121, 121
+  orig: 121, 121
+  offset: 0, 0
+  index: -1

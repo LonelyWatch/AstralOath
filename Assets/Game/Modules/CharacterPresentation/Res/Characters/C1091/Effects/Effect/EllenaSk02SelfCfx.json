@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ellena_sk02_pati01",
+      "x": "100",
+      "y": "25",
+      "z": "20",
+      "delay": "566",
+      "format": "particle"
+    },
+    {
+      "source": "ellena_sk02_eff_self",
+      "z": "10",
+      "format": "spine"
+    },
+    {
+      "source": "ellena_sk02_eff_self_back",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+
+alencia_b_idle_ready_b2.sct
+size: 792,254
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 83
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+rhombus_1
+  rotate: true
+  xy: 634, 2
+  size: 66, 117
+  orig: 66, 117
+  offset: 0, 0
+  index: -1
+wave_ground_1_1
+  rotate: false
+  xy: 2, 2
+  size: 314, 79
+  orig: 314, 79
+  offset: 0, 0
+  index: -1
+wave_ground_1_2
+  rotate: false
+  xy: 318, 2
+  size: 314, 79
+  orig: 314, 79
+  offset: 0, 0
+  index: -1
+wave_ground_1_3
+  rotate: false
+  xy: 173, 83
+  size: 314, 79
+  orig: 314, 79
+  offset: 0, 0
+  index: -1
+wave_ground_2_1
+  rotate: false
+  xy: 483, 164
+  size: 307, 79
+  orig: 307, 79
+  offset: 0, 0
+  index: -1
+wave_ground_2_2
+  rotate: false
+  xy: 173, 164
+  size: 308, 79
+  orig: 308, 79
+  offset: 0, 0
+  index: -1
+wave_ground_2_3
+  rotate: false
+  xy: 489, 83
+  size: 54, 63
+  orig: 54, 63
+  offset: 0, 0
+  index: -1

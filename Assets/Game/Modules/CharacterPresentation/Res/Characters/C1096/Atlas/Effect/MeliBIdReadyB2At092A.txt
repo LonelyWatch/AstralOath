@@ -1,0 +1,34 @@
+
+melisa_b_idle_readyeff_b2.sct
+size: 407,341
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+melisa_b_idle_1_1
+  rotate: true
+  xy: 271, 119
+  size: 220, 134
+  orig: 220, 134
+  offset: 0, 0
+  index: -1
+melisa_b_idle_ready_2_8_2
+  rotate: false
+  xy: 173, 2
+  size: 228, 115
+  orig: 228, 115
+  offset: 0, 0
+  index: -1
+melisa_b_idle_ready_2_9_1
+  rotate: false
+  xy: 2, 173
+  size: 267, 134
+  orig: 267, 134
+  offset: 0, 0
+  index: -1

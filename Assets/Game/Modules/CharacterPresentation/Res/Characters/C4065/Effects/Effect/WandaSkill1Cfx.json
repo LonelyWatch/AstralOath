@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "wanda_skill_1_self",
+      "z": "30",
+      "delay": "900",
+      "format": "spine"
+    }
+  ]
+}

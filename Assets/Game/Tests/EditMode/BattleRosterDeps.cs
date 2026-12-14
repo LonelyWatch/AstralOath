@@ -20,6 +20,14 @@ namespace AstralOath.Client.Tests
         private const string Catalog = "Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json";
         private static JObject Read(string path) => JObject.Parse(File.ReadAllText(path));
 
+        private static string FeedbackSource(JToken row)
+        {
+            const string root = "SevenEpicRaw/";
+            var key = (string)row["source"];
+            Assert.That(key, Does.StartWith(root));
+            return string.Join("/", key.Substring(root.Length).Split('/').Select(Uri.UnescapeDataString));
+        }
+
         [Test]
         public void BattleSceneDoesNotDependOnEveryCharactersCutinFrames()
         {
@@ -59,7 +67,7 @@ namespace AstralOath.Client.Tests
             var paths = Read(Manifest)["entries"].ToDictionary(row => (string)row["address"], row => (string)row["path"], StringComparer.Ordinal);
             var characters = Read(Lab)["characters"].ToDictionary(row => (string)row["id"], StringComparer.Ordinal);
             var common = Read("Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/Source.json")["files"]
-                .Select(row => ((string)row["source"]).Substring("原始资源/".Length)).ToHashSet(StringComparer.Ordinal);
+                .Select(row => FeedbackSource(row)).ToHashSet(StringComparer.Ordinal);
             foreach (var row in index["heroes"])
             {
                 string id = (string)row["id"], packPath = (string)row["path"];
@@ -115,7 +123,7 @@ namespace AstralOath.Client.Tests
             const string root = "Assets/Game/Modules/BattleScene/Res/Effects/ActionFeedback/";
             foreach (var row in Read(root + "Source.json")["files"])
             {
-                string source = ((string)row["source"]).Substring("原始资源/".Length);
+                string source = FeedbackSource(row);
                 if (source.EndsWith(".atlas", StringComparison.Ordinal)) continue;
                 Assert.That(shared, Does.Contain("source: " + source), source);
                 var paths = new List<string> { root + (string)row["asset"] };

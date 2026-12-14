@@ -1,0 +1,13 @@
+
+roman_m_skill_03_bg.sct
+size: 341,164
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+roman_m_skill_03_bg
+  rotate: false
+  xy: 2, 2
+  size: 337, 160
+  orig: 337, 160
+  offset: 0, 0
+  index: -1

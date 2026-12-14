@@ -1,0 +1,48 @@
+
+melisa_coffin.sct
+size: 665,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+coffin1
+  rotate: false
+  xy: 2, 2
+  size: 161, 350
+  orig: 161, 350
+  offset: 0, 0
+  index: -1
+coffin3
+  rotate: true
+  xy: 2, 354
+  size: 154, 340
+  orig: 154, 340
+  offset: 0, 0
+  index: -1
+coffin4
+  rotate: true
+  xy: 344, 337
+  size: 173, 267
+  orig: 173, 267
+  offset: 0, 0
+  index: -1
+coffin_eff1
+  rotate: false
+  xy: 313, 2
+  size: 174, 333
+  orig: 174, 333
+  offset: 0, 0
+  index: -1
+coffin_eff2
+  rotate: false
+  xy: 165, 2
+  size: 146, 350
+  orig: 146, 350
+  offset: 0, 0
+  index: -1
+coffin_eff3
+  rotate: false
+  xy: 489, 2
+  size: 174, 333
+  orig: 174, 333
+  offset: 0, 0
+  index: -1

@@ -19,6 +19,7 @@ COMMON={
     'counter':'effect_counter','nocounterattack':'effect_no_counter','revive':'effect_revive',
     'reviveblock':'effect_no_revive','ab_up':'effect_raise','ab_down':'effect_reduce',
     'add_turn':'effect_extra_turn','cool_down':'effect_reduce_cd','cool_up':'effect_extend_cd',
+    'con_up':'effect_hit','cri_confirmed':'effect_critical','dmg_reduce':'effect_guard','guard':'effect_share',
     'dmg_limit':'status_DamageLimit','defpen_reduce':'status_PenetrationResistanceUp'}
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -29,6 +30,31 @@ def source_id(path,root):
     relative=path.relative_to(root).as_posix()
     return SOURCE_ORIGINS.logical(SOURCE_ORIGINS.origins[SOURCE_ID]+'/'+relative)
 
+def status_keys(world):
+    # Imported PascalCase filenames are not the source identities used in skill_effectexplain.
+    sources={f['asset']:Path(f['source']).stem for f in world['files'] if 'asset' in f}
+    keys={sources[row['asset']]:row['kind'] for row in world['statuses']}
+    # The revival and penetration slots reuse art belonging to different conditions.
+    for shared in ('stic_bless','stic_att_inc'):
+        keys.pop(shared,None)
+    keys['stic_endure']='SkillNullifier'
+    return keys
+
+def refresh_keys(data,world):
+    keys=status_keys(world)
+    sprites={Path(entry['target']).stem:Path(entry['source']).stem for entry in data['textures']}
+    require(len(data['choices'])==82 and len(sprites)==55,'Unexpected original filter shape')
+    for row in data['choices']:
+        if row['group']=='general':
+            effect=row['sourceTextId'].removeprefix('filter_').removesuffix('_de')
+            target=COMMON.get(effect)
+        else:
+            stem=sprites[row['icon']]
+            target='status_'+keys[stem] if stem in keys else None
+        row['key']=target or 'native_'+row['id']
+    require(len({row['key'] for row in data['choices']})==82,'Filter key collision')
+    return data
+
 def prepare(source,locale):
     spec=importlib.util.spec_from_file_location('filter_source',ROOT/'Tools/Help/ImportHelp.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
@@ -37,9 +63,7 @@ def prepare(source,locale):
     descriptions={r['id']:r for r in module.read_table(source/'db/skill_effectexplain.db',key)}
     text=json.loads(locale.read_text(encoding='utf-8-sig'))
     world=json.loads((ROOT/'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/Source.json').read_text(encoding='utf-8'))
-    icons={r['asset'].removesuffix('.png'):r['kind'] for r in world['statuses']}
-    # Existing Config/BattleText import establishes this exact source-text alias.
-    icons['stic_endure']='SkillNullifier'
+    icons=status_keys(world)
     choices=[];textures=[]
     for kind,group in [('buff','enhance'),('debuff','weaken'),('common','general')]:
         expected=28 if kind=='buff' else 27
@@ -111,7 +135,16 @@ def main():
     parser.add_argument('--source-root',type=Path,default=None)
     parser.add_argument('--locale',type=Path,default=ROOT/'.artifacts/roster-data/text.zhs.json')
     parser.add_argument('--check',action='store_true')
+    parser.add_argument('--refresh-keys',action='store_true',help='Rebind existing source slots without importing artwork')
     args=parser.parse_args()
+    if args.refresh_keys:
+        config=ROOT/'Assets/Game/Modules/Arena/Configs/FilterChoices.json'
+        world=ROOT/'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/Source.json'
+        data=refresh_keys(json.loads(config.read_text(encoding='utf-8')),json.loads(world.read_text(encoding='utf-8')))
+        if not args.check:
+            config.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+        require(data==json.loads(config.read_text(encoding='utf-8')),'Source filter bindings are stale')
+        return
     if args.source_root is None:args.source_root=SOURCE_ORIGINS.resolve(SOURCE_ID)
     data=prepare(args.source_root,args.locale)
     import_combat(args.source_root,args.check)

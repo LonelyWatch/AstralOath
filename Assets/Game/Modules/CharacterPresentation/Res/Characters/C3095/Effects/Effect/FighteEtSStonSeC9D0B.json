@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sk02_eff_self",
+      "x": "450",
+      "y": "5",
+      "z": "5",
+      "delay": "0",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_sk_stone_self_pati",
+      "x": "450",
+      "y": "255",
+      "z": "6",
+      "delay": "1300",
+      "format": "particle"
+    }
+  ]
+}

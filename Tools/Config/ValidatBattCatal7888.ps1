@@ -138,12 +138,13 @@ function Confirm-BattleSkillVisibility {
 
         $hiddenShape = ($skill.slot -eq 4 -and $skill.target -ceq 'one_enemy' -and $skill.cooldownTurns -eq 0) -or
 
-            ($HeroId -ceq 'c2048' -and $skill.slot -eq 4 -and $skill.target -ceq 'all_enemies' -and $skill.cooldownTurns -eq 0) -or
+            ($HeroId -cin @('c2048','c3095','c2043') -and $skill.slot -eq 4 -and $skill.target -ceq 'all_enemies' -and $skill.cooldownTurns -eq 0) -or
 
             ($HeroId -ceq 'c1092' -and $skill.slot -in @(5,6) -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 2) -or
             ($skill.id -ceq 'c4001.s6' -and $skill.target -ceq 'one_enemy' -and $skill.cooldownTurns -eq 0) -or
             ($skill.id -cin @('c5071.s6', 'c2053.s7') -and $skill.target -ceq 'all_enemies' -and $skill.cooldownTurns -eq 0) -or
             ($skill.id -ceq 'c4051.s6' -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 1) -or
+            ($skill.id -ceq 'c1091.s4' -and $skill.target -ceq 'all_allies' -and $skill.cooldownTurns -eq 1) -or
             ($skill.id -ceq 'c2053.s5' -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 2)
 
         if ($skill.hidden -and (-not $hiddenShape -or $skill.soulBurnCost -ne 0 -or
@@ -162,7 +163,7 @@ function Confirm-BattleSkillVisibility {
 
 # Reviewed effect forms with special operands or timing in the r4262 source.
 # Fields are phase, operation, recipient, status, turns, value, chance, condition, bonus status and bonus chance.
-$script:BattleRelease9Forms = @{
+$script:BattleSourceForms = @{
     'c1095.s3.2' = 'impact|hit_chance_bonus|self|none|0|2000|10000|none|none|0'
     'c4001.s1.4' = 'after_attack|readiness_if_dispelled|self|none|0|2500|10000|none|none|0'
     'c4001.s1.5' = 'impact|skill_damage_enhancement_bp|self|none|0|1200|10000|none|none|0'
@@ -206,19 +207,87 @@ $script:BattleRelease9Forms = @{
     'c3091.s2.2' = 'after_attack|trigger_on_kill_random|self|none|0|4|10000|none|none|0'
     'c3091.s4.2' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
     'c3092.s3.5' = 'after_attack|reset_cooldown|self|none|0|3|10000|awakened_kill|none|0'
+    # Conditional triggers, original operands and special target selectors (r4262).
+    'c3093.s1.2' = 'impact|weighted_variant|self|none|1|7000|5000|none|none|0'
+    'c3093.s1.3' = 'impact|weighted_critical_variant|self|none|2|10000|5000|none|none|0'
+    'c3093.s3.2' = 'after_hit|apply_status|targets|Stun|1|0|8500|caster_skill_unawakened|none|0'
+    'c3093.s3.3' = 'after_hit|apply_status|targets|Stun|2|0|8500|caster_skill_awakened|none|0'
+    'c3094.s2.1' = 'battle_start|opening_max_health|self|none|0|1000|10000|none|none|0'
+    'c3094.s2.2' = 'passive|passive_damage_share|self|none|0|3000|10000|none|none|0'
+    'c3094.s3.1' = 'impact|cleanse_all|self|none|0|0|10000|none|none|0'
+    'c3094.s3.2' = 'impact|caster_health_barrier|self|none|2|2500|10000|none|none|0'
+    'c3094.s3.3' = 'impact|apply_status|self|Immunity|2|0|10000|caster_skill_awakened|none|0'
+    'c3095.s1.2' = 'after_attack|trigger_skill|self|none|0|4|10000|selected_attack_down_or_burn|none|0'
+    'c3095.s2.1' = 'turn_start|apply_status|highest_readiness_enemy|AttackDown|2|5000|8500|none|none|0'
+    'c3095.s3.2' = 'after_hit|apply_status|targets|DefenseDown|1|7000|10000|recipient_attack_down_unawakened|none|0'
+    'c3095.s3.3' = 'after_hit|apply_status|targets|DefenseDown|2|7000|10000|recipient_attack_down_awakened|none|0'
+    'c3095.s4.2' = 'impact|inherit_skill_ranks|self|none|0|1|10000|none|none|0'
+    'c2036.s1.2' = 'after_hit|apply_status|targets|Stun|1|0|2000|caster_own_turn_no_burn|none|0'
+    'c2036.s1.3' = 'after_hit|apply_status|targets|Stun|1|0|4000|caster_off_turn|none|0'
+    'c2036.s1.4' = 'after_hit|apply_status|targets|Stun|1|0|8000|soul_burn|none|0'
+    'c2036.s2.1' = 'passive|passive_damage_share|self|none|0|2000|10000|recipient_back_row|none|0'
+    'c2036.s2.2' = 'on_back_row_attacked|readiness_fixed|self|none|0|1500|10000|none|none|0'
+    'c2036.s2.3' = 'on_back_row_attacked|counterattack|self|none|0|1|3500|none|none|0'
+    'c2036.s3.1' = 'impact|cleanse_all|caster_and_targets|none|0|0|10000|none|none|0'
+    'c2036.s3.3' = 'impact|apply_status|targets|CriticalResistanceUp|3|5000|10000|awakened_target_offense|none|0'
+    'c2036.s3.4' = 'impact|caster_health_barrier|targets|none|3|2000|10000|awakened_target_support|none|0'
+    'c1096.s2.4' = 'after_attack|reset_cooldown|self|none|0|2|10000|defeated_target|none|0'
+    'c1096.s3.1' = 'before_attack|dispel_all|targets|none|0|0|10000|none|none|0'
+    'c1096.s3.3' = 'impact|no_elemental_weakness|self|none|0|1|10000|none|none|0'
+    'c1096.s3.4' = 'after_attack|apply_status|targets|Curse|2|6000|10000|recipient_not_elite_or_boss|none|0'
+    'c1096.s3.5' = 'after_attack|grant_extra_turn|self|none|0|0|10000|caster_skill_awakened|none|0'
+    'c2046.s2.2' = 'impact|suppress_counter|self|none|0|1|10000|none|none|0'
+    'c2046.s2.3' = 'after_hit|dispel_all|targets|none|0|2|8500|none|none|0'
+    'c2046.s2.4' = 'after_hit|apply_status|targets|Laceration|2|1500|8500|none|none|0'
+    'c2046.s2.5' = 'after_attack|grant_extra_turn|self|none|0|0|10000|caster_skill_awakened|none|0'
+    'c2046.s3.2' = 'after_hit|max_cooldowns|targets|none|0|0|10000|none|none|0'
+    'c2046.s3.3' = 'after_attack|readiness_fixed|allies|none|0|2500|10000|none|none|0'
+    'c1091.s1.2' = 'after_attack|cleanse|two_debuffed_allies|none|0|1|10000|no_soul_burn|none|0'
+    'c1091.s1.3' = 'after_attack|cleanse_all|allies|none|0|0|10000|soul_burn|none|0'
+    'c1091.s2.1' = 'damage_guard|damage_reduction|allies|none|0|2500|10000|all_target_attack|none|0'
+    'c1091.s2.2' = 'after_team_aoe|trigger_skill|self|none|2|4|10000|none|none|0'
+    'c1091.s3.2' = 'after_attack|cleanse|allies|none|0|1|10000|none|none|0'
+    'c1091.s3.4' = 'after_attack|apply_status|allies|EffectResistanceUp|2|5000|10000|caster_skill_awakened|none|0'
+    'c1091.s4.1' = 'impact|cleanse|allies|none|0|1|10000|none|none|0'
+    'c1091.s4.3' = 'impact|readiness_fixed|self|none|0|3000|10000|none|none|0'
+    'c4065.s1.2' = 'impact|targeted_damage_multiplier|self|none|0|3500|10000|none|none|0'
+    'c4065.s1.3' = 'impact|hit_chance_bonus|self|none|0|7000|10000|none|none|0'
+    'c4065.s1.5' = 'after_attack|readiness_fixed|self|none|0|1500|10000|none|none|0'
+    'c4065.s1.6' = 'after_attack|reduce_third_on_mark|self|Targeted|0|1|2500|none|none|0'
+    'c4065.s2.1' = 'turn_start|random_enemy_status|self|Targeted|2|1500|8000|none|none|0'
+    'c4065.s2.2' = 'battle_start|apply_status|self|Stealth|1|0|10000|none|none|0'
+    'c4065.s3.2' = 'impact|hit_chance_bonus|self|none|0|7000|10000|none|none|0'
+    'c4065.s3.4' = 'after_hit|apply_status|targets|Stun|1|0|8000|caster_skill_unawakened|none|0'
+    'c4065.s3.5' = 'after_hit|apply_status|targets|Stun|2|0|8000|caster_skill_awakened|none|0'
+    'c2043.s1.2' = 'after_attack|trigger_skill|self|none|0|4|3500|none|Silence|3500'
+    'c2043.s2.1' = 'passive|status_immunity|self|Silence|0|0|10000|none|none|0'
+    'c2043.s2.2' = 'passive|readiness_reduction_resistance|self|none|0|8000|10000|none|none|0'
+    'c2043.s3.2' = 'after_hit|dispel_all|targets|none|0|2|10000|caster_skill_awakened|none|0'
+    'c2043.s4.2' = 'after_hit|reduce_readiness_random|targets|none|50|1500|10000|none|none|0'
+    'c1100.s1.4' = 'after_hit|injury|targets|none|0|1000|10000|pvp_minds_eye|none|0'
+    'c1100.s1.5' = 'after_attack|trigger_skill|self|none|0|4|10000|caster_minds_eye|none|0'
+    'c1100.s2.1' = 'passive|passive_critical_chance_fixed|self|none|0|2000|10000|none|none|0'
+    'c1100.s2.2' = 'turn_start|apply_status|self|MindsEye|1|0|7500|none|none|0'
+    'c1100.s3.2' = 'after_hit|dispel_all|targets|none|0|0|10000|none|none|0'
+    'c1100.s3.3' = 'after_hit|injury|targets|none|0|1000|10000|pvp_minds_eye|none|0'
+    'c1100.s3.4' = 'after_attack|apply_status|allies|DefenseUp|2|6000|10000|caster_skill_awakened|none|0'
+    'c1100.s3.5' = 'after_attack|readiness_fixed|self|none|0|5000|10000|none|none|0'
+    'c1100.s4.2' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
+    'c1100.s4.3' = 'after_hit|injury|targets|none|0|1000|10000|pvp_minds_eye|none|0'
+    'c1100.s4.4' = 'after_attack|readiness_fixed|self|none|0|1500|10000|none|none|0'
 }
-function Confirm-BattleBatch09Effect {
+function Confirm-BattleSourceEffect {
     param($Skill, $Effect, [int]$Order)
 
     $key = "$($Skill.id).$Order"
-    if (-not $script:BattleRelease9Forms.ContainsKey($key)) { return $false }
+    if (-not $script:BattleSourceForms.ContainsKey($key)) { return $false }
     foreach ($field in @('order','turns','value','chanceBp','chanceBonusBp')) {
         if ($Effect.$field -isnot [int] -and $Effect.$field -isnot [long]) { throw "Invalid integer $field on $key." }
     }
     $signature = @($Effect.phase, $Effect.operation, $Effect.recipient, $Effect.status, $Effect.turns,
         $Effect.value, $Effect.chanceBp, $Effect.condition, $Effect.chanceBonusStatus, $Effect.chanceBonusBp) -join '|'
     if ($Effect.id -cne $key -or $Effect.skillId -cne $Skill.id -or $Effect.order -ne $Order -or
-        $signature -cne $script:BattleRelease9Forms[$key]) { throw "Invalid release 9 source operands for $key." }
+        $signature -cne $script:BattleSourceForms[$key]) { throw "Invalid fixed source operands for $key." }
     return $true
 }
 
@@ -1079,11 +1148,11 @@ $script:BattleBeneficialStatuses = @('AttackUp','DefenseUp','Immunity','Barrier'
 
         'GreaterSpeedUp','CriticalDamageUp','EffectivenessUp','Invincible','CriticalChanceUp','ContinuousHealing',
 
-        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff')
+        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff','MindsEye','EffectResistanceUp')
 
 $script:BattleHarmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown','Unhealable','Silence','Provoke','Poison','Burn','Bleed',
 
-        'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture')
+        'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture','Curse','Laceration')
 
 function New-BattleCatalogData {
 
@@ -1354,8 +1423,8 @@ function New-BattleCatalogData {
     foreach ($skill in $skills) {
 
         $program = @($effects | Where-Object skillId -CEQ $skill.id | Sort-Object order)
-        foreach ($form in $script:BattleRelease9Forms.Keys.Where({ $_.StartsWith($skill.id + '.', [StringComparison]::Ordinal) })) {
-            if ($form -cnotin $program.id) { throw "Missing release 9 source operand $form." }
+        foreach ($form in $script:BattleSourceForms.Keys.Where({ $_.StartsWith($skill.id + '.', [StringComparison]::Ordinal) })) {
+            if ($form -cnotin $program.id) { throw "Missing fixed source operand $form." }
         }
 
         Confirm-BattleBatch06Program -Skill $skill -Program $program
@@ -1513,7 +1582,7 @@ function New-BattleCatalogData {
 
             $order = $index + 1
 
-            if (Confirm-BattleBatch09Effect -Skill $skill -Effect $effect -Order $order) { continue }
+            if (Confirm-BattleSourceEffect -Skill $skill -Effect $effect -Order $order) { continue }
             if (Confirm-BattleBatch08Effect -Skill $skill -Effect $effect) {
 
                 if ($effect.order -ne $order -or $effect.id -cne "$($skill.id).$order") { throw "Invalid B08 source effect order: $($effect.id)." }
@@ -1974,6 +2043,15 @@ function New-BattleCatalogData {
 
         }
 
+        $criticalBranch = $skill.id -ceq 'c3093.s1'
+        if (($skill.alternatePresentationStatus -ceq 'RandomCriticalRoll') -ne $criticalBranch -or
+            ($criticalBranch -and ($skill.alternatePresentationId -cne 'c_ains_skill_02' -or
+                $skill.alternateNameKey -cne "battle.skill.$($skill.id).alternate.name" -or
+                $skill.alternateDescriptionKey -cne "battle.skill.$($skill.id).alternate.description" -or
+                $skill.alternateIconAsset -cne $skill.iconAsset -or $skill.attackRateBp -ne 7000 -or $program.Count -ne 3))) {
+            throw "Invalid alternate critical attack for $($skill.id)."
+        }
+
         $weighted = @($program | Where-Object operation -CEQ 'weighted_attack' | Sort-Object turns)
 
         if (($skill.alternatePresentationStatus -ceq 'RandomMiddleRoll') -ne ($weighted.Count -gt 0) -or
@@ -2213,7 +2291,7 @@ function Confirm-BattleImportedArt {
 
             if ($skill.alternatePresentationStatus -or $skill.alternatePresentationId) {
 
-                if ($skill.alternatePresentationStatus -cnotin ($beneficialStatuses + $harmfulStatuses + @('RandomMiddleRoll')) -or $skill.target -ceq 'passive' -or
+                if ($skill.alternatePresentationStatus -cnotin ($beneficialStatuses + $harmfulStatuses + @('RandomMiddleRoll','RandomCriticalRoll')) -or $skill.target -ceq 'passive' -or
 
                     $skill.alternatePresentationId -ceq $skill.presentationId -or
 
@@ -2227,7 +2305,7 @@ function Confirm-BattleImportedArt {
 
             if ($skill.alternateNameKey -or $skill.alternateDescriptionKey -or $skill.alternateIconAsset) {
 
-                if ($skill.alternatePresentationStatus -cnotin $beneficialStatuses -or
+                if ($skill.alternatePresentationStatus -cnotin ($beneficialStatuses + @('RandomCriticalRoll')) -or
 
                     $skill.alternateNameKey -cnotin $messages.key -or $skill.alternateDescriptionKey -cnotin $messages.key -or
 

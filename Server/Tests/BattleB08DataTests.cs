@@ -99,7 +99,7 @@ public sealed class BattleB08DataTests
     {
         // Loads the real Host embedded output of formal Generate, through the existing project reader.
         var data = BattleBatch02Tests.Catalog();
-        Assert.Equal(160, data.heroes.Length);
+        Assert.Equal(170, data.heroes.Length);
         foreach (string hero in Heroes) Assert.Single(data.heroes, row => row.id == hero);
         return data;
     }

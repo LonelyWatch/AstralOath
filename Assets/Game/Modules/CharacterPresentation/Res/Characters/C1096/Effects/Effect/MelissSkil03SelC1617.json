@@ -1,0 +1,26 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "melisa_sk3eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "melisa_sk3eff_b2",
+      "format": "spine",
+      "globalZ": -3.0
+    },
+    {
+      "source": "melisa_coffin",
+      "ani": "skill3",
+      "format": "spine",
+      "globalZ": -2.0
+    },
+    {
+      "source": "melisa_b_sk3eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

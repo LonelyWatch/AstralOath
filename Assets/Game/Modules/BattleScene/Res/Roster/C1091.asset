@@ -1,0 +1,481 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1091
+  m_EditorClassIdentifier:
+  heroId: c1091
+  label: "艾蕾娜"
+  skin: default
+  model:
+    source: characterlab/source/model/elena.scsp
+    document: {fileID: 4900000, guid: 3955cd9ead355b54e82e0b925679193f, type: 3}
+    atlas: {fileID: 4900000, guid: d2ad66180de667049bafed620bb02ce7, type: 3}
+    pageNames:
+    - elena.sct
+    pages:
+    - {fileID: 2800000, guid: 8dfe222d684103f4ba66e27ce9a78fc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 4e2fe392ce64ac14fa877a936bf13aba, type: 3}
+  - {fileID: 4900000, guid: f296d2c0341c7b24aae616ed2fd64246, type: 3}
+  - {fileID: 4900000, guid: 0258162a4b51f114096845133c56a0dc, type: 3}
+  skillAssets:
+  - source: camera/ellena_sk01_cm.scsp
+    document: {fileID: 4900000, guid: 5bc78bfc510a2d24590816550cd2f84d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1091_3.webp
+    document: {fileID: 4900000, guid: 907bd349b8d2bf342b896e6a9920a5e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 1963e9954a138ca41b9ffcab4072589c, type: 3}
+    - {fileID: 2800000, guid: b75cbe709c59375478cb748ecbcf7f93, type: 3}
+    - {fileID: 2800000, guid: b4bc8756b5894de44809ccb63c67d556, type: 3}
+    - {fileID: 2800000, guid: b0cbdd16a4978f24e89bf8e039e807de, type: 3}
+    - {fileID: 2800000, guid: bfea775ab22a50c4a8bca2a018840bf4, type: 3}
+    - {fileID: 2800000, guid: 5d234634caa7ef842a61acf8908eff1f, type: 3}
+    - {fileID: 2800000, guid: 599e1fcba19103d49ab16e79f18f316e, type: 3}
+    - {fileID: 2800000, guid: a615552d5ad77e04faa994792cd2ace1, type: 3}
+    - {fileID: 2800000, guid: 7520ce855c9752e42a5932e93debc4c2, type: 3}
+    - {fileID: 2800000, guid: d4034ad4da3cb0342a39a658b0b41390, type: 3}
+    - {fileID: 2800000, guid: 196eda233ec2fbb4c91678a35f1e288b, type: 3}
+    - {fileID: 2800000, guid: 0f85cafacec0b6b41abaf1aed2f111e3, type: 3}
+    - {fileID: 2800000, guid: 0178b223679d3a040b129a2cf161d66b, type: 3}
+    - {fileID: 2800000, guid: 6c3f37efba97f3541a7eb138c015453f, type: 3}
+    - {fileID: 2800000, guid: 64c231ca7b1420e4bac830e3da1b9bfe, type: 3}
+    - {fileID: 2800000, guid: b8ba2cf621492fa4bbef1a1e3a9930ba, type: 3}
+    - {fileID: 2800000, guid: c6d1aa808d92e7d44a0fef93b8ff2add, type: 3}
+    - {fileID: 2800000, guid: 2a94b91791e1da34b961cd460b4a4e49, type: 3}
+    - {fileID: 2800000, guid: 74b1cf9b320168c43ac968e6ba092a27, type: 3}
+    - {fileID: 2800000, guid: 0cd7e224481e0b64794634f2a70a97b5, type: 3}
+    - {fileID: 2800000, guid: 13c997dbca3fa7340b0444d558bd22d8, type: 3}
+    - {fileID: 2800000, guid: df2d99984371c3e43813aceb486645f3, type: 3}
+    - {fileID: 2800000, guid: b3f86d8024d6cfe4a9e030ba98430b82, type: 3}
+    - {fileID: 2800000, guid: 763123ab3bd533f459bf269bca890ece, type: 3}
+    - {fileID: 2800000, guid: dfec6e16f06296b4c8148a9ebb872b44, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_b_idle.cfx
+    document: {fileID: 4900000, guid: 86a7cff939b0ee641975b0e90caca7ee, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_b_idle.scsp
+    document: {fileID: 4900000, guid: 3e972e767cacd264a838ba709c5ad68e, type: 3}
+    atlas: {fileID: 4900000, guid: 14a7920e41a4f0d45bb78de4fa227e5f, type: 3}
+    pageNames:
+    - ellena_b_idle.sct
+    pages:
+    - {fileID: 2800000, guid: b386118c4b778f54d9398bc68d58c5d9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk01_eff_target.scsp
+    document: {fileID: 4900000, guid: d5366a055ce60c64a8b2df5dd81ba411, type: 3}
+    atlas: {fileID: 4900000, guid: 0bc7b2c98dc5c514abc480d22e040172, type: 3}
+    pageNames:
+    - ellena_sk01_eff_target.sct
+    pages:
+    - {fileID: 2800000, guid: 6f6cbdfca689ccc43b3ac921a40ec50a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk01_pati.particle
+    document: {fileID: 4900000, guid: ed2ed3e98f34a6c4ba36c8cf7e48bc08, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk01_self_end.cfx
+    document: {fileID: 4900000, guid: 956174af21571f648ab8d4aafd20eb14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk01_self_end.scsp
+    document: {fileID: 4900000, guid: cabaaefb75bbf674aa0ee460e77f659c, type: 3}
+    atlas: {fileID: 4900000, guid: 40c56a2500df82943911bb87a1efed9b, type: 3}
+    pageNames:
+    - ellena_sk01_self_end.sct
+    pages:
+    - {fileID: 2800000, guid: d288cf0ffec401d4ca7e9a1d9ec29ede, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk01_target.cfx
+    document: {fileID: 4900000, guid: 09fc9c4f6368de6468e02c610e73bb21, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_eff_self.scsp
+    document: {fileID: 4900000, guid: 88f332c696c83f4449fa17bb09453967, type: 3}
+    atlas: {fileID: 4900000, guid: 0cef46cb9b5361e43ab1deabf18fba8a, type: 3}
+    pageNames:
+    - ellena_sk02_eff_self.sct
+    pages:
+    - {fileID: 2800000, guid: a44781f593cf82349879752b7d43ec38, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk02_eff_self_back.scsp
+    document: {fileID: 4900000, guid: 92b4524137dd52a409b1ac5ee6a07a59, type: 3}
+    atlas: {fileID: 4900000, guid: aed2c19223e9db94588834a5792e77d1, type: 3}
+    pageNames:
+    - ellena_sk02_eff_self_back.sct
+    pages:
+    - {fileID: 2800000, guid: 25a4ec1e0cf03cf45974b1cd634a7669, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk02_eff_target.scsp
+    document: {fileID: 4900000, guid: d62601c1fdcbe764db96d5e93bccb232, type: 3}
+    atlas: {fileID: 4900000, guid: 5f915acdec912ac49a56d039aeed83ab, type: 3}
+    pageNames:
+    - ellena_sk02_eff_target.sct
+    pages:
+    - {fileID: 2800000, guid: 98279a83db410b64b8d3d347902c9c61, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk02_eff_target_back.scsp
+    document: {fileID: 4900000, guid: 7e6cd26ac9f69b145a2d1781e21da3f8, type: 3}
+    atlas: {fileID: 4900000, guid: b357f49020c12c94782021e093eca948, type: 3}
+    pageNames:
+    - ellena_sk02_eff_target_back.sct
+    pages:
+    - {fileID: 2800000, guid: 8db14ddd41fc0024fbc57300052cbad8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk02_pati01.particle
+    document: {fileID: 4900000, guid: 72dc66cef3e9541478570ca6430db57c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_pati02.particle
+    document: {fileID: 4900000, guid: 92d8a5432ae8f3044806f42f4a10ed84, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_pati03.particle
+    document: {fileID: 4900000, guid: 6fe084179d79ffa449db46bead920f44, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_pati04.particle
+    document: {fileID: 4900000, guid: 4a4395db6e621dc4794a78f2da5b5241, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_pati05.particle
+    document: {fileID: 4900000, guid: 5ef8718fa6c4fd444a4de2ecfeb39c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_self.cfx
+    document: {fileID: 4900000, guid: e647a70052f6a1b4d9799ea4f52f5745, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk02_target.cfx
+    document: {fileID: 4900000, guid: 8dfec9624447ac84f813d6f63cddf01a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_BG01.scsp
+    document: {fileID: 4900000, guid: 39330dd1ed5b653488c9a9c284d9b429, type: 3}
+    atlas: {fileID: 4900000, guid: ab5857f9da02dc846ac73e11ddf0b8ca, type: 3}
+    pageNames:
+    - ellena_sk03_BG01.sct
+    pages:
+    - {fileID: 2800000, guid: 060de5e744846e0469c8eb8f6d834d99, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk03_BG_back02.scsp
+    document: {fileID: 4900000, guid: 82b9e069f895038479aee50f564c2f56, type: 3}
+    atlas: {fileID: 4900000, guid: 4f96130a0960879479ff6d5fd50957f0, type: 3}
+    pageNames:
+    - ellena_sk03_BG_back02.sct
+    pages:
+    - {fileID: 2800000, guid: d76652876150d40448ff8b26d1cd558f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk03_eff_01.cfx
+    document: {fileID: 4900000, guid: 5ee0110b527eb8a4c9ae6957d64e8675, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_eff_01.scsp
+    document: {fileID: 4900000, guid: ee9290c94b10a4546abcc99633f46ab2, type: 3}
+    atlas: {fileID: 4900000, guid: 894bacf3f2417ae4798ef340561e891f, type: 3}
+    pageNames:
+    - ellena_sk03_eff_01.sct
+    pages:
+    - {fileID: 2800000, guid: af21bb6fa241d6f4fa2df9c2986748c4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk03_eff_02.cfx
+    document: {fileID: 4900000, guid: 23eef23dbf2a0384cb38e15f97ff460a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_eff_02.scsp
+    document: {fileID: 4900000, guid: b5f25ae5684c70f48813e5b975044ebf, type: 3}
+    atlas: {fileID: 4900000, guid: cec7dd87f13127d44ad47dcde7d0a9e9, type: 3}
+    pageNames:
+    - ellena_sk03_eff_02.sct
+    pages:
+    - {fileID: 2800000, guid: d42d1733cf63c71498a76bc229df0b2b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk03_eff_03.cfx
+    document: {fileID: 4900000, guid: 10b680c18e93b234e8501a0b850bb2c2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_eff_03.scsp
+    document: {fileID: 4900000, guid: b97898dfbb2d14a448aa8d3f637e771d, type: 3}
+    atlas: {fileID: 4900000, guid: e9c6809eef44524498fea45aae2d6555, type: 3}
+    pageNames:
+    - ellena_sk03_eff_03.sct
+    pages:
+    - {fileID: 2800000, guid: 863427f6a60ebc54a8d6e6938e5d1f5a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk03_eff_04.cfx
+    document: {fileID: 4900000, guid: 36df9acbb11b0b347801b30a854e0d9a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_eff_04.scsp
+    document: {fileID: 4900000, guid: 98419e305917163429d207d272fecec2, type: 3}
+    atlas: {fileID: 4900000, guid: e1b863b88f993a84088aa80f273b1d0f, type: 3}
+    pageNames:
+    - ellena_sk03_eff_04.sct
+    pages:
+    - {fileID: 2800000, guid: 97296f462fbb5cf47b62f442223c8627, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ellena_sk03_eff_05.cfx
+    document: {fileID: 4900000, guid: 921b9a8e72a6acf4691af0225b9e1559, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_pati01.particle
+    document: {fileID: 4900000, guid: 8f43d7ceb5d1ea84bbb4440c2c339d7e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_pati02.particle
+    document: {fileID: 4900000, guid: 2b52dd105a124e741ad5615667da52dd, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ellena_sk03_pati03.particle
+    document: {fileID: 4900000, guid: 724713341fa876545bc086f1cd5142b1, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/elena.timeline
+    document: {fileID: 4900000, guid: 43cf49bb7c5db5546b62b7d66fe0ba9a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/cross_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1ada3e3cdd9226f46918ffaaa4b1ab98, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_02.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: e42112fe9a7aa364b80601c41eac7ec7, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/zodiac_star1.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 1f262cd185fb0c44f88a216fff54d305, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/ellena_sk03_node.scsp
+    document: {fileID: 4900000, guid: 6f8078e3f39399d46b3a6ccfa15acfef, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: ffbd1889fc8d5444813058cc83338496, type: 3}
+  - {fileID: 21300000, guid: b90789e18d655cfcad8e2b09b7b2f5f7, type: 3}
+  - {fileID: 21300000, guid: c647b5303ef85070ae40c5fec4d4499e, type: 3}
+  - {fileID: 21300000, guid: dbcfc10f6d5152c2baac5b4e56a86b15, type: 3}
+  - {fileID: 21300000, guid: c560854949e053bfaf09f10ee51feb54, type: 3}

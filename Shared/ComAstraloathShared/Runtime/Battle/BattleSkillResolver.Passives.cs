@@ -28,8 +28,35 @@ namespace AstralOath.Shared.Battle
             private IEnumerable<Program> Passives(Unit unit) =>
                 EquippedPrograms(unit).Where(program => program.Row.target == "passive");
 
+            // Resolve intrinsic health before any opening programs read it, independent of skill/slot order.
+            private void ApplyOpeningMaxHealth()
+            {
+                foreach (var unit in units)
+                {
+                    long bonusBp = 0;
+                    foreach (var passive in Passives(unit))
+                    foreach (var effect in passive.Effects)
+                    {
+                        if (effect.phase != "battle_start" || effect.operation != "opening_max_health") continue;
+                        if (effect.recipient != "self" || effect.condition != "none" || effect.chanceBp != Basis)
+                            throw new InvalidOperationException($"Invalid opening maximum health effect {effect.id}.");
+                        long rate = (long)effect.value + owner.ModifiersFor(unit, passive).PassiveStatBp;
+                        if (effect.value < 0 || rate < 0) throw new ArgumentOutOfRangeException(nameof(effect.value));
+                        bonusBp += rate;
+                    }
+                    if (bonusBp == 0) continue;
+                    int permanent = (int)Math.Min(int.MaxValue, unit.PermanentHealth * (Basis + (decimal)bonusBp) / Basis);
+                    if (permanent == unit.PermanentHealth) continue;
+                    int previous = unit.MaximumHealth;
+                    unit.PermanentHealth = permanent;
+                    unit.Health = BattleStats.RescaleCurrentHealth(unit.Health, previous, unit.MaximumHealth);
+                    Changes.Add(BattleChange.OpeningMaxHealth(unit.Id, permanent));
+                }
+            }
+
             public IReadOnlyList<BattleChange> ApplyLifecycle(string phase, string actorId, bool waveStart = false)
             {
+                if (phase == "battle_start" && !waveStart) ApplyOpeningMaxHealth();
                 ApplyArtifactLifecycle(waveStart ? "wave_start" : phase, actorId);
                 if (phase == "turn_end" && Get(actorId) is { } ending) ResolveOtherTurnEnded(ending);
                 if (phase == "turn_end" && Get(actorId) is { } endingActor && endingActor.Source.Element == BattleElement.Light)
@@ -46,6 +73,7 @@ namespace AstralOath.Shared.Battle
                         if (waveStart && (effect.operation != "apply_status" ||
                             effect.status == nameof(BattleStatusKind.SpiritlordProtection) ||
                             effect.status == nameof(BattleStatusKind.SpiritBlessing))) continue;
+                        if (phase == "battle_start" && effect.operation == "opening_max_health" && passive.Row.target == "passive") continue;
                         if (phase == "turn_end" && effect.operation == "readiness_roll")
                         {
                             if (Roll(random, effect.chanceBp)) ChangeReadiness(actor, actor, effect.value);
@@ -467,6 +495,12 @@ namespace AstralOath.Shared.Battle
                     "recipient_started_asleep_unawakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings < 3,
                     "recipient_started_asleep_awakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings >= 3,
                     "caster_lovely" => caster.Has(BattleStatusKind.Lovely),
+                    "caster_minds_eye" => caster.Has(BattleStatusKind.MindsEye),
+                    "pvp_minds_eye" => mode == BattleMode.Pvp && caster.Has(BattleStatusKind.MindsEye),
+                    "awakened_target_offense" => caster.Source.Awakenings >= 3 &&
+                        recipient.Source.HeroClass is "warrior" or "ranger" or "thief" or "mage",
+                    "awakened_target_support" => caster.Source.Awakenings >= 3 &&
+                        recipient.Source.HeroClass is "knight" or "soul_weaver",
                     "caster_started_kiris_focus" => castFacts != null && castFacts[caster.Id].Focus,
                     "caster_not_started_kiris_focus" => castFacts == null || !castFacts[caster.Id].Focus,
                     "caster_health_at_least_eighty_percent" => 5L * caster.Health >= 4L * caster.MaximumHealth,
@@ -505,6 +539,11 @@ namespace AstralOath.Shared.Battle
                     "team_all_fire" => units.Where(ally => ally.Side == caster.Side).All(ally => ally.Source.Element == BattleElement.Fire),
                     "recipient_light" => recipient.Source.Element == BattleElement.Light,
                     "caster_own_turn" => !caster.IsOffTurn,
+                    "caster_own_turn_no_burn" => !caster.IsOffTurn && !soulBurn,
+                    "caster_off_turn" => caster.IsOffTurn,
+                    "selected_attack_down_or_burn" => soulBurn || recipient?.Has(BattleStatusKind.AttackDown) == true,
+                    "recipient_attack_down_awakened" => caster.Source.Awakenings >= 3 && recipient.Has(BattleStatusKind.AttackDown),
+                    "recipient_attack_down_unawakened" => caster.Source.Awakenings < 3 && recipient.Has(BattleStatusKind.AttackDown),
                     "caster_own_turn_recipient_light" => !caster.IsOffTurn && recipient.Source.Element == BattleElement.Light,
                     "caster_own_turn_recipient_not_light" => !caster.IsOffTurn && recipient.Source.Element != BattleElement.Light,
                     "recipient_magic_nail" => recipient.Has(BattleStatusKind.MagicNail),

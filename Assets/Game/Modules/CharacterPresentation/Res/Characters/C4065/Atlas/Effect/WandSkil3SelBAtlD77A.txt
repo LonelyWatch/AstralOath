@@ -1,0 +1,62 @@
+
+wanda_skill_3_self_bow.sct
+size: 228,605
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ac_s1_1_1
+  rotate: false
+  xy: 173, 309
+  size: 51, 154
+  orig: 51, 154
+  offset: 0, 0
+  index: -1
+ac_s1_1_2
+  rotate: false
+  xy: 173, 2
+  size: 53, 156
+  orig: 53, 156
+  offset: 0, 0
+  index: -1
+ac_s1_1_3
+  rotate: false
+  xy: 173, 160
+  size: 53, 147
+  orig: 53, 147
+  offset: 0, 0
+  index: -1
+ai_wind
+  rotate: false
+  xy: 2, 515
+  size: 132, 88
+  orig: 132, 88
+  offset: 0, 0
+  index: -1
+arrow
+  rotate: false
+  xy: 173, 465
+  size: 15, 129
+  orig: 15, 129
+  offset: 0, 0
+  index: -1
+b_wave_1_2
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+b_wave_1_3
+  rotate: false
+  xy: 2, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 344
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

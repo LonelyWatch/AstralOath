@@ -71,15 +71,7 @@ namespace AstralOath.Shared.Battle
                         CleanseDebuffedAllyGroup(actor, passive, row);
                         continue;
                     }
-                    var candidates = Allies(actor).Where(unit => unit.Statuses.Any(s => IsHarmful(s.Kind))).ToList();
-                    int count = Math.Min(2, candidates.Count);
-                    for (int i = 0; i < count; ++i)
-                    {
-                        var target = candidates.Count > count - i ? Choose(candidates.ToArray()) : candidates[0];
-                        candidates.Remove(target);
-                        ApplyEffect(actor, target, passive.Row, row, owner.ModifiersFor(actor, passive), false,
-                            BattleHitKind.None, null, false);
-                    }
+                    CleanseTwoDebuffedAllies(actor, passive, row);
                 }
             }
 

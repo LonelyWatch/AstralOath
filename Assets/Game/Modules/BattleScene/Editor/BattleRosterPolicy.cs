@@ -34,7 +34,27 @@ namespace AstralOath.Client.BattleScene.Editor
         }
 
         internal static Dictionary<string, string> AddressMap(Func<string, string> read) =>
-            JObject.Parse(read(Manifest))["entries"].ToDictionary(row => (string)row["address"], row => (string)row["path"], StringComparer.Ordinal);
+            Paths(JObject.Parse(read(Manifest))["entries"]);
+
+        private static Dictionary<string, string> Paths(IEnumerable<JToken> entries) =>
+            entries.ToDictionary(row => (string)row["address"], row => (string)row["path"], StringComparer.Ordinal);
+
+        // Status gain CFX run outside the authored stage graphs. Resolve their transitive
+        // dependencies by manifest address, regardless of which hero originally imported them.
+        private static IEnumerable<JToken> StatusAssets(IEnumerable<string> roots, IReadOnlyDictionary<string, JToken> entries)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var pending = new Stack<string>(roots);
+            while (pending.Count != 0)
+            {
+                string address = pending.Pop();
+                if (!seen.Add(address)) continue;
+                if (!entries.TryGetValue(address, out var entry))
+                    throw new InvalidDataException("Missing battle status asset: " + address);
+                yield return entry;
+                foreach (var dependency in entry["dependencies"]) pending.Push((string)dependency);
+            }
+        }
 
         internal static Row Skeleton(string address, string source, IReadOnlyDictionary<string, string> paths, Func<string, string> read)
         {
@@ -49,8 +69,9 @@ namespace AstralOath.Client.BattleScene.Editor
             };
         }
 
-        internal static Row[] Assets(IEnumerable<JObject> graphs, IReadOnlyDictionary<string, string> paths, Func<string, string> read) =>
-            graphs.SelectMany(graph => graph["assets"]).Where(IsBattleAsset)
+        internal static Row[] Assets(IEnumerable<JObject> graphs, IReadOnlyDictionary<string, string> paths,
+            Func<string, string> read, IEnumerable<JToken> statusAssets = null) =>
+            graphs.SelectMany(graph => graph["assets"]).Concat(statusAssets ?? Enumerable.Empty<JToken>()).Where(IsBattleAsset)
                 .GroupBy(row => (string)row["source"], StringComparer.Ordinal).Select(group => group.First())
                 .OrderBy(row => (string)row["source"], StringComparer.Ordinal).Select(item =>
                 {
@@ -135,9 +156,14 @@ namespace AstralOath.Client.BattleScene.Editor
                 if (!cache.TryGetValue(path, out string text)) cache.Add(path, text = readText(path));
                 return text;
             }
-            var paths = AddressMap(Read);
+            var entries = JObject.Parse(Read(Manifest))["entries"].ToDictionary(row => (string)row["address"], StringComparer.Ordinal);
+            var paths = Paths(entries.Values);
             var characters = JObject.Parse(Read(Lab))["characters"].ToDictionary(row => (string)row["id"], StringComparer.Ordinal);
             var battle = JObject.Parse(Read(Catalog));
+            var curseSkills = battle["effects"].Where(row => (string)row["operation"] == "apply_status" && (string)row["status"] == "Curse")
+                .Select(row => (string)row["skillId"]).ToHashSet(StringComparer.Ordinal);
+            var statusRoots = battle["skills"].Where(row => curseSkills.Contains((string)row["id"]))
+                .ToLookup(row => (string)row["heroId"], _ => "characterlab/source/effect/stse_bleed.cfx", StringComparer.Ordinal);
             var feedback = FeedbackRows(Read);
             var commonNames = feedback.Select(row => row.Source).ToHashSet(StringComparer.Ordinal);
             var documents = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -172,7 +198,8 @@ namespace AstralOath.Client.BattleScene.Editor
                         if (!string.IsNullOrWhiteSpace(presentation) && !graphIds.Contains(presentation)) throw new InvalidOperationException("Missing hero presentation graph: " + id + "/" + presentation);
                     }
                 Refs(output, "  graphs", graphAddresses.Select(address => Ref(paths[address], 4900000)));
-                var assets = Assets(graphs, paths, Read).Where(row => !commonNames.Contains(row.Source)).ToArray();
+                var assets = Assets(graphs, paths, Read, StatusAssets(statusRoots[id], entries))
+                    .Where(row => !commonNames.Contains(row.Source)).ToArray();
                 output.AppendLine(assets.Length == 0 ? "  skillAssets: []" : "  skillAssets:");
                 foreach (var row in assets) RenderRow(output, "  -", row, Ref);
                 var sprites = HeroSprites(battle, id).Select(path => Ref(path, 21300000)).Distinct(StringComparer.Ordinal).ToArray();

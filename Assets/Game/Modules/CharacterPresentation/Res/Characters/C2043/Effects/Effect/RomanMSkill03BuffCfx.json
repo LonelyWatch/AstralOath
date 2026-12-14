@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "roman_m_skll_03_buff",
+      "z": "1",
+      "format": "spine"
+    },
+    {
+      "source": "rorman_m_skill_03_target",
+      "z": "2",
+      "delay": "499",
+      "format": "particle"
+    }
+  ]
+}

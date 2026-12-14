@@ -1,0 +1,671 @@
+{
+  "id": "c_bow_dark_c_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "alone": true,
+        "time": 400,
+        "guid": 2,
+        "etty": "LAYOUT"
+      },
+      {
+        "time": 400,
+        "guid": 3,
+        "etty": "BGSHOW"
+      },
+      {
+        "guid": 4,
+        "etty": "IDLE"
+      },
+      {
+        "ani": "skill3_1",
+        "guid": 5,
+        "etty": "ANI"
+      },
+      {
+        "source": "wanda_skill_3-1.cfx",
+        "y": 70.0,
+        "scale": 1.0,
+        "location": 5,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "wanda_skill_3-2.cfx",
+        "x": -170.0,
+        "y": -95.0,
+        "scale": 1.0,
+        "location": 12,
+        "guid": 7,
+        "etty": "EFFECT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "wanda_skill03_cm",
+        "guid": 8,
+        "etty": "SHAKE"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": -80.0,
+        "offset_y": 0.0,
+        "scale": 0.6,
+        "guid": 9,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 0.0,
+        "offset_y": 20.0,
+        "scale": 0.5,
+        "guid": 10,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 120.0,
+        "offset_y": 70.0,
+        "scale": 0.5,
+        "guid": 11,
+        "etty": "HIT"
+      },
+      {
+        "location": 11,
+        "y": 15.0,
+        "curve": "0.2490421,0.1527777,0.04214559,0.9548611",
+        "time": 898,
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 50.0,
+        "offset_y": 100.0,
+        "scale": 0.6,
+        "guid": 13,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 200.0,
+        "offset_y": 0.0,
+        "scale": 0.5,
+        "guid": 14,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 30.0,
+        "offset_y": -50.0,
+        "scale": 0.7,
+        "guid": 15,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 150.0,
+        "offset_y": -70.0,
+        "scale": 0.7,
+        "guid": 16,
+        "etty": "HIT"
+      },
+      {
+        "scale": "1.9",
+        "curve": "0.2490421,0.1527777,0.04214559,0.9548611",
+        "time": 898,
+        "guid": 17,
+        "etty": "ZOOM"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 290.0,
+        "offset_y": 110.0,
+        "scale": 0.8,
+        "guid": 18,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill3_2",
+        "guid": 19,
+        "etty": "ANI"
+      },
+      {
+        "location": 16,
+        "x": -200.0,
+        "y": -30.0,
+        "curve": "0.2490421,0.1527777,0.04214559,0.9548611",
+        "time": 1000,
+        "guid": 20,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.2490421,0.1527777,0.04214559,0.9548611",
+        "time": 1000,
+        "guid": 21,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 16,
+        "y": -50.0,
+        "curve": "0.2068966,0.1354166,0,0.9722222",
+        "time": 1099,
+        "guid": 22,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.1",
+        "curve": "0.2068966,0.1354166,0,0.9722222",
+        "time": 1099,
+        "guid": 23,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.4137931,-2.980232E-08,0.1302682,0.9270833",
+        "time": 300,
+        "guid": 24,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.4137931,-2.980232E-08,0.1302682,0.9270833",
+        "time": 300,
+        "guid": 25,
+        "etty": "ZOOM"
+      },
+      {
+        "show": true,
+        "time": 300,
+        "guid": 26,
+        "etty": "BGSHOW"
+      },
+      {
+        "mode": 1,
+        "time": 300,
+        "guid": 27,
+        "etty": "LAYOUT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 250.0,
+        "offset_y": 30.0,
+        "scale": 0.5,
+        "guid": 28,
+        "etty": "HIT"
+      },
+      {
+        "effect": "hit_new_blunt_mult_normal.cfx",
+        "offset_x": 290.0,
+        "offset_y": -40.0,
+        "scale": 0.8,
+        "guid": 29,
+        "etty": "HIT"
+      },
+      {
+        "args": "sk_c4065_3",
+        "curtain_color": "0,0,0,255",
+        "guid": 30,
+        "etty": "CUTIN"
+      }
+    ],
+    "connections": [
+      {
+        "from": 5,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 11,
+        "delay": 50,
+        "when": 1,
+        "Desc": "50",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 13,
+        "delay": 30,
+        "when": 1,
+        "Desc": "30",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "delay": 30,
+        "when": 1,
+        "Desc": "30",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 14,
+        "delay": 50,
+        "when": 1,
+        "Desc": "50",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 18,
+        "delay": 50,
+        "Desc": "50",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 20,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 22,
+        "to": 23,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 22,
+        "delay": 466,
+        "when": 1,
+        "Desc": "466",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 25,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 27,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 26,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 24,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 9,
+        "delay": 466,
+        "when": 1,
+        "Desc": "466",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 28,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 28,
+        "to": 29,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 30,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 30,
+        "to": 7,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 19,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/wanda_skill03_cm.scsp",
+      "address": "characterlab/source/camera/wanda_skill03_cm.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "cut/fhd/sk_c4065_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c4065_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/archer3_all.atlas",
+      "address": "characterlab/source/effect/archer3_all.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/archer3_all.sct",
+      "address": "characterlab/source/effect/archer3_all.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/archer3_b_idle_ready_dark.cfx",
+      "address": "characterlab/source/effect/archer3_b_idle_ready_dark.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/archer3_b_idleeff.atlas",
+      "address": "characterlab/source/effect/archer3_b_idleeff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/archer3_b_idleeff.scsp",
+      "address": "characterlab/source/effect/archer3_b_idleeff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/archer3_sk1eff.atlas",
+      "address": "characterlab/source/effect/archer3_sk1eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/archer3_sk1eff.scsp",
+      "address": "characterlab/source/effect/archer3_sk1eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/archer3_sk2eff.atlas",
+      "address": "characterlab/source/effect/archer3_sk2eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/archer3_sk2eff.scsp",
+      "address": "characterlab/source/effect/archer3_sk2eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/archer3_skill_01.cfx",
+      "address": "characterlab/source/effect/archer3_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/archer3_skill_02.cfx",
+      "address": "characterlab/source/effect/archer3_skill_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_mult_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_mult_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/wanda_c_particle.particle",
+      "address": "characterlab/source/effect/wanda_c_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/wanda_c_self.particle",
+      "address": "characterlab/source/effect/wanda_c_self.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/wanda_skill_1.cfx",
+      "address": "characterlab/source/effect/wanda_skill_1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/wanda_skill_1_self.atlas",
+      "address": "characterlab/source/effect/wanda_skill_1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/wanda_skill_1_self.scsp",
+      "address": "characterlab/source/effect/wanda_skill_1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/wanda_skill_1_self.sct",
+      "address": "characterlab/source/effect/wanda_skill_1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/wanda_skill_3-1.atlas",
+      "address": "characterlab/source/effect/wanda_skill_3-1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/wanda_skill_3-1.cfx",
+      "address": "characterlab/source/effect/wanda_skill_3-1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/wanda_skill_3-1.scsp",
+      "address": "characterlab/source/effect/wanda_skill_3-1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/wanda_skill_3-1.sct",
+      "address": "characterlab/source/effect/wanda_skill_3-1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/wanda_skill_3-2.atlas",
+      "address": "characterlab/source/effect/wanda_skill_3-2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/wanda_skill_3-2.cfx",
+      "address": "characterlab/source/effect/wanda_skill_3-2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/wanda_skill_3-2.scsp",
+      "address": "characterlab/source/effect/wanda_skill_3-2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/wanda_skill_3-2.sct",
+      "address": "characterlab/source/effect/wanda_skill_3-2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/wanda_skill_3-2_splash.atlas",
+      "address": "characterlab/source/effect/wanda_skill_3-2_splash.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/wanda_skill_3-2_splash.scsp",
+      "address": "characterlab/source/effect/wanda_skill_3-2_splash.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/wanda_skill_3-2_splash.sct",
+      "address": "characterlab/source/effect/wanda_skill_3-2_splash.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/wanda_skill_3_self.atlas",
+      "address": "characterlab/source/effect/wanda_skill_3_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/wanda_skill_3_self.cfx",
+      "address": "characterlab/source/effect/wanda_skill_3_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/wanda_skill_3_self.scsp",
+      "address": "characterlab/source/effect/wanda_skill_3_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/wanda_skill_3_self.sct",
+      "address": "characterlab/source/effect/wanda_skill_3_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/wanda_skill_3_self_bow.atlas",
+      "address": "characterlab/source/effect/wanda_skill_3_self_bow.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/wanda_skill_3_self_bow.scsp",
+      "address": "characterlab/source/effect/wanda_skill_3_self_bow.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/wanda_skill_3_self_bow.sct",
+      "address": "characterlab/source/effect/wanda_skill_3_self_bow.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/archer_dark_c.timeline",
+      "address": "characterlab/source/model/archer_dark_c.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/tri_pati_01.sct",
+      "address": "characterlab/source/particle/tri_pati_01.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

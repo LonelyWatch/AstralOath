@@ -170,5 +170,101 @@ class BattleTextExportTests(unittest.TestCase):
             self.assertEqual(text_import.render(entry), "Real parent 65%.")
             self.assertEqual(one["entries"]["battle.skill.c2048.s4.name"]["sourceId"], "sk_c2048_4")
 
+    def test_hidden_shared_description_preserves_action_and_uses_exact_passive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            columns = {"id": 0, "name": 1, "sk_description": 2, "sk_passive": 3, "soulburn_skill": 4, "sk_icon": 5}
+            self.write(root, "skill_player", columns, {
+                "sk_c1091_2": ["sk_c1091_2", "name", "sk_c1091_2_de", "pa_c1091_2", "", "sk_c1091_2"],
+                "sk_c1091_4": ["sk_c1091_4", "hidden", "sk_c1091_2_de", "", "", "sk_c1091_2"]})
+            self.write(root, "cs_player", {"id": 0, "cs_refer": 1}, {"pa_c1091_2": ["pa_c1091_2", "0.25"]})
+            (root / "text.zhs.json").write_text(json.dumps({
+                "hidden": "Follow-up", "sk_c1091_2_de": "Reduction {per_s(ps_refer)}%.",
+                "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
+            (root / "text.zhs.raw").write_bytes(b"fixed source fixture")
+            (root / "battle_skills.csv").write_text(
+                "id,heroId,slot,nameKey,descriptionKey,soulBurnCost,speedUpDescriptionKey\n"
+                "c1091.s4,c1091,4,battle.skill.c1091.s4.name,battle.skill.c1091.s4.description,0,\n", encoding="utf-8")
+            (root / "battle_skill_effects.csv").write_text("id,skillId,operation,turns\n", encoding="utf-8")
+            statuses = root / "status-assets.json"
+            statuses.write_text('{"statuses": []}', encoding="utf-8")
+            with patch.object(text_import, "TABLES", root), patch.object(text_import, "STATUS_ASSETS", statuses):
+                entry = text_import.build_source(root, "fixed-r4262", "0" * 64)["entries"]["battle.skill.c1091.s4.description"]
+                self.assertEqual((entry["sourceId"], entry["textId"]), ("sk_c1091_4", "sk_c1091_2_de"))
+                self.assertEqual(entry["parameters"]["ps_refer"]["sourceField"], "pa_c1091_2.cs_refer")
+                self.assertEqual(text_import.render(entry), "Reduction 25%.")
+                self.write(root, "skill_player", columns, {
+                    "sk_c1091_2": ["sk_c1091_2", "name", "different", "pa_c1091_2", "", "sk_c1091_2"],
+                    "sk_c1091_4": ["sk_c1091_4", "hidden", "sk_c1091_2_de", "", "", "sk_c1091_2"]})
+                with self.assertRaisesRegex(ValueError, "passive parameter"):
+                    text_import.build_source(root, "fixed-r4262", "0" * 64)
+
+    def test_alternate_attack_does_not_require_an_idol_section(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            columns = {"id": 0, "name": 1, "sk_description": 2, "sk_icon": 3, "skillset": 4, "soulburn_skill": 5}
+            self.write(root, "skill_player", columns, {
+                "sk_c3093_1": ["sk_c3093_1", "base", "normal", "sk_c3093_1", "first,second", ""],
+                "second": ["second", "other", "second_de", "sk_c3093_1", "", ""]})
+            self.write(root, "skillset_player", {"id": 0}, {"second": ["second"]})
+            self.write(root, "cs_player", {"id": 0}, {})
+            (root / "text.zhs.json").write_text(json.dumps({
+                "base": "Basic", "normal": "Basic attack", "other": "Variant", "second_de": "Guaranteed on hit.",
+                "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
+            (root / "text.zhs.raw").write_bytes(b"fixed source fixture")
+            (root / "battle_skills.csv").write_text(
+                "id,heroId,slot,nameKey,descriptionKey,soulBurnCost,speedUpDescriptionKey,alternateNameKey,alternateDescriptionKey,alternatePresentationStatus\n"
+                "c3093.s1,c3093,1,name,desc,0,,variant.name,variant.desc,\n", encoding="utf-8")
+            (root / "battle_skill_effects.csv").write_text("id,skillId,operation,turns\n", encoding="utf-8")
+            statuses = root / "status-assets.json"
+            statuses.write_text('{"statuses": []}', encoding="utf-8")
+            with patch.object(text_import, "TABLES", root), patch.object(text_import, "STATUS_ASSETS", statuses):
+                entry = text_import.build_source(root, "fixed-r4262", "0" * 64)["entries"]["variant.desc"]
+            self.assertNotIn("sectionPrefix", entry)
+            self.assertEqual(text_import.render(entry), "Guaranteed on hit.")
+
+    def test_random_critical_branch_requires_its_own_title_and_parent_section(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            columns = {"id": 0, "name": 1, "sk_description": 2, "sk_icon": 3, "skillset": 4,
+                       "soulburn_skill": 5, "parent_skill": 6}
+            second = "sk_c3093_1_ss_2"
+            self.write(root, "skill_player", columns, {
+                "sk_c3093_1": ["sk_c3093_1", "base", "normal", "sk_c3093_1", "first," + second, "", ""],
+                second: [second, "base", "missing", "sk_c3093_1", "", "", "sk_c3093_1"]})
+            self.write(root, "skillset_player", {"id": 0}, {second: [second]})
+            self.write(root, "cs_player", {"id": 0}, {})
+            terms = {
+                "base": "Basic", "normal": r"Basic attack\nCritical：Guaranteed on hit.", second + "_sknm": "Critical",
+                "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}
+            (root / "text.zhs.json").write_text(json.dumps(terms), encoding="utf-8")
+            (root / "text.zhs.raw").write_bytes(b"fixed source fixture")
+            (root / "battle_skills.csv").write_text(
+                "id,heroId,slot,nameKey,descriptionKey,soulBurnCost,speedUpDescriptionKey,alternateNameKey,alternateDescriptionKey,alternatePresentationStatus\n"
+                "c3093.s1,c3093,1,name,desc,0,,variant.name,variant.desc,\n", encoding="utf-8")
+            (root / "battle_skill_effects.csv").write_text("id,skillId,operation,turns\n", encoding="utf-8")
+            statuses = root / "status-assets.json"
+            statuses.write_text('{"statuses": []}', encoding="utf-8")
+            with patch.object(text_import, "TABLES", root), patch.object(text_import, "STATUS_ASSETS", statuses):
+                entries = text_import.build_source(root, "fixed-r4262", "0" * 64)["entries"]
+                self.assertEqual(text_import.render(entries["variant.name"]), "Critical")
+                self.assertEqual(entries["variant.desc"]["sourceId"], "sk_c3093_1")
+                self.assertEqual(text_import.render(entries["variant.desc"]), "Guaranteed on hit.")
+                terms[second + "_sknm"] = "Wrong name"
+                (root / "text.zhs.json").write_text(json.dumps(terms), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "unique original section"):
+                    text_import.render(text_import.build_source(root, "fixed-r4262", "0" * 64)["entries"]["variant.desc"])
+
+    def test_reviewed_owners_for_hidden_actions(self):
+        for child, parent in [("sk_c3095_4", "sk_c3095_1"), ("sk_c2043_4", "sk_c2043_1"), ("sk_c1100_4", "sk_c1100_2")]:
+            with self.subTest(child=child):
+                hidden = {"id": child, "sk_description": child + "_de"}
+                owner = {"id": parent, "sk_description": parent + "_de"}
+                actual = text_import.description_source(hidden, {parent: owner}, {parent + "_de": "Owner text"})
+                self.assertIs(actual, owner)
+
 if __name__ == "__main__":
     unittest.main()

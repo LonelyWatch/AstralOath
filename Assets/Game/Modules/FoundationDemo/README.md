@@ -1,5 +1,7 @@
 # FoundationDemo
 
+英雄索引生成会更新 Foundation 的 `HeroUi` 和 `UiAtlasDependencies`。复查收集规则时以实际图集的打包对象和 GUID 为准，移动到公共控件目录的贴图跟随所属图集。用 `HeroUiYooLoadTests` 核对从当前资源包按用途加载和释放。
+
 难度与配队互切时，`ScreenFadeTransition.RunCoveredAsync` 立即盖黑，预制、图集目录和文案并行加载，完成首帧布局后撤幕。换页释放旧按钮的令牌不能中止新页。普通淡入淡出继续使用 `RunAsync`，同一个切换流程只持有一次黑幕。
 
 结算装备按实例 ID 从回执读取 `EquipmentInventoryItem` 并复用首页已预载的单件装备预制，无须再次请求背包或加载独立地址。材料仍用 `ItemTooltip`。`ShowDungeonHold` 让这两类长按实例穿透射线，原奖励格继续接收松手、移出和取消，关页释放弹板。需要点击关闭的其他用途保持原交互。

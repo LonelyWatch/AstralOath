@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/melisa_coffin.scsp/json",
+  "atlasAddress": "characterlab/source/effect/melisa_coffin.atlas",
+  "pages": [
+    {
+      "name": "melisa_coffin.sct",
+      "address": "characterlab/source/effect/melisa_coffin.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

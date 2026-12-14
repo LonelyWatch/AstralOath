@@ -1,0 +1,17 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "roman_m_skill_3_blachhole",
+      "z": "2",
+      "format": "spine",
+      "globalZ": -50.0
+    },
+    {
+      "source": "roman_m_skill_03_burst",
+      "z": "1",
+      "delay": "2550",
+      "format": "particle"
+    }
+  ]
+}

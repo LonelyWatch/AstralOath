@@ -1,0 +1,513 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C2046
+  m_EditorClassIdentifier:
+  heroId: c2046
+  label: "无神论者丽迪卡"
+  skin: default
+  model:
+    source: characterlab/source/model/lidica_m.scsp
+    document: {fileID: 4900000, guid: 1e66887aaf25a9847b45c6de89322c95, type: 3}
+    atlas: {fileID: 4900000, guid: 3cc2f8814d3a28740adcab0419e2f046, type: 3}
+    pageNames:
+    - lidica_m.sct
+    pages:
+    - {fileID: 2800000, guid: 3d42b8254c34c5a449ebe03448a35b47, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: eb63f01bf2112e1428ccffe4fa62288d, type: 3}
+  - {fileID: 4900000, guid: 4b53c42301eec5a4ea5a5ea8d4963ad2, type: 3}
+  - {fileID: 4900000, guid: 77bb68d704456554994d7c0291cdc964, type: 3}
+  skillAssets:
+  - source: camera/lidica_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 366e34160ad961c41a0d2b9c3e962f3e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lidica_cm_sk2.scsp
+    document: {fileID: 4900000, guid: f07089de764fb11499bd55929c7e4762, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lidica_m_cm_1.scsp
+    document: {fileID: 4900000, guid: 025f3802ea0952040a6cb421be2e8072, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lidica_m_cm_2.scsp
+    document: {fileID: 4900000, guid: f665628dceeda1146a742b0b0fdd9b5b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/lidica_m_cm_3.scsp
+    document: {fileID: 4900000, guid: e7632ff7a28a65949b05da71af1885c3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c2046_3_1.webp
+    document: {fileID: 4900000, guid: 20cc410695cb8b64cb6c12cc218680a5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 2e49efd3369dadf44b0897be00c2e8e6, type: 3}
+    - {fileID: 2800000, guid: ff4bad64d5973ca40979b73fc96977c2, type: 3}
+    - {fileID: 2800000, guid: 7c8779ab3ec3a7146ab002d4c300f388, type: 3}
+    - {fileID: 2800000, guid: 41a4f71fd864eb94bb6748fa765926eb, type: 3}
+    - {fileID: 2800000, guid: d9571b693ad64854fb978a6044b9836c, type: 3}
+    - {fileID: 2800000, guid: f975ba33a51a34948bc9290e4b09eb38, type: 3}
+    - {fileID: 2800000, guid: 9f649236db7b4f94b8ac9d0859737ce4, type: 3}
+    - {fileID: 2800000, guid: 7082871e18f4d214eb90b93013eb3e77, type: 3}
+    - {fileID: 2800000, guid: 10510aa570b779548a145c3debe61113, type: 3}
+    - {fileID: 2800000, guid: 781ee9601675f3243b825b63b55aa42c, type: 3}
+    - {fileID: 2800000, guid: 2df9a210d8ef02042afbe23298293711, type: 3}
+    - {fileID: 2800000, guid: c724e9d22c95c3a48bee245e7a8d810f, type: 3}
+    - {fileID: 2800000, guid: e087cc37b76d9cf4eac15fbfc15ee1eb, type: 3}
+    - {fileID: 2800000, guid: 5383f7116365d4b41a84d74344d19e2e, type: 3}
+    - {fileID: 2800000, guid: eaddf82e3656f224b9776b50692c1f2b, type: 3}
+    - {fileID: 2800000, guid: 0673e78c043e7694197a16eb218b0f2c, type: 3}
+    - {fileID: 2800000, guid: 0bba240bf60f86742988ed7114040116, type: 3}
+    - {fileID: 2800000, guid: ae5e895bd0bc66148a1af876f3bd7199, type: 3}
+    - {fileID: 2800000, guid: 9ce1c573d48faf546bff9ba599fb444e, type: 3}
+    - {fileID: 2800000, guid: 4a0e4db98ce262049bcb183e23b1a62f, type: 3}
+    - {fileID: 2800000, guid: 09b6ff7106b72504ca026c094c5c2396, type: 3}
+    - {fileID: 2800000, guid: 7b602c312bf60ff4a8bd75420f484783, type: 3}
+    - {fileID: 2800000, guid: a1150d8f84ca6844aa81c91904705064, type: 3}
+    - {fileID: 2800000, guid: ec205463683f2654e80c2b33a0ee6cc4, type: 3}
+    - {fileID: 2800000, guid: 7459ee2458f137441bd5950e596fd946, type: 3}
+    - {fileID: 2800000, guid: 9cd197de2ec6a63489e37c40965bf369, type: 3}
+    - {fileID: 2800000, guid: 596ddda8d1ccd22468d7380f4043cc0e, type: 3}
+    - {fileID: 2800000, guid: b467e0614cafec1498691d1850384235, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c2046_3_2.webp
+    document: {fileID: 4900000, guid: 0390350d580e23744a38b3260f5f03d5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 99e3beb7d5a9b724595775e19743d2e5, type: 3}
+    - {fileID: 2800000, guid: 18e252ae2fa73714e818b14a99a91139, type: 3}
+    - {fileID: 2800000, guid: a8554937e53117d4f87f375cb1ea4b0b, type: 3}
+    - {fileID: 2800000, guid: 0d44a11e13e0eb145b1616cf4ec09734, type: 3}
+    - {fileID: 2800000, guid: ce36033c34aaecf4e8e47db9fd326934, type: 3}
+    - {fileID: 2800000, guid: 13e23085196182147856aa25a39c7736, type: 3}
+    - {fileID: 2800000, guid: 36bb8c2a7a55d0e41a985d48f882a5e6, type: 3}
+    - {fileID: 2800000, guid: 04964d512267ebb49aca77b665df2806, type: 3}
+    - {fileID: 2800000, guid: 99af0605ca9cc704fbdc6b70d2281ae4, type: 3}
+    - {fileID: 2800000, guid: be6773d06721c60439cab1219497fc97, type: 3}
+    - {fileID: 2800000, guid: 940cbfb59ade4af4aa1fc23dc2922f5d, type: 3}
+    - {fileID: 2800000, guid: 98235fa1c9f005d47be701c43cbc2458, type: 3}
+    - {fileID: 2800000, guid: a1495048c94985648b154bc9d317b753, type: 3}
+    - {fileID: 2800000, guid: b2745af9d9a25f64a853f34617a8f20e, type: 3}
+    - {fileID: 2800000, guid: ad2e196d406646844b9fb491327d79bc, type: 3}
+    - {fileID: 2800000, guid: 6dcc827cb623902499279f3fc5814d3e, type: 3}
+    - {fileID: 2800000, guid: 265d900e6618ae149bf79f2e0b047d59, type: 3}
+    - {fileID: 2800000, guid: 8a4dcba985cd8cf48953cd23d44dc63c, type: 3}
+    - {fileID: 2800000, guid: 113e9671dff24e34b9c7ef469ceeb565, type: 3}
+    - {fileID: 2800000, guid: 2118076f3ab84f14197cfcaba3f8f254, type: 3}
+    - {fileID: 2800000, guid: 7d01bea4675dbca4c8de07a3dc4086ce, type: 3}
+    - {fileID: 2800000, guid: 46cab4dbf43289844a452642d185b9c0, type: 3}
+    - {fileID: 2800000, guid: c2b8ef3b3e87316469725ac37fab457d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_final.cfx
+    document: {fileID: 4900000, guid: e31a93e86aff1424db9fcbb174fad76e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_pat.particle
+    document: {fileID: 4900000, guid: c2476937d477d7c4c93ecb47ea1d2db9, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_pat2.particle
+    document: {fileID: 4900000, guid: 0a450a31efc98ef4499dff4fa4a43cd3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_sk3_1.cfx
+    document: {fileID: 4900000, guid: f079add9866965843806862ba78445f2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_sk3_1.scsp
+    document: {fileID: 4900000, guid: 49df45098d43a204f8f3756f8bbc5fd1, type: 3}
+    atlas: {fileID: 4900000, guid: 7493713a6b28c694f913e053584d4cc3, type: 3}
+    pageNames:
+    - lidica_m_sk3_1.sct
+    pages:
+    - {fileID: 2800000, guid: 199c4e5f6dcf7184cb5c29e46360f48f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_m_sk3_2.cfx
+    document: {fileID: 4900000, guid: cda77af6b74e0fd4082594909f49ae7c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_sk3_2.scsp
+    document: {fileID: 4900000, guid: 8086da613228a2346a608edf66574ab5, type: 3}
+    atlas: {fileID: 4900000, guid: 7c29aafbf25c25444b14d9a8a50ab0bc, type: 3}
+    pageNames:
+    - lidica_m_sk3_2.sct
+    pages:
+    - {fileID: 2800000, guid: b3228476dd29b0b49a88405a5a32b4f1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_m_sk3_3.cfx
+    document: {fileID: 4900000, guid: f21faf332657a8d49b60adde6be46a2c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_m_sk3_3_b.scsp
+    document: {fileID: 4900000, guid: f82f140fa8b97a843b8ce48f2f72c20d, type: 3}
+    atlas: {fileID: 4900000, guid: 6d6b03baabfbed14bb9df3365545f6b9, type: 3}
+    pageNames:
+    - lidica_m_sk3_3_b.sct
+    pages:
+    - {fileID: 2800000, guid: 669f30283cb841643abeaa87bc9c2b29, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_m_sk3_3_f1.scsp
+    document: {fileID: 4900000, guid: 6f27bfc8954c85f43a428e4efc5c0470, type: 3}
+    atlas: {fileID: 4900000, guid: 2772b0f454caf2c498ec7084d674eeab, type: 3}
+    pageNames:
+    - lidica_m_sk3_3_f1.sct
+    pages:
+    - {fileID: 2800000, guid: 115a670760b60f1428c4feefa639f450, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_m_sk3_3_f2.scsp
+    document: {fileID: 4900000, guid: 8ea01f19e0836ec45ac9927cc7ae2421, type: 3}
+    atlas: {fileID: 4900000, guid: d62e86d86593ae649b5bad98573fc38d, type: 3}
+    pageNames:
+    - lidica_m_sk3_3_f2.sct
+    pages:
+    - {fileID: 2800000, guid: 9eb0ef59ac2504c4495ff200fd66e61a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_pat_01.particle
+    document: {fileID: 4900000, guid: fdb0f5a58536ab94aa9c84fbe837dede, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_pat_02.particle
+    document: {fileID: 4900000, guid: f941b8b940edb474c8d1ad4faa07f835, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_pat_spark.particle
+    document: {fileID: 4900000, guid: 4e9029ef92449ae4e81855283ed3b579, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_skeff_sk1.cfx
+    document: {fileID: 4900000, guid: 388ca74aa4062264db0e3f3c3f934a3e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_skeff_sk1_b.scsp
+    document: {fileID: 4900000, guid: 7456a9214e04b884382adbf8fb19e8ed, type: 3}
+    atlas: {fileID: 4900000, guid: 3f508de1de32f29468319d13d26c8b5b, type: 3}
+    pageNames:
+    - lidica_skeff_sk1_b.sct
+    pages:
+    - {fileID: 2800000, guid: 65b966e1f70881b48ae2dbde0d7314f5, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk1_f.scsp
+    document: {fileID: 4900000, guid: aaef1f8b2168a904287d718d3e56fe8a, type: 3}
+    atlas: {fileID: 4900000, guid: 1ebc6eadf976c3347b42e2304635d838, type: 3}
+    pageNames:
+    - lidica_skeff_sk1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 3331016c67af7b54a9952e044a72a16a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_1_1.scsp
+    document: {fileID: 4900000, guid: 8dee9bad9362c614a86a35f95869a3ac, type: 3}
+    atlas: {fileID: 4900000, guid: 7dba882865d7f56458f79b52ba19b512, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_1_1.sct
+    pages:
+    - {fileID: 2800000, guid: d2c5707043dedf3408c9460249b527be, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_1_2.scsp
+    document: {fileID: 4900000, guid: 14ab9607e5059af4d9237d994e90f100, type: 3}
+    atlas: {fileID: 4900000, guid: c980a48c447703b4593921db07e79448, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_1_2.sct
+    pages:
+    - {fileID: 2800000, guid: f596f8b585eecbc468120eda6599577b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_1_3.scsp
+    document: {fileID: 4900000, guid: ad1eaf3d1c6e82d468119d29982c85cc, type: 3}
+    atlas: {fileID: 4900000, guid: 728f0587b04423c4893553e5f742199f, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_1_3.sct
+    pages:
+    - {fileID: 2800000, guid: 6be78c6a8dae50a4fa2fe0d2f971770b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_1_4.scsp
+    document: {fileID: 4900000, guid: 42f1ea4eaedafb44d915f48d8a6a8066, type: 3}
+    atlas: {fileID: 4900000, guid: 07971304d4214aa44ab800214641e802, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_1_4.sct
+    pages:
+    - {fileID: 2800000, guid: e17709f62b7476b459cc7b0d4b2900d8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_1_5.scsp
+    document: {fileID: 4900000, guid: 4c156e2015bb2e445a02c7c5dadc64a3, type: 3}
+    atlas: {fileID: 4900000, guid: 7537358d45f34ef40a7bc031b683ff25, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_1_5.sct
+    pages:
+    - {fileID: 2800000, guid: b06188987dd929d4d9bbe34dcfbe1f1b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_2.scsp
+    document: {fileID: 4900000, guid: 745891ebacbb47c43935e5775bb423ae, type: 3}
+    atlas: {fileID: 4900000, guid: 2381f28329e24df40837d02f13541a89, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_2.sct
+    pages:
+    - {fileID: 2800000, guid: 5928ec96b24ebbc4c9281fe5b2f3f6d6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_b.scsp
+    document: {fileID: 4900000, guid: d1aee15910985944bb7b9bda02ba8b74, type: 3}
+    atlas: {fileID: 4900000, guid: 338d6cadcd06b074bad7269ad660e4b3, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_b.sct
+    pages:
+    - {fileID: 2800000, guid: b2cf28888d29040439537865486d10f9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_f.scsp
+    document: {fileID: 4900000, guid: d67009e8905cbbb4bb41ec137183415f, type: 3}
+    atlas: {fileID: 4900000, guid: 7901052c7aa9e7a4382abd28376950a3, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_f.sct
+    pages:
+    - {fileID: 2800000, guid: b3ec3c3a1eec1d24ea7a69dc0d8b5786, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_obk.scsp
+    document: {fileID: 4900000, guid: 7b80b855d33aa0c4db976217c8936698, type: 3}
+    atlas: {fileID: 4900000, guid: cca6244b5f0159c42beb4d1e5ef21c18, type: 3}
+    pageNames:
+    - lidica_skeff_sk2_obk.sct
+    pages:
+    - {fileID: 2800000, guid: a48faf2cbf954bb4fb8236899cb4e40c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/lidica_skeff_sk2_self.cfx
+    document: {fileID: 4900000, guid: d2c5172b02ced8e44ac52871606bff9b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/lidica_skeff_sk2_target.cfx
+    document: {fileID: 4900000, guid: b3939ae072021c74ea7171d131901693, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/piece_of_wood.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 2a7b66058cb82344486358ab1a7f37fd, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/lidica_m_sk3_targetnode.scsp
+    document: {fileID: 4900000, guid: 14d14c6874ec9d249a9c8048f7f67385, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 29a289b2dc1050df9d6c9589f7d2d517, type: 3}
+  - {fileID: 21300000, guid: e3d373e51042552db3a0515bfbe04976, type: 3}
+  - {fileID: 21300000, guid: f28e0f073d5f58e6b207d8057ff7e5b2, type: 3}
+  - {fileID: 21300000, guid: e9cc94bf0a7d5bc9b5595fd61848f07e, type: 3}
+  - {fileID: 21300000, guid: c616d115263c5a69aee11e83e20f2071, type: 3}

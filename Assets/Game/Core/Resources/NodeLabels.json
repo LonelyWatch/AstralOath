@@ -3513,6 +3513,10 @@
       "Source": "effect_counter"
     },
     {
+      "Name": "EffectCritical",
+      "Source": "effect_critical"
+    },
+    {
       "Name": "EffectDescription",
       "Source": "Effect description"
     },
@@ -3545,8 +3549,16 @@
       "Source": "Effect group weaken"
     },
     {
+      "Name": "EffectGuard",
+      "Source": "effect_guard"
+    },
+    {
       "Name": "EffectHeal",
       "Source": "effect_heal"
+    },
+    {
+      "Name": "EffectHit",
+      "Source": "effect_hit"
     },
     {
       "Name": "EffectIcon",
@@ -3595,6 +3607,10 @@
     {
       "Name": "EffectRevive",
       "Source": "effect_revive"
+    },
+    {
+      "Name": "EffectShare",
+      "Source": "effect_share"
     },
     {
       "Name": "EffectSoul",
@@ -12809,6 +12825,10 @@
       "Source": "Stat divider"
     },
     {
+      "Name": "StatEffeResistaUD2BC",
+      "Source": "status_EffectResistanceUp"
+    },
+    {
       "Name": "StatEffectiveneUA951",
       "Source": "status_EffectivenessUp"
     },
@@ -13025,6 +13045,10 @@
       "Source": "status_Counter"
     },
     {
+      "Name": "StatusCurse",
+      "Source": "status_Curse"
+    },
+    {
       "Name": "StatusDamageLimit",
       "Source": "status_DamageLimit"
     },
@@ -13077,12 +13101,20 @@
       "Source": "status_Invincible"
     },
     {
+      "Name": "StatusLaceration",
+      "Source": "status_Laceration"
+    },
+    {
       "Name": "StatusMagicBarrier",
       "Source": "status_MagicBarrier"
     },
     {
       "Name": "StatusMagicNail",
       "Source": "status_MagicNail"
+    },
+    {
+      "Name": "StatusMindsEye",
+      "Source": "status_MindsEye"
     },
     {
       "Name": "StatusPerception",

@@ -1,0 +1,90 @@
+
+crozet_m_skill_03_magicsircle.sct
+size: 281,253
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+circle_base
+  rotate: false
+  xy: 2, 2
+  size: 156, 157
+  orig: 156, 157
+  offset: 0, 0
+  index: -1
+circle_obj_01
+  rotate: false
+  xy: 2, 161
+  size: 163, 90
+  orig: 163, 90
+  offset: 0, 0
+  index: -1
+gear_l01
+  rotate: false
+  xy: 160, 2
+  size: 78, 78
+  orig: 78, 78
+  offset: 0, 0
+  index: -1
+gear_l02
+  rotate: false
+  xy: 167, 142
+  size: 53, 53
+  orig: 53, 53
+  offset: 0, 0
+  index: -1
+gear_m01
+  rotate: false
+  xy: 220, 197
+  size: 51, 51
+  orig: 51, 51
+  offset: 0, 0
+  index: -1
+gear_m02
+  rotate: false
+  xy: 222, 142
+  size: 41, 45
+  orig: 41, 45
+  offset: 0, 0
+  index: -1
+gear_m03
+  rotate: false
+  xy: 167, 197
+  size: 51, 52
+  orig: 51, 52
+  offset: 0, 0
+  index: -1
+gear_s01
+  rotate: false
+  xy: 240, 73
+  size: 33, 33
+  orig: 33, 33
+  offset: 0, 0
+  index: -1
+gear_s02
+  rotate: false
+  xy: 240, 108
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+gear_s03
+  rotate: false
+  xy: 212, 82
+  size: 26, 26
+  orig: 26, 26
+  offset: 0, 0
+  index: -1
+obj_01
+  rotate: true
+  xy: 240, 2
+  size: 69, 39
+  orig: 69, 39
+  offset: 0, 0
+  index: -1
+obj_02
+  rotate: true
+  xy: 160, 82
+  size: 58, 50
+  orig: 58, 50
+  offset: 0, 0
+  index: -1

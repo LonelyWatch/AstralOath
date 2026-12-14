@@ -47,7 +47,7 @@ namespace AstralOath.Shared.Battle
             Emit(opening, BattleFlowEventKind.BattleStarted);
             foreach (var unit in units)
                 ChangeResource(unit, unit.Id, unit.Resource?.OpeningGain ?? 0, opening);
-            if (resolver is IBattleLifecycleResolver lifecycle) ApplyLifecycle(lifecycle.BattleStart(Capture(), ArtifactRandom(0)), opening);
+            if (resolver is IBattleLifecycleResolver lifecycle) ApplyLifecycle(lifecycle.BattleStart(Capture(), ArtifactRandom(0)), opening, isOpening: true);
             Advance(opening);
             OpeningEvents = opening.AsReadOnly();
             Snapshot = Capture();
@@ -112,7 +112,7 @@ namespace AstralOath.Shared.Battle
         private BattleRandom ArtifactRandom(ulong phase) =>
             new BattleRandom(unchecked(seed ^ ((ulong)turn * 3 + phase) * 0xD1B54A32D192ED03UL));
 
-        private bool IsValid(BattleChange change)
+        private bool IsValid(BattleChange change, bool isOpening = false)
         {
             if (change == null || change.SourceId == null || !byId.TryGetValue(change.SourceId, out var source))
                 return false;
@@ -142,6 +142,7 @@ namespace AstralOath.Shared.Battle
                 case BattleFlowEventKind.HealthSpent: return source == target && change.Amount >= 0;
                 case BattleFlowEventKind.HealthBalanced: return source.Unit.Slot.Side == target.Unit.Slot.Side && change.Amount > 0;
                 case BattleFlowEventKind.InjuryApplied: return target.Unit.Definition is HeroDefinition && change.Amount > 0;
+                case BattleFlowEventKind.OpeningMaxHealthApplied: return isOpening && source == target && change.Amount > target.Stats.MaxHealth;
                 case BattleFlowEventKind.OpeningAttackBonusApplied: return source == target && change.Amount > 0;
                 case BattleFlowEventKind.ArtifactStateChanged:
                     return source == target && target.Unit.Artifact != null &&
@@ -179,6 +180,14 @@ namespace AstralOath.Shared.Battle
             }
 
             var unit = byId[target];
+            if (change.Kind == BattleFlowEventKind.OpeningMaxHealthApplied)
+            {
+                int previous = unit.MaximumHealth;
+                unit.Stats = unit.Stats.WithMaxHealth(change.Amount);
+                unit.Health = BattleStats.RescaleCurrentHealth(unit.Health, previous, unit.MaximumHealth);
+                Emit(events, change.Kind, source, target, change.Amount, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth);
+                return;
+            }
             if (change.Kind == BattleFlowEventKind.UnitExtinct)
             {
                 if (unit.Health == 0 && !unit.IsExtinct)
@@ -200,7 +209,7 @@ namespace AstralOath.Shared.Battle
                     Emit(events, BattleFlowEventKind.StatusRemoved, source, target, statusKind: status.Kind, status: status);
                 return;
             }
-            if (unit.Health == 0) return;
+            if (unit.Health == 0 && change.Kind != BattleFlowEventKind.InjuryApplied) return;
             if (change.Kind == BattleFlowEventKind.ExtraTurnGranted)
             {
                 if (extraTurn == null)
@@ -220,7 +229,7 @@ namespace AstralOath.Shared.Battle
                     ChangeResource(unit, source, change.Amount, events);
                     break;
                 case BattleFlowEventKind.InjuryApplied:
-                    int injury = Math.Min(change.Amount, unit.Unit.Stats.MaxHealth / 2 - unit.InjuryAmount);
+                    int injury = Math.Min(change.Amount, unit.Stats.MaxHealth / 2 - unit.InjuryAmount);
                     if (injury <= 0) break;
                     unit.InjuryAmount += injury;
                     unit.Health = Math.Min(unit.Health, unit.MaximumHealth);
@@ -440,16 +449,20 @@ namespace AstralOath.Shared.Battle
             }
         }
 
-        private void ApplyLifecycle(IReadOnlyList<BattleChange> changes, List<BattleFlowEvent> events)
+        private void ApplyLifecycle(IReadOnlyList<BattleChange> changes, List<BattleFlowEvent> events, bool isOpening = false)
         {
-            if (changes.Count > 512 || changes.Any(change => !IsValid(change) ||
+            if (changes.Count > 512 || changes.Any(change => !IsValid(change, isOpening) ||
                 change.Kind != BattleFlowEventKind.StatusApplied && change.Kind != BattleFlowEventKind.StatusRemoved &&
                 change.Kind != BattleFlowEventKind.ArtifactStateChanged && change.Kind != BattleFlowEventKind.ArtifactTriggered &&
                 change.Kind != BattleFlowEventKind.ReadinessChanged && change.Kind != BattleFlowEventKind.ExtraTurnGranted &&
                 change.Kind != BattleFlowEventKind.CooldownChanged &&
+                !(isOpening && change.Kind == BattleFlowEventKind.OpeningMaxHealthApplied) &&
                 !(turn == 0 && (change.Kind == BattleFlowEventKind.OpeningAttackBonusApplied ||
                     change.Kind == BattleFlowEventKind.SoulChanged))))
                 throw new InvalidOperationException("Battle lifecycle program returned invalid changes.");
+            if (isOpening && changes.Where(c => c.Kind == BattleFlowEventKind.OpeningMaxHealthApplied)
+                .GroupBy(c => c.TargetId).Any(group => group.Count() > 1))
+                throw new InvalidOperationException("Duplicate opening maximum health change.");
             foreach (var change in changes) Apply(change, events);
         }
 
@@ -579,10 +592,11 @@ namespace AstralOath.Shared.Battle
         {
             public State(BattleUnit unit, int readiness)
             {
-                Unit = unit; Health = unit.CurrentHealth; Readiness = readiness;
+                Unit = unit; Stats = unit.Stats; Health = unit.CurrentHealth; Readiness = readiness;
                 if (unit.Artifact != null) ArtifactCounters = new Dictionary<ArtifactCounter, int>();
             }
             public BattleUnit Unit { get; }
+            public BattleStats Stats { get; set; }
             public string Id => Unit.InstanceId;
             public int Health { get; set; }
             public BattleContribution Contribution;
@@ -590,7 +604,7 @@ namespace AstralOath.Shared.Battle
             public bool IsExtinct { get; set; }
             public bool LethalProtectionConsumed { get; set; }
             public BattleFrenzyStage Frenzy { get; set; }
-            public int MaximumHealth => BattleFrenzyMath.MaximumHealth(Unit.Stats.MaxHealth, InjuryAmount, Frenzy);
+            public int MaximumHealth => BattleFrenzyMath.MaximumHealth(Stats.MaxHealth, InjuryAmount, Frenzy);
             public int OpeningAttackBonus { get; set; }
             public HashSet<string> TriggeredTurnEffects { get; } = new HashSet<string>(StringComparer.Ordinal);
             public BattleResourceDefinition Resource => (Unit.Definition as HeroDefinition)?.Resource;
@@ -607,8 +621,8 @@ namespace AstralOath.Shared.Battle
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedMomentum)?.Strength ?? 0) +
                 BattleArtifactStats.SpeedBonus(Unit.Artifact, Unit.ArtifactLevel, Health, MaximumHealth,
                     ArtifactCounters?.GetValueOrDefault(ArtifactCounter.Stack) ?? 0);
-            public long Speed => Unit.Stats.Speed * Math.Max(0L, SpeedRateBp) / 10000L;
-            public BattleUnitSnapshot Snapshot() => new BattleUnitSnapshot(Unit, Health, Readiness,
+            public long Speed => Stats.Speed * Math.Max(0L, SpeedRateBp) / 10000L;
+            public BattleUnitSnapshot Snapshot() => new BattleUnitSnapshot(Unit, Stats, Health, Readiness,
                 new ReadOnlyDictionary<string, int>(new Dictionary<string, int>(Cooldowns, StringComparer.Ordinal)),
                 Array.AsReadOnly(Statuses.ToArray()), ResourceAmount, InjuryAmount, OpeningAttackBonus,
                 Array.AsReadOnly(TriggeredTurnEffects.ToArray()), ArtifactCounters == null ? null :

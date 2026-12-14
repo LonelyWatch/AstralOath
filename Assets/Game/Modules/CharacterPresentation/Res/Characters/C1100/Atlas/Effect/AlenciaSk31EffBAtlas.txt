@@ -1,0 +1,160 @@
+
+alencia_sk3_1eff_b.sct
+size: 792,854
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+blackwave_1
+  rotate: false
+  xy: 289, 582
+  size: 263, 263
+  orig: 263, 263
+  offset: 0, 0
+  index: -1
+blackwave_2
+  rotate: false
+  xy: 2, 2
+  size: 578, 578
+  orig: 578, 578
+  offset: 0, 0
+  index: -1
+bodydust_1_2
+  rotate: false
+  xy: 726, 532
+  size: 22, 25
+  orig: 22, 25
+  offset: 0, 0
+  index: -1
+crater
+  rotate: false
+  xy: 630, 562
+  size: 160, 94
+  orig: 160, 94
+  offset: 0, 0
+  index: -1
+dust_sg_1_5
+  rotate: false
+  xy: 554, 753
+  size: 44, 92
+  orig: 44, 92
+  offset: 0, 0
+  index: -1
+dust_sg_1_6
+  rotate: false
+  xy: 726, 411
+  size: 57, 119
+  orig: 57, 119
+  offset: 0, 0
+  index: -1
+dust_sg_1_7
+  rotate: true
+  xy: 600, 763
+  size: 38, 113
+  orig: 38, 113
+  offset: 0, 0
+  index: -1
+dust_sg_1_8
+  rotate: false
+  xy: 753, 118
+  size: 32, 77
+  orig: 32, 77
+  offset: 0, 0
+  index: -1
+dust_sg_1_9
+  rotate: true
+  xy: 646, 841
+  size: 11, 30
+  orig: 11, 30
+  offset: 0, 0
+  index: -1
+dust_sg_2_2
+  rotate: true
+  xy: 2, 582
+  size: 270, 285
+  orig: 270, 285
+  offset: 0, 0
+  index: -1
+dust_sg_3_3
+  rotate: false
+  xy: 726, 289
+  size: 54, 120
+  orig: 54, 120
+  offset: 0, 0
+  index: -1
+dust_sg_3_4
+  rotate: false
+  xy: 554, 582
+  size: 74, 169
+  orig: 74, 169
+  offset: 0, 0
+  index: -1
+dust_sg_3_5
+  rotate: true
+  xy: 582, 2
+  size: 114, 208
+  orig: 114, 208
+  offset: 0, 0
+  index: -1
+dust_turn_f_1_2
+  rotate: true
+  xy: 715, 763
+  size: 30, 43
+  orig: 30, 43
+  offset: 0, 0
+  index: -1
+fire_pati_1
+  rotate: false
+  xy: 646, 803
+  size: 35, 36
+  orig: 35, 36
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 582, 118
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+groundwave_1_1
+  rotate: true
+  xy: 582, 289
+  size: 271, 46
+  orig: 271, 46
+  offset: 0, 0
+  index: -1
+groundwave_1_2
+  rotate: true
+  xy: 630, 289
+  size: 271, 46
+  orig: 271, 46
+  offset: 0, 0
+  index: -1
+groundwave_1_3
+  rotate: true
+  xy: 678, 289
+  size: 271, 46
+  orig: 271, 46
+  offset: 0, 0
+  index: -1
+kickwave_round_w_1
+  rotate: false
+  xy: 630, 658
+  size: 141, 51
+  orig: 141, 51
+  offset: 0, 0
+  index: -1
+kickwave_round_w_2
+  rotate: false
+  xy: 630, 711
+  size: 141, 50
+  orig: 141, 50
+  offset: 0, 0
+  index: -1
+white_line8
+  rotate: false
+  xy: 600, 803
+  size: 44, 44
+  orig: 44, 44
+  offset: 0, 0
+  index: -1

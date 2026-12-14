@@ -84,7 +84,7 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
-        // Incremental release sync: never replace existing collector metadata or texture import settings.
+        // The incremental path keeps collector identities and populates missing animation texture overrides.
         public static void SynchronizeCollectors()
         {
             CharacterLabAddressRule.Invalidate();
@@ -129,6 +129,27 @@ namespace AstralOath.Editor
                     PackRuleName = nameof(CharacterLabPackRule)
                 });
             }
+            // A PNG can be present in the collector even though it still uses the default UI sprite import.
+            // Restrict repairs to manifest textures. Never reinterpret thumbnails or custom importer metadata.
+            var pendingTextures = new List<string>();
+            foreach (var path in canonical.Where(p => p.EndsWith(".png", StringComparison.OrdinalIgnoreCase)))
+            {
+                var importer = NameImporter.GetAtPath(path) as TextureImporter;
+                if (!importer) throw new BuildFailedException("缺失纹理导入器：" + path);
+                if (string.IsNullOrEmpty(importer.userData)) pendingTextures.Add(path);
+                else ValidateTextureSettings(path);
+            }
+            if (pendingTextures.Count != 0)
+            {
+                global::UnityEditor.AssetDatabase.StartAssetEditing();
+                try
+                {
+                    foreach (var path in pendingTextures) ApplyTextureSettings(path);
+                }
+                finally { global::UnityEditor.AssetDatabase.StopAssetEditing(); }
+                foreach (var path in pendingTextures) ValidateTextureSettings(path);
+            }
+            Debug.Log($"ASTRAL_CHARACTERLAB_TEXTURES_SYNC updated={pendingTextures.Count}");
             if (additions.Count != 0)
             {
                 foreach (var collector in additions) AssetBundleCollectorSettingData.CreateCollector(group, collector);

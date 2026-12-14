@@ -27,6 +27,12 @@ namespace AstralOath.Shared.Battle
         public int EffectivenessBp { get; }
         public int EffectResistanceBp { get; }
 
+        internal BattleStats WithMaxHealth(int health) => new BattleStats(Attack, health, Defense, Speed,
+            CritChanceBp, CritDamageBp, EffectivenessBp, EffectResistanceBp);
+
+        internal static int RescaleCurrentHealth(int current, int oldMaximum, int newMaximum) =>
+            (int)((long)current * newMaximum / oldMaximum);
+
         private static int NonNegative(int value, string parameter)
         {
             if (value < 0) throw new ArgumentOutOfRangeException(parameter);

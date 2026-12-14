@@ -1,0 +1,55 @@
+
+melisa_sk1eff_f_target.sct
+size: 475,336
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+coffin1
+  rotate: true
+  xy: 2, 173
+  size: 161, 350
+  orig: 161, 350
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+melisa_idle_p_1
+  rotate: false
+  xy: 390, 67
+  size: 28, 27
+  orig: 28, 27
+  offset: 0, 0
+  index: -1
+melisa_idle_p_2
+  rotate: false
+  xy: 357, 67
+  size: 31, 29
+  orig: 31, 29
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 173, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 354, 162
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+trf_1_5
+  rotate: false
+  xy: 357, 2
+  size: 44, 63
+  orig: 44, 63
+  offset: 0, 0
+  index: -1

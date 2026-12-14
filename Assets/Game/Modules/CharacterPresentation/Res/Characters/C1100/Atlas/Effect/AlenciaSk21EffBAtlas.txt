@@ -1,0 +1,160 @@
+
+alencia_sk2_1eff_b.sct
+size: 685,252
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+blackline_1
+  rotate: false
+  xy: 598, 2
+  size: 52, 85
+  orig: 52, 85
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_1
+  rotate: true
+  xy: 341, 93
+  size: 123, 31
+  orig: 123, 31
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_2
+  rotate: true
+  xy: 546, 2
+  size: 179, 50
+  orig: 179, 50
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_3
+  rotate: false
+  xy: 542, 183
+  size: 90, 65
+  orig: 90, 65
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_4
+  rotate: false
+  xy: 374, 173
+  size: 92, 44
+  orig: 92, 44
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_5
+  rotate: true
+  xy: 598, 89
+  size: 81, 44
+  orig: 81, 44
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_6
+  rotate: true
+  xy: 468, 173
+  size: 76, 72
+  orig: 76, 72
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_7
+  rotate: true
+  xy: 180, 93
+  size: 89, 106
+  orig: 89, 106
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_8
+  rotate: false
+  xy: 373, 219
+  size: 49, 31
+  orig: 49, 31
+  offset: 0, 0
+  index: -1
+dust_turn_b_1_9
+  rotate: true
+  xy: 145, 177
+  size: 63, 31
+  orig: 63, 31
+  offset: 0, 0
+  index: -1
+dust_turn_b_2_1
+  rotate: true
+  xy: 634, 172
+  size: 57, 33
+  orig: 57, 33
+  offset: 0, 0
+  index: -1
+dust_turn_b_2_2
+  rotate: false
+  xy: 178, 184
+  size: 100, 55
+  orig: 100, 55
+  offset: 0, 0
+  index: -1
+dust_turn_b_2_3
+  rotate: true
+  xy: 424, 219
+  size: 31, 41
+  orig: 31, 41
+  offset: 0, 0
+  index: -1
+dust_turn_b_2_4
+  rotate: false
+  xy: 644, 89
+  size: 39, 41
+  orig: 39, 41
+  offset: 0, 0
+  index: -1
+dust_turn_b_2_5
+  rotate: true
+  xy: 644, 132
+  size: 30, 37
+  orig: 30, 37
+  offset: 0, 0
+  index: -1
+dust_turn_f_p_1
+  rotate: true
+  xy: 341, 218
+  size: 31, 30
+  orig: 31, 30
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 375, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+kickwave_round_1
+  rotate: true
+  xy: 288, 93
+  size: 141, 51
+  orig: 141, 51
+  offset: 0, 0
+  index: -1
+kickwave_round_2
+  rotate: false
+  xy: 2, 177
+  size: 141, 50
+  orig: 141, 50
+  offset: 0, 0
+  index: -1
+shock_r_1_1
+  rotate: true
+  xy: 2, 92
+  size: 83, 176
+  orig: 83, 176
+  offset: 0, 0
+  index: -1
+shock_r_1_2
+  rotate: true
+  xy: 2, 2
+  size: 88, 186
+  orig: 88, 186
+  offset: 0, 0
+  index: -1
+shock_r_1_3
+  rotate: true
+  xy: 190, 2
+  size: 89, 183
+  orig: 89, 183
+  offset: 0, 0
+  index: -1

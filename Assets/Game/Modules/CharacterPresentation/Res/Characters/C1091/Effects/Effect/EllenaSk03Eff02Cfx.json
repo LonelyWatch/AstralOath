@@ -1,0 +1,28 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ellena_sk03_eff_02",
+      "z": "100",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ellena_sk03_pati03",
+      "z": "80",
+      "format": "particle",
+      "lifeTime": "1500"
+    },
+    {
+      "source": "ellena_sk03_BG01",
+      "z": "60",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ellena_sk03_BG_back02",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

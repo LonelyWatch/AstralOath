@@ -1,0 +1,26 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "crozet_m_skill_03",
+      "z": "3",
+      "format": "spine"
+    },
+    {
+      "source": "crozet_m_skill_03_pati",
+      "x": "50",
+      "y": "200",
+      "z": "3",
+      "delay": "3400",
+      "format": "particle"
+    },
+    {
+      "source": "crozet_m_skill_03_magicsircle",
+      "x": "64",
+      "y": "-28",
+      "z": "-1",
+      "scale": "1,0.24",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ellena_sk02_pati02",
+      "y": "200",
+      "z": "20",
+      "delay": "2200",
+      "format": "particle"
+    },
+    {
+      "source": "ellena_sk02_pati04",
+      "z": "15",
+      "delay": "2200",
+      "format": "particle"
+    },
+    {
+      "source": "ellena_sk02_pati04",
+      "z": "14",
+      "delay": "2200",
+      "format": "particle"
+    },
+    {
+      "source": "ellena_sk02_pati05",
+      "z": "10",
+      "delay": "2366",
+      "format": "particle"
+    },
+    {
+      "source": "ellena_sk02_eff_target",
+      "y": "0",
+      "z": "0",
+      "format": "spine",
+      "globalZ": 20.0
+    },
+    {
+      "source": "ellena_sk02_pati03",
+      "y": "250",
+      "scale": "1.3",
+      "delay": "2400",
+      "format": "particle",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ellena_sk02_eff_target_back",
+      "format": "spine",
+      "globalZ": -1.0
+    }
+  ]
+}

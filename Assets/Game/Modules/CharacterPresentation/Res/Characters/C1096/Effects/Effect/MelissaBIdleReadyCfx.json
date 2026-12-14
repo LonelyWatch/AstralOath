@@ -1,0 +1,45 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "melisa_b_idle_readyeff_b",
+      "z": "-10",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_b_idle_readyeff_b2",
+      "ani": "animation,b_idle",
+      "z": "-52",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "melisa_b_idle_readyeff_f",
+      "ani": "animation,b_idle",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "melisa_coffin",
+      "ani": "b_idle_ready,b_idle",
+      "z": "-11",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "melisa_b_idleeff_b",
+      "z": "-10",
+      "delay": "999",
+      "format": "spine",
+      "loop": 1
+    },
+    {
+      "source": "melisa_b_idleeff_b2",
+      "z": "-50",
+      "delay": "1000",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

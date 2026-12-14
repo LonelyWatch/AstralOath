@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ellena_sk02_eff_self_back.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ellena_sk02_eff_self_back.atlas",
+  "pages": [
+    {
+      "name": "ellena_sk02_eff_self_back.sct",
+      "address": "characterlab/source/effect/ellena_sk02_eff_self_back.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

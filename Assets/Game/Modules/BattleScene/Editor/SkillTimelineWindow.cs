@@ -131,7 +131,12 @@ namespace AstralOath.Client.BattleScene.Editor
                     var parent = speedParent ?? burnParent ?? counterParent ?? statusParent ?? authority;
                     int slot = (int?)parent?["slot"] ?? index + 1;
                     string status = (string)statusParent?["alternatePresentationStatus"];
-                    string statusKey = status == null ? null : "battle.status." + status.ToLowerInvariant() + ".name";
+                    string statusKey = status switch
+                    {
+                        null => null,
+                        "RandomCriticalRoll" => (string)statusParent["alternateNameKey"],
+                        _ => "battle.status." + status.ToLowerInvariant() + ".name"
+                    };
                     string statusName = statusKey != null && labels.TryGetValue(statusKey, out var text) ? text : status;
                     bool randomRoll = (string)(authority ?? burnParent ?? statusParent)?["alternatePresentationStatus"] == "RandomMiddleRoll";
                     return new Skill

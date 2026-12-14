@@ -52,12 +52,17 @@ namespace AstralOath.Client.BattleScene
         internal void PresentStatusGain(BattleFlowEvent item, BattlePreviewActor recipient)
         {
             if (disposed || !recipient || item?.Kind != BattleFlowEventKind.StatusApplied || item.Status == null) return;
-            // cs_player.cs_effect and cs_eff_bone describe the gain animation separately from the HUD icon.
-            (string source, string bone) = item.Status.Kind switch
+            var (source, bone) = StatusCue(item.Status.Kind);
+            if (source != null && cues.TryMark(item.Sequence)) Show(source, recipient, bone);
+        }
+
+        // cs_player.cs_effect and cs_eff_bone describe the gain animation separately from the HUD icon.
+        private static (string Source, string Bone) StatusCue(BattleStatusKind kind) => kind switch
             {
                 BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp => ("stse_attackpower_up", "top"),
                 BattleStatusKind.DefenseUp or BattleStatusKind.CriticalResistanceUp or BattleStatusKind.EffectivenessUp
-                    or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort => ("stse_defense_up", "top"),
+                    or BattleStatusKind.EffectResistanceUp or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort => ("stse_defense_up", "top"),
+                BattleStatusKind.Curse => ("stse_bleed", "target"),
                 BattleStatusKind.SpeedUp or BattleStatusKind.GreaterSpeedUp => ("stse_speed_up", "top"),
                 BattleStatusKind.Immunity => ("stse_immune_weak", "top"),
                 BattleStatusKind.Counter => ("stse_counter", "top"),
@@ -69,8 +74,6 @@ namespace AstralOath.Client.BattleScene
                 BattleStatusKind.ContinuousHealing => (BattleNativeFeedbackEffect.HealingSource, "target"),
                 _ => (null, null)
             };
-            if (source != null && cues.TryMark(item.Sequence)) Show(source, recipient, bone);
-        }
 
         private void Show(string source, BattlePreviewActor actor, string bone = null)
         {

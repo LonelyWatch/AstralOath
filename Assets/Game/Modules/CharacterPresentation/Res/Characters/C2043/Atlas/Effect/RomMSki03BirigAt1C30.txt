@@ -1,0 +1,27 @@
+
+roman_m_skill_03_biright.sct
+size: 232,403
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glow
+  rotate: false
+  xy: 2, 232
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ring_01
+  rotate: false
+  xy: 2, 2
+  size: 228, 228
+  orig: 228, 228
+  offset: 0, 0
+  index: -1
+spot_light
+  rotate: false
+  xy: 173, 232
+  size: 46, 146
+  orig: 46, 146
+  offset: 0, 0
+  index: -1

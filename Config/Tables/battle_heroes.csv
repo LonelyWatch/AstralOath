@@ -159,3 +159,13 @@
 ,c2053,character.basar_m.name,light,soul_weaver,taurus,soul_weaver_taurus_5,5,60,6,6,standard,694,4855,655,117,1500,15000,0,3000,none,0,0,0,0,0
 ,c3091,character.haatan.name,fire,thief,leo,thief_leo_3,3,60,6,6,standard,1081,4572,494,111,2300,15000,0,0,none,0,0,0,0,0
 ,c3092,character.lena.name,ice,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
+,c3093,character.ains.name,wind,warrior,libra,warrior_libra_3,3,60,6,6,standard,951,5517,583,104,1500,15000,0,0,none,0,0,0,0,0
+,c3094,character.eaton.name,light,knight,cancer,knight_cancer_3,3,60,6,6,standard,685,6403,703,91,1500,15000,0,0,none,0,0,0,0,0
+,c3095,character.batters.name,dark,warrior,taurus,warrior_taurus_3,3,60,6,6,standard,1039,5097,518,104,2300,16500,0,0,none,0,0,0,0,0
+,c2036,character.crozet_m.name,dark,knight,pisces,knight_pisces_4,4,60,6,6,standard,776,6021,718,98,1500,15000,0,1800,none,0,0,0,0,0
+,c1096,character.melissa.name,fire,mage,leo,mage_leo_5,5,60,6,6,standard,1412,4248,645,112,2300,15000,0,0,none,0,0,0,0,0
+,c2046,character.lidica_m.name,light,ranger,gemini,ranger_gemini_5,5,60,6,6,standard,1182,5299,571,114,1500,15000,1800,0,none,0,0,0,0,0
+,c1091,character.elena.name,ice,soul_weaver,gemini,soul_weaver_gemini_5,5,60,6,6,standard,649,5254,694,105,1500,15000,0,3000,none,0,0,0,0,0
+,c4065,character.archer_dark_c.name,dark,ranger,gemini,ranger_gemini_3,3,60,6,6,standard,1005,4693,532,109,1500,15000,1800,0,none,0,0,0,0,0
+,c2043,character.roman_m.name,light,mage,taurus,mage_taurus_4,4,60,6,6,standard,957,5016,645,112,1500,15000,1800,1800,none,0,0,0,0,0
+,c1100,character.alensia.name,wind,warrior,cancer,warrior_cancer_5,5,60,6,6,standard,975,7054,652,106,1500,15000,0,0,none,0,0,0,0,0

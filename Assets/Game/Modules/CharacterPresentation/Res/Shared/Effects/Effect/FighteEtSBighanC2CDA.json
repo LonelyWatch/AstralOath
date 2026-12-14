@@ -1,0 +1,43 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sk01_bighand_eff",
+      "x": "1000",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_sk_bighand_pati",
+      "x": "1750",
+      "y": "350",
+      "z": "6",
+      "delay": "267",
+      "format": "particle"
+    },
+    {
+      "source": "fighter_sk_bighand_pati2",
+      "x": "1590",
+      "y": "430",
+      "z": "6",
+      "delay": "300",
+      "format": "particle"
+    },
+    {
+      "source": "fighter_sk_bighand_pati3",
+      "x": "750",
+      "y": "450",
+      "z": "6",
+      "delay": "300",
+      "format": "particle"
+    },
+    {
+      "source": "fighter_sk_bighand_pati4",
+      "x": "-500",
+      "y": "450",
+      "z": "6",
+      "delay": "300",
+      "format": "particle"
+    }
+  ]
+}

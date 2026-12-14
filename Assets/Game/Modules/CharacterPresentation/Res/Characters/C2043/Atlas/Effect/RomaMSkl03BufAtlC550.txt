@@ -1,0 +1,90 @@
+
+roman_m_skll_03_buff.sct
+size: 847,307
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+attract_1
+  rotate: true
+  xy: 673, 136
+  size: 132, 128
+  orig: 132, 128
+  offset: 0, 0
+  index: -1
+attract_2
+  rotate: false
+  xy: 137, 173
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+c1
+  rotate: false
+  xy: 344, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+c2
+  rotate: false
+  xy: 405, 136
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+c3
+  rotate: false
+  xy: 478, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+circle_1_under
+  rotate: false
+  xy: 539, 136
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 173, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+one_1
+  rotate: false
+  xy: 746, 2
+  size: 99, 99
+  orig: 99, 99
+  offset: 0, 0
+  index: -1
+sheild1
+  rotate: true
+  xy: 2, 173
+  size: 132, 133
+  orig: 132, 133
+  offset: 0, 0
+  index: -1
+sheild2
+  rotate: false
+  xy: 612, 2
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+shield3
+  rotate: false
+  xy: 271, 173
+  size: 132, 132
+  orig: 132, 132
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

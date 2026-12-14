@@ -1,5 +1,7 @@
 # Arena
 
+角色效果筛选使用战斗效果表。增加新效果时，先用 `Tools/Arena/ImportFilterList.py --refresh-keys --check` 检查原位映射，补齐 `EffectFilterKey` 和分组，再运行 `HeroUiAuthor.Generate` 及 `ArenaUiBuilder.SyncRosterEffects`。后者同步已有选项的可选性和扩展项。主页与竞技场共用一份筛选预制，须同时检查两边的英雄索引。
+
 ## 共用备战编队
 
 `FormationPresenter.BindModels` 按模板和元素皮肤复用已就绪的待机模型，先移出所有旧站位，再匹配新站位。页内最多保留四名当前角色和四名最近使用的角色。暂存角色停止动画与相机，其额外 ARGB32 渲染纹理合计上限为 32 MiB，超限按最早移出顺序释放。未完成的加载随换队取消，关页释放全部角色。首次进入、缓存淘汰及模型或皮肤不同的情况仍按需加载。

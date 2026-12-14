@@ -91,6 +91,10 @@ STATUSES = (
     ("ReviveBuff", "Buff", "stic_bless"),
     ("Lovely", "Buff", "stic_lovely_aura"),
     ("WarGod", "Buff", "stic_wargod_aura"),
+    ("Laceration", "Debuff", "stic_laceration"),
+    ("Curse", "Debuff", "stic_curse2"),
+    ("MindsEye", "Buff", "stic_wildeye"),
+    ("EffectResistanceUp", "Buff", "stic_res_inc"),
 )
 
 

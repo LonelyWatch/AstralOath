@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "sk02_eff_target_front",
+      "z": "6",
+      "format": "spine"
+    },
+    {
+      "source": "fighter_sk_stone_target_pati",
+      "x": "525",
+      "y": "250",
+      "z": "7",
+      "delay": "67",
+      "format": "particle"
+    }
+  ]
+}

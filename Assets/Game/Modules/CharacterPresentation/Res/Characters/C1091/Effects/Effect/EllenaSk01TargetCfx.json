@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ellena_sk01_eff_target",
+      "z": "8",
+      "format": "spine"
+    },
+    {
+      "source": "ellena_sk01_pati",
+      "z": "30",
+      "delay": "1366",
+      "format": "particle"
+    }
+  ]
+}

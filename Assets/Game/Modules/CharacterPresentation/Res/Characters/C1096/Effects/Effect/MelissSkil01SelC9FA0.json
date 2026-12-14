@@ -1,0 +1,26 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "melisa_sk1eff_b_self",
+      "z": "-10",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_sk1eff_b2_self",
+      "z": "-70",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_sk1eff_f_self",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_coffin",
+      "ani": "skill1",
+      "z": "-11",
+      "format": "spine"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "melisa_sk1eff_b_target",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_sk1eff_f_target",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "melisa_sk1eff_b2_target",
+      "z": "-70",
+      "format": "spine"
+    },
+    {
+      "source": "melissa_skill_01_pati01",
+      "z": "1",
+      "scale": "0.7",
+      "delay": "600",
+      "format": "particle"
+    }
+  ]
+}

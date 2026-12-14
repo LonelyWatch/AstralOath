@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/batters.scsp/json",
+  "atlasAddress": "characterlab/source/model/batters.atlas",
+  "pages": [
+    {
+      "name": "batters.sct",
+      "address": "characterlab/source/model/batters.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

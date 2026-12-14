@@ -1,0 +1,195 @@
+
+alencia_sk3_2eff_b.sct
+size: 255,1436
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_sky_alen
+  rotate: true
+  xy: 2, 2
+  size: 515, 238
+  orig: 515, 238
+  offset: 0, 0
+  index: -1
+dust_w_1_1
+  rotate: true
+  xy: 218, 1125
+  size: 67, 35
+  orig: 67, 35
+  offset: 0, 0
+  index: -1
+dust_w_1_2
+  rotate: false
+  xy: 195, 1405
+  size: 39, 25
+  orig: 39, 25
+  offset: 0, 0
+  index: -1
+dust_w_1_3
+  rotate: true
+  xy: 221, 804
+  size: 44, 14
+  orig: 44, 14
+  offset: 0, 0
+  index: -1
+dust_w_1_4
+  rotate: false
+  xy: 110, 1397
+  size: 53, 37
+  orig: 53, 37
+  offset: 0, 0
+  index: -1
+dust_w_1_5
+  rotate: false
+  xy: 121, 1125
+  size: 95, 48
+  orig: 95, 48
+  offset: 0, 0
+  index: -1
+dust_w_1_6
+  rotate: false
+  xy: 118, 1260
+  size: 81, 42
+  orig: 81, 42
+  offset: 0, 0
+  index: -1
+energyline_2
+  rotate: false
+  xy: 110, 1304
+  size: 38, 91
+  orig: 38, 91
+  offset: 0, 0
+  index: -1
+fire_pati_1
+  rotate: false
+  xy: 195, 1367
+  size: 35, 36
+  orig: 35, 36
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 679
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 519
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 121, 1004
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_ale_1_5
+  rotate: true
+  xy: 201, 1248
+  size: 55, 48
+  orig: 55, 48
+  offset: 0, 0
+  index: -1
+smoke_ale_1_6
+  rotate: false
+  xy: 165, 1363
+  size: 28, 71
+  orig: 28, 71
+  offset: 0, 0
+  index: -1
+smoke_ale_1_7
+  rotate: false
+  xy: 194, 1194
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+smoke_ale_1_8
+  rotate: false
+  xy: 118, 1175
+  size: 74, 83
+  orig: 74, 83
+  offset: 0, 0
+  index: -1
+smoke_ale_1_9
+  rotate: true
+  xy: 2, 1286
+  size: 143, 106
+  orig: 143, 106
+  offset: 0, 0
+  index: -1
+smoke_ale_2_1
+  rotate: false
+  xy: 128, 934
+  size: 121, 68
+  orig: 121, 68
+  offset: 0, 0
+  index: -1
+smoke_ale_2_2
+  rotate: true
+  xy: 199, 1305
+  size: 60, 42
+  orig: 60, 42
+  offset: 0, 0
+  index: -1
+smoke_ale_2_3
+  rotate: true
+  xy: 2, 1142
+  size: 142, 114
+  orig: 142, 114
+  offset: 0, 0
+  index: -1
+smoke_ale_2_4
+  rotate: true
+  xy: 128, 850
+  size: 82, 125
+  orig: 82, 125
+  offset: 0, 0
+  index: -1
+smoke_ale_2_5
+  rotate: false
+  xy: 2, 850
+  size: 124, 144
+  orig: 124, 144
+  offset: 0, 0
+  index: -1
+smoke_ale_2_6
+  rotate: true
+  xy: 2, 996
+  size: 144, 117
+  orig: 144, 117
+  offset: 0, 0
+  index: -1
+smoke_ale_2_7
+  rotate: true
+  xy: 173, 712
+  size: 134, 46
+  orig: 134, 46
+  offset: 0, 0
+  index: -1
+smoke_ale_2_8
+  rotate: true
+  xy: 221, 712
+  size: 90, 29
+  orig: 90, 29
+  offset: 0, 0
+  index: -1
+smoke_ale_2_9
+  rotate: true
+  xy: 150, 1304
+  size: 57, 47
+  orig: 57, 47
+  offset: 0, 0
+  index: -1
+wave_big_m_1_3
+  rotate: false
+  xy: 186, 519
+  size: 63, 191
+  orig: 63, 191
+  offset: 0, 0
+  index: -1

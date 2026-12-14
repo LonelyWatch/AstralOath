@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "wanda_skill_3-2",
+      "z": "300",
+      "format": "spine"
+    },
+    {
+      "source": "wanda_skill_3-2_splash",
+      "z": "300",
+      "format": "spine"
+    },
+    {
+      "source": "wanda_c_particle",
+      "x": "700",
+      "z": "-30",
+      "delay": "466",
+      "format": "particle"
+    }
+  ]
+}

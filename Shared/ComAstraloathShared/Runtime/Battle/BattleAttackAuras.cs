@@ -71,6 +71,24 @@ namespace AstralOath.Shared.Battle
                 return Math.Min(strongest, Basis);
             }
 
+            private void ApplyCurseDamage(Unit attacked, int received, AttackAuras auras, Dictionary<string, int> limitedDamage)
+            {
+                foreach (var bearer in units)
+                {
+                    if (!bearer.Alive || bearer == attacked || bearer.Side != attacked.Side) continue;
+                    var curse = bearer.Status(BattleStatusKind.Curse);
+                    if (curse == null) continue;
+                    var source = Get(curse.SourceId);
+                    if (source == null) continue;
+                    int damage = ScaleHealth(received, curse.Strength);
+                    if (damage == 0) continue;
+                    int healthBefore = bearer.Health;
+                    int lost = ProjectAdditionalDamage(source, bearer, damage, auras, limitedDamage);
+                    // ProjectDamage may already have revived the bearer after this lethal hit.
+                    if (lost == healthBefore && source.Side != bearer.Side) ResolveEnemyDefeats(source, 1);
+                }
+            }
+
             private int ProjectAdditionalDamage(Unit source, Unit target, int damage, AttackAuras auras,
                 Dictionary<string, int> limitedDamage = null)
             {

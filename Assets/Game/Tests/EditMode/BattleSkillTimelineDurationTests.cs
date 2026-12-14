@@ -16,6 +16,24 @@ namespace AstralOath.Tests
         private const string PreviewTypeName =
             "AstralOath.Client.BattleScene.Editor.SkillTimelinePreviewSession, AstralOath.Client.BattleScene.Editor";
 
+        [Test]
+        public void RandomCriticalTimelineUsesTheAlternateSkillName()
+        {
+            var type = Type.GetType("AstralOath.Client.BattleScene.Editor.SkillTimelineWindow, AstralOath.Client.BattleScene.Editor", true);
+            var window = ScriptableObject.CreateInstance(type);
+            try
+            {
+                var skills = ((Array)type.GetField("skills", Instance).GetValue(window)).Cast<object>();
+                var roll = skills.Single(row => (string)row.GetType().GetField("Hero", Instance).GetValue(row) == "c3093"
+                    && (string)row.GetType().GetField("Id", Instance).GetValue(row) == "c_ains_skill_02");
+                Assert.That(roll.GetType().GetField("SlotLabel", Instance).GetValue(roll), Is.EqualTo("S1 · 会心一击"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+            }
+        }
+
         [TestCase("c1017", "c_acha_skill_02", 3.733f)]
         [TestCase("c1008", "c_aming_skill_03", 6.0666f)]
         [TestCase("c1023", "c_kylon_skill_01", 2.7f)]

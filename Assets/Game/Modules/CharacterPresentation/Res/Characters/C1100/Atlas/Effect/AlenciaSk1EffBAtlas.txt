@@ -1,0 +1,90 @@
+
+alencia_sk1eff_b.sct
+size: 488,235
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 162, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: true
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 333, 84
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+taildust_2_4
+  rotate: true
+  xy: 2, 186
+  size: 38, 48
+  orig: 38, 48
+  offset: 0, 0
+  index: -1
+taildust_2_5
+  rotate: false
+  xy: 262, 206
+  size: 99, 27
+  orig: 99, 27
+  offset: 0, 0
+  index: -1
+taildust_2_6
+  rotate: false
+  xy: 363, 206
+  size: 95, 24
+  orig: 95, 24
+  offset: 0, 0
+  index: -1
+taildust_2_7
+  rotate: true
+  xy: 333, 2
+  size: 80, 153
+  orig: 80, 153
+  offset: 0, 0
+  index: -1
+taildust_2_8
+  rotate: true
+  xy: 144, 186
+  size: 30, 116
+  orig: 30, 116
+  offset: 0, 0
+  index: -1
+taildust_3_5
+  rotate: false
+  xy: 52, 186
+  size: 90, 33
+  orig: 90, 33
+  offset: 0, 0
+  index: -1
+taildust_3_6
+  rotate: false
+  xy: 454, 84
+  size: 28, 73
+  orig: 28, 73
+  offset: 0, 0
+  index: -1
+taildust_3_7
+  rotate: true
+  xy: 262, 173
+  size: 16, 69
+  orig: 16, 69
+  offset: 0, 0
+  index: -1
+taildust_3_8
+  rotate: true
+  xy: 144, 218
+  size: 13, 24
+  orig: 13, 24
+  offset: 0, 0
+  index: -1

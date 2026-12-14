@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "melisa_idleeff",
+      "z": "20",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

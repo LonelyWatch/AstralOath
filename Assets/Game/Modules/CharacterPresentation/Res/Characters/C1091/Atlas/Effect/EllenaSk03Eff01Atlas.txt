@@ -1,0 +1,118 @@
+
+ellena_sk03_eff_01.sct
+size: 500,966
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_soft_2
+  rotate: false
+  xy: 2, 377
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 2, 265
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: true
+  xy: 297, 266
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: true
+  xy: 275, 434
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+flamedust_4
+  rotate: true
+  xy: 2, 735
+  size: 166, 235
+  orig: 166, 235
+  offset: 0, 0
+  index: -1
+flamedust_5
+  rotate: false
+  xy: 2, 33
+  size: 334, 230
+  orig: 334, 230
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 239, 757
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ice_pt2
+  rotate: false
+  xy: 338, 46
+  size: 153, 218
+  orig: 153, 218
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 2, 2
+  size: 428, 29
+  orig: 428, 29
+  offset: 0, 0
+  index: -1
+septc_1
+  rotate: false
+  xy: 2, 529
+  size: 267, 204
+  orig: 267, 204
+  offset: 0, 0
+  index: -1
+septc_2
+  rotate: false
+  xy: 271, 603
+  size: 185, 152
+  orig: 185, 152
+  offset: 0, 0
+  index: -1
+water_spray_03
+  rotate: true
+  xy: 2, 903
+  size: 61, 63
+  orig: 61, 63
+  offset: 0, 0
+  index: -1
+water_spray_04
+  rotate: false
+  xy: 67, 903
+  size: 77, 51
+  orig: 77, 51
+  offset: 0, 0
+  index: -1
+weaphon
+  rotate: true
+  xy: 410, 757
+  size: 71, 80
+  orig: 71, 80
+  offset: 0, 0
+  index: -1
+weaphon01_02
+  rotate: false
+  xy: 410, 830
+  size: 68, 62
+  orig: 68, 62
+  offset: 0, 0
+  index: -1
+weaphon01_03
+  rotate: false
+  xy: 432, 2
+  size: 66, 42
+  orig: 66, 42
+  offset: 0, 0
+  index: -1
