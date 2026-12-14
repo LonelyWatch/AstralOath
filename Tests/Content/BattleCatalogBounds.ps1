@@ -10,6 +10,21 @@ if (-not $OutputDirectory) { $OutputDirectory = Join-Path $Repo '.artifacts/batt
 $JsonDir = [IO.Path]::GetFullPath($JsonDir)
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 . (Join-Path $Repo 'Tools/Config/ValidatBattCatal7888.ps1')
+# Export indexes must preserve every row, including duplicates and case distinctions.
+$indexRows = @(
+    [pscustomobject]@{ skillId = 'c1001.s1'; order = 2 }
+    [pscustomobject]@{ skillId = 'C1001.s1'; order = 3 }
+    [pscustomobject]@{ skillId = 'c1001.s1'; order = 1 }
+)
+$index = New-BattleRowIndex -Rows $indexRows -Field skillId
+if ($index.Count -ne 2 -or ($index['c1001.s1'].order -join ',') -cne '2,1' -or
+    $index["c10`u{ad}01.s1"].Count -ne 2 -or
+    $index['C1001.s1'].Count -ne 1 -or $index.ContainsKey('missing') -or
+    -not [object]::ReferenceEquals($indexRows[0], $index['c1001.s1'][0]) -or
+    (New-BattleRowIndex -Rows @() -Field skillId).Count -ne 0) {
+    throw 'Export row indexing lost case, multiplicity, order or isolation between calls.'
+}
+
 $inputs = @('battle_battleheroes.json','battle_battlegrowthpresets.json','battle_battleawakeningsteps.json',
     'battle_battlespecialties.json','battle_battleskills.json','battle_battleskilleffects.json',
     'battle_battleskillenhancements.json','battle_battlemessages.json')

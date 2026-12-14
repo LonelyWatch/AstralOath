@@ -1253,6 +1253,21 @@ $script:BattleHarmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown',
 
         'HitChanceDown','Unbuffable','Targeted','Bomb','VampiricTouch','MagicNail','Sleep','Restrict','Bind','Venom','Frostbite','Rupture','Curse','Laceration')
 
+function New-BattleRowIndex {
+    param([object[]]$Rows, [string]$Field)
+
+    # Preserve source order and duplicates. The validation below must still see ambiguous IDs.
+    # Match PowerShell -ceq, including its invariant culture comparison.
+    $index = [hashtable]::new([StringComparer]::InvariantCulture)
+    foreach ($row in $Rows) {
+        $key = [string]$row.$Field
+        if (-not $index.ContainsKey($key)) { $index[$key] = [Collections.Generic.List[object]]::new() }
+        $index[$key].Add($row)
+    }
+    foreach ($key in @($index.Keys)) { $index[$key] = $index[$key].ToArray() }
+    return $index
+}
+
 function New-BattleCatalogData {
 
     param([string]$Repo, [string]$JsonDir, [object[]]$CharacterMessages)
@@ -1351,6 +1366,13 @@ function New-BattleCatalogData {
 
 
 
+    # Each export owns its input snapshot, including the presence of coefficients in the source CSV.
+    $effectsBySkill = New-BattleRowIndex -Rows $effects -Field skillId
+    $enhancementsBySkill = New-BattleRowIndex -Rows $enhancements -Field skillId
+    $sourceById = New-BattleRowIndex -Rows $sourceSkillRows -Field id
+    $skillsByHero = New-BattleRowIndex -Rows $skills -Field heroId
+    $awakeningByHero = New-BattleRowIndex -Rows $awakeningSteps -Field heroId
+
     $heroNames = foreach ($hero in $heroes) {
 
         $id = $hero.id
@@ -1391,7 +1413,7 @@ function New-BattleCatalogData {
 
         }
 
-        $ranks = @($awakeningSteps | Where-Object heroId -CEQ $id | Select-Object -ExpandProperty rank | Sort-Object)
+        $ranks = @(($awakeningByHero[$id] ?? @()) | Select-Object -ExpandProperty rank | Sort-Object)
 
         if (($ranks -join ',') -cne '1,2,3,4,5,6') {
 
@@ -1399,7 +1421,7 @@ function New-BattleCatalogData {
 
         }
 
-        $ownedSkills = @($skills | Where-Object heroId -CEQ $id)
+        $ownedSkills = $skillsByHero[$id] ?? @()
 
         if ($id -ceq 'c2053' -and (
             @($ownedSkills | Where-Object { $_.id -ceq 'c2053.s7' -and $_.hidden }).Count -ne 1 -or
@@ -1462,9 +1484,10 @@ function New-BattleCatalogData {
 
             }
 
-            $hasDamageEffect = @($effects | Where-Object { $_.skillId -ceq $key -and $_.operation -ceq 'damage' }).Count -gt 0
+            $skillEffects = $effectsBySkill[$key] ?? @()
+            $hasDamageEffect = @($skillEffects | Where-Object operation -CEQ 'damage').Count -gt 0
 
-            $coefficientSource = @($sourceSkillRows | Where-Object id -CEQ $key)
+            $coefficientSource = $sourceById[$key] ?? @()
 
             if ($hasDamageEffect -and ($null -eq $skill.attackRateBp -or $null -eq $skill.powerBp -or
 
@@ -1488,7 +1511,7 @@ function New-BattleCatalogData {
 
                 $limit = if ($property.EndsWith('PenetrationBp', [StringComparison]::OrdinalIgnoreCase)) { 10000 } else { 100000 }
 
-                if ($null -ne $coefficient -and (($coefficient -lt 1 -and -not ($property -ceq 'attackRateBp' -and $coefficient -eq 0 -and ($skill.casterHealthDamageBp -gt 0 -or $skill.casterDefenseDamageBp -gt 0 -or ($key -ceq 'c1089.s3' -and @($effects | Where-Object { $_.skillId -ceq $key -and $_.operation -ceq 'borrow_highest_allied_attack' }).Count -eq 1)))) -or $coefficient -gt $limit)) {
+                if ($null -ne $coefficient -and (($coefficient -lt 1 -and -not ($property -ceq 'attackRateBp' -and $coefficient -eq 0 -and ($skill.casterHealthDamageBp -gt 0 -or $skill.casterDefenseDamageBp -gt 0 -or ($key -ceq 'c1089.s3' -and @($skillEffects | Where-Object operation -CEQ 'borrow_highest_allied_attack').Count -eq 1)))) -or $coefficient -gt $limit)) {
 
                     throw "Battle skill coefficient $property is invalid for $key."
 
@@ -1521,7 +1544,7 @@ function New-BattleCatalogData {
 
     foreach ($skill in $skills) {
 
-        $program = @($effects | Where-Object skillId -CEQ $skill.id | Sort-Object order)
+        $program = @(($effectsBySkill[$skill.id] ?? @()) | Sort-Object order)
         foreach ($form in $script:BattleSourceForms.Keys.Where({ $_.StartsWith($skill.id + '.', [StringComparison]::Ordinal) })) {
             if ($form -cnotin $program.id) { throw "Missing fixed source operand $form." }
         }
@@ -2203,7 +2226,7 @@ function New-BattleCatalogData {
 
         }
 
-        $steps = @($enhancements | Where-Object skillId -CEQ $skill.id | Sort-Object step)
+        $steps = @(($enhancementsBySkill[$skill.id] ?? @()) | Sort-Object step)
 
         $pools = @($program | Where-Object { $_.operation -cin @('random_statuses','random_status_after_transfer') })
 
