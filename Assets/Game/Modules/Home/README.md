@@ -1,5 +1,7 @@
 # Home
 
+在英雄页选择左侧第一项总览，支持转职的实例会在“前往成长庇护”下方显示操作按钮。首次确认使用服务端返回的本次价格与余额，已解锁后直接切换。接入 `HeroInventoryBinder` 时传入养成 API 和 `SpecialtyTransition`。切换后按实例 ID 保持选中，名称或技能筛选挡住新形态时才清理相应条件。共用按钮与弹层由 `ArenaUiBuilder.AddHeroFormControls` 增量生成，接口见[背包与养成](../../../../Server/Host/Inventory/README.md)。
+
 修改技能卡关联效果后重新生成 `HomeHeroArt`，分别对照三觉前后图标，尤其是先缩短强化再附加弱化的技能。英雄详情的技能关联图标复用战斗状态清单与 `UnitPresentation` 引用。同步新状态时，先刷新战斗状态，再重建英雄美术索引。
 
 核对被动技能卡时，同时检查隐藏追加动作附加的弱化效果，尤其是有独立命中概率的效果。

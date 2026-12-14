@@ -60,6 +60,34 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void SpecialtyUsesOnlyTheSelectedInstancesQuoteAndNeverReusesAPaidRequest()
+        {
+            var hero = new HeroInventoryItem { instanceId = "one", templateId = "c1001" };
+            var state = JsonUtility.FromJson<HeroGrowthState>(
+                "{\"instanceId\":\"one\",\"heroId\":\"c1001\",\"specialty\":{\"targetHeroId\":\"c5001\",\"cost\":730,\"skyStones\":729}}");
+            Assert.That(state.SpecialtyCommand(hero), Is.Null, "insufficient balance");
+            state.specialty.skyStones = 730;
+            var command = state.SpecialtyCommand(hero);
+            Assert.That(command.action, Is.EqualTo("specialty"));
+            Assert.That(command.expectedCost, Is.EqualTo(730));
+            Assert.That(command.expectedHeroId, Is.EqualTo(hero.templateId));
+            Assert.That(command.targetHeroId, Is.EqualTo("c5001"));
+            Assert.That(System.Guid.TryParseExact(command.requestId, "N", out _), Is.True);
+            hero.instanceId = "two";
+            Assert.That(state.SpecialtyCommand(hero), Is.Null);
+            hero.instanceId = "one";
+            hero.templateId = "c5001";
+            Assert.That(state.SpecialtyCommand(hero), Is.Null);
+            state.heroId = hero.templateId;
+            state.specialty = new HeroSpecialtyQuote { unlocked = true, specialized = true, targetHeroId = "c1001" };
+            var free = state.SpecialtyCommand(hero);
+            Assert.That(free.expectedCost, Is.Zero);
+            Assert.That(free.requestId, Is.Not.EqualTo(command.requestId));
+            state.specialty = null;
+            Assert.That(state.SpecialtyCommand(hero), Is.Null);
+        }
+
+        [Test]
         public void PenguinPreviewUsesServerThresholdsAndNeverConsumesBeyondTheCap()
         {
             var state = new HeroGrowthState { level = 1, xp = 70, levelCap = 3,

@@ -400,7 +400,10 @@ namespace AstralOath.Client.FoundationDemo
             await ShowPageWithMail(async scope =>
             {
                 var binder = new HeroInventoryBinder(view, art, characterArt, locale, firstReads.ReadHeroesAsync, ShowHome,
-                    artifactArt, artifacts, firstReads.ReadArtifactsAsync, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory);
+                    artifactArt, artifacts, firstReads.ReadArtifactsAsync, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory)
+                {
+                    SpecialtyTransition = fade.RunAsync
+                };
                 helpShortcut=()=>binder.HelpShortcut;
                 scope.Add(()=>helpShortcut=null);
                 reconcileMailPage = binder.RefreshExternalAsync;

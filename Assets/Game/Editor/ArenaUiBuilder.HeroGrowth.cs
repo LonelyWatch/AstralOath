@@ -726,6 +726,7 @@ namespace AstralOath.Editor
             GrowthNumberAuthor.Configure(host.GetComponent<BindingMap>());
             outer.Add(("growth",host.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);result.gameObject.SetActive(false);modal.gameObject.SetActive(false);
+            BuildHeroFormControls(root, shelter, outer);
         }
         private static void BuildGrowthSourceVignettes(RectTransform page)
         {

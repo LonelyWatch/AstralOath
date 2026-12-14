@@ -9,6 +9,12 @@
 - [战斗英雄源表](../Tables/battle_heroes.csv)与[运行时目录](../../Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json)：判断角色是否已经接入。
 - [ReleaseQueue.py](../../Tools/CharacterAssets/ReleaseQueue.py)：离线校验上述输入，并生成缺失清单及 CSV。
 
+## 配置英雄转职
+
+[Specialty.json](Specialty.json) 的 `cost` 为正整数，表示每个英雄实例首次转职需要的天空石数量。修改后重新构建并发布服务端。已有解锁记录继续免费，未确认的旧价格需要重新获取。
+
+`pairs` 每行用 `hero` 和 `specialty` 连接普通与转职模板。两个 ID 均须开放，每个 ID 只能出现在一组里。新增时检查职业、属性、星座、成长预设及三个公开技能槽的可强化阶数，并运行 `FormCatalogTests` 与实库 `HeroFormTests`。
+
 ## 使用开放分界
 
 `cutoffId` 指向有明确开放日期的英雄，包含该英雄及分界同日；设为 `null` 时开放项目已配置的全部英雄。转职、不同属性和同名异形态使用各自 ID。

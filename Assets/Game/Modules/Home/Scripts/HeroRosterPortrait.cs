@@ -187,7 +187,10 @@ namespace AstralOath.Client.Home
 
         static void IgnoreResult(bool _) { }
 
-        public void ShowWithFallback(HomeHeroArt.Hero hero, HeroArtImages images, Image image)
+        public void ShowWithFallback(HomeHeroArt.Hero hero, HeroArtImages images, Image image) =>
+            _ = ShowWithFallbackAsync(hero, images, image);
+
+        internal Task ShowWithFallbackAsync(HomeHeroArt.Hero hero, HeroArtImages images, Image image)
         {
             if (fallbackImage != image || fallbackId != hero?.id)
             {
@@ -199,7 +202,7 @@ namespace AstralOath.Client.Home
             fallbackImage = image;
             fallbackImages = images;
             fallbackId = hero?.id;
-            Show(hero, rendered =>
+            return ShowAsync(hero, rendered =>
             {
                 if (!image || hero == null) return;
                 if (rendered) images.Clear(image);

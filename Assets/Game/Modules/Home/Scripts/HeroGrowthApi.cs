@@ -32,6 +32,8 @@ namespace AstralOath.Client.Home
     [Serializable, Preserve] public sealed class HeroGrowthCommand
     {
         public string requestId, action, itemId, skillId;
+        public string expectedHeroId, targetHeroId;
+        public int expectedCost;
         public int quantity;
         public HeroGrowthMaterial[] materials;
     }
@@ -46,9 +48,21 @@ namespace AstralOath.Client.Home
             critChanceBp, critDamageBp, effectivenessBp, effectResistanceBp;
         public string skillId, description;
     }
+    [Serializable, Preserve] public sealed class HeroSpecialtyQuote
+    {
+        public string targetHeroId;
+        public bool specialized, unlocked;
+        public int cost;
+        public long skyStones;
+    }
+
+    [Serializable, Preserve] internal sealed class HeroGrowthError { public string code; }
+
     internal sealed class HeroGrowthRejectedException : IOException
     {
-        public HeroGrowthRejectedException(int status) : base("Hero growth request rejected (" + status + ").") {}
+        public string Code { get; }
+        public HeroGrowthRejectedException(int status, string code = null)
+            : base("Hero growth request rejected (" + status + ").") => Code = code;
     }
     [Serializable, Preserve] public sealed class HeroGrowthState
     {
@@ -61,6 +75,23 @@ namespace AstralOath.Client.Home
         public HeroGrowthSkill[] skills;
         public HeroGrowthItem[] items;
         public HeroGrowthAwakening[] awakeningSteps;
+        public HeroSpecialtyQuote specialty;
+
+        internal bool OffersSpecialty(HeroInventoryItem selected) =>
+            selected != null && !string.IsNullOrEmpty(instanceId) && instanceId == selected.instanceId &&
+            heroId == selected.templateId && !string.IsNullOrEmpty(specialty?.targetHeroId) &&
+            specialty.targetHeroId != heroId && (specialty.unlocked ? specialty.cost == 0 :
+                !specialty.specialized && specialty.cost > 0);
+
+        public HeroGrowthCommand SpecialtyCommand(HeroInventoryItem selected)
+        {
+            if (!OffersSpecialty(selected) || specialty.skyStones < specialty.cost) return null;
+            return new HeroGrowthCommand
+            {
+                requestId = Guid.NewGuid().ToString("N"), action = "specialty",
+                expectedHeroId = heroId, targetHeroId = specialty.targetHeroId, expectedCost = specialty.cost
+            };
+        }
     }
 
     public sealed partial class HeroInventoryApi
@@ -76,7 +107,18 @@ namespace AstralOath.Client.Home
         {
             if (command == null || !Guid.TryParseExact(command.requestId, "N", out _))
                 throw new ArgumentException("Growth requests require an operation ID.", nameof(command));
-            var result = await ReadGrowth<HeroGrowthState>(GrowthUri(instanceId), command, token);
+            HeroGrowthState result;
+            try
+            {
+                result = await ReadGrowth<HeroGrowthState>(GrowthUri(instanceId), command, token);
+            }
+            catch (HeroGrowthRejectedException) { throw; }
+            catch when (command.action == "specialty")
+            {
+                // Evict cached rosters even if the client leaves before receiving the transaction receipt.
+                GrowthChanged?.Invoke();
+                throw;
+            }
             GrowthChanged?.Invoke();
             return result;
         }
@@ -98,10 +140,22 @@ namespace AstralOath.Client.Home
                 {
                     int status = (int)response.StatusCode;
                     if (status >= 400 && status < 500 && status != 408)
-                        throw new HeroGrowthRejectedException(status);
+                    {
+                        string code = null;
+                        if (command?.action == "specialty")
+                        {
+                            string body = await response.Content.ReadAsStringAsync();
+                            try { code = JsonUtility.FromJson<HeroGrowthError>(body)?.code; }
+                            catch (ArgumentException) { } // A proxy may return a non-JSON error.
+                        }
+                        throw new HeroGrowthRejectedException(status, code);
+                    }
                     throw new IOException("Hero growth service unavailable (" + status + ").");
                 }
-                var result = JsonUtility.FromJson<T>(await response.Content.ReadAsStringAsync());
+                string json = await response.Content.ReadAsStringAsync();
+                T result;
+                try { result = JsonUtility.FromJson<T>(json); }
+                catch (ArgumentException ex) { throw new InvalidDataException("Invalid hero growth response.", ex); }
                 timeout.Token.ThrowIfCancellationRequested();
                 return result ?? throw new InvalidDataException("Missing hero growth response.");
             }

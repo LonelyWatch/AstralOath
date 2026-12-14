@@ -151,6 +151,7 @@ namespace AstralOath.Client.Home
             view.Bag.SetActive(!roster);
             view.Roster.SetActive(roster);
             BindHeroGrowth(scope);
+            if (roster) BindSpecialty(scope);
             view.Back.FeedbackSound = GameUiFeedback.Sound.PageBack;
             view.Back.BindBack(scope, NavigateBack);
             view.Expand.BindBack(scope, ToggleExpanded);
@@ -187,6 +188,7 @@ namespace AstralOath.Client.Home
 
         private Task NavigateBack()
         {
+            if (switchingForm) return Task.CompletedTask;
             if (potionPicker && potionPicker.gameObject.activeSelf) return ClosePotionPicker();
             if (GrowthOverlayVisible) return CloseGrowth();
             if (equipment?.Back() == true || artifacts?.Back() == true || CloseRosterTools() || CloseWornFilters()) return Task.CompletedTask;
@@ -340,6 +342,7 @@ namespace AstralOath.Client.Home
         }
         private void Select(HeroInventoryItem hero)
         {
+            if (switchingForm || rosterWindows.IsOverlayOpen(SpecialtyOverlay)) return;
             selected = hero;
             preferredRosterId = hero.instanceId;
             if (expanded)
@@ -482,7 +485,7 @@ namespace AstralOath.Client.Home
             view.DetailName.text = selected == null ? "" : Name(selected);
             view.DetailLevel.text = selected == null ? "" : Level(selected);
             if (expanded) { portrait.SetVisible(false); images.Sprite(view.DetailIllustration,art?.id,CharacterSpriteUse.Detail); }
-            else portrait.ShowWithFallback(art,images,view.DetailIllustration);
+            else portraitReady = portrait.ShowWithFallbackAsync(art,images,view.DetailIllustration);
             SetSprite(view.DetailElement, art?.element);
             SetSprite(view.DetailRole, art?.role);
             SetSprite(view.DetailZodiac, art?.zodiacIcon);

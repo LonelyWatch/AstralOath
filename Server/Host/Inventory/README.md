@@ -10,3 +10,11 @@
 - `InventoryStore.InsertEquipment` 仍是同一入库边界，副本结算与现有背包写入共用调用方事务，并按本次INSERT顺序返回实际生成的实例GUID。副本直接将这些GUID与冻结装备一起写入同事务奖励收据，不再通过模板或来源序号事后猜身份；工厂不替代奖励审计、容量和幂等。
 
 现工厂套装池仅 `speed/critical`。白绿新增时点、未公开的低档概率、初始数值复用强化分布及 75/78 炼金模板转用为明确项目推算；不宣称全 35 格原版规则逐一还原。未知组合早拒，不生成不可强化的装备。GM 配方接口保留其独立支持范围，不因副本扩档自动暴露新增 GM 能力。
+
+## 切换英雄转职形态
+
+通过 [Specialty.json](../../../Config/HeroRelease/Specialty.json) 的 `pairs` 配置普通形态与转职形态，`cost` 指定首次解锁所需天空石。先执行[迁移 064](../Foundation/Migrations/064HeroSpecialty.sql)。`inventory_hero_specialty` 以英雄实例 ID 为主键，记录首次实付金额和时间。已经发放的转职形态可免费退回，退回时补记零费用解锁。其他同名实例仍各自解锁。
+
+- `GET /api/inventory/heroes/{instanceId}/growth` 在两种形态均已开放时返回 `specialty`。其中 `specialized` 标记当前是否为转职形态，`targetHeroId` 给出另一形态，`unlocked` 标记本实例是否已解锁，`cost` 与 `skyStones` 分别给出本次价格和钱包余额。
+- 向同一路径 `POST`，传 `action=specialty`、新的 `requestId`、当前 `expectedHeroId`、目标 `targetHeroId` 和报价 `expectedCost`（免费也须传 0）。重试使用原请求及原请求号。服务端在玩家锁内重读报价，原实例保留等级、经验、星级、觉醒和穿戴，技能强化按公开技能槽迁移。扣款、钱包流水、解锁、模板切换和审计同事务提交。
+- `409 specialty_quote_changed` 表示报价过期或形态不符，重新读取该实例。`409 insufficient_currency` 表示余额不足。`409 specialty_squad_conflict` 表示切换后会在同一支已保存的竞技场塔或副本队伍内形成重复模板，需先调整队伍。拒绝时不收费。

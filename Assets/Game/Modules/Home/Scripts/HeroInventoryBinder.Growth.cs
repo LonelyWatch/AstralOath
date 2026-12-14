@@ -255,6 +255,7 @@ namespace AstralOath.Client.Home
 
         void RefreshGrowthOverview(HomeHeroArt.Hero art)
         {
+            PaintSpecialty();
             if(!growth || art==null) return;
             SetSprite(Inv<Image>("growthImprintIcon"),art.imprintFormation);
             Inv<GameText>("growthImprintTitle").text=(art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
@@ -265,7 +266,7 @@ namespace AstralOath.Client.Home
                 Inv<Image>("heroGrowthSkillSoul"+i).enabled=!string.IsNullOrEmpty(skill?.burnCost);
                 Inv<GameButton>("heroGrowthSkill"+i).gameObject.SetActive(i<(art.skills?.Length ?? 0));
             }
-            var same=growthState?.instanceId==selected.instanceId;
+            var same=growthState?.instanceId==selected.instanceId && growthState.heroId==selected.templateId;
             var levelStrip=Inv<BindingMap>("overviewLevel");
             string current=selected.level.ToString(System.Globalization.CultureInfo.InvariantCulture);
             string maximum=same?growthState.levelCap.ToString(System.Globalization.CultureInfo.InvariantCulture):"";
@@ -274,7 +275,8 @@ namespace AstralOath.Client.Home
             int threshold=same?LevelThreshold(growthState):0;
             Inv<GameText>("heroGrowthXp").text=same?(threshold>0?growthState.xp.ToString("N0")+"/"+threshold.ToString("N0"):"MAX"):"";
             Inv<Image>("heroGrowthXpFill").fillAmount=same?(threshold>0?growthState.xp/(float)threshold:1):0;
-            if (!same && selectedGrowthId!=selected.instanceId && growthApi!=null) _=LoadOverview(selected.instanceId);
+            if (!same && selectedGrowthId!=selected.instanceId && growthApi!=null && !switchingForm)
+                _=LoadOverview(selected.instanceId);
         }
 
         static int LevelThreshold(HeroGrowthState state)=>state.level>=state.levelCap?0:state.levels.FirstOrDefault(x=>x.level==state.level)?.xp ?? 0;
@@ -321,6 +323,12 @@ namespace AstralOath.Client.Home
             {
                 var state=await growthApi.FetchGrowthAsync(id,opening.Token);
                 if (version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
+                if (state.instanceId != id) return;
+                if (state.heroId != selected.templateId && artwork.ContainsKey(state.heroId))
+                {
+                    ApplyHeroForm(state);
+                    return;
+                }
                 growthState=state;
                 RefreshGrowthOverview(artwork[selected.templateId]);
             }

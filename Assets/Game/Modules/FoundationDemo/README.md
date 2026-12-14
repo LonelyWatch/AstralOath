@@ -1,5 +1,7 @@
 # FoundationDemo
 
+英雄页复用导航层的 `ScreenFadeTransition.RunAsync`。在 `StartupNavigation.OpenInventory` 创建英雄 Binder 时注入 `SpecialtyTransition`，以页面生命周期取消。服务端确认切换后才淡出，在全黑时替换选中实例的展示并等待立绘，随后淡入。
+
 技能图从角色目录转为共享时，重新核对旧地址和 `HudSkills` 的收集范围，确认同一 GUID 只打进一组。英雄索引生成会更新 Foundation 的 `HeroUi` 和 `UiAtlasDependencies`。英雄加入已有的头像分组时也需刷新依赖。将增量结果与全量重建的地址集对照，检查图集的打包对象和 GUID。
 
 角色共用已入包的技能图时，对照 `HeroUi` 清单检查引用，防止按角色重复收集。

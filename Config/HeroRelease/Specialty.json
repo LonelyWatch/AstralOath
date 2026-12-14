@@ -1,0 +1,20 @@
+{
+  "cost": 1000,
+  "pairs": [
+    { "hero": "c3001", "specialty": "c4001" },
+    { "hero": "c3003", "specialty": "c4003" },
+    { "hero": "c3013", "specialty": "c4013" },
+    { "hero": "c3023", "specialty": "c4023" },
+    { "hero": "c3025", "specialty": "c4025" },
+    { "hero": "c3034", "specialty": "c4034" },
+    { "hero": "c3035", "specialty": "c4035" },
+    { "hero": "c3041", "specialty": "c4041" },
+    { "hero": "c3042", "specialty": "c4042" },
+    { "hero": "c3044", "specialty": "c4044" },
+    { "hero": "c3051", "specialty": "c4051" },
+    { "hero": "c3065", "specialty": "c4065" },
+    { "hero": "c3071", "specialty": "c4071" },
+    { "hero": "c3073", "specialty": "c4073" },
+    { "hero": "c1001", "specialty": "c5001" }
+  ]
+}

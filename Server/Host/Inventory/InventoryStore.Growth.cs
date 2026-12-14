@@ -1,6 +1,7 @@
 using System.Data;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
 using AstralOath.Shared.Battle;
@@ -10,10 +11,10 @@ namespace AstralOath.Server.Inventory;
 
 internal sealed record GrowthMaterial(string ItemId, int Quantity);
 internal sealed record GrowthCommand(string RequestId, string Action, string? ItemId, int Quantity, string? SkillId,
-    GrowthMaterial[]? Materials);
+    GrowthMaterial[]? Materials, string? ExpectedHeroId, string? TargetHeroId, int? ExpectedCost);
 internal sealed record GrowthItem(string ItemId, string Category, string Action, string Name, string Description,
     string Icon, int Rarity, int Quantity, int Value, int Gold, string Subcategory, string TypeLabel);
-internal sealed record GrowthBag(GrowthItem[] Items, int Gold);
+internal sealed record GrowthBag(GrowthItem[] Items, int Gold, [property: JsonIgnore] int SkyStones);
 internal sealed record GrowthLevel(int Level, int Xp);
 internal sealed record GrowthPromotion(string ItemId, int Quantity, int Gold);
 internal sealed record GrowthSkillStep(int Rank, int Gold, int Mola);
@@ -23,7 +24,8 @@ internal sealed record GrowthAwakening(int Rank, int AttackFlat, int HealthFlat,
     string? SkillId, string Description);
 internal sealed record GrowthState(string InstanceId, string HeroId, int Level, int Stars, int Awakenings, int Xp,
     int LevelCap, int[] StarLevelCaps, int Gold, GrowthLevel[] Levels, GrowthPromotion? Promotion, GrowthSkill[] Skills, GrowthItem[] Items,
-    GrowthAwakening[] AwakeningSteps, int BaseDualAttackChanceBp);
+    GrowthAwakening[] AwakeningSteps, int BaseDualAttackChanceBp,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SpecialtyQuote? Specialty);
 
 internal sealed partial class InventoryStore
 {
@@ -72,7 +74,7 @@ internal sealed partial class InventoryStore
                 reader.GetString(5), reader.GetInt32(6), balances.GetValueOrDefault(id), reader.GetInt32(7), reader.GetInt32(8),
                 reader.GetString(9), reader.GetString(10)));
         }
-        return new(items.ToArray(), balances.GetValueOrDefault("gold"));
+        return new(items.ToArray(), balances.GetValueOrDefault("gold"), balances.GetValueOrDefault("skystones"));
     }
 
     internal Task<GrowthState> HeroGrowth(string player, string instanceId, GrowthCommand? request, CancellationToken ct)
@@ -85,9 +87,16 @@ internal sealed partial class InventoryStore
             string operation = CanonicalId(request.RequestId);
             if (operation == DevelopmentGrantId || request.Materials is { Length: > 3 })
                 throw new EntryProblem(400, "invalid_growth_request");
-            byte[] digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind = "hero.growth", instanceId, request }));
+            // Preserve the pre-specialty fingerprint, including requests from clients that send new fields as empty values.
+            object payload = request.Action == "specialty" ? request : new
+            {
+                request.RequestId, request.Action, request.ItemId, request.Quantity, request.SkillId, request.Materials
+            };
+            byte[] digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind = "hero.growth", instanceId, request = payload }));
             if (await BeginOperation(db, tx, player, operation, digest, ct)) return state;
-            var after = await ApplyGrowth(db, tx, player, operation, request, state, ct);
+            var after = request.Action == "specialty"
+                ? await SwitchSpecialty(db, tx, player, operation, request, state, ct)
+                : await ApplyGrowth(db, tx, player, operation, request, state, ct);
             await OperationAudit.Record(db, tx, "inventory.hero." + request.Action, "arena_player", player,
                 "inventory_hero", instanceId, null, ct);
             return after;
@@ -97,10 +106,13 @@ internal sealed partial class InventoryStore
     private async Task<GrowthState> ReadHeroGrowth(MySqlConnection db, MySqlTransaction tx, string player, string instance, CancellationToken ct)
     {
         string heroId;
+        bool unlocked;
         int level, stars, xp, awakenings;
         using (var q = Command(db, tx, """
-            SELECT h.template_id,h.level,h.stars,COALESCE(g.experience,0),COALESCE(g.awakenings,0)
+            SELECT h.template_id,h.level,h.stars,COALESCE(g.experience,0),COALESCE(g.awakenings,0),
+                   u.instance_id IS NOT NULL
             FROM inventory_hero h LEFT JOIN inventory_hero_growth g ON g.instance_id=h.instance_id
+            LEFT JOIN inventory_hero_specialty u ON u.instance_id=h.instance_id
             WHERE h.instance_id=@id AND h.player_id=@player AND h.realm_id=@realm;
             """, player))
         {
@@ -110,6 +122,7 @@ internal sealed partial class InventoryStore
                 throw new EntryProblem(404, "hero_not_found");
             heroId = r.GetString(0); level = r.GetInt32(1); stars = r.GetInt32(2);
             xp = r.GetInt32(3); awakenings = r.GetInt32(4);
+            unlocked = r.GetBoolean(5);
         }
 
         var catalog = heroes?.GrowthCatalog ?? throw new EntryProblem(503, "growth_catalog_unavailable");
@@ -183,6 +196,7 @@ internal sealed partial class InventoryStore
         if (caps.Count != 6 || stars < 1 || stars > caps.Count)
             throw new EntryProblem(503, "growth_config_incomplete");
         return new(instance,heroId,level,stars,awakenings,xp,caps[stars - 1],caps.ToArray(),bag.Gold,levels.ToArray(),
-            promotion,skills,bag.Items,steps.ToArray(),BattleSkillResolver.DefaultRandomDualChanceBp);
+            promotion,skills,bag.Items,steps.ToArray(),BattleSkillResolver.DefaultRandomDualChanceBp,
+            QuoteSpecialty(heroId, unlocked, bag.SkyStones));
     }
 }

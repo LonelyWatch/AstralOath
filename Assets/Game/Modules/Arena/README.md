@@ -1,5 +1,7 @@
 # Arena
 
+[ArenaZhHans.json](Configs/ArenaZhHans.json) 中的 `home.growth.specialty.*` 供英雄总览使用。标题参数依次为当前名称和目标名称，费用提示依次填入本次报价和余额。改价格请编辑[转职配置](../../../../Config/HeroRelease/Specialty.json)，文案只保留占位符。
+
 角色效果筛选使用战斗效果表。复用原生槽位时，把旧键 `effect_barrier`、`status_Counter` 分别和 `status_Barrier`、`effect_counter` 对照，避免同一效果出现两个选项。
 
 普通挑衅和指定挑衅各有独立的筛选键。用 `ArenaDraftVisualTests` 核对英雄索引，确保两种效果能分别筛选。

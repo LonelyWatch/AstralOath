@@ -45,6 +45,16 @@ namespace AstralOath.Client.Home
             foreach(var layout in Root.GetComponentsInChildren<EquipmentSlotLayout>(true))layout.EnsureLayout();
         }
 
+        internal void ShowSpecialtyActions(bool showConfirm)
+        {
+            var prompt = Bindings.Require<BindingMap>("specialtyConfirm");
+            var confirm = (RectTransform)prompt.Require<GameButton>("confirm").transform;
+            var cancel = (RectTransform)prompt.Require<GameButton>("cancel").transform;
+            confirm.gameObject.SetActive(showConfirm);
+            // The common confirmation has a symmetric pair. Center its only action on rejection.
+            cancel.anchoredPosition = new Vector2(showConfirm ? -confirm.anchoredPosition.x : 0f, cancel.anchoredPosition.y);
+        }
+
         // Confirmation overlays follow the actual window independently of the equipment stage cache.
         // Native hero-choice prototypes/content remain owned by their existing vertical layout.
         internal void LayoutConfirmations()

@@ -1,5 +1,7 @@
 # AstralOath.Server
 
+英雄转职复用背包养成接口和天空石钱包。启用前应用 `064HeroSpecialty.sql` 并随服务端构建嵌入[转职表](../Config/HeroRelease/Specialty.json)。报价字段、确认参数与失败处理见[背包与养成](Host/Inventory/README.md#切换英雄转职形态)。
+
 ## 资源副本
 
 账号会话下的 `/api/dungeons` 提供七类各七档、敌情、独立编队、开场、命令、只读结果与放弃。数值入口为 Config/Dungeons；区服当前配置在数据库内读取，开场后按冻结记录恢复，不能以改表修改历史战斗。装备按 Config/Equipment 的原表／明确推算规则生成。存储、接口及迁移说明见 Host/Dungeons/README.md。源码交付与现用服务部署分开，本轮不自动改玩家库或切换服务。

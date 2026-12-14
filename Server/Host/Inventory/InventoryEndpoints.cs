@@ -13,11 +13,16 @@ internal static class InventoryEndpoints
     internal static void AddInventory(this IServiceCollection services)
     {
         services.AddSingleton(_ => ArtifactCatalogReader.Load());
-        services.AddSingleton(provider => new InventoryStore(provider.GetRequiredService<IConfiguration>()
-            .GetConnectionString("MySql"), provider.GetRequiredService<AstralOath.Shared.Battle.ArtifactCatalog>(),
-            provider.GetRequiredService<ArenaBattleCatalog>(),
-            provider.GetRequiredService<IHostEnvironment>().IsDevelopment(),
-            provider.GetRequiredService<IConfiguration>().GetValue<bool>("Inventory:DevelopmentEquipmentGrant")));
+        services.AddSingleton(provider =>
+        {
+            var heroes = provider.GetRequiredService<ArenaBattleCatalog>();
+            SpecialtyCatalog.Validate(heroes.GrowthCatalog);
+            var config = provider.GetRequiredService<IConfiguration>();
+            return new InventoryStore(config.GetConnectionString("MySql"),
+                provider.GetRequiredService<AstralOath.Shared.Battle.ArtifactCatalog>(), heroes,
+                provider.GetRequiredService<IHostEnvironment>().IsDevelopment(),
+                config.GetValue<bool>("Inventory:DevelopmentEquipmentGrant"));
+        });
     }
 
     internal static void MapInventory(this WebApplication app)

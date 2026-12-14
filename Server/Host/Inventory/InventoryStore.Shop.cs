@@ -167,24 +167,34 @@ internal sealed partial class InventoryStore
             await PostMaterial(db, tx, player, operation, currency == "leaf" ? "leif" : currency, -amount, ct);
             return;
         }
-        string sql = currency == "skystones"
-            ? "UPDATE summon_wallet_materials SET skystones=skystones-@cost WHERE player_id=@player AND realm_id=@realm AND skystones>=@cost;"
-            : "UPDATE arena_tower_wallet SET balance=balance-@cost WHERE player_id=@player AND realm_id=@realm AND currency_id='conquest_point' AND balance>=@cost;";
-        using (var debit = Command(db, tx, sql, player))
-        {
-            debit.Parameters.AddWithValue("@cost", amount);
-            if (await debit.ExecuteNonQueryAsync(ct) != 1) throw new EntryProblem(409, "insufficient_currency");
-        }
         if (currency == "skystones")
         {
-            using var ledger = Command(db, tx, """
-                INSERT INTO summon_wallet_entry(player_id,realm_id,operation_id,currency,amount,balance_after)
-                SELECT @player,@realm,@operation,'skystones',-@cost,skystones FROM summon_wallet_materials
-                WHERE player_id=@player AND realm_id=@realm;
-                """, player);
-            ledger.Parameters.AddWithValue("@operation", "shop-" + operation); ledger.Parameters.AddWithValue("@cost", amount);
-            await ledger.ExecuteNonQueryAsync(ct);
+            await DebitSkyStones(db, tx, player, amount, "shop-" + operation, ct);
+            return;
         }
+        using var debit = Command(db, tx, """
+            UPDATE arena_tower_wallet SET balance=balance-@cost
+            WHERE player_id=@player AND realm_id=@realm AND currency_id='conquest_point' AND balance>=@cost;
+            """, player);
+        debit.Parameters.AddWithValue("@cost", amount);
+        if (await debit.ExecuteNonQueryAsync(ct) != 1) throw new EntryProblem(409, "insufficient_currency");
+    }
+
+    private static async Task DebitSkyStones(MySqlConnection db, MySqlTransaction tx, string player, int amount,
+        string ledgerId, CancellationToken ct)
+    {
+        if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        using var debit = Command(db, tx, """
+            UPDATE summon_wallet_materials SET skystones=skystones-@cost
+            WHERE player_id=@player AND realm_id=@realm AND skystones>=@cost;
+            """, player);
+        debit.Parameters.AddWithValue("@cost", amount);
+        if (await debit.ExecuteNonQueryAsync(ct) != 1) throw new EntryProblem(409, "insufficient_currency");
+        await RunArtifactSql(db, tx, player, """
+            INSERT INTO summon_wallet_entry(player_id,realm_id,operation_id,currency,amount,balance_after)
+            SELECT @player,@realm,@operation,'skystones',-@cost,skystones FROM summon_wallet_materials
+            WHERE player_id=@player AND realm_id=@realm;
+            """, ct, ("@operation", ledgerId), ("@cost", amount));
     }
 
     static async Task<int> CommerceBought(MySqlConnection db, MySqlTransaction tx, string player, string category, CommerceItem item, string period, CancellationToken ct)
