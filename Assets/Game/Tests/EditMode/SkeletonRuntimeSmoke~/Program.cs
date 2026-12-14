@@ -147,7 +147,29 @@ class Program {
   Console.WriteLine("Repeated slot color full-weight and mixed samples passed.");
  }
 
+ static void CheckOrderedRotation() {
+  const string json = """
+  {"skeleton":{"spine":"2.1.27","hash":"","width":0,"height":0},"bones":[{"name":"pivot"}],
+   "slots":[],"skins":{"default":{}},
+   "animations":{"clip":{"bones":{"pivot":{"rotate":[{"time":0,"angle":0}]}},
+   "astralOathRotateTracks":{"pivot":[[{"time":0.2666,"angle":0}]]}}}}
+  """;
+  var atlas = new A.Atlas(new StringReader(""), "", new Loader());
+  var data = Spine21Json.Read(json, atlas, .01f);
+  var skeleton = new A.Skeleton(data);
+  var animation = data.FindAnimation("clip");
+  foreach (var (time, alpha, expected) in new[] { (.25f, .5f, 40f), (.2666f, .5f, 20f), (.5f, 1f, 0f) }) {
+   skeleton.RootBone.Rotation = 80;
+   animation.Mix(skeleton, -1, time, false, null, alpha);
+   if (Math.Abs(skeleton.RootBone.Rotation - expected) > .0001f)
+    throw new InvalidOperationException($"Rotation time {time}, alpha {alpha}, expected {expected}, got {skeleton.RootBone.Rotation}.");
+  }
+  atlas.Dispose();
+  Console.WriteLine("Ordered rotation full-weight and mixed poses passed.");
+ }
+
  static void Main(string[] args) {
+  if (args.Length == 1 && args[0] == "--ordered-rotate") { CheckOrderedRotation(); return; }
   if (args.Length == 1 && args[0] == "--ordered-color") { CheckOrderedColor(); return; }
   if (args.Length == 1 && args[0] == "--ordered-translate") { CheckOrderedTranslate(); return; }
   var inputs=new System.Collections.Generic.List<(string json,string atlas)>();

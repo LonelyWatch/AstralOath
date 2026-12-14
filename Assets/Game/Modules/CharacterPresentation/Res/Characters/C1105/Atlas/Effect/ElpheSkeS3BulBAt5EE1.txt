@@ -1,0 +1,223 @@
+
+elphelt_skeff_sk3_bullet_b.sct
+size: 494,1174
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+energy_line
+  rotate: true
+  xy: 2, 2
+  size: 655, 38
+  orig: 655, 38
+  offset: 0, 0
+  index: -1
+ex_fire1
+  rotate: false
+  xy: 187, 509
+  size: 136, 122
+  orig: 136, 122
+  offset: 0, 0
+  index: -1
+ex_fire2
+  rotate: false
+  xy: 325, 509
+  size: 136, 122
+  orig: 136, 122
+  offset: 0, 0
+  index: -1
+ex_fire2_1
+  rotate: true
+  xy: 355, 286
+  size: 135, 121
+  orig: 135, 121
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 42, 189
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 401, 950
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+impact_wave
+  rotate: false
+  xy: 2, 659
+  size: 231, 231
+  orig: 231, 231
+  offset: 0, 0
+  index: -1
+part_2
+  rotate: false
+  xy: 235, 633
+  size: 134, 127
+  orig: 134, 127
+  offset: 0, 0
+  index: -1
+part_3
+  rotate: true
+  xy: 187, 98
+  size: 75, 107
+  orig: 75, 107
+  offset: 0, 0
+  index: -1
+self_fire_s3_1
+  rotate: false
+  xy: 288, 987
+  size: 111, 91
+  orig: 111, 91
+  offset: 0, 0
+  index: -1
+self_fire_s3_2
+  rotate: false
+  xy: 359, 762
+  size: 111, 91
+  orig: 111, 91
+  offset: 0, 0
+  index: -1
+self_fire_s3_3
+  rotate: true
+  xy: 371, 633
+  size: 111, 91
+  orig: 111, 91
+  offset: 0, 0
+  index: -1
+shock_1
+  rotate: false
+  xy: 213, 286
+  size: 73, 71
+  orig: 73, 71
+  offset: 0, 0
+  index: -1
+shock_2
+  rotate: false
+  xy: 42, 360
+  size: 170, 123
+  orig: 170, 123
+  offset: 0, 0
+  index: -1
+shock_3
+  rotate: false
+  xy: 213, 175
+  size: 164, 109
+  orig: 164, 109
+  offset: 0, 0
+  index: -1
+shock_w_2
+  rotate: true
+  xy: 42, 2
+  size: 185, 143
+  orig: 185, 143
+  offset: 0, 0
+  index: -1
+sk1_gunfire_5_1
+  rotate: true
+  xy: 2, 1082
+  size: 90, 186
+  orig: 90, 186
+  offset: 0, 0
+  index: -1
+sk1_gunfire_5_2
+  rotate: true
+  xy: 187, 2
+  size: 94, 174
+  orig: 94, 174
+  offset: 0, 0
+  index: -1
+sk1_gunfire_6_1
+  rotate: false
+  xy: 355, 423
+  size: 105, 79
+  orig: 105, 79
+  offset: 0, 0
+  index: -1
+sk1_gunfire_6_2
+  rotate: false
+  xy: 190, 1082
+  size: 112, 90
+  orig: 112, 90
+  offset: 0, 0
+  index: -1
+sk1_target_spark_1_1
+  rotate: true
+  xy: 214, 359
+  size: 148, 139
+  orig: 148, 139
+  offset: 0, 0
+  index: -1
+sk1_target_spark_1_2
+  rotate: false
+  xy: 42, 485
+  size: 143, 144
+  orig: 143, 144
+  offset: 0, 0
+  index: -1
+sk1_target_spark_1_3
+  rotate: false
+  xy: 363, 2
+  size: 104, 138
+  orig: 104, 138
+  offset: 0, 0
+  index: -1
+sk1_target_spark_1_4
+  rotate: false
+  xy: 296, 98
+  size: 50, 59
+  orig: 50, 59
+  offset: 0, 0
+  index: -1
+sk1_target_spark_8
+  rotate: true
+  xy: 2, 892
+  size: 188, 284
+  orig: 188, 284
+  offset: 0, 0
+  index: -1
+skill2_target_fire_b1_s1_1
+  rotate: false
+  xy: 379, 142
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+skill2_target_fire_b1_s1_2
+  rotate: true
+  xy: 235, 762
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+skill2_target_fire_b1_s1_3
+  rotate: false
+  xy: 288, 863
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+skill2_target_fire_ex1_1
+  rotate: false
+  xy: 389, 855
+  size: 92, 93
+  orig: 92, 93
+  offset: 0, 0
+  index: -1
+skill2_target_fire_ex1_2
+  rotate: true
+  xy: 304, 1080
+  size: 92, 93
+  orig: 92, 93
+  offset: 0, 0
+  index: -1
+skill2_target_fire_ex1_3
+  rotate: true
+  xy: 399, 1080
+  size: 92, 93
+  orig: 92, 93
+  offset: 0, 0
+  index: -1

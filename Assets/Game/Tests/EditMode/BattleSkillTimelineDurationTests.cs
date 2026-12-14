@@ -34,6 +34,91 @@ namespace AstralOath.Tests
             }
         }
 
+        [Test]
+        public void BulletCutinFollowsTheFlowerAnimationWhileTheLastPetalsCanStillFade()
+        {
+            var type = Type.GetType(PreviewTypeName, throwOnError: true);
+            using var session = (IDisposable)Activator.CreateInstance(type, nonPublic: true);
+            type.GetMethod("Load", Instance).Invoke(session,
+                new object[] { "c1105", "c_elphelt_skill_03", null, "c1001", false, false, false });
+            var cues = (IReadOnlyList<(float At, JObject Node, float Duration, JObject[] Modulators)>)
+                type.GetProperty("Cues", Instance).GetValue(session);
+            var bullet = cues.Single(cue => (string)cue.Node["source"] == "elphelt_skeff_sk3_bullet.cfx");
+            var cutin = cues.Single(cue => (string)cue.Node["args"] == "sk_c1105_3_2");
+            var camera = cues.Single(cue => (string)cue.Node["etty"] == "CAM" && (int?)cue.Node["guid"] == 33);
+            Assert.That(camera.At + camera.Duration - bullet.At, Is.EqualTo(4.066f).Within(.002f));
+            Assert.That(cutin.At, Is.EqualTo(camera.At + camera.Duration).Within(.002f),
+                "The flower animation and the last camera pan finish together.");
+            Assert.That(bullet.Duration, Is.EqualTo(7.566f).Within(.002f),
+                "Time-scaled particles keep their full lifetime independently of the cutin.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BloodMoonHasteReturnsToHisSlotBeforeTheWhiteCoverLifts(bool casterOnRight)
+        {
+            var type = Type.GetType(PreviewTypeName, throwOnError: true);
+            using var session = (IDisposable)Activator.CreateInstance(type, nonPublic: true);
+            type.GetMethod("Load", Instance).Invoke(session,
+                new object[] { "c2039", "c_haste_m_skill_03", null, "c1001", casterOnRight, false, false });
+            var cues = (IReadOnlyList<(float At, JObject Node, float Duration, JObject[] Modulators)>)
+                type.GetProperty("Cues", Instance).GetValue(session);
+            var flight = cues.Single(cue => (string)cue.Node["etty"] == "NODE_ANI" &&
+                (int?)cue.Node["target_node"] == 5 && (bool?)cue.Node["disable_restore"] == true);
+            var reset = cues.Single(cue => (string)cue.Node["etty"] == "LAYOUT" && (int?)cue.Node["mode"] == 1);
+            var lift = cues.Single(cue => (string)cue.Node["etty"] == "STOP" && (string)cue.Node["targetId"] == "dk");
+            var caster = type.GetField("caster", Instance).GetValue(session);
+            var body = (Renderer)caster.GetType().GetProperty("PresentationRenderer", Instance).GetValue(caster);
+            var camera = (Camera)type.GetField("camera", Instance).GetValue(session);
+            var home = body.transform.localPosition;
+            var rotation = body.transform.localRotation;
+            var scale = body.transform.localScale;
+            void Seek(float at) => type.GetMethod("SeekStage", Instance).Invoke(session, new object[] { at });
+            Seek(flight.At + flight.Duration * .5f);
+            Assert.That(Vector3.Distance(body.transform.localPosition, home), Is.GreaterThan(.01f),
+                "The caster must actually leave the slot for the moon shot.");
+            TestContext.WriteLine($"Flight {flight.At:F4} + {flight.Duration:F4}, reset {reset.At:F4}, lift {lift.At:F4}, " +
+                $"main {type.GetProperty("MainStageDuration", Instance).GetValue(session)}, " +
+                $"full {type.GetProperty("StageDuration", Instance).GetValue(session)}, " +
+                $"moon shot body center {camera.WorldToViewportPoint(body.bounds.center).ToString("F4")}.");
+            Assert.That(lift.At, Is.GreaterThan(reset.At + .02f));
+            foreach (float at in new[] { reset.At + .02f, lift.At + .51f })
+            {
+                Seek(at);
+                Assert.That(Vector3.Distance(body.transform.localPosition, home), Is.LessThan(.001f),
+                    $"LAYOUT restore must release the held screen pose before the white cover fades. Stage {at:F4}.");
+                Assert.That(Quaternion.Angle(body.transform.localRotation, rotation), Is.LessThan(.01f));
+                Assert.That(Vector3.Distance(body.transform.localScale, scale), Is.LessThan(.001f));
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BloodMoonHasteHidesHisBodyOnlyDuringTheReplacementAttack(bool casterOnRight)
+        {
+            var type = Type.GetType(PreviewTypeName, throwOnError: true);
+            using var session = (IDisposable)Activator.CreateInstance(type, nonPublic: true);
+            type.GetMethod("Load", Instance).Invoke(session,
+                new object[] { "c2039", "c_haste_m_skill_03", null, "c1001", casterOnRight, false, false });
+            var cues = (IReadOnlyList<(float At, JObject Node, float Duration, JObject[] Modulators)>)
+                type.GetProperty("Cues", Instance).GetValue(session);
+            var hide = cues.Single(cue => (string)cue.Node["id"] == "self_cb2");
+            var release = cues.Single(cue => (string)cue.Node["targetId"] == "self_cb2");
+            var caster = type.GetField("caster", Instance).GetValue(session);
+            var body = (Renderer)caster.GetType().GetProperty("PresentationRenderer", Instance).GetValue(caster);
+            var block = new MaterialPropertyBlock();
+            float Opacity(float at)
+            {
+                type.GetMethod("SeekStage", Instance).Invoke(session, new object[] { at });
+                body.GetPropertyBlock(block);
+                return block.HasFloat("_SkillBodyOpacity") ? block.GetFloat("_SkillBodyOpacity") : 1f;
+            }
+            Assert.That(Opacity(hide.At - .25f), Is.EqualTo(1f).Within(.001f), "The moon shot shows the caster.");
+            Assert.That(Opacity(hide.At + .25f), Is.EqualTo(0f).Within(.001f), "The downstroke uses its own silhouette.");
+            Assert.That(Opacity(release.At - .25f), Is.EqualTo(0f).Within(.001f));
+            Assert.That(Opacity(release.At + .02f), Is.EqualTo(1f).Within(.001f), "STOP releases self_cb2 for the return.");
+        }
+
         [TestCase("c1017", "c_acha_skill_02", 3.733f)]
         [TestCase("c1008", "c_aming_skill_03", 6.0666f)]
         [TestCase("c1023", "c_kylon_skill_01", 2.7f)]

@@ -1,0 +1,153 @@
+
+roenna_skill_03_4_2exp.sct
+size: 1019,1444
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+192
+  rotate: false
+  xy: 526, 1172
+  size: 452, 253
+  orig: 452, 253
+  offset: 0, 0
+  index: -1
+193
+  rotate: true
+  xy: 526, 700
+  size: 470, 253
+  orig: 470, 253
+  offset: 0, 0
+  index: -1
+194
+  rotate: true
+  xy: 2, 832
+  size: 507, 258
+  orig: 507, 258
+  offset: 0, 0
+  index: -1
+195
+  rotate: true
+  xy: 262, 832
+  size: 496, 262
+  orig: 496, 262
+  offset: 0, 0
+  index: -1
+196
+  rotate: false
+  xy: 2, 563
+  size: 506, 267
+  orig: 506, 267
+  offset: 0, 0
+  index: -1
+197
+  rotate: false
+  xy: 2, 2
+  size: 543, 280
+  orig: 543, 280
+  offset: 0, 0
+  index: -1
+198
+  rotate: false
+  xy: 2, 284
+  size: 543, 277
+  orig: 543, 277
+  offset: 0, 0
+  index: -1
+199
+  rotate: true
+  xy: 547, 2
+  size: 543, 277
+  orig: 543, 277
+  offset: 0, 0
+  index: -1
+color
+  rotate: true
+  xy: 510, 563
+  size: 44, 17
+  orig: 44, 17
+  offset: 0, 0
+  index: -1
+flame_s_1
+  rotate: false
+  xy: 189, 1341
+  size: 92, 98
+  orig: 92, 98
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 781, 938
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 935, 938
+  size: 73, 73
+  orig: 73, 73
+  offset: 0, 0
+  index: -1
+light_pillar_1
+  rotate: true
+  xy: 2, 1341
+  size: 101, 185
+  orig: 101, 185
+  offset: 0, 0
+  index: -1
+pil_fire3-1
+  rotate: true
+  xy: 781, 1092
+  size: 78, 92
+  orig: 78, 92
+  offset: 0, 0
+  index: -1
+pil_fire5-2
+  rotate: false
+  xy: 935, 1013
+  size: 39, 79
+  orig: 39, 79
+  offset: 0, 0
+  index: -1
+shot_ring1_2
+  rotate: false
+  xy: 781, 700
+  size: 236, 236
+  orig: 236, 236
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 283, 1330
+  size: 108, 107
+  orig: 108, 107
+  offset: 0, 0
+  index: -1
+temple_silhouette
+  rotate: true
+  xy: 826, 2
+  size: 347, 185
+  orig: 347, 185
+  offset: 0, 0
+  index: -1
+temple_silhouette2
+  rotate: true
+  xy: 826, 351
+  size: 347, 185
+  orig: 347, 185
+  offset: 0, 0
+  index: -1
+temple_silhouette3
+  rotate: true
+  xy: 547, 547
+  size: 139, 260
+  orig: 139, 260
+  offset: 0, 0
+  index: -1
+temple_silhouette4
+  rotate: true
+  xy: 393, 1330
+  size: 92, 108
+  orig: 92, 108
+  offset: 0, 0
+  index: -1

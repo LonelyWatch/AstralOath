@@ -1,0 +1,48 @@
+
+surin_m_sk3_2eff_f.sct
+size: 251,492
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+firefly
+  rotate: false
+  xy: 173, 426
+  size: 64, 63
+  orig: 64, 63
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 279
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+surin_m_obj1
+  rotate: true
+  xy: 2, 450
+  size: 40, 118
+  orig: 40, 118
+  offset: 0, 0
+  index: -1
+tree_1_1
+  rotate: false
+  xy: 173, 279
+  size: 76, 145
+  orig: 76, 145
+  offset: 0, 0
+  index: -1
+tree_1_2
+  rotate: false
+  xy: 2, 129
+  size: 228, 148
+  orig: 228, 148
+  offset: 0, 0
+  index: -1
+tree_1_3
+  rotate: true
+  xy: 2, 2
+  size: 125, 238
+  orig: 125, 238
+  offset: 0, 0
+  index: -1

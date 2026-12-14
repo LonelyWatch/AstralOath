@@ -144,6 +144,7 @@ function Confirm-BattleSkillVisibility {
             ($skill.id -ceq 'c4001.s6' -and $skill.target -ceq 'one_enemy' -and $skill.cooldownTurns -eq 0) -or
             ($skill.id -cin @('c5071.s6', 'c2053.s7') -and $skill.target -ceq 'all_enemies' -and $skill.cooldownTurns -eq 0) -or
             ($skill.id -ceq 'c4051.s6' -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 1) -or
+            ($skill.id -ceq 'c2039.s4' -and $skill.target -ceq 'one_enemy' -and $skill.cooldownTurns -eq 0) -or
             ($skill.id -ceq 'c1091.s4' -and $skill.target -ceq 'all_allies' -and $skill.cooldownTurns -eq 1) -or
             ($skill.id -ceq 'c2053.s5' -and $skill.target -ceq 'passive' -and $skill.cooldownTurns -eq 2)
 
@@ -275,6 +276,104 @@ $script:BattleSourceForms = @{
     'c1100.s4.2' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
     'c1100.s4.3' = 'after_hit|injury|targets|none|0|1000|10000|pvp_minds_eye|none|0'
     'c1100.s4.4' = 'after_attack|readiness_fixed|self|none|0|1500|10000|none|none|0'
+    # Fixed source operands for the eleventh release.
+    'c2042.s1.2' = 'impact|ignore_resistance|self|none|0|1|10000|caster_enraged|none|0'
+    'c2042.s1.3' = 'after_hit|apply_status|targets|Provoke|1|0|6000|none|none|0'
+    'c2042.s1.4' = 'after_attack|reduce_enemy_soul|targets|none|0|4|10000|none|none|0'
+    'c2042.s2.1' = 'on_team_debuffed|cleanse|allies|none|0|1|7500|none|none|0'
+    'c2042.s2.2' = 'on_team_debuffed|apply_status|self|Rage|1|2000|10000|none|none|0'
+    'c2042.s3.2' = 'impact|ignore_resistance|self|none|0|1|10000|caster_enraged|none|0'
+    'c2042.s3.3' = 'after_hit|apply_status|targets|Stun|1|0|6500|none|none|0'
+    'c2042.s3.4' = 'after_hit|apply_status|targets|DefenseDown|2|7000|6500|caster_skill_awakened|none|0'
+    'c2065.s1.2' = 'impact|caster_missing_health_damage_bonus|self|none|0|1500|10000|caster_skill_awakened|none|0'
+    'c2065.s1.3' = 'after_hit|apply_status|targets|Bleed|2|4000|3500|none|none|0'
+    'c2065.s1.4' = 'after_hit|apply_status|targets|Bleed|2|4000|3500|none|none|0'
+    'c2065.s2.1' = 'passive|attack_damage_limit|self|none|0|5100|10000|none|none|0'
+    'c2065.s2.2' = 'enemy_turn_end|cleanse|self|none|0|10|10000|caster_health_at_most_seventy|none|0'
+    'c2065.s2.3' = 'enemy_turn_end|apply_status|self|Stealth|1|0|10000|caster_health_at_most_seventy|none|0'
+    'c2065.s2.4' = 'enemy_turn_end|apply_status|self|Lifesteal|1|3000|10000|caster_health_at_most_seventy|none|0'
+    'c2065.s2.5' = 'enemy_turn_end|readiness|self|none|0|2000|10000|caster_health_at_most_seventy|none|0'
+    'c2065.s3.2' = 'impact|caster_missing_health_damage_bonus|self|none|0|5000|10000|none|none|0'
+    'c2065.s3.3' = 'after_hit|apply_status|targets|Unbuffable|2|0|7500|none|none|0'
+    'c2065.s3.4' = 'after_hit|apply_status|targets|Silence|1|0|7500|none|none|0'
+    'c4023.s1.2' = 'impact|skill_damage_enhancement_bp|self|none|0|1000|10000|none|none|0'
+    'c4023.s1.3' = 'after_hit|apply_status|targets|DefenseDown|2|7000|4000|none|none|0'
+    'c4023.s1.4' = 'passive|allied_effectiveness_aura|allies|none|0|500|10000|none|none|0'
+    'c4023.s1.5' = 'turn_start|apply_status|self|CriticalChanceUp|1|5000|10000|caster_health_at_least_half|none|0'
+    'c4023.s2.2' = 'after_hit|apply_status|targets|DefenseDown|2|7000|7500|team_not_all_wind|none|0'
+    'c4023.s2.3' = 'after_hit|apply_status|targets|DefenseDown|2|7000|10000|team_all_wind|none|0'
+    'c4023.s2.4' = 'after_attack|readiness_fixed|highest_attack_ally|none|0|3000|10000|team_all_wind|none|0'
+    'c4023.s2.5' = 'after_attack|extend_buffs|self|none|0|1|5000|attack_critical_unawakened|none|0'
+    'c4023.s2.6' = 'after_attack|extend_buffs|self|none|0|1|10000|attack_critical_after_skill_awakening|none|0'
+    'c4023.s3.1' = 'impact|granted_duration_bonus|allies|AttackUp|0|1|1000|none|none|0'
+    'c4023.s3.2' = 'impact|apply_status|allies|AttackUp|2|5000|10000|none|none|0'
+    'c4023.s3.3' = 'impact|apply_status|allies|EffectivenessUp|2|5000|10000|none|none|0'
+    'c4023.s3.4' = 'impact|readiness_fixed|self|none|0|5000|10000|none|none|0'
+    'c2009.s1.2' = 'after_attack|apply_status|self|Immunity|1|0|10000|none|none|0'
+    'c2009.s2.1' = 'damage_guard|immobilize_immunity|self|none|0|0|10000|none|none|0'
+    'c2009.s2.2' = 'damage_guard|damage_reduction|allies|none|0|1500|10000|none|none|0'
+    'c2009.s2.3' = 'on_attacked|readiness|self|none|0|1000|10000|none|none|0'
+    'c2009.s2.4' = 'after_ally_damaged|readiness_other_ally_attacked|self|none|0|1000|10000|other_ally_attacked|none|0'
+    'c2009.s3.2' = 'impact|hit_chance_bonus|self|none|0|10000|10000|soul_burn|none|0'
+    'c2009.s3.3' = 'impact|damage_bonus|self|none|0|3500|10000|recipient_dark|none|0'
+    'c2009.s3.4' = 'impact|extinction|self|none|0|1|10000|none|none|0'
+    'c2009.s3.5' = 'after_attack|lifesteal|self|none|0|3000|10000|caster_skill_awakened|none|0'
+    'c2009.s3.6' = 'after_attack|attack_splash|targets|none|0|12000|10000|none|none|0'
+    'c1102.s1.2' = 'after_attack|caster_health_barrier|lowest_health_ally|none|2|1000|10000|no_soul_burn|none|0'
+    'c1102.s1.3' = 'after_attack|caster_health_barrier|allies|none|2|1000|10000|soul_burn|none|0'
+    'c1102.s2.1' = 'after_team_attacked|reaction_team_heal|allies|none|0|500|10000|none|none|0'
+    'c1102.s2.2' = 'after_team_attacked|reaction_team_readiness|allies|none|0|500|10000|none|none|0'
+    'c1102.s3.1' = 'impact|heal|allies|none|0|0|10000|caster_skill_awakened|none|0'
+    'c1102.s3.2' = 'impact|caster_health_barrier|allies|none|2|1500|10000|none|none|0'
+    'c1102.s3.3' = 'impact|apply_status|allies|ReviveBuff|2|3000|10000|none|none|0'
+    'c2062.s1.2' = 'after_hit|apply_status|targets|DefenseDown|1|7000|6500|no_soul_burn|none|0'
+    'c2062.s1.3' = 'after_hit|apply_status|targets|DefenseDown|2|7000|10000|soul_burn|none|0'
+    'c2062.s1.4' = 'after_attack|force_dual_exclusive|self|none|0|0|10000|caster_immortal|none|0'
+    'c2062.s2.1' = 'passive|block_enemy_revive|enemies|none|0|0|10000|none|none|0'
+    'c2062.s2.2' = 'after_unit_defeated|death_target_heal|allies|none|0|1600|10000|none|none|0'
+    'c2062.s3.1' = 'impact|cleanse|allies|none|0|2|10000|none|none|0'
+    'c2062.s3.2' = 'impact|apply_status|self|Immortality|2|0|10000|none|none|0'
+    'c2062.s3.3' = 'impact|apply_status|other_allies|AttackUp|2|5000|10000|none|none|0'
+    'c2062.s3.4' = 'impact|apply_status|other_allies|SpeedUp|2|3000|10000|caster_skill_awakened|none|0'
+    'c5001.s1.2' = 'impact|skill_damage_enhancement_bp|self|none|0|1000|10000|none|none|0'
+    'c5001.s1.3' = 'after_hit|dispel|targets|none|0|1|7500|caster_skill_awakened|none|0'
+    'c5001.s1.4' = 'after_attack|readiness_fixed|self|none|0|1000|10000|none|none|0'
+    'c5001.s1.5' = 'passive|allied_resistance_aura|allies|none|0|500|10000|none|none|0'
+    'c5001.s1.6' = 'on_back_row_attacked|back_row_barrier_once|targets|none|3|4000|10000|recipient_health_at_most_half|none|0'
+    'c5001.s2.2' = 'after_hit|apply_status|targets|DefenseDown|1|7000|8500|none|none|0'
+    'c5001.s2.3' = 'after_attack|apply_status|self|Immunity|2|0|10000|none|none|0'
+    'c5001.s2.4' = 'after_attack|apply_status|highest_attack_other_ally|Immunity|2|0|10000|none|none|0'
+    'c5001.s2.5' = 'after_attack|dual_attack|targets|none|0|0|10000|none|none|0'
+    'c5001.s3.2' = 'after_attack|apply_status|allies|DefenseUp|2|6000|10000|none|none|0'
+    'c5001.s3.3' = 'after_attack|heal_target_health_fixed|self|none|0|3000|10000|none|none|0'
+    'c5001.s3.4' = 'after_attack|readiness_fixed|self|none|0|2000|10000|none|none|0'
+    'c1105.s1.2' = 'after_hit|apply_status|targets|Unbuffable|1|0|6500|none|none|0'
+    'c1105.s2.2' = 'impact|damage_bonus_per_debuff|self|none|0|2000|10000|none|none|0'
+    'c1105.s2.3' = 'after_attack|apply_status|allies|AttackUp|2|5000|10000|none|none|0'
+    'c1105.s2.4' = 'after_attack|apply_status|enemies|DefenseDown|2|7000|10000|selected_started_asleep|none|0'
+    'c1105.s3.1' = 'before_attack|dispel|targets|none|0|2|10000|none|none|0'
+    'c1105.s3.3' = 'after_hit|apply_status|targets|Sleep|2|0|7500|none|none|0'
+    'c1105.s3.4' = 'after_hit|apply_status|targets|DefenseDown|2|7000|7500|caster_skill_awakened|none|0'
+    'c1105.s3.5' = 'after_attack|grant_extra_turn|self|none|0|0|10000|none|none|0'
+    'c2039.s1.2' = 'impact|health_rate_bonus|self|none|0|300|10000|caster_skill_awakened|none|0'
+    'c2039.s1.3' = 'after_hit|dispel|targets|none|0|1|10000|none|none|0'
+    'c2039.s1.4' = 'after_attack|trigger_if_dispelled|self|none|0|4|10000|none|none|0'
+    'c2039.s2.1' = 'passive|normal_hit_only|self|none|0|1|10000|none|none|0'
+    'c2039.s2.2' = 'passive|defense_penetration|self|none|0|10000|10000|none|none|0'
+    'c2039.s2.3' = 'after_ally_defeated|caster_health_barrier|allies|none|2|3000|10000|none|none|0'
+    'c2039.s2.4' = 'after_ally_defeated|apply_status|allies|Immunity|2|0|10000|none|none|0'
+    'c2039.s2.5' = 'after_ally_defeated|apply_status|self|BloodAura|2|3000|10000|none|none|0'
+    'c2039.s3.1' = 'before_attack|dispel_all|targets|none|0|20|10000|none|none|0'
+    'c2039.s3.3' = 'impact|damage_bonus|self|none|0|10000|10000|caster_blood_aura|none|0'
+    'c2039.s3.4' = 'after_attack|revive_all_on_kill|dead_allies|Immortality|1|0|10000|defeated_target|none|0'
+    'c2039.s4.2' = 'after_attack|heal|allies|none|0|0|10000|none|none|0'
+    'c1090.s1.2' = 'after_attack|cleanse|random_ally|none|0|1|10000|none|none|0'
+    'c1090.s2.1' = 'impact|heal_target_health|allies|none|0|2000|10000|caster_skill_awakened|none|0'
+    'c1090.s2.2' = 'impact|target_health_barrier|allies|none|2|1000|10000|none|none|0'
+    'c1090.s3.1' = 'impact|cleanse|allies|none|0|99|10000|none|none|0'
+    'c1090.s3.2' = 'impact|apply_status|allies|Immunity|2|0|10000|none|none|0'
+    'c1090.s3.3' = 'impact|burn_healing_rate_bonus|self|none|0|1000|10000|none|none|0'
+    'c1090.s3.4' = 'impact|heal_target_health|allies|none|0|1500|10000|none|none|0'
 }
 function Confirm-BattleSourceEffect {
     param($Skill, $Effect, [int]$Order)
@@ -1148,7 +1247,7 @@ $script:BattleBeneficialStatuses = @('AttackUp','DefenseUp','Immunity','Barrier'
 
         'GreaterSpeedUp','CriticalDamageUp','EffectivenessUp','Invincible','CriticalChanceUp','ContinuousHealing',
 
-        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff','MindsEye','EffectResistanceUp')
+        'Immortality','GreaterAttackUp','DamageLimit','SpiritlordProtection','Rage','Reflect','SkillNullifier','Vigor','Perception','MagicBarrier','Idol','PenetrationResistanceUp','SpiritBlessing','WeaknessExploit','Phantom','Escort','ReviveBuff','MindsEye','EffectResistanceUp','Lifesteal','BloodAura')
 
 $script:BattleHarmfulStatuses = @('Stun','SpeedDown','AttackDown','DefenseDown','Unhealable','Silence','Provoke','Poison','Burn','Bleed',
 
@@ -1452,9 +1551,19 @@ function New-BattleCatalogData {
             'c2053.s5' { $skill.hidden -and $skill.cooldownTurns -eq 2 -and $program.Count -eq 1 -and $program[0].phase -ceq 'after_enemy_skill_barrier' }
             default { $false }
         }
+        $release11Gate = switch -CaseSensitive ($skill.id) {
+            'c2042.s2' { $skill.cooldownTurns -eq 1 -and ($program.phase -join ',') -ceq 'on_team_debuffed,on_team_debuffed' }
+            'c2065.s2' { $skill.cooldownTurns -eq 1 -and ($program.phase -join ',') -ceq 'passive,enemy_turn_end,enemy_turn_end,enemy_turn_end,enemy_turn_end' }
+            'c2062.s2' { $skill.cooldownTurns -eq 1 -and ($program.phase -join ',') -ceq 'passive,after_unit_defeated' }
+            'c2039.s2' { $skill.cooldownTurns -eq 4 -and ($program.phase -join ',') -ceq 'passive,passive,after_ally_defeated,after_ally_defeated,after_ally_defeated' }
+            default { $false }
+        }
+        if ($skill.id -cin @('c2042.s2','c2065.s2','c2062.s2','c2039.s2') -and (-not $passive -or -not $release11Gate)) {
+            throw "Grouped passive trigger or cooldown is invalid for $($skill.id)."
+        }
         if (($program.Count -eq 0 -and -not $solCarrier) -or ($passive -and
 
-            ($skill.soulGain -ne 0 -or $skill.soulBurnCost -ne 0 -or ($skill.cooldownTurns -gt 0 -and -not $solCarrier -and -not $release9Gate -and -not $triggersAttack -and -not $guardsAlly -and -not $defeatEffects.Count -and -not @($program | Where-Object phase -CEQ 'after_enemy_skill').Count -and -not @($program | Where-Object phase -CEQ 'on_lethal_damage').Count -and -not @($program | Where-Object phase -CEQ 'on_defeated').Count -and -not @($program | Where-Object operation -CEQ 'cleanse_defense_proc').Count -and -not @($program | Where-Object operation -CEQ 'attacked_status_proc').Count -and -not @($program | Where-Object phase -CEQ 'on_attacked_ready').Count)))) {
+            ($skill.soulGain -ne 0 -or $skill.soulBurnCost -ne 0 -or ($skill.cooldownTurns -gt 0 -and -not $solCarrier -and -not $release9Gate -and -not $release11Gate -and -not $triggersAttack -and -not $guardsAlly -and -not $defeatEffects.Count -and -not @($program | Where-Object phase -CEQ 'after_enemy_skill').Count -and -not @($program | Where-Object phase -CEQ 'on_lethal_damage').Count -and -not @($program | Where-Object phase -CEQ 'on_defeated').Count -and -not @($program | Where-Object operation -CEQ 'cleanse_defense_proc').Count -and -not @($program | Where-Object operation -CEQ 'attacked_status_proc').Count -and -not @($program | Where-Object phase -CEQ 'on_attacked_ready').Count)))) {
 
             throw "Battle skill effect program or passive activation is invalid for $($skill.id)."
 

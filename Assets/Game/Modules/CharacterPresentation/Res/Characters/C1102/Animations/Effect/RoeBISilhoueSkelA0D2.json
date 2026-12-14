@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/roenna_b-idle_silhouette.scsp/json",
+  "atlasAddress": "characterlab/source/effect/roenna_b-idle_silhouette.atlas",
+  "pages": [
+    {
+      "name": "roenna_b-idle_silhouette.sct",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

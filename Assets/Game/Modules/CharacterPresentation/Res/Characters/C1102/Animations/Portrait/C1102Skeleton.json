@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/portrait/c1102.scsp/json",
+  "atlasAddress": "characterlab/source/portrait/c1102.atlas",
+  "pages": [
+    {
+      "name": "c1102.sct",
+      "address": "characterlab/source/portrait/c1102.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

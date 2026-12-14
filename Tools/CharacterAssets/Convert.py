@@ -34,6 +34,7 @@ MAX_DECODED = 256 * 1024 * 1024
 SCSP_CONVERTER_VERSION = "astraloath-scsp/3"
 ORDERED_TRANSLATE_VERSION = "astraloath-scsp/4"
 ORDERED_TRANSLATE_FIELD = "astralOathTranslateTracks"
+ORDERED_ROTATE_FIELD = "astralOathRotateTracks"
 ORDERED_SCALE_FIELD = "astralOathScaleTracks"
 ORDERED_SLOT_COLOR_FIELD = "astralOathSlotColorTracks"
 
@@ -158,25 +159,39 @@ def _read_ordered_pose_v2(reader, skeleton, animation, kind, start):
     if index >= len(items):
         raise ValueError("Invalid 2.1 pose target")
     name = items[index].name
-    channel = "color" if is_color else "scale"
+    channel, extension, fields = {
+        0: ("scale", ORDERED_SCALE_FIELD, ("time", "x", "y")),
+        1: ("rotate", ORDERED_ROTATE_FIELD, ("time", "angle")),
+        3: ("color", ORDERED_SLOT_COLOR_FIELD, ("time", "color")),
+    }[kind]
+    if kind == 1:
+        count = struct.unpack_from("<I", reader.data, start + 8)[0]
+        if count < 2 or count % 2 or count * 4 + 2 > len(reader.data) - start - 12:
+            raise ValueError("Invalid 2.1 rotate float count")
     timelines = (animation.slots if is_color else animation.bones).setdefault(name, {})
     base = timelines.get(channel)
     previous_blocks = len(reader.curveBlocks)
     if not v2._parse_v2_timeline_entry(reader, skeleton, animation, kind):
         raise ValueError("Invalid 2.1 pose timeline")
-    if base is None:
-        _record_curve_source(reader, skeleton, animation, kind, start, previous_blocks)
-        return
     if len(reader.curveBlocks) != previous_blocks + 1:
         raise ValueError("Missing 2.1 pose curve block")
     frames = timelines[channel]
+    if kind == 1:
+        previous = 0.0
+        for frame in frames:
+            time = frame["time"]
+            if time < previous or not math.isfinite(time) or not math.isfinite(frame["angle"]):
+                raise ValueError("Invalid 2.1 rotate frame")
+            previous = time
+    if base is None:
+        _record_curve_source(reader, skeleton, animation, kind, start, previous_blocks)
+        return
+    # Equal angles on separate timelines still apply the mix weight twice.
     timelines[channel] = base
-    extension = ORDERED_SLOT_COLOR_FIELD if is_color else ORDERED_SCALE_FIELD
     groups = skeleton.orderedPose.setdefault(animation.name, {}).setdefault(extension, {})
     tracks = groups.setdefault(name, [])
     path = (animation.name, extension, name, len(tracks))
     tracks.append(frames)
-    fields = ("time", "color") if is_color else ("time", "x", "y")
     skeleton.curveSource[path] = {**reader.curveBlocks[-1], "poseFields": fields,
                                   "poseKeys": tuple(tuple(frame[field] for field in fields) for frame in frames)}
 
@@ -367,7 +382,7 @@ def _animations_v2(reader, skeleton):
                     elif flag != 0: raise ValueError(f"Unknown draw-order flag {flag}")
                     animation.drawOrder.append(frame)
                 continue
-            if kind in (0, 3):
+            if kind in (0, 1, 3):
                 _read_ordered_pose_v2(reader, skeleton, animation, kind, start)
                 continue
             if kind == 2:
@@ -376,7 +391,7 @@ def _animations_v2(reader, skeleton):
             # The vendored reference mislabels native 5/6/9/10. Never delegate these
             # or unknown IDs to its permissive fallback branches.
             previous_blocks = len(reader.curveBlocks)
-            if kind not in (1, 4, 7, 8) or not v2._parse_v2_timeline_entry(reader,skeleton,animation,kind):
+            if kind not in (4, 7, 8) or not v2._parse_v2_timeline_entry(reader,skeleton,animation,kind):
                 raise ValueError(f"Unsupported/incomplete timeline {kind} in {animation.name} at {start}")
             _record_curve_source(reader, skeleton, animation, kind, start, previous_blocks)
         result.append(animation)
@@ -511,6 +526,8 @@ def decode_scsp(data: bytes):
     converter_version = ORDERED_TRANSLATE_VERSION if ordered_translate else SCSP_CONVERTER_VERSION
     if getattr(sk, "orderedPose", None):
         converter_version = "astraloath-scsp/5"
+        if any(ORDERED_ROTATE_FIELD in tracks for tracks in sk.orderedPose.values()):
+            converter_version = "astraloath-scsp/6"
     report={"converterVersion":converter_version,"spineVersion":sk.version,"bones":len(sk.bones),"slots":len(sk.slots),
             "renderAttachments":sum(isinstance(a,(common.RegionAttachment,common.MeshAttachment,common.SkinnedMeshAttachment,common.LinkedMeshAttachment)) for skin in sk.skins for slots in skin.attachments.values() for a in slots.values()),
             "animationCount":len(sk.animations),"animations":[{"name":a.name,"duration":a.duration} for a in sk.animations],

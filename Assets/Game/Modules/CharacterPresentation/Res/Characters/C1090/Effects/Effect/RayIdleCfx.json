@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ray_idle",
+      "z": "50",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

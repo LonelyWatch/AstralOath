@@ -1,0 +1,50 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "elphelt_skeff_sk1_self1",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "elphelt_skeff_sk1_self2",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "elphelt_pat_2",
+      "x": "200",
+      "y": "350",
+      "delay": "750",
+      "format": "particle"
+    },
+    {
+      "source": "elphelt_pat_2",
+      "x": "200",
+      "y": "350",
+      "delay": "1150",
+      "format": "particle"
+    },
+    {
+      "source": "elphelt_pat_2",
+      "x": "200",
+      "y": "350",
+      "delay": "1350",
+      "format": "particle"
+    },
+    {
+      "source": "elphelt_pat_2",
+      "x": "200",
+      "y": "350",
+      "delay": "1450",
+      "format": "particle"
+    },
+    {
+      "source": "elphelt_pat_2",
+      "x": "200",
+      "y": "350",
+      "delay": "1750",
+      "format": "particle"
+    }
+  ]
+}

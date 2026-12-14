@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/roenna_skill_03_3_front_pass.scsp/json",
+  "atlasAddress": "characterlab/source/effect/roenna_skill_03_3_front_pass.atlas",
+  "pages": [
+    {
+      "name": "roenna_skill_03_3_front_pass.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front_pass.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

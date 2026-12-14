@@ -8,8 +8,10 @@ namespace AstralOath.Client.Skeletons
 {
     internal static class Spine21Json
     {
-        private const string OrderedTranslateField = "astralOathTranslateTracks";
+        private enum Channel { Translate, Scale, Rotate }
 
+        private const string OrderedTranslateField = "astralOathTranslateTracks";
+        private const string OrderedRotateField = "astralOathRotateTracks";
         private const string OrderedScaleField = "astralOathScaleTracks";
         private const string OrderedSlotColorField = "astralOathSlotColorTracks";
 
@@ -17,7 +19,8 @@ namespace AstralOath.Client.Skeletons
         {
             using var reader = new StringReader(json);
             var data = new S.SkeletonJson(atlas) { Scale = scale }.ReadSkeletonData(reader);
-            if (!json.Contains(OrderedTranslateField) && !json.Contains(OrderedSlotColorField) && !json.Contains(OrderedScaleField)) return data;
+            if (!json.Contains(OrderedTranslateField) && !json.Contains(OrderedSlotColorField) &&
+                !json.Contains(OrderedScaleField) && !json.Contains(OrderedRotateField)) return data;
 
             using var extensionReader = new StringReader(json);
             var document = (Dictionary<string, object>)S.Json.Deserialize(extensionReader);
@@ -27,27 +30,35 @@ namespace AstralOath.Client.Skeletons
                 var fields = (Dictionary<string, object>)clip.Value;
                 var animation = data.FindAnimation(clip.Key);
                 if (fields.TryGetValue(OrderedTranslateField, out var translations))
-                    ReadOrderedBoneTracks(data, animation, translations, scale, false);
+                    ReadOrderedBoneTracks(data, animation, translations, scale, Channel.Translate);
                 if (fields.TryGetValue(OrderedScaleField, out var scales))
-                    ReadOrderedBoneTracks(data, animation, scales, 1f, true);
+                    ReadOrderedBoneTracks(data, animation, scales, 1f, Channel.Scale);
+                if (fields.TryGetValue(OrderedRotateField, out var rotations))
+                    ReadOrderedBoneTracks(data, animation, rotations, 1f, Channel.Rotate);
                 if (fields.TryGetValue(OrderedSlotColorField, out var colors))
                     ReadOrderedSlotColors(data, animation, colors);
             }
             return data;
         }
 
-        private static void ReadOrderedBoneTracks(S.SkeletonData data, S.Animation animation, object extension, float scale, bool isScale)
+        private static void ReadOrderedBoneTracks(S.SkeletonData data, S.Animation animation, object extension, float scale, Channel channel)
         {
             if (!(extension is Dictionary<string, object> byBone) || byBone.Count == 0)
                 throw new InvalidDataException($"Invalid ordered Spine 2.1 bone tracks in {animation.Name}.");
 
             var baseTracks = new HashSet<int>();
             foreach (var timeline in animation.Timelines)
-                if (timeline is S.TranslateTimeline translate && (translate is S.ScaleTimeline) == isScale)
+            {
+                if (channel == Channel.Rotate)
+                {
+                    if (timeline is S.RotateTimeline rotation) baseTracks.Add(rotation.BoneIndex);
+                }
+                else if (timeline is S.TranslateTimeline translate && (translate is S.ScaleTimeline) == (channel == Channel.Scale))
                     baseTracks.Add(translate.BoneIndex);
+            }
 
-            // Other 2.1 timelines write independent local fields. Same-bone
-            // translate tracks must apply in their original order and weight.
+            // Keep separate records even when their keys share a value. Each one
+            // applies the weight again once its own first key has been reached.
             foreach (var row in byBone)
             {
                 string path = animation.Name + "/" + row.Key;
@@ -59,8 +70,12 @@ namespace AstralOath.Client.Skeletons
                 {
                     if (!(track is List<object> frames) || frames.Count == 0)
                         throw new InvalidDataException("Empty ordered Spine 2.1 bone track: " + path);
-                    S.TranslateTimeline timeline = isScale ? new S.ScaleTimeline(frames.Count) : new S.TranslateTimeline(frames.Count);
-                    timeline.BoneIndex = bone;
+                    S.CurveTimeline timeline = channel switch
+                    {
+                        Channel.Rotate => new S.RotateTimeline(frames.Count) { BoneIndex = bone },
+                        Channel.Scale => new S.ScaleTimeline(frames.Count) { BoneIndex = bone },
+                        _ => new S.TranslateTimeline(frames.Count) { BoneIndex = bone }
+                    };
                     float previous = 0;
                     for (int i = 0; i < frames.Count; i++)
                     {
@@ -70,9 +85,18 @@ namespace AstralOath.Client.Skeletons
                         float time = Number(timeValue, path);
                         if (time < previous)
                             throw new InvalidDataException("Unordered Spine 2.1 bone frame: " + path);
-                        float x = frame.TryGetValue("x", out var xValue) ? Number(xValue, path) : 0;
-                        float y = frame.TryGetValue("y", out var yValue) ? Number(yValue, path) : 0;
-                        timeline.SetFrame(i, time, Number(x * scale, path), Number(y * scale, path));
+                        if (timeline is S.RotateTimeline rotation)
+                        {
+                            if (!frame.TryGetValue("angle", out var angle))
+                                throw new InvalidDataException("Missing Spine 2.1 rotation angle: " + path);
+                            rotation.SetFrame(i, time, Number(angle, path));
+                        }
+                        else
+                        {
+                            float x = frame.TryGetValue("x", out var xValue) ? Number(xValue, path) : 0;
+                            float y = frame.TryGetValue("y", out var yValue) ? Number(yValue, path) : 0;
+                            ((S.TranslateTimeline)timeline).SetFrame(i, time, Number(x * scale, path), Number(y * scale, path));
+                        }
                         if (frame.TryGetValue("curve", out var curve))
                             ReadCurve(timeline, i, frames.Count, curve, path);
                         previous = time;

@@ -1,0 +1,55 @@
+
+elphelt_skeff_sk3_flower.sct
+size: 247,357
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 140
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 2, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+sk3_heart_1
+  rotate: true
+  xy: 173, 140
+  size: 86, 72
+  orig: 86, 72
+  offset: 0, 0
+  index: -1
+sk3_heart_2
+  rotate: false
+  xy: 173, 228
+  size: 61, 49
+  orig: 61, 49
+  offset: 0, 0
+  index: -1
+sk3_heart_3
+  rotate: false
+  xy: 173, 279
+  size: 60, 49
+  orig: 60, 49
+  offset: 0, 0
+  index: -1
+sk3_star_1
+  rotate: true
+  xy: 2, 311
+  size: 44, 45
+  orig: 44, 45
+  offset: 0, 0
+  index: -1
+sk3_star_2
+  rotate: false
+  xy: 215, 2
+  size: 23, 13
+  orig: 23, 13
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,27 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "charlotte_m_skill_01",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "charlotte_m_skill_01_pati1",
+      "x": "340",
+      "y": "220",
+      "z": "7",
+      "scale": "1.1,1.0",
+      "delay": "33",
+      "format": "particle"
+    },
+    {
+      "source": "charlotte_m_skill_01_pati2",
+      "x": "483",
+      "y": "-30",
+      "z": "9",
+      "delay": "0",
+      "format": "particle"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "charlotte_m_skeff_sk3_cuteff_f_2",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "charlotte_m_skeff_sk3_cuteff_f_1",
+      "format": "spine",
+      "globalZ": 0.5
+    },
+    {
+      "source": "charlotte_m_skeff_sk3_cuteff_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "charlotte_m_skeff_sk3_cuteff_bg",
+      "format": "spine",
+      "globalZ": -0.9
+    }
+  ]
+}

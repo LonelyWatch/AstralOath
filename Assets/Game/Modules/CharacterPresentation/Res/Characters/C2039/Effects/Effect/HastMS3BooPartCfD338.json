@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "haste_m_sk3_boom_parti",
+      "delay": "0",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "axe_wind_c_skill_3-2_front",
+      "z": "30",
+      "format": "spine"
+    },
+    {
+      "source": "axe_wind_c_skill_3-2_back",
+      "z": "-30",
+      "format": "spine"
+    },
+    {
+      "source": "axe_wind_c_skill3_p1",
+      "z": "30",
+      "delay": "66",
+      "format": "particle"
+    },
+    {
+      "source": "axe_wind_c_skill3_p2",
+      "y": "1025",
+      "z": "30",
+      "delay": "766",
+      "format": "particle"
+    },
+    {
+      "source": "axe_wind_c_skill3_p3",
+      "z": "30",
+      "delay": "766",
+      "format": "particle"
+    },
+    {
+      "source": "axe_wind_c_skill3_p4",
+      "z": "-100",
+      "delay": "766",
+      "format": "particle"
+    },
+    {
+      "source": "axe_wind_c_skill3_particle",
+      "y": "130",
+      "z": "40",
+      "scale": "1.2",
+      "delay": "2531",
+      "format": "particle"
+    }
+  ]
+}

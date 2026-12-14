@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ray_skill1_target2",
+      "z": "50",
+      "scale": "-1,1",
+      "format": "spine"
+    }
+  ]
+}

@@ -462,7 +462,7 @@ namespace AstralOath.Editor
                         changed = true;
                     }
                     // Keep the fixed source order. Only append new project-specific icons after it.
-                    foreach (string key in new[] { "status_Laceration", "status_MindsEye" })
+                    foreach (string key in new[] { "status_Laceration", "status_MindsEye", "status_BloodAura" })
                     {
                         if (!CollectEffectKeys(data, group).Contains(key) || choices.Any(item => Key(item) == key)) continue;
                         string label = texts["battle.status." + key.Substring(7).ToLowerInvariant() + ".name"];
@@ -481,6 +481,8 @@ namespace AstralOath.Editor
 
         private static string[] HeroEffectKeys(IEnumerable<RosterFilterSkill> skills, ILookup<string, RosterFilterEffect> effects) =>
             skills.SelectMany(skill => effects[skill.id].Select(EffectFilterKey)
+                    .Concat(effects[skill.id].Where(effect => effect.operation == "revive_all_on_kill" &&
+                        !string.IsNullOrEmpty(effect.status) && effect.status != "none").Select(effect => "status_" + effect.status))
                     .Concat(skill.alwaysCritical ? new[] { "effect_critical" } : Array.Empty<string>()))
                 .Where(key => key != null).Distinct(StringComparer.Ordinal).ToArray();
 
@@ -528,15 +530,19 @@ namespace AstralOath.Editor
         {
             "apply_status" or "random_enemy_status" or "random_buff" or "random_buff_option" or "random_status_option" when !string.IsNullOrWhiteSpace(effect.status) && effect.status != "none" => "status_" + effect.status,
             "resource_nullifier" => "status_MagicBarrier",
-            "heal" or "heal_target_health" or "lifesteal" => "effect_heal",
+            "heal" or "heal_target_health" or "heal_target_health_fixed" or "lifesteal"
+                or "reaction_team_heal" or "death_target_heal" => "effect_heal",
             "cleanse" or "cleanse_all" or "cleanse_once_on_critical" or "transfer_debuff" => "effect_cleanse",
             "dispel" or "dispel_all" => "effect_dispel",
             "readiness" or "readiness_bonus" or "readiness_per_critical" or "readiness_per_target" or "readiness_per_status_applied"
-                or "readiness_per_target_status" or "readiness_fixed" or "off_turn_readiness" or "trigger_readiness" => "effect_raise",
+                or "readiness_per_target_status" or "readiness_fixed" or "off_turn_readiness" or "trigger_readiness"
+                or "reaction_team_readiness" or "readiness_other_ally_attacked" => "effect_raise",
             "reduce_readiness" or "reduce_readiness_double" or "reduce_readiness_random" => "effect_reduce",
             "grant_extra_turn" => "effect_extra_turn",
-            "revive" or "revive_random_ally_on_kill" => "effect_revive",
-            "dual_attack" => "effect_dual_attack",
+            "revive" or "revive_random_ally_on_kill" or "revive_all_on_kill" => "effect_revive",
+            "block_enemy_revive" or "extinction" => "effect_no_revive",
+            "attack_damage_limit" => "status_DamageLimit",
+            "dual_attack" or "force_dual_exclusive" => "effect_dual_attack",
             "counterattack" => "effect_counter",
             "shorten_buffs" => "effect_reduce_buff",
             "suppress_counter" => "effect_no_counter",
@@ -544,11 +550,12 @@ namespace AstralOath.Editor
             "damage_reduction" => "effect_guard",
             "hit_chance_bonus" => "effect_hit",
             "weighted_critical_variant" or "guaranteed_critical" => "effect_critical",
-            "target_health_barrier" or "caster_health_barrier" or "caster_attack_barrier" => "effect_barrier",
+            "target_health_barrier" or "caster_health_barrier" or "caster_attack_barrier" or "back_row_barrier_once" => "effect_barrier",
             "reduce_cooldown" or "reduce_own_cooldown" or "reduce_third_cooldown" or "reduce_third_on_mark" or "reset_cooldown" => "effect_reduce_cd",
             "extend_cooldown" or "max_cooldowns" => "effect_extend_cd",
             "injury" => "effect_injury",
             "grant_soul" => "effect_soul",
+            "reduce_enemy_soul" => "effect_reduce_soul",
             _ => null
         };
 

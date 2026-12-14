@@ -1,6 +1,6 @@
 # FoundationDemo
 
-英雄索引生成会更新 Foundation 的 `HeroUi` 和 `UiAtlasDependencies`。复查收集规则时以实际图集的打包对象和 GUID 为准，移动到公共控件目录的贴图跟随所属图集。用 `HeroUiYooLoadTests` 核对从当前资源包按用途加载和释放。
+英雄索引生成会更新 Foundation 的 `HeroUi` 和 `UiAtlasDependencies`。英雄加入已有的头像分组时也需刷新依赖。将增量结果与全量重建的地址集对照，检查图集的打包对象和 GUID。移动到公共控件目录的贴图跟随所属图集。用 `HeroUiYooLoadTests` 核对从当前资源包按用途加载和释放。
 
 难度与配队互切时，`ScreenFadeTransition.RunCoveredAsync` 立即盖黑，预制、图集目录和文案并行加载，完成首帧布局后撤幕。换页释放旧按钮的令牌不能中止新页。普通淡入淡出继续使用 `RunAsync`，同一个切换流程只持有一次黑幕。
 

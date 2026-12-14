@@ -1,0 +1,76 @@
+
+ray_b_ready_f.sct
+size: 361,294
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud/cloud_07
+  rotate: false
+  xy: 316, 194
+  size: 43, 23
+  orig: 43, 23
+  offset: 0, 0
+  index: -1
+cloud/cloud_08
+  rotate: true
+  xy: 270, 173
+  size: 55, 44
+  orig: 55, 44
+  offset: 0, 0
+  index: -1
+cloud/cloud_09
+  rotate: false
+  xy: 270, 230
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+flash&shock/flash
+  rotate: false
+  xy: 148, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+leaf_light1
+  rotate: false
+  xy: 319, 2
+  size: 36, 46
+  orig: 36, 46
+  offset: 0, 0
+  index: -1
+leaf_light2
+  rotate: false
+  xy: 319, 50
+  size: 36, 46
+  orig: 36, 46
+  offset: 0, 0
+  index: -1
+leaf_light3
+  rotate: false
+  xy: 319, 98
+  size: 36, 46
+  orig: 36, 46
+  offset: 0, 0
+  index: -1
+leaf_light4
+  rotate: false
+  xy: 319, 146
+  size: 36, 46
+  orig: 36, 46
+  offset: 0, 0
+  index: -1
+smoke/dust_soft_1
+  rotate: true
+  xy: 2, 2
+  size: 279, 144
+  orig: 279, 144
+  offset: 0, 0
+  index: -1
+smoke/smoke_1
+  rotate: false
+  xy: 148, 173
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

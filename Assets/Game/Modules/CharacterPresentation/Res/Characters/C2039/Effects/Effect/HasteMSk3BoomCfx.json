@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "haste_m_sk3_boom1",
+      "format": "spine",
+      "globalZ": 30.0
+    },
+    {
+      "source": "haste_m_sk3_boom2_f",
+      "delay": "100",
+      "format": "spine",
+      "globalZ": 20.0
+    },
+    {
+      "source": "haste_m_sk3_boom2_b",
+      "z": "-5",
+      "delay": "100",
+      "format": "spine",
+      "globalZ": -3.0
+    }
+  ]
+}

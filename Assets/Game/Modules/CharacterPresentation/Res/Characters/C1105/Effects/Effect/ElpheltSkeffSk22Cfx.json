@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "elphelt_skeff_sk2_last_b",
+      "format": "spine",
+      "globalZ": -0.5
+    },
+    {
+      "source": "elphelt_skeff_sk2_last_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "elphelt_sk2_pat_fin",
+      "x": "100",
+      "y": "-300",
+      "scale": "0.8",
+      "format": "particle",
+      "globalZ": 1.2
+    }
+  ]
+}

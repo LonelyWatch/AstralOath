@@ -1,0 +1,484 @@
+{
+  "id": "c_ray_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 14
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "targetId": "dk",
+        "guid": 1,
+        "etty": "STOP"
+      },
+      {
+        "scale": "1",
+        "curve": "0.1762452,0.06597219,0,0.9756944",
+        "time": 350,
+        "guid": 2,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0.1762452,0.06597219,0,0.9756944",
+        "time": 350,
+        "guid": 3,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.0651341,0.8923611,0.4214559,0.9791666",
+        "time": 300,
+        "guid": 4,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 41,
+        "y": -50.0,
+        "curve": "0.0651341,0.8923611,0.4214559,0.9791666",
+        "time": 300,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "source": "ray_skill1_target.cfx",
+        "y": -50.0,
+        "scale": 1.0,
+        "location": 12,
+        "guid": 6,
+        "etty": "EFFECT"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "boom_cm_power_lf",
+        "guid": 7,
+        "etty": "SHAKE"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 20,
+        "rand_y": 50,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "scale": 0.8,
+        "rand_scale": 0.2,
+        "guid": 8,
+        "etty": "HIT"
+      },
+      {
+        "ani": "skill1",
+        "guid": 9,
+        "etty": "ANI"
+      },
+      {
+        "guid": 10,
+        "etty": "IDLE"
+      },
+      {
+        "scale": "1.4",
+        "curve": "0.1494253,0.9201389,0.6819924,0.9756944",
+        "time": 1000,
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 11,
+        "x": 100.0,
+        "y": -20.0,
+        "curve": "0.1494253,0.9201389,0.6819924,0.9756944",
+        "time": 1000,
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.8,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 350,
+        "id": "dk",
+        "guid": 13,
+        "etty": "DARK"
+      },
+      {
+        "state": "start",
+        "guid": 14,
+        "etty": "ENTRY"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 6,
+        "delay": 1000,
+        "when": 1,
+        "Desc": "1000",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/boom_cm_power_lf.scsp",
+      "address": "characterlab/source/camera/boom_cm_power_lf.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ray_b_idle.cfx",
+      "address": "characterlab/source/effect/ray_b_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_b_ready_b.atlas",
+      "address": "characterlab/source/effect/ray_b_ready_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_b_ready_b.scsp",
+      "address": "characterlab/source/effect/ray_b_ready_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_ready_b.sct",
+      "address": "characterlab/source/effect/ray_b_ready_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_b_ready_f.atlas",
+      "address": "characterlab/source/effect/ray_b_ready_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_b_ready_f.scsp",
+      "address": "characterlab/source/effect/ray_b_ready_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_ready_f.sct",
+      "address": "characterlab/source/effect/ray_b_ready_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_b_ready_obake.atlas",
+      "address": "characterlab/source/effect/ray_b_ready_obake.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_b_ready_obake.scsp",
+      "address": "characterlab/source/effect/ray_b_ready_obake.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_ready_obake.sct",
+      "address": "characterlab/source/effect/ray_b_ready_obake.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_idle.atlas",
+      "address": "characterlab/source/effect/ray_idle.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_idle.cfx",
+      "address": "characterlab/source/effect/ray_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_idle.scsp",
+      "address": "characterlab/source/effect/ray_idle.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_idle.sct",
+      "address": "characterlab/source/effect/ray_idle.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skil2_self_ring.particle",
+      "address": "characterlab/source/effect/ray_skil2_self_ring.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ray_skill1_self.atlas",
+      "address": "characterlab/source/effect/ray_skill1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill1_self.cfx",
+      "address": "characterlab/source/effect/ray_skill1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill1_self.scsp",
+      "address": "characterlab/source/effect/ray_skill1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill1_self.sct",
+      "address": "characterlab/source/effect/ray_skill1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill1_target.cfx",
+      "address": "characterlab/source/effect/ray_skill1_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill1_target2.atlas",
+      "address": "characterlab/source/effect/ray_skill1_target2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill1_target2.scsp",
+      "address": "characterlab/source/effect/ray_skill1_target2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill1_target2.sct",
+      "address": "characterlab/source/effect/ray_skill1_target2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_obake.atlas",
+      "address": "characterlab/source/effect/ray_skill2_obake.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_obake.scsp",
+      "address": "characterlab/source/effect/ray_skill2_obake.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_obake.sct",
+      "address": "characterlab/source/effect/ray_skill2_obake.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_self.cfx",
+      "address": "characterlab/source/effect/ray_skill2_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill2_self_b.atlas",
+      "address": "characterlab/source/effect/ray_skill2_self_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_self_b.scsp",
+      "address": "characterlab/source/effect/ray_skill2_self_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_self_b.sct",
+      "address": "characterlab/source/effect/ray_skill2_self_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_self_f.atlas",
+      "address": "characterlab/source/effect/ray_skill2_self_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_self_f.scsp",
+      "address": "characterlab/source/effect/ray_skill2_self_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_self_f.sct",
+      "address": "characterlab/source/effect/ray_skill2_self_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill3_1.atlas",
+      "address": "characterlab/source/effect/ray_skill3_1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill3_1.cfx",
+      "address": "characterlab/source/effect/ray_skill3_1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill3_1.scsp",
+      "address": "characterlab/source/effect/ray_skill3_1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill3_1.sct",
+      "address": "characterlab/source/effect/ray_skill3_1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill3_2.cfx",
+      "address": "characterlab/source/effect/ray_skill3_2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill3_2_b.atlas",
+      "address": "characterlab/source/effect/ray_skill3_2_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill3_2_b.scsp",
+      "address": "characterlab/source/effect/ray_skill3_2_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill3_2_b.sct",
+      "address": "characterlab/source/effect/ray_skill3_2_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill3_2_f.atlas",
+      "address": "characterlab/source/effect/ray_skill3_2_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill3_2_f.scsp",
+      "address": "characterlab/source/effect/ray_skill3_2_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill3_2_f.sct",
+      "address": "characterlab/source/effect/ray_skill3_2_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/ray.timeline",
+      "address": "characterlab/source/model/ray.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

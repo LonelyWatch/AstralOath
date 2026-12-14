@@ -43,6 +43,30 @@ namespace AstralOath.Client.Tests
             });
         }
 
+        [TestCase(.25f, 40f)]
+        [TestCase(.5f, 20f)]
+        public void OrderedRotationsApplyIndividuallyAfterTheirFirstKey(float secondKey, float expected)
+        {
+            const string json = @"{""skeleton"":{""hash"":""rotation"",""spine"":""2.1.27""},
+              ""bones"":[{""name"":""pivot""}],""slots"":[],""skins"":{""default"":{}},
+              ""animations"":{
+                ""outgoing"":{""bones"":{""pivot"":{""rotate"":[{""time"":0,""angle"":80},{""time"":1,""angle"":80}]}}},
+                ""incoming"":{""bones"":{""pivot"":{""rotate"":[{""time"":0,""angle"":0},{""time"":1,""angle"":0}]}},
+                ""astralOathRotateTracks"":{""pivot"":[[{""time"":0.2666,""angle"":0}]]}}}}";
+            var parent = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Ordered rotation"));
+            try
+            {
+                var source = new SkeletonPlayerSource(json, "", new Dictionary<string, Texture2D>(), scale: .01f);
+                using var player = new SkeletonPlayerFactory().Create(source, parent.transform);
+                player.Play("outgoing", false);
+                player.Play("incoming", false, secondKey * 2);
+                player.Tick(secondKey);
+                Assert.That(player.TryGetBonePose("pivot", out var pose), Is.True);
+                Assert.That(pose.LocalRotation, Is.EqualTo(expected).Within(.001f));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void OrderedTranslateTracksKeepTheEarliestKeyDuringACrossfade()
         {

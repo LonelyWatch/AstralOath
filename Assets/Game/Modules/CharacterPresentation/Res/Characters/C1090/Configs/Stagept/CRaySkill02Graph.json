@@ -1,0 +1,512 @@
+{
+  "id": "c_ray_skill_02",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "ani": "skill2",
+        "guid": 2,
+        "etty": "ANI"
+      },
+      {
+        "source": "ray_skill2_target.cfx",
+        "scale": 1.0,
+        "location": 6,
+        "guid": 3,
+        "etty": "EFFECT"
+      },
+      {
+        "location": 1,
+        "y": 50.0,
+        "curve": "0.3371648,0.1354166,0.4521073,0.8541666",
+        "time": 900,
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0.3371648,0.1354166,0.4521073,0.8541666",
+        "time": 900,
+        "guid": 5,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 32,
+        "y": -50.0,
+        "curve": "0,0.96875,0.01149425,0.9270833",
+        "time": 470,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,0.96875,0.01149425,0.9270833",
+        "time": 470,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 32,
+        "y": -50.0,
+        "curve": "0.1685824,0.3611111,0.5478927,0.829861",
+        "time": 833,
+        "guid": 8,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.6",
+        "curve": "0.1685824,0.3611111,0.5478927,0.829861",
+        "time": 833,
+        "guid": 9,
+        "etty": "ZOOM"
+      },
+      {
+        "curve": "0,1,1,1",
+        "time": 300,
+        "guid": 10,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,1,1,1",
+        "time": 300,
+        "guid": 11,
+        "etty": "ZOOM"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.9,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 800,
+        "fadeOut": 300,
+        "id": "dk",
+        "guid": 12,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "dk",
+        "guid": 13,
+        "etty": "STOP"
+      },
+      {
+        "blend_target": 66,
+        "duration": -1,
+        "fadeIn": 800,
+        "fadeOut": 300,
+        "alpha_channel": 0.0,
+        "id": "cb",
+        "guid": 14,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb",
+        "guid": 15,
+        "etty": "STOP"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "ray_skill2_cam",
+        "guid": 16,
+        "etty": "SHAKE"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 17,
+        "etty": "HIT"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 2,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "delay": 900,
+        "when": 1,
+        "Desc": "900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 8,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/ray_skill2_cam.scsp",
+      "address": "characterlab/source/camera/ray_skill2_cam.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_idle.cfx",
+      "address": "characterlab/source/effect/ray_b_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_b_ready_b.atlas",
+      "address": "characterlab/source/effect/ray_b_ready_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_b_ready_b.scsp",
+      "address": "characterlab/source/effect/ray_b_ready_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_ready_b.sct",
+      "address": "characterlab/source/effect/ray_b_ready_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_b_ready_f.atlas",
+      "address": "characterlab/source/effect/ray_b_ready_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_b_ready_f.scsp",
+      "address": "characterlab/source/effect/ray_b_ready_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_ready_f.sct",
+      "address": "characterlab/source/effect/ray_b_ready_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_b_ready_obake.atlas",
+      "address": "characterlab/source/effect/ray_b_ready_obake.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_b_ready_obake.scsp",
+      "address": "characterlab/source/effect/ray_b_ready_obake.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_b_ready_obake.sct",
+      "address": "characterlab/source/effect/ray_b_ready_obake.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_idle.atlas",
+      "address": "characterlab/source/effect/ray_idle.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_idle.cfx",
+      "address": "characterlab/source/effect/ray_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_idle.scsp",
+      "address": "characterlab/source/effect/ray_idle.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_idle.sct",
+      "address": "characterlab/source/effect/ray_idle.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skil2_self_ring.particle",
+      "address": "characterlab/source/effect/ray_skil2_self_ring.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ray_skil2_target1.particle",
+      "address": "characterlab/source/effect/ray_skil2_target1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ray_skil2_target2.particle",
+      "address": "characterlab/source/effect/ray_skil2_target2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ray_skil2_target_pillar.particle",
+      "address": "characterlab/source/effect/ray_skil2_target_pillar.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/ray_skill1_self.atlas",
+      "address": "characterlab/source/effect/ray_skill1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill1_self.cfx",
+      "address": "characterlab/source/effect/ray_skill1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill1_self.scsp",
+      "address": "characterlab/source/effect/ray_skill1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill1_self.sct",
+      "address": "characterlab/source/effect/ray_skill1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_obake.atlas",
+      "address": "characterlab/source/effect/ray_skill2_obake.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_obake.scsp",
+      "address": "characterlab/source/effect/ray_skill2_obake.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_obake.sct",
+      "address": "characterlab/source/effect/ray_skill2_obake.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_self.cfx",
+      "address": "characterlab/source/effect/ray_skill2_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill2_self_b.atlas",
+      "address": "characterlab/source/effect/ray_skill2_self_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_self_b.scsp",
+      "address": "characterlab/source/effect/ray_skill2_self_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_self_b.sct",
+      "address": "characterlab/source/effect/ray_skill2_self_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_self_f.atlas",
+      "address": "characterlab/source/effect/ray_skill2_self_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_self_f.scsp",
+      "address": "characterlab/source/effect/ray_skill2_self_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_self_f.sct",
+      "address": "characterlab/source/effect/ray_skill2_self_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill2_target.atlas",
+      "address": "characterlab/source/effect/ray_skill2_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill2_target.cfx",
+      "address": "characterlab/source/effect/ray_skill2_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill2_target.scsp",
+      "address": "characterlab/source/effect/ray_skill2_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill2_target.sct",
+      "address": "characterlab/source/effect/ray_skill2_target.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill3_1.atlas",
+      "address": "characterlab/source/effect/ray_skill3_1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill3_1.cfx",
+      "address": "characterlab/source/effect/ray_skill3_1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill3_1.scsp",
+      "address": "characterlab/source/effect/ray_skill3_1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill3_1.sct",
+      "address": "characterlab/source/effect/ray_skill3_1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill3_2.cfx",
+      "address": "characterlab/source/effect/ray_skill3_2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/ray_skill3_2_b.atlas",
+      "address": "characterlab/source/effect/ray_skill3_2_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill3_2_b.scsp",
+      "address": "characterlab/source/effect/ray_skill3_2_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill3_2_b.sct",
+      "address": "characterlab/source/effect/ray_skill3_2_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/ray_skill3_2_f.atlas",
+      "address": "characterlab/source/effect/ray_skill3_2_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/ray_skill3_2_f.scsp",
+      "address": "characterlab/source/effect/ray_skill3_2_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/ray_skill3_2_f.sct",
+      "address": "characterlab/source/effect/ray_skill3_2_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "model/ray.timeline",
+      "address": "characterlab/source/model/ray.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

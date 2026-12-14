@@ -1,0 +1,69 @@
+
+surin_m_sk3_2eff_b.sct
+size: 1445,242
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+firefly
+  rotate: true
+  xy: 1127, 173
+  size: 64, 63
+  orig: 64, 63
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1127, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+surin_m_bg
+  rotate: false
+  xy: 129, 2
+  size: 422, 237
+  orig: 422, 237
+  offset: 0, 0
+  index: -1
+surin_m_ground
+  rotate: false
+  xy: 703, 2
+  size: 422, 215
+  orig: 422, 215
+  offset: 0, 0
+  index: -1
+surin_m_moon
+  rotate: false
+  xy: 1312, 80
+  size: 110, 110
+  orig: 110, 110
+  offset: 0, 0
+  index: -1
+surin_m_obj1
+  rotate: true
+  xy: 1192, 173
+  size: 40, 118
+  orig: 40, 118
+  offset: 0, 0
+  index: -1
+tree_1_1
+  rotate: true
+  xy: 1298, 2
+  size: 76, 145
+  orig: 76, 145
+  offset: 0, 0
+  index: -1
+tree_1_2
+  rotate: true
+  xy: 553, 2
+  size: 228, 148
+  orig: 228, 148
+  offset: 0, 0
+  index: -1
+tree_1_3
+  rotate: false
+  xy: 2, 2
+  size: 125, 238
+  orig: 125, 238
+  offset: 0, 0
+  index: -1

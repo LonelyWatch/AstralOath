@@ -1,0 +1,97 @@
+
+roenna_skill_03_1_back1.sct
+size: 799,1905
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+big_ring1_1
+  rotate: false
+  xy: 2, 799
+  size: 392, 392
+  orig: 392, 392
+  offset: 0, 0
+  index: -1
+big_ring1_2
+  rotate: false
+  xy: 396, 799
+  size: 392, 392
+  orig: 392, 392
+  offset: 0, 0
+  index: -1
+big_ring1_3
+  rotate: false
+  xy: 2, 1193
+  size: 392, 392
+  orig: 392, 392
+  offset: 0, 0
+  index: -1
+big_ring1_4
+  rotate: false
+  xy: 396, 1193
+  size: 392, 392
+  orig: 392, 392
+  offset: 0, 0
+  index: -1
+color_mask
+  rotate: false
+  xy: 2, 1823
+  size: 66, 66
+  orig: 66, 66
+  offset: 0, 0
+  index: -1
+ring_crown1
+  rotate: false
+  xy: 404, 1787
+  size: 162, 111
+  orig: 162, 111
+  offset: 0, 0
+  index: -1
+ring_crown2_1
+  rotate: true
+  xy: 407, 1587
+  size: 195, 156
+  orig: 195, 156
+  offset: 0, 0
+  index: -1
+ring_crown2_2
+  rotate: true
+  xy: 2, 1587
+  size: 234, 203
+  orig: 234, 203
+  offset: 0, 0
+  index: -1
+ring_crown2_3
+  rotate: true
+  xy: 568, 1587
+  size: 183, 214
+  orig: 183, 214
+  offset: 0, 0
+  index: -1
+ring_crown2_4
+  rotate: true
+  xy: 568, 1772
+  size: 127, 192
+  orig: 127, 192
+  offset: 0, 0
+  index: -1
+ring_crown2_5
+  rotate: false
+  xy: 207, 1787
+  size: 195, 116
+  orig: 195, 116
+  offset: 0, 0
+  index: -1
+ring_glow1
+  rotate: false
+  xy: 207, 1587
+  size: 198, 198
+  orig: 198, 198
+  offset: 0, 0
+  index: -1
+space_mask
+  rotate: false
+  xy: 2, 2
+  size: 795, 795
+  orig: 795, 795
+  offset: 0, 0
+  index: -1

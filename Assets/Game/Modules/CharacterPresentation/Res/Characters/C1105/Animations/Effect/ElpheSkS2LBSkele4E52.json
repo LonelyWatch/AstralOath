@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/elphelt_skeff_sk2_last_b.scsp/json",
+  "atlasAddress": "characterlab/source/effect/elphelt_skeff_sk2_last_b.atlas",
+  "pages": [
+    {
+      "name": "elphelt_skeff_sk2_last_b.sct",
+      "address": "characterlab/source/effect/elphelt_skeff_sk2_last_b.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

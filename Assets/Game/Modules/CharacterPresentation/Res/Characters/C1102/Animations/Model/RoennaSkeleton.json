@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/roenna.scsp/json",
+  "atlasAddress": "characterlab/source/model/roenna.atlas",
+  "pages": [
+    {
+      "name": "roenna.sct",
+      "address": "characterlab/source/model/roenna.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

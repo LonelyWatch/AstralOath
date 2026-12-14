@@ -393,6 +393,9 @@ namespace AstralOath.Client.BattleScene
                         if (assets.TryGetValue(key, out var cutin)) Schedule(at, () => cinematic.PlayCutinWithNode(cutin, node));
                         else Warn("Missing original CUTIN " + key);
                         break;
+                    case "LAYOUT" when (int?)node["mode"] == 1:
+                        Schedule(at, () => { RestoreCasterLayout(); cinematic.Play(node); });
+                        break;
                     case "CAM": case "ZOOM": case "DARK": case "BGSHOW": case "BGHATCH": case "LAYOUT":
                         Schedule(at, () => cinematic.Play(node));
                         break;
@@ -412,7 +415,7 @@ namespace AstralOath.Client.BattleScene
                         Schedule(at, () => PlayNodeAnimation(node, at, recipients));
                         break;
                     case "COLOR_BLEND":
-                        if ((IsTargetHide(node) || IsCasterHideUntilIdle(node, at, cues)) && !nodes.Any(other => Kind(other) == "STOP" &&
+                        if ((IsTargetHide(node) || IsCasterHide(node, at, cues)) && !nodes.Any(other => Kind(other) == "STOP" &&
                             (string)other["targetId"] == (string)node["id"] && Number(other, "time") != 0f &&
                             ((int?)node["blend_target"] != 55 || Number(other, "time") != Number(node, "fadeOut"))))
                             Schedule(at, () => HoldTargetLayer(node, recipients));
@@ -522,6 +525,25 @@ namespace AstralOath.Client.BattleScene
                     .Where(frame => (string)frame["func"] == "event" && (string)frame["param"]?["name"] == name)
                     .Select(frame => Seconds(frame, "time")).DefaultIfEmpty(-1f).Min();
             }
+            // A simultaneous camera track can mark the end of the scene while petals
+            // continue to drain. Keep their full visual lifetime and other completion edges.
+            float CutinBoundary(JObject effect, float duration)
+            {
+                float choreography = EffectDuration((string)effect["source"], includeAfterglow: false);
+                if (choreography <= 0f || choreography >= duration) return duration;
+                float cameraEnd = 0f;
+                foreach (var edge in edges[(int)effect["guid"]])
+                {
+                    if ((int?)edge["when"] != 1) continue;
+                    var camera = byId[(int)edge["to"]];
+                    if (Kind(camera) != "CAM" || camera[SkillTimelineOverrides.AbsoluteTimeField] != null ||
+                        Seconds(camera, "time") <= 0f) continue;
+                    cameraEnd = Mathf.Max(cameraEnd, Seconds(edge, "delay") + Seconds(camera, "time"));
+                }
+                // Camera keys are integer milliseconds. Spine key times retain sub-millisecond precision.
+                return Mathf.Abs(cameraEnd - choreography) <= .001f ? choreography : duration;
+            }
+
             int ordinal = 0;
             void Visit(JObject node, float at, HashSet<int> path, string animation = null,
                 float animationStart = 0f, float? durationOverride = null)
@@ -578,6 +600,8 @@ namespace AstralOath.Client.BattleScene
                     // named scope window. An explicit camera time (including zero) retains the
                     // declared completion edge; start edges and delays retain their source meaning.
                     string nextKind = Kind(next);
+                    if (when == 0 && nextKind == "CUTIN" && Kind(node) == "EFFECT" && !durationOverride.HasValue)
+                        nextAt = at + CutinBoundary(node, duration);
                     bool scopeTravel = nextKind == "MOVE" && (int?)next["style"] == 2;
                     bool scopeCamera = (nextKind == "CAM" || nextKind == "ZOOM") && next["time"] == null;
                     if (when == 0 && jumpStart.HasValue && (scopeTravel || scopeCamera))
@@ -1030,7 +1054,7 @@ namespace AstralOath.Client.BattleScene
             active.Add(visual);
             // HIT and model callbacks can create tails beyond the statically planned graph range.
             // Keep their full lifetime without delaying the source choreography handoff.
-            // A held NODE_ANI pose is released by EndAction rather than a finite timer.
+            // Held NODE_ANI poses follow layout and action ownership, not a timer.
             if (float.IsFinite(visual.Until)) FullDuration = Mathf.Max(FullDuration, visual.Until);
         }
 
@@ -1179,6 +1203,10 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // One second into the shot, the actor root is at y=435.36 and the
+        // moon rig at y=438.78. Both offsets are in the same source pixels.
+        private static readonly Vector2 MoonShotOrigin = new Vector2(0f, -435.36f);
+
         private void Effect(JObject node, BattlePreviewActor primary, BattlePreviewActor[] targets)
         {
             string source = (string)node["source"];
@@ -1187,6 +1215,16 @@ namespace AstralOath.Client.BattleScene
             string anchorName = (string)node["locationParam"];
             var offset = new Vector2(Number(node, "x"), Number(node, "y"));
             bool disableAutoFlipX = (bool?)node["disableAutoFlipX"] == true;
+            if (!location.HasValue && string.IsNullOrEmpty(anchorName) && source == "haste_m_sk3_bg_b.cfx")
+            {
+                // The backdrop uses the 720-unit shot against a 1080-unit battle frame.
+                // Scale around its moon, keeping the caster on the independent motion rig.
+                const float shotScale = 720f / 1080f;
+                CfxLayered(source, primary, targets, null, Number(node, "scale", 1f) * shotScale,
+                    offset + MoonShotOrigin * shotScale, false,
+                    disableAutoFlipX: disableAutoFlipX, layerContext: node);
+                return;
+            }
             if (!location.HasValue && source is "tenebria_skill_03.cfx" or "tenebria_skill_03_cloud.cfx")
             {
                 // The mirrored upper and lower moons share a horizon at the center of the target shot.

@@ -1,0 +1,56 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "elphelt_skeff_sk3_bullet_bg_b",
+      "format": "spine",
+      "globalZ": -4.0
+    },
+    {
+      "source": "elphelt_skeff_sk3_bullet_bg_f",
+      "format": "spine",
+      "globalZ": -3.0
+    },
+    {
+      "source": "elphelt_skeff_sk3_bullet_b",
+      "format": "spine",
+      "globalZ": -2.0
+    },
+    {
+      "source": "elphelt_skeff_sk3_flower_ground3",
+      "format": "spine",
+      "globalZ": -1.5
+    },
+    {
+      "source": "elphelt_skeff_sk3_flower_ground_m",
+      "z": "0",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "elphelt_skeff_sk3_flower_ground_f",
+      "z": "0",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "elphelt_skeff_sk3_bullet_f",
+      "format": "spine",
+      "globalZ": 2.0
+    },
+    {
+      "source": "elphelt_skeff_sk3_flower",
+      "format": "spine",
+      "globalZ": 3.0
+    },
+    {
+      "source": "elphelt_sk3_pat_1",
+      "x": "800",
+      "scale": "-1,1",
+      "delay": "2566",
+      "format": "particle",
+      "globalZ": 4.0,
+      "timeScale": 0.5
+    }
+  ]
+}

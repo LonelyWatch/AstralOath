@@ -218,14 +218,37 @@ namespace AstralOath.Shared.Battle
                 }
             }
 
+            private void ResolveTeamCleanseAfterHit(Unit holder)
+            {
+                if (!CanActivateOffTurn(holder)) return;
+                foreach (var passive in Passives(holder))
+                {
+                    var cleanse = passive.Effects.FirstOrDefault(row => row.phase == "on_team_debuffed" && row.operation == "cleanse");
+                    if (cleanse == null || holder.Cooldowns.GetValueOrDefault(passive.Row.id) > 0) continue;
+                    var allies = Allies(holder);
+                    if (!allies.Any(ally => ally.Statuses.Any(status => IsHarmful(status.Kind)))) continue;
+                    // One check per attack. The holder can cleanse an ally even if undebuffed.
+                    var modifiers = owner.ModifiersFor(holder, passive);
+                    if (!Roll(random, Math.Min(Basis, cleanse.chanceBp + modifiers.ChanceBp))) continue;
+                    foreach (var ally in allies)
+                        ApplyEffect(holder, ally, passive.Row, cleanse, modifiers, false, BattleHitKind.None, null, false);
+                    foreach (var buff in passive.Effects.Where(row => row.phase == "on_team_debuffed" && row.recipient == "self"))
+                        ApplyEffect(holder, holder, passive.Row, buff, modifiers, false, BattleHitKind.None, null, false);
+                    int cooldown = passive.Row.cooldownTurns - modifiers.CooldownTurns;
+                    if (cooldown > 0) ChangeCooldown(holder, holder, passive.Row.id, cooldown);
+                }
+            }
+
             private void ResolveAttackedPassives(Unit attacker, Unit[] targets, HashSet<string> attacked,
                 HashSet<string> criticallyHit, Dictionary<string, BattleHitKind> hits)
             {
                 foreach (var target in targets)
                 {
                     if (!target.Alive || !attacked.Contains(target.Id)) continue;
+                    if (target.Source.Slot.Position == 4) ProtectBackRow(target);
                     ResolveReadyAttackedGroups(target);
                     CleanseOnceAfterAttacked(target);
+                    ResolveTeamCleanseAfterHit(target);
                     foreach (var passive in EquippedPrograms(target))
                     foreach (var effect in passive.Effects)
                     {
@@ -482,7 +505,7 @@ namespace AstralOath.Shared.Battle
                 BattleHitKind targetHit = BattleHitKind.None, bool attackCritical = false, bool readinessDrained = false,
                 bool speedBuffed = false, bool defeatedTarget = false, bool fullResource = false,
                 bool nonDualBuffed = false, bool soulBurn = false, BattleActionOrigin origin = BattleActionOrigin.Primary,
-                bool attackHit = false, bool allEnemyTargets = false)
+                bool attackHit = false, bool allEnemyTargets = false, Unit selected = null)
             {
                 return effect.condition switch
                 {
@@ -491,10 +514,15 @@ namespace AstralOath.Shared.Battle
                     "recipient_started_below_half" => castFacts != null && castFacts[recipient.Id].BelowHalf,
                     "recipient_started_debuffed" => castFacts != null && castFacts[recipient.Id].Debuffed,
                     "recipient_started_unbuffed" => castFacts != null && castFacts[recipient.Id].Unbuffed,
+                    "recipient_dark" => recipient.Source.Element == BattleElement.Dark,
+                    "selected_started_asleep" => selected != null && castFacts != null && castFacts[selected.Id].Asleep,
+                    "caster_health_at_most_seventy" => 10L * caster.Health <= 7L * caster.MaximumHealth,
                     "recipient_started_asleep" => castFacts != null && castFacts[recipient.Id].Asleep,
                     "recipient_started_asleep_unawakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings < 3,
                     "recipient_started_asleep_awakened" => castFacts != null && castFacts[recipient.Id].Asleep && caster.Source.Awakenings >= 3,
                     "caster_lovely" => caster.Has(BattleStatusKind.Lovely),
+                    "caster_immortal" => caster.Has(BattleStatusKind.Immortality),
+                    "caster_blood_aura" => caster.Has(BattleStatusKind.BloodAura),
                     "caster_minds_eye" => caster.Has(BattleStatusKind.MindsEye),
                     "pvp_minds_eye" => mode == BattleMode.Pvp && caster.Has(BattleStatusKind.MindsEye),
                     "awakened_target_offense" => caster.Source.Awakenings >= 3 &&
@@ -536,6 +564,8 @@ namespace AstralOath.Shared.Battle
                     "recipient_fire" => recipient.Source.Element == BattleElement.Fire,
                     "recipient_not_fire" => recipient.Source.Element != BattleElement.Fire,
                     "recipient_not_caster" => recipient != caster,
+                    "team_all_wind" => units.All(ally => ally.Side != caster.Side || ally.Source.Element == BattleElement.Wind),
+                    "team_not_all_wind" => units.Any(ally => ally.Side == caster.Side && ally.Source.Element != BattleElement.Wind),
                     "team_all_fire" => units.Where(ally => ally.Side == caster.Side).All(ally => ally.Source.Element == BattleElement.Fire),
                     "recipient_light" => recipient.Source.Element == BattleElement.Light,
                     "caster_own_turn" => !caster.IsOffTurn,

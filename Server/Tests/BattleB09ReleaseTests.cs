@@ -11,7 +11,7 @@ public sealed class BattleB09ReleaseTests
     public void ReleaseIncludesTenTemplatesWithEightSummonableAndTwoDevelopmentSpecialties()
     {
         var data = BattleBatch02Tests.Catalog();
-        Assert.Equal(170, data.heroes.Length);
+        Assert.Equal(BattleBatch02Tests.ExpectedRosterSize, data.heroes.Length);
         var match = BattlePreviewFactory.CreateOwnedDuel("b09-current-catalog", 1, data,
             [new BattleOwnedHero("c1001", 60, 6, 6)], [new BattleOwnedHero("c1001", 60, 6, 6)]);
         Assert.Equal(BattlePreviewFactory.RulesVersion, match.Snapshot.RulesVersion);

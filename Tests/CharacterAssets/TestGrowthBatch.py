@@ -27,6 +27,11 @@ class GrowthBatchTests(unittest.TestCase):
         self.assertNotIn("hero_growth_item_config", sql)
         self.assertEqual(sql.count("ON DUPLICATE KEY UPDATE"), 2)
 
+    def test_hidden_action_sharing_awakened_text_never_claims_third_slot(self):
+        sql = compile_seed(self.source, {"c2039"})
+        self.assertEqual(sql.count("('c2039',3,'c2039.s1',"), 1)
+        self.assertNotIn("c2039.s4", sql)
+
     def test_unknown_or_empty_release_is_rejected(self):
         for selected in (set(), {"c9999"}):
             with self.subTest(selected=selected), self.assertRaisesRegex(ValueError, "known battle heroes"):

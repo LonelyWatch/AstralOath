@@ -95,6 +95,8 @@ STATUSES = (
     ("Curse", "Debuff", "stic_curse2"),
     ("MindsEye", "Buff", "stic_wildeye"),
     ("EffectResistanceUp", "Buff", "stic_res_inc"),
+    ("Lifesteal", "Buff", "stic_suck"),
+    ("BloodAura", "Buff", "stic_bloodaura_keep"),
 )
 
 
@@ -175,6 +177,13 @@ def append_manifest(previous, generated):
     return result
 
 
+def status_rows():
+    # The HUD and details look up sprite keys. Formation controls own several of the files.
+    return [{"kind": kind, "group": group,
+             "asset": __name_paths.read_path(OUTPUT / (glyph + ".png")).name,
+             **({"hideTurns": True} if kind in HIDE_TURNS else {})} for kind, group, glyph in STATUSES]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=None)
@@ -211,8 +220,7 @@ def main():
                 "iconTransfer": "Compensate original display-space transmittance for Unity Linear; preserve soft corners.",
                 "digitTransfer": "Byte-identical original PNG pixels packed into BattleStatusDigits.asset.",
                 "sampling": "Bilinear for projected overhead status icons and the numeric font; no mipmaps or compression.",
-                "statuses": [{"kind": kind, "group": group, "asset": __name_paths.asset_path(OUTPUT, glyph + ".png"),
-                              **({"hideTurns": True} if kind in HIDE_TURNS else {})} for kind, group, glyph in STATUSES],
+                "statuses": status_rows(),
                 "files": rows}
     document = OUTPUT / "source.json"
     previous = __name_paths.read_path(document)

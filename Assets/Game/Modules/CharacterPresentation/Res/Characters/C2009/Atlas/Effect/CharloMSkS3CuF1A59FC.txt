@@ -1,0 +1,132 @@
+
+charlotte_m_skeff_sk3_cuteff_f_1.sct
+size: 1015,508
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 714, 321
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_1
+  rotate: false
+  xy: 885, 445
+  size: 65, 57
+  orig: 65, 57
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_2
+  rotate: true
+  xy: 952, 445
+  size: 59, 57
+  orig: 59, 57
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_3
+  rotate: false
+  xy: 570, 2
+  size: 398, 168
+  orig: 398, 168
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_4
+  rotate: false
+  xy: 658, 290
+  size: 68, 29
+  orig: 68, 29
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_5
+  rotate: false
+  xy: 570, 290
+  size: 86, 28
+  orig: 86, 28
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_6
+  rotate: true
+  xy: 885, 318
+  size: 36, 48
+  orig: 36, 48
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_7
+  rotate: true
+  xy: 970, 90
+  size: 91, 27
+  orig: 91, 27
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_8
+  rotate: true
+  xy: 948, 258
+  size: 185, 62
+  orig: 185, 62
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_blade_9
+  rotate: false
+  xy: 805, 258
+  size: 141, 58
+  orig: 141, 58
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_cl1
+  rotate: true
+  xy: 2, 2
+  size: 486, 323
+  orig: 486, 323
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_cl2
+  rotate: false
+  xy: 327, 2
+  size: 241, 323
+  orig: 241, 323
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_con
+  rotate: false
+  xy: 970, 2
+  size: 43, 86
+  orig: 43, 86
+  offset: 0, 0
+  index: -1
+sh_m/sword4
+  rotate: true
+  xy: 728, 290
+  size: 28, 22
+  orig: 28, 22
+  offset: 0, 0
+  index: -1
+sh_m/sword7
+  rotate: false
+  xy: 327, 327
+  size: 385, 179
+  orig: 385, 179
+  offset: 0, 0
+  index: -1
+sh_m/sword_wave_1
+  rotate: false
+  xy: 970, 183
+  size: 39, 46
+  orig: 39, 46
+  offset: 0, 0
+  index: -1
+sh_m/sword_wave_4
+  rotate: false
+  xy: 805, 172
+  size: 163, 84
+  orig: 163, 84
+  offset: 0, 0
+  index: -1
+sh_m/sword_wave_5
+  rotate: false
+  xy: 570, 172
+  size: 233, 116
+  orig: 233, 116
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,13 @@
+
+charlotte_m_skeff_sk3_bg2.sct
+size: 248,123
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2, 2
+  size: 244, 119
+  orig: 244, 119
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,36 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "roenna_skill_03_2",
+      "format": "spine",
+      "globalZ": 994.0
+    },
+    {
+      "source": "roenna_skill_03_2_space_bg",
+      "format": "spine",
+      "globalZ": 992.0
+    },
+    {
+      "source": "roenna_skill_03_2_2",
+      "format": "spine",
+      "globalZ": 999.0
+    },
+    {
+      "source": "roenna_skill_03_2_2_space_bg",
+      "format": "spine",
+      "globalZ": 996.0
+    },
+    {
+      "source": "roenna_skill_3_2_2_pati1",
+      "y": "1200",
+      "z": "-2",
+      "scale": "0.5,1.0",
+      "delay": "567",
+      "format": "particle",
+      "globalZ": 997.0,
+      "attach": "roenna_skill_03_2_2/pivot",
+      "lifeTime": "966"
+    }
+  ]
+}

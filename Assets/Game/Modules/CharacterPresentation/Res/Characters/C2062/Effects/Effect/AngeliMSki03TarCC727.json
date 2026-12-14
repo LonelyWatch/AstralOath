@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "angelica_m_skill_03_target_pati01",
+      "z": "20",
+      "format": "particle",
+      "lifeTime": "400"
+    }
+  ]
+}

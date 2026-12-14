@@ -1,0 +1,62 @@
+
+elphelt_skeff_sk3_bullet_bg_f.sct
+size: 1004,835
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+dust_01
+  rotate: true
+  xy: 88, 2
+  size: 101, 133
+  orig: 101, 133
+  offset: 0, 0
+  index: -1
+dust_soft_2
+  rotate: false
+  xy: 731, 2
+  size: 271, 150
+  orig: 271, 150
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 223, 2
+  size: 293, 110
+  orig: 293, 110
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 105
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 2, 2
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: false
+  xy: 518, 2
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+sk3_bg_01
+  rotate: false
+  xy: 173, 154
+  size: 766, 229
+  orig: 766, 229
+  offset: 0, 0
+  index: -1
+sk3_bg_02
+  rotate: false
+  xy: 2, 385
+  size: 973, 448
+  orig: 973, 448
+  offset: 0, 0
+  index: -1

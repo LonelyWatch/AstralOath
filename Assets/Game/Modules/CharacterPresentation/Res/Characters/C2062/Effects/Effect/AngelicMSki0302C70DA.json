@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "angelica_m_sk3_2eff",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "angeilica_m_skill_03_02_pati01",
+      "format": "particle",
+      "globalZ": 2.0,
+      "attach": "angelica_m_sk3_2eff/horizon"
+    }
+  ]
+}

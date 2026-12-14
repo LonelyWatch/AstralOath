@@ -1,0 +1,464 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C5001
+  m_EditorClassIdentifier:
+  heroId: c5001
+  label: "冒险家拉斯"
+  skin: default
+  model:
+    source: characterlab/source/model/ras_c.scsp
+    document: {fileID: 4900000, guid: 518dc320c2e45d23a49efd4870c297bc, type: 3}
+    atlas: {fileID: 4900000, guid: 8dd0451ba135510fb68747cf6c388ab0, type: 3}
+    pageNames:
+    - ras_c.sct
+    pages:
+    - {fileID: 2800000, guid: 447b4efddadb59baa54df42825990524, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 5041283725545f65822149475c30e3ec, type: 3}
+  - {fileID: 4900000, guid: 0c8d124999075c24be18a14ce7a994af, type: 3}
+  - {fileID: 4900000, guid: b88b9f16f04050d1b62d22e18c4a8c45, type: 3}
+  skillAssets:
+  - source: camera/ras_c_sk3_1eff_cm.scsp
+    document: {fileID: 4900000, guid: 98e307bee505521aa2d4ea8024ef095c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ras_c_sk3_2eff_cm.scsp
+    document: {fileID: 4900000, guid: 2200f7805e40580186b5772eaf65a42f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ras_re_cm_sk1.scsp
+    document: {fileID: 4900000, guid: 810130ceaf73ac1499cf4132279eae63, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/ras_re_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 71b3cbc2eb6e98942a65a185c9e98d1b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c5001_3.webp
+    document: {fileID: 4900000, guid: e0cb9a9d339f5485ade268cad0f6198b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 13969a517a545ed19c1ef6d360773a9d, type: 3}
+    - {fileID: 2800000, guid: 6d49f13f7e4b50b2a953d52171d7a6ca, type: 3}
+    - {fileID: 2800000, guid: 02d81ba0ed80566e867661cd9cb0e41d, type: 3}
+    - {fileID: 2800000, guid: 7aa37943552e5227acbb6170611e4b88, type: 3}
+    - {fileID: 2800000, guid: 7757a5916986566b97a4a2d81b5b9bcc, type: 3}
+    - {fileID: 2800000, guid: e3de2235fe425876b55892999fef082f, type: 3}
+    - {fileID: 2800000, guid: 0ad40b5146765d8397d6e856f132e05b, type: 3}
+    - {fileID: 2800000, guid: 77156f35b7a65289b893b12333b3eb62, type: 3}
+    - {fileID: 2800000, guid: 786f86cc85d955f3964409e1e824e4db, type: 3}
+    - {fileID: 2800000, guid: ef293d5f1d5e50e88e7a9dc3692b49ec, type: 3}
+    - {fileID: 2800000, guid: 3031f99d2cbc5f669f633bcd920913dd, type: 3}
+    - {fileID: 2800000, guid: c487d050c0fc56ee94294ba93c7adccc, type: 3}
+    - {fileID: 2800000, guid: 5033bdcf2e985151a3bfd49d734f9319, type: 3}
+    - {fileID: 2800000, guid: 4e28f14442265b6882b959e9ad8d5231, type: 3}
+    - {fileID: 2800000, guid: 80519738cffe5f7fb987a43e77b5b050, type: 3}
+    - {fileID: 2800000, guid: 0b0c13748ed052688964c2cce814bf73, type: 3}
+    - {fileID: 2800000, guid: e72ea7c8895c5ee1bbfcc427ab64322a, type: 3}
+    - {fileID: 2800000, guid: 6300239117b25603a9bc533832a54581, type: 3}
+    - {fileID: 2800000, guid: 4df40b9306915825aedb836161ad8d2b, type: 3}
+    - {fileID: 2800000, guid: 1aef16464f2a5dc79ddd4a1bddc535ab, type: 3}
+    - {fileID: 2800000, guid: 619b5309497d5ebe89183a6117cca8a6, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_mult_normal.cfx
+    document: {fileID: 4900000, guid: 33da2e5f4f207884eb9cf8880c20002e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.cfx
+    document: {fileID: 4900000, guid: 1a49b3ffa9a8e294b987934c4186ec82, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_pierce_normal.scsp
+    document: {fileID: 4900000, guid: 25a53e5758caccd40b1d7f99ff62c8ca, type: 3}
+    atlas: {fileID: 4900000, guid: 725d00256f7b65542b13c3ff90392912, type: 3}
+    pageNames:
+    - hit_new_pierce_normal.sct
+    pages:
+    - {fileID: 2800000, guid: fd2b467a8b656dd47be23ded6f355621, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_pierce_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 9fef958ef579f834a87400f32a3dfaaf, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_01.scsp
+    document: {fileID: 4900000, guid: 9c942a94ca2840341a57ec567f0ed191, type: 3}
+    atlas: {fileID: 4900000, guid: 7575ead430bd9e74c84fbe6b38c6c454, type: 3}
+    pageNames:
+    - hit_new_slash_01.sct
+    pages:
+    - {fileID: 2800000, guid: 0d5d6834f19766c4887e54048c463bef, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_slash_normal.cfx
+    document: {fileID: 4900000, guid: fad00d08300f9d140b6a75ff53470c7a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_slash_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 75c84a0be2722474eb279db4180ee1a2, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_c_sk3_1eff_b.scsp
+    document: {fileID: 4900000, guid: ddc9fd9da06d5ea48dcdac1bc73eb2d4, type: 3}
+    atlas: {fileID: 4900000, guid: d2dec1b438855dbebafdae9a77a60ca5, type: 3}
+    pageNames:
+    - ras_c_sk3_1eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 4a35e08bed18525bbfeb41e9844bcc29, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_c_sk3_1eff_f.scsp
+    document: {fileID: 4900000, guid: 129fb9d87b305d3cb414bb977df61168, type: 3}
+    atlas: {fileID: 4900000, guid: 4394ad0520995e0aa0309faca302ae04, type: 3}
+    pageNames:
+    - ras_c_sk3_1eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 60c86db5c65c58fc868a8a76667eef3b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_c_sk3_2eff_b.scsp
+    document: {fileID: 4900000, guid: be1541523ade53a693c9010ab848ab0e, type: 3}
+    atlas: {fileID: 4900000, guid: f5e4286952e850189d8d3e87b273cfb7, type: 3}
+    pageNames:
+    - ras_c_sk3_2eff_b.sct
+    pages:
+    - {fileID: 2800000, guid: 3db9b15e157d5de29c2337fdf9f17d78, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_c_sk3_2eff_f.scsp
+    document: {fileID: 4900000, guid: 32db5857a1e854aca57e8529ea5737e7, type: 3}
+    atlas: {fileID: 4900000, guid: 865f817ee90a57e6a5e5f429644fc571, type: 3}
+    pageNames:
+    - ras_c_sk3_2eff_f.sct
+    pages:
+    - {fileID: 2800000, guid: 6725f7dd87f250f1a6893f881bcd1a71, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_c_skill_03_01.cfx
+    document: {fileID: 4900000, guid: be4846be7e085fc29720bc0dbb2bc714, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_c_skill_03_02.cfx
+    document: {fileID: 4900000, guid: 1d19c696adc75ae7a28b5f912ac7443a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_c_skill_03_final.cfx
+    document: {fileID: 4900000, guid: 3045c968f1b75ed386cf840fb86f7a6e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_c_skill_03_pati_01.particle
+    document: {fileID: 4900000, guid: 2cdec994eb25584ca8a1231d70315295, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_c_skill_03_pati_02.particle
+    document: {fileID: 4900000, guid: 1e521f357000548698ab96b2ec2e29f6, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_c_skill_03_pati_03.particle
+    document: {fileID: 4900000, guid: bacca809b6d154ec96b2824502787288, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_sk2_pat1.particle
+    document: {fileID: 4900000, guid: 3cd2efc33c985334d8fb669a0f407b69, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_sk2_pat2.particle
+    document: {fileID: 4900000, guid: 824090cabb02bc642a0cc20c1149913f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_skeff_pat3.particle
+    document: {fileID: 4900000, guid: d92934014a5dc9340bc57ba417e4348d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_skeff_sk1.cfx
+    document: {fileID: 4900000, guid: 8a22eaeae6da78249a06b58db920351d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_skeff_sk2.cfx
+    document: {fileID: 4900000, guid: 0a1f406e9d740ca429cd2b16bb0eeafc, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_skeff_sk2_2.cfx
+    document: {fileID: 4900000, guid: 3ecb9276b30c0c448a75f9a3a2247b55, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_new_skeff_sk2_end.cfx
+    document: {fileID: 4900000, guid: 0cf95b6575e865b40b4ce218a6e9aad7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/ras_re_sk1_b.scsp
+    document: {fileID: 4900000, guid: f73803d97af1f794ca8f6d22a11a0c03, type: 3}
+    atlas: {fileID: 4900000, guid: 564776efa4c7acf4a93dcbf2a0824834, type: 3}
+    pageNames:
+    - ras_re_sk1_b.sct
+    pages:
+    - {fileID: 2800000, guid: da604a5418c4edb44b9dd77a7d7bad0c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_re_sk1_f.scsp
+    document: {fileID: 4900000, guid: d1e66149148f82040b130b962b0074d6, type: 3}
+    atlas: {fileID: 4900000, guid: 28d31e0f477d23146929d00c24b8ed0f, type: 3}
+    pageNames:
+    - ras_re_sk1_f.sct
+    pages:
+    - {fileID: 2800000, guid: 26773914cfcf5094889aca77043da1f3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_re_sk2_b.scsp
+    document: {fileID: 4900000, guid: 70e333c98fb5c5a41af46f82572ee253, type: 3}
+    atlas: {fileID: 4900000, guid: 15a834aadd1d3434ca77951bdb9233b9, type: 3}
+    pageNames:
+    - ras_re_sk2_b.sct
+    pages:
+    - {fileID: 2800000, guid: 06118e58e64e5264794fbec83b7def00, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_re_sk2_f.scsp
+    document: {fileID: 4900000, guid: fe4c56d8eddc63c498b736491af1a2e7, type: 3}
+    atlas: {fileID: 4900000, guid: 8576548477b8a8e44bf245a346af6f9f, type: 3}
+    pageNames:
+    - ras_re_sk2_f.sct
+    pages:
+    - {fileID: 2800000, guid: 283c1f3992b9e4a479fd66c437a8e129, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/ras_re_sk2_f2.scsp
+    document: {fileID: 4900000, guid: 039c39153d90d414f8a950ce56afff49, type: 3}
+    atlas: {fileID: 4900000, guid: 849e502be920dac468b668e69283ff95, type: 3}
+    pageNames:
+    - ras_re_sk2_f2.sct
+    pages:
+    - {fileID: 2800000, guid: c4c930de19f568943b032a6e61971777, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/rass_skill_02_renew_pati1.particle
+    document: {fileID: 4900000, guid: 8388bf716146ffc4a87ec941d6768be3, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/diene_pati3.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: b2fc4525fe75a18428c09551215c6c8d, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ice_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 8a4df933f6b5dc742a4838488cc2621b, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/ras_c_sk3_1eff_node.scsp
+    document: {fileID: 4900000, guid: 75205d2ec53b5fee93720290260568e7, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/ras_c_sk3_2eff_node.scsp
+    document: {fileID: 4900000, guid: 9073b9f5dd6850f69e4c0f8d0bbcec3f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 29c00f93028f57ae871e61af99385548, type: 3}
+  - {fileID: 21300000, guid: 886f19fbfea251b693cb1ef153a03e3f, type: 3}
+  - {fileID: 21300000, guid: 83789d186ad55226baa6ea69a43b0868, type: 3}
+  - {fileID: 21300000, guid: 27026780f9295847b60aa226fb19cab3, type: 3}
+  - {fileID: 21300000, guid: afb12b5f08ce5421b9769ccaf2cad36e, type: 3}

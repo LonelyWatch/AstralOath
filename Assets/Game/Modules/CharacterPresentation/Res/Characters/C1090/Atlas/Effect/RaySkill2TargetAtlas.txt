@@ -1,0 +1,489 @@
+
+ray_skill2_target.sct
+size: 498,1295
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball/spot_light_ball
+  rotate: false
+  xy: 112, 1187
+  size: 105, 105
+  orig: 105, 105
+  offset: 0, 0
+  index: -1
+beam/beam2
+  rotate: true
+  xy: 472, 2
+  size: 262, 15
+  orig: 262, 15
+  offset: 0, 0
+  index: -1
+beam/ray
+  rotate: false
+  xy: 271, 266
+  size: 225, 26
+  orig: 225, 26
+  offset: 0, 0
+  index: -1
+flash&shock/flash
+  rotate: false
+  xy: 301, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash&shock/light_halfcicle_01
+  rotate: false
+  xy: 240, 374
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+pillar/light_long
+  rotate: true
+  xy: 2, 156
+  size: 112, 267
+  orig: 112, 267
+  offset: 0, 0
+  index: -1
+ray_test/leaf1
+  rotate: true
+  xy: 223, 1116
+  size: 33, 30
+  orig: 33, 30
+  offset: 0, 0
+  index: -1
+ray_test/leaf2
+  rotate: false
+  xy: 255, 1116
+  size: 33, 30
+  orig: 33, 30
+  offset: 0, 0
+  index: -1
+ray_test/leaf3
+  rotate: false
+  xy: 442, 1161
+  size: 33, 30
+  orig: 33, 30
+  offset: 0, 0
+  index: -1
+ray_test/leaf4
+  rotate: true
+  xy: 442, 1193
+  size: 33, 30
+  orig: 33, 30
+  offset: 0, 0
+  index: -1
+ray_test/leaf5
+  rotate: true
+  xy: 421, 227
+  size: 33, 30
+  orig: 33, 30
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line1
+  rotate: true
+  xy: 239, 618
+  size: 83, 132
+  orig: 83, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line1_1
+  rotate: false
+  xy: 2, 270
+  size: 236, 78
+  orig: 236, 78
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line1_2
+  rotate: false
+  xy: 240, 294
+  size: 236, 78
+  orig: 236, 78
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line2_1
+  rotate: false
+  xy: 166, 430
+  size: 72, 132
+  orig: 72, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line2_2
+  rotate: false
+  xy: 165, 564
+  size: 72, 132
+  orig: 72, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line2_3
+  rotate: true
+  xy: 236, 786
+  size: 72, 132
+  orig: 72, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line3_1
+  rotate: true
+  xy: 236, 932
+  size: 50, 132
+  orig: 50, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line3_2
+  rotate: true
+  xy: 236, 984
+  size: 50, 132
+  orig: 50, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line3_3
+  rotate: true
+  xy: 2, 1067
+  size: 50, 132
+  orig: 50, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line4_1
+  rotate: true
+  xy: 136, 744
+  size: 86, 98
+  orig: 86, 98
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line4_2
+  rotate: true
+  xy: 136, 832
+  size: 86, 98
+  orig: 86, 98
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line4_3
+  rotate: true
+  xy: 136, 920
+  size: 86, 98
+  orig: 86, 98
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line4_4
+  rotate: true
+  xy: 136, 1008
+  size: 86, 98
+  orig: 86, 98
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line5
+  rotate: false
+  xy: 453, 428
+  size: 40, 132
+  orig: 40, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line6_1
+  rotate: false
+  xy: 42, 1161
+  size: 33, 132
+  orig: 33, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line6_2
+  rotate: false
+  xy: 77, 1161
+  size: 33, 132
+  orig: 33, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line7_1
+  rotate: true
+  xy: 382, 551
+  size: 39, 66
+  orig: 39, 66
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line7_2
+  rotate: true
+  xy: 382, 592
+  size: 39, 66
+  orig: 39, 66
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line8_1
+  rotate: true
+  xy: 2, 851
+  size: 70, 132
+  orig: 70, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line8_2
+  rotate: true
+  xy: 236, 860
+  size: 70, 132
+  orig: 70, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line8_3
+  rotate: true
+  xy: 2, 923
+  size: 70, 132
+  orig: 70, 132
+  offset: 0, 0
+  index: -1
+ray_test/skill2_line8_4
+  rotate: true
+  xy: 2, 995
+  size: 70, 132
+  orig: 70, 132
+  offset: 0, 0
+  index: -1
+ray_test/wind_mel_1_2_flash
+  rotate: false
+  xy: 2, 2
+  size: 297, 152
+  orig: 297, 152
+  offset: 0, 0
+  index: -1
+wind/c_wind_7
+  rotate: false
+  xy: 384, 1236
+  size: 110, 35
+  orig: 110, 35
+  offset: 0, 0
+  index: -1
+wind/eff_wind1_1
+  rotate: true
+  xy: 373, 633
+  size: 130, 75
+  orig: 130, 75
+  offset: 0, 0
+  index: -1
+wind/eff_wind1_2
+  rotate: true
+  xy: 371, 765
+  size: 130, 75
+  orig: 130, 75
+  offset: 0, 0
+  index: -1
+wind/eff_wind1_3
+  rotate: true
+  xy: 370, 897
+  size: 130, 75
+  orig: 130, 75
+  offset: 0, 0
+  index: -1
+wind/eff_wind_hurricane_02
+  rotate: false
+  xy: 2, 482
+  size: 161, 58
+  orig: 161, 58
+  offset: 0, 0
+  index: -1
+wind/eff_wind_hurricane_02_1
+  rotate: false
+  xy: 2, 542
+  size: 161, 58
+  orig: 161, 58
+  offset: 0, 0
+  index: -1
+wind/eff_wind_hurricane_04
+  rotate: false
+  xy: 2, 430
+  size: 162, 50
+  orig: 162, 50
+  offset: 0, 0
+  index: -1
+wind/wind1_1
+  rotate: false
+  xy: 236, 1036
+  size: 132, 38
+  orig: 132, 38
+  offset: 0, 0
+  index: -1
+wind/wind1_2
+  rotate: false
+  xy: 236, 1076
+  size: 132, 38
+  orig: 132, 38
+  offset: 0, 0
+  index: -1
+wind/wind1_3
+  rotate: true
+  xy: 2, 1161
+  size: 132, 38
+  orig: 132, 38
+  offset: 0, 0
+  index: -1
+wind/wind2_1
+  rotate: false
+  xy: 2, 602
+  size: 132, 81
+  orig: 132, 81
+  offset: 0, 0
+  index: -1
+wind/wind2_2
+  rotate: false
+  xy: 2, 685
+  size: 132, 81
+  orig: 132, 81
+  offset: 0, 0
+  index: -1
+wind/wind2_3
+  rotate: false
+  xy: 237, 703
+  size: 132, 81
+  orig: 132, 81
+  offset: 0, 0
+  index: -1
+wind/wind2_4
+  rotate: false
+  xy: 2, 768
+  size: 132, 81
+  orig: 132, 81
+  offset: 0, 0
+  index: -1
+wind/wind4_1
+  rotate: false
+  xy: 2, 1119
+  size: 89, 37
+  orig: 89, 37
+  offset: 0, 0
+  index: -1
+wind/wind4_2
+  rotate: false
+  xy: 93, 1119
+  size: 89, 37
+  orig: 89, 37
+  offset: 0, 0
+  index: -1
+wind/wind4_3
+  rotate: true
+  xy: 184, 1096
+  size: 89, 37
+  orig: 89, 37
+  offset: 0, 0
+  index: -1
+wind/wind5
+  rotate: false
+  xy: 382, 512
+  size: 67, 37
+  orig: 67, 37
+  offset: 0, 0
+  index: -1
+wind/wind6_1
+  rotate: false
+  xy: 421, 173
+  size: 48, 52
+  orig: 48, 52
+  offset: 0, 0
+  index: -1
+wind/wind6_2
+  rotate: false
+  xy: 448, 824
+  size: 48, 52
+  orig: 48, 52
+  offset: 0, 0
+  index: -1
+wind/wind6_3
+  rotate: false
+  xy: 448, 878
+  size: 48, 52
+  orig: 48, 52
+  offset: 0, 0
+  index: -1
+wind/wind7_1
+  rotate: false
+  xy: 296, 1235
+  size: 86, 56
+  orig: 86, 56
+  offset: 0, 0
+  index: -1
+wind/wind7_2
+  rotate: true
+  xy: 384, 1148
+  size: 86, 56
+  orig: 86, 56
+  offset: 0, 0
+  index: -1
+wind/wind_ball_3
+  rotate: true
+  xy: 443, 1063
+  size: 96, 51
+  orig: 96, 51
+  offset: 0, 0
+  index: -1
+wind/wind_mel_1_2
+  rotate: false
+  xy: 2, 350
+  size: 236, 78
+  orig: 236, 78
+  offset: 0, 0
+  index: -1
+wind/wind_s_1
+  rotate: true
+  xy: 271, 173
+  size: 90, 148
+  orig: 90, 148
+  offset: 0, 0
+  index: -1
+wind/wind_s_2
+  rotate: true
+  xy: 240, 512
+  size: 104, 140
+  orig: 104, 140
+  offset: 0, 0
+  index: -1
+wind/wind_sb_4_1
+  rotate: true
+  xy: 450, 562
+  size: 129, 46
+  orig: 129, 46
+  offset: 0, 0
+  index: -1
+wind/wind_sb_4_2
+  rotate: false
+  xy: 136, 698
+  size: 99, 44
+  orig: 99, 44
+  offset: 0, 0
+  index: -1
+wind/wind_sb_4_3
+  rotate: true
+  xy: 453, 374
+  size: 52, 43
+  orig: 52, 43
+  offset: 0, 0
+  index: -1
+wind/wind_sb_4_4
+  rotate: true
+  xy: 450, 693
+  size: 129, 46
+  orig: 129, 46
+  offset: 0, 0
+  index: -1
+wind/wind_sb_4_5
+  rotate: true
+  xy: 447, 932
+  size: 129, 46
+  orig: 129, 46
+  offset: 0, 0
+  index: -1
+wind/wind_se_1_1
+  rotate: true
+  xy: 370, 1029
+  size: 117, 71
+  orig: 117, 71
+  offset: 0, 0
+  index: -1
+wind/wind_se_1_2
+  rotate: true
+  xy: 223, 1161
+  size: 117, 71
+  orig: 117, 71
+  offset: 0, 0
+  index: -1
+wind/wind_se_1_3
+  rotate: true
+  xy: 296, 1116
+  size: 117, 71
+  orig: 117, 71
+  offset: 0, 0
+  index: -1

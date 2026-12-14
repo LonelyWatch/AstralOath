@@ -1,0 +1,20 @@
+
+roenna_skill_03_1_front.sct
+size: 268,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+front_crown
+  rotate: false
+  xy: 2, 173
+  size: 264, 81
+  orig: 264, 81
+  offset: 0, 0
+  index: -1

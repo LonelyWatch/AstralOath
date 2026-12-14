@@ -87,6 +87,18 @@ namespace AstralOath.Client.Tests
                 "其他我军人员以基本技能发动攻击时，若自己处于可行动的状态下，也会使用基本技能攻击相同的目标。\n反击时不会触发。"));
         }
 
+        [TestCase("c2065.s2", "吸血", "Lifesteal")]
+        [TestCase("c2039.s2", "血气（无法解除）", "BloodAura")]
+        [TestCase("c2039.s3", "不死", "Immortality")]
+        [TestCase("c2062.s1", "夹攻", null)]
+        public void RelatedCardsIncludeTriggeredEffectsExactlyOnce(string skillId, string title, string status)
+        {
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var card = Batch03Related(catalog, skillId).Single(row => row.Title == title);
+            Assert.That(card.Status?.ToString(), Is.EqualTo(status));
+            Assert.That(card.Description, Is.Not.Empty);
+        }
+
         [TestCase("c1012.s3", true)]
         [TestCase("c1011.s2", true)]
         [TestCase("c3074.s1", true)]

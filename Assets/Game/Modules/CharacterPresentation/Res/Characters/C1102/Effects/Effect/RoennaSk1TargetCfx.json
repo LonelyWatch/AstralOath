@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "roenna_skeff_sk1_target",
+      "y": "-280",
+      "z": "2",
+      "format": "spine"
+    },
+    {
+      "source": "roenna_skill1_target_particle",
+      "z": "10",
+      "delay": "633",
+      "format": "particle"
+    },
+    {
+      "source": "roenna_skill1_target_particle2",
+      "z": "2",
+      "delay": "700",
+      "format": "particle"
+    }
+  ]
+}

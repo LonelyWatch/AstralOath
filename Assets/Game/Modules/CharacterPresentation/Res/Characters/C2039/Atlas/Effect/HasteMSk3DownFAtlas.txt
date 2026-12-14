@@ -1,0 +1,48 @@
+
+haste_m_sk3_down_f.sct
+size: 227,363
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+energy_dust1
+  rotate: false
+  xy: 2, 2
+  size: 88, 188
+  orig: 88, 188
+  offset: 0, 0
+  index: -1
+energy_dust2
+  rotate: false
+  xy: 173, 140
+  size: 36, 127
+  orig: 36, 127
+  offset: 0, 0
+  index: -1
+energy_dust3
+  rotate: false
+  xy: 173, 269
+  size: 41, 84
+  orig: 41, 84
+  offset: 0, 0
+  index: -1
+energy_dust6
+  rotate: false
+  xy: 92, 2
+  size: 77, 159
+  orig: 77, 159
+  offset: 0, 0
+  index: -1
+energy_dust7
+  rotate: false
+  xy: 171, 2
+  size: 54, 136
+  orig: 54, 136
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 192
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

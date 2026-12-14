@@ -1,0 +1,69 @@
+
+axe_wind_c_b_idle_front.sct
+size: 659,237
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_09
+  rotate: false
+  xy: 263, 185
+  size: 89, 50
+  orig: 89, 50
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: false
+  xy: 354, 174
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+helga_b_idle_1
+  rotate: false
+  xy: 2, 2
+  size: 259, 193
+  orig: 259, 193
+  offset: 0, 0
+  index: -1
+helga_b_idle_2
+  rotate: false
+  xy: 263, 2
+  size: 87, 181
+  orig: 87, 181
+  offset: 0, 0
+  index: -1
+helga_b_idle_3
+  rotate: false
+  xy: 352, 2
+  size: 77, 170
+  orig: 77, 170
+  offset: 0, 0
+  index: -1
+helga_b_idle_4
+  rotate: true
+  xy: 559, 113
+  size: 76, 92
+  orig: 76, 92
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 431, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: true
+  xy: 552, 2
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 439, 124
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

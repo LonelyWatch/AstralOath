@@ -35,7 +35,7 @@ namespace AstralOath.Client.Skeletons
             {
                 switch (timeline)
                 {
-                    case S.RotateTimeline t: rotate[t.BoneIndex] = t.Frames[0]; break;
+                    case S.RotateTimeline t: rotate[t.BoneIndex] = Math.Min(rotate[t.BoneIndex], t.Frames[0]); break;
                     case S.ScaleTimeline t: scale[t.BoneIndex] = t.Frames[0]; break;
                     case S.TranslateTimeline t: translate[t.BoneIndex] = Math.Min(translate[t.BoneIndex], t.Frames[0]); break;
                     case S.FlipYTimeline t: flipY[t.BoneIndex] = t.Frames[0]; flipYKeys[t.BoneIndex] = t; break;

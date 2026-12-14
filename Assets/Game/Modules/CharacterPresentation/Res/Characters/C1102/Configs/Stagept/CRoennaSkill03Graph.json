@@ -1,0 +1,748 @@
+{
+  "id": "c_roenna_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "location": 11,
+        "y": -20.0,
+        "curve": "0.08310992,0.9027778,0.2841823,0.9421296",
+        "time": 500,
+        "guid": 2,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0.08310992,0.9027778,0.2841823,0.9421296",
+        "time": 500,
+        "guid": 3,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "roenna_sk3_1_1.cfx",
+        "y": 216.0,
+        "scale": 1.0,
+        "guid": 4,
+        "etty": "EFFECT"
+      },
+      {
+        "ani": "skill3_1",
+        "guid": 5,
+        "etty": "ANI"
+      },
+      {
+        "location": 11,
+        "y": -20.0,
+        "curve": "0.1903485,0.04166663,0,1.173611",
+        "time": 567,
+        "guid": 6,
+        "etty": "CAM"
+      },
+      {
+        "scale": "2",
+        "curve": "0.1903485,0.04166663,0,1.173611",
+        "time": 567,
+        "guid": 7,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "roenna_sk3_1_2.cfx",
+        "y": 216.0,
+        "scale": 1.0,
+        "guid": 8,
+        "etty": "EFFECT"
+      },
+      {
+        "time": 500,
+        "guid": 9,
+        "etty": "BGSHOW"
+      },
+      {
+        "blend_target": 55,
+        "duration": -1,
+        "fadeIn": 200,
+        "alpha_channel": 0.0,
+        "category": "roenna_without",
+        "id": "cb1",
+        "guid": 10,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "args": "sk_c1102_3",
+        "curtain_color": "0,0,0,255",
+        "guid": 11,
+        "etty": "CUTIN"
+      },
+      {
+        "curve": "0.1903485,0.04166663,0,1.173611",
+        "guid": 12,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0.1903485,0.04166663,0,1.173611",
+        "guid": 13,
+        "etty": "ZOOM"
+      },
+      {
+        "screen_pivot": true,
+        "offset_y": 216,
+        "target_node": 5,
+        "bone": "node",
+        "source": "roenna_skill_03_3_node.scsp",
+        "guid": 14,
+        "etty": "NODE_ANI"
+      },
+      {
+        "ani": "skill3_2",
+        "guid": 15,
+        "etty": "ANI"
+      },
+      {
+        "source": "roenna_skill_03_3.cfx",
+        "y": 216.0,
+        "scale": 1.0,
+        "guid": 16,
+        "etty": "EFFECT"
+      },
+      {
+        "show": true,
+        "time": 800,
+        "guid": 17,
+        "etty": "BGSHOW"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 33,
+        "localZ": -1,
+        "globalZ": 1,
+        "fadeIn": 66,
+        "fadeOut": 500,
+        "guid": 18,
+        "etty": "DARK"
+      },
+      {
+        "targetId": "cb1",
+        "guid": 19,
+        "etty": "STOP"
+      },
+      {
+        "source": "roeenna_skill_03_3_lastparticle.cfx",
+        "y": 216.0,
+        "scale": 1.0,
+        "guid": 20,
+        "etty": "EFFECT"
+      },
+      {
+        "attach_self": true,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 21,
+        "etty": "HIT"
+      },
+      {
+        "guid": 22,
+        "etty": "IDLE"
+      },
+      {
+        "duration": -1,
+        "alpha_channel": 0.0,
+        "category": "roenna_self",
+        "id": "cb2",
+        "guid": 23,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb2",
+        "guid": 24,
+        "etty": "STOP"
+      }
+    ],
+    "connections": [
+      {
+        "from": 2,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 4,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 8,
+        "delay": 1067,
+        "when": 1,
+        "Desc": "1067",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 9,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 12,
+        "delay": 100,
+        "when": 1,
+        "Desc": "100",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 15,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 16,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 18,
+        "delay": 2600,
+        "when": 1,
+        "Desc": "2600",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 17,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 19,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 20,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 16,
+        "to": 21,
+        "delay": 300,
+        "Desc": "300",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 22,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 23,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 24,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "cut/fhd/sk_c1102_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c1102_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/roeenna_skill_03_3_lastparticle.cfx",
+      "address": "characterlab/source/effect/roeenna_skill_03_3_lastparticle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_b-idle_silhouette.atlas",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_b-idle_silhouette.scsp",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_b-idle_silhouette.sct",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_b_idle_particle.particle",
+      "address": "characterlab/source/effect/roenna_b_idle_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/roenna_bi_ready_eff.atlas",
+      "address": "characterlab/source/effect/roenna_bi_ready_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_bi_ready_eff.scsp",
+      "address": "characterlab/source/effect/roenna_bi_ready_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_bi_ready_eff.sct",
+      "address": "characterlab/source/effect/roenna_bi_ready_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_bidle_ready_eff.cfx",
+      "address": "characterlab/source/effect/roenna_bidle_ready_eff.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_sk1_self.cfx",
+      "address": "characterlab/source/effect/roenna_sk1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_sk3_1_1.cfx",
+      "address": "characterlab/source/effect/roenna_sk3_1_1.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_sk3_1_2.cfx",
+      "address": "characterlab/source/effect/roenna_sk3_1_2.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_sk3_1_mirror.atlas",
+      "address": "characterlab/source/effect/roenna_sk3_1_mirror.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_sk3_1_mirror.scsp",
+      "address": "characterlab/source/effect/roenna_sk3_1_mirror.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_sk3_1_mirror.sct",
+      "address": "characterlab/source/effect/roenna_sk3_1_mirror.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_self.atlas",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_self.scsp",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_self.sct",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_back1.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_1_back1.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_back1.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_1_back1.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_back1.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_1_back1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_back2.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_1_back2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_back2.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_1_back2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_back2.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_1_back2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_front.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_1_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_front.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_1_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_1_front.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_1_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_2.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_2.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_2.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_2.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_2_2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_2.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_2_2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_2.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_2_2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_2_space_bg.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_2_2_space_bg.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_2_space_bg.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_2_2_space_bg.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_2_space_bg.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_2_2_space_bg.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_space_bg.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_2_space_bg.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_space_bg.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_2_space_bg.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_2_space_bg.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_2_space_bg.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3.cfx",
+      "address": "characterlab/source/effect/roenna_skill_03_3.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_back.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_back.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_back.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_back.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_back.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_back.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_front.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_front.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_front.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_front_pass.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front_pass.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_front_pass.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front_pass.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_front_pass.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_front_pass.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_shadow.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_shadow.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_shadow.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_shadow.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_shadow.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_shadow.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg2.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg2.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg2.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg2.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg2.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg2.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg3.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg3.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg3.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg3.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_3_space_bg3.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_space_bg3.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_1temple.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_4_1temple.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_1temple.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_4_1temple.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_1temple.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_4_1temple.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_2exp.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_4_2exp.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_2exp.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_4_2exp.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_2exp.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_4_2exp.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_beam.atlas",
+      "address": "characterlab/source/effect/roenna_skill_03_4_beam.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_beam.scsp",
+      "address": "characterlab/source/effect/roenna_skill_03_4_beam.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skill_03_4_beam.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_4_beam.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill_3_2_2_pati1.particle",
+      "address": "characterlab/source/effect/roenna_skill_3_2_2_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/roenna_skill_3_last.particle",
+      "address": "characterlab/source/effect/roenna_skill_3_last.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/roenna.timeline",
+      "address": "characterlab/source/model/roenna.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_01.sct",
+      "address": "characterlab/source/particle/ticle_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/tri_pati_01.sct",
+      "address": "characterlab/source/particle/tri_pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/water_p_01.sct",
+      "address": "characterlab/source/particle/water_p_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/roenna_skill_03_3_node.scsp",
+      "address": "characterlab/source/spani/roenna_skill_03_3_node.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

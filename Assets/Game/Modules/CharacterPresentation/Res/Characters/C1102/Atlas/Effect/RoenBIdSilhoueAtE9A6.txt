@@ -1,0 +1,13 @@
+
+roenna_b-idle_silhouette.sct
+size: 175,366
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+roenna_freeze
+  rotate: false
+  xy: 2, 2
+  size: 171, 362
+  orig: 171, 362
+  offset: 0, 0
+  index: -1

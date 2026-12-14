@@ -1,0 +1,62 @@
+
+ray_skill2_self_b.sct
+size: 57,343
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball/ball2
+  rotate: false
+  xy: 2, 2
+  size: 53, 53
+  orig: 53, 53
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline18_1
+  rotate: false
+  xy: 2, 277
+  size: 34, 31
+  orig: 34, 31
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline18_2
+  rotate: false
+  xy: 2, 310
+  size: 34, 31
+  orig: 34, 31
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline4_1
+  rotate: false
+  xy: 2, 57
+  size: 49, 42
+  orig: 49, 42
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline4_2
+  rotate: false
+  xy: 2, 101
+  size: 49, 42
+  orig: 49, 42
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline4_3
+  rotate: false
+  xy: 2, 145
+  size: 49, 42
+  orig: 49, 42
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline4_4
+  rotate: false
+  xy: 2, 189
+  size: 49, 42
+  orig: 49, 42
+  offset: 0, 0
+  index: -1
+ray_test/skill2_cline4_5
+  rotate: false
+  xy: 2, 233
+  size: 49, 42
+  orig: 49, 42
+  offset: 0, 0
+  index: -1

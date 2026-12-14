@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/haste_m_sk3_disappear_b.scsp/json",
+  "atlasAddress": "characterlab/source/effect/haste_m_sk3_disappear_b.atlas",
+  "pages": [
+    {
+      "name": "haste_m_sk3_disappear_b.sct",
+      "address": "characterlab/source/effect/haste_m_sk3_disappear_b.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

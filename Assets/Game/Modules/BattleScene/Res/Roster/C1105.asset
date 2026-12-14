@@ -1,0 +1,605 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1105
+  m_EditorClassIdentifier:
+  heroId: c1105
+  label: "爱尔菲特"
+  skin: default
+  model:
+    source: characterlab/source/model/elphelt.scsp
+    document: {fileID: 4900000, guid: bb0d24c59e2a55afb7c26bb6d2341e6c, type: 3}
+    atlas: {fileID: 4900000, guid: 3ba2ae4d7bac5f828835520cbc5ef3a0, type: 3}
+    pageNames:
+    - elphelt.sct
+    pages:
+    - {fileID: 2800000, guid: b888daba75ec5eb78cd3c3560eb9acfa, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 9a50189f5997594485a9656c42d8a647, type: 3}
+  - {fileID: 4900000, guid: e4f97ff336a557c98dbf53ecbf57dce4, type: 3}
+  - {fileID: 4900000, guid: dbccaf1e5a6950c0810b81e380f47af9, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_power_lf.scsp
+    document: {fileID: 4900000, guid: 5aa8821c8dab6d946a1a7d920b3224d4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/elphelt_cm_sk1.scsp
+    document: {fileID: 4900000, guid: bc074760481c5eb5bbb3361d89ee0e1e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/elphelt_cm_sk2.scsp
+    document: {fileID: 4900000, guid: 116d554d71245e23b4a81738af6b8a01, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: camera/elphelt_cm_sk3.scsp
+    document: {fileID: 4900000, guid: 63b82a290ca55c8291ec05b45623fb61, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1105_3_1.webp
+    document: {fileID: 4900000, guid: 29d31ea4e7d2512bb8cbc7873563ad14, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: 74549a8517835d11a257a13469b4120f, type: 3}
+    - {fileID: 2800000, guid: ad332ae0fda45c188dba1938e7ef9356, type: 3}
+    - {fileID: 2800000, guid: 0dbd38ddce055ccf9c468298f0148918, type: 3}
+    - {fileID: 2800000, guid: 46b03f31d9e35269acc842632950aa9a, type: 3}
+    - {fileID: 2800000, guid: f9f615c2ea8352b998bee0e366e89163, type: 3}
+    - {fileID: 2800000, guid: 1d73e17dc93d59319a57949a270db30f, type: 3}
+    - {fileID: 2800000, guid: 6c0005c00bf15de7aca69ba4fb28c6ab, type: 3}
+    - {fileID: 2800000, guid: 41d12e86d0845245aeec749fec7c6a53, type: 3}
+    - {fileID: 2800000, guid: bebd4be3ab35532296114962840313eb, type: 3}
+    - {fileID: 2800000, guid: eb675508b32b50d296575487aae5a038, type: 3}
+    - {fileID: 2800000, guid: a7ac908e78335b4fa70e6d38594bba29, type: 3}
+    - {fileID: 2800000, guid: dcb5541c4e955e928849c80dd364a1b8, type: 3}
+    - {fileID: 2800000, guid: 5b42540ad14950c8a57a94cf0c802479, type: 3}
+    - {fileID: 2800000, guid: 5a0bf2822f62590ca3bb4ccbf26d9f74, type: 3}
+    - {fileID: 2800000, guid: 2fae2abd6d9f5b809276bebeeece8001, type: 3}
+    - {fileID: 2800000, guid: 0d41cd5f46f05e2c9aea870054d972d3, type: 3}
+    - {fileID: 2800000, guid: b157176ff13e55d79bde87fd5aeef6bc, type: 3}
+    - {fileID: 2800000, guid: ea493b2ebe6d5508bd34df8f0003e931, type: 3}
+    - {fileID: 2800000, guid: 0d7c412556a457e88b10e3061134de79, type: 3}
+    - {fileID: 2800000, guid: fc6bbcfcb4b5581893e17cf692d64b08, type: 3}
+    - {fileID: 2800000, guid: ea62ada63b0056dcb357f5b5431f6f96, type: 3}
+    - {fileID: 2800000, guid: 4ad40e91e1b55093a990747f3933d05e, type: 3}
+    - {fileID: 2800000, guid: 360d765881c254ce8ac03e9704d496e8, type: 3}
+    - {fileID: 2800000, guid: ae410bdce0035804b356796cf1975970, type: 3}
+    - {fileID: 2800000, guid: 067ccd50f04b56f3a6331d1707f660db, type: 3}
+    - {fileID: 2800000, guid: e972b3c6ba1351be990ad4059d87aed7, type: 3}
+    - {fileID: 2800000, guid: b4becc41dbde57acb2da54670741a157, type: 3}
+    - {fileID: 2800000, guid: 5b63a461cb145cbead960a348b886fd1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: cut/fhd/sk_c1105_3_2.webp
+    document: {fileID: 4900000, guid: c257fc86338c50919b284120be662386, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: ce4ccf3332b354d9b3cb831155192f1d, type: 3}
+    - {fileID: 2800000, guid: 323bb8cab84f50a2a476a32c84646aa7, type: 3}
+    - {fileID: 2800000, guid: 301190e841ad53f3afcfb3eb2c220342, type: 3}
+    - {fileID: 2800000, guid: 29c128f8686d565698bd881ff6b267d7, type: 3}
+    - {fileID: 2800000, guid: cf9f170276365fc69e79343f60422d3b, type: 3}
+    - {fileID: 2800000, guid: 595e869df9a159ddb86a82847ad2bea9, type: 3}
+    - {fileID: 2800000, guid: 66871169423751ef9eab1f3bca74a58c, type: 3}
+    - {fileID: 2800000, guid: ef08469d3bda5c0d80f960c1db36832c, type: 3}
+    - {fileID: 2800000, guid: 53698c6a2c5854e68b7a78007beaab09, type: 3}
+    - {fileID: 2800000, guid: d1ee435dd8785ce3bd3ced2fb05fbd63, type: 3}
+    - {fileID: 2800000, guid: ed09f0c2a2fc52dab59743b1d2ac9cd5, type: 3}
+    - {fileID: 2800000, guid: d057348d47195677971361f48a3f9232, type: 3}
+    - {fileID: 2800000, guid: 64b43ea3062d512daf33f8511b116d5b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_pat_2.particle
+    document: {fileID: 4900000, guid: 015367828edc5723bf11a7eb66bf4b36, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_sk1_pat.particle
+    document: {fileID: 4900000, guid: a82c0f9376285ca08dcce611db57782c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_sk1_paticle.cfx
+    document: {fileID: 4900000, guid: 1693f23f43a6545d9a3f229b228c5401, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_sk2_pat_fin.particle
+    document: {fileID: 4900000, guid: b1c1c13505a45c92bb1213983a633985, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_sk3_pat_1.particle
+    document: {fileID: 4900000, guid: 4eef1832fdac524593b450982afebcce, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_sk3_pat_2.particle
+    document: {fileID: 4900000, guid: 3fca96aa49335bc0aaf5b55ab5310d3b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk1_self.cfx
+    document: {fileID: 4900000, guid: 34383a4d9e5156499492687f7f1628e4, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk1_self1.scsp
+    document: {fileID: 4900000, guid: 92c8698eb6915478af5f69f09ba17688, type: 3}
+    atlas: {fileID: 4900000, guid: bdafbfe20fd05e39ae49629eddbe4db5, type: 3}
+    pageNames:
+    - elphelt_skeff_sk1_self1.sct
+    pages:
+    - {fileID: 2800000, guid: 837249d5c15c5dc68e6afd266499fc22, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk1_self2.scsp
+    document: {fileID: 4900000, guid: 8836544f1be45e8eb4e497458b881825, type: 3}
+    atlas: {fileID: 4900000, guid: f39dc628d04e584ebda7a35daf4f5833, type: 3}
+    pageNames:
+    - elphelt_skeff_sk1_self2.sct
+    pages:
+    - {fileID: 2800000, guid: 3f41fe4311195d6eb32d38cfaa378274, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk1_target.cfx
+    document: {fileID: 4900000, guid: 337df2a1061651e78ca9d3b2d6a2a252, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk1_target1.scsp
+    document: {fileID: 4900000, guid: 2a3ce6bd68685047a41b4fbc0d952718, type: 3}
+    atlas: {fileID: 4900000, guid: fa0f9b23098453a9a62aea3eed781b3f, type: 3}
+    pageNames:
+    - elphelt_skeff_sk1_target1.sct
+    pages:
+    - {fileID: 2800000, guid: ed85abac64745507a54a500632567d79, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk1_target2.scsp
+    document: {fileID: 4900000, guid: d0a95803b0aa5ab9a4b160f118d1eed2, type: 3}
+    atlas: {fileID: 4900000, guid: 62033a8995b85434940665d67da85d8e, type: 3}
+    pageNames:
+    - elphelt_skeff_sk1_target2.sct
+    pages:
+    - {fileID: 2800000, guid: 55947069e47c5b10a6535a07d0d1a474, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_1_self.cfx
+    document: {fileID: 4900000, guid: 15fe6c73b231505eb6f48ab83010db15, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk2_1_target.cfx
+    document: {fileID: 4900000, guid: 27852dcd6606527e9f7d9fa06e33dd50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk2_2.cfx
+    document: {fileID: 4900000, guid: 0997fbeead995ea4b3cea3d5f9d12980, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk2_last_b.scsp
+    document: {fileID: 4900000, guid: e97e56e7cbc55c67814e9ef532f8dfe3, type: 3}
+    atlas: {fileID: 4900000, guid: 6b979bd7dbb35008ba9f536e72441b0c, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_last_b.sct
+    pages:
+    - {fileID: 2800000, guid: 97fdde82ed5a5f45b863425cf24fb3b8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_last_f.scsp
+    document: {fileID: 4900000, guid: 58c4483d1e4a52fa9265b1fcd042c292, type: 3}
+    atlas: {fileID: 4900000, guid: 2b2020cf7df3523db1645ef1027d3569, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_last_f.sct
+    pages:
+    - {fileID: 2800000, guid: ed6994b75bb15a60bcb490131ed33f9f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_ready_b.scsp
+    document: {fileID: 4900000, guid: 52f083ecaa1a59f38b69f1b36f9c4cf5, type: 3}
+    atlas: {fileID: 4900000, guid: f3644495a56e5b50b8f6fc28acee1c5d, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_ready_b.sct
+    pages:
+    - {fileID: 2800000, guid: 791bc1371ab15eacbaee58f087824d1c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_ready_f.scsp
+    document: {fileID: 4900000, guid: a1e8671c0c6d5e9faa4c61e028a91828, type: 3}
+    atlas: {fileID: 4900000, guid: 735273fe37c8539181f72c40b103cd2e, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_ready_f.sct
+    pages:
+    - {fileID: 2800000, guid: f423bc61d41d555cbe099c868c5ce725, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_self_1.scsp
+    document: {fileID: 4900000, guid: d0c7c3ed21275df399271f0294669c82, type: 3}
+    atlas: {fileID: 4900000, guid: ed5037d23f675ad9a0385aae4696df72, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_self_1.sct
+    pages:
+    - {fileID: 2800000, guid: c55adfeb9b85530aaf9b7ae2cb2dfa8f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_target_b.scsp
+    document: {fileID: 4900000, guid: 9556b851a0265f389fce1db486645b81, type: 3}
+    atlas: {fileID: 4900000, guid: 9e4981c226655fac93d35e320ad31362, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_target_b.sct
+    pages:
+    - {fileID: 2800000, guid: 7b0c98746fe25766a1aa495cb9b70d5b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk2_target_f.scsp
+    document: {fileID: 4900000, guid: d3c3a7a847ee5c0497ae670d3c2cf029, type: 3}
+    atlas: {fileID: 4900000, guid: 58d7756235eb5841bc97b307671bf5ac, type: 3}
+    pageNames:
+    - elphelt_skeff_sk2_target_f.sct
+    pages:
+    - {fileID: 2800000, guid: 1ca2fba8fb1b53f0b54122a3cb2730ae, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_bullet.cfx
+    document: {fileID: 4900000, guid: 07aeaa5d34bc5491b3b688ce5c43d0ba, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk3_bullet_b.scsp
+    document: {fileID: 4900000, guid: 0f62a7659ace5de5ac11d9b9fa598cbe, type: 3}
+    atlas: {fileID: 4900000, guid: 4a9d85f191d35460b203e3e39f10f1a4, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_bullet_b.sct
+    pages:
+    - {fileID: 2800000, guid: f8da0a981a0c54778bef6e014ca96bd7, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_bullet_bg_b.scsp
+    document: {fileID: 4900000, guid: 39013d57d82f5fd3b803a8da6bef7c4a, type: 3}
+    atlas: {fileID: 4900000, guid: 0b521075204f52d591c561b6ec2ddd42, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_bullet_bg_b.sct
+    pages:
+    - {fileID: 2800000, guid: a83d711b6fec50b09363699759654155, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_bullet_bg_f.scsp
+    document: {fileID: 4900000, guid: 1920a7cdd8915fe299a2b9a2629729db, type: 3}
+    atlas: {fileID: 4900000, guid: dc3b8c3e22eb5365a7b227efbdd7be91, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_bullet_bg_f.sct
+    pages:
+    - {fileID: 2800000, guid: e2b7fa90a2265ada872a65a9daec1b8e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_bullet_f.scsp
+    document: {fileID: 4900000, guid: c36ca916bbcc577bb91f26e2fadfa2fc, type: 3}
+    atlas: {fileID: 4900000, guid: d56589190ec65bd1a2a1ded58efb7ce9, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_bullet_f.sct
+    pages:
+    - {fileID: 2800000, guid: 4d903b62a4315850af873d61e420d804, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_flower.scsp
+    document: {fileID: 4900000, guid: ed2f53da3d5c5f42b2d7a0ed1d78fc15, type: 3}
+    atlas: {fileID: 4900000, guid: fd491eb9607a55d3bb667a2cff74a1be, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_flower.sct
+    pages:
+    - {fileID: 2800000, guid: 6af6363784575e0ba7a7d9e9f428673c, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_flower_ground3.scsp
+    document: {fileID: 4900000, guid: 0323faaf7f185433acd7de9e494d6894, type: 3}
+    atlas: {fileID: 4900000, guid: 6128230cf5025d74a9ce9062d9184828, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_flower_ground3.sct
+    pages:
+    - {fileID: 2800000, guid: cb1da5ae88335b7789a7c616f2231239, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_flower_ground_f.scsp
+    document: {fileID: 4900000, guid: 9d8771acaddc54298f41556aa433c9aa, type: 3}
+    atlas: {fileID: 4900000, guid: e9bf5fd13f8f50b2afbf79f7e053122e, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_flower_ground_f.sct
+    pages:
+    - {fileID: 2800000, guid: d03b5d7886e251f088e4dfc745d5370e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_flower_ground_m.scsp
+    document: {fileID: 4900000, guid: 48c14cd7a15e50058b8b92ce0e870538, type: 3}
+    atlas: {fileID: 4900000, guid: d16dc645f77159b191cbb501b45becc4, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_flower_ground_m.sct
+    pages:
+    - {fileID: 2800000, guid: 278c32423b4d5655b0171a75f01924bf, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_flower_ground_m2.scsp
+    document: {fileID: 4900000, guid: 999c8c2391fb52d4976cd32e9a030b62, type: 3}
+    atlas: {fileID: 4900000, guid: 27ae8dfdaf8557adbb78a526bb2c91c7, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_flower_ground_m2.sct
+    pages:
+    - {fileID: 2800000, guid: 1b42d263c7535af5a6ed300512ba78c9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_mask.cfx
+    document: {fileID: 4900000, guid: 33a66b0e3d955550a75e8c75ea5d626d, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk3_pat.cfx
+    document: {fileID: 4900000, guid: 13bac79fdc1d59c381375e4189c05b24, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk3_ready.cfx
+    document: {fileID: 4900000, guid: 74f8dd9eab3557b2b7bc109e3c607828, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/elphelt_skeff_sk3_ready_b.scsp
+    document: {fileID: 4900000, guid: de9d004d51375315837521d46ff7c4b8, type: 3}
+    atlas: {fileID: 4900000, guid: 1762cdb0ead557a6a4e4a30f50f96e31, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_ready_b.sct
+    pages:
+    - {fileID: 2800000, guid: 8161866d08935d188fa30aa823940a9d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/elphelt_skeff_sk3_ready_f.scsp
+    document: {fileID: 4900000, guid: 7bbfe1cc8537595791e28770d9990648, type: 3}
+    atlas: {fileID: 4900000, guid: e4a144b282d854f6a917f510b42e7f51, type: 3}
+    pageNames:
+    - elphelt_skeff_sk3_ready_f.sct
+    pages:
+    - {fileID: 2800000, guid: 36c4b87e773a5bb59555785d10cc319b, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_guilty_normal.scsp
+    document: {fileID: 4900000, guid: 3413fb68ad929f54da2d15d5de1d2fb6, type: 3}
+    atlas: {fileID: 4900000, guid: 1f1f0d4266d296446bf2ccbdb5a9742c, type: 3}
+    pageNames:
+    - hit_guilty_normal.sct
+    pages:
+    - {fileID: 2800000, guid: 8c8dbe095e4e66c4eaa96bacbec6ae2e, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_guilty_normal_01.cfx
+    document: {fileID: 4900000, guid: 0600d1d2672496b468b0208ca2037f50, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/elphelt.timeline
+    document: {fileID: 4900000, guid: 69a7b58705f152aeb040017dd78e7f2b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/basar_s01_leaf2.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 498b213362e45ea6bce6ed2137598a7d, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 5d1437381f2ffed43978918d2b64b0ee, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/elphelt_node_sk2_target.scsp
+    document: {fileID: 4900000, guid: 2a30060485875f469c08f8f3ed453a94, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/elphelt_node_sk2_target_fin.scsp
+    document: {fileID: 4900000, guid: c01235bf3a73533da946fe420fe65560, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: spani/elphelt_node_sk3_target.scsp
+    document: {fileID: 4900000, guid: 73fc489e5dd45bdcbf17426fee3b8c03, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 420cf5c77d4256ff8e85be298a9957f0, type: 3}
+  - {fileID: 21300000, guid: 7d981e2a913a50f4888df8110fb51896, type: 3}
+  - {fileID: 21300000, guid: 09dc209ffe365420a6c88a537d0d0ac2, type: 3}
+  - {fileID: 21300000, guid: 6f516874485e53949f1e7f4e10c62cdb, type: 3}
+  - {fileID: 21300000, guid: 962a31a7e0655e88a16ef5af6929df9a, type: 3}

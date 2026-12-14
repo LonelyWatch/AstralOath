@@ -1,0 +1,13 @@
+
+roenna_skill_03_2_space_bg.sct
+size: 954,865
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+skill3_spacebg
+  rotate: false
+  xy: 2, 2
+  size: 950, 861
+  orig: 950, 861
+  offset: 0, 0
+  index: -1

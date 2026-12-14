@@ -1,0 +1,160 @@
+
+elphelt_skeff_sk2_self_1.sct
+size: 498,972
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+attack_fire_1
+  rotate: false
+  xy: 345, 462
+  size: 151, 141
+  orig: 151, 141
+  offset: 0, 0
+  index: -1
+attack_fire_2
+  rotate: false
+  xy: 338, 686
+  size: 151, 141
+  orig: 151, 141
+  offset: 0, 0
+  index: -1
+attack_fire_3
+  rotate: false
+  xy: 2, 829
+  size: 151, 141
+  orig: 151, 141
+  offset: 0, 0
+  index: -1
+energybolt_9
+  rotate: true
+  xy: 403, 902
+  size: 68, 50
+  orig: 68, 50
+  offset: 0, 0
+  index: -1
+ex_fire1
+  rotate: true
+  xy: 155, 829
+  size: 136, 122
+  orig: 136, 122
+  offset: 0, 0
+  index: -1
+ex_fire2
+  rotate: true
+  xy: 279, 829
+  size: 136, 122
+  orig: 136, 122
+  offset: 0, 0
+  index: -1
+ex_fire2_1
+  rotate: false
+  xy: 168, 706
+  size: 135, 121
+  orig: 135, 121
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 399
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+shock_1
+  rotate: false
+  xy: 403, 829
+  size: 73, 71
+  orig: 73, 71
+  offset: 0, 0
+  index: -1
+shock_2
+  rotate: true
+  xy: 224, 239
+  size: 170, 123
+  orig: 170, 123
+  offset: 0, 0
+  index: -1
+shock_3
+  rotate: false
+  xy: 2, 697
+  size: 164, 109
+  orig: 164, 109
+  offset: 0, 0
+  index: -1
+sk1_target_spark_3_4
+  rotate: true
+  xy: 173, 399
+  size: 136, 43
+  orig: 136, 43
+  offset: 0, 0
+  index: -1
+sk3_bullet_stroke_03
+  rotate: false
+  xy: 2, 327
+  size: 202, 70
+  orig: 202, 70
+  offset: 0, 0
+  index: -1
+sk3_bullet_stroke_04
+  rotate: false
+  xy: 2, 239
+  size: 220, 86
+  orig: 220, 86
+  offset: 0, 0
+  index: -1
+sk3_bullet_stroke_05
+  rotate: false
+  xy: 2, 129
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+sk3_bullet_stroke_11
+  rotate: true
+  xy: 350, 129
+  size: 331, 141
+  orig: 331, 141
+  offset: 0, 0
+  index: -1
+sk3_final_lay_ground_03
+  rotate: false
+  xy: 338, 605
+  size: 158, 79
+  orig: 158, 79
+  offset: 0, 0
+  index: -1
+sk3_sp_03
+  rotate: false
+  xy: 2, 2
+  size: 488, 125
+  orig: 488, 125
+  offset: 0, 0
+  index: -1
+skill2_self_f1_1
+  rotate: true
+  xy: 218, 411
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+skill2_self_f1_2
+  rotate: false
+  xy: 2, 570
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+skill2_self_f1_3
+  rotate: false
+  xy: 170, 579
+  size: 166, 125
+  orig: 166, 125
+  offset: 0, 0
+  index: -1
+white
+  rotate: false
+  xy: 173, 537
+  size: 32, 18
+  orig: 32, 18
+  offset: 0, 0
+  index: -1

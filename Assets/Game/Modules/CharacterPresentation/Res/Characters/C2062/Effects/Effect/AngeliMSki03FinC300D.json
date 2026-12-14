@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "angelica_m_skill_03_final_pati01",
+      "format": "particle",
+      "globalZ": 999.0
+    },
+    {
+      "source": "angelica_m_skill_03_final_pati02",
+      "format": "particle",
+      "globalZ": 999.0
+    }
+  ]
+}

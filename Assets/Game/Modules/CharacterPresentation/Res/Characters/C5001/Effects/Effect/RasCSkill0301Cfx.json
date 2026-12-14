@@ -1,0 +1,24 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ras_c_sk3_1eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ras_c_sk3_1eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ras_c_skill_03_pati_02",
+      "y": "100",
+      "delay": "200",
+      "format": "particle",
+      "globalZ": 2.0,
+      "attach": "ras_c_sk3_1eff_f/root",
+      "lifeTime": "500"
+    }
+  ]
+}

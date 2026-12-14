@@ -1,0 +1,111 @@
+
+ray_idle.sct
+size: 499,231
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball/ball
+  rotate: false
+  xy: 142, 173
+  size: 26, 26
+  orig: 26, 26
+  offset: 0, 0
+  index: -1
+fire/idl_f_3_1
+  rotate: false
+  xy: 250, 123
+  size: 36, 54
+  orig: 36, 54
+  offset: 0, 0
+  index: -1
+fire/idl_f_3_2
+  rotate: false
+  xy: 250, 179
+  size: 36, 46
+  orig: 36, 46
+  offset: 0, 0
+  index: -1
+flash&shock/flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring1_1
+  rotate: true
+  xy: 173, 123
+  size: 90, 75
+  orig: 90, 75
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring1_2
+  rotate: false
+  xy: 288, 154
+  size: 90, 75
+  orig: 90, 75
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring1_3
+  rotate: false
+  xy: 380, 154
+  size: 90, 75
+  orig: 90, 75
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring1_4
+  rotate: true
+  xy: 402, 2
+  size: 90, 75
+  orig: 90, 75
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring2_1
+  rotate: false
+  xy: 402, 94
+  size: 51, 42
+  orig: 51, 42
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring2_2
+  rotate: true
+  xy: 455, 94
+  size: 51, 42
+  orig: 51, 42
+  offset: 0, 0
+  index: -1
+ray_test/idle_ring2_3
+  rotate: true
+  xy: 98, 173
+  size: 51, 42
+  orig: 51, 42
+  offset: 0, 0
+  index: -1
+ray_test/ray_tast_ring
+  rotate: false
+  xy: 2, 173
+  size: 94, 53
+  orig: 94, 53
+  offset: 0, 0
+  index: -1
+smoke/smoke_1
+  rotate: false
+  xy: 173, 2
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke/smoke_3
+  rotate: true
+  xy: 295, 2
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+twinkle/spark1
+  rotate: true
+  xy: 295, 113
+  size: 39, 105
+  orig: 39, 105
+  offset: 0, 0
+  index: -1

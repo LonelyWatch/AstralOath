@@ -41,6 +41,6 @@ TryGetBonePose 返回官方内核计算后的只读局部位置（已按 source.
 
 2026-11-13：shader增加默认1的 `_PresentationBrightness/_PresentationOpacity`，只由实例PropertyBlock控制，不改共享材质。normal/additive/multiply/screen需要实际GPU像素回归，GPU夹具必须提供真实骨骼所需UV1暗色顶点流。死亡精确绑定当前Renderer，复活不扫描延迟销毁对象。原挂点局部pose继续供镜头解释；骨架空间挂点应包含父骨平移/旋转/缩放并再由Root变换到Unity世界，不能用局部X/Y替代。此类契约与shader改变需要新母包，详见[血条与死亡交付](../../../../Docs/Delivery/HealDeaPresentatA93E.md)。
 
-Spine 2.1 的重复插槽颜色轨及骨骼缩放轨分别用 astralOathSlotColorTracks、astralOathScaleTracks 保留源顺序。标准轨先应用，额外轨按相同权重逐条生效。母包中 AstralOath.Client.Skeletons 须具备相应读取能力。[第 41–50 名角色验收](../../../../Docs/Delivery/Roster4150Assets.md)
+Spine 2.1 的重复插槽颜色、骨骼缩放与旋转轨分别用 `astralOathSlotColorTracks`、`astralOathScaleTracks` 和 `astralOathRotateTracks` 保留源顺序。旋转角度不随模型缩放，每条轨道自其首个关键帧起独立混合。载入旋转扩展前，母包需要包含支持版本 6 的 Spine21Json。标准轨先应用，额外轨按相同权重逐条生效。母包中 AstralOath.Client.Skeletons 须具备相应读取能力。[第 41–50 名角色验收](../../../../Docs/Delivery/Roster4150Assets.md)
 
 战斗技能的角色淡入淡出使用实例属性 `_SkillBodyOpacity`，默认 1，与 `_PresentationOpacity` 相乘，同时作用于预乘 RGB 与 alpha。这样原有隐身、死亡渐变能与技能源图的角色可见性同时生效。缪伊所用的 200 毫秒目标淡出见[源图与实战验收](../../../../Docs/Delivery/Ros4150Presentat602F.md)。

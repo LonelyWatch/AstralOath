@@ -507,7 +507,8 @@ namespace AstralOath.Shared.Battle
                 actor = granted ?? living.OrderByDescending(unit => unit.Readiness).First();
                 turn++;
                 foreach (var unit in units)
-                    unit.TriggeredTurnEffects.RemoveWhere(key => !key.StartsWith(BattleSkillResolver.AnyDefeatCooldownPrefix, StringComparison.Ordinal) &&
+                    unit.TriggeredTurnEffects.RemoveWhere(key => !key.StartsWith(BattleSkillResolver.OncePerBattlePrefix, StringComparison.Ordinal) &&
+                        !key.StartsWith(BattleSkillResolver.AnyDefeatCooldownPrefix, StringComparison.Ordinal) &&
                         ((!BattleSkillResolver.IsEnemyDefeatGate(key) && !key.StartsWith(BattleSkillResolver.LightAttackGatePrefix, StringComparison.Ordinal)) || unit == actor));
                 Emit(events, BattleFlowEventKind.TurnStarted, actor.Id);
                 foreach (string skill in actor.Unit.Form.SkillIds)
@@ -618,6 +619,7 @@ namespace AstralOath.Shared.Battle
                     Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.GreaterSpeedUp)?.Strength ?? 0) -
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedDown)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.Rage)?.Strength ?? 0) +
+                (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.BloodAura)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedMomentum)?.Strength ?? 0) +
                 BattleArtifactStats.SpeedBonus(Unit.Artifact, Unit.ArtifactLevel, Health, MaximumHealth,
                     ArtifactCounters?.GetValueOrDefault(ArtifactCounter.Stack) ?? 0);

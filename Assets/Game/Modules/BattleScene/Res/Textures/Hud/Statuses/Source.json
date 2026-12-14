@@ -314,6 +314,16 @@
       "kind": "EffectResistanceUp",
       "group": "Buff",
       "asset": "SticResInc.png"
+    },
+    {
+      "kind": "Lifesteal",
+      "group": "Buff",
+      "asset": "SticSuck.png"
+    },
+    {
+      "kind": "BloodAura",
+      "group": "Buff",
+      "asset": "SticBloodauraKeep.png"
     }
   ],
   "files": [
@@ -732,6 +742,18 @@
       "asset": "SticResInc.png",
       "sourceSha256": "e638337e9f9425cfd84f97b709f15a70341ef9d22a7b5aa75209a34758c067ba",
       "assetSha256": "fd8d3b7f5e02b4af00ad1939b48946f62d0c8c7a916581f3cd6bcd06af5cce9e"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_suck.png",
+      "asset": "SticSuck.png",
+      "sourceSha256": "4d2ea736f657f298f8d8df95f199910c28a757d916ec1a3dd2d598da74d1dd71",
+      "assetSha256": "b1459f8316bd62e1cec0f7da23aa9b47f616e4cbdda48f069efe1ffc30e53955"
+    },
+    {
+      "source": "SevenEpicRaw/buff/stic_bloodaura_keep.png",
+      "asset": "SticBloodauraKeep.png",
+      "sourceSha256": "b26352cb06e06fc4ea1e0b6d76029fdb3b5692b5bcf327f251b5e6e408800386",
+      "assetSha256": "7b1b03815152905c8e7a18cb39bf5987679b786e43e67be28580ec79827f8b5c"
     }
   ]
 }

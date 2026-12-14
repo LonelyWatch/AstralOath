@@ -1,0 +1,41 @@
+
+angelica_m_b_idle_eff_b.sct
+size: 869,209
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+add_sk5_1
+  rotate: false
+  xy: 2, 2
+  size: 346, 111
+  orig: 346, 111
+  offset: 0, 0
+  index: -1
+add_sk5_2
+  rotate: false
+  xy: 350, 2
+  size: 346, 108
+  orig: 346, 108
+  offset: 0, 0
+  index: -1
+add_sk5_3
+  rotate: false
+  xy: 350, 112
+  size: 344, 94
+  orig: 344, 94
+  offset: 0, 0
+  index: -1
+add_sk5_4
+  rotate: false
+  xy: 2, 115
+  size: 346, 92
+  orig: 346, 92
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 698, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

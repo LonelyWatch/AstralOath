@@ -1,0 +1,41 @@
+
+elphelt_skeff_sk3_flower_ground3.sct
+size: 512,458
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+global_glow
+  rotate: false
+  xy: 426, 2
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_ground_1
+  rotate: false
+  xy: 2, 2
+  size: 422, 63
+  orig: 422, 63
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_sky_1
+  rotate: false
+  xy: 2, 180
+  size: 422, 137
+  orig: 422, 137
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_sky_2
+  rotate: false
+  xy: 2, 319
+  size: 422, 137
+  orig: 422, 137
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_sky_3
+  rotate: false
+  xy: 2, 67
+  size: 422, 111
+  orig: 422, 111
+  offset: 0, 0
+  index: -1

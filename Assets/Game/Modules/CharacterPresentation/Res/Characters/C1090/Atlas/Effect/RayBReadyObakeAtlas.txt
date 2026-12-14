@@ -1,0 +1,27 @@
+
+ray_b_ready_obake.sct
+size: 404,137
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+h_obake1
+  rotate: false
+  xy: 2, 2
+  size: 132, 133
+  orig: 132, 133
+  offset: 0, 0
+  index: -1
+h_obake2
+  rotate: false
+  xy: 136, 2
+  size: 132, 133
+  orig: 132, 133
+  offset: 0, 0
+  index: -1
+h_obake3
+  rotate: false
+  xy: 270, 2
+  size: 132, 133
+  orig: 132, 133
+  offset: 0, 0
+  index: -1

@@ -44,6 +44,8 @@ public sealed class BattleBatch02Tests
         }
     }
 
+    internal const int ExpectedRosterSize = 180;
+
     internal static BattleCatalogData Catalog()
     {
         using var input=typeof(Program).Assembly.GetManifestResourceStream("AstralOath.BattleCatalog")!;

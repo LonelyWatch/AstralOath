@@ -101,10 +101,34 @@ class OrderedTranslateTests(unittest.TestCase):
         self.assertEqual(report['curveTimelines']['idle']['frames'], 5)
         self.assertEqual(report['binaryBytes'], report['consumedBytes'])
 
-    def test_only_translate_can_repeat_and_malformed_translate_fails(self):
-        rotate = struct.pack('<IIIffH', 1, 0, 2, 0, 10, 0xffff)
-        with self.assertRaisesRegex(ValueError, 'Duplicate curve timeline'):
-            convert.decode_scsp(fixture_v2(rotate + rotate, 2))
+    def test_ordered_rotation_preserves_keys_overlays_and_version(self):
+        first = struct.pack('<IIIffH', 1, 0, 2, 0, 0, 0xffff)
+        later = struct.pack('<IIIffH', 1, 0, 2, .25, 0, 0xffff)
+        last = struct.pack('<IIIffffH', 1, 0, 4, .5, 30, .75, 60, 0xfffe)
+        doc, report = convert.decode_scsp(fixture_v2(first + later + last, 3))
+        clip = doc['animations']['idle']
+        self.assertEqual(clip['bones']['root']['rotate'], [{'time': 0, 'angle': 0}])
+        self.assertEqual(clip['astralOathRotateTracks']['root'], [
+            [{'time': .25, 'angle': 0}],
+            [{'time': .5, 'angle': 30, 'curve': 'stepped'}, {'time': .75, 'angle': 60}]])
+        self.assertEqual(report['converterVersion'], 'astraloath-scsp/6')
+        self.assertEqual(report['curveTimelines']['idle']['tracks'], 3)
+        self.assertEqual(report['curveTimelines']['idle']['frames'], 4)
+        plain, old = convert.decode_scsp(fixture_v2(first))
+        self.assertEqual(old['converterVersion'], 'astraloath-scsp/3')
+        self.assertNotIn('astralOathRotateTracks', plain['animations']['idle'])
+
+    def test_repeated_rotation_rejects_invalid_source(self):
+        first = struct.pack('<IIIffH', 1, 0, 2, 0, 0, 0xffff)
+        for bad in (struct.pack('<IIIffffH', 1, 0, 4, .75, 0, .25, 20, 0xffff),
+                    struct.pack('<IIIffH', 1, 0, 2, 0, float('nan'), 0xffff),
+                    struct.pack('<IIIffH', 1, 0, 2, -.2, 0, 0xffff),
+                    struct.pack('<IIIffH', 1, 1, 2, 0, 0, 0xffff),
+                    struct.pack('<IIIffH', 1, 0, 3, 0, 0, 0xffff)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                convert.decode_scsp(fixture_v2(first + bad, 2))
+
+    def test_malformed_translate_fails(self):
         invalid_tracks = (self.track([(0, float('nan'), 0)]),
                           self.track([(1, 0, 0), (.5, 0, 0)]),
                           self.track([(0, 0, 0)], bone=1))

@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ras_c_sk3_2eff_b",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "ras_c_sk3_2eff_f",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "ras_c_skill_03_pati_03",
+      "z": "10",
+      "delay": "1767",
+      "format": "particle"
+    }
+  ]
+}

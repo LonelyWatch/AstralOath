@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/model/tywin_m.scsp/json",
+  "atlasAddress": "characterlab/source/model/tywin_m.atlas",
+  "pages": [
+    {
+      "name": "tywin_m.sct",
+      "address": "characterlab/source/model/tywin_m.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

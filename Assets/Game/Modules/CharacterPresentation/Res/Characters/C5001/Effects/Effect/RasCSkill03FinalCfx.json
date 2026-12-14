@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ras_c_skill_03_pati_01",
+      "format": "particle",
+      "globalZ": 999.0
+    }
+  ]
+}

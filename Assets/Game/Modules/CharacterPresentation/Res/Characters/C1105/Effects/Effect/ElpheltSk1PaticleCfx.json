@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "elphelt_sk1_pat",
+      "x": "-350",
+      "scale": "0.8",
+      "format": "particle"
+    }
+  ]
+}

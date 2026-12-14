@@ -1,0 +1,16 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "haste_m_sk3_disappear_b",
+      "z": "-5",
+      "format": "spine",
+      "globalZ": -5.0
+    },
+    {
+      "source": "haste_m_sk3_disappear_f",
+      "z": "5",
+      "format": "spine"
+    }
+  ]
+}

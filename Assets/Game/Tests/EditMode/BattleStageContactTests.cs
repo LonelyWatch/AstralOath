@@ -49,6 +49,35 @@ namespace AstralOath.Tests
             public void Dispose() => session?.Dispose();
         }
 
+        [TestCase(false, 960), TestCase(true, 960)]
+        public void BloodMoonHasteStaysInsideTheMoonDuringTheSkyShot(bool right, int width)
+        {
+            using var shot = new Shot("c2039", "c_haste_m_skill_03", right, width);
+            var body = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            // In the 1904.273 s sample the moon and Haste are both centered near (0.50, 0.56).
+            foreach (float at in new[] { 1.33f, 1.58f, 1.93f })
+            {
+                shot.Seek(at);
+                var sky = shot.Effect("haste_m_sk3_bg_b").transform;
+                var moon = shot.AtlasCorners(sky, new Vector2(1940, 951), new Rect(842, 498, 431, 449));
+                Assert.That(moon.Length, Is.EqualTo(4));
+                Vector3 center = moon.Aggregate(Vector3.zero, (sum, point) => sum + point) / moon.Length;
+                Vector3 actor = shot.View(body.bounds.center);
+                TestContext.WriteLine($"Sky at {at:F3} moon {center.ToString("F4")} caster {actor.ToString("F4")}.");
+                // The rotated moon artwork has alpha >= 128 over 396 of its 431 vertical texels.
+                // The 960 x 540 reference disk spans 528 pixels. Leave room for the edge glow.
+                float diameter = (moon.Max(v => v.y) - moon.Min(v => v.y)) * (396f / 431f);
+                TestContext.WriteLine($"Projected moon diameter in screen heights {diameter:F5}.");
+                Assert.That(diameter, Is.EqualTo(528f / 540f).Within(.055f));
+                Assert.That(center.x, Is.EqualTo(.50f).Within(.04f));
+                Assert.That(center.y, Is.EqualTo(.56f).Within(.08f));
+                Assert.That(actor.x, Is.EqualTo(center.x).Within(.05f));
+                Assert.That(actor.y, Is.EqualTo(center.y).Within(.08f));
+                Assert.That(shot.View(body.bounds.max).y, Is.LessThan(1f));
+                Assert.That(shot.View(body.bounds.min).y, Is.GreaterThan(0f));
+            }
+        }
+
         [TestCase(false, 720), TestCase(true, 720), TestCase(false, 960), TestCase(true, 960)]
         [TestCase(false, 1260), TestCase(true, 1260)]
         public void KayronOpeningKeepsBothRockPlatesBeyondTheViewport(bool right, int width)

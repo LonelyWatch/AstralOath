@@ -1,0 +1,518 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22414d8d9fab44e994f7541564d4858f, type: 3}
+  m_Name: C1102
+  m_EditorClassIdentifier:
+  heroId: c1102
+  label: "罗安纳"
+  skin: default
+  model:
+    source: characterlab/source/model/roenna.scsp
+    document: {fileID: 4900000, guid: 119c03869a755405a1678c2607eff3b6, type: 3}
+    atlas: {fileID: 4900000, guid: d3e9998731b95249b159b68db7175262, type: 3}
+    pageNames:
+    - roenna.sct
+    pages:
+    - {fileID: 2800000, guid: aa033c8e9c085c239581af08f1eb4d00, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  forms: []
+  graphs:
+  - {fileID: 4900000, guid: 72479d7b1bf85a20ba01f7580762dc9e, type: 3}
+  - {fileID: 4900000, guid: fc99ccfd59485afa8d4edf7977168a62, type: 3}
+  skillAssets:
+  - source: camera/boom_cm_weak_up.scsp
+    document: {fileID: 4900000, guid: b1e56d69a2992884da99eaa33033c213, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: cut/fhd/sk_c1102_3.webp
+    document: {fileID: 4900000, guid: 404e0163b7d457ba951755f676de9047, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages:
+    - {fileID: 2800000, guid: b4ffd6977be45c879f26469752bb3167, type: 3}
+    - {fileID: 2800000, guid: 060b97c7c575595281fd12ed03511e19, type: 3}
+    - {fileID: 2800000, guid: 184b3a2aa5005cfaa803ca2b48089b66, type: 3}
+    - {fileID: 2800000, guid: 5861541ad6dd58e5bc8939aeea42386b, type: 3}
+    - {fileID: 2800000, guid: c53a02cb18d1592391723e30d89f55e5, type: 3}
+    - {fileID: 2800000, guid: 86145a3e438256baa0de58714f64c042, type: 3}
+    - {fileID: 2800000, guid: 2b982201471d54cab52569837f305344, type: 3}
+    - {fileID: 2800000, guid: 68efd0b1ac2755c2ad20c3ac77dac7a1, type: 3}
+    - {fileID: 2800000, guid: 0cd97e92f64056cd8e0f2ae8e9670454, type: 3}
+    - {fileID: 2800000, guid: 4c034f17ed0653b89a6eb83b06464ff9, type: 3}
+    - {fileID: 2800000, guid: 57bd443d11ff5d0c9471836536e1be69, type: 3}
+    - {fileID: 2800000, guid: 615cd736f51c576f80a47e2c3bf09949, type: 3}
+    - {fileID: 2800000, guid: efd7c5ebc7c25d5dbc9854f5dda346e0, type: 3}
+    - {fileID: 2800000, guid: e3d57a4728cc51e193ca65b38c746a0d, type: 3}
+    - {fileID: 2800000, guid: e2e9a1f103445c4aaadcbd412334de75, type: 3}
+    - {fileID: 2800000, guid: 7fed4f2a0c9a5a7295cce51c46fe210d, type: 3}
+    - {fileID: 2800000, guid: eed82e45b3cf57cda787dc37726adfbb, type: 3}
+    - {fileID: 2800000, guid: 7251242655165a12af6d993006d78123, type: 3}
+    - {fileID: 2800000, guid: 16d980324652507697354e5779d4f458, type: 3}
+    - {fileID: 2800000, guid: e79a3c03d35e5bac974ca845d919f87c, type: 3}
+    - {fileID: 2800000, guid: f21fe2f350e250ea816cabfa12f831ff, type: 3}
+    - {fileID: 2800000, guid: 0b52aeba67255afe9b6132d149a79eff, type: 3}
+    - {fileID: 2800000, guid: 71ad69085cee5aa6947b8e1066533e6c, type: 3}
+    - {fileID: 2800000, guid: ef2159b8daf15156a2b058a3ceefbfae, type: 3}
+    - {fileID: 2800000, guid: c01814aeed6f5b9ab3ec7c09fef31c99, type: 3}
+    - {fileID: 2800000, guid: f0e08b060f7c5ca7906baa36418219cb, type: 3}
+    - {fileID: 2800000, guid: 38bf81cfbb225788a9a993870af015c2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 4800000, guid: 37f1da7a014a3ff4188d1c6f059ce340, type: 3}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_01.scsp
+    document: {fileID: 4900000, guid: 68b12416106d5b64db7782a663760eb3, type: 3}
+    atlas: {fileID: 4900000, guid: 3c30954438e454849a4df0cb8b984851, type: 3}
+    pageNames:
+    - hit_new_blunt_01.sct
+    pages:
+    - {fileID: 2800000, guid: a1af46382ea7daf4b8d3dc584261292f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/hit_new_blunt_normal.cfx
+    document: {fileID: 4900000, guid: 1d36e6e5e5fdcb449bdee7d6d7281c8f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/hit_new_blunt_yellow_nm_pati.particle
+    document: {fileID: 4900000, guid: 5105968325c68b24e9da888992674855, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roeenna_skill_03_3_lastparticle.cfx
+    document: {fileID: 4900000, guid: 60877bee29265d9ba39c897abbdb81df, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_b-idle_silhouette.scsp
+    document: {fileID: 4900000, guid: a842eb1385ab5756817f7cf77feef061, type: 3}
+    atlas: {fileID: 4900000, guid: d18cbc77983b5b34bff0f8f1aef40273, type: 3}
+    pageNames:
+    - roenna_b-idle_silhouette.sct
+    pages:
+    - {fileID: 2800000, guid: 42df8add048055a1bfa28a0b35ba5dd2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_b_idle_particle.particle
+    document: {fileID: 4900000, guid: 48738b05f6ea557588dee9428491331e, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_bi_ready_eff.scsp
+    document: {fileID: 4900000, guid: c23eff7813575ab6a079ad20e3013420, type: 3}
+    atlas: {fileID: 4900000, guid: 74c1e66711795006afc80db7bb6d20f1, type: 3}
+    pageNames:
+    - roenna_bi_ready_eff.sct
+    pages:
+    - {fileID: 2800000, guid: 56f33b5f02e254f4a82b036d8d542288, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_bidle_ready_eff.cfx
+    document: {fileID: 4900000, guid: ac61412245ab57689e2cba36b282d01a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_sk1_self.cfx
+    document: {fileID: 4900000, guid: d00edefb08d35333a6dadd7167eac85f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_sk1_target.cfx
+    document: {fileID: 4900000, guid: 50b511601a1a5a999d22bbb9011b34ac, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_sk3_1_1.cfx
+    document: {fileID: 4900000, guid: f44e4b1d72ab5dbc9900c5041a183332, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_sk3_1_2.cfx
+    document: {fileID: 4900000, guid: 68a75f3528e35e62aef568dd8e141541, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_sk3_1_mirror.scsp
+    document: {fileID: 4900000, guid: 61196dae1eef57739eeeaf987e71461d, type: 3}
+    atlas: {fileID: 4900000, guid: 495b3ac239435cacb7b2a7d254731b15, type: 3}
+    pageNames:
+    - roenna_sk3_1_mirror.sct
+    pages:
+    - {fileID: 2800000, guid: fc2a171792c85a1388bc0266865e4fac, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skeff_sk1_self.scsp
+    document: {fileID: 4900000, guid: 93c166b3e9e75e39a1425654327a98a2, type: 3}
+    atlas: {fileID: 4900000, guid: bf6e1fbe11455cefb24cd16ab4aa5f90, type: 3}
+    pageNames:
+    - roenna_skeff_sk1_self.sct
+    pages:
+    - {fileID: 2800000, guid: 6c8c5cb7af7c5e6aab94960d92884df3, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skeff_sk1_target.scsp
+    document: {fileID: 4900000, guid: ba64a984cf295eeb8b1820e698d10e35, type: 3}
+    atlas: {fileID: 4900000, guid: 2234caed4bce5b1f9b38c70fff33043f, type: 3}
+    pageNames:
+    - roenna_skeff_sk1_target.sct
+    pages:
+    - {fileID: 2800000, guid: 2c41ecca104954d3a3f701065b755902, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill1_target_particle.particle
+    document: {fileID: 4900000, guid: 0d19c9b106035bd2bfef8566936ab36a, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_skill1_target_particle2.particle
+    document: {fileID: 4900000, guid: 6b245d4e3e845eab9341a8d793c8f901, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_skill_03_1_back1.scsp
+    document: {fileID: 4900000, guid: 3cead2300fd252c3921be7ed91c0d985, type: 3}
+    atlas: {fileID: 4900000, guid: 59ffab2cee315aa29b608c2cc5a969ea, type: 3}
+    pageNames:
+    - roenna_skill_03_1_back1.sct
+    pages:
+    - {fileID: 2800000, guid: 4a0db8d3b2d156f4ba7d49fdd2714431, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_1_back2.scsp
+    document: {fileID: 4900000, guid: 1f1929acdedb5ff9b345fbe610ab90b1, type: 3}
+    atlas: {fileID: 4900000, guid: 31efa0ef03825792a4db715c2f73a994, type: 3}
+    pageNames:
+    - roenna_skill_03_1_back2.sct
+    pages:
+    - {fileID: 2800000, guid: ca69df347b005fd2bc7b1b26e5876e60, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_1_front.scsp
+    document: {fileID: 4900000, guid: c5cda35037505903898c5daaf864332b, type: 3}
+    atlas: {fileID: 4900000, guid: 8fb49fd4dd7151bb9bfbc9556054efd9, type: 3}
+    pageNames:
+    - roenna_skill_03_1_front.sct
+    pages:
+    - {fileID: 2800000, guid: 3b30dc5b927e55dea3b8ea0f7e0eb5bd, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_2.scsp
+    document: {fileID: 4900000, guid: 4fa5aabdda11522f8faac8e3b585c214, type: 3}
+    atlas: {fileID: 4900000, guid: 9a69134b80aa53a38ebe548b04f6c844, type: 3}
+    pageNames:
+    - roenna_skill_03_2.sct
+    pages:
+    - {fileID: 2800000, guid: d6d511672f2f5aff96a2c5edd828bc50, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_2_2.scsp
+    document: {fileID: 4900000, guid: ef6eb1d10d3e5535a149036b7b634d91, type: 3}
+    atlas: {fileID: 4900000, guid: d5319b1c5135541f81cb981033e36be1, type: 3}
+    pageNames:
+    - roenna_skill_03_2_2.sct
+    pages:
+    - {fileID: 2800000, guid: f4194bfc853350ac90e6ed6047e6552f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_2_2_space_bg.scsp
+    document: {fileID: 4900000, guid: 9f597f637f0858c3996491db0f9f4517, type: 3}
+    atlas: {fileID: 4900000, guid: dba17aee1c5c563eaa10477ffe05345a, type: 3}
+    pageNames:
+    - roenna_skill_03_2_2_space_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 94879cb50c5356be942b7706a1669e7d, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_2_space_bg.scsp
+    document: {fileID: 4900000, guid: fccb801dff9a54c79449999783416070, type: 3}
+    atlas: {fileID: 4900000, guid: aefdfce1186a5af999003994cc3bce59, type: 3}
+    pageNames:
+    - roenna_skill_03_2_space_bg.sct
+    pages:
+    - {fileID: 2800000, guid: a9c63dbf416b5d9bb26d15a29108dfc8, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3.cfx
+    document: {fileID: 4900000, guid: ad219aac93c3519c825839d6a50056f5, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_skill_03_3_back.scsp
+    document: {fileID: 4900000, guid: 95529075972d56d3900dffdb302b1015, type: 3}
+    atlas: {fileID: 4900000, guid: d6187690fcd35f379ad4f5ca3c937a28, type: 3}
+    pageNames:
+    - roenna_skill_03_3_back.sct
+    pages:
+    - {fileID: 2800000, guid: 42350e27d2f450189e84affdfd51710a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3_front.scsp
+    document: {fileID: 4900000, guid: 5335acd4b6c55f7cbc56b005f41abcd3, type: 3}
+    atlas: {fileID: 4900000, guid: 8f557a0630ee5a289836713f97d61ecf, type: 3}
+    pageNames:
+    - roenna_skill_03_3_front.sct
+    pages:
+    - {fileID: 2800000, guid: 279ed3e52f0c5cb08b931328af2e5ba1, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3_front_pass.scsp
+    document: {fileID: 4900000, guid: 2e7a241a7fd053d69f12dd862117a52a, type: 3}
+    atlas: {fileID: 4900000, guid: 764d8477db515f6a8cdcf37b372a0f42, type: 3}
+    pageNames:
+    - roenna_skill_03_3_front_pass.sct
+    pages:
+    - {fileID: 2800000, guid: 821fa21d0eaf5e709a09af4675135dc2, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3_shadow.scsp
+    document: {fileID: 4900000, guid: 93636931cfbc526fb242defdaf3d059a, type: 3}
+    atlas: {fileID: 4900000, guid: 1bc7e7e853a5555b9226cd69f236e40a, type: 3}
+    pageNames:
+    - roenna_skill_03_3_shadow.sct
+    pages:
+    - {fileID: 2800000, guid: 93af440608905570bd41295b9a9e0d52, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3_space_bg.scsp
+    document: {fileID: 4900000, guid: b99920f1398152a89f8e9b5066c44674, type: 3}
+    atlas: {fileID: 4900000, guid: 3c51217e1aad5b36bae7ee47b1476ad6, type: 3}
+    pageNames:
+    - roenna_skill_03_3_space_bg.sct
+    pages:
+    - {fileID: 2800000, guid: 3ba0e6edb4025c298a989cfd695aba0f, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3_space_bg2.scsp
+    document: {fileID: 4900000, guid: 27ff9963b2cf55b9a01603176e4f74bc, type: 3}
+    atlas: {fileID: 4900000, guid: 0903306d2cae58dfb4efeb770b6c3e9b, type: 3}
+    pageNames:
+    - roenna_skill_03_3_space_bg2.sct
+    pages:
+    - {fileID: 2800000, guid: 54a174f39b50596e871b153faf4a03a9, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_3_space_bg3.scsp
+    document: {fileID: 4900000, guid: 44597a2f98a0543b9c6240912c1bd26b, type: 3}
+    atlas: {fileID: 4900000, guid: 916b3428cb7c57faa04d48e48d86a9a8, type: 3}
+    pageNames:
+    - roenna_skill_03_3_space_bg3.sct
+    pages:
+    - {fileID: 2800000, guid: f5a2280360d55d4d8b98f0ed933c89d4, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_4_1temple.scsp
+    document: {fileID: 4900000, guid: 5b5233c3c03e53569e46d371840a2367, type: 3}
+    atlas: {fileID: 4900000, guid: 0c6f3ab582fc5c0f87e1ccea0c6f2559, type: 3}
+    pageNames:
+    - roenna_skill_03_4_1temple.sct
+    pages:
+    - {fileID: 2800000, guid: 4e788f6cea5e5622a19661d7aa922b4a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_4_2exp.scsp
+    document: {fileID: 4900000, guid: 694c5039cb845c22ad28d5afe37f8988, type: 3}
+    atlas: {fileID: 4900000, guid: b3a72a1ae34c5fd3a69fd76d34d1eb8f, type: 3}
+    pageNames:
+    - roenna_skill_03_4_2exp.sct
+    pages:
+    - {fileID: 2800000, guid: d167b682ef375807b60ad1dd38deb726, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_03_4_beam.scsp
+    document: {fileID: 4900000, guid: a486a439d9295f88be620c21a7a7d2b9, type: 3}
+    atlas: {fileID: 4900000, guid: a0e6f7533b445571bd6a21a2ffdf22de, type: 3}
+    pageNames:
+    - roenna_skill_03_4_beam.sct
+    pages:
+    - {fileID: 2800000, guid: ea4a0f0912885101b5d483fa7c332f0a, type: 3}
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  - source: effect/roenna_skill_3_2_2_pati1.particle
+    document: {fileID: 4900000, guid: 1fea54cb88435d5992bd76f01628061b, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/roenna_skill_3_last.particle
+    document: {fileID: 4900000, guid: 3527cebca4375d6786a8c120d6cce962, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: model/roenna.timeline
+    document: {fileID: 4900000, guid: e99b23b706fc5015ac89fb1fa22e092c, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/pati_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 565a8f47f3b23cb49872e4fb0adf7910, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/ticle_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 54870812414cad642b7cdefd130ac125, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/tri_pati_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 86cded8a3882310469ed76bde61180ea, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/water_p_01.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 208cd6904e1dbca47b1a6c98dde554b9, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: spani/roenna_skill_03_3_node.scsp
+    document: {fileID: 4900000, guid: dfedf245a4ad565c98065a89caeab423, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 1
+    scale: 0.01
+  sprites:
+  - {fileID: 21300000, guid: 40ccb62abbce575ea45e7bf08735c63b, type: 3}
+  - {fileID: 21300000, guid: 9ab204eb36695bd984610978a250fe7f, type: 3}
+  - {fileID: 21300000, guid: 8f7bfab8a4825150b6be4d3a3750b6ec, type: 3}
+  - {fileID: 21300000, guid: a39253feb9d85a4caafbed9add50a0e8, type: 3}
+  - {fileID: 21300000, guid: 2e92c7be97a2539ab172f6d93a7b3e40, type: 3}

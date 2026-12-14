@@ -15,6 +15,8 @@ MonoBehaviour:
   heroes:
   - id: c1089
     sprite: {fileID: 21300000, guid: 30f13e69a8fb5eb68505fd288bd8fff1, type: 3}
+  - id: c1090
+    sprite: {fileID: 21300000, guid: bb4509ce3df45b1cb982999dedb72912, type: 3}
   - id: c1091
     sprite: {fileID: 21300000, guid: c560854949e053bfaf09f10ee51feb54, type: 3}
   - id: c1092
@@ -29,3 +31,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 42f51c86144656528d189b6572ed39bd, type: 3}
   - id: c1100
     sprite: {fileID: 21300000, guid: 0a429ebd83dd5819a79f4d7c23c89462, type: 3}
+  - id: c1102
+    sprite: {fileID: 21300000, guid: 2e92c7be97a2539ab172f6d93a7b3e40, type: 3}
+  - id: c1105
+    sprite: {fileID: 21300000, guid: 962a31a7e0655e88a16ef5af6929df9a, type: 3}

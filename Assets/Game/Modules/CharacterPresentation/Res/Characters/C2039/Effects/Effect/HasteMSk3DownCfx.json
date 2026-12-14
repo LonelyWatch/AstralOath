@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "haste_m_sk3_down_b",
+      "z": "5",
+      "format": "spine"
+    },
+    {
+      "source": "haste_m_sk3_down_c",
+      "ani": "skill3_3",
+      "z": "6",
+      "format": "spine"
+    },
+    {
+      "source": "haste_m_sk3_down_f",
+      "z": "7",
+      "format": "spine"
+    }
+  ]
+}

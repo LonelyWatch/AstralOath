@@ -1,0 +1,22 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "angelica_m_sk1eff_f",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "angelica_m_sk1eff_b",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "angelica_skill_01_pati1",
+      "x": "50",
+      "y": "350",
+      "z": "10",
+      "format": "particle"
+    }
+  ]
+}

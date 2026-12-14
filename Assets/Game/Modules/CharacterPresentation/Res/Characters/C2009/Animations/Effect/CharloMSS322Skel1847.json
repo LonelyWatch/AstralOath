@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/charlotte_m_skeff_sk3_2_2.scsp/json",
+  "atlasAddress": "characterlab/source/effect/charlotte_m_skeff_sk3_2_2.atlas",
+  "pages": [
+    {
+      "name": "charlotte_m_skeff_sk3_2_2.sct",
+      "address": "characterlab/source/effect/charlotte_m_skeff_sk3_2_2.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

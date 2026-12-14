@@ -149,7 +149,8 @@ def compile_seed(source, hero_ids=None):
     strings = {r["key"]: r["zhCn"] for r in csv_rows("battle_messages")}
     awakened = {}
     for skill in csv_rows("battle_skills"):
-        if skill["heroId"] not in heroes:
+        # Hidden follow-ups may reuse the awakened text of a public skill.
+        if skill["heroId"] not in heroes or skill["hidden"] == "true":
             continue
         key = skill["descriptionKey"]
         if original[key]["sourceId"].endswith("u"):

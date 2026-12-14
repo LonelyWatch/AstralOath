@@ -1,0 +1,55 @@
+
+ray_skill2_obake.sct
+size: 217,426
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+h_obake1
+  rotate: false
+  xy: 2, 2
+  size: 132, 133
+  orig: 132, 133
+  offset: 0, 0
+  index: -1
+h_obake2
+  rotate: false
+  xy: 2, 137
+  size: 132, 133
+  orig: 132, 133
+  offset: 0, 0
+  index: -1
+skill2_obake1
+  rotate: true
+  xy: 2, 353
+  size: 71, 97
+  orig: 71, 97
+  offset: 0, 0
+  index: -1
+skill2_obake2_1
+  rotate: false
+  xy: 2, 272
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1
+skill2_obake2_2
+  rotate: true
+  xy: 136, 2
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1
+skill2_obake2_3
+  rotate: true
+  xy: 136, 136
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1
+skill2_obake2_4
+  rotate: true
+  xy: 136, 270
+  size: 132, 79
+  orig: 132, 79
+  offset: 0, 0
+  index: -1

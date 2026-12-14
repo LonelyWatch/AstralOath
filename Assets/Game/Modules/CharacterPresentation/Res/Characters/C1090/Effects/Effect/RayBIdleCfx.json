@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ray_b_ready_f",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "ray_b_ready_b",
+      "z": "-50",
+      "format": "spine"
+    },
+    {
+      "source": "ray_b_ready_obake",
+      "z": "30",
+      "format": "spine"
+    }
+  ]
+}

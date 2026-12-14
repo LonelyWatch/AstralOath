@@ -77,13 +77,13 @@ namespace AstralOath.Client.BattleScene
                 if ((effect.operation is "grant_extra_turn" or "debuff_extra_turn") &&
                     !(ShowKarinBase(skill, awakenings) && effect.condition == "attack_critical_after_skill_awakening"))
                     grantsExtraTurn = true;
-                if (effect.operation == "dual_attack" && !shownDual)
+                if (!shownDual && (effect.operation is "dual_attack" or "force_dual_exclusive"))
                 {
                     shownDual = true;
                     yield return (Label("battle.inspect.dual_attack.name"), Label("battle.inspect.dual_attack.description"), null);
                 }
                 if ((effect.operation == "apply_status" || effect.operation == "attacked_status_proc" ||
-                    effect.operation == "defense_every_hits") &&
+                    effect.operation == "defense_every_hits" || effect.operation == "revive_all_on_kill") &&
                     Enum.TryParse(effect.status, out BattleStatusKind kind) &&
                     BattleStatusArt.IsDisplayed(kind) && shown.Add(kind))
                 {

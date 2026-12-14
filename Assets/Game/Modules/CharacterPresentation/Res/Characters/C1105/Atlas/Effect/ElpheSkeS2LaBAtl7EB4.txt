@@ -1,0 +1,195 @@
+
+elphelt_skeff_sk2_last_b.sct
+size: 506,615
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+light_pillar_1
+  rotate: false
+  xy: 2, 361
+  size: 113, 206
+  orig: 113, 206
+  offset: 0, 0
+  index: -1
+sk3_cake_half
+  rotate: false
+  xy: 2, 2
+  size: 396, 357
+  orig: 396, 357
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_1
+  rotate: false
+  xy: 477, 315
+  size: 27, 68
+  orig: 27, 68
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_2
+  rotate: true
+  xy: 428, 568
+  size: 41, 47
+  orig: 41, 47
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_3
+  rotate: true
+  xy: 56, 569
+  size: 36, 50
+  orig: 36, 50
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_4
+  rotate: false
+  xy: 400, 86
+  size: 68, 140
+  orig: 68, 140
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_5
+  rotate: false
+  xy: 470, 155
+  size: 10, 24
+  orig: 10, 24
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_6
+  rotate: false
+  xy: 470, 128
+  size: 24, 25
+  orig: 24, 25
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_7
+  rotate: false
+  xy: 493, 385
+  size: 11, 25
+  orig: 11, 25
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_8
+  rotate: false
+  xy: 470, 86
+  size: 26, 40
+  orig: 26, 40
+  offset: 0, 0
+  index: -1
+sk3_cake_shugardoll_9
+  rotate: true
+  xy: 400, 315
+  size: 45, 75
+  orig: 45, 75
+  offset: 0, 0
+  index: -1
+sk3_heart_l_1
+  rotate: false
+  xy: 117, 361
+  size: 125, 181
+  orig: 125, 181
+  offset: 0, 0
+  index: -1
+sk3_heart_l_2
+  rotate: false
+  xy: 369, 439
+  size: 56, 70
+  orig: 56, 70
+  offset: 0, 0
+  index: -1
+sk3_heart_l_3
+  rotate: false
+  xy: 209, 544
+  size: 73, 67
+  orig: 73, 67
+  offset: 0, 0
+  index: -1
+sk3_heart_l_4
+  rotate: false
+  xy: 369, 511
+  size: 68, 54
+  orig: 68, 54
+  offset: 0, 0
+  index: -1
+sk3_heart_l_5
+  rotate: false
+  xy: 284, 544
+  size: 65, 65
+  orig: 65, 65
+  offset: 0, 0
+  index: -1
+sk3_heart_l_6
+  rotate: false
+  xy: 369, 362
+  size: 71, 75
+  orig: 71, 75
+  offset: 0, 0
+  index: -1
+sk3_heart_l_7
+  rotate: true
+  xy: 427, 439
+  size: 68, 54
+  orig: 68, 54
+  offset: 0, 0
+  index: -1
+sk3_heart_l_8
+  rotate: true
+  xy: 442, 362
+  size: 21, 28
+  orig: 21, 28
+  offset: 0, 0
+  index: -1
+sk3_heart_l_9
+  rotate: false
+  xy: 439, 509
+  size: 45, 57
+  orig: 45, 57
+  offset: 0, 0
+  index: -1
+sk3_heart_r_1
+  rotate: false
+  xy: 244, 361
+  size: 123, 181
+  orig: 123, 181
+  offset: 0, 0
+  index: -1
+sk3_heart_r_2
+  rotate: true
+  xy: 400, 228
+  size: 85, 82
+  orig: 85, 82
+  offset: 0, 0
+  index: -1
+sk3_heart_r_3
+  rotate: true
+  xy: 117, 544
+  size: 69, 90
+  orig: 69, 90
+  offset: 0, 0
+  index: -1
+sk3_heart_r_4
+  rotate: true
+  xy: 2, 569
+  size: 38, 52
+  orig: 38, 52
+  offset: 0, 0
+  index: -1
+sk3_heart_r_5
+  rotate: false
+  xy: 442, 385
+  size: 49, 50
+  orig: 49, 50
+  offset: 0, 0
+  index: -1
+sk3_heart_r_6
+  rotate: true
+  xy: 351, 567
+  size: 46, 75
+  orig: 46, 75
+  offset: 0, 0
+  index: -1
+sk3_heart_r_7
+  rotate: false
+  xy: 400, 2
+  size: 104, 82
+  orig: 104, 82
+  offset: 0, 0
+  index: -1

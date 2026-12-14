@@ -1,0 +1,349 @@
+
+ray_skill1_target2.sct
+size: 1724,256
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud/w_cloud_crack_05
+  rotate: true
+  xy: 2, 211
+  size: 43, 48
+  orig: 43, 48
+  offset: 0, 0
+  index: -1
+dust/dustu_1_1
+  rotate: false
+  xy: 391, 2
+  size: 140, 179
+  orig: 140, 179
+  offset: 0, 0
+  index: -1
+dust/dustu_1_2
+  rotate: false
+  xy: 533, 2
+  size: 140, 179
+  orig: 140, 179
+  offset: 0, 0
+  index: -1
+dust/dustu_2_1
+  rotate: true
+  xy: 1438, 2
+  size: 86, 85
+  orig: 86, 85
+  offset: 0, 0
+  index: -1
+dust/dustu_2_1_1
+  rotate: true
+  xy: 1438, 90
+  size: 86, 85
+  orig: 86, 85
+  offset: 0, 0
+  index: -1
+energy/energy_szm_2_1
+  rotate: false
+  xy: 1007, 2
+  size: 57, 130
+  orig: 57, 130
+  offset: 0, 0
+  index: -1
+energy/energy_szm_2_3
+  rotate: false
+  xy: 2, 2
+  size: 68, 207
+  orig: 68, 207
+  offset: 0, 0
+  index: -1
+energy/energy_szm_2_4
+  rotate: true
+  xy: 566, 183
+  size: 67, 141
+  orig: 67, 141
+  offset: 0, 0
+  index: -1
+energy/energy_szm_2_5
+  rotate: false
+  xy: 1131, 131
+  size: 66, 119
+  orig: 66, 119
+  offset: 0, 0
+  index: -1
+fire/kr_ptc_2
+  rotate: true
+  xy: 1525, 139
+  size: 27, 44
+  orig: 27, 44
+  offset: 0, 0
+  index: -1
+fire/kr_ptc_3
+  rotate: true
+  xy: 1199, 228
+  size: 24, 39
+  orig: 24, 39
+  offset: 0, 0
+  index: -1
+flash&shock/flash
+  rotate: false
+  xy: 836, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash&shock/heal_1
+  rotate: false
+  xy: 675, 2
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+flash&shock/impact_shock
+  rotate: true
+  xy: 254, 2
+  size: 185, 135
+  orig: 185, 135
+  offset: 0, 0
+  index: -1
+flash&shock/shot_impact
+  rotate: false
+  xy: 72, 2
+  size: 180, 185
+  orig: 180, 185
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target10_1
+  rotate: true
+  xy: 1525, 2
+  size: 46, 53
+  orig: 46, 53
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target10_2
+  rotate: true
+  xy: 1525, 50
+  size: 46, 53
+  orig: 46, 53
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target11_1
+  rotate: true
+  xy: 1573, 114
+  size: 54, 66
+  orig: 54, 66
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target11_2
+  rotate: false
+  xy: 1661, 83
+  size: 54, 66
+  orig: 54, 66
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target11_3
+  rotate: false
+  xy: 1580, 170
+  size: 54, 66
+  orig: 54, 66
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target12
+  rotate: true
+  xy: 1066, 2
+  size: 127, 99
+  orig: 127, 99
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target13_1
+  rotate: false
+  xy: 709, 176
+  size: 66, 73
+  orig: 66, 73
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target13_2
+  rotate: false
+  xy: 777, 176
+  size: 66, 73
+  orig: 66, 73
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target13_3
+  rotate: false
+  xy: 1512, 178
+  size: 66, 73
+  orig: 66, 73
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target14_1
+  rotate: false
+  xy: 52, 211
+  size: 46, 39
+  orig: 46, 39
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target14_2
+  rotate: false
+  xy: 1525, 98
+  size: 46, 39
+  orig: 46, 39
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target15_1
+  rotate: false
+  xy: 348, 189
+  size: 51, 62
+  orig: 51, 62
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target15_2
+  rotate: true
+  xy: 1302, 203
+  size: 51, 62
+  orig: 51, 62
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target16_1
+  rotate: true
+  xy: 401, 183
+  size: 70, 53
+  orig: 70, 53
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target16_2
+  rotate: true
+  xy: 456, 183
+  size: 70, 53
+  orig: 70, 53
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target16_3
+  rotate: true
+  xy: 511, 183
+  size: 70, 53
+  orig: 70, 53
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target17_1
+  rotate: true
+  xy: 1580, 2
+  size: 61, 79
+  orig: 61, 79
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target17_2
+  rotate: false
+  xy: 1661, 2
+  size: 61, 79
+  orig: 61, 79
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target1_1
+  rotate: true
+  xy: 1641, 151
+  size: 66, 73
+  orig: 66, 73
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target3
+  rotate: false
+  xy: 1366, 203
+  size: 53, 51
+  orig: 53, 51
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target4
+  rotate: false
+  xy: 1580, 65
+  size: 79, 47
+  orig: 79, 47
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target6_1
+  rotate: false
+  xy: 1302, 112
+  size: 66, 89
+  orig: 66, 89
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target6_2
+  rotate: false
+  xy: 1370, 2
+  size: 66, 89
+  orig: 66, 89
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target6_3
+  rotate: false
+  xy: 1370, 93
+  size: 66, 89
+  orig: 66, 89
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target6_4
+  rotate: true
+  xy: 1421, 184
+  size: 66, 89
+  orig: 66, 89
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target7
+  rotate: false
+  xy: 929, 173
+  size: 79, 79
+  orig: 79, 79
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target8
+  rotate: false
+  xy: 267, 189
+  size: 79, 63
+  orig: 79, 63
+  offset: 0, 0
+  index: -1
+ray_test/skill1_target9
+  rotate: true
+  xy: 845, 173
+  size: 79, 82
+  orig: 79, 82
+  offset: 0, 0
+  index: -1
+smoke/eff_smoke
+  rotate: false
+  xy: 1269, 2
+  size: 99, 108
+  orig: 99, 108
+  offset: 0, 0
+  index: -1
+smoke/fire_bl_2_1
+  rotate: false
+  xy: 100, 189
+  size: 82, 64
+  orig: 82, 64
+  offset: 0, 0
+  index: -1
+smoke/fire_bl_2_2
+  rotate: false
+  xy: 184, 189
+  size: 81, 63
+  orig: 81, 63
+  offset: 0, 0
+  index: -1
+smoke/flame_s_1
+  rotate: false
+  xy: 1199, 118
+  size: 101, 108
+  orig: 101, 108
+  offset: 0, 0
+  index: -1
+smoke/flame_s_2
+  rotate: false
+  xy: 1167, 2
+  size: 100, 114
+  orig: 100, 114
+  offset: 0, 0
+  index: -1
+smoke/smoke_1
+  rotate: true
+  xy: 1010, 134
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1

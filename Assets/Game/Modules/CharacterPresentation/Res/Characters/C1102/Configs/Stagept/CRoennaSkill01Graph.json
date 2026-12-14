@@ -1,0 +1,386 @@
+{
+  "id": "c_roenna_skill_01",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 15
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "scale": "1",
+        "curve": "0.1762452,0.06597219,0,0.9756944",
+        "time": 400,
+        "guid": 1,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "roenna_sk1_target.cfx",
+        "scale": 1.0,
+        "location": 12,
+        "locationParam": "target",
+        "guid": 2,
+        "etty": "EFFECT"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.2198391,0.06944441,0,1.076389",
+        "time": 1400,
+        "guid": 3,
+        "etty": "ZOOM"
+      },
+      {
+        "location": 12,
+        "x": -250.0,
+        "curve": "0.2198391,0.06944441,0,1.076389",
+        "time": 1400,
+        "guid": 4,
+        "etty": "CAM"
+      },
+      {
+        "curve": "0.1762452,0.06597219,0,0.9756944",
+        "time": 400,
+        "guid": 5,
+        "etty": "CAM"
+      },
+      {
+        "targetId": "dk",
+        "guid": 6,
+        "etty": "STOP"
+      },
+      {
+        "duration": -1,
+        "powerX": 10,
+        "powerY": 10,
+        "timeScale": 1.0,
+        "type": 1,
+        "source": "boom_cm_weak_up",
+        "guid": 7,
+        "etty": "SHAKE"
+      },
+      {
+        "color": "0,0,0,255",
+        "accel": 1.0,
+        "opacity": 0.8,
+        "duration": -1,
+        "localZ": -1,
+        "globalZ": -1,
+        "fadeIn": 200,
+        "fadeOut": 400,
+        "id": "dk",
+        "guid": 8,
+        "etty": "DARK"
+      },
+      {
+        "effect": "hit_new_blunt_normal.cfx",
+        "rand_x": 70,
+        "rand_y": 10,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 9,
+        "etty": "HIT"
+      },
+      {
+        "duration": 250,
+        "program": "sprite_blur",
+        "direction_y": 1.0,
+        "u_sample": 3.0,
+        "u_range": 20.0,
+        "guid": 10,
+        "etty": "PPEFFECT"
+      },
+      {
+        "name": "u_range",
+        "duration": 250,
+        "power": 25.0,
+        "start_rad": 0.5,
+        "finish_rad": 1.0,
+        "guid": 11,
+        "etty": "SINE_VALUE"
+      },
+      {
+        "ani": "skill1",
+        "guid": 12,
+        "etty": "ANI"
+      },
+      {
+        "location": 11,
+        "x": 100.0,
+        "y": -20.0,
+        "curve": "0.2252011,0.1481481,0,0.974537",
+        "time": 1300,
+        "guid": 13,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.7",
+        "curve": "0.2252011,0.1481481,0,0.974537",
+        "time": 1300,
+        "guid": 14,
+        "etty": "ZOOM"
+      },
+      {
+        "state": "start",
+        "guid": 15,
+        "etty": "ENTRY"
+      },
+      {
+        "guid": 16,
+        "etty": "IDLE"
+      }
+    ],
+    "connections": [
+      {
+        "from": 4,
+        "to": 3,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 2,
+        "delay": 200,
+        "when": 1,
+        "Desc": "200",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 1,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "delay": 650,
+        "when": 1,
+        "Desc": "650",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "delay": 633,
+        "when": 1,
+        "Desc": "633",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "when": 2,
+        "Desc": "",
+        "Style": 2,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 12,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 12,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "Desc": "",
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "camera/boom_cm_weak_up.scsp",
+      "address": "characterlab/source/camera/boom_cm_weak_up.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.atlas",
+      "address": "characterlab/source/effect/hit_new_blunt_01.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.scsp",
+      "address": "characterlab/source/effect/hit_new_blunt_01.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/hit_new_blunt_01.sct",
+      "address": "characterlab/source/effect/hit_new_blunt_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/hit_new_blunt_normal.cfx",
+      "address": "characterlab/source/effect/hit_new_blunt_normal.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/hit_new_blunt_yellow_nm_pati.particle",
+      "address": "characterlab/source/effect/hit_new_blunt_yellow_nm_pati.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/roenna_b-idle_silhouette.atlas",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_b-idle_silhouette.scsp",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_b-idle_silhouette.sct",
+      "address": "characterlab/source/effect/roenna_b-idle_silhouette.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_b_idle_particle.particle",
+      "address": "characterlab/source/effect/roenna_b_idle_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/roenna_bi_ready_eff.atlas",
+      "address": "characterlab/source/effect/roenna_bi_ready_eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_bi_ready_eff.scsp",
+      "address": "characterlab/source/effect/roenna_bi_ready_eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_bi_ready_eff.sct",
+      "address": "characterlab/source/effect/roenna_bi_ready_eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_bidle_ready_eff.cfx",
+      "address": "characterlab/source/effect/roenna_bidle_ready_eff.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_sk1_self.cfx",
+      "address": "characterlab/source/effect/roenna_sk1_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_sk1_target.cfx",
+      "address": "characterlab/source/effect/roenna_sk1_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_self.atlas",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_self.scsp",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_self.sct",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_self.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_target.atlas",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_target.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_target.scsp",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_target.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/roenna_skeff_sk1_target.sct",
+      "address": "characterlab/source/effect/roenna_skeff_sk1_target.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/roenna_skill1_target_particle.particle",
+      "address": "characterlab/source/effect/roenna_skill1_target_particle.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/roenna_skill1_target_particle2.particle",
+      "address": "characterlab/source/effect/roenna_skill1_target_particle2.particle",
+      "type": "particle"
+    },
+    {
+      "source": "model/roenna.timeline",
+      "address": "characterlab/source/model/roenna.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    }
+  ],
+  "diagnostics": []
+}

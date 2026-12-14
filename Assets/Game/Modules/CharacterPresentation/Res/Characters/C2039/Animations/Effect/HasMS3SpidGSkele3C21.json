@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/haste_m_sk3_spider_g.scsp/json",
+  "atlasAddress": "characterlab/source/effect/haste_m_sk3_spider_g.atlas",
+  "pages": [
+    {
+      "name": "haste_m_sk3_spider_g.sct",
+      "address": "characterlab/source/effect/haste_m_sk3_spider_g.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

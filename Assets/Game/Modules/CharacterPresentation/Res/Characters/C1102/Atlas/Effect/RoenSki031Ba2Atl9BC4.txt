@@ -1,0 +1,13 @@
+
+roenna_skill_03_1_back2.sct
+size: 1060,961
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+skill3_spacebg
+  rotate: false
+  xy: 2, 2
+  size: 1056, 957
+  orig: 1056, 957
+  offset: 0, 0
+  index: -1

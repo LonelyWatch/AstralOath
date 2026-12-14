@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ray_b_ready_obake.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ray_b_ready_obake.atlas",
+  "pages": [
+    {
+      "name": "ray_b_ready_obake.sct",
+      "address": "characterlab/source/effect/ray_b_ready_obake.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

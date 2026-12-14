@@ -1,0 +1,41 @@
+
+axe_wind_c_b_idle_back.sct
+size: 229,169
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cloud_07
+  rotate: false
+  xy: 63, 114
+  size: 43, 23
+  orig: 43, 23
+  offset: 0, 0
+  index: -1
+cloud_14
+  rotate: false
+  xy: 122, 113
+  size: 83, 54
+  orig: 83, 54
+  offset: 0, 0
+  index: -1
+cloud_crack_02
+  rotate: false
+  xy: 2, 114
+  size: 59, 52
+  orig: 59, 52
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: true
+  xy: 122, 2
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 2, 2
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

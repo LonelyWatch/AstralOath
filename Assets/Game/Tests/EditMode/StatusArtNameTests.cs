@@ -38,6 +38,8 @@ namespace AstralOath.Client.Tests
         [TestCase("EffectResistanceUp", "stic_res_inc", true)]
         [TestCase("Laceration", "stic_laceration", false)]
         [TestCase("MindsEye", "stic_wildeye", true)]
+        [TestCase("Lifesteal", "stic_suck", true)]
+        [TestCase("BloodAura", "stic_bloodaura_keep", true)]
         public void PersistedStatusGlyphsResolveTimedEffects(string name, string source, bool isBuff)
         {
             Assert.That(Enum.TryParse<BattleStatusKind>(name, out var kind), Is.True, name);

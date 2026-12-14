@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "tywin_m_sk3_flare",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "yupi_pat",
+      "x": "-200",
+      "scale": "1.2",
+      "delay": "3800",
+      "format": "particle",
+      "globalZ": 1.0
+    }
+  ]
+}

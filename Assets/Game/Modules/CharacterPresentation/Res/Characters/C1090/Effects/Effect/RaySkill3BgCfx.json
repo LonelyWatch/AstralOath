@@ -1,0 +1,10 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ray_skill3_bg",
+      "rotate": "-30",
+      "format": "particle"
+    }
+  ]
+}

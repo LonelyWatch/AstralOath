@@ -11694,6 +11694,638 @@
       "textId": "stic_wildeye_skeffnm",
       "text": "心眼（无法解除）",
       "displaySha256": "9613c20009a1929e9c179ecf095af8275687296f724142ca9d53206d6b5d09e1"
+    },
+    "battle.skill.c1090.s1.description": {
+      "sourceId": "sk_c1090_1",
+      "textId": "sk_c1090_1_de",
+      "text": "丢掷所持物品攻击敌人，并解除1名我军人员的1个弱化效果。",
+      "displaySha256": "3258eeedd00f2e60874f21b62f18c4d04b308e06f5dfa44bfe69412f9fcb3c7c"
+    },
+    "battle.skill.c1090.s1.name": {
+      "sourceId": "sk_c1090_1",
+      "textId": "sk_c1090_1_sknm",
+      "text": "下猛药",
+      "sourceIcon": "sk_c1090_1",
+      "displaySha256": "c565886b4ceb41767a5e7b339a7ad8e9403e020bf058068b9d99bd47545c45b4"
+    },
+    "battle.skill.c1090.s2.description": {
+      "sourceId": "sk_c1090_2u",
+      "textId": "sk_c1090_2u_de",
+      "text": "洒下光芒，使全体我军人员恢复生命值，在2回合内获得<#FFFFFF>防护罩</>。根据目标最大生命值等比提升恢复量和<#FFFFFF>防护罩</>强度。",
+      "displaySha256": "db4430cf392bf4b66c2181ee23b4fce616208736f0d217804c1cd0803d9853d1"
+    },
+    "battle.skill.c1090.s2.name": {
+      "sourceId": "sk_c1090_2u",
+      "textId": "sk_c1090_2u_sknm",
+      "text": "重生之光",
+      "sourceIcon": "sk_c1090_2",
+      "displaySha256": "297dec3b70a050baff48551fe8052ed42786c5faaca821e48506b690e6f1f17b"
+    },
+    "battle.skill.c1090.s2.unawakened.description": {
+      "sourceId": "sk_c1090_2",
+      "textId": "sk_c1090_2_de",
+      "text": "洒下光芒，根据目标最大生命值使全体我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>。",
+      "displaySha256": "6aab95472acb7ebf198facd4f508ab62a458aba676ffa310e49eb29e42dd3390"
+    },
+    "battle.skill.c1090.s3.burn.description": {
+      "sourceId": "sk_c1090_3s",
+      "textId": "sk_c1090_3s_de",
+      "text": "恢复量提升。",
+      "displaySha256": "b867c69a84689cf0634953bf64205d1bff4f525ea6d6a0d0947f186441664c98"
+    },
+    "battle.skill.c1090.s3.description": {
+      "sourceId": "sk_c1090_3",
+      "textId": "sk_c1090_3_de",
+      "text": "注入活力，解除全体我军人员的所有弱化效果，使其在2回合内获得<#FFFFFF>免疫</>效果后，根据目标最大生命值等比恢复生命值。",
+      "displaySha256": "1bd55416a4719f741d6763bf09ed76cd19150d2c510ca1368c45efeaea13b63b"
+    },
+    "battle.skill.c1090.s3.name": {
+      "sourceId": "sk_c1090_3",
+      "textId": "sk_c1090_3_sknm",
+      "text": "活力",
+      "sourceIcon": "sk_c1090_3",
+      "displaySha256": "59dde6608d1a47174c65a6f3f0b8ef23f3a8a56a692f42ec9259b17e79ada898"
+    },
+    "battle.skill.c1102.s1.burn.description": {
+      "sourceId": "sk_c1102_1s",
+      "textId": "sk_c1102_1s_de",
+      "text": "进行攻击后，使全体我军人员在2回合内获得防护罩。",
+      "displaySha256": "f166c631d15523c3e0dfee12d658175de190315eea5ff9f43b98486ec29e2c0c"
+    },
+    "battle.skill.c1102.s1.description": {
+      "sourceId": "sk_c1102_1",
+      "textId": "sk_c1102_1_de",
+      "text": "用高洁力量攻击敌人，根据自身最大生命值使生命值比例最低的我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>。",
+      "displaySha256": "54268157a51584cd13d6a7d091f06ad500b4621f27720f9a515eaf2f9cb3cc0a"
+    },
+    "battle.skill.c1102.s1.name": {
+      "sourceId": "sk_c1102_1",
+      "textId": "sk_c1102_1_sknm",
+      "text": "净化灵魂",
+      "sourceIcon": "sk_c1102_1",
+      "displaySha256": "262cb4d5202eb5e649698bc7e16615d2678b21f0a4dc986143cccda60e721e03"
+    },
+    "battle.skill.c1102.s2.description": {
+      "sourceId": "sk_c1102_2",
+      "textId": "sk_c1102_2_de",
+      "text": "若我军之中有人受到敌人的额外攻击、反击、<#FFFFFF>夹攻</>，则根据自身最大生命值和受击的我军人员数使全体我军人员等比恢复生命值，每有一个受击的我军人员，使速攻值各提升5%。",
+      "displaySha256": "8ae3ce9f382f97fa1d4d22d293312747e93cea3c51bc009fc30d85320ea6466a"
+    },
+    "battle.skill.c1102.s2.name": {
+      "sourceId": "sk_c1102_2",
+      "textId": "sk_c1102_2_sknm",
+      "text": "警戒之瞳",
+      "sourceIcon": "sk_c1102_2",
+      "displaySha256": "ce0a0065d73cfb3efb28287f283bf622b682d7b2cac55b5780d59e4d55a09aea"
+    },
+    "battle.skill.c1102.s3.description": {
+      "sourceId": "sk_c1102_3u",
+      "textId": "sk_c1102_3u_de",
+      "text": "承蒙列科斯的恩宠，使全体我军人员恢复生命值，在2回合内获得<#FFFFFF>防护罩</>、<#FFFFFF>苏醒</>效果。根据自身最大生命值等比提升恢复量和防护罩强度。",
+      "displaySha256": "16a59289fcf15ef3ef31011a95c4dccde0314b55a9a18116d8bb91b31480e1a7"
+    },
+    "battle.skill.c1102.s3.name": {
+      "sourceId": "sk_c1102_3u",
+      "textId": "sk_c1102_3u_sknm",
+      "text": "高贵的列科斯",
+      "sourceIcon": "sk_c1102_3",
+      "displaySha256": "89aefd9d7fbeadfdb9a9b672a1429af7e32ee3392d19ac59832674197754232b"
+    },
+    "battle.skill.c1102.s3.unawakened.description": {
+      "sourceId": "sk_c1102_3",
+      "textId": "sk_c1102_3_de",
+      "text": "承蒙列科斯的恩宠，根据自身最大生命值使全体我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>、<#FFFFFF>苏醒</>效果。",
+      "displaySha256": "7e7997d1fa8e2c24a7c1d120a9b347f361325144de0b19dcb7ed78a9332a6a0f"
+    },
+    "battle.skill.c1105.s1.description": {
+      "sourceId": "sk_c1105_1",
+      "textId": "sk_c1105_1_de",
+      "text": "连续开枪射击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>无法强化</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1105_1.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "295bce5bc9b1294170dcd823f135426780705dd140a5d3abdb2b015b2a673ed9"
+    },
+    "battle.skill.c1105.s1.name": {
+      "sourceId": "sk_c1105_1",
+      "textId": "sk_c1105_1_sknm",
+      "text": "枪支连射",
+      "sourceIcon": "sk_c1105_1",
+      "displaySha256": "eb028adda126f8e1234b9ba259868f92fb9702738c511c90c1c843dd32561798"
+    },
+    "battle.skill.c1105.s2.description": {
+      "sourceId": "sk_c1105_2",
+      "textId": "sk_c1105_2_de",
+      "text": "将敌人困入蛋糕后用蛋糕刀攻击，使全体我军人员在2回合内获得<#FFFFFF>攻击力提升</>效果。若目标处于<#FFFFFF>睡眠</>状态，则对全体敌人在2回合内造成<#FFFFFF>防御力降低</>效果。根据目标附带的弱化效果数等比提升伤害量。",
+      "displaySha256": "8ddccc6f966490993ca446885ded0817649adfa2715c06c520fd268a1ee873c1"
+    },
+    "battle.skill.c1105.s2.name": {
+      "sourceId": "sk_c1105_2",
+      "textId": "sk_c1105_2_sknm",
+      "text": "审判爱人",
+      "sourceIcon": "sk_c1105_2",
+      "displaySha256": "373b6dd8a825f85f23f76f98f3cfc586208a7483a887cf512f39dd12c5a8a818"
+    },
+    "battle.skill.c1105.s3.burn.description": {
+      "sourceId": "sk_c1105_3us",
+      "textId": "sk_c1105_3us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c1105.s3.description": {
+      "sourceId": "sk_c1105_3u",
+      "textId": "sk_c1105_3u_de",
+      "text": "解除敌人的2个强化效果后，发射爱的子弹，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>睡眠</>、<#FFFFFF>防御力降低</>效果。获得<#FFFFFF>额外回合</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1105_3u.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "7d61a462976bebb0767b8f906f68de02bd4257344571fec5f514781f10b914e5"
+    },
+    "battle.skill.c1105.s3.name": {
+      "sourceId": "sk_c1105_3u",
+      "textId": "sk_c1105_3u_sknm",
+      "text": "麦格农婚礼",
+      "sourceIcon": "sk_c1105_3",
+      "displaySha256": "71f961f0e35baece4cae1f650a6bfa8c8e225be90d3cda642d36e7e13425ead8"
+    },
+    "battle.skill.c1105.s3.unawakened.description": {
+      "sourceId": "sk_c1105_3",
+      "textId": "sk_c1105_3_de",
+      "text": "解除敌人的2个强化效果后，发射爱的子弹，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>睡眠</>效果。获得<#FFFFFF>额外回合</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c1105_3.sk_add_rate1",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "7a34bc7fc27d973b8911828818719a8f9eb5475f50175b5562fd3e0cfccfff9d"
+    },
+    "battle.skill.c2009.s1.description": {
+      "sourceId": "sk_c2009_1",
+      "textId": "sk_c2009_1_de",
+      "text": "用巨剑攻击后，使自身在1回合内获得<#FFFFFF>免疫</>效果。命中时触发暴击。",
+      "displaySha256": "0b864f343f0de9e39479bfddb609ce37ca8ab2718b08427054473db95b92f6eb"
+    },
+    "battle.skill.c2009.s1.name": {
+      "sourceId": "sk_c2009_1",
+      "textId": "sk_c2009_1_sknm",
+      "text": "立即审判",
+      "sourceIcon": "sk_c2009_1",
+      "displaySha256": "a685ff2dd25658e258bdf41bf58c331a6834f9ab26838a56e7388b8e696eff33"
+    },
+    "battle.skill.c2009.s2.description": {
+      "sourceId": "sk_c2009_2",
+      "textId": "sk_c2009_2_de",
+      "text": "不会被附加<#FFFFFF>无法行动类弱化效果</>。\\n我军人员受到攻击时，获得<#FF9900>{per_s(ps_refer)}%</>的<#FFFFFF>伤害降低</>效果。\\n每当我军人员受到攻击后，使自身速攻值提升10%。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2009_2.cs_refer",
+          "value": "0.15"
+        }
+      },
+      "displaySha256": "0cfe5f52aa69d6babe6853ee9d7161075643bb1526b65bfcfde3bf7a811d3905"
+    },
+    "battle.skill.c2009.s2.name": {
+      "sourceId": "sk_c2009_2",
+      "textId": "sk_c2009_2_sknm",
+      "text": "王的威严",
+      "sourceIcon": "sk_c2009_2",
+      "displaySha256": "d1ae2eea0c3d20365d4a24d7dffd2dcd3f19511dd04b4cfb6fe833a5dac7028b"
+    },
+    "battle.skill.c2009.s3.burn.description": {
+      "sourceId": "sk_c2009_3us",
+      "textId": "sk_c2009_3us_de",
+      "text": "攻击的命中提升100%。",
+      "displaySha256": "4fb6899d6bd5541ac771ea4a82f1ec3100a055b78d67e3e09169e8a718ff973c"
+    },
+    "battle.skill.c2009.s3.description": {
+      "sourceId": "sk_c2009_3u",
+      "textId": "sk_c2009_3u_de",
+      "text": "用剑下插进行攻击，将部分伤害量作为生命值恢复，消灭时，造成<#FFFFFF>灭亡</>效果。命中时触发暴击，根据自身攻击力对除目标外的全体敌人造成等比的额外伤害。对目标造成50%的防御力<#FFFFFF>穿透</>。若目标为黑暗属性，则伤害量提升。",
+      "displaySha256": "8efdb0550ab63abf1cdd1ce51068f93c62287bc3ce3bd2811f267ef3ddc4817d"
+    },
+    "battle.skill.c2009.s3.name": {
+      "sourceId": "sk_c2009_3u",
+      "textId": "sk_c2009_3u_sknm",
+      "text": "拉马雷的意志",
+      "sourceIcon": "sk_c2009_3",
+      "displaySha256": "450d7f09bfc6dd1c8241429e5fca3f4400013ba027623a13aac399dd5b314c98"
+    },
+    "battle.skill.c2009.s3.unawakened.description": {
+      "sourceId": "sk_c2009_3",
+      "textId": "sk_c2009_3_de",
+      "text": "用剑下插进行攻击，消灭时，造成<#FFFFFF>灭亡</>效果。命中时触发暴击，根据自身攻击力对除目标外的全体敌人造成等比的额外伤害。对目标造成50%的防御力<#FFFFFF>穿透</>。若目标为黑暗属性，则伤害量提升。",
+      "displaySha256": "162cac7e15d768a554caf655599ed45502746912e33fa1db5b06cf0f9a7cee82"
+    },
+    "battle.skill.c2039.s1.burn.description": {
+      "sourceId": "sk_c2039_1us",
+      "textId": "sk_c2039_1us_de",
+      "text": "无视效果抗性。",
+      "displaySha256": "42b9bdee5ec503b4f8013643c51ce3517ef71da61e797dd87e3346711769023e"
+    },
+    "battle.skill.c2039.s1.description": {
+      "sourceId": "sk_c2039_1u",
+      "textId": "sk_c2039_1u_de",
+      "text": "挥舞镰刀攻击敌人，并解除1个强化效果。根据自身最大生命值等比提升伤害量。\\n解除目标的强化效果时，额外使用血之惩戒。\\n血之惩戒：用镰刀攻击敌人，并使全体我军人员恢复生命值。根据自身最大生命值等比提升伤害量、恢复量。",
+      "displaySha256": "71d4f42201f66f05a2fb77023ab740dc68796379ac23946a6e5d587f1b596d1e"
+    },
+    "battle.skill.c2039.s1.name": {
+      "sourceId": "sk_c2039_1u",
+      "textId": "sk_c2039_1u_sknm",
+      "text": "染红的镰刀",
+      "sourceIcon": "sk_c2039_1",
+      "displaySha256": "d123926c82bd685b5668095b2ba9db8946f0a3873776e326cd2e221f5f95eddc"
+    },
+    "battle.skill.c2039.s1.unawakened.description": {
+      "sourceId": "sk_c2039_1",
+      "textId": "sk_c2039_1_de",
+      "text": "挥舞镰刀攻击敌人，并解除1个强化效果。\\n解除目标的强化效果时，额外使用血之惩戒。\\n血之惩戒：用镰刀攻击敌人，并使全体我军人员恢复生命值。根据自身最大生命值等比提升伤害量、恢复量。",
+      "displaySha256": "49b6a19c7d68421374b4b854a6fdf00cbfd2d93881a6172dd72d6ab9c4f894e3"
+    },
+    "battle.skill.c2039.s2.description": {
+      "sourceId": "sk_c2039_2",
+      "textId": "sk_c2039_2_de",
+      "text": "攻击时，造成防御力<#FFFFFF>穿透</>，不会触发暴击、强击。\\n我军人员死亡时，根据自身最大生命值使全体我军人员在2回合内获得等比强度的<#FFFFFF>防护罩</>、<#FFFFFF>免疫</>效果，使自身在2回合内获得<#FFFFFF>血气</>效果。",
+      "displaySha256": "e692103d39c80da1970cf504d255ed47b1554eb190149210e3094c975cf98862"
+    },
+    "battle.skill.c2039.s2.name": {
+      "sourceId": "sk_c2039_2",
+      "textId": "sk_c2039_2_sknm",
+      "text": "怨恨",
+      "sourceIcon": "sk_c2039_2",
+      "displaySha256": "2d2adb0084614d2e22943a4fedfa1252871b7fd61ffd8016ae305ddee8a64af3"
+    },
+    "battle.skill.c2039.s3.description": {
+      "sourceId": "sk_c2039_3",
+      "textId": "sk_c2039_3_de",
+      "text": "解除敌人的所有强化效果后，用镰刀攻击。消灭敌人时，使死亡的全体我军人员复活后，在1回合内获得<#FFFFFF>不死</>效果。若自身处于<#FFFFFF>血气</>状态，则伤害量提升100%。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "90e0b5efebff8e4945b6285bdb6dacc7d0fd71ac0bac4a054b30edfddd8f6146"
+    },
+    "battle.skill.c2039.s3.name": {
+      "sourceId": "sk_c2039_3",
+      "textId": "sk_c2039_3_sknm",
+      "text": "满月斩击",
+      "sourceIcon": "sk_c2039_3",
+      "displaySha256": "2b42d0e4422cd20852ff9cf45959ab3354ffe73eac8493a5b7d360a2109fabb6"
+    },
+    "battle.skill.c2039.s4.description": {
+      "sourceId": "sk_c2039_1u",
+      "textId": "sk_c2039_1u_de",
+      "text": "挥舞镰刀攻击敌人，并解除1个强化效果。根据自身最大生命值等比提升伤害量。\\n解除目标的强化效果时，额外使用血之惩戒。\\n血之惩戒：用镰刀攻击敌人，并使全体我军人员恢复生命值。根据自身最大生命值等比提升伤害量、恢复量。",
+      "sourceAliasReason": "Hidden owner description",
+      "displaySha256": "71d4f42201f66f05a2fb77023ab740dc68796379ac23946a6e5d587f1b596d1e"
+    },
+    "battle.skill.c2039.s4.name": {
+      "sourceId": "sk_c2039_4",
+      "textId": "sk_c2039_4_sknm",
+      "text": "血之惩戒",
+      "sourceIcon": "sk_c2039_1",
+      "displaySha256": "18538485593d15ca423b81dc69fd18e9ba99dccb76216704541c67e31a7638b5"
+    },
+    "battle.skill.c2042.s1.description": {
+      "sourceId": "sk_c2042_1",
+      "textId": "sk_c2042_1_de",
+      "text": "挥剑攻击，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>挑衅</>。使敌人<#FFFFFF>减少灵魂</>4点。若自身处于<#FFFFFF>狂气</>状态，则无视效果抗性。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2042_1.sk_add_rate1",
+          "value": "0.6"
+        }
+      },
+      "displaySha256": "f4706520ab5b6b1d1200a72534404b9c503166c9aea6b42583ad3bf622c481cf"
+    },
+    "battle.skill.c2042.s1.name": {
+      "sourceId": "sk_c2042_1",
+      "textId": "sk_c2042_1_sknm",
+      "text": "阴森剑气",
+      "sourceIcon": "sk_c2042_1",
+      "displaySha256": "f69ed4e8fc63c0b6fdd393f1895a888f14efe6d2501a0020e0b8707f5ae25be9"
+    },
+    "battle.skill.c2042.s2.description": {
+      "sourceId": "sk_c2042_2",
+      "textId": "sk_c2042_2_de",
+      "text": "受到攻击后，若我军之中有人处于弱化效果状态，则有<#FF9900>{per(ps_refer)}%</>的几率各解除全体我军人员的1个弱化效果，使自身在1回合内获得<#FFFFFF>狂气</>效果。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2042_2.cs_refer",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "088942c51a788433c63425e4bd6ef693e9c573e38ab3603b7dd78b674deaf939"
+    },
+    "battle.skill.c2042.s2.name": {
+      "sourceId": "sk_c2042_2",
+      "textId": "sk_c2042_2_sknm",
+      "text": "指挥战场",
+      "sourceIcon": "sk_c2042_2",
+      "displaySha256": "27df47b123f16b39f5cb26359fe058888dcdef9de0c6f8531dce092fd6b032ae"
+    },
+    "battle.skill.c2042.s3.burn.description": {
+      "sourceId": "sk_c2042_3us",
+      "textId": "sk_c2042_3us_de",
+      "text": "该技能冷却时间减少2回合。",
+      "displaySha256": "18d8abc4c1a5b963d29e3b6fbffe3846c70273cc25922d663cccf50058d6d73c"
+    },
+    "battle.skill.c2042.s3.description": {
+      "sourceId": "sk_c2042_3u",
+      "textId": "sk_c2042_3u_de",
+      "text": "用瞬间的剑气攻击全体敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果、在2回合内造成<#FFFFFF>防御力降低</>。若自身处于<#FFFFFF>狂气</>状态，则无视效果抗性。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2042_3u.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "17433b59b8be6e76f4fcef955f88e0ff8d6c517c278e914359da892fb144c084"
+    },
+    "battle.skill.c2042.s3.name": {
+      "sourceId": "sk_c2042_3u",
+      "textId": "sk_c2042_3_sknm",
+      "text": "一闪",
+      "sourceIcon": "sk_c2042_3",
+      "displaySha256": "2ecf11536c3193e29266472fe42783197febe227b8e2228719bf5fcfb860afd9"
+    },
+    "battle.skill.c2042.s3.unawakened.description": {
+      "sourceId": "sk_c2042_3",
+      "textId": "sk_c2042_3_de",
+      "text": "用瞬间的剑气攻击全体敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>晕眩</>效果。若自身处于<#FFFFFF>狂气</>状态，则无视效果抗性。根据自身最大生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2042_3.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "b979e05954c9247d62b8f0765e760bd9dd7390b33226d1b7440dee15bfabc766"
+    },
+    "battle.skill.c2062.s1.burn.description": {
+      "sourceId": "sk_c2062_1s",
+      "textId": "sk_c2062_1s_de",
+      "text": "效果发生率提升至100%，并在2回合内造成防御力降低。",
+      "displaySha256": "8d6b0c90e140771b87c989d7e22147f5964211982c17965b37ff296fc8ada354"
+    },
+    "battle.skill.c2062.s1.description": {
+      "sourceId": "sk_c2062_1",
+      "textId": "sk_c2062_1_de",
+      "text": "用手杖攻击目标，有<#FF9900>{per(sk_add_rate1)}%</>的几率在1回合内造成<#FFFFFF>防御力降低</>。若自身处于<#FFFFFF>不死</>状态，则使攻击力最高的我军人员发动<#FFFFFF>夹攻</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2062_1.sk_add_rate1",
+          "value": "0.65"
+        }
+      },
+      "displaySha256": "dc4963419ef9f5c684dd01dff89ded8cd083e57934d4f4290c01de063b5749ad"
+    },
+    "battle.skill.c2062.s1.name": {
+      "sourceId": "sk_c2062_1",
+      "textId": "sk_c2062_1_sknm",
+      "text": "衰弱的强击",
+      "sourceIcon": "sk_c2062_1",
+      "displaySha256": "b3500befb7d380afb01576b000e32a17e38f4b3a3859ba4135a62ec3983a2a9e"
+    },
+    "battle.skill.c2062.s2.description": {
+      "sourceId": "sk_c2062_2",
+      "textId": "sk_c2062_2_de",
+      "text": "敌人无法复活。\\n每当敌人死亡时，根据目标最大生命值使全体我军人员等比恢复生命值。",
+      "displaySha256": "772a1e20567c45727b9c5a1161e89a580dc91fcc56bbfc7ea7041b5e49023d4e"
+    },
+    "battle.skill.c2062.s2.name": {
+      "sourceId": "sk_c2062_2",
+      "textId": "sk_c2062_2_sknm",
+      "text": "收割灵魂",
+      "sourceIcon": "sk_c2062_2",
+      "displaySha256": "96c339e5f8c722f2c99dcd6999a7b4a473e63cb023658689dce2f074fb1cca24"
+    },
+    "battle.skill.c2062.s3.description": {
+      "sourceId": "sk_c2062_3u",
+      "textId": "sk_c2062_3u_de",
+      "text": "让黑暗和憎恨环绕周围，解除全体我军人员的2个弱化效果后，使自身在2回合内获得<#FFFFFF>不死</>效果，使除自身外的全体我军人员在2回合内<#FFFFFF>攻击力提升</>、<#FFFFFF>速度提升</>。",
+      "displaySha256": "9659c8c4e1af5a0a2ff06e7b5d46efe3b6684aae7f807e902b9c109b8e8a509a"
+    },
+    "battle.skill.c2062.s3.name": {
+      "sourceId": "sk_c2062_3u",
+      "textId": "sk_c2062_3u_sknm",
+      "text": "黑暗的救赎",
+      "sourceIcon": "sk_c2062_3",
+      "displaySha256": "d903c4a31acb03b52c3506e8a7d21d299bac4d907e43b9b8a6eff97890e5fd26"
+    },
+    "battle.skill.c2062.s3.unawakened.description": {
+      "sourceId": "sk_c2062_3",
+      "textId": "sk_c2062_3_de",
+      "text": "让黑暗和憎恨环绕周围，解除全体我军人员的2个弱化效果后，使自身在2回合内获得<#FFFFFF>不死</>效果，使除自身外的全体我军人员在2回合内<#FFFFFF>攻击力提升</>。",
+      "displaySha256": "0ef020ff9d882fd79119acdb657ceb5dd04a53079f76f30f20400b3c573c040d"
+    },
+    "battle.skill.c2065.s1.description": {
+      "sourceId": "sk_c2065_1u",
+      "textId": "sk_c2065_1u_de",
+      "text": "钻入敌阵用锁链手里剑攻击敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成2个<#FFFFFF>出血</>效果。根据自身损失的生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2065_1u.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "7e441b3bafe4eab7fbe599f98174e4f2c0e6f7fc4fdcdaec009563b849103c7f"
+    },
+    "battle.skill.c2065.s1.name": {
+      "sourceId": "sk_c2065_1u",
+      "textId": "sk_c2065_1u_sknm",
+      "text": "回旋钻",
+      "sourceIcon": "sk_c2065_1",
+      "displaySha256": "fcae76eb4c01fec53dc562a60141404f6f34e1eb72f76df5dae3d836aa04f9b0"
+    },
+    "battle.skill.c2065.s1.unawakened.description": {
+      "sourceId": "sk_c2065_1",
+      "textId": "sk_c2065_1_de",
+      "text": "钻入敌阵用锁链手里剑攻击敌人，各有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成2个<#FFFFFF>出血</>效果。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c2065_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "1e7b853aac1dc1b08841c09538435cf6e0eede2ec600659bd9c96456fb8bfec8"
+    },
+    "battle.skill.c2065.s2.description": {
+      "sourceId": "sk_c2065_2",
+      "textId": "sk_c2065_2_de",
+      "text": "受到攻击时，单次所受伤害量上限为最大生命值的51%。\\n敌人回合结束时，若自身生命值在70%以下，则解除自身的所有弱化效果，在1回合内获得<#FFFFFF>隐身</>、<#FFFFFF>吸血</>效果后，使速攻值提升<#FF9900>{per(ps_refer)}%</>。",
+      "parameters": {
+        "ps_refer": {
+          "sourceField": "pa_c2065_2.cs_refer",
+          "value": "0.2"
+        }
+      },
+      "displaySha256": "ce9e1349e7fb5f1418a2437778bcd8f955017ed8bf89d88b545bbbc661be7c2e"
+    },
+    "battle.skill.c2065.s2.name": {
+      "sourceId": "sk_c2065_2",
+      "textId": "sk_c2065_2_sknm",
+      "text": "身手矫捷",
+      "sourceIcon": "sk_c2065_2",
+      "displaySha256": "57ba204eff7fa288a4c67f458067eb2b3b1c7d40e423f8abbf5dfcf10316d076"
+    },
+    "battle.skill.c2065.s3.burn.description": {
+      "sourceId": "sk_c2065_3s",
+      "textId": "sk_c2065_3s_de",
+      "text": "伤害量提升。",
+      "displaySha256": "1b0f73ab02905b5b03d9a061d077a080aa48a0fe29cc2e5ca260bcfb450e6611"
+    },
+    "battle.skill.c2065.s3.description": {
+      "sourceId": "sk_c2065_3",
+      "textId": "sk_c2065_3_de",
+      "text": "攻击全体敌人，各有<#FF9900>{per(sk_add_rate2)}%</>的几率在2回合内造成<#FFFFFF>无法强化</>效果、在1回合内造成<#FFFFFF>沉默</>效果。根据自身损失的生命值等比提升伤害量。",
+      "parameters": {
+        "sk_add_rate2": {
+          "sourceField": "sk_c2065_3.sk_add_rate2",
+          "value": "0.75"
+        }
+      },
+      "displaySha256": "513fc0d6c9e658c7b4bed25a072280364202bd3f83940674eb3fae8d5b92e3b5"
+    },
+    "battle.skill.c2065.s3.name": {
+      "sourceId": "sk_c2065_3",
+      "textId": "sk_c2065_3_sknm",
+      "text": "月下暗影",
+      "sourceIcon": "sk_c2065_3",
+      "displaySha256": "676d2dd8d8be8872b75a342710d9946faa99adfe8320e69cc625eb288035a619"
+    },
+    "battle.skill.c4023.s1.description": {
+      "sourceId": "sk_c4023_1",
+      "textId": "sk_c4023_1_de",
+      "text": "用斧头攻击敌人，有<#FF9900>{per(sk_add_rate1)}%</>的几率在2回合内造成<#FFFFFF>防御力降低</>。",
+      "parameters": {
+        "sk_add_rate1": {
+          "sourceField": "sk_c4023_1.sk_add_rate1",
+          "value": "0.35"
+        }
+      },
+      "displaySha256": "7cb0748d60a8214034c41defb862c8ed0724996b3bec29d00b78eae67250f832"
+    },
+    "battle.skill.c4023.s1.name": {
+      "sourceId": "sk_c4023_1",
+      "textId": "sk_c4023_1_sknm",
+      "text": "防具斩击",
+      "sourceIcon": "sk_c4023_1",
+      "displaySha256": "bdf3db14f80038c48ef8b68097665fd3da47338278ed2d942bc09361f700f61d"
+    },
+    "battle.skill.c4023.s2.description": {
+      "sourceId": "sk_c4023_2u",
+      "textId": "sk_c4023_2u_de",
+      "text": "用斧头强力劈砍攻击敌人，有75%的几率在2回合内造成<#FFFFFF>防御力降低</>效果。暴击时，使自身附带的强化效果延长1回合。",
+      "displaySha256": "6a7c2214c8c91edc781e6be0e24523f0c55f7c8456bccddab83747cd47be6eb9"
+    },
+    "battle.skill.c4023.s2.name": {
+      "sourceId": "sk_c4023_2u",
+      "textId": "sk_c4023_2u_sknm",
+      "text": "连锁攻击",
+      "sourceIcon": "sk_c4023_2",
+      "displaySha256": "fcb90ef8414e91d7534ef2fb555953c26490d2c6c639c3974f53470250a89fda"
+    },
+    "battle.skill.c4023.s2.unawakened.description": {
+      "sourceId": "sk_c4023_2",
+      "textId": "sk_c4023_2_de",
+      "text": "用斧头强力劈砍攻击敌人，有75%的几率在2回合内造成<#FFFFFF>防御力降低</>效果。暴击时，有50%的几率使自身附带的强化效果延长1回合。",
+      "displaySha256": "d5c442ca9c4155176c11f7c197d22740737820e602caf62bf814b2a960f56958"
+    },
+    "battle.skill.c4023.s3.burn.description": {
+      "sourceId": "sk_c4023_3s",
+      "textId": "sk_c4023_3s_de",
+      "text": "此技能赋予的强化效果持续回合数\\n增加1回合。",
+      "displaySha256": "491d0e7973ebaa9a07bc3c44f3839d27068521af69b55d855ddd44c86d7509b0"
+    },
+    "battle.skill.c4023.s3.description": {
+      "sourceId": "sk_c4023_3",
+      "textId": "sk_c4023_3_de",
+      "text": "激励全体我军人员士气，使其在2回合内获得<#FFFFFF>攻击力提升</>、<#FFFFFF>效果命中提升</>效果后，使自身速攻值提升50%。",
+      "displaySha256": "6a3a2122496064de7d454fa19477612a02abed0e6cfb24dee4bd5f07fe88f9a6"
+    },
+    "battle.skill.c4023.s3.name": {
+      "sourceId": "sk_c4023_3",
+      "textId": "sk_c4023_3_sknm",
+      "text": "胜利的呼喊",
+      "sourceIcon": "sk_c4023_3",
+      "displaySha256": "675912ef6cdaa4c30186b1602d12be6cc631914e948e3765e5b55d6c1951e771"
+    },
+    "battle.skill.c5001.s1.description": {
+      "sourceId": "sk_c5001_1u",
+      "textId": "sk_c5001_1u_de",
+      "text": "挥剑攻击敌人，有75%的几率解除1个强化效果。根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "e693cd0f795e98fe27ff75a4cb936c8dc029d221208cb1fd36a9ccb29ed9a493"
+    },
+    "battle.skill.c5001.s1.name": {
+      "sourceId": "sk_c5001_1u",
+      "textId": "sk_c5001_1u_sknm",
+      "text": "斩击",
+      "sourceIcon": "sk_c5001_1",
+      "displaySha256": "8ad9f44ada84a63888c0cee11535f0fd57c90d8bc474d0716bb20d5fb07a72a4"
+    },
+    "battle.skill.c5001.s1.unawakened.description": {
+      "sourceId": "sk_c5001_1",
+      "textId": "sk_c5001_1_de",
+      "text": "挥剑攻击敌人，根据自身最大生命值等比提升伤害量。",
+      "displaySha256": "d28564dce9af564ae3b353a7ae47f6cdfa6ce82bdaf3889b4a42597608ed4319"
+    },
+    "battle.skill.c5001.s2.burn.description": {
+      "sourceId": "sk_c5001_2s",
+      "textId": "sk_c5001_2s_de",
+      "text": "此技能冷却时间减少2回合。",
+      "displaySha256": "e86ed4ba6b73f06a268dab021dd2509f370aec79dcf15eef327967632c67afa8"
+    },
+    "battle.skill.c5001.s2.description": {
+      "sourceId": "sk_c5001_2",
+      "textId": "sk_c5001_2_de",
+      "text": "连续攻击敌人后，使攻击力最高的我军人员发动<#FFFFFF>夹攻</>。",
+      "displaySha256": "a0a14cadbbcba564c349bc3642791bf264fa44bdc07d8e81b3876584419f9172"
+    },
+    "battle.skill.c5001.s2.name": {
+      "sourceId": "sk_c5001_2",
+      "textId": "sk_c5001_2_sknm",
+      "text": "指挥一击",
+      "sourceIcon": "sk_c5001_2",
+      "displaySha256": "ac815c8aaad070d73829a7a82638257bdb8296eed2b6519b03bdfc668200f80e"
+    },
+    "battle.skill.c5001.s3.description": {
+      "sourceId": "sk_c5001_3",
+      "textId": "sk_c5001_3_de",
+      "text": "飞扬剑气强力攻击全体敌人后，恢复自身生命值，并使全体我军人员在2回合内<#FFFFFF>防御力提升</>。根据自身最大生命值等比提升恢复量和伤害量。",
+      "displaySha256": "e03b4b205e44f6fa849d62667bc18c61c8bea56022dd2a15814ad4786272c98a"
+    },
+    "battle.skill.c5001.s3.name": {
+      "sourceId": "sk_c5001_3",
+      "textId": "sk_c5001_3_sknm",
+      "text": "净化的火焰",
+      "sourceIcon": "sk_c5001_3",
+      "displaySha256": "ab648cd2425ab4496fe68eb554a16cdbb583638cdfe28e9e50166c4aa244ca73"
+    },
+    "battle.status.bloodaura.description": {
+      "sourceId": "bloodaura",
+      "textId": "stic_bloodaura_de",
+      "text": "效果命中、速度提升30%。",
+      "displaySha256": "27cbe37f50bdf5a132192437d2c2062a8f83882d81589f4ba22da18184f180af"
+    },
+    "battle.status.bloodaura.name": {
+      "sourceId": "bloodaura",
+      "textId": "stic_bloodaura_skeffnm",
+      "text": "血气（无法解除）",
+      "displaySha256": "445948fcc42c1c2e31e16c54f979673c1996a228fa682049be5745bd27cea6b4"
+    },
+    "battle.status.lifesteal.description": {
+      "sourceId": "suck",
+      "textId": "stic_suck_de",
+      "text": "攻击时，将伤害量的30%作为生命值恢复。",
+      "displaySha256": "bee5937e2eba0afd50e3174d073e403509bda1930cd1f8efdc8eb7764a043ed3"
+    },
+    "battle.status.lifesteal.name": {
+      "sourceId": "suck",
+      "textId": "stic_suck_skeffnm",
+      "text": "吸血",
+      "displaySha256": "0c8abadacd7fb6716251de01c874a5ffdbcc1f5881f3732c2fe4b6d6db171b1d"
     }
   }
 }

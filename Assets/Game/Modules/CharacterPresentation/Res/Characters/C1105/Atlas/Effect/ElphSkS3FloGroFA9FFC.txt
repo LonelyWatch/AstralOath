@@ -1,0 +1,97 @@
+
+elphelt_skeff_sk3_flower_ground_f.sct
+size: 1441,249
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flower_leaf_1
+  rotate: true
+  xy: 127, 173
+  size: 74, 56
+  orig: 74, 56
+  offset: 0, 0
+  index: -1
+flower_leaf_2
+  rotate: false
+  xy: 69, 173
+  size: 56, 74
+  orig: 56, 74
+  offset: 0, 0
+  index: -1
+flower_leaf_3
+  rotate: false
+  xy: 1268, 98
+  size: 75, 75
+  orig: 75, 75
+  offset: 0, 0
+  index: -1
+flower_leaf_4
+  rotate: true
+  xy: 2, 173
+  size: 74, 65
+  orig: 74, 65
+  offset: 0, 0
+  index: -1
+flower_leaf_5
+  rotate: false
+  xy: 985, 175
+  size: 74, 56
+  orig: 74, 56
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_ground_3
+  rotate: false
+  xy: 173, 2
+  size: 422, 128
+  orig: 422, 128
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_ground_4
+  rotate: false
+  xy: 185, 132
+  size: 422, 111
+  orig: 422, 111
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_ground_5
+  rotate: false
+  xy: 609, 122
+  size: 374, 86
+  orig: 374, 86
+  offset: 0, 0
+  index: -1
+sk3_flower_bg_ground_6
+  rotate: false
+  xy: 1061, 175
+  size: 336, 51
+  orig: 336, 51
+  offset: 0, 0
+  index: -1
+ske_filter_1_f
+  rotate: false
+  xy: 597, 2
+  size: 372, 118
+  orig: 372, 118
+  offset: 0, 0
+  index: -1
+ske_filter_2_f
+  rotate: false
+  xy: 985, 98
+  size: 281, 75
+  orig: 281, 75
+  offset: 0, 0
+  index: -1
+ske_filter_3_f
+  rotate: false
+  xy: 971, 2
+  size: 468, 94
+  orig: 468, 94
+  offset: 0, 0
+  index: -1

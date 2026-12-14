@@ -1,0 +1,27 @@
+
+haste_m_sk3_spider_hit.sct
+size: 434,235
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 64
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 173, 64
+  size: 30, 43
+  orig: 30, 43
+  offset: 0, 0
+  index: -1
+laser1
+  rotate: true
+  xy: 2, 2
+  size: 60, 430
+  orig: 60, 430
+  offset: 0, 0
+  index: -1

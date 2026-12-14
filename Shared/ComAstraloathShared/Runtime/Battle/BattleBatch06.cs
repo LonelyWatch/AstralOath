@@ -53,7 +53,7 @@ namespace AstralOath.Shared.Battle
                 foreach (var passive in Passives(holder))
                 foreach (var effect in passive.Effects.Where(effect => effect.phase == "passive" && effect.operation == "outgoing_lifesteal"))
                     rate = Math.Max(rate, effect.value + owner.ModifiersFor(holder, passive).PassiveStatBp);
-                return rate;
+                return rate + attacker.Strength(BattleStatusKind.Lifesteal);
             }
 
             private void TransferCapturedDebuffs(Unit actor, Unit target, BattleCatalogData.EffectRow effect,

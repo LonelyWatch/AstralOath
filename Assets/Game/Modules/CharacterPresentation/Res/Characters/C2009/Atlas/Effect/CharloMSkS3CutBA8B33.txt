@@ -1,0 +1,90 @@
+
+charlotte_m_skeff_sk3_cuteff_bg.sct
+size: 482,1282
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 297, 1007
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+heal_1
+  rotate: true
+  xy: 2, 1121
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_bg1
+  rotate: true
+  xy: 2, 444
+  size: 515, 238
+  orig: 515, 238
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_bg2
+  rotate: false
+  xy: 2, 2
+  size: 426, 238
+  orig: 426, 238
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_bg3
+  rotate: true
+  xy: 242, 490
+  size: 515, 238
+  orig: 515, 238
+  offset: 0, 0
+  index: -1
+sh_m/cut_anieff_bg4
+  rotate: false
+  xy: 2, 242
+  size: 366, 200
+  orig: 366, 200
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 961
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: true
+  xy: 176, 1121
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: true
+  xy: 370, 242
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: true
+  xy: 186, 1007
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 297, 1178
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: true
+  xy: 370, 370
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

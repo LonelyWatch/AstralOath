@@ -1,0 +1,69 @@
+
+haste_m_sk3_bg_b.sct
+size: 1940,951
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg_cloud1_1
+  rotate: false
+  xy: 842, 2
+  size: 964, 494
+  orig: 964, 494
+  offset: 0, 0
+  index: -1
+bg_cloud2_1
+  rotate: true
+  xy: 1275, 498
+  size: 435, 302
+  orig: 435, 302
+  offset: 0, 0
+  index: -1
+bg_cloud2_2
+  rotate: true
+  xy: 1764, 704
+  size: 192, 152
+  orig: 192, 152
+  offset: 0, 0
+  index: -1
+bg_cloud2_3
+  rotate: false
+  xy: 1579, 498
+  size: 325, 204
+  orig: 325, 204
+  offset: 0, 0
+  index: -1
+bg_cloud2_4
+  rotate: false
+  xy: 2, 880
+  size: 118, 67
+  orig: 118, 67
+  offset: 0, 0
+  index: -1
+bg_cloud2_5
+  rotate: true
+  xy: 1579, 704
+  size: 245, 183
+  orig: 245, 183
+  offset: 0, 0
+  index: -1
+bg_cloud2_6
+  rotate: true
+  xy: 1808, 2
+  size: 164, 130
+  orig: 164, 130
+  offset: 0, 0
+  index: -1
+bg_moon1
+  rotate: true
+  xy: 842, 498
+  size: 449, 431
+  orig: 449, 431
+  offset: 0, 0
+  index: -1
+haste_bg1
+  rotate: true
+  xy: 2, 2
+  size: 876, 838
+  orig: 876, 838
+  offset: 0, 0
+  index: -1

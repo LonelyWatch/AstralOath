@@ -50,13 +50,29 @@ namespace AstralOath.Shared.Battle
             {
                 foreach (var holder in units.Where(unit => unit.Alive && unit != ending && CanActivateOffTurn(unit)))
                 foreach (var program in EquippedPrograms(holder))
-                foreach (var effect in program.Effects.Where(row => row.phase ==
-                    (holder.Side == ending.Side ? "other_ally_turn_end" : "enemy_turn_end")))
                 {
-                    if (effect.condition == "own_skill_ready" && holder.Cooldowns.GetValueOrDefault(program.Row.id) > 0) continue;
-                    if (effect.condition != "own_skill_ready" && !ConditionMet(effect, holder, holder, false)) continue;
-                    ApplyEffect(holder, holder, program.Row, effect, owner.ModifiersFor(holder, program), false,
-                        BattleHitKind.None, null, false);
+                    string phase = holder.Side == ending.Side ? "other_ally_turn_end" : "enemy_turn_end";
+                    bool triggered = false;
+                    foreach (var effect in program.Effects)
+                    {
+                        if (effect.phase != phase) continue;
+                        if (effect.condition == "own_skill_ready")
+                        {
+                            if (holder.Cooldowns.GetValueOrDefault(program.Row.id) > 0) continue;
+                        }
+                        else if (effect.condition == "caster_health_at_most_seventy")
+                        {
+                            // Snapshot eligibility before the cleanse. Start cooldown after all four effects.
+                            if (!triggered && (holder.Cooldowns.GetValueOrDefault(program.Row.id) > 0 ||
+                                !ConditionMet(effect, holder, holder, false))) break;
+                            triggered = true;
+                        }
+                        else if (!ConditionMet(effect, holder, holder, false)) continue;
+                        ApplyEffect(holder, holder, program.Row, effect, owner.ModifiersFor(holder, program), false,
+                            BattleHitKind.None, null, false);
+                    }
+                    if (triggered && program.Row.cooldownTurns > 0)
+                        ChangeCooldown(holder, holder, program.Row.id, program.Row.cooldownTurns);
                 }
             }
 

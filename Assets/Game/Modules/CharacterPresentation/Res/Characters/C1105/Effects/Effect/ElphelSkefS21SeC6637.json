@@ -1,0 +1,20 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "elphelt_skeff_sk2_ready_b",
+      "z": "-100",
+      "format": "spine"
+    },
+    {
+      "source": "elphelt_skeff_sk2_ready_f",
+      "z": "80",
+      "format": "spine"
+    },
+    {
+      "source": "elphelt_skeff_sk2_self_1",
+      "z": "100",
+      "format": "spine"
+    }
+  ]
+}

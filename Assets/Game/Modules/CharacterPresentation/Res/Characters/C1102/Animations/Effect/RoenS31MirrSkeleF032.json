@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/roenna_sk3_1_mirror.scsp/json",
+  "atlasAddress": "characterlab/source/effect/roenna_sk3_1_mirror.atlas",
+  "pages": [
+    {
+      "name": "roenna_sk3_1_mirror.sct",
+      "address": "characterlab/source/effect/roenna_sk3_1_mirror.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

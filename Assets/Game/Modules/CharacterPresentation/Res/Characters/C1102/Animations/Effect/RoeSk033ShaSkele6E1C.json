@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/roenna_skill_03_3_shadow.scsp/json",
+  "atlasAddress": "characterlab/source/effect/roenna_skill_03_3_shadow.atlas",
+  "pages": [
+    {
+      "name": "roenna_skill_03_3_shadow.sct",
+      "address": "characterlab/source/effect/roenna_skill_03_3_shadow.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

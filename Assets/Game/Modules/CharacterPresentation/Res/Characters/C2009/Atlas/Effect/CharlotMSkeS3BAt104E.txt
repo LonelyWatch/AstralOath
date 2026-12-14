@@ -1,0 +1,55 @@
+
+charlotte_m_skeff_sk3_bg.sct
+size: 479,1430
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: false
+  xy: 164, 1195
+  size: 244, 119
+  orig: 244, 119
+  offset: 0, 0
+  index: -1
+bg4
+  rotate: true
+  xy: 2, 2
+  size: 1029, 475
+  orig: 1029, 475
+  offset: 0, 0
+  index: -1
+wave_ground_1_1
+  rotate: true
+  xy: 2, 1033
+  size: 314, 79
+  orig: 314, 79
+  offset: 0, 0
+  index: -1
+wave_ground_1_2
+  rotate: false
+  xy: 2, 1349
+  size: 314, 79
+  orig: 314, 79
+  offset: 0, 0
+  index: -1
+wave_ground_1_3
+  rotate: true
+  xy: 83, 1033
+  size: 314, 79
+  orig: 314, 79
+  offset: 0, 0
+  index: -1
+wave_ground_2_1
+  rotate: false
+  xy: 164, 1114
+  size: 307, 79
+  orig: 307, 79
+  offset: 0, 0
+  index: -1
+wave_ground_2_2
+  rotate: false
+  xy: 164, 1033
+  size: 308, 79
+  orig: 308, 79
+  offset: 0, 0
+  index: -1

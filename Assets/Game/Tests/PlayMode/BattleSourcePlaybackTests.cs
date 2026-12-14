@@ -820,7 +820,13 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator KiseS3KeepsScreenEffectsOffTheTargetSlotsAndRestoresTheMap()
         {
-            yield return LoadBattle(_ => { });
+            GameObject[] roots = null;
+            yield return LoadBattle(value => roots = value, retainRoster: true);
+            // Keep the scene's model lease, but let only this test's presentation drive the camera.
+            var host = roots.Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = HostField<object>(host, "simulation");
+            simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
+            foreach (var body in units.GetComponentsInChildren<BattlePreviewActor>()) body.SetPaused(false);
             var caster = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Enemies")).GetComponentsInChildren<BattlePreviewActor>()
                 .Single(actor => global::AstralOath.Client.Core.NodeLabel.Original(actor.name).EndsWith("[c1006]", StringComparison.Ordinal));
             var targets = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
@@ -828,7 +834,7 @@ namespace AstralOath.Client.Tests
             var baseline = new SceneBaseline(camera, background, units, caster.transform, shadow);
             playback = (IDisposable)Activator.CreateInstance(PresentationType,
                 new object[] { units, graphs, assets, camera, setCinematicVisible, background });
-            var effects = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Skill Effects"));
+            var effects = (Transform)PresentationType.GetField("root", PrivateInstance).GetValue(playback);
             var stage = PresentationType.GetField("cinematic", PrivateInstance).GetValue(playback);
             var shakeOffset = stage.GetType().GetField("shakeOffset", PrivateInstance);
             var bodyProperty = typeof(BattlePreviewActor).GetProperty("PresentationRenderer", PrivateInstance);
@@ -878,6 +884,19 @@ namespace AstralOath.Client.Tests
                 }
                 Assert.That(spaceObserved && secondSceneObserved && mapHidden && mapRestored, Is.True, target.name);
                 Assert.That(elapsed, Is.GreaterThanOrEqualTo(timing.Duration), target.name);
+                baseline.AssertRestored(target.name);
+                float full = (float)PresentationType.GetProperty("FullDuration", PrivateInstance).GetValue(playback);
+                TestContext.WriteLine($"Kise {target.name}: main {timing.Duration:F4}, stage {elapsed:F4}, full {full:F4}, " +
+                    string.Join(", ", effects.Cast<Transform>().Select(t => global::AstralOath.Client.Core.NodeLabel.Original(t.name))));
+                Assert.That(full, Is.InRange(timing.Duration, ActionTimeout));
+                // Check the camera above at the action boundary. Only residual particles may outlive it.
+                while (elapsed < full && steps++ < 1200)
+                {
+                    Tick.Invoke(playback, new object[] { .02f });
+                    elapsed = (float)PresentationType.GetProperty("StageTime").GetValue(playback);
+                    yield return null;
+                }
+                Assert.That(elapsed, Is.GreaterThanOrEqualTo(full), target.name);
                 baseline.AssertRestored(target.name);
                 Assert.That(effects.childCount, Is.Zero, target.name);
             }

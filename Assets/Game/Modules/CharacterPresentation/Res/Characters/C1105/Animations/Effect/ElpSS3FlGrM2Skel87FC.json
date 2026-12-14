@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/elphelt_skeff_sk3_flower_ground_m2.scsp/json",
+  "atlasAddress": "characterlab/source/effect/elphelt_skeff_sk3_flower_ground_m2.atlas",
+  "pages": [
+    {
+      "name": "elphelt_skeff_sk3_flower_ground_m2.sct",
+      "address": "characterlab/source/effect/elphelt_skeff_sk3_flower_ground_m2.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

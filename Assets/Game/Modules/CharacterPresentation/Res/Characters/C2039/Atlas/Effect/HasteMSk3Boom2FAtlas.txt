@@ -1,0 +1,160 @@
+
+haste_m_sk3_boom2_f.sct
+size: 942,492
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 470, 321
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+stone10_add
+  rotate: false
+  xy: 312, 273
+  size: 62, 82
+  orig: 62, 82
+  offset: 0, 0
+  index: -1
+stone11_add
+  rotate: true
+  xy: 470, 162
+  size: 157, 234
+  orig: 157, 234
+  offset: 0, 0
+  index: -1
+stone12_add
+  rotate: false
+  xy: 2, 357
+  size: 113, 129
+  orig: 113, 129
+  offset: 0, 0
+  index: -1
+stone13_add
+  rotate: false
+  xy: 2, 2
+  size: 308, 353
+  orig: 308, 353
+  offset: 0, 0
+  index: -1
+stone14_add
+  rotate: false
+  xy: 802, 188
+  size: 72, 92
+  orig: 72, 92
+  offset: 0, 0
+  index: -1
+stone15_add
+  rotate: false
+  xy: 876, 188
+  size: 57, 42
+  orig: 57, 42
+  offset: 0, 0
+  index: -1
+stone16_add
+  rotate: true
+  xy: 804, 445
+  size: 42, 72
+  orig: 42, 72
+  offset: 0, 0
+  index: -1
+stone17_add
+  rotate: false
+  xy: 876, 232
+  size: 54, 70
+  orig: 54, 70
+  offset: 0, 0
+  index: -1
+stone18_add
+  rotate: false
+  xy: 706, 188
+  size: 94, 100
+  orig: 94, 100
+  offset: 0, 0
+  index: -1
+stone19_add
+  rotate: false
+  xy: 274, 357
+  size: 100, 100
+  orig: 100, 100
+  offset: 0, 0
+  index: -1
+stone1_add
+  rotate: true
+  xy: 470, 2
+  size: 158, 264
+  orig: 158, 264
+  offset: 0, 0
+  index: -1
+stone20_mb
+  rotate: false
+  xy: 312, 2
+  size: 156, 269
+  orig: 156, 269
+  offset: 0, 0
+  index: -1
+stone21_mb
+  rotate: false
+  xy: 714, 290
+  size: 88, 180
+  orig: 88, 180
+  offset: 0, 0
+  index: -1
+stone2_add
+  rotate: true
+  xy: 736, 2
+  size: 184, 185
+  orig: 184, 185
+  offset: 0, 0
+  index: -1
+stone3_add
+  rotate: false
+  xy: 641, 321
+  size: 71, 148
+  orig: 71, 148
+  offset: 0, 0
+  index: -1
+stone4_add
+  rotate: false
+  xy: 117, 357
+  size: 67, 116
+  orig: 67, 116
+  offset: 0, 0
+  index: -1
+stone5_add
+  rotate: true
+  xy: 804, 282
+  size: 38, 54
+  orig: 38, 54
+  offset: 0, 0
+  index: -1
+stone6_add
+  rotate: false
+  xy: 376, 273
+  size: 92, 208
+  orig: 92, 208
+  offset: 0, 0
+  index: -1
+stone7_add
+  rotate: false
+  xy: 804, 322
+  size: 52, 74
+  orig: 52, 74
+  offset: 0, 0
+  index: -1
+stone8_add
+  rotate: false
+  xy: 860, 304
+  size: 80, 139
+  orig: 80, 139
+  offset: 0, 0
+  index: -1
+stone9_add
+  rotate: true
+  xy: 186, 357
+  size: 104, 86
+  orig: 104, 86
+  offset: 0, 0
+  index: -1

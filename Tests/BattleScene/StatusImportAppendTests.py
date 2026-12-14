@@ -13,6 +13,13 @@ status=load('b06_status_append_tool','Tools/BattleScene/ImportStatusHud.py')
 feedback=load('b06_feedback_append_tool','Tools/BattleScene/ImportActionFeedback.py')
 sha=lambda b:hashlib.sha256(b).hexdigest()
 class AppendOnlyGeneratorTests(unittest.TestCase):
+ def test_manifest_uses_mapped_filenames_for_shared_and_new_glyphs(self):
+  rows={row['kind']:row for row in status.status_rows()}
+  self.assertEqual(rows['Indomitable']['asset'],'SticIndomitable.png')
+  self.assertEqual(rows['Lifesteal'],{'kind':'Lifesteal','group':'Buff','asset':'SticSuck.png'})
+  self.assertEqual(rows['BloodAura'],{'kind':'BloodAura','group':'Buff','asset':'SticBloodauraKeep.png'})
+  self.assertTrue(rows['WarGod']['hideTurns'])
+  self.assertEqual(list(rows.values()), json.loads((P/'Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/Source.json').read_text(encoding='utf-8'))['statuses'])
  def test_status_new_icon_after_old_digits_preserves_entire_old_prefix(self):
   self.assertTrue(callable(getattr(status,'append_manifest',None)),'Missing append-only status manifest merge')
   old={'schemaVersion':2,'fixed':'keep','statuses':[{'kind':'AttackUp'}],'files':[{'source':'old-glyph','hash':'a'},{'source':'digit0','hash':'b'}]}

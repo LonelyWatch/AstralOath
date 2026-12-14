@@ -1,0 +1,97 @@
+
+roenna_skill_03_2_2.sct
+size: 494,1389
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball_d1
+  rotate: false
+  xy: 2, 2
+  size: 363, 251
+  orig: 363, 251
+  offset: 0, 0
+  index: -1
+ball_d1_2
+  rotate: true
+  xy: 267, 587
+  size: 231, 213
+  orig: 231, 213
+  offset: 0, 0
+  index: -1
+ball_d2
+  rotate: false
+  xy: 2, 255
+  size: 297, 271
+  orig: 297, 271
+  offset: 0, 0
+  index: -1
+ball_ring1_1
+  rotate: true
+  xy: 301, 255
+  size: 330, 172
+  orig: 330, 172
+  offset: 0, 0
+  index: -1
+ball_ring2_1
+  rotate: true
+  xy: 267, 820
+  size: 244, 158
+  orig: 244, 158
+  offset: 0, 0
+  index: -1
+ball_ring2_2
+  rotate: false
+  xy: 2, 1058
+  size: 244, 158
+  orig: 244, 158
+  offset: 0, 0
+  index: -1
+ball_ring2_3
+  rotate: false
+  xy: 248, 1066
+  size: 244, 158
+  orig: 244, 158
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 1218
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 367, 2
+  size: 81, 81
+  orig: 81, 81
+  offset: 0, 0
+  index: -1
+line_light_02
+  rotate: true
+  xy: 450, 2
+  size: 199, 19
+  orig: 199, 19
+  offset: 0, 0
+  index: -1
+shot_ring1_2
+  rotate: false
+  xy: 2, 528
+  size: 263, 263
+  orig: 263, 263
+  offset: 0, 0
+  index: -1
+shot_ring1_3
+  rotate: false
+  xy: 2, 793
+  size: 263, 263
+  orig: 263, 263
+  offset: 0, 0
+  index: -1
+shot_ring1_5
+  rotate: false
+  xy: 173, 1226
+  size: 131, 131
+  orig: 131, 131
+  offset: 0, 0
+  index: -1

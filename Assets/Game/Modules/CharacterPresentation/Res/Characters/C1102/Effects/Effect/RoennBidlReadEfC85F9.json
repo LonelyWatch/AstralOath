@@ -1,0 +1,21 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "roenna_bi_ready_eff",
+      "z": "2",
+      "format": "spine"
+    },
+    {
+      "source": "roenna_b_idle_particle",
+      "z": "2",
+      "delay": "800",
+      "format": "particle"
+    },
+    {
+      "source": "roenna_b-idle_silhouette",
+      "z": "5",
+      "format": "spine"
+    }
+  ]
+}

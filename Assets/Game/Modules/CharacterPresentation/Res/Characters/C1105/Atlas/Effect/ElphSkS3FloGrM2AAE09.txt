@@ -1,0 +1,13 @@
+
+elphelt_skeff_sk3_flower_ground_m2.sct
+size: 426,142
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sk3_flower_bg_ground_e
+  rotate: false
+  xy: 2, 2
+  size: 422, 138
+  orig: 422, 138
+  offset: 0, 0
+  index: -1

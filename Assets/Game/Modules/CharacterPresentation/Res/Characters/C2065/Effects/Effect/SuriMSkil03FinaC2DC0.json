@@ -1,0 +1,18 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "surin_m_skill_03_03pati_2",
+      "y": "-1000",
+      "format": "particle",
+      "globalZ": 900.0
+    },
+    {
+      "source": "surin_m_skill_03_03pati_2",
+      "y": "1000",
+      "scale": "1",
+      "format": "particle",
+      "globalZ": -1.0
+    }
+  ]
+}

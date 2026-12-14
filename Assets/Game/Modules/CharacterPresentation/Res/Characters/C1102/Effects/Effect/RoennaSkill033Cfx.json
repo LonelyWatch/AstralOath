@@ -1,0 +1,73 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "roenna_skill_03_3_front_pass",
+      "y": "0",
+      "z": "50",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "roenna_skill_03_3_front",
+      "y": "0",
+      "z": "40",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "roenna_skill_03_4_beam",
+      "y": "0",
+      "z": "30",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "roenna_skill_03_3_shadow",
+      "x": "15",
+      "y": "30",
+      "z": "-10",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "roenna_skill_03_3_back",
+      "y": "0",
+      "z": "-20",
+      "format": "spine",
+      "globalZ": -1.0
+    },
+    {
+      "source": "roenna_skill_03_4_1temple",
+      "y": "0",
+      "z": "-30",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "roenna_skill_03_4_2exp",
+      "y": "0",
+      "z": "-40",
+      "format": "spine",
+      "globalZ": 1.0
+    },
+    {
+      "source": "roenna_skill_03_3_space_bg",
+      "z": "-60",
+      "format": "spine",
+      "globalZ": -2.0
+    },
+    {
+      "source": "roenna_skill_03_3_space_bg2",
+      "z": "-65",
+      "format": "spine",
+      "globalZ": -2.0
+    },
+    {
+      "source": "roenna_skill_03_3_space_bg3",
+      "z": "-70",
+      "format": "spine",
+      "globalZ": -2.0
+    }
+  ]
+}

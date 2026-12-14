@@ -1,0 +1,30 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ray_skill2_self_f",
+      "z": "50",
+      "format": "spine"
+    },
+    {
+      "source": "ray_skill2_self_b",
+      "z": "-50",
+      "format": "spine"
+    },
+    {
+      "source": "ray_skill2_obake",
+      "z": "20",
+      "format": "spine"
+    },
+    {
+      "source": "ray_skil2_self_ring",
+      "x": "50.96",
+      "y": "665",
+      "z": "30",
+      "scale": "2,0.33",
+      "rotate": "8.5",
+      "delay": "1800",
+      "format": "particle"
+    }
+  ]
+}

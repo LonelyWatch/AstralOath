@@ -1,0 +1,674 @@
+{
+  "id": "c_angelica_m_skill_03",
+  "sourceFormat": "e7-stg",
+  "source": {
+    "entrypoint": {
+      "start": 1
+    },
+    "eventlisteners": [],
+    "entities": [
+      {
+        "state": "start",
+        "guid": 1,
+        "etty": "ENTRY"
+      },
+      {
+        "alone": true,
+        "time": 200,
+        "guid": 2,
+        "etty": "LAYOUT"
+      },
+      {
+        "time": 200,
+        "guid": 3,
+        "etty": "BGSHOW"
+      },
+      {
+        "ani": "skill3",
+        "guid": 4,
+        "etty": "ANI"
+      },
+      {
+        "color": "90,0,143,73",
+        "duration": -1,
+        "fadeIn": 200,
+        "category": "angelica_m_self",
+        "id": "cb_self_1",
+        "guid": 5,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_self_1",
+        "guid": 6,
+        "etty": "STOP"
+      },
+      {
+        "source": "angelica_m_skill_03_01.cfx",
+        "scale": 1.0,
+        "location": 5,
+        "guid": 7,
+        "etty": "EFFECT"
+      },
+      {
+        "disable_restore": true,
+        "target_node": 5,
+        "source": "angelica_m_sk3eff_node.scsp",
+        "guid": 8,
+        "etty": "NODE_ANI"
+      },
+      {
+        "args": "sk_c2062_3",
+        "curtain_color": "255,255,255,255",
+        "guid": 9,
+        "etty": "CUTIN"
+      },
+      {
+        "location": 11,
+        "time": 200,
+        "guid": 10,
+        "etty": "CAM"
+      },
+      {
+        "guid": 11,
+        "etty": "IDLE"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.2911877,0.9548611,1,1",
+        "time": 200,
+        "guid": 12,
+        "etty": "ZOOM"
+      },
+      {
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "guid": 13,
+        "etty": "HIT"
+      },
+      {
+        "mode": 1,
+        "guid": 14,
+        "etty": "LAYOUT"
+      },
+      {
+        "guid": 15,
+        "etty": "CAM"
+      },
+      {
+        "show": true,
+        "time": 800,
+        "guid": 16,
+        "etty": "BGSHOW"
+      },
+      {
+        "scale": "1.2",
+        "guid": 17,
+        "etty": "ZOOM"
+      },
+      {
+        "source": "angelica_m_skill_03_02.cfx",
+        "y": 60.0,
+        "scale": 1.0,
+        "location": 31,
+        "guid": 18,
+        "etty": "EFFECT"
+      },
+      {
+        "location": 31,
+        "y": 20.0,
+        "guid": 19,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.2",
+        "curve": "0.2911877,0.9548611,1,1",
+        "guid": 20,
+        "etty": "ZOOM"
+      },
+      {
+        "color": "255,255,255,255",
+        "accel": 1.0,
+        "opacity": 1.0,
+        "duration": 300,
+        "localZ": -1,
+        "globalZ": 999,
+        "fadeOut": 500,
+        "guid": 21,
+        "etty": "DARK"
+      },
+      {
+        "color": "255,255,255,0",
+        "duration": -1,
+        "alpha_channel": 0.0,
+        "category": "angelica_m_self2",
+        "id": "cb_self_2",
+        "guid": 22,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_self_2",
+        "guid": 23,
+        "etty": "STOP"
+      },
+      {
+        "curve": "0,0.1666666,0.5172414,0.9895833",
+        "time": 1200,
+        "guid": 24,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1",
+        "curve": "0,0.1666666,0.5172414,0.9895833",
+        "time": 1200,
+        "guid": 25,
+        "etty": "ZOOM"
+      },
+      {
+        "blend_target": 55,
+        "duration": -1,
+        "fadeIn": 200,
+        "alpha_channel": 0.0,
+        "category": "angelica_m_self",
+        "id": "cb_target_1",
+        "guid": 26,
+        "etty": "COLOR_BLEND"
+      },
+      {
+        "targetId": "cb_target_1",
+        "guid": 27,
+        "etty": "STOP"
+      },
+      {
+        "source": "angelica_m_skill_03_final.cfx",
+        "scale": 1.0,
+        "guid": 28,
+        "etty": "EFFECT"
+      },
+      {
+        "source": "angelica_m_skill_03_target.cfx",
+        "scale": 1.0,
+        "location": 6,
+        "guid": 29,
+        "etty": "EFFECT"
+      },
+      {
+        "location": 11,
+        "x": -40.0,
+        "curve": "0.03065134,0.1076389,0.2950191,0.9791666",
+        "time": 1500,
+        "guid": 30,
+        "etty": "CAM"
+      },
+      {
+        "scale": "1.3",
+        "curve": "0.03065134,0.1076389,0.2950191,0.9791666",
+        "time": 1500,
+        "guid": 31,
+        "etty": "ZOOM"
+      }
+    ],
+    "connections": [
+      {
+        "from": 1,
+        "to": 3,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 14,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 14,
+        "to": 16,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 9,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 7,
+        "to": 18,
+        "delay": 2900,
+        "when": 1,
+        "Desc": "2900",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 23,
+        "delay": 33,
+        "when": 1,
+        "Desc": "33",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 13,
+        "delay": 400,
+        "Desc": "400",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 24,
+        "to": 25,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 24,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 23,
+        "to": 27,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 26,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 21,
+        "to": 15,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 2,
+        "to": 10,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 9,
+        "to": 21,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 15,
+        "to": 28,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 13,
+        "to": 29,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 6,
+        "to": 22,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 11,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 11,
+        "to": 6,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 30,
+        "to": 31,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 10,
+        "to": 30,
+        "Desc": "",
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 18,
+        "to": 19,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 8,
+        "to": 5,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      },
+      {
+        "from": 4,
+        "to": 8,
+        "when": 1,
+        "Desc": "",
+        "Style": 1,
+        "etty": "CONNECTION"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "source": "cut/fhd/sk_c2062_3.webp",
+      "address": "characterlab/source/cut/fhd/sk_c2062_3.webp",
+      "type": "cutin"
+    },
+    {
+      "source": "effect/angeilica_m_skill_03_02_pati01.particle",
+      "address": "characterlab/source/effect/angeilica_m_skill_03_02_pati01.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/angelica_m_b_idle.cfx",
+      "address": "characterlab/source/effect/angelica_m_b_idle.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/angelica_m_b_idle_eff_b.atlas",
+      "address": "characterlab/source/effect/angelica_m_b_idle_eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_b_idle_eff_b.scsp",
+      "address": "characterlab/source/effect/angelica_m_b_idle_eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_b_idle_eff_b.sct",
+      "address": "characterlab/source/effect/angelica_m_b_idle_eff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_b_idle_eff_f.atlas",
+      "address": "characterlab/source/effect/angelica_m_b_idle_eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_b_idle_eff_f.scsp",
+      "address": "characterlab/source/effect/angelica_m_b_idle_eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_b_idle_eff_f.sct",
+      "address": "characterlab/source/effect/angelica_m_b_idle_eff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_sk1eff_b.atlas",
+      "address": "characterlab/source/effect/angelica_m_sk1eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_sk1eff_b.scsp",
+      "address": "characterlab/source/effect/angelica_m_sk1eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_sk1eff_b.sct",
+      "address": "characterlab/source/effect/angelica_m_sk1eff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_sk1eff_f.atlas",
+      "address": "characterlab/source/effect/angelica_m_sk1eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_sk1eff_f.scsp",
+      "address": "characterlab/source/effect/angelica_m_sk1eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_sk1eff_f.sct",
+      "address": "characterlab/source/effect/angelica_m_sk1eff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_sk3_1eff_b.atlas",
+      "address": "characterlab/source/effect/angelica_m_sk3_1eff_b.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_sk3_1eff_b.scsp",
+      "address": "characterlab/source/effect/angelica_m_sk3_1eff_b.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_sk3_1eff_b.sct",
+      "address": "characterlab/source/effect/angelica_m_sk3_1eff_b.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_sk3_1eff_f.atlas",
+      "address": "characterlab/source/effect/angelica_m_sk3_1eff_f.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_sk3_1eff_f.scsp",
+      "address": "characterlab/source/effect/angelica_m_sk3_1eff_f.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_sk3_1eff_f.sct",
+      "address": "characterlab/source/effect/angelica_m_sk3_1eff_f.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_sk3_2eff.atlas",
+      "address": "characterlab/source/effect/angelica_m_sk3_2eff.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_m_sk3_2eff.scsp",
+      "address": "characterlab/source/effect/angelica_m_sk3_2eff.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_m_sk3_2eff.sct",
+      "address": "characterlab/source/effect/angelica_m_sk3_2eff.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_m_skill_01.cfx",
+      "address": "characterlab/source/effect/angelica_m_skill_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_01.cfx",
+      "address": "characterlab/source/effect/angelica_m_skill_03_01.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_02.cfx",
+      "address": "characterlab/source/effect/angelica_m_skill_03_02.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_final.cfx",
+      "address": "characterlab/source/effect/angelica_m_skill_03_final.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_final_pati01.particle",
+      "address": "characterlab/source/effect/angelica_m_skill_03_final_pati01.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_final_pati02.particle",
+      "address": "characterlab/source/effect/angelica_m_skill_03_final_pati02.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_target.cfx",
+      "address": "characterlab/source/effect/angelica_m_skill_03_target.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "effect/angelica_m_skill_03_target_pati01.particle",
+      "address": "characterlab/source/effect/angelica_m_skill_03_target_pati01.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/angelica_sk2eff_self.atlas",
+      "address": "characterlab/source/effect/angelica_sk2eff_self.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_sk2eff_self.scsp",
+      "address": "characterlab/source/effect/angelica_sk2eff_self.scsp",
+      "type": "skeleton"
+    },
+    {
+      "source": "effect/angelica_sk2effatlas.atlas",
+      "address": "characterlab/source/effect/angelica_sk2effatlas.atlas",
+      "type": "atlas"
+    },
+    {
+      "source": "effect/angelica_sk2effatlas.sct",
+      "address": "characterlab/source/effect/angelica_sk2effatlas.sct",
+      "type": "texture"
+    },
+    {
+      "source": "effect/angelica_skill_01_pati1.particle",
+      "address": "characterlab/source/effect/angelica_skill_01_pati1.particle",
+      "type": "particle"
+    },
+    {
+      "source": "effect/angelica_skill_02_self.cfx",
+      "address": "characterlab/source/effect/angelica_skill_02_self.cfx",
+      "type": "effect"
+    },
+    {
+      "source": "model/angelica_m.timeline",
+      "address": "characterlab/source/model/angelica_m.timeline",
+      "type": "timeline"
+    },
+    {
+      "source": "particle/aura_02.sct",
+      "address": "characterlab/source/particle/aura_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/cross_02.sct",
+      "address": "characterlab/source/particle/cross_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_01.sct",
+      "address": "characterlab/source/particle/pati_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/pati_03.sct",
+      "address": "characterlab/source/particle/pati_03.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_01.sct",
+      "address": "characterlab/source/particle/ticle_01.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/ticle_02.sct",
+      "address": "characterlab/source/particle/ticle_02.sct",
+      "type": "texture"
+    },
+    {
+      "source": "particle/zodiac_star1.sct",
+      "address": "characterlab/source/particle/zodiac_star1.sct",
+      "type": "texture"
+    },
+    {
+      "source": "spani/angelica_m_sk3eff_node.scsp",
+      "address": "characterlab/source/spani/angelica_m_sk3eff_node.scsp",
+      "type": "skeleton"
+    }
+  ],
+  "diagnostics": []
+}

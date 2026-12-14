@@ -3605,6 +3605,10 @@
       "Source": "effect_reduce_debuff"
     },
     {
+      "Name": "EffectReduceSoul",
+      "Source": "effect_reduce_soul"
+    },
+    {
       "Name": "EffectRevive",
       "Source": "effect_revive"
     },
@@ -13029,6 +13033,10 @@
       "Source": "status_Bleed"
     },
     {
+      "Name": "StatusBloodAura",
+      "Source": "status_BloodAura"
+    },
+    {
       "Name": "StatusBomb",
       "Source": "status_Bomb"
     },
@@ -13103,6 +13111,10 @@
     {
       "Name": "StatusLaceration",
       "Source": "status_Laceration"
+    },
+    {
+      "Name": "StatusLifesteal",
+      "Source": "status_Lifesteal"
     },
     {
       "Name": "StatusMagicBarrier",

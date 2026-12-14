@@ -1,0 +1,146 @@
+
+elphelt_skeff_sk2_target_f.sct
+size: 256,1065
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+attack_fire_1
+  rotate: false
+  xy: 2, 162
+  size: 151, 141
+  orig: 151, 141
+  offset: 0, 0
+  index: -1
+attack_fire_2
+  rotate: false
+  xy: 2, 305
+  size: 151, 141
+  orig: 151, 141
+  offset: 0, 0
+  index: -1
+attack_fire_3
+  rotate: false
+  xy: 2, 448
+  size: 151, 141
+  orig: 151, 141
+  offset: 0, 0
+  index: -1
+kenfire_b_1_2
+  rotate: false
+  xy: 2, 591
+  size: 127, 79
+  orig: 127, 79
+  offset: 0, 0
+  index: -1
+kenfire_b_1_3
+  rotate: false
+  xy: 2, 672
+  size: 127, 79
+  orig: 127, 79
+  offset: 0, 0
+  index: -1
+potal_b1_01
+  rotate: true
+  xy: 186, 2
+  size: 88, 36
+  orig: 88, 36
+  offset: 0, 0
+  index: -1
+potal_b1_02
+  rotate: true
+  xy: 186, 92
+  size: 88, 36
+  orig: 88, 36
+  offset: 0, 0
+  index: -1
+potal_b1_03
+  rotate: false
+  xy: 155, 554
+  size: 88, 36
+  orig: 88, 36
+  offset: 0, 0
+  index: -1
+skill2_target_fire_b1_s1_1
+  rotate: false
+  xy: 155, 306
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+skill2_target_fire_b1_s1_2
+  rotate: false
+  xy: 155, 430
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+skill2_target_fire_b1_s1_3
+  rotate: false
+  xy: 155, 182
+  size: 99, 122
+  orig: 99, 122
+  offset: 0, 0
+  index: -1
+skill2_target_fire_s1_1
+  rotate: true
+  xy: 131, 713
+  size: 81, 119
+  orig: 81, 119
+  offset: 0, 0
+  index: -1
+skill2_target_fire_s1_2
+  rotate: true
+  xy: 130, 796
+  size: 81, 119
+  orig: 81, 119
+  offset: 0, 0
+  index: -1
+skill2_target_fire_s1_3
+  rotate: true
+  xy: 2, 865
+  size: 81, 119
+  orig: 81, 119
+  offset: 0, 0
+  index: -1
+smoke_02
+  rotate: false
+  xy: 2, 2
+  size: 182, 158
+  orig: 182, 158
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 131, 592
+  size: 120, 119
+  orig: 120, 119
+  offset: 0, 0
+  index: -1
+smoke_2
+  rotate: false
+  xy: 2, 753
+  size: 126, 110
+  orig: 126, 110
+  offset: 0, 0
+  index: -1
+smoke_3
+  rotate: false
+  xy: 122, 958
+  size: 109, 105
+  orig: 109, 105
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 123, 879
+  size: 119, 77
+  orig: 119, 77
+  offset: 0, 0
+  index: -1
+smoke_5
+  rotate: false
+  xy: 2, 948
+  size: 118, 110
+  orig: 118, 110
+  offset: 0, 0
+  index: -1

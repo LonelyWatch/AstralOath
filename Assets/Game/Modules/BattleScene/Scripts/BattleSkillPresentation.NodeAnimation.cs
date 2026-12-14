@@ -18,6 +18,7 @@ namespace AstralOath.Client.BattleScene
             public readonly Quaternion Rotation;
             public readonly Vector3 Scale;
             public Action ReleaseReaction;
+            public Action ReleaseOnLayoutReset;
             public bool IndependentReaction;
 
             public NodeActorBinding(Transform body, NodeActorBinding previous)
@@ -41,6 +42,13 @@ namespace AstralOath.Client.BattleScene
         {
             var renderer = actor ? actor.PresentationRenderer : null;
             return renderer && nodeActorBindings.TryGetValue(renderer.transform, out var binding) && binding.ReleaseReaction != null;
+        }
+
+        private void RestoreCasterLayout()
+        {
+            var renderer = caster ? caster.PresentationRenderer : null;
+            if (renderer && nodeActorBindings.TryGetValue(renderer.transform, out var current))
+                current.ReleaseOnLayoutReset?.Invoke();
         }
 
         private static string NodeAnimationSource(JObject node)
@@ -132,7 +140,12 @@ namespace AstralOath.Client.BattleScene
             float until = time + sampler.Duration;
             bool holdPose = (bool?)node["disable_restore"] ?? false;
             Vector2 offset = new Vector2(Number(node, "offset_x"), Number(node, "offset_y")) * SourcePixel;
+            bool released = false;
             var bindings = new NodeActorBinding[actors.Length];
+            // Both rigs use a root at the bottom of the moon shot. The node holds its
+            // displacement through the cutin, until the stage resets its layout.
+            if (screenPivot && !affectedActors && source == "spani/haste_m_sk3_node1.scsp")
+                offset += MoonShotOrigin * SourcePixel;
             var contactTrack = source == "spani/kylon_sk3eff_node.scsp"
                 ? Document(source)?["animations"]?["animation"]?["bones"]?[bone]?["translate"]?.Last as JObject : null;
             var contactEnd = contactTrack == null ? Vector2.zero :
@@ -145,6 +158,7 @@ namespace AstralOath.Client.BattleScene
                 nodeActorBindings.TryGetValue(body, out var previous);
                 previous?.ReleaseReaction?.Invoke();
                 var binding = new NodeActorBinding(body, previous);
+                if (screenPivot && !affectedActors && holdPose) binding.ReleaseOnLayoutReset = Release;
                 bindings[index] = binding;
                 nodeActorBindings[body] = binding;
                 if (affectedActors && node["timeline"] is JArray frames)
@@ -223,6 +237,7 @@ namespace AstralOath.Client.BattleScene
 
             void UpdatePose(float delta)
             {
+                if (released) return;
                 if (sampler.Time < sampler.Duration) sampler.Tick(Mathf.Min(delta, sampler.Duration - sampler.Time));
                 if (!sampler.TryGetBoneSkeletonPosition(bone, out var position) || !sampler.TryGetBonePose(bone, out var pose)) return;
                 var translation = new Vector3((position.x + offset.x) * facing, position.y + offset.y, 0f);
@@ -257,6 +272,8 @@ namespace AstralOath.Client.BattleScene
 
             void Release()
             {
+                if (released) return;
+                released = true;
                 sampler.Dispose();
                 foreach (var binding in bindings)
                 {

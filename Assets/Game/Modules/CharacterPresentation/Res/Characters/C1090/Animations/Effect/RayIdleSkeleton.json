@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/ray_idle.scsp/json",
+  "atlasAddress": "characterlab/source/effect/ray_idle.atlas",
+  "pages": [
+    {
+      "name": "ray_idle.sct",
+      "address": "characterlab/source/effect/ray_idle.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

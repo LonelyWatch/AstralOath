@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/stse_critup.scsp/json",
+  "atlasAddress": "characterlab/source/effect/stse_critup.atlas",
+  "pages": [
+    {
+      "name": "stse_critup.sct",
+      "address": "characterlab/source/effect/stse_critup.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

@@ -1,0 +1,258 @@
+
+roenna_bi_ready_eff.sct
+size: 510,1012
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flamedust_1
+  rotate: false
+  xy: 171, 298
+  size: 139, 182
+  orig: 139, 182
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: false
+  xy: 271, 2
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: false
+  xy: 2, 298
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+heal_2
+  rotate: false
+  xy: 312, 293
+  size: 159, 172
+  orig: 159, 172
+  offset: 0, 0
+  index: -1
+heal_glow
+  rotate: false
+  xy: 2, 2
+  size: 267, 294
+  orig: 267, 294
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: true
+  xy: 2, 514
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+roenna/ring_1_b
+  rotate: false
+  xy: 171, 482
+  size: 89, 21
+  orig: 89, 21
+  offset: 0, 0
+  index: -1
+roenna/ring_1_f
+  rotate: false
+  xy: 267, 818
+  size: 105, 36
+  orig: 105, 36
+  offset: 0, 0
+  index: -1
+roenna/ring_2_b
+  rotate: false
+  xy: 173, 983
+  size: 112, 20
+  orig: 112, 20
+  offset: 0, 0
+  index: -1
+roenna/ring_2_f
+  rotate: true
+  xy: 443, 169
+  size: 122, 32
+  orig: 122, 32
+  offset: 0, 0
+  index: -1
+roenna/ring_3_b
+  rotate: true
+  xy: 482, 2
+  size: 137, 22
+  orig: 137, 22
+  offset: 0, 0
+  index: -1
+roenna/ring_3_f
+  rotate: true
+  xy: 439, 2
+  size: 165, 41
+  orig: 165, 41
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_1_1
+  rotate: true
+  xy: 473, 293
+  size: 109, 28
+  orig: 109, 28
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_1_2
+  rotate: true
+  xy: 488, 904
+  size: 64, 20
+  orig: 64, 20
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_2_1
+  rotate: false
+  xy: 387, 747
+  size: 119, 94
+  orig: 119, 94
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_2_2
+  rotate: true
+  xy: 276, 856
+  size: 44, 87
+  orig: 44, 87
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_2_3
+  rotate: true
+  xy: 378, 904
+  size: 47, 83
+  orig: 47, 83
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_2_4
+  rotate: true
+  xy: 426, 953
+  size: 56, 60
+  orig: 56, 60
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_3_1
+  rotate: false
+  xy: 473, 404
+  size: 32, 48
+  orig: 32, 48
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_3_2
+  rotate: false
+  xy: 387, 635
+  size: 121, 110
+  orig: 121, 110
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_3_3
+  rotate: false
+  xy: 140, 514
+  size: 120, 175
+  orig: 120, 175
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_3_4
+  rotate: false
+  xy: 391, 953
+  size: 33, 57
+  orig: 33, 57
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_3_5
+  rotate: false
+  xy: 148, 691
+  size: 117, 167
+  orig: 117, 167
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_4
+  rotate: false
+  xy: 2, 727
+  size: 144, 188
+  orig: 144, 188
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_1
+  rotate: true
+  xy: 463, 904
+  size: 34, 14
+  orig: 34, 14
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_2
+  rotate: true
+  xy: 482, 141
+  size: 65, 26
+  orig: 65, 26
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_3
+  rotate: false
+  xy: 378, 843
+  size: 117, 59
+  orig: 117, 59
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_4
+  rotate: false
+  xy: 148, 860
+  size: 126, 48
+  orig: 126, 48
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_5
+  rotate: false
+  xy: 287, 965
+  size: 102, 28
+  orig: 102, 28
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_6
+  rotate: false
+  xy: 173, 910
+  size: 104, 71
+  orig: 104, 71
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_5_7
+  rotate: false
+  xy: 279, 902
+  size: 97, 61
+  orig: 97, 61
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_glow_1
+  rotate: false
+  xy: 267, 652
+  size: 118, 164
+  orig: 118, 164
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_glow_2
+  rotate: false
+  xy: 366, 467
+  size: 111, 166
+  orig: 111, 166
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_glow_3
+  rotate: false
+  xy: 262, 482
+  size: 102, 168
+  orig: 102, 168
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_glow_4
+  rotate: true
+  xy: 2, 917
+  size: 93, 169
+  orig: 93, 169
+  offset: 0, 0
+  index: -1
+roenna/ro_ief_glow_5
+  rotate: true
+  xy: 271, 205
+  size: 86, 170
+  orig: 86, 170
+  offset: 0, 0
+  index: -1

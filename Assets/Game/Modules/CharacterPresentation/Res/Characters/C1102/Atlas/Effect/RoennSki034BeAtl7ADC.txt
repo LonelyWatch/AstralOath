@@ -1,0 +1,48 @@
+
+roenna_skill_03_4_beam.sct
+size: 271,253
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cross2_line
+  rotate: true
+  xy: 2, 156
+  size: 20, 113
+  orig: 20, 113
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 2, 178
+  size: 73, 73
+  orig: 73, 73
+  offset: 0, 0
+  index: -1
+light_pillar_1
+  rotate: false
+  xy: 156, 2
+  size: 101, 185
+  orig: 101, 185
+  offset: 0, 0
+  index: -1
+pillar_fire
+  rotate: true
+  xy: 77, 194
+  size: 51, 192
+  orig: 51, 192
+  offset: 0, 0
+  index: -1
+staff_head
+  rotate: false
+  xy: 117, 156
+  size: 29, 36
+  orig: 29, 36
+  offset: 0, 0
+  index: -1

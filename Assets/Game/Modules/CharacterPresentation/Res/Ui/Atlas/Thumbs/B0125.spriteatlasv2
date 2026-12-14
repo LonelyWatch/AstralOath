@@ -14,5 +14,6 @@ SpriteAtlasAsset:
     - {fileID: 102900000, guid: 0ea5a187f0190034e9804c748bac6143, type: 3}
     - {fileID: 102900000, guid: 98853c4796fd744429d3340a67e28fa4, type: 3}
     - {fileID: 102900000, guid: 3a06b3093c55df644bcbddaedaad55d0, type: 3}
+    - {fileID: 102900000, guid: 0a78b184191a580fac200973b25b80ff, type: 3}
     - {fileID: 102900000, guid: a125937e968565147b1e6c5820e31895, type: 3}
   m_IsVariant: 0

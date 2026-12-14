@@ -1,0 +1,15 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "angelica_m_b_idle_eff_b",
+      "z": "-20",
+      "format": "spine"
+    },
+    {
+      "source": "angelica_m_b_idle_eff_f",
+      "z": "20",
+      "format": "spine"
+    }
+  ]
+}

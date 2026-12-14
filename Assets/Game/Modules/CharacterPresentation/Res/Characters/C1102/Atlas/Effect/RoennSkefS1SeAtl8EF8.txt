@@ -1,0 +1,237 @@
+
+roenna_skeff_sk1_self.sct
+size: 1096,509
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flamedust_1
+  rotate: true
+  xy: 459, 171
+  size: 139, 182
+  orig: 139, 182
+  offset: 0, 0
+  index: -1
+flamedust_2
+  rotate: true
+  xy: 675, 2
+  size: 166, 201
+  orig: 166, 201
+  offset: 0, 0
+  index: -1
+flamedust_3
+  rotate: true
+  xy: 459, 2
+  size: 167, 214
+  orig: 167, 214
+  offset: 0, 0
+  index: -1
+flare/blight
+  rotate: false
+  xy: 224, 208
+  size: 174, 142
+  orig: 174, 142
+  offset: 0, 0
+  index: -1
+flare/prismlight_01
+  rotate: false
+  xy: 2, 2
+  size: 220, 220
+  orig: 220, 220
+  offset: 0, 0
+  index: -1
+flare/prismlight_02
+  rotate: false
+  xy: 224, 2
+  size: 233, 204
+  orig: 233, 204
+  offset: 0, 0
+  index: -1
+flare/prismlight_24
+  rotate: false
+  xy: 2, 224
+  size: 219, 219
+  orig: 219, 219
+  offset: 0, 0
+  index: -1
+flare/shine
+  rotate: false
+  xy: 223, 352
+  size: 163, 155
+  orig: 163, 155
+  offset: 0, 0
+  index: -1
+flare/shockwave03_01
+  rotate: false
+  xy: 630, 312
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flare/shockwave03_04
+  rotate: false
+  xy: 850, 173
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 878, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 764, 170
+  size: 84, 84
+  orig: 84, 84
+  offset: 0, 0
+  index: -1
+ring&circle/ring_flash
+  rotate: false
+  xy: 801, 344
+  size: 145, 145
+  orig: 145, 145
+  offset: 0, 0
+  index: -1
+ring&circle/scan_glow3
+  rotate: false
+  xy: 459, 312
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_1_b
+  rotate: true
+  xy: 1049, 2
+  size: 139, 45
+  orig: 139, 45
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_1_f
+  rotate: false
+  xy: 2, 445
+  size: 164, 62
+  orig: 164, 62
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_2_b
+  rotate: true
+  xy: 681, 170
+  size: 140, 40
+  orig: 140, 40
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_2_f
+  rotate: true
+  xy: 400, 208
+  size: 164, 57
+  orig: 164, 57
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_3_b
+  rotate: true
+  xy: 643, 171
+  size: 139, 36
+  orig: 139, 36
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_3_f
+  rotate: true
+  xy: 1021, 173
+  size: 165, 54
+  orig: 165, 54
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_4_b
+  rotate: true
+  xy: 723, 170
+  size: 140, 39
+  orig: 140, 39
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_4_f
+  rotate: true
+  xy: 1021, 340
+  size: 165, 55
+  orig: 165, 55
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_b_1l
+  rotate: false
+  xy: 764, 256
+  size: 67, 39
+  orig: 67, 39
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_b_1r
+  rotate: false
+  xy: 388, 374
+  size: 46, 35
+  orig: 46, 35
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_b_2l
+  rotate: false
+  xy: 168, 445
+  size: 48, 36
+  orig: 48, 36
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_b_2r
+  rotate: false
+  xy: 509, 483
+  size: 42, 24
+  orig: 42, 24
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_t_1l
+  rotate: false
+  xy: 388, 411
+  size: 40, 31
+  orig: 40, 31
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_t_1r
+  rotate: false
+  xy: 388, 444
+  size: 38, 31
+  orig: 38, 31
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_t_2l
+  rotate: true
+  xy: 428, 444
+  size: 33, 29
+  orig: 33, 29
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_5_t_2r
+  rotate: false
+  xy: 1049, 143
+  size: 37, 28
+  orig: 37, 28
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_h
+  rotate: true
+  xy: 979, 344
+  size: 105, 36
+  orig: 105, 36
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_h_1
+  rotate: true
+  xy: 948, 344
+  size: 119, 29
+  orig: 119, 29
+  offset: 0, 0
+  index: -1
+roenna/ring_dis_h_2
+  rotate: false
+  xy: 388, 483
+  size: 119, 24
+  orig: 119, 24
+  offset: 0, 0
+  index: -1

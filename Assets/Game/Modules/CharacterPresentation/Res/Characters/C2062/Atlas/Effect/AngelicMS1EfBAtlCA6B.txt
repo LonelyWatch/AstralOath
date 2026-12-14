@@ -1,0 +1,41 @@
+
+angelica_m_sk1eff_b.sct
+size: 215,466
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+agl_s1_1b
+  rotate: false
+  xy: 2, 397
+  size: 125, 67
+  orig: 125, 67
+  offset: 0, 0
+  index: -1
+agl_s1_2b
+  rotate: false
+  xy: 129, 397
+  size: 76, 57
+  orig: 76, 57
+  offset: 0, 0
+  index: -1
+agl_s1_3b
+  rotate: false
+  xy: 173, 226
+  size: 38, 36
+  orig: 38, 36
+  offset: 0, 0
+  index: -1
+agl_s1b
+  rotate: true
+  xy: 2, 2
+  size: 222, 211
+  orig: 222, 211
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 226
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,76 @@
+
+elphelt_skeff_sk2_last_f.sct
+size: 250,1130
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 791
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sk2_slash_1
+  rotate: false
+  xy: 116, 396
+  size: 112, 374
+  orig: 112, 374
+  offset: 0, 0
+  index: -1
+sk2_slash_2
+  rotate: false
+  xy: 2, 397
+  size: 112, 392
+  orig: 112, 392
+  offset: 0, 0
+  index: -1
+sk2_slash_3
+  rotate: false
+  xy: 98, 2
+  size: 112, 392
+  orig: 112, 392
+  offset: 0, 0
+  index: -1
+sk2_slash_4
+  rotate: false
+  xy: 2, 2
+  size: 94, 393
+  orig: 94, 393
+  offset: 0, 0
+  index: -1
+sk2_slash_5
+  rotate: false
+  xy: 173, 772
+  size: 75, 356
+  orig: 75, 356
+  offset: 0, 0
+  index: -1
+sk2_slash_6
+  rotate: true
+  xy: 2, 962
+  size: 56, 74
+  orig: 56, 74
+  offset: 0, 0
+  index: -1
+sk2_slash_7
+  rotate: false
+  xy: 78, 962
+  size: 56, 74
+  orig: 56, 74
+  offset: 0, 0
+  index: -1
+sk3_cake_heart_1
+  rotate: false
+  xy: 43, 1038
+  size: 45, 38
+  orig: 45, 38
+  offset: 0, 0
+  index: -1
+sk3_cake_heart_2
+  rotate: true
+  xy: 2, 1020
+  size: 46, 39
+  orig: 46, 39
+  offset: 0, 0
+  index: -1

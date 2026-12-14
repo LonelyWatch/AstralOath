@@ -1,0 +1,34 @@
+
+elphelt_skeff_sk3_bullet_bg_b.sct
+size: 1168,946
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bg
+  rotate: true
+  xy: 1030, 479
+  size: 244, 119
+  orig: 244, 119
+  offset: 0, 0
+  index: -1
+light_halfcicle_01
+  rotate: true
+  xy: 1030, 725
+  size: 211, 136
+  orig: 211, 136
+  offset: 0, 0
+  index: -1
+sk3_bg_03
+  rotate: false
+  xy: 2, 2
+  size: 1029, 475
+  orig: 1029, 475
+  offset: 0, 0
+  index: -1
+sk3_bg_04
+  rotate: false
+  xy: 2, 479
+  size: 1026, 465
+  orig: 1026, 465
+  offset: 0, 0
+  index: -1

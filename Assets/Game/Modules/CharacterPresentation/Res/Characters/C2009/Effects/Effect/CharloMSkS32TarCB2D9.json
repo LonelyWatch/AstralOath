@@ -1,0 +1,14 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "charlotte_m_skeff_sk3_1",
+      "format": "spine"
+    },
+    {
+      "source": "charlotte_m_skeff_sk3_bg",
+      "format": "spine",
+      "globalZ": -0.8
+    }
+  ]
+}

@@ -17,7 +17,7 @@ COMMON={
     'buff_remove':'effect_dispel','debuff_remove':'effect_cleanse','buff_down':'effect_reduce_buff',
     'debuff_down':'effect_reduce_debuff','coop':'effect_dual_attack','dhp':'effect_injury',
     'counter':'effect_counter','nocounterattack':'effect_no_counter','revive':'effect_revive',
-    'reviveblock':'effect_no_revive','ab_up':'effect_raise','ab_down':'effect_reduce',
+    'reviveblock':'effect_no_revive','soul_down':'effect_reduce_soul','ab_up':'effect_raise','ab_down':'effect_reduce',
     'add_turn':'effect_extra_turn','cool_down':'effect_reduce_cd','cool_up':'effect_extend_cd',
     'con_up':'effect_hit','cri_confirmed':'effect_critical','dmg_reduce':'effect_guard','guard':'effect_share',
     'dmg_limit':'status_DamageLimit','defpen_reduce':'status_PenetrationResistanceUp'}

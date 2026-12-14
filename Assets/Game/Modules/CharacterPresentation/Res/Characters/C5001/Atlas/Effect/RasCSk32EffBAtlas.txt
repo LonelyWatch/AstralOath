@@ -1,0 +1,167 @@
+
+ras_c_sk3_2eff_b.sct
+size: 1623,247
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+crash_1_2
+  rotate: false
+  xy: 242, 193
+  size: 46, 22
+  orig: 46, 22
+  offset: 0, 0
+  index: -1
+crash_1_5
+  rotate: true
+  xy: 529, 189
+  size: 34, 26
+  orig: 34, 26
+  offset: 0, 0
+  index: -1
+crash_1_6
+  rotate: false
+  xy: 998, 2
+  size: 170, 175
+  orig: 170, 175
+  offset: 0, 0
+  index: -1
+crash_2_2
+  rotate: true
+  xy: 666, 2
+  size: 236, 175
+  orig: 236, 175
+  offset: 0, 0
+  index: -1
+crash_3_8
+  rotate: false
+  xy: 398, 2
+  size: 266, 185
+  orig: 266, 185
+  offset: 0, 0
+  index: -1
+crash_4_3
+  rotate: false
+  xy: 2, 2
+  size: 394, 189
+  orig: 394, 189
+  offset: 0, 0
+  index: -1
+crash_4_4
+  rotate: false
+  xy: 275, 217
+  size: 42, 22
+  orig: 42, 22
+  offset: 0, 0
+  index: -1
+crash_8_7
+  rotate: false
+  xy: 159, 225
+  size: 114, 17
+  orig: 114, 17
+  offset: 0, 0
+  index: -1
+dustf_b_1_3
+  rotate: true
+  xy: 319, 193
+  size: 31, 69
+  orig: 31, 69
+  offset: 0, 0
+  index: -1
+en_rc_1_6
+  rotate: true
+  xy: 390, 193
+  size: 31, 55
+  orig: 31, 55
+  offset: 0, 0
+  index: -1
+fire_rc_2_1
+  rotate: true
+  xy: 843, 2
+  size: 210, 153
+  orig: 210, 153
+  offset: 0, 0
+  index: -1
+fire_rc_2_2
+  rotate: false
+  xy: 2, 193
+  size: 80, 52
+  orig: 80, 52
+  offset: 0, 0
+  index: -1
+fire_rc_2_3
+  rotate: false
+  xy: 84, 193
+  size: 73, 39
+  orig: 73, 39
+  offset: 0, 0
+  index: -1
+fire_rc_2_4
+  rotate: false
+  xy: 1324, 2
+  size: 168, 110
+  orig: 168, 110
+  offset: 0, 0
+  index: -1
+fire_rc_2_5
+  rotate: true
+  xy: 1494, 2
+  size: 167, 108
+  orig: 167, 108
+  offset: 0, 0
+  index: -1
+fire_rc_2_6
+  rotate: false
+  xy: 159, 193
+  size: 81, 30
+  orig: 81, 30
+  offset: 0, 0
+  index: -1
+fire_rc_2_8
+  rotate: false
+  xy: 1170, 156
+  size: 173, 81
+  orig: 173, 81
+  offset: 0, 0
+  index: -1
+fire_rc_2_9
+  rotate: false
+  xy: 1453, 171
+  size: 168, 68
+  orig: 168, 68
+  offset: 0, 0
+  index: -1
+fire_rc_3_1
+  rotate: false
+  xy: 998, 179
+  size: 125, 66
+  orig: 125, 66
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1170, 2
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+lightline_1_1
+  rotate: true
+  xy: 447, 189
+  size: 54, 80
+  orig: 54, 80
+  offset: 0, 0
+  index: -1
+lightline_1_2
+  rotate: false
+  xy: 1345, 114
+  size: 106, 130
+  orig: 106, 130
+  offset: 0, 0
+  index: -1
+whitebox
+  rotate: false
+  xy: 84, 234
+  size: 6, 6
+  orig: 6, 6
+  offset: 0, 0
+  index: -1

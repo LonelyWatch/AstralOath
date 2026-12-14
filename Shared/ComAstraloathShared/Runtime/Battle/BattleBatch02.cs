@@ -51,8 +51,14 @@ namespace AstralOath.Shared.Battle
                 foreach (var program in Passives(holder))
                 {
                     ResolveAnyDefeatPassive(holder, program);
+                    QueueAllyDefeat(holder, defeated, program);
                     foreach (var effect in program.Effects.Where(effect => effect.phase == "after_unit_defeated"))
                     {
+                        if (effect.operation == "death_target_heal")
+                        {
+                            HealOnEnemyDefeat(holder, defeated, program, effect);
+                            continue;
+                        }
                         if (effect.operation == "war_god_ally_death")
                         {
                             ResolveWarGodDeath(holder, defeated, effect);
@@ -93,6 +99,7 @@ namespace AstralOath.Shared.Battle
 
             private void FlushDeathGrowth()
             {
+                FlushAllyDefeats();
                 if (pendingDeathGrowth == null || pendingDeathGrowth.Count == 0) return;
                 var growth = pendingDeathGrowth.ToArray();
                 pendingDeathGrowth.Clear();

@@ -1,0 +1,62 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "ray_skill2_target",
+      "z": "50",
+      "delay": "0",
+      "format": "spine"
+    },
+    {
+      "source": "ray_skil2_target1",
+      "x": "120",
+      "y": "330",
+      "z": "30",
+      "rotate": "12",
+      "delay": "1166",
+      "format": "particle"
+    },
+    {
+      "source": "ray_skil2_target2",
+      "x": "350",
+      "y": "850",
+      "z": "30",
+      "rotate": "10",
+      "delay": "1166",
+      "format": "particle"
+    },
+    {
+      "source": "ray_skil2_target2",
+      "x": "100",
+      "y": "980",
+      "z": "30",
+      "rotate": "40",
+      "delay": "1166",
+      "format": "particle"
+    },
+    {
+      "source": "ray_skil2_target2",
+      "x": "-280",
+      "y": "600",
+      "z": "30",
+      "rotate": "-20",
+      "delay": "1150",
+      "format": "particle"
+    },
+    {
+      "source": "ray_skil2_target1",
+      "x": "-450",
+      "y": "1220",
+      "z": "30",
+      "rotate": "10",
+      "delay": "1166",
+      "format": "particle"
+    },
+    {
+      "source": "ray_skil2_target_pillar",
+      "z": "30",
+      "delay": "1166",
+      "format": "particle"
+    }
+  ]
+}

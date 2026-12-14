@@ -31,6 +31,9 @@ namespace AstralOath.Shared.Battle
                     int bonus = stat.value + owner.ModifiersFor(unit, program).PassiveStatBp;
                     switch (stat.operation)
                     {
+                        case "block_enemy_revive": unit.BlocksEnemyRevives = true; break;
+                        case "normal_hit_only": unit.NormalHitsOnly = true; break;
+                        case "defense_penetration": unit.PassivePenetration += stat.value; break;
                         case "passive_attack": unit.HighHealthAttack += bonus; break;
                         case "debuff_attack": unit.DebuffedAttackBonus += bonus; break;
                         case "debuff_speed": unit.DebuffedSpeedBonus += bonus; break;

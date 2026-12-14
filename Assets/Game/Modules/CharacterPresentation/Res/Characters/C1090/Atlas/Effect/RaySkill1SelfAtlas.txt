@@ -1,0 +1,83 @@
+
+ray_skill1_self.sct
+size: 497,169
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+skill1_b1
+  rotate: true
+  xy: 406, 2
+  size: 132, 89
+  orig: 132, 89
+  offset: 0, 0
+  index: -1
+skill1_b2
+  rotate: false
+  xy: 2, 78
+  size: 132, 89
+  orig: 132, 89
+  offset: 0, 0
+  index: -1
+skill1_b3
+  rotate: false
+  xy: 136, 78
+  size: 132, 89
+  orig: 132, 89
+  offset: 0, 0
+  index: -1
+skill1_b4
+  rotate: false
+  xy: 270, 78
+  size: 132, 89
+  orig: 132, 89
+  offset: 0, 0
+  index: -1
+skill1_f1
+  rotate: false
+  xy: 2, 38
+  size: 132, 38
+  orig: 132, 38
+  offset: 0, 0
+  index: -1
+skill1_f2
+  rotate: false
+  xy: 136, 38
+  size: 132, 38
+  orig: 132, 38
+  offset: 0, 0
+  index: -1
+skill1_f3
+  rotate: false
+  xy: 270, 38
+  size: 132, 38
+  orig: 132, 38
+  offset: 0, 0
+  index: -1
+skill1_flash1
+  rotate: false
+  xy: 103, 2
+  size: 99, 34
+  orig: 99, 34
+  offset: 0, 0
+  index: -1
+skill1_flash2
+  rotate: false
+  xy: 204, 2
+  size: 99, 34
+  orig: 99, 34
+  offset: 0, 0
+  index: -1
+skill1_flash3
+  rotate: false
+  xy: 305, 2
+  size: 99, 34
+  orig: 99, 34
+  offset: 0, 0
+  index: -1
+skill1_flash4
+  rotate: false
+  xy: 2, 2
+  size: 99, 34
+  orig: 99, 34
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,55 @@
+
+roenna_skill_03_3_front_pass.sct
+size: 413,461
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 267
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+pil_fire6
+  rotate: false
+  xy: 209, 286
+  size: 131, 167
+  orig: 131, 167
+  offset: 0, 0
+  index: -1
+pil_fire7
+  rotate: false
+  xy: 2, 131
+  size: 212, 134
+  orig: 212, 134
+  offset: 0, 0
+  index: -1
+pil_fire8
+  rotate: false
+  xy: 2, 2
+  size: 230, 127
+  orig: 230, 127
+  offset: 0, 0
+  index: -1
+pil_fire9
+  rotate: false
+  xy: 234, 2
+  size: 101, 282
+  orig: 101, 282
+  offset: 0, 0
+  index: -1
+pillar
+  rotate: false
+  xy: 342, 2
+  size: 69, 399
+  orig: 69, 399
+  offset: 0, 0
+  index: -1
+pillar_fire
+  rotate: false
+  xy: 156, 267
+  size: 51, 192
+  orig: 51, 192
+  offset: 0, 0
+  index: -1

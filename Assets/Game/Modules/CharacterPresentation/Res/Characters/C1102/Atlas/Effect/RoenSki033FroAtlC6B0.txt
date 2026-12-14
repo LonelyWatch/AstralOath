@@ -1,0 +1,349 @@
+
+roenna_skill_03_3_front.sct
+size: 1011,1281
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ball_deco1
+  rotate: false
+  xy: 282, 1111
+  size: 76, 56
+  orig: 76, 56
+  offset: 0, 0
+  index: -1
+ball_deco2
+  rotate: true
+  xy: 256, 915
+  size: 53, 39
+  orig: 53, 39
+  offset: 0, 0
+  index: -1
+ball_deco3
+  rotate: false
+  xy: 299, 823
+  size: 176, 132
+  orig: 176, 132
+  offset: 0, 0
+  index: -1
+cross1
+  rotate: false
+  xy: 877, 914
+  size: 119, 119
+  orig: 119, 119
+  offset: 0, 0
+  index: -1
+cross2_line
+  rotate: false
+  xy: 978, 596
+  size: 20, 113
+  orig: 20, 113
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 297, 957
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 889, 1168
+  size: 73, 73
+  orig: 73, 73
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: true
+  xy: 557, 1162
+  size: 117, 91
+  orig: 117, 91
+  offset: 0, 0
+  index: -1
+part_2
+  rotate: false
+  xy: 434, 1164
+  size: 121, 114
+  orig: 121, 114
+  offset: 0, 0
+  index: -1
+roenna_silhouette
+  rotate: true
+  xy: 877, 1035
+  size: 69, 119
+  orig: 69, 119
+  offset: 0, 0
+  index: -1
+sphere
+  rotate: false
+  xy: 131, 915
+  size: 123, 123
+  orig: 123, 123
+  offset: 0, 0
+  index: -1
+sphere2
+  rotate: false
+  xy: 752, 914
+  size: 123, 123
+  orig: 123, 123
+  offset: 0, 0
+  index: -1
+sphere_elec_10
+  rotate: false
+  xy: 2, 597
+  size: 297, 156
+  orig: 297, 156
+  offset: 0, 0
+  index: -1
+sphere_elec_11
+  rotate: false
+  xy: 484, 722
+  size: 280, 148
+  orig: 280, 148
+  offset: 0, 0
+  index: -1
+sphere_elec_12
+  rotate: false
+  xy: 766, 762
+  size: 243, 150
+  orig: 243, 150
+  offset: 0, 0
+  index: -1
+sphere_elec_13
+  rotate: false
+  xy: 805, 369
+  size: 198, 187
+  orig: 198, 187
+  offset: 0, 0
+  index: -1
+sphere_elec_14-1
+  rotate: true
+  xy: 301, 721
+  size: 100, 181
+  orig: 100, 181
+  offset: 0, 0
+  index: -1
+sphere_elec_14-2
+  rotate: true
+  xy: 795, 558
+  size: 100, 181
+  orig: 100, 181
+  offset: 0, 0
+  index: -1
+sphere_elec_14-3
+  rotate: true
+  xy: 795, 660
+  size: 100, 181
+  orig: 100, 181
+  offset: 0, 0
+  index: -1
+sphere_elec_15
+  rotate: false
+  xy: 360, 1111
+  size: 59, 56
+  orig: 59, 56
+  offset: 0, 0
+  index: -1
+sphere_elec_16
+  rotate: false
+  xy: 146, 1040
+  size: 98, 49
+  orig: 98, 49
+  offset: 0, 0
+  index: -1
+sphere_elec_18-1
+  rotate: false
+  xy: 421, 1111
+  size: 62, 51
+  orig: 62, 51
+  offset: 0, 0
+  index: -1
+sphere_elec_18-3
+  rotate: false
+  xy: 485, 1109
+  size: 62, 51
+  orig: 62, 51
+  offset: 0, 0
+  index: -1
+sphere_elec_18-4
+  rotate: false
+  xy: 549, 1109
+  size: 62, 51
+  orig: 62, 51
+  offset: 0, 0
+  index: -1
+sphere_elec_19-1
+  rotate: false
+  xy: 146, 1110
+  size: 134, 57
+  orig: 134, 57
+  offset: 0, 0
+  index: -1
+sphere_elec_19-2
+  rotate: true
+  xy: 650, 1109
+  size: 134, 57
+  orig: 134, 57
+  offset: 0, 0
+  index: -1
+sphere_elec_19-3
+  rotate: true
+  xy: 709, 1109
+  size: 134, 57
+  orig: 134, 57
+  offset: 0, 0
+  index: -1
+sphere_elec_19-4
+  rotate: true
+  xy: 768, 1134
+  size: 134, 57
+  orig: 134, 57
+  offset: 0, 0
+  index: -1
+sphere_elec_1_re
+  rotate: false
+  xy: 506, 2
+  size: 497, 365
+  orig: 497, 365
+  offset: 0, 0
+  index: -1
+sphere_elec_20-1
+  rotate: false
+  xy: 720, 1041
+  size: 93, 60
+  orig: 93, 60
+  offset: 0, 0
+  index: -1
+sphere_elec_20-2
+  rotate: true
+  xy: 815, 1039
+  size: 93, 60
+  orig: 93, 60
+  offset: 0, 0
+  index: -1
+sphere_elec_20-3
+  rotate: false
+  xy: 877, 1106
+  size: 93, 60
+  orig: 93, 60
+  offset: 0, 0
+  index: -1
+sphere_elec_20-4
+  rotate: true
+  xy: 827, 1168
+  size: 93, 60
+  orig: 93, 60
+  offset: 0, 0
+  index: -1
+sphere_elec_21-1
+  rotate: true
+  xy: 146, 1169
+  size: 110, 70
+  orig: 110, 70
+  offset: 0, 0
+  index: -1
+sphere_elec_21-2
+  rotate: true
+  xy: 218, 1169
+  size: 110, 70
+  orig: 110, 70
+  offset: 0, 0
+  index: -1
+sphere_elec_21-3
+  rotate: true
+  xy: 290, 1169
+  size: 110, 70
+  orig: 110, 70
+  offset: 0, 0
+  index: -1
+sphere_elec_21-4
+  rotate: true
+  xy: 362, 1169
+  size: 110, 70
+  orig: 110, 70
+  offset: 0, 0
+  index: -1
+sphere_elec_2_re
+  rotate: false
+  xy: 2, 2
+  size: 502, 419
+  orig: 502, 419
+  offset: 0, 0
+  index: -1
+sphere_elec_3
+  rotate: true
+  xy: 2, 1041
+  size: 238, 142
+  orig: 238, 142
+  offset: 0, 0
+  index: -1
+sphere_elec_4
+  rotate: true
+  xy: 301, 423
+  size: 296, 195
+  orig: 296, 195
+  offset: 0, 0
+  index: -1
+sphere_elec_5
+  rotate: false
+  xy: 506, 369
+  size: 297, 185
+  orig: 297, 185
+  offset: 0, 0
+  index: -1
+sphere_elec_6
+  rotate: false
+  xy: 2, 423
+  size: 297, 172
+  orig: 297, 172
+  offset: 0, 0
+  index: -1
+sphere_elec_7
+  rotate: false
+  xy: 477, 872
+  size: 273, 167
+  orig: 273, 167
+  offset: 0, 0
+  index: -1
+sphere_elec_8
+  rotate: false
+  xy: 2, 755
+  size: 295, 158
+  orig: 295, 158
+  offset: 0, 0
+  index: -1
+sphere_elec_9
+  rotate: false
+  xy: 498, 556
+  size: 295, 164
+  orig: 295, 164
+  offset: 0, 0
+  index: -1
+sphere_outside
+  rotate: false
+  xy: 2, 915
+  size: 127, 124
+  orig: 127, 124
+  offset: 0, 0
+  index: -1
+staff_head
+  rotate: false
+  xy: 978, 558
+  size: 29, 36
+  orig: 29, 36
+  offset: 0, 0
+  index: -1
+surface2-2
+  rotate: false
+  xy: 451, 1041
+  size: 267, 66
+  orig: 267, 66
+  offset: 0, 0
+  index: -1
+surface2-2blur
+  rotate: true
+  xy: 256, 970
+  size: 138, 38
+  orig: 138, 38
+  offset: 0, 0
+  index: -1

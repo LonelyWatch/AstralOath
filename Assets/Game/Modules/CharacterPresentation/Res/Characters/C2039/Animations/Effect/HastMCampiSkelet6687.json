@@ -1,0 +1,13 @@
+{
+  "version": "2.1.27",
+  "jsonAddress": "characterlab/source/effect/haste_m_camping.scsp/json",
+  "atlasAddress": "characterlab/source/effect/haste_m_camping.atlas",
+  "pages": [
+    {
+      "name": "haste_m_camping.sct",
+      "address": "characterlab/source/effect/haste_m_camping.sct"
+    }
+  ],
+  "premultipliedAlpha": true,
+  "scale": 0.01
+}

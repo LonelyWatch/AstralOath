@@ -1,0 +1,279 @@
+
+roenna_skill_03_4_1temple.sct
+size: 1523,985
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+177_ring1
+  rotate: false
+  xy: 1246, 483
+  size: 275, 275
+  orig: 275, 275
+  offset: 0, 0
+  index: -1
+177_ring2
+  rotate: false
+  xy: 788, 2
+  size: 275, 275
+  orig: 275, 275
+  offset: 0, 0
+  index: -1
+177_ring3
+  rotate: false
+  xy: 788, 279
+  size: 275, 275
+  orig: 275, 275
+  offset: 0, 0
+  index: -1
+177_ring4
+  rotate: false
+  xy: 417, 2
+  size: 275, 275
+  orig: 275, 275
+  offset: 0, 0
+  index: -1
+blight
+  rotate: true
+  xy: 417, 279
+  size: 157, 128
+  orig: 157, 128
+  offset: 0, 0
+  index: -1
+ceiling_mark
+  rotate: false
+  xy: 2, 2
+  size: 413, 459
+  orig: 413, 459
+  offset: 0, 0
+  index: -1
+ceiling_v02
+  rotate: true
+  xy: 2, 463
+  size: 392, 280
+  orig: 392, 280
+  offset: 0, 0
+  index: -1
+cross5
+  rotate: false
+  xy: 1255, 831
+  size: 115, 115
+  orig: 115, 115
+  offset: 0, 0
+  index: -1
+exp_deco1
+  rotate: false
+  xy: 1164, 572
+  size: 77, 86
+  orig: 77, 86
+  offset: 0, 0
+  index: -1
+exp_deco2
+  rotate: true
+  xy: 1397, 760
+  size: 152, 124
+  orig: 152, 124
+  offset: 0, 0
+  index: -1
+exp_deco3
+  rotate: true
+  xy: 1065, 2
+  size: 206, 158
+  orig: 206, 158
+  offset: 0, 0
+  index: -1
+exp_deco4
+  rotate: true
+  xy: 1065, 210
+  size: 206, 155
+  orig: 206, 155
+  offset: 0, 0
+  index: -1
+exp_ring5
+  rotate: true
+  xy: 694, 221
+  size: 94, 82
+  orig: 94, 82
+  offset: 0, 0
+  index: -1
+fire_p2_1
+  rotate: false
+  xy: 1418, 390
+  size: 98, 88
+  orig: 98, 88
+  offset: 0, 0
+  index: -1
+fire_p2_2
+  rotate: true
+  xy: 974, 556
+  size: 98, 88
+  orig: 98, 88
+  offset: 0, 0
+  index: -1
+fire_p2_3
+  rotate: false
+  xy: 1064, 572
+  size: 98, 88
+  orig: 98, 88
+  offset: 0, 0
+  index: -1
+fire_p2_4
+  rotate: true
+  xy: 694, 121
+  size: 98, 88
+  orig: 98, 88
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1065, 418
+  size: 152, 152
+  orig: 152, 152
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 547, 376
+  size: 73, 73
+  orig: 73, 73
+  offset: 0, 0
+  index: -1
+light_pillar_1
+  rotate: false
+  xy: 1418, 2
+  size: 101, 185
+  orig: 101, 185
+  offset: 0, 0
+  index: -1
+mark/mark_big_1
+  rotate: true
+  xy: 284, 463
+  size: 199, 502
+  orig: 199, 502
+  offset: 0, 0
+  index: -1
+mark/mark_big_10
+  rotate: false
+  xy: 237, 928
+  size: 69, 34
+  orig: 69, 34
+  offset: 0, 0
+  index: -1
+mark/mark_big_2
+  rotate: false
+  xy: 1091, 836
+  size: 162, 133
+  orig: 162, 133
+  offset: 0, 0
+  index: -1
+mark/mark_big_3
+  rotate: true
+  xy: 804, 836
+  size: 87, 285
+  orig: 87, 285
+  offset: 0, 0
+  index: -1
+mark/mark_big_4
+  rotate: false
+  xy: 1418, 189
+  size: 92, 199
+  orig: 92, 199
+  offset: 0, 0
+  index: -1
+mark/mark_big_5
+  rotate: true
+  xy: 688, 317
+  size: 134, 95
+  orig: 134, 95
+  offset: 0, 0
+  index: -1
+mark/mark_big_6
+  rotate: true
+  xy: 2, 928
+  size: 53, 233
+  orig: 53, 233
+  offset: 0, 0
+  index: -1
+mark/mark_big_7
+  rotate: false
+  xy: 1372, 914
+  size: 83, 69
+  orig: 83, 69
+  offset: 0, 0
+  index: -1
+mark/mark_big_8
+  rotate: false
+  xy: 788, 556
+  size: 184, 79
+  orig: 184, 79
+  offset: 0, 0
+  index: -1
+mark/mark_big_9
+  rotate: false
+  xy: 1246, 760
+  size: 149, 69
+  orig: 149, 69
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: true
+  xy: 694, 2
+  size: 117, 91
+  orig: 117, 91
+  offset: 0, 0
+  index: -1
+pillar
+  rotate: true
+  xy: 2, 857
+  size: 69, 399
+  orig: 69, 399
+  offset: 0, 0
+  index: -1
+pillar2_head
+  rotate: false
+  xy: 547, 279
+  size: 139, 95
+  orig: 139, 95
+  offset: 0, 0
+  index: -1
+pillar_g2
+  rotate: true
+  xy: 403, 836
+  size: 69, 399
+  orig: 69, 399
+  offset: 0, 0
+  index: -1
+pillar_inner
+  rotate: true
+  xy: 403, 907
+  size: 69, 399
+  orig: 69, 399
+  offset: 0, 0
+  index: -1
+pillar_inner_bottom
+  rotate: false
+  xy: 308, 928
+  size: 45, 45
+  orig: 45, 45
+  offset: 0, 0
+  index: -1
+ring1_1
+  rotate: false
+  xy: 284, 664
+  size: 479, 170
+  orig: 479, 170
+  offset: 0, 0
+  index: -1
+ring1_2
+  rotate: false
+  xy: 765, 664
+  size: 479, 170
+  orig: 479, 170
+  offset: 0, 0
+  index: -1
+ring1_3
+  rotate: true
+  xy: 1246, 2
+  size: 479, 170
+  orig: 479, 170
+  offset: 0, 0
+  index: -1

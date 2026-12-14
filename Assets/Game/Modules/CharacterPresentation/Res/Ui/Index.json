@@ -1868,6 +1868,32 @@
             ]
         },
         {
+            "id": "c1090",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0034",
+            "detailAddress": "character/ui/sprite/6a40b12191c85761b49cd2c0c3a58289",
+            "wideAddress": "character/ui/sprite/23486a59b8d35f4ca3ad42db1eecddd4",
+            "cardAddress": "character/ui/sprite/6a40b12191c85761b49cd2c0c3a58289",
+            "portraitAddress": "character/ui/skeleton/c1090/portrait",
+            "modelAddress": "character/ui/skeleton/c1090/model",
+            "skills": [
+                {
+                    "id": "c1090.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/aa2503f7946058efa35db2e29ae05152"
+                },
+                {
+                    "id": "c1090.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/c44c749b0a63518995226455ca9423bb"
+                },
+                {
+                    "id": "c1090.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/ff7d641e8cf35aa1a027dbab06a9a532"
+                }
+            ]
+        },
+        {
             "id": "c1091",
             "thumbnailGroupAddress": "character/ui/thumbs/g0034",
             "detailAddress": "character/ui/sprite/4a805bdefb9e59708140b678a09da09c",
@@ -2075,6 +2101,58 @@
             ]
         },
         {
+            "id": "c1102",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0034",
+            "detailAddress": "character/ui/sprite/3e9b7470755a5227adb44a7bc213a613",
+            "wideAddress": "character/ui/sprite/a39253feb9d85a4caafbed9add50a0e8",
+            "cardAddress": "character/ui/sprite/3e9b7470755a5227adb44a7bc213a613",
+            "portraitAddress": "character/ui/skeleton/c1102/portrait",
+            "modelAddress": "character/ui/skeleton/c1102/model",
+            "skills": [
+                {
+                    "id": "c1102.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/40ccb62abbce575ea45e7bf08735c63b"
+                },
+                {
+                    "id": "c1102.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/9ab204eb36695bd984610978a250fe7f"
+                },
+                {
+                    "id": "c1102.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/8f7bfab8a4825150b6be4d3a3750b6ec"
+                }
+            ]
+        },
+        {
+            "id": "c1105",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0034",
+            "detailAddress": "character/ui/sprite/df4a98e7138154719956257658d12d89",
+            "wideAddress": "character/ui/sprite/6f516874485e53949f1e7f4e10c62cdb",
+            "cardAddress": "character/ui/sprite/df4a98e7138154719956257658d12d89",
+            "portraitAddress": "character/ui/skeleton/c1105/portrait",
+            "modelAddress": "character/ui/skeleton/c1105/model",
+            "skills": [
+                {
+                    "id": "c1105.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/420cf5c77d4256ff8e85be298a9957f0"
+                },
+                {
+                    "id": "c1105.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/7d981e2a913a50f4888df8110fb51896"
+                },
+                {
+                    "id": "c1105.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/09dc209ffe365420a6c88a537d0d0ac2"
+                }
+            ]
+        },
+        {
             "id": "c2002",
             "thumbnailGroupAddress": "character/ui/thumbs/g0062",
             "detailAddress": "character/ui/sprite/0a661a6a81b998c4fa8d095a9a7585ec",
@@ -2253,6 +2331,32 @@
                     "id": "c2008.s3",
                     "variant": "normal",
                     "address": "character/ui/sprite/4f75c7446b585db6987c61a102d3623a"
+                }
+            ]
+        },
+        {
+            "id": "c2009",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0062",
+            "detailAddress": "character/ui/sprite/c17882ec8018503cb4bff735d9d5198d",
+            "wideAddress": "character/ui/sprite/da7477aeb57658cdb7e05747198a2a07",
+            "cardAddress": "character/ui/sprite/c17882ec8018503cb4bff735d9d5198d",
+            "portraitAddress": "character/ui/skeleton/c2009/portrait",
+            "modelAddress": "character/ui/skeleton/c2009/model",
+            "skills": [
+                {
+                    "id": "c2009.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/0c59acc39c48528c9002fb665043afef"
+                },
+                {
+                    "id": "c2009.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/c08dfdc71526524fad1a418a8acf351c"
+                },
+                {
+                    "id": "c2009.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/6fc2040ab12e5de4a9688075be37576c"
                 }
             ]
         },
@@ -2808,6 +2912,63 @@
             ]
         },
         {
+            "id": "c2039",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0063",
+            "detailAddress": "character/ui/sprite/d9ec11156a0f552d9d3c774ee458d18d",
+            "wideAddress": "character/ui/sprite/4392e860b1f754d69c47e79f5f58fdc4",
+            "cardAddress": "character/ui/sprite/d9ec11156a0f552d9d3c774ee458d18d",
+            "portraitAddress": "character/ui/skeleton/c2039/portrait",
+            "modelAddress": "character/ui/skeleton/c2039/model",
+            "skills": [
+                {
+                    "id": "c2039.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/4811bb760b16568bb1e00cc8bad2db7f"
+                },
+                {
+                    "id": "c2039.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/fdfa6e7112b65c83881a8200e1c99069"
+                },
+                {
+                    "id": "c2039.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/97745ab46fea52909ecd633c9cf1a25f"
+                },
+                {
+                    "id": "c2039.s4",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/4811bb760b16568bb1e00cc8bad2db7f"
+                }
+            ]
+        },
+        {
+            "id": "c2042",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0063",
+            "detailAddress": "character/ui/sprite/32b9085e4bcd505f9293b351973401ae",
+            "wideAddress": "character/ui/sprite/a63752e4707c58758858a9d77f30ef28",
+            "cardAddress": "character/ui/sprite/32b9085e4bcd505f9293b351973401ae",
+            "portraitAddress": "character/ui/skeleton/c2042/portrait",
+            "modelAddress": "character/ui/skeleton/c2042/model",
+            "skills": [
+                {
+                    "id": "c2042.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/b5125eb222f95e269eefbeb9e6f7b978"
+                },
+                {
+                    "id": "c2042.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/6809867af0f851c09426f121b411e366"
+                },
+                {
+                    "id": "c2042.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/8f4196bb63f25ac4b53f365c5c491cef"
+                }
+            ]
+        },
+        {
             "id": "c2043",
             "thumbnailGroupAddress": "character/ui/thumbs/g0063",
             "detailAddress": "character/ui/sprite/808916c3d1e7593abcdc2b9513ed146d",
@@ -3032,6 +3193,58 @@
                     "id": "c2054.s3",
                     "variant": "normal",
                     "address": "character/ui/sprite/45703214b69de3d43a17a8092b6977e8"
+                }
+            ]
+        },
+        {
+            "id": "c2062",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0064",
+            "detailAddress": "character/ui/sprite/beb7b6ae148551ef8a2fffcba7909ba9",
+            "wideAddress": "character/ui/sprite/495f70d4f45050c193f9f9bf99cbbe26",
+            "cardAddress": "character/ui/sprite/beb7b6ae148551ef8a2fffcba7909ba9",
+            "portraitAddress": "character/ui/skeleton/c2062/portrait",
+            "modelAddress": "character/ui/skeleton/c2062/model",
+            "skills": [
+                {
+                    "id": "c2062.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/b3af77fcf21450128ea11f13e9de04d4"
+                },
+                {
+                    "id": "c2062.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/3b8f77cb9f2c549f85f01ce700d7dcf8"
+                },
+                {
+                    "id": "c2062.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/3796ab1963745f7d886811cccacbf2d9"
+                }
+            ]
+        },
+        {
+            "id": "c2065",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0064",
+            "detailAddress": "character/ui/sprite/eddbbd9bccc35d20a2e2f94557a52374",
+            "wideAddress": "character/ui/sprite/a3b54557982755049bc2bbbd673d84e5",
+            "cardAddress": "character/ui/sprite/eddbbd9bccc35d20a2e2f94557a52374",
+            "portraitAddress": "character/ui/skeleton/c2065/portrait",
+            "modelAddress": "character/ui/skeleton/c2065/model",
+            "skills": [
+                {
+                    "id": "c2065.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/75278a28cb02538280750cbe11f69edc"
+                },
+                {
+                    "id": "c2065.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/0b84b5d4408650f0b01f665ccbade98e"
+                },
+                {
+                    "id": "c2065.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/15b22d8af6dd5bfc9edd88fd1ed432dc"
                 }
             ]
         },
@@ -4314,6 +4527,32 @@
             ]
         },
         {
+            "id": "c4023",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0125",
+            "detailAddress": "character/ui/sprite/fda2c65dbfdd5fa19e6aee824f4c03d7",
+            "wideAddress": "character/ui/sprite/79f51174d81b54f18146f25c1314b089",
+            "cardAddress": "character/ui/sprite/fda2c65dbfdd5fa19e6aee824f4c03d7",
+            "portraitAddress": "character/ui/skeleton/c4023/portrait",
+            "modelAddress": "character/ui/skeleton/c4023/model",
+            "skills": [
+                {
+                    "id": "c4023.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/8845b8bf414f59a2991d24d8e102ccd2"
+                },
+                {
+                    "id": "c4023.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/d01f59a282775ab3b007f7b884116c8e"
+                },
+                {
+                    "id": "c4023.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/f7ae99869539570fbfbe2cd451a51ed3"
+                }
+            ]
+        },
+        {
             "id": "c4025",
             "thumbnailGroupAddress": "character/ui/thumbs/g0125",
             "detailAddress": "character/ui/sprite/991c9fa101349c247a861970cc9fc3ba",
@@ -4497,6 +4736,32 @@
                     "id": "c4065.s3",
                     "variant": "normal",
                     "address": "character/ui/sprite/13265224fe2a502a8083c4e82ce04827"
+                }
+            ]
+        },
+        {
+            "id": "c5001",
+            "thumbnailGroupAddress": "character/ui/thumbs/g0156",
+            "detailAddress": "character/ui/sprite/02e56cc752e253f9bd69edd4e8f8f5c0",
+            "wideAddress": "character/ui/sprite/27026780f9295847b60aa226fb19cab3",
+            "cardAddress": "character/ui/sprite/02e56cc752e253f9bd69edd4e8f8f5c0",
+            "portraitAddress": "character/ui/skeleton/c5001/portrait",
+            "modelAddress": "character/ui/skeleton/c5001/model",
+            "skills": [
+                {
+                    "id": "c5001.s1",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/29c00f93028f57ae871e61af99385548"
+                },
+                {
+                    "id": "c5001.s2",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/886f19fbfea251b693cb1ef153a03e3f"
+                },
+                {
+                    "id": "c5001.s3",
+                    "variant": "normal",
+                    "address": "character/ui/sprite/83789d186ad55226baa6ea69a43b0868"
                 }
             ]
         },

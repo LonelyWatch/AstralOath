@@ -1,0 +1,118 @@
+
+haste_m_sk3_bg_f.sct
+size: 246,853
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 169, 169
+  orig: 169, 169
+  offset: 0, 0
+  index: -1
+sword_dance1_1
+  rotate: false
+  xy: 2, 173
+  size: 160, 105
+  orig: 160, 105
+  offset: 0, 0
+  index: -1
+sword_dance1_2
+  rotate: false
+  xy: 2, 280
+  size: 160, 105
+  orig: 160, 105
+  offset: 0, 0
+  index: -1
+sword_dance1_3
+  rotate: false
+  xy: 2, 387
+  size: 160, 105
+  orig: 160, 105
+  offset: 0, 0
+  index: -1
+sword_dance1_4
+  rotate: false
+  xy: 2, 494
+  size: 160, 105
+  orig: 160, 105
+  offset: 0, 0
+  index: -1
+sword_dance1_5
+  rotate: false
+  xy: 2, 601
+  size: 160, 105
+  orig: 160, 105
+  offset: 0, 0
+  index: -1
+sword_dance2_1
+  rotate: true
+  xy: 173, 105
+  size: 101, 56
+  orig: 101, 56
+  offset: 0, 0
+  index: -1
+sword_dance2_2
+  rotate: true
+  xy: 164, 496
+  size: 101, 56
+  orig: 101, 56
+  offset: 0, 0
+  index: -1
+sword_dance2_3
+  rotate: true
+  xy: 164, 599
+  size: 101, 56
+  orig: 101, 56
+  offset: 0, 0
+  index: -1
+sword_dance2_4
+  rotate: true
+  xy: 164, 702
+  size: 101, 56
+  orig: 101, 56
+  offset: 0, 0
+  index: -1
+sword_dance2_5
+  rotate: true
+  xy: 173, 2
+  size: 101, 56
+  orig: 101, 56
+  offset: 0, 0
+  index: -1
+sword_dust1
+  rotate: false
+  xy: 2, 708
+  size: 150, 143
+  orig: 150, 143
+  offset: 0, 0
+  index: -1
+sword_dust2
+  rotate: false
+  xy: 164, 404
+  size: 78, 90
+  orig: 78, 90
+  offset: 0, 0
+  index: -1
+sword_dust3
+  rotate: true
+  xy: 231, 2
+  size: 10, 13
+  orig: 10, 13
+  offset: 0, 0
+  index: -1
+vanish2_1
+  rotate: false
+  xy: 164, 208
+  size: 80, 96
+  orig: 80, 96
+  offset: 0, 0
+  index: -1
+vanish2_2
+  rotate: false
+  xy: 164, 306
+  size: 80, 96
+  orig: 80, 96
+  offset: 0, 0
+  index: -1

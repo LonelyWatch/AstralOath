@@ -1,0 +1,18 @@
+{
+  "width": 1280,
+  "height": 723,
+  "frames": [
+    {
+      "address": "characterlab/source/cut/fhd/sk_c2042_3_1.webp/frame/0000",
+      "durationSeconds": 0.09
+    },
+    {
+      "address": "characterlab/source/cut/fhd/sk_c2042_3_1.webp/frame/0001",
+      "durationSeconds": 0.09
+    },
+    {
+      "address": "characterlab/source/cut/fhd/sk_c2042_3_1.webp/frame/0002",
+      "durationSeconds": 0.15
+    }
+  ]
+}

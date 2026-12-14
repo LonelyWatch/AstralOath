@@ -1,0 +1,34 @@
+
+haste_m_sk3_boom2_f_hit.sct
+size: 509,509
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+monster_hit1
+  rotate: false
+  xy: 2, 2
+  size: 229, 274
+  orig: 229, 274
+  offset: 0, 0
+  index: -1
+monster_hit2
+  rotate: true
+  xy: 2, 278
+  size: 229, 274
+  orig: 229, 274
+  offset: 0, 0
+  index: -1
+monster_hit3
+  rotate: true
+  xy: 233, 2
+  size: 229, 274
+  orig: 229, 274
+  offset: 0, 0
+  index: -1
+monster_hit4
+  rotate: false
+  xy: 278, 233
+  size: 229, 274
+  orig: 229, 274
+  offset: 0, 0
+  index: -1

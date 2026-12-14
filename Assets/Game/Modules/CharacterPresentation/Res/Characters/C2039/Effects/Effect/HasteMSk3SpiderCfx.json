@@ -1,0 +1,23 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "haste_m_sk3_spider",
+      "z": "-5",
+      "delay": "200",
+      "format": "spine",
+      "globalZ": -5.0
+    },
+    {
+      "source": "haste_m_sk3_spider_g",
+      "delay": "200",
+      "format": "spine",
+      "globalZ": 5.0
+    },
+    {
+      "source": "haste_m_sk3_spider_hit",
+      "format": "spine",
+      "globalZ": 10.0
+    }
+  ]
+}
