@@ -324,7 +324,7 @@ namespace AstralOath.Client.Home
             PaintRosterSearchCaption();
             Refresh(resetScroll: true, revealSelected: true);
         }
-        private void OnScroll(Vector2 _) => ShowCards();
+        private void OnScroll(Vector2 _) => UpdateCards(scrolling: true);
         private void OnRosterResized()
         {
             if (!roster || !view.Root || !Scroll || !Scroll.viewport) return;
@@ -405,7 +405,14 @@ namespace AstralOath.Client.Home
             ShowCards();
         }
 
-        private void ShowCards()
+        // Keep the same card for each overlapping hero in both roster layouts.
+        // Only rows entering the window should acquire a new portrait.
+        private int firstSlot, orderedFocus = -1;
+        private Card CardAt(int index) => cards[(firstSlot + index) % cards.Count];
+
+        private void ShowCards() => UpdateCards(scrolling: false);
+
+        private void UpdateCards(bool scrolling)
         {
             int columns = Columns;
             bool compact = roster && !expanded;
@@ -415,12 +422,17 @@ namespace AstralOath.Client.Home
             if (compact) compactViewport = Scroll.viewport.rect.size;
             else if (roster) expandedViewport=Scroll.viewport.rect.size;
             if (height <= 0f) return;
-            float scrollY = Scroll.content.anchoredPosition.y - (compact ? focusedRoster.FocusLine : 0f);
-            int firstRow = Mathf.Max(0, Mathf.FloorToInt(scrollY / height) - (roster ? 1 : 0));
+            float scrollRows = Scroll.content.anchoredPosition.y / height;
+            int focus = compact ? focusedRoster.Nearest : -1;
+            int firstRow = compact ? Mathf.Max(0, focus - 2)
+                : Mathf.Max(0, Mathf.FloorToInt(scrollRows) - (roster ? 1 : 0));
             int viewRows = Mathf.CeilToInt(Mathf.Max(Scroll.viewport.rect.height, 1080f) / height) + 2;
             int first = firstRow * columns;
             int count = Mathf.Clamp(visible.Length - first, 0, viewRows * columns);
-            while (cards.Count < count)
+            // A wearer can open directly at the end. Growing the pool on every row back
+            // would change the modulus and move the overlapping heroes to other cards.
+            int poolSize = roster ? Mathf.Min(visible.Length, viewRows * columns) : count;
+            while (cards.Count < poolSize)
             {
                 var card = new Card(UnityEngine.Object.Instantiate(roster ? view.RosterRow : view.BagRow, Scroll.content, false), roster);
                 card.Images = images;
@@ -428,10 +440,11 @@ namespace AstralOath.Client.Home
                 else BindWornRow(card);
                 cards.Add(card);
             }
+            firstSlot = roster ? first : 0;
             int selectedIndex = Array.IndexOf(visible, selected);
             for (int index = cards.Count - 1; index >= 0; --index)
             {
-                var card = cards[index];
+                var card = CardAt(index);
                 if (index >= count)
                 {
                     card.ClearArt();
@@ -440,13 +453,17 @@ namespace AstralOath.Client.Home
                 }
                 int itemIndex = first + index;
                 HeroInventoryItem item = visible[itemIndex];
-                artwork.TryGetValue(item.templateId, out var art);
                 int column = itemIndex % columns;
                 bool active = compact && itemIndex == selectedIndex;
                 if (compact)
+                {
                     FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height);
+                    // The outgoing upper card reaches zero opacity at the next focus boundary.
+                    card.SetVisibility(Mathf.Clamp01((2.5f - (scrollRows - itemIndex)) * 2f));
+                }
                 else if (roster)
                 {
+                    card.SetVisibility(1f);
                     FocusedRosterPresentation.SetDepth(card.Root,0f);
                     card.Root.anchorMin=card.Root.anchorMax=new Vector2(.5f,1);
                     card.Root.pivot=new Vector2(.5f,1);
@@ -464,6 +481,8 @@ namespace AstralOath.Client.Home
                     card.Root.anchoredPosition = new Vector2(0f, -(itemIndex / columns) * height);
                     card.Root.localScale = Vector3.one;
                 }
+                if (roster && scrolling && card.Root.gameObject.activeSelf && card.Item == item) continue;
+                artwork.TryGetValue(item.templateId, out var art);
                 card.Display(item, Name(item), Level(item), art, star, awakenedStar, active, roster ? OwnedHeroPower(item) : 0);
                 if (!roster)
                 {
@@ -471,10 +490,12 @@ namespace AstralOath.Client.Home
                     if (equipment != null) card.DisplayGear(item.instanceId,equipment);
                 }
             }
-            if (compact && count > 0) FocusedRosterScroll.RaiseNearest(count, focusedRoster.Nearest - first, RaiseCard);
+            if (compact && count > 0 && (!scrolling || orderedFocus != focus))
+                FocusedRosterScroll.RaiseNearest(count, focus - first, RaiseCard);
+            orderedFocus = focus;
         }
 
-        private void RaiseCard(int index) => cards[index].Root.SetAsLastSibling();
+        private void RaiseCard(int index) => CardAt(index).Root.SetAsLastSibling();
 
         private void SetDetail()
         {
@@ -582,6 +603,16 @@ namespace AstralOath.Client.Home
             internal readonly RectTransform Root;
             internal readonly GameButton Button;
             internal HeroArtImages Images;
+            private CanvasGroup upperFade;
+
+            internal void SetVisibility(float opacity)
+            {
+                if (!upperFade && opacity >= 1f) return;
+                if (!upperFade) upperFade = Root.gameObject.AddComponent<CanvasGroup>();
+                upperFade.alpha = opacity;
+                upperFade.blocksRaycasts = opacity > 0f;
+            }
+
             internal void ClearArt() => Images.Clear(portrait);
             internal HeroInventoryItem Item { get; private set; }
 

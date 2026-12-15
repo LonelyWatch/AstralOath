@@ -358,6 +358,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ShowHome, () => chatSession?.Channel ?? 1);
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
+                    binder.OpenInformation = (hero, id, ct) => OpenCatalogInformationAsync(hero, id, ct);
                     binder.FadePanel = WindowFade.ForPanels(scope.Token);
                     reconcileMailPage = binder.RefreshExternalAsync;
                     refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };

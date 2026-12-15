@@ -25,6 +25,8 @@ HeroRosterPortrait 的实时舞台归 RawImage 所在的已加载 UI 场景，�
 
 追加英雄前先从 `Tools/HeroGrowth/ImportHeroImprints.py` 同步刻印，再按当前战斗目录生成Home轻量名册与满树资料。页面继续通过CharacterUiArt按ID取得所显示用途，不在HomeHeroArt重新引用全体图片或模型。[目录生成与所有权](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
 
+英雄页的侧栏在焦点上方最多显示两张卡。滚动只更新位置、层级和淡出状态，仍在列表中的同一英雄实例继续使用原卡及头像。展开四列或从背包查看穿戴者时沿用相同规则。替换英雄数据或更改筛选后调用 `ShowCards()` 完整刷新。
+
 HomeHeroArt 仅提供文字、成长与共用装饰元数据。窗口注入 CharacterUiArt，HeroArtImages 为可见行取得图片，HeroRosterPortrait 为当前立绘取得骨骼；换项、滚出和关闭先清显示再释放。索引、导入及强更边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
 
 ## 养成数字与提示暗底

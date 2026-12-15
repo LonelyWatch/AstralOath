@@ -37,6 +37,8 @@ namespace AstralOath.Client.Tests
                 var path = address switch
                 {
                     SummonWindow.Address => "Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab",
+                    HeroInformation.Address => "Assets/Game/Modules/Home/Res/Prefab/HeroInformation.prefab",
+                    ArtifactInformation.Address => "Assets/Game/Modules/Home/Res/Prefab/ArtifactInformation.prefab",
                     SummonSkillCatalog.Address => Catalog,
                     "summon/stage" => "Assets/Game/Modules/Summon/Res/Presentation/SummonStage.asset",
                     "battle/roster/index" => "Assets/Game/Modules/BattleScene/Configs/BattleRoster.json",
@@ -99,6 +101,18 @@ namespace AstralOath.Client.Tests
             internal RawImage Image(int index) => map.Require<RawImage>("wishHero" + index);
             internal HeroRosterPortrait[] Portraits => (HeroRosterPortrait[])typeof(SummonWindowBinder).GetField("wishPortraits", Private).GetValue(binder);
             public void Dispose() { scope.Dispose(); api.Dispose(); if (ownsCanvas) Object.Destroy(canvas); }
+        }
+
+        [Test]
+        public void UnavailableFirstReadHidesTimerAndDisablesDraws()
+        {
+            using var page = new Page();
+            typeof(SummonWindowBinder).GetField("state", Private).SetValue(page.binder, null);
+            typeof(SummonWindowBinder).GetField("bannerId", Private).SetValue(page.binder, null);
+            typeof(SummonWindowBinder).GetMethod("RenderMain", Private).Invoke(page.binder, null);
+            Assert.That(page.map.Require<GameObject>("eventTimerRow").activeSelf, Is.False);
+            foreach (string key in new[] { "single", "ten", "free" })
+                Assert.That(page.map.Require<GameButton>(key).interactable, Is.False, key);
         }
 
         internal static LocaleService Chinese()
@@ -250,6 +264,109 @@ namespace AstralOath.Client.Tests
             ravi.onClick.Invoke();
             yield return null;
             CheckRavi();
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator MixedResultsOpenCatalogAndKeepTheSameReceipt()
+        {
+            var locale = Chinese();
+            var output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            using var render = new AnchorRenderScope(new Vector2Int(1920, 1080));
+            using var page = new Page(state =>
+            {
+                state.banners = state.banners.Append(new SummonBanner
+                {
+                    id = "moonlight", title = "月光召唤", revision = "rotation", payment = "mystic_medals",
+                    featuredHero = "c2049", guaranteeAfter = 200, bookmarksPerDraw = 50,
+                    entries = new[] { new SummonEntry { kind = "hero", templateId = "c2049", stars = 5, featured = true } }
+                }).ToArray();
+            }, render, locale);
+            var registry = new UIViewRegistry();
+            registry.Register<HeroInformation>();
+            registry.Register<ArtifactInformation>();
+            var assets = new Assets();
+            UIBaseView opened = null;
+            async Task Open(bool showHero, string id, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                var detail = new BindingScope(token);
+                var release = page.scope.Add(detail.Dispose);
+                void Close()
+                {
+                    opened.Hide();
+                    opened = null;
+                    release();
+                    detail.Dispose();
+                }
+                if (showHero)
+                {
+                    var heroes = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+                    var view = await registry.CreateAsync<HeroInformation>(assets, page.canvas.transform, detail);
+                    new HeroInformationBinder(view, heroes.heroes.Single(hero => hero.id == id),
+                        global::AstralOath.Editor.TestCharacterArt.Open(detail), locale, detail, Close);
+                    opened = view;
+                }
+                else
+                {
+                    var artifacts = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+                    var view = await registry.CreateAsync<ArtifactInformation>(assets, page.canvas.transform, detail);
+                    new ArtifactInformationBinder(view, artifacts.Find(id), locale, detail, Close);
+                    opened = view;
+                }
+            }
+            page.binder.OpenInformation = Open;
+            void Capture(string state)
+            {
+                if (string.IsNullOrEmpty(output)) return;
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, 1920, 1080) }, output, null);
+            }
+
+            var receipt = new SummonReceipt
+            {
+                bannerId = "moonlight", revision = "rotation", payment = "mystic_medals", count = 10, cost = 500,
+                results = Enumerable.Range(1, 10).Select(i => i == 4
+                    ? new SummonReward { position = i, kind = "hero", templateId = "c2049", stars = 5 }
+                    : i == 7 ? new SummonReward { position = i, kind = "artifact", templateId = "efr02", stars = 5 }
+                    : new SummonReward { position = i, kind = "hero", templateId = "c1001", stars = 3 }).ToArray()
+            };
+            var play = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private)
+                .Invoke(page.binder, new object[] { receipt, page.scope.Token, false });
+            page.map.Require<GameButton>("skip").onClick.Invoke();
+            while (!play.IsCompleted) yield return null;
+            play.GetAwaiter().GetResult();
+            yield return null;
+            BindingMap[] Rows() => page.map.Require<RectTransform>("resultItems").GetComponentsInChildren<BindingMap>();
+            var rows = Rows();
+            Assert.That(rows, Has.Length.EqualTo(10));
+            Capture("MixedResults");
+            foreach (int index in new[] { 3, 6, 0 })
+            {
+                var reward = receipt.results[index];
+                var expected = reward.kind == "hero" ? typeof(HeroInformation) : typeof(ArtifactInformation);
+                var row = rows[index];
+                row.Require<GameButton>("button").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.4f);
+                Capture("Result" + expected.Name + index);
+                Assert.That(page.map.Require<GameObject>("revealPanel").activeInHierarchy, Is.False);
+                Assert.That(opened, Is.TypeOf(expected));
+                var panel = opened.Root.GetComponent<BindingMap>();
+                Assert.That(panel.Require<GameText>("name").text, Is.EqualTo(row.Require<GameText>("name").text));
+                panel.Require<GameButton>("close").onClick.Invoke();
+                yield return null;
+                Assert.That(opened, Is.Null);
+                Assert.That(!panel, Is.True, "Closing must release the catalog instance.");
+                Assert.That(Rows(), Is.EqualTo(rows), "Closing a detail must not rebuild the result list.");
+                Assert.That(page.map.Require<GameText>("resultAgainPrice").text, Is.EqualTo("500"));
+            }
+            Capture("ResultsReturned");
+            page.map.Require<GameButton>("resultAgain").onClick.Invoke();
+            var quote = (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
+            Assert.That(quote.bannerId, Is.EqualTo(receipt.bannerId));
+            Assert.That(quote.payment, Is.EqualTo(receipt.payment));
+            Assert.That(quote.count, Is.EqualTo(receipt.count));
+            Assert.That(page.map.Require<GameText>("confirmCost").text, Is.EqualTo("500"));
         }
 
         [UnityTest]

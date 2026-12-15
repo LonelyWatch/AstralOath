@@ -2,6 +2,10 @@
 
 召唤窗口注入 CharacterUiArt，精选、结果和当前展示模型分别持有显示租约；技能演出仍使用原 BattleRosterAssets 与播放时钟。界面关闭和旧请求迟到时先清理显示再归还资源。索引与母包边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
 
+## 召唤结果
+
+单抽和十连共用结果卡。点击卡片时，`SummonWindowBinder.OpenInformation` 根据奖励类型和模板 ID 打开通用英雄或神器信息窗。关闭后仍显示同一批结果，保留原卡池的再次召唤报价。获得动画由抽取流程控制，月光池的放大镜仍可单独预览。
+
 ## 月光召唤
 
 服务端 [卡池配置](../../../../Server/Host/Summon/SummonBanners.json) 的 `payment` 为 `mystic_medals` 时显示红色神秘奖牌。价格、保底、开放时间和 UP 名单以服务端返回为准。修改名单和技能演示请看[卡池说明](../../../../Server/Host/Summon/README.md)。

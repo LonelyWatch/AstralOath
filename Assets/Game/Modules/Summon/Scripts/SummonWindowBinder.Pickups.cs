@@ -184,7 +184,7 @@ namespace AstralOath.Client.Summon
             return Task.CompletedTask;
         }
 
-        // The same read-only detail surface as the results page, without a draw or a receipt.
+        // The banner magnifier previews the acquisition scene without drawing an item.
         private Task InspectMoon(int side)
         {
             if (PreviewPaused || !TryMoonHero(side, out var hero, out int grade)) return Task.CompletedTask;

@@ -29,6 +29,7 @@ namespace AstralOath.Client.Summon
         private const string EpicBookmarks = "epic_bookmarks";
         private const string Free = "free";
         public Func<CancellationToken,Task> OpenHelp { get; set; }
+        public Func<bool, string, CancellationToken, Task> OpenInformation { private get; set; }
 
         private readonly CharacterUiArt characterArt;
         private HeroArtImages images;
@@ -73,7 +74,7 @@ namespace AstralOath.Client.Summon
         private Texture iseriaBackdrop;
         private Rect iseriaBackdropUv;
         private Vector2 covenantPosition;
-        private bool busy, epic, wantsArtifacts, onlyUnowned, showingDetail;
+        private bool busy, epic, wantsArtifacts, onlyUnowned;
 
         public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt, CharacterUiArt characterArt,
             ArtifactArtCatalog artifactArt, SummonPresentation presentation, IAssetService assets, ILocaleService locale, Func<Task> goHome, Func<int> currentChannel = null)
@@ -274,8 +275,8 @@ namespace AstralOath.Client.Summon
 
         private void PaintMain()
         {
-            RefreshBannerSchedule();
             if (Banner == null) bannerId = state?.banners?.FirstOrDefault()?.id ?? Covenant;
+            RefreshBannerSchedule();
             HideUnavailableBannerActions();
             var banner = Banner;
             void Balance(string key, int? value) =>
@@ -810,14 +811,7 @@ namespace AstralOath.Client.Summon
                 return Task.CompletedTask;
             }
             if (CloseMoonInspection()) return Task.CompletedTask;
-            if (showingDetail)
-            {
-                showingDetail = false;
-                ResetReveal();
-                player.PlaySummary(playCue: false);
-                ShowPanel("resultPanel");
-            }
-            else next?.TrySetResult(true);
+            next?.TrySetResult(true);
             return Task.CompletedTask;
         }
 
@@ -927,19 +921,13 @@ namespace AstralOath.Client.Summon
                 var artifact = result.kind == "artifact" ? artifactArt.Find(result.templateId) : null;
                 SummonResultCard.Place((RectTransform)row.transform, ++position, lastReceipt.count);
                 SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact, images);
-                bindings.Require<GameButton>("button").onClick.AddListener(() => RunClick(_ =>
+                bindings.Require<GameButton>("button").Bind(screen, token =>
                 {
-                    showingDetail = true;
-                    player.PlayCardFlip(result.stars >= 4, isNew: false);
-                    ShowPanel("revealPanel");
-                    player.ShowRewardDetail(result.kind == "artifact", view.Image("revealArt").rectTransform);
-                    BindMiniature(hero);
-                    FillReveal(result);
-                    view.Button("skip").gameObject.SetActive(false);
-                    view.Button("next").gameObject.SetActive(true);
-                    view.Text("nextLabel").text = L("reveal.close");
-                    return Task.CompletedTask;
-                }, allowBusy: false));
+                    if (busy || openOverlay) return Task.CompletedTask;
+                    if (OpenInformation == null)
+                        throw new InvalidOperationException("Missing summon result information route.");
+                    return OpenInformation(result.kind == "hero", result.templateId, token);
+                });
                 row.SetActive(true);
             }
 
@@ -1029,7 +1017,6 @@ namespace AstralOath.Client.Summon
         private async Task ClosePanel(CancellationToken token)
         {
             if (!await FadeOutOverlay() || token.IsCancellationRequested) return;
-            showingDetail = false;
             quote = null;
             if (lastReceipt != null)
             {

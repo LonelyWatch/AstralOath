@@ -1,5 +1,7 @@
 # FoundationDemo
 
+`StartupNavigation.ShowSummonPageAsync` 将召唤结果卡接到与频道播报共用的 `OpenCatalogInformationAsync`。弹窗使用 [Home](../Home/README.md) 的 `HeroInformation` 或 `ArtifactInformation`，关闭弹窗保留原结果页，离开该页时同步释放弹窗。
+
 主页预读的召唤信息受服务端下一次卡池开关和免费次数重置时刻约束。跨过任一时刻再打开召唤时重新请求，以免展示已失效的活动或价格。
 
 英雄页复用导航层的 `ScreenFadeTransition.RunAsync`。在 `StartupNavigation.OpenInventory` 创建英雄 Binder 时注入 `SpecialtyTransition`，以页面生命周期取消。服务端确认切换后才淡出，在全黑时替换选中实例的展示并等待立绘，随后淡入。

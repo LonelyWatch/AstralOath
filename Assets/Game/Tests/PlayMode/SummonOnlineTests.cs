@@ -59,7 +59,7 @@ namespace AstralOath.Client.Tests
             yield return Until(() => !Curtain(), "The home transition did not finish.");
             Click(FindWindow("HomeWindow"), "more");
             yield return Until(() => FindWindow("HomeMoreMenu"), "More did not open.");
-            Click(FindWindow("HomeMoreMenu"), "summon");
+            Click(FindWindow("HomeWindow"), "summon");
             Assert.That(Curtain(), Is.Not.Null, "The normal Summon button must use the screen transition.");
             yield return Until(() => FindWindow("SummonWindow"), "Summon did not become active.");
             var curtain = Curtain();
@@ -83,7 +83,7 @@ namespace AstralOath.Client.Tests
         {
             yield return OpenHome();
             yield return OpenSummon("60", true);
-            Assert.That(FindWindow("HomeMoreMenu"), Is.Null);
+            yield return Until(() => !FindWindow("HomeMoreMenu"), "More did not close.");
             var summon = FindWindow("SummonWindow");
             foreach (string key in new[] { "single", "ten", "free", "resultClose", "resultAgain" })
             {
@@ -131,7 +131,7 @@ namespace AstralOath.Client.Tests
                 yield return Until(() => preview.texture == targetAtOpen && !pixelsAtOpen.SequenceEqual(SamplePreview(targetAtOpen)),
                     "The skill preview pixels did not advance behind the confirmation.");
                 Assert.That(Panel(summon, "mainPage"), Is.True);
-                Click(summon, "confirmNo");
+                yield return CloseOverlay(summon, "confirmNo", "confirmPanel");
                 Assert.That(preview.texture, Is.SameAs(targetAtOpen), "Closing the confirmation replaced the live preview.");
                 var heroLayer = summon.Require<GameText>("featuredHero").GetComponentInParent<CanvasGroup>();
                 var artifactLayer = summon.Require<Image>("artifactArt").GetComponentInParent<CanvasGroup>();
@@ -196,7 +196,7 @@ namespace AstralOath.Client.Tests
             Assert.That(summon.Require<GameText>("infoHeroTotal").text + summon.Require<GameText>("infoArtifactTotal").text,
                 Does.Contain("%"));
             yield return Capture("summon-probability");
-            Click(summon, "infoClose");
+            yield return CloseOverlay(summon, "infoClose", "infoPanel");
             Click(summon, "wish");
             Assert.That(Rows(summon, "wishSelectedItems").Length, Is.EqualTo(14));
             Assert.That(summon.Require<RectTransform>("wishItems").GetComponent<GridLayoutGroup>().constraintCount, Is.EqualTo(5));
@@ -222,16 +222,16 @@ namespace AstralOath.Client.Tests
             Assert.That(summon.Require<GameButton>("wishSave").IsInteractable(), Is.False);
             Click(summon, "wishRecommend");
             Assert.That(Rows(summon, "wishSelectedHeroes").Length, Is.EqualTo(7));
-            Click(summon, "wishClose");
+            yield return CloseOverlay(summon, "wishClose", "wishPanel");
             Click(summon, "wish");
             Assert.That(Rows(summon, "wishSelectedItems").Length, Is.EqualTo(14));
-            Click(summon, "wishClose");
+            yield return CloseOverlay(summon, "wishClose", "wishPanel");
 
             Click(summon, "ten");
             Assert.That(Panel(summon, "confirmPanel"), Is.True);
             Assert.That(summon.Require<GameText>("confirmCost").text, Is.EqualTo("50"));
             yield return Capture("summon-ten-confirm");
-            Click(summon, "confirmNo");
+            yield return CloseOverlay(summon, "confirmNo", "confirmPanel");
             Assert.That(summon.Require<GameText>("balance").text, Does.Contain("60"));
             Click(summon, "ten");
             Click(summon, "confirmYes");
@@ -246,6 +246,7 @@ namespace AstralOath.Client.Tests
             yield return Until(() => Panel(summon, "resultPanel"), "Skip did not open the authoritative summary.");
             var result = Rows(summon, "resultItems");
             Assert.That(result.Length, Is.EqualTo(10));
+            yield return Until(() => result.All(HasArt), "Missing ten-draw artwork.");
             Assert.That(summon.Require<GameText>("balance").text, Does.Contain("10"));
             Assert.That(summon.Require<GameButton>("free").IsInteractable(), Is.True);
             foreach (var row in result)
@@ -274,7 +275,7 @@ namespace AstralOath.Client.Tests
             Assert.That(notice.GetComponent<BindingMap>().Require<GameText>("message").text, Is.EqualTo("材料不足"));
             Assert.That(Panel(summon, "confirmPanel") && Panel(summon, "resultPanel"), Is.True);
             Assert.That(summon.Require<GameText>("balance").text, Does.Contain("10"));
-            Click(summon, "confirmNo");
+            yield return CloseOverlay(summon, "confirmNo", "confirmPanel");
             Assert.That(notice.activeSelf, Is.False);
             Assert.That(Panel(summon, "resultPanel"), Is.True);
             Assert.That(tenButton.activeInHierarchy, Is.False);
@@ -283,14 +284,24 @@ namespace AstralOath.Client.Tests
             yield return Capture("summon-ten-results-4x3", 960, 720);
             yield return Capture("summon-ten-results-21x9", 1680, 720);
 
-            Click(result[0], "button");
-            Assert.That(Panel(summon, "revealPanel"), Is.True);
-            Assert.That(summon.Require<GameText>("revealName").text, Is.EqualTo(labels[0]));
-            Click(summon, "next");
-            var heroResult = result.FirstOrDefault(row => !row.Require<GameObject>("artifact").activeSelf);
-            if (heroResult != null)
+            foreach (var group in result.GroupBy(row => Panel(row, "artifact")))
+                yield return VerifyCatalog(summon, group.First());
+            Click(summon, "resultClose");
+            Assert.That(tenButton.activeInHierarchy, Is.True, "Back must restore the banner.");
+            Click(summon, "settings");
+            Assert.That(Panel(summon, "settingsPanel"), Is.True);
+            Click(summon, "recovery");
+            yield return Until(() => Panel(summon, "resultPanel"), "The stored receipt did not reopen.");
+            Assert.That(Rows(summon, "resultItems").Select(row => row.Require<GameText>("name").text), Is.EqualTo(labels));
+            Assert.That(summon.Require<GameText>("balance").text, Does.Contain("10"));
+            Click(summon, "resultClose");
+            Click(summon, "single");
+            Click(summon, "confirmYes");
+            yield return Until(() => Panel(summon, "revealPanel"), "Single summon did not reveal.");
+            yield return Until(() => summon.Require<GameButton>("next").isActiveAndEnabled, "Single summon never reached the acquired card.");
+            if (Panel(summon, "heroCaption"))
             {
-                Click(heroResult, "button");
+                if (Panel(summon, "revealSpeech")) Click(summon, "revealDismiss");
                 Assert.That(summon.Require<GameText>("revealLabel").text, Is.Not.Empty);
                 Assert.That(summon.Require<GameText>("revealCV").text, Does.StartWith("CV:"));
                 Assert.That(Panel(summon, "revealSpeech"), Is.False);
@@ -310,20 +321,7 @@ namespace AstralOath.Client.Tests
                 yield return Capture("summon-hero-acquisition");
                 Click(summon, "revealDismiss");
                 Assert.That(Panel(summon, "revealSpeech"), Is.False);
-                Click(summon, "next");
             }
-            Click(summon, "resultClose");
-            Assert.That(tenButton.activeInHierarchy, Is.True, "Back must restore the banner.");
-            Click(summon, "settings");
-            Assert.That(Panel(summon, "settingsPanel"), Is.True);
-            Click(summon, "recovery");
-            yield return Until(() => Panel(summon, "resultPanel"), "The stored receipt did not reopen.");
-            Assert.That(Rows(summon, "resultItems").Select(row => row.Require<GameText>("name").text), Is.EqualTo(labels));
-            Assert.That(summon.Require<GameText>("balance").text, Does.Contain("10"));
-            Click(summon, "resultClose");
-            Click(summon, "single");
-            Click(summon, "confirmYes");
-            yield return Until(() => Panel(summon, "revealPanel"), "Single summon did not reveal.");
             Click(summon, "skip");
             yield return Until(() => Panel(summon, "resultPanel"), "Single receipt did not render.");
             Assert.That(Rows(summon, "resultItems").Length, Is.EqualTo(1));
@@ -372,10 +370,11 @@ namespace AstralOath.Client.Tests
                 yield return Until(() => Panel(window, "revealPanel"), "Summon did not reach the reveal.");
                 Click(window, "skip");
                 yield return Until(() => Panel(window, "resultPanel"), "The result summary did not open.");
-                yield return Capture("reopen-" + count + "-result");
-                Canvas.ForceUpdateCanvases();
                 var rows = Rows(window, "resultItems");
                 Assert.That(rows.Length, Is.EqualTo(count));
+                yield return Until(() => rows.All(HasArt), "Missing artwork after reopening.");
+                yield return Capture("reopen-" + count + "-result");
+                Canvas.ForceUpdateCanvases();
                 for (int i = 0; i < groups.Length; i++)
                     Assert.That(groups[i].rect.size, Is.EqualTo(initial[i]), groups[i].name + " after reopening");
                 foreach (var row in rows)
@@ -390,17 +389,44 @@ namespace AstralOath.Client.Tests
                         Assert.That(Mathf.Min(rect.rect.width, rect.rect.height), Is.GreaterThan(1f), rect.name);
                 }
                 SummonCardLayoutChecks.Verify(window, (RectTransform)rows[0].transform);
-                Click(rows[0], "button");
-                Assert.That(Panel(window, "revealPanel"), Is.True);
-                Click(window, "next");
+                yield return VerifyCatalog(window, rows[0]);
                 Click(window, "resultClose");
                 Click(window, "wish");
                 var selected = Rows(window, "wishSelectedItems");
                 Assert.That(selected.Length, Is.EqualTo(14));
                 SummonCardLayoutChecks.Verify(window, (RectTransform)selected[0].transform);
                 if (count == 10) yield return Capture("reopen-wishlist");
-                Click(window, "wishClose");
+                yield return CloseOverlay(window, "wishClose", "wishPanel");
             }
+        }
+
+        private static bool HasArt(BindingMap row)
+        {
+            var image = row.Require<Image>(Panel(row, "artifact") ? "artifactArtwork" : "icon");
+            return image.isActiveAndEnabled && image.sprite;
+        }
+
+        private IEnumerator VerifyCatalog(BindingMap summon, BindingMap row)
+        {
+            bool artifact = Panel(row, "artifact");
+            string name = artifact ? "ArtifactInformation" : "HeroInformation";
+            var rows = Rows(summon, "resultItems");
+            var price = summon.Require<GameText>("resultAgainPrice").text;
+            Click(row, "button");
+            yield return Until(() => FindWindow(name) && FindWindow(name).Require<GameButton>("close").IsInteractable(),
+                "The selected result did not open " + name);
+            var detail = FindWindow(name);
+            Assert.That(Panel(summon, "resultPanel"), Is.True);
+            Assert.That(Panel(summon, "revealPanel"), Is.False);
+            Assert.That(detail.Require<GameText>("name").text, Is.EqualTo(row.Require<GameText>("name").text));
+            if (artifact) Assert.That(detail.Require<Image>("card").sprite, Is.Not.Null);
+            else Assert.That(detail.Require<GameButton>("skill0").isActiveAndEnabled, Is.True);
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture(artifact ? "ResultArtifact" : "ResultHero");
+            Click(detail, "close");
+            yield return Until(() => !FindWindow(name), "Catalog failed to close.");
+            Assert.That(Rows(summon, "resultItems"), Is.EqualTo(rows));
+            Assert.That(summon.Require<GameText>("resultAgainPrice").text, Is.EqualTo(price));
         }
 
         private IEnumerator OpenHome()
@@ -427,7 +453,7 @@ namespace AstralOath.Client.Tests
             yield return Until(() => FindWindow("HomeMoreMenu"), "More did not open.");
             yield return new WaitForSecondsRealtime(.20f);
             if (captureMenu) yield return Capture("home-more");
-            Click(FindWindow("HomeMoreMenu"), "summon");
+            Click(FindWindow("HomeWindow"), "summon");
             yield return Until(() =>
             {
                 var current = FindWindow("SummonWindow");
@@ -511,6 +537,12 @@ namespace AstralOath.Client.Tests
                 .FirstOrDefault(map => map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name) || map.gameObject.name == global::AstralOath.Client.Core.NodeLabel.Format(name + "(Clone)"));
 
         private static bool Panel(BindingMap window, string key) => window.Require<GameObject>(key).activeInHierarchy;
+
+        private static IEnumerator CloseOverlay(BindingMap window, string button, string panel)
+        {
+            Click(window, button);
+            yield return Until(() => !Panel(window, panel), panel + " did not finish closing.");
+        }
 
         private static void Click(BindingMap window, string key)
         {
