@@ -120,6 +120,33 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase(null)]
+        [TestCase("  ")]
+        public void LegacyObserverTurnWithoutTemplateShowsBothNamesLiterally(string template)
+        {
+            var payload = Public(null);
+            payload["host"]["displayName"] = "<b>{0}</b>";
+            var state = (SpectatorState)Activator.CreateInstance(typeof(SpectatorState), Members, null,
+                new object[] { payload, Room, Draft, Archive }, null);
+            var hud = FormatterServices.GetUninitializedObject(Find("AstralOath.Client.BattleScene.BattleOnlineHud"));
+            var copy = JsonUtility.FromJson("{\"yourTurn\":\"mine\",\"opponentTurn\":\"theirs\"}",
+                hud.GetType().GetField("copy", Members).FieldType);
+            if (template != null) Set(copy, "observerTurn", template);
+            var label = new GameObject("Observer clock", typeof(RectTransform), typeof(GameText));
+            try
+            {
+                Set(hud, "copy", copy);
+                Set(hud, "turn", label.GetComponent<GameText>());
+                Call(hud, "UseObserverTurns", state);
+                Assert.That(Field(hud, "hostTurn"), Is.EqualTo(state.Host.DisplayName));
+                Assert.That(Field(hud, "guestTurn"), Is.EqualTo(state.Guest.DisplayName));
+                Assert.That(label.GetComponent<GameText>().richText, Is.False);
+                Assert.That(Field(copy, "yourTurn"), Is.EqualTo("mine"));
+                Assert.That(Field(copy, "opponentTurn"), Is.EqualTo("theirs"));
+            }
+            finally { Object.DestroyImmediate(label); }
+        }
+
         [UnityTest, Timeout(180000)]
         public IEnumerator RealEightActorObserverCanExitWhileParticipantPauseStaysHidden()
             => SceneCheck(victory: false);
@@ -135,15 +162,17 @@ namespace AstralOath.Client.Tests
             var catalogText = Assets.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json");
             Assert.That(catalogText, Is.Not.Null);
             var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(catalogText.text);
+            var frenzy = new BattleFrenzyRules("observer.fixture", new[] { new BattleFrenzyStage(1, 9, 0, 0, 0, 0, 0) });
             var match = BattlePreviewFactory.Create(Draft, 7723, catalog,
-                new[] { "c1001", "c1002", "c1008", "c1005" }, new[] { "c1003", "c1004", "c1062", "c1007" }, duel: true);
+                new[] { "c1001", "c1002", "c1008", "c1005" }, new[] { "c1003", "c1004", "c1062", "c1007" },
+                duel: true, frenzy: frenzy, mode: BattleMode.Pvp);
             var update = new JObject { ["contentHash"] = "fixture-content", ["catalogHash"] = Hash(catalogText.text),
                 ["snapshot"] = JObject.FromObject(match.Snapshot, JsonSerializer.Create(new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver() })),
                 ["events"] = new JArray(), ["snapshotReset"] = true, ["clock"] = new JObject {
                     ["protocolVersion"] = 1, ["commandSequence"] = match.Snapshot.LastCommandSequence,
                     ["eventSequence"] = match.Snapshot.LastEventSequence, ["actorId"] = match.Snapshot.CurrentActorId,
                     ["serverNowUnixMilliseconds"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), ["decisionSeconds"] = 15,
-                    ["deadlineUnixMilliseconds"] = null } };
+                    ["deadlineUnixMilliseconds"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 15000 } };
             var source = new PublicFeed { Current = Public(update) };
             using var lifetime = new BindingScope(default);
             using var observed = new SpectatorSession(new SpectatorApi(new Uri("http://127.0.0.1:1"), "fixture", Archive, source), Room, lifetime.Token);
@@ -169,8 +198,10 @@ namespace AstralOath.Client.Tests
                 var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(value => value);
                 var transition = Assets.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
                 Assert.That(transition, Is.Not.Null);
+                var faces = TestArt.Open(lifetime).AcquireThumbnailsAsync(new[] { "c1001", "c1003" }, lifetime);
+                yield return Done(faces);
                 Set(online, "Players", new BattleOnlinePlayers("夹具主办", "夹具客席", "c1001", "c1003",
-                    Face("C1001S"), Face("C1003S")));
+                    faces.Result.Get("c1001"), faces.Result.Get("c1003")));
                 var opening = (Task)Call(online, "FetchOpeningAsync", lifetime.Token); yield return Done(opening);
                 object response = opening.GetType().GetProperty("Result").GetValue(opening);
                 Call(host, "AcceptOnlineSnapshot", online, response);
@@ -202,7 +233,23 @@ namespace AstralOath.Client.Tests
                 Assert.That(Property(online, "CanSubmit"), Is.EqualTo(false));
                 Assert.That(Call(online, "Submit", "unowned", "unowned", false), Is.EqualTo(false));
                 var hud = Hud(host);
-                foreach (string key in new[] { "skill1", "skill2", "skill3", "soulBurn" }) Assert.That(hud.Require<GameButton>(key).interactable, Is.False, key);
+                foreach (string key in new[] { "skill1", "skill2", "skill3", "soulBurn" })
+                {
+                    var button = hud.Require<GameButton>(key);
+                    Assert.That(button.interactable, Is.False, key);
+                    Assert.That(button.gameObject.activeInHierarchy, Is.False, key);
+                }
+                var liveHud = Field(Field(host, "simulation"), "onlineHud");
+                var turn = (GameText)Field(liveHud, "turn");
+                yield return Until(() => turn.gameObject.activeInHierarchy, "Public turn and server decision clock did not appear.", 10f);
+                var hostActs = match.Snapshot.GetUnit(match.Snapshot.CurrentActorId).Slot.Side == BattleSide.Ally;
+                Assert.That(turn.text, Is.EqualTo(hostActs ? "夹具主办的回合" : "夹具客席的回合"));
+                Assert.That(turn.richText, Is.False, "Player names must be treated as plain text.");
+                Assert.That(((GameText)Field(liveHud, "score")).gameObject.activeInHierarchy, Is.True);
+                var panel = hud.GetComponentsInChildren<BindingMap>().Single(map => map.name == "BattleFrenzy");
+                Assert.That(panel.Require<GameText>("stage").text, Is.EqualTo("0"));
+                Assert.That(panel.Require<GameText>("remaining").text, Is.EqualTo("9"));
+                Assert.That(panel.Require<GameButton>("toggle").IsInteractable(), Is.True);
                 foreach (var side in new[] { "Allies", "Enemies" })
                 {
                     var units = scene.GetRootGameObjects().Single(root => root.name == NodeLabel.Format("Units")).transform;
@@ -237,6 +284,9 @@ namespace AstralOath.Client.Tests
                     var result = host.GetComponentsInChildren<BindingMap>(true).Single(map => map.name == NodeLabel.Format("MockResult"));
                     Assert.That(result.gameObject.activeInHierarchy, Is.True);
                     Assert.That(result.Require<GameText>("winnerName").text, Is.EqualTo("夹具主办"));
+                    var winnerFace = result.Require<BindingMap>("avatarMap").Require<Image>("portrait");
+                    Assert.That(winnerFace.isActiveAndEnabled, Is.True);
+                    Assert.That(winnerFace.sprite, Is.SameAs(faces.Result.Get("c1001")));
                     Assert.That(result.Require<Image>("rank").gameObject.activeSelf, Is.False);
                     yield return Capture(scene, "SpectatorVictory");
                     // Keep the original intro frame and all closing assertions. A second
@@ -308,7 +358,6 @@ namespace AstralOath.Client.Tests
         static IEnumerator Done(Task task) { yield return Until(() => task.IsCompleted, "The owned task did not settle.", 90f); task.GetAwaiter().GetResult(); }
         static IEnumerator Until(Func<bool> ready, string message, float seconds = 3f) { float end = Time.realtimeSinceStartup + seconds; while (!ready()) { Assert.That(Time.realtimeSinceStartup, Is.LessThan(end), message); yield return null; } }
         static string Hash(string value) { using var sha = SHA256.Create(); return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(value.TrimStart('\ufeff').Replace("\r\n", "\n")))).Replace("-", "").ToLowerInvariant(); }
-        static Sprite Face(string name) => Assets.LoadAssetAtPath<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/Faces/" + name + ".png");
 
         sealed class Labels : ILocaleService
         {

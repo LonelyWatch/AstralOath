@@ -1,11 +1,66 @@
+using System;
+using System.Linq;
+using System.IO;
 using UnityEngine;
+using UnityEngine.Scripting;
 using UnityEngine.UI;
 
 namespace AstralOath.Client.BattleScene
 {
-    // Only the resources used by this single-actor, single-target presentation are bundled.
+    // The stage template holds shared props only. Each active cast owns a transient definition.
     public sealed class BattleSkillPreviewDefinition : ScriptableObject
     {
+        public const string StageAddress = "summon/stage";
+        public const string StagePath = "Assets/Game/Modules/Summon/Res/Presentation/SummonStage.asset";
+        public TextAsset BattleCatalog;
+        public Sprite Arena, Garden;
+        public Rect GardenFrame;
+        [NonSerialized] internal Sprite Backdrop;
+        [NonSerialized] internal string SceneKey, Target;
+        [Serializable, Preserve] private sealed class GraphHeader { public string id; }
+        [Serializable, Preserve] private sealed class SkillTable { public Skill[] skills; }
+        [Serializable, Preserve] private sealed class Skill { public string id, heroId, target, presentationId; }
+        [NonSerialized] private SkillTable table;
+
+        public BattleSkillPreviewDefinition ForSkill(BattleRosterAssets roster, string hero, string skill, string background)
+        {
+            table ??= JsonUtility.FromJson<SkillTable>(BattleCatalog.text);
+            var row = table.skills.SingleOrDefault(x => x.id == skill && x.heroId == hero);
+            if (row == null || row.target == "passive" || string.IsNullOrEmpty(row.presentationId))
+                throw new InvalidDataException("Unplayable summon skill: " + skill);
+            var pack = roster.GetHero(hero);
+            var graph = roster.Graphs.SingleOrDefault(x => JsonUtility.FromJson<GraphHeader>(x.text)?.id == row.presentationId);
+            if (!graph) throw new InvalidDataException("Missing battle graph: " + row.presentationId);
+            var backdrop = background switch
+            {
+                "garden" => Garden,
+                "arena" => Arena,
+                "forest" => null,
+                _ => throw new InvalidDataException("Unknown summon stage: " + background)
+            };
+            if (background == "forest" ? !Background : !backdrop)
+                throw new InvalidDataException("Missing summon stage background: " + background);
+            var cast = CreateInstance<BattleSkillPreviewDefinition>();
+            cast.HeroId = hero;
+            cast.GraphId = row.presentationId;
+            cast.Graph = graph;
+            cast.Target = row.target;
+            cast.SkillAssets = roster.SkillAssets;
+            cast.CasterModel = pack.model;
+            cast.CasterSkin = string.IsNullOrEmpty(pack.skin) ? "default" : pack.skin;
+            cast.TargetModel = TargetModel;
+            cast.TargetSkin = TargetSkin;
+            cast.Shadow = Shadow;
+            cast.Background = Background;
+            cast.SceneKey = background;
+            cast.Backdrop = backdrop;
+            cast.GardenFrame = GardenFrame;
+            cast.TimelineOverrides = TimelineOverrides;
+            cast.AudioCatalog = AudioCatalog;
+            cast.AudioBanks = AudioBanks;
+            return cast;
+        }
+
         public string HeroId, GraphId, CasterSkin = "default", TargetSkin = "ice";
         public BattleSkillPresentationAsset CasterModel, TargetModel;
         public TextAsset Graph, TimelineOverrides;

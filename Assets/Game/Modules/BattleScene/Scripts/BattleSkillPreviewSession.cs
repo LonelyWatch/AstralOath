@@ -21,7 +21,11 @@ namespace AstralOath.Client.BattleScene
         private readonly List<Camera> cameras = new();
         private Camera camera;
         private RenderTexture surface;
-        private BattlePreviewActor caster, target;
+        private readonly BattlePreviewActor caster;
+        private readonly List<BattlePreviewActor> participants = new(3);
+        private readonly BattlePreviewActor[] hitTargets;
+        private SpriteRenderer scenery;
+        private Rect sceneryFrame;
         private BattleSkillPresentation playback;
         private BattleVoice voice;
         private int nextHit;
@@ -34,7 +38,7 @@ namespace AstralOath.Client.BattleScene
         internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output, bool captureAudioDiagnostics = false)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
-            if (!definition.Graph || string.IsNullOrEmpty(definition.GraphId) || !definition.Background)
+            if (!definition.Graph || string.IsNullOrEmpty(definition.GraphId) || (!definition.Backdrop && !definition.Background))
                 throw new ArgumentException("The skill preview requires a graph, its source ID and a backdrop.", nameof(definition));
             previousTexture = output.texture;
             while (!LiveStages.Add(stageIndex)) stageIndex++;
@@ -44,10 +48,30 @@ namespace AstralOath.Client.BattleScene
                 // World-space battle cameras look towards +Z. A separate depth band per
                 // preview keeps its full-screen planes out of the lobby and sibling previews.
                 stage.transform.position = Vector3.back * (4096f + stageIndex * 128f);
-                var background = Object.Instantiate(definition.Background, stage.transform, false);
+                var background = definition.Backdrop
+                    ? Child("Preview " + definition.SceneKey, stage.transform).gameObject
+                    : Object.Instantiate(definition.Background, stage.transform, false);
+                if (definition.Backdrop)
+                {
+                    scenery = background.AddComponent<SpriteRenderer>();
+                    scenery.sprite = definition.Backdrop;
+                    scenery.sortingOrder = -500;
+                    sceneryFrame = definition.SceneKey == "garden" ? definition.GardenFrame : new Rect(.18f, .065f, .64f, .65f);
+                }
                 var units = Child("Units", stage.transform);
-                caster = CreateActor(units, definition, false);
-                target = CreateActor(units, definition, true);
+                var allies = Child("Allies", units);
+                var enemies = Child("Enemies", units);
+                caster = CreateActor(allies, definition, enemy: false);
+                var frontEnemy = CreateActor(enemies, definition, enemy: true);
+                var recipients = definition.Target switch
+                {
+                    "one_other_ally" => new[] { CreateActor(allies, definition, enemy: false, lower: true) },
+                    "self" or "one_ally" or "one_ally_including_dead" or "all_allies" => new[] { caster },
+                    "two_enemies" => new[] { frontEnemy, CreateActor(enemies, definition, enemy: true, lower: true) },
+                    _ => new[] { frontEnemy }
+                };
+                // Support graphs also have an impact time, but never inflict an attack reaction.
+                hitTargets = recipients[0] == frontEnemy ? recipients : Array.Empty<BattlePreviewActor>();
                 camera = Child("Skill preview camera", stage.transform).gameObject.AddComponent<Camera>();
                 camera.enabled = false;
                 camera.transform.localPosition = Vector3.back * 10f;
@@ -62,7 +86,7 @@ namespace AstralOath.Client.BattleScene
                 FitSurface();
                 playback = new BattleSkillPresentation(units, new[] { definition.Graph }, definition.SkillAssets,
                     camera, null, background, definition.TimelineOverrides);
-                float stageDuration = playback.Begin(definition.GraphId, caster, target, new[] { target }).Duration;
+                float stageDuration = playback.Begin(definition.GraphId, caster, recipients[0], recipients).Duration;
                 Duration = playback.WallDuration(caster, definition.GraphId, stageDuration);
                 if (definition.AudioCatalog)
                 {
@@ -95,11 +119,12 @@ namespace AstralOath.Client.BattleScene
             return child;
         }
 
-        private static BattlePreviewActor CreateActor(Transform units, BattleSkillPreviewDefinition definition, bool enemy)
+        private BattlePreviewActor CreateActor(Transform team, BattleSkillPreviewDefinition definition, bool enemy, bool lower = false)
         {
-            // Same front slots, model scale and shadow footprint as the 1280x720 authored battle.
-            var slot = Child("01 Front", Child(enemy ? "Enemies" : "Allies", units));
-            slot.localPosition = new Vector3(enemy ? 2.805f : -2.805f, -1.995f);
+            // BattleSceneBuilder.Stage front and lower slots in the 1280x720 design frame.
+            var slot = Child(lower ? "02 Lower" : "01 Front", team);
+            slot.localPosition = lower ? new Vector3(enemy ? 4.935f : -4.485f, -2.895f)
+                : new Vector3(enemy ? 2.805f : -2.805f, -1.995f);
             if (definition.Shadow)
             {
                 var shadow = Child("Shadow", slot);
@@ -110,11 +135,13 @@ namespace AstralOath.Client.BattleScene
                 sprite.sprite = definition.Shadow;
                 sprite.sortingOrder = -50;
             }
-            var body = Child(enemy ? "Slime" : definition.HeroId, slot);
-            body.localScale = Vector3.one * .6f;
+            bool slime = enemy || lower;
+            var body = Child(slime ? "Slime" : definition.HeroId, slot);
+            body.localScale = Vector3.one * (lower ? .56f : .6f);
             var actor = body.gameObject.AddComponent<BattlePreviewActor>();
-            actor.ConfigureOffscreenPreview(enemy ? definition.TargetModel : definition.CasterModel,
-                enemy ? definition.TargetSkin : definition.CasterSkin, body.name, enemy ? null : definition.HeroId);
+            actor.ConfigureOffscreenPreview(slime ? definition.TargetModel : definition.CasterModel,
+                slime ? definition.TargetSkin : definition.CasterSkin, body.name, slime ? null : definition.HeroId);
+            participants.Add(actor);
             return actor;
         }
 
@@ -136,11 +163,11 @@ namespace AstralOath.Client.BattleScene
                 float before = playback.StageTime;
                 playback.Tick(dt);
                 float stageDelta = playback.StageTime - before;
-                caster.StepPreviewAmbient(stageDelta);
-                target.StepPreviewAmbient(stageDelta);
+                foreach (var actor in participants) actor.StepPreviewAmbient(stageDelta);
                 while (nextHit < playback.HitTimes.Count && playback.HitTimes[nextHit] <= playback.StageTime + .000001f)
                 {
-                    if (!playback.OwnsNodeAnimationPose(target)) target.PlayBattleAnimation("attacked");
+                    foreach (var target in hitTargets)
+                        if (!playback.OwnsNodeAnimationPose(target)) target.PlayBattleAnimation("attacked");
                     nextHit++;
                 }
                 Elapsed += dt;
@@ -150,8 +177,7 @@ namespace AstralOath.Client.BattleScene
             if (afterSkill > 0f)
             {
                 playback.Tick(afterSkill);
-                caster.StepPreviewAmbient(afterSkill);
-                target.StepPreviewAmbient(afterSkill);
+                foreach (var actor in participants) actor.StepPreviewAmbient(afterSkill);
             }
             Render();
         }
@@ -185,6 +211,16 @@ namespace AstralOath.Client.BattleScene
             surface = replacement;
             camera.targetTexture = surface;
             camera.aspect = width / (float)height;
+            if (scenery)
+            {
+                var size = scenery.sprite.bounds.size;
+                var center = sceneryFrame.center;
+                float sceneScale = Mathf.Max(10.8f / (size.y * sceneryFrame.height),
+                    10.8f * camera.aspect / (size.x * (2f * Mathf.Min(center.x, 1f - center.x))));
+                scenery.transform.localScale = Vector3.one * sceneScale;
+                scenery.transform.localPosition = new Vector3((.5f - center.x) * size.x * sceneScale,
+                    (.5f - center.y) * size.y * sceneScale, 3f);
+            }
             output.texture = surface;
             if (previous) { previous.Release(); Object.Destroy(previous); }
             return true;

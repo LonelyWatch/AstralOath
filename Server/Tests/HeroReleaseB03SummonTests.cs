@@ -50,7 +50,7 @@ public sealed class HeroReleaseB03SummonTests
     public void B03DoesNotChangeTheExistingIseriaUpGroupsOrItsPityAndCost()
     {
         var banner = Configuration().Banners.Single(b => b.Id == "iseria");
-        Assert.Equal("c1024", banner.FeaturedHero);
+        Assert.Equal("c1024", Assert.Single(banner.FeaturedHeroes!).HeroId);
         Assert.Equal("efr02", banner.FeaturedArtifact);
         Assert.Equal(120, banner.PityMisses);
         Assert.Equal(5, banner.BookmarksPerDraw);

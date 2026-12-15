@@ -25,6 +25,7 @@ namespace AstralOath.Client.BattleScene
         private Vector2 layoutSize;
         private readonly TeamBar allyHealth, enemyHealth;
         private readonly GameText turn;
+        private string hostTurn, guestTurn;
         private readonly RectTransform clockRoot;
         private readonly Image clockProgress;
         private const float ScoreScale = .55f * 1.5f;
@@ -334,6 +335,19 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        internal void UseObserverTurns(SpectatorState state)
+        {
+            // The left side is the host, never the observer. Format once, keeping
+            // both names literal even when a nickname resembles a TMP tag.
+            // Older language packs do not include the observer-specific template.
+            string format = string.IsNullOrWhiteSpace(copy.observerTurn) ? "{0}" : copy.observerTurn;
+            hostTurn = string.Format(CultureInfo.CurrentCulture, format, state.Host.DisplayName);
+            guestTurn = string.Format(CultureInfo.CurrentCulture, format, state.Guest.DisplayName);
+            turn.richText = false;
+            turn.rectTransform.sizeDelta = new Vector2(640f, 78f);
+            turn.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
         internal void ShowTurn(BattleSide? side, bool visible, BattleTurnClockView clock = null, double elapsed = 0)
         {
             if (!clockRoot) return;
@@ -342,7 +356,7 @@ namespace AstralOath.Client.BattleScene
             clockRoot.gameObject.SetActive(timed);
             if (!side.HasValue) return;
             bool mine = side.Value == BattleSide.Ally;
-            turn.text = mine ? copy.yourTurn : copy.opponentTurn;
+            turn.text = mine ? hostTurn ?? copy.yourTurn : guestTurn ?? copy.opponentTurn;
             turn.color = mine ? new Color32(68, 148, 255, 255) : new Color32(254, 30, 30, 255);
             if (!timed) return;
             double remaining = clock.RemainingSeconds(elapsed);

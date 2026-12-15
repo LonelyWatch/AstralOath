@@ -1230,6 +1230,17 @@ namespace AstralOath.Client.Tests
                         Assert.That(body && body.enabled && body.gameObject.activeInHierarchy, Is.True,
                             sample + " hit " + nextCheckedHit + " at " + elapsed + " must display accepted target " + recipient.name);
                     }
+                    if (id == "c_karin_m_skill_03" && nextCheckedHit == 0)
+                    {
+                        // The lightning core in the front rig sits about 600 source pixels ahead of the caster.
+                        float targetX = recipients.Average(recipient => recipient.transform.position.x);
+                        float axis = (bool)Facing.GetValue(actor) ? -1f : 1f;
+                        float offset = axis * (targetX - actor.transform.position.x);
+                        float size = Mathf.Abs(actor.transform.lossyScale.x);
+                        TestContext.WriteLine($"{sample} first strike: caster={actor.transform.position.x}, targets={targetX}, scale={size}");
+                        Assert.That(offset, Is.EqualTo(6f * size).Within(.35f),
+                            "The falling lightning, not the caster's feet, must land in the enemy formation.");
+                    }
                     if (id == "c_kise_skill_03" && (bool)PresentationType.GetMethod("OwnsNodeAnimationPose", PrivateInstance)
                         .Invoke(playback, new object[] { target }))
                     {

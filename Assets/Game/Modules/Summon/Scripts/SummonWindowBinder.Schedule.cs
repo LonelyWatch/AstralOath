@@ -12,6 +12,11 @@ namespace AstralOath.Client.Summon
         private readonly Dictionary<string, double> bannerDeadlines = new Dictionary<string, double>(StringComparer.Ordinal);
         private SummonState timedSnapshot;
         private double nextScheduleUpdate = double.PositiveInfinity;
+        private double nextBoundary = double.PositiveInfinity;
+        private bool refreshingSchedule;
+        private int drawGeneration;
+        private string infoBannerId;
+        private int scheduleFrame = -1;
 
         private void WatchBannerSchedule(BindingScope scope)
         {
@@ -21,8 +26,46 @@ namespace AstralOath.Client.Summon
 
         private void CheckSchedule()
         {
-            if (Time.realtimeSinceStartupAsDouble >= nextScheduleUpdate && RefreshBannerSchedule())
+            // Portrait/cut-in Camera.Render can synchronously re-enter this Canvas callback.
+            if (painting || scheduleFrame == Time.frameCount) return;
+            scheduleFrame = Time.frameCount;
+            var now = Time.realtimeSinceStartupAsDouble;
+            if (now >= nextScheduleUpdate && RefreshBannerSchedule()) RenderMain();
+            if (busy || screen.Token.IsCancellationRequested) return;
+            if (now >= nextBoundary && !refreshingSchedule && api.Pending == null) _ = RefreshOffersAsync(state);
+            if (PreviewPaused || Banner?.featuredHeroes?.Length is not > 1) return;
+            if (featuredSkill?.ReadyForNext == true ||
+                featuredSkillScope == null && now >= nextPoster)
+            {
+                rotationIndex++;
+                fadeNext = featuredSkill != null;
                 RenderMain();
+            }
+        }
+
+        private async System.Threading.Tasks.Task RefreshOffersAsync(SummonState before)
+        {
+            refreshingSchedule = true;
+            int generation = drawGeneration;
+            var token = screen.Token;
+            try
+            {
+                var fresh = await api.GetAsync(token);
+                if (token.IsCancellationRequested || busy || generation != drawGeneration || !ReferenceEquals(state, before)) return;
+                state = fresh;
+                RenderMain();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception error)
+            {
+                if (!token.IsCancellationRequested)
+                    Debug.LogWarning("Banner schedule refresh failed: " + error.GetType().Name);
+            }
+            finally
+            {
+                if (ReferenceEquals(state, before)) nextBoundary = Time.realtimeSinceStartupAsDouble + 5d;
+                refreshingSchedule = false;
+            }
         }
 
         private bool RefreshBannerSchedule()
@@ -32,10 +75,16 @@ namespace AstralOath.Client.Summon
             {
                 timedSnapshot = state;
                 bannerDeadlines.Clear();
+                nextBoundary = double.PositiveInfinity;
                 if (state?.banners != null && ParseServerDate(state.serverTimeUtc, out var serverTime))
+                {
+                    foreach (string instant in new[] { state.nextBannerChangeUtc, state.freeResetUtc })
+                        if (ParseServerDate(instant, out var boundary) && boundary > serverTime)
+                            nextBoundary = Math.Min(nextBoundary, now + (boundary - serverTime).TotalSeconds);
                     foreach (var item in state.banners)
                         if (ParseServerDate(item.endUtc, out var end))
                             bannerDeadlines[item.id] = now + (end - serverTime).TotalSeconds;
+                }
             }
 
             var changed = false;
@@ -69,7 +118,9 @@ namespace AstralOath.Client.Summon
         private void HideUnavailableBannerActions()
         {
             bool Available(string id) => state?.banners?.Any(item => item.id == id) == true;
-            if (quote != null && !Available(quote.bannerId))
+            if (openOverlay && openOverlay == view.Panel("infoPanel") && infoBannerId != bannerId)
+                ShowPanel(null);
+            if (quote != null && (!Available(quote.bannerId) || Banner?.revision != quote.revision))
             {
                 quote = null;
                 _ = ReturnFromConfirmation();

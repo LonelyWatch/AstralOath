@@ -141,6 +141,22 @@ namespace AstralOath.Client.Arena
             int retrySeconds = 1;
             try
             {
+                // Joining a running match cannot depend on the events stream, its
+                // first sync, or the room chat backlog. The next sync closes the
+                // gap between this read and subscription. Only the server assigns seats.
+                if (openSpectator != null && !IsDraftHost && !IsGuestSeat)
+                {
+                    await Task.Yield();
+                    token.ThrowIfCancellationRequested();
+                    try { await EnterMatchAsync(id, token); }
+                    catch (ArenaRequestException error)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (IsRoomClosed(error)) { await ReturnToDirectoryAsync(); return; }
+                        roomError = ArenaError.Text(locale, error);
+                        ShowStatus();
+                    }
+                }
                 while (!token.IsCancellationRequested)
                 {
                     var connected = System.Diagnostics.Stopwatch.StartNew();
@@ -185,6 +201,11 @@ namespace AstralOath.Client.Arena
                     token.ThrowIfCancellationRequested();
                     if (revision == settingsRevision && !savingSettings) Render(current);
                 }
+                if (sync || kind == "room" || kind == "heartbeat" && openSpectator != null && !IsDraftHost && !IsGuestSeat)
+                {
+                    await EnterMatchAsync(id, token);
+                    token.ThrowIfCancellationRequested();
+                }
                 if (sync || kind == "heartbeat") RefreshMessageAges();
                 if (sync || kind == "chat")
                 {
@@ -197,19 +218,6 @@ namespace AstralOath.Client.Arena
                         AppendMessages(incoming);
                         cursor = incoming[incoming.Length - 1].id;
                     } while (incoming.Length == ChatHistoryLimit);
-                }
-                if ((sync || kind == "room") && (openDraft != null || openSpectator != null) && state.room.rule == "basic" &&
-                    !transitioning && !starting && !leaving)
-                {
-                    bool participant = openSpectator == null || await EnterSpectatorAsync(id, token);
-                    if (participant && openDraft != null)
-                    {
-                        ArenaDraftState draft = null;
-                        try { draft = await api.DraftAsync(id, token); }
-                        catch (ArenaRequestException error) when (error.Code == "draft_not_seated") { }
-                        token.ThrowIfCancellationRequested();
-                        if (draft != null) await EnterDraftAsync(draft);
-                    }
                 }
                 token.ThrowIfCancellationRequested();
                 if (sync) sinceSync.Restart();
@@ -466,6 +474,19 @@ namespace AstralOath.Client.Arena
             }
         }
 
+        private async Task EnterMatchAsync(string id, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (state.room.rule != "basic" || transitioning || starting || leaving) return;
+            if (openSpectator != null && !await EnterSpectatorAsync(id, token)) return;
+            if (openDraft == null) return;
+            ArenaDraftState draft;
+            try { draft = await api.DraftAsync(id, token); }
+            catch (ArenaRequestException error) when (error.Code == "draft_not_seated") { return; }
+            token.ThrowIfCancellationRequested();
+            if (draft != null) await EnterDraftAsync(draft);
+        }
+
         private async Task<bool> EnterSpectatorAsync(string id, CancellationToken token)
         {
             if (transitioning || screen == null || screen.Token.IsCancellationRequested) return false;
@@ -476,11 +497,14 @@ namespace AstralOath.Client.Arena
             {
                 // The new page takes ownership. The old room scope only cancels this
                 // initial read; disposing it during navigation must not kill the match.
-                observer = new SpectatorSession(new SpectatorApi(api.Endpoint, api.Bearer,
-                    api.Presentation?.ArchiveId), id, CancellationToken.None);
-                var current = await observer.ReadAsync(0, token);
+                observer = api.ObserveRoom(id);
+                SpectatorState current;
+                try { current = await observer.ReadAsync(0, token); }
+                catch (System.IO.InvalidDataException error) { throw new ArenaRequestException("invalid_response", error); }
+                catch (System.IO.IOException error) { throw new ArenaRequestException("unavailable", error); }
                 token.ThrowIfCancellationRequested();
-                if (current.Phase == "waiting" || current.Phase == "cancelled" || transitioning || starting || leaving || screen != owner) return false;
+                if (current.Phase == "waiting" || current.Phase == "cancelled" || current.WinnerSide != null ||
+                    transitioning || starting || leaving || screen != owner) return false;
                 transitioning = entering = true;
                 RenderDraftSettings();
                 windows.CloseOverlay(PrebanWindow);

@@ -196,7 +196,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var now = serverTime.AddSeconds(Time.realtimeSinceStartupAsDouble - summonReceived);
                 bool Changed(string boundary) => Parse(boundary, out var instant) && serverTime < instant && instant <= now;
-                if (Changed(state.freeResetUtc) || Array.Exists(state.banners ?? Array.Empty<SummonBanner>(),
+                if (Changed(state.freeResetUtc) || Changed(state.nextBannerChangeUtc) || Array.Exists(state.banners ?? Array.Empty<SummonBanner>(),
                     banner => Changed(banner.startUtc) || Changed(banner.endUtc))) return null;
                 state.serverTimeUtc = now.ToString("O", CultureInfo.InvariantCulture);
             }

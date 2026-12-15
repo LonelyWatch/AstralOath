@@ -44,7 +44,7 @@ namespace AstralOath.Client.BattleScene
                 ShowNumber(AcquireFeedback(), item.TargetId, item.Amount, BattleHitKind.None, true, anchor, targetWorld, worldCamera);
         }
 
-        internal void ShowPeriodicDamage(BattleFlowEvent item, RectTransform anchor, Vector3 targetWorld, Camera worldCamera)
+        internal void ShowStandaloneLoss(BattleFlowEvent item, RectTransform anchor, Vector3 targetWorld, Camera worldCamera)
         {
             if (!anchor || item.Amount <= 0) return;
             ShowNumber(AcquireFeedback(), item.TargetId, item.Amount, BattleHitKind.None, false, anchor, targetWorld, worldCamera);

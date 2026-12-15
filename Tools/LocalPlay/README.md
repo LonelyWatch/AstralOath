@@ -1,5 +1,11 @@
 # Windows 本机试玩入口
 
+## 工作区联调
+
+Windows 编辑器日常 Play 使用当前工作区的整套源码、场景、预制和 Foundation 收集配置。启动器在 `.artifacts/BattleCompat/EditorContent.json` 原子写入 `mode=workspace`、本机 `apiUrl`、`apiPid`、`apiStartUtcTicks` 与独立的 32 位小写十六进制 `presentationId`。仅接受 HTTP IPv4 回环根地址，身份必须与本机 Host 的 `BattleReplay__PresentationArchiveId` 相同。服务退出后由已登记的启动器恢复并重写进程身份。该模式的启动器版本仅标识本机联调配置，不代表签名发行版本。
+
+更新服务端代码或内嵌表时重新发布到本机目录，更新数据库、启动器与配对。用实际账号检查登录、打开英雄与召唤。Unity 的 `LocalWorkspaceReadsCurrentHeroBindingsAndLiveStageWithoutSignedArchive` 验证当前背包预制和实时技能舞台。开发身份只用于同一套开发服务的对局，不提供历史签名回放。不要在工作区配对中混填签名资源字段。需要发行验收时，另选成套的签名配置。
+
 ## 本机入口的阶段与检查范围
 
 启动脚本在慢检查之前立即输出阶段信息；正常创建客户端时将其输出写入独立日志，不使终端等待Unity退出。CMD保留真实失败退出码，错误提示的等待须有上限。

@@ -161,38 +161,46 @@ public sealed class HeroFormTests
     }
 
     [MySqlFact]
-    public async Task EitherKindOfSavedSquadIsProtectedAndRemovingConflictAllowsTheSameRequest()
+    public async Task SwitchRefreshesEverySavedSquadAndOnlyVacatesTheConflictingSlot()
     {
         await using var f = await SocialFixture.Create();
         var (session, _) = await f.Guest();
         using var player = session;
-        string starter = InventoryTests.AssertStarters(await InventoryTests.Read(player, default))[0];
+        var starters = InventoryTests.AssertStarters(await InventoryTests.Read(player, default));
+        string starter = starters[0], ally = starters[1];
         await Grant(player, Specialty, 1, "hero");
-        await Grant(player, "skystones", Price);
         var other = await Instance(player, Specialty);
-        var operation = Switch();
-        foreach (string squads in new[] { "/api/arena/tower/squads", "/api/dungeons/squads" })
+        string[] modes = ["/api/arena/tower/squads", "/api/dungeons/squads"];
+        string[][] teams = [[starter, "", other, ally], [other, "", ally, starter], ["", other, "", ally]];
+        foreach (string mode in modes)
+        for (int i = 0; i < teams.Length; i++)
         {
-            string[] slots = [starter, "", other, ""];
-            async Task Save(string second)
+            using var saved = await player.PutAsJsonAsync(mode + "/" + (i + 1),
+                new { number = i + 1, name = "转职", heroInstanceIds = teams[i] });
+            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        }
+        async Task Verify(bool refreshed)
+        {
+            foreach (string mode in modes)
             {
-                slots[2] = second;
-                using var r = await player.PutAsJsonAsync(squads + "/2", new { number = 2, name = "转职", heroInstanceIds = slots });
-                Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+                var list = (await SocialFixture.Get(player, mode)).GetProperty("squads");
+                for (int i = 0; i < teams.Length; i++)
+                {
+                    var expected = teams[i].Select(id => refreshed && i < 2 && id == other ? "" : id).ToArray();
+                    Assert.Equal(expected, list[i].GetProperty("heroInstanceIds").Deserialize<string[]>());
+                }
             }
-            await Save(other);
-            using var conflict = await player.PostAsJsonAsync(Path(starter), operation);
-            Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
-            Assert.Equal("specialty_squad_conflict", (await conflict.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-            Check(await SocialFixture.Get(player, Path(starter)), starter, Base, Specialty, false, Price);
-            await Save("");
         }
+        using var failed = await player.PostAsJsonAsync(Path(starter), Switch());
+        Assert.Equal(HttpStatusCode.Conflict, failed.StatusCode);
+        await Verify(false);
+        await Grant(player, "skystones", Price);
+        var operation = Switch();
         Check(await SocialFixture.Post(player, Path(starter), operation), starter, Specialty, Base, true, 0);
-        foreach (string squads in new[] { "/api/arena/tower/squads", "/api/dungeons/squads" })
-        {
-            var saved = (await SocialFixture.Get(player, squads)).GetProperty("squads")[1];
-            Assert.Equal(starter, saved.GetProperty("heroInstanceIds")[0].GetString());
-        }
+        await Verify(true);
+        Check(await SocialFixture.Get(player, Path(other)), other, Specialty, Base, true, 0);
+        Check(await SocialFixture.Post(player, Path(starter), Switch(Specialty, Base, 0)), starter, Base, Specialty, true, 0);
+        await Verify(true);
     }
 
     private static async Task<string> Instance(HttpClient player, string hero)

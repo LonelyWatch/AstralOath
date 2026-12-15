@@ -37,6 +37,48 @@ namespace AstralOath.Client.Summon
         internal CanvasGroup Group(string key) => Bindings.Require<CanvasGroup>(key);
         internal RawImage Raw(string key) => Bindings.Require<RawImage>(key);
         internal RawImage Effects => Raw("effectCanvas");
+        internal Image PickupPoster(GameButton button, bool selected, bool unowned)
+        {
+            button.transform.localScale = Vector3.one * (selected ? 1.1f : 1f);
+            var mask = button.transform.GetChild(1);
+            button.transform.GetChild(0).gameObject.SetActive(selected);
+            mask.GetChild(1).gameObject.SetActive(unowned);
+            return mask.GetChild(0).GetComponent<Image>();
+        }
+
+        internal RectTransform CreatePickupScroll(RectTransform first, Vector2 position, Vector2 pitch)
+        {
+            var viewport = new GameObject(AstralOath.Client.Core.NodeLabel.Format("Pickup viewport"),
+                typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect)).GetComponent<RectTransform>();
+            viewport.SetParent(first.parent, false);
+            viewport.SetSiblingIndex(first.GetSiblingIndex());
+            viewport.anchorMin = viewport.anchorMax = viewport.pivot = new Vector2(0, 1);
+            viewport.anchoredPosition = position - pitch * .5f;
+            viewport.sizeDelta = new Vector2(first.sizeDelta.x * 1.12f, -pitch.y * 4);
+            var content = new GameObject(AstralOath.Client.Core.NodeLabel.Format("Pickup content"),
+                typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(viewport, false);
+            content.pivot = content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = Vector2.one;
+            content.anchoredPosition = Vector2.zero;
+            var scroll = viewport.GetComponent<ScrollRect>();
+            scroll.content = content;
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.scrollSensitivity = -pitch.y * .5f;
+            first.SetParent(content, false);
+            first.anchoredPosition = pitch * .5f;
+            return viewport;
+        }
+
+        internal void SetFeaturedGrade(int stars)
+        {
+            var badges = Panel("featuredBadges").transform;
+            // Existing banner prefab stores five original star images after the two role badges.
+            for (int index = 0; index < 5; index++)
+                badges.GetChild(index + 2).gameObject.SetActive(index < stars);
+        }
+
         internal AudioSource FeaturedSkillAudio => Bindings.Require<AudioSource>("featuredSkillAudio");
         internal Sprite Coin(bool epic) => Image(epic ? "epicCoin" : "normalCoin").sprite;
         internal void LayoutConfirmation(bool featured)

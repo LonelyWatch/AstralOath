@@ -33,7 +33,7 @@ namespace AstralOath.Client.Tests
             Assert.That(plate.color, Is.EqualTo(Color.black), "Source n_counter/bg tints the nine-slice black.");
             void Center(RectTransform child, float x, float y)
             {
-                var center = Vector2.Scale((child.anchorMin + child.anchorMax) * .5f, size);
+                var center = ((Vector2)rect.InverseTransformPoint(child.TransformPoint(child.rect.center)) - rect.rect.min) / 1.5f;
                 Assert.That(Vector2.Distance(center, new Vector2(x, y)), Is.LessThan(.001f), child.name);
             }
             Center(plate.rectTransform, 94, 36.5f);
@@ -41,7 +41,7 @@ namespace AstralOath.Client.Tests
             {
                 var icon = map.Require<Image>(key).rectTransform;
                 Center(icon, 32, 37);
-                Assert.That(Vector2.Distance(Vector2.Scale(icon.anchorMax - icon.anchorMin, size),
+                Assert.That(Vector2.Distance(icon.rect.size / 1.5f,
                     new Vector2(50.4f, 50.4f)), Is.LessThan(.001f), key);
             }
             Center(map.Require<GameText>("resultAgainPrice").rectTransform, 93, 39);

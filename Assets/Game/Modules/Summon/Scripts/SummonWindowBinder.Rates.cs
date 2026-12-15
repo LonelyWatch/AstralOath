@@ -10,6 +10,29 @@ namespace AstralOath.Client.Summon
 {
     public sealed partial class SummonWindowBinder
     {
+        private string GuaranteeHint(SummonBanner banner)
+        {
+            if (banner == null || banner.guaranteeAfter <= 0) return "";
+            int left = Math.Max(0, banner.guaranteeAfter - banner.misses);
+            int count = banner.featuredHeroes?.Length ?? 0;
+            if (count <= 1) return F("remaining", left);
+            return left == 0 ? F("shared_ready", count) : F("shared_remaining", count, left);
+        }
+
+        private string[] PickupNotices(SummonBanner banner)
+        {
+            var members = banner.featuredHeroes;
+            string names = members?.Length > 0 ? string.Join("、", members.Select(member => Name("hero", member.heroId)))
+                : string.IsNullOrEmpty(banner.featuredHero) ? "" : Name("hero", banner.featuredHero);
+            return new[]
+            {
+                names.Length == 0 ? "" : F("info.pickup1", names),
+                string.IsNullOrEmpty(banner.featuredArtifact) ? "" : F("info.pickup2", Name("artifact", banner.featuredArtifact)),
+                banner.guaranteeAfter <= 0 ? "" : F(members?.Length > 1 ? "info.shared_pity" : "info.pity", banner.guaranteeAfter),
+                L("info.pickup4")
+            };
+        }
+
         private Task ShowInfo()
         {
             var banner = Banner;
@@ -18,13 +41,26 @@ namespace AstralOath.Client.Summon
             bool wishes = banner.usesWishlist;
             view.Text("infoNoteTitle").text = L(wishes ? "info.covenant_notes" : "info.pickup_notes");
             string[] notices = wishes ? new[] { L("info.wish1"), L("info.wish2"), L("info.wish3"), L("info.wish4") }
-                : new[] { F("info.pickup1", Name("hero", banner.featuredHero)), F("info.pickup2", Name("artifact", banner.featuredArtifact)),
-                    banner.guaranteeAfter > 0 ? F("info.pity", banner.guaranteeAfter) : "", L("info.pickup4") };
+                : PickupNotices(banner);
+            float y = ((RectTransform)view.Text("infoNote0").transform.parent).anchoredPosition.y;
             for (int index = 0; index < notices.Length; ++index)
             {
                 var label = view.Text("infoNote" + index);
                 label.text = notices[index];
-                label.transform.parent.gameObject.SetActive(notices[index].Length > 0);
+                var line = (RectTransform)label.transform.parent;
+                line.gameObject.SetActive(notices[index].Length > 0);
+                if (!line.gameObject.activeSelf) continue;
+                line.anchoredPosition = new Vector2(line.anchoredPosition.x, y);
+                y -= line.rect.height;
+                if (index != 0) continue;
+                // Keep the icon on the first line and reserve space for all following notices.
+                label.enableWordWrapping = true;
+                var rect = label.rectTransform;
+                float height = Mathf.Clamp(label.preferredHeight, line.rect.height,
+                    ((RectTransform)line.parent).rect.height - 4 * line.rect.height);
+                rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, (line.rect.height - height) * .5f);
+                y -= height - line.rect.height;
             }
             return ShowRateTab(false);
         }

@@ -51,13 +51,34 @@ internal sealed class SummonCatalog
             throw new InvalidDataException("Summon wishlist has too few eligible five-star candidates.");
         revision = Digest(configuration + "\n" + JsonSerializer.Serialize(candidates, JsonOptions));
 
-        foreach (var banner in config.Banners)
+        var skills = heroCatalog.Skills.ToDictionary(skill => skill.Id, StringComparer.Ordinal);
+        for (int i = 0; i < config.Banners.Length; i++)
         {
-            if (string.IsNullOrWhiteSpace(banner.Id) || banner.BookmarksPerDraw <= 0 || banner.PityMisses < 0 ||
-                banner.PityMisses > 0 && string.IsNullOrWhiteSpace(banner.FeaturedHero) ||
-                !string.IsNullOrWhiteSpace(banner.FeaturedHero) && !HeroGrades.ContainsKey(banner.FeaturedHero) ||
-                banner.StartUtc is { } start && banner.EndUtc is { } end && start >= end)
-                throw new InvalidDataException("Invalid summon banner: " + banner.Id);
+            var source = config.Banners[i];
+            if (string.IsNullOrWhiteSpace(source.Id) || source.Id.Length > 48 || source.BookmarksPerDraw <= 0 ||
+                source.PityMisses < 0 || source.Groups is not { Length: > 0 } ||
+                source.StartUtc is { } start && source.EndUtc is { } end && start >= end ||
+                source.FeaturedHero != null && source.FeaturedHeroes != null)
+                throw new InvalidDataException("Invalid summon banner: " + source.Id);
+            // Accept legacy single pickups. Use one ordered set for draws, previews, pity and schedule.
+            var pickups = source.FeaturedHeroes ?? (source.FeaturedHero == null ? [] : [new SummonFeature(source.FeaturedHero)]);
+            if (source.PityMisses > 0 && pickups.Length == 0 || pickups.Any(x => x == null) ||
+                pickups.DistinctBy(x => x.HeroId, StringComparer.Ordinal).Count() != pickups.Length)
+                throw new InvalidDataException("Invalid pickup list in " + source.Id);
+            for (int j = 0; j < pickups.Length; j++)
+            {
+                var target = pickups[j];
+                string skillId = target.SkillId ?? target.HeroId + ".s3";
+                if (string.IsNullOrWhiteSpace(target.HeroId) || !HeroGrades.ContainsKey(target.HeroId) ||
+                    !skills.TryGetValue(skillId, out var skill) || skill.HeroId != target.HeroId || skill.Hidden ||
+                    skill.Target == "passive" || string.IsNullOrWhiteSpace(skill.PresentationId) ||
+                    target.Background is not ("forest" or "arena" or "garden") ||
+                    target.Poster is not ("hero" or "iseria" or "ravi"))
+                    throw new InvalidDataException($"Invalid pickup or preview in {source.Id}: {target.HeroId}/{skillId}.");
+                pickups[j] = target with { SkillId = skillId };
+            }
+            var banner = source with { FeaturedHeroes = pickups, FeaturedHero = pickups.FirstOrDefault()?.HeroId };
+            config.Banners[i] = banner;
             if (FeaturedHeroAvailable(banner))
                 _ = Entries(banner, DefaultWishlist());
         }
@@ -74,8 +95,12 @@ internal sealed class SummonCatalog
         .Where(x => FeaturedHeroAvailable(x) &&
             (x.StartUtc == null || x.StartUtc <= now) && (x.EndUtc == null || now < x.EndUtc)).ToArray();
 
+    internal DateTimeOffset? NextBannerChangeUtc(DateTimeOffset now) => config.Banners
+        .Where(FeaturedHeroAvailable).SelectMany(x => new[] { x.StartUtc, x.EndUtc })
+        .Where(boundary => boundary > now).Min()?.ToUniversalTime();
+
     private static bool FeaturedHeroAvailable(SummonBanner banner) =>
-        string.IsNullOrWhiteSpace(banner.FeaturedHero) || HeroLaunchPolicy.Current.Allows(banner.FeaturedHero);
+        banner.FeaturedHeroes!.All(x => HeroLaunchPolicy.Current.Allows(x.HeroId));
 
     internal DateTimeOffset LastReset(DateTimeOffset now)
     {
@@ -118,22 +143,29 @@ internal sealed class SummonCatalog
     internal SummonEntry[] Entries(SummonBanner banner, SummonWishlist wishes)
     {
         var entries = new List<SummonEntry>();
+        var featuredHeroes = banner.FeaturedHeroes!
+            .Select(x => new SummonCandidate("hero", x.HeroId, HeroGrades[x.HeroId], false)).ToArray();
+        var ids = featuredHeroes.Select(x => x.TemplateId).ToHashSet(StringComparer.Ordinal);
         foreach (var group in banner.Groups)
         {
             if (group.BasisPoints is <= 0 or > 10_000)
                 throw new InvalidDataException("Invalid probability group in " + banner.Id);
-            string? featured = group.Kind == "hero" ? banner.FeaturedHero : banner.FeaturedArtifact;
-            var selected = candidates.Where(item => item.Kind == group.Kind && item.Stars == group.Stars && (
-                group.Selection switch
-                {
-                    "all" => true,
-                    "elemental" => !item.Moonlight,
-                    "moonlight" => item.Moonlight,
-                    "featured" => item.TemplateId == featured,
-                    "other" => item.TemplateId != featured,
-                    "wish" => (item.Kind == "hero" ? wishes.Heroes! : wishes.Artifacts!).Contains(item.TemplateId),
-                    _ => throw new InvalidDataException("Unknown summon group selection: " + group.Selection)
-                })).ToArray();
+            // A featured group can share one rate across grades or assign one rate per grade.
+            // Never also give its members the ordinary elemental or moonlight probability.
+            var selected = group is { Kind: "hero", Selection: "featured" }
+                ? featuredHeroes.Where(x => group.Stars == 0 || x.Stars == group.Stars).ToArray()
+                : candidates.Where(item => item.Kind == group.Kind && item.Stars == group.Stars &&
+                    (item.Kind != "hero" || !ids.Contains(item.TemplateId)) &&
+                    (group.Selection switch
+                    {
+                        "all" => true,
+                        "elemental" => !item.Moonlight,
+                        "moonlight" => item.Moonlight,
+                        "featured" => item.TemplateId == banner.FeaturedArtifact,
+                        "other" => item.TemplateId != banner.FeaturedArtifact,
+                        "wish" => (item.Kind == "hero" ? wishes.Heroes! : wishes.Artifacts!).Contains(item.TemplateId),
+                        _ => throw new InvalidDataException("Unknown summon group selection: " + group.Selection)
+                    })).ToArray();
 
             int groupWeight = group.BasisPoints * (TotalWeight / 10_000);
             if (selected.Length == 0 || selected.Length > groupWeight)
@@ -143,30 +175,26 @@ internal sealed class SummonCatalog
                 var item = selected[index];
                 int weight = groupWeight / selected.Length + (index < groupWeight % selected.Length ? 1 : 0);
                 entries.Add(new SummonEntry(item.Kind, item.TemplateId, item.Stars, weight,
-                    weight * 100m / TotalWeight, item.TemplateId == featured));
+                    weight * 100m / TotalWeight, group.Selection == "featured"));
             }
         }
         if (entries.Sum(x => x.Weight) != TotalWeight ||
             entries.Count != entries.Select(x => x.TemplateId).Distinct(StringComparer.Ordinal).Count() ||
-            banner.PityMisses > 0 && !entries.Any(x => x.Kind == "hero" && x.Featured))
+            entries.Count(x => x.Kind == "hero" && x.Featured) != featuredHeroes.Length)
             throw new InvalidDataException("Invalid total, duplicate candidate or pity target in summon banner " + banner.Id);
         return entries.ToArray();
     }
 
     internal static SummonEntry Select(SummonEntry[] entries, SummonBanner banner, ref int misses, Func<int, int> draw)
     {
-        int remaining = banner.PityMisses > 0 && misses >= banner.PityMisses ? 0 : draw(TotalWeight);
-        SummonEntry entry;
-        if (banner.PityMisses > 0 && misses >= banner.PityMisses)
-        {
-            entry = entries.Single(x => x.Kind == "hero" && x.Featured);
-        }
-        else
-        {
-            if (remaining < 0 || remaining >= TotalWeight)
-                throw new ArgumentOutOfRangeException(nameof(draw));
-            entry = entries.First(item => (remaining -= item.Weight) < 0);
-        }
+        bool guaranteed = banner.PityMisses > 0 && misses >= banner.PityMisses;
+        if (guaranteed)
+            entries = entries.Where(x => x.Kind == "hero" && x.Featured).ToArray();
+        int limit = guaranteed ? entries.Sum(x => x.Weight) : TotalWeight;
+        int remaining = guaranteed && entries.Length == 1 ? 0 : draw(limit);
+        if (remaining < 0 || remaining >= limit)
+            throw new ArgumentOutOfRangeException(nameof(draw));
+        var entry = entries.First(item => (remaining -= item.Weight) < 0);
         if (banner.PityMisses > 0)
             misses = entry.Kind == "hero" && entry.Featured ? 0 : misses + 1;
         return entry;
@@ -182,7 +210,8 @@ internal sealed class SummonCatalog
 
     private static string Digest(string value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
-    private sealed record HeroSource(HeroSourceRow[] Heroes);
+    private sealed record HeroSource(HeroSourceRow[] Heroes, HeroSkill[] Skills);
+    private sealed record HeroSkill(string Id, string HeroId, string Target, string PresentationId, bool Hidden);
     private sealed record HeroSourceRow(string Id, string Element, int BaseStars);
 }
 
@@ -190,7 +219,8 @@ internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, 
     int WishlistSize, string[] Heroes, SummonBanner[] Banners);
 internal sealed record SummonBanner(string Id, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
-    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups);
+    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null);
+internal sealed record SummonFeature(string HeroId, string? SkillId = null, string Background = "forest", string Poster = "hero");
 internal sealed record SummonGroup(string Kind, int Stars, string Selection, int BasisPoints);
 internal sealed record SummonCandidate(string Kind, string TemplateId, int Stars, bool Moonlight);
 internal sealed record SummonEntry(string Kind, string TemplateId, int Stars, int Weight, decimal Probability, bool Featured);

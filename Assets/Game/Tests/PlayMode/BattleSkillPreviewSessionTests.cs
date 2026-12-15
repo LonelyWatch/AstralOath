@@ -3,7 +3,11 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #endif
 #if UNITY_EDITOR
 using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -15,6 +19,94 @@ namespace AstralOath.Client.Tests
     public sealed class BattleSkillPreviewSessionTests
     {
         private const string AssetPath = "Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/BattleSkillPreviewDefinition.asset";
+
+        private sealed class Packs : IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                var id = address.Substring("battle/roster/".Length);
+                return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>(
+                    "Assets/Game/Modules/BattleScene/Res/Roster/" + char.ToUpperInvariant(id[0]) + id.Substring(1) + ".asset"));
+            }
+        }
+
+        private static BattleRosterAssets Roster(BindingScope scope, string hero)
+        {
+            var roster = new BattleRosterAssets(new Packs(), AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Game/Modules/BattleScene/Configs/BattleRoster.json"), scope);
+            roster.SelectAsync(new[] { hero }, scope.Token).GetAwaiter().GetResult();
+            return roster;
+        }
+
+        [TestCase("c1024", "s2", "one_other_ally")]
+        [TestCase("c1079", "s2", "self")]
+        [TestCase("c1005", "s1", "two_enemies")]
+        public void PreviewUsesTheCatalogRecipientAndOnlyEnemiesReact(string hero, string slot, string kind)
+        {
+            using var scope = new BindingScope(CancellationToken.None);
+            var stage = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(BattleSkillPreviewDefinition.StagePath);
+            var cast = stage.ForSkill(Roster(scope, hero), hero, hero + "." + slot, "arena");
+            cast.AudioCatalog = null;
+            var output = new GameObject(NodeLabel.Format("Summon skill surface"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            output.rectTransform.sizeDelta = new Vector2(640, 360);
+            try
+            {
+                using var session = cast.Create(output);
+                object Field(object owner, string name) => owner.GetType().GetField(name,
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(owner);
+                var playback = Field(session, "playback");
+                var targets = (Transform[])Field(Field(playback, "cinematic"), "targets");
+                var caster = (BattlePreviewActor)Field(session, "caster");
+                var actors = caster.transform.root.GetComponentsInChildren<BattlePreviewActor>(true);
+                var enemy = actors.Where(a => a.transform.parent.parent.name == NodeLabel.Format("Enemies")).ToArray();
+                Assert.That(enemy.Length, Is.EqualTo(kind == "two_enemies" ? 2 : 1));
+                Assert.That(enemy[0].transform.parent.localPosition.x, Is.EqualTo(2.805f).Within(.001f));
+                if (kind == "two_enemies") Assert.That(targets.Select(a => a.GetInstanceID()),
+                    Is.EqualTo(enemy.Select(a => a.transform.GetInstanceID())));
+                else if (kind == "self") Assert.That(targets.Single(), Is.SameAs(caster.transform));
+                else
+                {
+                    var ally = targets.Single();
+                    Assert.That(ally.parent.parent, Is.SameAs(caster.transform.parent.parent));
+                    Assert.That(ally.parent, Is.Not.SameAs(caster.transform.parent));
+                    Assert.That(ally.name, Is.EqualTo(NodeLabel.Format("Slime")));
+                }
+                var camera = (Camera)Field(session, "camera");
+                foreach (var actor in actors)
+                {
+                    var point = camera.WorldToViewportPoint(actor.transform.position);
+                    Assert.That(point.x, Is.InRange(.05f, .95f));
+                    Assert.That(point.y, Is.InRange(.05f, .95f));
+                }
+                while ((int)Field(session, "nextHit") == 0 && !session.IsComplete) session.Step(.05f);
+                Assert.That((int)Field(session, "nextHit"), Is.Positive);
+                foreach (var actor in actors.Where(a => a != caster))
+                    Assert.That((bool)Field(actor, "playingBattleAnimation"), Is.EqualTo(kind == "two_enemies"),
+                        "Only recipients of an attack should flinch at the impact cue.");
+            }
+            finally { Object.DestroyImmediate(output.gameObject); Object.DestroyImmediate(cast); }
+        }
+
+        [TestCase("arena")]
+        [TestCase("garden")]
+        [TestCase("forest")]
+        public void MissingConfiguredBackdropIsRejectedBeforePlayback(string scene)
+        {
+            using var scope = new BindingScope(CancellationToken.None);
+            var stage = Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(BattleSkillPreviewDefinition.StagePath));
+            var roster = Roster(scope, "c1024");
+            BattleSkillPreviewDefinition cast = null;
+            try
+            {
+                if (scene == "arena") stage.Arena = null;
+                if (scene == "garden") stage.Garden = null;
+                if (scene == "forest") stage.Background = null;
+                var error = Assert.Throws<System.IO.InvalidDataException>(() =>
+                    cast = stage.ForSkill(roster, "c1024", "c1024.s2", scene));
+                StringAssert.Contains(scene, error.Message);
+            }
+            finally { if (cast) Object.DestroyImmediate(cast); Object.DestroyImmediate(stage); }
+        }
 
         [Test]
         public void IseriaSwordFlashesAcrossScreenAndHitsTheVisibleTarget()

@@ -285,6 +285,7 @@ namespace AstralOath.Client.BattleScene
             {
                 onlineHud = new BattleOnlineHud(hud, online.Players, onlineCopy, sprites, onlineAssets, skillAssets,
                     showDecisionClock: !online.IsReplay);
+                if (online.IsSpectator) onlineHud.UseObserverTurns(online.SpectatorState);
                 banner.rectTransform.anchoredPosition = new Vector2(0, -423f);
                 sprites.TryGetValue("game_hud_soul_dot", out var soulDot);
                 opponentSouls = new BattleOpponentSoulRail((RectTransform)hud.transform.parent, soulDisplay, soulDot);
@@ -600,10 +601,13 @@ namespace AstralOath.Client.BattleScene
 
         private BattleUnitSnapshot Actor => PresentationUnit(Snapshot.CurrentActorId);
         private bool IsTurnEntryPlaying => Actor != null && views.TryGetValue(Actor.InstanceId, out var view) && view.Actor.IsTurnEntryPlaying;
-        private bool HasActionPresentation => skippedTurnRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
+        private bool HasActionPresentation => skippedTurnRemaining > 0f || healthCostRemaining > 0f || actionElapsed < actionDuration || pendingFeedback.Count != 0 ||
             (recoveryStages != null && recoveryStages.Count != 0);
         private const float SkippedTurnSeconds = 1f;
         private float skippedTurnRemaining;
+        private const float HealthCostLeadSeconds = .1f;
+        private float healthCostRemaining;
+        private BattleFlowEvent presentedHealthCost;
         private bool Busy
         {
             get
@@ -636,7 +640,8 @@ namespace AstralOath.Client.BattleScene
             turnEntryEffects.Clear();
             voice.StopReplaySounds();
             presentationRoster.Reset(Snapshot);ReconcileRoster(presentationRoster.ActiveUnits);dungeonStage?.SetWavePosition((Snapshot.Wave?.Index??1)-1);
-            actionElapsed=actionDuration=impactSeconds=skippedTurnRemaining=0;
+            actionElapsed=actionDuration=impactSeconds=skippedTurnRemaining=healthCostRemaining=0;
+            presentedHealthCost=null;
             presentedSkillId=null;
             presentingNextTurn=false;
             onlineInputSuspended=false;
@@ -818,14 +823,15 @@ namespace AstralOath.Client.BattleScene
                 PresentReadyEvents();
                 ShowDueFeedback();
                 if(waveTransition?.IsRunning==true)return;
-                if (skippedTurnRemaining > 0f)
+                if (skippedTurnRemaining > 0f || healthCostRemaining > 0f)
                 {
-                    float hold = Mathf.Min(remaining, skippedTurnRemaining);
-                    skippedTurnRemaining -= hold;
+                    ref float pause = ref (healthCostRemaining > 0f ? ref healthCostRemaining : ref skippedTurnRemaining);
+                    float hold = Mathf.Min(remaining, pause);
+                    pause -= hold;
                     remaining -= hold;
                     foreach (var view in views.Values) view.TickVisual(hold);
                     turnHud.Tick(hold);
-                    if (skippedTurnRemaining > 0f) return;
+                    if (pause > 0f) return;
                     continue;
                 }
                 if (remaining <= 0f) return;
@@ -872,7 +878,7 @@ namespace AstralOath.Client.BattleScene
 
         private void PresentReadyEvents()
         {
-            while (skippedTurnRemaining <= 0f && playback.Count != 0)
+            while (skippedTurnRemaining <= 0f && healthCostRemaining <= 0f && playback.Count != 0)
             {
                 var item = playback.Peek();
                 if(waveTransition?.IsRunning==true)return;
@@ -885,6 +891,7 @@ namespace AstralOath.Client.BattleScene
                         actionElapsed >= (hitTimes.Length == 0 ? impactSeconds : hitTimes[hitTimes.Length - 1]) &&
                         pendingFeedback.Count == 0;
                     if (HasActionPresentation && !handoff) return;
+                    if (BeginHealthCost(item)) return;
                     if (handoff && actionElapsed < actionDuration)
                     {
                         var previous = skillPresentation;
@@ -895,8 +902,33 @@ namespace AstralOath.Client.BattleScene
                 else if ((IsPeriodicDamage(item) || item.Kind == BattleFlowEventKind.TurnSkipped)
                     ? HasActionPresentation : actionElapsed < impactSeconds) return;
                 playback.Dequeue();
-                Present(item);
+                if (item == presentedHealthCost) presentedHealthCost = null;
+                else Present(item);
             }
+        }
+
+        private bool BeginHealthCost(BattleFlowEvent action)
+        {
+            if (presentedHealthCost != null || action.Origin != BattleActionOrigin.Primary) return false;
+            // The server sends the absolute HP snapshot after Action and its bookkeeping.
+            // Give the cost its own visible beat before the stage takes over the camera.
+            foreach (var item in playback)
+            {
+                if (item == action || item.Kind is BattleFlowEventKind.CooldownChanged or
+                    BattleFlowEventKind.SoulChanged or BattleFlowEventKind.ResourceChanged) continue;
+                if (item.Kind != BattleFlowEventKind.HealthSpent || item.Amount <= 0 ||
+                    item.SourceId != action.SourceId || item.TargetId != action.SourceId) return false;
+
+                presentedHealthCost = item;
+                healthCostRemaining = HealthCostLeadSeconds;
+                Present(item);
+                displayedActor = PresentationUnit(action.SourceId);
+                ShowActorPortrait(displayedActor);
+                var view = views[action.SourceId];
+                turnHud.ShowStandaloneLoss(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
+                return true;
+            }
+            return false;
         }
 
         public void ChooseSkill(int index)
@@ -1352,10 +1384,18 @@ namespace AstralOath.Client.BattleScene
                     }
                     break;
                 case BattleFlowEventKind.ReadinessChanged:
+                    // A self-push and its kill bonus are adjacent absolute readings. Keep
+                    // both readings but show only the last upward word in that group.
+                    var nextReading = playback.Count == 0 ? null : playback.Peek();
+                    bool moreSelfGain = item.SourceId == item.TargetId &&
+                        nextReading?.Kind == BattleFlowEventKind.ReadinessChanged &&
+                        nextReading.SourceId == item.SourceId && nextReading.TargetId == item.TargetId &&
+                        nextReading.SkillId == item.SkillId && nextReading.Origin == item.Origin &&
+                        nextReading.Amount > item.Amount;
                     ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () =>
                     {
                         int change = turnHud.ShowReadinessChange(item.TargetId, item.Amount);
-                        if (change != 0)
+                        if (change < 0 || (change > 0 && !moreSelfGain))
                             views[item.TargetId].ShowEffectWord(EffectWordLabel(change > 0
                                 ? "battle.feedback.readiness_up" : "battle.feedback.readiness_down"));
                     });
@@ -1452,7 +1492,7 @@ namespace AstralOath.Client.BattleScene
             if (absorbed > 0) view.AbsorbShield(absorbed);
             view.ApplyDamageHit(item.Amount, item.MaximumHealth ?? PresentationUnit(item.TargetId).MaximumHealth, true);
             if (item.Amount > 0 || absorbed > 0) turnHud.PlayReadinessHit(item.TargetId);
-            turnHud.ShowPeriodicDamage(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
+            turnHud.ShowStandaloneLoss(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
             if (item.StatusKind.HasValue && (item.Amount > 0 || absorbed > 0))
                 ShowStatusWord(view, item.StatusKind.Value);
             ShowImmortalitySave(item, view);

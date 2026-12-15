@@ -193,16 +193,29 @@ namespace AstralOath.Client.Tests
             Assert.That(EditorSceneManager.playModeStartScene, Is.Null);
         }
 
-        [Explicit("Requires the actual task-owned 7728 API and its signed-content feed; does not change their profile.")]
+        [Explicit("Requires the actual paired local workspace or signed release. Does not change that profile.")]
         [TestCase(false)]
         [TestCase(true)]
-        public void LiveReadyProfileUsesSignedContentAtTheDefaultPort(bool explicitMatchingEndpoint)
+        public void LiveReadyProfileUsesContentAtThePairedPort(bool explicitMatchingEndpoint)
         {
             Assert.That(File.Exists(DefaultProfile),Is.True);
             var profile=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(DefaultProfile));
             string endpoint=(string)profile["apiUrl"];
-            Assert.That(endpoint,Is.EqualTo("http://127.0.0.1:7728"));
-            foreach(var item in new[]{("apiUrl","apiPid","apiStartUtcTicks"),("manifestUrl","feedPid","feedStartUtcTicks")})
+            // The default profile may be paired to a per-release port, e.g. 7879 on R79.
+            // The separate no-profile test still pins the fallback port to 7728.
+            var paired = new Uri(endpoint);
+            Assert.That(paired.Port, Is.InRange(1, 65535));
+            Assert.That(endpoint, Is.EqualTo("http://127.0.0.1:" + paired.Port.ToString(CultureInfo.InvariantCulture)));
+            bool workspace = (string)profile["mode"] == "workspace";
+            var services = new[] { ("apiUrl", "apiPid", "apiStartUtcTicks"), ("manifestUrl", "feedPid", "feedStartUtcTicks") };
+            if (workspace)
+            {
+                Assert.That((string)profile["presentationId"], Does.Match("^[0-9a-f]{32}$"));
+                Assert.That(profile["manifestUrl"], Is.Null);
+                Assert.That(profile["signatureUrl"], Is.Null);
+                services = new[] { services[0] };
+            }
+            foreach(var item in services)
             {
                 var address=new Uri((string)profile[item.Item1]);
                 using var process=Process.GetProcessById((int)profile[item.Item2]);
@@ -216,7 +229,7 @@ namespace AstralOath.Client.Tests
             Prepare(false);
             Assert.That(Environment.GetEnvironmentVariable(Endpoint),Is.EqualTo(endpoint));
             Assert.That(Environment.GetEnvironmentVariable(Content),Is.EqualTo(DefaultProfile),
-                "The default-port signed profile must not silently fall back to Editor simulation without replay identity or archive access.");
+                "The paired endpoint must use its matching profile and presentation identity.");
             Restore();
             Assert.That(Environment.GetEnvironmentVariable(Content),Is.Null);
             Assert.That(Environment.GetEnvironmentVariable(Endpoint),Is.EqualTo(explicitMatchingEndpoint?endpoint:null));
@@ -251,6 +264,32 @@ namespace AstralOath.Client.Tests
             Assert.That(Environment.GetEnvironmentVariable(Content), Is.Null);
         }
 
+#if UNITY_EDITOR_WIN
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WorkspacePairRequiresLocalApiAndOwnIdentityWithoutAReleaseFeed(bool matchingApi)
+        {
+            using var fixture = new DefaultPair(workspace: true);
+            fixture.StopContentFeed();
+            Environment.SetEnvironmentVariable(Endpoint, matchingApi ? fixture.Endpoint : null);
+            Prepare(false);
+            Assert.That(Environment.GetEnvironmentVariable(Endpoint), Is.EqualTo(fixture.Endpoint));
+            Assert.That(Environment.GetEnvironmentVariable(Content), Is.EqualTo(DefaultProfile));
+            Restore();
+            Assert.That(Environment.GetEnvironmentVariable(Content), Is.Null);
+        }
+
+        [TestCase(true, "123")]
+        [TestCase(false, "0123456789abcdef0123456789abcdef")]
+        public void WorkspacePairDoesNotAcceptInvalidOrMixedIdentities(bool workspace, string identity)
+        {
+            using var fixture = new DefaultPair(workspace, identity);
+            Environment.SetEnvironmentVariable(Endpoint, null);
+            var error = Assert.Throws<TargetInvocationException>(() => Prepare(false));
+            Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>());
+        }
+
+#endif
         private sealed class DefaultPair : IDisposable
         {
             private readonly TcpListener api = new TcpListener(IPAddress.Loopback, 0);
@@ -258,7 +297,7 @@ namespace AstralOath.Client.Tests
             private readonly string settings;
             internal string Endpoint { get; }
 
-            internal DefaultPair()
+            internal DefaultPair(bool workspace = false, string identity = null)
             {
                 if (File.Exists(DefaultProfile)) Assert.Ignore("A live default profile already owns this path.");
                 api.Start();
@@ -270,6 +309,15 @@ namespace AstralOath.Client.Tests
                 settings = "{\"apiUrl\":\"" + Endpoint + "\",\"manifestUrl\":\"" + origin + "/manifest.json\"," +
                     "\"signatureUrl\":\"" + origin + "/manifest.sig\",\"apiPid\":" + process.Id + ",\"feedPid\":" + process.Id +
                     ",\"apiStartUtcTicks\":\"" + started + "\",\"feedStartUtcTicks\":\"" + started + "\"}";
+                if (workspace || identity != null)
+                {
+                    var profile = workspace ? new Newtonsoft.Json.Linq.JObject {
+                        ["apiUrl"] = Endpoint, ["apiPid"] = process.Id, ["apiStartUtcTicks"] = started
+                    } : Newtonsoft.Json.Linq.JObject.Parse(settings);
+                    profile["mode"] = "workspace";
+                    profile["presentationId"] = identity ?? "0123456789abcdef0123456789abcdef";
+                    settings = profile.ToString();
+                }
                 try
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(DefaultProfile));

@@ -12,7 +12,8 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Summon
 {
-    public enum SummonEffectGrade { Blue, Gold, GoldStars, VioletStars }
+    // Receipt opening selects the highest grade, with star count before colour.
+    public enum SummonEffectGrade { Blue, Gold, Violet, GoldStars, VioletStars }
     /// <summary>Original summon scene layers and rendered native FMOD events.</summary>
     public sealed class SummonPresentation : ScriptableObject
     {
@@ -145,9 +146,18 @@ namespace AstralOath.Client.Summon
                 var operation = StartOperation(token);
                 try
                 {
-                    string opening = grade switch { SummonEffectGrade.VioletStars => "1_violet2", SummonEffectGrade.GoldStars => "1_yellow2", SummonEffectGrade.Gold => "1_yellow1", _ => "1_blue" };
+                    string opening = grade switch
+                    {
+                        SummonEffectGrade.VioletStars => "1_violet2",
+                        SummonEffectGrade.GoldStars => "1_yellow2",
+                        SummonEffectGrade.Violet => "1_violet1",
+                        SummonEffectGrade.Gold => "1_yellow1",
+                        _ => "1_blue"
+                    };
                     SetScenes(opening);
-                    Play(grade == SummonEffectGrade.VioletStars ? "OpenViolet" : grade != SummonEffectGrade.Blue ? "OpenGold" : "OpenBlue");
+                    camera.Render();
+                    Play(grade is SummonEffectGrade.Violet or SummonEffectGrade.VioletStars
+                        ? "OpenViolet" : grade != SummonEffectGrade.Blue ? "OpenGold" : "OpenBlue");
                     await WaitUntilAsync(.97f, operation.Token);
                     Play("Hall");
                     await WaitUntilAsync(4.1333f, operation.Token);
@@ -160,9 +170,10 @@ namespace AstralOath.Client.Summon
                 var operation = StartOperation(token);
                 try
                 {
-                    bool violet = rarity >= 5 && !artifact && moonlight;
+                    bool violet = rarity >= 4 && !artifact && moonlight;
                     string grade = violet ? "violet" : rarity >= 4 ? "yellow" : "blue";
                     SetHallScene(grade, artifact ? "artifact" : heroClass, rarity >= 5);
+                    camera.Render();
                     Play("Figure");
                     await WaitUntilAsync(2.36f, operation.Token);
                     Play(violet ? "BurstViolet" : rarity >= 4 ? "BurstGold" : "BurstBlue");
@@ -176,7 +187,12 @@ namespace AstralOath.Client.Summon
                     AttachReward(artwork, artifact);
                     revealReady?.Invoke();
                     captionOpacity?.Invoke(0f);
-                    await WaitUntilAsync(2.4f, operation.Token, captionOpacity);
+                    operation.Token.ThrowIfCancellationRequested();
+                    camera.Render();
+                    // The hall settles into its loop at 2.4s, but the next button is
+                    // available when the caption has faded in. Idle playback continues.
+                    await WaitUntilAsync(.8f, operation.Token, captionOpacity);
+                    captionOpacity?.Invoke(1f);
                 }
                 finally { FinishOperation(operation); }
             }
@@ -185,9 +201,11 @@ namespace AstralOath.Client.Summon
             {
                 ThrowIfDisposed();
                 if (!music || music == audio) throw new ArgumentException("Summon theme requires its own audio source.", nameof(music));
+                var requested = cues[ceremony ? "Ceremony" : "Theme"];
+                if (musicSettings == music && themeClip == requested && soundtrack && soundtrack.IsPlaying) return;
                 UiAudioPlayback.End(ref soundtrack);
                 musicSettings = music;
-                themeClip = cues[ceremony ? "Ceremony" : "Theme"];
+                themeClip = requested;
                 soundtrack = UiAudioPlayback.Play(musicSettings, themeClip, loop: true);
             }
 
@@ -247,11 +265,16 @@ namespace AstralOath.Client.Summon
                 var pending = playback;
                 playback = null;
                 if (pending != null) pending.Cancel();
+                StopSequence();
+                UiAudioPlayback.End(ref soundtrack);
+                if (output) output.enabled = false;
+            }
+
+            private void StopSequence()
+            {
                 StopEffects();
                 StopHeroVoice();
-                UiAudioPlayback.End(ref soundtrack);
                 ClearScene();
-                if (output) output.enabled = false;
                 if (camera) camera.enabled = false;
             }
 
@@ -295,7 +318,9 @@ namespace AstralOath.Client.Summon
                 if (ReferenceEquals(playback, operation))
                 {
                     playback = null;
-                    if (operation.IsCancellationRequested) Stop();
+                    // Skip transitions within the same ceremony. Preserve the music
+                    // and the last rendered image until the summary replaces it.
+                    if (operation.IsCancellationRequested) StopSequence();
                 }
                 operation.Dispose();
             }
@@ -351,6 +376,8 @@ namespace AstralOath.Client.Summon
                     EnsureTarget();
                     camera.enabled = output.enabled = true;
                     elapsed = 0;
+                    // This frame's delta belonged to the previous scene.
+                    lastTick = Time.frameCount;
                     Advance(0);
                 }
                 catch

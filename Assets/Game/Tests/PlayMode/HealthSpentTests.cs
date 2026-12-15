@@ -31,6 +31,75 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator HealthBalanceAndHealingPresentBothDistinctRecipients() => HealthBalanceTargets(true);
 
+        [UnityTest]
+        public IEnumerator KarinKillCombinesTheTwoSelfReadinessWordsAndRetainsTheFullGain()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2011");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (System.Collections.Generic.Queue<BattleFlowEvent>)Field(simulation, "playback");
+            queue.Clear();
+            const string caster = "ally-1";
+            var hud = Field(simulation, "turnHud");
+            Call(hud, "SetReadiness", caster, 0);
+            var view = ((IDictionary)Field(simulation, "views"))[caster];
+            var words = (IList)Field(Field(view, "effectWords"), "active");
+            int initial = words.Count;
+            foreach (int value in new[] { 1500, 5000 })
+                queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.ReadinessChanged,
+                    caster, null, null, BattleActionOrigin.Primary, amount: value, target: caster));
+            Call(simulation, "AdvancePresentation", 0f);
+            Assert.That(Call(hud, "ShowReadinessChange", caster, 5000), Is.Zero);
+            Assert.That(words.Count - initial, Is.EqualTo(1));
+            foreach (int value in new[] { 4000, 5500 })
+                queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.ReadinessChanged,
+                    caster, null, null, BattleActionOrigin.Primary, amount: value, target: caster));
+            Call(simulation, "AdvancePresentation", 0f);
+            Assert.That(words.Count - initial, Is.EqualTo(3), "Opposite changes must remain separate.");
+        }
+
+        [UnityTest]
+        public IEnumerator KarinPaysBeforeTheStageEvenWhenTheFirstImpactIsDelayed()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2011");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (System.Collections.Generic.Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var skill = map.Require<GameButton>("skill3");
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while ((!skill.gameObject.activeInHierarchy || !skill.IsInteractable()) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(skill.gameObject.activeInHierarchy && skill.IsInteractable(), Is.True);
+            string caster = host.SimulationSnapshot.CurrentActorId;
+            var unit = host.SimulationSnapshot.GetUnit(caster);
+            var view = ((IDictionary)Field(simulation, "views"))[caster];
+            skill.onClick.Invoke();
+            Assert.That(host.TrySelectBattleTarget("enemy-1"), Is.True);
+            var cost = queue.Single(item => item.Kind == BattleFlowEventKind.HealthSpent);
+            Assert.That(cost.SourceId, Is.EqualTo(caster));
+            Assert.That(cost.Amount, Is.EqualTo(unit.CurrentHealth / 5));
+            int remaining = unit.CurrentHealth - cost.Amount;
+            Call(simulation, "AdvancePresentation", .05f);
+            Assert.That(view.GetType().GetProperty("PresentedHealth", Instance).GetValue(view), Is.EqualTo(remaining));
+            Assert.That(Field(simulation, "presentedSkillId"), Is.Not.EqualTo("c2011.s3"));
+            var hud = Field(simulation, "turnHud");
+            Assert.That(((IList)Field(hud, "impactLabels")).Count, Is.EqualTo(1));
+            Assert.That(Field(hud, "hitCount"), Is.Zero, "Paying HP is not a hit.");
+            Assert.That(map.Require<GameText>("activeHp").text,
+                Is.EqualTo($"{remaining}/{unit.MaximumHealth}"));
+            var capture = System.Environment.GetEnvironmentVariable("ASTRAL_BATTLE_CAPTURE_DIR");
+            if (!string.IsNullOrWhiteSpace(capture))
+                BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, capture, "c2011-s3-cost.png");
+            Call(simulation, "AdvancePresentation", .45f);
+            Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c2011.s3"));
+            Assert.That(view.GetType().GetProperty("PresentedHealth", Instance).GetValue(view), Is.EqualTo(remaining));
+        }
+
         private IEnumerator HealthBalanceTargets(bool includeHealing)
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2017");

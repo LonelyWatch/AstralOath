@@ -459,6 +459,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/SummonStage.asset
+        CollectorGUID: 1c8b95e46564209428d42f538115c56a
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/SkillPreviews.json
         CollectorGUID: e83ef70920604fd0aa8c126a103ecdd8
         CollectorType: 0

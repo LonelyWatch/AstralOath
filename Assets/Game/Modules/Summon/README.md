@@ -10,19 +10,23 @@
 
 2026-12-06 主页快捷入口与「更多 → 召唤」共用 Foundation 的黑幕。召唤资源与首读在黑幕全黑后等待，Binder 更新卡池和立绘，Canvas 完成布局并跨过首个就绪帧后再淡出。页面创建前可以取消等待，预热资源继续归当前登录会话。普通 API 读取失败显示原有出错提示；切页和关闭按窗口作用域释放。依据为本轮用户附件第 8 张的七人暂时空白，与本地已归档原版七人页同区域对照。
 
-客户端只显示当前服务端返回的 UP 池。开页期间到期会立即隐藏该池入口、收起到期确认、停用重复抽取，并将誓约移到空出的首位。继续打开页面后收到的新一期以最新服务端状态为准。已结算回执仍可查看。
+## 活动与演示
+
+在 [SummonBanners.json](../../../../Server/Host/Summon/SummonBanners.json) 配置时间、当期英雄数组和概率，重建并重启服务端。见[并行池和混星示例](../../../../Server/Host/Summon/README.md#配置-up-池)。同时开放的活动各有入口，超过四个可滚动。到期时隐藏入口，收起该池确认和概率面板，停用重复抽取。已结算回执仍可查看。客户端按服务端时间刷新开放和截止状态。
+
+每项 `heroId` 使用英雄本来的星级。海报、技能和技能背景分开配置，`skillId` 默认取该英雄 S3，`background` 可选 `forest`、`arena` 或 `garden`。多名英雄按数组顺序在演出淡出至黑场时轮换。关闭自动预览时轮换海报。弹层暂停，离开卡池或关页释放展示资源。技能资源不可用时保留海报。
 
 普通萝菲 `c1019` 配对席格勒赛斯 `efw01`。横幅和背景来自 `banner/gacha_c1019_01_banner.png` 与 `banner/gacha_c1019_01_bg.png`，原始 SHA-256 记录在 [SourceManifest.json](Res/Textures/SourceManifest.json)。海报继续使用独立神器卡，背景采样从左侧嵌入卡片之后开始。
 
-实时技能预览按服务端 `featuredHero` 读取 [SkillPreviews.json](Res/Presentation/SkillPreviews.json)。页面先显示海报和现有 Spine 待机，按当前卡池加载一个预览。普通萝菲使用 `c_ravi_skill_03`「恶魔猛击」的已有骨骼、镜头、特效及原始 30 帧切入，伊赛丽亚继续使用 `summon/iseria-skill` 与既有音轨。萝菲的新地址是 `summon/skill/c1019`，使用当前召唤预览的一只史莱姆和独立战斗镜头。没有配置或者资源不可用时保留当前立绘。切池、关闭预览或退出页面会释放本次舞台和渲染目标。
+新配置共用 `summon/stage` 的 [舞台](Res/Presentation/SummonStage.asset)。`BattleRosterAssets` 按当前英雄加载战斗资源，`ForSkill` 通过战斗目录定位演出图，`BattleSkillPreviewSession` 创建演员、相机和特效并实时执行。专属演员和技能画面不写入舞台。只换角色、已接入的技能或背景不需要生成专属预览。
 
 萝菲动作依据是本地普通形态战斗录像的 04:00.523 待机、04:04.523 切入和 04:06.523 冲击。召唤页面继续使用已有预览转场。录像里的三目标站位和召唤页的一目标预览是不同场景；同页自动预览的原作声音时间点尚无独立录像验收，不把战斗音轨当作该页面录音。[待机](../../../../.artifacts/roster70-local-s3/stage/frame-00482.jpg) · [切入](../../../../.artifacts/roster70-local-s3/stage/frame-00490.jpg) · [冲击](../../../../.artifacts/roster70-local-s3/stage/frame-00494.jpg)
 
-预览配置的 `sourceAudio` 使作者从同源角色目录生成 `SkillAudio.json`，只保留该角色的原 FMOD 技能／日文语音事件和必要共享库。萝菲 S3 使用 `c_ravi_skill_03` 与 `voc3.audio_ja.bank`；技能舞台创建后一起启动，暂停不重新播一遍，关页释放所有声音。生成文件不能手改，伊赛丽亚已有整段音轨保持独立以免叠播。
+新增共享场景素材或改变舞台依赖时运行 `SummonBattlePreviewBuilder.GenerateStage`，同步 `ArenaUiBuilder.ConfigureTaskAssets` 收集。旧服务端仅返回 `featuredHero` 时才走 [旧预览目录](Res/Presentation/SkillPreviews.json)。不要为新活动在这个目录逐人增加预览。
 
 UP 海报与技能 CUTIN 是两个渲染对象。萝菲头发原先被海报的方形离屏视口截断；海报保留原中心、1701 设计高度和人物视场，使用 1.3 宽高比及匹配采样面，布局作者和 resize owner 使用同一比例。该值依据实际全 idle 周期横向包围需求 1.2427 留出余量，不平移、缩小或拉伸人物；英雄卡等其他肖像继续其原配置。`SummonPortraitAuthor.Refresh` 为已有页做窄刷新，`BuildPickupPoster` 同步完整作者。
 
-更新预览配置后，先运行 `SummonBattlePreviewBuilder.Generate` 生成技能依赖，再运行 `ArenaUiBuilder.GenerateSummonSkillLoops` 和 `ArenaUiBuilder.ConfigureTaskAssets`。索引、各预览分别打包。回归 `SummonClarityTests.ActiveRaviPickupAutomaticallyRendersOwnS3AndReleasesOnSwitch` 核对实际摄像机渲染与切换圣约后的释放。
+普通召唤亮相时，姓名淡入完成后即可继续。连续召唤切到下一幕时先渲染新场景，跳过时保留当前仪式音乐进度并结束本段语音和特效。四星光暗走紫色大厅，五星另有粒子层。
 
 Unity 的签名内容模式按所挂载的发行清单读取资源，不读取当前源 collector 的新增条目。R66 没有 `summon/skill-catalog` 与萝菲实时技能资源；当前 Binder 将缺少的可选目录交给既有预览回退。要验收新增萝菲预览须使用完整当前源码的 EditorSimulate 内容，或重新构建匹配的签名内容，不能修改旧发行清单冒充更新。
 

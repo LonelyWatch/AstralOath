@@ -257,6 +257,7 @@ internal sealed partial class ArenaStore
                 SynchronizeClock(draft, opening.Read(0).Snapshot,
                     catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
                 await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);
+                changedRooms.AddOrUpdate(transaction, draft.RoomId);
             }
             await SaveDraft(connection, transaction, draft, token);
             await AuditRoom(connection, transaction, "arena.draft." + request.Kind, player, id, token);
@@ -412,7 +413,7 @@ internal sealed partial class ArenaStore
         await update.ExecuteNonQueryAsync(token);
     }
 
-    private static async Task AdvanceExpiredDraft(MySqlConnection connection, MySqlTransaction transaction, ArenaDraft draft,
+    private async Task AdvanceExpiredDraft(MySqlConnection connection, MySqlTransaction transaction, ArenaDraft draft,
         ArenaBattleCatalog catalog, CancellationToken token)
     {
         if (draft.AdvanceExpired(catalog, DateTimeOffset.UtcNow) == 0) return;
@@ -422,6 +423,7 @@ internal sealed partial class ArenaStore
             SynchronizeClock(draft, opening.Read(0).Snapshot,
                 catalog, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             await EnsureBattleRecord(connection,transaction,draft,catalog,opening,token);
+            changedRooms.AddOrUpdate(transaction, draft.RoomId);
         }
         await SaveDraft(connection, transaction, draft, token);
         await OperationAudit.Record(connection, transaction, draft.Phase == "battle" ? "arena.battle.start_timeout" : "arena.draft.timeout",

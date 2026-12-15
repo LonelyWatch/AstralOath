@@ -14,6 +14,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using AstralOath.Client.BattleScene;
+using Newtonsoft.Json.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using NUnit.Framework;
@@ -89,7 +91,9 @@ namespace AstralOath.Client.Tests
         {
             public const string State = "{\"room\":{\"id\":\"r\",\"name\":\"Local\",\"rule\":\"basic\",\"memberCount\":1,\"capacity\":8,\"allowChat\":true},\"members\":[]}";
             public readonly List<string> Cursors = new List<string>();
-            public int Connections, RoomReads, DraftReads, LastMessage;
+            public int Connections, RoomReads, DraftReads, LastMessage, SpectatorReads;
+            public bool HoldInitialSync, Playing, Finished;
+            public const string Archive = "11111111111111111111111111111111";
             private TcpClient sender;
 
             public void Push(string data)
@@ -119,7 +123,26 @@ namespace AstralOath.Client.Tests
                     }
                     finally { listener.Stop(); }
                     Connections++;
-                    Push("{\"kind\":\"sync\"}\n");
+                    if (!HoldInitialSync) Push("{\"kind\":\"sync\"}\n");
+                }
+                else if (path.EndsWith("/spectate", StringComparison.Ordinal))
+                {
+                    Assert.That(request.Method, Is.EqualTo(HttpMethod.Get));
+                    Assert.That(request.Headers.GetValues("X-Astral-Presentation").Single(), Is.EqualTo(Archive));
+                    SpectatorReads++;
+                    var body = new JObject { ["roomId"]="r", ["protocolVersion"]=1, ["viewerRole"]="spectator",
+                        ["canCommand"]=false, ["canReady"]=false, ["presentationArchiveId"]=Archive,
+                        ["contentHash"]="fixture", ["phase"]="waiting", ["version"]=0 };
+                    if (Playing)
+                    {
+                        body["phase"] = "battle"; body["version"] = 8; body["draftId"] = "running";
+                        if (Finished) body["winnerSide"] = "host";
+                        body["host"] = new JObject { ["id"]="a", ["displayName"]="A", ["avatarId"]="c1001" };
+                        body["guest"] = new JObject { ["id"]="b", ["displayName"]="B", ["avatarId"]="c1002" };
+                        body["draft"] = new JObject { ["roomId"]="r", ["id"]="running", ["phase"]="battle", ["version"]=8, ["mySide"]="spectator" };
+                        body["battle"] = new JObject { ["contentHash"]="fixture", ["snapshot"]=new JObject { ["battleId"]="running", ["lastEventSequence"]=37 } };
+                    }
+                    response.Content = new StringContent(body.ToString());
                 }
                 else if (path.EndsWith("/messages", StringComparison.Ordinal))
                 {
@@ -137,6 +160,58 @@ namespace AstralOath.Client.Tests
                 else { RoomReads++; response.Content = new StringContent(State); }
                 return Task.FromResult(response);
             }
+        }
+
+        [UnityTest] public IEnumerator LateJoinOpensLiveBattleBeforeAnyStreamOrChatResponse() => ObserveRoom(true);
+        [UnityTest] public IEnumerator WaitingMemberOpensLiveBattleOnRoomNotification() => ObserveRoom(false);
+
+        [UnityTest] public IEnumerator FinishedMatchIsNotAutoOpenedAndHeartbeatCatchesMissedStart() => ObserveRoom(false, finished: true);
+
+        private static IEnumerator ObserveRoom(bool late, bool finished = false)
+        {
+            using var login = new BindingScope(default);
+            using var scope = new BindingScope(login.Token);
+            using var windows = new WindowCoordinator(login.Token);
+            var feed = new RoomTransport { Playing = late || finished, Finished = finished, HoldInitialSync = late };
+            using var api = new ArenaApi(new Uri("http://127.0.0.1:1/"), login.Token,
+                new GameAccountSession("room-test", "local", "Local", "c1001"), feed, new CurrentPresentation(RoomTransport.Archive));
+            var canvas = new GameObject("WatchRoom", typeof(Canvas));
+            SpectatorSession watch = null;
+            int openings = 0;
+            try
+            {
+                var assets = new Assets();
+                var registry = new UIViewRegistry(); registry.Register<ArenaRoom>();
+                var room = registry.CreateAsync<ArenaRoom>(assets, canvas.transform, scope).GetAwaiter().GetResult();
+                var labels = ArenaLabels.LoadAsync(assets, scope, "zh-Hans", "ja").GetAwaiter().GetResult();
+                var binder = new ArenaRoomBinder(room, labels, api, windows, () => Task.CompletedTask,
+                    _ => throw new InvalidOperationException("Observer attempted to take a seat."),
+                    session => { watch = session; openings++; scope.Dispose(); return Task.CompletedTask; });
+                var initial = JsonUtility.FromJson<ArenaRoomState>(RoomTransport.State);
+                initial.members = new[] { new ArenaPlayer { id = "a" }, new ArenaPlayer { id = "b" }, api.Player };
+                initial.room.host = initial.members[0]; initial.room.memberCount = 3;
+                binder.OpenAsync(initial, scope).GetAwaiter().GetResult();
+                float end = Time.realtimeSinceStartup + 4f;
+                if (!late)
+                {
+                    while (feed.Cursors.Count == 0 && Time.realtimeSinceStartup < end) yield return null;
+                    Assert.That(feed.Cursors, Is.Not.Empty);
+                    Assert.That(openings, Is.Zero);
+                    feed.Playing = true; feed.Finished = false;
+                    feed.Push(finished ? "{\"kind\":\"heartbeat\"}\n" : "{\"kind\":\"room\"}\n");
+                }
+                while (openings == 0 && Time.realtimeSinceStartup < end) yield return null;
+                Assert.That(openings, Is.EqualTo(1));
+                Assert.That(watch.Current.Phase, Is.EqualTo("battle"));
+                Assert.That((int)watch.Current.Battle["snapshot"]["lastEventSequence"], Is.EqualTo(37));
+                Assert.That(feed.DraftReads, Is.Zero);
+                if (late) Assert.That(feed.Cursors, Is.Empty);
+                var poll = watch.ReadAsync(37, CancellationToken.None);
+                yield return new WaitUntil(() => poll.IsCompleted);
+                Assert.That(poll.GetAwaiter().GetResult().DraftId, Is.EqualTo("running"));
+                Assert.That(feed.SpectatorReads, Is.GreaterThanOrEqualTo(2));
+            }
+            finally { watch?.Dispose(); scope.Dispose(); Object.Destroy(canvas); }
         }
 
         [UnityTest, Timeout(25000)]

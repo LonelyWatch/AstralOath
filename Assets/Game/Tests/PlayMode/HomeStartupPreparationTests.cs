@@ -89,7 +89,7 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<bool> SignalRoomChange = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> AllowDirectoryList = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> AllowTowerRead = new TaskCompletionSource<bool>();
-            internal bool CrossFreeReset, FailFirstArtifact, KeepArenaRoom, SlowDirectory;
+            internal bool CrossOpening, CrossFreeReset, FailFirstArtifact, KeepArenaRoom, SlowDirectory;
             internal bool HoldTowerRead;
             internal int InventoryVersion;
             internal int EquipmentVersion = 1;
@@ -255,7 +255,9 @@ namespace AstralOath.Client.Tests
                         await stream.WriteAsync(change, 0, change.Length);
                         return;
                     }
-                    string schedule = CrossFreeReset ? "\"serverTimeUtc\":\"2030-01-01T01:00:00Z\",\"freeResetUtc\":\"2030-01-01T01:00:00.001Z\"," : "";
+                    bool warmup = Calls.Count(x => x.EndsWith("/summon")) == 1;
+                    string schedule = warmup && CrossOpening ? "\"serverTimeUtc\":\"2030-01-01T01:00:00Z\",\"nextBannerChangeUtc\":\"2030-01-01T01:00:00.001Z\"," :
+                        warmup && CrossFreeReset ? "\"serverTimeUtc\":\"2030-01-01T01:00:00Z\",\"freeResetUtc\":\"2030-01-01T01:00:00.001Z\"," : "";
                     string body = line[1].Contains("summon") ? "{" + schedule + "\"banners\":[{\"id\":\"covenant\",\"entries\":[]}],\"wishHeroes\":[],\"wishArtifacts\":[]}" :
                         "{\"capacity\":" + (1000 + InventoryVersion) + ",\"used\":0,\"version\":1,\"items\":[],\"heroes\":[],\"artifacts\":[],\"materials\":{}}";
                     bool fail = FailFirstArtifact && line[1].EndsWith("/artifacts") && Calls.Count(x => x.EndsWith("/artifacts")) == 1;
@@ -353,6 +355,23 @@ namespace AstralOath.Client.Tests
                 AllowTowerRead.TrySetResult(true);
                 worker.GetAwaiter().GetResult();
             }
+        }
+
+        [UnityTest]
+        public IEnumerator HeaderAvatarLeaseMayClearAfterSceneUnload()
+        {
+            using var owner = new BindingScope(default);
+            var assets = new Art();
+            assets.Gate.SetResult(true);
+            var views = new UIViewRegistry();
+            views.Register<HomeWindow>();
+            var parent = new GameObject("HeaderLease", typeof(RectTransform));
+            var view = views.CreateAsync<HomeWindow>(assets, parent.transform, owner).GetAwaiter().GetResult();
+            var binder = new HomeWindowBinder(view, null, null, null, null, null);
+            UnityEngine.Object.Destroy(parent);
+            yield return null;
+            Assert.That(!view.Root, Is.True);
+            Assert.DoesNotThrow(() => binder.ApplyPlayerHeader(null, null));
         }
 
         [UnityTest]
@@ -693,6 +712,7 @@ namespace AstralOath.Client.Tests
             }
             finally { Time.timeScale = previous; }
         }
+        [UnityTest, Timeout(30000)] public IEnumerator SummonRereadsStateAfterPickupStarts() => Check(false, false, crossOpening: true);
         [UnityTest] public IEnumerator SummonRereadsStateAfterTheFreeReset() => Check(false, false, crossFreeReset: true);
         [UnityTest] public IEnumerator BagRetriesOnlyTheUnavailableInitialRead() => Check(false, false, failFirstArtifact: true);
         [UnityTest, Timeout(65000)]
@@ -952,9 +972,9 @@ namespace AstralOath.Client.Tests
             Assert.That(condition(), Is.True, message);
         }
 
-        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false)
+        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false)
         {
-            using var server = new ReadServer { CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower };
+            using var server = new ReadServer { CrossOpening = crossOpening, CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower };
             using var owner = new BindingScope(default);
             using var services = new ServiceRegistry(owner.Token);
             using var entry = new FoundationEntry();
@@ -1219,9 +1239,13 @@ namespace AstralOath.Client.Tests
                 // The drawer shares the visible home navigation. Its duplicate summon button is hidden.
                 yield return ClickReady(home,"summon");
                 yield return new WaitUntil(() => Page("SummonWindow") && Page("SummonWindow").gameObject.activeInHierarchy);
-                if (crossFreeReset) yield return new WaitUntil(() => server.Calls.Count == 5);
+                if (crossFreeReset || crossOpening)
+                {
+                    var deadline = Time.realtimeSinceStartupAsDouble + 2d;
+                    yield return new WaitUntil(() => server.Calls.Count >= 5 || Time.realtimeSinceStartupAsDouble >= deadline);
+                }
                 Assert.That(Page("SummonWindow").Require<GameButton>("covenant").interactable, Is.True);
-                Assert.That(server.Calls.Count, Is.EqualTo(crossFreeReset ? 5 : 4), string.Join(", ", server.Calls));
+                Assert.That(server.Calls.Count, Is.EqualTo(crossFreeReset || crossOpening ? 5 : 4), string.Join(", ", server.Calls));
                 Assert.That(assets.Loaded.Count(address => !address.StartsWith("character/ui/", StringComparison.Ordinal)), Is.EqualTo(beforeClicks));
                 Debug.Log("Home warm login: " + beforeClicks + " asset loads, " + string.Join(", ", server.Calls) + "; bag, heroes and summon reused all reads.");
             }

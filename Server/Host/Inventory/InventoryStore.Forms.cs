@@ -27,7 +27,7 @@ internal sealed partial class InventoryStore
             throw new EntryProblem(409, "specialty_quote_changed");
 
         string id = state.InstanceId, target = quote.TargetHeroId;
-        await RequireDistinctSquads(db, tx, player, id, target, ct);
+        await RefreshSavedSquads(db, tx, player, id, target, ct);
         if (quote.Cost > 0)
             await DebitSkyStones(db, tx, player, quote.Cost, "specialty-" + operation, ct);
 
@@ -74,23 +74,23 @@ internal sealed partial class InventoryStore
         return result;
     }
 
-    private static async Task RequireDistinctSquads(MySqlConnection db, MySqlTransaction tx, string player,
+    private static async Task RefreshSavedSquads(MySqlConnection db, MySqlTransaction tx, string player,
         string id, string target, CancellationToken ct)
     {
-        // Restrict both sides to the same mode and squad. Different saved teams may share heroes.
+        // Slots reference instances. Preserve the switching instance and its position in every
+        // formation, removing only another copy that would now violate template uniqueness.
         foreach (string members in new[] { "arena_tower_squad_member", "dungeon_squad_member" })
         {
             using var conflict = Command(db, tx, $"""
-                SELECT 1 FROM {members} a
+                DELETE b FROM {members} a
                 JOIN {members} b ON b.player_id=a.player_id AND b.realm_id=a.realm_id AND b.number=a.number
                 JOIN inventory_hero h ON h.instance_id=b.instance_id AND h.player_id=b.player_id AND h.realm_id=b.realm_id
                 WHERE a.player_id=@player AND a.realm_id=@realm AND a.instance_id=@id
-                  AND b.instance_id<>a.instance_id AND h.template_id=@target LIMIT 1;
+                  AND b.instance_id<>a.instance_id AND h.template_id=@target;
                 """, player);
             conflict.Parameters.AddWithValue("@id", id);
             conflict.Parameters.AddWithValue("@target", target);
-            if (await conflict.ExecuteScalarAsync(ct) != null)
-                throw new EntryProblem(409, "specialty_squad_conflict");
+            await conflict.ExecuteNonQueryAsync(ct);
         }
     }
 }

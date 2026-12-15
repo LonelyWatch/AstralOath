@@ -77,6 +77,7 @@ namespace AstralOath.Editor
 
         private static IEnumerable<(string Path, string Address)> SummonSkillAssets()
         {
+            yield return (BattleSkillPreviewDefinition.StagePath, BattleSkillPreviewDefinition.StageAddress);
             yield return (SummonSkillCatalogPath, SummonSkillCatalog.Address);
             foreach (var entry in ReadSummonSkillCatalog().Entries)
                 yield return (entry.loopPath, entry.address);

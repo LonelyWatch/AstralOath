@@ -146,23 +146,24 @@ namespace AstralOath.Client.Bootstrap
         }
 
 #if UNITY_EDITOR_WIN
-        [Serializable]
-        private sealed class EditorContentProfile
-        {
-            public string apiUrl, manifestUrl, signatureUrl;
-            public string storePath, baselinePath, publicKeyPath, replayCachePath;
-            public long contentVersion;
-        }
-
         private static async Task<StartupContent> OpenEditorReleaseAsync(string profilePath, CancellationToken lifetime,
             Func<long, CancellationToken, Task<bool>> approveDownload, Action<ContentDownloadProgress> downloadProgress)
         {
             lifetime.ThrowIfCancellationRequested();
             var unityContext = SynchronizationContext.Current ?? throw new InvalidOperationException("Start content on the Unity main thread.");
-            var profile = ReadEditorSettings<EditorContentProfile>(profilePath);
+            var profile = ReadEditorSettings<EditorLocalProfile>(profilePath);
             var api = EditorLoopback(profile.apiUrl);
             if (api.AbsolutePath != "/" || api != EditorLoopback(Environment.GetEnvironmentVariable("ASTRAL_FOUNDATION_URL")))
                 throw new InvalidDataException("The Editor game endpoint differs from the signed content profile.");
+            if (profile.UsesWorkspace(profilePath, api))
+            {
+                // Local game sessions share an isolated development identity. Never mount it as a signed archive.
+                if (!EditorLocalProfile.OwnedListener(api, profile.apiPid, profile.apiStartUtcTicks))
+                    throw new InvalidDataException("The workspace game service is no longer available.");
+                var workspace = await LoadAsync(null, null, null, lifetime);
+                workspace.Presentation = new CurrentPresentation(profile.presentationId);
+                return workspace;
+            }
             var manifest = EditorLoopback(profile.manifestUrl);
             var signature = EditorLoopback(profile.signatureUrl);
             if (manifest.GetLeftPart(UriPartial.Authority) != signature.GetLeftPart(UriPartial.Authority))

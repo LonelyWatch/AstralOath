@@ -111,6 +111,39 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator LocalWorkspaceReadsCurrentHeroBindingsAndLiveStageWithoutSignedArchive()
+        {
+            string path = Environment.GetEnvironmentVariable(ProfileVariable);
+            if (string.IsNullOrEmpty(path) || path != EditorLocalProfile.DefaultPath)
+                Assert.Ignore("Requires Play's local workspace profile.");
+            var profile = JsonUtility.FromJson<EditorLocalProfile>(File.ReadAllText(path));
+            if (profile.mode != "workspace") Assert.Ignore("Run against the project's isolated workspace API.");
+            using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            var load = Open(deadline.Token);
+            while (!load.IsCompleted) yield return null;
+            load.GetAwaiter().GetResult();
+            var content = ReadResult(load);
+            var assets = ReadProperty<YooAssetService>(content, "Assets");
+            using ((IDisposable)content)
+            using (var scope = new BindingScope(deadline.Token))
+            {
+                Assert.That(ReadProperty<long?>(content, "ReleaseVersion"), Is.Null);
+                Assert.That(ReadProperty<ReplayArchives>(content, "ReplayArchives"), Is.Null);
+                Assert.That(ReadProperty<CurrentPresentation>(content, "Presentation").ArchiveId, Is.EqualTo(profile.presentationId));
+                var page = assets.LoadAsync<GameObject>(global::AstralOath.Client.Home.HeroInventory.Address, scope);
+                var stage = assets.LoadAsync<BattleSkillPreviewDefinition>(BattleSkillPreviewDefinition.StageAddress, scope);
+                while (!page.IsCompleted || !stage.IsCompleted) yield return null;
+                var map = page.GetAwaiter().GetResult().GetComponent<BindingMap>();
+                Assert.That(map.Require<GameButton>("specialtyButton"), Is.Not.Null);
+                Assert.That(map.Require<GameText>("specialtyLabel"), Is.Not.Null);
+                Assert.That(map.Require<GameObject>("specialtyModal"), Is.Not.Null);
+                Assert.That(map.Require<BindingMap>("specialtyConfirm"), Is.Not.Null);
+                Assert.That(stage.GetAwaiter().GetResult(), Is.Not.Null);
+            }
+            yield return WaitForAssetsToClose(assets);
+        }
+
+        [UnityTest]
         public IEnumerator RealSignedReleaseMountsTheExpectedFoundationAndReplayIdentity() =>
             CheckSignedRelease(false);
 

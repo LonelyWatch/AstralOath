@@ -1111,7 +1111,17 @@ namespace AstralOath.Client.BattleScene
             else if (location == 31 && primary)
                 destination = caster.transform.parent.InverseTransformPoint((caster.transform.position + primary.transform.position) * .5f);
             else if ((location == 41 || location == 42) && targets.Length > 0)
-                destination = caster.transform.parent.InverseTransformPoint(TargetCenter(targets));
+            {
+                Vector3 contact = TargetCenter(targets);
+                if (location == 41 && currentPresentationId == "c_karin_m_skill_03")
+                {
+                    // The attached front rig strikes ahead of its root. At 0.2666s its
+                    // lightning bone10 is at bone8.x + setup.x + translate.x in source pixels.
+                    const float lightningX = 160.18f - 277.09f + 715.18f;
+                    contact.x -= lightningX * SourcePixel * Mathf.Abs(caster.transform.lossyScale.x) * caster.FacingDirection;
+                }
+                destination = caster.transform.parent.InverseTransformPoint(contact);
+            }
             else if (location != 11)
             {
                 WarnSource("Unsupported or unoccupied MOVE location " + location);

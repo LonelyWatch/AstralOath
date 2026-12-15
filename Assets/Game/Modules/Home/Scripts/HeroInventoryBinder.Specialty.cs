@@ -173,7 +173,12 @@ namespace AstralOath.Client.Home
                 try { current = await growthApi.FetchGrowthAsync(state.instanceId, token); }
                 catch (Exception failure) when (IsFormReadFailure(failure)) { }
                 token.ThrowIfCancellationRequested();
-                if (Completed(current)) return current;
+                if (Completed(current))
+                {
+                    // An eviction on timeout can race the commit and cache the old form.
+                    growthApi.NotifyGrowthChanged();
+                    return current;
+                }
 
                 growthState = current?.instanceId == state.instanceId && current.heroId == state.heroId ? current : null;
                 selectedGrowthId = growthState?.instanceId;

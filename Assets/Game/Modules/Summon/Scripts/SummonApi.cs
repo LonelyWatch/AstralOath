@@ -18,7 +18,7 @@ namespace AstralOath.Client.Summon
     public sealed class SummonState
     {
         public string[] ownedWishIds;
-        public string serverTimeUtc, freeResetUtc;
+        public string serverTimeUtc, freeResetUtc, nextBannerChangeUtc;
         public bool freeAvailable;
         public int bookmarks, epicBookmarks;
         public int? goldTransmitStones, galaxyBookmarks, mysticMedals, skystones;
@@ -34,6 +34,13 @@ namespace AstralOath.Client.Summon
         public bool dailyFree, allowsEpicBookmarks, usesWishlist;
         public string startUtc, endUtc;
         public SummonEntry[] entries;
+        public SummonFeature[] featuredHeroes;
+    }
+
+    [Serializable, Preserve]
+    public sealed class SummonFeature
+    {
+        public string heroId, skillId, background, poster;
     }
 
     [Serializable, Preserve]

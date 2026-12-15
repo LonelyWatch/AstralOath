@@ -51,7 +51,10 @@ namespace AstralOath.Client.Summon
         private SummonSkillLoop.Player featuredSkill;
         private BindingScope featuredSkillScope;
         private Task<SummonSkillCatalog> featuredSkillCatalog;
-        private string featuredSkillHero;
+        private string featuredSkillKey, rotationBanner;
+        private int rotationIndex;
+        private bool fadeNext;
+        private double nextPoster = double.PositiveInfinity;
         private UIPageLayers layers;
         private GameObject openOverlay;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
@@ -152,6 +155,7 @@ namespace AstralOath.Client.Summon
             view.Button("back").BindBack(scope, () => busy ? Task.CompletedTask : layers.BackAsync(goHome));
             Hook("covenant", _ => ChooseBanner(Covenant));
             Hook(Up, _ => ChooseBanner(FeaturedBanner?.id));
+            scope.Add(ClearExtraTabs);
             Hook("single", _ => Quote(1, epic ? EpicBookmarks : Bookmarks));
             Hook("ten", _ => Quote(10, epic ? EpicBookmarks : Bookmarks));
             Hook("free", _ => Quote(1, Free));
@@ -246,6 +250,7 @@ namespace AstralOath.Client.Summon
         {
             if (state?.banners?.Any(candidate => candidate.id == id) == true)
             {
+                if (id == bannerId && Banner.featuredHeroes?.Length > 1) rotationIndex++;
                 bannerId = id;
                 if (Banner?.allowsEpicBookmarks != true) epic = false;
                 SetStatus(null);
@@ -254,7 +259,16 @@ namespace AstralOath.Client.Summon
             return Task.CompletedTask;
         }
 
+        private bool painting;
         private void RenderMain()
+        {
+            if (painting) return;
+            painting = true;
+            try { PaintMain(); }
+            finally { painting = false; }
+        }
+
+        private void PaintMain()
         {
             RefreshBannerSchedule();
             if (Banner == null) bannerId = state?.banners?.FirstOrDefault()?.id ?? Covenant;
@@ -268,24 +282,32 @@ namespace AstralOath.Client.Summon
             Balance("mysticBalance", state?.mysticMedals);
             Balance("skyBalance", state?.skystones);
             view.Text("bannerTitle").text = banner == null ? "" : bannerId == Covenant ? banner.title : L("banner.pickup_tag");
-            view.Text("featuredHero").text = string.IsNullOrEmpty(banner?.featuredHero) ? "" : Name("hero", banner.featuredHero);
+            if (rotationBanner != bannerId)
+            {
+                rotationBanner = bannerId;
+                rotationIndex = 0;
+                fadeNext = false;
+            }
+            string heroId = CurrentFeature?.heroId ?? banner?.featuredHero;
+            view.Text("featuredHero").text = string.IsNullOrEmpty(heroId) ? "" : Name("hero", heroId);
             view.Text("featuredHeroShadow").text = view.Text("featuredHero").text;
             view.Text("featuredArtifact").text = string.IsNullOrEmpty(banner?.featuredArtifact) ? "" : Name("artifact", banner.featuredArtifact);
-            view.Text("pity").text = banner?.guaranteeAfter > 0 ?
-                F("remaining", Math.Max(0, banner.guaranteeAfter - banner.misses)) : "";
+            view.Text("pity").text = GuaranteeHint(banner);
 
             bool covenant = bannerId == Covenant;
             view.Panel("covenantBackdrop").SetActive(covenant);
             view.Panel("upBackdrop").SetActive(!covenant);
             view.Panel("wishRoster").SetActive(covenant);
             view.Text("bannerTitle").gameObject.SetActive(!covenant);
-            bool selectedUp = !covenant && !string.IsNullOrEmpty(banner?.featuredHero);
             HomeHeroArt.Hero featured = null;
-            if (selectedUp) heroes.TryGetValue(banner.featuredHero,out featured);
+            if (!covenant && !string.IsNullOrEmpty(heroId)) heroes.TryGetValue(heroId, out featured);
             bool mainVisible=view.Panel("mainPage").activeInHierarchy;
             if (mainVisible && featured!=null) featuredPortrait.Show(featured);
             else featuredPortrait.SetVisible(false);
             view.Panel("featuredBadges").SetActive(featured != null);
+            if (featured != null)
+                view.SetFeaturedGrade(banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.templateId == heroId)?.stars
+                    ?? featured.growth?.nativeStars ?? 5);
             SetImage(view.Image("featuredElement"), featured?.element);
             SetImage(view.Image("featuredRole"), featured?.role);
             var artifact = covenant ? null : artifactArt.Find(banner?.featuredArtifact);
@@ -328,42 +350,6 @@ namespace AstralOath.Client.Summon
             view.Text("wishButtonLabel").text = F("wish.total", wishCount == 14 ? "<color=#9DCC49>" + countText + "</color>" : countText);
         }
 
-        private void RenderBannerTabs(bool covenant)
-        {
-            var pickup = FeaturedBanner;
-            var pickupButton = view.Button(Up);
-            var covenantButton = view.Button(Covenant);
-            pickupButton.gameObject.SetActive(pickup != null);
-            pickupButton.interactable = pickup != null;
-            covenantButton.interactable = state?.banners?.Any(item => item.id == Covenant) == true;
-            ((RectTransform)covenantButton.transform).anchoredPosition = pickup == null
-                ? ((RectTransform)pickupButton.transform).anchoredPosition : covenantPosition;
-
-            var poster = view.Image(Up + "Poster");
-            var backdrop = view.Raw("featuredBackdropImage");
-            bool ravi = pickup?.featuredHero == RaviHero;
-            bool iseria = pickup?.featuredHero == IseriaHero;
-            poster.sprite = ravi ? view.Image("raviBanner").sprite : iseria ? iseriaBanner : null;
-            poster.enabled = poster.sprite != null;
-            backdrop.texture = ravi ? view.Image("raviBackdrop").sprite.texture : iseria ? iseriaBackdrop : null;
-            // The source background already contains the old left-side card. The current layout draws it on the right.
-            backdrop.uvRect = iseriaBackdropUv;
-            backdrop.enabled = backdrop.texture != null;
-            StyleBanner(Covenant, covenant);
-            StyleBanner(Up, pickup != null && bannerId == pickup.id);
-            string hero = pickup?.featuredHero;
-            bool ownershipKnown = state?.wishHeroCandidates?.Contains(hero) == true && state.ownedWishIds != null;
-            view.Panel("pickupUnowned").SetActive(ownershipKnown && !state.ownedWishIds.Contains(hero));
-        }
-
-        private void StyleBanner(string id, bool selected)
-        {
-            var button = view.Button(id);
-            button.transform.localScale = Vector3.one * (selected ? 1.1f : 1f);
-            view.Image(id + "Poster").color = selected ? Color.white : new Color32(160, 160, 160, 255);
-            view.Panel(id + "Selected").SetActive(selected);
-        }
-
         private bool PreviewEnabled
         {
             get => PlayerPrefs.GetInt("Summon.FeaturedSkillPreview", 1) != 0;
@@ -372,73 +358,6 @@ namespace AstralOath.Client.Summon
 
         private void RefreshSummonSettings() =>
             view.Text("previewState").text = L(PreviewEnabled ? "settings.preview_on" : "settings.preview_off");
-
-        private void UpdateFeaturedSkill()
-        {
-            string hero = PreviewEnabled ? Banner?.featuredHero : null;
-            if (hero != featuredSkillHero)
-            {
-                ReleaseFeaturedSkill();
-                featuredSkillHero = hero;
-                if (!string.IsNullOrEmpty(hero))
-                {
-                    featuredSkillScope = new BindingScope(screen.Token);
-                    _ = LoadFeaturedSkillAsync(hero, featuredSkillScope);
-                }
-            }
-            featuredSkill?.SetState(true, !view.Panel("mainPage").activeSelf);
-        }
-
-        private async Task LoadFeaturedSkillAsync(string hero, BindingScope owner)
-        {
-            try
-            {
-                var catalog = await (featuredSkillCatalog ??= ReadFeaturedSkillCatalogAsync());
-                owner.Token.ThrowIfCancellationRequested();
-                var entry = catalog?.Find(hero);
-                if (catalog != null && entry == null) return;
-
-                var loop = await assets.LoadAsync<SummonSkillLoop>(entry?.address ?? SummonSkillLoop.Address, owner);
-                owner.Token.ThrowIfCancellationRequested();
-                if (!loop || loop.HeroId != hero || (entry != null && loop.GraphId != entry.graphId))
-                {
-                    if (entry != null) throw new InvalidDataException("The indexed summon skill does not match its hero or graph.");
-                    return;
-                }
-                featuredSkill = loop.CreatePlayer(view.Raw("featuredSkillCanvas"), view.FeaturedSkillAudio, owner,
-                    view.Group("featuredScenery"), view.Group("featuredActorLayer"), view.Group("featuredOfferLayer"));
-                featuredSkill.SetState(true, !view.Panel("mainPage").activeSelf);
-            }
-            catch (Exception error)
-            {
-                if (!owner.Token.IsCancellationRequested)
-                    Debug.LogWarning("Summon skill preview unavailable: " + error.GetType().Name);
-            }
-            finally
-            {
-                if (featuredSkillScope == owner && featuredSkill == null) ReleaseFeaturedSkill();
-            }
-        }
-
-        private async Task<SummonSkillCatalog> ReadFeaturedSkillCatalogAsync()
-        {
-            TextAsset document;
-            try { document = await assets.LoadAsync<TextAsset>(SummonSkillCatalog.Address, screen); }
-            catch (InvalidOperationException) when (!screen.Token.IsCancellationRequested)
-            {
-                // Earlier content supplied one standalone loop without a catalog.
-                return null;
-            }
-            return SummonSkillCatalog.Parse(document);
-        }
-
-        private void ReleaseFeaturedSkill()
-        {
-            var previous = featuredSkillScope;
-            featuredSkillScope = null;
-            featuredSkill = null;
-            previous?.Dispose();
-        }
 
         private void RenderWishRoster(bool visible)
         {
@@ -497,12 +416,13 @@ namespace AstralOath.Client.Summon
             view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
             view.Text("confirmBody").text = balance < cost ? L("status.insufficient") : F("confirm.owned", currency, balance);
             SetImage(view.Image("confirmCoin"), payment == Free ? null : view.Coin(payment == EpicBookmarks));
-            bool showFeatured = !string.IsNullOrEmpty(banner.featuredHero);
+            var focus = CurrentFeature?.heroId ?? banner.featuredHero;
+            bool showFeatured = !string.IsNullOrEmpty(focus);
             view.Panel("confirmHeroRow").SetActive(showFeatured);
-            images.Thumb(view.Image("confirmHeroPortrait"),showFeatured?banner.featuredHero:null);
-            view.Text("confirmHeroName").text = showFeatured ? Name("hero", banner.featuredHero) : "";
-            view.Text("confirmHeroPity").text = showFeatured ?
-                F("remaining", Math.Max(0, banner.guaranteeAfter - banner.misses)) : "";
+            images.Thumb(view.Image("confirmHeroPortrait"),showFeatured ? focus : null);
+            view.Text("confirmHeroName").text = banner.featuredHeroes?.Length > 1
+                ? banner.title : showFeatured ? Name("hero", focus) : "";
+            view.Text("confirmHeroPity").text = showFeatured ? GuaranteeHint(banner) : "";
             view.LayoutConfirmation(showFeatured);
             ShowPanel("confirmPanel");
             return Task.CompletedTask;
@@ -519,6 +439,7 @@ namespace AstralOath.Client.Summon
             }
             quote = null;
             request.channel = currentChannel?.Invoke() ?? 1;
+            drawGeneration++;
             api.Pending = request;
             await ReturnFromConfirmation();
             token.ThrowIfCancellationRequested();
@@ -547,7 +468,7 @@ namespace AstralOath.Client.Summon
                 }
                 SetStatus(error.Status == 409 ? "status.changed" : "status.rejected");
             }
-            catch (IOException) when (!token.IsCancellationRequested)
+            catch (Exception error) when ((error is IOException or HttpRequestException) && !token.IsCancellationRequested)
             {
                 SetStatus("status.recover");
             }
@@ -566,7 +487,7 @@ namespace AstralOath.Client.Summon
                 else if (state == null) await ReadState(token);
                 else SetStatus("status.none");
             }
-            catch (IOException) when (!token.IsCancellationRequested)
+            catch (Exception error) when ((error is IOException or HttpRequestException) && !token.IsCancellationRequested)
             {
                 SetStatus(api.Pending == null ? "status.error" : "status.recover");
             }
@@ -745,6 +666,7 @@ namespace AstralOath.Client.Summon
             if (receipt?.results == null || receipt.results.Length != receipt.count || receipt.count is not (1 or 10))
                 throw new IOException("Invalid summon receipt.");
             windowToken.ThrowIfCancellationRequested();
+            drawGeneration++;
             api.Pending = null;
             SetStatus(null);
             lastReceipt = receipt;
@@ -790,10 +712,10 @@ namespace AstralOath.Client.Summon
                         if (hero != null)
                             BindMiniature(hero);
                     }, view.Image("revealArt").rectTransform, hero?.heroClass,
-                        opacity => view.Group("revealCaptionFade").alpha = opacity,
-                        moonlight: EffectGrade(result) == SummonEffectGrade.VioletStars);
-                    player.PlayCardReady();
+                        SetCaptionOpacity,
+                        moonlight: EffectGrade(result) is SummonEffectGrade.Violet or SummonEffectGrade.VioletStars);
                     token.ThrowIfCancellationRequested();
+                    player.PlayCardReady();
                     var step = new TaskCompletionSource<bool>();
                     next = step;
                     view.Button("next").gameObject.SetActive(true);
@@ -802,6 +724,7 @@ namespace AstralOath.Client.Summon
                         await ShowRewardDialogue(voice: true);
                     using var cancel = token.Register(() => step.TrySetCanceled(token));
                     await step.Task;
+                    token.ThrowIfCancellationRequested();
                     next = null;
                     view.Button("next").gameObject.SetActive(false);
                     ResetReveal();
@@ -818,6 +741,11 @@ namespace AstralOath.Client.Summon
                 next = null;
             }
             if (windowToken.IsCancellationRequested) return;
+            // A skip can interrupt either the scene or the wait on a visible card.
+            // No voice, portrait or live next button should survive into the summary.
+            view.Button("skip").gameObject.SetActive(false);
+            view.Button("next").gameObject.SetActive(false);
+            if (displayedReward != null) ResetReveal();
             player.PlaySummary();
             ShowSummary();
         }
@@ -843,9 +771,17 @@ namespace AstralOath.Client.Summon
         private SummonEffectGrade EffectGrade(SummonReward reward)
         {
             if (reward.stars < 4) return SummonEffectGrade.Blue;
-            if (reward.stars == 4) return SummonEffectGrade.Gold;
-            return reward.kind == "hero" && heroes.TryGetValue(reward.templateId, out var hero)
-                && (hero.elementId is "light" or "dark") ? SummonEffectGrade.VioletStars : SummonEffectGrade.GoldStars;
+            bool violet = reward.kind == "hero" && heroes.TryGetValue(reward.templateId, out var hero)
+                && (hero.elementId is "light" or "dark");
+            if (reward.stars == 4) return violet ? SummonEffectGrade.Violet : SummonEffectGrade.Gold;
+            return violet ? SummonEffectGrade.VioletStars : SummonEffectGrade.GoldStars;
+        }
+
+        private void SetCaptionOpacity(float opacity)
+        {
+            var group = view.Group("revealCaptionFade");
+            group.alpha = opacity;
+            group.interactable = group.blocksRaycasts = opacity >= 1f;
         }
 
         private void ResetReveal()
@@ -867,7 +803,7 @@ namespace AstralOath.Client.Summon
         private void FillReveal(SummonReward reward)
         {
             displayedReward = reward;
-            view.Group("revealCaptionFade").alpha = 1f;
+            SetCaptionOpacity(1f);
             CloseRewardDialogue();
             heroes.TryGetValue(reward.templateId, out var hero);
             var artifact = reward.kind == "artifact" ? artifactArt.Find(reward.templateId) : null;
@@ -1016,7 +952,7 @@ namespace AstralOath.Client.Summon
             if (!allowBusy) busy = true;
             try { await click(token); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-            catch (IOException) when (!token.IsCancellationRequested) { SetStatus("status.error"); }
+            catch (Exception error) when ((error is IOException or HttpRequestException) && !token.IsCancellationRequested) { SetStatus("status.error"); }
             finally
             {
                 if (!allowBusy)
@@ -1074,6 +1010,7 @@ namespace AstralOath.Client.Summon
                     if(FadePanel!=null)_=FadePanel(openOverlay,true);
                     break;
                 default:
+                    if (active == "infoPanel") infoBannerId = bannerId;
                     openOverlay=view.Panel(active);
                     layers.ShowOverlay(openOverlay, () => ClosePanel(screen.Token));
                     if(FadePanel!=null)_=FadePanel(openOverlay,true);

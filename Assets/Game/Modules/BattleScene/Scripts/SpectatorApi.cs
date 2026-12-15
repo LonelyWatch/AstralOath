@@ -19,12 +19,21 @@ namespace AstralOath.Client.BattleScene
         readonly Uri endpoint;
         readonly string bearer, presentation;
         readonly HttpClient http;
+        readonly bool ownsClient;
         readonly CancellationTokenSource closing = new CancellationTokenSource();
         readonly object lifecycle = new object();
         int disposed, pending;
         internal Uri Endpoint => endpoint;
 
         public SpectatorApi(Uri endpoint, string bearer, string presentationArchiveId, HttpMessageHandler transport = null)
+            : this(endpoint, bearer, presentationArchiveId, transport, null) { }
+
+        // A room and its observer belong to the same login. Reuse its configured
+        // transport, while keeping request cancellation and the cursor independent.
+        public static SpectatorApi ForLogin(Uri endpoint, string bearer, string presentationArchiveId, HttpClient client) =>
+            new SpectatorApi(endpoint, bearer, presentationArchiveId, null, client ?? throw new ArgumentNullException(nameof(client)));
+
+        private SpectatorApi(Uri endpoint, string bearer, string presentationArchiveId, HttpMessageHandler transport, HttpClient shared)
         {
             if (endpoint == null || !endpoint.IsAbsoluteUri || endpoint.Scheme != "http" && endpoint.Scheme != "https")
                 throw new ArgumentException("Invalid spectator service endpoint.", nameof(endpoint));
@@ -33,7 +42,8 @@ namespace AstralOath.Client.BattleScene
             this.endpoint = endpoint;
             this.bearer = bearer;
             presentation = presentationArchiveId;
-            http = new HttpClient(transport ?? new HttpClientHandler { AllowAutoRedirect = false, UseProxy = !endpoint.IsLoopback })
+            ownsClient = shared == null;
+            http = shared ?? new HttpClient(transport ?? new HttpClientHandler { AllowAutoRedirect = false, UseProxy = !endpoint.IsLoopback })
             { MaxResponseContentBufferSize = 2 * 1024 * 1024, Timeout = Timeout.InfiniteTimeSpan };
         }
 
@@ -103,7 +113,7 @@ namespace AstralOath.Client.BattleScene
                 if (disposed != 0) return;
                 disposed = 1;
                 closing.Cancel();
-                http.Dispose();
+                if (ownsClient) http.Dispose();
                 if (pending == 0) closing.Dispose();
             }
         }

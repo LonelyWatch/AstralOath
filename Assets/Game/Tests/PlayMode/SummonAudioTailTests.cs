@@ -116,6 +116,37 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator SkippingTheOpeningPreservesTheCeremonyTrackThroughSummaryAndRepeat()
+        {
+            var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(
+                "Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset");
+            var page = new GameObject("SummonOpening", typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
+            using var player = assets.CreatePlayer(page.GetComponent<RawImage>(), page.GetComponent<AudioSource>());
+            using var skip = new CancellationTokenSource();
+            try
+            {
+                var music = page.AddComponent<AudioSource>();
+                var field = typeof(SummonPresentation.Player).GetField("soundtrack", BindingFlags.Instance | BindingFlags.NonPublic);
+                player.PlayTheme(music, ceremony: true);
+                var first = (UiAudioPlayback)field.GetValue(player);
+                Assert.That(first && first.IsPlaying, Is.True);
+                var opening = player.PlayOpeningAsync(4, skip.Token);
+                yield return null;
+                skip.Cancel();
+                float deadline = Time.realtimeSinceStartup + 3f;
+                while (!opening.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(opening.IsCanceled, Is.True, opening.Exception?.ToString());
+                player.PlaySummary();
+                Assert.That(field.GetValue(player), Is.SameAs(first), "Skip must not restart the ceremony music.");
+                player.PlayTheme(music, ceremony: true);
+                Assert.That(field.GetValue(player), Is.SameAs(first), "A repeat draw keeps the same music timeline.");
+                player.Stop();
+                Assert.That(field.GetValue(player), Is.Null, "Closing still releases the theme.");
+            }
+            finally { Object.Destroy(page); }
+        }
+
+        [UnityTest]
         public IEnumerator SkippingTheDialogueFadesOnlyItsVoiceAndClosingFadesBothCardCues()
         {
             var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(

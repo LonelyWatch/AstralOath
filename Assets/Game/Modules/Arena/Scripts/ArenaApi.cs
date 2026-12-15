@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
+using AstralOath.Client.BattleScene;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -154,6 +155,13 @@ namespace AstralOath.Client.Arena
             Send<ArenaRoomState>("rooms/current", null, token);
         public Task<ArenaRoomState> GetAsync(string id, CancellationToken token) =>
             Send<ArenaRoomState>(Room(id), null, token);
+
+        internal SpectatorSession ObserveRoom(string id)
+        {
+            if (string.IsNullOrWhiteSpace(Bearer)) throw new ArenaRequestException("unauthorized");
+            if (string.IsNullOrWhiteSpace(presentationArchiveId)) throw new ArenaRequestException("battle_presentation_changed");
+            return new SpectatorSession(SpectatorApi.ForLogin(endpoint, Bearer, presentationArchiveId, http), id, lifetime);
+        }
 
         internal async Task WatchRoomEventsAsync(string id, Func<string, Task> receive, CancellationToken token)
         {

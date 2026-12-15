@@ -19,12 +19,11 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 
     internal async Task<SummonState> Read(string player, CancellationToken ct)
     {
-        var now = clock.GetUtcNow();
         await using var connection = await Open(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await InventoryStore.LockInventoryOwner(connection, transaction, player, ct);
         var wallet = await ReadWallet(connection, transaction, player, ct);
-        var state = await State(connection, transaction, player, wallet, now, ct);
+        var state = await State(connection, transaction, player, wallet, clock.GetUtcNow(), ct);
         await transaction.CommitAsync(ct);
         return state;
     }
@@ -32,7 +31,6 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
     internal async Task<SummonState> SaveWishlist(string player, SummonWishlist input, CancellationToken ct)
     {
         var wishlist = catalog.ValidateWishlist(input);
-        var now = clock.GetUtcNow();
         await using var connection = await Open(ct);
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await InventoryStore.LockInventoryOwner(connection, transaction, player, ct);
@@ -41,7 +39,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             UPDATE summon_wallet SET wishlist = @wish WHERE player_id = @player AND realm_id = @realm;
             """, ("@wish", JsonSerializer.Serialize(wishlist, SummonCatalog.JsonOptions)));
         await update.ExecuteNonQueryAsync(ct);
-        var state = await State(connection, transaction, player, wallet with { Wishlist = wishlist }, now, ct);
+        var state = await State(connection, transaction, player, wallet with { Wishlist = wishlist }, clock.GetUtcNow(), ct);
         await transaction.CommitAsync(ct);
         return state;
     }
@@ -177,14 +175,14 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             banners.Add(new SummonBannerView(banner.Id, catalog.Revision(banner, wallet.Wishlist), banner.Title,
                 banner.FeaturedHero, banner.FeaturedArtifact, await ReadPity(connection, transaction, player, banner, ct),
                 banner.PityMisses, banner.BookmarksPerDraw, banner.DailyFree, banner.AllowsEpicBookmarks, banner.UsesWishlist,
-                banner.StartUtc, banner.EndUtc, catalog.Entries(banner, wallet.Wishlist)));
+                banner.StartUtc, banner.EndUtc, catalog.Entries(banner, wallet.Wishlist), banner.FeaturedHeroes!));
         }
         var reset = catalog.LastReset(now);
         return new SummonState(now, IsFree(wallet, DateOnly.FromDateTime(reset.UtcDateTime)), reset.AddDays(1),
             wallet.Bookmarks, wallet.EpicBookmarks, wallet.GoldTransmitStones, wallet.GalaxyBookmarks,
             wallet.MysticMedals, wallet.Skystones, wallet.Wishlist.Heroes!, wallet.Wishlist.Artifacts!,
             catalog.WishHeroCandidates, catalog.WishArtifactCandidates,
-            await ReadOwnedWishCandidates(connection, transaction, player, ct), banners.ToArray());
+            await ReadOwnedWishCandidates(connection, transaction, player, ct), banners.ToArray(), catalog.NextBannerChangeUtc(now));
     }
 
     private static bool IsFree(Wallet wallet, DateOnly period) => wallet.FreePeriod == null || wallet.FreePeriod < period;
@@ -228,9 +226,13 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         return Math.Min(banner.PityMisses, Convert.ToInt32(await read.ExecuteScalarAsync(ct)));
     }
 
-    private static string PityKey(SummonBanner banner) =>
-        Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
-            string.Join('|', banner.Id, banner.FeaturedHero, banner.StartUtc?.ToUniversalTime().ToString("O")))))[..48];
+    internal static string PityKey(SummonBanner banner)
+    {
+        // Keep the previous single-hero key and ignore presentation order for group pickups.
+        string heroes = string.Join(',', banner.FeaturedHeroes!.Select(x => x.HeroId).Order(StringComparer.Ordinal));
+        return Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            string.Join('|', banner.Id, heroes, banner.StartUtc?.ToUniversalTime().ToString("O")))))[..48];
+    }
 
     private async Task<Wallet> ReadWallet(MySqlConnection connection, MySqlTransaction transaction, string player,
         CancellationToken ct)
@@ -306,11 +308,11 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 internal sealed record SummonRequest(string? RequestId, string? BannerId, string? Revision, int Count, string? Payment, int Channel = 1);
 internal sealed record SummonBannerView(string Id, string Revision, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int Misses, int GuaranteeAfter, int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist,
-    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonEntry[] Entries);
+    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonEntry[] Entries, SummonFeature[] FeaturedHeroes);
 internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvailable, DateTimeOffset FreeResetUtc,
     int Bookmarks, int EpicBookmarks, int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
     string[] WishHeroes, string[] WishArtifacts, string[] WishHeroCandidates,
-    string[] WishArtifactCandidates, string[] OwnedWishIds, SummonBannerView[] Banners);
+    string[] WishArtifactCandidates, string[] OwnedWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc);
 internal sealed record SummonReceipt(string RequestId, string BannerId, string Revision, int Count, string Payment,
     int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1);
 internal sealed record SummonResult(int Position, string Kind, string TemplateId, int Stars, string InstanceId,

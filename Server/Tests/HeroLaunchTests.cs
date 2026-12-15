@@ -58,14 +58,14 @@ public sealed class HeroLaunchTests
     {
         var banners = JsonNode.Parse(Resource("AstralOath.SummonBanners"))!;
         banners["heroes"]!.AsArray().Add(ClosedHero);
-        banners["banners"]![1]!["featuredHero"] = ClosedHero;
+        banners["banners"]![1]!["featuredHeroes"]![0] = new JsonObject { ["heroId"] = ClosedHero };
         var catalog = new SummonCatalog(banners.ToJsonString(), Resource("AstralOath.BattleCatalog"), ArtifactCatalogReader.Load());
         Assert.True(catalog.HeroGrades.ContainsKey(ClosedHero));
         var covenant = Assert.Single(catalog.Active(new(2026, 11, 20, 0, 0, 0, TimeSpan.Zero)));
         Assert.Equal("covenant", covenant.Id);
         Assert.DoesNotContain(catalog.Entries(covenant, catalog.DefaultWishlist()), item => item.TemplateId == ClosedHero);
 
-        banners["banners"]![1]!["featuredHero"] = "unknown";
+        banners["banners"]![1]!["featuredHeroes"]![0] = new JsonObject { ["heroId"] = "unknown" };
         Assert.Throws<InvalidDataException>(() =>
             new SummonCatalog(banners.ToJsonString(), Resource("AstralOath.BattleCatalog"), ArtifactCatalogReader.Load()));
     }

@@ -17,6 +17,7 @@ namespace AstralOath.Client.BattleScene.Editor
         [MenuItem("Tools/召唤/更新技能预览资源")]
         public static void Generate()
         {
+            GenerateStage();
             var recipes = JObject.Parse(Load<TextAsset>(CatalogPath).text)["entries"];
             var catalog = JObject.Parse(Load<TextAsset>("Assets/Game/Modules/CharacterLab/Configs/catalog.json").text);
             var addresses = BattleSkillPresentationAssets.AddressMap();
@@ -29,6 +30,48 @@ namespace AstralOath.Client.BattleScene.Editor
                 GenerateOne(heroId, graphId, path, catalog, addresses, (bool?)recipe["sourceAudio"] == true);
             }
         }
+
+        [MenuItem("Tools/召唤/更新通用演出舞台")]
+        public static void GenerateStage()
+        {
+            const string path = BattleSkillPreviewDefinition.StagePath;
+            var stage = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(path);
+            if (!stage) stage = ScriptableObject.CreateInstance<BattleSkillPreviewDefinition>();
+            try
+            {
+                stage.BattleCatalog = Load<TextAsset>("Assets/Game/Modules/BattleScene/Configs/battle-catalog.json");
+                stage.AudioCatalog = Load<TextAsset>("Assets/Game/Modules/CharacterLab/Configs/catalog.json");
+                var addresses = BattleSkillPresentationAssets.AddressMap();
+                stage.AudioBanks = JObject.Parse(stage.AudioCatalog.text)["sharedBanks"].Values<string>()
+                    .Select(key => BattleSkillPresentationAssets.Load<TextAsset>(key, addresses)).ToArray();
+                stage.TimelineOverrides = Load<TextAsset>(SkillTimelineOverrides.AssetPath);
+                stage.Background = Load<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/Forest2Stage.prefab");
+                stage.Shadow = Load<Sprite>("Assets/Game/Modules/BattleScene/Res/Textures/Hud/General/UnitShadow.png");
+                var scenes = Load<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
+                using var props = new SerializedObject(scenes);
+                stage.Arena = (Sprite)props.FindProperty("arenaBackdrop").objectReferenceValue;
+                stage.Garden = (Sprite)props.FindProperty("mockBackdrop").objectReferenceValue;
+                stage.GardenFrame = props.FindProperty("mockBackdropFrame").rectValue;
+                if (!stage.Arena || !stage.Garden || stage.GardenFrame.height <= 0)
+                    throw new InvalidDataException("Incomplete battle preview stages.");
+                stage.TargetModel = Slime();
+                if (!EditorUtility.IsPersistent(stage)) AssetDatabase.CreateAsset(stage, path);
+                EditorUtility.SetDirty(stage);
+                AssetDatabase.SaveAssetIfDirty(stage);
+            }
+            finally { if (!EditorUtility.IsPersistent(stage)) UnityEngine.Object.DestroyImmediate(stage); }
+        }
+
+        private static BattleSkillPresentationAsset Slime() => new BattleSkillPresentationAsset
+        {
+            source = "preview.slime",
+            document = Load<TextAsset>(PreviewTarget + ".spine.json"),
+            atlas = Load<TextAsset>(PreviewTarget + ".atlas.txt"),
+            pages = new[] { Load<Texture2D>(PreviewTarget + ".png") },
+            pageNames = new[] { "slime.sct" },
+            scale = .01f,
+            premultipliedAlpha = true
+        };
 
         private static void GenerateOne(string heroId, string graphId, string path, JObject catalog,
             IReadOnlyDictionary<string, string> addresses, bool sourceAudio)
@@ -49,16 +92,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 definition.CasterSkin = (string)character["battleSkin"];
                 definition.CasterModel = new BattleSkillPresentationAsset();
                 definition.TargetSkin = "ice";
-                definition.TargetModel = new BattleSkillPresentationAsset
-                {
-                    source = "preview.slime",
-                    document = Load<TextAsset>(PreviewTarget + ".spine.json"),
-                    atlas = Load<TextAsset>(PreviewTarget + ".atlas.txt"),
-                    pages = new[] { Load<Texture2D>(PreviewTarget + ".png") },
-                    pageNames = new[] { "slime.sct" },
-                    scale = .01f,
-                    premultipliedAlpha = true
-                };
+                definition.TargetModel = Slime();
                 using (var serialized = new SerializedObject(definition))
                 {
                     BattleSkillPresentationAssets.SetSkeleton(serialized.FindProperty(nameof(definition.CasterModel)),

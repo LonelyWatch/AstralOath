@@ -81,6 +81,69 @@ public sealed class ArenaSpectateTests
     }
 
     [MySqlFact]
+    public Task FormationCommitNotifiesWaitingObserversAndSupportsLateJoin() => ObserveBattleStart(false);
+
+    [MySqlFact]
+    public Task FormationTimeoutNotifiesWaitingObserversAndSupportsLateJoin() => ObserveBattleStart(true);
+
+    private static async Task ObserveBattleStart(bool timeout)
+    {
+        await using var s = await Scenario.Create(0);
+        var state = await s.Start();
+        var heroes = state.GetProperty("eligibleHeroIds").EnumerateArray().Take(10).Select(x => x.GetString()!).ToArray();
+        foreach (string hero in heroes)
+            state = await s.Action(state.GetProperty("activeSide").GetString() == "host" ? s.Host : s.Guest, state, "pick", hero);
+        string[] Picks(string side) => state.GetProperty(side).GetProperty("picks").EnumerateArray().Select(x => x.GetString()!).ToArray();
+        var host = Picks("host");
+        var guest = Picks("guest");
+        state = await s.Action(s.Host, state, "ban", guest[0]);
+        state = await s.Action(s.Guest, state, "ban", host[0]);
+        state = await s.Action(s.Host, state, "formation", host[1..]);
+        Assert.Equal("formation", (await s.Watch()).GetProperty("phase").GetString());
+
+        using var changes = s.Factory.Services.GetRequiredService<ArenaRoomEvents>().Subscribe(s.Room.Split('/')[^1], RoomChange.Room);
+        if (timeout)
+        {
+            await s.Update("state=JSON_SET(state,'$.DeadlineAt',@value)", DateTimeOffset.UtcNow.AddSeconds(-1).ToString("O"));
+            await s.Tick();
+        }
+        else await s.Action(s.Guest, state, "formation", guest[1..]);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        Assert.Equal(RoomChange.Room, await changes.ReadAsync(deadline.Token));
+        var opening = await s.Watch();
+        Assert.Equal("battle", opening.GetProperty("phase").GetString());
+
+        // A fourth account joins after an actual authoritative turn. Joining and observing
+        // must leave the clock, ready flags, cursor and both player seats untouched.
+        await s.ExpireBattleClock();
+        await s.Tick();
+        var live = await s.Watch();
+        string saved = await s.State();
+        long commands = await s.Commands();
+        Assert.Equal(1L, commands);
+        await SocialFixture.Post(s.Outsider, s.Room + "/join", new {});
+        try
+        {
+            using var response = await s.Outsider.GetAsync(s.Room + "/spectate?after=0");
+            response.EnsureSuccessStatusCode();
+            var late = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("spectator", late.GetProperty("viewerRole").GetString());
+            Assert.False(late.GetProperty("canCommand").GetBoolean());
+            Assert.False(late.GetProperty("canReady").GetBoolean());
+            Assert.Equal(state.GetProperty("id").GetString(), late.GetProperty("draftId").GetString());
+            var battle = late.GetProperty("battle");
+            var snapshot = battle.GetProperty("snapshot");
+            Assert.Equal(live.GetProperty("battle").GetProperty("snapshot").GetRawText(), snapshot.GetRawText());
+            Assert.Equal(8, snapshot.GetProperty("units").GetArrayLength());
+            Assert.Equal(snapshot.GetProperty("currentActorId").GetString(), battle.GetProperty("clock").GetProperty("actorId").GetString());
+            Assert.Equal(snapshot.GetProperty("lastEventSequence").GetUInt64(), battle.GetProperty("clock").GetProperty("eventSequence").GetUInt64());
+            Assert.Equal(saved, await s.State());
+            Assert.Equal(commands, await s.Commands());
+        }
+        finally { using var left = await s.Outsider.PostAsJsonAsync(s.Room + "/leave", new {}); }
+    }
+
+    [MySqlFact]
     public async Task AuthorityMaintenanceDoesNotWaitBehindOneBusyRoom()
     {
         await using var busy=await Scenario.Create(2);await busy.Start();

@@ -14,17 +14,18 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
     private const int LeaseSeconds = 60;
     private const int SweepPageSize = 64;
 
-    // Lazy expiration can happen inside any room operation. A rolled-back transaction must never notify subscribers.
-    private readonly ConditionalWeakTable<MySqlTransaction, string> expiredRooms = new();
+    // Lease expiration and timed battle starts can occur inside many room operations.
+    // Coalesce the room invalidation and only notify subscribers after commit.
+    private readonly ConditionalWeakTable<MySqlTransaction, string> changedRooms = new();
 
     private async Task Commit(MySqlTransaction transaction, CancellationToken token, string? room = null, RoomChange changes = 0)
     {
         await transaction.CommitAsync(token);
-        if (expiredRooms.TryGetValue(transaction, out var expiredRoom))
+        if (changedRooms.TryGetValue(transaction, out var changedRoom))
         {
-            room = expiredRoom;
+            room = changedRoom;
             changes |= RoomChange.Room;
-            expiredRooms.Remove(transaction);
+            changedRooms.Remove(transaction);
         }
         if (room != null && changes != 0) events.Publish(room, changes);
     }
@@ -376,7 +377,7 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         await using (var reader = await lookup.ExecuteReaderAsync(token))
             while (await reader.ReadAsync(token)) expired.Add(reader.GetString(0));
         if (expired.Count == 0) return room;
-        expiredRooms.Add(transaction, room.Id);
+        changedRooms.AddOrUpdate(transaction, room.Id);
         foreach (string playerId in expired)
         {
             using var remove = Command(connection, transaction,

@@ -47,7 +47,7 @@ namespace AstralOath.Client.BattleScene
         internal sealed class Copy
         {
             public string arenaTitle, arenaMode, reconnecting, connectionEnded;
-            public string yourTurn, opponentTurn, localPlayer, opponentPlayer;
+            public string yourTurn, opponentTurn, observerTurn, localPlayer, opponentPlayer;
             public string clockUnavailable;
             public string invalidCommand, skillOnCooldown, presentationPending;
             public string resultDetails, resultConfirm, resultClose, resultDraw, resultAll, resultAmounts, resultSupport, resultMvp, resultKillCount;

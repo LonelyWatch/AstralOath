@@ -38,6 +38,11 @@ namespace AstralOath.Client.Tests
                 {
                     SummonWindow.Address => "Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab",
                     SummonSkillCatalog.Address => Catalog,
+                    "summon/stage" => "Assets/Game/Modules/Summon/Res/Presentation/SummonStage.asset",
+                    "battle/roster/index" => "Assets/Game/Modules/BattleScene/Configs/BattleRoster.json",
+                    "battle/roster/shared" => "Assets/Game/Modules/BattleScene/Res/Roster/Shared.asset",
+                    _ when address.StartsWith("battle/roster/c", StringComparison.Ordinal) =>
+                        "Assets/Game/Modules/BattleScene/Res/Roster/C" + address.Substring("battle/roster/c".Length) + ".asset",
                     _ => (catalog ??= SummonSkillCatalog.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>(Catalog)))
                         .Entries.Single(row => row.address == address).loopPath
                 };
@@ -95,6 +100,66 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator MixedPickupExplainsSharedGuaranteeAndHidesOptionalNotices()
+        {
+            var banner = new SummonBanner
+            {
+                id = "mixed", title = "联合召唤", featuredHero = "c1001", bookmarksPerDraw = 5,
+                guaranteeAfter = 120, misses = 7, entries = Array.Empty<SummonEntry>(),
+                featuredHeroes = new[]
+                {
+                    new SummonFeature { heroId = "c1001", skillId = "c1001.s1", background = "garden", poster = "hero" },
+                    new SummonFeature { heroId = "c2011", skillId = "c2011.s3", background = "arena", poster = "hero" }
+                }
+            };
+            using var page = new Page(state =>
+            {
+                state.bookmarks = 60;
+                state.banners = state.banners.Append(banner).ToArray();
+            });
+            var source = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json");
+            var rows = Newtonsoft.Json.Linq.JObject.Parse(source.text)["rows"]
+                .ToDictionary(r => (string)r["key"], r => (string)r["text"]);
+            var locale = new LocaleService(new System.Collections.Generic.Dictionary<string,
+                System.Collections.Generic.IReadOnlyDictionary<string, string>> { ["zh-Hans"] = rows }, "zh-Hans", "ja", "ja");
+            typeof(SummonWindowBinder).GetField("locale", Private).SetValue(page.binder, locale);
+            void Render() => typeof(SummonWindowBinder).GetMethod("RenderMain", Private).Invoke(page.binder, null);
+            string Label(string key) => page.map.Require<GameText>(key).text;
+            void Click(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
+            bool Visible(string key) => page.map.Require<GameText>(key).gameObject.activeInHierarchy;
+            Render();
+            StringAssert.Contains("共享保底", Label("pity"));
+            StringAssert.Contains("113", Label("pity"));
+            Click("ten");
+            StringAssert.Contains("共享保底", Label("confirmHeroPity"));
+            StringAssert.Contains("113", Label("confirmHeroPity"));
+            Click("confirmNo");
+            yield return null;
+            Click("info");
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            foreach (var member in banner.featuredHeroes)
+                StringAssert.Contains(art.heroes.Single(row => row.id == member.heroId).name, Label("infoNote0"));
+            Assert.That(Visible("infoNote1"), Is.False);
+            StringAssert.Contains("共享保底", Label("infoNote2"));
+            StringAssert.Contains("120", Label("infoNote2"));
+            Click("infoClose");
+            yield return null;
+            banner.misses = banner.guaranteeAfter;
+            Render();
+            StringAssert.Contains("下次必得", Label("pity"));
+            banner.guaranteeAfter = banner.misses = 0;
+            Render();
+            Assert.That(Label("pity"), Is.Empty);
+            Click("ten");
+            Assert.That(Label("confirmHeroPity"), Is.Empty);
+            Click("confirmNo");
+            yield return null;
+            Click("info");
+            Assert.That(Visible("infoNote0"), Is.True);
+            Assert.That(Visible("infoNote2"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator ExpiredPickupDisappearsAndCovenantRemainsReachable()
         {
             var serverTime = DateTimeOffset.UtcNow;
@@ -123,6 +188,114 @@ namespace AstralOath.Client.Tests
             Assert.That(covenant.IsInteractable(), Is.True);
             Assert.That(((RectTransform)covenant.transform).anchoredPosition,
                 Is.EqualTo(((RectTransform)pickup.transform).anchoredPosition));
+        }
+
+        [UnityTest]
+        public IEnumerator ParallelBannersReachLastOfferAndKeepCovenantAccessible()
+        {
+            using var page = new Page(state =>
+            {
+                state.banners = state.banners.Concat(Enumerable.Range(0, 6).Select(i =>
+                    new SummonBanner { id = "feature" + i, featuredHero = i == 5 ? "c1019" : "c1024",
+                        entries = Array.Empty<SummonEntry>(), bookmarksPerDraw = i + 1 })).ToArray();
+            });
+            yield return null;
+            var original = page.map.Require<GameButton>("iseria");
+            var scroll = original.GetComponentInParent<ScrollRect>();
+            Assert.That(scroll && scroll.content.childCount == 6, Is.True);
+            scroll.verticalNormalizedPosition = 0;
+            var last = scroll.content.GetChild(5).GetComponent<GameButton>();
+            last.onClick.Invoke();
+            Assert.That(page.map.Require<GameText>("singlePrice").text, Is.EqualTo("6"));
+            Assert.That(last.transform.GetChild(0).gameObject.activeSelf, Is.True);
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator ExpiredBannerCannotLeaveAnOldProbabilityOverlay()
+        {
+            using var page = new Page(state =>
+            {
+                var now = DateTimeOffset.UtcNow;
+                state.serverTimeUtc = now.ToString("O");
+                state.banners = state.banners.Append(new SummonBanner { id = "short", featuredHero = "c1024",
+                    endUtc = now.AddSeconds(1).ToString("O"), entries = Array.Empty<SummonEntry>() }).ToArray();
+            });
+            page.map.Require<GameButton>("info").onClick.Invoke();
+            Assert.That(page.map.Require<GameObject>("infoPanel").activeInHierarchy, Is.True);
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.That(page.map.Require<GameObject>("infoPanel").activeInHierarchy, Is.False);
+            Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
+        }
+
+        [UnityTest, Timeout(45000)]
+        public IEnumerator MixedPickupPlaysRosterSkillsInOrderAndChangesBackground()
+        {
+            const string key = "Summon.FeaturedSkillPreview";
+            int? prior = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null;
+            PlayerPrefs.SetInt(key, 1);
+            try
+            {
+                using var page = new Page(state =>
+                {
+                    var mixed = JsonUtility.FromJson<SummonBanner>(@"{""id"":""mixed"",""featuredHero"":""c1001"",
+                        ""featuredHeroes"":[{""heroId"":""c1001"",""skillId"":""c1001.s1"",""background"":""garden"",""poster"":""hero""},
+                        {""heroId"":""c2011"",""skillId"":""c2011.s3"",""background"":""arena"",""poster"":""hero""}],
+                        ""entries"":[{""kind"":""hero"",""templateId"":""c1001"",""stars"":3,""featured"":true},
+                                     {""kind"":""hero"",""templateId"":""c2011"",""stars"":4,""featured"":true}]}");
+                    state.banners = state.banners.Append(mixed).Append(new SummonBanner
+                        { id = "ravi", featuredHero = "c1019", entries = Array.Empty<SummonEntry>() }).ToArray();
+                });
+                yield return null;
+                var badges = page.map.Require<GameObject>("featuredBadges");
+                int Stars() => badges.GetComponentsInChildren<Image>().Count(x =>
+                    NodeLabel.Original(x.name).StartsWith("Star ", StringComparison.Ordinal));
+                Assert.That(Stars(), Is.EqualTo(3));
+                var output = page.map.Require<RawImage>("featuredSkillCanvas");
+                foreach (var (skill, backdrop, grade) in new[] { ("c_ras_skill_01", "garden", 3), ("c_karin_m_skill_03", "arena", 4) })
+                {
+                    double deadline = Time.realtimeSinceStartupAsDouble + 18;
+                    while ((!output.enabled || output.color.a < .95f) && Time.realtimeSinceStartupAsDouble < deadline)
+                        yield return null;
+                    var surface = output.texture as RenderTexture;
+                    Assert.That(surface && surface.IsCreated(), Is.True, skill);
+                    var stage = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == surface).transform.parent;
+                    Assert.That(stage.name, Is.EqualTo(NodeLabel.Format("Offscreen skill preview " + skill)));
+                    Assert.That(stage.GetComponentsInChildren<SpriteRenderer>(true).Any(r =>
+                        r.name == NodeLabel.Format("Preview " + backdrop) && r.sprite), Is.True);
+                    Assert.That(Stars(), Is.EqualTo(grade));
+                    var capture = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+                    if (!string.IsNullOrEmpty(capture))
+                    {
+                        Directory.CreateDirectory(capture);
+                        var saved = RenderTexture.active;
+                        var shot = new Texture2D(surface.width, surface.height, TextureFormat.RGB24, false);
+                        try
+                        {
+                            RenderTexture.active = surface;
+                            shot.ReadPixels(new Rect(0, 0, surface.width, surface.height), 0, 0);
+                            shot.Apply();
+                            File.WriteAllBytes(Path.Combine(capture, skill + ".png"), shot.EncodeToPNG());
+                        }
+                        finally { RenderTexture.active = saved; Object.Destroy(shot); }
+                    }
+                    yield return null;
+                    if (grade == 3)
+                    {
+                        while (surface && surface.IsCreated() && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                        Assert.That(surface && surface.IsCreated(), Is.False);
+                    }
+                }
+                page.map.Require<GameButton>("covenant").onClick.Invoke();
+                Assert.That(output.enabled, Is.False);
+                Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
+            }
+            finally
+            {
+                if (prior.HasValue) PlayerPrefs.SetInt(key, prior.Value);
+                else PlayerPrefs.DeleteKey(key);
+            }
         }
 
         [UnityTest]

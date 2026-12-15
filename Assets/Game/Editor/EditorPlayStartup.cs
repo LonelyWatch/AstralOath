@@ -1,11 +1,9 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
-using System.ComponentModel;
 using System.Diagnostics;
-using System.Globalization;
+using ContentProfile = AstralOath.Client.Bootstrap.EditorLocalProfile;
 using System.IO;
 using System.Net;
-using System.Net.Sockets;
 using AstralOath.Shared.Updates;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -113,7 +111,7 @@ namespace AstralOath.Editor
                 !string.IsNullOrWhiteSpace(endpoint) && (!TryLoopback(endpoint, out var api) || !IsDefaultLocalApi(api)))
                 return false;
             if (ready() || !start()) return false;
-            if (!ready()) throw new InvalidOperationException("Local services did not publish a ready signed-content pair.");
+            if (!ready()) throw new InvalidOperationException("Local services did not publish a ready content profile.");
             return true;
         }
 
@@ -122,7 +120,7 @@ namespace AstralOath.Editor
             (api.Host == "localhost" || api.Host == IPAddress.Loopback.ToString());
 
         private static string DefaultContentProfile =>
-            Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/BattleCompat/EditorContent.json"));
+            ContentProfile.DefaultPath;
 
         private static bool UsesDefaultProfile(string profile)
         {
@@ -184,11 +182,15 @@ namespace AstralOath.Editor
         private static bool TryReadReadyDefault(out string path, out Uri api)
         {
             path = DefaultContentProfile;
-            return TryReadProfile(path, out var profile, out api) &&
-                TryLoopback(profile.manifestUrl, out var content) && TryLoopback(profile.signatureUrl, out var signature) &&
+            if (!TryReadProfile(path, out var profile, out api)) return false;
+#if UNITY_EDITOR_WIN
+            if (profile.UsesWorkspace(path, api))
+                return ContentProfile.OwnedListener(api, profile.apiPid, profile.apiStartUtcTicks);
+#endif
+            return TryLoopback(profile.manifestUrl, out var content) && TryLoopback(profile.signatureUrl, out var signature) &&
                 content.GetLeftPart(UriPartial.Authority) == signature.GetLeftPart(UriPartial.Authority) &&
-                OwnedListener(api, profile.apiPid, profile.apiStartUtcTicks) &&
-                OwnedListener(content, profile.feedPid, profile.feedStartUtcTicks);
+                ContentProfile.OwnedListener(api, profile.apiPid, profile.apiStartUtcTicks) &&
+                ContentProfile.OwnedListener(content, profile.feedPid, profile.feedStartUtcTicks);
         }
 
         private static bool TryReadProfile(string path, out ContentProfile profile, out Uri api)
@@ -215,27 +217,6 @@ namespace AstralOath.Editor
             (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
             uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0;
 
-        private static bool OwnedListener(Uri address, int pid, string startUtcTicks)
-        {
-            if (pid < 1 || address.Host != IPAddress.Loopback.ToString() ||
-                !long.TryParse(startUtcTicks, NumberStyles.None, CultureInfo.InvariantCulture, out long started)) return false;
-            try
-            {
-                using var process = Process.GetProcessById(pid);
-                if (process.StartTime.ToUniversalTime().Ticks != started) return false;
-                using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-                var attempt = socket.BeginConnect(IPAddress.Loopback, address.Port, null, null);
-                using var wait = attempt.AsyncWaitHandle;
-                if (!wait.WaitOne(TimeSpan.FromMilliseconds(250))) return false;
-                socket.EndConnect(attempt);
-                return !process.HasExited;
-            }
-            catch (Exception error) when (error is ArgumentException or InvalidOperationException or Win32Exception)
-            {
-                return false;
-            }
-        }
-
         private static void RestoreVariable(string name, string assigned, bool hadValue, string original)
         {
             if (string.Equals(Environment.GetEnvironmentVariable(name), assigned, StringComparison.Ordinal))
@@ -246,14 +227,6 @@ namespace AstralOath.Editor
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode)
                 RestoreAfterPlay();
-        }
-
-        [Serializable]
-        private sealed class ContentProfile
-        {
-            public string apiUrl, manifestUrl, signatureUrl;
-            public int apiPid, feedPid;
-            public string apiStartUtcTicks, feedStartUtcTicks;
         }
 
         [Serializable]

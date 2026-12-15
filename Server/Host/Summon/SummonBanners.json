@@ -217,7 +217,14 @@
       "id": "iseria",
       "title": "伊赛丽亚／星辰之歌",
       "endUtc": "2026-12-02T19:00:00Z",
-      "featuredHero": "c1024",
+      "featuredHeroes": [
+        {
+          "heroId": "c1024",
+          "skillId": "c1024.s3",
+          "background": "forest",
+          "poster": "iseria"
+        }
+      ],
       "featuredArtifact": "efr02",
       "bookmarksPerDraw": 5,
       "pityMisses": 120,
@@ -270,7 +277,14 @@
       "id": "ravi",
       "title": "萝菲／席格勒赛斯",
       "startUtc": "2026-12-02T19:00:00Z",
-      "featuredHero": "c1019",
+      "featuredHeroes": [
+        {
+          "heroId": "c1019",
+          "skillId": "c1019.s3",
+          "background": "forest",
+          "poster": "ravi"
+        }
+      ],
       "featuredArtifact": "efw01",
       "bookmarksPerDraw": 5,
       "pityMisses": 120,
@@ -289,7 +303,6 @@
         },
         {
           "kind": "hero",
-          "stars": 5,
           "selection": "featured",
           "basisPoints": 100
         },

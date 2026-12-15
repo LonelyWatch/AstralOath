@@ -3,12 +3,21 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 #endif
 #if UNITY_EDITOR
+using System;
+using System.Collections;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
 {
@@ -85,6 +94,71 @@ namespace AstralOath.Client.Tests
             Assert.That(free.requestId, Is.Not.EqualTo(command.requestId));
             state.specialty = null;
             Assert.That(state.SpecialtyCommand(hero), Is.Null);
+        }
+
+        sealed class SpecialtyReply : HttpMessageHandler
+        {
+            public HttpStatusCode Status;
+            public int Posts, Reads;
+            public bool Confirmed;
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                if (request.Method == HttpMethod.Post)
+                {
+                    Posts++;
+                    if (Status != HttpStatusCode.OK)
+                        return Task.FromResult(new HttpResponseMessage(Status)
+                        {
+                            Content = new StringContent("{\"code\":\"specialty_quote_changed\"}")
+                        });
+                }
+                else
+                {
+                    Assert.That(request.Method, Is.EqualTo(HttpMethod.Get));
+                    Reads++;
+                }
+                Confirmed = true;
+                var current = new HeroGrowthState { instanceId = "one", heroId = "c5001",
+                    specialty = new HeroSpecialtyQuote { targetHeroId = "c1001", specialized = true, unlocked = true } };
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                    { Content = new StringContent(JsonUtility.ToJson(current)) });
+            }
+        }
+
+        static readonly HttpStatusCode[] SpecialtyResponses = { HttpStatusCode.OK, HttpStatusCode.RequestTimeout, HttpStatusCode.Conflict };
+
+        [UnityTest]
+        public IEnumerator SpecialtyRefreshesTheRosterAfterConfirmationWithoutRetryingPayment(
+            [ValueSource(nameof(SpecialtyResponses))] HttpStatusCode status)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var wire = new SpecialtyReply { Status = status };
+            using var api = new HeroInventoryApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("test"), default);
+            var client = typeof(HeroInventoryApi).GetField("http", flags);
+            ((HttpClient)client.GetValue(api)).Dispose();
+            client.SetValue(api, new HttpClient(wire));
+            var binder = FormatterServices.GetUninitializedObject(typeof(HeroInventoryBinder));
+            typeof(HeroInventoryBinder).GetField("growthApi", flags).SetValue(binder, api);
+            var state = new HeroGrowthState { instanceId = "one", heroId = "c1001",
+                specialty = new HeroSpecialtyQuote { targetHeroId = "c5001", cost = 1000, skyStones = 1000 } };
+            var command = state.SpecialtyCommand(new HeroInventoryItem { instanceId = state.instanceId, templateId = state.heroId });
+            // An early eviction alone can race the transaction and fetch the old team.
+            int confirmedRefreshes = 0;
+            api.GrowthChanged += () => { if (wire.Confirmed) confirmedRefreshes++; };
+            var operation = (Task<HeroGrowthState>)typeof(HeroInventoryBinder).GetMethod("SubmitSpecialty", flags)
+                .Invoke(binder, new object[] { state, command, CancellationToken.None });
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (!operation.IsCompleted)
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline), "Specialty readback did not finish.");
+                yield return null;
+            }
+            var result = operation.GetAwaiter().GetResult();
+            Assert.That(result.heroId, Is.EqualTo("c5001"));
+            Assert.That(wire.Posts, Is.EqualTo(1));
+            Assert.That(wire.Reads, Is.EqualTo(status == HttpStatusCode.OK ? 0 : 1));
+            Assert.That(confirmedRefreshes, Is.EqualTo(1), "Refresh the roster once the committed form is known.");
         }
 
         [Test]

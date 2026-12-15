@@ -41,6 +41,8 @@ namespace AstralOath.Client.Home
 
         public void ApplyPlayerHeader(string displayName,Sprite avatar,Sprite frame=null,int? rank=null,float? experience=null)
         {
+            // Avatar leases can clear after the scene has already destroyed the home canvas.
+            if (!view.Root) return;
             view.Profile.text=displayName??"";view.Profile.richText=false;view.ProfileAvatar.sprite=avatar;view.ProfileAvatar.enabled=avatar;
             var mark=view.ProfileAccountMark.rectTransform;
             mark.anchoredPosition=new Vector2(Mathf.Min(view.Profile.preferredWidth,view.Profile.rectTransform.rect.width)+24f,0);

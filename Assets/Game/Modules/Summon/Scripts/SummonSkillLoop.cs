@@ -18,7 +18,9 @@ namespace AstralOath.Client.Summon
 
         private const double PosterSeconds = 3.25d;
         private const double PosterFade = .375d;
-        private const double SkillFade = .45d;
+        // Reference 6.420–6.544 stays dark. The cast continues behind the fade to 6.956.
+        private const double BlackHold = .124d;
+        private const double SkillFade = .412d;
         private const double HeroReturn = 1.10d;
         private const double HeroHold = 2.65d;
         private const double ExitFade = .5d;
@@ -57,6 +59,13 @@ namespace AstralOath.Client.Summon
             private BattleSkillPreviewSession battle;
             private int lastRenderedFrame = -1;
             private double skillSeconds;
+            public bool RotateAtBlack { get; set; }
+            public bool ReadyForNext { get; private set; }
+            public void FadeInPoster()
+            {
+                elapsed = -PosterReturn;
+                scenery.alpha = hero.alpha = offer.alpha = 0f;
+            }
 
             internal Player(SummonSkillLoop clip, RawImage output, AudioSource audio, CanvasGroup scenery, CanvasGroup hero, CanvasGroup offer)
             {
@@ -114,7 +123,8 @@ namespace AstralOath.Client.Summon
                     // Allow the page to remain usable if the local preview could not be rendered.
                     selected = false;
                     HideSkill();
-                    Debug.LogException(error);
+                    ReadyForNext = RotateAtBlack;
+                    Debug.LogWarning("Could not play summon preview: " + error.Message);
                 }
             }
 
@@ -125,6 +135,11 @@ namespace AstralOath.Client.Summon
                 elapsed += frameSeconds;
                 lastTime = now;
 
+                if (elapsed < 0d)
+                {
+                    scenery.alpha = hero.alpha = offer.alpha = Ramp(1d + elapsed / PosterReturn);
+                    return;
+                }
                 double skillStart = PosterSeconds + PosterFade;
                 double skillTime = elapsed - skillStart;
                 if (skillTime < 0)
@@ -146,6 +161,13 @@ namespace AstralOath.Client.Summon
                     frameSeconds = 0;
                 }
                 double exitTime = skillTime - skillSeconds - HeroHold;
+                if (RotateAtBlack && exitTime >= ExitFade)
+                {
+                    ReadyForNext = true;
+                    output.enabled = false;
+                    scenery.alpha = hero.alpha = offer.alpha = 0f;
+                    return;
+                }
                 if (exitTime >= ExitFade + PosterReturn)
                 {
                     elapsed = 0d;
@@ -164,7 +186,7 @@ namespace AstralOath.Client.Summon
                 scenery.alpha = offer.alpha = 0f;
                 hero.alpha = Ramp((skillTime - skillSeconds + HeroReturn) / HeroReturn) * exitOpacity;
                 var tint = originalColor;
-                tint.a *= Ramp(skillTime / SkillFade) * exitOpacity;
+                tint.a *= Ramp((skillTime - BlackHold) / SkillFade) * exitOpacity;
                 output.color = tint;
                 battle.Step((float)frameSeconds);
             }

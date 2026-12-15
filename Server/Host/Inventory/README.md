@@ -17,4 +17,5 @@
 
 - `GET /api/inventory/heroes/{instanceId}/growth` 在两种形态均已开放时返回 `specialty`。其中 `specialized` 标记当前是否为转职形态，`targetHeroId` 给出另一形态，`unlocked` 标记本实例是否已解锁，`cost` 与 `skyStones` 分别给出本次价格和钱包余额。
 - 向同一路径 `POST`，传 `action=specialty`、新的 `requestId`、当前 `expectedHeroId`、目标 `targetHeroId` 和报价 `expectedCost`（免费也须传 0）。重试使用原请求及原请求号。服务端在玩家锁内重读报价，原实例保留等级、经验、星级、觉醒和穿戴，技能强化按公开技能槽迁移。扣款、钱包流水、解锁、模板切换和审计同事务提交。
-- `409 specialty_quote_changed` 表示报价过期或形态不符，重新读取该实例。`409 insufficient_currency` 表示余额不足。`409 specialty_squad_conflict` 表示切换后会在同一支已保存的竞技场塔或副本队伍内形成重复模板，需先调整队伍。拒绝时不收费。
+- `409 specialty_quote_changed` 表示报价过期或形态不符，重新读取该实例。`409 insufficient_currency` 表示余额不足。两种拒绝都不收费。
+- 竞技场塔和副本所有已保存队伍通过实例 ID 读取新形态，原站位不变。同一队伍已有另一名目标形态时，只清空另一名英雄的站位，英雄仍在库存中。编队更新、技能继承与付款同事务提交，失败一并回滚。

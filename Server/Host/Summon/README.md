@@ -2,13 +2,43 @@
 
 当前配置包括常驻誓约、历史伊赛丽亚／星辰之歌和接续的萝菲／席格勒赛斯。服务器按自己的时钟发布当前有效卡池、生成概率明细和每抽结果，客户端展示已提交回执。英雄资格取自经筛选的现有战斗目录，神器资格取自神器目录的可召唤标记。
 
+## 配置 UP 池
+
+[SummonBanners.json](SummonBanners.json) 是服务端内嵌配置。修改 `banners` 后重新构建并重启服务端。已经配好的开始和截止时间由服务端时钟判断，届时无需重启。复制一个活动对象、换用唯一的 `id` 即可增加并行池。下例为三星、四星、五星英雄共享 1.5% 的双日活动，未加入默认排期。
+
+```json
+{
+  "id": "winter",
+  "title": "冬日召唤",
+  "startUtc": "2027-01-01T00:00:00Z",
+  "endUtc": "2027-01-03T00:00:00Z",
+  "bookmarksPerDraw": 5,
+  "pityMisses": 120,
+  "featuredHeroes": [
+    { "heroId": "c1001" },
+    { "heroId": "c2011", "skillId": "c2011.s1", "background": "garden" },
+    { "heroId": "c1019", "skillId": "c1019.s3", "background": "arena", "poster": "ravi" }
+  ],
+  "groups": [
+    { "kind": "hero", "selection": "featured", "basisPoints": 150 },
+    { "kind": "hero", "selection": "elemental", "stars": 3, "basisPoints": 4075 },
+    { "kind": "hero", "selection": "elemental", "stars": 4, "basisPoints": 450 },
+    { "kind": "artifact", "selection": "all", "stars": 3, "basisPoints": 4500 },
+    { "kind": "artifact", "selection": "all", "stars": 4, "basisPoints": 650 },
+    { "kind": "artifact", "selection": "all", "stars": 5, "basisPoints": 175 }
+  ]
+}
+```
+
+- `id` 最长 48 个字符。时间推荐写成带 `Z` 的 UTC 日期时间，也可带明确时区偏移。含开始时刻，不含截止时刻。省略一端表示该端不限。
+- `featuredHeroes` 的顺序是展示顺序。每项必填 `heroId`，星级取战斗目录真实基础星级。可单独选择未进常驻池的已开放英雄，无需修改常驻白名单 `heroes`。任一英雄未到[开放分界](../../../Config/HeroRelease/README.md)时整池不开放。
+- `skillId` 默认取该英雄的 `.s3`。可指定该英雄有演出的非隐藏主动技能。演示背景 `background` 支持 `forest`（默认）、`arena`、`garden`。海报 `poster` 默认 `hero`，按英雄 ID 读取，也可显式选择 `iseria` 或 `ravi` 主题。更换角色时同步更新显式技能和海报，或省略这两个字段。
+- 100 个 `basisPoints` 等于 1%，每池各组必须合计 10000。英雄 `featured` 组省略 `stars` 时所有当期英雄平分该组。也可拆成多行，每行指定一个星级和组率。每名当期英雄必须且只能命中一个 `featured` 组，自动从普通组排除。单组内整数权重均分，余数按候选顺序每人分配一个最小单位。神器 UP 仍用 `featuredArtifact` 和对应的 `featured`、`other` 组，见萝菲池。
+- 全组共享保底。连续 `pityMisses` 次未抽中当期英雄后，下一抽只在当期英雄中按原权重比例选择。任何当期英雄都重置保底，当期神器不重置。十连逐次结算。保底按池 ID、英雄集合与开始时刻隔离，更换演示或仅调整顺序不会清空。旧配置可继续单独使用 `featuredHero`，不能与数组混填。
+
 ## 卡池口径
 
-英雄候选还需符合[国际服开放分界](../../../Config/HeroRelease/README.md)。当期英雄在分界之后时，该 UP 池暂不接单。开发 GM 的英雄发放同样检查分界，已有请求可返回原回执。
-
-配置文件是 `SummonBanners.json`。用户提供的 2026-11-18 国服召唤录像 03:21.0 显示基础四星 4.5%、月光四星 0.5%，本批按这两个原版分组接入六名四星光暗。基础五星 1.25%、月光五星 0.15%，神器三星 40%、四星 6.5%、五星 1.75%。原片的基础三星 41% 与月光三星 4.35% 共 45.35%；当前尚未接入三星月光角色，项目沿用这 45.35% 的三星基础组。英雄总概率 51.75%、神器总概率 48.25%。[原版游戏内概率表](../../../.artifacts/summon-fidelity/reference/rates-table-201.0.jpg)伊赛丽亚池里，五星英雄 1%、四星英雄 4.5%、三星英雄 41.25%，当期五星神器 1.05%、其他五星神器合计 0.7%、四星神器 6.5%、三星神器 45%。
-
-相同分组的物品均匀分配，整数权重显示到十万分之一百分点。愿望单只调整常驻基础五星英雄与五星神器的可抽名单，各选 7 项。改动愿望单后常驻版本标识随之变化。UP 池保底当期英雄，120 次未取得后下一抽保证，抽到当期英雄即重置。每次十连顺序处理全部十个位置。
+常驻誓约英雄总概率 51.75%，其中基础三星 41%、月光三星 4.35%、基础四星 4.5%、月光四星 0.5%、基础五星 1.25%、月光五星 0.15%。神器总概率 48.25%，其中三星 40%、四星 6.5%、五星 1.75%。愿望单只调整常驻基础五星英雄与五星神器的可抽名单，各选 7 项。改动愿望单后常驻版本标识随之变化。
 
 本项目每区服在北京时间 03:00 重置免费誓约一次。书签单抽 5 张、十连 50 张。常驻允许选择史诗书签或誓约书签，UP 使用誓约书签。开发访客首次访问一次性取得 60 张誓约书签，正式账号初始书签为零。
 
@@ -16,7 +46,7 @@
 
 请求使用区服 Bearer 会话。读取和修改均按当前玩家与区服隔离。
 
-- GET /api/summon 读取余额、免费刷新、愿望单与概率。
+- GET /api/summon 读取余额、免费刷新、愿望单与概率。按 `serverTimeUtc` 对时，抵达 `nextBannerChangeUtc` 时重新读取。该字段为最近的未来开放或截止时刻，无后续变化时为空。各池 `featuredHeroes` 返回完整演示配置，旧字段 `featuredHero` 仅表示首名。以 `entries` 的实际星级、概率和 `featured` 标识展示选项。
 - PUT /api/summon/wishlist 提交 heroes 和 artifacts 两组 ID。
 - POST /api/summon/draw 提交 bannerId、revision、count、payment、requestId。支付类型为 free、bookmarks 或 epic_bookmarks。请求 ID 为非空的 32 位 GUID。网络重试必须复用原请求 ID 和参数。
 - GET /api/summon/draw/{requestId} 或 GET /api/summon/draw/latest 读已完成回执。回执余额是提交时余额。客户端正常刷新使用当前状态接口。

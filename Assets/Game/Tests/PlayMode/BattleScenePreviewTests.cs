@@ -1362,7 +1362,7 @@ namespace AstralOath.Client.Tests
                 .GetField("player", PrivateInstance).GetValue(actor);
             Assert.That(player.CurrentAnimation, Is.Not.EqualTo("groggy"), "Revival must not retain the old stun pose.");
         }
-        private static void Capture(Camera camera, string directory, string file = "battle-scene-1920x1080.png")
+        internal static void Capture(Camera camera, string directory, string file = "battle-scene-1920x1080.png")
         {
             Directory.CreateDirectory(directory);
             var target = RenderTexture.GetTemporary(1920, 1080, 24);

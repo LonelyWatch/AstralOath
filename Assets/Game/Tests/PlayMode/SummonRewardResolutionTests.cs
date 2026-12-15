@@ -28,6 +28,109 @@ namespace AstralOath.Client.Tests
         [UnityTest] public IEnumerator SilkCloseUpSamplesTheProjectedPortrait() => CheckReward(true);
         [UnityTest] public IEnumerator SilkMiniatureSamplesTheProjectedStage() => CheckReward(false);
 
+        [UnityTest]
+        public IEnumerator NextRevealPublishesItsOwnHallInTheClickFrame()
+        {
+            var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(
+                "Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset");
+            var page = new GameObject("SummonHall", typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
+            var stage = page.GetComponent<RawImage>();
+            using var player = assets.CreatePlayer(stage, page.GetComponent<AudioSource>());
+            using var skip = new System.Threading.CancellationTokenSource();
+            var pixel = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                player.PlaySummary(false);
+                // Simulate a click immediately after the previous card's camera render.
+                var target = (RenderTexture)stage.texture;
+                RenderTexture.active = target;
+                GL.Clear(true, true, Color.magenta);
+                RenderTexture.active = previous;
+                bool ready = false;
+                var reveal = player.PlayRevealAsync(3, false, skip.Token, () => ready = true);
+                RenderTexture.active = (RenderTexture)stage.texture;
+                pixel.ReadPixels(new Rect(target.width / 2, target.height / 2, 1, 1), 0, 0);
+                pixel.Apply();
+                RenderTexture.active = previous;
+                var color = pixel.GetPixel(0, 0);
+                skip.Cancel();
+                float deadline = Time.realtimeSinceStartup + 3f;
+                while (!reveal.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(reveal.IsCanceled, Is.True, reveal.Exception?.ToString());
+                Assert.That(ready, Is.False, "Skipping the hall must not reveal a stale card.");
+                Assert.That(color.r > .95f && color.b > .95f && color.g < .05f, Is.False,
+                    "The old reward was still on the render target immediately after the click.");
+            }
+            finally { RenderTexture.active = previous; Object.Destroy(pixel); Object.Destroy(page); }
+        }
+
+        [UnityTest]
+        public IEnumerator RevealAllowsNextAtFullCaptionBeforeTheIdleLoop()
+        {
+            var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(
+                "Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset");
+            var page = new GameObject("SummonCaption", typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
+            using var player = assets.CreatePlayer(page.GetComponent<RawImage>(), page.GetComponent<AudioSource>());
+            try
+            {
+                int reveals = 0;
+                float opacity = -1f;
+                var reveal = player.PlayRevealAsync(3, false, System.Threading.CancellationToken.None, () => reveals++,
+                    heroClass: "ranger", captionOpacity: value => opacity = value);
+                float deadline = Time.realtimeSinceStartup + 15f;
+                while (!reveal.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(reveal.IsCompletedSuccessfully, Is.True, reveal.Exception?.ToString());
+                Assert.That(reveals, Is.EqualTo(1));
+                Assert.That(opacity, Is.EqualTo(1f));
+                var field = typeof(SummonPresentation.Player).GetField("elapsed",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                float age = (float)field.GetValue(player);
+                TestContext.WriteLine($"Caption fully readable, next accepted at {age:F3}s.");
+                Assert.That(age, Is.InRange(.8f, 1.3f), "The 2.4 second background loop must not block Next.");
+            }
+            finally { Object.Destroy(page); }
+        }
+
+        [UnityTest]
+        public IEnumerator FourStarMoonlightUsesVioletWithoutTheFiveStarParticles()
+        {
+            using var scope = new global::AstralOath.Client.Core.BindingScope(System.Threading.CancellationToken.None);
+            var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(
+                "Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset");
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var imageArt = global::AstralOath.Editor.TestCharacterArt.Open(scope);
+            var binder = new SummonWindowBinder(null, null, art, imageArt, null, assets, null, null, null);
+            const System.Reflection.BindingFlags instance = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var method = typeof(SummonWindowBinder).GetMethod("EffectGrade", instance);
+            SummonEffectGrade Grade(string id, string kind, int stars) => (SummonEffectGrade)method.Invoke(binder, new object[]
+                { new SummonReward { templateId = id, kind = kind, stars = stars } });
+            var grade = Grade("c2011", "hero", 4);
+            Assert.That(grade.ToString(), Is.EqualTo("Violet"));
+            Assert.That(Grade("c2011", "hero", 5), Is.EqualTo(SummonEffectGrade.VioletStars));
+            Assert.That(Grade("c2011", "artifact", 4), Is.EqualTo(SummonEffectGrade.Gold));
+            Assert.That(Grade("c1001", "hero", 4), Is.EqualTo(SummonEffectGrade.Gold));
+            Assert.That(Grade("c2011", "hero", 3), Is.EqualTo(SummonEffectGrade.Blue));
+            var page = new GameObject("MoonlightHall", typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
+            using var player = assets.CreatePlayer(page.GetComponent<RawImage>(), page.GetComponent<AudioSource>());
+            using var skip = new System.Threading.CancellationTokenSource();
+            try
+            {
+                string[] Phases() => ((IList)typeof(SummonPresentation.Player).GetField("active", instance).GetValue(player))
+                    .Cast<object>().Select(part => (string)part.GetType().GetField("id", instance).GetValue(part)).Distinct().ToArray();
+                var opening = player.PlayOpeningAsync(grade, skip.Token);
+                Assert.That(Phases(), Is.EquivalentTo(new[] { "1_violet1" }));
+                var hall = player.PlayRevealAsync(4, false, skip.Token, heroClass: "thief", moonlight: true);
+                Assert.That(Phases(), Is.EquivalentTo(new[] { "2_b_violet", "2_class", "2_violet" }));
+                skip.Cancel();
+                float deadline = Time.realtimeSinceStartup + 3f;
+                while ((!opening.IsCompleted || !hall.IsCompleted) && Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.That(opening.IsCanceled && hall.IsCanceled, Is.True);
+            }
+            finally { Object.Destroy(page); }
+        }
+
         private static IEnumerator CheckReward(bool large)
         {
             var hero = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset")

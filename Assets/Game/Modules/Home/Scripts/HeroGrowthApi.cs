@@ -97,6 +97,7 @@ namespace AstralOath.Client.Home
     public sealed partial class HeroInventoryApi
     {
         public event Action GrowthChanged;
+        internal void NotifyGrowthChanged() => GrowthChanged?.Invoke();
         public Task<HeroGrowthBagState> FetchGrowthBagAsync(CancellationToken token) =>
             ReadGrowth<HeroGrowthBagState>(new Uri(endpoint, "/api/inventory/growth"), null, token);
 
@@ -116,10 +117,10 @@ namespace AstralOath.Client.Home
             catch when (command.action == "specialty")
             {
                 // Evict cached rosters even if the client leaves before receiving the transaction receipt.
-                GrowthChanged?.Invoke();
+                NotifyGrowthChanged();
                 throw;
             }
-            GrowthChanged?.Invoke();
+            NotifyGrowthChanged();
             return result;
         }
 
