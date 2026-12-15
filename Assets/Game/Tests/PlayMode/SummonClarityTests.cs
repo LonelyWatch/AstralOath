@@ -127,7 +127,14 @@ namespace AstralOath.Client.Tests
                 state.mysticMedals = 530;
                 state.galaxyBookmarks = 2;
                 state.banners[0].bookmarksPerDraw = 5;
-                state.banners = state.banners.Append(pool).ToArray();
+                var ordinary = new SummonBanner
+                {
+                    id = "ravi", revision = "ordinary", featuredHero = "c1019", featuredArtifact = "efw01",
+                    bookmarksPerDraw = 5, guaranteeAfter = 120, misses = 7,
+                    featuredHeroes = new[] { new SummonFeature { heroId = "c1019", skillId = "c1019.s3", poster = "ravi", background = "forest" } },
+                    entries = new[] { new SummonEntry { kind = "hero", templateId = "c1019", stars = 5, featured = true } }
+                };
+                state.banners = state.banners.Append(ordinary).Append(pool).ToArray();
             }, render, Chinese());
             void Capture(string name)
             {
@@ -144,6 +151,30 @@ namespace AstralOath.Client.Tests
             Assert.That(medal, Is.Not.Null);
             yield return null;
             yield return null;
+            var ravi = page.map.Require<GameButton>("iseria"); // First featured slot in the prefab.
+            var moon = page.view.Root.GetComponentsInChildren<GameButton>()
+                .Single(button => button.name == NodeLabel.Format("Summon pickup 1"));
+            void CheckRavi()
+            {
+                Assert.That(ravi.IsInteractable() && moon.IsInteractable() &&
+                    page.map.Require<GameButton>("covenant").IsInteractable(), Is.True);
+                Assert.That(Coin("iseriaPoster").name, Is.EqualTo("GachaC101901Banner"));
+                Assert.That(page.map.Require<GameObject>("moonPanel").activeSelf, Is.False);
+                Assert.That(page.map.Require<GameObject>("artifactFrame").activeSelf, Is.True);
+                Assert.That(Label("featuredHero"), Is.EqualTo("萝菲"));
+                Assert.That(Label("pity"), Does.Contain("113"));
+                Assert.That(Label("tenPrice"), Is.EqualTo("50"));
+                Assert.That(Coin("singleCoin"), Is.SameAs(Coin("normalCoin")));
+            }
+            CheckRavi();
+            Capture("Ravi");
+            moon.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.That(page.map.Require<GameObject>("moonPanel").activeInHierarchy, Is.True);
+            Assert.That(page.map.Require<GameObject>("artifactFrame").activeSelf, Is.False);
+            Assert.That(Label("moonName"), Is.EqualTo("仆人克萝爱"));
+            Assert.That(Label("pity"), Does.Contain("191"));
             Capture("Mystic");
             Click("ten");
             yield return null;
@@ -201,6 +232,24 @@ namespace AstralOath.Client.Tests
             Assert.That(Quote().payment, Is.EqualTo("bookmarks"));
             Assert.That(Coin("confirmCoin"), Is.SameAs(Coin("normalCoin")));
             Assert.That(Label("confirmCost"), Is.EqualTo("5"));
+            Click("confirmNo");
+            yield return null;
+            ravi.onClick.Invoke();
+            yield return null;
+            CheckRavi();
+            Click("ten");
+            Assert.That(Quote().bannerId, Is.EqualTo("ravi"));
+            Assert.That(Quote().payment, Is.EqualTo("bookmarks"));
+            Assert.That(Label("confirmCost"), Is.EqualTo("50"));
+            Assert.That(Label("confirmHeroPity"), Does.Contain("113"));
+            Click("confirmNo");
+            yield return null;
+            moon.onClick.Invoke();
+            yield return null;
+            Assert.That(Label("pity"), Does.Contain("194"));
+            ravi.onClick.Invoke();
+            yield return null;
+            CheckRavi();
         }
 
         [UnityTest]
