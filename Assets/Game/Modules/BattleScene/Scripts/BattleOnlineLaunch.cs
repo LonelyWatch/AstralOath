@@ -466,7 +466,7 @@ namespace AstralOath.Client.BattleScene
                 double rosterReady = Time.realtimeSinceStartupAsDouble;
                 // No asynchronous work between the last home frame and activation.
                 // An overlay by itself does not supply a camera for Display 1.
-                if (gate.Curtain) SuspendHomeCameras();
+                SuspendHomeCameras();
                 staged.Activate();
                 double activated = Time.realtimeSinceStartupAsDouble;
                 staged.Host.SetDungeonUi(dungeonUi);
@@ -606,7 +606,6 @@ namespace AstralOath.Client.BattleScene
             foreach (var root in home.GetRootGameObjects())
             {
                 Suspend(root.GetComponentsInChildren<Canvas>().Where(canvas => canvas != curtain));
-                if (!curtain) Suspend(root.GetComponentsInChildren<Camera>());
                 Suspend(root.GetComponentsInChildren<EventSystem>());
                 Suspend(root.GetComponentsInChildren<AudioListener>());
             }

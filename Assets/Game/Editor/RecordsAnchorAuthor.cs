@@ -49,7 +49,7 @@ namespace AstralOath.Editor
         public static void Generate()
         {
             string path=AssetNamePaths.ResolveAsset(Asset);byte[] before=File.ReadAllBytes(path),meta=File.ReadAllBytes(path+".meta");var docs=Documents(before,out _);
-            if(docs.ContainsKey(Components[0])){var source=NameAssetDb.LoadAssetAtPath<GameObject>(Asset);var layouts=source.GetComponentsInChildren<RecordsLayout>(true);var all=layouts.SelectMany(x=>x.OwnedRects()).ToArray();if(layouts.Length!=2||all.Length!=27||all.Distinct().Count()!=27||all.Any(r=>!Standard(r.anchorMin)||!Standard(r.anchorMax)))throw new InvalidOperationException("Records27 migration incomplete.");return;}
+            if(docs.ContainsKey(Components[0])){var source=NameAssetDb.LoadAssetAtPath<GameObject>(Asset);var layouts=source.GetComponentsInChildren<RecordsLayout>(true);var all=layouts.SelectMany(x=>x.OwnedRects()).ToArray();if(layouts.Length!=2||all.Length!=30||all.Distinct().Count()!=30||all.Any(r=>!Standard(r.anchorMin)||!Standard(r.anchorMax)))throw new InvalidOperationException("Records layout migration incomplete.");return;}
             var edits=new Dictionary<string,Vector2[]>();var placements=Placements();var plans=new List<Plan>();var reference=new GameObject("RecordsRef",typeof(RectTransform));((RectTransform)reference.transform).sizeDelta=new Vector2(1920,1080);
             try
             {

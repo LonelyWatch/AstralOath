@@ -6,7 +6,7 @@ namespace AstralOath.Client.Dungeons
     [Serializable] public sealed class DungeonPageDto
     {
         public ulong revision;
-        public int rank, naturalEnergyCap;
+        public int rank, naturalEnergyCap, sweepRank, sweepLimit;
         public long energy;
         public DungeonStageDto[] stages = Array.Empty<DungeonStageDto>();
     }
@@ -14,8 +14,23 @@ namespace AstralOath.Client.Dungeons
     {
         public string id, typeId, displayName, equipmentDropTableId;
         public int difficulty, unlockRank, energyCost, accountExperience;
-        public bool unlocked, battleAvailable, equipmentAvailable;
+        public bool unlocked, battleAvailable, equipmentAvailable, sweepUnlocked;
+        public int sweepStreak;
         public DungeonItemDto[] fixedRewards = Array.Empty<DungeonItemDto>();
+    }
+    [Serializable] public sealed class DungeonSweepRequest
+    {
+        public string requestId;
+        public int count;
+        public ulong revision;
+        // Only the client uses the original quote. The server computes the actual debit.
+        [NonSerialized] public long expectedEnergyCost;
+    }
+    public sealed class DungeonSweepResult
+    {
+        public int rank, naturalEnergyCap;
+        public long energy;
+        public Func<AstralOath.Client.Core.BindingScope, System.Threading.Tasks.Task> ShowRewards;
     }
     [Serializable] public sealed class DungeonItemDto
     {
@@ -61,6 +76,7 @@ namespace AstralOath.Client.Dungeons
         public string battleId, outcome;
         public int rank;
         public long accountExperience, energyCredit;
+        public int energyRefund;
         public long? rankExpCurrent, rankExpRequired;
         public Sprite accountFace;
         public DungeonHeroDto mvp;

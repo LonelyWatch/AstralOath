@@ -146,7 +146,12 @@ internal sealed class DungeonBattle
         var formations=Rows(table.Formations,f=>f.Id);
         foreach(var definition in definitions.Values)ValidateDefinition(definition.DefinitionId,definition.NameKey,
             definition.FormId,definition.PresentationId,definition.Element,definition.SkillIds,registry);
-        foreach(var template in templates.Values)ValidateTemplate(template.Level,template.Rank,template.Stats);
+        foreach(var template in templates.Values)
+        {
+            // New templates stop at 120. Older frozen battles must still hydrate at their original level.
+            if(template.Level>120)throw Invalid();
+            ValidateTemplate(template.Level,template.Rank,template.Stats);
+        }
         return formations.Values.Select(f=>
         {
             DungeonEnemy[] Resolve(MonsterUnitRow[]? input)

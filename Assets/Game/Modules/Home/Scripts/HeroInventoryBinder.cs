@@ -431,7 +431,8 @@ namespace AstralOath.Client.Home
             int count = Mathf.Clamp(visible.Length - first, 0, viewRows * columns);
             // A wearer can open directly at the end. Growing the pool on every row back
             // would change the modulus and move the overlapping heroes to other cards.
-            int poolSize = roster ? Mathf.Min(visible.Length, viewRows * columns) : count;
+            // Reserve one inactive portrait above the two visible predecessors for a reverse drag.
+            int poolSize = roster ? Mathf.Min(visible.Length, viewRows * columns + (compact ? 1 : 0)) : count;
             while (cards.Count < poolSize)
             {
                 var card = new Card(UnityEngine.Object.Instantiate(roster ? view.RosterRow : view.BagRow, Scroll.content, false), roster);
@@ -447,8 +448,11 @@ namespace AstralOath.Client.Home
                 var card = CardAt(index);
                 if (index >= count)
                 {
-                    card.ClearArt();
                     card.Root.gameObject.SetActive(false);
+                    if (compact && first > 0 && index == cards.Count - 1 &&
+                        artwork.TryGetValue(visible[first - 1].templateId, out var previous))
+                        card.BindPortrait(previous.id);
+                    else card.ClearArt();
                     continue;
                 }
                 int itemIndex = first + index;
@@ -457,9 +461,10 @@ namespace AstralOath.Client.Home
                 bool active = compact && itemIndex == selectedIndex;
                 if (compact)
                 {
-                    FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height);
+                    FocusedRosterPresentation.PlaceOwned(focusedRoster, card.Root, itemIndex, height, scrollRows);
                     // The outgoing upper card reaches zero opacity at the next focus boundary.
-                    card.SetVisibility(Mathf.Clamp01((2.5f - (scrollRows - itemIndex)) * 2f));
+                    float above = scrollRows - itemIndex;
+                    card.SetVisibility(Mathf.Clamp01((2.5f - above) * 2f), above);
                 }
                 else if (roster)
                 {
@@ -604,9 +609,19 @@ namespace AstralOath.Client.Home
             internal readonly GameButton Button;
             internal HeroArtImages Images;
             private CanvasGroup upperFade;
+            private readonly Shadow plateShadow;
+            private readonly Color shadowInk;
 
-            internal void SetVisibility(float opacity)
+            internal void SetVisibility(float opacity, float aboveFocus = 0f)
             {
+                // The plate's five-pixel drop shadow still covers the next portrait when the
+                // faces meet. Fade that shadow out before the layer swap and restore on reuse.
+                if (plateShadow)
+                {
+                    var ink = shadowInk;
+                    ink.a *= Mathf.SmoothStep(0f, 1f, Mathf.Abs(2f * aboveFocus - 1f));
+                    if (plateShadow.effectColor != ink) plateShadow.effectColor = ink;
+                }
                 if (!upperFade && opacity >= 1f) return;
                 if (!upperFade) upperFade = Root.gameObject.AddComponent<CanvasGroup>();
                 upperFade.alpha = opacity;
@@ -614,6 +629,8 @@ namespace AstralOath.Client.Home
             }
 
             internal void ClearArt() => Images.Clear(portrait);
+            internal void BindPortrait(string hero) =>
+                Images.RosterPortrait(portrait, hero, HeroRosterCard.FitPortrait);
             internal HeroInventoryItem Item { get; private set; }
 
             internal Card(GameObject instance, bool roster)
@@ -633,6 +650,8 @@ namespace AstralOath.Client.Home
                 if (roster)
                 {
                     rosterCard = new HeroRosterCard(map);
+                    plateShadow = Button.targetGraphic.GetComponent<Shadow>();
+                    if (plateShadow) shadowInk = plateShadow.effectColor;
                     numericLevel.enabled = false;
                 }
                 else
@@ -686,7 +705,7 @@ namespace AstralOath.Client.Home
                     HeroGradeStars.Paint(stars[index], index, item.stars, item.awakenings, star, awakenedStar);
                 bagPortraitStars?.Show(star ? item.stars : 0);
                 Root.gameObject.SetActive(true);
-                if(roster) Images.Sprite(portrait,art?.id,CharacterSpriteUse.Card,HeroRosterCard.FitPortrait);
+                if(roster) BindPortrait(art?.id);
                 else Images.Thumb(portrait,art?.id);
                 if(!roster)foreach(var slot in Root.GetComponentsInChildren<EquipmentSlotLayout>(true))slot.EnsureLayout();
             }

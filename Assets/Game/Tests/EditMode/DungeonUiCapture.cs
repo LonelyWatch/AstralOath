@@ -41,8 +41,11 @@ namespace AstralOath.Client.Tests
                 bool menuOnly = args.Contains("-dungeon-menu-only");
                 bool rewardOnly = args.Contains("-dungeon-reward-only");
                 bool originalOnly = args.Contains("-dungeon-original-only");
-                if (index < 0 || index + 1 >= args.Length) throw new ArgumentException("An explicit capture root is required.");
-                output = Path.GetFullPath(args[index + 1]); Directory.CreateDirectory(output);
+                bool sweepOnly = args.Contains("-dungeon-sweep-only");
+                string destination = sweepOnly ? Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR") :
+                    index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+                if (string.IsNullOrWhiteSpace(destination)) throw new ArgumentException("An explicit capture root is required.");
+                output = Path.GetFullPath(destination); Directory.CreateDirectory(output);
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 canvasRoot = new GameObject("DungeonCapture", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
                 new GameObject("CaptureEvents", typeof(EventSystem));
@@ -62,10 +65,13 @@ namespace AstralOath.Client.Tests
                 squads = new DungeonSquadsDto { selectedSquad = 1, squads = Enumerable.Range(1, 5).Select(n => new DungeonSquadDto
                     { number = n, name = "副本队伍 " + n, heroInstanceIds = n == 1 ? heroes.Select(h => h.instanceId).ToArray() : new string[4] }).ToArray() };
                 var sizes = originalOnly ? new[] { new Vector2Int(2348, 1320) } : new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960), new Vector2Int(2348, 1320) };
+                if (sweepOnly) sizes = sizes.Take(3).ToArray();
                 foreach (var size in sizes)
                 {
                     squads.selectedSquad = 1; squads.squads[0].heroInstanceIds=heroes.Select(h=>h.instanceId).ToArray();
-                    SetTarget(size.x, size.y); var services = Services();
+                    SetTarget(size.x, size.y);
+                    if (sweepOnly) { await CaptureSweep(size.x); continue; }
+                    var services = Services();
                     if (!readyOnly && !rewardOnly)
                     {
                     var menu = Page("DungeonMenu"); await new DungeonMenuBinder(new DungeonMenu(menu), new Locale(), services, (_, __) => Task.CompletedTask, () => Task.CompletedTask).OpenAsync(scope);
@@ -122,12 +128,99 @@ namespace AstralOath.Client.Tests
                     }
                     }
                 }
-                File.WriteAllText(Path.Combine(output, originalOnly ? "OriginalFixture.json" : readyOnly ? "ReadyFixture.json" : menuOnly ? "MenuFixture.json" : rewardOnly ? "RewardFixture.json" : "Fixture.json"), "{\"fixture\":\"synthetic server values; actual TeamFormation prefab, binder and Arena native renderer\",\"sharedFormation\":\"Assets/Game/Common/Res/Prefab/TeamFormation.prefab\",\"liveSpine\":true,\"httpServer\":false,\"audio\":\"not tested\"}\n");
+                File.WriteAllText(Path.Combine(output, sweepOnly ? "SweepFixture.json" : originalOnly ? "OriginalFixture.json" : readyOnly ? "ReadyFixture.json" : menuOnly ? "MenuFixture.json" : rewardOnly ? "RewardFixture.json" : "Fixture.json"), "{\"fixture\":\"synthetic server values; actual TeamFormation prefab, binder and Arena native renderer\",\"sharedFormation\":\"Assets/Game/Common/Res/Prefab/TeamFormation.prefab\",\"liveSpine\":true,\"httpServer\":false,\"audio\":\"not tested\"}\n");
                 Cleanup(); EditorApplication.Exit(0);
             }
             catch (Exception error) { Debug.LogException(error); Cleanup(); EditorApplication.Exit(1); }
         }
-        static DungeonUiServices Services()
+        static async Task CaptureSweep(int width)
+        {
+            Task<bool> firstFrame = null;
+            var services = Services(task => firstFrame = task);
+            var stage = catalog.stages[0];
+            catalog.energy = 96;
+            catalog.rank = catalog.sweepRank = 10;
+            catalog.sweepLimit = 100;
+            foreach (var candidate in catalog.stages) candidate.unlocked = candidate.unlockRank <= catalog.rank;
+            var menu = Page("DungeonMenu");
+            var copy = new Locale();
+            await new DungeonMenuBinder(new DungeonMenu(menu), copy, services, (_, __) => Task.CompletedTask, () => Task.CompletedTask)
+                .OpenAsync(scope, stage);
+            await Save("SweepLocks" + width);
+            var ready = Page("DungeonReady");
+            stage.sweepUnlocked = true;
+            Task notice = null;
+            services.Sweep = (selected, request, ct) =>
+            {
+                ct.ThrowIfCancellationRequested();
+                if (selected.id != stage.id || request.count != 5 || request.revision != catalog.revision)
+                    throw new InvalidOperationException("The real quantity slider did not submit the expected request.");
+                AccountHeader.Amount(ready.Require<BindingMap>("header"), "gold", 57500);
+                return Task.FromResult(new DungeonSweepResult
+                {
+                    energy = 76, rank = 10, naturalEnergyCap = 120,
+                    ShowRewards = owner => notice = CaptureSweepReceipt(copy, owner)
+                });
+            };
+            await new DungeonReadyBinder(new DungeonReady(ready), copy, services, () => Task.CompletedTask).OpenAsync(scope, stage);
+            if (firstFrame == null || !await firstFrame)
+                throw new InvalidOperationException("The common formation failed to render its first frame.");
+            await Save("SweepEntry" + width);
+            stage.sweepUnlocked = false;
+            var panel = ready.Require<BindingMap>("sweepPanel");
+            ready.Require<GameButton>("sweep").onClick.Invoke();
+            await Save("SweepLocked" + width);
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            stage.sweepUnlocked = true;
+            ready.Require<GameButton>("sweep").onClick.Invoke();
+            panel.Require<BindingMap>("quantity").Require<Slider>("slider").value = 5;
+            await Save("SweepPicker" + width);
+            int before = canvasRoot.transform.childCount;
+            panel.Require<GameButton>("confirm").onClick.Invoke();
+            if (notice == null) throw new InvalidOperationException("The sweep confirmation did not request rewards.");
+            await Task.Delay(350);
+            if (notice.IsCompleted) await notice;
+            if (canvasRoot.transform.childCount != before + 1) throw new InvalidOperationException("Expected one live reward panel.");
+            var portal = canvasRoot.transform.GetChild(before).gameObject;
+            try { await Save("SweepRewards" + width); }
+            finally
+            {
+                // PlayMode destroys the portal on the next frame. This editor-only scene has no player loop.
+                Object.DestroyImmediate(portal);
+                scope.Dispose();
+                try { await notice; } catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
+            }
+        }
+
+        // Run the actual navigation presenter, with only HTTP and the asset transport replaced.
+        static Task CaptureSweepReceipt(ILocaleService copy, BindingScope owner)
+        {
+            var type = System.Reflection.Assembly.Load("AstralOath.Client.FoundationDemo")
+                .GetType("AstralOath.Client.FoundationDemo.StartupNavigation", true);
+            var host = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var views = new UIViewRegistry();
+            views.Register<RewardNotice>();
+            type.GetField("views", flags).SetValue(host, views);
+            type.GetField("assets", flags).SetValue(host, new NoticeAssets());
+            type.GetField("parent", flags).SetValue(host, canvasRoot.transform);
+            const string receipt = @"{""count"":5,""energyCost"":20,""accountExperience"":200,
+                ""rewards"":{""materials"":[{""id"":""gold"",""quantity"":7500},{""id"":""ma_est2e"",""quantity"":5}],""equipment"":[]}}";
+            var data = JsonUtility.FromJson(receipt, type.GetNestedType("SweepReceipt", System.Reflection.BindingFlags.NonPublic));
+            return (Task)type.GetMethod("ShowSweepReceipt", flags).Invoke(host, new object[]{owner, data, art, copy});
+        }
+
+        sealed class NoticeAssets : IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address, BindingScope owner) where T : Object
+            {
+                owner.Token.ThrowIfCancellationRequested();
+                if (address != RewardNotice.Address) throw new InvalidDataException(address);
+                return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Common/Res/Prefab/RewardNotice.prefab"));
+            }
+        }
+
+        static DungeonUiServices Services(Action<Task<bool>> firstFrame = null)
         {
             CharacterUiArt characters=null;
             var effects=AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset");
@@ -143,11 +236,12 @@ namespace AstralOath.Client.Tests
                 CreateFormationRendering=(map,owned,owner)=>
                 {
                     characters=global::AstralOath.Editor.TestCharacterArt.Open(owner);
-                    return Task.FromResult(FormationPresenter.BindModels(map,characters,effects,owner,owned));
+                    return Task.FromResult(FormationPresenter.BindModels(map,characters,effects,owner,owned,firstFrame));
                 },
                 BindFormationFilter=(map,windows,owner,changed)=>FormationPresenter.BindFilter(map,effects,new Locale(),windows,owner,changed),
                 BindFormationPortrait=(hero,image,owner)=>FormationPresenter.BindPortrait(hero,image,characters,owner),
                 ShowMvp=(hero,image,owner)=>DisplaySkeleton(hero,image,owner,true),
+                ShowEnergy=(header,amount,cap)=>AccountHeader.Amount(header,"energy",amount,cap),
                 BindHeader=(header,_)=>
                 {
                     AccountHeader.ShowPage(header,AccountHeaderPage.Hero);

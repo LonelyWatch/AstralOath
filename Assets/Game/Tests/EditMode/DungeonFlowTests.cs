@@ -82,6 +82,23 @@ namespace AstralOath.Client.Tests
             Named("Category2").Require<GameButton>("button").onClick.Invoke();
             Assert.That(map.Require<GameObject>("stagePanel").GetComponent<CanvasGroup>().alpha, Is.EqualTo(1));
         }
+        [UnityTest] public IEnumerator LockedDifficultyKeepsLegibleTypeAndSpaceForTheLock() => Run(LockedLabel());
+        async Task LockedLabel()
+        {
+            var map = Page("DungeonMenu"); var services = Services();
+            var closed = Stage; closed.id = "gold_2"; closed.difficulty = 2; closed.unlocked = false; closed.unlockRank = 10;
+            services.ReadPage = _ => Task.FromResult(new DungeonPageDto { revision = 1, rank = 1, energy = 10, stages = new[] { Stage, closed } });
+            await new DungeonMenuBinder(new DungeonMenu(map), new Locale(), services, (_, __) => Task.CompletedTask, () => Task.CompletedTask).OpenAsync(scope, Stage);
+            var row = Named("Difficulty2");
+            var icon = (RectTransform)row.Require<GameObject>("locked").transform;
+            var label = row.Require<GameText>("gate").rectTransform;
+            Assert.That(row.Require<GameButton>("button").interactable, Is.False);
+            Assert.That(icon.gameObject.activeSelf, Is.True);
+            Assert.That(label.localPosition.x + label.rect.xMin, Is.GreaterThan(icon.localPosition.x + icon.rect.xMax + 3));
+            foreach (var key in new[] { "title", "gate", "cost" })
+                Assert.That(row.Require<GameText>(key).color, Is.EqualTo(Named("Difficulty1").Require<GameText>(key).color), key);
+        }
+
         [UnityTest] public IEnumerator ReturningFromReadyRestoresThePreviousTypeAndRefreshesItsGate() => Run(ReturnToStage());
         async Task ReturnToStage()
         {

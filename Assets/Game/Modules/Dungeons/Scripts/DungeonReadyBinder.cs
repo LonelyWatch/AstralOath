@@ -12,6 +12,7 @@ namespace AstralOath.Client.Dungeons
     {
         readonly DungeonReady view;readonly ILocaleService locale;readonly DungeonUiServices services;readonly Func<Task> back;
         TeamFormationBinder formation;bool rosterVisible;WindowCoordinator overlays;
+        DungeonSweep sweep;
         public DungeonReadyBinder(DungeonReady view,ILocaleService locale,DungeonUiServices services,Func<Task> back)
         {this.view=view;this.locale=locale;this.services=services;this.back=back;}
         sealed class Loaded {public DungeonHeroDto[] Heroes;public DungeonSquadsDto Squads;public DungeonPageDto Page;public DungeonEnemyDto[] Enemies;}
@@ -34,6 +35,8 @@ namespace AstralOath.Client.Dungeons
             var status=view.Get<GameText>("status");
             var map=view.Get<BindingMap>("formation");map.gameObject.SetActive(false);
             var toggle=view.Get<GameButton>("rosterToggle");toggle.interactable=false;
+            var sweepButton=view.Get<GameButton>("sweep");sweepButton.gameObject.SetActive(false);
+            view.Get<GameText>("sweepLabel").text=locale.Resolve("dungeon.sweep.action");
             view.Get<GameButton>("back").BindBack(scope,Back);
             var loaded=await DungeonUiBits.Request(scope,status,locale,async ct=>
             {
@@ -60,14 +63,20 @@ namespace AstralOath.Client.Dungeons
             map.Require<GameButton>("confirm").FeedbackSound=GameUiFeedback.Sound.DungeonStart;
             var cost=map.Require<GameText>("flagCost");
             cost.fontSizeMax=cost.fontSize;cost.fontSizeMin=Mathf.Min(16f,cost.fontSizeMax);cost.enableAutoSizing=true;
-            cost.text=stage.energyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)+"/"+loaded.Page.energy.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            void PaintEnergy()
+            {
+                cost.text=DungeonUiBits.Number(stage.energyCost)+"/"+DungeonUiBits.Number(loaded.Page.energy);
+                services.ShowEnergy?.Invoke(view.Get<BindingMap>("header"),loaded.Page.energy,loaded.Page.naturalEnergyCap);
+                if(loaded.Page.energy<stage.energyCost)map.Require<GameButton>("confirm").interactable=false;
+            }
+            PaintEnergy();
             var controller=formation=new TeamFormationBinder(new TeamFormation(map),new TeamFormationOptions
             {
                 Copy=new FormationCopy{defaultSquad=locale.Resolve("tower.default_squad"),duplicateHero=locale.Resolve("dungeon.duplicate"),
                     saveRetry=locale.Resolve("tower.save_retry"),squadFull=locale.Resolve("tower.squad_full"),renameRules=locale.Resolve("tower.rename_rules"),
                     invalidSquadName=locale.Resolve("tower.invalid_squad_name"),search=locale.Resolve("dungeon.search")},
                 Rendering=rendering,CanRename=true,ShowHealthBars=true,FadePanel=WindowFade.ForPanels(scope.Token),
-                CanStart=()=>DungeonSelection.CanEnter(stage,loaded.Page.rank)&&loaded.Page.energy>=stage.energyCost,
+                CanStart=()=>sweep?.Busy!=true&&DungeonSelection.CanEnter(stage,loaded.Page.rank)&&loaded.Page.energy>=stage.energyCost,
                 SaveSquad=async(row,ct)=>{await services.SaveSquad(new DungeonSquadDto{number=row.number,name=row.name,heroInstanceIds=(string[])row.heroInstanceIds.Clone()},ct);},
                 AddSquad=services.AddSquad==null?null:async ct=>FormationRows(await services.AddSquad(ct)),
                 SelectSquad=async(number,ct)=>{await services.SelectSquad(number,ct);},
@@ -78,6 +87,9 @@ namespace AstralOath.Client.Dungeons
                 IsRosterVisible=()=>rosterVisible,RevealRoster=()=>{rosterVisible=true;Panels();}
             });
             await controller.OpenAsync(scope,records,FormationRows(loaded.Squads));
+            sweep=new DungeonSweep(services,locale,loaded.Page,stage,scope,PaintEnergy,()=>overlays.CloseOverlay("sweep"));
+            sweepButton.gameObject.SetActive(true);
+            sweepButton.Bind(scope,_=>{if(!sweep.Busy)OpenPanel("sweep",sweep.Open);return Task.CompletedTask;});
             PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);PaintRewards(stage,scope);
             var guide=view.Get<GameButton>("bossGuide");guide.interactable=loaded.Enemies?.Length>0;guide.Bind(scope,_=>{ShowBossGuide(stage,loaded.Enemies);return Task.CompletedTask;});
             // GameButton restores the availability observed at Bind after each click.
@@ -116,7 +128,7 @@ namespace AstralOath.Client.Dungeons
                 var button=row.Require<GameButton>("button");button.interactable=services.InspectEnemy!=null;button.Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
             }
         }
-        async Task Back(){if(overlays.TryCloseOverlay())return;await back();}
+        async Task Back(){if(sweep?.Busy==true||overlays.TryCloseOverlay())return;await back();}
         void OpenPanel(string key,Action<BindingMap,BindingScope> paint)
         {
             overlays.ShowOverlay(key,scope=>
@@ -124,7 +136,7 @@ namespace AstralOath.Client.Dungeons
                 var root=view.Get<GameObject>(key+"Root");var map=view.Get<BindingMap>(key+"Panel");root.SetActive(true);root.transform.SetAsLastSibling();
                 scope.Add(()=>{if(root)root.SetActive(false);});
                 map.Require<GameText>("closeHint").text=locale.Resolve("dungeon.tapClose");
-                map.Require<GameButton>("close").BindBack(scope,()=>{overlays.CloseOverlay(key);return Task.CompletedTask;});paint(map,scope);
+                map.Require<GameButton>("close").BindBack(scope,()=>{if(sweep?.Busy!=true)overlays.CloseOverlay(key);return Task.CompletedTask;});paint(map,scope);
             });
         }
         Task ShowEffects(string[] slots,DungeonHeroDto[] heroes)
@@ -159,7 +171,11 @@ namespace AstralOath.Client.Dungeons
             OpenPanel("boss",(map,scope)=>
             {
                 map.Require<GameText>("title").text=locale.Resolve("dungeon.bossGuide");map.Require<GameText>("bossName").text=boss.name;
-                DungeonUiBits.Sprite(map.Require<BindingMap>("boss").Require<Image>("face"),boss.face);map.Require<BindingMap>("boss").Require<Image>("bossFrame").gameObject.SetActive(boss.isBoss);DungeonUiBits.Sprite(map.Require<Image>("element"),boss.elementIcon);DungeonUiBits.Sprite(map.Require<Image>("role"),boss.roleIcon);map.Require<GameText>("level").text=boss.level.ToString();
+                DungeonUiBits.Sprite(map.Require<BindingMap>("boss").Require<Image>("face"),boss.face);map.Require<BindingMap>("boss").Require<Image>("bossFrame").gameObject.SetActive(boss.isBoss);DungeonUiBits.Sprite(map.Require<Image>("element"),boss.elementIcon);DungeonUiBits.Sprite(map.Require<Image>("role"),boss.roleIcon);
+                var level=map.Require<GameText>("level");
+                // The 58-wide guide slot fits all three HeroLevelDigits glyphs at native size.
+                level.fontSize=boss.level>=100?30f:40f;
+                level.text=boss.level.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 map.Require<GameText>("otherTitle").text=locale.Resolve("dungeon.otherEnemies");map.Require<GameText>("rewardTitle").text=locale.Resolve("dungeon.specialRewards");
                 map.Require<GameText>("strategyTitle").text=locale.Resolve("dungeon.bossGuide");map.Require<GameText>("strategy").text=boss.strategy??boss.intro??"";
                 int enemyIndex=0;foreach(var enemy in enemies.Where(e=>!ReferenceEquals(e,boss)))

@@ -26,6 +26,38 @@ namespace AstralOath.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
+        // The formation is letterboxed. Back and Help live on the full-screen header,
+        // so the title shares their top-left origin instead of the formation's centre.
+        public static void FitReadyTitle()
+        {
+            const string path=Prefabs+"DungeonReady.prefab";
+            var root=PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                var title=map.Require<GameText>("title").rectTransform;
+                if(title.parent!=root.transform&&title.parent!=map.Require<RectTransform>("layout"))
+                    throw new System.InvalidOperationException("Unexpected dungeon title owner.");
+                if(!PlaceReadyTitle(root,title))return;
+                if(!PrefabUtility.SaveAsPrefabAsset(root,path))
+                    throw new System.InvalidOperationException("Could not update the dungeon ready heading.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        static bool PlaceReadyTitle(GameObject root,RectTransform title)
+        {
+            var size=new Vector2(220,60);
+            var point=new Vector2(210,-49.5f);
+            if(title.parent==root.transform&&title.anchorMin==Vector2.up&&title.anchorMax==Vector2.up&&
+                title.sizeDelta==size&&title.anchoredPosition==point)return false;
+            title.SetParent(root.transform,false);
+            title.anchorMin=title.anchorMax=Vector2.up;
+            title.sizeDelta=size;
+            title.anchoredPosition=point;
+            return true;
+        }
+
         static void ConfigureReadyLight(GameObject root,BindingMap shared)
         {
             const string path=Root+"Res/ReadyBackdrop.mat";
@@ -81,7 +113,9 @@ namespace AstralOath.Editor
             ConfigureReadyLight(root,shared);
             shared.Require<GameButton>("confirm").GetComponent<BindingMap>().Require<Image>("costIcon").sprite=Load<Sprite>(Common+"Textures/ItemIcon/Energy.png");
             keys.Add(("formation",shared));
-            var title=Text(body,"Title",new Vector2(-650,490.5f),new Vector2(420,60),38,TextAlignmentOptions.MidlineLeft);title.color=Color.white;title.fontStyle=FontStyles.Bold;keys.Add(("title",title));
+            var title=Text((RectTransform)root.transform,"Title",Vector2.zero,Vector2.zero,38,TextAlignmentOptions.MidlineLeft);
+            PlaceReadyTitle(root,title.rectTransform);
+            title.color=Color.white;title.fontStyle=FontStyles.Bold;keys.Add(("title",title));
             var toggle=Button(body,"RosterToggle","Black",new Vector2(895,405),new Vector2(65,55));
             keys.Add(("rosterToggle",toggle.Require<GameButton>("button")));keys.Add(("toggleLabel",toggle.Require<GameText>("label")));
             var info=Box(body,"StageInfo",new Vector2(680,10),new Vector2(530,875));keys.Add(("infoPanel",info.gameObject));
@@ -117,7 +151,7 @@ namespace AstralOath.Editor
             }
             Picture(body,"AssistInfo",ReadyIcon("CmIconEtcinfor"),new Vector2(255,-138),new Vector2(36.45f,36.45f)).color=new Color32(255,255,255,76);
             var assist=Text(body,"AssistUnavailable",new Vector2(255,-186),new Vector2(265,70),29);assist.color=new Color32(155,155,160,255);assist.enableWordWrapping=true;keys.Add(("assistUnavailable",assist));
-            BuildReadyGuide(body,keys);BuildReadyEffects(body,keys);Bind(root,keys.ToArray());return root;
+            BuildReadyGuide(body,keys);BuildReadyEffects(body,keys);BuildSweep(body,keys);Bind(root,keys.ToArray());return root;
         }
         static BindingMap ReadyRewardItem(RectTransform parent)
         {

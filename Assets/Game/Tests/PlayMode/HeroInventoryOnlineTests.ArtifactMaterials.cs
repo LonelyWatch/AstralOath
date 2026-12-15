@@ -22,6 +22,136 @@ namespace AstralOath.Client.Tests
     public sealed partial class HeroInventoryOnlineTests
     {
         [UnityTest]
+        public IEnumerator BagArtifactLockSubmitsOnceWithoutDialogAndRecoversOnFailure()
+        {
+            using var scope = new BindingScope(default);
+            var response = new TaskCompletionSource<string>();
+            int requests = 0;
+            Task<string> Hold(CancellationToken token)
+            {
+                ++requests;
+                token.Register(() => response.TrySetCanceled());
+                return response.Task;
+            }
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"), Hold, scope.Token);
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var open = OpenBagWithOneArtifact(scope, api, art, art.Catalog.Templates.First().Id);
+            yield return Wait(() => open.IsCompleted, "Bag did not open.");
+            var map = open.GetAwaiter().GetResult();
+            var button = map.Require<GameButton>("artifactAction_lock");
+            var sell = map.Require<GameButton>("artifactAction_sell");
+            Click(map, "artifactAction_lock");
+            Assert.That(map.Require<GameObject>("artifactConfirmation").activeSelf, Is.False);
+            Assert.That(button.FeedbackSound, Is.EqualTo(GameUiFeedback.Sound.Silent));
+            Assert.That(button.interactable || sell.interactable, Is.False);
+            button.onClick.Invoke();
+            Assert.That(requests, Is.EqualTo(1));
+            response.SetException(new System.IO.IOException("Simulated lost lock reply."));
+            yield return Wait(() => button.interactable, "Lock did not recover after a failed write.");
+            Assert.That(map.Require<GameObject>("artifactConfirmation").activeSelf, Is.False);
+            Assert.That(map.Require<Image>("artifactLockOff").enabled && sell.interactable, Is.True);
+            Assert.That(map.Require<GameText>("artifactStatus").gameObject.activeInHierarchy, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator BagArtifactLockPlaysOneRecordedCueForEachConfirmedState()
+        {
+            using var scope = new BindingScope(default);
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var template = art.Catalog.Templates.First().Id;
+            var account = new HeroInventorySnapshot { capacity = 1000, used = 1, heroes = new[] {
+                new HeroInventoryItem { instanceId = "hero", templateId = "c1001", level = 1, stars = 3 } } };
+            var inventory = new ArtifactInventorySnapshot { capacity = 400, used = 1,
+                materials = new ArtifactInventoryMaterials(), artifacts = new[] {
+                    new ArtifactInventoryItem { instanceId = "target", templateId = template } } };
+            int requests = 0;
+            Task<string> LoseReply(CancellationToken _)
+            {
+                // The local authority fixture commits each operation and the write reply fails.
+                // A single readback can prove the state without sending a second mutation.
+                ++requests;
+                inventory.artifacts[0] = new ArtifactInventoryItem
+                    { instanceId = "target", templateId = template, locked = requests == 1 };
+                return Task.FromException<string>(new System.IO.IOException("Simulated lost reply."));
+            }
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"), LoseReply, scope.Token);
+            var open = OpenArtifactMaterialReview(false, scope, api, art, account, inventory);
+            yield return Wait(() => open.IsCompleted, "Bag did not open.");
+            var page = open.GetAwaiter().GetResult();
+            Click(page, "tabArtifacts");
+            var canvas = page.GetComponentInParent<Canvas>().rootCanvas;
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Common/Res/Sounds/UiItemLock.wav");
+            Assert.That(clip, Is.Not.Null);
+            canvas.gameObject.AddComponent<GameUiFeedback>().ConfigureAdditionalCues(
+                new GameUiFeedback.SoundCue(GameUiFeedback.Sound.ItemLock, clip));
+            var provider = typeof(UiAudioPlayback).GetProperty("AcquireClipLease");
+            var previous = (System.Func<AudioClip, System.Action>)provider.GetValue(null);
+            int cues = 0;
+            UiAudioPlayback.AcquireClipLease = source =>
+            {
+                if (source == clip) ++cues;
+                return previous?.Invoke(source);
+            };
+            try
+            {
+                foreach (bool locked in new[] { true, false })
+                {
+                    Click(page, "artifactAction_lock");
+                    yield return Wait(() => page.Require<GameButton>("artifactAction_lock").interactable,
+                        "Lock command did not settle.");
+                    Assert.That(page.Require<GameObject>("artifactConfirmation").activeSelf, Is.False);
+                    Assert.That(page.Require<Image>("artifactLockOn").enabled, Is.EqualTo(locked));
+                    Assert.That(VisibleRows(page, "artifactItems").Single().Require<Image>("artifactCardLock").enabled,
+                        Is.EqualTo(locked));
+                    Assert.That(page.Require<GameButton>("artifactAction_sell").interactable, Is.EqualTo(!locked));
+                    Assert.That(requests, Is.EqualTo(locked ? 1 : 2));
+                    Assert.That(cues, Is.EqualTo(requests));
+                }
+            }
+            finally { UiAudioPlayback.AcquireClipLease = previous; }
+        }
+
+        [UnityTest]
+        public IEnumerator BagArtifactSaleShowsBothProceedsAndCancelDoesNotSubmit()
+        {
+            using var scope = new BindingScope(default);
+            int requests = 0;
+            Task<string> Reject(CancellationToken _) { ++requests; throw new System.IO.IOException("Unexpected sale."); }
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"), Reject, scope.Token);
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var item = art.Catalog.Templates.First(t => t.SellPowder > 0);
+            var open = OpenBagWithOneArtifact(scope, api, art, item.Id);
+            yield return Wait(() => open.IsCompleted, "Bag did not open.");
+            var map = open.GetAwaiter().GetResult();
+            Click(map, "artifactAction_sell");
+            var sale = map.Require<BindingMap>("artifactSaleConfirm");
+            Assert.That(sale.gameObject.activeInHierarchy, Is.True);
+            Assert.That(map.Require<GameText>("artifactConfirmText").gameObject.activeInHierarchy, Is.False);
+            Assert.That(sale.Require<GameText>("title").text, Is.EqualTo("出售"));
+            Assert.That(sale.Require<GameText>("body").text, Does.Contain(item.Name)
+                .And.Contain("金币 " + item.SellGold).And.Contain("知识粉末 " + item.SellPowder));
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture("artifact-sale", 1478, 720);
+            Click(sale, "cancel");
+            yield return Wait(() => !map.Require<GameObject>("artifactConfirmation").activeSelf, "Sale did not close.");
+            Assert.That(requests, Is.Zero);
+            Assert.That(map.Require<GameText>("artifactTitle").text, Is.EqualTo(item.Name));
+        }
+
+        private async Task<BindingMap> OpenBagWithOneArtifact(BindingScope scope, ArtifactInventoryApi api,
+            ArtifactArtCatalog art, string id)
+        {
+            var account = new HeroInventorySnapshot { capacity = 1000, used = 1, heroes = new[] {
+                new HeroInventoryItem { instanceId = "hero", templateId = "c1001", level = 1, stars = 3 } } };
+            var inventory = new ArtifactInventorySnapshot { capacity = 400, used = 1,
+                materials = new ArtifactInventoryMaterials(), artifacts = new[] {
+                    new ArtifactInventoryItem { instanceId = "target", templateId = id } } };
+            var page = await OpenArtifactMaterialReview(false, scope, api, art, account, inventory);
+            Click(page, "tabArtifacts");
+            return page;
+        }
+
+        [UnityTest]
         public IEnumerator ArtifactMaterialReviewCapturesTheOriginalSixStates()
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");

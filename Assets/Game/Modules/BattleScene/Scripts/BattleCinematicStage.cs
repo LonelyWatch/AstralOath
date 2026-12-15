@@ -258,6 +258,11 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        internal void HideCasterUntilLayoutReset()
+        {
+            if (running && caster) HideLayoutParticipant(caster);
+        }
+
         internal void RevealLayoutTargets()
         {
             // away_x is currently represented by a temporary offscreen visibility mask,

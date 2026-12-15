@@ -23,9 +23,10 @@ internal sealed record DungeonEquipmentReward(string InstanceId,string TemplateI
         item.SetId,item.ItemLevel,item.EnhanceLevel,item.Grade,item.MainStat,item.Substats,item.EnhancementProfileId);
 }
 
-internal sealed class DungeonStore(IConfiguration config,InventoryStore inventory,DungeonBattle battle,ArenaBattleCatalog cache)
+internal sealed partial class DungeonStore(IConfiguration config,InventoryStore inventory,DungeonBattle battle,ArenaBattleCatalog cache)
 {
     private sealed record Current(ulong Revision,DungeonCatalog Catalog,DungeonFormation[] Enemies,BattleMonsterCatalog Monsters);
+    private sealed record DungeonReceipt(DungeonReward[] Materials,DungeonEquipmentReward[] Equipment,int EnergyRefund=0);
     private sealed record Attempt(string Id,ulong Seed,string RulesHash,DungeonFrozen Frozen,ulong Revision,
         int Outcome,bool Abandoned,byte[] RequestHash,string? Loot,string? RankUp);
     private const string Scope="player_id=@player AND realm_id=@realm";
@@ -88,10 +89,13 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
         var current=await Load(db,tx,ct);
         var energy=await RankEnergy.Read(db,tx,owner,ct);
         int rank=await Rank(db,tx,owner,ct);
+        var progress=await Progress(db,tx,owner,ct);
         var result=new{current.Revision,rank,energy=energy.Balance,naturalEnergyCap=energy.NaturalCap,
+            sweepRank=SweepRank,sweepLimit=SweepLimit,
             types=current.Catalog.Types,stages=current.Catalog.Stages.Select(s=>new{s.Id,s.TypeId,s.Difficulty,s.DisplayName,
                 s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.EquipmentDropTableId,
                 unlocked=s.UnlockRank<=rank,battleAvailable=s.EnemyRef!=null && current.Enemies.Any(e=>e.Id==s.EnemyRef),
+                sweepUnlocked=progress.GetValueOrDefault(s.Id).Unlocked,sweepStreak=progress.GetValueOrDefault(s.Id).Streak,
                 equipmentAvailable=CanDropEquipment(current.Catalog,s)})};
         await tx.CommitAsync(ct);return result;
     }
@@ -178,8 +182,13 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
 
     internal static EquipmentGrant[] FreezeEquipment(DungeonCatalog catalog,DungeonStage stage,ulong seed)
     {
-        if(stage.TypeId is not("equipment" or "accessory"))return [];
         if(!CanDropEquipment(catalog,stage))throw new EntryProblem(503,"dungeon_equipment_unavailable");
+        return RollEquipment(catalog,stage,seed);
+    }
+
+    private static EquipmentGrant[] RollEquipment(DungeonCatalog catalog,DungeonStage stage,ulong seed)
+    {
+        if(stage.TypeId is not("equipment" or "accessory"))return [];
         // A separate SplitMix stream never consumes combat RNG. Persist the complete item before charging energy.
         var random=new BattleRandom(seed^0xA37F516BD4092E63UL);
         int Draw(int bound)
@@ -244,8 +253,9 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
         await using var tx=await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
         var attempt=await Owned(db,tx,owner,id,ct);
         int rank=await Rank(db,tx,owner,ct);
+        var receipt=attempt.Loot==null?new DungeonReceipt([],[]):Decode<DungeonReceipt>(attempt.Loot);
         var result=new{id=attempt.Id,finished=attempt.Outcome!=0 || attempt.Abandoned,attempt.Abandoned,
-            outcome=attempt.Outcome,rewards=attempt.Loot==null?new DungeonLoot([],[]):Decode<DungeonLoot>(attempt.Loot),
+            outcome=attempt.Outcome,rewards=new DungeonLoot(receipt.Materials,receipt.Equipment),receipt.EnergyRefund,
             stageId=attempt.Frozen.Stage.Id,allies=attempt.Frozen.Allies,rank,
             accountExperience=attempt.Outcome==(int)BattleOutcome.AllyVictory?attempt.Frozen.Stage.AccountExperience:0,
             rankUp=attempt.RankUp==null?null:Decode<RankEnergy.RankUpReceipt>(attempt.RankUp)};
@@ -265,6 +275,7 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
                 Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@id",id));
             if(await update.ExecuteNonQueryAsync(ct)==1)
             {
+                await RecordProgress(db,tx,owner,attempt.Frozen.Stage.Id,false,ct);
                 await BattleRecordStore.Abandon(db,tx,id,last.Read(0).Snapshot,ct);
                 await OperationAudit.Record(db,tx,"dungeon.abandon","arena_player",owner,"dungeon_battle",id,null,ct);
             }
@@ -279,33 +290,56 @@ internal sealed class DungeonStore(IConfiguration config,InventoryStore inventor
             Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@outcome",(int)outcome),("@id",attempt.Id));
         if(await finish.ExecuteNonQueryAsync(ct)!=1)return;
         await OperationAudit.Record(db,tx,"dungeon.finish","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+        var stage=attempt.Frozen.Stage;
+        await RecordProgress(db,tx,owner,stage.Id,outcome==BattleOutcome.AllyVictory,ct);
+        if(outcome==BattleOutcome.EnemyVictory)
+        {
+            var energy=await RankEnergy.Read(db,tx,owner,ct);
+            int refund=Math.Min(stage.EnergyCost/2,Math.Max(0,energy.AbsoluteCap-energy.Balance));
+            if(refund==0)return;
+            string operation=Guid.NewGuid().ToString("N");
+            await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:refund:"+attempt.Id)),ct);
+            await energy.Change(refund,operation,ct);
+            using var save=Sql(db,tx,owner,"UPDATE dungeon_battle SET reward_receipt=@receipt WHERE "+Scope+" AND id=@id",
+                ("@receipt",Encode(new DungeonReceipt([],[],refund))),("@id",attempt.Id));
+            await save.ExecuteNonQueryAsync(ct);
+            await OperationAudit.Record(db,tx,"dungeon.refund","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+            return;
+        }
         if(outcome!=BattleOutcome.AllyVictory)return;
+        var (loot,rank)=await Grant(db,tx,owner,attempt.Id,attempt.Frozen.Rewards,attempt.Frozen.Equipment,stage.AccountExperience,ct);
+        using var receipt=Sql(db,tx,owner,"UPDATE dungeon_battle SET reward_receipt=@loot,rank_up_receipt=@rank WHERE "+Scope+" AND id=@id",
+            ("@loot",Encode(loot)),("@rank",rank==null?null:Encode(rank)),("@id",attempt.Id));
+        await receipt.ExecuteNonQueryAsync(ct);
+        await OperationAudit.Record(db,tx,"dungeon.reward","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+    }
+
+    private static async Task<(DungeonLoot Loot,RankEnergy.RankUpReceipt? Rank)> Grant(MySqlConnection db,
+        MySqlTransaction tx,string owner,string source,DungeonReward[] rewards,EquipmentGrant[] equipment,
+        long experience,CancellationToken ct)
+    {
         await InventoryStore.EnsureStarters(db,tx,owner,ct);
         var balances=await InventoryStore.ReadMaterialBalances(db,tx,owner,ct);
-        if(attempt.Frozen.Rewards.Any(r=>balances.GetValueOrDefault(r.Id)+(long)r.Quantity>1000000000))
+        if(rewards.Any(r=>balances.GetValueOrDefault(r.Id)+(long)r.Quantity>1000000000))
             throw new EntryProblem(409,"resource_overflow");
         string operation=Guid.NewGuid().ToString("N");
-        await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:reward:"+attempt.Id)),ct);
-        foreach(var reward in attempt.Frozen.Rewards)
+        await InventoryStore.BeginOperation(db,tx,owner,operation,SHA256.HashData(Encoding.UTF8.GetBytes("dungeon:reward:"+source)),ct);
+        foreach(var reward in rewards)
             await InventoryStore.PostMaterial(db,tx,owner,operation,reward.Id,reward.Quantity,ct);
         DungeonEquipmentReward[] grantedEquipment=[];
-        if(attempt.Frozen.Equipment.Length>0)
+        if(equipment.Length>0)
         {
             using(var ensure=Sql(db,tx,owner,"INSERT INTO inventory_equipment_capacity(player_id,realm_id) VALUES(@player,@realm) ON DUPLICATE KEY UPDATE player_id=@player"))
                 await ensure.ExecuteNonQueryAsync(ct);
             using var capacity=Sql(db,tx,owner,"SELECT capacity FROM inventory_equipment_capacity WHERE "+Scope);
             int room=Convert.ToInt32(await capacity.ExecuteScalarAsync(ct));
-            var identities=await InventoryStore.InsertEquipment(db,tx,owner,room,attempt.Frozen.Equipment,"dungeon:"+attempt.Id,ct);
-            grantedEquipment=attempt.Frozen.Equipment.Select((item,index)=>DungeonEquipmentReward.From(identities[index],item)).ToArray();
+            var identities=await InventoryStore.InsertEquipment(db,tx,owner,room,equipment,"dungeon:"+source,ct);
+            grantedEquipment=equipment.Select((item,index)=>DungeonEquipmentReward.From(identities[index],item)).ToArray();
             using var revision=Sql(db,tx,owner,"UPDATE inventory_equipment_capacity SET revision=revision+1 WHERE "+Scope);
             await revision.ExecuteNonQueryAsync(ct);
         }
-        var rank=await RankEnergy.AwardExperience(db,tx,owner,"dungeon:"+attempt.Id,attempt.Frozen.Stage.AccountExperience,ct);
-        using var receipt=Sql(db,tx,owner,"UPDATE dungeon_battle SET reward_receipt=@loot,rank_up_receipt=@rank WHERE "+Scope+" AND id=@id",
-            ("@loot",Encode(new DungeonLoot(attempt.Frozen.Rewards,grantedEquipment))),
-            ("@rank",rank==null?null:Encode(rank)),("@id",attempt.Id));
-        await receipt.ExecuteNonQueryAsync(ct);
-        await OperationAudit.Record(db,tx,"dungeon.reward","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
+        var rank=await RankEnergy.AwardExperience(db,tx,owner,"dungeon:"+source,experience,ct);
+        return (new DungeonLoot(rewards,grantedEquipment),rank);
     }
 
     private async Task<Attempt> Owned(MySqlConnection db,MySqlTransaction tx,string owner,string id,CancellationToken ct)

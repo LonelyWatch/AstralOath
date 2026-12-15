@@ -43,4 +43,4 @@ python -B Tools/Dungeons/Simulate.py --mode stages --format csv
 
 ### 逐关怪物强度
 
-Enemies.json 的 formations 按关卡 ID 关联两波。每波单位通过 templateRef 取模板，按关卡分别调小怪和首领的 stats。基础 ID 末尾附加的 2 至 7 区分同档不同副本，不能用后缀判断难度。等级、身份、技能、掉落与体力各有独立字段。改表后按 [数值基准](../../Docs/Delivery/DungeonTuning.md) 复测，不改变已开始的战斗。
+Enemies.json 的 formations 按关卡 ID 关联两波。每波单位通过 templateRef 取模板，按关卡分别调小怪和首领的 stats。基础 ID 末尾附加的 2 至 7 区分同档不同副本，不能用后缀判断难度。难度 1 至 7 的普通怪等级依次为 20、35、50、65、80、95、110，首领分别高 10 级。新模板等级上限为 120。等级与战斗属性独立，调整 `level` 不会重算 `stats`。改表后按 [数值基准](../../Docs/Delivery/DungeonTuning.md) 复测，不改变已开始的战斗。

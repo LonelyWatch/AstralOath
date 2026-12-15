@@ -71,6 +71,7 @@ namespace AstralOath.Client.FoundationDemo
                 try{await BattleOnlineLaunch.ExitAsync();}
                 catch{dungeonBattleId=id;dungeonFinal=final;throw;}
                 finally{suppressDungeonReturning=false;}
+                await RefreshRankAccountAsync(token);
                 if(restart)await StartDungeon(stage,heroes,token);
                 else await ShowDungeonReady(stage,token);
             }
@@ -108,6 +109,7 @@ namespace AstralOath.Client.FoundationDemo
                 var mvp=allies.FirstOrDefault(h=>h.instanceId==mvpId)??allies.FirstOrDefault();
                 var result=new DungeonRewardDto{battleId=id,outcome=receipt.outcome==(int)BattleOutcome.AllyVictory?"ally_win":"enemy_win",
                     rank=receipt.rank,accountExperience=receipt.accountExperience,energyCredit=receipt.rankUp?.energyCredit??0,
+                    energyRefund=receipt.energyRefund,
                     mvp=mvp,heroes=allies.Select(h=>new DungeonRewardHero{hero=h}).ToArray(),
                     items=receipt.rewards.materials.Concat(receipt.rewards.equipment.Select(e=>new DungeonItemDto{id=e.instanceId,instanceId=e.instanceId,quantity=1,itemLevel=e.itemLevel})).ToArray()};
                 var profile=profileSession.Self;
@@ -276,7 +278,7 @@ namespace AstralOath.Client.FoundationDemo
 
         [Serializable,Preserve] private sealed class DungeonReceipt
         {
-            public string id;public bool finished,abandoned;public int outcome,rank;
+            public string id;public bool finished,abandoned;public int outcome,rank,energyRefund;
             public long accountExperience;public RankUpReceipt rankUp;public DungeonLootRow rewards;public DungeonAllyRow[] allies;
         }
         [Serializable,Preserve] private sealed class DungeonAllyRow{public string instanceId;public int slot;}

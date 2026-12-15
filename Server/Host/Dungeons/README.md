@@ -10,7 +10,7 @@
 
 `DungeonBattle.ParseEnemies(string, BattleMonsterCatalog)` 接受显式波次源 `{schema:2,definitions:[...],templates:[...],formations:[{id,waves:[{id,isBoss,units:[{slot,definitionRef,templateRef}]}]}]}`。每场 1–10 波，波次 ID 唯一，波内 1–4 个敌人。definition 显式给出 `id/definitionId/nameKey/formId/presentationId/element/skillIds`，并与本次同区服配置行解析的目录逐字段核对；无显式参数时的 `AstralOath.MonsterCatalog` 嵌入值仅用于源验证和测试，不作为正常开场的配置回退。不能从图名或英雄 ID 推造怪物。template 显式给出 `id/level/rank/stats`，rank 精确为 Normal/Elite/Boss，stats 是现有 BattleStats 的八个整数字段，无额外夹击率字段。schema 1 单波格式与 `preview.slime` 仅供已有预览和显式隔离回归数据使用，不作为真实怪物缺失时的产品回退。
 
-所有定义和模板（包括未引用项）均校验；ID 必须唯一、引用存在。每组 1..4 敌人，位置严格为 1..N，不自动补空或重排。数值防护范围为等级 1..10000，攻击／防御 0..1000000，生命 1..1000000000，速度 1..10000，暴击率 0..10000，暴伤／效命／效抗 0..1000000；这些是输入防护，不是平衡推荐。解析后单位尾部 `monster` 包含完整解析后的身份、技能、模板、等级、rank 和 stats，写入尝试后不再按最新 ref 补数。`Create` 用 `BattleUnit.CreateMonster` 和 `BattlePreviewFactory.CreateOwnedEncounter`，怪物 AI 的技能也走真实指令路径。
+所有定义和模板（包括未引用项）均校验；ID 必须唯一、引用存在。每组 1..4 敌人，位置严格为 1..N，不自动补空或重排。新怪物模板等级为 1..120，旧战斗恢复时保留开场冻结的等级。其他数值防护范围为攻击／防御 0..1000000，生命 1..1000000000，速度 1..10000，暴击率 0..10000，暴伤／效命／效抗 0..1000000；这些是输入防护，不是平衡推荐。解析后单位尾部 `monster` 包含完整解析后的身份、技能、模板、等级、rank 和 stats，写入尝试后不再按最新 ref 补数。`Create` 用 `BattleUnit.CreateMonster` 和 `BattlePreviewFactory.CreateOwnedEncounter`，怪物 AI 的技能也走真实指令路径。
 
 旧英雄敌阵仅保留为回归兼容：unit 的 `heroId/level/stars/awakenings/artifactId/artifactLevel/equipment/skillRanks` 必须显式且按现有目录校验。没有怪物引用或解析失败时不会退回英雄、`DefaultHeroIds` 或旧预览 Slime；一组敌阵不混合英雄和怪物。
 
@@ -26,18 +26,25 @@
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
-- `GET /api/dungeons`：49 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。
+- `GET /api/dungeons`：49 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRank` 为扫荡所需账号等级（10），`sweepLimit` 为单次上限（100）。每关返回当前连胜 `sweepStreak`（最多 2）及永久资格 `sweepUnlocked`。
 - `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
+- `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。账号等级达标、关卡开放且该关曾连续通关两次才可扫荡。返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。
 - `POST /api/dungeons/stages/{stageId}/start`：`{requestId,heroInstanceIds}`；requestId 为非零 N 格式 UUID，数组 1–4 位，空字符串保留站位。不存在的库存、重复实例／同角色、未开放英雄和未解锁难度均在扣费前拒绝。
 - `GET /api/dungeons/battles/{id}?after=0`：复用 BattlePreviewUpdate 与事件游标。
 - `POST /api/dungeons/battles/{id}/commands`：复用 BattlePreviewCommand，只允许己方合法行动；不接受客户端胜利、领取金额或随机种子。
-- `GET /api/dungeons/battles/{id}/result`：只读已提交胜负、放弃标志、奖励和 Rank 收据；不会触发发奖。
+- `GET /api/dungeons/battles/{id}/result`：只读已提交胜负、放弃标志、奖励、Rank 收据和实际返还体力 `energyRefund`。读取结果不会触发发奖。
 - `POST /api/dungeons/battles/{id}/abandon`：在本人锁和事务下标记放弃，重复无额外审计；不返还已经提交的开场消耗，不发奖励或 XP。
 
 低难度持续可选，无首通／次日门槛。同一玩家／区服 requestId 配置、阵位完全相同返回原场；参数冲突 409。别人或其他区服的战斗返回 404；非法命令不追加指令、记录或奖励。
 
 ## 事务与记录
+
+迁移 `065DungeonSweep.sql` 按玩家、区服、关卡和结算顺序回填历史连胜。失败、平局或主动放弃中断连胜，已取得的资格保留。进行中的战斗、其他关卡和扫荡不改变该关连胜。迁移 `066DungeonLevels.sql` 只调整新敌阵模板等级，生成与应用条件见[副本工具说明](../../../Tools/Dungeons/README.md)。
+
+扫荡与战斗共用玩家锁和奖励写入。扫荡要求当前体力能支付全部次数，固定材料和经验合并入账，装备每次独立抽取并保存实例。扣费、入库、升级、审计和回执一次提交，遇到背包满、余额溢出等错误整批回滚。扫荡不会生成虚构战斗或回放。
+
+真实战斗以 `EnemyVictory` 结算时，按开场冻结的体力费用返还一半，奇数向下取整，不超过体力绝对上限。返还流水、实际金额和终局一起提交。未结算的主动放弃、平局和历史已结算的败局不返还。
 
 锁顺序沿用 inventory owner 的 `arena_player FOR UPDATE`。新开场在同一事务冻结关卡、玩家成长／装备／技能、敌阵和服务器种子，按服务端种子生成并冻结装备，登记独立库存流水并扣配置体力（当前8），写 battle/record/audit 后提交。配置变动不会修改已开场的奖励或阵容。
 
@@ -45,7 +52,7 @@ Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `
 
 只有所有波完成后的引擎终局 `AllyVictory` 才在同一事务锁定一次结算、发固定资源／合法装备、给配置账号经验、按现有半上限返体、保存收据、追加权威审计与回放。失败、取消事务、放弃或重试不会重复发奖。余额溢出或装备满使整个终局指令事务回滚，之后仍可用原命令重试，不重抽奖励。
 
-`dungeon.start/dungeon.finish/dungeon.reward/dungeon.abandon` 记录主体和 battleId，不保存密码、token 或自由文本。现有 `BattleRecordStore.Begin/Append` 保存完整事件磁带，mode 为 dungeon；胜败终局可供历史接口读取，客户端已按Dungeon PvE模式水合及只读回放。放弃保留真实InProgress快照和已有磁带，记录metadata.terminalReason=abandoned并完成记录时间；不伪造引擎胜败、终止事件或outcome。当前沿用固定防守模式的 0 决策等待时长，不能称测到了玩家实际点击时刻。
+`dungeon.sweep` 记录主体和请求编号。`dungeon.start/dungeon.finish/dungeon.reward/dungeon.refund/dungeon.abandon` 记录主体和 battleId，不保存密码、token 或自由文本。现有 `BattleRecordStore.Begin/Append` 保存完整事件磁带，mode 为 dungeon；胜败终局可供历史接口读取，客户端已按Dungeon PvE模式水合及只读回放。放弃保留真实InProgress快照和已有磁带，记录metadata.terminalReason=abandoned并完成记录时间；不伪造引擎胜败、终止事件或outcome。当前沿用固定防守模式的 0 决策等待时长，不能称测到了玩家实际点击时刻。
 
 怪物席位的记录头像 `avatarId` 为 null，不冒用玩家英雄身份；真实怪物定义仍在冻结阵容中。客户端通用怪物头像显示由 UI 接入，不能把空头像误解为缺少敌人配置。
 

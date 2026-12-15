@@ -65,7 +65,9 @@ namespace AstralOath.Editor
             rowKeys.Add(("outcome",Text(row,"Outcome",null,25,.59f,.48f,.22f,.27f,Gold)));
             var result=CommonButton(row,"Styles/Gold/CancelButton","record.result",.825f,.10f,.16f,.36f);
             var replay=CommonButton(row,"Styles/Green/ConfirmButton","record.replay",.825f,.54f,.16f,.36f);
-            RecordAction(rowKeys,"result",result);RecordAction(rowKeys,"replay",replay);Bind(row,rowKeys.ToArray());
+            RecordAction(rowKeys,"result",result);RecordAction(rowKeys,"replay",replay);
+            AddRecordBadges(row,rowKeys);
+            Bind(row,rowKeys.ToArray());
             row.gameObject.SetActive(false);keys.Add(("row",row.gameObject));
             keys.Add(("status",Text(body,"Status",null,27,.12f,.4f,.76f,.09f,Mist,TextAlignmentOptions.Center,true)));
             var previous=CommonButton(body,"Styles/Gold/CancelButton","record.previous",.235f,.89f,.18f,.085f);

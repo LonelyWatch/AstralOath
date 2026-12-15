@@ -48,6 +48,8 @@ internal static class DungeonEndpoints
             Results.Ok(await squads.Select(Owner(http),number,ct)));
         routes.MapGet("/stages/{stageId}",async(string stageId,HttpContext http,DungeonStore store,CancellationToken ct)=>
             Results.Ok(await store.Inspect(Owner(http),stageId,ct)));
+        routes.MapPost("/stages/{stageId}/sweep",async(string stageId,DungeonSweep input,HttpContext http,DungeonStore store,CancellationToken ct)=>
+            Results.Ok(await store.Sweep(Owner(http),stageId,input,ct)));
         routes.MapPost("/stages/{stageId}/start",async(string stageId,DungeonStart input,HttpContext http,DungeonStore store,CancellationToken ct)=>
             Results.Ok(await store.Start(Owner(http),stageId,input,ct)));
         routes.MapGet("/battles/{id}",async(string id,ulong? after,HttpContext http,DungeonStore store,CancellationToken ct)=>

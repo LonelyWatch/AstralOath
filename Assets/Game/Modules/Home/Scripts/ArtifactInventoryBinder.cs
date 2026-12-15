@@ -103,8 +103,15 @@ namespace AstralOath.Client.Home
             BindAction(scope, ui.Get<GameButton>("ConfirmShade"), CancelAsync);
             BindAction(scope, ui.Action("cancel"), CancelAsync);
             BindAction(scope, ui.Action("confirm"), ConfirmAsync);
+            var sale = ui.Sale;
+            sale.Require<GameText>("cancelLabel").Bind(locale, scope, Prefix + "cancel");
+            sale.Require<GameText>("confirmLabel").Bind(locale, scope, Prefix + "confirm");
+            BindAction(scope, sale.Require<GameButton>("cancel"), CancelAsync);
+            BindAction(scope, sale.Require<GameButton>("confirm"), ConfirmAsync);
             BindAction(scope, ui.Action("enhance"), OpenEnhancementAsync);
-            foreach (string action in new[] { "equip", "unequip", "lock", "sell" })
+            ui.Action("lock").FeedbackSound = GameUiFeedback.Sound.Silent;
+            BindAction(scope, ui.Action("lock"), ToggleLockAsync);
+            foreach (string action in new[] { "equip", "unequip", "sell" })
                 BindAction(scope, ui.Action(action), _ => PreviewAction(action));
             foreach (string key in MaterialKeys)
                 BindAction(scope, ui.Action(key), _ => SelectMaterial(key));
@@ -234,6 +241,7 @@ namespace AstralOath.Client.Home
                 if (!busy)
                 {
                     pending = null;
+                    failure = null;
                     Refresh(reset: false);
                 }
                 return true;
@@ -288,6 +296,7 @@ namespace AstralOath.Client.Home
         private async Task LoadAsync(CancellationToken token, ArtifactInventorySnapshot initial)
         {
             if (loading) return;
+            while (busy) await Task.Delay(50, token);
             loading = true;
             loadingHint = false;
             failed = false;
@@ -347,8 +356,10 @@ namespace AstralOath.Client.Home
                 scroll.content.anchoredPosition = Vector2.zero;
             }
             var status = ui.Get<GameText>("Status");
-            status.gameObject.SetActive(loading ? loadingHint : failed || visible.Length == 0 && (picker || (snapshot?.used ?? 0) != 0));
-            status.text = loading&&!loadingHint?"":locale.Resolve(Prefix + (loading ? "loading" : failed ? "load_failed" : "no_matches"));
+            string notice = pending == null ? failure : null;
+            status.gameObject.SetActive(loading ? loadingHint : failed || notice != null ||
+                visible.Length == 0 && (picker || (snapshot?.used ?? 0) != 0));
+            status.text = loading&&!loadingHint?"":locale.Resolve(Prefix + (loading ? "loading" : failed ? "load_failed" : notice ?? "no_matches"));
             ui.Get<GameButton>("Retry").gameObject.SetActive(failed);
             UpdateDetail();
             DrawCards();
@@ -428,6 +439,12 @@ namespace AstralOath.Client.Home
                     }
                     if (pending != null) return;
                     selected = card.Item;
+                    if (failure != null)
+                    {
+                        failure = null;
+                        Refresh(reset: false);
+                        return;
+                    }
                     UpdateDetail();
                     DrawCards();
                 });
@@ -482,9 +499,9 @@ namespace AstralOath.Client.Home
             ui.Action("unequip").gameObject.SetActive(HasWearer(selected));
             ui.ActionLabel("unequip").text = locale.Resolve("home.gear.singleRemove");
             ui.Action("unequip").interactable = HasWearer(selected);
-            ui.Action("lock").interactable = true;
+            ui.Action("lock").interactable = !busy && !loading && !failed;
             ui.ActionLabel("lock").text = locale.Resolve(Prefix + (selected.locked ? "unlock" : "lock"));
-            ui.Action("sell").interactable = !selected.locked && !HasWearer(selected);
+            ui.Action("sell").interactable = !busy && !loading && !failed && !selected.locked && !HasWearer(selected);
             ui.Action("enhance").interactable = selected.level < 30;
             ui.ActionLabel("enhance").text = locale.Resolve(Prefix +
                 (selected.level >= 15 + 3 * selected.limitBreaks && selected.limitBreaks < 5 ? "limit_break" : "enhance"));
@@ -519,8 +536,16 @@ namespace AstralOath.Client.Home
         {
             var item = pending.Item;
             var template = art.Find(item.templateId).template;
-            string title = pending.Action == "lock" && item.locked ? "unlock" : pending.Action;
-            ui.Get<GameText>("ConfirmTitle").text = locale.Resolve(Prefix + title);
+            bool selling = pending.Action == "sell";
+            var sale = ui.Sale;
+            var oldTitle = ui.Get<GameText>("ConfirmTitle");
+            oldTitle.transform.parent.gameObject.SetActive(!selling);
+            sale.gameObject.SetActive(selling);
+            var title = selling ? sale.Require<GameText>("title") : oldTitle;
+            var body = selling ? sale.Require<GameText>("body") : ui.Get<GameText>("ConfirmText");
+            var confirm = selling ? sale.Require<GameButton>("confirm") : ui.Action("confirm");
+            if (selling) sale.Require<GameButton>("cancel").interactable = !busy;
+            title.text = locale.Resolve(Prefix + pending.Action);
             ui.Get<GameObject>("Materials").SetActive(pending.Action == "enhance");
             if (pending.Action == "enhance")
             {
@@ -543,8 +568,8 @@ namespace AstralOath.Client.Home
                 _ => template.Name
             };
             if (!string.IsNullOrEmpty(failure)) summary += "\n" + locale.Resolve(Prefix + failure);
-            ui.Get<GameText>("ConfirmText").text = summary;
-            ui.Action("confirm").interactable = !busy && (pending.Action != "enhance" || pending.Material != null);
+            body.text = summary;
+            confirm.interactable = !busy && (pending.Action != "enhance" || pending.Material != null);
         }
 
         private string EnhancementQuote(string target)
@@ -572,6 +597,7 @@ namespace AstralOath.Client.Home
             if (busy) return;
             bool committed = pending?.Submitted == true;
             pending = null;
+            failure = null;
             if (committed) await LoadAsync(token);
             else Refresh(reset: false);
         }
@@ -591,7 +617,6 @@ namespace AstralOath.Client.Home
                 {
                     "equip" => api.EquipAsync(id, request.Id, request.Hero, token),
                     "unequip" => api.UnequipAsync(id, request.Id, token),
-                    "lock" => api.LockAsync(id, request.Id, !request.Item.locked, token),
                     "sell" => api.SellAsync(id, request.Id, token),
                     _ => api.EnhanceAsync(id, request.Id, new[] { request.Material }, token)
                 });
@@ -600,7 +625,6 @@ namespace AstralOath.Client.Home
                 {
                     "equip" => GameUiFeedback.Sound.EquipArtifact,
                     "unequip" => GameUiFeedback.Sound.EquipRemove,
-                    "lock" => GameUiFeedback.Sound.ItemLock,
                     _ => GameUiFeedback.Sound.Silent
                 });
                 pending = null;

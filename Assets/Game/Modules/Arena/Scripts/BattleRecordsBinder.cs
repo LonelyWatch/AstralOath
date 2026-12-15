@@ -88,6 +88,11 @@ namespace AstralOath.Client.Arena
                     Set(map,"number",Format("record.number",(string)record["number"]));
                     Set(map,"ally",(string)record["ally"]?["name"]);Set(map,"enemy",(string)record["enemy"]?["name"]);
                     Set(map,"outcome",OutcomeLabel(record));
+                    int winner=(string)record["terminalReason"]=="abandoned"?0:(int)record["outcome"];
+                    map.Require<GameObject>("allyWin").SetActive(winner==1);
+                    map.Require<GameObject>("enemyWin").SetActive(winner==2);
+                    Set(map,"allyWinText",L("record.winBadge"));
+                    Set(map,"enemyWinText",L("record.winBadge"));
                     Set(map,"metadata",Format("record.summary",L((string)record["mode"] switch {
                         "tower"=>"record.tower","dungeon"=>"record.dungeon",_=>"record.arena"}),
                         (int)record["turns"],Date(record["completedAt"])));

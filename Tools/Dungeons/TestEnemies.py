@@ -1,5 +1,6 @@
 """Enemy-authoring and deterministic seed boundary regressions; no database access."""
 import copy
+import hashlib
 import json
 import os
 import re
@@ -88,7 +89,7 @@ class EnemyTests(unittest.TestCase):
                 self.assertTrue(validate_enemies(data))
 
     def test_operator_may_tune_values_within_shared_bounds(self):
-        self.enemies["templates"][0].update(level=10000, rank="Elite")
+        self.enemies["templates"][0].update(level=120, rank="Elite")
         self.enemies["templates"][0]["stats"].update(attack=0, maxHealth=1000000000, defense=1000000,
             speed=10000, critChanceBp=10000, critDamageBp=0, effectivenessBp=1000000, effectResistanceBp=1000000)
         self.assertEqual([], validate_enemies(self.enemies))
@@ -102,7 +103,19 @@ class EnemyTests(unittest.TestCase):
                 data = copy.deepcopy(self.enemies)
                 data["templates"][0]["stats"][field] = value
                 self.assertTrue(validate_enemies(data))
-        self.invalid(lambda e: e["templates"][0].update(level=10001))
+        self.invalid(lambda e: e["templates"][0].update(level=121))
+
+    def test_all_templates_use_difficulty_levels_and_boss_bonus_without_changing_budgets(self):
+        original, = migration_documents("058DungeonBalance.sql")
+        levels = [20, 35, 50, 65, 80, 95, 110]
+        templates = {t["id"]: t for t in original["templates"]}
+        formations = {f["id"]: f for f in original["formations"]}
+        for stage in read_json(CATALOG)["stages"]:
+            for wave in formations[stage["enemyRef"]]["waves"]:
+                for unit in wave["units"]:
+                    template = templates[unit["templateRef"]]
+                    template["level"] = levels[stage["difficulty"] - 1] + (10 if wave["isBoss"] else 0)
+        self.assertEqual(original, self.enemies)
 
     def test_unknown_rank_rejected(self):
         self.invalid(lambda e: e["templates"][0].update(rank="boss"))
@@ -269,9 +282,18 @@ class SeedTests(unittest.TestCase):
             self.assertTrue(output.read_text(encoding="ascii").endswith(
                 BuildSeed.render_balance_upgrade(self.catalog, self.enemies)))
 
-    def test_balance_migration_reproduces_live_source_and_separates_all_stage_budgets(self):
+    def test_balance_migration_reproduces_historical_sql_and_separates_all_stage_budgets(self):
         installed, = migration_documents("058DungeonBalance.sql")
-        self.assertEqual(self.enemies, installed)
+        # The prior seed was exported on Windows before the current LF checkout.
+        old_levels = {t["id"]: t["level"] for t in installed["templates"]}
+        restored = copy.deepcopy(self.enemies)
+        for template in restored["templates"]:
+            template["level"] = old_levels[template["id"]]
+        self.assertEqual(installed, restored)
+        history = (MIGRATIONS / "058DungeonBalance.sql").read_text(encoding="ascii")
+        legacy_bytes = (json.dumps(restored, ensure_ascii=False, indent=2) + "\n").replace("\n","\r\n").encode("utf-8")
+        self.assertIn("-- Enemies SHA256 " + hashlib.sha256(legacy_bytes).hexdigest(), history)
+        self.assertEqual(history.split("\n", 3)[3], BuildSeed.render_balance_upgrade(self.catalog, restored))
         used = []
         for formation in installed["formations"]:
             for wave in formation["waves"]:
@@ -280,12 +302,35 @@ class SeedTests(unittest.TestCase):
                 used.extend(refs)
         self.assertEqual(98, len(set(used)))
         self.assertCountEqual(used, [row["id"] for row in installed["templates"]])
+
+    def test_level_migration_reproduces_only_level_edits_and_rejects_other_scope(self):
+        sql = BuildSeed.render_level_upgrade(self.catalog, self.enemies)
+        self.assertEqual(98, sql.count("].level',"))
+        self.assertIn("WHERE realm_id='undying-memory'", sql)
+        for mutate in [
+            lambda e: e["templates"][0]["stats"].update(speed=2),
+            lambda e: e["templates"].reverse(),
+            lambda e: e["provenance"].update(balance="changed"),
+            lambda e: e["formations"].reverse(),
+        ]:
+            changed = copy.deepcopy(self.enemies)
+            mutate(changed)
+            with self.assertRaises(ValueError):
+                BuildSeed.render_level_upgrade(self.catalog, changed)
+        self.catalog["stages"][0]["energyCost"] += 1
+        with self.assertRaises(ValueError):
+            BuildSeed.render_level_upgrade(self.catalog, self.enemies)
         base = ROOT / ".artifacts/DungeonValidation"
         base.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix="Balance", dir=base) as temporary:
-            output = Path(temporary) / "Balance.sql"
-            write_seed(output, balance_upgrade=True)
-            self.assertEqual((MIGRATIONS / "058DungeonBalance.sql").read_text(encoding="ascii"),
+        with tempfile.TemporaryDirectory(prefix="Levels", dir=base) as temporary:
+            output = Path(temporary) / "Levels.sql"
+            for mode in [{"balance_upgrade": True}, {"wave_upgrade": True}]:
+                with self.assertRaises(ValueError):
+                    write_seed(output, level_upgrade=True, **mode)
+                self.assertFalse(output.exists())
+            receipt = write_seed(output, level_upgrade=True)
+            self.assertTrue(receipt["levelUpgrade"])
+            self.assertEqual((MIGRATIONS / "066DungeonLevels.sql").read_text(encoding="ascii"),
                              output.read_text(encoding="ascii"))
 
     def test_invalid_sources_never_produce_a_seed(self):

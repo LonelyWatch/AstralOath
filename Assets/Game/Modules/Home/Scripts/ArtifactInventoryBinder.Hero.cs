@@ -85,7 +85,7 @@ namespace AstralOath.Client.Home
             BindAction(scope, HeroControl<GameButton>("enhance"), OpenEnhancementAsync);
             BindAction(scope, HeroControl<GameButton>("retry"), LoadAsync);
             HeroControl<GameButton>("lock").FeedbackSound = GameUiFeedback.Sound.Silent;
-            BindAction(scope, HeroControl<GameButton>("lock"), token => SubmitHeroAction("lock",token));
+            BindAction(scope, HeroControl<GameButton>("lock"), ToggleLockAsync);
             BindAction(scope, HeroControl<GameButton>("equip"), token => SubmitHeroAction("equip",token));
             BindAction(scope, HeroControl<GameButton>("remove"), token => SubmitHeroAction("unequip",token));
             BindAction(scope, HeroControl<GameButton>("unequip"), token => SubmitHeroAction("unequip",token));
@@ -211,6 +211,7 @@ namespace AstralOath.Client.Home
                 Local(item.level >= 15+item.limitBreaks*3 && item.limitBreaks < 5 ? "limit_break" : "enhance");
             if (inspectingWorn)
             {
+                HeroControl<GameButton>("lock").interactable = !busy && !loading && !failed;
                 HeroControl<Image>("lockGlyph").color = item.locked ? Color.white : new Color32(151,165,182,255);
                 HeroControl<GameText>("popupBody").text = storyTab ? ArtifactStory(item) : template.DescriptionAt(item.level);
                 foreach (var tab in new[]{"skillTab","storyTab"})

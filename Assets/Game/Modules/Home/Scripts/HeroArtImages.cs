@@ -21,7 +21,7 @@ namespace AstralOath.Client.Home
             internal string key;
             internal Func<CharacterArtBinding<Sprite>, BindingScope, Task<Sprite>> acquire;
             internal Action<Image> layout;
-            internal bool active, dirty;
+            internal bool active, dirty, pooledCard;
         }
         readonly CharacterUiArt art;
         readonly BindingScope owner;
@@ -46,8 +46,15 @@ namespace AstralOath.Client.Home
             },null);
 
         public void Sprite(Image image, string id, CharacterSpriteUse use, Action<Image> layout = null) =>
+            SetSprite(image, id, use, layout, false);
+
+        internal void RosterPortrait(Image image, string id, Action<Image> layout) =>
+            SetSprite(image, id, CharacterSpriteUse.Card, layout, true);
+
+        private void SetSprite(Image image, string id, CharacterSpriteUse use, Action<Image> layout, bool pooledCard) =>
             Set(image,id == null ? null : use + "/" + id,
-                (binding,scope) => BindSprite(binding,scope,art.AcquireSpriteAsync(id,use,scope)),layout);
+                (binding,scope) => BindSprite(binding,scope,art.AcquireSpriteAsync(id,use,scope)),layout,
+                pooledCard);
 
         public void Skill(Image image,string hero,string skill) => Set(image,skill == null ? null : hero + "/" + skill,
             (binding,scope) => BindSprite(binding,scope,art.AcquireSkillIconAsync(hero,skill,scope)),null);
@@ -66,7 +73,8 @@ namespace AstralOath.Client.Home
             slot.binding.Dispose();
         }
 
-        void Set(Image image,string key,Func<CharacterArtBinding<Sprite>,BindingScope,Task<Sprite>> acquire,Action<Image> layout)
+        void Set(Image image,string key,Func<CharacterArtBinding<Sprite>,BindingScope,Task<Sprite>> acquire,
+            Action<Image> layout, bool pooledCard = false)
         {
             if (key == null) { Clear(image); image.sprite=null; image.enabled=false; return; }
             if (!slots.TryGetValue(image,out var slot))
@@ -99,6 +107,7 @@ namespace AstralOath.Client.Home
             slot.layout=layout;
             slot.key=key;
             slot.acquire=acquire;
+            slot.pooledCard=pooledCard;
             // GridLayoutGroup positions all freshly instantiated tiles during the canvas pass.
             if (!slot.viewport) Paint(slot);
         }
@@ -116,6 +125,9 @@ namespace AstralOath.Client.Home
 
         bool Visible(Slot slot)
         {
+            // The roster binder already limits card slots to the viewport plus a few rows.
+            // Keep their leases until recycling, including the inactive row just above the mask.
+            if (slot.pooledCard && slot.viewport) return slot.viewport.gameObject.activeInHierarchy;
             if (!slot.image.gameObject.activeInHierarchy) return false;
             if (!slot.viewport) return true;
             slot.image.rectTransform.GetWorldCorners(corners);

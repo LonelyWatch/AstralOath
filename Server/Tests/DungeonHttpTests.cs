@@ -7,10 +7,32 @@ using MySqlConnector;
 using Xunit;
 
 [Collection("Dungeon configuration")]
-public sealed class DungeonHttpTests
+public sealed partial class DungeonHttpTests
 {
     private const string Api="/api/dungeons";
     private const string Realm="undying-memory";
+
+    [MySqlFact]
+    public async Task DungeonLevelMigrationPreservesLocalTuningAndOnlyIncrementsRevisionOnce()
+    {
+        await using var f=await Fixture.Create();
+        var expected=JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        var templates=expected["templates"]!.AsArray();
+        templates[0]!["stats"]!["defense"]=197;
+        var original=expected.DeepClone();
+        foreach(var template in original["templates"]!.AsArray())template!["level"]=1;
+        await f.Execute("UPDATE dungeon_config SET enemies=@enemies WHERE realm_id=@realm",("@enemies",original.ToJsonString()));
+        var assembly=typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly;
+        using var script=new StreamReader(assembly.GetManifestResourceStream(
+            "AstralOath.Server.Foundation.Migrations.066DungeonLevels.sql")!);
+        string sql=await script.ReadToEndAsync();
+        const string revision="SELECT revision FROM dungeon_config WHERE realm_id=@realm";
+        long before=await f.Count(revision);
+        await f.Execute(sql);await f.Execute(sql);
+        Assert.Equal(before+1,await f.Count(revision));
+        var after=JsonNode.Parse(await f.Text("SELECT CAST(enemies AS CHAR) FROM dungeon_config WHERE realm_id=@realm"));
+        Assert.True(JsonNode.DeepEquals(expected,after));
+    }
 
     [MySqlFact]
     public async Task EquipmentRewardReceiptKeepsTheExactGrantedInventoryInstanceAcrossRereads()
@@ -417,7 +439,7 @@ public sealed class DungeonHttpTests
         internal Task<long> Balance(string owner,string material)=>Count("SELECT COALESCE((SELECT balance FROM inventory_artifact_material WHERE player_id=@player AND realm_id=@realm AND material_id=@material),0)",("@player",owner),("@material",material));
         private MySqlCommand Query(string sql,(string,object)[] args)
         {var q=new MySqlCommand(sql,Db);q.Parameters.AddWithValue("@realm",Realm);foreach(var (key,value) in args)q.Parameters.AddWithValue(key,value);return q;}
-        private static string Source(string file)
+        internal static string Source(string file)
         {
             var folder=new DirectoryInfo(AppContext.BaseDirectory);
             while(folder!=null && !Directory.Exists(Path.Combine(folder.FullName,"Config","Dungeons")))folder=folder.Parent;

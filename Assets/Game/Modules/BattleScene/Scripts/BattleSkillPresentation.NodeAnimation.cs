@@ -82,6 +82,15 @@ namespace AstralOath.Client.BattleScene
             return Moves(child) && !Moves(tracks["root"] as JObject) ? "bone" : null;
         }
 
+        private Vector3 VioletClosingOrigin(BattlePreviewActor[] targets)
+        {
+            // In this isolated shot the beam_line_rotate pivot is (-8.46, 294.54) px
+            // at frame 20. Its origin is the victim under CAM 12, not either end of MOVE 11.
+            foreach (var target in targets)
+                if (target) return target.transform.position;
+            return caster.transform.parent.TransformPoint(home);
+        }
+
         private void PlayNodeAnimation(JObject node, float at, BattlePreviewActor[] recipients)
         {
             // r4262 names node 76 "teamtarget" (Alencia) and "node_target" (Cerise).
@@ -139,7 +148,12 @@ namespace AstralOath.Client.BattleScene
 
             float facing = caster ? caster.FacingDirection : 1f;
             float until = time + sampler.Duration;
-            bool holdPose = (bool?)node["disable_restore"] ?? false;
+            // Violet's post-cutin walk continues the dash in the closing set's source space.
+            // Hold its final frame through the 33 ms gap until the white LAYOUT cover.
+            bool violetWalk = !affectedActors && source == "spani/violetto_m_03-3_nodeani.scsp";
+            Vector3 dash = violetWalk ? caster.transform.localPosition - home : Vector3.zero;
+            Vector3 walkOrigin = violetWalk ? VioletClosingOrigin(recipients) : Vector3.zero;
+            bool holdPose = violetWalk || ((bool?)node["disable_restore"] ?? false);
             Vector2 offset = new Vector2(Number(node, "offset_x"), Number(node, "offset_y")) * SourcePixel;
             bool released = false;
             var bindings = new NodeActorBinding[actors.Length];
@@ -159,7 +173,9 @@ namespace AstralOath.Client.BattleScene
                 nodeActorBindings.TryGetValue(body, out var previous);
                 previous?.ReleaseReaction?.Invoke();
                 var binding = new NodeActorBinding(body, previous);
-                if (screenPivot && !affectedActors && holdPose) binding.ReleaseOnLayoutReset = Release;
+                // A held caster pose belongs to this layout for both world and screen pivots.
+                // Release before the cut back to formation, while the frame is still covered.
+                if (!affectedActors && holdPose) binding.ReleaseOnLayoutReset = Release;
                 bindings[index] = binding;
                 nodeActorBindings[body] = binding;
                 if (affectedActors && node["timeline"] is JArray frames)
@@ -251,6 +267,15 @@ namespace AstralOath.Client.BattleScene
                 {
                     var binding = bindings[index];
                     if (!Owns(binding)) continue;
+                    if (violetWalk)
+                    {
+                        // Move the visual actor root so its model-timeline highlight, reflection
+                        // and ground shadow follow the same walk as the body.
+                        var actor = caster.transform;
+                        actor.position = walkOrigin + (dash + translation) * Mathf.Abs(actor.lossyScale.x);
+                        if (casterShadow) ShadowInSlot = shadowHome + actor.localPosition - home;
+                        continue;
+                    }
                     var parent = binding.Body.parent;
                     Vector3 origin = parent.TransformPoint(binding.Position);
                     Vector3 relative = formation[index];
@@ -287,6 +312,11 @@ namespace AstralOath.Client.BattleScene
                     {
                         nodeActorBindings.Remove(binding.Body);
                         binding.Restore();
+                        if (violetWalk && caster)
+                        {
+                            caster.transform.localPosition = home;
+                            if (casterShadow) ShadowInSlot = shadowHome;
+                        }
                         if (!binding.IndependentReaction) binding.ReleaseReaction?.Invoke();
                     }
                 }

@@ -1,0 +1,225 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using AstralOath.Server.Foundation;
+using AstralOath.Shared.Battle;
+using Xunit;
+
+public sealed partial class DungeonHttpTests
+{
+    private const string SweepGold=Api+"/stages/gold_1/sweep";
+    private const string SweepGear=Api+"/stages/equipment_1/sweep";
+
+    private static async Task SetSweepRank(Fixture f,string owner)
+    {
+        long experience=await f.Count("SELECT experience FROM player_rank_level_config WHERE `rank`=10");
+        await f.Execute("""
+            INSERT INTO player_rank_progress(player_id,realm_id,experience) VALUES(@player,@realm,@xp)
+            ON DUPLICATE KEY UPDATE experience=@xp
+            """,("@player",owner),("@xp",experience));
+    }
+
+    private static async Task SweepAttempt(HttpClient client,string[] heroes,string stage="gold_1",bool abandon=false)
+    {
+        var invite=await PostWithBody(client,Api+"/stages/"+stage+"/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invite.GetProperty("roomId").GetString()!;
+        if(abandon)
+        {
+            using var response=await client.PostAsJsonAsync(Api+"/battles/"+id+"/abandon",new{});
+            Assert.Equal(HttpStatusCode.NoContent,response.StatusCode);
+            return;
+        }
+        var command=await Win(client,id,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot"));
+        var retry=await SocialFixture.Post(client,Api+"/battles/"+id+"/commands",command);
+        Assert.Equal((int)BattleCommandStatus.Duplicate,retry.GetProperty("status").GetInt32());
+    }
+
+    private static async Task RejectSweep(HttpClient client,string path,object input,string code,HttpStatusCode status=HttpStatusCode.Conflict)
+    {
+        using var response=await client.PostAsJsonAsync(path,input);
+        Assert.Equal(status,response.StatusCode);
+        Assert.Equal(code,(await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+
+    private static void AssertProgress(JsonElement page,string stage,int streak,bool unlocked)
+    {
+        var item=page.GetProperty("stages").EnumerateArray().Single(s=>s.GetProperty("id").GetString()==stage);
+        Assert.Equal(streak,item.GetProperty("sweepStreak").GetInt32());
+        Assert.Equal(unlocked,item.GetProperty("sweepUnlocked").GetBoolean());
+    }
+
+    [MySqlFact]
+    public async Task SweepRequiresRankAndConsecutiveWinsOfSameStageAndBackfillsHistoricalUnlock()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        var page=await SocialFixture.Get(client,Api);
+        Assert.Equal(10,page.GetProperty("sweepRank").GetInt32());
+        Assert.Equal(100,page.GetProperty("sweepLimit").GetInt32());
+        var input=new{requestId=SocialFixture.Id(),count=1,revision=page.GetProperty("revision").GetUInt64()};
+        await SweepAttempt(client,heroes);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",1,false);
+        long energy=await f.Balance(owner,"energy");
+        await SweepAttempt(client,heroes,abandon:true);
+        Assert.Equal(energy-8,await f.Balance(owner,"energy"));
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false);
+        await SweepAttempt(client,heroes);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",1,false);
+        await SweepAttempt(client,heroes);
+        await RejectSweep(client,SweepGold,input,"dungeon_sweep_rank");
+        await SetSweepRank(f,owner);
+        await RejectSweep(client,SweepGear,input,"dungeon_sweep_locked");
+        await SweepAttempt(client,heroes,abandon:true);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true);
+        await f.Execute("DELETE FROM dungeon_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner));
+        using var script=new StreamReader(typeof(DatabaseMigrator).Assembly.GetManifestResourceStream(
+            "AstralOath.Server.Foundation.Migrations.065DungeonSweep.sql")!);
+        string sql=await script.ReadToEndAsync();
+        await f.Execute(sql);await f.Execute(sql);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true);
+        await PostWithBody(client,SweepGold,input);
+    }
+
+    [MySqlFact]
+    public async Task SweepChargesAndGrantsOnceAcrossConcurrentRetriesAndRejectsStaleOrOversizedRequests()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        await SetSweepRank(f,owner);
+        await SweepAttempt(client,heroes);
+        var page=await SocialFixture.Get(client,Api);
+        ulong revision=page.GetProperty("revision").GetUInt64();
+        var input=new{requestId=SocialFixture.Id(),count=3,revision};
+        await RejectSweep(client,SweepGold,input,"dungeon_sweep_locked");
+        await SweepAttempt(client,heroes);
+        long energy=await f.Balance(owner,"energy"),gold=await f.Balance(owner,"gold");
+        const string xp="SELECT experience FROM player_rank_progress WHERE player_id=@player AND realm_id=@realm";
+        long before=await f.Count(xp,("@player",owner));
+        foreach(int count in new[]{0,101})
+            await RejectSweep(client,SweepGold,input with {count=count},"invalid_dungeon_sweep",HttpStatusCode.BadRequest);
+        await RejectSweep(client,SweepGold,input with {count=100},"energy_insufficient");
+        await RejectSweep(client,SweepGold,input with {revision=revision+1},"dungeon_config_changed");
+        var results=await Task.WhenAll(PostWithBody(client,SweepGold,input),PostWithBody(client,SweepGold,input));
+        Assert.True(JsonElement.DeepEquals(results[0],results[1]));
+        var result=results[0];
+        Assert.Equal(3,result.GetProperty("count").GetInt32());
+        Assert.Equal(24,result.GetProperty("energyCost").GetInt32());
+        Assert.Equal(energy-24,result.GetProperty("energy").GetInt64());
+        Assert.Equal(3,result.GetProperty("accountExperience").GetInt32());
+        Assert.Equal(15000,Assert.Single(result.GetProperty("rewards").GetProperty("materials").EnumerateArray()).GetProperty("quantity").GetInt32());
+        await RejectSweep(client,SweepGold,input with {count=2},"request_conflict");
+        await RejectSweep(client,SweepGear,input,"request_conflict");
+        await f.Execute("UPDATE dungeon_config SET revision=revision+1 WHERE realm_id=@realm");
+        Assert.True(JsonElement.DeepEquals(result,await PostWithBody(client,SweepGold,input)));
+        Assert.Equal(energy-24,await f.Balance(owner,"energy"));
+        Assert.Equal(gold+15000,await f.Balance(owner,"gold"));
+        Assert.Equal(before+3,await f.Count(xp,("@player",owner)));
+        Assert.Equal(2,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player",("@player",owner)));
+    }
+
+    [MySqlFact]
+    public async Task SweepEquipmentRollsOncePerRunAndFullInventoryRollsBackEntireOperation()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        await SetSweepRank(f,owner);
+        await SweepAttempt(client,heroes,"equipment_1");await SweepAttempt(client,heroes,"equipment_1");
+        var page=await SocialFixture.Get(client,Api);
+        var input=new{requestId=SocialFixture.Id(),count=3,revision=page.GetProperty("revision").GetUInt64()};
+        const string capacity="UPDATE inventory_equipment_capacity SET capacity=@size WHERE player_id=@player AND realm_id=@realm";
+        const string items="SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND realm_id=@realm";
+        long before=await f.Count(items,("@player",owner)),energy=await f.Balance(owner,"energy");
+        await f.Execute(capacity,("@size",before+2),("@player",owner));
+        await RejectSweep(client,SweepGear,input,"equipment_inventory_full");
+        Assert.Equal(energy,await f.Balance(owner,"energy"));
+        Assert.Equal(before,await f.Count(items,("@player",owner)));
+        await f.Execute(capacity,("@size",before+3),("@player",owner));
+        var result=await PostWithBody(client,SweepGear,input);
+        var drops=result.GetProperty("rewards").GetProperty("equipment").EnumerateArray().ToArray();
+        Assert.Equal(3,drops.Length);
+        Assert.Equal(3,drops.Select(d=>d.GetProperty("instanceId").GetString()).Distinct().Count());
+        Assert.True(JsonElement.DeepEquals(result,await PostWithBody(client,SweepGear,input)));
+        Assert.Equal(before+3,await f.Count(items,("@player",owner)));
+        Assert.Equal(energy-24,await f.Balance(owner,"energy"));
+    }
+
+    [MySqlFact]
+    public async Task SweepCompetingRequestsCannotOverspendAndOverflowRollsBackBeforeRankCredit()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        await SetSweepRank(f,owner);
+        await SweepAttempt(client,heroes);await SweepAttempt(client,heroes);
+        var page=await SocialFixture.Get(client,Api);
+        ulong revision=page.GetProperty("revision").GetUInt64();
+        const string setBalance="UPDATE inventory_artifact_material SET balance=@balance WHERE player_id=@player AND realm_id=@realm AND material_id=@item";
+        await f.Execute(setBalance,("@balance",8),("@item","energy"),("@player",owner));
+        long gold=await f.Balance(owner,"gold");
+        var input=new{requestId=SocialFixture.Id(),count=1,revision};
+        var attempts=await Task.WhenAll(client.PostAsJsonAsync(SweepGold,input),
+            client.PostAsJsonAsync(SweepGold,input with{requestId=SocialFixture.Id()}));
+        using var success=Assert.Single(attempts,r=>r.StatusCode==HttpStatusCode.OK);
+        using var failure=Assert.Single(attempts,r=>r.StatusCode==HttpStatusCode.Conflict);
+        Assert.Equal("energy_insufficient",(await failure.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
+        Assert.Equal(0,await f.Balance(owner,"energy"));
+
+        await f.Execute(setBalance,("@balance",8),("@item","energy"),("@player",owner));
+        await f.Execute(setBalance,("@balance",999999999),("@item","gold"),("@player",owner));
+        await f.Execute("UPDATE player_rank_progress SET experience=(SELECT experience-1 FROM player_rank_level_config WHERE `rank`=11) WHERE player_id=@player AND realm_id=@realm",("@player",owner));
+        var next=input with{requestId=SocialFixture.Id()};
+        await RejectSweep(client,SweepGold,next,"resource_overflow");
+        Assert.Equal(8,await f.Balance(owner,"energy"));
+        Assert.Equal(999999999,await f.Balance(owner,"gold"));
+        await f.Execute(setBalance,("@balance",gold),("@item","gold"),("@player",owner));
+        var result=await PostWithBody(client,SweepGold,next);
+        Assert.Equal(11,result.GetProperty("rank").GetInt32());
+        int credit=result.GetProperty("rankUp").GetProperty("energyCredit").GetInt32();
+        Assert.True(credit>0);
+        Assert.Equal(credit,result.GetProperty("energy").GetInt32());
+        Assert.Equal(credit,await f.Balance(owner,"energy"));
+    }
+
+    [MySqlFact]
+    public async Task SweepProgressResetsOnDefeatAndFrozenOddCostRefundIsCreditedOnlyOnce()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        await SweepAttempt(client,heroes);
+        long energy=await f.Balance(owner,"energy"),gold=await f.Balance(owner,"gold");
+        var catalog=JsonNode.Parse(f.Catalog)!;
+        catalog["stages"]!.AsArray().Single(s=>s!["id"]!.GetValue<string>()=="gold_1")!["energyCost"]=9;
+        await f.Execute("""
+            UPDATE dungeon_config SET revision=revision+1,catalog=@catalog,
+              enemies=JSON_SET(enemies,'$.templates[0].stats.attack',1000000,
+                '$.templates[0].stats.speed',50,'$.templates[0].stats.maxHealth',10000000) WHERE realm_id=@realm
+            """,("@catalog",catalog.ToJsonString()));
+        var input=new{requestId=SocialFixture.Id(),heroInstanceIds=new[]{heroes[0]}};
+        var invite=await PostWithBody(client,Api+"/stages/gold_1/start",input);
+        string id=invite.GetProperty("roomId").GetString()!,path=Api+"/battles/"+id;
+        Assert.Equal(energy-9,await f.Balance(owner,"energy"));
+        await f.UseWaves();
+        var snapshot=invite.GetProperty("opening").GetProperty("snapshot");
+        JsonObject? command=null;
+        for(int n=0;n<10&&snapshot.GetProperty("outcome").GetInt32()==0;n++)
+        {
+            command=Command(id,invite.GetProperty("contentHash").GetString()!,snapshot);
+            var reply=await PostWithBody(client,path+"/commands",command);
+            snapshot=reply.GetProperty("snapshot");
+        }
+        Assert.Equal((int)BattleOutcome.EnemyVictory,snapshot.GetProperty("outcome").GetInt32());
+        Assert.NotNull(command);await PostWithBody(client,path+"/commands",command);
+        for(int n=0;n<2;n++)
+        {
+            var result=await SocialFixture.Get(client,path+"/result");
+            Assert.Equal(4,result.GetProperty("energyRefund").GetInt32());
+            Assert.Empty(result.GetProperty("rewards").GetProperty("materials").EnumerateArray());
+        }
+        Assert.Equal(energy-5,await f.Balance(owner,"energy"));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.refund' AND subject_id=@id",("@id",id)));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@player AND material_id='energy' AND delta=4",("@player",owner)));
+        Assert.Equal(gold,await f.Balance(owner,"gold"));
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false);
+    }
+}

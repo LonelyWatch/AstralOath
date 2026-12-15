@@ -21,6 +21,8 @@ namespace AstralOath.Client.FoundationDemo
     internal sealed partial class StartupNavigation
     {
         private DungeonStageDto dungeonStage;
+        // A new account or realm creates a new StartupNavigation. No credentials or UI objects are retained.
+        private Dictionary<string,DungeonSweepRequest> pendingDungeonSweeps;
         private BattleOnlineLaunch.Preparation dungeonPreparation;
         private string dungeonBattleId;
         private string dungeonCategoryTitle;
@@ -34,6 +36,7 @@ namespace AstralOath.Client.FoundationDemo
         private void InstallDungeons()
         {
             views.Register<DungeonMenu>();views.Register<DungeonReady>();views.Register<DungeonReward>();
+            views.Register<RewardNotice>();
             home.OpenDungeons=OpenDungeons;
             BattleOnlineLaunch.DungeonFinished+=DungeonFinished;
             lifetime.Add(()=>{BattleOnlineLaunch.DungeonFinished-=DungeonFinished;dungeonResultScope?.Dispose();});
@@ -184,8 +187,11 @@ namespace AstralOath.Client.FoundationDemo
                     JsonUtility.ToJson(row),ct,HttpMethod.Put),
                 SelectSquad=(number,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/selected/"+number,null,ct,HttpMethod.Put),
                 Start=(stage,heroes,ct)=>{dungeonCategoryTitle=copy.Resolve("dungeon.type."+stage.typeId);return StartDungeon(stage,heroes,ct);},
+                PendingSweeps=pendingDungeonSweeps??=new Dictionary<string,DungeonSweepRequest>(StringComparer.Ordinal),
+                Sweep=(stage,request,ct)=>SweepDungeon(stage,request,art,copy,ct),
                 ReadEnemies=(stage,scope)=>ReadOriginalDungeonEnemies(stage,scope,copy),
                 InspectEnemy=(enemy,scope)=>InspectDungeonEnemy(enemy,scope,copy),
+                ShowEnergy=(map,amount,cap)=>AccountHeader.Amount(map,"energy",amount,cap),
                 BindHeader=(map,scope)=>
                 {
                     AccountHeader.ShowPage(map,AccountHeaderPage.Hero);
@@ -295,6 +301,83 @@ namespace AstralOath.Client.FoundationDemo
                     copy.Resolve("dungeon.item.description"),420,string.Format(copy.Resolve("dungeon.item.owned"),owned),true);
                 map.Require<Image>("tooltipIcon").sprite=art.Material(item.id);
             });
+        }
+
+        [Serializable,Preserve] private sealed class SweepReceipt
+        {
+            public string requestId,stageId;
+            public ulong revision;
+            public int count,energyCost,energy,naturalEnergyCap,rank;
+            public long accountExperience;
+            public RankUpReceipt rankUp;
+            public DungeonLootRow rewards;
+        }
+
+        private async Task<DungeonSweepResult> SweepDungeon(DungeonStageDto stage,DungeonSweepRequest request,
+            DungeonUiArt art,ILocaleService copy,CancellationToken ct)
+        {
+            var receipt=await ReadFeature<SweepReceipt>("/api/dungeons/stages/"+Uri.EscapeDataString(stage.id)+"/sweep",
+                JsonUtility.ToJson(request),ct);
+            if(receipt.requestId!=request.requestId||receipt.stageId!=stage.id||receipt.revision!=request.revision||
+                receipt.count!=request.count||receipt.energyCost!=request.expectedEnergyCost||
+                receipt.energy<0||receipt.rank<1||receipt.naturalEnergyCap<1||
+                receipt.rewards?.materials==null||receipt.rewards.equipment==null)
+                throw new System.IO.IOException("invalid_sweep_receipt");
+            firstReads.ReconcileInventories();
+            firstReads.ReconcileEquipment();
+            await RefreshRankAccountAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            return new DungeonSweepResult
+            {
+                rank=receipt.rank,energy=receipt.energy,naturalEnergyCap=receipt.naturalEnergyCap,
+                ShowRewards=owner=>ShowSweepReceipt(owner,receipt,art,copy)
+            };
+        }
+
+        private async Task ShowSweepReceipt(BindingScope owner,SweepReceipt receipt,DungeonUiArt art,ILocaleService copy)
+        {
+            var items=new List<RewardNoticeBinder.Item>();
+            foreach(var material in receipt.rewards.materials)
+                items.Add(new RewardNoticeBinder.Item
+                {
+                    Icon=art.Material(material.id),Frame=art.FrameForItem(material.id),
+                    Quantity=material.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)
+                });
+            if(receipt.rewards.equipment.Length!=0)
+            {
+                var inventory=await pages.Inventory.Get();
+                owner.Token.ThrowIfCancellationRequested();
+                var browser=inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+                foreach(var piece in receipt.rewards.equipment)
+                    items.Add(new RewardNoticeBinder.Item
+                    {
+                        Icon=browser.Require<Image>("icon_"+piece.slot).sprite,
+                        Frame=browser.Require<Image>("grade_"+piece.grade).sprite,
+                        Quantity=string.Format(copy.Resolve("dungeon.sweep.level"),piece.itemLevel)
+                    });
+            }
+            var completed=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using(var panel=new SocialPanel(parent,225,owner.Token,fadePortal:false))
+            using(owner.Token.Register(()=>completed.TrySetCanceled()))
+            {
+                await panel.OpenAsync(async scope=>
+                {
+                    var view=await panel.CreateViewAsync<RewardNotice>(views,assets,scope);
+                    scope.Token.ThrowIfCancellationRequested();
+                    new RewardNoticeBinder(view).Open(scope,new RewardNoticeBinder.Presentation
+                    {
+                        Title=copy.Resolve("dungeon.sweep.completed"),
+                        Message=string.Format(copy.Resolve("dungeon.sweep.receipt"),receipt.count,
+                            receipt.energyCost,receipt.accountExperience),
+                        CloseLabel=copy.Resolve("dungeon.tapClose"),Items=items.ToArray()
+                    },()=>completed.TrySetResult(true));
+                });
+                await completed.Task;
+            }
+            owner.Token.ThrowIfCancellationRequested();
+            if(receipt.rankUp?.IsValid==true)
+                await ShowRankNoticeAsync(receipt.rankUp.currentRank,receipt.rankUp.energyCredit,
+                    receipt.rankUp.previousCap,receipt.rankUp.currentCap);
         }
 
         [Serializable,Preserve] private sealed class DungeonInspection { public DungeonEnemyRow[] enemies; }

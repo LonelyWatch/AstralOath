@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -17,10 +18,14 @@ namespace AstralOath.Client.Dungeons
         public Func<CancellationToken,Task<DungeonSquadsDto>> AddSquad;
         public Func<int, CancellationToken, Task<DungeonSquadsDto>> SelectSquad;
         public Func<DungeonStageDto, string[], CancellationToken, Task> Start;
+        public Func<DungeonStageDto, DungeonSweepRequest, CancellationToken, Task<DungeonSweepResult>> Sweep;
+        // Shared only by pages in a single account/realm navigation lifetime.
+        public Dictionary<string, DungeonSweepRequest> PendingSweeps = new Dictionary<string, DungeonSweepRequest>(StringComparer.Ordinal);
         public Func<DungeonStageDto, BindingScope, Task<DungeonEnemyDto[]>> ReadEnemies;
         public Func<DungeonHeroDto, RawImage, BindingScope, Task> ShowModel, ShowMvp;
         public Func<DungeonHeroDto,Image,BindingScope,Task> BindAvatar;
         public Action<BindingMap, BindingScope> BindHeader;
+        public Action<BindingMap, long, int> ShowEnergy;
         public Func<RectTransform, BindingScope, Action<string>, Action<Func<DungeonHeroDto, bool>>, Task> MountRosterTools;
         public Func<string, Sprite> RewardIcon, RewardFrame;
         public Func<DungeonItemDto, RectTransform, BindingScope, Task> InspectItem;

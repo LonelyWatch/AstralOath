@@ -10,6 +10,75 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        public static void UpgradeRecordBadges()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+            var root = PrefabUtility.LoadPrefabContents(BattleRecordsPath);
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                var row = map.Require<GameObject>("row").GetComponent<BindingMap>();
+                var entries = new SerializedObject(row).FindProperty("entries");
+                var keys = new List<(string, Object)>();
+                for (int i = 0; i < entries.arraySize; i++)
+                {
+                    var item = entries.GetArrayElementAtIndex(i);
+                    var key = item.FindPropertyRelative("key").stringValue;
+                    if (key == "versus") return;
+                    keys.Add((key, item.FindPropertyRelative("component").objectReferenceValue));
+                }
+                var rect = (RectTransform)row.transform;
+                AddRecordBadges(rect, keys);
+                Bind(rect, keys.ToArray());
+                RecordsAnchorAuthor.Configure(map);
+                if (!PrefabUtility.SaveAsPrefabAsset(root, BattleRecordsPath))
+                    throw new System.IO.IOException(BattleRecordsPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        private static void AddRecordBadges(RectTransform row, List<(string key, Object target)> keys)
+        {
+            const string icons = Arena + "Res/Textures/LobbyIcons/BattlePvpIcon";
+            var replay = (GameText)keys.Find(entry => entry.key == "replayLabel").target;
+            replay.alignment = TextAlignmentOptions.Center;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(replay);
+            var versus = Picture(row, "Versus", Load<Sprite>(icons + "Vs.png"), 0, 0, 1, 1, true);
+            keys.Add(("versus", versus));
+            foreach (var (key, target) in keys)
+            {
+                if (target is not GameText text || key is not ("ally" or "enemy" or "metadata" or "number" or "outcome")) continue;
+                bool player = key is "ally" or "enemy";
+                text.alignment = player ? TextAlignmentOptions.Midline : TextAlignmentOptions.MidlineLeft;
+                text.enableAutoSizing = true;
+                text.fontSizeMax = player ? 29 : 23;
+                text.fontSizeMin = player ? 19 : 16;
+            }
+            Badge("allyWin");
+            Badge("enemyWin");
+
+            void Badge(string key)
+            {
+                var badge = Area(row, key, 0, 0, 1, 1);
+                Paint(badge, CommonArt("_btn_small_black"), new Color32(255, 241, 204, 255), false, true);
+                var icon = Picture(badge, "Trophy", Load<Sprite>(icons + "Win.png"), 0, 0, 1, 1, true).rectTransform;
+                icon.anchorMin = icon.anchorMax = new Vector2(0, .5f);
+                icon.sizeDelta = new Vector2(30, 30);
+                icon.anchoredPosition = new Vector2(20, 0);
+                var label = Text(badge, "Win", null, 27, 0, 0, 1, 1,
+                    new Color32(255, 214, 101, 255), TextAlignmentOptions.Midline);
+                label.rectTransform.offsetMin = new Vector2(36, 0);
+                label.rectTransform.offsetMax = new Vector2(-5, 0);
+                label.fontStyle = FontStyles.Bold | FontStyles.Italic;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 16;
+                label.fontSizeMax = 27;
+                keys.Add((key, badge.gameObject));
+                keys.Add((key + "Text", label));
+                badge.gameObject.SetActive(false);
+            }
+        }
+
         // Update only the detail in the existing asset. Preserve row, pager and nested popup identities.
         public static void UpgradeRecordTeams()
         {

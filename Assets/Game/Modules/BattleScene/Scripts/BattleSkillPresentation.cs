@@ -393,6 +393,11 @@ namespace AstralOath.Client.BattleScene
                         if (assets.TryGetValue(key, out var cutin)) Schedule(at, () => cinematic.PlayCutinWithNode(cutin, node));
                         else Warn("Missing original CUTIN " + key);
                         break;
+                    case "CAM" when currentPresentationId == "c_ras_skill_03" && (int?)node["guid"] == 26:
+                        // The cut leaves the actor behind. MOVE 13 resets his slot during the
+                        // target shot, but the idle body and shadow only return with LAYOUT 22.
+                        Schedule(at, () => { cinematic.Play(node); cinematic.HideCasterUntilLayoutReset(); });
+                        break;
                     case "LAYOUT" when (int?)node["mode"] == 1:
                         Schedule(at, () => { RestoreCasterLayout(); cinematic.Play(node); });
                         break;
@@ -1453,6 +1458,14 @@ namespace AstralOath.Client.BattleScene
                 SpawnAt(() => center, occupied[0], false);
                 return;
             }
+            // Violet's four closing rigs already carry move (1720, 490). Only the actor
+            // walks beyond the victim. The beam and its source scenery stay anchored.
+            if (location == 11 && key == "effect/violetto_m_skill_03-3.cfx" && caster)
+            {
+                Vector3 origin = VioletClosingOrigin(targets);
+                SpawnAt(() => origin, caster, false);
+                return;
+            }
             IEnumerable<BattlePreviewActor> anchors = location switch
             {
                 1 => new[] { caster },
@@ -1565,6 +1578,10 @@ namespace AstralOath.Client.BattleScene
             float anchorScale = anchor ? Mathf.Abs(anchor.transform.lossyScale.x) : 1f;
             float bodyScale = modelTimeline && renderer ? Mathf.Abs(renderer.transform.lossyScale.x) : anchorScale;
             float size = Mathf.Max(0.01f, Number(part, "scale", 1f) * scale * bodyScale);
+            // Destina's rear meadow fills the source stage at the 0.37 pullback.
+            // Its 780x360 background uses the stage pixel scale, independent of the actor's 0.6 fit.
+            if (key == "effect/ruell_m_skill_03_02.cfx" && source == "ruell_m_sk3_2eff_b")
+                size = Mathf.Max(size, scale);
             // The upper and lower moon rigs share the 720-high source composition. The surrounding
             // sky, water and horizontal light still cover the whole camera at wide aspect ratios.
             if (key == "effect/tenebria_skill_03.cfx" &&

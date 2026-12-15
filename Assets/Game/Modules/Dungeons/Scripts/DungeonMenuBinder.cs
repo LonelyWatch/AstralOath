@@ -150,9 +150,18 @@ namespace AstralOath.Client.Dungeons
                     !stage.equipmentAvailable && (stage.typeId == "equipment" || stage.typeId == "accessory") ? "dungeon.equipmentPending" :
                     page.rank < stage.unlockRank || !stage.unlocked ? "dungeon.rankGate" : "dungeon.unavailable");
                 if (page.rank < stage.unlockRank || !stage.unlocked) row.Require<GameText>("gate").text = string.Format(locale.Resolve("dungeon.rankGate"), stage.unlockRank);
-                row.Require<GameObject>("locked").SetActive(!canEnter);
+                var locked = (RectTransform)row.Require<GameObject>("locked").transform;
+                locked.gameObject.SetActive(!canEnter);
+                if (!canEnter)
+                {
+                    // The template is cloned once per stage. Reserve the actual lock width only for locked rows.
+                    var label = row.Require<GameText>("gate").rectTransform;
+                    float inset = locked.localPosition.x + locked.rect.xMax + 8 - (label.localPosition.x + label.rect.xMin);
+                    label.offsetMin += Vector2.right * Mathf.Max(0, inset);
+                }
                 row.Require<GameObject>("selected").SetActive(stage.difficulty == selectedDifficulty);
                 var button = row.Require<GameButton>("button");
+                button.KeepBrightnessWhenDisabled = true;
                 button.interactable = canEnter; button.BlockedFeedback = true;
                 button.Bind(rows, async token =>
                 {

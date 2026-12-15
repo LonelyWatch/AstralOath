@@ -1,5 +1,6 @@
 {
   "rows": [
+    {"key":"record.winBadge","text":"WIN"},
     {"key":"record.title","text":"战斗记录"},
     {"key":"record.mine","text":"我的战斗"},
     {"key":"record.all","text":"全服战斗"},

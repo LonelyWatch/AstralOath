@@ -84,7 +84,7 @@ def validate_enemies(enemies, *, root=Path(__file__).resolve().parents[2], monst
             if definition[key] != expected:
                 errors.append(f"definitions.{ident}.{key}: unsupported model/skill identity")
     for ident, template in templates.items():
-        integer(template["level"], 1, 10000, f"templates.{ident}.level")
+        integer(template["level"], 1, 120, f"templates.{ident}.level")
         if template["rank"] not in ("Normal", "Elite", "Boss"):
             errors.append(f"templates.{ident}.rank: unsupported unit rank")
         if fields(template["stats"], set(STAT_BOUNDS), f"templates.{ident}.stats"):

@@ -49,8 +49,13 @@ namespace AstralOath.Client.BattleScene
             if (!value || displayedLevel == level) return;
             displayedLevel = level;
             value.text = Mathf.Max(0, level).ToString(CultureInfo.InvariantCulture);
+            // Fit three-digit monsters into the same space as the original pair.
+            int digits = value.text.Length;
+            float width = SourceGlyphWidth * SourceScale;
+            float scale = digits <= 2 ? 1f : (width + SourceDigitSpacing) / (width + SourceDigitSpacing * (digits - 1));
+            value.rectTransform.localScale = Vector3.one * scale;
             // The original two glyph centres are -3 and +5 relative to the level marker.
-            value.rectTransform.anchoredPosition = new Vector2(value.text.Length == 2 ? unit : 0f, 0f);
+            value.rectTransform.anchoredPosition = new Vector2(digits == 2 ? unit : 0f, 0f);
         }
 
         public void Dispose()

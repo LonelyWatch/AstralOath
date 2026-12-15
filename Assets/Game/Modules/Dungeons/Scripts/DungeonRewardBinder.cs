@@ -25,7 +25,9 @@ namespace AstralOath.Client.Dungeons
             var title=view.Get<GameText>("title");title.text=L(result.outcome=="ally_win"?"victory":"result");title.gameObject.SetActive(result.outcome!="ally_win");
             view.Get<GameText>("mvpName").text=result.mvp?.name??"";view.Get<GameText>("mvpLabel").text=L("mvp");
             view.Get<GameText>("mvpLabel").transform.parent.gameObject.SetActive(result.mvp!=null);
-            view.Get<GameText>("rewardTitle").text=L("received");view.Get<GameText>("rank").text=result.rank.ToString(CultureInfo.InvariantCulture);
+            view.Get<GameText>("rewardTitle").text=result.energyRefund>0&&result.outcome=="enemy_win"
+                ? string.Format(CultureInfo.InvariantCulture,L("refund"),result.energyRefund) : L("received");
+            view.Get<GameText>("rank").text=result.rank.ToString(CultureInfo.InvariantCulture);
             view.Get<GameText>("accountExp").text=string.Format(CultureInfo.InvariantCulture,L("accountExp"),result.accountExperience);
             var account=view.Get<BindingMap>("account");DungeonUiBits.Sprite(account.Require<Image>("face"),result.accountFace);
             bool progress=result.rankExpCurrent.HasValue&&result.rankExpRequired.HasValue&&result.rankExpCurrent.Value>=0&&result.rankExpRequired.Value>0&&result.rankExpCurrent.Value<=result.rankExpRequired.Value;

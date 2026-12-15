@@ -45,16 +45,68 @@ def render_wave_upgrade(catalog,enemies,monsters=None):
         "ALTER TABLE dungeon_config MODIFY COLUMN monsters JSON NOT NULL;\n")
 
 
-def validate_balance_scope(catalog, enemies, monsters):
-    """056 is the immutable schema-two baseline for this numeric migration only."""
-    baseline = ROOT / "Server/Host/Foundation/Migrations/056DungeonWaves.sql"
+def migration_documents(name):
+    baseline = ROOT / "Server/Host/Foundation/Migrations" / name
     values = re.findall(r"CONVERT\(0x([0-9A-F]+) USING utf8mb4\)", baseline.read_text(encoding="ascii"))
-    economy, previous, registry = (json.loads(bytes.fromhex(value).decode("utf-8")) for value in values)
+    return [json.loads(bytes.fromhex(value).decode("utf-8")) for value in values]
+
+
+def stage_levels(catalog, enemies):
+    formations = {row["id"]: row for row in enemies["formations"]}
+    levels = {}
+    for stage in catalog["stages"]:
+        normal = [20, 35, 50, 65, 80, 95, 110][stage["difficulty"] - 1]
+        for wave in formations[stage["enemyRef"]]["waves"]:
+            for unit in wave["units"]:
+                levels[unit["templateRef"]] = normal + (10 if wave["isBoss"] else 0)
+    return levels
+
+
+def render_level_upgrade(catalog, enemies, monsters=None):
+    monsters = source_monsters(enemies) if monsters is None else monsters
+    encoded_documents(catalog, enemies, monsters)
+    economy, _, registry = migration_documents("056DungeonWaves.sql")
+    previous, = migration_documents("058DungeonBalance.sql")
+    if catalog != economy or monsters != registry:
+        raise ValueError("A level upgrade cannot change the economy or monster catalog.")
+    levels = stage_levels(catalog, previous)
+    for template in previous["templates"]:
+        template["level"] = levels[template["id"]]
+    if enemies != previous:
+        raise ValueError("Only the reviewed per-stage template levels may change since 058.")
+
+    # Match the ordered template IDs before using array offsets. JSON_SET preserves
+    # the live realm's operator-tuned stats, wave data and all non-level fields.
+    rows = enemies["templates"]
+    edits = ",\n    ".join(f"'$.templates[{i}].level',{t['level']}" for i, t in enumerate(rows))
+    ids = ",".join("'" + t["id"] + "'" for t in rows)
+    target = ",".join(str(t["level"]) for t in rows)
+    return ("UPDATE dungeon_config SET enemies=JSON_SET(enemies,\n    " + edits + "),revision=revision+1\n"
+            "WHERE realm_id='undying-memory'\n"
+            "  AND JSON_LENGTH(enemies,'$.templates')=" + str(len(rows)) + "\n"
+            "  AND JSON_EXTRACT(enemies,'$.templates[*].id')=JSON_ARRAY(" + ids + ")\n"
+            "  AND NOT (JSON_EXTRACT(enemies,'$.templates[*].level') <=> JSON_ARRAY(" + target + "));\n")
+
+
+def validate_balance_scope(catalog, enemies, monsters):
+    """Support historical 056 tier splits and subsequent stats-only updates after 066."""
+    economy, previous, registry = migration_documents("056DungeonWaves.sql")
     if catalog != economy or monsters != registry:
         raise ValueError("A balance upgrade cannot change the dungeon economy or monster catalog.")
     balance = enemies["provenance"].get("balance")
     if not isinstance(balance, str) or not balance.strip():
         raise ValueError("The balance upgrade needs a nonempty provenance.balance.")
+    installed, = migration_documents("058DungeonBalance.sql")
+    levels = stage_levels(catalog, installed)
+    if {t["id"]: t["level"] for t in enemies["templates"]} == levels:
+        candidate = copy.deepcopy(enemies)
+        candidate["provenance"]["balance"] = installed["provenance"]["balance"]
+        for document in (candidate, installed):
+            for template in document["templates"]:
+                del template["stats"], template["level"]
+        if candidate != installed:
+            raise ValueError("A balance upgrade cannot change the installed wave or template layout.")
+        return
     original = {row["id"]: row for row in previous["templates"]}
     if not original.keys() <= {row["id"] for row in enemies["templates"]}:
         raise ValueError("The balance upgrade cannot remove an original tier template.")
@@ -114,9 +166,9 @@ def checked_output(path):
     return resolved
 
 
-def write_seed(output, *, wave_upgrade=False, balance_upgrade=False):
-    if wave_upgrade and balance_upgrade:
-        raise ValueError("Choose either a schema upgrade or a balance upgrade.")
+def write_seed(output, *, wave_upgrade=False, balance_upgrade=False, level_upgrade=False):
+    if sum((wave_upgrade, balance_upgrade, level_upgrade)) > 1:
+        raise ValueError("Choose only one upgrade mode.")
     output = checked_output(output)
     documents, pins = [], []
     for source in [CATALOG, CATALOG.with_name("Enemies.json")]:
@@ -129,7 +181,8 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False):
     monster_path=(ROOT/'Config'/documents[1]['monsterCatalog']).resolve()
     if not str(monster_path).isascii() or not monster_path.is_relative_to((ROOT/'Config').resolve()):raise ValueError('Unsafe monster source path')
     monster_raw=monster_path.read_bytes();monsters=json.loads(monster_raw.decode('utf-8-sig'));monster_hash=hashlib.sha256(monster_raw).hexdigest()
-    render = render_balance_upgrade if balance_upgrade else render_wave_upgrade if wave_upgrade else render_seed
+    render = (render_level_upgrade if level_upgrade else render_balance_upgrade if balance_upgrade
+              else render_wave_upgrade if wave_upgrade else render_seed)
     sql = "-- Catalog SHA256 " + pins[0] + "\n-- Enemies SHA256 " + pins[1] + "\n-- Monsters SHA256 "+monster_hash+"\n" + render(*documents,monsters)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name("SeedTmp" + uuid.uuid4().hex[:12] + ".sql")
@@ -145,7 +198,7 @@ def write_seed(output, *, wave_upgrade=False, balance_upgrade=False):
         if created:
             temporary.unlink(missing_ok=True)
     return {"output": str(output), "catalogSha256": pins[0], "enemiesSha256": pins[1],
-            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,
+            "monsterCatalogSha256":monster_hash,"waveUpgrade":wave_upgrade,"balanceUpgrade":balance_upgrade,"levelUpgrade":level_upgrade,
             "bytes": len(sql), "sqlSha256": hashlib.sha256(sql.encode("ascii")).hexdigest()}
 
 
@@ -155,9 +208,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--wave-upgrade',action='store_true',help='Export schema-two atomic configuration upgrade and its new monster column.')
     mode.add_argument('--balance-upgrade',action='store_true',help='Export only the reviewed enemy balance changes since 056 for undying-memory.')
+    mode.add_argument('--level-upgrade',action='store_true',help='Export only the 98 reviewed enemy template level changes since 058.')
     args = parser.parse_args()
     try:
-        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade)
+        result = write_seed(args.output, wave_upgrade=args.wave_upgrade, balance_upgrade=args.balance_upgrade, level_upgrade=args.level_upgrade)
         print(json.dumps({"valid": True, **result}, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:

@@ -79,6 +79,21 @@ namespace AstralOath.Client.Tests
             Assert.That(peer.Requests.First().Target,Is.EqualTo("/api/battle-records?scope=mine&limit=20"));
             Assert.That(map.Require<GameObject>("mineSelected").activeSelf,Is.True);
             yield return null;stage.Capture(output,"RecordsMine");
+            foreach(var row in Rows(map))
+            {
+                var key = row.Require<GameText>("number");
+                var source = records.OfType<JObject>().Single(r=>key.text.EndsWith((string)r["number"],StringComparison.Ordinal));
+                int victor = (string)source["terminalReason"]=="abandoned" ? 0 : (int)source["outcome"];
+                Assert.That(row.Require<GameObject>("allyWin").activeSelf,Is.EqualTo(victor==1));
+                Assert.That(row.Require<GameObject>("enemyWin").activeSelf,Is.EqualTo(victor==2));
+                var vs = row.Require<Image>("versus");
+                Assert.That(vs.sprite,Is.Not.Null);
+                float X(Transform target)=>row.transform.InverseTransformPoint(target.position).x;
+                Assert.That(X(key.transform),Is.LessThan(X(row.Require<Image>("allyFace").transform)));
+                Assert.That(X(row.Require<Image>("allyFace").transform),Is.LessThan(X(vs.transform)));
+                Assert.That(X(vs.transform),Is.LessThan(X(row.Require<Image>("enemyFace").transform)));
+            }
+            stage.Capture(output,"RecordsNarrow",1600,1200);
             Click(map,"next");yield return Until(()=>map.Require<GameText>("page").text.Contains("2"),"Second cursor page was not rendered.");
             yield return null;
             Assert.That(Rows(map).Length,Is.EqualTo(1));

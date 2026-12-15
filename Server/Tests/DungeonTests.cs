@@ -261,6 +261,17 @@ public sealed class DungeonTests
     }
 
     [Fact]
+    public void NewMonsterTemplatesPermitLevel120AndReject121()
+    {
+        var source=MonsterSource();
+        source["templates"]![1]!["level"]=120;
+        var battle=new DungeonBattle();
+        Assert.Equal(120,Assert.Single(battle.ParseEnemies(source.ToJsonString())).Units.Last().Level);
+        source["templates"]![1]!["level"]=121;
+        Assert.Throws<InvalidDataException>(()=>battle.ParseEnemies(source.ToJsonString()));
+    }
+
+    [Fact]
     public void MonsterReferencesResolveIntoSelfContainedFrozenFormation()
     {
         var battle=new DungeonBattle();var source=MonsterSource();
@@ -381,6 +392,8 @@ public sealed class DungeonTests
             var first=opening.OpeningSnapshot??opening.Snapshot;
             Assert.Equal(1,first.Wave!.Index);Assert.Equal(2,first.Wave.Count);
             Assert.False(first.Wave.IsBoss);
+            int difficulty=catalog.Stages.Single(s=>s.EnemyRef==formation.Id).Difficulty;
+            int[] levels=[20,35,50,65,80,95,110];
             var sourceWaves=plans[formation.Id].GetProperty("waves").EnumerateArray().ToArray();
             for(int waveIndex=0;waveIndex<restored.Waves!.Length;waveIndex++)
             {
@@ -409,6 +422,7 @@ public sealed class DungeonTests
                     Assert.Equal(definition.GetProperty("skillIds").EnumerateArray().Select(s=>s.GetString()),actual.Form.SkillIds);
                     Assert.Equal(definition.GetProperty("element").GetString(),actual.Element.ToString());
                     Assert.Equal(template.GetProperty("level").GetInt32(),actual.Level);
+                    Assert.Equal(levels[difficulty-1]+(wave.IsBoss?10:0),actual.Level);
                     Assert.Equal(Enum.Parse<MonsterRank>(template.GetProperty("rank").GetString()!),actual.MonsterRank);
                     var stats=template.GetProperty("stats");
                     Assert.Equal(new[]{"attack","maxHealth","defense","speed","critChanceBp","critDamageBp","effectivenessBp","effectResistanceBp"}.Select(k=>stats.GetProperty(k).GetInt32()),

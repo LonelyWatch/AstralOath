@@ -13,6 +13,32 @@ namespace AstralOath.Client.Tests
     {
         const string Card = "Assets/Game/Modules/Home/Res/Prefab/ArtifactInventoryCard.prefab";
         const string Hero = "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab";
+        [Test]
+        public void ArtifactRankMatchesBagDetailInkAndWeightWithoutChangingCardSize()
+        {
+            var hero = AssetDatabase.LoadAssetAtPath<GameObject>(Hero).GetComponent<BindingMap>();
+            var detail = hero.Require<GameText>("artifactLevel");
+            var rank = hero.Require<GameObject>("artifactCard").GetComponent<BindingMap>()
+                .Require<GameText>("artifactCardLimit");
+            Assert.That(rank.font, Is.SameAs(detail.font));
+            Assert.That(rank.fontStyle, Is.EqualTo(detail.fontStyle));
+            Assert.That(rank.color, Is.EqualTo(detail.color));
+            Assert.That(rank.fontSize, Is.EqualTo(31));
+        }
+
+        [Test]
+        public void ArtifactSaleUsesSharedConfirmationInsideItsOwnBackdrop()
+        {
+            var hero = AssetDatabase.LoadAssetAtPath<GameObject>(Hero).GetComponent<BindingMap>();
+            var backdrop = hero.Require<GameObject>("artifactConfirmation");
+            var sale = hero.Require<BindingMap>("artifactSaleConfirm");
+            Assert.That(sale.transform.parent, Is.EqualTo(backdrop.transform));
+            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(sale.gameObject),
+                Is.EqualTo("Assets/Game/Common/Res/Prefab/SourceConfirmation.prefab"));
+            Assert.That(sale.Require<Image>("surface").sprite, Is.Not.Null);
+            Assert.That(sale.Require<GameButton>("cancel"), Is.Not.EqualTo(sale.Require<GameButton>("confirm")));
+        }
+
         const string Guid = "35f96ec1b8b148a09f00b0b41639f72b";
         static readonly string[] Ids = { "8460181725071220463", "5817054145204919989", "3841520509544518159", "2566006554777833743", "5786059661843842025", "2466908548739232341", "7468003830332831198", "6844463060116178098", "3244853527493036562", "6854222783697687815", "9110523444194971628", "4236829848048789630", "8694863756156816814", "5442673372792283201", "234977357106015790", "3864315721708839290", "278171336986215359", "6897199113021175608", "4521463990125961075", "8626400767989037104", "5552194007680146467", "4911704724228046257", "8307292945229784394", "1045905164518877187", "564183081279032412" };
         [Test]

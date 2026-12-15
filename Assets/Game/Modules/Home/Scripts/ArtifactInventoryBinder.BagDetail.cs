@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -14,6 +16,55 @@ namespace AstralOath.Client.Home
         private Sprite unlockedPlate;
         private string detailInstance;
         private bool bagStory;
+
+        // A lock is a direct, idempotent write of the desired value. Keep it out of the
+        // confirmation state so neither a refresh nor a rejected write can open a dialog.
+        private async Task ToggleLockAsync(CancellationToken token)
+        {
+            if (busy || loading || failed || pending != null || selected == null) return;
+            string id = selected.instanceId;
+            bool desired = !selected.locked;
+            var button = pickerHero == null ? ui.Action("lock") : HeroControl<GameButton>("lock");
+            busy = true;
+            button.interactable = ui.Action("sell").interactable = false;
+            failure = null;
+            try
+            {
+                ArtifactInventorySnapshot fresh;
+                try
+                {
+                    fresh = await api.LockAsync(id, Guid.NewGuid().ToString("N"), desired, token);
+                }
+                catch (Exception error) when (error is System.IO.IOException or System.Net.Http.HttpRequestException)
+                {
+                    token.ThrowIfCancellationRequested();
+                    // A timeout can arrive after commit. Read back once, never toggle again.
+                    fresh = await fetch(token);
+                }
+                token.ThrowIfCancellationRequested();
+                snapshot = fresh;
+                unconfirmedProgressSnapshot = null;
+                if (!fresh.artifacts.Any(item => item.instanceId == id && item.locked == desired))
+                    failure = "action_failed";
+                else if (button && button.isActiveAndEnabled)
+                    GameUiFeedback.Play(button, GameUiFeedback.Sound.ItemLock);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+            catch (Exception error)
+            {
+                Debug.LogWarning("Unable to verify artifact lock: " + error.GetType().Name);
+                failed = true;
+                InvalidateEquippedProgress();
+            }
+            finally
+            {
+                busy = false;
+                if (button) button.interactable = !failed;
+            }
+            if (token.IsCancellationRequested) return;
+            Refresh(reset: false);
+            onChanged();
+        }
 
         private void BindBagDetail(BindingScope scope)
         {

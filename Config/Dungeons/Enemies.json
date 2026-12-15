@@ -158,7 +158,7 @@
   "templates": [
     {
       "id": "tier_1_normal",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 1690,
@@ -173,7 +173,7 @@
     },
     {
       "id": "tier_1_boss",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 3516,
@@ -188,7 +188,7 @@
     },
     {
       "id": "tier_2_normal",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 1787,
@@ -203,7 +203,7 @@
     },
     {
       "id": "tier_2_boss",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 5897,
@@ -218,7 +218,7 @@
     },
     {
       "id": "tier_3_normal",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 2753,
@@ -233,7 +233,7 @@
     },
     {
       "id": "tier_3_boss",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 8803,
@@ -248,7 +248,7 @@
     },
     {
       "id": "tier_4_normal",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 4473,
@@ -263,7 +263,7 @@
     },
     {
       "id": "tier_4_boss",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 11502,
@@ -278,7 +278,7 @@
     },
     {
       "id": "tier_5_normal",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 7008,
@@ -293,7 +293,7 @@
     },
     {
       "id": "tier_5_boss",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 20619,
@@ -308,7 +308,7 @@
     },
     {
       "id": "tier_6_normal",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 9365,
@@ -323,7 +323,7 @@
     },
     {
       "id": "tier_6_boss",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 22807,
@@ -338,7 +338,7 @@
     },
     {
       "id": "tier_7_normal",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 10425,
@@ -353,7 +353,7 @@
     },
     {
       "id": "tier_7_boss",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 24926,
@@ -368,7 +368,7 @@
     },
     {
       "id": "tier_1_normal_2",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 866,
@@ -383,7 +383,7 @@
     },
     {
       "id": "tier_1_boss_2",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 1167,
@@ -398,7 +398,7 @@
     },
     {
       "id": "tier_2_normal_2",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 1444,
@@ -413,7 +413,7 @@
     },
     {
       "id": "tier_2_boss_2",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 2151,
@@ -428,7 +428,7 @@
     },
     {
       "id": "tier_3_normal_2",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 1677,
@@ -443,7 +443,7 @@
     },
     {
       "id": "tier_3_boss_2",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 3873,
@@ -458,7 +458,7 @@
     },
     {
       "id": "tier_4_normal_2",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 3348,
@@ -473,7 +473,7 @@
     },
     {
       "id": "tier_4_boss_2",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 4904,
@@ -488,7 +488,7 @@
     },
     {
       "id": "tier_5_normal_2",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 4577,
@@ -503,7 +503,7 @@
     },
     {
       "id": "tier_5_boss_2",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 7820,
@@ -518,7 +518,7 @@
     },
     {
       "id": "tier_6_normal_2",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 6067,
@@ -533,7 +533,7 @@
     },
     {
       "id": "tier_6_boss_2",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 10207,
@@ -548,7 +548,7 @@
     },
     {
       "id": "tier_7_normal_2",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 4480,
@@ -563,7 +563,7 @@
     },
     {
       "id": "tier_7_boss_2",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 10508,
@@ -578,7 +578,7 @@
     },
     {
       "id": "tier_1_normal_3",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 1208,
@@ -593,7 +593,7 @@
     },
     {
       "id": "tier_1_boss_3",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 1119,
@@ -608,7 +608,7 @@
     },
     {
       "id": "tier_2_normal_3",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 1478,
@@ -623,7 +623,7 @@
     },
     {
       "id": "tier_2_boss_3",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 2503,
@@ -638,7 +638,7 @@
     },
     {
       "id": "tier_3_normal_3",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 2139,
@@ -653,7 +653,7 @@
     },
     {
       "id": "tier_3_boss_3",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 3868,
@@ -668,7 +668,7 @@
     },
     {
       "id": "tier_4_normal_3",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 3322,
@@ -683,7 +683,7 @@
     },
     {
       "id": "tier_4_boss_3",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 5446,
@@ -698,7 +698,7 @@
     },
     {
       "id": "tier_5_normal_3",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 4268,
@@ -713,7 +713,7 @@
     },
     {
       "id": "tier_5_boss_3",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 7722,
@@ -728,7 +728,7 @@
     },
     {
       "id": "tier_6_normal_3",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 5458,
@@ -743,7 +743,7 @@
     },
     {
       "id": "tier_6_boss_3",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 6560,
@@ -758,7 +758,7 @@
     },
     {
       "id": "tier_7_normal_3",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 7190,
@@ -773,7 +773,7 @@
     },
     {
       "id": "tier_7_boss_3",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 5764,
@@ -788,7 +788,7 @@
     },
     {
       "id": "tier_1_normal_4",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 1309,
@@ -803,7 +803,7 @@
     },
     {
       "id": "tier_1_boss_4",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 2941,
@@ -818,7 +818,7 @@
     },
     {
       "id": "tier_2_normal_4",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 1798,
@@ -833,7 +833,7 @@
     },
     {
       "id": "tier_2_boss_4",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 3021,
@@ -848,7 +848,7 @@
     },
     {
       "id": "tier_3_normal_4",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 3245,
@@ -863,7 +863,7 @@
     },
     {
       "id": "tier_3_boss_4",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 5630,
@@ -878,7 +878,7 @@
     },
     {
       "id": "tier_4_normal_4",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 5355,
@@ -893,7 +893,7 @@
     },
     {
       "id": "tier_4_boss_4",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 7294,
@@ -908,7 +908,7 @@
     },
     {
       "id": "tier_5_normal_4",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 7228,
@@ -923,7 +923,7 @@
     },
     {
       "id": "tier_5_boss_4",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 12897,
@@ -938,7 +938,7 @@
     },
     {
       "id": "tier_6_normal_4",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 8336,
@@ -953,7 +953,7 @@
     },
     {
       "id": "tier_6_boss_4",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 16394,
@@ -968,7 +968,7 @@
     },
     {
       "id": "tier_7_normal_4",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 9677,
@@ -983,7 +983,7 @@
     },
     {
       "id": "tier_7_boss_4",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 16458,
@@ -998,7 +998,7 @@
     },
     {
       "id": "tier_1_normal_5",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 934,
@@ -1013,7 +1013,7 @@
     },
     {
       "id": "tier_1_boss_5",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 2205,
@@ -1028,7 +1028,7 @@
     },
     {
       "id": "tier_2_normal_5",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 1927,
@@ -1043,7 +1043,7 @@
     },
     {
       "id": "tier_2_boss_5",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 4360,
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "tier_3_normal_5",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 2325,
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "tier_3_boss_5",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 8896,
@@ -1088,7 +1088,7 @@
     },
     {
       "id": "tier_4_normal_5",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 3241,
@@ -1103,7 +1103,7 @@
     },
     {
       "id": "tier_4_boss_5",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 11529,
@@ -1118,7 +1118,7 @@
     },
     {
       "id": "tier_5_normal_5",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 5586,
@@ -1133,7 +1133,7 @@
     },
     {
       "id": "tier_5_boss_5",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 12309,
@@ -1148,7 +1148,7 @@
     },
     {
       "id": "tier_6_normal_5",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 6230,
@@ -1163,7 +1163,7 @@
     },
     {
       "id": "tier_6_boss_5",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 19813,
@@ -1178,7 +1178,7 @@
     },
     {
       "id": "tier_7_normal_5",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 5311,
@@ -1193,7 +1193,7 @@
     },
     {
       "id": "tier_7_boss_5",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 24353,
@@ -1208,7 +1208,7 @@
     },
     {
       "id": "tier_1_normal_6",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 1351,
@@ -1223,7 +1223,7 @@
     },
     {
       "id": "tier_1_boss_6",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 2654,
@@ -1238,7 +1238,7 @@
     },
     {
       "id": "tier_2_normal_6",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 2328,
@@ -1253,7 +1253,7 @@
     },
     {
       "id": "tier_2_boss_6",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 3129,
@@ -1268,7 +1268,7 @@
     },
     {
       "id": "tier_3_normal_6",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 3101,
@@ -1283,7 +1283,7 @@
     },
     {
       "id": "tier_3_boss_6",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 7581,
@@ -1298,7 +1298,7 @@
     },
     {
       "id": "tier_4_normal_6",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 4179,
@@ -1313,7 +1313,7 @@
     },
     {
       "id": "tier_4_boss_6",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 10380,
@@ -1328,7 +1328,7 @@
     },
     {
       "id": "tier_5_normal_6",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 7228,
@@ -1343,7 +1343,7 @@
     },
     {
       "id": "tier_5_boss_6",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 16881,
@@ -1358,7 +1358,7 @@
     },
     {
       "id": "tier_6_normal_6",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 9365,
@@ -1373,7 +1373,7 @@
     },
     {
       "id": "tier_6_boss_6",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 14784,
@@ -1388,7 +1388,7 @@
     },
     {
       "id": "tier_7_normal_6",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 8147,
@@ -1403,7 +1403,7 @@
     },
     {
       "id": "tier_7_boss_6",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 14100,
@@ -1418,7 +1418,7 @@
     },
     {
       "id": "tier_1_normal_7",
-      "level": 1,
+      "level": 20,
       "rank": "Normal",
       "stats": {
         "attack": 1099,
@@ -1433,7 +1433,7 @@
     },
     {
       "id": "tier_1_boss_7",
-      "level": 1,
+      "level": 30,
       "rank": "Boss",
       "stats": {
         "attack": 2071,
@@ -1448,7 +1448,7 @@
     },
     {
       "id": "tier_2_normal_7",
-      "level": 15,
+      "level": 35,
       "rank": "Normal",
       "stats": {
         "attack": 1948,
@@ -1463,7 +1463,7 @@
     },
     {
       "id": "tier_2_boss_7",
-      "level": 15,
+      "level": 45,
       "rank": "Boss",
       "stats": {
         "attack": 3193,
@@ -1478,7 +1478,7 @@
     },
     {
       "id": "tier_3_normal_7",
-      "level": 25,
+      "level": 50,
       "rank": "Normal",
       "stats": {
         "attack": 2287,
@@ -1493,7 +1493,7 @@
     },
     {
       "id": "tier_3_boss_7",
-      "level": 25,
+      "level": 60,
       "rank": "Boss",
       "stats": {
         "attack": 3837,
@@ -1508,7 +1508,7 @@
     },
     {
       "id": "tier_4_normal_7",
-      "level": 35,
+      "level": 65,
       "rank": "Normal",
       "stats": {
         "attack": 3986,
@@ -1523,7 +1523,7 @@
     },
     {
       "id": "tier_4_boss_7",
-      "level": 35,
+      "level": 75,
       "rank": "Boss",
       "stats": {
         "attack": 4922,
@@ -1538,7 +1538,7 @@
     },
     {
       "id": "tier_5_normal_7",
-      "level": 45,
+      "level": 80,
       "rank": "Normal",
       "stats": {
         "attack": 6089,
@@ -1553,7 +1553,7 @@
     },
     {
       "id": "tier_5_boss_7",
-      "level": 45,
+      "level": 90,
       "rank": "Boss",
       "stats": {
         "attack": 6797,
@@ -1568,7 +1568,7 @@
     },
     {
       "id": "tier_6_normal_7",
-      "level": 55,
+      "level": 95,
       "rank": "Normal",
       "stats": {
         "attack": 4686,
@@ -1583,7 +1583,7 @@
     },
     {
       "id": "tier_6_boss_7",
-      "level": 55,
+      "level": 105,
       "rank": "Boss",
       "stats": {
         "attack": 10362,
@@ -1598,7 +1598,7 @@
     },
     {
       "id": "tier_7_normal_7",
-      "level": 60,
+      "level": 110,
       "rank": "Normal",
       "stats": {
         "attack": 5010,
@@ -1613,7 +1613,7 @@
     },
     {
       "id": "tier_7_boss_7",
-      "level": 60,
+      "level": 120,
       "rank": "Boss",
       "stats": {
         "attack": 10335,

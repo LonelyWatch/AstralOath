@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Home;
@@ -27,7 +28,43 @@ namespace AstralOath.Client.Tests
         [UnityTest, Timeout(60000)]
         public IEnumerator EndOfRosterAndExpandedGridKeepExistingCards() => Exercise(true);
 
-        private static IEnumerator Exercise(bool fromEnd)
+        [UnityTest, Timeout(60000)]
+        public IEnumerator CrossingHalfStepDoesNotFlashTheOverlappingStrip() => Exercise(false, compareFrames: true);
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator SlowPortraitLoadsStayAheadOfScrollAndReversal() => Exercise(false, delaySprites: true);
+
+        private sealed class DeferredSprites : IAssetService
+        {
+            internal bool Hold;
+            internal readonly TaskCompletionSource<bool> Resume = new TaskCompletionSource<bool>();
+            public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                if (Hold && typeof(T) == typeof(Sprite)) await Resume.Task;
+                scope.Token.ThrowIfCancellationRequested();
+                return Art.Read<T>(address);
+            }
+        }
+
+        private static Color32[] CaptureStrip(AnchorRenderScope render, Rect crop, string state)
+        {
+            render.Layer();
+            var output = Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            if (!string.IsNullOrEmpty(output))
+                render.Capture(new AnchorRenderScope.Frame { state = state, crop = crop }, output, null);
+            else render.Camera.Render();
+            var previous = RenderTexture.active;
+            var pixels = new Texture2D((int)crop.width, (int)crop.height, TextureFormat.RGB24, false);
+            try
+            {
+                RenderTexture.active = render.Target;
+                pixels.ReadPixels(crop, 0, 0);
+                return pixels.GetPixels32();
+            }
+            finally { RenderTexture.active = previous; Object.Destroy(pixels); }
+        }
+
+        private static IEnumerator Exercise(bool fromEnd, bool compareFrames = false, bool delaySprites = false)
         {
             using var render = new AnchorRenderScope(new Vector2Int(1920, 1080));
             using var owner = new BindingScope(default);
@@ -41,7 +78,9 @@ namespace AstralOath.Client.Tests
             {
                 instanceId = "Scroll" + i, templateId = art.heroes[i % 17].id, level = 1, stars = 3
             }).ToArray();
-            var binder = new HeroInventoryBinder(view, art, Art.Open(owner), SummonClarityTests.Chinese(),
+            var assets = new DeferredSprites();
+            var uiArt = delaySprites ? CharacterUiArt.CreateAsync(assets, owner).GetAwaiter().GetResult() : Art.Open(owner);
+            var binder = new HeroInventoryBinder(view, art, uiArt, SummonClarityTests.Chinese(),
                 _ => throw new InvalidOperationException("Unexpected inventory request"), () => Task.CompletedTask);
             var open = binder.OpenAsync(!fromEnd, owner,
                 new HeroInventorySnapshot { heroes = items, used = items.Length, capacity = 1000 }, null);
@@ -96,6 +135,74 @@ namespace AstralOath.Client.Tests
             Canvas.ForceUpdateCanvases();
             var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
             focus.OnBeginDrag(pointer);
+            void Move(float index)
+            {
+                scroll.content.anchoredPosition = Vector2.up * (index * scroll.scrollSensitivity);
+                scroll.onValueChanged.Invoke(scroll.normalizedPosition);
+                Canvas.ForceUpdateCanvases();
+            }
+            if (compareFrames)
+            {
+                Move(4f);
+                yield return null;
+                var bounds = render.Crop(new[] { render.Corners(scroll.viewport) }, 0);
+                var line = RectTransformUtility.WorldToScreenPoint(render.Camera,
+                    scroll.viewport.TransformPoint(new Vector3(0, scroll.viewport.rect.yMax - focus.FocusLine))).y;
+                var strip = new Rect(bounds.x, Mathf.Round(line) - 100, bounds.width, 200);
+                Color32[] before = null;
+                int changes = 0;
+                foreach (float index in new[] { 4f, 4.25f, 4.49f, 4.4999f, 4.5001f, 4.51f, 4.75f, 5f })
+                {
+                    Move(index);
+                    var rgb = CaptureStrip(render, strip, "HeroFocus" + Mathf.RoundToInt(index * 10000));
+                    if (index == 4.4999f) before = rgb;
+                    if (index != 4.5001f) continue;
+                    Assert.That(before.Any(p => p.r > 100 && p.g > 100), Is.True, "No roster pixels captured.");
+                    for (int i = 0; i < rgb.Length; i++)
+                        if (Math.Abs(rgb[i].r - before[i].r) + Math.Abs(rgb[i].g - before[i].g)
+                            + Math.Abs(rgb[i].b - before[i].b) > 60) changes++;
+                }
+                TestContext.WriteLine($"Fractional focus crossing changed {changes}/{before.Length} pixels.");
+                Assert.That(changes, Is.LessThan(before.Length / 50),
+                    "A subpixel drag replaced the overlap between the previous and next card in one frame.");
+                foreach (var row in Rows())
+                {
+                    var shadow = row.Require<GameButton>("button").targetGraphic.GetComponent<Shadow>();
+                    Assert.That(shadow.effectColor.a, Is.EqualTo(.4f).Within(.001f), "Resting shadow was not restored.");
+                }
+                yield break;
+            }
+            if (delaySprites)
+            {
+                Move(4f);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var prior = Rows().OrderByDescending(row => ((RectTransform)row.transform).anchoredPosition.y).First();
+                var face = prior.Require<Image>("portrait").sprite;
+                Assert.That(face, Is.Not.Null);
+                assets.Hold = true;
+                try
+                {
+                    Move(5f);
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var viewport = render.Crop(new[] { render.Corners(scroll.viewport) }, 0);
+                    var visible = Rows().Select(row => row.Require<Image>("portrait"))
+                        .Where(portrait => render.Corners(portrait.rectTransform).Any(point => point.y > viewport.yMin + 4))
+                        .ToArray();
+                    int missing = visible.Count(portrait => !portrait.isActiveAndEnabled || !portrait.sprite);
+                    Move(4f);
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var restored = Rows().OrderByDescending(row => ((RectTransform)row.transform).anchoredPosition.y)
+                        .First().Require<Image>("portrait");
+                    TestContext.WriteLine($"Newly visible blanks {missing}, returning face ready {restored.sprite == face}");
+                    Assert.That(missing, Is.Zero, "The lower edge waited for a portrait after it was already visible.");
+                    Assert.That(restored.sprite, Is.SameAs(face), "One step back reacquired a just-visible upper face.");
+                }
+                finally { assets.Resume.TrySetResult(true); }
+                yield break;
+            }
             // Check before the Canvas pass can repair a transient null from an unnecessary rebind.
             if (fromEnd) Assert.That(focus.Nearest, Is.EqualTo(items.Length - 1));
             var ticks = fromEnd ? Enumerable.Range((items.Length - 11) * 4, 41).Reverse()

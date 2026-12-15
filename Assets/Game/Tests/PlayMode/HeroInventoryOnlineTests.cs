@@ -871,27 +871,30 @@ namespace AstralOath.Client.Tests
             var listBeforeNotice = map.Require<ScrollRect>("artifactItems").content.anchoredPosition;
             ClickVisibleCenter(map,"artifactCapacityClick");
             Assert.That(map.Require<GameObject>("artifactCapacityNotice").activeInHierarchy, Is.True);
-            yield return null;
+            yield return Wait(() => map.Require<GameButton>("artifactCapacityOk").IsInteractable(), "Capacity panel did not finish opening.");
             ClickVisibleCenter(map,"artifactCapacityOk");
-            Assert.That(map.Require<GameObject>("artifactCapacityNotice").activeSelf, Is.False);
+            yield return Wait(() => !map.Require<GameObject>("artifactCapacityNotice").activeSelf, "Capacity panel did not finish closing.");
             Assert.That(map.Require<GameText>("artifactTitle").text, Is.EqualTo(selectedBeforeNotice));
             Assert.That(map.Require<ScrollRect>("artifactItems").content.anchoredPosition, Is.EqualTo(listBeforeNotice));
             ClickVisibleCenter(map,"artifactSort");
             var options = map.Require<BindingMap>("artifactListOptions");
             Assert.That(options.gameObject.activeInHierarchy, Is.True);
+            yield return Wait(() => options.Require<GameButton>("order4").IsInteractable(), "Artifact sort did not finish opening.");
             Click(options, "order4");
             Assert.That(map.Require<GameText>("artifactSortLabel").text, Is.EqualTo("名称"));
             Click(options, "order0");
             Click(options, "dismiss");
+            yield return Wait(() => !options.gameObject.activeSelf, "Artifact sort did not finish closing.");
             // Restore the same item before exercising its lock and sale actions.
             Click(Cards().Single(row => row.name == cards[2].name), "artifactCardButton");
             Click(map, "artifactAction_lock");
-            Click(map, "artifactAction_confirm");
-            yield return Wait(() => !map.Require<GameObject>("artifactConfirmation").activeSelf, "Lock did not complete.");
+            Assert.That(map.Require<GameObject>("artifactConfirmation").activeSelf, Is.False);
+            yield return Wait(() => map.Require<Image>("artifactLockOn").enabled, "Lock did not complete.");
             Assert.That(map.Require<GameButton>("artifactAction_sell").interactable, Is.False);
             Click(map, "artifactAction_lock");
-            Click(map, "artifactAction_confirm");
-            yield return Wait(() => !map.Require<GameObject>("artifactConfirmation").activeSelf, "Unlock did not complete.");
+            Assert.That(map.Require<GameObject>("artifactConfirmation").activeSelf, Is.False);
+            yield return Wait(() => map.Require<Image>("artifactLockOff").enabled, "Unlock did not complete.");
+            Assert.That(map.Require<GameButton>("artifactAction_sell").interactable, Is.True);
             string targetName = map.Require<GameText>("artifactTitle").text;
             Click(map, "artifactAction_enhance");
             var enhancement = map.Require<BindingMap>("artifactEnhancement");
@@ -906,12 +909,15 @@ namespace AstralOath.Client.Tests
             Click(enhancement, "remove0");
             Assert.That(enhancement.Require<Image>("material0").enabled, Is.False);
             Click(enhancement, "back");
-            Assert.That(enhancement.gameObject.activeSelf, Is.False);
+            yield return Wait(() => !enhancement.gameObject.activeSelf, "Enhancement did not finish closing.");
             Assert.That(map.Require<GameText>("artifactTitle").text, Is.EqualTo(targetName));
             int beforeSale = Cards().Length;
+            var sale = map.Require<BindingMap>("artifactSaleConfirm");
             Click(map, "artifactAction_sell");
-            Click(map, "artifactAction_confirm");
-            yield return Wait(() => Cards().Length < beforeSale, "Sale did not refresh the owned cards.");
+            yield return Wait(() => sale.Require<GameButton>("confirm").IsInteractable(), "Sale did not open.");
+            Click(sale, "confirm");
+            yield return Wait(() => Cards().Length < beforeSale && !map.Require<GameObject>("artifactConfirmation").activeSelf,
+                "Sale did not refresh the owned cards and close its confirmation.");
             var balance = api.FetchAsync(scope.Token);
             yield return Wait(() => balance.IsCompleted, "Could not read the sale proceeds.");
             while (balance.Result.materials.gold < art.Catalog.EnhancementCost(
@@ -920,8 +926,10 @@ namespace AstralOath.Client.Tests
                 int remaining = Cards().Length;
                 Assert.That(remaining, Is.GreaterThan(2), "The disposable fixture needs enough sale proceeds for one enhancement.");
                 Click(map, "artifactAction_sell");
-                Click(map, "artifactAction_confirm");
-                yield return Wait(() => Cards().Length < remaining, "The second sale did not refresh inventory.");
+                yield return Wait(() => sale.Require<GameButton>("confirm").IsInteractable(), "Sale did not reopen.");
+                Click(sale, "confirm");
+                yield return Wait(() => Cards().Length < remaining && !map.Require<GameObject>("artifactConfirmation").activeSelf,
+                    "The second sale did not refresh inventory and close its confirmation.");
                 balance = api.FetchAsync(scope.Token);
                 yield return Wait(() => balance.IsCompleted, "Could not read the sale proceeds.");
             }

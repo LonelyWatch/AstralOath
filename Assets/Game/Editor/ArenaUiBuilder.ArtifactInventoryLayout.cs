@@ -1,5 +1,8 @@
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using File = global::AstralOath.Editor.NameFiles;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Client.Home;
 using TMPro;
@@ -14,6 +17,101 @@ namespace AstralOath.Editor
     {
         private const string ArtifactInventoryPrefix = "home.artifacts.";
         private const string ArtifactInventoryCardPath = Home + "Res/Prefab/ArtifactInventoryCard.prefab";
+        private static readonly Color32 ArtifactRankInk = new Color32(255, 166, 48, 255);
+
+        private static BindingMap ArtifactSalePrompt(RectTransform backdrop)
+        {
+            var panel = SourceConfirmation(backdrop, "ArtifactSaleConfirm", 0, .5f, 1, 0);
+            ((RectTransform)panel.transform).sizeDelta = new Vector2(0, 585);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(panel.transform);
+            panel.gameObject.SetActive(false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(panel.gameObject);
+            return panel;
+        }
+
+        // Upgrade only the card's rank ink and the sale child of the existing blocking layer.
+        // Unity also serializes unrelated nested prefab caches on save. Keep those original bytes.
+        public static void UpdateArtifactBagActions()
+        {
+            string Id(Object value)
+            {
+                if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(value, out _, out long id))
+                    throw new InvalidDataException("Artifact inventory control has no persistent identity.");
+                return id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            void Upgrade(string path, Dictionary<string, string[]> fields, System.Action<BindingMap> apply, bool addsPanel)
+            {
+                var before = File.ReadAllBytes(path);
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var map = root.GetComponent<BindingMap>();
+                    apply(map);
+                    map.Validate();
+                    if (!before.SequenceEqual(File.ReadAllBytes(path)))
+                        throw new IOException("Artifact inventory changed while authoring.");
+                    try
+                    {
+                        PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+                        if (!saved) throw new IOException("Cannot save artifact inventory controls.");
+                        byte[] candidate = File.ReadAllBytes(path);
+                        var added = BagTabSaveGuard.RecordIds(candidate);
+                        added.ExceptWith(BagTabSaveGuard.RecordIds(before));
+                        // One prefab instance, its stripped RectTransform and the nested BindingMap.
+                        if (added.Count != (addsPanel ? 3 : 0))
+                            throw new InvalidDataException("Unexpected artifact inventory document count: " + added.Count);
+                        File.WriteAllBytes(path, BagTabSaveGuard.Merge(before, candidate, fields, added));
+                    }
+                    catch
+                    {
+                        File.WriteAllBytes(path, before);
+                        throw;
+                    }
+                    finally { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport); }
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+
+            var rank = Load<GameObject>(ArtifactInventoryCardPath).GetComponent<BindingMap>()
+                .Require<GameText>("artifactCardLimit");
+            var detail = Load<GameObject>(HeroInventoryPrefabPath).GetComponent<BindingMap>().Require<GameText>("artifactLevel");
+            Color ink = detail.color;
+            FontStyles style = detail.fontStyle;
+            if (rank.color != ink || rank.fontStyle != style)
+                Upgrade(ArtifactInventoryCardPath, new Dictionary<string, string[]>
+                {
+                    [Id(rank)] = new[] { "m_fontColor", "m_fontStyle" }
+                }, map =>
+                {
+                    var label = map.Require<GameText>("artifactCardLimit");
+                    label.color = ink;
+                    label.fontStyle = style;
+                }, false);
+
+            var page = Load<GameObject>(HeroInventoryPrefabPath).GetComponent<BindingMap>();
+            var host = page.Require<GameObject>("artifactConfirmation").transform;
+            if (host.Find(global::AstralOath.Client.Core.NodeLabel.Path("ArtifactSaleConfirm")))
+            {
+                page.Require<BindingMap>("artifactSaleConfirm");
+                return;
+            }
+            Upgrade(HeroInventoryPrefabPath, new Dictionary<string, string[]>
+            {
+                [Id(host)] = new[] { "m_Children" }, [Id(page)] = new[] { "entries" }
+            }, map =>
+            {
+                var prompt = ArtifactSalePrompt((RectTransform)map.Require<GameObject>("artifactConfirmation").transform);
+                var serialized = new SerializedObject(map);
+                var entries = serialized.FindProperty("entries");
+                int index = entries.arraySize++;
+                var entry = entries.GetArrayElementAtIndex(index);
+                entry.FindPropertyRelative("key").stringValue = "artifactSaleConfirm";
+                entry.FindPropertyRelative("component").objectReferenceValue = prompt;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                map.Require<BindingMap>("artifactSaleConfirm");
+            }, true);
+        }
 
         private static void BuildNativeArtifactManagement(RectTransform root, RectTransform bag, RectTransform roster,
             List<(string Key, Object Target)> bindings)
@@ -93,6 +191,7 @@ namespace AstralOath.Editor
             AddArtifactButton(bindings, materials, "chooseCopy", .25f, .55f, .50f, BagArt("_btn_small_black"));
             AddArtifactButton(bindings, dialog, "cancel", .12f, .773f, .356f, CommonArt("_btn_gold"));
             AddArtifactButton(bindings, dialog, "confirm", .52f, .773f, .356f, SummonArt("_btn_blue"));
+            bindings.Add(("artifactSaleConfirm", ArtifactSalePrompt((RectTransform)confirmation.transform)));
             confirmation.gameObject.SetActive(false);
             BuildArtifactListOptions(root, bindings);
         }
@@ -162,8 +261,8 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.gameObject);
             PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.Require<Image>("frame"));
-            var limit = Text(rect, "Artifact level", null, 31, .347f, .385f, .63f, .223f,
-                new Color32(255, 183, 76, 255));
+            var limit = Text(rect, "Artifact level", null, 31, .347f, .385f, .63f, .223f, ArtifactRankInk);
+            limit.fontStyle = FontStyles.Bold;
             var name = Text(rect, "Artifact name", null, 30, .347f, .603f, .63f, .229f, Color.white);
             var exp = Picture(rect, "Experience material", InventoryArt("ArtifactEnhancement/game_eff_unit_expup"),
                 .022f, -.004f, .267f, .238f, true);

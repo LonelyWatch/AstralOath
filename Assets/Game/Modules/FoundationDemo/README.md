@@ -26,6 +26,8 @@
 
 ## 资源副本组合
 
+`StartupNavigation.SweepDungeon` 向 `POST /api/dungeons/stages/{stageId}/sweep` 提交目录版本、次数和请求 ID。同一账号和区服的登录会话按关卡保留未确认请求。切页返回后仍显示原次数和体力，玩家手动重试时发送原请求 ID 和原目录版本。服务端优先返回已有回执，未结算的请求才按原条件尝试执行。校验回执后刷新背包、装备和账号余额，使用 `RewardNotice` 显示服务端给出的材料总量及逐件装备。普通副本战败的体力返还以结算回执中的 `energyRefund` 为准。
+
 隔离开发包的 `StartupNavigation.DungeonCheck` 通过实际 EventSystem 检查鼠标按下、松开和点击位置。关闭遮罩的中心会被弹窗挡住，此时在按钮内部寻找可命中的边缘，松开时复查同一坐标。记录队伍出图和战斗可操作时间，核验备战、首领攻略、结算三处金币长按的背包余额，并按实际回执处理升级提示。仅在回环测试环境及指定开发参数下运行，普通玩家流程不启用。
 
 共用队伍预制和图集的原公开地址由`CommonFormation`保留，图集用`UiAtlasPackRule`固定其bundle；自动`UiAtlasDependencies`补充同包成员并跳过该已存在的唯一图集owner。`common/formation-controls`地址不变，不以删除校验或丢失地址解决重复收集。真实Foundation构建图回归覆盖完整地址、成员同包与普通预制依赖。

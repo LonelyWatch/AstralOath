@@ -13,6 +13,7 @@ python -B Tools/Dungeons/Simulate.py --mode budget
 python -B Tools/Dungeons/Simulate.py --mode stages --format csv
 python -B Tools/Dungeons/BuildSeed.py --output .artifacts/DungeonBalance/DungeonSeed.sql
 python -B Tools/Dungeons/BuildSeed.py --wave-upgrade --output .artifacts/DungeonBalance/DungeonWaves.sql
+python -B Tools/Dungeons/BuildSeed.py --level-upgrade --output .artifacts/DungeonBalance/DungeonLevels.sql
 ```
 
 `Validate.py` 读取Catalog、Schema和Enemies；成功exit0，结构/关系/身份/敌阵非法exit1，输出Catalog SHA。默认允许合法门槛、XP、费用、奖励与概率编辑；`--verify-sources` 才核历史来源SHA和原始概率。`--catalog` 可检查同schema候选，其引用仍从所属仓库根解析。Schema只使用本地支持的词汇，扩词汇须同步读取器。
@@ -33,4 +34,6 @@ python -B Tools/Dungeons/BuildSeed.py --wave-upgrade --output .artifacts/Dungeon
 
 ### 仅更新敌人强度
 
-BuildSeed.py --balance-upgrade --output .artifacts/Dungeons/DungeonBalance.sql 输出相对 056 原始配置的限定更新，仅允许调整 stats、平衡说明和同等级同级别怪物的模板拆分。校验通过后仅对目标区服写 enemies，内容相同时不增加 revision。入口只生成文件，不连数据库，不能与 --wave-upgrade 一起用。
+`BuildSeed.py --balance-upgrade --output .artifacts/Dungeons/DungeonBalance.sql` 在新等级表上仅允许调整 `stats` 和平衡说明。历史 056 到 058 的导出仍支持同等级、同级别模板拆分。此命令会生成替换目标区服敌阵配置的 SQL，应用前需核对线上配表差异。
+
+`--level-upgrade` 用于生成 066 迁移。导出前比对 058 敌阵与 056 经济和怪物目录，仅接受 98 个模板按难度和波次调整等级。SQL 对 `undying-memory` 使用 `JSON_SET` 保留现网的其他字段，等级相同时不重复增加 `revision`。模板数量、ID 或顺序不匹配时跳过该行，应用前需核对模板是否仍与 058 对应。三种升级参数互斥，工具只生成文件，不连接数据库。

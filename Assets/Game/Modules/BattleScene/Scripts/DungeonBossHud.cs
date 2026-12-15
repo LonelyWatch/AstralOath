@@ -61,7 +61,10 @@ namespace AstralOath.Client.BattleScene
             name=Text("BossName",hud.Require<GameText>("wave"),new Vector2(-248.075f,343),new Vector2(161.85f,35),20);
             name.alignment=TextAlignmentOptions.Left;
             Image("BossLevelTag",art.levelTag,new Vector2(145.05f,341.5f),new Vector2(30.1f,21));
-            level=Text("BossLevel",hud.Require<GameText>("wave"),new Vector2(173,341.5f),new Vector2(32,21),21);
+            // The prefix ends at 160.1 and the portrait ring starts at 198.3.
+            // Three level glyphs occupy 37.1 units. Keep the first digit beside Lv.
+            level=Text("BossLevel",hud.Require<GameText>("wave"),new Vector2(179.5f,341.5f),new Vector2(38,21),21);
+            level.alignment=TextAlignmentOptions.MidlineLeft;
             if(art.levelFont){level.font=art.levelFont;level.fontSharedMaterial=art.levelFont.material;level.color=Color.white;}
             element=Image("BossElement",null,new Vector2(76,343),new Vector2(34,34));
             role=Image("BossRole",null,new Vector2(110,342),new Vector2(29.9f,29.9f));

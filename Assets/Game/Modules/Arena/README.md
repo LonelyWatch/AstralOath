@@ -1,5 +1,7 @@
 # Arena
 
+战斗记录行左侧显示场次信息，中间显示双方姓名、头像和对阵图标，胜方头像下方标记 WIN。行复用时重置双方标记。已有预制用 `ArenaUiBuilder.UpgradeRecordBadges` 增量更新，检查窄屏、平局及换页后的状态。
+
 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中的 `home.growth.specialty.*` 供英雄总览使用。标题参数依次为当前名称和目标名称，费用提示依次填入本次报价和余额。改价格请编辑[转职配置](../../../../Config/HeroRelease/Specialty.json)，文案只保留占位符。
 
 角色效果筛选使用战斗效果表。复用原生槽位时，把旧键 `effect_barrier`、`status_Counter` 分别和 `status_Barrier`、`effect_counter` 对照，避免同一效果出现两个选项。

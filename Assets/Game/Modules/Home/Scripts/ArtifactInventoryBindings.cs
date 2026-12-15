@@ -17,6 +17,7 @@ namespace AstralOath.Client.Home
         internal T Get<T>(string key) where T : Object => map.Require<T>("artifact" + key);
         internal GameButton Action(string key) => Get<GameButton>("Action_" + key);
         internal GameText ActionLabel(string key) => Get<GameText>("ActionLabel_" + key);
+        internal BindingMap Sale => Get<BindingMap>("SaleConfirm");
 
         internal void Validate()
         {
@@ -26,6 +27,10 @@ namespace AstralOath.Client.Home
             _ = Get<GameButton>("Sort");
             _ = Get<GameButton>("Retry");
             _ = Get<GameButton>("ConfirmShade");
+            foreach (string key in new[] { "title", "body", "confirmLabel", "cancelLabel" })
+                _ = Sale.Require<GameText>(key);
+            _ = Sale.Require<GameButton>("confirm");
+            _ = Sale.Require<GameButton>("cancel");
             _ = Get<ScrollRect>("Items");
             _ = Get<RectTransform>("Browser");
             _ = Get<Image>("BrowserPlate");

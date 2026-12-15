@@ -1,6 +1,70 @@
 {
   "rows": [
     {
+      "key": "dungeon.sweep.action",
+      "text": "扫荡"
+    },
+    {
+      "key": "dungeon.sweep.title",
+      "text": "副本扫荡"
+    },
+    {
+      "key": "dungeon.sweep.requirements",
+      "text": "账号等级达到 {0} 级，并连续通关本关卡 2 次后解锁扫荡。"
+    },
+    {
+      "key": "dungeon.sweep.energy",
+      "text": "体力不足，请补充体力后再试。"
+    },
+    {
+      "key": "dungeon.sweep.unavailable",
+      "text": "关卡信息已变更或暂不可用，请重新进入关卡。"
+    },
+    {
+      "key": "dungeon.sweep.cost",
+      "text": "消耗体力 {0}  /  持有体力 {1}"
+    },
+    {
+      "key": "dungeon.sweep.busy",
+      "text": "正在结算扫荡奖励……"
+    },
+    {
+      "key": "dungeon.sweep.inventory",
+      "text": "装备背包容量不足，请减少扫荡次数或整理背包。"
+    },
+    {
+      "key": "dungeon.sweep.overflow",
+      "text": "奖励会超出持有上限，请减少扫荡次数。"
+    },
+    {
+      "key": "dungeon.sweep.retry",
+      "text": "上次结果未确认。重试将执行尚未结算的扫荡，已结算不会重复扣费。"
+    },
+    {
+      "key": "dungeon.sweep.original",
+      "text": "原请求 {0} 次　消耗体力 {1}"
+    },
+    {
+      "key": "dungeon.sweep.retryAction",
+      "text": "重试"
+    },
+    {
+      "key": "dungeon.sweep.completed",
+      "text": "扫荡完成"
+    },
+    {
+      "key": "dungeon.sweep.receipt",
+      "text": "扫荡 {0} 次　消耗体力 {1}　账号经验 +{2}"
+    },
+    {
+      "key": "dungeon.sweep.level",
+      "text": "Lv.{0}"
+    },
+    {
+      "key": "dungeon.refund",
+      "text": "已返还 {0} 点体力"
+    },
+    {
       "key": "dungeon.title",
       "text": "战斗"
     },

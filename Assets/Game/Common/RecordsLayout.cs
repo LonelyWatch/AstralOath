@@ -67,12 +67,26 @@ namespace AstralOath.Client.Common
                 {
                     // Native VLG owns each live row's162 height. The inactive prototype
                     // really spans content height (including0), so use its actual rect too.
-                    var ally=bindings.Require<Image>("allyFace").GetComponentInParent<BindingMap>(true);var enemy=bindings.Require<Image>("enemyFace").GetComponentInParent<BindingMap>(true);if(!ally||!enemy)throw new InvalidOperationException("Original records avatar maps missing.");Box((RectTransform)ally.transform,root,.018f,.13f,.088f,.74f);Box((RectTransform)enemy.transform,root,.49f,.13f,.088f,.74f);Box(Text("ally"),root,.12f,.15f,.30f,.26f);Box(Text("enemy"),root,.59f,.15f,.22f,.26f);Box(Text("number"),root,.12f,.68f,.29f,.20f);Box(Text("metadata"),root,.12f,.44f,.35f,.20f);Box(Text("outcome"),root,.59f,.48f,.22f,.27f);Box(Button("result"),root,.825f,.10f,.16f,.36f);Box(Button("replay"),root,.825f,.54f,.16f,.36f);
+                    var ally=bindings.Require<Image>("allyFace").GetComponentInParent<BindingMap>(true);
+                    var enemy=bindings.Require<Image>("enemyFace").GetComponentInParent<BindingMap>(true);
+                    if(!ally||!enemy)throw new InvalidOperationException("Original records avatar maps missing.");
+                    Box(Text("metadata"),root,.022f,.117f,.205f,.228f);
+                    Box(Text("number"),root,.022f,.386f,.205f,.228f);
+                    Box(Text("outcome"),root,.022f,.655f,.205f,.228f);
+                    Box((RectTransform)ally.transform,root,.234f,.104f,.081f,.723f);
+                    Box(Text("ally"),root,.322f,.32f,.146f,.36f);
+                    Box(Text("enemy"),root,.568f,.32f,.146f,.36f);
+                    Box((RectTransform)enemy.transform,root,.721f,.104f,.081f,.723f);
+                    Box(bindings.Require<Image>("versus").rectTransform,root,.473f,.09f,.09f,.82f);
+                    Box((RectTransform)bindings.Require<GameObject>("allyWin").transform,root,.2365f,.672f,.076f,.286f);
+                    Box((RectTransform)bindings.Require<GameObject>("enemyWin").transform,root,.7235f,.672f,.076f,.286f);
+                    Box(Button("result"),root,.825f,.10f,.16f,.36f);
+                    Box(Button("replay"),root,.825f,.54f,.16f,.36f);
                     if(write)bindings.Require<GameButton>("result").GetComponent<ButtonDefaultLayout>()?.SetLayoutHorizontal();break;
                 }
                 default:throw new InvalidOperationException("Unknown records layout section.");
             }
-            if(owned.Count!=(section==Section.Page?18:9))throw new InvalidOperationException("Original records27 role count changed: "+owned.Count);return owned.ToArray();
+            if(owned.Count!=(section==Section.Page?18:12))throw new InvalidOperationException("Battle records layout role count changed: "+owned.Count);return owned.ToArray();
         }
     }
 }
