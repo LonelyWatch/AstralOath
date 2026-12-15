@@ -2,7 +2,7 @@
 
 模拟战在开战事务提交后通知房间。双方确认阵型和阵型超时均会触发通知。观众通过 `GET /rooms/{id}/spectate`取得公开快照和后续事件，不能代替选手准备或操作。
 
-召唤的并行卡池、开放时间、当期英雄、星级分组和预览场景由[召唤配置](Host/Summon/README.md#配置-up-池)管理。
+召唤的并行卡池、开放时间、当期英雄、星级分组、支付币种和预览场景由[召唤配置](Host/Summon/README.md#配置-up-池)管理。
 
 英雄转职复用背包养成接口和天空石钱包。启用前应用 `064HeroSpecialty.sql` 并随服务端构建嵌入[转职表](../Config/HeroRelease/Specialty.json)。报价字段、确认参数与失败处理见[背包与养成](Host/Inventory/README.md#切换英雄转职形态)。
 

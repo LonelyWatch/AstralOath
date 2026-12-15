@@ -176,7 +176,8 @@ internal sealed partial class SummonStore
     private static async Task SetCurrencyBalance(MySqlConnection connection, MySqlTransaction tx, string player, string operation,
         string column, int balance, int delta, CancellationToken ct)
     {
-        // Column names come exclusively from GmWalletColumns above. All account data is parameterized.
+        // Wallet column names must be fixed even when the payment originated in a draw request.
+        if (!GmWalletColumns.ContainsValue(column)) throw new InvalidOperationException("Unknown wallet column.");
         string sql = column is "bookmarks" or "epic_bookmarks"
             ? $"UPDATE summon_wallet SET {column}=@balance WHERE player_id=@player AND realm_id=@realm"
             : $"INSERT INTO summon_wallet_materials (player_id,realm_id,{column}) VALUES (@player,@realm,@balance) ON DUPLICATE KEY UPDATE {column}=@balance";

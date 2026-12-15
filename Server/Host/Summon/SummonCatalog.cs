@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using AstralOath.Server.Entry;
 using AstralOath.Shared.Battle;
+using static AstralOath.Server.Summon.SummonPayment;
 
 [assembly: InternalsVisibleTo("AstralOath.Server.Tests")]
 
@@ -55,7 +56,9 @@ internal sealed class SummonCatalog
         for (int i = 0; i < config.Banners.Length; i++)
         {
             var source = config.Banners[i];
-            if (string.IsNullOrWhiteSpace(source.Id) || source.Id.Length > 48 || source.BookmarksPerDraw <= 0 ||
+            if (string.IsNullOrWhiteSpace(source.Id) || source.Id.Length > 48 || source.BookmarksPerDraw is <= 0 or > int.MaxValue / 10 ||
+                source.Payment is not (Bookmarks or MysticMedals) ||
+                source.Payment == MysticMedals && (source.DailyFree || source.AllowsEpicBookmarks || source.UsesWishlist) ||
                 source.PityMisses < 0 || source.Groups is not { Length: > 0 } ||
                 source.StartUtc is { } start && source.EndUtc is { } end && start >= end ||
                 source.FeaturedHero != null && source.FeaturedHeroes != null)
@@ -167,7 +170,10 @@ internal sealed class SummonCatalog
                         _ => throw new InvalidDataException("Unknown summon group selection: " + group.Selection)
                     })).ToArray();
 
-            int groupWeight = group.BasisPoints * (TotalWeight / 10_000);
+            decimal rawWeight = group.BasisPoints * (TotalWeight / 10_000);
+            if (rawWeight != decimal.Truncate(rawWeight))
+                throw new InvalidDataException("Summon probability is finer than the draw weight in " + banner.Id);
+            int groupWeight = (int)rawWeight;
             if (selected.Length == 0 || selected.Length > groupWeight)
                 throw new InvalidDataException($"Banner {banner.Id} has no valid candidates in {group.Kind}/{group.Stars}/{group.Selection}.");
             for (int index = 0; index < selected.Length; index++)
@@ -215,13 +221,22 @@ internal sealed class SummonCatalog
     private sealed record HeroSourceRow(string Id, string Element, int BaseStars);
 }
 
+internal static class SummonPayment
+{
+    internal const string Free = "free";
+    internal const string Bookmarks = "bookmarks";
+    internal const string EpicBookmarks = "epic_bookmarks";
+    internal const string MysticMedals = "mystic_medals";
+}
+
 internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, int DevelopmentBooks, int StorageCapacity,
     int WishlistSize, string[] Heroes, SummonBanner[] Banners);
 internal sealed record SummonBanner(string Id, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
-    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null);
+    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null,
+    string Payment = Bookmarks);
 internal sealed record SummonFeature(string HeroId, string? SkillId = null, string Background = "forest", string Poster = "hero");
-internal sealed record SummonGroup(string Kind, int Stars, string Selection, int BasisPoints);
+internal sealed record SummonGroup(string Kind, int Stars, string Selection, decimal BasisPoints);
 internal sealed record SummonCandidate(string Kind, string TemplateId, int Stars, bool Moonlight);
 internal sealed record SummonEntry(string Kind, string TemplateId, int Stars, int Weight, decimal Probability, bool Featured);
 internal sealed record SummonWishlist(string[]? Heroes, string[]? Artifacts);

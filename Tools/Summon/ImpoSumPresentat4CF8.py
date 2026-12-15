@@ -23,6 +23,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import uuid
 import wave
 
 REPO = Path(__file__).resolve().parents[2]
@@ -220,11 +221,17 @@ def audio_rows(source):
     return rows
 
 
+# Do not silently add every newly released battle hero to the archived voice set.
+NATIVE_VOICES = {"c" + str(n) for n in (*range(1001, 1025), *range(1027, 1032), 1062)}
+PROJECT_VOICES = ("c2049",)
+
+
 def voice_rows(source):
-    # Keep the same release's set of heroes whose 3D presentation is already
-    # available. Match native *get* events, including Charlotte's *_gc_1 alias.
+    # Match native *get* events, including Charlotte's *_gc_1 alias.
     heroes = json.loads((__name_paths.read_path(REPO / "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json")).read_text("utf-8"))["heroes"]
-    allowed = {hero["id"] for hero in heroes}
+    allowed = NATIVE_VOICES
+    if not allowed.issubset(hero["id"] for hero in heroes):
+        raise ValueError("The native summon voice roster contains an unknown hero.")
     index = read_source(source, "sound/events.yml").decode("utf-8-sig")
     voices = {}
     for path in sorted(__name_paths.logical_glob(source / "sound/ja", "voc*.audio_ja.yml", False)):
@@ -247,12 +254,12 @@ def voice_rows(source):
             raise ValueError(f"Original acquisition sample is not linked to an acquisition event: {key}")
         guid = re.search(r"(?m)^    id: '[{]([a-f0-9-]{36})[}]'$", owner[2])[1]
         rows.append({"id": "Voice_" + hero, "event": "event:/" + owner[1].replace("\\", "/"), "guid": guid,
-                     "bank": "ja/" + bank, "samples": [key], "asset": __name_paths.asset_path(DEST, "Voice_" + hero + ".wav"), "audioTableKey": key})
+                     "bank": "ja/" + bank, "samples": [key], "asset": "Voice_" + hero + ".wav", "audioTableKey": key})
     return rows
 
 
 def stereo_clip(path, expected_frames, normalize_master_padding):
-    with wave.open(__name_paths.read_path(str(path)), "rb") as audio:
+    with wave.open(str(__name_paths.read_path(path)), "rb") as audio:
         if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (2, 2, 48000):
             raise ValueError(f"Wrong PCM format: {path.name}")
         if audio.getnframes() < normalize_master_padding + expected_frames:
@@ -282,17 +289,32 @@ def validate_music_stream(content, name):
                 raise ValueError(f"{name} repeats the streaming decoder buffer at {second}s.")
 
 
-def record_audio(source, dotnet, probe, rows, check):
-    work = REPO / ".artifacts/summon-presentation"
+def acquisition_padding(path, frames, buffer_size):
+    # WAVWRITER_NRT mixer latency varies by FMOD version. Preserve every nonzero
+    # frame of the one-shot line rather than assuming a fixed five-buffer delay.
+    with wave.open(str(path), "rb") as clip:
+        data = clip.readframes(clip.getnframes())
+    first = (len(data) - len(data.lstrip(b"\0"))) // 4
+    end = (len(data.rstrip(b"\0")) + 3) // 4
+    if end <= first or end - first > frames:
+        raise ValueError("Acquisition voice cannot fit into the source sample duration.")
+    return max(end - frames, first // buffer_size * buffer_size)
+
+
+def record_audio(source, dotnet, probe, rows, check, work=None):
+    work = work or REPO / ".artifacts/summon-presentation"
     __name_paths.write_path(work).mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work, prefix="fmod-") as directory:
         folder = Path(directory)
         args = [str(dotnet), str(probe), str(REPO), str(source / "sound")]
         for row in rows:
             key = row.get("audioTableKey", row["event"])
-            args += [key, "{" + row["guid"] + "}", row["bank"], str(folder / row["asset"])]
+            event_id = "{" + row["guid"] + "}" if row["guid"] else row["event"]
+            args += [key, event_id, row["bank"], str(folder / row["asset"])]
         environment = dict(os.environ, TEMP=str(folder), TMP=str(folder), TMPDIR=str(folder))
         result = subprocess.run(__name_paths.process_args(args, reads=(1,), writes=()), capture_output=True, text=True, encoding="utf-8", env=environment, check=True)
+        if len(rows) == 1 and not rows[0]["guid"]:
+            rows[0]["guid"] = str(uuid.UUID(result.stderr.strip()))
         records = {}
         for line in result.stdout.splitlines():
             event, duration, samples = line.split("\t")
@@ -301,7 +323,8 @@ def record_audio(source, dotnet, probe, rows, check):
         for row in rows:
             duration, buffer_size = records[row.get("audioTableKey", row["event"])]
             frames = duration * 48
-            padding = buffer_size * 5
+            padding = (acquisition_padding(folder / row["asset"], frames, buffer_size)
+                       if row["id"].removeprefix("Voice_") in PROJECT_VOICES else buffer_size * 5)
             acquired = stereo_clip(folder / row["asset"], frames, padding)
             if row['bank'] == 'bgm4':
                 validate_music_stream(acquired, row['asset'])
@@ -310,7 +333,7 @@ def record_audio(source, dotnet, probe, rows, check):
                 # A fresh non-silent render proves the source is available.
                 # The first retained take is verified against its own SHA-256.
                 persisted = DEST / row["asset"]
-                with wave.open(__name_paths.read_path(str(persisted)), "rb") as music:
+                with wave.open(str(__name_paths.read_path(persisted)), "rb") as music:
                     if (music.getnchannels(), music.getsampwidth(), music.getframerate(), music.getnframes()) != (2, 2, 48000, frames):
                         raise ValueError(f"Unexpected archived native audio format: {persisted}")
                 acquired = __name_paths.read_path(persisted).read_bytes()
@@ -321,6 +344,72 @@ def record_audio(source, dotnet, probe, rows, check):
         return payloads
 
 
+def capture_project_voice(hero, dotnet, probe, sources):
+    # Use only the already imported Japanese bank and its verified character-lab acquisition key.
+    modules = REPO / "Assets/Game/Modules"
+    catalog = json.loads((modules / "CharacterLab/Configs/Catalog.json").read_bytes())
+    character, = (item for item in catalog["characters"] if item["id"] == hero)
+    voice, = (item for item in character["voices"] if item["eventPath"].endswith("/evt/get"))
+    key, event = voice["audioTableKey"], voice["eventPath"]
+    bank = character["voiceBankAddress"].removeprefix("characterlab/source/sound/").removesuffix(".bank")
+    if not (re.fullmatch(r"ja/voc[0-9]+[.]audio_ja", bank) and
+            re.fullmatch("voc_" + hero + r"_(get|gc)(_1)?", key) and
+            re.fullmatch(r"event:/voc/character/[a-zA-Z0-9_]+/evt/get", event)):
+        raise ValueError("Invalid acquisition voice source: " + hero)
+    row = {"id": "Voice_" + hero, "event": event, "guid": "", "bank": bank, "samples": [key],
+           "asset": "Voice" + hero.capitalize() + ".wav", "audioTableKey": key}
+    imports = json.loads((modules / "CharacterPresentation/Configs/ImportManifest.json").read_bytes())
+    work = probe.parent
+    with tempfile.TemporaryDirectory(dir=work, prefix="voice-") as directory:
+        root = Path(directory)
+        for name in ("master", "master.strings", "voc.event", bank):
+            relative = "sound/" + name + ".bank"
+            entry, = (item for item in imports["entries"] if item["source"] == relative)
+            data = read_source(REPO, entry["path"])
+            sha = digest(data)
+            if sha != entry["sourceSha256"] or sha != entry["outputSha256"] or sources.get(relative, sha) != sha:
+                raise ValueError("Mismatched project voice bank: " + relative)
+            sources[relative] = sha
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (root / relative).write_bytes(data)
+        audio = record_audio(root, dotnet, probe, [row], False, root)[row["asset"]]
+    # FMOD may need a different number of silent startup buffers on a later run.
+    # Keep the original take's measured padding only when its PCM is byte-identical.
+    if (DEST / "Presentation.json").exists():
+        previous = [item for item in json.loads((DEST / "Presentation.json").read_bytes())["audio"]
+                    if item["id"] == row["id"]]
+        if previous:
+            prior, = previous
+            if any(prior[name] != row[name] for name in ("event", "guid", "bank", "asset", "audioTableKey")):
+                raise ValueError("Existing acquisition voice has a different source.")
+            if (DEST / row["asset"]).is_file() and (DEST / row["asset"]).read_bytes() == audio:
+                row["mixerPaddingFrames"] = prior["mixerPaddingFrames"]
+    return row, audio
+
+
+def project_voice(hero, dotnet, probe, check):
+    graph = json.loads((DEST / "Presentation.json").read_bytes())
+    manifest = json.loads((DEST / "SourceManifest.json").read_bytes())
+    if digest(json_bytes(graph)) != manifest["outputs"]["presentation.json"]:
+        raise ValueError("Presentation and provenance do not match.")
+    row, audio = capture_project_voice(hero, dotnet, probe, manifest["sources"])
+    existing = next((item for item in graph["audio"] if item["id"] == row["id"]), None)
+    if existing:
+        existing.update(row)
+    else:
+        graph["audio"].append(row)
+    path = DEST / row["asset"]
+    write(path, audio, check)
+    template = (DEST / "VoiceC1062.wav.meta").read_text("utf-8-sig")
+    metadata(path, check, "\n".join(template.splitlines()[2:]) + "\n")
+    payload = json_bytes(graph)
+    manifest["outputs"][path.name] = digest(audio)
+    manifest["outputs"]["presentation.json"] = digest(payload)
+    write(DEST / "Presentation.json", payload, check)
+    write(DEST / "SourceManifest.json", json_bytes(manifest), check)
+    print(row)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=None)
@@ -328,7 +417,10 @@ def main():
     parser.add_argument("--probe", type=Path, default=REPO / ".artifacts/summon-presentation/probe/AudioProbe.dll")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--visual-only", action="store_true", help="Preserve already archived audio while importing native visual dependencies.")
+    parser.add_argument("--project-voice", choices=PROJECT_VOICES, help="Append just the verified in-project acquisition cue.")
     args = parser.parse_args()
+    if args.project_voice:
+        return project_voice(args.project_voice, args.dotnet.resolve(strict=True), args.probe.resolve(strict=True), args.check)
     source = SourceOrigins(project=REPO).resolve('SevenEpicRaw', args.source.absolute() if args.source is not None else None).resolve(strict=True)
     if DEST.resolve().is_relative_to(source):
         raise ValueError("Original source is read-only.")
@@ -337,15 +429,29 @@ def main():
     for path in ("sound/events.yml", "sound/master.bank", "sound/master.strings.bank", "sound/ui1.bank",
                  "sound/ui1.yml", "sound/bgm4.bank", "sound/bgm4.yml", "sound/voc.event.bank"):
         source_hashes[path] = digest(read_source(source, path))
-    for bank in sorted({row["bank"] for row in rows if row["bank"].startswith("ja/")}):
+    native_banks = {row["bank"] for row in rows if row["bank"].startswith("ja/")
+                    and row["id"].removeprefix("Voice_") not in PROJECT_VOICES}
+    for bank in sorted(native_banks):
         for suffix in (".bank", ".yml"):
             path = "sound/" + bank + suffix
             source_hashes[path] = digest(read_source(source, path))
     if not args.visual_only:
-        payloads.update(record_audio(source, args.dotnet.resolve(strict=True), args.probe.resolve(strict=True), rows, args.check))
+        dotnet, probe = args.dotnet.resolve(strict=True), args.probe.resolve(strict=True)
+        payloads.update(record_audio(source, dotnet, probe, rows, args.check))
+        for hero in PROJECT_VOICES:
+            row, audio = capture_project_voice(hero, dotnet, probe, source_hashes)
+            payloads[row["asset"]] = audio
+            rows.append(row)
     graph["audio"] = rows
     payloads["presentation.json"] = json_bytes(graph)
-    existing_outputs = json.loads((__name_paths.read_path(DEST / "source-manifest.json")).read_text("utf-8"))["outputs"] if args.visual_only else {}
+    existing_outputs = {}
+    if args.visual_only:
+        existing = json.loads((DEST / "SourceManifest.json").read_bytes())
+        existing_outputs = existing["outputs"]
+        for row in rows:
+            if row["id"].removeprefix("Voice_") in PROJECT_VOICES:
+                bank = "sound/" + row["bank"] + ".bank"
+                source_hashes[bank] = existing["sources"][bank]
     payloads["source-manifest.json"] = json_bytes({
         "sources": source_hashes,
         "outputs": {**existing_outputs, **{key: digest(data) for key, data in payloads.items()}},

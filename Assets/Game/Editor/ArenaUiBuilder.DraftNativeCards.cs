@@ -21,7 +21,7 @@ namespace AstralOath.Editor
         private static readonly int[] NativeRedBanXs = { -204, -161, -144, -144, -169 };
         private const float NativeSlotHeight = 85f;
 
-        private static BindingMap NativeTeamCard(RectTransform root, int index, bool enemy)
+        private static BindingMap NativeTeamCard(RectTransform root, int index, bool enemy, bool history = false)
         {
             float width = NativeSlotWidths[index];
             float trayEdge = enemy ? width : 0;
@@ -114,6 +114,20 @@ namespace AstralOath.Editor
                 new Vector2(trayEdge + (enemy ? NativeRedBanXs[index] : NativeBlueBanXs[index]), 39.5f),
                 new Vector2(341 * .45f * .78f, 284 * .45f * .78f), new Vector2(.5f, .5f));
             selection.enabled = guard.enabled = mark.enabled = false;
+            if (history)
+            {
+                // The static record uses the draft silhouettes and crop, without any live draft input or effects.
+                button.enabled = false;
+                foreach (var graphic in root.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+                var entries = new List<(string, Object)> {
+                    ("plate", visual), ("portrait", portrait), ("filled", filled), ("role", role), ("element", element),
+                    ("levelRoot", level.gameObject), ("levelValue", levelValue), ("starRoot", starRoot.gameObject),
+                    ("dim", dim), ("mark", mark)
+                };
+                for (int i = 0; i < starImages.Length; i++) entries.Add(("star" + i, starImages[i]));
+                Bind(root, entries.ToArray());
+                return root.GetComponent<BindingMap>();
+            }
             // The set rig uses the same center as the slot glow with additional room for sparks.
             var confirm = Raw(root, "Confirmed pick effect", -104f / width, -104f / NativeSlotHeight,
                 (width + 208f) / width, (NativeSlotHeight + 208f) / NativeSlotHeight);

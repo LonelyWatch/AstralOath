@@ -20,7 +20,7 @@ public sealed class HeroReleaseB06SummonTests
         Assert.Equal(Previous.Concat(Heroes), config.Heroes.Take(releaseCount));
         Assert.Equal(config.Heroes.Length, config.Heroes.Distinct(StringComparer.Ordinal).Count());
         var banner = config.Banners.Single(b => b.Id == "covenant");
-        Assert.Equal(new (string, int, string, int)[]
+        Assert.Equal(new (string, int, string, decimal)[]
         {
             ("hero",3,"elemental",4100), ("hero",3,"moonlight",435),
             ("hero",4,"elemental",450), ("hero",4,"moonlight",50),

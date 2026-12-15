@@ -60,7 +60,7 @@ namespace AstralOath.Client.Tests
             public void SelectVoice(string locale) { }
             public string Resolve(string key) => key == "summon.wish.total" ? "愿望单（{0}/14）" : key;
         }
-        private sealed class Page : IDisposable
+        internal sealed class Page : IDisposable
         {
             internal readonly GameObject canvas;
             internal readonly BindingScope scope = new BindingScope(CancellationToken.None);
@@ -68,10 +68,12 @@ namespace AstralOath.Client.Tests
             internal readonly SummonWindowBinder binder;
             internal readonly BindingMap map;
             private readonly SummonApi api;
-            internal Page(Action<SummonState> configure = null)
+            private readonly bool ownsCanvas;
+            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null)
             {
-                canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
-                canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+                ownsCanvas = render == null;
+                canvas = render?.Root ?? new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
+                if (ownsCanvas) canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
                 var registry = new UIViewRegistry(); registry.Register<SummonWindow>();
                 var assets = new Assets();
                 view = registry.CreateAsync<SummonWindow>(assets, canvas.transform, scope).GetAwaiter().GetResult();
@@ -83,7 +85,7 @@ namespace AstralOath.Client.Tests
                     AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<SummonPresentation>("Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset"),
                     assets,
-                    new Locale(), () => Task.CompletedTask);
+                    locale ?? new Locale(), () => Task.CompletedTask);
                 var ids = art.heroes.Take(7).Select(hero => hero.id).ToArray();
                 var initial = new SummonState
                 {
@@ -96,7 +98,109 @@ namespace AstralOath.Client.Tests
             }
             internal RawImage Image(int index) => map.Require<RawImage>("wishHero" + index);
             internal HeroRosterPortrait[] Portraits => (HeroRosterPortrait[])typeof(SummonWindowBinder).GetField("wishPortraits", Private).GetValue(binder);
-            public void Dispose() { scope.Dispose(); api.Dispose(); Object.Destroy(canvas); }
+            public void Dispose() { scope.Dispose(); api.Dispose(); if (ownsCanvas) Object.Destroy(canvas); }
+        }
+
+        internal static LocaleService Chinese()
+        {
+            var source = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json");
+            var rows = Newtonsoft.Json.Linq.JObject.Parse(source.text)["rows"]
+                .ToDictionary(r => (string)r["key"], r => (string)r["text"]);
+            return new LocaleService(new System.Collections.Generic.Dictionary<string,
+                System.Collections.Generic.IReadOnlyDictionary<string, string>> { ["zh-Hans"] = rows }, "zh-Hans", "ja", "ja");
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator MysticQuotesUseOnlyMedalsAndRestoreCovenantAndRepeat()
+        {
+            var pool = Newtonsoft.Json.JsonConvert.DeserializeObject<SummonBanner>(@"{
+                ""id"":""moonlight"", ""title"":""月光召唤"", ""revision"":""rotation"", ""payment"":""mystic_medals"",
+                ""featuredHero"":""c2049"", ""bookmarksPerDraw"":50, ""guaranteeAfter"":200, ""misses"":9,
+                ""featuredHeroes"":[{""heroId"":""c2049"",""skillId"":""c2049.s3"",""background"":""arena"",""poster"":""hero""}],
+                ""entries"":[{""kind"":""hero"",""templateId"":""c2049"",""stars"":5,""featured"":true,""weight"":62500},
+                    {""kind"":""artifact"",""templateId"":""efw01"",""stars"":5,""weight"":9937500}]}");
+            var output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            using var render = new AnchorRenderScope(new Vector2Int(2464, 1200));
+            using var page = new Page(state =>
+            {
+                state.bookmarks = 226;
+                state.mysticMedals = 530;
+                state.galaxyBookmarks = 2;
+                state.banners[0].bookmarksPerDraw = 5;
+                state.banners = state.banners.Append(pool).ToArray();
+            }, render, Chinese());
+            void Capture(string name)
+            {
+                if (string.IsNullOrEmpty(output)) return;
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                render.Capture(new AnchorRenderScope.Frame { state = name, crop = new Rect(0, 0, 2464, 1200) }, output, null);
+            }
+            string Label(string key) => page.map.Require<GameText>(key).text;
+            void Click(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
+            Sprite Coin(string key) => page.map.Require<Image>(key).sprite;
+            SummonRequest Quote() => (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
+            var medal = page.map.Require<GameText>("mysticBalance").GetComponentInParent<BindingMap>(true).Require<Image>("icon").sprite;
+            Assert.That(medal, Is.Not.Null);
+            yield return null;
+            yield return null;
+            Capture("Mystic");
+            Click("ten");
+            yield return null;
+            Capture("MysticConfirm");
+            Assert.That(Quote().payment, Is.EqualTo("mystic_medals"));
+            Assert.That(Coin("singleCoin"), Is.SameAs(medal));
+            Assert.That(Coin("tenCoin"), Is.SameAs(medal));
+            Assert.That(Coin("confirmCoin"), Is.SameAs(medal));
+            Assert.That(Label("singlePrice"), Is.EqualTo("50"));
+            Assert.That(Label("tenPrice"), Is.EqualTo("500"));
+            Assert.That(Label("confirmCost"), Is.EqualTo("500"));
+            StringAssert.Contains("神秘奖牌", Label("confirmPrompt"));
+            StringAssert.Contains("530", Label("confirmBody"));
+            StringAssert.Contains("191", Label("confirmHeroPity"));
+            Click("confirmNo");
+            yield return null;
+            Click("info");
+            Click("infoRatesTab");
+            Assert.That(page.map.Require<RectTransform>("infoHeroColumn")
+                .GetComponentsInChildren<GameText>().Any(text => text.text == "0.625%"), Is.True);
+            Click("infoClose");
+            yield return null;
+
+            var receipt = Newtonsoft.Json.JsonConvert.DeserializeObject<SummonReceipt>(@"{
+                ""bannerId"":""moonlight"", ""revision"":""rotation"", ""payment"":""mystic_medals"",
+                ""count"":10, ""cost"":500, ""bookmarks"":226, ""mysticMedals"":30, ""misses"":6}");
+            receipt.results = Enumerable.Range(1, 10).Select(i => new SummonReward
+                { position = i, kind = "hero", templateId = i == 4 ? "c2049" : "c1001", stars = i == 4 ? 5 : 3 }).ToArray();
+            var play = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private)
+                .Invoke(page.binder, new object[] { receipt, page.scope.Token, false });
+            Click("skip");
+            while (!play.IsCompleted) yield return null;
+            play.GetAwaiter().GetResult();
+            yield return null;
+            Capture("MysticResult");
+            Assert.That(Label("mysticBalance"), Is.EqualTo("30"));
+            Assert.That(Label("balance"), Is.EqualTo("226"));
+            Assert.That(Coin("resultAgainCurrency"), Is.SameAs(medal));
+            Assert.That(Label("resultAgainPrice"), Is.EqualTo("500"));
+            Click("resultAgain");
+            Assert.That(Quote().payment, Is.EqualTo("mystic_medals"));
+            Assert.That(Label("confirmBody"), Is.EqualTo("材料不足"));
+            StringAssert.Contains("194", Label("confirmHeroPity"));
+            Click("confirmNo");
+            yield return null;
+            Click("resultClose");
+            yield return null;
+            Click("single");
+            Assert.That(Quote().payment, Is.EqualTo("mystic_medals"));
+            Assert.That(Label("confirmCost"), Is.EqualTo("50"));
+            Click("confirmNo");
+            yield return null;
+            Click("covenant");
+            Click("single");
+            Assert.That(Quote().payment, Is.EqualTo("bookmarks"));
+            Assert.That(Coin("confirmCoin"), Is.SameAs(Coin("normalCoin")));
+            Assert.That(Label("confirmCost"), Is.EqualTo("5"));
         }
 
         [UnityTest]
@@ -117,11 +221,7 @@ namespace AstralOath.Client.Tests
                 state.bookmarks = 60;
                 state.banners = state.banners.Append(banner).ToArray();
             });
-            var source = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json");
-            var rows = Newtonsoft.Json.Linq.JObject.Parse(source.text)["rows"]
-                .ToDictionary(r => (string)r["key"], r => (string)r["text"]);
-            var locale = new LocaleService(new System.Collections.Generic.Dictionary<string,
-                System.Collections.Generic.IReadOnlyDictionary<string, string>> { ["zh-Hans"] = rows }, "zh-Hans", "ja", "ja");
+            var locale = Chinese();
             typeof(SummonWindowBinder).GetField("locale", Private).SetValue(page.binder, locale);
             void Render() => typeof(SummonWindowBinder).GetMethod("RenderMain", Private).Invoke(page.binder, null);
             string Label(string key) => page.map.Require<GameText>(key).text;

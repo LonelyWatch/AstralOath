@@ -35,7 +35,32 @@ namespace AstralOath.Client.Common
                     Box(DirectoryLayout.Role(root,"Header"),root,0,0,1,.092f,true,false,.5f,1);var body=DirectoryLayout.Role(root,"Body");Box(body,root,.10f,.115f,.80f,.85f,true,true);
                     Area(body,"HistoryIcon",0,0,.035f,.075f);Box(Button("mine"),body,.05f,0,.19f,.085f,false,false,0);Box(Button("all"),body,.25f,0,.19f,.085f,false,false,0);Area(body,"Rule",0,.093f,1,.008f,true);Box((RectTransform)bindings.Require<ScrollRect>("list").transform,body,0,.12f,1,.72f,true,true);
                     Box(Text("status"),body,.12f,.4f,.76f,.09f);Box(Button("previous"),body,.235f,.89f,.18f,.085f);Box(Button("next"),body,.585f,.89f,.18f,.085f);Box(Text("page"),body,.43f,.89f,.14f,.085f);
-                    var detail=(RectTransform)bindings.Require<GameObject>("detail").transform;var frame=detail.GetComponent<BindingMap>().Require<RectTransform>("body");Box(frame,detail,.13f,.12f,.74f,.76f,true,true);Box(Text("detailTitle"),frame,.045f,.08f,.91f,.08f);Area(frame,"TitleRule",.045f,.18f,.91f,.008f,true);Box(Text("detailAlly"),frame,.045f,.215f,.43f,.52f);Box(Text("detailEnemy"),frame,.525f,.215f,.43f,.52f);Box(Text("detailStatus"),frame,.045f,.75f,.91f,.075f);Box(Button("detailReplay"),frame,.39f,.84f,.22f,.085f);
+                    // Match cards share one fixed design canvas. Fit the complete frame, including the fifth plates.
+                    var detail=(RectTransform)bindings.Require<GameObject>("detail").transform;
+                    var frame=detail.GetComponent<BindingMap>().Require<RectTransform>("body");
+                    owned.Add(frame);
+                    if(write)
+                    {
+                        frame.anchorMin=frame.anchorMax=frame.pivot=new Vector2(.5f,.5f);
+                        frame.sizeDelta=new Vector2(935,703)*1.5f;
+                        float scale=Mathf.Min(detail.rect.width/1500f,detail.rect.height/1080f);
+                        frame.anchoredPosition=new Vector2(0,21.75f*scale);
+                        frame.localScale=Vector3.one*Mathf.Max(scale,.01f);
+                    }
+                    Box(Text("detailTitle"),frame,.078f,.067f,.84f,.058f);
+                    Area(frame,"TitleRule",.065f,.130f,.865f,.017f,true);
+                    Box(Text("detailAlly"),frame,.062f,.165f,.42f,.57f);
+                    Box(Text("detailEnemy"),frame,.518f,.165f,.42f,.57f);
+                    if (Text("detailAlly").gameObject.activeSelf)
+                    {
+                        Box(Text("detailStatus"),frame,.07f,.755f,.86f,.056f);
+                        Box(Button("detailReplay"),frame,.397f,.829f,.206f,.071f);
+                    }
+                    else
+                    {
+                        Box(Text("detailStatus"),frame,.329f,.594f,.342f,.080f);
+                        Box(Button("detailReplay"),frame,.357f,.694f,.206f,.071f);
+                    }
                     if(write)bindings.Require<GameObject>("row").GetComponent<RecordsLayout>().SetLayoutHorizontal();break;
                 }
                 case Section.Row:

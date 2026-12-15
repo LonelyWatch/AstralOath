@@ -691,7 +691,7 @@ namespace AstralOath.Client.BattleScene
                     // Camera moves and hit effects still show the boss and its damage trail.
                     // Only an actual cut-in replaces the battlefield during a skill.
                     bossHud.Show(boss,sprites,bossView?.PresentedHealth??0,bossView?.PresentedMaximumHealth??1,bossStatuses,
-                        !entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered,IsPaused?0:delta,!Busy);
+                        !entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered,bossView?.PresentedLossEnd??0f,!Busy);
                 }
                 if (!IsPaused)
                 {
@@ -2037,7 +2037,6 @@ namespace AstralOath.Client.BattleScene
             private bool warnedAnchor, deathStarted;
             private Bounds defeatTargetBounds;
             private bool shown = true;
-            private bool bossMarkerHidden;
             private long presentedHealth;
             private long presentedShield;
             private int maximumHealth;
@@ -2132,6 +2131,7 @@ namespace AstralOath.Client.BattleScene
             public BattlePreviewActor Actor { get; }
             public Image Health { get; }
             internal long PresentedHealth => Math.Max(0L, presentedHealth);
+            internal float PresentedLossEnd => status.LossEnd;
             internal int PresentedMaximumHealth => Math.Max(0, maximumHealth);
             public RectTransform FeedbackAnchor { get; }
             public Vector3 Center => Actor.Bounds.center;
@@ -2142,7 +2142,7 @@ namespace AstralOath.Client.BattleScene
             public bool IsDying => death?.IsRunning == true;
             public bool DeathStarted => deathStarted;
             public bool BlocksNextAction => deathStarted && !death.BodyComplete;
-            internal void SetBossMarkerHidden(bool value)=>bossMarkerHidden=value;
+            internal void SetBossMarkerHidden(bool value)=>status.UsesBossHeader=value;
 
             private Vector3 StatusAnchor()
             {
@@ -2160,6 +2160,7 @@ namespace AstralOath.Client.BattleScene
                 if (marker.activeInHierarchy || targetBadge.IsShown && deathStarted)
                 {
                     status.ScaleAnchor = body ? body.transform : Actor.transform;
+                    status.ModelScale = body ? Actor.BattleDisplayScale : 1f;
                     status.LateTick(camera);
                     if (deathStarted && targetBadge.IsShown)
                     {
@@ -2174,7 +2175,7 @@ namespace AstralOath.Client.BattleScene
                 // Source layouts own body masking. Read the current skeleton, never last-frame
                 // Renderer.isVisible or the presence of auxiliary particles/shadows.
                 bool keepMarker = deathStarted ? death.StatusOpacity > 0f : shown;
-                bool visible = keepMarker && !bossMarkerHidden && BattlePreviewActor.IsBodyVisible(body);
+                bool visible = keepMarker && !status.UsesBossHeader && BattlePreviewActor.IsBodyVisible(body);
                 if (marker.activeSelf != visible) marker.SetActive(visible);
             }
             public void TickVisual(float delta)

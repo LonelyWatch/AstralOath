@@ -91,6 +91,14 @@ void Record(string path, string guid, string bank, string target)
         }
         else
         {
+            if (guid.StartsWith("event:/voc/character/", StringComparison.Ordinal))
+            {
+                if (!guid.EndsWith("/evt/get", StringComparison.Ordinal))
+                    throw new InvalidDataException("Expected an acquisition voice event.");
+                Check(studio.getEvent(guid, out var acquisition), "Resolve project acquisition event");
+                Check(acquisition.getID(out var id), "Read project acquisition event ID");
+                Console.Error.WriteLine(new Guid(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref id, 1))));
+            }
             Check(studio.getSoundInfo(path, out var sample), "Resolve original Japanese sample");
             Check(core.createSound(sample.name_or_data, sample.mode | FMOD.MODE.CREATESAMPLE | FMOD.MODE.LOOP_OFF,
                 ref sample.exinfo, out var voice), "Load original acquisition voice");

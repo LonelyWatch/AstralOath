@@ -29,7 +29,8 @@ namespace AstralOath.Client.Summon
     [Serializable, Preserve]
     public sealed class SummonBanner
     {
-        public string id, revision, title, featuredHero, featuredArtifact;
+        internal const string MysticMedals = "mystic_medals";
+        public string id, revision, title, featuredHero, featuredArtifact, payment;
         public int misses, guaranteeAfter, bookmarksPerDraw;
         public bool dailyFree, allowsEpicBookmarks, usesWishlist;
         public string startUtc, endUtc;
@@ -57,6 +58,7 @@ namespace AstralOath.Client.Summon
     {
         public string requestId, bannerId, revision, payment;
         public int count, cost, bookmarks, epicBookmarks, misses;
+        public int? mysticMedals;
         public bool freeAvailable;
         public SummonReward[] results;
     }
@@ -117,24 +119,27 @@ namespace AstralOath.Client.Summon
         public async Task<SummonReceipt> DrawAsync(SummonRequest request, CancellationToken token)
         {
             var receipt = await Send<SummonReceipt>(HttpMethod.Post, "/draw", request, token);
-            ApplyReceipt(request.requestId, receipt);
+            ApplyReceipt(request, receipt);
             return receipt;
         }
         public async Task<SummonReceipt> ReceiptAsync(string id, CancellationToken token)
         {
             var receipt = await Send<SummonReceipt>(HttpMethod.Get, "/draw/" + id, null, token, missingAllowed: true);
-            if (receipt != null && Pending?.requestId == id) ApplyReceipt(id, receipt);
+            if (receipt != null && Pending?.requestId == id) ApplyReceipt(Pending, receipt);
             return receipt;
         }
-        private void ApplyReceipt(string id, SummonReceipt receipt)
+        private void ApplyReceipt(SummonRequest request, SummonReceipt receipt)
         {
-            if (receipt?.requestId != id || receipt?.results == null || receipt.results.Length != receipt.count ||
+            if (receipt == null || receipt.requestId != request.requestId || receipt.bannerId != request.bannerId ||
+                receipt.revision != request.revision || receipt.payment != request.payment || receipt.count != request.count ||
+                receipt.payment == SummonBanner.MysticMedals && receipt.mysticMedals is not >= 0 ||
+                receipt.results == null || receipt.results.Length != receipt.count ||
                 receipt.count is not (1 or 10) || receipt.results.Any(item => !ValidGrant(item)))
             {
                 InventoryUncertain?.Invoke();
                 throw new IOException("Invalid summon grant receipt.");
             }
-            if (appliedDraws.Add(id))
+            if (appliedDraws.Add(request.requestId))
                 InventoryGranted?.Invoke(receipt.results.Where(item => !item.inStorage).ToArray());
         }
         private static bool ValidGrant(SummonReward item) =>

@@ -8,6 +8,12 @@
 
 增加新效果时，先用 `Tools/Arena/ImportFilterList.py --refresh-keys --check` 检查原位映射，用 `EffectFilterKey` 汇总能触发相同效果的不同战斗操作。回避、无视伤害分配分别对应 `common_17`、`common_21`。原生槽位存在时沿用其顺序和节点 ID，仅给缺少原生槽位的状态追加选项，再运行 `HeroUiAuthor.Generate` 及 `ArenaUiBuilder.SyncRosterEffects`。后者同步已有选项的可选性和扩展项。主页与竞技场共用一份筛选预制，须同时检查两边的英雄索引。
 
+## 回放详情
+
+从战斗记录打开「战斗信息」。模拟战读取战报的 `configuration.formation`，按双方实际选择顺序排五张卡，在原位标记被禁英雄。先选方和双方预禁分别读取 `firstPick` 与各方的 `Prebans`。竞技场和缺少可信选人记录的旧对局按出场槽位显示，保留第五位空底。地下城沿用统计页。
+
+`RecordLineup` 校验位置和英雄身份，`BattleRecordsBinder` 管理卡片、头像租约、统计切换和回放入口。更新详情预制使用 `ArenaUiBuilder.UpgradeRecordTeams`，修改生成逻辑时同时检查完整生成和增量路径。
+
 ## 共用备战编队
 
 `FormationPresenter.BindModels` 按模板和元素皮肤复用已就绪的待机模型，先移出所有旧站位，再匹配新站位。页内最多保留四名当前角色和四名最近使用的角色。暂存角色停止动画与相机，其额外 ARGB32 渲染纹理合计上限为 32 MiB，超限按最早移出顺序释放。未完成的加载随换队取消，关页释放全部角色。首次进入、缓存淘汰及模型或皮肤不同的情况仍按需加载。

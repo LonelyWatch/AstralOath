@@ -331,6 +331,71 @@
           "basisPoints": 70
         }
       ]
+    },
+    {
+      "id": "moonlight",
+      "title": "月光召唤",
+      "startUtc": "2026-12-02T19:00:00Z",
+      "featuredHeroes": [
+        {
+          "heroId": "c2049",
+          "skillId": "c2049.s3",
+          "background": "arena",
+          "poster": "hero"
+        }
+      ],
+      "payment": "mystic_medals",
+      "bookmarksPerDraw": 50,
+      "pityMisses": 200,
+      "groups": [
+        {
+          "kind": "hero",
+          "stars": 3,
+          "selection": "elemental",
+          "basisPoints": 4100
+        },
+        {
+          "kind": "hero",
+          "stars": 4,
+          "selection": "elemental",
+          "basisPoints": 360
+        },
+        {
+          "kind": "hero",
+          "stars": 5,
+          "selection": "elemental",
+          "basisPoints": 62.5
+        },
+        {
+          "kind": "hero",
+          "stars": 4,
+          "selection": "moonlight",
+          "basisPoints": 90
+        },
+        {
+          "kind": "hero",
+          "selection": "featured",
+          "basisPoints": 62.5
+        },
+        {
+          "kind": "artifact",
+          "stars": 3,
+          "selection": "all",
+          "basisPoints": 4500
+        },
+        {
+          "kind": "artifact",
+          "stars": 4,
+          "selection": "all",
+          "basisPoints": 650
+        },
+        {
+          "kind": "artifact",
+          "stars": 5,
+          "selection": "all",
+          "basisPoints": 175
+        }
+      ]
     }
   ]
 }

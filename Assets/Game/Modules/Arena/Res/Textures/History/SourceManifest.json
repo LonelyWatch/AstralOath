@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "release": "pack-15-r4262",
+  "sourceRoot": "SevenEpicRaw",
+  "assets": [
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/History/HistoryRail.png",
+      "source": "img/_bg_black_gold_c2.png",
+      "sourceSha256": "6ef2ef14524825ebcff06f8c64136833d965e75af920fc9f93039825ebd2e0cb",
+      "outputSha256": "6ef2ef14524825ebcff06f8c64136833d965e75af920fc9f93039825ebd2e0cb",
+      "width": 575,
+      "height": 750,
+      "unityBorderLbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/History/FirstBalloon.png",
+      "source": "img/cm_ballonsm.png",
+      "sourceSha256": "4402c702c60c47d962270871f3ac055c70faf51f3dff25149f79e191495603dc",
+      "outputSha256": "4402c702c60c47d962270871f3ac055c70faf51f3dff25149f79e191495603dc",
+      "width": 58,
+      "height": 58,
+      "sourceCapXywh": [
+        20,
+        20,
+        18,
+        18
+      ],
+      "unityBorderLbrt": [
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/History/FirstArrow.png",
+      "source": "img/cm_ballonsm_arrow.png",
+      "sourceSha256": "46d81572440c5e6e35a4d64768bb908bc872a899b557e5ee5229f5d149b1e70a",
+      "outputSha256": "46d81572440c5e6e35a4d64768bb908bc872a899b557e5ee5229f5d149b1e70a",
+      "width": 24,
+      "height": 14,
+      "unityBorderLbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Arena/Res/Textures/History/WatchReplay.png",
+      "source": "img/icon_menu_replay.png",
+      "sourceSha256": "03c6615bf8fdcd639eb4df4fd22b7ddfa2d0b35d580e2a6f03542d6803bc1d71",
+      "outputSha256": "03c6615bf8fdcd639eb4df4fd22b7ddfa2d0b35d580e2a6f03542d6803bc1d71",
+      "width": 100,
+      "height": 100,
+      "unityBorderLbrt": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

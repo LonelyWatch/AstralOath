@@ -14,6 +14,7 @@
 - `GET /api/battle-records?scope=mine|all&before=<id>&limit=20`：`records` 与 `nextCursor`。默认mine/20，limit为1..50，游标为严格正整数，按编号降序。
 - summary：`id`数字字符串、`number`补零字符串、`mode`为arena/tower、`ally/enemy{name,avatarId}`、`outcome/turns/startedAt/completedAt/contentHash/rulesVersion/replayVersion`。`replayAvailable=false/replayUnavailableReason=presentation_archive_unknown` 表示没有固定历史签名资源身份，只能查看结果；不假称画面可复现。
 - `GET /api/battle-records/{id}`：`record` summary、`initial`、`result`（均既有BattleSnapshot wire）、`seed`数字字符串、`configuration`完整catalog/阵容/装备/技能/神器规则、`presentation{catalogHash,archiveId}`。
+- 模拟战（`mode=arena`）在开战时冻结 `configuration.formation`。`host/guest` 存四名英雄的最终站位，`hostPicks/guestPicks` 分别按双方选角顺序保存五个英雄 ID，`hostBannedHeroId/guestBannedHeroId` 分别指房主队伍和客人队伍中被对方终禁的英雄。详情按选角顺序标出终禁位，只为实际出战者展示战斗统计。历史记录缺少选角信息时只显示真实出战阵容，固定防守竞技场（`mode=tower`）同样保留空的第五格。详情中的 `firstPick` 为当局先选方（`host` 或 `guest`），`hostPrebans/guestPrebans` 分别保存己方预禁的英雄 ID，双方可重复选中同一名英雄。旧记录缺失时不推断先选方或预禁。列表不包含这些字段。
 - `GET /api/battle-records/{id}/replay?after=-1&limit=20`：升序`steps`与可空整数`nextCursor`，最后一页null。帧含`index/side/decisionMilliseconds/totalWaitMilliseconds/serverTimeout/command/update`。update沿用BattlePreviewUpdate的snapshot/events/openingSnapshot格式。帧0为开场，包含NPC先动；先载initial，再按事件游标和现有openingSnapshot语义播放各帧。逐页读取，禁止把公开回放作为真实commands重新提交或结算奖励。
 
 模拟战保存双方各自首次ready的服务器毫秒；ready迟于表现兜底也记录，但不延长原决策截止。decisionMilliseconds取当前行动方ready至输入被接受前的等待，总等待覆盖该回合创建至输入时刻；无ready时按权威兜底起点记录。超时帧显式serverTimeout。它是服务端观测，包含网络/处理时差，不伪称测到玩家设备本地点击的精确时刻。

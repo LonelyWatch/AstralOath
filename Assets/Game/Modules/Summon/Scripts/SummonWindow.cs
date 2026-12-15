@@ -37,13 +37,19 @@ namespace AstralOath.Client.Summon
         internal CanvasGroup Group(string key) => Bindings.Require<CanvasGroup>(key);
         internal RawImage Raw(string key) => Bindings.Require<RawImage>(key);
         internal RawImage Effects => Raw("effectCanvas");
-        internal Image PickupPoster(GameButton button, bool selected, bool unowned)
+        internal Image PickupPoster(GameButton button, bool selected, bool unowned, bool moon)
         {
             button.transform.localScale = Vector3.one * (selected ? 1.1f : 1f);
             var mask = button.transform.GetChild(1);
             button.transform.GetChild(0).gameObject.SetActive(selected);
-            mask.GetChild(1).gameObject.SetActive(unowned);
-            return mask.GetChild(0).GetComponent<Image>();
+            var background = mask.GetChild(0).GetComponent<Image>();
+            background.gameObject.SetActive(moon);
+            background.color = selected ? Color.white : new Color32(160, 160, 160, 255);
+            var portrait = mask.GetChild(1).GetComponent<Image>();
+            portrait.preserveAspect = moon;
+            portrait.rectTransform.localScale = Vector3.one * (moon ? 1.32f : 1f);
+            mask.GetChild(2).gameObject.SetActive(unowned);
+            return portrait;
         }
 
         internal RectTransform CreatePickupScroll(RectTransform first, Vector2 position, Vector2 pitch)
@@ -69,6 +75,53 @@ namespace AstralOath.Client.Summon
             first.SetParent(content, false);
             first.anchoredPosition = pitch * .5f;
             return viewport;
+        }
+
+        private const float PickupCaptionY = -2.15997219f;
+        private Sprite pickupTag;
+        private bool moonVisible;
+        internal BindingMap MoonAvatar(string suffix) => Bindings.Require<BindingMap>("moonAvatar" + suffix);
+
+        internal void ShowMoon(bool visible, bool pair)
+        {
+            moonVisible = visible;
+            Panel("moonPanel").SetActive(visible);
+            Panel("moonDivider").SetActive(pair);
+            Group("moonSlot2").gameObject.SetActive(pair);
+            var first = (RectTransform)Group("moonSlot").transform;
+            first.anchoredPosition = new Vector2(pair ? -590f : -408f, first.anchoredPosition.y);
+            CoverMoonBackdrop();
+            var tag = Text("bannerTitle").transform.parent.GetComponent<Image>();
+            if (!pickupTag) pickupTag = tag.sprite;
+            tag.sprite = visible ? Image("moonTag").sprite : pickupTag;
+            PositionPickupCaption();
+        }
+
+        private void CoverMoonBackdrop()
+        {
+            if (!moonVisible) return;
+            var image = Raw("featuredBackdropImage");
+            if (!image.texture || image.texture != Image("moonBackdrop").sprite.texture) return;
+            var area = image.rectTransform.rect;
+            if (area.width <= 0 || area.height <= 0) return;
+            float ratio = area.width * image.texture.height / (area.height * image.texture.width);
+            float w = Mathf.Min(ratio, 1), h = Mathf.Min(1 / ratio, 1);
+            image.uvRect = new Rect((1 - w) * .5f, (1 - h) * .5f, w, h);
+        }
+
+        // The atlas importer verifies the linear ring_2 keys against gacha_special_ceiling_select.scsp.
+        private static float MoonRotation(float t)
+        {
+            if (t < .3333f) return Mathf.Lerp(0, 90, t / .3333f);
+            if (t < .6666f) return Mathf.Lerp(90, 190, (t - .3333f) / .3333f);
+            if (t < 1f) return Mathf.Lerp(190, 270, (t - .6666f) / .3334f);
+            return Mathf.Lerp(270, 360, (t - 1f) / .3333f);
+        }
+
+        private void PositionPickupCaption()
+        {
+            var caption = (RectTransform)Text("featuredHero").transform.parent;
+            caption.anchoredPosition = new Vector2(caption.anchoredPosition.x, moonVisible ? -170f : PickupCaptionY);
         }
 
         internal void SetFeaturedGrade(int stars)
@@ -118,12 +171,36 @@ namespace AstralOath.Client.Summon
             var infoSheet = Items("infoSheet");
             var viewport = (RectTransform)Root.transform;
             Vector2 lastSize = Vector2.zero;
+            var firstSpin = Items("moonSpin");
+            var secondSpin = Items("moonSpin2");
+            var offer = Group("featuredOfferLayer");
+            var panel = Panel("moonPanel");
+            var left = Group("moonSlot");
+            var right = Group("moonSlot2");
+            int lastFrame = -1;
             void Resize()
             {
+                if (moonVisible && panel.activeInHierarchy)
+                {
+                    bool visible = offer.alpha > .01f;
+                    if (left.interactable != visible)
+                    {
+                        left.interactable = right.interactable = visible;
+                        left.blocksRaycasts = right.blocksRaycasts = visible;
+                    }
+                    if (visible && lastFrame != Time.frameCount)
+                    {
+                        lastFrame = Time.frameCount;
+                        var selected = firstSpin.gameObject.activeInHierarchy ? firstSpin : secondSpin;
+                        selected.localRotation = Quaternion.Euler(0, 0, MoonRotation((float)(Time.unscaledTimeAsDouble % 1.3333d)));
+                    }
+                }
                 Vector2 size = viewport.rect.size;
                 if (size == lastSize || size.x <= 0f || size.y <= 0f) return;
                 lastSize = size;
                 LayoutTail(Bindings);
+                PositionPickupCaption();
+                CoverMoonBackdrop();
                 float sheetScale = Mathf.Min(size.x / (infoSheet.sizeDelta.x + 24f), size.y / 1080f);
                 infoSheet.localScale = new Vector3(sheetScale, sheetScale, 1f);
                 float scale = Mathf.Min(size.x / designSize.x, size.y / designSize.y);
@@ -190,7 +267,7 @@ namespace AstralOath.Client.Summon
             var portrait=R("upPortrait");float posterWidth=((RectTransform)portrait.parent).rect.width;
             Box(portrait,1701*portrait.GetComponent<AspectRatioFitter>().aspectRatio,1701,posterWidth*-.084f,-310.500031f);
             var caption=(RectTransform)R("featuredHero").parent;
-            Box(caption,459,210,posterWidth*-.332f,-2.15997219f);
+            Box(caption,459,210,posterWidth*-.332f,PickupCaptionY);
             var artifact=R("artifactFrame");
             Box(artifact,408.24f,645.839966f,((RectTransform)artifact.parent).rect.width*.482f,63.7200012f);
 
@@ -228,6 +305,23 @@ namespace AstralOath.Client.Summon
             foreach (string key in new[] { "covenantBackdrop", "upBackdrop", "wishRoster", "heroCaption", "artifactCaption", "artifactFrame", "featuredBadges", "confirmHeroRow", "covenantSelected", "iseriaSelected" }) _ = Panel(key);
             _ = Group("featuredActorLayer");
             _ = Group("featuredOfferLayer");
+            _ = Panel("moonPanel");
+            _ = Image("moonTag");
+            _ = Image("moonGradient");
+            _ = Image("moonBackdrop");
+            _ = Image("moonBanner");
+            _ = Panel("moonDivider");
+            foreach (var suffix in new[] { "", "2" })
+            {
+                _ = Group("moonSlot" + suffix);
+                _ = Panel("moonLight" + suffix);
+                _ = Items("moonSpin" + suffix);
+                _ = Button("moonSelect" + suffix);
+                _ = Button("moonInspect" + suffix);
+                _ = Text("moonName" + suffix);
+                _ = Image("moonElement" + suffix);
+                MoonAvatar(suffix).Validate();
+            }
             _ = Group("featuredScenery");
             _ = Raw("featuredBackdropImage");
             _ = Raw("featuredSkillCanvas");

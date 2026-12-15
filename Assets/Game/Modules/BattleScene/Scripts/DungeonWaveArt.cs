@@ -26,6 +26,8 @@ namespace AstralOath.Client.BattleScene
         public TMP_FontAsset counterFont;
         public Material counterInk;
         public Sprite healthFill,healthTrail,healthSplit;
+        // Indexed by BattleElement, using the ringless cm_icon_pro sprites.
+        public Sprite[] bossElements=System.Array.Empty<Sprite>();
         public DungeonSkillCharge[] skillCharges=System.Array.Empty<DungeonSkillCharge>();
         public AudioClip bossWarning,bossEncounter,stageClear;
         public AudioClip entryEncounterSound;

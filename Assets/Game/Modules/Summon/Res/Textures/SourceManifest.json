@@ -860,6 +860,141 @@
       "outputSha256": "64aa84cfda19556b303a0b86920e517346ff06af3a7d86a285bce39e7553efaf",
       "width": 84,
       "height": 84
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/GachaSpecialBg1.png",
+      "source": "img/gacha_special_bg_1.png",
+      "sourceSha256": "09398084068b1f4a7e4d984054254ca26dfc8e9bc0cd68be757cf7e9cc1e8876",
+      "outputSha256": "09398084068b1f4a7e4d984054254ca26dfc8e9bc0cd68be757cf7e9cc1e8876",
+      "width": 1600,
+      "height": 652
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonTag.png",
+      "source": "img/renew_main_hud_btn_deco_special.png",
+      "sourceSha256": "c8821db81239de0f875acbf8441a9fc6e55eb78cd46bd3cc6c1832618147bf35",
+      "outputSha256": "c8821db81239de0f875acbf8441a9fc6e55eb78cd46bd3cc6c1832618147bf35",
+      "width": 96,
+      "height": 44
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonZoom.png",
+      "source": "img/cm_icon_etczoomer_b.png",
+      "sourceSha256": "4d9c94cabde2d458d346b93c4abc75a690b37f37e4b081792209ed4135b2acde",
+      "outputSha256": "4d9c94cabde2d458d346b93c4abc75a690b37f37e4b081792209ed4135b2acde",
+      "width": 31,
+      "height": 31
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonDivider.png",
+      "source": "img/_bar_28.png",
+      "sourceSha256": "5d615075c805199e86382fb84aa313a5daace48c044aae72fa2105b0464e7293",
+      "outputSha256": "5d615075c805199e86382fb84aa313a5daace48c044aae72fa2105b0464e7293",
+      "width": 28,
+      "height": 256
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/GachaBgSpecial.png",
+      "source": "banner/gacha_bg_special.png",
+      "sourceSha256": "df82646c79eb4e0fa74244e9df2ef094b4174a5454097834e864e5de72f4bf7a",
+      "outputSha256": "df82646c79eb4e0fa74244e9df2ef094b4174a5454097834e864e5de72f4bf7a",
+      "width": 1600,
+      "height": 720
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/MoonRing.png",
+      "source": "effect/gacha_special_ceiling_select.sct",
+      "sourceSha256": "e48337781a58af0af44b2f416a270ac3c63999c38ec97802a03de2f5c3fb4678",
+      "outputSha256": "e33dbf2194d79ab37d4a21e7e8eadfdc0cff0efe0790f5e1d62917111c4598bc",
+      "width": 188,
+      "height": 275,
+      "tracks": {
+        "effect/gacha_special_ceiling_select.atlas": "64a3d3a0401f10246080651ac1f836aaa5078f50e473495a7c8772edb1a9b682",
+        "effect/gacha_special_ceiling_select.scsp": "98bfd682d9a71af05bde1442e1a3f36776cb16e2211a8efb1dee8692079fc2af",
+        "effect/gacha_special_ceiling_select.cfx": "5f66b7d7e09fa7b8ea3e0e2e615eb220a0c46b7d18f7eab7d8ee555f9f2f83b6"
+      },
+      "layers": [
+        {
+          "name": "gacha_special_ceiling_select_ring_1",
+          "spin": false,
+          "rotated": false,
+          "rect": [
+            2,
+            173,
+            100,
+            100
+          ],
+          "color": "D6FFFC62",
+          "bone": [
+            0,
+            0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "size": [
+            340.48000144958496,
+            340.48000144958496
+          ]
+        },
+        {
+          "name": "gacha_special_ceiling_select_ring_2",
+          "spin": true,
+          "rotated": true,
+          "rect": [
+            104,
+            173,
+            82,
+            87
+          ],
+          "color": "4FF9FFFF",
+          "bone": [
+            -0.7300000190734863,
+            0
+          ],
+          "offset": [
+            1.4335999740600585,
+            -12.320000052452087
+          ],
+          "size": [
+            295.6800012588501,
+            277.76000118255615
+          ]
+        },
+        {
+          "name": "flash_o",
+          "spin": false,
+          "rotated": false,
+          "rect": [
+            2,
+            2,
+            169,
+            169
+          ],
+          "color": "6E79FFB7",
+          "bone": [
+            0,
+            0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "size": [
+            558.0800170898438,
+            558.0800170898438
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonBanner.png",
+      "source": "banner/banner_gacha_special.png",
+      "sourceSha256": "5925cddac4f584c862a29186bdfa82591d65e10060bfdb6788cd130276d7e6a9",
+      "outputSha256": "5925cddac4f584c862a29186bdfa82591d65e10060bfdb6788cd130276d7e6a9",
+      "width": 342,
+      "height": 174
     }
   ],
   "referenceLayouts": [
@@ -926,6 +1061,10 @@
     {
       "source": "wnd/gacha_skip_btn.csb",
       "sha256": "ccdf0e9445242e041ca4cdc984e67ca3c2c5b60c6805c4867ab1da0d58d8e25f"
+    },
+    {
+      "source": "wnd/gacha_renew_special.csb",
+      "sha256": "6098e691bb1f0eb41b231ac967d05f85fd3a3a7b2aa4aafad22a7a7d71dbd275"
     }
   ]
 }

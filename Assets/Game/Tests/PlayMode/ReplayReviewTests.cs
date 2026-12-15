@@ -94,6 +94,92 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(45000)]
+        public IEnumerator TeamDetailShowsBansInPlaceAndEmptyTowerPlates() =>
+            TeamDetail(1, 3, "host", "");
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator HostFirstKeepsFourthAndFifthBans() =>
+            TeamDetail(3, 4, "host", "ClipA");
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator GuestFirstKeepsFifthAndFirstBans() =>
+            TeamDetail(4, 0, "guest", "ClipB");
+
+        private IEnumerator TeamDetail(int blueBan, int redBan, string firstPick, string clip)
+        {
+            // Exercise the production request and switch the same popup between two modes.
+            var sample = (JObject)detail.DeepClone();
+            var host = new[] { "c1001", "c2049", "c1062", "c1005", "c1024" };
+            var guest = new[] { "c1023", "c1003", "c1002", "c1019", "c1004" };
+            var formation = new JObject {
+                ["hostPicks"] = new JArray(host), ["guestPicks"] = new JArray(guest),
+                ["hostBannedHeroId"] = host[blueBan], ["guestBannedHeroId"] = guest[redBan],
+                ["hostPrebans"] = new JArray("c1006","c1007"), ["guestPrebans"] = new JArray("c1010","c1008"), ["firstPick"] = firstPick
+            };
+            sample["configuration"]["formation"] = formation;
+            var units = sample["result"]["units"].OfType<JObject>().ToArray();
+            var active = host.Where(x=>x!=host[blueBan]).Concat(guest.Where(x=>x!=guest[redBan])).ToArray();
+            for (int i=0;i<units.Length;i++) units[i]["definitionId"] = active[i];
+            using var peer=new Peer(records,sample,tape);
+            using var api=new BattleRecordApi(peer.Endpoint,"fixture-only-not-a-session");
+            using var stage=new Stage();using var scope=new BindingScope(default);
+            var view=BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
+            var map=view.Root.GetComponent<BindingMap>();
+            var binder=Binder(view,api,()=>Task.CompletedTask,(d,t,c)=>Task.CompletedTask,_=>true);
+            yield return Await(binder.OpenAsync(scope));
+            foreach (var mode in clip.Length == 0 ? new[] { "arena", "tower" } : new[] { "arena" })
+            {
+                peer.SetMode(mode);
+                var hasDraft = mode=="arena";
+                Click(RowFor(map,(string)sample["record"]["id"]),"result");
+                yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy,"Open record");
+                yield return new WaitForSecondsRealtime(.5f);
+                var title=mode=="arena"?"MockResult":"TowerResult";
+                if (clip.Length == 0)
+                {
+                    stage.Capture(output,title,mock:true);
+                    stage.Capture(output,title+"Native",1200,675,true);
+                    stage.Capture(output,title+"Source",850,478,true);
+                    stage.Capture(output,title+"Narrow",1600,1200,true);
+                }
+                else stage.Capture(output,clip,480,270,true);
+                var teams=map.Require<BindingMap>("lineup");
+                Assert.That(map.Require<GameText>("detailTitle").text,Does.StartWith("战斗信息"));
+                Assert.That(teams.Require<UnityEngine.UI.Image>("resultIcon").sprite, Is.Not.Null);
+                Assert.That(teams.Require<GameObject>("firstBadge0").activeSelf, Is.EqualTo(hasDraft && firstPick=="host"));
+                Assert.That(teams.Require<GameObject>("firstBadge1").activeSelf, Is.EqualTo(hasDraft && firstPick=="guest"));
+                Assert.That(teams.Require<GameText>("matchNumber").text,Does.Contain((string)sample["record"]["number"]));
+                foreach (var side in new[] { "blue", "red" })
+                    for (int i=0; i<5; i++)
+                    {
+                        var card=teams.Require<BindingMap>(side+i);
+                        bool banned=mode=="arena" && i==(side=="blue"?blueBan:redBan);
+                        Assert.That(card.Require<UnityEngine.UI.Image>("mark").enabled,Is.EqualTo(banned));
+                        Assert.That(card.Require<UnityEngine.UI.Image>("portrait").enabled,Is.EqualTo(hasDraft||i<4));
+                        var plate=card.Require<UnityEngine.UI.Image>("plate");
+                        Assert.That(plate.sprite,Is.Not.Null);
+                        if(mode=="tower" && i==4)
+                            Assert.That(plate.overrideSprite,Is.EqualTo(plate.sprite));
+                    }
+                Assert.That(teams.Require<GameObject>("prebans").activeSelf,Is.EqualTo(hasDraft));
+                Assert.That(teams.Require<GameText>("first1").gameObject.activeSelf,Is.EqualTo(hasDraft && firstPick=="guest"));
+                Assert.That(teams.Require<BindingMap>("blue"+blueBan).Require<UnityEngine.UI.Image>("dim").gameObject.activeSelf,Is.EqualTo(hasDraft));
+                Assert.That(teams.Require<GameText>("first0").gameObject.activeSelf,Is.EqualTo(hasDraft && firstPick=="host"));
+                foreach(int i in new[]{0,1,3,4})
+                    Assert.That(teams.Require<UnityEngine.UI.Image>("preban"+i).gameObject.activeInHierarchy,Is.EqualTo(hasDraft));
+                Click(teams,"stats");
+                yield return null;
+                Assert.That(map.Require<GameText>("detailAlly").gameObject.activeInHierarchy,Is.True);
+                if (clip.Length == 0) stage.Capture(output,mode=="arena"?"MockStats":"TowerStats",mock:true);
+                Click(teams,"stats");
+                yield return null;
+                Assert.That(teams.Require<GameObject>("teams").activeInHierarchy,Is.True);
+                Click(map,"detailClose");
+                yield return Until(()=>!map.Require<GameObject>("detail").activeSelf,"Close record");
+            }
+        }
+
+        [UnityTest,Timeout(45000)]
         public IEnumerator ActualResultAndReplayPassTheRecordedTapeAndContributions()
         {
             using var peer=new Peer(records,detail,tape);
@@ -106,7 +192,7 @@ namespace AstralOath.Client.Tests
             Click(RowFor(map,(string)detail["record"]["id"]),"result");
             yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy&&map.Require<GameButton>("detailReplay").IsInteractable(),"The real result popup did not finish opening.");
             yield return new WaitForSecondsRealtime(.5f);
-            Assert.That(map.Require<GameText>("detailTitle").text,Does.Contain((string)detail["record"]["number"]));
+            Assert.That(map.Require<BindingMap>("lineup").Require<GameText>("matchNumber").text,Does.Contain((string)detail["record"]["number"]));
             foreach(int side in new[]{0,1}){
                 string column=map.Require<GameText>(side==0?"detailAlly":"detailEnemy").text;
                 foreach(var unit in ((JArray)detail["result"]["units"]).OfType<JObject>().Where(u=>(int)u["slot"]["side"]==side)){
@@ -446,7 +532,8 @@ namespace AstralOath.Client.Tests
         }
 
         private BattleRecordsBinder Binder(BattleRecords view,BattleRecordApi api,Func<Task> back,Func<JObject,string,CancellationToken,Task> play,Func<string,bool> available)=>
-            new BattleRecordsBinder(view,api,locale,null,Hero,back,play,available,global::AstralOath.Editor.TestCharacterArt.Open(view.Root));
+            new BattleRecordsBinder(view,api,locale,null,Hero,back,play,available,global::AstralOath.Editor.TestCharacterArt.Open(view.Root),
+                AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset"));
         private string Hero(string id)=>art.heroes.FirstOrDefault(h=>h.id==id)?.name??id;
         private static BindingMap[] Rows(BindingMap root)=>root.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.gameObject!=root.Require<GameObject>("row")).Select(t=>t.GetComponent<BindingMap>()).Where(m=>m).ToArray();
         private BindingMap RowFor(BindingMap root,string id)=>Rows(root).Single(m=>m.Require<GameText>("number").text.EndsWith(records.OfType<JObject>().Single(r=>(string)r["id"]==id)["number"].ToString(),StringComparison.Ordinal));
@@ -464,9 +551,11 @@ namespace AstralOath.Client.Tests
             internal Stage(){cameraRoot=new GameObject("RecordCamera",typeof(Camera));camera=cameraRoot.GetComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.015f,.025f,.04f);camera.cullingMask=1<<30;camera.orthographic=true;
                 Root=new GameObject("RecordReview",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));Root.layer=30;canvas=Root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=2;canvas.scaleFactor=1200f/1080f;}
             internal GameObject Create(string path){var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);Assert.That(prefab,Is.Not.Null);var go=Object.Instantiate(prefab,Root.transform,false);foreach(var t in go.GetComponentsInChildren<Transform>(true))t.gameObject.layer=30;return go;}
-            internal void Capture(string directory,string name){const int width=2464,height=1200;var target=RenderTexture.GetTemporary(width,height,24);var image=new Texture2D(width,height,TextureFormat.RGB24,false);var old=camera.targetTexture;var active=RenderTexture.active;float aspect=camera.aspect;
-                try{foreach(var node in Root.GetComponentsInChildren<Transform>(true))node.gameObject.layer=30;camera.targetTexture=target;camera.aspect=(float)width/height;Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply(false,false);File.WriteAllBytes(Path.Combine(directory,name+".png"),image.EncodeToPNG());File.WriteAllText(Path.Combine(directory,name+".json"),JsonConvert.SerializeObject(new{width,height,source="actual prefab/binder with exported SQL record data",nativeFullBattle=false,utc=DateTime.UtcNow}));}
-                finally{camera.targetTexture=old;camera.aspect=aspect;RenderTexture.active=active;RenderTexture.ReleaseTemporary(target);Object.Destroy(image);}}
+            internal void Capture(string directory,string name,int width=2464,int height=1200,bool mock=false){
+                float previousScale=canvas.scaleFactor;
+                canvas.scaleFactor=height/1080f;var target=RenderTexture.GetTemporary(width,height,24);var image=new Texture2D(width,height,TextureFormat.RGB24,false);var old=camera.targetTexture;var active=RenderTexture.active;float aspect=camera.aspect;
+                try{foreach(var node in Root.GetComponentsInChildren<Transform>(true))node.gameObject.layer=30;camera.targetTexture=target;camera.aspect=(float)width/height;Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply(false,false);File.WriteAllBytes(Path.Combine(directory,name+".png"),image.EncodeToPNG());File.WriteAllText(Path.Combine(directory,name+".json"),JsonConvert.SerializeObject(new{width,height,source=mock?"actual prefab/binder with controlled lineup over exported SQL record":"actual prefab/binder with exported SQL record data",nativeFullBattle=false,utc=DateTime.UtcNow}));}
+                finally{camera.targetTexture=old;camera.aspect=aspect;canvas.scaleFactor=previousScale;RenderTexture.active=active;RenderTexture.ReleaseTemporary(target);Object.Destroy(image);}}
             public void Dispose(){if(camera)camera.targetTexture=null;if(Root)Object.Destroy(Root);if(cameraRoot)Object.Destroy(cameraRoot);}
         }
 
@@ -481,6 +570,7 @@ namespace AstralOath.Client.Tests
             private readonly TaskCompletionSource<bool> released=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             internal readonly ConcurrentQueue<Request> Requests=new ConcurrentQueue<Request>();internal readonly ConcurrentQueue<string> Errors=new ConcurrentQueue<string>();
             internal readonly Uri Endpoint;internal volatile bool Block,Overlong;
+            internal void SetMode(string mode) => result["record"]["mode"]=mode;
             internal Peer(JArray rows,JObject detail,JArray frames){this.rows=(JArray)rows.DeepClone();this.result=(JObject)detail.DeepClone();this.frames=(JArray)frames.DeepClone();listener=new TcpListener(IPAddress.Loopback,0);listener.Start();Endpoint=new Uri("http://127.0.0.1:"+((IPEndPoint)listener.LocalEndpoint).Port);accept=Task.Run(Accept);}
             private async Task Accept(){try{while(!lifetime.IsCancellationRequested){var client=await listener.AcceptTcpClientAsync();lock(clients)clients.Add(Serve(client));}}catch(Exception e)when(lifetime.IsCancellationRequested&&(e is SocketException||e is ObjectDisposedException)){} }
             private async Task Serve(TcpClient client){using(client)try{using var stream=client.GetStream();using var reader=new StreamReader(stream,Encoding.ASCII,false,1024,true);string line=await reader.ReadLineAsync();if(line==null)return;var parts=line.Split(' ');bool auth=false;int headerSize=0;while(!string.IsNullOrEmpty(line=await reader.ReadLineAsync())){headerSize+=line.Length;if(headerSize>16384)throw new InvalidDataException("Fixture header too large.");if(line=="Authorization: Bearer fixture-only-not-a-session")auth=true;}

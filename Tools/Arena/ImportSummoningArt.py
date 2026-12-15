@@ -57,7 +57,7 @@ DRAW_CAP_RECTS = {
 }
 LAYOUTS = ("gacha_renew", "gacha_renew_covenant", "gacha_renew_pickup", "gacha_renew_info_popup", "gacha_renew_bar_banner", "gacha_special_summon_p", "top_bar", "top_bar_token", "gacha_unit_bar",
            "gacha_wish", "gacha_wish_choose", "gacha_result_unit", "gacha_result_artifact", "gacha_summary",
-           "gacha_inven", "gacha_skip_btn", "inventory_artifact_popup", "artifact_detail")
+           "gacha_inven", "gacha_skip_btn", "gacha_renew_special", "inventory_artifact_popup", "artifact_detail")
 HOME = REPO / "Assets/Game/Modules/Home"
 SUMMON = REPO / "Assets/Game/Modules/Summon"
 SHARED_MESSAGE_BUTTONS = {
@@ -152,6 +152,70 @@ def import_native_sprite(root, name, check):
     return {"asset": sprite.relative_to(REPO).as_posix(), "source": relative, "sourceSha256": checksum,
             "outputSha256": checksum, "width": width, "height": height}
 
+def moon_light(root, check):
+    # The native loop consists of three additive quads, one with a single linear spin track.
+    # Keep the PMA page intact. The UI author consumes these UVs and setup transforms.
+    from Convert import decode_scsp, decode_sct
+    prefix = "effect/gacha_special_ceiling_select."
+    raw = {ext: read_source(root, prefix + ext) for ext in ("sct", "atlas", "scsp", "cfx")}
+    page, _ = decode_sct(raw["sct"])
+    skeleton, _ = decode_scsp(raw["scsp"])
+    animation = skeleton["animations"]["animation"]
+    rotation = animation["bones"]["ring_2"]["rotate"]
+    spin = [(round(key["time"], 4), key["angle"]) for key in rotation]
+    if spin != [(0, 0), (.3333, 90), (.6666, 190), (1, 270), (1.3333, 0)] or any("curve" in key for key in rotation):
+        raise ValueError("Moon ring timeline changed. Update the view's rotation curve.")
+    atlas = raw["atlas"].decode("utf-8").replace("\r\n", "\n")
+    layers = []
+    for slot in skeleton["slots"]:
+        name = slot["name"]
+        attachment = skeleton["skins"]["default"][name][name]
+        bone = animation["bones"][slot["bone"]]
+        track = animation["slots"][name]
+        match = re.search(r"(?m)^" + re.escape(name) + r"\n  rotate: (true|false)\n  xy: (\d+), (\d+)\n  size: (\d+), (\d+)", atlas)
+        if (not match or not slot.get("additive") or len(track["color"]) != 1 or
+                len(bone["scale"]) != 1 or any(key["name"] != name for key in track["attachment"])):
+            raise ValueError("Unsupported moon effect slot: " + name)
+        rotated = match[1] == "true"
+        x, y, w, h = map(int, match.groups()[1:])
+        if rotated:
+            w, h = h, w
+        scale = bone["scale"][0]
+        translation = bone.get("translate", [{}])[0]
+        layers.append({"name": name, "spin": slot["bone"] == "ring_2", "rotated": rotated,
+                       "rect": [x, y, w, h], "color": track["color"][0]["color"],
+                       "bone": [translation.get("x", 0), translation.get("y", 0)],
+                       "offset": [attachment.get("x", 0) * scale["x"], attachment.get("y", 0) * scale["y"]],
+                       "size": [attachment["width"] * scale["x"], attachment["height"] * scale["y"]]})
+    if len(layers) != 3 or sum(layer["spin"] for layer in layers) != 1:
+        raise ValueError("Unexpected number of moonlight layers.")
+    dest = SUMMON / "Res/Textures/MoonRing.png"
+    output = io.BytesIO()
+    page.save(__name_paths.write_path(output), format="PNG")
+    data = output.getvalue()
+    write(dest, data, check)
+    importer = texture_importer(dest, sprite=False)
+    importer = re.sub(r"(?m)^(\s+(?:textureCompression|sRGBTexture|alphaIsTransparency|spriteMode):) \d+$", r"\1 0", importer)
+    importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
+    metadata(dest, check, importer)
+    return {"asset": __name_paths.read_path(dest).relative_to(REPO).as_posix(), "source": prefix + "sct",
+            "sourceSha256": digest(raw["sct"]), "outputSha256": digest(data), "width": page.width, "height": page.height,
+            "tracks": {prefix + ext: digest(raw[ext]) for ext in ("atlas", "scsp", "cfx")}, "layers": layers}
+
+
+def moon_art(root, check):
+    # Keep large images and the original PMA page standalone. Only the small overlays belong to Panels.
+    images = [import_sprite(root, f"img/{name}.png", SUMMON / "Res/Textures" / dest, check) for name, dest in (
+        ("gacha_special_bg_1", "GachaSpecialBg1.png"),
+        ("renew_main_hud_btn_deco_special", "Panels/MoonTag.png"),
+        ("cm_icon_etczoomer_b", "Panels/MoonZoom.png"),
+        ("_bar_28", "Panels/MoonDivider.png"),
+    )]
+    images.append(import_sprite(root, "banner/gacha_bg_special.png", SUMMON / "Res/Textures/GachaBgSpecial.png", check))
+    images.append(moon_light(root, check))
+    images.append(import_sprite(root, "banner/banner_gacha_special.png", SUMMON / "Res/Textures/Panels/MoonBanner.png", check))
+    return images
+
 def manifest(dest, root, layouts, assets, check):
     recorded = {"assets": assets, "referenceLayouts": [
         {"source": f"wnd/{name}.csb", "sha256": digest(read_source(root, f"wnd/{name}.csb"))} for name in layouts
@@ -195,6 +259,7 @@ def main():
                                      SUMMON / "Res/Textures" / (name + ".png"), opts.check))
     for name in ("token_ticket_rare", "token_rarecoin", "token_hero2", "token_ticket_moon", "token_ticket_special", "token_crystal"):
         artwork.append(import_sprite(root, f"item/{name}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check))
+    artwork.extend(moon_art(root, opts.check))
     manifest(SUMMON / "Res/Textures/source-manifest.json", root, LAYOUTS[:-2], artwork, opts.check)
     print(f"{'Verified' if opts.check else 'Imported'} {len(artwork)} native UI images and {len(portraits)} artifact cards.")
 

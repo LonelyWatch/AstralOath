@@ -198,6 +198,7 @@ namespace AstralOath.Editor
             SummonStageAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonDataAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonTailAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            SummonMoonAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 

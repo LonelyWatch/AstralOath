@@ -22,6 +22,32 @@ namespace AstralOath.Client.Tests
     public sealed class SummonAudioTailTests
     {
         [UnityTest]
+        public IEnumerator MoonlightPickupReplaysItsAcquisitionVoiceAndReleasesIt()
+        {
+            const string root = "Assets/Game/Modules/Summon/Res/Presentation/";
+            var assets = AssetDatabase.LoadAssetAtPath<SummonPresentation>(root + "SummonPresentation.asset");
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(root + "VoiceC2049.wav");
+            Assert.That(clip, Is.Not.Null);
+            var page = new GameObject("MoonlightVoice", typeof(RectTransform), typeof(RawImage), typeof(AudioSource));
+            using var player = assets.CreatePlayer(page.GetComponent<RawImage>(), page.GetComponent<AudioSource>());
+            AudioSource[] Playing() => Resources.FindObjectsOfTypeAll<UiAudioPlayback>()
+                .Select(item => item.GetComponent<AudioSource>()).Where(source => source.clip == clip && source.isPlaying).ToArray();
+            try
+            {
+                player.PlayHeroVoice("c2049");
+                var initial = Playing().Single();
+                player.PlayHeroVoice("c2049");
+                yield return new WaitForSecondsRealtime(.32f);
+                Assert.That(!initial, Is.True);
+                Assert.That(Playing(), Has.Length.EqualTo(1));
+                player.StopHeroVoice();
+                yield return new WaitForSecondsRealtime(.32f);
+                Assert.That(Playing(), Is.Empty);
+            }
+            finally { Object.DestroyImmediate(page); }
+        }
+
+        [UnityTest]
         public IEnumerator ClosingThePageFadesThePlayingSourceWithoutChangingTheReopenedTheme()
         {
             var page = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Audio test summon page"), typeof(RectTransform), typeof(RawImage));

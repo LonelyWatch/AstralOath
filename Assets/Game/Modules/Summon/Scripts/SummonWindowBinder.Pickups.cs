@@ -6,6 +6,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.Home;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -93,8 +94,9 @@ namespace AstralOath.Client.Summon
                 var feature = selected ? CurrentFeature : pool.featuredHeroes?.FirstOrDefault();
                 string hero = feature?.heroId ?? pool.featuredHero;
                 string art = feature?.poster ?? (hero == RaviHero ? "ravi" : hero == IseriaHero ? "iseria" : "hero");
+                bool moon = art == "hero" && pool.payment == SummonBanner.MysticMedals;
                 var image = view.PickupPoster(button, selected, state.ownedWishIds != null &&
-                    state.wishHeroCandidates?.Contains(hero) == true && !state.ownedWishIds.Contains(hero));
+                    state.wishHeroCandidates?.Contains(hero) == true && !state.ownedWishIds.Contains(hero), moon);
                 image.color = Tint(selected);
                 if (art == "hero") images.Sprite(image, hero, CharacterSpriteUse.Wide);
                 else
@@ -105,12 +107,108 @@ namespace AstralOath.Client.Summon
                 }
                 if (!selected) continue;
                 var backdrop = view.Raw("featuredBackdropImage");
-                backdrop.texture = art == "ravi" ? view.Image("raviBackdrop").sprite.texture : iseriaBackdrop;
+                backdrop.texture = moon
+                    ? view.Image("moonBackdrop").sprite.texture
+                    : art == "ravi" ? view.Image("raviBackdrop").sprite.texture : iseriaBackdrop;
                 backdrop.uvRect = iseriaBackdropUv;
                 backdrop.enabled = backdrop.texture != null;
             }
             for (int i = Mathf.Max(0, pickups.Length - 1); i < extraTabs.Count; i++)
                 extraTabs[i].gameObject.SetActive(false);
+            RenderMoon();
+        }
+
+        private bool inspectingMoon;
+
+        private int moonFirst;
+
+        private bool TryMoonHero(int side, out HomeHeroArt.Hero hero, out int grade)
+        {
+            hero = null;
+            grade = 0;
+            var pool = Banner;
+            if (pool?.payment != SummonBanner.MysticMedals) return false;
+            var row = pool.featuredHeroes?.ElementAtOrDefault(moonFirst + side);
+            string id = row?.heroId ?? (side == 0 ? pool.featuredHero : null);
+            if (string.IsNullOrEmpty(id) || !heroes.TryGetValue(id, out hero)) return false;
+            grade = pool.entries?.FirstOrDefault(entry => entry.kind == "hero" && entry.templateId == id)?.stars
+                ?? hero.growth?.nativeStars ?? 5;
+            return true;
+        }
+
+        private void RenderMoon()
+        {
+            int count = Banner?.featuredHeroes?.Length ?? 0;
+            int current = count > 0 ? rotationIndex % count : 0;
+            // Keep the inspected pair stable. An odd last hero shares the final pair with its predecessor.
+            if (current == 0 || current < moonFirst || current > moonFirst + 1 || moonFirst + 1 >= count)
+                moonFirst = Mathf.Max(0, Mathf.Min(current - current % 2, count - 2));
+            bool visible = TryMoonHero(0, out var first, out int firstGrade);
+            bool pair = TryMoonHero(1, out var second, out int secondGrade);
+            view.ShowMoon(visible, visible && pair);
+            if (visible)
+            {
+                view.Panel("artifactFrame").SetActive(false);
+                view.Text("bannerTitle").text = Banner.title;
+            }
+            BindSlot("", first, firstGrade, moonFirst == current);
+            BindSlot("2", second, secondGrade, moonFirst + 1 == current);
+
+            void BindSlot(string suffix, HomeHeroArt.Hero hero, int grade, bool selected)
+            {
+                var avatar = view.MoonAvatar(suffix);
+                var face = avatar.Require<Image>("face");
+                if (hero == null)
+                {
+                    images.Clear(face);
+                    return;
+                }
+                view.Group("moonSlot" + suffix).alpha = selected ? 1f : .64f;
+                view.Panel("moonLight" + suffix).SetActive(selected);
+                view.Button("moonSelect" + suffix).gameObject.SetActive(pair);
+                view.Text("moonName" + suffix).text = hero.name;
+                SetImage(avatar.Require<Image>("role"), hero.role);
+                SetImage(view.Image("moonElement" + suffix), hero.element);
+                HeroAvatarBinder.ShowStars(avatar, grade);
+                images.Thumb(face, hero.id);
+            }
+        }
+
+        // Preview changes never change the offer, the quote or the server's guaranteed drop.
+        private Task SelectMoon(int side)
+        {
+            if (PreviewPaused || !TryMoonHero(side, out _, out _)) return Task.CompletedTask;
+            rotationIndex = moonFirst + side;
+            fadeNext = false;
+            RenderMain();
+            return Task.CompletedTask;
+        }
+
+        // The same read-only detail surface as the results page, without a draw or a receipt.
+        private Task InspectMoon(int side)
+        {
+            if (PreviewPaused || !TryMoonHero(side, out var hero, out int grade)) return Task.CompletedTask;
+            inspectingMoon = true;
+            ShowPanel("revealPanel");
+            player.ShowRewardDetail(false, view.Image("revealArt").rectTransform);
+            BindMiniature(hero);
+            FillReveal(new SummonReward { kind = "hero", templateId = hero.id, stars = grade });
+            view.Button("skip").gameObject.SetActive(false);
+            view.Button("next").gameObject.SetActive(true);
+            view.Text("nextLabel").text = L("moon.return");
+            return Task.CompletedTask;
+        }
+
+        private bool CloseMoonInspection()
+        {
+            if (!inspectingMoon) return false;
+            inspectingMoon = false;
+            ResetReveal();
+            player.Stop();
+            if (view.Music) player.PlayTheme(view.Music, ceremony: false);
+            ShowPanel(null);
+            RenderMain();
+            return true;
         }
 
         private static Color Tint(bool active) => active ? Color.white : new Color32(160, 160, 160, 255);

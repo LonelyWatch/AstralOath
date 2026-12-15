@@ -375,7 +375,15 @@ internal sealed partial class ArenaStore
         var metadata=BattleRecordStore.Metadata(draft.Seed,catalog.ContentHash,draft.BattleRulesVersion,
             new RecordSeat(draft.Host.Player.DisplayName,draft.Host.Player.AvatarId),
             new RecordSeat(draft.Guest.Player.DisplayName,draft.Guest.Player.AvatarId),
-            new{host=draft.Host.Formation,guest=draft.Guest.Formation},draft.PresentationArchiveId,catalog.FrozenFrenzy.Snapshot);
+            new
+            {
+                host = draft.Host.Formation, guest = draft.Guest.Formation,
+                firstPick = draft.FirstPick,
+                hostPrebans = draft.Host.Prebans, guestPrebans = draft.Guest.Prebans,
+                hostPicks = draft.Host.Picks, guestPicks = draft.Guest.Picks,
+                // The opposing seat chose the hero banned from this lineup.
+                hostBannedHeroId = draft.Guest.Ban, guestBannedHeroId = draft.Host.Ban
+            },draft.PresentationArchiveId,catalog.FrozenFrenzy.Snapshot);
         await BattleRecordStore.Begin(db,tx,draft.Id,EntryEndpoints.RealmId,"arena",draft.Host.Player.Id,
             draft.Guest.Player.Id,metadata,room.Read(0),ct);
     }

@@ -122,7 +122,8 @@
     "sound/ja/voc1.audio_ja.bank": "0ce45d4f6ad15836fdc42a4c7644e67aa01ae68f4a15630958c41ecb5c48076b",
     "sound/ja/voc1.audio_ja.yml": "6f69b07ebfced76b41aaa9fe7b501af428e04695397eb9b821d82a50c83cde0c",
     "sound/ja/voc3.audio_ja.bank": "1645a0482309f83538e2903fd3b70f9c3bb74fca9026e2c6fdf5a8ed8d1056e7",
-    "sound/ja/voc3.audio_ja.yml": "c5898d8f6a4728c8a1c2796a51fa1b4d1a86d14a05d008e39ffb438bb6092bc5"
+    "sound/ja/voc3.audio_ja.yml": "c5898d8f6a4728c8a1c2796a51fa1b4d1a86d14a05d008e39ffb438bb6092bc5",
+    "sound/ja/voc4.audio_ja.bank": "48d85ab7348ab7b1a043171f9deaf7ace56dec6cebc9e4aeb218d29227f72b6e"
   },
   "outputs": {
     "gacha_eff_1_b_2.spine.json": "bd46b124b1fd4524f1086f76056c271f0d94b2c98cc02916ed2b134cd523768e",
@@ -258,14 +259,15 @@
     "Voice_c1030.wav": "2981b1698d3bb8047922573b64b8c4b0861db923d32f55748da7e017721cd898",
     "Voice_c1031.wav": "bf10e32ddeb248f68ff36689e7e974309f0644443cc92373d6ab38a59c67d8cd",
     "Voice_c1062.wav": "e05c220ec4d91489801b6816021dc732ed4913db3a5c1cf08264cccda467f49f",
-    "presentation.json": "7c3e3b4402cd9e40f63fdaa92c1d260b86396618a5556de988f25c7792131de6",
+    "presentation.json": "35c476ec88336521385b23742b58a75bcef73a53fc0288b085faad09af4ab747",
     "summon_flash.png": "d7ff6211ef9fb2b48807c040e8acf7b85fb7fa32812a43c90cf7ae29170254ae",
     "summon_pati_03.png": "2f9a947909dd408411a6e000e19b7e24d62f7e03e173423cad10aebdcc8ba692",
     "summon_zodiac_star1.png": "4bb7595a4f506b6928ce6e7e384b990365353f79bdbe6751a94566ecb228f4d4",
     "gacha_effect_1_yellow_pat.particle.json": "c53cd4fa0b8afe692f3543956ce645e37f6be3ee26c48a22890a3eb417bdd63a",
     "gacha_effect_1_violet_pat.particle.json": "7a9460703c553ca190c4f817a20b99792816c2a842e754712d15ae1bb8d2e269",
     "gacha_effect_2_yellow_pat.particle.json": "f57a14be55b76604ad7509c50b78b2f39d090a9533bd6ac3ceb30f747d864f83",
-    "gacha_effect_2_violet_pat.particle.json": "7d65f8bceef9ae4bf294033a89630fc52053bc3eae194a0e20c44be5015ab4f9"
+    "gacha_effect_2_violet_pat.particle.json": "7d65f8bceef9ae4bf294033a89630fc52053bc3eae194a0e20c44be5015ab4f9",
+    "VoiceC2049.wav": "2c18f6ab38da0b2e298241e85559415183dc63e404a783bb6c1d668b3d274e1f"
   },
   "method": "Native CFX layers and FMOD Studio authored events"
 }

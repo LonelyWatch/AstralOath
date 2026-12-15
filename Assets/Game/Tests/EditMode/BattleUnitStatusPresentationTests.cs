@@ -240,6 +240,65 @@ namespace AstralOath.Client.Tests
             Assert.That(a.position.y, Is.EqualTo(middleA.position.y), "All ticks are bottom aligned.");
             Assert.That(middleB.position.y - middleA.position.y, Is.GreaterThan((b.position.y - a.position.y) * 1.5f));
         }
+        [Test]
+        public void BossHeaderBindsTheFiveRinglessElementSpritesFromTheSharedFormationSet()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<BattleScene.DungeonWaveArt>("Assets/Game/Modules/BattleScene/Configs/DungeonWaveArt.asset");
+            Assert.That(art, Is.Not.Null);
+            var elements = art.GetType().GetField("bossElements")?.GetValue(art) as Sprite[];
+            Assert.That(elements, Is.Not.Null, "hpbar_boss.csb needs the five cm_icon_pro elements without the hero ring.");
+            Assert.That(elements, Has.Length.EqualTo(5));
+            foreach (var value in Enum.GetValues(typeof(global::AstralOath.Shared.Battle.BattleElement)))
+            {
+                string path = "Assets/Game/Common/Res/Textures/Formation/Controls/CmIconPro" + value.ToString().ToLowerInvariant() + ".png";
+                var expected = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                Assert.That(expected, Is.Not.Null, path);
+                Assert.That(elements[(int)value], Is.SameAs(expected), path);
+            }
+        }
+
+        [Test]
+        public void DamageUsesTheSameOriginalStripAsTheShieldButOwnsItsTintAndBounds()
+        {
+            Call("SetShieldSprite", sprite);
+            Call("UpdateHealth", 1000L, 1000, true);
+            Call("UpdateShield", 100L, 1000, true);
+            Call("ApplyDamageHit", 700L, 1000, true);
+            var loss = Trail();
+            Assert.That(loss.sprite, Is.SameAs(sprite), "hp_bar.csb uses game_hud_bar_sh for hp_red.");
+            Assert.That(loss.GetType(), Is.EqualTo(typeof(Image)), "The source strip owns the highlight.");
+            Assert.That(loss, Is.Not.SameAs(Shield()));
+            Assert.That((Color32)loss.color, Is.EqualTo(new Color32(255, 255, 153, 255)));
+            Call("Tick", .25f);
+            Assert.That(loss.color, Is.EqualTo(Color.red));
+            Assert.That(Shield().color, Is.EqualTo(Color.white));
+            Assert.That(Shield().rectTransform.anchorMax.x, Is.EqualTo(.8f).Within(.0001f));
+            Assert.That(loss.rectTransform.anchorMax.x, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void LastHitPulsesOnlyTheLostSectionThenHoldsAndDrainsAtConstantSpeed()
+        {
+            Call("UpdateHealth", 1000L, 1000, true);
+            Call("ApplyDamageHit", 800L, 1000, false);
+            Call("Tick", .35f);
+            Call("ApplyDamageHit", 700L, 1000, true);
+            var loss = Trail();
+            for (int frame = 0; frame <= 72; frame++)
+            {
+                if (frame != 0) Call("Tick", 1f / 60f);
+                if (frame == 13) Call("UpdateHealth", 700L, 1000, false);
+                Assert.That(hp.fillAmount, Is.EqualTo(.7f).Within(.0001f));
+                bool lit = frame < 12 && frame % 5 < 2;
+                if (frame < 15)
+                    Assert.That(loss.color.g > .65f, Is.EqualTo(lit), "flash frame " + frame);
+                float width = .3f * Mathf.Clamp01((70 - frame) / 40f);
+                Assert.That(TrailWidth() / hp.rectTransform.rect.width, Is.EqualTo(width).Within(.0001f),
+                    "remaining loss at frame " + frame);
+            }
+            Assert.That(loss.enabled, Is.False);
+        }
+
         [Test] public void RedSegmentHoldsItsStartThenShrinksFromTheOuterEdge()
         {
             Call("UpdateHealth", 1000L, 1000, true);
@@ -257,7 +316,7 @@ namespace AstralOath.Client.Tests
             Call("UpdateHealth", 500L, 1000, false);
             Assert.That(rect.anchorMin.x, Is.EqualTo(.5f));
             Assert.That(rect.anchorMax.x, Is.EqualTo(1f));
-            Call("Tick", 1.05f / Mathf.Sqrt(2f));
+            Call("Tick", 50f / 60f); // 30 held frames + half of the 40-frame descent.
             Assert.That(rect.anchorMax.x, Is.EqualTo(.75f).Within(.001f));
             Call("Tick", 1f);
             Assert.That(TrailWidth(), Is.Zero);
@@ -294,7 +353,7 @@ namespace AstralOath.Client.Tests
             Assert.That(red.rectTransform.anchorMax.x, Is.EqualTo(1f).Within(.001f));
 
             Call("FinishDamageSequence");
-            Call("Tick", 1.05f / Mathf.Sqrt(2f));
+            Call("Tick", 50f / 60f); // 30 held frames + half of the 40-frame descent.
             Assert.That(red.rectTransform.anchorMax.x, Is.EqualTo(.75f).Within(.001f));
             Call("FinishDamageSequence");
             Call("Tick", .1f);
@@ -317,7 +376,7 @@ namespace AstralOath.Client.Tests
             Assert.That(Trail().rectTransform.anchorMin.x, Is.Zero);
             Assert.That(Trail().rectTransform.anchorMax.x, Is.EqualTo(.25f));
             Call("ApplyDamageHit", 750L, 1000, true);
-            Call("Tick", 1.05f / Mathf.Sqrt(2f));
+            Call("Tick", 50f / 60f); // 30 held frames + half of the 40-frame descent.
             Assert.That(Trail().rectTransform.anchorMin.x, Is.EqualTo(.125f).Within(.001f));
             Assert.That(Trail().rectTransform.anchorMax.x, Is.EqualTo(.25f));
             Call("UpdateHealth", 900L, 1000, false);

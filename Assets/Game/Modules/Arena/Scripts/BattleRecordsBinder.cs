@@ -15,7 +15,7 @@ using UnityEngine.UI;
 
 namespace AstralOath.Client.Arena
 {
-    public sealed class BattleRecordsBinder
+    public sealed partial class BattleRecordsBinder
     {
         private readonly BattleRecords view;
         private readonly BattleRecordApi api;
@@ -36,13 +36,13 @@ namespace AstralOath.Client.Arena
         private JObject selected;
         public BattleRecordsBinder(BattleRecords view,BattleRecordApi api,ILocaleService locale,
             Func<string,Sprite> portrait,Func<string,string> heroName,Func<Task> back,
-            Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive,CharacterUiArt characterArt=null)
-        {this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.heroName=heroName;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
+            Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive,CharacterUiArt characterArt=null,ArenaDraftArt draftArt=null)
+        {this.draftArt=draftArt;this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.heroName=heroName;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
 
         public async Task OpenAsync(BindingScope scope)
         {
             owner=scope;panels=new UIPanelBase.Panels(scope.Token);
-            scope.Add(()=>{request?.Cancel();request?.Dispose();request=null;replayRequest?.Cancel();rows?.Dispose();rows=null;selected=null;owner=null;if(view.Root)view.Hide();});
+            scope.Add(()=>{request?.Cancel();request?.Dispose();request=null;replayRequest?.Cancel();detailScope?.Dispose();detailScope=null;rows?.Dispose();rows=null;selected=null;owner=null;if(view.Root)view.Hide();});
             var m=view.Map;view.Show();m.Require<GameObject>("row").SetActive(false);m.Require<GameObject>("detail").SetActive(false);
             Text("title",L("record.title"));Text("mineLabel",L("record.mine"));Text("allLabel",L("record.all"));
             Text("previousLabel",L("record.previous"));Text("nextLabel",L("record.next"));Text("detailReplayLabel",L("record.replay"));
@@ -51,7 +51,6 @@ namespace AstralOath.Client.Arena
             m.Require<GameButton>("previous").Bind(scope,_=>{if(!busy&&page>0){page--;return ReadPage();}return Task.CompletedTask;},()=>!busy&&page>0);
             m.Require<GameButton>("next").Bind(scope,_=>{if(!busy&&next!=null){if(cursors.Count>page+1)cursors.RemoveRange(page+1,cursors.Count-page-1);cursors.Add(next);page++;return ReadPage();}return Task.CompletedTask;},()=>!busy&&next!=null);
             m.Require<GameButton>("detailClose").BindBack(scope,CloseDetail);
-            m.Require<GameButton>("detailReplay").Bind(scope,token=>Play(selected,token));
             await ReadPage();
         }
         private Task ChangeScope(bool value)
@@ -113,13 +112,17 @@ namespace AstralOath.Client.Arena
             {
                 var detail=await DelayedLoadingHint.RunAsync(()=>api.DetailAsync(id,token),
                     ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();selected=detail;
-                var r=detail["record"];Text("detailTitle",Format("record.detailTitle",(string)r["number"],OutcomeLabel(r)));
                 Text("detailAlly",Column(detail,0));Text("detailEnemy",Column(detail,1));
+                await DelayedLoadingHint.RunAsync(()=>BindTeams(detail,token),
+                    ()=>Text("status",L("record.loading")),token);
+                token.ThrowIfCancellationRequested();
                 bool available=ReplayAvailable(detail);
-                view.Map.Require<GameButton>("detailReplay").interactable=available;
+                var playButton = view.Map.Require<GameButton>("detailReplay");
+                playButton.interactable=available;
+                playButton.Bind(detailScope,ct=>Play(selected,ct),()=>ReplayAvailable(selected));
                 // The tape and presentation identity are server facts. A local capability hint
                 // must not prevent the archive owner from fetching and verifying a remote release.
-                Text("detailStatus",available?L(canLoadArchive?.Invoke((string)detail["presentation"]?["archiveId"])==true?
+                ReplayStatus(available?L(canLoadArchive?.Invoke((string)detail["presentation"]?["archiveId"])==true?
                     "record.replay.timing":"record.replay.download"):L("record.replay.unavailable"));
                 await panels.SetVisibleAsync(view.Map.Require<GameObject>("detail"),true);Text("status","");
                 if(start&&available)await Play(detail,token);
@@ -141,11 +144,11 @@ namespace AstralOath.Client.Arena
                 {
                     var tape=await api.TapeAsync((string)detail["record"]["id"],preparing);preparing.ThrowIfCancellationRequested();
                     await play(detail,tape,preparing);
-                },()=>Text("detailStatus",L("record.replay.preparing")),preparing);
-                if(owner!=null&&!preparing.IsCancellationRequested)Text("detailStatus",L("record.replay.timing"));
+                },()=>ReplayStatus(L("record.replay.preparing")),preparing);
+                if(owner!=null&&!preparing.IsCancellationRequested)ReplayStatus(L("record.replay.timing"));
             }
             catch(OperationCanceledException)when(preparing.IsCancellationRequested){}
-            catch(Exception error)when(!preparing.IsCancellationRequested){Text("detailStatus",L(error.Message=="record.replay.archiveMismatch"?"record.replay.archiveMismatch":"record.error"));}
+            catch(Exception error)when(!preparing.IsCancellationRequested){ReplayStatus(L(error.Message=="record.replay.archiveMismatch"?"record.replay.archiveMismatch":"record.error"));}
             finally
             {
                 if(replayRequest==preparation)replayRequest=null;
@@ -153,10 +156,16 @@ namespace AstralOath.Client.Arena
                 if(owner!=null&&!owner.Token.IsCancellationRequested){SetBusy(false);view.Map.Require<GameButton>("detailReplay").interactable=ReplayAvailable(selected);}
             }
         }
-        private Task CloseDetail()
+        private async Task CloseDetail()
         {
             replayRequest?.Cancel();
-            return panels.SetVisibleAsync(view.Map.Require<GameObject>("detail"),false);
+            var scope=detailScope;
+            await panels.SetVisibleAsync(view.Map.Require<GameObject>("detail"),false);
+            if (scope==detailScope)
+            {
+                scope?.Dispose();
+                detailScope=null;
+            }
         }
         private bool ReplayAvailable(JObject detail)
         {

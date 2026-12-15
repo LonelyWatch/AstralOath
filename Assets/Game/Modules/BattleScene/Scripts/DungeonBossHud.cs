@@ -15,8 +15,7 @@ namespace AstralOath.Client.BattleScene
     internal sealed class DungeonBossHud : IDisposable
     {
         readonly RectTransform parent,root;
-        readonly Image fill,face,element,role;
-        readonly BattleOnlineHud.TeamBar healthTween;
+        readonly Image fill,damage,face,element,role;
         readonly BattleStatusIcons statuses;
         readonly DungeonWaveArt waveArt;
         readonly Image[] chargeBase=new Image[3],chargeEnd=new Image[3];
@@ -40,23 +39,29 @@ namespace AstralOath.Client.BattleScene
             root=Rect(parent,"DungeonBossHud",Vector2.zero,new Vector2(1280,720));
             Image Image(string id,Sprite sprite,Vector2 position,Vector2 size)
             {var image=Rect(root,id,position,size).gameObject.AddComponent<Image>();image.sprite=sprite;image.raycastTarget=false;return image;}
-            var damage=Image("BossHealthTrail",art.healthTrail,new Vector2(-72,314),new Vector2(540,16));
+            // counterRule already references the same solid _white.png from the source layout.
+            var background=Image("BossHealthBackground",art.counterRule,new Vector2(-66,313),new Vector2(557,22));
+            // Use the dungeon's shared SourceOverlay for the authored sRGB black coverage.
+            background.material=art.counterInk;
+            background.color=new Color32(0,0,0,127);
+            damage=Image("BossHealthTrail",art.healthTrail,new Vector2(-72,314),new Vector2(540,16));
+            // The recording keeps a warm edge on game_hud_bar_hp_red, unlike the flat CSB tint.
+            damage.color=new Color32(255,144,0,255);
             damage.type=UnityEngine.UI.Image.Type.Filled;damage.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;
             fill=Image("BossHealthFill",art.healthFill,new Vector2(-72,314),new Vector2(540,16));
             fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;
             Image("BossHealthBorder",art.bossHealthBase,new Vector2(-65,313),new Vector2(570,35)).type=UnityEngine.UI.Image.Type.Sliced;
-            healthTween=new BattleOnlineHud.TeamBar(fill,damage);
             var marks=Rect(root,"BossHealthMarks",new Vector2(-72,314),new Vector2(540,16)).gameObject.AddComponent<BattleHealthSegments>();
-            marks.SourceSprite=art.healthSplit;marks.UseFixedSections(20);marks.raycastTarget=false;
+            marks.SourceSprite=art.healthSplit;marks.material=art.counterInk;marks.UseBossSections();marks.raycastTarget=false;
             face=Image("BossFace",null,new Vector2(254.1f,307.9f),new Vector2(100.8f,100.8f));
             Image("BossFaceRing",sprites.GetValueOrDefault("_hero_s_frame_ally"),new Vector2(255,307),new Vector2(113.4f,113.4f));
             // Cocos child positions are measured from n_boss's 126px lower-left.
             // Convert that parent domain before applying n_face's .9 scale.
             Image("BossDecoration",art.bossHealthFrame,new Vector2(259.5f,295.3f),new Vector2(135.6f,116.8f));
-            name=Text("BossName",hud.Require<GameText>("wave"),new Vector2(-249.075f,344),new Vector2(161.85f,35),21.58f);
+            name=Text("BossName",hud.Require<GameText>("wave"),new Vector2(-248.075f,343),new Vector2(161.85f,35),20);
             name.alignment=TextAlignmentOptions.Left;
             Image("BossLevelTag",art.levelTag,new Vector2(145.05f,341.5f),new Vector2(30.1f,21));
-            level=Text("BossLevel",hud.Require<GameText>("wave"),new Vector2(184,342),new Vector2(49,30),30);
+            level=Text("BossLevel",hud.Require<GameText>("wave"),new Vector2(173,341.5f),new Vector2(32,21),21);
             if(art.levelFont){level.font=art.levelFont;level.fontSharedMaterial=art.levelFont.material;level.color=Color.white;}
             element=Image("BossElement",null,new Vector2(76,343),new Vector2(34,34));
             role=Image("BossRole",null,new Vector2(110,342),new Vector2(29.9f,29.9f));
@@ -65,12 +70,17 @@ namespace AstralOath.Client.BattleScene
             for(int i=0;i<3;i++)
             {
                 int slot=i;
-                icons[i]=Image("BossSkill"+(i+1),null,new Vector2(67+i*55,281),new Vector2(49,51));
+                // n_skills is laid out from the right. Only its skill sprites inherit .7,
+                // the separate n_cool children keep their 60x15 source size.
+                float skillX=58+i*54;
+                icons[i]=Image("BossSkill"+(i+1),null,new Vector2(skillX,281),new Vector2(56.7f,58.8f));
                 icons[i].raycastTarget=true;holds[i]=icons[i].gameObject.AddComponent<GameLongPress>();
                 holds[i].Held=()=>{if(unit!=null)inspect(unit,displayedSkillSlots[slot],icons[slot]);};
-                chargeBase[i]=Image("BossChargeBase"+(i+1),null,new Vector2(67+i*55,253),new Vector2(42,10.5f));
-                for(int part=0;part<4;part++)chargeFills[i][part]=Image("ChargeFill"+(i+1)+(part+1),null,new Vector2(67+i*55,253),new Vector2(42,10.5f));
-                chargeEnd[i]=Image("BossChargeEnd"+(i+1),art.chargeEnd,new Vector2(67+i*55,253),new Vector2(42,10.5f));
+                var chargePosition=new Vector2(skillX+2,260);
+                var chargeSize=new Vector2(60,15);
+                chargeBase[i]=Image("BossChargeBase"+(i+1),null,chargePosition,chargeSize);
+                for(int part=0;part<4;part++)chargeFills[i][part]=Image("ChargeFill"+(i+1)+(part+1),null,chargePosition,chargeSize);
+                chargeEnd[i]=Image("BossChargeEnd"+(i+1),art.chargeEnd,chargePosition,chargeSize);
             }
             root.gameObject.SetActive(false);
             GameText Text(string id,GameText template,Vector2 position,Vector2 size,float fontSize)
@@ -86,15 +96,18 @@ namespace AstralOath.Client.BattleScene
             rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.anchoredPosition=position;rect.sizeDelta=size;return rect;
         }
         internal void Show(BattleUnitSnapshot boss,IReadOnlyDictionary<string,Sprite> sprites,long health,int maximum,
-            IReadOnlyList<BattleStatusSnapshot> presentedStatuses,bool visible,float delta,bool updateSkills)
+            IReadOnlyList<BattleStatusSnapshot> presentedStatuses,bool visible,float lossEnd,bool updateSkills)
         {
             unit=boss;root.gameObject.SetActive(visible && boss!=null);if(!root.gameObject.activeSelf)return;
             root.localScale=Vector3.one*Mathf.Min(parent.rect.width/1280f,parent.rect.height/720f);
             var art=monsters.entries.Single(row=>row.id==boss.DefinitionId);
             name.text=label(boss.NameKey);level.text=boss.Level.ToString(System.Globalization.CultureInfo.InvariantCulture);face.sprite=art.face;
-            element.sprite=sprites.GetValueOrDefault("cm_icon_prom"+boss.Element.ToString().ToLowerInvariant());
+            int elementIndex=(int)boss.Element;
+            element.sprite=waveArt.bossElements!=null && (uint)elementIndex<(uint)waveArt.bossElements.Length
+                ?waveArt.bossElements[elementIndex]:sprites.GetValueOrDefault("cm_icon_prom"+boss.Element.ToString().ToLowerInvariant());
             role.sprite=sprites.GetValueOrDefault("cm_icon_role_"+(art.role=="soul_weaver"?"manauser":art.role=="thief"?"assassin":art.role));role.enabled=role.sprite;
-            healthTween.Set(maximum>0?Mathf.Clamp01(health/(float)maximum):0,maximum);healthTween.Tick(delta);
+            fill.fillAmount=maximum>0?Mathf.Clamp01(health/(float)maximum):0;
+            damage.fillAmount=Mathf.Max(fill.fillAmount,lossEnd);
             statuses.Reconcile(presentedStatuses);
             if(cachedArt!=art||cachedForm!=boss.Form.Id)
             {

@@ -11,6 +11,7 @@ namespace AstralOath.Client.BattleScene
     {
         private Sprite sourceSprite;
         private int maximum = 1, sections = 10, healthInterval;
+        private bool boss;
         public Sprite SourceSprite
         {
             get => sourceSprite;
@@ -26,14 +27,19 @@ namespace AstralOath.Client.BattleScene
         public void UseFixedSections(int count)
         {
             if (count < 1) throw new ArgumentOutOfRangeException(nameof(count));
-            if (sections == count && healthInterval == 0) return;
+            if (!boss && sections == count && healthInterval == 0) return;
+            boss = false;
             sections = count; healthInterval = 0; SetVerticesDirty();
+        }
+        internal void UseBossSections()
+        {
+            boss = true; sections = 20; healthInterval = 0; SetVerticesDirty();
         }
         public void UseHealthIntervals(int healthPerSection)
         {
             if (healthPerSection <= 0) throw new ArgumentOutOfRangeException(nameof(healthPerSection));
             if (healthInterval == healthPerSection) return;
-            healthInterval = healthPerSection; SetVerticesDirty();
+            boss = false; healthInterval = healthPerSection; SetVerticesDirty();
         }
         protected override void OnPopulateMesh(VertexHelper helper)
         {
@@ -52,9 +58,12 @@ namespace AstralOath.Client.BattleScene
             {
                 float ratio = healthInterval > 0 ? (float)(divider * healthInterval / (double)maximum) : (float)(divider / (double)sections);
                 float x = rect.xMin + rect.width * ratio;
-                bool major = Mathf.Abs(ratio - .5f) < .00001f;
-                float markWidth = width * (major ? 1f : .75f);
-                float top = rect.yMin + rect.height * (major ? 1f : .5f);
+                bool major = boss ? divider % 5 == 0 : Mathf.Abs(ratio - .5f) < .00001f;
+                // In hpbar_boss the 2x6 source keeps its native width even at the tall quarters.
+                // Its second column is transparent, so centre the first on the division.
+                float markWidth = boss ? 2f : width * (major ? 1f : .75f);
+                if (boss) x += markWidth * .25f;
+                float top = major ? rect.yMax : rect.yMin + (boss ? 6f : rect.height * .5f);
                 float left = Mathf.Max(rect.xMin, x - markWidth * .5f), right = Mathf.Min(rect.xMax, x + markWidth * .5f);
                 int first = helper.currentVertCount;
                 helper.AddVert(new Vector3(left, rect.yMin, 0f), color, new Vector2(uv.x, uv.y));

@@ -409,6 +409,8 @@ namespace AstralOath.Client.BattleScene
         public Bounds Bounds => player != null
             ? player.Root.GetComponent<MeshRenderer>().bounds : new Bounds(transform.position, Vector3.zero);
 
+        // Applied only to the skeleton. HUD projection still follows animation and camera scale.
+        internal float BattleDisplayScale => battleDisplayScale;
         internal void SetBattleDisplayScale(float value)
         {
             if (!float.IsFinite(value) || value <= 0f)

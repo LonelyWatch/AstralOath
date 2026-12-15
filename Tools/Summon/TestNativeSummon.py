@@ -10,35 +10,60 @@ if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve()
     __names_sys.modules['astraloath_name_paths'] = __name_paths
     __names_spec.loader.exec_module(__name_paths)
 __name_paths.install_modules()
+_asset_paths = __name_paths
+import hashlib
 import json
+import wave
 from statistics import median
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageStat
 
-from ImpoSumPresentat4CF8 import DEST, ROOTS, collect_visual, validate_music_stream
+from ImpoSumPresentat4CF8 import DEST, ROOTS, NATIVE_VOICES, PROJECT_VOICES, collect_visual, validate_music_stream
 
 
 def featured_frame(seconds):
     folder = DEST / "IseriaSkillLoop"
-    layout = json.loads((__name_paths.read_path(folder / "loop.json")).read_text(encoding="utf-8"))
+    layout = json.loads((_asset_paths.read_path(folder / "loop.json")).read_text(encoding="utf-8"))
     index = round(seconds * layout["framesPerSecond"])
     columns, rows = layout["columns"], layout["rows"]
     page, tile = divmod(index, columns * rows)
     width, height, gutter = layout["width"], layout["height"], layout["gutterPixels"]
     x = tile % columns * (width + 2 * gutter) + gutter
     y = tile // columns * (height + 2 * gutter) + gutter
-    with Image.open(__name_paths.read_path(folder / layout["pages"][page])) as atlas:
+    with Image.open(_asset_paths.read_path(folder / layout["pages"][page])) as atlas:
         return atlas.crop((x, y, x + width, y + height)).convert("RGB").resize((640, 360))
 
 
 class NativeSummonPresentation(unittest.TestCase):
+    def test_moonlight_pickup_uses_its_japanese_acquisition_voice(self):
+        graph = json.loads((DEST / "Presentation.json").read_bytes())
+        source = json.loads((DEST / "SourceManifest.json").read_bytes())
+        voices = [row["id"].removeprefix("Voice_") for row in graph["audio"] if row["id"].startswith("Voice_")]
+        self.assertEqual(sorted(NATIVE_VOICES) + list(PROJECT_VOICES), voices)
+        matches = [row for row in graph["audio"] if row["id"] == "Voice_c2049"]
+        self.assertEqual(1, len(matches))
+        cue = matches[0]
+        self.assertEqual("event:/voc/character/chloe_m/evt/get", cue["event"])
+        self.assertEqual(["voc_c2049_get_1"], cue["samples"])
+        self.assertEqual("voc_c2049_get_1", cue["audioTableKey"])
+        self.assertEqual("ja/voc4.audio_ja", cue["bank"])
+        self.assertEqual("VoiceC2049.wav", cue["asset"])
+        audio = DEST / cue["asset"]
+        self.assertEqual(hashlib.sha256(audio.read_bytes()).hexdigest(), source["outputs"][audio.name])
+        with wave.open(str(audio), "rb") as clip:
+            self.assertEqual((48000, 2, 2), (clip.getframerate(), clip.getnchannels(), clip.getsampwidth()))
+            self.assertEqual(cue["sampleFrames"], clip.getnframes())
+            data = clip.readframes(clip.getnframes())
+            self.assertTrue(any(data))
+            self.assertEqual(bytes(96 * 4), data[-96 * 4:], "Capture cut off the last spoken syllable.")
+
     def test_featured_banner_depends_on_the_battle_preview(self):
         folder = DEST / "IseriaSkillLoop"
-        loop = (__name_paths.read_path(folder / "IseriaSkillLoop.asset")).read_text(encoding="utf-8")
+        loop = (_asset_paths.read_path(folder / "IseriaSkillLoop.asset")).read_text(encoding="utf-8")
         self.assertNotIn("  pages:", loop, "The banner still takes its frames from the JPEG atlas.")
-        guid = next(line.split()[1] for line in (__name_paths.read_path(folder / "BattleSkillPreviewDefinition.asset.meta"))
+        guid = next(line.split()[1] for line in (_asset_paths.read_path(folder / "BattleSkillPreviewDefinition.asset.meta"))
                     .read_text(encoding="utf-8").splitlines() if line.startswith("guid:"))
         self.assertIn("preview: {fileID: 11400000, guid: " + guid, loop)
 
@@ -51,7 +76,7 @@ class NativeSummonPresentation(unittest.TestCase):
                 self.assertLess(abs(bands[0] - bands[1]), 20)
 
     def test_featured_skill_captures_a_slime_as_the_only_enemy(self):
-        loop = json.loads((__name_paths.read_path(DEST / "IseriaSkillLoop/loop.json")).read_text(encoding="utf-8"))
+        loop = json.loads((_asset_paths.read_path(DEST / "IseriaSkillLoop/loop.json")).read_text(encoding="utf-8"))
         self.assertEqual("preview.slime", loop.get("sourceTargetModel"))
         self.assertEqual(1, loop["sourceTargetCount"])
 
@@ -80,11 +105,11 @@ class NativeSummonPresentation(unittest.TestCase):
     def test_streamed_music_advances_past_the_decoder_buffer(self):
         for name in ("Theme.wav", "Ceremony.wav"):
             with self.subTest(name=name):
-                validate_music_stream((__name_paths.read_path(DEST / name)).read_bytes(), name)
+                validate_music_stream((_asset_paths.read_path(DEST / name)).read_bytes(), name)
 
     def test_requires_every_native_visual_phase_and_preserves_colors(self):
         source = Path("D:/sevenepic/原始资源")
-        if not __name_paths.read_path(source).is_dir():
+        if not _asset_paths.read_path(source).is_dir():
             self.skipTest("Original source is required for the visual provenance check.")
         graph, payloads, _ = collect_visual(source)
         phases = {group["id"]: group["parts"] for group in graph["groups"]}

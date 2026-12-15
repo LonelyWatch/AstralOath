@@ -34,7 +34,7 @@ public sealed class HeroReleaseB03SummonTests
     {
         var banner = Configuration().Banners.Single(b => b.Id == "covenant");
         Assert.Equal(10000, banner.Groups.Sum(g => g.BasisPoints));
-        Assert.Equal(new (string, int, string, int)[]
+        Assert.Equal(new (string, int, string, decimal)[]
         {
             ("hero", 3, "elemental", 4100), ("hero", 3, "moonlight", 435),
             ("hero", 4, "elemental", 450), ("hero", 4, "moonlight", 50),
@@ -55,7 +55,7 @@ public sealed class HeroReleaseB03SummonTests
         Assert.Equal(120, banner.PityMisses);
         Assert.Equal(5, banner.BookmarksPerDraw);
         Assert.False(banner.UsesWishlist);
-        Assert.Equal(new (string, int, string, int)[]
+        Assert.Equal(new (string, int, string, decimal)[]
         {
             ("hero", 3, "elemental", 4125), ("hero", 4, "elemental", 450), ("hero", 5, "featured", 100),
             ("artifact", 3, "all", 4500), ("artifact", 4, "all", 650),

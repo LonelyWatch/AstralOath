@@ -52,6 +52,7 @@ namespace AstralOath.Editor
             art.healthFill=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarHp.png");
             art.healthTrail=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarHpRed.png");
             art.healthSplit=Load<Sprite>(Root+"Res/Online/AstralOathOnlineHud/GameHudBarSplit.png");
+            art.bossElements=BossElements();
             art.levelTag=Load<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/TeamBadges/HeroLv.png");
             ConfigureCounters(art);
             art.chargeEnd=Load<Sprite>(Root+"Res/DungeonWaves/Hud/ChargeEnd.png");
@@ -71,6 +72,30 @@ namespace AstralOath.Editor
             // Native loop-phase capture remains the acceptance boundary for this calibration.
             art.clearAnchor=new Vector2(.5f,.72f);art.clearScale=.7f;art.clearHoldSeconds=3;
             ConfigureEntryArt(art);
+            EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
+        }
+
+        static Sprite[] BossElements()
+        {
+            const string prefix="Assets/Game/Common/Res/Textures/Formation/Controls/CmIconPro";
+            var elements=System.Enum.GetValues(typeof(AstralOath.Shared.Battle.BattleElement));
+            var sprites=new Sprite[elements.Length];
+            foreach(AstralOath.Shared.Battle.BattleElement element in elements)
+            {
+                string path=prefix+element.ToString().ToLowerInvariant()+".png";
+                sprites[(int)element]=NameAssetDb.LoadAssetAtPath<Sprite>(path)??throw new InvalidDataException("Missing boss element: "+path);
+            }
+            return sprites;
+        }
+
+        // Upgrade existing wave art without regenerating stages, prefabs or atlases.
+        public static void InstallBossElements()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset);
+            if(!art)throw new InvalidDataException("Generate the dungeon wave art first.");
+            var sprites=BossElements();
+            if(art.bossElements!=null && art.bossElements.SequenceEqual(sprites))return;
+            art.bossElements=sprites;
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
         }
 

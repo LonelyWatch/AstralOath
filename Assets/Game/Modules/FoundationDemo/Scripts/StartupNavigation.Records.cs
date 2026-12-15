@@ -68,7 +68,7 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Add(client.Dispose);
                     bool Available(string id) => !string.IsNullOrEmpty(id) && (id == currentPresentation?.ArchiveId || replayArchives?.CanOpen(id) == true);
                     var binder = new BattleRecordsBinder(page, client, labels, null, Name, ReturnToDirectory,
-                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt);
+                        (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt, art);
                     await binder.OpenAsync(scope);
                 }, waitForReadyFrame);
             }

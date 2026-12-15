@@ -156,8 +156,12 @@ namespace AstralOath.Client.Summon
             Hook("covenant", _ => ChooseBanner(Covenant));
             Hook(Up, _ => ChooseBanner(FeaturedBanner?.id));
             scope.Add(ClearExtraTabs);
-            Hook("single", _ => Quote(1, epic ? EpicBookmarks : Bookmarks));
-            Hook("ten", _ => Quote(10, epic ? EpicBookmarks : Bookmarks));
+            Hook("moonInspect", _ => InspectMoon(0));
+            Hook("moonInspect2", _ => InspectMoon(1));
+            Hook("moonSelect", _ => SelectMoon(0));
+            Hook("moonSelect2", _ => SelectMoon(1));
+            Hook("single", _ => Quote(1, Payment(Banner)));
+            Hook("ten", _ => Quote(10, Payment(Banner)));
             Hook("free", _ => Quote(1, Free));
             Hook("epic", _ => { epic = !epic; RenderMain(); return Task.CompletedTask; });
             Hook("info", _ => ShowInfo());
@@ -204,7 +208,7 @@ namespace AstralOath.Client.Summon
             });
             Hook("storageClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("resultClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
-            Hook("resultAgain", _ => lastReceipt != null && Banner?.id == lastReceipt.bannerId
+            Hook("resultAgain", _ => CanRepeat(Banner)
                 ? Quote(lastReceipt.count, RepeatPayment(lastReceipt)) : Task.CompletedTask);
             Hook("skip", _ => { playback?.Cancel(); return Task.CompletedTask; }, allowBusy: true);
             Hook("next", Next, allowBusy: true);
@@ -292,6 +296,7 @@ namespace AstralOath.Client.Summon
             view.Text("featuredHero").text = string.IsNullOrEmpty(heroId) ? "" : Name("hero", heroId);
             view.Text("featuredHeroShadow").text = view.Text("featuredHero").text;
             view.Text("featuredArtifact").text = string.IsNullOrEmpty(banner?.featuredArtifact) ? "" : Name("artifact", banner.featuredArtifact);
+            view.Text("pity").richText = true;
             view.Text("pity").text = GuaranteeHint(banner);
 
             bool covenant = bannerId == Covenant;
@@ -330,8 +335,11 @@ namespace AstralOath.Client.Summon
             view.Text("tenLabel").text = L("draw.ten");
             view.Text("singlePrice").text = perDraw.ToString(CultureInfo.InvariantCulture);
             view.Text("tenPrice").text = (perDraw * 10).ToString(CultureInfo.InvariantCulture);
-            SetImage(view.Image("singleCoin"), view.Coin(epic));
-            SetImage(view.Image("tenCoin"), view.Coin(epic));
+            var coin = PaymentIcon(Payment(banner));
+            SetImage(view.Image("singleCoin"), coin);
+            SetImage(view.Image("tenCoin"), coin);
+            if (quote != null && quote.bannerId == banner?.id) RenderQuoteCost(quote, banner);
+            if (lastReceipt != null && view.Panel("resultPanel").activeSelf) RenderRepeat();
             view.Text("freeLabel").text = L("free");
 
             bool usable = banner != null && !busy && api.Pending == null;
@@ -389,6 +397,47 @@ namespace AstralOath.Client.Summon
             }
         }
 
+        private string Payment(SummonBanner banner) =>
+            epic && banner?.allowsEpicBookmarks == true ? EpicBookmarks : banner?.payment ?? Bookmarks;
+
+        private bool Accepts(SummonBanner banner, string payment) => banner != null && (payment switch
+        {
+            Free => banner.dailyFree && state.freeAvailable,
+            EpicBookmarks => banner.allowsEpicBookmarks,
+            Bookmarks or SummonBanner.MysticMedals => payment == (banner.payment ?? Bookmarks),
+            _ => false
+        });
+
+        private Sprite PaymentIcon(string payment) => payment switch
+        {
+            SummonBanner.MysticMedals => view.Text("mysticBalance").GetComponentInParent<BindingMap>(true)
+                .Require<Image>("icon").sprite,
+            EpicBookmarks => view.Coin(true),
+            Bookmarks => view.Coin(false),
+            _ => null
+        };
+
+        private int Balance(string payment) => payment switch
+        {
+            SummonBanner.MysticMedals => state.mysticMedals ?? 0,
+            EpicBookmarks => state.epicBookmarks,
+            Bookmarks => state.bookmarks,
+            _ => 0
+        };
+
+        private void RenderQuoteCost(SummonRequest request, SummonBanner banner)
+        {
+            int cost = request.payment == Free ? 0 : banner.bookmarksPerDraw * request.count;
+            int balance = Balance(request.payment);
+            string currency = L("payment." + request.payment);
+            view.Text("confirmPrompt").text = F(request.count == 10 ? "confirm.prompt_ten" : "confirm.prompt_single", currency);
+            view.Text("confirmCurrency").text = currency;
+            view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
+            view.Text("confirmBody").text = balance < cost ? L("status.insufficient") :
+                F("confirm.owned", currency, request.payment == Free ? 1 : balance);
+            SetImage(view.Image("confirmCoin"), PaymentIcon(request.payment));
+        }
+
         private Task Quote(int count, string payment)
         {
             var banner = Banner;
@@ -397,32 +446,26 @@ namespace AstralOath.Client.Summon
                 SetStatus(api.Pending == null ? "status.unavailable" : "status.recover");
                 return Task.CompletedTask;
             }
-            if (payment == Free && (!banner.dailyFree || !state.freeAvailable))
+            if (!Accepts(banner, payment))
             {
                 SetStatus("status.unavailable");
                 return Task.CompletedTask;
             }
-            int cost = payment == Free ? 0 : banner.bookmarksPerDraw * count;
-            int balance = Balance(payment);
             quote = new SummonRequest
             {
                 requestId = Guid.NewGuid().ToString("N"), bannerId = banner.id, revision = banner.revision,
                 count = count, payment = payment
             };
             view.Text("confirmTitle").text = L(count == 10 ? "confirm.ten" : "confirm.single");
-            string currency = L("payment." + payment);
-            view.Text("confirmPrompt").text = F(count == 10 ? "confirm.prompt_ten" : "confirm.prompt_single", currency);
-            view.Text("confirmCurrency").text = currency;
-            view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
-            view.Text("confirmBody").text = balance < cost ? L("status.insufficient") : F("confirm.owned", currency, balance);
-            SetImage(view.Image("confirmCoin"), payment == Free ? null : view.Coin(payment == EpicBookmarks));
+            RenderQuoteCost(quote, banner);
             var focus = CurrentFeature?.heroId ?? banner.featuredHero;
             bool showFeatured = !string.IsNullOrEmpty(focus);
             view.Panel("confirmHeroRow").SetActive(showFeatured);
             images.Thumb(view.Image("confirmHeroPortrait"),showFeatured ? focus : null);
             view.Text("confirmHeroName").text = banner.featuredHeroes?.Length > 1
                 ? banner.title : showFeatured ? Name("hero", focus) : "";
-            view.Text("confirmHeroPity").text = showFeatured ? GuaranteeHint(banner) : "";
+            view.Text("confirmHeroPity").richText = true;
+            view.Text("confirmHeroPity").text = showFeatured ? GuaranteeHint(banner, confirmation: true) : "";
             view.LayoutConfirmation(showFeatured);
             ShowPanel("confirmPanel");
             return Task.CompletedTask;
@@ -432,7 +475,16 @@ namespace AstralOath.Client.Summon
         {
             var request = quote;
             if (request == null) return;
-            if (request.payment != Free && Banner != null && Balance(request.payment) < Banner.bookmarksPerDraw * request.count)
+            var banner = Banner;
+            if (banner?.id != request.bannerId || banner.revision != request.revision || !Accepts(banner, request.payment))
+            {
+                quote = null;
+                await ReturnFromConfirmation();
+                token.ThrowIfCancellationRequested();
+                SetStatus("status.changed");
+                return;
+            }
+            if (request.payment != Free && Balance(request.payment) < banner.bookmarksPerDraw * request.count)
             {
                 notice.Show(L("status.insufficient"), screen);
                 return;
@@ -446,8 +498,6 @@ namespace AstralOath.Client.Summon
             await DrawPending(request, token);
         }
 
-        private int Balance(string payment) => payment == EpicBookmarks ? state.epicBookmarks : payment == Free ? 1 : state.bookmarks;
-
         private async Task DrawPending(SummonRequest request, CancellationToken token)
         {
             try
@@ -460,7 +510,8 @@ namespace AstralOath.Client.Summon
                 // The server returned a definitive rejection. A new quote must reflect the new state.
                 api.Pending = null;
                 await ReadState(token);
-                if (error.Code == "insufficient_bookmarks")
+                if (error.Code == "insufficient_bookmarks" && Banner?.id == request.bannerId &&
+                    Banner.revision == request.revision && Accepts(Banner, request.payment))
                 {
                     await Quote(request.count, request.payment);
                     notice.Show(L("status.insufficient"), screen);
@@ -684,6 +735,7 @@ namespace AstralOath.Client.Summon
             {
                 state.bookmarks = receipt.bookmarks;
                 state.epicBookmarks = receipt.epicBookmarks;
+                state.mysticMedals = receipt.mysticMedals ?? state.mysticMedals;
                 state.freeAvailable = receipt.freeAvailable;
                 bannerId = receipt.bannerId;
                 if (Banner != null) Banner.misses = receipt.misses;
@@ -757,6 +809,7 @@ namespace AstralOath.Client.Summon
                 CloseRewardDialogue();
                 return Task.CompletedTask;
             }
+            if (CloseMoonInspection()) return Task.CompletedTask;
             if (showingDetail)
             {
                 showingDetail = false;
@@ -890,13 +943,23 @@ namespace AstralOath.Client.Summon
                 row.SetActive(true);
             }
 
+            RenderRepeat();
+        }
+
+        private bool CanRepeat(SummonBanner banner) => banner != null && lastReceipt != null &&
+            banner.id == lastReceipt.bannerId && banner.revision == lastReceipt.revision &&
+            Accepts(banner, RepeatPayment(lastReceipt));
+
+        private void RenderRepeat()
+        {
             var banner = Banner;
-            bool canRepeat = banner != null && banner.id == lastReceipt.bannerId;
-            bool usesEpicBookmarks = canRepeat && RepeatPayment(lastReceipt) == EpicBookmarks;
+            bool canRepeat = CanRepeat(banner);
+            string payment = canRepeat ? RepeatPayment(lastReceipt) : null;
+            bool usesEpicBookmarks = payment == EpicBookmarks;
             var repeat = view.Button("resultAgain");
             repeat.interactable = canRepeat;
             repeat.gameObject.SetActive(canRepeat);
-            view.Image("resultAgainCurrency").enabled = canRepeat && !usesEpicBookmarks;
+            SetImage(view.Image("resultAgainCurrency"), usesEpicBookmarks ? null : PaymentIcon(payment));
             view.Image("resultAgainEpicCurrency").enabled = usesEpicBookmarks;
             view.Text("resultAgainPrice").text = canRepeat
                 ? (banner.bookmarksPerDraw * lastReceipt.count).ToString(CultureInfo.CurrentCulture) : "";

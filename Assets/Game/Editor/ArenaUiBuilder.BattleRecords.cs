@@ -98,13 +98,16 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(bg);
             map.Require<GameButton>("choiceTemplate").gameObject.SetActive(false);
             keys.Add(("detail",detail.gameObject));keys.Add(("detailClose",map.Require<GameButton>("dismiss")));
-            keys.Add(("detailTitle",Text(body,"Title",null,35,.045f,.08f,.91f,.08f)));
+            var title=Text(body,"Title",null,40,.045f,.08f,.91f,.08f,Color.white,TextAlignmentOptions.MidlineLeft);
+            keys.Add(("detailTitle",title));
             Picture(body,"TitleRule",Art("_bar_2"),.045f,.18f,.91f,.008f);
             keys.Add(("detailAlly",Text(body,"AllyResult",null,26,.045f,.215f,.43f,.52f,Color.white,TextAlignmentOptions.TopLeft,true)));
             keys.Add(("detailEnemy",Text(body,"EnemyResult",null,26,.525f,.215f,.43f,.52f,Color.white,TextAlignmentOptions.TopLeft,true)));
             keys.Add(("detailStatus",Text(body,"Status",null,23,.045f,.75f,.91f,.075f,Mist,TextAlignmentOptions.Center,true)));
             var replay=CommonButton(body,"Styles/Green/ConfirmButton","record.replay",.39f,.84f,.22f,.085f);
-            RecordAction(keys,"detailReplay",replay);detail.gameObject.SetActive(false);
+            RecordAction(keys,"detailReplay",replay);
+            keys.Add(("lineup",BuildHistoryTeams(map,title,replay)));
+            detail.gameObject.SetActive(false);
         }
 
         private static Sprite RecordFrame()

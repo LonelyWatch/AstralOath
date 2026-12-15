@@ -6,6 +6,7 @@ using AstralOath.Server.Social;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Inventory;
 using MySqlConnector;
+using static AstralOath.Server.Summon.SummonPayment;
 
 namespace AstralOath.Server.Summon;
 
@@ -13,9 +14,6 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
     TimeProvider clock, ChannelChatEvents? chatEvents = null)
 {
     private const string Covenant = "covenant";
-    private const string Free = "free";
-    private const string Bookmarks = "bookmarks";
-    private const string EpicBookmarks = "epic_bookmarks";
 
     internal async Task<SummonState> Read(string player, CancellationToken ct)
     {
@@ -48,7 +46,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
     {
         string requestId = ParsedId(input.RequestId);
         if (input.Channel is < 1 or > 9999 || input.Count is not (1 or 10) || string.IsNullOrWhiteSpace(input.BannerId) || input.BannerId.Length > 48 ||
-            input.Revision?.Length != 64 || input.Payment is not (Free or Bookmarks or EpicBookmarks))
+            input.Revision?.Length != 64 || input.Payment is not (Free or Bookmarks or EpicBookmarks or MysticMedals))
             throw new EntryProblem(400, "invalid_summon_request");
 
         await using var connection = await Open(ct);
@@ -99,19 +97,27 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             drawn.Add(new SummonResult(position, item.Kind, item.TemplateId, item.Stars, id, isNew, inStorage));
         }
 
-        wallet = input.Payment switch
+        if (input.Payment == Free)
         {
-            Free => wallet with { FreePeriod = period },
-            EpicBookmarks => wallet with { EpicBookmarks = wallet.EpicBookmarks - cost },
-            _ => wallet with { Bookmarks = wallet.Bookmarks - cost }
-        };
-        using (var update = Command(connection, transaction, player, """
-            UPDATE summon_wallet SET bookmarks = @books, epic_bookmarks = @epic, free_period = @period
-            WHERE player_id = @player AND realm_id = @realm;
-            """, ("@books", wallet.Bookmarks), ("@epic", wallet.EpicBookmarks), ("@period", wallet.FreePeriod)))
+            wallet = wallet with { FreePeriod = period };
+            using var update = Command(connection, transaction, player, """
+                UPDATE summon_wallet SET free_period = @period WHERE player_id = @player AND realm_id = @realm;
+                """, ("@period", period));
             await update.ExecuteNonQueryAsync(ct);
-        int balance = input.Payment == Free ? 0 : input.Payment == EpicBookmarks ? wallet.EpicBookmarks : wallet.Bookmarks;
-        await WalletLedger(connection, transaction, player, requestId, input.Payment, -cost, balance, ct);
+            await WalletLedger(connection, transaction, player, requestId, Free, 0, 0, ct);
+        }
+        else
+        {
+            int balance = Balance(wallet, input.Payment) - cost;
+            wallet = input.Payment switch
+            {
+                Bookmarks => wallet with { Bookmarks = balance },
+                EpicBookmarks => wallet with { EpicBookmarks = balance },
+                MysticMedals => wallet with { MysticMedals = balance },
+                _ => throw new EntryProblem(400, "invalid_payment")
+            };
+            await SetCurrencyBalance(connection, transaction, player, requestId, input.Payment, balance, -cost, ct);
+        }
 
         if (banner.PityMisses > 0)
         {
@@ -122,7 +128,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             await pity.ExecuteNonQueryAsync(ct);
         }
         var receipt = new SummonReceipt(requestId, banner.Id, revision, input.Count, input.Payment!, cost, wallet.Bookmarks,
-            wallet.EpicBookmarks, IsFree(wallet, period), misses, drawn.ToArray(), input.Channel);
+            wallet.EpicBookmarks, IsFree(wallet, period), misses, drawn.ToArray(), input.Channel, wallet.MysticMedals);
         using (var save = Command(connection, transaction, player, """
             INSERT INTO summon_receipt (player_id, realm_id, request_id, receipt)
             VALUES (@player, @realm, @request, @receipt);
@@ -175,7 +181,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             banners.Add(new SummonBannerView(banner.Id, catalog.Revision(banner, wallet.Wishlist), banner.Title,
                 banner.FeaturedHero, banner.FeaturedArtifact, await ReadPity(connection, transaction, player, banner, ct),
                 banner.PityMisses, banner.BookmarksPerDraw, banner.DailyFree, banner.AllowsEpicBookmarks, banner.UsesWishlist,
-                banner.StartUtc, banner.EndUtc, catalog.Entries(banner, wallet.Wishlist), banner.FeaturedHeroes!));
+                banner.StartUtc, banner.EndUtc, catalog.Entries(banner, wallet.Wishlist), banner.FeaturedHeroes!, banner.Payment));
         }
         var reset = catalog.LastReset(now);
         return new SummonState(now, IsFree(wallet, DateOnly.FromDateTime(reset.UtcDateTime)), reset.AddDays(1),
@@ -187,6 +193,14 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 
     private static bool IsFree(Wallet wallet, DateOnly period) => wallet.FreePeriod == null || wallet.FreePeriod < period;
 
+    private static int Balance(Wallet wallet, string? payment) => payment switch
+    {
+        Bookmarks => wallet.Bookmarks,
+        EpicBookmarks => wallet.EpicBookmarks,
+        MysticMedals => wallet.MysticMedals,
+        _ => throw new EntryProblem(400, "invalid_payment")
+    };
+
     private static int Pay(SummonBanner banner, SummonRequest request, Wallet wallet, DateOnly period)
     {
         if (request.Payment == Free)
@@ -196,10 +210,10 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             if (!IsFree(wallet, period)) throw new EntryProblem(409, "daily_summon_used");
             return 0;
         }
-        if (request.Payment == EpicBookmarks && !banner.AllowsEpicBookmarks)
+        if (request.Payment != banner.Payment && !(request.Payment == EpicBookmarks && banner.AllowsEpicBookmarks))
             throw new EntryProblem(400, "invalid_payment");
         int amount = checked(request.Count * banner.BookmarksPerDraw);
-        if ((request.Payment == EpicBookmarks ? wallet.EpicBookmarks : wallet.Bookmarks) < amount)
+        if (Balance(wallet, request.Payment) < amount)
             throw new EntryProblem(409, "insufficient_bookmarks");
         return amount;
     }
@@ -308,12 +322,13 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 internal sealed record SummonRequest(string? RequestId, string? BannerId, string? Revision, int Count, string? Payment, int Channel = 1);
 internal sealed record SummonBannerView(string Id, string Revision, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int Misses, int GuaranteeAfter, int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist,
-    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonEntry[] Entries, SummonFeature[] FeaturedHeroes);
+    DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonEntry[] Entries, SummonFeature[] FeaturedHeroes, string Payment);
 internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvailable, DateTimeOffset FreeResetUtc,
     int Bookmarks, int EpicBookmarks, int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
     string[] WishHeroes, string[] WishArtifacts, string[] WishHeroCandidates,
     string[] WishArtifactCandidates, string[] OwnedWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc);
 internal sealed record SummonReceipt(string RequestId, string BannerId, string Revision, int Count, string Payment,
-    int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1);
+    int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1,
+    int MysticMedals = 0);
 internal sealed record SummonResult(int Position, string Kind, string TemplateId, int Stars, string InstanceId,
     bool IsNew, bool InStorage);

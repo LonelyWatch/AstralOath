@@ -524,6 +524,7 @@ namespace AstralOath.Client.Tests
             Assert.That(enemy.GetType().GetProperty("HeroId",Members).GetValue(enemy),Is.EqualTo("spirit_d_b_mon1"));
             yield return Capture("RestoredBossWave");
             AssertStageShade(simulation,true);
+            CheckDamageBars(simulation, hud, match.Snapshot);
             var terminalEvents=new List<BattleFlowEvent>();
             for(int i=0;i<40 && match.Snapshot.Outcome==BattleOutcome.InProgress;i++)
             {
@@ -745,6 +746,94 @@ namespace AstralOath.Client.Tests
             SceneManager.sceneLoaded-=DisablePreview;
             foreach(var root in loaded.GetRootGameObjects()){var host=root.GetComponent<BattleHudPreview>();if(host)host.AutoStartBattle=false;}
         }
+        // Exercise both original graphics at the same instant, after roster restoration.
+        // Inject presentation hits only. The next accepted command still starts with the real snapshot.
+        void CheckDamageBars(object simulation, BindingMap hud, BattleSnapshot snapshot)
+        {
+            var views = (IDictionary)Field(simulation, "views");
+            var hero = snapshot.Units.First(unit => unit.Slot.Side == BattleSide.Ally && unit.IsAlive);
+            var boss = snapshot.GetUnit("enemy-w2-1");
+            object heroView = views[hero.InstanceId], bossView = views[boss.InstanceId];
+            var hp = (UnityEngine.UI.Image)heroView.GetType().GetProperty("Health", Members).GetValue(heroView);
+            var red = (UnityEngine.UI.Image)Field(Field(heroView, "status"), "trail");
+            var header = hud.transform.Find("DungeonBossHud");
+            var fill = header.Find("BossHealthFill").GetComponent<UnityEngine.UI.Image>();
+            var trail = header.Find("BossHealthTrail").GetComponent<UnityEngine.UI.Image>();
+            int loss = hero.CurrentHealth * 3 / 10;
+            int bossLoss = boss.CurrentHealth * 23 / 100;
+            float initialHp = hero.CurrentHealth / (float)hero.MaximumHealth;
+            float initialBoss = boss.CurrentHealth / (float)boss.MaximumHealth;
+            float finalHp = (hero.CurrentHealth - loss) / (float)hero.MaximumHealth;
+            float finalBoss = (boss.CurrentHealth - bossLoss) / (float)boss.MaximumHealth;
+            string output = Environment.GetEnvironmentVariable("ASTRAL_HEALTH_CAPTURE_DIR");
+            var errors = new List<string>();
+            Call(heroView, "ApplyDamageHit", loss, hero.MaximumHealth, true);
+            Call(bossView, "ApplyDamageHit", bossLoss, boss.MaximumHealth, true);
+            for (int frame = 0; frame <= 70; frame++)
+            {
+                Call(simulation, "Tick", frame == 0 ? 0f : 1f / 60f);
+                float left = Mathf.Clamp01((70 - frame) / 40f);
+                // In all three 1x boss samples the first retraction step is visible on frame 30.
+                float bossLeft = Mathf.Clamp01((69 - frame) / 40f);
+                float heroEnd = red.enabled ? red.rectTransform.anchorMax.x : hp.fillAmount;
+                if (Mathf.Abs(fill.fillAmount - finalBoss) > .0001f ||
+                    Mathf.Abs(trail.fillAmount - Mathf.Lerp(finalBoss, initialBoss, bossLeft)) > .0001f ||
+                    Mathf.Abs(hp.fillAmount - finalHp) > .0001f ||
+                    Mathf.Abs(heroEnd - Mathf.Lerp(finalHp, initialHp, left)) > .0001f)
+                    errors.Add($"frame {frame}, boss {fill.fillAmount}/{trail.fillAmount}, hero {hp.fillAmount}/{heroEnd}");
+                if (!string.IsNullOrWhiteSpace(output) && (frame == 0 || frame == 3 || frame == 10 || frame == 15 || frame >= 30 && frame % 10 == 0))
+                {
+                    // Step the projection synchronously so no additional game frame advances the hit time.
+                    var render = BattleActionFeedbackVisualTests.CaptureScene(scene, "Bars" + frame.ToString("D2"), output, 2348, 1320);
+                    try { while (render.MoveNext()) Call(simulation, "Tick", 0f); }
+                    finally { (render as IDisposable)?.Dispose(); }
+                }
+            }
+            // Compare both bars in the original 1280x720 design space at the neutral camera.
+            // Character-only body enlargement must not leak into the overhead layout.
+            var track = hp.rectTransform;
+            float width = header.InverseTransformVector(track.TransformVector(Vector3.right * track.rect.width)).magnitude;
+            if (Mathf.Abs(width - 56f) > .4f) errors.Add($"Overhead track was {width}, expected 56.");
+            if (!red.sprite || red.sprite != track.Find(NodeLabel.Path("Shield Fill")).GetComponent<UnityEngine.UI.Image>().sprite)
+                errors.Add("The overhead loss must use the original neutral strip.");
+            var backdrop = header.Find("BossHealthBackground")?.GetComponent<UnityEngine.UI.Image>();
+            if (!backdrop || backdrop.rectTransform.sizeDelta != new Vector2(557, 22) ||
+                backdrop.transform.GetSiblingIndex() >= trail.transform.GetSiblingIndex() ||
+                !((Color32)backdrop.color).Equals(new Color32(0, 0, 0, 127)))
+                errors.Add("Missing the semi-transparent black track behind the boss.");
+            if (trail.color.g < .3f || trail.color.g > .7f)
+                errors.Add("The original boss damage has a warm upper edge, neither solid red nor full yellow.");
+            var marks = header.Find("BossHealthMarks").GetComponent<BattleHealthSegments>();
+            using (var mesh = new UnityEngine.UI.VertexHelper())
+            {
+                marks.GetType().GetMethod("OnPopulateMesh", Members, null, new[] { typeof(UnityEngine.UI.VertexHelper) }, null)
+                    .Invoke(marks, new object[] { mesh });
+                Assert.That(mesh.currentVertCount, Is.EqualTo(19 * 4));
+                UIVertex lower = default, upper = default, right = default;
+                for (int n = 1; n < 20; n++)
+                {
+                    int first = (n - 1) * 4;
+                    mesh.PopulateUIVertex(ref lower, first);
+                    mesh.PopulateUIVertex(ref upper, first + 1);
+                    mesh.PopulateUIVertex(ref right, first + 2);
+                    float length = upper.position.y - lower.position.y;
+                    if (Mathf.Abs(length - (n % 5 == 0 ? 16 : 6)) > .1f ||
+                        Mathf.Abs(right.position.x - lower.position.x - 2f) > .1f)
+                        errors.Add($"Bad boss divider {n}, height {length}, width {right.position.x - lower.position.x}.");
+                }
+            }
+            var skill = (RectTransform)header.Find("BossSkill3");
+            var charges = (RectTransform)header.Find("BossChargeBase3");
+            if (Vector2.Distance(skill.anchoredPosition, new Vector2(166,281)) > .1f ||
+                Vector2.Distance(skill.sizeDelta, new Vector2(56.7f,58.8f)) > .1f ||
+                charges.anchoredPosition != new Vector2(168,260) || charges.sizeDelta != new Vector2(60,15))
+                errors.Add("Boss skill and charge slots must retain their separate source scale and offset.");
+            Assert.That(errors, Is.Empty, "Both tracks must match the source layout and measured action frames.");
+            Call(heroView, "SetHealth", (long)hero.CurrentHealth, hero.MaximumHealth);
+            Call(bossView, "SetHealth", (long)boss.CurrentHealth, boss.MaximumHealth);
+            Call(simulation, "Tick", .25f);
+        }
+
         IEnumerator Capture(string name)
         {
             string output=CaptureDirectory();

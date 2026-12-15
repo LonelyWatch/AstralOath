@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using AstralOath.Server.Battle;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Summon;
+using MySqlConnector;
 using Xunit;
 
 [Collection("Dungeon squads")]
@@ -38,7 +39,8 @@ public sealed class SummonPickupTests
         return config;
     }
 
-    private static JsonNode Event(JsonNode config) => config["banners"]![3]!;
+    private static JsonNode Event(JsonNode config) => config["banners"]!.AsArray()
+        .Single(b => b!["id"]!.GetValue<string>() == "mixed")!;
     private static SummonCatalog Catalog(JsonNode input) =>
         new(input.ToJsonString(), Resource("AstralOath.BattleCatalog"), ArtifactCatalogReader.Load());
 
@@ -245,6 +247,140 @@ public sealed class SummonPickupTests
         var closed = await store.Read(player, default);
         Assert.Equal(state.Bookmarks - banner.BookmarksPerDraw, closed.Bookmarks);
         Assert.DoesNotContain(closed.Banners, b => b.Id == "mixed");
+    }
+
+    [Fact]
+    public void MoonlightUsesExactHalfBasisPointsAndItsOwnGuarantee()
+    {
+        var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        var banner = Assert.Single(catalog.Active(Opens), b => b.Id == "moonlight");
+        Assert.Equal(50, banner.BookmarksPerDraw);
+        Assert.Equal(200, banner.PityMisses);
+        Assert.False(banner.DailyFree || banner.AllowsEpicBookmarks || banner.UsesWishlist);
+        var pickup = Assert.Single(banner.FeaturedHeroes!);
+        Assert.Equal("c2049", pickup.HeroId);
+        Assert.Equal("c2049.s3", pickup.SkillId);
+        var entries = catalog.Entries(banner, catalog.DefaultWishlist());
+        Assert.Equal(SummonCatalog.TotalWeight, entries.Sum(e => e.Weight));
+        var target = Assert.Single(entries, e => e.Featured);
+        Assert.Equal(("hero", "c2049", 5, .625m), (target.Kind, target.TemplateId, target.Stars, target.Probability));
+        Assert.Equal(.625m, entries.Where(e => !e.Featured && e.Kind == "hero" && e.Stars == 5).Sum(e => e.Probability));
+        int misses = 199;
+        int nonTarget = entries.TakeWhile(e => e.Featured).Sum(e => e.Weight);
+        Assert.False(SummonCatalog.Select(entries, banner, ref misses, _ => nonTarget).Featured);
+        Assert.Equal(200, misses);
+        Assert.Equal(target, SummonCatalog.Select(entries, banner, ref misses, _ => throw new InvalidOperationException()));
+        Assert.Equal(0, misses);
+    }
+
+    [Fact]
+    public void MysticPaymentFollowsEditedBannerAndExactWindowInsteadOfHardcodedBannerId()
+    {
+        var config = Mixed();
+        var source = Event(config);
+        source["payment"] = "mystic_medals";
+        source["bookmarksPerDraw"] = 35;
+        var catalog = Catalog(config);
+        Assert.DoesNotContain(catalog.Active(Opens.AddTicks(-1)), b => b.Id == "mixed");
+        var banner = Assert.Single(catalog.Active(Opens), b => b.Id == "mixed");
+        Assert.Equal("mystic_medals", banner.Payment);
+        Assert.Equal(35, banner.BookmarksPerDraw);
+        Assert.Equal(3, banner.FeaturedHeroes!.Length);
+        Assert.DoesNotContain(catalog.Active(Opens.AddDays(2)), b => b.Id == "mixed");
+        source["payment"] = "bookmarks";
+        var changed = Catalog(config);
+        var edited = changed.Active(Opens).Single(b => b.Id == "mixed");
+        Assert.NotEqual(catalog.Revision(banner, catalog.DefaultWishlist()), changed.Revision(edited, changed.DefaultWishlist()));
+    }
+
+    [Fact]
+    public void ProbabilitiesMustMapToExactIntegerWeightsWithoutLoss()
+    {
+        var config = Mixed();
+        var groups = Event(config)["groups"]!;
+        groups[0]!["basisPoints"] = 150.0001m;
+        groups[1]!["basisPoints"] = 99.9999m;
+        Assert.Throws<InvalidDataException>(() => Catalog(config));
+    }
+
+    [Theory]
+    [InlineData("galaxy_bookmarks", "")]
+    [InlineData("mystic_medals", "allowsEpicBookmarks")]
+    [InlineData("mystic_medals", "dailyFree")]
+    [InlineData("mystic_medals", "usesWishlist")]
+    public void UnknownOrMixedPaymentCannotBePublished(string payment, string option)
+    {
+        var config = Mixed();
+        Event(config)["payment"] = payment;
+        if (option != "") Event(config)[option] = true;
+        Assert.Throws<InvalidDataException>(() => Catalog(config));
+    }
+
+    [MySqlFact]
+    public async Task MoonlightRejectsCurrencySwapsAndChargesOnlyOneMedalTransactionPerRequest()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (session, player) = await fixture.Guest();
+        using var client = session;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var ct = deadline.Token;
+        string db = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        var clock = new TestClock { Now = Opens };
+        var store = new SummonStore(db, catalog, true, clock);
+        var state = await store.Read(player, ct);
+        var offer = Assert.Single(state.Banners, b => b.Id == "moonlight");
+        var ordinary = Assert.Single(state.Banners, b => b.Id == "ravi");
+        Assert.Equal("mystic_medals", Wire(offer).GetProperty("payment").GetString());
+        Assert.Equal("bookmarks", Wire(ordinary).GetProperty("payment").GetString());
+        var request = new SummonRequest(SocialFixture.Id(), offer.Id, offer.Revision, 1, "mystic_medals");
+        await Reject(request, "insufficient_bookmarks");
+        foreach (var payment in new[] { "free", "bookmarks", "epic_bookmarks" })
+            await Reject(request with { Payment = payment }, "invalid_payment");
+
+        await store.DevelopmentGm(player, new(SocialFixture.Id(), "set", "mysticMedals", 550),
+            new(db), ct);
+        await Reject(request with { BannerId = ordinary.Id, Revision = ordinary.Revision }, "invalid_payment");
+        await using var connection = new MySqlConnection(db);
+        await connection.OpenAsync(ct);
+        using var seed = new MySqlCommand("""
+            INSERT INTO summon_pity (player_id,realm_id,banner_id,misses)
+            VALUES (@p,'undying-memory',@moon,200),(@p,'undying-memory',@up,37)
+            """, connection);
+        seed.Parameters.AddWithValue("@p", player);
+        seed.Parameters.AddWithValue("@moon", SummonStore.PityKey(catalog.Active(Opens).Single(b => b.Id == offer.Id)));
+        seed.Parameters.AddWithValue("@up", SummonStore.PityKey(catalog.Active(Opens).Single(b => b.Id == ordinary.Id)));
+        await seed.ExecuteNonQueryAsync(ct);
+
+        var parallel = await Task.WhenAll(store.Draw(player, request, ct), store.Draw(player, request, ct));
+        var first = parallel[0];
+        Assert.Equal(first.Results, parallel[1].Results);
+        Assert.Equal("c2049", Assert.Single(first.Results).TemplateId);
+        Assert.Equal((50, 0), (first.Cost, first.Misses));
+        Assert.Equal(500, Wire(first).GetProperty("mysticMedals").GetInt32());
+        var batch = await store.Draw(player, request with { RequestId = SocialFixture.Id(), Count = 10 }, ct);
+        Assert.Equal(10, batch.Results.Length);
+        Assert.Equal(500, batch.Cost);
+        Assert.Equal(0, Wire(batch).GetProperty("mysticMedals").GetInt32());
+        Assert.Equal(500, Wire(await store.Recover(player, request.RequestId, ct)).GetProperty("mysticMedals").GetInt32());
+        await Reject(request with { RequestId = SocialFixture.Id() }, "insufficient_bookmarks");
+        var current = await store.Read(player, ct);
+        Assert.Equal(0, current.MysticMedals);
+        Assert.Equal((state.Bookmarks, state.EpicBookmarks, state.GalaxyBookmarks, state.FreeAvailable),
+            (current.Bookmarks, current.EpicBookmarks, current.GalaxyBookmarks, current.FreeAvailable));
+        Assert.Equal(37, current.Banners.Single(b => b.Id == ordinary.Id).Misses);
+        Assert.Equal(batch.Misses, current.Banners.Single(b => b.Id == offer.Id).Misses);
+        Assert.Equal(2, await fixture.Count("""
+            SELECT COUNT(*) FROM summon_wallet_entry WHERE player_id=@p AND currency='mystic_medals'
+              AND ((amount=-50 AND balance_after=500) OR (amount=-500 AND balance_after=0))
+            """, player));
+
+        async Task Reject(SummonRequest attempt, string error)
+        {
+            var problem = await Assert.ThrowsAsync<EntryProblem>(() => store.Draw(player, attempt, ct));
+            Assert.Equal(error, problem.Code);
+        }
+        static JsonElement Wire<T>(T value) => JsonSerializer.SerializeToElement(value, SummonCatalog.JsonOptions);
     }
 
     private sealed class TestClock : TimeProvider

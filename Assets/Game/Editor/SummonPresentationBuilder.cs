@@ -27,6 +27,37 @@ namespace AstralOath.Editor
         [Serializable] private sealed class Page { public string name, asset; }
         [Serializable] private sealed class Sound { public string id, asset; }
 
+        // A voice-only import must not reserialize existing geometry or change another cue.
+        public static void AppendAcquisitionVoice()
+        {
+            AssetDatabase.ImportAsset(DirectoryPath + "Presentation.json", ImportAssetOptions.ForceSynchronousImport);
+            var graph = JsonUtility.FromJson<Graph>(Read<TextAsset>("Presentation.json").text);
+            var last = graph.audio.Last();
+            if (!last.id.StartsWith("Voice_c", StringComparison.Ordinal) ||
+                graph.audio.Count(row => row.id == last.id) != 1)
+                throw new InvalidDataException("Expected a single new acquisition voice.");
+            AssetDatabase.ImportAsset(DirectoryPath + last.asset, ImportAssetOptions.ForceSynchronousImport);
+            var asset = Read<SummonPresentation>("SummonPresentation.asset");
+            using var serialized = new SerializedObject(asset);
+            var cues = serialized.FindProperty("cues");
+            if (cues.arraySize != graph.audio.Length && cues.arraySize != graph.audio.Length - 1)
+                throw new InvalidDataException("Expected one added cue or an identical rerun.");
+            for (int index = 0; index < cues.arraySize; index++)
+            {
+                var cue = cues.GetArrayElementAtIndex(index);
+                if (cue.FindPropertyRelative("id").stringValue != graph.audio[index].id ||
+                    cue.FindPropertyRelative("clip").objectReferenceValue != Read<AudioClip>(graph.audio[index].asset))
+                    throw new InvalidDataException("Previous cue changed: " + graph.audio[index].id);
+            }
+            if (cues.arraySize == graph.audio.Length) return;
+            cues.arraySize++;
+            var added = cues.GetArrayElementAtIndex(cues.arraySize - 1);
+            added.FindPropertyRelative("id").stringValue = last.id;
+            added.FindPropertyRelative("clip").objectReferenceValue = Read<AudioClip>(last.asset);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+
         [MenuItem("Tools/召唤/生成原版召唤演出")]
         public static void Generate()
         {

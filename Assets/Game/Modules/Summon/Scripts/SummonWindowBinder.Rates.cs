@@ -10,11 +10,19 @@ namespace AstralOath.Client.Summon
 {
     public sealed partial class SummonWindowBinder
     {
-        private string GuaranteeHint(SummonBanner banner)
+        private string GuaranteeHint(SummonBanner banner, bool confirmation = false)
         {
             if (banner == null || banner.guaranteeAfter <= 0) return "";
             int left = Math.Max(0, banner.guaranteeAfter - banner.misses);
             int count = banner.featuredHeroes?.Length ?? 0;
+            if (count <= 1 && banner.payment == SummonBanner.MysticMedals)
+            {
+                if (left == 0) return L("mystic_ready");
+                var target = banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.featured);
+                if (!confirmation && target != null && IsMoonlight(target))
+                    return F("mystic_remaining", target.stars, left);
+                return F("mystic_confirm", left);
+            }
             if (count <= 1) return F("remaining", left);
             return left == 0 ? F("shared_ready", count) : F("shared_remaining", count, left);
         }

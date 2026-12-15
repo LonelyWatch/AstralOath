@@ -4,6 +4,10 @@
 
 跨竞技场／副本使用的编队、筛选小图与HP条统一归Common，物理路径由NameMap解析，原始文件名／素材身份和GUID保持。`existing_shared_formation` 核对已存在的原始HP纹理内容与导入类型；重导入复用共用文件，不在BattleScene另造副本。共享编队源由Editor `TeamFormAuthor` 抽取现有作者结果，两页嵌套同一预制。
 
+## 战报与特殊召唤
+
+在仓库根运行 `python -B Tools/Arena/ImportHistory.py --source <原包根> --check` 校验战报两侧弧线、先选气泡、气泡箭头和回放图标。使用同样参数运行 `Tools/Arena/ImportSummoningArt.py` 校验召唤底图、头像光圈和面板素材。去掉 `--check` 才写入目标目录。只改样式时先复用项目已有资源，重新导入后保留原有 GUID。
+
 ## 来源根
 
 物理来源总根由 `ASTRAL_SOURCE_ROOT` 配置，逻辑来源与相对目录映射见 `Config/SourceOrigins.json`，作者通过 `Tools/SourceOrigins.py` 解析，不依赖固定盘符。

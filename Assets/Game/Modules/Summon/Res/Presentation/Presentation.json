@@ -2879,6 +2879,19 @@
       "audioTableKey": "voc_c1062_get_1",
       "sampleFrames": 372192,
       "mixerPaddingFrames": 2560
+    },
+    {
+      "id": "Voice_c2049",
+      "event": "event:/voc/character/chloe_m/evt/get",
+      "guid": "953aeaa5-7aa6-44d2-82a7-16a12b37dd34",
+      "bank": "ja/voc4.audio_ja",
+      "samples": [
+        "voc_c2049_get_1"
+      ],
+      "asset": "VoiceC2049.wav",
+      "audioTableKey": "voc_c2049_get_1",
+      "sampleFrames": 375792,
+      "mixerPaddingFrames": 15360
     }
   ]
 }

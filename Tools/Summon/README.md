@@ -3,3 +3,19 @@
 `ImpoSumPresentat4CF8.py` 按明确闭包导入原召唤编排、图形与 FMOD 轨道，保留原始哈希、事件身份和已有 GUID，不接入账号抽卡或发奖逻辑。
 
 `--source` 继续接受总来源根。省略参数时，在实际读源前通过 `Tools/SourceOrigins.py` 和 `Config/SourceOrigins.json` 解析 `ASTRAL_SOURCE_ROOT` 下的 `SevenEpicRaw`。纯模块导入和 `--help` 不需要外部来源；缺少配置明确失败。使用项目已有 `.tools/character-assets/Scripts/python.exe -B`，`--probe` 指既有音频捕获工具；`--check` 只检查既有输出，`--visual-only` 仍保留已归档音频。媒体生成与实际召唤播放验收分开执行。
+
+## 召唤英雄文案
+
+更新 `Server/Host/Summon/SummonBanners.json` 的英雄名单后，在仓库根目录执行 `python -B Tools/Summon/TestRevealLocale.py`，检查每位英雄的召唤台词、简介、故事及日文配音署名。此检查无需 Unity 或原包。
+
+补录文案时，设置 `ASTRAL_SOURCE_ROOT`，并准备与 `Config/BattleText/OriginalZhs.json` 指纹相同的简体中文文本表。若中文表单独保存，可用 `--text-db` 指定路径。
+
+```powershell
+.tools/character-assets/Scripts/python.exe -B Tools/Summon/ImportReveal.py --text-db .artifacts/roster-data/text.zhs.raw --check
+```
+
+`--check` 只校验。去掉该参数会把缺失字段写入 `Assets/Game/Modules/Arena/Configs/ArenaZhHans.json`。工具按英雄原表的 `gacha_get`、`2line`、`story` 和语音表的 `ja` 引用读取文本。来源指纹不同、缺少引用或已有文案不一致时，工具报错并保留现有文件。
+
+## 从项目音库补录入手语音
+
+`ImpoSumPresentat4CF8.py --project-voice c2049` 从已导入的日语音库解析指定英雄的入手事件。用 `--check` 复核已生成素材，核对起止位置后试听末句并检查其他角色音频未变。在 Unity 更新表现资源后，用 `SummonAudioTailTests` 复核音频时长和结尾。

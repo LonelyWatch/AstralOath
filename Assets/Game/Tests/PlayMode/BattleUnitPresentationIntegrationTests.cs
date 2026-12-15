@@ -752,6 +752,8 @@ namespace AstralOath.Client.Tests
             var trail = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/HP/Damage Trail")).GetComponent<Image>();
             float start = trail.rectTransform.anchorMax.x;
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .5f });
+            Assert.That(trail.rectTransform.anchorMax.x, Is.EqualTo(start).Within(.0001f));
+            view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .2f });
             Assert.That(trail.rectTransform.anchorMax.x, Is.LessThan(start - .0001f),
                 "Another target's pending bleed cannot hold this target's poison trail.");
             queue.Clear();

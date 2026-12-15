@@ -7,10 +7,15 @@ namespace AstralOath.Client.BattleScene
     // Owned by the unit's presentation View. Never changes authoritative health or actor transforms.
     internal sealed class BattleUnitStatusPresentation : IDisposable
     {
-        private static readonly Color32 TrailColor = new Color32(218, 3, 7, 255);
-        private static readonly Color32 TrailFlashColor = new Color32(202, 219, 117, 255);
-        private const float TrailFlashSeconds = .05f;
-        private const float TrailFlashFadeSeconds = .014f;
+        // hp_bar.csb uses the neutral 2x6 game_hud_bar_sh strip for both sh and hp_red.
+        // The texture itself supplies the 241/220 brightness and single-pixel highlight.
+        private static readonly Color32 TrailFlashColor = new Color32(255, 255, 153, 255);
+        // 1x, 60 Hz reference at 12:53.233 (hero) and 13:14.633 (boss).
+        // Use action time even when rendering at a different frame rate.
+        // First visible retraction step at frame 30 on the boss, frame 31 overhead.
+        private const float HitHold = .5f, BossHitHold = 29f / 60f, HitDrain = 2f / 3f;
+        private const float PulsePeriod = 5f / 60f, PulseWidth = 2f / 60f;
+        private const float PulseEnd = 2 * PulsePeriod + PulseWidth;
         private readonly RectTransform marker, frame;
         private readonly Image health, trail, shield, injury, frameImage;
         private readonly Sprite normalFrame;
@@ -23,13 +28,17 @@ namespace AstralOath.Client.BattleScene
         private readonly Vector3 originalPosition, originalScale;
         private readonly float originalFill, referenceProjection;
         private float target, frontStart, trailStart, frontTime, trailTime;
-        private float visibleHealth, visibleTrail, trailFlashRemaining;
+        private float visibleHealth, visibleTrail, flashElapsed;
         private double shieldTarget, shieldStart, visibleShield;
         private float shieldTime;
         private int maximum, uninjuredMaximum;
         private bool initialized, losingHealth, holdingDamageTrail, retractingDamageTrail, disposed;
 
-        // Project presentation defaults. Original E7 millisecond timings are not yet proven.
+        // The boss header uses the same presented hit interval, without the overhead
+        // pulse, injury or shield scaling. Never advance a second clock on a HUD repaint.
+        internal float LossEnd => Mathf.Clamp01(Mathf.Max(target, visibleTrail));
+
+        // Smooth non-hit corrections (e.g. health costs) and barrier changes independently.
         public float DamageSeconds { get; set; } = .16f;
         public float HealSeconds { get; set; } = .18f;
         public float TrailDelaySeconds { get; set; } = .25f;
@@ -37,6 +46,8 @@ namespace AstralOath.Client.BattleScene
         // Reference Canvas units, relative to the source top anchor. This is explicit calibration.
         public Vector2 AnchorOffset { get; set; }
         public Transform ScaleAnchor { get; set; }
+        public float ModelScale { get; set; } = 1f;
+        public bool UsesBossHeader { get; set; }
 
         public BattleUnitStatusPresentation(RectTransform marker, Image health, Transform actor,
             Func<Vector3> worldAnchor, Camera camera, Sprite splitSprite, int sectionCount)
@@ -55,10 +66,10 @@ namespace AstralOath.Client.BattleScene
             if (!canvas) throw new ArgumentException("The unit marker must belong to a Canvas.", nameof(marker));
             originalPosition = marker.localPosition; originalScale = marker.localScale; originalFill = health.fillAmount;
             referenceProjection = ProjectionInCanvasUnits(camera);
-            var trailObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"), typeof(RectTransform), typeof(BattleHealthTrail));
+            var trailObject = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"), typeof(RectTransform), typeof(Image));
             trailObject.transform.SetParent(health.transform, false);
             trail = trailObject.GetComponent<Image>();
-            trail.color = TrailColor;
+            trail.color = Color.red;
             trail.raycastTarget = false;
             trail.enabled = false;
             trail.rectTransform.sizeDelta = Vector2.zero;
@@ -154,6 +165,7 @@ namespace AstralOath.Client.BattleScene
         public void SetShieldSprite(Sprite sprite)
         {
             if (disposed) return;
+            trail.sprite = sprite;
             shield.sprite = sprite;
             shield.color = sprite ? Color.white : new Color(220f / 255f, 220f / 255f, 220f / 255f, 1f);
         }
@@ -172,7 +184,7 @@ namespace AstralOath.Client.BattleScene
                 initialized = true; target = frontStart = trailStart = next;
                 visibleHealth = visibleTrail = next; frontTime = trailTime = 0;
                 losingHealth = holdingDamageTrail = retractingDamageTrail = false;
-                trailFlashRemaining = 0f;
+                flashElapsed = PulseEnd;
                 RefreshBars();
                 return;
             }
@@ -182,7 +194,7 @@ namespace AstralOath.Client.BattleScene
             if (!holdingDamageTrail)
             {
                 retractingDamageTrail = false;
-                trailFlashRemaining = trailTime = 0f;
+                flashElapsed = PulseEnd; trailTime = 0f;
                 trailStart = losingHealth ? Mathf.Max(visibleTrail, visibleHealth) : visibleHealth;
                 visibleTrail = trailStart;
             }
@@ -216,7 +228,7 @@ namespace AstralOath.Client.BattleScene
                 frontTime = trailTime = 0f;
                 losingHealth = holdingDamageTrail = true;
                 retractingDamageTrail = false;
-                trailFlashRemaining = TrailFlashSeconds;
+                flashElapsed = 0f;
                 if (next <= 0f) shieldTarget = shieldStart = visibleShield = 0;
             }
             if (lastHit) FinishDamageSequence();
@@ -251,15 +263,20 @@ namespace AstralOath.Client.BattleScene
                 if (losingHealth || retractingDamageTrail)
                 {
                     trailTime += delta;
-                    float delay = retractingDamageTrail ? 0f : Mathf.Max(0f, TrailDelaySeconds);
-                    float tailProgress = TrailSeconds <= 0 ? (trailTime >= delay ? 1 : 0) :
-                        Mathf.Clamp01((trailTime - delay) / TrailSeconds);
-                    visibleTrail = Mathf.Max(visibleHealth, Mathf.Lerp(trailStart, target, tailProgress * tailProgress));
-                    if (tailProgress >= 1f) losingHealth = retractingDamageTrail = false;
+                    float hitHold = UsesBossHeader ? BossHitHold : HitHold;
+                    float delay = retractingDamageTrail ? hitHold : Mathf.Max(0f, TrailDelaySeconds);
+                    float drain = retractingDamageTrail ? HitDrain : TrailSeconds;
+                    float fraction = drain <= 0f ? (trailTime >= delay ? 1f : 0f) :
+                        Mathf.Clamp01((trailTime - delay) / drain);
+                    // Remove the last sub-pixel sliver even after many short deltas.
+                    if (Mathf.Approximately(fraction, 1f)) fraction = 1f;
+                    float removed = retractingDamageTrail ? fraction : fraction * fraction;
+                    visibleTrail = Mathf.Max(visibleHealth, Mathf.Lerp(trailStart, target, removed));
+                    if (fraction >= 1f) losingHealth = retractingDamageTrail = false;
                 }
                 else visibleTrail = visibleHealth;
             }
-            trailFlashRemaining = Mathf.Max(0f, trailFlashRemaining - delta);
+            flashElapsed = Mathf.Min(PulseEnd, flashElapsed + delta);
 
             if (visibleShield != shieldTarget)
             {
@@ -291,7 +308,15 @@ namespace AstralOath.Client.BattleScene
             float trailStartPosition = skillTrail ? visibleHealth * effectiveTrack : healthEnd;
             trail.enabled = trailEnd > trailStartPosition;
             if (trail.enabled)
-                trail.color = Color.Lerp(TrailColor, TrailFlashColor, trailFlashRemaining / TrailFlashFadeSeconds);
+            {
+                // In the source the whole lost segment blinks three times, not the rest of the bar.
+                float phase = flashElapsed + .000001f;
+                bool pulse = phase < PulseEnd && phase % PulsePeriod < PulseWidth;
+                if (trail.sprite)
+                    trail.color = pulse ? (Color)TrailFlashColor : Color.red;
+                else
+                    trail.color = pulse ? new Color32(216, 221, 132, 255) : new Color32(218, 3, 7, 255);
+            }
             SetHorizontalRange(trail.rectTransform, trailStartPosition, Mathf.Max(trailStartPosition, trailEnd), fromRight);
             SetHorizontalRange(segments.rectTransform, 0f, healthTrack, fromRight);
             bool showShield = target > 0 && shieldEnd > healthEnd;
@@ -304,7 +329,9 @@ namespace AstralOath.Client.BattleScene
         public void LateTick(Camera camera)
         {
             if (disposed || !marker || !actor || !camera) return;
-            float relative = ProjectionInCanvasUnits(camera) / referenceProjection;
+            // Only cancel the static per-model presentation fit. The top bone still follows
+            // the fitted body, and NODE_ANI and camera zoom remain part of the projection.
+            float relative = ProjectionInCanvasUnits(camera) / (referenceProjection * ModelScale);
             if (!float.IsFinite(relative) || relative <= .000001f) return;
             marker.localScale = originalScale * relative; // Positive uniform scale keeps text readable after facing flips.
             Vector3 projected = camera.WorldToScreenPoint(worldAnchor());
@@ -392,28 +419,4 @@ namespace AstralOath.Client.BattleScene
         }
     }
 
-    internal sealed class BattleHealthTrail : Image
-    {
-        protected override void OnPopulateMesh(VertexHelper vertices)
-        {
-            vertices.Clear();
-            Rect rect = GetPixelAdjustedRect();
-            Row(0f, .76f);
-            Row(.63f, 1f);
-            Row(1f, .86f);
-            for (int i = 0; i < 4; i += 2)
-            {
-                vertices.AddTriangle(i, i + 2, i + 1);
-                vertices.AddTriangle(i + 1, i + 2, i + 3);
-            }
-
-            void Row(float position, float brightness)
-            {
-                var shade = new Color(color.r * brightness, color.g * brightness, color.b * brightness, color.a);
-                float y = Mathf.Lerp(rect.yMin, rect.yMax, position);
-                vertices.AddVert(new Vector3(rect.xMin, y), shade, Vector2.zero);
-                vertices.AddVert(new Vector3(rect.xMax, y), shade, Vector2.zero);
-            }
-        }
-    }
 }
