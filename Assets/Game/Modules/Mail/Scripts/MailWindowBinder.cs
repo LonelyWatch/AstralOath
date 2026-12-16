@@ -32,6 +32,7 @@ namespace AstralOath.Client.Mail
         private MailLetter[] letters = Array.Empty<MailLetter>();
         private MailLetter detailLetter;
         private MailClaimReceipt shownReceipt;
+        private Func<string, Sprite> equipmentArt;
         private bool history, loading, submitting, showingCover;
         private int loadGeneration, detailGeneration;
         private CancellationTokenSource detailRead;
@@ -127,7 +128,7 @@ namespace AstralOath.Client.Mail
                 map.Require<GameText>("timeLabel").text=L(history?"readTime":"remaining");
                 map.Require<GameText>("time").text=TimeLabel(letter,history);
                 var attachment=letter.attachments?.FirstOrDefault();
-                SetArt(map.Require<Image>("icon"),attachment?.icon);
+                SetRewardArt(map.Require<Image>("icon"),attachment);
                 map.Require<GameText>("quantity").text=attachment!=null&&attachment.quantity>1?Number(attachment.quantity):"";
                 var inspect=map.Require<GameButton>("attachment");inspect.gameObject.SetActive(attachment!=null);
                 UnityAction inspectAction=()=>OpenTooltip(attachment,null,(RectTransform)inspect.transform);inspect.onClick.AddListener(inspectAction);
@@ -167,7 +168,7 @@ namespace AstralOath.Client.Mail
                     SetArt(Get<Image>("detailAvatar"),current.senderIcon);Get<Image>("detailGm").enabled=current.letterType=="gm";
                     Get<GameText>("detailSender").text=current.senderName;Get<GameText>("detailTime").text=TimeLabel(current,false);
                     Get<GameText>("detailBody").richText=false;Get<GameText>("detailBody").text=current.body;
-                    var attachment=current.attachments?.FirstOrDefault();SetArt(Get<Image>("detailIcon"),attachment?.icon);
+                    var attachment=current.attachments?.FirstOrDefault();SetRewardArt(Get<Image>("detailIcon"),attachment);
                     Get<GameButton>("detailAttachment").gameObject.SetActive(attachment!=null);
                     // A nested coordinator retains the letter while its attachment tooltip is open.
                     var children=new WindowCoordinator(layer.Token);children.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();layer.Add(children.Dispose);
@@ -188,7 +189,7 @@ namespace AstralOath.Client.Mail
             var coordinator=parent??windows;
             coordinator.ShowOverlay("tooltip",layer=>
             {
-                ShowLayer(layer,"tooltip");SetArt(Get<Image>("tooltipIcon"),attachment.icon);
+                ShowLayer(layer,"tooltip");SetRewardArt(Get<Image>("tooltipIcon"),attachment);
                 bool energy=attachment.kind=="energy"&&session.Summary?.energy!=null;
                 ItemTooltipBinder.Show(view.Map,origin,MailItemDescriptions.GetKind(attachment),attachment.name,
                     MailItemDescriptions.GetDescription(attachment),MailItemDescriptions.DesignHeight(attachment),
@@ -246,7 +247,7 @@ namespace AstralOath.Client.Mail
                 windows.ShowOverlay("singleReward",toast=>
                 {
                     var single=Get<GameObject>("singleReward");single.transform.SetAsLastSibling();
-                    var icon=Get<Image>("singleIcon");SetArt(icon,reward.icon);
+                    var icon=Get<Image>("singleIcon");SetRewardArt(icon,reward);
                     string kind=L(reward.kind=="energy"?"entryCurrency":reward.kind=="currency"||reward.key=="gold"?"currency":reward.kind=="material"?"enhancementStone":"attachment");
                     singleReward.Play(icon.enabled?icon.sprite:null,Number(reward.quantity),kind,reward.name);
                     toast.Add(()=>{singleReward.Stop();singleUntil=-1;});singleStarted=Time.unscaledTime;singleUntil=singleStarted+singleReward.Duration;
@@ -279,7 +280,7 @@ namespace AstralOath.Client.Mail
                 if(i>=count)continue;
                 var rt=(RectTransform)tile.transform;rt.anchorMin=rt.anchorMax=rt.pivot=Vector2.one*.5f;rt.sizeDelta=Vector2.one*side;
                 rt.anchoredPosition=new Vector2((i%limit-(columns-1)/2f)*xPitch,((rowCount-1)/2f-i/limit)*yPitch+(count<=6?10:0));
-                SetArt(Get<Image>("rewardIcon"+i),rewards[i].icon);
+                SetRewardArt(Get<Image>("rewardIcon"+i),rewards[i]);
                 Get<GameText>("rewardQuantity"+i).text=Number(rewards[i].quantity);
             }
             Get<GameObject>("reward").GetComponent<MailLayout>().PresentGrid(count);
@@ -315,6 +316,19 @@ namespace AstralOath.Client.Mail
             notice.Show(L(key),scope);
             if(key!="loading")Play(key=="sortHint"?"UiConfirm":"UiBlocked");
         }
+        public void ConfigureGearCards(Func<string, Sprite> resolve) => equipmentArt = resolve;
+
+        private void SetRewardArt(Image image, MailReward reward)
+        {
+            if (reward?.kind == "equipment" && equipmentArt != null)
+            {
+                image.sprite = equipmentArt(reward.key);
+                image.enabled = image.sprite;
+                return;
+            }
+            SetArt(image, reward?.icon);
+        }
+
         private void SetArt(Image image,string id)
         {
             if(string.IsNullOrEmpty(id)){image.enabled=false;return;}

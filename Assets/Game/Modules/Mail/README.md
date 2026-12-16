@@ -1,5 +1,7 @@
 # Mail
 
+`MailWindowBinder.ConfigureGearCards` 接收按模板 ID 查图的委托。列表、详情、长按提示和领奖界面用装备附件的 `key` 查图，其他附件沿用邮件图标。
+
 邮件资源按奖励图标、发件人、面板和控件分图集。物品提示框共享素材归 Common。列表与详情的发送者头像共用基础模板，NPC、GM 头像及原文字保留邮件侧的绑定。
 
 顶栏计数所用原 Dinmed 字体源统一位于 `Assets/Game/Common/Res/Fonts/MailCount.ttf`，由 `Tools/Mail/ImportMailBadge.py` 和 `Res/MailBadgeSource.json` 的 `outputFont` 指向同一路径。搬迁保留源字体字节与原meta GUID，不在邮件目录再放一份。邮件仍持有自己的 `Res/Fonts/MailCountDigits.asset` 字形页和材质，Editor的 `ArenaUiBuilder.MailBadge.cs` 仅在需要创建该派生资产时读取Common字体源；计数格式、零值隐藏及既有数字显示规则不因源目录调整改变。

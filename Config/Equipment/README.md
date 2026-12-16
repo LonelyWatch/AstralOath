@@ -19,3 +19,28 @@
 来源为只读 `SevenEpicRaw` 身份及 SHA；外部根通过 `Config/SourceOrigins.json` 和显式参数/环境解析。正常生成无需本机原包。概率依据 [STOVE 公告](https://page.onstove.com/epicseven/global/view/7902683)，+15 超额经验返粉含大成功倍率依据 [2023-11-09 更新](https://page.onstove.com/epicseven/global/view/9855685)。退款按对应装备/饰品粉末的配置经验取整，金币和原材料仍按完整配方扣除。
 
 只读数值回归：`Tools/Config/TestEquipExpand.py`。服务端行为回归：`EquipmentExpandTests`；覆盖七档五品质、六部位合法生成/完整 +15、固定种子重现、错误组合、白绿时点和倍率返粉。没有数据库、Unity、音视频或发行构建验收含义。
+
+## 选择装备卡图
+
+在 [GearCards.gearart](../../Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/GearCards.gearart) 编辑 JSON。背包、奖励和详情读取同一张本体图，品质框和套装标记独立显示。查图顺序如下。
+
+1. `templates` 为特定发放模板指定图。装备实例的模板 ID、等级、套装、部位和品质都要匹配。仅有模板 ID 的邮件和 GM 列表直接查这一组。
+2. `overrides` 为已有等级、套装、部位、品质的组合换图。使用与下面示例相同的字段，省略 `templateId`。
+3. `groups` 定义各等级六个部位的默认图。导入器按 `sets` 和 `grades` 展开组合，允许多个等级或套装共用同图。不要用可变的强化等级或属性值作键。
+
+例如，要为一件 88 级速度套传说武器登记专属外观，可在 `templates` 数组追加一条记录。
+
+```json
+{
+  "templateId": "event_speed_88",
+  "level": 88,
+  "setId": "speed",
+  "slot": "weapon",
+  "grade": "epic",
+  "icon": "IconEqWeaponArena026"
+}
+```
+
+示例借用项目现有图。使用自定义图时，把独立的单精灵 PNG 放在清单所在的 Equipment 文件夹，以不带扩展名的文件名填写 `icon`。同属性的两件限定装备可用不同的唯一模板 ID。服务端另行登记可发放模板并返回这些字段。只配卡图不会开放掉落、强化或修改存档。
+
+`sources` 保存已核对的外部图名和 SHA-256。首次导入时用 `ASTRAL_SOURCE_ROOT` 或未入库的 `.artifacts/GearCards/SourceRoot.txt` 指定绝对来源根，来源由 [SourceOrigins.json](../SourceOrigins.json) 解析。核对原图后再更新哈希。修复缺失来源后在 Unity 执行 `AstralOath/Inventory/Refresh equipment art`。检查 `GearCardArtTests` 及 Equipment 图集，运行时只读已导入的精灵引用。

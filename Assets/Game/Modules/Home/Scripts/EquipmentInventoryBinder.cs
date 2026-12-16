@@ -86,6 +86,8 @@ namespace AstralOath.Client.Home
             managerPreview = Slots.Select(key => new WornSlot(Get<BindingMap>("managePreview_" + key))).ToArray();
         }
 
+        internal void ConfigureGearCards(GearCardArt catalog) => slotDetails.Cards = catalog;
+
         internal void Bind(BindingScope scope)
         {
             panels = new UIPanelBase.Panels(scope.Token);

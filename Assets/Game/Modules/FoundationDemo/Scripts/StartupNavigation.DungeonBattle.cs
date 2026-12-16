@@ -123,19 +123,24 @@ namespace AstralOath.Client.FoundationDemo
                     var faces=await (await pages.CharacterArt.Get()).AcquireThumbnailsAsync(new[]{profile.avatarId},scope);
                     result.accountFace=faces.Get(profile.avatarId);
                 }
-                var browser=(await pages.Inventory.Get()).Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
-                foreach(var item in result.items)
+                if(receipt.rewards.equipment.Length!=0)
                 {
-                    var piece=receipt.rewards.equipment.FirstOrDefault(e=>e.instanceId==item.instanceId);
-                    if(piece!=null)item.setIcon=browser.Require<Image>("set_"+piece.setId).sprite;
+                    if(receipt.rewards.equipment.Any(e=>!Guid.TryParseExact(e.instanceId,"N",out _)))
+                        throw new InvalidDataException("Dungeon equipment rewards require their awarded inventory identity.");
+                    var gear=receipt.rewards.equipment.ToDictionary(e=>e.instanceId);
+                    var inventory=await pages.Inventory.Get();
+                    var cards=(await pages.Heroes.Get()).gearCards;
+                    scope.Token.ThrowIfCancellationRequested();
+                    var browser=inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+                    foreach(var item in result.items)
+                        if(item.instanceId!=null&&gear.TryGetValue(item.instanceId,out var drop))
+                            item.setIcon=browser.Require<Image>("set_"+drop.setId).sprite;
+
+                    var materialIcon=services.RewardIcon;var materialFrame=services.RewardFrame;var materialInspect=services.InspectItem;
+                    services.RewardIcon=key=>gear.TryGetValue(key,out var item)?SingleSlotEquipmentBinder.ResolveIcon(browser,cards,item):materialIcon(key);
+                    services.RewardFrame=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("grade_"+item.grade).sprite:materialFrame(key);
+                    services.InspectItem=(item,anchor,owner)=>gear.TryGetValue(item.id,out var piece)?InspectDungeonEquipment(piece,owner,browser):materialInspect(item,anchor,owner);
                 }
-                if(receipt.rewards.equipment.Any(e=>!Guid.TryParseExact(e.instanceId,"N",out _)))
-                    throw new InvalidDataException("Dungeon equipment rewards require their awarded inventory identity.");
-                var gear=receipt.rewards.equipment.ToDictionary(e=>e.instanceId);
-                var materialIcon=services.RewardIcon;var materialFrame=services.RewardFrame;var materialInspect=services.InspectItem;
-                services.RewardIcon=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("icon_"+item.slot).sprite:materialIcon(key);
-                services.RewardFrame=key=>gear.TryGetValue(key,out var item)?browser.Require<Image>("grade_"+item.grade).sprite:materialFrame(key);
-                services.InspectItem=(item,anchor,owner)=>gear.TryGetValue(item.id,out var piece)?InspectDungeonEquipment(piece,owner,browser):materialInspect(item,anchor,owner);
                 async Task Confirm()
                 {
                     await ShowDungeonActions(view,scope,copy);
@@ -255,7 +260,7 @@ namespace AstralOath.Client.FoundationDemo
             owner.Token.ThrowIfCancellationRequested();
             var source=browser.Require<BindingMap>("singleSlot").gameObject;
             ShowDungeonHold("dungeon-gear",source,BattleOnlineLaunch.DungeonOverlayRoot,owner,
-                map=>SingleSlotEquipmentBinder.ShowPreview(map,browser,locale,item));
+                map=>SingleSlotEquipmentBinder.ShowPreview(map,browser,locale,item,pages?.Heroes.Loaded?.gearCards));
             return Task.CompletedTask;
         }
 

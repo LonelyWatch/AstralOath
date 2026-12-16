@@ -139,6 +139,7 @@ namespace AstralOath.Editor
                 catalog = ScriptableObject.CreateInstance<HomeHeroArt>();
                 AssetDatabase.CreateAsset(catalog, HomeHeroArtPath);
             }
+            catalog.gearCards = Load<GearCardArt>(GearCardImporter.PathName);
             catalog.star = CommonArt("HeroRoster/cm_icon_star");
             catalog.awakenedStar = CommonArt("HeroRoster/cm_icon_star_j");
             catalog.constellations=JsonUtility.FromJson<HomeHeroArt.Constellations>(File.ReadAllText(InventoryTextures+"Growth/constellations.json"));

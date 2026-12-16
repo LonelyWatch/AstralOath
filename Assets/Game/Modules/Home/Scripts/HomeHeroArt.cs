@@ -7,6 +7,7 @@ namespace AstralOath.Client.Home
     public sealed class HomeHeroArt : ScriptableObject
     {
         public const string Address = "home/hero-art";
+        public GearCardArt gearCards;
 
         [Serializable]
         public sealed class Skill

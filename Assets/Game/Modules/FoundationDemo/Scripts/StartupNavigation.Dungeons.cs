@@ -346,12 +346,14 @@ namespace AstralOath.Client.FoundationDemo
             if(receipt.rewards.equipment.Length!=0)
             {
                 var inventory=await pages.Inventory.Get();
+                var cards=(await pages.Heroes.Get()).gearCards;
                 owner.Token.ThrowIfCancellationRequested();
                 var browser=inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
                 foreach(var piece in receipt.rewards.equipment)
                     items.Add(new RewardNoticeBinder.Item
                     {
-                        Icon=browser.Require<Image>("icon_"+piece.slot).sprite,
+                        Icon=SingleSlotEquipmentBinder.ResolveIcon(browser,cards,piece),
+                        Caption=SingleSlotEquipmentBinder.ResolveSetName(copy,piece.setId),
                         Frame=browser.Require<Image>("grade_"+piece.grade).sprite,
                         Quantity=string.Format(copy.Resolve("dungeon.sweep.level"),piece.itemLevel)
                     });

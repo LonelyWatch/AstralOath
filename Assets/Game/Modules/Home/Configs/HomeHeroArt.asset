@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab3716230f024aada602626ff9b4108a, type: 3}
   m_Name: HomeHeroArt
   m_EditorClassIdentifier: 
+  gearCards: {fileID: 6082213337723061672, guid: f2c7e116b0f82d946bb08cad9981a107, type: 3}
   heroes:
   - id: c1001
     name: "\u62C9\u65AF"

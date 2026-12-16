@@ -245,15 +245,9 @@ namespace AstralOath.Client.FoundationDemo
             {
                 if (kind == "hero") return null;
                 if (kind == "artifact") return pages.Artifacts.Loaded?.Find(id)?.combatIcon;
+                if (kind == "equipment") return pages.Heroes.Loaded?.gearCards?.TemplateIcon(id);
                 var inventoryRoot = pages.Inventory.Loaded?.Root;
                 if (!inventoryRoot) return null;
-                if (kind == "equipment")
-                {
-                    var browser = inventoryRoot.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
-                    string key = id is "training_speed_weapon" or "training_critical_weapon" ? id : id.Substring(id.LastIndexOf('_') + 1);
-                    try { return browser.Require<Image>("icon_" + key).sprite; }
-                    catch (InvalidOperationException) { return null; }
-                }
                 return inventoryRoot.GetComponentsInChildren<Image>(true).Concat(gmResourceArt.GetComponentsInChildren<Image>(true)).Select(image => image.sprite)
                     .FirstOrDefault(sprite => sprite && SourceAssetKey.Of(sprite) == id);
             }

@@ -85,6 +85,7 @@ namespace AstralOath.Client.Home
                 equipment = new EquipmentInventoryBinder(view.Root.GetComponent<BindingMap>(),locale,equipmentApi,readEquipment,
                     () => snapshot?.heroes ?? Array.Empty<HeroInventoryItem>(), () => selected, EquipmentHeroName,
                     BaseStats, id => artifacts?.EquippedStats(id) ?? (0,0), EquipmentWearerPortrait, OnArtifactsChanged, star, awakenedStar);
+                equipment.ConfigureGearCards(art.gearCards);
                 if (artifacts != null)
                     equipment.ConfigureCombatPower(id => artifacts.EquippedProgress(id));
             }

@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "source": "SevenEpicRaw/item",
+  "release": "pack-15-r4262",
+  "sets": [
+    "speed",
+    "critical"
+  ],
+  "grades": [
+    "normal",
+    "good",
+    "rare",
+    "heroic",
+    "epic"
+  ],
+  "groups": [
+    {
+      "levels": [
+        30
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_complete003",
+        "helmet": "icon_eq_helm_complete003",
+        "armor": "icon_eq_armor_complete003",
+        "boots": "icon_eq_boot_complete003",
+        "necklace": "icon_eq_neck_complete003",
+        "ring": "icon_eq_ring_complete003"
+      }
+    },
+    {
+      "levels": [
+        44
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_complete004",
+        "helmet": "icon_eq_helm_complete004",
+        "armor": "icon_eq_armor_complete004",
+        "boots": "icon_eq_boot_complete004",
+        "necklace": "icon_eq_neck_complete004",
+        "ring": "icon_eq_ring_complete004"
+      }
+    },
+    {
+      "levels": [
+        58
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_complete005",
+        "helmet": "icon_eq_helm_complete005",
+        "armor": "icon_eq_armor_complete005",
+        "boots": "icon_eq_boot_complete005",
+        "necklace": "icon_eq_neck_complete005",
+        "ring": "icon_eq_ring_complete005"
+      }
+    },
+    {
+      "levels": [
+        70
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_bone005",
+        "helmet": "icon_eq_helm_bone005",
+        "armor": "icon_eq_armor_bone005",
+        "boots": "icon_eq_boot_bone005",
+        "necklace": "icon_eq_neck_bone005",
+        "ring": "icon_eq_ring_bone105"
+      }
+    },
+    {
+      "levels": [
+        75,
+        78
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_alchemi_001",
+        "helmet": "icon_eq_helm_alchemi_001",
+        "armor": "icon_eq_armor_alchemi_001",
+        "boots": "icon_eq_boot_alchemi_001",
+        "necklace": "icon_eq_neck_alchemi_001",
+        "ring": "icon_eq_ring_alchemi_001"
+      }
+    },
+    {
+      "levels": [
+        85
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_bone006",
+        "helmet": "icon_eq_helm_bone006",
+        "armor": "icon_eq_armor_bone006",
+        "boots": "icon_eq_boot_bone006",
+        "necklace": "icon_eq_neck_bone006",
+        "ring": "icon_eq_ring_bone106"
+      }
+    },
+    {
+      "levels": [
+        90
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_bone007",
+        "helmet": "icon_eq_helm_bone007",
+        "armor": "icon_eq_armor_bone007",
+        "boots": "icon_eq_boot_bone007",
+        "necklace": "icon_eq_neck_bone007",
+        "ring": "icon_eq_ring_bone107"
+      }
+    }
+  ],
+  "overrides": [],
+  "templates": [
+    {
+      "templateId": "training_speed_weapon",
+      "level": 15,
+      "grade": "good",
+      "setId": "speed",
+      "slot": "weapon",
+      "icon": "IconEqWeaponOrb001"
+    },
+    {
+      "templateId": "training_speed_helmet",
+      "level": 15,
+      "grade": "normal",
+      "setId": "speed",
+      "slot": "helmet",
+      "icon": "IconEqHelmetArena026"
+    },
+    {
+      "templateId": "training_speed_armor",
+      "level": 15,
+      "grade": "normal",
+      "setId": "speed",
+      "slot": "armor",
+      "icon": "IconEqArmorArena026"
+    },
+    {
+      "templateId": "training_speed_necklace",
+      "level": 15,
+      "grade": "normal",
+      "setId": "speed",
+      "slot": "necklace",
+      "icon": "IconEqNeckArena026"
+    },
+    {
+      "templateId": "training_critical_ring",
+      "level": 15,
+      "grade": "normal",
+      "setId": "critical",
+      "slot": "ring",
+      "icon": "IconEqRingArena026"
+    },
+    {
+      "templateId": "training_critical_boots",
+      "level": 15,
+      "grade": "normal",
+      "setId": "critical",
+      "slot": "boots",
+      "icon": "IconEqBootArena026"
+    },
+    {
+      "templateId": "training_critical_weapon",
+      "level": 15,
+      "grade": "good",
+      "setId": "critical",
+      "slot": "weapon",
+      "icon": "IcoEWeapoInse0063BDB"
+    }
+  ],
+  "sources": {
+    "icon_eq_weapon_complete003": "3c8ae3509158787ac0afd10b3b781639417929b42c98f77066f2e871a9007c7e",
+    "icon_eq_helm_complete003": "58c4db2840e8ab9c65939847de6be81d8d7493daf25b757e3b4dbb60b73fd605",
+    "icon_eq_armor_complete003": "8418f4fb147626f2910fee0fbe0ba2cbd0454a71ad0b8fc48d60ba891016544e",
+    "icon_eq_boot_complete003": "48e8ed74aed70e5577d61bf5adc8d5a8b2ca932db341ffcdc248e74259466944",
+    "icon_eq_neck_complete003": "93a8127a9f70aa5a5b6bd40b5bd4100b13a13baacd09fe359db8be4477eae26f",
+    "icon_eq_ring_complete003": "11054d28933559151aecfc4203b050096ef505f98ef0c6a1bf4ea58eaaba3336",
+    "icon_eq_weapon_complete004": "5feb3bdcd1746a9955490f754e0c4e80ee00fb9f029d0d196ec958d4d34b4b01",
+    "icon_eq_helm_complete004": "bbda891dc07dff67bf51b8d392560560512c2c7f73dac6a2e12283be57cfa5a4",
+    "icon_eq_armor_complete004": "377ff4cc6d4d1d66309e2222d501981657039f05d51217297560b54cb34ae0c8",
+    "icon_eq_boot_complete004": "7956ecf4fdf1fc22f216609f4fbec3723bcead8c9392b032ebb14dddc1648d91",
+    "icon_eq_neck_complete004": "548edcdfea7da0bf55c13e8d339ca11ff353fd2078b757ffda6d6c0344dd4d23",
+    "icon_eq_ring_complete004": "e94b372294c9b913c27df30a78347046777b9b0bafa2b95d8ac88a8748b35317",
+    "icon_eq_weapon_complete005": "ef4de9920564a0118258fa6ea86950e6d4408fb8d5cd911b61ac7d47a9a2026b",
+    "icon_eq_helm_complete005": "571a0f3876c22fb593b1a5ab7a7e44304311ffed92e718d294c77de81a07e6fc",
+    "icon_eq_armor_complete005": "9437a221c78f43ef6b7fde638bcfc8b71608939ffa9da07693a9311d28693264",
+    "icon_eq_boot_complete005": "71db55391093be30475593843f7f8bc316c23a05a93b3697301809967d7af87f",
+    "icon_eq_neck_complete005": "8e70f14b2963b4e64c6f94c56dd944569d5e82cb1c30934d88fe4ad8eab58f96",
+    "icon_eq_ring_complete005": "56fe7b0abb3ba622cd48baabcda75979d8eb7a926f430d637567154773f1d72a",
+    "icon_eq_weapon_bone005": "e22904aa6d3421464a9984ac5eaf44006b06587c32cafd9d69aede8cb8b6ed57",
+    "icon_eq_helm_bone005": "5f7532ebdaf58d965171b4f22fdb50c01dada465c88338fccd0f8f616239a7f1",
+    "icon_eq_armor_bone005": "9288642ed6eff232636310441c2df6f230997b34b430e74a7127474834c78ac6",
+    "icon_eq_boot_bone005": "144d5cecff85e9d6e233d09d7d6d8029368d1704dbad2262b2ccf7891cedadde",
+    "icon_eq_neck_bone005": "8406ddc71e3ca798e7fd536b26e0ec85d1ed9560501111957a0df6f6bac07c04",
+    "icon_eq_ring_bone105": "e43f6f77078d9cc54178a0b7c14424ecd02b91ca09dff611f7364026d8974754",
+    "icon_eq_weapon_alchemi_001": "90584835913cdbe1ad53ed4a1b5176bc07aad832f69e07932ef37a52c77b4d29",
+    "icon_eq_helm_alchemi_001": "97608f79e9eecaa7565f663552750721935d9a452b7b153047edd9cf4066a544",
+    "icon_eq_armor_alchemi_001": "777f13f70981a73e9429a41a8807a58da2eab3c2117b4a20f11ec06d7f7caa28",
+    "icon_eq_boot_alchemi_001": "d102dce0c4c6c37124b9db16d728ef43f558c47ee72a85c2fb6a33a7a2c21b41",
+    "icon_eq_neck_alchemi_001": "a37cb2fc36470b900417ed92fc3f62db1bc0d62aadee7a7f7af1b991f7b06108",
+    "icon_eq_ring_alchemi_001": "8521f84b9f9a3653e67b443e884aed578fbf434ceea600a524a31dbb1612f2ca",
+    "icon_eq_weapon_bone006": "f79da62d89fb97a418c6d8ff8c5c755a0ed4920d89197882f7945af9fce83f7a",
+    "icon_eq_helm_bone006": "c6280989a615e186c5e6dcb4f638eceac8ebba5c1557d53354bee0e780d387ca",
+    "icon_eq_armor_bone006": "64e315617300f7b5bdc8d40b91f629428c2bf0bd590485d935b809e221784ebc",
+    "icon_eq_boot_bone006": "ecda43c4851b63da211699ada70e1ffecb3f233abca4b0bffc4fc6d6f4316d66",
+    "icon_eq_neck_bone006": "b9999b8180fba6053ee26f682ecf7323e6f3785bd52553fd7d2e9f656605e176",
+    "icon_eq_ring_bone106": "f7f4653e9f32b2439dacce6964c62aa61c76b8acf5b7667d261c37a79e1f3ed1",
+    "icon_eq_weapon_bone007": "1b6ce7a7d8859b0a06dc4773f15b41941b1b2995f6cbf69df71d3f835bede8c9",
+    "icon_eq_helm_bone007": "3f7ad73aa9d037f1cee641260aa9da8eb6d2b45fc31cb7a568650bdd97630f04",
+    "icon_eq_armor_bone007": "b8bcddbdaf32574e89a138d371902980a598ae85e85efb82db8bd5d7d5f67cf9",
+    "icon_eq_boot_bone007": "b5e5abc0ce5f019c75b9126dd49e81d5e361844a868bb36610e3750751ac4078",
+    "icon_eq_neck_bone007": "c981328cbd970a862619235947406f1230a8855cfb213959a81bca0ef7fe29c8",
+    "icon_eq_ring_bone107": "d666da9daeaa0c009c05f3245f68535c64add5330ac7b71cee2cfbdc8441fd69"
+  }
+}

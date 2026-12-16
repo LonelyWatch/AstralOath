@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace AstralOath.Client.Home
+{
+    // Compiled with the Home art. Never derive an icon from a grant's name or its rolled stats.
+    public sealed class GearCardArt : ScriptableObject
+    {
+        [Serializable]
+        public struct Entry
+        {
+            public string templateId, slot, setId, grade;
+            public int level;
+            public Sprite sprite;
+        }
+
+        [SerializeField] private Entry[] entries = Array.Empty<Entry>();
+        [NonSerialized] private Dictionary<string, Entry> templates;
+        [NonSerialized] private Dictionary<(int, string, string, string), Sprite> ordinary;
+
+        public Sprite TemplateIcon(string templateId)
+        {
+            EnsureIndex();
+            return !string.IsNullOrEmpty(templateId) && templates.TryGetValue(templateId, out var entry)
+                ? entry.sprite : null;
+        }
+
+        public Sprite Icon(EquipmentInventoryItem item)
+        {
+            if (item == null) return null;
+            EnsureIndex();
+            if (!string.IsNullOrEmpty(item.templateId) && templates.TryGetValue(item.templateId, out var entry))
+            {
+                if (entry.level == item.itemLevel && entry.slot == item.slot &&
+                    entry.setId == item.setId && entry.grade == item.grade) return entry.sprite;
+            }
+            return ordinary.TryGetValue((item.itemLevel, item.setId, item.slot, item.grade), out var sprite) ? sprite : null;
+        }
+
+        private void EnsureIndex()
+        {
+            if (ordinary != null) return;
+            var byTemplate = new Dictionary<string, Entry>(StringComparer.Ordinal);
+            var byDrop = new Dictionary<(int, string, string, string), Sprite>();
+            foreach (var entry in entries)
+            {
+                if (!entry.sprite || entry.level <= 0 || string.IsNullOrEmpty(entry.slot) ||
+                    string.IsNullOrEmpty(entry.grade) || string.IsNullOrEmpty(entry.setId))
+                    throw new InvalidDataException("Incomplete equipment artwork entry.");
+                if (!string.IsNullOrEmpty(entry.templateId))
+                    byTemplate.Add(entry.templateId, entry);
+                else
+                    byDrop.Add((entry.level, entry.setId, entry.slot, entry.grade), entry.sprite);
+            }
+            templates = byTemplate;
+            ordinary = byDrop;
+        }
+
+        private void OnEnable() { templates = null; ordinary = null; }
+
+#if UNITY_EDITOR
+        public void SetEntries(Entry[] source)
+        {
+            entries = source ?? throw new ArgumentNullException(nameof(source));
+            templates = null;
+            ordinary = null;
+            EnsureIndex();
+        }
+#endif
+    }
+}

@@ -33,11 +33,25 @@ namespace AstralOath.Client.Home
             this.statValue = statValue;
         }
 
+        public static string ResolveSetName(ILocaleService locale, string key) =>
+            key is "speed" or "critical" ? locale.Resolve(EquipmentInventoryBinder.Prefix + key + "Set") : key;
+
+        public static Sprite ResolveIcon(BindingMap browser, GearCardArt catalog, EquipmentInventoryItem item)
+        {
+            if (catalog) return catalog.Icon(item);
+            // Only inventory prefabs without a catalog use the old embedded slot bindings.
+            if (item == null) return null;
+            string key = item.templateId is "training_speed_weapon" or "training_critical_weapon" ? item.templateId : item.slot;
+            if (string.IsNullOrEmpty(key) || (key == item.slot && !EquipmentInventoryBinder.Slots.Contains(key))) return null;
+            return browser.Require<Image>("icon_" + key).sprite;
+        }
+
         // Use an independent clone of the embedded SingleSlotEquipment; the live inventory keeps its own selection.
-        public static void ShowPreview(BindingMap instance, BindingMap browser, ILocaleService locale, EquipmentInventoryItem item)
+        public static void ShowPreview(BindingMap instance, BindingMap browser, ILocaleService locale,
+            EquipmentInventoryItem item, GearCardArt catalog = null)
         {
             var view = new SingleSlotEquipment(instance);
-            var details = new Details(browser, locale, null);
+            var details = new Details(browser, locale, null) { Cards = catalog };
             view.Comparison.SetActive(false);
             instance.Require<GameText>("feedback").gameObject.SetActive(false);
             foreach (string key in new[] { "retry", "popupRemove", "change", "popupEnhance" })
@@ -54,7 +68,7 @@ namespace AstralOath.Client.Home
             private readonly BindingMap browser;
             private readonly ILocaleService locale;
             private readonly Action<Image,string> heroPortrait;
-            private readonly Dictionary<string, Sprite> icons = new Dictionary<string, Sprite>();
+            internal GearCardArt Cards { private get; set; }
 
             internal Details(BindingMap browser, ILocaleService locale, Action<Image,string> heroPortrait)
             {
@@ -72,14 +86,7 @@ namespace AstralOath.Client.Home
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);
             private string F(string key, params object[] args) => GameText.Format(locale, EquipmentInventoryBinder.Prefix + key, args);
             private static bool IsDungeon(EquipmentInventoryItem item) => item.templateId?.StartsWith("dungeon_", StringComparison.Ordinal) == true;
-            internal Sprite Icon(EquipmentInventoryItem item)
-            {
-                string key = item.templateId is "training_speed_weapon" or "training_critical_weapon" ? item.templateId : item.slot;
-                if (string.IsNullOrEmpty(key) || (key == item.slot && !EquipmentInventoryBinder.Slots.Contains(key))) return null;
-                if (!icons.TryGetValue(key, out var icon))
-                    icons[key] = icon = browser.Require<Image>("icon_" + key).sprite;
-                return icon;
-            }
+            internal Sprite Icon(EquipmentInventoryItem item) => ResolveIcon(browser, Cards, item);
             internal string ItemName(EquipmentInventoryItem item) =>
                 IsDungeon(item) ? SetName(item.setId) + L(item.slot) : F(
                     item.templateId?.StartsWith("gm_forge_", StringComparison.Ordinal) == true ? "forgeTitle" : "title", L(item.slot));
@@ -90,7 +97,7 @@ namespace AstralOath.Client.Home
                 catch (KeyNotFoundException) { return F("description.unknown", SetName(item.setId), L(item.slot)); }
             }
 
-            internal string SetName(string key) => key == "speed" ? L("speedSet") : key == "critical" ? L("criticalSet") : key;
+            internal string SetName(string key) => ResolveSetName(locale, key);
             internal string SetProgress(EquipmentInventoryItem item, int count, bool emphasizeName = false)
             {
                 string name = SetName(item.setId);

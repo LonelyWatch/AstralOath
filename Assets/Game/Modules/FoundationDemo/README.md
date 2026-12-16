@@ -1,5 +1,7 @@
 # FoundationDemo
 
+副本结算和扫荡按回执中的装备实例显示卡图，长按详情沿用同一实例。GM 列表仅持有模板 ID，调用 `GearCardArt.TemplateIcon` 取图。
+
 副本目录在绑定账号栏时关闭右侧五个快捷入口的交互与射线，沿用通用禁用亮度。帮助、返回、钱包和准备页保持原有行为。
 
 `StartupNavigation.ShowSummonPageAsync` 将召唤结果卡接到与频道播报共用的 `OpenCatalogInformationAsync`。弹窗使用 [Home](../Home/README.md) 的 `HeroInformation` 或 `ArtifactInformation`，关闭弹窗保留原结果页，离开该页时同步释放弹窗。
