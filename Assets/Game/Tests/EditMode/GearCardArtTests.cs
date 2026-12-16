@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using AstralOath.Editor;
 using Newtonsoft.Json.Linq;
 using UnityEditor.U2D;
@@ -72,6 +73,56 @@ namespace AstralOath.Client.Tests
                 Assert.That(sprite.rect.size, Is.EqualTo(new Vector2(84f, 84f)));
             }
             Assert.That(distinct.Count, Is.EqualTo(42));
+        }
+
+        [Test]
+        public void EquipmentTextCoversRegisteredGroupsAndSupportsIndependentTemplateOverrides()
+        {
+            var table = JObject.Parse(File.ReadAllText(GearCardImporter.PathName));
+            var locale = JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json"))["rows"]
+                .ToDictionary(row => (string)row["key"], row => (string)row["text"]);
+            var stock = AssetDatabase.LoadAssetAtPath<GearCardArt>(GearCardImporter.PathName);
+            var item = new EquipmentInventoryItem { slot = "ring", grade = "epic", setId = "riposte", itemLevel = 85 };
+            Assert.That(stock.TextId(item), Is.EqualTo("ecp6r"));
+            var sprite = stock.Icon(item);
+            var entries = GearCardImporter.Compile(table, _ => sprite);
+            foreach (var row in entries.Where(row => row.templateId == null || row.textId != null))
+            {
+                var id = stock.TextId(new EquipmentInventoryItem { itemLevel = row.level, setId = row.setId,
+                    grade = row.grade, slot = row.slot, templateId = row.templateId ?? "gm_forge_" + row.slot });
+                Assert.That(id, Is.Not.Null.And.Not.Empty);
+                Assert.That(id, Is.EqualTo(row.textId));
+                foreach (string field in new[] { "name", "description" })
+                    Assert.That(locale["home.gear.item." + id + "." + field], Is.Not.Null.And.Not.Empty, id);
+            }
+
+            var cards = ScriptableObject.CreateInstance<GearCardArt>();
+            try
+            {
+                var rule = new JObject { ["level"] = 88, ["grade"] = "epic", ["setId"] = "riposte", ["slot"] = "ring",
+                    ["templateId"] = "event_ring_88", ["icon"] = sprite.name, ["textId"] = "event_ring" };
+                ((JArray)table["templates"]).Add(rule);
+                var variant = (JObject)rule.DeepClone();
+                variant.Remove("templateId");
+                variant.Remove("icon");
+                variant["level"] = 85;
+                variant["textId"] = "rare_story";
+                ((JArray)table["overrides"]).Add(variant);
+                cards.SetEntries(GearCardImporter.Compile(table, _ => sprite));
+                item.templateId = "event_ring_88";
+                Assert.That(cards.TextId(item), Is.EqualTo("rare_story"), "An 88 template must not leak into an 85 drop");
+                Assert.That(cards.Icon(item), Is.SameAs(sprite));
+                item.grade = "heroic";
+                Assert.That(cards.TextId(item), Is.EqualTo("ecp6r"));
+                item.grade = "epic";
+                item.itemLevel = 88;
+                Assert.That(cards.TextId(item), Is.EqualTo("event_ring"));
+                item.slot = "weapon";
+                Assert.That(cards.TextId(item), Is.Null);
+                rule["textId"] = "../invalid";
+                Assert.Throws<InvalidDataException>(() => GearCardImporter.Compile(table, _ => sprite));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cards); }
         }
 
         [Test]

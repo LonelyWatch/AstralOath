@@ -16,7 +16,7 @@ using Entry = AstralOath.Client.Home.GearCardArt.Entry;
 namespace AstralOath.Editor
 {
     // The source registry is the authoring file. Only the compiled Sprite references reach the player.
-    [ScriptedImporter(3, "gearart")]
+    [ScriptedImporter(4, "gearart")]
     public sealed class GearCardImporter : ScriptedImporter
     {
         public const string Folder = "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/";
@@ -94,43 +94,60 @@ namespace AstralOath.Editor
             var sets = table["sets"].ToObject<string[]>();
             if (!EquipmentSets.Ids.SequenceEqual(sets) || grades.Length == 0)
                 throw new InvalidDataException("Equipment sets must match the battle catalog.");
-            Entry Row(int level, string set, string slot, string grade, string icon)
+            string TextId(JToken value)
+            {
+                if (value?.Type != JTokenType.String || !Regex.IsMatch((string)value, @"^[a-zA-Z0-9_-]{1,64}\z"))
+                    throw new InvalidDataException("Invalid equipment text ID: " + value);
+                return (string)value;
+            }
+            Entry Row(int level, string set, string slot, string grade, string icon, string textId)
             {
                 if (!sets.Contains(set) || !grades.Contains(grade) || !Slots.Contains(slot) || level < 1 || level > 255)
                     throw new InvalidDataException($"Invalid equipment key {level}/{set}/{slot}/{grade}");
-                return new Entry { level = level, setId = set, slot = slot, grade = grade, sprite = resolve(icon) };
+                return new Entry { level = level, setId = set, slot = slot, grade = grade, sprite = resolve(icon), textId = textId };
             }
             foreach (var group in table["groups"])
             {
                 var slots = (JObject)group["slots"];
                 if (slots.Count != Slots.Length || Slots.Any(slot => slots[slot] == null))
                     throw new InvalidDataException("Each equipment group must specify six slots.");
+                if (group["texts"] is not JObject texts || texts.Count != Slots.Length)
+                    throw new InvalidDataException("Each equipment group needs six name/description IDs.");
+                var textIds = Slots.ToDictionary(slot => slot, slot => TextId(texts[slot]));
                 var members = group["sets"]?.ToObject<string[]>() ?? sets;
                 if (members.Length == 0) throw new InvalidDataException("Empty equipment group.");
                 foreach (int level in group["levels"].Values<int>())
                 foreach (string set in members)
                 foreach (string slot in Slots)
                 foreach (string grade in grades)
-                    rows.Add((level, set, slot, grade), Row(level, set, slot, grade, (string)slots[slot]));
+                    rows.Add((level, set, slot, grade), Row(level, set, slot, grade, (string)slots[slot], textIds[slot]));
             }
             if (rows.Count == 0 || rows.Count != rows.Keys.Select(key => key.Item1).Distinct().Count() * sets.Length * Slots.Length * grades.Length)
                 throw new InvalidDataException("Each registered drop level must cover every equipment set.");
-            Entry Parse(JToken rule) => Row((int)rule["level"], (string)rule["setId"], (string)rule["slot"],
-                (string)rule["grade"], (string)rule["icon"]);
+            // Art and localized copy can change independently for an existing combination.
+            // A new named template (e.g. level 88) may supply its own pair of keys.
+            (int, string, string, string) Key(JToken rule) =>
+                ((int)rule["level"], (string)rule["setId"], (string)rule["slot"], (string)rule["grade"]);
             var replaced = new HashSet<(int, string, string, string)>();
             foreach (var rule in table["overrides"])
             {
-                var item = Parse(rule);
-                var key = (item.level, item.setId, item.slot, item.grade);
-                if (!rows.ContainsKey(key) || !replaced.Add(key))
+                var key = Key(rule);
+                if (!rows.TryGetValue(key, out var item) || !replaced.Add(key))
                     throw new InvalidDataException("Unknown or duplicate equipment override " + key);
+                if (rule["icon"] == null && rule["textId"] == null)
+                    throw new InvalidDataException("Empty equipment override " + key);
+                if (rule["icon"] != null) item.sprite = resolve((string)rule["icon"]);
+                if (rule["textId"] != null) item.textId = TextId(rule["textId"]);
                 rows[key] = item;
             }
             var result = rows.Values.ToList();
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var rule in table["templates"])
             {
-                var item = Parse(rule);
+                var (level, set, slot, grade) = Key(rule);
+                rows.TryGetValue((level, set, slot, grade), out var ordinary);
+                var item = Row(level, set, slot, grade, (string)rule["icon"],
+                    rule["textId"] != null ? TextId(rule["textId"]) : ordinary.textId);
                 item.templateId = (string)rule["templateId"];
                 if (string.IsNullOrWhiteSpace(item.templateId) || !Regex.IsMatch(item.templateId, @"^[a-zA-Z0-9_-]{1,48}\z") ||
                     !ids.Add(item.templateId)) throw new InvalidDataException("Invalid or duplicate equipment template " + item.templateId);

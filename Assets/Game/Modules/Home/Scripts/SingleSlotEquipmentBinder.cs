@@ -96,16 +96,42 @@ namespace AstralOath.Client.Home
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);
             private string F(string key, params object[] args) => GameText.Format(locale, EquipmentInventoryBinder.Prefix + key, args);
-            private static bool IsDungeon(EquipmentInventoryItem item) => item.templateId?.StartsWith("dungeon_", StringComparison.Ordinal) == true;
             internal Sprite Icon(EquipmentInventoryItem item) => ResolveIcon(browser, Cards, item);
-            internal string ItemName(EquipmentInventoryItem item) =>
-                IsDungeon(item) ? SetName(item.setId) + L(item.slot) : F(
-                    item.templateId?.StartsWith("gm_forge_", StringComparison.Ordinal) == true ? "forgeTitle" : "title", L(item.slot));
+
+            private string ItemText(EquipmentInventoryItem item, string field)
+            {
+                string id = Cards ? Cards.TextId(item) : null;
+                if (string.IsNullOrEmpty(id)) return null;
+                return OptionalMessage("item." + id + "." + field);
+            }
+
+            private string OptionalMessage(string suffix)
+            {
+                string key = EquipmentInventoryBinder.Prefix + suffix;
+                try
+                {
+                    string value = locale.Resolve(key);
+                    return value == key || string.IsNullOrWhiteSpace(value) ? null : value;
+                }
+                catch (KeyNotFoundException) { return null; }
+            }
+
+            internal string ItemName(EquipmentInventoryItem item)
+            {
+                var name = ItemText(item, "name");
+                if (name != null) return name;
+                if (item.templateId?.StartsWith("training_", StringComparison.Ordinal) == true) return F("title", L(item.slot));
+                if (item.templateId?.StartsWith("gm_forge_", StringComparison.Ordinal) == true) return F("forgeTitle", L(item.slot));
+                return SetName(item.setId) + L(item.slot);
+            }
+
             internal string ItemDescription(EquipmentInventoryItem item)
             {
-                if (IsDungeon(item)) return F("description.unknown", SetName(item.setId), L(item.slot));
-                try { return L("description." + item.templateId); }
-                catch (KeyNotFoundException) { return F("description.unknown", SetName(item.setId), L(item.slot)); }
+                var description = ItemText(item, "description");
+                if (description != null) return description;
+                // Older training pieces use per-template messages without a catalog text ID.
+                var legacy = string.IsNullOrEmpty(item.templateId) ? null : OptionalMessage("description." + item.templateId);
+                return legacy ?? F("description.unknown", SetName(item.setId), L(item.slot));
             }
 
             internal string SetName(string key) => ResolveSetName(locale, key);

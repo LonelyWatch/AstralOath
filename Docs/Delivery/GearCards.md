@@ -2,6 +2,40 @@
 
 本文保留首次接入速度与暴击套装时的记录。现行掉落、选图和生效规则见[全部 24 套装备](EquipmentSets.md)。
 
+## 配置装备名称和默认描述
+
+在[装备图册](../../Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/GearCards.gearart)中绑定文案 ID，在[中文表](../../Assets/Game/Modules/Arena/Configs/ArenaZhHans.json)中写文字。两份配置随客户端内容一起更新。已有的背包实例按最新配置展示，无须重新掉落。
+
+1. 全局改文案时，在中文表搜索文案 ID，修改成对的 `name` 和 `description`。例如 85 级回击戒指对应 `home.gear.item.ecp6r.name` 和 `home.gear.item.ecp6r.description`。共用该 ID 的物品会一起更新。
+2. 调整某个等级组或套装组时，在 `groups` 找到对应组，修改 `texts` 下的部位 ID。六个部位为 `weapon`、`helmet`、`armor`、`necklace`、`ring`、`boots`。要单独调整其中一套，先拆分该组的 `sets`，确保每种组合恰好出现一次。
+3. 单独改某个品质时，在 `overrides` 中填写等级、套装、部位、品质及 `textId`。省略 `icon` 会沿用原图。仅覆盖图标则沿用原文案。
+4. 注册命名装备时，在 `templates` 中给唯一 `templateId` 绑定 `textId` 和已登记的图标。等级、套装、部位、品质也必须与发放实例一致。若精确匹配，优先采用专属配置。未配置专属文案时继承同组合文案。训练装备继续使用独立的训练装说明。
+
+下面是两条独立的示例，分别放入 `overrides` 和 `templates`。示例不会开启 88 级普通掉落。自定义装备还需在实际发放端注册。
+
+```json
+{"level":85,"setId":"riposte","slot":"ring","grade":"epic","textId":"my_ring"}
+```
+
+```json
+{"templateId":"event_ring_88","level":88,"setId":"riposte","slot":"ring","grade":"epic","icon":"icon_eq_ring_pas006","textId":"my_ring"}
+```
+
+在中文表 `rows` 中加入两条记录。ID 使用 1 至 64 位字母、数字、下划线或连字符。
+
+```json
+[
+  {"key":"home.gear.item.my_ring.name","text":"流星戒指"},
+  {"key":"home.gear.item.my_ring.description","text":"转动戒面时，可以看到一条细小的银色光轨。"}
+]
+```
+
+### 核验范围
+
+依据固定版 pack-15-r4262 的物品和简中表核查 5,760 个等级、套装、部位、品质组合。138 个源模板共用 126 对名称和说明。70、75、78 级的部分炼金装备共用文案，部分 90 级装备引用独立文本。文案映射保存在图册中，不从素材文件名推导。七件项目训练装备保留自身说明，以免出现无关的竞技场赛季。
+
+修改后运行 `GearCardArtTests` 校验图册、语言键及组合覆盖，运行 `BagToolsTests` 验证背包、单件预览、长说明换行，以及两个卡图相同的 88 级模板分别显示自己的文案。
+
 ## 对照依据
 
 [装备界面参考](../Development/EquipmentUiReference.md) 记录了 2026 年 11 月 17 日背包录像。00:03.000 可见卡面、品质框、右下角套装标记与选中详情，00:10.500 可见装备管理候选列表。录制日期取自文件名，发布日期与播放倍速未确认。此处仅比对装备，没有角色形态、音效或特效改动。

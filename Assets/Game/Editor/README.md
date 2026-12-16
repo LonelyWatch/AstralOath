@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+GearCardImporter 在导入时将装备图标和文案 ID 一起写入图册。普通分组需填满六个部位的文案 ID。已有组合可只改图标或只改文案。[配置示例](../../../Docs/Delivery/GearCards.md)。
+
 工具菜单「游戏主页 → 刷新装备背包工具栏与信息板」只更新装备背包和单件弹窗的工具绑定，沿用原预制和图标。整理图标随装备图册的来源清单校验。见[装备背包](../../../Docs/Delivery/EquipmentBag.md)。
 
 `FoundationBuilder` 为入口生成黑色相机清屏和全屏底图，`ArenaUiBuilder` 生成主页时沿用它们。`CharacterLabSceneBuilder` 只将独立输出相机清为黑色，预览相机保留原色。

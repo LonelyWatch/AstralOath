@@ -47,6 +47,14 @@
         "boots": "icon_eq_boot_complete003",
         "necklace": "icon_eq_neck_complete003",
         "ring": "icon_eq_ring_complete003"
+      },
+      "texts": {
+        "weapon": "eco3w",
+        "helmet": "eco3h",
+        "armor": "eco3a",
+        "boots": "eco3b",
+        "necklace": "eco3n",
+        "ring": "eco3r"
       }
     },
     {
@@ -60,6 +68,14 @@
         "boots": "icon_eq_boot_complete004",
         "necklace": "icon_eq_neck_complete004",
         "ring": "icon_eq_ring_complete004"
+      },
+      "texts": {
+        "weapon": "eco4w",
+        "helmet": "eco4h",
+        "armor": "eco4a",
+        "boots": "eco4b",
+        "necklace": "eco4n",
+        "ring": "eco4r"
       }
     },
     {
@@ -73,6 +89,14 @@
         "boots": "icon_eq_boot_complete005",
         "necklace": "icon_eq_neck_complete005",
         "ring": "icon_eq_ring_complete005"
+      },
+      "texts": {
+        "weapon": "eco5w",
+        "helmet": "eco5h",
+        "armor": "eco5a",
+        "boots": "eco5b",
+        "necklace": "eco5n",
+        "ring": "eco5r"
       }
     },
     {
@@ -92,6 +116,14 @@
         "boots": "icon_eq_boot_ore005",
         "necklace": "icon_eq_neck_ore005",
         "ring": "icon_eq_ring_ore105"
+      },
+      "texts": {
+        "weapon": "ecg5w",
+        "helmet": "ecg5h",
+        "armor": "ecg5a",
+        "boots": "ecg5b",
+        "necklace": "ecg5n",
+        "ring": "ecg5r"
       }
     },
     {
@@ -110,6 +142,14 @@
         "boots": "icon_eq_boot_bone005",
         "necklace": "icon_eq_neck_bone005",
         "ring": "icon_eq_ring_bone105"
+      },
+      "texts": {
+        "weapon": "ecw5w",
+        "helmet": "ecw5h",
+        "armor": "ecw5a",
+        "boots": "ecw5b",
+        "necklace": "ecw5n",
+        "ring": "ecw5r"
       }
     },
     {
@@ -129,6 +169,14 @@
         "boots": "icon_eq_boot_orb005",
         "necklace": "icon_eq_neck_orb005",
         "ring": "icon_eq_ring_orb105"
+      },
+      "texts": {
+        "weapon": "ecb5w",
+        "helmet": "ecb5h",
+        "armor": "ecb5a",
+        "boots": "ecb5b",
+        "necklace": "ecb5n",
+        "ring": "ecb5r"
       }
     },
     {
@@ -147,6 +195,14 @@
         "boots": "icon_eq_boot_que005",
         "necklace": "icon_eq_neck_que005",
         "ring": "icon_eq_ring_que005"
+      },
+      "texts": {
+        "weapon": "ecq5w",
+        "helmet": "ecq5h",
+        "armor": "ecq5a",
+        "boots": "ecq5b",
+        "necklace": "ecq5n",
+        "ring": "ecq5r"
       }
     },
     {
@@ -166,6 +222,14 @@
         "boots": "icon_eq_boot_dem005",
         "necklace": "icon_eq_neck_dem005",
         "ring": "icon_eq_ring_dem005"
+      },
+      "texts": {
+        "weapon": "ecd5w",
+        "helmet": "ecd5h",
+        "armor": "ecd5a",
+        "boots": "ecd5b",
+        "necklace": "ecd5n",
+        "ring": "ecd5r"
       }
     },
     {
@@ -187,6 +251,14 @@
         "boots": "icon_eq_boot_alchemi_001",
         "necklace": "icon_eq_neck_alchemi_001",
         "ring": "icon_eq_ring_alchemi_001"
+      },
+      "texts": {
+        "weapon": "eal1w",
+        "helmet": "eal1h",
+        "armor": "eal1a",
+        "boots": "eal1b",
+        "necklace": "eal1n",
+        "ring": "eal1r"
       }
     },
     {
@@ -201,6 +273,14 @@
         "boots": "icon_eq_boot_alchemi_001",
         "necklace": "icon_eq_neck_alchemi_001",
         "ring": "icon_eq_ring_alchemi_001"
+      },
+      "texts": {
+        "weapon": "eal1w",
+        "helmet": "eal1h",
+        "armor": "eal1a",
+        "boots": "eal1b",
+        "necklace": "eal1n",
+        "ring": "eal1r"
       }
     },
     {
@@ -220,6 +300,14 @@
         "boots": "icon_eq_boot_ore006",
         "necklace": "icon_eq_neck_ore006",
         "ring": "icon_eq_ring_ore106"
+      },
+      "texts": {
+        "weapon": "ecg6w",
+        "helmet": "ecg6h",
+        "armor": "ecg6a",
+        "boots": "ecg6b",
+        "necklace": "ecg6n",
+        "ring": "ecg6r"
       }
     },
     {
@@ -238,6 +326,14 @@
         "boots": "icon_eq_boot_bone006",
         "necklace": "icon_eq_neck_bone006",
         "ring": "icon_eq_ring_bone106"
+      },
+      "texts": {
+        "weapon": "ecw6w",
+        "helmet": "ecw6h",
+        "armor": "ecw6a",
+        "boots": "ecw6b",
+        "necklace": "ecw6n",
+        "ring": "ecw6r"
       }
     },
     {
@@ -257,6 +353,14 @@
         "boots": "icon_eq_boot_orb006",
         "necklace": "icon_eq_neck_orb006",
         "ring": "icon_eq_ring_orb106"
+      },
+      "texts": {
+        "weapon": "ecb6w",
+        "helmet": "ecb6h",
+        "armor": "ecb6a",
+        "boots": "ecb6b",
+        "necklace": "ecb6n",
+        "ring": "ecb6r"
       }
     },
     {
@@ -275,6 +379,14 @@
         "boots": "icon_eq_boot_que006",
         "necklace": "icon_eq_neck_que006",
         "ring": "icon_eq_ring_que006"
+      },
+      "texts": {
+        "weapon": "ecq6w",
+        "helmet": "ecq6h",
+        "armor": "ecq6a",
+        "boots": "ecq6b",
+        "necklace": "ecq6n",
+        "ring": "ecq6r"
       }
     },
     {
@@ -294,6 +406,14 @@
         "boots": "icon_eq_boot_dem006",
         "necklace": "icon_eq_neck_dem006",
         "ring": "icon_eq_ring_dem006"
+      },
+      "texts": {
+        "weapon": "ecd6w",
+        "helmet": "ecd6h",
+        "armor": "ecd6a",
+        "boots": "ecd6b",
+        "necklace": "ecd6n",
+        "ring": "ecd6r"
       }
     },
     {
@@ -315,6 +435,14 @@
         "boots": "icon_eq_boot_pas006",
         "necklace": "icon_eq_neck_pas006",
         "ring": "icon_eq_ring_pas006"
+      },
+      "texts": {
+        "weapon": "ecp6w",
+        "helmet": "ecp6h",
+        "armor": "ecp6a",
+        "boots": "ecp6b",
+        "necklace": "ecp6n",
+        "ring": "ecp6r"
       }
     },
     {
@@ -334,6 +462,14 @@
         "boots": "icon_eq_boot_ore007",
         "necklace": "icon_eq_neck_ore007",
         "ring": "icon_eq_ring_ore107"
+      },
+      "texts": {
+        "weapon": "ecg7w",
+        "helmet": "ecg7h",
+        "armor": "ecg7a",
+        "boots": "ecg7b",
+        "necklace": "ecg7n",
+        "ring": "ecg7r"
       }
     },
     {
@@ -352,6 +488,14 @@
         "boots": "icon_eq_boot_bone007",
         "necklace": "icon_eq_neck_bone007",
         "ring": "icon_eq_ring_bone107"
+      },
+      "texts": {
+        "weapon": "ecw7w",
+        "helmet": "ecw7h",
+        "armor": "ecw7a",
+        "boots": "ecw7b",
+        "necklace": "ecw7n",
+        "ring": "ecw7r"
       }
     },
     {
@@ -371,6 +515,14 @@
         "boots": "icon_eq_boot_orb007",
         "necklace": "icon_eq_neck_orb007",
         "ring": "icon_eq_ring_orb107"
+      },
+      "texts": {
+        "weapon": "ecb7w",
+        "helmet": "ecb7h",
+        "armor": "ecb7a",
+        "boots": "ecb7b",
+        "necklace": "ecb7n",
+        "ring": "ecb7r"
       }
     },
     {
@@ -389,6 +541,14 @@
         "boots": "icon_eq_boot_que007",
         "necklace": "icon_eq_neck_que007",
         "ring": "icon_eq_ring_que007"
+      },
+      "texts": {
+        "weapon": "ecq7w",
+        "helmet": "ecq7h",
+        "armor": "ecq7a",
+        "boots": "ecq7b",
+        "necklace": "ecq7n",
+        "ring": "ecq7r"
       }
     },
     {
@@ -408,6 +568,14 @@
         "boots": "icon_eq_boot_dem007",
         "necklace": "icon_eq_neck_dem007",
         "ring": "icon_eq_ring_dem007"
+      },
+      "texts": {
+        "weapon": "ecd7w",
+        "helmet": "ecd7h",
+        "armor": "ecd7a",
+        "boots": "ecd7b",
+        "necklace": "ecd7n",
+        "ring": "ecd7r"
       }
     },
     {
@@ -429,6 +597,14 @@
         "boots": "icon_eq_boot_pas006_u",
         "necklace": "icon_eq_neck_pas006_u",
         "ring": "icon_eq_ring_pas006_u"
+      },
+      "texts": {
+        "weapon": "ecp6w_u",
+        "helmet": "ecp6h_u",
+        "armor": "ecp6a_u",
+        "boots": "ecp6b_u",
+        "necklace": "ecp6n_u",
+        "ring": "ecp6r_u"
       }
     }
   ],

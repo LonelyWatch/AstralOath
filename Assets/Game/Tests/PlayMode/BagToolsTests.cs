@@ -148,6 +148,106 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [UnityTest, Timeout(60000)]
+        public IEnumerator SelectedGearAndSharedPreviewUseConfiguredNameAndDescription()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2464, 1200));
+            using var scope = new BindingScope(default);
+            using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
+                _ => throw new InvalidOperationException("Unexpected equipment request"), scope.Token);
+            const string home = "Assets/Game/Modules/Home/";
+            var root = Object.Instantiate(Assets.LoadAssetAtPath<GameObject>(home + "Res/Prefab/HeroInventory.prefab"),
+                render.Root.transform, false);
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(view, new object[] { root });
+            var art = Assets.LoadAssetAtPath<HomeHeroArt>(home + "Configs/HomeHeroArt.asset");
+            var locale = SummonClarityTests.Chinese();
+            var binder = new HeroInventoryBinder(view, art, Art.Open(scope), locale,
+                _ => throw new InvalidOperationException("Unexpected hero request"), () => Task.CompletedTask, equipmentApi: api);
+            var hero = new HeroInventoryItem { instanceId = "Hero", templateId = "c1001", level = 1, stars = 3 };
+            EquipmentInventoryItem Riposte(string slot, string stat, int value) => new EquipmentInventoryItem
+            {
+                instanceId = slot, templateId = $"dungeon_85_epic_{slot}_riposte", setId = "riposte",
+                itemLevel = 85, grade = "epic", slot = slot,
+                mainStat = new EquipmentStatValue { kind = stat, value = value },
+                substats = new[]
+                {
+                    new EquipmentStatValue { kind = "healthPct", value = 600 },
+                    new EquipmentStatValue { kind = "defensePct", value = 500 },
+                    new EquipmentStatValue { kind = "critChanceBp", value = 400 },
+                    new EquipmentStatValue { kind = "critDamageBp", value = 600 }
+                }
+            };
+            var ring = Riposte("ring", "effectivenessBp", 1200);
+            var boots = Riposte("boots", "speed", 8);
+            var necklace = Riposte("necklace", "healthPct", 1200);
+            necklace.itemLevel = 58;
+            necklace.templateId = "dungeon_58_epic_necklace_riposte";
+            var loading = binder.OpenAsync(false, scope,
+                new HeroInventorySnapshot { used = 1, capacity = 1000, heroes = new[] { hero } }, null,
+                new EquipmentInventorySnapshot { version = 1, used = 3, capacity = 500, items = new[] { boots, ring, necklace },
+                    materials = new EquipmentEnhancementBalances() });
+            while (!loading.IsCompleted) yield return null;
+            loading.GetAwaiter().GetResult();
+            var page = root.GetComponent<BindingMap>();
+            var browser = page.Require<BindingMap>("gearBrowser");
+            var pane = browser.Require<BindingMap>("bagPane");
+            page.Require<GameButton>("tabEquipment").onClick.Invoke();
+            yield return null;
+            yield return null;
+
+            var content = pane.Require<ScrollRect>("items").content;
+            var preview = Object.Instantiate(browser.Require<BindingMap>("singleSlot"), render.Root.transform, false);
+            foreach (var item in new[] { ring, necklace, boots })
+            {
+                var card = content.GetComponentsInChildren<BindingMap>()
+                    .Single(map => map.transform.parent == content && map.name == NodeLabel.Format(item.instanceId));
+                card.Require<GameButton>("select").onClick.Invoke();
+                yield return null;
+                var name = pane.Require<GameText>("name").text;
+                var description = pane.Require<GameText>("description").text;
+                var key = item == ring ? "home.gear.item.ecp6r." :
+                    item == necklace ? "home.gear.item.eco5n." : "home.gear.item.ecp6b.";
+                var text = pane.Require<GameText>("description");
+                text.ForceMeshUpdate();
+                Assert.That(text.isTextTruncated, Is.False);
+                Assert.That(text.textInfo.lineCount, Is.InRange(1, 3));
+                Assert.That(name, Is.EqualTo(locale.Resolve(key + "name")));
+                Assert.That(description, Is.EqualTo(locale.Resolve(key + "description")));
+                SingleSlotEquipmentBinder.ShowPreview(preview, browser, locale, item, art.gearCards);
+                var column = preview.Require<BindingMap>("popupItem");
+                Assert.That(column.Require<GameText>("name").text, Is.EqualTo(name));
+                Assert.That(column.Require<GameText>("description").text, Is.EqualTo(description));
+            }
+
+            // Two event pieces can reuse artwork, level and stats without sharing copy.
+            var custom = ScriptableObject.CreateInstance<GearCardArt>();
+            try
+            {
+                var icon = art.gearCards.Icon(ring);
+                var entries = new[] { "ecp6r", "eal1r" }.Select(id => new GearCardArt.Entry
+                {
+                    templateId = "sample_88_" + id, textId = id, grade = ring.grade,
+                    setId = ring.setId, slot = ring.slot, level = 88, sprite = icon
+                }).ToArray();
+                custom.SetEntries(entries);
+                custom.SetBadges(new[] { new GearCardArt.Badge { setId = ring.setId, sprite = art.gearCards.SetIcon(ring.setId) } });
+                var grant = Riposte("ring", "effectivenessBp", 1200);
+                grant.itemLevel = 88;
+                foreach (var entry in entries)
+                {
+                    grant.templateId = entry.templateId;
+                    SingleSlotEquipmentBinder.ShowPreview(preview, browser, locale, grant, custom);
+                    var column = preview.Require<BindingMap>("popupItem");
+                    var key = "home.gear.item." + entry.textId + ".";
+                    Assert.That(column.Require<GameText>("name").text, Is.EqualTo(locale.Resolve(key + "name")));
+                    Assert.That(column.Require<GameText>("description").text, Is.EqualTo(locale.Resolve(key + "description")));
+                }
+            }
+            finally { Object.DestroyImmediate(custom); }
+        }
+
         private static EquipmentInventoryItem Item(string id, int level, string grade, int attack, params EquipmentStatValue[] substats) =>
             new EquipmentInventoryItem
             {

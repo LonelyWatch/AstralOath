@@ -11,7 +11,7 @@ namespace AstralOath.Client.Home
         [Serializable]
         public struct Entry
         {
-            public string templateId, slot, setId, grade;
+            public string templateId, slot, setId, grade, textId;
             public int level;
             public Sprite sprite;
         }
@@ -26,7 +26,7 @@ namespace AstralOath.Client.Home
         [SerializeField] private Badge[] badges = Array.Empty<Badge>();
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();
         [NonSerialized] private Dictionary<string, Entry> templates;
-        [NonSerialized] private Dictionary<(int, string, string, string), Sprite> ordinary;
+        [NonSerialized] private Dictionary<(int, string, string, string), Entry> ordinary;
 
         public Sprite SetIcon(string id)
         {
@@ -42,23 +42,26 @@ namespace AstralOath.Client.Home
                 ? entry.sprite : null;
         }
 
-        public Sprite Icon(EquipmentInventoryItem item)
+        public Sprite Icon(EquipmentInventoryItem item) => Lookup(item).sprite;
+        public string TextId(EquipmentInventoryItem item) => Lookup(item).textId;
+
+        private Entry Lookup(EquipmentInventoryItem item)
         {
-            if (item == null) return null;
+            if (item == null) return default;
             EnsureIndex();
             if (!string.IsNullOrEmpty(item.templateId) && templates.TryGetValue(item.templateId, out var entry))
             {
                 if (entry.level == item.itemLevel && entry.slot == item.slot &&
-                    entry.setId == item.setId && entry.grade == item.grade) return entry.sprite;
+                    entry.setId == item.setId && entry.grade == item.grade) return entry;
             }
-            return ordinary.TryGetValue((item.itemLevel, item.setId, item.slot, item.grade), out var sprite) ? sprite : null;
+            return ordinary.TryGetValue((item.itemLevel, item.setId, item.slot, item.grade), out var row) ? row : default;
         }
 
         private void EnsureIndex()
         {
             if (ordinary != null) return;
             var byTemplate = new Dictionary<string, Entry>(StringComparer.Ordinal);
-            var byDrop = new Dictionary<(int, string, string, string), Sprite>();
+            var byDrop = new Dictionary<(int, string, string, string), Entry>();
             foreach (var entry in entries)
             {
                 if (!entry.sprite || entry.level <= 0 || string.IsNullOrEmpty(entry.slot) ||
@@ -67,7 +70,7 @@ namespace AstralOath.Client.Home
                 if (!string.IsNullOrEmpty(entry.templateId))
                     byTemplate.Add(entry.templateId, entry);
                 else
-                    byDrop.Add((entry.level, entry.setId, entry.slot, entry.grade), entry.sprite);
+                    byDrop.Add((entry.level, entry.setId, entry.slot, entry.grade), entry);
             }
             templates = byTemplate;
             ordinary = byDrop;

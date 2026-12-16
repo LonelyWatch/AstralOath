@@ -1,5 +1,7 @@
 # Arena
 
+装备的中文名称和描述在 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中成对配置。使用 `home.gear.item.<文案ID>.name` 和 `home.gear.item.<文案ID>.description`，文案 ID 由[装备图册](../Home/Res/Textures/Inventory/Equipment/GearCards.gearart)指定。
+
 装备背包的「管理」按钮使用 `home.gear.review.open`，它与整理面板标题分开维护。三个排序选项沿用装备分数和装备等级的本地化键。
 
 已拥有英雄的编队界面通过 `FormationPresenter.BindFilter` 传入套装选项，筛选依据是每个英雄实例穿戴后已激活的套装。新增套装时同步 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中的名称、效果说明与筛选文字。
