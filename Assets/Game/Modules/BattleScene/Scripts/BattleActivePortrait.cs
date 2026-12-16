@@ -22,6 +22,7 @@ namespace AstralOath.Client.BattleScene
         private readonly float authoredHeight;
         private readonly (Graphic Graphic, Vector2 Position, float Alpha)[] details;
         private readonly List<(Graphic Graphic, Vector2 Position, float Alpha)> outgoing = new List<(Graphic, Vector2, float)>(6);
+        private readonly MaskableGraphic[] exitCopies;
         private readonly float originalAlpha;
         private Vector2 restingPosition;
         private string currentActor;
@@ -48,6 +49,7 @@ namespace AstralOath.Client.BattleScene
                 if (graphic) parts.Add((graphic, graphic.rectTransform.anchoredPosition, graphic.canvasRenderer.GetAlpha()));
             }
             details = parts.ToArray();
+            exitCopies = new MaskableGraphic[1 + details.Length];
         }
 
         public void Show(Sprite sprite)
@@ -86,8 +88,8 @@ namespace AstralOath.Client.BattleScene
             StopTransition();
             try
             {
-                CaptureOutgoing(image);
-                foreach (var detail in details) CaptureOutgoing(detail.Graphic);
+                CaptureOutgoing(image, 0);
+                for (int i = 0; i < details.Length; i++) CaptureOutgoing(details[i].Graphic, i + 1);
                 currentActor = actorId;
                 SetSprite(sprite);
                 applyDetails?.Invoke();
@@ -115,7 +117,7 @@ namespace AstralOath.Client.BattleScene
                 foreach (var part in outgoing)
                 {
                     part.Graphic.rectTransform.anchoredPosition = part.Position + movement;
-                    part.Graphic.canvasRenderer.SetAlpha(part.Alpha * (1f - exit));
+                    SetDetailAlpha(part.Graphic, part.Alpha * (1f - exit));
                 }
             }
             ApplyIncomingPose();
@@ -130,14 +132,30 @@ namespace AstralOath.Client.BattleScene
 
         // Capture only passive visuals. The active role always owns the original
         // graphics, and its slot, event bindings and raycast state are untouched.
-        private void CaptureOutgoing(Graphic graphic)
+        private void CaptureOutgoing(Graphic graphic, int slot)
         {
             if (!graphic || !graphic.enabled || graphic.canvasRenderer.GetAlpha() <= 0f) return;
             var sourceRect = graphic.rectTransform;
-            var ghost = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Outgoing " + graphic.name), typeof(RectTransform));
-            var ghostRect = (RectTransform)ghost.transform;
-            ghostRect.SetParent(sourceRect.parent, false);
-            ghostRect.SetSiblingIndex(sourceRect.GetSiblingIndex());
+            var copy = exitCopies[slot];
+            if (!copy)
+            {
+                // Keep one passive copy per HUD slot until Restore. Text objects retain
+                // their font pages, so switching actors no longer rebuilds that hierarchy.
+                var ghost = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Outgoing " + graphic.name), typeof(RectTransform));
+                try
+                {
+                    ghost.transform.SetParent(sourceRect.parent, false);
+                    ghost.transform.SetSiblingIndex(sourceRect.GetSiblingIndex());
+                    if (graphic is BattleActiveHealthBar) copy = ghost.AddComponent<BattleActiveHealthBar>();
+                    else if (graphic is Image) copy = ghost.AddComponent<Image>();
+                    else copy = ghost.AddComponent<TextMeshProUGUI>();
+                    copy.raycastTarget = false;
+                    exitCopies[slot] = copy;
+                }
+                catch { DestroyGhost(ghost); throw; }
+            }
+
+            var ghostRect = copy.rectTransform;
             ghostRect.anchorMin = sourceRect.anchorMin;
             ghostRect.anchorMax = sourceRect.anchorMax;
             ghostRect.pivot = sourceRect.pivot;
@@ -145,23 +163,19 @@ namespace AstralOath.Client.BattleScene
             ghostRect.anchoredPosition3D = sourceRect.anchoredPosition3D;
             ghostRect.localRotation = sourceRect.localRotation;
             ghostRect.localScale = sourceRect.localScale;
+            float alpha = graphic.canvasRenderer.GetAlpha();
+            outgoing.Add((copy, ghostRect.anchoredPosition, alpha));
 
-            try
-            {
-                MaskableGraphic copy = graphic is Image sprite ? CopyImage(ghost, sprite) : CopyText(ghost, (TMP_Text)graphic);
-                copy.color = graphic.color;
-                copy.maskable = ((MaskableGraphic)graphic).maskable;
-                copy.raycastTarget = false;
-                float alpha = graphic.canvasRenderer.GetAlpha();
-                copy.canvasRenderer.SetAlpha(alpha);
-                outgoing.Add((copy, ghostRect.anchoredPosition, alpha));
-            }
-            catch { DestroyGhost(ghost); throw; }
+            if (graphic is Image sprite) CopyImage((Image)copy, sprite);
+            else CopyText((TMP_Text)copy, (TMP_Text)graphic);
+            copy.color = graphic.color;
+            copy.maskable = ((MaskableGraphic)graphic).maskable;
+            copy.gameObject.SetActive(true);
+            SetDetailAlpha(copy, alpha);
         }
 
-        private static Image CopyImage(GameObject ghost, Image source)
+        private static void CopyImage(Image copy, Image source)
         {
-            var copy = source is BattleActiveHealthBar ? ghost.AddComponent<BattleActiveHealthBar>() : ghost.AddComponent<Image>();
             copy.sprite = source.overrideSprite;
             copy.material = source.material;
             copy.type = source.type;
@@ -171,14 +185,12 @@ namespace AstralOath.Client.BattleScene
             copy.fillOrigin = source.fillOrigin;
             copy.fillClockwise = source.fillClockwise;
             copy.fillAmount = source.fillAmount;
-            return copy;
         }
 
-        private static TMP_Text CopyText(GameObject ghost, TMP_Text source)
+        private static void CopyText(TMP_Text copy, TMP_Text source)
         {
-            var copy = ghost.AddComponent<TextMeshProUGUI>();
-            copy.font = source.font;
-            copy.fontSharedMaterial = source.fontSharedMaterial;
+            if (copy.font != source.font) copy.font = source.font;
+            if (copy.fontSharedMaterial != source.fontSharedMaterial) copy.fontSharedMaterial = source.fontSharedMaterial;
             copy.fontSize = source.fontSize;
             copy.fontStyle = source.fontStyle;
             copy.fontWeight = source.fontWeight;
@@ -189,13 +201,12 @@ namespace AstralOath.Client.BattleScene
             copy.overflowMode = source.overflowMode;
             copy.richText = source.richText;
             copy.text = source.text;
-            return copy;
         }
 
         private void ClearOutgoing()
         {
             foreach (var part in outgoing)
-                if (part.Graphic) DestroyGhost(part.Graphic.gameObject);
+                if (part.Graphic) part.Graphic.gameObject.SetActive(false);
             outgoing.Clear();
         }
 
@@ -225,6 +236,19 @@ namespace AstralOath.Client.BattleScene
             restingPosition = originalBottomLeft - rect.rect.min;
         }
 
+        private static void SetDetailAlpha(Graphic graphic, float alpha)
+        {
+            graphic.canvasRenderer.SetAlpha(alpha);
+            if (!(graphic is TextMeshProUGUI label)) return;
+
+            // TMP copies the primary renderer tint to its other atlas pages only on mesh
+            // rebuild. A name laid out during the entry delay would retain invisible pages.
+            var root = label.rectTransform;
+            for (int i = 0; i < root.childCount; i++)
+                if (root.GetChild(i).TryGetComponent<TMP_SubMeshUI>(out var page) && page.textComponent == label)
+                    page.canvasRenderer.SetAlpha(alpha);
+        }
+
         private void ApplyPose(float horizontal, float alpha)
         {
             var movement = new Vector2(horizontal, 0f);
@@ -234,15 +258,19 @@ namespace AstralOath.Client.BattleScene
             {
                 if (!part.Graphic) continue;
                 part.Graphic.rectTransform.anchoredPosition = part.Position + movement;
-                part.Graphic.canvasRenderer.SetAlpha(part.Alpha * alpha);
+                SetDetailAlpha(part.Graphic, part.Alpha * alpha);
             }
         }
 
         public void Restore()
         {
-            if (!image) return;
-
             StopTransition();
+            for (int i = 0; i < exitCopies.Length; i++)
+            {
+                if (exitCopies[i]) DestroyGhost(exitCopies[i].gameObject);
+                exitCopies[i] = null;
+            }
+            if (!image) return;
             currentActor = null;
             image.sprite = originalSprite;
             rect.sizeDelta = originalSize;

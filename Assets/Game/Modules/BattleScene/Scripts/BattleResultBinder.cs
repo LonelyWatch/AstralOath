@@ -59,7 +59,7 @@ namespace AstralOath.Client.BattleScene
                     emblem.Tick(0);
                     var audio = instance.GetComponent<AudioSource>();
                     audio.clip = won ? assets.resultVictory : assets.resultDefeat;
-                    var resultSound = UiAudioPlayback.Play(audio, audio.clip);
+                    var resultSound = UiAudioPlayback.Play(audio, audio.clip, AudioBus.Battle);
                     if (resultSound) scope.Add(() => UiAudioPlayback.End(ref resultSound));
                 }
                 var columns = new BattleResultColumn[8];

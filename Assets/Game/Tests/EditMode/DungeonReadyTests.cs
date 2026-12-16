@@ -59,6 +59,50 @@ namespace AstralOath.Client.Tests
             var order=Enumerable.Range(0,4).OrderBy(i=>ready.Require<GameButton>("position"+i).transform.parent.GetSiblingIndex()).ToArray();
             Assert.That(order,Is.EqualTo(new[]{2,3,0,1}),"Shared extraction must retain the actual Arena factory's authored actor order.");
         }
+        [Test] public void PreparedHealthMeetsTheLevelFrameAndKeepsItsSingleTrackInset()
+        {
+            var page=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Path));
+            try
+            {
+                var map=page.GetComponent<BindingMap>().Require<BindingMap>("formation");
+                map.GetComponent<FormationLayout>().Arrange();
+                for(int i=0;i<4;i++)
+                {
+                    var tag=map.Require<GameObject>("allyTag"+i).transform;
+                    var badge=map.Require<BindingMap>("allyLevel"+i);
+                    var hp=(RectTransform)map.Require<GameObject>("health"+i).transform;
+                    Rect InTag(RectTransform rect)
+                    {
+                        var corners=new Vector3[4];
+                        rect.GetWorldCorners(corners);
+                        var a=tag.InverseTransformPoint(corners[0]);
+                        var b=tag.InverseTransformPoint(corners[2]);
+                        return Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+                    }
+                    // The 1803x1011 reference has a 34 px badge touching the 82 px track.
+                    var frame=InTag(badge.Require<Image>("frame").rectTransform);
+                    var rim=InTag(hp);
+                    var green=InTag((RectTransform)hp.Find("FullHealth"));
+                    Assert.That(rim.xMin-frame.xMax,Is.InRange(-8f,-2f),"The single track must tuck under the badge.");
+                    Assert.That(hp.GetSiblingIndex(),Is.LessThan(badge.transform.GetSiblingIndex()));
+                    Assert.That(frame.width,Is.InRange(42f,45f));
+                    Assert.That(frame.center.x-InTag(map.Require<Image>("allyClass"+i).rectTransform).center.x,Is.InRange(55f,60f));
+                    Assert.That(rim.yMax-frame.yMax,Is.InRange(-4f,1f));
+                    Assert.That(rim.height/rim.width,Is.EqualTo(16f/62).Within(.002f),"Keep the original single-frame aspect.");
+                    Assert.That(rim.yMax-green.yMax,Is.EqualTo(3*rim.height/16).Within(.1f));
+                    Assert.That(green.height,Is.EqualTo(6*rim.height/16).Within(.1f));
+                    for(int j=1;j<=9;j++)
+                    {
+                        var split=InTag((RectTransform)hp.Find("HealthSplit"+j));
+                        Assert.That(split.center.x,Is.EqualTo(green.xMin+green.width*j*.1f).Within(.1f));
+                        Assert.That(split.yMin,Is.EqualTo(green.yMin).Within(.1f));
+                        Assert.That(split.height/green.height,Is.EqualTo(j==5?1f:2f/3f).Within(.01f));
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(page); }
+        }
+
         [Test] public void ReadyGuideReusesPopupAndFormationAvatarsRatherThanBusinessViews()
         {
             var map=AssetDatabase.LoadAssetAtPath<GameObject>(Path).GetComponent<BindingMap>();

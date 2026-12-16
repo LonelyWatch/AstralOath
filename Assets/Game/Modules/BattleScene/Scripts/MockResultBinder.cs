@@ -71,7 +71,7 @@ namespace AstralOath.Client.BattleScene
                     emblem.Tick(0);
                     var audio = instance.GetComponent<AudioSource>();
                     audio.clip = assets.resultVictory;
-                    var playback = UiAudioPlayback.Play(audio, audio.clip);
+                    var playback = UiAudioPlayback.Play(audio, audio.clip, AudioBus.Battle);
                     if (playback) scope.Add(() => UiAudioPlayback.End(ref playback));
                 }
                 var realm = map.Require<GameText>("realmName");

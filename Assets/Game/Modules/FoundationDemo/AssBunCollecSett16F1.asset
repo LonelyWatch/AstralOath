@@ -515,6 +515,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: common/item-tooltip
+      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/GameSettings.prefab
+        CollectorGUID: 8f52f7ec72992fb4ba09a2e31adf3cc5
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
     - GroupName: EntryTheme
       GroupDesc: 
       AssetTags: 

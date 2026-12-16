@@ -27,6 +27,7 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         internal readonly Resource<HomeMoreMenu> More;
+        internal readonly Resource<GameSettings> Settings;
         internal readonly Resource<HeroInventory> Inventory;
         internal readonly Resource<SummonWindow> Summon;
         internal readonly Resource<HomeHeroArt> Heroes;
@@ -37,6 +38,7 @@ namespace AstralOath.Client.FoundationDemo
         internal HomePagePreparation(UIViewRegistry views, IAssetService assets, Transform parent, BindingScope owner)
         {
             More = new Resource<HomeMoreMenu>(() => views.CreateAsync<HomeMoreMenu>(assets, parent, owner));
+            Settings = new Resource<GameSettings>(() => views.CreateAsync<GameSettings>(assets, parent, owner));
             Inventory = new Resource<HeroInventory>(() => views.CreateAsync<HeroInventory>(assets, parent, owner));
             Summon = new Resource<SummonWindow>(() => views.CreateAsync<SummonWindow>(assets, parent, owner));
             Heroes = new Resource<HomeHeroArt>(() => assets.LoadAsync<HomeHeroArt>(HomeHeroArt.Address, owner));

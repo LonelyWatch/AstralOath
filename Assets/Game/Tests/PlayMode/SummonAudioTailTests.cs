@@ -54,6 +54,7 @@ namespace AstralOath.Client.Tests
             var effects = page.AddComponent<AudioSource>();
             var music = page.AddComponent<AudioSource>();
             music.volume = .64f;
+            float musicGain = ClientPreferences.Gain(AudioBus.Music);
             var clip = AudioClip.Create("summon tail test tone", 96000, 1, 48000, false);
             var tone = new float[clip.samples];
             for (int i = 0; i < tone.Length; i++) tone[i] = .04f * Mathf.Sin(2f * Mathf.PI * 440f * i / clip.frequency);
@@ -69,7 +70,7 @@ namespace AstralOath.Client.Tests
             {
                 old.PlayTheme(music, false);
                 var first = Resources.FindObjectsOfTypeAll<AudioSource>().Single(source => source.clip == clip && source.isPlaying);
-                Assert.That(first.volume, Is.EqualTo(.64f).Within(.001f));
+                Assert.That(first.volume, Is.EqualTo(.64f * musicGain).Within(.001f));
                 Time.timeScale = 0f;
                 old.Dispose();
                 Object.DestroyImmediate(page);
@@ -81,14 +82,14 @@ namespace AstralOath.Client.Tests
                 double start = Time.realtimeSinceStartupAsDouble;
                 yield return new WaitForSecondsRealtime(.065f);
                 Assert.That(first && first.isPlaying, Is.True);
-                Assert.That(first.volume, Is.InRange(.015f, .60f));
-                Assert.That(second.volume, Is.EqualTo(.38f).Within(.001f));
+                Assert.That(first.volume, Is.InRange(.015f * musicGain, .60f * musicGain));
+                Assert.That(second.volume, Is.EqualTo(.38f * musicGain).Within(.001f));
                 TestContext.WriteLine($"At {(Time.realtimeSinceStartupAsDouble - start) * 1000:F0} ms: outgoing gain {first.volume:F3}, incoming gain {second.volume:F3}");
                 while (first && Time.realtimeSinceStartupAsDouble - start < .55d) yield return null;
                 Assert.That(!first, Is.True, "The tail must release its source at the end of the fade.");
                 TestContext.WriteLine($"Released after {(Time.realtimeSinceStartupAsDouble - start) * 1000:F0} ms.");
                 Assert.That(second && second.isPlaying, Is.True);
-                Assert.That(second.volume, Is.EqualTo(.38f).Within(.001f));
+                Assert.That(second.volume, Is.EqualTo(.38f * musicGain).Within(.001f));
             }
             finally
             {

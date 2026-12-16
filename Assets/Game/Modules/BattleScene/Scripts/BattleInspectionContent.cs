@@ -111,6 +111,20 @@ namespace AstralOath.Client.BattleScene
                     if (!string.IsNullOrEmpty(title)) yield return (title, StatusDescription(kind), kind);
                 }
             }
+            // Passive descriptions can explain a follow-up attack's penetration without a
+            // penetration field on the passive itself. Match the complete localized keyword,
+            // not "penetration resistance" or an unmarked verb in the body of a skill.
+            string piercing = Label("battle.inspect.piercing.name");
+            if (!string.IsNullOrEmpty(piercing))
+            {
+                string keyword = "<color=#FFFFFF>" + piercing + "</color>";
+                if (SkillDescriptionAtAwakening(skill, awakenings).Contains(keyword) ||
+                    SkillBurnDescription(skill).Contains(keyword))
+                {
+                    string body = Label("battle.inspect.piercing.description");
+                    if (!string.IsNullOrEmpty(body)) yield return (piercing, body, null);
+                }
+            }
             if (grantsExtraTurn)
             {
                 string title = Label("battle.inspect.extra_turn.name");

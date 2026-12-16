@@ -109261,6 +109261,14 @@
       "zhCn": "封印"
     },
     {
+      "key": "battle.inspect.piercing.description",
+      "zhCn": "无视防御力造成伤害。"
+    },
+    {
+      "key": "battle.inspect.piercing.name",
+      "zhCn": "穿透"
+    },
+    {
       "key": "character.ras.name",
       "zhCn": "拉斯"
     },

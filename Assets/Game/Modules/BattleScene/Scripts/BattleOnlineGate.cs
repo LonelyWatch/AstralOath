@@ -27,7 +27,7 @@ namespace AstralOath.Client.BattleScene
         private readonly RawImage picture;
         private RenderTexture texture;
         private readonly AudioSource audio;
-        private readonly UiAudioPlayback.OneShots doorSounds = new UiAudioPlayback.OneShots();
+        private readonly UiAudioPlayback.OneShots doorSounds = new UiAudioPlayback.OneShots(AudioBus.Battle);
         private readonly Dictionary<string, ISkeletonPlayer> players = new Dictionary<string, ISkeletonPlayer>(StringComparer.Ordinal);
         private readonly Dictionary<string, Texture2D> textures;
         private readonly Dictionary<string, TextAsset> particles;

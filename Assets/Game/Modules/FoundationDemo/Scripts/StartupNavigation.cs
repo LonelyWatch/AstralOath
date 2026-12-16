@@ -29,6 +29,8 @@ namespace AstralOath.Client.FoundationDemo
         private readonly Transform parent;
         private readonly BindingScope lifetime;
         private readonly ILocaleService locale;
+        private readonly DesktopDisplayMode desktopDisplay;
+        private readonly string displayName;
         private readonly HomePagePreparation pages;
         private readonly HomeFirstReads firstReads;
         private const string MoreOverlay = "home-more";
@@ -66,6 +68,8 @@ namespace AstralOath.Client.FoundationDemo
             menus = new UIPanelBase.Panels(lifetime.Token);
             this.fade = fade;
             this.locale = locale;
+            desktopDisplay = display;
+            displayName = playerName;
             pages = new HomePagePreparation(views, assets, parent, lifetime);
             firstReads = new HomeFirstReads(inventory, artifacts, equipment, lifetime.Token);
             summon.InventoryGranted += firstReads.ApplyGrants;
@@ -136,6 +140,7 @@ namespace AstralOath.Client.FoundationDemo
             var views = new UIViewRegistry();
             views.Register<HomeWindow>();
             views.Register<HomeMoreMenu>();
+            views.Register<GameSettings>();
             views.Register<HeroInventory>();
             views.Register<HelpPanel>();
             views.Register<BattleRecords>();
@@ -272,7 +277,19 @@ namespace AstralOath.Client.FoundationDemo
                 binder.ConfigureNavigation(OpenTower, OpenUnavailableAsync, ct => OpenInventory(false, ct));
                 binder.OpenShop = ct => OpenArenaShop(ct,ShowHome);
                 binder.OpenDungeons = OpenDungeons;
+                binder.OpenSettings = OpenSettings;
                 binder.Open(scope, menus, home.ActiveNavigation);
+            });
+        }
+
+        private async Task OpenSettings(CancellationToken request)
+        {
+            var page = await pages.Settings.Get();
+            request.ThrowIfCancellationRequested();
+            windows.ShowOverlay(GameSettings.Address, scope =>
+            {
+                var binder = new GameSettingsBinder(page, locale, desktopDisplay, displayName);
+                binder.Open(scope, menus, () => windows.CloseOverlay(GameSettings.Address));
             });
         }
 

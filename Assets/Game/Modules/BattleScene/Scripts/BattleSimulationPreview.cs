@@ -1504,7 +1504,10 @@ namespace AstralOath.Client.BattleScene
             var unit = PresentationUnit(item.TargetId);
             // The hit clock drives individual reactions, shield consumption and damage numbers.
             // Present the accepted HP loss across the same authored hit sequence.
-            var hits = BattleDamageSequence.Build(item.Amount + absorbed, hitTimes, impactSeconds);
+            bool violetSlash = skillPresentation.IsVioletSlash && hitTimes.Length == 5;
+            var hits = violetSlash
+                ? BattleDamageSequence.VioletSlash(item.Amount + absorbed, hitTimes, impactSeconds)
+                : BattleDamageSequence.Build(item.Amount + absorbed, hitTimes, impactSeconds);
             bool closesTrail = !HasLaterSkillDamage(item);
             for (int index = 0; index < hits.Length; index++)
             {
@@ -1513,6 +1516,7 @@ namespace AstralOath.Client.BattleScene
                 bool first = index == 0;
                 bool last = index == hits.Length - 1;
                 bool releaseTrail = closesTrail && last;
+                bool holdSlash = violetSlash && index == 1;
                 int shieldLoss = Math.Min(absorbed, hit.Amount);
                 int healthLoss = hit.Amount - shieldLoss;
                 absorbed -= shieldLoss;
@@ -1535,6 +1539,7 @@ namespace AstralOath.Client.BattleScene
                     var world = bounds.center;
                     world.y = bounds.min.y + 0.27f * bounds.size.y;
                     turnHud.ShowDamageHit(item.TargetId, healthLoss, item.HitKind, view.FeedbackAnchor, world, camera);
+                    if (holdSlash) turnHud.HoldDamageFeedback(item.TargetId, .84f);
                     if (last) ShowImmortalitySave(item, view);
                 });
             }
@@ -2055,11 +2060,8 @@ namespace AstralOath.Client.BattleScene
             private Vector3 defeatStatusAnchor;
             private const float TargetShade = .24f;
             private static readonly int BodyBrightness = Shader.PropertyToID("_PresentationBrightness");
-            private static readonly int BodyOpacity = Shader.PropertyToID("_PresentationOpacity");
-            private const float StealthOpacity = .55f;
-            private MaterialPropertyBlock stealthBlock;
-            private Renderer stealthBody;
-            private float originalStealthOpacity;
+            private BattleStealthMist stealthMist;
+            private bool stealthed;
 
             public View(Transform slot, BattlePreviewActor actor, GameObject marker, Camera camera, BattleUnitPresentationProfile profile,
                 TextAsset deathParticles, IReadOnlyDictionary<string, Texture2D> deathTextures, BattleStatusArt statusArt,
@@ -2398,6 +2400,7 @@ namespace AstralOath.Client.BattleScene
                 {
                     statusIcons.Remove(effect.Kind, effect.InstanceId);
                     UpdateControlStatus(effect.Kind, false);
+                    if (effect.Kind == BattleStatusKind.Stealth) SetStealth(false);
                 }
             }
 
@@ -2418,22 +2421,9 @@ namespace AstralOath.Client.BattleScene
 
             private void SetStealth(bool active)
             {
-                var body = active && !deathStarted ? Actor.PresentationRenderer : null;
-                if (body == stealthBody) return;
-                if (stealthBody) ApplyBodyOpacity(stealthBody, originalStealthOpacity);
-                stealthBody = body;
-                if (!body) return;
-                stealthBlock ??= new MaterialPropertyBlock();
-                body.GetPropertyBlock(stealthBlock);
-                originalStealthOpacity = stealthBlock.HasFloat(BodyOpacity) ? stealthBlock.GetFloat(BodyOpacity) : 1f;
-                ApplyBodyOpacity(body, originalStealthOpacity * StealthOpacity);
-            }
-
-            private void ApplyBodyOpacity(Renderer body, float opacity)
-            {
-                body.GetPropertyBlock(stealthBlock);
-                stealthBlock.SetFloat(BodyOpacity, opacity);
-                body.SetPropertyBlock(stealthBlock);
+                stealthed = active && !deathStarted;
+                if (stealthed) SyncStatusEffects(0f);
+                else stealthMist?.Stop();
             }
 
             public void AbsorbShield(int amount)
@@ -2453,11 +2443,22 @@ namespace AstralOath.Client.BattleScene
             {
                 bool shielded = shown && !deathStarted && presentedShield > 0;
                 bool protectedFromDamage = shown && !deathStarted && invincible;
-                Vector2? anchor = (shielded || protectedFromDamage) && Actor.TryGetSkeletonAnchor("shadow", out var position)
+                Vector2? anchor = (shielded || protectedFromDamage || stealthed) && Actor.TryGetSkeletonAnchor("shadow", out var position)
                     ? position : (Vector2?)null;
                 var body = Actor.PresentationRenderer;
                 shieldAura.Sync(body, shielded, delta, anchor);
                 invincibleAura.Sync(body, protectedFromDamage, delta, anchor);
+                if (stealthMist != null && !stealthMist.BelongsTo(body))
+                {
+                    stealthMist.Dispose();
+                    stealthMist = null;
+                }
+                if (stealthed && profile && profile.StealthParticles)
+                {
+                    bool visible = shown && !deathStarted && BattlePreviewActor.IsBodyVisible(body);
+                    if (visible) stealthMist ??= new BattleStealthMist(profile, body);
+                    stealthMist?.Sync(body, visible, anchor ?? Vector2.zero, delta);
+                }
                 // Both source status rows bind their own effect to the animated top bone.
                 Vector2? head = shown && !deathStarted && (stunned || sleeping) && Actor.TryGetSkeletonAnchor("top", out var top)
                     ? top : (Vector2?)null;
@@ -2473,7 +2474,8 @@ namespace AstralOath.Client.BattleScene
 
             public void Restore()
             {
-                SetStealth(false);
+                stealthMist?.Dispose();
+                stealthMist = null;
                 death?.Dispose();
                 death = null;
                 Actor.SetTurnReady(false);

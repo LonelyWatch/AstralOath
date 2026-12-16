@@ -36,6 +36,30 @@ namespace AstralOath.Client.BattleScene.Editor
             AssetDatabase.SaveAssetIfDirty(profile);
         }
 
+        public static void RefreshStealthArt()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<BattleUnitPresentationProfile>(Root + "Res/Configs/UnitPresentation.asset");
+            if (!profile) throw new InvalidOperationException("Missing battle unit presentation profile.");
+            UpdateStealth(profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssetIfDirty(profile);
+        }
+
+        private static void UpdateStealth(BattleUnitPresentationProfile profile)
+        {
+            // The same source particle textures are already part of the battle feedback package.
+            const string effects = "Assets/Game/Modules/CharacterPresentation/Res/Shared/Effects/effect/";
+            const string textures = Root + "Res/Effects/ActionFeedback/Particles/";
+            profile.StealthParticles = AssetDatabase.LoadAssetAtPath<TextAsset>(effects + "stse_hide_pati_01.particle.json");
+            profile.StealthTextures = new[]
+            {
+                AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "aura_02.png"),
+                AssetDatabase.LoadAssetAtPath<Texture2D>(textures + "aura_03.png")
+            };
+            if (!profile.StealthParticles || profile.StealthTextures.Any(texture => !texture))
+                throw new InvalidOperationException("Missing stse_hide_pati_01 or its two aura textures.");
+        }
+
         public static void RefreshDeathEffects()
         {
             var profile = AssetDatabase.LoadAssetAtPath<BattleUnitPresentationProfile>(Root + "Res/Configs/UnitPresentation.asset");
@@ -91,6 +115,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 out profile.StunStarsEffect);
             profile.SleepSymbols = LoadAura(Root + "Res/Effects/Sleep/stse_sleep", "stse_sleep",
                 out profile.SleepSymbolsEffect);
+            UpdateStealth(profile);
             profile.FrostbiteApplication = LoadAura(Root + "Res/Effects/Frostbite/freezing", "freezing",
                 out profile.FrostbiteApplicationEffect, "deb_freezing");
             if (!profile.Shield || !profile.StatusManifest || profile.StatusGlyphs.Any(sprite => !sprite) ||

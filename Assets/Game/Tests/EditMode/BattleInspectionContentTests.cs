@@ -130,6 +130,37 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase("c2074.s3", null, true)]
+        [TestCase("c2074.s3", 2, true)]
+        [TestCase("c2074.s3", 3, true)]
+        [TestCase("c1006.s2", 6, true)]
+        [TestCase("c2047.s2", 6, true)]
+        [TestCase("c3032.s3", 6, false)]
+        [TestCase("c1076.s3", 6, false)]
+        public void OnlyTheHighlightedPiercingMechanicHasOneRelatedCard(string id, int? stars, bool expected)
+        {
+            var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var skill = catalog.skills.Single(row => row.id == id);
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
+            var content = Activator.CreateInstance(type, catalog);
+            var args = new object[] { skill, stars };
+            var description = (string)type.GetMethod("SkillDescriptionAtAwakening").Invoke(content, args);
+            Assert.That(description.Contains("<color=#FFFFFF>穿透</color>"), Is.EqualTo(expected), id);
+            var related = (IEnumerable<(string Title, string Description, BattleStatusKind? Status)>)type
+                .GetMethod("SkillAuxiliaryEffectsAtAwakening").Invoke(content, args);
+            var cards = related.ToArray();
+            var piercing = cards.Where(card => card.Title == "穿透").ToArray();
+            Assert.That(piercing.Length, Is.EqualTo(expected ? 1 : 0), id);
+            if (expected)
+            {
+                Assert.That(piercing[0].Description, Is.EqualTo("无视防御力造成伤害。"));
+                Assert.That(piercing[0].Status, Is.Null);
+            }
+            if (id == "c2074.s3")
+                Assert.That(cards.Select(card => card.Title), Is.EqualTo((stars ?? 0) >= 3
+                    ? new[] { "攻击力提升", "穿透" } : new[] { "穿透" }));
+        }
+
         [TestCase(0, false)]
         [TestCase(2, false)]
         [TestCase(3, true)]
@@ -210,10 +241,10 @@ namespace AstralOath.Client.Tests
         [TestCase("c2024.s3", 2, "Unbuffable")]
         [TestCase("c2024.s3", 3, "DefenseDown,Unbuffable")]
         [TestCase("c2070.s2", 0, "Barrier")]
-        [TestCase("c2070.s3", 2, "")]
-        [TestCase("c2070.s3", 3, "Immunity")]
-        [TestCase("c2074.s3", 2, "")]
-        [TestCase("c2074.s3", 3, "AttackUp")]
+        [TestCase("c2070.s3", 2, "穿透")]
+        [TestCase("c2070.s3", 3, "Immunity,穿透")]
+        [TestCase("c2074.s3", 2, "穿透")]
+        [TestCase("c2074.s3", 3, "AttackUp,穿透")]
         [TestCase("c1107.s3", 2, "Barrier,SpeedUp")]
         [TestCase("c1107.s3", 3, "AttackUp,Barrier,SpeedUp")]
         public void SkillCardsFollowActualAwakeningAndRecognizeTeamShields(string id, int awakening, string expected)
@@ -225,7 +256,7 @@ namespace AstralOath.Client.Tests
             var args = new object[] { skill, awakening };
             var cards = (IEnumerable<(string, string, BattleStatusKind?)>)type
                 .GetMethod("SkillAuxiliaryEffectsAtAwakening").Invoke(content, args);
-            Assert.That(string.Join(",", cards.Select(c => c.Item3.ToString())), Is.EqualTo(expected));
+            Assert.That(string.Join(",", cards.Select(c => c.Item3?.ToString() ?? c.Item1)), Is.EqualTo(expected));
             string key = "battle.skill." + id + (awakening < 3 && (skill.slot == 3 || id == "c2028.s2") ? ".unawakened" : "") + ".description";
             string actual = (string)type.GetMethod("SkillDescriptionAtAwakening").Invoke(content, args);
             Assert.That(actual, Does.StartWith(data.messages.Single(m => m.key == key).zhCn));

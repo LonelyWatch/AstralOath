@@ -236,6 +236,8 @@ namespace AstralOath.Client.Bootstrap
             {
                 playback.AttachProgrammerCallback();
                 active.Add(playback);
+                var bus = eventPath.StartsWith("event:/voc/", StringComparison.Ordinal) ? AudioBus.Voice : AudioBus.Battle;
+                Check(instance.setVolume(ClientPreferences.Gain(bus)), "event volume");
                 Check(instance.start(), "start " + eventPath);
                 UpdateStudio("update");
                 return playback;
@@ -253,7 +255,13 @@ namespace AstralOath.Client.Bootstrap
             {
                 var selected = sound;
                 if (info.subsoundindex >= 0) Check(sound.getSubSound(info.subsoundindex, out selected), "getSubSound");
-                Check(core.playSound(selected, default, false, out var channel), "playSound");
+                Check(core.playSound(selected, default, true, out var channel), "playSound");
+                try
+                {
+                    Check(channel.setVolume(ClientPreferences.Gain(AudioBus.Voice)), "voice volume");
+                    Check(channel.setPaused(false), "play voice");
+                }
+                catch { channel.stop(); throw; }
                 var playback = new Playback(this, sound, channel);
                 active.Add(playback);
                 return playback;

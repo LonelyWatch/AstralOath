@@ -2063,3 +2063,5 @@ A计划：解除自身的所有弱化效果，在2回合内获得<color=#FFFFFF>
 ,battle.status.redirectedprovoke.name,指定挑衅
 ,battle.status.seal.description,被动技能的效果将不会发动。只适用于英雄。
 ,battle.status.seal.name,封印
+,battle.inspect.piercing.description,无视防御力造成伤害。
+,battle.inspect.piercing.name,穿透

@@ -16,6 +16,7 @@ namespace AstralOath.Client.Home
         private Func<CancellationToken,Task> openArena,openBag;
         private Func<string,CancellationToken,Task> unavailable;
         public Func<CancellationToken,Task> OpenShop { private get; set; }
+        public Func<CancellationToken,Task> OpenSettings { private get; set; }
         public Func<CancellationToken,Task> OpenDungeons { private get; set; }
 
         public HomeMoreMenuBinder(HomeMoreMenu view, ILocaleService locale,
@@ -57,7 +58,17 @@ namespace AstralOath.Client.Home
             foreach(var id in HomeFeatureLabels.Drawer)
             {if(id=="heroes")continue;string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
             foreach(var id in HomeFeatureLabels.Bottom)
-            {string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
+            {
+                if (id == "settings" && OpenSettings != null)
+                {
+                    var settings = view.Feature(id);
+                    settings.targetGraphic.color = Color.white;
+                    settings.Bind(scope, OpenSettings);
+                    continue;
+                }
+                string feature = id;
+                view.Feature(feature).Bind(scope, token => Unavailable(feature, token));
+            }
             view.Close.Bind(scope, CloseAsync);
             view.Outside.Bind(scope, CloseAsync);
             _ = view.AnimateOpeningAsync(scope.Token, homeNavigation);

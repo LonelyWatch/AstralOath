@@ -38,7 +38,7 @@ namespace AstralOath.Client.Tests
                 var map=instance.GetComponent<BindingMap>();var card=new HeroRosterCard(map);
                 foreach(string hero in new[]{"C1001L","C1004L","C1001L"})
                 {
-                    var portrait=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Arena/Res/Textures/Draft/Heroes/"+hero+".png");
+                    var portrait=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/CharacterPresentation/Res/Characters/"+hero.Substring(0,5)+"/Ui/Card/"+hero+".png");
                     Assert.That(portrait,Is.Not.Null);
                     foreach(int power in new[]{0,10,1234567})
                     {

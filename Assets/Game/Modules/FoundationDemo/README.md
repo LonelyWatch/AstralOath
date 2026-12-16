@@ -1,5 +1,7 @@
 # FoundationDemo
 
+启动导航将设置注册为独立浮层。齿轮首次点击时等待资源加载，确认菜单仍有效再替换浮层。返回会清理事件和滑条监听。
+
 副本与竞技场的编队筛选共用 `ConfigureFormationSets`，使用当前登录加载的装备图册。GM 锻造的套装选项取自服务端 `forgeRules.sets`，界面不另行限定可选范围。
 
 副本结算和扫荡按回执中的装备实例显示卡图，长按详情沿用同一实例。GM 列表仅持有模板 ID，调用 `GearCardArt.TemplateIcon` 取图。

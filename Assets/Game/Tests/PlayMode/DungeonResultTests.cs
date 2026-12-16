@@ -134,8 +134,71 @@ namespace AstralOath.Client.Tests
             var terminal = fixture.Terminal();
             foreach (string key in new[] { "leave", "lobby", "repeat", "next" })
                 Assert.That(terminal.Require<GameText>(key + "Label").text, Is.EqualTo(fixture.Copy.Resolve("dungeon." + key)));
-            Assert.That(terminal.Require<GameText>("repeatCost").text, Is.EqualTo("4/99"), "The real terminal must show price and current authoritative balance together.");
-            Assert.That(terminal.Require<GameText>("nextCost").text, Is.EqualTo("8/99"));
+            Assert.That(terminal.Require<GameText>("repeatCost").text, Is.EqualTo("9/970"), "The real terminal must show price and current authoritative balance together.");
+            Assert.That(terminal.Require<GameText>("nextCost").text, Is.EqualTo("10/970"));
+        }
+
+        [UnityTest]
+        public IEnumerator TerminalButtonsFollowTheBattleCornersAndUseDistinctCostControls()
+        {
+            using var fixture = new TerminalFixture();
+            var task = fixture.Show();
+            yield return Await(task);
+            task.GetAwaiter().GetResult();
+            var template = fixture.Terminal();
+            var output = Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            var issues = new List<string>();
+            foreach (var size in new[] { new Vector2Int(2348, 1320), new Vector2Int(2560, 1080), new Vector2Int(1280, 960) })
+            {
+                using var render = new AnchorRenderScope(size);
+                float scale = Mathf.Min(size.x / 1920f, size.y / 1080f); // BattleScene CanvasScaler, Expand.
+                render.Canvas.scaleFactor = scale;
+                var panel = Object.Instantiate(template, render.Root.transform, false);
+                var leave = panel.Require<GameButton>("leave");
+                var lobby = panel.Require<GameButton>("lobby");
+                var next = panel.Require<GameButton>("next");
+                var repeat = panel.Require<GameButton>("repeat");
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                void Capture(string state)
+                {
+                    if (!string.IsNullOrEmpty(output))
+                        render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, size.x, size.y) }, output, null);
+                }
+                Capture("Terminal");
+                void Check(GameButton button, bool right, float margin, float bottom, float width, float height)
+                {
+                    var points = render.Corners((RectTransform)button.transform);
+                    var rect = new Vector4((right ? size.x - points[2].x : points[0].x) / scale,
+                        points[0].y / scale, (points[2].x - points[0].x) / scale, (points[2].y - points[0].y) / scale);
+                    if (Vector4.Distance(rect, new Vector4(margin, bottom, width, height)) > 3)
+                        issues.Add(size + " " + button.name + " unexpected inset/size " + rect);
+                }
+                // Cocos result_base logical rectangles include the transparent rim of the sliced plates.
+                Check(leave, false, 34.5f, 30, 262.5f, 108);
+                Check(lobby, false, 294, 30, 217.5f, 108);
+                Check(repeat, true, 33, 30, 420, 108);
+                Check(next, true, 34.5f, 141, 418.5f, 97.5f);
+                var gold = ((Image)leave.targetGraphic).sprite;
+                if (((Image)repeat.targetGraphic).sprite != gold || ((Image)lobby.targetGraphic).sprite != gold ||
+                    ((Image)next.targetGraphic).sprite == gold) issues.Add("Expected three gold choices and a separate black next action.");
+                if (leave.GetComponentsInChildren<Image>().Count(i => i != leave.targetGraphic && i.sprite) == 0)
+                    issues.Add("The leave arrow is missing.");
+                if (panel.Require<GameText>("lobbyLabel").text != "大厅" || panel.Require<GameText>("nextLabel").text != "下一个难度" ||
+                    panel.Require<GameText>("repeatLabel").text != "重新进行") issues.Add("Terminal captions disagree with the recording.");
+                var down = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+                var origin = repeat.image.rectTransform.anchoredPosition;
+                repeat.OnPointerDown(down);
+                Canvas.ForceUpdateCanvases();
+                Capture("TerminalPressed");
+                if (repeat.image.overrideSprite == gold || repeat.image.rectTransform.anchoredPosition != origin ||
+                    panel.Require<GameText>("repeatLabel").canvasRenderer.GetColor().r < .98f)
+                    issues.Add("The pressed plate depresses beneath stationary, undimmed lettering.");
+                repeat.OnPointerUp(down);
+                if (repeat.image.overrideSprite != gold || repeat.image.rectTransform.anchoredPosition != origin)
+                    issues.Add("Release should restore repeat.");
+            }
+            Assert.That(issues, Is.Empty);
         }
 
         [UnityTest]
@@ -299,7 +362,7 @@ namespace AstralOath.Client.Tests
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 Assert.That(request.RequestUri.AbsolutePath, Is.EqualTo("/api/dungeons")); token.ThrowIfCancellationRequested();
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"rank\":10,\"energy\":99,\"stages\":[{\"id\":\"gold_1\",\"typeId\":\"gold\",\"difficulty\":1,\"energyCost\":4,\"unlockRank\":1,\"unlocked\":true,\"battleAvailable\":true},{\"id\":\"gold_2\",\"typeId\":\"gold\",\"difficulty\":2,\"energyCost\":8,\"unlockRank\":1,\"unlocked\":true,\"battleAvailable\":true}]}") });
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"rank\":10,\"energy\":970,\"stages\":[{\"id\":\"gold_1\",\"typeId\":\"gold\",\"difficulty\":1,\"energyCost\":9,\"unlockRank\":1,\"unlocked\":true,\"battleAvailable\":true},{\"id\":\"gold_2\",\"typeId\":\"gold\",\"difficulty\":2,\"energyCost\":10,\"unlockRank\":1,\"unlocked\":true,\"battleAvailable\":true}]}") });
             }
         }
         sealed class MissingCopy : ILocaleService

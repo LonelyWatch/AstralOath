@@ -12,7 +12,7 @@ namespace AstralOath.Client.BattleScene
         private readonly BattleFeedbackCueTracker cues = new BattleFeedbackCueTracker();
         private readonly BattleNativeFeedbackEffect.Library library;
         private readonly AudioSource chainSound;
-        private readonly UiAudioPlayback.OneShots chainCues = new UiAudioPlayback.OneShots();
+        private readonly UiAudioPlayback.OneShots chainCues = new UiAudioPlayback.OneShots(AudioBus.Battle);
         private readonly Dictionary<(BattlePreviewActor Actor, string Source, string Bone), BattleNativeFeedbackEffect> effects =
             new Dictionary<(BattlePreviewActor, string, string), BattleNativeFeedbackEffect>();
         private bool disposed;

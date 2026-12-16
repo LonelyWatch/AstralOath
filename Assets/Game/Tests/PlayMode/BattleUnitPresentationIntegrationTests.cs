@@ -442,7 +442,7 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator StealthOpacityRestoresOnRemovalAndBeforeDeath()
+        public IEnumerator StealthFollowsTheShadowWithTwoMistEmittersAndLeavesTheBodyOpaque()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
             simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
@@ -461,13 +461,50 @@ namespace AstralOath.Client.Tests
                 return block.HasFloat(opacity) ? block.GetFloat(opacity) : 1f;
             }
 
-            view.GetType().GetMethod("ApplyStatus").Invoke(view, new[] { stealth });
-            Assert.That(ReadOpacity(), Is.InRange(.01f, .99f));
+            void Call(string method, params object[] args) => view.GetType().GetMethod(method).Invoke(view, args);
+            var size = new Vector2Int(1920, 1080);
+            Capture("stealth-before", size);
+            Call("ApplyStatus", stealth);
+            Call("TickVisual", .4f);
+            Capture("stealth-040", size);
+            Call("TickVisual", 1.4f);
+            Capture("stealth-180", size);
+            Assert.That(ReadOpacity(), Is.EqualTo(1f), "Stealth must not write the body opacity used by death and skill presentation.");
             Assert.That(body.enabled, Is.True);
-            view.GetType().GetMethod("RemoveStatus").Invoke(view, new object[] { BattleStatusKind.Stealth });
+            var mist = body.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle stealth mist"));
+            Assert.That(mist && mist.gameObject.activeInHierarchy, Is.True);
+            object[] shadow = { "shadow", Vector2.zero };
+            Assert.That(typeof(BattlePreviewActor).GetMethod("TryGetSkeletonAnchor", Private).Invoke(actor, shadow), Is.True);
+            Assert.That(Vector3.Distance(mist.localPosition, (Vector3)(Vector2)shadow[1]), Is.LessThan(.001f));
+            var clouds = mist.GetComponentsInChildren<MeshRenderer>();
+            CollectionAssert.AreEquivalent(new[] { "aura_02", "aura_03" },
+                clouds.Select(r => SourceAssetKey.Of(r.sharedMaterial.mainTexture)).ToArray());
+            foreach (var cloud in clouds)
+            {
+                Assert.That(cloud.sortingOrder, Is.EqualTo(body.sortingOrder + 3));
+                Assert.That(cloud.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.Positive);
+            }
+            // An extended status must keep the existing particles and their visual clock.
+            Call("ApplyStatus", stealth);
+            Call("TickVisual", 3.6f);
+            Capture("stealth-540", size);
+            Assert.That(clouds.All(r => r && r.GetComponent<MeshFilter>().sharedMesh.vertexCount > 0), Is.True);
+            Assert.That(body.GetComponentsInChildren<Transform>(true).Count(t => t.name == mist.name), Is.EqualTo(1));
+            body.enabled = false;
+            Call("TickVisual", .1f);
+            Assert.That(mist.gameObject.activeSelf, Is.False, "A skill layout may hide the actor.");
+            body.enabled = true;
+            Call("TickVisual", .1f);
+            Assert.That(mist.gameObject.activeInHierarchy, Is.True);
+            Call("RemoveStatus", BattleStatusKind.Stealth);
+            Assert.That(mist.gameObject.activeSelf, Is.False);
             Assert.That(ReadOpacity(), Is.EqualTo(1f));
-            view.GetType().GetMethod("ApplyStatus").Invoke(view, new[] { stealth });
-            view.GetType().GetMethod("BeginDeath").Invoke(view, null);
+            Capture("stealth-removed", size);
+            Call("ApplyStatus", stealth);
+            Call("TickVisual", .45f);
+            Assert.That(mist.gameObject.activeInHierarchy, Is.True);
+            Call("BeginDeath");
+            Assert.That(mist.gameObject.activeSelf, Is.False);
             Assert.That(ReadOpacity(), Is.EqualTo(1f), "Death owns its own opacity once it starts.");
             view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .45f });
             Assert.That(ReadOpacity(), Is.LessThan(1f));

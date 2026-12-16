@@ -30,6 +30,18 @@
       "text": "额外回合",
       "displaySha256": "f323a8cc8870d683e96e6f6159d7d1c34b689a41e48525102bdac57b0a1d58e1"
     },
+    "battle.inspect.piercing.description": {
+      "sourceId": "stic_piercing",
+      "textId": "stic_piercing_de",
+      "text": "无视防御力造成伤害。",
+      "displaySha256": "f34c3239109473cef02035688b902db86df8c9b8b1ba2be212c0f3bb2f67795f"
+    },
+    "battle.inspect.piercing.name": {
+      "sourceId": "stic_piercing",
+      "textId": "stic_piercing_skeffnm",
+      "text": "穿透",
+      "displaySha256": "77a322bc1460542e41f6f8bf3ed6f0a2a6a6865fd017f09f1e3f450e4b07ff01"
+    },
     "battle.skill.c1001.s1.description": {
       "sourceId": "sk_c1001_1u",
       "textId": "sk_c1001_1u_de",

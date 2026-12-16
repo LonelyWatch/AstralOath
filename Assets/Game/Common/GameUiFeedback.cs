@@ -171,7 +171,7 @@ namespace AstralOath.Client.Common
 
         private void ShowAt(Vector2 screenPosition)
         {
-            if (!canvas || ((!pulseFrames || !pulseBlend) && (!ring || !glow))) return;
+            if (!ClientPreferences.ClickEffects || !canvas || ((!pulseFrames || !pulseBlend) && (!ring || !glow))) return;
             var root = (RectTransform)transform;
             var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             if (canvas.renderMode == RenderMode.WorldSpace &&

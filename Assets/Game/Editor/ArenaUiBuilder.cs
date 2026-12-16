@@ -45,6 +45,7 @@ namespace AstralOath.Editor
             (OnlineBattleTransition, "battle/online-transition"),
             (HeroInventoryPrefabPath, HeroInventory.Address),
             (HomeMoreMenuPrefabPath, HomeMoreMenu.Address),
+            (SettingsPath, GameSettings.Address),
             (HomeHeroArtPath, HomeHeroArt.Address),
             (ArtifactArtPath, ArtifactArtCatalog.Address),
             (SummonPrefabPath, SummonWindow.Address),
@@ -124,6 +125,7 @@ namespace AstralOath.Editor
             BuildDraftArt();
             BuildSummonAssets();
             BuildInventoryAssets();
+            BuildSettingsPage();
             GenerateChannelChat();
             RankUpBuilder.Generate();
             BuildTowerShopAssets();
@@ -158,6 +160,7 @@ namespace AstralOath.Editor
         {
             UIViewRegistry.ValidatePrefab<HomeWindow>(Load<GameObject>(Assets[0].Path));
             UIViewRegistry.ValidatePrefab<HeroInventory>(Load<GameObject>(HeroInventoryPrefabPath));
+            UIViewRegistry.ValidatePrefab<GameSettings>(Load<GameObject>(SettingsPath));
             UIViewRegistry.ValidatePrefab<HomeMoreMenu>(Load<GameObject>(HomeMoreMenuPrefabPath));
             _ = Load<HomeHeroArt>(HomeHeroArtPath);
             _ = Load<ArtifactArtCatalog>(ArtifactArtPath).Catalog;

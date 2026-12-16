@@ -76,6 +76,7 @@ class BattleTextExportTests(unittest.TestCase):
             (root / "text.zhs.json").write_text(json.dumps({
                 "name": "Gloomyrain passive", "description": original,
                 "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_piercing_skeffnm": "穿透", "stic_piercing_de": "无视防御力造成伤害。",
                 "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed native text fixture")
             (root / "battle_skills.csv").write_text(
@@ -94,6 +95,18 @@ class BattleTextExportTests(unittest.TestCase):
             self.assertEqual(text_import.render(entry), "Attack 20%, speed 10%.")
 
 
+    def test_piercing_source_identity_and_body_are_required(self):
+        entries = text_import.read_json(text_import.SOURCE)["entries"]
+        prefix = "battle.inspect.piercing."
+        for field, suffix, expected in (("name", "_skeffnm", "穿透"), ("description", "_de", "无视防御力造成伤害。")):
+            key = prefix + field
+            self.assertIn(key, entries)
+            self.assertEqual(entries[key]["sourceId"], "stic_piercing")
+            self.assertEqual(entries[key]["textId"], "stic_piercing" + suffix)
+            self.assertEqual(text_import.render(entries[key]), expected)
+            with self.assertRaisesRegex(ValueError, key):
+                text_import.validate_coverage({k: v for k, v in entries.items() if k != key})
+
     def test_revival_tooltip_uses_native_explanation_instead_of_shared_glyph_caption(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -103,6 +116,7 @@ class BattleTextExportTests(unittest.TestCase):
                 "stic_bless_skeffnm": "再生", "stic_bless_de": "每回合恢复生命值。",
                 "stic_revival_skeffnm": "苏醒", "stic_revival_de": "死亡时，以30%的生命值复活。",
                 "stic_coop_skeffnm": "夹攻", "stic_coop_de": "一起攻击。",
+                "stic_piercing_skeffnm": "穿透", "stic_piercing_de": "无视防御力造成伤害。",
                 "stic_addturn_skeffnm": "额外回合", "stic_addturn_de": "再行动一回合。"}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed native status explanation fixture")
             (root / "battle_skills.csv").write_text("id,heroId,slot\n", encoding="utf-8")
@@ -153,6 +167,7 @@ class BattleTextExportTests(unittest.TestCase):
             (root / "text.zhs.json").write_text(json.dumps({
                 "hidden_name": "Hidden follow-up", "sk_c2048_1_de": "Real parent {per(sk_add_rate1)}%.",
                 "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_piercing_skeffnm": "穿透", "stic_piercing_de": "无视防御力造成伤害。",
                 "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed native hidden description fixture")
             (root / "battle_skills.csv").write_text(
@@ -181,6 +196,7 @@ class BattleTextExportTests(unittest.TestCase):
             (root / "text.zhs.json").write_text(json.dumps({
                 "hidden": "Follow-up", "sk_c1091_2_de": "Reduction {per_s(ps_refer)}%.",
                 "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_piercing_skeffnm": "穿透", "stic_piercing_de": "无视防御力造成伤害。",
                 "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed source fixture")
             (root / "battle_skills.csv").write_text(
@@ -212,6 +228,7 @@ class BattleTextExportTests(unittest.TestCase):
             (root / "text.zhs.json").write_text(json.dumps({
                 "base": "Basic", "normal": "Basic attack", "other": "Variant", "second_de": "Guaranteed on hit.",
                 "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_piercing_skeffnm": "穿透", "stic_piercing_de": "无视防御力造成伤害。",
                 "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed source fixture")
             (root / "battle_skills.csv").write_text(
@@ -239,6 +256,7 @@ class BattleTextExportTests(unittest.TestCase):
             terms = {
                 "base": "Basic", "normal": r"Basic attack\nCritical：Guaranteed on hit.", second + "_sknm": "Critical",
                 "stic_coop_skeffnm": "Dual attack", "stic_coop_de": "A shared attack.",
+                "stic_piercing_skeffnm": "穿透", "stic_piercing_de": "无视防御力造成伤害。",
                 "stic_addturn_skeffnm": "Extra turn", "stic_addturn_de": "Another turn."}
             (root / "text.zhs.json").write_text(json.dumps(terms), encoding="utf-8")
             (root / "text.zhs.raw").write_bytes(b"fixed source fixture")

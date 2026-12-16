@@ -42,6 +42,7 @@ namespace AstralOath.Client.Common
             var picked=new List<GameObject>();
             var cardArt = new List<BindingScope>();
             var assigned=new List<FormationHero>();
+            int orderedFocus=-1,orderedStart=-1,orderedCount=-1,orderedPool=-1;
             string[] displayed=null;
             int paintedSquad=selected.number;
             var rename=ui.Require<TMP_InputField>("renameInput");
@@ -479,6 +480,7 @@ namespace AstralOath.Client.Common
                     var card=new HeroRosterCard(row);cards.Add(card);assigned.Add(null);
                     picked.Add(row.Require<Image>("pickedIcon").gameObject);
                     cardArt.Add(null);
+                    scope.Add(()=>cardArt[poolIndex]?.Dispose());
                     void Click()
                     {
                         int index=Array.IndexOf(visible,assigned[poolIndex]);
@@ -489,12 +491,16 @@ namespace AstralOath.Client.Common
                     card.Button.onClick.AddListener(click);
                     scope.Add(()=>{if(card.Button)card.Button.onClick.RemoveListener(click);});
                 }
-                for(int i=0;i<cards.Count;i++)
+                // Rotate the window by absolute index. Only a card leaving the window
+                // can be acquired by a new hero, even while portraits are loading.
+                int Slot(int relative)=>(start+relative)%cards.Count;
+                for(int row=0;row<cards.Count;row++)
                 {
+                    int i=Slot(row);
                     var card=cards[i];
-                    card.Root.SetActive(i<count);
-                    if(i>=count){assigned[i]=null;cardArt[i]?.Dispose();cardArt[i]=null;continue;}
-                    int index=start+i;
+                    card.Root.SetActive(row<count);
+                    if(row>=count){assigned[i]=null;cardArt[i]?.Dispose();cardArt[i]=null;continue;}
+                    int index=start+row;
                     var hero=visible[index];
                     if(assigned[i]!=hero)
                     {
@@ -505,7 +511,7 @@ namespace AstralOath.Client.Common
                     }
                     if(cardArt[i]==null)
                     {
-                        var artwork=cardArt[i]=new BindingScope(scope.Token);scope.Add(artwork.Dispose);
+                        var artwork=cardArt[i]=new BindingScope(scope.Token);
                         var target=card.Root.GetComponent<BindingMap>().Require<Image>("portrait");
                         target.sprite=hero.portrait;target.enabled=target.sprite;
                         if(options.BindPortrait!=null)_=ObservePortrait(options.BindPortrait(hero,target,artwork),artwork.Token);
@@ -513,11 +519,15 @@ namespace AstralOath.Client.Common
                     FocusedRosterPresentation.Place(focus,card.Rect,index,step);
                     card.Mark(index==nearest,Array.IndexOf(selected.heroInstanceIds,hero.instanceId)>=0);
                 }
-                FocusedRosterScroll.RaiseNearest(count,nearest-start,i=>cards[i].Rect.SetAsLastSibling());
+                if(nearest!=orderedFocus || start!=orderedStart || count!=orderedCount || cards.Count!=orderedPool)
+                {
+                    FocusedRosterScroll.RaiseNearest(count,nearest-start,i=>cards[Slot(i)].Rect.SetAsLastSibling());
+                    orderedFocus=nearest;orderedStart=start;orderedCount=count;orderedPool=cards.Count;
+                }
                 focused=nearest;
                 RefreshRosterAction();
                 if(count==0)return;
-                var active=cards[nearest-start].Rect;
+                var active=cards[Slot(nearest-start)].Rect;
                 Vector3 edge=active.TransformPoint(new Vector3(active.rect.xMin+active.rect.width*.095f,active.rect.center.y));
                 var local=actionRect.parent.InverseTransformPoint(edge);
                 actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);

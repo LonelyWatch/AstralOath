@@ -132,7 +132,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(ReadProperty<CurrentPresentation>(content, "Presentation").ArchiveId, Is.EqualTo(profile.presentationId));
                 var page = assets.LoadAsync<GameObject>(global::AstralOath.Client.Home.HeroInventory.Address, scope);
                 var stage = assets.LoadAsync<BattleSkillPreviewDefinition>(BattleSkillPreviewDefinition.StageAddress, scope);
-                while (!page.IsCompleted || !stage.IsCompleted) yield return null;
+                var settings = assets.LoadAsync<GameObject>(global::AstralOath.Client.Home.GameSettings.Address, scope);
+                while (!page.IsCompleted || !stage.IsCompleted || !settings.IsCompleted) yield return null;
+                UIViewRegistry.ValidatePrefab<global::AstralOath.Client.Home.GameSettings>(settings.GetAwaiter().GetResult());
                 var map = page.GetAwaiter().GetResult().GetComponent<BindingMap>();
                 Assert.That(map.Require<GameButton>("specialtyButton"), Is.Not.Null);
                 Assert.That(map.Require<GameText>("specialtyLabel"), Is.Not.Null);

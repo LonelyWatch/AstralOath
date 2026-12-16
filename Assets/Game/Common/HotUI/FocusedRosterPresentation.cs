@@ -9,7 +9,37 @@ namespace AstralOath.Client.Common
         {
             scroll.PlaceCard(card, index);
             var content = (RectTransform)card.parent;
-            SetDepth(card, step > 0f ? content.anchoredPosition.y / step - index : 0f);
+            float above = step > 0f ? content.anchoredPosition.y / step - index : 0f;
+            SetDepth(card, above);
+            // A preloaded third predecessor must never show through or intercept a pointer.
+            SetVisibility(card, Mathf.Clamp01((2.5f - above) * 2f), index == scroll.Nearest ? above : 0f, step);
+        }
+
+        public static void Reset(RectTransform card) => SetVisibility(card, 1f, 0f, 0f);
+
+        private static void SetVisibility(RectTransform card, float opacity, float offset, float pitch)
+        {
+            // The front card gives up only the overlap as focus changes. On either side
+            // of the depth swap its visible edge meets the midpoint between the rows.
+            // Never add movement to the scroll offset or change the portrait geometry.
+            card.TryGetComponent<RectMask2D>(out var overlapClip);
+            if (Mathf.Abs(offset) > .001f)
+            {
+                if (!overlapClip) overlapClip = card.gameObject.AddComponent<RectMask2D>();
+                float halfPitch = .5f * pitch / card.localScale.y;
+                // uGUI subtracts padding in canvas units, after the row and viewport scale.
+                overlapClip.enabled = true;
+                float limit = overlapClip.canvasRect.height * (.5f - halfPitch / card.rect.height);
+                float inset = Mathf.SmoothStep(0f, limit, Mathf.Abs(offset) * 2f);
+                var padding = offset > 0f ? new Vector4(0, inset, 0, 0) : new Vector4(0, 0, 0, inset);
+                if (overlapClip.padding != padding) overlapClip.padding = padding;
+            }
+            else if (overlapClip) overlapClip.enabled = false;
+            card.TryGetComponent<CanvasGroup>(out var upperFade);
+            if (!upperFade && opacity >= 1f) return;
+            if (!upperFade) upperFade = card.gameObject.AddComponent<CanvasGroup>();
+            upperFade.alpha = opacity;
+            upperFade.blocksRaycasts = opacity > 0f;
         }
 
         public static void SetDepth(RectTransform card, float stepsAboveFocus)

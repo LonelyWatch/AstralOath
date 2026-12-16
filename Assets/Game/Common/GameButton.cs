@@ -16,6 +16,7 @@ namespace AstralOath.Client.Common
         [SerializeField] private AudioSource clickAudio;
         [SerializeField] private GameUiFeedback.Sound feedbackSound;
         [SerializeField] private bool blockedFeedback;
+        [SerializeField] private bool dimOnPress;
         [Serializable] private struct PressDecoration
         {
             public Image image;
@@ -39,7 +40,19 @@ namespace AstralOath.Client.Common
 
         public GameUiFeedback.Sound FeedbackSound { get => feedbackSound; set => feedbackSound = value; }
         public bool BlockedFeedback { get => blockedFeedback; set => blockedFeedback = value; }
+        // Tint belongs to explicit action styles. Images, rows and touch surfaces stay neutral.
+        public bool DimOnPress
+        {
+            get => dimOnPress;
+            set
+            {
+                if (dimOnPress == value) return;
+                dimOnPress = value;
+                if (feedbackPressed) DoStateTransition(SelectionState.Pressed, true);
+            }
+        }
         public bool KeepBrightnessOnPress { get; set; }
+        private bool UsesPressTint => dimOnPress && !KeepBrightnessOnPress;
         // Availability can be gated independently from feature-owned cooldown/selection artwork.
         public bool KeepBrightnessWhenDisabled
         {
@@ -88,15 +101,24 @@ namespace AstralOath.Client.Common
             // A parent CanvasGroup may gate input during a fade without changing business availability.
             var visualState = state == SelectionState.Disabled && (interactable || keepBrightnessWhenDisabled) ? SelectionState.Normal : state;
             float alpha = targetGraphic ? targetGraphic.canvasRenderer.GetColor().a : 1f;
-            base.DoStateTransition(pressed && KeepBrightnessOnPress && transition == Transition.ColorTint
-                ? SelectionState.Normal : visualState, instant);
+            if (!UsesPressTint && transition == Transition.ColorTint)
+            {
+                // Pointer entry and selection can happen during the same drag. Exclude uGUI's
+                // built-in grey states, preserving authored hover and selection colours.
+                var defaults = ColorBlock.defaultColorBlock;
+                if (pressed ||
+                    (state == SelectionState.Highlighted && colors.highlightedColor == defaults.highlightedColor) ||
+                    (state == SelectionState.Selected && colors.selectedColor == defaults.selectedColor))
+                    visualState = SelectionState.Normal;
+            }
+            base.DoStateTransition(visualState, instant);
             if (!interactable && !keepBrightnessWhenDisabled && IsActive() && transition == Transition.ColorTint && targetGraphic)
             {
                 var tint = colors.disabledColor * colors.colorMultiplier;
                 tint.a = alpha;
                 targetGraphic.CrossFadeColor(tint, instant ? 0f : colors.fadeDuration, true, true);
             }
-            if (pressed && !KeepBrightnessOnPress && transition == Transition.ColorTint && targetGraphic)
+            if (pressed && UsesPressTint && transition == Transition.ColorTint && targetGraphic)
                 targetGraphic.CrossFadeColor(colors.pressedColor * colors.colorMultiplier * PressTint, 0f, true, true);
             SetPressFeedback(pressed);
             SetDisabledFeedback(!interactable && !keepBrightnessWhenDisabled && IsActive());
@@ -171,7 +193,7 @@ namespace AstralOath.Client.Common
             }
             foreach (var decoration in pressDecorations)
                 if (decoration.image) decoration.image.overrideSprite = pressed ? decoration.pressed : null;
-            if (pressed && !KeepBrightnessOnPress)
+            if (pressed && UsesPressTint)
             {
                 pressedGraphics ??= new List<(Graphic, Color)>();
                 TintOwnedGraphics(transform);
@@ -229,6 +251,13 @@ namespace AstralOath.Client.Common
         {
             if (navigate == null) throw new ArgumentNullException(nameof(navigate));
             Bind(owner, _ => navigate(), retainWhileHidden: true);
+        }
+
+        // Local tab controls are hidden and shown while the same panel scope stays open.
+        public void BindForWindow(BindingScope owner, Action action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            Bind(owner, _ => { action(); return Task.CompletedTask; }, retainWhileHidden: true);
         }
 
         public void Bind(BindingScope owner, Func<CancellationToken, Task> handler) =>

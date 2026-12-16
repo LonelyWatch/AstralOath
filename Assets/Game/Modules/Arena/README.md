@@ -1,5 +1,7 @@
 # Arena
 
+竞技场编队共用 `TeamFormationBinder`。卡片按英雄在列表中的绝对下标复用，切换焦点只更改层序和离开可见区的绑定。设置文案使用 `ArenaZhHans.json` 中的 `settings.*` 键。
+
 装备的中文名称和描述在 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中成对配置。使用 `home.gear.item.<文案ID>.name` 和 `home.gear.item.<文案ID>.description`，文案 ID 由[装备图册](../Home/Res/Textures/Inventory/Equipment/GearCards.gearart)指定。
 
 装备背包的「管理」按钮使用 `home.gear.review.open`，它与整理面板标题分开维护。三个排序选项沿用装备分数和装备等级的本地化键。

@@ -65,6 +65,7 @@ namespace AstralOath.Client.Tests
         public IEnumerator DisableDuringPressUsesOneDisabledTintAndReleaseRestoresAuthoring()
         {
             using var f=new Fixture();using var baseline=new Fixture();
+            f.Button.DimOnPress=true;
             baseline.Button.interactable=false;
             var disabled=baseline.Label.canvasRenderer.GetColor();
             var events=new GameObject("PressEvents",typeof(EventSystem));
@@ -146,7 +147,7 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator LargeDismissKeepsBrightnessOnPressAndInputGate()
         {
-            using var f=new Fixture();f.Button.KeepBrightnessOnPress=true;
+            using var f=new Fixture();f.Button.DimOnPress=true;f.Button.KeepBrightnessOnPress=true;
             var events=new GameObject("DismissEvents",typeof(EventSystem));
             try
             {

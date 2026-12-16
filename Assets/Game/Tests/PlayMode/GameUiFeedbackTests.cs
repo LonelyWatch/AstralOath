@@ -110,6 +110,132 @@ namespace AstralOath.Client.Tests
             }
         }
 
+#if UNITY_EDITOR
+        [TestCase("Common/Res/Prefab/HeroRosterCard", "button")]
+        [TestCase("Common/Res/Prefab/Styles/Check/ConfirmButton", "button")]
+        [TestCase("Common/Res/Prefab/EquipmentItemCard", "select")]
+        [TestCase("Common/Res/Prefab/RewardNotice", "dismiss")]
+        [TestCase("Common/Res/Prefab/RewardNotice", "gridDismiss")]
+        [TestCase("Modules/Dungeons/Res/Prefab/DungeonReady", "button", "enemyTemplate")]
+        [TestCase("Modules/Dungeons/Res/Prefab/DungeonReady", "button", "rewardTemplate")]
+        [TestCase("Modules/BattleScene/Res/Prefab/BattleHud", "skill1")]
+        [TestCase("Modules/BattleScene/Res/Prefab/BattleHud", "skill2")]
+        [TestCase("Modules/BattleScene/Res/Prefab/BattleHud", "skill3")]
+        [TestCase("Modules/BattleScene/Res/Prefab/ReplayBar", "previous")]
+        [TestCase("Modules/BattleScene/Res/Prefab/ReplayBar", "next")]
+        [TestCase("Modules/BattleScene/Res/Prefab/ReplayBar", "previousTurn")]
+        [TestCase("Modules/BattleScene/Res/Prefab/ReplayBar", "nextTurn")]
+        [TestCase("Modules/BattleScene/Res/Prefab/ReplayBar", "pause")]
+        public void HoldingAContentControlPreservesItsArtwork(string path, string key, string template = null)
+        {
+            var map = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/" + path + ".prefab").GetComponent<BindingMap>();
+            if (template != null) map = map.Require<BindingMap>(template);
+            var button = Object.Instantiate(map.Require<GameButton>(key));
+            var events = new GameObject("ControlEvents", typeof(EventSystem));
+            try
+            {
+                button.gameObject.SetActive(true);
+                button.enabled = button.interactable = true;
+                var graphics = button.GetComponentsInChildren<Graphic>(true);
+                Assert.That(graphics, Is.Not.Empty);
+                var original = Array.ConvertAll(graphics, graphic => graphic.canvasRenderer.GetColor());
+                var pointer = new PointerEventData(events.GetComponent<EventSystem>());
+                button.OnPointerEnter(pointer);
+                button.OnPointerDown(pointer);
+                for (int i = 0; i < graphics.Length; i++)
+                    Assert.That(graphics[i].canvasRenderer.GetColor(), Is.EqualTo(original[i]), graphics[i].name);
+                button.OnPointerUp(pointer);
+            }
+            finally
+            {
+                Object.DestroyImmediate(button.gameObject);
+                Object.DestroyImmediate(events);
+            }
+        }
+
+        [TestCase("ConfirmButton")]
+        [TestCase("CancelButton")]
+        [TestCase("Styles/GreenCost/ConfirmButton")]
+        [TestCase("Styles/RoundedGold/CancelButton")]
+        [TestCase("Styles/RoundedBlue/ConfirmButton")]
+        [TestCase("Styles/Black/ConfirmButton")]
+        [TestCase("Styles/Blue/ConfirmButton")]
+        [TestCase("Styles/Green/ConfirmButton")]
+        [TestCase("Styles/Gold/CancelButton")]
+        [TestCase("Styles/PopupGreen/ConfirmButton")]
+        [TestCase("Styles/PopupGold/CancelButton")]
+        [TestCase("Styles/PopupCost/ConfirmButton")]
+        public void CommonActionsKeepPressedArtworkAndCaptionFeedback(string path)
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Common/Res/Prefab/" + path + ".prefab"));
+            var events = new GameObject("CommonEvents", typeof(EventSystem));
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                var button = map.Require<GameButton>("button");
+                var caption = map.Require<GameText>("label").canvasRenderer;
+                var graphic = button.image.canvasRenderer;
+                var color = caption.GetColor();
+                var surface = graphic.GetColor();
+                var normal = button.image.sprite;
+                var pointer = new PointerEventData(events.GetComponent<EventSystem>());
+                button.OnPointerDown(pointer);
+                Assert.That(button.spriteState.pressedSprite, Is.Not.Null);
+                Assert.That(button.image.overrideSprite, Is.SameAs(button.spriteState.pressedSprite));
+                Assert.That(graphic.GetColor(), Is.EqualTo(surface), "The authored pressed skin already supplies the surface tint.");
+                Assert.That(caption.GetColor().r, Is.LessThan(color.r));
+                button.OnPointerUp(pointer);
+                Assert.That(button.image.overrideSprite, Is.SameAs(normal));
+                Assert.That(caption.GetColor(), Is.EqualTo(color));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(events);
+            }
+        }
+#endif
+
+        [Test]
+        public void DefaultHoverPressAndSelectionStayNeutralWithoutReplacingAuthoredHover()
+        {
+            var events = new GameObject("PressEvents", typeof(EventSystem));
+            var item = new GameObject("Neutral", typeof(RectTransform), typeof(Image), typeof(GameButton));
+            try
+            {
+                var button = item.GetComponent<GameButton>();
+                button.targetGraphic = item.GetComponent<Image>();
+                var colors = button.colors;
+                colors.fadeDuration = 0;
+                button.colors = colors;
+                var pointer = new PointerEventData(events.GetComponent<EventSystem>());
+                var target = button.targetGraphic.canvasRenderer;
+                button.OnPointerEnter(pointer);
+                Assert.That(target.GetColor(), Is.EqualTo(Color.white));
+                button.OnPointerDown(pointer);
+                Assert.That(target.GetColor(), Is.EqualTo(Color.white));
+                button.OnPointerUp(pointer);
+                button.OnSelect(pointer);
+                Assert.That(target.GetColor(), Is.EqualTo(Color.white));
+                button.OnDeselect(pointer);
+                colors.highlightedColor = Color.cyan;
+                button.colors = colors;
+                Assert.That(target.GetColor(), Is.EqualTo(Color.cyan));
+                button.OnPointerDown(pointer);
+                button.DimOnPress = true;
+                Assert.That(target.GetColor().r, Is.LessThan(.8f));
+                button.DimOnPress = false;
+                Assert.That(target.GetColor(), Is.EqualTo(Color.white));
+                button.OnPointerUp(pointer);
+            }
+            finally
+            {
+                Object.DestroyImmediate(item);
+                Object.DestroyImmediate(events);
+            }
+        }
+
         [UnityTest]
         public IEnumerator PressDimsTheCompleteButtonAndRestoresEachTint()
         {
@@ -129,6 +255,7 @@ namespace AstralOath.Client.Tests
                 var button = item.GetComponent<GameButton>();
                 button.targetGraphic = item.GetComponent<Image>();
                 button.transition = Selectable.Transition.SpriteSwap;
+                button.DimOnPress = true;
                 var tint = new Color(.9f, .72f, .37f, .64f);
                 price.canvasRenderer.SetColor(tint);
                 var pointer = new PointerEventData(events.GetComponent<EventSystem>());

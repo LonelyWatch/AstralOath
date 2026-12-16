@@ -84,10 +84,11 @@ namespace AstralOath.Client.BattleScene
 
         private Vector3 VioletClosingOrigin(BattlePreviewActor[] targets)
         {
-            // In this isolated shot the beam_line_rotate pivot is (-8.46, 294.54) px
-            // at frame 20. Its origin is the victim under CAM 12, not either end of MOVE 11.
+            // CAM 12 looks at the target, but the closing set has its own 1720 px offset.
+            // At frame 20 the spark sits at (107,400) on the 960x540 source frame.
+            var offset = new Vector3(-1720f * caster.FacingDirection, -360f, 0f);
             foreach (var target in targets)
-                if (target) return target.transform.position;
+                if (target) return target.transform.position + offset * (SourcePixel * Mathf.Abs(caster.transform.lossyScale.x));
             return caster.transform.parent.TransformPoint(home);
         }
 
@@ -148,10 +149,9 @@ namespace AstralOath.Client.BattleScene
 
             float facing = caster ? caster.FacingDirection : 1f;
             float until = time + sampler.Duration;
-            // Violet's post-cutin walk continues the dash in the closing set's source space.
+            // The cut replaces MOVE 11. Start the walk at the spark on the caster's side.
             // Hold its final frame through the 33 ms gap until the white LAYOUT cover.
             bool violetWalk = !affectedActors && source == "spani/violetto_m_03-3_nodeani.scsp";
-            Vector3 dash = violetWalk ? caster.transform.localPosition - home : Vector3.zero;
             Vector3 walkOrigin = violetWalk ? VioletClosingOrigin(recipients) : Vector3.zero;
             bool holdPose = violetWalk || ((bool?)node["disable_restore"] ?? false);
             Vector2 offset = new Vector2(Number(node, "offset_x"), Number(node, "offset_y")) * SourcePixel;
@@ -272,7 +272,7 @@ namespace AstralOath.Client.BattleScene
                         // Move the visual actor root so its model-timeline highlight, reflection
                         // and ground shadow follow the same walk as the body.
                         var actor = caster.transform;
-                        actor.position = walkOrigin + (dash + translation) * Mathf.Abs(actor.lossyScale.x);
+                        actor.position = walkOrigin + translation * Mathf.Abs(actor.lossyScale.x);
                         if (casterShadow) ShadowInSlot = shadowHome + actor.localPosition - home;
                         continue;
                     }

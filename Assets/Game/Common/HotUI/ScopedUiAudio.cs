@@ -7,11 +7,13 @@ namespace AstralOath.Client.Common
 {
     public static class ScopedUiAudio
     {
-        public static UiAudioPlayback.OneShots For(BindingScope scope)
+        public static UiAudioPlayback.OneShots For(BindingScope scope) => For(scope, AudioBus.UI);
+
+        public static UiAudioPlayback.OneShots For(BindingScope scope, AudioBus bus)
         {
             if (scope == null) throw new ArgumentNullException(nameof(scope));
             scope.Token.ThrowIfCancellationRequested();
-            var playing = new UiAudioPlayback.OneShots();
+            var playing = new UiAudioPlayback.OneShots(bus);
             scope.Add(playing.FadeOut);
             _ = FadeWhenCancelled(playing, scope.Token);
             return playing;

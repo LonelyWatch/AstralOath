@@ -40,6 +40,7 @@ namespace AstralOath.Editor
             rect.pivot=Vector2.zero;
             var surface=effect.GetComponent<Image>();
             surface.sprite=Load<Sprite>(Root+"Textures/_btn_small_white.png");
+            surface.material=Load<Material>(Root+"Materials/InfoPanelSkill.mat");
             surface.type=Image.Type.Sliced;
             surface.pixelsPerUnitMultiplier=2f/3f;
             Bind(effect,("background",surface),("icon",PanelImage(rect,"Effect icon")),
@@ -73,6 +74,7 @@ namespace AstralOath.Editor
             image.pixelsPerUnitMultiplier = 2f / 3f;
             var button = root.GetComponent<GameButton>();
             button.targetGraphic = image;
+            button.DimOnPress = true;
             button.transition = Selectable.Transition.SpriteSwap;
             var swap = button.spriteState;
             swap.pressedSprite = Load<Sprite>(Root + "Textures/" + sprite + "_p.png");

@@ -99,7 +99,7 @@ View 继续绑定 GameText / GameButton，普通 C# Binder 继续调用 Bind。G
 
 关闭/销毁控件会解绑事件、取消所属操作，并执行原生 TMP / Selectable 的生命周期清理。更换通用控件代码需要按 Common/AOT 边界重新构建母包，不能只推资源热更。决策见 [ADR 009](../Architecture/Adr/N009UiControls.md)。
 
-按钮按下造型使用对应正常和按下贴图。按钮带独立箭头等装饰时，在 `GameButton` 中为装饰指定按下贴图，共用同一原生状态，避免单独叠加事件监听。点击泛光素材与验证见[竞技场界面复核](../Delivery/ArenaUiFidelity.md)。
+`GameButton` 默认不压暗底图和子项。`ColorTint` 使用默认悬停或选中色时保持正常亮度，自定义悬停和选中色仍生效。确认需按下变暗的样式在预制体上启用 `dimOnPress`，生成器使用 `GameButton.DimOnPress`。派生的纯图标按钮若无需变暗，应显式覆盖继承值。正常和按下贴图可独立切换，专用按下图不重复压暗。按钮带独立箭头等装饰时，在 `GameButton` 中为装饰指定按下贴图，共用同一原生状态，避免单独叠加事件监听。点击泛光素材与验证见[竞技场界面复核](../Delivery/ArenaUiFidelity.md)。
 
 ### 全屏子页、透明浮层和返回
 同一窗口里互相替换的全屏子页交给窗口持有的 `UIPageLayers`，每页用一个铺满容器的根。只有当前页参与绘制和点击。确认、说明等浮层显式挂到当前页的浮层栈，取消后恢复该页。独立渲染的场景背景在窗口缩放时先保留上一帧，再将新纹理交给 Canvas。应在连续改变宽度的过程中验证层级和纹理首帧。
@@ -111,6 +111,6 @@ View 继续绑定 GameText / GameButton，普通 C# Binder 继续调用 Bind。G
 
 独立弹窗 View 可继承热更层 `UIPanelBase : UIBaseView`。页面 Binder 为父页面创建一次 `new UIPanelBase.Panels(pageScope.Token)`，每次开窗用自己的 `BindingScope` 调用 `view.OpenScoped(panels, opening)`。已有预制内的弹层用同一个控制器的 `panels.OpenScoped(panelRoot, opening)`；受状态驱动的提示用 `SetVisibleAsync(panelRoot, visible)`，判断是否正在显示用 `IsOpen`。控件输入在开始退出时禁用，遮挡层保留到淡出完成。旧开窗作用域释放时只关闭自己打开的那一代，快速重开可从当前透明度反向过渡。
 
-默认入场 0.18 秒、退出 0.16 秒，使用不受游戏暂停影响的时钟。整板点击关闭及覆盖整板的拦截按钮运行时启用 `GameButton.KeepBrightnessOnPress`，内部确认等操作按钮仍有局部反馈。普通 C# 属性不会写入 Unity 预制，生成器设置该属性不能代替运行时绑定。由外层窗口容器统一调透明度时，内容不再叠一重相同的整板渐变。长按技能或道具在松手时启动退出，期间不接收操作。业务生命周期结束会马上释放弹层和订阅。
+默认入场 0.18 秒、退出 0.16 秒，使用不受游戏暂停影响的时钟。整板点击关闭和空白拦截区保持原亮度，内部确认按钮保留局部反馈。运行时可用 `GameButton.KeepBrightnessOnPress = true` 抑制已启用的按压暗化。该属性不会序列化，设回 `false` 后按预制体的 `dimOnPress` 配置执行。由外层窗口容器统一调透明度时，内容不再叠一重相同的整板渐变。长按技能或道具在松手时启动退出，期间不接收操作。业务生命周期结束会马上释放弹层和订阅。
 
 2026-12-03 BannerAnchorAuthor 同步 FeatureNotice/SourceConfirmation 两生成入口的正文布局：保存只合并已测5个Rect四向量及原GO上的2个通用布局组件，不重建GUID或整个预制。默认正文区域随实际父宽高变化，标准拉伸/中心Y；独立源和Mail/Shop消费者四比例节点实测2/2通过，未改文字、按钮或原淡入业务。

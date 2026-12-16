@@ -12,6 +12,9 @@ namespace AstralOath.Client.Common
         private AudioSource output, owner;
         private double fadeStart = -1d;
         private float startVolume;
+        private AudioBus bus;
+        private int revision;
+        private float baseVolume;
         private bool paused;
         private Action releaseClip;
 
@@ -26,9 +29,12 @@ namespace AstralOath.Client.Common
         public int SamplePosition => IsPlaying ? output.timeSamples : -1;
 
         public static UiAudioPlayback Play(AudioSource settings, AudioClip clip, bool loop = false, int startSample = 0) =>
-            Play(settings, clip, loop, startSample, 1f);
+            Play(settings, clip, loop, startSample, 1f, AudioBus.UI);
 
-        private static UiAudioPlayback Play(AudioSource settings, AudioClip clip, bool loop, int startSample, float gain)
+        public static UiAudioPlayback Play(AudioSource settings, AudioClip clip, AudioBus bus, bool loop = false, int startSample = 0) =>
+            Play(settings, clip, loop, startSample, 1f, bus);
+
+        private static UiAudioPlayback Play(AudioSource settings, AudioClip clip, bool loop, int startSample, float gain, AudioBus category = AudioBus.UI)
         {
             if (!settings || !settings.isActiveAndEnabled || !clip) return null;
             var host = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("UI audio: " + clip.name));
@@ -37,7 +43,8 @@ namespace AstralOath.Client.Common
             source.playOnAwake = false;
             source.spatialBlend = 0f;
             source.outputAudioMixerGroup = settings.outputAudioMixerGroup;
-            source.volume = settings.volume * gain;
+            float initial = settings.volume * gain;
+            source.volume = initial * ClientPreferences.Gain(category);
             source.pitch = settings.pitch;
             source.panStereo = settings.panStereo;
             source.priority = settings.priority;
@@ -54,6 +61,9 @@ namespace AstralOath.Client.Common
             var playback = host.AddComponent<UiAudioPlayback>();
             playback.owner = settings;
             playback.output = source;
+            playback.baseVolume = initial;
+            playback.bus = category;
+            playback.revision = ClientPreferences.Revision;
             try
             {
                 playback.releaseClip = AcquireClipLease?.Invoke(clip);
@@ -72,12 +82,16 @@ namespace AstralOath.Client.Common
         // A window can start several overlapping cues, then pause or release only the ones it owns.
         public sealed class OneShots
         {
+            private readonly AudioBus bus;
+            public OneShots() : this(AudioBus.UI) { }
+            public OneShots(AudioBus bus) => this.bus = bus;
+
             private readonly List<UiAudioPlayback> playing = new List<UiAudioPlayback>();
 
             public UiAudioPlayback Play(AudioSource settings, AudioClip clip, float volumeScale = 1f)
             {
                 playing.RemoveAll(item => !item);
-                var playback = UiAudioPlayback.Play(settings, clip, false, 0, volumeScale);
+                var playback = UiAudioPlayback.Play(settings, clip, false, 0, volumeScale, bus);
                 if (playback) playing.Add(playback);
                 return playback;
             }
@@ -120,6 +134,11 @@ namespace AstralOath.Client.Common
             if (fadeStart < 0d)
             {
                 if (!owner || !owner.isActiveAndEnabled) FadeOut();
+                else if (revision != ClientPreferences.Revision)
+                {
+                    revision = ClientPreferences.Revision;
+                    output.volume = baseVolume * ClientPreferences.Gain(bus);
+                }
                 return;
             }
             float ratio = (float)((Time.realtimeSinceStartupAsDouble - fadeStart) / FadeSeconds);

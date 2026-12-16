@@ -53,6 +53,7 @@ namespace AstralOath.Client.BattleScene
         private readonly System.Random cosmeticRandom = new System.Random(137);
         private BattlePreviewActor caster;
         private string currentPresentationId;
+        internal bool IsVioletSlash => currentPresentationId == "c_violetto_m_skill_03";
         private Vector3 home;
         private Transform casterShadow;
         private Vector3 shadowHome;
@@ -1459,8 +1460,7 @@ namespace AstralOath.Client.BattleScene
                 SpawnAt(() => center, occupied[0], false);
                 return;
             }
-            // Violet's four closing rigs already carry move (1720, 490). Only the actor
-            // walks beyond the victim. The beam and its source scenery stay anchored.
+            // The closing cathedral stays fixed at the start of the walking track.
             if (location == 11 && key == "effect/violetto_m_skill_03-3.cfx" && caster)
             {
                 Vector3 origin = VioletClosingOrigin(targets);
@@ -1502,7 +1502,17 @@ namespace AstralOath.Client.BattleScene
             {
                 Vector2 variation = new Vector2(Sample(-spread.x, spread.x), Sample(-spread.y, spread.y));
                 var links = new CfxLinkGroup(primitives.OfType<JObject>(), WarnSource); cfxLinks.Add((effectId, links));
-                links.EnableLayersWithSourcePlanes(cache.Layers,cache.Layers.CreateOwner(anchor,()=>anchor?anchor.PresentationRenderer:null,new SourceLayerAnchor(0,55,3000),WarnSource),layerContext,false,cinematic==null?null:new Func<float,Renderer,Func<Material,bool>,SourceLayerAnchor?>(cinematic.ResolveSourceGlobalPlane));
+                // Violet's final three impacts are target-positioned but drawn over the white cut.
+                // Borrow its live ordering band for this local CFX without changing actor or global depth.
+                var flash = IsVioletSlash && hit && key == "effect/hit_new_blunt_normal.cfx"
+                    ? cinematic?.ActiveWhiteFlash(38) : null;
+                var owner = flash
+                    ? cache.Layers.CreateOwner(flash, () => flash,
+                        new SourceLayerAnchor(flash.sortingLayerID, flash.sortingOrder, flash.sharedMaterial.renderQueue), WarnSource)
+                    : cache.Layers.CreateOwner(anchor, () => anchor ? anchor.PresentationRenderer : null,
+                        new SourceLayerAnchor(0, 55, 3000), WarnSource);
+                links.EnableLayersWithSourcePlanes(cache.Layers, owner, layerContext, false,
+                    cinematic == null ? null : new Func<float, Renderer, Func<Material, bool>, SourceLayerAnchor?>(cinematic.ResolveSourceGlobalPlane));
                 int sourceIndex=0;
                 foreach (var raw in primitives.OfType<JObject>())
                 {

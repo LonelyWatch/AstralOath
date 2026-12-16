@@ -241,6 +241,7 @@ namespace AstralOath.Editor
                 CommonButtonAuthor.ExcludeDefault(button);
                 var image=(Image)button.targetGraphic;image.sprite=blank;image.color=Color.white;
                 button.transition=Selectable.Transition.None;
+                button.DimOnPress=false;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(image);PrefabUtility.RecordPrefabInstancePropertyModifications(button);
                 var caption=button.GetComponent<BindingMap>().Require<GameText>("label");
                 caption.gameObject.SetActive(false);

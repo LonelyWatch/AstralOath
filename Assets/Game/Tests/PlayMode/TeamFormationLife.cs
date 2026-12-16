@@ -10,6 +10,9 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using AstralOath.Client.CharacterPresentation;
+using Art=global::AstralOath.Editor.TestCharacterArt;
 using AssetDatabase=global::AstralOath.Editor.NameAssetDb;
 
 namespace AstralOath.Client.Tests
@@ -169,6 +172,66 @@ namespace AstralOath.Client.Tests
             f.Click("confirm");await Task.Yield();Assert.That(f.Starts,Is.EqualTo(1));
         });
 
+        [UnityTest,Timeout(60000)]
+        public IEnumerator HeldDragReusesRowsAndShowsOnlyTwoAboveFocus()
+        {
+            foreach(var size in new[]{new Vector2Int(1920,1080),new Vector2Int(1280,960),new Vector2Int(2560,1080)})
+            {
+                using var render=new AnchorRenderScope(size);
+                using var f=new Fixture();
+                var task=f.Open(render);
+                while(!task.IsCompleted)yield return null;
+                task.GetAwaiter().GetResult();
+                yield return null;
+                var list=f.Ui.Require<ScrollRect>("list");var focus=list.GetComponent<FocusedRosterScroll>();
+                var pointer=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left,
+                    position=new Vector2(size.x*.9f,size.y*.5f)};
+                void Move(float pos)
+                {
+                    list.content.anchoredPosition=Vector2.up*(pos*list.scrollSensitivity);
+                    list.onValueChanged.Invoke(list.normalizedPosition);
+                    Canvas.ForceUpdateCanvases();
+                }
+                BindingMap[] Rows()=>list.content.Cast<Transform>().Where(x=>x.gameObject.activeSelf)
+                    .Select(x=>x.GetComponent<BindingMap>()).Where(x=>!x.TryGetComponent<CanvasGroup>(out var cg)||cg.alpha>0f).ToArray();
+                int Index(BindingMap row)=>2000-int.Parse(row.Require<GameText>("power").text);
+                void Capture(string state)
+                {
+                    var dir=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                    if(string.IsNullOrEmpty(dir))return;
+                    render.Layer();
+                    render.Capture(new AnchorRenderScope.Frame{state=state,crop=new Rect(0,0,size.x,size.y)},dir,null);
+                }
+                Move(8f);
+                var pressed=Rows().Single(row=>Index(row)==8).Require<GameButton>("button");
+                pressed.OnPointerDown(pointer);focus.OnBeginDrag(pointer);
+                Capture("Held8");
+                int binds=f.PortraitBinds;
+                f.PausePortraits=true;
+                var held=Rows().Where(row=>Index(row)>=7&&Index(row)<=12).ToDictionary(Index);
+                int above=0,dropped=0,changed=0;
+                foreach(float pos in new[]{8.4999f,8.5001f,9f,8.49f,8f})
+                {
+                    Move(pos);
+                    if(pos==8.4999f||pos==8.5001f||pos==9f)Capture("Held"+Mathf.RoundToInt(pos*10000));
+                    var now=Rows().ToDictionary(Index);
+                    above=Math.Max(above,now.Keys.Count(index=>index<focus.Nearest));
+                    foreach(var pair in held)
+                    {
+                        if(!now.TryGetValue(pair.Key,out var row)||row!=pair.Value)changed++;
+                        if(!row||!row.Require<Image>("portrait").isActiveAndEnabled||!row.Require<Image>("portrait").sprite)dropped++;
+                    }
+                }
+                focus.OnEndDrag(pointer);pressed.OnPointerUp(pointer);
+                TestContext.WriteLine($"{size}: above={above}, changed={changed}, missing={dropped}, loads={f.PortraitBinds-binds}");
+                Assert.That((above,changed,dropped),Is.EqualTo((2,0,0)));
+                Assert.That(f.PortraitBinds-binds,Is.LessThanOrEqualTo(2));
+                f.Focus("hero9");f.Click("rosterAction");
+                yield return null;
+                Assert.That(f.Slots,Does.Contain("id9"));
+            }
+        }
+
         static IEnumerator Run(Func<Fixture,Task> exercise)
         {
             using var fixture=new Fixture();var task=fixture.Open();
@@ -191,17 +254,40 @@ namespace AstralOath.Client.Tests
             public BindingMap Ui;public TeamFormationBinder Binder;public string[] Slots;
             public int Saves,Starts,Shows,Layouts,Selected=1;public bool FailSelection;
             public TaskCompletionSource<bool> PendingSave,PendingSelection;
-            public async Task Open()
+            public int PortraitBinds;
+            public bool PausePortraits;
+            public async Task Open(AnchorRenderScope capture=null)
             {
                 canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
                 var scale=canvas.GetComponent<CanvasScaler>();scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scale.referenceResolution=new Vector2(1920,1080);
+                if(capture!=null)
+                {
+                    canvas.transform.SetParent(capture.Root.transform,false);
+                    var rect=(RectTransform)canvas.transform;
+                    rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+                }
                 var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab");
                 Assert.That(source,Is.Not.Null,"Use the actual common authored formation, not a synthetic interface fixture.");
                 var root=UnityEngine.Object.Instantiate(source,canvas.transform,false);root.SetActive(true);Ui=root.GetComponent<BindingMap>();
                 var heroes=new[]{("ras-a","c1001"),("ras-b","c1001"),("merc","c1005"),("rose","c1003"),("angel","c1062")}
                     .Select((h,i)=>new FormationHero{instanceId=h.Item1,templateId=h.Item2,name=h.Item1,level=1,stars=3,combatPower=2000-i}).ToArray();
+                if(capture!=null)
+                    heroes=heroes.Concat(Enumerable.Range(5,45).Select(i=>new FormationHero{instanceId="id"+i,
+                        templateId=i%2==0?"c1001":"c1005",name="hero"+i,level=1,stars=3,combatPower=2000-i})).ToArray();
                 Binder=new TeamFormationBinder(new TeamFormation(Ui),new TeamFormationOptions
                 {
+                    BindPortrait=(hero,image,owner)=>
+                    {
+                        if(capture==null)return Task.CompletedTask;
+                        PortraitBinds++;
+                        if(!PausePortraits)
+                        {
+                            image.sprite=Art.Sprite(hero.templateId,CharacterSpriteUse.Card);
+                            image.enabled=true;HeroRosterCard.FitPortrait(image);
+                            owner.Add(()=>{if(image){image.sprite=null;image.enabled=false;}});
+                        }
+                        return Task.CompletedTask;
+                    },
                     Copy=new FormationCopy{defaultSquad="team{0}",duplicateHero="duplicate",saveRetry="save-retry",squadFull="full",renameRules="rules",invalidSquadName="invalid",search="search"},
                     Rendering=new FormationRendering{ShowTeam=ids=>{Shows++;Slots=(string[])ids.Clone();}},
                     BindFilter=(map,tools,scope,changed)=>new FormationFilter{Compact=()=>{Layouts++;return false;}},

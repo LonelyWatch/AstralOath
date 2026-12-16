@@ -238,15 +238,15 @@
     },
     {
       "key": "dungeon.lobby",
-      "text": "返回大厅"
+      "text": "大厅"
     },
     {
       "key": "dungeon.repeat",
-      "text": "再次挑战"
+      "text": "重新进行"
     },
     {
       "key": "dungeon.next",
-      "text": "下一难度"
+      "text": "下一个难度"
     },
     {
       "key": "dungeon.energyBonus",

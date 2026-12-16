@@ -1,5 +1,7 @@
 # Common UI
 
+音量通过 `ClientPreferences` 读写。播放时选择 `AudioBus`，基础音量只乘一次总音量和分组增益。滑动调节时更新当前播放，退出设置时保存。普通按钮隐藏即解绑，设置标签内随窗口存活的本地操作使用 `BindForWindow`。
+
 用 `RosterFilterControls.ConfigureSets` 注入可选套装 ID 和角标查询函数。`RosterSetChoices` 复用两列滚动列表，缺少的行按现有行样式补齐，窗口关闭时释放新增行和点击事件。
 
 编队的备战模式由 `FormationLayout.ArrangeReadyTools` 同时设置搜索、排序及内部图标的尺寸和中心线。父按钮缩放后不再由另一套布局重写。竞技场保留独立的紧凑比例。
@@ -56,7 +58,7 @@ Common 散图按按钮、弹板、HUD、物品卡、道具图标、反馈等用�
 
 ## 2026-12-05 共用购买弹层与数量控件
 
-QuantitySelect供钱包、商品购买及强化嵌套，四按钮、整数Slider与计数文本只有一个显示/输入实现。PopupBackdrop/Rule/Title/Exchange组合原边框、分隔和淡变；大板拦截点击而不递归压暗，普通动作按钮保留按压，资源不足使用共用禁用态。现金仅配置同两枚按钮的皮肤，不复制业务弹板。
+QuantitySelect供钱包、商品购买及强化嵌套，四按钮、整数Slider与计数文本只有一个显示/输入实现。PopupBackdrop/Rule/Title/Exchange组合原边框、分隔和淡变；大板拦截点击时保持亮度，操作按钮使用各自的按下样式，资源不足使用共用禁用态。现金仅配置同两枚按钮的皮肤，不复制业务弹板。
 
 EquipmentCardLayout的ItemProfile默认关闭，仅现金两实例改原方图/数量footer；旧默认布局正控保持。11个新稳定资源地址由CommerceCollect逐项追加，旧收集器和B05资源字段保全；Editor生产Yoo服务加载与生命周期已实际验证。Common序列化/API改变需在打包时核对AOT母包，当前未构建或分发新包。[源入口、GUID与实测](../../../Docs/Delivery/CommerceSpectate.md)
 
@@ -183,9 +185,9 @@ Foundation 通过 `ui/audio/<小写文件名，不含扩展名>` 收集这些音
 
 启动 Canvas 保存页面与装备反馈的原音引用，按钮关闭后声音可继续播放，根 Canvas 关闭时才开始淡出。背包和英雄页的返回声与竞技场取消声可分别配置。[原声音轨与验收](../../../Docs/Delivery/InventoryAudio.md)
 
-战斗技能图标可保持按住时的原亮度。共用角色滑条在玩家输入或惯性带动卡片跨过焦点时播放原版短音，初始化、筛选和代码定位保持安静。[原声匹配及回归](../../../Docs/Development/RosterScrollAudio.md)
+战斗技能图标按住时保持原亮度。共用角色滑条在玩家输入或惯性带动卡片跨过焦点时播放原版短音，初始化、筛选和代码定位保持安静。[原声匹配及回归](../../../Docs/Development/RosterScrollAudio.md)
 
-GameButton 的按压覆盖整颗按钮的子图和 TMP 文本。控件已有按下态贴图时，底图使用原图自身的明暗；没有该贴图时，底图随文字、价格和图标同时变暗。这个通用控件位于 AOT 程序集，Windows 旧母包无法通过业务热更替换其实现。
+`GameButton` 默认按下不变暗。通用确认和取消按钮启用 `DimOnPress`，文字、价格和图标随按压变暗，专用按下贴图保持自身明暗。复用这两种预制体制作勾选框或回放工具图标时，在实例上关闭 `dimOnPress`。独立的按下贴图、内容位移和禁用态仍可使用。这个通用控件位于 AOT 程序集，Windows 旧母包无法通过业务热更替换其实现。
 
 Common 提供通用组件和资源，业务文案、图标数据、事件和生命周期由调用方持有。
 
@@ -242,7 +244,7 @@ HeaderBackButton 与 TopBarToken 供顶部导航复用。全屏子页由 UIPageL
 
 ### R47热更接入说明
 
-FeatureNotice预制新增既有CanvasGroup，普通FoundationDemo Binder负责0.18/0.16秒淡入淡出和取消释放。大面板的背景/空白阻挡控件按语义在各热更View/Binder运行时设GameButton.KeepBrightnessOnPress=true；不能只关Selectable.transition，因为GameButton仍递归压暗子图形。真实小按钮维持原反馈，Common控件源码和AOT边界不变。本轮用户免回归，无新连续视听验收。
+`FeatureNotice` 通过 `CanvasGroup` 淡入和淡出，时长分别为 0.18 和 0.16 秒，由 Binder 负责取消和释放。整板背景及空白区按下时保持亮度。运行时可设 `GameButton.KeepBrightnessOnPress = true` 暂时抑制按压暗化，设回 `false` 后恢复控件配置。
 技能详情共用 InfoPanel.prefab，右侧每个状态或机制各实例化 SkillEffectPanel.prefab。战斗、英雄与资料页通过长按共享该布局、图标和状态色。强化等级与每档效果独立排版，长说明可换行；当前项目所有强化档均点亮。CommonUiPrefabs.GenerateSkillPanels 生成两个预制；当前生命周期与竖向跟随由热更 `InspectionPanel` 适配，Common AOT 的数字合同变化另须随新母包分发。
 ### 三处英雄目录的公共卡条
 

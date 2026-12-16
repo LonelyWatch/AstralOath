@@ -124,6 +124,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   clickAudio: {fileID: 5346703317291714446}
+  dimOnPress: 1
 --- !u!82 &5346703317291714446
 AudioSource:
   m_ObjectHideFlags: 0

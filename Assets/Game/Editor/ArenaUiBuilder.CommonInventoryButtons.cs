@@ -47,7 +47,7 @@ namespace AstralOath.Editor
                 image.type = check ? Image.Type.Simple : Image.Type.Sliced;
                 image.preserveAspect = false;
                 image.pixelsPerUnitMultiplier = 1f / BagDesignScale;
-                if (check) { button.transition = Selectable.Transition.None; button.spriteState = default; }
+                if (check) { button.DimOnPress = false; button.transition = Selectable.Transition.None; button.spriteState = default; }
                 else PressSprites(button, image.sprite, InventoryButtonArt(sprite + "_p"));
                 var settings = new SerializedObject(button);
                 settings.FindProperty("clickAudio").objectReferenceValue = null;

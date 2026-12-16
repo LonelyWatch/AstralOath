@@ -109,7 +109,7 @@ namespace AstralOath.Client.BattleScene
                 renderer.sortingLayerID=owner.sortingLayerID;
             var soundRoot=new GameObject("DungeonWaveAudio");soundRoot.transform.SetParent(canvas,false);
             audio=soundRoot.AddComponent<AudioSource>();audio.playOnAwake=false;audio.spatialBlend=0;
-            sounds=ScopedUiAudio.For(audioOwner);
+            sounds=ScopedUiAudio.For(audioOwner, AudioBus.Battle);
         }
 
         internal void Begin(IEnumerable<BattlePreviewActor> allies,bool bossWave,Action onCompleted)

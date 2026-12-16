@@ -19,7 +19,7 @@ namespace AstralOath.Client.BattleScene
         private const float SoulBurnLoopPixelScale = .50f;
         private readonly BattleNativeFeedbackEffect[] soulBurnEffects = new BattleNativeFeedbackEffect[2];
         private readonly AudioSource soulBurnAudio;
-        private readonly UiAudioPlayback.OneShots soulBurnCues = new UiAudioPlayback.OneShots();
+        private readonly UiAudioPlayback.OneShots soulBurnCues = new UiAudioPlayback.OneShots(AudioBus.Battle);
         private readonly RectTransform[] soulBurnAnchors = new RectTransform[2];
         private readonly List<Action<Rect>> teamLayouts = new List<Action<Rect>>();
         private Vector2 layoutSize;

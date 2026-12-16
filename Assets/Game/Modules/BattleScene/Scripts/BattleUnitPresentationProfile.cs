@@ -28,6 +28,8 @@ namespace AstralOath.Client.BattleScene
         public TextAsset StunStarsEffect;
         public BattleSkillPresentationAsset SleepSymbols;
         public TextAsset SleepSymbolsEffect;
+        public TextAsset StealthParticles;
+        public Texture2D[] StealthTextures;
         public BattleSkillPresentationAsset FrostbiteApplication;
         public TextAsset FrostbiteApplicationEffect;
         [Min(.001f)] public float DamageSeconds = .16f, HealSeconds = .18f, TrailSeconds = 1.05f;

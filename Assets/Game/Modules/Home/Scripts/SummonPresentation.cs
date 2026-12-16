@@ -206,7 +206,7 @@ namespace AstralOath.Client.Summon
                 UiAudioPlayback.End(ref soundtrack);
                 musicSettings = music;
                 themeClip = requested;
-                soundtrack = UiAudioPlayback.Play(musicSettings, themeClip, loop: true);
+                soundtrack = UiAudioPlayback.Play(musicSettings, themeClip, AudioBus.Music, loop: true);
             }
 
             // Use while presenting the card overview. Reveal and NEW are separate original bank events.
@@ -223,7 +223,7 @@ namespace AstralOath.Client.Summon
                 StopEffects();
                 StopHeroVoice();
                 if (!soundtrack || !soundtrack.IsPlaying)
-                    soundtrack = UiAudioPlayback.Play(musicSettings, themeClip, loop: true);
+                    soundtrack = UiAudioPlayback.Play(musicSettings, themeClip, AudioBus.Music, loop: true);
                 SetScenes("3_b");
                 Advance(2.4f);
                 camera.Render();
@@ -246,7 +246,7 @@ namespace AstralOath.Client.Summon
                 ThrowIfDisposed();
                 StopHeroVoice();
                 if (cues.TryGetValue("Voice_" + heroId, out var clip) && clip)
-                    voice = UiAudioPlayback.Play(audio, clip);
+                    voice = UiAudioPlayback.Play(audio, clip, AudioBus.Voice);
             }
 
             public void StopHeroVoice()

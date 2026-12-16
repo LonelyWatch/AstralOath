@@ -1589,6 +1589,10 @@ PrefabInstance:
       value: -7.83
       objectReference: {fileID: 0}
     - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: dimOnPress
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Transition
       value: 0
       objectReference: {fileID: 0}
@@ -1727,6 +1731,10 @@ PrefabInstance:
     - target: {fileID: 8025349575253680655, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_SizeDelta.x
       value: -7.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: dimOnPress
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Transition
@@ -1876,6 +1884,10 @@ PrefabInstance:
       value: -7.83
       objectReference: {fileID: 0}
     - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: dimOnPress
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Transition
       value: 0
       objectReference: {fileID: 0}
@@ -2021,6 +2033,10 @@ PrefabInstance:
     - target: {fileID: 8025349575253680655, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_SizeDelta.x
       value: -7.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: dimOnPress
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Transition
@@ -2173,6 +2189,10 @@ PrefabInstance:
     - target: {fileID: 8025349575253680655, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_SizeDelta.x
       value: -8.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: dimOnPress
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8187253623397244724, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_Transition

@@ -32,7 +32,7 @@ namespace AstralOath.Client.FoundationDemo
             view.OpenScoped(new UIPanelBase.Panels(scope.Token), scope);
             var audio = view.Audio;
             scope.Add(() => { if (audio) audio.Stop(); });
-            audio.PlayOneShot(art.cue);
+            audio.PlayOneShot(art.cue, ClientPreferences.Gain(AudioBus.UI));
         }
     }
 }

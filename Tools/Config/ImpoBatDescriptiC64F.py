@@ -122,6 +122,19 @@ def description_source(selected, skills, text):
     return skills[alias_id]
 
 
+MECHANIC_SOURCES = {
+    "dual_attack": "stic_coop",
+    "extra_turn": "stic_addturn",
+    "piercing": "stic_piercing",
+}
+
+
+def mechanic_text_ids():
+    for mechanic, source_id in MECHANIC_SOURCES.items():
+        yield f"battle.inspect.{mechanic}.name", source_id + "_skeffnm", source_id
+        yield f"battle.inspect.{mechanic}.description", source_id + "_de", source_id
+
+
 def build_source(export, release, manifest_sha256):
     text = read_json(export / "text.zhs.json")
     skills = records(export, "skill_player")
@@ -239,10 +252,8 @@ def build_source(export, release, manifest_sha256):
         status = statuses["pa_c2019_8_1"]
         add("battle.status.wargod.name", "stic_wargod_skeffnm", status["id"])
         add("battle.status.wargod.description", "stic_wargod_de", status["id"])
-    add("battle.inspect.dual_attack.name", "stic_coop_skeffnm", "stic_coop")
-    add("battle.inspect.dual_attack.description", "stic_coop_de", "stic_coop")
-    add("battle.inspect.extra_turn.name", "stic_addturn_skeffnm", "stic_addturn")
-    add("battle.inspect.extra_turn.description", "stic_addturn_de", "stic_addturn")
+    for key, text_id, source_id in mechanic_text_ids():
+        add(key, text_id, source_id)
     return {
         "schemaVersion": 1,
         "locale": "zh-CN",
@@ -274,10 +285,7 @@ def render(entry):
 
 
 def validate_coverage(entries):
-    expected = {
-        "battle.inspect.dual_attack.name", "battle.inspect.dual_attack.description",
-        "battle.inspect.extra_turn.name", "battle.inspect.extra_turn.description",
-    }
+    expected = {key for key, *_ in mechanic_text_ids()}
     expected.update(key for key, *_ in followup_graphs())
     for skill in read_csv(TABLES / "battle_skills.csv"):
         expected.update((skill["nameKey"], skill["descriptionKey"]))

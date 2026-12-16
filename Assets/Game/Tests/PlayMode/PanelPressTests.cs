@@ -20,6 +20,7 @@ namespace AstralOath.Client.Tests
             fixture.Size(plate, new Vector2(1440, 864), fixedAnchors);
             var content = fixture.Content(plate.transform);
             var action = fixture.Button(plate.transform, "ConfirmButton");
+            action.DimOnPress = true;
             fixture.Size(action, new Vector2(220, 90), true);
             var actionContent = fixture.Content(action.transform);
             fixture.Protect();
@@ -63,6 +64,7 @@ namespace AstralOath.Client.Tests
         {
             using var fixture = new Fixture();
             var action = fixture.Button(fixture.Root.transform, "ActionButton");
+            action.DimOnPress = true;
             fixture.Size(action, new Vector2(220, 90), fixedAnchors);
             var content = fixture.Content(action.transform);
             fixture.Protect();

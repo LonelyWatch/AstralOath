@@ -76,6 +76,13 @@ namespace AstralOath.Client.BattleScene
             ShowNumber(total.Label, targetId, total.Amount, total.Kind, false, anchor, targetWorld, worldCamera);
         }
 
+        internal void HoldDamageFeedback(string targetId, float seconds)
+        {
+            if (damageTotals.TryGetValue(targetId, out var total) && total.Label != null)
+                total.Label.FadeStart = Mathf.Max(total.Label.FadeStart, seconds);
+            if (hitCombo != null) hitCombo.Hold = Mathf.Max(hitCombo.Hold, seconds);
+        }
+
         private Feedback AcquireFeedback()
         {
             var popup = impactLabels.Find(candidate => !candidate.Root.gameObject.activeSelf);
@@ -193,9 +200,9 @@ namespace AstralOath.Client.BattleScene
             if (hitCombo != null && hitCombo.Root.gameObject.activeSelf)
             {
                 hitCombo.Elapsed += delta;
-                hitCombo.Alpha.alpha = 1f - Mathf.InverseLerp(ComboHold, ComboHold + ComboFade, hitCombo.Elapsed);
+                hitCombo.Alpha.alpha = 1f - Mathf.InverseLerp(hitCombo.Hold, hitCombo.Hold + ComboFade, hitCombo.Elapsed);
                 hitCombo.Root.localScale = Vector3.one * Mathf.Lerp(1.13f, 1f, hitCombo.Elapsed / 0.10f);
-                if (hitCombo.Elapsed >= ComboHold + ComboFade)
+                if (hitCombo.Elapsed >= hitCombo.Hold + ComboFade)
                     hitCombo.Root.gameObject.SetActive(false);
             }
         }
@@ -285,6 +292,7 @@ namespace AstralOath.Client.BattleScene
             }
             else hitCombo.ShowArchivedDigits(number);
             hitCombo.Elapsed = 0f;
+            hitCombo.Hold = ComboHold;
             hitCombo.Alpha.alpha = 1f;
             hitCombo.Root.localScale = Vector3.one * 1.13f;
             hitCombo.Root.SetAsLastSibling();
@@ -366,6 +374,7 @@ namespace AstralOath.Client.BattleScene
             internal GameText Digits { get; }
             internal Rect[] Positions { get; } = new Rect[10];
             internal float Elapsed;
+            internal float Hold;
 
             internal void ShowArchivedDigits(string number)
             {

@@ -1,5 +1,9 @@
 # BattleScene
 
+长按技能时，穿透说明由 `battle.inspect.piercing.*` 提供，关联卡与主卡共用透明度修正。回合姓名淡入覆盖 TMP 各图集页，退场图层按战斗会话复用。残影的菲奥雷托五段伤害显示与收尾镜头的参照见[验收说明](../../../../Docs/Delivery/BattleUiDec17.md)。
+
+隐身沿用 `stse_hide` 的两层雾粒子，跟随角色的 `shadow` 骨骼，保留角色本身的不透明度。技能隐藏角色时雾也隐藏，解除隐身或死亡会清空粒子。调整素材后用 `BattleUnitPresentationAssets.RefreshStealthArt` 单独更新 `UnitPresentation` 上的引用。
+
 定位技能后半段时，在技能演出窗口逐帧检查主体、影子、背景和回场。拉斯切敌方镜头后隐藏施法者，戴丝蒂娜的花海按舞台比例铺满，罪戾的安洁莉卡回队时释放节点缩放，残影菲奥雷托的斩击和步行跟随受击点。回归入口为 `BattleLateStageTests` 与 `BattleVioletStageTests`。怪物的头顶等级及首领栏支持三位数。
 
 模拟战观战沿用参战者的战斗 HUD。按房主和客席显示行动者昵称，提示格式使用 `BattleOnlineZhHans.json` 的 `observerTurn`。从公开快照恢复双方生命、灵魂、速攻、战斗狂热和倒计时，关闭技能和烧魂操作。

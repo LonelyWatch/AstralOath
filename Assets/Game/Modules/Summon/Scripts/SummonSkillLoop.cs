@@ -108,7 +108,7 @@ namespace AstralOath.Client.Summon
                     }
                     else if (resumeSample >= 0)
                     {
-                        sound = UiAudioPlayback.Play(audio, clip.originalAudio, startSample: resumeSample);
+                        sound = UiAudioPlayback.Play(audio, clip.originalAudio, AudioBus.Battle, startSample: resumeSample);
                         resumeSample = -1;
                     }
                 }
@@ -163,7 +163,7 @@ namespace AstralOath.Client.Summon
                 {
                     casting = true;
                     output.enabled = true;
-                    sound = UiAudioPlayback.Play(audio, clip.originalAudio);
+                    sound = UiAudioPlayback.Play(audio, clip.originalAudio, AudioBus.Battle);
                     // Only the part of this frame after the cut belongs to the action.
                     frameSeconds = skillTime;
                 }

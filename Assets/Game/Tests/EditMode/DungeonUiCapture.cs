@@ -42,6 +42,7 @@ namespace AstralOath.Client.Tests
                 bool rewardOnly = args.Contains("-dungeon-reward-only");
                 bool originalOnly = args.Contains("-dungeon-original-only");
                 bool sweepOnly = args.Contains("-dungeon-sweep-only");
+                bool headsOnly = args.Contains("-dungeon-heads-only");
                 string destination = sweepOnly ? Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR") :
                     index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
                 if (string.IsNullOrWhiteSpace(destination)) throw new ArgumentException("An explicit capture root is required.");
@@ -64,11 +65,28 @@ namespace AstralOath.Client.Tests
                         energyCost = n + 3, accountExperience = 40, fixedRewards = new[] { new DungeonItemDto { id = "gold", quantity = 1500 }, new DungeonItemDto { id = "ma_est2e", quantity = 1 } } })).ToArray() };
                 squads = new DungeonSquadsDto { selectedSquad = 1, squads = Enumerable.Range(1, 5).Select(n => new DungeonSquadDto
                     { number = n, name = "副本队伍 " + n, heroInstanceIds = n == 1 ? heroes.Select(h => h.instanceId).ToArray() : new string[4] }).ToArray() };
-                var sizes = originalOnly ? new[] { new Vector2Int(2348, 1320) } : new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960), new Vector2Int(2348, 1320) };
+                if (headsOnly)
+                {
+                    int[] levels = {27, 18, 7, 7};
+                    for (int i = 0; i < heroes.Length; i++) heroes[i].level = levels[i];
+                }
+                var sizes = headsOnly ? new[] { new Vector2Int(1803, 1011), new Vector2Int(2348, 1320), new Vector2Int(1280, 960), new Vector2Int(2560, 1080) } :
+                    originalOnly ? new[] { new Vector2Int(2348, 1320) } : new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960), new Vector2Int(2348, 1320) };
                 foreach (var size in sizes)
                 {
                     squads.selectedSquad = 1; squads.squads[0].heroInstanceIds=heroes.Select(h=>h.instanceId).ToArray();
                     SetTarget(size.x, size.y);
+                    if (headsOnly)
+                    {
+                        Task<bool> firstFrame = null;
+                        var ready = Page("DungeonReady");
+                        var readyServices = Services(task => firstFrame = task);
+                        await new DungeonReadyBinder(new DungeonReady(ready), new Locale(), readyServices, () => Task.CompletedTask).OpenAsync(scope, catalog.stages[0]);
+                        if (firstFrame == null || !await firstFrame)
+                            throw new InvalidOperationException("No formation to verify the prepared health bars.");
+                        await Save("Heads" + size.x);
+                        continue;
+                    }
                     if (sweepOnly) { await CaptureSweep(size.x); continue; }
                     var services = Services();
                     if (!readyOnly && !rewardOnly)
@@ -127,7 +145,7 @@ namespace AstralOath.Client.Tests
                     }
                     }
                 }
-                File.WriteAllText(Path.Combine(output, sweepOnly ? "SweepFixture.json" : originalOnly ? "OriginalFixture.json" : readyOnly ? "ReadyFixture.json" : menuOnly ? "MenuFixture.json" : rewardOnly ? "RewardFixture.json" : "Fixture.json"), "{\"fixture\":\"synthetic server values; actual TeamFormation prefab, binder and Arena native renderer\",\"sharedFormation\":\"Assets/Game/Common/Res/Prefab/TeamFormation.prefab\",\"liveSpine\":true,\"httpServer\":false,\"audio\":\"not tested\"}\n");
+                File.WriteAllText(Path.Combine(output, headsOnly ? "HeadsFixture.json" : sweepOnly ? "SweepFixture.json" : originalOnly ? "OriginalFixture.json" : readyOnly ? "ReadyFixture.json" : menuOnly ? "MenuFixture.json" : rewardOnly ? "RewardFixture.json" : "Fixture.json"), "{\"fixture\":\"synthetic server values; actual TeamFormation prefab, binder and Arena native renderer\",\"sharedFormation\":\"Assets/Game/Common/Res/Prefab/TeamFormation.prefab\",\"liveSpine\":true,\"httpServer\":false,\"audio\":\"not tested\"}\n");
                 Cleanup(); EditorApplication.Exit(0);
             }
             catch (Exception error) { Debug.LogException(error); Cleanup(); EditorApplication.Exit(1); }

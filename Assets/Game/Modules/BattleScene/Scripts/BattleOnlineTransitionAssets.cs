@@ -21,7 +21,7 @@ namespace AstralOath.Client.BattleScene
             var source=root.GetComponent<AudioSource>();
             if(!source)source=root.AddComponent<AudioSource>();
             source.playOnAwake=false;source.spatialBlend=0;
-            ScopedUiAudio.For(owner).Play(source,clip);
+            ScopedUiAudio.For(owner, AudioBus.Battle).Play(source,clip);
         }
         [SerializeField] internal BattleHudPreview.SpineEffect[] skeletons;
         [SerializeField] internal AudioClip doorClose, doorOpen, soulBurnRelease;

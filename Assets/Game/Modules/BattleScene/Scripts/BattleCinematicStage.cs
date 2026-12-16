@@ -73,6 +73,23 @@ namespace AstralOath.Client.BattleScene
         public void SetParticipants(Transform[] actors) => participants = actors;
         internal Func<Vector3?> SharedFormationOrigin { get; set; }
 
+        internal Renderer ActiveWhiteFlash(int guid)
+        {
+            if (!running) return null;
+            Renderer flash = null;
+            foreach (var layer in layers)
+            {
+                if ((string)layer.Node?["etty"] != "DARK" || Number(layer.Node, "globalZ") <= 0f ||
+                    !layer.Root || !layer.Root.activeInHierarchy) continue;
+                if (flash || (int?)layer.Node["guid"] != guid || (string)layer.Node["color"] != "255,255,255,255")
+                    return null;
+                flash = layer.Root.GetComponent<MeshRenderer>();
+                if (!flash || !flash.enabled || !ReferenceEquals(flash.sharedMaterial, layer.Material) ||
+                    !VerifiedPlaneShader(layer.Material, true)) return null;
+            }
+            return flash;
+        }
+
         // Only an explicit primitive global above every live owned DARK is proven here.
         // No inherited/global aliases, actor mutation or general engine-Z reconstruction.
         internal SourceLayerAnchor? ResolveSourceGlobalPlane(float global,Renderer effect,Func<Material,bool> owns)

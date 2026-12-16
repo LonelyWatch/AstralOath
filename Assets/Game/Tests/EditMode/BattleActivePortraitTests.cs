@@ -83,6 +83,54 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TurnFadesEveryFontPageOfTheActiveHeroName(bool outgoing)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleHud.prefab");
+            var root = new GameObject("PortraitCanvas", typeof(Canvas));
+            try
+            {
+                var active = prefab.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Unit"));
+                var group = Object.Instantiate(active.gameObject, root.transform, false).transform;
+                var portrait = group.Find(global::AstralOath.Client.Core.NodeLabel.Path("Ras Portrait")).GetComponent<Image>();
+                var name = group.Find(global::AstralOath.Client.Core.NodeLabel.Path("Active Name")).GetComponent<TMPro.TextMeshProUGUI>();
+                var type = Type.GetType("AstralOath.Client.BattleScene.BattleActivePortrait, AstralOath.Client.BattleScene", true);
+                var presenter = Activator.CreateInstance(type, new object[] { portrait });
+                void Turn(string id, string text) => type.GetMethod("ShowTurn").Invoke(presenter,
+                    new object[] { portrait.sprite, id, (Action)(() => name.text = text) });
+                void Tick(float time) => type.GetMethod("Tick").Invoke(presenter, new object[] { time });
+
+                const string violet = "残影的菲奥雷托";
+                Turn("first", outgoing ? violet : "拉斯");
+                name.ForceMeshUpdate();
+                Turn("second", outgoing ? "拉斯" : violet);
+                var label = outgoing ? group.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
+                    .Single(text => text != name && text.text == violet) : name;
+                // Build while the incoming name is still transparent. No subsequent mesh
+                // rebuild should be necessary for a page to follow the portrait's fade.
+                label.ForceMeshUpdate();
+                Assert.That(label.textInfo.characterCount, Is.EqualTo(violet.Length));
+                var pages = label.GetComponentsInChildren<TMPro.TMP_SubMeshUI>();
+                Assert.That(pages, Is.Not.Empty, "Use a real name which spans multiple TMP atlas pages.");
+                Tick(.05f);
+                Assert.That(label.canvasRenderer.GetAlpha(), Is.GreaterThan(0f).And.LessThan(1f));
+                AssertPages();
+                if (outgoing) return;
+                Tick(.20f);
+                Assert.That(label.canvasRenderer.GetAlpha(), Is.EqualTo(1f).Within(.01f));
+                AssertPages();
+
+                void AssertPages()
+                {
+                    foreach (var page in pages)
+                        Assert.That(page.canvasRenderer.GetAlpha(), Is.EqualTo(label.canvasRenderer.GetAlpha()).Within(.005f),
+                            "Every glyph page must fade with the primary label: " + page.name);
+                }
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void ActivePortraitHandoffDefersDetailsAndRepeatedRefreshDoesNotRestart()
         {
@@ -126,14 +174,19 @@ namespace AstralOath.Client.Tests
                 Assert.That(name, Is.EqualTo("Updated Silk"));
                 Assert.That(root.GetComponentsInChildren<Image>().Single(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("Outgoing Portrait")), Is.SameAs(outgoing));
                 Advance(.05f);
-                Assert.That(outgoing == null, Is.True, "Dispose the outgoing portrait as its fade finishes.");
+                Assert.That(outgoing && !outgoing.gameObject.activeSelf, Is.True, "Retire the outgoing layer once its fade finishes.");
 
                 Show(vildred, "vildred", "Vildred");
+                Assert.That(outgoing.gameObject.activeSelf, Is.True);
+                Assert.That(outgoing.sprite, Is.SameAs(silk), "The retained layer should now show the previous actor.");
+                Assert.That(outgoing.raycastTarget, Is.False);
                 Advance(.30f);
                 Assert.That(image.sprite, Is.SameAs(vildred));
                 Assert.That(name, Is.EqualTo("Vildred"));
                 Assert.That(details.rectTransform.anchoredPosition, Is.EqualTo(Vector2.zero));
                 Assert.That(details.canvasRenderer.GetAlpha(), Is.EqualTo(1f).Within(.01f));
+                type.GetMethod("Restore").Invoke(presenter, null);
+                Assert.That(outgoing == null && outgoingDetails == null, Is.True, "Release retained visual copies with the HUD.");
             }
             finally { Object.DestroyImmediate(root); }
         }

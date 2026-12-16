@@ -28,7 +28,9 @@ namespace AstralOath.Client.BattleScene
         // A dual-attack successor can start while the previous action still owns its recovery.
         private readonly Dictionary<Renderer, TargetBody> targetBodyHolds;
 
-        private static bool IsTargetHide(JObject node) =>
+        private bool IsTargetHide(JObject node) =>
+            (IsVioletSlash && (int?)node["blend_target"] == 6 && (string)node["id"] == "target3-3" &&
+                Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f) ||
             (int?)node["blend_target"] is 55 or 66 && Number(node, "alpha_channel", 1f) == 0f &&
             Number(node, "fadeIn") >= 0f && Number(node, "fadeOut") >= 0f &&
             ((Number(node, "duration") == -1f && ((int?)node["blend_target"] == 55 || Number(node, "fadeOut") == 0f) &&
@@ -76,6 +78,10 @@ namespace AstralOath.Client.BattleScene
             };
             var renderers = affected.Where(actor => actor && actor.PresentationRenderer)
                 .Select(actor => actor.PresentationRenderer);
+            // Violet's target3-3 covers the enemy and its ground shadow until STOP 30.
+            if (IsVioletSlash && id == "target3-3")
+                renderers = renderers.Concat(recipients.Where(actor => actor && actor.PresentationShadow)
+                    .Select(actor => actor.PresentationShadow.GetComponent<Renderer>()).Where(renderer => renderer));
             if ((int?)node["blend_target"] == 65 && casterShadow && casterShadow.TryGetComponent<Renderer>(out var shadow))
                 renderers = renderers.Append(shadow);
             var layer = new TargetLayer

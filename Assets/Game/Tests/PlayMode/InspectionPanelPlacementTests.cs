@@ -75,6 +75,24 @@ namespace AstralOath.Client.Tests
                 return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
             }
 
+            public void Capture(string state)
+            {
+                var path = Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                if (string.IsNullOrEmpty(path)) return;
+                System.IO.Directory.CreateDirectory(path);
+                var saved = RenderTexture.active;
+                var image = new Texture2D(texture.width, texture.height, TextureFormat.RGB24, false);
+                try
+                {
+                    Camera.Render();
+                    RenderTexture.active = texture;
+                    image.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0);
+                    image.Apply();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(path, state + ".png"), image.EncodeToPNG());
+                }
+                finally { RenderTexture.active = saved; Object.DestroyImmediate(image); }
+            }
+
             public void Dispose()
             {
                 Panel.Dispose();
@@ -130,6 +148,39 @@ namespace AstralOath.Client.Tests
                 Assert.That(card.yMax, Is.LessThanOrEqualTo(588.05f));
                 Assert.That(y > 0 ? card.yMax : card.yMin, Is.EqualTo(y > 0 ? 588f : -588f).Within(.05f));
                 Assert.That(surface.Anchor.anchoredPosition.y, Is.EqualTo(y));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EffectCardsUseTheSkillSurfaceOpacityCorrectionAndKeepTheSlicedSkin()
+        {
+            using var surface = new Surface();
+            var related = new[]
+            {
+                InfoPanelBinder.Card.Related(null, "命中降低", "命中降低50%。", true, true),
+                InfoPanelBinder.Card.Related(null, "额外回合", "令目标可以再行动一次。", false),
+                InfoPanelBinder.Card.Related(null, "攻击力提升", "攻击力提升50%。", true)
+            };
+            surface.Panel.ShowSkill(surface.Anchor, Skill, related, true);
+            yield return null;
+            surface.Panel.Tick();
+            var main = surface.Main.GetComponent<BindingMap>().Require<Image>("background");
+            Assert.That(main.material.name, Is.EqualTo("InfoPanelSkill"));
+            var images = surface.Effects.Select(effect => effect.GetComponent<BindingMap>()
+                .Require<Image>("background")).ToArray();
+            Assert.That(images.Length, Is.EqualTo(3));
+            yield return new WaitForSecondsRealtime(.45f);
+            surface.Panel.Tick();
+            Canvas.ForceUpdateCanvases();
+            surface.Capture("SkillEffects");
+            for (int i = 0; i < images.Length; i++)
+            {
+                Assert.That(images[i].type, Is.EqualTo(Image.Type.Sliced));
+                Assert.That(images[i].sprite, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>(
+                    "Assets/Game/Common/Res/Textures/Buttons/BtnSmallWhite.png")));
+                Assert.That(images[i].material, Is.SameAs(main.material),
+                    "The original white sprite has a translucent body. Correct its opacity before tinting.");
+                Assert.That(images[i].color, Is.EqualTo(related[i].EffectTint.Value));
             }
         }
 

@@ -12,7 +12,7 @@ namespace AstralOath.Client.Common
     {
         [SerializeField] BindingMap bindings;
         [SerializeField] bool pve;
-        bool applying,bound;
+        bool applying,bound,headsPlaced;
         public void ConfigurePve(){pve=true;Arrange();}
         public void Configure(BindingMap map){bindings=map;Arrange();}
         public void BeginFormation(){bound=true;}
@@ -39,6 +39,47 @@ namespace AstralOath.Client.Common
             Place(search, Vector2.one, -108, -36, 184, 60);
             Place(DirectoryLayout.Role(search, "Magnifier"), left, 30, 0, 36, 36);
             Place(bindings.Require<GameText>("searchCaption").rectTransform, left, 108, 0, 116, 54);
+        }
+
+        // formation.csb has four independent n_hp_info origins. Offsets are local to
+        // the moving seat, in the same server order as the pads (right, bottom, top, left).
+        // Calibrated against the 2348 x 1320 ready page, not the arena's nameplates.
+        static readonly Vector2[] ReadyTags =
+        {
+            new Vector2(-53.16f,365), new Vector2(-33.9f,345.75f),
+            new Vector2(-47.5f,321.7f), new Vector2(-53.35f,335.5f)
+        };
+
+        void ArrangeReadyHead(int slot)
+        {
+            var tag=(RectTransform)bindings.Require<GameObject>("allyTag"+slot).transform;
+            tag.anchoredPosition=ReadyTags[slot];
+            var role=bindings.Require<Image>("allyClass"+slot).rectTransform;
+            var level=(RectTransform)bindings.Require<BindingMap>("allyLevel"+slot).transform;
+            var bar=(RectTransform)bindings.Require<GameObject>("health"+slot).transform;
+            // hp_bar.csb uses the 62x16 single rim with a 56x6 fill inset three
+            // pixels on both axes. The reusable 30x27 badge covers its left seam.
+            const float unit=1.5f;
+            level.sizeDelta=new Vector2(30,27)*1.44f;
+            level.anchoredPosition=role.anchoredPosition+new Vector2(39.1f,-1)*unit;
+            bar.sizeDelta=new Vector2(62,16)*unit;
+            bar.anchoredPosition=new Vector2(tag.rect.width*.5f+level.anchoredPosition.x+13.65f,
+                level.anchoredPosition.y-tag.rect.height*.5f+4.5f*unit);
+            var fill=DirectoryLayout.Role(bar,"FullHealth");
+            fill.sizeDelta=new Vector2(56,6)*unit;
+            fill.anchoredPosition=new Vector2(3,2)*unit;
+            for(int n=1;n<10;n++)
+            {
+                var split=DirectoryLayout.Role(bar,"HealthSplit"+n);
+                float height=n==5?6:4;
+                split.sizeDelta=new Vector2(2,height)*unit;
+                split.anchoredPosition=new Vector2(3+56*n*.1f,height*.5f-1)*unit;
+            }
+#if UNITY_EDITOR
+            // A nested asset instance cannot be reordered while authoring the page.
+            if (!Application.isPlaying && UnityEditor.PrefabUtility.IsPartOfPrefabInstance(bar)) return;
+#endif
+            if (bar.GetSiblingIndex()>level.GetSiblingIndex()) bar.SetSiblingIndex(level.GetSiblingIndex());
         }
 
         public void Arrange()
@@ -80,10 +121,11 @@ namespace AstralOath.Client.Common
                 {
                     Point((RectTransform)Button("position"+i).parent,x[i],foot[i],pve?341.334f:268,pve?161.406f:110);
                     Point((RectTransform)bindings.Require<GameObject>("commands"+i).transform,x[i],foot[i],268,110);
-                    if(pve){var tag=(RectTransform)bindings.Require<GameObject>("allyTag"+i).transform;tag.anchoredPosition=new Vector2(-53.66f,336.156f);}
+                    if(pve&&!headsPlaced)ArrangeReadyHead(i);
                 }
                 if(pve)
                 {
+                    headsPlaced=true;
                     Box(footer,.128f,.848f,.55f,.145f,false,false,.5f,0);
                     Box(symbol,0,.14f,.105f,.73f);Box(Find(footer,"Combat power"),.13f,.08f,.43f,.25f);Box(Find(footer,"Team symbol"),.105f,.10f,.035f,.19f);Box(power,.13f,.32f,.55f,.55f);Box(bindings.Require<GameText>("feedback").rectTransform,.69f,.1f,.28f,.8f);
                     for(int i=0;i<4;i++)bindings.Require<RawImage>("allyModel"+i).rectTransform.localScale=Vector3.one*1.20f;
