@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+工具菜单「游戏主页 → 刷新装备背包工具栏与信息板」只更新装备背包和单件弹窗的工具绑定，沿用原预制和图标。整理图标随装备图册的来源清单校验。见[装备背包](../../../Docs/Delivery/EquipmentBag.md)。
+
 `FoundationBuilder` 为入口生成黑色相机清屏和全屏底图，`ArenaUiBuilder` 生成主页时沿用它们。`CharacterLabSceneBuilder` 只将独立输出相机清为黑色，预览相机保留原色。
 
 副本作者保存后调用`DungeonCollect.Synchronize()`，在`HomeArena`唯一登记原怪物索引的`monster/art`地址；按路径/GUID检查已有归属并拒绝重复。索引使用既有非PNG显式UserData地址规则，独立打包且保留原资产GUID。`ArenaUiBuilder`必需地址表与正式构建验证同时覆盖该入口；真实YooAsset BuildMap测试检查索引及其依赖，不能以AssetDatabase加载成功代替发行地址检查。

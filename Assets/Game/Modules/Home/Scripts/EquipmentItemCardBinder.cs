@@ -17,6 +17,36 @@ namespace AstralOath.Client.Home
             badge = new NotificationBadgeBinder(view.Badge);
         }
 
+        internal void StyleBag(GameText caption)
+        {
+            // inventory_card uses a 112 x 142 outline at 90% around the 86 x 111 cell.
+            // EquipmentCardLayout owns the responsive rect. Scale its existing inset once per axis.
+            const float cardScale = .9f;
+            const float sourcePixels = 1.5f * cardScale;
+            const float outlineScale = 112f * cardScale / (86f * 1.066f);
+            var outline = view.Highlight;
+            outline.rectTransform.localScale = new Vector3(outlineScale, outlineScale, 1f);
+            outline.pixelsPerUnitMultiplier = outlineScale / sourcePixels;
+            outline.rectTransform.SetAsFirstSibling();
+
+            // Keep the translucent center behind the slot, clear of the artwork and the stat.
+            var slot = view.Select.image;
+            slot.pixelsPerUnitMultiplier = 1f / sourcePixels;
+            view.SelectedPlate.sprite = slot.sprite;
+            view.SelectedPlate.pixelsPerUnitMultiplier = slot.pixelsPerUnitMultiplier;
+            view.SelectedPlate.color = Color.white;
+            view.Icon.color = view.GradeFrame.color = new Color32(242, 240, 240, 255);
+
+            var glyph = view.StatIcon.GetComponent<LayoutElement>();
+            glyph.preferredWidth = glyph.preferredHeight = 34f;
+            var footer = view.Stat.transform.parent.GetComponent<HorizontalLayoutGroup>();
+            footer.padding.right = 7;
+            view.Stat.font = caption.font;
+            view.Stat.fontSharedMaterial = caption.fontSharedMaterial;
+            view.Stat.fontStyle = TMPro.FontStyles.Normal;
+            view.Stat.fontSize = 19.5f;
+        }
+
         public void Set(Sprite icon, Sprite gradeFrame, Sprite setIcon, Sprite statIcon,
             Sprite wearerIcon, int level, int enhancement, string stat)
         {

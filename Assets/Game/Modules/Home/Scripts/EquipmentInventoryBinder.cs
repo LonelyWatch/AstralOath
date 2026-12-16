@@ -47,7 +47,7 @@ namespace AstralOath.Client.Home
         private long quotedVersion;
         private bool picker, busy, loadFailed;
         private UIPanelBase.Panels panels;
-        private bool orderByLevelAscending;
+        private bool? orderByLevelAscending;
         private EquipmentInventoryItem[] Items => snapshot?.items ?? Array.Empty<EquipmentInventoryItem>();
         private string L(string key) => locale.Resolve(Prefix + key);
         private string F(string key, params object[] args) => GameText.Format(locale, Prefix + key, args);
@@ -116,7 +116,7 @@ namespace AstralOath.Client.Home
             Listen(Get<GameButton>("manageCancel"), CloseDialog);
             Listen(Get<GameButton>("manageConfirm"), () => { if (!busy && targetId != null) _ = SubmitAsync(scope.Token); });
             Listen(page.Require<GameButton>("gearManage"), () => Show(true,null));
-            Listen(bagPane.Require<GameButton>("sort"), () => { orderByLevelAscending = !orderByLevelAscending; Refresh(); });
+            Listen(bagPane.Require<GameButton>("sort"), CycleBagOrder);
             Get<GameButton>("close").FeedbackSound = GameUiFeedback.Sound.PageBack;
             Listen(Get<GameButton>("close"), () => Back());
             Listen(Get<GameButton>("shade"), () => Back());
@@ -325,28 +325,24 @@ namespace AstralOath.Client.Home
             if (RefreshSingleSlot()) return;
             if (!picker)
             {
-                bagPane.Require<GameText>("capacity").text = snapshot == null ? "" : snapshot.used + " / " + snapshot.capacity;
+                bagPane.Require<GameText>("capacity").text = snapshot == null ? "" : Num(snapshot.used) + "/" + Num(snapshot.capacity);
                 SetFilterActive("all",filter == null);
             }
             foreach (string key in Slots) SetFilterActive(key,filter == key);
             var filtered = Items.Where(row => filter == null || row.slot == filter);
             if (Managing) filtered = ManagementCandidates(filtered);
-            if (!picker)
-            {
-                var sorted = orderByLevelAscending ? filtered.OrderBy(i => i.itemLevel).ThenBy(i => i.enhanceLevel) :
-                    filtered.OrderByDescending(i => i.itemLevel).ThenByDescending(i => i.enhanceLevel);
-                filtered = sorted.ThenBy(i => i.instanceId,StringComparer.Ordinal);
-                bagPane.Require<GameText>("sortLabel").text = L("sortItemLevel") + (orderByLevelAscending ? " ↑" : " ↓");
-            }
+            if (!picker) filtered = OrderBagItems(filtered);
             var visible = filtered.ToArray();
             SetEquipmentReviewItems(visible);
             selected = visible.FirstOrDefault(row => row.instanceId == selected?.instanceId) ?? (picker ? null : visible.FirstOrDefault());
             Clear(cards);
             itemCards.Clear();
             var content = Pane.Require<ScrollRect>("items").content;
+            var caption = picker ? null : bagPane.Require<GameText>("capacity");
             foreach (var item in visible)
             {
                 var card = CreateCard(item,Get<GameObject>("template"),content,() => { selected = item; PaintDetail(); });
+                if (!picker) card.StyleBag(caption);
                 itemCards.Add(item.instanceId,card);
                 cards.Add(card.Select.gameObject);
             }
@@ -371,22 +367,23 @@ namespace AstralOath.Client.Home
             if (selected == null) return;
             Pane.Require<GameText>("name").text = ItemName(selected);
             PaintBagStats();
-            Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? L("unworn") : F("owner",heroName(selected.equippedHeroId));
-            Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "changeTarget" : "equip");
-            Pane.Require<GameButton>("remove").gameObject.SetActive(!string.IsNullOrEmpty(selected.equippedHeroId));
+            Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? "" : F("owner",heroName(selected.equippedHeroId));
+            Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
+            Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");
+            Pane.Require<GameButton>("remove").interactable = !string.IsNullOrEmpty(selected.equippedHeroId);
         }
 
         private void PaintBagStats()
         {
             BindSlotArt(bagThumbnail,selected);
-            bagPane.Require<Image>("plate").sprite = Get<Image>("detail_" + selected.grade).sprite;
             bagPane.Require<GameText>("quality").text = L(selected.grade) + L(selected.slot);
+            EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
             bagPane.Require<GameText>("description").text = ItemDescription(selected);
             PaintEquipmentScore("bagScore",selected);
             var set = bagPane.Require<Image>("setIcon");
             set.sprite = SetArt(selected);
             set.enabled = set.sprite;
-            bagPane.Require<GameText>("set").text = SetProgress(selected);
+            bagPane.Require<GameText>("set").text = SetProgress(selected,true);
             bagMain.Set(L(selected.mainStat.kind),StatValue(selected.mainStat));
             for (int i = 0; i < bagSubs.Length; ++i)
             {

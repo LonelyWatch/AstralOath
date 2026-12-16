@@ -16,7 +16,7 @@ using Entry = AstralOath.Client.Home.GearCardArt.Entry;
 namespace AstralOath.Editor
 {
     // The source registry is the authoring file. Only the compiled Sprite references reach the player.
-    [ScriptedImporter(2, "gearart")]
+    [ScriptedImporter(3, "gearart")]
     public sealed class GearCardImporter : ScriptedImporter
     {
         public const string Folder = "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/";
@@ -37,21 +37,22 @@ namespace AstralOath.Editor
             var cache = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             string root = Environment.GetEnvironmentVariable("ASTRAL_SOURCE_ROOT");
             if (string.IsNullOrWhiteSpace(root) && File.Exists(RootHint)) root = File.ReadAllText(RootHint).Trim();
-            Sprite ReadIcon(string key, bool badge)
+            Sprite ReadIcon(string key, bool badge, bool tool = false)
             {
                 if (string.IsNullOrEmpty(key) || !Regex.IsMatch(key, @"^[a-zA-Z0-9_]+\z"))
                     throw new InvalidDataException("Invalid equipment sprite name: " + key);
                 if (cache.TryGetValue(key, out var icon)) return icon;
-                if ((badge ? setSources : sources).TryGetValue(key, out var hash))
+                if ((tool ? (JObject)table["tools"] : badge ? setSources : sources).TryGetValue(key, out var hash))
                 {
-                    string file = SourceOrigins.Resolve((string)table["source"] + "/" + key + ".png", root);
+                    string file = SourceOrigins.Resolve((tool ? "SevenEpicRaw/img" : (string)table["source"]) + "/" + key + ".png", root);
                     byte[] data = File.ReadAllBytes(file);
                     using var digest = SHA256.Create();
                     if (!string.Equals(BitConverter.ToString(digest.ComputeHash(data)).Replace("-", ""),
                         (string)hash, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Equipment sprite hash mismatch: " + key);
                     var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = key + "Texture", wrapMode = TextureWrapMode.Clamp };
-                    if (!texture.LoadImage(data, true) || (badge ? texture.height != 44 || texture.width < 43 || texture.width > 44
+                    if (!texture.LoadImage(data, true) || (tool ? texture.width != 64 || texture.height != 64
+                            : badge ? texture.height != 44 || texture.width < 43 || texture.width > 44
                             : texture.width != 84 || texture.height != 84))
                         throw new InvalidDataException("Unexpected equipment sprite dimensions: " + key);
                     icon = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
@@ -79,6 +80,7 @@ namespace AstralOath.Editor
             if (setIcons.Count != badges.Length || badges.Select(item => item.sprite).Distinct().Count() != badges.Length)
                 throw new InvalidDataException("Each equipment set must have a distinct badge.");
             catalog.SetBadges(badges);
+            ReadIcon("icon_alarm_equipguide", false, true);
             foreach (var pair in sources.Properties().Concat(setSources.Properties()))
                 if (!cache.ContainsKey(pair.Name)) throw new InvalidDataException("Unused equipment source: " + pair.Name);
             context.AddObjectToAsset("GearCards", catalog);

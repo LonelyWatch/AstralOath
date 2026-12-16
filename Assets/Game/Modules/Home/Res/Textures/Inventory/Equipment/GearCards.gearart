@@ -645,6 +645,7 @@
     "weak": "icon_set_weak",
     "might": "icon_set_might"
   },
+  "tools": { "icon_alarm_equipguide": "23b60a3123e935a12d76ceb6b0f6e843fbbf6203564fc38278b4384416db38dc" },
   "setSources": {
     "icon_set_att": "707b81fb09c286f92c5b429c84b2b34827d5f7d8fe9f50774ee1d7ff4bb978c7",
     "icon_set_max_hp": "049dd30df8d791d77fea26d30d3cfe921cde18f7389e7e29543f13dfefb25591",

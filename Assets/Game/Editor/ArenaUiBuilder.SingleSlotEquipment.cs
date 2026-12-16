@@ -133,6 +133,7 @@ namespace AstralOath.Editor
             Bind(root,keys.ToArray());
             SlotPopupAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SingleSlotAuthor.ConfigureNew(root);
+            ConfigureEquipmentTools(root.GetComponent<BindingMap>().Require<BindingMap>("popupItem"), false);
             FixedButtonAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
             ResponsiveAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
             Save(root.gameObject,SingleSlotPath);

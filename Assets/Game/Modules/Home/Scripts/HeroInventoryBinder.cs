@@ -383,6 +383,7 @@ namespace AstralOath.Client.Home
             foreach (string name in HeroInventory.ClassNames)
                 view.ClassSelection(name).gameObject.SetActive(name == classFilter);
             view.BagScroll.gameObject.SetActive(!roster && heroes);
+            if (!roster) view.SetEquipmentBackdrop(tab == Tab.Equipment);
             view.EmptyEquipment.SetActive(!roster && tab == Tab.Equipment && equipment == null);
             view.EmptyArtifacts.SetActive(!roster && tab == Tab.Artifacts);
             string status = !heroes ? null

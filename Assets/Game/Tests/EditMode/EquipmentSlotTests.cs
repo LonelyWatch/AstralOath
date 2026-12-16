@@ -106,6 +106,7 @@ namespace AstralOath.Client.Tests
                 root.sizeDelta = new Vector2(width,1080f);
                 var bag = Object.Instantiate(source,root,false);
                 bag.gameObject.SetActive(true);
+                AstralOath.Client.Home.EquipmentBagLayout.Apply(bag);
                 var last = new Vector3[4];
                 var sort = new Vector3[4];
                 ((RectTransform)bag.Require<GameButton>("filter_boots").transform).GetWorldCorners(last);

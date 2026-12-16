@@ -203,7 +203,7 @@ namespace AstralOath.Editor
             var grid = list.content.gameObject.AddComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(86,111) * BagDesignScale;
             grid.spacing = new Vector2(13,22) * BagDesignScale;
-            grid.padding = new RectOffset(4, 3, 7, 4);
+            grid.padding = new RectOffset(18, 17, 20, 18);
             list.content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             controls.Add(("items",list));
             keys.Add(("bagItems",list));
@@ -246,7 +246,7 @@ namespace AstralOath.Editor
             Paint(Area(info,"Set band",.095f,.704f,.81f,.066f),null,statBand);
             controls.Add(("setIcon",Picture(info,"Set icon",null,.119f,.712f,.064f,.047f,true)));
             controls.Add(("set",Text(info,"Set name and count",null,23,.190f,.705f,.68f,.066f,Color.white)));
-            var unequip = InventoryAction(info,"Unequip", "home.gear.remove",24,.04f,.883f,.29f,.08f,out _,"Black");
+            var unequip = InventoryAction(info,"Unequip", "home.gear.singleRemove",24,.04f,.883f,.29f,.08f,out _,"Black");
             var apply = InventoryAction(info,"Equip",null,24,.345f,.883f,.29f,.08f,out var applyText,"Black");
             controls.Add(("enhance",InventoryAction(info,"Enhance","home.gear.enhance",24,.66f,.883f,.30f,.08f,out _)));
             controls.Add(("apply",apply));
@@ -256,6 +256,7 @@ namespace AstralOath.Editor
             var retry = Action(bag,"Retry", "home.gear.retry",24,.32f,.53f,.14f,.066f,out _,BagArt("_btn_small_black"),Color.white);
             controls.Add(("retry",retry));
             Bind(bag,controls.ToArray());
+            ConfigureBagEquipment(bag.GetComponent<BindingMap>());
             keys.Add(("bagPane",bag.GetComponent<BindingMap>()));
         }
     }

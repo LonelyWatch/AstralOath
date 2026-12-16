@@ -66,6 +66,9 @@ namespace AstralOath.Client.Home
             // Keep the authored shade. The click-to-close caption belongs to the interactive inventory only.
             foreach (Transform child in view.Popup.transform)
                 if (child.TryGetComponent<GameText>(out var caption)) caption.gameObject.SetActive(false);
+            var column = instance.Require<BindingMap>("popupItem");
+            foreach (string key in new[] { "share", "lock", "delete", "extract", "keep", "setInfo" })
+                column.Require<GameButton>(key).gameObject.SetActive(false);
             details.PaintPopup(view, item, 0);
             view.Popup.SetActive(true);
         }
@@ -88,6 +91,7 @@ namespace AstralOath.Client.Home
             {
                 view.Map.Require<Image>("popupPlate").sprite = view.Map.Require<Image>("popup_" + item.grade).sprite;
                 PaintSlotColumn(view, "popupItem", item, count);
+                EquipmentInfoStyle.LayoutPopup(view.Map, browser);
             }
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);
@@ -109,7 +113,10 @@ namespace AstralOath.Client.Home
             {
                 string name = SetName(item.setId);
                 if (emphasizeName) name = "<b><noparse>" + name + "</noparse></b>";
-                return name + " (" + count + "/" + EquipmentSets.Pieces(item.setId) + ")";
+                int required = EquipmentSets.Pieces(item.setId);
+                string progress = "(" + count + "/" + required + ")";
+                if (emphasizeName && count >= required) progress = "<color=#9BEF87>" + progress + "</color>";
+                return name + " " + progress;
             }
             internal Sprite GradeArt(EquipmentInventoryItem item) => browser.Require<Image>("grade_" + item.grade).sprite;
             internal Sprite SetArt(string id) => ResolveSetIcon(browser, Cards, id);
@@ -131,12 +138,7 @@ namespace AstralOath.Client.Home
                 BindSlotArt(new EquipmentItemCardBinder(map.Require<BindingMap>("card")),item);
                 var grade = map.Require<GameText>("grade");
                 grade.text = L(item.grade) + L(item.slot);
-                grade.color = item.grade switch
-                {
-                    "good" => new Color32(121,203,104,255), "rare" => new Color32(116,181,243,255),
-                    "heroic" => new Color32(218,122,234,255), "epic" => new Color32(238,87,62,255),
-                    _ => new Color32(200,193,180,255)
-                };
+                grade.color = EquipmentInfoStyle.Grade(item.grade);
                 map.Require<GameText>("name").text = ItemName(item);
                 map.Require<GameText>("description").text = ItemDescription(item);
                 if (key != "popupItem")

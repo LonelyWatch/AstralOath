@@ -14,6 +14,7 @@ namespace AstralOath.Client.Home
         private void BindEquipmentReview(BindingScope scope)
         {
             bagPane.Require<GameButton>("review").BindBack(scope,()=>{OpenEquipmentReview();return Task.CompletedTask;});
+            bagPane.Require<GameButton>("cleanup").BindBack(scope,()=>{OpenEquipmentReview();return Task.CompletedTask;});
         }
         private void OpenEquipmentReview()
         {
@@ -38,6 +39,7 @@ namespace AstralOath.Client.Home
         {
             reviewItems=visible;
             bagPane.Require<GameButton>("review").interactable=!busy&&snapshot!=null&&!loadFailed;
+            bagPane.Require<GameButton>("cleanup").interactable=!busy&&snapshot!=null&&!loadFailed;
         }
     }
 }

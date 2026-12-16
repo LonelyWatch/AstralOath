@@ -2158,7 +2158,7 @@
       "key": "arena.draft.filter.healthValue",
       "text": "生命值"
     },
-    {"key": "home.gear.review.open", "text": "整理"},
+    {"key": "home.gear.review.open", "text": "管理"},
     {"key": "home.gear.review.title", "text": "推荐整理装备"},
     {"key": "home.gear.review.notice", "text": "当前实际排序预览；推荐算法尚未实现。"},
     {"key": "home.gear.review.empty", "text": "无可显示的装备。"},

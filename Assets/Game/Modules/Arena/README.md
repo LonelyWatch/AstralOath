@@ -1,5 +1,7 @@
 # Arena
 
+装备背包的「管理」按钮使用 `home.gear.review.open`，它与整理面板标题分开维护。三个排序选项沿用装备分数和装备等级的本地化键。
+
 已拥有英雄的编队界面通过 `FormationPresenter.BindFilter` 传入套装选项，筛选依据是每个英雄实例穿戴后已激活的套装。新增套装时同步 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中的名称、效果说明与筛选文字。
 
 战斗记录行左侧显示场次信息，中间显示双方姓名、头像和对阵图标，胜方头像下方标记 WIN。行复用时重置双方标记。已有预制用 `ArenaUiBuilder.UpgradeRecordBadges` 增量更新，检查窄屏、平局及换页后的状态。

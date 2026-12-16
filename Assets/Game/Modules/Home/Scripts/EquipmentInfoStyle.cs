@@ -1,0 +1,241 @@
+using AstralOath.Client.Common;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AstralOath.Client.Home
+{
+    // Bag and worn-item details share one leather panel. The popup has a separate
+    // frame image, whereas the bag's frame is also the parent of the contents.
+    internal static class EquipmentInfoStyle
+    {
+        // Reference 1200 high, canvas 1080 high. Includes the sprite's transparent edge.
+        const float Unit = 1080f / 1200f;
+        const float InsetX = 45, InsetY = 43, PopupInset = 3, FrameWidth = 446 * 1.5f, FrameHeight = 984;
+
+        internal static Color32 Grade(string grade) => grade switch
+        {
+            "good" => new Color32(121,203,104,255), "rare" => new Color32(116,181,243,255),
+            "heroic" => new Color32(218,122,234,255), "epic" => new Color32(249,72,47,255),
+            _ => new Color32(200,193,180,255)
+        };
+
+        internal static void PaintBag(BindingMap gear, BindingMap bag, string grade)
+        {
+            var single = gear.Require<BindingMap>("singleSlot");
+            bag.Require<Image>("plate").sprite = single.Require<Image>("popup_" + grade).sprite;
+            var quality = bag.Require<GameText>("quality");
+            quality.color = Grade(grade);
+            Header(quality, bag.Require<GameText>("name"), InsetX, InsetY);
+        }
+
+        internal static void LayoutBag(BindingMap gear, BindingMap bag)
+        {
+            var panel = Frame(bag.Require<Image>("plate"));
+            var size = ((RectTransform)panel.parent).rect.size;
+            float scale = size.x > 0 ? Mathf.Clamp(size.x / 1920, .6f, 1) : 1;
+            panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.one;
+            panel.localScale = new Vector3(scale, scale, 1);
+            panel.anchoredPosition = new Vector2(-8.7f * scale, -164.7f);
+            // Preserve the top artwork and the bottom actions on narrower screens.
+            float extra = Mathf.Max(0, (size.y - 164.7f) * (1 / scale - 1)) / Unit;
+            panel.sizeDelta = new Vector2(FrameWidth, FrameHeight + extra * Unit);
+            var single = gear.Require<BindingMap>("singleSlot");
+            Content(single, bag, gear, true, extra);
+            Box(bag.Require<GameText>("wearer").rectTransform, 390 + InsetX, 767 + InsetY + extra, 215, 65);
+            Tools(bag, InsetX, InsetY + extra, InsetY);
+            Actions(bag, true, extra);
+        }
+
+        internal static void LayoutPopup(BindingMap single, BindingMap browser)
+        {
+            var panel = Frame(single.Require<Image>("popupPlate"));
+            Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, FrameHeight / Unit);
+            var item = single.Require<BindingMap>("popupItem");
+            var rect = (RectTransform)item.transform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var bag = browser.Require<BindingMap>("bagPane");
+            item.Require<GameText>("grade").fontSharedMaterial = bag.Require<GameText>("quality").fontSharedMaterial;
+            item.Require<GameText>("name").fontSharedMaterial = bag.Require<GameText>("name").fontSharedMaterial;
+            Content(single, item, item, false, 0);
+            Tools(item, PopupInset, 0, 0, worn: true);
+            Actions(single, false, 0);
+        }
+
+        static RectTransform Frame(Image image)
+        {
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 2f / 3f;
+            image.preserveAspect = false;
+            image.color = Color.white;
+            return image.rectTransform;
+        }
+
+        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra)
+        {
+            float x = bag ? InsetX : PopupInset, y = bag ? InsetY : 0;
+            var detail = item.Require<GameObject>("detail").transform;
+            var card = item.Require<BindingMap>(bag ? "thumbnail" : "card");
+            card.Require<GameButton>("select").KeepBrightnessWhenDisabled = true;
+            Box((RectTransform)card.transform.parent.parent, x + 40, y + 62, 143, 143);
+
+            var material = single.Require<GameText>("title").fontSharedMaterial;
+            Header(item.Require<GameText>(bag ? "quality" : "grade"), item.Require<GameText>("name"), x, y);
+            var description = item.Require<GameText>("description");
+            Box(description.rectTransform, x + 46, y + 214, 558, 90);
+            Text(description, 21, new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
+            description.enableWordWrapping = true;
+
+            float mainTop = y + 311 + extra * .25f;
+            Band(detail, bag ? "MainStatHighlight" : "MainPropertyBand", x + 31, mainTop, 65, 10);
+            var main = rows.Require<BindingMap>(bag ? "bagMain" : "main");
+            Box((RectTransform)main.transform, x + 47, mainTop, 558.5f, 65);
+            Row(main, material, Color.white, 29.5f, 30.5f, true);
+
+            float subTop = y + 392 + extra * .35f;
+            for (int i = 0; i < 4; i++)
+            {
+                var sub = rows.Require<BindingMap>((bag ? "bagSub" : "sub") + i);
+                if (i == 0) Box((RectTransform)sub.transform.parent, x + 47, subTop, 558.5f, 245 + extra * .4f);
+                Height(sub, 37 + extra * .075f);
+                Row(sub, material, new Color32(200,194,192,255), 25.8f, 30.5f, valueColor: new Color32(224,217,216,255));
+            }
+            var score = rows.Require<BindingMap>(bag ? "bagScore" : "score");
+            Height(score, 76 + extra * .1f);
+            Row(score, material, new Color32(255,226,103,255), 27.8f, 30);
+            score.Require<GameText>("value").margin = new Vector4(0, 0, -1.8f, 0);
+
+            Band(detail, "SetBand", x + 31, y + 689 + extra, 63, 5);
+            var emblem = item.Require<Image>("setIcon");
+            Box(emblem.rectTransform, x + 42, y + 691 + extra, 60, 60);
+            emblem.preserveAspect = true;
+            var set = item.Require<GameText>("set");
+            Box(set.rectTransform, x + 103.5f, y + 686 + extra, 446, 68);
+            Text(set, 25.5f, Color.white, material);
+            set.richText = true;
+        }
+
+        static void Header(GameText quality, GameText name, float x, float y)
+        {
+            Text(quality, 25.4f, quality.color);
+            const float qualityWidth = 149;
+            bool twoLines = Width(quality) > qualityWidth * Unit;
+            quality.enableWordWrapping = true;
+            Box(quality.rectTransform, x + 194, y + 56, qualityWidth, 76);
+
+            const float nameWidth = 405, minSize = 20, normalSize = 26;
+            Text(name, normalSize, Color.white);
+            bool wrapName = Width(name) * minSize / normalSize > nameWidth * Unit;
+            Box(name.rectTransform, x + 194, y + (twoLines ? 126 : 110), nameWidth, wrapName ? 75 : 40);
+            name.enableWordWrapping = wrapName;
+            name.enableAutoSizing = true;
+            name.fontSizeMin = minSize;
+            name.fontSizeMax = normalSize;
+
+            static float Width(GameText label) => string.IsNullOrEmpty(label.text) ? 0 :
+                label.GetPreferredValues(label.text, Mathf.Infinity, Mathf.Infinity).x;
+        }
+
+        static void Row(BindingMap row, Material material, Color color, float labelSize, float valueSize,
+            bool bold = false, Color? valueColor = null)
+        {
+            var label = row.Require<GameText>("label");
+            var value = row.Require<GameText>("value");
+            Text(label, labelSize, color, material);
+            Text(value, valueSize, valueColor ?? color, material, TextAlignmentOptions.MidlineRight);
+            if (bold) label.fontStyle = value.fontStyle = FontStyles.Bold;
+        }
+
+        static void Height(BindingMap row, float height)
+        {
+            var element = row.GetComponent<LayoutElement>();
+            // Override both the shared stat prefab's sizer and the older per-page
+            // preferred height. Equal priorities make Unity choose the larger one.
+            element.layoutPriority = 2;
+            element.minHeight = element.preferredHeight = height * Unit;
+            element.flexibleHeight = 0;
+        }
+
+        static void Text(GameText text, float size, Color color, Material material = null,
+            TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
+        {
+            if (material && text.fontSharedMaterial != material) text.fontSharedMaterial = material;
+            text.enableAutoSizing = false;
+            text.fontSize = size;
+            text.fontStyle = FontStyles.Normal;
+            text.color = color;
+            text.alignment = alignment;
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+        }
+
+        static void Actions(BindingMap map, bool bag, float extra)
+        {
+            float left = bag ? InsetX : PopupInset;
+            float top = 860 + (bag ? InsetY : 0) + extra;
+            Action(bag ? "remove" : "popupRemove", 44, 166);
+            Action(bag ? "apply" : "change", 208, 168);
+            Action(bag ? "enhance" : "popupEnhance", 382, 228, true);
+            void Action(string key, float x, float width, bool primary = false)
+            {
+                var button = map.Require<GameButton>(key);
+                Box((RectTransform)button.transform, left + x, top, width, 89);
+                var text = button.GetComponentInChildren<GameText>(true);
+                if (!primary) button.GetComponent<Image>().color = new Color32(157,157,157,255);
+                text.fontStyle = primary ? FontStyles.Bold : FontStyles.Normal;
+                text.margin = new Vector4(0, 0, 0, primary ? 10 : 7);
+                text.fontSizeMax = text.fontSize = primary ? 26 : 27.5f;
+                text.fontSizeMin = 18;
+                text.enableAutoSizing = true;
+            }
+        }
+
+        static void Tools(BindingMap item, float left, float lower, float upper, bool worn = false)
+        {
+            Icon("share", 467, upper + 79, 74, 56, 51.5f, 51.5f);
+            Icon("lock", 562.5f, upper + 79, 74, 56, 40, 37);
+            Icon("delete", 100.5f, lower + 806, 100, 78, 43, 48, worn);
+            Icon("extract", 211, lower + 806, 100, 78, 66, 66, worn);
+            Icon("keep", 320.5f, lower + 805, 100, 78, 69.4f, 69.4f, worn);
+            Icon("setInfo", 586.5f, lower + 720.5f, 62, 62, 58, 58);
+
+            void Icon(string key, float x, float y, float width, float height, float iw, float ih, bool dim = false)
+            {
+                var button = item.Require<GameButton>(key);
+                bool info = key == "setInfo";
+                float pad = info ? 0 : 5.5f;
+                bool unavailable = dim && !button.interactable;
+                Box((RectTransform)button.transform, left + x - width / 2 - pad, y - height / 2 - pad, width + 2 * pad, height + 2 * pad);
+                if (info) button.GetComponent<Image>().color = Color.clear;
+                else if (unavailable) button.GetComponent<Image>().color = new Color32(105,105,105,110);
+                var icon = button.transform.Find("Icon").GetComponent<Image>();
+                var rect = icon.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+                rect.sizeDelta = new Vector2(iw, ih) * Unit;
+                rect.anchoredPosition = Vector2.zero;
+                icon.preserveAspect = true;
+                icon.color = new Color(1, 1, 1, info ? .42f : unavailable ? .11f : 1);
+            }
+        }
+
+        static void Band(Transform root, string key, float x, float y, float height, float alpha)
+        {
+            var image = root.Find(key).GetComponent<Image>();
+            Box(image.rectTransform, x, y, 588, height);
+            // In linear mode a 5/255 white overlay quantizes to zero in the UI
+            // vertex color. Use one alpha step with a softer tint instead.
+            image.color = QualitySettings.activeColorSpace == ColorSpace.Linear
+                ? (alpha < 10 ? new Color32(205,149,140,1) : new Color32(255,239,238,1))
+                : new Color32(255,255,255,(byte)alpha);
+        }
+
+        static void Box(RectTransform rect, float left, float top, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = Vector2.up;
+            rect.sizeDelta = new Vector2(width, height) * Unit;
+            rect.anchoredPosition = new Vector2(left + rect.pivot.x * width, -top - (1 - rect.pivot.y) * height) * Unit;
+        }
+    }
+}

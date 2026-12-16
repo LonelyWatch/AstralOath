@@ -141,8 +141,6 @@ namespace AstralOath.Client.Home
                 rect.anchoredPosition=Vector2.Scale(size,new Vector2(left,bottom)+Vector2.Scale(span,rect.pivot)-Vector2.one*.5f);
             }
             void Caption(RectTransform button)=>Region(Child(button,"Caption"),.03f,.04f,.94f,.92f);
-            void InsetLeft(RectTransform rect,float inset)
-            {var size=rect.sizeDelta;size.x-=inset;rect.sizeDelta=size;var position=rect.anchoredPosition;position.x+=inset*(1-rect.pivot.x);rect.anchoredPosition=position;}
             var growth=Bindings.Require<BindingMap>("bagGrowth");var info=Field(growth,"detail");
             Region(info,.707f,.183f,.278f,.82f);
             Region(Child(info,"InsetDetailFrame"),-.050f,-.040f,1.10f,1.070f,true,true);
@@ -159,29 +157,10 @@ namespace AstralOath.Client.Home
             Region(Field(growth,"retry"),.27f,.51f,.18f,.07f);
             foreach(string key in new[]{"use","sell"})Region(Field(growth,key),.566f,.879f,.35f,.096f);
 
-            var gear=Bindings.Require<BindingMap>("gearBrowser");var bag=gear.Require<BindingMap>("bagPane");var detail=Field(bag,"detail");
-            Region(detail,.713f,.186f,.264f,.814f);
-            Region((RectTransform)Field(bag,"thumbnail").parent.parent,.105f,.064f,.21f,.151f);
-            Region(Field(bag,"quality"),.34f,.065f,.54f,.046f);
-            Region(Field(bag,"name"),.34f,.113f,.55f,.064f);
-            Region(Field(bag,"description"),.11f,.213f,.78f,.095f);
-            Region(Field(bag,"wearer"),.11f,.79f,.78f,.066f);
-            Region(Field(bag,"remove"),.04f,.883f,.29f,.08f);Region(Field(bag,"apply"),.345f,.883f,.29f,.08f);Region(Field(bag,"enhance"),.66f,.883f,.30f,.08f);
-            Region(Child(detail,"MainStatHighlight"),.095f,.32f,.81f,.075f);
-            StatRowFrames.Inventory(Field(gear,"bagMain"));
-            Region((RectTransform)Field(gear,"bagSub0").parent,.119f,.405f,.757f,.28f);
-            Region(Child(detail,"SetBand"),.095f,.704f,.81f,.066f);
-            Region(Field(bag,"setIcon"),.119f,.712f,.064f,.047f);
-            Region(Field(bag,"set"),.190f,.705f,.68f,.066f);
-            var count=(RectTransform)Field(bag,"capacity").parent;Region(count,.801f,87f/720,.093f,41f/720);
-            Region(Field(bag,"capacity"),.29f,.02f,.66f,.96f);
-            Region(Child(count,global::AstralOath.Client.Core.NodeLabel.Path("Equipment capacity icon")),.03f,.14f,.24f,.70f);
-            var sort=Field(bag,"sort");Region(sort,.703f,87f/720,.095f,41f/720);
-            Region(Field(bag,"review"),.902f,87f/720,.078f,41f/720);
-            Region(Field(bag,"sortLabel"),.27f,0,.70f,1);
-            Region(Child(sort,"SortIcon"),.07f,.2f,.18f,.58f);
-            var list=Field(bag,"items");Region(list,0,.204f,.6835f,.796f);InsetLeft(list,222);
-            var rule=Child(bag.transform,"FilterRule");Region(rule,0,136f/720,.683f,10f/720);InsetLeft(rule,199.5f);
+            var gear = Bindings.Require<BindingMap>("gearBrowser");
+            var bag = gear.Require<BindingMap>("bagPane");
+            EquipmentBagLayout.Apply(bag);
+            EquipmentInfoStyle.LayoutBag(gear,bag);
             Region(Field(bag,"status"),.12f,.35f,.56f,.18f);
             var retry=Field(bag,"retry");Region(retry,.32f,.53f,.14f,.066f);Caption(retry);
 
@@ -473,6 +452,11 @@ namespace AstralOath.Client.Home
         }
         internal ArtifactInventoryBindings Artifacts => new ArtifactInventoryBindings(Bindings);
         internal GameObject Bag => Bindings.Require<GameObject>("bag");
+        internal void SetEquipmentBackdrop(bool active)
+        {
+            var image = Bag.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native inventory background")).GetComponent<Image>();
+            image.color = active ? new Color32(246,244,248,255) : Color.white;
+        }
         internal GameObject Roster => Bindings.Require<GameObject>("roster");
         internal GameButton Back => Bindings.Require<GameButton>("back");
         internal GameText Title => Bindings.Require<GameText>("title");
