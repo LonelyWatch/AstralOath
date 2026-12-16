@@ -99,6 +99,32 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator PreparationSearchGlyphStaysInsideTheButtonAtEveryWidth()
+        {
+            using var f = new ReadyFixture();
+            var open = f.Open(); while (!open.IsCompleted) yield return null; open.GetAwaiter().GetResult();
+            f.Page.Require<GameButton>("rosterToggle").onClick.Invoke();
+            foreach (var size in new[] { new Vector2(2348,1320), new Vector2(2560,1080), new Vector2(1280,960) })
+            {
+                f.Resize(size);
+                Canvas.ForceUpdateCanvases(); yield return null; Canvas.ForceUpdateCanvases();
+                var search = (RectTransform)f.Shared.Require<GameButton>("search").transform;
+                var sort = (RectTransform)f.Shared.Require<GameButton>("sort").transform;
+                var lens = (RectTransform)search.Find(NodeLabel.Path("Magnifier"));
+                var glyph = Bounds(lens, search);
+                Assert.That(glyph.xMin, Is.GreaterThanOrEqualTo(search.rect.xMin + 4));
+                Assert.That(glyph.yMin, Is.GreaterThanOrEqualTo(search.rect.yMin + 4));
+                Assert.That(glyph.yMax, Is.LessThanOrEqualTo(search.rect.yMax - 4));
+                Assert.That(glyph.width, Is.EqualTo(glyph.height).Within(.1f));
+                Assert.That(glyph.width, Is.LessThanOrEqualTo(search.rect.height * .7f));
+                Assert.That(Bounds(sort, search).center.y, Is.EqualTo(search.rect.center.y).Within(.5f));
+                Assert.That(Bounds(sort, search).xMax, Is.LessThan(search.rect.xMin));
+                Assert.That(Bounds((RectTransform)f.Page.Require<GameButton>("rosterToggle").transform, search).xMax,
+                    Is.LessThan(Bounds(sort, search).xMin));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ActualReadyUsesSourceFloorRectsAndCalibratedSquadRailAcrossViewports()
         {
             using var f = new ReadyFixture();
@@ -149,14 +175,15 @@ namespace AstralOath.Client.Tests
                 new DungeonSquadDto { number = 1, name = "One", heroInstanceIds = new[] { "a", "b", "c", "d" } },
                 new DungeonSquadDto { number = 2, name = "Two", heroInstanceIds = new[] { "d", "c", "b", "a" } }
             } };
-            internal BindingMap Shared;
+            internal BindingMap Shared, Page;
             internal int Saves;
             internal async Task Open()
             {
                 host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace; Resize(new Vector2(2348, 1320));
                 var registry = new UIViewRegistry(); registry.Register<DungeonReady>();
                 var view = await registry.CreateAsync<DungeonReady>(new SourceAssets(), host.transform, scope);
-                Shared = view.Root.GetComponent<BindingMap>().Require<BindingMap>("formation");
+                Page = view.Root.GetComponent<BindingMap>();
+                Shared = Page.Require<BindingMap>("formation");
                 var stage = new DungeonStageDto { id = "fit", typeId = "gold", displayName = "Fit", energyCost = 4, unlocked = true, battleAvailable = true, unlockRank = 1 };
                 var heroes = new[] { "a", "b", "c", "d" }.Select((id, i) => new DungeonHeroDto { instanceId = id, templateId = "c100" + (i + 1), name = id, level = 1, stars = 3 }).ToArray();
                 var services = new DungeonUiServices

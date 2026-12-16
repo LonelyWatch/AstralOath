@@ -50,11 +50,9 @@ namespace AstralOath.Client.Arena
             var scope=detailScope=new BindingScope(owner.Token);
             var map=Lineup;
             var record=detail["record"];
-            bool dungeon=(string)record["mode"]=="dungeon";
-            map.Require<GameButton>("stats").gameObject.SetActive(!dungeon);
+            map.Require<GameButton>("stats").gameObject.SetActive(true);
             Set(map,"closeHint",L("record.dismiss"));
-            ShowStatistics(dungeon);
-            if (dungeon) return;
+            ShowStatistics(false);
             map.Require<GameButton>("stats").Bind(scope,_=>
             {
                 ShowStatistics(map.Require<GameObject>("teams").activeSelf);

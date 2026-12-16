@@ -1,5 +1,7 @@
 # FoundationDemo
 
+副本目录在绑定账号栏时关闭右侧五个快捷入口的交互与射线，沿用通用禁用亮度。帮助、返回、钱包和准备页保持原有行为。
+
 `StartupNavigation.ShowSummonPageAsync` 将召唤结果卡接到与频道播报共用的 `OpenCatalogInformationAsync`。弹窗使用 [Home](../Home/README.md) 的 `HeroInformation` 或 `ArtifactInformation`，关闭弹窗保留原结果页，离开该页时同步释放弹窗。
 
 主页预读的召唤信息受服务端下一次卡池开关和免费次数重置时刻约束。跨过任一时刻再打开召唤时重新请求，以免展示已失效的活动或价格。

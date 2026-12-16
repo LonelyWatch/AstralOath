@@ -68,19 +68,20 @@ namespace AstralOath.Client.Arena
                 var result=await DelayedLoadingHint.RunAsync(()=>api.ListAsync(all,cursors[page],current.Token),
                     ()=>Text("status",L("record.loading")),current.Token);current.Token.ThrowIfCancellationRequested();
                 rows?.Dispose();rows=new BindingScope(owner.Token);
-                var records=result["records"]as JArray??throw new InvalidOperationException();
-                if(records.Count>20)throw new InvalidOperationException("Unbounded record page.");
+                var items=result["records"] as JArray??throw new InvalidOperationException();
+                if(items.Count>20)throw new InvalidOperationException("Unbounded record page.");
+                var records=items.OfType<JObject>().Where(Competitive).ToArray();
                 CharacterThumbLease pageFaces = null;
                 if (characterArt != null)
                 {
-                    var ids = records.OfType<JObject>().SelectMany(record => new[] {
+                    var ids = records.SelectMany(record => new[] {
                         (string)record["ally"]?["avatarId"], (string)record["enemy"]?["avatarId"]
                     }).Where(id => !string.IsNullOrEmpty(id));
                     pageFaces = await characterArt.AcquireThumbnailsAsync(ids, rows);
                     current.Token.ThrowIfCancellationRequested();
                 }
                 var template=view.Map.Require<GameObject>("row");var parent=view.Map.Require<ScrollRect>("list").content;
-                foreach(var record in records.OfType<JObject>())
+                foreach(var record in records)
                 {
                     var go=UnityEngine.Object.Instantiate(template,parent,false);go.name="RecordRow";go.SetActive(true);
                     rows.Add(()=>{if(go){go.SetActive(false);UnityEngine.Object.Destroy(go);}});
@@ -93,8 +94,7 @@ namespace AstralOath.Client.Arena
                     map.Require<GameObject>("enemyWin").SetActive(winner==2);
                     Set(map,"allyWinText",L("record.winBadge"));
                     Set(map,"enemyWinText",L("record.winBadge"));
-                    Set(map,"metadata",Format("record.summary",L((string)record["mode"] switch {
-                        "tower"=>"record.tower","dungeon"=>"record.dungeon",_=>"record.arena"}),
+                    Set(map,"metadata",Format("record.summary",L((string)record["mode"]=="tower"?"record.tower":"record.arena"),
                         (int)record["turns"],Date(record["completedAt"])));
                     Set(map,"resultLabel",L("record.result"));Set(map,"replayLabel",L("record.replay"));
                     Face(map,"allyFace",(string)record["ally"]?["avatarId"], pageFaces);Face(map,"enemyFace",(string)record["enemy"]?["avatarId"], pageFaces);
@@ -103,7 +103,7 @@ namespace AstralOath.Client.Arena
                     replay.Bind(rows,token=>OpenResult((string)record["id"],true,token));
                 }
                 next=result["nextCursor"]?.Type==JTokenType.Null?null:(string)result["nextCursor"];
-                Text("status",records.Count==0?L("record.empty"):"");Text("page",Format("record.page",page+1));
+                Text("status",records.Length==0?L("record.empty"):"");Text("page",Format("record.page",page+1));
                 view.Map.Require<ScrollRect>("list").verticalNormalizedPosition=1;
             }
             catch(OperationCanceledException)when(current.IsCancellationRequested){}
@@ -116,7 +116,9 @@ namespace AstralOath.Client.Arena
             try
             {
                 var detail=await DelayedLoadingHint.RunAsync(()=>api.DetailAsync(id,token),
-                    ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();selected=detail;
+                    ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();
+                if(!Competitive(detail?["record"])) throw new InvalidOperationException("Unexpected battle record mode.");
+                selected=detail;
                 Text("detailAlly",Column(detail,0));Text("detailEnemy",Column(detail,1));
                 await DelayedLoadingHint.RunAsync(()=>BindTeams(detail,token),
                     ()=>Text("status",L("record.loading")),token);
@@ -172,10 +174,12 @@ namespace AstralOath.Client.Arena
                 detailScope=null;
             }
         }
+        private static bool Competitive(JToken record) => (string)record?["mode"] is "arena" or "tower";
+
         private bool ReplayAvailable(JObject detail)
         {
             string archive=(string)detail?["presentation"]?["archiveId"];
-            return play!=null&&(bool?)detail?["record"]?["replayAvailable"]==true&&archive?.Length==32&&
+            return play!=null&&Competitive(detail?["record"])&&(bool?)detail?["record"]?["replayAvailable"]==true&&archive?.Length==32&&
                 archive.All(c=>c is >= '0' and <= '9' or >= 'a' and <= 'f');
         }
         private string Column(JObject detail,int side)

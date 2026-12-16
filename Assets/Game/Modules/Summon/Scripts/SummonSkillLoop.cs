@@ -18,9 +18,12 @@ namespace AstralOath.Client.Summon
 
         private const double PosterSeconds = 3.25d;
         private const double PosterFade = .375d;
-        // Reference 6.420–6.544 stays dark. The cast continues behind the fade to 6.956.
-        private const double BlackHold = .124d;
-        private const double SkillFade = .412d;
+        // At 6.420 the poster is gone. There is already a faint silhouette at 6.503,
+        // and the cast is fully exposed at 6.956. Preparing the live stage must not
+        // add a cold load to this interval.
+        private const double PrepareAt = PosterSeconds - .5d;
+        private const double BlackHold = .05d;
+        private const double SkillFade = .536d - BlackHold;
         private const double HeroReturn = 1.10d;
         private const double HeroHold = 2.65d;
         private const double ExitFade = .5d;
@@ -54,7 +57,8 @@ namespace AstralOath.Client.Summon
             private readonly bool savedEnabled, savedRaycast;
             private UiAudioPlayback sound;
             private int resumeSample = -1;
-            private bool selected, paused, disposed;
+            private bool selected, paused, disposed, casting;
+            internal bool KeepDimStage { get; set; }
             private double elapsed, lastTime;
             private BattleSkillPreviewSession battle;
             private int lastRenderedFrame = -1;
@@ -95,7 +99,7 @@ namespace AstralOath.Client.Summon
                     elapsed = 0;
                     HideSkill();
                 }
-                else if (audio && clip.originalAudio && battle != null)
+                else if (audio && clip.originalAudio && casting)
                 {
                     if (pause)
                     {
@@ -108,7 +112,7 @@ namespace AstralOath.Client.Summon
                         resumeSample = -1;
                     }
                 }
-                if (battle != null && !clip.originalAudio) battle.SetPaused(pause);
+                if (casting && !clip.originalAudio) battle.SetPaused(pause);
                 selected = showFeaturedBanner;
                 paused = pause;
             }
@@ -141,24 +145,27 @@ namespace AstralOath.Client.Summon
                     return;
                 }
                 double skillStart = PosterSeconds + PosterFade;
+                if (battle == null && elapsed >= PrepareAt)
+                {
+                    // Build the offscreen target, actors, effects and banks while the poster
+                    // covers them. Neither the live action nor its audio has started yet.
+                    battle = clip.preview.PrepareBanner(output, KeepDimStage);
+                    skillSeconds = battle.Duration;
+                    lastTime = Time.realtimeSinceStartupAsDouble;
+                }
                 double skillTime = elapsed - skillStart;
                 if (skillTime < 0)
                 {
                     scenery.alpha = hero.alpha = offer.alpha = Ramp(-skillTime / PosterFade);
                     return;
                 }
-                if (battle == null)
+                if (!casting)
                 {
-                    battle = clip.preview.Create(output);
-                    skillSeconds = battle.Duration;
+                    casting = true;
                     output.enabled = true;
                     sound = UiAudioPlayback.Play(audio, clip.originalAudio);
-                    // Resource preparation can take time on the first visit. Start sound and
-                    // motion together once the live stage can present its first frame.
-                    elapsed = skillStart;
-                    lastTime = Time.realtimeSinceStartupAsDouble;
-                    skillTime = 0;
-                    frameSeconds = 0;
+                    // Only the part of this frame after the cut belongs to the action.
+                    frameSeconds = skillTime;
                 }
                 double exitTime = skillTime - skillSeconds - HeroHold;
                 if (RotateAtBlack && exitTime >= ExitFade)
@@ -195,6 +202,7 @@ namespace AstralOath.Client.Summon
 
             private void HideSkill()
             {
+                casting = false;
                 UiAudioPlayback.End(ref sound);
                 resumeSample = -1;
                 if (battle != null)

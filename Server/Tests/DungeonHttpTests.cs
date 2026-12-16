@@ -142,7 +142,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
         Assert.Equal(1400,await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner)));
-        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM battle_record WHERE source_id=@id AND completed_at IS NOT NULL AND mode='dungeon'",("@id",id)));
+        await AssertNoReplay(f,id);
     }
 
     [MySqlFact]
@@ -193,7 +193,7 @@ public sealed partial class DungeonHttpTests
     }
 
     [MySqlFact]
-    public async Task TerminalRewardOverflowRollsBackCommandTapeOutcomeAndAuditThenRetriesOriginalInput()
+    public async Task TerminalRewardOverflowRollsBackCommandOutcomeAndAuditThenRetriesOriginalInput()
     {
         await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
         await f.Execute("INSERT INTO inventory_artifact_material(player_id,realm_id,material_id,balance) VALUES(@player,@realm,'gold',1000000000) ON DUPLICATE KEY UPDATE balance=1000000000",("@player",owner));
@@ -205,13 +205,12 @@ public sealed partial class DungeonHttpTests
         {
             var command=Command(id,invite.GetProperty("contentHash").GetString()!,snapshot);
             long commands=await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id));
-            long frames=await f.Count("SELECT COUNT(*) FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.source_id=@id",("@id",id));
             using var response=await client.PostAsJsonAsync(path+"/commands",command);
             if(response.StatusCode==HttpStatusCode.Conflict)
             {
                 Assert.Equal("resource_overflow",(await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());failed=command;
                 Assert.Equal(commands,await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id)));
-                Assert.Equal(frames,await f.Count("SELECT COUNT(*) FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.source_id=@id",("@id",id)));
+                await AssertNoReplay(f,id);
                 Assert.Equal(0,await f.Count("SELECT outcome FROM dungeon_battle WHERE id=@id",("@id",id)));break;
             }
             Assert.Equal(HttpStatusCode.OK,response.StatusCode);
@@ -225,19 +224,43 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(5000,await f.Balance(owner,"gold"));
     }
 
-    [MySqlFact]
-    public async Task MonsterRecordDoesNotPretendToHaveAHeroAvatar()
+    private static async Task AssertNoReplay(Fixture f,string id)
     {
-        await using var f=await Fixture.Create();var (client,_,heroes)=await f.Player();using var account=client;
-        var invite=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
-        string id=invite.GetProperty("roomId").GetString()!;
-        using var query=new MySqlCommand("SELECT metadata FROM battle_record WHERE source_id=@id",f.Db);query.Parameters.AddWithValue("@id",id);
-        using var metadata=JsonDocument.Parse((string)(await query.ExecuteScalarAsync())!);
-        Assert.Equal(JsonValueKind.Null,metadata.RootElement.GetProperty("enemy").GetProperty("avatarId").ValueKind);
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM battle_record WHERE source_id=@id",("@id",id)));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation LIKE 'battle.record.%' AND subject_id=@id",("@id",id)));
     }
 
     [MySqlFact]
-    public async Task AbandonedBattleRemainsCloudReplayableWithoutInventingAnEngineOutcome()
+    public async Task FrozenPresentationIsCheckedWithoutPublishingDungeonHistory()
+    {
+        await using var f=await Fixture.Create();var (client,_,heroes)=await f.Player();using var account=client;
+        var request=new{requestId=SocialFixture.Id(),heroInstanceIds=heroes};
+        var invite=await SocialFixture.Post(client,Api+"/stages/gold_1/start",request);
+        string id=invite.GetProperty("roomId").GetString()!,path=Api+"/battles/"+id;
+        await AssertNoReplay(f,id);
+        Assert.Equal(PresentationFixture.Archive,await f.Text("SELECT frozen->>'$.presentationArchiveId' FROM dungeon_battle WHERE id=@id",("@id",id)));
+        var command=Command(id,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot"));
+        await f.Execute("UPDATE dungeon_battle SET frozen=JSON_SET(frozen,'$.presentationArchiveId',@other) WHERE id=@id",("@id",id),("@other",new string('b',32)));
+        using var retry=await client.PostAsJsonAsync(Api+"/stages/gold_1/start",request);
+        using var read=await client.GetAsync(path);
+        using var submit=await client.PostAsJsonAsync(path+"/commands",command);
+        foreach(var failed in new[]{retry,read,submit})
+        {
+            Assert.Equal(HttpStatusCode.Conflict,failed.StatusCode);
+            Assert.Equal("battle_presentation_changed",(await failed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        }
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id)));
+        // A pre-change battle does not carry a frozen presentation ID. Never relabel it with today's assets.
+        await f.Execute("UPDATE dungeon_battle SET frozen=JSON_REMOVE(frozen,'$.presentationArchiveId') WHERE id=@id",("@id",id));
+        using var old=await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.Conflict,old.StatusCode);
+        Assert.False((await SocialFixture.Get(client,path+"/result")).GetProperty("finished").GetBoolean());
+        Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
+        await AssertNoReplay(f,id);
+    }
+
+    [MySqlFact]
+    public async Task AbandonedBattleRemainsPrivateWithoutInventingAnEngineOutcome()
     {
         await using var f=await Fixture.Create();var (client,owner,heroes)=await f.Player();using var account=client;
         var invite=await SocialFixture.Post(client,Api+"/stages/gold_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
@@ -245,30 +268,23 @@ public sealed partial class DungeonHttpTests
         var last=invite.GetProperty("opening").GetProperty("snapshot");
         Assert.Equal((int)BattleOutcome.InProgress,last.GetProperty("outcome").GetInt32());
         long gold=await f.Balance(owner,"gold");
-        long record=await f.Count("SELECT id FROM battle_record WHERE source_id=@id",("@id",id));
+        await AssertNoReplay(f,id);
         for(int retry=0;retry<2;retry++)
             Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(Api+"/battles/"+id+"/abandon",new{})).StatusCode);
         await f.Social.Factory.DisposeAsync();
         using var restarted=f.Social.Restart();using var second=restarted.CreateBattleClient();
         second.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
-        using var response=await second.GetAsync("/api/battle-records/"+record);
-        Assert.Equal(HttpStatusCode.OK,response.StatusCode);
-        var detail=await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("abandoned",detail.GetProperty("record").GetProperty("terminalReason").GetString());
-        Assert.Equal((int)BattleOutcome.InProgress,detail.GetProperty("result").GetProperty("outcome").GetInt32());
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(last.GetRawText()),JsonNode.Parse(detail.GetProperty("result").GetRawText())));
-        var records=await SocialFixture.Get(second,"/api/battle-records?scope=mine&limit=20");
-        Assert.Contains(records.GetProperty("records").EnumerateArray(),r=>r.GetProperty("id").GetString()==record.ToString() &&
-            r.GetProperty("terminalReason").GetString()=="abandoned");
-        var tape=await SocialFixture.Get(second,"/api/battle-records/"+record+"/replay?after=-1&limit=20");
-        Assert.NotEmpty(tape.GetProperty("steps").EnumerateArray());
+        var result=await SocialFixture.Get(second,Api+"/battles/"+id+"/result");
+        Assert.True(result.GetProperty("abandoned").GetBoolean());
+        Assert.Equal((int)BattleOutcome.InProgress,result.GetProperty("outcome").GetInt32());
+        await AssertNoReplay(f,id);
         Assert.Equal(gold,await f.Balance(owner,"gold"));
         Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
-        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='battle.record.abandon' AND subject_id=@id",("@id",id)));
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.abandon' AND subject_id=@id",("@id",id)));
     }
 
     [MySqlFact]
-    public async Task IntermediateWaveSurvivesRestartAndCloudReplayWithoutEarlyRewardOrSecondCharge()
+    public async Task IntermediateWaveSurvivesRestartWithoutReplayEarlyRewardOrSecondCharge()
     {
         await using var f=await Fixture.Create();await f.UseWaves();
         var (client,owner,heroes)=await f.Player();using var account=client;
@@ -293,7 +309,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(gold,await f.Balance(owner,"gold"));
         Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
         Assert.False((await SocialFixture.Get(client,path+"/result")).GetProperty("finished").GetBoolean());
-        long record=await f.Count("SELECT id FROM battle_record WHERE source_id=@id",("@id",id));
+        await AssertNoReplay(f,id);
         await f.Execute("DELETE FROM dungeon_config WHERE realm_id=@realm");
         await using var restarted=f.Social.Restart();using var second=restarted.CreateBattleClient();
         second.DefaultRequestHeaders.Authorization=client.DefaultRequestHeaders.Authorization;
@@ -309,17 +325,15 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(gold+5000,await f.Balance(owner,"gold"));
         Assert.Equal(energy-8,await f.Balance(owner,"energy"));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
-        var detail=await SocialFixture.Get(second,"/api/battle-records/"+record);
-        Assert.Equal(1,detail.GetProperty("initial").GetProperty("wave").GetProperty("index").GetInt32());
-        Assert.Equal(2,detail.GetProperty("result").GetProperty("wave").GetProperty("index").GetInt32());
-        var tape=await SocialFixture.Get(second,"/api/battle-records/"+record+"/replay?after=-1&limit=20");
-        var serialized=tape.GetRawText();
-        Assert.Contains("enemy-w1-1",serialized);Assert.Contains("enemy-w2-1",serialized);
+        var end=(await SocialFixture.Get(second,path)).GetProperty("snapshot");
+        Assert.Equal(2,end.GetProperty("wave").GetProperty("index").GetInt32());
+        Assert.Equal((int)BattleOutcome.AllyVictory,end.GetProperty("outcome").GetInt32());
+        await AssertNoReplay(f,id);
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE id=@id",("@id",id)));
     }
 
     [MySqlFact]
-    public async Task AbandoningAfterTheFirstWaveKeepsTheSecondWaveInCloudHistoryAndNeverAwardsLoot()
+    public async Task AbandoningInTheSecondWaveKeepsPrivateCommandsAndNeverAwardsLoot()
     {
         await using var f=await Fixture.Create();await f.UseWaves();
         var (client,owner,heroes)=await f.Player();using var account=client;
@@ -329,11 +343,11 @@ public sealed partial class DungeonHttpTests
         var first=await SocialFixture.Post(client,path+"/commands",Command(id,invite.GetProperty("contentHash").GetString()!,invite.GetProperty("opening").GetProperty("snapshot")));
         Assert.Equal(2,first.GetProperty("snapshot").GetProperty("wave").GetProperty("index").GetInt32());
         for(int n=0;n<2;n++)Assert.Equal(HttpStatusCode.NoContent,(await client.PostAsJsonAsync(path+"/abandon",new{})).StatusCode);
-        long record=await f.Count("SELECT id FROM battle_record WHERE source_id=@id",("@id",id));
-        var detail=await SocialFixture.Get(client,"/api/battle-records/"+record);
-        Assert.Equal("abandoned",detail.GetProperty("record").GetProperty("terminalReason").GetString());
-        Assert.Equal(2,detail.GetProperty("result").GetProperty("wave").GetProperty("index").GetInt32());
-        Assert.Equal((int)BattleOutcome.InProgress,detail.GetProperty("result").GetProperty("outcome").GetInt32());
+        await AssertNoReplay(f,id);
+        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM dungeon_command WHERE battle_id=@id",("@id",id)));
+        var result=await SocialFixture.Get(client,path+"/result");
+        Assert.True(result.GetProperty("abandoned").GetBoolean());
+        Assert.Equal((int)BattleOutcome.InProgress,result.GetProperty("outcome").GetInt32());
         Assert.Equal(gold,await f.Balance(owner,"gold"));
         Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.reward' AND subject_id=@id",("@id",id)));
     }
@@ -377,7 +391,6 @@ public sealed partial class DungeonHttpTests
         internal MySqlConnection Db {get;private init;}=null!;
         internal string Catalog {get;private init;}="";
         private (ulong Revision,string Catalog,string Enemies,string Monsters)? saved;
-        private readonly List<string> players=[];
         internal static async Task<Fixture> Create()
         {
             var social=await SocialFixture.Create();var db=new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));await db.OpenAsync();
@@ -425,7 +438,7 @@ public sealed partial class DungeonHttpTests
         });
         internal async Task<(HttpClient Client,string Owner,string[] Heroes)> Player()
         {
-            var (client,owner)=await Social.Guest();players.Add(owner);
+            var (client,owner)=await Social.Guest();
             var ids=InventoryTests.AssertStarters(await InventoryTests.Read(client,default));
             await Execute("UPDATE inventory_hero SET level=60,stars=6 WHERE player_id=@player AND realm_id=@realm",("@player",owner));
             return(client,owner,ids);
@@ -451,11 +464,6 @@ public sealed partial class DungeonHttpTests
             {
                 if(saved is {} old)await Execute("INSERT INTO dungeon_config(realm_id,revision,catalog,enemies,monsters) VALUES(@realm,@revision,@catalog,@enemies,@monsters) ON DUPLICATE KEY UPDATE revision=@revision,catalog=@catalog,enemies=@enemies,monsters=@monsters",("@revision",old.Revision),("@catalog",old.Catalog),("@enemies",old.Enemies),("@monsters",old.Monsters));
                 else await Execute("DELETE FROM dungeon_config WHERE realm_id=@realm");
-                foreach(var owner in players)
-                {
-                    await Execute("DELETE s FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.mode='dungeon' AND r.ally_id=@player",("@player",owner));
-                    await Execute("DELETE FROM battle_record WHERE mode='dungeon' AND ally_id=@player",("@player",owner));
-                }
             }
             finally {await Db.DisposeAsync();await Social.DisposeAsync();}
         }

@@ -87,7 +87,17 @@ namespace AstralOath.Client.Dungeons
                 IsRosterVisible=()=>rosterVisible,RevealRoster=()=>{rosterVisible=true;Panels();}
             });
             await controller.OpenAsync(scope,records,FormationRows(loaded.Squads));
-            sweep=new DungeonSweep(services,locale,loaded.Page,stage,scope,PaintEnergy,()=>overlays.CloseOverlay("sweep"));
+            var icon=view.Get<Image>("sweepIcon");
+            void RefreshSweep()
+            {
+                // Keep the hit target live so a locked entry can explain its requirements.
+                bool available=sweep.Available;
+                icon.color=available?Color.white:new Color32(45,42,46,255);
+                sweepButton.targetGraphic.color=available?Color.white:new Color32(255,255,255,48);
+            }
+            sweep=new DungeonSweep(services,locale,loaded.Page,stage,scope,PaintEnergy,
+                ()=>{overlays.CloseOverlay("sweep");RefreshSweep();});
+            RefreshSweep();
             sweepButton.gameObject.SetActive(true);
             sweepButton.Bind(scope,_=>{if(!sweep.Busy)OpenPanel("sweep",sweep.Open);return Task.CompletedTask;});
             PaintEnemies(loaded.Enemies??Array.Empty<DungeonEnemyDto>(),scope);PaintRewards(stage,scope);

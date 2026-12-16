@@ -188,7 +188,10 @@ namespace AstralOath.Client.BattleScene
                     ApplyLayout(node);
                     break;
                 case "BGSHOW":
-                    backgroundTransition.Set((bool?)node["show"] == true, Number(node, "time") / 1000f);
+                    // Ordinary summon banners retain their configured stage behind the action.
+                    // The combat, replay and cut-in curtains keep their source behavior.
+                    float brightness = (bool?)node["show"] == true ? 1f : KeepDimStage ? .34f : 0f;
+                    backgroundTransition.Set(brightness, Number(node, "time") / 1000f);
                     break;
                 case "DARK":
                     int darkOrder = Number(node, "globalZ", -1f) > 0f ? 91 : -20;

@@ -21,7 +21,9 @@ namespace AstralOath.Client.Home
                 Enum.TryParse(instance.name.Substring(InstancePrefix.Length), out page);
         }
 
-        public static void ShowPage(BindingMap map, AccountHeaderPage page)
+        public static void ShowPage(BindingMap map, AccountHeaderPage page) => ShowPage(map, page, true);
+
+        public static void ShowPage(BindingMap map, AccountHeaderPage page, bool actionsAvailable)
         {
             var help = map.Require<GameButton>("help");
             help.gameObject.SetActive(page != AccountHeaderPage.Home);
@@ -47,7 +49,7 @@ namespace AstralOath.Client.Home
             {
                 bool bag = page == AccountHeaderPage.Bag || page == AccountHeaderPage.ArtifactBag;
                 bool restricted = bag || page == AccountHeaderPage.Growth || page == AccountHeaderPage.Skill;
-                bool bright = !restricted || key == "chat" || bag && key == "bag";
+                bool bright = actionsAvailable && (!restricted || key == "chat" || bag && key == "bag");
                 var group = map.Require<CanvasGroup>(key + "Group");
                 group.alpha = bright ? 1f : .24f;
                 group.interactable = bright && !(bag && key == "bag");

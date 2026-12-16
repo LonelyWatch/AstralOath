@@ -93,6 +93,35 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator DungeonDirectoryOnlyDimsItsUnavailableHeaderShortcuts()
+        {
+            using var owner = new BindingScope(default);
+            var assets = ActualAssets();
+            using var http = new HttpClient(new Feed(InspectionRows(assets.Index)));
+            var opening = Compose(owner, assets, http);
+            yield return Await(opening);
+            var root = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Dungeons/Res/Prefab/DungeonMenu.prefab"));
+            try
+            {
+                root.SetActive(true);
+                var header = root.GetComponent<BindingMap>().Require<BindingMap>("header");
+                opening.Result.Services.BindHeader(header, owner);
+                foreach (var key in AccountHeader.ActionKeys)
+                {
+                    var group = header.Require<CanvasGroup>(key + "Group");
+                    Assert.That(group.alpha, Is.EqualTo(.24f).Within(.01f), key);
+                    Assert.That(group.interactable || group.blocksRaycasts, Is.False, key);
+                }
+                Assert.That(header.Require<GameObject>("energyToken").activeSelf, Is.True);
+                Assert.That(header.Require<GameButton>("help").gameObject.activeSelf, Is.True);
+                AccountHeader.ShowPage(header, AccountHeaderPage.Hero);
+                Assert.That(header.Require<CanvasGroup>("moreGroup").alpha, Is.EqualTo(1f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [UnityTest]
         public IEnumerator ActualNavigationDelegatesComposeInspectionArtAndSquadWireShapes()
         {
             using var owner=new BindingScope(CancellationToken.None);

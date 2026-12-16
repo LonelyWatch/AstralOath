@@ -34,6 +34,9 @@ namespace AstralOath.Client.Dungeons
         string Text(string key, params object[] values) =>
             string.Format(CultureInfo.InvariantCulture, locale.Resolve("dungeon.sweep." + key), values);
 
+        // A pending receipt stays reachable even after the original spend depleted the wallet.
+        internal bool Available => services.PendingSweeps.ContainsKey(stage.id) || BlockedReason() == null;
+
         string BlockedReason()
         {
             if (page.sweepRank <= 0 || page.sweepLimit <= 0 || page.revision == 0 || stage.energyCost <= 0 ||
@@ -56,13 +59,22 @@ namespace AstralOath.Client.Dungeons
             // is still retrievable by id, regardless of the current price or catalog.
             var blocked = pending == null ? BlockedReason() : null;
             panel.Require<GameText>("title").text = Text("title");
-            summary.rectTransform.anchoredPosition = new Vector2(0, blocked == null ? 175 : 40);
+            var banner = (RectTransform)panel.Require<BindingMap>("banner").transform;
+            var cancelRect = (RectTransform)cancel.transform;
+            var confirmRect = (RectTransform)confirm.transform;
+            void ShowActions(bool purchase)
+            {
+                banner.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, purchase ? 680 : 478);
+                quantity.gameObject.SetActive(purchase);
+                cost.gameObject.SetActive(purchase);
+                confirm.gameObject.SetActive(purchase);
+                // Preserve the shared controls' bottom inset, including when the panel is reused.
+                cancelRect.anchoredPosition = new Vector2(purchase ? -confirmRect.anchoredPosition.x : 0,
+                    cancelRect.anchoredPosition.y);
+                panel.Require<GameText>("cancelLabel").text = locale.Resolve(purchase ? "dungeon.cancel" : "dungeon.confirm");
+            }
             summary.text = blocked ?? stage.displayName;
-            quantity.gameObject.SetActive(blocked == null);
-            cost.gameObject.SetActive(blocked == null);
-            confirm.gameObject.SetActive(blocked == null);
-            ((RectTransform)cancel.transform).anchoredPosition = new Vector2(blocked == null ? -166 : 0, -161);
-            panel.Require<GameText>("cancelLabel").text = locale.Resolve(blocked == null ? "dungeon.cancel" : "dungeon.confirm");
+            ShowActions(blocked == null);
             cancel.interactable = true;
             cancel.BindBack(scope, () => { if (!Busy) close(); return Task.CompletedTask; });
             if (blocked != null) return;
@@ -153,12 +165,7 @@ namespace AstralOath.Client.Dungeons
                         {
                             // A rejected retry ends the old order. Never turn the retry button
                             // into a new purchase using an obsolete quantity range.
-                            confirm.gameObject.SetActive(false);
-                            quantity.gameObject.SetActive(false);
-                            cost.gameObject.SetActive(false);
-                            summary.rectTransform.anchoredPosition = new Vector2(0, 40);
-                            ((RectTransform)cancel.transform).anchoredPosition = new Vector2(0, -161);
-                            panel.Require<GameText>("cancelLabel").text = locale.Resolve("dungeon.confirm");
+                            ShowActions(false);
                         }
                     }
                 }

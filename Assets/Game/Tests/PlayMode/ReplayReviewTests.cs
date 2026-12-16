@@ -66,6 +66,42 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(45000)]
+        public IEnumerator OldDungeonAndOtherModesStayOutOfTheRecordPage()
+        {
+            var page = (JArray)records.DeepClone();
+            page[1]["mode"] = "dungeon";
+            page[2]["mode"] = "unknown";
+            using var peer = new Peer(page, detail, tape);
+            using var api = new BattleRecordApi(peer.Endpoint, "fixture-only-not-a-session");
+            using var stage = new Stage();
+            using var scope = new BindingScope(default);
+            var view = BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
+            var binder = Binder(view, api, () => Task.CompletedTask, (d,t,c) => Task.CompletedTask, _ => true);
+            yield return Await(binder.OpenAsync(scope));
+            Assert.That(Rows(view.Root.GetComponent<BindingMap>()).Length, Is.EqualTo(18));
+        }
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator AStaleDungeonDetailCannotOpenOrFetchReplayFrames()
+        {
+            var response = (JObject)detail.DeepClone();
+            response["record"]["mode"] = "dungeon";
+            using var peer = new Peer(records, response, tape);
+            using var api = new BattleRecordApi(peer.Endpoint, "fixture-only-not-a-session");
+            using var stage = new Stage();
+            using var scope = new BindingScope(default);
+            var view = BattleRecords.ForInstance(stage.Create("Assets/Game/Modules/Arena/Res/Prefab/BattleRecords.prefab"));
+            var map = view.Root.GetComponent<BindingMap>();
+            var binder = Binder(view, api, () => Task.CompletedTask, (d,t,c) => Task.CompletedTask, _ => true);
+            yield return Await(binder.OpenAsync(scope));
+            Click(RowFor(map, (string)detail["record"]["id"]), "replay");
+            yield return Until(() => map.Require<GameText>("status").text == locale.Resolve("record.error"),
+                "An ineligible record must be rejected before opening the detail panel.");
+            Assert.That(map.Require<GameObject>("detail").activeInHierarchy, Is.False);
+            Assert.That(peer.Requests.Any(x => x.Target.Contains("/replay?")), Is.False);
+        }
+
+        [UnityTest,Timeout(45000)]
         public IEnumerator ActualPageRequestsMineAllAndCursorAndPreservesDisabledLastPage()
         {
             using var peer=new Peer(records,detail,tape);

@@ -20,6 +20,27 @@ namespace AstralOath.Client.Common
         public void SetLayoutVertical()=>Arrange();
         protected override void OnEnable(){base.OnEnable();Arrange();}
         protected override void OnRectTransformDimensionsChange(){base.OnRectTransformDimensionsChange();Arrange();}
+        // The ready page scales its 1920 x 1080 design area as a unit. Position the
+        // tools and their contents in one pass so the PvP layout cannot resize a child
+        // after its parent has been calibrated by the PvE page.
+        void ArrangeReadyTools(RectTransform sort, RectTransform search)
+        {
+            static void Place(RectTransform rect, Vector2 anchor, float x, float y, float width, float height)
+            {
+                rect.anchorMin = rect.anchorMax = anchor;
+                rect.sizeDelta = new Vector2(width, height);
+                rect.anchoredPosition = new Vector2(x, y) + Vector2.Scale(rect.pivot - Vector2.one * .5f, rect.sizeDelta);
+            }
+            var left = new Vector2(0, .5f);
+            Place(sort, Vector2.up, 238, -36, 220, 60);
+            Place(DirectoryLayout.Role(sort, "Filter icon"), left, 22, 0, 36, 36);
+            Place(bindings.Require<GameText>("order").rectTransform, left, 109, 0, 126, 54);
+            if (!bound) Place(bindings.Require<Image>("orderPowerIcon").rectTransform, left, 191, 0, 39, 39);
+            Place(search, Vector2.one, -108, -36, 184, 60);
+            Place(DirectoryLayout.Role(search, "Magnifier"), left, 30, 0, 36, 36);
+            Place(bindings.Require<GameText>("searchCaption").rectTransform, left, 108, 0, 116, 54);
+        }
+
         public void Arrange()
         {
             if(applying||!bindings||!DirectoryLayout.CanWrite(this))return;
@@ -39,10 +60,14 @@ namespace AstralOath.Client.Common
                 Box(Find(add,"Add"),.35f,.11f,.30f,.38f);Box(Find(add,"Add squad"),.02f,.53f,.96f,.35f);
                 var list=bindings.Require<ScrollRect>("list");var roster=(RectTransform)list.transform.parent;
                 Box(roster,pve?.706f:.817f,.092f,pve?.294f:.183f,.908f,false,true,1);Box((RectTransform)list.transform,0,.074f,1,.926f);
-                var sort=Button("sort");Box(sort,.030f,.012f,.473f,.061f);Box(Find(sort,"Filter icon"),.01f,.16f,.17f,.68f);
-                Box(bindings.Require<GameText>("order").rectTransform,.20f,0,.61f,1);
-                if(!bound)Box(bindings.Require<Image>("orderPowerIcon").rectTransform,.78f,.18f,.18f,.64f);
-                var search=Button("search");Box(search,.52f,.01f,.46f,.072f);Box(Find(search,"Magnifier"),.037f,.13f,.21f,.74f);Box(bindings.Require<GameText>("searchCaption").rectTransform,.27f,0,.67f,1);
+                if (pve) ArrangeReadyTools(Button("sort"), Button("search"));
+                else
+                {
+                    var sort=Button("sort");Box(sort,.030f,.012f,.473f,.061f);Box(Find(sort,"Filter icon"),.01f,.16f,.17f,.68f);
+                    Box(bindings.Require<GameText>("order").rectTransform,.20f,0,.61f,1);
+                    if(!bound)Box(bindings.Require<Image>("orderPowerIcon").rectTransform,.78f,.18f,.18f,.64f);
+                    var search=Button("search");Box(search,.52f,.01f,.46f,.072f);Box(Find(search,"Magnifier"),.037f,.13f,.21f,.74f);Box(bindings.Require<GameText>("searchCaption").rectTransform,.27f,0,.67f,1);
+                }
                 var power=bindings.Require<GameText>("teamSize").rectTransform;var footer=(RectTransform)power.parent;
                 Box(footer,.109f,.693f,.701f,.297f,false,false,.5f,0);
                 var symbol=Find(footer,"Formation symbol");Box(symbol,.239f,.125f,.072f,.316f);Box(Find(symbol,"Formation"),.13f,.13f,.74f,.74f);

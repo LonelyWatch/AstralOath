@@ -84,6 +84,7 @@ namespace AstralOath.Client.BattleScene
         public float StageTime => time;
         internal float FullDuration { get; private set; }
         internal float CutinRemainingSeconds => cinematic?.CutinRemainingSeconds ?? 0f;
+        internal bool KeepDimStage { set => cinematic.KeepDimStage = value; }
         public IReadOnlyList<float> HitTimes { get; private set; } = Array.Empty<float>();
 
         public BattleSkillPresentation(Transform worldRoot, TextAsset[] graphs, BattleSkillPresentationAsset[] assets,

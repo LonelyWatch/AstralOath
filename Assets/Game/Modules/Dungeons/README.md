@@ -1,8 +1,10 @@
 # Dungeons
 
+副本的结算、扫荡资格和编队由本模块处理，不提供战斗记录入口。备战选人区使用通用编队的备战布局。折叠按钮单独占位，搜索与排序的子控件由 `FormationLayout` 一次排好。
+
 扫荡响应丢失时，回到该关确认原请求，找回收据后重新读取当前余额。正常战败按入场费用向下取整返还一半体力，主动退出或平局不返还。怪物等级读取关卡模板，难度一普通怪 20 级、首领 30 级。
 
-准备页的「扫荡」使用 `InfoModal` 和 `QuantitySelect`。账号达到 10 级且该关卡曾连续通关两次后开放。实际资格看目录下发的 `sweepRank` 和本关 `sweepUnlocked`，后续败北清空连胜计数仍保留资格。可选次数上限取 `sweepLimit` 与当前体力可支付次数中的较小值。修改准备页时保留 `BuildSweep`，已有旧版预制可单独运行 `AstralOath.Editor.DungeonUiAuthor.AddSweep` 补齐按钮与数量弹窗。
+准备页右下角的扫荡入口复用黑色通用按钮和 `IconMenuQuick` 闪电图标。未达条件时图标暗化，仍可点开说明。提示与次数选择共用 `SourceConfirmation` 渐变横幅，横向贴屏，独立于编队区域的缩放。选择次数和领取展示分别使用 `QuantitySelect` 和 `RewardNotice`。账号达到 10 级且该关卡曾连续通关两次后开放。实际资格看目录下发的 `sweepRank` 和本关 `sweepUnlocked`，后续败北清空连胜计数仍保留资格。可选次数上限取 `sweepLimit` 与当前体力可支付次数中的较小值。修改准备页时保留 `BuildSweep`，已有旧版预制可单独运行 `AstralOath.Editor.DungeonUiAuthor.AddSweep` 补齐按钮与数量弹窗。
 
 副本难度与配队双向切换使用黑场，准备页复用 `FormationPresenter` 的页内待机模型。选队仍等待服务端确认，切回最近已完整显示的队伍时复用角色和渲染纹理。长按奖励时应在弹板出现后继续验证原物品格的射线命中，覆盖装备、材料和退出页面。整理模式保持普通点选。
 

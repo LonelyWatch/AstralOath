@@ -29,7 +29,11 @@ namespace AstralOath.Client.Tests
         public IEnumerator EndOfRosterAndExpandedGridKeepExistingCards() => Exercise(true);
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator CrossingHalfStepDoesNotFlashTheOverlappingStrip() => Exercise(false, compareFrames: true);
+        public IEnumerator CrossingHalfStepDoesNotFlashTheOverlappingStrip()
+        {
+            foreach (var size in new[] { new Vector2Int(1920,1080), new Vector2Int(1280,960), new Vector2Int(2560,1080) })
+                yield return Exercise(false, compareFrames: true, viewportSize: size);
+        }
 
         [UnityTest, Timeout(60000)]
         public IEnumerator SlowPortraitLoadsStayAheadOfScrollAndReversal() => Exercise(false, delaySprites: true);
@@ -64,9 +68,10 @@ namespace AstralOath.Client.Tests
             finally { RenderTexture.active = previous; Object.Destroy(pixels); }
         }
 
-        private static IEnumerator Exercise(bool fromEnd, bool compareFrames = false, bool delaySprites = false)
+        private static IEnumerator Exercise(bool fromEnd, bool compareFrames = false, bool delaySprites = false, Vector2Int? viewportSize = null)
         {
-            using var render = new AnchorRenderScope(new Vector2Int(1920, 1080));
+            var size = viewportSize ?? new Vector2Int(1920, 1080);
+            using var render = new AnchorRenderScope(size);
             using var owner = new BindingScope(default);
             var host = Object.Instantiate(Assets.LoadAssetAtPath<GameObject>(
                 "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"), render.Root.transform, false);
@@ -103,7 +108,7 @@ namespace AstralOath.Client.Tests
             {
                 if (string.IsNullOrEmpty(output)) return;
                 render.Layer();
-                render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, 1920, 1080) }, output, null);
+                render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, size.x, size.y) }, output, null);
             }
             BindingMap[] Rows() => scroll.content.GetComponentsInChildren<BindingMap>()
                 .Where(row => row.transform.parent == scroll.content).ToArray();
@@ -154,6 +159,14 @@ namespace AstralOath.Client.Tests
                 foreach (float index in new[] { 4f, 4.25f, 4.49f, 4.4999f, 4.5001f, 4.51f, 4.75f, 5f })
                 {
                     Move(index);
+                    foreach (var row in Rows())
+                    {
+                        float units = (-((RectTransform)row.transform).anchoredPosition.y - focus.FocusLine) / scroll.scrollSensitivity;
+                        Assert.That(units, Is.EqualTo(Mathf.Round(units)).Within(.001f),
+                            "Dragging must not displace a card vertically relative to its slot at " + index);
+                    }
+                    if (index == 4.25f || index == 4.4999f || index == 4.5001f)
+                        Capture("Moving" + Mathf.RoundToInt(index * 10000));
                     var rgb = CaptureStrip(render, strip, "HeroFocus" + Mathf.RoundToInt(index * 10000));
                     if (index == 4.4999f) before = rgb;
                     if (index != 4.5001f) continue;

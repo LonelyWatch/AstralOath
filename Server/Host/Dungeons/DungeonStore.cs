@@ -3,7 +3,6 @@ using System.Text;
 using System.Text.Json;
 using System.Data;
 using AstralOath.Server.Battle;
-using AstralOath.Server.BattleRecords;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Inventory;
@@ -14,7 +13,7 @@ namespace AstralOath.Server.Dungeons;
 
 internal sealed record DungeonStart(string RequestId,string[] HeroInstanceIds);
 internal sealed record DungeonFrozen(DungeonStage Stage,DungeonHero[] Allies,DungeonFormation Enemy,
-    DungeonReward[] Rewards,EquipmentGrant[] Equipment,JsonElement? Monsters=null);
+    DungeonReward[] Rewards,EquipmentGrant[] Equipment,JsonElement? Monsters,string? PresentationArchiveId);
 internal sealed record DungeonLoot(DungeonReward[] Materials,DungeonEquipmentReward[] Equipment);
 internal sealed record DungeonEquipmentReward(string InstanceId,string TemplateId,string Slot,string SetId,int ItemLevel,
     int EnhanceLevel,string Grade,OwnedEquipmentStat MainStat,OwnedEquipmentStat[] Substats,string? EnhancementProfileId)
@@ -134,7 +133,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         {
             if(!CryptographicOperations.FixedTimeEquals(attempt.RequestHash,fingerprint))throw new EntryProblem(409,"request_conflict");
             if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
-            await RequirePresentation(db,tx,attempt.Id,ct);
+            RequirePresentation(attempt);
             room=await Restore(db,tx,attempt,ct);
         }
         else
@@ -150,7 +149,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             if(owned.Any(h=>!HeroLaunchPolicy.Current.Allows(h.HeroId)))throw new EntryProblem(409,"hero_not_available");
             var allies=owned.Select((h,index)=>battle.Freeze(ids[index],slots[index].slot,h)).ToArray();
             ulong seed=ArenaBattleCatalog.NewSeed();
-            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,FreezeEquipment(current.Catalog,stage,seed),battle.FreezeMonsters(current.Monsters));
+            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,FreezeEquipment(current.Catalog,stage,seed),
+                battle.FreezeMonsters(current.Monsters),cache.PresentationArchiveId);
             attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null);
             room=battle.Create(attempt.Id,attempt.Seed,allies,enemies,frozen.Monsters);
             var energy=await RankEnergy.Read(db,tx,owner,ct);
@@ -163,7 +163,6 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
                 """,("@id",attempt.Id),("@request",input.RequestId),("@requestHash",fingerprint),("@stage",stageId),
                 ("@config",current.Revision),("@seed",attempt.Seed),("@rules",attempt.RulesHash),("@frozen",Encode(frozen)));
             await insert.ExecuteNonQueryAsync(ct);
-            await BeginRecord(db,tx,owner,attempt,room,ct);
             await OperationAudit.Record(db,tx,"dungeon.start","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
             await Finish(db,tx,owner,attempt,room.Read(0).Snapshot.Outcome,ct);
         }
@@ -213,7 +212,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await using var tx=await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
         var attempt=await Owned(db,tx,owner,id,ct);
         if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
-        await RequirePresentation(db,tx,id,ct);
+        RequirePresentation(attempt);
         var room=cache.FindBattle(id,attempt.Revision) ?? await Restore(db,tx,attempt,ct);
         var update=room.Read(after);
         await tx.CommitAsync(ct);cache.RememberBattle(id,attempt.Revision,room);return update;
@@ -228,7 +227,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await InventoryStore.LockInventoryOwner(db,tx,owner,ct);
         var attempt=await Owned(db,tx,owner,id,ct);
         if(attempt.Abandoned)throw new EntryProblem(409,"dungeon_abandoned");
-        await RequirePresentation(db,tx,id,ct);
+        RequirePresentation(attempt);
         // A rejected or rolled-back command must never mutate a shared committed room.
         var room=await Restore(db,tx,attempt,ct);
         var result=room.Submit(BattleSide.Ally,command) ?? throw new EntryProblem(403,"dungeon_wrong_side");
@@ -239,8 +238,6 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             await add.ExecuteNonQueryAsync(ct);
             using var revision=Sql(db,tx,owner,"UPDATE dungeon_battle SET revision=revision+1 WHERE "+Scope+" AND id=@id",("@id",id));
             await revision.ExecuteNonQueryAsync(ct);
-            await BattleRecordStore.Append(db,tx,id,BattleSide.Ally,command,0,0,false,
-                new(attempt.RulesHash,result.Snapshot,false,result.Events),ct);
             await Finish(db,tx,owner,attempt,result.Snapshot.Outcome,ct);
             attempt=attempt with{Revision=attempt.Revision+1};
         }
@@ -270,13 +267,11 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         var attempt=await Owned(db,tx,owner,id,ct);
         if(!attempt.Abandoned && attempt.Outcome==0)
         {
-            var last=await Restore(db,tx,attempt,ct);
             using var update=Sql(db,tx,owner,"UPDATE dungeon_battle SET abandoned=1,completed_at=UTC_TIMESTAMP(6) WHERE "+
                 Scope+" AND id=@id AND outcome=0 AND abandoned=0",("@id",id));
             if(await update.ExecuteNonQueryAsync(ct)==1)
             {
                 await RecordProgress(db,tx,owner,attempt.Frozen.Stage.Id,false,ct);
-                await BattleRecordStore.Abandon(db,tx,id,last.Read(0).Snapshot,ct);
                 await OperationAudit.Record(db,tx,"dungeon.abandon","arena_player",owner,"dungeon_battle",id,null,ct);
             }
         }
@@ -370,24 +365,8 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         return room;
     }
 
-    private async Task RequirePresentation(MySqlConnection db,MySqlTransaction tx,string id,CancellationToken ct)
-    {
-        using var query=Sql(db,tx,null,"SELECT JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.presentation.archiveId')) FROM battle_record WHERE source_id=@id",("@id",id));
-        PresentationGate.RequireClient(cache.PresentationArchiveId,await query.ExecuteScalarAsync(ct) as string);
-    }
-
-    private async Task BeginRecord(MySqlConnection db,MySqlTransaction tx,string owner,Attempt attempt,BattlePreviewRoom room,CancellationToken ct)
-    {
-        using var query=Sql(db,tx,owner,"SELECT display_name,avatar_id FROM arena_player WHERE id=@player");
-        RecordSeat ally;
-        await using(var row=await query.ExecuteReaderAsync(ct))
-        {if(!await row.ReadAsync(ct))throw new EntryProblem(401,"unauthorized");ally=new(row.GetString(0),row.GetString(1));}
-        var frozen=attempt.Frozen;
-        string? enemyAvatar=frozen.Enemy.Units[0].Monster==null?frozen.Enemy.Units[0].HeroId:null;
-        var metadata=BattleRecordStore.Metadata(attempt.Seed,attempt.RulesHash,BattlePreviewFactory.RulesVersion,ally,
-            new(frozen.Stage.DisplayName,enemyAvatar!),frozen,cache.PresentationArchiveId);
-        await BattleRecordStore.Begin(db,tx,attempt.Id,EntryEndpoints.RealmId,"dungeon",owner,null,metadata,room.Read(0),ct);
-    }
+    private void RequirePresentation(Attempt attempt) =>
+        PresentationGate.RequireClient(cache.PresentationArchiveId,attempt.Frozen.PresentationArchiveId);
 
     private static MySqlCommand Sql(MySqlConnection db,MySqlTransaction? tx,string? owner,string sql,
         params (string Name,object? Value)[] values)

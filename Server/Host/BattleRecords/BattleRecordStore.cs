@@ -17,6 +17,8 @@ internal sealed record ReplayFrame(int Index, int? Side, long DecisionMillisecon
 /// <summary>Durable immutable event tape. All writes use the caller's battle lock and settlement transaction.</summary>
 internal sealed class BattleRecordStore(IConfiguration config)
 {
+    private const string RecordedMode = "mode IN ('arena','tower')";
+    private const string VisibleRecord = RecordedMode + " AND realm_id=@realm AND completed_at IS NOT NULL";
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { IncludeFields = true };
 
     internal static JsonElement Metadata(ulong seed, string contentHash, uint rules, RecordSeat ally, RecordSeat enemy,
@@ -43,6 +45,7 @@ internal sealed class BattleRecordStore(IConfiguration config)
     internal static async Task Begin(MySqlConnection db, MySqlTransaction tx, string source, string realm, string mode,
         string ally, string? enemy, JsonElement metadata, BattlePreviewUpdate opening, CancellationToken ct)
     {
+        if (mode is not ("arena" or "tower")) throw new ArgumentOutOfRangeException(nameof(mode));
         if (await Id(db, tx, source, ct) is not null) return;
         using var add = Sql(db, tx, """
             INSERT INTO battle_record(source_id,realm_id,mode,ally_id,enemy_id,metadata,initial_snapshot,started_at)
@@ -94,22 +97,9 @@ internal sealed class BattleRecordStore(IConfiguration config)
             await OperationAudit.Record(db,tx,"battle.record.complete","server","battle","battle_record",source,null,ct);
     }
 
-    internal static async Task Abandon(MySqlConnection db,MySqlTransaction tx,string source,BattleSnapshot snapshot,CancellationToken ct)
-    {
-        if(snapshot.BattleId!=source || snapshot.Outcome!=BattleOutcome.InProgress)
-            throw new InvalidDataException("Only the actual in-progress dungeon snapshot can be abandoned.");
-        using var finish=Sql(db,tx,"""
-            UPDATE battle_record SET final_snapshot=@snapshot,outcome=@outcome,turns=@turns,
-                metadata=JSON_SET(metadata,'$.terminalReason','abandoned'),completed_at=UTC_TIMESTAMP(6)
-            WHERE source_id=@source AND mode='dungeon' AND completed_at IS NULL
-            """,("@snapshot",Encode(snapshot)),("@outcome",(int)snapshot.Outcome),("@turns",snapshot.TurnNumber),("@source",source));
-        if(await finish.ExecuteNonQueryAsync(ct)==1)
-            await OperationAudit.Record(db,tx,"battle.record.abandon","server","battle","battle_record",source,null,ct);
-    }
-
     private static async Task<ulong?> Id(MySqlConnection db,MySqlTransaction tx,string source,CancellationToken ct)
     {
-        using var q=Sql(db,tx,"SELECT id FROM battle_record WHERE source_id=@source",("@source",source));
+        using var q=Sql(db,tx,$"SELECT id FROM battle_record WHERE source_id=@source AND {RecordedMode}",("@source",source));
         var result=await q.ExecuteScalarAsync(ct);
         return result is null or DBNull?null:Convert.ToUInt64(result,CultureInfo.InvariantCulture);
     }
@@ -121,29 +111,36 @@ internal sealed class BattleRecordStore(IConfiguration config)
         try{size=BattleRecordRules.Limit(limit);cursor=BattleRecordRules.Cursor(before);}
         catch(ArgumentException){throw new EntryProblem(400,"invalid_record_page");}
         await using var db=await Open(owner,ct);
-        using var q=Sql(db,null,"""
+        // Keep large frozen catalogs out of MySQL's filesort. Only IDs take part in ordering;
+        // the join fetches at most size + 1 summaries in the same consistent read.
+        using var q=Sql(db,null,$"""
+            WITH page_ids AS (
+                SELECT id FROM battle_record
+                WHERE {VisibleRecord}
+                AND (@all=1 OR ally_id=@owner OR enemy_id=@owner) AND (@cursor IS NULL OR id<@cursor)
+                ORDER BY id DESC LIMIT @limit
+            )
             SELECT id,mode,JSON_OBJECT('ally',JSON_EXTRACT(metadata,'$.ally'),'enemy',JSON_EXTRACT(metadata,'$.enemy'),
                 'contentHash',JSON_EXTRACT(metadata,'$.contentHash'),'rulesVersion',JSON_EXTRACT(metadata,'$.rulesVersion'),
                 'presentation',JSON_EXTRACT(metadata,'$.presentation'),'terminalReason',JSON_EXTRACT(metadata,'$.terminalReason')),
-                outcome,turns,started_at,completed_at FROM battle_record
-            WHERE realm_id=@realm AND completed_at IS NOT NULL
-            AND (@all=1 OR ally_id=@owner OR enemy_id=@owner) AND (@cursor IS NULL OR id<@cursor)
-            ORDER BY id DESC LIMIT @limit
+                outcome,turns,started_at,completed_at FROM page_ids JOIN battle_record USING(id)
             """,("@realm",EntryEndpoints.RealmId),("@owner",owner),("@all",scope=="all"),
             ("@cursor",cursor),("@limit",size+1));
-        var records=new List<object>();var ids=new List<ulong>();
+        var page=new List<(ulong Id,object Record)>(size+1);
         await using var rows=await q.ExecuteReaderAsync(ct);
-        while(await rows.ReadAsync(ct)){ids.Add(rows.GetUInt64(0));records.Add(Summary(rows));}
-        bool more=records.Count>size;if(more){records.RemoveAt(size);ids.RemoveAt(size);}
-        return new { records,nextCursor=more?ids[^1].ToString(CultureInfo.InvariantCulture):null };
+        while(await rows.ReadAsync(ct))page.Add((rows.GetUInt64(0),Summary(rows)));
+        // A JOIN does not guarantee the CTE's order, so sort the small page before deriving its cursor.
+        page.Sort((left,right)=>right.Id.CompareTo(left.Id));
+        return new { records=page.Take(size).Select(item=>item.Record).ToArray(),
+            nextCursor=page.Count>size?page[size-1].Id.ToString(CultureInfo.InvariantCulture):null };
     }
 
     internal async Task<object> Detail(string owner,ulong id,CancellationToken ct)
     {
         await using var db=await Open(owner,ct);
-        using var q=Sql(db,null,"""
+        using var q=Sql(db,null,$"""
             SELECT id,mode,metadata,outcome,turns,started_at,completed_at,initial_snapshot,final_snapshot
-            FROM battle_record WHERE id=@id AND realm_id=@realm AND completed_at IS NOT NULL
+            FROM battle_record WHERE id=@id AND {VisibleRecord}
             """,("@id",id),("@realm",EntryEndpoints.RealmId));
         await using var row=await q.ExecuteReaderAsync(ct);
         if(!await row.ReadAsync(ct))throw new EntryProblem(404,"battle_record_not_found");
@@ -157,7 +154,7 @@ internal sealed class BattleRecordStore(IConfiguration config)
         if(after< -1)throw new EntryProblem(400,"invalid_replay_cursor");
         int size;try{size=BattleRecordRules.Limit(limit);}catch(ArgumentException){throw new EntryProblem(400,"invalid_record_page");}
         await using var db=await Open(owner,ct);
-        using(var exists=Sql(db,null,"SELECT id FROM battle_record WHERE id=@id AND realm_id=@realm AND completed_at IS NOT NULL",
+        using(var exists=Sql(db,null,$"SELECT id FROM battle_record WHERE id=@id AND {VisibleRecord}",
             ("@id",id),("@realm",EntryEndpoints.RealmId)))
             if(await exists.ExecuteScalarAsync(ct)is null)throw new EntryProblem(404,"battle_record_not_found");
         using var q=Sql(db,null,"SELECT step_index,frame FROM battle_replay_step WHERE record_id=@id AND step_index>@after ORDER BY step_index LIMIT @limit",

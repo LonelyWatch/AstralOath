@@ -282,6 +282,7 @@ namespace AstralOath.Client.Summon
                 if (!loop || featuredSkillScope != owner) return;
                 featuredSkill = loop.CreatePlayer(view.Raw("featuredSkillCanvas"), view.FeaturedSkillAudio, owner,
                     view.Group("featuredScenery"), view.Group("featuredActorLayer"), view.Group("featuredOfferLayer"));
+                featuredSkill.KeepDimStage = Banner?.payment != SummonBanner.MysticMedals;
                 featuredSkill.RotateAtBlack = Banner?.featuredHeroes?.Length > 1;
                 featuredSkill.SetState(true, PreviewPaused);
                 if (fadeNext) featuredSkill.FadeInPoster();

@@ -65,7 +65,6 @@ namespace AstralOath.Client.Tests
                 squads = new DungeonSquadsDto { selectedSquad = 1, squads = Enumerable.Range(1, 5).Select(n => new DungeonSquadDto
                     { number = n, name = "副本队伍 " + n, heroInstanceIds = n == 1 ? heroes.Select(h => h.instanceId).ToArray() : new string[4] }).ToArray() };
                 var sizes = originalOnly ? new[] { new Vector2Int(2348, 1320) } : new[] { new Vector2Int(1920, 1080), new Vector2Int(2560, 1080), new Vector2Int(1280, 960), new Vector2Int(2348, 1320) };
-                if (sweepOnly) sizes = sizes.Take(3).ToArray();
                 foreach (var size in sizes)
                 {
                     squads.selectedSquad = 1; squads.squads[0].heroInstanceIds=heroes.Select(h=>h.instanceId).ToArray();
@@ -144,11 +143,15 @@ namespace AstralOath.Client.Tests
             foreach (var candidate in catalog.stages) candidate.unlocked = candidate.unlockRank <= catalog.rank;
             var menu = Page("DungeonMenu");
             var copy = new Locale();
+            var directory = new DungeonMenuBinder(new DungeonMenu(menu), copy, services, (_, __) => Task.CompletedTask, () => Task.CompletedTask);
+            await directory.OpenAsync(scope);
+            await Save("SweepMenu" + width);
+            menu = Page("DungeonMenu");
             await new DungeonMenuBinder(new DungeonMenu(menu), copy, services, (_, __) => Task.CompletedTask, () => Task.CompletedTask)
                 .OpenAsync(scope, stage);
             await Save("SweepLocks" + width);
             var ready = Page("DungeonReady");
-            stage.sweepUnlocked = true;
+            stage.sweepUnlocked = false;
             Task notice = null;
             services.Sweep = (selected, request, ct) =>
             {
@@ -165,13 +168,19 @@ namespace AstralOath.Client.Tests
             await new DungeonReadyBinder(new DungeonReady(ready), copy, services, () => Task.CompletedTask).OpenAsync(scope, stage);
             if (firstFrame == null || !await firstFrame)
                 throw new InvalidOperationException("The common formation failed to render its first frame.");
-            await Save("SweepEntry" + width);
-            stage.sweepUnlocked = false;
+            await Save("SweepDim" + width);
             var panel = ready.Require<BindingMap>("sweepPanel");
             ready.Require<GameButton>("sweep").onClick.Invoke();
             await Save("SweepLocked" + width);
-            panel.Require<GameButton>("cancel").onClick.Invoke();
+            // This edit-mode camera cannot own persistent audio sources.
+            panel.Require<GameButton>("cancel").FeedbackSound = GameUiFeedback.Sound.Silent;
+            panel.Require<GameButton>("confirm").FeedbackSound = GameUiFeedback.Sound.Silent;
             stage.sweepUnlocked = true;
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            await Save("SweepEntry" + width);
+            ready.Require<GameButton>("rosterToggle").onClick.Invoke();
+            await Save("SweepRoster" + width);
+            ready.Require<GameButton>("rosterToggle").onClick.Invoke();
             ready.Require<GameButton>("sweep").onClick.Invoke();
             panel.Require<BindingMap>("quantity").Require<Slider>("slider").value = 5;
             await Save("SweepPicker" + width);
@@ -244,7 +253,7 @@ namespace AstralOath.Client.Tests
                 ShowEnergy=(header,amount,cap)=>AccountHeader.Amount(header,"energy",amount,cap),
                 BindHeader=(header,_)=>
                 {
-                    AccountHeader.ShowPage(header,AccountHeaderPage.Hero);
+                    AccountHeader.ShowPage(header,AccountHeaderPage.Hero,actionsAvailable:page.name.StartsWith("DungeonReady",StringComparison.Ordinal));
                     var help=(RectTransform)header.Require<GameButton>("help").transform;
                     help.anchoredPosition=new Vector2(page.name.StartsWith("DungeonReady",StringComparison.Ordinal)?378f:296f,help.anchoredPosition.y);
                     AccountHeader.Amount(header,"energy",96,120);AccountHeader.Amount(header,"gold",50000);AccountHeader.Amount(header,"crystals",1000);

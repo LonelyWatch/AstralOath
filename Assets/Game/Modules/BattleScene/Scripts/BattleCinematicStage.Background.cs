@@ -5,6 +5,7 @@ namespace AstralOath.Client.BattleScene
     public sealed partial class BattleCinematicStage
     {
         private BackgroundTransition backgroundTransition;
+        internal bool KeepDimStage { get; set; }
 
         private sealed class BackgroundTransition
         {
@@ -24,18 +25,14 @@ namespace AstralOath.Client.BattleScene
                 this.originalClear = originalClear;
             }
 
-            internal void Set(bool show, float seconds)
+            internal void Set(float brightness, float seconds)
             {
                 from = amount;
-                to = show ? 1f : 0f;
+                to = brightness;
                 duration = Mathf.Max(0f, seconds);
                 elapsed = 0f;
-                if (duration <= 0f || from == to)
-                {
-                    Finish();
-                    return;
-                }
-                if (map && originalActive)
+                bool instant = duration <= 0f || from == to;
+                if (map && originalActive && (!instant || (to > 0f && to < 1f)))
                 {
                     if (layers == null)
                     {
@@ -45,7 +42,8 @@ namespace AstralOath.Client.BattleScene
                     }
                     map.SetActive(true);
                 }
-                Apply();
+                if (instant) Finish();
+                else Apply();
             }
 
             internal void Tick(float delta)
@@ -76,6 +74,11 @@ namespace AstralOath.Client.BattleScene
                 duration = 0f;
                 amount = to;
                 if (map) map.SetActive(originalActive && to > 0f);
+                if (to > 0f && to < 1f)
+                {
+                    Apply();
+                    return;
+                }
                 camera.backgroundColor = to > 0f ? originalClear : Color.black;
                 RestoreColors();
             }

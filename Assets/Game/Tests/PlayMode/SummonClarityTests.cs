@@ -496,6 +496,82 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(45000)]
+        public IEnumerator RaviBannerPreparesUnderPosterAndKeepsItsStage()
+        {
+            const string key = "Summon.FeaturedSkillPreview";
+            int? prior = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null;
+            PlayerPrefs.SetInt(key, 1);
+            try
+            {
+                using var render = new AnchorRenderScope(new Vector2Int(1704, 960));
+                using var page = new Page(state =>
+                {
+                    state.banners = state.banners.Append(new SummonBanner
+                    {
+                        id = "ravi", featuredHero = "c1019", featuredArtifact = "efw01",
+                        bookmarksPerDraw = 5, guaranteeAfter = 120, entries = Array.Empty<SummonEntry>(),
+                        featuredHeroes = new[] { new SummonFeature
+                            { heroId = "c1019", skillId = "c1019.s3", poster = "ravi", background = "forest" } }
+                    }).ToArray();
+                }, render, Chinese());
+                yield return null;
+                var image = page.map.Require<RawImage>("featuredSkillCanvas");
+                var poster = page.map.Require<CanvasGroup>("featuredScenery");
+                var loop = (SummonSkillLoop.Player)typeof(SummonWindowBinder).GetField("featuredSkill", Private).GetValue(page.binder);
+                var type = typeof(SummonSkillLoop.Player);
+                var folder = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+                // Sample the same live player and page at fixed wall times. Screenshot IO must
+                // not advance the graph or let a second willRenderCanvases tick change the frame.
+                type.GetField("lastRenderedFrame", Private).SetValue(loop, Time.frameCount);
+                double previous = 0d;
+                void Frame(double at, string state)
+                {
+                    type.GetField("elapsed", Private).SetValue(loop, previous);
+                    type.GetField("lastTime", Private).SetValue(loop, Time.realtimeSinceStartupAsDouble - (at - previous));
+                    type.GetMethod("Advance", Private).Invoke(loop, null);
+                    previous = at;
+                    if (string.IsNullOrEmpty(folder)) return;
+                    render.Layer();
+                    Canvas.ForceUpdateCanvases();
+                    render.Capture(new AnchorRenderScope.Frame
+                        { state = state, crop = new Rect(0, 0, 1704, 960) }, folder, null);
+                }
+                Frame(3.2, "Poster");
+                var prepared = image.texture as RenderTexture;
+                bool underPoster = !image.enabled && poster.alpha == 1f && prepared && prepared.IsCreated();
+                Frame(3.43, "PosterOut");
+                Frame(3.626, "Cut");
+                Frame(3.749, "FirstLight");
+                float firstLight = image.color.a;
+                Frame(4.165, "Cast");
+                var target = (RenderTexture)image.texture;
+                var original = RenderTexture.active;
+                var sample = new Texture2D(80, 45, TextureFormat.RGB24, false);
+                int lit;
+                try
+                {
+                    RenderTexture.active = target;
+                    sample.ReadPixels(new Rect(target.width * .55f, target.height * .56f, 80, 45), 0, 0);
+                    lit = sample.GetPixels32().Count(p => p.g > 8);
+                }
+                finally { RenderTexture.active = original; Object.DestroyImmediate(sample); }
+                Frame(4.65, "Jump");
+                Frame(6.5, "Strike");
+                Frame(9.65, "Impact");
+                TestContext.WriteLine($"Ravi warm={underPoster}, alpha at 124ms={firstLight:F3}, lit background={lit}/3600");
+                Assert.That(lit, Is.GreaterThan(1800), "BGSHOW should dim the configured forest, not replace it with black.");
+                Assert.That(underPoster, Is.True, "Prepare the actual surface before fading the poster.");
+                Assert.That(image.texture, Is.SameAs(prepared), "The preloaded stage must be reused.");
+                Assert.That(firstLight, Is.InRange(.008f, .18f), "The source recording has faint light by 124ms.");
+            }
+            finally
+            {
+                if (prior.HasValue) PlayerPrefs.SetInt(key, prior.Value);
+                else PlayerPrefs.DeleteKey(key);
+            }
+        }
+
+        [UnityTest, Timeout(45000)]
         public IEnumerator MixedPickupPlaysRosterSkillsInOrderAndChangesBackground()
         {
             const string key = "Summon.FeaturedSkillPreview";

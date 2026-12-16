@@ -70,6 +70,9 @@ namespace AstralOath.Client.BattleScene
         public TextAsset AudioCatalog;
         public TextAsset[] AudioBanks;
 
+        public BattleSkillPreviewSession PrepareBanner(RawImage output, bool keepDimStage) =>
+            new(this, output, deferAudio: true, keepDimStage: keepDimStage);
+
         public BattleSkillPreviewSession Create(RawImage output) => new(this, output);
         public BattleSkillPreviewSession Create(RawImage output, bool captureAudioDiagnostics) => new(this, output, captureAudioDiagnostics);
     }

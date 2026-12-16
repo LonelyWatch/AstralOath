@@ -194,7 +194,7 @@ namespace AstralOath.Client.FoundationDemo
                 ShowEnergy=(map,amount,cap)=>AccountHeader.Amount(map,"energy",amount,cap),
                 BindHeader=(map,scope)=>
                 {
-                    AccountHeader.ShowPage(map,AccountHeaderPage.Hero);
+                    AccountHeader.ShowPage(map,AccountHeaderPage.Hero,actionsAvailable:preparing);
                     var help=(RectTransform)map.Require<GameButton>("help").transform;
                     help.anchoredPosition=new Vector2(preparing?378f:296f,help.anchoredPosition.y);
                 },

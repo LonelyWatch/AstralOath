@@ -217,6 +217,7 @@ public sealed partial class DungeonHttpTests
             Assert.Empty(result.GetProperty("rewards").GetProperty("materials").EnumerateArray());
         }
         Assert.Equal(energy-5,await f.Balance(owner,"energy"));
+        await AssertNoReplay(f,id);
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.refund' AND subject_id=@id",("@id",id)));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@player AND material_id='energy' AND delta=4",("@player",owner)));
         Assert.Equal(gold,await f.Balance(owner,"gold"));

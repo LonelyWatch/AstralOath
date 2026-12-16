@@ -55,6 +55,10 @@ namespace AstralOath.Client.Tests
                 .OpenAsync(scope, page.stages[0]);
             while (!open.IsCompleted) yield return null;
             open.GetAwaiter().GetResult();
+            // The shared banner uses persistent one-shot audio in PlayMode only.
+            var panel = ready.Require<BindingMap>("sweepPanel");
+            panel.Require<GameButton>("cancel").FeedbackSound = GameUiFeedback.Sound.Silent;
+            panel.Require<GameButton>("confirm").FeedbackSound = GameUiFeedback.Sound.Silent;
             var button = ready.Require<GameButton>("sweep");
             Assert.That(button.isActiveAndEnabled && button.interactable, Is.True);
             button.onClick.Invoke();
@@ -87,15 +91,67 @@ namespace AstralOath.Client.Tests
             Assert.That(label.xMax, Is.LessThan(Area(help).xMin));
         }
 
+        [Test] public void SweepUsesTheQuickBattleButtonFromTheReadyScreen()
+        {
+            var button = ready.Require<GameButton>("sweep");
+            var icon = ready.Require<Image>("sweepIcon");
+            Assert.That(icon.transform.parent, Is.EqualTo(button.transform));
+            Assert.That(icon.raycastTarget, Is.False);
+            Assert.That(icon.preserveAspect, Is.True);
+            Assert.That(SourceAssetKey.Of(icon.sprite), Is.EqualTo("icon_menu_quick"));
+            Assert.That(SourceAssetKey.Of(((Image)button.targetGraphic).sprite), Is.EqualTo("_btn_small_black"));
+            Assert.That(SourceAssetKey.Of(button.spriteState.pressedSprite), Is.EqualTo("_btn_small_black_p"));
+            Assert.That(ready.Require<GameText>("sweepLabel").gameObject.activeSelf, Is.False);
+            Assert.That(((RectTransform)button.transform).sizeDelta, Is.EqualTo(new Vector2(97.5f, 102)));
+            Assert.That(icon.rectTransform.sizeDelta, Is.EqualTo(new Vector2(84, 84)));
+        }
+
+        [TestCase(1280,960)]
+        [TestCase(1920,1080)]
+        [TestCase(2560,1080)]
+        public void SharedSweepBannerReachesBothScreenEdgesEvenWhenTheFormationIsLetterboxed(int width, int height)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(Path).GetComponent<BindingMap>();
+            var original = source.Require<BindingMap>("sweepPanel").Require<BindingMap>("banner");
+            Assert.That(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(original.gameObject),
+                Is.EqualTo("Assets/Game/Common/Res/Prefab/SourceConfirmation.prefab"));
+            var panel = ready.Require<BindingMap>("sweepPanel");
+            var banner = panel.Require<BindingMap>("banner");
+            Assert.That(panel.Require<GameButton>("confirm"), Is.SameAs(banner.Require<GameButton>("confirm")));
+            Assert.That(panel.Require<GameButton>("cancel"), Is.SameAs(banner.Require<GameButton>("cancel")));
+            var root = (RectTransform)ready.transform;
+            root.sizeDelta = new Vector2(width, height);
+            ready.Require<RectTransform>("layout").localScale = Vector3.one * Mathf.Min(width/1920f, height/1080f);
+            var surface = banner.Require<Image>("surface");
+            Assert.That(surface.type, Is.EqualTo(Image.Type.Sliced));
+            Assert.That(surface.sprite, Is.Not.Null);
+            var corners = new Vector3[4];
+            surface.rectTransform.GetWorldCorners(corners);
+            Assert.That(root.InverseTransformPoint(corners[0]).x, Is.EqualTo(root.rect.xMin).Within(.5f));
+            Assert.That(root.InverseTransformPoint(corners[2]).x, Is.EqualTo(root.rect.xMax).Within(.5f));
+        }
+
         [UnityTest] public IEnumerator UnderRankStillGetsTheUnlockRequirements()
         {
             page.rank = 9;
             yield return Open();
+            Assert.That(ready.Require<Image>("sweepIcon").color.r, Is.LessThan(.5f));
             var panel = ready.Require<BindingMap>("sweepPanel");
             Assert.That(panel.gameObject.activeInHierarchy, Is.True);
             Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("rank 10 / streak 2"));
             Assert.That(panel.Require<BindingMap>("quantity").gameObject.activeInHierarchy, Is.False);
             Assert.That(panel.Require<GameButton>("confirm").gameObject.activeInHierarchy, Is.False);
+            Assert.That(((RectTransform)panel.Require<GameButton>("cancel").transform).anchoredPosition.x, Is.Zero);
+            Assert.That(panel.Require<GameText>("summary"), Is.SameAs(panel.Require<BindingMap>("banner").Require<GameText>("body")));
+            page.rank = page.sweepRank;
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            Assert.That(ready.Require<Image>("sweepIcon").color, Is.EqualTo(Color.white));
+            ready.Require<GameButton>("sweep").onClick.Invoke();
+            var cancel = (RectTransform)panel.Require<GameButton>("cancel").transform;
+            var confirm = (RectTransform)panel.Require<GameButton>("confirm").transform;
+            Assert.That(confirm.gameObject.activeInHierarchy, Is.True);
+            Assert.That(cancel.anchoredPosition.x, Is.EqualTo(-confirm.anchoredPosition.x));
+            Assert.That(cancel.anchoredPosition.x, Is.LessThan(0));
         }
 
         [UnityTest] public IEnumerator PreviousUnlockSurvivesStreakResetAndSliderRespectsAvailableEnergy()

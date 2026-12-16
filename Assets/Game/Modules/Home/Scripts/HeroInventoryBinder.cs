@@ -461,10 +461,10 @@ namespace AstralOath.Client.Home
                 bool active = compact && itemIndex == selectedIndex;
                 if (compact)
                 {
-                    FocusedRosterPresentation.PlaceOwned(focusedRoster, card.Root, itemIndex, height, scrollRows);
+                    FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height);
                     // The outgoing upper card reaches zero opacity at the next focus boundary.
                     float above = scrollRows - itemIndex;
-                    card.SetVisibility(Mathf.Clamp01((2.5f - above) * 2f), above);
+                    card.SetVisibility(Mathf.Clamp01((2.5f - above) * 2f), itemIndex == focus ? above : 0f, height);
                 }
                 else if (roster)
                 {
@@ -609,19 +609,25 @@ namespace AstralOath.Client.Home
             internal readonly GameButton Button;
             internal HeroArtImages Images;
             private CanvasGroup upperFade;
-            private readonly Shadow plateShadow;
-            private readonly Color shadowInk;
+            private RectMask2D overlapClip;
 
-            internal void SetVisibility(float opacity, float aboveFocus = 0f)
+            internal void SetVisibility(float opacity, float offset = 0f, float pitch = 0f)
             {
-                // The plate's five-pixel drop shadow still covers the next portrait when the
-                // faces meet. Fade that shadow out before the layer swap and restore on reuse.
-                if (plateShadow)
+                // The front card gives up only the overlap as focus changes. On either side
+                // of the depth swap its visible edge meets the midpoint between the rows.
+                // Never add movement to the scroll offset or change the portrait geometry.
+                if (Mathf.Abs(offset) > .001f)
                 {
-                    var ink = shadowInk;
-                    ink.a *= Mathf.SmoothStep(0f, 1f, Mathf.Abs(2f * aboveFocus - 1f));
-                    if (plateShadow.effectColor != ink) plateShadow.effectColor = ink;
+                    if (!overlapClip) overlapClip = Root.gameObject.AddComponent<RectMask2D>();
+                    float halfPitch = .5f * pitch / Root.localScale.y;
+                    // uGUI subtracts padding in canvas units, after the row and viewport scale.
+                    overlapClip.enabled = true;
+                    float limit = overlapClip.canvasRect.height * (.5f - halfPitch / Root.rect.height);
+                    float inset = Mathf.SmoothStep(0f, limit, Mathf.Abs(offset) * 2f);
+                    var padding = offset > 0f ? new Vector4(0, inset, 0, 0) : new Vector4(0, 0, 0, inset);
+                    if (overlapClip.padding != padding) overlapClip.padding = padding;
                 }
+                else if (overlapClip) overlapClip.enabled = false;
                 if (!upperFade && opacity >= 1f) return;
                 if (!upperFade) upperFade = Root.gameObject.AddComponent<CanvasGroup>();
                 upperFade.alpha = opacity;
@@ -650,8 +656,6 @@ namespace AstralOath.Client.Home
                 if (roster)
                 {
                     rosterCard = new HeroRosterCard(map);
-                    plateShadow = Button.targetGraphic.GetComponent<Shadow>();
-                    if (plateShadow) shadowInk = plateShadow.effectColor;
                     numericLevel.enabled = false;
                 }
                 else

@@ -18,8 +18,9 @@ namespace AstralOath.Client.Dungeons
             Get<RectTransform>("layout");Get<BindingMap>("header");Get<GameObject>("infoPanel");
             foreach(string key in new[]{"enemyTemplate","rewardTemplate"})Get<BindingMap>(key);
             new TeamFormation(Get<BindingMap>("formation")).Validate();
-            Get<GameButton>("sweep");Get<GameText>("sweepLabel");Get<GameObject>("sweepRoot");
+            Get<GameButton>("sweep");Get<GameText>("sweepLabel");Get<Image>("sweepIcon");Get<GameObject>("sweepRoot");
             var sweep=Get<BindingMap>("sweepPanel");
+            sweep.Require<BindingMap>("banner").Require<Image>("surface");
             foreach(string key in new[]{"close","confirm","cancel"})sweep.Require<GameButton>(key);
             foreach(string key in new[]{"title","summary","cost","closeHint","confirmLabel","cancelLabel"})sweep.Require<GameText>(key);
             new QuantitySelect(sweep.Require<BindingMap>("quantity")).Validate();

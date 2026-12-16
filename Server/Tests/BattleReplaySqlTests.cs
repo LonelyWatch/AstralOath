@@ -27,6 +27,12 @@ public sealed class BattleReplaySqlTests
         var meta=BattleRecordStore.Metadata(8,hash,BattlePreviewFactory.RulesVersion,new("公开甲","c1001"),new("公开乙","c1005"),new{frozen="equipment"},new string('a',32));
         await using(var tx=await db.BeginTransactionAsync())
         {
+            foreach(string mode in new[]{"dungeon","preview"})
+            {
+                var rejected=await Assert.ThrowsAsync<ArgumentOutOfRangeException>(()=>
+                    BattleRecordStore.Begin(db,tx,source,EntryEndpoints.RealmId,mode,owner,otherId,meta,opening,default));
+                Assert.Equal("mode",rejected.ParamName);
+            }
             await BattleRecordStore.Begin(db,tx,source,EntryEndpoints.RealmId,"arena",owner,otherId,meta,opening,default);
             await tx.RollbackAsync();
         }
@@ -92,6 +98,66 @@ public sealed class BattleReplaySqlTests
         using(var missing=await all.GetAsync("/api/battle-records/"+id+"/replay"))Assert.Equal(HttpStatusCode.NotFound,missing.StatusCode);
 
         async Task<long> Count(string sql){using var q=new MySqlCommand(sql,db);q.Parameters.AddWithValue("@source",source);return Convert.ToInt64(await q.ExecuteScalarAsync());}
+    }
+
+    [MySqlFact]
+    public async Task OldDungeonsAreExcludedBeforePaginationAndInaccessibleById()
+    {
+        await using var fixture=await SocialFixture.Create();
+        var (client,owner)=await fixture.Guest();using var own=client;
+        var (observer,_)=await fixture.Guest();using var spectator=observer;
+        await using var db=new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));await db.OpenAsync();
+        string meta=JsonSerializer.Serialize(new{ally=new{name="甲"},enemy=new{name="乙"},seed="5",configuration=new{},
+            contentHash="seed",rulesVersion=1,presentation=new{archiveId=PresentationFixture.Archive}});
+        using var add=new MySqlCommand("""
+            INSERT INTO battle_record(source_id,realm_id,mode,ally_id,metadata,initial_snapshot,final_snapshot,started_at,completed_at)
+            VALUES (UUID(),@realm,'tower',@player,@meta,'{}','{}',NOW(),NOW()),
+                   (UUID(),@realm,'dungeon',@player,@meta,'{}','{}',NOW(),NOW()),
+                   (UUID(),@realm,'arena',@player,@meta,'{}','{}',NOW(),NOW()),
+                   (UUID(),@realm,'dungeon',@player,@meta,'{}','{}',NOW(),NOW())
+            """,db);
+        add.Parameters.AddWithValue("@player",owner);add.Parameters.AddWithValue("@realm",EntryEndpoints.RealmId);
+        add.Parameters.AddWithValue("@meta",meta);
+        try
+        {
+            Assert.Equal(4,await add.ExecuteNonQueryAsync());
+            long tower=add.LastInsertedId,arena=tower+2,dungeon=tower+3;
+            // A frozen battle catalog is much larger than MySQL's default sort buffer.
+            using var freeze=new MySqlCommand("""
+                UPDATE battle_record SET metadata=JSON_SET(metadata,'$.configuration.catalog',REPEAT('x',1048576))
+                WHERE ally_id=@player
+                """,db);
+            freeze.Parameters.AddWithValue("@player",owner);
+            Assert.Equal(4,await freeze.ExecuteNonQueryAsync());
+            using var step=new MySqlCommand("INSERT INTO battle_replay_step VALUES(@id,0,'{}')",db);
+            step.Parameters.AddWithValue("@id",dungeon);await step.ExecuteNonQueryAsync();
+            foreach(var (viewer,scope) in new[]{(own,"mine"),(spectator,"all")})
+            {
+                var url=$"/api/battle-records?scope={scope}&limit=1&before=";
+                var page=await SocialFixture.Get(viewer,url+(dungeon+1));
+                Assert.Equal(arena.ToString(),Assert.Single(page.GetProperty("records").EnumerateArray()).GetProperty("id").GetString());
+                Assert.Equal(arena.ToString(),page.GetProperty("nextCursor").GetString());
+                var next=await SocialFixture.Get(viewer,url+arena);
+                Assert.Equal(tower.ToString(),Assert.Single(next.GetProperty("records").EnumerateArray()).GetProperty("id").GetString());
+                if(scope=="mine")Assert.Equal(JsonValueKind.Null,next.GetProperty("nextCursor").ValueKind);
+                foreach(string suffix in new[]{"","/replay"})
+                {
+                    using var hidden=await viewer.GetAsync($"/api/battle-records/{dungeon}{suffix}");
+                    Assert.Equal(HttpStatusCode.NotFound,hidden.StatusCode);
+                    Assert.Equal("battle_record_not_found",(await hidden.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+                    using var visible=await viewer.GetAsync($"/api/battle-records/{tower}{suffix}");
+                    Assert.Equal(HttpStatusCode.OK,visible.StatusCode);
+                }
+            }
+        }
+        finally
+        {
+            using var cleanup=new MySqlCommand("""
+                DELETE s FROM battle_replay_step s JOIN battle_record r ON r.id=s.record_id WHERE r.ally_id=@player;
+                DELETE FROM battle_record WHERE ally_id=@player
+                """,db);
+            cleanup.Parameters.AddWithValue("@player",owner);await cleanup.ExecuteNonQueryAsync();
+        }
     }
 
     [Fact]

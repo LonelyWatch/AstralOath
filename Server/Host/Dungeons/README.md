@@ -46,21 +46,21 @@ Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `
 
 真实战斗以 `EnemyVictory` 结算时，按开场冻结的体力费用返还一半，奇数向下取整，不超过体力绝对上限。返还流水、实际金额和终局一起提交。未结算的主动放弃、平局和历史已结算的败局不返还。
 
-锁顺序沿用 inventory owner 的 `arena_player FOR UPDATE`。新开场在同一事务冻结关卡、玩家成长／装备／技能、敌阵和服务器种子，按服务端种子生成并冻结装备，登记独立库存流水并扣配置体力（当前8），写 battle/record/audit 后提交。配置变动不会修改已开场的奖励或阵容。
+锁顺序沿用 inventory owner 的 `arena_player FOR UPDATE`。新开场在同一事务冻结关卡、玩家成长／装备／技能、敌阵和服务器种子，按服务端种子生成并冻结装备，登记独立库存流水并扣配置体力（当前8），写入 `dungeon_battle` 和开场审计后提交。配置变动不会修改已开场的奖励或阵容。
 
 指令事务从冻结数据与已提交命令重建 room，不能先改共享缓存。开场同时冻结全部波和怪物目录（含隐藏技能、召唤模板）；恢复不读取最新怪物数值。中间清波只发 `WaveStarted`，保持同一 battleId、操作序号和随机流，英雄 HP、死亡、状态、CD、行动条、魂与贡献延续，不发 `BattleEnded` 或奖励。召唤按空槽分配全场唯一实例 ID，`UnitAdded` 携带完整单位快照；满位不增加单位，重复命令不重复召唤。
 
-只有所有波完成后的引擎终局 `AllyVictory` 才在同一事务锁定一次结算、发固定资源／合法装备、给配置账号经验、按现有半上限返体、保存收据、追加权威审计与回放。失败、取消事务、放弃或重试不会重复发奖。余额溢出或装备满使整个终局指令事务回滚，之后仍可用原命令重试，不重抽奖励。
+只有所有波完成后的引擎终局 `AllyVictory` 才在同一事务锁定一次结算、发固定资源／合法装备、给配置账号经验、按现有半上限返体、保存收据、追加权威审计。失败、取消事务、放弃或重试不会重复发奖。余额溢出或装备满使整个终局指令事务回滚，之后仍可用原命令重试，不重抽奖励。
 
-`dungeon.sweep` 记录主体和请求编号。`dungeon.start/dungeon.finish/dungeon.reward/dungeon.refund/dungeon.abandon` 记录主体和 battleId，不保存密码、token 或自由文本。现有 `BattleRecordStore.Begin/Append` 保存完整事件磁带，mode 为 dungeon；胜败终局可供历史接口读取，客户端已按Dungeon PvE模式水合及只读回放。放弃保留真实InProgress快照和已有磁带，记录metadata.terminalReason=abandoned并完成记录时间；不伪造引擎胜败、终止事件或outcome。当前沿用固定防守模式的 0 决策等待时长，不能称测到了玩家实际点击时刻。
+`dungeon.sweep` 记录主体和请求编号。`dungeon.start/dungeon.finish/dungeon.reward/dungeon.refund/dungeon.abandon` 记录主体和 battleId，不保存密码、token 或自由文本。副本开场、指令、胜负与放弃均不写 `battle_record` 或 `battle_replay_step`。玩家仍可从自己的副本结果接口读取结算，扫荡进度只依赖副本自己的历史。
 
-怪物席位的记录头像 `avatarId` 为 null，不冒用玩家英雄身份；真实怪物定义仍在冻结阵容中。客户端通用怪物头像显示由 UI 接入，不能把空头像误解为缺少敌人配置。
+开场时把当前演出身份保存到 `dungeon_battle.frozen.presentationArchiveId`。开场重试、恢复和提交指令都核对冻结身份，不读取回放库。旧尝试缺少该字段或身份变化时，继续战斗会返回 `409 battle_presentation_changed`，仍可查询自己的结果或放弃未完成的尝试。引擎、装备或神器规则身份变化也会拒绝继续旧战斗。
 
-引擎／装备／神器规则身份变化会拒绝继续旧活动战斗；只读结果保留。历史回放来自磁带，初始与终局快照包含当前／总波，事件包含跨波和召唤后的成员，不靠本机重新推演。不能把公开回放输入送回真实结算接口。纯服务端规则测试不代表完整界面、原图演出、音效、Player 或发行包验收。
+纯服务端规则测试不代表完整界面、原图演出、音效、Player 或发行包验收。
 
 ## 验证入口
 
-`Server/Tests/DungeonTests.cs` 覆盖配置拒绝、可编辑解锁门槛与稳定 ID、引用解析、冻结往返、实际作者敌阵的数值创建、怪物真实技能及同种子合法指令重放。`BattleWaveTests`、`DungeonWaveTests` 分别覆盖共享波次状态和服务端冻结后的连续指令重放；`DungeonHttpTests` 的 Slime 数据是独立测试夹具，不读取产品敌阵来假设战斗时序，其中多波项覆盖中间不发奖、重启、幂等扣费、云记录和放弃。源配置／纯规则、真实 MySQL 事务与客户端发行验收分别记录；未执行的数据库项不能凭源码宣告通过。运行回执与具体完成状态由协调者写入 Delivery 和 ProjectStatus，不作为运行配置。
+`Server/Tests/DungeonTests.cs` 覆盖配置拒绝、可编辑解锁门槛与稳定 ID、引用解析、冻结往返、实际作者敌阵的数值创建、怪物真实技能及同种子合法指令重放。`BattleWaveTests`、`DungeonWaveTests` 分别覆盖共享波次状态和服务端冻结后的连续指令重放；`DungeonHttpTests` 的 Slime 数据是独立测试夹具，不读取产品敌阵来假设战斗时序，其中多波项覆盖中间不发奖、重启、幂等扣费、回放隔离和放弃。源配置／纯规则、真实 MySQL 事务与客户端发行验收分别记录；未执行的数据库项不能凭源码宣告通过。运行回执与具体完成状态由协调者写入 Delivery 和 ProjectStatus，不作为运行配置。
 
 ## 队伍改名与扩充
 

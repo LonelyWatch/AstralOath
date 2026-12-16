@@ -12,7 +12,7 @@
 
 ## 回放详情
 
-从战斗记录打开「战斗信息」。模拟战读取战报的 `configuration.formation`，按双方实际选择顺序排五张卡，在原位标记被禁英雄。先选方和双方预禁分别读取 `firstPick` 与各方的 `Prebans`。竞技场和缺少可信选人记录的旧对局按出场槽位显示，保留第五位空底。地下城沿用统计页。
+从战斗记录打开「战斗信息」。模拟战读取战报的 `configuration.formation`，按双方实际选择顺序排五张卡，在原位标记被禁英雄。先选方和双方预禁分别读取 `firstPick` 与各方的 `Prebans`。竞技场和缺少可信选人记录的旧对局按出场槽位显示，保留第五位空底。
 
 `RecordLineup` 校验位置和英雄身份，`BattleRecordsBinder` 管理卡片、头像租约、统计切换和回放入口。更新详情预制使用 `ArenaUiBuilder.UpgradeRecordTeams`，修改生成逻辑时同时检查完整生成和增量路径。
 
@@ -24,9 +24,9 @@
 
 竞技场和副本嵌套同一个Common `TeamFormation.prefab`，并由热更通用 `TeamFormationBinder` 管理队伍、四个实例槽位、可见卡池、聚焦滚动和搜索筛选。Arena adapter保留对手、VS、排名、旗帜、改名及加队伍业务；`FormationPresenter` 由组合层注入既有模型、地板灯光和原卡图。修改共用编队时同步生成ArenaTower与副本准备页，不能只给其中一页重做布局。`TeamFormAuthor` 是此共享源的生产作者。
 
-## 副本记录展示
+## 收录范围
 
-云战斗记录列表和结果保留 dungeon 类型与 abandoned 原因的明确文案。怪物定义 preview.slime 使用怪物名字，不当作缺失英雄；资源副本回放继续交 BattleScene 的独立PvE只读分支。旧资源包下载、记录读取和玩家私有身份仍沿原权限与签名链，不从客户端结果窗修改记录。
+仅收录竞技场 `tower` 和模拟战 `arena`。本人、全区、详情和回放使用同一范围。客户端会过滤旧接口中的副本行，并在打开详情和读取回放之前再次核对模式。副本战后数据由副本结算界面展示。
 
 角色目录的复活筛选按效果操作分类，包含直接复活与击杀后随机复活。追加同类效果时维护通用分类，并重新生成Home和Arena两份筛选，避免只更新选人名册。[目录与筛选维护](../../../../Docs/Development/CharacterAssetImport.md#角色索引与收集配置)
 

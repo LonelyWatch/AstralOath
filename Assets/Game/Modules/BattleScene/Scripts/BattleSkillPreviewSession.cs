@@ -28,6 +28,7 @@ namespace AstralOath.Client.BattleScene
         private Rect sceneryFrame;
         private BattleSkillPresentation playback;
         private BattleVoice voice;
+        private string pendingAudio;
         private int nextHit;
         private bool disposed;
 
@@ -35,7 +36,8 @@ namespace AstralOath.Client.BattleScene
         public float Elapsed { get; private set; }
         public bool IsComplete => Elapsed >= Duration;
 
-        internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output, bool captureAudioDiagnostics = false)
+        internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output,
+            bool captureAudioDiagnostics = false, bool deferAudio = false, bool keepDimStage = false)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
             if (!definition.Graph || string.IsNullOrEmpty(definition.GraphId) || (!definition.Backdrop && !definition.Background))
@@ -85,7 +87,7 @@ namespace AstralOath.Client.BattleScene
                 camera.allowHDR = camera.allowMSAA = false;
                 FitSurface();
                 playback = new BattleSkillPresentation(units, new[] { definition.Graph }, definition.SkillAssets,
-                    camera, null, background, definition.TimelineOverrides);
+                    camera, null, background, definition.TimelineOverrides) { KeepDimStage = keepDimStage };
                 float stageDuration = playback.Begin(definition.GraphId, caster, recipients[0], recipients).Duration;
                 Duration = playback.WallDuration(caster, definition.GraphId, stageDuration);
                 if (definition.AudioCatalog)
@@ -93,8 +95,8 @@ namespace AstralOath.Client.BattleScene
                     voice = new BattleVoice(definition.AudioCatalog, definition.AudioBanks,
                         activeHeroIds: new[] { definition.HeroId }, captureDiagnostics: captureAudioDiagnostics,
                         randomSeed: CreateAudioSeed());
-                    voice.Play(definition.GraphId);
-                    voice.Tick();
+                    pendingAudio = definition.GraphId;
+                    if (!deferAudio) TickAudio();
                 }
                 Render();
             }
@@ -145,13 +147,23 @@ namespace AstralOath.Client.BattleScene
             return actor;
         }
 
+        private void TickAudio()
+        {
+            if (pendingAudio != null)
+            {
+                voice.Play(pendingAudio);
+                pendingAudio = null;
+            }
+            voice?.Tick();
+        }
+
         public void Step(float deltaSeconds)
         {
             if (disposed) return;
             if (!output) { Dispose(); return; }
-            voice?.Tick();
             if (!float.IsFinite(deltaSeconds) || deltaSeconds < 0f)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
+            TickAudio();
             bool resized = FitSurface();
             float end = Mathf.Min(Duration, Elapsed + deltaSeconds);
             float afterSkill = Mathf.Max(0f, deltaSeconds - (end - Elapsed));

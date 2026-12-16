@@ -26,6 +26,8 @@
 
 每项 `heroId` 使用英雄本来的星级。海报、技能和技能背景分开配置，`skillId` 默认取该英雄 S3，`background` 可选 `forest`、`arena` 或 `garden`。多名英雄按数组顺序在演出淡出至黑场时轮换。关闭自动预览时轮换海报。弹层暂停，离开卡池或关页释放展示资源。技能资源不可用时保留海报。
 
+海报转入技能时，`SummonSkillLoop` 在淡出前半秒准备离屏舞台和音频库。首次推进技能时才开始原声，技能和声音随切池、暂停和关闭一同管理。普通 UP 的 `BGSHOW` 隐场期间保留暗化的配置背景。月光池按原图隐场。验证用 `SummonClarityTests.RaviBannerPreparesUnderPosterAndKeepsItsStage`，指定 `ASTRAL_SUMMON_CAPTURE_DIR` 可保存海报、转场、起跳和冲击的整页截图。
+
 普通萝菲 `c1019` 配对席格勒赛斯 `efw01`。横幅和背景来自 `banner/gacha_c1019_01_banner.png` 与 `banner/gacha_c1019_01_bg.png`，原始 SHA-256 记录在 [SourceManifest.json](Res/Textures/SourceManifest.json)。海报继续使用独立神器卡，背景采样从左侧嵌入卡片之后开始。
 
 新配置共用 `summon/stage` 的 [舞台](Res/Presentation/SummonStage.asset)。`BattleRosterAssets` 按当前英雄加载战斗资源，`ForSkill` 通过战斗目录定位演出图，`BattleSkillPreviewSession` 创建演员、相机和特效并实时执行。专属演员和技能画面不写入舞台。只换角色、已接入的技能或背景不需要生成专属预览。

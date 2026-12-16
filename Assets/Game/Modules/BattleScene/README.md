@@ -4,7 +4,7 @@
 
 模拟战观战沿用参战者的战斗 HUD。按房主和客席显示行动者昵称，提示格式使用 `BattleOnlineZhHans.json` 的 `observerTurn`。从公开快照恢复双方生命、灵魂、速攻、战斗狂热和倒计时，关闭技能和烧魂操作。
 
-召唤演示使用同一套技能图、镜头、角色动作与音频调度。按技能目标类型摆放角色，敌方使用史莱姆。支援技能不会让史莱姆播放受击动作。配置入口见[召唤](../Summon/README.md)。
+召唤演示使用同一套技能图、镜头、角色动作与音频调度。按技能目标类型摆放角色，敌方使用史莱姆。支援技能不会让史莱姆播放受击动作。`BattleSkillPreviewDefinition.PrepareBanner` 预热真实舞台并将音频启动推迟到首个 `Step`。普通召唤设置 `KeepDimStage`，仅将 `BGSHOW` 隐场目标调为暗景，不覆盖特写遮罩。实战与回放继续按源图关闭和恢复背景。配置入口见[召唤](../Summon/README.md)。
 
 状态图标以 `Statuses/Source.json` 为入口。对攻击后消耗且没有回合数的强化，按激流的用例检查图标常驻、隐藏数字和消耗时移除。`BattleUnitPresentationAssets.RefreshStatusArt` 按原始键解析已移动到共用目录的图片。状态反馈依赖还须由 `BattleRosterBuild.Generate` 计入施加者分包。
 
