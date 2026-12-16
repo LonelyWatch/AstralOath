@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AstralOath.Shared.Battle;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Inventory;
 using Xunit;
@@ -15,10 +16,11 @@ public sealed class EquipmentExpandTests
     [MemberData(nameof(Cells))]
     public void EveryCellGeneratesLegalEnhanceableEquipmentInAllSlots(int level,string grade)
     {
+        foreach (string set in EquipmentSets.Ids)
         foreach (string slot in Slots)
         {
-            Assert.True(DungeonEquipFactory.CanGenerate(level,grade,slot,"speed"));
-            var grant=DungeonEquipFactory.Make(level,grade,slot,"speed",_=>0);
+            Assert.True(DungeonEquipFactory.CanGenerate(level,grade,slot,set));
+            var grant=DungeonEquipFactory.Make(level,grade,slot,set,_=>0);
             Assert.Equal(0,grant.EnhanceLevel);
             Assert.Equal(level,grant.ItemLevel);
             Assert.Equal(grade,grant.Grade);
@@ -35,6 +37,8 @@ public sealed class EquipmentExpandTests
             });
             var item=Owned(grant);
             var plan=EquipmentEnhancementEngine.Calculate(item,[new(slot is "necklace" or "ring"?"ma_est6j":"ma_est6e",7)],_=>0);
+            Assert.Equal(set,plan.After.SetId);
+            Assert.Equal(grant.TemplateId,plan.After.TemplateId);
             Assert.Equal(15,plan.After.EnhanceLevel);
             Assert.Equal(profile.XpThresholds[15],plan.After.Xp);
             Assert.Equal(profile.MainValues[15],plan.After.MainStat.Value);
@@ -63,7 +67,7 @@ public sealed class EquipmentExpandTests
         int calls=0;
         int Random(int bound){calls++;return 0;}
         foreach(var cell in new[]{(29,"epic","weapon","speed"),(90,"epic","weapon","speed"),
-            (85,"unknown","weapon","speed"),(85,"epic","weapon","unknown"),(85,"epic","necklace","rage"),(85,"epic","hat","speed")})
+            (85,"unknown","weapon","speed"),(85,"epic","weapon","unknown"),(85,"epic","necklace","Rage"),(85,"epic","hat","speed")})
         {
             Assert.False(DungeonEquipFactory.CanGenerate(cell.Item1,cell.Item2,cell.Item3,cell.Item4));
             Assert.Throws<EntryProblem>(()=>DungeonEquipFactory.Make(cell.Item1,cell.Item2,cell.Item3,cell.Item4,Random));

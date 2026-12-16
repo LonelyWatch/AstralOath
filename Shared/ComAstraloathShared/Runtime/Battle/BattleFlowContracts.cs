@@ -170,7 +170,15 @@ namespace AstralOath.Shared.Battle
                 unit.Slot, unit.Form, battleStats, health, readinessBp, cooldowns, statuses,
                 (unit.Definition as HeroDefinition)?.Resource, resourceAmount, injuryAmount, openingAttackBonus,
                 unit.Awakenings ?? 0, unit.Definition is HeroDefinition, triggeredTurnEffects, unit.Artifact, unit.ArtifactLevel, artifactCounters, isExtinct, lethalProtectionConsumed, frenzy)
-        { MonsterRank = unit.MonsterRank; HeroClass = (unit.Definition as HeroDefinition)?.HeroClass; }
+        {
+            MonsterRank = unit.MonsterRank;
+            HeroClass = (unit.Definition as HeroDefinition)?.HeroClass;
+            equippedSets = unit.EquippedSets;
+        }
+
+        private readonly IReadOnlyDictionary<string, int> equippedSets;
+        internal int SetCount(string id) => equippedSets != null && equippedSets.TryGetValue(id, out int n) ? n : 0;
+        internal bool MightReady { get; set; }
 
         internal BattleUnitSnapshot(string instanceId, string definitionId, string nameKey, int level, BattleElement element,
             BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readinessBp,

@@ -24,6 +24,11 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def source_digest(path):
+    # Match Git's LF representation even after a Windows generator emitted CRLF.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def source_path(root, value):
     """All references are relative to the owning repository; never accept outside sources."""
     path = Path(value)
@@ -76,7 +81,7 @@ def materials(catalog, root=ROOT):
                           "goldPerUnit":int(r["goldPerUnit"])} for r in csv.DictReader(handle)}
 
 
-def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, enemies=None):
+def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, enemies=None, historical_sets=False):
     schema = read_json(SCHEMA)
     errors = schema_errors(catalog, schema, schema)
     if errors:
@@ -95,7 +100,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
         for pin in pins:
             path = source_path(root, pin["path"])
             if verify_sources:
-                require(path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==pin["sha256"], "Source pin differs: "+pin["path"])
+                require(path.is_file() and source_digest(path)==pin["sha256"], "Source pin differs: "+pin["path"])
         for path in catalog["references"].values():
             require(source_path(root, path).is_file(), "Missing source: "+path)
             if verify_sources:
@@ -118,6 +123,16 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
                 known[ident] = (family,tier)
         identities = index(catalog["rewardIdentities"], "rewardIdentities")
         require({k:(v["family"],v["tier"]) for k,v in identities.items()}==known, "Reward identity mapping differs; unknown or unallocated materials are forbidden")
+        if historical_sets:
+            allowed = {"speed", "critical"}  # Only for replaying the original migrations.
+        else:
+            rules = catalog["references"]["equipmentSets"]
+            if rules != "Config/Equipment/EnhanceRules.json":
+                raise ValueError("The equipment set registry must use the enhancement source")
+            ids = read_json(source_path(root, rules))["allowedSets"]
+            allowed = set(ids)
+            require(allowed and len(allowed) == len(ids), "Invalid equipment set registry")
+            require(all(re.fullmatch("[a-z][a-z0-9_]{0,20}", key) for key in ids), "Set key exceeds the dungeon template limit")
         types = index(catalog["types"], "types")
         require(set(types)==TYPE_IDS, "Exactly the seven approved dungeon types are required")
         for ident, typ in types.items():
@@ -128,9 +143,9 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
             require(selection is not None, "Equipment selection missing: "+ident)
             if selection is None:
                 continue
-            for key, allowed in [("slots", SLOTS[ident]), ("sets", {"speed","critical"})]:
+            for key, expected in [("slots", SLOTS[ident]), ("sets", allowed)]:
                 rows = selection[key]
-                require(len({r["id"] for r in rows})==len(rows) and {r["id"] for r in rows}==allowed, "Unknown or missing "+key+": "+ident)
+                require(len({r["id"] for r in rows})==len(rows) and {r["id"] for r in rows}==expected, "Unknown or missing "+key+": "+ident)
                 require(sum(r["weightBp"] for r in rows)==10000, "Selection weights must total 10000: "+ident+"."+key)
         tables = index(catalog["equipmentDropTables"], "equipmentDropTables")
         for ident, table in tables.items():

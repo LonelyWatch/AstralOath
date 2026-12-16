@@ -28,6 +28,9 @@ namespace AstralOath.Client.Tests
         public void EverySavedInstanceKeepsFixedSetArtworkAndFlexibleText(string path, int expectedCount)
         {
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
+            if (path.EndsWith("/ArenaTower.prefab", System.StringComparison.Ordinal))
+                source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab")
+                    .GetComponent<BindingMap>().Require<BindingMap>("filters").gameObject;
             var maps = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<BindingMap>(true)
                 .Where(map => PrefabUtility.GetCorrespondingObjectFromOriginalSource(map.gameObject) == source).ToArray();
             Assert.That(maps.Length, Is.EqualTo(expectedCount));

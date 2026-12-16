@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AstralOath.Shared.Battle;
 using AstralOath.Server.Dungeons;
 using AstralOath.Server.Inventory;
 using Xunit;
@@ -45,6 +46,25 @@ public sealed class DungeonLootTests
             Assert.Equal(first.Substats.Length, first.Substats.Select(stat => stat.Kind).Distinct().Count());
             Assert.DoesNotContain(first.Substats, stat => stat.Kind == first.MainStat.Kind);
             Assert.All(first.Substats, stat => Assert.True(stat.Value > 0));
+        }
+    }
+
+    [Fact]
+    public void EveryEquipmentAndAccessoryDifficultyCanRollEveryRegisteredSet()
+    {
+        var catalog = ReadCatalog();
+        Assert.Equal(24, EquipmentSets.Ids.Count);
+        Assert.Equal(EquipmentSets.Ids, EquipmentEnhancementSource.AllowedSets());
+        foreach (var stage in catalog.Stages.Where(s => s.TypeId is "equipment" or "accessory"))
+        {
+            var pool = catalog.Types.Single(t => t.Id == stage.TypeId).EquipmentSelection!.Sets;
+            Assert.Equal(EquipmentSets.Ids, pool.Select(row => row.Id));
+            Assert.Equal(10000, pool.Sum(row => row.WeightBp));
+            Assert.All(pool, row => Assert.InRange(row.WeightBp, 416, 417));
+            var remaining = EquipmentSets.Ids.ToHashSet(StringComparer.Ordinal);
+            for (ulong seed = 0; seed < 1024 && remaining.Count != 0; seed++)
+                remaining.Remove(Assert.Single(DungeonStore.FreezeEquipment(catalog, stage, seed)).SetId);
+            Assert.Empty(remaining);
         }
     }
 

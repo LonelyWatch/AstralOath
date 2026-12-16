@@ -222,6 +222,7 @@ namespace AstralOath.Shared.Battle
             switch (change.Kind)
             {
                 case BattleFlowEventKind.Damage:
+                    if (change.HitKind != BattleHitKind.None) byId[source].MightReady = false;
                     ApplyDamage(unit, source, change.Amount, change.HitKind, events, PeriodicStatus(unit, change),
                         change.ImmortalityPreventedLethalDamage);
                     break;
@@ -512,6 +513,8 @@ namespace AstralOath.Shared.Battle
                         unit.Readiness = (int)Math.Min(1000000L, unit.Readiness + ticks * Speed(unit));
                 }
                 actor = granted ?? living.OrderByDescending(unit => unit.Readiness).First();
+                if (granted != null && actor.Unit.EquippedSets?.ContainsKey("might") == true)
+                    actor.MightReady = true;
                 turn++;
                 foreach (var unit in units)
                     unit.TriggeredTurnEffects.RemoveWhere(key => !key.StartsWith(BattleSkillResolver.OncePerBattlePrefix, StringComparison.Ordinal) &&
@@ -608,6 +611,7 @@ namespace AstralOath.Shared.Battle
             public string Id => Unit.InstanceId;
             public int Health { get; set; }
             public BattleContribution Contribution;
+            public bool MightReady { get; set; }
             public int InjuryAmount { get; set; }
             public bool IsExtinct { get; set; }
             public bool LethalProtectionConsumed { get; set; }
@@ -628,6 +632,7 @@ namespace AstralOath.Shared.Battle
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.Rage)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.BloodAura)?.Strength ?? 0) +
                 (Statuses.FirstOrDefault(item => item.Kind == BattleStatusKind.SpeedMomentum)?.Strength ?? 0) +
+                EquipmentSets.RevengeBonus(Unit.EquippedSets?.ContainsKey("revenge") == true, Health, MaximumHealth) +
                 BattleArtifactStats.SpeedBonus(Unit.Artifact, Unit.ArtifactLevel, Health, MaximumHealth,
                     ArtifactCounters?.GetValueOrDefault(ArtifactCounter.Stack) ?? 0);
             public long Speed => Stats.Speed * Math.Max(0L, SpeedRateBp) / 10000L;
@@ -636,7 +641,7 @@ namespace AstralOath.Shared.Battle
                 Array.AsReadOnly(Statuses.ToArray()), ResourceAmount, InjuryAmount, OpeningAttackBonus,
                 Array.AsReadOnly(TriggeredTurnEffects.ToArray()), ArtifactCounters == null ? null :
                     new ReadOnlyDictionary<ArtifactCounter, int>(new Dictionary<ArtifactCounter, int>(ArtifactCounters)), IsExtinct, LethalProtectionConsumed, Frenzy)
-                { Contribution = Contribution };
+                { Contribution = Contribution, MightReady = MightReady };
         }
     }
 }

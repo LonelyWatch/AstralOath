@@ -1,5 +1,7 @@
 # Arena
 
+已拥有英雄的编队界面通过 `FormationPresenter.BindFilter` 传入套装选项，筛选依据是每个英雄实例穿戴后已激活的套装。新增套装时同步 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中的名称、效果说明与筛选文字。
+
 战斗记录行左侧显示场次信息，中间显示双方姓名、头像和对阵图标，胜方头像下方标记 WIN。行复用时重置双方标记。已有预制用 `ArenaUiBuilder.UpgradeRecordBadges` 增量更新，检查窄屏、平局及换页后的状态。
 
 [ArenaZhHans.json](Configs/ArenaZhHans.json) 中的 `home.growth.specialty.*` 供英雄总览使用。标题参数依次为当前名称和目标名称，费用提示依次填入本次报价和余额。改价格请编辑[转职配置](../../../../Config/HeroRelease/Specialty.json)，文案只保留占位符。
@@ -113,7 +115,7 @@ HeroRosterFilter强化/弱化151.5×84、一般300×82.5的固定Grid内件，�
 
 `BattleRecords`普通View/Binder通过认证GET读取本人/全区20条游标页，详情和回放分开；`StartupNavigation.Records`接目录原预留入口。原 `pvplive_history_item`、`inbattle_replay` 和官方回放帮助图作为依据，原控件最小切图5张；未提交战斗指令或奖励。后端732项副库通过、入口/磁带合同已跑；真实列表及两模式回放截图、历史资源和最终Player待验，见[本轮证据](../../../../Docs/Delivery/EntryUiReview.md)。
 
-HeroRosterFilter保留既有GUID与 `arena/hero-roster-filter` 地址，新增主页主英雄入口共用，能力值改为独立子列表；模拟战与编队分别按其数据能力启用排序。20项原套装选择保留，当前只有Shared实际支持的速度/暴击可用，其余置灰；编队通过Common `AcceptSets`匹配真实生效套装，避免多选变为不筛。未改变战斗套装规则或未实现的锁定/亲密度/刻印数据。来源、失败回执及未完成图形/Player验收见[筛选方案](../../../../Docs/Plans/RosterFilter.md)。
+HeroRosterFilter保留既有GUID与 `arena/hero-roster-filter` 地址，新增主页主英雄入口共用，能力值改为独立子列表；模拟战与编队分别按其数据能力启用排序。预制保留原有20个选项，已持有英雄的编队按装备目录补齐并启用全部套装；编队通过Common `AcceptSets`匹配真实生效套装，避免多选变为不筛。未改变战斗套装规则或未实现的锁定/亲密度/刻印数据。来源、失败回执及未完成图形/Player验收见[筛选方案](../../../../Docs/Plans/RosterFilter.md)。
 
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 

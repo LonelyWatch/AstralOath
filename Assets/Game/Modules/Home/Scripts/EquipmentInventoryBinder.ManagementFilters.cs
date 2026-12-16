@@ -67,6 +67,11 @@ namespace AstralOath.Client.Home
 
         private bool CloseManagementFilter()
         {
+            if (setBackdrop && panels.IsOpen(setBackdrop.gameObject))
+            {
+                _ = panels.SetVisibleAsync(setBackdrop.gameObject, false);
+                return true;
+            }
             if (openStatFilter < 0) return false;
             openStatFilter = -1;
             _ = panels.SetVisibleAsync(Get<GameObject>("manageStatMenu"), false);

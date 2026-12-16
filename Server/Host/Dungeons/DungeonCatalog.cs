@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using AstralOath.Server.Entry;
+using AstralOath.Shared.Battle;
 
 namespace AstralOath.Server.Dungeons;
 
@@ -50,7 +51,7 @@ internal sealed class DungeonCatalog
                 {
                     var selection=type.EquipmentSelection;
                     if(selection?.Mode != "independent_weighted") throw Invalid();
-                    CheckPool(selection.Slots,slots); CheckPool(selection.Sets,["speed","critical"]);
+                    CheckPool(selection.Slots,slots); CheckPool(selection.Sets,EquipmentSets.Ids);
                 }
                 else if(type.EquipmentSelection != null) throw Invalid();
             }
@@ -103,7 +104,7 @@ internal sealed class DungeonCatalog
         throw Invalid();
     }
 
-    private static void CheckPool(DungeonWeight[] rows,string[] allowed)
+    private static void CheckPool(DungeonWeight[] rows,IReadOnlyList<string> allowed)
     {
         if(rows==null || rows.Any(r=>r==null || !Key(r.Id)) || rows.Select(r=>r.Id).Distinct().Count()!=rows.Length ||
             !rows.Select(r=>r.Id).Order().SequenceEqual(allowed.Order())) throw Invalid();

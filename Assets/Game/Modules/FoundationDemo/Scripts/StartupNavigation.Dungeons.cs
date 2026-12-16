@@ -212,7 +212,7 @@ namespace AstralOath.Client.FoundationDemo
                     return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes,firstFrame);
                 },
                 BindFormationFilter=(map,coordinator,scope,changed)=>
-                    FormationPresenter.BindFilter(map,formationArt??throw new InvalidOperationException("Formation art is not ready."),copy,coordinator,scope,changed),
+                    FormationPresenter.BindFilter(map,formationArt??throw new InvalidOperationException("Formation art is not ready."),copy,coordinator,scope,changed,ConfigureFormationSets),
                 BindFormationPortrait=async(hero,image,scope)=>
                     await FormationPresenter.BindPortrait(hero,image,await pages.CharacterArt.Get(),scope),
                 InspectHero=(hero,ct)=>OpenCatalogInformationAsync(true,hero.templateId,ct,hero.level,hero.stars,hero.awakenings),

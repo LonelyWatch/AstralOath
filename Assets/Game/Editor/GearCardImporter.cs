@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using AstralOath.Client.Home;
+using AstralOath.Shared.Battle;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
@@ -15,12 +16,12 @@ using Entry = AstralOath.Client.Home.GearCardArt.Entry;
 namespace AstralOath.Editor
 {
     // The source registry is the authoring file. Only the compiled Sprite references reach the player.
-    [ScriptedImporter(1, "gearart")]
+    [ScriptedImporter(2, "gearart")]
     public sealed class GearCardImporter : ScriptedImporter
     {
         public const string Folder = "Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/";
         public const string PathName = Folder + "GearCards.gearart";
-        internal const string AtlasPath = "Assets/Game/Modules/Home/Res/Atlas/Equipment.spriteatlasv2";
+        public const string AtlasPath = "Assets/Game/Modules/Home/Res/Atlas/Equipment.spriteatlasv2";
         private const string RootHint = ".artifacts/GearCards/SourceRoot.txt";
         private static readonly string[] Slots = { "weapon", "helmet", "armor", "boots", "necklace", "ring" };
 
@@ -31,15 +32,17 @@ namespace AstralOath.Editor
             if ((int)table["schema"] != 1 || (string)table["source"] != "SevenEpicRaw/item")
                 throw new InvalidDataException("Unexpected equipment card schema or image origin.");
             var sources = (JObject)table["sources"];
+            var setSources = (JObject)table["setSources"];
+            var setIcons = (JObject)table["setIcons"];
             var cache = new Dictionary<string, Sprite>(StringComparer.Ordinal);
             string root = Environment.GetEnvironmentVariable("ASTRAL_SOURCE_ROOT");
             if (string.IsNullOrWhiteSpace(root) && File.Exists(RootHint)) root = File.ReadAllText(RootHint).Trim();
-            Sprite ReadIcon(string key)
+            Sprite ReadIcon(string key, bool badge)
             {
                 if (string.IsNullOrEmpty(key) || !Regex.IsMatch(key, @"^[a-zA-Z0-9_]+\z"))
                     throw new InvalidDataException("Invalid equipment sprite name: " + key);
                 if (cache.TryGetValue(key, out var icon)) return icon;
-                if (sources.TryGetValue(key, out var hash))
+                if ((badge ? setSources : sources).TryGetValue(key, out var hash))
                 {
                     string file = SourceOrigins.Resolve((string)table["source"] + "/" + key + ".png", root);
                     byte[] data = File.ReadAllBytes(file);
@@ -48,9 +51,10 @@ namespace AstralOath.Editor
                         (string)hash, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Equipment sprite hash mismatch: " + key);
                     var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = key + "Texture", wrapMode = TextureWrapMode.Clamp };
-                    if (!texture.LoadImage(data, true) || texture.width != 84 || texture.height != 84)
-                        throw new InvalidDataException("Expected the registered 84x84 equipment sprite: " + key);
-                    icon = Sprite.Create(texture, new Rect(0, 0, 84, 84), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
+                    if (!texture.LoadImage(data, true) || (badge ? texture.height != 44 || texture.width < 43 || texture.width > 44
+                            : texture.width != 84 || texture.height != 84))
+                        throw new InvalidDataException("Unexpected equipment sprite dimensions: " + key);
+                    icon = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect);
                     icon.name = key;
                     context.AddObjectToAsset("Texture/" + key, texture);
                     context.AddObjectToAsset("Sprite/" + key, icon);
@@ -58,7 +62,7 @@ namespace AstralOath.Editor
                 else
                 {
                     // Project-owned art, including individually authored rewards, stays in the existing V2 folder.
-                    string path = Folder + key + ".png";
+                    string path = (badge ? "Assets/Game/Common/Res/Textures/Formation/Controls/" : Folder) + key + ".png";
                     context.DependsOnArtifact(path);
                     icon = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                     if (!icon) throw new InvalidDataException("Missing equipment Sprite: " + path);
@@ -69,9 +73,14 @@ namespace AstralOath.Editor
 
             var catalog = ScriptableObject.CreateInstance<GearCardArt>();
             catalog.name = "GearCards";
-            catalog.SetEntries(Compile(table, ReadIcon));
-            foreach (var pair in sources)
-                if (!cache.ContainsKey(pair.Key)) throw new InvalidDataException("Unused equipment source: " + pair.Key);
+            catalog.SetEntries(Compile(table, key => ReadIcon(key, false)));
+            var badges = EquipmentSets.Ids.Select(id => new GearCardArt.Badge
+                { setId = id, sprite = ReadIcon((string)setIcons[id], true) }).ToArray();
+            if (setIcons.Count != badges.Length || badges.Select(item => item.sprite).Distinct().Count() != badges.Length)
+                throw new InvalidDataException("Each equipment set must have a distinct badge.");
+            catalog.SetBadges(badges);
+            foreach (var pair in sources.Properties().Concat(setSources.Properties()))
+                if (!cache.ContainsKey(pair.Name)) throw new InvalidDataException("Unused equipment source: " + pair.Name);
             context.AddObjectToAsset("GearCards", catalog);
             context.SetMainObject(catalog);
         }
@@ -81,7 +90,8 @@ namespace AstralOath.Editor
             var rows = new Dictionary<(int, string, string, string), Entry>();
             var grades = table["grades"].ToObject<string[]>();
             var sets = table["sets"].ToObject<string[]>();
-            if (sets.Length == 0 || grades.Length == 0) throw new InvalidDataException("Missing equipment sets or grades.");
+            if (!EquipmentSets.Ids.SequenceEqual(sets) || grades.Length == 0)
+                throw new InvalidDataException("Equipment sets must match the battle catalog.");
             Entry Row(int level, string set, string slot, string grade, string icon)
             {
                 if (!sets.Contains(set) || !grades.Contains(grade) || !Slots.Contains(slot) || level < 1 || level > 255)
@@ -93,12 +103,16 @@ namespace AstralOath.Editor
                 var slots = (JObject)group["slots"];
                 if (slots.Count != Slots.Length || Slots.Any(slot => slots[slot] == null))
                     throw new InvalidDataException("Each equipment group must specify six slots.");
+                var members = group["sets"]?.ToObject<string[]>() ?? sets;
+                if (members.Length == 0) throw new InvalidDataException("Empty equipment group.");
                 foreach (int level in group["levels"].Values<int>())
-                foreach (string set in sets)
+                foreach (string set in members)
                 foreach (string slot in Slots)
                 foreach (string grade in grades)
                     rows.Add((level, set, slot, grade), Row(level, set, slot, grade, (string)slots[slot]));
             }
+            if (rows.Count == 0 || rows.Count != rows.Keys.Select(key => key.Item1).Distinct().Count() * sets.Length * Slots.Length * grades.Length)
+                throw new InvalidDataException("Each registered drop level must cover every equipment set.");
             Entry Parse(JToken rule) => Row((int)rule["level"], (string)rule["setId"], (string)rule["slot"],
                 (string)rule["grade"], (string)rule["icon"]);
             var replaced = new HashSet<(int, string, string, string)>();

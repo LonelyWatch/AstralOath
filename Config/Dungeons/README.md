@@ -5,10 +5,10 @@
 七类各七档难度，共49关。`typeId` 表示类别，`difficulty` 表示类内难度，`unlockRank` 是可调账号等级门槛；当日解锁，低难度持续可选。`id` 为独立稳定ASCII身份，不从门槛动态生成：初始 `equipment_20` 改成18级解锁也不重命名。
 
 - `stages`：账号门槛、体力、账号经验、固定奖励、装备概率表和敌阵引用。同类难度完整1..7，门槛递增；初始1/10/20/30/40/50/60和8体力均可调。
-- `types.equipmentSelection`：装备四部位、饰品两部位各自权重池，另有speed/critical套装池。各池合计10000、独立随机，不要求玩家选择部位或套装。扩套装池须先扩实际消费者。
+- `types.equipmentSelection` 分开配置装备四部位、饰品两部位与各自的套装权重。两类的七档难度均可掉落 [allowedSets](../Equipment/EnhanceRules.json) 中全部 24 套。每个池独立抽取，各项为正整数且合计 10000。默认按配置顺序前 16 套各占 4.17%，后 8 套各占 4.16%。调整时可分别修改两池权重，保持 ID 完整且唯一。
 - `equipmentDropTables`：等级×品质联合概率，每表合计10000，每场一件。当前数值保持原规格；合法运营改值不受历史概率摘要锁死。
 - `rewardIdentities`：金币gold、企鹅ma_m8011/8021/8031、花ma_elemental_1/2/3、两族强化石ma_est2/4/6e/j。石的经验为1500/4500/13500，e适用武器/头盔/护甲/鞋，j适用项链/戒指；不猜图地址。
-- `references`：从仓库根解析既有账号与库存来源，拒绝绝对、非ASCII和越界路径。`provenance.sourcePins` 与原始概率摘要只用于 `--verify-sources` 额外历史审计；默认运行语义不以旧SHA锁死调参。有意更新来源后须复核审计依据。
+- `references`：从仓库根解析既有账号与库存来源，拒绝绝对、非ASCII和越界路径。`--verify-sources` 额外审计 `provenance.sourcePins` 和原始概率摘要。文本来源先统一为 LF 再计算 SHA256，日常调参不要求匹配历史摘要。有意更新来源后须复核审计依据。
 - `accountModel`：离线仿真的半上限返体、自然恢复与结转模型，不是修改账号运行规则的接口。
 
 服务端已接独立MySQL目录的逐请求读取、权威HTTP、Start冻结/扣体幂等、终局同事务发奖和云回放；五队持久化与规则独立于关卡目录，见[服务端说明](../../Server/Host/Dungeons/README.md)。`enemyRef` 必须解析到有效阵容才可开战，不能用空引用冒充玩法。已开场使用冻结值，不因新目录误配而无法继续。
@@ -23,7 +23,7 @@ python -B Tools/Dungeons/Validate.py --verify-sources
 python -B Tools/Dungeons/Simulate.py --mode stages --format csv
 ```
 
-[BuildSeed工具](../../Tools/Dungeons/README.md)只向显式路径输出SQL，不连库、不部署。默认输出四项配置的 INSERT；`--wave-upgrade` 输出056的 schema2 升级候选。已应用054/055迁移不原地修改，后续变化使用新迁移或受控配置事务，同时维护 `catalog/enemies/monsters/revision`。数值与来源边界见[计划](../../Docs/Plans/DungeonEconomy.md)，不要维护第二份运行时数值源。
+[BuildSeed工具](../../Tools/Dungeons/README.md)只向显式路径输出SQL，不连库、不部署。默认输出四项配置的 INSERT；`--wave-upgrade` 输出056的 schema2 升级候选。`--set-upgrade` 输出 067 的套装池增量。已应用054/055迁移不原地修改，后续变化使用新迁移或受控配置事务，同时维护 `catalog/enemies/monsters/revision`。数值与来源边界见[计划](../../Docs/Plans/DungeonEconomy.md)，不要维护第二份运行时数值源。
 
 `Squads.json` 的 `squadCount` 为新玩家初始队伍数，`maxSquadCount` 为项目可调扩队上限（当前5/20），`namePattern` 为未自定义名队伍的默认名。数量按玩家独立保存；改初始数不重置既有玩家，调低上限不隐藏已保存队伍。作者验证及新增057迁移由 `Tools/Dungeons/TestSquads.py` 维护，旧055不得重写。扩队不引入费用，不能将项目上限标为原版数值。
 

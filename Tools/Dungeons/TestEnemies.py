@@ -7,6 +7,7 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from BuildSeed import checked_output, render_seed, write_seed
 import BuildSeed
@@ -167,7 +168,16 @@ class EnemyTests(unittest.TestCase):
         script = (MIGRATIONS / "056DungeonWaves.sql").read_text(encoding="ascii").split("\n", 3)[3]
         self.assertEqual(script, BuildSeed.render_wave_upgrade(waves, enemies, monsters))
         self.assertEqual(first["templates"], enemies["templates"])
-        self.assertEqual(waves, read_json(CATALOG))
+        current = read_json(CATALOG)
+        upgrades = migration_documents("067DungeonSets.sql")
+        for kind, pool in zip(("equipment", "accessory"), upgrades, strict=True):
+            live = next(t for t in current["types"] if t["id"] == kind)
+            original = next(t for t in waves["types"] if t["id"] == kind)
+            self.assertEqual(pool, live["equipmentSelection"]["sets"])
+            live["equipmentSelection"]["sets"] = original["equipmentSelection"]["sets"]
+        current["references"]["equipmentSets"] = waves["references"]["equipmentSets"]
+        current["provenance"]["sourcePins"] = waves["provenance"]["sourcePins"]
+        self.assertEqual(waves, current)
         self.assertEqual(monsters, read_json(ROOT / "Config/Monsters/Catalog.json"))
         for document in (old, waves):
             for stage in document["stages"]:
@@ -221,6 +231,8 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(sql, BuildSeed.render_balance_upgrade(self.catalog, reordered))
 
     def test_balance_upgrade_validates_enemy_data_and_existing_dependencies(self):
+        with self.assertRaises(ValueError):
+            BuildSeed.render_balance_upgrade(self.catalog, {}, read_json(ROOT / "Config/Monsters/Catalog.json"))
         with self.assertRaises(ValueError):
             BuildSeed.render_balance_upgrade(self.catalog, self.enemies, {"schemaVersion": 1, "definitions": []})
         catalog, enemies, monsters = migration_documents("056DungeonWaves.sql")
@@ -330,8 +342,41 @@ class SeedTests(unittest.TestCase):
                 self.assertFalse(output.exists())
             receipt = write_seed(output, level_upgrade=True)
             self.assertTrue(receipt["levelUpgrade"])
-            self.assertEqual((MIGRATIONS / "066DungeonLevels.sql").read_text(encoding="ascii"),
+            old = (MIGRATIONS / "066DungeonLevels.sql").read_text(encoding="ascii").splitlines()
+            regenerated = output.read_text(encoding="ascii").splitlines()
+            first = (MIGRATIONS / "056DungeonWaves.sql").read_text(encoding="ascii").splitlines()[0]
+            self.assertEqual(first, old[0])
+            self.assertEqual("-- Catalog SHA256 " + receipt["catalogSha256"], regenerated[0])
+            self.assertEqual(old[1:], regenerated[1:])
+
+    def test_set_export_changes_only_the_two_pools_and_reproduces_migration(self):
+        self.assertTrue(hasattr(BuildSeed, "render_set_upgrade"))
+        sql = BuildSeed.render_set_upgrade(self.catalog, self.enemies)
+        self.assertEqual(1, sql.count("UPDATE dungeon_config"))
+        self.assertIn("realm_id='undying-memory'", sql)
+        self.assertIn("JSON_SET(", sql)
+        base = ROOT / ".artifacts/DungeonValidation"
+        base.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="Sets", dir=base) as temporary:
+            output = Path(temporary) / "Sets.sql"
+            with self.assertRaises(ValueError):
+                write_seed(output, set_upgrade=True, level_upgrade=True)
+            receipt = write_seed(output, set_upgrade=True)
+            self.assertTrue(receipt["setUpgrade"])
+            self.assertEqual((MIGRATIONS / "067DungeonSets.sql").read_text(encoding="ascii"),
                              output.read_text(encoding="ascii"))
+        self.catalog["stages"][0]["energyCost"] += 1
+        with self.assertRaises(ValueError):
+            BuildSeed.render_set_upgrade(self.catalog, self.enemies)
+
+    def test_set_source_audit_and_export_survive_git_lf_checkout(self):
+        original = Path.read_bytes
+        def checkout(path):
+            raw = original(path)
+            return raw.replace(b"\r\n", b"\n") if path.suffix in (".json", ".csv") else raw
+        with patch.object(Path, "read_bytes", checkout):
+            self.assertEqual([], validate(self.catalog, verify_sources=True))
+            self.assertIn("JSON_SET(", BuildSeed.render_set_upgrade(self.catalog, self.enemies))
 
     def test_invalid_sources_never_produce_a_seed(self):
         self.enemies["definitions"][0]["element"] = "Light"

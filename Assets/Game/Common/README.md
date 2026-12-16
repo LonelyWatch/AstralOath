@@ -1,5 +1,7 @@
 # Common UI
 
+用 `RosterFilterControls.ConfigureSets` 注入可选套装 ID 和角标查询函数。`RosterSetChoices` 复用两列滚动列表，缺少的行按现有行样式补齐，窗口关闭时释放新增行和点击事件。
+
 编队的备战模式由 `FormationLayout.ArrangeReadyTools` 同时设置搜索、排序及内部图标的尺寸和中心线。父按钮缩放后不再由另一套布局重写。竞技场保留独立的紧凑比例。
 
 ## 战斗记录布局
@@ -101,7 +103,7 @@ HeroAvatar在原GUID内新增中心126×126的AvatarArtwork，复用AuthoredHeig
 
 共享HeroRosterFilter的套装行内件续批已先取得Edit4项几何RED及完整SetRed6 Play1项RED，四比例六owner共24组测量、可达Source/Tower/Home三态36张非空图片和SHA均核对。`ArenaUiBuilder.GenerateSetAnchors`只迁移既存源预制20项×4件的80个Rect，后续生成复用同一helper；三个图形以左边缘锚和固定设计尺寸/左距表达，文字标准stretch并保留固定左右margin。双列弹性宽、72行高、10列间距与滚动/真实选择、禁用、重置及开关回调保持，全部实例继续引用原GUID。Root窄生成exit0、Edit20/20（Set4+Effects8+Gate8）和Set Play1/1已实际通过0skip；24owner外尺寸差0，36帧已逐图核对，六张Home/Tower2464参考PNG的SHA相同/RGB差0，其它宽度按合同纠正比例拉伸。候选严格审计只有原80个Rect的五类布局字段允许变化，其它组件全文相同；Root已实际看图并严格采用到Main F669…，meta/GUID保持，CheckSets after再次通过。原混合Play的独立Effects Before环境错误保留，补正确env后该类1/1通过（BeforeMainRun同run另StatCapture1过），不当产品失败。剩余来源继续按真实容器审计，精确回执和未完边界见`.artifacts/filter-anchor-review/SetReady.json`，全Filter和完整页面/Native尚未完成。
 
-Set Before曾有空Canvas和无关宿主弹层遮挡，原回执分别保留BlankBefore/OccludedBefore；最终采集只临时隐藏并恢复filter外Graphic，不更改真实父容器和回调。AllSymbol使用原IconMenuAll白底图，原片99.872可见；SetAll在viewport外，Bottom首行被viewport裁切。两者均为原有状态，来源核验后未认定缺陷，不强修图块或添加未确认的吸附；仅速度/暴击可用是当前支持范围，不宣称与原版全量能力相同。Draft/两药水不可达套装窗只作标明的布局探针。觉醒药水实际首排序组已有真实Binder2/2 GREEN，不添加sort_stars_on假alias。正式PostSet已确认80×6共480移除且0新增、Filter剩195来源/1168候选；该快照尚未含下一35来源/210引用，续批实际GREEN与未采用状态见下一段。完整页面/Native和分发另验。
+Set Before曾有空Canvas和无关宿主弹层遮挡，原回执分别保留BlankBefore/OccludedBefore；最终采集只临时隐藏并恢复filter外Graphic，不更改真实父容器和回调。AllSymbol使用原IconMenuAll白底图，原片99.872可见；SetAll在viewport外，Bottom首行被viewport裁切。两者均为原有状态，来源核验后未认定缺陷，不强修图块或添加未确认的吸附；未注入套装目录的旧测试仅开放速度和暴击。Draft/两药水不可达套装窗只作标明的布局探针。觉醒药水实际首排序组已有真实Binder2/2 GREEN，不添加sort_stars_on假alias。正式PostSet已确认80×6共480移除且0新增、Filter剩195来源/1168候选；该快照尚未含下一35来源/210引用，续批实际GREEN与未采用状态见下一段。完整页面/Native和分发另验。
 
 HeroRosterFilter类别内件35来源/210有效引用已先取得6Edit和1Play有效RED，再由Root窄生成exit0、实际Edit26/26（Trait6+Anchor8+Size8+Set4）及Play7/7（Trait1+RosterFilter4+Potion2）、0skip。六owner四比例24组/840件/48After已逐SHA和画面核对：四张Home/Tower2464参考PNG相同/RGB差0，父层/group/options/slot尺寸最大差0，active/text/sprite与药水可达性保持；其它比例按固定图形合同有实际变化。Roster专用wrapper只固定16图标和5数字、14个All/空标签标准fill，19响应槽和三组父层不冻宽；共用BuildFilterChoice/WornBag及旧Gate/Effects/Set保持。候选56fe…严格只有原35Rect五类布局字段变化，meta/GUID与其它组件保持；Root测试镜像Hero含Refs06f9，其实际24父层合同守住，采用脚本只提议唯一Filter预制。Main仍F669、Root看图/严格采用及210消失重扫待执行；证据和差异见`.artifacts/filter-anchor-review/TraitReady.json`。
 

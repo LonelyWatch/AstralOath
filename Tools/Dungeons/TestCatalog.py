@@ -119,6 +119,22 @@ class CatalogTests(unittest.TestCase):
     def test_unknown_slot_rejected(self):
         self.invalid(lambda c: c["types"][0]["equipmentSelection"]["slots"][0].update(id="ring"))
 
+    def test_all_equipment_sets_are_reachable_in_both_independent_pools(self):
+        allowed = read_json(ROOT / "Config/Equipment/EnhanceRules.json")["allowedSets"]
+        self.assertEqual(24, len(allowed))
+        self.assertEqual(24, len(set(allowed)))
+        for kind in ("equipment", "accessory"):
+            pool = next(t for t in self.catalog["types"] if t["id"] == kind)["equipmentSelection"]["sets"]
+            self.assertEqual(allowed, [r["id"] for r in pool])
+            self.assertEqual([417] * 16 + [416] * 8, [r["weightBp"] for r in pool])
+            pool[0]["weightBp"] -= 1
+            pool[-1]["weightBp"] += 1
+            self.assertEqual([], validate(self.catalog))
+
+    def test_legacy_pool_is_not_a_valid_new_configuration(self):
+        self.invalid(lambda c: c["types"][1]["equipmentSelection"].update(
+            sets=[{"id":"speed","weightBp":5000}, {"id":"critical","weightBp":5000}]))
+
     def test_unknown_set_rejected(self):
         self.invalid(lambda c: c["types"][0]["equipmentSelection"]["sets"][0].update(id="unsupported"))
 

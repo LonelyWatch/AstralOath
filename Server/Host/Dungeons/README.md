@@ -16,9 +16,11 @@
 
 敌阵引用缺失／非法时拒绝开场。装备目录已覆盖本轮全部35个等级/品质格，正常装备与饰品关卡可开场；只有配置了未支持的等级/品质/部位/套装组合才返回 `503 dungeon_equipment_unavailable`，不通过重抽改变概率。所有资源与装备终局事务的实际验证以独立MySQL回执为准，纯规则通过不能替代它。
 
-`Config/Dungeons/Squads.json` 是初始五队数量和命名模板的独立单源，运行时规则读 `dungeon_squad_rule`，成员与当前选中队伍按玩家/区服隔离。关卡目录编辑不会覆盖已保存编队。应用数据库变更使用显式迁移流程；054Dungeons/055DungeonSquads已应用后不可原地改写，后续使用新迁移或受控配置更新事务。`Tools/Dungeons/BuildSeed.py`仅生成目录INSERT，不连库或部署。
+`Config/Dungeons/Squads.json` 是初始五队数量和命名模板的独立单源，运行时规则读 `dungeon_squad_rule`，成员与当前选中队伍按玩家/区服隔离。关卡目录编辑不会覆盖已保存编队。应用数据库变更使用显式迁移流程；054Dungeons/055DungeonSquads已应用后不可原地改写，后续使用新迁移或受控配置更新事务。`Tools/Dungeons/BuildSeed.py` 生成目录 INSERT 或指定范围的升级 SQL，不连库或部署。
 
-装备/饰品按目录的等级×品质、部位、套装三个维度一次抽取，再由现Inventory `DungeonEquipFactory.Make` 生成合法+0并冻结。当前35格可生成且普通强化到+15；原70/85六格保持，白绿时点、低档未公开概率、75/78普通来源映射明确标推算，不把项目策略称原版事实。非法/不支持组合在开场扣费前拒绝；结算共用原InsertEquipment事务，不能在结果阶段重抽。见[装备强化](../../../Docs/Development/EquipmentEnhancement.md)。
+装备与饰品每次通关或扫荡各抽取一次等级与品质、部位、套装。两类全部难度均覆盖 24 种套装。`DungeonEquipFactory.Make` 生成合法 +0 装备，正常开场冻结掉落，扫荡逐次生成。七档等级、五种品质与六个部位均可普通强化至 +15。白绿时点、低档未公开概率、75/78普通来源映射明确标推算，不把项目策略称原版事实。非法/不支持组合在开场扣费前拒绝；结算共用原InsertEquipment事务，不能在结果阶段重抽。见[装备强化](../../../Docs/Development/EquipmentEnhancement.md)。
+
+升级服务前应用 [067DungeonSets.sql](../Foundation/Migrations/067DungeonSets.sql)。迁移按 `types[].id` 定位 `undying-memory` 的装备与饰品，只有两组均为旧 `speed`、`critical` 两套时才替换权重并增加一次 `revision`。其余关卡设置和已冻结掉落保留。迁移后检查两池各有 24 个不同 ID、权重各合计 10000。已展开的自定义套装池需另行核对。旧版服务仅接受两套，切换时先停止旧服务。
 
 ## HTTP
 

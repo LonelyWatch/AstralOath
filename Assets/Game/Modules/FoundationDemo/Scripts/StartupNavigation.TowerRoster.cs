@@ -6,11 +6,19 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.Home;
+using AstralOath.Client.Common;
+using AstralOath.Shared.Battle;
 
 namespace AstralOath.Client.FoundationDemo
 {
     internal sealed partial class StartupNavigation
     {
+        private void ConfigureFormationSets(RosterFilterControls controls)
+        {
+            var cards = pages.Heroes.Loaded?.gearCards;
+            if (cards) controls.ConfigureSets(EquipmentSets.Ids, cards.SetIcon);
+        }
+
         private async Task<TowerHeroDto[]> ReadTowerRoster(CancellationToken ct)
         {
             var heroes = firstReads.ReadHeroesAsync(ct);

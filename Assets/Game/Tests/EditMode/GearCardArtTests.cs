@@ -14,6 +14,39 @@ namespace AstralOath.Client.Tests
     public sealed class GearCardArtTests
     {
         [Test]
+        public void EveryWearableSetHasItsOwnBadgeAndEveryDropIsMapped()
+        {
+            var table = JObject.Parse(File.ReadAllText(GearCardImporter.PathName));
+            var ids = table["sets"].ToObject<string[]>();
+            CollectionAssert.AreEqual(AstralOath.Shared.Battle.EquipmentSets.Ids, ids);
+            var cards = AssetDatabase.LoadAssetAtPath<GearCardArt>(GearCardImporter.PathName);
+            var distinct = new System.Collections.Generic.HashSet<Sprite>();
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(GearCardImporter.AtlasPath);
+            SpriteAtlasUtility.PackAtlases(new[] { atlas }, EditorUserBuildSettings.activeBuildTarget);
+            var badges = new System.Collections.Generic.HashSet<Sprite>();
+            foreach (var id in ids)
+            {
+                var badge = cards.SetIcon(id);
+                Assert.That(badge, Is.Not.Null, id);
+                Assert.That(badge.name, Is.EqualTo((string)table["setIcons"][id]), id);
+                Assert.That(badges.Add(badge), Is.True, id);
+                if (id != "speed" && id != "critical") Assert.That(atlas.CanBindTo(badge), Is.True, id);
+            }
+            foreach (var id in ids)
+            foreach (var level in new[] { 30, 44, 58, 70, 75, 78, 85, 90 })
+            foreach (var slot in new[] { "weapon", "helmet", "armor", "boots", "necklace", "ring" })
+            foreach (var grade in new[] { "normal", "good", "rare", "heroic", "epic" })
+            {
+                var icon = cards.Icon(new EquipmentInventoryItem { slot = slot, grade = grade, setId = id, itemLevel = level });
+                Assert.That(icon, Is.Not.Null, $"{id}/{level}/{slot}/{grade}");
+                distinct.Add(icon);
+            }
+            Assert.That(distinct.Count, Is.EqualTo(126));
+            foreach (var icon in distinct) Assert.That(atlas.CanBindTo(icon), Is.True, icon.name);
+            Assert.That(cards.SetIcon("dummy"), Is.Null);
+        }
+
+        [Test]
         public void AllSupportedDropsAndLegacyForgeResolveTheirAuthoredSprite()
         {
             var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
@@ -39,10 +72,6 @@ namespace AstralOath.Client.Tests
                 Assert.That(sprite.rect.size, Is.EqualTo(new Vector2(84f, 84f)));
             }
             Assert.That(distinct.Count, Is.EqualTo(42));
-            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>("Assets/Game/Modules/Home/Res/Atlas/Equipment.spriteatlasv2");
-            SpriteAtlasUtility.PackAtlases(new[] { atlas }, EditorUserBuildSettings.activeBuildTarget);
-            foreach (var icon in distinct)
-                Assert.That(atlas.CanBindTo(icon), Is.True, icon.name);
         }
 
         [Test]

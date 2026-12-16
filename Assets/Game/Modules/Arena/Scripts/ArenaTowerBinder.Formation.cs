@@ -15,6 +15,7 @@ namespace AstralOath.Client.Arena
 {
     public sealed partial class ArenaTowerBinder
     {
+        public Action<RosterFilterControls> ConfigureFormationFilter { private get; set; }
         public Action<CancellationToken> RefreshAccountWallet { private get; set; }
 
         private void PaintFormationFooter(BindingMap ui,TowerStageDto stage)
@@ -74,7 +75,7 @@ namespace AstralOath.Client.Arena
                 Start=(ids,ct)=>Begin(stage,ids),Back=()=>{windows.CloseOverlay(TeamWindow);return Task.CompletedTask;},BackButton=ui.Require<GameButton>("back"),
                 InspectHero=ShowHero==null?null:(hero,ct)=>ShowHero(hero.templateId,hero.level,hero.stars,hero.awakenings,ct),
                 BindPortrait=(hero,image,owner)=>FormationPresenter.BindPortrait(hero,image,characterArt,owner),
-                BindFilter=(map,coordinator,owner,changed)=>FormationPresenter.BindFilter(map,draftArt,locale,coordinator,owner,changed),
+                BindFilter=(map,coordinator,owner,changed)=>FormationPresenter.BindFilter(map,draftArt,locale,coordinator,owner,changed,ConfigureFormationFilter),
                 FadePanel=FadePanel,RenameBackChanged=action=>closeRename=action,
                 PositionPen=pen=>
                 {

@@ -100,6 +100,7 @@ namespace AstralOath.Client.FoundationDemo
                         "help"=>ShowHelpAsync("infounit1_6",scope.Token),
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
+                binder.ConfigureFormationFilter = ConfigureFormationSets;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
                 binder.OpenRecords = OpenBattleRecords;
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);

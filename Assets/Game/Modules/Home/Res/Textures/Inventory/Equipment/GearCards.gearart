@@ -3,8 +3,30 @@
   "source": "SevenEpicRaw/item",
   "release": "pack-15-r4262",
   "sets": [
+    "attack",
+    "health",
+    "defense",
+    "critical",
+    "hit",
+    "resistance",
     "speed",
-    "critical"
+    "destruction",
+    "lifesteal",
+    "counter",
+    "unity",
+    "immunity",
+    "rage",
+    "revenge",
+    "injury",
+    "penetration",
+    "protection",
+    "torrent",
+    "revenant",
+    "riposte",
+    "opener",
+    "chase",
+    "weak",
+    "might"
   ],
   "grades": [
     "normal",
@@ -57,6 +79,30 @@
       "levels": [
         70
       ],
+      "sets": [
+        "attack",
+        "health",
+        "defense",
+        "protection"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_ore005",
+        "helmet": "icon_eq_helm_ore005",
+        "armor": "icon_eq_armor_ore005",
+        "boots": "icon_eq_boot_ore005",
+        "necklace": "icon_eq_neck_ore005",
+        "ring": "icon_eq_ring_ore105"
+      }
+    },
+    {
+      "levels": [
+        70
+      ],
+      "sets": [
+        "critical",
+        "hit",
+        "speed"
+      ],
       "slots": {
         "weapon": "icon_eq_weapon_bone005",
         "helmet": "icon_eq_helm_bone005",
@@ -64,6 +110,83 @@
         "boots": "icon_eq_boot_bone005",
         "necklace": "icon_eq_neck_bone005",
         "ring": "icon_eq_ring_bone105"
+      }
+    },
+    {
+      "levels": [
+        70
+      ],
+      "sets": [
+        "resistance",
+        "destruction",
+        "lifesteal",
+        "counter"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_orb005",
+        "helmet": "icon_eq_helm_orb005",
+        "armor": "icon_eq_armor_orb005",
+        "boots": "icon_eq_boot_orb005",
+        "necklace": "icon_eq_neck_orb005",
+        "ring": "icon_eq_ring_orb105"
+      }
+    },
+    {
+      "levels": [
+        70
+      ],
+      "sets": [
+        "unity",
+        "immunity",
+        "rage"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_que005",
+        "helmet": "icon_eq_helm_que005",
+        "armor": "icon_eq_armor_que005",
+        "boots": "icon_eq_boot_que005",
+        "necklace": "icon_eq_neck_que005",
+        "ring": "icon_eq_ring_que005"
+      }
+    },
+    {
+      "levels": [
+        70
+      ],
+      "sets": [
+        "revenge",
+        "injury",
+        "penetration",
+        "torrent"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_dem005",
+        "helmet": "icon_eq_helm_dem005",
+        "armor": "icon_eq_armor_dem005",
+        "boots": "icon_eq_boot_dem005",
+        "necklace": "icon_eq_neck_dem005",
+        "ring": "icon_eq_ring_dem005"
+      }
+    },
+    {
+      "levels": [
+        70
+      ],
+      "sets": [
+        "revenant",
+        "riposte",
+        "opener",
+        "chase",
+        "weak",
+        "might"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_alchemi_001",
+        "helmet": "icon_eq_helm_alchemi_001",
+        "armor": "icon_eq_armor_alchemi_001",
+        "boots": "icon_eq_boot_alchemi_001",
+        "necklace": "icon_eq_neck_alchemi_001",
+        "ring": "icon_eq_ring_alchemi_001"
       }
     },
     {
@@ -84,6 +207,30 @@
       "levels": [
         85
       ],
+      "sets": [
+        "attack",
+        "health",
+        "defense",
+        "protection"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_ore006",
+        "helmet": "icon_eq_helm_ore006",
+        "armor": "icon_eq_armor_ore006",
+        "boots": "icon_eq_boot_ore006",
+        "necklace": "icon_eq_neck_ore006",
+        "ring": "icon_eq_ring_ore106"
+      }
+    },
+    {
+      "levels": [
+        85
+      ],
+      "sets": [
+        "critical",
+        "hit",
+        "speed"
+      ],
       "slots": {
         "weapon": "icon_eq_weapon_bone006",
         "helmet": "icon_eq_helm_bone006",
@@ -95,7 +242,108 @@
     },
     {
       "levels": [
+        85
+      ],
+      "sets": [
+        "resistance",
+        "destruction",
+        "lifesteal",
+        "counter"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_orb006",
+        "helmet": "icon_eq_helm_orb006",
+        "armor": "icon_eq_armor_orb006",
+        "boots": "icon_eq_boot_orb006",
+        "necklace": "icon_eq_neck_orb006",
+        "ring": "icon_eq_ring_orb106"
+      }
+    },
+    {
+      "levels": [
+        85
+      ],
+      "sets": [
+        "unity",
+        "immunity",
+        "rage"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_que006",
+        "helmet": "icon_eq_helm_que006",
+        "armor": "icon_eq_armor_que006",
+        "boots": "icon_eq_boot_que006",
+        "necklace": "icon_eq_neck_que006",
+        "ring": "icon_eq_ring_que006"
+      }
+    },
+    {
+      "levels": [
+        85
+      ],
+      "sets": [
+        "revenge",
+        "injury",
+        "penetration",
+        "torrent"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_dem006",
+        "helmet": "icon_eq_helm_dem006",
+        "armor": "icon_eq_armor_dem006",
+        "boots": "icon_eq_boot_dem006",
+        "necklace": "icon_eq_neck_dem006",
+        "ring": "icon_eq_ring_dem006"
+      }
+    },
+    {
+      "levels": [
+        85
+      ],
+      "sets": [
+        "revenant",
+        "riposte",
+        "opener",
+        "chase",
+        "weak",
+        "might"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_pas006",
+        "helmet": "icon_eq_helm_pas006",
+        "armor": "icon_eq_armor_pas006",
+        "boots": "icon_eq_boot_pas006",
+        "necklace": "icon_eq_neck_pas006",
+        "ring": "icon_eq_ring_pas006"
+      }
+    },
+    {
+      "levels": [
         90
+      ],
+      "sets": [
+        "attack",
+        "health",
+        "defense",
+        "protection"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_ore007",
+        "helmet": "icon_eq_helm_ore007",
+        "armor": "icon_eq_armor_ore007",
+        "boots": "icon_eq_boot_ore007",
+        "necklace": "icon_eq_neck_ore007",
+        "ring": "icon_eq_ring_ore107"
+      }
+    },
+    {
+      "levels": [
+        90
+      ],
+      "sets": [
+        "critical",
+        "hit",
+        "speed"
       ],
       "slots": {
         "weapon": "icon_eq_weapon_bone007",
@@ -104,6 +352,83 @@
         "boots": "icon_eq_boot_bone007",
         "necklace": "icon_eq_neck_bone007",
         "ring": "icon_eq_ring_bone107"
+      }
+    },
+    {
+      "levels": [
+        90
+      ],
+      "sets": [
+        "resistance",
+        "destruction",
+        "lifesteal",
+        "counter"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_orb007",
+        "helmet": "icon_eq_helm_orb007",
+        "armor": "icon_eq_armor_orb007",
+        "boots": "icon_eq_boot_orb007",
+        "necklace": "icon_eq_neck_orb007",
+        "ring": "icon_eq_ring_orb107"
+      }
+    },
+    {
+      "levels": [
+        90
+      ],
+      "sets": [
+        "unity",
+        "immunity",
+        "rage"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_que007",
+        "helmet": "icon_eq_helm_que007",
+        "armor": "icon_eq_armor_que007",
+        "boots": "icon_eq_boot_que007",
+        "necklace": "icon_eq_neck_que007",
+        "ring": "icon_eq_ring_que007"
+      }
+    },
+    {
+      "levels": [
+        90
+      ],
+      "sets": [
+        "revenge",
+        "injury",
+        "penetration",
+        "torrent"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_dem007",
+        "helmet": "icon_eq_helm_dem007",
+        "armor": "icon_eq_armor_dem007",
+        "boots": "icon_eq_boot_dem007",
+        "necklace": "icon_eq_neck_dem007",
+        "ring": "icon_eq_ring_dem007"
+      }
+    },
+    {
+      "levels": [
+        90
+      ],
+      "sets": [
+        "revenant",
+        "riposte",
+        "opener",
+        "chase",
+        "weak",
+        "might"
+      ],
+      "slots": {
+        "weapon": "icon_eq_weapon_pas006_u",
+        "helmet": "icon_eq_helm_pas006_u",
+        "armor": "icon_eq_armor_pas006_u",
+        "boots": "icon_eq_boot_pas006_u",
+        "necklace": "icon_eq_neck_pas006_u",
+        "ring": "icon_eq_ring_pas006_u"
       }
     }
   ],
@@ -208,6 +533,140 @@
     "icon_eq_armor_bone007": "b8bcddbdaf32574e89a138d371902980a598ae85e85efb82db8bd5d7d5f67cf9",
     "icon_eq_boot_bone007": "b5e5abc0ce5f019c75b9126dd49e81d5e361844a868bb36610e3750751ac4078",
     "icon_eq_neck_bone007": "c981328cbd970a862619235947406f1230a8855cfb213959a81bca0ef7fe29c8",
-    "icon_eq_ring_bone107": "d666da9daeaa0c009c05f3245f68535c64add5330ac7b71cee2cfbdc8441fd69"
+    "icon_eq_ring_bone107": "d666da9daeaa0c009c05f3245f68535c64add5330ac7b71cee2cfbdc8441fd69",
+    "icon_eq_weapon_ore005": "df2b1b2a5f70c27958ff41b59b6806c8715b9a95c7d473072c13a3d204fcc751",
+    "icon_eq_helm_ore005": "34a5845a4be17dc6c877ea4f48b3f2c2de6f0baefeaf67436d6d310a0f135310",
+    "icon_eq_armor_ore005": "7b5628d4f6e1f3abe3a34ebc5717edfddb26bfa12b1f459fb04bd6d93c7cf354",
+    "icon_eq_boot_ore005": "24d0dad8d975ff37281d282d071aefb5d94ec21d9b1d4139d7df770babc666d5",
+    "icon_eq_neck_ore005": "d6e44aa27dc4ea9b8a52a20e963870764f929ac4adcf8af9d8228e62653da5a4",
+    "icon_eq_ring_ore105": "0f3326cbfff614cbbc0968c2fe71e2f39163834b0496a05774c499ce56d11e48",
+    "icon_eq_weapon_orb005": "43b743cea03e9c9fd98e20b423bb8b3f122fe93e72c0747e9cfe2185c7284483",
+    "icon_eq_helm_orb005": "5b0b2a226ceb556cc2489fdd22a1885ee018126278e4a2bd28056964d89b93b2",
+    "icon_eq_armor_orb005": "3364644c0044cfb3e34d2cdf532c960c89dffdce7a94a18e39af1e367877a1ca",
+    "icon_eq_boot_orb005": "84599c073feafaf81794b9fa28aefdd89c97891e9038335dee91e979a6ae292d",
+    "icon_eq_neck_orb005": "97a6c5bf9f92a4fab975d82f1908aedd68909f53a4d86bb56f62804e554a01d3",
+    "icon_eq_ring_orb105": "ef871fe08672214330371d09df7c3fa7229a07dea908f673a086753887f1d3b0",
+    "icon_eq_weapon_que005": "ea2c58831de9cc69f653124dc439c3d2084d5f87c6a79789f47099353026d800",
+    "icon_eq_helm_que005": "6c1c8710f179fb2d2f9f488b37c62f212c9a9313369e032d336ccda4f0364ba4",
+    "icon_eq_armor_que005": "2059260f6e58226edbd6e48de814802cc747fc5e91f0f381520fe889de50cd11",
+    "icon_eq_boot_que005": "be7e33168438e6eaca3bb0a8047a9ef7475797b8ab8f03d01ff7dcc84db1c90e",
+    "icon_eq_neck_que005": "0839cc2f3f4e2f5e20ce9dc59742ce7a0274a9325c18055b1066a0e78bf3f9ed",
+    "icon_eq_ring_que005": "f6319c6b1100727d3e143eb9b7b593926243a8706d42105a634cbfd01257318b",
+    "icon_eq_weapon_dem005": "348137ec89ae224b4273958382828cf7cab7d59857c420b15ca096e3123fc9c9",
+    "icon_eq_helm_dem005": "149cecde6857fbeaf3a2d4c5185985015217f8473cd83b099730d557c2c7e157",
+    "icon_eq_armor_dem005": "162123d4cc5e5a9aeeff0cb4a72ac99d068be5f4aae08774bde426a8bc9b8b6b",
+    "icon_eq_boot_dem005": "c5af9fbe3b065ba7e2e183527c3d81d12772b46d53fc29f2c0b8fd058c654d66",
+    "icon_eq_neck_dem005": "21951b88d1d04a869680ef04e7b33f3ff38ca367788592f1ce88e0273ad8de0c",
+    "icon_eq_ring_dem005": "249e9c0176a59cfa055986306403af7997aefb6be3a7d5596ad886e1332ceefa",
+    "icon_eq_weapon_ore006": "4ea61ad33d4e68e672ea57ec3e40b9411a677ab904676d0dbb1513d12d62c044",
+    "icon_eq_helm_ore006": "701428453cf1769f036b8e3db4500af17896e1aea028e46ff71b029caa4d81d4",
+    "icon_eq_armor_ore006": "fa3e74e6514bad22d182575bedd986724dd521d31ace0602a78c7c75ec681d6c",
+    "icon_eq_boot_ore006": "4e34398cb293e8c69e5c1a3a3222cc1428d3111230e4d2c003c440bdd6a152a0",
+    "icon_eq_neck_ore006": "ad50807d83cc7a0584247cb9fa5c580eebf552379491a3d9a2aaadd781bad2a5",
+    "icon_eq_ring_ore106": "2c6b7235b65d0b445ad2c11f71bab2ec4822e9eb3a941a53d35a4767484d79e4",
+    "icon_eq_weapon_orb006": "533713b720d33754099c48b1c16bd63239acba36b5f83105e1fb0e3fb3dbde5a",
+    "icon_eq_helm_orb006": "9f6f23dfc16dfb98589aca75a56eaef68d728c5559b8d3fdb47e60568ab6d855",
+    "icon_eq_armor_orb006": "79f19af6118bd9642b8ac621ce092b4b99501ff09c2c5604d99fd458973eeb09",
+    "icon_eq_boot_orb006": "e3192dbeca978d579b2828e1231d21a18732b098a7e4db88d6c416ad84009055",
+    "icon_eq_neck_orb006": "2fab95d0da133fc958dac5484ea066d03852a062d15fae2b6167a0b7a46dfba5",
+    "icon_eq_ring_orb106": "b3fdda79ba8090951a80c7d569f9271fe91b6437809198ffd7a6e3cf9bdbadc0",
+    "icon_eq_weapon_que006": "e7553779b45c59b37f760defa4460017459512234e86fdae97a3b3032ac5f428",
+    "icon_eq_helm_que006": "45ab48c92eaa8e039837abc74846044325a7c8341ddcf03277e7f64cb5f335ce",
+    "icon_eq_armor_que006": "58c27c8cf4ad4ab99037fc7e2ded06ed097ffbf1c3014f06b9353502eaa612bf",
+    "icon_eq_boot_que006": "b412c7e53db5180b3554daab65d4b44a426c877a6e144aa48d21353f8d2acc86",
+    "icon_eq_neck_que006": "0668888cb4c870d5d701494a745c4c5dc968a257637f707b6fa13fa9434a4204",
+    "icon_eq_ring_que006": "c29f19b54ee92cf9e3bf739255522a973a03dee0e0eef7e154721e29d4d67605",
+    "icon_eq_weapon_dem006": "cc5aa0f29a07921e3f0976b6e70dc7829331774f131a895ed66b3dc2ef158130",
+    "icon_eq_helm_dem006": "fe362236ca613e84d196dfc2d493c3e1c5d1d8c60e701fc038530c8d95c8ed13",
+    "icon_eq_armor_dem006": "3ddbca87deeaa4dcc3c3fa38f12b82fa1c42e464bec225b66775a3f47d1286ef",
+    "icon_eq_boot_dem006": "dc7f34a546cd8492b5bb3d0db3bb4467be6d8db3a5cdf0a691ba7695bbdbc0e6",
+    "icon_eq_neck_dem006": "e15404246e478f92af641a0e7b4279a52ef4646070110df3adbe73248ead7d98",
+    "icon_eq_ring_dem006": "8ade492613d3dda2a61c7dc3821e8a44957891a901cded77b2715d9cb4444077",
+    "icon_eq_weapon_pas006": "2dd8edcff6de0ae12e5f5fd7b97ada979ea591ba5bb7a206033d9698b4c5b606",
+    "icon_eq_helm_pas006": "c494475c108a22215c8212cbd650509bc007fb4e3da021b8d105c8d51480f064",
+    "icon_eq_armor_pas006": "241eb8a47962322b9956b5299195d1c04e0aa9373a318922b4724d2d0abcf409",
+    "icon_eq_boot_pas006": "3438e9a57b8fff7d87b731bde609032c20589a212267908bb45439054ac1873d",
+    "icon_eq_neck_pas006": "8ebf3385e64e63e468d3f6fd0f8d16439255e58530434572072d639dde5aa13a",
+    "icon_eq_ring_pas006": "53112cde68e8c220365201f25c30f2775aa7dfeda2caedc9850b9474d3ec5d93",
+    "icon_eq_weapon_ore007": "fa06a2bb96c64fae7a53f3dc21990667a1cabdcf2e78d6fa6d13466e73b2bee8",
+    "icon_eq_helm_ore007": "cb896e2096789957ed4b5e531bd57edadc140aa1670d278340e36f612b11fd15",
+    "icon_eq_armor_ore007": "68912d5386bd8f17726e186de0936e1c6fa034a8cc40ebede1cb3217df36b5fb",
+    "icon_eq_boot_ore007": "71741914a81e650e0d39dd4df1fe94b3983ec458c0ceb9b72f505ba711d6b053",
+    "icon_eq_neck_ore007": "1314cc4433f308c63e58e647d045050b7ec307be4db01023913eb2f746eefcb1",
+    "icon_eq_ring_ore107": "c642bcaaa044c49495ba63f8e9ac0f54402a581032428902a215681012136fcd",
+    "icon_eq_weapon_orb007": "897d25a3edb4e1fb6229918d652af807c26c0fe9c956c2bf189fc4ee79705691",
+    "icon_eq_helm_orb007": "fff3510c2da2fb61415e2e1715a7797d025d40cda8758fc561b397985d343c5f",
+    "icon_eq_armor_orb007": "9ebda009b8d42d600d1fb72be407d9c99487e78646c5a6d081ad4fb6ff1f3b14",
+    "icon_eq_boot_orb007": "e40b1e17ceae4bf0beee2561c8d57cb3655a9b863b1f4aceda0ac753b75fbb94",
+    "icon_eq_neck_orb007": "8723988fc09ecd48d698480e3ef5fcc2eee523a64daa65c8cd3adaeb71b34ee3",
+    "icon_eq_ring_orb107": "f4961fbb84f3f0d7e83b175d07a4c1ee00c4b84d16115af7e86e30db58df47dd",
+    "icon_eq_weapon_que007": "fc4a7fa6edfb9bbfaae1a459cd5ee3bde78cd40a9e57561f61f239def1b4a692",
+    "icon_eq_helm_que007": "10142fab4fe54e3c4de0fe4295cefb47055ca62baca5db089051f70ad3a89497",
+    "icon_eq_armor_que007": "e84f83a660956b8717b410d82d29d095c4c5a96bb1f39ee998f5b335e48a7172",
+    "icon_eq_boot_que007": "480fa9a108f8724dd50179402c77056d7d014afc4f08d72569180ec65ec60781",
+    "icon_eq_neck_que007": "25d0d842229a625537363706c9c4df0f6268b79288549a823adb8a09a2d30999",
+    "icon_eq_ring_que007": "99110e5970ff3ad132e96258628e219d7bafca33d65c7d4b6c57fdcee1dc9c4b",
+    "icon_eq_weapon_dem007": "939d2dc53285311cd85b6c38a36f33e983fbaa43e50b36f3a389cbe69f20d200",
+    "icon_eq_helm_dem007": "f7b13c12fa529359ee2fe9bb6b673d2c39f8fcd5e0dd26a0c35a48a2afb4d8a7",
+    "icon_eq_armor_dem007": "dcfd91dd286d300fd34240dd0279a8e8cab0dbdbb8f2535db5645f0f0063afc0",
+    "icon_eq_boot_dem007": "496168dd1b012b517da07563345ce2c50c9059cfd36e5a0392621906df25eb79",
+    "icon_eq_neck_dem007": "e2b6c611cbf935c0483c326ac9e5480136cd8977139a1516dba117c658be4576",
+    "icon_eq_ring_dem007": "7a0ce83333b3b518bcbe65e3695de47f7177c880179270e5dc22a1bd628fdac0",
+    "icon_eq_weapon_pas006_u": "724c40a6c0d06d2e21b893ecbaa8fc2e8471292cdf2fc9c51772ca22a15e2930",
+    "icon_eq_helm_pas006_u": "28eabcde4e94d7cf8f806829dd9b028a2b4be93baee5217594d7cc7da540f9b3",
+    "icon_eq_armor_pas006_u": "deabc6ccd7a6d88be3b65791d39f51d928bdfefd9fcc75899b95e9feb5c85f43",
+    "icon_eq_boot_pas006_u": "fe46903a4b6f2f286fb9ae502dda9c89031fb2fe3124c55b2ee98b5d1b588454",
+    "icon_eq_neck_pas006_u": "dfd257218d888e88e334af7fe3c0dd28ddbab5dcbddac7186c516c01c2eef07c",
+    "icon_eq_ring_pas006_u": "4fa987dd42627ccbd43e8c1d138a7e541b760100605a7bc6b6e3aa53b6d06c9e"
+  },
+  "setIcons": {
+    "attack": "icon_set_att",
+    "health": "icon_set_max_hp",
+    "defense": "icon_set_def",
+    "critical": "IconSetCri",
+    "hit": "icon_set_acc",
+    "resistance": "icon_set_res",
+    "speed": "IconSetSpeed",
+    "destruction": "icon_set_cri_dmg",
+    "lifesteal": "icon_set_vampire",
+    "counter": "icon_set_counter",
+    "unity": "icon_set_coop",
+    "immunity": "icon_set_immune",
+    "rage": "icon_set_rage",
+    "revenge": "icon_set_revenge",
+    "injury": "icon_set_scar",
+    "penetration": "icon_set_penetrate",
+    "protection": "icon_set_shield",
+    "torrent": "icon_set_torrent",
+    "revenant": "icon_set_revenant",
+    "riposte": "icon_set_riposte",
+    "opener": "icon_set_opener",
+    "chase": "icon_set_chase",
+    "weak": "icon_set_weak",
+    "might": "icon_set_might"
+  },
+  "setSources": {
+    "icon_set_att": "707b81fb09c286f92c5b429c84b2b34827d5f7d8fe9f50774ee1d7ff4bb978c7",
+    "icon_set_max_hp": "049dd30df8d791d77fea26d30d3cfe921cde18f7389e7e29543f13dfefb25591",
+    "icon_set_def": "a085f26a528b57049bdab46918a1c5ce0c863909c77aec11be4f450120007583",
+    "icon_set_acc": "748f0fc1309989140c7b1806370ea2041ab87a26394a9d2cc8dd4c671c7cfaa3",
+    "icon_set_res": "867029c1092381bc02fd53fafa3725817374139d52ef73402e530d854de7c0f0",
+    "icon_set_cri_dmg": "cd8296e843bcb81340a6f173d24146d0ae8df5cf0ec878ef9a27b4803e1b1d87",
+    "icon_set_vampire": "5e43c8c01de9bce3d5e656f015fe0551ecc3154667fd4733badb6167d748e7f1",
+    "icon_set_counter": "c6b91b0b23729945eeb9045dc9f16bba6652cee7d70911b90560ecbec264ac6e",
+    "icon_set_coop": "6e91def3edaa0b22e010b222669a4e49340122c259a2cc1640b1ad51cb1527b6",
+    "icon_set_immune": "d894e5e144cad74bff4ade6a2d8504913bb90460f3abec7f9fd69d4cdb3fc309",
+    "icon_set_rage": "5a7e50a86de661bb622fb532d33b8f5139bbe66d69024383f8687c44605df3b8",
+    "icon_set_revenge": "ad7d3596e0feb48ba37aee0ceb68a1d17fd6f7acb67412dc15b96dabbd116dfb",
+    "icon_set_scar": "4fd227b1a6053a262a7fa1bbc0562f3296e67af08d5034682cc397d44494e41d",
+    "icon_set_penetrate": "6259125632f564367cdcf53379843412de04e3260cee18f4d97fbdbc41517efa",
+    "icon_set_shield": "812ae832e2e5e8c9bb45b518ab83799468631f7063a89b554653bb605cef7d21",
+    "icon_set_torrent": "3414d48a37871faba5c22d7ac44e07c03950914ffe3bccb0be1724cdb82fa3f8",
+    "icon_set_revenant": "34b0c2c9d46d14613dd9dbb72538976f96ce2dc90e9235a6e2d8a621a1d4d51c",
+    "icon_set_riposte": "56163cce905fcebacd4b8445ffb19eea40737e3c000677d1dee87c1ce586ecd3",
+    "icon_set_opener": "71f68b966f9962646de3436f988ea4de6d623c0f8f75dc84bb6dcd4f2a820e00",
+    "icon_set_chase": "1a6972b56ca4d9332e4953a72ad18c649550a8076e960b9d99373adf74508835",
+    "icon_set_weak": "4f7ef6fc685dc2d677990c5c6f5c9a3a8dc2fd3f061287d9a74d8d83ebc48bd7",
+    "icon_set_might": "f918daddfec1923650f3be5bfd5079a2cf20bc723c3b69e2f903dac07e5b6dac"
   }
 }

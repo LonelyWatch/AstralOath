@@ -111,7 +111,7 @@ namespace AstralOath.Client.Home
             Listen(bagPane.Require<GameButton>("filter_all"), () => Filter(null));
             Listen(bagPane.Require<GameButton>("remove"), () => Prepare("unequip"));
             Listen(Get<GameButton>("manageReset"), () => { if (!busy) { selected = null; PaintDetail(); } });
-            Listen(Get<GameButton>("manageSetFilter"), NextManagementSet);
+            Listen(Get<GameButton>("manageSetFilter"), () => ToggleManagementSets(scope));
             Listen(Get<GameButton>("manageSort"), ToggleManagementSort);
             Listen(Get<GameButton>("manageCancel"), CloseDialog);
             Listen(Get<GameButton>("manageConfirm"), () => { if (!busy && targetId != null) _ = SubmitAsync(scope.Token); });
@@ -249,7 +249,7 @@ namespace AstralOath.Client.Home
             if (TryShowSingleSlot(fromHero,slot)) return;
             picker = fromHero;
             filter = fromHero ? "weapon" : slot;
-            managementSet = 0;
+            managementSet = null;
             ResetManagementFilters();
             managementSortByScore = false;
             selected = null;

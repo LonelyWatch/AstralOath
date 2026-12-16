@@ -243,11 +243,16 @@ namespace AstralOath.Client.Arena
         }
 
         public static FormationFilter BindFilter(BindingMap ui,ArenaDraftArt art,ILocaleService locale,
-            WindowCoordinator windows,BindingScope scope,Action changed)
+            WindowCoordinator windows,BindingScope scope,Action changed) =>
+            BindFilter(ui, art, locale, windows, scope, changed, null);
+
+        public static FormationFilter BindFilter(BindingMap ui,ArenaDraftArt art,ILocaleService locale,
+            WindowCoordinator windows,BindingScope scope,Action changed,Action<RosterFilterControls> configure)
         {
             var definitions=art?art.Heroes.ToDictionary(h=>h.Id,StringComparer.Ordinal):new Dictionary<string,ArenaDraftArt.Hero>(StringComparer.Ordinal);
             var filter=new ArenaDraftRosterFilter(ui.Require<BindingMap>("filters"),ui.Require<GameButton>("sort"),
                 ui.Require<GameText>("order"),locale,windows,changed,formation:true,toolbarPower:ui.Require<Image>("orderPowerIcon"));
+            configure?.Invoke(filter);
             filter.Bind(scope);
             return new FormationFilter
             {

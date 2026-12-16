@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Shared.Battle;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,16 +16,53 @@ namespace AstralOath.Client.Home
             "attack", "defense", "health", "speed", "critChanceBp", "critDamageBp", "effectivenessBp", "resistanceBp"
         };
         private bool Managing => picker && slotName == null;
-        private static readonly string[] ManagementSets = { null, "speed", "critical" };
-        private int managementSet;
+        private string managementSet;
+        private GameButton setBackdrop;
+        private RosterSetChoices setChoices;
         private bool managementSortByScore;
         private static string PanelValue(int index, int value) => index < 4 ? Num(value) : Percent(value);
 
-        private void NextManagementSet()
+        private void ToggleManagementSets(BindingScope owner)
         {
-            if (busy) return;
-            managementSet = (managementSet + 1) % ManagementSets.Length;
-            Refresh();
+            if (busy || CloseManagementFilter()) return;
+            if (!setBackdrop)
+            {
+                // Clone the scrollable two-column selector, leaving the roster's selection untouched.
+                var parent = Get<GameObject>("manageStatMenu").transform.parent;
+                setBackdrop = UnityEngine.Object.Instantiate(Get<GameButton>("manageStatBackdrop"), parent, false);
+                setBackdrop.gameObject.SetActive(false);
+                setBackdrop.KeepBrightnessOnPress = true;
+                setBackdrop.onClick.AddListener(() => CloseManagementFilter());
+                owner.Add(() =>
+                {
+                    if (setBackdrop) UnityEngine.Object.Destroy(setBackdrop.gameObject);
+                    setBackdrop = null;
+                    setChoices = null;
+                });
+                var filters = page.Require<BindingMap>("rosterTools").Require<GameObject>("filters").GetComponent<BindingMap>();
+                var source = filters.Require<GameObject>("sets");
+                var list = UnityEngine.Object.Instantiate(source, setBackdrop.transform, false);
+                var rect = (RectTransform)list.transform;
+                // The source header uses fixed offsets from the centre. Preserve its authored window size.
+                rect.anchorMin = rect.anchorMax = new Vector2(.91f, .455f);
+                rect.pivot = new Vector2(1, .5f);
+                rect.anchoredPosition = Vector2.zero;
+                if (list.TryGetComponent<CanvasGroup>(out var group))
+                {
+                    group.alpha = 1;
+                    group.interactable = group.blocksRaycasts = true;
+                }
+                list.SetActive(true);
+                setChoices = new RosterSetChoices(list, owner, locale, EquipmentSets.Ids, slotDetails.SetArt, set =>
+                {
+                    if (busy) return;
+                    managementSet = set;
+                    CloseManagementFilter();
+                    Refresh();
+                });
+            }
+            setChoices.Draw(id => id == managementSet);
+            _ = panels.SetVisibleAsync(setBackdrop.gameObject, true);
         }
 
         private void ToggleManagementSort()
@@ -36,9 +74,11 @@ namespace AstralOath.Client.Home
 
         private IEnumerable<EquipmentInventoryItem> ManagementCandidates(IEnumerable<EquipmentInventoryItem> candidates)
         {
-            var set = ManagementSets[managementSet];
+            var set = managementSet;
             Get<GameText>("manageSetFilterLabel").text = set == null ? L("manageAllSets") : SetName(set);
-            Get<Image>("manageSetFilterSymbol").sprite = set == null ? Get<Image>("manageFilterAllArt").sprite : Get<Image>("set_" + set).sprite;
+            var symbol = Get<Image>("manageSetFilterSymbol");
+            symbol.sprite = set == null ? Get<Image>("manageFilterAllArt").sprite : slotDetails.SetArt(set);
+            symbol.enabled = symbol.sprite;
             Get<GameText>("manageSortLabel").text = (managementSortByScore ? L("manageScoreSort") : L("sortItemLevel")) + " ↓";
             if (set != null) candidates = candidates.Where(item => item.setId == set);
             var ordered = managementSortByScore ? candidates.OrderByDescending(ItemScore).ThenByDescending(item => item.itemLevel) :
@@ -126,9 +166,12 @@ namespace AstralOath.Client.Home
             };
             Get<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? L("unworn") : F("owner",heroName(selected.equippedHeroId));
             int proposedSetCount = preview.Count(item => item?.setId == selected.setId);
-            Get<GameText>("manageSet").text = SetName(selected.setId) + " (" + Num(proposedSetCount) + "/" +
-                (selected.setId == "speed" ? "4" : "2") + ")";
-            Get<GameText>("manageSetEffect").text = L(selected.setId + "SetEffect");
+            Get<GameText>("manageSet").text = slotDetails.SetProgress(selected, proposedSetCount);
+            var effect = Get<GameText>("manageSetEffect");
+            effect.enableAutoSizing = true;
+            effect.fontSizeMax = 24;
+            effect.fontSizeMin = 14;
+            effect.text = L(selected.setId + "SetEffect");
             var setIcon = Get<Image>("manageSetIcon");
             setIcon.sprite = SetArt(selected);
             setIcon.enabled = setIcon.sprite;

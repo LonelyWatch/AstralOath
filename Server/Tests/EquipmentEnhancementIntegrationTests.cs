@@ -106,7 +106,7 @@ public sealed class EquipmentEnhancementIntegrationTests
             using var forged = await client.PostAsJsonAsync("/api/development/gm/actions", new
             {
                 requestId = Id(), action = "forgeEquipment", key = "weapon", value = 1,
-                forge = new { itemLevel = 85, enhanceLevel = 0, grade = "epic", setId = "speed", mainKind = "attack",
+                forge = new { itemLevel = 85, enhanceLevel = 0, grade = "epic", setId = "penetration", mainKind = "attack",
                     rulesVersion = AstralOath.Server.Inventory.EquipmentEnhancementCatalog.Rules.RulesVersion,
                     substats = new[] { new {kind="healthPct",value=400,rolls=1}, new {kind="speed",value=2,rolls=1},
                         new {kind="critChanceBp",value=300,rolls=1}, new {kind="critDamageBp",value=400,rolls=1} } }
@@ -181,8 +181,19 @@ public sealed class EquipmentEnhancementIntegrationTests
             using var capped = await client.PostAsJsonAsync(endpoint, overflowRequest, ct);
             Assert.Equal(HttpStatusCode.OK, capped.StatusCode);
             var capReceipt = await capped.Content.ReadFromJsonAsync<JsonElement>(ct);
-            Assert.Equal(9, capReceipt.GetProperty("result").GetProperty("returnedPowderQuantity").GetInt32());
-            Assert.Equal(19, Balance(capReceipt.GetProperty("inventory"), "ma_est1e"));
+            var capResult = capReceipt.GetProperty("result");
+            int earned = capResult.GetProperty("successTier").GetString() switch
+            {
+                "normal" => 1000, "good" => 1500, "great" => 2000,
+                _ => throw new InvalidDataException("Unexpected enhancement success tier.")
+            };
+            Assert.Equal(earned, capResult.GetProperty("grantedXp").GetInt64());
+            int returned = (earned - 50) / 100;
+            Assert.Equal(returned, capResult.GetProperty("returnedPowderQuantity").GetInt32());
+            Assert.Equal(20 - 10 + returned, Balance(capReceipt.GetProperty("inventory"), "ma_est1e"));
+            var persisted = Assert.Single((await Read(client, ct)).GetProperty("items").EnumerateArray());
+            Assert.Equal("penetration", persisted.GetProperty("setId").GetString());
+            Assert.Equal(15, persisted.GetProperty("enhanceLevel").GetInt32());
             using var capReplay = await client.PostAsJsonAsync(endpoint, overflowRequest, ct);
             Assert.Equal(capReceipt.ToString(), (await capReplay.Content.ReadFromJsonAsync<JsonElement>(ct)).ToString());
             using var capReject = await client.PostAsJsonAsync(endpoint, new {requestId=Id(),
@@ -193,7 +204,7 @@ public sealed class EquipmentEnhancementIntegrationTests
             await using var netReader = await netEntry.ExecuteReaderAsync(ct);
             Assert.True(await netReader.ReadAsync(ct));
             Assert.Equal(1, netReader.GetInt32(0));
-            Assert.Equal(-1, netReader.GetInt32(1));
+            Assert.Equal(returned - 10, netReader.GetInt32(1));
         }
         finally
         {

@@ -3165,8 +3165,30 @@
     }
   ],
   "allowedSets": [
+    "attack",
+    "health",
+    "defense",
+    "critical",
+    "hit",
+    "resistance",
     "speed",
-    "critical"
+    "destruction",
+    "lifesteal",
+    "counter",
+    "unity",
+    "immunity",
+    "rage",
+    "revenge",
+    "injury",
+    "penetration",
+    "protection",
+    "torrent",
+    "revenant",
+    "riposte",
+    "opener",
+    "chase",
+    "weak",
+    "might"
   ],
   "mainKindWeights": {
     "attack": 1,

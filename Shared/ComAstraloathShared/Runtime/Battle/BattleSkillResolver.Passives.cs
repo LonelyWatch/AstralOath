@@ -135,7 +135,27 @@ namespace AstralOath.Shared.Battle
                         else throw new InvalidOperationException($"Unsupported lifecycle effect {effect.id}.");
                     }
                 }
+                if (phase == "battle_start" && !waveStart) ApplyOpeningSets();
                 return Changes;
+            }
+
+            private void ApplyOpeningSets()
+            {
+                foreach (var wearer in units)
+                {
+                    if (!wearer.Alive) continue;
+                    if (wearer.SetCount("immunity") > 0)
+                        ApplyStatus(wearer, wearer, BattleStatusKind.Immunity, 1, 0);
+                    if (wearer.SetCount("protection") > 0)
+                    {
+                        int barrier = ScaleHealth(wearer.MaximumHealth, 1200);
+                        foreach (var ally in Allies(wearer))
+                            ApplyStatus(wearer, ally, BattleStatusKind.Barrier, 2, barrier);
+                    }
+                    if (wearer.SetCount("opener") > 0)
+                        foreach (var cooldown in wearer.Cooldowns.Where(pair => pair.Value > 0).ToArray())
+                            ChangeCooldown(wearer, wearer, cooldown.Key, -cooldown.Value);
+                }
             }
 
             public IReadOnlyList<BattleChange> ApplyPeriodicEffects(string actorId)

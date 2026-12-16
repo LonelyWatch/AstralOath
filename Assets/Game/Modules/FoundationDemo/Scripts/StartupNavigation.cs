@@ -228,8 +228,11 @@ namespace AstralOath.Client.FoundationDemo
                 if (kind == "artifact") return pages.Artifacts.Loaded?.Find(id)?.template.Name;
                 if (kind == "equipment" && id.StartsWith("training_", StringComparison.Ordinal))
                 {
-                    var slot = id.Substring(id.LastIndexOf('_') + 1);
-                    try { return locale.Resolve(id.Contains("_critical_") ? "home.gear.criticalSet" : "home.gear.speedSet") + GameText.Format(locale, "home.gear.title", locale.Resolve("home.gear." + slot)); }
+                    int split = id.LastIndexOf('_');
+                    if (split <= "training_".Length) return id;
+                    var set = id.Substring("training_".Length, split - "training_".Length);
+                    var slot = id.Substring(split + 1);
+                    try { return SingleSlotEquipmentBinder.ResolveSetName(locale, set) + GameText.Format(locale, "home.gear.title", locale.Resolve("home.gear." + slot)); }
                     catch (System.Collections.Generic.KeyNotFoundException) { return id; }
                 }
                 return null;

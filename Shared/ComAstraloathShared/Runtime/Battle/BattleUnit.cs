@@ -19,6 +19,7 @@ namespace AstralOath.Shared.Battle
         public MonsterRank? MonsterRank { get; }
         internal ArtifactTemplate Artifact { get; }
         internal int ArtifactLevel { get; }
+        internal IReadOnlyDictionary<string, int> EquippedSets { get; private set; }
         public int CurrentHealth { get; private set; }
         public bool IsAlive => CurrentHealth > 0;
 
@@ -63,7 +64,10 @@ namespace AstralOath.Shared.Battle
                     stats.MaxHealth + artifact.HealthAt(artifactLevel), stats.Defense, stats.Speed,
                     stats.CritChanceBp, stats.CritDamageBp, stats.EffectivenessBp, stats.EffectResistanceBp);
             }
-            return new BattleUnit(instanceId, definition, slot, stats, level, stars, awakenings, null, artifact, artifactLevel);
+            return new BattleUnit(instanceId, definition, slot, stats, level, stars, awakenings, null, artifact, artifactLevel)
+            {
+                EquippedSets = equipment?.Count > 0 ? EquipmentStatCalculator.ActiveSets(equipment) : null
+            };
         }
 
         public static BattleUnit CreateMonster(string instanceId, MonsterDefinition definition, BattleSlot slot,

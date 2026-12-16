@@ -13,7 +13,7 @@
     "sourcePins": [
       {
         "path": "Config/PlayerRank/Arena.json",
-        "sha256": "052818a1be240129e7a5dcd02128ffe59ddfdfc3cec48d0c1e1f1b2bd05631a4"
+        "sha256": "7ab00943258651a3e0894caf7b64b1d206f1066781bbf1624f436b41b85768fe"
       },
       {
         "path": "Server/Host/Foundation/Migrations/039RankEnergy.sql",
@@ -21,19 +21,19 @@
       },
       {
         "path": "Config/Tables/EquiEnhanMateriaCEA4.csv",
-        "sha256": "0a4113cdca3772cc347a377212f6bfc136ff146368e5d5d3d92ca56122dfd2b8"
+        "sha256": "74242f6ba74dd7c942f83e9fdbad9540d32696a3c5af95ed8d7005d4c381b250"
       },
       {
         "path": "Config/Tables/EquiEnhancProfil5ED7.csv",
-        "sha256": "c88e38bd325764d2966c7ef9377e5c8d72f5b816fed05d2d12ca9310d6803f3a"
+        "sha256": "ee0c8fe3bbfdc5448ed135ffed92717ef6d4ba4a50e0abc063be3e64f386f3e0"
       },
       {
         "path": "Server/Host/Foundation/Migrations/032_hero_growth_seed.sql",
         "sha256": "9e59664999c2d9288e6ee4202bfa17e49165c432d936a2e8e144753ee8f0f246"
       },
       {
-        "path": "Shared/ComAstraloathShared/Runtime/Battle/EquipmentStatCalculator.cs",
-        "sha256": "f5d89f96e1c0458cb7879a9480f4cb974b29cacd888742fdc78285b56e2592da"
+        "path": "Config/Equipment/EnhanceRules.json",
+        "sha256": "c5ece3b95e2ae9fc930aed0d935a5ba7ce834c2b980739948916ddd9946a9207"
       }
     ]
   },
@@ -43,7 +43,7 @@
     "enhancementMaterials": "Config/Tables/EquiEnhanMateriaCEA4.csv",
     "enhancementProfiles": "Config/Tables/EquiEnhancProfil5ED7.csv",
     "heroMaterials": "Server/Host/Foundation/Migrations/032_hero_growth_seed.sql",
-    "equipmentSets": "Shared/ComAstraloathShared/Runtime/Battle/EquipmentStatCalculator.cs"
+    "equipmentSets": "Config/Equipment/EnhanceRules.json"
   },
   "accountModel": {
     "initialEnergy": 150,
@@ -166,12 +166,100 @@
         ],
         "sets": [
           {
-            "id": "speed",
-            "weightBp": 5000
+            "id": "attack",
+            "weightBp": 417
+          },
+          {
+            "id": "health",
+            "weightBp": 417
+          },
+          {
+            "id": "defense",
+            "weightBp": 417
           },
           {
             "id": "critical",
-            "weightBp": 5000
+            "weightBp": 417
+          },
+          {
+            "id": "hit",
+            "weightBp": 417
+          },
+          {
+            "id": "resistance",
+            "weightBp": 417
+          },
+          {
+            "id": "speed",
+            "weightBp": 417
+          },
+          {
+            "id": "destruction",
+            "weightBp": 417
+          },
+          {
+            "id": "lifesteal",
+            "weightBp": 417
+          },
+          {
+            "id": "counter",
+            "weightBp": 417
+          },
+          {
+            "id": "unity",
+            "weightBp": 417
+          },
+          {
+            "id": "immunity",
+            "weightBp": 417
+          },
+          {
+            "id": "rage",
+            "weightBp": 417
+          },
+          {
+            "id": "revenge",
+            "weightBp": 417
+          },
+          {
+            "id": "injury",
+            "weightBp": 417
+          },
+          {
+            "id": "penetration",
+            "weightBp": 417
+          },
+          {
+            "id": "protection",
+            "weightBp": 416
+          },
+          {
+            "id": "torrent",
+            "weightBp": 416
+          },
+          {
+            "id": "revenant",
+            "weightBp": 416
+          },
+          {
+            "id": "riposte",
+            "weightBp": 416
+          },
+          {
+            "id": "opener",
+            "weightBp": 416
+          },
+          {
+            "id": "chase",
+            "weightBp": 416
+          },
+          {
+            "id": "weak",
+            "weightBp": 416
+          },
+          {
+            "id": "might",
+            "weightBp": 416
           }
         ]
       }
@@ -193,12 +281,100 @@
         ],
         "sets": [
           {
-            "id": "speed",
-            "weightBp": 5000
+            "id": "attack",
+            "weightBp": 417
+          },
+          {
+            "id": "health",
+            "weightBp": 417
+          },
+          {
+            "id": "defense",
+            "weightBp": 417
           },
           {
             "id": "critical",
-            "weightBp": 5000
+            "weightBp": 417
+          },
+          {
+            "id": "hit",
+            "weightBp": 417
+          },
+          {
+            "id": "resistance",
+            "weightBp": 417
+          },
+          {
+            "id": "speed",
+            "weightBp": 417
+          },
+          {
+            "id": "destruction",
+            "weightBp": 417
+          },
+          {
+            "id": "lifesteal",
+            "weightBp": 417
+          },
+          {
+            "id": "counter",
+            "weightBp": 417
+          },
+          {
+            "id": "unity",
+            "weightBp": 417
+          },
+          {
+            "id": "immunity",
+            "weightBp": 417
+          },
+          {
+            "id": "rage",
+            "weightBp": 417
+          },
+          {
+            "id": "revenge",
+            "weightBp": 417
+          },
+          {
+            "id": "injury",
+            "weightBp": 417
+          },
+          {
+            "id": "penetration",
+            "weightBp": 417
+          },
+          {
+            "id": "protection",
+            "weightBp": 416
+          },
+          {
+            "id": "torrent",
+            "weightBp": 416
+          },
+          {
+            "id": "revenant",
+            "weightBp": 416
+          },
+          {
+            "id": "riposte",
+            "weightBp": 416
+          },
+          {
+            "id": "opener",
+            "weightBp": 416
+          },
+          {
+            "id": "chase",
+            "weightBp": 416
+          },
+          {
+            "id": "weak",
+            "weightBp": 416
+          },
+          {
+            "id": "might",
+            "weightBp": 416
           }
         ]
       }

@@ -1,5 +1,7 @@
 # FoundationDemo
 
+副本与竞技场的编队筛选共用 `ConfigureFormationSets`，使用当前登录加载的装备图册。GM 锻造的套装选项取自服务端 `forgeRules.sets`，界面不另行限定可选范围。
+
 副本结算和扫荡按回执中的装备实例显示卡图，长按详情沿用同一实例。GM 列表仅持有模板 ID，调用 `GearCardArt.TemplateIcon` 取图。
 
 副本目录在绑定账号栏时关闭右侧五个快捷入口的交互与射线，沿用通用禁用亮度。帮助、返回、钱包和准备页保持原有行为。

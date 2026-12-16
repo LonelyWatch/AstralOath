@@ -29,7 +29,7 @@ namespace AstralOath.Shared.Battle
     {
         public EquipmentPiece(string setId, EquipmentStat mainStat, IReadOnlyList<EquipmentStat> substats)
         {
-            if (setId != "speed" && setId != "critical") throw new ArgumentException("Unknown equipment set.", nameof(setId));
+            if (!EquipmentSets.Contains(setId)) throw new ArgumentException("Unknown equipment set.", nameof(setId));
             if (substats == null || substats.Count > 4 || substats.Any(stat => stat == null))
                 throw new ArgumentException("At most four substats can be equipped on a piece.", nameof(substats));
             SetId = setId;
@@ -45,22 +45,23 @@ namespace AstralOath.Shared.Battle
     public static class EquipmentStatCalculator
     {
         // Included in owned-trial content identity. Advance it when arithmetic or set rules change.
-        public const string RulesVersion = "equipment.stats.v1";
+        public const string RulesVersion = "equipment.stats.v2";
 
         public static IReadOnlyDictionary<string, int> ActiveSets(IReadOnlyList<EquipmentPiece> equipment)
         {
             if (equipment == null) throw new ArgumentNullException(nameof(equipment));
             if (equipment.Count > 6) throw new ArgumentException("A hero can equip six pieces.", nameof(equipment));
-            int speed = 0, critical = 0;
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var piece in equipment)
             {
                 if (piece == null) throw new ArgumentException("Missing equipment piece.", nameof(equipment));
-                if (piece.SetId == "speed") speed++;
-                else critical++;
+                counts.TryGetValue(piece.SetId, out int count);
+                counts[piece.SetId] = count + 1;
             }
             var sets = new Dictionary<string, int>(StringComparer.Ordinal);
-            if (speed >= 4) sets.Add("speed", speed / 4);
-            if (critical >= 2) sets.Add("critical", critical / 2);
+            foreach (var id in EquipmentSets.Ids)
+                if (counts.TryGetValue(id, out int count) && count >= EquipmentSets.Pieces(id))
+                    sets.Add(id, count / EquipmentSets.Pieces(id));
             return sets;
         }
 
@@ -69,8 +70,10 @@ namespace AstralOath.Shared.Battle
             if (baseStats == null) throw new ArgumentNullException(nameof(baseStats));
             var sets = ActiveSets(equipment);
             if (equipment.Count == 0) return baseStats;
-            sets.TryGetValue("speed", out int speedSets);
-            sets.TryGetValue("critical", out int criticalSets);
+            int Count(string id) => sets.TryGetValue(id, out int value) ? value : 0;
+            int speed = Count("speed") * 2500 + Count("revenge") * 1200 +
+                (Count("revenant") + Count("weak")) * 1500;
+            int health = (Count("health") + Count("opener")) * 2000 - Count("torrent") * 1000;
 
             var totals = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var piece in equipment)
@@ -79,20 +82,20 @@ namespace AstralOath.Shared.Battle
                 foreach (var substat in piece.Substats) Add(substat);
             }
             return new BattleStats(
-                Scaled(baseStats.Attack, Total("attackPct"), Total("attack")),
-                Scaled(baseStats.MaxHealth, Total("healthPct"), Total("health")),
-                Scaled(baseStats.Defense, Total("defensePct"), Total("defense")),
-                Scaled(baseStats.Speed, speedSets * 2500, Total("speed")),
-                checked((int)(baseStats.CritChanceBp + Total("critChanceBp") + criticalSets * 1200)),
-                checked((int)(baseStats.CritDamageBp + Total("critDamageBp"))),
-                checked((int)(baseStats.EffectivenessBp + Total("effectivenessBp"))),
-                checked((int)(baseStats.EffectResistanceBp + Total("resistanceBp"))));
+                Scaled(baseStats.Attack, Total("attackPct") + Count("attack") * 4500, Total("attack")),
+                Math.Max(1, Scaled(baseStats.MaxHealth, Total("healthPct") + health, Total("health"))),
+                Scaled(baseStats.Defense, Total("defensePct") + Count("defense") * 2000, Total("defense")),
+                Scaled(baseStats.Speed, speed, Total("speed")),
+                checked((int)(baseStats.CritChanceBp + Total("critChanceBp") + Count("critical") * 1200)),
+                checked((int)(baseStats.CritDamageBp + Total("critDamageBp") + Count("destruction") * 6000)),
+                checked((int)(baseStats.EffectivenessBp + Total("effectivenessBp") + Count("hit") * 2000)),
+                checked((int)(baseStats.EffectResistanceBp + Total("resistanceBp") + Count("resistance") * 2000)));
 
             long Total(string kind) => totals.TryGetValue(kind, out long value) ? value : 0;
             void Add(EquipmentStat stat) => totals[stat.Kind] = Total(stat.Kind) + stat.Value;
         }
 
         private static int Scaled(int basis, long percentBp, long flat) =>
-            checked((int)(basis + (long)basis * percentBp / 10000 + flat));
+            checked((int)((long)basis * (10000 + percentBp) / 10000 + flat));
     }
 }

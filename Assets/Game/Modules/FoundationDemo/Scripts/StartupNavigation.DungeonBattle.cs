@@ -134,7 +134,7 @@ namespace AstralOath.Client.FoundationDemo
                     var browser=inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
                     foreach(var item in result.items)
                         if(item.instanceId!=null&&gear.TryGetValue(item.instanceId,out var drop))
-                            item.setIcon=browser.Require<Image>("set_"+drop.setId).sprite;
+                            item.setIcon=SingleSlotEquipmentBinder.ResolveSetIcon(browser,cards,drop.setId);
 
                     var materialIcon=services.RewardIcon;var materialFrame=services.RewardFrame;var materialInspect=services.InspectItem;
                     services.RewardIcon=key=>gear.TryGetValue(key,out var item)?SingleSlotEquipmentBinder.ResolveIcon(browser,cards,item):materialIcon(key);

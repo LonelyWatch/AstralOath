@@ -26,6 +26,18 @@ namespace AstralOath.Client.Tests
                 var actual = page.Require<BindingMap>("rosterTools").Require<GameObject>("filters");
                 Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(actual), Is.SameAs(source), "The main hero filter must share the prefab, not only the potion picker.");
             }
+            else if (pageKind == "Tower")
+            {
+                const string formationPath = "Assets/Game/Common/Res/Prefab/TeamFormation.prefab";
+                Assert.That(AssetDatabase.AssetPathToGUID(formationPath), Is.EqualTo("5f5122f56bb138049bac1595594d25c4"));
+                var template = AssetDatabase.LoadAssetAtPath<GameObject>(formationPath).GetComponent<BindingMap>();
+                var overlay = page.Require<GameObject>("overlay").GetComponent<BindingMap>();
+                var formation = overlay.Require<BindingMap>("formation");
+                var filters = formation.Require<BindingMap>("filters");
+                Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(formation), Is.SameAs(template));
+                Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(filters), Is.SameAs(template.Require<BindingMap>("filters")));
+                Assert.That(overlay.Require<BindingMap>("filters"), Is.SameAs(filters));
+            }
             else Assert.That(page.GetComponentsInChildren<BindingMap>(true).Any(map =>
                 PrefabUtility.GetCorrespondingObjectFromSource(map.gameObject) == source), Is.True, pageKind);
         }

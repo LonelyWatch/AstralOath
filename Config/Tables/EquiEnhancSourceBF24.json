@@ -1,6 +1,6 @@
 {
   "sourceConfig": "Config/Equipment/EnhanceRules.json",
-  "sourceCanonicalSha256": "2aa3165e982dba376aba79d450f9f0d7d8a82cf3a71e0add18605f1d28ca94fc",
+  "sourceCanonicalSha256": "c6b4772bc40045092355d15d33deaa8c68191127f9c3747d9c2ed6a9bfa7fc1b",
   "provenance": {
     "sourceRelease": "pack-15-r4262",
     "sources": [

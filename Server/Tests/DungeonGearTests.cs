@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using AstralOath.Shared.Battle;
 using AstralOath.Server.Dungeons;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Inventory;
@@ -18,13 +20,13 @@ public sealed partial class DungeonHttpTests
     {
         var templates = new HashSet<string>(StringComparer.Ordinal);
         foreach (int level in new[] { 30, 44, 58, 70, 75, 78, 85 })
-        foreach (string set in new[] { "speed", "critical" })
+        foreach (string set in EquipmentSets.Ids)
         foreach (string grade in new[] { "normal", "good", "rare", "heroic", "epic" })
         foreach (string slot in new[] { "weapon", "helmet", "armor", "boots", "necklace", "ring" })
         {
             var first = DungeonEquipFactory.Make(level, grade, slot, set, _ => 0);
             var last = DungeonEquipFactory.Make(level, grade, slot, set, limit => limit - 1);
-            Assert.False(string.IsNullOrWhiteSpace(first.TemplateId));
+            Assert.InRange(first.TemplateId.Length, 1, 48);
             Assert.True(templates.Add(first.TemplateId), first.TemplateId);
             foreach (var item in new[] { first, last })
             {
@@ -33,7 +35,37 @@ public sealed partial class DungeonHttpTests
                 Assert.Equal((first.TemplateId, set, slot, grade, level), CardKey(wire));
             }
         }
-        Assert.Equal(420, templates.Count);
+        Assert.Equal(5040, templates.Count);
+    }
+
+    [MySqlFact]
+    public async Task DungeonSetUpgradeFindsBothPoolsByTypePreservesLocalTuningAndIsIdempotent()
+    {
+        await using var f = await Fixture.Create();
+        var expected = JsonNode.Parse(f.Catalog)!;
+        expected["stages"]![0]!["energyCost"] = 11;
+        var types = expected["types"]!.AsArray();
+        var moved = types[0];
+        types.RemoveAt(0);
+        types.Add(moved);
+        var before = expected.DeepClone();
+        foreach (var type in before["types"]!.AsArray().Where(t => t!["equipmentSelection"] != null))
+            type!["equipmentSelection"]!["sets"] = JsonNode.Parse("""
+                [{"id":"critical","weightBp":4000},{"id":"speed","weightBp":6000}]
+                """);
+        await f.Execute("UPDATE dungeon_config SET catalog=@catalog WHERE realm_id=@realm", ("@catalog", before.ToJsonString()));
+        var assembly = typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly;
+        using var script = new StreamReader(assembly.GetManifestResourceStream(
+            "AstralOath.Server.Foundation.Migrations.067DungeonSets.sql")!);
+        string sql = await script.ReadToEndAsync();
+        const string revision = "SELECT revision FROM dungeon_config WHERE realm_id=@realm";
+        long start = await f.Count(revision);
+        await f.Execute(sql);
+        await f.Execute(sql);
+        Assert.Equal(start + 1, await f.Count(revision));
+        string actual = await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm");
+        Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(actual)));
+        Assert.Equal(11, DungeonCatalog.Parse(actual).Stages[0].EnergyCost);
     }
 
     [MySqlFact]
@@ -100,6 +132,7 @@ public sealed partial class DungeonHttpTests
                     WHERE player_id=@player AND realm_id=@realm AND source_ref=@source AND source_index=@idx
                     """, ("@player", owner), ("@source", source), ("@idx", index));
                 Assert.Equal(instance, drop.GetProperty("instanceId").GetString());
+                Assert.Contains(CardKey(drop).Set, EquipmentSets.Ids);
                 grants.Add(instance, drop);
             }
         }

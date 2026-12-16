@@ -36,6 +36,8 @@ namespace AstralOath.Client.Common
         private bool ascending, hideMax;
         private readonly HashSet<string> equippedSets = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> enabledSets;
+        private IReadOnlyList<string> catalogSets;
+        private Func<string, Sprite> setIcon;
         private static readonly string[] SetKeys = { "attack", "defense", "health", "speed", "critical", "destruction", "hit", "resistance",
             "lifesteal", "counter", "unity", "immunity", "rage", "penetration", "revenge", "injury", "protection", "torrent", "riposte", "revenant" };
 
@@ -57,6 +59,12 @@ namespace AstralOath.Client.Common
             toolbarAlignment=caption.alignment;
             this.enabledSets=new HashSet<string>(enabledSets ?? new[]{"speed","critical"},StringComparer.Ordinal);
             sort=defaultSort;
+        }
+
+        public void ConfigureSets(IReadOnlyList<string> ids, Func<string, Sprite> icon)
+        {
+            catalogSets = ids ?? throw new ArgumentNullException(nameof(ids));
+            setIcon = icon ?? throw new ArgumentNullException(nameof(icon));
         }
 
         public void Bind(BindingScope scope)
@@ -170,34 +178,42 @@ namespace AstralOath.Client.Common
                 else RestoreAbilityMain();
                 _ = options.SetVisibleAsync(abilityList,visible);
             });
+            RosterSetChoices choices = null;
+            void SelectSet(string id)
+            {
+                if (id == null) equippedSets.Clear();
+                else if (!equippedSets.Add(id)) equippedSets.Remove(id);
+                DrawSet();
+                Refresh();
+            }
             void DrawSet()
             {
                 panel.Require<GameText>("setCaption").text=equippedSets.Count==0?locale.Resolve(LabelPrefix+"chooseSet"):
+                    choices!=null && equippedSets.Count>1 ? GameText.Format(locale,LabelPrefix+"set.selectedCount",equippedSets.Count) :
                     string.Join(", ",equippedSets.Select(key=>locale.Resolve(LabelPrefix+"set."+key)));
                 panel.Require<Image>("setBadge").enabled=equippedSets.Count==0;
+                if (choices != null) { choices.Draw(equippedSets.Contains); return; }
                 panel.Require<Image>("setAllSelected").enabled=equippedSets.Count==0;
                 foreach(string key in new[]{"all"}.Concat(SetKeys))
                     panel.Require<Image>("setCheck."+key).enabled=key=="all"?equippedSets.Count==0:equippedSets.Contains(key);
             }
-            DrawSet();
-            Listen(scope,panel.Require<GameButton>("resetSet"),()=>{equippedSets.Clear();DrawSet();Refresh();});
+            Listen(scope,panel.Require<GameButton>("resetSet"),()=>SelectSet(null));
             if(panel.Require<GameButton>("chooseSet").gameObject.activeSelf)
             {
                 Listen(scope,panel.Require<GameButton>("chooseSet"),()=>{PaintEffectTrigger(null);_ = options.SetVisibleAsync(effectList,false);if(!inlineAbility)_ = options.SetVisibleAsync(abilityList,false); _ = options.SetVisibleAsync(setList,!options.IsOpen(setList));});
-                foreach(string key in new[]{"all"}.Concat(SetKeys))
+                if (catalogSets != null)
+                    choices = new RosterSetChoices(setList, scope, locale, catalogSets, setIcon, SelectSet);
+                else
                 {
-                    var button=panel.Require<GameButton>("set."+key);
-                    button.interactable=key=="all" || enabledSets.Contains(key);
-                    if(!button.interactable)continue;
-                    Listen(scope,button,()=>
+                    foreach(string key in new[]{"all"}.Concat(SetKeys))
                     {
-                        if(key=="all")equippedSets.Clear();
-                        else if(!equippedSets.Add(key))equippedSets.Remove(key);
-                        DrawSet();
-                        Refresh();
-                    });
+                        var button=panel.Require<GameButton>("set."+key);
+                        button.interactable=key=="all" || enabledSets.Contains(key);
+                        if(button.interactable) Listen(scope,button,()=>SelectSet(key=="all"?null:key));
+                    }
                 }
             }
+            DrawSet();
             foreach (var group in new[] { "enhance", "weaken", "general" })
             {
                 Listen(scope, panel.Require<GameButton>("show_" + group), () =>

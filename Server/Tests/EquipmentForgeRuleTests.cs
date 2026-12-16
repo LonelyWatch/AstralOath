@@ -1,5 +1,6 @@
 using AstralOath.Server.Entry;
 using AstralOath.Server.Inventory;
+using AstralOath.Shared.Battle;
 using Xunit;
 
 public sealed class EquipmentForgeRuleTests
@@ -14,6 +15,24 @@ public sealed class EquipmentForgeRuleTests
         var rows = System.Text.Json.JsonSerializer.SerializeToElement(forged.Substats, System.Text.Json.JsonSerializerOptions.Web);
         Assert.Equal(2, rows[0].GetProperty("enhancementCount").GetInt32());
         Assert.All(rows.EnumerateArray().Skip(1), stat => Assert.Equal(0, stat.GetProperty("enhancementCount").GetInt32()));
+    }
+
+    [Fact]
+    public void CurrentAndLegacyGmForgeValidateAllRegisteredSetsWithoutUnlockingNewTiers()
+    {
+        var rules = DevelopmentEquipmentForge.Rules;
+        Assert.Equal(EquipmentSets.Ids, rules.Sets);
+        Assert.Equal([70, 85], rules.Tiers.Select(t => t.ItemLevel));
+        var modern = new GmForgeInput(85, 0, "rare", "speed", "attack",
+            [new("speed", 2, 1), new("healthPct", 500, 1)], rules.EnhancementRulesVersion);
+        var legacy = new GmForgeInput(85, 0, "normal", "speed", "attack", []);
+        foreach (var input in new[] { modern, legacy })
+        {
+            foreach (var set in EquipmentSets.Ids)
+                Assert.Equal(set, DevelopmentEquipmentForge.Create("weapon", input with { SetId = set }).SetId);
+            Assert.Throws<EntryProblem>(() => DevelopmentEquipmentForge.Create("weapon", input with { SetId = "Rage" }));
+            Assert.Throws<EntryProblem>(() => DevelopmentEquipmentForge.Create("weapon", input with { ItemLevel = 88 }));
+        }
     }
 
     [Fact]

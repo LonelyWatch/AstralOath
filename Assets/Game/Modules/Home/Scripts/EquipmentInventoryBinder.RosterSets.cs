@@ -12,7 +12,7 @@ namespace AstralOath.Client.Home
             int line = 0;
             foreach (var group in EquipmentStatCalculator.ActiveSets(Pieces(hero)))
                 for (int i = 0; i < group.Value; i++)
-                    Paint(line++, SetName(group.Key), Get<Image>("set_" + group.Key).sprite);
+                    Paint(line++, SetName(group.Key), slotDetails.SetArt(group.Key));
             string empty = locale.Resolve("home.hero_inventory.roster_no_set");
             while (line < 3) Paint(line++, empty, null);
 

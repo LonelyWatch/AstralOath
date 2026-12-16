@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Shared.Battle;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -34,7 +35,13 @@ namespace AstralOath.Client.Home
         }
 
         public static string ResolveSetName(ILocaleService locale, string key) =>
-            key is "speed" or "critical" ? locale.Resolve(EquipmentInventoryBinder.Prefix + key + "Set") : key;
+            EquipmentSets.Contains(key) ? locale.Resolve(EquipmentInventoryBinder.Prefix + key + "Set") : key;
+
+        public static Sprite ResolveSetIcon(BindingMap browser, GearCardArt catalog, string key)
+        {
+            if (catalog) return catalog.SetIcon(key);
+            return key is "speed" or "critical" ? browser.Require<Image>("set_" + key).sprite : null;
+        }
 
         public static Sprite ResolveIcon(BindingMap browser, GearCardArt catalog, EquipmentInventoryItem item)
         {
@@ -68,7 +75,7 @@ namespace AstralOath.Client.Home
             private readonly BindingMap browser;
             private readonly ILocaleService locale;
             private readonly Action<Image,string> heroPortrait;
-            internal GearCardArt Cards { private get; set; }
+            internal GearCardArt Cards { get; set; }
 
             internal Details(BindingMap browser, ILocaleService locale, Action<Image,string> heroPortrait)
             {
@@ -102,10 +109,11 @@ namespace AstralOath.Client.Home
             {
                 string name = SetName(item.setId);
                 if (emphasizeName) name = "<b><noparse>" + name + "</noparse></b>";
-                return name + " (" + count + "/" + (item.setId == "speed" ? 4 : 2) + ")";
+                return name + " (" + count + "/" + EquipmentSets.Pieces(item.setId) + ")";
             }
             internal Sprite GradeArt(EquipmentInventoryItem item) => browser.Require<Image>("grade_" + item.grade).sprite;
-            internal Sprite SetArt(EquipmentInventoryItem item) => browser.Require<Image>("set_" + item.setId).sprite;
+            internal Sprite SetArt(string id) => ResolveSetIcon(browser, Cards, id);
+            internal Sprite SetArt(EquipmentInventoryItem item) => SetArt(item.setId);
             internal Sprite StatArt(EquipmentStatValue stat) => browser.Require<Image>("stat_" + stat.kind.Replace("Pct",string.Empty)).sprite;
 
             internal void BindSlotArt(EquipmentItemCardBinder card, EquipmentInventoryItem item)

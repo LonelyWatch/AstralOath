@@ -22,9 +22,12 @@ namespace AstralOath.Shared.Battle
                 private readonly Dictionary<BattleSide, decimal> highestAlliedAttack;
 
                 public readonly bool BlocksAllRevives;
+                public readonly bool Might;
 
                 public AttackAuras(Execution execution, bool allTargets, bool allEnemyTargets, Unit attacker)
                 {
+                    Might = attacker.MightReady;
+                    attacker.MightReady = false;
                     BlocksAllRevives = execution.units.Any(unit => unit.Alive && unit.Bonuses.BlocksAllRevives);
                     rows = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
                     healingReduction = execution.units.ToDictionary(unit => unit.Id, execution.HealingReduction, StringComparer.Ordinal);
@@ -95,6 +98,7 @@ namespace AstralOath.Shared.Battle
             private int ProjectAdditionalDamage(Unit source, Unit target, int damage, AttackAuras auras,
                 Dictionary<string, int> limitedDamage = null)
             {
+                if (source.SetCount("chase") > 0) damage = ScaleHealth(damage, 12000);
                 int reduction = mode == BattleMode.Pvp && source.Source.IsHero
                     ? auras?.AdditionalDamageReduction(target) ?? AdditionalDamageReduction(target)
                     : 0;

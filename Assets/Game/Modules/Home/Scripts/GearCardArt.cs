@@ -16,9 +16,24 @@ namespace AstralOath.Client.Home
             public Sprite sprite;
         }
 
+        [Serializable]
+        public struct Badge
+        {
+            public string setId;
+            public Sprite sprite;
+        }
+
+        [SerializeField] private Badge[] badges = Array.Empty<Badge>();
         [SerializeField] private Entry[] entries = Array.Empty<Entry>();
         [NonSerialized] private Dictionary<string, Entry> templates;
         [NonSerialized] private Dictionary<(int, string, string, string), Sprite> ordinary;
+
+        public Sprite SetIcon(string id)
+        {
+            foreach (var badge in badges)
+                if (badge.setId == id) return badge.sprite;
+            return null;
+        }
 
         public Sprite TemplateIcon(string templateId)
         {
@@ -61,6 +76,8 @@ namespace AstralOath.Client.Home
         private void OnEnable() { templates = null; ordinary = null; }
 
 #if UNITY_EDITOR
+        public void SetBadges(Badge[] source) => badges = source ?? throw new ArgumentNullException(nameof(source));
+
         public void SetEntries(Entry[] source)
         {
             entries = source ?? throw new ArgumentNullException(nameof(source));

@@ -43,6 +43,7 @@ namespace AstralOath.Client.Home
                 _ = panels.SetVisibleAsync(search, false);
                 rosterFilters.SetCompact(expanded);
             });
+            if (heroArt.gearCards) rosterFilters.ConfigureSets(EquipmentSets.Ids, heroArt.gearCards.SetIcon);
             rosterFilters.Bind(owner);
             view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterHeaderComposition").GetComponent<RosterPageLayout>().NotePowerLayout(rosterFilters.Sort=="power");
             Listen(view.RosterSearchButton, () =>

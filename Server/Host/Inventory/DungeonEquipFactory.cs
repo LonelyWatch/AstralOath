@@ -1,15 +1,20 @@
+using System.Collections.Frozen;
 using AstralOath.Server.Entry;
 
 namespace AstralOath.Server.Inventory;
 
 internal static class DungeonEquipFactory
 {
-    private static readonly string[] Sets = EquipmentEnhancementSource.AllowedSets();
+    private static readonly FrozenSet<string> Sets = EquipmentEnhancementSource.AllowedSets().ToFrozenSet(StringComparer.Ordinal);
+    // Sets affect neither legal main stats nor their order. Index the immutable source once for stage preflight and draws.
+    private static readonly FrozenDictionary<(int Level, string Grade, string Slot), EquipmentEnhancementProfile[]> Profiles =
+        EquipmentEnhancementCatalog.Rules.Profiles
+            .Where(p => p.Supported && EquipmentEnhancementCatalog.Qualities.Any(q => q.Grade == p.Grade))
+            .GroupBy(p => (p.ItemLevel, p.Grade, p.Slot))
+            .ToFrozenDictionary(g => g.Key, g => g.OrderBy(p => p.MainKind, StringComparer.Ordinal).ToArray());
 
     internal static bool CanGenerate(int itemLevel, string grade, string slot, string setId) =>
-        Sets.Contains(setId) && EquipmentEnhancementCatalog.Qualities.Any(rule => rule.Grade == grade) &&
-        EquipmentEnhancementCatalog.Rules.Profiles.Any(profile => profile.Supported && profile.ItemLevel == itemLevel &&
-            profile.Grade == grade && profile.Slot == slot);
+        Sets.Contains(setId) && Profiles.ContainsKey((itemLevel, grade, slot));
 
     internal static EquipmentGrant Make(int itemLevel, string grade, string slot, string setId, Func<int, int> random)
     {
@@ -21,9 +26,7 @@ internal static class DungeonEquipFactory
             if (value<0 || value>=bound) throw new InvalidDataException("Equipment random result outside requested range.");
             return value;
         }
-        var profiles=EquipmentEnhancementCatalog.Rules.Profiles.Where(profile=>profile.Supported &&
-            profile.ItemLevel==itemLevel && profile.Grade==grade && profile.Slot==slot)
-            .OrderBy(profile=>profile.MainKind,StringComparer.Ordinal).ToArray();
+        var profiles=Profiles[(itemLevel, grade, slot)];
         int selection=Draw(profiles.Sum(profile=>EquipmentEnhancementSource.MainWeight(profile.MainKind)));
         var chosen=profiles.First(profile=>(selection-=EquipmentEnhancementSource.MainWeight(profile.MainKind))<0);
         var quality=EquipmentEnhancementCatalog.Qualities.Single(rule=>rule.Grade==grade);

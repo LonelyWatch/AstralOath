@@ -107,7 +107,11 @@ namespace AstralOath.Client.Tests
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                     foreach (var toolbar in GetMappedToolbars(prefab, path))
                     {
-                        Assert.That(path == FilterPath || PrefabUtility.GetCorrespondingObjectFromOriginalSource(toolbar.Filter.gameObject) == source, Is.True);
+                        var expected = toolbar.Kind == "Tower"
+                            ? AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/TeamFormation.prefab")
+                                .GetComponent<BindingMap>().Require<BindingMap>("filters").gameObject
+                            : source;
+                        Assert.That(path == FilterPath || PrefabUtility.GetCorrespondingObjectFromOriginalSource(toolbar.Filter.gameObject) == expected, Is.True);
                         toolbar.Filter.Validate();
                         foreach (string key in Sets) { _ = toolbar.Filter.Require<GameButton>("set." + key); _ = toolbar.Filter.Require<Image>("setCheck." + key); }
                         receipt.toolbars.Add(new ToolbarRecord { kind = toolbar.Kind, host = path, route = toolbar.Route, filter = toolbar.Filter.name,
@@ -181,7 +185,11 @@ namespace AstralOath.Client.Tests
                                     if (view is HeroInventory inventory)
                                     {
                                         var account = new HeroInventorySnapshot { capacity = 10, used = 0, heroes = Array.Empty<HeroInventoryItem>() };
-                                        var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+                                        // The archived pixel baseline covers the original 20 authored cells without a set catalog.
+                                        // GearSetViewTests separately opens the same production page with all 24 sets.
+                                        var art = Object.Instantiate(AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset"));
+                                        scope.Add(() => Object.Destroy(art));
+                                        art.gearCards = null;
                                         var binder = new HeroInventoryBinder(inventory, art, global::AstralOath.Editor.TestCharacterArt.Open(inventory.Root), new Texts(), _ => Task.FromResult(account), () => Task.CompletedTask);
                                         var opening = binder.OpenAsync(!potion, scope, account, null);
                                         while (!opening.IsCompleted) yield return null;
@@ -359,10 +367,9 @@ namespace AstralOath.Client.Tests
                 Filter = page.Require<GameObject>("rosterFilters").GetComponent<BindingMap>(), Toggle = page.Require<GameButton>("openRosterFilters"), Caption = page.Require<GameText>("rosterFilterLabel") } };
             if (path.Contains("ArenaTower"))
             {
-                // ArenaTower.Overlay and ArenaTowerBinder.BindFormation use this map.
-                var ui = page.Require<GameObject>("overlay").GetComponent<BindingMap>();
+                var ui = page.Require<GameObject>("overlay").GetComponent<BindingMap>().Require<BindingMap>("formation");
                 Assert.That(ui, Is.Not.Null, "ArenaTower.Overlay requires its actual toolbar BindingMap.");
-                return new[] { new MappedToolbar { Kind = "Tower", Route = "ArenaTower.Overlay -> BindFormation(ui): filters/sort/order/orderPowerIcon",
+                return new[] { new MappedToolbar { Kind = "Tower", Route = "ArenaTower.Overlay -> formation -> FormationPresenter.BindFilter: filters/sort/order/orderPowerIcon",
                     Filter = ui.Require<BindingMap>("filters"), Toggle = ui.Require<GameButton>("sort"), Caption = ui.Require<GameText>("order"), Power = ui.Require<Image>("orderPowerIcon") } };
             }
             var tools = page.Require<BindingMap>("rosterTools"); var picker = page.Require<BindingMap>("bagPotionPicker");

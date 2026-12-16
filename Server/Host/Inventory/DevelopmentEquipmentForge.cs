@@ -76,7 +76,7 @@ internal static class DevelopmentEquipmentForge
         ];
         ForgeGrade[] grades = [new("normal", [3, 6, 9, 12]), new("good", [0, 3, 6, 9]),
             new("rare", [0, 0, 9, 12]), new("heroic", [0, 0, 0, 12]), new("epic", [0, 0, 0, 0])];
-        return new(tiers, slots, grades, ["speed", "critical"]);
+        return new(tiers, slots, grades, EquipmentEnhancementSource.AllowedSets());
     }
 
     internal static EquipmentGrant Create(string? slotId, GmForgeInput? input)

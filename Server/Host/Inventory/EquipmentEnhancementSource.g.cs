@@ -3458,7 +3458,7 @@ internal static class EquipmentEnhancementSource
         new("heroic", 3, [12]),
         new("epic", 4, []),
     ];
-    internal static string[] AllowedSets() => ["speed","critical"];
+    internal static string[] AllowedSets() => ["attack","health","defense","critical","hit","resistance","speed","destruction","lifesteal","counter","unity","immunity","rage","revenge","injury","penetration","protection","torrent","revenant","riposte","opener","chase","weak","might"];
     internal static int MainWeight(string kind) => kind switch
     {
         "attack" => 1,
