@@ -14,6 +14,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
+using AstralOath.Client.Home;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -128,11 +129,73 @@ namespace AstralOath.Client.Tests
             Assert.That(Value("score"), Is.EqualTo("7"));
             Assert.That(detail.Require<GameText>("set").text, Does.Contain("home.gear.speedSet").And.Contain("(0/4)"));
             Assert.That(detail.Require<Image>("setIcon").sprite, Is.Not.Null);
+            Assert.That(detail.GetComponentsInChildren<GameText>().Select(label => label.text),
+                Does.Contain("home.gear.speedSetEffect"), "A held item must expose the set rule without a second click.");
             foreach (var key in new[] { "popupRemove", "change", "popupEnhance" })
                 Assert.That(tip.Require<GameButton>(key).gameObject.activeInHierarchy, Is.False);
             Assert.That(fixture.Feed.Requests, Is.Empty, "Gear templates do not go through growth-material balance lookup.");
             hold.Dispose();
             Assert.That(fixture.ActiveTooltips(), Is.Zero, "The equipment override must honor the same held lifetime.");
+        }
+
+        [UnityTest]
+        public IEnumerator WeaponRewardUsesItsOwnGradeAndPacksTheActualStatCount()
+        {
+            const string home = "Assets/Game/Modules/Home/";
+            var inventory = AssetDatabase.LoadAssetAtPath<GameObject>(home + "Res/Prefab/HeroInventory.prefab");
+            var browser = inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(home + "Configs/HomeHeroArt.asset");
+            var labels = SummonClarityTests.Chinese();
+            using var render = new AnchorRenderScope(new Vector2Int(1920, 1080));
+            var popup = Object.Instantiate(browser.Require<BindingMap>("singleSlot"), render.Root.transform, false);
+            var column = popup.Require<BindingMap>("popupItem");
+            float shortHeight = 0;
+            foreach (bool epic in new[] { false, true })
+            {
+                // Each receipt is a new snapshot. ToPiece caches its validated stats.
+                var item = new EquipmentInventoryItem
+                {
+                    instanceId = epic ? "reward2" : "reward1", slot = "weapon", itemLevel = 30, setId = "torrent",
+                    grade = epic ? "epic" : "normal", mainStat = new EquipmentStatValue { kind = "attack", value = 50 }
+                };
+                item.templateId = $"dungeon_30_{item.grade}_weapon_torrent";
+                item.substats = epic ? new[]
+                {
+                    new EquipmentStatValue { kind = "speed", value = 4 },
+                    new EquipmentStatValue { kind = "healthPct", value = 500 },
+                    new EquipmentStatValue { kind = "critChanceBp", value = 400 },
+                    new EquipmentStatValue { kind = "critDamageBp", value = 600 }
+                } : Array.Empty<EquipmentStatValue>();
+                SingleSlotEquipmentBinder.ShowPreview(popup, browser, labels, item, art.gearCards);
+                popup.gameObject.SetActive(true);
+                render.Layer();
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var frame = popup.Require<Image>("popupPlate");
+                var bounds = render.Corners(frame.rectTransform);
+                string folder = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_GEAR_CAPTURE");
+                if (!string.IsNullOrEmpty(folder))
+                    render.Capture(new AnchorRenderScope.Frame { state = item.grade, crop = render.Crop(new[] { bounds }) }, folder, null);
+                Assert.That(frame.sprite, Is.SameAs(popup.Require<Image>("popup_" + item.grade).sprite));
+                Assert.That(column.Require<GameText>("name").text, Is.EqualTo(labels.Resolve("home.gear.item.eco3w.name")));
+                Assert.That(column.Require<GameText>("description").text, Is.EqualTo(labels.Resolve("home.gear.item.eco3w.description")));
+                var emblem = column.Require<Image>("setIcon");
+                Assert.That(emblem.enabled && emblem.sprite, Is.True);
+                Assert.That(emblem.sprite, Is.SameAs(art.gearCards.SetIcon("torrent")));
+                Assert.That(column.Require<BindingMap>("main").Require<GameText>("value").text, Is.EqualTo("50"));
+                Assert.That(column.Require<BindingMap>("score").Require<GameText>("value").text, Is.EqualTo(epic ? "28" : "2"));
+                for (int i = 0; i < 4; i++)
+                    Assert.That(column.Require<BindingMap>("sub" + i).gameObject.activeInHierarchy, Is.EqualTo(epic));
+                var effect = column.GetComponentsInChildren<GameText>().SingleOrDefault(text => text.text == labels.Resolve("home.gear.torrentSetEffect"));
+                Assert.That(effect, Is.Not.Null);
+                Assert.That(effect.isTextTruncated, Is.False);
+                var score = render.Corners((RectTransform)column.Require<BindingMap>("score").transform);
+                var set = render.Corners(column.Require<GameText>("set").rectTransform);
+                Assert.That(score[0].y - set[2].y, Is.InRange(0f, 45f), "No empty rows between score and set.");
+                Assert.That(render.Corners(effect.rectTransform)[0].y - bounds[0].y, Is.InRange(0f, 115f));
+                if (!epic) shortHeight = frame.rectTransform.rect.height;
+                else Assert.That(frame.rectTransform.rect.height, Is.GreaterThan(shortHeight + 100));
+            }
         }
 
         static readonly string[] ResultHolds = { "boots", "gold", "close", "unload" };

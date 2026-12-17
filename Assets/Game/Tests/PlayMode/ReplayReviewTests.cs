@@ -120,6 +120,7 @@ namespace AstralOath.Client.Tests
                 var key = row.Require<GameText>("number");
                 var source = records.OfType<JObject>().Single(r=>key.text.EndsWith((string)r["number"],StringComparison.Ordinal));
                 int victor = (string)source["terminalReason"]=="abandoned" ? 0 : (int)source["outcome"];
+                if(victor is 1 or 2) Assert.That(row.Require<GameText>("outcome").text, Is.Empty);
                 Assert.That(row.Require<GameObject>("allyWin").activeSelf,Is.EqualTo(victor==1));
                 Assert.That(row.Require<GameObject>("enemyWin").activeSelf,Is.EqualTo(victor==2));
                 var vs = row.Require<Image>("versus");

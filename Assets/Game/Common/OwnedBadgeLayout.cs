@@ -33,7 +33,8 @@ namespace AstralOath.Client.Common
                 {
                     case Placement.Equipment:design=new Vector2(98,99);center=new Vector2(90.96f,87.96f);size=new Vector2(31,30);break;
                     case Placement.RosterEquipment:design=new Vector2(98,99);center=new Vector2(90.5f,88);size=new Vector2(31,30);break;
-                    case Placement.RosterArtifact:design=new Vector2(123,137);center=new Vector2(115.5f,126);size=new Vector2(31,30);break;
+                    // The hexagon's upper-right shoulder sits below the tip of the emblem.
+                    case Placement.RosterArtifact:design=new Vector2(123,137);center=new Vector2(106.5f,103);size=new Vector2(31,30);break;
                     case Placement.BagArtifact:design=new Vector2(123,137);center=new Vector2(93.851f,121.589f);size=new Vector2(31,30);break;
                     case Placement.Skill:design=new Vector2(80,80);center=new Vector2(68.08f,71.44f);size=new Vector2(32.96f,26.08f);break;
                     case Placement.ArtifactCard:design=new Vector2(537,202.5f);center=new Vector2(149.5545f,177.9975f);size=new Vector2(62.829f,35.64f);break;

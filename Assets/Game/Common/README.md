@@ -1,5 +1,7 @@
 # Common UI
 
+OwnedBadgeLayout.Placement.RosterArtifact 只用于英雄槽的六边形神器。按 123 × 137 设计框定位到右上斜边，背包卡片和奖励图标仍用各自的布局。
+
 普通浮层用 `UIPanelBase.Panels`，独立容器用 `WindowFade.ForPanel`。关闭中重开会从当前透明度继续。`ListEntrance` 只移动列表视口，窗口销毁或换页签时复位。需要按已编排时间点播放的演出保留原有时间轴。
 
 音量通过 `ClientPreferences` 读写。播放时选择 `AudioBus`，基础音量只乘一次总音量和分组增益。滑动调节时更新当前播放，退出设置时保存。普通按钮隐藏即解绑，设置标签内随窗口存活的本地操作使用 `BindForWindow`。

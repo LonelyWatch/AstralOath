@@ -97,6 +97,11 @@ namespace AstralOath.Client.BattleScene
         private BattlePreviewViewport viewport;
         private int viewportRevision;
         private float viewportBaseline;
+        // Charles and Seaside Bellona frame the 720-unit action in 960 design pixels.
+        // Their horizon stays 30% below centre, independent of the caster's formation slot.
+        private const float CastHeight = 960f;
+        internal const float CastCrop = CastHeight / 1080f;
+        internal bool FrameSourceCast { get; set; }
         private float objectShotCrop = 1f;
         internal Func<Vector2> OpeningPlateRange { get; set; }
         private BattlePreviewActor[] horizonFormation;
@@ -147,6 +152,7 @@ namespace AstralOath.Client.BattleScene
 
         private Vector3 FocusPoint(int location, Vector3 offset)
         {
+            if (FrameSourceCast) offset *= CastHeight / 720f;
             var point = Anchor(location) + offset;
             point.z = originalPosition.z;
             return point;
@@ -169,6 +175,7 @@ namespace AstralOath.Client.BattleScene
         private float GroundOffset(int location)
         {
             if (location == 0) return 0f;
+            if (FrameSourceCast) return originalSize * CastCrop * .6f;
             if (location == 32 && SharedFormationOrigin != null)
             {
                 Vector3? center = SharedFormationOrigin();
@@ -246,7 +253,11 @@ namespace AstralOath.Client.BattleScene
                     farBackdrop.transform.position = backdropPosition + shift;
                 }
             }
-            camera.orthographicSize *= objectShotCrop;
+            // The narrower of the two sky plates covers 1202 px at 540 px high.
+            // Crop only beyond that width, keeping the artwork and actors in one space.
+            camera.orthographicSize *= FrameSourceCast
+                ? CastCrop * Mathf.Min(1f, (20f / 9f) / camera.aspect)
+                : objectShotCrop;
             if (OpeningPlateRange != null)
             {
                 var limits = OpeningPlateRange();
@@ -297,6 +308,7 @@ namespace AstralOath.Client.BattleScene
         {
             foreach (var shake in cameraShakes) shake.Player.Dispose();
             cameraShakes.Clear(); shakeOffset = Vector3.zero; hasFocus = false;
+            FrameSourceCast = false;
             objectShotCrop = 1f;
             OpeningPlateRange = null;
             horizonFormation = null;

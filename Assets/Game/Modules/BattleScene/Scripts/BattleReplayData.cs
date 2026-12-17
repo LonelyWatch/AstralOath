@@ -18,6 +18,31 @@ namespace AstralOath.Client.BattleScene
         internal string DungeonStageTitle => (string)Detail["configuration"]?["stage"]?["displayName"];
         public int Count => Frames.Length;
         public static BattleReplayData Parse(string detailJson,string framesJson,string loadedArchiveId) => new BattleReplayData(JObject.Parse(detailJson),JArray.Parse(framesJson),loadedArchiveId);
+#if UNITY_EDITOR
+        internal bool Workspace { get; private set; }
+
+        // Workspace has no signed archive provider. Keep the tape's original identity and
+        // verify its frozen presentation inputs against the scene before decoding any units.
+        public static BattleReplayData ParseWorkspace(string detailJson, string framesJson)
+        {
+            var detail = JObject.Parse(detailJson);
+            if ((uint?)detail["record"]?["rulesVersion"] != AstralOath.Shared.Battle.BattlePreviewFactory.RulesVersion ||
+                detail["configuration"]?["catalog"] is not JObject)
+                throw new InvalidDataException("record.replay.archiveMismatch");
+            return new BattleReplayData(detail, JArray.Parse(framesJson), (string)detail["presentation"]?["archiveId"])
+                { Workspace = true };
+        }
+
+        internal static bool MatchesWorkspaceCatalog(JToken frozen, AstralOath.Shared.Battle.BattleCatalogData current)
+        {
+            if (frozen is not JObject || current == null) return false;
+            // The server stores the shared DTO, whereas Luban also exports editor-only columns.
+            var source = frozen.ToObject<AstralOath.Shared.Battle.BattleCatalogData>();
+            if (source == null) return false;
+            source.messages = current.messages;
+            return JToken.DeepEquals(JObject.FromObject(source), JObject.FromObject(current));
+        }
+#endif
         private BattleReplayData(JObject detail,JArray frames,string archive)
         {
             if(string.IsNullOrEmpty(archive)||archive.Length!=32||archive.Any(c=>c is not (>= '0' and <= '9') and not (>= 'a' and <= 'f'))||

@@ -365,6 +365,7 @@ namespace AstralOath.Client.BattleScene.Editor
             var hits = playback.HitTimes;
             while (nextHit < hits.Count && hits[nextHit] <= playback.StageTime + .000001f)
             {
+                voice?.PlayImpact(nextHit, playback.HitEffect(nextHit));
                 foreach (var actor in recipients)
                     if (!playback.OwnsNodeAnimationPose(actor)) actor.PlayBattleAnimation("attacked");
                 nextHit++;

@@ -152,6 +152,55 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator RosterArtifactLevelStaysOnTheEmblemAtDifferentAspectRatios()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var template = art.Catalog.Templates.First(item => item.Stars == 4);
+            var account = new HeroInventorySnapshot { capacity = 1000, used = 1, heroes = new[] {
+                new HeroInventoryItem { instanceId = "hero", templateId = "c1001", level = 1, stars = 3 } } };
+            var inventory = new ArtifactInventorySnapshot { capacity = 400, used = 1,
+                materials = new ArtifactInventoryMaterials(), artifacts = new[] {
+                    new ArtifactInventoryItem { instanceId = "target", templateId = template.Id, level = 13, heroInstanceId = "hero" } } };
+            using var scope = new BindingScope(default);
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"),
+                _ => throw new System.InvalidOperationException("Unexpected inventory request"), scope.Token);
+            var open = OpenArtifactMaterialReview(true, scope, api, art, account, inventory);
+            yield return Wait(() => open.IsCompleted, "Roster did not open.");
+            var page = open.GetAwaiter().GetResult();
+            var original = page.transform.parent;
+            var slot = page.Require<BindingMap>("artifactEquipmentSlot");
+            var badge = slot.Require<BindingMap>("badge");
+            var label = badge.Require<GameText>("label");
+            Assert.That(label.text, Is.EqualTo("+13"));
+            yield return new WaitForSecondsRealtime(.3f);
+            foreach (var size in new[] { new Vector2Int(1920, 1080), new Vector2Int(2464, 1200), new Vector2Int(1536, 960) })
+            {
+                using var render = new AnchorRenderScope(size);
+                page.transform.SetParent(render.Root.transform, false);
+                try
+                {
+                    render.Layer();
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var icon = render.Corners(page.Require<Image>("artifactSlotImage").rectTransform);
+                    var mark = render.Corners(badge.Require<Image>("mark").rectTransform);
+                    string folder = System.Environment.GetEnvironmentVariable("ASTRAL_ROSTER_BADGE_CAPTURE");
+                    if (!string.IsNullOrEmpty(folder))
+                        render.Capture(new AnchorRenderScope.Frame { state = "roster13", crop = render.Crop(new[] { icon, mark }, 35) }, folder, null);
+                    var center = (mark[0] + mark[2]) * .5f;
+                    var relative = (center - icon[0]) / (icon[2] - icon[0]);
+                    // Match the shoulder of the visible hexagon, allowing for the
+                    // transparent border in the source Image and the number plate.
+                    Assert.That(relative.x, Is.InRange(.83f, .90f), size.ToString());
+                    Assert.That(relative.y, Is.InRange(.77f, .87f), size.ToString());
+                    Assert.That(mark[2].y, Is.LessThan(icon[2].y));
+                    Assert.That(label.isTextTruncated, Is.False);
+                }
+                finally { page.transform.SetParent(original, false); }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ArtifactMaterialReviewCapturesTheOriginalSixStates()
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");

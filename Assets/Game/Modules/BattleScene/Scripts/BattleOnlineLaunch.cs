@@ -147,7 +147,7 @@ namespace AstralOath.Client.BattleScene
             return pendingPreparation = new Preparation(assets, scenes, token, requireDecisionClock);
         }
 
-        // The draft owns this lease until launch consumes it or the draft closes.
+        // The draft or formation owns this lease until launch consumes it or that screen closes.
         public sealed class Preparation : IDisposable
         {
             private readonly BindingScope scope;
@@ -158,6 +158,8 @@ namespace AstralOath.Client.BattleScene
             internal IAssetCleanup AssetCleanup { get; }
             internal Task Cleanup { get; private set; } = Task.CompletedTask;
             internal bool IsDisposed => disposed;
+            internal bool Failed => scene is { IsFaulted: true } or { IsCanceled: true } ||
+                Assets is { IsFaulted: true } or { IsCanceled: true };
             internal double SceneLoadSeconds { get; private set; }
 
             internal Preparation(IAssetService assets, ISceneAssetService scenes, CancellationToken token, bool requireDecisionClock = true)
@@ -211,13 +213,13 @@ namespace AstralOath.Client.BattleScene
 
             private bool dungeonInspected;
             private string[] squadAudio;
-            private int audioSelection;
+            private int rosterSelection;
             public void WarmRoster(IEnumerable<string> heroIds)
             {
                 if (disposed || sceneTaken) return;
                 var roster = heroIds.ToArray();
                 if (roster.Length > 0 || dungeonInspected)
-                    ObserveFault(WarmRosterAsync(roster, ++audioSelection));
+                    ObserveFault(WarmRosterAsync(roster, ++rosterSelection));
             }
 
             public void WarmDungeon(IEnumerable<string> enemies, IEnumerable<string> savedHeroes = null)
@@ -237,7 +239,7 @@ namespace AstralOath.Client.BattleScene
             private async Task WarmRosterAsync(string[] roster, int selection)
             {
                 var staged = await scene;
-                if (disposed || sceneTaken || (dungeonInspected && selection != audioSelection)) return;
+                if (disposed || sceneTaken || selection != rosterSelection) return;
                 if (dungeonInspected)
                     ObserveFault(staged.Host.WarmSquadAudioAsync(roster, squadAudio, scope.Token));
                 if (roster.Length > 0)
@@ -350,17 +352,31 @@ namespace AstralOath.Client.BattleScene
             LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
                 cancellationToken, null, null, OnlineBattleMode.ArtifactTrial, battleContentHash ?? throw new ArgumentNullException(nameof(battleContentHash)), artifactCueLookup);
 
-        public static Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
+        public static async Task LoadTowerAsync(IAssetService assets, ISceneAssetService scenes, Uri endpoint,
             string roomId, string battleId, string contentHash, string battleContentHash, string allyToken, CancellationToken cancellationToken,
-            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null)
+            Func<string, (string Name, Sprite Icon)> artifactCueLookup, BattleOnlinePlayers players, CurrentPresentation presentation = null,
+            Preparation prepared = null)
         {
-            if (battleContentHash == null)
+            try
             {
-                players?.Dispose();
-                throw new ArgumentNullException(nameof(battleContentHash));
+                if (battleContentHash == null) throw new ArgumentNullException(nameof(battleContentHash));
+                // A speculative load may have failed long before confirm. Release its
+                // scene before retrying the normal path with the same invitation.
+                if (prepared != null && pendingPreparation == prepared && prepared.Failed)
+                {
+                    prepared.Dispose();
+                    await prepared.Cleanup;
+                    prepared = null;
+                }
+                await LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
+                    cancellationToken, players, prepared, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup, presentation: presentation);
             }
-            return LoadCoreAsync(assets, scenes, endpoint, roomId, battleId, contentHash, allyToken, true,
-                cancellationToken, players, null, OnlineBattleMode.Tower, battleContentHash, artifactCueLookup, presentation: presentation);
+            finally
+            {
+                // Validation can fail before LoadCoreAsync accepts the offered leases.
+                if (prepared != null && pendingPreparation == prepared) prepared.Dispose();
+                players?.Dispose();
+            }
         }
 
         // The requester owns this scope even if the server rejects the invitation.
@@ -484,7 +500,7 @@ namespace AstralOath.Client.BattleScene
                         " postCloseWaitMs=" + Ms(installing - closed) + " installMs=" + Ms(installed - installing) +
                         " snapshotMs=" + Ms(authenticated - installing) + " modelWaitMs=" + Ms(rosterReady - authenticated) +
                         " activationMs=" + Ms(activated - rosterReady) +
-                        " gateClosedMs=" + Ms(installed - closed) + " launchToOpenMs=" + Ms(installed - started));
+                        " gateClosedMs=" + Ms(installed - closed) + " launchToOpenMs=" + Ms(installed - started) + " mode=" + mode);
                 }
                 if(mode==OnlineBattleMode.Dungeon || replay?.IsDungeon==true)
                 {

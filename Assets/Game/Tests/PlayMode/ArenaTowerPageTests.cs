@@ -187,6 +187,17 @@ namespace AstralOath.Client.Tests
                     selectSquad:(n,_)=>{saved.selectedSquad=n;return Task.CompletedTask;},
                     addSquad:_=>{var n=saved.squads.Length+1;saved.squads=saved.squads.Concat(new[]{new TowerSquadDto {
                         number=n,name="",heroInstanceIds=new[]{"","","",""}}}).ToArray();saved.selectedSquad=n;return Task.FromResult(saved);});
+                var prepare = typeof(ArenaTowerBinder).GetProperty("PrepareBattle");
+                Assert.That(prepare, Is.Not.Null, "The editable formation must begin preparing the battle before confirm.");
+                BindingScope preparationOwner = null;
+                string[] prepared = null;
+                int preparations = 0;
+                prepare.SetValue(binder, (Action<BindingScope,string[]>)((owner, roster) =>
+                {
+                    preparationOwner = owner;
+                    prepared = roster;
+                    preparations++;
+                }));
                 await windows.ShowPageAsync(binder.OpenAsync);
                 string previewed = null;
                 binder.ShowHero = (id, level, stars, awakenings, token) => { previewed = id; return Task.CompletedTask; };
@@ -249,8 +260,11 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.Require<Image>("historyEnemy3").enabled,Is.True);
                 Assert.That(overlay.Require<Image>("historyEnemy0").sprite,Is.SameAs(TestArt.Thumb("c1001")));
                 await Capture("02-tower-clear-team");
+                Assert.That(preparations, Is.Zero, "History and the opponent list never stage a battle.");
                 overlay.Require<GameButton>("historyBack").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
+                var defenders = table.stages[54].heroIds;
+                Assert.That(prepared, Is.EquivalentTo(defenders.Distinct()), "An empty formation may still prepare the known defenders.");
                 Assert.That(overlay.Require<GameObject>("scene").activeInHierarchy,Is.True);
                 foreach (var side in new[] {"ally","enemy"})
                 {
@@ -314,6 +328,9 @@ namespace AstralOath.Client.Tests
                 Focus(art.Heroes.Single(h=>h.Id==secondHeroId).Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","owned-2","",""}));
+                var lineup = defenders.Concat(new[]{"c1001", secondHeroId}).Distinct().ToArray();
+                Assert.That(prepared, Is.EquivalentTo(lineup), "Prepare templates of occupied slots, never account instance IDs.");
+                Assert.That(launched, Is.Zero, "Preparing models must not submit a challenge.");
                 if (checkTieria)
                 {
                     await AdvanceFrames(1);
@@ -330,13 +347,12 @@ namespace AstralOath.Client.Tests
                     return;
                 }
                 var footer=overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Formation information"));
-                foreach(string symbol in new[]{"Formation symbol","Win streak plus"})
-                {
-                    var icon=footer.Find(global::AstralOath.Client.Core.NodeLabel.Path(symbol));
-                    Assert.That(icon,Is.Not.Null);
-                    Assert.That(icon.GetComponent<Button>(),Is.Null);
-                    Assert.That(icon.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),Is.True);
-                }
+                var effects = overlay.Require<BindingMap>("formation").Require<GameButton>("formationEffects");
+                Assert.That(effects.interactable, Is.False, "The shared formation has no effect action in Arena.");
+                var plus = footer.Find(global::AstralOath.Client.Core.NodeLabel.Path("Win streak plus"));
+                Assert.That(plus,Is.Not.Null);
+                Assert.That(plus.GetComponent<Button>(),Is.Null);
+                Assert.That(plus.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),Is.True);
                 Assert.That(overlay.Require<RawImage>("positionFront1").enabled,Is.True);
                 Assert.That(overlay.Require<RawImage>("positionBack1").enabled,Is.True);
                 await AdvanceFrames(3);
@@ -350,11 +366,14 @@ namespace AstralOath.Client.Tests
                 while(Time.realtimeSinceStartup<rimSettledAt)await Task.Yield();
                 await Capture("06b-position-selected-loop");
                 CheckGroundLight(overlay.Require<RawImage>("positionBack1"),"The selected slot must retain its animated rim.");
+                int beforeSwap = preparations;
                 overlay.Require<GameButton>("position2").onClick.Invoke();
+                Assert.That(preparations, Is.EqualTo(beforeSwap), "Moving the same heroes must not restart parsing.");
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","","owned-2",""}));
                 var tablist=overlay.Require<ScrollRect>("squads").content;
                 tablist.GetChild(1).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
                 Assert.That(saved.selectedSquad,Is.EqualTo(2));
+                Assert.That(prepared, Is.EquivalentTo(defenders.Distinct()));
                 Assert.That(overlay.Require<GameButton>("confirm").interactable,Is.False);
                 overlay.Require<GameButton>("rename").onClick.Invoke();
                 var rename=overlay.Require<TMP_InputField>("renameInput");
@@ -376,6 +395,7 @@ namespace AstralOath.Client.Tests
                 await Capture("05-squad-added");
                 tablist.GetChild(0).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
                 await Capture("03-tower-formation");
+                Assert.That(prepared, Is.EquivalentTo(lineup));
                 var power=overlay.Require<GameText>("teamSize");
                 power.ForceMeshUpdate();
                 Assert.That(power.textInfo.characterInfo.Take(power.textInfo.characterCount).Count(c=>c.isVisible),
@@ -384,6 +404,7 @@ namespace AstralOath.Client.Tests
                 await Task.Yield();
                 Assert.That(overlay.gameObject.activeInHierarchy,Is.True);
                 Assert.That(overlay.Require<GameText>("feedback").text,Is.EqualTo(locale.Resolve("arena.error.request_failed")));
+                Assert.That(preparationOwner.Token.IsCancellationRequested, Is.False, "A rejected challenge leaves formation open.");
                 Assert.That(overlay.Require<GameButton>("confirm").IsInteractable(),Is.True);
                 overlay.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(launched, Is.EqualTo(55));
@@ -395,8 +416,11 @@ namespace AstralOath.Client.Tests
                 enteringBattle.SetResult(true);
                 await Task.Yield();
                 Assert.That(overlay.gameObject.activeSelf,Is.False);
+                Assert.That(preparationOwner.Token.IsCancellationRequested, Is.True, "The overlay must end its own lease on close.");
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
+                Assert.That(prepared, Is.EquivalentTo(table.stages[53].heroIds.Concat(new[]{"c1001",secondHeroId}).Distinct()));
+                Assert.That(preparationOwner.Token.IsCancellationRequested, Is.False);
                 Assert.That(overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Quick battle mode")),Is.Null);
                 overlay.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(launched,Is.EqualTo(54));

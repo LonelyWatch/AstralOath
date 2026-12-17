@@ -87,6 +87,8 @@ namespace AstralOath.Client.BattleScene
         internal float CutinRemainingSeconds => cinematic?.CutinRemainingSeconds ?? 0f;
         internal bool KeepDimStage { set => cinematic.KeepDimStage = value; }
         public IReadOnlyList<float> HitTimes { get; private set; } = Array.Empty<float>();
+        private string[] hitEffects = Array.Empty<string>();
+        internal string HitEffect(int index) => index < hitEffects.Length ? hitEffects[index] : null;
 
         public BattleSkillPresentation(Transform worldRoot, TextAsset[] graphs, BattleSkillPresentationAsset[] assets,
             Camera camera = null, Action<bool> cinematicChanged = null, GameObject background = null)
@@ -295,6 +297,7 @@ namespace AstralOath.Client.BattleScene
                 float sourceHit = actor.GetBattleAnimationEventTime("skill1", "hit");
                 float impact = sourceHit >= 0f ? sourceHit : Mathf.Clamp(duration * 0.5f, 0.12f, 0.45f);
                 HitTimes = new[] { impact };
+                hitEffects = new[] { BasicHit };
                 cinematic.Begin(actor.transform, recipients.Select(target => target.transform).ToArray(), false);
                 cinematic.ReturnToBaseline(.2f);
                 float end = Mathf.Max(duration, impact + .15f);
@@ -327,7 +330,12 @@ namespace AstralOath.Client.BattleScene
             string animation = (string)main.Node["ani"];
             float clipDuration = Mathf.Max(0.1f, actor.GetBattleAnimationDuration(animation));
             float lead = main.At;
-            float[] hits = cues.Where(cue => Kind(cue.Node) == "HIT").Select(cue => cue.At).Distinct().ToArray();
+            // Keep the sound on the same sorted, distinct clock as the damage numbers.
+            // Some graphs have multiple nodes at a single impact or leave the cue to the skill bank.
+            var groups = cues.Where(cue => Kind(cue.Node) == "HIT").GroupBy(cue => cue.At).ToArray();
+            float[] hits = groups.Select(group => group.Key).ToArray();
+            hitEffects = groups.Select(group => group.Select(cue => (string)cue.Node["effect"])
+                .FirstOrDefault(effect => !string.IsNullOrEmpty(effect))).ToArray();
             float impactTime = hits.Length == 0 ? lead + Mathf.Min(.65f, clipDuration * .8f) : hits[0];
             HitTimes = hits.Length == 0 ? new[] { impactTime } : hits;
             float actionEnd = Mathf.Max(lead + clipDuration, hits.Length == 0 ? impactTime + .15f : hits[hits.Length - 1] + .15f);
@@ -350,6 +358,7 @@ namespace AstralOath.Client.BattleScene
                 cameraTargets[0] = recipients[0].PresentationRenderer.transform;
             cinematic.Begin(actor.transform, cameraTargets,
                 cues.Any(cue => Kind(cue.Node) == "CAM" || Kind(cue.Node) == "CUTIN" || Kind(cue.Node) == "BGHATCH"));
+            cinematic.FrameSourceCast = presentationId is "c_bellona_a01_skill_03" or "c_charles_skill_03";
             if (!cues.Any(cue => Kind(cue.Node) == "CAM" || Kind(cue.Node) == "ZOOM")) cinematic.ReturnToBaseline(.2f);
             foreach (var cue in cues)
             {
@@ -427,10 +436,12 @@ namespace AstralOath.Client.BattleScene
                     case "CAM" when currentPresentationId == "c_lilias_skill_03" && (int?)node["guid"] == 29:
                     case "CAM" when currentPresentationId == "c_wilderd_m_skill_03" && (int?)node["guid"] == 16:
                     case "CAM" when currentPresentationId == "c_ras_skill_03" && (int?)node["guid"] == 26:
+                    case "CAM" when currentPresentationId == "c_bellona_a01_skill_03" && (int?)node["guid"] == 10:
                         // The cut leaves the actor behind. Movement and blend layers may
                         // end mid-shot, but the body and shadow return only at layout reset.
                         Schedule(at, () => { cinematic.Play(node); cinematic.HideCasterUntilLayoutReset(); });
                         break;
+                    case "LAYOUT" when currentPresentationId == "c_bellona_a01_skill_03" && (int?)node["guid"] == 4:
                     case "LAYOUT" when (int?)node["mode"] == null && Number(node, "away_x") > 0f &&
                         currentPresentationId is "c_charles_skill_03" or "c_luluka_skill_03" or
                             "c_dizzy_skill_03" or "c_mercedes_skill_03" or "c_zeno_skill_03":
@@ -656,6 +667,12 @@ namespace AstralOath.Client.BattleScene
                     string nextKind = Kind(next);
                     if (when == 0 && nextKind == "CUTIN" && Kind(node) == "EFFECT" && !durationOverride.HasValue)
                         nextAt = at + CutinBoundary(node, duration);
+                    // Charles switches from the slash to the sky when the foreground, camera
+                    // and formation clips end together. The trailing sparks keep their own lifetime.
+                    if (when == 0 && !durationOverride.HasValue &&
+                        (string)node["source"] == "charles_skill_03_02.cfx" &&
+                        (string)next["source"] == "charles_skill_03_03.cfx")
+                        nextAt = at + EffectDuration((string)node["source"], includeAfterglow: false);
                     bool scopeTravel = nextKind == "MOVE" && (int?)next["style"] == 2;
                     bool scopeCamera = (nextKind == "CAM" || nextKind == "ZOOM") && next["time"] == null;
                     if (when == 0 && jumpStart.HasValue && (scopeTravel || scopeCamera))
@@ -1331,6 +1348,19 @@ namespace AstralOath.Client.BattleScene
                     offset + new Vector2(0f, -350f), false, disableAutoFlipX: disableAutoFlipX, layerContext: node);
                 return;
             }
+            // The post-cut rigs use a 720-unit frame, with y=216 at its centre.
+            // Preserve both offsets and the same fit as the world-space opening.
+            if (!location.HasValue && string.IsNullOrEmpty(anchorName) &&
+                source is "bellona_a01_skill_03_03.cfx" or "charles_skill_03_03.cfx")
+            {
+                float cover = camera ? Mathf.Max(1f, camera.aspect / (16f / 9f)) : 1f;
+                float fit = Mathf.Abs(caster.transform.lossyScale.x) / BattleCinematicStage.CastCrop;
+                CfxLayered(source, primary, targets, null, Number(node, "scale", 1f) * fit * cover,
+                    (offset - new Vector2(0f, 216f)) * (1080f / 720f), false,
+                    disableAutoFlipX: disableAutoFlipX, layerContext: node);
+                return;
+            }
+            if (!location.HasValue && source == "charles_skill_03_final.cfx") location = 41;
             // The ken_nbg_tx lettering stays at the same pixels through the source's 0.60 → 0.65 → 0.60 zoom.
             bool fixedArtwork = !location.HasValue && string.IsNullOrEmpty(anchorName) && disableAutoFlipX &&
                 source == "ken_skill_03_tx.cfx";
@@ -1356,8 +1386,11 @@ namespace AstralOath.Client.BattleScene
                 scale *= 9f / 8f;
                 offset.y -= 60f;
             }
-            else if ((int?)node["location"] == 5 && (source == "mort_skeff_sk3_ready.cfx" ||
-                source == "charge_03.cfx" || SharesCasterMotion(node, source)))
+            // The army and sea backgrounds share the caster camera and the caster's origin.
+            // Anchoring either to enemy slot 5 exposes the vertical edge of the plate.
+            else if ((int?)node["location"] == 5 &&
+                (source is "mort_skeff_sk3_ready.cfx" or "charge_03.cfx" or "charles_skill_03_01.cfx" or
+                    "bellona_a01_skill_03_02.cfx" || SharesCasterMotion(node, source)))
                 primary = caster;
             CfxLayered(source, primary, targets, location, scale, offset, false,
                 anchorName: anchorName, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork,
@@ -1945,8 +1978,14 @@ namespace AstralOath.Client.BattleScene
             DirectParticleDuration(key, true, out float maximumTail);
             bool attached = links != null && links.Resolve(part, out _, out _);
             float particleSize = attached ? Mathf.Max(.01f, Number(part, "scale", 1)) : size;
+            // The underwater bursts are additive and inherit the zooming eye bones.
+            // Keep the bubbles from washing the eye and the deep-water shadows out.
+            bool bubbles = attached && source is "bellona_a01_skill_03_03_pati1" or
+                "bellona_a01_skill_03_03_pati2" or "bellona_a01_skill_03_03_pati3";
+            if (bubbles) particleSize *= .5f;
             var particles = new BattleHudParticles(assets[key].document, textures, group, Vector2.zero, particleSize * SourcePixel, order);
             particles.Play();
+            if (bubbles) particles.SetOpacity(.25f);
             var updateOpacity = PrimitiveOpacity(part, particles.SetOpacity);
             SkeletonBoneBind binding = null;
             bool released = false;

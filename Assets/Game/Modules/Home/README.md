@@ -1,5 +1,7 @@
 # Home
 
+结算装备详情与背包、穿戴候选共用 SingleSlotEquipmentBinder.PaintInformation。只读模式按实际属性行数排列评分与套装说明，按压结束时关闭。英雄技能页从 HomeHeroArt 读取强化与消耗说明，使用 ArenaUiBuilder.SyncHomeHeroes 刷新。
+
 快捷菜单开合时与大厅共用一排导航，关闭时先释放点击，再随抽屉退回。背包与大厅短暂交叠时用 `KeepStage` 保留立绘和宽屏适配。背包列表按页签入场，滚动和刷新不重播。英雄页进入背包时沿用顶栏，先淡入背包底图。
 
 从大厅右上菜单的齿轮进入设置。界面按需加载 `home/settings`，音量和点击特效按本机保存。Windows 独立端可用 F11 切换全屏。语言和账号页展示当前值。设置页的暗部校正只挂在根背景上，选项底板由 `SettingsBuilder.Row` 调整，文字、图标和滑条独立显示。

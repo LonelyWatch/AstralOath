@@ -48,6 +48,7 @@ namespace AstralOath.Client.BattleScene
         private string rejectedActionMessage;
         private float rejectionRemaining;
         private readonly BattleAiPolicy ai;
+        private readonly Dictionary<string, int> maximumCostDiscount;
         private readonly Func<string, (string Name, Sprite Icon)> artifactCue;
         private readonly BattleHudBinder binder;
         private readonly BindingMap hud;
@@ -67,7 +68,6 @@ namespace AstralOath.Client.BattleScene
         private readonly BattleSoulGauge soulGauge;
         private readonly BattleActivePortrait activePortrait;
         private readonly BattleActiveResource activeResource;
-        private readonly DungeonMonsterPortrait monsterPortrait;
         private readonly BattleTurnEntryEffects turnEntryEffects;
         private readonly BattleTurnFocus turnFocus;
         private readonly BattleActionFeedback actionFeedback;
@@ -132,7 +132,6 @@ namespace AstralOath.Client.BattleScene
             this.binder = binder;
             this.artifactCue = artifactCue;
             this.configureUnit=configureUnit;this.monsterArt=monsterArt;this.dungeonStage=dungeonStage;
-            inspectionContent = new BattleInspectionContent(catalog);
             if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
@@ -140,9 +139,7 @@ namespace AstralOath.Client.BattleScene
             if(monsterArt)foreach(var art in monsterArt.entries)classes[art.id]=art.role;
             messages = catalog.messages.ToDictionary(item => item.key, item => item.zhCn, StringComparer.Ordinal);
             sprites = icons.ToDictionary(sprite => SourceAssetKey.Of(sprite), StringComparer.Ordinal);
-            if(monsterArt)
-                foreach(var art in monsterArt.entries)
-                    if(art.face){sprites[art.id+"_s"]=art.face;sprites[art.id+"_su"]=art.face;}
+            if(monsterArt) DungeonMonsterPortrait.Register(monsterArt, sprites);
             sprites.TryGetValue("game_hud_target1", out targetBadgeArt);
             sprites.TryGetValue("game_hud_target2", out railTargetBadgeArt);
             if (match == null && online == null) throw new ArgumentNullException(nameof(match));
@@ -153,6 +150,10 @@ namespace AstralOath.Client.BattleScene
             presentationRoster=new BattlePresentationRoster(Snapshot);
             entering = online != null;
             ai = new BattleAiPolicy(catalog);
+            // Online snapshots do not include individual enhancement ranks. Only rule out
+            // casts that are impossible even at maximum discount. The server checks the rank.
+            maximumCostDiscount = catalog.enhancements.Where(row => row.kind == "resource_cost")
+                .GroupBy(row => row.skillId).ToDictionary(group => group.Key, group => group.Sum(row => row.value));
             var units = scene.GetRootGameObjects().Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
             var statusRoot = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status"));
             var unitPresentation = units.GetComponentInChildren<BattleActorStatusTemplate>(true)?.Profile;
@@ -160,6 +161,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidOperationException("BattleActor requires a unit status template and shared presentation profile.");
             if (unitPresentation.EffectWordCopy)
                 effectWordCopy = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(unitPresentation.EffectWordCopy.text);
+            inspectionContent = new BattleInspectionContent(catalog, effectWordCopy);
             var deathTextures = unitPresentation.CreateDeathTextures();
             var deathParticles = unitPresentation.GetDeathParticles(online != null);
             statusArt = unitPresentation
@@ -231,7 +233,6 @@ namespace AstralOath.Client.BattleScene
             }
             activePortrait = new BattleActivePortrait(hud.Require<Image>("activePortrait"));
             activeResource = new BattleActiveResource(hud,unitPresentation);
-            if(online?.PresentationMode==OnlineBattleMode.Dungeon)monsterPortrait=new DungeonMonsterPortrait(hud,monsterArt);
             var hpFill = hud.Require<Image>("activeHpFill");
             var soulFill = hud.Require<Image>("soulFill");
             string oldName = text.text, oldHp = hp.text, oldSoul = soul.text;
@@ -594,7 +595,6 @@ namespace AstralOath.Client.BattleScene
             dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered);
             dungeonHudCover?.SetPlayerSkillsVisible(!autoBattle);
             dungeonSpeed?.SetInteractable(!IsPaused&&!dungeonResultPresented&&Snapshot.Outcome==BattleOutcome.InProgress);
-            monsterPortrait?.SetVisible(!entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered);
             dungeonAutoSkills?.Refresh(autoBattle,!DungeonMenuCovered&&!dungeonResultPresented&&!cinematicVisible,
                 !online.IsReplay&&!IsPaused&&Snapshot.Outcome==BattleOutcome.InProgress);
         }
@@ -695,9 +695,7 @@ namespace AstralOath.Client.BattleScene
                 }
                 if (!IsPaused)
                 {
-                    monsterPortrait?.SetVisible(!entering && skillPresentation.CutinRemainingSeconds<=0f && !DungeonCombatCovered);
                     activePortrait.Tick(delta);
-                    monsterPortrait?.Tick(delta);
                     actionFeedback.Tick(dungeonSpeed?.ActionDelta(delta)??delta);
                     onlineHud?.Tick(delta);
                     opponentSouls?.Tick(delta);
@@ -1038,8 +1036,15 @@ namespace AstralOath.Client.BattleScene
             skill.target != "passive" && BattleSkillResolver.IsSkillVisibleInForm(Actor, skill.id) &&
             (skill.target != "one_other_ally" || Snapshot.Units.Any(unit =>
                 ai.IsTargetForSkill(Snapshot, skill.id, unit.InstanceId, useSoulBurn))) && (online != null
-                ? PresentationUnit(Snapshot.CurrentActorId).GetCooldown(skill.id) == 0
+                ? Actor.GetCooldown(skill.id) == 0 && HasOnlineResource(skill)
                 : IsSkillAvailable(skill, useSoulBurn));
+
+        private bool HasOnlineResource(BattleCatalogData.SkillRow skill)
+        {
+            int amount = Actor.Resource?.Amount ?? 0;
+            return amount >= skill.resourceCost ||
+                maximumCostDiscount.TryGetValue(skill.id, out int discount) && amount >= skill.resourceCost - discount;
+        }
 
         private bool IsTargetCandidate(string skill, string target) => online != null
             ? ai.IsTargetForSkill(Snapshot, skill, target, useSoulBurn)
@@ -1515,6 +1520,8 @@ namespace AstralOath.Client.BattleScene
             for (int index = 0; index < hits.Length; index++)
             {
                 var hit = hits[index];
+                int hitIndex = index;
+                string effect = skillPresentation.HitEffect(hitIndex);
                 lastDamageImpact = hit.At;
                 bool first = index == 0;
                 bool last = index == hits.Length - 1;
@@ -1525,6 +1532,7 @@ namespace AstralOath.Client.BattleScene
                 absorbed -= shieldLoss;
                 ScheduleFeedback(hit.At, item.TargetId, () =>
                 {
+                    if (healthLoss > 0 || shieldLoss > 0) voice.PlayImpact(hitIndex, effect);
                     if (first)
                     {
                         voice.PlayHit(unit.DefinitionId, presentedSkillId);
@@ -1723,9 +1731,7 @@ namespace AstralOath.Client.BattleScene
 
         private void ShowActorPortrait(BattleUnitSnapshot actor,bool immediate=false)
         {
-            bool nativeMonster=monsterPortrait?.Show(actor.DefinitionId)==true;
             sprites.TryGetValue(actor.DefinitionId + "_su", out var portrait);
-            if(nativeMonster)portrait=null;
             if(immediate)activePortrait.SnapTurn(portrait,actor.InstanceId,PaintDetails);
             else activePortrait.ShowTurn(portrait,actor.InstanceId,PaintDetails);
 
@@ -1988,7 +1994,6 @@ namespace AstralOath.Client.BattleScene
             dungeonAutoSkills?.Dispose();
             dungeonSpeed?.Dispose();
             activeResource.Dispose();
-            monsterPortrait?.Dispose();
             waveTransition?.Dispose();
             RestoreDungeonArrival();
             bossHud?.Dispose();

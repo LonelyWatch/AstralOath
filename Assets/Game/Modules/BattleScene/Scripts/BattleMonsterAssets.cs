@@ -18,7 +18,7 @@ namespace AstralOath.Client.BattleScene
     {
         public string id,nameKey,skin,role;
         public BattleSkillPresentationAsset model,portrait;
-        public Sprite face;
+        public Sprite face,turnPortrait;
         public float displayScale=1;
         public BattleMonsterSkill[] skills=Array.Empty<BattleMonsterSkill>();
         public BattleMonsterSound[] animationSounds=Array.Empty<BattleMonsterSound>();

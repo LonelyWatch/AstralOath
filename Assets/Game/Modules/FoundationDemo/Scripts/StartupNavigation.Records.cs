@@ -99,14 +99,23 @@ namespace AstralOath.Client.FoundationDemo
                 launching.Token.ThrowIfCancellationRequested();
                 string id=(string)detail["presentation"]?["archiveId"];
                 IAssetService media=assets;ISceneAssetService sceneMedia=scenes;
-                if(id!=currentPresentation?.ArchiveId)
+                bool workspace = false;
+#if UNITY_EDITOR
+                workspace = currentPresentation?.IsWorkspace == true && replayArchives == null &&
+                    !string.IsNullOrEmpty(currentPresentation.ArchiveId);
+#endif
+                if(!workspace && id!=currentPresentation?.ArchiveId)
                 {
                     if(replayArchives==null)throw new InvalidOperationException("record.replay.archiveMismatch");
                     lease=await replayArchives.OpenAsync(id,launching.Token);
                     media=lease.Assets;sceneMedia=lease.Scenes;
                 }
                 launching.Token.ThrowIfCancellationRequested();
-                var data=BattleReplayData.Parse(detail.ToString(),tape,lease?.ArchiveId??currentPresentation.ArchiveId);
+                var data =
+#if UNITY_EDITOR
+                    workspace ? BattleReplayData.ParseWorkspace(detail.ToString(), tape) :
+#endif
+                    BattleReplayData.Parse(detail.ToString(),tape,lease?.ArchiveId??currentPresentation.ArchiveId);
                 mediaWork=CancellationTokenSource.CreateLinkedTokenSource(token);
                 owner=new BindingScope(mediaWork.Token);
                 owner.Add(mediaWork.Dispose);

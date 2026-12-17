@@ -340,6 +340,9 @@ namespace AstralOath.Client.BattleScene
                     await roster.PrepareAsync(new[] { id }, loading.Token);
                     loading.Token.ThrowIfCancellationRequested();
                     if (loadingPack != loading) break;
+                    // The first pack has passed the serial loader, so a superseded
+                    // squad cannot finish another pack after we trim its leases.
+                    if (jobs.Count == 0) roster.ReleaseUnused(ids);
                     // Parse this pack while the next one is in flight, without publishing
                     // a speculative graph/skill closure or mutating the selected lineup.
                     var model = ReadHeroModel(id);

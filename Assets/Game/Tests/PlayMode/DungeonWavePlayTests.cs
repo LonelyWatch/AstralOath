@@ -402,9 +402,8 @@ namespace AstralOath.Client.Tests
             var missing=new List<string>();
             if(!hud.Require<GameButton>("auto").gameObject.activeSelf)missing.Add("Dungeon automatic combat is a visible PvE control.");
             if(!hud.Require<GameButton>("pause").gameObject.activeSelf)missing.Add("Dungeon pause is available.");
-            if(!hud.transform.Find("DungeonNpcPortrait"))missing.Add("The acting NPC uses its original large portrait skeleton, not a magnified face.");
             Assert.That(missing,Is.Empty,string.Join("\n",missing));
-            Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentsInChildren<MeshFilter>(true).Any(filter=>filter.sharedMesh&&filter.sharedMesh.vertexCount>0),Is.True,"The NPC portrait must contain the source skeleton's actual geometry.");
+            Assert.That(hud.transform.Find("DungeonNpcPortrait"),Is.Null,"The active-unit HUD must never spawn an animated monster model.");
             hud.Require<GameButton>("auto").onClick.Invoke();Assert.That((bool)Field(simulation,"autoBattle"),Is.True);
             Assert.That(autoPanel.alpha,Is.EqualTo(1f));
             Assert.That(autoPanel.blocksRaycasts,Is.True);
@@ -468,15 +467,16 @@ namespace AstralOath.Client.Tests
                             "A queued monster turn must not show the previous hero while the snapshot is ahead.");
                         Assert.That(hud.Require<GameText>("activeHp").text,Is.EqualTo($"{guard.CurrentHealth}/{guard.MaximumHealth}"));
                         Assert.That(hud.Require<GameObject>("activeResource").activeSelf,Is.False);
-                        Assert.That(hud.Require<UnityEngine.UI.Image>("activePortrait").enabled,Is.False);
-                        Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentInChildren<MeshRenderer>(),Is.Not.Null);
+                        var portrait=hud.Require<UnityEngine.UI.Image>("activePortrait");
+                        Assert.That(portrait.enabled,Is.True);
+                        Assert.That(portrait.sprite.name,Is.EqualTo("M0285Su"),"The guard uses its original static half-length illustration.");
                     }
                     else if(guardShown && !heroRestored && casterName.text!=guardName)
                     {
                         heroRestored=true;
                         Assert.That(hud.Require<GameText>("activeName").text,Is.EqualTo(casterName.text));
                         Assert.That(hud.Require<UnityEngine.UI.Image>("activePortrait").enabled,Is.True);
-                        Assert.That(hud.transform.Find("DungeonNpcPortrait").GetComponentInChildren<MeshRenderer>(),Is.Null);
+                        Assert.That(hud.Require<UnityEngine.UI.Image>("activePortrait").sprite.name,Is.Not.EqualTo("M0285Su"));
                     }
                 }
                 bool HasDeathTail()=>views.Values.Cast<object>().Any(view=>(bool)view.GetType().GetProperty("IsDying",Members).GetValue(view));

@@ -72,6 +72,31 @@ namespace AstralOath.Client.FoundationDemo
             await ShowPageWithMail(scope =>
             {
                 int squadCount = 0;
+                BattleOnlineLaunch.Preparation preparation = null;
+                void PrepareBattle(BindingScope formation, string[] roster)
+                {
+                    if (preparation == null)
+                    {
+                        // The page outlives the editable overlay. A successful handoff closes
+                        // the overlay while the battle still needs its scene and models.
+                        var lease = BattleOnlineLaunch.BeginPreload(assets, scenes, scope.Token);
+                        if (lease == null) return;
+                        preparation = lease;
+                        formation.Add(() =>
+                        {
+                            if (preparation != lease) return;
+                            preparation = null;
+                            lease.Dispose();
+                        });
+                    }
+                    preparation.WarmRoster(roster);
+                }
+                BattleOnlineLaunch.Preparation TakePreparation()
+                {
+                    var lease = preparation;
+                    preparation = null;
+                    return lease;
+                }
                 async Task<TowerSquadsDto> LoadSquads(CancellationToken ct)
                 {
                     var result = await ReadFeature<TowerSquadsDto>("/api/arena/tower/squads",null,ct);
@@ -89,7 +114,7 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<TowerPageDto>("/api/arena/tower",null,ct),
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
                     ReadTowerRoster,
-                    (stage,heroes,ct)=>StartTowerBattle(stage,heroes,ct), characterArt,
+                    (stage,heroes,ct)=>StartTowerBattle(stage,heroes,ct,TakePreparation), characterArt,
                     ReturnHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => OpenTower(token)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
@@ -101,6 +126,7 @@ namespace AstralOath.Client.FoundationDemo
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
                 binder.ConfigureFormationFilter = ConfigureFormationSets;
+                binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
                 binder.OpenRecords = OpenBattleRecords;
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
@@ -114,10 +140,12 @@ namespace AstralOath.Client.FoundationDemo
         [Serializable,Preserve] private sealed class ShopInput { public string requestId,offerId; }
         [Serializable,Preserve] private sealed class FailureCode { public string code; }
 
-        private async Task StartTowerBattle(TowerStageDto stage,string[] heroes,CancellationToken ct)
+        private async Task StartTowerBattle(TowerStageDto stage,string[] heroes,CancellationToken ct,
+            Func<BattleOnlineLaunch.Preparation> takePreparation)
         {
             if (startingTower || BattleOnlineLaunch.IsActive) return;
             startingTower = true;
+            double started = Time.realtimeSinceStartupAsDouble;
             BindingScope avatars = new BindingScope(CancellationToken.None);
             try
             {
@@ -135,6 +163,7 @@ namespace AstralOath.Client.FoundationDemo
                     pending.Complete();
                     throw;
                 }
+                double accepted = Time.realtimeSinceStartupAsDouble;
                 var art = await pages.Artifacts.Get();
                 ct.ThrowIfCancellationRequested();
                 var self=profileSession.Self;
@@ -146,9 +175,14 @@ namespace AstralOath.Client.FoundationDemo
                     string.Format(locale.Resolve("tower.stage"),stage.stage),avatarId,opponentAvatar,
                     faces.Get(avatarId),faces.Get(opponentAvatar)).OwnArtwork(avatars);
                 avatars = null;
+                ct.ThrowIfCancellationRequested();
+                double launching = Time.realtimeSinceStartupAsDouble;
                 await BattleOnlineLaunch.LoadTowerAsync(assets,scenes,endpoint,invitation.roomId,
                     invitation.opening.snapshot.battleId,invitation.contentHash,invitation.battleContentHash,
-                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation);
+                    bearer,ct,id=>{ var item=art.Find(id);return(item?.template.Name,item?.combatIcon); },players,currentPresentation,takePreparation());
+                if (Debug.isDebugBuild)
+                    Debug.Log($"ASTRAL_TOWER_INPUT_READY stage={stage.stage} challengeMs={(accepted-started)*1000:F0} " +
+                        $"artMs={(launching-accepted)*1000:F0} startToReadyMs={(Time.realtimeSinceStartupAsDouble-started)*1000:F0}");
                 towerBattleToReturn = invitation.roomId;
                 pending.Complete();
             }

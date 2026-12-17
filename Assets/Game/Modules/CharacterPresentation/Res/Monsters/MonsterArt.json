@@ -894,6 +894,7 @@
       "portrait": "portrait/m9185.scsp",
       "face": "face/m9185_s.png",
       "skin": "default",
+      "turnPortrait": "face/m9185_su.png",
       "scale": 1.1,
       "element": "dark",
       "role": "assassin",
@@ -1156,7 +1157,8 @@
       "modelAddress": "monster/source/model/spirit_dark.scsp",
       "timelineAddress": "monster/source/model/spirit_dark.timeline",
       "portraitAddress": "monster/source/portrait/m9185.scsp",
-      "faceAddress": "monster/source/face/m9185_s.png"
+      "faceAddress": "monster/source/face/m9185_s.png",
+      "turnPortraitAddress": "monster/source/face/m9185_su.png"
     },
     {
       "id": "skeleton_d_n_mon1",
@@ -1167,6 +1169,7 @@
       "portrait": "model/skeleton_dark.scsp",
       "face": "face/m0135_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0135_su.png",
       "scale": 0.85,
       "element": "dark",
       "role": "warrior",
@@ -1394,7 +1397,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_dark.scsp",
       "portraitAddress": "monster/source/model/skeleton_dark.scsp",
-      "faceAddress": "monster/source/face/m0135_s.png"
+      "faceAddress": "monster/source/face/m0135_s.png",
+      "turnPortraitAddress": "monster/source/face/m0135_su.png"
     },
     {
       "id": "skeleton_d_c_mon",
@@ -1405,6 +1409,7 @@
       "portrait": "model/skeleton_dark.scsp",
       "face": "face/m0135_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0135_su.png",
       "scale": 0.85,
       "element": "dark",
       "role": "warrior",
@@ -1632,7 +1637,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_dark.scsp",
       "portraitAddress": "monster/source/model/skeleton_dark.scsp",
-      "faceAddress": "monster/source/face/m0135_s.png"
+      "faceAddress": "monster/source/face/m0135_s.png",
+      "turnPortraitAddress": "monster/source/face/m0135_su.png"
     },
     {
       "id": "skeleton_d_c",
@@ -1643,6 +1649,7 @@
       "portrait": "model/skeleton_dark.scsp",
       "face": "face/m0135_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0135_su.png",
       "scale": 0.85,
       "element": "dark",
       "role": "warrior",
@@ -1870,7 +1877,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_dark.scsp",
       "portraitAddress": "monster/source/model/skeleton_dark.scsp",
-      "faceAddress": "monster/source/face/m0135_s.png"
+      "faceAddress": "monster/source/face/m0135_s.png",
+      "turnPortraitAddress": "monster/source/face/m0135_su.png"
     },
     {
       "id": "undeadcd_d_n_mon1",
@@ -1881,6 +1889,7 @@
       "portrait": "model/undead_candle.scsp",
       "face": "face/m0285_s.png",
       "skin": "dark",
+      "turnPortrait": "face/m0285_su.png",
       "scale": 1.0,
       "element": "dark",
       "role": "mage",
@@ -2117,7 +2126,8 @@
       "modelAddress": "monster/source/model/undead_candle.scsp",
       "timelineAddress": "monster/source/model/undead_candle.timeline",
       "portraitAddress": "monster/source/model/undead_candle.scsp",
-      "faceAddress": "monster/source/face/m0285_s.png"
+      "faceAddress": "monster/source/face/m0285_s.png",
+      "turnPortraitAddress": "monster/source/face/m0285_su.png"
     },
     {
       "id": "skeleton_f_e",
@@ -2128,6 +2138,7 @@
       "portrait": "model/skeleton_fire.scsp",
       "face": "face/m0131_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0131_su.png",
       "scale": 1.1,
       "element": "fire",
       "role": "warrior",
@@ -2355,7 +2366,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_fire.scsp",
       "portraitAddress": "monster/source/model/skeleton_fire.scsp",
-      "faceAddress": "monster/source/face/m0131_s.png"
+      "faceAddress": "monster/source/face/m0131_s.png",
+      "turnPortraitAddress": "monster/source/face/m0131_su.png"
     },
     {
       "id": "skeleton_i_e",
@@ -2366,6 +2378,7 @@
       "portrait": "model/skeleton_ice.scsp",
       "face": "face/m0132_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0132_su.png",
       "scale": 1.1,
       "element": "ice",
       "role": "warrior",
@@ -2591,7 +2604,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_ice.scsp",
       "portraitAddress": "monster/source/model/skeleton_ice.scsp",
-      "faceAddress": "monster/source/face/m0132_s.png"
+      "faceAddress": "monster/source/face/m0132_s.png",
+      "turnPortraitAddress": "monster/source/face/m0132_su.png"
     },
     {
       "id": "skeleton_i_c",
@@ -2602,6 +2616,7 @@
       "portrait": "model/skeleton_ice.scsp",
       "face": "face/m0132_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0132_su.png",
       "scale": 0.85,
       "element": "ice",
       "role": "warrior",
@@ -2827,7 +2842,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_ice.scsp",
       "portraitAddress": "monster/source/model/skeleton_ice.scsp",
-      "faceAddress": "monster/source/face/m0132_s.png"
+      "faceAddress": "monster/source/face/m0132_s.png",
+      "turnPortraitAddress": "monster/source/face/m0132_su.png"
     },
     {
       "id": "skeleton_w_n",
@@ -2838,6 +2854,7 @@
       "portrait": "model/skeleton_wind.scsp",
       "face": "face/m0133_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0133_su.png",
       "scale": 0.85,
       "element": "wind",
       "role": "warrior",
@@ -3065,7 +3082,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_wind.scsp",
       "portraitAddress": "monster/source/model/skeleton_wind.scsp",
-      "faceAddress": "monster/source/face/m0133_s.png"
+      "faceAddress": "monster/source/face/m0133_s.png",
+      "turnPortraitAddress": "monster/source/face/m0133_su.png"
     },
     {
       "id": "skeleton_w_c",
@@ -3076,6 +3094,7 @@
       "portrait": "model/skeleton_wind.scsp",
       "face": "face/m0133_s.png",
       "skin": "default",
+      "turnPortrait": "face/m0133_su.png",
       "scale": 0.85,
       "element": "wind",
       "role": "warrior",
@@ -3303,7 +3322,8 @@
       },
       "modelAddress": "monster/source/model/skeleton_wind.scsp",
       "portraitAddress": "monster/source/model/skeleton_wind.scsp",
-      "faceAddress": "monster/source/face/m0133_s.png"
+      "faceAddress": "monster/source/face/m0133_s.png",
+      "turnPortraitAddress": "monster/source/face/m0133_su.png"
     },
     {
       "id": "undeadcd_i_e",
@@ -3314,6 +3334,7 @@
       "portrait": "model/undead_candle.scsp",
       "face": "face/m0282_s.png",
       "skin": "ice",
+      "turnPortrait": "face/m0282_su.png",
       "scale": 1.15,
       "element": "ice",
       "role": "mage",
@@ -3532,7 +3553,8 @@
       "modelAddress": "monster/source/model/undead_candle.scsp",
       "timelineAddress": "monster/source/model/undead_candle.timeline",
       "portraitAddress": "monster/source/model/undead_candle.scsp",
-      "faceAddress": "monster/source/face/m0282_s.png"
+      "faceAddress": "monster/source/face/m0282_s.png",
+      "turnPortraitAddress": "monster/source/face/m0282_su.png"
     },
     {
       "id": "undeadcd_w_n",
@@ -3543,6 +3565,7 @@
       "portrait": "model/undead_candle.scsp",
       "face": "face/m0283_s.png",
       "skin": "wind",
+      "turnPortrait": "face/m0283_su.png",
       "scale": 1.0,
       "element": "wind",
       "role": "mage",
@@ -3759,7 +3782,8 @@
       "modelAddress": "monster/source/model/undead_candle.scsp",
       "timelineAddress": "monster/source/model/undead_candle.timeline",
       "portraitAddress": "monster/source/model/undead_candle.scsp",
-      "faceAddress": "monster/source/face/m0283_s.png"
+      "faceAddress": "monster/source/face/m0283_s.png",
+      "turnPortraitAddress": "monster/source/face/m0283_su.png"
     }
   ],
   "statuses": [
@@ -22423,6 +22447,17 @@
       "outputSha256": "6f207322f6d1aec62d0a86dd081580241a43cb68aa2ece2c443a883b9596e2d9"
     },
     {
+      "source": "face/m0131_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0131Su.png",
+      "address": "monster/source/face/m0131_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0131_su.png",
+      "sourceSha256": "ca11d87eb55c3da167f97fc601ba2629ac03ee2f621608e55b5c98a9fa2d1cef",
+      "sourceBytes": 19989,
+      "dependencies": [],
+      "outputSha256": "ca11d87eb55c3da167f97fc601ba2629ac03ee2f621608e55b5c98a9fa2d1cef"
+    },
+    {
       "source": "face/m0132_s.png",
       "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0132S.png",
       "address": "monster/source/face/m0132_s.png",
@@ -22432,6 +22467,17 @@
       "sourceBytes": 7842,
       "dependencies": [],
       "outputSha256": "418e626236ba53316c70d532dda4936051e3c30b3573de3dbda05d8fb51ba24b"
+    },
+    {
+      "source": "face/m0132_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0132Su.png",
+      "address": "monster/source/face/m0132_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0132_su.png",
+      "sourceSha256": "896e409b85d6e0151d217c299bbb47368533161d3a4566d589fe6a814c0a932b",
+      "sourceBytes": 17190,
+      "dependencies": [],
+      "outputSha256": "896e409b85d6e0151d217c299bbb47368533161d3a4566d589fe6a814c0a932b"
     },
     {
       "source": "face/m0133_s.png",
@@ -22445,6 +22491,17 @@
       "outputSha256": "5fca139b2cb1c29ccab17c69d118d769158b1e13d2f9a2cbc222fa5c493dd45d"
     },
     {
+      "source": "face/m0133_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0133Su.png",
+      "address": "monster/source/face/m0133_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0133_su.png",
+      "sourceSha256": "df8dea3f3d06767ba718fd7dd7f2ae170440c108d3dbf2422064b4a370704187",
+      "sourceBytes": 14308,
+      "dependencies": [],
+      "outputSha256": "df8dea3f3d06767ba718fd7dd7f2ae170440c108d3dbf2422064b4a370704187"
+    },
+    {
       "source": "face/m0135_s.png",
       "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0135S.png",
       "address": "monster/source/face/m0135_s.png",
@@ -22454,6 +22511,17 @@
       "sourceBytes": 8003,
       "dependencies": [],
       "outputSha256": "992a013ef13d8051a3e1a0fe6cdfbf5af75e97f209c3d815e7adc16af5a0afe5"
+    },
+    {
+      "source": "face/m0135_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0135Su.png",
+      "address": "monster/source/face/m0135_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0135_su.png",
+      "sourceSha256": "4a042b1a8a31a891f14b4dd7cc0d68a1e3e64a5d56dcf681f07b946f9b682712",
+      "sourceBytes": 19144,
+      "dependencies": [],
+      "outputSha256": "4a042b1a8a31a891f14b4dd7cc0d68a1e3e64a5d56dcf681f07b946f9b682712"
     },
     {
       "source": "face/m0282_s.png",
@@ -22467,6 +22535,17 @@
       "outputSha256": "a221dc03d7273385afa497e1547fcfcfc856cb3707e13e0305489b71868d22d0"
     },
     {
+      "source": "face/m0282_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0282Su.png",
+      "address": "monster/source/face/m0282_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0282_su.png",
+      "sourceSha256": "80b8d62ddccab9d467271df89fd0d2ddece7c577d7e5caed9df4c9aa05c8ca52",
+      "sourceBytes": 17194,
+      "dependencies": [],
+      "outputSha256": "80b8d62ddccab9d467271df89fd0d2ddece7c577d7e5caed9df4c9aa05c8ca52"
+    },
+    {
       "source": "face/m0283_s.png",
       "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0283S.png",
       "address": "monster/source/face/m0283_s.png",
@@ -22478,6 +22557,17 @@
       "outputSha256": "ffb69b349e2d4ea54a9b6b15729aea7f2c35b05c9b19d732e921b50e255b1531"
     },
     {
+      "source": "face/m0283_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0283Su.png",
+      "address": "monster/source/face/m0283_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0283_su.png",
+      "sourceSha256": "9dc473c4d7a5a1a22068f712a5ef31fbd3880b7ccfc3a954b837aca2b8e96956",
+      "sourceBytes": 18565,
+      "dependencies": [],
+      "outputSha256": "9dc473c4d7a5a1a22068f712a5ef31fbd3880b7ccfc3a954b837aca2b8e96956"
+    },
+    {
       "source": "face/m0285_s.png",
       "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0285S.png",
       "address": "monster/source/face/m0285_s.png",
@@ -22487,6 +22577,17 @@
       "sourceBytes": 6148,
       "dependencies": [],
       "outputSha256": "fc411afc6002e0cdc755fb781e9dd136fe1ab6b796292b4b5cc447ca431a9204"
+    },
+    {
+      "source": "face/m0285_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M0285Su.png",
+      "address": "monster/source/face/m0285_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m0285_su.png",
+      "sourceSha256": "6e712df4039ce5ab297ad9f17cb551b28546da99fa84eeb90a1724ad41a7bc8b",
+      "sourceBytes": 19672,
+      "dependencies": [],
+      "outputSha256": "6e712df4039ce5ab297ad9f17cb551b28546da99fa84eeb90a1724ad41a7bc8b"
     },
     {
       "source": "face/m9181_s.png",
@@ -22542,6 +22643,17 @@
       "sourceBytes": 8929,
       "dependencies": [],
       "outputSha256": "18c4d302273b21418b2baacedcf406a414d7cb66ab73b5ff036ef09d4ede0b57"
+    },
+    {
+      "source": "face/m9185_su.png",
+      "path": "Assets/Game/Modules/CharacterPresentation/Res/Monsters/Ui/Face/M9185Su.png",
+      "address": "monster/source/face/m9185_su.png",
+      "reused": false,
+      "sourceId": "SevenEpicRaw/face/m9185_su.png",
+      "sourceSha256": "dcd5c8f28b9477262a82a67a5de5070d2265ad91a9605bb4ca21b717e1b63e68",
+      "sourceBytes": 39099,
+      "dependencies": [],
+      "outputSha256": "dcd5c8f28b9477262a82a67a5de5070d2265ad91a9605bb4ca21b717e1b63e68"
     },
     {
       "source": "model/skeleton_dark.atlas",

@@ -1,5 +1,7 @@
 # CharacterPresentation
 
+怪物行动者半身横图与小头像分别登记在 Res/Monsters/MonsterArt.json，复用同一来源的变体共享纹理。导入及引用校验见[怪物工具](../../../../Tools/Monsters/README.md)。
+
 角色专属界面素材按 ID 和用途读取，小头像分组按 `(角色数字 ID - 1) / 32` 向下取整。增量接入时保留既有 GUID 和分组，检查 `HeroUiYooLoadTests` 的逐角色释放记录。
 
 肖像源名与英雄 ID 不同时，按源表的 `face_id` 查找肖像文件。用 `TestPortraitSource.py` 检查原始文件名和英雄目录映射，头像仍按英雄 ID 查找。

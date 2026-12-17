@@ -17,6 +17,24 @@ namespace AstralOath.Client.Tests
         static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Members).Invoke(target,args);
 
         [Test]
+        public void EachPlayableMonsterHasTheMatchingStaticTurnPortrait()
+        {
+            var asset=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<BattleMonsterAssets>(
+                "Assets/Game/Modules/BattleScene/Configs/BattleMonsterAssets.asset");
+            var field=typeof(BattleMonsterArt).GetField("turnPortrait");
+            Assert.That(field,Is.Not.Null,"An idle skeleton is not a HUD portrait.");
+            Assert.That(asset.entries,Has.Length.EqualTo(12));
+            foreach(var row in asset.entries)
+            {
+                var sprite=(Sprite)field.GetValue(row);
+                Assert.That(sprite,Is.Not.Null,row.id);
+                Assert.That(sprite,Is.Not.SameAs(row.face),row.id);
+                Assert.That(sprite.name,Is.EqualTo(row.face.name+"u"),row.id);
+                Assert.That(sprite.rect.width,Is.GreaterThan(sprite.rect.height),row.id);
+            }
+        }
+
+        [Test]
         public void OriginalBossUsesTheIdleClipThatActuallyContainsItsSourceEnvironment()
         {
             WithBoss((actor,stage,world)=>

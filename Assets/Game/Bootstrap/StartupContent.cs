@@ -161,7 +161,7 @@ namespace AstralOath.Client.Bootstrap
                 if (!EditorLocalProfile.OwnedListener(api, profile.apiPid, profile.apiStartUtcTicks))
                     throw new InvalidDataException("The workspace game service is no longer available.");
                 var workspace = await LoadAsync(null, null, null, lifetime);
-                workspace.Presentation = new CurrentPresentation(profile.presentationId);
+                workspace.Presentation = CurrentPresentation.Workspace(profile.presentationId);
                 return workspace;
             }
             var manifest = EditorLoopback(profile.manifestUrl);

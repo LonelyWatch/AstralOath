@@ -4,6 +4,12 @@ using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 #endif
 #if UNITY_EDITOR
 using AstralOath.Client.Common;
+using System.Linq;
+using System.Reflection;
+using AstralOath.Client.Core;
+using AstralOath.Client.BattleScene;
+using AstralOath.Client.Home;
+using AstralOath.Shared.Battle;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -13,6 +19,87 @@ namespace AstralOath.Client.Tests
 {
     public sealed class HeroSkillEnhancementStyleTests
     {
+        [Test]
+        public void EverySkillStepHasTextAndVioletListsEachEvasionIncrease()
+        {
+            var data=JsonUtility.FromJson<BattleCatalogData>(AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json").text);
+            var hudText=Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.Generic.Dictionary<string,string>>(
+                AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Res/Configs/BattleEffectWords.zh-Hans.json").text);
+            var content=new BattleInspectionContent(data,hudText);
+            var home=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var defeat=data.skills.Single(s=>s.id=="c5004.s3");
+            Assert.That(content.SkillDescriptionAtAwakening(defeat,0), Does.Contain("消耗 5 点专注力"));
+            Assert.That(home.heroes.Single(h=>h.id=="c5004").skills.Single(s=>s.id==defeat.id).description,
+                Does.Contain("消耗 5 点专注力"));
+            var text=home.heroes.Single(h=>h.id=="c2074").skills.Single(s=>s.id=="c2074.s2").upgrades;
+            var increments=new[]{2,3,3,3,4};
+            for(int i=0;i<increments.Length;i++)
+                Assert.That(text, Does.Contain("+"+(i+1)+"  回避率提高 "+increments[i]+" 个百分点"));
+            foreach(var levels in data.enhancements.GroupBy(row=>row.skillId))
+            {
+                var skill=data.skills.Single(s=>s.id==levels.Key);
+                var lines=content.SkillEnhancements(skill).Split('\n');
+                Assert.That(lines.Length, Is.EqualTo(levels.Count()), levels.Key);
+                foreach(var step in levels)
+                    Assert.That(lines[step.step-1],Does.StartWith("+"+step.step+"  "),levels.Key);
+            }
+        }
+
+        [TestCase(1920,1080)]
+        [TestCase(2464,1200)]
+        [TestCase(1536,960)]
+        public void MaxedVioletPassiveShowsAllFiveCostsAndEffects(int width, int height)
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(width, height));
+            var instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"), render.Root.transform, false);
+            var view = new HeroInventory();
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
+            typeof(UIBaseView).GetMethod("Attach", flags).Invoke(view, new object[]{instance});
+            var growth = instance.GetComponent<BindingMap>().Require<BindingMap>("growth");
+            // Render the actual skill subpage without the unbound inventory layers.
+            instance.SetActive(false);
+            var skills = growth.Require<GameObject>("skillPage");
+            for (var current = skills.transform; current != instance.transform; current = current.parent)
+            {
+                foreach (Transform child in current.parent)
+                    child.gameObject.SetActive(child == current);
+            }
+            instance.SetActive(true);
+            var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var hero = art.heroes.Single(row=>row.id=="c2074");
+            var scope = global::AstralOath.Editor.TestCharacterArt.Scope(instance);
+            var images = global::AstralOath.Editor.TestCharacterArt.Open(scope);
+            var locale = new LocaleService(new System.Collections.Generic.Dictionary<string,System.Collections.Generic.IReadOnlyDictionary<string,string>>
+                {{"zh-Hans",new System.Collections.Generic.Dictionary<string,string>{{"home.growth.maxSkill","已达最高强化"}}}}, "zh-Hans","ja","ja");
+            var binder = new HeroInventoryBinder(view, art, images, locale, null, null);
+            void Set(string name, object value) => typeof(HeroInventoryBinder).GetField(name, flags).SetValue(binder, value);
+            Set("images", new HeroArtImages(images, scope));
+            Set("growth", growth);
+            Set("chosenSkill", 1);
+            Set("allSkillCosts", true);
+            Set("growthState", new HeroGrowthState { items = System.Array.Empty<HeroGrowthItem>(),
+                skills = hero.skills.Select(s=>new HeroGrowthSkill {skillId=s.id, rank=5, maxRank=5, steps=Enumerable.Range(1,5)
+                    .Select(i=>new HeroGrowthSkillCost {rank=i, gold=new[]{4000,4000,29000,47000,80000}[i-1], mola=new[]{1,1,2,3,5}[i-1]}).ToArray()}).ToArray() });
+            typeof(HeroInventoryBinder).GetMethod("PaintSkills", flags).Invoke(binder, new object[]{hero});
+            render.Layer();
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)skills.transform);
+            Canvas.ForceUpdateCanvases();
+            var folder = System.Environment.GetEnvironmentVariable("ASTRAL_VIOLET_CAPTURE");
+            var effects = Enumerable.Range(0,5).Select(i=>growth.Require<GameText>("costEffect"+i)).ToArray();
+            if (!string.IsNullOrEmpty(folder))
+                render.Capture(new AnchorRenderScope.Frame { state="VioletS2", crop=render.Crop(
+                    effects.Select(label=>render.Corners(label.rectTransform)).ToArray(), 60) }, folder, null);
+            for (int i=0;i<effects.Length;i++)
+            {
+                Assert.That(effects[i].gameObject.activeInHierarchy, Is.True);
+                Assert.That(effects[i].text, Is.EqualTo("回避率提高 "+new[]{2,3,3,3,4}[i]+" 个百分点"));
+                effects[i].ForceMeshUpdate();
+                Assert.That(effects[i].isTextTruncated, Is.False);
+            }
+        }
+
         [Test]
         public void TrainingProjectsValuesInSeparateColumnsWithMatchingArrowArtwork()
         {

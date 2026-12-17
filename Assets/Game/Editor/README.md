@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+修改技能消耗与强化说明后运行 ArenaUiBuilder.SyncHomeHeroes，让英雄页和战斗长按说明使用同一份词条。MonsterBattleAuthor 从 MonsterArt 的独立横图字段生成战斗引用，导入步骤见[怪物工具](../../../Tools/Monsters/README.md)。
+
 使用“工具栏 Tools → 游戏主页 → 生成设置”单独刷新设置预制和收集项。设置和副本备战的底图共用 `Common/Res/Materials/ReferenceBackdrop.mat`，不要在页面根节点上叠加全屏遮罩调色。原图对应关系与验收入口见[设置与战斗表现](../../../Docs/Delivery/BattleUiDec17.md)。
 
 GearCardImporter 在导入时将装备图标和文案 ID 一起写入图册。普通分组需填满六个部位的文案 ID。已有组合可只改图标或只改文案。[配置示例](../../../Docs/Delivery/GearCards.md)。

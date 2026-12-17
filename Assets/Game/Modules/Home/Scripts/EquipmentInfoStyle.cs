@@ -25,7 +25,6 @@ namespace AstralOath.Client.Home
             var single = gear.Require<BindingMap>("singleSlot");
             bag.Require<Image>("plate").sprite = single.Require<Image>("popup_" + grade).sprite;
             var quality = bag.Require<GameText>("quality");
-            quality.color = Grade(grade);
             Header(quality, bag.Require<GameText>("name"), InsetX, InsetY);
         }
 
@@ -47,10 +46,9 @@ namespace AstralOath.Client.Home
             Actions(bag, true, extra);
         }
 
-        internal static void LayoutPopup(BindingMap single, BindingMap browser)
+        internal static void LayoutPopup(BindingMap single, BindingMap browser, bool readOnly, string effect)
         {
             var panel = Frame(single.Require<Image>("popupPlate"));
-            Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, FrameHeight / Unit);
             var item = single.Require<BindingMap>("popupItem");
             var rect = (RectTransform)item.transform;
             rect.anchorMin = Vector2.zero;
@@ -59,6 +57,41 @@ namespace AstralOath.Client.Home
             var bag = browser.Require<BindingMap>("bagPane");
             item.Require<GameText>("grade").fontSharedMaterial = bag.Require<GameText>("quality").fontSharedMaterial;
             item.Require<GameText>("name").fontSharedMaterial = bag.Require<GameText>("name").fontSharedMaterial;
+            if (readOnly)
+            {
+                // The reward is inspected while the pointer stays on its original
+                // tile. Show the same set rule as management in place of actions.
+                int count = 0;
+                for (int i = 0; i < 4; i++)
+                    if (item.Require<BindingMap>("sub" + i).gameObject.activeSelf) ++count;
+                float setTop = 392 + 37 * count + 76 + 16;
+                Content(single, item, item, false, 0, setTop);
+                float bottom = setTop + 63;
+                var detail = item.Require<GameObject>("detail").transform;
+                var existing = detail.Find("SetEffect");
+                if (!string.IsNullOrEmpty(effect))
+                {
+                    var label = existing ? existing.GetComponent<GameText>()
+                        : Object.Instantiate(browser.Require<GameText>("manageSetEffect"), detail, false);
+                    label.name = "SetEffect";
+                    label.gameObject.SetActive(true);
+                    label.raycastTarget = false;
+                    Text(label, 22, new Color32(200,194,192,255), single.Require<GameText>("title").fontSharedMaterial,
+                        TextAlignmentOptions.TopLeft);
+                    label.enableWordWrapping = true;
+                    label.text = effect;
+                    float height = Mathf.Ceil(label.GetPreferredValues(effect, 558 * Unit, Mathf.Infinity).y / Unit) + 5;
+                    Box(label.rectTransform, PopupInset + 47, bottom + 18, 558, height);
+                    bottom += 18 + height;
+                }
+                else if (existing) existing.gameObject.SetActive(false);
+                var body = (RectTransform)panel.parent;
+                float heightWithPadding = bottom + 36;
+                body.sizeDelta = new Vector2(body.sizeDelta.x, heightWithPadding * Unit);
+                Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, heightWithPadding + 2 * InsetY);
+                return;
+            }
+            Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, FrameHeight / Unit);
             Content(single, item, item, false, 0);
             Tools(item, PopupInset, 0, 0, worn: true);
             Actions(single, false, 0);
@@ -73,7 +106,7 @@ namespace AstralOath.Client.Home
             return image.rectTransform;
         }
 
-        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra)
+        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689)
         {
             float x = bag ? InsetX : PopupInset, y = bag ? InsetY : 0;
             var detail = item.Require<GameObject>("detail").transform;
@@ -107,12 +140,12 @@ namespace AstralOath.Client.Home
             Row(score, material, new Color32(255,226,103,255), 27.8f, 30);
             score.Require<GameText>("value").margin = new Vector4(0, 0, -1.8f, 0);
 
-            Band(detail, "SetBand", x + 31, y + 689 + extra, 63, 5);
+            Band(detail, "SetBand", x + 31, y + setTop + extra, 63, 5);
             var emblem = item.Require<Image>("setIcon");
-            Box(emblem.rectTransform, x + 42, y + 691 + extra, 60, 60);
+            Box(emblem.rectTransform, x + 42, y + setTop + 2 + extra, 60, 60);
             emblem.preserveAspect = true;
             var set = item.Require<GameText>("set");
-            Box(set.rectTransform, x + 103.5f, y + 686 + extra, 446, 68);
+            Box(set.rectTransform, x + 103.5f, y + setTop - 3 + extra, 446, 68);
             Text(set, 25.5f, Color.white, material);
             set.richText = true;
         }

@@ -46,6 +46,14 @@ namespace AstralOath.Client.BattleScene
 
         private void RestoreCasterLayout()
         {
+            // The army's final dash ends inside the enemy formation. Return both visual
+            // transforms during the white LAYOUT cover, before the closing shards drain.
+            if (currentPresentationId == "c_charles_skill_03" && caster)
+            {
+                motion = null;
+                caster.transform.localPosition = home;
+                if (casterShadow) ShadowInSlot = shadowHome;
+            }
             var renderer = caster ? caster.PresentationRenderer : null;
             if (renderer && nodeActorBindings.TryGetValue(renderer.transform, out var current))
                 current.ReleaseOnLayoutReset?.Invoke();
@@ -128,6 +136,10 @@ namespace AstralOath.Client.BattleScene
                 WarnSource($"NODE_ANI {node["guid"]} needs a camera for its screen pivot.");
                 return;
             }
+            // These tracks displace bodies in the local units of their corresponding sea rigs.
+            // The parasol at y=74.25 lands on the reflection only after the same actor fit.
+            float rigScale = source is "spani/bellona_a01_3_2eff_node.scsp" or "spani/bellona_a01_sk3_4eff_node.scsp"
+                ? Mathf.Abs(caster.transform.lossyScale.x) : 1f;
             bool dorisFlight = screenPivot && !affectedActors && source == "spani/magicbook_light_c_skill3_2_node.scsp";
             if (screenPivot && !dorisFlight)
                 WarnSource($"NODE_ANI {node["guid"]} uses a reconstructed screen-center pivot.");
@@ -267,7 +279,7 @@ namespace AstralOath.Client.BattleScene
                 if (released) return;
                 if (sampler.Time < sampler.Duration) sampler.Tick(Mathf.Min(delta, sampler.Duration - sampler.Time));
                 if (!sampler.TryGetBoneSkeletonPosition(bone, out var position) || !sampler.TryGetBonePose(bone, out var pose)) return;
-                var translation = new Vector3((position.x + offset.x) * facing, position.y + offset.y, 0f);
+                var translation = new Vector3((position.x * rigScale + offset.x) * facing, position.y * rigScale + offset.y, 0f);
                 var rotation = Quaternion.Euler(0f, 0f, pose.LocalRotation * facing);
                 var scale = new Vector3(pose.LocalScale.x, pose.LocalScale.y, 1f);
                 // The field model already carries its unit scale. Convert the flight path only.

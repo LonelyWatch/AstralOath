@@ -229,6 +229,10 @@ def import_selected(source_root,apply=False):
         portrait='portrait/'+row['face_id']+'.scsp'
         if (source/portrait).is_file():root_set.append(portrait)
         face='face/'+row['face_id']+'_s.png';root_set.append(face)
+        turn_portrait='face/'+row['face_id']+'_su.png' if identifier in selection['playableMonsterIds'] else None
+        if turn_portrait:
+            if not (source/turn_portrait).is_file():raise ValueError('Missing original turn portrait: '+turn_portrait)
+            root_set.append(turn_portrait)
         active=[]
         for slot in range(1,10):
             skill_id=row['skill'+str(slot)]
@@ -262,6 +266,7 @@ def import_selected(source_root,apply=False):
         roots.extend(root_set)
         records.append({'id':identifier,'playable':identifier in selection.get('playableMonsterIds',[]),'nameKey':row['name'],'model':body,'timeline':timeline if timeline in root_set else '',
                         'portrait':portrait if portrait in root_set else body,'face':face,'skin':row['skin'] or 'default',
+                        **({'turnPortrait':turn_portrait} if turn_portrait else {}),
                         'scale':float(row['scale'] or 1),'element':row['ch_attribute'],'role':row['role'],
                         'sourceTable':'character_monster_daily' if any(x['id']==identifier for x in table('character_monster_daily')) else 'character_monster_normal',
                         'skills':active,'immunities':immunities,'sourceCharacter':row,'idleAnimations':idle_animations,'idleEffects':idle_effects,
@@ -331,6 +336,7 @@ def import_selected(source_root,apply=False):
     for record in records:
         for key in ['model','timeline','portrait','face']:
             if record[key]:record[key+'Address']=by_source[record[key]]['address']
+        if 'turnPortrait' in record:record['turnPortraitAddress']=by_source[record['turnPortrait']]['address']
         for sk in record['skills']:
             sk['graphAddress']=by_source[sk['graph']]['address'] if sk['graph'] else '';sk['iconAddress']=by_source[sk['icon']]['address']
         for status in record['immunities']:status['iconAddress']=by_source[status['icon']]['address']

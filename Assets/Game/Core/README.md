@@ -1,5 +1,7 @@
 # Core
 
+CurrentPresentation 保存当前表现归档标识。只有编辑器编译提供 Workspace 工厂和 IsWorkspace，业务层据此区分本地资源与签名归档。
+
 骨骼来源 `SkeletonPlayerSource` 保留原五参数构造，另以可选材质模板构造支持原怪物的遮罩Shader。`TemplateMaterial` 是来源所有者借出的资源；每个播放器按纹理／混合方式克隆自己的材质，关闭时只销毁自有克隆，不修改或销毁借入模板。普通英雄不传模板，仍沿默认材质路径。模板身份纳入消费端缓存键；模板与纹理须在播放器释放后才归还资源作用域。该公共构造／属性属于稳定Core的AOT边界，后续发行必须匹配新母包，不能只上传业务热更程序集。
 
 骨骼播放器通过可选的 `ISkeletonBoneMatrix`、`ISkeletonMaterialOwner` 提供只读矩阵与材质所有权证明。`SkeletonBoneBind` 保留完整仿射变换，`SourceLayerOrder` 仅管理调用者明确拥有的特效排序租约；业务自身持有并释放调用作用域，不把身体、共享或持久化材质转交给排序器。没有过场所有权的模型环境不提供外部 plane。接口与 shader 的母包边界见[源 CFX 决策](../../../Docs/Architecture/Adr/SourceCfxLayer.md)。

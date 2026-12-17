@@ -415,8 +415,6 @@ namespace AstralOath.Client.Tests
         public IEnumerator FormationPreloadKeepsBattleHiddenAndDiscardsTheUnusedScene()
         {
             var home = SceneManager.GetActiveScene();
-            var begin = typeof(BattleOnlineLaunch).GetMethod("BeginPreload", BindingFlags.Public | BindingFlags.Static);
-            Assert.That(begin, Is.Not.Null, "The draft needs a staged scene it can load before closing the gate.");
             var services = new EditorBattlePreload();
             using var lifetime = new CancellationTokenSource();
             int parsedDefaultRigs = -1;
@@ -429,7 +427,7 @@ namespace AstralOath.Client.Tests
             }
             // Subscribe before preload parks the roots so a brief default rig allocation cannot go unnoticed.
             SceneManager.sceneLoaded += ObserveLoadedScene;
-            var prep = (IDisposable)begin.Invoke(null, new object[] { services, services, lifetime.Token });
+            var prep = BattleOnlineLaunch.BeginPreload(services, services, lifetime.Token);
             Assert.That(prep, Is.Not.Null);
             try
             {
@@ -466,16 +464,127 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator TowerUsesOnlyTheLatestFormationAndReusesReadyModels()
+        {
+            var task = CompareTowerRosterLoading();
+            while (!task.IsCompleted) yield return null;
+            task.GetAwaiter().GetResult();
+        }
+
+        private static async Task CompareTowerRosterLoading()
+        {
+            var catalog = JsonConvert.DeserializeObject<BattleCatalogData>(AssetDatabase.LoadAssetAtPath<TextAsset>(CatalogPath).text);
+            string[] allies = { "c1001", "c1005", "c1062", "c1007" }, enemies = { "c1002", "c1003", "c1001", "c1005" };
+            var ids = enemies.Concat(allies).Distinct().ToArray();
+            var opening = BattlePreviewFactory.Create("tower-formation", 7723, catalog, allies, enemies, duel:true).Snapshot;
+            foreach (bool warm in new[] { false, true })
+            {
+                using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                var services = new EditorBattlePreload();
+                var lease = BattleOnlineLaunch.BeginPreload(services, services, deadline.Token);
+                Assert.That(lease, Is.Not.Null);
+                try
+                {
+                    if (warm)
+                    {
+                        lease.WarmRoster(new[] { "c1008" });
+                        lease.WarmRoster(ids);
+                    }
+                    await (Task)lease.GetType().GetField("scene", Members).GetValue(lease);
+                    var host = services.Scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>(true)).Single();
+                    var prepared = (IDictionary)typeof(BattleHudPreview).GetField("preparedModels", Members).GetValue(host);
+                    if (warm)
+                    {
+                        while (!ids.All(id => prepared.Contains(id)))
+                        {
+                            deadline.Token.ThrowIfCancellationRequested();
+                            await Task.Yield();
+                        }
+                        Assert.That(services.Packs, Does.Not.Contain("c1008"), "A retired team queued before scene load must never fetch its pack.");
+                    }
+                    var jobs = ids.Where(id => prepared.Contains(id)).ToDictionary(id => id,
+                        id => (Task)prepared[id].GetType().GetField("Task", Members).GetValue(prepared[id]));
+                    await Task.WhenAll(jobs.Values);
+                    Assert.That(jobs.Count, Is.EqualTo(warm ? ids.Length : 0));
+                    Assert.That(services.Scene.GetRootGameObjects().All(root => !root.activeSelf), Is.True);
+                    double start = Time.realtimeSinceStartupAsDouble;
+                    await (Task)typeof(BattleHudPreview).GetMethod("ConfigureOnlineRosterAsync", Members)
+                        .Invoke(host, new object[] { opening, deadline.Token });
+                    Debug.Log($"ASTRAL_TOWER_ROSTER_PROBE ready={jobs.Count} count={ids.Length} rosterMs={(Time.realtimeSinceStartupAsDouble-start)*1000:F0}");
+                    Assert.That(services.Packs, Is.EquivalentTo(ids.Append("shared")), "Each pack should be requested exactly once.");
+                    var applied = (IDictionary)typeof(BattleHudPreview).GetField("onlineModels", Members).GetValue(host);
+                    foreach (var pair in jobs)
+                        Assert.That(applied[pair.Key], Is.SameAs(pair.Value.GetType().GetProperty("Result").GetValue(pair.Value)), pair.Key);
+                }
+                finally
+                {
+                    lease.Dispose();
+                    await (Task)lease.GetType().GetProperty("Cleanup", Members).GetValue(lease);
+                }
+                Assert.That(services.Releases, Is.EqualTo(services.AssetRequests));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TowerChangingTeamsReleasesRetiredPacksAndCancellingEntryReleasesTheScene()
+        {
+            var task = ChangeTowerTeam();
+            while (!task.IsCompleted) yield return null;
+            task.GetAwaiter().GetResult();
+        }
+
+        private static async Task ChangeTowerTeam()
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var services = new EditorBattlePreload();
+            var lease = BattleOnlineLaunch.BeginPreload(services, services, deadline.Token);
+            Assert.That(lease, Is.Not.Null);
+            try
+            {
+                await (Task)lease.GetType().GetField("scene", Members).GetValue(lease);
+                lease.WarmRoster(new[] { "c1001", "c1005" });
+                Assert.That(services.Packs, Is.EquivalentTo(new[] { "shared", "c1001", "c1005" }));
+                lease.WarmRoster(new[] { "c1001", "c1062" });
+                Assert.That(services.Packs, Is.EquivalentTo(new[] { "shared", "c1001", "c1005", "c1062" }));
+                Assert.That(services.Releases, Is.EqualTo(1), "An unselected pack must not remain resident until launch.");
+
+                try
+                {
+                    await BattleOnlineLaunch.LoadTowerAsync(services, services, null, "", "", "", "hash", "",
+                        new CancellationToken(true), null, null, prepared:lease);
+                    Assert.Fail("Cancelled entry must not connect or activate the scene.");
+                }
+                catch (OperationCanceledException) { }
+                await (Task)lease.GetType().GetProperty("Cleanup", Members).GetValue(lease);
+                Assert.That(services.Scene.isLoaded, Is.False);
+                Assert.That(services.Releases, Is.EqualTo(services.AssetRequests));
+            }
+            finally
+            {
+                lease.Dispose();
+                await (Task)lease.GetType().GetProperty("Cleanup", Members).GetValue(lease);
+            }
+        }
+
         private sealed class EditorBattlePreload : IAssetService, ISceneAssetService, ILoadedScene
         {
             internal bool Finished;
             internal int AssetRequests, Releases;
+            internal readonly System.Collections.Generic.List<string> Packs = new();
             public Scene Scene { get; private set; }
 
             public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
             {
                 AssetRequests++;
                 scope.Add(() => Releases++);
+                if (typeof(T) == typeof(BattleHeroAssets))
+                {
+                    var id = address.Substring("battle/roster/".Length);
+                    Packs.Add(id);
+                    return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>(
+                        "Assets/Game/Modules/BattleScene/Res/Roster/" + char.ToUpperInvariant(id[0]) + id.Substring(1) + ".asset"));
+                }
                 var asset = AssetDatabase.LoadAssetAtPath<T>(
                     "Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
                 return Task.FromResult(asset);

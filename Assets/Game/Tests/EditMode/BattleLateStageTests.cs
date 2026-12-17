@@ -247,6 +247,137 @@ namespace AstralOath.Tests
             Assert.That(target.forceRenderingOff || body.forceRenderingOff, Is.False);
         }
 
+        private Vector3 ShotAnchor(string source)
+        {
+            var world = (Transform)Preview.GetField("world", Members).GetValue(session);
+            var layer = world.GetComponentsInChildren<MeshRenderer>().Single(renderer =>
+                renderer.name == AstralOath.Client.Core.NodeLabel.Format(source));
+            return camera.WorldToViewportPoint(layer.transform.position);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CharlesArmyAndStarfieldStayCentredOnBothSides(bool right)
+        {
+            Load("c1027", "c_charles_skill_03", right, false);
+            Seek(2.04f);
+            var army = ShotAnchor("charles_sk3_1eff_f3");
+            var sky = ShotAnchor("charles_sk3eff_b");
+            Assert.That(army.x, Is.EqualTo(right ? .74f : .26f).Within(.02f), "The portrait rig drifted to an enemy slot.");
+            Assert.That(army.x, Is.EqualTo(sky.x).Within(.001f));
+            Assert.That(army.y, Is.EqualTo(.34f).Within(.02f));
+            Assert.That(camera.orthographicSize, Is.EqualTo(3.75f).Within(.02f));
+            Seek(3.8f);
+            Assert.That(ActorPart("primaryTarget").enabled, Is.True);
+            Assert.That(camera.orthographicSize, Is.EqualTo(3.2f).Within(.02f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BellonaSeaStaysWithHerAndTheWaveRevealsItsVictims(bool right)
+        {
+            Load("c5071", "c_bellona_a01_skill_03", right, false);
+            var target = ActorPart("primaryTarget");
+            Seek(2.32f);
+            var sea = ShotAnchor("bellona_a01_sk3_2eff_b");
+            Assert.That(sea.x, Is.EqualTo(.5f).Within(.03f));
+            Assert.That(sea.y, Is.EqualTo(.23f).Within(.02f));
+            Assert.That(camera.orthographicSize, Is.EqualTo(4f).Within(.02f));
+            Assert.That(target.enabled, Is.False);
+            Seek(2.88f);
+            Assert.That(camera.WorldToViewportPoint(body.bounds.center).y, Is.InRange(.42f, .45f));
+            Seek(4.56f);
+            Assert.That(target.enabled && !target.forceRenderingOff, Is.True);
+            Assert.That(body.enabled, Is.False);
+            Seek(6.65f);
+            Assert.That(body.enabled, Is.True);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BellonaUnderwaterCloseUpFillsTheFrame(bool right)
+        {
+            Load("c5071", "c_bellona_a01_skill_03", right, false);
+            Seek(4.15f);
+            var wave = ShotAnchor("bellona_a01_sk3_3eff_f");
+            Assert.That(wave.x, Is.EqualTo(.5f).Within(.05f));
+            Assert.That(wave.y, Is.EqualTo(.23f).Within(.05f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CharlesReturnsToHisOwnSlotUnderTheWhiteFlash(bool right)
+        {
+            Load("c1027", "c_charles_skill_03", right, false);
+            var actor = (Component)Preview.GetField("caster", Members).GetValue(session);
+            var shadow = ActorPart("caster", "PresentationShadow");
+            var start = actor.transform.position;
+            var shadowStart = shadow.transform.position;
+            Seek(4.2f);
+            Assert.That(Vector3.Distance(start, actor.transform.position), Is.GreaterThan(2f));
+            Seek(7.07f);
+            Assert.That(Vector3.Distance(start, actor.transform.position), Is.LessThan(.001f));
+            Assert.That(Vector3.Distance(shadowStart, shadow.transform.position), Is.LessThan(.001f));
+        }
+
+        [Test]
+        public void CharlesCutsToTheSkyBeforeLooseParticlesExpire()
+        {
+            Load("c1027", "c_charles_skill_03", false, false);
+            Seek(5.30f);
+            Assert.That(ShotAnchor("charles_sk3_3eff").y, Is.EqualTo(.5f).Within(.03f));
+            var hits = (System.Collections.Generic.IReadOnlyList<float>)Preview.GetProperty("HitTimes", Members).GetValue(session);
+            Assert.That(hits.Count, Is.EqualTo(7));
+            Assert.That(hits[0], Is.EqualTo(3.8f).Within(.001f));
+            Assert.That(hits[1], Is.EqualTo(6.9f).Within(.001f));
+            Assert.That(hits[6], Is.EqualTo(7.4f).Within(.001f));
+        }
+
+        [TestCase("c1027", "c_charles_skill_03", 1.93f, false)]
+        [TestCase("c1027", "c_charles_skill_03", 1.93f, true)]
+        [TestCase("c5071", "c_bellona_a01_skill_03", 2.54f, false)]
+        [TestCase("c5071", "c_bellona_a01_skill_03", 2.54f, true)]
+        public void WideCasterShotHasNoVerticalPlateSeam(string hero, string graph, float at, bool right)
+        {
+            Load(hero, graph, right, false);
+            const int width = 1280, height = 540, strip = 90;
+            var old = camera.targetTexture;
+            var prev = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            var edge = new Texture2D(strip, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                camera.aspect = (float)width / height;
+                Seek(at);
+                Preview.GetMethod("Render", Members).Invoke(session, null);
+                RenderTexture.active = target;
+                edge.ReadPixels(new Rect(right ? width - strip : 0, 0, strip, height), 0, 0, false);
+                var pixels = edge.GetPixels32();
+                // Average along the horizon for Charles, across sky and clouds for Bellona.
+                int start = hero == "c1027" ? 130 : 245;
+                int end = hero == "c1027" ? 230 : 490;
+                for (int x = 1; x < strip; x++)
+                {
+                    int jump = 0;
+                    for (int y = start; y < end; y++)
+                    {
+                        var a = pixels[y * strip + x - 1];
+                        var b = pixels[y * strip + x];
+                        jump += Math.Abs(a.r - b.r) + Math.Abs(a.g - b.g) + Math.Abs(a.b - b.b);
+                    }
+                    Assert.That(jump / (3f * (end - start)), Is.LessThan(20f), "Vertical edge at " + x);
+                }
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                camera.targetTexture = old;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(edge);
+            }
+        }
+
         private Mesh CutinMesh(int order) => camera.GetComponentsInChildren<MeshRenderer>(true)
             .Single(r => r.sortingOrder == order && r.enabled).GetComponent<MeshFilter>().sharedMesh;
 

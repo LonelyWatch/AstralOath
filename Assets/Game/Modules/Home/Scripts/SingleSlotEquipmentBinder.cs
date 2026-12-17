@@ -69,8 +69,36 @@ namespace AstralOath.Client.Home
             var column = instance.Require<BindingMap>("popupItem");
             foreach (string key in new[] { "share", "lock", "delete", "extract", "keep", "setInfo" })
                 column.Require<GameButton>(key).gameObject.SetActive(false);
-            details.PaintPopup(view, item, 0);
+            details.PaintPopup(view, item, 0, readOnly: true);
             view.Popup.SetActive(true);
+        }
+
+        // The bag stores its rows on the browser. Worn items, candidate items and
+        // reward previews store them on the column itself. Bind both layouts once.
+        internal sealed class Information
+        {
+            internal readonly BindingMap Column;
+            internal readonly GameText Grade;
+            internal readonly EquipmentItemCardBinder Card;
+            internal readonly EquipmentStatRowBinder Main, Score;
+            internal readonly (GameObject Root, EquipmentStatRowBinder Row)[] Subs;
+
+            internal Information(BindingMap column, BindingMap bagRows = null)
+            {
+                Column = column;
+                bool bag = bagRows != null;
+                var rows = bagRows ?? column;
+                Grade = column.Require<GameText>(bag ? "quality" : "grade");
+                Card = new EquipmentItemCardBinder(column.Require<BindingMap>(bag ? "thumbnail" : "card"));
+                Main = new EquipmentStatRowBinder(rows.Require<BindingMap>(bag ? "bagMain" : "main"));
+                Score = new EquipmentStatRowBinder(rows.Require<BindingMap>(bag ? "bagScore" : "score"));
+                Subs = new (GameObject, EquipmentStatRowBinder)[4];
+                for (int i = 0; i < Subs.Length; ++i)
+                {
+                    var sub = rows.Require<BindingMap>((bag ? "bagSub" : "sub") + i);
+                    Subs[i] = (sub.gameObject, new EquipmentStatRowBinder(sub));
+                }
+            }
         }
 
         internal sealed class Details
@@ -87,11 +115,12 @@ namespace AstralOath.Client.Home
                 this.heroPortrait = heroPortrait;
             }
 
-            internal void PaintPopup(SingleSlotEquipment view, EquipmentInventoryItem item, int count)
+            internal void PaintPopup(SingleSlotEquipment view, EquipmentInventoryItem item, int count, bool readOnly = false)
             {
                 view.Map.Require<Image>("popupPlate").sprite = view.Map.Require<Image>("popup_" + item.grade).sprite;
                 PaintSlotColumn(view, "popupItem", item, count);
-                EquipmentInfoStyle.LayoutPopup(view.Map, browser);
+                var effect = readOnly && EquipmentSets.Contains(item.setId) ? L(item.setId + "SetEffect") : "";
+                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect);
             }
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);
@@ -161,27 +190,31 @@ namespace AstralOath.Client.Home
                 map.Require<GameObject>("empty").SetActive(item == null);
                 map.Require<GameObject>("detail").SetActive(item != null);
                 if (item == null) return;
-                BindSlotArt(new EquipmentItemCardBinder(map.Require<BindingMap>("card")),item);
-                var grade = map.Require<GameText>("grade");
-                grade.text = L(item.grade) + L(item.slot);
-                grade.color = EquipmentInfoStyle.Grade(item.grade);
-                map.Require<GameText>("name").text = ItemName(item);
-                map.Require<GameText>("description").text = ItemDescription(item);
+                PaintInformation(new Information(map), item, setCount);
                 if (key != "popupItem")
                 {
                     var image=map.Require<Image>("mainIcon");
                     image.sprite = StatArt(item.mainStat);
                     image.enabled = image.sprite;
                 }
-                new EquipmentStatRowBinder(map.Require<BindingMap>("main")).Set(L(item.mainStat.kind),EquipmentInventoryBinder.StatValue(item.mainStat));
-                for (int i=0; i<4; ++i)
+            }
+
+            internal void PaintInformation(Information info, EquipmentInventoryItem item, int setCount)
+            {
+                var map = info.Column;
+                BindSlotArt(info.Card, item);
+                info.Grade.text = L(item.grade) + L(item.slot);
+                info.Grade.color = EquipmentInfoStyle.Grade(item.grade);
+                map.Require<GameText>("name").text = ItemName(item);
+                map.Require<GameText>("description").text = ItemDescription(item);
+                info.Main.Set(L(item.mainStat.kind), EquipmentInventoryBinder.StatValue(item.mainStat));
+                for (int i = 0; i < info.Subs.Length; ++i)
                 {
-                    var row = map.Require<BindingMap>("sub"+i);
-                    bool hasStat = i < item.substats.Length;
-                    row.gameObject.SetActive(hasStat);
-                    if (hasStat) new EquipmentStatRowBinder(row).Set(L(item.substats[i].kind),EquipmentInventoryBinder.StatValue(item.substats[i]));
+                    var stat = item.substats?.ElementAtOrDefault(i);
+                    info.Subs[i].Root.SetActive(stat != null);
+                    if (stat != null) info.Subs[i].Row.Set(L(stat.kind), EquipmentInventoryBinder.StatValue(stat));
                 }
-                new EquipmentStatRowBinder(map.Require<BindingMap>("score")).Set(
+                info.Score.Set(
                     locale.Resolve("home.hero_inventory.sort_equipment_score"), EquipmentInventoryBinder.ItemScore(item).ToString(System.Globalization.CultureInfo.InvariantCulture));
                 var emblem = map.Require<Image>("setIcon");
                 emblem.sprite = SetArt(item);

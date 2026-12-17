@@ -187,7 +187,9 @@ namespace AstralOath.Editor
             var effectsBySkill=filterData.effects.ToLookup(effect=>effect.skillId,StringComparer.Ordinal);
             var filterEffects=filterData.skills.ToLookup(skill=>skill.heroId,StringComparer.Ordinal);
             var names = source.messages.ToDictionary(row => row.key, row => row.zhCn);
-            var inspection = new BattleInspectionContent(source);
+            var hudText = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(
+                File.ReadAllText("Assets/Game/Modules/BattleScene/Res/Configs/BattleEffectWords.zh-Hans.json"));
+            var inspection = new BattleInspectionContent(source, hudText);
             var imprints = JsonUtility.FromJson<ImprintTable>(File.ReadAllText(Home + "Configs/hero-catalog-imprints.json")).heroes.ToDictionary(row => row.id);
             const string statusPath = "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Statuses/";
             var statusIcons = RosterStatusIcons();

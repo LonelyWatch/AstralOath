@@ -5,6 +5,11 @@ namespace AstralOath.Client.Core
     public sealed class CurrentPresentation
     {
         public string ArchiveId { get; }
+#if UNITY_EDITOR
+        public bool IsWorkspace { get; private set; }
+        public static CurrentPresentation Workspace(string archiveId) =>
+            new CurrentPresentation(archiveId) { IsWorkspace = true };
+#endif
         public CurrentPresentation(string archiveId)
         {
             if(!string.IsNullOrEmpty(archiveId)&&(archiveId.Length!=32||!IsHex(archiveId)))

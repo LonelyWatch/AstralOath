@@ -248,6 +248,7 @@ namespace AstralOath.Client.BattleScene
             int mode = (int?)node["mode"] ?? 0;
             if (mode == 1)
             {
+                FrameSourceCast = false;
                 objectShotCrop = 1f;
                 RestoreLayout();
                 return;

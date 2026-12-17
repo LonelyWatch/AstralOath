@@ -26,6 +26,7 @@ namespace AstralOath.Client.BattleScene
         private readonly HashSet<string> failedEvents = new HashSet<string>(StringComparer.Ordinal);
         private FmodCharacterAudioService service;
         private readonly List<ICharacterAudioPlayback> replaySounds;
+        private int lastImpactIndex = -1;
 
         public bool IsAvailable => service?.IsAvailable == true;
         public int StartedVoiceCount { get; private set; }
@@ -135,6 +136,7 @@ namespace AstralOath.Client.BattleScene
 
         public void PlaySkill(string presentationId, bool callsAlly, bool answersAlly)
         {
+            lastImpactIndex = -1;
             if (!IsAvailable || string.IsNullOrWhiteSpace(presentationId)) return;
             if (!skills.TryGetValue(presentationId, out var cue))
             {
@@ -179,14 +181,33 @@ namespace AstralOath.Client.BattleScene
             if (IsAvailable && Start(BurnReadyEvent)) StartedBurnReadyCount++;
         }
 
-        // Called only when presenting accepted damage at its impact time, never by an animation callback.
+        // Several recipients (or an additional damage event) can share one authored HIT.
+        // The original FMOD event handles sample variation. A bare HIT can already have
+        // its own impacts in the skill track, e.g. c_charles_skill_03.
+        internal void PlayImpact(int index, string effect)
+        {
+            if (!IsAvailable || index <= lastImpactIndex) return;
+            lastImpactIndex = index;
+            string path = effect switch
+            {
+                "hit_new_slash_normal.cfx" => "event:/effect/hit_new_slash_normal",
+                "hit_new_slash_blue_normal.cfx" => "event:/effect/hit_new_slash_blue_normal",
+                "hit_new_slash_blue_critical.cfx" => "event:/effect/hit_new_slash_blue_critical",
+                "hit_new_pierce_normal.cfx" or "hit_new_pierce_normal.scsp" or "hit_new_perce_normal.cfx" =>
+                    "event:/effect/hit_new_pierce_normal",
+                "hit_new_blunt_normal.cfx" or "hit_new_blunt_normal" => "event:/effect/hit_new_blunt_normal",
+                "hit_new_blunt_mult_normal.cfx" or "hit_new_blunt_mult_normal" =>
+                    "event:/effect/hit_new_blunt_mult_normal",
+                _ => null
+            };
+            if (Start(path)) StartedHitCount++;
+        }
+
+        // Play the victim's voice once, separately from the repeated contact sounds.
         public void PlayHit(string targetDefinitionId, string sourceSkillId = null)
         {
             if (!IsAvailable) return;
-            // m_slime_skill_01.stg HIT -> hit_new_blunt_normal.cfx -> this original FMOD effect.
-            // Hero skill events already own their attack timelines, so do not add a generic impact to them.
-            if (sourceSkillId == SlimeSkillId && Start("event:/effect/hit_new_blunt_normal"))
-                StartedHitCount++;
+            if (sourceSkillId == SlimeSkillId) PlayImpact(0, "hit_new_blunt_normal.cfx");
             if (targetDefinitionId != null && hitVoices.TryGetValue(targetDefinitionId, out var path) && Start(path))
                 StartedHitCount++;
         }
@@ -251,6 +272,7 @@ namespace AstralOath.Client.BattleScene
         internal void StopReplaySounds()
         {
             if(replaySounds==null)return;
+            lastImpactIndex = -1;
             foreach(var sound in replaySounds)sound.Stop();
             replaySounds.Clear();
             Tick();

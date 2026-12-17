@@ -20,6 +20,8 @@
 
 `AstralOath.Editor.MonsterAssets.Build` 在 Unity 将上述输出绑定为 `MonsterArtIndex`、模型、技能图、头像、原事件和用途独占的 V2 图集，供战斗及敌情详情共用；不编辑场景、预制或全局 collector。界面入口需引用实际 index 资产，不能以转换通过替代 Native 视觉和声音验收。
 
+可出战怪物按来源表的 `face_id` 引用两种头像。速攻条和敌情使用 `face/<face_id>_s.png`，当前行动者的左下横图使用 `face/<face_id>_su.png`。导入时缺任一原图都会报错。更新战斗配置时，在 `MonsterAssets.Build` 之后执行 `AstralOath.Editor.MonsterBattleAuthor.Generate`，它按 `MonsterArt.json` 中的 `turnPortraitAddress` 将横图绑定到 `BattleMonsterAssets.asset`。同一角色外观的多种怪物共用同一张横图。
+
 技能的 `relatedStatusIds` 来自原 `sk_eff_explain`，其状态类型、原图和出处由独立状态记录提供。中文状态文本复用已校验的本地化消息，同时保留原 JA 字段与显示来源，不在 Binder 中从数字 ID 拼图或猜文案。`--presentation-only` 只刷新 MonsterText 资产，不写根 Config 或战斗程序输出；相同文件内容不重写，避免无谓触发 Unity 导入。
 
 普通原状态的持续回合数在作者与共享目录中统一限定为1..60，与执行器一致；61及更大值在开场消费前拒绝。召唤 rank 必须为已定义 MonsterRank，不能以可解析但未定义的枚举数字绕过目录检查。原攻击叠层的 turns 为叠层上限，不按普通状态持续时长修改。

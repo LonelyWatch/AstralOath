@@ -220,8 +220,7 @@ namespace AstralOath.Client.Arena
         private string L(string key)=>locale.Resolve(key);
         private string Format(string key,params object[] args)=>string.Format(CultureInfo.InvariantCulture,L(key),args);
         private string OutcomeLabel(JToken record)=>(string)record["terminalReason"]=="abandoned"?
-            L("record.abandoned"):Outcome((int)record["outcome"]);
-        private string Outcome(int n)=>L(n==1?"record.allyWin":n==2?"record.enemyWin":"record.draw");
+            L("record.abandoned"):(int)record["outcome"] is 1 or 2 ? string.Empty : L("record.draw");
         private static string Date(JToken value)=>DateTimeOffset.TryParse((string)value,CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out var time)?time.ToLocalTime().ToString("MM-dd HH:mm",CultureInfo.InvariantCulture):"";
     }
 }

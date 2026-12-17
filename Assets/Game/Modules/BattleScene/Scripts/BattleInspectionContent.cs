@@ -13,9 +13,12 @@ namespace AstralOath.Client.BattleScene
         private readonly ILookup<string, BattleCatalogData.EnhancementRow> enhancements;
         private readonly BattleCatalogData.HeroRow[] previewHeroes;
 
-        public BattleInspectionContent(BattleCatalogData catalog)
+        private readonly IReadOnlyDictionary<string, string> presentationText;
+
+        public BattleInspectionContent(BattleCatalogData catalog, IReadOnlyDictionary<string, string> presentationText = null)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
+            this.presentationText = presentationText;
             messages = catalog.messages.ToDictionary(row => row.key, row => row.zhCn, StringComparer.Ordinal);
             effects = catalog.effects.OrderBy(row => row.order).ToLookup(row => row.skillId, StringComparer.Ordinal);
             enhancements = catalog.enhancements.OrderBy(row => row.step).ToLookup(row => row.skillId, StringComparer.Ordinal);
@@ -24,14 +27,25 @@ namespace AstralOath.Client.BattleScene
 
         // The exported default description is the source text for the fully awakened roster.
         public string SkillDescription(BattleCatalogData.SkillRow skill) =>
-            SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note");
+            DescribeCost(skill, SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note"));
+
+        private string DescribeCost(BattleCatalogData.SkillRow skill, string description)
+        {
+            if (skill.resourceCost <= 0 || skill.hidden || presentationText == null) return description;
+            var kind = previewHeroes?.FirstOrDefault(hero => hero.id == skill.heroId)?.resourceKind;
+            string prefix = enhancements[skill.id].Any(step => step.kind == "resource_cost")
+                ? "battle.inspect.cost.base." : "battle.inspect.cost.";
+            return presentationText.TryGetValue(prefix + kind, out var format)
+                ? string.Format(CultureInfo.CurrentCulture, format, skill.resourceCost) + "\n" + description
+                : description;
+        }
 
         public string SkillDescriptionAtAwakening(BattleCatalogData.SkillRow skill, int? awakenings)
         {
             if ((awakenings ?? 0) < 3)
             {
                 string original = Label("battle.skill." + skill.id + ".unawakened.description");
-                if (!string.IsNullOrEmpty(original)) return original;
+                if (!string.IsNullOrEmpty(original)) return DescribeCost(skill, original);
             }
             return SkillDescription(skill);
         }
@@ -62,7 +76,12 @@ namespace AstralOath.Client.BattleScene
             var lines = new List<string>();
             foreach (var step in enhancements[skill.id])
             {
-                string format = Label("battle.inspect.enhancement." + step.kind);
+                // A passive modifier can change evasion, healing, damage sharing or other stats.
+                string key = "battle.inspect.enhancement." + step.kind;
+                string format = Label(key);
+                if (presentationText != null && string.IsNullOrEmpty(format) &&
+                    !presentationText.TryGetValue(key + "." + skill.id, out format))
+                    presentationText.TryGetValue(key, out format);
                 if (string.IsNullOrEmpty(format)) continue;
                 decimal amount = step.kind.EndsWith("_bp", StringComparison.Ordinal) ? step.value / 100m : step.value;
                 lines.Add(string.Format(CultureInfo.CurrentCulture, format, step.step, amount));

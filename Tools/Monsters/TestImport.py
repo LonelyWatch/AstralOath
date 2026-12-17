@@ -74,6 +74,23 @@ class MonsterImportTests(unittest.TestCase):
         boss=next(row for row in json.loads(path.read_text(encoding='utf-8'))['monsters'] if row['id']=='spirit_d_b_mon1')
         self.assertEqual([s['id'] for s in boss['skills']],['sk_m9055_1_1','sk_m9055_2_1','sk_m9055_3'])
 
+    def test_turn_portraits_are_the_original_su_images_for_every_playable_face(self):
+        import hashlib
+        root=HERE.parents[1]
+        data=json.loads((root/'Assets/Game/Modules/CharacterPresentation/Res/Monsters/MonsterArt.json').read_text(encoding='utf-8'))
+        assets={row['address']:row for row in data['assets']}
+        portraits=set()
+        for record in data['monsters']:
+            if not record['playable']:continue
+            expected='face/'+record['sourceCharacter']['face_id']+'_su.png'
+            self.assertEqual(expected,record.get('turnPortrait'),record['id'])
+            row=assets[record['turnPortraitAddress']]
+            self.assertEqual(expected,row['source'])
+            self.assertNotEqual(record['faceAddress'],row['address'])
+            self.assertEqual(row['sourceSha256'],hashlib.sha256((root/row['path']).read_bytes()).hexdigest())
+            portraits.add(row['path'])
+        self.assertEqual(8,len(portraits),'The twelve playable definitions share eight source faces.')
+
     def test_original_boss_keeps_its_opt_material_and_four_idle_effect_sources(self):
         root=HERE.parents[1];path=root/'Assets/Game/Modules/CharacterPresentation/Res/Monsters/MonsterArt.json'
         self.assertTrue(path.is_file(),'Use the actual selectively imported index, not a fake body fixture.')

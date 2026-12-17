@@ -45,6 +45,7 @@ namespace AstralOath.Client.Arena
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,int,int,int,CancellationToken,Task> ShowHero { get; set; }
         public Func<CancellationToken,Task> OpenRecords { get; set; }
+        public Action<BindingScope, string[]> PrepareBattle { private get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
             Func<CancellationToken, Task<TowerPageDto>> list, Func<int, CancellationToken, Task<TowerTeamDto>> clearTeam,
@@ -293,10 +294,20 @@ namespace AstralOath.Client.Arena
                     surfaces[i] = new ArenaDraftPortrait(output, miniature: true);
                     models[i] = new ArenaHeroSurface(characterArt, scope, surfaces[i], fallback, CharacterSkeletonUse.Model);
                 }
+                HashSet<string> prepared = null;
                 await BindFormation(scope,overlay,stage,heroes,squads,slots=>
                 {
                     chosen=slots;
                     RefreshModels();
+                    if (PrepareBattle == null || pageData.flags < 1 || scope.Token.IsCancellationRequested) return;
+                    // Only a membership change needs work. Keep the known defenders first
+                    // so editing an empty team doesn't restart their in-flight parses.
+                    var roster = stage.heroIds.Where(id => !string.IsNullOrEmpty(id))
+                        .Concat(slots.Where(id => !string.IsNullOrEmpty(id) && byId.ContainsKey(id)).Select(id => byId[id].heroId))
+                        .Distinct(StringComparer.Ordinal).ToArray();
+                    if (prepared != null && prepared.SetEquals(roster)) return;
+                    prepared = new HashSet<string>(roster, StringComparer.Ordinal);
+                    PrepareBattle(scope, roster);
                 });
                 int lastFrame=-1;
                 void Tick()

@@ -170,6 +170,14 @@ namespace AstralOath.Client.BattleScene
             string localHash = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", "");
             string expectedCatalogHash = !IsReplay && (Mode == OnlineBattleMode.MockArena || IsSpectator)
                 ? (string)response.Payload["catalogHash"] ?? battleContentHash : battleContentHash;
+#if UNITY_EDITOR
+            if (IsReplay && replay.Data.Workspace)
+            {
+                if (!BattleReplayData.MatchesWorkspaceCatalog(replay.Data.Detail["configuration"]?["catalog"], catalog))
+                    throw new InvalidDataException("record.replay.archiveMismatch");
+            }
+            else
+#endif
             if (!string.Equals(localHash, expectedCatalogHash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Client and server battle data differ.");
             heroes = catalog.heroes.ToDictionary(row => row.id, StringComparer.Ordinal);

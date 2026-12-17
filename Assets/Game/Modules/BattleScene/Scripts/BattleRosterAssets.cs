@@ -81,13 +81,18 @@ namespace AstralOath.Client.BattleScene
                 SkillAssets = rows.Values.ToArray();
                 Graphs = packs.SelectMany(pack => pack.graphs ?? Array.Empty<TextAsset>()).Where(value => value).Distinct().ToArray();
                 Sprites = packs.SelectMany(pack => pack.sprites ?? Array.Empty<Sprite>()).Where(value => value).Distinct().ToArray();
-                var retained = ids.Append("shared").ToHashSet(StringComparer.Ordinal);
-                foreach (string id in loaded.Keys.Where(id => !retained.Contains(id)).ToArray())
-                {
-                    var old = loaded[id]; loaded.Remove(id); old.Scope.Dispose();
-                }
+                ReleaseUnused(ids);
             }
             finally { serial.Release(); }
+        }
+
+        internal void ReleaseUnused(string[] ids)
+        {
+            var retained = ids.Append("shared").ToHashSet(StringComparer.Ordinal);
+            foreach (string id in loaded.Keys.Where(id => !retained.Contains(id)).ToArray())
+            {
+                var old = loaded[id]; loaded.Remove(id); old.Scope.Dispose();
+            }
         }
 
         private async Task Load(string id, string address, CancellationToken token)

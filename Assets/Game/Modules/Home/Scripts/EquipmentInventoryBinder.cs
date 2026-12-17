@@ -24,9 +24,7 @@ namespace AstralOath.Client.Home
         private readonly SingleSlotEquipmentBinder.Details slotDetails;
         private readonly Action<Image,string> heroPortrait;
         private readonly Dictionary<string,EquipmentItemCardBinder> itemCards = new Dictionary<string,EquipmentItemCardBinder>();
-        private readonly EquipmentStatRowBinder bagMain;
-        private readonly EquipmentItemCardBinder bagThumbnail;
-        private readonly EquipmentStatRowBinder[] bagSubs;
+        private readonly SingleSlotEquipmentBinder.Information bagInformation;
         private readonly ILocaleService locale;
         private readonly EquipmentInventoryApi api;
         private readonly Func<CancellationToken, Task<EquipmentInventorySnapshot>> fetch;
@@ -78,9 +76,7 @@ namespace AstralOath.Client.Home
             ui = page.Require<BindingMap>("gearBrowser");
             slotDetails = new SingleSlotEquipmentBinder.Details(ui, locale, heroPortrait);
             bagPane = Get<BindingMap>("bagPane");
-            bagThumbnail = new EquipmentItemCardBinder(bagPane.Require<BindingMap>("thumbnail"));
-            bagMain = new EquipmentStatRowBinder(Get<BindingMap>("bagMain"));
-            bagSubs = Enumerable.Range(0,4).Select(i => new EquipmentStatRowBinder(Get<BindingMap>("bagSub" + i))).ToArray();
+            bagInformation = new SingleSlotEquipmentBinder.Information(bagPane, ui);
             slots = AuthoredSlots.Select(key => new WornSlot(page.Require<BindingMap>("equipmentSlot_" + key))).ToArray();
             managerCurrent = Slots.Select(key => new WornSlot(Get<BindingMap>("manageCurrent_" + key))).ToArray();
             managerPreview = Slots.Select(key => new WornSlot(Get<BindingMap>("managePreview_" + key))).ToArray();
@@ -365,32 +361,12 @@ namespace AstralOath.Client.Home
             Pane.Require<GameButton>("retry").gameObject.SetActive(loadFailed);
             if (picker) { PaintManager(); return; }
             if (selected == null) return;
-            Pane.Require<GameText>("name").text = ItemName(selected);
-            PaintBagStats();
+            slotDetails.PaintInformation(bagInformation, selected, SetCount(selected));
+            EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
             Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? "" : F("owner",heroName(selected.equippedHeroId));
             Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
             Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");
             Pane.Require<GameButton>("remove").interactable = !string.IsNullOrEmpty(selected.equippedHeroId);
-        }
-
-        private void PaintBagStats()
-        {
-            BindSlotArt(bagThumbnail,selected);
-            bagPane.Require<GameText>("quality").text = L(selected.grade) + L(selected.slot);
-            EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
-            bagPane.Require<GameText>("description").text = ItemDescription(selected);
-            PaintEquipmentScore("bagScore",selected);
-            var set = bagPane.Require<Image>("setIcon");
-            set.sprite = SetArt(selected);
-            set.enabled = set.sprite;
-            bagPane.Require<GameText>("set").text = SetProgress(selected,true);
-            bagMain.Set(L(selected.mainStat.kind),StatValue(selected.mainStat));
-            for (int i = 0; i < bagSubs.Length; ++i)
-            {
-                var value = i < selected.substats.Length ? selected.substats[i] : null;
-                Get<BindingMap>("bagSub" + i).gameObject.SetActive(value != null);
-                if (value != null) bagSubs[i].Set(L(value.kind),StatValue(value));
-            }
         }
 
         private void SetEquipmentStatus(string message)
