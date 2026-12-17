@@ -24,6 +24,10 @@ namespace AstralOath.Client.Tests
         private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private Scene scene;
 
+        // Fixtures here have no cut-ins. Their hit times are source seconds.
+        // Tick consumes elapsed seconds, including the health trail and HUD clocks.
+        private static float PlaybackSeconds(float source) => source / 1.2f;
+
         [UnityTest]
         public IEnumerator AitherShowsEveryGlyphOfHisFirstSkillOnTheHud()
         {
@@ -104,7 +108,7 @@ namespace AstralOath.Client.Tests
             float lastHit = hits.Last();
             float duration = (float)Field(simulation, "actionDuration");
             Assert.That(duration, Is.GreaterThan(lastHit + .05f), "Fixture has a recovery segment after its final HIT.");
-            Call(simulation, "Tick", lastHit - .001f);
+            Call(simulation, "Tick", PlaybackSeconds(lastHit) - .001f);
             Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1001.s2"));
             Call(simulation, "Tick", .002f);
             Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1005.s1"), "Dual attacker starts at the last source HIT, without waiting for return and CFX expiry.");
@@ -136,7 +140,7 @@ namespace AstralOath.Client.Tests
             Call(simulation, "Present", Event(BattleFlowEventKind.Action, caster, "c1007.s1", "c_wilderd_skill_01", BattleActionOrigin.Primary));
 
             float duration = (float)Field(simulation, "actionDuration");
-            Call(simulation, "Tick", duration - .001f);
+            Call(simulation, "Tick", PlaybackSeconds(duration) - .001f);
             Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1007.s1"));
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Frame/Status Icons")).GetChild(0)
                 .GetComponent<Image>().sprite), Is.EqualTo("stic_att_up"));
@@ -181,26 +185,29 @@ namespace AstralOath.Client.Tests
             float firstDuration = (float)Field(simulation, "actionDuration");
             float firstLastImpact = ((float[])Field(simulation, "hitTimes")).Last();
             float transition = followUp == BattleActionOrigin.DualAttack ? firstLastImpact : firstDuration;
-            Call(simulation, "Tick", transition + .01f);
+            Call(simulation, "Tick", PlaybackSeconds(transition) + .01f);
             Assert.That(health.fillAmount, Is.LessThan(healthBefore), "The first action already dealt damage.");
             float healthAfterFirst = health.fillAmount;
             float windup = (float)Field(simulation, "impactSeconds") - (float)Field(simulation, "actionElapsed");
             Assert.That(windup, Is.GreaterThan(.01f));
-            Call(simulation, "Tick", windup * .8f);
+            Call(simulation, "Tick", PlaybackSeconds(windup * .8f));
             Assert.That(health.fillAmount, Is.EqualTo(healthAfterFirst));
-            float sinceHit = transition + .01f - firstLastImpact + windup * .8f;
+            float sinceHit = PlaybackSeconds(transition - firstLastImpact + windup * .8f) + .01f;
             float removed = Mathf.Clamp01((sinceHit - .5f) * 1.5f);
             Assert.That(RedEnd(), Is.EqualTo(Mathf.Lerp(healthBefore, healthAfterFirst, removed)).Within(.001f),
                 "The first skill's own clock continues during the follow-up windup.");
             float lastImpact = ((float[])Field(simulation, "hitTimes")).DefaultIfEmpty((float)Field(simulation, "impactSeconds")).Last();
-            Call(simulation, "Tick", lastImpact - (float)Field(simulation, "actionElapsed"));
+            Call(simulation, "Tick", PlaybackSeconds(lastImpact - (float)Field(simulation, "actionElapsed")));
             Assert.That(health.fillAmount, Is.LessThan(healthAfterFirst));
             Assert.That(RedEnd(), Is.EqualTo(healthAfterFirst).Within(.001f));
-            Call(simulation, "Tick", .4f);
+            Call(simulation, "Tick", .49f);
             Assert.That(RedEnd(), Is.EqualTo(healthAfterFirst).Within(.001f), "The follow-up holds its own lost interval.");
-            Call(simulation, "Tick", .3f);
-            Assert.That(RedEnd(), Is.InRange(health.fillAmount + .001f, healthAfterFirst - .001f),
-                "The follow-up has its own damage interval and retraction.");
+            // Sample at +.70 s, before the synthetic action ends at +.778 s and
+            // refreshes from the unchanged match snapshot.
+            Call(simulation, "Tick", .21f);
+            Assert.That((float)Field(simulation, "actionElapsed"), Is.LessThan((float)Field(simulation, "actionDuration")));
+            Assert.That(RedEnd(), Is.EqualTo(Mathf.Lerp(healthAfterFirst, health.fillAmount, .3f)).Within(.001f),
+                "After .5 s of hold and .2 s of retraction the trail should be 30% shorter.");
         }
 
         [UnityTest]
@@ -222,7 +229,7 @@ namespace AstralOath.Client.Tests
             Assert.That(hits.Length, Is.GreaterThan(1));
             foreach (float hit in hits)
             {
-                Call(simulation, "Tick", hit - (float)Field(simulation, "actionElapsed") + .001f);
+                Call(simulation, "Tick", PlaybackSeconds(hit - (float)Field(simulation, "actionElapsed")) + .001f);
                 Assert.That(flash.enabled, Is.True, "Every authored hit flashes the damaged unit.");
                 Assert.That(flash.color, Is.EqualTo(Color.red));
                 Assert.That(other.enabled, Is.False);

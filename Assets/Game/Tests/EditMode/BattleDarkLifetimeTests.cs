@@ -96,13 +96,13 @@ namespace AstralOath.Tests
                 new object[] { root.transform, Array.Empty<TextAsset>(), Array.CreateInstance(asset, 0), null, null, null });
             var node = new JObject { ["etty"] = "DARK", ["duration"] = duration, ["fadeOut"] = fadeOut };
             float completion = (float)runtime.GetMethod("Completion", BindingFlags.NonPublic | BindingFlags.Instance)
-                .Invoke(presenter, new object[] { node });
+                .Invoke(presenter, new object[] { node, null });
             Assert.That(completion, Is.EqualTo(expected).Within(.0001f),
                 "The graph must not terminate a finite DARK before its visible fade completes; an indefinite DARK waits for STOP.");
         }
 
         private Mesh DarkMesh() => root.GetComponentsInChildren<MeshFilter>()
-            .FirstOrDefault(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("DARK ", StringComparison.Ordinal))?.sharedMesh;
+            .FirstOrDefault(item => item.GetComponent<MeshRenderer>().sortingOrder == -20)?.sharedMesh;
         private float Alpha()
         {
             var mesh = DarkMesh();

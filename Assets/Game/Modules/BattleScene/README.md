@@ -1,5 +1,7 @@
 # BattleScene
 
+技能演出窗口按源帧定位。自动播放、召唤预览和战斗使用 `BattleSkillPresentation.StageRate` 换算动作时间，特写按帧表时长停住动作，声音按音轨原速播放。调整位移或显隐时用同一技能左右换边，检查受击点、投影、回场和中断释放。含特写的实时预览用 `TickPlayback` 推进，逐帧调试和收招交接用源时间 `Tick`。落点以角色模型为准，勿移动编队槽。
+
 长按技能时，穿透说明由 `battle.inspect.piercing.*` 提供，关联卡与主卡共用透明度修正。回合姓名淡入覆盖 TMP 各图集页，退场图层按战斗会话复用。残影的菲奥雷托五段伤害显示与收尾镜头的参照见[验收说明](../../../../Docs/Delivery/BattleUiDec17.md)。
 
 隐身沿用 `stse_hide` 的两层雾粒子，跟随角色的 `shadow` 骨骼，保留角色本身的不透明度。技能隐藏角色时雾也隐藏，解除隐身或死亡会清空粒子。调整素材后用 `BattleUnitPresentationAssets.RefreshStealthArt` 单独更新 `UnitPresentation` 上的引用。

@@ -153,7 +153,9 @@ namespace AstralOath.Client.BattleScene
             // Hold its final frame through the 33 ms gap until the white LAYOUT cover.
             bool violetWalk = !affectedActors && source == "spani/violetto_m_03-3_nodeani.scsp";
             Vector3 walkOrigin = violetWalk ? VioletClosingOrigin(recipients) : Vector3.zero;
-            bool holdPose = violetWalk || ((bool?)node["disable_restore"] ?? false);
+            bool trampleLaunch = source == "spani/alencia_sk2_1eff_node_target.scsp";
+            bool trampleTarget = trampleLaunch || source == "spani/alencia_sk2_2eff_node_target.scsp";
+            bool holdPose = violetWalk || trampleLaunch || ((bool?)node["disable_restore"] ?? false);
             Vector2 offset = new Vector2(Number(node, "offset_x"), Number(node, "offset_y")) * SourcePixel;
             bool released = false;
             var bindings = new NodeActorBinding[actors.Length];
@@ -161,6 +163,14 @@ namespace AstralOath.Client.BattleScene
             // displacement through the cutin, until the stage resets its layout.
             if (screenPivot && !affectedActors && source == "spani/haste_m_sk3_node1.scsp")
                 offset += MoonShotOrigin * SourcePixel;
+            if (currentPresentationId == "c_sez_gaien_skill_03" && source == "spani/sez_gaien_sk3eff_node.scsp")
+            {
+                // The approach ends at x = -838.6 in the rig. Place that contact
+                // over the attacked slot before the vertical launch, not behind Sez.
+                var contact = Document(source)?["animations"]?["animation"]?["bones"]?[bone]?["translate"]
+                    ?.Children<JObject>().LastOrDefault(key => key["x"] != null);
+                if (contact != null) offset.x -= Number(contact, "x") * asset.scale;
+            }
             var contactTrack = source == "spani/kylon_sk3eff_node.scsp"
                 ? Document(source)?["animations"]?["animation"]?["bones"]?[bone]?["translate"]?.Last as JObject : null;
             var contactEnd = contactTrack == null ? Vector2.zero :
@@ -278,6 +288,11 @@ namespace AstralOath.Client.BattleScene
                     }
                     var parent = binding.Body.parent;
                     Vector3 origin = parent.TransformPoint(binding.Position);
+                    // Both Trample paths use one distant target origin. The second rig
+                    // holds x = -2207 px at the impact. Align that key with the caster's
+                    // slot on both sides and leave the actual formation untouched.
+                    if (trampleTarget)
+                        origin.x = caster.transform.position.x + 2207f * SourcePixel * facing;
                     Vector3 relative = formation[index];
                     Vector3 transformed = targetFormation ? rotation * Vector3.Scale(relative, scale) : relative;
                     binding.Body.position = screenPivot

@@ -291,7 +291,7 @@ namespace AstralOath.Client.BattleScene.Editor
                 double now = EditorApplication.timeSinceStartup;
                 float delta = Mathf.Clamp((float)(now - lastUpdate), 0f, .12f);
                 lastUpdate = now;
-                float next = preview.Time + delta * speed;
+                float next = preview.PlaybackCursor(preview.Time, delta * speed);
                 if (next >= TimelineDuration)
                 {
                     if (loop)

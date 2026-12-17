@@ -343,7 +343,12 @@ namespace AstralOath.Client.BattleScene
                     (bool?)cue.Node["show"] == true && cue.At >= lastBodyEnd - .001f);
                 if (reveal.Node != null) Schedule(reveal.At, actor.PlayBattleIdle);
             }
-            cinematic.Begin(actor.transform, recipients.Select(target => target.transform).ToArray(),
+            // Sez's CAM 2 and both root-attached bursts track the displaced victim.
+            // Only the cinematic follows the body. Combat and formation slots stay put.
+            var cameraTargets = recipients.Select(target => target.transform).ToArray();
+            if (presentationId == "c_sez_gaien_skill_03" && recipients.Length == 1 && recipients[0].PresentationRenderer)
+                cameraTargets[0] = recipients[0].PresentationRenderer.transform;
+            cinematic.Begin(actor.transform, cameraTargets,
                 cues.Any(cue => Kind(cue.Node) == "CAM" || Kind(cue.Node) == "CUTIN" || Kind(cue.Node) == "BGHATCH"));
             if (!cues.Any(cue => Kind(cue.Node) == "CAM" || Kind(cue.Node) == "ZOOM")) cinematic.ReturnToBaseline(.2f);
             foreach (var cue in cues)
@@ -363,6 +368,12 @@ namespace AstralOath.Client.BattleScene
                         blockingEnd = Mathf.Min(blockingEnd, idleAt);
                 }
                 actionEnd = Mathf.Max(actionEnd, blockingEnd);
+                // Adventurer Ras returns to the battlefield under the white cover.
+                // Reset only the camera, backdrop and actor masks at first impact.
+                // The five hits and the final particle retain their source timestamps.
+                if (presentationId == "c_ras_c_skill_03" && hits.Length == 5 &&
+                    (int?)node["guid"] is 12 or 13 or 14 or 15 or 20)
+                    at = hits[0];
                 switch (Kind(node))
                 {
                     case "ANI":
@@ -395,10 +406,46 @@ namespace AstralOath.Client.BattleScene
                         if (assets.TryGetValue(key, out var cutin)) Schedule(at, () => cinematic.PlayCutinWithNode(cutin, node));
                         else Warn("Missing original CUTIN " + key);
                         break;
+                    case "CAM" when currentPresentationId == "c_chloe_skill_03" && (int?)node["guid"] == 3:
+                        Schedule(at, () => { cinematic.SetCasterParked(false); cinematic.Play(node); });
+                        break;
+                    case "BGHATCH" when currentPresentationId == "c_ras_skill_03" && (int?)node["guid"] == 4:
+                        // The jump holds all three speed lines up to the portrait. Its authored
+                        // hold excludes both fades. Leave graph timing and cached nodes intact.
+                        var jump = (JObject)node.DeepClone();
+                        jump["time"] = Number(node, "time") + Number(node, "fadeIn") + Number(node, "fadeOut");
+                        Schedule(at, () => cinematic.Play(jump));
+                        break;
+                    case "CAM" when currentPresentationId == "c_dizzy_skill_03" &&
+                        (int?)node["location"] == 2 && (int?)node["guid"] is 27 or 31:
+                        // A formation passes through the shot before the beam misses. Resolve
+                        // the original single-slot camera on the same group as the blast.
+                        var formation = (JObject)node.DeepClone();
+                        formation["location"] = 42;
+                        Schedule(at, () => { cinematic.Play(formation); cinematic.HideCasterUntilLayoutReset(); });
+                        break;
+                    case "CAM" when currentPresentationId == "c_lilias_skill_03" && (int?)node["guid"] == 29:
+                    case "CAM" when currentPresentationId == "c_wilderd_m_skill_03" && (int?)node["guid"] == 16:
                     case "CAM" when currentPresentationId == "c_ras_skill_03" && (int?)node["guid"] == 26:
-                        // The cut leaves the actor behind. MOVE 13 resets his slot during the
-                        // target shot, but the idle body and shadow only return with LAYOUT 22.
+                        // The cut leaves the actor behind. Movement and blend layers may
+                        // end mid-shot, but the body and shadow return only at layout reset.
                         Schedule(at, () => { cinematic.Play(node); cinematic.HideCasterUntilLayoutReset(); });
+                        break;
+                    case "LAYOUT" when (int?)node["mode"] == null && Number(node, "away_x") > 0f &&
+                        currentPresentationId is "c_charles_skill_03" or "c_luluka_skill_03" or
+                            "c_dizzy_skill_03" or "c_mercedes_skill_03" or "c_zeno_skill_03":
+                        // These opening shots exclude the enemy formation until the cut to the
+                        // target. Mercedes pans from her own anchor rather than switching to 42.
+                        Schedule(at, () => cinematic.HoldCasterShot(node));
+                        break;
+                    case "CAM" when currentPresentationId == "c_mercedes_skill_03" && (int?)node["guid"] == 14:
+                        Schedule(at, () => { cinematic.Play(node); cinematic.RevealLayoutTargets(); });
+                        break;
+                    case "LAYOUT" when currentPresentationId == "c_sez_gaien_skill_03" &&
+                        (int?)node["guid"] == 43 && Number(node, "self_y") == -2000f:
+                        // The second layout sends Sez offstage. Keep node 48's victim
+                        // visible for the aerial combo, then let layout 24 restore both.
+                        Schedule(at, cinematic.HideCasterUntilLayoutReset);
                         break;
                     case "LAYOUT" when (int?)node["mode"] == 1:
                         Schedule(at, () => { RestoreCasterLayout(); cinematic.Play(node); });
@@ -422,10 +469,8 @@ namespace AstralOath.Client.BattleScene
                         Schedule(at, () => PlayNodeAnimation(node, at, recipients));
                         break;
                     case "COLOR_BLEND":
-                        if ((IsTargetHide(node) || IsCasterHide(node, at, cues)) && !nodes.Any(other => Kind(other) == "STOP" &&
-                            (string)other["targetId"] == (string)node["id"] && Number(other, "time") != 0f &&
-                            ((int?)node["blend_target"] != 55 || Number(other, "time") != Number(node, "fadeOut"))))
-                            Schedule(at, () => HoldTargetLayer(node, recipients));
+                        if (IsBodyHide(node, at, cues))
+                            Schedule(at, () => HoldTargetLayer(node, primary, recipients));
                         else WarnSource($"COLOR_BLEND {node["guid"]} tint layering is pending source verification.");
                         break;
                     case "SHAKE":
@@ -475,7 +520,7 @@ namespace AstralOath.Client.BattleScene
 
         internal float WallDuration(BattlePreviewActor actor, string graphId, float stageDuration)
         {
-            float duration = stageDuration;
+            float duration = stageDuration / StageRate;
             foreach (var cue in cache.Cues[(actor, graphId)])
             {
                 if (cue.At > stageDuration || Kind(cue.Node) != "CUTIN") continue;
@@ -582,7 +627,9 @@ namespace AstralOath.Client.BattleScene
                 float displayDuration = duration < 0f ? duration : finish - at;
                 // Tint completion schedules successors even while its rendering is unsupported.
                 // It must not acquire presentation ownership that the original cue did not have.
-                if (Kind(node) == "COLOR_BLEND" && !IsTargetHide(node) && Number(node, "duration") > 0f)
+                if (Kind(node) == "COLOR_BLEND" && Number(node, "duration") > 0f &&
+                    !((int?)node["blend_target"] is 55 or 66 && Number(node, "alpha_channel", 1f) == 0f &&
+                        string.IsNullOrEmpty((string)node["id"])))
                     displayDuration = Seconds(node, "time");
                 earliest[id] = (at, ordinal++, displayDuration);
                 path.Add(id);
@@ -974,7 +1021,13 @@ namespace AstralOath.Client.BattleScene
             }
             cinematic.PlayShake(node, Skeleton(key, asset));
         }
-        public void Tick(float delta)
+        // The capture clock runs 1.2 source seconds per second outside portraits.
+        // Explicit stage ticks (tooling, recovery handoff) already carry source time.
+        internal const float StageRate = 1.2f;
+        public void Tick(float delta) => TickCore(delta, 1f);
+        internal void TickPlayback(float elapsed) => TickCore(elapsed, StageRate);
+
+        private void TickCore(float delta, float rate)
         {
             if(modelOnly){TickModelStage(delta);return;}
             float remaining = Mathf.Max(0f, delta);
@@ -1006,10 +1059,11 @@ namespace AstralOath.Client.BattleScene
                     continue;
                 }
                 if (remaining <= 0f) break;
-                float step = pending.Count > 0 ? Mathf.Min(remaining, pending[0].At - time) : remaining;
+                float budget = remaining * rate;
+                float step = pending.Count > 0 ? Mathf.Min(budget, pending[0].At - time) : budget;
                 if (choreographyEnd is float finish) step = Mathf.Min(step, finish - time);
                 Advance(step);
-                remaining -= step;
+                remaining = step >= budget ? 0f : remaining - step / rate;
             }
         }
 
@@ -1166,8 +1220,12 @@ namespace AstralOath.Client.BattleScene
             else
             {
                 motion = null;
-                bool parksCaster = style == 3 && location == 11 &&
-                    Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) >= OffstageParkingPixels;
+                // Chloe parks above the opposing slot twice while the previous camera
+                // is still attached. The hammer close-up takes over at camera 3.
+                bool parksCaster = style == 3 && ((location == 11 &&
+                    Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) >= OffstageParkingPixels) ||
+                    (location == 12 && currentPresentationId == "c_chloe_skill_03" &&
+                     (int?)node["guid"] is 33 or 20 && y == 2000f));
                 cinematic.SetCasterParked(parksCaster);
                 caster.transform.localPosition = destination;
                 if (casterShadow) ShadowInSlot = shadowHome + destination - home;
@@ -1279,6 +1337,8 @@ namespace AstralOath.Client.BattleScene
             // The sky spans the recording frame through the wide pre-portrait shot. Its graph
             // gives a 20-pixel vertical offset and no actor anchor for either cloud primitive.
             bool fullSky = !location.HasValue && string.IsNullOrEmpty(anchorName) && source == "lunabianca_skill_03_sky.cfx";
+            // The gem replaces Schniel at his own position before the party-wide burst.
+            if (!location.HasValue && source == "schniel_skeff_sk2_2.cfx") location = 11;
             // Confirmed screen cues use the authored 216-unit vertical offset without an actor location.
             if (!location.HasValue && !fullSky && (offset.y != 216f || !string.IsNullOrEmpty(anchorName)))
             {
@@ -1296,7 +1356,8 @@ namespace AstralOath.Client.BattleScene
                 scale *= 9f / 8f;
                 offset.y -= 60f;
             }
-            else if ((int?)node["location"] == 5 && (source == "mort_skeff_sk3_ready.cfx" || SharesCasterMotion(node, source)))
+            else if ((int?)node["location"] == 5 && (source == "mort_skeff_sk3_ready.cfx" ||
+                source == "charge_03.cfx" || SharesCasterMotion(node, source)))
                 primary = caster;
             CfxLayered(source, primary, targets, location, scale, offset, false,
                 anchorName: anchorName, disableAutoFlipX: disableAutoFlipX, fixedArtwork: fixedArtwork,
@@ -1435,6 +1496,12 @@ namespace AstralOath.Client.BattleScene
                             disableAutoFlipX: disableAutoFlipX, effectObject: effectObject, links: links);
                     });
                 }
+                return;
+            }
+            if (location == 2 && key == "effect/alencia_skill_02_02.cfx")
+            {
+                // Trample lands on its stage origin while the victim is displaced.
+                SpawnAt(() => caster.transform.position, caster, false);
                 return;
             }
             if (location == 32)
@@ -1979,7 +2046,7 @@ namespace AstralOath.Client.BattleScene
         private void EndAction(bool preserveHandoff, bool preserveAfterglow = false)
         {
             if (targetLayers.Count > 0)
-                foreach (string id in targetLayers.Keys.ToArray()) ReleaseTargetLayer(id);
+                foreach (var layer in targetLayers.ToArray()) ReleaseTargetLayer(layer);
             SetCutinPaused(false);
             if (!preserveHandoff) cinematic?.Reset();
             if (!modelOnly && caster)

@@ -9,6 +9,7 @@ namespace AstralOath.Client.BattleScene
     {
         private sealed class TargetLayer
         {
+            internal string Id;
             internal Renderer[] Bodies;
             internal float Start, FadeSeconds, HoldSeconds, FadeOutSeconds, Opacity;
             internal float? ReleaseStart;
@@ -24,76 +25,79 @@ namespace AstralOath.Client.BattleScene
 
         private static readonly int SkillBodyOpacity = Shader.PropertyToID("_SkillBodyOpacity");
         private readonly MaterialPropertyBlock skillBodyBlock = new MaterialPropertyBlock();
-        private readonly Dictionary<string, TargetLayer> targetLayers = new Dictionary<string, TargetLayer>();
+        private readonly List<TargetLayer> targetLayers = new List<TargetLayer>();
         // A dual-attack successor can start while the previous action still owns its recovery.
         private readonly Dictionary<Renderer, TargetBody> targetBodyHolds;
 
-        private bool IsTargetHide(JObject node) =>
-            (IsVioletSlash && (int?)node["blend_target"] == 6 && (string)node["id"] == "target3-3" &&
-                Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f) ||
-            (int?)node["blend_target"] is 55 or 66 && Number(node, "alpha_channel", 1f) == 0f &&
-            Number(node, "fadeIn") >= 0f && Number(node, "fadeOut") >= 0f &&
-            ((Number(node, "duration") == -1f && ((int?)node["blend_target"] == 55 || Number(node, "fadeOut") == 0f) &&
-                !string.IsNullOrEmpty((string)node["id"])) ||
-             (Number(node, "duration") > 0f && string.IsNullOrEmpty((string)node["id"])));
-
-        private static bool IsCasterHide(JObject node, float at,
+        // A colour with a zero fourth component alone can also be an additive tint.
+        private bool IsBodyHide(JObject node, float at,
             (float At, JObject Node, float Duration, JObject[] Modulators)[] cues)
         {
+            if (Number(node, "fadeIn") < 0f || Number(node, "fadeOut") < 0f) return false;
+            int? target = (int?)node["blend_target"];
+            // In these three solo shots the other actors are pure black against a
+            // black background. Do not apply this to black tints on a lit battlefield.
+            bool blackOnBlack = target == 55 && (string)node["color"] == "0,0,0,255" &&
+                node["alpha_channel"] == null && currentPresentationId is
+                    "c_aming_skill_03" or "c_acha_skill_03" or "c_lots_skill_03";
+            if (!blackOnBlack && Number(node, "alpha_channel", 1f) != 0f) return false;
+            if (target is not (null or 6 or 55 or 65 or 66)) return false;
+            float duration = Number(node, "duration");
             string id = (string)node["id"];
-            // Mort's ca layer starts with the portrait and ends after the landing. Other 65 cues remain unverified.
-            if ((int?)node["blend_target"] == 65 && (string)node["category"] == "m2" && id == "ca" &&
-                node["color"] == null && Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f &&
-                Number(node, "fadeIn") == 0f && cues.Any(c => Kind(c.Node) == "CUTIN" && (string)c.Node["args"] == "sk_c1104_3"))
-                return cues.Any(stop => stop.At >= at && Kind(stop.Node) == "STOP" &&
-                    (string)stop.Node["targetId"] == id && Number(stop.Node, "time") == 0f);
-            // Doris has two explicitly stopped caster fades, one per side of the portrait.
-            if (node["blend_target"] == null && node["category"] == null && id is "self" or "self_final" &&
-                Number(node, "alpha_channel", 1f) == 0f && Number(node, "duration") == -1f &&
-                cues.Any(c => Kind(c.Node) == "CUTIN" && (string)c.Node["args"] == "sk_c4044_3"))
-                return cues.Any(stop => stop.At >= at && Kind(stop.Node) == "STOP" &&
-                    (string)stop.Node["targetId"] == id && Number(stop.Node, "time") == 0f);
-            bool explicitSelf = (string)node["category"] == "self";
-            if (node["blend_target"] != null || (node["category"] != null && !explicitSelf) || node["color"] != null ||
-                string.IsNullOrEmpty(id) || Number(node, "alpha_channel", 1f) != 0f ||
-                Number(node, "duration") != -1f || Number(node, "fadeIn") != 0f || Number(node, "fadeOut") != 0f)
-                return false;
-            // Diene's sky cut hides her body until the neutral pose and its matching STOP share a frame.
-            return cues.Any(stop => stop.At >= at && Kind(stop.Node) == "STOP" &&
-                (string)stop.Node["targetId"] == id && Number(stop.Node, "time") == 0f &&
-                (explicitSelf || cues.Any(idle => idle.At == stop.At && Kind(idle.Node) == "IDLE")));
+            if (duration == -1f && string.IsNullOrEmpty(id)) return false;
+            if (duration != -1f && duration <= 0f) return false;
+            if (string.IsNullOrEmpty(id)) return true;
+
+            // A later tint on the very same actor can replace a zero-alpha colour
+            // (e.g. Violet's silhouette). Do not hold it invisible through the next tint.
+            foreach (var cue in cues)
+            {
+                if (cue.At < at || cue.Node == node) continue;
+                if (Kind(cue.Node) == "STOP" && (string)cue.Node["targetId"] == id)
+                {
+                    float release = Number(cue.Node, "time");
+                    return release == 0f || release == Number(node, "fadeOut");
+                }
+                if (target == null && Kind(cue.Node) == "COLOR_BLEND" && cue.Node["blend_target"] == null &&
+                    (string)cue.Node["id"] == id && Number(cue.Node, "alpha_channel", 1f) != 0f)
+                    return false;
+            }
+            // Existing indefinite group masks can be owned until action disposal.
+            return duration > 0f || target is 55 or 66 && Number(node, "fadeOut") == 0f;
         }
 
-        private void HoldTargetLayer(JObject node, BattlePreviewActor[] recipients)
+        private void HoldTargetLayer(JObject node, BattlePreviewActor primary, BattlePreviewActor[] recipients)
         {
-            string id = (string)node["id"];
-            if (string.IsNullOrEmpty(id)) id = "\0" + (int)node["guid"];
-            if (targetLayers.ContainsKey(id)) return;
-            // The fixed graphs explicitly call 55 "cb_without_self" and 66 "target_hide".
             IEnumerable<BattlePreviewActor> affected = (int?)node["blend_target"] switch
             {
                 null or 65 => new[] { caster },
+                6 => new[] { primary },
                 55 => participants.Where(actor => actor != caster),
-                _ => recipients
+                // Group fades remove the rest of the lineup. Schniel hides his own
+                // model later with a separate cue, even though S2 cleanses the whole team.
+                _ => recipients.Where(actor => actor != caster)
             };
-            var renderers = affected.Where(actor => actor && actor.PresentationRenderer)
-                .Select(actor => actor.PresentationRenderer);
-            // Violet's target3-3 covers the enemy and its ground shadow until STOP 30.
-            if (IsVioletSlash && id == "target3-3")
-                renderers = renderers.Concat(recipients.Where(actor => actor && actor.PresentationShadow)
-                    .Select(actor => actor.PresentationShadow.GetComponent<Renderer>()).Where(renderer => renderer));
-            if ((int?)node["blend_target"] == 65 && casterShadow && casterShadow.TryGetComponent<Renderer>(out var shadow))
-                renderers = renderers.Append(shadow);
+            var renderers = new HashSet<Renderer>();
+            foreach (var actor in affected)
+            {
+                if (!actor || !actor.PresentationRenderer) continue;
+                renderers.Add(actor.PresentationRenderer);
+                var shadow = actor.PresentationShadow;
+                if (shadow && shadow.TryGetComponent<Renderer>(out var renderer)) renderers.Add(renderer);
+            }
+            // A STOP addresses a group, not a unique instance. Luluca has three brief
+            // target flashes named cb1 inside a long caster hide also called cb1.
             var layer = new TargetLayer
             {
-                Bodies = renderers.Distinct().ToArray(),
+                Id = (string)node["id"],
+                Bodies = renderers.ToArray(),
                 Start = time,
                 FadeSeconds = Seconds(node, "fadeIn"),
                 HoldSeconds = Number(node, "duration") / 1000f,
                 FadeOutSeconds = Seconds(node, "fadeOut")
             };
             layer.Opacity = layer.FadeSeconds > 0f ? 1f : 0f;
-            targetLayers.Add(id, layer);
+            targetLayers.Add(layer);
             foreach (var renderer in layer.Bodies)
             {
                 if (!targetBodyHolds.TryGetValue(renderer, out var body))
@@ -110,12 +114,12 @@ namespace AstralOath.Client.BattleScene
                 ApplyTargetLayers(renderer, body);
             }
             if (layer.HoldSeconds > 0f)
-                Schedule(time + layer.HoldSeconds + layer.FadeOutSeconds, () => ReleaseTargetLayer(id));
+                Schedule(time + layer.HoldSeconds + layer.FadeOutSeconds, () => ReleaseTargetLayer(layer));
         }
 
         private void AdvanceTargetLayers()
         {
-            foreach (var layer in targetLayers.Values)
+            foreach (var layer in targetLayers)
             {
                 float elapsed = time - layer.Start;
                 float opacity = layer.FadeSeconds > 0f ? 1f - Mathf.Clamp01(elapsed / layer.FadeSeconds) : 0f;
@@ -133,17 +137,19 @@ namespace AstralOath.Client.BattleScene
         private void StopTargetLayer(JObject stop)
         {
             string id = (string)stop["targetId"];
-            if (id == null || !targetLayers.TryGetValue(id, out var layer)) return;
+            if (string.IsNullOrEmpty(id)) return;
             float duration = Seconds(stop, "time");
-            if (duration <= 0f) { ReleaseTargetLayer(id); return; }
-            if (layer.ReleaseStart.HasValue) return;
-            layer.ReleaseStart = time;
-            layer.ReleaseOpacity = layer.Opacity;
-            layer.FadeOutSeconds = duration;
-            Schedule(time + duration, () =>
+            for (int i = targetLayers.Count - 1; i >= 0; --i)
             {
-                if (targetLayers.TryGetValue(id, out var current) && current == layer) ReleaseTargetLayer(id);
-            });
+                var layer = targetLayers[i];
+                if (layer.Id != id) continue;
+                if (duration <= 0f) { ReleaseTargetLayer(layer); continue; }
+                if (layer.ReleaseStart.HasValue) continue;
+                layer.ReleaseStart = time;
+                layer.ReleaseOpacity = layer.Opacity;
+                layer.FadeOutSeconds = duration;
+                Schedule(time + duration, () => ReleaseTargetLayer(layer));
+            }
         }
 
         private void ApplyTargetLayers(Renderer renderer, TargetBody body)
@@ -156,10 +162,9 @@ namespace AstralOath.Client.BattleScene
             renderer.SetPropertyBlock(skillBodyBlock);
         }
 
-        private void ReleaseTargetLayer(string id)
+        private void ReleaseTargetLayer(TargetLayer layer)
         {
-            if (id == null || !targetLayers.TryGetValue(id, out var layer)) return;
-            targetLayers.Remove(id);
+            if (!targetLayers.Remove(layer)) return;
             foreach (var renderer in layer.Bodies)
             {
                 var body = targetBodyHolds[renderer];

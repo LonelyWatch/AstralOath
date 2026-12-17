@@ -208,6 +208,32 @@ namespace AstralOath.Client.BattleScene.Editor
             voice?.Tick();
         }
 
+        // Keep the authoring ruler in source seconds including unscaled cut-in holds.
+        // Playback can cross a hold boundary in the middle of an editor update.
+        internal float PlaybackCursor(float cursor, float elapsed)
+        {
+            const float rate = BattleSkillPresentation.StageRate;
+            float holds = 0f;
+            foreach (var hold in Cutins)
+            {
+                float start = hold.At + holds;
+                holds += hold.Duration;
+                float end = start + hold.Duration;
+                if (cursor >= end) continue;
+                if (cursor < start)
+                {
+                    float lead = (start - cursor) / rate;
+                    if (elapsed <= lead) return cursor + elapsed * rate;
+                    elapsed -= lead;
+                    cursor = start;
+                }
+                if (elapsed <= end - cursor) return cursor + elapsed;
+                elapsed -= end - cursor;
+                cursor = end;
+            }
+            return cursor + elapsed * rate;
+        }
+
         internal float StageToWallTime(float stageSeconds)
         {
             float stage = Mathf.Clamp(stageSeconds, 0f, StageDuration);

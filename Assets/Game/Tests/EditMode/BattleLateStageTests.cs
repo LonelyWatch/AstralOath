@@ -30,6 +30,248 @@ namespace AstralOath.Tests
         [TearDown] public void Close() { session?.Dispose(); session = null; }
         private void Seek(float at) => Preview.GetMethod("SeekStage", Members).Invoke(session, new object[] { at });
 
+        [Test]
+        public void PlaybackCrossesBothSidesOfTheCutWithoutSpeedingUpThePortrait()
+        {
+            Load("c1001", "c_ras_skill_03", false, false);
+            var next = Preview.GetMethod("PlaybackCursor", Members);
+            Assert.That(next, Is.Not.Null);
+            float Cursor(float start, float dt) => (float)next.Invoke(session, new object[] { start, dt });
+            var stage = Preview.GetField("playback", Members).GetValue(session);
+            var tick = stage.GetType().GetMethod("TickPlayback", Members);
+            Assert.That(tick, Is.Not.Null);
+            var time = stage.GetType().GetProperty("StageTime", Members);
+            float cursor = 0f;
+            foreach (var (dt, expectedStage, expectedCursor) in new[]
+                { (1f, 1.2f, 1.2f), (.74f, 1.848f, 2.048f), (1.15f, 1.968f, 3.218f) })
+            {
+                tick.Invoke(stage, new object[] { dt });
+                cursor = Cursor(cursor, dt);
+                Assert.That((float)time.GetValue(stage), Is.EqualTo(expectedStage).Within(.002f));
+                Assert.That(cursor, Is.EqualTo(expectedCursor).Within(.002f));
+            }
+            Assert.That(Cursor(0f, 2.89f), Is.EqualTo(cursor).Within(.002f));
+        }
+
+        [TestCase("c1008", "c_aming_skill_03", .7f, 5.45f)]
+        [TestCase("c1017", "c_acha_skill_03", 1.3f, 3.45f)]
+        [TestCase("c1031", "c_lots_skill_03", .6f, 2.85f)]
+        public void BlackBackdropDoesNotShowThePartyDuringTheSoloShot(string hero, string graph,
+            float solo, float reveal)
+        {
+            Load(hero, graph, false, true);
+            var ally = ActorPart("primaryTarget");
+            Seek(solo);
+            Assert.That(body.forceRenderingOff, Is.False);
+            Assert.That(ally.forceRenderingOff, Is.True);
+            Seek(reveal);
+            Assert.That(ally.forceRenderingOff, Is.False);
+        }
+
+        [TestCase("c2008", "c_aming_m_skill_03", false, 5f)]
+        [TestCase("c2028", "c_clarisa_m_skill_03", true, 4.2f)]
+        [TestCase("c1060", "c_schniel_skill_02", false, 2.2f)]
+        [TestCase("c1060", "c_schniel_skill_02", true, 2.2f)]
+        public void TeamFadeKeepsThePerformerUntilItsOwnHide(string hero, string graph, bool right, float end)
+        {
+            Load(hero, graph, right, true);
+            var ally = ActorPart("primaryTarget");
+            Seek(.8f);
+            Assert.That(ally.forceRenderingOff, Is.True);
+            Assert.That(body.forceRenderingOff, Is.False);
+            if (hero == "c1060")
+            {
+                Seek(1.51f);
+                Assert.That(ally.forceRenderingOff && body.forceRenderingOff, Is.True);
+                var world = (Transform)Preview.GetField("world", Members).GetValue(session);
+                var gem = world.GetComponentsInChildren<MeshRenderer>().Single(r =>
+                    r.name == global::AstralOath.Client.Core.NodeLabel.Format("schniel_skeff_sk2_2"));
+                Assert.That(Mathf.Abs(gem.transform.position.x - body.transform.position.x), Is.LessThan(.5f));
+            }
+            Seek(end);
+            Assert.That(ally.forceRenderingOff || body.forceRenderingOff, Is.False);
+        }
+
+        [TestCase("c1072", "c_secrete_skill_03", 1.95f)]
+        [TestCase("c1074", "c_violetto_skill_03", 1.3f)]
+        [TestCase("c1079", "c_chermia_skill_03", 2f)]
+        public void TargetShotRevealsTheOnlyOpponent(string hero, string graph, float at)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("图形预览需要渲染设备。");
+            session = (IDisposable)Activator.CreateInstance(Preview, true);
+            Preview.GetMethod("Load", Members).Invoke(session, new object[] { hero, graph, null, "c1001", false, false, false });
+            var target = ActorPart("primaryTarget");
+            Seek(.35f);
+            Assert.That(target.enabled, Is.False);
+            Seek(at);
+            Assert.That(target.enabled && !target.forceRenderingOff, Is.True);
+        }
+
+        [TestCase("c1005", "c_mercedes_skill_03", 1.1f, 2.5f)]
+        [TestCase("c1027", "c_charles_skill_03", 1.6f, 3.6f)]
+        [TestCase("c1094", "c_dizzy_skill_03", 1.9f, 6.95f)]
+        public void CasterCloseUpDoesNotLeaveDistantOpponentsOnTheEdge(string hero, string graph,
+            float close, float impact)
+        {
+            Load(hero, graph, false, false);
+            var target = ActorPart("primaryTarget");
+            Seek(close);
+            Assert.That(target.enabled, Is.False);
+            Seek(impact);
+            Assert.That(target.enabled && !target.forceRenderingOff, Is.True);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GuardChargesOnTheCasterSide(bool right)
+        {
+            Load("c3002", "c_onehanded_ice_skill_03", right, false);
+            Seek(.2f);
+            var world = (Transform)Preview.GetField("world", Members).GetValue(session);
+            var charge = world.GetComponentsInChildren<MeshRenderer>().Single(r =>
+                r.name == global::AstralOath.Client.Core.NodeLabel.Format("charge_03"));
+            Assert.That(Mathf.Abs(charge.transform.position.x - body.transform.position.x), Is.LessThan(1f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RasHatchSurvivesTheJumpButNotTheTargetShot(bool right)
+        {
+            Load("c1001", "c_ras_skill_03", right, false);
+            MeshRenderer Hatch() => camera.GetComponentsInChildren<MeshRenderer>()
+                .SingleOrDefault(r => r.sortingOrder == -19);
+            Seek(1.65f);
+            Assert.That(Hatch(), Is.Not.Null);
+            Assert.That(Hatch().GetComponent<MeshFilter>().sharedMesh.colors[0].a, Is.GreaterThan(.9f));
+            Seek(1.94f);
+            Assert.That(Hatch(), Is.Null);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DizzyCutsToTheFormationBeforeHidingIt(bool right)
+        {
+            Load("c1094", "c_dizzy_skill_03", right, false);
+            var victim = ActorPart("primaryTarget");
+            Seek(2.82f);
+            Assert.That(victim.enabled && !victim.forceRenderingOff, Is.True);
+            Assert.That(body.enabled, Is.False);
+            var actors = (Component[])Preview.GetField("recipients", Members).GetValue(session);
+            float centerX = actors.Average(a => camera.WorldToViewportPoint(a.transform.position).x);
+            Assert.That(centerX, Is.InRange(.27f, .73f));
+            Seek(5.7f);
+            Assert.That(body.enabled, Is.False);
+            Seek(6.85f);
+            Assert.That(body.enabled && victim.enabled, Is.True);
+        }
+
+        [TestCase("c1089", "c_lilias_skill_03", 3.25f, 4.25f)]
+        [TestCase("c2007", "c_wilderd_m_skill_03", 4.7f, 6.25f)]
+        public void TheWideTargetShotDoesNotReintroduceTheCaster(string hero, string graph, float strike, float back)
+        {
+            Load(hero, graph, false, false);
+            Seek(strike);
+            Assert.That(body.enabled, Is.False);
+            Assert.That(ActorPart("primaryTarget").enabled, Is.True);
+            Seek(back);
+            Assert.That(body.enabled && !body.forceRenderingOff, Is.True);
+        }
+
+        private Renderer ActorPart(string field, string part = "PresentationRenderer")
+        {
+            var actor = Preview.GetField(field, Members).GetValue(session);
+            var component = (Component)actor.GetType().GetProperty(part, Members).GetValue(actor);
+            return component.GetComponent<Renderer>();
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CharlesArmyReplacesOnlyHisOwnBodyAndShadow(bool right)
+        {
+            Load("c1027", "c_charles_skill_03", right, false);
+            var shadow = ActorPart("caster", "PresentationShadow");
+            Seek(.8f);
+            Assert.That(body.forceRenderingOff, Is.False);
+            Seek(1.73f);
+            Assert.That(body.forceRenderingOff && shadow.forceRenderingOff, Is.True);
+            Seek(3.4f);
+            Assert.That(body.forceRenderingOff || shadow.forceRenderingOff, Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DizzyHidesRecipientsOnlyBetweenBlastAndReturn(bool right)
+        {
+            Load("c1094", "c_dizzy_skill_03", right, false);
+            var target = ActorPart("primaryTarget");
+            var shadow = ActorPart("primaryTarget", "PresentationShadow");
+            Seek(3.3f);
+            Assert.That(target.forceRenderingOff, Is.False);
+            Seek(4.7f);
+            Assert.That(target.forceRenderingOff && shadow.forceRenderingOff, Is.True);
+            Assert.That(body.forceRenderingOff, Is.False);
+            Seek(6.8f);
+            Assert.That(target.forceRenderingOff || shadow.forceRenderingOff, Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LulucaTargetFlashesDoNotReplaceTheSameNamedCasterLayer(bool right)
+        {
+            Load("c1082", "c_luluka_skill_03", right, false);
+            var target = ActorPart("primaryTarget");
+            Seek(4.25f);
+            Assert.That(body.forceRenderingOff && target.forceRenderingOff, Is.True);
+            Seek(4.4f);
+            Assert.That(body.forceRenderingOff, Is.True);
+            Assert.That(target.forceRenderingOff, Is.False);
+            Seek(5.7f);
+            Assert.That(body.forceRenderingOff || target.forceRenderingOff, Is.False);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CharlotteShiftsBetweenActorAndVictimDuringTheTwoCuts(bool right)
+        {
+            Load("c2009", "c_charlotte_m_skill_03", right, false);
+            var target = ActorPart("primaryTarget");
+            Seek(.7f);
+            Assert.That(target.forceRenderingOff && !body.forceRenderingOff, Is.True);
+            Seek(2.1f);
+            Assert.That(!target.forceRenderingOff && body.forceRenderingOff, Is.True);
+            Seek(2.7f);
+            Assert.That(target.forceRenderingOff && !body.forceRenderingOff, Is.True);
+            Seek(3.2f);
+            Assert.That(target.forceRenderingOff && body.forceRenderingOff, Is.True);
+            Seek(4.4f);
+            Assert.That(target.forceRenderingOff || body.forceRenderingOff, Is.False);
+        }
+
+        private Mesh CutinMesh(int order) => camera.GetComponentsInChildren<MeshRenderer>(true)
+            .Single(r => r.sortingOrder == order && r.enabled).GetComponent<MeshFilter>().sharedMesh;
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BaikenPortraitHonoursFixedOrientationAndWarmCurtain(bool right)
+        {
+            Load("c1093", "c_baiken_skill_03", right, false);
+            Preview.GetMethod("Seek", Members).Invoke(session, new object[] { 5f });
+            Assert.That(CutinMesh(30000).uv[0].x, Is.Zero);
+            var expected = new Color32(255, 252, 219, 255);
+            Color rgb = expected;
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) rgb = rgb.linear;
+            Assert.That(CutinMesh(29999).colors[0].b, Is.EqualTo(rgb.b).Within(.005f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OrdinaryPortraitStillMirrors(bool right)
+        {
+            Load("c1027", "c_charles_skill_03", right, false);
+            Preview.GetMethod("Seek", Members).Invoke(session, new object[] { 3.6f });
+            Assert.That(CutinMesh(30000).uv[0].x, Is.EqualTo(right ? 1f : 0f));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void RasStaysOffscreenBetweenTheCutAndTheReturn(bool right)

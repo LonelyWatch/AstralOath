@@ -17,6 +17,7 @@ using System.Reflection;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Skeletons;
+using AstralOath.Client.Core;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class BattleCutinTimelineTests
     {
+        private BindingScope rosterScope;
         private const string ScenePath = "Assets/Game/Modules/BattleScene/Scenes/BattleScene.unity";
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
         private static readonly Type PresentationType = typeof(BattleHudPreview).Assembly
@@ -80,6 +82,22 @@ namespace AstralOath.Client.Tests
             var allies = units.Find(global::AstralOath.Client.Core.NodeLabel.Path("Allies")).GetComponentsInChildren<BattlePreviewActor>();
             caster = allies.Single(actor => actor.name == global::AstralOath.Client.Core.NodeLabel.Format("Angelica [c1062]"));
             controlledActors = units.GetComponentsInChildren<BattlePreviewActor>();
+            // Disabling the scene host also bypasses its normal roster selection.
+            // Use the same real per-hero packs, without starting a second simulation.
+            rosterScope = new BindingScope(default);
+            var provider = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattlePreviewAssets", true);
+            host.BindRosterAssets((IAssetService)Activator.CreateInstance(provider, PrivateInstance | BindingFlags.Public, null,
+                new object[] { HostField<TextAsset>(host, "rosterIndex") }, null), rosterScope);
+            var ids = BattleHudPreview.DefaultAllyHeroIds.ToArray();
+            var load = HostField<BattleRosterAssets>(host, "rosterAssets").SelectAsync(ids, rosterScope.Token);
+            float loadDeadline = Time.realtimeSinceStartup + 10f;
+            while (!load.IsCompleted && Time.realtimeSinceStartup < loadDeadline) yield return null;
+            Assert.That(load.IsCompleted, Is.True, "Timed out preparing the battle roster.");
+            load.GetAwaiter().GetResult();
+            typeof(BattleHudPreview).GetMethod("ReadRoster", PrivateInstance).Invoke(host, new object[] { ids });
+            var configure = typeof(BattleHudPreview).GetMethod("ConfigureActorModel", PrivateInstance);
+            for (int i = 0; i < allies.Length; i++)
+                configure.Invoke(host, new object[] { allies[i], ids[i] });
             foreach (var actor in controlledActors) Control.Invoke(actor, null);
             if (solo)
             {
@@ -288,6 +306,8 @@ namespace AstralOath.Client.Tests
             playback = null;
             foreach (var actor in controlledActors) if (actor) ReleaseControl.Invoke(actor, null);
             controlledActors = Array.Empty<BattlePreviewActor>();
+            rosterScope?.Dispose();
+            rosterScope = null;
             if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
         }
     }

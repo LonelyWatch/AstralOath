@@ -38,6 +38,28 @@ namespace AstralOath.Client.Tests
             return roster;
         }
 
+        [TestCase("c1043", "s1")]
+        [TestCase("c1089", "s4")]
+        public void LastPreviewStepReleasesTheChoreography(string hero, string slot)
+        {
+            using var scope = new BindingScope(CancellationToken.None);
+            var stage = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(BattleSkillPreviewDefinition.StagePath);
+            var cast = stage.ForSkill(Roster(scope, hero), hero, hero + "." + slot, "arena");
+            cast.AudioCatalog = null;
+            var output = new GameObject(NodeLabel.Format("Skill end"), typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            output.rectTransform.sizeDelta = new Vector2(640, 360);
+            try
+            {
+                using var session = cast.Create(output);
+                session.Step(session.Duration);
+                Assert.That(session.IsComplete, Is.True);
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var playback = session.GetType().GetField("playback", flags).GetValue(session);
+                Assert.That(playback.GetType().GetField("choreographyEnd", flags).GetValue(playback), Is.Null);
+            }
+            finally { Object.DestroyImmediate(output.gameObject); Object.DestroyImmediate(cast); }
+        }
+
         [TestCase("c1024", "s2", "one_other_ally")]
         [TestCase("c1079", "s2", "self")]
         [TestCase("c1005", "s1", "two_enemies")]
@@ -126,7 +148,7 @@ namespace AstralOath.Client.Tests
                     copy.ReadPixels(new Rect(0, 0, 640, 360), 0, 0);
                     return copy.GetPixels32();
                 }
-                var gate = At(69f / 24f);
+                var gate = At(69f / 24f / 1.2f);
                 foreach (int y in new[] { 60, 300 })
                 {
                     var row = gate.Skip(y * 640 + 160).Take(320);
@@ -136,14 +158,16 @@ namespace AstralOath.Client.Tests
 
                 // The R24 comparison measured the slime's pink cheek in this region
                 // immediately before impact. The framebuffer has its origin at lower left.
-                var waiting = At(5.625f);
+                // The R24 source samples include one 1.67 s portrait at its own rate.
+                const float cut = 1.67f;
+                var waiting = At((5.625f - cut) / 1.2f + cut);
                 var cheek = (from y in Enumerable.Range(360 - 322, 43)
                              from x in Enumerable.Range(300, 40)
                              let pixel = waiting[y * 640 + x]
                              where pixel.b > 100 && pixel.r > Mathf.Max(124f, pixel.b * .78f) && pixel.g < pixel.r * .76f
                              select new Vector2Int(x, y)).ToArray();
                 Assert.That(cheek.Length, Is.GreaterThan(12), "The target should be visible below the blade.");
-                var hit = At(6.4366f);
+                var hit = At((6.4366f - cut) / 1.2f + cut);
                 Assert.That(cheek.Count(point =>
                 {
                     var pixel = hit[point.y * 640 + point.x];

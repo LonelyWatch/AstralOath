@@ -90,7 +90,7 @@ namespace AstralOath.Client.Tests
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(releaseClip), Is.EqualTo("SoulBurnRelease"));
             Assert.That(releaseClip.length, Is.EqualTo(1.6f).Within(.01f));
             var sprites = ((Sprite[])Field(host, "battleSprites")).GroupBy(s => global::AstralOath.Client.Common.SourceAssetKey.Of(s)).ToDictionary(g => g.Key, g => g.First());
-            onlineHud = Create("BattleOnlineHud", map, new BattleOnlinePlayers("本方测试", "对方测试", "c1001", "c1005"), copy, sprites, onlineAssets, assets);
+            onlineHud = Create("BattleOnlineHud", map, new BattleOnlinePlayers("本方测试", "对方测试", "c1001", "c1005"), copy, sprites, onlineAssets, assets, true);
             var actor = roots.SelectMany(x => x.GetComponentsInChildren<BattlePreviewActor>()).First(x => global::AstralOath.Client.Core.NodeLabel.Original(x.name).StartsWith("Ras ", StringComparison.Ordinal));
             ulong sequence = 1;
             foreach (BattleSide side in new[] { BattleSide.Ally, BattleSide.Enemy })

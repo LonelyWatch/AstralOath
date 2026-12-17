@@ -50,6 +50,124 @@ namespace AstralOath.Tests
         }
 
         [TestCase(false, 960), TestCase(true, 960)]
+        [TestCase(false, 1260), TestCase(true, 1260)]
+        public void ChloeKeepsTheSkyPlateOutOfFrameUntilTheHammerShot(bool right, int width)
+        {
+            using var shot = new Shot("c1049", "c_chloe_skill_03", right, width);
+            // Seek uses the editor timeline. The 2.72 to 2.82 s gap maps to
+            // playback 2.353 to 2.437 s at 1.2x stage speed with a 0.52 s cut-in.
+            shot.Seek(2.70f);
+            var previous = shot.Camera.transform.position;
+            shot.Seek(2.74f);
+            var sky = shot.Effect("chloe_sk3_bg");
+            bool InFrame() => GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(shot.Camera), sky.bounds);
+            foreach (float time in new[] { 2.74f, 2.80f })
+            {
+                shot.Seek(time);
+                TestContext.WriteLine($"Chloe {time:F2} s camera {shot.Camera.transform.position}, sky {sky.bounds}");
+                Assert.That(InFrame(), Is.False, "The corner of the sky must not leak between shots.");
+                Assert.That(Vector3.Distance(previous, shot.Camera.transform.position), Is.LessThan(.05f));
+            }
+            shot.Seek(2.91f);
+            Assert.That(InFrame(), Is.True, "The sky moves into view with the hammer.");
+            var actor = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            var hammer = shot.View(actor.bounds.center);
+            Assert.That(hammer.x, Is.InRange(.25f, .75f));
+            Assert.That(hammer.y, Is.InRange(.25f, .75f));
+        }
+
+
+        [TestCase(false, 960), TestCase(true, 1260)]
+        public void TrampleKeepsTheVictimInReachAndLandsAtTheBurst(bool right, int width)
+        {
+            using var shot = new Shot("c1100", "c_alensia_skill_02", right, width);
+            var target = shot.Targets.Single();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target);
+            var home = body.transform.position;
+            foreach (float at in new[] { .65f, 1f, 1.45f, 2.6f, 3.66f })
+            {
+                shot.Seek(at);
+                Vector3 center = shot.View(body.transform.position);
+                Assert.That(center.x, Is.InRange(.12f, .88f), $"Victim outside Trample at {at}s");
+                if (at < 3.5f) continue;
+                var burst = shot.View(shot.Effect("alencia_sk2_2eff_b").transform.position);
+                Assert.That(burst.x, Is.InRange(.33f, .67f));
+                Assert.That(center.x, Is.EqualTo(burst.x).Within(.06f));
+            }
+            shot.Seek(4.65f);
+            Assert.That(Vector3.Distance(body.transform.position, home), Is.LessThan(.02f));
+        }
+
+        [TestCase(false), TestCase(true)]
+        public void RasFlashesAcrossTheLastTwoPortraitFramesThenClears(bool right)
+        {
+            using var shot = new Shot("c1001", "c_ras_skill_03", right, 960, true);
+            float Alpha(float at)
+            {
+                shot.Seek(at);
+                var flash = shot.Camera.GetComponentsInChildren<MeshRenderer>().SingleOrDefault(r => r.sortingOrder == 30001);
+                return flash ? flash.GetComponent<MeshFilter>().sharedMesh.colors[0].a : 0f;
+            }
+            Assert.That(Alpha(2.82f), Is.Zero);
+            Assert.That(Alpha(3.035f), Is.GreaterThan(.95f));
+            Assert.That(Alpha(3.112f), Is.GreaterThan(.95f));
+            Assert.That(Alpha(3.21f), Is.InRange(.25f, .80f));
+            Assert.That(Alpha(3.36f), Is.Zero);
+        }
+
+        [TestCase(false), TestCase(true)]
+        public void AdventurerRasRevealsVictimsUnderTheWhiteFlash(bool right)
+        {
+            using var shot = new Shot("c5001", "c_ras_c_skill_03", right, 960, true);
+            var target = shot.Targets.First();
+            var body = (Renderer)target.GetType().GetProperty("PresentationRenderer", Members).GetValue(target);
+            shot.Seek(5f);
+            Assert.That(body.forceRenderingOff, Is.True);
+            shot.Seek(5.82f);
+            Assert.That(body.enabled && !body.forceRenderingOff, Is.True);
+            Assert.That(shot.View(body.transform.position).x, Is.InRange(.1f, .9f));
+        }
+
+        [TestCase(false, 960), TestCase(true, 960)]
+        [TestCase(false, 1260), TestCase(true, 1260)]
+        public void SezChasesTheAirborneTargetAndReleasesItsShot(bool right, int width)
+        {
+            using var shot = new Shot("c1038", "c_sez_gaien_skill_03", right, width);
+            var target = shot.Targets.Single();
+            Renderer Body(Component actor) =>
+                (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor);
+            Vector3 slot = target.transform.position;
+            var enemy = Body(target);
+            var caster = Body(shot.Caster);
+            // In the 2284.42 s recording the victim is airborne by +1.53 s and takes
+            // the purple burst at screen center after the portrait (+5.60 s).
+            foreach (float t in new[] { 1.03f, 1.60f, 2.50f, 5.60f, 6.07f })
+            {
+                shot.Seek(t);
+                var hit = shot.View(enemy.bounds.center);
+                TestContext.WriteLine($"Sez {t:F2} s target {hit} caster {shot.View(caster.bounds.center)}");
+                Assert.That(target.transform.position, Is.EqualTo(slot), "The formation slot must stay put.");
+                Assert.That(enemy.enabled && !enemy.forceRenderingOff, Is.True, $"Target hidden at {t}s");
+                Assert.That(hit.x, Is.InRange(.15f, .85f), $"Victim outside horizontal frame at {t}s");
+                Assert.That(hit.y, Is.InRange(.15f, .90f), $"Victim outside vertical frame at {t}s");
+                if (t < 1.2f) Assert.That((hit.x - shot.View(caster.bounds.center).x) * (right ? -1f : 1f),
+                    Is.GreaterThan(.05f), "The victim stays in front of Sez at first contact.");
+                if (t < 2.2f) continue;
+                Assert.That(caster.enabled && !caster.forceRenderingOff, Is.False, "The attacker leaves the aerial shot.");
+                if (t < 5.5f) continue;
+                var burst = shot.View(shot.Effect("sez_gaien_sk3eff_target").transform.position);
+                Assert.That(burst.x, Is.EqualTo(.5f).Within(.12f), "The post-portrait burst is centered.");
+                Assert.That(burst.y, Is.InRange(.20f, .80f));
+                Assert.That(Vector2.Distance(burst, hit), Is.LessThan(.22f));
+            }
+            shot.Seek(10.6f);
+            Assert.That(caster.enabled && !caster.forceRenderingOff, Is.True);
+            Assert.That(enemy.enabled && !enemy.forceRenderingOff, Is.True);
+            Assert.That(target.transform.position, Is.EqualTo(slot));
+        }
+
+
+        [TestCase(false, 960), TestCase(true, 960)]
         public void MortDragonShotFollowsTheCasterCameraAndKeepsTheClawInFrame(bool right, int width)
         {
             using var shot = new Shot("c1104", "c_mort_skill_03", right, width, true);

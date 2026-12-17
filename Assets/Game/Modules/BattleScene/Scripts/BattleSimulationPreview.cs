@@ -845,16 +845,19 @@ namespace AstralOath.Client.BattleScene
                 float untilNext = nextTime - actionElapsed;
                 // A source-time boundary cannot subdivide wall time while Cut-in freezes the source clock.
                 float cutinRemaining = skillPresentation.CutinRemainingSeconds;
-                float step = Mathf.Min(remaining, cutinRemaining > 0f ? cutinRemaining : untilNext);
+                bool idle = float.IsPositiveInfinity(nextTime);
+                float step = Mathf.Min(remaining, cutinRemaining > 0f ? cutinRemaining :
+                    untilNext / BattleSkillPresentation.StageRate);
 
                 float before = skillPresentation.StageTime;
-                skillPresentation.Tick(step);
+                if (idle) skillPresentation.Tick(step);
+                else skillPresentation.TickPlayback(step);
                 float advanced = Mathf.Max(0f, skillPresentation.StageTime - before);
-                skillBanner.Tick(advanced, skillPresentation.CutinRemainingSeconds > 0f);
                 TickRecoveries(advanced);
-                // Source time owns feedback during a skill; idle/death tails still need a clock
-                // when no finite action or cue is left. Cut-in freezes the source clock.
-                float visualDelta = float.IsPositiveInfinity(nextTime) ? step : advanced;
+                // A step can straddle a cut-in. Count only unpaused playback seconds for
+                // the HUD and damage trail. The recovery pose still uses source time.
+                float visualDelta = idle ? step : advanced / BattleSkillPresentation.StageRate;
+                skillBanner.Tick(visualDelta, skillPresentation.CutinRemainingSeconds > 0f);
                 foreach (var view in views.Values) view.TickVisual(visualDelta);
                 turnHud.Tick(visualDelta);
                 if (float.IsPositiveInfinity(nextTime)) return;

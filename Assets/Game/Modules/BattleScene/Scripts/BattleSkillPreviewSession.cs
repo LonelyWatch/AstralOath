@@ -27,6 +27,7 @@ namespace AstralOath.Client.BattleScene
         private SpriteRenderer scenery;
         private Rect sceneryFrame;
         private BattleSkillPresentation playback;
+        private float stageDuration;
         private BattleVoice voice;
         private string pendingAudio;
         private int nextHit;
@@ -88,7 +89,7 @@ namespace AstralOath.Client.BattleScene
                 FitSurface();
                 playback = new BattleSkillPresentation(units, new[] { definition.Graph }, definition.SkillAssets,
                     camera, null, background, definition.TimelineOverrides) { KeepDimStage = keepDimStage };
-                float stageDuration = playback.Begin(definition.GraphId, caster, recipients[0], recipients).Duration;
+                stageDuration = playback.Begin(definition.GraphId, caster, recipients[0], recipients).Duration;
                 Duration = playback.WallDuration(caster, definition.GraphId, stageDuration);
                 if (definition.AudioCatalog)
                 {
@@ -173,7 +174,12 @@ namespace AstralOath.Client.BattleScene
             {
                 float dt = Mathf.Min(end - Elapsed, 1f / 120f);
                 float before = playback.StageTime;
-                playback.Tick(dt);
+                playback.TickPlayback(dt);
+                // Wall time and stage time accumulate separate rounding errors. Deliver
+                // the closing pose and release its layers even if no later Step arrives.
+                if (end == Duration && dt == end - Elapsed && playback.StageTime < stageDuration &&
+                    playback.CutinRemainingSeconds <= 0f)
+                    playback.Tick(stageDuration - playback.StageTime);
                 float stageDelta = playback.StageTime - before;
                 foreach (var actor in participants) actor.StepPreviewAmbient(stageDelta);
                 while (nextHit < playback.HitTimes.Count && playback.HitTimes[nextHit] <= playback.StageTime + .000001f)

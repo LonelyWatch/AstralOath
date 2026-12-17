@@ -34,7 +34,9 @@ namespace AstralOath.Tests
                 type.GetMethod("Begin").Invoke(stage, new object[] { null, Array.Empty<Transform>(), false });
                 type.GetMethod("Play").Invoke(stage, new object[] { plate });
                 type.GetMethod("Tick").Invoke(stage, new object[] { .1f });
-                var color = root.GetComponentsInChildren<MeshFilter>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("DARK ")).sharedMesh.colors[0];
+                var cover = root.GetComponentsInChildren<MeshRenderer>().Single(item =>
+                    item.sharedMaterial && item.sharedMaterial.mainTexture == Texture2D.whiteTexture);
+                var color = cover.GetComponent<MeshFilter>().sharedMesh.colors[0];
                 var display = QualitySettings.activeColorSpace == ColorSpace.Linear ? color.gamma : color;
                 Assert.That((Color32)display, Is.EqualTo(new Color32(255, 53, 0, 255)));
             }

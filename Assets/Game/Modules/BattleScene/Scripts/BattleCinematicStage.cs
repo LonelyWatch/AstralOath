@@ -169,7 +169,8 @@ namespace AstralOath.Client.BattleScene
             {
                 case "CAM":
                     int location = (int?)node["location"] ?? 0;
-                    if (location is 5 or 12 or 16 or 31 or 32 or 41 or 42) RevealLayoutTargets();
+                    if (location is 5 or 12 or 16 or 31 or 32 or 41 or 42 ||
+                        (location == 2 && targets.Length == 1)) RevealLayoutTargets();
 
                     float ground = GroundOffset(location);
                     float facing = caster && caster.TryGetComponent<BattlePreviewActor>(out var actor) ? actor.FacingDirection : 1f;
@@ -278,6 +279,15 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        internal void HoldCasterShot(JObject layout)
+        {
+            ApplyLayout(layout);
+            foreach (var participant in participants ?? targets)
+                if (participant && !ContainsActor(participant, caster) &&
+                    targets.Any(target => ContainsActor(participant, target)))
+                    HideLayoutParticipant(participant);
+        }
+
         internal void HideCasterUntilLayoutReset()
         {
             if (running && caster) HideLayoutParticipant(caster);
@@ -337,11 +347,24 @@ namespace AstralOath.Client.BattleScene
             // CUTIN remains a single overlay above the captured world and is excluded from sprite blur.
             layer.Root.layer = 5;
             layer.Cutin = asset;
-            if (caster && caster.TryGetComponent<BattlePreviewActor>(out var actor) && actor.FacingDirection < 0f)
+            if ((bool?)node?["disableAutoFlipX"] != true && caster &&
+                caster.TryGetComponent<BattlePreviewActor>(out var actor) && actor.FacingDirection < 0f)
                 layer.Mesh.uv = new[] { Vector2.right, Vector2.zero, Vector2.up, Vector2.one };
             layer.Start = cutinTime;
             layer.Node = descriptor;
             layer.Duration = duration;
+            // Ras cuts to white over the last two translucent frames. Use the cut-in
+            // clock across the splice without extending the time the stage is paused.
+            if ((string)node?["args"] == "sk_c1001_3")
+            {
+                var flash = AddLayer("Ras cut-in flash", 30001, "CharacterLabUnlit");
+                flash.Root.layer = 5;
+                flash.IsCutinCurtain = true;
+                flash.Start = cutinTime + duration - .20f;
+                flash.Duration = .40f;
+                flash.Node = new JObject { ["color"] = "255,255,255,255", ["fadeIn"] = 110, ["fadeOut"] = 160 };
+                flash.Material.mainTexture = Texture2D.whiteTexture;
+            }
             UpdateLayers();
         }
 
@@ -513,7 +536,8 @@ namespace AstralOath.Client.BattleScene
                 Color color = dark || layer.IsCutinCurtain
                     ? ColorValue((string)layer.Node["color"])
                     : Color.white;
-                if (dark && QualitySettings.activeColorSpace == ColorSpace.Linear) color = color.linear;
+                if ((dark || layer.IsCutinCurtain) && QualitySettings.activeColorSpace == ColorSpace.Linear)
+                    color = color.linear;
                 color.a *= alpha;
                 layer.Mesh.colors = new[] { color, color, color, color };
                 if ((string)layer.Node?["etty"] == "BGHATCH")

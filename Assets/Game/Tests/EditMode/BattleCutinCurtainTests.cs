@@ -70,7 +70,7 @@ namespace AstralOath.Tests
             actor.transform.SetParent(slot);
             actor.gameObject.AddComponent(Type.GetType("AstralOath.Client.BattleScene.BattlePreviewActor, AstralOath.Client.BattleScene", true));
             Call("PlayCutin", asset);
-            var mesh = camera.GetComponentsInChildren<MeshRenderer>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "))
+            var mesh = Frame()
                 .GetComponent<MeshFilter>().sharedMesh;
             CollectionAssert.AreEqual(new[] { new Vector2(left, 0f), new Vector2(right, 0f),
                 new Vector2(right, 1f), new Vector2(left, 1f) }, mesh.uv);
@@ -82,8 +82,7 @@ namespace AstralOath.Tests
             var curtain = Curtain();
             Assert.That(curtain, Is.Not.Null, "Original transparent Cut-in regions need the source default curtain.");
             AssertColor(curtain, Color.black);
-            var frames = camera.GetComponentsInChildren<MeshRenderer>()
-                .Single(item => item.sharedMaterial.mainTexture == transparentFrame);
+            var frames = Frame();
             Assert.That(curtain.gameObject.layer, Is.EqualTo(5), "The curtain must be excluded from world sprite_blur capture.");
             Assert.That(curtain.sortingOrder, Is.GreaterThan(hud.sortingOrder));
             Assert.That(curtain.sortingOrder, Is.LessThan(frames.sortingOrder));
@@ -118,7 +117,7 @@ namespace AstralOath.Tests
         public void OnlyOpaqueBlackUsesTheSourceCutinBlend(string color, float opacity, bool black)
         {
             Call("PlayCutinWithNode", asset, new JObject { ["curtain_color"] = color, ["curtain_opacity"] = opacity });
-            var frame = camera.GetComponentsInChildren<MeshRenderer>().Single(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN "));
+            var frame = Frame();
             Assert.That(frame.sharedMaterial.shader.name,
                 Is.EqualTo(black ? "AstralOath/CharacterCutinBlack" : "AstralOath/CharacterLabUnlit"));
         }
@@ -146,11 +145,16 @@ namespace AstralOath.Tests
             Assert.That(actor.enabled, Is.True);
         }
 
+        private MeshRenderer Frame() => camera.GetComponentsInChildren<MeshRenderer>()
+            .Single(item => item.sharedMaterial && item.sharedMaterial.mainTexture == transparentFrame);
+
         private MeshRenderer Curtain() => camera.GetComponentsInChildren<MeshRenderer>()
             .SingleOrDefault(item => item.sharedMaterial && item.sharedMaterial.mainTexture == Texture2D.whiteTexture);
         private static void AssertColor(MeshRenderer renderer, Color expected)
         {
             var color = renderer.GetComponent<MeshFilter>().sharedMesh.colors[0];
+            // The source bytes describe the visible tint, not linear vertex values.
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) color = color.gamma;
             Assert.That(color.r, Is.EqualTo(expected.r).Within(.001f));
             Assert.That(color.g, Is.EqualTo(expected.g).Within(.001f));
             Assert.That(color.b, Is.EqualTo(expected.b).Within(.001f));
