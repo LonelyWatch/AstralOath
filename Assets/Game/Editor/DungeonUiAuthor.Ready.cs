@@ -60,18 +60,8 @@ namespace AstralOath.Editor
 
         static void ConfigureReadyLight(GameObject root,BindingMap shared)
         {
-            const string path=Root+"Res/ReadyBackdrop.mat";
-            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!material)
-            {
-                material=new Material(Load<Shader>(Common+"Materials/SourceOverlay.shader"));
-                AssetDatabase.CreateAsset(material,path);
-            }
-            material.SetFloat("_ReferenceBlackLevel",1);
-            material.EnableKeyword("REFERENCE_BLACK_LEVEL");
-            EditorUtility.SetDirty(material);
-            AssetDatabase.SaveAssetIfDirty(material);
-            root.transform.Find("Backdrop").GetComponent<Image>().material=material;
+            root.transform.Find("Backdrop").GetComponent<Image>().material =
+                Load<Material>(Common + "Materials/ReferenceBackdrop.mat");
 
             // battle_ready/left_bg uses _black_s at 76/255. Keep the shared arena rail intact.
             var backing=shared.Require<ScrollRect>("squads").transform.parent.Find(NodeLabel.Format("Squad list backdrop")).GetComponent<Image>();

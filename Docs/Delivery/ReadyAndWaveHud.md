@@ -22,7 +22,7 @@
 
 按宽度的 0.6% 取半径，读方形邻域的各通道中位数。显示目标采用用户截图。原始叠图和差分没有预先调色。原片和实拍的压缩、明暗合成和采样会留下少量差异。
 
-- `Assets/Game/Common/Res/Materials/SourceOverlay.shader` 的局部变体与 `Modules/Dungeons/Res/ReadyBackdrop.mat` 仅作用于准备页不透明背景。对还原出的编码值用 2.4 次幂输出线性光强。保留单次纹理采样，增加局部颜色运算，未加屏幕后处理或渲染目标。未测 GPU 耗时。
+- `Assets/Game/Common/Res/Materials/SourceOverlay.shader` 的局部变体与 `Common/Res/Materials/ReferenceBackdrop.mat` 在准备页中仅作用于不透明背景。此材质由原 `ReadyBackdrop.mat` 保留 GUID 移入 Common，与设置页共用。对还原出的编码值用 2.4 次幂输出线性光强。保留单次纹理采样，增加局部颜色运算，未加屏幕后处理或渲染目标。未测 GPU 耗时。
 - `Assets/Game/Editor/DungeonUiAuthor.cs`、`DungeonUiAuthor.Ready.cs` 和 `Assets/Game/Modules/Dungeons/SourceManifest.json` 在生成 `Res/Prefab/DungeonReady.prefab` 时覆盖共用队伍栏的背景。使用 `Common/Res/Textures/Formation/Controls/TeamShade.png` 和现有图集，保留 `TeamFormation` 的 GUID `5f5122f56bb138049bac1595594d25c4`，没有改竞技场实例或角色材质。
 - [实拍](../../.artifacts/ReadyLightDec13/GameViews/Ready.png)和[切回](../../.artifacts/ReadyLightDec13/GameViews/ReturnTeam.png)均为四人队伍。预制检查另有 1280 × 960、1920 × 1080、2348 × 1320、2560 × 1080 各 13 个状态。独立预制捕获最早一帧可能尚无模型，首显以实拍为准。
 

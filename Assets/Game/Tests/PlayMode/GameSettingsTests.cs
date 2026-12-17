@@ -44,6 +44,18 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameButton>("fullscreen.off"), Is.Not.Null);
         }
 
+        [Test]
+        public void OnlyTheSettingsBackdropUsesTheReferenceBlackLevel()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/GameSettings.prefab");
+            var backdrop = prefab.GetComponent<Image>();
+            Assert.That(AssetDatabase.GetAssetPath(backdrop.sprite), Does.EndWith("/Panels/BaseMenu.png"));
+            Assert.That(backdrop.color, Is.EqualTo(Color.white));
+            var corrected = prefab.GetComponentsInChildren<Graphic>(true)
+                .Where(g => g.material && g.material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"));
+            Assert.That(corrected, Is.EquivalentTo(new[] { backdrop }));
+        }
+
         sealed class Assets : IAssetService
         {
             public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object

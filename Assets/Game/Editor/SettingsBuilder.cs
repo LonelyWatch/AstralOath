@@ -63,7 +63,8 @@ namespace AstralOath.Editor
             var handle = Load<Sprite>(Common + "Textures/Quantity/SliderHandle.png");
             var root = Root("GameSettings");
             var keys = new List<(string, Object)>();
-            Paint(root, Load<Sprite>("Assets/Game/Modules/Mail/Res/Textures/Panels/BaseMenu.png"), Color.white, true);
+            var backdrop = Paint(root, Load<Sprite>("Assets/Game/Modules/Mail/Res/Textures/Panels/BaseMenu.png"), Color.white, true);
+            backdrop.material = Load<Material>(Common + "Materials/ReferenceBackdrop.mat");
             keys.Add(("back", SharedHeaderBack(root)));
 
             // Coordinates are normalized to the recorded 16:9 menu, independent of GameView resolution.
@@ -100,7 +101,7 @@ namespace AstralOath.Editor
             }
             void Row(RectTransform parent, string key, float y)
             {
-                Paint(Box(parent, "Row", 99, y - 22, 792, 45), panel, new Color(.28f, .34f, .38f, .25f), false, true);
+                Paint(Box(parent, "Row", 99, y - 22, 792, 45), panel, new Color(.32f, .37f, .46f, .57f), false, true);
                 Label(parent, key, 113, y, 166, 28);
             }
             var volume = Page(0, "volume", "Sound");

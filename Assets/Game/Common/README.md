@@ -365,7 +365,7 @@ Editor `SourceTextAuthor` 使用已核验的 EpicSeven 原字体，根据原字�
 
 ## 副本配队的背景显示
 
-`SourceOverlay` 的 `REFERENCE_BLACK_LEVEL` 供不透明的副本配队底图使用。仅专用材质启用该变体，默认半透明合成和结算横幅保持各自的采样方式。队伍栏使用 `Formation/Controls/TeamShade`，随共用控件图集收集。`DinmedNumbers` 支持整数、原有分隔符和波次使用的 `/`，不用于角色或技能名。
+`ReferenceBackdrop.mat` 启用 `SourceOverlay` 的 `REFERENCE_BLACK_LEVEL`，用于已对照过的副本配队和设置页不透明底图。只赋给背景 Image，默认半透明合成和结算横幅保持各自的采样方式。队伍栏使用 `Formation/Controls/TeamShade`，随共用控件图集收集。`DinmedNumbers` 支持整数、原有分隔符和波次使用的 `/`，不用于角色或技能名。
 
 ## 切队刷新与黑场采样
 

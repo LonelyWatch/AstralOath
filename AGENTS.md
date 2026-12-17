@@ -51,4 +51,5 @@
 
 - 本机新增项目资料、工具缓存、截图/视频参考和构建产物统一放 D 盘主工作区 .artifacts/.tools 或 D:/AstralOathData；禁止继续向 C 盘历史工作区/Downloads/Temp 增加大文件。工具先初始化 Tools/ProjectEnvironment.ps1，编辑器使用 Tools/Open-Unity.ps1。迁移事实与现存安装例外见 Docs/Development/LocalStorage.md。
 
+- 读取用户录像时先核对亮度范围、传递特性、色彩矩阵与原色标记。按实际显示效果对照，保留原帧并记录转换依据。缺标或与用户截图不符时说明差异，详见 `Docs/Development/ProjectStandards.md`。
 - 重要调查、取舍、通用规则、性能测量与还原差异必须即时写入对应项目文档，记录来源/复现步骤/已验证与待验证；不能只留在聊天或最终汇报。视频对照注明发布日期、时间段、可见倍速和角色形态，未确认的字段不得写成原作事实。
