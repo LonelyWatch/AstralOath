@@ -53,7 +53,30 @@ namespace AstralOath.Client.Home
             view.ProfileExperiencePercent.text=experience.HasValue?(Mathf.Clamp01(experience.Value)*100).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+"%":"";
         }
 
-        public Task OpenAsync(BindingScope screen)
+        private BindingScope stage;
+        private int stageUsers;
+
+        // Only the portrait and its sizing callback survive the brief bag overlap.
+        // Input, network subscriptions and menu bindings remain owned by the page.
+        public void KeepStage(BindingScope owner)
+        {
+            owner.Token.ThrowIfCancellationRequested();
+            if (stage == null)
+            {
+                stage = new BindingScope(CancellationToken.None);
+                ShowStage(stage);
+            }
+            ++stageUsers;
+            owner.Add(() =>
+            {
+                if (--stageUsers != 0) return;
+                var previous = stage;
+                stage = null;
+                previous.Dispose();
+            });
+        }
+
+        private void ShowStage(BindingScope screen)
         {
             view.Show();
             screen.Add(() => { if (view.Root) view.Hide(); });
@@ -96,6 +119,11 @@ namespace AstralOath.Client.Home
                 RenderPipelineManager.beginCameraRendering -= FitPortrait;
                 if (portraitFitter) portraitFitter.aspectRatio = originalAspect;
             });
+        }
+
+        public Task OpenAsync(BindingScope screen)
+        {
+            KeepStage(screen);
             // The home window owns these actions while the same navigation moves with the drawer.
             void BindNavigation(GameButton navigation,Func<CancellationToken,Task> action) =>
                 navigation.BindBack(screen,()=>action(screen.Token));

@@ -81,6 +81,18 @@ namespace AstralOath.Client.Tests
                 var navigation = home.Root.GetComponent<BindingMap>().Require<RectTransform>("arenaNavigation");
                 var originalParent = navigation.parent;
                 var originalPosition = navigation.anchoredPosition;
+                var map = menu.Root.GetComponent<BindingMap>();
+                var drawer = map.Require<RectTransform>("drawer");
+                var shade = map.Require<CanvasGroup>("shade").GetComponent<Image>();
+                float travel = drawer.rect.height * (377f / 720f);
+                void CheckJoined()
+                {
+                    Assert.That(navigation.anchoredPosition.x - originalPosition.x,
+                        Is.EqualTo(drawer.anchoredPosition.x - travel).Within(.1f),
+                        "The lobby navigation and the drawer must move as a single strip.");
+                    Assert.That(menu.Feature("arena").gameObject.activeSelf,Is.False,
+                        "A second navigation strip must never appear through a fading drawer.");
+                }
                 for(int round=0;round<3;round++)
                 {
                     var originalRight = home.Arena.transform.position.x;
@@ -101,8 +113,23 @@ namespace AstralOath.Client.Tests
                     yield return Capture(canvas,"menu-open-"+round);
                     Click(menu.Feature("settings"));
                     Assert.That(settingsVisits, Is.EqualTo(round + 1));
-                    Click(menu.Root.GetComponent<BindingMap>().Require<GameButton>("close"));
-                    yield return new WaitForSecondsRealtime(.3f);
+                    float openX = navigation.anchoredPosition.x;
+                    Click(map.Require<GameButton>("close"));
+                    Assert.That(overlay,Is.Null, "Close must release the logical overlay immediately.");
+                    Assert.That(navigation.anchoredPosition.x,Is.EqualTo(openX).Within(.1f),
+                        "The closing frame must keep the last drawn position, without snapping home.");
+                    CheckJoined();
+                    Assert.That(menu.Root.GetComponent<CanvasGroup>().interactable,Is.False);
+                    Assert.That(menu.Root.GetComponent<CanvasGroup>().blocksRaycasts,Is.True);
+                    bool slid = false;
+                    float deadline = Time.realtimeSinceStartup + 2f;
+                    while (menu.Root.activeInHierarchy && Time.realtimeSinceStartup < deadline)
+                    {
+                        CheckJoined();
+                        slid |= drawer.anchoredPosition.x > .1f && drawer.anchoredPosition.x < travel - .1f;
+                        yield return null;
+                    }
+                    Assert.That(slid, Is.True, "The drawer must move out across multiple frames.");
                     Assert.That(overlay,Is.Null);
                     Assert.That(menu.Root.activeInHierarchy,Is.False);
                     Assert.That(navigation.parent,Is.SameAs(originalParent));
@@ -114,7 +141,35 @@ namespace AstralOath.Client.Tests
                         Assert.That(counts[route],Is.EqualTo(round+2+(route=="arena"?1:0)),route+" lost its navigation after menu close "+round);
                     }
                 }
+                float transmitted = 1f - shade.color.a;
+                if (QualitySettings.activeColorSpace == ColorSpace.Linear)
+                    transmitted = Mathf.LinearToGammaSpace(transmitted);
+                Assert.That(transmitted, Is.EqualTo(.76f).Within(.015f), "The lobby behind the menu retains about 76% display brightness.");
+
+                // Reverse both ways before either transition has settled.
+                Click(home.More);
+                float reversalDeadline = Time.realtimeSinceStartup + 2f;
+                while (drawer.anchoredPosition.x >= travel - .01f && Time.realtimeSinceStartup < reversalDeadline)
+                    yield return null;
+                float halfway = drawer.anchoredPosition.x;
+                Assert.That(halfway, Is.InRange(.01f,travel-.01f));
+                CheckJoined();
+                map.Require<GameButton>("outside").onClick.Invoke();
+                Assert.That(overlay, Is.Null);
+                Assert.That(drawer.anchoredPosition.x, Is.EqualTo(halfway).Within(.1f));
+                CheckJoined();
+                home.More.onClick.Invoke();
+                Assert.That(overlay, Is.Not.Null);
+                Assert.That(drawer.anchoredPosition.x, Is.EqualTo(halfway).Within(.1f));
+                CheckJoined();
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(drawer.anchoredPosition.x, Is.EqualTo(0f).Within(.1f));
+                CheckJoined();
+                var last = overlay;
+                overlay = null;
+                last.Dispose();
                 screen.Dispose();
+                Assert.That(navigation.anchoredPosition,Is.EqualTo(originalPosition));
                 home.Root.SetActive(true);
                 foreach(var route in counts.Keys.ToArray())
                 {

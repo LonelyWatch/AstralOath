@@ -78,6 +78,26 @@ namespace AstralOath.Client.Tests
             public void Row(string id){var child=Get<ScrollRect>("scroll").content.Cast<Transform>().First(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Mail "+id));child.GetComponent<BindingMap>().Require<GameButton>("action").onClick.Invoke();}
             public void Dispose(){scope.Dispose();Object.Destroy(root);}
         }
+        [UnityTest]
+        public IEnumerator LetterListArrivesFromAboveWithoutMovingItsScrollContent()
+        {
+            using var session = new MailSession(new Replies());
+            using var page = new Page(session);
+            var scroll = page.Get<ScrollRect>("scroll");
+            var area = scroll.viewport;
+            var start = area.anchoredPosition;
+            var input = area.GetComponent<CanvasGroup>();
+            Assert.That(input && !input.blocksRaycasts, Is.True, "A moving viewport must not turn a held pointer into a drag.");
+            yield return new WaitForSecondsRealtime(.38f);
+            var resting = area.anchoredPosition;
+            Assert.That(input.blocksRaycasts, Is.True);
+            Assert.That(start.y, Is.GreaterThan(resting.y + 1f));
+            Assert.That(start.x, Is.EqualTo(resting.x).Within(.01f));
+            Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(1f).Within(.01f));
+            page.Click("history");
+            Assert.That(area.anchoredPosition, Is.EqualTo(resting), "Refreshing the list must not replay page entry.");
+        }
+
         [UnityTest,Timeout(60000)]
         public IEnumerator SortNoticeExpiresAndReplacementGetsItsOwnLifetime()
         {

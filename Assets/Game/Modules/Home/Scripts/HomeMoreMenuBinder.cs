@@ -34,8 +34,7 @@ namespace AstralOath.Client.Home
 
         public void Open(BindingScope scope, UIPanelBase.Panels panels, RectTransform homeNavigation = null)
         {
-            view.OpenScoped(panels, scope);
-            if (homeNavigation) view.AttachHomeNavigation(homeNavigation, scope);
+            view.OpenDrawer(panels, scope, homeNavigation);
             GameUiFeedback.Play(view.Close, GameUiFeedback.Sound.QuickMenuOpen);
             scope.Add(() =>
             {
@@ -71,7 +70,6 @@ namespace AstralOath.Client.Home
             }
             view.Close.Bind(scope, CloseAsync);
             view.Outside.Bind(scope, CloseAsync);
-            _ = view.AnimateOpeningAsync(scope.Token, homeNavigation);
         }
 
         private Task Unavailable(string id,CancellationToken token)=>unavailable?.Invoke(HomeFeatureLabels.Key(id),token)??Task.CompletedTask;

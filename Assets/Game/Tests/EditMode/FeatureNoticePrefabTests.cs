@@ -18,7 +18,7 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameText>("title").richText,Is.False);
             Assert.That(map.Require<GameText>("message").richText,Is.False);
             Assert.That(map.Require<GameText>("closeLabel").richText,Is.False);
-            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("surface").sprite),Is.EqualTo("SourceMessageBox"));
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("surface").sprite),Is.EqualTo("renew_popup_bg_2"));
             Assert.That(map.Require<Image>("surface").type,Is.EqualTo(Image.Type.Sliced));
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.Require<Image>("arrow").sprite),Is.EqualTo("cm_icon_etcarrow"));
             Assert.That(map.Require<GameButton>("dismiss").targetGraphic.raycastTarget,Is.True);

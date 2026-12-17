@@ -628,6 +628,32 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(10000)]
+        public IEnumerator FullPageCoverLimitsVisibleBrightnessChangeAfterAStall()
+        {
+            using var owner = new BindingScope(default);
+            var type = typeof(FoundationEntry).Assembly.GetType("AstralOath.Client.FoundationDemo.ScreenFadeTransition", true);
+            var fade = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[]{ owner }, null);
+            var opening = (Task)type.GetMethod("RunAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(fade, new object[]{ (Func<Task>)(() => Task.CompletedTask), owner.Token });
+            var group = GameObject.Find(NodeLabel.Path("Home loading curtain")).GetComponent<CanvasGroup>();
+            float last = 1f, minimum = 1f;
+            Thread.Sleep(270);
+            while (!opening.IsCompleted)
+            {
+                yield return null;
+                float light = 1f - group.alpha;
+                if (QualitySettings.activeColorSpace == ColorSpace.Linear)
+                    light = Mathf.LinearToGammaSpace(light);
+                minimum = Mathf.Min(minimum, light);
+                Assert.That(Mathf.Abs(light - last), Is.LessThan(.35f), "Limit the displayed step, including the last frame into black.");
+                last = light;
+            }
+            opening.GetAwaiter().GetResult();
+            Assert.That(minimum, Is.Zero.Within(.001f));
+            Assert.That(last, Is.EqualTo(1f).Within(.001f));
+        }
+
+        [UnityTest, Timeout(10000)]
         public IEnumerator QuickNavigationFadesBothWaysAndSwapsOnlyWhileBlack()
         {
             using var owner = new BindingScope(default);
@@ -830,7 +856,7 @@ namespace AstralOath.Client.Tests
                         string requestId = Guid.NewGuid().ToString("N");
                         requestType.GetField("requestId").SetValue(request, requestId);
                         string template = reward.Item1 == "hero" ? "c1001" : "ef0001";
-                        server.DrawReceipt = "{\"requestId\":\"" + requestId + "\",\"count\":1,\"results\":[{\"kind\":\"" +
+                        server.DrawReceipt = "{\"requestId\":\"" + requestId + "\",\"bannerId\":\"covenant\",\"count\":1,\"results\":[{\"kind\":\"" +
                             reward.Item1 + "\",\"templateId\":\"" + template + "\",\"instanceId\":\"" + reward.Item2 +
                             "\",\"stars\":3,\"inStorage\":" + (reward.Item3 ? "true" : "false") + "}]}";
                         var drawing = (Task)draw.Invoke(summon, new object[] { request, owner.Token });
@@ -864,6 +890,16 @@ namespace AstralOath.Client.Tests
                         .Invoke(nav, new object[] { true, owner.Token });
                     yield return new WaitUntil(() => inventory.IsCompleted);
                     inventory.GetAwaiter().GetResult();
+                    var page = canvas.GetComponentsInChildren<BindingMap>(true)
+                        .Single(map => map.name == NodeLabel.Format("HeroInventory(Clone)") || map.name == NodeLabel.Format("HeroInventory"));
+                    var toBag = (Task)navigationType.GetMethod("OpenInventory", PrivateInstance)
+                        .Invoke(nav, new object[] { false, owner.Token });
+                    Assert.That(page.Require<GameObject>("roster").activeInHierarchy, Is.True,
+                        "Hero to bag should retain the current page during the short dissolve.");
+                    Assert.That(GameObject.Find(NodeLabel.Path("Home loading curtain")), Is.Null);
+                    yield return new WaitUntil(() => toBag.IsCompleted);
+                    toBag.GetAwaiter().GetResult();
+                    Assert.That(page.Require<GameObject>("bag").activeInHierarchy, Is.True);
                     Assert.That(server.Calls.Count(x => x == "GET /api/inventory/heroes"), Is.EqualTo(1));
                 }
                 finally { owner.Dispose(); Object.Destroy(canvas); }
@@ -1197,10 +1233,26 @@ namespace AstralOath.Client.Tests
                     Assert.That(assets.Loaded.Count(x => x == "arena/draft"), Is.EqualTo(2));
                     yield break;
                 }
+                var portrait = home.Require<RawImage>("lobbyPortrait").texture;
                 yield return ClickReady(home,"bag");
                 yield return WaitForState(() => Page("HeroInventory")?.Require<GameObject>("bag").activeInHierarchy == true,
                     "The bag did not open.");
                 var inventory = Page("HeroInventory");
+                var rows = inventory.Require<ScrollRect>("bagScroll");
+                var sheet = inventory.GetComponent<CanvasGroup>();
+                Assert.That(sheet, Is.Not.Null, "Bag entry and exit overlap the lobby, without a black curtain.");
+                Assert.That(sheet.alpha, Is.LessThan(1f), "The first frame must retain part of the previous page.");
+                Assert.That(home.gameObject.activeInHierarchy, Is.True);
+                Assert.That(sheet.interactable, Is.False);
+                Assert.That(portrait, Is.Not.Null);
+                Assert.That(home.Require<RawImage>("lobbyPortrait").texture, Is.SameAs(portrait),
+                    "Do not restart the lobby portrait while the bag is still translucent.");
+                yield return WaitForState(() => sheet.interactable && !home.gameObject.activeInHierarchy, "Bag never took ownership.");
+                Assert.That(sheet.alpha, Is.EqualTo(1f));
+                var entrance = rows.viewport.GetComponent<CanvasGroup>();
+                Assert.That(entrance, Is.Not.Null, "Reveal the bag list without dimming the header or the full window.");
+                Assert.That(cover.activeInHierarchy, Is.False);
+                yield return WaitForState(() => entrance.alpha == 1f, "Bag entrance did not settle.");
                 if (failFirstArtifact)
                 {
                     yield return new WaitUntil(() => server.Calls.Count == 5);
@@ -1215,6 +1267,9 @@ namespace AstralOath.Client.Tests
                     yield break;
                 }
                 yield return ClickReady(inventory,"back");
+                yield return WaitForState(() => !inventory.gameObject.activeInHierarchy, "Bag did not finish its return.");
+                Assert.That(sheet.alpha, Is.EqualTo(1f));
+                Assert.That(cover.activeSelf, Is.False);
                 yield return ClickReady(home,"more");
                 var drawer = Page("HomeMoreMenu");
                 yield return ClickReady(drawer,"heroes");
@@ -1235,6 +1290,8 @@ namespace AstralOath.Client.Tests
                     yield break;
                 }
                 yield return ClickReady(inventory,"back");
+                Assert.That(cover.activeInHierarchy, Is.True, "Roster return must not cut directly to the lobby.");
+                yield return WaitForState(() => home.gameObject.activeInHierarchy && !cover.activeInHierarchy, "Lobby did not reveal.");
                 yield return ClickReady(home,"more");
                 // The drawer shares the visible home navigation. Its duplicate summon button is hidden.
                 yield return ClickReady(home,"summon");

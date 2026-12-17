@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -21,6 +20,13 @@ namespace AstralOath.Client.Home
         private RectTransform Drawer => Bindings.Require<RectTransform>("drawer");
         private CanvasGroup Shade => Bindings.Require<CanvasGroup>("shade");
         private Vector2 DrawerTravel => Vector2.right * (Drawer.rect.height * (377f / 720f));
+        private BindingScope motion;
+        private RectTransform lobby;
+        private GraphicRaycaster lobbyInput;
+        private Vector2 restingPosition;
+        private float openness;
+        private int revision;
+        private bool shadeCalibrated;
 
         public override void Validate()
         {
@@ -32,7 +38,48 @@ namespace AstralOath.Client.Home
             foreach(var id in HomeFeatureLabels.Bottom)_=Feature(id);
         }
 
-        internal void AttachHomeNavigation(RectTransform navigation, BindingScope scope)
+        internal void OpenDrawer(UIPanelBase.Panels panels, BindingScope opening, RectTransform navigation)
+        {
+            if (opening.Token.IsCancellationRequested || panels.Lifetime.IsCancellationRequested) return;
+            if (motion != null && lobby != navigation) ReleaseMotion();
+            // The recorded lobby retains about 76% of its display brightness at rest.
+            // Convert the prefab's authored coverage once, independently of the panel fade.
+            if (!shadeCalibrated && QualitySettings.activeColorSpace == ColorSpace.Linear)
+            {
+                var image = Shade.GetComponent<Image>();
+                var tint = image.color;
+                tint.a = 1f - Mathf.GammaToLinearSpace(1f - tint.a);
+                image.color = tint;
+                shadeCalibrated = true;
+            }
+
+            // The logical overlay releases input immediately. Keep the shared strip joined
+            // until the fade ends, including when a fresh opening reverses the same exit.
+            if (motion == null)
+            {
+                motion = new BindingScope(panels.Lifetime);
+                motion.Add(panels.Lifetime.Register(ReleaseMotion).Dispose);
+                lobby = navigation;
+                if (lobby)
+                {
+                    restingPosition = lobby.anchoredPosition;
+                    lobbyInput = AttachHomeNavigation(lobby, motion);
+                }
+            }
+            int mine = ++revision;
+            if (lobbyInput) lobbyInput.enabled = true;
+            opening.Add(() =>
+            {
+                if (revision != mine) return;
+                if (!Root || !Root.activeSelf) { ReleaseMotion(); return; }
+                if (lobbyInput) lobbyInput.enabled = false;
+                _ = SlideAsync(false, ++revision);
+            });
+            OpenScoped(panels, opening);
+            _ = SlideAsync(true, mine);
+        }
+
+        private GraphicRaycaster AttachHomeNavigation(RectTransform navigation, BindingScope scope)
         {
             var position = navigation.anchoredPosition;
             var parentCanvas = navigation.parent.GetComponentInParent<Canvas>();
@@ -50,7 +97,6 @@ namespace AstralOath.Client.Home
                 canvas.sortingLayerID = parentCanvas.sortingLayerID;
                 canvas.sortingOrder = parentCanvas.sortingOrder + 1;
             }
-            raycaster.enabled = true;
             scope.Add(() =>
             {
                 if (!navigation) return;
@@ -67,6 +113,7 @@ namespace AstralOath.Client.Home
                 var backing = Drawer.Find(NodeLabel.Path(key + " backing"));
                 if (backing) HideDuplicate(backing.gameObject);
             }
+            return raycaster;
 
             void HideDuplicate(GameObject item)
             {
@@ -76,25 +123,41 @@ namespace AstralOath.Client.Home
             }
         }
 
-        internal async Task AnimateOpeningAsync(CancellationToken token, RectTransform navigation)
+        private async Task SlideAsync(bool opening, int mine)
         {
-            const float duration = .16f;
             var drawer = Drawer;
-            Shade.alpha = 1f;
-            var hidden = DrawerTravel;
-            var position = navigation ? navigation.anchoredPosition : Vector2.zero;
-            double started = Time.realtimeSinceStartupAsDouble;
-            float elapsed = 0;
-            while (!token.IsCancellationRequested && drawer)
+            float from = openness, to = opening ? 1f : 0f;
+            float duration = .16f * Mathf.Abs(to - Root.GetComponent<CanvasGroup>().alpha);
+            double started = Time.unscaledTimeAsDouble;
+            float t = 0f;
+            while (mine == revision && drawer && Root.activeSelf)
             {
-                float progress = Mathf.Clamp01(elapsed / duration);
-                float remaining = 1 - progress;
-                drawer.anchoredPosition = hidden * (remaining * remaining * remaining);
-                if (navigation) navigation.anchoredPosition = position + drawer.anchoredPosition - hidden;
-                if (progress >= 1) return;
+                if (lobby && !lobby.gameObject.activeInHierarchy)
+                {
+                    Root.SetActive(false);
+                    break;
+                }
+                float elapsed = (float)(Time.unscaledTimeAsDouble - started);
+                t = duration > 0f ? WindowFade.CurtainProgress(t, elapsed / duration) : 1f;
+                float remaining = 1f - t;
+                openness = Mathf.Lerp(from, to, opening ? 1f - remaining * remaining * remaining : t);
+                var travel = DrawerTravel;
+                drawer.anchoredPosition = travel * (1f - openness);
+                if (lobby) lobby.anchoredPosition = restingPosition - travel * openness;
+                if (opening && t >= 1f) return;
                 await Task.Yield();
-                elapsed = (float)(Time.realtimeSinceStartupAsDouble - started);
             }
+            if (mine == revision) ReleaseMotion();
+        }
+
+        private void ReleaseMotion()
+        {
+            ++revision;
+            motion?.Dispose();
+            motion = null;
+            lobby = null;
+            lobbyInput = null;
+            openness = 0f;
         }
     }
 }

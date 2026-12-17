@@ -141,6 +141,33 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ScopedPanelStillDrawsIntermediateFramesAfterLayoutStalls()
+        {
+            using var owner = new BindingScope(default);
+            var root = new GameObject("Panel", typeof(RectTransform), typeof(CanvasGroup));
+            try
+            {
+                var panels = new UIPanelBase.Panels(owner.Token);
+                var layer = root.GetComponent<CanvasGroup>();
+                var show = panels.SetVisibleAsync(root, true);
+                // Simulate a slow first layout, longer than the entire entrance.
+                System.Threading.Thread.Sleep(210);
+                for (int i = 0; i < 8 && layer.alpha == 0; i++) yield return null;
+                Assert.That(layer.alpha, Is.InRange(.001f, .5f), "First rendered step cannot skip straight to full opacity.");
+                float intermediate = layer.alpha;
+                var hide = panels.SetVisibleAsync(root, false);
+                Assert.That(layer.alpha, Is.EqualTo(intermediate));
+                Assert.That(layer.interactable, Is.False);
+                Assert.That(layer.blocksRaycasts, Is.True);
+                yield return new WaitUntil(() => hide.IsCompleted && show.IsCompleted);
+                Assert.That(show.Result, Is.False);
+                Assert.That(hide.Result, Is.True);
+                Assert.That(root.activeSelf, Is.False);
+            }
+            finally { Object.Destroy(root); }
+        }
+
+        [UnityTest]
         public IEnumerator ClosingAnOldOpeningCannotDismissItsReplacement()
         {
             using var owner = new BindingScope(default);

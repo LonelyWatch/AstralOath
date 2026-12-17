@@ -44,7 +44,7 @@ namespace AstralOath.Client.FoundationDemo
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
             if (fadePortal)
-                fade = new WindowFade(portal.AddComponent<CanvasGroup>(),lifetime.Token);
+                fade = WindowFade.ForPanel(portal.AddComponent<CanvasGroup>(),lifetime.Token);
             cancelled = owner.Register(() =>
             {
                 if (context == null || context == SynchronizationContext.Current) Dispose();

@@ -51,7 +51,7 @@ namespace AstralOath.Client.FoundationDemo
             if(!string.IsNullOrEmpty(currentPresentation?.ArchiveId))
                 exchangeHttp.DefaultRequestHeaders.Add("X-Astral-Presentation",currentPresentation.ArchiveId);
             lifetime.Add(exchangeHttp.Dispose);
-            home.OpenShop = ct => OpenArenaShop(ct,ShowHome,"normal");
+            home.OpenShop = ct => OpenArenaShop(ct,ReturnHome,"normal");
             directory.OpenTower = OpenTower;
             directory.OpenRecords = OpenBattleRecords;
         }
@@ -90,7 +90,7 @@ namespace AstralOath.Client.FoundationDemo
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
                     ReadTowerRoster,
                     (stage,heroes,ct)=>StartTowerBattle(stage,heroes,ct), characterArt,
-                    ShowHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => ShowTowerAsync(token, waitForReadyFrame: false)),
+                    ReturnHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => OpenTower(token)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,
                     (s,ct)=>ReadFeature<SquadNumber>("/api/arena/tower/squads/"+s.number,JsonUtility.ToJson(s),ct,HttpMethod.Put),
@@ -232,7 +232,7 @@ namespace AstralOath.Client.FoundationDemo
 
         private async Task OpenWalletBuyAsync(string resource,CancellationToken owner)
         {
-            if(resource=="crystals") { await OpenArenaShop(owner,ShowHome,"skystones");return; }
+            if(resource=="crystals") { await OpenArenaShop(owner,ReturnHome,"skystones");return; }
             if(walletPanel?.IsOpen==true)return;
             var panel=new SocialPanel(parent,170,owner);walletPanel=panel;
             await panel.OpenAsync(async scope=>

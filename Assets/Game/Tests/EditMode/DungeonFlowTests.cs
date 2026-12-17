@@ -70,6 +70,36 @@ namespace AstralOath.Client.Tests
             try { await opening; Assert.Fail("A closed page must reject the response."); } catch (OperationCanceledException) { }
             Assert.That(root.activeSelf, Is.False);
         }
+        [UnityTest] public IEnumerator CategoryBothWaysSwapOnlyUnderTheCurtain() => Run(CategoryBothWays());
+        async Task CategoryBothWays()
+        {
+            var map = Page("DungeonMenu");
+            var binder = new DungeonMenuBinder(new DungeonMenu(map), new Locale(), Services(), (_, __) => Task.CompletedTask, () => Task.CompletedTask);
+            var pending = new TaskCompletionSource<bool>();
+            int curtains = 0;
+            binder.CategoryTransition = async (swap, token) =>
+            {
+                curtains++;
+                await pending.Task;
+                token.ThrowIfCancellationRequested();
+                await swap();
+            };
+            await binder.OpenAsync(scope);
+            Assert.That(curtains, Is.Zero);
+            var stages = map.Require<GameObject>("stagePanel").GetComponent<CanvasGroup>();
+            Named("Category2").Require<GameButton>("button").onClick.Invoke();
+            Assert.That(stages.alpha, Is.Zero, "Keep showing the category page while the curtain darkens.");
+            Assert.That(curtains, Is.EqualTo(1));
+            pending.SetResult(true);
+            Assert.That(stages.alpha, Is.EqualTo(1));
+            pending = new TaskCompletionSource<bool>();
+            map.Require<GameButton>("back").onClick.Invoke();
+            Assert.That(stages.alpha, Is.EqualTo(1));
+            Assert.That(curtains, Is.EqualTo(2));
+            pending.SetResult(true);
+            Assert.That(stages.alpha, Is.Zero);
+        }
+
         [UnityTest] public IEnumerator CategoryBackThenReopenKeepsTheSameButtonWorking() => Run(MenuBack());
         async Task MenuBack()
         {

@@ -22,10 +22,9 @@ namespace AstralOath.Client.FoundationDemo
             opening=owner;
             int mine=++generation;
             owner.Add(scope.Add(owner.Dispose));
-            var panels=new UIPanelBase.Panels(owner.Token);
-            view.OpenScoped(panels,owner);
             view.Title.richText=view.Message.richText=view.CloseLabel.richText=false;
             view.Title.text=title??"";view.Message.text=message??"";view.CloseLabel.text=closeLabel??"";
+            var fade=view.OpenBanner(owner);
             view.Dismiss.FeedbackSound=GameUiFeedback.Sound.Cancel;
             view.Dismiss.KeepBrightnessOnPress=true;
             bool consumed=false;
@@ -33,7 +32,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 if(consumed)return;
                 consumed=true;
-                await view.SetVisibleAsync(false);
+                await fade.ExitAsync();
                 if(mine!=generation || owner.Token.IsCancellationRequested)return;
                 owner.Dispose();
                 close();

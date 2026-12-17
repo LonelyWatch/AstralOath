@@ -1,5 +1,7 @@
 # FoundationDemo
 
+普通全屏返回大厅调用 `ReturnHome`。已经持有黑幕的启动流程和背包交叠返回直接用 `ShowHome`，避免重复等待。`FeatureNotice` 的遮罩、横幅展开、文字渐入独立计时。参数和对照方法见[页面过渡](../../../../Docs/Delivery/UiMotion.md)。
+
 启动导航将设置注册为独立浮层。齿轮首次点击时等待资源加载，确认菜单仍有效再替换浮层。返回会清理事件和滑条监听。
 
 副本与竞技场的编队筛选共用 `ConfigureFormationSets`，使用当前登录加载的装备图册。GM 锻造的套装选项取自服务端 `forgeRules.sets`，界面不另行限定可选范围。

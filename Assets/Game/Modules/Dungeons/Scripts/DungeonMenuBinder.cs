@@ -12,6 +12,7 @@ namespace AstralOath.Client.Dungeons
 {
     public sealed class DungeonMenuBinder
     {
+        public Func<Func<Task>, CancellationToken, Task> CategoryTransition { private get; set; }
         readonly DungeonMenu view;
         readonly ILocaleService locale;
         readonly DungeonUiServices services;
@@ -123,8 +124,7 @@ namespace AstralOath.Client.Dungeons
                 DungeonUiBits.Sprite(row.Require<Image>("art"), services.Art ? services.Art.Category(id) : null);
                 DungeonUiBits.Sprite(row.Require<Image>("icon"), services.Art ? services.Art.CategoryIcon(id) : null);
                 row.Require<GameObject>("selected").SetActive(false);
-                row.Require<GameButton>("button").Bind(scope, _ =>
-                { category = id; type = DungeonSelection.Types(id)[0]; selectedDifficulty = 0; PaintStages(); RevealSelectedType(); return Task.CompletedTask; }, () => !entering);
+                row.Require<GameButton>("button").Bind(scope, _ => SwitchCategory(id), () => !entering);
             }
         }
 
@@ -174,14 +174,45 @@ namespace AstralOath.Client.Dungeons
             }
         }
 
-        Task Back()
+        Task Back() => entering ? Task.CompletedTask : category == null ? back() : SwitchCategory(null);
+
+        // Only the directory boundary changes page. Data refreshes, restored selections
+        // and switching the right-hand type card all stay on the current stage page.
+        async Task SwitchCategory(string id)
         {
-            if (category == null) return back();
-            category = type = null; rows?.Dispose(); rows = null;
-            PaintBackdrop();
-            DungeonUiBits.Visible(view.Get<GameObject>("stagePanel"), false); DungeonUiBits.Visible(view.Get<GameObject>("categoryPanel"), true);
-            view.Get<GameText>("title").text = locale.Resolve("dungeon.title");
-            return Task.CompletedTask;
+            if (entering || owner == null) return;
+            var scope = owner;
+            entering = true;
+            try
+            {
+                if (CategoryTransition == null) await Swap();
+                else await CategoryTransition(Swap, scope.Token);
+            }
+            finally { if (owner == scope) entering = false; }
+
+            Task Swap()
+            {
+                scope.Token.ThrowIfCancellationRequested();
+                category = id;
+                selectedDifficulty = 0;
+                if (id != null)
+                {
+                    type = DungeonSelection.Types(id)[0];
+                    PaintStages();
+                    RevealSelectedType();
+                }
+                else
+                {
+                    type = null;
+                    rows?.Dispose();
+                    rows = null;
+                    PaintBackdrop();
+                    DungeonUiBits.Visible(view.Get<GameObject>("stagePanel"), false);
+                    DungeonUiBits.Visible(view.Get<GameObject>("categoryPanel"), true);
+                    view.Get<GameText>("title").text = locale.Resolve("dungeon.title");
+                }
+                return Task.CompletedTask;
+            }
         }
         void PaintBackdrop()
         {

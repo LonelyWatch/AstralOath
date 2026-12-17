@@ -56,7 +56,7 @@ namespace AstralOath.Client.FoundationDemo
                 try
                 {
                     var ready = prepare?.Invoke(beforeSwap.Token);
-                    var dim = FadeAsync(0f, 1f, quick ? .10f : .24f, beforeSwap.Token);
+                    var dim = FadeAsync(0f, 1f, quick ? .10f : .25f, beforeSwap.Token);
                     if (ready != null) await Task.WhenAll(dim, ready);
                     else await dim;
                     // Long entries can synchronously construct an entire scene. Quick pages
@@ -70,7 +70,11 @@ namespace AstralOath.Client.FoundationDemo
                     // Closing the previous page normally cancels its button token. On a
                     // failed preparation, reveal the still-live previous page from this alpha.
                     if (curtain && !lifetime.IsCancellationRequested && curtain.alpha > 0f)
-                        await FadeAsync(curtain.alpha, 0f, (quick ? .08f : .20f) * curtain.alpha, lifetime);
+                    {
+                        float darkness = QualitySettings.activeColorSpace == ColorSpace.Linear
+                            ? 1f - Mathf.LinearToGammaSpace(1f - curtain.alpha) : curtain.alpha;
+                        await FadeAsync(darkness, 0f, (quick ? .10f : .12f) * darkness, lifetime);
+                    }
                 }
             }
             finally
@@ -91,13 +95,19 @@ namespace AstralOath.Client.FoundationDemo
             // since the reveal actually started, not time spent tearing that page down.
             double start = Time.realtimeSinceStartupAsDouble;
             float progress = 0f;
-            curtain.alpha = from;
+            // The recording dims at a nearly constant rate in display space. In a linear
+            // canvas a half-opaque black image still leaves about 74% display brightness.
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            int lastFrame = Time.frameCount;
             while (progress < 1f)
             {
                 await Task.Yield();
                 token.ThrowIfCancellationRequested();
+                if (lastFrame == Time.frameCount) continue;
+                lastFrame = Time.frameCount;
                 progress = WindowFade.CurtainProgress(progress, (float)((Time.realtimeSinceStartupAsDouble - start) / seconds));
-                curtain.alpha = Mathf.Lerp(from, to, progress);
+                float darkness = Mathf.Lerp(from, to, progress);
+                curtain.alpha = linear ? 1f - Mathf.GammaToLinearSpace(1f - darkness) : darkness;
             }
         }
     }

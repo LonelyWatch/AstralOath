@@ -57,6 +57,8 @@ namespace AstralOath.Client.Common
             private readonly Dictionary<GameObject, State> states = new Dictionary<GameObject, State>();
             private readonly CancellationToken lifetime;
 
+            public CancellationToken Lifetime => lifetime;
+
             public Panels(CancellationToken lifetime)
             {
                 this.lifetime = lifetime;
@@ -79,7 +81,7 @@ namespace AstralOath.Client.Common
                     if (!visible && !root.activeSelf) return Task.FromResult(true);
                     if (!root.TryGetComponent<CanvasGroup>(out var group)) group = root.AddComponent<CanvasGroup>();
                     float start = visible ? 0f : group.alpha;
-                    state = new State { Fade = new WindowFade(group, lifetime) };
+                    state = new State { Fade = WindowFade.ForPanel(group, lifetime) };
                     group.alpha = start;
                     states.Add(root, state);
                 }

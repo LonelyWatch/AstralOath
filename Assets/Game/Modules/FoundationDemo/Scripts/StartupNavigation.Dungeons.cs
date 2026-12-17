@@ -91,7 +91,10 @@ namespace AstralOath.Client.FoundationDemo
             return OpenDungeonPage<DungeonMenu>(ct,quick,(scope,view,services,copy)=>
             {
                 Task Prepare(DungeonStageDto stage,CancellationToken request)=>ShowDungeonReady(stage,request,quick:true);
-                return new DungeonMenuBinder(view,copy,services,Prepare,ShowHome).OpenAsync(scope,selected);
+                return new DungeonMenuBinder(view,copy,services,Prepare,ReturnHome)
+                {
+                    CategoryTransition = fade.RunAsync
+                }.OpenAsync(scope,selected);
             });
         }
 

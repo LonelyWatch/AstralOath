@@ -20,6 +20,7 @@ namespace AstralOath.Client.FoundationDemo
         private readonly WindowCoordinator windows;
         private readonly UIPanelBase.Panels menus;
         private readonly ScreenFadeTransition fade;
+        private readonly HomeWindow lobby;
         private readonly HomeWindowBinder home;
         private readonly ArenaDirectoryBinder directory;
         private readonly ArenaRoomBinder room;
@@ -94,9 +95,10 @@ namespace AstralOath.Client.FoundationDemo
             lifetime.Add(() => Application.focusChanged -= OnFocusChanged);
             windows = new WindowCoordinator(token);
             lifetime.Add(windows.Dispose);
+            lobby = homeView;
             home = new HomeWindowBinder(homeView, locale, OpenTower, OpenMore,
                 ct => OpenInventory(false, ct), display);
-            directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, EnterRoomAsync, ShowHome, playerName);
+            directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, EnterRoomAsync, ReturnHome, playerName);
             room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft, OpenSpectatorAsync);
             BattleOnlineLaunch.Returning += ReturnFromBattleAsync;
             lifetime.Add(() =>
@@ -275,7 +277,7 @@ namespace AstralOath.Client.FoundationDemo
                 var binder = new HomeMoreMenuBinder(view, locale, OpenHeroes, OpenSummon,
                     () => windows.CloseOverlay(MoreOverlay));
                 binder.ConfigureNavigation(OpenTower, OpenUnavailableAsync, ct => OpenInventory(false, ct));
-                binder.OpenShop = ct => OpenArenaShop(ct,ShowHome);
+                binder.OpenShop = ct => OpenArenaShop(ct,ReturnHome);
                 binder.OpenDungeons = OpenDungeons;
                 binder.OpenSettings = OpenSettings;
                 binder.Open(scope, menus, home.ActiveNavigation);
@@ -370,7 +372,7 @@ namespace AstralOath.Client.FoundationDemo
                 var summonPresentation = await presentation;
                 await ShowPageWithMail(async scope =>
                 {
-                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ShowHome, () => chatSession?.Channel ?? 1);
+                    var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ReturnHome, () => chatSession?.Channel ?? 1);
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
                     binder.OpenInformation = (hero, id, ct) => OpenCatalogInformationAsync(hero, id, ct);
                     binder.FadePanel = WindowFade.ForPanels(scope.Token);
@@ -412,9 +414,21 @@ namespace AstralOath.Client.FoundationDemo
             var artifactArt = await pages.Artifacts.Get();
             var characterArt = await pages.CharacterArt.Get();
             cancellation.ThrowIfCancellationRequested();
+            using var backdrop = !roster && lobby.Root.activeInHierarchy ? new BindingScope(token) : null;
+            if (backdrop != null) home.KeepStage(backdrop);
+            else if (!roster) await view.CoverRosterAsync(cancellation);
             await ShowPageWithMail(async scope =>
             {
-                var binder = new HeroInventoryBinder(view, art, characterArt, locale, firstReads.ReadHeroesAsync, ShowHome,
+                Func<Task> back = ReturnHome;
+                if (!roster) back = async () =>
+                {
+                    using var returning = new BindingScope(token);
+                    home.KeepStage(returning);
+                    await BlendBagAsync(view.Root, scope.Token, returning, opening: false);
+                    scope.Token.ThrowIfCancellationRequested();
+                    await ShowHome();
+                };
+                var binder = new HeroInventoryBinder(view, art, characterArt, locale, firstReads.ReadHeroesAsync, back,
                     artifactArt, artifacts, firstReads.ReadArtifactsAsync, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory)
                 {
                     SpecialtyTransition = fade.RunAsync
@@ -424,8 +438,60 @@ namespace AstralOath.Client.FoundationDemo
                 reconcileMailPage = binder.RefreshExternalAsync;
                 refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                 scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
-                await binder.OpenAsync(roster, scope, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
+                var loading = binder.OpenAsync(roster, scope, firstReads.Heroes, firstReads.Artifacts, firstReads.Equipment);
+                if (backdrop != null)
+                    await Task.WhenAll(loading, BlendBagAsync(view.Root, scope.Token, backdrop, opening: true));
+                else await loading;
             });
+        }
+
+        // The lobby sits behind the bag. Its old page bindings are already gone, so it
+        // can be used as a non-interactive backdrop without capturing another texture.
+        private async Task BlendBagAsync(GameObject bag, CancellationToken page, BindingScope stage, bool opening)
+        {
+            page.ThrowIfCancellationRequested();
+            var backdrop = lobby.Root;
+            if (!backdrop.TryGetComponent<CanvasGroup>(out var below)) below = backdrop.AddComponent<CanvasGroup>();
+            if (!bag.TryGetComponent<CanvasGroup>(out var sheet)) sheet = bag.AddComponent<CanvasGroup>();
+            bool input = below.interactable, raycasts = below.blocksRaycasts, bagInput = sheet.interactable;
+            float opacity = sheet.alpha;
+            bool restored = false;
+            void Restore()
+            {
+                if (restored) return;
+                restored = true;
+                if (below)
+                {
+                    below.interactable = input;
+                    below.blocksRaycasts = raycasts;
+                }
+                if (opening || page.IsCancellationRequested) stage.Dispose();
+                if (sheet)
+                {
+                    sheet.alpha = opacity;
+                    sheet.interactable = bagInput;
+                }
+            }
+
+            // Restore before another page can claim either root, even if it opens in this frame.
+            using var cancellation = page.Register(Restore);
+            try
+            {
+                below.interactable = below.blocksRaycasts = sheet.interactable = false;
+                float t = 0f;
+                double start = Time.unscaledTimeAsDouble;
+                int lastFrame = Time.frameCount;
+                while (!restored && sheet)
+                {
+                    sheet.alpha = opacity * (opening ? t : 1f - t);
+                    if (t >= 1f) break;
+                    await Task.Yield();
+                    if (Time.frameCount == lastFrame) continue;
+                    lastFrame = Time.frameCount;
+                    t = WindowFade.CurtainProgress(t, (float)((Time.unscaledTimeAsDouble - start) / .14));
+                }
+            }
+            finally { Restore(); }
         }
 
         private Task OpenDirectory(CancellationToken token)
@@ -612,6 +678,9 @@ namespace AstralOath.Client.FoundationDemo
             activeDraftId = null;
             return ShowPageWithMail(open);
         }
+
+        private Task ReturnHome() =>
+            fade.RunAsync(() => ShowPageWithMail(OpenHomeWithProfileAsync, waitForReadyFrame: true), token);
 
         private Task ShowHome() => ShowPageWithMail(OpenHomeWithProfileAsync);
     }

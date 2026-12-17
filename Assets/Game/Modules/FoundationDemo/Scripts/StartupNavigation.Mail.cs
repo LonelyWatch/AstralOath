@@ -185,8 +185,8 @@ namespace AstralOath.Client.FoundationDemo
             {
                 mailOpening = scope;
                 mailPortal.SetActive(true);
-                mailFade = new WindowFade(mailPortal.GetComponent<CanvasGroup>(), scope.Token);
-                _ = mailFade.EnterAsync();
+                mailFade = WindowFade.ForPanel(mailPortal.GetComponent<CanvasGroup>(), scope.Token);
+                _ = mailFade.EnterAsync(.25f);
                 scope.Add(() =>
                 {
                     if (mailOpening == scope) mailOpening = null;

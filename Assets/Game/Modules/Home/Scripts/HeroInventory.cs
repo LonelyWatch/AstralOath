@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEngine;
@@ -452,10 +454,34 @@ namespace AstralOath.Client.Home
         }
         internal ArtifactInventoryBindings Artifacts => new ArtifactInventoryBindings(Bindings);
         internal GameObject Bag => Bindings.Require<GameObject>("bag");
-        internal void SetEquipmentBackdrop(bool active)
+        private Image BagBackground => Bag.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native inventory background")).GetComponent<Image>();
+        internal void SetEquipmentBackdrop(bool active) =>
+            BagBackground.color = active ? new Color32(246,244,248,255) : Color.white;
+
+        // Both pages reuse this prefab. Dissolve to the bag artwork beneath the live
+        // header without enabling stale rows or copying the portrait render target.
+        public async Task CoverRosterAsync(CancellationToken cancellation)
         {
-            var image = Bag.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native inventory background")).GetComponent<Image>();
-            image.color = active ? new Color32(246,244,248,255) : Color.white;
+            if (!Roster.activeInHierarchy) return;
+            cancellation.ThrowIfCancellationRequested();
+            var cover = Object.Instantiate(BagBackground, Roster.transform, false);
+            try
+            {
+                cover.transform.SetSiblingIndex(rosterHeader.GetSiblingIndex());
+                cover.color = Color.white;
+                cover.raycastTarget = true;
+                var ramp = WindowFade.ForPanel(cover.gameObject.AddComponent<CanvasGroup>(), cancellation);
+                await ramp.EnterAsync(.08f);
+                cancellation.ThrowIfCancellationRequested();
+            }
+            finally
+            {
+                if (cover)
+                {
+                    cover.gameObject.SetActive(false);
+                    Object.Destroy(cover.gameObject);
+                }
+            }
         }
         internal GameObject Roster => Bindings.Require<GameObject>("roster");
         internal GameButton Back => Bindings.Require<GameButton>("back");

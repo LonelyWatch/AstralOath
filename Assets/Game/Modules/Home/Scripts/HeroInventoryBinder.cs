@@ -49,6 +49,7 @@ namespace AstralOath.Client.Home
         private bool roster, expanded, loading, loadingHint, failed;
         private int loadingRead;
         private Tab tab;
+        private ListEntrance listEntrance;
         private string classFilter;
         private HeroRosterPortrait portrait;
         private readonly CharacterUiArt characterArt;
@@ -161,14 +162,27 @@ namespace AstralOath.Client.Home
             view.TabEquipment.BindBack(scope, () => SelectTab(Tab.Equipment, scope.Token));
             view.TabArtifacts.BindBack(scope, () => SelectTab(Tab.Artifacts, scope.Token));
             BindGrowthBag(scope);
+            listEntrance = new ListEntrance(scope);
             foreach (string name in HeroInventory.ClassNames)
                 view.ClassFilter(name).BindBack(scope, () => SelectClass(name));
             SetExpanded(false);
             artifacts?.Bind(scope);
             equipment?.Bind(scope);
-            await Task.WhenAll(ReloadAsync(scope.Token,initialHeroes),
+            async Task LoadHeroes()
+            {
+                await ReloadAsync(scope.Token,initialHeroes);
+                if (!roster && tab == Tab.Heroes && !scope.Token.IsCancellationRequested)
+                    RevealBagList(Tab.Heroes);
+            }
+            await Task.WhenAll(LoadHeroes(),
                 artifacts?.PreloadAsync(scope.Token,initialArtifacts) ?? Task.CompletedTask,
                 equipment?.LoadAsync(initialEquipment,scope.Token) ?? Task.CompletedTask);
+            if (roster && !scope.Token.IsCancellationRequested)
+            {
+                // The star field is already visible as the portrait and equipment come in.
+                var composition = view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterComposition");
+                listEntrance.Play(composition, Vector2.zero, .22f, .06f);
+            }
         }
 
         private int Columns => roster && expanded ? 4 : 1;
@@ -240,6 +254,7 @@ namespace AstralOath.Client.Home
         private async Task SelectTab(Tab next, CancellationToken token)
         {
             if (tab == next) return;
+            listEntrance.Stop();
             tab = next;
             classFilter = "all";
             if (next != Tab.Artifacts) artifacts?.HideTab();
@@ -248,7 +263,26 @@ namespace AstralOath.Client.Home
             if (next == Tab.Artifacts && artifacts != null) await artifacts.ShowTabAsync(token);
             if (next == Tab.Equipment) equipment?.Show(false,null);
             if (next == Tab.Materials || next == Tab.Tools) await LoadGrowthBag(token);
+            if (token.IsCancellationRequested || tab != next) return;
             RefreshBagTopBar();
+            RevealBagList(next);
+        }
+
+        private void RevealBagList(Tab selectedTab)
+        {
+            var root = view.Root.GetComponent<BindingMap>();
+            var list = selectedTab switch
+            {
+                Tab.Heroes => view.BagScroll,
+                Tab.Equipment when equipment != null => root.Require<BindingMap>("gearBrowser")
+                    .Require<BindingMap>("bagPane").Require<ScrollRect>("items"),
+                Tab.Artifacts when artifacts != null => root.Require<ScrollRect>("artifactItems"),
+                Tab.Materials or Tab.Tools => bagGrid.GetComponentInParent<ScrollRect>(),
+                _ => null
+            };
+            if (!list) return;
+            var height = ((RectTransform)view.Root.transform).rect.height;
+            listEntrance.Play(list.viewport, Vector2.left * (height * .09f), .18f, .45f);
         }
 
         private string ClassForTemplate(string templateId) =>

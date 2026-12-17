@@ -4,6 +4,7 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 #if UNITY_EDITOR
 using System.Collections;
 using System.Threading;
+using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.FoundationDemo;
 using NUnit.Framework;
@@ -15,6 +16,51 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FeatureNoticeTests
     {
+        [UnityTest]
+        public IEnumerator BannerOpensFromTheCentreBeforeCopyAndRestoresAfterAnInterruptedOpening()
+        {
+            var canvas = new GameObject("NoticeCanvas", typeof(RectTransform), typeof(Canvas));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/FeatureNotice.prefab");
+            var instance = Object.Instantiate(prefab, canvas.transform, false);
+            try
+            {
+                var view = FeatureNotice.ForInstance(instance);
+                var binder = new FeatureNoticeBinder(view);
+                var banner = instance.GetComponent<BindingMap>().Require<UnityEngine.UI.Image>("surface").rectTransform;
+                var authored = banner.localScale;
+                int closed = 0;
+                using (var first = new BindingScope(default))
+                {
+                    binder.Open(first, "Title", "Text", "Close", () => closed++);
+                    Assert.That(banner.localScale.y, Is.InRange(.01f, .1f), "Only a thin line is present on the first frame.");
+                    Assert.That(banner.localScale.x, Is.EqualTo(authored.x));
+                    Assert.That(view.Dismiss.transform.localScale, Is.EqualTo(Vector3.one));
+                    float pass = 1f - view.Dismiss.GetComponent<UnityEngine.UI.Image>().color.a;
+                    if (QualitySettings.activeColorSpace == ColorSpace.Linear) pass = Mathf.LinearToGammaSpace(pass);
+                    Assert.That(pass, Is.InRange(.145f, .18f), "The separate sliced dim still attenuates the backdrop.");
+                    Assert.That(view.Title.GetComponent<CanvasGroup>().alpha, Is.Zero);
+                    Assert.That(view.Message.GetComponent<CanvasGroup>().alpha, Is.Zero);
+                }
+                Assert.That(instance.activeSelf, Is.False);
+                Assert.That(banner.localScale, Is.EqualTo(authored));
+                using var second = new BindingScope(default);
+                binder.Open(second, "Next", "Text", "Close", () => closed++);
+                Assert.That(banner.localScale.y, Is.LessThan(.1f));
+                yield return new WaitForSecondsRealtime(.5f);
+                Assert.That(banner.localScale, Is.EqualTo(authored));
+                Assert.That(view.Title.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
+                Assert.That(view.Message.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
+                view.Dismiss.onClick.Invoke();
+                yield return null;
+                Assert.That(banner.localScale, Is.EqualTo(authored), "A dismissal fades the open banner without folding it back.");
+                yield return new WaitForSecondsRealtime(.24f);
+                Assert.That(closed, Is.EqualTo(1));
+                Assert.That(instance.activeSelf, Is.False);
+            }
+            finally { Object.Destroy(canvas); }
+        }
+
         [UnityTest]
         public IEnumerator DismissalIsSingleUseAndClosingTheOwnerUnbindsTheReusableBanner()
         {

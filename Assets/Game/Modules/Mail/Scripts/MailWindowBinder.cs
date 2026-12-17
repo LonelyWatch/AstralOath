@@ -35,6 +35,7 @@ namespace AstralOath.Client.Mail
         private Func<string, Sprite> equipmentArt;
         private bool history, loading, submitting, showingCover;
         private int loadGeneration, detailGeneration;
+        private bool firstPage = true;
         private CancellationTokenSource detailRead;
         private float layerOpened=-1, singleUntil=-1, singleStarted, summaryAt;
         private CanvasGroup animatedLayer;
@@ -106,6 +107,14 @@ namespace AstralOath.Client.Mail
                 if(Closed || generation!=loadGeneration)return false;
                 if(page==null) {loading=false;_ = LoadAsync();return false;}
                 letters=page.items ?? Array.Empty<MailLetter>();RenderRows();Message(null);
+                if (firstPage)
+                {
+                    firstPage = false;
+                    // Start when the first response is on screen, even on a slow connection.
+                    var list = Get<ScrollRect>("scroll").viewport;
+                    float height = ((RectTransform)view.Root.transform).rect.height;
+                    new ListEntrance(scope).Play(list, Vector2.up * (height * .35f), .25f);
+                }
                 return true;
             }
             catch(OperationCanceledException) when(Closed) { return false; }

@@ -11,7 +11,7 @@ namespace AstralOath.Client.Common
         private readonly CanvasGroup surface;
         private readonly CancellationToken lifetime;
         private readonly Action<float> opacityChanged;
-        private bool curtain;
+        private bool curtain, panel;
         private int revision;
 
         public WindowFade(CanvasGroup surface, CancellationToken lifetime, Action<float> opacityChanged = null)
@@ -24,8 +24,10 @@ namespace AstralOath.Client.Common
             surface.interactable = true;
         }
 
-        // Only full-screen curtains need a visible ramp even after a blocking frame.
-        // A normal panel or a time-coded effect must stay on its original clock.
+        // Opt in ordinary overlays, never a cue on an authored combat or reward timeline.
+        public static WindowFade ForPanel(CanvasGroup surface, CancellationToken lifetime)
+            => new WindowFade(surface, lifetime) { panel = true };
+
         public static WindowFade ForCurtain(CanvasGroup surface, CancellationToken lifetime)
             => new WindowFade(surface, lifetime) { curtain = true };
 
@@ -65,13 +67,22 @@ namespace AstralOath.Client.Common
         {
             float from = surface.alpha;
             double start = startRealtime ?? Time.unscaledTimeAsDouble;
-            bool smoothCurtain = curtain && !startRealtime.HasValue && seconds > 0f && from != target;
+            // A reversal only travels the remaining distance. A close on the opening frame
+            // still yields before releasing the caller's click binding.
+            bool limited = !startRealtime.HasValue && (curtain || panel) && seconds > 0f && from != target;
+            if (limited && panel) seconds *= Mathf.Abs(target - from);
+            int lastFrame = Time.frameCount;
             float t = 0f;
             while (surface && mine == revision && !lifetime.IsCancellationRequested)
             {
                 double now = startRealtime.HasValue ? Time.realtimeSinceStartupAsDouble : Time.unscaledTimeAsDouble;
-                float elapsed = (float)((now - start) / seconds);
-                t = smoothCurtain ? CurtainProgress(t, elapsed) : Mathf.Clamp01(elapsed);
+                float elapsed = seconds <= 0f ? 1f : (float)((now - start) / seconds);
+                if (!limited) t = Mathf.Clamp01(elapsed);
+                else if (Time.frameCount != lastFrame)
+                {
+                    lastFrame = Time.frameCount;
+                    t = CurtainProgress(t, elapsed);
+                }
                 float progress=opacityCurve==null?Mathf.SmoothStep(0f,1f,t):opacityCurve.Evaluate(t);
                 surface.alpha = Mathf.Lerp(from,target,progress);
                 opacityChanged?.Invoke(surface.alpha);
