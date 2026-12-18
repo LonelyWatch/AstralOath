@@ -201,6 +201,111 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ArtifactEnhancementShowsSelectionAndKeepsCurrentExperience()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var target = art.Catalog.Get("efk03");
+            var account = new HeroInventorySnapshot { capacity = 1000, used = 1, heroes = new[] {
+                new HeroInventoryItem { instanceId = "hero", templateId = "c1001", level = 1, stars = 3 } } };
+            int start = art.Catalog.ExperienceForLevel(18);
+            int offset = (art.Catalog.ExperienceForLevel(19) - start) * 45 / 100;
+            var inventory = new ArtifactInventorySnapshot { capacity = 400, used = 3,
+                materials = new ArtifactInventoryMaterials { gold = 148663236, epicCharm = 10, greaterCharm = 29, lesserCharm = 182 },
+                artifacts = new[] {
+                    new ArtifactInventoryItem { instanceId = "target", templateId = target.Id, level = 18,
+                        experience = start + offset, limitBreaks = 5, locked = true },
+                    new ArtifactInventoryItem { instanceId = "spare", templateId = "efw03" },
+                    new ArtifactInventoryItem { instanceId = "spare2", templateId = "efm03" } } };
+            using var scope = new BindingScope(default);
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"),
+                _ => throw new System.InvalidOperationException("Unexpected artifact request"), scope.Token);
+            HeroInventoryBinder binder = null;
+            var open = OpenArtifactMaterialReview(false, scope, api, art, account, inventory, value => binder = value);
+            yield return Wait(() => open.IsCompleted, "Inventory did not open.");
+            var bag = open.GetAwaiter().GetResult();
+            Click(bag, "tabArtifacts");
+            Click(bag, "artifactAction_enhance");
+            var page = bag.Require<BindingMap>("artifactEnhancement");
+            var original = bag.transform.parent;
+            yield return new WaitForSecondsRealtime(.3f);
+            var folder = System.Environment.GetEnvironmentVariable("ASTRAL_ARTIFACT_FORGE_CAPTURE");
+            var results = new System.Collections.Generic.List<float>();
+            foreach (var size in new[] { new Vector2Int(2464,1200), new Vector2Int(1920,1080), new Vector2Int(1536,960) })
+            {
+                using var render = new AnchorRenderScope(size);
+                bag.transform.SetParent(render.Root.transform, false);
+                try
+                {
+                    void CapturePage(string state)
+                    {
+                        render.Layer();
+                        Canvas.ForceUpdateCanvases();
+                        if (!string.IsNullOrEmpty(folder))
+                            render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0,0,size.x,size.y) }, folder, null);
+                    }
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    yield return null;
+                    CapturePage("Empty");
+                    float initial = page.Require<RectTransform>("fill").localScale.x;
+                    Assert.That(initial, Is.EqualTo(.45f).Within(.001f));
+                    for (int i = 0; i < 2; i++)
+                        Click(VisibleRows(page, "candidates").Single(card => card.name == NodeLabel.Format("epicCharm")), "artifactCardButton");
+                    CapturePage("Added");
+                    Assert.That(page.Require<GameText>("experienceGain").text, Does.Contain("EXP"));
+                    Assert.That(page.Require<Image>("materialFlash1").color.a, Is.GreaterThan(.9f));
+                    Assert.That(page.Require<Image>("previewFill").enabled, Is.True);
+                    Assert.That(page.Require<BindingMap>("gainBadge").gameObject.activeSelf, Is.True);
+                    Assert.That(page.Require<Image>("nextArrow").enabled, Is.True);
+                    yield return new WaitForSecondsRealtime(.32f);
+                    CapturePage("Preview");
+                    results.Add(page.Require<RectTransform>("fill").localScale.x);
+                    Assert.That(page.Require<GameText>("nextRank").text, Is.Not.Empty);
+                    Assert.That(page.Require<GameText>("gain").text, Is.Not.Empty);
+                    Assert.That(page.Require<GameText>("level").text, Is.EqualTo("+18"));
+                    Click(page, "remove1");
+                    Click(page, "remove0");
+                    CapturePage("Removed");
+                    Assert.That(page.Require<Image>("previewFill").enabled, Is.False);
+                    Assert.That(page.Require<BindingMap>("gainBadge").gameObject.activeSelf, Is.False);
+                    Assert.That(page.Require<Image>("nextArrow").enabled, Is.False);
+                    Assert.That(page.Require<GameText>("nextRank").text, Is.Empty);
+                    Assert.That(page.Require<GameText>("gain").text, Is.Empty);
+                    Assert.That(page.Require<GameText>("cost").text, Is.EqualTo("0"));
+
+                    // Seek only the visual feedback on an already empty tray. No inventory write.
+                    if (size.x != 2464) continue;
+                    const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                    var artifacts = typeof(HeroInventoryBinder).GetField("artifacts", flags).GetValue(binder);
+                    var type = artifacts.GetType();
+                    type.GetMethod("BeginEnhancementFeedback", flags).Invoke(artifacts, new object[] { 2 });
+                    void Seek(float age, string state)
+                    {
+                        type.GetField("successTime", flags).SetValue(artifacts, Time.unscaledTime - age);
+                        CapturePage(state);
+                    }
+                    Seek(.04f, "Consume");
+                    Assert.That(page.Require<Image>("materialFlash1").color.a, Is.GreaterThan(.8f));
+                    Assert.That(page.Require<Image>("materialFlash2").color.a, Is.Zero);
+                    Seek(1.1f, "Surge");
+                    Assert.That(page.Require<Image>("success").color.a, Is.GreaterThan(.9f));
+                    Assert.That(page.Require<Image>("materialFlash1").color.a, Is.Zero);
+                    Seek(1.60f, "Flash");
+                    Assert.That(page.Require<Image>("targetFlash").color.a, Is.GreaterThan(.9f));
+                    Seek(2f, "Settled");
+                    Assert.That(page.Require<Image>("targetFlash").color.a, Is.Zero);
+                    Assert.That(inventory.artifacts[0].experience, Is.EqualTo(start + offset));
+                }
+                finally { bag.transform.SetParent(original, false); }
+            }
+            Assert.That(results, Has.All.EqualTo(.45f).Within(.001f),
+                "Selection previews must not overwrite the current XP fill.");
+            Assert.That(page.Require<Image>("targetLock").enabled, Is.True);
+            Assert.That(Enumerable.Range(0,5).Count(i => page.Require<Image>("star" + i).enabled), Is.EqualTo(target.Stars));
+            Assert.That(page.Require<GameText>("experienceGain").text, Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator ArtifactMaterialReviewCapturesTheOriginalSixStates()
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
@@ -314,7 +419,8 @@ namespace AstralOath.Client.Tests
         }
 
         private async Task<BindingMap> OpenArtifactMaterialReview(bool roster,BindingScope scope,ArtifactInventoryApi api,
-            ArtifactArtCatalog art,HeroInventorySnapshot account,ArtifactInventorySnapshot inventory)
+            ArtifactArtCatalog art,HeroInventorySnapshot account,ArtifactInventorySnapshot inventory,
+            System.Action<HeroInventoryBinder> captureBinder = null)
         {
             priorScene=SceneManager.GetActiveScene();
             home=SceneManager.CreateScene("Artifact material review");
@@ -336,6 +442,7 @@ namespace AstralOath.Client.Tests
             var binder=new HeroInventoryBinder(view, heroArt, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),locale,_=>Task.FromResult(account),()=>Task.CompletedTask,
                 art,api,fetchArtifacts:_=>Task.FromResult(inventory));
             await binder.OpenAsync(roster,scope,account,inventory);
+            captureBinder?.Invoke(binder);
             return view.Root.GetComponent<BindingMap>();
         }
     }

@@ -87,6 +87,14 @@ namespace AstralOath.Client.Tests
                 Assert.That(map.Require<GameText>("subName2").text, Does.Contain("<color=#FF7E00>(1)</color>"));
                 Assert.That(map.Require<GameText>("score").text, Does.Contain("(+8)"));
                 Assert.That(map.Require<RawImage>("subSweep2").enabled, Is.True);
+                foreach (var (band, number) in new[] { ("subSweep2", "subValue2"), ("scoreSweep", "score") })
+                {
+                    var sweep = map.Require<RawImage>(band);
+                    var text = map.Require<GameText>(number);
+                    Assert.That(sweep.transform.parent, Is.EqualTo(text.transform.parent));
+                    Assert.That(sweep.transform.GetSiblingIndex(), Is.LessThan(text.transform.GetSiblingIndex()),
+                        "The bright sweep must stay behind readable result numbers.");
+                }
                 Reveal(Item(6, 2600, 1000, 1200), "critDamageBp");
                 Assert.That(map.Require<GameText>("mainValue").text, Is.EqualTo("26%"));
                 Assert.That(map.Require<GameText>("subValue2").text, Does.Contain("(+5%)"));

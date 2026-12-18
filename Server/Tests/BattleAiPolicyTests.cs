@@ -55,6 +55,33 @@ public sealed class BattleAiPolicyTests
         Assert.Equal(("hero.s2", "wounded"), (explicitHeal.SkillId, explicitHeal.TargetId));
     }
 
+    [Theory]
+    [InlineData(false, 40)]
+    [InlineData(true, 90)]
+    public void SelfTargetedSupportKeepsCasterAsTargetWhenAllyNeedsHelp(bool cleanse, int health)
+    {
+        var catalog = Catalog("soul_weaver", "all_allies", "self");
+        var effect = catalog.effects.Single(row => row.skillId == "hero.s3");
+        effect.operation = cleanse ? "cleanse_all" : "heal";
+        effect.recipient = cleanse ? "allies" : "self";
+        var match = new BattleMatch("ai", 1, 0, new BattleFormation(new[]
+        {
+            Unit("actor", "hero", Ally, 2, Fire, speed: 100),
+            Unit("wounded", "target", Ally, 1, Wind, health),
+            Unit("enemy", "target", Enemy, 1, Wind, speed: 101)
+        }), new ApplyDebuffThenResolve(new BattleSkillResolver(catalog)));
+        Assert.Equal(BattleCommandStatus.Accepted,
+            match.Submit(new BattleSkillCommand("ai", 1, 1, "debuff", "enemy", "target.s1", "wounded")).Status);
+
+        var policy = new BattleAiPolicy(catalog);
+        var choice = policy.ChooseAction(match.Snapshot);
+        Assert.Equal(("hero.s3", "actor"), (choice.SkillId, choice.TargetId));
+        Assert.True(policy.CanSelectTarget(match.Snapshot, choice.SkillId, choice.TargetId));
+        var result = Submit(match, choice);
+        Assert.Equal(BattleCommandStatus.Accepted, result.Status);
+        if (cleanse) Assert.Null(result.Snapshot.GetUnit("wounded").GetStatus(BattleStatusKind.DefenseDown));
+    }
+
     [Fact]
     public void RelevantCleansePrecedesHealAndCanTargetAHealthyAlly()
     {

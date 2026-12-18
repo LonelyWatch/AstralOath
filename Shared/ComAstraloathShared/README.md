@@ -1,5 +1,9 @@
 # AstralOath.Shared
 
+## 自动战斗的辅助技能目标
+
+BattleAiPolicy 根据全队的异常状态和生命比例决定是否优先辅助，再按同一个 ChooseTarget 规则取得技能的合法主目标。塔玛林尔 S3 即使为队友净化，主目标也必须为施法者。自动行动和手动选技共用此限制。
+
 ## 资源副本快照
 
 RulesVersion 29 沿既有纯C#内核建立玩家持有英雄对配置怪物的连续PvE战斗，保留原阵位、成长、装备及明确的 MonsterDefinition／MonsterRank 身份。原怪物通过 `BattleMonsterCatalog` 注册定义、技能、效果、召唤模板与数值锚点；不把英雄或重命名的Slime当成其他怪物。网络、数据库、Unity资源及动画时钟仍在共享层外。

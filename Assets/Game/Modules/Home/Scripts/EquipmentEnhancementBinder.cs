@@ -31,6 +31,19 @@ namespace AstralOath.Client.Home
         private readonly Dictionary<string, int> selected = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly UiAudioPlayback.OneShots sounds = new UiAudioPlayback.OneShots();
         private readonly EquipmentItemCardBinder card, thumbnail;
+        private readonly NotificationBadgeBinder previewBadge;
+        private readonly GameToastBinder notice;
+        private readonly RectTransform stone, stoneGlow, inner;
+        private readonly RectTransform[] stars = new RectTransform[3];
+        private readonly Image glow, success, cardFlash, lightning;
+        private readonly Image[] flashes = new Image[5];
+        private readonly RawImage[] sweeps = new RawImage[5];
+        private readonly Image[,] sparks = new Image[5, 6];
+        private readonly GameText gain;
+        private readonly Image experienceFill;
+        private int consumed;
+        private long previewXp;
+        private float previewStart;
         private EquipmentInventorySnapshot inventory;
         private EquipmentInventorySnapshot presentedReceipt;
         private EquipmentInventoryItem target;
@@ -71,6 +84,28 @@ namespace AstralOath.Client.Home
             this.statArt = statArt; this.statValue = statValue; this.gradeName = gradeName; this.setLabel = setLabel;
             card = new EquipmentItemCardBinder(Get<BindingMap>("card"));
             thumbnail = new EquipmentItemCardBinder(Get<BindingMap>("thumbnail"));
+            previewBadge = new NotificationBadgeBinder(Get<BindingMap>("previewBadge"));
+            notice = new GameToastBinder(GameToast.ForInstance(Get<GameObject>("successToast")));
+            gain = Get<GameText>("gain");
+            experienceFill = Get<RectTransform>("fill").GetComponent<Image>();
+            stone = Get<RectTransform>("stone");
+            stoneGlow = Get<RectTransform>("stone_glow");
+            inner = Get<RectTransform>("panta_in");
+            glow = Get<Image>("glow");
+            success = Get<Image>("success");
+            cardFlash = Get<Image>("CardFlash");
+            lightning = Get<Image>("Lightning");
+            for (int i = 0; i < stars.Length; i++) stars[i] = Get<RectTransform>("star_0" + (i + 1));
+            for (int i = 0; i < flashes.Length; i++)
+            {
+                flashes[i] = Get<Image>("ingredientFlash" + i);
+                var burst = Get<BindingMap>("burst" + i);
+                for (int j = 0; j < sparks.GetLength(1); j++) sparks[i, j] = burst.Require<Image>("spark" + j);
+                sweeps[i] = Get<RawImage>(i < 4 ? "subSweep" + i : "scoreSweep");
+                Get<GameButton>("remove" + i).KeepBrightnessWhenDisabled = true;
+            }
+            // Both cards display the same read-only equipment. Their art should stay fully lit.
+            card.Select.KeepBrightnessWhenDisabled = thumbnail.Select.KeepBrightnessWhenDisabled = true;
             void Hook(string key, UnityAction action)
             {
                 var control = Get<GameButton>(key);
@@ -206,6 +241,7 @@ namespace AstralOath.Client.Home
 
         private void BindLabels()
         {
+            Get<GameText>("quantityDismiss").text = locale.Resolve("home.growth.close");
             foreach (var key in new[] { "title", "materialsTitle", "scoreLabel", "overflow", "arcaneLabel", "quantityTitle", "quantityInstruction" })
                 Get<GameText>(key).text = L(key);
             foreach (var key in new[] { "submit", "clear", "auto", "quantityConfirm" })
@@ -287,7 +323,11 @@ namespace AstralOath.Client.Home
                 _ => new Color32(181, 181, 181, 255)
             };
             Get<GameText>("set").text = setLabel(target);
+            var setIcon = Get<Image>("setIcon");
+            setIcon.sprite = Get<BindingMap>("thumbnail").Require<Image>("setIcon").sprite;
+            setIcon.enabled = setIcon.sprite;
             var icon = Get<Image>("mainIcon"); icon.sprite = statArt(target.mainStat); icon.enabled = icon.sprite;
+            int scoreDelta = resultDisplay?.ScoreDelta(target) ?? 0;
             Get<GameText>("mainName").text = StatName(target.mainStat.kind);
             Get<GameText>("mainValue").text = statValue(target.mainStat);
             long exp = SelectionExperience(); int next = PreviewLevel(target.xp + exp);
@@ -301,25 +341,38 @@ namespace AstralOath.Client.Home
                 Get<GameText>("subValue" + i).text = stat == null ? "" : statValue(stat) + (delta <= 0 ? "" : " <color=#FF7E00>" +
                     F("delta", statValue(new EquipmentStatValue { kind = stat.kind, value = delta })) + "</color>");
                 Color color = delta <= 0 ? (Color)new Color32(171, 179, 191, 255) : Color.white;
-                Get<GameText>("subName" + i).color = color;
-                Get<GameText>("subValue" + i).color = color;
+                Get<GameText>("subName" + i).color = delta > 0 ? Color.white : new Color32(119, 120, 132, 255);
+                var value = Get<GameText>("subValue" + i);
+                value.color = color;
+                value.margin = new Vector4(0, 0, scoreDelta <= 0 ? 18 : delta > 0 ? 18 : 101, 0);
             }
-            int scoreDelta = resultDisplay?.ScoreDelta(target) ?? 0;
+            Get<GameText>("score").margin = new Vector4(0, 0, scoreDelta > 0 ? 40 : 18, 0);
             Get<GameText>("score").text = Number(EquipmentScoreCalculator.Calculate(target.ToPiece())) +
                 (scoreDelta <= 0 ? "" : "<color=#FF7E00>" + F("delta", Number(scoreDelta)) + "</color>");
-            Get<GameText>("balance").text = Number(inventory.materials?.gold ?? 0);
+            // During the forge animation the new wallet is already authoritative. Keep the
+            // previous attributes and recipe price until the result cue, without a second deduction.
+            var wallet = animating ? presentedReceipt : inventory;
+            Get<GameText>("balance").text = Number(wallet.materials?.gold ?? 0);
             Get<GameText>("cost").text = Number(Cost());
-            Get<GameText>("gain").text = exp == 0 ? "" : F("experienceGain", Number(exp));
-            Get<GameText>("nextLevel").text = next > target.enhanceLevel ? "+" + next : "";
+            if (exp != previewXp)
+            {
+                previewXp = exp;
+                previewStart = Time.unscaledTime;
+                gain.alpha = 1;
+            }
+            gain.text = exp == 0 || animating ? "" : F("experienceGain", Number(exp));
+            previewBadge.Set(false, next > target.enhanceLevel ? next : 0);
             long start = Supported ? profile.xpThresholds[target.enhanceLevel] : 0;
             long required = Supported && target.enhanceLevel < 15 ? profile.xpThresholds[target.enhanceLevel + 1] - start : 0;
             Get<GameText>("experience").text = target.enhanceLevel == 15 ? L("maxExperience") : F("experience", Number(target.xp + exp - start), Number(required));
-            Get<RectTransform>("fill").localScale = new Vector3(required == 0 ? 1 : Mathf.Clamp01((float)(target.xp + exp - start) / required), 1, 1);
+            var fill = experienceFill.rectTransform;
+            experienceFill.color = exp > 0 ? new Color32(183, 191, 206, 204) : new Color32(174, 139, 74, 255);
+            fill.localScale = new Vector3(required == 0 ? 1 : Mathf.Clamp01((float)(target.xp + exp - start) / required), 1, 1);
             Get<GameText>("status").text = message ?? "";
             var selectedRules = SelectedRules();
             for (int i = 0; i < 5; i++)
             {
-                var material = i < selectedRules.Length ? selectedRules[i] : null;
+                var material = i < selectedRules.Length && (!animating || i >= consumed) ? selectedRules[i] : null;
                 var image = Get<Image>("ingredient" + i); image.sprite = material == null ? null : MaterialIcon(material); image.enabled = image.sprite;
                 var quality = Get<Image>("ingredientQuality" + i);
                 quality.sprite = material == null ? null : Get<Image>("materialQuality" + Array.FindIndex(materials,row=>row.id==material.id)).sprite;
@@ -333,12 +386,19 @@ namespace AstralOath.Client.Home
                 map.gameObject.SetActive(row != null); if (row == null) continue;
                 map.Require<Image>("icon").sprite = MaterialIcon(row);
                 map.Require<GameText>("name").text = L((target.slot == "ring" || target.slot == "necklace" ? "accessory" : "equipment") + "Material" + i);
-                map.Require<GameText>("experience").text = F("materialExperience", Number(row.experience));
+                map.Require<GameText>("experience").text = Number(row.experience);
                 map.Require<GameText>("quantityLabel").text = L("quantityLabel");
-                map.Require<GameText>("quantity").text = Quantity(row.id) == 0 ? Number(Balance(row.id)) : F("selectedQuantity", Number(Balance(row.id) - Quantity(row.id)), Quantity(row.id));
-                map.Require<GameText>("quantity").color = Quantity(row.id) > 0 ? new Color32(112, 172, 42, 255) : Color.white;
-                map.Require<GameButton>("select").interactable = Editable && Balance(row.id) > 0;
+                int reserved = animating ? 0 : Quantity(row.id);
+                long stock = wallet.materials?.items?.FirstOrDefault(item => item.kind == row.id)?.quantity ?? 0;
+                map.Require<GameText>("quantity").text = reserved == 0 ? Number(stock) : F("selectedQuantity", Number(stock - reserved), reserved);
+                map.Require<GameText>("quantity").color = reserved > 0 ? new Color32(112, 172, 42, 255) : Color.white;
+                var select = map.Require<GameButton>("select");
+                select.KeepBrightnessWhenDisabled = animating && stock > 0;
+                select.interactable = Editable && stock > 0;
             }
+            Get<GameButton>("clear").KeepBrightnessWhenDisabled = Editable || animating;
+            Get<GameButton>("submit").KeepBrightnessWhenDisabled = Editable && exp == 0 || animating;
+            Get<GameButton>("auto").KeepBrightnessWhenDisabled = animating;
             Get<GameButton>("submit").interactable = !submitting && !animating && (retryMaterials != null || (Editable && exp > 0 && Cost() <= (inventory.materials?.gold ?? 0)));
             Get<GameButton>("clear").interactable = Editable && selected.Count > 0;
             Get<GameButton>("auto").interactable = Editable;
@@ -372,7 +432,7 @@ namespace AstralOath.Client.Home
                 lastResult = receipt.result;
                 changed(receipt.inventory);
                 retryMaterials = null; requestId = null; message = null;
-                animating = true; animationStart = Time.unscaledTime; startPlayed = finishPlayed = false;
+                animating = true; consumed = 0; animationStart = Time.unscaledTime; startPlayed = finishPlayed = false;
                 _ = panels.SetVisibleAsync(Get<GameObject>("autoPopup"), false); _ = panels.SetVisibleAsync(Get<GameObject>("quantityPopup"), false);
                 Refresh();
             }
@@ -409,8 +469,6 @@ namespace AstralOath.Client.Home
         {
             if (Closed || !view.Root.activeInHierarchy) return;
             float idle = Time.unscaledTime - idleStart;
-            var speeds = new[] { ("star_01", 8f), ("star_02", -7f), ("star_03", 10f), ("panta_in", -9f), ("stone", 23f) };
-            foreach (var (key, speed) in speeds) Get<RectTransform>(key).localEulerAngles = new Vector3(0, 0, idle * speed);
             float elapsed = animating ? Time.unscaledTime - animationStart : -1;
             if (animating && elapsed >= .48f && !startPlayed) { startPlayed = true; Play("startSound"); }
             if (animating && elapsed >= 2.21f && !finishPlayed)
@@ -419,11 +477,7 @@ namespace AstralOath.Client.Home
                 if (lastResult?.successTier == "good") Play("goodSound");
                 else if (lastResult?.successTier == "great") Play("greatSound");
             }
-            float glow = .28f + Mathf.Sin(idle * 6) * .05f + (elapsed < 0 ? 0 : Mathf.Exp(-Mathf.Pow((elapsed - .2f) / .18f, 2)) * .65f);
-            float flare = elapsed < 0 ? 0 : Mathf.Exp(-Mathf.Pow((elapsed - 1.7f) / .23f, 2));
-            SetAlpha(Get<Image>("glow"), glow); SetAlpha(Get<Image>("success"), flare);
-            for (int i = 0; i < 5; i++) SetAlpha(Get<Image>("ingredientFlash" + i), i < selected.Count && elapsed >= 0 ?
-                Mathf.Exp(-Mathf.Pow((elapsed - .2f - .1f * i) / .20f, 2)) : 0);
+            UpdateDial(idle, elapsed);
             if (animating && elapsed >= 2.25f)
             {
                 inventory = presentedReceipt;
@@ -435,8 +489,13 @@ namespace AstralOath.Client.Home
                 resultSweepScore = previousScore != EquipmentScoreCalculator.Calculate(target.ToPiece());
                 resultSweepStart = Time.unscaledTime;
                 presentedReceipt = null;
-                animating = false; selected.Clear(); message = lastResult.returnedPowderQuantity > 0
-                    ? F("successWithRefund", Number(lastResult.returnedPowderQuantity)) : target.enhanceLevel == 15 ? L("maximum") : L("success"); Refresh();
+                animating = false;
+                selected.Clear();
+                message = target.enhanceLevel == 15 ? L("maximum") : null;
+                Refresh();
+                if (Application.isPlaying)
+                    notice.Show(lastResult.returnedPowderQuantity > 0
+                        ? F("successWithRefund", Number(lastResult.returnedPowderQuantity)) : L("success"), scope);
             }
             UpdateResultSweeps();
         }
@@ -450,12 +509,78 @@ namespace AstralOath.Client.Home
             var uv = new Rect(frame % 8 / 8f, 1 - (frame / 8 + 1) / 4f, 1f / 8, 1f / 4);
             for (int i = 0; i < 5; i++)
             {
-                var image = Get<RawImage>(i < 4 ? "subSweep" + i : "scoreSweep");
+                var image = sweeps[i];
                 image.enabled = active && (i < 4 ? resultSweepRows[i] : resultSweepScore);
                 if (image.enabled) image.uvRect = uv;
             }
         }
-        private static void SetAlpha(Image image, float alpha) { var color = image.color; color.a = alpha; image.color = color; }
+
+        private void UpdateBurst(int index, float elapsed)
+        {
+            float age = elapsed - .36f - .1f * index;
+            bool active = animating && index < selected.Count && age >= 0 && age < .95f;
+            var flash = flashes[index];
+            if (!active && !flash.enabled) return;
+            flash.enabled = active;
+            if (active)
+                flash.color = new Color(.35f, .37f, 1, Mathf.Exp(-Mathf.Pow((age - .31f) / .31f, 2)));
+            // Reuse the six authored glints per cell. A staggered fan reproduces the short blue
+            // spray without allocating particle systems or starting coroutines on a closed page.
+            for (int j = 0; j < sparks.GetLength(1); j++)
+            {
+                var spark = sparks[index, j];
+                float phase = (age - (j % 3) * .062f) / .8f;
+                spark.enabled = active && phase > 0 && phase < 1;
+                if (!spark.enabled) continue;
+                float angle = (index * 1.4f + j * 2.4f);
+                float distance = (70 + j * 8) * (1 - Mathf.Pow(1 - phase, 3));
+                float brightness = Mathf.Sin(phase * Mathf.PI);
+                spark.color = new Color(.15f, .93f, 1, brightness);
+                spark.rectTransform.localScale = Vector3.one * (.45f + brightness * .55f);
+                spark.rectTransform.anchoredPosition = new Vector2(Mathf.Cos(angle) * distance,
+                    Mathf.Sin(angle) * distance + 125 * phase * phase);
+            }
+        }
+
+        // itemupgrade_main_v2. The stone and its luminous glyphs are attached to the same
+        // 16-second clockwise turn, while the inner seal runs counter-clockwise over 32 seconds.
+        private void UpdateDial(float idle, float elapsed)
+        {
+            float tail = resultSweepStart < 0 ? -1 : Time.unscaledTime - resultSweepStart;
+            float time = animating ? elapsed : tail >= 0 && tail < 1.1f ? 2.25f + tail : -1;
+            float pulse = time < 0 ? 0 : Mathf.InverseLerp(1.83f, 1.94f, time) * Mathf.InverseLerp(2.23f, 1.94f, time);
+            stone.localEulerAngles = stoneGlow.localEulerAngles = Vector3.back * (idle * 22.5f);
+            stone.localScale = stoneGlow.localScale = Vector3.one * (1 - .07f * pulse);
+            inner.localEulerAngles = Vector3.forward * (idle * 11.25f);
+            for (int i = 0; i < stars.Length; i++)
+                stars[i].localEulerAngles = Vector3.back * (idle * (8 + i));
+            float charge = time < 0 ? 0 : Mathf.InverseLerp(1.06f, 1.43f, time) * Mathf.InverseLerp(2.30f, 1.95f, time);
+            float release = time < 0 ? 0 : Mathf.InverseLerp(1.90f, 1.97f, time) * Mathf.InverseLerp(3.35f, 2.33f, time);
+            glow.color = new Color(.59f, .79f, 1, Mathf.Max(.95f * Mathf.PingPong(idle * .25f, 1), Mathf.Max(charge, release)));
+            var tint = Color.Lerp(new Color(.91f, .96f, 1), new Color(.75f, .51f, 1), Mathf.InverseLerp(1.45f, 1.92f, time));
+            cardFlash.color = new Color(tint.r, tint.g, tint.b, charge);
+            success.color = Color.Lerp(new Color(tint.r, tint.g, tint.b, charge), new Color(0, .65f, 1, release), release);
+            success.rectTransform.localScale = Vector3.one * (1 + pulse * .49f);
+            lightning.color = new Color(.51f, .73f, 1, .7f * Mathf.Max(charge, release));
+            lightning.rectTransform.localScale = Vector3.one * (1 + .45f * pulse);
+            if (previewXp > 0)
+            {
+                float previewTime = Time.unscaledTime - previewStart;
+                gain.alpha = Mathf.InverseLerp(1.7f, .96f, previewTime);
+                var color = experienceFill.color;
+                color.a = .49f + .39f * Mathf.Sin(previewTime * (2 * Mathf.PI / 1.35f));
+                experienceFill.color = color;
+            }
+            for (int i = 0; i < flashes.Length; i++) UpdateBurst(i, elapsed);
+            while (animating && consumed < selected.Count && elapsed >= .38f + .10f * consumed)
+            {
+                // This affects only the visual strip. The server owns the debit and the target roll.
+                Get<Image>("ingredient" + consumed).enabled = false;
+                Get<Image>("ingredientQuality" + consumed).enabled = false;
+                Get<GameText>("ingredientCount" + consumed).text = "";
+                consumed++;
+            }
+        }
     }
 
     // Each newly opened page owns this baseline; consecutive authoritative replies do not replace it.

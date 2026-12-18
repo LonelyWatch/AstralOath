@@ -99,21 +99,18 @@ namespace AstralOath.Shared.Battle
             var resurrection = available.FirstOrDefault(skill => skill.target == "one_ally_including_dead" &&
                 snapshot.Units.Any(unit => unit.Slot.Side == actor.Slot.Side && !unit.IsAlive && !unit.IsExtinct));
             if (resurrection != null) return ChooseTarget(snapshot, actor, resurrection, false);
-            var support = available.Where(skill => TargetsAllies(skill.target)).ToArray();
-            foreach (var skill in support)
+            // An ally may trigger support without being a legal primary target (e.g. a self-cast team cleanse).
+            BattleAiChoice firstSupport = null;
+            foreach (var skill in available.Where(skill => TargetsAllies(skill.target)))
             {
-                var target = BestAllyTarget(skill, actor, allies.Where(unit => skill.target != "one_other_ally" || unit != actor).ToArray());
-                if (target != null && CleanseScore(skill, actor, target, allies) > 0)
-                    return new BattleAiChoice(skill.id, target.InstanceId, false);
+                var choice = ChooseTarget(snapshot, actor, skill, false);
+                if (choice == null) continue;
+                firstSupport ??= choice;
+                if (CleanseScore(skill, actor, snapshot.GetUnit(choice.TargetId), allies) > 0)
+                    return choice;
             }
-            if (allies.Any(unit => IsBelowHalf(unit) && unit.GetStatus(BattleStatusKind.Unhealable) == null))
-            {
-                foreach (var skill in support)
-                {
-                    var target = BestAllyTarget(skill, actor, allies.Where(unit => skill.target != "one_other_ally" || unit != actor).ToArray());
-                    if (target != null) return new BattleAiChoice(skill.id, target.InstanceId, false);
-                }
-            }
+            if (firstSupport != null && allies.Any(unit => IsBelowHalf(unit) && unit.GetStatus(BattleStatusKind.Unhealable) == null))
+                return firstSupport;
             return available.Where(skill => skill.slot == 1)
                 .Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
         }

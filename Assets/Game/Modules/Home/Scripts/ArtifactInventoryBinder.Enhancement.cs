@@ -30,7 +30,16 @@ namespace AstralOath.Client.Home
         private string enhancementMessage;
         private float enhancementStart, successTime = float.NegativeInfinity, materialWidth;
         private RectTransform[] rotatingRunes;
-        private Image runeGlow, successFlash;
+        private Image runeGlow, successFlash, targetFlash, previewFill;
+        private readonly Image[] materialFlashes = new Image[EnhancementSlots];
+        private NotificationBadgeBinder nameBadge, levelBadge, gainBadge;
+        private RectTransform nameBadgeRoot;
+        private GameText experienceGain;
+        private readonly Image[] targetStars = new Image[5];
+        private Image surgeRing;
+        private Sprite experienceStamp, flashArt;
+        private float materialAddedAt = float.NegativeInfinity;
+        private int flashedMaterials;
         private bool EnhancementOpen => enhancementTarget != null;
         private T EnhancementControl<T>(string key) where T : UnityEngine.Object => enhancementPage.Require<T>(key);
 
@@ -46,11 +55,24 @@ namespace AstralOath.Client.Home
                 .Select(EnhancementControl<RectTransform>).ToArray();
             runeGlow = EnhancementControl<Image>("glow");
             successFlash = EnhancementControl<Image>("success");
+            targetFlash = EnhancementControl<Image>("targetFlash");
+            previewFill = EnhancementControl<Image>("previewFill");
+            experienceGain = EnhancementControl<GameText>("experienceGain");
+            var namePlate = EnhancementControl<BindingMap>("nameBadge");
+            nameBadgeRoot = (RectTransform)namePlate.transform;
+            nameBadge = new NotificationBadgeBinder(namePlate);
+            levelBadge = new NotificationBadgeBinder(EnhancementControl<BindingMap>("levelBadge"));
+            gainBadge = new NotificationBadgeBinder(EnhancementControl<BindingMap>("gainBadge"));
+            for (int i = 0; i < targetStars.Length; i++) targetStars[i] = EnhancementControl<Image>("star" + i);
+            surgeRing = EnhancementControl<Image>("surgeRing");
+            experienceStamp = EnhancementControl<Image>("gainStamp").sprite;
+            flashArt = EnhancementControl<Image>("materialFlash0").sprite;
             EnhancementControl<GameButton>("back").FeedbackSound = GameUiFeedback.Sound.PageBack;
             BindAction(scope, EnhancementControl<GameButton>("back"), _ => { BackEnhancement(); return Task.CompletedTask; });
             BindAction(scope, EnhancementControl<GameButton>("submit"), SubmitEnhancementAsync);
             BindAction(scope, EnhancementControl<GameButton>("sort"), _ =>
             {
+                if (busy) return Task.CompletedTask;
                 sortMaterialsByLevel = !sortMaterialsByLevel;
                 materialList.content.anchoredPosition = Vector2.zero;
                 RefreshEnhancement();
@@ -61,11 +83,13 @@ namespace AstralOath.Client.Home
                 int index = i;
                 var remove = EnhancementControl<GameButton>("remove" + i);
                 ingredientTiles[i] = (RectTransform)remove.transform;
+                materialFlashes[i] = EnhancementControl<Image>("materialFlash" + i);
                 BindAction(scope, remove, _ =>
                 {
                     if (CanEditEnhancement() && index < ingredients.Count)
                     {
                         ingredients.RemoveAt(index);
+                        ClearMaterialFeedback();
                         enhancementMessage = null;
                         RefreshEnhancement();
                     }
@@ -96,7 +120,7 @@ namespace AstralOath.Client.Home
             if (retry) ingredients.AddRange(prior.inputs);
             enhancementMessage = retry ? "action_failed" : null;
             enhancementStart = Time.unscaledTime;
-            successTime = float.NegativeInfinity;
+            ClearMaterialFeedback();
             materialList.StopMovement();
             materialList.content.anchoredPosition = Vector2.zero;
             ingredientTray.StopMovement();
@@ -180,7 +204,8 @@ namespace AstralOath.Client.Home
             void Change(string key, int current, int next)
             {
                 Value(key, current.ToString(CultureInfo.InvariantCulture));
-                Value(key + "Gain", next > current ? Format("gain", next - current) : "");
+                Value(key + "Gain", next > current ? (next - current).ToString(CultureInfo.InvariantCulture) : "");
+                EnhancementControl<Image>(key + "Arrow").enabled = next > current;
             }
             Value("grade", Local("materialRarity" + template.Stars));
             EnhancementControl<GameText>("grade").color = template.Stars switch
@@ -190,18 +215,35 @@ namespace AstralOath.Client.Home
             Value("name", template.Name);
             SetImage(EnhancementControl<Image>("portrait"), entry.combatIcon);
             Value("level", target.level > 0 ? Plus(target.level) : "");
+            EnhancementControl<Image>("targetLock").enabled = target.locked;
+            for (int i = 0; i < targetStars.Length; i++)
+            {
+                targetStars[i].enabled = i < template.Stars;
+                targetStars[i].rectTransform.anchoredPosition = new Vector2((i - (template.Stars - 1) * .5f) * 27, -75);
+            }
+            nameBadge.Set(false, target.level, 30);
+            levelBadge.Set(false, target.level, 30);
+            var name = EnhancementControl<GameText>("name");
+            nameBadgeRoot.anchoredPosition = new Vector2(Mathf.Clamp(name.GetPreferredValues(template.Name).x - name.margin.z + 7,
+                0, Mathf.Max(0, name.rectTransform.rect.width - nameBadgeRoot.rect.width)), -3);
             Change("attack", template.AttackAt(target.level), template.AttackAt(nextLevel));
             Change("health", template.HealthAt(target.level), template.HealthAt(nextLevel));
             Change("cap", 15 + 3 * target.limitBreaks, cap);
             Value("rank", Format("skillRank", 1 + target.level / 3));
             Value("skill", template.DescriptionAt(target.level));
             bool skillChanges = nextLevel / 3 > target.level / 3;
+            EnhancementControl<Image>("nextRule").enabled = skillChanges;
+            EnhancementControl<Image>("nextArrow").enabled = skillChanges;
             Value("nextRank", skillChanges ? Format("skillRank", 1 + nextLevel / 3) : "");
             Value("nextSkill", skillChanges ? template.DescriptionAt(nextLevel) : "");
             Value("exp", Format("expProgress", (nextExp - currentLevelStart).ToString("N0"), required.ToString("N0")));
             Value("gain", nextLevel > target.level ? Plus(nextLevel - target.level) : "");
-            EnhancementControl<RectTransform>("fill").localScale = new Vector3(required == 0 ? 1f :
-                Mathf.Clamp01((float)(nextExp - currentLevelStart) / required), 1, 1);
+            gainBadge.Set(false, nextLevel - target.level, 30);
+            // The gold portion represents owned XP, with the pending increase behind it.
+            float Fraction(int xp) => required <= 0 ? 1 : Mathf.Clamp01((float)(xp - currentLevelStart) / required);
+            EnhancementControl<RectTransform>("fill").localScale = new Vector3(Fraction(target.experience), 1, 1);
+            previewFill.enabled = nextExp > target.experience;
+            previewFill.rectTransform.localScale = new Vector3(Fraction(nextExp), 1, 1);
             Value("balance", (snapshot.materials?.gold ?? 0).ToString("N0"));
             Value("cost", catalog.EnhancementCost(experience).ToString("N0"));
             string status = enhancementMessage ?? (preview.Valid ? null : "experienceCap");
@@ -256,7 +298,7 @@ namespace AstralOath.Client.Home
         private void ArrangeMaterialList()
         {
             materialWidth = Mathf.Max(1f, materialList.viewport.rect.width);
-            float height = materialWidth * 145f / 358f;
+            float height = materialWidth * 142f / 358f;
             materialList.content.sizeDelta = new Vector2(0, availableMaterials.Count * height);
             var offset = materialList.content.anchoredPosition;
             offset.y = Mathf.Clamp(offset.y, 0, Mathf.Max(0, materialList.content.sizeDelta.y - materialList.viewport.rect.height));
@@ -264,13 +306,13 @@ namespace AstralOath.Client.Home
             DrawMaterialRows();
         }
 
-        private void ScrollMaterials(Vector2 _) { if (EnhancementOpen && materialWidth > 1) DrawMaterialRows(); }
+        private void ScrollMaterials(Vector2 _) { if (!busy && EnhancementOpen && materialWidth > 1) DrawMaterialRows(); }
 
         private void DrawMaterialRows()
         {
             if (materialWidth <= 1) return;
             var preview = EnhancementPreview();
-            float stride = materialWidth * 145f / 358f;
+            float stride = materialWidth * 142f / 358f;
             int first = Mathf.Max(0, Mathf.FloorToInt(materialList.content.anchoredPosition.y / stride) - 1);
             int count = Mathf.Clamp(availableMaterials.Count - first, 0, Mathf.CeilToInt(materialList.viewport.rect.height / stride) + 3);
             for (int i = 0; i < count; i++)
@@ -284,14 +326,23 @@ namespace AstralOath.Client.Home
                         if (!CanEditEnhancement()) return Task.CompletedTask;
                         var material = availableMaterials.FirstOrDefault(choice => global::AstralOath.Client.Core.NodeLabel.Format((choice.instanceId ?? choice.kind)) == row.Root.name);
                         if (material == null) return Task.CompletedTask;
-                        if (!CanAddEnhancement(material, EnhancementPreview()))
+                        var current = EnhancementPreview();
+                        if (!CanAddEnhancement(material, current))
                         {
                             enhancementMessage = "experienceCap";
                             RefreshEnhancement();
                             return Task.CompletedTask;
                         }
                         if (ingredients.Count == EnhancementSlots) enhancementMessage = "maxMaterials";
-                        else { ingredients.Add(material); enhancementMessage = null; }
+                        else
+                        {
+                            ClearMaterialFeedback();
+                            ingredients.Add(material);
+                            enhancementMessage = null;
+                            int added = EnhancementPreview().Experience - current.Experience;
+                            if (added > 0) experienceGain.text = GameText.Format(locale, "home.gear.enhance.experienceGain", added.ToString("N0"));
+                            materialAddedAt = Time.unscaledTime;
+                        }
                         RefreshEnhancement();
                         ingredientTray.verticalNormalizedPosition = 0;
                         return Task.CompletedTask;
@@ -349,7 +400,14 @@ namespace AstralOath.Client.Home
                 enhancementTarget = selected = FindIngredient(target);
                 ingredients.Clear();
                 enhancementMessage = null;
-                successTime = Time.unscaledTime;
+                if (!token.IsCancellationRequested && EnhancementOpen && enhancementPage.isActiveAndEnabled)
+                {
+                    // Commit the server snapshot immediately. Keep the cost and old levels visible
+                    // until the white flash, so the new values are revealed together.
+                    for (int i = 0; i < request.inputs.Length; i++) EnhancementControl<Image>("material" + i).enabled = false;
+                    BeginEnhancementFeedback(request.inputs.Length);
+                    await Task.Delay(1850, token);
+                }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
             catch (ArtifactRequestException error)
@@ -366,18 +424,91 @@ namespace AstralOath.Client.Home
             onChanged();
         }
 
+        private void ClearMaterialFeedback()
+        {
+            materialAddedAt = successTime = float.NegativeInfinity;
+            experienceGain.text = string.Empty;
+            ResetFlashes();
+        }
+
+        private void ResetFlashes()
+        {
+            for (int i = 0; i < flashedMaterials; i++)
+            {
+                var flash = materialFlashes[i];
+                flash.color = Color.clear;
+                flash.sprite = flashArt;
+                flash.material = successFlash.material;
+                flash.preserveAspect = false;
+                flash.rectTransform.localScale = Vector3.one;
+            }
+            flashedMaterials = 0;
+        }
+
+        private void BeginEnhancementFeedback(int count)
+        {
+            ClearMaterialFeedback();
+            flashedMaterials = count;
+            successTime = Time.unscaledTime;
+        }
+
         private void AnimateEnhancement()
         {
             if (!EnhancementOpen || !enhancementPage.isActiveAndEnabled) return;
-            if (!Mathf.Approximately(materialWidth, materialList.viewport.rect.width)) ArrangeMaterialList();
+            if (!busy && !Mathf.Approximately(materialWidth, materialList.viewport.rect.width)) ArrangeMaterialList();
             if (!Mathf.Approximately(trayHeight, ingredientTray.viewport.rect.height)) ArrangeIngredientTray();
             float seconds = Time.unscaledTime - enhancementStart;
             for (int i = 0; i < rotatingRunes.Length; i++)
                 rotatingRunes[i].localRotation = Quaternion.Euler(0, 0, seconds * RuneDegreesPerSecond[i]);
-            var glow = new Color32(138, 198, 255, (byte)(255 * Mathf.PingPong(seconds / 4f, 1f)));
-            runeGlow.color = glow;
-            float age = Time.unscaledTime - successTime;
-            successFlash.color = new Color(.65f, .64f, 1f, Mathf.Clamp01(1f - age / .6f));
+            DrawEnhancementFeedback(Time.unscaledTime - materialAddedAt, Time.unscaledTime - successTime, seconds);
+        }
+
+        // Display-only. The inventory reply is already applied before these pulses start.
+        private void DrawEnhancementFeedback(float addedAge, float successAge, float seconds)
+        {
+            if (addedAge < .75f && ingredients.Count > 0)
+            {
+                float opacity = Mathf.Clamp01(1 - (addedAge - .4f) / .35f);
+                experienceGain.alpha = opacity;
+                // Leave headroom for both the five blue slots and the progress number.
+                experienceGain.rectTransform.anchoredPosition = new Vector2(0, 16.5f + 1.5f * Mathf.Clamp01(addedAge / .35f));
+                var flash = materialFlashes[ingredients.Count - 1];
+                if (addedAge < .24f)
+                {
+                    flash.rectTransform.localScale = new Vector3(1.96f, 1.25f, 1);
+                    flash.color = new Color(.95f, .97f, 1, Mathf.Clamp01(1 - addedAge / .24f));
+                }
+                else if (experienceGain.text.Length > 0)
+                {
+                    flash.material = null;
+                    flash.sprite = experienceStamp;
+                    flash.preserveAspect = true;
+                    flash.rectTransform.localScale = Vector3.one;
+                    flash.color = new Color(1, 1, 1, opacity);
+                }
+                else flash.color = Color.clear;
+                flashedMaterials = ingredients.Count;
+            }
+            else if (experienceGain.text.Length > 0) experienceGain.text = string.Empty;
+            if (previewFill.enabled) previewFill.color = new Color(1, 1, 1, .76f + .18f * Mathf.Sin(seconds * 6));
+            if (successAge < .56f)
+            {
+                for (int i = 0; i < flashedMaterials; i++)
+                {
+                    materialFlashes[i].rectTransform.localScale = Vector3.one * (2.45f - successAge);
+                    materialFlashes[i].color = new Color(.76f, .91f, 1, Mathf.Clamp01((.56f - successAge) / .22f));
+                }
+            }
+            else if (flashedMaterials > 0 && addedAge >= .75f) ResetFlashes();
+            float Pulse(float center, float width) => Mathf.Clamp01(1 - Mathf.Abs(successAge - center) / width);
+            float surge = Mathf.Max(Pulse(.06f, .45f), Pulse(1.1f, .59f));
+            runeGlow.color = new Color(.54f, .78f, 1, Mathf.Max(.56f * Mathf.PingPong(seconds / 4f, 1), surge));
+            successFlash.color = new Color(.36f, .67f, 1f, surge);
+            surgeRing.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.24f, .62f, Mathf.Clamp01(successAge / 1.2f));
+            float climax = Pulse(1.60f, .37f);
+            surgeRing.color = Color.Lerp(new Color(.35f, .74f, 1f, surge),
+                new Color(.45f, .85f, 1, surge * .51f + climax * .74f), Mathf.Clamp01(successAge));
+            targetFlash.color = new Color(.91f, .64f, 1, climax);
         }
 
         private static readonly float[] RuneDegreesPerSecond = { -11.25f, -22.5f, -33.75f, 11.25f, -22.5f, -22.5f };

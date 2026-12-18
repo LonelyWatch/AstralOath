@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace AstralOath.Client.Common
 {
     // Native page roles measured through the real Binder at four ratios.
-    // One owner follows the page width; no transform/font scaling or extra nodes.
+    // One owner follows the page width. Adornments stay relative to the original roles.
     [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(RectTransform))]
     public sealed class ArtifactUpLayout : LayoutGroup
     {
@@ -77,44 +77,44 @@ namespace AstralOath.Client.Common
                 m_Tracker.Add(this, chrome.header, DrivenTransformProperties.Anchors | DrivenTransformProperties.AnchoredPosition | DrivenTransformProperties.SizeDelta);
                 chrome.header.anchorMin = new Vector2(0, 1); chrome.header.anchorMax = Vector2.one;
                 chrome.header.sizeDelta = new Vector2(0, header.y); chrome.header.anchoredPosition = new Vector2(0, -header.y * (1 - chrome.header.pivot.y));
-                Box(chrome.title, new Vector2(0, .5f), new Vector2(header.x * .25f, header.y), header.x * .043f, 0);
-                Box(chrome.gold, new Vector2(1, .5f), new Vector2(header.x * .035f, header.y * .72f), header.x * .606f, header.y * .14f);
-                Box(chrome.balance, new Vector2(1, .5f), new Vector2(header.x * .14f, header.y * .82f), header.x * .642f, header.y * .08f);
-                Vector2 left = new Vector2(page.x * .229f, page.y * .84f);
-                Box(stats.root, new Vector2(0, .5f), left, page.x * .09f, page.y * .121f);
+                Box(chrome.title, new Vector2(0, .5f), new Vector2(header.x * .25f, header.y), Mathf.Max(96, header.x * .046f), 0);
+                Box(chrome.gold, new Vector2(1, .5f), new Vector2(header.x * .035f, header.y * .72f), Mathf.Min(header.x * .593f, header.x * .79f - 264), header.y * .14f);
+                Box(chrome.balance, new Vector2(1, .5f), new Vector2(211, header.y * .82f), Mathf.Min(header.x * .63f, header.x * .79f - 202), header.y * .08f);
+                Vector2 left = new Vector2(page.x * .223f, page.y * .84f);
+                Box(stats.root, new Vector2(0, .5f), left, page.x * .093f, page.y * .121f);
                 Box(stats.grade, Center, new Vector2(left.x, left.y * .064f), 0, left.y * .011f);
-                Box(stats.name, Center, new Vector2(left.x, left.y * .088f), 0, left.y * .068f);
+                Box(stats.name, Center, new Vector2(left.x, left.y * .088f), 0, left.y * .051f);
                 for (int i = 0; i < 3; i++)
                 {
                     float top = left.y * (.151f + i * .062f);
                     if (i < 2) Box(stats.icons[i], Center, new Vector2(left.x * .068f, left.y * .06f), 0, top);
                     Box(stats.labels[i], Center, new Vector2(left.x * .46f, left.y * .06f), left.x * (i < 2 ? .08f : 0), top);
-                    Box(stats.values[i], Center, new Vector2(left.x * .22f, left.y * .06f), left.x * .44f, top);
-                    Box(stats.gains[i], Center, new Vector2(left.x * .33f, left.y * .06f), left.x * .67f, top);
+                    Box(stats.values[i], Center, new Vector2(left.x * .22f, left.y * .06f), left.x * .435f, top);
+                    Box(stats.gains[i], Center, new Vector2(left.x * .26f, left.y * .06f), left.x * .694f, top);
                 }
-                Box(stats.rule, Center, new Vector2(left.x, left.y * .015f), 0, left.y * .35f);
+                Box(stats.rule, Center, new Vector2(left.x, left.y * .015f), 0, left.y * .354f);
                 Box(stats.heading, Center, new Vector2(left.x * .88f, left.y * .059f), left.x * .08f, left.y * .371f);
                 Box(stats.skillIcon, Center, new Vector2(left.x * .08f, left.y * .064f), 0, left.y * .37f);
                 Box(stats.divider, Center, new Vector2(left.x, left.y * .012f), 0, left.y * .444f);
-                Box(stats.rank, Center, new Vector2(left.x, left.y * .06f), 0, left.y * .459f);
-                Box(stats.skill, Center, new Vector2(left.x, left.y * .18f), 0, left.y * .533f);
-                Box(stats.nextRank, Center, new Vector2(left.x, left.y * .059f), 0, left.y * .76f);
-                Box(stats.nextSkill, Center, new Vector2(left.x, left.y * .167f), 0, left.y * .83f);
+                Box(stats.rank, Center, new Vector2(left.x, left.y * .06f), 0, left.y * .466f);
+                Box(stats.skill, Center, new Vector2(left.x, left.y * .182f), 0, left.y * .529f);
+                Box(stats.nextRank, Center, new Vector2(left.x, left.y * .059f), 0, left.y * .767f);
+                Box(stats.nextSkill, Center, new Vector2(left.x, left.y * .175f), 0, left.y * .826f);
                 Vector2 middle = new Vector2(page.x * .228f, page.y * .419f);
                 Box(materials.root, Center, middle, page.x * .376f, page.y * .55f);
                 Box(materials.title, Center, new Vector2(middle.x, middle.y * .092f), 0, 0);
                 for (int i = 0; i < 5; i++)
                 {
                     float leftSlot = middle.x * (.255f + i * .09f);
-                    Box(materials.slots[i], Center, new Vector2(middle.x * .101f, middle.y * .045f), leftSlot, middle.y * .087f);
-                    Box(materials.bars[i], Center, new Vector2(middle.x * .101f, middle.y * .045f), leftSlot, middle.y * .087f);
+                    Box(materials.slots[i], Center, new Vector2(middle.x * .101f, middle.y * .045f), leftSlot, middle.y * .096f);
+                    Box(materials.bars[i], Center, new Vector2(middle.x * .101f, middle.y * .045f), leftSlot, middle.y * .096f);
                 }
                 // The original left pivot and Binder-controlled XP scale remain untouched.
-                Box(materials.rail, Center, new Vector2(middle.x * .88f, middle.y * .033f), middle.x * .06f, middle.y * .19f);
-                Box(materials.fill, Center, new Vector2(middle.x * .88f, middle.y * .033f), middle.x * .06f, middle.y * .19f);
-                Box(materials.experience, Center, new Vector2(middle.x, middle.y * .117f), 0, middle.y * .145f);
-                Box(materials.gain, Center, new Vector2(middle.x * .20f, middle.y * .115f), middle.x * .80f, middle.y * .145f);
-                Box(materials.tray, Center, new Vector2(middle.x, middle.y * .457f), 0, middle.y * .287f);
+                Box(materials.rail, Center, new Vector2(middle.x * .88f, middle.y * .033f), middle.x * .06f, middle.y * .197f);
+                Box(materials.fill, Center, new Vector2(middle.x * .88f, middle.y * .033f), middle.x * .06f, middle.y * .197f);
+                Box(materials.experience, Center, new Vector2(middle.x, middle.y * .117f), 0, middle.y * .154f);
+                Box(materials.gain, Center, new Vector2(middle.x * .146f, middle.y * .106f), middle.x * .87f, middle.y * .158f);
+                Box(materials.tray, Center, new Vector2(middle.x, middle.y * .445f), 0, middle.y * .29f);
                 ArrangeTray();
                 for (int i = 0; i < 2; i++)
                 {
@@ -124,12 +124,20 @@ namespace AstralOath.Client.Common
                     Point(chrome.ornaments[i * 2 + 1], new Vector2(459, 25.5f), new Vector2(0, rail.y * .25f));
                 }
                 Point(chrome.dial, Vector2.zero, new Vector2(page.x * .49f, page.y * .651f));
-                Box(chrome.portrait, Center, new Vector2(page.x * .098f, page.y * .183f), page.x * .441f, page.y * .258f);
-                Box(chrome.level, Center, new Vector2(page.x * .052f, page.y * .04f), page.x * .494f, page.y * .259f);
+                Box(chrome.portrait, Center, new Vector2(page.y * .177f, page.y * .177f), page.x * .49f - page.y * .0885f, page.y * .2605f);
+                Box(chrome.level, Center, new Vector2(page.y * .056f, page.y * .034f), page.x * .49f + page.y * .024f, page.y * .275f);
                 Box(chrome.status, Center, new Vector2(page.x * .36f, page.y * .06f), page.x * .32f, page.y * .81f);
-                Box(chrome.sort, new Vector2(1, .5f), new Vector2(page.x * .095f, page.y * .062f), page.x * .72f, page.y * .118f);
-                Box(chrome.capacity, new Vector2(1, .5f), new Vector2(page.x * .105f, page.y * .062f), page.x * .82f, page.y * .118f);
-                Box(chrome.candidates, new Vector2(1, .5f), new Vector2(page.x * .248f, page.y * .808f), page.x * .689f, page.y * .19f);
+                Box(chrome.sort, new Vector2(1, .5f), new Vector2(page.x * .09f, page.y * .056f), page.x * .73f, page.y * .121f);
+                Box(chrome.capacity, new Vector2(1, .5f), new Vector2(page.x * .099f, page.y * .056f), page.x * .827f, page.y * .121f);
+                Box(chrome.candidates, new Vector2(1, .5f), new Vector2(page.x * .231f, page.y * .802f), page.x * .692f, page.y * .198f);
+                if (chrome.sort.Find("CapacityPlate") is RectTransform plate)
+                {
+                    plate.sizeDelta = new Vector2(page.x * .009f, 0);
+                    plate.anchoredPosition = new Vector2(page.x * .1015f, 0);
+                    var rule = (RectTransform)chrome.sort.Find("CandidateRule");
+                    rule.sizeDelta = new Vector2(page.x * .157f, 11);
+                    rule.anchoredPosition = new Vector2(page.x * .042f, -page.y * .019f);
+                }
                 if(DirectoryLayout.CanWrite(this))
                 {
                     var bindings=GetComponent<BindingMap>();
@@ -153,7 +161,7 @@ namespace AstralOath.Client.Common
             // active slots and scroll offset. These cells only follow the real bounds.
             float width = scroll.content.rect.width, rowHeight = scroll.viewport.rect.height * .5f;
             for (int i = 0; i < materials.tiles.Length; i++)
-                Box(materials.tiles[i], new Vector2(.5f, 1), new Vector2(width * .194f, rowHeight * .972f), width * (i % 5 * .201f), i / 5 * rowHeight, true);
+                Box(materials.tiles[i], new Vector2(.5f, 1), new Vector2(width * .194f, rowHeight * .915f), width * (i % 5 * .201f), i / 5 * rowHeight, true);
         }
         void Box(RectTransform target, Vector2 anchor, Vector2 size, float left, float top, bool tray = false)
         {

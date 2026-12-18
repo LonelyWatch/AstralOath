@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -9,6 +10,167 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        internal static void ConfigureArtifactForge(BindingMap map)
+        {
+            var entries = new SerializedObject(map).FindProperty("entries");
+            var fields = new List<(string Key, Object Target)>();
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var row = entries.GetArrayElementAtIndex(i);
+                fields.Add((row.FindPropertyRelative("key").stringValue, row.FindPropertyRelative("component").objectReferenceValue));
+            }
+            var root = (RectTransform)map.transform;
+            GameText Label(string key) => map.Require<GameText>(key);
+            var portrait = map.Require<Image>("portrait").rectTransform;
+            var left = (RectTransform)Label("name").transform.parent;
+            var dial = map.Require<RectTransform>("stone").parent;
+            var gold = new Color32(214, 173, 110, 255);
+            var orange = new Color32(255, 130, 11, 255);
+            var chrome = new Color32(146, 109, 62, 176);
+            void Type(GameText label, float size)
+            {
+                label.fontSize = size;
+                label.fontStyle |= FontStyles.Bold;
+            }
+            Type(Label("name"), 42);
+            Type(Label("rank"), 35);
+            Type(Label("nextRank"), 35);
+            Type(Label("balance"), 30);
+            void Fit(GameText label, float min, float max)
+            {
+                label.fontSizeMin = min;
+                label.fontSizeMax = max;
+                label.enableAutoSizing = true;
+            }
+            Fit(Label("skill"), 21, 28);
+            Fit(Label("nextSkill"), 21, 28);
+            Fit(Label("name"), 26, 42);
+            Fit(Label("balance"), 24, 30);
+            Type(Label("capacity"), 28);
+            Type(Label("sortLabel"), 26);
+            Label("name").margin = new Vector4(0, 0, 71, 0);
+            Label("capacity").margin = new Vector4(33, 0, 0, 0);
+            Label("sortLabel").margin = new Vector4(31, 0, 0, 0);
+            // The two original text transforms remain the layout slots for the common badges.
+            Label("level").enabled = Label("gain").enabled = false;
+            foreach (string key in new[] { "attack", "health", "cap" })
+            {
+                Type(Label(key), 42);
+                Type(Label(key + "Gain"), 40);
+                Label(key + "Gain").margin = new Vector4(24, 0, 0, 0);
+                Fit(Label(key + "Gain"), 26, 40);
+                Fit(Label(key), 28, 42);
+            }
+            foreach (var label in left.GetComponentsInChildren<GameText>(true))
+                if (label.name.EndsWith("Label", System.StringComparison.Ordinal)) Type(label, 34);
+            left.Find("SkillIcon").GetComponent<Image>().color = gold;
+            Type(Label("balance").transform.parent.Find("Title").GetComponent<GameText>(), 35);
+            dial.localScale = new Vector3(1.07f, 1.07f, 1);
+            map.Require<RectTransform>("upgrade_bg").GetComponentInChildren<Image>(true).color = new Color32(255, 255, 255, 91);
+            var additive = Load<Material>(Home + "Res/Materials/ForgeGlow.mat");
+            map.Require<Image>("success").material = map.Require<Image>("glow").material = additive;
+
+            void Add(string key, Object value) => fields.Add((key, value));
+            RectTransform Pin(RectTransform parent, string name, float x, float y, float w, float h, float dx = 0, float dy = 0)
+            {
+                var rect = Area(parent, name, x, 1 - y, 0, 0);
+                rect.sizeDelta = new Vector2(w, h);
+                rect.anchoredPosition = new Vector2(dx, dy);
+                return rect;
+            }
+            Image Icon(RectTransform parent, string name, Sprite sprite, float x, float y, float w, float h,
+                float dx = 0, float dy = 0)
+            {
+                var image = Paint(Pin(parent, name, x, y, w, h, dx, dy), sprite, Color.white);
+                image.preserveAspect = true;
+                return image;
+            }
+            void Badge(GameText parent, string key)
+            {
+                var rect = Prefab(parent.rectTransform, "NotificationBadge", 0, 0, 1, 1);
+                if (key == "nameBadge")
+                {
+                    rect.anchorMin = rect.anchorMax = new Vector2(0, .5f);
+                    rect.pivot = new Vector2(0, .5f);
+                    rect.sizeDelta = new Vector2(61, 40);
+                }
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                Add(key, rect.GetComponent<BindingMap>());
+            }
+            void Feedback()
+            {
+                Image Effect(string key) => (Image)fields.Find(pair => pair.Key == key).Target;
+                Effect("targetFlash").material = additive;
+                var value = (GameText)fields.Find(pair => pair.Key == "experienceGain").Target;
+                value.fontSize = 32;
+                value.fontStyle = FontStyles.Normal;
+                for (int i = 0; i < 20; i++) Effect("materialFlash" + i).material = additive;
+                if (fields.Exists(pair => pair.Key == "surgeRing")) return;
+                var pulse = Paint(Pin(portrait, "SurgeRing", .5f, .5f, 490, 490),
+                    InventoryArt("EquipmentEnhancement/LightningCore05"), Color.clear);
+                pulse.material = additive;
+                Add("surgeRing", pulse);
+                var artwork = (RectTransform)map.Require<Image>("epicCharm").transform.parent;
+                Add("gainStamp", Picture(artwork, "ExperienceStamp", InventoryArt("ArtifactEnhancement/game_eff_unit_expup"), 0, 0, 1, 1));
+                Bind(root, fields.ToArray());
+            }
+            if (fields.Exists(pair => pair.Key == "targetLock"))
+            {
+                Feedback();
+                return;
+            }
+            Badge(Label("name"), "nameBadge");
+            Badge(Label("level"), "levelBadge");
+            Badge(Label("gain"), "gainBadge");
+            Add("targetLock", Icon(portrait, "TargetLock", Art("cm_icon_etclock"), .5f, .5f, 36, 39, -69, 55));
+            var star = DraftSprite("TeamBadges/cm_icon_star");
+            for (int i = 0; i < 5; i++)
+                Add("star" + i, Icon(portrait, "Star" + i, star, .5f, .5f, 38, 38, (i - 2) * 29, -75));
+            foreach (string key in new[] { "attack", "health", "cap" })
+            {
+                var arrow = Icon(Label(key + "Gain").rectTransform, "Increase", RosterArt("cm_icon_etccompu"), 0, .5f, 20, 14, 11);
+                arrow.color = orange;
+                Add(key + "Arrow", arrow);
+            }
+            var next = Label("nextRank").rectTransform;
+            var rule = Area(next, "NextSkillRule", 0, 0, 1, 0);
+            rule.sizeDelta = new Vector2(0, 11);
+            rule.anchoredPosition = new Vector2(0, 44);
+            Add("nextRule", Paint(rule, BagArt("_bar_2"), chrome, sliced: true));
+            var down = Icon(next, "NextSkillArrow", Load<Sprite>(Common + "Textures/FeatureNotice/cm_icon_etcarrow.png"), .5f, 1, 27, 18, 0, 9);
+            down.color = orange;
+            Add("nextArrow", down);
+            var rail = (RectTransform)map.Require<RectTransform>("fill").parent.Find("ExperienceRail");
+            var preview = Area(rail, "ExperiencePreview", 0, 0, 1, 1);
+            preview.pivot = new Vector2(0, .5f);
+            Add("previewFill", Paint(preview, ArtifactRestoreArt("_progress_bar"), Color.white));
+            font = Label("exp").font;
+            var gain = Text(rail, "ExperienceGain", null, 32, 0, 0, 1, 0, orange, TextAlignmentOptions.Center);
+            gain.rectTransform.sizeDelta = new Vector2(0, 53);
+            Add("experienceGain", gain);
+
+            var sort = (RectTransform)map.Require<GameButton>("sort").transform;
+            var gray = new Color32(176, 178, 184, 255);
+            Icon(sort, "SortGlyph", BagArt("_sorting2"), 0, .5f, 34, 32, 34).color = gray;
+            var capacity = Area(sort, "CapacityPlate", 0, 0, 1, 1);
+            Paint(capacity, BagArt("_btn_small_black"), Color.white, sliced: true);
+            Icon(capacity, "CapacityGlyph", RosterArt("cm_icon_pararti"), 0, .5f, 35, 39, 36).color = gray;
+            var border = Area(sort, "CandidateRule", 0, 1, 1, 0);
+            Paint(border, BagArt("_bar_2"), chrome, sliced: true);
+            var tray = (RectTransform)map.Require<ScrollRect>("tray").transform;
+            var edge = Area(tray, "TrayRule", 0, 1, 1, 0);
+            edge.sizeDelta = new Vector2(71, 13);
+            Paint(edge, BagArt("_bar_2"), chrome, sliced: true);
+            var flash = InventoryArt("ArtifactEnhancement/flash");
+            for (int i = 0; i < 20; i++)
+            {
+                var tile = (RectTransform)map.Require<GameButton>("remove" + i).transform;
+                Add("materialFlash" + i, Paint(Area(tile, "MaterialFlash", 0, 0, 1, 1), flash, Color.clear));
+            }
+            Add("targetFlash", Paint(Pin(portrait, "TargetFlash", .5f, .5f, 650, 650), flash, Color.clear));
+            Feedback();
+        }
+
         private static void BuildArtifactEnhancement(RectTransform root, List<(string Key, Object Target)> bindings)
         {
             var page = Area(root, "Artifact enhancement", 0, 0, 1, 1);

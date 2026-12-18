@@ -241,8 +241,193 @@ namespace AstralOath.Editor
             FixedButtonAuthor.ConfigureEnhancement(root.GetComponent<BindingMap>());
             ResponsiveAuthor.ConfigureEnhancement(root.GetComponent<BindingMap>());
             EnhanceQuantity.Configure(root.GetComponent<BindingMap>());
+            ConfigureEquipmentForge(root.GetComponent<BindingMap>());
             Save(root.gameObject, EquipmentEnhancementPath);
             UIViewRegistry.ValidatePrefab<EquipmentEnhancement>(Load<GameObject>(EquipmentEnhancementPath));
+        }
+
+        // Apply the same additions to an existing prefab without replacing its slot or button instances.
+        public static void SyncEquipmentForge()
+        {
+            var root = NamePrefabs.LoadPrefabContents(EquipmentEnhancementPath);
+            try
+            {
+                ConfigureEquipmentForge(root.GetComponent<BindingMap>());
+                UIViewRegistry.ValidatePrefab<EquipmentEnhancement>(root);
+                NamePrefabs.SaveAsPrefabAsset(root, EquipmentEnhancementPath);
+            }
+            finally { NamePrefabs.UnloadPrefabContents(root); }
+        }
+
+        private static void ConfigureEquipmentForge(BindingMap map)
+        {
+            var root = (RectTransform)map.transform;
+            var keys = new List<(string Key, Object Target)>();
+            var entries = new SerializedObject(map).FindProperty("entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var entry = entries.GetArrayElementAtIndex(i);
+                keys.Add((entry.FindPropertyRelative("key").stringValue, entry.FindPropertyRelative("component").objectReferenceValue));
+            }
+            GameText Label(string key) => map.Require<GameText>(key);
+            Image Ornament(RectTransform parent, string name, Sprite sprite, float edge, float x, float y, float width, float height)
+            {
+                var child = parent.Find(name);
+                var image = child ? child.GetComponent<Image>() : Picture(parent, name, sprite, 0, 0, 0, 0, true);
+                var rect = image.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(edge, .5f);
+                rect.pivot = Vector2.one * .5f;
+                rect.anchoredPosition = new Vector2(x, y);
+                rect.sizeDelta = new Vector2(width, height);
+                return image;
+            }
+            // Draw the baked highlights behind the figures, even at the brightest frame.
+            for (int i = 0; i < 5; i++)
+            {
+                var sweep = map.Require<RawImage>(i < 4 ? "subSweep" + i : "scoreSweep");
+                sweep.rectTransform.SetSiblingIndex(i);
+                sweep.color = new Color(1, 1, 1, .58f);
+            }
+            var preview = Label("nextLevel");
+            preview.enabled = false;
+            if (!keys.Exists(item => item.Key == "previewBadge"))
+            {
+                var badge = (GameObject)NamePrefabs.InstantiatePrefab(Load<GameObject>(BadgePrefabPath), preview.rectTransform);
+                var rect = (RectTransform)badge.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = new Vector2(76, 52);
+                NamePrefabs.RecordPrefabInstancePropertyModifications(rect);
+                keys.Add(("previewBadge", badge.GetComponent<BindingMap>()));
+            }
+            if (!keys.Exists(item => item.Key == "successToast"))
+            {
+                var toast = CreateDirectoryToast(root);
+                var audio = toast.GetComponent<BindingMap>().Require<AudioSource>("sound");
+                audio.clip = null; // The forge has its own timed finish and success sounds.
+                NamePrefabs.RecordPrefabInstancePropertyModifications(audio);
+                if (toast.TryGetComponent<Canvas>(out var canvas))
+                {
+                    canvas.overrideSorting = false;
+                    NamePrefabs.RecordPrefabInstancePropertyModifications(canvas);
+                }
+                toast.SetActive(false);
+                NamePrefabs.RecordPrefabInstancePropertyModifications(toast);
+                keys.Add(("successToast", toast));
+            }
+
+            var set = Label("set").rectTransform;
+            var info = InventoryArt("EquipmentEnhancement/icon_menu_info_2");
+            var setIcon = Ornament(set, "SetIcon", null, 0, -30, 0, 46, 46);
+            if (!keys.Exists(item => item.Key == "setIcon")) keys.Add(("setIcon", setIcon));
+            Ornament(set, "SetHelp", info, 1, 34, 0, 42, 42).color = new Color32(150, 150, 150, 255);
+            var backing = set.parent.Find("SetBacking").GetComponent<Image>();
+            backing.color = new Color32(112, 112, 112, 4);
+            backing.rectTransform.anchoredPosition = new Vector2(-10, -92.5f);
+            var help = Ornament(Label("arcaneLabel").rectTransform, "ArcaneHelp", BagArt("_btn_small_black"), 1, 60, 0, 92, 92);
+            help.type = Image.Type.Sliced;
+            Ornament(help.rectTransform, "Info", info, .5f, 0, 0, 45, 45);
+            help.color = new Color32(135, 135, 135, 255);
+            help.transform.Find("Info").GetComponent<Image>().color = new Color32(111, 111, 111, 255);
+            Label("overflow").transform.parent.Find("Info").GetComponent<Image>().color = new Color32(115, 115, 115, 255);
+            Label("arcaneLabel").color = new Color32(209, 159, 226, 255);
+            Label("arcaneLabel").margin = new Vector4(70, 0, 0, 0);
+            Label("gain").fontSize = 35;
+            Label("gain").fontStyle = FontStyles.Bold;
+            Label("mainGain").margin = new Vector4(0, 0, 18, 0);
+            Label("mainGain").overflowMode = TextOverflowModes.Overflow;
+            Label("mainGain").fontSize = 27;
+            Label("arcaneLabel").fontStyle = FontStyles.Bold;
+            Label("overflow").color = new Color32(122, 123, 132, 255);
+            var title = Label("quantityTitle");
+            var instruction = Label("quantityInstruction");
+            title.rectTransform.anchoredPosition = new Vector2(0, 243);
+            instruction.color = new Color32(180, 180, 186, 255);
+            instruction.rectTransform.anchoredPosition = new Vector2(0, 134);
+            map.Require<GameButton>("quantityCancel").image.color = new Color32(13, 13, 14, 242);
+            title.transform.parent.GetComponent<Image>().color = new Color32(255, 255, 255, 239);
+            if (!keys.Exists(item => item.Key == "quantityDismiss"))
+            {
+                var dismiss = Object.Instantiate(instruction, map.Require<GameObject>("quantityPopup").transform);
+                dismiss.name = "QuantityDismiss";
+                dismiss.rectTransform.anchorMin = dismiss.rectTransform.anchorMax = new Vector2(.5f, 0);
+                dismiss.rectTransform.anchoredPosition = new Vector2(0, 39);
+                dismiss.rectTransform.sizeDelta = new Vector2(690, 56);
+                dismiss.raycastTarget = false;
+                keys.Add(("quantityDismiss", dismiss));
+            }
+            var experience = Load<Sprite>(InventoryTextures + "EquipmentEnhancement/IconMenuExp.png");
+            for (int i = 0; i < 4; i++)
+            {
+                var row = map.Require<BindingMap>("row" + i);
+                row.Require<GameText>("name").fontSize = 26;
+                row.Require<GameText>("name").enableAutoSizing = true;
+                row.Require<GameText>("name").fontSizeMin = 20;
+                row.Require<GameText>("name").fontSizeMax = 26;
+                var count = row.Require<GameText>("quantity");
+                count.fontSizeMax = 33;
+                var label = row.Require<GameText>("quantityLabel");
+                label.fontSize = 26;
+                label.color = new Color32(131, 131, 139, 255);
+                Ornament(row.Require<GameText>("experience").rectTransform, "ExperienceIcon", experience, 0, -24, 0, 44, 44);
+                var line = Ornament(label.rectTransform, "QuantityRule", BagArt("_bar_2"), 0, -23, -22, 117, 14);
+                line.type = Image.Type.Sliced;
+                line.rectTransform.localEulerAngles = new Vector3(0, 0, 90);
+                line.color = new Color32(146, 109, 62, 128);
+            }
+
+            const string materialPath = Home + "Res/Materials/ForgeGlow.mat";
+            var additive = NameAssetDb.LoadAssetAtPath<Material>(materialPath);
+            if (!additive)
+            {
+                additive = new Material(Load<Shader>(Home + "Res/Materials/ForgeGlow.shader"));
+                NameAssetDb.CreateAsset(additive, materialPath);
+            }
+            var dial = (RectTransform)map.Require<RectTransform>("stone").parent;
+            dial.localScale = Vector3.one * 1.14f;
+            var flash = map.Require<Image>("success");
+            flash.material = additive;
+            map.Require<Image>("glow").material = additive;
+            var circle = map.Require<RectTransform>("panta_in").GetComponentInChildren<Image>(true);
+            circle.material = additive;
+            circle.color = new Color32(235, 255, 255, 225);
+            for (int i = 1; i <= 3; i++)
+            {
+                var star = map.Require<RectTransform>("star_0" + i).GetComponentInChildren<Image>(true);
+                star.material = additive;
+                star.color = new Color32(199, 244, 255, 161);
+            }
+            var aura = Ornament(dial, "ItemAura", Load<Sprite>(Common + "Textures/Feedback/UiTouchGlow.png"), .5f, 0, 0, 205, 205);
+            aura.material = additive;
+            aura.color = new Color32(25, 173, 255, 199);
+            var sparkSprite = Load<Sprite>(Common + "Textures/Feedback/UiTouchSpark.png");
+            for (int i = 0; i < 5; i++)
+            {
+                var burst = map.Require<Image>("ingredientFlash" + i);
+                burst.material = additive;
+                burst.color = Color.clear;
+                var sparks = new (string Key, Object Target)[6];
+                for (int j = 0; j < sparks.Length; j++)
+                {
+                    var spark = Ornament(burst.rectTransform, "Spark" + j, sparkSprite, .5f, 0, 0, 9, 9);
+                    spark.material = additive;
+                    spark.color = Color.clear;
+                    sparks[j] = ("spark" + j, spark);
+                }
+                Bind(burst.rectTransform, sparks);
+                if (!keys.Exists(item => item.Key == "burst" + i))
+                    keys.Add(("burst" + i, burst.GetComponent<BindingMap>()));
+            }
+            var lightning = Ornament(dial, "Lightning", Load<Sprite>(InventoryTextures + "EquipmentEnhancement/LightningCore05.png"), .5f, 0, 0, 220, 220);
+            var card = (RectTransform)map.Require<BindingMap>("card").transform.parent.parent;
+            var flare = Ornament(card, "CardFlash", flash.sprite, .5f, 0, 0, 480, 480);
+            foreach (var image in new[] { lightning, flare })
+            {
+                image.material = additive;
+                image.color = Color.clear;
+                if (!keys.Exists(item => item.Key == image.name)) keys.Add((image.name, image));
+            }
+            Bind(root, keys.ToArray());
         }
     }
 }

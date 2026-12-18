@@ -1,5 +1,7 @@
 # Common UI
 
+`EnhanceMatLayout` 负责普通装备材料列、经验图标和数量对齐。`ArtifactUpLayout` 负责神器技能区、预览条、材料槽与列表的响应式布局。两者只根据当前可用区域放置控件，经验、金币和结果由对应页面绑定器提供。
+
 OwnedBadgeLayout.Placement.RosterArtifact 只用于英雄槽的六边形神器。按 123 × 137 设计框定位到右上斜边，背包卡片和奖励图标仍用各自的布局。
 
 普通浮层用 `UIPanelBase.Panels`，独立容器用 `WindowFade.ForPanel`。关闭中重开会从当前透明度继续。`ListEntrance` 只移动列表视口，窗口销毁或换页签时复位。需要按已编排时间点播放的演出保留原有时间轴。

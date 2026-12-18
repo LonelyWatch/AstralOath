@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using AstralOath.Client.Common;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AstralOath.Editor
 {
@@ -17,7 +18,11 @@ namespace AstralOath.Editor
         {
             var layout = map.GetComponent<ArtifactUpLayout>();
             if (!layout) layout = map.gameObject.AddComponent<ArtifactUpLayout>();
-            EnhanceLayoutAuthor.WithFrame((RectTransform)map.transform, () => layout.Configure(map));
+            EnhanceLayoutAuthor.WithFrame((RectTransform)map.transform, () =>
+            {
+                layout.Configure(map);
+                ArenaUiBuilder.ConfigureArtifactForge(map);
+            });
         }
 
         [MenuItem("Tools/游戏主页/更新神器强化布局")]
@@ -35,8 +40,10 @@ namespace AstralOath.Editor
             {
                 if (NameAssetDb.AssetPathToGUID(Hero) != Guid) throw new InvalidOperationException("神器强化原Hero GUID改变。");
                 var persistent = NameAssetDb.LoadAssetAtPath<GameObject>(Hero);
-                var originals = persistent.GetComponentsInChildren<RectTransform>(true);
-                string owner = Id(persistent.GetComponent<BindingMap>().Require<BindingMap>("artifactEnhancement").gameObject);
+                var originalPage = persistent.GetComponent<BindingMap>().Require<BindingMap>("artifactEnhancement");
+                string owner = Id(originalPage.gameObject);
+                var originals = originalPage.GetComponent<ArtifactUpLayout>().OwnedRects.Select(Id).ToArray();
+                var fields = AppearanceFields(originalPage, BagTabSaveGuard.RecordIds(original[path]));
                 var root = NamePrefabs.LoadPrefabContents(Hero);
                 Dictionary<string, Vector2[]> changes;
                 Exception contentError = null;
@@ -44,8 +51,8 @@ namespace AstralOath.Editor
                 {
                     var page = root.GetComponent<BindingMap>().Require<BindingMap>("artifactEnhancement");
                     ConfigureNew(page);
-                    changes = page.GetComponent<ArtifactUpLayout>().OwnedRects.ToDictionary(rect => Id(originals.Single(value => PathOf(value, persistent.transform) == PathOf(rect, root.transform))),
-                        rect => new[] { rect.anchorMin, rect.anchorMax, rect.anchoredPosition, rect.sizeDelta });
+                    changes = page.GetComponent<ArtifactUpLayout>().OwnedRects.Zip(originals, (rect, id) => (rect, id))
+                        .ToDictionary(pair => pair.id, pair => new[] { pair.rect.anchorMin, pair.rect.anchorMax, pair.rect.anchoredPosition, pair.rect.sizeDelta });
                     if (changes.Count != 76) throw new InvalidOperationException("神器强化76原角色闭包不完整。");
                     if (!NamePrefabs.SaveAsPrefabAsset(root, Hero)) throw new InvalidOperationException("神器强化候选保存失败。");
                 }
@@ -58,7 +65,11 @@ namespace AstralOath.Editor
                 var source = NameAssetDb.LoadAssetAtPath<GameObject>(Hero).GetComponent<BindingMap>().Require<BindingMap>("artifactEnhancement").GetComponent<ArtifactUpLayout>();
                 string component = Id(source), script = NameAssetDb.AssetPathToGUID(NameAssetDb.GetAssetPath(MonoScript.FromMonoBehaviour(source)));
                 merged = EnhanceLayoutAuthor.MergeRects(original[path], changes);
-                merged = AppendOwner(merged, System.IO.File.ReadAllBytes(path), owner, component, script, changes.Keys);
+                byte[] candidate = System.IO.File.ReadAllBytes(path);
+                merged = AppendOwner(merged, candidate, owner, component, script, changes.Keys);
+                var additions = BagTabSaveGuard.RecordIds(candidate);
+                additions.ExceptWith(BagTabSaveGuard.RecordIds(merged));
+                merged = BagTabSaveGuard.Merge(merged, candidate, fields, additions);
                 foreach (var file in original) System.IO.File.WriteAllBytes(file.Key, file.Key == path ? merged : file.Value);
                 NameAssetDb.ImportAsset(Hero, ImportAssetOptions.ForceSynchronousImport);
                 foreach (var file in original)
@@ -83,7 +94,22 @@ namespace AstralOath.Editor
             if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source ? source : value, out string guid, out long id) || guid != Guid) throw new InvalidOperationException("神器强化Hero原身份丢失。");
             return id.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
-        static string PathOf(Transform value, Transform root) => value == root ? "" : PathOf(value.parent, root) + "/" + value.name + "[" + value.GetSiblingIndex() + "]";
+        // Never adopt unrelated Hero or nested prefab changes from a Unity save.
+        static Dictionary<string, string[]> AppearanceFields(BindingMap page, HashSet<string> ids)
+        {
+            var fields = new Dictionary<string, string[]> { [Id(page)] = new[] { "entries" } };
+            foreach (var item in page.GetComponentsInChildren<Component>(true))
+            {
+                if (!item || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(item, out string guid, out long number) || guid != Guid) continue;
+                string id = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!ids.Contains(id) || PrefabUtility.GetCorrespondingObjectFromSource(item)) continue;
+                if (item is RectTransform) fields[id] = new[] { "m_Children", "m_LocalScale" };
+                if (item is Image) fields[id] = new[] { "m_Color", "m_Material" };
+                if (item is GameText) fields[id] = new[] { "m_fontStyle", "m_fontSize", "m_fontSizeBase", "m_margin", "m_Enabled",
+                    "m_enableAutoSizing", "m_fontSizeMin", "m_fontSizeMax" };
+            }
+            return fields;
+        }
         static string Doc(string text, string id) => Regex.Match(text, @"(?ms)^--- !u!\d+ &" + Regex.Escape(id) + @"(?: stripped)?\r?\n.*?(?=^---|\z)").Value;
         static byte[] AppendOwner(byte[] bytes, byte[] candidate, string owner, string id, string script, IEnumerable<string> roles)
         {

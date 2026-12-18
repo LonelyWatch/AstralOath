@@ -1,5 +1,9 @@
 # 竞技场资源作者
 
+## 百关防守配置
+
+运行 `python -B Tools/Arena/BuildTowerCatalog.py` 编译[关卡源表](../../Config/ArenaTower/README.md)。`--check` 只比较输出。生成器离线校验英雄开放时间、四人阵容去重、等级、觉醒、六槽 +15 装备和套装分组。技能最高阶由 Host 从实际战斗表读取。修改套装件数时核对共享 `EquipmentSets.Pieces` 与生成器 `PAIR_SETS`，以服务端载入回归复核。
+
 本目录按明确白名单导入竞技场及关联页面的原始素材，记录来源与输出哈希，保留已有资源 GUID。来源只读；资源转换、元数据和配表的编辑入口分别由所属作者管理。
 
 跨竞技场／副本使用的编队、筛选小图与HP条统一归Common，物理路径由NameMap解析，原始文件名／素材身份和GUID保持。`existing_shared_formation` 核对已存在的原始HP纹理内容与导入类型；重导入复用共用文件，不在BattleScene另造副本。共享编队源由Editor `TeamFormAuthor` 抽取现有作者结果，两页嵌套同一预制。

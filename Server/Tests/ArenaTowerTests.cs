@@ -65,33 +65,65 @@ public sealed class ArenaTowerTests
     }
 
     [Fact]
-    public void StartingRosterClearsFirstFiveStagesWithNoGearAtLevelOne()
+    public void FullyEquippedTowerHasFourDistinctHeroesAndNoBrokenSets()
+    {
+        var tower = new TowerCatalog();
+        Assert.Equal(1, tower.Stage(1).Level);
+        Assert.Equal(60, tower.Stage(100).Level);
+        var sets = new HashSet<string>();
+        var (data, _) = ArenaBattleCatalog.ReadEmbeddedCatalog();
+        var skills = data.skills.ToLookup(s => s.heroId);
+        var presets = data.growthPresets.ToDictionary(preset => preset.id, preset => preset.nativeStars);
+        var native = data.heroes.ToDictionary(hero => hero.id, hero => presets[hero.growthPresetId]);
+        var ranks = data.enhancements.GroupBy(s => s.skillId).ToDictionary(g => g.Key, g => g.Max(s => s.step));
+        foreach (var stage in tower.Stages)
+        {
+            Assert.Equal(4, stage.HeroIds.Distinct().Count());
+            Assert.True(stage.Stage == 1 || stage.Level >= tower.Stage(stage.Stage - 1).Level);
+            foreach (var defender in stage.Defenders)
+            {
+                Assert.Equal(Math.Max((stage.Level + 9) / 10, native[defender.HeroId]), defender.Stars);
+                Assert.Equal(stage.Level / 10, defender.Awakenings);
+                Assert.Equal(6, defender.Equipment.Length);
+                Assert.Equal(15, defender.Enhance);
+                Assert.InRange(defender.ItemLevel, 1, 85);
+                foreach (var skill in skills[defender.HeroId].Where(s => ranks.ContainsKey(s.id)))
+                    Assert.Equal(ranks[skill.id], defender.SkillRanks![skill.id]);
+                var active = EquipmentStatCalculator.ActiveSets(defender.Equipment);
+                Assert.Equal(6, active.Sum(set => set.Value * EquipmentSets.Pieces(set.Key)));
+                sets.UnionWith(active.Keys);
+            }
+        }
+        Assert.Contains("counter", sets);
+        Assert.Contains("penetration", sets);
+        Assert.Contains("protection", sets);
+        Assert.Contains("c1112", tower.Stages.SelectMany(s => s.HeroIds));
+    }
+
+    [Fact]
+    public void StartingRosterCanClearTheFirstStageWithNoGearAtLevelOne()
     {
         var tower = new TowerCatalog();
         var (catalog, _) = ArenaBattleCatalog.ReadEmbeddedCatalog();
         var policy = new BattleAiPolicy(catalog);
         var attackers = new[] { "c1001", "c1005", "c1062" }.Select((hero, i) =>
             new TowerHero("starter-" + i, hero, i + 1, 1, i == 0 ? 3 : 4, 0, null, 0, [])).ToArray();
-        foreach (var stage in tower.Stages.Take(5))
+        var first = tower.Stage(1);
+        for (ulong seed = 1; seed <= 10; seed++)
         {
-            Assert.InRange(stage.HeroIds.Length, 2, 4);
-            Assert.All(stage.Defenders, d => Assert.Empty(d.Equipment));
-            for (ulong seed = 1; seed <= 3; seed++)
+            var room = tower.CreateRoom($"newcomer-{first.Stage}-{seed}", seed, attackers, first);
+            var snapshot = room.Read(0).Snapshot;
+            for (int turn = 0; turn < 100 && snapshot.Outcome == BattleOutcome.InProgress; turn++)
             {
-                var room = tower.CreateRoom($"newcomer-{stage.Stage}-{seed}", seed, attackers, stage);
-                var snapshot = room.Read(0).Snapshot;
-                for (int turn = 0; turn < 100 && snapshot.Outcome == BattleOutcome.InProgress; turn++)
-                {
-                    var action = policy.ChooseAction(snapshot);
-                    Assert.NotNull(action);
-                    var reply = room.Submit(BattleSide.Ally, new BattlePreviewCommand(snapshot.RulesVersion,
-                        snapshot.LastCommandSequence + 1, "action-" + turn, snapshot.CurrentActorId, action.SkillId,
-                        action.TargetId, action.UseSoulBurn, tower.RulesHash));
-                    Assert.Equal(BattleCommandStatus.Accepted, reply?.Status);
-                    snapshot = reply!.Snapshot;
-                }
-                Assert.True(snapshot.Outcome == BattleOutcome.AllyVictory, $"Stage {stage.Stage} seed {seed}: {snapshot.Outcome}");
+                var action = policy.ChooseAction(snapshot);
+                Assert.NotNull(action);
+                var reply = room.Submit(BattleSide.Ally, new BattlePreviewCommand(snapshot.RulesVersion,
+                    snapshot.LastCommandSequence + 1, "action-" + turn, snapshot.CurrentActorId, action.SkillId,
+                    action.TargetId, action.UseSoulBurn, tower.RulesHash));
+                Assert.Equal(BattleCommandStatus.Accepted, reply?.Status);
+                snapshot = reply!.Snapshot;
             }
+            Assert.True(snapshot.Outcome == BattleOutcome.AllyVictory, $"Stage {first.Stage} seed {seed}: {snapshot.Outcome}");
         }
         foreach (var stage in tower.Stages)
         {

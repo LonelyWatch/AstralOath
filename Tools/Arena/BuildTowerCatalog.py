@@ -27,9 +27,15 @@ BASE_STATS = {"attackPct": "attack", "healthPct": "health", "defensePct": "defen
               "speed": "speed", "critChanceBp": "critChanceBp", "critDamageBp": "critDamageBp",
               "effectivenessBp": "effectivenessBp", "resistanceBp": "effectResistanceBp"}
 REFERENCE_STATS = dict(zip(BASE_STATS, ["atk", "hp", "def", "spd", "chc", "chd", "eff", "efr"]))
+# Mirrors EquipmentSets.Pieces. The host independently verifies that all six slots activate.
+PAIR_SETS = {"health", "defense", "critical", "hit", "resistance", "unity", "immunity",
+             "penetration", "torrent", "chase", "might"}
 PERCENT = {"critChanceBp", "critDamageBp", "effectivenessBp", "resistanceBp"}
 NATIVE_ROLL_FAMILY = {"speed": "speed", "critChanceBp": "crit_chance_percent", "critDamageBp": "crit_damage_percent"}
-EMPTY = {"id": "bare", "equipment": []}
+# A partial sample supplies only a stat target. A role fallback never claims a same-hero observation.
+DONORS = dict(guard="c1002", medic="c1017", battery="c1003", opener="c1004", control="c1037",
+              breaker="c1024", debuffer="c1015", bruiser="c1013", duelist="c1011",
+              cleave="c1007", execution="c1038", sentinel="c1002", vanguard="c1013")
 
 
 def rows(path):
@@ -56,16 +62,13 @@ def import_references(snapshot):
             hero, role = member.split(":")
             hero_roles.setdefault(hero, role.partition("@")[0])
     # Explicit equivalent-role fallbacks for a missing same-form record. Never relabel a donor as the actual hero.
-    donor = dict(guard="c1002", medic="c1017", battery="c1003", opener="c1004", control="c1037",
-                 breaker="c1024", debuffer="c1015", bruiser="c1013", duelist="c1011",
-                 cleave="c1007", execution="c1038")
     fields = ["heroId", "referenceId", "referenceHeroId", "relationship", "sampleCount", "buildDate",
               "responseSha256", "sets", "artifactCode", "gs", *REFERENCE_STATS.values()]
     with (__name_paths.write_path(CONFIG / "hero-build-references.csv")).open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fields, lineterminator="\n")
         writer.writeheader()
         for hero, role in sorted(hero_roles.items()):
-            reference = observed[hero] if hero in observed else observed[donor[role]]
+            reference = observed[hero] if hero in observed else observed[DONORS[role]]
             sample = reference["samplesByGsPercentile"]["p50"]
             origin = reference["id"]
             if sample["unitCode"] != origin:
@@ -104,8 +107,6 @@ def match_observation(heroes, historical, links):
                     break
         if score > best_score:
             best_score, best = score, matches
-    if not best:
-        raise ValueError(f"No historical anchor for {heroes} / {historical}")
     return best
 
 
@@ -121,50 +122,70 @@ class GearDesigner:
         for row in rows(TABLES / "equipment_enhancement_rolls.csv"):
             key = (row["itemLevel"], row["grade"], row["family"])
             self.rolls.setdefault(key, []).append((int(row["value"]), int(row["weight"])))
-        self.builds = {"bare": EMPTY}
+        rules = json.loads((ROOT / "Config/Equipment/EnhanceRules.json").read_text(encoding="utf-8"))
+        self.grades = {g["id"]: g for g in rules["grades"]}
+        self.sets = set(rules["allowedSets"])
+        self.builds = {}
 
     def roll(self, tier, kind):
         family = NATIVE_ROLL_FAMILY.get(kind, "percent")
-        options = self.rolls[tier["itemLevel"], tier["grade"], family]
+        options = self.rolls[tier["profileLevel"], tier["grade"], family]
         threshold = float(tier["rollQuantile"]) * sum(weight for _, weight in options)
         cumulative = 0
         for value, weight in options:
             cumulative += weight
             if cumulative >= threshold:
-                return value if kind == "speed" else 100 * value
+                return self.scaled(tier, value if kind == "speed" else 100 * value)
         raise ValueError("Invalid roll quantile")
+
+    @staticmethod
+    def scaled(tier, value):
+        # Training items below the lowest droppable item level use their own fixed +15 budget.
+        return max(1, (value * int(tier["budgetBp"]) + 5000) // 10000)
 
     def build(self, hero, role_id, tier_id):
         if role_id not in self.roles:
             raise ValueError(f"Unknown role {role_id}")
-        if tier_id == "0":
-            return EMPTY
         hero_id = hero["id"]
         key = f"{hero_id}-{role_id}-{tier_id}"
         if key in self.builds:
             return self.builds[key]
-        role = self.roles[role_id] | self.tunings.get((hero_id, role_id), {})
+        role = self.roles[role_id].copy()
+        role.update({k: v for k, v in self.tunings.get((hero_id, role_id), {}).items() if v})
         tier = self.tiers[tier_id]
+        level, profile, budget = (int(tier[k]) for k in ("itemLevel", "profileLevel", "budgetBp"))
+        if tier["enhance"] != "15" or not 0 <= float(tier["rollQuantile"]) <= 1 or not (
+            1 <= level < 30 and profile == 30 and 0 < budget < 10000 or
+            30 <= level <= 85 and profile == level and budget == 10000):
+            raise ValueError(f"Invalid equipment tier {tier_id}")
         priorities = role["priority"].split()
-        slots = role["firstSlots"].split()[:int(tier["pieceCount"])]
-        if len(set(slots)) != len(slots) or any(slot not in SLOTS for slot in slots):
-            raise ValueError(f"Invalid equipment slots in {role_id}")
+        sets = role["sets"].split()
+        sizes = [2 if name in PAIR_SETS else 4 for name in sets]
+        if sizes not in ([4, 2], [2, 2, 2]) or set(sets) - self.sets or set(priorities) - BASE_STATS.keys():
+            raise ValueError(f"Invalid tactical loadout {key}")
+        # Slots 1–4 + 5–6, or three pairs. Server validates actual set thresholds.
+        sets = ([sets[0]] if len(sets) == 2 else []) + sets
         gear = []
-        for slot in slots:
+        for index, slot in enumerate(SLOTS):
             kind = LEFT[slot] if slot in LEFT else role[slot]
-            main = self.mains[tier["itemLevel"], tier["grade"], slot, kind, tier["enhance"]]
-            # A four-piece speed foundation. Tanks/supports may wear a broken fifth/sixth speed piece.
-            set_id = "speed" if slot in ("weapon", "helmet", "armor", "boots") else role["secondarySet"]
-            gear.append(dict(slot=slot, setId=set_id, mainStat=dict(kind=kind, value=main), substats=[]))
+            main = self.mains[tier["profileLevel"], tier["grade"], slot, kind, tier["enhance"]]
+            gear.append(dict(slot=slot, setId=sets[index // 2],
+                             mainStat=dict(kind=kind, value=self.scaled(tier, main)), substats=[]))
 
         # Compare a real hero's complete eight-stat build at level 60 to a projected level-60 panel.
         # Only the rolls actually allowed by this stage's rarity/enhancement budget are allocated.
         base = {k: int(hero[src]) for k, src in BASE_STATS.items()}
         current = base.copy()
-        if sum(p["setId"] == "speed" for p in gear) >= 4:
-            current["speed"] += base["speed"] // 4
-        current["critChanceBp"] += 1200 * (sum(p["setId"] == "critical" for p in gear) // 2)
-        reference = self.references[hero_id]
+        for kind, set_id, count, bonus in (("speed", "speed", 2, 2500), ("speed", "revenge", 2, 1200),
+                ("speed", "revenant", 2, 1500), ("speed", "weak", 2, 1500), ("attackPct", "attack", 2, 4500),
+                ("healthPct", "health", 1, 2000), ("healthPct", "torrent", 1, -1000),
+                ("healthPct", "opener", 2, 2000), ("defensePct", "defense", 1, 2000)):
+            current[kind] += base[kind] * (sets.count(set_id) // count) * bonus // 10000
+        current["critChanceBp"] += 1200 * sets.count("critical")
+        current["critDamageBp"] += 6000 * (sets.count("destruction") // 2)
+        current["effectivenessBp"] += 2000 * sets.count("hit")
+        current["resistanceBp"] += 2000 * sets.count("resistance")
+        reference = self.references.get(hero_id) or self.references[DONORS[role_id]]
         target = {k: int(reference[col]) * (100 if k in PERCENT else 1) for k, col in REFERENCE_STATS.items()}
         # Tactical initiative is a project decision. Removing up to 5% opening CR noise is not assumed.
         pace = int(role["pace"])
@@ -212,16 +233,16 @@ class GearDesigner:
                 next(s for s in subs if s["kind"] == kind)["value"] += roll
             add(kind, roll)
 
-        rarity = tier["grade"]
-        for _ in range({"rare": 2, "heroic": 3, "epic": 4}[rarity]):
+        grade = self.grades[tier["grade"]]
+        for _ in range(grade["initialSubstats"]):
             for piece in gear:
                 apply_roll(piece, True)
-        unlocks = {"rare": (9, 12), "heroic": (12,), "epic": ()}[rarity]
+        unlocks = grade["addMilestones"]
         for milestone in range(3, int(tier["enhance"]) + 1, 3):
             for piece in gear:
                 apply_roll(piece, milestone in unlocks)
-        gear.sort(key=lambda p: SLOTS.index(p["slot"]))
-        build = dict(id=key, referenceId=reference["referenceId"], equipment=gear)
+        build = dict(id=key, referenceId=reference["referenceId"], referenceHeroId=reference["referenceHeroId"],
+                     itemLevel=level, grade=tier["grade"], enhance=int(tier["enhance"]), equipment=gear)
         self.builds[key] = build
         return build
 
@@ -232,29 +253,39 @@ def catalog():
     awakenings = rows(TABLES / "battle_awakening_steps.csv")
     history, links = authored_sources()
     designer = GearDesigner()
+    timeline = json.loads((ROOT / "Config/HeroRelease/Timeline.json").read_text(encoding="utf-8"))
+    dates = {h["id"]: h.get("releasedUtc") or h.get("knownByUtc") for h in timeline["heroes"]}
+    cutoff = dates[timeline["cutoffId"]] if timeline.get("cutoffId") else None
     ranks = [dict(rankId=r["rankId"], requiredClears=int(r["requiredClears"])) for r in rows(CONFIG / "ranks.csv")]
     stages = []
     signatures = set()
     for row in rows(CONFIG / "formations.csv"):
         stage, level, source = (int(row[k]) for k in ("stage", "level", "sourceRow"))
+        if not 1 <= level <= 60 or (stages and level < stages[-1]["level"]):
+            raise ValueError(f"Invalid or decreasing level at stage {stage}")
+        if not 0 <= int(row["awakenings"]) <= level // 10:
+            raise ValueError(f"Invalid awakening rank at stage {stage}")
         members = [token.split(":") for token in row["defenders"].split()]
         ids = [m[0] for m in members]
         signature = tuple(sorted(ids))
-        if not 2 <= len(ids) <= 4 or len(set(ids)) != len(ids) or signature in signatures:
+        if len(ids) != 4 or len(set(ids)) != 4 or signature in signatures:
             raise ValueError(f"Duplicate / incomplete lineup at stage {stage}")
         signatures.add(signature)
         defenders = []
         for slot, (hero_id, assignment) in enumerate(members, 1):
             role, _, individual_tier = assignment.partition("@")
+            if cutoff and (not dates.get(hero_id) or dates[hero_id] > cutoff):
+                raise ValueError(f"Unavailable defender {hero_id} in stage {stage}")
             hero = heroes[hero_id]
             stars = max(int(hero["baseStars"]), (level + 9) // 10)
-            awakened = min(stars, int(row["awakenings"]))
+            awakened = int(row["awakenings"])
             build = designer.build(hero, role, individual_tier or row["gearTier"])
             speed = int(growth[hero["growthPresetId"]]["speedMilli"]) // 1000
             speed += sum(int(r["speedFlat"]) for r in awakenings if r["heroId"] == hero_id and int(r["rank"]) <= awakened)
             pieces = build["equipment"]
-            if sum(p["setId"] == "speed" for p in pieces) >= 4:
-                speed += speed // 4
+            speed_sets = {"speed": 2500, "revenge": 1200, "revenant": 1500, "weak": 1500}
+            speed += speed * sum(bp for sid, bp in speed_sets.items()
+                                 if sum(p["setId"] == sid for p in pieces) >= 4) // 10000
             speed += sum(s["value"] for p in pieces for s in [p["mainStat"], *p["substats"]] if s["kind"] == "speed")
             defenders.append(dict(slot=slot, heroId=hero_id, role=role, stars=stars, awakenings=awakened,
                                   buildId=build["id"], speed=speed))

@@ -196,6 +196,64 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(60000)]
+        public IEnumerator OrdinaryForgeShowsConfirmedMaterialsBeforeTheNewAttributes()
+        {
+            var fixture = Fixture();
+            var upgraded = fixture.After.inventory.items[0].substats[2];
+            upgraded.enhancementCountKnown = true; upgraded.enhancementCount = 1;
+            using var replies = new Replies(fixture.Rules, fixture.After);
+            using var life = new BindingScope(CancellationToken.None);
+            using var api = new EquipmentInventoryApi(replies.Endpoint, _ => Task.FromResult("controlled-fixture"), life.Token);
+            using var page = new Page(api, fixture.Before, life.Token);
+            yield return Wait(() => page.Open.IsCompleted); page.Open.GetAwaiter().GetResult();
+            var map = page.Map;
+            var slot = map.Require<Image>("ingredient0");
+            var powder = map.Require<BindingMap>("row0").Require<GameText>("quantity");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Frame(page.CanvasRoot, "ForgeIdle");
+            map.Require<BindingMap>("row0").Require<GameButton>("select").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Frame(page.CanvasRoot, "ForgeQuantity");
+            page.Click("quantityCancel");
+            yield return new WaitForSecondsRealtime(.3f);
+            page.Click("auto");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Frame(page.CanvasRoot, "ForgeMenu");
+            page.Click("auto3");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Frame(page.CanvasRoot, "ForgePreview");
+
+            Assert.That(slot.enabled, Is.True);
+            Assert.That(powder.text, Does.Contain("(-5)"));
+            Assert.That(replies.Posts, Is.Empty);
+            page.Click("submit");
+            yield return Wait(() => page.Changes == 1);
+            yield return new WaitForSecondsRealtime(.78f);
+            Canvas.ForceUpdateCanvases();
+            bool consumed = !slot.enabled && map.Require<GameText>("ingredientCount0").text == "" &&
+                map.Require<GameText>("balance").text == "148,586,596" && powder.text == "9,995";
+            Assert.That(map.Require<GameText>("mainValue").text, Is.EqualTo("12%"));
+            yield return Frame(page.CanvasRoot, "ForgeConsumed");
+            yield return new WaitForSecondsRealtime(.67f);
+            yield return Frame(page.CanvasRoot, "ForgeGlow");
+            yield return Wait(() => map.Require<GameText>("mainValue").text == "19%");
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Frame(page.CanvasRoot, "ForgeResult");
+            Assert.That(consumed, Is.True, "Once the receipt arrives, consume each selected slot before revealing new attributes.");
+            var badge = map.Require<BindingMap>("previewBadge");
+            Assert.That(badge.gameObject.activeSelf, Is.False);
+            Assert.That(map.Require<GameText>("status").text, Is.Empty);
+            Assert.That(map.Require<GameObject>("successToast").activeInHierarchy, Is.True);
+            Assert.That(map.Require<Image>("setIcon").sprite, Is.SameAs(map.Require<BindingMap>("thumbnail").Require<Image>("setIcon").sprite));
+            Assert.That(map.Require<GameText>("subName2").text, Does.Contain("(1)"));
+            page.Click("auto"); page.Click("auto6");
+            Assert.That(badge.gameObject.activeInHierarchy, Is.True);
+            Assert.That(badge.Require<GameText>("label").text, Is.EqualTo("+6"));
+            Assert.That(replies.Posts.Count, Is.EqualTo(1));
+            page.Click("back"); Assert.That(page.Back, Is.EqualTo(1));
+        }
+
+        [UnityTest, Timeout(60000)]
         public IEnumerator UncertainReplySurvivesClosingAndRetriesItsExactRequest() => ExerciseUncertainReply(500);
 
         [UnityTest, Timeout(60000)]

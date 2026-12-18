@@ -23,6 +23,13 @@ namespace AstralOath.Client.Home
             for (int stage = 3; stage <= 15; stage += 3) Bindings.Require<Image>("auto" + stage + "Selected");
             for (int i = 0; i < 4; i++) Bindings.Require<RawImage>("subSweep" + i);
             Bindings.Require<RawImage>("scoreSweep");
+            Bindings.Require<BindingMap>("previewBadge");
+            Bindings.Require<GameObject>("successToast");
+            Bindings.Require<Image>("setIcon");
+            Bindings.Require<Image>("CardFlash");
+            Bindings.Require<Image>("Lightning");
+            Bindings.Require<GameText>("quantityDismiss");
+            for (int i = 0; i < 5; i++) Bindings.Require<BindingMap>("burst" + i);
             Bindings.Require<AudioSource>("audio");
         }
     }

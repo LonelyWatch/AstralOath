@@ -1,5 +1,9 @@
 # Home
 
+## 强化显示
+
+`EquipmentEnhancementBinder` 登记阶段仅预览材料、费用和等级。成功回包后刷新余额，依次消隐已消耗材料，最后揭示属性、评分和公共成功提示。`ArtifactInventoryBinder.Enhancement` 分开展示已有经验与待加经验，按实例同步等级、锁、突破和技能预览，成功后播放材料闪光与转盘效果。页面关闭会取消表现等待，结算和发放只认服务端结果。详见[装备对照](../../../../Docs/Delivery/EquipForge.md)与[神器对照](../../../../Docs/Delivery/ArtifactForge.md)。
+
 结算装备详情与背包、穿戴候选共用 SingleSlotEquipmentBinder.PaintInformation。只读模式按实际属性行数排列评分与套装说明，按压结束时关闭。英雄技能页从 HomeHeroArt 读取强化与消耗说明，使用 ArenaUiBuilder.SyncHomeHeroes 刷新。
 
 快捷菜单开合时与大厅共用一排导航，关闭时先释放点击，再随抽屉退回。背包与大厅短暂交叠时用 `KeepStage` 保留立绘和宽屏适配。背包列表按页签入场，滚动和刷新不重播。英雄页进入背包时沿用顶栏，先淡入背包底图。

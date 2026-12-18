@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+普通装备强化改动后执行 `AstralOath.Editor.ArenaUiBuilder.SyncEquipmentForge`，再执行 `AstralOath.Editor.ArtifactUpAuthor.Generate` 更新英雄背包中的神器强化区。两页共用 Home 下的 `ForgeGlow.mat`。已有预制原位更新，保留数量选择和强化角标的公共预制来源，结果扫光绘制在数字下层。
+
 修改技能消耗与强化说明后运行 ArenaUiBuilder.SyncHomeHeroes，让英雄页和战斗长按说明使用同一份词条。MonsterBattleAuthor 从 MonsterArt 的独立横图字段生成战斗引用，导入步骤见[怪物工具](../../../Tools/Monsters/README.md)。
 
 使用“工具栏 Tools → 游戏主页 → 生成设置”单独刷新设置预制和收集项。设置和副本备战的底图共用 `Common/Res/Materials/ReferenceBackdrop.mat`，不要在页面根节点上叠加全屏遮罩调色。原图对应关系与验收入口见[设置与战斗表现](../../../Docs/Delivery/BattleUiDec17.md)。
