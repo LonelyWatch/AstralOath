@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -38,14 +37,7 @@ namespace AstralOath.Client.Mail
                 int count = summary?.effectiveCount ?? 0;
                 var counter = map.Require<GameObject>("counter");
                 var label = map.Require<GameText>("count");
-                label.text = count > 0 ? count.ToString(CultureInfo.InvariantCulture) : "";
-                // The source keeps circular end caps: one digit is round, extra digits extend only the centre.
-                // Share the header's design scale instead of deriving a squashed plate from relative anchors.
-                var rect = (RectTransform)counter.transform;
-                float scale = rect.sizeDelta.y / 30f;
-                float width = count < 10 ? 31 : count < 100 ? 38 : 48;
-                rect.sizeDelta = new Vector2(width * scale, 30 * scale);
-                counter.SetActive(count > 0);
+                UnreadCounter.Set(counter, (RectTransform)counter.transform, label, count);
             }
             session.Changed += Update;
             scope.Add(() => session.Changed -= Update);

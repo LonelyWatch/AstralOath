@@ -102,6 +102,28 @@ namespace AstralOath.Editor
                 yield return (id,Load<Sprite>(path));
             }
         }
+        private static void SetLetterDim(Image shade)
+        {
+            // Only the letter uses the edge-weighted backdrop. Reward and tooltip
+            // layers use separate source artwork and have their own coverage.
+            shade.sprite = MailArt("Panels/Dim");
+            shade.type = Image.Type.Simple;
+            shade.color = Color.white;
+            SourceOverlay.Apply(shade);
+        }
+
+        public static void InstallLetterDim()
+        {
+            var root = PrefabUtility.LoadPrefabContents(MailWindowPath);
+            try
+            {
+                var detail = root.GetComponent<BindingMap>().Require<GameObject>("detail");
+                SetLetterDim(detail.GetComponent<Image>());
+                if (!PrefabUtility.SaveAsPrefabAsset(root, MailWindowPath)) throw new IOException(MailWindowPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         private static RectTransform BuildMailWindow()
         {
             var root = Root("MailWindow"); var keys = new List<(string Key,Object Target)>();
@@ -176,6 +198,7 @@ namespace AstralOath.Editor
             var notice=CreateDirectoryToast(root);Link("messageChrome",notice);
             Link("message",notice.GetComponent<BindingMap>().Require<GameText>("message"));
             var detail=(RectTransform)Layer("detail").transform;
+            SetLetterDim(detail.GetComponent<Image>());
             var close=Button(Area(detail,"Dismiss letter",0,0,1,1),null,Color.clear);Link("detailClose",close);
             var panel=Area(detail,"Letter",0,0,0,0);panel.anchorMin=panel.anchorMax=panel.pivot=Vector2.one*.5f;panel.sizeDelta=new Vector2(1440,765);panel.anchoredPosition=new Vector2(0,-15);Link("detailPanel",panel);
             var panelImg=Paint(panel,MailArt("_box_popup"),Color.white,true,true);panelImg.pixelsPerUnitMultiplier=1f/1.5f;

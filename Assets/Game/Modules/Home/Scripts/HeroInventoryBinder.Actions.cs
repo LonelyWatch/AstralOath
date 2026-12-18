@@ -21,9 +21,14 @@ namespace AstralOath.Client.Home
         void BindHeroActions(BindingScope owner)
         {
             actionToast = new GameToastBinder(GameToast.ForInstance(Inv<GameObject>("heroToast")));
+            // The unselected crown/star in the Dec 19 recording reach RGB 128 over
+            // black. These are white UI/Default glyphs, not a darkening overlay.
+            const float level=128f/255f;
+            float alpha=QualitySettings.activeColorSpace==ColorSpace.Linear?Mathf.GammaToLinearSpace(level):level;
             for (int i=0;i<3;++i)
             {
                 int which = i;
+                Inv<Image>("heroIcon"+i).color=new Color(1f,1f,1f,alpha);
                 var button = Inv<GameButton>("heroMark"+which);
                 if (which==2) button.FeedbackSound=GameUiFeedback.Sound.Silent;
                 button.BindBack(owner,()=>MarkHero(which,owner.Token));

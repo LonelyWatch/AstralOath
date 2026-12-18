@@ -749,7 +749,10 @@ namespace AstralOath.Client.BattleScene
                 artifactCue: artifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud,dungeonAudio:dungeonAudio);
             binder.AttachSimulation(simulation, online != null);
             if(online?.Mode==OnlineBattleMode.Dungeon)
+            {
+                simulation.RankBeforeClear=dungeonUi?.RankBeforeClear;
                 binder.ConfigureDungeon(waveArt,dungeonUi,key=>catalog.messages.Single(row=>row.key==key).zhCn);
+            }
             return (modelsReady, binderReady);
         }
 

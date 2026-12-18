@@ -388,7 +388,7 @@ namespace AstralOath.Client.Home
             var skill=art.skills[chosenSkill];var track=growthState.skills[chosenSkill];
             currentRank.Set(false,track.rank,0);
             images.Skill(G<Image>("currentIcon"),art.id,skill.id);
-            Caption("skillName",skill.name+(track.rank>0?" +"+track.rank:""));
+            Caption("skillName",skill.name);
             Caption("skillSoul",skill.soul??"");
             Caption("skillCooldown",skill.cooldown??"");
             G<Image>("skillClock").enabled=!string.IsNullOrWhiteSpace(skill.cooldown);
@@ -431,7 +431,11 @@ namespace AstralOath.Client.Home
                 Caption("costGold"+i,Num(rank.gold));
             }
             view.LayoutGrowthSkillCosts(growth,allSkillCosts,costs.Length);
-            view.LayoutGrowthSoul(growth,burnStart,allSkillCosts);
+            // The hero-art catalog carries the cost as localized text. Read just its
+            // numeric value: 20-soul skills have two header flames but one inline glyph.
+            bool doubleSoul=burnStart>=0 && int.TryParse(Regex.Match(skill.burnCost??"", @"[0-9]+").Value,
+                NumberStyles.None,CultureInfo.InvariantCulture,out int cost) && cost>=20;
+            view.LayoutGrowthSoul(growth,burnStart,allSkillCosts,doubleSoul);
             Icon("molaIcon",molaIcon);
             Caption("molaCost",Num(track.mola));Caption("skillGold",Num(track.gold));
             Caption("skillSubmitLabel",L(track.rank>=track.maxRank?"maxSkill":"skill"));

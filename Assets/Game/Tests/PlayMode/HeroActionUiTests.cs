@@ -122,7 +122,14 @@ namespace AstralOath.Client.Tests
                 .Single(b=>b.transform.parent==scroll.content && b.gameObject.name==NodeLabel.Format(heroes[1].instanceId));
             var mask=protectedRow.GetComponent<BindingMap>().Require<Image>("focusShade");
             Assert.That(mask.enabled && mask.color.a>.5f,Is.True,"Protected heroes stay shaded after layout.");
-            var occupied=transfer.Require<RectTransform>("slot0").GetComponentInChildren<GameButton>();
+            var slot=transfer.Require<RectTransform>("slot0");
+            var occupied=slot.GetComponentInChildren<GameButton>();
+            var card=(RectTransform)occupied.transform;
+            // The 361x112 sprite includes a transparent gutter. Only the 334x97 visible
+            // plate fills the slot and receives clicks. Adjacent cells cannot overlap.
+            Assert.That(card.localScale.x*334,Is.EqualTo(slot.rect.width).Within(1));
+            Assert.That(card.localScale.y*97,Is.EqualTo(slot.rect.height).Within(1));
+            Assert.That(occupied.GetComponent<Image>().raycastPadding,Is.EqualTo(new Vector4(18,9,9,6)));
             occupied.onClick.Invoke();
             Assert.That(selected,Is.Empty);
             Click(1);
@@ -134,7 +141,28 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.45f);
             var dialog=page.Require<GameObject>("transferPrompt");
             Assert.That(dialog.activeInHierarchy,Is.True);
+            Assert.That(dialog.GetComponent<Image>().material.shader.name,Is.EqualTo("AstralOath/UI/SourceOverlay"));
             Record("TransferConfirm");
+            // The recording at 105s retains 36/255 of the white back arrow. Check the
+            // rendered pixel, including the actual material, stacked fades and color space.
+            render.Layer();
+            render.Camera.Render();
+            var previous=RenderTexture.active;
+            var arrow=new Texture2D(52,78,TextureFormat.RGB24,false);
+            try
+            {
+                RenderTexture.active=render.Target;
+                arrow.ReadPixels(new Rect(34,1222,52,78),0,0);
+                arrow.Apply();
+                var levels=arrow.GetPixels32().Select(c=>(int)c.g).OrderBy(x=>x).ToArray();
+                Assert.That(levels[levels.Length*95/100],Is.InRange(33,39),
+                    "The transfer confirmation should leave the header barely visible.");
+            }
+            finally
+            {
+                RenderTexture.active=previous;
+                Object.DestroyImmediate(arrow);
+            }
             page.Require<BindingMap>("transferQuestion").Require<GameButton>("cancel").onClick.Invoke();
             yield return new WaitForSecondsRealtime(.45f);
             Assert.That(dialog.activeSelf,Is.False);
@@ -170,7 +198,15 @@ namespace AstralOath.Client.Tests
                 {
                     Assert.That(page.Require<Image>("heroPlate"+j).enabled,Is.EqualTo(i==j));
                     Assert.That(page.Require<Image>("heroOn"+j).enabled,Is.EqualTo(i==j));
-                    Assert.That(page.Require<Image>("heroIcon"+j).enabled,Is.EqualTo(i!=j));
+                    var icon=page.Require<Image>("heroIcon"+j);
+                    Assert.That(icon.enabled,Is.EqualTo(i!=j));
+                    // The unselected white glyph is at half display intensity, while the
+                    // selected plate and the black glyph keep their full contrast.
+                    var brightness=QualitySettings.activeColorSpace==ColorSpace.Linear
+                        ?Mathf.LinearToGammaSpace(icon.color.a):icon.color.a;
+                    Assert.That(brightness,Is.EqualTo(.50f).Within(.01f));
+                    Assert.That(page.Require<Image>("heroPlate"+j).color,Is.EqualTo(Color.white));
+                    Assert.That(page.Require<Image>("heroOn"+j).color,Is.EqualTo(Color.black));
                 }
             }
             var transfer=page.Require<BindingMap>("transfer");

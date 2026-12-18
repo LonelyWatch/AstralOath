@@ -19,9 +19,6 @@ namespace AstralOath.Editor
             var face = panel.GetComponent<Image>();
             face.type = Image.Type.Sliced;
             var shade = panel.parent.GetComponent<Image>();
-            float opacity = 46f / 255f;
-            shade.color = new Color(0, 0, 0, 1f - (QualitySettings.activeColorSpace == ColorSpace.Linear ?
-                Mathf.GammaToLinearSpace(opacity) : opacity));
             var close = shade.gameObject.AddComponent<GameButton>();
             close.targetGraphic = shade;
             close.transition = Selectable.Transition.None;

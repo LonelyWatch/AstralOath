@@ -3,6 +3,8 @@ using System;
 using System.Collections;
 using System.Reflection;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
 using System.Threading.Tasks;
 using UnityEngine.UI;
@@ -17,6 +19,32 @@ namespace AstralOath.Client.Tests
     {
         const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        [Test]
+        public void OutcomeDimsTopControlsThenRestoresTheirOriginalOpacity()
+        {
+            var hud = new GameObject("Hud", typeof(RectTransform), typeof(BindingMap)).GetComponent<BindingMap>();
+            try
+            {
+                foreach(var key in new[] { "Active Unit", "Combat Readiness", "Unit Status", "Soul Gauge", "Skills", "Top Bar" })
+                    new GameObject(NodeLabel.Format(key), typeof(RectTransform)).transform.SetParent(hud.transform, false);
+                var top = hud.transform.Find(NodeLabel.Path("Top Bar")).gameObject.AddComponent<CanvasGroup>();
+                top.alpha = .9f;
+                var type = typeof(DungeonWaveArt).Assembly.GetType("AstralOath.Client.BattleScene.DungeonHudCover", true);
+                using var cover = (IDisposable)Activator.CreateInstance(type, Flags, null, new object[] { hud }, null);
+                void Show(bool visible, bool dim) => type.GetMethod("Show", Flags).Invoke(cover, new object[] { false, visible, dim });
+                Show(true,true);
+                var dimmed = top.alpha;
+                Assert.That(dimmed, Is.InRange(.16f,.4f));
+                Show(true,true);
+                Assert.That(top.alpha, Is.EqualTo(dimmed), "Do not multiply the dimming each frame.");
+                Show(false,false);
+                Assert.That(top.alpha, Is.Zero);
+                Show(true,false);
+                Assert.That(top.alpha, Is.EqualTo(.9f).Within(.001f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(hud.gameObject); }
+        }
+
         [UnityTest]
         public IEnumerator DefeatHasItsOwnRigAndCanAdvanceExactlyOnceAfterTheOpening()
         {
@@ -30,6 +58,12 @@ namespace AstralOath.Client.Tests
             using var fixture = new DungeonResultTests.TerminalFixture();
             var root = render.Root;
             var stage = AnchorRenderScope.Box(root.transform, "Stage", new Vector2(1920, 1080), Vector2.zero);
+            // In production the stage and actors are world renderers below the
+            // HUD canvas (100). Keep the stand-in stage below the HUD as well.
+            render.Canvas.sortingOrder = 100;
+            var stageLayer = stage.gameObject.AddComponent<Canvas>();
+            stageLayer.overrideSorting = true;
+            stageLayer.sortingOrder = -100;
             var background = stage.gameObject.AddComponent<Image>();
             background.sprite = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<Sprite>(
                 "Assets/Game/Common/Res/Textures/DungeonBackdrops/FrozenLake.png");
@@ -60,6 +94,14 @@ namespace AstralOath.Client.Tests
                 Call("Tick", failed.Duration);
                 Assert.That(failed.CurrentAnimation, Is.EqualTo("loop"));
                 Call("Tick", .1f);
+                var stageShade = root.transform.Find("DungeonClearShade").GetComponent<Image>();
+                var shadeColor = stageShade.color;
+                // An originally white region under the crest peaks around 110/255 on the
+                // recorded stage. Check the displayed value rather than a raw alpha byte.
+                bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+                float transmitted = Mathf.Lerp(1f, linear ? shadeColor.linear.r : shadeColor.r, shadeColor.a);
+                float white = 255 * (linear ? Mathf.LinearToGammaSpace(transmitted) : transmitted);
+                Assert.That(white, Is.InRange(105f, 119f), "Stage must dim even in linear projects.");
                 Capture("DungeonFailed");
                 Call("RequestResult");
                 Call("RequestResult");
@@ -82,6 +124,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(reveal.IsCompleted, Is.True);
                 reveal.GetAwaiter().GetResult();
                 Assert.That(input.interactable, Is.True);
+                Assert.That(stageShade.color, Is.EqualTo(shadeColor), "Keep the same shade behind FAILED.");
+                Assert.That(fixture.View.Root.GetComponent<BindingMap>().Require<GameObject>("backdrop").GetComponent<Image>().isActiveAndEnabled, Is.False,
+                    "Refund controls must not add a second shade over the battlefield.");
+                var shadeOrder = stageShade.GetComponent<Canvas>();
+                var failedMesh = failed.Root.GetComponent<MeshRenderer>();
+                Assert.That(shadeOrder.sortingOrder, Is.GreaterThan(stageLayer.sortingOrder));
+                Assert.That(failedMesh.sortingOrder, Is.GreaterThan(shadeOrder.sortingOrder));
+                Assert.That(failedMesh.sortingOrder, Is.LessThan(render.Canvas.sortingOrder),
+                    "FAILED and its shade must render behind the receipt controls.");
                 Capture("DungeonDefeatControls");
                 fixture.View.Hide();
                 Call("ReleaseClear");
@@ -90,9 +141,17 @@ namespace AstralOath.Client.Tests
                 Call("Tick", .55f);
                 Call("RequestResult");
                 Assert.That(completions, Is.EqualTo(2), "A tap need not wait for the auto-advance timeout.");
-                Call("FadeEmblem", .5f);
-                Assert.That(root.transform.Find("DungeonClearShade").GetComponent<UnityEngine.UI.Image>().color.a,
-                    Is.EqualTo(97f/255f).Within(.01f));
+                Assert.That(stageShade.color, Is.EqualTo(shadeColor));
+                foreach(float progress in new[] { 0f, .1f, .5f, 1f })
+                {
+                    Call("FadeEmblem", progress);
+                    var crest = root.transform.Find("DungeonClear").GetComponent<MeshRenderer>();
+                    Assert.That(crest.sortingOrder, Is.LessThan(render.Canvas.sortingOrder),
+                        "The opaque handoff matte must not obscure the incoming MVP page.");
+                    Assert.That(crest.sortingOrder, Is.GreaterThan(shadeOrder.sortingOrder));
+                    Assert.That(stageShade.color.a, Is.EqualTo(1f), "No battlefield flash under the MVP reveal.");
+                    Assert.That(stageShade.color.r * 255, Is.InRange(10f, 15f));
+                }
                 Call("ReleaseClear");
                 Assert.That(root.transform.Find("DungeonClearShade").gameObject.activeSelf, Is.False);
             }

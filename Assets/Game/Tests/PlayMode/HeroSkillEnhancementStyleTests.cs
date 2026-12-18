@@ -3,6 +3,12 @@ using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 #endif
 #if UNITY_EDITOR
+using System.Collections;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine.TestTools;
 using AstralOath.Client.Common;
 using System.Linq;
 using System.Reflection;
@@ -84,6 +90,266 @@ namespace AstralOath.Client.Tests
                 }
                 if(!string.IsNullOrEmpty(output))
                     render.Capture(new AnchorRenderScope.Frame {state=mode+"Header",crop=new Rect(0,1180,2348,140)},output,null);
+            }
+        }
+
+        sealed class GrowthPreview : HttpMessageHandler
+        {
+            public HeroGrowthState Quote;
+            public HeroInventoryItem Saved;
+            public readonly System.Collections.Generic.List<string> Changes=new();
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                string path=request.RequestUri.AbsolutePath;
+                HttpResponseMessage Json(string body)=>new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(body)};
+                if(Saved!=null && request.Method==HttpMethod.Post)
+                {
+                    Assert.That(path,Is.EqualTo("/api/inventory/heroes/actions"));
+                    var command=Newtonsoft.Json.Linq.JObject.Parse(await request.Content.ReadAsStringAsync());
+                    Assert.That((string)command["instanceIds"].Single(),Is.EqualTo(Saved.instanceId));
+                    var kind=(string)command["kind"];
+                    bool enabled=(bool)command["enabled"];
+                    switch(kind)
+                    {
+                        case "representative": Saved.representative=enabled;break;
+                        case "favorite": Saved.favorite=enabled;break;
+                        case "lock": Saved.locked=enabled;break;
+                        default: Assert.Fail("Unexpected mutation "+kind);break;
+                    }
+                    Changes.Add(kind+(enabled?"+":"-"));
+                    return Json(Newtonsoft.Json.JsonConvert.SerializeObject(new
+                        {requestId=(string)command["requestId"],rewards=System.Array.Empty<HeroGrowthItem>()}));
+                }
+                Assert.That(request.Method,Is.EqualTo(HttpMethod.Get));
+                if(Saved!=null && path=="/api/inventory/heroes")
+                    return Json(JsonUtility.ToJson(new HeroInventorySnapshot{heroes=new[]{Saved},used=1,capacity=100}));
+                Assert.That(path,Is.EqualTo("/api/inventory/heroes/preview/growth"));
+                return Json(JsonUtility.ToJson(Quote));
+            }
+        }
+
+        [UnityTest,Timeout(30000)]
+        public IEnumerator HeroMarksAndSkillTotalSurviveReopeningTheBoundRoster()
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var hero=art.heroes.Single(x=>x.id=="c1062");
+            var wire=new GrowthPreview
+            {
+                Saved=new HeroInventoryItem{instanceId="preview",templateId=hero.id,level=7,stars=4,skillPlus=2},
+                Quote=new HeroGrowthState
+                {
+                    instanceId="preview",heroId=hero.id,level=7,stars=4,levelCap=40,
+                    levels=new[]{new HeroGrowthLevel{level=7,xp=5500}},
+                    skills=hero.skills.Select((s,i)=>new HeroGrowthSkill{skillId=s.id,rank=i==2?2:0,maxRank=5}).ToArray()
+                }
+            };
+            using var api=new HeroInventoryApi(new System.Uri("http://127.0.0.1:1"),_=>Task.FromResult("test"),default);
+            var http=typeof(HeroInventoryApi).GetField("http",flags);
+            ((HttpClient)http.GetValue(api)).Dispose();
+            http.SetValue(api,new HttpClient(wire));
+            int profileRefreshes=0;
+            for(int pass=0;pass<2;pass++)
+            {
+                using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+                using var scope=new BindingScope(default);
+                var instance=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"),render.Root.transform,false);
+                var view=new HeroInventory();
+                typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
+                var binder=new HeroInventoryBinder(view,art,global::AstralOath.Editor.TestCharacterArt.Open(scope),
+                    SummonClarityTests.Chinese(),api.FetchAsync,()=>Task.CompletedTask,growthApi:api);
+                binder.RepresentativeChanged=_=>{profileRefreshes++;return Task.CompletedTask;};
+                var root=instance.GetComponent<BindingMap>();
+                var open=binder.OpenAsync(true,scope);
+                while(!open.IsCompleted)yield return null;
+                open.GetAwaiter().GetResult();
+                yield return new WaitForSecondsRealtime(.4f);
+                root.Require<GameButton>("growthHeroTab").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.25f);
+                var row=root.Require<ScrollRect>("rosterScroll").content.GetComponentsInChildren<BindingMap>()
+                    .Single(m=>m.name==NodeLabel.Format("preview"));
+                void AssertMarks(bool crown,bool star,bool locked)
+                {
+                    Assert.That(root.Require<Image>("heroOn0").enabled,Is.EqualTo(crown));
+                    Assert.That(root.Require<Image>("heroOn1").enabled,Is.EqualTo(star));
+                    Assert.That(root.Require<Image>("heroOn2").enabled,Is.EqualTo(locked));
+                    Assert.That(row.Require<Image>("representative").enabled,Is.EqualTo(crown));
+                    Assert.That(row.Require<Image>("favorite").enabled,Is.EqualTo(star));
+                    Assert.That(row.Require<BindingMap>("skillPlus").Require<GameText>("label").text,Is.EqualTo("+2"));
+                }
+                AssertMarks(pass==1,pass==1,pass==1);
+                if(pass==1)
+                {
+                    var folder=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                    if(!string.IsNullOrEmpty(folder))
+                    {
+                        render.Layer();
+                        render.Capture(new AnchorRenderScope.Frame{state="MarkedReopen",crop=new Rect(0,0,2348,1320)},folder,null);
+                    }
+                }
+                for(int i=0;i<3;i++)
+                {
+                    var button=root.Require<GameButton>("heroMark"+i);
+                    Assert.That(button.IsInteractable()&&button.isActiveAndEnabled,Is.True,"Mark "+i);
+                    button.onClick.Invoke();
+                    yield return null;
+                    var deadline=Time.realtimeSinceStartup+3;
+                    while(!button.interactable)
+                    {
+                        Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"Hero mark receipt");
+                        yield return null;
+                    }
+                }
+                AssertMarks(true,pass==0,pass==0);
+                Assert.That(profileRefreshes,Is.EqualTo(1),"A repeated crown click must not write again.");
+            }
+            CollectionAssert.AreEqual(new[]{"representative+","favorite+","lock+","favorite-","lock-"},wire.Changes);
+        }
+
+        [UnityTest,Timeout(30000)]
+        public IEnumerator TrainingAndSkillPagesKeepTheStarfieldBehindThePanels()
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var size=new Vector2Int(2348,1320);
+            using var render=new AnchorRenderScope(size);
+            using var scope=new BindingScope(default);
+            using var api=new HeroInventoryApi(new System.Uri("http://127.0.0.1:1"),_=>Task.FromResult("test"),scope.Token);
+            var instance=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"),render.Root.transform,false);
+            var view=new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
+            var root=instance.GetComponent<BindingMap>();
+            var growth=root.Require<BindingMap>("growth");
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var hero=art.heroes.Single(x=>x.id=="c1062");
+            var quote=new HeroGrowthState
+            {
+                instanceId="preview",heroId=hero.id,level=7,stars=4,levelCap=40,gold=50654528,
+                starLevelCaps=new[]{15,20,30,40,50,60},
+                levels=new[]{new HeroGrowthLevel{level=7,xp=5500}},
+                promotion=new HeroGrowthPromotion{itemId="ma_elemental_2",quantity=20,gold=200000},
+                awakeningSteps=System.Array.Empty<HeroGrowthAwakening>(),
+                items=new[]{
+                    new HeroGrowthItem{itemId="ma_m8011",icon="icon_ma_m8011",action="level",name="初始企鹅",rarity=2,value=5500,quantity=23},
+                    new HeroGrowthItem{itemId="ma_m8021",icon="icon_ma_m8021",action="level",name="老练企鹅",rarity=3,value=16500,quantity=26},
+                    new HeroGrowthItem{itemId="ma_m8031",icon="icon_ma_m8031",action="level",name="传说企鹅",rarity=4,value=49500,quantity=31},
+                    new HeroGrowthItem{itemId="ma_moragora1",icon="ma_moragora1",quantity=2}},
+                skills=hero.skills.Select((s,i)=>new HeroGrowthSkill
+                {
+                    skillId=s.id,materialId="ma_moragora1",rank=i==2?2:0,maxRank=5,gold=9000,mola=1,
+                    steps=Enumerable.Range(1,5).Select(rank=>new HeroGrowthSkillCost{rank=rank,gold=9000,mola=1}).ToArray()
+                }).ToArray()
+            };
+            var http=typeof(HeroInventoryApi).GetField("http",flags);
+            ((HttpClient)http.GetValue(api)).Dispose();
+            http.SetValue(api,new HttpClient(new GrowthPreview{Quote=quote}));
+            var owned=new HeroInventoryItem{instanceId=quote.instanceId,templateId=hero.id,level=quote.level,stars=quote.stars,skillPlus=2};
+            var initial=new HeroInventorySnapshot{heroes=new[]{owned},used=1,capacity=100};
+            var binder=new HeroInventoryBinder(view,art,global::AstralOath.Editor.TestCharacterArt.Open(scope),
+                SummonClarityTests.Chinese(),_=>Task.FromResult(initial),()=>Task.CompletedTask,growthApi:api);
+            var opening=binder.OpenAsync(true,scope,initial,null);
+            while(!opening.IsCompleted)yield return null;
+            opening.GetAwaiter().GetResult();
+            var page=growth.Require<GameObject>("page");
+            var output=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            void Click(BindingMap container,string key)
+            {
+                var button=container.Require<GameButton>(key);
+                Assert.That(button.isActiveAndEnabled&&button.IsInteractable(),Is.True,key);
+                button.onClick.Invoke();
+            }
+            void Record(string label)
+            {
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                if(!string.IsNullOrEmpty(output))
+                    render.Capture(new AnchorRenderScope.Frame{state=label,crop=new Rect(0,0,size.x,size.y)},output,null);
+                // A detached skill panel against the camera clear color must not pass.
+                render.Camera.Render();
+                var previous=RenderTexture.active;
+                var sample=new Texture2D(136,134,TextureFormat.RGB24,false);
+                try
+                {
+                    RenderTexture.active=render.Target;
+                    int MedianBlue(int x,int top,int width,int height)
+                    {
+                        sample.ReadPixels(new Rect(x,size.y-top-height,width,height),0,0);
+                        sample.Apply();
+                        var values=sample.GetPixels32();
+                        var region=Enumerable.Range(0,width*height)
+                            .Select(i=>(int)values[i/width*sample.width+i%width].b).OrderBy(v=>v);
+                        return region.ElementAt(width*height/2);
+                    }
+                    Assert.That(MedianBlue(610,194,128,96),Is.GreaterThan(60),label);
+                    // The left edge is background, even on the training page. Its recorded
+                    // blue channel is about 65. An extra darkening pass yielded only 31.
+                    Assert.That(MedianBlue(12,349,48,134),Is.InRange(48,86),label+" left vignette");
+                    if(label=="TrainingStarfield")
+                        Assert.That(MedianBlue(1930,166,136,32),Is.InRange(15,44),"Training material list backing");
+                }
+                finally
+                {
+                    RenderTexture.active=previous;
+                    Object.DestroyImmediate(sample);
+                }
+            }
+            yield return new WaitForSecondsRealtime(.4f);
+            Click(root,"growthHeroTab");
+            float deadline=Time.realtimeSinceStartup+6;
+            while(root.Require<GameText>("heroGrowthXp").text.Length==0)
+            {
+                Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"Overview");
+                yield return null;
+            }
+            if(!string.IsNullOrEmpty(output))
+            {
+                yield return new WaitForSecondsRealtime(.35f);
+                render.Layer();
+                render.Capture(new AnchorRenderScope.Frame{state="HeroOverview",crop=new Rect(0,0,size.x,size.y)},output,null);
+            }
+            foreach(var section in new[]{"level","skill"})
+            {
+                Click(root,"growthOpen"+section);
+                deadline=Time.realtimeSinceStartup+6;
+                while(!page.activeInHierarchy||page.GetComponent<CanvasGroup>().alpha<.999f)
+                {
+                    Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),section);
+                    yield return null;
+                }
+                yield return new WaitForSecondsRealtime(.5f);
+                Assert.That(growth.Require<GameObject>(section=="level"?"training":"skillPage").activeInHierarchy,Is.True);
+                Assert.That(growth.Require<RectTransform>("artLayer").gameObject.activeInHierarchy,Is.True);
+                if(section=="skill")
+                {
+                    Click(growth,"skill2");
+                    yield return new WaitForSecondsRealtime(.28f);
+                    Assert.That(growth.Require<GameText>("skillName").text,Is.EqualTo(hero.skills[2].name));
+                    var rank=growth.Require<BindingMap>("currentRank").Require<GameText>("label");
+                    Assert.That(rank.isActiveAndEnabled,Is.True);
+                    Assert.That(rank.text,Is.EqualTo("+2"));
+                    var current=growth.Require<Image>("currentIcon").transform;
+                    Assert.That(current.Find("SkillBurnHeader").GetComponent<Image>().isActiveAndEnabled,Is.True);
+                    Assert.That(current.Find("SkillBurnHeaderSecond").GetComponent<Image>().isActiveAndEnabled,Is.True);
+                    Record("SkillStarfield");
+                    Click(growth,"skillDetails");
+                    yield return new WaitForSecondsRealtime(.5f);
+                    Assert.That(growth.Require<GameObject>("costRow0").activeInHierarchy,Is.True);
+                    Record("SkillCostsStarfield");
+                    Click(growth,"skill0");
+                    yield return new WaitForSecondsRealtime(.25f);
+                    Assert.That(rank.isActiveAndEnabled,Is.False);
+                    Assert.That(current.Find("SkillBurnHeaderSecond").GetComponent<Image>().enabled,Is.False);
+                }
+                else Record("TrainingStarfield");
+                Click(growth,"back");
+                deadline=Time.realtimeSinceStartup+6;
+                while(page.activeSelf)
+                {
+                    Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"Return to overview");
+                    yield return null;
+                }
             }
         }
 

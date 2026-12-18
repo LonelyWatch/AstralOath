@@ -81,7 +81,7 @@ namespace AstralOath.Editor
 
             var popup = Area(root,"Equipped item detail",0,0,1,1);
             keys.Add(("popup",popup.gameObject));
-            keys.Add(("dismiss",Button(Area(popup,"Dismiss outside",0,0,1,1),null,Black(.72f))));
+            keys.Add(("dismiss",SetDetailShade(Button(Area(popup,"Dismiss outside",0,0,1,1),null,Color.white))));
             var bounds = Area(popup, "Detail safe area", .034f,.058f,.932f,.831f);
             var panel = Area(bounds,"Equipment details",0,0,1,1);
             // Preserve the original 1080p design card when the available window changes.

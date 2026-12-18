@@ -124,6 +124,27 @@ namespace AstralOath.Client.Summon
             caption.anchoredPosition = new Vector2(caption.anchoredPosition.x, moonVisible ? -170f : PickupCaptionY);
         }
 
+        internal void LayoutRates(bool pickup, string noteCaption)
+        {
+            Panel("infoPickup").SetActive(pickup);
+            var rates = (RectTransform)Button("infoRatesTab").transform;
+            var notes = (RectTransform)Button("infoNotesTab").transform;
+            Button("infoNotesTab").GetComponentInChildren<GameText>(true).text = noteCaption;
+            var a = rates.anchoredPosition;
+            var b = notes.anchoredPosition;
+            if (pickup != (a.x < b.x))
+            {
+                rates.anchoredPosition = b;
+                notes.anchoredPosition = a;
+            }
+            var offset = pickup ? -((RectTransform)Panel("infoPickup").transform).rect.height : 0;
+            foreach (string key in new[] { "infoHeroTotal", "infoArtifactTotal" })
+            {
+                var column = (RectTransform)Text(key).transform.parent;
+                column.anchoredPosition = new Vector2(column.anchoredPosition.x, offset);
+            }
+        }
+
         internal void SetFeaturedGrade(int stars)
         {
             var badges = Panel("featuredBadges").transform;
@@ -257,7 +278,8 @@ namespace AstralOath.Client.Summon
             var storageTitle=R("storageTitle");var storage=(RectTransform)storageTitle.parent;
             Box(storage,((RectTransform)storage.parent).rect.width*.53f,918,0,0);
             float storageWidth=storage.rect.width;
-            Box(storageTitle,storageWidth*.94f,100.062073f,0,386.019f);
+            Box(storageTitle, storageWidth * .47f, 90, storageWidth * -.225f, 388);
+            map.Require<GameText>("storageTitle").alignment = TMPro.TextAlignmentOptions.MidlineLeft;
             var scroll=R("storageItems").GetComponentInParent<ScrollRect>(true);
             Box((RectTransform)scroll.transform,storageWidth*.88f,646.272f,0,-15.606f);
             var storageClose=R("storageClose");Box(storageClose,storageWidth*.265f,76.194f,storageWidth*-.0015f,-404.379f);Label(storageClose);

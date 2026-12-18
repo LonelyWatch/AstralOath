@@ -40,7 +40,11 @@ namespace AstralOath.Client.Dungeons
                 foreach(var key in new[]{"leftDecor","rightDecor","rewardPane"})view.Get<GameObject>(key).SetActive(false);
                 var stageShade=view.Get<GameObject>("backdrop").GetComponent<Image>();
                 stageShade.sprite=null;
-                stageShade.color=new Color32(17,17,18,194);
+                // Keep the running scene's shade behind the FAILED crest. Only
+                // a standalone receipt without a scene must provide its own.
+                stageShade.enabled=fadeOutcome==null;
+                if(stageShade.enabled)stageShade.color=QualitySettings.activeColorSpace==ColorSpace.Linear
+                    ? new Color32(20,20,20,216) : new Color32(20,20,20,156);
                 ((RectTransform)view.Get<GameObject>("normalActions").transform).anchoredPosition=new Vector2(-679,206);
             }
             view.Get<GameText>("rank").text=result.rank.ToString(CultureInfo.InvariantCulture);

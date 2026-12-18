@@ -26,6 +26,11 @@ namespace AstralOath.Client.Shop
 
         public void SetPresentation(bool cash, bool quantity)
         {
+            // This view is reused for both sheets. The inset cash dialog lifts
+            // black slightly while the full-width quantity selector keeps it black.
+            Root.GetComponent<Image>().color = cash
+                ? new Color32(13, 13, 13, 242)
+                : new Color32(0, 0, 0, 226);
             SetButtonSkins(cash);
             Get<GameObject>("regular").SetActive(!cash);
             Get<GameObject>("cash").SetActive(cash);

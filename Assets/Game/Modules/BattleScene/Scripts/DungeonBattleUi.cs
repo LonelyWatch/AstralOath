@@ -8,6 +8,9 @@ namespace AstralOath.Client.BattleScene
     // abandoning/restarting never changes authoritative rewards in an animation callback.
     public sealed class DungeonBattleUi
     {
+        // false preloads a read-only receipt during combat. true asks whether a
+        // prepared notice is actually visible and should precede CLEAR.
+        public Func<bool,bool> RankBeforeClear { get; set; }
         public string StageTitle { get; }
         public string StageId { get; }
         public string CategoryTitle { get; }

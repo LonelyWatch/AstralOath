@@ -70,11 +70,17 @@ namespace AstralOath.Client.Tests
 
         static void Rect(RectTransform rect, float x, float y, float width, float height)
         {
-            Assert.That(rect.anchorMin.x, Is.EqualTo((ColumnWidth + x) / ColumnWidth).Within(.00001f));
-            Assert.That(rect.anchorMax.x, Is.EqualTo((ColumnWidth + x + width) / ColumnWidth).Within(.00001f));
-            Assert.That(rect.anchorMin.y, Is.EqualTo(y / 655f).Within(.00001f));
-            Assert.That(rect.anchorMax.y, Is.EqualTo((y + height) / 655f).Within(.00001f));
-            Assert.That(rect.sizeDelta, Is.EqualTo(Vector2.zero));
+            // The fixed-design migration replaced fractional anchors. Check the same
+            // original edges in the 1080-high authored space, including its 982.8 high column.
+            Assert.That(rect.anchorMin, Is.EqualTo(Vector2.one * .5f));
+            Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one * .5f));
+            Assert.That(rect.pivot, Is.EqualTo(Vector2.one * .5f));
+            float cx = (ColumnWidth * .5f + x + width * .5f) * 1.5f;
+            float cy = ((y + height * .5f) / 655f - .5f) * 982.8f;
+            Assert.That(rect.anchoredPosition.x, Is.EqualTo(cx).Within(.001f));
+            Assert.That(rect.anchoredPosition.y, Is.EqualTo(cy).Within(.001f));
+            Assert.That(rect.sizeDelta.x, Is.EqualTo(width * 1.5f).Within(.001f));
+            Assert.That(rect.sizeDelta.y, Is.EqualTo(height / 655f * 982.8f).Within(.001f));
         }
 
         [Test]

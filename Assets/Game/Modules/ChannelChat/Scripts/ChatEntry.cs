@@ -1,4 +1,3 @@
-using System.Globalization;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using UnityEngine;
@@ -18,9 +17,7 @@ namespace AstralOath.Client.ChannelChat
             void Render()
             {
                 if(scope.Token.IsCancellationRequested||!badge)return;
-                int count=session.UnreadCount;badge.gameObject.SetActive(count>0);
-                label.text=count.ToString(CultureInfo.InvariantCulture);
-                group.sizeDelta=new Vector2(Mathf.Max(38,12+label.text.Length*11),30)*1.5f;
+                UnreadCounter.Set(badge.gameObject, group, label, session.UnreadCount);
             }
             session.UnreadChanged+=Render;Render();scope.Add(()=>session.UnreadChanged-=Render);
         }

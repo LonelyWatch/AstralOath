@@ -66,6 +66,17 @@ namespace AstralOath.Client.Summon
             public bool RotateAtBlack { get; set; }
             public bool ReadyForNext { get; private set; }
             private double entranceSeconds;
+            // Explicit preview replays this banner once from the start of its
+            // cast. Simply dismissing a modal never seeks the live timeline.
+            internal void ReplayCast()
+            {
+                if (disposed || !selected || paused) return;
+                HideSkill();
+                ReadyForNext = false;
+                elapsed = PosterSeconds;
+                lastTime = Time.realtimeSinceStartupAsDouble;
+            }
+
             public void FadeInPoster(bool fromResult = false)
             {
                 // Back from gacha_summary fades the poster under the persistent

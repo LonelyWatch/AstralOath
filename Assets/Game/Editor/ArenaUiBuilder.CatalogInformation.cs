@@ -26,7 +26,8 @@ namespace AstralOath.Editor
         {
             var root = Root(hero ? "HeroInformation" : "ArtifactInformation");
             var keys = new List<(string Key, Object Target)>();
-            var close = Button(Area(root, "Dismiss", 0, 0, 1, 1), ChatArt("ChatDim"), Color.white);
+            var close = Button(Area(root, "Dismiss", 0, 0, 1, 1), null, Color.white);
+            SetDetailShade(close, hero);
             keys.Add(("close", close));
             var card = Area(root, "Information", 0, 0, 0, 0);
             card.anchorMin = card.anchorMax = card.pivot = Vector2.one * .5f;
@@ -42,6 +43,39 @@ namespace AstralOath.Editor
             if (!hero) GalleryAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             if (!hero) ConfigureOffer(root.GetComponent<BindingMap>(), true);
             Save(root.gameObject, hero ? HeroInformationPath : ArtifactInformationPath);
+        }
+
+        // Summon artifact comparisons keep the whole result evenly visible. The larger
+        // hero, enemy and worn-item dialogs use the same vignette as HelpPanel.
+        private static GameButton SetDetailShade(GameButton button, bool vignette = true)
+        {
+            var image = (Image)button.targetGraphic;
+            image.sprite = vignette ? HelpArt("HelpDim") : null;
+            image.type = Image.Type.Simple;
+            image.color = vignette ? Color.white : new Color32(0, 0, 0, 128);
+            SourceOverlay.Apply(image);
+            return button;
+        }
+
+        public static void InstallDetailShades()
+        {
+            void Update(string path, string key, bool vignette = true)
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var map = root.GetComponent<BindingMap>();
+                    if (path == HeroInventoryPrefabPath)
+                        map = map.Require<BindingMap>("artifactHeroEquipment");
+                    SetDetailShade(map.Require<GameButton>(key), vignette);
+                    if (!PrefabUtility.SaveAsPrefabAsset(root, path)) throw new System.IO.IOException(path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            Update(HeroInformationPath, "close");
+            Update(ArtifactInformationPath, "close", false);
+            Update(HeroInventoryPrefabPath, "outside");
+            Update(SingleSlotPath, "dismiss");
         }
 
         public static void GenerateEnemyInfo()

@@ -28,23 +28,71 @@ namespace AstralOath.Editor
             }
         }
 
+        public static void GenerateSummonOffersOnly()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+            var root = PrefabUtility.LoadPrefabContents(SummonPrefabPath);
+            try
+            {
+                ConfigureOffer(root.GetComponent<BindingMap>(), false);
+                if (!PrefabUtility.SaveAsPrefabAsset(root, SummonPrefabPath))
+                    throw new InvalidOperationException(SummonPrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        public static void GenerateSummonShadesOnly()
+        {
+            var root = PrefabUtility.LoadPrefabContents(SummonPrefabPath);
+            try
+            {
+                ApplySummonShades(root.GetComponent<BindingMap>());
+                if (!PrefabUtility.SaveAsPrefabAsset(root, SummonPrefabPath))
+                    throw new InvalidOperationException(SummonPrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        private static void ApplySummonShades(BindingMap map)
+        {
+            // White HUD glyphs outside each sheet, in display bytes. SourceOverlay
+            // does the conversion once and leaves the sheet and preview untouched.
+            void Shade(string key, byte transmission)
+            {
+                var image = map.Require<GameObject>(key).GetComponent<Image>();
+                image.color = new Color32(0, 0, 0, (byte)(255 - transmission));
+                SourceOverlay.Apply(image);
+            }
+            Shade("infoPanel", 26);
+            Shade("storagePanel", 39);
+            Shade("confirmPanel", 29);
+        }
+
         private static void ConfigureOffer(BindingMap map, bool artifact)
         {
             if (!artifact)
             {
+                ApplySummonShades(map);
                 var timer = map.Require<GameText>("eventCountdown");
                 timer.color = new Color32(185, 212, 225, 255);
                 map.Require<GameObject>("eventTimerRow").GetComponentInChildren<Image>(true).color = timer.color;
-                foreach (var line in new[] { timer, map.Require<GameText>("pity") })
+                var pity = map.Require<GameText>("pity");
+                // Keep the clock at its authored top right. Raise the second baseline
+                // and leave a little space at the right, as in the 110 s pickup frame.
+                Place(pity.rectTransform, 0f, .474f, .98f, .48f);
+                foreach (var line in new[] { timer, pity })
                 {
-                    line.fontSize = line.fontSizeMax = 30;
+                    line.fontSharedMaterial = map.Require<GameText>("singleLabel").fontSharedMaterial;
+                    line.fontSize = line.fontSizeMax = 26;
                     line.fontSizeMin = 20;
                     line.enableAutoSizing = true;
                     line.richText = true;
                 }
                 var outline = map.Require<GameText>("wishHero0Name").fontSharedMaterial;
-                outline.SetFloat("_FaceDilate", .18f);
-                outline.SetFloat("_OutlineWidth", .27f);
+                outline.SetFloat("_FaceDilate", .24f);
+                outline.SetFloat("_OutlineWidth", .31f);
+                for (int i = 0; i < 7; i++)
+                    map.Require<GameText>("wishHero" + i + "Owned").fontSharedMaterial = outline;
                 EditorUtility.SetDirty(outline);
                 AssetDatabase.SaveAssetIfDirty(outline);
             }
@@ -88,6 +136,8 @@ namespace AstralOath.Editor
                 Add("inspectArtifact", Inspect(Area(frame, "Inspect artifact", 0, 0, 1, 1)));
                 Inspect(row);
             }
+            if (!artifact && !Has("infoPickup")) BuildPickupDetails(map, Add);
+            if (!artifact && !Has("storageEmpty")) BuildStorageTabs(map, Add);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             map.Validate();
             if (artifact)
@@ -111,6 +161,75 @@ namespace AstralOath.Editor
                     text.fontStyle = FontStyles.Bold;
                 }
             }
+        }
+
+        private static void BuildPickupDetails(BindingMap map, Action<string, Object> add)
+        {
+            var list = map.Require<RectTransform>("infoItems");
+            var header = Area(list, "Pickup details", 0, 0, 1, 0);
+            header.pivot = new Vector2(.5f, 1);
+            header.sizeDelta = new Vector2(0, 155);
+            header.anchoredPosition = Vector2.zero;
+            add("infoPickup", header.gameObject);
+            foreach (string kind in new[] { "Hero", "Artifact" })
+            {
+                bool hero = kind == "Hero";
+                string key = "info" + kind;
+                var tab = Area(header, kind, hero ? .018f : .547f, .01f, .453f, .92f);
+                var hit = Button(tab, null, Color.clear);
+                hit.transition = Selectable.Transition.None;
+                add(key + "Inspect", hit);
+                var icon = Area(tab, "Thumbnail", 0, .015f, .26f, .94f);
+                if (hero) Picture(icon, "Background", CommonArt("_hero_s_bg_ally"), 0, 0, 1, 1, true);
+                add(key + "Icon", Picture(icon, "Portrait", null, 0, 0, 1, 1, true));
+                if (hero)
+                {
+                    Picture(icon, "Border", CommonArt("_hero_s_frame_enemy"), -.034f, -.034f, 1.068f, 1.068f, true);
+                    add("infoRole", Picture(icon, "Class", null, -.06f, .015f, .34f, .34f, true));
+                    add("infoElement", Picture(icon, "Element", null, .75f, .015f, .28f, .28f, true));
+                }
+                var label = Text(tab, "Name", null, 26, .29f, hero ? -.025f : .185f, .71f, .285f);
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 18;
+                label.fontSizeMax = 26;
+                add(key + "Name", label);
+                for (int i = 0; i < 6; i++)
+                    add(key + "Star" + i, Picture(tab, "Grade " + i, DraftSprite("TeamBadges/cm_icon_star"),
+                        .29f + .055f * i, hero ? .256f : .48f, .07f, .249f, true).gameObject);
+                if (!hero) continue;
+                var preview = Area(tab, "Preview", .29f, .586f, .466f, .405f);
+                add("infoPreview", Button(preview, CommonArt("_btn_small_black"), Color.white));
+                add("infoPreviewLabel", Text(preview, "Label", null, 25, .03f, 0, .94f, 1,
+                    alignment: TextAlignmentOptions.Center));
+            }
+            header.gameObject.SetActive(false);
+        }
+
+        private static void BuildStorageTabs(BindingMap map, Action<string, Object> add)
+        {
+            var panel = (RectTransform)map.Require<GameText>("storageTitle").transform.parent;
+            var face = panel.GetComponent<Image>();
+            face.type = Image.Type.Sliced;
+            face.pixelsPerUnitMultiplier = 1f / SummonCanvasScale;
+            foreach (var kind in new[] { "Hero", "Artifact" })
+            {
+                string key = "storage" + kind;
+                var rect = Area(panel, key, kind == "Hero" ? .525f : .747f, .023f, .218f, .104f);
+                add(key, Button(rect, null, Color.clear));
+                add(key + "Selected", Picture(rect, "Selected", DraftSprite("_tap_select_blue2"), 0, 0, 1, 1).gameObject);
+                add(key + "Label", Text(rect, "Label", null, 30, 0, .12f, 1, .83f,
+                    alignment: TextAlignmentOptions.Center));
+            }
+            var bar = Picture(panel, "Divider", SummonArt("_bar_23"), .022f, .116f, .956f, .022f);
+            bar.type = Image.Type.Sliced;
+            bar.color = new Color32(255, 255, 255, 127);
+            var empty = Area(panel, "Empty storage", .15f, .5f, .7f, .12f);
+            add("storageEmpty", empty.gameObject);
+            var ink = new Color32(140, 154, 170, 200);
+            Picture(empty, "Information", Art("cm_icon_etcinfor"), .47f, 0, .06f, .39f, true).color = ink;
+            add("storageEmptyLabel", Text(empty, "Description", null, 24, 0, .42f, 1, .44f,
+                ink, TextAlignmentOptions.Center));
+            empty.gameObject.SetActive(false);
         }
 
         private static void BuildRepeatHint(BindingMap map, Action<string, Object> add)

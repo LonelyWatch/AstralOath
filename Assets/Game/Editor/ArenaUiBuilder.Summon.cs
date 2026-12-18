@@ -528,11 +528,6 @@ namespace AstralOath.Editor
             confirm.pivot = new Vector2(.5f, .5f);
             confirm.sizeDelta = new Vector2(0f, 571f * SummonCanvasScale);
             confirm.anchoredPosition = Vector2.zero;
-            // On held confirmation frames, the unoccluded white HUD behind the modal drops to 46/255.
-            float screenTransmission = 46f / 255f;
-            if (QualitySettings.activeColorSpace == ColorSpace.Linear)
-                screenTransmission = Mathf.GammaToLinearSpace(screenTransmission);
-            confirm.parent.GetComponent<Image>().color = Black(1f - screenTransmission);
             confirm.GetComponent<Image>().type = Image.Type.Sliced;
             confirm.GetComponent<Image>().pixelsPerUnitMultiplier = 1f / SummonCanvasScale;
 

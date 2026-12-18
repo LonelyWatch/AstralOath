@@ -82,6 +82,32 @@ namespace AstralOath.Editor
             }
         }
 
+        public static void InstallGrowthShades()
+        {
+            var root=PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
+            try
+            {
+                var growth=root.GetComponent<BindingMap>().Require<BindingMap>("growth");
+                var page=growth.Require<GameObject>("page").transform;
+                var left=page.Find("SourceVignettes/LeftNativeStage/LeftSourceShade").GetComponent<Image>();
+                var materials=growth.Require<GameObject>("training").transform.Find(
+                    global::AstralOath.Client.Core.NodeLabel.Path("Growth materials/Item list backing"));
+                ApplyLeftShade(left);
+                SourceOverlay.Apply(materials.GetComponent<Image>());
+                if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))throw new System.IO.IOException(HeroInventoryPrefabPath);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
+        static void ApplyLeftShade(Image left)
+        {
+            // Both recordings retain blue 64–68 against this edge. The authored 178/255
+            // vignette blends in linear light here. Applying the popup conversion reduced
+            // it to 31 and obscured the starfield on both training and skill pages.
+            left.color=new Color32(255,255,255,178);
+            left.material=null;
+        }
+
         const string GrowthText = "home.growth.";
         const string PromotionOfferingPath=Home+"Res/Prefab/PromotionOffering.prefab";
         static Sprite GrowthArt(string key) => InventoryArt("Growth/" + key);
@@ -378,7 +404,7 @@ namespace AstralOath.Editor
             Picture(statPanel,"Memory imprint lock",Art("cm_icon_etclock"),.294f,.855f,.056f,.044f,true);
             StatLabel("trainingImprintStat",21,546,124,38,25,TextAlignmentOptions.Center,statInk);
             var materialsPanel=BagRightArea(level,"Growth materials",0,0,364,655);
-            Paint(Area(materialsPanel,"Item list backing",0,0,1,1),null,Black(.76f));
+            SourceOverlay.Apply(Paint(Area(materialsPanel,"Item list backing",0,0,1,1),null,Black(.76f)));
             foreach(bool previous in new[]{true,false})
             {
                 string name=previous?"previousTrainingHero":"nextTrainingHero";
@@ -821,8 +847,7 @@ namespace AstralOath.Editor
                 (135.997f-745f*.5f)/1280f,(360f-398.89f*.5f)/720f,745f/1280f,398.89f/720f);
             left.rectTransform.localScale=new Vector3(1,-1,1);
             left.rectTransform.localRotation=Quaternion.Euler(0,0,-90);
-            left.color=new Color32(255,255,255,178);
-            SourceOverlay.Apply(left);
+            ApplyLeftShade(left);
             // top_bar/glow_r: top-right overhang280, scale(-1.8,1.5), alpha191.
             var header=Picture(NativeStage("HeaderNativeStage",true),"GrowthHeaderGlow",GrowthArt("GrowthHeaderGlow"),
                 192f/1280f,-.63f/720f,1368f/1280f,120f/720f);

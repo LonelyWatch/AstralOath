@@ -786,9 +786,10 @@ namespace AstralOath.Client.Tests
             }
             yield return Capture("07-skill-costs",2464,1200);
             string nameBefore=growth.Require<GameText>("skillName").text;
-            int plus=nameBefore.LastIndexOf(" +",System.StringComparison.Ordinal);
-            int before=plus<0?0:int.Parse(nameBefore.Substring(plus+2));
-            string expectedName=(plus<0?nameBefore:nameBefore.Substring(0,plus))+" +"+(before+1);
+            var currentRank=growth.Require<BindingMap>("currentRank").Require<GameText>("label");
+            string beforeLabel=currentRank.text;
+            int before=currentRank.isActiveAndEnabled?int.Parse(beforeLabel.Substring(1)):0;
+            string expectedRank="+"+(before+1);
             int SkillSounds()=>UnityEngine.Object.FindObjectsOfType<UiAudioPlayback>().Count(x=>x.name==global::AstralOath.Client.Core.NodeLabel.Format("UI audio: UiAccept"));
             Assert.That(growth.Require<GameButton>("skillSubmit").FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Silent));
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(growth.Require<AudioSource>("skillSuccessSound").clip),Is.EqualTo("UiAccept"));
@@ -797,8 +798,10 @@ namespace AstralOath.Client.Tests
             yield return Wait(()=>growth.Require<GameText>("status").text.Length>0 && growth.Require<GameButton>("skillSubmit").IsInteractable(),"Rejected skill was not refreshed.");
             Assert.That(SkillSounds(),Is.Zero);
             Assert.That(growth.Require<GameText>("skillName").text,Is.EqualTo(nameBefore));
+            Assert.That(currentRank.text,Is.EqualTo(beforeLabel));
             ClickVisibleCenter(growth,"skillSubmit");
-            yield return Wait(()=>growth.Require<GameText>("skillName").text==expectedName && growth.Require<GameButton>("back").IsInteractable(),"Skill rank did not increment from its opening balance.");
+            yield return Wait(()=>currentRank.isActiveAndEnabled && currentRank.text==expectedRank && growth.Require<GameButton>("back").IsInteractable(),"Skill rank did not increment from its opening balance.");
+            Assert.That(growth.Require<GameText>("skillName").text,Is.EqualTo(nameBefore));
             var skillFx=growth.Require<MerurinClaimEffect>("skillLight");
             Assert.That(skillFx.isActiveAndEnabled,Is.True,"Successful skill upgrade starts the native light on that skill.");
             Assert.That(SkillSounds(),Is.EqualTo(1),"Play one shared confirmation only on the accepted skill change.");

@@ -43,7 +43,8 @@ namespace AstralOath.Client.FoundationDemo
                     invitation.contentHash,invitation.battleContentHash,await socialBearer(ct),ct,
                     id=>{var item=artifactArt.Find(id);return(item?.template.Name,item?.combatIcon);},currentPresentation,
                     new DungeonBattleUi(stage.displayName,request=>EndDungeonForNavigation(false,request),
-                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle),dungeonPreparation,curtain);
+                        request=>EndDungeonForNavigation(true,request),stage.id,dungeonCategoryTitle)
+                        {RankBeforeClear=CreateDungeonRankPreview(dungeonBattleId)},dungeonPreparation,curtain);
                 dungeonPreparation=null;
                 dungeonRequestId=dungeonRequestBody=null;
             }
@@ -78,6 +79,75 @@ namespace AstralOath.Client.FoundationDemo
             finally{endingDungeon=false;}
         }
 
+        private DungeonReceipt preparedDungeonReceipt;
+        private string earlyDungeonRankId;
+
+        // This is a GET of an already committed result. Never wait on network or
+        // asset I/O to start CLEAR. Slow or failed preparation uses the normal notice.
+        private Func<bool,bool> CreateDungeonRankPreview(string id)
+        {
+            preparedDungeonReceipt=null;
+            earlyDungeonRankId=null;
+            BindingScope preview=null;
+            SocialPanel panel=null;
+            Action show=null;
+            double until=0;
+            async Task Prepare()
+            {
+                try
+                {
+                    var receipt=await ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/result",null,preview.Token);
+                    if(id!=dungeonBattleId||preview.Token.IsCancellationRequested||receipt.id!=id||!receipt.finished||
+                        receipt.abandoned||receipt.outcome!=(int)BattleOutcome.AllyVictory)return;
+                    preparedDungeonReceipt=receipt;
+                    var rank=receipt.rankUp;
+                    if(rank?.IsValid!=true)return;
+                    panel=new SocialPanel(BattleOnlineLaunch.DungeonOverlayRoot,220,preview.Token,fadePortal:false);
+                    panel.Parent.gameObject.SetActive(false);
+                    await panel.OpenAsync(async scope=>
+                    {
+                        var art=await assets.LoadAsync<RankUpArt>(RankUpArt.Address,scope);
+                        var page=await panel.CreateViewAsync<RankUp>(views,assets,scope);
+                        scope.Token.ThrowIfCancellationRequested();
+                        show=()=>
+                        {
+                            panel.Parent.gameObject.SetActive(true);
+                            new RankUpBinder(page).Open(scope,rank.currentRank,rank.energyCredit,art,()=>
+                            {panel.Dispose();return Task.CompletedTask;});
+                        };
+                    });
+                }
+                catch(OperationCanceledException)when(preview.Token.IsCancellationRequested){}
+                catch(Exception error){show=null;Debug.LogWarning("Dungeon rank preview: "+error.GetType().Name);}
+            }
+            return ready=>
+            {
+                if(id!=dungeonBattleId||token.IsCancellationRequested)return false;
+                if(!ready)
+                {
+                    dungeonResultScope?.Dispose();
+                    dungeonResultScope=preview=new BindingScope(token);
+                    _=Prepare();
+                    return false;
+                }
+                if(preview==null||preview.Token.IsCancellationRequested)return false;
+                if(show!=null&&panel.IsOpen)
+                {
+                    var open=show;show=null;
+                    try
+                    {
+                        open();
+                        earlyDungeonRankId=id;
+                        until=Time.realtimeSinceStartupAsDouble+3;
+                    }
+                    catch(Exception error){Debug.LogWarning("Dungeon rank display: "+error.GetType().Name);}
+                }
+                if(until>Time.realtimeSinceStartupAsDouble&&panel.IsOpen)return true;
+                preview.Dispose();
+                return false;
+            };
+        }
+
         private void DungeonFinished(string id,BattleSnapshot snapshot)
         {
             if(id!=dungeonBattleId||dungeonResultTask!=null&&!dungeonResultTask.IsCompleted)return;
@@ -92,7 +162,9 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var viewTask=views.CreateAsync<DungeonReward>(assets,BattleOnlineLaunch.DungeonOverlayRoot,scope);
                 var servicesTask=DungeonServices(scope);
-                var receiptTask=ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/result",null,scope.Token);
+                var receiptTask=preparedDungeonReceipt?.id==id ? Task.FromResult(preparedDungeonReceipt) :
+                    ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/result",null,scope.Token);
+                preparedDungeonReceipt=null;
                 await Task.WhenAll(viewTask,servicesTask,receiptTask);
                 var view=await viewTask;
                 var (services,copy)=await servicesTask;
@@ -160,7 +232,12 @@ namespace AstralOath.Client.FoundationDemo
                     BattleOnlineLaunch.SetDungeonOverlayBlocked(false);
                     await RefreshRankAccountAsync(scope.Token);
                     if(receipt.rankUp?.IsValid==true)
-                        await ShowRankNoticeAsync(receipt.rankUp.currentRank,receipt.rankUp.energyCredit,receipt.rankUp.previousCap,receipt.rankUp.currentCap);
+                    {
+                        if(earlyDungeonRankId!=id)
+                            await ShowRankNoticeAsync(receipt.rankUp.currentRank,receipt.rankUp.energyCredit,receipt.rankUp.previousCap,receipt.rankUp.currentCap);
+                        else if(receipt.rankUp.currentCap>receipt.rankUp.previousCap)
+                            await ShowRankCapNoticeAsync(receipt.rankUp.previousCap,receipt.rankUp.currentCap);
+                    }
                 }
                 await new DungeonRewardBinder(view,copy,services,Confirm).OpenAsync(scope,result,
                     progress=>BattleOnlineLaunch.FadeDungeonResult(id,progress));

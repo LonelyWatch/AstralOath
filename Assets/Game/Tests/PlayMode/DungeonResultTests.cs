@@ -45,6 +45,7 @@ namespace AstralOath.Client.Tests
             wave = new DungeonWavePlayTests();
             waveSteps = wave.QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss();
             bool checkedResult = false;
+            int preparations=0,rankFrames=0;
             BattleHudPreview host = null;
             BindingMap hud = null;
             Transform clear = null, shade = null;
@@ -60,6 +61,14 @@ namespace AstralOath.Client.Tests
                     hud = (BindingMap)typeof(BattleHudPreview).GetField("hud", Members).GetValue(host);
                     clear = hud.transform.Find("DungeonClear");
                     shade = hud.transform.Find("DungeonClearShade");
+                    var active = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
+                    active.GetType().GetField("RankBeforeClear", Members).SetValue(active, (Func<bool,bool>)(ready =>
+                    {
+                        Assert.That(host.SimulationSnapshot.Outcome.ToString(), Is.EqualTo("AllyVictory"));
+                        Assert.That(clear.gameObject.activeInHierarchy, Is.False, "Do not overlap rank and CLEAR.");
+                        if(!ready){preparations++;return false;}
+                        return ++rankFrames<=2;
+                    }));
                 }
                 if (!host) continue;
                 if (clear.gameObject.activeInHierarchy)
@@ -77,6 +86,8 @@ namespace AstralOath.Client.Tests
                 yield return null; // No result view has been supplied by this controlled subscriber.
                 var errors = new List<string>();
                 if (!sawClear) errors.Add("CLEAR never appeared.");
+                Assert.That(preparations,Is.EqualTo(1),"Read the rank receipt once during the final action.");
+                Assert.That(rankFrames,Is.EqualTo(3),"CLEAR follows the visible rank notice without an extra delay.");
                 if (bodyDuringClear) errors.Add("CLEAR began before the last body disappeared.");
                 var endSimulation = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
                 var endViews = (IDictionary)endSimulation.GetType().GetField("views", Members).GetValue(endSimulation);

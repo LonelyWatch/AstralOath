@@ -52,6 +52,76 @@ namespace AstralOath.Client.Tests
             render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, size.x, size.y) }, output, null);
         }
 
+        // Compare the same white glyphs in the upper left against the recorded
+        // frames. Reading the output catches both missing and double conversion.
+        private static int HeaderWhite(AnchorRenderScope render)
+        {
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            var previous = RenderTexture.active;
+            var pixels = new Texture2D(300, 110, TextureFormat.RGB24, false);
+            try
+            {
+                render.Camera.Render();
+                RenderTexture.active = render.Target;
+                pixels.ReadPixels(new Rect(0, render.Resolution.y - 110, 300, 110), 0, 0);
+                pixels.Apply();
+                var samples = pixels.GetPixels32().Select(p => Math.Min(p.r, Math.Min(p.g, p.b))).ToArray();
+                Array.Sort(samples);
+                return samples[samples.Length * 99 / 100];
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                UnityEngine.Object.DestroyImmediate(pixels);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SummonBackdropsMatchRecordedHeaderTransmission()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("Backdrop brightness requires GPU readback.");
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+            void Tap(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
+            yield return null;
+            Assert.That(HeaderWhite(render), Is.GreaterThanOrEqualTo(248));
+            Tap("info");
+            yield return null;
+            Capture(render, "ShadeInfo");
+            int info = HeaderWhite(render);
+            Tap("infoClose");
+            yield return null;
+
+            // Bypass only the storage request. Keep the real panel and its contents.
+            var binder = typeof(SummonWindowBinder);
+            binder.GetField("storage", Private).SetValue(page.binder, new SummonStorage
+                { capacity = 30, items = Array.Empty<SummonReward>() });
+            binder.GetMethod("ShowPanel", Private).Invoke(page.binder, new object[] { "storagePanel" });
+            binder.GetMethod("RenderStorage", Private).Invoke(page.binder, null);
+            yield return null;
+            Capture(render, "ShadeStorage");
+            Assert.That(page.map.Require<GameObject>("storageEmpty").activeInHierarchy, Is.True);
+            Assert.That(page.map.Require<RectTransform>("storageItems").childCount, Is.Zero);
+            Tap("storageArtifact");
+            Assert.That(page.map.Require<GameObject>("storageArtifactSelected").activeInHierarchy, Is.True);
+            Tap("storageHero");
+            int storage = HeaderWhite(render);
+            Tap("storageClose");
+            yield return null;
+            Tap("ten");
+            yield return null;
+            Capture(render, "ShadeConfirm");
+            int confirm = HeaderWhite(render);
+            Tap("confirmNo");
+            yield return null;
+            Assert.That(HeaderWhite(render), Is.GreaterThanOrEqualTo(248));
+            Assert.That(info, Is.EqualTo(26).Within(4), "information");
+            Assert.That(storage, Is.EqualTo(39).Within(4), "storage");
+            Assert.That(confirm, Is.EqualTo(29).Within(4), "confirmation");
+        }
+
         [UnityTest]
         public IEnumerator OfferUsesServerMinuteAndNamesTheGuaranteedHero()
         {
@@ -68,6 +138,10 @@ namespace AstralOath.Client.Tests
                 Assert.That(pity.text, Does.Contain("萝菲").And.Contain("120次"));
                 Assert.That(pity.text, Does.Contain("<color="));
                 Assert.That(timer.color.b, Is.GreaterThan(timer.color.r));
+                Assert.That(timer.fontSizeMax, Is.InRange(25f, 27f));
+                Assert.That(pity.fontSizeMax, Is.InRange(25f, 27f));
+                Assert.That(timer.fontSharedMaterial.IsKeywordEnabled("OUTLINE_ON"), Is.True);
+                Assert.That(page.map.Require<GameText>("singleLabel").text, Is.EqualTo("召唤1次"));
                 Assert.That(pity.isTextOverflowing || timer.isTextOverflowing, Is.False);
                 page.map.Require<GameButton>("covenant").onClick.Invoke();
                 yield return null;
@@ -93,6 +167,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.GreaterThanOrEqualTo(.18f));
                 Assert.That(label.fontSharedMaterial.GetFloat("_FaceDilate"), Is.GreaterThanOrEqualTo(.12f));
                 Assert.That(label.isTextOverflowing, Is.False);
+                var owned = page.map.Require<GameText>("wishHero" + i + "Owned");
+                Assert.That(owned.fontSharedMaterial.IsKeywordEnabled("OUTLINE_ON"), Is.True);
             }
         }
 
@@ -121,6 +197,17 @@ namespace AstralOath.Client.Tests
             Tap("inspectArtifact");
             Assert.That(hit, Is.EqualTo("artifact efw01"));
             Tap("info");
+            yield return null;
+            Assert.That(page.map.Require<GameObject>("infoRates").activeInHierarchy, Is.True);
+            Assert.That(page.map.Require<GameText>("infoHeroName").text, Is.EqualTo("萝菲"));
+            Assert.That(page.map.Require<GameText>("infoArtifactName").text, Is.Not.Empty);
+            Tap("infoArtifactInspect");
+            Assert.That(hit, Is.EqualTo("artifact efw01"));
+            Tap("infoHeroInspect");
+            Assert.That(hit, Is.EqualTo("hero c1019"));
+            Capture(render, "PickupRates");
+            Tap("infoNotesTab");
+            Assert.That(page.map.Require<GameObject>("infoNotes").activeInHierarchy, Is.True);
             Tap("infoRatesTab");
             yield return null;
             foreach (var kind in new[] { "Hero", "Artifact" })
@@ -161,6 +248,14 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 Assert.That(page.map.Require<GameObject>("infoPanel").activeSelf, Is.False);
                 Assert.That(Elapsed(), Is.GreaterThan(first));
+                page.map.Require<GameButton>("info").onClick.Invoke();
+                var previewButton = page.map.Require<GameButton>("infoPreview");
+                Assert.That(previewButton.gameObject.activeInHierarchy, Is.True);
+                previewButton.onClick.Invoke();
+                yield return null;
+                Assert.That(page.map.Require<GameObject>("infoPanel").activeSelf, Is.False);
+                Assert.That(Elapsed(), Is.InRange(3.2d, 4.6d));
+                Assert.That(page.map.Require<GameObject>("mainPage").activeSelf, Is.True);
 
                 // A summary replaces the whole stage. Its back action starts a fresh
                 // poster, never a frozen frame from the preceding skill.

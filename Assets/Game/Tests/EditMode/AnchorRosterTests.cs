@@ -13,6 +13,23 @@ namespace AstralOath.Client.Tests
     {
         const string Path="Assets/Game/Common/Res/Prefab/HeroRosterCard.prefab";
 
+        [TestCase("HeroRosterCard")]
+        [TestCase("TeamFormation")]
+        public void RepresentativeAndFavoriteRemainLegibleOnBrightPortraits(string page)
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/"+page+".prefab");
+            var map=prefab.GetComponent<BindingMap>();
+            if(page=="TeamFormation")map=map.Require<GameObject>("row").GetComponent<BindingMap>();
+            var crown=map.Require<Image>("representative");
+            var outline=crown.GetComponent<Outline>();
+            Assert.That(outline,Is.Not.Null);
+            Assert.That(outline.effectColor.grayscale,Is.LessThan(.2f));
+            Assert.That(outline.useGraphicAlpha,Is.True);
+            var plate=map.Require<Image>("favoritePlate");
+            Assert.That(plate.material.name,Is.EqualTo("FavoriteTint"));
+            Assert.That(plate.raycastTarget || crown.raycastTarget,Is.False);
+        }
+
         [Test]
         public void SharedWideCardControlsUseTheDeclared361By112DesignSpace()
         {

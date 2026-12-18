@@ -34,6 +34,8 @@ namespace AstralOath.Client.BattleScene
         private readonly BattleOpponentSoulRail opponentSouls;
         private CanvasGroup dungeonInputGate;
         private bool entering;
+        internal Func<bool,bool> RankBeforeClear;
+        private bool rankRequested,rankVisible;
         private bool dungeonResultPresented;
         private bool dungeonOverlayBlocked;
         private Action restoreDungeonArrival;
@@ -491,6 +493,7 @@ namespace AstralOath.Client.BattleScene
         {
             if (!entering) return;
             RestoreDungeonArrival();
+            dungeonHudCover?.ShowEntryTop(false);
             entering = false;
             Refresh();
             ShowOpeningEffectWords();
@@ -501,6 +504,7 @@ namespace AstralOath.Client.BattleScene
             if(!entering||dungeonArrivalStarted||online?.PresentationMode!=OnlineBattleMode.Dungeon||waveTransition==null)
                 throw new InvalidOperationException("A prepared dungeon owns its arrival presentation.");
             dungeonArrivalStarted = true;
+            dungeonHudCover?.ShowEntryTop(true);
             var renderers=Snapshot.Units.Where(unit=>unit.Slot.Side==BattleSide.Enemy)
                 .SelectMany(unit=>views[unit.InstanceId].Actor.transform.parent.GetComponentsInChildren<Renderer>(true))
                 .Distinct().ToDictionary(renderer=>renderer,renderer=>renderer.forceRenderingOff);
@@ -592,11 +596,11 @@ namespace AstralOath.Client.BattleScene
             UpdateDungeonHudCover();
         }
 
-        private bool DungeonMenuCovered=>online?.Mode==OnlineBattleMode.Dungeon&&(IsPaused||dungeonResultPresented&&dungeonOverlayBlocked);
+        private bool DungeonMenuCovered=>online?.Mode==OnlineBattleMode.Dungeon&&(IsPaused||rankVisible||dungeonResultPresented&&dungeonOverlayBlocked);
         private bool DungeonCombatCovered=>DungeonMenuCovered||dungeonResultPresented||waveTransition?.IsRunning==true||waveTransition?.HoldingClear==true;
         private void UpdateDungeonHudCover()
         {
-            dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered);
+            dungeonHudCover?.Show(!DungeonCombatCovered,!DungeonMenuCovered,dungeonClearPresented&&!dungeonResultPresented);
             dungeonHudCover?.SetPlayerSkillsVisible(!autoBattle);
             dungeonSpeed?.SetInteractable(!IsPaused&&!dungeonResultPresented&&Snapshot.Outcome==BattleOutcome.InProgress);
             dungeonAutoSkills?.Refresh(autoBattle,!DungeonMenuCovered&&!dungeonResultPresented&&!cinematicVisible,
@@ -737,6 +741,11 @@ namespace AstralOath.Client.BattleScene
                 if (rejectionRemaining > 0f && (rejectionRemaining -= delta) <= 0f && banner.text == rejectedActionMessage)
                     ShowPrompt();
                 ReadOnlineEvents();
+                if(!rankRequested && online.Mode==OnlineBattleMode.Dungeon && Snapshot.Outcome==BattleOutcome.AllyVictory)
+                {
+                    rankRequested=true;
+                    RankBeforeClear?.Invoke(false);
+                }
                 // Actor ambient Update ends b_idle_ready independently of network replies.
                 // Refresh input on that transition even if this window's clock was already running.
                 bool allowed = CanAct;
@@ -1977,6 +1986,8 @@ namespace AstralOath.Client.BattleScene
                 {
                     if(!dungeonClearPresented && Snapshot.Outcome!=BattleOutcome.InProgress && !Busy && !entering && waveTransition!=null)
                     {
+                        rankVisible=rankRequested && RankBeforeClear?.Invoke(true)==true;
+                        if(rankVisible)return;
                         dungeonClearPresented=true;
                         if(Snapshot.Outcome==BattleOutcome.AllyVictory)waveTransition.BeginClear(()=>{});
                         else waveTransition.BeginDefeat(()=>{});

@@ -126,7 +126,7 @@ namespace AstralOath.Editor
 
             var popup=Area(page,"Worn artifact details",0,0,1,1);
             Link("popup",popup.gameObject);
-            Link("outside",Button(Area(popup,"Dismiss outside",0,0,1,1),null,Black(.62f)));
+            Link("outside",SetDetailShade(Button(Area(popup,"Dismiss outside",0,0,1,1),null,Color.white)));
             var dialog=Area(popup,"Details panel",.50f,.015f,0,.902f);
             var fit=dialog.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;

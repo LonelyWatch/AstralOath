@@ -23,13 +23,17 @@ namespace AstralOath.Client.BattleScene
         ISkeletonPlayer Outcome=>failed?fail:clear;
         readonly MaterialPropertyBlock outcomeProperties=new MaterialPropertyBlock();
         static readonly int Opacity=Shader.PropertyToID("_PresentationOpacity");
-        // At 16:44 the stage has recovered its ambient light, with one translucent
-        // layer over both the party and the HUD. Avoid multiplying two blackouts.
-        static readonly Color OutcomeShade=new Color32(17,17,18,194);
+        // 16:44 in 01-50-26: white on the stage reaches roughly 110/255.
+        // UGUI mixes linear light in this project, not recorded display values.
+        static Color OutcomeShade => QualitySettings.activeColorSpace==ColorSpace.Linear
+            ? new Color32(20,20,20,216) : new Color32(20,20,20,156);
+        static readonly Color ResultMatte=new Color32(13,13,13,255);
         const float EarliestAdvance=.45f;
         readonly ISkeletonPlayer encounter;
         readonly CanvasGroup entryTitle;
         readonly Image clearMask;
+        readonly Canvas maskCanvas;
+        readonly int receiptOrder;
         readonly ISkeletonPlayer arrow;
         readonly Transform arrowEmitter;
         readonly BattleHudParticles arrowParticles;
@@ -106,8 +110,9 @@ namespace AstralOath.Client.BattleScene
             var mask=new GameObject("DungeonClearShade",typeof(RectTransform),typeof(Canvas),typeof(Image));
             mask.transform.SetParent(canvas,false);var maskRect=(RectTransform)mask.transform;
             maskRect.anchorMin=Vector2.zero;maskRect.anchorMax=Vector2.one;maskRect.offsetMin=maskRect.offsetMax=Vector2.zero;
-            var maskCanvas=mask.GetComponent<Canvas>();maskCanvas.overrideSorting=true;maskCanvas.sortingLayerID=owner.sortingLayerID;
-            maskCanvas.sortingOrder=BattleHud.SkillBannerOrder;maskCanvas.worldCamera=owner.worldCamera;
+            receiptOrder=owner.sortingOrder;
+            maskCanvas=mask.GetComponent<Canvas>();maskCanvas.overrideSorting=true;maskCanvas.sortingLayerID=owner.sortingLayerID;
+            maskCanvas.worldCamera=owner.worldCamera;
             clearMask=mask.GetComponent<Image>();clearMask.color=OutcomeShade;clearMask.raycastTarget=false;mask.SetActive(false);
             arrow=Player(art.runArrow,"DungeonNextArrow");
             arrowEmitter=new GameObject("RunArrowEmitter").transform;
@@ -167,9 +172,11 @@ namespace AstralOath.Client.BattleScene
             if(defeat)fail??=createFailed();
             failed=defeat;
             completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
+            clearMask.color=OutcomeShade;
             arrival=false;phase=3;elapsed=0;clearLoop=false;clearMask.gameObject.SetActive(true);
             stage?.SetCombatPhase(false);
-            Outcome.Root.GetComponent<MeshRenderer>().sortingOrder=BattleHud.SkillBannerOrder+1;
+            maskCanvas.sortingOrder=BattleHud.SkillBannerOrder;
+            Outcome.Root.GetComponent<MeshRenderer>().sortingOrder=maskCanvas.sortingOrder+1;
             Outcome.Root.SetActive(true);
             Outcome.Play(failed?"start":art.clearStartAnimation,false);
             clearStartSeconds=Outcome.Duration;
@@ -189,12 +196,18 @@ namespace AstralOath.Client.BattleScene
         internal void FadeEmblem(float progress)
         {
             if(!HoldingClear || disposed)return;
-            float alpha=1-Mathf.Clamp01(progress);
-            var shade=OutcomeShade;
-            shade.a*=alpha;
-            clearMask.color=shade;
-            if(failed)return; // FAILED remains on the stage above the refund until confirmation.
+            // Initially cover even the elevated pause button. Once the combat HUD
+            // has retired, the receipt shares its parent canvas (order 100). Move
+            // both layers above the actors (47–61) but below the incoming UI.
             var renderer=Outcome.Root.GetComponent<MeshRenderer>();
+            maskCanvas.sortingOrder=receiptOrder-2;
+            renderer.sortingOrder=receiptOrder-1;
+            // FAILED retains this one stage shade until confirmation. On victory
+            // the field cuts to a 12–13/255 matte at 16:47.067, before MVP fades
+            // in. Fading the mask out simultaneously would flash the field.
+            if(failed)return;
+            clearMask.color=ResultMatte;
+            float alpha=1-Mathf.Clamp01(progress);
             renderer.GetPropertyBlock(outcomeProperties);
             outcomeProperties.SetFloat(Opacity,alpha);
             renderer.SetPropertyBlock(outcomeProperties);

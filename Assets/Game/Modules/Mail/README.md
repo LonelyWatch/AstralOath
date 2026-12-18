@@ -1,8 +1,10 @@
 # Mail
 
+顶栏角标和频道复用 `UnreadCounter.Set`。正文外侧遮罩使用 `SourceOverlay`，避免亮色底图穿透。改动 `ArenaUiBuilder.Mail.cs` 后用 `InstallLetterDim` 更新预制体并检查 `OpacityTests` 和 `MailPresentationTests`。
+
 ## 邮件角标
 
-入口未读数量沿用 `MailEntryBinder` 的计数和宽度规则。共享红点底图使用白色顶点色，`MailCountDigits` 调整白色字面和暗红描边，邮件页与顶栏共用。
+入口未读数量由 `MailEntryBinder` 提供。共享红点底图使用白色顶点色，`MailCountDigits` 调整白色字面和暗红描边，邮件页与顶栏共用。
 
 ## 新手签到附件
 

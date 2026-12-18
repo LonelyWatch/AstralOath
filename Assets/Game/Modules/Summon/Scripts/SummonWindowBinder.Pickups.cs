@@ -289,6 +289,8 @@ namespace AstralOath.Client.Summon
                 featuredSkill.RotateAtBlack = Banner?.featuredHeroes?.Length > 1;
                 featuredSkill.SetState(true, PreviewPaused);
                 if (fadeNext) featuredSkill.FadeInPoster();
+                if (openOverlay == view.Panel("infoPanel") && HasPickupCards)
+                    view.Button("infoPreview").gameObject.SetActive(true);
             }
             catch (Exception error)
             {

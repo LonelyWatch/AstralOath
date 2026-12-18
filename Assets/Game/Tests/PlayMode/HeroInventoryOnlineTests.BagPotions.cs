@@ -201,6 +201,14 @@ namespace AstralOath.Client.Tests
                     Assert.That(screen.Require<CanvasGroup>("chatGroup").interactable);
                     bool restricted=page==AccountHeaderPage.Growth||page==AccountHeaderPage.Skill||page==AccountHeaderPage.Bag||page==AccountHeaderPage.ArtifactBag;
                     Assert.That(screen.Require<CanvasGroup>("mailGroup").blocksRaycasts,Is.EqualTo(!restricted),page.ToString());
+                    foreach (var action in AccountHeader.ActionKeys)
+                    {
+                        var group = screen.Require<CanvasGroup>(action + "Group");
+                        bool currentBag = action == "bag" && (page == AccountHeaderPage.Bag || page == AccountHeaderPage.ArtifactBag);
+                        bool enabled = !restricted || action == "chat";
+                        Assert.That(group.interactable && group.blocksRaycasts, Is.EqualTo(enabled), page + "/" + action);
+                        Assert.That(group.alpha, Is.EqualTo(enabled || currentBag ? 1f : .10f).Within(.015f), page + "/" + action);
+                    }
                 }
             }
             finally {UnityEngine.Object.DestroyImmediate(screen.gameObject);}

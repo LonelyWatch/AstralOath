@@ -1,5 +1,7 @@
 # Arena
 
+召唤页的单抽文案、保证召唤页签及保管箱空态分别使用 `Configs/ArenaZhHans.json` 的 `summon.draw.single`、`summon.info.guarantee`、`summon.storage.empty`。
+
 ## 备战选人
 
 关卡页和资源副本共用 `TeamFormation`。角色横条接收技能强化总和、收藏和代表状态。切换候选不会直接存队，使用加号后通过位置按钮提交。关卡页保留自己的对手、排名和挑战入口。

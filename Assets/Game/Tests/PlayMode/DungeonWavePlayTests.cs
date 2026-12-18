@@ -335,6 +335,8 @@ namespace AstralOath.Client.Tests
             const string largeSource="effect/wildred_m_skeff_sk3_2.scsp";
             bool observedPendingSource=false;
             Assert.That(cues.Count,Is.Zero,"Live dungeon installation must leave skill preparation for the entry frames.");
+            var topGroup=hud.transform.Find(NodeLabel.Path("Top Bar")).GetComponent<CanvasGroup>();
+            bool previousIgnore=topGroup.ignoreParentGroups,previousRaycasts=topGroup.blocksRaycasts;
             Call(host,"BeginOnlineArrival");
             AssertTravelMap(hud,true,true,0);
             var autoPanel=hud.Require<BindingMap>("dungeonIntro").Require<CanvasGroup>("auto");
@@ -369,6 +371,9 @@ namespace AstralOath.Client.Tests
                 if(!capturedArrival&&(int)Field(entryRun,"phase")==5 && (float)Field(entryRun,"elapsed")>.2f)
                 {
                     AssertTravelMap(hud,true,true,(float)Field(entryRun,"elapsed")/waveArt.entryRunSeconds);
+                    Assert.That(topGroup.ignoreParentGroups,Is.True,"The upper controls remain visible over the run.");
+                    Assert.That(topGroup.alpha,Is.GreaterThan(.95f));
+                    Assert.That(topGroup.blocksRaycasts,Is.False,"Do not bypass the entry input gate.");
                     capturedArrival=true;yield return Capture("InitialRunning");
                 }
             }
@@ -393,6 +398,8 @@ namespace AstralOath.Client.Tests
                 }
             }
             Call(host,"FinishOnlineEntry");
+            Assert.That(topGroup.ignoreParentGroups,Is.EqualTo(previousIgnore));
+            Assert.That(topGroup.blocksRaycasts,Is.EqualTo(previousRaycasts));
             AssertTravelMap(hud,false,true);
             foreach(var enemyActor in enteringEnemies)
                 Assert.That(((Renderer)enemyActor.GetType().GetProperty("PresentationRenderer",Members).GetValue(enemyActor)).forceRenderingOff,Is.False);
@@ -590,6 +597,12 @@ namespace AstralOath.Client.Tests
                         Assert.That(hud.transform.Find("DungeonClearShade").gameObject.activeInHierarchy,Is.True);
                         Assert.That(header.gameObject.activeInHierarchy,Is.False,"The header must not return during the CLEAR hold.");
                     }
+                    else if((bool)Field(simulation,"rankVisible"))
+                    {
+                        Assert.That(header.gameObject.activeInHierarchy, Is.False, "The rank notice owns the frame before CLEAR.");
+                        Assert.That(notifications, Is.Zero, "MVP must not open under the rank notice.");
+                        AssertDungeonHud(hud,false,false);
+                    }
                     else if(!running && notifications==0 && (float)cutinTime.GetValue(Field(simulation,"skillPresentation"))<=0f)
                     {
                         bool camera=(bool)Field(simulation,"cinematicVisible");
@@ -654,7 +667,7 @@ namespace AstralOath.Client.Tests
             {
                 var group=item.GetComponent<CanvasGroup>();
                 Assert.That(group&&group.ignoreParentGroups,Is.EqualTo(visible&&arrival),
-                    "Only the travelling entry map and counters can escape the entry cover.");
+                    "The travelling entry map and counters must restore parent opacity after the run.");
                 if(group)Assert.That(group.blocksRaycasts,Is.False);
             }
             if(!visible)return;

@@ -169,10 +169,15 @@ namespace AstralOath.Client.Summon
             Hook("inspectArtifact", ct => InspectPickup(false, ct));
             Hook("info", _ => ShowInfo());
             Hook("infoNotesTab", _ => ShowRateTab(false));
+            Hook("infoHeroInspect", ct => InspectRateCard(true, ct));
+            Hook("infoArtifactInspect", ct => InspectRateCard(false, ct));
+            Hook("infoPreview", PreviewRateSkill);
             Hook("infoRatesTab", _ => ShowRateTab(true));
             Hook("wish", _ => ShowWishes());
             Hook("help", ct => OpenHelp?.Invoke(ct)??ShowInfo());
             Hook("storage", OpenStorage);
+            Hook("storageHero", _ => ShowStorage(false));
+            Hook("storageArtifact", _ => ShowStorage(true));
             Hook("settings", _ => { ShowPanel("settingsPanel"); return Task.CompletedTask; });
             Hook("previewToggle", _ =>
             {
@@ -317,7 +322,7 @@ namespace AstralOath.Client.Summon
             if (featured != null)
                 view.SetFeaturedGrade(banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.templateId == heroId)?.stars
                     ?? featured.growth?.nativeStars ?? 5);
-            SetImage(view.Image("featuredElement"), featured?.element);
+            SetImage(view.Image("featuredElement"), featured?.cardElement ?? featured?.element);
             SetImage(view.Image("featuredRole"), featured?.role);
             var artifact = covenant ? null : artifactArt.Find(banner?.featuredArtifact);
             SetImage(view.Image("artifactArt"), artifact?.card);
@@ -397,7 +402,7 @@ namespace AstralOath.Client.Summon
                 // default italic angle intact for every other screen.
                 name.text = "<i angle=18>" + selected.name + "</i>";
                 SetImage(view.Image(key + "Role"), selected.role);
-                SetImage(view.Image(key + "Element"), selected.element);
+                SetImage(view.Image(key + "Element"), selected.cardElement ?? selected.element);
             }
         }
 
@@ -696,24 +701,50 @@ namespace AstralOath.Client.Summon
             storage = await api.StorageAsync(token);
             token.ThrowIfCancellationRequested();
             ShowPanel("storagePanel");
+            storageArtifacts = storage.items?.FirstOrDefault()?.kind == "artifact";
             RenderStorage();
+        }
+
+        private bool storageArtifacts;
+        private readonly List<RectTransform> storageRows = new();
+        private Task ShowStorage(bool artifacts)
+        {
+            if (storage == null) return Task.CompletedTask;
+            storageArtifacts = artifacts;
+            bool any = false;
+            for (int i = 0; i < storageRows.Count; i++)
+            {
+                bool visible = (storage.items[i].kind == "artifact") == artifacts;
+                storageRows[i].gameObject.SetActive(visible);
+                any |= visible;
+            }
+            view.Panel("storageHeroSelected").SetActive(!artifacts);
+            view.Panel("storageArtifactSelected").SetActive(artifacts);
+            view.Panel("storageEmpty").SetActive(!any);
+            var scroll = view.Items("storageItems").GetComponentInParent<ScrollRect>(true);
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = 1f;
+            return Task.CompletedTask;
         }
 
         private void RenderStorage()
         {
             Clear("storageItems");
             var items = storage.items ?? Array.Empty<SummonReward>();
+            storageRows.Clear();
             view.Text("storageTitle").text = F("storage.title", items.Length, storage.capacity);
-            if (items.Length == 0)
-                AddRow("storageItems", L("storage.empty"), "", null, null);
+            view.Text("storageHeroLabel").text = L("entry.hero");
+            view.Text("storageArtifactLabel").text = L("entry.artifact");
+            view.Text("storageEmptyLabel").text = L("storage.empty");
             foreach (var item in items)
-                AddRow("storageItems", Name(item.kind, item.templateId), F("entry.stars", item.stars) + "   " + L("storage.claim"),
+                storageRows.Add(AddRow("storageItems", Name(item.kind, item.templateId), F("entry.stars", item.stars) + "   " + L("storage.claim"),
                     item.kind=="artifact" ? artifactArt.Find(item.templateId)?.portrait : null, async token =>
                     {
                         storage = await api.ClaimAsync(new[] { item.instanceId }, token);
                         token.ThrowIfCancellationRequested();
                         RenderStorage();
-                    },item.kind=="hero"?item.templateId:null);
+                    },item.kind=="hero"?item.templateId:null));
+            _ = ShowStorage(storageArtifacts);
         }
 
         private async Task ShowReceipt(SummonReceipt receipt, CancellationToken windowToken, bool recovered = false)

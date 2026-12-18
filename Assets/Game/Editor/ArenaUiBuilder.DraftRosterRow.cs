@@ -157,13 +157,53 @@ namespace AstralOath.Editor
             bonus.gameObject.SetActive(false);
             keys.Add(("skillPlus",bonus.GetComponent<BindingMap>()));
             var halo=RosterPicture(root,"Favorite backing",CommonArt("_hero_s_bg_ally"),12,27,21,21,true);
-            halo.color=new Color32(74,72,64,207);
             var favorite=RosterPicture(root,"Favorite",HeroBarArt("cm_icon_star"),16,31,13,13,true);
             var captain=RosterPicture(root,"Representative",CommonArt("cm_icon_etcleader"),284,24,26,26,true);
+            SetRosterMarkInk(halo,captain);
             halo.enabled=favorite.enabled=captain.enabled=false;
             keys.Add(("favoritePlate",halo));
             keys.Add(("favorite",favorite));
             keys.Add(("representative",captain));
+        }
+
+        private static void SetRosterMarkInk(Image halo, Image captain)
+        {
+            // Keep the existing antialiased disc. Its sampled centre is (42,70,131);
+            // compensate for that blue base before blending the warm favourite mark.
+            const string path=Common+"Materials/FavoriteTint.mat";
+            var tint=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!tint)
+            {
+                tint=new Material(Load<Material>(SourceOverlay.MaterialPath)) { name="FavoriteTint" };
+                AssetDatabase.CreateAsset(tint,path);
+            }
+            tint.SetFloat("_UseOriginalTint",1f);
+            tint.SetVector("_OriginalTint",new Vector4(2f,1.04f,.402f,1));
+            EditorUtility.SetDirty(tint);
+            halo.color=new Color32(255,255,255,228);
+            halo.material=tint;
+            var outline=captain.GetComponent<Outline>() ?? captain.gameObject.AddComponent<Outline>();
+            outline.effectColor=new Color32(9,9,15,230);
+            outline.effectDistance=new Vector2(1.15f,-1.15f);
+            outline.useGraphicAlpha=true;
+        }
+
+        public static void InstallRosterMarkInk()
+        {
+            void Update(string path)
+            {
+                var root=PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var map=root.GetComponent<BindingMap>();
+                    if(path!=HeroRosterCardPath)map=map.Require<GameObject>("row").GetComponent<BindingMap>();
+                    SetRosterMarkInk(map.Require<Image>("favoritePlate"),map.Require<Image>("representative"));
+                    if(!PrefabUtility.SaveAsPrefabAsset(root,path))throw new IOException(path);
+                }
+                finally{PrefabUtility.UnloadPrefabContents(root);}
+            }
+            Update(HeroRosterCardPath);
+            Update(Common+"Prefab/TeamFormation.prefab");
         }
 
         private static Image RosterPicture(RectTransform parent, string name, Sprite sprite,

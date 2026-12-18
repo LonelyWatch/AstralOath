@@ -98,6 +98,8 @@ namespace AstralOath.Client.Tests
             yield return null;
             Assert.That(page.Get<GameObject>("detail").activeSelf, Is.True);
             Assert.That(page.Get<GameText>("detailBody").text, Is.EqualTo(letter.body));
+            yield return new WaitForSecondsRealtime(.23f);
+            yield return Frame(page.root, "letter", 2348, 1320);
             Assert.That(api.writes, Is.Zero);
         }
 

@@ -70,6 +70,50 @@ namespace AstralOath.Client.Summon
             return OpenInformation(hero, id, token);
         }
 
+        private bool HasPickupCards => Banner != null && Banner.payment != SummonBanner.MysticMedals &&
+            !Banner.usesWishlist && Banner.featuredHeroes?.Length is not > 1 &&
+            !string.IsNullOrEmpty(Banner.featuredHero) && heroes.ContainsKey(Banner.featuredHero);
+
+        private Task InspectRateCard(bool hero, CancellationToken token)
+        {
+            if (!HasPickupCards || OpenInformation == null) return Task.CompletedTask;
+            var id = hero ? Banner.featuredHero : Banner.featuredArtifact;
+            return string.IsNullOrEmpty(id) ? Task.CompletedTask : OpenInformation(hero, id, token);
+        }
+
+        private async Task PreviewRateSkill(CancellationToken token)
+        {
+            var preview = featuredSkill;
+            if (preview == null || !HasPickupCards) return;
+            await layers.BackAsync(() => ClosePanel(token));
+            if (!token.IsCancellationRequested && !openOverlay && preview == featuredSkill) preview.ReplayCast();
+        }
+
+        private void ShowPickupCards()
+        {
+            var hero = heroes[Banner.featuredHero];
+            images.Thumb(view.Image("infoHeroIcon"), hero.id);
+            SetImage(view.Image("infoRole"), hero.role);
+            SetImage(view.Image("infoElement"), hero.cardElement ?? hero.element);
+            view.Text("infoHeroName").text = hero.name;
+            view.Text("infoPreviewLabel").text = L("info.preview");
+            view.Button("infoPreview").gameObject.SetActive(featuredSkill != null);
+            var item = string.IsNullOrEmpty(Banner.featuredArtifact) ? null : artifactArt.Find(Banner.featuredArtifact);
+            view.Button("infoArtifactInspect").gameObject.SetActive(item != null);
+            if (item != null)
+            {
+                SetImage(view.Image("infoArtifactIcon"), item.combatIcon);
+                view.Text("infoArtifactName").text = item.template.Name;
+            }
+            var grade = Banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.templateId == hero.id)?.stars
+                ?? hero.growth?.nativeStars ?? 5;
+            for (int i = 0; i < 6; i++)
+            {
+                view.Panel("infoHeroStar" + i).SetActive(i < grade);
+                view.Panel("infoArtifactStar" + i).SetActive(item != null && i < item.template.Stars);
+            }
+        }
+
         private Task ShowInfo()
         {
             var banner = Banner;
@@ -99,7 +143,10 @@ namespace AstralOath.Client.Summon
                 rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, (line.rect.height - height) * .5f);
                 y -= height - line.rect.height;
             }
-            return ShowRateTab(false);
+            var pickup = HasPickupCards;
+            view.LayoutRates(pickup, L(pickup && banner.guaranteeAfter > 0 ? "info.guarantee" : "info.notes"));
+            if (pickup) ShowPickupCards();
+            return ShowRateTab(pickup);
         }
 
         private Task ShowRateTab(bool rates)
@@ -109,7 +156,7 @@ namespace AstralOath.Client.Summon
             view.Panel("infoNotes").SetActive(!rates);
             view.Panel("infoRates").SetActive(rates);
             if (!rates) return Task.CompletedTask;
-            var entries = Banner.entries;
+            var entries = Banner.entries ?? Array.Empty<SummonEntry>();
             var totalWeight = entries.Sum(entry => (long)entry.weight);
             var heroGroups = entries.Where(entry => entry.kind == "hero").GroupBy(entry =>
                 (Moonlight: IsMoonlight(entry), Stars: entry.stars)).ToArray();
@@ -119,7 +166,10 @@ namespace AstralOath.Client.Summon
             int gradeRows = Math.Max(heroGroups.Length, artifactGroups.Length);
             float heroHeight = DrawProbabilityColumn("Hero", "hero", heroGroups, gradeRows, totalWeight);
             float artifactHeight = DrawProbabilityColumn("Artifact", "artifact", artifactGroups, gradeRows, totalWeight);
-            view.Items("infoItems").SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(heroHeight, artifactHeight));
+            var header = view.Panel("infoPickup");
+            var extra = header.activeSelf ? ((RectTransform)header.transform).rect.height : 0;
+            view.Items("infoItems").SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                extra + Mathf.Max(heroHeight, artifactHeight));
             var scroll = view.Panel("infoRates").GetComponent<ScrollRect>();
             scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1;

@@ -65,6 +65,33 @@ namespace AstralOath.Client.Tests
         }
         private static IEnumerator Done(Task task) { while (!task.IsCompleted) yield return null; if (task.IsFaulted) throw task.Exception.InnerException; Assert.That(task.IsCanceled, Is.False); }
 
+        [UnityTest] public IEnumerator OneUnreadKeepsTheRoundMailBadgeAndExpandsOnlyForExtraDigits() => Done(BadgeSizes());
+        private async Task BadgeSizes()
+        {
+            var api = new Api();
+            using var session = new ChannelChatSession(api);
+            await session.JoinAsync(1, default);
+            using var owner = new BindingScope(default);
+            var entry = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/ChannelChat/Res/Prefab/ChatEntry.prefab"));
+            try
+            {
+                var badge = entry.GetComponent<BindingMap>().Require<BindingMap>("unreadBadge");
+                var group = badge.Require<RectTransform>("sourceGroup");
+                ChatEntry.BindUnread(badge, session, owner);
+                Assert.That(badge.gameObject.activeSelf, Is.False);
+                api.Add(1);
+                await session.RefreshAsync(default);
+                Assert.That(badge.gameObject.activeSelf, Is.True);
+                Assert.That(group.sizeDelta, Is.EqualTo(new Vector2(46.5f,45f)));
+                for (int i = 2; i <= 10; ++i) api.Add(i);
+                await session.RefreshAsync(default);
+                Assert.That(badge.Require<GameText>("label").text, Is.EqualTo("10"));
+                Assert.That(group.sizeDelta, Is.EqualTo(new Vector2(57,45)));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(entry); }
+        }
+
         [UnityTest] public IEnumerator LoadingWindowDoesNotReadUntilMessagesAreRendered() => Done(Loading());
         private async Task Loading()
         {

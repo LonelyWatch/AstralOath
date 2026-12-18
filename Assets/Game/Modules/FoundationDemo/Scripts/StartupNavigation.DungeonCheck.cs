@@ -294,7 +294,9 @@ namespace AstralOath.Client.FoundationDemo
 
                 Step = "Terminal";
                 await Click(reward.Require<GameButton>("confirm"));
-                bool rankPending = receipt.rankUp?.IsValid == true;
+                bool rankEarly = app.earlyDungeonRankId == battleId;
+                proof["rankBeforeClear"] = rankEarly;
+                bool rankPending = !rankEarly && receipt.rankUp?.IsValid == true;
                 if (rankPending)
                 {
                     Step = "RankUp";
@@ -325,6 +327,7 @@ namespace AstralOath.Client.FoundationDemo
                     app.dungeonBattleId == null && Visible(menu.Require<GameObject>("stagePanel")) &&
                     !Visible(menu.Require<GameObject>("categoryPanel")), 45);
                 if (rankPending) await AcknowledgeRank(receipt.rankUp);
+                if (rankEarly && receipt.rankUp.currentCap > receipt.rankUp.previousCap) await AcknowledgeCap();
                 Step = "LeaveStages";
                 await Until(() => Hit(ChildMap(menu, "Difficulty1").Require<GameButton>("button")));
                 var selectedType = ChildMap(menu, "Type" + Array.IndexOf(DungeonSelection.Categories.SelectMany(DungeonSelection.Types).ToArray(), "gold"));
@@ -366,6 +369,11 @@ namespace AstralOath.Client.FoundationDemo
                 await Click(notice.Require<GameButton>("continue"));
                 await Until(() => !notice);
                 if (rank.currentCap <= rank.previousCap) return;
+                await AcknowledgeCap();
+            }
+
+            async Task AcknowledgeCap()
+            {
                 Step = "RankCap";
                 var cap = await WaitMap("FeatureNotice");
                 await Shot("RankCap");
@@ -388,7 +396,7 @@ namespace AstralOath.Client.FoundationDemo
 
             async Task ObserveBattle()
             {
-                double lastHit = -1;
+                double lastHit = -1, rankStarted = -1;
                 while (!stopped)
                 {
                     Check();
@@ -403,6 +411,16 @@ namespace AstralOath.Client.FoundationDemo
                             double seconds = Time.realtimeSinceStartupAsDouble - lastHit;
                             if (seconds >= .05 && phases.Add("FinalHit")) QueueShot("FinalHit");
                             if (seconds >= 1.2 && phases.Add("DeathTail")) QueueShot("DeathTail");
+                        }
+                        if ((bool)ReadField(simulation,"rankVisible"))
+                        {
+                            if (phases.Contains("Clear")) throw new InvalidOperationException("Late dungeon rank notice.");
+                            if (rankStarted < 0) rankStarted = Time.realtimeSinceStartupAsDouble;
+                            if (Time.realtimeSinceStartupAsDouble-rankStarted >= .9 && phases.Add("RankBeforeClear"))
+                            {
+                                if (!FindMap("RankUp")) throw new InvalidOperationException("Missing early rank panel.");
+                                QueueShot("RankUp");
+                            }
                         }
                         if (transition != null && phases.Contains("Clear") && ReadField(transition,"completed") == null &&
                             phases.Add("Handoff")) QueueShot("Handoff");

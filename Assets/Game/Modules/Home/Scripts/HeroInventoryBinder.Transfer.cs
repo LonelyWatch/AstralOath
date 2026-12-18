@@ -15,6 +15,10 @@ namespace AstralOath.Client.Home
     {
         const string TransferQuestion="home/transfer-confirm";
         const int SlotCount=12;
+        // HeroBgSlot is a 361x112 sprite with a 334x97 visible plate. Keep the
+        // transparent gutters outside the grid and out of the card's hit area.
+        static readonly Vector4 TransferGutter=new Vector4(18,9,9,6);
+        static readonly Vector2 TransferPlate=new Vector2(334,97);
         bool transferOpen,excludeMoonlight;
         readonly bool[] transferGrades={false,true,true};
         readonly List<string> transferSelection=new List<string>();
@@ -32,6 +36,12 @@ namespace AstralOath.Client.Home
             transfer.gameObject.SetActive(false);
             transferOpen=false;
             transferSelection.Clear();
+            for(int i=0;i<SlotCount;i++)
+            {
+                var empty=(RectTransform)Tr<RectTransform>("slot"+i).Find("Empty");
+                empty.anchorMin=new Vector2(-TransferGutter.x/TransferPlate.x,-TransferGutter.y/TransferPlate.y);
+                empty.anchorMax=Vector2.one+new Vector2(TransferGutter.z/TransferPlate.x,TransferGutter.w/TransferPlate.y);
+            }
             Inv<GameButton>("openTransfer").BindBack(owner,()=>BeginTransfer(owner.Token));
             Tr<GameButton>("auto").BindForWindow(owner,AutoTransfer);
             Tr<GameButton>("submit").BindForWindow(owner,ConfirmTransfer);
@@ -191,8 +201,7 @@ namespace AstralOath.Client.Home
                 if(card==null || !card.Root || !card.Root.gameObject.activeSelf)continue;
                 var bounds=((RectTransform)card.Root.parent).rect;
                 // Empty plates and unit bars share a footprint, including the sloping edges.
-                card.Root.localScale=new Vector3(bounds.width/FocusedRosterScroll.CardSize.x,
-                    bounds.height/FocusedRosterScroll.CardSize.y,1);
+                card.Root.localScale=new Vector3(bounds.width/TransferPlate.x,bounds.height/TransferPlate.y,1);
             }
         }
 
@@ -212,7 +221,10 @@ namespace AstralOath.Client.Home
                 {
                     var row=UnityEngine.Object.Instantiate(view.RosterRow,Tr<RectTransform>("slot"+i),false);
                     transferCards[i]=card=new Card(row,true){Images=images};
-                    card.Root.anchorMin=card.Root.anchorMax=card.Root.pivot=Vector2.one*.5f;
+                    card.Root.anchorMin=card.Root.anchorMax=Vector2.one*.5f;
+                    card.Root.pivot=new Vector2((TransferGutter.x+TransferPlate.x*.5f)/FocusedRosterScroll.CardSize.x,
+                        (TransferGutter.y+TransferPlate.y*.5f)/FocusedRosterScroll.CardSize.y);
+                    row.GetComponent<Image>().raycastPadding=TransferGutter;
                     card.Root.anchoredPosition=Vector2.zero;
                     card.Root.sizeDelta=FocusedRosterScroll.CardSize;
                     card.Button.BindForWindow(screen,()=>ToggleTransfer(card.Item));
@@ -258,8 +270,6 @@ namespace AstralOath.Client.Home
             rosterWindows.ShowOverlay(TransferQuestion,opening=>
             {
                 var prompt=Inv<GameObject>("transferPrompt");
-                var shade=prompt.GetComponent<Image>();
-                shade.color=new Color(0f,0f,0f,QualitySettings.activeColorSpace==ColorSpace.Linear?.975f:.84f);
                 panels.OpenScoped(prompt,opening);
                 panel.Require<GameText>("title").text="";
                 var body=panel.Require<GameText>("body");

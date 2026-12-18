@@ -96,10 +96,30 @@ namespace AstralOath.Editor
             page.gameObject.SetActive(false);
         }
 
+        public static void InstallTransferShade()
+        {
+            var root=PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
+            try
+            {
+                var modal=root.GetComponent<BindingMap>().Require<GameObject>("transferPrompt");
+                ConfigureTransferShade(modal.GetComponent<Image>());
+                if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))throw new System.IO.IOException(HeroInventoryPrefabPath);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
+        static void ConfigureTransferShade(Image shade)
+        {
+            // The Dec 19 recording at 105s leaves the white back arrow at RGB 36.
+            // Author display coverage once. SourceOverlay handles the active color space.
+            shade.color=new Color32(0,0,0,219);
+            SourceOverlay.Apply(shade);
+        }
+
         static void BuildTransferPrompt(RectTransform root,List<(string Key,Object Target)> outer)
         {
             var modal = Area(root,"TransferPrompt",0,0,1,1);
-            Paint(modal,null,Black(.70f),true);
+            ConfigureTransferShade(Paint(modal,null,Color.black,true));
             var prompt = SourceConfirmation(modal,"Question",0,.285f,1,.43f);
             outer.Add(("transferPrompt",modal.gameObject));
             outer.Add(("transferQuestion",prompt));

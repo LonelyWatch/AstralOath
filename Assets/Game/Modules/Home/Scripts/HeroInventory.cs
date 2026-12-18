@@ -264,15 +264,15 @@ namespace AstralOath.Client.Home
             }
         }
 
-        Image skillBurnHeader,skillBurnCost,skillBurnRule;
+        Image skillBurnHeader,skillBurnHeaderSecond,skillBurnCost,skillBurnRule;
 
-        internal void LayoutGrowthSoul(BindingMap growth,int burnStart,bool allCosts)
+        internal void LayoutGrowthSoul(BindingMap growth,int burnStart,bool allCosts,bool doubleSoul)
         {
             if(burnStart<0&&!skillBurnHeader)return;
             var icon=growth.Require<Image>("currentIcon").rectTransform;
             var text=growth.Require<GameText>("skillText");
             var body=text.rectTransform;
-            // Reuse only the single-image leaves. Keep the three ornaments for the lifetime of this inventory.
+            // Reuse only the single-image leaves. Keep the ornaments for the lifetime of this inventory.
             Image Ornament(string key,RectTransform parent,string name)
             {
                 var copy=Object.Instantiate(growth.Require<Image>(key),parent,false);
@@ -286,16 +286,19 @@ namespace AstralOath.Client.Home
             if(!skillBurnHeader)
             {
                 skillBurnHeader=Ornament("skillBurn0",icon,"SkillBurnHeader");
+                skillBurnHeaderSecond=Ornament("skillBurn0",icon,"SkillBurnHeaderSecond");
                 skillBurnCost=Ornament("skillBurn0",body,"SkillBurnCost");
                 skillBurnRule=Ornament("skillHeadDivider",body,"SkillBurnRule");
                 skillBurnRule.color=new Color32(203,199,193,42);
             }
             skillBurnCost.enabled=skillBurnRule.enabled=false;
             skillBurnHeader.enabled=burnStart>=0;
+            skillBurnHeaderSecond.enabled=burnStart>=0&&doubleSoul;
             if(burnStart<0)return;
             float scale=icon.rect.height/138f;
-            skillBurnHeader.rectTransform.sizeDelta=new Vector2(24,36)*scale;
-            skillBurnHeader.rectTransform.anchoredPosition=new Vector2(55,-42)*scale;
+            skillBurnHeader.rectTransform.sizeDelta=skillBurnHeaderSecond.rectTransform.sizeDelta=new Vector2(28,42)*scale;
+            skillBurnHeader.rectTransform.anchoredPosition=new Vector2(50,-40)*scale;
+            skillBurnHeaderSecond.rectTransform.anchoredPosition=new Vector2(31,-40)*scale;
             if(allCosts)return;
             // The title follows a wrapped and auto-sized description. Anchor to its actual first glyph.
             text.ForceMeshUpdate(true);
@@ -317,9 +320,10 @@ namespace AstralOath.Client.Home
         internal void ReleaseGrowthSoul()
         {
             if(skillBurnHeader)Object.Destroy(skillBurnHeader.gameObject);
+            if(skillBurnHeaderSecond)Object.Destroy(skillBurnHeaderSecond.gameObject);
             if(skillBurnCost)Object.Destroy(skillBurnCost.gameObject);
             if(skillBurnRule)Object.Destroy(skillBurnRule.gameObject);
-            skillBurnHeader=skillBurnCost=skillBurnRule=null;
+            skillBurnHeader=skillBurnHeaderSecond=skillBurnCost=skillBurnRule=null;
         }
 
         // The result banner spans the current window; typography keeps its authored font/scale.
