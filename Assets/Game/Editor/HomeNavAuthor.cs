@@ -15,8 +15,16 @@ namespace AstralOath.Editor
         static bool Standard(RectTransform r)=>Axis(r.anchorMin.x,r.anchorMax.x)&&Axis(r.anchorMin.y,r.anchorMax.y);
         static RectTransform[] Targets(BindingMap map,string asset,bool omitRootChildren)=>map.GetComponentsInChildren<RectTransform>(true).Where(r=>r!=map.transform&&(!omitRootChildren||r.parent!=map.transform)&&!Standard(r)&&Own(r,asset)).ToArray();
         static bool Own(RectTransform r,string asset){var s=PrefabUtility.GetCorrespondingObjectFromOriginalSource(r);return !s||AssetDatabase.GetAssetPath(s)==asset;}
-        internal static void ConfigureHome(BindingMap map)=>Configure(map,Home,true,6);
-        internal static void ConfigureMore(BindingMap map)=>Configure(map,More,false,9);
+        // Only unavailable main links add a fixed lock. Existing prefabs can still have
+        // the legacy battle lock, while newly generated ones no longer include it.
+        static int FixedLinkLocks(BindingMap map)
+        {
+            var name=Client.Core.NodeLabel.Format("Unavailable source lock");
+            return Client.Home.HomeFeatureLabels.Main.Count(id =>
+                map.Require<GameButton>("feature."+id).transform.Find(name) != null);
+        }
+        internal static void ConfigureHome(BindingMap map)=>Configure(map,Home,true,3+FixedLinkLocks(map));
+        internal static void ConfigureMore(BindingMap map)=>Configure(map,More,false,6+FixedLinkLocks(map));
         static void Configure(BindingMap map,string asset,bool omitRootChildren,int count)
         {
             var targets=Targets(map,asset,omitRootChildren);if(targets.Length==0)return;if(targets.Length!=count)throw new InvalidDataException("Home fixed navigation role count changed.");
@@ -40,8 +48,14 @@ namespace AstralOath.Editor
                     var host=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(paths[i]));
                     try
                     {
-                        host.SetActive(true);var map=host.GetComponent<BindingMap>();var targets=Targets(map,paths[i],i==0);if(targets.Length!=(i==0?6:9))throw new InvalidDataException("Navigation scope differs from measured source.");
-                        Configure(map,paths[i],i==0,i==0?6:9);var changes=targets.ToDictionary(Id,r=>new[]{r.anchorMin,r.anchorMax,r.anchoredPosition,r.sizeDelta});merged[i]=EnhanceLayoutAuthor.MergeRects(originals[i],changes);
+                        host.SetActive(true);
+                        var map=host.GetComponent<BindingMap>();
+                        var targets=Targets(map,paths[i],i==0);
+                        int expected=(i==0?3:6)+FixedLinkLocks(map);
+                        if(targets.Length!=expected)throw new InvalidDataException("Navigation scope differs from measured source.");
+                        Configure(map,paths[i],i==0,expected);
+                        var changes=targets.ToDictionary(Id,r=>new[]{r.anchorMin,r.anchorMax,r.anchoredPosition,r.sizeDelta});
+                        merged[i]=EnhanceLayoutAuthor.MergeRects(originals[i],changes);
                     }
                     finally{Object.DestroyImmediate(host);}
                 }

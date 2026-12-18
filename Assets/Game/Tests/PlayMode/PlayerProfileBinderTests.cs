@@ -80,34 +80,88 @@ namespace AstralOath.Client.Tests
             finally { UnityEngine.Object.DestroyImmediate(canvas); }
         }
 
+        private sealed class ProfileDirectory : IFriendApi
+        {
+            public PlayerProfileData player;
+            public Task<FriendSnapshot> FriendsAsync(int page,CancellationToken token)
+            {
+                var row = new FriendRow {
+                    playerId=player.playerId,uid=player.uid,displayName=player.displayName,avatarId=player.avatarId,
+                    rank=player.rank.value,lastActiveSeconds=player.lastActiveSeconds,
+                    relation=player.friendRelation,relationId=player.friendRelationId
+                };
+                var snapshot = new FriendSnapshot { capacity=20,requestCapacity=20 };
+                switch(row.relation)
+                {
+                    case "outgoing":snapshot.outgoing=new[]{row};break;
+                    case "incoming":snapshot.incoming=new[]{row};break;
+                    case "friend":snapshot.friends=new[]{row};break;
+                    default:snapshot.recommendations=new[]{row};break;
+                }
+                return Task.FromResult(snapshot);
+            }
+            public Task<FriendRow[]> SearchFriendsAsync(string mode,string query,CancellationToken token)=>throw new NotSupportedException();
+            public Task<FriendReceipt> ActFriendAsync(FriendActionRequest request,CancellationToken token)=>throw new NotSupportedException();
+        }
+
         [UnityTest] public IEnumerator ProfileFriendControlsRespectTheSubjectAndDiscardStaleReceipts() => Done(VerifyFriends());
 
         private async Task VerifyFriends()
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab");
-            var canvas=new GameObject("ProfileConnectionTest",typeof(RectTransform),typeof(Canvas));
+            var canvas=new GameObject("ProfileConnectionTest",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1920,1080);
+            scaler.matchWidthOrHeight=1;
+            async Task CaptureProfile(string name)
+            {
+                await Capture(canvas,name,1920,1080);
+                await Capture(canvas,"Full"+name,2348,1320);
+            }
             try
             {
                 using var scope=new BindingScope(default);
                 var registry=new UIViewRegistry(); registry.Register<ProfileView>();
+                registry.Register<FriendWindow>();
+                var friendPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/FriendWindow.prefab");
+                var directory=await registry.CreateAsync<FriendWindow>(new Assets { prefab=friendPrefab },canvas.transform,scope);
+                var header=directory.Root.GetComponentsInChildren<BindingMap>(true).Single(map=>AccountHeader.TryGetPage(map,out _));
+                AccountHeader.Amount(header,"energy",1010,161);
+                AccountHeader.Amount(header,"gold",50663836);
+                AccountHeader.Amount(header,"crystals",60);
                 var view=await registry.CreateAsync<ProfileView>(new Assets { prefab=prefab },canvas.transform,scope);
                 var api=new Api { self=Data("self",true) };
+                api.self.displayName="见习骑士";
                 api.self.friendCount=8;
                 api.self.friendCapacity=20;
                 api.self.avatarId="c1027";
-                api.self.rank=new ProfileRank{available=true,value=9};
+                api.self.rank=new ProfileRank{available=true,value=9,experience=743,nextThreshold=1000};
                 using var session=new PlayerProfileSession(api);
                 int closed=0,calls=0;
                 var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
                 var characterArt=await CharacterUiArt.CreateAsync(new ProfileChatArtTestAssets(),scope);
                 var binder=new PlayerProfileBinder(view,scope,session,()=>closed++,_=>{},heroArt:art,characterArt:characterArt);
                 var other=Data("other",false);
+                other.displayName="白昼追梦人";
+                other.uid="1234567891";
+                other.avatarId="c1002";
                 other.friendCapacity=20;
                 other.lastActiveSeconds=18*3600+345;
                 other.friendRelation="none";
                 other.rank=new ProfileRank{available=true,value=7};
                 api.other=other;
+                using var friends=new FriendSession(new ProfileDirectory { player=other });
+                Task opened=null;
+                async Task<Sprite> Face(string id,BindingScope owner)
+                {
+                    var lease=await characterArt.AcquireThumbnailsAsync(new[]{id},owner);
+                    return lease.Get(id);
+                }
+                var friendBinder=new FriendWindowBinder(directory,friends,scope,
+                    (id,token)=>opened=binder.OpenAsync(id,token),Face);
+                await friendBinder.OpenAsync(new UIPanelBase.Panels(scope.Token),()=>{},api.self,_=>Task.CompletedTask);
                 var actions=view.Map.Require<GameObject>("otherActions");
                 var button=view.Map.Require<GameButton>("friendAction");
                 var caption=view.Map.Require<GameText>("friendActionLabel");
@@ -128,21 +182,45 @@ namespace AstralOath.Client.Tests
                 await binder.OpenAsync(null,default);
                 Assert.That(count.text,Is.EqualTo("好友人数：8/20"));
                 Assert.That(actions.activeSelf,Is.False);
-                await Capture(canvas,"08-profile-self",1920,1080);
+                await CaptureProfile("08-profile-self");
                 button.onClick.Invoke();
                 Assert.That(calls,Is.Zero);
-                foreach(var row in new[]{("none","request","添加好友"),("incoming","accept","接受申请"),("outgoing","cancel","取消申请"),("friend","remove","删除好友")})
+                foreach(var row in new[]{("none","request","添加好友"),("incoming","accept","接受申请"),("outgoing",null,"已发送申请"),("friend","remove","删除好友")})
                 {
                     other.friendRelation=row.Item1;
                     other.friendRelationId=row.Item1=="none"?null:"relation-1";
-                    await binder.OpenAsync("other",default);
+                    await friends.RefreshAsync(0,scope.Token);
+                    directory.At<GameButton>(row.Item1 switch
+                    {
+                        "none"=>"tab1","outgoing"=>"tab2","incoming"=>"tab3",_=>"tab0"
+                    }).onClick.Invoke();
+                    var entry=directory.At<ScrollRect>("list").content.GetChild(0).GetComponent<BindingMap>();
+                    Assert.That(entry.Require<GameText>("name").text,Is.EqualTo(other.displayName));
+                    opened=null;
+                    entry.Require<GameButton>("profile").onClick.Invoke();
+                    Assert.That(opened,Is.Not.Null);
+                    await opened;
+                    Assert.That(view.Map.Require<GameText>("displayName").text,Is.EqualTo(other.displayName));
                     Assert.That(count.text,Is.EqualTo("好友人数：0/20"));
                     Assert.That(seen.text,Is.EqualTo("18小时前"));
                     Assert.That(greeting.text,Is.EqualTo("您好，请多多指教。"));
                     Assert.That(view.Map.Require<GameButton>("greeting").gameObject.activeSelf,Is.False);
+                    var sent=view.Map.Require<GameObject>("friendSent");
+                    Assert.That(sent.activeInHierarchy,Is.EqualTo(row.Item1=="outgoing"));
+                    if(row.Item1=="outgoing")
+                    {
+                        Assert.That(button.gameObject.activeInHierarchy,Is.False,"Withdrawals belong in the sent list.");
+                        Assert.That(view.Map.Require<GameText>("friendSentLabel").text,Is.EqualTo(row.Item3));
+                        Assert.That(view.Map.Require<Image>("friendSentCheck").isActiveAndEnabled,Is.True);
+                        int before=calls;
+                        button.onClick.Invoke();
+                        Assert.That(calls,Is.EqualTo(before),"A sent marker cannot withdraw a pending request.");
+                        await CaptureProfile("09-profile-sent");
+                        continue;
+                    }
                     Assert.That(button.isActiveAndEnabled && button.interactable,Is.True);
                     Assert.That(caption.text,Is.EqualTo(row.Item3));
-                    if(row.Item1=="none")await Capture(canvas,"07-profile-friend",1920,1080);
+                    if(row.Item1=="none")await CaptureProfile("07-profile-friend");
                     int prior=calls;
                     button.onClick.Invoke();
                     button.onClick.Invoke();
@@ -326,9 +404,13 @@ namespace AstralOath.Client.Tests
                     {
                         var c=(Color32)patch[i];
                         return c.r>225&&c.g>175&&c.b>141&&c.r-c.b>27&&c.r>c.g&&c.g>c.b;
-                    }).Select(i=>176+i%256).OrderBy(x=>x).ToArray();
+                    }).ToArray();
                     Assert.That(face.Length,Is.GreaterThan(650));
-                    Assert.That(face[face.Length/2],Is.EqualTo(244).Within(18));
+                    // 02-15-36, 155s and 156s: the same face centre in card-local 1080p pixels.
+                    var x=face.Select(i=>176+i%256).OrderBy(v=>v).ElementAt(face.Length/2);
+                    var y=207-face[face.Length/2]/256; // ReadPixels starts at the bottom.
+                    Assert.That(x,Is.EqualTo(244).Within(8));
+                    Assert.That(y,Is.EqualTo(144).Within(8));
                 }
             }
             finally{canvas.renderMode=originalMode;canvas.worldCamera=originalCamera;canvas.planeDistance=originalDistance;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);UnityEngine.Object.Destroy(frame);UnityEngine.Object.Destroy(camera.gameObject);}

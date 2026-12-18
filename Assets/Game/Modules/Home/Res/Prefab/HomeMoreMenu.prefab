@@ -9784,6 +9784,12 @@ MonoBehaviour:
     component: {fileID: 9189983741394431680}
   - key: feature.friends
     component: {fileID: 4080994941862117128}
+  - key: friendsIcon
+    component: {fileID: 8466742102697028973}
+  - key: friendsCaption
+    component: {fileID: 3576899339811360434}
+  - key: friendsLock
+    component: {fileID: 7357049797521451205}
   - key: feature.guild
     component: {fileID: 3792400862658105639}
   - key: feature.forge

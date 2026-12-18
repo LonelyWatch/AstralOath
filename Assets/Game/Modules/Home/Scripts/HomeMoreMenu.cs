@@ -17,6 +17,20 @@ namespace AstralOath.Client.Home
         internal GameButton Outside => Bindings.Require<GameButton>("outside");
         public GameButton Feature(string id)=>Bindings.Require<GameButton>("feature."+id);
         public GameButton Bag=>Bindings.Require<GameButton>("bag");
+        private Image FriendsIcon => Bindings.Require<Image>("friendsIcon");
+        private GameText FriendsCaption => Bindings.Require<GameText>("friendsCaption");
+        private GameObject FriendsLock => Bindings.Require<GameObject>("friendsLock");
+
+        internal void ShowFriendsAvailable(bool available)
+        {
+            FriendsIcon.color = available ? Color.white : (Color)new Color32(180,180,180,100);
+            var caption = FriendsCaption;
+            var color = caption.color;
+            color.a = available ? 1f : 100f / 255f;
+            caption.color = color;
+            FriendsLock.SetActive(!available);
+        }
+
         private RectTransform Drawer => Bindings.Require<RectTransform>("drawer");
         private CanvasGroup Shade => Bindings.Require<CanvasGroup>("shade");
         private Vector2 DrawerTravel => Vector2.right * (Drawer.rect.height * (377f / 720f));
@@ -32,7 +46,7 @@ namespace AstralOath.Client.Home
         {
             _ = Heroes; _ = Summon; _ = HeroesLabel; _ = Close; _ = Outside;
             _ = Drawer; _ = Shade;
-            _ = Bag;
+            _ = Bag; _ = FriendsIcon; _ = FriendsCaption; _ = FriendsLock;
             foreach(var id in HomeFeatureLabels.Main)_=Feature(id);
             foreach(var id in HomeFeatureLabels.Drawer)_=Feature(id);
             foreach(var id in HomeFeatureLabels.Bottom)_=Feature(id);

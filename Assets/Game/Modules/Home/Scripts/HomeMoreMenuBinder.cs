@@ -55,13 +55,13 @@ namespace AstralOath.Client.Home
                 {if(HomeFeatureLabels.MainAvailable(id))continue;string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
             }
             view.Bag.FeedbackSound=GameUiFeedback.Sound.InventoryOpen;view.Bag.Bind(scope,openBag??(token=>Unavailable("bag",token)));
+            view.ShowFriendsAvailable(OpenFriends != null);
             foreach(var id in HomeFeatureLabels.Drawer)
             {
                 if (id=="heroes") continue;
                 var button = view.Feature(id);
                 if (id=="friends" && OpenFriends!=null)
                 {
-                    HomeNavDisplay.Enable(button);
                     button.Bind(scope,OpenFriends);
                 }
                 else button.Bind(scope,ct=>Unavailable(id,ct));

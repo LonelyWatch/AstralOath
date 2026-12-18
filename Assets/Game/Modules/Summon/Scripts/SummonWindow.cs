@@ -182,12 +182,45 @@ namespace AstralOath.Client.Summon
         internal GameObject WishTemplate => Bindings.Require<GameObject>("wishTemplate");
         internal GameObject RowTemplate => Bindings.Require<GameObject>("rowTemplate");
 
+        private void FitWishPortraits(RectTransform stage, AstralOath.Client.Core.BindingScope owner)
+        {
+            // The seven slanted slots have different face anchors. Fit their rotated
+            // upper corners inside the stage, leaving the account controls clear.
+            float ceiling = stage.rect.yMax - stage.rect.height * (66f / 720f);
+            var corners = new Vector3[4];
+            for (int i = 0; i < 7; i++)
+            {
+                var frame = Raw("wishHero" + i).rectTransform;
+                frame.GetWorldCorners(corners);
+                float top = Mathf.Max(stage.InverseTransformPoint(corners[1]).y,
+                    stage.InverseTransformPoint(corners[2]).y);
+                if (top <= ceiling) continue;
+                float face = stage.InverseTransformPoint(frame.position).y;
+                var position = frame.anchoredPosition;
+                var scale = frame.localScale;
+                // Preserve the face pivot as far as possible. Tall slots travel down
+                // their own slant instead of allowing the figure to become too small.
+                float fit = Mathf.Clamp((ceiling - face) / (top - face), .90f, 1f);
+                frame.localScale = new Vector3(scale.x * fit, scale.y * fit, scale.z);
+                float excess = face + (top - face) * fit - ceiling;
+                float rise = stage.InverseTransformVector(frame.parent.TransformVector(Vector3.up)).y;
+                if (excess > 0f && rise > 0f) frame.anchoredPosition = position - Vector2.up * (excess / rise);
+                owner.Add(() =>
+                {
+                    if (!frame) return;
+                    frame.anchoredPosition = position;
+                    frame.localScale = scale;
+                });
+            }
+        }
+
         internal void BindCardLayout(AstralOath.Client.Core.BindingScope scope)
         {
             var wishDialog = (RectTransform)Text("wishTitle").transform.parent;
             var results = Items("resultItems");
             var portraits = Items("wishPortraitStrip");
             var captions = Items("wishCaptionStrip");
+            FitWishPortraits(portraits, scope);
 
             var infoSheet = Items("infoSheet");
             var viewport = (RectTransform)Root.transform;

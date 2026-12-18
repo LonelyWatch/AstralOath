@@ -22,8 +22,17 @@ namespace AstralOath.Client.PlayerProfile
                 At<GameButton>("tab" + i);
                 At<GameObject>("selected" + i);
             }
+            for(int i=0;i<3;i++)
+            {
+                At<Image>("sort"+i+"Up");
+                At<Image>("sort"+i+"Down");
+                At<GameButton>("sort"+i+"Asc");
+                At<GameButton>("sort"+i+"Desc");
+            }
             At<TMP_InputField>("query");
             At<ScrollRect>("list");
+            At<CanvasGroup>("scrollHint");
+            At<RectTransform>("rail");
             At<Image>("progress");
             At<Image>("avatar");
             At<AudioSource>("success");

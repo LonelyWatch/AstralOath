@@ -30,6 +30,17 @@ namespace AstralOath.Editor
             Addressed(MonsterAssets.IndexPath,AstralOath.Client.CharacterPresentation.MonsterArtIndex.Address);
             Addressed(MonsterUiAuthor.IndexPath,AstralOath.Client.Dungeons.DungeonUiArt.EnemyAddress);
             Addressed("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab","common/item-tooltip");
+            // HomeArena is rebuilt from the public address catalog, which includes
+            // assets with dedicated collectors. Move only matching catalog entries.
+            void ReleaseHomeEntry(string path,string guid)
+            {
+                var previous=home.Collectors.SingleOrDefault(c=>c.CollectPath==path || c.CollectorGUID==guid);
+                if(previous==null) return;
+                if(previous.CollectPath!=path || previous.CollectorGUID!=guid ||
+                    previous.AddressRuleName!=nameof(HomeArenaAddressRule))
+                    throw new InvalidOperationException("Conflicting HomeArena collector: "+path);
+                home.Collectors.Remove(previous);
+            }
             var group=package.Groups.SingleOrDefault(g=>g.GroupName=="Dungeons")??AssetBundleCollectorSettingData.CreateGroup(package,"Dungeons");
             string root="Assets/Game/Modules/Dungeons/";
             foreach(var suffix in new[]{"Res/Prefab/DungeonMenu.prefab","Res/Prefab/DungeonReady.prefab","Res/Prefab/DungeonReward.prefab","Res/DungeonArt.asset","Configs/Labels.json"})
@@ -37,6 +48,7 @@ namespace AstralOath.Editor
                 string path=root+suffix;
                 string guid=AssetDatabase.AssetPathToGUID(path);
                 if(string.IsNullOrEmpty(guid))throw new InvalidOperationException("Missing dungeon asset: "+path);
+                ReleaseHomeEntry(path,guid);
                 if(group.Collectors.Any(c=>c.CollectPath==path))continue;
                 AssetBundleCollectorSettingData.CreateCollector(group,new AssetBundleCollector{CollectPath=path,CollectorGUID=guid,
                     AddressRuleName=nameof(HomeArenaAddressRule)});
@@ -45,6 +57,7 @@ namespace AstralOath.Editor
             const string atlas="Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2";
             string atlasGuid=AssetDatabase.AssetPathToGUID(atlas);
             if(string.IsNullOrEmpty(atlasGuid))throw new InvalidOperationException("Missing shared formation atlas: "+atlas);
+            ReleaseHomeEntry(atlas,atlasGuid);
             var atlasOwner=common.Collectors.SingleOrDefault(c=>c.CollectPath==atlas || c.CollectorGUID==atlasGuid);
             if(atlasOwner==null)
             {
@@ -61,6 +74,7 @@ namespace AstralOath.Editor
             {
                 string guid=AssetDatabase.AssetPathToGUID(path);
                 if(string.IsNullOrEmpty(guid))throw new InvalidOperationException("Missing shared formation asset: "+path);
+                ReleaseHomeEntry(path,guid);
                 if(common.Collectors.Any(c=>c.CollectPath==path))continue;
                 AssetBundleCollectorSettingData.CreateCollector(common,new AssetBundleCollector{CollectPath=path,CollectorGUID=guid,
                     AddressRuleName=nameof(HomeArenaAddressRule)});

@@ -69,12 +69,13 @@ namespace AstralOath.Editor
                 keys.Add(("icon"+i,Picture(slot,"Icon",null,0,0,1,1,true)));
                 keys.Add(("count"+i,Text(slot,"Quantity",null,26,-.15f,.78f,1.30f,.36f,Color.white,TextAlignmentOptions.Center)));
             }
-            var options = Button(Area(page,"Options",.325f,.863f,.050f,.089f),CommonArt("_btn_small_white"),Color.white);
+            var options = Button(Area(page,"Options",0,0,1,1),CommonArt("_btn_small_white"),Color.white);
             Picture((RectTransform)options.transform,"Gear",Load<Sprite>(Arena+"Res/Textures/LobbyControls/IconQuickSetting.png"),
-                .15f,.15f,.70f,.70f,true).color=Color.black;
+                0,0,1,1,true).color=Color.black;
+            PlaceTransferOptions((RectTransform)options.transform);
             keys.Add(("options",options));
-            keys.Add(("auto",InventoryAction(page,"Auto",TransferKey+"auto",31,.382f,.863f,.156f,.098f,out _,"Gold")));
-            keys.Add(("submit",InventoryAction(page,"Send",InventoryPrefix+"roster_transfer",31,.537f,.863f,.176f,.098f,out _,"Green")));
+            keys.Add(("auto",InventoryAction(page,"Auto",TransferKey+"auto",31,.383f,.866f,.156f,.098f,out _,"Gold")));
+            keys.Add(("submit",InventoryAction(page,"Send",InventoryPrefix+"roster_transfer",31,.538f,.866f,.176f,.098f,out _,"Green")));
             var filter = Area(page,"Filter",.326f,.616f,.265f,.235f);
             Paint(filter,null,Color.clear,true);
             Text(filter,"Title",TransferKey+"auto",23,.080f,.064f,.67f,.196f,ink);
@@ -119,6 +120,14 @@ namespace AstralOath.Editor
             SourceOverlay.Apply(shade);
         }
 
+        // At 01:41 the cog occupies 73 px of the 117 px visible white button.
+        // IconQuickSetting already includes a transparent gutter on every side.
+        static void PlaceTransferOptions(RectTransform options)
+        {
+            Place(options,.3235f,.8635f,.053f,.094f);
+            Place((RectTransform)options.Find("Gear"),.025f,.025f,.95f,.95f);
+        }
+
         static void TransferFilterStyle(RectTransform filter)
         {
             // Keep the 34/37/31 px shadow margins of the existing filter art
@@ -136,9 +145,29 @@ namespace AstralOath.Editor
             gradient.rectTransform.offsetMax=new Vector2(34,31)*HomeDesignScale;
             gradient.pixelsPerUnitMultiplier=1f/HomeDesignScale;
             SourceOverlay.Apply(gradient);
+            var title=filter.Find("Title").GetComponent<GameText>();
+            title.fontSize=24f;
+            Place(title.rectTransform,.086f,.063f,.67f,.196f);
             for(int i=0;i<3;i++)
-                Place((RectTransform)filter.Find("Stars"+i),.067f+i*.197f,.282f,.195f,.293f);
+            {
+                var option=(RectTransform)filter.Find("Stars"+i);
+                Place(option,.070f+i*.198f,.285f,.198f,.297f);
+                var grade=option.GetComponentInChildren<GameText>(true);
+                grade.fontSize=30f;
+                grade.fontStyle=FontStyles.Bold;
+            }
             var line=filter.Find("Line").GetComponent<Image>();
+            Place(line.rectTransform,.067f,.632f,.866f,.042f);
+            line.sprite=CommonArt("_bar_2");
+            var exclude=filter.Find("Exclude");
+            var box=exclude.Find("Checkbox").GetComponent<Image>();
+            box.sprite=FilterSprite("easy_setting_checkbg");
+            Place(box.rectTransform,.002f,.08f,.103f,.84f);
+            Place((RectTransform)exclude.Find("Mark"),.002f,.08f,.103f,.84f);
+            var caption=exclude.Find("Caption").GetComponent<GameText>();
+            caption.fontSize=25f;
+            Place(caption.rectTransform,.114f,0,.88f,1);
+            caption.rectTransform.anchoredPosition+=Vector2.up*.2f;
             line.color=new Color(1,1,1,.5f);
             SourceOverlay.Apply(line);
         }
@@ -154,17 +183,18 @@ namespace AstralOath.Editor
                 var transfer=map.Require<BindingMap>("transfer");
                 var page=(RectTransform)transfer.transform;
                 TransferListShade(page);
+                PlaceTransferOptions((RectTransform)transfer.Require<GameButton>("options").transform);
                 TransferFilterStyle((RectTransform)transfer.Require<GameObject>("filter").transform);
                 StyleTransferTitle(page.Find("Heading").GetComponent<GameText>());
                 page.Find("Explanation").GetComponent<GameText>().color=new Color32(146,146,146,255);
                 void FitButton(string name,float x,float width)
                 {
                     var rect=(RectTransform)page.Find(name);
-                    Place(rect,x,.863f,width,.098f);
+                    Place(rect,x,.866f,width,.098f);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
                 }
-                FitButton("Auto",.382f,.156f);
-                FitButton("Send",.537f,.176f);
+                FitButton("Auto",.383f,.156f);
+                FitButton("Send",.538f,.176f);
                 var question=(RectTransform)map.Require<BindingMap>("transferQuestion").transform;
                 Place(question,0,.275f,1,.45f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(question);

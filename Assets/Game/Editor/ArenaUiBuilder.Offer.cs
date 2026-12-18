@@ -89,8 +89,9 @@ namespace AstralOath.Editor
                     line.richText = true;
                 }
                 var outline = map.Require<GameText>("wishHero0Name").fontSharedMaterial;
-                outline.SetFloat("_FaceDilate", .24f);
-                outline.SetFloat("_OutlineWidth", .31f);
+                // Keep the inner glyph boundary while trimming the dark outside stroke.
+                outline.SetFloat("_FaceDilate", .13f);
+                outline.SetFloat("_OutlineWidth", .20f);
                 for (int i = 0; i < 7; i++)
                     map.Require<GameText>("wishHero" + i + "Owned").fontSharedMaterial = outline;
                 EditorUtility.SetDirty(outline);

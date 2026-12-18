@@ -13,6 +13,23 @@ namespace AstralOath.Editor.Tests
     public sealed class UiAtlasBundleTests
     {
         [Test]
+        public void DungeonAndFormationCollectorsHaveOneOwner()
+        {
+            var package=AssetBundleCollectorSettingData.Setting.Packages.Single(p=>p.PackageName=="Foundation");
+            var home=package.Groups.Single(g=>g.GroupName=="HomeArena");
+            var separate=package.Groups.Where(g=>g.GroupName=="Dungeons" || g.GroupName=="CommonFormation")
+                .SelectMany(g=>g.Collectors).ToArray();
+            Assert.That(separate.Length,Is.GreaterThanOrEqualTo(7));
+            foreach(var entry in separate)
+            {
+                Assert.That(home.Collectors.Any(c=>c.CollectorGUID==entry.CollectorGUID || c.CollectPath==entry.CollectPath),
+                    Is.False,entry.CollectPath);
+                Assert.That(package.Groups.SelectMany(g=>g.Collectors).Count(c=>c.CollectorGUID==entry.CollectorGUID),
+                    Is.EqualTo(1),entry.CollectPath);
+            }
+        }
+
+        [Test]
         public void MonsterArtIsAddressedExactlyOnceInTheDungeonBuildMap()
         {
             DungeonCollect.Synchronize();

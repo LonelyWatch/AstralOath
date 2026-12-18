@@ -119,6 +119,13 @@ namespace AstralOath.Client.Tests
             priorScene=SceneManager.GetActiveScene();
             home=EditorSceneManager.LoadSceneInPlayMode(HomePath,new LoadSceneParameters(LoadSceneMode.Additive));
             BindingMap Header(AccountHeaderPage page) => FindWindow(AccountHeader.InstancePrefix+page);
+            IEnumerator Ready(string window, string key) => Wait(() =>
+            {
+                var map=FindWindow(window);
+                if (!map) return false;
+                var button=map.Require<GameButton>(key);
+                return button.isActiveAndEnabled && button.IsInteractable();
+            },window+" did not enable "+key);
             yield return Wait(()=>home.isLoaded && Header(AccountHeaderPage.Home) && Header(AccountHeaderPage.Home).Require<GameText>("flagsValue").text.Contains("/"),"Home did not receive the flag wallet.",25f);
             SceneManager.SetActiveScene(home);
             var flagLabel=Header(AccountHeaderPage.Home).Require<GameText>("flagsValue");
@@ -133,23 +140,46 @@ namespace AstralOath.Client.Tests
             var account=Header(AccountHeaderPage.Bag);
             Assert.That(account.Require<CanvasGroup>("mailGroup").interactable,Is.False);
             Assert.That(account.Require<CanvasGroup>("chatGroup").interactable,Is.True);
+            yield return Ready("HeroInventory","tabArtifacts");
             yield return Capture("header-bag",2464,1200);
             var bag=FindWindow("HeroInventory");
             Click(bag,"tabArtifacts");
             yield return Wait(()=>account.Require<GameObject>("powderToken").activeSelf && account.Require<GameText>("powderValue").text!="—","Artifact powder did not load.");
+            yield return Ready("HeroInventory","back");
             yield return Capture("header-artifacts",2464,1200);
             Click(bag,"back");
             yield return Wait(()=>FindWindow("HomeWindow") && !FindWindow("HeroInventory"),"Did not return to Home.");
+            yield return Ready("HomeWindow","more");
             Click(FindWindow("HomeWindow"),"more");
-            yield return Wait(()=>FindWindow("HomeMoreMenu"),"Home menu did not open.");
+            yield return Ready("HomeMoreMenu","feature.friends");
+            var menu=FindWindow("HomeMoreMenu");
+            yield return Wait(()=>menu.Require<RectTransform>("drawer").anchoredPosition.sqrMagnitude<.001f
+                && menu.GetComponent<CanvasGroup>().blocksRaycasts,"Home menu did not finish sliding in.");
+            yield return Capture("header-menu",2464,1200);
+            ClickVisibleCenter(menu,"feature.friends");
+            yield return Ready("FriendWindow","tab1");
+            var directory=FindWindow("FriendWindow");
+            yield return Wait(()=>directory.GetComponent<CanvasGroup>().blocksRaycasts
+                && directory.GetComponent<CanvasGroup>().alpha>=.999f,"Friend directory did not finish opening.");
+            ClickVisibleCenter(directory,"tab1");
+            yield return Wait(()=>FindWindow("FriendWindow").Require<GameObject>("selected1").activeInHierarchy,
+                "Friend recommendations did not open.");
+            yield return Capture("header-friends",2464,1200);
+            ClickVisibleCenter(FindWindow("FriendWindow"),"back");
+            yield return Wait(()=>!FindWindow("FriendWindow"),"Friend directory did not close.");
+            yield return Ready("HomeWindow","more");
+            Click(FindWindow("HomeWindow"),"more");
+            yield return Ready("HomeMoreMenu","heroes");
             Click(FindWindow("HomeMoreMenu"),"heroes");
             yield return Wait(()=>Header(AccountHeaderPage.Hero) && Header(AccountHeaderPage.Hero).Require<GameText>("energyValue").text.Contains("/") && VisibleRows(FindWindow("HeroInventory"),"rosterScroll").Length>0,"Hero header did not receive the wallet.");
             var roster=FindWindow("HeroInventory");
+            yield return Ready("HeroInventory","growthHeroTab");
             yield return Capture("header-hero",2464,1200);
             Click(roster,"growthHeroTab");
             var growth=roster.Require<BindingMap>("growth");
             foreach(string section in new[]{"level","awakening","skill"})
             {
+                yield return Ready("HeroInventory","growthOpen"+section);
                 Click(roster,"growthOpen"+section);
                 yield return Wait(()=>growth.Require<GameObject>("page").activeInHierarchy && Header(AccountHeaderPage.Growth) && Header(AccountHeaderPage.Growth).Require<GameText>("crystalsValue").text!="—","Growth did not receive the wallet.");
                 yield return new WaitForSecondsRealtime(.28f);
@@ -158,13 +188,16 @@ namespace AstralOath.Client.Tests
                 Click(growth,"back");
                 yield return Wait(()=>!growth.Require<GameObject>("page").activeSelf,"Growth page stayed open.");
             }
+            yield return Ready("HeroInventory","back");
             Click(roster,"back");
             yield return Wait(()=>FindWindow("HomeWindow") && !FindWindow("HeroInventory"),"Roster did not return to Home.");
+            yield return Ready("HomeWindow","arena");
             Click(FindWindow("HomeWindow"),"arena");
             yield return Wait(()=>Header(AccountHeaderPage.Tower) && Header(AccountHeaderPage.Tower).Require<GameText>("flagsValue").text.Contains("/"),"Tower did not receive the flag wallet.");
             var towerFlags=Header(AccountHeaderPage.Tower).Require<GameText>("flagsValue");
             towerFlags.ForceMeshUpdate();
             Assert.That(towerFlags.GetParsedText(),Does.Not.Contain("<color"));
+            yield return Ready("ArenaTower","simulation");
             yield return Capture("header-tower",2464,1200);
             Click(FindWindow("ArenaTower"),"simulation");
             yield return Wait(()=>Header(AccountHeaderPage.WorldArena) && !Header(AccountHeaderPage.WorldArena).Require<GameText>("goldValue").text.Contains("—"),"World Arena header did not load.");

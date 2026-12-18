@@ -111,6 +111,17 @@ namespace AstralOath.Client.Tests
                         Assert.That(counts["arena"], Is.EqualTo(2));
                     }
                     yield return Capture(canvas,"menu-open-"+round);
+                    var icon=map.Require<Image>("friendsIcon");
+                    var caption=map.Require<GameText>("friendsCaption");
+                    var badge=map.Require<GameObject>("friendsLock");
+                    Assert.That(icon.color,Is.EqualTo(Color.white),"Available friend icon still dimmed.");
+                    Assert.That(caption.color.a,Is.EqualTo(1f),"Available friend label still dimmed.");
+                    Assert.That(badge.activeSelf,Is.False,"Available friend entry still locked.");
+                    var guild=(RectTransform)menu.Feature("guild").transform;
+                    var lockSprite=badge.GetComponent<Image>().sprite;
+                    Assert.That(drawer.GetComponentsInChildren<Image>().Any(image=>image.sprite==lockSprite &&
+                        guild.rect.Contains(guild.InverseTransformPoint(image.transform.position))),Is.True,
+                        "Unavailable guild should retain its lock.");
                     Click(menu.Feature("friends"));
                     Assert.That(friendVisits, Is.EqualTo(round + 1));
                     Click(menu.Feature("settings"));

@@ -308,10 +308,10 @@ namespace AstralOath.Client.Home
                 var glyph=info.characterInfo[i];
                 if(!glyph.isVisible||glyph.index<burnStart)continue;
                 float y=(glyph.topLeft.y+glyph.bottomLeft.y)*.5f-body.rect.center.y;
-                skillBurnRule.rectTransform.sizeDelta=new Vector2(body.rect.width+34*scale,5*scale);
+                skillBurnRule.rectTransform.sizeDelta=new Vector2(body.rect.width+34*scale,10*scale);
                 skillBurnRule.rectTransform.anchoredPosition=new Vector2(0,y+33*scale);
-                skillBurnCost.rectTransform.sizeDelta=new Vector2(27,41)*scale;
-                skillBurnCost.rectTransform.anchoredPosition=new Vector2(body.rect.width*.5f-28*scale,y);
+                skillBurnCost.rectTransform.sizeDelta=new Vector2(35,53)*scale;
+                skillBurnCost.rectTransform.anchoredPosition=new Vector2(body.rect.width*.5f-31*scale,y+3*scale);
                 skillBurnCost.enabled=skillBurnRule.enabled=true;
                 break;
             }

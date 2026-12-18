@@ -357,6 +357,40 @@ namespace AstralOath.Client.Tests
                     Assert.That(current.Find("SkillBurnHeader").GetComponent<Image>().isActiveAndEnabled,Is.True);
                     Assert.That(current.Find("SkillBurnHeaderSecond").GetComponent<Image>().isActiveAndEnabled,Is.True);
                     Record("SkillStarfield");
+                    // 02-15-36, 03:14. The first white keyword stays intact on the
+                    // second line. Check the actual glyphs, not the source size.
+                    var body=growth.Require<GameText>("skillText");
+                    body.ForceMeshUpdate();
+                    var glyphs=body.textInfo.characterInfo.Take(body.textInfo.characterCount).Where(g=>g.isVisible).ToArray();
+                    var immune=glyphs.First(g=>g.character=='免');
+                    var keywordEnd=glyphs.First(g=>g.character=='疫');
+                    var rule=body.transform.Find("SkillBurnRule").GetComponent<Image>();
+                    float ScreenY(float y) => render.Camera.WorldToScreenPoint(body.transform.TransformPoint(new Vector3(0,y,0))).y;
+                    float pitch=ScreenY(glyphs[0].baseLine)-ScreenY(glyphs.First(g=>g.lineNumber==1).baseLine);
+                    Debug.Log($"Skill detail pitch={pitch} keyword={immune.lineNumber}/{keywordEnd.lineNumber} rule={rule.rectTransform.rect.height}");
+                    Assert.That(immune.lineNumber,Is.EqualTo(1),"The immunity keyword must start on the second line.");
+                    Assert.That(keywordEnd.lineNumber,Is.EqualTo(immune.lineNumber));
+                    Assert.That(pitch,Is.InRange(35f,40f));
+                    Assert.That(rule.rectTransform.rect.height,Is.GreaterThanOrEqualTo(8f));
+                    Assert.That(body.isTextTruncated,Is.False);
+
+                    // Reuse the loaded portrait and exercise long passive, multi-paragraph
+                    // and soul-burn descriptions without editing the shared hero catalog.
+                    var paint=typeof(HeroInventoryBinder).GetMethod("PaintSkills",flags);
+                    var preview=new HomeHeroArt.Hero{id=hero.id,skills=hero.skills.ToArray()};
+                    foreach(var skillId in new[]{"c1004.s2","c2039.s1","c2048.s1"})
+                    {
+                        var sample=art.heroes.Where(h=>h.skills!=null).SelectMany(h=>h.skills).Single(s=>s.id==skillId);
+                        preview.skills[2]=new HomeHeroArt.Skill
+                        {
+                            id=hero.skills[2].id,name=hero.skills[2].name,description=sample.description,
+                            burnTitle=sample.burnTitle,burnCost=sample.burnCost,burnDescription=sample.burnDescription
+                        };
+                        paint.Invoke(binder,new object[]{preview});
+                        body.ForceMeshUpdate();
+                        Assert.That(body.isTextTruncated||body.isTextOverflowing,Is.False,skillId);
+                    }
+                    paint.Invoke(binder,new object[]{hero});
                     Click(growth,"skillDetails");
                     yield return new WaitForSecondsRealtime(.5f);
                     Assert.That(growth.Require<GameObject>("costRow0").activeInHierarchy,Is.True);

@@ -49,7 +49,15 @@ namespace AstralOath.Client.Common
                 ? Mathf.Lerp(0f, .10f, stepsAboveFocus)
                 : Mathf.Lerp(.10f, .78f, stepsAboveFocus - 1f);
             // Keep availability separate from the viewport fade and hit testing.
-            if(unavailable) alpha = Mathf.Max(alpha,.68f);
+            if(unavailable)
+            {
+                // A protected transfer row retains 79/255 of the white icon in display
+                // space. A black overlay transmits (1 - alpha) in the blend space.
+                const float visible=79f/255f;
+                float retained=QualitySettings.activeColorSpace==ColorSpace.Linear
+                    ? Mathf.GammaToLinearSpace(visible) : visible;
+                alpha=Mathf.Max(alpha,1f-retained);
+            }
             shade.color = new Color(0f, 0f, 0f, alpha);
             shade.enabled = alpha > 0f;
         }

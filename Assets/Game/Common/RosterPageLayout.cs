@@ -13,6 +13,7 @@ namespace AstralOath.Client.Common
         [SerializeField] private BindingMap bindings;
         [SerializeField] private Section section;
         private bool applying,expanded,powerUsed,transferMode;
+        private float rosterSortSize,rosterSearchSize;
         private static readonly string[] Stats={"attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"};
 
         public void Configure(BindingMap value,Section mode)
@@ -27,8 +28,35 @@ namespace AstralOath.Client.Common
             if(section!=Section.Header)throw new InvalidOperationException("Only the header owns roster controls.");
             if(transferMode==active)return;
             transferMode=active;
+            // Transfer hides the normal footer. Give that space back to the viewport,
+            // keeping the same upper edge so the focused card stays anchored.
+            var composition=bindings.Require<RectTransform>("rosterComposition").GetComponent<RosterPageLayout>();
+            composition.transferMode=active;
+            composition.Apply();
+            composition.SetDirty();
             var controls=(RectTransform)bindings.Require<GameButton>("expand").transform.parent;
             Role(controls,"Capacity plus").gameObject.SetActive(!active);
+            var filter=bindings.Require<GameButton>("rosterFilterButton");
+            var search=bindings.Require<GameButton>("rosterSearchButton");
+            // 01:41 keeps both hit areas live, with subdued ink and a border only on search.
+            filter.image.color=active?Color.clear:Color.white;
+            search.image.color=active?new Color32(104,104,104,255):Color.white;
+            var sortLabel=bindings.Require<GameText>("rosterSortCaption");
+            var searchLabel=bindings.Require<GameText>("rosterSearchCaption");
+            if(active)
+            {
+                rosterSortSize=sortLabel.fontSize;
+                rosterSearchSize=searchLabel.fontSize;
+            }
+            sortLabel.fontSize=active?26f:rosterSortSize;
+            searchLabel.fontSize=active?27f:rosterSearchSize;
+            float ink=active ? .52f : 1f;
+            if(QualitySettings.activeColorSpace==ColorSpace.Linear)ink=Mathf.GammaToLinearSpace(ink);
+            Role(filter.transform,"Filter icon").GetComponent<Graphic>().canvasRenderer.SetAlpha(ink);
+            Role(search.transform,"Search icon").GetComponent<Graphic>().canvasRenderer.SetAlpha(ink);
+            bindings.Require<Image>("rosterPowerIcon").canvasRenderer.SetAlpha(ink);
+            sortLabel.canvasRenderer.SetAlpha(ink);
+            searchLabel.canvasRenderer.SetAlpha(ink);
             Apply();
             SetDirty();
         }
@@ -83,7 +111,7 @@ namespace AstralOath.Client.Common
             if(section==Section.Composition)
             {
                 if(expanded)Rect(R("rosterSidebar"),root,.012f,.19f,.808f,.81f,Vector2.zero,Vector2.one);
-                else Rect(R("rosterSidebar"),root,.780f,.16f,.22f,.711f,Vector2.zero,Vector2.one);
+                else Rect(R("rosterSidebar"),root,.780f,.16f,.22f,transferMode ? .84f : .711f,Vector2.zero,Vector2.one);
                 var footer=R("rosterCollapsedFooter");
                 Rect(footer,root,.805f,.861f,.19f,.119f,new Vector2(1,0));
                 Area(footer,"Footer divider",0,.015f,1,.095f,new Vector2(0,1),Vector2.one);
@@ -99,8 +127,28 @@ namespace AstralOath.Client.Common
                 Area(bindings.Require<GameObject>("rosterCollapseIcon").transform as RectTransform,"Unfolded arrow",.15f,.14f,.70f,.72f);
                 var hint=bindings.Require<GameObject>("rosterExpandedHint").GetComponent<RectTransform>();Rect(hint,controls,.035f,.21f,.46f,.82f);Area(hint,"Info",0,.16f,.035f,.55f);Area(hint,"Expanded roster caption",.053f,.03f,.90f,.77f);
                 Rect(Text("rosterCapacity"),controls,.935f,.09f,.061f,.78f);Area(controls,"Capacity plus",.919f,.19f,.017f,.58f);
-                var search=Button("rosterSearchButton");Rect(search,controls,transferMode ? .897f : .738f,.102f,transferMode ? .095f : .084f,.76f);Area(search,"Search icon",.065f,.18f,.23f,.64f);Rect(Text("rosterSearchCaption"),search,.29f,.03f,.65f,.94f);
-                var filter=Button("rosterFilterButton");Rect(filter,controls,transferMode ? .791f : .826f,.102f,transferMode ? .098f : .088f,.76f);Area(filter,"Filter icon",.06f,.18f,.22f,.64f);Rect(Text("rosterSortCaption"),filter,.29f,.03f,.66f,.94f);
+                var search=Button("rosterSearchButton");
+                var filter=Button("rosterFilterButton");
+                if(transferMode)
+                {
+                    Rect(search,controls,.896f,.076f,.098f,.88f);
+                    Area(search,"Search icon",.05f,.205f,.23f,.59f);
+                    Rect(filter,controls,.791f,.102f,.098f,.76f);
+                    Area(filter,"Filter icon",.05f,.215f,.19f,.57f);
+                    // Keep short sort names by the funnel while allowing space for long stat names.
+                    var sort=bindings.Require<GameText>("rosterSortCaption");
+                    float width=write&&filter.rect.width>0?Mathf.Clamp((sort.preferredWidth+4f)/filter.rect.width,.30f,.72f):.72f;
+                    Rect(sort.rectTransform,filter,.25f,.06f,width,.94f);
+                }
+                else
+                {
+                    Rect(search,controls,.738f,.102f,.084f,.76f);
+                    Area(search,"Search icon",.065f,.18f,.23f,.64f);
+                    Rect(filter,controls,.826f,.102f,.088f,.76f);
+                    Area(filter,"Filter icon",.06f,.18f,.22f,.64f);
+                    Rect(Text("rosterSortCaption"),filter,.29f,.03f,.66f,.94f);
+                }
+                Rect(Text("rosterSearchCaption"),search,.29f,.03f,.65f,.94f);
                 var power=Image("rosterPowerIcon");
                 if(!powerUsed)Rect(power,filter,.78f,.15f,.18f,.70f);
                 else

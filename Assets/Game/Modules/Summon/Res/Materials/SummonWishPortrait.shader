@@ -73,6 +73,9 @@ Shader "AstralOath/UI/SummonWishPortrait"
                 half4 portrait = tex2D(_MainTex, input.uv);
                 portrait.rgb *= input.color.rgb;
                 half coverage = input.color.a * smoothstep(_BottomFade.x, _BottomFade.y, input.uv.y);
+                // Soften only the camera crop. Faces sit at v=.70 and the
+                // neighboring slots retain the slanted edges of their masks.
+                coverage *= 1.0h - smoothstep(.955h, 1.0h, input.uv.y);
                 #ifdef UNITY_UI_CLIP_RECT
                     coverage *= UnityGet2DClipping(input.localPosition, _ClipRect);
                 #endif

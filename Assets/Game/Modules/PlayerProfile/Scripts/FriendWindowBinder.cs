@@ -68,11 +68,24 @@ namespace AstralOath.Client.PlayerProfile
             // blue drawer to the right edge of a wide display.
             var board=view.At<RectTransform>("board");
             var paper=view.At<RectTransform>("tabBackground");
+            var rail=view.At<RectTransform>("rail");
+            var hint=view.At<CanvasGroup>("scrollHint");
+            float visibleUntil=float.NegativeInfinity;
+            void OnScroll(Vector2 position)
+            {
+                visibleUntil=Time.unscaledTime+.2f;
+                hint.alpha=1;
+            }
+            list.onValueChanged.AddListener(OnScroll);
+            owner.Add(()=> { if(list) list.onValueChanged.RemoveListener(OnScroll); });
             var root=(RectTransform)view.Root.transform;
             Vector2 lastSize=Vector2.zero;
             void Resize()
             {
-                if(!root || token.IsCancellationRequested || lastSize==root.rect.size) return;
+                if(!root || token.IsCancellationRequested) return;
+                if(hint.alpha>0)
+                    hint.alpha=Mathf.Clamp01(1-(Time.unscaledTime-visibleUntil)/.18f);
+                if(lastSize==root.rect.size) return;
                 lastSize=root.rect.size;
                 float scale=Mathf.Min(lastSize.x/1920f,lastSize.y/1080f);
                 if(scale<=0) return;
@@ -81,13 +94,14 @@ namespace AstralOath.Client.PlayerProfile
                 view.At<RectTransform>("choices").anchoredPosition=board.anchoredPosition;
                 float extraHeight=room-(1-scale)*99/scale;
                 float width=417+Mathf.Max(0,lastSize.x/scale-1920)*.5f;
-                paper.sizeDelta=new Vector2(width,981+extraHeight);
+                paper.sizeDelta=new Vector2(width+10,981+extraHeight);
+                rail.sizeDelta=new Vector2(0,948+extraHeight);
                 for(int i=0;i<4;i++)
                     ((RectTransform)view.At<GameButton>("tab"+i).transform)
                         .SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
                 ((RectTransform)list.transform.parent).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,981+extraHeight);
                 var bottom=(RectTransform)view.At<GameButton>("selfProfile").transform.parent;
-                bottom.anchoredPosition=new Vector2(bottom.anchoredPosition.x,-858-extraHeight);
+                bottom.anchoredPosition=new Vector2(bottom.anchoredPosition.x,-856.5f-extraHeight);
             }
             Resize();
             Canvas.willRenderCanvases+=Resize;
@@ -109,13 +123,9 @@ namespace AstralOath.Client.PlayerProfile
             for(int i=0;i<3;i++)
             {
                 int index=i;
-                Bind("sort"+i,()=>
-                {
-                    ascending=sort==index && !ascending;
-                    sort=index;
-                    Dropdown(null);
-                    ShowList(true);
-                });
+                Bind("sort"+i,()=>OrderBy(index,sort==index && !ascending));
+                Bind("sort"+i+"Asc",()=>OrderBy(index,true));
+                Bind("sort"+i+"Desc",()=>OrderBy(index,false));
                 if(i==2) continue;
                 Bind("mode"+i,()=>
                 {
@@ -256,6 +266,14 @@ namespace AstralOath.Client.PlayerProfile
             ShowList(true);
         }
 
+        private void OrderBy(int index,bool increasing)
+        {
+            ascending=increasing;
+            sort=index;
+            Dropdown(null);
+            ShowList(true);
+        }
+
         private void Dropdown(string menu)
         {
             view.At<GameObject>("sheet").SetActive(menu!=null);
@@ -268,13 +286,17 @@ namespace AstralOath.Client.PlayerProfile
                     bool selected=i==(key=="mode"?mode:sort);
                     var label=view.At<GameText>(key+i+"Text");
                     label.color=selected ? Color.black : Color.white;
-                    label.text=FriendLabels.Get(key+i)+(key=="sort" && selected?"   "+Direction():"");
+                    if(key=="sort")
+                    {
+                        view.At<GameButton>(key+i+"Asc").gameObject.SetActive(selected);
+                        view.At<GameButton>(key+i+"Desc").gameObject.SetActive(selected);
+                        view.At<Image>(key+i+"Up").enabled=selected && ascending;
+                        view.At<Image>(key+i+"Down").enabled=selected && !ascending;
+                    }
                     view.At<GameButton>(key+i).targetGraphic.color=selected?Color.white:Color.clear;
                 }
             }
         }
-
-        private string Direction()=>FriendLabels.Get(ascending?"oldest":"newest");
 
         private void Render()=>ShowList(false);
 
@@ -286,7 +308,7 @@ namespace AstralOath.Client.PlayerProfile
             Count(3,data.incoming.Length);
             Text("title",FriendLabels.Get(tab==1 ? (searched?"results":"suggest") : "directory"));
             Text("total",session.Loaded?FriendLabels.Format("total",data.friends.Length,data.capacity):"");
-            Text("sortText",Direction()+"  "+FriendLabels.Get("sort"+sort));
+            Text("sortText",FriendLabels.Get("sort"+sort));
             Text("modeText",FriendLabels.Get("mode"+mode));
             var rows=tab switch
             {
@@ -378,11 +400,11 @@ namespace AstralOath.Client.PlayerProfile
             map.Require<GameText>("rank").text=FriendLabels.Format("rank",row.rank);
             var active=map.Require<GameText>("activity");
             active.text=FriendLabels.Activity(row);
-            active.color=row.online ? new Color32(149,212,84,255) : new Color32(158,138,122,255);
+            active.color=row.online ? new Color32(149,212,84,255) : new Color32(142,118,93,255);
             var text=map.Require<GameText>("message");
             text.text=Greeting(row.greeting);
             ((RectTransform)text.transform.parent).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
-                Mathf.Clamp(text.preferredWidth+34,98,810));
+                Mathf.Clamp(text.preferredWidth+28,98,810));
             bool incoming=row.relation=="incoming";
             bool cancel=tab!=1 || incoming;
             map.Require<GameButton>("request").transform.parent.gameObject.SetActive(row.relation=="none");
@@ -390,7 +412,7 @@ namespace AstralOath.Client.PlayerProfile
             map.Require<GameButton>("cancel").gameObject.SetActive(cancel);
             map.Require<GameObject>("sent").SetActive(!cancel && (row.relation=="outgoing" || row.relation=="friend"));
             var details=(RectTransform)map.Require<GameButton>("profile").transform.parent;
-            details.anchoredPosition=new Vector2((incoming?406:cancel?515:465)*1.5f,details.anchoredPosition.y);
+            details.anchoredPosition=new Vector2((incoming?402:cancel?511:461)*1.5f,details.anchoredPosition.y);
         }
 
         private Task Act(string kind,FriendRow row) => Run(async ()=>

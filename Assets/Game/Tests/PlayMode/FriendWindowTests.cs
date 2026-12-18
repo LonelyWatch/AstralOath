@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.PlayerProfile;
+using AstralOath.Client.Home;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -70,6 +71,13 @@ namespace AstralOath.Client.Tests
             server.rows[7].relation="outgoing";
             server.rows[8].relation="incoming";
             server.rows[9].relation="incoming";
+            server.rows[0].displayName="白昼追梦人";
+            server.rows[1].displayName="Evergreen";
+            server.rows[2].displayName="夜航";
+            server.rows[3].displayName="风起长河";
+            server.rows[4].displayName="ABCDEFGHIJKL";
+            server.rows[4].greeting=new string('海',100);
+            for (int i=0;i<server.rows.Length;i++) server.rows[i].avatarId="c100"+(i%7+1);
             var canvas=new GameObject("Friend test",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=canvas.GetComponent<CanvasScaler>();
@@ -83,11 +91,20 @@ namespace AstralOath.Client.Tests
                 var registry=new UIViewRegistry();
                 registry.Register<FriendWindow>();
                 var view=await registry.CreateAsync<FriendWindow>(new Assets(),canvas.transform,scope);
+                var header=view.Root.GetComponentsInChildren<BindingMap>(true)
+                    .Single(map=>AccountHeader.TryGetPage(map,out _));
+                AccountHeader.Amount(header,"energy",1010,161);
+                AccountHeader.Amount(header,"gold",50663836);
+                AccountHeader.Amount(header,"crystals",60);
                 string inspected="";
                 bool accountOpened=false;
-                var face=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/CharacterPresentation/Res/Characters/C1001/Ui/List/C1001S.png");
+                Sprite Face(string id)
+                {
+                    string code=id.ToUpperInvariant();
+                    return AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Game/Modules/CharacterPresentation/Res/Characters/{code}/Ui/List/{code}S.png");
+                }
                 var binder=new FriendWindowBinder(view,session,scope,
-                    (id,ct)=>{inspected=id;return Task.CompletedTask;},(id,lease)=>Task.FromResult(face));
+                    (id,ct)=>{inspected=id;return Task.CompletedTask;},(id,lease)=>Task.FromResult(Face(id)));
                 await binder.OpenAsync(new UIPanelBase.Panels(scope.Token),()=>{},new PlayerProfileData
                 {
                     displayName="见习骑士",avatarId="c1001",uid="1234567890",
@@ -109,6 +126,26 @@ namespace AstralOath.Client.Tests
                 Click("tab1");
                 Assert.AreEqual("1",view.At<GameText>("count2").text);
                 await Capture(canvas,"Suggestions",2348,1320);
+                Canvas.ForceUpdateCanvases();
+                list.verticalNormalizedPosition=0;
+                await Task.Yield();
+                var longRow=list.content.GetChild(4).GetComponent<BindingMap>();
+                foreach(var key in new[]{"name","message"})
+                {
+                    var text=longRow.Require<GameText>(key);
+                    text.ForceMeshUpdate();
+                    Assert.AreEqual(1,text.textInfo.lineCount,key);
+                    Assert.AreEqual(TextOverflowModes.Ellipsis,text.overflowMode,key);
+                }
+                var hint=list.verticalScrollbar.GetComponent<CanvasGroup>();
+                float deadline=Time.realtimeSinceStartup+1;
+                while(hint.alpha<=0 && Time.realtimeSinceStartup<deadline) await Task.Yield();
+                Assert.That(hint.alpha,Is.GreaterThan(0f));
+                await Capture(canvas,"Scrolled",2348,1320);
+                deadline=Time.realtimeSinceStartup+1.5f;
+                while(hint.alpha>0 && Time.realtimeSinceStartup<deadline) await Task.Yield();
+                Assert.That(hint.alpha,Is.Zero,"Idle list must not keep the thumb over the invite buttons.");
+                list.verticalNormalizedPosition=1;
                 await Capture(canvas,"Wide",2464,1200);
                 await Capture(canvas,"Narrow",1280,1024);
                 Click("profile",First());
@@ -124,6 +161,17 @@ namespace AstralOath.Client.Tests
                 Assert.IsTrue(First().Require<GameObject>("sent").activeSelf);
                 await Capture(canvas,"Sent",2348,1320);
                 Click("tab2");
+                await Capture(canvas,"Outgoing",2348,1320,1550);
+                Click("sort");
+                await Capture(canvas,"SentOrder",2348,1320);
+                Click("sort0Asc");
+                Assert.AreEqual("白昼追梦人",First().Require<GameText>("name").text);
+                Click("sort");
+                Click("sort0Asc");
+                Assert.AreEqual("白昼追梦人",First().Require<GameText>("name").text);
+                Click("sort");
+                Click("sort0Desc");
+                Assert.AreEqual(server.rows[7].displayName,First().Require<GameText>("name").text);
                 Click("cancel",First());
                 await Task.Yield();
                 Assert.AreEqual("cancel",server.request);
@@ -138,7 +186,9 @@ namespace AstralOath.Client.Tests
                 Click("tab1");
                 Click("refresh");
                 Assert.AreEqual(1,server.page);
-                Click("mode");Click("mode1");
+                Click("mode");
+                await Capture(canvas,"FindBy",2348,1320,1550);
+                Click("mode1");
                 view.At<TMP_InputField>("query").text=server.rows[2].uid;
                 Click("search");
                 await Task.Yield();
@@ -147,6 +197,17 @@ namespace AstralOath.Client.Tests
                 Click("sort");
                 await Capture(canvas,"Order",2348,1320);
                 Click("sort2");
+                Click("sort");
+                var heading=view.At<GameText>("sortText");
+                StringAssert.DoesNotContain("↓",heading.text,"Sort direction should use the paired control.");
+                Assert.IsNotNull(list.verticalScrollbar);
+                Assert.IsTrue(view.At<Image>("sort2Down").enabled);
+                Assert.IsFalse(view.At<Image>("sort2Up").enabled);
+                Click("sort2");
+                Click("sort");
+                Assert.IsTrue(view.At<Image>("sort2Up").enabled);
+                Assert.IsFalse(view.At<Image>("sort2Down").enabled);
+                Click("dismiss");
                 Assert.AreEqual(1,session.Snapshot.friends.Length);
                 var prompt=view.At<BindingMap>("friendConfirm");
                 Click("cancel",First());
@@ -164,15 +225,28 @@ namespace AstralOath.Client.Tests
             finally {Object.Destroy(canvas);}
         }
 
-        private static async Task Capture(GameObject root,string name,int width,int height)
+        private static async Task Capture(GameObject root,string name,int width,int height,int wait=350)
         {
-            string folder=Environment.GetEnvironmentVariable("ASTRAL_FRIEND_CAPTURE_DIR");if(string.IsNullOrEmpty(folder))return;Directory.CreateDirectory(folder);
+            string folder=Environment.GetEnvironmentVariable("ASTRAL_FRIEND_CAPTURE_DIR");
+            bool save=!string.IsNullOrEmpty(folder);
+            if(!save && name!="Suggestions") return;
+            if(save) Directory.CreateDirectory(folder);
             var canvas=root.GetComponent<Canvas>();var originalMode=canvas.renderMode;var originalCamera=canvas.worldCamera;float originalDistance=canvas.planeDistance;
             var camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Friend camera"),typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
             try
             {
                 camera.targetTexture=target;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
-                Canvas.ForceUpdateCanvases();await Task.Delay(350);Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;frame.ReadPixels(new Rect(0,0,width,height),0,0);frame.Apply();File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
+                Canvas.ForceUpdateCanvases();await Task.Delay(wait);Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;frame.ReadPixels(new Rect(0,0,width,height),0,0);frame.Apply();
+                if(save) File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
+                if(name=="Suggestions")
+                {
+                    // Follow the bright centre of each tail until it joins the speech bubble.
+                    for(int y=329;y<=342;y++)
+                        Assert.Greater(frame.GetPixel(266,height-y-1).g,.7f,"Account greeting at "+y);
+                    for(int x=774;x<=790;x++)
+                        Assert.Greater(frame.GetPixel(x,height-619).g,.7f,"List greeting at "+x);
+                    Assert.That(frame.GetPixel(1340,height-314).b,Is.InRange(.92f,.96f),"Search field paper");
+                }
             }
             finally{canvas.renderMode=originalMode;canvas.worldCamera=originalCamera;canvas.planeDistance=originalDistance;RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);UnityEngine.Object.Destroy(frame);UnityEngine.Object.Destroy(camera.gameObject);}
         }

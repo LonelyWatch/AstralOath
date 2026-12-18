@@ -70,9 +70,10 @@ namespace AstralOath.Client.Tests
             var view=new HeroInventory();
             typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
             var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            var heroes=Enumerable.Range(0,5).Select(i=>new HeroInventoryItem {
-                instanceId="Transfer"+i,templateId=art.heroes[i].id,stars=3,level=5,
-                canTransfer=i==0,locked=i==1,favorite=i==2,representative=i==3,
+            // Five-star heroes remain manually eligible, outside the 2-4 star auto-selection.
+            var heroes=Enumerable.Range(0,9).Select(i=>new HeroInventoryItem {
+                instanceId="Transfer"+i,templateId=art.heroes[i].id,stars=i==8?4:i>=4?5:3,level=5,
+                canTransfer=i==0||i>=4,locked=i==1,favorite=i==2,representative=i==3,
                 transferGold=800,transferStones=1,transferFlower="ma_elemental_1",transferFlowers=4
             }).ToArray();
             var roster=new HeroInventorySnapshot{capacity=1000,used=heroes.Length,heroes=heroes};
@@ -104,6 +105,9 @@ namespace AstralOath.Client.Tests
             }
             yield return new WaitForSecondsRealtime(.4f);
             Assert.That(entry.isActiveAndEnabled,Is.True);
+            float ViewportBottom()=>render.Camera.WorldToScreenPoint(scroll.viewport.TransformPoint(scroll.viewport.rect.min)).y;
+            float rosterInset=ViewportBottom();
+            Assert.That(rosterInset,Is.GreaterThan(150f),"The normal hero list keeps its footer.");
             entry.onClick.Invoke();
             float deadline=Time.realtimeSinceStartup+6;
             while (!transfer.gameObject.activeSelf || !entry.interactable)
@@ -118,6 +122,22 @@ namespace AstralOath.Client.Tests
             Assert.That(transfer.Require<GameText>("count0").text,Is.EqualTo("800"));
             yield return null;
             Record("TransferOne");
+            var eligible=scroll.content.GetComponentsInChildren<GameButton>()
+                .First(b=>b.transform.parent==scroll.content && heroes.Skip(4).Any(h=>b.name==NodeLabel.Format(h.instanceId)));
+            var activeShade=eligible.GetComponent<BindingMap>().Require<Image>("focusShade");
+            Assert.That(activeShade.enabled&&activeShade.color.a>.5f,Is.False,"Eligible heroes must not use the protected mask.");
+            var sort=page.Require<GameButton>("rosterFilterButton");
+            var options=transfer.Require<GameButton>("options");
+            var gear=options.GetComponentsInChildren<Image>().Single(x=>x.transform.parent==options.transform);
+            var caption=page.Require<GameText>("rosterSortCaption");
+            float X(RectTransform rect)=>render.Camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)).x;
+            float ratio=gear.rectTransform.rect.width/((RectTransform)options.transform).rect.width;
+            Debug.Log($"Transfer toolbar gear={ratio} sortAlpha={sort.image.color.a} captionX={X(caption.rectTransform)}");
+            Assert.That(ratio,Is.InRange(.92f,1.01f),"The gear texture contains its own margins.");
+            Assert.That(sort.image.color.a,Is.LessThan(.01f),"01:41 shows an unboxed sort control.");
+            Assert.That(X(caption.rectTransform),Is.EqualTo(1950f).Within(12f));
+            Debug.Log($"Transfer viewport bottom={ViewportBottom()} roster inset={rosterInset}");
+            Assert.That(ViewportBottom(),Is.EqualTo(0f).Within(2f),"The hidden roster footer must not clip the transfer list.");
             // 01:41, the clear section below the search bar. The missing
             // roster vignette read blue 98. A full black duplicate read 23.
             render.Layer();
@@ -131,6 +151,16 @@ namespace AstralOath.Client.Tests
                 sky.Apply();
                 var blue=sky.GetPixels32().Select(c=>(int)c.b).OrderBy(c=>c).ToArray();
                 Assert.That(blue[blue.Length/2],Is.InRange(43,59),"Transfer candidate sky at 01:41");
+                sky.ReadPixels(new Rect(1834,size.y-193,95,57),0,0);
+                sky.Apply();
+                var ink=sky.GetPixels32().Select(c=>(int)c.g).OrderBy(c=>c).ToArray();
+                Assert.That(ink[ink.Length*98/100],Is.InRange(118,154),"Subdued sort ink at 01:41");
+                // First protected row at 01:41. Its class icon and name are around
+                // 79/255, even in Linear projects, while eligible heroes stay bright.
+                sky.ReadPixels(new Rect(1910,size.y-1077,95,57),0,0);
+                sky.Apply();
+                var protectedInk=sky.GetPixels32().Select(c=>(int)c.g).OrderBy(c=>c).ToArray();
+                Assert.That(protectedInk[protectedInk.Length*98/100],Is.InRange(66,91),"Protected hero ink at 01:41");
             }
             finally
             {
@@ -139,6 +169,12 @@ namespace AstralOath.Client.Tests
             }
             transfer.Require<GameButton>("options").onClick.Invoke();
             yield return null;
+            Record("TransferFilterDefault");
+            var fourStars=transfer.Require<GameButton>("stars0");
+            Assert.That(fourStars.image.sprite,Is.EqualTo(transfer.Require<Image>("optionOff").sprite));
+            fourStars.onClick.Invoke();
+            yield return null;
+            Assert.That(fourStars.image.sprite,Is.EqualTo(transfer.Require<Image>("optionOn").sprite));
             Record("TransferFilter");
             var autoPanel=transfer.Require<GameObject>("filter");
             Assert.That(autoPanel.GetComponentsInChildren<Image>().Any(sprite=>sprite.sprite &&
@@ -161,6 +197,12 @@ namespace AstralOath.Client.Tests
             Assert.That(selected,Is.Empty);
             Click(1);
             Assert.That(selected,Is.Empty,"Manually selecting a locked hero must be ignored.");
+            Click(4);
+            CollectionAssert.AreEqual(new[]{heroes[4].instanceId},selected,"A normal five-star hero remains manually selectable.");
+            transfer.Require<GameButton>("auto").onClick.Invoke();
+            CollectionAssert.AreEquivalent(new[]{heroes[0].instanceId,heroes[8].instanceId},selected);
+            transfer.Require<GameButton>("options").onClick.Invoke();
+            fourStars.onClick.Invoke();
             transfer.Require<GameButton>("auto").onClick.Invoke();
             CollectionAssert.AreEqual(new[]{heroes[0].instanceId},selected);
             yield return new WaitForSecondsRealtime(1.9f);
@@ -210,6 +252,12 @@ namespace AstralOath.Client.Tests
             CollectionAssert.AreEqual(new[]{heroes[0].instanceId},selected);
             Assert.That(wire.Posts,Is.Zero);
             network.SetValue(binder,null);
+            var back=(Task)typeof(HeroInventoryBinder).GetMethod("NavigateBack",flags).Invoke(binder,null);
+            while(!back.IsCompleted)yield return null;
+            back.GetAwaiter().GetResult();
+            Assert.That(transfer.gameObject.activeSelf,Is.False);
+            Assert.That(sort.image.color.a,Is.EqualTo(1f),"The normal roster keeps its sort button border.");
+            Assert.That(ViewportBottom(),Is.EqualTo(rosterInset).Within(2f),"Restore the footer when leaving transfer.");
         }
 
         [Test]

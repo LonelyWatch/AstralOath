@@ -40,9 +40,10 @@ namespace AstralOath.Client.PlayerProfile
             copy=copyId??(value=>GUIUtility.systemCopyBuffer=value);
             accountAvatar = PlayerAvatar.FromInstance(Get<GameObject>("avatarRoot"));
             portrait=new HeroRosterPortrait(Get<RawImage>("portrait"),1024,true,positionOffset:720,framing:1.07f);
-            // Keep the face on the card as weapons and capes extend beyond the frame.
+            // Align the forest stage, independent of each hero's weapon and cape bounds.
+            // At 1080p, six source units move the portrait 6.9 pixels towards the left.
             portrait.FrameToStage((RectTransform)Get<RawImage>("portrait").transform.parent,690f,
-                new Vector2(.5f,0f),new Vector2(0f,12f));
+                new Vector2(.5f,0f),new Vector2(-6f,0f));
             accountAvatar.Set(null);
             if (characterArt != null)
             {
@@ -146,7 +147,6 @@ namespace AstralOath.Client.PlayerProfile
             {
                 case "none":return "request";
                 case "incoming":return "accept";
-                case "outgoing":return "cancel";
                 case "friend":return "remove";
                 default:return null;
             }
@@ -160,9 +160,10 @@ namespace AstralOath.Client.PlayerProfile
             Get<GameText>("lastSeen").enabled=lastActive.Length>0;
             var button=Get<GameButton>("friendAction");
             string kind=ActionFor(current);
+            Get<GameObject>("friendSent").SetActive(current.friendRelation=="outgoing");
             button.gameObject.SetActive(kind!=null&&FriendAction!=null);
             button.interactable=kind!=null&&!saving;
-            Get<GameText>("friendActionLabel").text=kind==null?"":L(kind=="cancel"?"cancelFriend":kind);
+            Get<GameText>("friendActionLabel").text=kind==null?"":L(kind);
         }
 
         private async Task HandleFriendAction()

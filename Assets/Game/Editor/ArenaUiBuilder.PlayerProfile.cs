@@ -115,6 +115,17 @@ namespace AstralOath.Editor
             Caption("lastSeen",L("lastSeen"),676.5f,821,207,35,26,new Color32(126,141,158,255),host:other);
             Caption("lastActive","",676.5f,855,235,35,26,new Color32(166,204,210,255),host:other);
             SharedFixed("friendAction",other,1156.5f,812,277.5f,91.5f,"Green",L("request"),31);
+            // 01-50-26 at 12:22. The check replaces the action. Withdraw from the outgoing list.
+            var sent=ProfileFixed(other,"Sent request",1159.5f,814.5f,274.5f,89);
+            var sentSurface=Paint(sent,ProfileArt("SmallWhite"),new Color32(255,255,255,25),false,true);
+            sentSurface.pixelsPerUnitMultiplier=1/1.5f;
+            SourceOverlay.Apply(sentSurface);
+            var sentTint=new Color32(127,144,168,255);
+            var check=Paint(ProfileFixed(sent,"Sent check",16,30,43,31.5f),Load<Sprite>(Common+"Textures/HeroRoster/CmIconCheckB.png"),sentTint);
+            Caption("friendSentLabel",FriendLabels.Get("sent"),66,0,186,89,30,sentTint,TextAlignmentOptions.Center,sent);
+            Link("friendSent",sent.gameObject);
+            Link("friendSentCheck",check);
+            sent.gameObject.SetActive(false);
             other.gameObject.SetActive(false);
             var closeLabel=Button(ProfileFixed(design,"Close caption button",667,1013,160,55),null,Color.clear);Link("closeLabelButton",closeLabel);
             var xicon=Picture((RectTransform)closeLabel.transform,"Close cross",ProfileArt("Close"),0,.21f,.16f,.52f,true);xicon.color=new Color32(180,180,180,255);

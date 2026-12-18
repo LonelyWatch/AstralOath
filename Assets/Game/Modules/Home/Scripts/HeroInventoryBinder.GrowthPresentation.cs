@@ -389,6 +389,8 @@ namespace AstralOath.Client.Home
             currentRank.Set(false,track.rank,0);
             images.Skill(G<Image>("currentIcon"),art.id,skill.id);
             Caption("skillName",skill.name);
+            G<GameText>("skillSoul").fontSize=26f;
+            G<GameText>("skillCooldown").fontSize=26f;
             Caption("skillSoul",skill.soul??"");
             Caption("skillCooldown",skill.cooldown??"");
             G<Image>("skillClock").enabled=!string.IsNullOrWhiteSpace(skill.cooldown);
@@ -400,12 +402,14 @@ namespace AstralOath.Client.Home
             G<RectTransform>("skillFooterRule").GetComponent<Image>().color=ruleTint;
             var description=skill.description??"";
             int burnStart=string.IsNullOrWhiteSpace(skill.burnTitle)?-1:description.Length;
+            // Reserve the rule gap in ems so it follows the fitted type on longer skills.
             if(burnStart>=0)
-                description+="\n\n\n<color=#53A8E9>"+skill.burnTitle+"<pos=62%>"+skill.burnCost+"</color>\n"+skill.burnDescription;
+                description+="<line-height=1.30em>\n\n</line-height><color=#53A8E9>"+skill.burnTitle+
+                    "<pos=61%>"+skill.burnCost+"</color><line-height=1.18em>\n</line-height>"+skill.burnDescription;
             var text=G<GameText>("skillText");
             text.color=new Color32(143,143,143,255);
-            text.lineSpacing=3f;
-            text.fontSizeMax=26f;
+            text.lineSpacing=9f;
+            text.fontSizeMax=27.5f;
             text.fontSizeMin=20f;
             text.enableAutoSizing=true;
             text.text=allSkillCosts?"":description;

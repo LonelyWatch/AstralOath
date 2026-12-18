@@ -1,5 +1,9 @@
 # Common UI
 
+## 英雄列表的传送模式
+
+`RosterPageLayout.SetTransferHeader` 同步切换右侧工具栏与滚动区域。传送页收起容量和底栏后，头像视口延伸到屏幕底端。回到英雄页时恢复原有工具栏字号、边框和底栏高度。搜索和排序仍保留原来的点击区域，图标透明度按当前颜色空间换算。
+
 ## 遮罩、短提示和单排奖励
 
 `InfoModal` 的深灰底保留暗部层次，`FeatureNotice` 按横向渐变提示的叠层单独调节。用 `OpacityTests` 检查实际渲染，不能只按 Image 的 alpha 推算。传送结算可设置 `RewardNoticeBinder.Presentation.CompactRow`。仅在没有头像、使用网格且只有 1 至 3 件时缩短背景并移动奖励行，关闭时恢复原始布局。

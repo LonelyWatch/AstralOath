@@ -260,11 +260,75 @@ namespace AstralOath.Client.Tests
             for (int i = 0; i < 7; i++)
             {
                 var label = page.map.Require<GameText>("wishHero" + i + "Name");
-                Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.GreaterThanOrEqualTo(.18f));
+                Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.InRange(.18f, .22f));
                 Assert.That(label.fontSharedMaterial.GetFloat("_FaceDilate"), Is.GreaterThanOrEqualTo(.12f));
                 Assert.That(label.isTextOverflowing, Is.False);
                 var owned = page.map.Require<GameText>("wishHero" + i + "Owned");
                 Assert.That(owned.fontSharedMaterial.IsKeywordEnabled("OUTLINE_ON"), Is.True);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WishPortraitsLeaveTheAccountHeaderClear()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+                Assert.Ignore("Portrait coverage requires GPU readback.");
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return null;
+            yield return null;
+            var strip = page.map.Require<RectTransform>("wishPortraitStrip");
+            render.Layer();
+            var previous = RenderTexture.active;
+            const int height = 640;
+            var pixels = new Texture2D(Source.x, height, TextureFormat.RGB24, false);
+            Color32[] Read()
+            {
+                Canvas.ForceUpdateCanvases();
+                render.Camera.Render();
+                RenderTexture.active = render.Target;
+                pixels.ReadPixels(new Rect(0, Source.y - height, Source.x, height), 0, 0);
+                pixels.Apply();
+                return pixels.GetPixels32();
+            }
+            try
+            {
+                // Only the portraits change between the two renders, even when the currency text changes.
+                var visible = Read();
+                strip.gameObject.SetActive(false);
+                var blank = Read();
+                int intrusions = 0, hardEdge = 0;
+                for (int i = 0; i < 7; i++)
+                {
+                    var rect = page.map.Require<RawImage>("wishHero" + i).rectTransform;
+                    Assert.That(rect.localScale.x, Is.EqualTo(rect.localScale.y).Within(.001f));
+                    int occupied = 0, top = height;
+                    for (int y = 0; y < height; y++)
+                    for (int x = 525 + 250 * i; x < 775 + 250 * i; x++)
+                    {
+                        int offset = (height - y - 1) * Source.x + x;
+                        var a = visible[offset];
+                        var b = blank[offset];
+                        if (Math.Abs(a.r - b.r) + Math.Abs(a.g - b.g) + Math.Abs(a.b - b.b) < 48) continue;
+                        top = Math.Min(top, y);
+                        if (y < 100) intrusions++;
+                        // The blade at the top of the last two slots must blend into
+                        // the sky immediately below the divider at source row 123.
+                        if (x > 1820 && y >= 123 && y < 130) hardEdge++;
+                        else if (y >= 300) occupied++;
+                    }
+                    Debug.Log($"Wish slot {i} top={top} body={occupied}");
+                    Assert.That(occupied, Is.GreaterThan(12000), "Missing or over-shrunk portrait " + i);
+                }
+                Assert.That(intrusions, Is.LessThan(100), "Portraits extend into the account controls.");
+                Assert.That(hardEdge, Is.LessThan(100), "A solid portrait edge meets the header divider.");
+            }
+            finally
+            {
+                strip.gameObject.SetActive(true);
+                RenderTexture.active = previous;
+                UnityEngine.Object.DestroyImmediate(pixels);
             }
         }
 

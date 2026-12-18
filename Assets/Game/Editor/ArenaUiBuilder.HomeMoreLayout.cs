@@ -198,16 +198,18 @@ namespace AstralOath.Editor
                 if (key == null) continue;
                 var x = -327 + 125 * (i % 3);
                 var y = 140 + 116 * (i / 3);
-                bool locked = true;
-                var tint = new Color32(180,180,180,100);
                 var icon = HomeRightRect(drawer, key + " icon", x, y, 64, 64, new Vector2(.5f, .5f));
-                Paint(icon, HomeMoreArt(sprite), tint);
-                DrawMoreCaption(drawer, key + " caption", key, x, y, 100);
-                var hit=HomeRightRect(drawer,key+" unavailable",x,y+16,112,106,new Vector2(.5f,.5f));keys.Add(("feature."+key,Button(hit,null,Color.clear)));
-                if (locked)
+                var image = Paint(icon, HomeMoreArt(sprite), new Color32(180,180,180,100));
+                var caption = DrawMoreCaption(drawer, key + " caption", key, x, y, 100);
+                var hit = HomeRightRect(drawer,key+" unavailable",x,y+16,112,106,new Vector2(.5f,.5f));
+                keys.Add(("feature."+key,Button(hit,null,Color.clear)));
+                var badge = HomeRightRect(drawer, "Imprint locked", x + 20, y + 12, 23, 26, new Vector2(.5f, .5f));
+                Paint(badge, Art("cm_icon_etclock"), Color.white);
+                if (key == "friends")
                 {
-                    var badge = HomeRightRect(drawer, "Imprint locked", x + 20, y + 12, 23, 26, new Vector2(.5f, .5f));
-                    Paint(badge, Art("cm_icon_etclock"), Color.white);
+                    keys.Add(("friendsIcon",image));
+                    keys.Add(("friendsCaption",caption));
+                    keys.Add(("friendsLock",badge.gameObject));
                 }
             }
 

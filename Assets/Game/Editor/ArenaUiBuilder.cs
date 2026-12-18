@@ -225,6 +225,9 @@ namespace AstralOath.Editor
                     PackRuleName = path == SourceTextVariantsPath ? nameof(PackShaderVariants) : path == OnlineBattleScene || path == SummonPresentationBuilder.AssetPath ||
                         separateSummonSkills.Contains(path) ? nameof(PackSeparately) : nameof(PackDirectory)
                 });
+            // The address catalog covers all menu entries. The dungeon author owns
+            // their physical groups and the separate monster and tooltip bundles.
+            DungeonCollect.Synchronize();
             UiAudioCollector.Refresh();
             HelpImageRule.Configure(package);
             BattleRosterCollect.Configure(package);

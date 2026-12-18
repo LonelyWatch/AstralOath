@@ -1,5 +1,15 @@
 # Home
 
+## 好友菜单可用状态
+
+主页抽屉把好友图标、文案和锁标分别绑定到 `friendsIcon`、`friendsCaption`、`friendsLock`。打开时根据 `OpenFriends` 的可用状态同步更新，保留骑士团等未开放项的遮罩。目录关闭后回到主页。使用 `HomeNavigationLifetimeTests` 检查反复打开菜单后的显示与事件次数。
+
+## 技能与传送的画面检查
+
+技能说明使用同一段可缩排的文本展示正文与灵魂燃烧说明。分隔线和灵魂图标跟随排版结果定位。通过 `HeroSkillEnhancementStyleTests` 检查换行、图标和长技能溢出。
+
+传送页由 `ArenaUiBuilder.Transfer.cs` 生成。齿轮边距、筛选项、排除月光英雄的复选框与下方按钮同步应用于整页生成和增量更新。自动筛选条件由传送业务管理。`HeroActionUiTests` 检查选择变化、受保护英雄和返回列表后的状态。
+
 ## 英雄页、签到和好友入口
 
 英雄养成的背景、技能消耗区和传送层由 HeroGrowth、Transfer 对应的生成器维护。立绘通过 `HeroRosterPortrait` 管理位置与异步加载，切换或关闭时释放。新手签到按服务端返回的登录天数、领取标志与所需等级定位提示。连续奖励独立调整底色。

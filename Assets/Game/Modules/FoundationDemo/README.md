@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## 主页生成后的资源归属
+
+重建主页公共地址后执行 `DungeonCollect.Synchronize()`，让副本与配队资源保留专用收集组。仅当路径、GUID 与主页地址规则均相符时，才移除主页组里重复的条目。用 `UiAtlasBundleTests.DungeonAndFormationCollectorsHaveOneOwner` 检查专用组归属，并从主页场景实测加载。
+
 ## 好友与传送
 
 `Scripts/StartupNavigation.Friends.cs` 绑定资料、邮件、聊天、顶部账户栏和账号设置入口。好友会话属于本次登录，窗口持有自己的资源与事件作用域。服务端需先启用 070 迁移。传送完成后由 `StartupNavigation.Transfer.cs` 请求通用奖励弹板的单排样式，奖励来自服务器收据。
