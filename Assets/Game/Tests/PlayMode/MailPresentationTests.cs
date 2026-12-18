@@ -79,6 +79,29 @@ namespace AstralOath.Client.Tests
             public void Dispose(){scope.Dispose();Object.Destroy(root);}
         }
         [UnityTest]
+        public IEnumerator RookieAttachmentOpensItemizedLetterWithoutClaiming()
+        {
+            var api = new Replies();
+            var letter = api.inbox[0];
+            letter.templateId = "rookieAttendance";
+            letter.body = "5★英雄自选箱 ×1\n生命之叶 ×1\n史诗书签 ×20";
+            letter.attachments = new[] {
+                new MailReward { kind="material", key="rookie_hero_choice", name="5★英雄自选箱", icon="sp_promotion_5starbox", quantity=1 },
+                new MailReward { kind="currency", key="leif", name="生命之叶", icon="token_light", quantity=1 },
+                new MailReward { kind="currency", key="epicBookmarks", name="史诗书签", icon="token_ticket_rare_2", quantity=20 }
+            };
+            using var session = new MailSession(api);
+            using var page = new Page(session);
+            var row = page.Get<ScrollRect>("scroll").content.Cast<Transform>().Single(t =>
+                t.name == global::AstralOath.Client.Core.NodeLabel.Format("Mail 0")).GetComponent<BindingMap>();
+            row.Require<GameButton>("attachment").onClick.Invoke();
+            yield return null;
+            Assert.That(page.Get<GameObject>("detail").activeSelf, Is.True);
+            Assert.That(page.Get<GameText>("detailBody").text, Is.EqualTo(letter.body));
+            Assert.That(api.writes, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator LetterListArrivesFromAboveWithoutMovingItsScrollContent()
         {
             using var session = new MailSession(new Replies());

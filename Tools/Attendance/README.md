@@ -1,5 +1,11 @@
 # 签到原音与奖励横板来源
 
+## 萌新签到
+
+`RookieArt.py --video <本地录屏路径> --check` 对比已有素材和签到专属资源的字节。去掉 `--check` 只补缺失文件。用 `--paths` 指定工作区 `.artifacts` 内的 JSON 可输出映射。来源根沿用 `ASTRAL_SOURCE_ROOT`。
+
+指定用户提供的 `2026-12-10 21-55-49.mp4`。先检查 2348 × 1320、有限范围及 BT.709 标记。第 850 秒画面中只取简体中文静态横幅字样所在的窄条，保留原背景含文字的区域对齐关系。格子、奖励说明、活动规则、盖章和按钮均由预制与绑定代码绘制。图标和装饰来自登记的本地来源。生成 Unity 资源时运行 `ArenaUiBuilder.GenerateRookie`。
+
 所有外部来源只读，输出只在 D 盘工作区。先初始化 `Tools/ProjectEnvironment.ps1`；工具使用 `.tools/dotnet` 的 .NET 10，原生工具构建缓存统一在 `.artifacts/attendance-audio/Build`，不需要打开 Unity、播放服务端逻辑或启动数据库。
 
 ```powershell

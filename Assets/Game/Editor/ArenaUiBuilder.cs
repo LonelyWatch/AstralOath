@@ -64,6 +64,8 @@ namespace AstralOath.Editor
             (ArtifactInformationPath, ArtifactInformation.Address),
             (AttendancePath, MerurinAttendance.Address),
             (AttendanceArtPath, MerurinAttendanceArt.Address),
+            (RookiePath, RookieCalendar.Address),
+            (RookieArtPath, RookieRewardArt.Address),
             (HelpPanelPath, HelpPanel.Address),
             (HelpCatalogPath, HelpCatalog.Address),
             (BattleRecordsPath, BattleRecords.Address),
@@ -130,6 +132,7 @@ namespace AstralOath.Editor
             RankUpBuilder.Generate();
             BuildTowerShopAssets();
             BuildAttendanceAssets();
+            GenerateRookie();
             ConfigureCollectors();
             BuildStartupScene();
             Validate();
@@ -159,6 +162,8 @@ namespace AstralOath.Editor
         public static void Validate()
         {
             UIViewRegistry.ValidatePrefab<HomeWindow>(Load<GameObject>(Assets[0].Path));
+            UIViewRegistry.ValidatePrefab<RookieCalendar>(Load<GameObject>(RookiePath));
+            _ = Load<RookieRewardArt>(RookieArtPath);
             UIViewRegistry.ValidatePrefab<HeroInventory>(Load<GameObject>(HeroInventoryPrefabPath));
             UIViewRegistry.ValidatePrefab<GameSettings>(Load<GameObject>(SettingsPath));
             UIViewRegistry.ValidatePrefab<HomeMoreMenu>(Load<GameObject>(HomeMoreMenuPrefabPath));

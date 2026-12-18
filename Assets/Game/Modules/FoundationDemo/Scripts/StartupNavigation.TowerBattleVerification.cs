@@ -58,28 +58,18 @@ namespace AstralOath.Client.FoundationDemo
                 Application.runInBackground = true;
 
                 // StartupNavigation has already completed its normal home entry and started the daily attendance check.
-                await Until(() => !openingAttendance);
                 const string calendarPath = "/api/attendance/merurin";
+                bool revisited = false;
+                await VerifyCalendarsAsync(ct, calendar => CheckCalendar(calendar, "00-login-attendance"));
                 var firstCalendar = await ReadFeature<AttendanceCalendar>(calendarPath, null, ct);
                 if (firstCalendar.canClaim || firstCalendar.claimedDays < 1)
                     throw new InvalidOperationException("Home did not finish today's attendance claim.");
-                if (attendancePanel?.IsOpen == true)
-                {
-                    var firstPanel = AttendanceMap();
-                    CheckStamps(firstPanel, firstCalendar.claimedDays);
-                    await Capture("00-login-attendance");
-                    firstPanel.Require<GameButton>("confirm").onClick.Invoke();
-                    await Until(() => attendancePanel?.IsOpen != true);
-                    Debug.Log("ASTRAL_TOWER_ATTENDANCE_LOGIN_OK days=" + firstCalendar.claimedDays);
-                }
+                Debug.Log("ASTRAL_TOWER_ATTENDANCE_LOGIN_OK days=" + firstCalendar.claimedDays);
                 var lobby=parent.GetComponentsInChildren<BindingMap>().Single(map=>map.name.Split('(')[0]=="HomeWindow");
                 lobby.Require<GameButton>("feature.events").onClick.Invoke();
-                await Until(() => !openingAttendance && attendancePanel?.IsOpen == true);
-                var revisit = AttendanceMap();
-                CheckStamps(revisit, firstCalendar.claimedDays);
-                await Capture("00-events-attendance");
-                revisit.Require<GameButton>("confirm").onClick.Invoke();
-                await Until(() => attendancePanel?.IsOpen != true);
+                await Until(() => openingAttendance || attendancePanel?.IsOpen == true);
+                await VerifyCalendarsAsync(ct, calendar => CheckCalendar(calendar, "00-events-attendance"));
+                if (!revisited) throw new InvalidOperationException("Missing courier calendar on revisit.");
                 var secondCalendar = await ReadFeature<AttendanceCalendar>(calendarPath, null, ct);
                 if (secondCalendar.serviceDay != firstCalendar.serviceDay || secondCalendar.canClaim ||
                     secondCalendar.claimedDays != firstCalendar.claimedDays || secondCalendar.consecutiveDays != firstCalendar.consecutiveDays)
@@ -218,8 +208,18 @@ namespace AstralOath.Client.FoundationDemo
                 Debug.Log("ASTRAL_TOWER_BATTLE_OK " + expected + " cleared=" + after.highestCleared + " manualInputs=" + playerCommands);
                 Application.Quit(0);
 
-                BindingMap AttendanceMap() => attendancePanel.Parent.GetComponentsInChildren<BindingMap>()
-                    .Single(map => map.name.Split('(')[0] == "MerurinAttendance");
+                async Task CheckCalendar(BindingMap calendar, string label)
+                {
+                    if (calendar.name.Split('(')[0] == "MerurinAttendance")
+                    {
+                        var status = await ReadFeature<AttendanceCalendar>(calendarPath, null, ct);
+                        if (label == "00-events-attendance") revisited = true;
+                        await Capture(label, 600);
+                        CheckStamps(calendar, status.claimedDays);
+                    }
+                    else await Capture(label + "-rookie", 600);
+                    calendar.Require<GameButton>("confirm").onClick.Invoke();
+                }
 
                 async Task CheckWallet(AccountHeaderPage page, TowerPageDto towerData)
                 {

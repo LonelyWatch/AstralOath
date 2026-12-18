@@ -1,5 +1,9 @@
 # Arena
 
+## 大厅文案
+
+`Configs/ArenaZhHans.json` 的 `rookie.*` 管理萌新签到标题、连续奖励说明、条件与邮件提示。格子复用 `attendance.day`，具体物品名称、介绍和数量由[签到服务](../../../../Server/Host/Attendance/README.md)提供。
+
 竞技场塔在进入编队后准备双方出场模板，换队后替换待载列表。选择关卡和查看首通阵容不会创建战斗。战斗记录用胜方头像旁的 WIN 标记胜负，仅平局和放弃另显示状态。见[进场计时](../../../../Docs/Delivery/ArenaEnter.md)。
 
 竞技场编队共用 `TeamFormationBinder`。卡片按英雄在列表中的绝对下标复用，切换焦点只更改层序和离开可见区的绑定。设置文案使用 `ArenaZhHans.json` 中的 `settings.*` 键。

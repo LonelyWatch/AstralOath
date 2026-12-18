@@ -127,14 +127,7 @@ namespace AstralOath.Client.FoundationDemo
                 SaveProof();
 
                 Step = "HomeReady";
-                await Until(() => !app.openingAttendance, 30);
-                if (app.attendancePanel?.IsOpen == true)
-                {
-                    var attendance = app.attendancePanel.Parent.GetComponentsInChildren<BindingMap>()
-                        .Single(map => map.name.Split('(')[0] == "MerurinAttendance");
-                    await Click(attendance.Require<GameButton>("confirm"));
-                    await Until(() => app.attendancePanel?.IsOpen != true);
-                }
+                await app.VerifyCalendarsAsync(ct, calendar => Click(calendar.Require<GameButton>("confirm")));
                 if (BattleOnlineLaunch.IsActive) throw new InvalidOperationException("QA must start without an active battle.");
                 var before = await Bounded(app.ReadFeature<DungeonPageDto>("/api/dungeons", null, ct));
                 var stage = before.stages.Single(row => row.id == "gold_1");

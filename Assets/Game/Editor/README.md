@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 萌新签到资源
+
+执行 `AstralOath.Editor.ArenaUiBuilder.GenerateRookie` 重建萌新签到预制、图标图集及奖励资源，并注册两个 HomeArena 地址。主生成入口也会调用此方法。使用 `ArenaUiBuilder.Validate` 校验实际收集地址和预制绑定。[资源核对](../../../Tools/Attendance/README.md)
+
 英雄升级语音按 `Home/Res/Sounds/LevelVoices` 目录收集。运行 `AstralOath.Editor.UiAudioCollector.Refresh` 同步收集配置，使用 `GrowthVoiceTests` 检查音频导入和地址。
 
 普通装备强化改动后执行 `AstralOath.Editor.ArenaUiBuilder.SyncEquipmentForge`，再执行 `AstralOath.Editor.ArtifactUpAuthor.Generate` 更新英雄背包中的神器强化区。两页共用 Home 下的 `ForgeGlow.mat`。已有预制原位更新，保留数量选择和强化角标的公共预制来源，结果扫光绘制在数字下层。

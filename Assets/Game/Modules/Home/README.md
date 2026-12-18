@@ -1,5 +1,11 @@
 # Home
 
+## 萌新签到与自选箱
+
+`RookieCalendar` 在 `home/rookie-calendar` 独立展示 14 天日历。奖励、持有数、等级门槛和已寄状态来自服务端。[签到配表](../../../../Config/Attendance/README.md)说明奖励配置。`RookieCalendarSession` 在掉线后先重读当天状态。仅新增寄送时由 `RookieCalendarBinder` 播放最后一个新格的盖章、音效和邮件提示。长按格子显示通用物品说明，松开收起。
+
+`RookieRewardArt` 对应 `home/rookie-rewards`，补充背包和邮件使用的图标。两种箱子归入道具，按不同物品 ID 堆叠。打开选择列表前用 `HeroInventoryApi.FetchChoicesAsync` 获取服务端允许的候选。确认时用 `RedeemChoiceAsync` 提交模板和操作 ID，结果不确定时沿用同一组合重试。选择窗口待提供参考后接入，目前背包仅展示箱子。
+
 ## 英雄升级、升星与技能强化
 
 `HeroInventoryBinder.Growth` 在英雄数据和内容就绪后显示页面。升级达到星级上限时，第一次点升星只打开花托预览，预览页确认后才提交。升星成功时刷新英雄概览，再在概览上方显示结果。切换技能费用表时固定技能栏，仅滑动右侧内容。

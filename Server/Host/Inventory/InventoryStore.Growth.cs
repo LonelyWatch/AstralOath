@@ -46,7 +46,7 @@ internal sealed partial class InventoryStore
         return result;
     }
 
-    private static async Task<GrowthBag> GrowthBagFor(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
+    internal static async Task<GrowthBag> GrowthBagFor(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
     {
         var balances = await ReadMaterialBalances(db, tx, player, ct);
         using (var wallet = Command(db, tx, """

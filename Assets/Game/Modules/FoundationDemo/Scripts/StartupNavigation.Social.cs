@@ -37,7 +37,7 @@ namespace AstralOath.Client.FoundationDemo
                 _ = OptionalSocial(() => profileSession.ReadAsync(null,scope.Token));
             bool firstHome = !openedHome;
             openedHome = true;
-            if (firstHome) ObserveSocial(OpenAttendanceAsync(scope.Token, automatic: true));
+            ObserveSocial(OpenAttendanceAsync(scope.Token, automatic: true, includeMerurin: firstHome));
         }
 
         private void InstallSocial(Func<CancellationToken, Task<string>> bearer, GameAccountSession account)
@@ -49,6 +49,7 @@ namespace AstralOath.Client.FoundationDemo
             views.Register<FeatureNotice>();
             views.Register<RankUp>();
             views.Register<MerurinAttendance>();
+            views.Register<RookieCalendar>();
             loginPlayerId = account?.PlayerId;
             socialBearer = bearer;
             profileSession = new PlayerProfileSession(new PlayerProfileApi(endpoint, bearer));

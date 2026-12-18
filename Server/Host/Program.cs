@@ -87,6 +87,7 @@ builder.Services.AddEntry();
 builder.Services.AddInventory();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<MerurinStore>();
+builder.Services.AddSingleton<RookieStore>();
 builder.Services.AddSummon();
 builder.Services.AddMail();
 builder.Services.AddSocial();

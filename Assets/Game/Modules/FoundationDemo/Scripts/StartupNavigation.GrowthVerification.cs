@@ -12,6 +12,26 @@ namespace AstralOath.Client.FoundationDemo
 {
     internal sealed partial class StartupNavigation
     {
+        // Both calendars are optional. The second waits for the first to finish closing.
+        private async Task VerifyCalendarsAsync(CancellationToken ct, Func<BindingMap, Task> confirm)
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(TimeSpan.FromSeconds(60));
+            while (openingAttendance || attendancePanel?.IsOpen == true)
+            {
+                var panel = attendancePanel;
+                var calendar = panel?.IsOpen == true
+                    ? panel.Parent.GetComponentsInChildren<BindingMap>().FirstOrDefault(map =>
+                        map.name.Split('(')[0] is "MerurinAttendance" or "RookieCalendar") : null;
+                if (calendar)
+                {
+                    await confirm(calendar);
+                    while (panel.IsOpen) await Task.Delay(50, deadline.Token);
+                }
+                else await Task.Delay(50, deadline.Token);
+            }
+        }
+
         internal async Task VerifyGrowthAsync(CancellationToken cancellation)
         {
             string name = Environment.GetEnvironmentVariable("ASTRAL_ARENA_PLAYER_NAME");
@@ -22,14 +42,11 @@ namespace AstralOath.Client.FoundationDemo
             string directory = Environment.GetEnvironmentVariable("ASTRAL_EQUIPMENT_CAPTURE_DIR");
             if (string.IsNullOrWhiteSpace(directory) || !Path.GetFullPath(directory).StartsWith("D:\\", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Growth verification requires a capture directory on D.");
-            await VerifyUntil(() => !openingAttendance, cancellation);
-            if (attendancePanel?.IsOpen == true)
+            await VerifyCalendarsAsync(cancellation, calendar =>
             {
-                var calendar = attendancePanel.Parent.GetComponentsInChildren<BindingMap>()
-                    .Single(map => map.name.Split('(')[0] == "MerurinAttendance");
                 VerifyClick(calendar, "confirm");
-                await VerifyUntil(() => attendancePanel?.IsOpen != true, cancellation);
-            }
+                return Task.CompletedTask;
+            });
             using var gm = new DevelopmentGmApi(endpoint, equipmentSmokeBearer);
             var owner = await gm.SendAsync(null, cancellation);
             if (owner.playerId != api.Player.id || owner.realmId != "undying-memory")

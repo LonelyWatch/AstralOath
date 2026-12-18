@@ -434,6 +434,12 @@ namespace AstralOath.Client.FoundationDemo
                     LevelVoiceAssets = assets,
                     SpecialtyTransition = fade.RunAsync
                 };
+                if (!roster)
+                {
+                    var rewards = await OptionalRookieArt();
+                    if (rewards) binder.ExtraItemIcon = rewards.Icon;
+                    scope.Token.ThrowIfCancellationRequested();
+                }
                 helpShortcut=()=>binder.HelpShortcut;
                 scope.Add(()=>helpShortcut=null);
                 reconcileMailPage = binder.RefreshExternalAsync;

@@ -1,5 +1,7 @@
 # AstralOath.Server
 
+[签到服务](Host/Attendance/README.md)维护独立的萌新 14 天签到和梅露铃 28 天签到。萌新签到在玩家进入大厅时按账号等级向邮箱发放奖励。[调整每日奖励](../Config/Attendance/README.md)
+
 模拟战在开战事务提交后通知房间。双方确认阵型和阵型超时均会触发通知。观众通过 `GET /rooms/{id}/spectate`取得公开快照和后续事件，不能代替选手准备或操作。
 
 召唤的并行卡池、开放时间、当期英雄、星级分组、支付币种和预览场景由[召唤配置](Host/Summon/README.md#配置-up-池)管理。

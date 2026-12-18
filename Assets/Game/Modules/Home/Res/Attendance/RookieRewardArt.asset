@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 318ff8d7ab07f6143ad1d74b7daaeed3, type: 3}
+  m_Name: RookieRewardArt
+  m_EditorClassIdentifier:
+  items:
+  - key: icon_ma_m8021
+    icon: {fileID: 21300000, guid: 2c578cc7cd794cb9919a964b32c2fba9, type: 3}
+  - key: icon_ma_m8031
+    icon: {fileID: 21300000, guid: 98bbbdad044048e09fc3ceb6fd11b8dd, type: 3}
+  - key: token_ticket_rare
+    icon: {fileID: 21300000, guid: d54179f0ad7b5e359e1d7805a917e433, type: 3}
+  - key: ma_moragora1
+    icon: {fileID: 21300000, guid: 3fb4d73d18f24855b0286cfe06ec72e2, type: 3}
+  - key: icon_eq_stone_equip_2
+    icon: {fileID: 21300000, guid: e3fefabae2a85e4c8bdae2eee217717a, type: 3}
+  - key: token_gold
+    icon: {fileID: 21300000, guid: 7e8272c00dc858bdb80eefaf442bfd83, type: 3}
+  - key: icon_ma_gradejump_1
+    icon: {fileID: 21300000, guid: 20dde12c7a5f45eca887153a15a467b5, type: 3}
+  - key: sp_promotion_5starbox
+    icon: {fileID: 21300000, guid: a2f89a34f40703043bead0bc7c2d6431, type: 3}
+  - key: token_crystal
+    icon: {fileID: 21300000, guid: 82cf75065f76530c9d08990dce707da7, type: 3}
+  - key: icon_ma_awakenjump_1
+    icon: {fileID: 21300000, guid: a3cb0b1ce18048da9cbe59fea880574e, type: 3}
+  - key: token_light
+    icon: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
+  - key: token_ticket_rare_2
+    icon: {fileID: 21300000, guid: 3ee72589caaaf924690d535254785a42, type: 3}
+  quality:
+  - {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
+  - {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}
+  - {fileID: 21300000, guid: 6dc2885c2fd75a7c8046127299c288e0, type: 3}
+  - {fileID: 21300000, guid: d083fcc92bad5948866ac4172d7e1686, type: 3}
+  - {fileID: 21300000, guid: 5574a56f0a03582c8708cd01280ac73a, type: 3}
+  cues:
+  - {fileID: 8300000, guid: 085bef341f714f46a1764020317aef02, type: 3}
+  - {fileID: 8300000, guid: cad111491cf346e6a31ca1d4adcad632, type: 3}
+  - {fileID: 8300000, guid: 7b1231c15af948bf999a9ae20277c273, type: 3}
+  - {fileID: 8300000, guid: f57771fa82aa46a29cfedeeeb85e37f7, type: 3}

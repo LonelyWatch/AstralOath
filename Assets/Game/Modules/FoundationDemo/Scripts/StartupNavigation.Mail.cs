@@ -174,11 +174,13 @@ namespace AstralOath.Client.FoundationDemo
             if (mailViewLoading == null || mailViewLoading.IsCanceled || mailViewLoading.IsFaulted)
                 mailViewLoading = LoadMailViewAsync();
             var heroes = pages.Heroes.Get();
-            await Task.WhenAll(mailViewLoading, heroes);
+            var rewardArt = OptionalRookieArt();
+            await Task.WhenAll(mailViewLoading, heroes, rewardArt);
             cancellation.ThrowIfCancellationRequested();
             if (windows.IsOverlayOpen(MailOverlay)) return;
             var loaded = await mailViewLoading;
             var cards = (await heroes).gearCards;
+            var rewards = await rewardArt;
             mailView = loaded;
             Task initialize = Task.CompletedTask;
             windows.ShowOverlay(MailOverlay, scope =>
@@ -210,6 +212,7 @@ namespace AstralOath.Client.FoundationDemo
                 var binder = new MailWindowBinder(loaded, scope, locale, mailSession,
                     () => { if (mailClosing == null || mailClosing.IsCompleted) mailClosing = CloseMailAsync(scope); },
                     (receipt, ct) => Task.CompletedTask);
+                if (rewards) binder.ExtraItemIcon = rewards.Icon;
                 if (cards) binder.ConfigureGearCards(cards.TemplateIcon);
                 BindChatEntries(loaded.Root, scope, new HashSet<BindingMap>(), pageHeaders: false);
                 initialize = binder.InitializeAsync(scope.Token);

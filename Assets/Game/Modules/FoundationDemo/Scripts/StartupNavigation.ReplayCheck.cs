@@ -83,13 +83,8 @@ namespace AstralOath.Client.FoundationDemo
                 proof["graphics"]=SystemInfo.graphicsDeviceType.ToString();
                 if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)
                     throw new InvalidOperationException("A graphics Player is required; a null renderer cannot verify replay presentation.");
-                await Task.Delay(800,ct);await Until(()=>!openingAttendance);
-                if(attendancePanel?.IsOpen==true)
-                {
-                    var calendar=attendancePanel.Parent.GetComponentsInChildren<BindingMap>()
-                        .First(map=>map.name.Split('(')[0]=="MerurinAttendance");
-                    await ReplayClickAsync(calendar.Require<GameButton>("confirm"),ct);await Until(()=>attendancePanel?.IsOpen!=true);
-                }
+                await Task.Delay(800,ct);
+                await VerifyCalendarsAsync(ct, calendar => ReplayClickAsync(calendar.Require<GameButton>("confirm"), ct));
                 using var records=new BattleRecordApi(endpoint,await socialBearer(ct));
                 var arena=await records.DetailAsync(RecordId(f.arenaId),ct);
                 var tower=await records.DetailAsync(RecordId(f.towerId),ct);

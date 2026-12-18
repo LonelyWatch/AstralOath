@@ -131,11 +131,13 @@ namespace AstralOath.Client.Home
             AccountHeader.Amount(growthHeader,"mola",mola?.quantity);
         }
 
+        public Func<string, Sprite> ExtraItemIcon { private get; set; }
+
         private Sprite GrowthItemIcon(HeroGrowthItem item)
         {
             if(item==null || !growthBag || string.IsNullOrEmpty(item.icon))return null;
             var target=growthBag.Require<RectTransform>("icons").Find(global::AstralOath.Client.Core.NodeLabel.Path(item.icon));
-            return target ? target.GetComponent<Image>().sprite : null;
+            return target ? target.GetComponent<Image>().sprite : ExtraItemIcon?.Invoke(item.icon);
         }
 
         private void PaintGrowthTabVisibility()

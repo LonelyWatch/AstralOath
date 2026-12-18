@@ -126,7 +126,7 @@ namespace AstralOath.Client.Home
 
         private Uri GrowthUri(string id) => new Uri(endpoint, "/api/inventory/heroes/" + Uri.EscapeDataString(id) + "/growth");
 
-        private async Task<T> ReadGrowth<T>(Uri address, HeroGrowthCommand command, CancellationToken token) where T : class
+        private async Task<T> ReadGrowth<T>(Uri address, object command, CancellationToken token) where T : class
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
             timeout.CancelAfter(TimeSpan.FromSeconds(12));
@@ -143,7 +143,7 @@ namespace AstralOath.Client.Home
                     if (status >= 400 && status < 500 && status != 408)
                     {
                         string code = null;
-                        if (command?.action == "specialty")
+                        if (command is ChoiceBoxRequest || command is HeroGrowthCommand { action: "specialty" })
                         {
                             string body = await response.Content.ReadAsStringAsync();
                             try { code = JsonUtility.FromJson<HeroGrowthError>(body)?.code; }

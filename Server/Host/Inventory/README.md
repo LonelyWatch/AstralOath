@@ -2,6 +2,16 @@
 
 本模块负责已拥有英雄、装备、材料和养成操作。写入统一使用现有账号所有权、区服、库存版本、请求幂等及事务审计；服务端随机和资源结算不交客户端动画执行。
 
+## 萌新签到自选箱
+
+第 7 天的 `rookie_hero_choice` 和第 14 天的 `rookie_artifact_choice` 在领取邮件后进入背包。物品定义见 [068 迁移](../Foundation/Migrations/068RookieCheckIn.sql)，须保留 `category=tool` 和 `action_id=choice`。候选使用 [普通誓约召唤](../Summon/README.md) 的完整五星愿望单候选集，英雄按开放时间过滤，排除光暗与当前常驻名单中额外收录的限定英雄海边的维尔萝娜。神器须开启普通召唤。后续普通池若收录其他限定，需在 [ChoiceTemplates](InventoryStore.Choice.cs) 同步排除。
+
+- `GET /api/inventory/choices/{itemId}` 返回 `itemId`、`kind`、库存 `quantity` 及 `templateIds`。空箱仍可预览候选。
+- `POST /api/inventory/choices/{itemId}` 仅提交非空的 32 位十六进制 GUID `requestId` 和一个 `templateId`，固定消耗 1 箱并获得 1 个五星实例。响应为 `requestId`、`itemId`、`kind`、`templateId`、`stars`。通信中断时原样重试可恢复同一回执，改选须换请求 ID。领取后重新查询库存。
+- 空箱、背包已满或重用请求 ID 更改选项时返回 409，非法候选返回 400。背包满时保留原箱，不进入召唤暂存。自选不扣书签，不写保底或抽卡收据。
+
+接口从登录会话读取玩家身份。在玩家锁内，扣箱流水、图鉴登记、英雄或神器入库和 `inventory.choice.redeem` 审计同事务提交。审计主体为玩家，目标为 `inventory_request` 及请求 ID。重复请求和失败请求不会新增成功记录。回归用例见 [RookieChoiceTests](../../Tests/RookieChoiceTests.cs)。
+
 普通装备强化从 `Config/Equipment/EnhanceRules.json` 经 `Tools/Config/GeneratEquiEnhan3CEA.py` 生成目录。当前支持 30/44/58/70/75/78/85 五品质六部位，90 级仅核对曲线。生成文件不手改，原值与推算边界见 [强化专题](../../../Docs/Development/EquipmentEnhancement.md)。
 
 - `GET /api/inventory/equipment/enhancement-rules` 返回权威主属性/累计经验曲线、材料和单次互斥成功档；客户端运行时读取，无本地强化配置快照。

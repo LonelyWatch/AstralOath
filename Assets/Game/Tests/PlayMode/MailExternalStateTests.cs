@@ -26,7 +26,6 @@ namespace AstralOath.Client.Tests
         public IEnumerator HeroMailRefreshKeepsTheSameSelectedHeroFilterAndScroll()
         {
             using var fixture = new InventoryFixture(true);
-            var view = fixture.View;
             fixture.Map.Require<TMPro.TMP_InputField>("search").text = "拉斯";
             Click(fixture.Map.Require<GameButton>("expand"));
             yield return null;
@@ -34,10 +33,14 @@ namespace AstralOath.Client.Tests
             Set(fixture.Binder, "selected", selected);
             Set(fixture.Binder, "preferredRosterId", selected.instanceId);
             var position = new Vector2(0, 40);
-            fixture.Map.Require<ScrollRect>("rosterScroll").content.anchoredPosition = position;
-            fixture.Heroes = fixture.MakeHeroes(31);
+            var list = fixture.Map.Require<ScrollRect>("rosterScroll");
+            Assert.That(list.content.rect.height - list.viewport.rect.height, Is.GreaterThan(position.y));
+            list.content.anchoredPosition = position;
+            yield return null;
+            Assert.That(list.content.anchoredPosition.y, Is.EqualTo(position.y).Within(.1f));
+            fixture.Heroes = fixture.MakeHeroes(61);
             yield return Complete(fixture.Binder.RefreshExternalAsync(fixture.Scope.Token));
-            Assert.That(Get<HeroInventorySnapshot>(fixture.Binder, "snapshot").used, Is.EqualTo(31));
+            Assert.That(Get<HeroInventorySnapshot>(fixture.Binder, "snapshot").used, Is.EqualTo(61));
             Assert.That(Get<HeroInventoryItem>(fixture.Binder, "selected").instanceId, Is.EqualTo(selected.instanceId));
             Assert.That(fixture.Map.Require<TMPro.TMP_InputField>("search").text, Is.EqualTo("拉斯"));
             Assert.That(Get<bool>(fixture.Binder, "expanded"), Is.True);
@@ -131,7 +134,8 @@ namespace AstralOath.Client.Tests
                 var heroArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
                 var artifactArt = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
                 artifactId = artifactArt.Catalog.Templates.First().Id;
-                Heroes = MakeHeroes(30);
+                // The four-column grid must overflow even at the batch editor’s 4:3 aspect.
+                Heroes = MakeHeroes(roster ? 60 : 30);
                 Gear = MakeGear(30, 1);
                 Artifacts = MakeArtifacts(30);
                 var endpoint = new Uri("http://127.0.0.6:7728");

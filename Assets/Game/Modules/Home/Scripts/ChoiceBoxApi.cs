@@ -1,0 +1,58 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine.Scripting;
+
+namespace AstralOath.Client.Home
+{
+    [Serializable, Preserve] public sealed class ChoiceBoxOptions
+    {
+        public string itemId, kind;
+        public int quantity;
+        public string[] templateIds;
+    }
+
+    [Serializable, Preserve] public sealed class ChoiceBoxRequest
+    {
+        public string requestId, templateId;
+    }
+
+    [Serializable, Preserve] public sealed class ChoiceBoxReceipt
+    {
+        public string requestId, itemId, kind, templateId;
+        public int stars;
+    }
+
+    public sealed partial class HeroInventoryApi
+    {
+        private Uri ChoiceUri(string itemId)
+        {
+            if (itemId != "rookie_hero_choice" && itemId != "rookie_artifact_choice")
+                throw new ArgumentException("Unknown choice item.", nameof(itemId));
+            return new Uri(endpoint, "/api/inventory/choices/" + itemId);
+        }
+
+        public Task<ChoiceBoxOptions> FetchChoicesAsync(string itemId, CancellationToken token) =>
+            ReadGrowth<ChoiceBoxOptions>(ChoiceUri(itemId), null, token);
+
+        // A retry must keep both the original operation ID and the selected template.
+        public async Task<ChoiceBoxReceipt> RedeemChoiceAsync(string itemId, ChoiceBoxRequest request, CancellationToken token)
+        {
+            var address = ChoiceUri(itemId);
+            if (request == null || !Guid.TryParseExact(request.requestId, "N", out var id) || id == Guid.Empty ||
+                string.IsNullOrWhiteSpace(request.templateId) || request.templateId.Length > 24)
+                throw new ArgumentException("Invalid choice request.", nameof(request));
+            token.ThrowIfCancellationRequested();
+            ChoiceBoxReceipt receipt;
+            try { receipt = await ReadGrowth<ChoiceBoxReceipt>(address, request, token); }
+            catch (HeroGrowthRejectedException) { throw; }
+            catch
+            {
+                NotifyGrowthChanged();
+                throw;
+            }
+            NotifyGrowthChanged();
+            return receipt;
+        }
+    }
+}

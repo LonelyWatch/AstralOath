@@ -523,6 +523,22 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags:
         UserData:
+      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/RookieCalendar.prefab
+        CollectorGUID: 4dd9437bd90d14746adb2e276adc1a40
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
+      - CollectPath: Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset
+        CollectorGUID: f4300c860a9a3d14aba33df9814399a4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
     - GroupName: EntryTheme
       GroupDesc: 
       AssetTags: 

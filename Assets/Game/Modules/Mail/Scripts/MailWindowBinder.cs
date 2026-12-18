@@ -33,6 +33,7 @@ namespace AstralOath.Client.Mail
         private MailLetter detailLetter;
         private MailClaimReceipt shownReceipt;
         private Func<string, Sprite> equipmentArt;
+        public Func<string, Sprite> ExtraItemIcon { private get; set; }
         private bool history, loading, submitting, showingCover;
         private int loadGeneration, detailGeneration;
         private bool firstPage = true;
@@ -140,7 +141,12 @@ namespace AstralOath.Client.Mail
                 SetRewardArt(map.Require<Image>("icon"),attachment);
                 map.Require<GameText>("quantity").text=attachment!=null&&attachment.quantity>1?Number(attachment.quantity):"";
                 var inspect=map.Require<GameButton>("attachment");inspect.gameObject.SetActive(attachment!=null);
-                UnityAction inspectAction=()=>OpenTooltip(attachment,null,(RectTransform)inspect.transform);inspect.onClick.AddListener(inspectAction);
+                UnityAction inspectAction = () =>
+                {
+                    if (letter.templateId == "rookieAttendance") _ = OpenDetailAsync(letter);
+                    else OpenTooltip(attachment, null, (RectTransform)inspect.transform);
+                };
+                inspect.onClick.AddListener(inspectAction);
                 rowScope.Add(()=>{if(inspect)inspect.onClick.RemoveListener(inspectAction);});
                 var action=map.Require<GameButton>("action");var caption=map.Require<GameText>("actionLabel");
                 bool isGm=letter.letterType=="gm";
@@ -333,6 +339,13 @@ namespace AstralOath.Client.Mail
             {
                 image.sprite = equipmentArt(reward.key);
                 image.enabled = image.sprite;
+                return;
+            }
+            var sprite = ExtraItemIcon?.Invoke(reward?.icon);
+            if (sprite)
+            {
+                image.sprite = sprite;
+                image.enabled = true;
                 return;
             }
             SetArt(image, reward?.icon);
