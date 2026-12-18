@@ -13,6 +13,8 @@ namespace AstralOath.Client.Common
         public string instanceId, templateId, name, elementId, classId;
         public string[] activeSets=Array.Empty<string>(), filterEffects=Array.Empty<string>();
         public int level, stars, awakenings, combatPower;
+        public int skillPlus;
+        public bool favorite, representative;
         public Sprite portrait, role, element, levelBackground;
     }
 

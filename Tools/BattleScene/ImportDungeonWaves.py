@@ -14,13 +14,17 @@ from NamePaths import read_path,write_path
 from ImportHudEffects import collect
 
 OUTPUT=ROOT/'Assets/Game/Modules/BattleScene/Res/DungeonWaves'
-ROOTS=('effect/uieff_boss_encounter.cfx','effect/uieff_warning_mark.cfx','effect/uieff_stageclear.cfx',
+ROOTS=('effect/uieff_boss_encounter.cfx','effect/uieff_warning_mark.cfx','effect/uieff_stagefailed.cfx','effect/uieff_stageclear.cfx',
        'img/game_hud_bar_boss.png','img/_game_hud_bar_boss_brd.png','img/_game_hud_bar_boss_brd2.png')
 NAMES={'uieff_boss_encounter.spine.json':'BossIntroSpine.json',
        'uieff_boss_encounter.atlas.txt':'BossIntroAtlas.txt',
        'uieff_boss_encounter.png':'BossIntroPage.png',
        'uieff_boss_encounter.cfx.json':'BossIntroFx.json',
        'uieff_warning_mark.cfx.json':'BossWarningFx.json',
+       'uieff_stageclear_failed.spine.json':'FailIntroSpine.json',
+       'uieff_stageclear_failed.atlas.txt':'FailIntroAtlas.txt',
+       'uieff_stageclear_failed.png':'FailIntroPage.png',
+       'uieff_stagefailed.cfx.json':'FailIntroFx.json',
        'uieff_stageclear.spine.json':'ClearIntroSpine.json',
        'uieff_stageclear.atlas.txt':'ClearIntroAtlas.txt',
        'uieff_stageclear.png':'ClearIntroPage.png',
@@ -100,6 +104,9 @@ def build(source):
         'startAnimation':'start_clear','loopAnimation':'loop_clear','startSeconds':1.666700005531311,'loopSeconds':3,
         'selection':'The gold diamond, centre star and separate serif CLEAR glyphs match the full reference frame at 13:38.',
         'timingBoundary':'The source loops until its UI owner exits; the project scene holds the loop for a bounded configurable interval before notifying the MVP UI. Neither callback awards resources.'}
+    manifest['reference']['failed']={'source':'effect/uieff_stagefailed.cfx',
+        'startAnimation':'start','loopAnimation':'loop',
+        'selection':'Matching stageclear effect family. Neither Dec 19 clip includes a complete defeat.'}
     payload['Source.json']=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode('utf8')
     return payload
 

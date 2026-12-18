@@ -60,7 +60,7 @@ namespace AstralOath.Editor
             layoutSettings.FindProperty("authoredHeight").floatValue = 30 * HomeDesignScale;
             layoutSettings.ApplyModifiedPropertiesWithoutUndo();
             var mark = Picture(sourceGroup, "Red mark", Load<Sprite>(Common + "Textures/_notification_num.png"), 0, 0, 1, 1, true);
-            mark.color = new Color32(255, 48, 38, 255);
+            mark.color = Color.white;
             mark.pixelsPerUnitMultiplier = 1f / HomeDesignScale;
             var label = Text(sourceGroup, "Enhancement", null, 22f, 0, 0, 0, 0,
                 Color.white, TextAlignmentOptions.Center);

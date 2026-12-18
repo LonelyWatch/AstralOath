@@ -11,7 +11,7 @@ namespace AstralOath.Client.Summon
 
         internal static readonly string[] ButtonKeys =
         {
-            "settings", "previewToggle", "settingsClose", "back", "help", "covenant", "iseria", "single", "ten", "free", "epic", "info", "wish", "storage",
+            "inspectFeatured", "inspectArtifact", "settings", "previewToggle", "settingsClose", "back", "help", "covenant", "iseria", "single", "ten", "free", "epic", "info", "wish", "storage",
             "recovery", "confirmYes", "confirmNo", "infoClose", "wishHero", "wishArtifact", "wishSave",
             "wishDismiss", "wishInfo", "wishFilter", "wishRecommend", "wishClose", "wishUnowned", "storageClose", "resultClose", "resultAgain", "skip", "next"
         };
@@ -20,7 +20,7 @@ namespace AstralOath.Client.Summon
         {
             "title", "balance", "transmitBalance", "moonBalance", "mysticBalance", "skyBalance", "singlePrice", "tenPrice", "bannerTitle", "featuredHero", "featuredHeroShadow", "featuredArtifact", "pity", "eventCountdown", "status",
             "singleLabel", "tenLabel", "freeLabel", "confirmTitle", "confirmPrompt", "confirmBody", "confirmHeroName", "confirmHeroPity", "confirmCost", "confirmCurrency", "infoTitle", "wishTitle",
-            "storageTitle", "resultTitle", "wishCount", "wishButtonLabel", "skipLabel", "nextLabel", "revealName", "revealStars", "revealLabel"
+            "storageTitle", "resultTitle", "resultGuarantee", "resultPickup", "wishCount", "wishButtonLabel", "skipLabel", "nextLabel", "revealName", "revealStars", "revealLabel"
         };
 
         internal static readonly string[] PanelKeys =
@@ -165,8 +165,8 @@ namespace AstralOath.Client.Summon
         {
             var wishDialog = (RectTransform)Text("wishTitle").transform.parent;
             var results = Items("resultItems");
-            var groups = new[] { Items("wishPortraitStrip"), Items("wishCaptionStrip"), results, wishDialog };
-            var designSize = results.sizeDelta;
+            var portraits = Items("wishPortraitStrip");
+            var captions = Items("wishCaptionStrip");
 
             var infoSheet = Items("infoSheet");
             var viewport = (RectTransform)Root.transform;
@@ -203,9 +203,13 @@ namespace AstralOath.Client.Summon
                 CoverMoonBackdrop();
                 float sheetScale = Mathf.Min(size.x / (infoSheet.sizeDelta.x + 24f), size.y / 1080f);
                 infoSheet.localScale = new Vector3(sheetScale, sheetScale, 1f);
-                float scale = Mathf.Min(size.x / designSize.x, size.y / designSize.y);
-                foreach (var group in groups)
-                    group.localScale = new Vector3(scale, scale, 1f);
+                // gacha_wish and gacha_summary use a centred 1280 × 720 stage.
+                // The result template includes empty margins from a wider authoring
+                // viewport. Fitting those margins reduced both rosters by 13% at 16:9.
+                float scale = Mathf.Min(size.x / captions.sizeDelta.x, size.y / captions.sizeDelta.y);
+                portraits.localScale = captions.localScale = results.localScale = new Vector3(scale, scale, 1f);
+                float dialogScale = Mathf.Min(size.x / results.sizeDelta.x, size.y / results.sizeDelta.y);
+                wishDialog.localScale = new Vector3(dialogScale, dialogScale, 1f);
             }
             Resize();
             Canvas.preWillRenderCanvases += Resize;
@@ -290,6 +294,7 @@ namespace AstralOath.Client.Summon
             foreach(string key in new[]{"infoClose","infoSurfaceInput","wishDismiss","wishSurfaceInput","revealDismiss"})
                 Button(key).KeepBrightnessOnPress=true;
             _ = Panel("noticeToast");
+            _ = Panel("resultHint");
             foreach (string key in ButtonKeys) Button(key);
             foreach (string key in LabelKeys) Text(key);
             _ = Panel("mainPage");

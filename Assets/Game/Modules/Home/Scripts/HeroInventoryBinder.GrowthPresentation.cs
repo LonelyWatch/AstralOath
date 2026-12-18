@@ -373,6 +373,7 @@ namespace AstralOath.Client.Home
 
                 var button=G<GameButton>("skill"+i);
                 button.gameObject.SetActive(entry != null && i<growthState.skills.Length);
+                upgradeSkills[i].SetRank(growthState.skills.ElementAtOrDefault(i)?.rank??0);
                 images.Skill(G<Image>("skillIcon"+i),art.id,entry?.id);
                 G<Image>("skillSelection"+i).enabled=i==chosenSkill;
                 G<Image>("skillBurn"+i).enabled=!string.IsNullOrWhiteSpace(entry?.burnTitle);
@@ -385,6 +386,7 @@ namespace AstralOath.Client.Home
             details.transform.Find("Switch").GetComponent<Image>().color=allSkillCosts?new Color32(0,0,0,255):new Color32(130,130,134,255);
             details.transition=allSkillCosts?Selectable.Transition.None:Selectable.Transition.SpriteSwap;
             var skill=art.skills[chosenSkill];var track=growthState.skills[chosenSkill];
+            currentRank.Set(false,track.rank,0);
             images.Skill(G<Image>("currentIcon"),art.id,skill.id);
             Caption("skillName",skill.name+(track.rank>0?" +"+track.rank:""));
             Caption("skillSoul",skill.soul??"");
@@ -700,6 +702,7 @@ namespace AstralOath.Client.Home
                     resultStart=await PlayPromotionLight(trainingPortrait,token);
                 if(selected?.instanceId!=id)return;
                 growthState=updated;selected.level=updated.level;selected.stars=updated.stars;selected.awakenings=updated.awakenings;
+                if(updated.skills!=null)selected.skillPlus=updated.skills.Sum(s=>s.rank);
                 pendingCommand=null;ingredients.Clear();promotionItemId=null;
                 if(request.action=="promote")
                 {

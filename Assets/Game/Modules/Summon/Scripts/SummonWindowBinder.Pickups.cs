@@ -95,8 +95,9 @@ namespace AstralOath.Client.Summon
                 string hero = feature?.heroId ?? pool.featuredHero;
                 string art = feature?.poster ?? (hero == RaviHero ? "ravi" : hero == IseriaHero ? "iseria" : "hero");
                 bool moon = art == "hero" && pool.payment == SummonBanner.MysticMedals;
-                var image = view.PickupPoster(button, selected, state.ownedWishIds != null &&
-                    state.wishHeroCandidates?.Contains(hero) == true && !state.ownedWishIds.Contains(hero), moon);
+                var acquired = state.acquiredWishIds ?? state.ownedWishIds;
+                var image = view.PickupPoster(button, selected, acquired != null &&
+                    state.wishHeroCandidates?.Contains(hero) == true && !acquired.Contains(hero), moon);
                 image.color = Tint(selected);
                 if (art == "hero") images.Sprite(image, hero, CharacterSpriteUse.Wide);
                 else
@@ -177,7 +178,7 @@ namespace AstralOath.Client.Summon
         // Preview changes never change the offer, the quote or the server's guaranteed drop.
         private Task SelectMoon(int side)
         {
-            if (PreviewPaused || !TryMoonHero(side, out _, out _)) return Task.CompletedTask;
+            if (PreviewPaused || openOverlay || !TryMoonHero(side, out _, out _)) return Task.CompletedTask;
             rotationIndex = moonFirst + side;
             fadeNext = false;
             RenderMain();
@@ -187,7 +188,7 @@ namespace AstralOath.Client.Summon
         // The banner magnifier previews the acquisition scene without drawing an item.
         private Task InspectMoon(int side)
         {
-            if (PreviewPaused || !TryMoonHero(side, out var hero, out int grade)) return Task.CompletedTask;
+            if (PreviewPaused || openOverlay || !TryMoonHero(side, out var hero, out int grade)) return Task.CompletedTask;
             inspectingMoon = true;
             ShowPanel("revealPanel");
             player.ShowRewardDetail(false, view.Image("revealArt").rectTransform);
@@ -216,7 +217,9 @@ namespace AstralOath.Client.Summon
         private SummonFeature CurrentFeature => Banner?.featuredHeroes is { Length: > 0 } rows
             ? rows[rotationIndex % rows.Length] : null;
 
-        private bool PreviewPaused => !view.Panel("mainPage").activeSelf || openOverlay != null;
+        // The modal layer owns input only. The poster, skill, voice and rotation share
+        // one clock until the full-page reveal or result actually replaces this page.
+        private bool PreviewPaused => !view.Panel("mainPage").activeInHierarchy;
 
         private void UpdateFeaturedSkill()
         {

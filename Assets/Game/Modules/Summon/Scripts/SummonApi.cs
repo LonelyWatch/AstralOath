@@ -17,7 +17,8 @@ namespace AstralOath.Client.Summon
     [Serializable, Preserve]
     public sealed class SummonState
     {
-        public string[] ownedWishIds;
+        // The wish filter uses current holdings. The "never acquired" badge survives transfers.
+        public string[] ownedWishIds, acquiredWishIds;
         public string serverTimeUtc, freeResetUtc, nextBannerChangeUtc;
         public bool freeAvailable;
         public int bookmarks, epicBookmarks;

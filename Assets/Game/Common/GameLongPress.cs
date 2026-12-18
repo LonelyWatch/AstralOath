@@ -7,7 +7,8 @@ namespace AstralOath.Client.Common
     [DisallowMultipleComponent]
     public sealed class GameLongPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        private const float HoldSeconds = .45f;
+        // 60 Hz reference: the reward tooltip is already visible within the first 1/8 second.
+        private const float HoldSeconds = .10f;
         private PointerEventData pointer;
         private Vector2 origin;
         private double started;

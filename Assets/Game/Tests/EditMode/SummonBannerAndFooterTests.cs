@@ -72,7 +72,7 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
-        public void CovenantRosterNamesHaveLightItalicStrokesAndAThinDarkOutline()
+        public void CovenantRosterNamesHaveReadableItalicStrokesAndADarkOutline()
         {
             var map = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab).GetComponent<BindingMap>();
             for (int index = 0; index < 7; index++)
@@ -81,9 +81,9 @@ namespace AstralOath.Client.Tests
                 var label = map.Require<GameText>(key);
                 var material = label.fontSharedMaterial;
                 Assert.That(label.fontStyle, Is.EqualTo(FontStyles.Italic), key);
-                Assert.That(material.GetFloat("_FaceDilate"), Is.InRange(0f, .12f), key);
+                Assert.That(material.GetFloat("_FaceDilate"), Is.InRange(.12f, .26f), key);
                 Assert.That(material.IsKeywordEnabled("OUTLINE_ON"), Is.True, key);
-                Assert.That(material.GetFloat("_OutlineWidth"), Is.InRange(.05f, .12f), key);
+                Assert.That(material.GetFloat("_OutlineWidth"), Is.InRange(.18f, .36f), key);
                 Assert.That(material.GetColor("_OutlineColor").maxColorComponent, Is.LessThan(.1f), key);
             }
         }

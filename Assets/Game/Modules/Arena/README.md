@@ -1,5 +1,9 @@
 # Arena
 
+## 备战选人
+
+关卡页和资源副本共用 `TeamFormation`。角色横条接收技能强化总和、收藏和代表状态。切换候选不会直接存队，使用加号后通过位置按钮提交。关卡页保留自己的对手、排名和挑战入口。
+
 ## 大厅文案
 
 `Configs/ArenaZhHans.json` 的 `rookie.*` 管理萌新签到标题、连续奖励说明、条件与邮件提示。格子复用 `attendance.day`，具体物品名称、介绍和数量由[签到服务](../../../../Server/Host/Attendance/README.md)提供。

@@ -56,10 +56,12 @@ namespace AstralOath.Client.Tests
                 var starters = Roster().Take(3).ToArray();
                 var confirm = formation.Require<GameButton>("confirm");
                 Assert.That(confirm.interactable, Is.False, "A new guest begins with an empty saved team.");
+                int seatIndex=0;
                 foreach (var starter in starters)
                 {
                     yield return Click(starter, "A starter roster card never became ready.");
                     yield return Click(formation.Require<GameButton>("rosterAction"), "A selected starter could not be assigned.");
+                    yield return Click(formation.Require<GameButton>("change"+seatIndex++), "A starter position could not be selected.");
                 }
                 yield return Click(confirm, "The assembled team could not start the actual challenge.");
                 yield return Wait(() => BattleOnlineLaunch.IsActive && SceneManager.GetActiveScene().path == BattleOnlineLaunch.ScenePath,

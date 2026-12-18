@@ -203,7 +203,7 @@ namespace AstralOath.Client.FoundationDemo
             binder.RewardSelected=(kind,id)=>ObserveSocial(OpenCatalogInformationAsync(kind=="hero5",id,scope.Token));
         }
 
-        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0)
+        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0,bool showArtifactMaximum=false)
         {
             if(informationPanel?.IsOpen==true) return;
             var panel=new SocialPanel(parent,185,owner);
@@ -226,7 +226,7 @@ namespace AstralOath.Client.FoundationDemo
                     var item=art.Find(id)??throw new InvalidOperationException("Unknown summon artifact template.");
                     var view=await panel.CreateViewAsync<ArtifactInformation>(views,assets,scope);
                     scope.Token.ThrowIfCancellationRequested();
-                    new ArtifactInformationBinder(view,item,locale,scope,panel.Close);
+                    new ArtifactInformationBinder(view,item,locale,scope,panel.Close,showArtifactMaximum);
                 }
             });
         }

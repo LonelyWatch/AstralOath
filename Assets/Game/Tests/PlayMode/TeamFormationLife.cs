@@ -34,6 +34,25 @@ namespace AstralOath.Client.Tests
         });
 
         [UnityTest]
+        public IEnumerator SideAddLetsPlayerChooseAnEmptySeatOrReplaceAnAlly()=>Run(async f=>
+        {
+            f.Choose(3);
+            f.Focus("ras-a");
+            f.Click("rosterAction");
+            Assert.That(f.Slots.All(string.IsNullOrEmpty),Is.True);
+            Assert.That(f.Ui.Require<GameObject>("commands2").activeSelf,Is.True);
+            f.Click("change2");
+            await Task.Yield();
+            Assert.That(f.Slots[2],Is.EqualTo("ras-a"));
+            f.Focus("merc");
+            f.Click("rosterAction");
+            Assert.That(f.Ui.Require<GameButton>("change2").image.sprite.name,Does.Contain("Change").IgnoreCase);
+            f.Click("position2");
+            Assert.That(f.Slots[2],Is.EqualTo("merc"));
+            Assert.That(f.Ui.Require<GameObject>("commands2").activeSelf,Is.False);
+        });
+
+        [UnityTest]
         public IEnumerator OnlyCommittedSquadSwitchPlaysItsCueOnce()=>Run(f=>
         {
             var check=ObserveCues(f);
@@ -203,7 +222,10 @@ namespace AstralOath.Client.Tests
                     render.Capture(new AnchorRenderScope.Frame{state=state,crop=new Rect(0,0,size.x,size.y)},dir,null);
                 }
                 Move(8f);
-                var pressed=Rows().Single(row=>Index(row)==8).Require<GameButton>("button");
+                var marked=Rows().Single(row=>Index(row)==8);
+                Assert.That(marked.Require<BindingMap>("skillPlus").Require<GameText>("label").text,Is.EqualTo("+15"));
+                Assert.That(marked.Require<Image>("representative").enabled&&marked.Require<Image>("favorite").enabled,Is.True);
+                var pressed=marked.Require<GameButton>("button");
                 pressed.OnPointerDown(pointer);focus.OnBeginDrag(pointer);
                 Capture("Held8");
                 int binds=f.PortraitBinds;
@@ -273,7 +295,8 @@ namespace AstralOath.Client.Tests
                     .Select((h,i)=>new FormationHero{instanceId=h.Item1,templateId=h.Item2,name=h.Item1,level=1,stars=3,combatPower=2000-i}).ToArray();
                 if(capture!=null)
                     heroes=heroes.Concat(Enumerable.Range(5,45).Select(i=>new FormationHero{instanceId="id"+i,
-                        templateId=i%2==0?"c1001":"c1005",name="hero"+i,level=1,stars=3,combatPower=2000-i})).ToArray();
+                        templateId=i%2==0?"c1001":"c1005",name="hero"+i,level=1,stars=3,combatPower=2000-i,
+                        skillPlus=i==8?15:0,representative=i==8,favorite=i==8})).ToArray();
                 Binder=new TeamFormationBinder(new TeamFormation(Ui),new TeamFormationOptions
                 {
                     BindPortrait=(hero,image,owner)=>

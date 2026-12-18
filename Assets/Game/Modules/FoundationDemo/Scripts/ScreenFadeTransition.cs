@@ -56,7 +56,7 @@ namespace AstralOath.Client.FoundationDemo
                 try
                 {
                     var ready = prepare?.Invoke(beforeSwap.Token);
-                    var dim = FadeAsync(0f, 1f, quick ? .10f : .25f, beforeSwap.Token);
+                    var dim = FadeAsync(0f, 1f, quick ? .14f : .25f, beforeSwap.Token);
                     if (ready != null) await Task.WhenAll(dim, ready);
                     else await dim;
                     // Long entries can synchronously construct an entire scene. Quick pages
@@ -73,7 +73,7 @@ namespace AstralOath.Client.FoundationDemo
                     {
                         float darkness = QualitySettings.activeColorSpace == ColorSpace.Linear
                             ? 1f - Mathf.LinearToGammaSpace(1f - curtain.alpha) : curtain.alpha;
-                        await FadeAsync(darkness, 0f, (quick ? .10f : .12f) * darkness, lifetime);
+                        await FadeAsync(darkness, 0f, (quick ? .16f : .17f) * darkness, lifetime);
                     }
                 }
             }

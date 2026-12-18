@@ -45,6 +45,11 @@ internal sealed partial class InventoryStore
         // Preserve the original payment. Collection entries prevent a later summon of a starter
         // from being shown as NEW, but they never determine eligibility for a free switch.
         await RunArtifactSql(db, tx, player, """
+            UPDATE arena_player p JOIN inventory_hero_flags f ON f.instance_id=@id AND f.representative=TRUE
+            SET p.avatar_id=@target WHERE p.id=@player;
+            INSERT INTO player_profile(player_id,realm_id,revision,updated_at)
+            SELECT @player,@realm,1,UTC_TIMESTAMP(6) FROM inventory_hero_flags WHERE instance_id=@id AND representative=TRUE
+            ON DUPLICATE KEY UPDATE revision=revision+1,updated_at=UTC_TIMESTAMP(6);
             INSERT INTO inventory_hero_specialty(instance_id,skystones_paid,unlocked_at)
             VALUES(@id,@cost,UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE instance_id=@id;
             INSERT INTO summon_collection(player_id,realm_id,kind,template_id)

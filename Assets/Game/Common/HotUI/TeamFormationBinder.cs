@@ -59,6 +59,9 @@ namespace AstralOath.Client.Common
             FormationFilter filters=null;
             var actionRect=(RectTransform)toggle.transform;
             int focused=0,firstSlot=-1;
+            FormationHero pendingSeat=null;
+            var swapArt=ui.Require<GameButton>("change0").image.sprite;
+            var seatArt=ui.Require<Image>("seatAdd").sprite;
             bool adding=false;
             busy=()=>adding;
             scope.Add(()=>{flush=null;busy=null;rosterVisibility=null;options.RenameBackChanged?.Invoke(null);});
@@ -214,8 +217,9 @@ namespace AstralOath.Client.Common
                     if(changingSquad){displacement[i]=Vector2.zero;seats[i].anchoredPosition=origin[i];}
                     ui.Require<Image>("floor"+i).color=new Color32(54,159,235,255);
                     ui.Require<GameObject>("commands"+i).SetActive(false);
+                    if(pendingSeat!=null)ui.Require<GameButton>("change"+i).image.sprite=swapArt;
                 }
-                firstSlot=-1;
+                pendingSeat=null;firstSlot=-1;
             }
             async Task PickSquad(int number)
             {
@@ -297,6 +301,7 @@ namespace AstralOath.Client.Common
             {
                 if(adding || focused<0 || focused>=visible.Length)return;
                 var hero=visible[focused];var id=hero.instanceId;var slots=selected.heroInstanceIds;
+                if(pendingSeat==hero){ClearSelection();return;}
                 int at=Array.IndexOf(slots,id);
                 ClearSelection();
                 if(at>=0)
@@ -306,17 +311,42 @@ namespace AstralOath.Client.Common
                 }
                 else
                 {
-                    int empty=Array.FindIndex(slots,slot=>SameHero(slot,hero));
-                    if(empty<0)empty=Array.FindIndex(slots,string.IsNullOrEmpty);
-                    if(empty<0){feedback.text=copy.squadFull;return;}
-                    PlaceHero(hero,empty);
+                    int duplicate=Array.FindIndex(slots,slot=>SameHero(slot,hero));
+                    if(duplicate<0)
+                    {
+                        pendingSeat=hero;
+                        ShowPositions(-1);
+                        return;
+                    }
+                    PlaceHero(hero,duplicate);
                 }
                 StageChanges();
+            }
+            void ShowPositions(int from)
+            {
+                for(int j=0;j<4;j++)
+                {
+                    var swap=ui.Require<GameButton>("change"+j);
+                    bool empty=string.IsNullOrEmpty(selected.heroInstanceIds[j]);
+                    swap.image.sprite=pendingSeat!=null && empty?seatArt:swapArt;
+                    swap.gameObject.SetActive(j!=from);
+                    ui.Require<GameButton>("remove"+j).gameObject.SetActive(j==from);
+                    ui.Require<GameButton>("inspectAlly"+j).gameObject.SetActive(j==from && options.InspectHero!=null);
+                    ui.Require<GameObject>("commands"+j).SetActive(true);
+                }
             }
             void PickPosition(int i)
             {
                 if(adding)return;
                 var slots=selected.heroInstanceIds;
+                if(pendingSeat!=null)
+                {
+                    var candidate=pendingSeat;
+                    ClearSelection();
+                    PlaceHero(candidate,i);
+                    StageChanges();
+                    return;
+                }
                 if(firstSlot<0)
                 {
                     if(string.IsNullOrEmpty(slots[i]))
@@ -326,14 +356,7 @@ namespace AstralOath.Client.Common
                         PlaceHero(visible[focused],i);StageChanges();return;
                     }
                     firstSlot=i;PlayPosition(i,true);
-                    for(int j=0;j<4;j++)
-                    {
-                        ui.Require<GameObject>("commands"+j).SetActive(true);
-                        ui.Require<GameButton>("change"+j).gameObject.SetActive(j!=i);
-                        ui.Require<GameButton>("remove"+j).gameObject.SetActive(j==i);
-                        ui.Require<GameButton>("inspectAlly"+j).gameObject.SetActive(j==i && options.InspectHero!=null);
-                        BindPositionActions(j);
-                    }
+                    ShowPositions(i);
                     return;
                 }
                 if(firstSlot==i){ClearSelection();return;}
@@ -350,12 +373,12 @@ namespace AstralOath.Client.Common
             }
             void BindPositionActions(int index)
             {
-                ui.Require<GameButton>("change"+index).Bind(scope,_=>{PickPosition(index);return Task.CompletedTask;});
-                ui.Require<GameButton>("remove"+index).Bind(scope,_=>{
+                BindAssignment(ui.Require<GameButton>("change"+index),()=>PickPosition(index));
+                ui.Require<GameButton>("remove"+index).BindBack(scope,()=>{
                     if(!adding && firstSlot==index){selected.heroInstanceIds[index]="";ClearSelection();StageChanges();}
                     return Task.CompletedTask;
                 });
-                ui.Require<GameButton>("inspectAlly"+index).Bind(scope,async _=>{
+                ui.Require<GameButton>("inspectAlly"+index).BindBack(scope,async ()=>{
                     var hero=heroes.FirstOrDefault(h=>h.instanceId==selected.heroInstanceIds[index]);
                     if(hero!=null && options.InspectHero!=null)await options.InspectHero(hero,scope.Token);
                 });
@@ -365,7 +388,7 @@ namespace AstralOath.Client.Common
             void BindAssignment(GameButton button,Action edit)
             {
                 button.FeedbackSound=GameUiFeedback.Sound.Silent;
-                button.Bind(scope,_=>
+                button.BindBack(scope,()=>
                 {
                     if(adding)return Task.CompletedTask;
                     var id=focused>=0&&focused<visible.Length?visible[focused].instanceId:null;
@@ -379,6 +402,7 @@ namespace AstralOath.Client.Common
             for(int i=0;i<4;i++)
             {
                 int index=i;
+                BindPositionActions(index);
                 BindAssignment(ui.Require<GameButton>("position"+i),()=>PickPosition(index));
             }
             BindAssignment(toggle,ToggleHero);
@@ -506,7 +530,7 @@ namespace AstralOath.Client.Common
                     {
                         cardArt[i]?.Dispose();cardArt[i]=null;assigned[i]=hero;
 
-                        card.DisplayPower(Name(hero),card.Root.GetComponent<BindingMap>().Require<Image>("portrait").sprite,hero.role,hero.element,hero.stars,hero.combatPower);
+                        card.DisplayPower(Name(hero),card.Root.GetComponent<BindingMap>().Require<Image>("portrait").sprite,hero.role,hero.element,hero.stars,hero.combatPower,hero.skillPlus,hero.favorite,hero.representative);
                         HeroGradeStars.ShowRoster(card.Root.GetComponent<BindingMap>(),hero.stars,hero.awakenings);
                     }
                     if(cardArt[i]==null)
@@ -524,6 +548,8 @@ namespace AstralOath.Client.Common
                     FocusedRosterScroll.RaiseNearest(count,nearest-start,i=>cards[Slot(i)].Rect.SetAsLastSibling());
                     orderedFocus=nearest;orderedStart=start;orderedCount=count;orderedPool=cards.Count;
                 }
+                if(pendingSeat!=null && (nearest<0 || nearest>=visible.Length || visible[nearest]!=pendingSeat))
+                    ClearSelection();
                 focused=nearest;
                 RefreshRosterAction();
                 if(count==0)return;
@@ -534,6 +560,7 @@ namespace AstralOath.Client.Common
             }
             void Filter(string term)
             {
+                if(pendingSeat!=null)ClearSelection();
                 var q=term.Trim();
                 visible=filters.Apply(heroes.Where(h=>Name(h).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0)).ToArray();
                 ui.Require<GameText>("searchCaption").text=q.Length==0?copy.search:q;
@@ -577,7 +604,7 @@ namespace AstralOath.Client.Common
             rosterVisibility=showRoster=>
             {
                 SetPanelVisible(roster.transform.parent.gameObject,showRoster);SetPanelVisible(toggle.gameObject,showRoster);
-                if(!showRoster){roster.StopMovement();focus.ResetMotion();while(tools.TryCloseOverlay()){}query.DeactivateInputField();}
+                if(!showRoster){ClearSelection();roster.StopMovement();focus.ResetMotion();while(tools.TryCloseOverlay()){}query.DeactivateInputField();}
                 else UpdateCards();
             };
             Canvas.ForceUpdateCanvases();EnsureSquadRows();Filter("");ClearSelection();Apply();BringSquadIntoView();

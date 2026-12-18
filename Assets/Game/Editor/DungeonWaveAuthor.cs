@@ -45,6 +45,7 @@ namespace AstralOath.Editor
                 premultipliedAlpha=true,scale=1
             };
             ConfigureRunArrow(art);
+            ConfigureOutcome(art);
             art.bossHealthBase=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthBase.png");
             art.bossHealthFrame=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthFrame.png");
             art.bossHealthSub=Load<Sprite>(Root+"Res/DungeonWaves/BossHealthSub.png");
@@ -149,6 +150,29 @@ namespace AstralOath.Editor
             ConfigureRunArrow(art);
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssetIfDirty(art);
         }
+        [MenuItem("AstralOath/Author/Dungeon Outcome")]
+        public static void InstallOutcome()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset)??throw new InvalidDataException(Asset);
+            ConfigureOutcome(art);
+            EditorUtility.SetDirty(art);
+            AssetDatabase.SaveAssetIfDirty(art);
+        }
+
+        static void ConfigureOutcome(DungeonWaveArt art)
+        {
+            T Load<T>(string path)where T:Object=>NameAssetDb.LoadAssetAtPath<T>(path)??throw new InvalidDataException(path);
+            art.failIntro=new BattleSkillPresentationAsset
+            {
+                source="effect/uieff_stageclear_failed.scsp",
+                document=Load<TextAsset>(Root+"Res/DungeonWaves/FailIntroSpine.json"),
+                atlas=Load<TextAsset>(Root+"Res/DungeonWaves/FailIntroAtlas.txt"),
+                pageNames=new[]{"uieff_stageclear_failed.sct"},pages=new[]{Load<Texture2D>(Root+"Res/DungeonWaves/FailIntroPage.png")},
+                premultipliedAlpha=true,scale=1
+            };
+            art.stageFail=Load<AudioClip>(Root+"Res/DungeonWaves/StageFail.wav");
+        }
+
         static void ConfigureRunArrow(DungeonWaveArt art)
         {
             const string stem=Root+"Res/DungeonWaves/RunArrow";

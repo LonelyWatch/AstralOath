@@ -17,6 +17,16 @@ namespace AstralOath.Client.BattleScene
         readonly RectTransform canvas;
         readonly DungeonWaveArt art;
         readonly ISkeletonPlayer boss,clear;
+        readonly Func<ISkeletonPlayer> createFailed;
+        ISkeletonPlayer fail;
+        bool failed;
+        ISkeletonPlayer Outcome=>failed?fail:clear;
+        readonly MaterialPropertyBlock outcomeProperties=new MaterialPropertyBlock();
+        static readonly int Opacity=Shader.PropertyToID("_PresentationOpacity");
+        // At 16:44 the stage has recovered its ambient light, with one translucent
+        // layer over both the party and the HUD. Avoid multiplying two blackouts.
+        static readonly Color OutcomeShade=new Color32(17,17,18,194);
+        const float EarliestAdvance=.45f;
         readonly ISkeletonPlayer encounter;
         readonly CanvasGroup entryTitle;
         readonly Image clearMask;
@@ -78,6 +88,7 @@ namespace AstralOath.Client.BattleScene
                 player.Root.SetActive(false);return player;
             }
             boss=Player(art.bossIntro,"DungeonBossIntro");clear=Player(art.clearIntro,"DungeonClear");
+            createFailed=()=>Player(art.failIntro,"DungeonFailed");
             if(art.entryEncounter!=null && art.entryEncounter.document)
             {
                 encounter=Player(art.entryEncounter,"DungeonEncounter");
@@ -96,8 +107,8 @@ namespace AstralOath.Client.BattleScene
             mask.transform.SetParent(canvas,false);var maskRect=(RectTransform)mask.transform;
             maskRect.anchorMin=Vector2.zero;maskRect.anchorMax=Vector2.one;maskRect.offsetMin=maskRect.offsetMax=Vector2.zero;
             var maskCanvas=mask.GetComponent<Canvas>();maskCanvas.overrideSorting=true;maskCanvas.sortingLayerID=owner.sortingLayerID;
-            maskCanvas.sortingOrder=owner.sortingOrder+499;maskCanvas.worldCamera=owner.worldCamera;
-            clearMask=mask.GetComponent<Image>();clearMask.color=new Color(0,0,0,.52f);clearMask.raycastTarget=false;mask.SetActive(false);
+            maskCanvas.sortingOrder=BattleHud.SkillBannerOrder;maskCanvas.worldCamera=owner.worldCamera;
+            clearMask=mask.GetComponent<Image>();clearMask.color=OutcomeShade;clearMask.raycastTarget=false;mask.SetActive(false);
             arrow=Player(art.runArrow,"DungeonNextArrow");
             arrowEmitter=new GameObject("RunArrowEmitter").transform;
             arrowEmitter.gameObject.layer=arrow.Root.layer;
@@ -147,20 +158,54 @@ namespace AstralOath.Client.BattleScene
             sounds.Play(audio,art.unitDeath);
         }
 
-        internal void BeginClear(Action onCompleted)
+        internal void BeginClear(Action onCompleted)=>BeginOutcome(false,onCompleted);
+        internal void BeginDefeat(Action onCompleted)=>BeginOutcome(true,onCompleted);
+
+        void BeginOutcome(bool defeat,Action onCompleted)
         {
             if(disposed || IsRunning || HoldingClear)throw new InvalidOperationException("A dungeon presentation is already owned.");
+            if(defeat)fail??=createFailed();
+            failed=defeat;
             completed=onCompleted??throw new ArgumentNullException(nameof(onCompleted));
             arrival=false;phase=3;elapsed=0;clearLoop=false;clearMask.gameObject.SetActive(true);
-            clear.Root.SetActive(true);clear.Play(art.clearStartAnimation,false);clearStartSeconds=clear.Duration;Layout();
-            if(art.stageClear)sounds.Play(audio,art.stageClear);
+            stage?.SetCombatPhase(false);
+            Outcome.Root.GetComponent<MeshRenderer>().sortingOrder=BattleHud.SkillBannerOrder+1;
+            Outcome.Root.SetActive(true);
+            Outcome.Play(failed?"start":art.clearStartAnimation,false);
+            clearStartSeconds=Outcome.Duration;
+            Layout();
+            var clip=failed?art.stageFail:art.stageClear;
+            if(clip)sounds.Play(audio,clip);
+        }
+
+        internal void RequestResult()
+        {
+            if(disposed || !IsRunning || phase!=3 || elapsed<EarliestAdvance)return;
+            // Keep ticking the crest until the view owns its portrait and receipt.
+            HoldingClear=true;
+            var callback=completed;completed=null;callback();
+        }
+
+        internal void FadeEmblem(float progress)
+        {
+            if(!HoldingClear || disposed)return;
+            float alpha=1-Mathf.Clamp01(progress);
+            var shade=OutcomeShade;
+            shade.a*=alpha;
+            clearMask.color=shade;
+            if(failed)return; // FAILED remains on the stage above the refund until confirmation.
+            var renderer=Outcome.Root.GetComponent<MeshRenderer>();
+            renderer.GetPropertyBlock(outcomeProperties);
+            outcomeProperties.SetFloat(Opacity,alpha);
+            renderer.SetPropertyBlock(outcomeProperties);
         }
 
         internal void ReleaseClear()
         {
             if(!HoldingClear)return;
+            FadeEmblem(0);
             HoldingClear=false;
-            clear.Stop();clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
+            Outcome.Stop();Outcome.Root.SetActive(false);clearMask.gameObject.SetActive(false);
             stage?.SetCombatPhase(false);
         }
 
@@ -168,21 +213,16 @@ namespace AstralOath.Client.BattleScene
         {
             if(disposed || (!IsRunning && !HoldingClear))return;
             delta=Mathf.Max(0,delta);
-            if(HoldingClear){Layout();clear.Tick(delta);return;}
             if(arrival){TickArrival(delta);return;}
             elapsed+=delta;
             if(phase==3)
             {
-                Layout();clear.Tick(delta);
-                if(!clearLoop && clear.Time>=clear.Duration)
-                {clearLoop=true;clear.Play(art.clearLoopAnimation,true);}
-                if(elapsed>=clearStartSeconds+art.clearHoldSeconds)
-                {
-                    // The clip has finished its required time. Keep the original looping
-                    // crest and the dimmed scene visible while the receipt/portrait load.
-                    HoldingClear=true;
-                    var callback=completed;completed=null;callback?.Invoke();
-                }
+                Layout();Outcome.Tick(delta);
+                if(!clearLoop && Outcome.Time>=Outcome.Duration)
+                {clearLoop=true;Outcome.Play(failed?"loop":art.clearLoopAnimation,true);}
+                // Defeat controls overlay the looping source scene. A victory tap
+                // hands off early, with a bounded fallback for unattended battles.
+                if(IsRunning && elapsed>=clearStartSeconds+(failed?0:art.clearHoldSeconds))RequestResult();
                 return;
             }
             if(phase==0)
@@ -300,7 +340,7 @@ namespace AstralOath.Client.BattleScene
         }
         void Layout()
         {
-            var root=(phase==3?clear:boss).Root.transform;
+            var root=(phase==3?Outcome:boss).Root.transform;
             var point=phase==3?art.clearAnchor:Vector2.one*.5f;
             root.localPosition=new Vector3(canvas.rect.xMin+canvas.rect.width*point.x,canvas.rect.yMin+canvas.rect.height*point.y,-.5f);
             root.localScale=Vector3.one*((phase==3?art.clearScale:art.sourceScale)*canvas.rect.width/art.referenceWidth);
@@ -322,7 +362,8 @@ namespace AstralOath.Client.BattleScene
             runners=Array.Empty<BattlePreviewActor>();
             if(IsRunning && phase!=3)stage?.SetWavePosition(stageOrigin);completed=null;
             StopArrow();boss.Stop();boss.Root.SetActive(false);
-            HoldingClear=false;clear.Stop();clear.Root.SetActive(false);clearMask.gameObject.SetActive(false);
+            FadeEmblem(0);
+            HoldingClear=false;Outcome.Stop();Outcome.Root.SetActive(false);clearMask.gameObject.SetActive(false);
             if(encounter!=null){encounter.Stop();encounter.Root.SetActive(false);}
             if(entryTitle)entryTitle.alpha=0;stage?.SetEntryRunProgress(1);
             sounds.FadeOut();
@@ -330,7 +371,7 @@ namespace AstralOath.Client.BattleScene
         internal void SetPaused(bool value)=>sounds.SetPaused(value);
         public void Dispose()
         {
-            if(disposed)return;Cancel();disposed=true;boss.Dispose();clear.Dispose();encounter?.Dispose();audioOwner.Dispose();
+            if(disposed)return;Cancel();disposed=true;boss.Dispose();clear.Dispose();fail?.Dispose();encounter?.Dispose();audioOwner.Dispose();
             if(audio)UnityEngine.Object.Destroy(audio.gameObject);
             arrowParticles.Dispose();arrow.Dispose();
             if(clearMask)UnityEngine.Object.Destroy(clearMask.gameObject);

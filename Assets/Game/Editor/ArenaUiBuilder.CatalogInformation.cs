@@ -35,11 +35,68 @@ namespace AstralOath.Editor
             if (hero) BuildCatalogHero(card, root, keys);
             else BuildCatalogArtifact(card, root, keys);
             Bind(root, keys.ToArray());
+            if (hero) ConfigureEnemyInfo(root.GetComponent<BindingMap>());
             if (hero) CatalogRectAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             else ArtifactInfoAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             if (hero) SkillAnchorAuthor.ConfigureInformation(root.GetComponent<BindingMap>());
             if (!hero) GalleryAuthor.ConfigureNew(root.GetComponent<BindingMap>());
+            if (!hero) ConfigureOffer(root.GetComponent<BindingMap>(), true);
             Save(root.gameObject, hero ? HeroInformationPath : ArtifactInformationPath);
+        }
+
+        public static void GenerateEnemyInfo()
+        {
+            font = Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            var root = PrefabUtility.LoadPrefabContents(HeroInformationPath);
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                ConfigureEnemyInfo(map);
+                CatalogRectAuthor.ConfigureNew(map);
+                if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInformationPath))throw new System.InvalidOperationException(HeroInformationPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        private static void ConfigureEnemyInfo(BindingMap map)
+        {
+            var card=(RectTransform)map.Require<GameText>("name").transform.parent;
+            if(card.Find("EnemyImmunity"))return;
+            var box=Area(card,"EnemyImmunity",.628f,.891f,.350f,.080f);
+            var toggle=Button(box,BagArt("_btn_small_black"),new Color(1,1,1,.88f));
+            var title=Text(box,"Caption",null,27,0,0,.92f,1,new Color32(190,187,188,255),TextAlignmentOptions.Center);
+            var arrow=Picture(box,"Arrow",Load<Sprite>(Common+"Textures/FeatureNotice/cm_icon_etcarrow.png"),.884f,.30f,.063f,.40f,true);
+            arrow.color=new Color32(142,142,149,255);
+            var popup=Area(box,"Popup",0,0,1,1);
+            popup.anchorMin=popup.anchorMax=new Vector2(.5f,1);popup.pivot=new Vector2(.5f,0);
+            popup.sizeDelta=new Vector2(428,200);popup.anchoredPosition=new Vector2(0,10);
+            var backdrop=Area(popup,"Backdrop",0,0,1,1);
+            // Account for the shadow padding of the shared source frame outside the text area.
+            backdrop.offsetMin=new Vector2(-43,-52);backdrop.offsetMax=new Vector2(48,43);
+            Paint(backdrop,CommonArt("_box_black_white"),Color.white,true,true).pixelsPerUnitMultiplier=1f/1.5f;
+            var heading=Text(popup,"Heading",null,28,0,0,1,1);
+            heading.rectTransform.anchorMin=heading.rectTransform.anchorMax=Vector2.up;
+            heading.rectTransform.pivot=Vector2.up;heading.rectTransform.sizeDelta=new Vector2(360,48);
+            heading.rectTransform.anchoredPosition=new Vector2(34,-14);
+            var row=Area(popup,"ImmuneRow",0,0,1,1);
+            row.anchorMin=row.anchorMax=row.pivot=new Vector2(.5f,1);
+            row.sizeDelta=new Vector2(360,46);
+            var icon=Picture(row,"Icon",null,0,0,.12f,1,true);
+            var label=Text(row,"Name",null,26,.15f,0,.85f,1,new Color32(205,94,84,255));
+            var hit=Paint(row,null,Color.clear,true);
+            hit.raycastTarget=true;
+            Bind(row,("icon",icon),("name",label));
+            Bind(box,("toggle",toggle),("title",title),("heading",heading),("arrow",arrow),
+                ("popup",popup.gameObject),("row",row.GetComponent<BindingMap>()));
+            row.gameObject.SetActive(false);popup.gameObject.SetActive(false);box.gameObject.SetActive(false);
+            var serialized=new SerializedObject(map);
+            var entries=serialized.FindProperty("entries");
+            var index=entries.arraySize++;
+            var entry=entries.GetArrayElementAtIndex(index);
+            entry.FindPropertyRelative("key").stringValue="enemyImmunity";
+            entry.FindPropertyRelative("component").objectReferenceValue=box.GetComponent<BindingMap>();
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            map.Validate();
         }
 
         private static void BuildCatalogHero(RectTransform card, RectTransform root, List<(string Key, Object Target)> keys)

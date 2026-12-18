@@ -22,7 +22,10 @@ namespace AstralOath.Client.Common
             rect.anchoredPosition=new Vector2(right-image.sprite.rect.width*(1-rect.pivot.x),rect.anchoredPosition.y);
         }
 
-        public void DisplayPower(string name,Sprite portrait,Sprite role,Sprite element,int stars,int combatPower)
+        private NotificationBadgeBinder enhancement;
+
+        public void DisplayPower(string name,Sprite portrait,Sprite role,Sprite element,int stars,int combatPower,
+            int skillPlus=0,bool favorite=false,bool representative=false)
         {
             Bindings.Require<GameText>("name").text=name;
             var face=Bindings.Require<Image>("portrait");
@@ -40,6 +43,11 @@ namespace AstralOath.Client.Common
                 PlaceLeft(image.rectTransform,elementX+33+10*i);
                 Set(image,i<stars?star:null);
             }
+            var bonus=Bindings.Require<BindingMap>("skillPlus");
+            (enhancement??=new NotificationBadgeBinder(bonus)).Set(false,skillPlus);
+            PlaceLeft((RectTransform)bonus.transform,elementX+33+10*Mathf.Clamp(stars-1,0,5)+24);
+            Bindings.Require<Image>("favoritePlate").enabled=Bindings.Require<Image>("favorite").enabled=favorite;
+            Bindings.Require<Image>("representative").enabled=representative;
             var power=Bindings.Require<GameText>("power");
             power.text=number;
             power.enabled=true;
@@ -58,7 +66,7 @@ namespace AstralOath.Client.Common
             var icon=check.rectTransform;
             icon.anchorMin=icon.anchorMax=icon.pivot=Vector2.one*.5f;
             icon.sizeDelta=new Vector2(28.88f,25.76f);
-            icon.anchoredPosition=new Vector2(149.815f,21.84f);
+            icon.anchoredPosition=Bindings.Require<Image>("representative").enabled?new Vector2(117f,-16f):new Vector2(149.815f,21.84f);
             check.gameObject.SetActive(inSquad);
         }
 

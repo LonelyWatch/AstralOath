@@ -57,6 +57,9 @@ internal static class InventoryEndpoints
             ArenaStore sessions, InventoryStore store, SummonCatalog catalog, SummonStore summon, CancellationToken ct) =>
             Handle(app, http, sessions, id => store.RedeemChoice(id, itemId, input, catalog, summon, ct), ct))
             .WithMetadata(new RequestSizeLimitAttribute(2048));
+        inventory.MapPost("/heroes/actions", (HttpContext http, HeroOperation input, ArenaStore sessions,
+            InventoryStore store, CancellationToken ct) => Handle(app, http, sessions, id => store.HeroAction(id, input, ct), ct))
+            .WithMetadata(new RequestSizeLimitAttribute(2048));
         inventory.MapGet("/heroes/{instanceId}/growth", (HttpContext http, string instanceId, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>
             Handle(app, http, sessions, id => store.HeroGrowth(id, instanceId, null, ct), ct));
         inventory.MapPost("/heroes/{instanceId}/growth", (HttpContext http, string instanceId, GrowthCommand input, ArenaStore sessions, InventoryStore store, CancellationToken ct) =>

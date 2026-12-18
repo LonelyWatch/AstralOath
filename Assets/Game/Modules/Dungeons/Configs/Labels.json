@@ -401,6 +401,34 @@
       "text": "可获得的特别奖励"
     },
     {
+      "key": "dungeon.element.fire",
+      "text": "火焰"
+    },
+    {
+      "key": "dungeon.element.wind",
+      "text": "自然"
+    },
+    {
+      "key": "dungeon.element.ice",
+      "text": "寒气"
+    },
+    {
+      "key": "dungeon.element.light",
+      "text": "光明"
+    },
+    {
+      "key": "dungeon.element.dark",
+      "text": "黑暗"
+    },
+    {
+      "key": "dungeon.immunityDetails",
+      "text": "免疫信息"
+    },
+    {
+      "key": "dungeon.immuneTo",
+      "text": "该效果免疫"
+    },
+    {
       "key": "dungeon.immunity",
       "text": "免疫"
     },

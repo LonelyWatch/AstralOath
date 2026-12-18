@@ -101,6 +101,7 @@ namespace AstralOath.Editor
             var art=Area(body,"Growth bag art",0,0,0,0);
             foreach(string stem in new[]{"icon_ma_m8011","icon_ma_m8021","icon_ma_m8031","ma_elemental_1","ma_elemental_3","icon_ma_gradejump_1","icon_ma_awakenjump_1","ma_que006"})
                 Picture(art,stem,InventoryArt("Growth/"+stem),0,0,1,1);
+            Picture(art,"token_hero1",GrowthArt("TokenHero1"),0,0,1,1);
             foreach(string source in new[]{"token_light","ma_moragora1","ma_elemental_2","sp_artibox_3","sp_herobox_3",
                 "icon_eq_stone_equip_2","token_gold","token_crystal","token_ticket_rare","token_ticket_special","token_ticket_moon"})
             {

@@ -23,7 +23,8 @@ CLIPS=(('BossWarning','effect/ui_warning_mark','a6dfd3f5-c18a-4f18-8a6b-15795964
        ('BossEncounter','effect/ui_boss_encounter','2cd23a8e-76e5-4161-b910-3bc3d3b68a7e'),
        ('StageClear','effect/stageclear_base','9ec3cbba-52bd-4140-9a5a-85c12e232edf'),
        ('EntryEncounter','effect/ui_encounter_baner','8d365a04-1586-4e69-9b25-6d0ea6d92c15'),
-       ('UnitDeath','battle/die','de302a08-820c-4055-9cba-6f647a60bd2a'))
+       ('UnitDeath','battle/die','de302a08-820c-4055-9cba-6f647a60bd2a'),
+       ('StageFail','effect/stageclear_fail','0d69a3fb-3118-40fa-b17c-d43b6ed0bc99'))
 STARTUP_FRAMES=5120
 def sha(data):return hashlib.sha256(data).hexdigest()
 

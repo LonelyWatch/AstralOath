@@ -1,0 +1,193 @@
+#if UNITY_EDITOR
+using System.Reflection;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine.TestTools;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Home;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.UI;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class HeroActionUiTests
+    {
+        const string HeroPage = "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab";
+
+        [Test]
+        public void TransferStartsClosedAndProvidesTwelveSlotsAndExplicitConfirmation()
+        {
+            var page=AssetDatabase.LoadAssetAtPath<GameObject>(HeroPage).GetComponent<BindingMap>();
+            var transfer=page.Require<BindingMap>("transfer");
+            Assert.That(transfer.gameObject.activeSelf,Is.False);
+            Assert.That(page.Require<GameObject>("transferPrompt").activeSelf,Is.False);
+            var prompt=page.Require<BindingMap>("transferQuestion");
+            Assert.That(prompt.Require<GameButton>("confirm"),Is.Not.SameAs(prompt.Require<GameButton>("cancel")));
+            for(int i=0;i<12;i++)
+            {
+                var slot=transfer.Require<RectTransform>("slot"+i);
+                Assert.That(slot.GetComponentInChildren<Image>(true).sprite,Is.Not.Null);
+                if(i==0) continue;
+                var previous=transfer.Require<RectTransform>("slot"+(i%3==0?i-3:i-1));
+                if(i%3==0) Assert.That(slot.anchorMax.y,Is.LessThan(previous.anchorMin.y));
+                else Assert.That(slot.anchorMin.x,Is.GreaterThan(previous.anchorMax.x));
+            }
+            var art=page.Require<BindingMap>("bagGrowth").Require<RectTransform>("icons");
+            Assert.That(art.Find(NodeLabel.Path("token_hero1")).GetComponent<Image>().sprite,Is.Not.Null);
+        }
+
+        sealed class TransferPreviewWire : HttpMessageHandler
+        {
+            public int Posts;
+            public string Heroes;
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                if(request.Method==HttpMethod.Post)Posts++;
+                Assert.That(request.Method,Is.EqualTo(HttpMethod.Get),"Preview and cancellation cannot commit a transfer.");
+                Assert.That(request.RequestUri.AbsolutePath,Is.EqualTo("/api/inventory/heroes"));
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(Heroes)});
+            }
+        }
+
+        [UnityTest,Timeout(30000)]
+        public IEnumerator TransferPreviewProtectsMarkedHeroesAndCancelsWithoutPosting()
+        {
+            const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+            var size=new Vector2Int(2348,1320);
+            using var render = new AnchorRenderScope(size);
+            using var scope = new BindingScope(default);
+            var instance=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HeroPage),render.Root.transform,false);
+            var page=instance.GetComponent<BindingMap>();
+            var view=new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var heroes=Enumerable.Range(0,5).Select(i=>new HeroInventoryItem {
+                instanceId="Transfer"+i,templateId=art.heroes[i].id,stars=3,level=5,
+                canTransfer=i==0,locked=i==1,favorite=i==2,representative=i==3,
+                transferGold=800,transferStones=1,transferFlower="ma_elemental_1",transferFlowers=4
+            }).ToArray();
+            var roster=new HeroInventorySnapshot{capacity=1000,used=heroes.Length,heroes=heroes};
+            var binder=new HeroInventoryBinder(view,art,global::AstralOath.Editor.TestCharacterArt.Open(scope),
+                SummonClarityTests.Chinese(),_=>Task.FromResult(roster),()=>Task.CompletedTask);
+            var open=binder.OpenAsync(true,scope,roster,null);
+            while (!open.IsCompleted)yield return null;
+            open.GetAwaiter().GetResult();
+            var wire=new TransferPreviewWire{Heroes=JsonUtility.ToJson(roster)};
+            using var api=new HeroInventoryApi(new System.Uri("http://127.0.0.1:1"),_=>Task.FromResult("test"),default);
+            var field=typeof(HeroInventoryApi).GetField("http",flags);
+            ((HttpClient)field.GetValue(api)).Dispose();
+            field.SetValue(api,new HttpClient(wire));
+            var network=typeof(HeroInventoryBinder).GetField("growthApi",flags);
+            network.SetValue(binder,api);
+            var entry=page.Require<GameButton>("openTransfer");
+            var transfer=page.Require<BindingMap>("transfer");
+            var selected=(List<string>)typeof(HeroInventoryBinder).GetField("transferSelection",flags).GetValue(binder);
+            var scroll=page.Require<ScrollRect>("rosterScroll");
+            void Click(int i) => scroll.content.GetComponentsInChildren<GameButton>()
+                .Single(b=>b.transform.parent==scroll.content && b.gameObject.name==NodeLabel.Format(heroes[i].instanceId))
+                .onClick.Invoke();
+            void Record(string label)
+            {
+                var path=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                if(string.IsNullOrEmpty(path))return;
+                render.Layer();
+                render.Capture(new AnchorRenderScope.Frame {state=label,crop=new Rect(0,0,size.x,size.y)},path,null);
+            }
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(entry.isActiveAndEnabled,Is.True);
+            entry.onClick.Invoke();
+            float deadline=Time.realtimeSinceStartup+6;
+            while (!transfer.gameObject.activeSelf || !entry.interactable)
+            {
+                Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"Transfer page was not opened.");
+                yield return null;
+            }
+            yield return null;
+            Record("TransferEmpty");
+            Click(0);
+            CollectionAssert.AreEqual(new[]{heroes[0].instanceId},selected);
+            Assert.That(transfer.Require<GameText>("count0").text,Is.EqualTo("800"));
+            yield return null;
+            Record("TransferOne");
+            var protectedRow=scroll.content.GetComponentsInChildren<GameButton>()
+                .Single(b=>b.transform.parent==scroll.content && b.gameObject.name==NodeLabel.Format(heroes[1].instanceId));
+            var mask=protectedRow.GetComponent<BindingMap>().Require<Image>("focusShade");
+            Assert.That(mask.enabled && mask.color.a>.5f,Is.True,"Protected heroes stay shaded after layout.");
+            var occupied=transfer.Require<RectTransform>("slot0").GetComponentInChildren<GameButton>();
+            occupied.onClick.Invoke();
+            Assert.That(selected,Is.Empty);
+            Click(1);
+            Assert.That(selected,Is.Empty,"Manually selecting a locked hero must be ignored.");
+            transfer.Require<GameButton>("auto").onClick.Invoke();
+            CollectionAssert.AreEqual(new[]{heroes[0].instanceId},selected);
+            yield return new WaitForSecondsRealtime(1.9f);
+            transfer.Require<GameButton>("submit").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.45f);
+            var dialog=page.Require<GameObject>("transferPrompt");
+            Assert.That(dialog.activeInHierarchy,Is.True);
+            Record("TransferConfirm");
+            page.Require<BindingMap>("transferQuestion").Require<GameButton>("cancel").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(dialog.activeSelf,Is.False);
+            CollectionAssert.AreEqual(new[]{heroes[0].instanceId},selected);
+            Assert.That(wire.Posts,Is.Zero);
+            network.SetValue(binder,null);
+        }
+
+        [Test]
+        public void HeroPreferencesFollowTheSelectedInstanceAndFilterCheckboxIsScoped()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            var instance=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HeroPage),render.Root.transform,false);
+            var page=instance.GetComponent<BindingMap>();
+            var view=new HeroInventory();
+            const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Public;
+            typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var scope=global::AstralOath.Editor.TestCharacterArt.Scope(instance);
+            var images=global::AstralOath.Editor.TestCharacterArt.Open(scope);
+            var locale=new LocaleService(new System.Collections.Generic.Dictionary<string,System.Collections.Generic.IReadOnlyDictionary<string,string>>
+                {{"zh-Hans",new System.Collections.Generic.Dictionary<string,string>{{"home.heroAction.rarity","{0}★"}}}},"zh-Hans","ja","ja");
+            var binder=new HeroInventoryBinder(view,art,images,locale,null,null);
+            void Set(string name,object value)=>typeof(HeroInventoryBinder).GetField(name,flags).SetValue(binder,value);
+            void Run(string name,params object[] args)=>typeof(HeroInventoryBinder).GetMethod(name,flags).Invoke(binder,args);
+            Set("inventoryMap",page);
+            Run("BindHeroActions",scope);
+            for(int i=0;i<4;i++)
+            {
+                Set("selected",new HeroInventoryItem { representative=i==0,favorite=i==1,locked=i==2 });
+                Run("PaintHeroActions");
+                for(int j=0;j<3;j++)
+                {
+                    Assert.That(page.Require<Image>("heroPlate"+j).enabled,Is.EqualTo(i==j));
+                    Assert.That(page.Require<Image>("heroOn"+j).enabled,Is.EqualTo(i==j));
+                    Assert.That(page.Require<Image>("heroIcon"+j).enabled,Is.EqualTo(i!=j));
+                }
+            }
+            var transfer=page.Require<BindingMap>("transfer");
+            // BindForWindow deliberately ignores hidden controls. Simulate opening the
+            // transfer page without invoking a network call or granting anything.
+            for(var parent=transfer.transform;parent;parent=parent.parent)parent.gameObject.SetActive(true);
+            Assert.That(transfer.Require<GameButton>("options").isActiveAndEnabled,Is.True);
+            transfer.Require<GameButton>("options").onClick.Invoke();
+            Assert.That(transfer.Require<GameObject>("filter").activeSelf,Is.True);
+            transfer.Require<GameButton>("exclude").onClick.Invoke();
+            Assert.That(transfer.Require<Image>("check").enabled,Is.True);
+            scope.Dispose();
+            Assert.That(transfer.gameObject.activeSelf,Is.False);
+            transfer.gameObject.SetActive(true);
+            transfer.Require<GameButton>("exclude").onClick.Invoke();
+            Assert.That(transfer.Require<Image>("check").enabled,Is.True,"Closing the page should remove click listeners.");
+        }
+    }
+}
+#endif

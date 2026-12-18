@@ -64,30 +64,60 @@ namespace AstralOath.Client.FoundationDemo
             float x=36;
             void Tag(string type,Sprite sprite,string id)
             {
-                var image=map.Require<Image>(type);image.sprite=sprite;image.enabled=sprite;var text=map.Require<GameText>(type+"Name");text.text=copy.Resolve("summon.reveal."+type+"."+id);PlaceEnemyTag(image.rectTransform,x,44);x+=44;float width=text.preferredWidth+4;PlaceEnemyTag(text.rectTransform,x,width);x+=width+7;
+                var image=map.Require<Image>(type);image.sprite=sprite;image.enabled=sprite;var text=map.Require<GameText>(type+"Name");text.text=copy.Resolve(type=="element"?"dungeon.element."+id:"summon.reveal."+type+"."+id);PlaceEnemyTag(image.rectTransform,x,44);x+=44;float width=text.preferredWidth+4;PlaceEnemyTag(text.rectTransform,x,width);x+=width+7;
             }
             string affinity=element.ToLowerInvariant();Tag("element",glyphs.heroes.FirstOrDefault(h=>h.elementId==affinity)?.element,affinity);Tag("role",glyphs.heroes.FirstOrDefault(h=>h.heroClass==MonsterRole(monster.role))?.role,MonsterRole(monster.role));Tag("zodiac",glyphs.heroes.FirstOrDefault(h=>h.zodiac==MonsterZodiac(monster.zodiac))?.zodiacIcon,MonsterZodiac(monster.zodiac));
             var output=map.Require<RawImage>("animated");map.Require<Image>("illustration").gameObject.SetActive(false);var source=monster.portrait?monster.portrait:monster.model;
-            var portrait=new HeroRosterPortrait(output,1024,true,220000,1.19f,.18f,matchSurfaceAspect:true);
-            scope.Add(portrait.Dispose);if(!source||!portrait.ShowSource(source.CreateSource(),monster.skin))throw new InvalidOperationException("Missing original enemy portrait.");Canvas.willRenderCanvases+=portrait.Tick;scope.Add(()=>Canvas.willRenderCanvases-=portrait.Tick);
+            var portrait=new HeroRosterPortrait(output,1024,false,220000,monster.portrait ? .86f : 1.19f,.105f,matchSurfaceAspect:true);
+            scope.Add(portrait.Dispose);if(!source||!portrait.ShowSource(source.CreateSource(),monster.skin))throw new InvalidOperationException("Missing original enemy portrait.");
             var inspect=new InspectionPanel(map.Require<GameObject>("skillTemplate"),(RectTransform)view.Root.transform,scope.Token);Canvas.willRenderCanvases+=inspect.Tick;scope.Add(()=>{Canvas.willRenderCanvases-=inspect.Tick;inspect.Dispose();});
-            var skills=monster.skills.OrderBy(s=>s.slot).ToArray();
+            var skills=monster.skills.OrderByDescending(s=>s.passive).ThenBy(s=>s.slot).ToArray();
             for(int i=0;i<3;i++)
             {
                 var button=map.Require<GameButton>("skill"+i);var skill=i<skills.Length?skills[i]:null;button.gameObject.SetActive(skill!=null);if(skill==null)continue;
+                // Enemy information has no imprint line. The first skill row sits directly under the introduction.
+                var slot=(RectTransform)button.transform;
+                slot.anchoredPosition+=Vector2.up*121.5f;
                 var icon=map.Require<Image>("skillIcon"+i);icon.sprite=skill.icon;icon.enabled=icon.sprite;map.Require<Image>("skillSoul"+i).enabled=false;var anchor=icon.rectTransform;GameLongPress hold=null;
                 hold=HoldTooltipBinding.Bind(button.gameObject,scope,()=>inspect.ShowSkill(anchor,new InfoPanelBinder.Card(skill.icon,copy.Resolve(skill.nameKey),copy.Resolve(skill.descriptionKey),cooldown:skill.cooldownTurns>0?string.Format(copy.Resolve("dungeon.skillCooldown"),skill.cooldownTurns):null),monster.relatedStatuses.Where(status=>skill.relatedStatusIds.Contains(status.sourceId)).Select(status=>InfoPanelBinder.Card.Related(status.icon,copy.Resolve(status.nameKey),copy.Resolve(status.descriptionKey),true,status.debuff)).ToArray(),preferRight:true,hold:hold));
             }
             if(monster.immunities.Length>0)
-            {
-                var strip=(RectTransform)new GameObject("Immunities",typeof(RectTransform)).transform;strip.SetParent(card,false);strip.anchorMin=strip.anchorMax=new Vector2(1,0);strip.pivot=Vector2.one;strip.anchoredPosition=new Vector2(-30,120);strip.sizeDelta=new Vector2(430,70);scope.Add(()=>{if(!strip)return;if(Application.isPlaying)Object.Destroy(strip.gameObject);else Object.DestroyImmediate(strip.gameObject);});
-                var label=new GameObject("Label",typeof(RectTransform),typeof(GameText));label.transform.SetParent(strip,false);var text=label.GetComponent<GameText>();text.font=map.Require<GameText>("intro").font;text.fontSize=27;text.text=copy.Resolve("dungeon.immunity");text.color=new Color32(180,177,177,255);text.raycastTarget=false;var lr=(RectTransform)label.transform;lr.sizeDelta=new Vector2(90,50);lr.anchoredPosition=new Vector2(-160,0);
-                for(int i=0;i<monster.immunities.Length;i++)
-                {
-                    var status=monster.immunities[i];var item=new GameObject("Immunity"+i,typeof(RectTransform),typeof(Image));item.transform.SetParent(strip,false);var rect=(RectTransform)item.transform;rect.sizeDelta=new Vector2(50,50);rect.anchoredPosition=new Vector2(-75+i*60,0);var image=item.GetComponent<Image>();image.sprite=status.icon;image.preserveAspect=true;GameLongPress hold=null;hold=HoldTooltipBinding.Bind(item,scope,()=>inspect.Show(rect,InfoPanelBinder.Card.Related(status.icon,copy.Resolve(status.nameKey),copy.Resolve(status.descriptionKey),true,true),preferRight:true,hold:hold));
-                }
-            }
+                BindImmunities(map.Require<BindingMap>("enemyImmunity"),monster.immunities,copy,scope,inspect);
             view.Show();
+        }
+
+        static void BindImmunities(BindingMap ui,MonsterImmunityArt[] entries,ILocaleService copy,BindingScope scope,InspectionPanel inspect)
+        {
+            ui.gameObject.SetActive(true);
+            ui.Require<GameText>("title").text=copy.Resolve("dungeon.immunityDetails");
+            ui.Require<GameText>("heading").text=copy.Resolve("dungeon.immuneTo");
+            var panel=ui.Require<GameObject>("popup");
+            var arrow=ui.Require<Image>("arrow").rectTransform;
+            var template=ui.Require<BindingMap>("row");
+            ((RectTransform)panel.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,82+46*entries.Length);
+            for(int i=0;i<entries.Length;i++)
+            {
+                var status=entries[i];
+                var row=Object.Instantiate(template,panel.transform,false);
+                row.name="ImmuneRow"+i;
+                var anchor=(RectTransform)row.transform;
+                anchor.anchoredPosition=new Vector2(0,-62-46*i);
+                var icon=row.Require<Image>("icon");
+                icon.sprite=status.icon;
+                icon.enabled=icon.sprite;
+                row.Require<GameText>("name").text=copy.Resolve(status.nameKey);
+                row.gameObject.SetActive(true);
+                GameLongPress hold=null;
+                hold=HoldTooltipBinding.Bind(row.gameObject,scope,()=>inspect.Show(anchor,
+                    InfoPanelBinder.Card.Related(status.icon,copy.Resolve(status.nameKey),copy.Resolve(status.descriptionKey),true,true),preferRight:false,hold:hold));
+            }
+            void Expand(bool show)
+            {
+                arrow.localRotation=Quaternion.Euler(0,0,show?0:180);
+                panel.SetActive(show);
+            }
+            Expand(false);
+            ui.Require<GameButton>("toggle").BindForWindow(scope,()=>Expand(!panel.activeSelf));
         }
     }
 }

@@ -62,7 +62,7 @@ namespace AstralOath.Client.Tests
                 {
                     var pointer = new PointerEventData(system) { pointerId = id, button = PointerEventData.InputButton.Left };
                     ExecuteEvents.Execute(obj, pointer, ExecuteEvents.pointerDownHandler);
-                    yield return new WaitForSecondsRealtime(.55f);
+                    yield return new WaitForSecondsRealtime(.16f);
                     Assert.That(held, Is.EqualTo(id == -1 ? 1 : 2));
                     ExecuteEvents.Execute(obj, pointer, ExecuteEvents.pointerUpHandler);
                     ExecuteEvents.Execute(obj, pointer, ExecuteEvents.pointerClickHandler);
@@ -77,7 +77,7 @@ namespace AstralOath.Client.Tests
 
                 ExecuteEvents.Execute(obj, mouse, ExecuteEvents.pointerDownHandler);
                 mouse.position += Vector2.one * 100f;
-                yield return new WaitForSecondsRealtime(.55f);
+                yield return new WaitForSecondsRealtime(.16f);
                 ExecuteEvents.Execute(obj, mouse, ExecuteEvents.pointerUpHandler);
                 ExecuteEvents.Execute(obj, mouse, ExecuteEvents.pointerClickHandler);
                 Assert.That(held, Is.EqualTo(2));

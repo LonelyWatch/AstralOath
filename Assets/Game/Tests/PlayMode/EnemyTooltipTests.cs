@@ -93,7 +93,7 @@ namespace AstralOath.Client.Tests
                     var create=social.GetMethod("CreateViewAsync",Private).MakeGenericMethod(typeof(HeroInformation));
                     var view=await (Task<HeroInformation>)create.Invoke(panel,new object[]{registry,assets,scope});
                     Map=view.Root.GetComponent<BindingMap>();
-                    navigation.GetMethod("BindDungeonEnemyDetails",Private).Invoke(null,new object[]{view,monster,10,"dark",glyphs,new Copy(),scope,close});
+                    navigation.GetMethod("BindDungeonEnemyDetails",Private).Invoke(null,new object[]{view,monster,30,"dark",glyphs,new Copy(),scope,close});
                     foreach(var item in Root.GetComponentsInChildren<Transform>(true))item.gameObject.layer=5;
                 };
                 Open=(Task)social.GetMethod("OpenAsync",Private).Invoke(panel,new object[]{show});
@@ -143,6 +143,29 @@ namespace AstralOath.Client.Tests
         {
             using var f=new Fixture();yield return Wait(f.Open);yield return null;Canvas.ForceUpdateCanvases();
             var records=new List<object>();var failures=new List<string>();
+            float shownBy=Time.realtimeSinceStartup+3;
+            while(f.Map.GetComponentsInParent<CanvasGroup>().Any(group=>group.alpha<.999f)&&Time.realtimeSinceStartup<shownBy)
+                yield return null;
+            f.Capture(-1);
+            var monster=AssetDatabase.LoadAssetAtPath<MonsterArt>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/SpiritDBMon1Art.asset");
+            Assert.That(f.Map.Require<Image>("skillIcon0").sprite,Is.EqualTo(monster.skills.Single(x=>x.passive).icon));
+            Assert.That(f.Bounds(f.Map.Require<Image>("skillIcon0").rectTransform).center.y,Is.EqualTo(-27f).Within(6f));
+            var immunity=f.Map.Require<BindingMap>("enemyImmunity");
+            var toggle=immunity.Require<GameButton>("toggle");
+            var popup=immunity.Require<GameObject>("popup");
+            Assert.That(popup.activeSelf,Is.False);
+            toggle.onClick.Invoke();yield return null;
+            Assert.That(popup.activeInHierarchy,Is.True);
+            Assert.That(popup.GetComponentsInChildren<GameLongPress>().Length,Is.EqualTo(monster.immunities.Length));
+            foreach(var hit in popup.GetComponentsInChildren<GameLongPress>())
+            {
+                var status=hit.GetComponent<BindingMap>().Require<Image>("icon");
+                Assert.That(status.isActiveAndEnabled && status.sprite,Is.True);
+                Assert.That(hit.GetComponent<Image>().raycastTarget,Is.True);
+            }
+            f.Capture(-2);
+            toggle.onClick.Invoke();yield return null;
+            Assert.That(popup.activeSelf,Is.False);
             for(int i=0;i<3;i++)
             {
                 var icon=f.Map.Require<Image>("skillIcon"+i);Assert.That(icon.isActiveAndEnabled,Is.True);

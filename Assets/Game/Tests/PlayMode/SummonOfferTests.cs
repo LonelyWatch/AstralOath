@@ -1,0 +1,244 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Home;
+using AstralOath.Client.Summon;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
+using Page = AstralOath.Client.Tests.SummonClarityTests.Page;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class SummonOfferTests
+    {
+        private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        private const string Preview = "Summon.FeaturedSkillPreview";
+        private static readonly Vector2Int Source = new Vector2Int(2348, 1320);
+
+        private static void Offer(SummonState state)
+        {
+            var start = new DateTimeOffset(2026, 12, 19, 1, 50, 26, TimeSpan.Zero);
+            state.serverTimeUtc = start.ToString("O");
+            state.skystones = 260;
+            state.bookmarks = 55;
+            state.wishHeroes = new[] { "c1002", "c1006", "c1007", "c1009", "c1015", "c1016", "c1019" };
+            state.banners[0].bookmarksPerDraw = 5;
+            state.banners = state.banners.Append(new SummonBanner
+            {
+                id = "ravi", revision = "test", payment = "bookmarks",
+                endUtc = start.AddDays(19).AddHours(9).AddMinutes(7.8).ToString("O"),
+                featuredHero = "c1019", featuredArtifact = "efw01", misses = 0,
+                bookmarksPerDraw = 5, guaranteeAfter = 120, entries = Array.Empty<SummonEntry>(),
+                featuredHeroes = new[] { new SummonFeature
+                    { heroId = "c1019", skillId = "c1019.s3", poster = "ravi", background = "forest" } }
+            }).ToArray();
+        }
+
+        private static void Capture(AnchorRenderScope render, string state)
+        {
+            var output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            if (string.IsNullOrEmpty(output)) return;
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            var size = render.Resolution;
+            render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, size.x, size.y) }, output, null);
+        }
+
+        [UnityTest]
+        public IEnumerator OfferUsesServerMinuteAndNamesTheGuaranteedHero()
+        {
+            foreach (var size in new[] { Source, new Vector2Int(2464, 1200), new Vector2Int(1536, 1152) })
+            {
+                using var render = new AnchorRenderScope(size);
+                using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+                yield return null;
+                yield return null;
+                Capture(render, "Offer");
+                var timer = page.map.Require<GameText>("eventCountdown");
+                var pity = page.map.Require<GameText>("pity");
+                Assert.That(timer.text, Is.EqualTo("19天 9小时 7分后结束"));
+                Assert.That(pity.text, Does.Contain("萝菲").And.Contain("120次"));
+                Assert.That(pity.text, Does.Contain("<color="));
+                Assert.That(timer.color.b, Is.GreaterThan(timer.color.r));
+                Assert.That(pity.isTextOverflowing || timer.isTextOverflowing, Is.False);
+                page.map.Require<GameButton>("covenant").onClick.Invoke();
+                yield return null;
+                Assert.That(page.map.Require<GameObject>("eventTimerRow").activeSelf, Is.False);
+                Assert.That(pity.text, Is.Empty);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WishNamesRemainReadableOnWhiteCostumes()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return null;
+            yield return null;
+            Capture(render, "Seven");
+            var strip = render.Corners(page.map.Require<RectTransform>("wishCaptionStrip"));
+            Assert.That(strip[2].x - strip[0].x, Is.EqualTo(Source.x).Within(4));
+            for (int i = 0; i < 7; i++)
+            {
+                var label = page.map.Require<GameText>("wishHero" + i + "Name");
+                Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.GreaterThanOrEqualTo(.18f));
+                Assert.That(label.fontSharedMaterial.GetFloat("_FaceDilate"), Is.GreaterThanOrEqualTo(.12f));
+                Assert.That(label.isTextOverflowing, Is.False);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PosterAndRateClicksOpenTheMatchingCatalogWithoutClosingTheListing()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(state =>
+            {
+                Offer(state);
+                state.banners.Last().entries = new[]
+                {
+                    new SummonEntry { kind = "hero", templateId = "c1019", stars = 5, weight = 1, featured = true },
+                    new SummonEntry { kind = "artifact", templateId = "ef302", stars = 3, weight = 1 }
+                };
+            }, render, SummonClarityTests.Chinese());
+            string hit = null;
+            page.binder.OpenInformation = (hero, id, ct) =>
+            {
+                hit = (hero ? "hero " : "artifact ") + id;
+                return Task.CompletedTask;
+            };
+            void Tap(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
+            Tap("inspectFeatured");
+            Assert.That(hit, Is.EqualTo("hero c1019"));
+            Tap("inspectArtifact");
+            Assert.That(hit, Is.EqualTo("artifact efw01"));
+            Tap("info");
+            Tap("infoRatesTab");
+            yield return null;
+            foreach (var kind in new[] { "Hero", "Artifact" })
+            {
+                var column = page.map.Require<RectTransform>("info" + kind + "Column");
+                var button = column.GetComponentsInChildren<GameButton>().Single(b => b.enabled);
+                button.onClick.Invoke();
+                Assert.That(hit, Is.EqualTo(kind == "Hero" ? "hero c1019" : "artifact ef302"));
+                Assert.That(page.map.Require<GameObject>("infoPanel").activeInHierarchy, Is.True);
+            }
+        }
+
+        [UnityTest, Timeout(45000)]
+        public IEnumerator InformationDoesNotFreezeThePlayingSkill()
+        {
+            int? saved = PlayerPrefs.HasKey(Preview) ? PlayerPrefs.GetInt(Preview) : (int?)null;
+            PlayerPrefs.SetInt(Preview, 1);
+            try
+            {
+                using var render = new AnchorRenderScope(Source);
+                using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+                var output = page.map.Require<RawImage>("featuredSkillCanvas");
+                double deadline = Time.realtimeSinceStartupAsDouble + 20;
+                while ((!output.enabled || output.color.a < .8f) && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(output.enabled, Is.True);
+                page.map.Require<GameButton>("info").onClick.Invoke();
+                yield return null;
+                var player = typeof(SummonWindowBinder).GetField("featuredSkill", Private).GetValue(page.binder);
+                double Elapsed() => (double)player.GetType().GetField("elapsed", Private).GetValue(player);
+                var first = Elapsed();
+                Capture(render, "OverlayStart");
+                yield return new WaitForSecondsRealtime(.32f);
+                Capture(render, "OverlayLater");
+                Assert.That(page.map.Require<GameObject>("infoPanel").activeInHierarchy, Is.True);
+                Assert.That(Elapsed(), Is.GreaterThan(first + .15d));
+                page.map.Require<GameButton>("infoClose").onClick.Invoke();
+                yield return null;
+                Assert.That(page.map.Require<GameObject>("infoPanel").activeSelf, Is.False);
+                Assert.That(Elapsed(), Is.GreaterThan(first));
+
+                // A summary replaces the whole stage. Its back action starts a fresh
+                // poster, never a frozen frame from the preceding skill.
+                var receipt = new SummonReceipt
+                {
+                    bannerId = "ravi", revision = "test", payment = "bookmarks", count = 1, cost = 5, misses = 1,
+                    results = new[] { new SummonReward { position = 1, kind = "artifact", templateId = "ef302", stars = 3 } }
+                };
+                var play = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private)
+                    .Invoke(page.binder, new object[] { receipt, page.scope.Token, false });
+                page.map.Require<GameButton>("skip").onClick.Invoke();
+                while (!play.IsCompleted) yield return null;
+                play.GetAwaiter().GetResult();
+                page.map.Require<GameButton>("resultClose").onClick.Invoke();
+                Assert.That(output.enabled, Is.False);
+                var art = page.map.Require<CanvasGroup>("featuredOfferLayer");
+                // Canvas renders triggered synchronously while rebinding the poster
+                // may already have advanced the realtime player by part of a frame.
+                Assert.That(Elapsed(), Is.LessThan(0d));
+                Assert.That(art.alpha, Is.EqualTo(Mathf.SmoothStep(0f, 1f, (float)(1d + Elapsed() / .36d))).Within(.002f));
+                yield return new WaitForSecondsRealtime(.48f);
+                Assert.That(art.alpha, Is.EqualTo(1f).Within(.01f));
+            }
+            finally
+            {
+                if (saved.HasValue) PlayerPrefs.SetInt(Preview, saved.Value);
+                else PlayerPrefs.DeleteKey(Preview);
+            }
+        }
+
+        [UnityTest, Timeout(45000)]
+        public IEnumerator SummaryShowsUpdatedGuaranteeAndMaxStatsBesideCurrent()
+        {
+            using var render = new AnchorRenderScope(Source);
+            var locale = SummonClarityTests.Chinese();
+            using var page = new Page(Offer, render, locale);
+            var ids = new[] { "c3052", "ef315", "c3062", "c3052", "ef312", "ef302", "ef302", "c3031", "ef312", "ef321" };
+            var receipt = new SummonReceipt
+            {
+                bannerId = "ravi", revision = "test", payment = "bookmarks", count = 10, cost = 50, misses = 10,
+                results = ids.Select((id, i) => new SummonReward
+                    { position = i + 1, kind = id[0] == 'c' ? "hero" : "artifact", templateId = id, stars = 3, isNew = i != 3 }).ToArray()
+            };
+            var play = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private)
+                .Invoke(page.binder, new object[] { receipt, page.scope.Token, false });
+            page.map.Require<GameButton>("skip").onClick.Invoke();
+            while (!play.IsCompleted) yield return null;
+            play.GetAwaiter().GetResult();
+            yield return null;
+            Capture(render, "Again");
+            var first = (RectTransform)page.map.Require<RectTransform>("resultItems").GetChild(0);
+            var bounds = render.Corners(first);
+            Assert.That(bounds[2].x - bounds[0].x, Is.EqualTo(Source.x * .265f).Within(5));
+            var registry = new UIViewRegistry();
+            registry.Register<ArtifactInformation>();
+            var view = OpenDetail(registry, page);
+            var catalog = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var item = catalog.Find("ef302");
+            new ArtifactInformationBinder(view, item, locale, page.scope, () => { }, showMaximum: true);
+            yield return new WaitForSecondsRealtime(.35f);
+            Capture(render, "TwoColumns");
+            Assert.That(page.map.Require<GameText>("resultGuarantee").text, Does.Contain("110").And.Contain("萝菲"));
+            var map = view.Root.GetComponent<BindingMap>();
+            var grade = map.Require<GameText>("grade");
+            Assert.That(grade.color.b, Is.GreaterThan(grade.color.r));
+            Assert.That(map.Require<GameText>("maxAttack").text, Is.EqualTo(item.template.AttackAt(30).ToString()));
+            Assert.That(map.Require<GameText>("maxHealth").text, Is.EqualTo(item.template.HealthAt(30).ToString()));
+            Assert.That(map.Require<GameText>("maxDescription").text, Does.Contain("20%"));
+            Assert.That(map.Require<GameText>("description").text, Does.Contain("10%"));
+            var a = render.Corners((RectTransform)map.Require<GameText>("name").transform.parent);
+            var b = render.Corners((RectTransform)map.Require<GameText>("maxAttack").transform.parent);
+            Assert.That(a[2].x, Is.LessThan(b[0].x));
+            Assert.That((a[0].x + b[2].x) / 2, Is.EqualTo(Source.x * .5f).Within(3f));
+        }
+
+        private static ArtifactInformation OpenDetail(UIViewRegistry registry, Page page) =>
+            registry.CreateAsync<ArtifactInformation>(new SummonClarityTests.Assets(), page.canvas.transform, page.scope)
+                .GetAwaiter().GetResult();
+    }
+}
+#endif

@@ -5,7 +5,7 @@ namespace AstralOath.Client.BattleScene
 {
     public sealed class DungeonWaveArt : ScriptableObject
     {
-        public BattleSkillPresentationAsset bossIntro,clearIntro;
+        public BattleSkillPresentationAsset bossIntro,clearIntro,failIntro;
         public BattleSkillPresentationAsset entryEncounter;
         public TextAsset entryEncounterCfx;
         public Sprite autoSkillOn,autoSkillOff;
@@ -29,7 +29,7 @@ namespace AstralOath.Client.BattleScene
         // Indexed by BattleElement, using the ringless cm_icon_pro sprites.
         public Sprite[] bossElements=System.Array.Empty<Sprite>();
         public DungeonSkillCharge[] skillCharges=System.Array.Empty<DungeonSkillCharge>();
-        public AudioClip bossWarning,bossEncounter,stageClear;
+        public AudioClip bossWarning,bossEncounter,stageClear,stageFail;
         public AudioClip entryEncounterSound;
         public AudioClip unitDeath;
         public string warningAnimation="uieff_warning_mark",bossAnimation="animation";

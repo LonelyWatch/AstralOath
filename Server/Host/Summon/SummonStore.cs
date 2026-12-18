@@ -184,11 +184,12 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
                 banner.StartUtc, banner.EndUtc, catalog.Entries(banner, wallet.Wishlist), banner.FeaturedHeroes!, banner.Payment));
         }
         var reset = catalog.LastReset(now);
+        var wishes = await ReadWishCandidates(connection, transaction, player, ct);
         return new SummonState(now, IsFree(wallet, DateOnly.FromDateTime(reset.UtcDateTime)), reset.AddDays(1),
             wallet.Bookmarks, wallet.EpicBookmarks, wallet.GoldTransmitStones, wallet.GalaxyBookmarks,
             wallet.MysticMedals, wallet.Skystones, wallet.Wishlist.Heroes!, wallet.Wishlist.Artifacts!,
             catalog.WishHeroCandidates, catalog.WishArtifactCandidates,
-            await ReadOwnedWishCandidates(connection, transaction, player, ct), banners.ToArray(), catalog.NextBannerChangeUtc(now));
+            wishes.Owned, wishes.Acquired, banners.ToArray(), catalog.NextBannerChangeUtc(now));
     }
 
     private static bool IsFree(Wallet wallet, DateOnly period) => wallet.FreePeriod == null || wallet.FreePeriod < period;
@@ -326,7 +327,7 @@ internal sealed record SummonBannerView(string Id, string Revision, string Title
 internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvailable, DateTimeOffset FreeResetUtc,
     int Bookmarks, int EpicBookmarks, int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
     string[] WishHeroes, string[] WishArtifacts, string[] WishHeroCandidates,
-    string[] WishArtifactCandidates, string[] OwnedWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc);
+    string[] WishArtifactCandidates, string[] OwnedWishIds, string[] AcquiredWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc);
 internal sealed record SummonReceipt(string RequestId, string BannerId, string Revision, int Count, string Payment,
     int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1,
     int MysticMedals = 0);

@@ -1,0 +1,11 @@
+{
+  "info": {},
+  "primitive": [
+    {
+      "source": "uieff_stageclear_failed",
+      "ani": "start,loop",
+      "format": "spine",
+      "loop": 1
+    }
+  ]
+}

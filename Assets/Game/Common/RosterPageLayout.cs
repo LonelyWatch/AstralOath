@@ -12,7 +12,7 @@ namespace AstralOath.Client.Common
         public enum Section { Composition,Detail,Header }
         [SerializeField] private BindingMap bindings;
         [SerializeField] private Section section;
-        private bool applying,expanded,powerUsed;
+        private bool applying,expanded,powerUsed,transferMode;
         private static readonly string[] Stats={"attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"};
 
         public void Configure(BindingMap value,Section mode)
@@ -22,6 +22,16 @@ namespace AstralOath.Client.Common
             bindings=value;section=mode;OwnedRects();Apply();SetDirty();
         }
         public void SetExpanded(bool value){if(section!=Section.Composition)throw new InvalidOperationException("Only composition owns sidebar state.");expanded=value;Apply();SetDirty();}
+        public void SetTransferHeader(bool active)
+        {
+            if(section!=Section.Header)throw new InvalidOperationException("Only the header owns roster controls.");
+            if(transferMode==active)return;
+            transferMode=active;
+            var controls=(RectTransform)bindings.Require<GameButton>("expand").transform.parent;
+            Role(controls,"Capacity plus").gameObject.SetActive(!active);
+            Apply();
+            SetDirty();
+        }
         public void NotePowerLayout(bool value){if(section!=Section.Header)throw new InvalidOperationException("Only header owns its caption row.");powerUsed|=value;Apply();SetDirty();}
         public RectTransform[] OwnedRects()=>Layout(false);
         public RectTransform[] FixedRects()
@@ -89,8 +99,8 @@ namespace AstralOath.Client.Common
                 Area(bindings.Require<GameObject>("rosterCollapseIcon").transform as RectTransform,"Unfolded arrow",.15f,.14f,.70f,.72f);
                 var hint=bindings.Require<GameObject>("rosterExpandedHint").GetComponent<RectTransform>();Rect(hint,controls,.035f,.21f,.46f,.82f);Area(hint,"Info",0,.16f,.035f,.55f);Area(hint,"Expanded roster caption",.053f,.03f,.90f,.77f);
                 Rect(Text("rosterCapacity"),controls,.935f,.09f,.061f,.78f);Area(controls,"Capacity plus",.919f,.19f,.017f,.58f);
-                var search=Button("rosterSearchButton");Rect(search,controls,.738f,.102f,.084f,.76f);Area(search,"Search icon",.065f,.18f,.23f,.64f);Rect(Text("rosterSearchCaption"),search,.29f,.03f,.65f,.94f);
-                var filter=Button("rosterFilterButton");Rect(filter,controls,.826f,.102f,.088f,.76f);Area(filter,"Filter icon",.06f,.18f,.22f,.64f);Rect(Text("rosterSortCaption"),filter,.29f,.03f,.66f,.94f);
+                var search=Button("rosterSearchButton");Rect(search,controls,transferMode ? .897f : .738f,.102f,transferMode ? .095f : .084f,.76f);Area(search,"Search icon",.065f,.18f,.23f,.64f);Rect(Text("rosterSearchCaption"),search,.29f,.03f,.65f,.94f);
+                var filter=Button("rosterFilterButton");Rect(filter,controls,transferMode ? .791f : .826f,.102f,transferMode ? .098f : .088f,.76f);Area(filter,"Filter icon",.06f,.18f,.22f,.64f);Rect(Text("rosterSortCaption"),filter,.29f,.03f,.66f,.94f);
                 var power=Image("rosterPowerIcon");
                 if(!powerUsed)Rect(power,filter,.78f,.15f,.18f,.70f);
                 else
@@ -131,7 +141,14 @@ namespace AstralOath.Client.Common
                 Area(overview,"Selected hero category",0,.094f,.078f,.087f);Area(overview,"Hero",.010f,.102f,.038f,.066f);
                 var shelter=Role(overview,"Growth sanctuary");Rect(shelter,overview,.071f,.612f,.172f,.074f);Area(shelter,"Sanctuary",-.092f,-.135f,.32f,1.48f);Area(shelter,"Caption",.20f,.05f,.61f,.90f);Area(shelter,"Right arrow",.90f,.30f,.073f,.39f);
                 Area(overview,"Hero background collection",.070f,.824f,.030f,.057f);
-                for(int i=0;i<4;i++){Area(overview,"Hero action "+i,.071f+i*.050f,.916f,.025f,.052f);if(i>0)Area(overview,"Action divider "+i,.056f+i*.050f,.923f,.00065f,.036f);}
+                // The three preference marks now include their own active plate and inset glyph.
+                // Keep the fourth utility artwork at its natural size.
+                for(int i=0;i<4;i++)
+                {
+                    if(i<3)Area(overview,"Hero action "+i,.075f+i*.057f,.908f,.039f,.065f);
+                    else Area(overview,"Hero action "+i,.253f,.915f,.025f,.052f);
+                    if(i>0)Area(overview,"Action divider "+i,.066f+i*.057f,.923f,.00065f,.036f);
+                }
                 for(int i=0;i<5;i++)Add(Image("artifactSlotStar"+i));Add(Image("artifactSlotLock"));
             }
             int expected=section==Section.Composition?8:section==Section.Header?17:92;

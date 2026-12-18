@@ -105,7 +105,7 @@ namespace AstralOath.Client.Summon
             if (timed)
             {
                 var left = TimeSpan.FromSeconds(deadline - now);
-                string caption = left.TotalDays >= 1 ? F("countdown.days", left.Days, left.Hours)
+                string caption = left.TotalDays >= 1 ? F("countdown.days_full", left.Days, left.Hours, left.Minutes)
                     : left.TotalHours >= 1 ? F("countdown.hours", left.Hours, left.Minutes)
                     : left.Minutes > 0 ? F("countdown.minutes", left.Minutes) : L("countdown.last_minute");
                 view.Text("eventCountdown").text = caption;
@@ -130,6 +130,7 @@ namespace AstralOath.Client.Summon
                 var repeat = view.Button("resultAgain");
                 repeat.interactable = false;
                 repeat.gameObject.SetActive(false);
+                view.Panel("resultHint").SetActive(false);
             }
         }
 

@@ -69,7 +69,7 @@ namespace AstralOath.Client.Common
             double start = startRealtime ?? Time.unscaledTimeAsDouble;
             // A reversal only travels the remaining distance. A close on the opening frame
             // still yields before releasing the caller's click binding.
-            bool limited = !startRealtime.HasValue && (curtain || panel) && seconds > 0f && from != target;
+            bool limited = !startRealtime.HasValue && (curtain || panel || (opacityCurve == null && seconds >= .08f)) && seconds > 0f && from != target;
             if (limited && panel) seconds *= Mathf.Abs(target - from);
             int lastFrame = Time.frameCount;
             float t = 0f;

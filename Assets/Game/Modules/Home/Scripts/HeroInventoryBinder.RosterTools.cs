@@ -68,7 +68,7 @@ namespace AstralOath.Client.Home
         private void RefreshRosterFilters()
         {
             view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterHeaderComposition").GetComponent<RosterPageLayout>().NotePowerLayout(rosterFilters.Sort=="power");
-            if (expanded != rosterFilters.Compact) SetExpanded(rosterFilters.Compact);
+            if (!transferOpen && expanded != rosterFilters.Compact) SetExpanded(rosterFilters.Compact);
             Refresh(resetScroll: true, revealSelected: true);
         }
 

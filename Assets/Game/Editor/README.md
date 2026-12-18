@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 编队与资料入口
+
+`ArenaUiBuilder.GenerateHeroRosterCard` 更新独立横条。已有编队运行 `TeamFormAuthor.InstallSeatIcon` 更新内嵌横条、位置按钮和四个通用等级牌，重连竞技场别名。`ArenaUiBuilder.InstallHeroActions` 更新英雄管理与传送，`GenerateEnemyInfo` 将免疫折叠区加入英雄资料预制。`GenerateSummonUiOnly` 更新召唤入口和神器对比面板。后两者只处理相应模板，完整构建也使用相同配置。
+
 ## 萌新签到资源
 
 执行 `AstralOath.Editor.ArenaUiBuilder.GenerateRookie` 重建萌新签到预制、图标图集及奖励资源，并注册两个 HomeArena 地址。主生成入口也会调用此方法。使用 `ArenaUiBuilder.Validate` 校验实际收集地址和预制绑定。[资源核对](../../../Tools/Attendance/README.md)

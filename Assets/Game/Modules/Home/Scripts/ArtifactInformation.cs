@@ -10,6 +10,19 @@ namespace AstralOath.Client.Home
         public const string Address = "home/artifact-information";
         public override string PrefabPath => Address;
         internal BindingMap Map => Bindings;
+        // Keep the two cards centred as one group. Gallery and other catalog
+        // entries retain their original fullscreen / single-card placement.
+        internal void ShowMaximum(bool visible)
+        {
+            var main = (RectTransform)Bindings.Require<GameText>("name").transform.parent;
+            var side = Bindings.Require<RectTransform>("maxPanel");
+            side.gameObject.SetActive(visible);
+            const float gap = 9f;
+            main.anchoredPosition = new Vector2(visible ? -(side.rect.width + gap) * .5f : 0f, 65f);
+            side.anchoredPosition = new Vector2((main.rect.width + gap) * .5f,
+                main.anchoredPosition.y + (main.rect.height - side.rect.height) * .5f - 5f);
+        }
+
         public void OrientPainting(bool rotated) => LayoutPainting(Bindings,rotated);
 
         // The gallery is a responsive page; only the source pixel margin uses screen height.
@@ -57,6 +70,7 @@ namespace AstralOath.Client.Home
             Bindings.Require<GameButton>("close");
             Bindings.Require<GameObject>("painting");
             Bindings.Require<Image>("card");
+            Bindings.Require<RectTransform>("maxPanel");
         }
     }
 }

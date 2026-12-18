@@ -82,6 +82,18 @@
       "channels": 2,
       "peak": 16572,
       "probeSha256": "8853b391abb4819f379f7a05f3a3b3e54655209fd24ef7f11f88eca6fc52cc19"
+    },
+    {
+      "event": "event:/effect/stageclear_fail",
+      "eventId": "0d69a3fb-3118-40fa-b17c-d43b6ed0bc99",
+      "bank": "ui1",
+      "asset": "StageFail.wav",
+      "sha256": "9ea092e49a9578d0f64dbb32a08c6956a71941edd506c81a5634f4e66da4d400",
+      "sampleFrames": 102526,
+      "sampleRate": 48000,
+      "channels": 2,
+      "peak": 19217,
+      "probeSha256": "e2cd937a4b323591ead7a27c22f4119fe79cc29f771d8a17fbbd197fb11f44da"
     }
   ]
 }

@@ -65,9 +65,18 @@ namespace AstralOath.Client.Summon
             private double skillSeconds;
             public bool RotateAtBlack { get; set; }
             public bool ReadyForNext { get; private set; }
-            public void FadeInPoster()
+            private double entranceSeconds;
+            public void FadeInPoster(bool fromResult = false)
             {
-                elapsed = -PosterReturn;
+                // Back from gacha_summary fades the poster under the persistent
+                // header from 42.84 s to 43.20 s. A banner rotation is slower.
+                if (fromResult)
+                {
+                    HideSkill();
+                    ReadyForNext = false;
+                }
+                entranceSeconds = fromResult ? .36d : PosterReturn;
+                elapsed = -entranceSeconds;
                 scenery.alpha = hero.alpha = offer.alpha = 0f;
             }
 
@@ -141,7 +150,7 @@ namespace AstralOath.Client.Summon
 
                 if (elapsed < 0d)
                 {
-                    scenery.alpha = hero.alpha = offer.alpha = Ramp(1d + elapsed / PosterReturn);
+                    scenery.alpha = hero.alpha = offer.alpha = Ramp(1d + elapsed / entranceSeconds);
                     return;
                 }
                 double skillStart = PosterSeconds + PosterFade;

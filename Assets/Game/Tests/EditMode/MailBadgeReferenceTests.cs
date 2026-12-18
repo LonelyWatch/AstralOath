@@ -34,6 +34,8 @@ namespace AstralOath.Client.Tests
             Assert.That(image.pixelsPerUnitMultiplier, Is.EqualTo(1f / 1.5f).Within(.001f));
             var label = map.Require<GameText>("count");
             Assert.That(label.font.name, Is.EqualTo("MailCountDigits"));
+            Assert.That(label.fontSharedMaterial.GetFloat("_FaceDilate"), Is.GreaterThan(0f));
+            Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.LessThan(.2f));
             Assert.That(label.fontStyle, Is.EqualTo(FontStyles.Normal));
             Assert.That(label.enableAutoSizing, Is.False);
             Assert.That(label.fontSize, Is.EqualTo(21 * .82f * 1.5f).Within(.001f));

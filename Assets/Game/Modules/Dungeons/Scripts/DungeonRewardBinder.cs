@@ -15,21 +15,37 @@ namespace AstralOath.Client.Dungeons
         readonly DungeonReward view;readonly ILocaleService locale;readonly DungeonUiServices services;readonly Func<Task> confirm;
         public DungeonRewardBinder(DungeonReward view,ILocaleService locale,DungeonUiServices services,Func<Task> confirm)
         {this.view=view;this.locale=locale;this.services=services;this.confirm=confirm;}
-        public async Task OpenAsync(BindingScope scope,DungeonRewardDto result)
+        public async Task OpenAsync(BindingScope scope,DungeonRewardDto result,Action<float> fadeOutcome=null)
         {
             if(result==null||string.IsNullOrEmpty(result.battleId))throw new ArgumentException("An authoritative dungeon receipt is required.",nameof(result));
             scope.Token.ThrowIfCancellationRequested();view.Hide();scope.Add(()=>{if(view.Root)view.Hide();});
             DungeonUiBits.Fit(view,view.Get<RectTransform>("layout"),scope);
             var notice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("notice")));scope.Add(notice.Hide);
             var status=view.Get<GameText>("status");status.text="";
-            var title=view.Get<GameText>("title");title.text=L(result.outcome=="ally_win"?"victory":"result");title.gameObject.SetActive(result.outcome!="ally_win");
-            view.Get<GameText>("mvpName").text=result.mvp?.name??"";view.Get<GameText>("mvpLabel").text=L("mvp");
-            view.Get<GameText>("mvpLabel").transform.parent.gameObject.SetActive(result.mvp!=null);
-            view.Get<GameText>("rewardTitle").text=result.energyRefund>0&&result.outcome=="enemy_win"
-                ? string.Format(CultureInfo.InvariantCulture,L("refund"),result.energyRefund) : L("received");
+            bool victory=result.outcome=="ally_win";
+            bool failed=!victory && result.items.Length==0;
+            bool hasMvp=victory && result.mvp!=null;
+            var title=view.Get<GameText>("title");
+            title.text=result.energyRefund>0?string.Format(CultureInfo.InvariantCulture,L("refund"),result.energyRefund):L("result");
+            title.gameObject.SetActive(!victory);
+            view.Get<GameText>("mvpName").text=hasMvp?result.mvp.name:"";
+            view.Get<GameText>("mvpLabel").text=L("mvp");
+            view.Get<GameText>("mvpLabel").transform.parent.gameObject.SetActive(hasMvp);
+            view.Get<RawImage>("mvpImage").gameObject.SetActive(hasMvp);
+            view.Get<GameText>("rewardTitle").text=L("received");
+            if(failed)
+            {
+                // The scene's FAILED animation continues above the dim stage. Keep
+                // statistics and confirmation available without an empty sale panel.
+                foreach(var key in new[]{"leftDecor","rightDecor","rewardPane"})view.Get<GameObject>(key).SetActive(false);
+                var stageShade=view.Get<GameObject>("backdrop").GetComponent<Image>();
+                stageShade.sprite=null;
+                stageShade.color=new Color32(17,17,18,194);
+                ((RectTransform)view.Get<GameObject>("normalActions").transform).anchoredPosition=new Vector2(-679,206);
+            }
             view.Get<GameText>("rank").text=result.rank.ToString(CultureInfo.InvariantCulture);
             view.Get<GameText>("accountExp").text=string.Format(CultureInfo.InvariantCulture,L("accountExp"),result.accountExperience);
-            var account=view.Get<BindingMap>("account");DungeonUiBits.Sprite(account.Require<Image>("face"),result.accountFace);
+            var account=view.Get<BindingMap>("account");account.gameObject.SetActive(!failed);DungeonUiBits.Sprite(account.Require<Image>("face"),result.accountFace);
             bool progress=result.rankExpCurrent.HasValue&&result.rankExpRequired.HasValue&&result.rankExpCurrent.Value>=0&&result.rankExpRequired.Value>0&&result.rankExpCurrent.Value<=result.rankExpRequired.Value;
             account.Require<GameObject>("progressRoot").SetActive(progress);account.Require<GameText>("percent").gameObject.SetActive(progress);
             if(progress)
@@ -78,10 +94,10 @@ namespace AstralOath.Client.Dungeons
             details.Bind(scope,_=>services.ShowStatistics(result,scope),()=>services.ShowStatistics!=null);
             for(int i=0;i<4;i++)
             {
-                var row=view.Get<BindingMap>("hero"+i);var hero=i<result.heroes.Length?result.heroes[i]:null;row.gameObject.SetActive(hero?.hero!=null);if(hero?.hero==null)continue;
+                var row=view.Get<BindingMap>("hero"+i);var hero=!failed&&i<result.heroes.Length?result.heroes[i]:null;row.gameObject.SetActive(hero?.hero!=null);if(hero?.hero==null)continue;
                 PaintAvatar(row.Require<BindingMap>("avatar"),hero.hero);row.Require<GameText>("name").text=hero.hero.name;
                 row.Require<GameText>("level").text=hero.hero.level.ToString(CultureInfo.InvariantCulture)+(hero.hero.maxLevel>0?"/"+hero.hero.maxLevel.ToString(CultureInfo.InvariantCulture):"");
-                row.Require<GameObject>("mvp").SetActive(result.mvp?.instanceId==hero.hero.instanceId);
+                row.Require<GameObject>("mvp").SetActive(hasMvp&&result.mvp.instanceId==hero.hero.instanceId);
                 var xp=row.Require<GameText>("experience");xp.gameObject.SetActive(hero.experience.HasValue);xp.text=hero.experience.HasValue?string.Format(CultureInfo.InvariantCulture,L("heroExp"),hero.experience.Value):"";
             }
             for(int i=0;i<result.items.Length;i++)
@@ -97,11 +113,69 @@ namespace AstralOath.Client.Dungeons
                 DungeonItemHold.Bind(row,item,services,scope,()=>!arranging&&!selling);
             }
             PaintActions();
-            var image=view.Get<RawImage>("mvpImage");image.texture=null;if(result.mvp!=null&&services.ShowMvp!=null)await services.ShowMvp(result.mvp,image,scope);
+            var image=view.Get<RawImage>("mvpImage");image.texture=null;if(hasMvp&&services.ShowMvp!=null)await services.ShowMvp(result.mvp,image,scope);
             scope.Token.ThrowIfCancellationRequested();
             view.Show();
+            if(fadeOutcome!=null)
+                await RevealAsync(scope,fadeOutcome,hasMvp?image.rectTransform:null,
+                    result.items.Take(4).Reverse().Select(item=>cells[item]).ToArray());
             string L(string key)=>locale.Resolve("dungeon."+key);
         }
+        // 01-50-26, 16:47.03–16:47.45: backdrop dissolves first, portrait sweeps
+        // in from the left, then badge, name and party settle in a short cascade.
+        async Task RevealAsync(BindingScope scope,Action<float> fadeOutcome,RectTransform portrait,
+            BindingMap[] rewards)
+        {
+            CanvasGroup Group(GameObject node)=>node.TryGetComponent<CanvasGroup>(out var group)?group:node.AddComponent<CanvasGroup>();
+            var cover=Group(view.Root);
+            var start=Time.realtimeSinceStartupAsDouble;
+            var origin=portrait?portrait.anchoredPosition:Vector2.zero;
+            var labels=new List<(CanvasGroup Group,float At)>();
+            if(portrait)
+            {
+                labels.Add((Group(view.Get<GameText>("mvpLabel").transform.parent.gameObject),.24f));
+                labels.Add((Group(view.Get<GameText>("mvpName").gameObject),.24f));
+            }
+            for(int i=0;i<4;i++)
+            {
+                var row=view.Get<BindingMap>("hero"+i);
+                if(row.gameObject.activeSelf)labels.Add((Group(row.gameObject),.18f+i*.05f));
+            }
+            // The first row glints from right to left. Its existing shade is unused
+            // before arrangement is enabled. Return it unchanged before granting input.
+            var plates=rewards.Select(row=>row.Require<GameObject>("unsellable").GetComponent<Image>()).ToArray();
+            var colors=plates.Select(plate=>plate.color).ToArray();
+            cover.interactable=cover.blocksRaycasts=false;
+            float duration=Mathf.Max(labels.Count>0 ? .48f : .18f,plates.Length>0 ? .34f+.075f*(plates.Length-1) : 0f);
+            try
+            {
+                foreach(var plate in plates)plate.gameObject.SetActive(true);
+                for(;;)
+                {
+                    scope.Token.ThrowIfCancellationRequested();
+                    float seconds=(float)(Time.realtimeSinceStartupAsDouble-start);
+                    float Fade(float at,float span)=>Mathf.SmoothStep(0,1,(seconds-at)/span);
+                    cover.alpha=Fade(0,.18f);
+                    fadeOutcome(cover.alpha);
+                    if(portrait)portrait.anchoredPosition=origin+Vector2.left*(480f*Mathf.Pow(1-Mathf.Clamp01((seconds-.03f)/.2f),2));
+                    foreach(var label in labels)label.Group.alpha=Fade(label.At,.15f);
+                    for(int i=0;i<plates.Length;i++)
+                    {
+                        float at=.13f+.075f*i;
+                        plates[i].color=new Color(1f,.98f,.9f,Fade(at,.05f)*(1-Fade(at+.07f,.14f)));
+                    }
+                    if(seconds>=duration)break;
+                    await Task.Yield();
+                }
+                cover.interactable=cover.blocksRaycasts=true;
+            }
+            finally
+            {
+                for(int i=0;i<plates.Length;i++)
+                    if(plates[i]){plates[i].gameObject.SetActive(false);plates[i].color=colors[i];}
+            }
+        }
+
         internal static void PaintAvatar(BindingMap map,DungeonHeroDto hero)
         {
             DungeonUiBits.Sprite(map.Require<Image>("face"),hero?.face);DungeonUiBits.Sprite(map.Require<Image>("role"),hero?.role);

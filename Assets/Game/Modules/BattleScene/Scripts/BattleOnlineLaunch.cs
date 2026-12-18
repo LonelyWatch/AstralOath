@@ -31,6 +31,7 @@ namespace AstralOath.Client.BattleScene
         private static RectTransform dungeonOverlayRoot;
         private static Action<bool> dungeonInputBlocker;
         private static Action releaseDungeonClear;
+        private static Action<float> fadeDungeonOutcome;
         private static bool dungeonFinished;
         private static Action<string> dungeonVictoryPlayer;
         private static bool dungeonVictoryPlayed;
@@ -48,14 +49,20 @@ namespace AstralOath.Client.BattleScene
             if(string.IsNullOrEmpty(battleId)||!root||block==null)throw new ArgumentException("A dungeon overlay requires a scene owner.");
             if(dungeonOverlayRoot)throw new InvalidOperationException("A dungeon overlay is already owned.");
             dungeonBattleId=battleId;dungeonOverlayRoot=root;dungeonInputBlocker=block;dungeonFinished=false;
-            releaseDungeonClear=null;
+            releaseDungeonClear=null;fadeDungeonOutcome=null;
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
-        internal static void HoldDungeonClear(string battleId,Action release)
+        internal static void HoldDungeonClear(string battleId,Action release,Action<float> fade)
         {
             if(battleId!=dungeonBattleId || release==null)throw new InvalidOperationException("The dungeon scene does not own CLEAR.");
             releaseDungeonClear=release;
+            fadeDungeonOutcome=fade;
+        }
+
+        public static void FadeDungeonResult(string battleId,float progress)
+        {
+            if(dungeonFinished && battleId==dungeonBattleId && dungeonOverlayRoot)fadeDungeonOutcome?.Invoke(progress);
         }
 
         // The scene owns the crest; the composition layer knows when its complete
@@ -69,7 +76,7 @@ namespace AstralOath.Client.BattleScene
 
         private static void ReleaseDungeonClear()
         {
-            var release=releaseDungeonClear;releaseDungeonClear=null;release?.Invoke();
+            var release=releaseDungeonClear;releaseDungeonClear=null;fadeDungeonOutcome=null;release?.Invoke();
         }
 
         internal static void BindDungeonVictory(string battleId,Action<string> play)
@@ -93,7 +100,7 @@ namespace AstralOath.Client.BattleScene
         {
             if(battleId!=dungeonBattleId)return;
             dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
-            releaseDungeonClear=null;
+            releaseDungeonClear=null;fadeDungeonOutcome=null;
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
@@ -111,7 +118,7 @@ namespace AstralOath.Client.BattleScene
             Returning = null;
             Exited = null;
             DungeonFinished=null;dungeonBattleId=null;dungeonOverlayRoot=null;dungeonInputBlocker=null;dungeonFinished=false;
-            releaseDungeonClear=null;
+            releaseDungeonClear=null;fadeDungeonOutcome=null;
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 

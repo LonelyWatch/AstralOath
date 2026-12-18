@@ -154,6 +154,7 @@ namespace AstralOath.Client.Home
             view.Roster.SetActive(roster);
             BindHeroGrowth(scope);
             if (roster) BindSpecialty(scope);
+            BindHeroActions(scope);
             view.Back.FeedbackSound = GameUiFeedback.Sound.PageBack;
             view.Back.BindBack(scope, NavigateBack);
             view.Expand.BindBack(scope, ToggleExpanded);
@@ -203,7 +204,8 @@ namespace AstralOath.Client.Home
 
         private Task NavigateBack()
         {
-            if (switchingForm) return Task.CompletedTask;
+            if (switchingForm || acting) return Task.CompletedTask;
+            if (transferOpen) return LeaveTransfer();
             if (potionPicker && potionPicker.gameObject.activeSelf) return ClosePotionPicker();
             if (GrowthOverlayVisible) return CloseGrowth();
             if (equipment?.Back() == true || artifacts?.Back() == true || CloseRosterTools() || CloseWornFilters()) return Task.CompletedTask;
@@ -373,11 +375,12 @@ namespace AstralOath.Client.Home
         }
         private void SelectFocusedInstance(int index)
         {
-            if (roster && index >= 0 && index < visible.Length && selected != visible[index]) Select(visible[index]);
+            if (!transferOpen && roster && index >= 0 && index < visible.Length && selected != visible[index]) Select(visible[index]);
         }
         private void Select(HeroInventoryItem hero)
         {
-            if (switchingForm || rosterWindows.IsOverlayOpen(SpecialtyOverlay)) return;
+            if (transferOpen){ToggleTransfer(hero);return;}
+            if (switchingForm || acting || rosterWindows.IsOverlayOpen(SpecialtyOverlay)) return;
             selected = hero;
             preferredRosterId = hero.instanceId;
             if (expanded)
@@ -396,13 +399,14 @@ namespace AstralOath.Client.Home
             bool heroes = roster || tab == Tab.Heroes;
             string query = roster ? view.Search.text.Trim() : "";
             var owned = heroes ? snapshot?.heroes ?? Array.Empty<HeroInventoryItem>() : Array.Empty<HeroInventoryItem>();
-            visible = roster ? RosterHeroes(owned, query).ToArray() : WornHeroes(owned).ToArray();
+            visible = roster ? ArrangeRoster(owned, query).ToArray() : WornHeroes(owned).ToArray();
             string preferred = roster ? preferredRosterId ?? selected?.instanceId : selected?.instanceId;
             selected = visible.FirstOrDefault(item => item.instanceId == preferred) ?? visible.FirstOrDefault();
             if (roster && preferredRosterId == null) preferredRosterId = selected?.instanceId;
             view.Title.text = roster && selected != null ? Name(selected) : locale.Resolve(TextPrefix + (roster ? "heroes" : "bag"));
+            if(roster)AccountHeader.FitHelp(formHeader,view.Title);
             var capacity = roster ? view.RosterCapacity : view.Capacity;
-            capacity.gameObject.SetActive(heroes && snapshot != null);
+            capacity.gameObject.SetActive(heroes && snapshot != null && !transferOpen);
             if (heroes && snapshot != null)
                 capacity.text = GameText.Format(locale, TextPrefix + "capacity", snapshot.used, snapshot.capacity);
 
@@ -497,7 +501,7 @@ namespace AstralOath.Client.Home
                 bool active = compact && itemIndex == selectedIndex;
                 if (compact)
                 {
-                    FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height);
+                    FocusedRosterPresentation.Place(focusedRoster, card.Root, itemIndex, height, transferOpen && !item.canTransfer);
                 }
                 else if (roster)
                 {
@@ -521,7 +525,7 @@ namespace AstralOath.Client.Home
                 }
                 if (roster && scrolling && card.Root.gameObject.activeSelf && card.Item == item) continue;
                 artwork.TryGetValue(item.templateId, out var art);
-                card.Display(item, Name(item), Level(item), art, star, awakenedStar, active, roster ? OwnedHeroPower(item) : 0);
+                card.Display(item, Name(item), Level(item), art, star, awakenedStar, active, transferOpen ? item.level : roster ? OwnedHeroPower(item) : 0);
                 if (!roster)
                 {
                     card.DisplayArtifact(artifacts?.EquippedCard(item.instanceId) ?? default);
@@ -538,9 +542,17 @@ namespace AstralOath.Client.Home
         private void SetDetail()
         {
             if (!roster) return;
+            if(transferOpen)
+            {
+                view.Title.text=locale.Resolve(TextPrefix+"heroes");
+                AccountHeader.FitHelp(formHeader,view.Title);
+                return;
+            }
+            PaintHeroActions();
             HomeHeroArt.Hero art = null;
             if (selected != null) artwork.TryGetValue(selected.templateId, out art);
             view.Title.text = selected == null ? locale.Resolve(TextPrefix + "heroes") : Name(selected);
+            if(roster)AccountHeader.FitHelp(formHeader,view.Title);
             view.DetailName.text = selected == null ? "" : Name(selected);
             view.DetailLevel.text = selected == null ? "" : Level(selected);
             if (expanded) { portrait.SetVisible(false); images.Sprite(view.DetailIllustration,art?.id,CharacterSpriteUse.Detail); }
@@ -698,7 +710,7 @@ namespace AstralOath.Client.Home
                 if (roster)
                 {
                     rosterCard.DisplayPower(title, portrait.sprite, art?.role,
-                        art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower);
+                        art?.cardElement ? art.cardElement : art?.element, item.stars, combatPower, item.skillPlus, item.favorite, item.representative);
                 }
                 else
                 {

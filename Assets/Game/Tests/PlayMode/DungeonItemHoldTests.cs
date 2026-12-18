@@ -94,6 +94,28 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator EnemyOpensOnTapAndNeverDimsWhileInspectionIsLoading()
+        {
+            using var fixture=new Fixture();
+            yield return Await(fixture.Open());
+            var button=fixture.EnemyButton();
+            var pointer=fixture.Pointer();
+            Assert.That(button.IsInteractable(),Is.True);
+            var color=button.targetGraphic.canvasRenderer.GetColor();
+            ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerDownHandler);
+            yield return new WaitForSecondsRealtime(.14f);
+            Assert.That(button.targetGraphic.canvasRenderer.GetColor(),Is.EqualTo(color));
+            ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(button.gameObject,pointer,ExecuteEvents.pointerClickHandler);
+            yield return null;
+            Assert.That(fixture.EnemyInspections,Is.EqualTo(1));
+            Assert.That(button.KeepBrightnessOnPress && button.KeepBrightnessWhenDisabled,Is.True);
+            Assert.That(button.targetGraphic.canvasRenderer.GetColor(),Is.EqualTo(color));
+            fixture.Done.TrySetResult(true);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator AShortTapDoesNotRequestTheHoldTooltip()
         {
             using var fixture = new Fixture();
@@ -167,7 +189,13 @@ namespace AstralOath.Client.Tests
             public readonly BindingScope Scope = new BindingScope(default);
             BindingMap page;
             EventSystem events;
-            public int Inspections;
+            public int Inspections,EnemyInspections;
+            public readonly TaskCompletionSource<bool> Done=new TaskCompletionSource<bool>();
+            public GameButton EnemyButton()
+            {
+                var template=page.Require<BindingMap>("enemyTemplate");
+                return template.transform.parent.Cast<Transform>().Single(t=>t.name=="Enemy0").GetComponent<BindingMap>().Require<GameButton>("button");
+            }
             public BindingScope InspectionScope;
             public Func<BindingScope, Task> Inspect = _ => Task.CompletedTask;
 
@@ -194,6 +222,7 @@ namespace AstralOath.Client.Tests
                     ReadSquads = _ => Task.FromResult(squads), ReadEnemies = (_, __) => Task.FromResult(new[] { new DungeonEnemyDto { id = "boss", name = "Boss", level = 1, isBoss = true } }),
                     SelectSquad = (_, __) => Task.FromResult(squads), SaveSquad = (_, __) => Task.FromResult(squads),
                     CreateFormationRendering = (_, __, ___) => Task.FromResult(new FormationRendering { ShowTeam = _ => { } }), Start = (_, __, ___) => Task.CompletedTask,
+                    InspectEnemy = (_, __) => {EnemyInspections++;return Done.Task;},
                     InspectItem = (_, __, owner) => { Inspections++; InspectionScope = owner; return Inspect(owner); }
                 };
                 await new DungeonReadyBinder(new DungeonReady(page), new Copy(), services, () => Task.CompletedTask).OpenAsync(Scope, stage);

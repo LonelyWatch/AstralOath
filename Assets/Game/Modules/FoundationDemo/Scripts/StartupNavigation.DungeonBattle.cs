@@ -90,19 +90,31 @@ namespace AstralOath.Client.FoundationDemo
             dungeonResultScope?.Dispose();dungeonResultScope=scope;
             try
             {
-                var view=await views.CreateAsync<DungeonReward>(assets,BattleOnlineLaunch.DungeonOverlayRoot,scope);
-                var (services,copy)=await DungeonServices(scope);
-                var receipt=await ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/result",null,scope.Token);
+                var viewTask=views.CreateAsync<DungeonReward>(assets,BattleOnlineLaunch.DungeonOverlayRoot,scope);
+                var servicesTask=DungeonServices(scope);
+                var receiptTask=ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/result",null,scope.Token);
+                await Task.WhenAll(viewTask,servicesTask,receiptTask);
+                var view=await viewTask;
+                var (services,copy)=await servicesTask;
+                var receipt=await receiptTask;
                 if(!receipt.finished||receipt.id!=id)throw new InvalidDataException("Dungeon settlement is not ready.");
                 firstReads.ReconcileInventories();firstReads.ReconcileEquipment();
-                await RefreshRankAccountAsync(scope.Token);
-                var roster=await services.ReadHeroes(scope);
+                bool victory=receipt.outcome==(int)BattleOutcome.AllyVictory;
+                var rosterTask=victory?services.ReadHeroes(scope):Task.FromResult(Array.Empty<DungeonHeroDto>());
+                await Task.WhenAll(RefreshRankAccountAsync(scope.Token),rosterTask);
+                var roster=await rosterTask;
                 var byId=roster.ToDictionary(h=>h.instanceId);
                 var allies=receipt.allies.Where(h=>byId.ContainsKey(h.instanceId)).Select(h=>byId[h.instanceId]).ToArray();
-                var heroFaces=await (await pages.CharacterArt.Get()).AcquireThumbnailsAsync(allies.Select(hero=>hero.templateId),scope);
-                scope.Token.ThrowIfCancellationRequested();
-                foreach(var hero in allies)hero.face=heroFaces.Get(hero.templateId);
-                await Task.WhenAll(allies.Select(async hero=>hero.maxLevel=(await heroInventory.FetchGrowthAsync(hero.instanceId,scope.Token)).levelCap));
+                if(allies.Length!=0)
+                {
+                    var characters=await pages.CharacterArt.Get();
+                    var faces=characters.AcquireThumbnailsAsync(allies.Select(hero=>hero.templateId),scope);
+                    var caps=Task.WhenAll(allies.Select(async hero=>hero.maxLevel=(await heroInventory.FetchGrowthAsync(hero.instanceId,scope.Token)).levelCap));
+                    await Task.WhenAll(faces,caps);
+                    scope.Token.ThrowIfCancellationRequested();
+                    var heroFaces=await faces;
+                    foreach(var hero in allies)hero.face=heroFaces.Get(hero.templateId);
+                }
                 var mvpUnit=snapshot.Units.Where(u=>u.Slot.Side==BattleSide.Ally).OrderByDescending(u=>
                     u.Contribution.Damage+u.Contribution.Healing+u.Contribution.DamageTaken).FirstOrDefault();
                 string mvpId=receipt.allies.FirstOrDefault(h=>h.slot==mvpUnit?.Slot.Position)?.instanceId;
@@ -118,7 +130,7 @@ namespace AstralOath.Client.FoundationDemo
                     result.rankExpCurrent=Math.Max(0,profile.rank.experience-profile.rank.currentThreshold);
                     result.rankExpRequired=profile.rank.nextThreshold-profile.rank.currentThreshold;
                 }
-                if(!string.IsNullOrEmpty(profile?.avatarId))
+                if(victory&&!string.IsNullOrEmpty(profile?.avatarId))
                 {
                     var faces=await (await pages.CharacterArt.Get()).AcquireThumbnailsAsync(new[]{profile.avatarId},scope);
                     result.accountFace=faces.Get(profile.avatarId);
@@ -150,10 +162,12 @@ namespace AstralOath.Client.FoundationDemo
                     if(receipt.rankUp?.IsValid==true)
                         await ShowRankNoticeAsync(receipt.rankUp.currentRank,receipt.rankUp.energyCredit,receipt.rankUp.previousCap,receipt.rankUp.currentCap);
                 }
-                await new DungeonRewardBinder(view,copy,services,Confirm).OpenAsync(scope,result);
+                await new DungeonRewardBinder(view,copy,services,Confirm).OpenAsync(scope,result,
+                    progress=>BattleOnlineLaunch.FadeDungeonResult(id,progress));
                 scope.Token.ThrowIfCancellationRequested();
-                BattleOnlineLaunch.CompleteDungeonResult(id,visible:true);
-                if(receipt.outcome==(int)BattleOutcome.AllyVictory&&mvp!=null)BattleOnlineLaunch.PlayDungeonVictory(mvp.templateId);
+                // Keep FAILED alive behind the refund and statistics controls until Confirm.
+                if(victory)BattleOnlineLaunch.CompleteDungeonResult(id,visible:true);
+                if(victory&&mvp!=null)BattleOnlineLaunch.PlayDungeonVictory(mvp.templateId);
             }
             catch(OperationCanceledException)when(scope.Token.IsCancellationRequested){CloseFailedResult();}
             catch(Exception error)

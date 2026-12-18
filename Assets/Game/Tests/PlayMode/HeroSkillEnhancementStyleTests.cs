@@ -46,6 +46,47 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [Test]
+        public void LongHeroNameClearsHelpAndActionsFollowTheCurrentPage()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            var page=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"),render.Root.transform,false);
+            page.SetActive(false);
+            var header=page.GetComponentsInChildren<BindingMap>(true).Single(x=>
+                x.name==NodeLabel.Format(AccountHeader.InstancePrefix+AccountHeaderPage.Growth));
+            var title=page.GetComponent<BindingMap>().Require<BindingMap>("growth").Require<GameText>("title");
+            title.transform.SetParent(render.Root.transform,false);
+            header.transform.SetParent(render.Root.transform,false);
+            header.gameObject.SetActive(true);
+            title.gameObject.SetActive(true);
+            var mail=header.Require<CanvasGroup>("mailGroup").GetComponentInChildren<BindingMap>(true);
+            var counter=mail.Require<GameObject>("counter");
+            counter.SetActive(true);
+            ((RectTransform)counter.transform).sizeDelta=new Vector2(46.5f,45f);
+            mail.Require<GameText>("count").text="1";
+            render.Layer();
+            var output=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            foreach(var mode in new[]{AccountHeaderPage.Skill,AccountHeaderPage.Hero})
+            {
+                AccountHeader.ShowPage(header,mode);
+                title.text="残影的菲奥雷托";
+                AccountHeader.FitHelp(header,title);
+                Canvas.ForceUpdateCanvases();
+                title.ForceMeshUpdate();
+                var help=(RectTransform)header.Require<GameButton>("help").transform;
+                var last=title.textInfo.characterInfo[title.text.Length-1].topRight;
+                Assert.That(help.InverseTransformPoint(title.transform.TransformPoint(last)).x,Is.LessThan(help.rect.xMin));
+                foreach(var key in AccountHeader.ActionKeys)
+                {
+                    var group=header.Require<CanvasGroup>(key+"Group");
+                    Assert.That(group.interactable && group.blocksRaycasts,Is.EqualTo(mode==AccountHeaderPage.Hero||key=="chat"),key);
+                }
+                if(!string.IsNullOrEmpty(output))
+                    render.Capture(new AnchorRenderScope.Frame {state=mode+"Header",crop=new Rect(0,1180,2348,140)},output,null);
+            }
+        }
+
         [TestCase(1920,1080)]
         [TestCase(2464,1200)]
         [TestCase(1536,960)]
@@ -76,13 +117,17 @@ namespace AstralOath.Client.Tests
             var binder = new HeroInventoryBinder(view, art, images, locale, null, null);
             void Set(string name, object value) => typeof(HeroInventoryBinder).GetField(name, flags).SetValue(binder, value);
             Set("images", new HeroArtImages(images, scope));
+            var root=instance.GetComponent<BindingMap>();
+            Set("inventoryMap",root);
+            Set("growthBag",root.Require<BindingMap>("bagGrowth"));
             Set("growth", growth);
+            typeof(HeroInventoryBinder).GetMethod("BindSkillRanks",flags).Invoke(binder,null);
             Set("selected",new HeroInventoryItem{templateId=hero.id});
             Set("section","skill");
             Set("chosenSkill", 1);
             Set("allSkillCosts", true);
-            Set("growthState", new HeroGrowthState { items = System.Array.Empty<HeroGrowthItem>(),
-                skills = hero.skills.Select(s=>new HeroGrowthSkill {skillId=s.id, rank=5, maxRank=5, steps=Enumerable.Range(1,5)
+            Set("growthState", new HeroGrowthState { items = new[]{new HeroGrowthItem{itemId="ma_moragora1",icon="ma_moragora1",quantity=0}},
+                skills = hero.skills.Select(s=>new HeroGrowthSkill {skillId=s.id, materialId="ma_moragora1", rank=5, maxRank=5, steps=Enumerable.Range(1,5)
                     .Select(i=>new HeroGrowthSkillCost {rank=i, gold=new[]{4000,4000,29000,47000,80000}[i-1], mola=new[]{1,1,2,3,5}[i-1]}).ToArray()}).ToArray() });
             typeof(HeroInventoryBinder).GetMethod("PaintSkills", flags).Invoke(binder, new object[]{hero});
             render.Layer();
@@ -91,8 +136,15 @@ namespace AstralOath.Client.Tests
             var folder = System.Environment.GetEnvironmentVariable("ASTRAL_VIOLET_CAPTURE");
             var effects = Enumerable.Range(0,5).Select(i=>growth.Require<GameText>("costEffect"+i)).ToArray();
             if (!string.IsNullOrEmpty(folder))
-                render.Capture(new AnchorRenderScope.Frame { state="VioletS2", crop=render.Crop(
-                    effects.Select(label=>render.Corners(label.rectTransform)).ToArray(), 60) }, folder, null);
+                render.Capture(new AnchorRenderScope.Frame { state="VioletS2", crop=new Rect(0,0,width,height) }, folder, null);
+            Assert.That(growth.Require<BindingMap>("currentRank").Require<GameText>("label").text, Is.EqualTo("+5"));
+            var slot=growth.Require<GameButton>("skill1").GetComponent<BindingMap>();
+            Assert.That(slot.Require<BindingMap>("enhancement").transform.GetSiblingIndex(),
+                Is.GreaterThan(growth.Require<Image>("skillSelection1").transform.GetSiblingIndex()));
+            Assert.That(growth.Require<GameText>("skillSubmitLabel").fontStyle,Is.EqualTo(TMPro.FontStyles.Normal));
+            Assert.That(growth.Require<Image>("molaIcon").sprite, Is.Not.Null);
+            for(int step=0;step<5;step++)
+                Assert.That(growth.Require<Image>("costMolaIcon"+step).sprite,Is.Not.Null);
             var details = growth.Require<GameButton>("skillDetails");
             Assert.That(SourceAssetKey.Of(((Image)details.targetGraphic).sprite), Is.EqualTo("_btn_small_white"),
                 "Expanded costs keep the detail button visibly selected.");

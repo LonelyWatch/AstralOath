@@ -166,7 +166,7 @@ internal sealed partial class InventoryStore
                 throw new EntryProblem(503,"growth_config_incomplete");
             var next = rows.FirstOrDefault(c => c.Price.Rank == last.Current + 1);
             return new GrowthSkill(id,last.Current,last.Price.Rank,next.Price?.Gold ?? 0,next.Price?.Mola ?? 0,
-                next.Material ?? "",rows.Select(c => c.Price).ToArray());
+                next.Material ?? last.Material,rows.Select(c => c.Price).ToArray());
         }).ToArray();
         var steps = new List<GrowthAwakening>();
         var stats = catalog.awakeningSteps.Where(s => s.heroId == heroId).ToDictionary(s => s.rank);

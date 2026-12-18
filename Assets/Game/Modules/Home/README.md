@@ -1,5 +1,11 @@
 # Home
 
+## 英雄管理与传送
+
+英雄页从同一份实例数据绘制代表英雄、收藏、上锁和强化总数。收藏后重排列表，代表英雄更新后刷新个人资料，锁定成功才播放锁音。技能养成用独立等级角标，最后一级保留消耗材料图标，累计需求显示零。标题变化后重新计算帮助按钮位置。
+
+传送重新请求可选状态和逐个收益，支持手选、自动选择、排除光暗和取消。确认时提交当次选择的实例 ID，成功后用通用奖励面板展示服务器收据。在队伍中、已上锁、收藏、代表或穿戴物品的实例受保护。见[服务端规则](../../../../Server/Host/Inventory/README.md)。
+
 ## 萌新签到与自选箱
 
 `RookieCalendar` 在 `home/rookie-calendar` 独立展示 14 天日历。奖励、持有数、等级门槛和已寄状态来自服务端。[签到配表](../../../../Config/Attendance/README.md)说明奖励配置。`RookieCalendarSession` 在掉线后先重读当天状态。仅新增寄送时由 `RookieCalendarBinder` 播放最后一个新格的盖章、音效和邮件提示。长按格子显示通用物品说明，松开收起。
@@ -208,7 +214,7 @@ R57 按原片 01:43 的装备页压暗刻印底板，按 02:07.5 的选材画面
 
 原素材登记在 `Res/Textures/Inventory/Growth/SourceManifest.json`，运行 `.tools/character-assets/Scripts/python.exe Tools/Arena/ImportHeroGrowthArt.py --check` 可核对 PNG；用 Unity 生成器 `ArenaUiBuilder.GenerateGrowthEntryPages` 生成嵌套界面和英雄原画配置。真实本地服务操作用例为 `HeroInventoryOnlineTests.GrowthPagesOpenForTheSameOwnedHeroAndPersistPenguinAndSkillCosts`，截图在隔离账号上采集。原录像来源为用户提供的 2026-11-30 文件，发布日期与播放器倍速未提供。
 
-梅露铃签到按 11 月 29 日录像 00:05–00:20 制作。页面复用原 `calendar.csb` 所指的纸张 `z_merurin_bg`、送货员 `npc1004` 的待机骨骼与通用蓝色按钮。28 个格子是同一 `MerurinAttendanceDay` 的实例，按服务端返回的日期展示盖章、奖励数量及品质底色。按住奖励图标约 0.45 秒显示通用物品说明，松手或移出收起。轻触不打开说明。原录像的账号进度为 2/28，项目展示各自账号进度。[签到日历、确认与复看参考帧](../../../../.artifacts/arena-entry-fix/reference/attendance-ui.jpg)
+梅露铃签到按 11 月 29 日录像 00:05–00:20 制作。页面复用原 `calendar.csb` 所指的纸张 `z_merurin_bg`、送货员 `npc1004` 的待机骨骼与通用蓝色按钮。28 个格子是同一 `MerurinAttendanceDay` 的实例，按服务端返回的日期展示盖章、奖励数量及品质底色。按住奖励图标约 0.10 秒显示通用物品说明，松手或移出收起。轻触不打开说明。原录像的账号进度为 2/28，项目展示各自账号进度。[签到日历、确认与复看参考帧](../../../../.artifacts/arena-entry-fix/reference/attendance-ui.jpg)
 
 签到日历和领取事务都从服务端 MySQL 的 `merurin_attendance_reward_config` 和 `merurin_attendance_item_config` 读取。客户端的 MerurinAttendanceArt 只登记已发包的图片，用回执里的图标键选择，缺图时显示补给箱占位。奖励次数和数量仍以服务器回执为准。[配置说明](../../../../Config/Attendance/README.md)
 

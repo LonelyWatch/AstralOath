@@ -1,8 +1,15 @@
 using AssetDatabase = global::AstralOath.Editor.NameAssetDb;
 using System;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Home;
+using TestCharacterArt = global::AstralOath.Editor.TestCharacterArt;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -43,7 +50,14 @@ namespace AstralOath.Client.Tests
                 }
                 else artifact = catalog.GetType().GetMethod("Find").Invoke(catalog, new object[] { id });
 
-                presenter.Invoke(null, new[] { bindings, reward, id, hero, artifact });
+                // The production presenter binds the card through the visibility-aware
+                // hero-art service. A detached, inactive template has no visible area.
+                var host = (RectTransform)row.transform;
+                host.sizeDelta = new Vector2(339, 99) * 1.5f;
+                row.SetActive(true);
+                using var scope = new BindingScope(CancellationToken.None);
+                var images = new HeroArtImages(TestCharacterArt.Open(scope), scope);
+                presenter.Invoke(null, new[] { bindings, reward, id, hero, artifact, images });
                 var artwork = bindings.Require<Image>(isHero ? "icon" : "artifactArtwork");
                 Assert.That(artwork.enabled, Is.True);
                 Assert.That(artwork.sprite.rect.size, Is.EqualTo(new Vector2(width, isHero ? 89 : 92)));
@@ -73,17 +87,41 @@ namespace AstralOath.Client.Tests
             var catalog = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
             var locale = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Arena/Configs/arena-zh-hans.json");
             var lines = JsonUtility.FromJson<Messages>(locale.text).rows.ToDictionary(row => row.key, row => row.text);
-            var heroes = new SerializedObject(catalog).FindProperty("heroes");
-            Assert.That(heroes.arraySize, Is.GreaterThan(0));
-            for (int i = 0; i < heroes.arraySize; i++)
+            var heroes = ((HomeHeroArt)catalog).heroes;
+            var index = CharacterArtIndex.Parse(TestCharacterArt.Read<TextAsset>(CharacterArtIndex.Address).text);
+            Assert.That(heroes, Is.Not.Empty);
+            string AssetPath(UnityEngine.Object asset) =>
+                global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(asset));
+            foreach (var hero in heroes)
             {
-                var hero = heroes.GetArrayElementAtIndex(i);
-                string id = hero.FindPropertyRelative("id").stringValue;
-                string AssetPath(string field) => global::AstralOath.Editor.AssetNamePaths.Original(AssetDatabase.GetAssetPath(hero.FindPropertyRelative(field).objectReferenceValue));
-                Assert.That(AssetPath("skeleton"), Does.Contain("/Animations/portrait/"), id);
-                Assert.That(AssetPath("modelSkeleton"), Does.Contain("/Animations/model/"), id);
-                Assert.That(AssetPath("modelAtlas"), Does.Contain("/Atlas/model/"), id);
-                Assert.That(AssetPath("modelPage"), Does.Contain("/Textures/model/"), id);
+                string id = hero.id;
+                var entry = index.Get(id);
+                var portrait = TestCharacterArt.Read<CharacterSkeletonArt>(entry.portraitAddress);
+                var model = TestCharacterArt.Read<CharacterSkeletonArt>(entry.modelAddress);
+                Assert.That(AssetPath(portrait.skeleton), Does.Contain("/Animations/portrait/"), id);
+                Assert.That(AssetPath(model.skeleton), Does.Contain("/Animations/model/"), id);
+                Assert.That(AssetPath(model.atlas), Does.Contain("/Atlas/model/"), id);
+                Assert.That(model.pages, Is.Not.Empty, id);
+                foreach (var texture in model.pages)
+                    Assert.That(AssetPath(texture), Does.Contain("/Textures/model/"), id);
+            }
+
+            // The gallery now also includes specialty changes and other non-summonable
+            // forms. Check the real server pool and every authored reveal independently.
+            const string config = "Server/Host/Summon/SummonBanners.json";
+            var root = Directory.GetParent(Application.dataPath);
+            while (root != null && !File.Exists(Path.Combine(root.FullName, config))) root = root.Parent;
+            Assert.That(root, Is.Not.Null, config);
+            var pool = JObject.Parse(File.ReadAllText(Path.Combine(root.FullName, config)));
+            var ids = pool["heroes"].Values<string>().ToHashSet(StringComparer.Ordinal);
+            Assert.That(ids, Is.Not.Empty);
+            ids.UnionWith(pool.SelectTokens("banners[*].featuredHeroes[*].heroId").Values<string>());
+            ids.UnionWith(pool.SelectTokens("banners[*].featuredHero").Values<string>().Where(id => !string.IsNullOrEmpty(id)));
+            ids.UnionWith(lines.Keys.Where(key => key.StartsWith("summon.reveal.c", StringComparison.Ordinal) &&
+                key.EndsWith(".line", StringComparison.Ordinal)).Select(key => key.Split('.')[2]));
+            foreach (var id in ids)
+            {
+                Assert.That(heroes.Any(hero => hero.id == id), Is.True, id);
                 foreach (var field in new[] { "line", "cv", "intro", "story" })
                     Assert.That(lines["summon.reveal." + id + "." + field], Is.Not.Empty, id);
             }

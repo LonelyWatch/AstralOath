@@ -70,7 +70,9 @@ namespace AstralOath.Editor
                 foreach(Transform child in footer.Cast<Transform>().ToArray())if(!keep.Contains(child))Object.DestroyImmediate(child.gameObject);
                 footer.SetParent(rect,false);
                 var selected=Keys.ToDictionary(k=>k,k=>entries[k],StringComparer.Ordinal);
+                NestLevels(selected);
                 AddHealth(selected);
+                AddSeatIcon(selected);
                 var effect=footer.Find(NodeLabel.Format("Formation symbol")).gameObject;var hit=effect.GetComponent<GameButton>()??effect.AddComponent<GameButton>();hit.targetGraphic=effect.GetComponent<UnityEngine.UI.Image>();if(hit.targetGraphic)hit.targetGraphic.raycastTarget=true;selected.Add("formationEffects",hit);
                 var squad=Transform(selected["squadRow"]).gameObject;
                 var native=squad.GetComponent<TowerNativeLayout>();if(!native)native=squad.AddComponent<TowerNativeLayout>();
@@ -106,6 +108,89 @@ namespace AstralOath.Editor
             }
         }
         static Transform Transform(Object value)=>value is GameObject go?go.transform:((Component)value).transform;
+        // Object.Instantiate flattens nested prefabs when extracting the shared formation.
+        // Keep the original level control so all four tags inherit future typography fixes.
+        static void NestLevels(Dictionary<string,Object> fields)
+        {
+            var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/HeroLevelBadge.prefab");
+            for(int i=0;i<4;i++)
+            {
+                string key="allyLevel"+i;
+                var old=(BindingMap)fields[key];
+                if(PrefabUtility.GetCorrespondingObjectFromOriginalSource(old.gameObject)==source)continue;
+                var slot=(RectTransform)old.transform;
+                var go=(GameObject)PrefabUtility.InstantiatePrefab(source,slot.parent);
+                var rect=(RectTransform)go.transform;
+                rect.SetSiblingIndex(slot.GetSiblingIndex());
+                rect.anchorMin=slot.anchorMin;rect.anchorMax=slot.anchorMax;rect.pivot=slot.pivot;
+                rect.sizeDelta=slot.sizeDelta;rect.anchoredPosition=slot.anchoredPosition;
+                rect.localScale=slot.localScale;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                var level=go.GetComponent<BindingMap>();
+                foreach(string id in new[]{"element","frame"})
+                {
+                    var image=level.Require<Image>(id);
+                    var original=old.Require<Image>(id);
+                    image.sprite=original.sprite;image.enabled=original.enabled;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(image);
+                }
+                fields[key]=level;
+                Object.DestroyImmediate(old.gameObject);
+            }
+        }
+
+        public static void InstallSeatIcon()
+        {
+            var root=PrefabUtility.LoadPrefabContents(Path);
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                var entries=Read(map);
+                if(!entries.ContainsKey("seatAdd"))AddSeatIcon(entries);
+                NestLevels(entries);
+                Write(map,entries);
+                // The extracted formation owns a flattened row. Keep its map and references
+                // intact while giving it the same status marks as the nested inventory row.
+                var row=map.Require<GameObject>("row").GetComponent<BindingMap>();
+                var fields=Read(row);
+                if(!fields.ContainsKey("skillPlus"))
+                {
+                    var marks=new List<(string Key,Object Target)>();
+                    ArenaUiBuilder.AddRosterMarks((RectTransform)row.transform,marks);
+                    foreach(var mark in marks)fields.Add(mark.Key,mark.Target);
+                    Write(row,fields);
+                }
+                if(!PrefabUtility.SaveAsPrefabAsset(root,Path))throw new InvalidOperationException(Path);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+
+            // Arena also has aliases for the four replaced bindings on its page map.
+            const string tower="Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab";
+            var owner=PrefabUtility.LoadPrefabContents(tower);
+            try
+            {
+                var page=owner.GetComponentsInChildren<BindingMap>(true).Single(x=>Read(x).ContainsKey("formation"));
+                var fields=Read(page);
+                var current=(BindingMap)fields["formation"];
+                for(int i=0;i<4;i++)fields["allyLevel"+i]=current.Require<BindingMap>("allyLevel"+i);
+                Write(page,fields);
+                if(!PrefabUtility.SaveAsPrefabAsset(owner,tower))throw new InvalidOperationException(tower);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(owner);}
+        }
+
+        static void AddSeatIcon(Dictionary<string,Object> entries)
+        {
+            var source=new GameObject("SeatAdd",typeof(RectTransform),typeof(Image));
+            source.transform.SetParent(Transform(entries["addIcon"]).parent,false);
+            source.SetActive(false);
+            var image=source.GetComponent<Image>();
+            image.raycastTarget=false;
+            image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Formation/Controls/HeroConfigBtnAdd.png");
+            if(!image.sprite)throw new InvalidOperationException("Missing formation add icon");
+            entries.Add("seatAdd",image);
+        }
+
         static void AddHealth(Dictionary<string,Object> values)
         {
             const string art="Assets/Game/Common/Res/Textures/Formation/Controls/";

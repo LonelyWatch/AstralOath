@@ -57,6 +57,20 @@ namespace AstralOath.Client.Home
             }
         }
 
+        public static void FitHelp(BindingMap map,GameText title)
+        {
+            if(!map)return;
+            var help=(RectTransform)map.Require<GameButton>("help").transform;
+            var rect=title.rectTransform;
+            title.enableWordWrapping=false;
+            title.fontSizeMax=37f;
+            title.fontSizeMin=22f;
+            title.enableAutoSizing=true;
+            var width=title.GetPreferredValues(title.text,Mathf.Infinity,Mathf.Infinity).x;
+            float end=rect.anchoredPosition.x+Mathf.Min(rect.rect.width,width)*rect.localScale.x;
+            help.anchoredPosition=new Vector2(Mathf.Max(295f,end+125f),help.anchoredPosition.y);
+        }
+
         public static void Amount(BindingMap map, string key, long? value, long? capacity = null)
         {
             var label = map.Require<GameText>(key + "Value");

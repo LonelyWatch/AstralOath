@@ -33,6 +33,8 @@ namespace AstralOath.Client.Arena
         public string instanceId, heroId, displayName;
         public string[] activeSets;
         public int level, stars, awakenings, slot, combatPower;
+        public int skillPlus;
+        public bool favorite, representative;
     }
     [Serializable, Preserve] public sealed class TowerSquadDto
     {

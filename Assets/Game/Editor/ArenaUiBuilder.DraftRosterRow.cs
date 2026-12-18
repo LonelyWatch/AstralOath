@@ -111,6 +111,7 @@ namespace AstralOath.Editor
             for (int star = 0; star < 6; star++)
                 keys.Add(("star" + star, RosterPicture(root, "Awakened star " + star, HeroBarArt("cm_icon_star_j"),
                     103 + 10 * star, 69, 26.1f, 25.23f, true)));
+            AddRosterMarks(root,keys);
             // These labels and markers are normally hidden. State graphics render over the profile.
             shade.transform.SetAsLastSibling();
             picked.transform.SetAsLastSibling();
@@ -147,6 +148,22 @@ namespace AstralOath.Editor
             label.fontSharedMaterial = Resources.Load<Material>(global::AstralOath.Client.Common.SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
             label.richText = false;
             return label;
+        }
+
+        internal static void AddRosterMarks(RectTransform root,List<(string Key,Object Target)> keys)
+        {
+            var bonus=Prefab(root,"NotificationBadge",0,0,0,0);
+            RosterBounds(bonus,158,71,37,25);
+            bonus.gameObject.SetActive(false);
+            keys.Add(("skillPlus",bonus.GetComponent<BindingMap>()));
+            var halo=RosterPicture(root,"Favorite backing",CommonArt("_hero_s_bg_ally"),12,27,21,21,true);
+            halo.color=new Color32(74,72,64,207);
+            var favorite=RosterPicture(root,"Favorite",HeroBarArt("cm_icon_star"),16,31,13,13,true);
+            var captain=RosterPicture(root,"Representative",CommonArt("cm_icon_etcleader"),284,24,26,26,true);
+            halo.enabled=favorite.enabled=captain.enabled=false;
+            keys.Add(("favoritePlate",halo));
+            keys.Add(("favorite",favorite));
+            keys.Add(("representative",captain));
         }
 
         private static Image RosterPicture(RectTransform parent, string name, Sprite sprite,

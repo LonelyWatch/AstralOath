@@ -5,12 +5,12 @@ namespace AstralOath.Client.Common
 {
     public static class FocusedRosterPresentation
     {
-        public static void Place(FocusedRosterScroll scroll, RectTransform card, int index, float step)
+        public static void Place(FocusedRosterScroll scroll, RectTransform card, int index, float step, bool unavailable=false)
         {
             scroll.PlaceCard(card, index);
             var content = (RectTransform)card.parent;
             float above = step > 0f ? content.anchoredPosition.y / step - index : 0f;
-            SetDepth(card, above);
+            SetDepth(card, above, unavailable);
             // A preloaded third predecessor must never show through or intercept a pointer.
             SetVisibility(card, Mathf.Clamp01((2.5f - above) * 2f), index == scroll.Nearest ? above : 0f, step);
         }
@@ -42,12 +42,14 @@ namespace AstralOath.Client.Common
             upperFade.blocksRaycasts = opacity > 0f;
         }
 
-        public static void SetDepth(RectTransform card, float stepsAboveFocus)
+        public static void SetDepth(RectTransform card, float stepsAboveFocus, bool unavailable=false)
         {
             var shade = card.GetComponent<BindingMap>().Require<Image>("focusShade");
             float alpha = stepsAboveFocus <= 1f
                 ? Mathf.Lerp(0f, .10f, stepsAboveFocus)
                 : Mathf.Lerp(.10f, .78f, stepsAboveFocus - 1f);
+            // Keep availability separate from the viewport fade and hit testing.
+            if(unavailable) alpha = Mathf.Max(alpha,.68f);
             shade.color = new Color(0f, 0f, 0f, alpha);
             shade.enabled = alpha > 0f;
         }

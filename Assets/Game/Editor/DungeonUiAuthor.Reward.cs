@@ -54,8 +54,39 @@ namespace AstralOath.Editor
             for(int i=0;i<4;i++)keys.Add(("hero"+i,RewardHero(body,i)));
             BuildRewardTerminal(root,keys);
             var notice=Nest((RectTransform)root.transform,Common+"Prefab/GameToast.prefab","Notice",Vector2.zero,Vector2.zero);Fill((RectTransform)notice.transform);notice.gameObject.SetActive(false);keys.Add(("notice",notice.gameObject));
-            Bind(root,keys.ToArray());return root;
+            Bind(root,keys.ToArray());ConfigureOutcome(root);return root;
         }
+        // Incremental generator for projects with an existing authored result page.
+        public static void InstallOutcome()
+        {
+            const string path=Prefabs+"DungeonReward.prefab";
+            var root=PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                ConfigureOutcome(root);
+                PrefabUtility.SaveAsPrefabAsset(root,path,out bool saved);
+                if(!saved)throw new System.IO.IOException("Could not save "+path);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
+        static void ConfigureOutcome(GameObject root)
+        {
+            var map=root.GetComponent<BindingMap>();
+            var body=map.Require<RectTransform>("layout");
+            var title=map.Require<GameText>("title");
+            title.rectTransform.anchoredPosition=new Vector2(0,-42);
+            title.rectTransform.sizeDelta=new Vector2(940,82);
+            title.fontSize=34;
+            MergeReadyBindings(map,new List<(string,Object)>
+            {
+                ("backdrop",root.transform.Find("Backdrop").gameObject),
+                ("leftDecor",body.Find("ResultLeft").gameObject),
+                ("rightDecor",body.Find("ResultRight").gameObject),
+                ("rewardPane",body.Find("RewardPane").gameObject)
+            });
+        }
+
         static BindingMap RewardAccount(RectTransform body,List<(string,Object)> page)
         {
             var account=Box(body,"Account",new Vector2(-704,470),new Vector2(496,124));

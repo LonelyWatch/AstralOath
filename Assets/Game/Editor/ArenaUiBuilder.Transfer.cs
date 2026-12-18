@@ -1,0 +1,115 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using System.Collections.Generic;
+using AstralOath.Client.Common;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace AstralOath.Editor
+{
+    public static partial class ArenaUiBuilder
+    {
+        const string TransferKey = "home.heroAction.";
+
+        public static void PrepareTransferArt()
+        {
+            foreach (var name in new[]{"IconMenuFavorite2","TokenHero1"})
+            {
+                var path = InventoryTextures + "Growth/" + name + ".png";
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+        }
+
+        static void BuildHeroMark(RectTransform overview, List<(string Key,Object Target)> outer, int i, Sprite art)
+        {
+            var root = Area(overview,"HeroAction"+i,.075f+i*.057f,.908f,.039f,.065f);
+            var button = Button(root,null,Color.clear);
+            var back = Paint(Area(root,"Active",.075f,.12f,.85f,.76f),CommonArt("_btn_small_white"),Color.white,sliced:true);
+            var glyph = Picture(root,"Symbol",art,.20f,.17f,.60f,.66f,true);
+            var active = Picture(root,"ActiveSymbol",i==2?Art("cm_icon_etclock"):i==1?GrowthArt("IconMenuFavorite2"):art,
+                .20f,.17f,.60f,.66f,true);
+            active.color = Color.black;
+            active.enabled = back.enabled = false;
+            outer.Add(("heroMark"+i,button)); outer.Add(("heroIcon"+i,glyph));
+            outer.Add(("heroOn"+i,active)); outer.Add(("heroPlate"+i,back));
+        }
+
+        // December 19 recording at 99, 103 and 107 seconds. The occupied cards reuse the
+        // same portrait mask and width as the roster. The empty plate remains underneath.
+        static void BuildTransferPage(RectTransform stage,List<(string Key,Object Target)> outer)
+        {
+            var page = Area(stage,"TransferPage",0,0,1,1);
+            var keys = new List<(string Key,Object Target)>();
+            var ink = new Color32(174,174,174,255);
+            Picture(page,"Footer",Art("_grow_s"),-.05f,.737f,1.1f,.32f).rectTransform.localScale=new Vector3(1,-1,1);
+            Text(page,"Heading",TransferKey+"title",44,.060f,.122f,.36f,.109f,Color.white,TextAlignmentOptions.MidlineLeft,true);
+            Text(page,"Explanation",TransferKey+"desc",25,.326f,.125f,.385f,.109f,ink,TextAlignmentOptions.MidlineRight,true);
+            Paint(Area(page,"Rule",.056f,.249f,.659f,.014f),Art("_bar_23"),new Color32(181,145,89,255),sliced:true);
+            var empty = Load<Sprite>(Arena+"Res/Textures/Draft/General/HeroBgSlot.png");
+            for (int i=0;i<12;i++)
+            {
+                var slot = Area(page,"Slot"+i,.058f+i%3*.219f,.294f+i/3*.126f,.217f,.112f);
+                Picture(slot,"Empty",empty,0,0,1,1);
+                keys.Add(("slot"+i,slot));
+            }
+            Text(page,"ResourceHeading",TransferKey+"preview",28,.058f,.812f,.23f,.049f,new Color32(192,158,109,255));
+            for (int i=0;i<5;i++)
+            {
+                var slot = Area(page,"Reward"+i,.058f+i*.054f,.865f,.049f,.088f);
+                keys.Add(("frame"+i,Paint(slot,null,Color.white)));
+                keys.Add(("icon"+i,Picture(slot,"Icon",null,0,0,1,1,true)));
+                keys.Add(("count"+i,Text(slot,"Quantity",null,26,-.15f,.78f,1.30f,.36f,Color.white,TextAlignmentOptions.Center)));
+            }
+            var options = Button(Area(page,"Options",.325f,.863f,.050f,.089f),CommonArt("_btn_small_white"),Color.white);
+            Picture((RectTransform)options.transform,"Gear",Load<Sprite>(Arena+"Res/Textures/LobbyControls/IconQuickSetting.png"),
+                .15f,.15f,.70f,.70f,true).color=Color.black;
+            keys.Add(("options",options));
+            keys.Add(("auto",InventoryAction(page,"Auto",TransferKey+"auto",31,.385f,.867f,.150f,.089f,out _,"Gold")));
+            keys.Add(("submit",InventoryAction(page,"Send",InventoryPrefix+"roster_transfer",31,.541f,.867f,.169f,.089f,out _,"Green")));
+            var filter = Area(page,"Filter",.326f,.616f,.265f,.235f);
+            Paint(filter,Art("_box_blue2"),Color.white,true,true);
+            Text(filter,"Title",TransferKey+"auto",23,.080f,.064f,.67f,.196f,ink);
+            for(int i=0;i<3;++i)
+            {
+                var option=Action(filter,"Stars"+i,null,28,.075f+i*.201f,.30f,.184f,.268f,out var label,CommonArt("_btn_small_black"),Color.white);
+                keys.Add(("stars"+i,option));keys.Add(("grade"+i,label));
+            }
+            keys.Add(("optionOff",Picture(filter,"Black",CommonArt("_btn_small_black"),0,0,0,0)));
+            keys.Add(("optionOn",Picture(filter,"White",CommonArt("_btn_small_white"),0,0,0,0)));
+            Paint(Area(filter,"Line",.061f,.619f,.88f,.05f),Art("_bar_23"),Color.white,sliced:true);
+            var exclude=Button(Area(filter,"Exclude",.082f,.702f,.85f,.212f),null,Color.clear);
+            Picture((RectTransform)exclude.transform,"Checkbox",CommonArt("cm_checkbg"),0,.12f,.096f,.76f,true);
+            keys.Add(("check",Picture((RectTransform)exclude.transform,"Mark",CommonArt("cm_checkicon2"),0,.12f,.096f,.76f,true)));
+            Text((RectTransform)exclude.transform,"Caption",TransferKey+"exclude",23,.13f,0,.86f,1,ink);
+            keys.Add(("exclude",exclude)); keys.Add(("filter",filter.gameObject));
+            filter.gameObject.SetActive(false);
+            Bind(page,keys.ToArray());
+            outer.Add(("transfer",page.GetComponent<BindingMap>()));
+            page.gameObject.SetActive(false);
+        }
+
+        static void BuildTransferPrompt(RectTransform root,List<(string Key,Object Target)> outer)
+        {
+            var modal = Area(root,"TransferPrompt",0,0,1,1);
+            Paint(modal,null,Black(.70f),true);
+            var prompt = SourceConfirmation(modal,"Question",0,.285f,1,.43f);
+            outer.Add(("transferPrompt",modal.gameObject));
+            outer.Add(("transferQuestion",prompt));
+            modal.gameObject.SetActive(false);
+            var toast=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(ToastPath),root);
+            toast.SetActive(false);
+            Place((RectTransform)toast.transform,0,0,1,1);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(toast);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(toast.transform);
+            outer.Add(("heroToast",toast));
+        }
+    }
+}

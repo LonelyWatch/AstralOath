@@ -199,6 +199,88 @@ public sealed class SummonPickupTests
         Assert.Equal(0, misses);
     }
 
+    private static SummonStore SingleHeroOffer(string template)
+    {
+        var config = Mixed();
+        Event(config)["featuredHeroes"] = new JsonArray(new JsonObject { ["heroId"] = template });
+        Event(config)["groups"] = JsonNode.Parse("""[{"kind":"hero","selection":"featured","basisPoints":10000}]""");
+        return new SummonStore(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"), Catalog(config), true,
+            new TestClock { Now = Opens });
+    }
+
+    private static async Task Transfer(HttpClient client, string instance) =>
+        await SocialFixture.Post(client, "/api/inventory/heroes/actions",
+            new { requestId = SocialFixture.Id(), kind = "transfer", enabled = false, instanceIds = new[] { instance } });
+
+    [MySqlFact]
+    public async Task ReacquiringTransferredStarterNeverDisplaysNew()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (session, player) = await fixture.Guest();
+        using var client = session;
+        var ids = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
+        await Transfer(client, ids[0]);
+        var store = SingleHeroOffer("c1001");
+        var banner = Assert.Single((await store.Read(player, default)).Banners, b => b.Id == "mixed");
+        var request = new SummonRequest(SocialFixture.Id(), banner.Id, banner.Revision, 1, "bookmarks");
+        var result = Assert.Single((await store.Draw(player, request, default)).Results);
+        Assert.Equal("c1001", result.TemplateId);
+        Assert.NotEqual(ids[0], result.InstanceId);
+        Assert.False(result.IsNew);
+        Assert.Equal(result, Assert.Single((await store.Draw(player, request, default)).Results));
+    }
+
+    [MySqlFact]
+    public async Task TransferRegistersStarterBeforeRemovingTheLastOwnedCopy()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (session, player) = await fixture.Guest();
+        using var client = session;
+        var ids = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
+        await SocialFixture.Get(client, "/api/summon");
+        await Transfer(client, ids[0]);
+        Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM summon_collection WHERE player_id=@p AND realm_id='undying-memory' AND kind='hero' AND template_id='c1001'", player));
+    }
+
+    [MySqlFact]
+    public async Task TransferredWishHeroRemainsAcquiredEvenWithLegacyMissingCollection()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (session, player) = await fixture.Guest();
+        using var client = session;
+        static string[] Acquired(SummonState state) => JsonSerializer.SerializeToElement(state, SummonCatalog.JsonOptions)
+            .GetProperty("acquiredWishIds").EnumerateArray().Select(x => x.GetString()!).ToArray();
+        var template = (await SocialFixture.Get(client, "/api/summon")).GetProperty("wishHeroCandidates")[0].GetString()!;
+        var store = SingleHeroOffer(template);
+        var initial = await store.Read(player, default);
+        Assert.DoesNotContain(template, initial.OwnedWishIds);
+        var banner = Assert.Single(initial.Banners, b => b.Id == "mixed");
+        var request = new SummonRequest(SocialFixture.Id(), banner.Id, banner.Revision, 1, "bookmarks");
+        var first = Assert.Single((await store.Draw(player, request, default)).Results);
+        Assert.True(first.IsNew);
+        Assert.Contains(template, (await store.Read(player, default)).OwnedWishIds);
+        await Transfer(client, first.InstanceId);
+        var after = await store.Read(player, default);
+        Assert.DoesNotContain(template, after.OwnedWishIds);
+        Assert.Contains(template, Acquired(after));
+
+        // Reproduce a legacy transfer without a matching collection row in this isolated fixture.
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var legacy = new MySqlCommand("""
+            DELETE FROM summon_collection WHERE player_id=@p AND realm_id='undying-memory' AND kind='hero' AND template_id=@id
+            """, db);
+        legacy.Parameters.AddWithValue("@p", player);
+        legacy.Parameters.AddWithValue("@id", template);
+        Assert.Equal(1, await legacy.ExecuteNonQueryAsync());
+        Assert.Contains(template, Acquired(await store.Read(player, default)));
+        var second = Assert.Single((await store.Draw(player, request with { RequestId = SocialFixture.Id() }, default)).Results);
+        Assert.False(second.IsNew);
+        var (other, otherPlayer) = await fixture.Guest();
+        using var otherClient = other;
+        Assert.DoesNotContain(template, Acquired(await store.Read(otherPlayer, default)));
+    }
+
     [MySqlFact]
     public async Task MixedOfferSharesItsPreviewWithTheIssuedHeroAndCanOnlyBeReplayedAfterClosing()
     {

@@ -32,10 +32,10 @@ namespace AstralOath.Client.Tests
         [Serializable] private sealed class TowerCatalog { public CatalogStage[] stages; }
         [Serializable] private sealed class CatalogStage { public int stage,level,reward; public Defender[] defenders; }
         [Serializable] private sealed class Defender { public int slot,stars; public string heroId; }
-        [TestCase(1, 0, 1)]
-        [TestCase(10, 1, 0)]
-        [TestCase(60, 6, 0)]
-        public void SharedHeroLevelUsesOneBitmapTextWithSourceSpacing(int level, int expectedTens, int expectedUnits)
+        [TestCase(1, "1")]
+        [TestCase(10, "10")]
+        [TestCase(60, "60")]
+        public void SharedHeroLevelUsesOneBitmapTextWithSourceSpacing(int level, string digits)
         {
             const string root = "Assets/Game/Common/Res/";
             var original = AssetDatabase.LoadAssetAtPath<GameObject>(root + "Prefab/HeroLevelBadge.prefab");
@@ -47,7 +47,7 @@ namespace AstralOath.Client.Tests
                 HeroLevelBadgeBinder.Show(map, level);
                 var value=map.Require<GameText>("value");
                 Assert.That(value.enabled,Is.True);
-                Assert.That(value.text,Is.EqualTo(expectedTens.ToString()+expectedUnits));
+                Assert.That(value.text,Is.EqualTo(digits));
                 Assert.That(value.font.material.shader.name,Is.EqualTo("AstralOath/UI/SourceBitmapNumber"));
                 var metrics=value.font.characterLookupTable['0'].glyph.metrics;
                 float scale=value.fontSize/value.font.faceInfo.pointSize;
@@ -317,6 +317,8 @@ namespace AstralOath.Client.Tests
                 }
                 Focus(art.Heroes.Single(h=>h.Id=="c1001").Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
+                await Capture("AddHero");
+                overlay.Require<GameButton>("change0").onClick.Invoke();
                 if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_TOWER_CAPTURE_DIR")) &&
                     SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null)
                 {
@@ -327,23 +329,33 @@ namespace AstralOath.Client.Tests
                 }
                 Focus(art.Heroes.Single(h=>h.Id==secondHeroId).Name);
                 overlay.Require<GameButton>("rosterAction").onClick.Invoke();
+                overlay.Require<GameButton>("change1").onClick.Invoke();
                 Assert.That(saved.squads[0].heroInstanceIds,Is.EqualTo(new[]{"owned-0","owned-2","",""}));
                 var lineup = defenders.Concat(new[]{"c1001", secondHeroId}).Distinct().ToArray();
                 Assert.That(prepared, Is.EquivalentTo(lineup), "Prepare templates of occupied slots, never account instance IDs.");
                 Assert.That(launched, Is.Zero, "Preparing models must not submit a challenge.");
                 if (checkTieria)
                 {
-                    await AdvanceFrames(1);
-                    await Capture("TieriaFormation");
                     var image = overlay.Require<RawImage>("allyModel1");
+                    double modelDeadline=Time.realtimeSinceStartupAsDouble+5d;
+                    while(!image.isActiveAndEnabled && Time.realtimeSinceStartupAsDouble<modelDeadline)
+                        await AdvanceFrames(1);
+                    await Capture("TieriaFormation");
                     Assert.That(image.isActiveAndEnabled, Is.True);
                     Assert.That(image.texture, Is.InstanceOf<RenderTexture>());
                     var modelCamera = Resources.FindObjectsOfTypeAll<Camera>().Single(c => c.targetTexture == image.texture);
-                    var mesh = modelCamera.transform.parent.GetComponentInChildren<MeshFilter>().sharedMesh;
-                    Assert.That(mesh.vertexCount, Is.GreaterThan(4), "Tieria's body must render with the floor shadow.");
-                    var firstPose = mesh.vertices;
-                    await AdvanceFrames(6);
-                    Assert.That(mesh.vertices.SequenceEqual(firstPose), Is.False, "Tieria must move while standing in formation.");
+                    var body = modelCamera.transform.parent.GetComponentInChildren<MeshFilter>();
+                    Assert.That(body.sharedMesh.vertexCount, Is.GreaterThan(4), "Tieria's body must render with the floor shadow.");
+                    var firstPose = body.sharedMesh.vertices;
+                    // Prepared actors advance on willRenderCanvases, once per rendered frame.
+                    double poseDeadline=Time.realtimeSinceStartupAsDouble+2d;
+                    do
+                    {
+                        await AdvanceFrames(1);
+                        Canvas.ForceUpdateCanvases();
+                    } while (Time.realtimeSinceStartupAsDouble<poseDeadline && body.sharedMesh.vertices.SequenceEqual(firstPose));
+                    Assert.That(body.sharedMesh.vertexCount, Is.GreaterThan(4));
+                    Assert.That(body.sharedMesh.vertices.SequenceEqual(firstPose), Is.False, "Tieria must move while standing in formation.");
                     return;
                 }
                 var footer=overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Formation information"));

@@ -20,7 +20,7 @@ namespace AstralOath.Client.Dungeons
             var account=Get<BindingMap>("account");account.Require<Image>("face");account.Require<Image>("progress");account.Require<GameObject>("progressRoot");account.Require<GameText>("percent");
             foreach(string key in new[]{"arrange","inventory","sell"})Get<GameButton>(key);
             foreach(string key in new[]{"arrangeLabel","selectedCount","sellLabel","rewardCount"})Get<GameText>(key);
-            foreach(string key in new[]{"normalActions","sellActions"})Get<GameObject>(key);
+            foreach(string key in new[]{"normalActions","sellActions","backdrop","leftDecor","rightDecor","rewardPane"})Get<GameObject>(key);
             Get<Image>("arrangeWhite");
             Get<GameObject>("notice");
             for (int i = 0; i < 4; i++)

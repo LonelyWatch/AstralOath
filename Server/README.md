@@ -189,11 +189,11 @@ SMTP 使用 `Entry__Smtp__Host`、`Entry__Smtp__Port`、`Entry__Smtp__From` 以�
 
 ## 区服英雄背包
 
-服务更新前应用迁移 `010_player_inventory.sql`。运行账户需具有 `inventory_capacity` 的 SELECT、INSERT、UPDATE 权限，以及 `inventory_hero` 的 SELECT、INSERT 权限。初始发放与审计写入共用事务。迁移使用专用账户，生产运行账户无需 DDL 权限。
+服务更新前依次应用从 `010_player_inventory.sql` 至 `069HeroActions.sql` 的迁移。运行账户需具有 `inventory_capacity` 的 SELECT、INSERT、UPDATE 权限，以及 `inventory_hero` 的 SELECT、INSERT、UPDATE、DELETE 权限。初始发放与审计写入共用事务。迁移使用专用账户，生产运行账户无需 DDL 权限。
 
 - `GET /api/inventory/heroes` 使用选服返回的 Bearer。在测试服务开启访客时，也接受该进程的独立竞技场访客会话。玩家取自服务端 Bearer 校验结果，区服为 `undying-memory`。客户端提交的其他玩家或区服参数不会改变结果。未授权返回 401，数据库不可用返回 503，响应禁止缓存。
-- 返回 `{capacity,used,heroes:[{instanceId,templateId,level,stars}]}`，以获得顺序排列。当前区服默认 1000 格。同模板可重复，每只英雄用独立实例 ID，计入一格。正式账号首次成功选服时发放拉斯、梅赛德丝、安洁莉卡各一只，已有账号或开发访客也可首次查看背包时补发。再次选服、并发访问或服务重启保留原实例。
-- 目前仅提供读取。后续写入入口须在同一事务内锁定对应背包头并检查剩余容量。既有选禁模板池仍独立。
+- 返回 `{capacity,used,heroes:[{instanceId,templateId,level,stars,awakenings,skillPlus,locked,favorite,representative,canTransfer,transferGold,transferStones,transferFlower,transferFlowers}]}`，以获得顺序排列。当前区服默认 1000 格。同模板可重复，每只英雄用独立实例 ID，计入一格。正式账号首次成功选服时发放拉斯、梅赛德丝、安洁莉卡各一只，已有账号或开发访客也可首次查看背包时补发。再次选服、并发访问或服务重启保留原实例。
+- `POST /api/inventory/heroes/actions` 支持设置代表、收藏、上锁以及批量传送。保护规则与可配置收益见[英雄标记和传送](Host/Inventory/README.md#英雄标记和传送)。既有选禁模板池仍独立。
 - 实际测试命令为 `dotnet test Server/Tests --filter 'FullyQualifiedName~InventoryTests|FullyQualifiedName~EntryAccountTests'`。须在隔离 MySQL 8.4 测试库设置 `ASTRALOATH_MYSQL_TEST`。覆盖首次发放、并发、重启、重复模板、两账号隔离、失效令牌，以及相同密码对应不同随机盐和实际派生摘要。
 
 ## 普通装备

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using UnityEngine;
@@ -23,8 +24,27 @@ namespace AstralOath.Client.Summon
                     return F("mystic_remaining", target.stars, left);
                 return F("mystic_confirm", left);
             }
-            if (count <= 1) return F("remaining", left);
+            if (count <= 1)
+            {
+                string id = banner.featuredHeroes?.FirstOrDefault()?.heroId ?? banner.featuredHero;
+                if (confirmation || string.IsNullOrEmpty(id)) return F("remaining", left);
+                var hero = Name("hero", id);
+                return left == 0 ? F("pickup_ready", hero) : F("pickup_left", hero, left);
+            }
             return left == 0 ? F("shared_ready", count) : F("shared_remaining", count, left);
+        }
+
+        private void ShowRepeatGuarantee(SummonBanner banner)
+        {
+            string id = banner?.featuredHeroes?.FirstOrDefault()?.heroId ?? banner?.featuredHero;
+            bool show = banner != null && banner.payment != SummonBanner.MysticMedals && banner.guaranteeAfter > 0 &&
+                (banner.featuredHeroes?.Length ?? 0) <= 1 && !string.IsNullOrEmpty(id);
+            view.Panel("resultHint").SetActive(show);
+            if (!show) return;
+            string hero = Name("hero", id);
+            int left = Math.Max(0, banner.guaranteeAfter - banner.misses);
+            view.Text("resultPickup").text = F("repeat_title", hero);
+            view.Text("resultGuarantee").text = left == 0 ? F("repeat_ready", hero) : F("repeat_left", hero, left);
         }
 
         private string[] PickupNotices(SummonBanner banner)
@@ -39,6 +59,15 @@ namespace AstralOath.Client.Summon
                 banner.guaranteeAfter <= 0 ? "" : F(members?.Length > 1 ? "info.shared_pity" : "info.pity", banner.guaranteeAfter),
                 L("info.pickup4")
             };
+        }
+
+        private Task InspectPickup(bool hero, CancellationToken token)
+        {
+            if (openOverlay || !view.Panel("mainPage").activeInHierarchy) return Task.CompletedTask;
+            var id = hero ? CurrentFeature?.heroId ?? Banner?.featuredHero : Banner?.featuredArtifact;
+            if (string.IsNullOrEmpty(id) || OpenInformation == null) return Task.CompletedTask;
+            if (!hero && view.Group("featuredOfferLayer").alpha < .1f) return Task.CompletedTask;
+            return OpenInformation(hero, id, token);
         }
 
         private Task ShowInfo()
@@ -116,7 +145,7 @@ namespace AstralOath.Client.Summon
                 Percent(groups.SelectMany(group => group).Sum(entry => (long)entry.weight)));
             const float scale = 1.5f;
             float y = 0;
-            void Row(string name, string value, float height, bool item = false, bool divider = false)
+            void Row(string name, string value, float height, string id = null, bool divider = false)
             {
                 var instance = UnityEngine.Object.Instantiate(template, column, false);
                 var rect = (RectTransform)instance.transform;
@@ -127,6 +156,11 @@ namespace AstralOath.Client.Summon
                 var rate = map.Require<GameText>("detail");
                 label.text = name;
                 rate.text = value;
+                bool item = !string.IsNullOrEmpty(id);
+                var inspect = instance.GetComponent<GameButton>();
+                inspect.enabled = inspect.image.raycastTarget = item && OpenInformation != null;
+                if (inspect.enabled)
+                    inspect.Bind(screen, token => OpenInformation(kind == "hero", id, token));
                 label.color = rate.color = item ? new Color32(166, 204, 210, 148) : Color.white;
                 map.Require<Image>("divider").enabled = divider;
                 instance.SetActive(true);
@@ -140,7 +174,7 @@ namespace AstralOath.Client.Summon
             {
                 Row(Grade(group.Key), "", 23);
                 foreach (var entry in group.OrderByDescending(entry => entry.featured).ThenBy(entry => entry.templateId, StringComparer.Ordinal))
-                    Row(Name(kind, entry.templateId), Percent(entry.weight), 23, item: true);
+                    Row(Name(kind, entry.templateId), Percent(entry.weight), 23, entry.templateId);
             }
             return (98f + y) * scale;
         }

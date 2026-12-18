@@ -26,7 +26,7 @@ namespace AstralOath.Client.Tests
     public sealed class SummonClarityTests
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        private sealed class Assets : IAssetService
+        internal sealed class Assets : IAssetService
         {
             private const string Catalog = "Assets/Game/Modules/Summon/Res/Presentation/SkillPreviews.json";
             private SummonSkillCatalog catalog;
@@ -101,6 +101,26 @@ namespace AstralOath.Client.Tests
             internal RawImage Image(int index) => map.Require<RawImage>("wishHero" + index);
             internal HeroRosterPortrait[] Portraits => (HeroRosterPortrait[])typeof(SummonWindowBinder).GetField("wishPortraits", Private).GetValue(binder);
             public void Dispose() { scope.Dispose(); api.Dispose(); if (ownsCanvas) Object.Destroy(canvas); }
+        }
+
+        [Test]
+        public void PreviouslyAcquiredHeroLosesTheUnobtainedBadgeEvenWhenNotHeld()
+        {
+            using var page = new Page(state =>
+            {
+                state.acquiredWishIds = new[] { state.wishHeroes[0] };
+                state.ownedWishIds = Array.Empty<string>();
+            });
+            Assert.That(page.map.Require<GameText>("wishHero0Owned").transform.parent.gameObject.activeSelf, Is.False);
+            Assert.That(page.map.Require<GameText>("wishHero1Owned").transform.parent.gameObject.activeSelf, Is.True);
+        }
+
+        [Test]
+        public void EarlierSummonStateFallsBackToOwnedHeroesForUnobtainedBadges()
+        {
+            using var page = new Page(state => state.ownedWishIds = new[] { state.wishHeroes[0] });
+            Assert.That(page.map.Require<GameText>("wishHero0Owned").transform.parent.gameObject.activeSelf, Is.False);
+            Assert.That(page.map.Require<GameText>("wishHero1Owned").transform.parent.gameObject.activeSelf, Is.True);
         }
 
         [Test]

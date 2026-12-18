@@ -56,6 +56,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     instanceId=hero.instanceId,heroId=hero.templateId,displayName=definition.name,
                     activeSets=AstralOath.Shared.Battle.EquipmentStatCalculator.ActiveSets(wornPieces).Keys.ToArray(),
+                    skillPlus=hero.skillPlus,favorite=hero.favorite,representative=hero.representative,
                     level=hero.level,stars=hero.stars,awakenings=hero.awakenings,combatPower=OwnedHeroStats.CombatPower(panel,artifactStars,artifactLevel)
                 });
             }

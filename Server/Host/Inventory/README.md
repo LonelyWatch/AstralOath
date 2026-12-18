@@ -22,6 +22,22 @@
 
 工厂和 GM 锻造共用生成的 `AllowedSets()`。24 种套装均支持普通装备的 35 种等级与品质组合，强化只按等级、品质、部位和主属性匹配曲线，保留原套装和模板 ID。白绿新增时点、未公开的低档概率、初始数值复用强化分布及 75/78 炼金模板转用为明确项目推算；不宣称全 35 格原版规则逐一还原。未知组合早拒，不生成不可强化的装备。当前 GM 配方仍限定 70、85 级的稀有、英雄和传说品质。90 级仅兼容旧版 GM 的 +15 请求。
 
+## 英雄标记和传送
+
+先应用 [069 迁移](../Foundation/Migrations/069HeroActions.sql)。`GET /api/inventory/heroes` 按实例返回 `locked`、`favorite`、`representative`、各技能已强化级数之和 `skillPlus`、`canTransfer`、`transferGold`、`transferStones`、`transferFlower` 和 `transferFlowers`。技能满级后养成详情仍返回最后一级的 `materialId` 供面板绘制。价格表缺行时保留英雄显示并禁止传送该星级。
+
+`POST /api/inventory/heroes/actions` 使用当前玩家的 Bearer 和请求体 `{requestId,kind,enabled,instanceIds}`。每次操作生成一个新的请求 ID，网络重试必须复用原请求。代表、收藏与锁只作用于选中的一只，同名英雄互不影响。
+
+- `representative` 只接受 `enabled=true`，替换本区原代表，同步玩家资料头像和资料版本。转职切换形态时同步已设置的代表。
+- `favorite` 和 `lock` 接受布尔目标值。取消收藏不会解锁，解锁不会取消收藏。
+- `transfer` 使用 `enabled=false`，一次选择 1 至 12 个互异实例，至少保留一只可见英雄。上锁、收藏、代表、竞技场塔或副本队伍中、穿戴装备或神器的英雄均受保护。整批重新校验，有一个不符就全部拒绝。删除英雄、审计、传送明细与材料入账共用同一事务。响应为 `{requestId,rewards:[{itemId,quantity}]}`，重试按原账本回显，避免再次发奖。
+
+传送会保留同区服的[获得历史](../Summon/README.md#获得记录与当前持有)。已有召唤钱包的账号同步登记图鉴，运行账号需有召唤钱包的读权限和图鉴的插入、更新权限。尚未开启召唤的账号不会因为传送而提前发放书签或创建钱包。
+
+按当前星级配置 `hero_transfer_config`。金币为 `base_gold + (level - 1) × gold_per_level`，`stones` 为银光传承石数量，`flower_id` 和 `flowers` 控制精灵之花品种与数量。12 月 19 日第二段录屏约 114 至 116 秒可确认三星 5 级为 800 金币、1 银光传承石和 4 下级精灵之花。其余星级和等级的收益是项目暂定值。传承石以背包材料入账，未增加对应商店。
+
+在隔离的 MySQL 8.4 测试库运行 `dotnet test Server/Tests --filter FullyQualifiedName~HeroActionsTests` 检查同名不同实例、跨账号、保护条件、并发重试、批量结算和满级技能材料。
+
 ## 切换英雄转职形态
 
 通过 [Specialty.json](../../../Config/HeroRelease/Specialty.json) 的 `pairs` 配置普通形态与转职形态，`cost` 指定首次解锁所需天空石。先执行[迁移 064](../Foundation/Migrations/064HeroSpecialty.sql)。`inventory_hero_specialty` 以英雄实例 ID 为主键，记录首次实付金额和时间。已经发放的转职形态可免费退回，退回时补记零费用解锁。其他同名实例仍各自解锁。

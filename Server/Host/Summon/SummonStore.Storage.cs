@@ -68,23 +68,32 @@ internal sealed partial class SummonStore
         return items.ToArray();
     }
 
-    private async Task<string[]> ReadOwnedWishCandidates(MySqlConnection connection, MySqlTransaction transaction,
+    private async Task<(string[] Owned, string[] Acquired)> ReadWishCandidates(MySqlConnection connection, MySqlTransaction transaction,
         string player, CancellationToken ct)
     {
         var candidates = catalog.WishHeroCandidates.Concat(catalog.WishArtifactCandidates).ToHashSet(StringComparer.Ordinal);
         var owned = new List<string>();
+        var acquired = new List<string>();
+        // Only current copies count for the roster filter. A sold or transferred item still
+        // counts for the first-acquisition badge, including transfers before wallet creation.
         using var command = Command(connection, transaction, player, """
-            SELECT template_id FROM inventory_hero WHERE player_id = @player AND realm_id = @realm AND stars >= 5
-            UNION SELECT template_id FROM inventory_artifact WHERE player_id = @player AND realm_id = @realm
-            UNION SELECT template_id FROM summon_storage WHERE player_id = @player AND realm_id = @realm AND stars = 5;
+            SELECT template_id, MAX(held) FROM (
+                SELECT template_id,1 AS held FROM inventory_hero WHERE player_id=@player AND realm_id=@realm AND stars>=5
+                UNION ALL SELECT template_id,1 FROM inventory_artifact WHERE player_id=@player AND realm_id=@realm
+                UNION ALL SELECT template_id,1 FROM summon_storage WHERE player_id=@player AND realm_id=@realm AND stars=5
+                UNION ALL SELECT template_id,0 FROM summon_collection WHERE player_id=@player AND realm_id=@realm
+                UNION ALL SELECT template_id,0 FROM inventory_hero_transfer WHERE player_id=@player AND realm_id=@realm AND stars>=5
+            ) items GROUP BY template_id ORDER BY template_id;
             """);
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
             string id = reader.GetString(0);
-            if (candidates.Contains(id)) owned.Add(id);
+            if (!candidates.Contains(id)) continue;
+            acquired.Add(id);
+            if (reader.GetBoolean(1)) owned.Add(id);
         }
-        return owned.ToArray();
+        return (owned.ToArray(), acquired.ToArray());
     }
 
     private async Task<AvailableRoom> ReadRoom(MySqlConnection connection, MySqlTransaction transaction, string player,
@@ -119,6 +128,9 @@ internal sealed partial class SummonStore
                 WHERE player_id = @player AND realm_id = @realm AND kind = @kind AND template_id = @template
             ) OR EXISTS (
                 SELECT 1 FROM inventory_hero
+                WHERE @kind = 'hero' AND player_id = @player AND realm_id = @realm AND template_id = @template
+            ) OR EXISTS (
+                SELECT 1 FROM inventory_hero_transfer
                 WHERE @kind = 'hero' AND player_id = @player AND realm_id = @realm AND template_id = @template
             ) OR EXISTS (
                 SELECT 1 FROM inventory_artifact

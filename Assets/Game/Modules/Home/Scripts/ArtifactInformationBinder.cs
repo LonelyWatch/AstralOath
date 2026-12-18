@@ -10,7 +10,8 @@ namespace AstralOath.Client.Home
 {
     public sealed class ArtifactInformationBinder
     {
-        public ArtifactInformationBinder(ArtifactInformation view, ArtifactArtCatalog.Entry entry, ILocaleService locale, BindingScope scope, Action close)
+        public ArtifactInformationBinder(ArtifactInformation view, ArtifactArtCatalog.Entry entry, ILocaleService locale, BindingScope scope, Action close,
+            bool showMaximum = false)
         {
             var map=view.Map;
             var panels=new UIPanelBase.Panels(scope.Token);
@@ -41,7 +42,14 @@ namespace AstralOath.Client.Home
             map.Require<GameText>("name").text=template.Name;
             for (int i = 0; i < 5; i++)
                 map.Require<Image>("star" + i).enabled = i < template.Stars;
-            map.Require<GameText>("grade").text=locale.Resolve("home.artifacts.rarity"+template.Stars);
+            var grade = map.Require<GameText>("grade");
+            grade.text = locale.Resolve("home.artifacts.rarity" + template.Stars);
+            grade.color = template.Stars switch
+            {
+                5 => new Color32(250,121,70,255),
+                4 => new Color32(225,124,233,255),
+                _ => new Color32(109,175,239,255)
+            };
             foreach (var role in new[]{"warrior","knight","ranger","mage","thief","soul_weaver"})
                 map.Require<Image>("class."+role).enabled=role==template.HeroClass;
             map.Require<GameText>("attackLabel").text=locale.Resolve("home.hero_inventory.stat.attack");
@@ -54,6 +62,17 @@ namespace AstralOath.Client.Home
             map.Require<GameText>("storyLabel").text=locale.Resolve("home.artifacts.catalogStory");
             string skillFormat = Regex.Replace(template.Description, @"\{[01]\}%?", "<color=#FFAA27>$0</color>");
             string skillDescription = template.FormatDescription(0, skillFormat);
+            view.ShowMaximum(showMaximum);
+            if (showMaximum)
+            {
+                const int maximumLevel = 30;
+                map.Require<GameText>("maxTitle").text = locale.Resolve("home.artifacts.maxStats");
+                map.Require<GameText>("maxAttackLabel").text = locale.Resolve("home.hero_inventory.stat.attack");
+                map.Require<GameText>("maxHealthLabel").text = locale.Resolve("home.catalog.health");
+                map.Require<GameText>("maxAttack").SetText("{0}", template.AttackAt(maximumLevel));
+                map.Require<GameText>("maxHealth").SetText("{0}", template.HealthAt(maximumLevel));
+                map.Require<GameText>("maxDescription").text = template.FormatDescription(maximumLevel, skillFormat);
+            }
             Hook(skill,()=>Select(false));
             Hook(story,()=>Select(true));
             Select(false);

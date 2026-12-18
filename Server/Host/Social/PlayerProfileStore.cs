@@ -86,9 +86,12 @@ internal sealed class PlayerProfileStore(string? connectionString)
             uid=r.GetInt64(6).ToString(CultureInfo.InvariantCulture);
         }
         ProfileHero? hero=null;
+        bool representative = false;
         using(var q=Sql(db,tx,"""
-            SELECT instance_id,template_id,level,stars FROM inventory_hero WHERE player_id=@p AND realm_id=@r
-            ORDER BY (template_id=@avatar) DESC,acquisition_order
+            SELECT h.instance_id,h.template_id,h.level,h.stars,COALESCE(f.representative,FALSE) AS chosen
+            FROM inventory_hero h LEFT JOIN inventory_hero_flags f ON f.instance_id=h.instance_id
+            WHERE h.player_id=@p AND h.realm_id=@r
+            ORDER BY chosen DESC,(h.template_id=@avatar) DESC,h.acquisition_order
             """,("@p",target),("@r",Realm),("@avatar",avatar)))
         await using(var r=await q.ExecuteReaderAsync(ct))
         {
@@ -96,6 +99,7 @@ internal sealed class PlayerProfileStore(string? connectionString)
             {
                 string template = r.GetString(1);
                 if (!HeroLaunchPolicy.Current.Allows(template)) continue;
+                representative = r.GetBoolean(4);
                 hero = new(r.GetString(0), template, r.GetInt32(2), r.GetInt32(3));
                 break;
             }
@@ -105,6 +109,6 @@ internal sealed class PlayerProfileStore(string? connectionString)
         int level=rules.Level(experience);
         var rank=new AccountRank(true,level,experience,rules.ExperienceAtRank[level-1],
             rules.ExperienceAtRank[Math.Min(level,rules.ExperienceAtRank.Length-1)]);
-        return new(target,uid,Realm,name,avatar,greeting,greeting.Length==0,version,self,self,hero,false,new(season,best),rank,new(false,self||season),new(false,self||best));
+        return new(target,uid,Realm,name,avatar,greeting,greeting.Length==0,version,self,self,hero,representative,new(season,best),rank,new(false,self||season),new(false,self||best));
     }
 }

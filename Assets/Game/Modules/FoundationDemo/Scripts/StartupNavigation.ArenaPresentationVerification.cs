@@ -42,6 +42,7 @@ namespace AstralOath.Client.FoundationDemo
                     formation.Require<ScrollRect>("squads").content.childCount >= 10);
                 await Capture("02a-empty-squads");
                 addHero.onClick.Invoke();
+                formation.Require<GameButton>("change0").onClick.Invoke();
                 await Until(() => formation.Require<GameButton>("confirm").isActiveAndEnabled &&
                     formation.Require<GameButton>("confirm").interactable);
                 await Capture("02-formation");

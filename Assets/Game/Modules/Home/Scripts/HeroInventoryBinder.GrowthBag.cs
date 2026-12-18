@@ -125,6 +125,7 @@ namespace AstralOath.Client.Home
         {
             if(!growthHeader)return;
             AccountHeader.ShowPage(growthHeader,section=="skill"?AccountHeaderPage.Skill:AccountHeaderPage.Growth);
+            AccountHeader.FitHelp(growthHeader,G<GameText>("title"));
             if(state==null)return;
             AccountHeader.Amount(growthHeader,"gold",state.gold);
             var mola=state.items?.FirstOrDefault(item=>item.itemId=="ma_moragora1");

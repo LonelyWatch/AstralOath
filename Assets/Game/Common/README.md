@@ -1,5 +1,11 @@
 # Common UI
 
+## 信息长按与编队
+
+`GameLongPress` 的阈值为 100 毫秒，按住中拖离仍会取消。普通弹板和遮幕每帧最多前进总进度的三分之一，显式起点或有编排曲线的演出沿用时间轴。通用红点保留底图本色，数字与加号由现有数字控件绘制。
+
+`HeroRosterCard.DisplayPower` 用英雄实例的技能强化总和、收藏及代表标记绘制横条。编队从侧栏添加新英雄时显示可落位的加号与替换按钮，选择位置才保存。再次点击、切换队伍或更改选择会退出待放置状态。
+
 英雄养成的底部操作区由 `GrowthActionLayout` 排版。达到当前星级的等级上限时，调用方通过 `SetPromotion` 的 `offer` 参数 切换为单个居中入口，材料预览和提交仍由英雄页控制。
 
 `EnhanceMatLayout` 负责普通装备材料列、经验图标和数量对齐。`ArtifactUpLayout` 负责神器技能区、预览条、材料槽与列表的响应式布局。两者只根据当前可用区域放置控件，经验、金币和结果由对应页面绑定器提供。
@@ -219,7 +225,7 @@ Common 提供通用组件和资源，业务文案、图标数据、事件和生�
 
 - `Res/Prefab/ConfirmButton.prefab` 提供九宫格绿底、按下状态、`GameButton`、`GameText` 和本地点击音效。右键 `UI/通用确认按钮` 可创建预制体实例，通过 `BindingMap` 的 `button` 与 `label` 绑定行为及本地化文本。当前战斗暂停菜单复用该按钮。
 - `Res/Prefab/InfoPanel.prefab` 与普通 C# `InfoPanel` / `InfoPanelBinder` 配套。父界面传入预制体、Canvas 容器、来源图标和文本。Binder 复用主面板和关联说明，支持纯效果卡和带魂力、冷却、燃魂、强化分区的主卡；页面超长可滚动，弹板被限制在可用安全区。暂停、关闭或销毁所属界面时关闭并释放。
-- `GameLongPress` 统一 EventSystem 鼠标左键和触屏，使用非缩放时钟，默认 0.45 秒。移出、拖离、禁用及失去焦点取消。已消费的长按不会触发 `GameButton` 的点击，短按及键盘提交沿用原生 Button。
+- `GameLongPress` 统一 EventSystem 鼠标左键和触屏，使用非缩放时钟，默认 0.10 秒。移出、拖离、禁用及失去焦点取消。已消费的长按不会触发 `GameButton` 的点击，短按及键盘提交沿用原生 Button。
 - Unity 菜单 `Tools/UI/生成通用预制体` 由同一编辑器入口重建。预制体只挂标准 UI、项目基础组件和 BindingMap。战斗通过场景直接引用这两个预制体。长按说明默认使用 Common 的 EpicSeven TMP 字体。其他内容包采用地址加载时，在该包内登记相应预制体及字体依赖。
 - 点击声从源 FMOD `event:/ui/btn_normal` 通过原生 WAV 渲染并裁剪静音，播放不依赖场景 FMOD bank。视图贴图与 WAV 的来源见 [本轮验收](../../../Docs/Delivery/BattleInspectionUi.md)。
 

@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "converterSha256": "cf1cc25b304d04ee0bc20f32d91425f59dc277704e575a409170838435ed813a",
+  "converterSha256": "a1be65b67c96888bc8e4adafed5d124f764b23ba3815d9a4f91a6c6cfa201062",
   "roots": [
     "effect/uieff_boss_encounter.cfx",
     "effect/uieff_warning_mark.cfx",
+    "effect/uieff_stagefailed.cfx",
     "effect/uieff_stageclear.cfx",
     "img/game_hud_bar_boss.png",
     "img/_game_hud_bar_boss_brd.png",
@@ -311,6 +312,71 @@
       "assetSha256": "d0ff86316d028672fad2269fdfead60bbb8ebfa3f9dcf13ca3427384a507dfae"
     },
     {
+      "source": "SevenEpicRaw/effect/uieff_stageclear_failed.atlas",
+      "sourceSha256": "524780b641595ffa95ec9ab466fad4480afc984e08cbaa9f48a06629552593cd",
+      "asset": "FailIntroAtlas.txt",
+      "dependencies": [
+        "FailIntroPage.png"
+      ],
+      "assetSha256": "524780b641595ffa95ec9ab466fad4480afc984e08cbaa9f48a06629552593cd"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stageclear_failed.scsp",
+      "sourceSha256": "dd53a0b55af8518e7196f114138eca04cbe5db72b9c4d2b6f85d77b245be8959",
+      "asset": "FailIntroSpine.json",
+      "dependencies": [
+        "FailIntroAtlas.txt"
+      ],
+      "spineVersion": "3.8.99",
+      "animations": [
+        {
+          "name": "loop",
+          "duration": 4.0
+        },
+        {
+          "name": "loop2",
+          "duration": 4.0
+        },
+        {
+          "name": "start",
+          "duration": 2.3333001136779785
+        },
+        {
+          "name": "start2",
+          "duration": 2.3333001136779785
+        }
+      ],
+      "pages": [
+        {
+          "pageName": "uieff_stageclear_failed.sct",
+          "asset": "FailIntroPage.png"
+        }
+      ],
+      "assetSha256": "ffd7ebad142a9fcb82351fd1eb49da5764816a8cfdf457e3ccde00c86b76095f"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stageclear_failed.sct",
+      "sourceSha256": "16a45e65cdedcd975b81e7b233ed49a7febead1dbd09a67b5325b61dc990151b",
+      "asset": "FailIntroPage.png",
+      "dependencies": [],
+      "texture": {
+        "width": 736,
+        "height": 505,
+        "encoding": "SCT1:RGB565+A8",
+        "alpha": "source-preserved"
+      },
+      "assetSha256": "a108f74190d9b20bb4f7bfdf28dca7d96f7785e8682770e7ba30d656dab3fa94"
+    },
+    {
+      "source": "SevenEpicRaw/effect/uieff_stagefailed.cfx",
+      "sourceSha256": "c952dd5a7ed00a018c679a6353fc3a302fa4ce775d8fbe7676615456fa64782c",
+      "asset": "FailIntroFx.json",
+      "dependencies": [
+        "FailIntroSpine.json"
+      ],
+      "assetSha256": "11e3ac015c236f052ee8ddee2e13a28b18cc17cd3a9b5d31a65af36e3f759cc8"
+    },
+    {
       "source": "SevenEpicRaw/effect/uieff_warning_mark.cfx",
       "sourceSha256": "4d4236ebefe9c07e0c158df12786cdec9e2ab8e609230d517179b864240b9d82",
       "asset": "BossWarningFx.json",
@@ -615,6 +681,12 @@
       "loopSeconds": 3,
       "selection": "The gold diamond, centre star and separate serif CLEAR glyphs match the full reference frame at 13:38.",
       "timingBoundary": "The source loops until its UI owner exits; the project scene holds the loop for a bounded configurable interval before notifying the MVP UI. Neither callback awards resources."
+    },
+    "failed": {
+      "source": "effect/uieff_stagefailed.cfx",
+      "startAnimation": "start",
+      "loopAnimation": "loop",
+      "selection": "Matching stageclear effect family. Neither Dec 19 clip includes a complete defeat."
     }
   }
 }

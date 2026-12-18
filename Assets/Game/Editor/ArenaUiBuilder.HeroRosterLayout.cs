@@ -147,6 +147,7 @@ namespace AstralOath.Editor
 
             var rightShadow = Picture(detail, "Roster list vignette", Art("_grow"), .741f, -.178f, .48f, 1.38f);
             rightShadow.color = Black(.93f);
+            BuildTransferPage(composition, bindings);
             BuildHeroRosterList(composition, header, bindings);
             return bindings;
         }
@@ -371,8 +372,11 @@ namespace AstralOath.Editor
                 CommonArt("_btn_small_black"), Color.white, sliced: true);
             Picture(reset.rectTransform, "Reset icon", RosterArt("icon_menu_equip_undo"), .08f, .08f, .84f, .84f, true)
                 .color = RosterMuted;
-            var transfer = Paint(Area(footer, "Transfer hero", .234f, .22f, .71f, .63f),
-                CommonArt("_btn_small_black"), Color.white, sliced: true);
+            var openTransfer = Button(Area(footer, "Transfer hero", .234f, .22f, .71f, .63f),
+                CommonArt("_btn_small_black"), Color.white);
+            var transfer = openTransfer.image;
+            transfer.type = Image.Type.Sliced;
+            bindings.Add(("openTransfer",openTransfer));
             Picture(transfer.rectTransform, "Transfer icon", RosterArt("icon_quick_transfer"), .05f, .16f, .18f, .68f, true)
                 .color = RosterMuted;
             Text(transfer.rectTransform, "Transfer caption", InventoryPrefix + "roster_transfer", 23,

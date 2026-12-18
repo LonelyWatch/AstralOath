@@ -73,8 +73,9 @@ namespace AstralOath.Editor
                 EditorUtility.SetDirty(asset.atlasTexture);
             }
             asset.material.EnableKeyword("OUTLINE_ON");
-            asset.material.SetFloat("_FaceDilate", 0);
-            asset.material.SetFloat("_OutlineWidth", .32f);
+            asset.material.SetColor("_FaceColor", Color.white);
+            asset.material.SetFloat("_FaceDilate", .16f);
+            asset.material.SetFloat("_OutlineWidth", .12f);
             asset.material.SetColor("_OutlineColor", new Color32(110, 9, 9, 255));
             EditorUtility.SetDirty(asset);
             EditorUtility.SetDirty(asset.material);

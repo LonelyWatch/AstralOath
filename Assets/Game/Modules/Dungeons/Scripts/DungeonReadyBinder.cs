@@ -13,6 +13,7 @@ namespace AstralOath.Client.Dungeons
         readonly DungeonReady view;readonly ILocaleService locale;readonly DungeonUiServices services;readonly Func<Task> back;
         TeamFormationBinder formation;bool rosterVisible;WindowCoordinator overlays;
         DungeonSweep sweep;
+        WindowFade detailFade;
         public DungeonReadyBinder(DungeonReady view,ILocaleService locale,DungeonUiServices services,Func<Task> back)
         {this.view=view;this.locale=locale;this.services=services;this.back=back;}
         sealed class Loaded {public DungeonHeroDto[] Heroes;public DungeonSquadsDto Squads;public DungeonPageDto Page;public DungeonEnemyDto[] Enemies;}
@@ -52,7 +53,8 @@ namespace AstralOath.Client.Dungeons
             var heroes=loaded.Heroes;
             double dataReady=Time.realtimeSinceStartupAsDouble;
             var records=heroes.Select(h=>new FormationHero{instanceId=h.instanceId,templateId=h.templateId,name=h.name,
-                level=h.level,stars=h.stars,awakenings=h.awakenings,combatPower=h.combatPower,elementId=h.elementId,classId=h.classId,activeSets=h.activeSets??Array.Empty<string>(),filterEffects=h.filterEffects??Array.Empty<string>(),
+                skillPlus=h.skillPlus,favorite=h.favorite,representative=h.representative,
+                    level=h.level,stars=h.stars,awakenings=h.awakenings,combatPower=h.combatPower,elementId=h.elementId,classId=h.classId,activeSets=h.activeSets??Array.Empty<string>(),filterEffects=h.filterEffects??Array.Empty<string>(),
                 portrait=h.card?h.card:h.face,role=h.role,element=h.element,levelBackground=services.Art?services.Art.LevelElement(h.elementId):null}).ToArray();
             if(services.CreateFormationRendering==null)throw new InvalidOperationException("Dungeon composition must supply the shared formation presenter.");
             var rendering=await services.CreateFormationRendering(map,records,scope);scope.Token.ThrowIfCancellationRequested();
@@ -105,7 +107,17 @@ namespace AstralOath.Client.Dungeons
             // GameButton restores the availability observed at Bind after each click.
             toggle.interactable=true;
             toggle.Bind(scope,_=>{rosterVisible=!rosterVisible;Panels();return Task.CompletedTask;});
-            status.text="";rosterVisible=false;Panels();
+            status.text="";rosterVisible=false;detailFade=null;Panels();
+            var info=view.Get<GameObject>("infoPanel").GetComponent<CanvasGroup>();
+            var list=map.Require<ScrollRect>("list").transform.parent.GetComponent<CanvasGroup>();
+            var action=map.Require<GameButton>("rosterAction").GetComponent<CanvasGroup>();
+            detailFade=new WindowFade(info,scope.Token,opacity=>
+            {
+                if(list)list.alpha=1f-opacity;
+                if(action)action.alpha=1f-opacity;
+            });
+            info.alpha=1f;
+            scope.Add(()=>detailFade=null);
             if(Debug.isDebugBuild)
             {
                 static string Ms(double value)=>(value*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture);
@@ -116,13 +128,29 @@ namespace AstralOath.Client.Dungeons
         static FormationSquads FormationRows(DungeonSquadsDto rows)=>new FormationSquads{selectedSquad=rows.selectedSquad,maximumSquads=rows.maximumSquads,squads=rows.squads.Select(s=>new FormationSquad{number=s.number,name=s.name,heroInstanceIds=DungeonSelection.CopySlots(s.heroInstanceIds)}).ToArray()};
         void Panels()
         {
-            DungeonUiBits.Visible(view.Get<GameObject>("infoPanel"),!rosterVisible);
+            var panel=view.Get<GameObject>("infoPanel");
+            var previous=detailFade==null?1f:panel.GetComponent<CanvasGroup>().alpha;
+            DungeonUiBits.Visible(panel,!rosterVisible);
             // The details panel and the common roster have different header controls.
             // Keep the collapse button in its own space to the left of the sort button.
             var toggle=(RectTransform)view.Get<GameButton>("rosterToggle").transform;
             toggle.anchoredPosition=new Vector2(rosterVisible?445:895,405);
             view.Get<GameText>("toggleLabel").text=locale.Resolve(rosterVisible?"dungeon.hideRoster":"dungeon.showRoster");
             formation?.SetRosterVisible(rosterVisible);
+            if(detailFade!=null)
+            {
+                panel.GetComponent<CanvasGroup>().alpha=previous;
+                _=rosterVisible?detailFade.ExitAsync(.16f):detailFade.EnterAsync(.16f);
+            }
+        }
+        void BindEnemy(BindingMap row,DungeonEnemyDto enemy,BindingScope scope)
+        {
+            // Awaiting an inspection temporarily disables the GameButton; never dim its artwork.
+            var button=row.Require<GameButton>("button");
+            button.KeepBrightnessOnPress=true;
+            button.KeepBrightnessWhenDisabled=true;
+            button.interactable=services.InspectEnemy!=null;
+            button.Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
         }
         void PaintEnemies(DungeonEnemyDto[] enemies,BindingScope scope)
         {
@@ -135,7 +163,7 @@ namespace AstralOath.Client.Dungeons
                 DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);
                 DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);
                 HeroLevelBadgeBinder.Show(badge,enemy.level);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);row.Require<Image>("bossFrame").gameObject.SetActive(enemy.isBoss);
-                var button=row.Require<GameButton>("button");button.interactable=services.InspectEnemy!=null;button.Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
+                BindEnemy(row,enemy,scope);
             }
         }
         async Task Back(){if(sweep?.Busy==true||overlays.TryCloseOverlay())return;await back();}
@@ -190,7 +218,7 @@ namespace AstralOath.Client.Dungeons
                 map.Require<GameText>("strategyTitle").text=locale.Resolve("dungeon.bossGuide");map.Require<GameText>("strategy").text=boss.strategy??boss.intro??"";
                 int enemyIndex=0;foreach(var enemy in enemies.Where(e=>!ReferenceEquals(e,boss)))
                 {
-                    var row=DungeonUiBits.Clone(map.Require<BindingMap>("enemyTemplate"),scope,"OtherEnemy"+enemyIndex++);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);var badge=row.Require<BindingMap>("badge");DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);HeroLevelBadgeBinder.Show(badge,enemy.level);row.Require<GameButton>("button").interactable=services.InspectEnemy!=null;row.Require<GameButton>("button").Bind(scope,_=>services.InspectEnemy?.Invoke(enemy,scope)??Task.CompletedTask);
+                    var row=DungeonUiBits.Clone(map.Require<BindingMap>("enemyTemplate"),scope,"OtherEnemy"+enemyIndex++);DungeonUiBits.Sprite(row.Require<Image>("face"),enemy.face);var badge=row.Require<BindingMap>("badge");DungeonUiBits.Sprite(badge.Require<Image>("frame"),services.Art?services.Art.levelFrame:null);DungeonUiBits.Sprite(badge.Require<Image>("element"),services.Art?services.Art.LevelElement(enemy.element):null);HeroLevelBadgeBinder.Show(badge,enemy.level);BindEnemy(row,enemy,scope);
                 }
                 int rewardIndex=0;foreach(var reward in stage.fixedRewards){var row=DungeonUiBits.Clone(map.Require<BindingMap>("rewardTemplate"),scope,"GuideReward"+rewardIndex++);DungeonUiBits.Item(row,reward,services);DungeonItemHold.Bind(row,reward,services,scope);}
             });

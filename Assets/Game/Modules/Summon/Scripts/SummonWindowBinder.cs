@@ -165,6 +165,8 @@ namespace AstralOath.Client.Summon
             Hook("ten", _ => Quote(10, Payment(Banner)));
             Hook("free", _ => Quote(1, Free));
             Hook("epic", _ => { epic = !epic; RenderMain(); return Task.CompletedTask; });
+            Hook("inspectFeatured", ct => InspectPickup(true, ct));
+            Hook("inspectArtifact", ct => InspectPickup(false, ct));
             Hook("info", _ => ShowInfo());
             Hook("infoNotesTab", _ => ShowRateTab(false));
             Hook("infoRatesTab", _ => ShowRateTab(true));
@@ -310,6 +312,7 @@ namespace AstralOath.Client.Summon
             bool mainVisible=view.Panel("mainPage").activeInHierarchy;
             if (mainVisible && featured!=null) featuredPortrait.Show(featured);
             else featuredPortrait.SetVisible(false);
+            view.Button("inspectFeatured").gameObject.SetActive(featured != null && banner.payment != SummonBanner.MysticMedals);
             view.Panel("featuredBadges").SetActive(featured != null);
             if (featured != null)
                 view.SetFeaturedGrade(banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.templateId == heroId)?.stars
@@ -371,7 +374,7 @@ namespace AstralOath.Client.Summon
         private void RenderWishRoster(bool visible)
         {
             var wish = state?.wishHeroes ?? Array.Empty<string>();
-            var owned = state?.ownedWishIds ?? Array.Empty<string>();
+            var acquired = state?.acquiredWishIds ?? state?.ownedWishIds ?? Array.Empty<string>();
             for (int index = 0; index < wishPortraits.Length; index++)
             {
                 string key = "wishHero" + index;
@@ -387,7 +390,7 @@ namespace AstralOath.Client.Summon
                 var ownership = view.Text(key + "Owned");
                 ownership.richText = true;
                 ownership.text = "<i angle=18>" + L("wish.unowned_badge") + "</i>";
-                ownership.transform.parent.gameObject.SetActive(!owned.Contains(selected.id));
+                ownership.transform.parent.gameObject.SetActive(!acquired.Contains(selected.id));
                 var name = view.Text(key + "Name");
                 name.richText = true;
                 // gacha_wish.csb uses a local ten-degree skew. Keep the main font's
@@ -947,6 +950,7 @@ namespace AstralOath.Client.Summon
             var repeat = view.Button("resultAgain");
             repeat.interactable = canRepeat;
             repeat.gameObject.SetActive(canRepeat);
+            ShowRepeatGuarantee(canRepeat ? banner : null);
             SetImage(view.Image("resultAgainCurrency"), usesEpicBookmarks ? null : PaymentIcon(payment));
             view.Image("resultAgainEpicCurrency").enabled = usesEpicBookmarks;
             view.Text("resultAgainPrice").text = canRepeat
@@ -1021,6 +1025,7 @@ namespace AstralOath.Client.Summon
             if (lastReceipt != null)
             {
                 lastReceipt = null;
+                featuredSkill?.FadeInPoster(fromResult: true);
                 player.Stop();
                 if (view.Music) player.PlayTheme(view.Music, ceremony: false);
             }

@@ -19,8 +19,8 @@ namespace AstralOath.Client.Tests
     {
         private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        [TestCase(1, "01")]
-        [TestCase(9, "09")]
+        [TestCase(1, "1")]
+        [TestCase(9, "9")]
         [TestCase(10, "10")]
         [TestCase(60, "60")]
         public void SharedLevelBadgeWritesItsBoundTextWithoutCreatingDigitNodes(int level, string expected)
@@ -48,9 +48,12 @@ namespace AstralOath.Client.Tests
             var map = surface.Bind();
             var card = new HeroRosterCard(map);
             int nodes = surface.NodeCount;
-            card.DisplayPower("拉斯", null, null, null, 3, 9);
+            card.DisplayPower("拉斯", null, null, null, 3, 9,15,true,true);
+            Assert.That(map.Require<BindingMap>("skillPlus").gameObject.activeSelf, Is.True);
             card.DisplayPower("拉斯", null, null, null, 3, power);
             card.DisplayPower("拉斯", null, null, null, 3, power);
+            Assert.That(map.Require<BindingMap>("skillPlus").gameObject.activeSelf, Is.False);
+            Assert.That(map.Require<Image>("favorite").enabled||map.Require<Image>("representative").enabled,Is.False);
             Assert.That(map.Require<GameText>("power").text, Is.EqualTo(expected));
             Assert.That(map.Require<GameText>("power").enabled, Is.True);
             Assert.That(surface.NodeCount, Is.EqualTo(nodes));
@@ -206,7 +209,10 @@ namespace AstralOath.Client.Tests
             var surface = new TextSurface("Roster card");
             surface.Button("button");
             foreach (string key in new[] { "portrait", "selection", "guard", "mark", "filled", "element", "role", "dim",
-                         "pickedIcon", "bannedIcon", "baseStar" }) surface.Picture(key);
+                         "pickedIcon", "bannedIcon", "baseStar", "favorite", "favoritePlate", "representative" }) surface.Picture(key);
+            var badge=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Common/Res/Prefab/NotificationBadge.prefab"),surface.Root.transform,false);
+            surface.Reference("skillPlus",badge.GetComponent<BindingMap>());
             for (int i = 0; i < 6; i++) surface.Picture("star" + i);
             foreach (string key in new[] { "name", "stars", "state", "rosterLevel", "power", "speed" }) surface.Label(key);
             return surface;

@@ -143,6 +143,8 @@ namespace AstralOath.Client.Home
                     token.ThrowIfCancellationRequested();
                     await Task.Yield();
                 }, token);
+                if(selected?.instanceId==result.instanceId && selected.representative)
+                    await RefreshRepresentative(token);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             finally

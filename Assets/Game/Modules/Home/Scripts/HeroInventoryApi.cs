@@ -26,6 +26,10 @@ namespace AstralOath.Client.Home
         public int level;
         public int stars;
         public int awakenings;
+        public int skillPlus;
+        public bool favorite, representative, locked, canTransfer;
+        public int transferGold, transferStones, transferFlowers;
+        public string transferFlower;
     }
 
     public sealed partial class HeroInventoryApi : IDisposable
@@ -42,7 +46,7 @@ namespace AstralOath.Client.Home
             this.lifetime = lifetime;
             http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = !endpoint.IsLoopback })
             {
-                MaxResponseContentBufferSize = 256 * 1024
+                MaxResponseContentBufferSize = 512 * 1024
             };
         }
 

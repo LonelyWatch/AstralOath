@@ -19,7 +19,7 @@
 - `POST /api/profile/nickname/check {nickname}` 返回 `{available,code,rulesVersion:1}`，不预留名字。
 - `POST /api/profile/me/actions {requestId,expectedVersion,kind,nickname?,greeting?,seasonVisible?,bestVisible?}`，kind仅 `nickname`、`greeting`、`visibility`；只接受对应字段，visibility需要两个bool；直接返回Profile，无外层envelope。
 
-Profile字段：`playerId,uid,realmId,displayName,avatarId,greeting,greetingIsDefault,version,isSelf,canEdit,representativeHero,representativeConfigured,visibility,rank,seasonRecord,bestRecord`。`uid` 是10位JSON字符串，内部GUID和鉴权token保持独立。头像沿现有 `c1001` 格式。代表摘要为本人真实库存 `{instanceId,templateId,level,stars}`，优先匹配头像template，再取获得顺序第一只，无库存null；只读投影，不补发别人英雄。目前没有代表选择存储，`representativeConfigured=false`。没有权威Rank/榜单，`rank={available:false,value:null}`、战绩 `{available:false,visible:<权限>,data:null}`，不造Rank4/铜V。本人可读自己的信息，他人隐藏内容在服务端返回null。代表/辅助选择、边框、个性卡不在首版写接口内。
+Profile字段：`playerId,uid,realmId,displayName,avatarId,greeting,greetingIsDefault,version,isSelf,canEdit,representativeHero,representativeConfigured,visibility,rank,seasonRecord,bestRecord`。`uid` 是10位JSON字符串，内部GUID和鉴权token保持独立。头像沿现有 `c1001` 格式。代表摘要为本人真实库存 `{instanceId,templateId,level,stars}`，先读取 [069 新增的代表标记](../Inventory/README.md#英雄标记和传送)，有明确选择时 `representativeConfigured=true`。未设置时优先匹配已有头像的模板，再取获得顺序第一只，无库存则返回 null，不补发别人英雄。没有权威Rank/榜单，`rank={available:false,value:null}`、战绩 `{available:false,visible:<权限>,data:null}`，不造Rank4/铜V。本人可读自己的信息，他人隐藏内容在服务端返回null。代表选择使用英雄操作接口。辅助选择、边框、个性卡仍未开放写接口。
 
 问候语0–50个Unicode标量，CRLF统一LF并Trim首尾，允许内部LF，拒绝其他控制/坏代理；空串 `greetingIsDefault=true` 交前端本地化默认句。两可见开关独立持久化。不要截断GUID或复制录像编号伪造数字UID。
 

@@ -46,10 +46,37 @@ namespace AstralOath.Client.Home
         void Caption(string key,string value)=>G<GameText>(key).text=value;
         void Icon(string key,Sprite sprite)=>SetSprite(G<Image>(key),sprite);
 
+        readonly HeroSkillButton[] overviewSkills=new HeroSkillButton[3];
+        readonly HeroSkillButton[] upgradeSkills=new HeroSkillButton[3];
+        NotificationBadgeBinder currentRank;
+
+        void BindSkillRanks()
+        {
+            for(int i=0;i<3;i++)
+            {
+                overviewSkills[i]=new HeroSkillButton(Inv<GameButton>("heroGrowthSkill"+i).GetComponent<BindingMap>());
+                var button=G<GameButton>("skill"+i).GetComponent<BindingMap>();
+                upgradeSkills[i]=new HeroSkillButton(button);
+                // The selected rim is an extra child in this page, above the shared skill art.
+                button.Require<BindingMap>("enhancement").transform.SetAsLastSibling();
+            }
+            currentRank=new NotificationBadgeBinder(G<BindingMap>("currentRank"));
+            var submit=G<GameText>("skillSubmitLabel");
+            submit.font=G<GameText>("skillName").font;
+            submit.fontSharedMaterial=submit.font.material;
+            submit.fontStyle=TMPro.FontStyles.Normal;
+            submit.fontWeight=TMPro.FontWeight.Regular;
+            submit.enableAutoSizing=false;
+            submit.fontSize=31f;
+            submit.characterSpacing=0;
+            submit.alignment=TMPro.TextAlignmentOptions.Center;
+        }
+
         void BindHeroGrowth(BindingScope scope)
         {
             inventoryMap=view.Root.GetComponent<BindingMap>();
             growth=Inv<BindingMap>("growth");
+            BindSkillRanks();
             G<GameText>("awakeningTitle").richText=true;
             var page=Node("page");
             var skillPage=(RectTransform)Node("skillPage").transform;
@@ -287,16 +314,17 @@ namespace AstralOath.Client.Home
         {
             PaintSpecialty();
             if(!growth || art==null) return;
+            var same=growthState?.instanceId==selected.instanceId && growthState.heroId==selected.templateId;
             SetSprite(Inv<Image>("growthImprintIcon"),art.imprintFormation);
             Inv<GameText>("growthImprintTitle").text=(art.imprint?.stat ?? "")+"\n"+locale.Resolve("home.catalog.imprint.bonus");
             for(int i=0;i<3;i++)
             {
                 var skill=art.skills?.ElementAtOrDefault(i);
+                overviewSkills[i].SetRank(same?(growthState.skills?.ElementAtOrDefault(i)?.rank??0):0);
                 images.Skill(Inv<Image>("heroGrowthSkillArt"+i),art.id,skill?.id);
                 Inv<Image>("heroGrowthSkillSoul"+i).enabled=!string.IsNullOrEmpty(skill?.burnCost);
                 Inv<GameButton>("heroGrowthSkill"+i).gameObject.SetActive(i<(art.skills?.Length ?? 0));
             }
-            var same=growthState?.instanceId==selected.instanceId && growthState.heroId==selected.templateId;
             var levelStrip=Inv<BindingMap>("overviewLevel");
             string current=selected.level.ToString(System.Globalization.CultureInfo.InvariantCulture);
             string maximum=same?growthState.levelCap.ToString(System.Globalization.CultureInfo.InvariantCulture):"";

@@ -48,7 +48,7 @@ namespace AstralOath.Client.Tests
             BattleHudPreview host = null;
             BindingMap hud = null;
             Transform clear = null, shade = null;
-            bool sawClear = false, dyingDuringClear = false, uncoveredBeforeResult = false;
+            bool sawClear = false, bodyDuringClear = false, uncoveredBeforeResult = false;
             while (waveSteps.MoveNext())
             {
                 yield return waveSteps.Current;
@@ -67,7 +67,7 @@ namespace AstralOath.Client.Tests
                     sawClear = true;
                     var simulation = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
                     var views = (IDictionary)simulation.GetType().GetField("views", Members).GetValue(simulation);
-                    dyingDuringClear |= views.Values.Cast<object>().Any(view => (bool)view.GetType().GetProperty("IsDying", Members).GetValue(view));
+                    bodyDuringClear |= views.Values.Cast<object>().Any(view => (bool)view.GetType().GetProperty("BlocksNextAction", Members).GetValue(view));
                 }
                 if (sawClear && (!clear.gameObject.activeInHierarchy || !shade.gameObject.activeInHierarchy)) uncoveredBeforeResult = true;
                 bool finished = (bool)typeof(BattleOnlineLaunch).GetField("dungeonFinished", Static).GetValue(null);
@@ -77,7 +77,11 @@ namespace AstralOath.Client.Tests
                 yield return null; // No result view has been supplied by this controlled subscriber.
                 var errors = new List<string>();
                 if (!sawClear) errors.Add("CLEAR never appeared.");
-                if (dyingDuringClear) errors.Add("CLEAR stopped the source death particles before completion.");
+                if (bodyDuringClear) errors.Add("CLEAR began before the last body disappeared.");
+                var endSimulation = typeof(BattleHudPreview).GetField("simulation", Members).GetValue(host);
+                var endViews = (IDictionary)endSimulation.GetType().GetField("views", Members).GetValue(endSimulation);
+                if (endViews.Values.Cast<object>().Any(view => (bool)view.GetType().GetProperty("IsDying", Members).GetValue(view)))
+                    errors.Add("CLEAR stopped the source death particles before completion.");
                 if (uncoveredBeforeResult) errors.Add("Uncovered battle frame between CLEAR and the result notification.");
                 if (!clear.gameObject.activeInHierarchy || !shade.gameObject.activeInHierarchy)
                     errors.Add("The result receipt and MVP are still loading but CLEAR is already hidden.");
@@ -234,6 +238,24 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator DefeatShowsTheRefundOverTheStageWithoutAnEmptyRewardPaneOrMvp()
+        {
+            using var fixture = new TerminalFixture();
+            var services = new DungeonUiServices { ShowMvp = (_, __, ___) => throw new InvalidOperationException("No defeat MVP") };
+            var opening = new DungeonRewardBinder(fixture.View, fixture.Copy, services, () => Task.CompletedTask).OpenAsync(fixture.Owner,
+                new DungeonRewardDto { battleId = "result-controls", outcome = "enemy_win", energyRefund = 4,
+                    mvp = new DungeonHeroDto { name = "MVP" } });
+            yield return Await(opening); opening.GetAwaiter().GetResult();
+            var map = fixture.View.Root.GetComponent<BindingMap>();
+            Assert.That(map.Require<GameText>("title").text, Does.Contain("4"));
+            Assert.That(map.Require<GameText>("title").gameObject.activeInHierarchy, Is.True);
+            Assert.That(map.Require<RawImage>("mvpImage").gameObject.activeSelf, Is.False);
+            Assert.That(map.Require<GameObject>("backdrop").GetComponent<Image>().sprite, Is.Null);
+            Assert.That(map.Require<GameObject>("rewardPane").activeSelf, Is.False);
+            Assert.That(map.Require<GameButton>("confirm").gameObject.activeInHierarchy, Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator ResultHidesOnlySingleEquipmentCounts()
         {
             using var fixture = new TerminalFixture();
@@ -318,7 +340,7 @@ namespace AstralOath.Client.Tests
             Assert.That(task.IsCompleted, Is.True, "Only the injected in-memory HTTP response is awaited.");
         }
 
-        sealed class TerminalFixture : IDisposable
+        internal sealed class TerminalFixture : IDisposable
         {
             const string BattleId = "result-controls";
             readonly GameObject canvas = new GameObject("ResultOverlay", typeof(RectTransform), typeof(Canvas));

@@ -40,10 +40,23 @@ namespace AstralOath.Client.Tests
             skill.onClick.Invoke();
             Assert.That(host.TrySelectBattleTarget(target), Is.True);
             var events = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var actor = events.First(item => item.Kind == BattleFlowEventKind.Action).SourceId;
+            var actorView = ((IDictionary)Field(simulation, "views"))[actor];
+            var portrait = ((IDictionary)Field(hud, "portraits"))[actor];
+            var push = events.First(item => item.Kind == BattleFlowEventKind.ReadinessChanged && item.TargetId == actor);
+            Assert.That(events.Any(item => item.Kind == BattleFlowEventKind.StatusApplied &&
+                item.TargetId == actor && item.StatusKind == BattleStatusKind.AttackUp), Is.True);
             int damage = events.First(item => item.Kind == BattleFlowEventKind.Damage && item.TargetId == target).Amount;
             Assert.That(damage, Is.Positive);
             var advance = simulation.GetType().GetMethod("Tick", Instance);
             var output = Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            for (int i = 0; i < 9; i++) advance.Invoke(simulation, new object[] { 1f / 60f });
+            var statuses = new List<BattleStatusSnapshot>();
+            actorView.GetType().GetMethod("CopyPresentedStatuses", Instance).Invoke(actorView, new object[] { statuses });
+            Assert.That(statuses.Any(status => status.Kind == BattleStatusKind.AttackUp), Is.True,
+                "Awakened S3 must display its accepted attack buff before the first slash.");
+            if (!string.IsNullOrWhiteSpace(output))
+                BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, output, "VioletAttackUp.png");
             var observations = new List<int>();
             var numbers = new List<long>();
             var losses = new List<long>();
@@ -60,6 +73,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(elapsed, Is.InRange(time, time + .02f));
                 int count = (int)Field(hud, "hitCount");
                 observations.Add(count);
+                Assert.That(Property(portrait, "ReadinessBp"), Is.EqualTo(count < 5 ? 0 : push.Amount),
+                    "The acting hero gains readiness on the fifth hit, never during the two opening slashes.");
                 var total = ((IDictionary)Field(hud, "damageTotals"))[target];
                 long cumulative = (long)Field(total, "Amount");
                 long healthLoss = start - (long)Property(view, "PresentedHealth");

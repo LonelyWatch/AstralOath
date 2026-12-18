@@ -15,6 +15,73 @@ namespace AstralOath.Editor
 {
     public static partial class ArenaUiBuilder
     {
+        // Preserve the migrated bag and equipment anchors when upgrading an existing inventory.
+        public static void InstallHeroActions()
+        {
+            PrepareTransferArt();
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            labels=JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows.ToDictionary(r=>r.key,r=>r.text);
+            var root=PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                var growth=map.Require<BindingMap>("growth");
+                var extra=new List<(string Key,Object Target)>();
+                var overview=(RectTransform)map.Require<GameObject>("growthOverview").transform;
+                if(!overview.Find("HeroAction0/Symbol"))
+                {
+                    for(int i=0;i<3;i++)
+                    {
+                        var old=overview.Find("HeroAction"+i);
+                        var glyph=old.GetComponent<Image>().sprite;
+                        Object.DestroyImmediate(old.gameObject);
+                        BuildHeroMark(overview,extra,i,glyph);
+                    }
+                    var controls=root.GetComponentsInChildren<RectTransform>(true);
+                    var transfer=controls.Single(r=>r.name=="TransferHero");
+                    var button=transfer.gameObject.AddComponent<GameButton>();
+                    button.targetGraphic=transfer.GetComponent<Image>();
+                    button.targetGraphic.raycastTarget=true;
+                    extra.Add(("openTransfer",button));
+                    var stage=controls.Single(r=>r.name=="HeroComposition");
+                    BuildTransferPage(stage,extra);
+                    stage.Find("TransferPage").SetSiblingIndex(1);
+                    BuildTransferPrompt((RectTransform)root.transform,extra);
+                    Picture(map.Require<BindingMap>("bagGrowth").Require<RectTransform>("icons"),
+                        "token_hero1",GrowthArt("TokenHero1"),0,0,1,1);
+                    Append(map,extra);
+                }
+                var current=growth.Require<Image>("currentIcon");
+                if(!current.GetComponentInChildren<BindingMap>(true))
+                {
+                    var rank=Prefab(current.rectTransform,"NotificationBadge",.65f,.015f,.37f,.285f);
+                    extra.Clear();
+                    extra.Add(("currentRank",rank.GetComponent<BindingMap>()));
+                    Append(growth,extra);
+                }
+                growth.Require<BindingMap>("currentRank");
+                map.Require<BindingMap>("transfer");
+                if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))throw new System.IO.IOException(HeroInventoryPrefabPath);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+
+            static void Append(BindingMap target,List<(string Key,Object Target)> additions)
+            {
+                var data=new SerializedObject(target);
+                var rows=data.FindProperty("entries");
+                int index=rows.arraySize;
+                rows.arraySize+=additions.Count;
+                foreach(var pair in additions)
+                {
+                    var row=rows.GetArrayElementAtIndex(index++);
+                    row.FindPropertyRelative("key").stringValue=pair.Key;
+                    row.FindPropertyRelative("component").objectReferenceValue=pair.Target;
+                }
+                data.ApplyModifiedPropertiesWithoutUndo();
+                target.Validate();
+            }
+        }
+
         const string GrowthText = "home.growth.";
         const string PromotionOfferingPath=Home+"Res/Prefab/PromotionOffering.prefab";
         static Sprite GrowthArt(string key) => InventoryArt("Growth/" + key);
@@ -163,7 +230,8 @@ namespace AstralOath.Editor
             var utilityIcons=new[]{CommonArt("cm_icon_etcleader"),GrowthArt("icon_menu_favorite"),InventoryArt("Bag/cm_icon_etclockun"),GrowthArt("icon_menu_share_chat")};
             for(int i=0;i<utilityIcons.Length;i++)
             {
-                Picture(overview,"Hero action "+i,utilityIcons[i],.071f+i*.050f,.916f,.025f,.052f,true).color=disabledInk;
+                if(i<3) BuildHeroMark(overview,outer,i,utilityIcons[i]);
+                else Picture(overview,"Hero action "+i,utilityIcons[i],.071f+i*.050f,.916f,.025f,.052f,true).color=disabledInk;
                 if(i>0) Paint(Area(overview,"Action divider "+i,.056f+i*.050f,.923f,.00065f,.036f),null,new Color32(120,120,120,25));
             }
             string[] keys={"skill","level","imprint","awakening"};
@@ -455,7 +523,9 @@ namespace AstralOath.Editor
                 var soul=shared.Require<Image>("soul");
                 rows.Add(("skillBurn"+i,soul));
             }
-            Icon(skillColumn,"currentIcon",.249f,.033f,.150f,.108f);
+            var current=Icon(skillColumn,"currentIcon",.249f,.033f,.150f,.108f);
+            var currentBadge=Prefab(current.rectTransform,"NotificationBadge",.65f,.015f,.37f,.285f);
+            rows.Add(("currentRank",currentBadge.GetComponent<BindingMap>()));
             Label(skillColumn,"skillName",.404f,.025f,.455f,.073f,32);
             Label(skillColumn,"skillSoul",.404f,.110f,.288f,.055f,24,ink:new Color32(82,164,228,255));
             Label(skillColumn,"skillCooldown",.654f,.110f,.282f,.055f,24,TextAlignmentOptions.MidlineRight);
@@ -727,6 +797,7 @@ namespace AstralOath.Editor
             outer.Add(("growth",host.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);result.gameObject.SetActive(false);modal.gameObject.SetActive(false);
             BuildHeroFormControls(root, shelter, outer);
+            BuildTransferPrompt(root,outer);
         }
         private static void BuildGrowthSourceVignettes(RectTransform page)
         {

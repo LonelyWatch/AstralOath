@@ -54,6 +54,8 @@ namespace AstralOath.Client.BattleScene
         private readonly BindingMap hud;
         private readonly Camera camera;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
+        private readonly ILookup<string, BattleCatalogData.EffectRow> openingBuffs;
+        private readonly HashSet<BattleFlowEvent> presentedBuffs = new HashSet<BattleFlowEvent>();
         private readonly Dictionary<string, string> messages;
         private readonly Dictionary<string, string> effectWordCopy;
         private readonly Dictionary<string, string> classes;
@@ -135,6 +137,8 @@ namespace AstralOath.Client.BattleScene
             if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
+            openingBuffs = catalog.effects.Where(row => row.phase == "before_attack" && row.operation == "apply_status")
+                .ToLookup(row => row.skillId, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
             if(monsterArt)foreach(var art in monsterArt.entries)classes[art.id]=art.role;
             messages = catalog.messages.ToDictionary(item => item.key, item => item.zhCn, StringComparer.Ordinal);
@@ -613,10 +617,8 @@ namespace AstralOath.Client.BattleScene
             get
             {
                 if (playback.Count != 0 || HasActionPresentation || waveTransition?.IsRunning==true) return true;
-                // An ordinary skill can overlap a particle tail. CLEAR takes over
-                // the clock entirely, so the last dungeon deaths must finish first.
-                bool endingDungeon = online?.Mode == OnlineBattleMode.Dungeon && Snapshot.Outcome != BattleOutcome.InProgress;
-                foreach (var view in views.Values) if (view.BlocksNextAction || (endingDungeon && view.IsDying)) return true;
+                // Wait for the bodies. Particle tails keep their own clock under the result crest.
+                foreach (var view in views.Values) if (view.BlocksNextAction) return true;
                 return false;
             }
         }
@@ -757,11 +759,13 @@ namespace AstralOath.Client.BattleScene
                 // Travelling starts as soon as the bodies fade. Keep the old
                 // roster's smoke on its action clock without advancing combat.
                 foreach(var view in views.Values)view.TickDeath(Mathf.Max(0f,actionDelta));
+                if(!dungeonOverlayBlocked && dungeonClearPresented && TryGetWorldPress(out _))waveTransition.RequestResult();
                 waveTransition.Tick(delta);
                 return;
             }
             if(waveTransition?.HoldingClear==true)
             {
+                foreach(var view in views.Values)view.TickDeath(Mathf.Max(0f,actionDelta));
                 waveTransition.Tick(delta);
                 ShowOnlineResult();
                 return;
@@ -1280,6 +1284,7 @@ namespace AstralOath.Client.BattleScene
                     var icon = skill == null ? null : SkillIcon(skill, variant);
                     banner.text = "";
                     skillBanner.Show(Label(caster.NameKey), name, icon);
+                    ShowOpeningBuffs(item, actionEvents);
                     switch (item.Origin)
                     {
                         case BattleActionOrigin.Passive:
@@ -1305,15 +1310,9 @@ namespace AstralOath.Client.BattleScene
                     pendingAbsorption = item;
                     break;
                 case BattleFlowEventKind.StatusApplied:
-                    ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)),
-                        item.TargetId, () =>
-                        {
-                            var view = views[item.TargetId];
-                            view.ApplyStatus(item.Status);
-                            actionFeedback.PresentStatusGain(item, view.Actor);
-                            if (item.Status.Kind != BattleStatusKind.Barrier || item.Status.Strength > 0)
-                                ShowStatusWord(view, item.Status.Kind);
-                        });
+                    if (!presentedBuffs.Remove(item))
+                        ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)),
+                            item.TargetId, () => ShowStatusGain(item));
                     break;
                 case BattleFlowEventKind.StatusDurationChanged:
                     ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId,
@@ -1400,7 +1399,9 @@ namespace AstralOath.Client.BattleScene
                         nextReading.SourceId == item.SourceId && nextReading.TargetId == item.TargetId &&
                         nextReading.SkillId == item.SkillId && nextReading.Origin == item.Origin &&
                         nextReading.Amount > item.Amount;
-                    ScheduleFeedback(LastFeedbackAt(item.TargetId), item.TargetId, () =>
+                    // A self-push follows damage on a different actor. Its own queue
+                    // can be empty while several of the target's hits are still due.
+                    ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId, () =>
                     {
                         int change = turnHud.ShowReadinessChange(item.TargetId, item.Amount);
                         if (change < 0 || (change > 0 && !moreSelfGain))
@@ -1476,6 +1477,33 @@ namespace AstralOath.Client.BattleScene
             var cue = artifactCue(item.SkillId);
             if (!string.IsNullOrEmpty(cue.Name))
                 view.ShowEffectWord(cue.Name, cue.Icon, passive: true);
+        }
+
+        // Only advance accepted effects of this action. Keep the surrounding resource,
+        // damage and end-of-turn events in server order. An unawakened, rejected or
+        // absent buff must never be synthesized from a skill definition.
+        private void ShowOpeningBuffs(BattleFlowEvent action, BattleFlowEvent[] events)
+        {
+            presentedBuffs.Clear();
+            if (!openingBuffs.Contains(action.SkillId)) return;
+            foreach (var item in events)
+            {
+                if (item.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.TurnEnded or BattleFlowEventKind.WaveStarted) break;
+                if (item.Kind != BattleFlowEventKind.StatusApplied || item.Status == null || item.SourceId != action.SourceId)
+                    continue;
+                if (!openingBuffs[action.SkillId].Any(rule => rule.status == item.Status.Kind.ToString() &&
+                    (rule.recipient == "allies" || rule.recipient == "self" && item.TargetId == action.SourceId))) continue;
+                if (presentedBuffs.Add(item)) ShowStatusGain(item);
+            }
+        }
+
+        private void ShowStatusGain(BattleFlowEvent item)
+        {
+            var view = views[item.TargetId];
+            view.ApplyStatus(item.Status);
+            actionFeedback.PresentStatusGain(item, view.Actor);
+            if (item.Status.Kind != BattleStatusKind.Barrier || item.Status.Strength > 0)
+                ShowStatusWord(view, item.Status.Kind);
         }
 
         private void ShowStatusWord(View view, BattleStatusKind kind)
@@ -1947,10 +1975,12 @@ namespace AstralOath.Client.BattleScene
             {
                 if(online.Mode==OnlineBattleMode.Dungeon)
                 {
-                    if(!dungeonClearPresented && Snapshot.Outcome==BattleOutcome.AllyVictory && !Busy && !entering && waveTransition!=null)
+                    if(!dungeonClearPresented && Snapshot.Outcome!=BattleOutcome.InProgress && !Busy && !entering && waveTransition!=null)
                     {
-                        dungeonClearPresented=true;waveTransition.BeginClear(()=>{});
-                        BattleOnlineLaunch.HoldDungeonClear(Snapshot.BattleId,waveTransition.ReleaseClear);
+                        dungeonClearPresented=true;
+                        if(Snapshot.Outcome==BattleOutcome.AllyVictory)waveTransition.BeginClear(()=>{});
+                        else waveTransition.BeginDefeat(()=>{});
+                        BattleOnlineLaunch.HoldDungeonClear(Snapshot.BattleId,waveTransition.ReleaseClear,waveTransition.FadeEmblem);
                         return;
                     }
                     // The authoritative terminal snapshot can precede the last

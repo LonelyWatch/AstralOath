@@ -53,6 +53,7 @@ namespace AstralOath.Client.Arena
             {
                 art.TryGetValue(hero.heroId,out var source);
                 return new FormationHero{instanceId=hero.instanceId,templateId=hero.heroId,name=hero.displayName??heroName?.Invoke(hero.heroId)??source?.Name??hero.heroId,
+                    skillPlus=hero.skillPlus,favorite=hero.favorite,representative=hero.representative,
                     level=hero.level,stars=hero.stars,awakenings=hero.awakenings,combatPower=hero.combatPower,
                     activeSets=hero.activeSets??Array.Empty<string>(),elementId=source?.Element,classId=source?.Class,
                     role=source?.ClassIcon,element=source?.ElementIcon,levelBackground=source!=null?view.Element(source.Element):null};

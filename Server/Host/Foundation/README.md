@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+`069HeroActions.sql` 新增单只英雄的标记表、传送价格表及明细，并登记银光传承石。运行账号需要读取价格、读写英雄标记、删除英雄、插入传送明细，以及既有材料流水和玩家资料的写权限。参见[英雄标记和传送](../Inventory/README.md#英雄标记和传送)。
+
 `068RookieCheckIn.sql` 将 `hero_growth_item_config` 的动作约束扩充为支持 `choice`，增加两种自选箱、史诗书签和独立的萌新签到配置及账本。迁移不改动梅露铃日历。运行账号需对新增的两张配置表具有读取权限，对 `rookie_attendance_login` 具有读、插入和更新权限。[配置说明](../../../Config/Attendance/README.md)
 
 `SquadInput.Name` 供 ArenaTower 与 Dungeons 共用队名输入规则：去除首尾空白后，纯 ASCII 上限16个 Unicode 标量，其余上限14个，拒绝空名、控制符与富文本尖括号。调用方传入自己的领域错误码，继续拥有所属的账户锁、归属检查和事务。
