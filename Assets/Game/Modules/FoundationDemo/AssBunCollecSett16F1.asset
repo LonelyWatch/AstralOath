@@ -597,6 +597,14 @@ MonoBehaviour:
         FilterRuleName: UiAudioClipFilter
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Sounds/LevelVoices
+        CollectorGUID: 6afb00ec2d355cb3ae9a0c8544712c3a
+        CollectorType: 0
+        AddressRuleName: UiAudioClipAddress
+        PackRuleName: PackDirectory
+        FilterRuleName: UiAudioClipFilter
+        AssetTags:
+        UserData:
     - GroupName: HelpPages
       GroupDesc: 
       AssetTags: 

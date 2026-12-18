@@ -21,6 +21,116 @@ using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
 {
+    public sealed partial class HeroInventoryOnlineTests
+    {
+        sealed class TrainingAudio : Core.IAssetService
+        {
+            public Task<T> LoadAsync<T>(string address,Core.BindingScope owner) where T : UnityEngine.Object
+            {
+                owner.Token.ThrowIfCancellationRequested();
+                Assert.That(address,Is.EqualTo("ui/audio/leveljac1095"));
+                return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>(
+                    "Assets/Game/Modules/Home/Res/Sounds/LevelVoices/LevelJaC1095.ogg"));
+            }
+        }
+
+        sealed class TrainingReply : HttpMessageHandler
+        {
+            public readonly TaskCompletionSource<bool> PageRead = new();
+            public int Reads, Writes;
+            public readonly HeroGrowthState State = new HeroGrowthState
+            {
+                instanceId="training", heroId="c1095", level=49, stars=5, levelCap=50, gold=700000,
+                starLevelCaps=new[]{15,20,30,40,50,60},
+                levels=new[]{new HeroGrowthLevel{ level=49,xp=5500 }},
+                promotion=new HeroGrowthPromotion{ itemId="ma_elemental_3",quantity=20,gold=200000 },
+                items=new[]{
+                    new HeroGrowthItem{ itemId="ma_m8011",action="level",icon="icon_ma_m8011",quantity=1,value=5500,gold=600 },
+                    new HeroGrowthItem{ itemId="ma_elemental_3",action="promote",icon="ma_elemental_3",quantity=20,rarity=4 }},
+                awakeningSteps=Array.Empty<HeroGrowthAwakening>(), skills=Array.Empty<HeroGrowthSkill>()
+            };
+
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+            {
+                if(request.Method==HttpMethod.Post)
+                {
+                    var command=JsonUtility.FromJson<HeroGrowthCommand>(await request.Content.ReadAsStringAsync());
+                    if(++Writes==1 && command.action=="level")State.level=50;
+                    else if(Writes==2 && command.action=="promote"){State.stars=6;State.levelCap=60;}
+                    else return new HttpResponseMessage(HttpStatusCode.Conflict);
+                }
+                else if(++Reads==2)await PageRead.Task;
+                token.ThrowIfCancellationRequested();
+                return new HttpResponseMessage(HttpStatusCode.OK){Content=new StringContent(JsonUtility.ToJson(State))};
+            }
+        }
+
+        [UnityTest,Timeout(30000)]
+        public IEnumerator TrainingWaitsForContentThenOffersPromotionAndReturnsToTheRoster()
+        {
+            using var scope=new Core.BindingScope(CancellationToken.None);
+            using var api=new HeroInventoryApi(new Uri("http://127.0.0.1:1"),_=>Task.FromResult("test"),scope.Token);
+            var wire=new TrainingReply();
+            var field=typeof(HeroInventoryApi).GetField("http",BindingFlags.Instance|BindingFlags.NonPublic);
+            ((HttpClient)field.GetValue(api)).Dispose();
+            field.SetValue(api,new HttpClient(wire));
+            var owned=new HeroInventoryItem{instanceId=wire.State.instanceId,templateId=wire.State.heroId,level=49,stars=5};
+            HeroInventoryBinder binder=null;
+            var open=OpenArtifactWindow(true,scope,api,null,null,
+                initialHeroes:new HeroInventorySnapshot{heroes=new[]{owned},used=1,capacity=100},
+                onCreated:inventory=>{binder=inventory;binder.LevelVoiceAssets=new TrainingAudio();});
+            UiAudioPlayback Voice()=>(UiAudioPlayback)typeof(HeroInventoryBinder)
+                .GetField("levelPlayback",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(binder);
+            yield return Wait(()=>open.IsCompleted,"Hero window");
+            var roster=open.GetAwaiter().GetResult();
+            var growth=roster.Require<BindingMap>("growth");
+            GameObject Panel(string key)=>growth.Require<GameObject>(key);
+            IEnumerator Settled(string key)=>Wait(()=>Panel(key).activeInHierarchy &&
+                Panel(key).GetComponent<CanvasGroup>()?.alpha>=.999f,key);
+            Click(roster,"growthHeroTab");
+            yield return Wait(()=>roster.Require<GameText>("heroGrowthXp").text.Length>0,"Overview");
+            Assert.That(growth.Require<GameButton>("back").FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.PageBack));
+            Assert.That(growth.Require<GameButton>("skillDetails").FeedbackSound,Is.EqualTo(GameUiFeedback.Sound.Confirm));
+            Click(roster,"growthOpenlevel");
+            yield return new WaitForSecondsRealtime(.09f);
+            var page=Panel("page");
+            float entering=page.activeSelf?page.GetComponent<CanvasGroup>()?.alpha??1:0;
+            wire.PageRead.TrySetResult(true);
+            Assert.That(entering,Is.Zero,"Do not fade in an empty stage while awaiting the quote.");
+            yield return Settled("page");
+            var face=growth.Require<BindingMap>("chosenFace0").Require<UnityEngine.UI.Image>("frame");
+            int LightCount()=>face.GetComponentsInChildren<UnityEngine.UI.RawImage>(true).Count(x=>x.enabled);
+            int idle=LightCount();
+            Click(growth,"autofill");
+            Assert.That(LightCount(),Is.GreaterThan(idle),"Auto-fill lights the chosen penguin.");
+            Click(growth,"submit");
+            Assert.That(LightCount(),Is.EqualTo(idle));
+            yield return Settled("result");
+            Assert.That(Voice(),Is.Not.Null);
+            Assert.That(Voice().GetComponent<AudioSource>().clip.name,Is.EqualTo("LevelJaC1095"));
+            Click(growth,"closeResult");
+            yield return Wait(()=>!Panel("result").activeSelf,"Close level result");
+            Assert.That(Voice(),Is.Null);
+            Assert.That(Panel("penguins").activeInHierarchy,Is.True);
+            Assert.That(growth.Require<GameButton>("submit").gameObject.activeInHierarchy,Is.False);
+            Click(growth,"autofill");
+            yield return Wait(()=>Panel("promote").activeInHierarchy &&
+                growth.Require<GameButton>("submit").IsInteractable(),"Promotion quote");
+            Assert.That(wire.Writes,Is.EqualTo(1),"Opening promotion must not spend flowers.");
+            Assert.That(Panel("training").transform.Find("TrainingShade").gameObject.activeInHierarchy,Is.True);
+            Click(growth,"submit");
+            Assert.That(growth.Require<GameButton>("submit").IsInteractable(),Is.False);
+            yield return Settled("result");
+            Assert.That(wire.Writes,Is.EqualTo(2));
+            Assert.That(Voice(),Is.Null,"No level line for a flower promotion.");
+            Assert.That(page.activeSelf,Is.False,"The roster sits behind the promotion result.");
+            Click(growth,"closeResult");
+            yield return Wait(()=>!Panel("result").activeSelf,"Close promotion result");
+            Assert.That(owned.stars,Is.EqualTo(6));
+            Assert.That(roster.Require<GameObject>("growthOverview").activeInHierarchy,Is.True);
+        }
+    }
+
     public sealed class HeroGrowthPresentationTests
     {
         [Test]

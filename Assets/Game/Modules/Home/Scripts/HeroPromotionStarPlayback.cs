@@ -102,17 +102,18 @@ namespace AstralOath.Client.Home
         public void Replay()
         {
             replayedAt=Time.realtimeSinceStartupAsDouble;
+            // Native centre keyframes peak at 1.30–1.33s. The first visible flare
+            // peaks 0.08–0.13s after the cue, then recedes while the seal expands.
+            const int warmFrames=36;
+            const float step=1f/30f;
             foreach(var spine in layers)
             {
                 spine.Play("animation",true);
-                // The native center impact reaches its first white/gold peak at 1.30s.
-                // The recording places this peak just after the player's confirmation.
-                spine.Seek(1f);
+                spine.Seek(warmFrames*step);
             }
             particles.Play();
-            // Synchronize the original ten-per-second fire emitter with the
-            // 1s skeleton seek. Small steps retain native gravity integration.
-            for(int frame=0;frame<30;frame++) particles.Tick(1f/30f);
+            // Keep the fire emitter on the same clock without skipping gravity integration.
+            for(int frame=0;frame<warmFrames;frame++)particles.Tick(step);
         }
 
         public void Tick(float delta)

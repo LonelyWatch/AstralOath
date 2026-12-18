@@ -52,6 +52,8 @@ namespace AstralOath.Client.Home
             growth=Inv<BindingMap>("growth");
             G<GameText>("awakeningTitle").richText=true;
             var page=Node("page");
+            var skillPage=(RectTransform)Node("skillPage").transform;
+            if(!page.TryGetComponent<CanvasGroup>(out var pageFade))pageFade=page.AddComponent<CanvasGroup>();
             var constellation=Node("awakeningPage").GetComponent<RectTransform>();
             Vector2 previousSize=Vector2.zero;
             string previousSign=null;
@@ -62,7 +64,7 @@ namespace AstralOath.Client.Home
             trainingPortrait=new HeroRosterPortrait(G<RawImage>("live"),1024,true,32000,.92f,.22f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
             // unit_up: n_portrait is six source pixels right of centre, at the stage bottom.
             trainingPortrait.FrameToStage((RectTransform)page.transform,720,new Vector2(.5f,0),new Vector2(6,0));
-            resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.87f,.24f,matchSurfaceAspect:true);
+            resultPortrait=new HeroRosterPortrait(G<RawImage>("resultLive"),1024,true,34500,.995f,.255f,matchSurfaceAspect:true);
             potionPortrait=new HeroRosterPortrait(G<RawImage>("potionLive"),1024,true,36500,.97f,.25f,growthCircle,matchSurfaceAspect:true,promotionRingShader:ringShader);
             trainingPortrait.Attach(characterArt,scope);
             resultPortrait.Attach(characterArt,scope);
@@ -112,16 +114,24 @@ namespace AstralOath.Client.Home
             Vector2 previousImprintSize=Vector2.zero;
             HeroAwakeningSky sky=null;
             G<GameButton>("skillSubmit").FeedbackSound=GameUiFeedback.Sound.Silent;
+            G<GameButton>("skillDetails").FeedbackSound=GameUiFeedback.Sound.Confirm;
+            G<GameButton>("back").FeedbackSound=GameUiFeedback.Sound.PageBack;
             growthTooltip=new InspectionPanel(Inv<GameObject>("growthTooltip"),(RectTransform)view.Root.transform,scope.Token);
             void Tick()
             {
                 if(!page || !result || !prelude)
                 {
                     Canvas.willRenderCanvases-=Tick;
-                    trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthSounds.FadeOut();
+                    trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthSounds.FadeOut();ReleaseLevelVoice();StopPenguinLights();
                     return;
                 }
                 growthTooltip.Tick();
+                TickPenguinLights();
+                if(SwitchingSkillCosts && skillMotionFrame!=Time.frameCount)
+                {
+                    skillMotionFrame=Time.frameCount;
+                    TickSkillCostSwitch(Time.unscaledDeltaTime);
+                }
                 var imprintModal=Node("imprintModal");
                 if(imprintModal.activeInHierarchy)
                 {
@@ -145,6 +155,13 @@ namespace AstralOath.Client.Home
                 sky?.Tick(showSky);
                 if (!page.activeInHierarchy) return;
                 view.LayoutGrowthPage(growth);
+                if(section=="skill" && skillPage.gameObject.activeSelf)
+                {
+                    // The right column travels with the page fade. The portrait stays on its stage.
+                    var position=skillPage.anchoredPosition;
+                    position.x=skillPage.rect.width*.14f*(1f-pageFade.alpha);
+                    skillPage.anchoredPosition=position;
+                }
                 trainingPortrait.Tick();
                 if (section=="awakening" && selected!=null && artwork.TryGetValue(selected.templateId,out var hero) &&
                     (previousSize!=constellation.rect.size || previousSign!=hero.zodiac))
@@ -157,8 +174,10 @@ namespace AstralOath.Client.Home
             Canvas.willRenderCanvases+=Tick;
             scope.Add(()=>
             {
-                Canvas.willRenderCanvases-=Tick;trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthTooltip.Dispose();growthSounds.FadeOut();
+                Canvas.willRenderCanvases-=Tick;trainingPortrait.Dispose();resultPortrait.Dispose();potionPortrait.Dispose();sky?.Dispose();sky=null;growthTooltip.Dispose();growthSounds.FadeOut();ReleaseLevelVoice();StopPenguinLights();
                 ++growthRead;overview=sending=false;section=selectedGrowthId=null;growthState=null;pendingCommand=null;
+                StopSkillCostSwitch();
+                view.ReleaseGrowthSoul();
                 if(growth)G<MerurinClaimEffect>("resultLight").Stop();
                 if(backdrop)backdrop.SetActive(false);
                 if (page) {G<MerurinClaimEffect>("skillLight").Stop();page.SetActive(false);}
@@ -183,7 +202,8 @@ namespace AstralOath.Client.Home
                     if(selected==null || !artwork.TryGetValue(selected.templateId,out var hero) || index>=hero.skills.Length) return;
                     HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero.skills[index],hold,Inv<Image>("heroGrowthSkillArt"+index).sprite);
                 });
-                G<GameButton>("skill"+i).BindBack(scope,()=>{if(pendingCommand==null){chosenSkill=index;PaintGrowth();}return Task.CompletedTask;});
+                G<GameButton>("skill"+i).FeedbackSound=GameUiFeedback.Sound.Confirm;
+                G<GameButton>("skill"+i).BindForWindow(scope,()=>ChooseGrowthSkill(index));
                 G<GameButton>("remove"+i).BindBack(scope,()=>{ChangeFood(index,-1);return Task.CompletedTask;});
             }
             for(int i=0;i<4;i++)
@@ -207,15 +227,25 @@ namespace AstralOath.Client.Home
             G<GameButton>("closeResult").BindBack(scope,CloseGrowth);
             G<GameButton>("previousTrainingHero").BindBack(scope,()=>ChangeTrainingHero(-1));
             G<GameButton>("nextTrainingHero").BindBack(scope,()=>ChangeTrainingHero(1));
-            G<GameButton>("clear").BindBack(scope,()=>{if(pendingCommand==null){ingredients.Clear();PaintGrowth();}return Task.CompletedTask;});
+            G<GameButton>("clear").BindBack(scope,()=>{if(pendingCommand==null){StopPenguinLights();ingredients.Clear();PaintGrowth();}return Task.CompletedTask;});
             G<GameButton>("autofill").BindBack(scope,()=>
             {
-                if(pendingCommand!=null)return Task.CompletedTask;
+                if(pendingCommand!=null || sending || section!="level" || growthState==null)return Task.CompletedTask;
+                if(OfferPromotion)
+                {
+                    section="promotion";
+                    ReleaseLevelVoice();
+                    PaintGrowth();
+                    BeginTrainingEntry();
+                    return Task.CompletedTask;
+                }
                 ingredients.Clear();
                 foreach(var item in HeroGrowthSelection.AutoFill(growthState,TrainingMaterials())) ingredients[item.itemId]=item.quantity;
-                PaintGrowth();return Task.CompletedTask;
+                PaintGrowth();
+                PulsePenguins();
+                return Task.CompletedTask;
             });
-            G<GameButton>("skillDetails").BindBack(scope,()=>{allSkillCosts=!allSkillCosts;PaintGrowth();return Task.CompletedTask;});
+            G<GameButton>("skillDetails").BindForWindow(scope,BeginSkillCostSwitch);
             foreach(var key in new[]{"submit","skillSubmit","awakenSubmit"})
             {
                 // The same control can disappear and return after an authoritative promotion.
@@ -299,8 +329,11 @@ namespace AstralOath.Client.Home
                 if(read!=growthRead || screen!=lifetime)return;
                 growthState=state;selectedGrowthId=next.instanceId;
                 ingredients.Clear();promotionItemId=null;
+                StopPenguinLights();
                 Select(next);
                 section=state.level>=state.levelCap && state.stars<6?"promotion":"level";
+                if(section=="level")PrepareLevelVoice(next.templateId);
+                else ReleaseLevelVoice();
                 Caption("title",Name(next));Caption("status","");
                 SetGrowthTopBar(section,state);PaintGrowth();
             }
@@ -340,6 +373,14 @@ namespace AstralOath.Client.Home
             }
         }
 
+        bool OfferPromotion => section=="level" && growthState.level>=growthState.levelCap && growthState.stars<6;
+
+        void BeginTrainingEntry()
+        {
+            PlayGrowthSound("growthEnterSound");
+            trainingPortrait.BeginZoom(1.25f,.35f);
+        }
+
         async Task OpenGrowth(string destination)
         {
             if (selected==null || (destination!="imprint" && growthApi==null) || sending) return;
@@ -356,30 +397,43 @@ namespace AstralOath.Client.Home
                 return;
             }
             int version=++growthRead;
+            // Reserve input immediately, but leave the roster visible until the quote can be drawn.
+            var page=Node(panel);
+            var gate=page.GetComponent<CanvasGroup>();
+            G<GameButton>("back").interactable=true;
+            gate.alpha=0;
+            gate.interactable=false;
             G<CanvasGroup>("trainingControls").interactable=true;
             G<GameButton>("submit").interactable=G<GameButton>("awakenSubmit").interactable=G<GameButton>("skillSubmit").interactable=false;
             Node("training").SetActive(false);Node("skillPage").SetActive(false);Node("awakeningPage").SetActive(false);
             G<RectTransform>("artLayer").gameObject.SetActive(false);
             Caption("status","");
             Caption("title",Name(selected));
-            _=fadeGrowth(Node(panel),true);
-            PlayGrowthSound("growthEnterSound");
+            void ShowStatus(string key)
+            {
+                if(version!=growthRead || opening!=screen || selected?.instanceId!=id || !page)return;
+                Caption("status",L(key));
+                _=fadeGrowth(page,true);
+            }
             try
             {
                 var state=await DelayedLoadingHint.RunAsync(()=>growthApi.FetchGrowthAsync(id,opening.Token),
-                    ()=>{if(version==growthRead&&opening==screen&&selected?.instanceId==id)Caption("status",L("loading"));},opening.Token);
+                    ()=>ShowStatus("loading"),opening.Token);
                 if(version!=growthRead || opening!=screen || selected?.instanceId!=id) return;
                 selectedGrowthId=id;growthState=state;
                 if(section=="level" && state.level>=state.levelCap && state.stars<6) section="promotion";
                 chosenNode=Math.Min(state.awakenings,5);
                 Caption("status","");SetGrowthTopBar(section,state);PaintGrowth();
-                if(section=="level" || section=="promotion")trainingPortrait.BeginZoom(1.25f,.35f);
+                if(section=="level")PrepareLevelVoice(selected.templateId);
+                if(section=="level" || section=="promotion")BeginTrainingEntry();
+                else PlayGrowthSound("growthEnterSound");
+                await fadeGrowth(page,true);
             }
             catch(OperationCanceledException) when(opening.Token.IsCancellationRequested){}
             catch(Exception error)
             {
                 if (version!=growthRead || opening!=screen) return;
-                Caption("status",L("loadError"));Debug.LogWarning("Hero growth load: "+error.GetType().Name);
+                ShowStatus("loadError");Debug.LogWarning("Hero growth load: "+error.GetType().Name);
             }
         }
 
@@ -389,8 +443,19 @@ namespace AstralOath.Client.Home
             string panel=Node("result").activeSelf?"result":Node("imprintModal").activeSelf?"imprintModal":"page";
             if (sending && panel!="result") return;
             if (!Node(panel).activeSelf) return;
-            if(panel=="result")G<MerurinClaimEffect>("resultLight").Stop();
-            if (panel=="page") {++growthRead;G<MerurinClaimEffect>("skillLight").Stop();}
+            if(panel=="result")
+            {
+                StopLevelVoice();
+                G<MerurinClaimEffect>("resultLight").Stop();
+            }
+            if(panel=="page")
+            {
+                ++growthRead;
+                StopSkillCostSwitch();
+                StopPenguinLights();
+                ReleaseLevelVoice();
+                G<MerurinClaimEffect>("skillLight").Stop();
+            }
             var surface=Node(panel);
             if(!await fadeGrowth(surface,false) || !surface) return;
             surface.SetActive(false);
@@ -415,6 +480,7 @@ namespace AstralOath.Client.Home
             var projection=HeroGrowthSelection.Preview(growthState,FoodXp());
             if(delta>0 && (owned>=food.quantity || projection.level>=growthState.levelCap)) return;
             int next=Math.Max(0,owned+delta);
+            StopPenguinLights();
             if(next==0) ingredients.Remove(food.itemId);else ingredients[food.itemId]=next;
             PaintGrowth();
         }

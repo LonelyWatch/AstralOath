@@ -1,5 +1,11 @@
 # Home
 
+## 英雄升级、升星与技能强化
+
+`HeroInventoryBinder.Growth` 在英雄数据和内容就绪后显示页面。升级达到星级上限时，第一次点升星只打开花托预览，预览页确认后才提交。升星成功时刷新英雄概览，再在概览上方显示结果。切换技能费用表时固定技能栏，仅滑动右侧内容。
+
+`HeroInventoryBinder.LevelVoice` 在进入升级页时准备当前英雄的日语语音，实际等级提高后通过语音通道播放。切换角色或关闭页面时取消尚未完成的加载。`HeroInventoryBinder.PenguinLight` 管理自动填充的槽位光效，`HeroPromotionStarPlayback` 负责升星特效。
+
 ## 强化显示
 
 `EquipmentEnhancementBinder` 登记阶段仅预览材料、费用和等级。成功回包后刷新余额，依次消隐已消耗材料，最后揭示属性、评分和公共成功提示。`ArtifactInventoryBinder.Enhancement` 分开展示已有经验与待加经验，按实例同步等级、锁、突破和技能预览，成功后播放材料闪光与转盘效果。页面关闭会取消表现等待，结算和发放只认服务端结果。详见[装备对照](../../../../Docs/Delivery/EquipForge.md)与[神器对照](../../../../Docs/Delivery/ArtifactForge.md)。

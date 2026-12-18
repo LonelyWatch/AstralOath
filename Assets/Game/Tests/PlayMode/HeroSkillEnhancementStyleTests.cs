@@ -77,6 +77,8 @@ namespace AstralOath.Client.Tests
             void Set(string name, object value) => typeof(HeroInventoryBinder).GetField(name, flags).SetValue(binder, value);
             Set("images", new HeroArtImages(images, scope));
             Set("growth", growth);
+            Set("selected",new HeroInventoryItem{templateId=hero.id});
+            Set("section","skill");
             Set("chosenSkill", 1);
             Set("allSkillCosts", true);
             Set("growthState", new HeroGrowthState { items = System.Array.Empty<HeroGrowthItem>(),
@@ -91,6 +93,9 @@ namespace AstralOath.Client.Tests
             if (!string.IsNullOrEmpty(folder))
                 render.Capture(new AnchorRenderScope.Frame { state="VioletS2", crop=render.Crop(
                     effects.Select(label=>render.Corners(label.rectTransform)).ToArray(), 60) }, folder, null);
+            var details = growth.Require<GameButton>("skillDetails");
+            Assert.That(SourceAssetKey.Of(((Image)details.targetGraphic).sprite), Is.EqualTo("_btn_small_white"),
+                "Expanded costs keep the detail button visibly selected.");
             for (int i=0;i<effects.Length;i++)
             {
                 Assert.That(effects[i].gameObject.activeInHierarchy, Is.True);
@@ -98,6 +103,26 @@ namespace AstralOath.Client.Tests
                 effects[i].ForceMeshUpdate();
                 Assert.That(effects[i].isTextTruncated, Is.False);
             }
+            var fixedIcon = growth.Require<GameButton>("skill0").transform;
+            var header = growth.Require<Image>("currentIcon").transform;
+            float left = fixedIcon.position.x, right = header.position.x;
+            void Run(string key,params object[] args) =>
+                typeof(HeroInventoryBinder).GetMethod(key,flags).Invoke(binder,args);
+            Run("BeginSkillCostSwitch");
+            Run("TickSkillCostSwitch",.09f);
+            Assert.That(header.position.x,Is.GreaterThan(right));
+            Assert.That(fixedIcon.position.x,Is.EqualTo(left).Within(.01f));
+            Assert.That(details.IsInteractable(),Is.False);
+            Run("TickSkillCostSwitch",.32f);
+            Assert.That(header.position.x,Is.EqualTo(right).Within(.01f));
+            Assert.That(fixedIcon.position.x,Is.EqualTo(left).Within(.01f));
+            Assert.That(SourceAssetKey.Of(((Image)details.targetGraphic).sprite),Is.EqualTo("_btn_small_black"));
+            Assert.That(details.IsInteractable(),Is.True);
+            Run("BeginSkillCostSwitch");
+            Run("TickSkillCostSwitch",.09f);
+            Run("StopSkillCostSwitch");
+            Assert.That(header.position.x,Is.EqualTo(right).Within(.01f));
+            Assert.That(details.IsInteractable(),Is.True);
         }
 
         [Test]
@@ -111,7 +136,9 @@ namespace AstralOath.Client.Tests
             {
                 var current = map.Require<GameText>("statBefore" + i).rectTransform;
                 var next = map.Require<GameText>("statAfter" + i).rectTransform;
-                Assert.That(current.anchorMax.x, Is.LessThan(next.anchorMin.x));
+                // Both fields use centred anchors. Check the actual edges in their common parent.
+                Assert.That(current.parent, Is.SameAs(next.parent));
+                Assert.That(current.localPosition.x + current.rect.xMax, Is.LessThanOrEqualTo(next.localPosition.x + next.rect.xMin));
                 var arrow = map.Require<Image>("statArrow" + i);
                 Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(arrow.sprite), Is.EqualTo("cm_icon_etcarrow"));
                 Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(arrow.sprite)),

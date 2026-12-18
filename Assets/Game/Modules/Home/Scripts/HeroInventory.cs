@@ -231,23 +231,95 @@ namespace AstralOath.Client.Home
                 if(!r)throw new System.InvalidOperationException("Skill cost field escaped its declared row.");
                 Box(r,row.rect.width*w,row.rect.height*h,row.rect.width*x,row.rect.height*y);
             }
-            float footerTop=allCosts?.699f:.626f;
-            Box(footer,width*.739f,height*.014f,width*(.248f+.739f*.5f-.5f),height*(1-footerTop-.014f*.5f-.5f));
+            // The 864 x 1092 reference column keeps the skill header and purchase controls fixed.
+            Item("currentIcon",column,.158f,.126f,-.181f,.3975f);
+            Item("skillDetails",column,.085f,.067f,.43f,.431f);
+            Item("skillName",column,.454f,.074f,.129f,.435f);
+            Item("skillSoul",column,.288f,.055f,.048f,.365f);
+            Item("skillCooldown",column,.282f,.055f,.276f,.365f);
+            Item("skillClock",column,.041f,.054f,.442f,.365f);
+            Item("skillHeadDivider",column,.739f,.009f,.1175f,.318f);
+            Item("skillText",column,.7f,.411f,.115f,.085f);
+            Item("nextRank",column,.72f,.077f,.103f,-.181f);
+            Item("molaIcon",column,.128f,.101f,.033f,-.271f);
+            Item("molaCost",column,.20f,.064f,.033f,-.316f);
+            Item("goldIcon",column,.128f,.101f,.194f,-.271f);
+            Item("skillGold",column,.20f,.064f,.194f,-.316f);
+            Item("skillSubmit",column,.594f,.108f,.118f,-.414f);
+            Box(footer,width*.739f,height*.009f,width*.1175f,height*(allCosts?-.201f:-.134f));
             if(!allCosts)return;
+            // Use the first two material slots for this project's MolaGora and gold.
+            float stepHeight=height*.488f/System.Math.Max(stepCount,5);
             for(int i=0;i<7;i++)
             {
                 var row=(RectTransform)growth.Require<GameObject>("costRow"+i).transform;if(!row.gameObject.activeSelf)continue;
-                // Retain the original inactive-row cache when switching to a shorter track or description.
-                float share=.503f/System.Math.Max(stepCount,5);float bottom=1-.19f-share*(i+1),top=1-.19f-share*i;
-                Box(row,width*(.988f-.248f),height*(top-bottom),width*(.248f+(.988f-.248f)*.5f-.5f),height*(bottom+(top-bottom)*.5f-.5f));
-                Item("costBadge"+i,row,.100f,.69f,-.45f,.105f);
-                Item("costRank"+i,row,.100f,.66f,-.45f,.11f);
-                Item("costEffect"+i,row,.42f,.89f,-.17f,.055f);
-                Item("costMolaIcon"+i,row,.091f,.60f,.1255f,.185f);
-                Item("costMola"+i,row,.15f,.42f,.125f,-.23f);
-                Item("costGoldIcon"+i,row,.09f,.59f,.315f,.185f);
-                Item("costGold"+i,row,.222f,.42f,.317f,-.23f);
+                Box(row,width*.74f,stepHeight,width*.118f,height*.318f-stepHeight*(i+.5f));
+                Item("costBadge"+i,row,.108f,.71f,-.445f,0f);
+                Item("costRank"+i,row,.108f,.66f,-.445f,0f);
+                Item("costEffect"+i,row,.39f,.89f,-.18f,0f);
+                Item("costMolaIcon"+i,row,.102f,.69f,.059f,.035f);
+                Item("costMola"+i,row,.09f,.42f,.059f,-.25f);
+                Item("costGoldIcon"+i,row,.10f,.68f,.184f,.035f);
+                Item("costGold"+i,row,.16f,.42f,.184f,-.25f);
             }
+        }
+
+        Image skillBurnHeader,skillBurnCost,skillBurnRule;
+
+        internal void LayoutGrowthSoul(BindingMap growth,int burnStart,bool allCosts)
+        {
+            if(burnStart<0&&!skillBurnHeader)return;
+            var icon=growth.Require<Image>("currentIcon").rectTransform;
+            var text=growth.Require<GameText>("skillText");
+            var body=text.rectTransform;
+            // Reuse only the single-image leaves. Keep the three ornaments for the lifetime of this inventory.
+            Image Ornament(string key,RectTransform parent,string name)
+            {
+                var copy=Object.Instantiate(growth.Require<Image>(key),parent,false);
+                copy.name=name;
+                copy.raycastTarget=false;
+                var rect=copy.rectTransform;
+                rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+                rect.localScale=Vector3.one;
+                return copy;
+            }
+            if(!skillBurnHeader)
+            {
+                skillBurnHeader=Ornament("skillBurn0",icon,"SkillBurnHeader");
+                skillBurnCost=Ornament("skillBurn0",body,"SkillBurnCost");
+                skillBurnRule=Ornament("skillHeadDivider",body,"SkillBurnRule");
+                skillBurnRule.color=new Color32(203,199,193,42);
+            }
+            skillBurnCost.enabled=skillBurnRule.enabled=false;
+            skillBurnHeader.enabled=burnStart>=0;
+            if(burnStart<0)return;
+            float scale=icon.rect.height/138f;
+            skillBurnHeader.rectTransform.sizeDelta=new Vector2(24,36)*scale;
+            skillBurnHeader.rectTransform.anchoredPosition=new Vector2(55,-42)*scale;
+            if(allCosts)return;
+            // The title follows a wrapped and auto-sized description. Anchor to its actual first glyph.
+            text.ForceMeshUpdate(true);
+            var info=text.textInfo;
+            for(int i=0;i<info.characterCount;i++)
+            {
+                var glyph=info.characterInfo[i];
+                if(!glyph.isVisible||glyph.index<burnStart)continue;
+                float y=(glyph.topLeft.y+glyph.bottomLeft.y)*.5f-body.rect.center.y;
+                skillBurnRule.rectTransform.sizeDelta=new Vector2(body.rect.width+34*scale,5*scale);
+                skillBurnRule.rectTransform.anchoredPosition=new Vector2(0,y+33*scale);
+                skillBurnCost.rectTransform.sizeDelta=new Vector2(27,41)*scale;
+                skillBurnCost.rectTransform.anchoredPosition=new Vector2(body.rect.width*.5f-28*scale,y);
+                skillBurnCost.enabled=skillBurnRule.enabled=true;
+                break;
+            }
+        }
+
+        internal void ReleaseGrowthSoul()
+        {
+            if(skillBurnHeader)Object.Destroy(skillBurnHeader.gameObject);
+            if(skillBurnCost)Object.Destroy(skillBurnCost.gameObject);
+            if(skillBurnRule)Object.Destroy(skillBurnRule.gameObject);
+            skillBurnHeader=skillBurnCost=skillBurnRule=null;
         }
 
         // The result banner spans the current window; typography keeps its authored font/scale.
@@ -271,42 +343,55 @@ namespace AstralOath.Client.Home
             {rect.anchorMin=new Vector2(0,.5f);rect.anchorMax=new Vector2(1,.5f);rect.sizeDelta=new Vector2(0,height);rect.anchoredPosition=new Vector2(0,y);}
             var strip=Child(result,"ResultStrip");Banner(strip,result.rect.height*(491f/720f),0);
             Banner(Child(strip,"SourceInset"),strip.rect.height*(473f/491f),0);
-            Region(Child(result,"PortraitStars"),0,.18f,.32f,.65f);
-            Region(Child(result,"BottomStars"),.58f,.51f,.405f,.30f);
-            Region((RectTransform)Field("resultFace").parent,0,.012f,.349f,.821f);
+            var portraitStars=Child(result,"PortraitStars");
+            Region(portraitStars,0,.18f,.32f,.65f);
+            portraitStars.GetComponent<Image>().color=new Color32(255,255,255,84);
+            // Reflect the corner artwork vertically: its glint sits just above
+            // the lower rule at (1208,485) in the 1232 x 600 reference area.
+            var corner=Child(result,"BottomStars");
+            Region(corner,.731f,.694f,.269f,.156f);
+            corner.localScale=new Vector3(1,-1,1);
+            Region((RectTransform)Field("resultFace").parent,0,.012f,.367f,.821f);
             Region(Field("resultTitle"),.350f,.185f,.51f,.102f);
             Region(Child(result,"SectionDivider"),.345f,.275f,.42f,.006f);
-            Region(Field("resultDescription"),.35f,.299f,.49f,.066f);
-            Region(Child(result,"LevelHighlight"),.283f,.385f,.558f,.085f);
+            Region(Field("resultDescription"),.35f,.294f,.49f,.066f);
+            var highlight=Child(result,"LevelHighlight");
+            Region(highlight,.283f,.385f,.558f,.085f);
+            highlight.GetComponent<Image>().color=new Color32(42,80,118,82);
             Region(Field("resultRankCaption"),.349f,.391f,.145f,.072f);
             Region(Field("resultRank"),.462f,.390f,.135f,.077f);
             var levels=Field("resultLevelArt");const float levelTop=296.5f/720f;
-            foreach(var entry in new[]{("resultLevelBefore","ResultLevelBeforeTag",650f),("resultLevelAfter","ResultLevelAfterTag",746f)})
+            // Keep the authored 81/15-unit offsets about the comparison chevron.
+            // The strip stretches, but the horizontal pitch of the glyphs follows its height.
+            const float split=.561f;
+            float unit=result.rect.height/(720f*result.rect.width);
+            foreach(var entry in new[]{("resultLevelBefore","ResultLevelBeforeTag",-81f),("resultLevelAfter","ResultLevelAfterTag",15f)})
             {
-                Region(Child(levels,entry.Item2),entry.Item3/1280f,levelTop,43*.8f/1280f,24f/720f);
-                Region(Field(entry.Item1),(entry.Item3+43*.8f)/1280f,levelTop,64f/1280f,24f/720f);
+                float x=split+entry.Item3*unit;
+                Region(Child(levels,entry.Item2),x,levelTop,43*.8f*unit,24f/720f);
+                Region(Field(entry.Item1),x+43*.8f*unit,levelTop,64f*unit,24f/720f);
             }
-            Region(Child(levels,"ResultLevelArrow"),(731f-15*.51f*.5f)/1280f,(720f-412.5f-24*.51f*.5f)/720f,15*.51f/1280f,24*.51f/720f);
+            Region(Child(levels,"ResultLevelArrow"),split-15*.51f*.5f*unit,(720f-412.5f-24*.51f*.5f)/720f,15*.51f*unit,24*.51f/720f);
             if(!Child(levels,"ResultLevelBeforeTag").gameObject.activeSelf)
             {
                 // Promotion shows the cap values without Lv. prefixes. Keep
                 // the before/arrow/after columns aligned through resize.
                 Region(Field("resultLevelBefore"),.469f,.390f,.078f,.077f);
                 growth.Require<GameText>("resultLevelBefore").alignment=TMPro.TextAlignmentOptions.MidlineRight;
-                Region(Field("resultLevelAfter"),.568f,.390f,.073f,.077f);
-                Region(Child(levels,"ResultLevelArrow"),.556f,.412f,.009f,.025f);
+                Region(Field("resultLevelAfter"),.572f,.390f,.073f,.077f);
             }
             else growth.Require<GameText>("resultLevelBefore").alignment=TMPro.TextAlignmentOptions.MidlineLeft;
             Region(Field("resultRankArrow"),.630f,.412f,.009f,.025f);
             Region(Field("resultRankGain"),.646f,.390f,.093f,.077f);
             for(int i=0;i<4;i++)
             {
-                float top=.50f+i*.044f;
+                // Both result states place the row centres at 319, 343, 367 and 391 in a 600px frame.
+                float top=.5117f+i*.040f;
                 Region(Child(result,"StatIcon"+i),.349f,top,.016f,.036f);
                 Region(Field("resultName"+i),.368f,top,.099f,.04f);
                 Region(Field("resultBefore"+i),.469f,top,.078f,.04f);
-                Region(Field("resultAfter"+i),.555f,top,.073f,.04f);
-                Region(Field("resultDeltaArrow"+i),.630f,top+.010f,.008f,.018f);
+                Region(Field("resultAfter"+i),.559f,top,.070f,.04f);
+                Region(Field("resultDeltaArrow"+i),.631f,top+.012f,.0065f,.016f);
                 Region(Field("resultBonus"+i),.646f,top,.083f,.04f);
             }
             Region(Child(result,"Close"),.3f,.936f,.4f,.055f);

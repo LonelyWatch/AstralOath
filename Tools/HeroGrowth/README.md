@@ -1,5 +1,11 @@
 # 英雄养成配置初值
 
+## 日语升级台词
+
+先构建 `Tools/Summon/AudioProbe/AudioProbe.csproj`，再从仓库根目录运行 `python Tools/HeroGrowth/ImportLevelVoices.py --probe <AudioProbe.dll>`。使用 `--check` 核对已生成的音频和导入设置，使用 `python Tools/HeroGrowth/TestLevelVoices.py` 检查事件筛选。
+
+脚本按 CharacterLab 的 `Catalog.json` 中每个角色的 `/evt/lvup` 事件选取日语音频表键。多条台词取键名排序的第一条，输出到 `Assets/Game/Modules/Home/Res/Sounds/LevelVoices`。新增角色后重新运行导入和 Unity 的 `GrowthVoiceTests`。首次配置目录时执行 `AstralOath.Editor.UiAudioCollector.Refresh`。
+
 养成接口同时返回当前等级上限和按一到六星排列的 `starLevelCaps`。升星前的预览可以直接显示目标星级的最新上限，升星后以同一张服务端表结算。
 
 原片 01:56.176、02:28.880、03:05.616 的养成入口使用 `ui/unit_upgrade/enter`。企鹅升级 02:14.437、02:24.634 与花升星 02:42.767 均能对齐 `ui/hero_grow_02_levelup`；选材 02:03.067 对齐已存在的通用点击声。用 `ImportGrowthAudio.py --probe <AudioProbe.dll>` 从只读 FMOD 银行生成两段 PCM，`--check` 校验文件与[音源摘要](GrowthAudio.json)。[录音与源音并列](../../.artifacts/hero-growth-review/audio/matched-events.mp3)

@@ -1,5 +1,7 @@
 # FoundationDemo
 
+英雄背包打开时由 `StartupNavigation` 将当前会话的资源服务交给 `HeroInventoryBinder.LevelVoiceAssets`。英雄升级语音使用 `ui/audio/levelja{英雄ID}`，跟随页面作用域释放。
+
 竞技场塔出战时移交编队阶段准备的场景，取消或离开时释放未接管的资源。回放按记录的归档 ID 取历史表现。只有显式工作区启动且没有归档服务时，才在编辑器中校验冻结配置并播放服务器快照。
 
 普通全屏返回大厅调用 `ReturnHome`。已经持有黑幕的启动流程和背包交叠返回直接用 `ShowHome`，避免重复等待。`FeatureNotice` 的遮罩、横幅展开、文字渐入独立计时。参数和对照方法见[页面过渡](../../../../Docs/Delivery/UiMotion.md)。

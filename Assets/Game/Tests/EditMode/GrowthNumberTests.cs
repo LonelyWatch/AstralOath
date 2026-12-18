@@ -130,6 +130,9 @@ namespace AstralOath.Client.Tests
                         Assert.That(task.IsCompleted, Is.True);
                         task.GetAwaiter().GetResult();
                         growth.Require<MerurinClaimEffect>("resultLight").Stop();
+                        for (int row = 0; row < 4; row++)
+                            foreach (string key in new[] { "resultBefore", "resultAfter", "resultBonus" })
+                                Assert.That(growth.Require<GameText>(key + row).text, Does.Not.Contain(","), key + row);
                         Assert.That(growth.Require<GameObject>("resultLevelArt").activeSelf, Is.True, action);
                         Assert.That(growth.Require<GameText>("resultRank").gameObject.activeSelf, Is.False, action);
                         Assert.That(growth.Require<GameText>("resultLevelBefore").text, Is.EqualTo("40"));

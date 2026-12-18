@@ -12,16 +12,17 @@ namespace AstralOath.Client.Common
         public enum Part { Training,Awakening,Skill }
         [SerializeField] private Part part;
         [SerializeField] private RectTransform[] actions=Array.Empty<RectTransform>();
-        private bool applying,promotion;
+        private bool applying,promotion,offerPromotion;
         public void Configure(Part value,GameButton[] buttons)
         {
             int expected=value==Part.Training?3:value==Part.Awakening?2:1;
             if(buttons==null||buttons.Length!=expected||buttons.Any(button=>!button||button.transform.parent!=transform)||buttons.Distinct().Count()!=expected)throw new InvalidOperationException("Growth action group must retain its original direct-child roles.");
             part=value;actions=buttons.Select(button=>(RectTransform)button.transform).ToArray();Apply();if(IsActive())LayoutRebuilder.MarkLayoutForRebuild((RectTransform)transform);
         }
-        public void SetPromotion(bool value)
+        public void SetPromotion(bool value) => SetPromotion(value,false);
+        public void SetPromotion(bool value,bool offer)
         {
-            if(part!=Part.Training)throw new InvalidOperationException("Promotion belongs to the training action group.");promotion=value;Apply();
+            if(part!=Part.Training)throw new InvalidOperationException("Promotion belongs to the training action group.");promotion=value;offerPromotion=offer;Apply();
         }
         public void SetLayoutHorizontal()=>Apply();
         public void SetLayoutVertical()=>Apply();
@@ -40,9 +41,8 @@ namespace AstralOath.Client.Common
                 }
                 if(part==Part.Training)
                 {
-                    // Clear and automatic input keep their independent footer columns.
-                    // Promotion moves only the submit column; Binder owns visibility/cost.
-                    Slot(0,.337f,.86f,.13f,.10f);Slot(1,.773f,.86f,.205f,.10f);Slot(2,promotion?.398f:.475f,.86f,.205f,.10f);
+                    // At the level cap the blue action moves to the centre to open the flower page.
+                    Slot(0,.337f,.86f,.13f,.10f);Slot(1,offerPromotion?.398f:.773f,.86f,.205f,.10f);Slot(2,promotion?.398f:.475f,.86f,.205f,.10f);
                 }
                 else if(part==Part.Awakening)
                 {

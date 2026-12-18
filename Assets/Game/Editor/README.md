@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+英雄升级语音按 `Home/Res/Sounds/LevelVoices` 目录收集。运行 `AstralOath.Editor.UiAudioCollector.Refresh` 同步收集配置，使用 `GrowthVoiceTests` 检查音频导入和地址。
+
 普通装备强化改动后执行 `AstralOath.Editor.ArenaUiBuilder.SyncEquipmentForge`，再执行 `AstralOath.Editor.ArtifactUpAuthor.Generate` 更新英雄背包中的神器强化区。两页共用 Home 下的 `ForgeGlow.mat`。已有预制原位更新，保留数量选择和强化角标的公共预制来源，结果扫光绘制在数字下层。
 
 修改技能消耗与强化说明后运行 ArenaUiBuilder.SyncHomeHeroes，让英雄页和战斗长按说明使用同一份词条。MonsterBattleAuthor 从 MonsterArt 的独立横图字段生成战斗引用，导入步骤见[怪物工具](../../../Tools/Monsters/README.md)。

@@ -25,7 +25,9 @@ namespace AstralOath.Client.Home
             view.Root.GetComponent<HeroOwnLayout>()?.Arrange();
             if(section=="imprint"){PaintImprint(art);return;}
             if(section==null)return;
-            G<GameButton>("back").interactable=!sending;
+            var back=G<GameButton>("back");
+            back.KeepBrightnessWhenDisabled=true;
+            back.interactable=!sending;
             bool training=section=="level" || section=="promotion";
             bool skills=section=="skill";
             Node("training").SetActive(training);
@@ -41,7 +43,7 @@ namespace AstralOath.Client.Home
                 // authored origin at that region's centre, rather than screen centre.
                 float portraitCentre=HeroOwnLayout.PortraitCentre(skills);
                 trainingPortrait.FrameToStage((RectTransform)Node("page").transform,720,
-                    new Vector2(portraitCentre,0),new Vector2(6,0));
+                    new Vector2(portraitCentre,0),new Vector2(skills?6:11,0));
                 trainingPortrait.ShowWithFallback(art,images,G<Image>("portrait"));
             }
             else trainingPortrait.SetVisible(false);
@@ -103,7 +105,14 @@ namespace AstralOath.Client.Home
         void PaintTraining(HomeHeroArt.Hero art)
         {
             bool promote=section=="promotion";
-            Node("training").transform.Find("TrainingShade").gameObject.SetActive(!promote);
+            // Both flows keep TrainingShade under the materials. Blocking input during the
+            // request must not dim the selected offering and the available actions a second time.
+            void Gate(GameButton button,bool available,bool allowRetry=false)
+            {
+                bool busy=sending || (!allowRetry && pendingCommand!=null);
+                button.KeepBrightnessWhenDisabled=busy && available;
+                button.interactable=!busy && available;
+            }
             var materials=TrainingMaterials();
             var state=growthState;
             var item=state.items.FirstOrDefault(i=>i.itemId==(promotionItemId??state.promotion?.itemId));
@@ -112,7 +121,7 @@ namespace AstralOath.Client.Home
             {
                 var arrow=G<GameButton>(key);
                 arrow.gameObject.SetActive(!promote && visible.Length>1);
-                arrow.interactable=!sending && pendingCommand==null;
+                Gate(arrow,true);
             }
             Caption("trainingHint",potion?locale.Resolve("bag.growth.ascend"):L(promote?"bloomHint":"levelHint"));
             int required=potion?1:state.promotion?.quantity ?? 0;
@@ -127,16 +136,29 @@ namespace AstralOath.Client.Home
             HeroGradeStars.Show(G<RectTransform>("currentGrade"),state.stars,state.awakenings,star,awakenedStar);
             var nextGrade=G<RectTransform>("nextGrade");
             nextGrade.gameObject.SetActive(newStars!=state.stars);
-            G<Image>("gradeArrow").enabled=newStars!=state.stars;
+            var gradeArrow=G<Image>("gradeArrow");
+            gradeArrow.enabled=newStars!=state.stars;
+            gradeArrow.rectTransform.localScale=Vector3.one*.68f;
             if(newStars!=state.stars)HeroGradeStars.Show(nextGrade,newStars,state.awakenings,star,awakenedStar);
-            Caption("level",state.level.ToString(CultureInfo.InvariantCulture));
-            G<GameText>("level").transform.Find("LevelPrefix").GetComponent<Image>().enabled=true;
+            void PaintLevel(string key,int value,bool visible)
+            {
+                var label=G<GameText>(key);
+                var prefix=label.transform.Find("LevelPrefix").GetComponent<Image>();
+                // At 600px high the recorded Lv.36 is 62px wide including the 43:30 tag.
+                const float height=44f, width=height*43f/30f;
+                label.fontSize=height;
+                label.margin=new Vector4(width,0,0,0);
+                prefix.rectTransform.sizeDelta=new Vector2(width,height);
+                prefix.enabled=visible;
+                Caption(key,visible?value.ToString(CultureInfo.InvariantCulture):"");
+            }
+            PaintLevel("level",state.level,true);
             G<Image>("levelArrow").enabled=preview.level!=state.level;
-            Caption("levelAfter",preview.level==state.level?"":preview.level.ToString(CultureInfo.InvariantCulture));
-            G<GameText>("levelAfter").transform.Find("LevelPrefix").GetComponent<Image>().enabled=preview.level!=state.level;
+            PaintLevel("levelAfter",preview.level,preview.level!=state.level);
             int nextCap=promote && state.starLevelCaps!=null && newStars>=1 && newStars<=state.starLevelCaps.Length
                 ?state.starLevelCaps[newStars-1]:state.levelCap;
             bool higherCap=promote && nextCap!=state.levelCap;
+            G<GameText>("cap").fontSize=G<GameText>("capAfter").fontSize=39;
             Caption("capLabel",L("levelCap"));
             Caption("cap",state.levelCap.ToString());
             G<Image>("capArrow").enabled=higherCap;
@@ -170,22 +192,34 @@ namespace AstralOath.Client.Home
                 Caption("stockCaption"+i,L("owned"));
                 Caption("stock"+i,Num(mat.quantity-chosen)+(chosen>0?"(-"+Num(chosen)+")":""));
                 G<GameText>("stock"+i).color=chosen>0?new Color32(142,199,65,255):Color.white;
-                row.interactable=pendingCommand==null && (promote?eligible:mat.quantity>chosen && preview.level<state.levelCap);
+                Gate(row,promote?eligible:mat.quantity>chosen && preview.level<state.levelCap);
                 if(i>=3)continue;
                 Icon("chosenIcon"+i,GrowthItemIcon(mat));
                 var chosenFace=G<BindingMap>("chosenFace"+i);
                 foreach(var key in new[]{"frame","portrait"})
                     chosenFace.Require<Image>(key).color=chosen>0?Color.white:new Color32(105,105,105,255);
                 Caption("chosenCount"+i,chosen.ToString());
-                G<GameButton>("remove"+i).interactable=chosen>0 && pendingCommand==null;
+                Gate(G<GameButton>("remove"+i),chosen>0);
             }
             if(promote)
             {
                 Icon("promotionIcon",item==null?null:GrowthItemIcon(item));
+                // The offering centre is 9 source units right of its 520-unit socket.
+                var price=G<GameText>("promotionCost");
+                price.margin=new Vector4(27,0,0,12);
+                price.fontSize=28;
+                price.lineSpacing=16;
                 Caption("promotionCost",(item?.name ?? "")+"\n"+Num(Math.Min(item?.quantity ?? 0,required))+"/"+required);
             }
             int threshold=state.levels.FirstOrDefault(r=>r.level==preview.level)?.xp ?? 0;
             long gained=promote?0:FoodXp();
+            var gainText=G<GameText>("gainedExperience");
+            var gainBadge=G<GameText>("levelGain");
+            var outlined=G<GameText>("statBefore1");
+            if(gainText.font==outlined.font)gainText.fontSharedMaterial=outlined.fontSharedMaterial;
+            if(gainBadge.font==outlined.font)gainBadge.fontSharedMaterial=outlined.fontSharedMaterial;
+            gainText.color=new Color32(217,119,30,255);
+            gainBadge.fontSize=29;
             Caption("gainedExperience",gained>0?"EXP +"+Num(gained):"");
             Caption("levelGain",preview.level>state.level?"+"+(preview.level-state.level):"");
             Node("gainBadge").SetActive(preview.level>state.level);
@@ -193,18 +227,22 @@ namespace AstralOath.Client.Home
                 threshold>0?Mathf.Clamp01((float)preview.xp/threshold):0f;
             Caption("progress",preview.level>=state.levelCap?"EXP MAX":"exp "+Num(preview.xp)+"/"+Num(threshold));
             Node("penguins").SetActive(!promote);Node("promote").SetActive(promote);
-            var clear=G<GameButton>("clear");clear.gameObject.SetActive(!promote);clear.interactable=ingredients.Count>0 && pendingCommand==null;
-            var auto=G<GameButton>("autofill");auto.gameObject.SetActive(!promote);auto.interactable=pendingCommand==null && preview.level<state.levelCap;
+            bool offer=OfferPromotion;
+            var clear=G<GameButton>("clear");clear.gameObject.SetActive(!promote && !offer);Gate(clear,ingredients.Count>0);
+            var auto=G<GameButton>("autofill");auto.gameObject.SetActive(!promote);
+            Caption("autofillLabel",L(offer?"promotion":"auto"));
+            Gate(auto,offer || state.level<state.levelCap && materials.Any(m=>m.quantity>0));
             Caption("submitLabel",L(promote?"promotion":"level"));
             Caption("submitCost",Num(cost));
             var submit=G<GameButton>("submit");
             var buttonBounds=(RectTransform)submit.transform;
             var actionLayout=buttonBounds.parent.GetComponent<GrowthActionLayout>();
             if(!actionLayout)throw new InvalidOperationException("Original training action layout is missing.");
-            actionLayout.SetPromotion(promote);
-            submit.interactable=!sending && state.gold>=cost && (promote
+            submit.gameObject.SetActive(!offer);
+            actionLayout.SetPromotion(promote,offer);
+            Gate(submit,state.gold>=cost && (promote
                 ? item!=null && required>0 && item.quantity>=required && (potion || state.level==state.levelCap)
-                : ingredients.Count>0 && state.level<state.levelCap);
+                : ingredients.Count>0 && state.level<state.levelCap),allowRetry:true);
         }
 
         static readonly string[] GrowthStats={"power","attack","defense","health","speed","critChance","critDamage","effectiveness","resistance"};
@@ -246,6 +284,87 @@ namespace AstralOath.Client.Home
                 panel.Speed,panel.CritChanceBp,panel.CritDamageBp,panel.EffectivenessBp,panel.EffectResistanceBp};
         }
 
+        const float SkillCostHalfDuration=.18f;
+        readonly List<(RectTransform rect,CanvasGroup group,Vector2 origin,float alpha,bool interactable,bool ignoreParents)> skillMotionParts=new(4);
+        bool SwitchingSkillCosts=>skillMotionParts.Count!=0;
+        float skillCostElapsed;
+        int skillMotionFrame;
+        bool skillCostSwitched;
+
+        void ChooseGrowthSkill(int index)
+        {
+            if(sending || pendingCommand!=null || SwitchingSkillCosts || index==chosenSkill ||
+                section!="skill" || selected==null || !artwork.TryGetValue(selected.templateId,out var art) ||
+                growthState==null || index>=growthState.skills.Length || index>=art.skills.Length) return;
+            chosenSkill=index;
+            PaintSkills(art);
+            // The actual skill information changes on release. Only the selection rim lights up.
+            var rim=G<Image>("skillSelection"+index);
+            rim.CrossFadeAlpha(0f,0f,true);
+            rim.CrossFadeAlpha(1f,.12f,true);
+        }
+
+        void BeginSkillCostSwitch()
+        {
+            if(SwitchingSkillCosts || section!="skill" || growthState==null || selected==null || sending) return;
+            // Stationary skill buttons share the detail column. Exclude them from its
+            // fade and compensate its slide without changing the saved hierarchy.
+            void Capture(RectTransform rect,bool fixedSlot)
+            {
+                if(!rect.TryGetComponent<CanvasGroup>(out var group))group=rect.gameObject.AddComponent<CanvasGroup>();
+                skillMotionParts.Add((rect,group,rect.anchoredPosition,group.alpha,group.interactable,group.ignoreParentGroups));
+                group.interactable=false;
+                if(fixedSlot)group.ignoreParentGroups=true;
+            }
+            Capture((RectTransform)G<Image>("currentIcon").transform.parent,false);
+            for(int i=0;i<3;i++)Capture((RectTransform)G<GameButton>("skill"+i).transform,true);
+            skillMotionFrame=Time.frameCount;
+            skillCostElapsed=0;
+            skillCostSwitched=false;
+        }
+
+        void TickSkillCostSwitch(float dt)
+        {
+            if(!SwitchingSkillCosts)return;
+            if(section!="skill" || selected==null || !artwork.TryGetValue(selected.templateId,out var art))
+            {
+                StopSkillCostSwitch();
+                return;
+            }
+            skillCostElapsed+=dt;
+            if(!skillCostSwitched && skillCostElapsed>=SkillCostHalfDuration)
+            {
+                skillCostSwitched=true;
+                allSkillCosts=!allSkillCosts;
+                PaintSkills(art);
+            }
+            if(skillCostElapsed>=2*SkillCostHalfDuration){StopSkillCostSwitch();return;}
+            float phase=1f-Mathf.Abs(1f-skillCostElapsed/SkillCostHalfDuration);
+            var column=skillMotionParts[0];
+            // Both directions advance in even steps over about 450 of the 864 reference pixels.
+            var offset=Vector2.right*(column.rect.rect.width*.52f*phase);
+            column.group.alpha=column.alpha*(1f-phase);
+            column.rect.anchoredPosition=column.origin+offset;
+            for(int i=1;i<skillMotionParts.Count;i++)
+            {
+                var slot=skillMotionParts[i];
+                slot.rect.anchoredPosition=slot.origin-offset;
+            }
+        }
+
+        void StopSkillCostSwitch()
+        {
+            foreach(var part in skillMotionParts)
+            {
+                if(!part.group)continue;
+                part.rect.anchoredPosition=part.origin;
+                part.group.alpha=part.alpha;
+                part.group.ignoreParentGroups=part.ignoreParents;
+                part.group.interactable=part.interactable;
+            }
+            skillMotionParts.Clear();
+        }
+
         void PaintSkills(HomeHeroArt.Hero art)
         {
             for(int i=0;i<3;i++)
@@ -260,6 +379,11 @@ namespace AstralOath.Client.Home
                 button.interactable=pendingCommand==null;
             }
             if(chosenSkill>=growthState.skills.Length || chosenSkill>=art.skills.Length) return;
+            var details=G<GameButton>("skillDetails");
+            var buttonArt=view.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            ((Image)details.targetGraphic).sprite=buttonArt.Require<Image>(allSkillCosts?"manageFilterWhiteArt":"manageFilterBlackArt").sprite;
+            details.transform.Find("Switch").GetComponent<Image>().color=allSkillCosts?new Color32(0,0,0,255):new Color32(130,130,134,255);
+            details.transition=allSkillCosts?Selectable.Transition.None:Selectable.Transition.SpriteSwap;
             var skill=art.skills[chosenSkill];var track=growthState.skills[chosenSkill];
             images.Skill(G<Image>("currentIcon"),art.id,skill.id);
             Caption("skillName",skill.name+(track.rank>0?" +"+track.rank:""));
@@ -269,10 +393,20 @@ namespace AstralOath.Client.Home
             var upgrades=Regex.Replace(skill.upgrades ?? "","<[^>]+>","").Split('\n').Where(s=>s.TrimStart().StartsWith("+")).ToArray();
             var material=growthState.items.FirstOrDefault(i=>i.itemId==track.materialId);
             var molaIcon=material==null?null:GrowthItemIcon(material);
+            var ruleTint=new Color32(203,199,193,78);
+            G<Image>("skillHeadDivider").color=ruleTint;
+            G<RectTransform>("skillFooterRule").GetComponent<Image>().color=ruleTint;
             var description=skill.description??"";
-            if(!string.IsNullOrWhiteSpace(skill.burnTitle))
-                description+="\n\n<color=#53A8E9>"+skill.burnTitle+"    "+skill.burnCost+"</color>\n"+skill.burnDescription;
-            Caption("skillText",allSkillCosts?"":description);
+            int burnStart=string.IsNullOrWhiteSpace(skill.burnTitle)?-1:description.Length;
+            if(burnStart>=0)
+                description+="\n\n\n<color=#53A8E9>"+skill.burnTitle+"<pos=62%>"+skill.burnCost+"</color>\n"+skill.burnDescription;
+            var text=G<GameText>("skillText");
+            text.color=new Color32(143,143,143,255);
+            text.lineSpacing=3f;
+            text.fontSizeMax=26f;
+            text.fontSizeMin=20f;
+            text.enableAutoSizing=true;
+            text.text=allSkillCosts?"":description;
             bool capped=track.rank>=track.maxRank;
             Node("nextRank").SetActive(!allSkillCosts);
             G<Image>("nextRankBadge").enabled=!capped;
@@ -285,6 +419,8 @@ namespace AstralOath.Client.Home
                 row.SetActive(allSkillCosts && i<costs.Length);
                 if(!row.activeSelf) continue;
                 var rank=costs[i];
+                G<GameText>("costRank"+i).color=new Color32(170,170,172,255);
+                G<GameText>("costEffect"+i).color=new Color32(157,157,156,255);
                 Caption("costRank"+i,"+"+rank.rank);
                 var effect=upgrades.ElementAtOrDefault(i)??"";
                 Caption("costEffect"+i,Regex.Replace(effect,@"^\+\d+\s*",""));
@@ -293,6 +429,7 @@ namespace AstralOath.Client.Home
                 Caption("costGold"+i,Num(rank.gold));
             }
             view.LayoutGrowthSkillCosts(growth,allSkillCosts,costs.Length);
+            view.LayoutGrowthSoul(growth,burnStart,allSkillCosts);
             Icon("molaIcon",molaIcon);
             Caption("molaCost",Num(track.mola));Caption("skillGold",Num(track.gold));
             Caption("skillSubmitLabel",L(track.rank>=track.maxRank?"maxSkill":"skill"));
@@ -475,7 +612,7 @@ namespace AstralOath.Client.Home
                 _=>throw new ArgumentOutOfRangeException(nameof(action))
             };
             Caption("resultTitle",L(title)); Caption("resultDescription",L(description)); Caption("resultRankCaption",L(caption));
-            var gainColor=new Color32(197,143,66,255);
+            var gainColor=new Color32(174,90,16,255);
             string prefix=action=="level"?"Lv.":"";
             string previousRank=prefix+from;
             if(action!="level") previousRank="<color=#FFFFFF>"+previousRank+"</color>";
@@ -486,7 +623,10 @@ namespace AstralOath.Client.Home
             G<GameText>("resultRank").gameObject.SetActive(!numericResult);
             var previousNumber=G<GameText>("resultLevelBefore");
             if(!resultWhiteDigits)resultWhiteDigits=previousNumber.font;
-            previousNumber.font=levelResult?G<GameText>("resultLevelAfter").font:resultWhiteDigits;
+            var nextNumber=G<GameText>("resultLevelAfter");
+            previousNumber.font=levelResult?nextNumber.font:resultWhiteDigits;
+            // The white cap digits carry more transparent padding than the orange Lv. digits.
+            previousNumber.fontSize=levelResult?nextNumber.fontSize:nextNumber.fontSize*1.22f;
             previousNumber.fontSharedMaterial=previousNumber.font.material;
             foreach(var key in new[]{"resultLevelBefore","resultLevelAfter"})
             {
@@ -505,13 +645,16 @@ namespace AstralOath.Client.Home
             for(int i=0;i<4;i++)
             {
                 Caption("resultName"+i,i==0?L("power"):locale.Resolve(TextPrefix+"stat."+GrowthStats[i]));
-                Caption("resultBefore"+i,Num(oldStats[i]));
-                Caption("resultAfter"+i,"›   "+Num(newStats[i]));
+                // The comparison in the result strip uses ungrouped integers, including power.
+                Caption("resultBefore"+i,oldStats[i].ToString(CultureInfo.InvariantCulture));
+                G<GameText>("resultAfter"+i).color=new Color32(255,126,0,255);
+                Caption("resultAfter"+i,"›   "+newStats[i].ToString(CultureInfo.InvariantCulture));
                 bool increased=newStats[i]>oldStats[i];
                 var arrow=G<Image>("resultDeltaArrow"+i);
                 arrow.color=gainColor;
                 arrow.enabled=increased;
-                Caption("resultBonus"+i,increased?Num(newStats[i]-oldStats[i]):"");
+                G<GameText>("resultBonus"+i).color=gainColor;
+                Caption("resultBonus"+i,increased?(newStats[i]-oldStats[i]).ToString(CultureInfo.InvariantCulture):"");
             }
             var result=Node("result");
             result.SetActive(true);
@@ -526,9 +669,9 @@ namespace AstralOath.Client.Home
 
         async Task SubmitGrowth(CancellationToken token)
         {
-            if(sending || growthState==null || selected==null || selected.instanceId!=growthState.instanceId) return;
+            if(sending || SwitchingSkillCosts || growthState==null || selected==null || selected.instanceId!=growthState.instanceId) return;
             string id=growthState.instanceId;
-            var old=growthState;var art=artwork[selected.templateId];
+            var old=growthState;
             var request=pendingCommand;
             if(request==null)
             {
@@ -545,6 +688,7 @@ namespace AstralOath.Client.Home
                 if(section=="skill")request.skillId=old.skills[chosenSkill].skillId;
                 pendingCommand=request;
             }
+            StopPenguinLights();
             sending=true;Caption("status","");PaintGrowth();
             try
             {
@@ -557,9 +701,15 @@ namespace AstralOath.Client.Home
                 if(selected?.instanceId!=id)return;
                 growthState=updated;selected.level=updated.level;selected.stars=updated.stars;selected.awakenings=updated.awakenings;
                 pendingCommand=null;ingredients.Clear();promotionItemId=null;
-                if (section=="level" && updated.level>=updated.levelCap && updated.stars<6)section="promotion";
-                if (section=="promotion" && updated.level<updated.levelCap)section="level";
-                SetGrowthTopBar(section,updated);
+                if(request.action=="promote")
+                {
+                    // At the end of the flower sweep the result dissolves over the updated roster.
+                    section=null;
+                    _=fadeGrowth(Node("page"),false);
+                    Refresh(false);
+                }
+                else if(section=="promotion" && updated.level<updated.levelCap)section="level";
+                SetGrowthTopBar(section??"hero",updated);
                 if(request.action=="skill")
                 {
                     PlayGrowthSound("skillSuccessSound");
@@ -569,8 +719,18 @@ namespace AstralOath.Client.Home
                     await PlayPotionGrowthResult(old,updated,request.action,screen);
                 else if(request.action=="level"||request.action=="promote")
                 {
-                    if(request.action=="level")PlayGrowthSound("levelSuccessSound");
+                    if(request.action=="level")
+                    {
+                        PlayGrowthSound("levelSuccessSound");
+                        if(updated.level>old.level)PlayLevelVoice(selected.templateId);
+                    }
                     await DisplayGrowthResult(old,updated,request.action,resultStart);
+                    if(request.action=="promote")
+                    {
+                        token.ThrowIfCancellationRequested();
+                        trainingPortrait.SetVisible(false);
+                        return;
+                    }
                 }
                 Refresh(false);PaintGrowth();
             }

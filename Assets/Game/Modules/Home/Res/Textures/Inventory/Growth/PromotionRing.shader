@@ -64,13 +64,14 @@ Shader "AstralOath/Home/PromotionRing"
                 bool orbit=v.uv.x>.438 && v.uv.x<.781 && v.uv.y>.521;
                 half alpha=tex.a*v.light.a*_NormalLayer;
                 half upper=smoothstep(-.36h,.46h,v.circle.y);
-                half inPlate=1-smoothstep(_PlateRadius-.018h,_PlateRadius+.003h,length(v.circle));
+                half radius=length(v.circle);
+                half inPlate=1-smoothstep(_PlateRadius-.018h,_PlateRadius+.003h,radius);
                 // The lower engraved surface is in shadow. Light behind it
                 // remains visible beyond the moving plate's silhouette.
                 if(!engraving && !orbit)
                     return half4(light*(1-.84h*inPlate*(1-upper)*_WhitePeak),alpha);
                 half side=smoothstep(-.34h,.28h,v.circle.x);
-                half strength=lerp(1.20h,2.30h,side);
+                half strength=lerp(1.45h,2.30h,side);
                 half gain=lerp(1,lerp(.12h,strength,upper),_WhitePeak);
                 half white=lerp(.27h,.73h,side)*upper*_WhitePeak;
                 half peak=max(light.r,max(light.g,light.b));
@@ -83,7 +84,17 @@ Shader "AstralOath/Home/PromotionRing"
                     // The plate's upper-right gold-white reflection also
                     // lights the spaces between the engraved lines.
                     half face=inPlate*_WhitePeak*smoothstep(-.06h,.37h,v.circle.y);
-                    light+=face*lerp(half3(.33h,.48h,.29h),half3(.92h,.83h,.49h),side);
+                    light+=face*lerp(half3(.26h,.41h,.24h),half3(.92h,.83h,.49h),side);
+                    // At the sides the engraved rim picks up warm reflected light
+                    // before falling into shadow. Keep the blue scan and orbit separate.
+                    half rim=smoothstep(_PlateRadius-.12h,_PlateRadius-.014h,radius);
+                    half edge=smoothstep(-.48h,-.15h,v.circle.y)*(1-smoothstep(.18h,.49h,v.circle.y));
+                    half reflection=rim*inPlate*edge*_WhitePeak;
+                    half shoulder=side*smoothstep(-.07h,.10h,v.circle.y);
+                    half glare=(1-.92h*shoulder)*lerp(1-.5h*side,1.0h,smoothstep(-.23h,-.11h,v.circle.y));
+                    light*=1-.24h*shoulder*edge*inPlate*_WhitePeak;
+                    light+=half3(.42h,.38h,.09h)*reflection*glare;
+                    light.b*=1-.24h*reflection;
                     alpha+=inPlate*(1-upper)*_WhitePeak*(1-alpha)*.42h;
                 }
                 return half4(light,alpha);

@@ -431,6 +431,7 @@ namespace AstralOath.Client.FoundationDemo
                 var binder = new HeroInventoryBinder(view, art, characterArt, locale, firstReads.ReadHeroesAsync, back,
                     artifactArt, artifacts, firstReads.ReadArtifactsAsync, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory)
                 {
+                    LevelVoiceAssets = assets,
                     SpecialtyTransition = fade.RunAsync
                 };
                 helpShortcut=()=>binder.HelpShortcut;

@@ -20,7 +20,8 @@ namespace AstralOath.Editor
                 "Assets/Game/Modules/BattleScene/Res/Sounds/PvpGate",
                 "Assets/Game/Modules/Mail/Res/Sounds",
                 "Assets/Game/Modules/Home/Res/Sounds/EquipmentEnhancement",
-                "Assets/Game/Modules/Home/Res/Sounds/Attendance" })
+                "Assets/Game/Modules/Home/Res/Sounds/Attendance",
+                "Assets/Game/Modules/Home/Res/Sounds/LevelVoices" })
                 AssetBundleCollectorSettingData.CreateCollector(group, new AssetBundleCollector
                 {
                     CollectPath = AssetNamePaths.Resolve(path),

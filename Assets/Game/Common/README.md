@@ -1,5 +1,7 @@
 # Common UI
 
+英雄养成的底部操作区由 `GrowthActionLayout` 排版。达到当前星级的等级上限时，调用方通过 `SetPromotion` 的 `offer` 参数 切换为单个居中入口，材料预览和提交仍由英雄页控制。
+
 `EnhanceMatLayout` 负责普通装备材料列、经验图标和数量对齐。`ArtifactUpLayout` 负责神器技能区、预览条、材料槽与列表的响应式布局。两者只根据当前可用区域放置控件，经验、金币和结果由对应页面绑定器提供。
 
 OwnedBadgeLayout.Placement.RosterArtifact 只用于英雄槽的六边形神器。按 123 × 137 设计框定位到右上斜边，背包卡片和奖励图标仍用各自的布局。

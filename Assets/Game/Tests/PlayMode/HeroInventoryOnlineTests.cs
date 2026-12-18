@@ -776,9 +776,14 @@ namespace AstralOath.Client.Tests
             ClickVisibleCenter(growth,"skill0");
             yield return Wait(()=>growth.Require<Image>("skillSelection0").enabled,"First skill did not become selected again.");
             Click(growth,"skillDetails");
+            yield return Wait(()=>growth.Require<GameButton>("skillDetails").IsInteractable() &&
+                growth.Require<GameObject>("costRow0").activeInHierarchy,"Cost panel did not finish opening.");
             var boundary=growth.Require<RectTransform>("skillFooterRule");
             foreach(int i in Enumerable.Range(0,7).Where(i=>growth.Require<GameObject>("costRow"+i).activeSelf))
-                Assert.That(((RectTransform)growth.Require<GameObject>("costRow"+i).transform).anchorMin.y,Is.GreaterThan(boundary.anchorMax.y));
+            {
+                var row=(RectTransform)growth.Require<GameObject>("costRow"+i).transform;
+                Assert.That(row.TransformPoint(row.rect.min).y,Is.GreaterThan(boundary.TransformPoint(boundary.rect.max).y));
+            }
             yield return Capture("07-skill-costs",2464,1200);
             string nameBefore=growth.Require<GameText>("skillName").text;
             int plus=nameBefore.LastIndexOf(" +",System.StringComparison.Ordinal);
