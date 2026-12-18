@@ -76,6 +76,7 @@ namespace AstralOath.Client.Summon
     public sealed class SummonStorage
     {
         public int capacity;
+        public int? heroRoom, artifactRoom;
         public SummonReward[] items;
     }
 

@@ -26,6 +26,49 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator CompactRewardShowsOneRowAndRestoresNormalBackdrop()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            using var lifetime=new BindingScope(default);
+            render.Camera.backgroundColor=Color.white;
+            var registry=new UIViewRegistry();registry.Register<RewardNotice>();
+            var task=registry.CreateAsync<RewardNotice>(new Assets(),render.Root.transform,lifetime);
+            while(!task.IsCompleted)yield return null;
+            var view=task.GetAwaiter().GetResult();
+            var map=view.Root.GetComponent<BindingMap>();
+            var binder=new RewardNoticeBinder(view);
+            var icons=new[]{"Modules/Home/Res/Textures/Inventory/Growth/MaElemental1","Modules/Home/Res/Textures/Inventory/Growth/TokenHero1","Common/Res/Textures/ItemIcon/TokenGold"};
+            var data=new RewardNoticeBinder.Presentation
+            {
+                Title="获得奖励",Message="通过时间图书馆传送英雄，并获得下列奖励。",CloseLabel="点击关闭",
+                Items=icons.Select((id,i)=>new RewardNoticeBinder.Item{Icon=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/"+id+".png"),Quantity=new[]{"4","1","800"}[i]}).ToArray()
+            };
+            foreach(bool compact in new[]{true,false})
+            {
+                using var opening=new BindingScope(lifetime.Token);
+                data.CompactRow=compact;
+                binder.Open(opening,data,()=>{});
+                yield return new WaitForSecondsRealtime(.32f);
+                render.Layer();Canvas.ForceUpdateCanvases();
+                int level=OpacityTests.WhiteAtCorner(render);
+                var height=map.Require<Image>("banner").rectTransform.rect.height;
+                Debug.Log($"Reward {compact} corner {level} height {height}");
+                OpacityTests.CaptureOverReference(render,compact?"TransferReward":"OtherReward");
+                Assert.That(level,Is.EqualTo(compact?29:128).Within(5));
+                Assert.That(height,Is.EqualTo(compact?696:870).Within(5));
+                var grid=map.Require<RectTransform>("grid");
+                Assert.That(grid.childCount,Is.EqualTo(3));
+                var viewport=(RectTransform)map.Require<GameObject>("gridRoot").transform;
+                Assert.That(viewport.anchoredPosition.y,Is.EqualTo(compact?-27:0).Within(1));
+                if(compact)
+                {
+                    float step=grid.GetChild(1).localPosition.x-grid.GetChild(0).localPosition.x;
+                    Assert.That(step*2348f/1920f,Is.EqualTo(196).Within(2));
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator SharedAvatarBadgeAndSixActualDisplayRowsSurviveOpenCloseAndReopen()
         {
             var canvas=new GameObject("NoticeLifeCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));

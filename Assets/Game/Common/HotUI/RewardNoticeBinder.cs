@@ -26,6 +26,7 @@ namespace AstralOath.Client.Common
             public Color ProgressColor=new Color32(136,200,0,255);
             public AudioClip Sound;
             public float SoundVolume=1;
+            public bool CompactRow;
         }
 
         readonly RewardNotice view;
@@ -73,6 +74,8 @@ namespace AstralOath.Client.Common
                 frame.sprite=items[0].Frame?items[0].Frame:map.Require<BindingMap>("itemTemplate").Require<Image>("frame").sprite;
                 Set("quantity",items[0].Quantity);
             }
+            if(data.CompactRow && !hasAvatar && !single && items.Length>0 && items.Length<=3)
+                view.CompactItems(owner);
             var rows=new List<GameObject>();
             if(!single&&items.Length>0)
             {

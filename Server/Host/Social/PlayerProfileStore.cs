@@ -7,7 +7,7 @@ using static AstralOath.Server.Social.SocialData;
 
 namespace AstralOath.Server.Social;
 
-internal sealed class PlayerProfileStore(string? connectionString)
+internal sealed class PlayerProfileStore(string? connectionString, ChannelChatEvents events)
 {
     internal async Task<PlayerProfileData> Read(string viewer,string target,CancellationToken ct)
     {
@@ -68,13 +68,15 @@ internal sealed class PlayerProfileStore(string? connectionString)
         var result=await Snapshot(db,tx,player,player,ct);
         await SaveReceipt(db,tx,"player_profile_operation",player,request,fingerprint,result,ct);await tx.CommitAsync(ct);return result;
     }
-    private static async Task<PlayerProfileData> Snapshot(MySqlConnection db,MySqlTransaction? tx,string viewer,string target,CancellationToken ct)
+    private async Task<PlayerProfileData> Snapshot(MySqlConnection db,MySqlTransaction? tx,string viewer,string target,CancellationToken ct)
     {
-        string name,avatar,greeting,uid;bool season,best;long version,experience;
+        string name,avatar,greeting,uid;bool season,best;long version,experience,lastActive;
         using(var q=Sql(db,tx,"""
             SELECT p.display_name,p.avatar_id,COALESCE(s.greeting,''),COALESCE(s.season_visible,TRUE),
-                   COALESCE(s.best_visible,TRUE),COALESCE(s.revision,0),u.uid,COALESCE(pr.experience,0)
+                   COALESCE(s.best_visible,TRUE),COALESCE(s.revision,0),u.uid,COALESCE(pr.experience,0),
+                   TIMESTAMPDIFF(SECOND,COALESCE(m.last_entered_at,p.created_at),UTC_TIMESTAMP(6))
             FROM arena_player p JOIN player_public_identity u ON u.player_id=p.id
+            LEFT JOIN player_realm_membership m ON m.player_id=p.id AND m.realm_id=@r
             LEFT JOIN player_rank_progress pr ON pr.player_id=p.id AND pr.realm_id=@r
             LEFT JOIN player_profile s ON s.player_id=p.id AND s.realm_id=@r WHERE p.id=@p AND
             """+PlayerNicknameRegistry.RealmMembershipPredicate,("@p",target),("@r",Realm)))
@@ -82,6 +84,7 @@ internal sealed class PlayerProfileStore(string? connectionString)
         {
             if(!await r.ReadAsync(ct))throw new SocialProblem(404,"profile_not_found");
             experience = r.GetInt64(7);
+            lastActive = Math.Max(0, r.GetInt64(8));
             name=r.GetString(0);avatar=r.GetString(1);greeting=r.GetString(2);season=r.GetBoolean(3);best=r.GetBoolean(4);version=r.GetInt64(5);
             uid=r.GetInt64(6).ToString(CultureInfo.InvariantCulture);
         }
@@ -109,6 +112,12 @@ internal sealed class PlayerProfileStore(string? connectionString)
         int level=rules.Level(experience);
         var rank=new AccountRank(true,level,experience,rules.ExperienceAtRank[level-1],
             rules.ExperienceAtRank[Math.Min(level,rules.ExperienceAtRank.Length-1)]);
-        return new(target,uid,Realm,name,avatar,greeting,greeting.Length==0,version,self,self,hero,representative,new(season,best),rank,new(false,self||season),new(false,self||best));
+        var friends = await FriendStore.Describe(db, tx, target, viewer, ct);
+        // Summary is from the profile owner's perspective. The button belongs to the viewer.
+        string relation = friends.Relation switch { "incoming" => "outgoing", "outgoing" => "incoming", _ => friends.Relation };
+        bool online = events.IsOnline(Realm, target);
+        return new(target,uid,Realm,name,avatar,greeting,greeting.Length==0,version,self,self,hero,representative,
+            new(season,best),rank,new(false,self||season),new(false,self||best),
+            friends.Friends, FriendStore.Capacity, relation, friends.RelationId, online, online ? 0 : lastActive);
     }
 }

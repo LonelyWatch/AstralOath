@@ -43,6 +43,7 @@ namespace AstralOath.Client.FoundationDemo
         private void InstallSocial(Func<CancellationToken, Task<string>> bearer, GameAccountSession account)
         {
             views.Register<ProfileView>();
+            views.Register<FriendWindow>();
             views.Register<ChatView>();
             views.Register<HeroInformation>();
             views.Register<ArtifactInformation>();
@@ -52,7 +53,9 @@ namespace AstralOath.Client.FoundationDemo
             views.Register<RookieCalendar>();
             loginPlayerId = account?.PlayerId;
             socialBearer = bearer;
-            profileSession = new PlayerProfileSession(new PlayerProfileApi(endpoint, bearer));
+            var socialApi = new PlayerProfileApi(endpoint, bearer);
+            profileSession = new PlayerProfileSession(socialApi);
+            friends = new FriendSession(socialApi);
             chatSession = new ChannelChatSession(new ChannelChatApi(endpoint, bearer), token, () => loginPlayerId);
             chatNotices = new ChatNoticeHost(views, assets, lifetime, () => chatPanel?.IsOpen == true || room.IsReadingPublicChat);
             chatSession.MessageReceived += chatNotices.Receive;
@@ -60,6 +63,7 @@ namespace AstralOath.Client.FoundationDemo
             lifetime.Add(() => roomNotices?.Dispose());
             room.ConfigurePublicChannel(OpenRoomChannelAsync, (badge, scope) => ChatEntry.BindUnread(badge, chatSession, scope));
             lifetime.Add(profileSession.Dispose);
+            lifetime.Add(friends.Dispose);
             lifetime.Add(chatSession.Dispose);
             profileSession.Changed += ApplyProfileHeader;
             lifetime.Add(() =>
@@ -158,6 +162,7 @@ namespace AstralOath.Client.FoundationDemo
                 var binder = new PlayerProfileBinder(view, scope, profileSession, panel.Close,
                     key => ObserveSocial(OpenUnavailableAsync(key, scope.Token)), art, characterArt,
                     realmName: SocialLabels.Realm);
+                binder.FriendAction=(player,kind,ct)=>ProfileFriendAsync(view.Map,scope,player,kind,ct);
                 await binder.OpenAsync(playerId, scope.Token);
             });
         }

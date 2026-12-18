@@ -30,7 +30,9 @@ namespace AstralOath.Client.Common
             rest = layout.BasePosition;
         }
 
-        public void Show(string message, BindingScope owner)
+        public void Show(string message, BindingScope owner) => Show(message, owner, null);
+
+        public void Show(string message, BindingScope owner, AudioClip cue)
         {
             owner.Token.ThrowIfCancellationRequested();
             Hide();
@@ -43,6 +45,11 @@ namespace AstralOath.Client.Common
             {
                 if (active == display) Hide();
             }));
+            // A modal may have moved its screen dimmer above this nested toast.
+            // Stay inside the owner so its fade and cancellation still apply.
+            var root = view.Root.transform;
+            if (root.parent && root.GetSiblingIndex() + 1 < root.parent.childCount)
+                root.SetAsLastSibling();
             view.Message.text = message;
             view.Show();
             layout.EnsureLayout();
@@ -52,7 +59,7 @@ namespace AstralOath.Client.Common
             float rise = content.rect.height * (30f / 140f);
             content.anchoredPosition = rest + Vector2.down * rise;
             opacity.alpha = 1;
-            sound = UiAudioPlayback.Play(settings, settings.clip);
+            sound = UiAudioPlayback.Play(settings, cue ? cue : settings.clip);
             _ = AnimateAsync(display, rise);
         }
 

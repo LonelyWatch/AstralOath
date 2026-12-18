@@ -48,7 +48,7 @@ internal static class SocialData
         using var q=Sql(db,tx,$"INSERT INTO {Table(table)}(player_id,realm_id,request_id,fingerprint,receipt) VALUES(@p,@r,@id,@f,@receipt)",("@p",player),("@r",Realm),("@id",request),("@f",fingerprint),("@receipt",JsonSerializer.Serialize(result,Json)));
         await q.ExecuteNonQueryAsync(ct);
     }
-    private static string Table(string table)=>table is "player_profile_operation" or "channel_chat_operation" or "channel_preferences_operation" ? table : throw new InvalidOperationException("Invalid receipt table.");
+    private static string Table(string table)=>table is "player_profile_operation" or "channel_chat_operation" or "channel_preferences_operation" or "player_friend_operation" ? table : throw new InvalidOperationException("Invalid receipt table.");
     internal static string Text(string? value,int max,bool empty,string code,bool multiline=false)
     {
         if(value is null||value.Length>max*2+2)throw new SocialProblem(400,code);

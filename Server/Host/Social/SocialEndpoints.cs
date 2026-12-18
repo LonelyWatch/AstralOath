@@ -13,7 +13,8 @@ internal static class SocialEndpoints
     internal static IServiceCollection AddSocial(this IServiceCollection services)
     {
         services.AddSingleton<ChannelChatEvents>();
-        services.AddSingleton(p=>new PlayerProfileStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql")));
+        services.AddSingleton(p => new PlayerProfileStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"), p.GetRequiredService<ChannelChatEvents>()));
+        services.AddSingleton(p => new FriendStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"), p.GetRequiredService<ChannelChatEvents>()));
         services.AddSingleton(p=>new ChannelChatStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),p.GetRequiredService<ChannelChatEvents>()));return services;
     }
     internal static void MapSocial(this WebApplication app)
@@ -37,6 +38,12 @@ internal static class SocialEndpoints
             catch(ArenaProblem p){return Problem(p.Status,p.Code);}
             catch(MySqlException e){app.Logger.LogWarning("Social database operation failed with MySQL error {ErrorNumber}.",e.Number);return Problem(503,"database_unavailable");}
         });
+        api.MapGet("/friends", async (int? page, HttpContext h, FriendStore s, CancellationToken ct) =>
+            Results.Ok(await s.Read(Player(h), page ?? 0, ct)));
+        api.MapPost("/friends/search", async (FriendSearch input, HttpContext h, FriendStore s, CancellationToken ct) =>
+            Results.Ok(new { players = await s.Search(Player(h), input, ct) }));
+        api.MapPost("/friends/actions", async (FriendAction input, HttpContext h, FriendStore s, CancellationToken ct) =>
+            Results.Ok(await s.Change(Player(h), input, ct)));
         api.MapGet("/profile/me",async(HttpContext h,PlayerProfileStore s,CancellationToken ct)=>Results.Ok(await s.Read(Player(h),Player(h),ct)));
         api.MapGet("/profile/players/{playerId}",async(string playerId,HttpContext h,PlayerProfileStore s,CancellationToken ct)=>Results.Ok(await s.Read(Player(h),playerId,ct)));
         api.MapGet("/profile/uids/{uid}",async(string uid,HttpContext h,PlayerProfileStore s,CancellationToken ct)=>Results.Ok(await s.ReadUid(Player(h),uid,ct)));
@@ -58,7 +65,7 @@ internal static class SocialEndpoints
     {
         Channel(channel);string player=Player(http);
         using var stopped=CancellationTokenSource.CreateLinkedTokenSource(ct,lifetime.ApplicationStopping);ct=stopped.Token;
-        using var subscription=events.Subscribe(Realm,channel);
+        using var subscription=events.Subscribe(Realm,channel,player);
         http.Features.Get<IHttpResponseBodyFeature>()?.DisableBuffering();http.Response.ContentType="application/x-ndjson";http.Response.Headers["X-Accel-Buffering"]="no";
         try
         {

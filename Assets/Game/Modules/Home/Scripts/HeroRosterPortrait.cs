@@ -34,6 +34,7 @@ namespace AstralOath.Client.Home
         private readonly HomeHeroArt.GrowthCircle growthCircle;
         private readonly Shader promotionRingShader;
         private HeroGrowthCirclePlayback circlePlayer;
+        private bool skillFraming;
         private HeroPromotionStarPlayback promotionPlayer;
         private GameObject stage;
         private Camera camera;
@@ -50,11 +51,13 @@ namespace AstralOath.Client.Home
         private readonly Vector3[] stageCorners=new Vector3[4];
 
         /// <summary>Keep the original layout's source-pixel origin, independently of each hero's mesh bounds.</summary>
-        public void FrameToStage(RectTransform layout,float height,Vector2 originAnchor,Vector2 originOffset)
+        public void FrameToStage(RectTransform layout,float height,Vector2 originAnchor,Vector2 originOffset,bool skill=false)
         {
             if(!layout || height<=0)throw new ArgumentException("A source stage with positive height is required.");
             authoredStage=layout;sourceHeight=height;stageAnchor=originAnchor;sourceOrigin=originOffset;
+            skillFraming=skill;
             ApplyStageFrame();
+            circlePlayer?.SetSkillFraming(camera,skillFraming);
         }
 
         public void BeginZoom(float initialScale,float seconds)
@@ -283,6 +286,7 @@ namespace AstralOath.Client.Home
                 if(growthCircle?.skeleton)
                 {
                     circlePlayer=new HeroGrowthCirclePlayback(growthCircle,camera,stage.transform,promotionRingShader);
+                    circlePlayer.SetSkillFraming(camera,skillFraming);
                 }
                 EnsureTarget();
                 if (!authoredMaterial) material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };

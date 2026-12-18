@@ -110,6 +110,9 @@ namespace AstralOath.Client.Tests
                     .OpenAsync(owner).GetAwaiter().GetResult();
                 var view = registry.CreateAsync<RookieCalendar>(assets, root.transform, owner).GetAwaiter().GetResult();
                 var data = Days(3,false);
+                data.loginDays=4;
+                data.consecutiveDays=4;
+                foreach(var bonus in data.streakRewards)bonus.requiredRank=data.rewards[3].requiredRank;
                 int closed = 0;
                 new RookieCalendarBinder().Open(view, data, art, locale, owner, () => closed++, 3);
                 var map = view.Root.GetComponent<BindingMap>();
@@ -149,8 +152,33 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.4f);
                 Assert.That(tip.gameObject.activeSelf, Is.False);
                 Assert.That(press.eligibleForClick, Is.False);
+                if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR")))
+                {
+                    // 01-50-26 at 00:53 has the first three stamps and no reward toast.
+                    var deadline=Time.realtimeSinceStartup+5;
+                    while(notice.activeInHierarchy && Time.realtimeSinceStartup<deadline)yield return null;
+                    yield return MailPresentationTests.Frame(root,"2348x1320RookieCalendar",2348,1320,"ASTRAL_RECORD_CAPTURE_DIR");
+                }
+                var hint=map.Require<RectTransform>("rankWarning");
+                Assert.That(hint.gameObject.activeSelf,Is.True);
+                var fourth=(RectTransform)map.Require<BindingMap>("day4").transform;
+                Assert.That(hint.anchoredPosition.x,Is.EqualTo(fourth.anchoredPosition.x).Within(1));
+                // Reference centre-to-centre gap is 121 px on the 1320px recording.
+                Assert.That(hint.anchoredPosition.y-fourth.anchoredPosition.y,Is.EqualTo(99f).Within(1));
+                var locked=map.Require<BindingMap>("bonus1");
+                Assert.That(locked.Require<CanvasGroup>("content").alpha,Is.InRange(.08f,.11f));
+                Assert.That(locked.Require<GameButton>("inspect").IsInteractable(),Is.True);
+                Assert.That(map.Require<BindingMap>("day4").Require<CanvasGroup>("content").alpha,Is.EqualTo(1));
                 map.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(closed, Is.EqualTo(1));
+
+                using var preview=new BindingScope(default);
+                var eligible=registry.CreateAsync<RookieCalendar>(assets,root.transform,preview).GetAwaiter().GetResult();
+                data.rank=data.rewards[3].requiredRank;
+                new RookieCalendarBinder().Open(eligible,data,art,locale,preview,()=>{},0);
+                var live=eligible.Root.GetComponent<BindingMap>();
+                Assert.That(live.Require<RectTransform>("rankWarning").gameObject.activeSelf,Is.False);
+                Assert.That(live.Require<BindingMap>("bonus1").Require<CanvasGroup>("content").alpha,Is.EqualTo(1));
             }
             finally { Object.Destroy(root); }
         }

@@ -1,5 +1,11 @@
 # Common UI
 
+## 遮罩、短提示和单排奖励
+
+`InfoModal` 的深灰底保留暗部层次，`FeatureNotice` 按横向渐变提示的叠层单独调节。用 `OpacityTests` 检查实际渲染，不能只按 Image 的 alpha 推算。传送结算可设置 `RewardNoticeBinder.Presentation.CompactRow`。仅在没有头像、使用网格且只有 1 至 3 件时缩短背景并移动奖励行，关闭时恢复原始布局。
+
+`GameToastBinder.Show(message, owner, cue)` 可为成功提示指定声音。省略 cue 时使用通用预制体的默认声音。重复提示只保留最后一条，页面关闭时一并释放。
+
 ## 角标与名单
 
 邮件与频道共用 `HotUI/UnreadCounter.cs`。按实例的底板高度换算单个数字的宽度，多位数只延展中段，无未读时隐藏整组。英雄横条及编队内嵌的候选横条均在皇冠上加深色描边，收藏底图使用 `Res/Materials/FavoriteTint.mat`。修改一处时应同时验证两个预制体。
@@ -246,7 +252,7 @@ Common 提供通用组件和资源，业务文案、图标数据、事件和生�
 - `PlayerAvatar` 通过遮罩、原版圆框和可选的房主标记及徽章显示头像。调用方提供已加载的 Sprite 和资源生命周期。可通过 `PlayerAvatar.FromInstance` 绑定现有实例。预制体自身不拦截点击。
 - 菜单 `Tools/UI/生成竞技场通用预制体` 重建这些 Prefab，右键 `UI` 可直接创建实例。原版贴图、源 CSB、尺寸及校验值见 `Res/Textures/ArenaCommonSource.json`。
 
-- `GameToast.prefab` 在安全区下方显示已有本地化提示。使用 `GameToast.ForInstance` 绑定嵌套预制体，并让 `GameToastBinder.Show(message, owner)` 持有页面或浮层的 `BindingScope`，最新消息替换前一条并在 2 秒后关闭。底板不拦截点击，音效由触发控件决定。蓝色装饰使用原版 `img/_cm_popnoti_bg.png`，SHA-256 为 `c777f0234957bd5107edacb105cc3f6c93796d099802c9ad50c63dd08c39b897`。
+- `GameToast.prefab` 在安全区下方显示已有本地化提示。使用 `GameToast.ForInstance` 绑定嵌套预制体，并让 `GameToastBinder.Show(message, owner)` 持有页面或浮层的 `BindingScope`，提示在所属父节点内置顶，最新消息替换前一条。上浮 0.25 秒、停留 1 秒并原地淡出 0.5 秒。底板不拦截点击，默认使用 UiBlocked 声音。蓝色装饰使用原版 `img/_cm_popnoti_bg.png`，SHA-256 为 `c777f0234957bd5107edacb105cc3f6c93796d099802c9ad50c63dd08c39b897`。
 
 ## 通用触点和键盘反馈
 

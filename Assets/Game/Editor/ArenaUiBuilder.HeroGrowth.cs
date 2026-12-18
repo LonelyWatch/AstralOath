@@ -94,9 +94,32 @@ namespace AstralOath.Editor
                     global::AstralOath.Client.Core.NodeLabel.Path("Growth materials/Item list backing"));
                 ApplyLeftShade(left);
                 SourceOverlay.Apply(materials.GetComponent<Image>());
+                var column=growth.Require<GameObject>("skillPage").transform.Find(
+                    global::AstralOath.Client.Core.NodeLabel.Path("Right skill column"));
+                ShadeSkillRim((RectTransform)column.Find("SkillBackdrop"));
                 if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))throw new System.IO.IOException(HeroInventoryPrefabPath);
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
+        // The nine-slice fades to zero at its right edge. Match the additional
+        // falloff in the 03:01 and 03:14 captures without dimming icons or text.
+        static void ShadeSkillRim(RectTransform panel)
+        {
+            var column=(RectTransform)panel.parent;
+            var child=column.Find("SkillRim");
+            var shade=child ? child.GetComponent<Image>() :
+                Picture(column,"SkillRim",GrowthArt("_grow_s_white_ccw"),0,0,1,1);
+            var rect=shade.rectTransform;
+            rect.anchorMin=panel.anchorMin;
+            rect.anchorMax=panel.anchorMax;
+            rect.pivot=panel.pivot;
+            rect.sizeDelta=panel.sizeDelta;
+            rect.anchoredPosition=panel.anchoredPosition+Vector2.right*(3f*HomeDesignScale);
+            rect.localScale=new Vector3(-1,1,1);
+            rect.SetSiblingIndex(panel.GetSiblingIndex()+1);
+            shade.color=new Color32(19,27,40,146);
+            SourceOverlay.Apply(shade);
         }
 
         static void ApplyLeftShade(Image left)
@@ -523,6 +546,7 @@ namespace AstralOath.Editor
             SourceOverlay.Apply(skillBacking);
             skillBacking.type=Image.Type.Sliced;
             skillBacking.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            ShadeSkillRim(skillBacking.rectTransform);
             var skillEdge=SkillBacking("SkillEdge","SkillPanelEdge",-404,1,655,new Color32(255,255,255,127));
             skillEdge.rectTransform.localScale=new Vector3(-1,1,1);
 

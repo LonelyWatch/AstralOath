@@ -63,6 +63,10 @@ namespace AstralOath.Client.Tests
             var known = (RectTransform)map.Require<GameText>("rank").transform.parent;
             var unknown = (RectTransform)map.Require<GameText>("rankUnknown").transform.parent;
 
+            // In the 02-15-36 footage at 02:36, Rank occupies rows 168–194
+            // and the count sits above the change-name button at rows 209–234.
+            Assert.That(content.rect.yMax-Edge(prefix,true), Is.EqualTo(112).Within(3));
+            Assert.That(content.rect.yMax-Edge(friends,true), Is.EqualTo(151).Within(3));
             Assert.That(Edge(nickname, false) - Edge(prefix, true), Is.GreaterThan(8f));
             Assert.That(Edge(prefix, false), Is.GreaterThan(Edge(friends, true)));
             Assert.That(Edge(known, true), Is.EqualTo(Edge(prefix, true)).Within(.01f));
@@ -73,6 +77,24 @@ namespace AstralOath.Client.Tests
                 float y = top ? rect.rect.yMax : rect.rect.yMin;
                 return content.InverseTransformPoint(rect.TransformPoint(new Vector3(0, y, 0))).y;
             }
+        }
+
+        [Test] public void OtherActionsUseTheCommonButtonBelowTheReadOnlyGreeting()
+        {
+            var map = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab").GetComponent<BindingMap>();
+            var content = (RectTransform)map.Require<GameObject>("profileContent").transform;
+            var actions = map.Require<GameObject>("otherActions");
+            var button = map.Require<GameButton>("friendAction");
+            Assert.That(actions.activeSelf, Is.False);
+            Assert.That(button.transform.IsChildOf(actions.transform), Is.True);
+            Assert.That(PrefabUtility.GetCorrespondingObjectFromOriginalSource(button), Is.Not.Null);
+            var local = content.InverseTransformPoint(((RectTransform)button.transform).TransformPoint(((RectTransform)button.transform).rect.center));
+            // The active green portion is x=1389–1651, y=872–950 at 1080p in 01-50-26, 12:35.
+            Assert.That(local.x-content.rect.xMin, Is.EqualTo(1295).Within(5));
+            Assert.That(content.rect.yMax-local.y, Is.EqualTo(857).Within(4));
+            Assert.That(map.Require<GameText>("friendActionLabel").richText, Is.False);
+            Assert.That(map.Require<GameText>("lastActive").richText, Is.False);
+            Assert.That(map.Require<GameText>("otherGreeting").richText, Is.False);
         }
 
         [Test] public void UsesOriginalFixedProfileCardAndPlainTextContract()

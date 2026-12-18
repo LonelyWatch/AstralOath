@@ -58,14 +58,14 @@ namespace AstralOath.Client.Tests
             var transitions=new UIPanelBase.Panels(screen.Token);
             Task Visit(string route){counts[route]++;return Task.CompletedTask;}
             HomeWindowBinder binder=null;
-            int settingsVisits = 0;
+            int settingsVisits = 0, friendVisits = 0;
             Task OpenMenu(CancellationToken token)
             {
                 Assert.That(overlay,Is.Null);
                 overlay=new BindingScope(screen.Token);
                 new HomeMoreMenuBinder(menu,locale,_=>Task.CompletedTask,_=>Task.CompletedTask,()=>{
                     var closing=overlay;overlay=null;closing.Dispose();
-                }) { OpenSettings = _ => { settingsVisits++; return Task.CompletedTask; } }
+                }) { OpenFriends = _ => { friendVisits++; return Task.CompletedTask; }, OpenSettings = _ => { settingsVisits++; return Task.CompletedTask; } }
                     .Open(overlay,transitions,home.Root.GetComponent<BindingMap>().Require<RectTransform>("arenaNavigation"));
                 return Task.CompletedTask;
             }
@@ -111,6 +111,8 @@ namespace AstralOath.Client.Tests
                         Assert.That(counts["arena"], Is.EqualTo(2));
                     }
                     yield return Capture(canvas,"menu-open-"+round);
+                    Click(menu.Feature("friends"));
+                    Assert.That(friendVisits, Is.EqualTo(round + 1));
                     Click(menu.Feature("settings"));
                     Assert.That(settingsVisits, Is.EqualTo(round + 1));
                     float openX = navigation.anchoredPosition.x;

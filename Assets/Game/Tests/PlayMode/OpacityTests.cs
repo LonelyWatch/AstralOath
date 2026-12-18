@@ -112,7 +112,53 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        static void CaptureOverReference(AnchorRenderScope render, string prefab)
+        // The filmed guide and pause both preserve a charcoal floor in shadows.
+        // Use unchanged regions across the opening, excluding buttons hidden during pause.
+        [TestCase("Common/Res/Prefab/InfoModal", 74, 16)]
+        [TestCase("Common/Res/Prefab/FeatureNotice", 36)]
+        [TestCase("Modules/BattleScene/Res/Prefab/DungeonPause", 96, 16)]
+        [TestCase("Modules/ChannelChat/Res/Prefab/ChannelChat", 157)]
+        [TestCase("Modules/PlayerProfile/Res/Prefab/PlayerProfile", 60)]
+        [TestCase("Modules/Home/Res/Prefab/HelpPanel", 61)]
+        public void WindowEdgesMatchRecordedNavigation(string path, int expected, int floor = -1)
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2348,1320));
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/"+path+".prefab");
+            var root = Object.Instantiate(source, render.Root.transform, false);
+            root.SetActive(true);
+            if (root.TryGetComponent<CanvasGroup>(out var group)) group.alpha = 1;
+            render.Camera.backgroundColor=Color.white;
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            int level=WhiteAtCorner(render);
+            CaptureOverReference(render,source.name);
+            Debug.Log($"Panel {source.name} corner {level}");
+            if (floor >= 0)
+            {
+                render.Camera.backgroundColor=Color.black;
+                int dark=WhiteAtCorner(render);
+                Debug.Log($"Panel {source.name} black {dark}");
+                Assert.That(dark,Is.EqualTo(floor).Within(5));
+            }
+            Assert.That(level,Is.EqualTo(expected).Within(5));
+        }
+
+        internal static int WhiteAtCorner(AnchorRenderScope render)
+        {
+            var previous=RenderTexture.active;
+            var sample=new Texture2D(1,1,TextureFormat.RGB24,false);
+            try
+            {
+                render.Camera.Render();
+                RenderTexture.active=render.Target;
+                sample.ReadPixels(new Rect(117,1260,1,1),0,0);
+                sample.Apply();
+                return ((Color32)sample.GetPixel(0,0)).r;
+            }
+            finally { RenderTexture.active=previous;Object.DestroyImmediate(sample); }
+        }
+
+        internal static void CaptureOverReference(AnchorRenderScope render, string prefab, string state = null)
         {
             var input = Environment.GetEnvironmentVariable("ASTRAL_OPACITY_SOURCE");
             var output = Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
@@ -120,10 +166,11 @@ namespace AstralOath.Client.Tests
             var file = Path.Combine(input, prefab + ".png");
             if (!File.Exists(file)) return;
             var texture = new Texture2D(2,2,TextureFormat.RGB24,false);
+            RawImage background = null;
             try
             {
                 Assert.That(texture.LoadImage(File.ReadAllBytes(file)), Is.True);
-                var background = new GameObject("Sample", typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
+                background = new GameObject("Sample", typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
                 var rect = background.rectTransform;
                 rect.SetParent(render.Root.transform,false);
                 rect.SetAsFirstSibling();
@@ -134,10 +181,14 @@ namespace AstralOath.Client.Tests
                 background.raycastTarget = false;
                 render.Layer();
                 Canvas.ForceUpdateCanvases();
-                render.Capture(new AnchorRenderScope.Frame { state = prefab + "Shade",
+                render.Capture(new AnchorRenderScope.Frame { state = (state ?? prefab) + "Shade",
                     crop = new Rect(0,0,render.Resolution.x,render.Resolution.y) },output,null);
             }
-            finally { Object.DestroyImmediate(texture); }
+            finally
+            {
+                if (background) Object.DestroyImmediate(background.gameObject);
+                Object.DestroyImmediate(texture);
+            }
         }
     }
 }

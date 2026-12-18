@@ -48,9 +48,10 @@ namespace AstralOath.Editor
         {
             var page = Area(stage,"TransferPage",0,0,1,1);
             var keys = new List<(string Key,Object Target)>();
-            var ink = new Color32(174,174,174,255);
+            var ink = new Color32(146,146,146,255);
+            TransferListShade(page);
             Picture(page,"Footer",Art("_grow_s"),-.05f,.737f,1.1f,.32f).rectTransform.localScale=new Vector3(1,-1,1);
-            Text(page,"Heading",TransferKey+"title",44,.060f,.122f,.36f,.109f,Color.white,TextAlignmentOptions.MidlineLeft,true);
+            StyleTransferTitle(Text(page,"Heading",TransferKey+"title",48,.060f,.122f,.36f,.109f,Color.white,TextAlignmentOptions.MidlineLeft,true));
             Text(page,"Explanation",TransferKey+"desc",25,.326f,.125f,.385f,.109f,ink,TextAlignmentOptions.MidlineRight,true);
             Paint(Area(page,"Rule",.056f,.249f,.659f,.014f),Art("_bar_23"),new Color32(181,145,89,255),sliced:true);
             var empty = Load<Sprite>(Arena+"Res/Textures/Draft/General/HeroBgSlot.png");
@@ -72,10 +73,10 @@ namespace AstralOath.Editor
             Picture((RectTransform)options.transform,"Gear",Load<Sprite>(Arena+"Res/Textures/LobbyControls/IconQuickSetting.png"),
                 .15f,.15f,.70f,.70f,true).color=Color.black;
             keys.Add(("options",options));
-            keys.Add(("auto",InventoryAction(page,"Auto",TransferKey+"auto",31,.385f,.867f,.150f,.089f,out _,"Gold")));
-            keys.Add(("submit",InventoryAction(page,"Send",InventoryPrefix+"roster_transfer",31,.541f,.867f,.169f,.089f,out _,"Green")));
+            keys.Add(("auto",InventoryAction(page,"Auto",TransferKey+"auto",31,.382f,.863f,.156f,.098f,out _,"Gold")));
+            keys.Add(("submit",InventoryAction(page,"Send",InventoryPrefix+"roster_transfer",31,.537f,.863f,.176f,.098f,out _,"Green")));
             var filter = Area(page,"Filter",.326f,.616f,.265f,.235f);
-            Paint(filter,Art("_box_blue2"),Color.white,true,true);
+            Paint(filter,null,Color.clear,true);
             Text(filter,"Title",TransferKey+"auto",23,.080f,.064f,.67f,.196f,ink);
             for(int i=0;i<3;++i)
             {
@@ -90,10 +91,56 @@ namespace AstralOath.Editor
             keys.Add(("check",Picture((RectTransform)exclude.transform,"Mark",CommonArt("cm_checkicon2"),0,.12f,.096f,.76f,true)));
             Text((RectTransform)exclude.transform,"Caption",TransferKey+"exclude",23,.13f,0,.86f,1,ink);
             keys.Add(("exclude",exclude)); keys.Add(("filter",filter.gameObject));
+            TransferFilterStyle(filter);
             filter.gameObject.SetActive(false);
             Bind(page,keys.ToArray());
             outer.Add(("transfer",page.GetComponent<BindingMap>()));
             page.gameObject.SetActive(false);
+        }
+
+        static void StyleTransferTitle(GameText heading)
+        {
+            heading.fontSize=48f;
+            heading.fontStyle=FontStyles.Bold;
+        }
+
+        // The usual list vignette belongs to SelectedHeroDetail. That section is
+        // hidden on transfer. Tint its white alpha ramp for the candidate list here.
+        static void TransferListShade(RectTransform page)
+        {
+            var layer=page.Find("CandidateShade");
+            var shade=layer ? layer.GetComponent<Image>() :
+                Picture(page,"CandidateShade",null,0,0,1,1);
+            shade.sprite=SummonArt("_grow_white");
+            shade.enabled=true;
+            Place(shade.rectTransform,.702f,-.093f,.56f,1.20f);
+            shade.transform.SetAsFirstSibling();
+            shade.color=new Color32(8,14,23,168);
+            SourceOverlay.Apply(shade);
+        }
+
+        static void TransferFilterStyle(RectTransform filter)
+        {
+            // Keep the 34/37/31 px shadow margins of the existing filter art
+            // outside the clickable area, just like PaintFilterPanel.
+            var hit=filter.GetComponent<Image>();
+            hit.sprite=null;
+            hit.color=Color.clear;
+            hit.type=Image.Type.Simple;
+            hit.canvasRenderer.cullTransparentMesh=false;
+            var layer=filter.Find("FilterGradient");
+            var gradient=layer ? layer.GetComponent<Image>() :
+                Paint(Area(filter,"FilterGradient",0,0,1,1),FilterSprite("filter_main_bg"),Color.white,sliced:true);
+            gradient.transform.SetAsFirstSibling();
+            gradient.rectTransform.offsetMin=new Vector2(-34,-37)*HomeDesignScale;
+            gradient.rectTransform.offsetMax=new Vector2(34,31)*HomeDesignScale;
+            gradient.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            SourceOverlay.Apply(gradient);
+            for(int i=0;i<3;i++)
+                Place((RectTransform)filter.Find("Stars"+i),.067f+i*.197f,.282f,.195f,.293f);
+            var line=filter.Find("Line").GetComponent<Image>();
+            line.color=new Color(1,1,1,.5f);
+            SourceOverlay.Apply(line);
         }
 
         public static void InstallTransferShade()
@@ -101,8 +148,26 @@ namespace AstralOath.Editor
             var root=PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
             try
             {
-                var modal=root.GetComponent<BindingMap>().Require<GameObject>("transferPrompt");
+                var map=root.GetComponent<BindingMap>();
+                var modal=map.Require<GameObject>("transferPrompt");
                 ConfigureTransferShade(modal.GetComponent<Image>());
+                var transfer=map.Require<BindingMap>("transfer");
+                var page=(RectTransform)transfer.transform;
+                TransferListShade(page);
+                TransferFilterStyle((RectTransform)transfer.Require<GameObject>("filter").transform);
+                StyleTransferTitle(page.Find("Heading").GetComponent<GameText>());
+                page.Find("Explanation").GetComponent<GameText>().color=new Color32(146,146,146,255);
+                void FitButton(string name,float x,float width)
+                {
+                    var rect=(RectTransform)page.Find(name);
+                    Place(rect,x,.863f,width,.098f);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
+                }
+                FitButton("Auto",.382f,.156f);
+                FitButton("Send",.537f,.176f);
+                var question=(RectTransform)map.Require<BindingMap>("transferQuestion").transform;
+                Place(question,0,.275f,1,.45f);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(question);
                 if(!PrefabUtility.SaveAsPrefabAsset(root,HeroInventoryPrefabPath))throw new System.IO.IOException(HeroInventoryPrefabPath);
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
@@ -120,7 +185,7 @@ namespace AstralOath.Editor
         {
             var modal = Area(root,"TransferPrompt",0,0,1,1);
             ConfigureTransferShade(Paint(modal,null,Color.black,true));
-            var prompt = SourceConfirmation(modal,"Question",0,.285f,1,.43f);
+            var prompt = SourceConfirmation(modal,"Question",0,.275f,1,.45f);
             outer.Add(("transferPrompt",modal.gameObject));
             outer.Add(("transferQuestion",prompt));
             modal.gameObject.SetActive(false);

@@ -3,6 +3,7 @@ using AstralOath.Client.Common;
 using AstralOath.Client.FoundationDemo;
 using TMPro;
 using UnityEditor;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using UnityEngine;
 
 namespace AstralOath.Editor
@@ -18,20 +19,40 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
+        private static void ApplyNoticeBackdrop(GameButton dismiss, UnityEngine.UI.Image dim)
+        {
+            var image=(UnityEngine.UI.Image)dismiss.targetGraphic;
+            // Keep the texture's corner falloff without lifting the black parts of the page.
+            dim.color = new Color32(114,114,114,255);
+            image.color=new Color32(0,0,0,213);
+            SourceOverlay.Apply(image);
+        }
+
+        public static void UpdateNoticeBackdrop()
+        {
+            var root=PrefabUtility.LoadPrefabContents(FeatureNoticePath);
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                ApplyNoticeBackdrop(map.Require<GameButton>("dismiss"),map.Require<UnityEngine.UI.Image>("dim"));
+                if(!PrefabUtility.SaveAsPrefabAsset(root,FeatureNoticePath))throw new System.IO.IOException(FeatureNoticePath);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
         private static void BuildFeatureNoticeAssets()
         {
             var root=Root("FeatureNotice");
             root.gameObject.AddComponent<CanvasGroup>();
             // Full-screen dismissal is intentional: the source says click to close,
             // unlike the two-second non-modal GameToast.
-            // The old .76 Linear alpha transmitted .525 of a white header pixel.
-            // The actual reference transmits .208 with the authored dim stacked on
-            // the sRGB black backdrop. Convert the intended transmission once.
-            var dismiss=Button(Area(root,"Dismiss",0,0,1,1),null,
-                Black(1-Mathf.GammaToLinearSpace(1-.76f)));
+            // The darkened header reads 36/255 beneath this banner (09:35).
+            // The dim texture on top already contributes part of that coverage.
+            var dismiss=Button(Area(root,"Dismiss",0,0,1,1),null,Color.black);
             var dim=Paint(Area(root,"Source dim",0,0,1,1),
                 Load<Sprite>(Common+"Textures/FeatureNotice/_dim.png"),Color.white,sliced:true);
             dim.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            ApplyNoticeBackdrop(dismiss,dim);
             var frame=Area(root,"Source banner",0,0,1,0);
             frame.anchorMin=new Vector2(0,.5f);frame.anchorMax=new Vector2(1,.5f);
             // Runtime steady frame is390 native units high, after the CSB's380

@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+`070Friends.sql` 新增区服内双向好友关系和操作回执表。启用前使用迁移账号执行完整 `migrate`。运行账号需要 `player_friend` 的 SELECT、INSERT、UPDATE、DELETE 和 `player_friend_operation` 的 SELECT、INSERT 权限，并沿用既有的玩家资料读取和游戏操作审计写入权限。资料查询也会读取好友关系。[好友接口](../Social/README.md#好友)
+
 `069HeroActions.sql` 新增单只英雄的标记表、传送价格表及明细，并登记银光传承石。运行账号需要读取价格、读写英雄标记、删除英雄、插入传送明细，以及既有材料流水和玩家资料的写权限。参见[英雄标记和传送](../Inventory/README.md#英雄标记和传送)。
 
 `068RookieCheckIn.sql` 将 `hero_growth_item_config` 的动作约束扩充为支持 `choice`，增加两种自选箱、史诗书签和独立的萌新签到配置及账本。迁移不改动梅露铃日历。运行账号需对新增的两张配置表具有读取权限，对 `rookie_attendance_login` 具有读、插入和更新权限。[配置说明](../../../Config/Attendance/README.md)

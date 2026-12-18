@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -16,7 +17,7 @@ namespace AstralOath.Client.PlayerProfile
         public HttpStatusCode Status{get;}public string Code{get;}
         public PlayerProfileRequestException(HttpStatusCode status,string code):base("Profile request rejected: "+(int)status){Status=status;Code=code;}
     }
-    public sealed class PlayerProfileApi:IPlayerProfileApi
+    public sealed class PlayerProfileApi:IPlayerProfileApi, IFriendApi
     {
         [Serializable,Preserve]private sealed class Error{public string code;}
         [Serializable,Preserve]private sealed class Check{public string nickname;}
@@ -26,11 +27,26 @@ namespace AstralOath.Client.PlayerProfile
             this.endpoint=endpoint??throw new ArgumentNullException(nameof(endpoint));this.bearer=bearer??throw new ArgumentNullException(nameof(bearer));
             http=transport==null?new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=!endpoint.IsLoopback}):new HttpClient(transport);http.Timeout=Timeout.InfiniteTimeSpan;
         }
-        public Task<PlayerProfileData> MeAsync(CancellationToken token)=>Send<PlayerProfileData>("me",null,token);
-        public Task<PlayerProfileData> PlayerAsync(string id,CancellationToken token)=>Send<PlayerProfileData>("players/"+Uri.EscapeDataString(id??""),null,token);
-        public Task<PlayerProfileData> FindByUidAsync(string uid,CancellationToken token)=>Send<PlayerProfileData>("uids/"+Uri.EscapeDataString(uid??""),null,token);
-        public Task<NicknameCheck> CheckNicknameAsync(string nickname,CancellationToken token)=>Send<NicknameCheck>("nickname/check",new Check{nickname=nickname},token);
-        public Task<PlayerProfileData> ActAsync(ProfileActionRequest request,CancellationToken token)=>Send<PlayerProfileData>("me/actions",request,token);
+        public Task<PlayerProfileData> MeAsync(CancellationToken token)=>Send<PlayerProfileData>("profile/me",null,token);
+        public Task<PlayerProfileData> PlayerAsync(string id,CancellationToken token)=>Send<PlayerProfileData>("profile/players/"+Uri.EscapeDataString(id??""),null,token);
+        public Task<PlayerProfileData> FindByUidAsync(string uid,CancellationToken token)=>Send<PlayerProfileData>("profile/uids/"+Uri.EscapeDataString(uid??""),null,token);
+        public Task<NicknameCheck> CheckNicknameAsync(string nickname,CancellationToken token)=>Send<NicknameCheck>("profile/nickname/check",new Check{nickname=nickname},token);
+        public Task<PlayerProfileData> ActAsync(ProfileActionRequest request,CancellationToken token)=>Send<PlayerProfileData>("profile/me/actions",request,token);
+        [Serializable, Preserve] private sealed class FriendSearch { public string mode, query; }
+        [Serializable, Preserve] private sealed class FriendMatches { public FriendRow[] players; }
+
+        public Task<FriendSnapshot> FriendsAsync(int page, CancellationToken token) =>
+            Send<FriendSnapshot>("friends?page=" + page.ToString(CultureInfo.InvariantCulture), null, token);
+
+        public async Task<FriendRow[]> SearchFriendsAsync(string mode, string query, CancellationToken token)
+        {
+            var matches = await Send<FriendMatches>("friends/search", new FriendSearch { mode = mode, query = query }, token);
+            return matches.players ?? throw new IOException("Invalid player search response.");
+        }
+
+        public Task<FriendReceipt> ActFriendAsync(FriendActionRequest request, CancellationToken token) =>
+            Send<FriendReceipt>("friends/actions", request ?? throw new ArgumentNullException(nameof(request)), token);
+
         private async Task<T> Send<T>(string path,object data,CancellationToken token)where T:class
         {
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(20));
@@ -38,10 +54,11 @@ namespace AstralOath.Client.PlayerProfile
             {
             string auth=await bearer(deadline.Token);deadline.Token.ThrowIfCancellationRequested();
             if(string.IsNullOrWhiteSpace(auth))throw new PlayerProfileRequestException(HttpStatusCode.Unauthorized,"unauthorized");
-            using var request=new HttpRequestMessage(data==null?HttpMethod.Get:HttpMethod.Post,new Uri(endpoint,"/api/profile/"+path));
+            using var request=new HttpRequestMessage(data==null?HttpMethod.Get:HttpMethod.Post,new Uri(endpoint,"/api/"+path));
             request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",auth);
             if(data!=null)request.Content=new StringContent(JsonConvert.SerializeObject(data),Encoding.UTF8,"application/json");
             deadline.Token.ThrowIfCancellationRequested();if(data is ProfileActionRequest action)action.dispatched=true;
+            if(data is FriendActionRequest friend)friend.dispatched=true;
             using var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
             using var stream=await response.Content.ReadAsStreamAsync();using var reader=new StreamReader(stream,Encoding.UTF8);
             var text=new StringBuilder();var buffer=new char[2048];

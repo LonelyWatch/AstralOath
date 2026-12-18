@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEditor;
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using UnityEngine;
 using UnityEngine.UI;
 using Object=UnityEngine.Object;
@@ -18,13 +19,31 @@ namespace AstralOath.Editor
             var rect=(RectTransform)root.transform;Fill(rect);var map=root.GetComponent<BindingMap>();
             map.Require<RectTransform>("panel").sizeDelta=size;root.SetActive(false);return map;
         }
+        static void ApplyBackdrop(Image image)
+        {
+            // Boss guide, 14:16.6. Keep the panel opaque and shade only the scene.
+            image.color=new Color32(23,23,23,200);
+            SourceOverlay.Apply(image);
+        }
+
+        public static void UpdateBackdrop()
+        {
+            var root=PrefabUtility.LoadPrefabContents(Path);
+            try
+            {
+                ApplyBackdrop(root.GetComponent<Image>());
+                if(!PrefabUtility.SaveAsPrefabAsset(root,Path))throw new System.IO.IOException(Path);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
         static void Ensure()
         {
             if(AssetDatabase.LoadAssetAtPath<GameObject>(Path))return;
             var root=new GameObject("InfoModal",typeof(RectTransform));Fill((RectTransform)root.transform);
             try
             {
-                var dim=root.AddComponent<Image>();dim.color=new Color(0,0,0,.65f);var close=root.AddComponent<GameButton>();close.targetGraphic=dim;close.transition=Selectable.Transition.None;
+                var dim=root.AddComponent<Image>();ApplyBackdrop(dim);var close=root.AddComponent<GameButton>();close.targetGraphic=dim;close.transition=Selectable.Transition.None;
                 var panel=Box((RectTransform)root.transform,"Panel",Vector2.zero,new Vector2(1200,900));
                 var bg=panel.gameObject.AddComponent<Image>();bg.sprite=Load<Sprite>("Textures/Formation/Controls/RenewPopupBgAlpha.png");bg.type=Image.Type.Sliced;bg.pixelsPerUnitMultiplier=1f/1.5f;bg.raycastTarget=true;
                 var title=Text(panel,"Title",new Vector2(0,-60),new Vector2(-100,65),40);title.rectTransform.anchorMin=title.rectTransform.anchorMax=new Vector2(.5f,1);title.rectTransform.sizeDelta=new Vector2(1000,65);

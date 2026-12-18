@@ -280,6 +280,7 @@ namespace AstralOath.Client.FoundationDemo
                 binder.OpenShop = ct => OpenArenaShop(ct,ReturnHome);
                 binder.OpenDungeons = OpenDungeons;
                 binder.OpenSettings = OpenSettings;
+                binder.OpenFriends = OpenFriendsAsync;
                 binder.Open(scope, menus, home.ActiveNavigation);
             });
         }

@@ -105,6 +105,7 @@ namespace AstralOath.Client.Home
         {
             Bindings.Require<RectTransform>("board");
             Bindings.Require<GameButton>("confirm");
+            Bindings.Require<RectTransform>("rankWarning");
             Bindings.Require<BindingMap>("itemTooltip");
             Bindings.Require<GameObject>("sent");
             Bindings.Require<BindingMap>("penguin");

@@ -1,5 +1,13 @@
 # PlayerProfile
 
+## 好友目录
+
+从主页右上菜单进入好友。目录可按等级、上线时间和添加时间排序。寻找好友支持推荐换页、完整昵称和十位 UID 查找。已发出与已收到两栏显示服务端返回的申请数，可撤回、接受或拒绝。点击头像打开玩家资料，删除好友需要确认。左侧显示本人资料和 UID，可进入账号设置。
+
+`PlayerProfileApi` 共用登录会话，`FriendSession` 负责区分过期查询与未完成操作，`FriendWindowBinder` 管理显示和事件。网络异常且请求结果未明时，仅目录中的显式重试可以重用原操作编号。切换资料不会把之前的写入套到新玩家上。列表在进入、刷新和完成操作后同步，在线标志来自频道连接。接口、权限和迁移见[服务端社交模块](../../../../Server/Host/Social/README.md)。
+
+`FriendHall.asset` 为低分辨率的背景色场，`FriendSent.wav` 为发送申请成功时的合成提示音。两个资源由好友预制体直接引用。
+
 资料头像与代表英雄立绘由 CharacterUiArt 按当前账号数据加载，提供器或窗口先关闭时均先清显示。跨玩家迟到结果按请求世代丢弃，不保留登录级角色纹理缓存。资源契约见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
 
 资料读取立即开始，`DelayedLoadingHint` 在超过 350 ms 后才显示所属状态文字；快速读取不闪加载提示。窗口关闭、取消或新一次读取会使旧提示失效，服务端返回的等级及资料不因这个显示门槛而改变。
@@ -14,7 +22,7 @@
 
 本轮命名与共用UI同步：节点规范名与源资源/服务端身份分离，绑定key和稳定地址保持；相关资源读取改用公共source key，Editor物理路径经NameMap边界。人物亮度、共享徽章、通用提示、实际红绿回执及未完成的文件迁移/Player验收见[实施记录](../../../../Docs/Plans/UiNameRepair.md)。当前已分发仍为R59，不能用历史Player结果验收新源。
 
-11/28追加修订：公开玩家编号改为服务端分配的永久随机十位`uid`（JSON字符串），右上`serverId`绑定显示`UID 1234567890`，点击复制同一公开UID，不回退内部playerId或区服名称。`PlayerProfileApi.FindByUidAsync`接入鉴权`/api/profile/uids/{uid}`，供后续玩家查询使用，本轮未新增好友系统。资料大背景运行时关闭整板按压压暗。界面依赖新021身份初始化；本轮按用户要求不运行客户端回归，由用户验收新包。
+11/28追加修订：公开玩家编号改为服务端分配的永久随机十位`uid`（JSON字符串），右上`serverId`绑定显示`UID 1234567890`，点击复制同一公开UID，不回退内部playerId或区服名称。`PlayerProfileApi.FindByUidAsync`接入鉴权`/api/profile/uids/{uid}`，好友精确查人另走好友搜索接口。资料大背景运行时关闭整板按压压暗。界面依赖新021身份初始化；本轮按用户要求不运行客户端回归，由用户验收新包。
 
 玩家账号资料独立模块，普通 `PlayerProfile : UIBaseView` / `PlayerProfileBinder`，预制只挂 `BindingMap` 和基础控件。本人和他人共用 `profile/window`；Foundation拥有登录级API/Session、资源Scope和窗口组合，Home及聊天通过回调打开，不让Common反向引用业务。
 

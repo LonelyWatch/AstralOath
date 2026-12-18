@@ -35,7 +35,7 @@ namespace AstralOath.Editor
             var design=ProfileDesign(root,"Profile source design",new Vector2(1470,1080));
             // user_profile.csb: win_bg980x631; 720 source design ->1080 Canvas design.
             var panel=ProfileFixed(design,"Original profile frame",0,54,1470,946.5f);
-            var surface=Paint(panel,ProfileArt("ProfileFrame"),Color.white,true,true);surface.pixelsPerUnitMultiplier=1/1.5f;
+            var surface=Paint(panel,ProfileArt("ProfileFrame"),new Color32(249,236,238,255),true,true);surface.pixelsPerUnitMultiplier=1/1.5f;
             var content=Area(panel,"Profile content",0,0,1,1);Link("profileContent",content.gameObject);
             // Original user_profile.csb siblings1/2/3/12: source shadow, one shared
             // record backing, lower rule and clockwise90 z_tile_bar. No replacement fill.
@@ -64,10 +64,10 @@ namespace AstralOath.Editor
             Link("avatarRoot", avatar.gameObject);
             Link("avatar", avatarFace);
             var clan=Picture(content,"Unassigned guild",ProfileArt("Clan"),0,0,0,0,true);ProfilePlace(clan.rectTransform,919.62f,58.62f,95.76f,95.76f);clan.color=new Color32(136,136,136,255);
-            Caption("clan",L("clan"),896,182,150,90,26,new Color32(180,180,180,255),TextAlignmentOptions.Center);
-            var server=Caption("serverId","",1065,36,365,36,24,new Color32(180,180,180,255));
-            var copy=Button(ProfileFixed(content,"Copy player identifier",1060,26,380,52),null,Color.clear);Link("copyId",copy);
-            const float nameY = 78f, nameHeight = 48f;
+            Caption("clan",L("clan"),896,172,150,90,25,new Color32(112,115,120,255),TextAlignmentOptions.Center);
+            Caption("serverId","",1065,30,365,36,25,new Color32(180,180,180,255));
+            var copy=Button(ProfileFixed(content,"Copy player identifier",1060,22,380,45),null,Color.clear);Link("copyId",copy);
+            const float nameY = 58f, nameHeight = 43f;
             Caption("displayName","",1062,nameY,370,nameHeight,35,Color.white);
             // The recorded Rank row starts below the full nickname slot and ends above the friends row.
             const float rankX = 1063f, rankY = nameY + nameHeight + 10.5f, rankHeight = 33.75f, prefixWidth = 94.5f;
@@ -80,7 +80,7 @@ namespace AstralOath.Editor
             var rankUnknown = Caption("rankUnknown", "—", rankX + prefixWidth, rankY, 108, rankHeight, rankHeight,
                 new Color32(255,137,0,255));
             PlaceProfileHeader((RectTransform)rankUnknown.transform.parent, rankX + prefixWidth, rankY, 108, rankHeight);
-            Caption("friends",L("friends"),1062,171,365,36,28,new Color32(166,204,210,255));
+            Caption("friends",L("friends"),1062,150,365,36,28,new Color32(166,204,210,255));
             Small("nickname",content,1063.5f,198,378,79.5f,L("nickname"),28);
             Section("season",676.5f,753,939,966);
             Section("best",1065,1143,1329,1360.5f);
@@ -88,10 +88,10 @@ namespace AstralOath.Editor
             Small("support",content,670.5f,606,171,94.5f,L("support"),27);
             var supportAvatar=ProfileAvatar(content,"Support avatar",855.75f,611.25f,79.5f);supportAvatar.enabled=false;Link("supportAvatar",supportAvatar);
             foreach(var item in new[]{("warrior",979.5f),("knight",1062f),("assassin",1143f),("ranger",1225.5f),("mage",1311f),("manauser",1389f)})
-            {var icon=Picture(content,"Unconfigured support "+item.Item1,ProfileArt("Role_"+item.Item1),0,0,0,0,true);ProfilePlace(icon.rectTransform,item.Item2-22.425f,628.575f,44.85f,44.85f);icon.color=new Color(1,1,1,.25f);}
+            {var icon=Picture(content,"Unconfigured support "+item.Item1,ProfileArt("Role_"+item.Item1),0,0,0,0,true);ProfilePlace(icon.rectTransform,item.Item2-22.425f,628.575f,44.85f,44.85f);icon.color=new Color(1,1,1,.12f);}
             var greeting=Small("greeting",content,667.5f,706.5f,765,100.5f,"",27);
             var letter=(Image)greeting.targetGraphic;letter.sprite=ProfileArt("Letter");greeting.transition=Selectable.Transition.ColorTint;
-            Caption("greetingText",L("greetingDefault"),690,721,685,69,28,Color.black);
+            Caption("greetingText",L("greetingDefault"),698,718,670,72,26,Color.black);
             var pencil=Picture(content,"Edit greeting",ProfileArt("Pencil"),0,0,0,0,true);ProfilePlace(pencil.rectTransform,1381,761,42,42);pencil.color=new Color(0,0,0,.35f);Link("greetingPencil",pencil);
             var actions=ProfileFixed(content,"Self actions",667.5f,816,765,88.5f);Link("selfActions",actions.gameObject);
             // 13s runtime presents all three actions on the lower row, unlike the inactive CSB n_btn default y72.
@@ -99,11 +99,28 @@ namespace AstralOath.Editor
             Small("frame",actions,258,0,249,88.5f,L("frame"),29);
             Small("customCard",actions,516,0,249,88.5f,L("customCard"),29);
             foreach(var feature in new[]{"support","representative","frame","customCard"})
-            {var button=(GameButton)keys.Find(item=>item.Key==feature).Target;button.gameObject.AddComponent<CanvasGroup>().alpha=.4f;}
-            var closeLabel=Button(ProfileFixed(design,"Close caption button",600,1018,270,55),null,Color.clear);Link("closeLabelButton",closeLabel);
-            var xicon=Picture((RectTransform)closeLabel.transform,"Close cross",ProfileArt("Close"),0,.21f,.10f,.52f,true);xicon.color=new Color32(180,180,180,255);
-            var closeText=Text((RectTransform)closeLabel.transform,"Close text",null,26,.13f,0,.80f,1,new Color32(180,180,180,255));closeText.text=L("close");closeText.richText=false;
+            {
+                // Keep the original dark button face. Dim only the unavailable caption.
+                var button=(GameButton)keys.Find(item=>item.Key==feature).Target;
+                button.GetComponentInChildren<GameText>().color=new Color32(135,140,146,255);
+            }
+
+            // 01-50-26 at 12:35. Only the relation control is actionable on this row.
+            var other=Area(content,"Other actions",0,0,1,1);
+            Link("otherActions",other.gameObject);
+            Caption("supportTitle",L("supportTitle"),676,612,170,72,26,new Color32(166,204,210,255),host:other);
+            var note=Paint(ProfileFixed(other,"Received greeting",676.5f,708,753,88.5f),ProfileArt("RecordWhite"),new Color32(255,255,255,37));
+            SourceOverlay.Apply(note);
+            Caption("otherGreeting","",698,718,709,72,26,new Color32(187,192,201,255),host:other);
+            Caption("lastSeen",L("lastSeen"),676.5f,821,207,35,26,new Color32(126,141,158,255),host:other);
+            Caption("lastActive","",676.5f,855,235,35,26,new Color32(166,204,210,255),host:other);
+            SharedFixed("friendAction",other,1156.5f,812,277.5f,91.5f,"Green",L("request"),31);
+            other.gameObject.SetActive(false);
+            var closeLabel=Button(ProfileFixed(design,"Close caption button",667,1013,160,55),null,Color.clear);Link("closeLabelButton",closeLabel);
+            var xicon=Picture((RectTransform)closeLabel.transform,"Close cross",ProfileArt("Close"),0,.21f,.16f,.52f,true);xicon.color=new Color32(180,180,180,255);
+            var closeText=Text((RectTransform)closeLabel.transform,"Close text",null,24,.20f,0,.80f,1,new Color32(180,180,180,255));closeText.text=L("close");closeText.richText=false;
             Editor("nickname",new Vector2(859.5f,600),"NicknameFrame");Editor("greeting",new Vector2(834,609),"ProfileFrame");
+            Link("friendConfirm",FriendConfirmation(root));
             var toast=CreateDirectoryToast(root);Link("messageChrome",toast);toast.transform.SetAsLastSibling();
             Bind(root,keys.ToArray());ProfileRectAuthor.ConfigureNew(root.GetComponent<BindingMap>(), expected: 15);return root;
 
@@ -114,13 +131,14 @@ namespace AstralOath.Editor
             {
                 var r=ProfileFixed(host,key,x,y,w,h);var button=Button(r,ProfileArt("SmallBlack"),Color.white);((Image)button.targetGraphic).pixelsPerUnitMultiplier=1/1.5f;
                 PressSprites(button,ProfileArt("SmallBlack"),ProfileArt("SmallBlackPressed"));Link(key,button);
+                SourceOverlay.Apply((Image)button.targetGraphic);
                 var t=Text(r,"Label",null,size,.03f,0,.94f,1,new Color32(180,180,180,255),TextAlignmentOptions.Center,true);t.text=caption;t.richText=false;t.fontStyle=FontStyles.Normal;return button;
             }
             void Section(string prefix,float titleX,float normalX,float worldX,float eyeX)
             {
-                Caption(prefix+"Title",L(prefix),titleX,305.925f,300,66.15f,28,new Color32(180,180,180,255));
+                Caption(prefix+"Title",L(prefix),titleX,287.25f,287,66.15f,25,new Color32(108,112,118,255));
                 foreach(var row in new[]{("Arena",normalX,"arena"),("World",worldX,"worldArena")})
-                {Caption(prefix+row.Item1+"Caption",L(row.Item3),row.Item2-93,493,186,36,26,new Color32(180,180,180,255),TextAlignmentOptions.Center);Caption(prefix+row.Item1,L("notParticipated"),row.Item2-93,529,186,55,29,Color.white,TextAlignmentOptions.Top);}
+                {Caption(prefix+row.Item1+"Caption",L(row.Item3),row.Item2-93,493,186,36,25,new Color32(123,132,144,255),TextAlignmentOptions.Center);Caption(prefix+row.Item1,L("notParticipated"),row.Item2-93,527,186,55,26,Color.white,TextAlignmentOptions.Top);}
                 var button=Small(prefix+"Privacy",content,eyeX,303,76.5f,70.5f,"",24);
                 var selected=Picture((RectTransform)button.transform,"Private selected",ProfileArt("SmallWhite"),0,0,1,1);selected.type=Image.Type.Sliced;selected.pixelsPerUnitMultiplier=1/1.5f;Link(prefix+"Private",selected);
                 var icon=Picture((RectTransform)button.transform,"Visibility icon",ProfileArt("Eye"),.02f,.02f,.96f,.96f,true);Link(prefix+"Eye",icon);
@@ -160,7 +178,7 @@ namespace AstralOath.Editor
                 layer.gameObject.SetActive(false);
             }
             void SharedFixed(string key,RectTransform host,float x,float y,float w,float h,string style,string caption,float size)
-            {var button=InventoryAction(host,key,null,size,0,0,1,1,out var label,style);ProfilePlace((RectTransform)button.transform,x,y,w,h);label.text=caption;label.richText=false;Link(key,button);RecordInventoryButton(button.gameObject);}
+            {var button=InventoryAction(host,key,null,size,0,0,1,1,out var label,style);ProfilePlace((RectTransform)button.transform,x,y,w,h);label.text=caption;label.richText=false;Link(key,button);if(key=="friendAction")Link("friendActionLabel",label);RecordInventoryButton(button.gameObject);}
         }
         private static RectTransform ProfileFixed(RectTransform parent,string name,float x,float y,float w,float h)
         {var rect=Area(parent,name,0,0,0,0);ProfilePlace(rect,x,y,w,h);return rect;}

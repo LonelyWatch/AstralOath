@@ -62,7 +62,7 @@ namespace AstralOath.Client.Tests
                     source.SetPixels32(pixels);source.Apply();
                 }
                 else
-                    Assert.That(source.LoadImage(File.ReadAllBytes(Path.Combine(Application.dataPath,"Game/Modules/Arena/Res/Textures/GrowS.png"))),Is.True);
+                    Assert.That(source.LoadImage(File.ReadAllBytes(Path.Combine(Application.dataPath,"Game/Modules/Arena/Res/Textures/LobbyControls/GrowS.png"))),Is.True);
                 source.filterMode=FilterMode.Point;source.wrapMode=TextureWrapMode.Clamp;
                 sourceSprite=Sprite.Create(source,new Rect(0,0,20,113),Vector2.one*.5f,100);
                 Transform parent=root.transform;

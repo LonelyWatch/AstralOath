@@ -273,6 +273,9 @@ namespace AstralOath.Client.Home
                 panels.OpenScoped(prompt,opening);
                 panel.Require<GameText>("title").text="";
                 var body=panel.Require<GameText>("body");
+                // The common two-line warning sits 65 screen pixels above the
+                // default centre at 1320 high. Leave its wrapping area unchanged.
+                body.margin=new Vector4(0,-53,0,53);
                 body.richText=true;
                 body.text=GameText.Format(locale,ActionText+"confirm",operation.instanceIds.Length);
                 panel.Require<GameText>("cancelLabel").text=locale.Resolve("arena.cancel");

@@ -18,7 +18,9 @@ namespace AstralOath.Client.Home
         readonly Dictionary<Material,Shader> promotionMaterials=new Dictionary<Material,Shader>();
         readonly Shader ringShader;
         readonly float inversePortraitRadius;
-        readonly Vector3 previewCenter, previewScale;
+        Vector3 previewCenter;
+        readonly Vector3 previewScale;
+        bool skillFraming;
         double sweepStarted=-1;
         float elapsed;
         bool looping;
@@ -74,6 +76,27 @@ namespace AstralOath.Client.Home
                 layer.SetInt("_SrcAlphaBlend",(int)BlendMode.Zero);
                 layer.SetInt("_DstAlphaBlend",(int)BlendMode.One);
                 layer.SetFloat("_PmaSrgb",0);
+            }
+        }
+
+        // On the skill page the outer orbit centres on (819, 654) at radius
+        // 551 in a 2348x1320 capture. It does not follow the portrait offset.
+        public void SetSkillFraming(Camera camera,bool skill)
+        {
+            if(!skill && !skillFraming)return;
+            skillFraming=skill;
+            var centre=camera.transform.localPosition;
+            float radius=camera.orthographicSize;
+            if(skill)
+            {
+                root.transform.localPosition=new Vector3(centre.x-radius*.016f,centre.y+radius*.015f,1);
+                root.transform.localScale=previewScale*1.161f;
+            }
+            else
+            {
+                previewCenter=new Vector3(centre.x,centre.y+radius*.035f,1);
+                root.transform.localPosition=previewCenter;
+                root.transform.localScale=previewScale;
             }
         }
 

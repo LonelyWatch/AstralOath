@@ -15,6 +15,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var result=await panel.CreateViewAsync<RewardNotice>(views,assets,scope);
                 scope.Token.ThrowIfCancellationRequested();
+                data.CompactRow=true;
                 new RewardNoticeBinder(result).Open(scope,data,()=>completed.TrySetResult(true));
             });
             await completed.Task;

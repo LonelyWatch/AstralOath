@@ -60,6 +60,7 @@ namespace AstralOath.Editor
             (RewardNoticePath, AstralOath.Client.Common.RewardNotice.Address),
             (SingleItemRewardPath, SingleItemReward.Address),
             ("Assets/Game/Modules/PlayerProfile/Res/Prefab/PlayerProfile.prefab", AstralOath.Client.PlayerProfile.PlayerProfile.Address),
+            (FriendPath, AstralOath.Client.PlayerProfile.FriendWindow.Address),
             (HeroInformationPath, HeroInformation.Address),
             (ArtifactInformationPath, ArtifactInformation.Address),
             (AttendancePath, MerurinAttendance.Address),
@@ -129,6 +130,7 @@ namespace AstralOath.Editor
             BuildInventoryAssets();
             BuildSettingsPage();
             GenerateChannelChat();
+            BuildFriends();
             RankUpBuilder.Generate();
             BuildTowerShopAssets();
             BuildAttendanceAssets();

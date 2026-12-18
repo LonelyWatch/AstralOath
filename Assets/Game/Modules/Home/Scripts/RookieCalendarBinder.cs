@@ -14,6 +14,7 @@ namespace AstralOath.Client.Home
             BindingScope scope, Action close, int highlight)
         {
             state.Validate();
+            const float claimedOpacity = .50f;
             var map = view.Map;
             var tooltip = map.Require<BindingMap>("itemTooltip");
             var panels = new UIPanelBase.Panels(scope.Token);
@@ -21,17 +22,34 @@ namespace AstralOath.Client.Home
             BindingMap tipFace = null;
             var effect = map.Require<MerurinClaimEffect>("claimEffect");
             scope.Add(effect.Stop);
+            RookieReward blocked = null;
             foreach (var reward in state.rewards)
             {
                 var cell = map.Require<BindingMap>("day" + reward.day);
                 Inspect(cell, reward);
+                if (!reward.claimed && reward.day <= state.loginDays && reward.requiredRank > state.rank &&
+                    (blocked == null || blocked.day > reward.day)) blocked = reward;
                 cell.Require<GameText>("day").text = string.Format(locale.Resolve("attendance.day"), reward.day);
                 cell.Require<GameText>("rank").text = reward.requiredRank.ToString(CultureInfo.InvariantCulture);
-                cell.Require<CanvasGroup>("content").alpha = reward.claimed && reward.day != highlight ? .36f : 1;
+                cell.Require<CanvasGroup>("content").alpha = reward.claimed && reward.day != highlight ? claimedOpacity : 1;
                 cell.Require<GameObject>("stamp").SetActive(reward.claimed);
             }
+            var warning = map.Require<RectTransform>("rankWarning");
+            warning.gameObject.SetActive(blocked != null);
+            if (blocked != null)
+            {
+                var day = (RectTransform)map.Require<BindingMap>("day" + blocked.day).transform;
+                warning.anchoredPosition = day.anchoredPosition + Vector2.up * 99;
+            }
             for (int i = 0; i < state.streakRewards.Length; i++)
-                Inspect(map.Require<BindingMap>("bonus" + (i + 1)), state.streakRewards[i]);
+            {
+                var cell = map.Require<BindingMap>("bonus" + (i + 1));
+                var reward = state.streakRewards[i];
+                Inspect(cell, reward);
+                // Keep inspection active even when the server has already delivered the bonus.
+                bool pending = !reward.claimed && state.consecutiveDays >= 2 && state.rank >= reward.requiredRank;
+                cell.Require<CanvasGroup>("content").alpha = pending ? 1 : .095f;
+            }
 
             var confirm = map.Require<GameButton>("confirm");
             void Confirm() => close();
@@ -58,7 +76,7 @@ namespace AstralOath.Client.Home
                     if (!stamp || !stamp.activeSelf || scope.Token.IsCancellationRequested) return;
                     if (showAt < 0)
                     {
-                        cell.Require<CanvasGroup>("content").alpha = .36f;
+                        cell.Require<CanvasGroup>("content").alpha = claimedOpacity;
                         showAt = Time.unscaledTime + .35f;
                     }
                     if (Time.unscaledTime < showAt) return;

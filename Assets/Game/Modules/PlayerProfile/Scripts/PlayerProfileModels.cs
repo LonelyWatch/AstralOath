@@ -29,6 +29,10 @@ namespace AstralOath.Client.PlayerProfile
     {
         public string playerId, uid, realmId, displayName, avatarId, greeting;
         public long version;
+        public int friendCount, friendCapacity;
+        public string friendRelation, friendRelationId;
+        public bool online;
+        public long lastActiveSeconds = -1;
         public bool greetingIsDefault, isSelf, canEdit, representativeConfigured;
         public ProfileHero representativeHero;
         public ProfileVisibility visibility;

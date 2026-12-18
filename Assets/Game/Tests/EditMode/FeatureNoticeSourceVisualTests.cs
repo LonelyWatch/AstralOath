@@ -25,7 +25,7 @@ namespace AstralOath.Client.Tests
             Assert.That(panel.color,Is.EqualTo(Color.white),"Node opacity is folded into the purpose copy exactly once.");
             var authoredDim=AssetDatabase.LoadAssetAtPath<Sprite>(Art+"_dim.png");Assert.That(authoredDim,Is.Not.Null);
             var dim=map.Require<Image>("dim");Assert.That(dim.sprite,Is.SameAs(authoredDim));
-            Assert.That(dim.type,Is.EqualTo(Image.Type.Sliced));Assert.That(dim.color,Is.EqualTo(Color.white));
+            Assert.That(dim.type,Is.EqualTo(Image.Type.Sliced));Assert.That((Color32)dim.color,Is.EqualTo(new Color32(114,114,114,255)));
         }
         [Test] public void UpperAndLowerRulesPreserveTheirDifferentNativeEndCapsAndHeights()
         {

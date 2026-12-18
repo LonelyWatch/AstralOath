@@ -15,6 +15,19 @@ namespace AstralOath.Client.Tests
 {
     public sealed class GameToastPresentationTests
     {
+        // The authored 76.49998 at 1080 design height round-trips through a
+        // world-space Canvas and Notice's AspectRatioFitter. Check both axes
+        // to one thousandth of a design pixel, including the computed rest.
+        private static void AssertAtRest(Toast fixture, Vector2 expected)
+        {
+            var actual = fixture.Content.anchoredPosition;
+            var layout = fixture.View.Message.transform.parent.GetComponent<ToastLayout>();
+            Assert.That(actual.x, Is.EqualTo(expected.x).Within(.001f));
+            Assert.That(actual.y, Is.EqualTo(expected.y).Within(.001f));
+            Assert.That(actual.x, Is.EqualTo(layout.BasePosition.x).Within(.001f));
+            Assert.That(actual.y, Is.EqualTo(layout.BasePosition.y).Within(.001f));
+        }
+
         [Test]
         public void TheSharedToastKeepsCautionsOriginalSizeAndMessagePositionAt1080DesignHeight()
         {
@@ -35,6 +48,56 @@ namespace AstralOath.Client.Tests
             Assert.That(opacity, Is.Not.Null);
             Assert.That(opacity.ignoreParentGroups, Is.False, "The toast must still obey its owning page's CanvasGroup fade and visibility.");
             Assert.That(opacity.blocksRaycasts, Is.False);
+        }
+
+        [Test]
+        public void ToastIsAboveANewerScrimWithoutLeavingTheOwnerOrInterceptingInput()
+        {
+            using var fixture = new Toast();
+            var root = fixture.Root.transform;
+            var owner = root.parent;
+            var scrim = new GameObject(NodeLabel.Format("Late scrim"), typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            scrim.transform.SetParent(owner, false);
+            fixture.Binder.Show("已变更为批量选择。", fixture.Owner);
+            Assert.That(root.parent, Is.SameAs(owner));
+            Assert.That(root.GetSiblingIndex(), Is.GreaterThan(scrim.transform.GetSiblingIndex()));
+            Assert.That(fixture.View.Opacity.blocksRaycasts, Is.False);
+            Assert.That(fixture.View.Opacity.ignoreParentGroups, Is.False);
+            scrim.transform.SetAsLastSibling();
+            fixture.Binder.Show("已保存", fixture.Owner);
+            Assert.That(root.GetSiblingIndex(), Is.GreaterThan(scrim.transform.GetSiblingIndex()));
+        }
+
+        [Test]
+        public void ToastInkMatchesTheSteadySelectionCaptionInTheRecording()
+        {
+            using var fixture = new Toast();
+            fixture.Binder.Show("已变更为批量选择。", fixture.Owner);
+            // 2348 x 1320, 155.35 s and 155.75 s. 99th percentile of each
+            // displayed channel within [993,1370) x [1196,1241), full RGB.
+            Color32 ink = fixture.View.Message.color;
+            Assert.That((int)ink.g, Is.EqualTo(152).Within(3));
+            Assert.That((int)ink.b, Is.EqualTo(223).Within(3));
+            Assert.That((int)ink.r, Is.EqualTo(98).Within(3));
+            Assert.That(ink.a, Is.EqualTo(255));
+        }
+
+        [Test]
+        public void ResizingDuringTheRisePreservesTheOffsetAndUsesTheNewRestingPosition()
+        {
+            using var fixture = new Toast();
+            var layout = fixture.View.Message.transform.parent.GetComponent<ToastLayout>();
+            var root = (RectTransform)fixture.Root.transform;
+            fixture.Binder.Show("已保存", fixture.Owner);
+            float displacement = fixture.Content.anchoredPosition.y - layout.BasePosition.y;
+            Assert.That(displacement, Is.LessThan(-1f));
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 900);
+            layout.EnsureLayout();
+            Assert.That(layout.BasePosition.y, Is.EqualTo(63.75f).Within(.001f));
+            Assert.That(fixture.Content.anchoredPosition.y - layout.BasePosition.y,
+                Is.EqualTo(displacement).Within(.001f));
+            fixture.Binder.Hide();
+            AssertAtRest(fixture, new Vector2(0, 63.75f));
         }
 
         [UnityTest]
@@ -66,7 +129,7 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.40f);
             Assert.That(fixture.Root.activeSelf, Is.False);
             Assert.That(fixture.Alpha, Is.EqualTo(1).Within(.01f), "Hide must reset opacity so the next trigger does not inherit the old fade.");
-            Assert.That(fixture.Content.anchoredPosition, Is.EqualTo(rest));
+            AssertAtRest(fixture, rest);
         }
 
         [UnityTest]
@@ -152,7 +215,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 Assert.That(ownerDisposed, Is.False, "Cancelling a linked parent token must be tested separately from disposing the owner scope.");
                 Assert.That(fixture.Root.activeSelf, Is.False, "The cancelled animation must dismiss its current toast instead of freezing the visible artwork.");
-                Assert.That(fixture.Content.anchoredPosition, Is.EqualTo(rest));
+                AssertAtRest(fixture, rest);
                 Assert.That(fixture.Alpha, Is.EqualTo(1).Within(.01f));
                 yield return new WaitForSecondsRealtime(.30f);
                 Assert.That(released, Is.EqualTo(acquired), "Parent cancellation must release the popup clip while the owner scope remains alive.");

@@ -97,7 +97,7 @@ namespace AstralOath.Client.Tests
             // Bypass only the storage request. Keep the real panel and its contents.
             var binder = typeof(SummonWindowBinder);
             binder.GetField("storage", Private).SetValue(page.binder, new SummonStorage
-                { capacity = 30, items = Array.Empty<SummonReward>() });
+                { capacity = 30, heroRoom = 44, artifactRoom = 100, items = Array.Empty<SummonReward>() });
             binder.GetMethod("ShowPanel", Private).Invoke(page.binder, new object[] { "storagePanel" });
             binder.GetMethod("RenderStorage", Private).Invoke(page.binder, null);
             yield return null;
@@ -105,6 +105,7 @@ namespace AstralOath.Client.Tests
             Assert.That(page.map.Require<GameObject>("storageEmpty").activeInHierarchy, Is.True);
             Assert.That(page.map.Require<RectTransform>("storageItems").childCount, Is.Zero);
             Tap("storageArtifact");
+            Capture(render, "StorageArtifact");
             Assert.That(page.map.Require<GameObject>("storageArtifactSelected").activeInHierarchy, Is.True);
             Tap("storageHero");
             int storage = HeaderWhite(render);
@@ -114,12 +115,107 @@ namespace AstralOath.Client.Tests
             yield return null;
             Capture(render, "ShadeConfirm");
             int confirm = HeaderWhite(render);
+            var heroRow = page.map.Require<GameObject>("confirmHeroRow");
+            Assert.That(heroRow.activeInHierarchy, Is.False, "Single featured ten-draw uses the compact price dialog.");
+            var bounds = render.Corners((RectTransform)heroRow.transform.parent);
+            Assert.That(bounds[2].y - bounds[0].y, Is.EqualTo(913f).Within(5));
+            Assert.That(page.map.Require<GameText>("confirmCost").text, Is.EqualTo("50"));
             Tap("confirmNo");
             yield return null;
             Assert.That(HeaderWhite(render), Is.GreaterThanOrEqualTo(248));
             Assert.That(info, Is.EqualTo(26).Within(4), "information");
             Assert.That(storage, Is.EqualTo(39).Within(4), "storage");
             Assert.That(confirm, Is.EqualTo(29).Within(4), "confirmation");
+        }
+
+        [UnityTest]
+        public IEnumerator StorageStagesTenDistinctInstancesAndNeverClaimsOnTap()
+        {
+            foreach (var size in new[] { Source, new Vector2Int(2464, 1200), new Vector2Int(1536, 1152) })
+            {
+                using var render = new AnchorRenderScope(size);
+                using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+                var map = page.map;
+                GameButton Button(string key) => map.Require<GameButton>(key);
+                void Tap(string key) => Button(key).onClick.Invoke();
+                string Selected() => map.Require<GameText>("storageCount").text;
+                var items = Enumerable.Range(0, 12).Select(i => new SummonReward
+                {
+                    kind = i == 11 ? "hero" : "artifact", stars = 3, instanceId = "slot" + i,
+                    templateId = i == 11 ? "c3052" : "ef302", inStorage = true
+                }).ToArray();
+                var type = typeof(SummonWindowBinder);
+                type.GetField("storage", Private).SetValue(page.binder, new SummonStorage { capacity = 400, heroRoom = 44, artifactRoom = 100, items = items });
+                type.GetMethod("ShowPanel", Private).Invoke(page.binder, new object[] { "storagePanel" });
+                type.GetMethod("RenderStorage", Private).Invoke(page.binder, null);
+                Tap("storageArtifact");
+                yield return null;
+                Capture(render, "StorageList");
+                var sheet = (RectTransform)map.Require<GameText>("storageTitle").transform.parent;
+                var bounds = render.Corners(sheet);
+                Assert.That(bounds[0].x, Is.GreaterThan(0f));
+                Assert.That(bounds[2].x, Is.LessThan(size.x));
+                if (size == Source)
+                {
+                    Assert.That(bounds[2].x - bounds[0].x, Is.EqualTo(1746f).Within(12));
+                    Assert.That(bounds[2].y - bounds[0].y, Is.EqualTo(1022f).Within(12));
+                }
+                Assert.That(Button("storageConfirm").interactable, Is.False);
+                var rows = map.Require<RectTransform>("storageItems");
+                void Select(int i) => rows.GetChild(i).GetComponent<BindingMap>().Require<GameButton>("button").onClick.Invoke();
+                Select(0);
+                Select(1);
+                Assert.That(Selected(), Does.EndWith("1/10"), "Single mode replaces the current selection.");
+                Tap("storageBatch");
+                Select(0);
+                Assert.That(Selected(), Does.EndWith("2/10"), "Two instances of one template must remain distinct.");
+                map.Require<RectTransform>("storageSlots").GetChild(0).GetComponent<GameButton>().onClick.Invoke();
+                Assert.That(Selected(), Does.EndWith("1/10"));
+                Tap("storageAll");
+                Select(10);
+                Assert.That(Selected(), Does.EndWith("10/10"));
+                Assert.That(Button("storageConfirm").interactable, Is.True);
+                yield return new WaitForSecondsRealtime(.3f);
+                Capture(render, "StorageSelected");
+                var notice = map.Require<GameObject>("noticeToast");
+                Assert.That(notice.activeInHierarchy, Is.True);
+                Assert.That(notice.transform.GetSiblingIndex(), Is.GreaterThan(
+                    map.Require<GameObject>("storagePanel").transform.GetSiblingIndex()),
+                    "The overlay must not obscure the selection warning.");
+                Tap("storageHero");
+                Assert.That(Selected(), Does.EndWith("0/10"), "Do not submit hidden selections after switching tabs.");
+                Tap("storageAll");
+                Assert.That(Selected(), Does.EndWith("1/10"));
+                Tap("storageClear");
+                Assert.That(Selected(), Does.EndWith("0/10"));
+                Assert.That(Button("storageClear").interactable, Is.False);
+                Assert.That(Button("storageConfirm").interactable, Is.False);
+                Assert.That(rows.childCount, Is.EqualTo(12));
+                var library = (SummonStorage)type.GetField("storage", Private).GetValue(page.binder);
+                library.artifactRoom = 3;
+                Tap("storageArtifact");
+                Tap("storageAll");
+                Assert.That(Selected(), Does.EndWith("3/10"), "Respect the current inventory room.");
+                Assert.That(map.Require<GameText>("storageRoom").text, Does.EndWith("3"));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HeaderAndRateTableRespectRecordedAlignment()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(Offer, render, SummonClarityTests.Chinese());
+            yield return null;
+            var bounds = render.Corners((RectTransform)page.map.Require<GameButton>("help").transform);
+            Assert.That((bounds[0].x + bounds[2].x) * .5f, Is.EqualTo(365f).Within(5));
+            page.map.Require<GameButton>("info").onClick.Invoke();
+            yield return null;
+            var band = page.map.Require<GameText>("infoHeroTotal").transform.parent.GetChild(1).GetComponent<Image>();
+            var preview = page.map.Require<GameButton>("infoPreview");
+            Assert.That(preview.GetComponentsInChildren<Image>(true).Count(img => img.sprite != null),
+                Is.GreaterThanOrEqualTo(2), "Include the preview lens on the rate card.");
+            Assert.That(band.material, Is.Not.EqualTo(band.defaultMaterial),
+                "Rate column headers must use the display-space overlay used by the other transparent plates.");
         }
 
         [UnityTest]

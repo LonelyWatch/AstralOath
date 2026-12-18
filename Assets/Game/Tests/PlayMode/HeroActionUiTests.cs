@@ -118,6 +118,33 @@ namespace AstralOath.Client.Tests
             Assert.That(transfer.Require<GameText>("count0").text,Is.EqualTo("800"));
             yield return null;
             Record("TransferOne");
+            // 01:41, the clear section below the search bar. The missing
+            // roster vignette read blue 98. A full black duplicate read 23.
+            render.Layer();
+            render.Camera.Render();
+            var prior=RenderTexture.active;
+            var sky=new Texture2D(95,57,TextureFormat.RGB24,false);
+            try
+            {
+                RenderTexture.active=render.Target;
+                sky.ReadPixels(new Rect(2065,size.y-214,95,57),0,0);
+                sky.Apply();
+                var blue=sky.GetPixels32().Select(c=>(int)c.b).OrderBy(c=>c).ToArray();
+                Assert.That(blue[blue.Length/2],Is.InRange(43,59),"Transfer candidate sky at 01:41");
+            }
+            finally
+            {
+                RenderTexture.active=prior;
+                Object.DestroyImmediate(sky);
+            }
+            transfer.Require<GameButton>("options").onClick.Invoke();
+            yield return null;
+            Record("TransferFilter");
+            var autoPanel=transfer.Require<GameObject>("filter");
+            Assert.That(autoPanel.GetComponentsInChildren<Image>().Any(sprite=>sprite.sprite &&
+                SourceAssetKey.Of(sprite.sprite)==SourceAssetKey.Resolve("filter_main_bg") && sprite.type==Image.Type.Sliced),
+                Is.True,"Auto-selection retains the common framed gradient from 01:46");
+            transfer.Require<GameButton>("options").onClick.Invoke();
             var protectedRow=scroll.content.GetComponentsInChildren<GameButton>()
                 .Single(b=>b.transform.parent==scroll.content && b.gameObject.name==NodeLabel.Format(heroes[1].instanceId));
             var mask=protectedRow.GetComponent<BindingMap>().Require<Image>("focusShade");
@@ -143,6 +170,20 @@ namespace AstralOath.Client.Tests
             Assert.That(dialog.activeInHierarchy,Is.True);
             Assert.That(dialog.GetComponent<Image>().material.shader.name,Is.EqualTo("AstralOath/UI/SourceOverlay"));
             Record("TransferConfirm");
+            // At 01:45 the warning is 68 px above centre, leaving a clear gap
+            // above the buttons. Test final text positions after layout and fade.
+            var question=page.Require<BindingMap>("transferQuestion");
+            float GlyphCentre(string key)
+            {
+                var frame=new AnchorRenderScope.Frame();
+                render.Glyphs(frame,key,question.Require<GameText>(key));
+                var rows=frame.quads.SelectMany(q=>q.corners).Select(p=>size.y-p.y).ToArray();
+                Assert.That(rows,Is.Not.Empty,key);
+                return (rows.Min()+rows.Max())*.5f;
+            }
+            Assert.That(GlyphCentre("body"),Is.EqualTo(592f).Within(6));
+            Assert.That(GlyphCentre("confirmLabel"),Is.EqualTo(843f).Within(5));
+            Assert.That(GlyphCentre("cancelLabel"),Is.EqualTo(843f).Within(5));
             // The recording at 105s retains 36/255 of the white back arrow. Check the
             // rendered pixel, including the actual material, stacked fades and color space.
             render.Layer();

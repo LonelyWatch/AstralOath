@@ -11,7 +11,20 @@ internal sealed partial class SummonStore
     internal async Task<SummonStorage> ReadStorage(string player, CancellationToken ct)
     {
         await using var connection = await Open(ct);
-        return new SummonStorage(catalog.StorageCapacity, await ReadStoredItems(connection, null, player, ct));
+        // Show the remaining space in the chosen bag, not the storage limit.
+        // Opening an empty library must not grant starters or create a wallet.
+        await using var tx = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+        var items = await ReadStoredItems(connection, tx, player, ct);
+        using var query = Command(connection, tx, player, """
+            SELECT capacity, (SELECT COUNT(*) FROM inventory_hero WHERE player_id = @player AND realm_id = @realm)
+            FROM inventory_capacity WHERE player_id = @player AND realm_id = @realm AND starter_granted = TRUE;
+            """);
+        int? heroes = null;
+        await using (var row = await query.ExecuteReaderAsync(ct))
+            if (await row.ReadAsync(ct)) heroes = Math.Max(0, row.GetInt32(0) - row.GetInt32(1));
+        int artifacts = await InventoryStore.ReadArtifactRoom(connection, tx, player, ct);
+        await tx.CommitAsync(ct);
+        return new SummonStorage(catalog.StorageCapacity, items, heroes, artifacts);
     }
 
     internal async Task<SummonStorage> ClaimStorage(string player, SummonStorageClaim input, CancellationToken ct)
@@ -46,7 +59,8 @@ internal sealed partial class SummonStore
                 "summon_storage_item", item.InstanceId, null, ct);
         }
         await transaction.CommitAsync(ct);
-        return new SummonStorage(catalog.StorageCapacity, items.Where(x => !requested.Contains(x.InstanceId)).ToArray());
+        return new SummonStorage(catalog.StorageCapacity, items.Where(x => !requested.Contains(x.InstanceId)).ToArray(),
+            room.Heroes - heroes, room.Artifacts - (selected.Length - heroes));
     }
 
     private static async Task<SummonStorageItem[]> ReadStoredItems(MySqlConnection connection, MySqlTransaction? transaction,
@@ -179,5 +193,5 @@ internal sealed partial class SummonStore
 }
 
 internal sealed record SummonStorageClaim(string[]? InstanceIds);
-internal sealed record SummonStorage(int Capacity, SummonStorageItem[] Items);
+internal sealed record SummonStorage(int Capacity, SummonStorageItem[] Items, int? HeroRoom, int ArtifactRoom);
 internal sealed record SummonStorageItem(string Kind, string TemplateId, int Stars, string InstanceId);

@@ -39,40 +39,60 @@ namespace AstralOath.Client.Common
             }
         }
 
+        // A canvas can round-trip world-space dimensions by a few ten-thousandths
+        // of a design pixel on activation. This is not a resize. In particular,
+        // do not replace the authored resting pose when only the fitter wakes up.
+        private static bool SameSize(Vector2 a, Vector2 b) => (a - b).sqrMagnitude < .001f * .001f;
+
         public void EnsureLayout()
         {
-            if(applying||!content||!message||!background||!CanWrite)return;
-            var root=content.parent as RectTransform;var notice=(RectTransform)transform;
-            if(!root||root.rect.width<=0||root.rect.height<=0)return;
-            if(initialized&&previousRoot.Equals(root.rect.size)&&previousNotice.Equals(notice.rect.size))return;
-            applying=true;
+            if (applying || !content || !message || !background || !CanWrite) return;
+            var root = content.parent as RectTransform;
+            if (!root) return;
+            Vector2 viewport = root.rect.size;
+            if (viewport.x <= 0 || viewport.y <= 0) return;
+            var notice = (RectTransform)transform;
+            bool resized = !initialized || !SameSize(previousRoot, viewport);
+            if (!resized && SameSize(previousNotice, notice.rect.size)) return;
+
+            applying = true;
             try
             {
-                if(!initialized)basePosition=content.anchoredPosition;
-                // This presenter animates only vertically. Keep the horizontal
-                // centre exact instead of accumulating the old .02/.98 float asymmetry.
-                Vector2 motion=Vector2.up*(content.anchoredPosition.y-basePosition.y);
-                float left=.02f,right=left+.96f,top=599f/720f,height=140f/720f;
-                float bottom=1-top-height,upper=1-top;var span=new Vector2(right-left,upper-bottom);
-                var next=new Vector2(0,root.rect.height*(bottom+span.y*content.pivot.y));
-                content.anchorMin=Vector2.zero;content.anchorMax=Vector2.right;
-                content.sizeDelta=new Vector2(root.rect.width*(span.x-1),root.rect.height*span.y);
-                content.anchoredPosition=next+motion;
-                var size=notice.rect.size;
-                if(size.x>0&&size.y>0)
+                if (resized)
                 {
-                    Point(message,size,.08f,62f/140f-.445f/2f,.84f,.445f);
-                    // One source unit to the left, proportional to the fitter's current width.
-                    float bgLeft=-1f/624f,bgRight=bgLeft+1;
-                    background.anchorMin=Vector2.zero;background.anchorMax=Vector2.one;
-                    background.sizeDelta=new Vector2(size.x*(bgRight-bgLeft-1),0);
-                    background.anchoredPosition=new Vector2(size.x*(bgLeft+(bgRight-bgLeft)*background.pivot.x-.5f),0);
+                    // The 720-unit design puts the bottom 19 units offscreen.
+                    var target = new Vector2(0, (-19f + 140f * content.pivot.y) * (viewport.y / 720f));
+                    var position = content.anchoredPosition;
+                    if (!initialized && SameSize(position, target)) target = position;
+                    float motion = initialized ? position.y - basePosition.y : 0f;
+                    var size = new Vector2(-.04f * viewport.x, viewport.y * (140f / 720f));
+                    if (content.anchorMin != Vector2.zero) content.anchorMin = Vector2.zero;
+                    if (content.anchorMax != Vector2.right) content.anchorMax = Vector2.right;
+                    if (!SameSize(content.sizeDelta, size)) content.sizeDelta = size;
+                    var next = target + Vector2.up * motion;
+                    if (content.anchoredPosition != next) content.anchoredPosition = next;
+                    bool moved = !initialized || !basePosition.Equals(target);
+                    basePosition = target;
+                    initialized = true;
+                    previousRoot = viewport;
+                    if (moved) BaseChanged?.Invoke(target);
                 }
-                bool changed=!initialized||!basePosition.Equals(next);basePosition=next;initialized=true;
-                previousRoot=root.rect.size;previousNotice=notice.rect.size;
-                if(changed)BaseChanged?.Invoke(next);
+
+                // A fitted width change affects the two children only. Rewriting
+                // the animated parent here accumulated offsets across visibility changes.
+                var fitted = notice.rect.size;
+                if (fitted.x > 0 && fitted.y > 0 && !SameSize(previousNotice, fitted))
+                {
+                    Point(message, fitted, .08f, 62f / 140f - .445f / 2f, .84f, .445f);
+                    float bgLeft = -1f / 624f, bgRight = bgLeft + 1;
+                    background.anchorMin = Vector2.zero;
+                    background.anchorMax = Vector2.one;
+                    background.sizeDelta = new Vector2(fitted.x * (bgRight - bgLeft - 1), 0);
+                    background.anchoredPosition = new Vector2(fitted.x * (bgLeft + (bgRight - bgLeft) * background.pivot.x - .5f), 0);
+                    previousNotice = fitted;
+                }
             }
-            finally{applying=false;}
+            finally { applying = false; }
         }
         private static void Point(RectTransform rect,Vector2 parent,float left,float top,float width,float height)
         {

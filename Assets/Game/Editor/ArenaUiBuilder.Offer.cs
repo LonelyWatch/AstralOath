@@ -139,6 +139,13 @@ namespace AstralOath.Editor
             if (!artifact && !Has("infoPickup")) BuildPickupDetails(map, Add);
             if (!artifact && !Has("storageEmpty")) BuildStorageTabs(map, Add);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            if (!artifact)
+            {
+                if (!Has("storageBatch")) ConfigureLibrary(map, Add);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                ConfigureLibraryVisuals(map);
+                ConfigureRateContrast(map);
+            }
             map.Validate();
             if (artifact)
             {
@@ -230,6 +237,190 @@ namespace AstralOath.Editor
             add("storageEmptyLabel", Text(empty, "Description", null, 24, 0, .42f, 1, .44f,
                 ink, TextAlignmentOptions.Center));
             empty.gameObject.SetActive(false);
+        }
+
+        private static void ConfigureLibrary(BindingMap map, Action<string, Object> add)
+        {
+            var panel = (RectTransform)map.Require<GameText>("storageTitle").transform.parent;
+            // 2348 x 1320 recording at 02:24 and 02:26. LayoutTail fits the whole
+            // sheet on narrow screens rather than squeezing its right hand column.
+            const float px = 1080f / 1320f;
+            void Fit(RectTransform r, float x, float y, float w, float h)
+            {
+                r.anchorMin = r.anchorMax = Vector2.up;
+                r.pivot = Vector2.one * .5f;
+                r.sizeDelta = new Vector2(w, h) * px;
+                r.anchoredPosition = new Vector2(x + w * .5f, -y - h * .5f) * px;
+            }
+            RectTransform Box(string name, float x, float y, float w, float h)
+            {
+                var r = Area(panel, name, 0, 0, 0, 0);
+                Fit(r, x, y, w, h);
+                return r;
+            }
+            var muted = new Color32(166, 204, 210, 255);
+            GameText Label(RectTransform r, string key, int size, TextAlignmentOptions align, Color color)
+            {
+                var label = Text(r, "Label", null, size, 0, 0, 1, 1, color, align);
+                add(key, label);
+                return label;
+            }
+            void Rule(string name, float x, float y, float width)
+            {
+                var image = Paint(Box(name, x, y, width, 14), CommonArt("_bar_2"),
+                    new Color32(255, 255, 255, 52), sliced: true);
+                SourceOverlay.Apply(image);
+            }
+            GameButton Control(string key, string sprite, float x, float y, float w, float h, int size)
+            {
+                var r = Box(key, x, y, w, h);
+                var b = Button(r, CommonArt(sprite), Color.white);
+                PressSprites(b, CommonArt(sprite), CommonArt(sprite + "_p"));
+                add(key, b);
+                Label(r, key + "Label", size, TextAlignmentOptions.Center, Color.white);
+                add(key + "Ink", r.gameObject.AddComponent<CanvasGroup>());
+                return b;
+            }
+            var baseImage = panel.GetComponent<Image>();
+            baseImage.raycastTarget = true;
+            panel.sizeDelta = new Vector2(1746f, 1022f) * px;
+            panel.anchoredPosition = new Vector2(-15, 7) * px;
+            // Nothing on the sheet closes it implicitly. Only the surrounding
+            // scrim and the close hint should return to the summon screen.
+            var outside = map.Require<GameObject>("storagePanel");
+            var back = outside.AddComponent<GameButton>();
+            back.targetGraphic = outside.GetComponent<Image>();
+            back.transition = Selectable.Transition.None;
+            add("storageDismiss", back);
+            var surface = panel.gameObject.AddComponent<GameButton>();
+            surface.targetGraphic = baseImage;
+            surface.transition = Selectable.Transition.None;
+            add("storageSurface", surface);
+            var close = map.Require<GameButton>("storageClose");
+            var rect = (RectTransform)close.transform;
+            rect.SetParent(outside.transform, false);
+            close.image.sprite = null;
+            close.image.color = Color.clear;
+            close.transition = Selectable.Transition.None;
+            var hint = rect.GetComponentInChildren<GameText>(true);
+            hint.fontSize = 23;
+            hint.color = new Color32(255, 255, 255, 155);
+            hint.alignment = TextAlignmentOptions.MidlineLeft;
+            add("storageDismissLabel", hint);
+            var cross = Picture(rect, "Cross", Art("cm_icon_etcclose"), 0, 0, 1, 1, true);
+            cross.color = hint.color;
+            cross.rectTransform.anchorMin = cross.rectTransform.anchorMax = new Vector2(0, .5f);
+            cross.rectTransform.anchoredPosition = new Vector2(54, 0);
+            cross.rectTransform.sizeDelta = new Vector2(24, 24);
+
+            var title = map.Require<GameText>("storageTitle");
+            title.fontSize = 39;
+            title.fontStyle = FontStyles.Bold;
+            var line = panel.Find("Divider").GetComponent<Image>();
+            Fit(line.rectTransform, 22, 111, 1042, 30);
+            SourceOverlay.Apply(line);
+            var empty = (RectTransform)map.Require<GameObject>("storageEmpty").transform;
+            Fit(empty, 181, 542, 760, 111);
+            foreach (var ink in empty.GetComponentsInChildren<Graphic>(true))
+                ink.color = new Color32(141, 157, 169, 131);
+            foreach (var kind in new[] { "Hero", "Artifact" })
+            {
+                string key = "storage" + kind;
+                Fit((RectTransform)map.Require<GameButton>(key).transform, kind == "Hero" ? 605 : 817, 24, 212, 103);
+                map.Require<GameText>(key + "Label").fontSize = 30;
+                SourceOverlay.Apply(map.Require<GameObject>(key + "Selected").GetComponent<Image>());
+            }
+            Label(Box("StorageNotice", 51, 141, 663, 72), "storageHelp", 28, TextAlignmentOptions.MidlineLeft, muted);
+            Rule("ListRule", 48, 221, 1003);
+            Control("storageAll", "_btn_small_black", 767, 140, 184, 72, 28);
+            var mode = Box("BatchMode", 962, 140, 84, 72);
+            var modeButton = Button(mode, CommonArt("_btn_small_black"), Color.white);
+            modeButton.transition = Selectable.Transition.None;
+            add("storageBatch", modeButton);
+            add("storageBatchOn", Picture(mode, "Active", CommonArt("_btn_small_white"), 0, 0, 1, 1).gameObject);
+            add("storageBatchIcon", Picture(mode, "Check", CommonArt("cm_checkicon2"), 0, 0, 1, 1, true));
+            var veil = Paint(Box("SummaryShade", 1084, 15, 648, 991), null, new Color32(0, 0, 0, 58));
+            SourceOverlay.Apply(veil);
+            Label(Box("FreeSlots", 1118, 34, 580, 80), "storageRoom", 31, TextAlignmentOptions.MidlineLeft, muted);
+            Rule("RoomRule", 1115, 119, 596);
+            Rule("ActionsRule", 1115, 797, 596);
+            Label(Box("ChosenCount", 1115, 804, 596, 76), "storageCount", 31, TextAlignmentOptions.Center,
+                new Color32(169, 180, 191, 255));
+            Control("storageClear", "_btn_gold", 1117, 883, 287, 96, 31);
+            Control("storageConfirm", "_btn_green", 1416, 883, 287, 96, 31);
+            var picks = Box("ChosenSlots", 1116, 161, 588, 622);
+            add("storageSlots", picks);
+            for (int i = 0; i < 10; ++i)
+            {
+                var entry = Area(picks, "Slot" + i, 0, 0, 0, 0);
+                Fit(entry, i % 5 * 118, i / 5 * 123, 110, 110);
+                var button = Button(entry, CommonArt("_btn_small_black"), Color.white);
+                button.transition = Selectable.Transition.None;
+                Picture(entry, "Portrait", null, 0, 0, 1, 1, true);
+                entry.gameObject.SetActive(false);
+            }
+        }
+
+        private static void ConfigureLibraryVisuals(BindingMap map)
+        {
+            var panel = map.Require<GameText>("storageTitle").transform.parent;
+            panel.GetComponent<Image>().color = new Color32(248, 247, 243, 255);
+            panel.Find("SummaryShade").GetComponent<Image>().color = new Color32(0, 0, 0, 30);
+            var titleRule = panel.Find("Divider").GetComponent<Image>();
+            titleRule.pixelsPerUnitMultiplier = 1.8f;
+            foreach (string key in new[] { "storageClear", "storageConfirm" })
+                SourceOverlay.Apply(map.Require<GameButton>(key).image);
+
+            // The single selector uses one circular check. The multi-select state
+            // adds two trailing discs, keeping the check clear of the outlines.
+            var face = map.Require<Image>("storageBatchIcon");
+            var active = (RectTransform)map.Require<GameObject>("storageBatchOn").transform;
+            var disk = SummonArt("Panels/GlowWhiteCircle2");
+            face.sprite = disk;
+            face.color = new Color32(113, 113, 113, 255);
+            Place(face.rectTransform, .193f, .131f, .614f, .738f);
+            if (face.transform.childCount == 0)
+            {
+                var mark = Load<Sprite>(Common + "Textures/HeroRoster/CmIconCheckB.png");
+                Picture(face.rectTransform, "Tick", mark, .18f, .15f, .69f, .61f, true).color = Color.black;
+                for (int i = 2; i >= 0; --i)
+                {
+                    float x = .052f + i * .148f;
+                    Picture(active, "Ring" + i, disk, x - .027f, .086f, .659f, .828f, true);
+                    Picture(active, "Disc" + i, disk, x, .128f, .605f, .744f, true).color = Color.black;
+                }
+                Picture(active, "Tick", mark, .17f, .244f, .415f, .45f, true);
+            }
+        }
+
+        private static void ConfigureRateContrast(BindingMap map)
+        {
+            foreach (string kind in new[] { "Hero", "Artifact" })
+            {
+                var section = map.Require<GameText>("info" + kind + "Total").transform.parent;
+                var heading = section.GetChild(1).GetComponent<Image>();
+                // Honor the original display colour of the translucent heading band.
+                // The standard linear blend read 57/71/91 over the blue sheet.
+                heading.material = Load<Material>(SourceOverlay.MaterialPath);
+                heading.color = new Color32(110, 156, 210, 76);
+            }
+            foreach (string key in new[] { "infoRatesTabSelected", "infoNotesTabSelected" })
+                SourceOverlay.Apply(map.Require<GameObject>(key).GetComponent<Image>());
+            var header = (RectTransform)map.Require<GameObject>("infoPickup").transform;
+            header.sizeDelta = new Vector2(0, 169);
+            var hero = (RectTransform)map.Require<GameButton>("infoHeroInspect").transform;
+            var artifact = (RectTransform)map.Require<GameButton>("infoArtifactInspect").transform;
+            Place(hero, .026f, .045f, .453f, .88f);
+            Place(artifact, .555f, .03f, .453f, .89f);
+            var preview = map.Require<GameButton>("infoPreview");
+            SourceOverlay.Apply(preview.image);
+            var previewRect = (RectTransform)preview.transform;
+            if (!previewRect.Find("Magnifier"))
+                Picture(previewRect, "Magnifier", SummonArt("Panels/MoonZoom"), .048f, .175f, .162f, .65f, true)
+                    .color = new Color32(146, 146, 146, 255);
+            var text = map.Require<GameText>("infoPreviewLabel");
+            Place(text.rectTransform, .208f, 0, .72f, 1);
+            text.color = new Color32(152, 154, 158, 255);
         }
 
         private static void BuildRepeatHint(BindingMap map, Action<string, Object> add)

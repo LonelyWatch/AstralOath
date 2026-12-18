@@ -14,6 +14,26 @@ namespace AstralOath.Editor
         private const string PasswordEntryPath = Arena + "Res/Prefab/ArenaPasswordEntry.prefab";
         private const string ToastPath = Common + "Prefab/GameToast.prefab";
 
+        // Steady caption in the 155.35 s and 155.75 s frames of the
+        // 2026-12-19 01-50-26 recording, decoded from limited-range BT.709.
+        private static Color32 ToastInk => new Color32(98, 152, 223, 255);
+
+        public static void GenerateToastInkOnly()
+        {
+            // GameToast is nested in many windows. Preserve all owned RectTransforms,
+            // component file IDs and references while updating the caption.
+            var root = PrefabUtility.LoadPrefabContents(ToastPath);
+            try
+            {
+                var message = root.GetComponent<BindingMap>().Require<GameText>("message");
+                if (((Color32)message.color).Equals(ToastInk)) return;
+                message.color = ToastInk;
+                if (!PrefabUtility.SaveAsPrefabAsset(root, ToastPath))
+                    throw new System.InvalidOperationException(ToastPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         public static void GenerateSharedToast()
         {
             font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
@@ -57,7 +77,7 @@ namespace AstralOath.Editor
             // txt center is 78 units above the PNG bottom (popnoti=33,
             // txt=26, bg bottom=-19), hence 62/140 from its top.
             var message = Text(notice, "Message", null, 27, .08f, 62f / 140f - .445f / 2f, .84f, .445f,
-                new Color32(107, 189, 254, 255), TextAlignmentOptions.Center);
+                ToastInk, TextAlignmentOptions.Center);
             message.enableAutoSizing = true;
             message.fontSizeMin = 18;
             message.fontSizeMax = 27;

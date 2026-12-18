@@ -16,6 +16,7 @@ namespace AstralOath.Client.Home
         private Func<CancellationToken,Task> openArena,openBag;
         private Func<string,CancellationToken,Task> unavailable;
         public Func<CancellationToken,Task> OpenShop { private get; set; }
+        public Func<CancellationToken,Task> OpenFriends { private get; set; }
         public Func<CancellationToken,Task> OpenSettings { private get; set; }
         public Func<CancellationToken,Task> OpenDungeons { private get; set; }
 
@@ -55,7 +56,16 @@ namespace AstralOath.Client.Home
             }
             view.Bag.FeedbackSound=GameUiFeedback.Sound.InventoryOpen;view.Bag.Bind(scope,openBag??(token=>Unavailable("bag",token)));
             foreach(var id in HomeFeatureLabels.Drawer)
-            {if(id=="heroes")continue;string feature=id;view.Feature(feature).Bind(scope,token=>Unavailable(feature,token));}
+            {
+                if (id=="heroes") continue;
+                var button = view.Feature(id);
+                if (id=="friends" && OpenFriends!=null)
+                {
+                    HomeNavDisplay.Enable(button);
+                    button.Bind(scope,OpenFriends);
+                }
+                else button.Bind(scope,ct=>Unavailable(id,ct));
+            }
             foreach(var id in HomeFeatureLabels.Bottom)
             {
                 if (id == "settings" && OpenSettings != null)

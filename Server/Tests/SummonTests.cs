@@ -234,6 +234,10 @@ public sealed class SummonTests
             var results = receipt.GetProperty("results").EnumerateArray().ToArray();
             Assert.Equal(10, results.Length);
             Assert.All(results, result => Assert.True(result.GetProperty("inStorage").GetBoolean()));
+            var full = await client.GetFromJsonAsync<JsonElement>("/api/summon/storage", ct);
+            Assert.Equal(0, full.GetProperty("heroRoom").GetInt32());
+            Assert.Equal(0, full.GetProperty("artifactRoom").GetInt32());
+            Assert.Equal(10, full.GetProperty("items").GetArrayLength());
             var first = results[0];
             string instanceId = first.GetProperty("instanceId").GetString()!;
             using var whileFull = await client.PostAsJsonAsync("/api/summon/storage/claim", new { instanceIds = new[] { instanceId } }, ct);
@@ -243,9 +247,15 @@ public sealed class SummonTests
                 await Execute("DELETE FROM inventory_hero WHERE player_id = @player AND template_id = 'c1018' LIMIT 1;");
             else
                 await Execute("DELETE FROM inventory_artifact WHERE player_id = @player AND template_id = 'ef301' LIMIT 1;");
+            var available = await client.GetFromJsonAsync<JsonElement>("/api/summon/storage", ct);
+            bool firstHero = first.GetProperty("kind").GetString() == "hero";
+            Assert.Equal(firstHero ? 1 : 0, available.GetProperty("heroRoom").GetInt32());
+            Assert.Equal(firstHero ? 0 : 1, available.GetProperty("artifactRoom").GetInt32());
             using var claim = await client.PostAsJsonAsync("/api/summon/storage/claim", new { instanceIds = new[] { instanceId } }, ct);
             claim.EnsureSuccessStatusCode();
             var storage = await claim.Content.ReadFromJsonAsync<JsonElement>(ct);
+            Assert.Equal(0, storage.GetProperty("heroRoom").GetInt32());
+            Assert.Equal(0, storage.GetProperty("artifactRoom").GetInt32());
             var remaining = storage.GetProperty("items").EnumerateArray().ToArray();
             Assert.Equal(9, remaining.Length);
             Assert.DoesNotContain(remaining, item => item.GetProperty("instanceId").GetString() == instanceId);
@@ -268,6 +278,17 @@ public sealed class SummonTests
                 check.Parameters.AddWithValue("@player", playerId);
                 Assert.Equal(1, Convert.ToInt32(await check.ExecuteScalarAsync(ct)));
             }
+
+            await Execute("DELETE FROM inventory_hero WHERE player_id = @player AND template_id = 'c1018' LIMIT 10;");
+            await Execute("DELETE FROM inventory_artifact WHERE player_id = @player AND template_id = 'ef301' LIMIT 10;");
+            var ids = remaining.Select(item => item.GetProperty("instanceId").GetString()).ToArray();
+            using var batch = await client.PostAsJsonAsync("/api/summon/storage/claim", new { instanceIds = ids }, ct);
+            batch.EnsureSuccessStatusCode();
+            var after = await batch.Content.ReadFromJsonAsync<JsonElement>(ct);
+            int heroCount = remaining.Count(item => item.GetProperty("kind").GetString() == "hero");
+            Assert.Equal(10 - heroCount, after.GetProperty("heroRoom").GetInt32());
+            Assert.Equal(10 - (ids.Length - heroCount), after.GetProperty("artifactRoom").GetInt32());
+            Assert.Equal(0, after.GetProperty("items").GetArrayLength());
         }
         finally { await Execute("DELETE FROM arena_player WHERE id = @player;"); }
 

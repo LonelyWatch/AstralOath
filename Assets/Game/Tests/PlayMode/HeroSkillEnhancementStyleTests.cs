@@ -288,6 +288,30 @@ namespace AstralOath.Client.Tests
                     Assert.That(MedianBlue(12,349,48,134),Is.InRange(48,86),label+" left vignette");
                     if(label=="TrainingStarfield")
                         Assert.That(MedianBlue(1930,166,136,32),Is.InRange(15,44),"Training material list backing");
+                    else
+                    {
+                        // The two skill tabs at 03:01 and 03:14 both retain the dark
+                        // blue rim. Test an empty part of the title and the lower edge.
+                        Assert.That(MedianBlue(2065,157,125,71),Is.InRange(39,56),label+" upper panel");
+                        Assert.That(MedianBlue(2150,1110,95,57),Is.InRange(16,29),label+" lower panel");
+                        // At 03:14 the gold cap on the c1062 portrait centres on x=794.
+                        // The skill panel's centre and the character's origin differ.
+                        var warm=new System.Collections.Generic.List<int>();
+                        for(int x=650;x<995;x+=115)
+                        {
+                            sample.ReadPixels(new Rect(x,size.y-233,115,64),0,0);
+                            sample.Apply();
+                            var pixels=sample.GetPixels32();
+                            for(int pixel=0;pixel<115*64;pixel++)
+                            {
+                                int u=pixel%115;
+                                var color=pixels[pixel/115*sample.width+u];
+                                if(color.r>175 && color.g>130 && color.r>color.b)warm.Add(x+u);
+                            }
+                        }
+                        Assert.That(warm.Count,Is.GreaterThan(500),label+" missing portrait");
+                        Assert.That(warm.Average(),Is.EqualTo(795).Within(18),label+" c1062 framing");
+                    }
                 }
                 finally
                 {

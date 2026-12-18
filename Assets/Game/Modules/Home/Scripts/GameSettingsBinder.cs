@@ -22,7 +22,7 @@ namespace AstralOath.Client.Home
             this.playerName = playerName;
         }
 
-        public void Open(BindingScope scope, UIPanelBase.Panels panels, Action close)
+        public void Open(BindingScope scope, UIPanelBase.Panels panels, Action close, bool openAccount = false)
         {
             view.OpenScoped(panels, scope);
             scope.Add(PlayerPrefs.Save);
@@ -62,7 +62,7 @@ namespace AstralOath.Client.Home
             view.At<GameText>("version.value").text = Application.version;
             view.At<GameText>("interface.value").text = Language(locale.TextLocale);
             view.At<GameText>("dubbing.value").text = Language(locale.VoiceLocale);
-            Select("volume");
+            Select(openAccount ? "account" : "volume");
         }
 
         private string Language(string code) =>

@@ -43,7 +43,12 @@ namespace AstralOath.Client.PlayerProfile
             // Rank advances independently of profile edits. An older read or replayed action cannot undo it.
             if(Self?.rank?.available==true && (data.rank?.available!=true || data.rank.experience<Self.rank.experience))
                 data.rank=Self.rank;
-            if(Self!=null&&data.version==Self.version && Self.rank?.available==data.rank?.available &&
+            // The friend list and presence also change without a profile edit.
+            if(Self!=null&&data.version==Self.version &&
+                Self.friendCount==data.friendCount && Self.friendCapacity==data.friendCapacity &&
+                Self.friendRelation==data.friendRelation && Self.friendRelationId==data.friendRelationId &&
+                Self.online==data.online && Self.lastActiveSeconds==data.lastActiveSeconds &&
+                Self.rank?.available==data.rank?.available &&
                 Self.rank?.value==data.rank?.value && Self.rank?.experience==data.rank?.experience &&
                 Self.rank?.currentThreshold==data.rank?.currentThreshold && Self.rank?.nextThreshold==data.rank?.nextThreshold)return Self;
             Self=data;Changed?.Invoke(data);return data;
@@ -85,7 +90,7 @@ namespace AstralOath.Client.PlayerProfile
                 throw;
             }
         }
-        private static async Task<PlayerProfileData> AwaitPage(Task<PlayerProfileData> task,CancellationToken page)
+        internal static async Task<T> AwaitPage<T>(Task<T> task,CancellationToken page)
         {
             if(!page.CanBeCanceled)return await task;
             var cancelled=new TaskCompletionSource<bool>();using var registration=page.Register(()=>cancelled.TrySetResult(true));

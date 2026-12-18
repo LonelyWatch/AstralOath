@@ -22,14 +22,8 @@ namespace AstralOath.Client.FoundationDemo
 
         internal WindowFade OpenBanner(BindingScope opening)
         {
-            // The two layers together pass ~14% of bright lobby pixels in the recording.
-            // Leave the sliced dim intact and only set transmission on the black underlay.
-            const float transmission = .16f;
-            var veil = Dismiss.GetComponent<Image>();
-            var tint = veil.color;
-            tint.a = 1f - (QualitySettings.activeColorSpace == ColorSpace.Linear
-                ? Mathf.GammaToLinearSpace(transmission) : transmission);
-            veil.color = tint;
+            // The SourceOverlay material on the prefab already converts coverage to linear light.
+            // Reapplying that conversion here would erase the background when the banner opens.
             var banner = Banner;
             var scale = banner.localScale;
             var copy = new CanvasGroup[banner.childCount];

@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## 好友与传送
+
+`Scripts/StartupNavigation.Friends.cs` 绑定资料、邮件、聊天、顶部账户栏和账号设置入口。好友会话属于本次登录，窗口持有自己的资源与事件作用域。服务端需先启用 070 迁移。传送完成后由 `StartupNavigation.Transfer.cs` 请求通用奖励弹板的单排样式，奖励来自服务器收据。
+
 副本胜利的表现预读见 `Scripts/StartupNavigation.DungeonBattle.cs`。按战斗 ID 读取已完成收据，当前战斗确实升级且资源及时就绪时在 CLEAR 前展示升级，否则沿用结算后的提示。未提前显示的体力上限变化仍在结算后提示。离开战斗释放预览作用域。
 
 ## 英雄操作与战斗资料

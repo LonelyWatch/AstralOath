@@ -14,7 +14,9 @@ internal sealed record ProfileHero(string InstanceId, string TemplateId, int Lev
 internal sealed record PlayerProfileData(string PlayerId, string Uid, string RealmId, string DisplayName, string AvatarId,
     string Greeting, bool GreetingIsDefault, long Version, bool IsSelf, bool CanEdit,
     ProfileHero? RepresentativeHero, bool RepresentativeConfigured, ProfileVisibility Visibility,
-    AccountRank Rank, ProfileRecord SeasonRecord, ProfileRecord BestRecord);
+    AccountRank Rank, ProfileRecord SeasonRecord, ProfileRecord BestRecord,
+    int FriendCount, int FriendCapacity, string FriendRelation, string FriendRelationId,
+    bool Online, long LastActiveSeconds);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record ChatNotifications([property: JsonRequired] bool Hero5, [property: JsonRequired] bool Artifact5,
     [property: JsonRequired] bool GuildPromotion, [property: JsonRequired] bool GeneralChat);

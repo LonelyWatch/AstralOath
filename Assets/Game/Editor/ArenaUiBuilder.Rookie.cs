@@ -19,11 +19,23 @@ namespace AstralOath.Editor
         private const string RookieIcons = RookieFolder + "Icons/";
         private const float RookieScale = 1.5f;
 
-        [MenuItem("Tools/游戏主页/生成萌新签到")]
-        public static void GenerateRookie()
+        public static void InstallRookiePresentation()
+        {
+            PrepareRookieLabels();
+            Save(RookieBoard().gameObject, RookiePath);
+            Db.SaveAssets();
+        }
+
+        private static void PrepareRookieLabels()
         {
             font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
             labels = JsonUtility.FromJson<LabelFile>(NameFiles.ReadAllText(Assets[4].Path)).rows.ToDictionary(r => r.key, r => r.text);
+        }
+
+        [MenuItem("Tools/游戏主页/生成萌新签到")]
+        public static void GenerateRookie()
+        {
+            PrepareRookieLabels();
             ConfigureRookieArt();
             var art = Db.LoadAssetAtPath<RookieRewardArt>(RookieArtPath);
             if (!art)
@@ -166,19 +178,26 @@ namespace AstralOath.Editor
             RookieText(board, "Mail", "rookie.mail", 16.5f, -165, 274, 738, 62, grey, TextAlignmentOptions.Left);
             RookieText(board, "Streak", "rookie.streak", 24.5f, 414, -210, 269, 44, Color.white).fontStyle = FontStyles.Bold;
             RookieText(board, "Bonus", "rookie.bonus", 16.5f, 415, -99, 254, 53, grey);
-            RookieText(board, "Login", "rookie.login", 16.5f, 415, 159, 260, 28, new Color32(119, 177, 42, 255));
-            RookieText(board, "Hint", "rookie.hint", 16.5f, 415, 178, 260, 28, new Color32(178, 148, 108, 255));
+            RookieText(board, "Login", "rookie.login", 16.5f, 415, 159, 260, 28, new Color32(97, 141, 36, 255)).richText = true;
+            RookieText(board, "Hint", "rookie.hint", 16.5f, 415, 178, 260, 28, new Color32(143, 118, 87, 255));
 
             for (int i = 0; i < 14; i++)
                 links.Add(("day" + (i + 1), RookieSlot(board, "Day" + (i + 1),
                     i % 7 == 6 ? 154 : -481 + i % 7 * 99, i < 7 ? -9 : 129, true)));
             links.Add(("bonus1", RookieSlot(board, "BonusOne", 359, 45, false)));
             links.Add(("bonus2", RookieSlot(board, "BonusTwo", 468, 45, false)));
+            var warning = RookieNode(board, "RankWarning", 0, 0, 100, 43);
+            Paint(warning, SummonArt("cm_ballonsm"), Color.white, sliced: true).pixelsPerUnitMultiplier = 1 / RookieScale;
+            Paint(RookieNode(warning, "Pointer", 0, 19, 24, 14), SummonArt("cm_ballonsm_arrow"), Color.white);
+            RookieText(warning, "Reason", "rookie.rankWarning", 16.8f, 0, -1, 87, 28,
+                new Color32(142, 23, 15, 255)).fontStyle = FontStyles.Bold;
+            warning.gameObject.SetActive(false);
+            links.Add(("rankWarning", warning));
             var confirm = CommonButton(board, "Styles/Blue/ConfirmButton", "arena.confirm", 0, 0, 1, 1);
             RookiePlace((RectTransform)confirm.transform, 412.5f, 275.5f, 263, 71);
             var caption = confirm.GetComponent<BindingMap>().Require<GameText>("label");
             caption.fontSize = 32;
-            caption.rectTransform.anchoredPosition += new Vector2(0, 15);
+            caption.rectTransform.anchoredPosition += new Vector2(0, 19);
             PrefabUtility.RecordPrefabInstancePropertyModifications(caption.rectTransform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(caption);
             PrefabUtility.RecordPrefabInstancePropertyModifications(confirm.transform);
@@ -234,9 +253,10 @@ namespace AstralOath.Editor
             inspect.FeedbackSound = GameUiFeedback.Sound.Silent;
             var content = Area(root, "Content", 0, 0, 1, 1);
             var group = content.gameObject.AddComponent<CanvasGroup>();
-            var background = Paint(RookieNode(content, "Background", 0, 0, size, size), null, Color.white);
-            var icon = Paint(RookieNode(content, "Icon", 0, 0, size, size), null, Color.white);
-            var quantity = RookieText(content, "Quantity", null, daily ? 20 : 24, 0, size * .44f, size + 15, 31, Color.white);
+            var artSize = daily ? 85 : 107;
+            var background = Paint(RookieNode(content, "Background", 0, 0, artSize, artSize), null, Color.white);
+            var icon = Paint(RookieNode(content, "Icon", 0, 0, artSize, artSize), null, Color.white);
+            var quantity = RookieText(content, "Quantity", null, daily ? 20 : 24, 0, size * (daily ? .44f : .46f), size + 15, 31, Color.white);
             quantity.fontSharedMaterial = Load<Material>(AttendanceFolder + "MerurinQuantity.mat");
             quantity.fontStyle = FontStyles.Bold;
             quantity.enableAutoSizing = true;
@@ -254,7 +274,7 @@ namespace AstralOath.Editor
                 var day = RookieText(root, "Day", null, 16, 0, -39, 73, 26, Color.white);
                 day.fontSharedMaterial = quantity.fontSharedMaterial;
                 day.fontStyle = FontStyles.Bold;
-                var check = RookieImage(root, "Claimed", Common + "Textures/HeroRoster/CmIconCheckB", 0, 0, 30, 22);
+                var check = RookieImage(root, "Claimed", Common + "Textures/HeroRoster/CmIconCheckB", 0, 0, 32, 24);
                 check.color = new Color32(107, 193, 27, 255);
                 RookieImage(root, "RankLabel", Home + "Res/Textures/Header/HeroRank", -11, 61, 51.24f, 18.3f);
                 var rank = RookieText(root, "Rank", null, 18.3f, 22, 61, 23, 22, Color.white, TextAlignmentOptions.Right);

@@ -260,7 +260,8 @@ namespace AstralOath.Client.Summon
             var title=R("title");var header=(RectTransform)title.parent;
             float headerWidth=header.rect.width;
             Box(title,headerWidth*.13f,74.51996f,headerWidth*-.383f,488.699951f);
-            Box(R("help"),headerWidth*.029f,58.3199463f,headerWidth*-.3615f,491.4f);
+            // Keep the help glyph aligned with the back arrow, even on a tall display.
+            Box(R("help"),88,88,-headerWidth*.5f+298f,490f);
             var status=R("status");float pageWidth=((RectTransform)status.parent).rect.width;
             Box(status,pageWidth*.59f,59.4000244f,pageWidth*-.035f,-284.58f);
 
@@ -276,13 +277,17 @@ namespace AstralOath.Client.Summon
             var settingsClose=R("settingsClose");Box(settingsClose,settingsWidth*.3f,89.85599f,0,-245.376f);Label(settingsClose);
 
             var storageTitle=R("storageTitle");var storage=(RectTransform)storageTitle.parent;
-            Box(storage,((RectTransform)storage.parent).rect.width*.53f,918,0,0);
-            float storageWidth=storage.rect.width;
-            Box(storageTitle, storageWidth * .47f, 90, storageWidth * -.225f, 388);
-            map.Require<GameText>("storageTitle").alignment = TMPro.TextAlignmentOptions.MidlineLeft;
+            const float px=1080f/1320f;
+            Box(storage,1746*px,1022*px,-15*px,7*px);
+            float fit=Mathf.Min(1, (windowWidth-32)/storage.rect.width);
+            storage.localScale=new Vector3(fit,fit,1);
+            Box(storageTitle,505*px,90*px,-555*px,435*px);
+            map.Require<GameText>("storageTitle").alignment=TMPro.TextAlignmentOptions.MidlineLeft;
             var scroll=R("storageItems").GetComponentInParent<ScrollRect>(true);
-            Box((RectTransform)scroll.transform,storageWidth*.88f,646.272f,0,-15.606f);
-            var storageClose=R("storageClose");Box(storageClose,storageWidth*.265f,76.194f,storageWidth*-.0015f,-404.379f);Label(storageClose);
+            Box((RectTransform)scroll.transform,994*px,749*px,-328*px,-103*px);
+            var storageClose=R("storageClose");
+            Box(storageClose,245,64,0,-500);
+            Box(storageClose.GetComponentInChildren<GameText>(true).rectTransform,167,54,38,0);
 
             var resultTitle=R("resultTitle");float resultWidth=((RectTransform)resultTitle.parent).rect.width;
             Box(resultTitle,resultWidth*.5f,89.63995f,resultWidth*-.229f,468.180023f);
@@ -313,8 +318,13 @@ namespace AstralOath.Client.Summon
         {
             // Dismiss backdrops and blank-space blockers are pointer surfaces, not action buttons.
             // Transition.None alone still permits GameButton's child-graphic press tint.
-            foreach(string key in new[]{"infoClose","infoSurfaceInput","wishDismiss","wishSurfaceInput","revealDismiss"})
+            foreach(string key in new[]{"infoClose","infoSurfaceInput","wishDismiss","wishSurfaceInput","revealDismiss",
+                "storageClose","storageDismiss","storageSurface","storageBatch"})
                 Button(key).KeepBrightnessOnPress=true;
+            _ = Items("storageSlots");
+            _ = Button("storageConfirm");
+            _ = Button("storageClear");
+            _ = Button("storageAll");
             _ = Panel("noticeToast");
             _ = Panel("resultHint");
             foreach (string key in ButtonKeys) Button(key);

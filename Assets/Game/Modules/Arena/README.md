@@ -1,5 +1,9 @@
 # Arena
 
+## 临时藏书库文案
+
+`Configs/ArenaZhHans.json` 的 `summon.storage.*` 提供英雄和神器两个分页的容量、选择、清空、领取和失败提示。数量参数由召唤模块按本次接口结果填入。
+
 召唤页的单抽文案、保证召唤页签及保管箱空态分别使用 `Configs/ArenaZhHans.json` 的 `summon.draw.single`、`summon.info.guarantee`、`summon.storage.empty`。
 
 ## 备战选人

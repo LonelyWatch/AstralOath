@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 好友与浮层
+
+`ArenaUiBuilder.BuildFriends` 生成 PlayerProfile 的 `FriendWindow`，依赖同模块的 `FriendHall.asset` 与 `FriendSent.wav`。与 `BuildPlayerProfileAssets` 共用删除确认和资料展示资源。调整底色时，`InfoModalAuthor.UpdateBackdrop`、`ArenaUiBuilder.UpdateNoticeBackdrop` 和 `DungeonPauseAuthor.Generate` 分别维护通用信息、横向提示与战斗暂停。深灰预设由 `SourceOverlay.Apply` 登记到 Common 材质目录。
+
 ## 编队与资料入口
 
 `ArenaUiBuilder.GenerateHeroRosterCard` 更新独立横条。已有编队运行 `TeamFormAuthor.InstallSeatIcon` 更新内嵌横条、位置按钮和四个通用等级牌，重连竞技场别名。`ArenaUiBuilder.InstallHeroActions` 更新英雄管理与传送，`GenerateEnemyInfo` 将免疫折叠区加入英雄资料预制。`GenerateSummonUiOnly` 更新召唤入口和神器对比面板。后两者只处理相应模板，完整构建也使用相同配置。

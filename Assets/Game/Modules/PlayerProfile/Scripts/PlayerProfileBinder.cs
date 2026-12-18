@@ -18,6 +18,8 @@ namespace AstralOath.Client.PlayerProfile
 {
     public sealed class PlayerProfileBinder
     {
+        public Func<PlayerProfileData,string,CancellationToken,Task<bool>> FriendAction { get; set; }
+
         private readonly UIPanelBase.Panels panels;
         private readonly PlayerProfile view;private readonly BindingScope scope;private readonly PlayerProfileSession session;
         private readonly WindowCoordinator windows;private readonly Action close;private readonly Action<string> unavailable;private readonly Action<string> copy;
@@ -38,6 +40,9 @@ namespace AstralOath.Client.PlayerProfile
             copy=copyId??(value=>GUIUtility.systemCopyBuffer=value);
             accountAvatar = PlayerAvatar.FromInstance(Get<GameObject>("avatarRoot"));
             portrait=new HeroRosterPortrait(Get<RawImage>("portrait"),1024,true,positionOffset:720,framing:1.07f);
+            // Keep the face on the card as weapons and capes extend beyond the frame.
+            portrait.FrameToStage((RectTransform)Get<RawImage>("portrait").transform.parent,690f,
+                new Vector2(.5f,0f),new Vector2(0f,12f));
             accountAvatar.Set(null);
             if (characterArt != null)
             {
@@ -51,6 +56,7 @@ namespace AstralOath.Client.PlayerProfile
             Hook(scope,"close",()=>{if(!windows.TryCloseOverlay())close();});Hook(scope,"closeLabelButton",()=>close());
             Get<GameButton>("close").KeepBrightnessOnPress=true;
             Hook(scope,"copyId",()=>{if(string.IsNullOrEmpty(current?.uid))return;copy(current.uid);Notice("copied");});
+            Hook(scope,"friendAction",()=>_=HandleFriendAction());
             Hook(scope,"nickname",()=>OpenEditor("nickname"));Hook(scope,"greeting",()=>OpenEditor("greeting"));
             Hook(scope,"seasonPrivacy",()=>_=SetVisibility(true));Hook(scope,"bestPrivacy",()=>_=SetVisibility(false));
             foreach(string key in new[]{"representative","support","frame","customCard"})
@@ -96,7 +102,16 @@ namespace AstralOath.Client.PlayerProfile
             rank.text = hasRank ? current.rank.value.ToString(CultureInfo.InvariantCulture) : "";
             rank.enabled = hasRank;
             Get<GameText>("rankUnknown").enabled = !hasRank;
-            Get<GameText>("greetingText").text=current.greetingIsDefault?L("greetingDefault"):current.greeting??"";
+            Get<GameText>("friends").text=current.friendCapacity>0 && current.friendCount>=0
+                ?string.Format(CultureInfo.InvariantCulture,L("friendsCount"),current.friendCount,current.friendCapacity)
+                :L("friends");
+            string greeting=current.greetingIsDefault?L("greetingDefault"):current.greeting??"";
+            Get<GameButton>("greeting").gameObject.SetActive(current.isSelf);
+            Get<GameText>("greetingText").text=greeting;
+            Get<GameText>("greetingText").enabled=current.isSelf;
+            Get<GameButton>("support").gameObject.SetActive(current.isSelf);
+            Get<GameObject>("otherActions").SetActive(!current.isSelf);
+            if(!current.isSelf)RenderOther(greeting);
             Record("season",current.seasonRecord);Record("best",current.bestRecord);
             bool own=current.isSelf&&current.canEdit;
             Get<GameObject>("selfActions").SetActive(own);Get<GameButton>("nickname").gameObject.SetActive(own);
@@ -123,6 +138,64 @@ namespace AstralOath.Client.PlayerProfile
             // Representative and support are distinct selections. No support authority exists in this contract yet.
             Get<Image>("supportAvatar").sprite=null;Get<Image>("supportAvatar").transform.parent.gameObject.SetActive(false);
         }
+        private static string ActionFor(PlayerProfileData subject)
+        {
+            if(subject==null||subject.isSelf)return null;
+            if(subject.friendRelation!="none"&&string.IsNullOrWhiteSpace(subject.friendRelationId))return null;
+            switch(subject.friendRelation)
+            {
+                case "none":return "request";
+                case "incoming":return "accept";
+                case "outgoing":return "cancel";
+                case "friend":return "remove";
+                default:return null;
+            }
+        }
+
+        private void RenderOther(string greeting)
+        {
+            Get<GameText>("otherGreeting").text=greeting;
+            string lastActive=PlayerProfileLabels.Activity(current.online,current.lastActiveSeconds);
+            Get<GameText>("lastActive").text=lastActive;
+            Get<GameText>("lastSeen").enabled=lastActive.Length>0;
+            var button=Get<GameButton>("friendAction");
+            string kind=ActionFor(current);
+            button.gameObject.SetActive(kind!=null&&FriendAction!=null);
+            button.interactable=kind!=null&&!saving;
+            Get<GameText>("friendActionLabel").text=kind==null?"":L(kind=="cancel"?"cancelFriend":kind);
+        }
+
+        private async Task HandleFriendAction()
+        {
+            var action=FriendAction;
+            string kind=ActionFor(current);
+            if(Closed||loading||saving||kind==null||action==null||read==null||read.IsCancellationRequested)return;
+            int mine=generation;
+            var owner=read.Token;
+            var button=Get<GameButton>("friendAction");
+            saving=true;
+            button.interactable=false;
+            try
+            {
+                // The same owner cancels confirmation and transport when a different profile is opened.
+                bool changed=await action(current,kind,owner);
+                if(changed&&!owner.IsCancellationRequested&&!Closed&&mine==generation)close();
+            }
+            catch(OperationCanceledException)when(owner.IsCancellationRequested){}
+            catch(Exception error)when(IsRequestError(error))
+            {
+                if(!Closed&&mine==generation&&!owner.IsCancellationRequested)Notice("error");
+            }
+            finally
+            {
+                if(!Closed&&mine==generation)
+                {
+                    saving=false;
+                    if(button)button.interactable=!owner.IsCancellationRequested;
+                }
+            }
+        }
+
         private void Record(string prefix,ProfileRecord record)
         {
             // No authority-backed rank records exist yet. Never turn an unknown payload into a sample bronze badge.

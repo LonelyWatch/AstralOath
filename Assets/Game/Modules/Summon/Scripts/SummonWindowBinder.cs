@@ -175,9 +175,7 @@ namespace AstralOath.Client.Summon
             Hook("infoRatesTab", _ => ShowRateTab(true));
             Hook("wish", _ => ShowWishes());
             Hook("help", ct => OpenHelp?.Invoke(ct)??ShowInfo());
-            Hook("storage", OpenStorage);
-            Hook("storageHero", _ => ShowStorage(false));
-            Hook("storageArtifact", _ => ShowStorage(true));
+            BindStorage();
             Hook("settings", _ => { ShowPanel("settingsPanel"); return Task.CompletedTask; });
             Hook("previewToggle", _ =>
             {
@@ -214,7 +212,6 @@ namespace AstralOath.Client.Summon
                 wishArtifacts.UnionWith(state.wishArtifactCandidates.Take(7));
                 return ShowWishCategory(wantsArtifacts);
             });
-            Hook("storageClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("resultClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("resultAgain", _ => CanRepeat(Banner)
                 ? Quote(lastReceipt.count, RepeatPayment(lastReceipt)) : Task.CompletedTask);
@@ -469,13 +466,16 @@ namespace AstralOath.Client.Summon
             RenderQuoteCost(quote, banner);
             var focus = CurrentFeature?.heroId ?? banner.featuredHero;
             bool showFeatured = !string.IsNullOrEmpty(focus);
-            view.Panel("confirmHeroRow").SetActive(showFeatured);
+            // The bookmark ten-draw shows only the cost and the player's balance
+            // for a single pickup. Shared guarantees and mystic offers keep their row.
+            bool compact = count == 10 && payment == Bookmarks && HasPickupCards;
+            view.Panel("confirmHeroRow").SetActive(showFeatured && !compact);
             images.Thumb(view.Image("confirmHeroPortrait"),showFeatured ? focus : null);
             view.Text("confirmHeroName").text = banner.featuredHeroes?.Length > 1
                 ? banner.title : showFeatured ? Name("hero", focus) : "";
             view.Text("confirmHeroPity").richText = true;
             view.Text("confirmHeroPity").text = showFeatured ? GuaranteeHint(banner, confirmation: true) : "";
-            view.LayoutConfirmation(showFeatured);
+            view.LayoutConfirmation(showFeatured && !compact);
             ShowPanel("confirmPanel");
             return Task.CompletedTask;
         }
@@ -701,50 +701,217 @@ namespace AstralOath.Client.Summon
             storage = await api.StorageAsync(token);
             token.ThrowIfCancellationRequested();
             ShowPanel("storagePanel");
+            storageBatch = false;
             storageArtifacts = storage.items?.FirstOrDefault()?.kind == "artifact";
             RenderStorage();
         }
 
-        private bool storageArtifacts;
-        private readonly List<RectTransform> storageRows = new();
-        private Task ShowStorage(bool artifacts)
+        private const int ClaimLimit = 10;
+        private bool storageArtifacts, storageBatch;
+        private readonly List<SummonReward> chosenRewards = new();
+        private readonly List<BindingMap> storageRows = new();
+        private int? StorageRoom => storageArtifacts ? storage.artifactRoom : storage.heroRoom;
+        private int StorageLimit => Mathf.Clamp(StorageRoom ?? ClaimLimit, 0, ClaimLimit);
+        private bool OnStorageTab(SummonReward item) => (item.kind == "artifact") == storageArtifacts;
+
+        private void BindStorage()
         {
-            if (storage == null) return Task.CompletedTask;
+            Hook("storage", OpenStorage);
+            // A local choice must not repaint the featured actor or restart the
+            // banner behind this modal. Only opening and claiming issue requests.
+            void Local(string key, Action action)
+            {
+                var button = view.Button(key);
+                UnityAction changed = () =>
+                {
+                    if (!busy && button && button.isActiveAndEnabled && button.IsInteractable()) action();
+                };
+                button.onClick.AddListener(changed);
+                screen.Add(() => { if (button) button.onClick.RemoveListener(changed); });
+            }
+            Local("storageHero", () => ShowStorage(false));
+            Local("storageArtifact", () => ShowStorage(true));
+            Hook("storageDismiss", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
+            Hook("storageClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
+            Hook("storageConfirm", ClaimStorage);
+            Local("storageClear", () =>
+            {
+                chosenRewards.Clear();
+                RefreshSelection();
+            });
+            Local("storageBatch", () =>
+            {
+                storageBatch = !storageBatch;
+                if (!storageBatch) chosenRewards.Clear();
+                notice.Show(L(storageBatch ? "storage.batch" : "storage.single"), screen);
+                RefreshSelection();
+            });
+            Local("storageAll", () =>
+            {
+                if (StorageLimit == 0)
+                {
+                    notice.Show(L("storage.full"), screen);
+                    return;
+                }
+                storageBatch = true;
+                chosenRewards.Clear();
+                chosenRewards.AddRange(storage.items.Where(OnStorageTab).Take(StorageLimit));
+                RefreshSelection();
+            });
+            var slots = view.Items("storageSlots");
+            for (int i = 0; i < slots.childCount; i++)
+            {
+                int index = i;
+                var slot = slots.GetChild(i).GetComponent<GameButton>();
+                UnityAction remove = () =>
+                {
+                    if (!busy && slot && slot.isActiveAndEnabled && index < chosenRewards.Count)
+                    {
+                        chosenRewards.RemoveAt(index);
+                        RefreshSelection();
+                    }
+                };
+                slot.onClick.AddListener(remove);
+                screen.Add(() => { if (slot) slot.onClick.RemoveListener(remove); });
+            }
+        }
+
+        private void ShowStorage(bool artifacts)
+        {
+            if (storage == null) return;
+            if (artifacts != storageArtifacts) chosenRewards.Clear();
             storageArtifacts = artifacts;
             bool any = false;
             for (int i = 0; i < storageRows.Count; i++)
             {
-                bool visible = (storage.items[i].kind == "artifact") == artifacts;
+                bool visible = OnStorageTab(storage.items[i]);
                 storageRows[i].gameObject.SetActive(visible);
                 any |= visible;
             }
             view.Panel("storageHeroSelected").SetActive(!artifacts);
             view.Panel("storageArtifactSelected").SetActive(artifacts);
             view.Panel("storageEmpty").SetActive(!any);
+            view.Text("storageHelp").text = L(artifacts ? "storage.artifacts" : "storage.heroes");
+            view.Text("storageRoom").text = StorageRoom is int free
+                ? F("storage.room", free) : F("storage.used", storageRows.Count, storage.capacity);
+            SetStorageAction("storageAll", any);
             var scroll = view.Items("storageItems").GetComponentInParent<ScrollRect>(true);
             scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1f;
-            return Task.CompletedTask;
+            RefreshSelection();
+        }
+
+        private void SetStorageAction(string key, bool enabled)
+        {
+            var button = view.Button(key);
+            button.KeepBrightnessWhenDisabled = true;
+            button.interactable = enabled;
+            view.Group(key + "Ink").alpha = enabled ? 1f : .32f;
+        }
+
+        private void ToggleStorage(SummonReward item)
+        {
+            if (!OnStorageTab(item)) return;
+            if (!chosenRewards.Remove(item))
+            {
+                if (!storageBatch) chosenRewards.Clear();
+                if (chosenRewards.Count >= StorageLimit)
+                {
+                    notice.Show(StorageLimit < ClaimLimit ? L("storage.full") : F("storage.limit", ClaimLimit), screen);
+                    return;
+                }
+                chosenRewards.Add(item);
+            }
+            RefreshSelection();
+        }
+
+        private void RefreshSelection()
+        {
+            view.Panel("storageBatchOn").SetActive(storageBatch);
+            view.Image("storageBatchIcon").gameObject.SetActive(!storageBatch);
+            view.Text("storageCount").text = F("storage.choice", chosenRewards.Count, ClaimLimit);
+            SetStorageAction("storageClear", chosenRewards.Count > 0);
+            SetStorageAction("storageConfirm", chosenRewards.Count > 0);
+            var slots = view.Items("storageSlots");
+            for (int i = 0; i < slots.childCount; ++i)
+            {
+                var slot = slots.GetChild(i);
+                var icon = slot.GetChild(0).GetComponent<Image>();
+                slot.gameObject.SetActive(i < chosenRewards.Count);
+                if (i >= chosenRewards.Count) { images.Clear(icon); continue; }
+                var item = chosenRewards[i];
+                if (!storageArtifacts) images.Thumb(icon, item.templateId);
+                else
+                {
+                    images.Clear(icon);
+                    SetImage(icon, artifactArt.Find(item.templateId)?.combatIcon);
+                }
+            }
+            for (int i = 0; i < storageRows.Count; ++i)
+            {
+                var item = storage.items[i];
+                if (!OnStorageTab(item)) continue;
+                string stars = F("entry.stars", item.stars);
+                storageRows[i].Require<GameText>("detail").text =
+                    chosenRewards.Contains(item) ? stars + "   " + L("storage.selected") : stars;
+            }
+        }
+
+        private async Task ClaimStorage(CancellationToken token)
+        {
+            if (chosenRewards.Count == 0 || chosenRewards.Count > StorageLimit) return;
+            string[] ids = chosenRewards.Select(item => item.instanceId).ToArray();
+            try
+            {
+                storage = await api.ClaimAsync(ids, token);
+            }
+            catch (SummonRequestException error) when (error.Status is 409 or 404)
+            {
+                // The account's free space or the library may have changed since opening.
+                storage = await api.StorageAsync(token);
+                token.ThrowIfCancellationRequested();
+                notice.Show(L(error.Code == "inventory_full" ? "storage.full" : "status.error"), screen);
+            }
+            catch (Exception error) when (error is IOException or HttpRequestException)
+            {
+                token.ThrowIfCancellationRequested();
+                notice.Show(L("status.error"), screen);
+                return;
+            }
+            token.ThrowIfCancellationRequested();
+            RenderStorage();
         }
 
         private void RenderStorage()
         {
             Clear("storageItems");
-            var items = storage.items ?? Array.Empty<SummonReward>();
             storageRows.Clear();
-            view.Text("storageTitle").text = F("storage.title", items.Length, storage.capacity);
+            chosenRewards.Clear();
+            view.Text("storageTitle").text = L("storage.title");
             view.Text("storageHeroLabel").text = L("entry.hero");
             view.Text("storageArtifactLabel").text = L("entry.artifact");
             view.Text("storageEmptyLabel").text = L("storage.empty");
-            foreach (var item in items)
-                storageRows.Add(AddRow("storageItems", Name(item.kind, item.templateId), F("entry.stars", item.stars) + "   " + L("storage.claim"),
-                    item.kind=="artifact" ? artifactArt.Find(item.templateId)?.portrait : null, async token =>
-                    {
-                        storage = await api.ClaimAsync(new[] { item.instanceId }, token);
-                        token.ThrowIfCancellationRequested();
-                        RenderStorage();
-                    },item.kind=="hero"?item.templateId:null));
-            _ = ShowStorage(storageArtifacts);
+            view.Text("storageAllLabel").text = L("storage.all");
+            view.Text("storageClearLabel").text = L("storage.clear");
+            view.Text("storageConfirmLabel").text = L("storage.claim");
+            view.Text("storageDismissLabel").text = L("storage.dismiss");
+            var parent = view.Items("storageItems");
+            foreach (var item in storage.items ?? Array.Empty<SummonReward>())
+            {
+                var row = Object.Instantiate(view.RowTemplate, parent).GetComponent<BindingMap>();
+                row.Require<GameText>("name").text = Name(item.kind, item.templateId);
+                var icon = row.Require<Image>("icon");
+                icon.preserveAspect = true;
+                if (item.kind == "artifact") SetImage(icon, artifactArt.Find(item.templateId)?.combatIcon);
+                else images.Sprite(icon, item.templateId, CharacterSpriteUse.Card);
+                var button = row.Require<GameButton>("button");
+                button.onClick.AddListener(() =>
+                {
+                    if (!busy && button && button.isActiveAndEnabled) ToggleStorage(item);
+                });
+                storageRows.Add(row);
+            }
+            ShowStorage(storageArtifacts);
         }
 
         private async Task ShowReceipt(SummonReceipt receipt, CancellationToken windowToken, bool recovered = false)
@@ -989,21 +1156,6 @@ namespace AstralOath.Client.Summon
         }
 
         private static string RepeatPayment(SummonReceipt receipt) => receipt.payment == Free ? Bookmarks : receipt.payment;
-
-        private RectTransform AddRow(string parent, string name, string detail, Sprite icon, Func<CancellationToken, Task> click, string hero = null)
-        {
-            var instance = Object.Instantiate(view.RowTemplate, view.Items(parent));
-            var bindings = instance.GetComponent<BindingMap>();
-            bindings.Require<GameText>("name").text = name;
-            bindings.Require<GameText>("detail").text = detail;
-            SetImage(bindings.Require<Image>("icon"), icon);
-            var button = bindings.Require<GameButton>("button");
-            button.interactable = click != null;
-            if (click != null) button.onClick.AddListener(() => RunClick(click, allowBusy: false));
-            instance.SetActive(true);
-            if(hero!=null) images.Sprite(bindings.Require<Image>("icon"),hero,CharacterSpriteUse.Card);
-            return (RectTransform)instance.transform;
-        }
 
         private void Clear(string list)
         {

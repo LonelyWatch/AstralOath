@@ -22,7 +22,10 @@ namespace AstralOath.Editor
             {
                 root.anchorMin=Vector2.zero;root.anchorMax=Vector2.one;root.offsetMin=root.offsetMax=Vector2.zero;
                 var canvas=root.gameObject.AddComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=31002;root.gameObject.AddComponent<GraphicRaycaster>();
-                var blocker=root.gameObject.AddComponent<Image>();blocker.color=new Color(0,0,0,.68f);
+                var blocker=root.gameObject.AddComponent<Image>();
+                // The HUD disappears at 05:05.5. Fit the arch and wall before/after the cut.
+                blocker.color=new Color32(23,23,23,175);
+                SourceOverlay.Apply(blocker);
                 var close=Rect(root,"Close",Vector2.zero,Vector2.zero);close.anchorMin=Vector2.zero;close.anchorMax=Vector2.one;close.offsetMin=close.offsetMax=Vector2.zero;
                 var closeImage=close.gameObject.AddComponent<Image>();closeImage.color=Color.clear;
                 var closeButton=close.gameObject.AddComponent<GameButton>();closeButton.targetGraphic=closeImage;

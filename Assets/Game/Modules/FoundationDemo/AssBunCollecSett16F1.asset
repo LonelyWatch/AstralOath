@@ -155,6 +155,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/GameSettings.prefab
+        CollectorGUID: 8f52f7ec72992fb4ba09a2e31adf3cc5
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Home/Configs/HomeHeroArt.asset
         CollectorGUID: 5bff0c3434a542a4da9cb057d9519fbf
         CollectorType: 0
@@ -267,6 +275,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/PlayerProfile/Res/Prefab/FriendWindow.prefab
+        CollectorGUID: 62a1d8f5423d8924aa0a798a5f0f3ad9
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Home/Res/Prefab/HeroInformation.prefab
         CollectorGUID: 86bc14884c5d8e244aa210d2b1e2b2a5
         CollectorType: 0
@@ -299,6 +315,22 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/RookieCalendar.prefab
+        CollectorGUID: 4dd9437bd90d14746adb2e276adc1a40
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
+      - CollectPath: Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset
+        CollectorGUID: f4300c860a9a3d14aba33df9814399a4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Home/Res/Prefab/HelpPanel.prefab
         CollectorGUID: 31850b716737a604da878762ace8cda3
         CollectorType: 0
@@ -459,6 +491,86 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/Prefab/DungeonMenu.prefab
+        CollectorGUID: 699b0f021de89954d919edc0e8ffc986
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab
+        CollectorGUID: 7b656e527376dc64c9efe949fc096994
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReward.prefab
+        CollectorGUID: 8a654aeea7eb97342a51cd73a210ddfb
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/Dungeons/Res/DungeonArt.asset
+        CollectorGUID: cc8c7b8d13c90d64fb5691c906aa799d
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
+      - CollectPath: Assets/Game/Modules/Dungeons/Configs/Labels.json
+        CollectorGUID: d0a0a8bd32614b9a9086a901db69ec1c
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/MonsterArtIndex.asset
+        CollectorGUID: 1ff730b833038a044a5745eb7d0ea7ba
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData:
+      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/Ui/MonsterUiIndex.asset
+        CollectorGUID: 5a9c354f771d91b42afa09e069fb69f3
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData:
+      - CollectPath: Assets/Game/Common/Res/Prefab/ItemTooltip.prefab
+        CollectorGUID: 79e2dfcb8d249b64986d726e1ecc7dce
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData:
+      - CollectPath: Assets/Game/Common/Res/Prefab/TeamFormation.prefab
+        CollectorGUID: 5f5122f56bb138049bac1595594d25c4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
+      - CollectPath: Assets/Game/Common/Res/Atlas/FormationCtrl.spriteatlasv2
+        CollectorGUID: d9e2839f5742e6d46856bdbffd3744a4
+        CollectorType: 0
+        AddressRuleName: HomeArenaAddressRule
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/SummonStage.asset
         CollectorGUID: 1c8b95e46564209428d42f538115c56a
         CollectorType: 0
@@ -473,69 +585,21 @@ MonoBehaviour:
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackSeparately
         FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/IseriaSkillLoop/IseriaSkillLoop.asset
         CollectorGUID: c3ed11a148d907241aebfa95ca1e0362
         CollectorType: 0
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackSeparately
         FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
+        AssetTags:
+        UserData:
       - CollectPath: Assets/Game/Modules/Summon/Res/Presentation/RaviSkillLoop/RaviSkillLoop.asset
         CollectorGUID: b9e90c9f1c2902245b8a7757110140f4
         CollectorType: 0
         AddressRuleName: HomeArenaAddressRule
         PackRuleName: PackSeparately
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: 
-      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/MonsterArtIndex.asset
-        CollectorGUID: 1ff730b833038a044a5745eb7d0ea7ba
-        CollectorType: 0
-        AddressRuleName: HeroUiCollect
-        PackRuleName: PackSeparately
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: monster/art
-      - CollectPath: Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/Ui/MonsterUiIndex.asset
-        CollectorGUID: 5a9c354f771d91b42afa09e069fb69f3
-        CollectorType: 0
-        AddressRuleName: HeroUiCollect
-        PackRuleName: PackSeparately
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: monster/ui
-      - CollectPath: Assets/Game/Common/Res/Prefab/ItemTooltip.prefab
-        CollectorGUID: 79e2dfcb8d249b64986d726e1ecc7dce
-        CollectorType: 0
-        AddressRuleName: HeroUiCollect
-        PackRuleName: PackSeparately
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: common/item-tooltip
-      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/GameSettings.prefab
-        CollectorGUID: 8f52f7ec72992fb4ba09a2e31adf3cc5
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackDirectory
-        FilterRuleName: CollectAll
-        AssetTags:
-        UserData:
-      - CollectPath: Assets/Game/Modules/Home/Res/Prefab/RookieCalendar.prefab
-        CollectorGUID: 4dd9437bd90d14746adb2e276adc1a40
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackDirectory
-        FilterRuleName: CollectAll
-        AssetTags:
-        UserData:
-      - CollectPath: Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset
-        CollectorGUID: f4300c860a9a3d14aba33df9814399a4
-        CollectorType: 0
-        AddressRuleName: HomeArenaAddressRule
-        PackRuleName: PackDirectory
         FilterRuleName: CollectAll
         AssetTags:
         UserData:

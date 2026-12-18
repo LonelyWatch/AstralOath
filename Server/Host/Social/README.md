@@ -1,14 +1,37 @@
-# 玩家资料与公共频道
+# 玩家资料、好友与公共频道
 
 玩家资料的代表英雄从当前可开放的库存中选择，旧头像仍使用保存的资料设置。[英雄开放分界](../../../Config/HeroRelease/README.md)
 
-`AstralOath.Server.Social` 经 `AddSocial` / `MapSocial` 接入Host；`PlayerProfileStore`、`ChannelChatStore` 分别拥有资料及聊天/偏好事务。`ChannelChatEvents` 是DI拥有、容量1合并失效通知的进程内集合，不存正文。鉴权复用Arena Bearer，区服由服务器固定为 `undying-memory`，拒绝明确属于其他realm的身份；无任何realm/库存记录的旧访客兼容为本区访客。未来多区需扩展会话授权，不接受任意realm参数。
+`AstralOath.Server.Social` 经 `AddSocial` / `MapSocial` 接入Host；`PlayerProfileStore`、`FriendStore`、`ChannelChatStore` 分别管理资料、好友和聊天偏好。`ChannelChatEvents` 是DI拥有、容量1合并失效通知的进程内集合，不存正文。鉴权复用Arena Bearer，区服由服务器固定为 `undying-memory`，拒绝明确属于其他realm的身份；无任何realm/库存记录的旧访客兼容为本区访客。未来多区需扩展会话授权，不接受任意realm参数。
 
 ## 前置迁移与身份兼容
 
 发布候选服务前以专用迁移身份依次应用 `018_player_profile.sql`、`019_channel_chat.sql`、`020_channel_chat_order.sql`、`021_player_public_identity.sql`，运行账号需要018–020八表SELECT/INSERT/UPDATE，以及021的 `player_public_identity` SELECT/INSERT，不需要DDL。普通服务不自动迁移。旧 `arena_player.display_name` 仍非唯一、历史重名和库存不改；Entry的 `PlayerNicknameRegistry` 用同一MySQL名字键仲裁创建与改名。访客不能新建成别人已认领的昵称，注册初始展示名碰撞时生成安全默认名；注册后尚未选服期间也可能出现新认领，因此首次入区在同事务再次仲裁，冲突只调整初始展示名，登录user_key、ID及凭据不变。
 
 新昵称先NFC及Trim：纯ASCII英文字母4–12；含CJK汉字时总Unicode标量2–8，组成限汉字、ASCII字母/数字，内部空白/特殊字符/纯数字拒绝。SQL查重及claim统一 `utf8mb4_0900_ai_ci`，大小写/重音不敏感。旧初始名照常读取，改名免费，不引入录像未显示的费用/次数。
+
+## 好友
+
+启用前应用 [070Friends.sql](../Foundation/Migrations/070Friends.sql)，[运行权限](../Foundation/README.md)与资料查询一并更新。好友接口与资料共用 Bearer 和区服校验，服务端从会话确定操作者。未认证返回 401，操作者跨区返回 403。
+
+- `GET /api/friends?page=0` 返回 `{capacity,requestCapacity,friends,incoming,outgoing,recommendations}`。好友容量为 20，项目暂定收到和发出的未处理申请各限 20。好友和申请按添加或申请时间倒序。推荐排除本人、已有好友和双向待处理申请，按最近进服时间倒序，每页最多 10 人。非负 `page` 仅切换推荐，超出末页则循环。
+- `POST /api/friends/search` 发送 `{mode,query}`，返回 `{players}`。仅查询同区其他玩家。模式 `uid` 要求十位 ASCII 数字字符串且首位非零。模式 `nickname` 去掉首尾空白并归一到 NFC，按昵称库的排序规则匹配完整名称，支持 1–24 个 Unicode 标量，历史重名最多返回 20 条。无结果返回空数组。
+- 列表和搜索共用 `{playerId,uid,displayName,avatarId,greeting,rank,relation,relationId,online,lastActiveSeconds,addedAtUnixSeconds}`。此处 `rank` 为账号等级整数。`addedAtUnixSeconds` 是成为好友或发起申请的 UTC 秒数，无关系时为 0。可用于按等级、上线时间和添加时间排序。
+- `online` 取本进程该玩家是否仍持有已认证的公共频道事件连接。任意一条连接存活时 `lastActiveSeconds=0`，否则显示距最近进服的秒数，旧访客按创建时间回退。断开事件流或连接其他实例时无法推断该玩家一定离线。
+
+`POST /api/friends/actions` 发送 `{requestId,kind,playerId,relationId}`。操作号和目标玩家内部 ID 采用非空 GUID 的 N 格式。关系均以调用者视角表示。
+
+| kind | 前置关系 | 成功后的关系 |
+| --- | --- | --- |
+| request | none，省略 relationId 或传空串 | outgoing |
+| accept | incoming | friend |
+| decline | incoming | none |
+| cancel | outgoing | none |
+| remove | friend | none |
+
+除发起申请外，每次都要带上当前 `relationId`。双方按 ID 固定顺序加锁后检查关系与容量，每对玩家在本区只存一条关系。新申请会获得新关系号，旧操作无法误删重建的好友。关系变更、`friend.*` 审计和回执在同一事务提交。网络重试复用原操作号与参数，返回首次成功的 `{playerId,relation,relationId}`。之后重新查询列表以获取最新状态。
+
+输入错误返回 400，错误码为 `invalid_friend_query`、`invalid_player_uid`、`invalid_friend_action`、`invalid_request_id` 或 `friend_self`。目标不存在或不在本区返回 404 `profile_not_found`。关系变化或无操作权限返回 409 `friend_changed`，同一操作号更换参数返回 409 `request_conflict`。容量冲突返回 409，双方好友满分别为 `friend_capacity` 和 `friend_target_capacity`，发出或收到的申请已满分别为 `friend_request_capacity` 和 `friend_inbox_full`。
 
 ## 资料契约
 
@@ -19,7 +42,7 @@
 - `POST /api/profile/nickname/check {nickname}` 返回 `{available,code,rulesVersion:1}`，不预留名字。
 - `POST /api/profile/me/actions {requestId,expectedVersion,kind,nickname?,greeting?,seasonVisible?,bestVisible?}`，kind仅 `nickname`、`greeting`、`visibility`；只接受对应字段，visibility需要两个bool；直接返回Profile，无外层envelope。
 
-Profile字段：`playerId,uid,realmId,displayName,avatarId,greeting,greetingIsDefault,version,isSelf,canEdit,representativeHero,representativeConfigured,visibility,rank,seasonRecord,bestRecord`。`uid` 是10位JSON字符串，内部GUID和鉴权token保持独立。头像沿现有 `c1001` 格式。代表摘要为本人真实库存 `{instanceId,templateId,level,stars}`，先读取 [069 新增的代表标记](../Inventory/README.md#英雄标记和传送)，有明确选择时 `representativeConfigured=true`。未设置时优先匹配已有头像的模板，再取获得顺序第一只，无库存则返回 null，不补发别人英雄。没有权威Rank/榜单，`rank={available:false,value:null}`、战绩 `{available:false,visible:<权限>,data:null}`，不造Rank4/铜V。本人可读自己的信息，他人隐藏内容在服务端返回null。代表选择使用英雄操作接口。辅助选择、边框、个性卡仍未开放写接口。
+Profile字段：`playerId,uid,realmId,displayName,avatarId,greeting,greetingIsDefault,version,isSelf,canEdit,representativeHero,representativeConfigured,visibility,rank,seasonRecord,bestRecord,friendCount,friendCapacity,friendRelation,friendRelationId,online,lastActiveSeconds`。好友数和上限属于资料主人，关系方向从访问者看，在线状态与好友列表共用规则。`uid` 是10位JSON字符串，内部GUID和鉴权token保持独立。头像沿现有 `c1001` 格式。代表摘要为本人真实库存 `{instanceId,templateId,level,stars}`，先读取 [069 新增的代表标记](../Inventory/README.md#英雄标记和传送)，有明确选择时 `representativeConfigured=true`。未设置时优先匹配已有头像的模板，再取获得顺序第一只，无库存则返回 null，不补发别人英雄。战绩榜单尚未接入，战绩返回 `{available:false,visible:<权限>,data:null}`。本人可读自己的信息，他人隐藏内容在服务端返回null。代表选择使用英雄操作接口。辅助选择、边框、个性卡仍未开放写接口。
 
 问候语0–50个Unicode标量，CRLF统一LF并Trim首尾，允许内部LF，拒绝其他控制/坏代理；空串 `greetingIsDefault=true` 交前端本地化默认句。两可见开关独立持久化。不要截断GUID或复制录像编号伪造数字UID。
 

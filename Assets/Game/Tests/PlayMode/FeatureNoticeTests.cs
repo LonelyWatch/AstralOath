@@ -17,6 +17,28 @@ namespace AstralOath.Client.Tests
     public sealed class FeatureNoticeTests
     {
         [UnityTest]
+        public IEnumerator OpeningKeepsTheAuthoredBackdropAfterTheAnimation()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2348,1320));
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/FeatureNotice.prefab");
+            var root = Object.Instantiate(prefab,render.Root.transform,false);
+            var view = FeatureNotice.ForInstance(root);
+            using var owner = new BindingScope(default);
+            new FeatureNoticeBinder(view).Open(owner,"变更日期","日期变更，将前往大厅。","点击关闭",()=>{});
+            yield return new WaitForSecondsRealtime(.6f);
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            render.Camera.backgroundColor=Color.white;
+            int light=OpacityTests.WhiteAtCorner(render);
+            render.Camera.backgroundColor=Color.black;
+            int dark=OpacityTests.WhiteAtCorner(render);
+            OpacityTests.CaptureOverReference(render,"FeatureNotice","OpenedNotice");
+            Debug.Log($"Opened FeatureNotice light={light} dark={dark}");
+            Assert.That(light,Is.EqualTo(36).Within(4));
+            Assert.That(dark,Is.InRange(0,5));
+        }
+
+        [UnityTest]
         public IEnumerator BannerOpensFromTheCentreBeforeCopyAndRestoresAfterAnInterruptedOpening()
         {
             var canvas = new GameObject("NoticeCanvas", typeof(RectTransform), typeof(Canvas));
@@ -36,9 +58,9 @@ namespace AstralOath.Client.Tests
                     Assert.That(banner.localScale.y, Is.InRange(.01f, .1f), "Only a thin line is present on the first frame.");
                     Assert.That(banner.localScale.x, Is.EqualTo(authored.x));
                     Assert.That(view.Dismiss.transform.localScale, Is.EqualTo(Vector3.one));
-                    float pass = 1f - view.Dismiss.GetComponent<UnityEngine.UI.Image>().color.a;
-                    if (QualitySettings.activeColorSpace == ColorSpace.Linear) pass = Mathf.LinearToGammaSpace(pass);
-                    Assert.That(pass, Is.InRange(.145f, .18f), "The separate sliced dim still attenuates the backdrop.");
+                    var shade = view.Dismiss.GetComponent<UnityEngine.UI.Image>();
+                    var authoredShade = prefab.GetComponent<BindingMap>().Require<GameButton>("dismiss").targetGraphic;
+                    Assert.That(shade.color,Is.EqualTo(authoredShade.color),"Opening the banner must not double-convert the authored opacity.");
                     Assert.That(view.Title.GetComponent<CanvasGroup>().alpha, Is.Zero);
                     Assert.That(view.Message.GetComponent<CanvasGroup>().alpha, Is.Zero);
                 }

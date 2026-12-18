@@ -22,9 +22,9 @@ namespace AstralOath.Client.FoundationDemo
             catch (Exception error) { Debug.LogWarning("Account wallet refresh: " + error.GetType().Name); }
         }
 
-        private void BindAccountHeaders(BindingScope scope)
+        private void BindAccountHeaders(BindingScope scope, Transform container = null)
         {
-            var headers = parent.GetComponentsInChildren<BindingMap>(true)
+            var headers = (container ? container : parent).GetComponentsInChildren<BindingMap>(true)
                 .Where(map => AccountHeader.TryGetPage(map, out _)).ToArray();
             foreach (var header in headers)
             {

@@ -43,7 +43,7 @@ namespace AstralOath.Client.Home
                 // authored origin at that region's centre, rather than screen centre.
                 float portraitCentre=HeroOwnLayout.PortraitCentre(skills);
                 trainingPortrait.FrameToStage((RectTransform)Node("page").transform,720,
-                    new Vector2(portraitCentre,0),new Vector2(skills?6:11,0));
+                    new Vector2(portraitCentre,0),new Vector2(skills?-26:11,0),skills);
                 trainingPortrait.ShowWithFallback(art,images,G<Image>("portrait"));
             }
             else trainingPortrait.SetVisible(false);
