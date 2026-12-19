@@ -9,6 +9,25 @@ namespace AstralOath.Client.Tests
 {
     public sealed class FriendLayoutTests
     {
+        [TestCase(0,"FriendList")]
+        [TestCase(1,"FriendSearch")]
+        [TestCase(2,"FriendSent")]
+        [TestCase(3,"FriendReceived")]
+        public void EachTabUsesItsOwnWholeIcon(int index,string name)
+        {
+            const string root="Assets/Game/Modules/PlayerProfile/Res/";
+            var screen=AssetDatabase.LoadAssetAtPath<GameObject>(root+"Prefab/FriendWindow.prefab");
+            var tab=screen.GetComponent<BindingMap>().Require<GameButton>("tab"+index);
+            var image=tab.transform.Find("Symbol");
+            Assert.That(image,Is.Not.Null,name);
+            var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(root+"Textures/Controls/"+name+".png");
+            Assert.That(sprite,Is.Not.Null,name);
+            var icon=image.GetComponent<Image>();
+            Assert.That(icon.sprite,Is.SameAs(sprite));
+            Assert.That(icon.raycastTarget,Is.False);
+            Assert.That(icon.rectTransform.sizeDelta,Is.EqualTo(new Vector2(60,60)));
+        }
+
         [Test]
         public void FriendScreenHasClippedListAndSeparatelyBoundRow()
         {

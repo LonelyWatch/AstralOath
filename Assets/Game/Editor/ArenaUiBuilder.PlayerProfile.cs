@@ -114,7 +114,7 @@ namespace AstralOath.Editor
             Caption("otherGreeting","",698,718,709,72,26,new Color32(187,192,201,255),host:other);
             Caption("lastSeen",L("lastSeen"),676.5f,821,207,35,26,new Color32(126,141,158,255),host:other);
             Caption("lastActive","",676.5f,855,235,35,26,new Color32(166,204,210,255),host:other);
-            SharedFixed("friendAction",other,1156.5f,812,277.5f,91.5f,"Green",L("request"),31);
+            SharedFixed("friendAction",other,1156.5f,815,277.5f,91.5f,"Green",L("request"),31);
             // 01-50-26 at 12:22. The check replaces the action. Withdraw from the outgoing list.
             var sent=ProfileFixed(other,"Sent request",1159.5f,814.5f,274.5f,89);
             var sentSurface=Paint(sent,ProfileArt("SmallWhite"),new Color32(255,255,255,25),false,true);
@@ -189,7 +189,19 @@ namespace AstralOath.Editor
                 layer.gameObject.SetActive(false);
             }
             void SharedFixed(string key,RectTransform host,float x,float y,float w,float h,string style,string caption,float size)
-            {var button=InventoryAction(host,key,null,size,0,0,1,1,out var label,style);ProfilePlace((RectTransform)button.transform,x,y,w,h);label.text=caption;label.richText=false;Link(key,button);if(key=="friendAction")Link("friendActionLabel",label);RecordInventoryButton(button.gameObject);}
+            {
+                var button=InventoryAction(host,key,null,size,0,0,1,1,out var label,style);
+                ProfilePlace((RectTransform)button.transform,x,y,w,h);
+                label.text=caption;
+                label.richText=false;
+                Link(key,button);
+                if(key=="friendAction")
+                {
+                    LiftCaption(label,3.25f);
+                    Link("friendActionLabel",label);
+                }
+                RecordInventoryButton(button.gameObject);
+            }
         }
         private static RectTransform ProfileFixed(RectTransform parent,string name,float x,float y,float w,float h)
         {var rect=Area(parent,name,0,0,0,0);ProfilePlace(rect,x,y,w,h);return rect;}

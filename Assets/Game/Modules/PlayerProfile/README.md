@@ -1,5 +1,11 @@
 # PlayerProfile
 
+## 好友页的图标与明暗
+
+右侧四个页签各使用一张完整图标。申请数量仍由独立的角标显示。侧栏的窄边和底色按纹理列分开采样，避免把高亮边拉宽到图标下方。顶部的渐变使用 `SourceOverlay` 保留背景暖光。按钮文字由 `LiftCaption` 设置上下边距，避免被布局刷新覆盖。
+
+`FriendLayoutTests` 核对四张图标与点击区域。`FriendWindowTests` 通过相机读回实际字形边界、顶栏和侧栏色值。参见[画面复核](../../../../Docs/Delivery/FriendButtons.md)。
+
 ## 目录与名片状态
 
 `ArenaUiBuilder.BuildFriends` 和 `BuildPlayerProfileAssets` 分别生成目录和资料卡。选中排序条目后，左右两侧的方向按钮可以明确指定升序和降序。点同一行的文字可以反向排序。短暂滚动提示与列表同生命周期。问候语和昵称使用单行省略，头像金框位于圆形遮罩之外。

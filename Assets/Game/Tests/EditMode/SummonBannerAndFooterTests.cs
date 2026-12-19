@@ -81,9 +81,10 @@ namespace AstralOath.Client.Tests
                 var label = map.Require<GameText>(key);
                 var material = label.fontSharedMaterial;
                 Assert.That(label.fontStyle, Is.EqualTo(FontStyles.Italic), key);
-                Assert.That(material.GetFloat("_FaceDilate"), Is.InRange(.12f, .26f), key);
+                float innerEdge = material.GetFloat("_FaceDilate") - material.GetFloat("_OutlineWidth");
+                Assert.That(innerEdge, Is.InRange(-.07f, -.02f), key);
                 Assert.That(material.IsKeywordEnabled("OUTLINE_ON"), Is.True, key);
-                Assert.That(material.GetFloat("_OutlineWidth"), Is.InRange(.18f, .36f), key);
+                Assert.That(material.GetFloat("_OutlineWidth"), Is.InRange(.32f, .36f), key);
                 Assert.That(material.GetColor("_OutlineColor").maxColorComponent, Is.LessThan(.1f), key);
             }
         }
@@ -109,6 +110,8 @@ namespace AstralOath.Client.Tests
             foreach (var key in new[] { "single", "ten" })
             {
                 var draw = view.Require<GameButton>(key);
+                var position = ((RectTransform)draw.transform).anchoredPosition;
+                Assert.That(position.y / 1.5f, Is.EqualTo(19f).Within(.01f), key + " bottom inset");
                 var badge = draw.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Price badge")).GetComponent<Image>();
                 Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(badge.sprite), Is.EqualTo("_btn_small_black_p_linear"));
                 Assert.That(badge.type, Is.EqualTo(Image.Type.Sliced));

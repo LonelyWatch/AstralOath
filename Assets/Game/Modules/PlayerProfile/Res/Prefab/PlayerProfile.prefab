@@ -11142,6 +11142,14 @@ PrefabInstance:
       value: 31
       objectReference: {fileID: 0}
     - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
+      propertyPath: m_margin.w
+      value: 4.875
+      objectReference: {fileID: 0}
+    - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
+      propertyPath: m_margin.y
+      value: -4.875
+      objectReference: {fileID: 0}
+    - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_isRichText
       value: 0
       objectReference: {fileID: 0}
@@ -11215,7 +11223,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8240249875054107396, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -812
+      value: -815
       objectReference: {fileID: 0}
     - target: {fileID: 8240249875054107396, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

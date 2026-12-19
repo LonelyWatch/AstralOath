@@ -228,6 +228,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 yield return null;
                 Capture(render, "Offer");
+                Assert.That(page.map.Require<GameText>("bannerTitle").isActiveAndEnabled, Is.True);
                 var timer = page.map.Require<GameText>("eventCountdown");
                 var pity = page.map.Require<GameText>("pity");
                 Assert.That(timer.text, Is.EqualTo("19天 9小时 7分后结束"));
@@ -255,16 +256,55 @@ namespace AstralOath.Client.Tests
             yield return null;
             yield return null;
             Capture(render, "Seven");
+            var count = page.map.Require<GameText>("wishButtonLabel");
+            count.ForceMeshUpdate();
+            Assert.That(count.GetParsedText(), Is.EqualTo("愿望单（7/14）"));
+            Assert.That(count.textInfo.characterInfo[4].color, Is.EqualTo(count.textInfo.characterInfo[0].color));
             var strip = render.Corners(page.map.Require<RectTransform>("wishCaptionStrip"));
             Assert.That(strip[2].x - strip[0].x, Is.EqualTo(Source.x).Within(4));
             for (int i = 0; i < 7; i++)
             {
                 var label = page.map.Require<GameText>("wishHero" + i + "Name");
-                Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.InRange(.18f, .22f));
-                Assert.That(label.fontSharedMaterial.GetFloat("_FaceDilate"), Is.GreaterThanOrEqualTo(.12f));
+                Assert.That(label.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.InRange(.32f, .36f));
+                // In the mobile SDF pass the difference controls the white strokes independently
+                // of the outer boundary. Do not swallow thin strokes to widen the outline.
+                float inner = label.fontSharedMaterial.GetFloat("_FaceDilate") - label.fontSharedMaterial.GetFloat("_OutlineWidth");
+                Assert.That(inner, Is.InRange(-.07f, -.02f));
                 Assert.That(label.isTextOverflowing, Is.False);
                 var owned = page.map.Require<GameText>("wishHero" + i + "Owned");
                 Assert.That(owned.fontSharedMaterial.IsKeywordEnabled("OUTLINE_ON"), Is.True);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FullWishlistHighlightsTheWholeCount()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(state =>
+            {
+                Offer(state);
+                // Slots 2, 3 and 5 match the recorded 06:34 frame.
+                state.wishHeroes = new[] { "c1076", "c1002", "c1102", "c1009", "c1095", "c1016", "c1019" };
+                state.wishArtifacts = new[] { "efw01", "efw02", "efw03", "efw04", "efw05", "efw06", "efw07" };
+            }, render, SummonClarityTests.Chinese());
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return null;
+            yield return null;
+            Capture(render, "SevenFull");
+            var pickupCaption = page.map.Require<GameText>("featuredHero").transform.parent;
+            Assert.That(pickupCaption.gameObject.activeInHierarchy, Is.False,
+                "The pickup category plate and glow must disappear with the label.");
+            var label = page.map.Require<GameText>("wishButtonLabel");
+            label.ForceMeshUpdate();
+            var text = label.GetParsedText();
+            int start = text.IndexOf('（');
+            Assert.That(start, Is.Positive);
+            Assert.That(text.Substring(start), Is.EqualTo("（14/14）"));
+            for (int i = 0; i < text.Length; i++)
+            {
+                Color32 ink = label.textInfo.characterInfo[i].color;
+                if (i < start) Assert.That(Math.Abs(ink.g - ink.r), Is.LessThan(10), text);
+                else Assert.That(ink.g - ink.r, Is.GreaterThan(50), "Count character " + text[i]);
             }
         }
 

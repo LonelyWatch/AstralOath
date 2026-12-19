@@ -240,6 +240,41 @@ namespace AstralOath.Client.Tests
                 if(save) File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
                 if(name=="Suggestions")
                 {
+                    // Compare the rendered glyph bounds, not the rect controlled by the button layout.
+                    // Coordinates are measured on a 1280 x 720 design, captured at 2348 x 1320.
+                    void CheckCenter(string key,int left,int right,int expected,float threshold=.63f)
+                    {
+                        int first=height,last=-1;
+                        for(int y=Mathf.RoundToInt((expected-16)*height/720f);y<Mathf.RoundToInt((expected+16)*height/720f);y++)
+                        {
+                            int hits=0;
+                            for(int x=left*width/1280;x<right*width/1280;x++)
+                                if(frame.GetPixel(x,height-1-y).g>threshold && ++hits>=3) break;
+                            if(hits<3)continue;
+                            first=Mathf.Min(first,y);
+                            last=y;
+                        }
+                        Assert.That(last,Is.GreaterThan(first),key);
+                        Assert.That((first+last+1)*360f/height,Is.EqualTo((float)expected).Within(1.1f),key);
+                    }
+                    CheckCenter("search",857,966,176);
+                    CheckCenter("profile",759,861,283);
+                    CheckCenter("invite",879,974,283);
+                    CheckCenter("account",84,225,415,.32f);
+                    CheckCenter("personal card",48,240,665);
+                    CheckCenter("refresh",889,966,106,.34f);
+                    for(int i=0;i<4;i++)CheckCenter("tab"+i,1069,1267,118+98*i);
+                    var refreshInk=0f;
+                    for(int y=175;y<211;y++)
+                        for(int x=1650;x<1730;x++)
+                            refreshInk=Mathf.Max(refreshInk,frame.GetPixel(x,height-1-y).g);
+                    Assert.That(refreshInk,Is.InRange(.50f,.60f),"Refresh label tint");
+                    Assert.That(frame.GetPixel(1934,height-1021).g,Is.LessThan(38f/255),"Tab paper behind icons");
+                    Assert.That(frame.GetPixel(1347,height-30).r,Is.LessThan(26f/255),"Wallet backdrop");
+                    // In the recording the amber light behind the title remains visible through the toolbar.
+                    Color warm=frame.GetPixel(779,height-77);
+                    Assert.That(warm.r,Is.InRange(45f/255,67f/255),"Warm light in toolbar");
+                    Assert.Greater(warm.r-warm.b,20f/255,"Keep the hue of the light");
                     // Follow the bright centre of each tail until it joins the speech bubble.
                     for(int y=329;y<=342;y++)
                         Assert.Greater(frame.GetPixel(266,height-y-1).g,.7f,"Account greeting at "+y);

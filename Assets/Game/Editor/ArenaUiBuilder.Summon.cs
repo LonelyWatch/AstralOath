@@ -360,10 +360,11 @@ namespace AstralOath.Editor
             return plate;
         }
 
+        private const float SummonDrawInset = 19f;
         private static void SummonDrawButton(RectTransform root, List<(string Key, Object Target)> bindings,
             string key, float x, string color, float badgeWidth)
         {
-            var rect = SummonFooterButton(root, bindings, key, "_btn_gacha_" + color, true, x, 21, 256, 76);
+            var rect = SummonFooterButton(root, bindings, key, "_btn_gacha_" + color, true, x, SummonDrawInset, 256, 76);
             SummonPricePlate(rect, "Price badge", "_btn_small_black_p", 24f / 256, 16f / 76, badgeWidth / 256, 40f / 76);
             bindings.Add((key + "Coin", Picture(rect, "Currency", null, 3f / 256, 8f / 76, 55f / 256, 55f / 76, true)));
             var price = Text(rect, "Price", null, 28.8f, badgeWidth * .56f / 256f,

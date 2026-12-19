@@ -1,5 +1,11 @@
 # 召唤
 
+## 誓约召唤文字与底板
+
+`GenerateSummonOffersOnly` 统一设置七栏姓名、未获得提示和愿望单的材质。调节字芯时需要一起检查描边宽度，避免吞掉细笔画。愿望单按服务端返回的已选英雄和神器数计算总数，满额时整段括号内外的进度标绿。切到誓约时隐藏精选英雄层，避免首栏露出上期标题的底板。
+
+`SummonOfferTests` 覆盖未满和满额两种状态，`SummonBannerAndFooterTests` 检查底部两个召唤按钮的定位和材质。参见[画面复核](../../../../Docs/Delivery/FriendButtons.md)。
+
 ## 誓约召唤的七人展示
 
 立绘按各栏原有脸部定位点与旋转顶边避开账户按钮，离开页面恢复缩放和偏移。`SummonWishPortrait.shader` 处理上缘和下缘过渡。姓名描边在 `ArenaUiBuilder.GenerateSummonOffersOnly` 中配置，同一材质也供获得状态使用。`SummonOfferTests` 检查立绘遮挡、顶边硬切及浅色衣装上的姓名可读性。

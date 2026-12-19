@@ -38,7 +38,9 @@ namespace AstralOath.Editor
             header.pivot=Vector2.up;
             header.sizeDelta=new Vector2(0,99);
             header.anchoredPosition=Vector2.zero;
-            Paint(header, null, new Color(0, 0, 0, .54f));
+            // The toolbar shares the hall lights. A second opaque tint flattens their gradient.
+            Paint(header, null, new Color32(0,0,0,18));
+            SourceOverlay.Apply(Picture(header,"Upper falloff",ProfileArt("RecordShade"),0,0,1,1));
             var bar = PlaceAccountHeader(header, AccountHeaderPage.Hero);
             var help = bar.Require<GameButton>("help").gameObject;
             help.SetActive(false);
@@ -99,14 +101,29 @@ namespace AstralOath.Editor
             var blue=FriendRect(drawer,"Background",0,0,278,654);
             Link("tabBackground",blue);
             blue.anchoredPosition=new Vector2(-10,0);
-            Paint(blue,Load<Sprite>(Common+"Textures/Formation/Controls/BoxBlue2.png"),new Color32(246,219,223,255),false,true);
+            // The source is a horizontal strip: 10 clear columns, 2 for the rim, then 14 for the body.
+            // A nine-slice stretches the two rim columns across the entire icon column.
+            var strip=Load<Texture2D>(Common+"Textures/Formation/Controls/BoxBlue2.png");
+            void Paper(string name, float left, float width, Rect uv)
+            {
+                var part=Area(blue,name,0,0,width>0 ? 0 : 1,1);
+                part.offsetMin=new Vector2(left,0);
+                part.offsetMax=new Vector2(width>0 ? left+width : 0,0);
+                var surface=part.gameObject.AddComponent<RawImage>();
+                surface.texture=strip;
+                surface.uvRect=uv;
+                surface.raycastTarget=false;
+                surface.color=new Color32(255,224,220,255);
+            }
+            Paper("Rim",10,2,new Rect(10f/26,0,2f/26,1));
+            Paper("Body",12,0,new Rect(.5f,0,.5f,1));
             for (int i=0;i<4;i++)
             {
                 var tab = FriendButton(drawer,"Section "+i,0,98*i,278,98);
                 Link("tab"+i,tab);
                 var slot = (RectTransform)tab.transform;
                 var selected = Area(slot,"Active",0,0,1,1);
-                Paint(selected,null,new Color32(4,14,34,255));
+                Paint(selected,null,new Color32(4,13,34,255));
                 var glow=Area(selected,"Light",0,0,1,1);
                 glow.offsetMin=new Vector2(-33f,-14f);
                 glow.offsetMax=new Vector2(0,14f);
@@ -116,7 +133,7 @@ namespace AstralOath.Editor
                 separator.sizeDelta=new Vector2(0,1.5f);
                 Paint(separator,ProfileArt("RecordWhite"),new Color32(35,47,66,255));
                 FriendTabSymbol(slot,i);
-                FriendText(slot,"Name",70,0,205,98,21,"tab"+i);
+                FriendText(slot,"Name",70,3,205,98,21,"tab"+i).color=new Color32(246,246,247,255);
                 if(i<2) continue;
                 var badge=BuildMailEntryBadge(slot);
                 badge.Counter.anchoredPosition=new Vector2(25,61)*1.5f;
@@ -127,10 +144,11 @@ namespace AstralOath.Editor
             }
 
             var center = FriendRect(design, "Directory", 290, 66, 712, 654);
-            var heading=FriendText(center,"Heading",20,3,274,71,27);
+            var heading=FriendText(center,"Heading",20,4,274,71,27.5f);
             heading.fontStyle=FontStyles.Bold;
+            heading.color=new Color32(246,246,247,255);
             Link("title",heading);
-            var total = FriendText(center,"Count",267,8,265,62,19);
+            var total = FriendText(center,"Count",267,11,265,62,19);
             total.alignment = TextAlignmentOptions.MidlineRight;
             total.color = new Color32(170,158,155,255);
             Link("total",total);
@@ -145,14 +163,15 @@ namespace AstralOath.Editor
             Link("sortText",sortLabel);
             var filter = FriendRect(center,"Search",0,0,712,154);
             Link("filter",filter.gameObject);
-            var refresh = FriendButton(filter,"Refresh",541,17,154,47,true);
+            var refresh = FriendButton(filter,"Refresh",540,17,156,49,true);
             Link("refresh",refresh);
-            Paint(FriendRect((RectTransform)refresh.transform,"Cycle",16,11,24,24),
-                Load<Sprite>(Arena+"Res/Textures/LobbyIcons/CmIconEtcrepeat.png"),Color.white).preserveAspect=true;
-            FriendText((RectTransform)refresh.transform,"Text",43,0,100,47,19,"refresh",true);
+            Paint(FriendRect((RectTransform)refresh.transform,"Cycle",16,12,23,23),
+                Load<Sprite>(Arena+"Res/Textures/LobbyIcons/CmIconEtcrepeat.png"),new Color32(134,126,124,255)).preserveAspect=true;
+            FriendText((RectTransform)refresh.transform,"Text",43.5f,-.5f,100,47,19,"refresh",true)
+                .color=new Color32(151,144,141,255);
             var mode = FriendButton(filter,"Search by",19,85,199,57,true);
             Link("mode",mode);
-            var searchBy=FriendText((RectTransform)mode.transform,"Mode",14,0,138,57,20);
+            var searchBy=FriendText((RectTransform)mode.transform,"Mode",14,-1.5f,138,57,20);
             searchBy.color=subdued;
             Link("modeText",searchBy);
             Paint(FriendRect((RectTransform)mode.transform,"Arrow",161,22,20,13),
@@ -162,8 +181,8 @@ namespace AstralOath.Editor
             field.placeholder.color=new Color32(70,52,46,255);
             field.textViewport.anchorMin=Vector2.zero;
             field.textViewport.anchorMax=Vector2.one;
-            field.textViewport.offsetMin=new Vector2(28.26f,3.575f);
-            field.textViewport.offsetMax=new Vector2(-19.26f,-4.575f);
+            field.textViewport.offsetMin=new Vector2(28.26f,8.075f);
+            field.textViewport.offsetMax=new Vector2(-19.26f,-.075f);
             ((TMP_Text)field.placeholder).fontSize=30;
             Link("query",field);
             Link("search",FriendAction(filter,"Search now","search",545,86,149,54,"Green"));
@@ -249,27 +268,20 @@ namespace AstralOath.Editor
             return prompt;
         }
 
+        // friend.csb uses a complete 100x100 image for each tab, including the cutout
+        // around the envelope or lens. Notification counts are separate live controls.
         static void FriendTabSymbol(RectTransform slot,int index)
         {
-            var friends=Load<Sprite>(Home+"Res/Textures/Inventory/More/RenewIconQuickFriend.png");
-            var mail=Load<Sprite>(MailRes+"Textures/Controls/CmIconMail.png");
-            void Icon(string name,Sprite sprite,float x,float y,float size)
-                => Paint(FriendRect(slot,name,x,y,size,size),sprite,Color.white).preserveAspect=true;
-            if(index==0)
+            var (name,x,y)=index switch
             {
-                Icon("Friends",friends,19,25,48);
-                return;
-            }
-            // Separate the two marks so that the letter stays legible at phone scale.
-            if(index==1)
-            {
-                Icon("Friends",friends,20,22,40);
-                Icon("Search",Load<Sprite>(Common+"Textures/Formation/Controls/CmIconEtczoomer.png"),42,47,18);
-                return;
-            }
-            bool sent=index==2;
-            Icon("Letter",mail,sent?39:27,sent?47:33,21);
-            Icon("Sender",friends,sent?21:39,sent?28:44,27);
+                0 => ("FriendList",21.25f,30.5f),
+                1 => ("FriendSearch",22.5f,32f),
+                2 => ("FriendSent",22.25f,31.75f),
+                3 => ("FriendReceived",24.25f,32.75f),
+                _ => throw new System.ArgumentOutOfRangeException(nameof(index))
+            };
+            var sprite=Load<Sprite>(ProfileRes+"Textures/Controls/"+name+".png");
+            Paint(FriendRect(slot,"Symbol",x,y,40,40),sprite,Color.white).preserveAspect=true;
         }
 
         static Image FriendAvatar(RectTransform host,float x,float y,float size)
@@ -373,11 +385,16 @@ namespace AstralOath.Editor
             var button=InventoryAction(rect,name+" button",null,31.5f,0,0,1,1,out var label,style);
             label.text=FriendLabels.Get(key);
             label.fontStyle=FontStyles.Bold;
+            label.color=new Color32(245,245,245,255);
+            LiftCaption(label,key=="search" ? 4 : key=="account" ? 2.5f : 3.25f);
             if(key=="account")
             {
-                label.rectTransform.anchoredPosition+=new Vector2(32,0);
+                var margin=label.margin;
+                margin.x=54;
+                label.margin=margin;
                 label.fontStyle=FontStyles.Normal;
-                label.color=new Color32(162,151,145,255);
+                label.fontSize=29;
+                label.color=new Color32(144,138,136,255);
                 SourceOverlay.Apply((Image)button.targetGraphic);
             }
             RecordInventoryButton(button.gameObject);
@@ -402,7 +419,7 @@ namespace AstralOath.Editor
             label.fontStyle=FontStyles.Bold;
             label.enableWordWrapping=false;
             label.overflowMode=TextOverflowModes.Ellipsis;
-            label.margin=new Vector4(15,0,15,0);
+            label.margin=row ? new Vector4(15,0,15,0) : new Vector4(22.5f,-1.2f,7.5f,1.2f);
             link("message",label);
         }
     }

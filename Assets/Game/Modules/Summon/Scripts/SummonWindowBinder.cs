@@ -308,7 +308,8 @@ namespace AstralOath.Client.Summon
             view.Panel("covenantBackdrop").SetActive(covenant);
             view.Panel("upBackdrop").SetActive(!covenant);
             view.Panel("wishRoster").SetActive(covenant);
-            view.Text("bannerTitle").gameObject.SetActive(!covenant);
+            // The pickup tag and its glow are siblings of the text, behind the transparent roster.
+            view.Group("featuredActorLayer").gameObject.SetActive(!covenant);
             HomeHeroArt.Hero featured = null;
             if (!covenant && !string.IsNullOrEmpty(heroId)) heroes.TryGetValue(heroId, out featured);
             bool mainVisible=view.Panel("mainPage").activeInHierarchy;
@@ -360,8 +361,7 @@ namespace AstralOath.Client.Summon
             view.Button("wish").gameObject.SetActive(covenant);
             view.Button("wish").interactable = banner?.usesWishlist == true;
             int wishCount = (state?.wishHeroes?.Length ?? 0) + (state?.wishArtifacts?.Length ?? 0);
-            string countText = wishCount.ToString(CultureInfo.CurrentCulture);
-            view.Text("wishButtonLabel").text = F("wish.total", wishCount == 14 ? "<color=#9DCC49>" + countText + "</color>" : countText);
+            view.Text("wishButtonLabel").text = F("wish.total", wishCount, wishCount == 14 ? "71BA24" : "E8EDF1");
         }
 
         private bool PreviewEnabled

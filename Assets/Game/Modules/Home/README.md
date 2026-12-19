@@ -1,5 +1,9 @@
 # Home
 
+## 传送按钮文字
+
+英雄传送的自动选择和确认按钮由 `AlignTransferCaptions` 统一校准。整页生成和 `InstallTransferShade` 使用相同的文字边距。按钮热区和点击动作由原组件维护。
+
 ## 好友菜单可用状态
 
 主页抽屉把好友图标、文案和锁标分别绑定到 `friendsIcon`、`friendsCaption`、`friendsLock`。打开时根据 `OpenFriends` 的可用状态同步更新，保留骑士团等未开放项的遮罩。目录关闭后回到主页。使用 `HomeNavigationLifetimeTests` 检查反复打开菜单后的显示与事件次数。

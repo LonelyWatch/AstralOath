@@ -112,6 +112,16 @@ namespace AstralOath.Editor
             return map.Require<GameButton>("button");
         }
 
+        // Layout groups and ButtonDefaultLayout own the label rect. Equal and opposite
+        // text margins move the glyphs without shrinking the line box or moving the hit area.
+        private static void LiftCaption(GameText label,float designPixels)
+        {
+            var margin=label.margin;
+            margin.w=designPixels*HomeDesignScale;
+            margin.y=-margin.w;
+            label.margin=margin;
+        }
+
         private static void RecordInventoryButton(GameObject instance)
         {
             foreach (var component in instance.GetComponentsInChildren<Component>(true))

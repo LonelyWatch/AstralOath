@@ -198070,6 +198070,14 @@ PrefabInstance:
       value: 31
       objectReference: {fileID: 0}
     - target: {fileID: 3184323385786620306, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: m_margin.w
+      value: 2.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3184323385786620306, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
+      propertyPath: m_margin.y
+      value: -2.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3184323385786620306, guid: 64f146090b2d6904ca7c24b83dafb587, type: 3}
       propertyPath: m_fontSizeBase
       value: 31
       objectReference: {fileID: 0}
@@ -200494,6 +200502,14 @@ PrefabInstance:
     - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_fontSize
       value: 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
+      propertyPath: m_margin.w
+      value: 3.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
+      propertyPath: m_margin.y
+      value: -3.75
       objectReference: {fileID: 0}
     - target: {fileID: 2139586524917458309, guid: d59587d2d3247b74bad804f9a7296657, type: 3}
       propertyPath: m_fontSizeBase

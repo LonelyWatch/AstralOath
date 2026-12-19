@@ -13,6 +13,10 @@
     {
       "source": "wnd/_z_input.csb",
       "sha256": "6ae3429eeeb1cfb8ebb81fddcff992dac3bf5085e77ddde9fbd221cb44cb78f1"
+    },
+    {
+      "source": "wnd/friend.csb",
+      "sha256": "12f784ed410e23cee28e3a91c8401bf51d467afaf14a2b330f8652390b9306a3"
     }
   ],
   "geometry": "user_profile main980x631 ->1470x946.5 fixed design; forest378x558 at .95*1.5. Nickname573x400: source frame364/558.382, title282/331, buttons85/57/153x65 and238/57/248x65; original PNG white rule is ~32px inside its transparent116px rectangle, cap unchanged. Greeting uses _z_input frame556x406 at642/137, n_topY26, both buttons192x61 at89/30 and278/30; top-left input text. Source record bg537x205 tint0/0/0 opacity63; lowerline537x1 opacity25; rotated z_tile_bar185x4 opacity76 cap32/1/1/2; source_grow_s_white20x113 scale30.89/4.73 tint8/14/23 opacity76 rotation-90.",
@@ -631,6 +635,78 @@
       "size": [
         46,
         46
+      ],
+      "sourceCapXywh": null,
+      "unityBorder": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conversion": "byte-identical PNG; RGBA32 explicit UI import"
+    },
+    {
+      "source": "img/icon_menu_friends.png",
+      "sourceSha256": "d28655ab0e95d89618cb74633acd82a9755605bb325ee53c7f3f9e96579f4a4a",
+      "output": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/FriendList.png",
+      "outputSha256": "d28655ab0e95d89618cb74633acd82a9755605bb325ee53c7f3f9e96579f4a4a",
+      "size": [
+        100,
+        100
+      ],
+      "sourceCapXywh": null,
+      "unityBorder": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conversion": "byte-identical PNG; RGBA32 explicit UI import"
+    },
+    {
+      "source": "img/icon_menu_friendsearch.png",
+      "sourceSha256": "fbfbb4686be76166a54d703a6fc1d0aacfff2405272c4563d8062c32dba2bd07",
+      "output": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/FriendSearch.png",
+      "outputSha256": "fbfbb4686be76166a54d703a6fc1d0aacfff2405272c4563d8062c32dba2bd07",
+      "size": [
+        100,
+        100
+      ],
+      "sourceCapXywh": null,
+      "unityBorder": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conversion": "byte-identical PNG; RGBA32 explicit UI import"
+    },
+    {
+      "source": "img/icon_menu_send.png",
+      "sourceSha256": "a61202ca3f41ce70c3736626c655013625b3542369cc9f2d6daa783812de4c33",
+      "output": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/FriendSent.png",
+      "outputSha256": "a61202ca3f41ce70c3736626c655013625b3542369cc9f2d6daa783812de4c33",
+      "size": [
+        100,
+        100
+      ],
+      "sourceCapXywh": null,
+      "unityBorder": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conversion": "byte-identical PNG; RGBA32 explicit UI import"
+    },
+    {
+      "source": "img/icon_menu_friendapply.png",
+      "sourceSha256": "05ef9b7e5498a0711e0004cad60015c0b7345a0f0ccc574b0f90fec4945139e7",
+      "output": "Assets/Game/Modules/PlayerProfile/Res/Textures/Controls/FriendReceived.png",
+      "outputSha256": "05ef9b7e5498a0711e0004cad60015c0b7345a0f0ccc574b0f90fec4945139e7",
+      "size": [
+        100,
+        100
       ],
       "sourceCapXywh": null,
       "unityBorder": [

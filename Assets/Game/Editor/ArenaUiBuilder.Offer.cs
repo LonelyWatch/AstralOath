@@ -88,12 +88,38 @@ namespace AstralOath.Editor
                     line.enableAutoSizing = true;
                     line.richText = true;
                 }
+                foreach (var key in new[] { "single", "ten" })
+                {
+                    var button = (RectTransform)map.Require<GameButton>(key).transform;
+                    button.anchoredPosition = new Vector2(button.anchoredPosition.x, SummonDrawInset * SummonCanvasScale);
+                    map.Require<GameText>(key + "Label").color = new Color32(247, 247, 247, 255);
+                }
                 var outline = map.Require<GameText>("wishHero0Name").fontSharedMaterial;
-                // Keep the inner glyph boundary while trimming the dark outside stroke.
-                outline.SetFloat("_FaceDilate", .13f);
-                outline.SetFloat("_OutlineWidth", .20f);
+                // 06:34, light armour behind the names. In the mobile SDF shader the
+                // difference sets the inner edge and the sum sets the outer edge.
+                outline.SetFloat("_FaceDilate", .295f);
+                outline.SetFloat("_OutlineWidth", .325f);
+                outline.SetFloat("_OutlineSoftness", .065f);
+                outline.SetColor("_OutlineColor", new Color(.008f, .029f, .039f, 1f));
                 for (int i = 0; i < 7; i++)
-                    map.Require<GameText>("wishHero" + i + "Owned").fontSharedMaterial = outline;
+                {
+                    var name = map.Require<GameText>("wishHero" + i + "Name");
+                    var owned = map.Require<GameText>("wishHero" + i + "Owned");
+                    name.margin = new Vector4(0, 0, 0, 1.25f);
+                    owned.fontSharedMaterial = outline;
+                    owned.color = new Color32(202, 202, 202, 255);
+                    owned.margin = new Vector4(0, 1, 0, -1);
+                    var shade = owned.transform.parent.GetComponentInChildren<Image>(true);
+                    shade.color = new Color32(30, 38, 51, 223);
+                }
+                var count = map.Require<GameText>("wishButtonLabel");
+                var wish = map.Require<GameButton>("wish").image;
+                wish.color = new Color32(255, 255, 255, 218);
+                SourceOverlay.Apply(wish);
+                count.fontSharedMaterial = outline;
+                count.color = new Color32(232, 237, 241, 255);
+                count.margin = new Vector4(16.5f, 1, 0, -1);
+                count.characterSpacing = 1.65f;
                 EditorUtility.SetDirty(outline);
                 AssetDatabase.SaveAssetIfDirty(outline);
             }

@@ -1212,7 +1212,7 @@
     { "key": "summon.wish.all_classes", "text": "全部职业" },
     { "key": "summon.banner.pickup_tag", "text": "召唤几率UP" },
     { "key": "summon.wish.title", "text": "添加愿望单" },
-    { "key": "summon.wish.total", "text": "愿望单（{0}/14）" },
+    { "key": "summon.wish.total", "text": "愿望单<color=#{1}>（{0}/14）</color>" },
     { "key": "summon.wish.owned_badge", "text": "已获得" },
     { "key": "summon.wish.unowned_badge", "text": "未获得" },
     { "key": "summon.wish.count", "text": "英雄 {0}/7　神器 {1}/7" },

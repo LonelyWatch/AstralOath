@@ -1,5 +1,9 @@
 # Arena
 
+## 召唤愿望单进度
+
+`Configs/ArenaZhHans.json` 中的 `summon.wish.total` 使用参数 0 显示已选总数，参数 1 提供六位 RGB 色值。颜色标签覆盖整段进度及括号，标题保持浅色。召唤脚本与文案需同步更新。
+
 ## 临时藏书库文案
 
 `Configs/ArenaZhHans.json` 的 `summon.storage.*` 提供英雄和神器两个分页的容量、选择、清空、领取和失败提示。数量参数由召唤模块按本次接口结果填入。

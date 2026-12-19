@@ -76,6 +76,7 @@ namespace AstralOath.Editor
             keys.Add(("options",options));
             keys.Add(("auto",InventoryAction(page,"Auto",TransferKey+"auto",31,.383f,.866f,.156f,.098f,out _,"Gold")));
             keys.Add(("submit",InventoryAction(page,"Send",InventoryPrefix+"roster_transfer",31,.538f,.866f,.176f,.098f,out _,"Green")));
+            AlignTransferCaptions(page);
             var filter = Area(page,"Filter",.326f,.616f,.265f,.235f);
             Paint(filter,null,Color.clear,true);
             Text(filter,"Title",TransferKey+"auto",23,.080f,.064f,.67f,.196f,ink);
@@ -172,6 +173,18 @@ namespace AstralOath.Editor
             SourceOverlay.Apply(line);
         }
 
+        static void AlignTransferCaptions(RectTransform page)
+        {
+            void Align(string name,float lift)
+            {
+                var label=page.Find(name).GetComponent<BindingMap>().Require<GameText>("label");
+                LiftCaption(label,lift);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(label);
+            }
+            Align("Auto",1.5f);
+            Align("Send",2.5f);
+        }
+
         public static void InstallTransferShade()
         {
             var root=PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
@@ -195,6 +208,7 @@ namespace AstralOath.Editor
                 }
                 FitButton("Auto",.383f,.156f);
                 FitButton("Send",.538f,.176f);
+                AlignTransferCaptions(page);
                 var question=(RectTransform)map.Require<BindingMap>("transferQuestion").transform;
                 Place(question,0,.275f,1,.45f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(question);
