@@ -13,6 +13,15 @@ namespace AstralOath.Client.Common
         [SerializeField] RectTransform panel,rarityTitle,rarityRule,orderDivider;
         [SerializeField] RectTransform[] rarity=Array.Empty<RectTransform>(),rarityCaptions=Array.Empty<RectTransform>(),options=Array.Empty<RectTransform>(),optionCaptions=Array.Empty<RectTransform>(),boxes=Array.Empty<RectTransform>(),checks=Array.Empty<RectTransform>(),orders=Array.Empty<RectTransform>(),orderCaptions=Array.Empty<RectTransform>();
         bool applying;
+        bool bag;
+        bool compact;
+
+        public void SetBagMode(bool isBag, bool isCompact)
+        {
+            bag = isBag;
+            compact = isCompact;
+            Arrange();
+        }
         public IEnumerable<RectTransform> OwnedRects=>new[]{panel,rarityTitle,rarityRule,orderDivider}.Concat(rarity).Concat(rarityCaptions).Concat(options).Concat(optionCaptions).Concat(boxes).Concat(checks).Concat(orders).Concat(orderCaptions);
         public void Configure(RectTransform root)
         {
@@ -43,10 +52,17 @@ namespace AstralOath.Client.Common
                 m_Tracker.Clear();
                 // The same native popup is opened by the bag and replacement picker.
                 // Its two columns follow actual canvas width; text keeps its own size.
-                Box(panel,.322f,.195f,.495f,.43f);Box(rarityTitle,.035f,.025f,.5f,.13f);Box(rarityRule,.033f,.354f,.56f,.003f);Box(orderDivider,.611f,.046f,.002f,.90f);
-                for(int i=0;i<6;i++){Box(rarity[i],.033f+i*.092f,.16f,.087f,.15f);Fill(rarityCaptions[i],.03f,.04f,.94f,.92f);}
-                for(int i=0;i<4;i++){Box(options[i],.035f,.38f+i*.146f,.56f,.125f);Fill(optionCaptions[i],.085f,0,.90f,1);Box(boxes[i],.003f,.18f,.062f,.64f);Box(checks[i],.003f,.18f,.062f,.64f);}
-                for(int i=0;i<5;i++){Box(orders[i],.628f,.033f+i*.147f,.355f,.141f);Fill(orderCaptions[i],.03f,.04f,.94f,.92f);}
+                Box(panel,bag ? .196f : .322f,.185f,bag ? .582f : .495f,.472f);Box(rarityTitle,.046f,.05f,.5f,.105f);Box(rarityRule,.047f,.35f,.538f,.003f);Box(orderDivider,.611f,.07f,.002f,.87f);
+                for(int i=0;i<6;i++){Box(rarity[i],.045f+i*.090f,.17f,.086f,.14f);Fill(rarityCaptions[i],.03f,.04f,.94f,.92f);}
+                for(int i=0;i<(bag ? 3 : 4);i++){Box(options[i],.05f,.36f+i*.136f,.535f,.125f);Fill(optionCaptions[i],.08f,0,.90f,1);Box(boxes[i],.003f,.22f,.055f,.56f);Box(checks[i],.003f,.22f,.055f,.56f);}
+                if (bag)
+                {
+                    Box(options[3],.636f,.83f,.34f,.13f);
+                    Fill(optionCaptions[3],0,0,.67f,1);
+                    Box(boxes[3],.70f,.15f,.29f,.70f);
+                    Box(checks[3],compact ? .85f : .70f,.085f,.145f,.83f);
+                }
+                for(int i=0;i<5;i++){Box(orders[i],.62f,.055f+i*.133f,.364f,.13f);Fill(orderCaptions[i],.05f,.04f,.90f,.92f);}
             }
             finally{applying=false;}
         }

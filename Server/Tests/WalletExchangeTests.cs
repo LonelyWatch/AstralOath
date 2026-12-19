@@ -86,10 +86,11 @@ public sealed class WalletExchangeTests
             Assert.Equal(beforeEnergy + 160, Currency(recharged, "energy"));
             Assert.Equal(0, Currency(recharged, "leaf"));
             var cash = await SocialFixture.Get(http, "/api/shop/catalog?category=skystones");
-            Assert.Equal(7, cash.GetProperty("offers").GetArrayLength());
+            Assert.Equal(6, cash.GetProperty("offers").GetArrayLength());
             Assert.All(cash.GetProperty("offers").EnumerateArray(), offer =>
             {
-                Assert.Equal("cash", offer.GetProperty("payment").GetString());
+                Assert.Equal("exchange", offer.GetProperty("payment").GetString());
+                Assert.Equal("voucher", offer.GetProperty("currency").GetString());
                 Assert.Equal(0, offer.GetProperty("maxQuantity").GetInt32());
             });
             foreach (var cashOffer in cash.GetProperty("offers").EnumerateArray())
@@ -97,7 +98,7 @@ public sealed class WalletExchangeTests
                 using var attempted = await http.PostAsJsonAsync("/api/shop/exchanges", new
                     { requestId = SocialFixture.Id(), offerId = cashOffer.GetProperty("id").GetString(), quantity = 1, revision = cash.GetProperty("revision").GetString() });
                 Assert.Equal(HttpStatusCode.Conflict, attempted.StatusCode);
-                Assert.Equal("cash_payment_unavailable", (await attempted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+                Assert.Equal("insufficient_currency", (await attempted.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
             }
             Assert.Equal(60, Currency(await SocialFixture.Get(http, "/api/wallet/exchanges"), "skystones"));
 

@@ -445,6 +445,10 @@
       "text": "«"
     },
     {
+      "key": "dungeon.completed",
+      "text": "完成"
+    },
+    {
       "key": "dungeon.available",
       "text": "可进行"
     },

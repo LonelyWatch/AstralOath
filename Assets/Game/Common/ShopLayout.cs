@@ -80,10 +80,11 @@ namespace AstralOath.Client.Common
                 var scroll=bindings.Require<ScrollRect>("list");
                 var grid=scroll.content.GetComponent<GridLayoutGroup>();
                 CacheGrid(grid);
-                // Frame80's normal catalog begins52px to the right of the cash catalog
-                // at1200px height. Native padding belongs to this one active profile;
-                // preserve the authored arena/cash origin and restore it on each switch.
-                int left=authoredPaddingLeft+(normalCatalog&&normalCatalog.activeSelf?Mathf.RoundToInt(root.rect.height*52f/1200f):0);
+                // The 16:9 recording starts both grids on the same edge. The
+                // wider 2464x1200 reference adds 52 pixels to the normal list.
+                bool normal=normalCatalog&&normalCatalog.activeSelf&&designViewportHeight<=0;
+                float wide=Mathf.InverseLerp(16f/9f,2464f/1200f,root.rect.width/root.rect.height);
+                int left=authoredPaddingLeft+(normal?Mathf.RoundToInt(root.rect.height*52f/1200f*wide):0);
                 if(grid.padding.left!=left)
                 {
                     var padding=grid.padding;padding.left=left;grid.padding=padding;

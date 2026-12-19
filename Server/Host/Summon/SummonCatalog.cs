@@ -94,6 +94,10 @@ internal sealed class SummonCatalog
     internal string[] WishHeroCandidates { get; }
     internal string[] WishArtifactCandidates { get; }
 
+    internal string[] HeroTicketCandidates() => candidates.Where(x =>
+        x.Kind == "hero" && x.Stars is 4 or 5 && !x.Moonlight && x.TemplateId != "c5071")
+        .Select(x => x.TemplateId).ToArray();
+
     internal SummonBanner[] Active(DateTimeOffset now) => config.Banners
         .Where(x => FeaturedHeroAvailable(x) &&
             (x.StartUtc == null || x.StartUtc <= now) && (x.EndUtc == null || now < x.EndUtc)).ToArray();

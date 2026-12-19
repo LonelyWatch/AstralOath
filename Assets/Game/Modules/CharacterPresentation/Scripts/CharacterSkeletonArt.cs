@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Skeletons;
 using UnityEngine;
 
@@ -15,7 +18,20 @@ namespace AstralOath.Client.CharacterPresentation
         public float scale = 0.01f;
         public Material materialTemplate;
 
-        public SkeletonPlayerSource CreateSource()
+        public SkeletonPlayerSource CreateSource() => CreateSource(null);
+
+        internal async Task<SkeletonPlayerSource> CreatePreviewAsync(Func<byte[], string> decode, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!skeleton) throw new InvalidDataException("Incomplete character skeleton: " + name);
+            // TextAsset.bytes is a managed copy. A late worker cannot read a released Unity asset.
+            var bytes = skeleton.bytes;
+            string json = await Task.Run(() => decode(bytes), token);
+            token.ThrowIfCancellationRequested();
+            return CreateSource(json ?? throw new InvalidDataException("Empty preview document: " + name));
+        }
+
+        SkeletonPlayerSource CreateSource(string json)
         {
             if (!skeleton || !atlas || pageNames == null || pages == null || pages.Length == 0 || pages.Length != pageNames.Length)
                 throw new InvalidDataException("Incomplete character skeleton: " + name);
@@ -26,7 +42,83 @@ namespace AstralOath.Client.CharacterPresentation
                     throw new InvalidDataException("Invalid atlas page in " + name + ": " + pageNames[i]);
                 textures.Add(pageNames[i], pages[i]);
             }
-            return new SkeletonPlayerSource(skeleton.text, atlas.text, textures, premultipliedAlpha, scale, materialTemplate);
+            return new SkeletonPlayerSource(json ?? skeleton.text, atlas.text, textures, premultipliedAlpha, scale, materialTemplate);
+        }
+
+        // Convert.py's compact 2.1.27 export ends with an animations map. Locate
+        // its idle clip before decoding the potentially much larger combat tracks.
+        // The caller owns this byte snapshot. Unknown layouts are never modified.
+        public static int CompactIdlePreview(byte[] snapshot)
+        {
+            ReadOnlySpan<byte> json = snapshot;
+            if (!json.StartsWith(Header) || json.Slice(0, Math.Min(json.Length, 256)).IndexOf(Version) < 0 ||
+                !json.EndsWith(Ending) || json.IndexOf((byte)'\\') >= 0) return json.Length;
+
+            int map = json.IndexOf(Clips);
+            if (map < 0) return json.Length;
+            int first = map + Clips.Length;
+            int start = Find(json, first, Idle);
+            if (start < 0) start = Find(json, first, BattleIdle);
+            if (start < 0 || (start != first && !At(json, start - 3, Separator))) return json.Length;
+            int body = start + (At(json, start, Idle) ? Idle.Length : BattleIdle.Length) - 1;
+            if (!At(json, body, Slots)) return json.Length;
+            int draw = Find(json, body, Draw);
+            if (draw < 0 || json.Slice(body + 1, draw - body - 1).IndexOf(Slots) >= 0) return json.Length;
+
+            int end = ClipEnd(json, draw);
+            if (end < 0) return json.Length;
+            if (end != json.Length - 2)
+            {
+                if (!At(json, end, Next)) return json.Length;
+                int quote = json.Slice(end + 2).IndexOf((byte)'"');
+                if (quote < 0) return json.Length;
+                int next = end + 2 + quote + 1;
+                if (!At(json, next, Slots)) return json.Length;
+                int lastDraw = json.LastIndexOf(Draw);
+                if (lastDraw <= next || ClipEnd(json, lastDraw) != json.Length - 2) return json.Length;
+            }
+            if (start == first && end == json.Length - 2) return json.Length;
+            if (start != first) Buffer.BlockCopy(snapshot, start, snapshot, first, end - start);
+            int tail = first + end - start;
+            snapshot[tail] = snapshot[tail + 1] = (byte)'}';
+            return tail + 2;
+        }
+
+        static readonly byte[] Header = Encoding.ASCII.GetBytes("{\"skeleton\":{\"hash\":");
+        static readonly byte[] Version = Encoding.ASCII.GetBytes("\"spine\":\"2.1.27\"");
+        static readonly byte[] Ending = Encoding.ASCII.GetBytes("]}}}");
+        static readonly byte[] Clips = Encoding.ASCII.GetBytes(",\"animations\":{");
+        static readonly byte[] Idle = Encoding.ASCII.GetBytes("\"idle\":");
+        static readonly byte[] BattleIdle = Encoding.ASCII.GetBytes("\"b_idle\":");
+        static readonly byte[] Separator = Encoding.ASCII.GetBytes("]},");
+        static readonly byte[] Slots = Encoding.ASCII.GetBytes(":{\"slots\":{");
+        static readonly byte[] Draw = Encoding.ASCII.GetBytes(",\"drawOrder\":[");
+        static readonly byte[] Events = Encoding.ASCII.GetBytes(",\"events\":[");
+        static readonly byte[] Next = Encoding.ASCII.GetBytes(",\"");
+        static readonly byte[] DrawEnd = Encoding.ASCII.GetBytes("]}]");
+
+        static int Find(ReadOnlySpan<byte> json, int from, ReadOnlySpan<byte> pattern)
+        {
+            int index = json.Slice(from).IndexOf(pattern);
+            return index < 0 ? -1 : from + index;
+        }
+
+        static bool At(ReadOnlySpan<byte> json, int offset, ReadOnlySpan<byte> pattern) =>
+            offset >= 0 && offset <= json.Length - pattern.Length && json.Slice(offset).StartsWith(pattern);
+
+        // Draw order has one offsets array. Optional events are flat records.
+        static int ClipEnd(ReadOnlySpan<byte> json, int draw)
+        {
+            int tail = Find(json, draw + Draw.Length, DrawEnd);
+            if (tail < 0) return -1;
+            tail += DrawEnd.Length;
+            if (At(json, tail, Events))
+            {
+                int events = json.Slice(tail + Events.Length).IndexOf((byte)']');
+                if (events < 0) return -1;
+                tail += Events.Length + events + 1;
+            }
+            return tail < json.Length && json[tail] == '}' ? tail + 1 : -1;
         }
     }
 }

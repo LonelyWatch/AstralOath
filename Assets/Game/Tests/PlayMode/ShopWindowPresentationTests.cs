@@ -123,8 +123,9 @@ namespace AstralOath.Client.Tests
                         Is.EqualTo(i<6 ? offers[i].price.ToString("N0") : "确认目录"));
                 }
                 Assert.That(map.Require<GameText>("balance").text,Is.EqualTo(8186.ToString("N0",CultureInfo.CurrentCulture)));
-                Assert.That(map.Require<GameButton>("featured2").gameObject.activeSelf,Is.False,"The shop only displays the primary featured rail.");
-                foreach(var key in new[]{"featured1","packages","charge","store","skin","events","glory","trials","constellation","refresh","bag","more","bell","goldShop","crystalsShop"})
+                foreach(var key in new[]{"featured1","featured2"})
+                    Assert.That(map.Require<GameButton>(key).gameObject.activeSelf,Is.False,"No featured feed is offered.");
+                foreach(var key in new[]{"packages","charge","store","skin","events","glory","trials","constellation","refresh","bag","more","bell","goldShop","crystalsShop"})
                 {
                     map.Require<GameButton>(key).onClick.Invoke();
                     Assert.That(navigated,Is.EqualTo(key));

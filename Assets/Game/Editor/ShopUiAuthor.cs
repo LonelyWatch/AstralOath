@@ -28,6 +28,14 @@ namespace AstralOath.Editor
         [MenuItem("Tools/商店/校正目录外观")]
         public static void GenerateLook() => Update(Shop + "ShopWindow.prefab", ConfigureLook);
 
+        [MenuItem("Tools/商店/更新商品目录与升级礼包")]
+        public static void GenerateCatalog()
+        {
+            Update(Shop+"ShopPurchase.prefab",ConfigureCatalogPurchase);
+            Update(Shop+"ShopItem.prefab",ConfigureCatalogItem);
+            Update(Shop+"ShopWindow.prefab",ConfigureCatalog);
+        }
+
         static void Update(string path, Action<BindingMap> configure)
         {
             var root = PrefabUtility.LoadPrefabContents(path);
@@ -61,6 +69,7 @@ namespace AstralOath.Editor
             Add(map, "cashBonus", ribbon.gameObject);
             Add(map, "cashBonusLabel", ribbon.GetComponentInChildren<GameText>(true));
             ribbon.gameObject.SetActive(false);
+            ConfigureCatalogItem(map);
         }
 
         public static void ConfigureNew(BindingMap map)
@@ -198,18 +207,18 @@ namespace AstralOath.Editor
             Add(map, "inspectionNote", note.gameObject); Add(map, "inspectionLabel", note.GetComponent<GameText>());
             note.gameObject.SetActive(false);
             ShopMotionAuthor.ConfigureNew(map);
-            ConfigureLook(map);
+            ConfigureCatalog(map);
             map.Validate();
         }
 
         public static void ConfigureLook(BindingMap map)
         {
             // Actual Frame80/94 game viewport excludes its144px recording gutter.
-            // Keep both original routing identities; only one featured entry is shown.
-            map.Require<GameButton>("featured1").gameObject.SetActive(true);
+            // Keep the original routing identities. This client has no featured feed.
+            map.Require<GameButton>("featured1").gameObject.SetActive(false);
             map.Require<GameButton>("featured2").gameObject.SetActive(false);
-            var rails = new[] { ("featured1", 240f), ("packages", 372f), ("charge", 504f),
-                ("store", 636f), ("exchange", 768f), ("skin", 900f) };
+            var rails = new[] { ("packages", 240f), ("charge", 372f),
+                ("store", 504f), ("exchange", 636f), ("skin", 768f), ("events",900f) };
             foreach (var (key, center) in rails)
             {
                 var rect = (RectTransform)map.Require<GameButton>(key).transform;
@@ -257,6 +266,7 @@ namespace AstralOath.Editor
         // inactive Image references carry source sprites, never duplicate buttons.
         public static void ConfigurePurchaseSkins(BindingMap map)
         {
+            ConfigureCatalogPurchase(map);
             var root = (RectTransform)map.transform;
             var found = root.Find("PurchaseSkins");
             var library = found ? (RectTransform)found : Q.Box(root, "PurchaseSkins", Vector2.zero, Vector2.zero);
@@ -282,6 +292,283 @@ namespace AstralOath.Editor
             }
         }
 
+        const string Textures="Assets/Game/Modules/Shop/Res/Textures/";
+        const string Inventory="Assets/Game/Modules/Home/Res/Textures/Inventory/";
+
+        static RectTransform Region(RectTransform parent,string key,float x,float y,float w,float h)
+        {
+            var name=NodeLabel.Format(key);
+            var rect=parent.Find(name) as RectTransform ?? Q.Box(parent,name,Vector2.zero,Vector2.zero);
+            rect.anchorMin=new Vector2(x,1-y-h);
+            rect.anchorMax=new Vector2(x+w,1-y);
+            rect.offsetMin=rect.offsetMax=Vector2.zero;
+            return rect;
+        }
+
+        static Image Picture(RectTransform rect,Sprite sprite)
+        {
+            var image=rect.GetComponent<Image>()??rect.gameObject.AddComponent<Image>();
+            image.sprite=sprite;image.raycastTarget=false;image.preserveAspect=true;
+            return image;
+        }
+
+        static void Dot(BindingMap map,RectTransform parent,string key,float x,float y)
+        {
+            var badge=ChildPrefab(parent,key,Common+"Prefab/NotificationBadge.prefab");
+            var rect=(RectTransform)badge.transform;
+            rect.anchorMin=rect.anchorMax=new Vector2(x,y);
+            rect.pivot=new Vector2(1,.5f); rect.sizeDelta=new Vector2(34,34);
+            rect.anchoredPosition=new Vector2(17,0);
+            Add(map,key,badge.GetComponent<BindingMap>());
+            badge.SetActive(false);
+        }
+
+        static void ConfigureCatalog(BindingMap map)
+        {
+            ConfigureLook(map);
+            var root=(RectTransform)map.transform;
+            var art=Region(root,"CatalogArt",0,0,0,0);
+            Add(map,"catalogArt",art.gameObject);
+            art.gameObject.SetActive(false);
+            foreach(var (id,path) in new []{
+                ("shop_product_ef500_b","Commerce/ShopProductEf500B"),
+                ("shop_product_est2f_b","Commerce/ShopProductEst2fB"),
+                ("shop_product_est4f_b","Commerce/ShopProductEst4fB"),
+                ("shop_icon_ma_m8021","Commerce/ShopIconMaM8021"),
+                ("shop_ma_elemental_2","Commerce/ShopMaElemental2"),
+                ("shop_product_name_change","Commerce/ShopProductNameChange"),
+                ("shop_product_light_b","Commerce/ShopProductLightB"),
+                ("shop_product_ticketrarebox_b","Commerce/ShopProductTicketrareboxB"),
+                ("shop_product_gold_1","Commerce/ShopProductGold1"),
+                ("shop_product_devotion1_b","Commerce/ShopProductDevotion1B"),
+                ("shop_daily_reward_box","Commerce/ShopDailyRewardBox"),
+                ("shop_goods_ticket_rare_b","Commerce/ShopGoodsTicketRareB"),
+                ("shop_goods_ticket_moon_b","Commerce/ShopGoodsTicketMoonB"),
+                ("sp_herobox_3_b","Commerce/SpHerobox3B"),
+                ("pk_10rankup1_free","Commerce/Pk10rankup1Free"),
+                ("pk_20rankup1_free","Commerce/Pk20rankup1Free"),
+                ("pk_25rankup1_30","Commerce/Pk25rankup130"),
+                ("pk_30rankup1_30","Commerce/Pk30rankup130"),
+                ("pk_30rankup1_free","Commerce/Pk30rankup1Free"),
+                ("pk_35rankup1_30","Commerce/Pk35rankup130"),
+                ("pk_40rankup1_50","Commerce/Pk40rankup150"),
+                ("pk_40rankup1_free","Commerce/Pk40rankup1Free"),
+                ("pk_45rankup1_30","Commerce/Pk45rankup130"),
+                ("pk_ticketrare_3","Commerce/PkTicketrare3"),
+                ("pk_ticketrare_5","Commerce/PkTicketrare5"),
+                ("pk_ticketrare_10","Commerce/PkTicketrare10"),
+                ("pk_sp_herombox_3_free","Commerce/PkSpHerombox3Free"),
+                ("pk_icon_ma_dv_d0005_50","Commerce/PkIconMaDvD000550"),
+                ("pk_sp_tr_material_new_50","Commerce/PkSpTrMaterialNew50"),
+                ("pk_token_ticket_moon_100","Commerce/PkTokenTicketMoon100"),
+                ("pk_icon_eq_stone_equip_2_free","Commerce/PkIconEqStoneEquip2Free"),
+                ("pk_token_ticket_special_100","Commerce/PkTokenTicketSpecial100"),
+                ("shop_product_est2j_b","Arena/ShopProductEst2JB"),
+                ("shop_product_est4j_b","Arena/ShopProductEst4JB"),
+                ("shop_product_est4e_b","Arena/ShopProductEst4EB"),
+                ("shop_product_muragora_b","Arena/ShopProductMuragoraB"),
+            })
+                Picture(Region(art,id,0,0,1,1),Q.Load<Sprite>(Textures+path+".png"));
+
+            const string tokens=Common+"Textures/ItemIcon/";
+            const string growth=Inventory+"Growth/";
+            const string gear=Inventory+"EquipmentEnhancement/";
+            const string rookie="Assets/Game/Modules/Home/Res/Textures/Rookie/Icons/";
+            foreach(var (id,path) in new[]{
+                ("ma_m8021",growth+"IconMaM8021"),("ma_elemental_1",growth+"MaElemental1"),
+                ("energy",tokens+"ToStamina"),("gold",tokens+"TokenGold"),
+                ("ma_gradejump_1",growth+"IconMaGradejump1"),("ma_awakenjump_1",growth+"IconMaAwakenjump1"),
+                ("bottle",Inventory+"ArtifactEnhancement/IconBottle01"),
+                ("ma_est4e",gear+"IconEqStoneEquip2"),("ma_est4j",gear+"IconEqStoneAcce2"),
+                ("ma_moragora1",tokens+"MaMoragora1"),("skystones",tokens+"TokenCrystal"),
+                ("epicBookmarks",rookie+"TicketRare2"),("bookmarks",tokens+"TokenTicketRare"),
+                ("galaxyBookmarks",tokens+"TokenTicketMoon"),("mysticMedals",tokens+"TokenTicketSpecial"),
+                ("leif",tokens+"TokenLight"),("heroTicket45",tokens+"SpHerobox3"),
+                ("heroTicket5",tokens+"SpHerobox3"),("artifactTicket5",tokens+"SpArtibox3"),
+                ("rookie_hero_choice",rookie+"StarBox")
+            })Picture(Region(art,"reward_"+id,0,0,1,1),Q.Load<Sprite>(path+".png"));
+            for(int i=1;i<=5;i++)
+                Add(map,"rewardGrade"+i,Picture(Region(art,"Grade"+i,0,0,1,1),Q.Load<Sprite>(gear+"ItembgStuff"+i+".png")));
+
+            // Keep wallet and product roles distinct. Their source artwork differs.
+            var currencies=map.Require<GameObject>("commerceCurrencies").transform as RectTransform;
+            int order=0;
+            foreach(var (key,path) in new[]{
+                ("goldTransmitStones",Common+"Textures/ItemIcon/TokenHero2.png"),
+                ("silverTransmitStones",Inventory+"Growth/TokenHero1.png"),
+                ("powder","Assets/Game/Modules/Mail/Res/Textures/Rewards/Powder.png"),
+                ("voucher",Common+"Textures/ItemIcon/Voucher.png")
+            })
+            {
+                var token=ChildPrefab(currencies,key,Common+"Prefab/TopBarToken.prefab");
+                token.transform.SetSiblingIndex(order++);
+                var binding=token.GetComponent<BindingMap>();
+                var image=binding.Require<Image>("icon");
+                image.sprite=Q.Load<Sprite>(path);
+                binding.Require<GameObject>("plus").SetActive(false);
+                Add(map,"currency."+key,binding);Add(map,"art."+key,image);
+            }
+            Add(map,"art.free",Picture(Region(art,"Free",0,0,1,1),Q.Load<Sprite>(Textures+"Commerce/ShopIconFreeC.png")));
+            var packages=(RectTransform)map.Require<GameButton>("packages").transform;
+            var active=Picture(Region(packages,"SelectedCommerce",0,0,1,1),map.Require<GameObject>("selectedRail.normal").GetComponent<Image>().sprite);
+            active.preserveAspect=false;
+            var selected=active.rectTransform;
+            selected.localScale=new Vector3(-1,1,1);
+            selected.sizeDelta=new Vector2(packages.rect.width*.06f,0);
+            selected.anchoredPosition=new Vector2(packages.rect.width*-.048f,0);
+            selected.SetAsFirstSibling();selected.gameObject.SetActive(false);
+            Add(map,"selectedRail.packs",selected.gameObject);
+            Add(map,"railTitle.packs",packages.Find(NodeLabel.Path("Title")).GetComponent<GameText>());
+            Add(map,"railIcon.packs",packages.Find(NodeLabel.Path("Icon")).GetComponent<Image>());
+            Dot(map,packages,"packsDot",.08f,.82f);
+            Dot(map,(RectTransform)map.Require<GameButton>("store").transform,"storeDot",.08f,.82f);
+            foreach(string id in new[]{"normal","packs","skystones","arena"})
+            {
+                var glow=(RectTransform)map.Require<GameObject>("selectedRail."+id).transform;
+                glow.anchorMin=Vector2.zero;glow.anchorMax=Vector2.one;
+                glow.sizeDelta=new Vector2(61,0);glow.anchoredPosition=new Vector2(8,0);
+            }
+            for(int i=0;i<4;i++)
+            {
+                var tab=(RectTransform)map.Require<GameButton>("catalogTab"+i).transform;
+                var mark=Picture(Region(tab,"Selected",0,0,1,1),Q.Load<Sprite>(Textures+"Commerce/TabSelected.png"));
+                mark.preserveAspect=false;
+                mark.rectTransform.SetAsFirstSibling();
+                Add(map,"catalogSelected"+i,mark.gameObject);
+                if(i==0)Dot(map,tab,"catalogDot",.13f,.77f);
+            }
+            var footer=map.Require<GameText>("inspectionLabel");
+            var parent=(RectTransform)footer.transform.parent;
+            var clock=parent.Find("UpdateClock") ? parent.Find("UpdateClock").GetComponent<GameText>() :
+                CommerceUiBuilder.Label(parent,"UpdateClock",Vector2.zero,new Vector2(462,56),24,new Color32(241,241,241,224),TextAlignmentOptions.MidlineRight);
+            clock.rectTransform.anchorMin=clock.rectTransform.anchorMax=new Vector2(1,0);
+            clock.rectTransform.pivot=new Vector2(1,.5f);
+            clock.rectTransform.anchoredPosition=new Vector2(-22,footer.rectTransform.anchoredPosition.y);
+            Add(map,"updateClock",clock);
+            clock.gameObject.SetActive(false);
+            map.Validate();
+        }
+
+        static void ConfigureCatalogItem(BindingMap map)
+        {
+            var icon=map.Require<Image>("icon").rectTransform;
+            var face=(RectTransform)icon.parent;
+            if(!face.GetComponent<CanvasGroup>())face.gameObject.AddComponent<CanvasGroup>();
+            var frame=face.Find(NodeLabel.Path("Original product frame")).GetComponent<Image>();
+            Add(map,"productFrame",frame);
+            ConfigureStars(map);
+            var pack=Region(face,"LevelPack",0,0,1,1);
+            var bg=Picture(pack,Q.Load<Sprite>(Textures+"Commerce/RenewBoxShopLong.png"));
+            bg.preserveAspect=false;pack.SetAsFirstSibling();
+            Add(map,"pack",pack.gameObject);
+            var line=Region(pack,"Rule",.067f,.55f,.865f,.002f);
+            Picture(line,null).color=new Color(1,1,1,.2f);
+            var clock=Picture(Region(pack,"Clock",.27f,.496f,.063f,.042f),Q.Load<Sprite>(Common+"Textures/Hud/CmIconEtctimeB.png"));
+            Add(map,"clock",clock);
+            for(int i=0;i<6;i++)
+            {
+                var plate=Region(pack,"Reward"+i,.098f+i%3*.25f,.566f+i/3*.143f,.245f,.135f);
+                var quality=Picture(plate,Q.Load<Sprite>(Inventory+"EquipmentEnhancement/ItembgStuff1.png"));
+                Add(map,"rewardFrame"+i,quality);
+                Add(map,"rewardIcon"+i,Picture(Region(plate,"Icon",.0625f,.0625f,.875f,.875f),null));
+                var count=plate.Find("Count")?plate.Find("Count").GetComponent<GameText>():
+                    CommerceUiBuilder.Label(plate,"Count",Vector2.zero,Vector2.zero,23,Color.white);
+                Region(plate,"Count",-.15f,.73f,1.30f,.32f);
+                Add(map,"rewardCount"+i,count);
+            }
+            pack.gameObject.SetActive(false);
+            Dot(map,(RectTransform)map.Require<GameButton>("action").transform,"availableDot",.04f,.91f);
+            ShopGlowAuthor.Configure(map);
+        }
+
+        // Both bundles and the crystal purchase share the native cash sheet.
+        // Rank packs replace the two fixed crystal rows with a scrollable list.
+        static void ConfigureCatalogPurchase(BindingMap map)
+        {
+            ConfigureStars(map);
+            if(map.transform.Find("PackPrototype"))return;
+
+            var content=(RectTransform)map.Require<Image>("cashProduct").transform.parent;
+            var viewport=Scroll(content,"BundleList",new Vector2(160,72),new Vector2(500,332));
+            Add(map,"packRewards",viewport);viewport.gameObject.SetActive(false);
+            var row=Q.Box((RectTransform)map.transform,"PackPrototype",Vector2.zero,new Vector2(500,104));
+            row.anchorMin=row.anchorMax=new Vector2(.5f,1);
+            var shade=Picture(row,Q.Load<Sprite>(Textures+"Commerce/RewardBase.png"));
+            shade.preserveAspect=false;shade.type=Image.Type.Sliced;shade.color=new Color(0,0,0,.22f);
+            var card=Q.Box(row,"RewardTile",new Vector2(-203,0),new Vector2(76,96));
+            var baseArt=Picture(card,Q.Load<Sprite>(Common+"Textures/Buttons/BtnSmallBlack.png"));
+            baseArt.type=Image.Type.Sliced;baseArt.preserveAspect=false;
+            var grade=Picture(Q.Box(card,"Grade",new Vector2(0,10),new Vector2(76,76)),null);
+            var icon=Picture(Q.Box(card,"Icon",new Vector2(0,10),new Vector2(65,65)),null);
+            var count=CommerceUiBuilder.Label(card,"Amount",new Vector2(0,-33),new Vector2(88,24),18,Color.white);
+            var kind=CommerceUiBuilder.Label(row,"Type",new Vector2(-3,36),new Vector2(298,26),17,
+                new Color32(179,202,196,255),TextAlignmentOptions.MidlineLeft);
+            var name=CommerceUiBuilder.Label(row,"RewardName",new Vector2(8,10),new Vector2(320,43),21,Color.white,TextAlignmentOptions.MidlineLeft);
+            var chance=Shortcut(Q.Box(row,"Chance",new Vector2(204,0),new Vector2(68,68)),null);
+            var button=(Image)chance.targetGraphic;
+            button.color=Color.white;button.sprite=baseArt.sprite;button.type=Image.Type.Sliced;
+            Picture(Region(button.rectTransform,"Symbol",.06f,.06f,.88f,.88f),
+                Q.Load<Sprite>(Textures+"Commerce/IconMenuRecallpercent.png"));
+            Q.Bind(row.gameObject,("grade",grade),("icon",icon),("count",count),("kind",kind),("name",name),("chance",chance));
+            Add(map,"packPrototype",row.GetComponent<BindingMap>());row.gameObject.SetActive(false);
+
+            var controls=(RectTransform)map.Require<GameText>("title").transform.parent;
+            var shadeRect=Region(controls,"TicketOdds",-.5f,-.5f,2,2);
+            var dismiss=Shortcut(shadeRect,null);
+            ((Image)dismiss.targetGraphic).color=new Color(0,0,0,.72f);
+            Add(map,"chanceClose",dismiss);
+            var panel=Q.Box(shadeRect,"ChancePanel",Vector2.zero,new Vector2(430,640));
+            var panelArt=Picture(panel,Q.Load<Sprite>(Textures+"Standalone/Commerce/CashFrame.png"));
+            panelArt.type=Image.Type.Sliced;panelArt.preserveAspect=false;
+            panelArt.material=Q.Load<Material>(SourceOverlay.MaterialPath);
+            var title=CommerceUiBuilder.Label(panel,"Title",new Vector2(0,279),new Vector2(390,46),28,Color.white);
+            Add(map,"chanceTitle",title);
+            PopupUiBuilder.Rule(panel,new Vector2(0,248),368);
+            var summary=CommerceUiBuilder.Label(panel,"Summary",new Vector2(0,214),new Vector2(356,36),22,Color.white);
+            Add(map,"chanceSummary",summary);
+            Picture(Q.Box(panel,"Header",new Vector2(0,167),new Vector2(352,39)),null).color=new Color(1,1,1,.065f);
+            var columns=Scroll(panel,"ChanceList",new Vector2(0,-72),new Vector2(352,434));
+            Add(map,"chances",columns);
+            foreach(bool right in new[]{false,true})
+            {
+                var align=right?TextAlignmentOptions.MidlineRight:TextAlignmentOptions.MidlineLeft;
+                var key=right?"Amounts":"Names";
+                var cap=CommerceUiBuilder.Label(panel,key+"Header",new Vector2(0,167),new Vector2(317,32),18,
+                    new Color32(173,196,205,255),align);
+                Add(map,"chance"+key+"Title",cap);
+                var label=CommerceUiBuilder.Label(columns.content,key,Vector2.zero,Vector2.zero,18,new Color32(180,180,180,255),
+                    right?TextAlignmentOptions.TopRight:TextAlignmentOptions.TopLeft);
+                label.enableWordWrapping=false;label.richText=true;
+                label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;
+                label.rectTransform.offsetMin=new Vector2(14,0);label.rectTransform.offsetMax=new Vector2(-14,-5);
+                Add(map,"chance"+key,label);
+            }
+            shadeRect.gameObject.SetActive(false);
+
+            ScrollRect Scroll(RectTransform parent,string key,Vector2 position,Vector2 size)
+            {
+                var area=Q.Box(parent,key,position,size);
+                var hit=Picture(area,null);hit.color=Color.clear;hit.raycastTarget=true;
+                area.gameObject.AddComponent<RectMask2D>();
+                var scroll=area.gameObject.AddComponent<ScrollRect>();
+                scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;
+                scroll.viewport=area;scroll.scrollSensitivity=42;
+                var list=Q.Box(area,"Rows",Vector2.zero,Vector2.zero);
+                list.anchorMin=Vector2.up;list.anchorMax=Vector2.one;list.pivot=new Vector2(.5f,1);
+                scroll.content=list;
+                return scroll;
+            }
+        }
+
+        static void ConfigureStars(BindingMap map)
+        {
+            var stars=Region(map.Require<Image>("icon").rectTransform,"Rarity",.15f,.80f,.7f,.19f);
+            var star=Q.Load<Sprite>(Common+"Textures/HeroRoster/CmIconStar.png");
+            for(int i=0;i<5;i++)
+                Picture(Region(stars,"Star"+i,.19f*i,0,.24f,1),star);
+            Add(map,"stars",stars);stars.gameObject.SetActive(false);
+        }
+
         static GameObject ChildPrefab(RectTransform parent, string name, string path)
         {
             var child = parent.Find(name);
@@ -300,7 +587,7 @@ namespace AstralOath.Editor
             return button;
         }
 
-        static void Add(BindingMap map, string key, Object value)
+        internal static void Add(BindingMap map, string key, Object value)
         {
             if (!value) throw new InvalidOperationException("Commerce binding is missing: " + key);
             var data = new SerializedObject(map); var entries = data.FindProperty("entries");

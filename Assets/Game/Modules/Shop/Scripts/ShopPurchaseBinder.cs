@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -22,6 +23,10 @@ namespace AstralOath.Client.Shop
         QuantitySelectBinder quantity;
         BindingScope owner;
         bool sending;
+        BindingScope contents;
+        internal Func<string,Sprite> RewardIcon { get; set; }
+        internal Func<int,Sprite> RewardGrade { get; set; }
+        internal Func<string,CancellationToken,Task<(string name,int stars,float chance)[]>> TicketOdds { get; set; }
 
         public ShopPurchaseBinder(ShopPurchase view, ILocaleService locale, ShopIntents intents,
             Func<ShopExchangeDto, CancellationToken, Task<ShopReceiptDto>> submit, Func<string, Sprite> currencyArt = null)
@@ -31,12 +36,14 @@ namespace AstralOath.Client.Shop
 
         public void Open(BindingScope scope, ShopPageDto quote, ShopOfferDto offer, Sprite product, Sprite currency,
             Func<Task> close, Func<ShopReceiptDto, Task> received, Func<CancellationToken, Task<ShopPageDto>> refresh,
-            Func<ShopGrant, Task> present = null)
+            Func<ShopGrant, Task> present = null,int stars=0)
         {
             owner = scope; page = quote; this.offer = offer;
             scope.Token.ThrowIfCancellationRequested();
             quantity = new QuantitySelectBinder(new QuantitySelect(view.Get<BindingMap>("quantity")), locale, scope, _ => Paint());
             view.Show();
+            scope.Add(() => { contents?.Dispose(); contents=null; });
+            view.Get<GameButton>("chanceClose").BindForWindow(scope,()=>TryCloseChances());
             scope.Add(() => { this.offer = null; page = null; quantity = null; if (view.Root) view.Hide(); });
             view.Get<GameButton>("cancel").BindBack(scope, close);
             view.Get<GameButton>("confirm").Bind(scope, async token =>
@@ -80,6 +87,7 @@ namespace AstralOath.Client.Shop
                 finally { sending = false; if (!token.IsCancellationRequested) Paint(); }
             }, () => !sending && this.offer != null && (this.offer.payment == "cash" || intents.Pending(this.offer.id) != null || this.offer.maxQuantity > 0));
             view.Get<Image>("icon").sprite = product;
+            ShopItemBinder.ShowStars(view.Get<RectTransform>("stars"),stars);
             view.Get<Image>("cashProduct").sprite = product;
             view.Get<Image>("currencyIcon").sprite = currency;
             view.Get<GameText>("cancelLabel").text = locale.Resolve("arena.cancel");
@@ -90,6 +98,7 @@ namespace AstralOath.Client.Shop
 
         void Range()
         {
+            BindContents(intents.DisplayOffer(offer));
             var pending = intents.Pending(offer.id);
             if (pending != null) quantity.SetRange(pending.quantity, pending.quantity, pending.quantity);
             else if (offer.maxQuantity > 0) quantity.SetRange(1, offer.maxQuantity, 1);
@@ -101,39 +110,159 @@ namespace AstralOath.Client.Shop
         {
             if (owner.Token.IsCancellationRequested || offer == null) return;
             var display = intents.DisplayOffer(offer);
-            bool cash = display.payment == "cash";
+            bool bundle = IsBundle(display);
+            bool cash = IsCrystalPack(display)||bundle;
+            bool free=display.currency=="free";
             var pending = intents.Pending(offer.id);
             bool multiple = !cash && (display.maxQuantity > 1 || (pending?.quantity ?? 0) > 1);
-            view.SetPresentation(cash, multiple);
+            view.SetPresentation(cash, multiple,display.currency=="voucher",free);
             quantity.SetInteractable(!sending && pending == null);
             view.Get<GameText>("title").text = cash ? display.name : locale.Resolve("commerce.purchase");
             view.Get<GameText>("name").text = display.name;
-            view.Get<GameText>("kind").text = locale.Resolve(KindKey(display.material));
+            var kind=view.Get<GameText>("kind");
+            bool artifact=!string.IsNullOrEmpty(display.artifactId);
+            kind.text=locale.Resolve(artifact?"commerce.kind.artifact":display.requiredRank>0?"shop.nav.packages":KindKey(display.material));
+            kind.color=artifact?new Color32(217,77,36,255):new Color32(179,202,196,255);
             view.Get<GameText>("description").text = display.description ?? "";
             view.Get<GameText>("remaining").text = display.limit > 0 ? string.Format(locale.Resolve("commerce.remaining"), display.remaining) : "";
-            view.Get<GameText>("price").text = cash ? display.displayPrice : ((long)display.price * Math.Max(1, quantity.Value)).ToString("N0");
+            view.Get<GameText>("price").text=free?locale.Resolve("shop.free"):display.payment=="cash"?
+                display.displayPrice:((long)display.price*Math.Max(1,quantity.Value)).ToString("N0");
             if (currencyArt != null) view.Get<Image>("currencyIcon").sprite = currencyArt(display.currency);
             view.Get<GameText>("confirmLabel").text = locale.Resolve(pending != null ? "commerce.retry" : "commerce.buy");
-            view.Get<GameButton>("confirm").interactable = !sending && (cash || pending != null || offer.maxQuantity > 0);
+            view.Get<GameButton>("confirm").interactable = !sending && (display.payment=="cash" || pending != null || offer.maxQuantity > 0);
             if (cash)
             {
-                view.Get<GameText>("cashDescription").text = locale.Resolve("commerce.cash.description");
+                var description=view.Get<GameText>("cashDescription");
+                description.text = display.requiredRank>0?locale.Resolve("shop.pack.mail"):
+                    bundle||display.currency=="voucher"?display.description:locale.Resolve("commerce.cash.description");
+                description.enableWordWrapping=bundle||display.currency=="voucher";
+                description.alignment=description.enableWordWrapping?TMPro.TextAlignmentOptions.Top:TMPro.TextAlignmentOptions.TopLeft;
                 view.Get<GameText>("cashKind0").text = view.Get<GameText>("cashKind1").text = locale.Resolve("commerce.kind.currency");
                 view.Get<GameText>("cashName0").text = view.Get<GameText>("cashName1").text = locale.Resolve("commerce.cash.skystones");
                 view.Get<GameText>("cashCount0").text = display.bonusQuantity.ToString("N0");
                 view.Get<GameText>("cashCount1").text = display.quantity.ToString("N0");
                 view.Get<GameObject>("bonusRow").SetActive(display.bonusQuantity > 0);
-                // First-purchase bonus metadata is a display state, never an economic limit.
-                // Base cash remains unlimited when limit==0 and cannot submit a payment here.
+                // The bonus belongs to this quote. The server removes it after the first purchase.
                 bool hasBonus = display.bonusQuantity > 0;
                 string cashRemaining = display.limit > 0 ? string.Format(locale.Resolve("commerce.remaining"), display.remaining)
                     : hasBonus ? string.Format(locale.Resolve("commerce.remaining"), 1) : "";
-                view.SetCashMetadata(hasBonus ? string.Format(locale.Resolve("commerce.cash.bonusCounter"), 1, 1) : "", cashRemaining, hasBonus);
+                view.SetCashMetadata(bundle?display.remaining+"/"+display.limit:
+                    hasBonus?string.Format(locale.Resolve("commerce.cash.bonusCounter"),1,1):"",cashRemaining,hasBonus||bundle&&display.limit>0);
             }
         }
 
-        internal static string KindKey(string material) => material == "energy" || material == "flags" ? "commerce.kind.ticket"
-            : material == "skystones" ? "commerce.kind.currency" : material == "ma_moragora1" ? "commerce.kind.skill"
-            : material != null && material.StartsWith("ma_est", StringComparison.Ordinal) ? "commerce.kind.stone" : "commerce.kind.material";
+        static bool IsBundle(ShopOfferDto item)=>item.requiredRank>0||item.extraRewards?.Length>0;
+
+        void BindContents(ShopOfferDto item)
+        {
+            contents?.Dispose();
+            contents=null;
+            bool bundle=IsBundle(item);
+            var list=view.Get<ScrollRect>("packRewards");
+            list.gameObject.SetActive(bundle);
+            view.Get<GameText>("cashName1").transform.parent.gameObject.SetActive(!bundle);
+            TryCloseChances();
+            if(!bundle)return;
+            contents=new BindingScope(owner.Token);
+            var extra=item.extraRewards??Array.Empty<ShopRewardDto>();
+            list.StopMovement();
+            list.content.anchoredPosition=Vector2.zero;
+            list.content.sizeDelta=new Vector2(0,106*(1+extra.Length));
+            var prototype=view.Get<BindingMap>("packPrototype");
+            for(int i=0;i<=extra.Length;i++)
+            {
+                string id=i==0?item.material:extra[i-1].id;
+                int amount=i==0?item.quantity:extra[i-1].quantity;
+                var row=UnityEngine.Object.Instantiate(prototype,list.content,false);
+                contents.Add(()=>{if(row){row.gameObject.SetActive(false);UnityEngine.Object.Destroy(row.gameObject);}});
+                ((RectTransform)row.transform).anchoredPosition=new Vector2(0,-52-106*i);
+                var frame=row.Require<Image>("grade");
+                frame.sprite=RewardGrade(ShopItemBinder.Grade(id));
+                frame.enabled=id!="ma_m8021";
+                row.Require<Image>("icon").sprite=RewardIcon(id);
+                row.Require<GameText>("count").text=amount.ToString("N0");
+                row.Require<GameText>("name").text=locale.Resolve("shop.rewardName."+id);
+                row.Require<GameText>("kind").text=locale.Resolve(KindKey(id));
+                var button=row.Require<GameButton>("chance");
+                bool ticket=TicketOdds!=null&&(id is "heroTicket45" or "heroTicket5" or "artifactTicket5");
+                button.gameObject.SetActive(ticket);
+                row.gameObject.SetActive(true);
+                if(ticket)button.Bind(contents,ct=>ShowChances(id,ct));
+            }
+        }
+
+        internal bool TryCloseChances()
+        {
+            var overlay=view.Get<GameButton>("chanceClose").gameObject;
+            if(!overlay.activeSelf)return false;
+            overlay.SetActive(false);
+            return true;
+        }
+
+        async Task ShowChances(string id,CancellationToken token)
+        {
+            try
+            {
+                var choices=await TicketOdds(id,token);
+                token.ThrowIfCancellationRequested();
+                if(choices==null||choices.Length==0)throw new IOException();
+                string kind=locale.Resolve(id=="artifactTicket5"?"shop.chance.artifact":"shop.chance.hero");
+                var groups=choices.GroupBy(c=>c.stars).OrderByDescending(g=>g.Key).ToArray();
+                // Keep the two columns aligned even when an individual name falls
+                // back to a CJK font with different ascent/descent metrics.
+                var names=new StringBuilder("<line-height=26>");
+                var amounts=new StringBuilder("<line-height=26>");
+                string Percent(double value)=>value.ToString("0.#####")+"%";
+                foreach(var group in groups)
+                {
+                    names.AppendLine("<color=#FFFFFF>"+group.Key+"★"+kind+"</color>");
+                    amounts.AppendLine("<color=#FFFFFF>"+Percent(Math.Round(group.Sum(x=>(double)x.chance),4))+"</color>");
+                }
+                foreach(var group in groups)
+                {
+                    names.AppendLine("<color=#FFFFFF>"+group.Key+"★"+kind+"</color>");
+                    amounts.AppendLine();
+                    foreach(var choice in group)
+                    {
+                        names.AppendLine(choice.name);
+                        amounts.AppendLine(Percent(choice.chance));
+                    }
+                }
+                view.Get<GameText>("chanceTitle").text=locale.Resolve("shop.chance.title");
+                view.Get<GameText>("chanceSummary").text=kind+" : "+Percent(Math.Round(choices.Sum(x=>(double)x.chance),4));
+                view.Get<GameText>("chanceNamesTitle").text=locale.Resolve("shop.chance.rank");
+                view.Get<GameText>("chanceAmountsTitle").text=locale.Resolve("shop.chance.probability");
+                view.Get<GameButton>("chanceClose").gameObject.SetActive(true);
+                var label=view.Get<GameText>("chanceNames");
+                label.text=names.ToString();
+                view.Get<GameText>("chanceAmounts").text=amounts.ToString();
+                var list=view.Get<ScrollRect>("chances");
+                list.StopMovement();
+                list.content.sizeDelta=new Vector2(0,Mathf.Max(434,label.preferredHeight+16));
+                list.content.anchoredPosition=Vector2.zero;
+            }
+            catch(IOException)
+            {
+                if(!token.IsCancellationRequested)view.Get<GameText>("status").text=locale.Resolve("shop.network");
+            }
+        }
+
+        internal static bool IsCrystalPack(ShopOfferDto item)=>item.payment=="cash"||
+            item.currency=="voucher"&&item.material=="skystones"&&item.requiredRank==0;
+
+        internal static string KindKey(string material) => material switch
+        {
+            "energy" or "flags"=>"commerce.kind.ticket",
+            "skystones" or "gold"=>"commerce.kind.currency",
+            "ma_moragora1"=>"commerce.kind.skill",
+            "heroTicket45" or "heroTicket5"=>"shop.kind.heroTicket",
+            "artifactTicket5"=>"shop.kind.artifactTicket",
+            "ma_elemental_1" or "ma_gradejump_1"=>"shop.kind.promotion",
+            "ma_m8021"=>"shop.kind.grade",
+            "ma_awakenjump_1"=>"shop.kind.awaken",
+            "bookmarks" or "epicBookmarks" or "galaxyBookmarks" or "mysticMedals"=>"shop.kind.bookmark",
+            "rookie_hero_choice"=>"commerce.kind.selectbox",
+            _=>material!=null&&material.StartsWith("ma_est",StringComparison.Ordinal)?"commerce.kind.stone":"commerce.kind.material"
+        };
     }
 }

@@ -314,17 +314,7 @@ namespace AstralOath.Client.FoundationDemo
             {
                 var view = await panel.CreateViewAsync<FeatureNotice>(views, assets, scope);
                 scope.Token.ThrowIfCancellationRequested();
-                view.OpenScoped(new UIPanelBase.Panels(scope.Token), scope);
-                view.Title.text = SocialLabels.Text("rank.up.cap");
-                view.Message.text = string.Format(SocialLabels.Text("rank.up.cap.body"), previous, current);
-                view.CloseLabel.text = SocialLabels.Text("dismiss");
-                view.Dismiss.KeepBrightnessOnPress = true;
-                view.Dismiss.FeedbackSound = GameUiFeedback.Sound.Cancel;
-                view.Dismiss.BindBack(scope, async () =>
-                {
-                    await view.SetVisibleAsync(false);
-                    panel.Dispose();
-                });
+                new FeatureNoticeBinder(view).OpenRankCap(scope,previous,current,panel.Dispose);
             });
         }
 
@@ -383,8 +373,8 @@ namespace AstralOath.Client.FoundationDemo
             ["chat.guildNotifications"] = "骑士团通知", ["chat.notices"] = "聊天通知",
             ["rank.up.energy"] = "账号Rank提升，已恢复{0}点行动力。",
             ["rank.up.continue"] = "请继续您的旅程吧！",
-            ["rank.up.cap"] = "行动力上限提升",
-            ["rank.up.cap.body"] = "{0} → {1}",
+            ["rank.up.cap"] = "升级！",
+            ["rank.up.cap.body"] = "账号升等，行动力上限已提升。",
         };
         internal static string Text(string key) => Zh.TryGetValue(key ?? "", out var text) ? text : Zh["feature"];
         internal static string Realm(string id) => Zh.TryGetValue("realm." + id, out var name) ? name : Text("realm");

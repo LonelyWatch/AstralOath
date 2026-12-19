@@ -99,24 +99,96 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator SidebarHasOneFeaturedRowAndKeepsReferenceOrderAcrossCategories()
+        public IEnumerator SidebarStartsAtLevelPacksAndKeepsReferenceOrderAcrossCategories()
         {
             using var fixture = new Fixture(); yield return Wait(fixture.Open()); yield return Settle(fixture.Root);
-            foreach (string category in new[] { "normal", "skystones", "arena", "normal" })
+            foreach (string category in new[] { "normal", "skystones", "arena", "packs", "normal" })
             {
                 yield return fixture.Category(category);
                 var featured = new[] { fixture.Map.Require<GameButton>("featured1"), fixture.Map.Require<GameButton>("featured2") };
-                Assert.That(featured.Count(button => button.gameObject.activeInHierarchy), Is.EqualTo(1),
-                    "Frame80/94 show one featured row; retain both binding identities without rendering two identical labels.");
-                var rows = new[] { featured.Single(button => button.gameObject.activeInHierarchy).transform,
-                    fixture.Map.Require<GameButton>("packages").transform, fixture.Map.Require<GameButton>("charge").transform,
+                Assert.That(featured.Any(button => button.gameObject.activeInHierarchy), Is.False);
+                var rows = new[] { fixture.Map.Require<GameButton>("packages").transform, fixture.Map.Require<GameButton>("charge").transform,
                     fixture.Map.Require<GameButton>("store").transform, fixture.Map.Require<GameButton>("exchange").transform,
                     fixture.Map.Require<GameButton>("skin").transform, fixture.Map.Require<GameButton>("events").transform };
                 for (int i = 1; i < rows.Length; i++)
                     Assert.That(Pixels(fixture.Root, (RectTransform)rows[i]).center.y,
                         Is.GreaterThan(Pixels(fixture.Root, (RectTransform)rows[i - 1]).center.y + 70), "Original sidebar order must remain distinct.");
                 Assert.That(Pixels(fixture.Root, (RectTransform)fixture.Map.Require<GameButton>("store").transform).center.y,
-                    Is.EqualTo(636).Within(4), "The normal-store row returns to the original Frame80 y636, rather than y722 below a duplicate row.");
+                    Is.EqualTo(504).Within(4), "Do not leave a gap where the featured row was removed.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FourStoreTabsAndLevelPacksRequestSeparateCatalogs()
+        {
+            using var fixture = new Fixture();
+            string requested = null;
+            fixture.Binder.ConfigureCommerce(new ShopIntents(), (category, _) =>
+            {
+                requested = category;
+                return Task.FromResult(Quote(category));
+            }, (_, __) => throw new InvalidOperationException(), "normal");
+            yield return Wait(fixture.Open());
+            var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+            foreach (var pair in new[] { ("catalogTab1","sky"), ("catalogTab2","transmit"), ("catalogTab3","powder"),
+                ("catalogTab0","normal"), ("packages","packs"), ("store","normal"), ("exchange","arena") })
+            {
+                var button=fixture.Map.Require<GameButton>(pair.Item1);
+                Assert.That(button.isActiveAndEnabled,Is.True,pair.Item1);
+                button.OnPointerClick(pointer);
+                yield return Settle(fixture.Root);
+                Assert.That(requested,Is.EqualTo(pair.Item2));
+                int tabs = Enumerable.Range(0,6).Count(i=>fixture.Map.Require<GameButton>("catalogTab"+i).gameObject.activeInHierarchy);
+                Assert.That(tabs,Is.EqualTo(requested=="arena"?0:requested=="packs"?1:4));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator VoucherOrdersUseAuthoritativeGrantsAndOnlyTheFirstOrderShowsBonus()
+        {
+            using var fixture=new Fixture();
+            int orders=0;
+            ShopGrant grant=null;
+            ShopPageDto Catalog()
+            {
+                var page=Quote("skystones");
+                var offer=page.offers[0];
+                offer.id="skystones.60";
+                offer.currency="voucher";offer.payment="exchange";
+                offer.price=6;offer.quantity=60;offer.bonusQuantity=orders==0?60:0;
+                offer.maxQuantity=orders<2?1:0;
+                page.currencies=new[]{new ShopCurrencyDto{id="voucher",balance=12-6*orders,revision=orders}};
+                return page;
+            }
+            fixture.Binder.PurchaseReceived=g=>{grant=g;return Task.CompletedTask;};
+            fixture.Binder.ConfigureCommerce(new ShopIntents(),(_,__)=>Task.FromResult(Catalog()),(command,_)=>
+            {
+                orders++;
+                return Task.FromResult(new ShopReceiptDto{
+                    requestId=command.requestId,offerId=command.offerId,quantity=command.quantity,page=Catalog(),
+                    rewards=new[]{new ShopRewardDto{id="skystones",quantity=orders==1?120:60}}
+                });
+            },"skystones");
+            yield return Wait(fixture.Open());yield return Settle(fixture.Root);
+            var purchase=fixture.Map.Require<BindingMap>("purchase");
+            for(int i=0;i<3;i++)
+            {
+                var row=fixture.Map.Require<ScrollRect>("list").content.Cast<Transform>()
+                    .Single(t=>t.gameObject.activeSelf).GetComponent<BindingMap>();
+                Assert.That(row.Require<GameObject>("cashBonus").activeSelf,Is.EqualTo(i==0));
+                row.Require<GameButton>("action").onClick.Invoke();
+                yield return Settle(fixture.Root);
+                Assert.That(purchase.Require<Image>("currencyIcon").sprite,Is.SameAs(fixture.Map.Require<Image>("art.voucher").sprite));
+                Assert.That(purchase.Require<GameText>("price").text,Is.EqualTo("6"));
+                Assert.That(purchase.Require<GameObject>("bonusRow").activeSelf,Is.EqualTo(i==0));
+                var confirm=purchase.Require<GameButton>("confirm");
+                Assert.That(confirm.interactable,Is.EqualTo(i<2));
+                if(i<2)
+                {
+                    confirm.onClick.Invoke();yield return Settle(fixture.Root);
+                    Assert.That(grant.Quantity,Is.EqualTo(i==0?120:60));
+                    Assert.That(orders,Is.EqualTo(i+1));
+                }
             }
         }
 

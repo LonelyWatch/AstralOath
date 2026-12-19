@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +20,10 @@ namespace AstralOath.Client.Home
             public readonly bool[] options = new bool[4];
         }
 
-        private readonly ListOptions bagOptions = new ListOptions(), pickerOptions = new ListOptions();
+        private readonly ListOptions bagOptions = new ListOptions { order = 2 }, pickerOptions = new ListOptions();
+        private readonly string[] bagOptionKeys = { "hideLocked", "hideMax", "listOption1", "compact" };
+        private Sprite checkPlate, checkMark;
+        private readonly Image[] sortDirections = new Image[5];
         private BindingMap listOptionsView;
         private GameObject capacityNotice;
         private ListOptions CurrentOptions => pickerHero == null ? bagOptions : pickerOptions;
@@ -29,6 +33,9 @@ namespace AstralOath.Client.Home
         private void BindListOptions(BindingScope scope)
         {
             listOptionsView = ui.Get<BindingMap>("ListOptions");
+            var mark = listOptionsView.Require<Image>("check3");
+            checkMark = mark.sprite;
+            checkPlate = mark.transform.parent.GetChild(mark.transform.GetSiblingIndex() - 1).GetComponent<Image>().sprite;
             capacityNotice = ui.Get<GameObject>("CapacityNotice");
             void Listen(GameButton button, Action action) => BindAction(scope, button, _ =>
             {
@@ -64,7 +71,21 @@ namespace AstralOath.Client.Home
             for (int i = 0; i < sortCaptionKeys.Length; i++)
             {
                 int index = i;
-                Listen(listOptionsView.Require<GameButton>("order" + i), () =>
+                var button = listOptionsView.Require<GameButton>("order" + i);
+                var arrow = UnityEngine.Object.Instantiate(ui.Get<BindingMap>("SaleTools").Require<Image>("CmBtnSortingDown"),
+                    button.transform, false);
+                arrow.rectTransform.anchorMin = new Vector2(.715f,0);
+                arrow.rectTransform.anchorMax = new Vector2(1,1);
+                arrow.rectTransform.offsetMin = arrow.rectTransform.offsetMax = Vector2.zero;
+                arrow.preserveAspect = true;
+                sortDirections[i] = arrow;
+                scope.Add(() =>
+                {
+                    if (!arrow) return;
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(arrow.gameObject);
+                    else UnityEngine.Object.DestroyImmediate(arrow.gameObject);
+                });
+                Listen(button, () =>
                 {
                     CurrentOptions.reversed = CurrentOptions.order == index && !CurrentOptions.reversed;
                     CurrentOptions.order = index;
@@ -97,21 +118,52 @@ namespace AstralOath.Client.Home
         private void PaintListOptions()
         {
             var options = CurrentOptions;
-            var on = new Color32(250, 218, 143, 255);
+            bool isBag = options == bagOptions;
+            listOptionsView.GetComponent<ArtifactFilterLayout>().SetBagMode(isBag, options.options[3]);
+            var white = ui.Get<Image>("DetailSkillActive").sprite;
+            var black = ((Image)saleTools.Require<GameButton>("reset").targetGraphic).sprite;
+            var panel = listOptionsView.Require<GameButton>("order0").transform.parent.GetComponent<Image>();
+            panel.sprite = saleTools.Require<Image>("FilterMainBg").sprite;
+            panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 3;
+            panel.color = Color.white;
             for (int i = 0; i < 6; i++)
-                listOptionsView.Require<GameText>("rarity" + i + "Text").color =
-                    (i == 0 ? options.stars.Count == 0 : options.stars.Contains(6 - i)) ? on : Color.white;
+            {
+                bool chosen = i == 0 ? options.stars.Count == 0 : options.stars.Contains(6 - i);
+                var back = (Image)listOptionsView.Require<GameButton>("rarity" + i).targetGraphic;
+                back.sprite = chosen ? white : black;
+                var label = listOptionsView.Require<GameText>("rarity" + i + "Text");
+                label.fontSize = 27;
+                label.color = chosen ? Color.black : Color.white;
+            }
             for (int i = 0; i < 4; i++)
             {
                 var label = listOptionsView.Require<GameText>("option" + i + "Text");
-                listOptionsView.Require<Image>("check" + i).enabled = options.options[i];
-                label.color = options.options[i] ? on : Color.white;
+                label.text = locale.Resolve(Prefix + (isBag ? bagOptionKeys[i] : "listOption" + i));
+                var check = listOptionsView.Require<Image>("check" + i);
+                check.enabled = options.options[i] || isBag && i == 3;
+                label.color = options.options[i] ? Color.white : new Color32(158,173,186,255);
+                label.fontSize = 24;
+                if (i != 3) continue;
+                var box = check.transform.parent.GetChild(check.transform.GetSiblingIndex() - 1).GetComponent<Image>();
+                box.sprite = isBag ? saleTools.Require<Image>("FilterToggle").sprite : checkPlate;
+                box.color = !isBag ? Color.white : options.options[i] ? new Color32(107,193,27,255) : new Color32(136,136,136,255);
+                check.sprite = isBag ? saleTools.Require<Image>(options.options[i] ? "FilterToggleOn" : "FilterToggleOff").sprite : checkMark;
             }
             for (int i = 0; i < sortCaptionKeys.Length; i++)
             {
+                bool chosen = options.order == i;
+                var back = (Image)listOptionsView.Require<GameButton>("order" + i).targetGraphic;
+                back.sprite = white;
+                back.color = chosen ? Color.white : Color.clear;
                 var label = listOptionsView.Require<GameText>("order" + i + "Text");
-                label.text = locale.Resolve(sortCaptionKeys[i]) + (i == options.order ? options.reversed ? " ▲" : " ▼" : "");
-                label.color = options.order == i ? on : Color.white;
+                label.alignment = TextAlignmentOptions.MidlineLeft;
+                label.fontSize = 27;
+                label.text = locale.Resolve(sortCaptionKeys[i]);
+                sortDirections[i].enabled = chosen;
+                if (chosen)
+                    sortDirections[i].sprite = saleTools.Require<Image>(options.reversed ? "CmBtnSortingUp" : "CmBtnSortingDown").sprite;
+                label.color = chosen ? Color.black : Color.white;
             }
         }
 
@@ -120,6 +172,11 @@ namespace AstralOath.Client.Home
             var filtered = items.Where(item =>
             {
                 var template = art.Find(item.templateId).template;
+                if (options == bagOptions)
+                    return (options.stars.Count == 0 || options.stars.Contains(template.Stars)) &&
+                        (!options.options[0] || !item.locked) &&
+                        (!options.options[1] || item.level < 15 + item.limitBreaks * 3) &&
+                        !options.options[2]; // No growth-bonus artifacts in the current combat catalog.
                 return (options.stars.Count == 0 || options.stars.Contains(template.Stars)) &&
                     (!options.options[0] || !HasWearer(item)) && (!options.options[2] || template.HeroClass.Length == 0) &&
                     // The current catalog contains combat artifacts only; it has no growth bonus artifacts.

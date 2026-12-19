@@ -144,9 +144,28 @@ namespace AstralOath.Client.Tests
             render.Camera.Render();
             var prior=RenderTexture.active;
             var sky=new Texture2D(95,57,TextureFormat.RGB24,false);
+            var rewards=new Texture2D(384,1,TextureFormat.RGB24,false);
             try
             {
                 RenderTexture.active=render.Target;
+                // 01:41 at 2348 x 1320. Measure the lit plates, excluding the sprite shadows.
+                rewards.ReadPixels(new Rect(128,size.y-1204,384,1),0,0);
+                rewards.Apply();
+                var pixels=rewards.GetPixels32();
+                for(int i=0;i<3;i++)
+                {
+                    int center=64+Mathf.RoundToInt(126.5f*i);
+                    int left=center-62,right=center+62;
+                    while(left<right && pixels[left].r<28)left++;
+                    while(right>left && pixels[right].r<28)right--;
+                    Assert.That(right-left+1,Is.InRange(114,117),"Transfer resource plate "+i);
+                    Assert.That((left+right)*.5f,Is.EqualTo(center).Within(1.5f));
+                    var icon=transfer.Require<Image>("icon"+i).rectTransform;
+                    var corners=new Vector3[4];
+                    icon.GetWorldCorners(corners);
+                    float width=render.Camera.WorldToScreenPoint(corners[2]).x-render.Camera.WorldToScreenPoint(corners[0]).x;
+                    Assert.That(width,Is.EqualTo(115.5f).Within(1.5f),"Do not enlarge the item with the frame.");
+                }
                 sky.ReadPixels(new Rect(2065,size.y-214,95,57),0,0);
                 sky.Apply();
                 var blue=sky.GetPixels32().Select(c=>(int)c.b).OrderBy(c=>c).ToArray();
@@ -165,6 +184,7 @@ namespace AstralOath.Client.Tests
             finally
             {
                 RenderTexture.active=prior;
+                Object.DestroyImmediate(rewards);
                 Object.DestroyImmediate(sky);
             }
             transfer.Require<GameButton>("options").onClick.Invoke();

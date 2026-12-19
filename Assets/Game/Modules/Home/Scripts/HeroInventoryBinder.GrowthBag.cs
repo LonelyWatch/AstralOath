@@ -62,7 +62,8 @@ namespace AstralOath.Client.Home
             foreach(var filter in MaterialFilters)
                 growthBag.Require<GameButton>("tab."+filter).BindBack(owner,()=>
                 { materialFilter=filter;bagItem=null;PaintGrowthBag();return Task.CompletedTask; });
-            growthBag.Require<GameButton>("use").BindBack(owner,OpenPotionPicker);
+            growthBag.Require<GameButton>("use").BindBack(owner,()=>
+                bagItem?.action=="choice" ? OpenTicket(bagItem,owner) : OpenPotionPicker());
             growthBag.Require<GameButton>("retry").BindBack(owner,()=>LoadGrowthBag(owner.Token));
             potionPicker.Require<GameButton>("dismiss").BindBack(owner,ClosePotionPicker);
             potionPicker.Require<GameButton>("cancel").BindBack(owner,ClosePotionPicker);
@@ -261,7 +262,7 @@ namespace AstralOath.Client.Home
             growthBag.Require<GameButton>("sell").gameObject.SetActive(tab==Tab.Materials&&item.action=="level");
             growthBag.Require<GameText>("description").text=item.description;
             growthBag.Require<GameText>("owned").text=GameText.Format(locale,"bag.growth.owned",item.quantity);
-            growthBag.Require<GameButton>("use").gameObject.SetActive(item.action=="ascend"||item.action=="awaken");
+            growthBag.Require<GameButton>("use").gameObject.SetActive(item.action is "ascend" or "awaken" or "choice");
         }
 
         private async Task OpenPotionPicker()

@@ -37,6 +37,54 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
   - key: token_ticket_rare_2
     icon: {fileID: 21300000, guid: 3ee72589caaaf924690d535254785a42, type: 3}
+  - key: voucher
+    icon: {fileID: 21300000, guid: 3e6b49402ba55d4ca4466712cf574228, type: 3}
+  - key: ma_coupon_name
+    icon: {fileID: 21300000, guid: 5bc757cb18e05729978bcd3bb5227e7f, type: 3}
+  - key: ma_devotion1
+    icon: {fileID: 21300000, guid: 304ccbe43d3a53faacfa19e9997e82ed, type: 3}
+  - key: token_stigma
+    icon: {fileID: 21300000, guid: 1e399516a3df5169890cc05092ec7ac3, type: 3}
+  - key: sp_herobox_3
+    icon: {fileID: 21300000, guid: 8a1722a6cf014e13a291ba0973ee8b8c, type: 3}
+  - key: sp_herobox_5
+    icon: {fileID: 21300000, guid: 8a1722a6cf014e13a291ba0973ee8b8c, type: 3}
+  - key: sp_artibox_5
+    icon: {fileID: 21300000, guid: 528160a11bda4017839c56e15e5e12a1, type: 3}
+  - key: icon_eq_stone_acce_2
+    icon: {fileID: 21300000, guid: dc173b413ed85ae2b7e9af45179aedf9, type: 3}
+  - key: icon_eq_stone_acce_1
+    icon: {fileID: 21300000, guid: b9c857e9460b5309a813d39275543485, type: 3}
+  - key: bottle
+    icon: {fileID: 21300000, guid: 2aca131d16705ebeb197cf0c31ca3106, type: 3}
+  - key: gm_gift
+    icon: {fileID: 21300000, guid: 0ef986f5465a519a825957f08fb06e44, type: 3}
+  - key: ma_elemental_1
+    icon: {fileID: 21300000, guid: aa5cec0ede994352baad72965a37850b, type: 3}
+  - key: ma_elemental_2
+    icon: {fileID: 21300000, guid: 62f1bf15f4bb452b8f1253ee1833c58f, type: 3}
+  - key: to_epic
+    icon: {fileID: 21300000, guid: 2959d62d232d510ba4bc255dc3ff6c2a, type: 3}
+  - key: to_mystic
+    icon: {fileID: 21300000, guid: 3733b762a9c45b7dba45615b68029b11, type: 3}
+  - key: to_galaxy
+    icon: {fileID: 21300000, guid: 20418c36cdd556c8a49f686d9ce117f8, type: 3}
+  - key: to_covenant
+    icon: {fileID: 21300000, guid: 6ad4ec02f8c05e2eb9edc8ab1047d08a, type: 3}
+  - key: to_crystal
+    icon: {fileID: 21300000, guid: 4c62ab728a4f5479a6ce1900e24b584b, type: 3}
+  - key: to_stamina
+    icon: {fileID: 21300000, guid: 0be413393eea5315afab5aa9406e99a1, type: 3}
+  - key: token_pvpkey
+    icon: {fileID: 21300000, guid: bc20fe1cce305607b000245332ba2a3f, type: 3}
+  - key: charm_artifact_1
+    icon: {fileID: 21300000, guid: 26811dc6910e5b15b347a18114505699, type: 3}
+  - key: charm_artifact_2
+    icon: {fileID: 21300000, guid: 555257040cc557c2adadbf2fa6e73b0e, type: 3}
+  - key: charm_artifact_3
+    icon: {fileID: 21300000, guid: b73338dc53b9514390b2333e9c738f98, type: 3}
+  - key: powder
+    icon: {fileID: 21300000, guid: 3d797fcfabfe5dabbbf32f7b2e16f8ab, type: 3}
   quality:
   - {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
   - {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}

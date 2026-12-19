@@ -65,10 +65,13 @@ namespace AstralOath.Client.Tests
             GameText[] counts=null;float[] sizes=null;RectTransform[] cards=null;Vector2[] positions=null;
             try
             {
-                var offers=JsonConvert.DeserializeObject<ShopOfferDto[]>(File.ReadAllText("Config/Shop/Skystones.json"))
-                    .Where(offer=>offer.id=="skystones.30"||offer.id=="skystones.155").OrderBy(offer=>offer.quantity).ToArray();
-                Assert.That(offers.Length,Is.EqualTo(2));
-                foreach(var offer in offers){offer.maxQuantity=0;Assert.That(offer.payment,Is.EqualTo("cash"));Assert.That(offer.bonusQuantity,Is.EqualTo(offer.quantity));}
+                // Preserve the exact two glyph samples measured in Frame20/30. The
+                // historical 30-stone tier no longer exists in the live catalog.
+                var offers=new[]{30,155}.Select(quantity=>new ShopOfferDto
+                {
+                    id="skystones."+quantity,name="Fixture"+quantity,quantity=quantity,bonusQuantity=quantity,
+                    material="skystones",payment="cash",currency="CNY",period="none"
+                }).ToArray();
                 var quote=new ShopPageDto{category="skystones",revision="CashFooterLocalQuote",offers=offers,currencies=new[]{new ShopCurrencyDto{id="skystones",balance=100}}};
                 var registry=new UIViewRegistry();registry.Register<ShopWindow>();var creating=registry.CreateAsync<ShopWindow>(new Source(),canvas.transform,lifetime);
                 yield return Wait(creating);var view=creating.GetAwaiter().GetResult();var map=view.Root.GetComponent<BindingMap>();

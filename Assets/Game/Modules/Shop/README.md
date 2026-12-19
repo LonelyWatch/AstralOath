@@ -1,5 +1,33 @@
 # 商店
 
+## 2026-12-19 商品目录和升级礼包
+
+商店与竞技场交易所共用 `ShopWindow`、`ShopItem` 和 `ShopPurchase`。当前版本保留升级礼包、天空石充值、商店和交易所入口。商品名、价格、限购、可见时间及奖励在 [Config/Shop](../../../../Config/Shop) 维护。客户端以服务端返回的当期商品和剩余次数呈现。下文旧版现金商品记录用于保留美术与测量依据。
+
+| 页面 | 目录参数 | 约定 |
+| --- | --- | --- |
+| 一般、天空石、传承石 | `normal`、`sky`、`transmit` | `sky` 消耗天空石购买物品。每日免费商品展开完整奖励清单。 |
+| 知识粉末 | `powder` | 当期 UP 神器随召唤配置变化。知识罐每月限购一次。常驻四星、五星神器各四个位置，按配置轮换。 |
+| 升级礼包 | `packs` | 当前配置 20 份，全部免费。未达等级时显示条件，达到等级后限时 7 天，每份领取一次。确认窗口可滚动查看整份奖励。 |
+| 天空石充值 | `skystones` | 通过代金券兑换，档位为 6、18、30、98、168、328 券。每档首购加赠以报价中的 `bonusQuantity` 为准。 |
+| 竞技场交易所 | `arena` | 保留征服点数、赛季装备目录和购买流程。 |
+
+目录按 `serverTimeUtc` 与客户端经过的时间显示倒计时。到期重新获取报价。查看神器时使用目录中的 `artifactId` 加载对应星级、图标和通用信息面板。随机召唤券的概率表通过 `TicketOdds` 读取服务端的模板、星级及概率，由组合层统一换算成百分数。升级礼包、每日商品、代金券共用兑换接口，实际发放按回执的 `rewards` 和 `deliveryId` 展示。关闭界面或切换目录会回收商品行、闪光渲染订阅及倒计时。
+
+### 美术与生成
+
+- 商店参考为 12 月 19 日第一段录像 07:20–09:10 和升级礼包录像 00:05–01:25。只读来源通过 `ASTRAL_SOURCE_ROOT` 配置。运行 `python Tools/Shop/ImportCommerce.py --catalog-only` 可核对商品素材并补齐缺图，更新 [Commerce 来源清单](Res/Textures/Commerce/Source.json)，保留已有 GUID。此参数跳过通用数量控件和本地化文案。
+- 运行 Unity Editor 入口 `AstralOath.Editor.ShopUiAuthor.GenerateCatalog`，按购买窗口、商品格、商店窗口的次序更新三个预制体。新增商品大图在 `ConfigureCatalog` 登记，奖励小图使用同一方法中的 `reward_` 映射。标题及奖励类型文案使用 `shop.*` 键。
+- 资源地址沿用 `shop/window`、`shop/purchase`、`shop/wallet-buy`、`shop/motion`。商品格由窗口内嵌。新增 35 张图有 33 张由商店窗口直接引用，商品格和购买窗口各引用一张。`Commerce.spriteatlasv2` 采集整个 `Textures/Commerce` 目录，Foundation 构建时由 `UiAtlasPackRule` 展开目录依赖。
+
+### 验证边界
+
+2026-12-19 本轮商店专项 PlayMode 测试通过 19 项，包含 2348×1320 截图 14 张、2464×1200 截图 18 张，以及商品闪光位移和解绑、首购加赠、重试和历史数量字形检查。素材清单连续生成两次结果一致，新增 35 份素材的来源文件、校验值、GUID 和预制体引用已核对。
+
+`ShopCapture.ConfiguredCatalogCardsOpenWithTheirOwnArtAndConditions` 使用真实预制体、Binder 和本地配置生成测试报价，覆盖六个商店目录和竞技场交易所。设置 `ASTRAL_RECORD_CAPTURE_DIR` 可保留 2348×1320 的页面、购买详情和滚动截图。概率表截图使用两项固定样例，仅检查布局与入口。六档价格和首购回执分别见 `CommerceCatalogTests` 与 `ShopLookTests`。旧录像的 30、155 字形对照由 `CashFooterTests` 单独提供固定样例。客户端截图用例不进行线上购买，不代表已验证正式支付、线上邮件领取、发布包加载或全部屏幕比例。
+
+## 历史记录
+
 普通数量和现金商品共用购买窗口。`ShopPurchase` 每次按当前商品更新外侧遮罩，分别对照原片的顶栏白字取样。仅调整关闭区域，保持商品内容、询价和确认流程。回归见 `OpacityTests`。
 
 2026-12-06 天空石装饰的来源与输出哈希保存在 `Res/Effects/Motion/Source.json`。同目录 `CashEffect.json` 保存只读原版 CFX 的转换结果，供复核源布局。运行时通过 `shop/motion` 加载已登记的骨骼、atlas 和纹理。

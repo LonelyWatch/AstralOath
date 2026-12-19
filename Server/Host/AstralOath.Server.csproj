@@ -22,6 +22,10 @@
     <EmbeddedResource Include="../../Config/Shop/Arena.json" LogicalName="AstralOath.ArenaShop" />
     <EmbeddedResource Include="../../Config/Shop/Wallet.json" LogicalName="AstralOath.WalletShop" />
     <EmbeddedResource Include="../../Config/Shop/Normal.json" LogicalName="AstralOath.NormalShop" />
+    <EmbeddedResource Include="../../Config/Shop/Sky.json" LogicalName="AstralOath.SkyShop" />
+    <EmbeddedResource Include="../../Config/Shop/Transmit.json" LogicalName="AstralOath.TransmitShop" />
+    <EmbeddedResource Include="../../Config/Shop/Powder.json" LogicalName="AstralOath.PowderShop" />
+    <EmbeddedResource Include="../../Config/Shop/Packs.json" LogicalName="AstralOath.PacksShop" />
     <EmbeddedResource Include="../../Config/Shop/Skystones.json" LogicalName="AstralOath.SkystonesShop" />
     <EmbeddedResource Include="Inventory/TrainingEquipment.json" LogicalName="AstralOath.TrainingEquipment" />
     <EmbeddedResource Include="Arena/ArenaChatStickers.txt" LogicalName="AstralOath.ArenaChatStickers" />

@@ -26,6 +26,46 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReceiptBindsProductInspectionToOnlyTheCurrentOpening()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            using var lifetime=new BindingScope(default);
+            var registry=new UIViewRegistry();registry.Register<RewardNotice>();
+            var task=registry.CreateAsync<RewardNotice>(new Assets(),render.Root.transform,lifetime);
+            while(!task.IsCompleted)yield return null;
+            var view=task.GetAwaiter().GetResult();
+            var binder=new RewardNoticeBinder(view);
+            var rewards=AssetDatabase.LoadAssetAtPath<AstralOath.Client.Home.RookieRewardArt>(
+                "Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var gift=new RewardNoticeBinder.Item{Icon=rewards.Icon("gm_gift")};
+            bool released=false;
+            RectTransform held=null;
+            gift.BindInspection=(scope,origin)=>
+            {
+                held=origin;
+                scope.Add(()=>released=true);
+            };
+            var data=new RewardNoticeBinder.Presentation
+            {
+                Title="获得奖励",Message="已成功购买「达成Rank10纪念免费礼包」商品！\n立即发放的商品可通过邮件领取。",
+                CloseLabel="点击关闭",CompactRow=true,MailedPackage=true,Items=new[]{gift}
+            };
+            using(var opening=new BindingScope(lifetime.Token))
+            {
+                binder.Open(opening,data,()=>{});
+                yield return new WaitForSecondsRealtime(.32f);
+                render.Layer();Canvas.ForceUpdateCanvases();
+                Assert.IsTrue(held&&held.GetComponent<Image>().raycastTarget);
+                Assert.AreEqual(gift.Icon,held.GetComponent<Image>().sprite);
+                OpacityTests.CaptureOverReference(render,"ShopGift");
+                var center=render.Camera.WorldToScreenPoint(held.TransformPoint(held.rect.center));
+                // The 15-20-40 recording at 00:45 places the package below the two-line message.
+                Assert.That(1320f-center.y,Is.EqualTo(733).Within(9));
+            }
+            Assert.IsTrue(released);
+        }
+
+        [UnityTest]
         public IEnumerator CompactRewardShowsOneRowAndRestoresNormalBackdrop()
         {
             using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
@@ -43,10 +83,26 @@ namespace AstralOath.Client.Tests
                 Title="获得奖励",Message="通过时间图书馆传送英雄，并获得下列奖励。",CloseLabel="点击关闭",
                 Items=icons.Select((id,i)=>new RewardNoticeBinder.Item{Icon=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/"+id+".png"),Quantity=new[]{"4","1","800"}[i]}).ToArray()
             };
+            var equipment=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/Equipment/ItembgEquip1.png");
+            Assert.That(equipment,Is.Not.Null);
+            for(int i=0;i<2;i++)
+            {
+                var item=data.Items[i];
+                item.Frame=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff"+(i+2)+".png");
+                Assert.That(item.Frame,Is.Not.Null);
+                item.HasMaterialFrame=true;
+            }
+            float ProjectedSize(Image image)
+            {
+                var rect=image.rectTransform;
+                return render.Camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.max)).x-
+                       render.Camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.min)).x;
+            }
             foreach(bool compact in new[]{true,false})
             {
                 using var opening=new BindingScope(lifetime.Token);
                 data.CompactRow=compact;
+                if(!compact)data.Items[2].Frame=equipment;
                 binder.Open(opening,data,()=>{});
                 yield return new WaitForSecondsRealtime(.32f);
                 render.Layer();Canvas.ForceUpdateCanvases();
@@ -60,11 +116,34 @@ namespace AstralOath.Client.Tests
                 Assert.That(grid.childCount,Is.EqualTo(3));
                 var viewport=(RectTransform)map.Require<GameObject>("gridRoot").transform;
                 Assert.That(viewport.anchoredPosition.y,Is.EqualTo(compact?-27:0).Within(1));
+                // 01:58.5 at 2348 x 1320. The visible face is 84 of 96 texels.
+                for(int i=0;i<3;i++)
+                {
+                    var row=grid.GetChild(i).GetComponent<BindingMap>();
+                    var frame=row.Require<Image>("frame");
+                    var icon=row.Require<Image>("icon");
+                    var face=ProjectedSize(frame)*(frame.sprite==equipment?1f:84f/96f);
+                    Assert.That(face,Is.EqualTo(155).Within(2),"Visible reward plate "+i);
+                    Assert.That(ProjectedSize(icon),Is.EqualTo(155).Within(2),"Preserve reward icon size "+i);
+                }
                 if(compact)
                 {
                     float step=grid.GetChild(1).localPosition.x-grid.GetChild(0).localPosition.x;
-                    Assert.That(step*2348f/1920f,Is.EqualTo(196).Within(2));
+                    Assert.That(step*2348f/1920f,Is.EqualTo(192.5f).Within(2));
                 }
+            }
+            data.Items=new[]{new RewardNoticeBinder.Item{Icon=data.Items[2].Icon,Quantity="800"}};
+            data.ItemCaption="金币";
+            foreach(var sprite in new Sprite[]{null,equipment})
+            {
+                using var opening=new BindingScope(lifetime.Token);
+                data.Items[0].Frame=sprite;
+                binder.Open(opening,data,()=>{});
+                yield return new WaitForSecondsRealtime(.32f);
+                render.Layer();Canvas.ForceUpdateCanvases();
+                var background=map.Require<Image>("itemBackground");
+                Assert.That(ProjectedSize(background)*(sprite?1f:84f/96f),Is.EqualTo(132).Within(2));
+                Assert.That(ProjectedSize(map.Require<Image>("itemIcon")),Is.EqualTo(132).Within(2));
             }
         }
 

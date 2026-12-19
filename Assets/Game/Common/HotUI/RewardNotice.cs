@@ -10,9 +10,22 @@ namespace AstralOath.Client.Common
         public override string PrefabPath => Address;
         internal BindingMap Map => Bindings;
 
+        // ItemSlot and ItembgStuff include six shadow texels per edge. Give
+        // those texels room outside the face while keeping the icon unchanged.
+        internal static void FitMaterialFrame(RectTransform frame,RectTransform icon,BindingScope reuse)
+        {
+            var oldFrame=frame.sizeDelta;
+            var oldIcon=icon.sizeDelta;
+            var padding=oldFrame*(12f/84f);
+            frame.sizeDelta=oldFrame+padding;
+            icon.sizeDelta=oldIcon-padding;
+            // Grid rows are discarded. The single-item panel is reused.
+            reuse?.Add(()=>{if(frame)frame.sizeDelta=oldFrame;if(icon)icon.sizeDelta=oldIcon;});
+        }
+
         // The short receipt uses the same plate and icons, with its own margins.
         // Restore authored geometry before reusing this window for a full receipt.
-        internal void CompactItems(BindingScope owner)
+        internal void CompactItems(BindingScope owner,bool mailed)
         {
             var shade=Bindings.Require<GameButton>("dismiss").targetGraphic;
             var original=shade.color;
@@ -27,18 +40,19 @@ namespace AstralOath.Client.Common
                 if(height.HasValue)rect.sizeDelta=new Vector2(size.x,height.Value);
                 owner.Add(()=>{if(rect){rect.anchoredPosition=position;rect.sizeDelta=size;}});
             }
-            Place(banner,-1.5f,696);
-            Place((RectTransform)Bindings.Require<GameText>("title").transform.parent,292);
-            Place((RectTransform)Bindings.Require<GameText>("message").transform.parent,178);
-            Place((RectTransform)Bindings.Require<GameText>("closeLabel").transform.parent,-250);
-            Place((RectTransform)banner.Find("UpperRule"),238);
-            Place((RectTransform)banner.Find("LowerRule"),-211);
-            Place((RectTransform)banner.Find("CloseArrow"),-305);
-            Place((RectTransform)Bindings.Require<GameObject>("gridRoot").transform,-27);
+            // A mailed package has two lines of explanation and a single gift below them.
+            Place(banner,mailed?10.5f:-1.5f,mailed?720:696);
+            Place((RectTransform)Bindings.Require<GameText>("title").transform.parent,mailed?296:292);
+            Place((RectTransform)Bindings.Require<GameText>("message").transform.parent,mailed?122:178);
+            Place((RectTransform)Bindings.Require<GameText>("closeLabel").transform.parent,mailed?-270:-250);
+            Place((RectTransform)banner.Find("UpperRule"),mailed?242:238);
+            Place((RectTransform)banner.Find("LowerRule"),mailed?-222:-211);
+            Place((RectTransform)banner.Find("CloseArrow"),mailed?-317:-305);
+            Place((RectTransform)Bindings.Require<GameObject>("gridRoot").transform,mailed?-90:-27);
             var grid=Bindings.Require<RectTransform>("grid").GetComponent<GridLayoutGroup>();
             var gap=grid.spacing;
             var cell=grid.cellSize;
-            grid.cellSize=new Vector2(160,180);
+            grid.cellSize=new Vector2(157.5f,180);
             grid.spacing=Vector2.zero;
             owner.Add(()=>{if(grid){grid.spacing=gap;grid.cellSize=cell;}});
         }

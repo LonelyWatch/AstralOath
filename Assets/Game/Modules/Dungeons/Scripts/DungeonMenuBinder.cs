@@ -146,17 +146,29 @@ namespace AstralOath.Client.Dungeons
                 bool canEnter = DungeonSelection.CanEnter(stage, page.rank);
                 row.Require<GameText>("title").text = stage.displayName;
                 row.Require<GameText>("cost").text = string.Format(locale.Resolve("dungeon.energy"), stage.energyCost);
-                row.Require<GameText>("gate").text = canEnter ? locale.Resolve("dungeon.available") : locale.Resolve(
-                    !stage.equipmentAvailable && (stage.typeId == "equipment" || stage.typeId == "accessory") ? "dungeon.equipmentPending" :
-                    page.rank < stage.unlockRank || !stage.unlocked ? "dungeon.rankGate" : "dungeon.unavailable");
-                if (page.rank < stage.unlockRank || !stage.unlocked) row.Require<GameText>("gate").text = string.Format(locale.Resolve("dungeon.rankGate"), stage.unlockRank);
+                var gate = row.Require<GameText>("gate");
+                var check = row.Require<Image>("completed");
                 var locked = (RectTransform)row.Require<GameObject>("locked").transform;
+                bool completed = canEnter && stage.cleared;
+                check.gameObject.SetActive(completed);
                 locked.gameObject.SetActive(!canEnter);
-                if (!canEnter)
+                if (canEnter)
+                    gate.text = locale.Resolve(completed ? "dungeon.completed" : "dungeon.available");
+                else if (page.rank < stage.unlockRank || !stage.unlocked)
+                    gate.text = string.Format(locale.Resolve("dungeon.rankGate"), stage.unlockRank);
+                else
+                    gate.text = locale.Resolve(!stage.equipmentAvailable && (stage.typeId == "equipment" || stage.typeId == "accessory")
+                        ? "dungeon.equipmentPending" : "dungeon.unavailable");
+                if (completed)
                 {
-                    // The template is cloned once per stage. Reserve the actual lock width only for locked rows.
-                    var label = row.Require<GameText>("gate").rectTransform;
-                    float inset = locked.localPosition.x + locked.rect.xMax + 8 - (label.localPosition.x + label.rect.xMin);
+                    gate.color = check.color;
+                    gate.rectTransform.anchoredPosition = Vector2.up * (check.rectTransform.anchoredPosition.y + 1.35f);
+                }
+                if (!canEnter || completed)
+                {
+                    var marker = completed ? check.rectTransform : locked;
+                    var label = gate.rectTransform;
+                    float inset = marker.localPosition.x + marker.rect.xMax + (completed ? 4.05f : 8f) - (label.localPosition.x + label.rect.xMin);
                     label.offsetMin += Vector2.right * Mathf.Max(0, inset);
                 }
                 row.Require<GameObject>("selected").SetActive(stage.difficulty == selectedDifficulty);

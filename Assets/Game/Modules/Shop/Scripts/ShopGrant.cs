@@ -9,6 +9,8 @@ namespace AstralOath.Client.Shop
         public Sprite Icon { get; }
         public string Resource { get; }
         public string OfferId { get; }
+        public string IconId { get; }
+        public string ArtifactId { get; }
         public long Quantity { get; }
         public string Kind { get; }
         public string Name { get; }
@@ -19,8 +21,14 @@ namespace AstralOath.Client.Shop
             Icon = icon;
             Resource = quote.material;
             OfferId = quote.id;
-            Quantity = (long)quote.quantity * receipt.quantity;
-            Kind = locale.Resolve(ShopPurchaseBinder.KindKey(quote.material));
+            IconId = quote.icon;
+            ArtifactId = quote.artifactId;
+            long granted = 0;
+            if(receipt.rewards != null)
+                foreach(var item in receipt.rewards)
+                    if(item.id == Resource)granted += item.quantity;
+            Quantity = granted > 0 ? granted : (long)quote.quantity * receipt.quantity + quote.bonusQuantity;
+            Kind = locale.Resolve(string.IsNullOrEmpty(ArtifactId) ? ShopPurchaseBinder.KindKey(quote.material) : "commerce.kind.artifact");
             Name = quote.material == "energy" || quote.material == "flags"
                 ? locale.Resolve("commerce.item." + quote.material) : quote.name;
         }

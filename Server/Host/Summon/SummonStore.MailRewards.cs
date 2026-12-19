@@ -5,6 +5,16 @@ using MySqlConnector;
 namespace AstralOath.Server.Summon;
 internal sealed partial class SummonStore
 {
+    internal SummonBanner[] CurrentBanners(DateTimeOffset now) => catalog.Active(now);
+
+    internal async Task DebitTransmitStones(MySqlConnection db, MySqlTransaction tx, string player, int amount,
+        string operation, CancellationToken ct)
+    {
+        var wallet = await ReadWallet(db, tx, player, ct);
+        if (amount <= 0 || wallet.GoldTransmitStones < amount) throw new EntryProblem(409, "insufficient_currency");
+        await SetCurrencyBalance(db, tx, player, operation, "gold_transmit_stones", wallet.GoldTransmitStones - amount, -amount, ct);
+    }
+
     internal static string[] MailCurrencyKeys => GmWalletColumns.Keys.ToArray();
     internal static string[] MailMaterialKeys => GmMaterials.Where(x => x != "energy").ToArray();
 

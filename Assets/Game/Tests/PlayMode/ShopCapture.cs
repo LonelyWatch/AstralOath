@@ -50,6 +50,172 @@ namespace AstralOath.Client.Tests
         }
         static ShopOfferDto[] Rows(string name) => JsonConvert.DeserializeObject<ShopOfferDto[]>(Files.ReadAllText("Config/Shop/" + name + ".json"));
 
+        [UnityTest,Timeout(45000)]
+        public IEnumerator ConfiguredCatalogCardsOpenWithTheirOwnArtAndConditions()
+        {
+            var size=new Vector2Int(2348,1320);
+            using var render=new AnchorRenderScope(size);
+            using var lifetime=new BindingScope(default);
+            using var windows=new WindowCoordinator(lifetime.Token);
+            var registry=new UIViewRegistry();registry.Register<ShopWindow>();
+            var open=registry.CreateAsync<ShopWindow>(new Source(),render.Root.transform,lifetime);
+            yield return Wait(open);
+            var view=open.GetAwaiter().GetResult();
+            var map=view.Root.GetComponent<BindingMap>();
+            var labels=new Labels();
+            var binder=new ShopWindowBinder(view,labels,windows,new ShopExchangeRequests(),
+                _=>throw new InvalidOperationException(),(_,__,___)=>throw new InvalidOperationException(),()=>Task.CompletedTask);
+            var catalog=JObject.Parse(Files.ReadAllText("Assets/Game/Modules/Home/Configs/ArtifactCatalog.json"))["templates"]
+                .ToDictionary(row=>(string)row["id"],row=>row);
+            binder.ArtifactProduct=id=>(
+                Assets.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/"+char.ToUpperInvariant(id[0])+id.Substring(1)+".png"),
+                (int)catalog[id]["stars"]);
+            binder.TicketOdds=(ticket,ct)=>Task.FromResult(new[]{("样本甲",5,15f),("样本乙",4,85f)});
+            var now=new DateTimeOffset(2026,12,19,7,0,0,TimeSpan.Zero);
+            var banner=JObject.Parse(Files.ReadAllText("Server/Host/Summon/SummonBanners.json"))["banners"]
+                .Single(b=>(string)b["id"]=="ravi");
+            string pickup=(string)banner["featuredArtifact"];
+            ShopPageDto Page(string id)
+            {
+                var offers=Rows(char.ToUpperInvariant(id[0])+id.Substring(1));
+                foreach(var offer in offers)
+                {
+                    if(id=="arena")offer.currency="conquest_point";
+                    offer.rankLocked=offer.requiredRank>45;
+                    offer.remaining=offer.limit;
+                    offer.maxQuantity=offer.rankLocked||offer.period=="directory"?0:offer.limit>0?offer.limit:1;
+                    if(offer.id=="packs.rank10")offer.remaining=offer.maxQuantity=0;
+                    if(offer.period=="rotation"||offer.period=="banner")
+                    {
+                        if(offer.period=="banner")offer.material=pickup;
+                        offer.artifactId=offer.material;
+                        offer.name=(string)catalog[offer.material]["name"];
+                        offer.endsAtUtc=now.AddDays(12).AddHours(10).ToString("O");
+                    }
+                    if(offer.requiredRank>0&&!offer.rankLocked)offer.endsAtUtc=now.AddDays(7).ToString("O");
+                }
+                return new ShopPageDto{category=id,offers=offers,revision="local",serverTimeUtc=now.ToString("O"),
+                    currencies=new[]{"energy","gold","skystones","leaf","friendship","voucher","goldTransmitStones","silverTransmitStones","powder"}
+                        .Select(key=>new ShopCurrencyDto{id=key,balance=key=="gold"?50663836:key=="energy"?1010:60,naturalCap=key=="energy"?161:0}).ToArray()};
+            }
+            int writes=0;
+            binder.ConfigureCommerce(new ShopIntents(),(id,_)=>Task.FromResult(Page(id)),(req,_)=>
+            {
+                writes++;throw new InvalidOperationException("Viewing a product must never exchange it.");
+            },"normal");
+            binder.ConfigureMotion(new Source());
+            void CapturePage(string state)
+            {
+                render.Layer();Canvas.ForceUpdateCanvases();
+                var path=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                if(!string.IsNullOrEmpty(path))
+                    render.Capture(new AnchorRenderScope.Frame{state="Shop"+state,crop=new Rect(0,0,size.x,size.y)},path,null);
+            }
+            yield return Wait(windows.ShowPageAsync(binder.OpenAsync));
+            foreach(string id in new[]{"normal","sky","transmit","powder","packs","skystones","arena"})
+            {
+                if(id!="normal")yield return Wait(binder.ChangeCategoryAsync(id,lifetime.Token));
+                yield return new WaitForSecondsRealtime(.35f);
+                var list=map.Require<ScrollRect>("list").content;
+                CapturePage(id);
+                Assert.That(map.Require<GameButton>("refresh").gameObject.activeInHierarchy,Is.EqualTo(id=="arena"));
+                var rows=list.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
+                var page=Page(id);
+                Assert.That(rows.Length,Is.EqualTo(page.offers.Length),id);
+                if(id=="powder")
+                {
+                    Assert.That(page.offers[0].artifactId,Is.EqualTo(pickup));
+                    Assert.That(page.offers[0].period,Is.EqualTo("banner"));
+                    Assert.That(rows[0].Require<GameText>("name").text,Is.EqualTo((string)catalog[pickup]["name"]));
+                    Assert.That(page.offers[1].material,Is.EqualTo("bottle"));
+                    Assert.That(page.offers[1].period,Is.EqualTo("month"));
+                    Assert.That(page.offers[1].limit,Is.EqualTo(1));
+                    Assert.That(rows[1].Require<GameText>("period").text,Is.EqualTo(labels.Resolve("shop.month")));
+                    foreach(int stars in new[]{4,5})
+                        Assert.That(page.offers.Count(o=>o.period=="rotation"&&(int)catalog[o.artifactId]["stars"]==stars),Is.EqualTo(4));
+                }
+                Assert.That(list.GetComponent<GridLayoutGroup>().constraintCount,Is.EqualTo(id=="packs"?1:2));
+                for(int i=0;i<rows.Length;i++)
+                {
+                    var row=rows[i];var offer=page.offers[i];
+                    Assert.That(row.Require<Image>("icon").sprite,Is.Not.Null,offer.id);
+                    var light=row.Require<RectTransform>("productLight");
+                    Assert.IsTrue(light.gameObject.activeInHierarchy,offer.id);
+                    Assert.Greater(Mathf.Min(light.rect.width,light.rect.height),0,offer.id);
+                    Assert.IsTrue(light.GetComponentsInChildren<Image>().Any(s=>s.canvasRenderer.GetAlpha()>.1f),offer.id);
+                    Assert.That(row.Require<GameObject>("pack").activeSelf,Is.EqualTo(id=="packs"));
+                    Assert.That(row.Require<RectTransform>("stars").gameObject.activeSelf,Is.EqualTo(!string.IsNullOrEmpty(offer.artifactId)),offer.id);
+                    if(!string.IsNullOrEmpty(offer.artifactId))
+                    {
+                        Assert.That(row.Require<Image>("icon").sprite,Is.SameAs(binder.ArtifactProduct(offer.artifactId).icon));
+                        Assert.That(row.Require<RectTransform>("stars").Cast<Transform>().Count(t=>t.gameObject.activeSelf),
+                            Is.EqualTo((int)catalog[offer.artifactId]["stars"]));
+                    }
+                    if(id!="packs")continue;
+                    Assert.That(row.Require<GameButton>("action").interactable,Is.EqualTo(!offer.rankLocked&&offer.remaining>0));
+                    Assert.That(row.Require<BindingMap>("availableDot").gameObject.activeSelf,Is.EqualTo(offer.maxQuantity>0));
+                    if(offer.remaining==0)
+                    {
+                        Assert.That(row.Require<GameText>("price").text,Is.EqualTo(labels.Resolve("shop.pack.received")));
+                        Assert.That(row.Require<Image>("sale").enabled,Is.False,"A claimed pack cannot carry a Free sticker.");
+                    }
+                    for(int k=0;k<=(offer.extraRewards?.Length??0);k++)
+                        Assert.That(row.Require<Image>("rewardIcon"+k).sprite,Is.Not.Null,offer.id+" "+k);
+                }
+                if(id=="packs")
+                {
+                    var rail=map.Require<ScrollRect>("list");
+                    rail.horizontalNormalizedPosition=.45f;
+                    yield return null;
+                    CapturePage("packsScroll");
+                    rail.horizontalNormalizedPosition=0;
+                }
+                if(id!="skystones"&&id!="powder"&&id!="packs"&&id!="normal")continue;
+                rows[0].Require<GameButton>("action").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.3f);
+                CapturePage(id+"Purchase");
+                var purchase=map.Require<BindingMap>("purchase");
+                Assert.That(purchase.gameObject.activeInHierarchy,Is.True,id);
+                bool bundle=id=="packs"||id=="normal";
+                Assert.That(purchase.Require<GameObject>("cash").activeInHierarchy,Is.EqualTo(bundle||id=="skystones"));
+                Assert.That(purchase.Require<Image>("currencyIcon").gameObject.activeInHierarchy,Is.EqualTo(!bundle));
+                var contents=purchase.Require<ScrollRect>("packRewards");
+                Assert.That(contents.gameObject.activeInHierarchy,Is.EqualTo(bundle));
+                if(bundle)
+                {
+                    Assert.That(contents.content.childCount,Is.EqualTo(1+page.offers[0].extraRewards.Length));
+                    if(id=="packs")
+                    {
+                        var ticket=contents.content.GetChild(2).GetComponent<BindingMap>();
+                        ticket.Require<GameButton>("chance").onClick.Invoke();
+                        yield return null;
+                        var details=purchase.Require<GameText>("chanceAmounts");
+                        Assert.That(details.gameObject.activeInHierarchy,Is.True);
+                        Assert.That(details.text,Does.Contain("15%").And.Contain("85%"));
+                        CapturePage("packChances");
+                        purchase.Require<GameButton>("chanceClose").onClick.Invoke();
+                        yield return null;
+                        Assert.That(details.gameObject.activeInHierarchy,Is.False);
+                    }
+                }
+                purchase.Require<GameButton>("cancel").onClick.Invoke();
+                yield return null;
+                if(id=="packs")
+                {
+                    var large=Array.FindIndex(page.offers,o=>!o.rankLocked&&(o.extraRewards?.Length??0)>=3);
+                    Assert.That(large,Is.GreaterThanOrEqualTo(0));
+                    rows[large].Require<GameButton>("action").onClick.Invoke();
+                    yield return new WaitForSecondsRealtime(.3f);
+                    contents.verticalNormalizedPosition=0;
+                    CapturePage("packsDetailScroll");
+                    purchase.Require<GameButton>("cancel").onClick.Invoke();
+                    yield return null;
+                }
+            }
+            Assert.That(writes,Is.Zero);
+        }
+
+
         [UnityTest]
         public IEnumerator RealShopAndWalletStatesRenderFromExplicitLocalQuotes()
         {
@@ -70,25 +236,28 @@ namespace AstralOath.Client.Tests
             var labels = new Labels(); var intents = new ShopIntents(); var captures = new JArray(); int submits = 0;
             BindingMap captureShop = null, capturePurchase = null, captureWallet = null;
             string expectedCategory = "normal";
-            int expectedRows = 3;
+            int expectedRows = Rows("Normal").Length;
             long sky = 100, leaves = 88, friendship = 500;
             ShopPageDto Quote(string category)
             {
                 var wallet = Rows("Wallet");
                 var rows = category == "wallet" ? wallet : category == "normal"
-                    ? Rows("Normal").Concat(wallet.Where(row => row.id == "energy.leaf" || row.id == "flags.friendship")).ToArray()
+                    ? Rows("Normal")
                     : category == "skystones" ? Rows("Skystones") : Rows("Arena");
                 foreach (var row in rows)
                 {
+                    if(category=="arena")row.currency="conquest_point";
                     row.remaining = row.limit;
                     long balance = row.currency == "friendship" ? friendship : row.currency == "leaf" ? leaves : row.currency == "skystones" ? sky : 8186;
                     row.maxQuantity = row.payment == "cash" || row.period == "directory" ? 0 : (int)Math.Min(88, balance / Math.Max(1, row.price));
+                    if(row.currency=="voucher")row.maxQuantity=1;
                     if (row.limit > 0) row.maxQuantity = Math.Min(row.maxQuantity, row.remaining);
                     row.owned = row.material == "energy" ? 150 : row.material == "flags" ? 5 : row.material == "skystones" ? (int)sky : 0;
                 }
                 return new ShopPageDto { balance = 8186, category = category, revision = "LocalCaptureQuote",
                     offers = rows, currencies = new[] {
                         new ShopCurrencyDto { id="friendship",balance=friendship }, new ShopCurrencyDto { id="leaf",balance=leaves },
+                        new ShopCurrencyDto { id="voucher",balance=8186 },
                         new ShopCurrencyDto { id="skystones",balance=sky }, new ShopCurrencyDto { id="gold",balance=100000 },
                         new ShopCurrencyDto { id="energy",balance=150,naturalCap=150 }, new ShopCurrencyDto { id="flags",balance=5,naturalCap=5 } } };
             }
@@ -116,7 +285,7 @@ namespace AstralOath.Client.Tests
                 BindingMap Item(string name) => map.Require<ScrollRect>("list").content.Cast<Transform>()
                     .Where(node => node.gameObject.activeSelf).Select(node => node.GetComponent<BindingMap>())
                     .Single(row => row.Require<GameText>("name").text == name);
-                var energy = Item(Quote("normal").offers[0].name);
+                var energy = Item(Quote("normal").offers.Single(row=>row.id=="normal.energy").name);
                 var press = energy.Require<Image>("icon").GetComponent<GameLongPress>(); Assert.That(press, Is.Not.Null);
                 var iconRect = energy.Require<Image>("icon").rectTransform;
                 var pointer = new PointerEventData(EventSystem.current) { pointerId = -1, button = PointerEventData.InputButton.Left,
@@ -132,8 +301,7 @@ namespace AstralOath.Client.Tests
                 yield return Settle(); Capture("QuantityMaximum");
                 Assert.That(purchase.Require<BindingMap>("quantity").Require<GameText>("count").text, Is.EqualTo("88/88"));
                 yield return ClosePurchase();
-                yield return Wait(binder.ChangeCategoryAsync("skystones", lifetime.Token)); expectedCategory = "skystones"; expectedRows = 2;
-                expectedRows = 7;
+                yield return Wait(binder.ChangeCategoryAsync("skystones", lifetime.Token)); expectedCategory = "skystones"; expectedRows = Rows("Skystones").Length;
                 yield return Settle(); Capture("SkystonesCatalog");
                 if (Environment.GetEnvironmentVariable("ASTRAL_SHOP_MOTION_CAPTURE") == "1")
                 {
@@ -148,11 +316,15 @@ namespace AstralOath.Client.Tests
                 }
                 foreach (var offer in Quote("skystones").offers)
                 {
-                    Item(offer.name).Require<GameButton>("action").onClick.Invoke(); yield return Settle(); Capture(offer.id == "skystones.30" ? "CashThirty" : offer.id == "skystones.155" ? "CashOneFiftyFive" : "Cash" + offer.quantity);
-                    if (offer.id == "skystones.30") { purchase.Require<GameButton>("confirm").onClick.Invoke(); yield return null; Capture("CashUnavailable"); }
+                    Item(offer.name).Require<GameButton>("action").onClick.Invoke();
+                    yield return Settle();
+                    Capture("Voucher"+offer.quantity);
+                    Assert.That(purchase.Require<GameButton>("confirm").interactable,Is.True);
+                    Assert.That(purchase.Require<Image>("currencyIcon").sprite,Is.SameAs(map.Require<Image>("art.voucher").sprite));
+                    Assert.That(purchase.Require<GameText>("price").text,Is.EqualTo(offer.price.ToString("N0")));
                     yield return ClosePurchase();
                 }
-                yield return Wait(binder.ChangeCategoryAsync("normal", lifetime.Token)); expectedCategory = "normal"; expectedRows = 3;
+                yield return Wait(binder.ChangeCategoryAsync("normal", lifetime.Token)); expectedCategory = "normal"; expectedRows = Rows("Normal").Length;
                 yield return Settle();
                 Assert.That(map.Require<ScrollRect>("list").content.GetComponent<GridLayoutGroup>().padding.top, Is.EqualTo(authoredGridTop), "Leaving the adorned cash catalog restores native grid padding.");
                 CheckRestoredList();
@@ -178,7 +350,8 @@ namespace AstralOath.Client.Tests
                         windows.CloseOverlay("capture/wallet"); yield return null;
                     }
                 }
-                Assert.That(submits, Is.Zero); Assert.That(intents.Pending("skystones.30"), Is.Null);
+                Assert.That(submits, Is.Zero);
+                foreach(var tier in Rows("Skystones"))Assert.That(intents.Pending(tier.id), Is.Null);
                 var record = new JObject { ["fixture"] = true, ["source"] = "Actual current prefabs and ShopWindowBinder/WalletBuyBinder; local DTO quotes only",
                     ["width"] = 2464, ["height"] = 1200, ["submits"] = submits, ["cashPayments"] = 0, ["frames"] = captures,
                     ["limits"] = "No live service/account, payment, grants, audio, or full-background-CFX validation. Header balances are fixture data. Motion observations use JPEG90 except first/middle/last full PNG; JPEG is never a strict pixel pass. Planned .2s cadence uses real time, actual captured times are recorded and include encoding stalls." };
@@ -245,8 +418,8 @@ namespace AstralOath.Client.Tests
                 foreach (var row in shown) Assert.That(row.GetComponent<BindingMap>().Require<Image>("icon").sprite, Is.Not.Null);
                 if (expectedCategory == "skystones")
                 {
-                    var tiers = new[] { 30, 60, 155, 320, 990, 1800, 3800 };
-                    var prices = new[] { "6元", "12元", "30元", "68元", "198元", "328元", "648元" };
+                    var tiers = new[] { 60, 155, 320, 990, 1800, 3800 };
+                    var prices = new[] { "6", "18", "30", "98", "168", "328" };
                     for (int index = 0; index < tiers.Length; index++)
                     {
                         var row = shown[index].GetComponent<BindingMap>();
@@ -256,11 +429,11 @@ namespace AstralOath.Client.Tests
                         Assert.That(row.Require<GameText>("cashBonusLabel").text, Is.EqualTo("首充2倍"));
                     }
                     var centers = shown.Select(node => ((RectTransform)node).TransformPoint(((RectTransform)node).rect.center)).ToArray();
-                    for (int index = 0; index < centers.Length - 2; index += 2)
+                    for (int index = 0; index < centers.Length; index += 2)
                     {
                         Assert.That(Mathf.Abs(centers[index].x - centers[index + 1].x), Is.LessThan(.01f));
                         Assert.That(centers[index].y, Is.GreaterThan(centers[index + 1].y));
-                        Assert.That(centers[index + 2].x, Is.GreaterThan(centers[index].x));
+                        if(index+2<centers.Length)Assert.That(centers[index + 2].x, Is.GreaterThan(centers[index].x));
                     }
                 }
                 var foreground = new JArray();
@@ -329,12 +502,12 @@ namespace AstralOath.Client.Tests
                 }
                 Assert.That((float)rows[0]["visibleLeft"], Is.EqualTo(515).Within(4));
                 Assert.That((float)rows[0]["visibleTop"], Is.EqualTo(260).Within(5));
-                for (int index = 0; index < 5; index += 2)
+                for (int index = 0; index < rows.Count; index += 2)
                 {
-                    Assert.That((float)rows[index + 2]["visibleLeft"] - (float)rows[index]["visibleLeft"], Is.EqualTo(232 * 1200 / 720f).Within(2));
+                    if(index+2<rows.Count)Assert.That((float)rows[index + 2]["visibleLeft"] - (float)rows[index]["visibleLeft"], Is.EqualTo(232 * 1200 / 720f).Within(2));
                     Assert.That((float)rows[index + 1]["visibleTop"] - (float)rows[index]["visibleTop"], Is.EqualTo(281 * 1200 / 720f).Within(2));
                 }
-                Assert.That((float)rows[6]["visibleLeft"] + (float)rows[6]["visibleWidth"], Is.EqualTo(2035).Within(6));
+                Assert.That((float)rows[4]["visibleLeft"] + (float)rows[4]["visibleWidth"], Is.EqualTo(1648).Within(6));
                 Assert.That(captureShop.Require<GameObject>("inspectionNote").activeSelf, Is.False);
                 Assert.That(captureShop.transform.Find(NodeLabel.Path("Exchange content") + "/" + NodeLabel.Path("Footer rule")).gameObject.activeSelf, Is.False);
             }
@@ -386,7 +559,7 @@ namespace AstralOath.Client.Tests
                             var old = (JArray)original[index]["ribbonWorld"][corner];
                             var oldScreen = RectTransformUtility.WorldToScreenPoint(camera, new Vector3((float)old[0], (float)old[1], current[corner].z));
                             var newScreen = RectTransformUtility.WorldToScreenPoint(camera, current[corner]);
-                            Assert.That(Vector2.Distance(oldScreen, newScreen), Is.LessThanOrEqualTo(.003f), "Reserve headroom without moving the actual seven card adornments: " + rows[index]["product"]);
+                            Assert.That(Vector2.Distance(oldScreen, newScreen), Is.LessThanOrEqualTo(.003f), "Reserve headroom without moving card adornments: " + rows[index]["product"]);
                         }
                     }
                 }

@@ -21,7 +21,9 @@ internal static class InventoryEndpoints
             return new InventoryStore(config.GetConnectionString("MySql"),
                 provider.GetRequiredService<AstralOath.Shared.Battle.ArtifactCatalog>(), heroes,
                 provider.GetRequiredService<IHostEnvironment>().IsDevelopment(),
-                config.GetValue<bool>("Inventory:DevelopmentEquipmentGrant"));
+                config.GetValue<bool>("Inventory:DevelopmentEquipmentGrant"),
+                provider.GetRequiredService<SummonStore>(), provider.GetRequiredService<TimeProvider>(),
+                provider.GetRequiredService<Mail.MailStore>());
         });
     }
 
@@ -85,6 +87,10 @@ internal static class InventoryEndpoints
             InventoryStore store, CancellationToken cancellation) => Handle(app, http, sessions,
                 id => store.ChangeEquipment(id, request, cancellation), cancellation))
             .WithMetadata(new RequestSizeLimitAttribute(4096));
+        inventory.MapPost("/artifacts/sell", (HttpContext http, ArtifactSale request, ArenaStore sessions,
+            InventoryStore store, CancellationToken cancellation) => Handle(app, http, sessions,
+                id => store.SellArtifacts(id, request, cancellation), cancellation))
+            .WithMetadata(new RequestSizeLimitAttribute(32 * 1024));
         inventory.MapPost("/artifacts/{instanceId}/{action}", (HttpContext http, string instanceId, string action,
             ArtifactMutation request, ArenaStore sessions, InventoryStore store, CancellationToken cancellation) =>
             Handle(app, http, sessions, id => store.ChangeArtifact(id, instanceId, action, request, cancellation), cancellation))

@@ -464,7 +464,10 @@ namespace AstralOath.Client.Tests
                     .OpenAsync(receiptScope, receipt);
                 while (!open.IsCompleted) yield return null;
                 open.GetAwaiter().GetResult();
-                Assert.That(map.Require<GameText>("rewardTitle").text, Is.EqualTo("refund 3"));
+                var title = map.Require<GameText>("title");
+                Assert.IsTrue(title.gameObject.activeInHierarchy);
+                Assert.That(title.text, Is.EqualTo("refund 3"));
+                Assert.IsFalse(map.Require<GameObject>("rewardPane").activeSelf);
             }
             finally { receiptScope.Dispose(); Object.DestroyImmediate(root); }
         }

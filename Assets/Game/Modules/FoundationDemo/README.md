@@ -1,5 +1,11 @@
 # FoundationDemo
 
+## 2026-12-19 商店回执和升级通知
+
+`StartupNavigation.TowerShop` 绑定神器图鉴、按住预览、召唤券候选概率和商品回执。单件奖励在弹窗的独立生命周期内重新取图。直接入包的组合按回执数量展示，含 `deliveryId` 的升级礼包显示邮件提示，刷新邮箱并可按住查看整包。真正领取在邮件接口完成。召唤券使用成功后刷新库存并查看对应图鉴。
+
+`FeatureNotice` 的账号升级变体展示体力上限变化。旧值、箭头和新值与普通提示共享横幅，关闭后恢复默认布局。
+
 ## 主页生成后的资源归属
 
 重建主页公共地址后执行 `DungeonCollect.Synchronize()`，让副本与配队资源保留专用收集组。仅当路径、GUID 与主页地址规则均相符时，才移除主页组里重复的条目。用 `UiAtlasBundleTests.DungeonAndFormationCollectorsHaveOneOwner` 检查专用组归属，并从主页场景实测加载。

@@ -32,6 +32,36 @@ namespace AstralOath.Editor
             labels = JsonUtility.FromJson<LabelFile>(NameFiles.ReadAllText(Assets[4].Path)).rows.ToDictionary(r => r.key, r => r.text);
         }
 
+        public static void UpdateShopRewards()
+        {
+            var art=Load<RookieRewardArt>(RookieArtPath);
+            AddShopRewards(art);
+            EditorUtility.SetDirty(art);
+            Db.SaveAssets();
+        }
+
+        static void AddShopRewards(RookieRewardArt art)
+        {
+            const string gear=Home+"Res/Textures/Inventory/EquipmentEnhancement/";
+            const string item=Common+"Textures/ItemIcon/";
+            const string mail="Assets/Game/Modules/Mail/Res/Textures/Rewards/";
+            var icons=new Dictionary<string,string>
+            {
+                ["voucher"]=item+"Voucher",["ma_coupon_name"]=item+"NameTicket",["ma_devotion1"]=item+"Potential",
+                ["token_stigma"]=item+"Stigma",["sp_herobox_3"]=item+"SpHerobox3",["sp_herobox_5"]=item+"SpHerobox3",
+                ["sp_artibox_5"]=item+"SpArtibox3",["icon_eq_stone_acce_2"]=gear+"IconEqStoneAcce2",
+                ["icon_eq_stone_acce_1"]=gear+"IconEqStoneAcce1",["bottle"]=mail+"Bottle",["gm_gift"]=mail+"GmGift",
+                ["ma_elemental_1"]=Home+"Res/Textures/Inventory/Growth/MaElemental1",["ma_elemental_2"]=item+"MaElemental2",
+                ["to_epic"]=item+"ToEpic",["to_mystic"]=item+"ToMystic",["to_galaxy"]=item+"ToGalaxy",
+                ["to_covenant"]=item+"ToCovenant",["to_crystal"]=item+"ToCrystal",["to_stamina"]=item+"ToStamina",
+                ["token_pvpkey"]=item+"TokenPvpkey",["charm_artifact_1"]=mail+"CharmArtifact1",
+                ["charm_artifact_2"]=mail+"CharmArtifact2",["charm_artifact_3"]=mail+"CharmArtifact3",
+                ["powder"]=mail+"Powder"
+            };
+            art.items=art.items.Where(x=>!icons.ContainsKey(x.key)).Concat(icons.Select(row=>
+                new RookieRewardArt.Entry{key=row.Key,icon=Load<Sprite>(row.Value+".png")})).ToArray();
+        }
+
         [MenuItem("Tools/游戏主页/生成萌新签到")]
         public static void GenerateRookie()
         {
@@ -63,6 +93,7 @@ namespace AstralOath.Editor
                 Icon("token_light", item + "TokenLight"),
                 Icon("token_ticket_rare_2", RookieIcons + "TicketRare2")
             };
+            AddShopRewards(art);
             art.quality = Enumerable.Range(1,5).Select(i => Load<Sprite>(gear + "ItembgStuff" + i + ".png")).ToArray();
             art.cues = Load<MerurinAttendanceArt>(AttendanceArtPath).claimCues;
             EditorUtility.SetDirty(art);

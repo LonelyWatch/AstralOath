@@ -209,6 +209,31 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(60000)]
+        public IEnumerator UncoveredSquadAppearsTogether()
+        {
+            using var f=new Teams(4);
+            var gate=f.Provider.Delay(Address("c1004"));
+            var prior=Resources.FindObjectsOfTypeAll<Camera>();
+            f.Show(0,1,2,3);
+            var until=Time.realtimeSinceStartupAsDouble+20;
+            int prepared=0;
+            while(prepared<3&&Time.realtimeSinceStartupAsDouble<until)
+            {
+                yield return null;
+                Assert.False(f.Outputs.Any(o=>o.enabled&&o.texture),"No partial lineup while the last model loads.");
+                Assert.False(f.Tags.Any(tag=>tag.activeSelf),"Labels must wait for their models.");
+                prepared=Resources.FindObjectsOfTypeAll<Camera>().Count(c=>!prior.Contains(c)&&c.targetTexture&&
+                    c.targetTexture.name=="Arena draft preview"&&c.targetTexture.IsCreated());
+            }
+            Assert.That(prepared,Is.EqualTo(3));
+            gate.SetResult(true);
+            yield return f.Ready();
+            Assert.True(f.Tags.All(tag=>tag.activeSelf));
+            CheckFrames(f.Outputs);
+            f.Close();
+        }
+
+        [UnityTest,Timeout(60000)]
         public IEnumerator FirstFrameWaitsForTheLastActorAndPublishesRealPixelsOnce()
         {
             using var f=new Teams(4,covered:true);

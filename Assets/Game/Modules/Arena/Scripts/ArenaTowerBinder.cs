@@ -281,24 +281,25 @@ namespace AstralOath.Client.Arena
                 var heroes=await rosterTask;
                 var squads=await squadsTask;
                 var byId=heroes.ToDictionary(h=>h.instanceId);
-                var chosen=new string[4];
                 PaintFormationFooter(overlay,stage);
-                var surfaces = new ArenaDraftPortrait[8];
-                var models = new ArenaHeroSurface[surfaces.Length];
-                scope.Add(() => { foreach (var model in surfaces) model?.Dispose(); });
-                for (int i = 4; i < surfaces.Length; i++)
+                // Defenders are fixed for this page. Start both lineups in parallel and
+                // let the presenter publish each side together, including level badges.
+                var defenders=new FormationHero[4];
+                for (int i=0;i<defenders.Length && i<stage.heroIds.Length;i++)
                 {
-                    string side = i < 4 ? "ally" : "enemy";
-                    var output = overlay.Require<RawImage>(side + "Model" + (i % 4));
-                    var fallback = overlay.Require<Image>(side + "Face" + (i % 4));
-                    surfaces[i] = new ArenaDraftPortrait(output, miniature: true);
-                    models[i] = new ArenaHeroSurface(characterArt, scope, surfaces[i], fallback, CharacterSkeletonUse.Model);
+                    var id=stage.heroIds[i];
+                    if(string.IsNullOrEmpty(id))continue;
+                    art.TryGetValue(id,out var source);
+                    defenders[i]=new FormationHero
+                    {
+                        templateId=id,level=stage.level,elementId=source?.Element,role=source?.ClassIcon,
+                        levelBackground=source!=null?view.Element(source.Element):null
+                    };
                 }
+                FormationPresenter.BindDefenders(overlay,characterArt,scope,defenders);
                 HashSet<string> prepared = null;
                 await BindFormation(scope,overlay,stage,heroes,squads,slots=>
                 {
-                    chosen=slots;
-                    RefreshModels();
                     if (PrepareBattle == null || pageData.flags < 1 || scope.Token.IsCancellationRequested) return;
                     // Only a membership change needs work. Keep the known defenders first
                     // so editing an empty team doesn't restart their in-flight parses.
@@ -309,38 +310,6 @@ namespace AstralOath.Client.Arena
                     prepared = new HashSet<string>(roster, StringComparer.Ordinal);
                     PrepareBattle(scope, roster);
                 });
-                int lastFrame=-1;
-                void Tick()
-                {
-                    if(scope.Token.IsCancellationRequested || Time.frameCount==lastFrame)return;
-                    lastFrame=Time.frameCount;
-                    foreach(var model in surfaces)model?.Tick(Time.unscaledDeltaTime);
-                }
-                Canvas.willRenderCanvases+=Tick;
-                scope.Add(()=>Canvas.willRenderCanvases-=Tick);
-                void RefreshModels()
-                {
-                    overlay.Require<GameText>("teamSize").text = chosen.Where(id=>!string.IsNullOrEmpty(id) && byId.ContainsKey(id)).Sum(id=>(long)byId[id].combatPower).ToString("N0");
-                    for (int i = 4; i < surfaces.Length; i++)
-                    {
-                        bool ally = i < 4;
-                        int at = i % 4;
-                        TowerHeroDto member=null;
-                        if(ally && !string.IsNullOrEmpty(chosen[at]))byId.TryGetValue(chosen[at],out member);
-                        string id = ally ? member?.heroId : at < stage.heroIds.Length ? stage.heroIds[at] : null;
-                        string side = ally ? "ally" : "enemy";
-                        ArenaDraftArt.Hero definition = null;
-                        if (id != null) art.TryGetValue(id, out definition);
-                        overlay.Require<GameObject>(side + "Tag" + at).SetActive(id != null);
-                        var role = overlay.Require<Image>(side + "Class" + at);
-                        role.sprite = definition?.ClassIcon;
-                        role.enabled = role.sprite;
-                        var badge=overlay.Require<BindingMap>(side + "Level" + at);
-                        SetElement(badge.Require<Image>("element"),definition?.Element);
-                        _ = models[i].ShowAsync(id, definition?.Element);
-                        if (id != null) HeroLevelBadgeBinder.Show(badge, member?.level ?? stage.level);
-                    }
-                }
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception) when (!scope.Token.IsCancellationRequested) { title.text = locale.Resolve("arena.error.request_failed"); }

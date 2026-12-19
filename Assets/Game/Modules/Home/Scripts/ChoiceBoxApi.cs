@@ -10,6 +10,8 @@ namespace AstralOath.Client.Home
         public string itemId, kind;
         public int quantity;
         public string[] templateIds;
+        public double[] probabilities;
+        public int[] stars;
     }
 
     [Serializable, Preserve] public sealed class ChoiceBoxRequest
@@ -25,9 +27,12 @@ namespace AstralOath.Client.Home
 
     public sealed partial class HeroInventoryApi
     {
+        internal static bool IsTicket(string itemId) =>
+            itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5";
+
         private Uri ChoiceUri(string itemId)
         {
-            if (itemId != "rookie_hero_choice" && itemId != "rookie_artifact_choice")
+            if (!IsTicket(itemId) && itemId != "rookie_hero_choice" && itemId != "rookie_artifact_choice")
                 throw new ArgumentException("Unknown choice item.", nameof(itemId));
             return new Uri(endpoint, "/api/inventory/choices/" + itemId);
         }
@@ -40,6 +45,7 @@ namespace AstralOath.Client.Home
         {
             var address = ChoiceUri(itemId);
             if (request == null || !Guid.TryParseExact(request.requestId, "N", out var id) || id == Guid.Empty ||
+                IsTicket(itemId) != (request.templateId == "random") ||
                 string.IsNullOrWhiteSpace(request.templateId) || request.templateId.Length > 24)
                 throw new ArgumentException("Invalid choice request.", nameof(request));
             token.ThrowIfCancellationRequested();

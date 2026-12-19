@@ -7,7 +7,7 @@ namespace AstralOath.Client.Common
     [ExecuteAlways,DisallowMultipleComponent,RequireComponent(typeof(RectTransform))]
     public sealed class BannerTextLayout:UIBehaviour,ILayoutController
     {
-        public enum Section { Notice,Confirmation }
+        public enum Section { Notice,Confirmation,Rewards }
         [SerializeField] private BindingMap bindings;
         [SerializeField] private Section section;
         private bool applying;
@@ -38,6 +38,12 @@ namespace AstralOath.Client.Common
                     Place(texts[0],size.x*.24f,76,214.2f);
                     Place(texts[1],size.x*.24f,136,0);
                     Place(texts[2],size.x*.24f,54,-178.5f);
+                }
+                else if(section==Section.Rewards)
+                {
+                    // Leave the middle of the surface free for the item row below the question.
+                    Place(texts[0],size.x*.30f,size.y*.14f,size.y*.377f);
+                    Place(texts[1],size.x*.20f,size.y*.20f,size.y*.154f);
                 }
                 else
                 {

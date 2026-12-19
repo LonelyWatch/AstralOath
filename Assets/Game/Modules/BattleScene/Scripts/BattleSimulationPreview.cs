@@ -117,6 +117,14 @@ namespace AstralOath.Client.BattleScene
         private bool presentingNextTurn;
         private readonly Dictionary<GameObject, bool> cinematicHudStates = new Dictionary<GameObject, bool>();
 
+        private static Dictionary<string, Sprite> IndexSprites(Sprite[] icons)
+        {
+            // Roster icons come first. The monster pack may import the same skill under a different GUID.
+            var sprites = new Dictionary<string, Sprite>(icons.Length, StringComparer.Ordinal);
+            foreach (var icon in icons) sprites.TryAdd(SourceAssetKey.Of(icon), icon);
+            return sprites;
+        }
+
         public BattleSimulationPreview(Scene scene, BindingMap hud, BattleHudBinder binder, BattleCatalogData catalog,
             Sprite[] icons, TextAsset[] graphs, BattleSkillPresentationAsset[] skillAssets, TextAsset audioCatalog,
             TextAsset[] audioBanks, TMP_FontAsset damageFont, TextAsset impactBank, GameObject stageBackground,
@@ -144,7 +152,7 @@ namespace AstralOath.Client.BattleScene
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
             if(monsterArt)foreach(var art in monsterArt.entries)classes[art.id]=art.role;
             messages = catalog.messages.ToDictionary(item => item.key, item => item.zhCn, StringComparer.Ordinal);
-            sprites = icons.ToDictionary(sprite => SourceAssetKey.Of(sprite), StringComparer.Ordinal);
+            sprites = IndexSprites(icons);
             if(monsterArt) DungeonMonsterPortrait.Register(monsterArt, sprites);
             sprites.TryGetValue("game_hud_target1", out targetBadgeArt);
             sprites.TryGetValue("game_hud_target2", out railTargetBadgeArt);

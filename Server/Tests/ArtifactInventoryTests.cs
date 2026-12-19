@@ -43,6 +43,46 @@ public sealed class ArtifactInventoryTests
     }
 
     [MySqlFact]
+    public async Task ArtifactBatchSaleValidatesAllItemsAndCommitsTheTotalsJustOnce()
+    {
+        await using var f = await SocialFixture.Create();
+        var (client, player) = await f.Guest();
+        using var lifetime = client;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var ct = deadline.Token;
+        await Read(client, ct);
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync(ct);
+        string a = await Seed(db, player, "ef317", 0, ct), b = await Seed(db, player, "efk03", 0, ct);
+        var baseline = await Send(client, b, "lock", new { requestId = Id(), locked = true }, HttpStatusCode.OK, ct);
+        const string sale = Path + "/sell";
+        var input = new { requestId = Id(), instanceIds = new[] { a, b } };
+        using (var locked = await client.PostAsJsonAsync(sale, input, ct))
+            Assert.Equal(HttpStatusCode.Conflict, locked.StatusCode);
+        using (var duplicate = await client.PostAsJsonAsync(sale, new { requestId = Id(), instanceIds = new[] { a, a } }, ct))
+            Assert.Equal(HttpStatusCode.BadRequest, duplicate.StatusCode);
+        using (var missing = await client.PostAsJsonAsync(sale, new { requestId = Id(), instanceIds = new[] { a, Id() } }, ct))
+            Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        var before = await Send(client, b, "lock", new { requestId = Id(), locked = false }, HttpStatusCode.OK, ct);
+        Assert.Equal(2, before.GetProperty("used").GetInt32());
+        Assert.Equal(baseline.GetProperty("materials").GetRawText(), before.GetProperty("materials").GetRawText());
+        var catalog = ArtifactCatalogReader.Load();
+        var pair = await Task.WhenAll(SocialFixture.Post(client, sale, input), SocialFixture.Post(client, sale, input));
+        foreach (var snapshot in pair)
+        {
+            Assert.Equal(0, snapshot.GetProperty("used").GetInt32());
+            var old = before.GetProperty("materials");
+            var now = snapshot.GetProperty("materials");
+            Assert.Equal(old.GetProperty("gold").GetInt32() + catalog.Get("ef317").SellGold + catalog.Get("efk03").SellGold,
+                now.GetProperty("gold").GetInt32());
+            Assert.Equal(old.GetProperty("powder").GetInt32() + catalog.Get("ef317").SellPowder + catalog.Get("efk03").SellPowder,
+                now.GetProperty("powder").GetInt32());
+        }
+        using var changed = await client.PostAsJsonAsync(sale, new { input.requestId, instanceIds = new[] { a } }, ct);
+        Assert.Equal(HttpStatusCode.Conflict, changed.StatusCode);
+    }
+
+    [MySqlFact]
     public async Task ArtifactOwnershipEquipBreakSaleAndRetryAreIsolatedAndTransactional()
     {
         string connection = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;

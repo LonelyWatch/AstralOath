@@ -51,9 +51,30 @@ namespace AstralOath.Client.Arena
             BindingScope scope,FormationHero[] heroes,Action<Task<bool>> firstFrame)
         {
             var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
+            var rendering=BindSide(ui,characters,effects,scope,firstFrame,defenders:false,out var show);
+            rendering.ShowTeam=slots=>
+            {
+                if(scope.Token.IsCancellationRequested)return;
+                var wanted=new FormationHero[4];
+                for(int i=0;i<4&&i<slots.Length;i++)
+                    if(!string.IsNullOrEmpty(slots[i]))owned.TryGetValue(slots[i],out wanted[i]);
+                show(wanted);
+            };
+            return rendering;
+        }
+
+        internal static void BindDefenders(BindingMap ui,CharacterUiArt characters,BindingScope scope,FormationHero[] heroes)
+        {
+            BindSide(ui,characters,null,scope,null,defenders:true,out var show);
+            show(heroes);
+        }
+
+        static FormationRendering BindSide(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
+            BindingScope scope,Action<Task<bool>> firstFrame,bool defenders,out Action<FormationHero[]> show)
+        {
+            string side=defenders?"enemy":"ally";
             var slotsForModels=new RawImage[4];var models=new Model[4];
             var parked=new List<Model>(8);
-            bool initial=true;
             CancellationTokenSource pending=null;
             const long parkedPixelLimit=8L*1024*1024; // ARGB32, no depth: at most 32 MiB of spare render targets.
             var front=new ArenaDraftPortrait[4];var back=new ArenaDraftPortrait[4];
@@ -61,9 +82,11 @@ namespace AstralOath.Client.Arena
             if(effects&&effects.FormationStar)particles[SourceAssetKey.Of(effects.FormationStar)]=effects.FormationStar;
             for(int i=0;i<4;i++)
             {
-                var slot=slotsForModels[i]=ui.Require<RawImage>("allyModel"+i);
+                var slot=slotsForModels[i]=ui.Require<RawImage>(side+"Model"+i);
                 slot.enabled=false;slot.texture=null;slot.raycastTarget=false;
-                var face=ui.Require<Image>("allyFace"+i);face.sprite=null;face.enabled=false;
+                var face=ui.Require<Image>(side+"Face"+i);face.sprite=null;face.enabled=false;
+                ui.Require<GameObject>(side+"Tag"+i).SetActive(false);
+                if(defenders)continue;
                 front[i]=new ArenaDraftPortrait(ui.Require<RawImage>("positionFront"+i),nativeEffectSize:new Vector2(2560,2560),formationLight:true);
                 back[i]=new ArenaDraftPortrait(ui.Require<RawImage>("positionBack"+i),nativeEffectSize:new Vector2(2560,2560),formationLight:true);
             }
@@ -71,14 +94,14 @@ namespace AstralOath.Client.Arena
             void Tick()
             {
                 if(scope.Token.IsCancellationRequested||lastFrame==Time.frameCount)return;lastFrame=Time.frameCount;
-                for(int i=0;i<4;i++){models[i]?.Portrait.Tick(Time.unscaledDeltaTime);front[i].Tick(Time.unscaledDeltaTime);back[i].Tick(Time.unscaledDeltaTime);}
+                for(int i=0;i<4;i++){models[i]?.Portrait.Tick(Time.unscaledDeltaTime);front[i]?.Tick(Time.unscaledDeltaTime);back[i]?.Tick(Time.unscaledDeltaTime);}
             }
             Canvas.willRenderCanvases+=Tick;
             scope.Add(()=>
             {
                 Canvas.willRenderCanvases-=Tick;
                 pending?.Cancel();
-                for(int i=0;i<4;i++){models[i]?.Dispose();front[i].Dispose();back[i].Dispose();}
+                for(int i=0;i<4;i++){models[i]?.Dispose();front[i]?.Dispose();back[i]?.Dispose();}
                 foreach(var model in parked)model.Dispose();
                 parked.Clear();
             });
@@ -122,9 +145,9 @@ namespace AstralOath.Client.Arena
                     // A failed preparation must not leave the previous model or
                     // a floating level/health badge in this seat.
                     var hero=openingPage||models[i]!=null?wanted[i]:null;
-                    ui.Require<GameObject>("allyTag"+i).SetActive(hero!=null);
-                    var role=ui.Require<Image>("allyClass"+i);role.sprite=hero?.role;role.enabled=role.sprite;
-                    var badge=ui.Require<BindingMap>("allyLevel"+i);var affinity=badge.Require<Image>("element");
+                    ui.Require<GameObject>(side+"Tag"+i).SetActive(hero!=null);
+                    var role=ui.Require<Image>(side+"Class"+i);role.sprite=hero?.role;role.enabled=role.sprite;
+                    var badge=ui.Require<BindingMap>(side+"Level"+i);var affinity=badge.Require<Image>("element");
                     affinity.sprite=hero?.levelBackground;affinity.enabled=affinity.sprite;
                     if(hero!=null)HeroLevelBadgeBinder.Show(badge,hero.level);
                     if(hero==null)continue;
@@ -163,42 +186,40 @@ namespace AstralOath.Client.Arena
                     foreach(var model in replacements)model?.Dispose();
                 }
             }
+            void Show(FormationHero[] wanted)
+            {
+                pending?.Cancel();
+                // Only a covered page can draw into live slots before the entire team is ready.
+                if(firstFrame!=null){Present(wanted,true);return;}
+
+                // Reserve each reusable model once, including when two seats
+                // request the same template. Never detach a live model here.
+                var spare=new List<Model>(parked);
+                foreach(var model in models)if(model!=null&&model.Ready)spare.Add(model);
+                List<Model> replacements=null;
+                for(int i=0;i<4;i++)
+                {
+                    var hero=wanted[i];
+                    if(hero==null)continue;
+                    int match=spare.FindLastIndex(model=>model.Matches(hero));
+                    if(match>=0){spare.RemoveAt(match);continue;}
+                    replacements??=new List<Model>(4);
+                    replacements.Add(new Model(hero,slotsForModels[i],characters,scope,preparing:true));
+                }
+                if(replacements==null){Present(wanted,false);return;}
+                // Allocate at most four spare previews, counting those in flight.
+                while(parked.Count+replacements.Count>4)
+                {
+                    var oldest=parked.Find(spare.Contains);
+                    parked.Remove(oldest);oldest.Dispose();
+                }
+                _=Observe(PrepareTeam(wanted,replacements),scope.Token);
+            }
+            show=Show;
             return new FormationRendering
             {
                 OwnsSeatVisibility=true,
-                ShowTeam=slots=>
-                {
-                    if(scope.Token.IsCancellationRequested)return;
-                    pending?.Cancel();
-                    var wanted=new FormationHero[4];
-                    for(int i=0;i<4&&i<slots.Length;i++)
-                        if(!string.IsNullOrEmpty(slots[i]))owned.TryGetValue(slots[i],out wanted[i]);
-                    if(initial){initial=false;Present(wanted,true);return;}
-
-                    // Reserve each reusable model once, including when two seats
-                    // request the same template. Never detach a live model here.
-                    var spare=new List<Model>(parked);
-                    foreach(var model in models)if(model!=null&&model.Ready)spare.Add(model);
-                    List<Model> replacements=null;
-                    for(int i=0;i<4;i++)
-                    {
-                        var hero=wanted[i];
-                        if(hero==null)continue;
-                        int match=spare.FindLastIndex(model=>model.Matches(hero));
-                        if(match>=0){spare.RemoveAt(match);continue;}
-                        replacements??=new List<Model>(4);
-                        replacements.Add(new Model(hero,slotsForModels[i],characters,scope,preparing:true));
-                    }
-                    if(replacements==null){Present(wanted,false);return;}
-                    // Allocate at most four spare previews, counting those in flight.
-                    while(parked.Count+replacements.Count>4)
-                    {
-                        var oldest=parked.Find(spare.Contains);
-                        parked.Remove(oldest);oldest.Dispose();
-                    }
-                    _=Observe(PrepareTeam(wanted,replacements),scope.Token);
-                },
-                ClearPosition=i=>{front[i].Clear();back[i].Clear();},
+                ClearPosition=i=>{front[i]?.Clear();back[i]?.Clear();},
                 PlayPosition=(i,selected)=>
                 {
                     if(!effects)return;

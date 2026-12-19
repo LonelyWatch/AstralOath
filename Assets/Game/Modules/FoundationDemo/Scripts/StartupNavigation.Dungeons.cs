@@ -344,7 +344,7 @@ namespace AstralOath.Client.FoundationDemo
             foreach(var material in receipt.rewards.materials)
                 items.Add(new RewardNoticeBinder.Item
                 {
-                    Icon=art.Material(material.id),Frame=art.FrameForItem(material.id),
+                    Icon=art.Material(material.id),Frame=art.FrameForItem(material.id),HasMaterialFrame=true,
                     Quantity=material.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)
                 });
             if(receipt.rewards.equipment.Length!=0)

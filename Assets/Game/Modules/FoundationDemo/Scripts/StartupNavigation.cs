@@ -434,6 +434,13 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     LevelVoiceAssets = assets,
                     TransferReward = ShowTransferReward,
+                    ChoiceAssets = assets,
+                    ArtifactChoiceName = id => artifactArt?.Find(id)?.template.Name,
+                    TicketReceived = (receipt,ct) =>
+                    {
+                        firstReads.ReconcileInventories();
+                        return OpenCatalogInformationAsync(receipt.kind=="hero",receipt.templateId,ct,heroStars:receipt.stars);
+                    },
                     RepresentativeChanged = ct => profileSession.ReadAsync(null,ct),
                     SpecialtyTransition = fade.RunAsync
                 };

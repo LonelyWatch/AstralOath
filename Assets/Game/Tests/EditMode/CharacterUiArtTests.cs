@@ -151,6 +151,70 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator PreviewDecodesBytesOffThreadAndPreparesTexturesOnTheCaller() => Complete(DecodePreview());
+
+        async Task DecodePreview()
+        {
+            const string address = "character/ui/skeleton/c1001/model";
+            var model = SkeletonAsset(address);
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            int caller = Thread.CurrentThread.ManagedThreadId, worker = 0, prepare = 0;
+            using var lease = await art.AcquireModelPreviewAsync("c1001", owner, bytes =>
+            {
+                worker = Thread.CurrentThread.ManagedThreadId;
+                return System.Text.Encoding.UTF8.GetString(bytes) + "-idle";
+            }, (source, token) =>
+            {
+                prepare = Thread.CurrentThread.ManagedThreadId;
+                return Task.FromResult(source);
+            });
+            Assert.That(worker, Is.Positive.And.Not.EqualTo(caller));
+            Assert.That(prepare, Is.EqualTo(caller));
+            Assert.That(lease.Value.Json, Is.EqualTo("skeleton-idle"));
+            Assert.That(lease.Value.Atlas, Is.EqualTo(model.atlas.text));
+            Assert.That(lease.Value.Textures[model.pageNames[0]], Is.SameAs(model.pages[0]));
+            Assert.That(model.CreateSource().Json, Is.EqualTo("skeleton"));
+            Assert.That(requests, Is.EqualTo(new[] { Index, address }));
+            owner.Dispose();
+            Assert.That(releases.Count(a => a == address), Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator CancelledPreviewCannotPrepareALateByteSnapshot() => Complete(CancelDecode());
+
+        async Task CancelDecode()
+        {
+            const string address = "character/ui/skeleton/c1001/model";
+            SkeletonAsset(address);
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            var started = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var finished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            bool prepared = false;
+            var pending = art.AcquireModelPreviewAsync("c1001", owner, bytes =>
+            {
+                started.TrySetResult(true);
+                try
+                {
+                    if (!assets.gate.Task.Wait(TimeSpan.FromSeconds(3))) throw new TimeoutException();
+                    return System.Text.Encoding.UTF8.GetString(bytes);
+                }
+                finally { finished.TrySetResult(true); }
+            }, (source, token) => { prepared = true; return Task.FromResult(source); });
+            try
+            {
+                await started.Task;
+                owner.Dispose();
+                await AssertCancelled(pending);
+                Assert.That(releases.Count(a => a == address), Is.EqualTo(1));
+            }
+            finally { assets.gate.TrySetResult(true); }
+            await finished.Task;
+            await Task.Yield();
+            Assert.False(prepared);
+            Assert.That(releases.Count(a => a == address), Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator PreviewCancelledDuringPreparationReleasesTheModelExactlyOnce() => Complete(CancelPreview());
 
         async Task CancelPreview()

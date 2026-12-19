@@ -4,6 +4,7 @@
   "letterTypes": [{"id":"standard","bulkEligible":true},{"id":"gm","bulkEligible":false}],
   "senders": [{"id":"gm_yufine","name":"GM亚卡","icon":"npc1010_s"},{"id":"courier","name":"送货员","icon":"npc1004_s"}],
   "resources": [
+    {"kind":"material","key":"voucher","name":"代金券","icon":"voucher"},
     {"kind":"currency","key":"bookmarks","name":"誓约书签","icon":"to_covenant"},
     {"kind":"currency","key":"skystones","name":"天空石","icon":"to_crystal"},
     {"kind":"currency","key":"epicBookmarks","name":"圣约书签","icon":"to_epic"},

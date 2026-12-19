@@ -10,12 +10,74 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'Tools'))
 from SourceOrigins import SourceOrigins
 RAW = SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
-OUT = ROOT / 'Assets/Game/Common/Res/Textures/Quantity'
-OUT.mkdir(parents=True, exist_ok=True)
 
 def guid(path):
     return uuid.uuid5(uuid.NAMESPACE_URL, 'AstralOath/Commerce/' + path.relative_to(ROOT).as_posix()).hex
 
+shop = ROOT / 'Assets/Game/Modules/Shop/Res/Textures/Commerce'
+
+# Keep this list explicit. A new file in the source archive is not an instruction
+# to import it. The catalog-only path leaves shared UI, labels and prior art alone.
+def catalog_assets():
+    groups = {
+        'img': 'renew_box_shop_long shop_icon_free_c icon_menu_recallpercent',
+        'shop': '''
+            shop_product_ef500_b shop_product_est2f_b shop_product_est4f_b
+            shop_icon_ma_m8021 shop_ma_elemental_2 shop_product_name_change
+            shop_product_light_b shop_product_ticketrarebox_b shop_product_gold_1
+            shop_product_devotion1_b shop_daily_reward_box shop_goods_ticket_rare_b
+            shop_goods_ticket_moon_b sp_herobox_3_b
+            pk_10rankup1_free pk_20rankup1_free pk_25rankup1_30 pk_30rankup1_30
+            pk_30rankup1_free pk_35rankup1_30 pk_40rankup1_50 pk_40rankup1_free
+            pk_45rankup1_30 pk_ticketrare_3 pk_ticketrare_5 pk_ticketrare_10
+            pk_sp_herombox_3_free pk_icon_ma_dv_d0005_50 pk_sp_tr_material_new_50
+            pk_token_ticket_moon_100 pk_icon_eq_stone_equip_2_free pk_token_ticket_special_100
+        ''',
+    }
+    for folder, names in groups.items():
+        for name in names.split():
+            alias = ''.join(word[0].upper() + word[1:] for word in name.split('_'))
+            yield shop / (alias + '.png'), folder + '/' + name + '.png'
+
+
+def write_manifest(document):
+    manifest = shop / 'Source.json'
+    known = {row['asset']: row for row in json.loads(manifest.read_text(encoding='utf-8-sig'))['assets']} if manifest.exists() else {}
+    rows = {row['asset']: row for row in document['assets']}
+    for target, original in catalog_assets():
+        path = target.relative_to(ROOT).as_posix()
+        source = (RAW / original).resolve(strict=True)
+        if not source.is_relative_to(RAW.resolve()):
+            raise ValueError('Invalid source: ' + original)
+        data = source.read_bytes()
+        if target.exists() and target.read_bytes() != data:
+            raise ValueError('Existing catalog art differs: ' + path)
+        if not target.exists():
+            target.write_bytes(data)
+        meta = target.with_name(target.name + '.meta')
+        if not meta.exists():
+            key = known[path]['guid'] if path in known else guid(target)
+            template = (shop / 'SkySmall.png.meta').read_text(encoding='utf-8-sig')
+            template = re.sub(r'(?m)^guid: [0-9a-f]{32}$', 'guid: ' + key, template)
+            template = re.sub(r'(?m)^(\s+textureCompression:) \d+$', r'\1 0', template)
+            template = re.sub(r'(?m)^  userData:.*$', '  userData: AstralOath.ImportOverride', template)
+            meta.write_text(template, encoding='utf-8')
+        key = re.search(r'(?m)^guid: ([0-9a-f]{32})$', meta.read_text(encoding='utf-8-sig'))[1]
+        if path in known and key != known[path]['guid']:
+            raise ValueError('Existing catalog GUID differs: ' + path)
+        rows[path] = {'asset': path, 'source': original, 'sourceSha256': hashlib.sha256(data).hexdigest(),
+                      'guid': key, 'border': [0, 0, 0, 0]}
+    document['assets'] = list(rows.values())
+    document['catalogReferences'] = ['2026-12-19 01-50-26 07:20-09:10', '2026-12-19 15-20-40 00:05-01:25']
+    manifest.write_text(json.dumps(document, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+if '--catalog-only' in sys.argv[1:]:
+    write_manifest(json.loads((shop / 'Source.json').read_text(encoding='utf-8-sig')))
+    sys.exit(0)
+
+OUT = ROOT / 'Assets/Game/Common/Res/Textures/Quantity'
+OUT.mkdir(parents=True, exist_ok=True)
 folder = OUT.with_name(OUT.name + '.meta')
 if not folder.exists():
     folder.write_text('fileFormatVersion: 2\nguid: ' + guid(OUT) + '\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n', encoding='utf-8')
@@ -49,7 +111,6 @@ if not manifest_meta.exists():
     manifest_meta.write_text('fileFormatVersion: 2\nguid: ' + guid(OUT / 'Source.json') + '\nTextScriptImporter:\n  externalObjects: {}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n', encoding='utf-8')
 print('Imported2 original shared quantity PNGs; no source archive modifications.')
 
-shop = ROOT / 'Assets/Game/Modules/Shop/Res/Textures/Commerce'
 shop.mkdir(parents=True, exist_ok=True)
 popup = ROOT / 'Assets/Game/Common/Res/Textures/Popup'
 popup.mkdir(parents=True, exist_ok=True)
@@ -122,10 +183,9 @@ for alias, (original, border) in assets.items():
         meta.write_text(importer, encoding='utf-8')
     shop_records.append({'asset': target.relative_to(ROOT).as_posix(), 'source': original,
                          'sourceSha256': hashlib.sha256(data).hexdigest(), 'guid': re.search(r'(?m)^guid: ([0-9a-f]{32})$', meta.read_text(encoding='utf-8-sig'))[1], 'border': border})
-(shop / 'Source.json').write_text(json.dumps({'sourceRoot': 'SevenEpicRaw', 'assets': shop_records,
+write_manifest({'sourceRoot': 'SevenEpicRaw', 'assets': shop_records,
     'references': 'New recording2/10/20/30/82seconds, actually viewed; cash layout shop_popup_purchase4 and item.',
-    'limits': 'Byte-identical sprites only; actual runtime rendering and animations require separate Unity verification.'},
-    ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    'limits': 'Byte-identical sprites only; actual runtime rendering and animations require separate Unity verification.'})
 if not (shop / 'Source.json.meta').exists():
     (shop / 'Source.json.meta').write_text('fileFormatVersion: 2\nguid: ' + guid(shop / 'Source.json') + '\nTextScriptImporter:\n  externalObjects: {}\n  userData:\n  assetBundleName:\n  assetBundleVariant:\n', encoding='utf-8')
 print('Imported' + str(len(assets)) + ' original commerce PNGs; no source archive modifications.')

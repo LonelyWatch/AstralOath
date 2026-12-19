@@ -93,7 +93,7 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator DungeonDirectoryOnlyDimsItsUnavailableHeaderShortcuts()
+        public IEnumerator DungeonDirectoryPreservesAvailableHeaderShortcutsAndDimsDisabledActions()
         {
             using var owner = new BindingScope(default);
             var assets = ActualAssets();
@@ -110,7 +110,14 @@ namespace AstralOath.Client.Tests
                 foreach (var key in AccountHeader.ActionKeys)
                 {
                     var group = header.Require<CanvasGroup>(key + "Group");
-                    Assert.That(group.alpha, Is.EqualTo(.24f).Within(.01f), key);
+                    Assert.That(group.alpha, Is.EqualTo(1f), key);
+                    Assert.That(group.interactable && group.blocksRaycasts, Is.True, key);
+                }
+                AccountHeader.ShowPage(header, AccountHeaderPage.Hero, actionsAvailable:false);
+                foreach (var key in AccountHeader.ActionKeys)
+                {
+                    var group = header.Require<CanvasGroup>(key + "Group");
+                    Assert.That(group.alpha, Is.EqualTo(.10f).Within(.01f), key);
                     Assert.That(group.interactable || group.blocksRaycasts, Is.False, key);
                 }
                 Assert.That(header.Require<GameObject>("energyToken").activeSelf, Is.True);

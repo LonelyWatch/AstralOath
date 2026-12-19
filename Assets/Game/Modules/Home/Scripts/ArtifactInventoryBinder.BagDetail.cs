@@ -1,9 +1,11 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,6 +18,16 @@ namespace AstralOath.Client.Home
         private Sprite unlockedPlate;
         private string detailInstance;
         private bool bagStory;
+
+        // Preserve the plain description for accessibility and highlight only the values
+        // supplied by the template, never fixed thresholds or numbers in the story.
+        private sealed class SkillInk : ITextPreprocessor
+        {
+            internal string Markup;
+            public string PreprocessText(string text) => Markup ?? text;
+        }
+
+        private readonly SkillInk skillInk = new SkillInk();
 
         // A lock is a direct, idempotent write of the desired value. Keep it out of the
         // confirmation state so neither a refresh nor a rejected write can open a dialog.
@@ -70,6 +82,15 @@ namespace AstralOath.Client.Home
         {
             detailBadge = new NotificationBadgeBinder(ui.Get<BindingMap>("DetailBadge"));
             unlockedPlate = (ui.Action("lock").targetGraphic as Image).sprite;
+            var skill = ui.Get<GameText>("Skill");
+            skill.textPreprocessor = skillInk;
+            scope.Add(() => { if (skill && skill.textPreprocessor == skillInk) skill.textPreprocessor = null; });
+            foreach (var action in new[] { ui.Action("unequip"), ui.Get<GameButton>("Change"), ui.Action("enhance") })
+            {
+                var cell = action.GetComponent<LayoutElement>();
+                cell.preferredWidth = cell.minWidth = 0;
+                cell.flexibleWidth = action == ui.Action("enhance") ? 1.4f : 1;
+            }
             void Hook(string key, Action action) => BindAction(scope, ui.Get<GameButton>(key), _ =>
             {
                 if (!busy && pending == null && selected != null) action();
@@ -98,6 +119,7 @@ namespace AstralOath.Client.Home
 
         private void PaintBagDetail(ArtifactArtCatalog.Entry entry)
         {
+            SetImage(ui.Get<Image>("DetailPainting"), entry.card);
             if (detailInstance != selected.instanceId)
             {
                 detailInstance = selected.instanceId;
@@ -115,19 +137,29 @@ namespace AstralOath.Client.Home
             int role = Array.IndexOf(FilterClasses, entry.template.HeroClass);
             SetImage(ui.Get<Image>("DetailClass"), role > 0 ? classIcons[role] : null);
             var icon = ui.Get<Image>(selected.locked ? "LockOn" : "LockOff");
-            icon.color = selected.locked ? Color.black : Color.white;
+            icon.color = selected.locked ? Color.black : new Color32(145,148,151,255);
             ui.Get<Image>("LockOn").enabled = selected.locked;
             ui.Get<Image>("LockOff").enabled = !selected.locked;
             ((Image)ui.Action("lock").targetGraphic).sprite = selected.locked ? ui.Get<Image>("DetailSkillActive").sprite : unlockedPlate;
             ui.Get<Image>("SellGlyph").color = selected.locked || HasWearer(selected)
-                ? new Color32(116,128,141,130) : Color.white;
-            ui.Get<GameButton>("Change").gameObject.SetActive(HasWearer(selected) && pickerHero == null);
+                ? new Color32(116,128,141,130) : new Color32(153,154,156,255);
+            var change = ui.Get<GameButton>("Change");
+            change.gameObject.SetActive(!organizing && pickerHero == null);
+            change.interactable = HasWearer(selected) && !busy;
             DrawBagDescription(entry);
         }
 
         private void DrawBagDescription(ArtifactArtCatalog.Entry entry)
         {
-            ui.Get<GameText>("Skill").text = bagStory ? ArtifactStory(selected) : entry.template.DescriptionAt(selected.level);
+            var text = ui.Get<GameText>("Skill");
+            var plain = bagStory ? ArtifactStory(selected) : entry.template.DescriptionAt(selected.level);
+            if (text.text != plain || (skillInk.Markup == null) != bagStory)
+            {
+                skillInk.Markup = bagStory ? null : entry.template.FormatDescription(selected.level,
+                    Regex.Replace(entry.template.Description, @"\{[01]\}%?", "<color=#FFAA27>$0</color>"));
+                text.richText = !bagStory;
+                text.text = plain;
+            }
             ui.Get<Image>("DetailSkillActive").enabled = !bagStory;
             ui.Get<Image>("DetailStoryActive").enabled = bagStory;
             ui.Get<GameText>("DetailSkillLabel").color = bagStory ? Color.gray : Color.black;

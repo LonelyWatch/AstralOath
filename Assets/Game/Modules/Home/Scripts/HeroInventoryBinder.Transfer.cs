@@ -256,7 +256,7 @@ namespace AstralOath.Client.Home
         {
             var item=new HeroGrowthItem{icon=id=="gold"?"token_gold":id=="silverTransmitStones"?"token_hero1":id,
                 rarity=id=="gold"?1:id=="ma_elemental_1"?2:id=="ma_elemental_3"?4:3};
-            return new RewardNoticeBinder.Item{Icon=GrowthItemIcon(item), Frame=Quality(item),
+            return new RewardNoticeBinder.Item{Icon=GrowthItemIcon(item), Frame=Quality(item), HasMaterialFrame=true,
                 Quantity=count.ToString("N0",CultureInfo.InvariantCulture)};
         }
 

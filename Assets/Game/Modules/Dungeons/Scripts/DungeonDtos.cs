@@ -14,7 +14,7 @@ namespace AstralOath.Client.Dungeons
     {
         public string id, typeId, displayName, equipmentDropTableId;
         public int difficulty, unlockRank, energyCost, accountExperience;
-        public bool unlocked, battleAvailable, equipmentAvailable, sweepUnlocked;
+        public bool unlocked, battleAvailable, equipmentAvailable, sweepUnlocked, cleared;
         public int sweepStreak;
         public DungeonItemDto[] fixedRewards = Array.Empty<DungeonItemDto>();
     }

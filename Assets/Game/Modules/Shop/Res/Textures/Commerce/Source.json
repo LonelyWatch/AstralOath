@@ -360,8 +360,432 @@
         0,
         0
       ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/RenewBoxShopLong.png",
+      "source": "img/renew_box_shop_long.png",
+      "sourceSha256": "7e32b6c71acf5505f8c2a1fb76149d810b9c70783ea6caa60df5b3f4efacb764",
+      "guid": "a020d53739424236b8fc6d281b82a496",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopIconFreeC.png",
+      "source": "img/shop_icon_free_c.png",
+      "sourceSha256": "fd019e6f45f5ccd03c5955b15affb5b96e99915af47d19e8bfc08446b915b86e",
+      "guid": "20c06c60ba4940e591ab632854134f9b",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/IconMenuRecallpercent.png",
+      "source": "img/icon_menu_recallpercent.png",
+      "sourceSha256": "56b4d07b7972959de71cc223577fb3099475c6559451c307e5227b9afca78bb0",
+      "guid": "6f24ff9dc59a4515a265f924e964656d",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductEf500B.png",
+      "source": "shop/shop_product_ef500_b.png",
+      "sourceSha256": "e6d83c5a0ce8d4cc3236fa5cb3caec01a3d103d25edac4818c0c1c32147454c7",
+      "guid": "621fb8c90d3e446093188e89d53600f1",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductEst2fB.png",
+      "source": "shop/shop_product_est2f_b.png",
+      "sourceSha256": "cd35ef094f736b46d2c4d33c646c78471853088929ba3993cc9e28ed967ede03",
+      "guid": "bc9798d2a46a40d4962b413ecf48e5e5",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductEst4fB.png",
+      "source": "shop/shop_product_est4f_b.png",
+      "sourceSha256": "650882aef4fc3f9ba90b58447a155e827b4ef0be20a977fb6588299656c417f1",
+      "guid": "39ed68795c5c401ca9b9e4d994b967b2",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopIconMaM8021.png",
+      "source": "shop/shop_icon_ma_m8021.png",
+      "sourceSha256": "5cdd3482df21ca859dfdb415dfba50cb6cbba9a936fbb5a0ed3c23c732f4f9bd",
+      "guid": "4d471b82968f44d9b1ad23c67fcac091",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopMaElemental2.png",
+      "source": "shop/shop_ma_elemental_2.png",
+      "sourceSha256": "1924f9a87a08caa23a2a5a8c19a31928982d230185bc2338526e4f60be2f6081",
+      "guid": "a8040db9bbd54457bed18d01d7c61b02",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductNameChange.png",
+      "source": "shop/shop_product_name_change.png",
+      "sourceSha256": "5aeffb0b460d995791133745b2615c8b6094f54b1f2c7b972e2abcf16ad1dc6e",
+      "guid": "9eee2b7e1dc947c8b2c2b59f0ff830a9",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductLightB.png",
+      "source": "shop/shop_product_light_b.png",
+      "sourceSha256": "ce8f51dc4fce7fd60cc96e8a094af62e77d567f94346992c3dd8fa45abe3363a",
+      "guid": "799301170d0f48d184e0d31f33d8d27d",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductTicketrareboxB.png",
+      "source": "shop/shop_product_ticketrarebox_b.png",
+      "sourceSha256": "ab1350080dc8e3032620b2769dd1f7774b5cb598175e8fdc4b7ee34db24e2d7c",
+      "guid": "3840f85a48ea4bd3bf38d4276ceb6c46",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductGold1.png",
+      "source": "shop/shop_product_gold_1.png",
+      "sourceSha256": "a867b673710bd0265cf287c1c7187fd1077142422a9028f90fd7baa6700a7411",
+      "guid": "6094c75d84c54507973a3d905cad985e",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopProductDevotion1B.png",
+      "source": "shop/shop_product_devotion1_b.png",
+      "sourceSha256": "a09fa51af3aaa1d73607c300885bf1190c76e05793129b54bc57a04716b82c24",
+      "guid": "a053b9c4d2d14620ac804e17bdf6d236",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopDailyRewardBox.png",
+      "source": "shop/shop_daily_reward_box.png",
+      "sourceSha256": "a29dbe3970add0650fbffa3875dc2a2a2f0904e0293dd728600a09a07f058d85",
+      "guid": "cfb238bd4075492497fd085bb9954c53",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopGoodsTicketRareB.png",
+      "source": "shop/shop_goods_ticket_rare_b.png",
+      "sourceSha256": "e76ca8d5fb5b2d47649ebd1f19e9d037a4f61170cab70b83350b18bc893dc56c",
+      "guid": "4582cb1942c34a69aa0d8528e0ff725a",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/ShopGoodsTicketMoonB.png",
+      "source": "shop/shop_goods_ticket_moon_b.png",
+      "sourceSha256": "216078dbc22c716b3e341aea3eba5685f7682dcff1059ed3356b09b6ac7d6677",
+      "guid": "f5224fb39ff34e09a920a8d3b17eb69d",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/SpHerobox3B.png",
+      "source": "shop/sp_herobox_3_b.png",
+      "sourceSha256": "4c65e649c52d0421f9e02a36796bca7f19c065704123f282f244b65938ee484c",
+      "guid": "f9e4d7e447c6477ca70a7ad990fdbfcc",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk10rankup1Free.png",
+      "source": "shop/pk_10rankup1_free.png",
+      "sourceSha256": "ce613f5ae7c26b5dd76e1fa6c15f8207238d923c8e78110b8510fb1f8bc20843",
+      "guid": "668cef161a244fe5b2c01c65fb4c24a6",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk20rankup1Free.png",
+      "source": "shop/pk_20rankup1_free.png",
+      "sourceSha256": "919e9f58656697390c93fa5bd877031adbcb1d763ae0aebe37326de1a9193de0",
+      "guid": "a3da294f46974d779989c1dd8df9e4e8",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk25rankup130.png",
+      "source": "shop/pk_25rankup1_30.png",
+      "sourceSha256": "568b25bfa01355a0935559f605397ce26241198c220b68236cb262cbd133ec36",
+      "guid": "0024878afd9b479ca3324b0b62ea3903",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk30rankup130.png",
+      "source": "shop/pk_30rankup1_30.png",
+      "sourceSha256": "9a20c9958771aad88f520b28bea7af28552cd81dd3d8d69e118d67effbfbb9fc",
+      "guid": "00fcfefc72054a6298e9eed45f8cc3b8",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk30rankup1Free.png",
+      "source": "shop/pk_30rankup1_free.png",
+      "sourceSha256": "7696192e201551e0216e4cc37d7e06f40dadc0f97b8865d27b85eccda33b16a9",
+      "guid": "0517799282904c20b322eba7c1c3a06d",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk35rankup130.png",
+      "source": "shop/pk_35rankup1_30.png",
+      "sourceSha256": "2797be3a2285cd13f2b3127dcfc8652d05772a830bf11f29104eb595d5abaa8c",
+      "guid": "9158edc4ca7e4d0783ca174947a33b21",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk40rankup150.png",
+      "source": "shop/pk_40rankup1_50.png",
+      "sourceSha256": "b99ec32ef3fa4c9dedebfdec796e2b66b0670abba187e3ce07e0b1dbd2e51d77",
+      "guid": "2948d0397b054ce7b73c745a32e4a984",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk40rankup1Free.png",
+      "source": "shop/pk_40rankup1_free.png",
+      "sourceSha256": "919e9f58656697390c93fa5bd877031adbcb1d763ae0aebe37326de1a9193de0",
+      "guid": "e6013481a86e4f94868aa1a0ecdd6d68",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/Pk45rankup130.png",
+      "source": "shop/pk_45rankup1_30.png",
+      "sourceSha256": "2797be3a2285cd13f2b3127dcfc8652d05772a830bf11f29104eb595d5abaa8c",
+      "guid": "5c6fc880b08b4634827f0e69773ec192",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkTicketrare3.png",
+      "source": "shop/pk_ticketrare_3.png",
+      "sourceSha256": "6cf54e5e8d7c46becd6ae4b532af68d068b2075ce2dfc969ae311dd8c7ac1b0c",
+      "guid": "fbec3e2ada964a7a8475b70c368c506d",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkTicketrare5.png",
+      "source": "shop/pk_ticketrare_5.png",
+      "sourceSha256": "5938e30e232b488f2fce778013202d7c4d6c7b986e9a9c8e0f17dfe656ebc1c0",
+      "guid": "2a4faa90fe63459baaa16e9105e8e2a2",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkTicketrare10.png",
+      "source": "shop/pk_ticketrare_10.png",
+      "sourceSha256": "97c89938325aa41bece71e5c683927848d336391ed8df00be587a1c6114955e2",
+      "guid": "bba3fe4040bd426d9fc634759d06ec39",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkSpHerombox3Free.png",
+      "source": "shop/pk_sp_herombox_3_free.png",
+      "sourceSha256": "3e549050a471d1e24707603a881ca08bbd07278780c872c09881cb5cb8bebe9d",
+      "guid": "af212f09de8d419dbb2ddad60d9d3b26",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkIconMaDvD000550.png",
+      "source": "shop/pk_icon_ma_dv_d0005_50.png",
+      "sourceSha256": "1e6e21da1146424a9596574fbb3011cd8de0b9871af3d88969010e470c245584",
+      "guid": "cc6c8282ddeb463a87b8a8a1195fe958",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkSpTrMaterialNew50.png",
+      "source": "shop/pk_sp_tr_material_new_50.png",
+      "sourceSha256": "0a6d3a98ecd2d38fbee57fd52d76648e18db79e6d64abae2277362731b215e07",
+      "guid": "5015ef4697b14c76bd363ec53d63e281",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkTokenTicketMoon100.png",
+      "source": "shop/pk_token_ticket_moon_100.png",
+      "sourceSha256": "f96b5eefe633150fe655203b1a9c5a6c6bbac95dbf2a64fd332e80af1ae3f798",
+      "guid": "a9a51313ee14433c94ef6509e8a304a7",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkIconEqStoneEquip2Free.png",
+      "source": "shop/pk_icon_eq_stone_equip_2_free.png",
+      "sourceSha256": "7789198030960261999c1d96133d4aa157f0f1c55b81da22bbce8daffd3c12df",
+      "guid": "f8e7a4d38a1f473b804e4ed03de504cd",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "asset": "Assets/Game/Modules/Shop/Res/Textures/Commerce/PkTokenTicketSpecial100.png",
+      "source": "shop/pk_token_ticket_special_100.png",
+      "sourceSha256": "751096a5f21428beb3151f2ba1321dc627e6c5e3c3a52e6cee3c85e14fcd8025",
+      "guid": "be8395646b9a49649fecadc07a91f2ad",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ]
     }
   ],
   "references": "New recording2/10/20/30/82seconds, actually viewed; cash layout shop_popup_purchase4 and item.",
-  "limits": "Byte-identical sprites only; actual runtime rendering and animations require separate Unity verification."
+  "limits": "Byte-identical sprites only; actual runtime rendering and animations require separate Unity verification.",
+  "catalogReferences": [
+    "2026-12-19 01-50-26 07:20-09:10",
+    "2026-12-19 15-20-40 00:05-01:25"
+  ]
 }

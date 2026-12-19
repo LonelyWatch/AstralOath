@@ -17,6 +17,41 @@ namespace AstralOath.Client.Tests
     public sealed class FeatureNoticeTests
     {
         [UnityTest]
+        public IEnumerator RankCapUsesSeparateAmountsAndResetsWhenReused()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/FeatureNotice.prefab");
+            var root=Object.Instantiate(prefab,render.Root.transform,false);
+            var map=root.GetComponent<BindingMap>();
+            var panel=map.Require<BindingMap>("rankCap");
+            var view=FeatureNotice.ForInstance(root);
+            var binder=new FeatureNoticeBinder(view);
+            using var owner=new BindingScope(default);
+            binder.OpenRankCap(owner,150,161,()=>{});
+            yield return new WaitForSecondsRealtime(.6f);
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            Assert.IsFalse(map.Require<UnityEngine.UI.Image>("surface").gameObject.activeSelf);
+            Assert.IsTrue(panel.gameObject.activeInHierarchy);
+            var before=panel.Require<GameText>("before");
+            var after=panel.Require<GameText>("after");
+            Assert.AreEqual("150",before.text);
+            Assert.AreEqual("161",after.text);
+            Assert.Less(before.color.r,after.color.r);
+            Assert.Less(before.transform.position.x,after.transform.position.x);
+            Assert.IsTrue(panel.Require<UnityEngine.UI.Image>("arrow").sprite);
+            var folder=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            if(!string.IsNullOrEmpty(folder))
+            {
+                System.IO.Directory.CreateDirectory(folder);
+                render.Capture(new AnchorRenderScope.Frame{state="RankCap",crop=new Rect(0,0,2348,1320)},folder,null);
+            }
+            binder.Open(owner,"Title","Message","Close",()=>{});
+            Assert.False(panel.gameObject.activeSelf);
+            Assert.True(view.Message.gameObject.activeInHierarchy);
+        }
+
+        [UnityTest]
         public IEnumerator OpeningKeepsTheAuthoredBackdropAfterTheAnimation()
         {
             using var render = new AnchorRenderScope(new Vector2Int(2348,1320));

@@ -48,20 +48,20 @@ namespace AstralOath.Client.Common
                 m_Tracker.Clear();
                 // LayoutBrowser owns this root's right-edge/clamped width. Only its
                 // original children follow the actual detail dimensions here.
-                Fill(frame,-.06f,-.055f,1.12f,1.12f);Box(illustration,.051f,.04f,.55f,.576f);
+                Fill(frame,-.057f,-.052f,1.114f,1.118f);Box(illustration,.059f,.041f,.533f,.572f);
                 Fill(surround,-.008f,-.003f,1.029f,1.018f);Box(filigree,0,0,.44f,.40f);Box(emblem,-.027f,-.035f,.245f,.195f);
                 Box(wearer,-.046f,.061f,.126f,.084f);Fill(wearerPortrait,.07f,.07f,.86f,.86f);Box(role,.806f,.883f,.159f,.102f);
                 for(int i=0;i<5;i++){Box(rarity[i],.856f,.025f+i*.052f,.096f,.051f);float x=.622f+i*.061f;Box(tracks[i],x,.293f,.063f,.019f);Box(breaks[i],x,.293f,.063f,.019f);}
-                Box(zoom,.027f,.857f,.217f,.119f);Fill(zoomGlyph,.19f,.12f,.62f,.76f);
-                Box(lockButton,.815f,.039f,.117f,.063f);Fill(locked,.18f,.11f,.64f,.78f);Fill(unlocked,.18f,.11f,.64f,.78f);Fill(lockCaption,.03f,.04f,.94f,.92f);
-                Box(sell,.779f,.536f,.164f,.086f);Fill(sellGlyph,.22f,.14f,.56f,.72f);Fill(sellCaption,.03f,.04f,.94f,.92f);
-                Box(grade,.618f,.11f,.354f,.052f);Box(title,.618f,.157f,.354f,.093f);Box(level,.620f,.242f,.355f,.059f);
-                Box(attackHeading,.624f,.324f,.344f,.045f);Box(attack,.625f,.357f,.342f,.055f);Box(healthHeading,.624f,.406f,.344f,.048f);Box(health,.625f,.441f,.342f,.057f);Box(wearerName,.618f,.518f,.35f,.052f);
-                Box(skill,.046f,.628f,.461f,.063f);Fill(skillCaption,.33f,0,.42f,1);Box(skillGlyph,.24f,.16f,.13f,.68f);Box(story,.508f,.628f,.461f,.063f);Fill(storyCaption,.03f,.04f,.94f,.92f);
+                Box(zoom,.042f,.853f,.205f,.12f);Fill(zoomGlyph,.19f,.12f,.62f,.76f);
+                Box(lockButton,.790f,.043f,.119f,.063f);Fill(locked,.18f,.11f,.64f,.78f);Fill(unlocked,.18f,.11f,.64f,.78f);Fill(lockCaption,.03f,.04f,.94f,.92f);
+                Box(sell,.755f,.536f,.16f,.089f);Fill(sellGlyph,.22f,.14f,.56f,.72f);Fill(sellCaption,.03f,.04f,.94f,.92f);
+                Box(grade,.611f,.124f,.354f,.052f);Box(title,.611f,.162f,.354f,.093f);Box(level,.617f,.260f,.355f,.059f);
+                Box(attackHeading,.620f,.321f,.344f,.045f);Box(attack,.620f,.365f,.342f,.055f);Box(healthHeading,.620f,.406f,.344f,.048f);Box(health,.620f,.45f,.342f,.057f);Box(wearerName,.618f,.518f,.35f,.052f);
+                Box(skill,.060f,.63f,.44f,.063f);Fill(skillCaption,.293f,0,.48f,1);Box(skillGlyph,.19f,.16f,.13f,.68f);Box(story,.501f,.63f,.44f,.063f);Fill(storyCaption,.03f,.04f,.94f,.92f);
                 // The ScrollRect keeps native content/fitter ownership; the existing
                 // HorizontalLayoutGroup keeps each active shared action button's width.
-                Fill(description,.055f,.705f,.903f,.173f);
-                Bounds(actions,.059f,.883f,.887f,.086f,new Vector2(0,0),new Vector2(1,0));
+                Fill(description,.072f,.711f,.863f,.166f);
+                Bounds(actions,.071f,.878f,.855f,.090f,new Vector2(0,0),new Vector2(1,0));
             }
             finally{applying=false;}
         }

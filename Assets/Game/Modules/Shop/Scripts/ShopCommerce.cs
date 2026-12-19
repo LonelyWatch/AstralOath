@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -20,6 +21,10 @@ namespace AstralOath.Client.Shop
         int catalogRead;
         RectTransform firstListAdornment;
         readonly Dictionary<string, ShopCurrencyDto> commerceWallet = new Dictionary<string, ShopCurrencyDto>(StringComparer.Ordinal);
+        static readonly string[] StoreTabs={"normal","sky","transmit","powder"};
+        readonly List<(ShopOfferDto offer,ShopItemBinder row)> timedItems=new List<(ShopOfferDto,ShopItemBinder)>();
+        DateTimeOffset serverTime;
+        double sampledAt;
 
         public Func<ShopGrant, Task> PurchaseReceived { private get; set; }
 
@@ -34,6 +39,65 @@ namespace AstralOath.Client.Shop
         }
 
         Task<ShopPageDto> ReadPage(CancellationToken token) => commerceRead != null ? commerceRead(commerceCategory, token) : read(token);
+
+        void SetServerClock(ShopPageDto next)
+        {
+            timedItems.Clear();
+            sampledAt=Time.realtimeSinceStartupAsDouble;
+            if(!DateTimeOffset.TryParse(next.serverTimeUtc,CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out serverTime))
+                serverTime=DateTimeOffset.UtcNow;
+        }
+
+        void BindTimers(BindingScope owner)
+        {
+            if(timedItems.Count==0)return;
+            var deadlines=new List<(DateTimeOffset end,ShopOfferDto offer,ShopItemBinder row)>();
+            foreach(var item in timedItems)
+                if(DateTimeOffset.TryParse(item.offer.endsAtUtc,CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out var end)
+                   && end>serverTime)
+                    deadlines.Add((end,item.offer,item.row));
+            if(deadlines.Count==0)return;
+            var clock=view.Get<GameText>("updateClock");
+            double nextTick=0;
+            void Tick()
+            {
+                double now=Time.realtimeSinceStartupAsDouble;
+                if(owner.Token.IsCancellationRequested||now<nextTick)return;
+                nextTick=now+1;
+                var current=serverTime.AddSeconds(now-sampledAt);
+                DateTimeOffset? reset=null;
+                foreach(var entry in deadlines)
+                {
+                    TimeSpan left=entry.end-current;
+                    if(left<=TimeSpan.Zero)
+                    {
+                        if(closeModal!=null) return;
+                        // The quoted banner or free daily item changed. Never
+                        // advance its quota client-side, re-read the catalog.
+                        nextTick=now+30;
+                        _=RefreshExpired(owner);
+                        return;
+                    }
+                    entry.row.UpdateDeadline(entry.offer,left,locale);
+                    if(commerceCategory=="powder"&&entry.offer.period=="rotation"&&(!reset.HasValue||entry.end<reset.Value))
+                        reset=entry.end;
+                }
+                if(!reset.HasValue)return;
+                var time=reset.Value-current;
+                clock.gameObject.SetActive(true);
+                clock.text=time.Days>0?string.Format(locale.Resolve("shop.clock"),time.Days,time.Hours)
+                    :string.Format(locale.Resolve("shop.clock.short"),time.Hours,time.Minutes);
+            }
+            Canvas.willRenderCanvases+=Tick;
+            owner.Add(()=>Canvas.willRenderCanvases-=Tick);
+            Tick();
+        }
+
+        async Task RefreshExpired(BindingScope owner)
+        {
+            try { await ChangeCategoryAsync(commerceCategory,owner.Token); }
+            catch(OperationCanceledException) when(owner.Token.IsCancellationRequested) { }
+        }
 
         public async Task ChangeCategoryAsync(string category, CancellationToken token)
         {
@@ -56,8 +120,8 @@ namespace AstralOath.Client.Shop
 
         Task NavigateCommerce(string key, CancellationToken token)
         {
-            if (commerceRead != null && (key == "store" || key == "charge" || key == "exchange"))
-                return ChangeCategoryAsync(key == "store" ? "normal" : key == "charge" ? "skystones" : "arena", token);
+            if (commerceRead != null && (key == "store" || key == "charge" || key == "exchange" || key == "packages"))
+                return ChangeCategoryAsync(key == "store" ? "normal" : key == "charge" ? "skystones" : key=="packages"?"packs":"arena", token);
             return Navigate(key, token);
         }
 
@@ -66,8 +130,8 @@ namespace AstralOath.Client.Shop
             if (commerceRead == null) return;
             view.Get<GameButton>("exchange").Bind(scope, token => NavigateCommerce("exchange", token));
             view.Get<GameText>("inspectionLabel").text = locale.Resolve("commerce.inspection");
-            for (int i = 0; i < 6; i++)
-                view.Get<GameText>("catalogTabLabel" + i).text = locale.Resolve("commerce.category." + i);
+            for (int i = StoreTabs.Length; i < 6; i++)
+                view.Get<GameButton>("catalogTab"+i).gameObject.SetActive(false);
             scope.Add(HideInspection);
         }
 
@@ -75,7 +139,7 @@ namespace AstralOath.Client.Shop
         {
             // Hiding a category intentionally unbinds GameButton. Bind the now-visible
             // controls to this page after SetActive, without changing shared lifecycle.
-            foreach (string key in new[] { "glory", "trials", "constellation" })
+            foreach (string key in new[] { "refresh", "glory", "trials", "constellation" })
             {
                 var button = view.Get<GameButton>(key);
                 if (button.isActiveAndEnabled) button.Bind(page, token => NavigateCommerce(key, token));
@@ -84,26 +148,25 @@ namespace AstralOath.Client.Shop
             if (energy.isActiveAndEnabled) energy.Bind(page, token => Navigate("energyShop", token));
             var sky = view.Get<GameButton>("commerceSkyShop");
             if (sky.isActiveAndEnabled) sky.Bind(page, token => ChangeCategoryAsync("skystones", token));
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < StoreTabs.Length; i++)
             {
                 var button = view.Get<GameButton>("catalogTab" + i);
                 if (!button.isActiveAndEnabled) continue;
                 int index = i;
-                button.Bind(page, token =>
-                {
-                    if (index == 0) return ChangeCategoryAsync("normal", token);
-                    view.Get<GameText>("status").text = locale.Resolve("commerce.category.unavailable");
-                    return Task.CompletedTask;
-                });
+                button.KeepBrightnessOnPress=true;
+                button.Bind(page, token => ChangeCategoryAsync(commerceCategory=="packs"?"packs":StoreTabs[index],token));
             }
         }
 
         void PaintCommerce()
         {
             PaintMotion();
-            foreach (string category in new[] { "arena", "normal", "skystones" })
+            bool packs=commerceCategory=="packs";
+            bool store=Array.IndexOf(StoreTabs,commerceCategory)>=0;
+            view.Get<GameButton>("refresh").gameObject.SetActive(commerceCategory=="arena");
+            foreach (string category in new[] { "arena", "normal", "skystones", "packs" })
             {
-                bool selected = category == commerceCategory;
+                bool selected = category=="normal"?store:category==commerceCategory;
                 view.Get<GameObject>("selectedRail." + category).SetActive(selected);
                 Color tint = selected ? Color.white : (Color)new Color32(159, 164, 177, 160);
                 var title = view.Get<GameText>("railTitle." + category);
@@ -113,22 +176,47 @@ namespace AstralOath.Client.Shop
             }
             view.Get<GameObject>("arenaCurrencies").SetActive(commerceCategory == "arena");
             view.Get<GameObject>("commerceCurrencies").SetActive(commerceCategory != "arena");
-            view.Get<GameObject>("normalTabs").SetActive(commerceCategory == "normal");
+            var tabs=(RectTransform)view.Get<GameObject>("normalTabs").transform;
+            tabs.gameObject.SetActive(store||packs);
+            var layoutGroup=tabs.GetComponent<HorizontalLayoutGroup>();
+            layoutGroup.childForceExpandWidth=false;
+            for(int i=0;i<StoreTabs.Length;i++)
+            {
+                bool active=packs?i==0:commerceCategory==StoreTabs[i];
+                var tab=view.Get<GameButton>("catalogTab"+i);
+                tab.gameObject.SetActive(!packs||i==0);
+                var width=tab.GetComponent<LayoutElement>();
+                width.flexibleWidth=0; width.preferredWidth=264; width.minWidth=0;
+                view.Get<GameObject>("catalogSelected"+i).SetActive(active);
+                var label=view.Get<GameText>("catalogTabLabel"+i);
+                label.text=locale.Resolve(packs?"shop.packs.level":"commerce.category."+i);
+                label.color=active?Color.white:new Color32(205,210,222,224);
+            }
+            bool free=state.offers.Any(item=>item.currency=="free"&&item.maxQuantity>0&&item.remaining>0&&!item.rankLocked);
+            new NotificationBadgeBinder(view.Get<BindingMap>("catalogDot")).Set(free);
+            if(packs||commerceCategory=="normal")
+                new NotificationBadgeBinder(view.Get<BindingMap>(packs?"packsDot":"storeDot")).Set(free);
             foreach (string key in new[] { "arena", "glory", "trials", "constellation" })
                 view.Get<GameObject>("arenaTab." + key).SetActive(commerceCategory == "arena");
             view.Get<GameObject>("seasonNote").SetActive(commerceCategory == "arena");
             view.Get<GameObject>("seasonLabel").SetActive(commerceCategory == "arena");
-            view.Get<GameObject>("inspectionNote").SetActive(commerceCategory == "normal");
+            view.Get<GameObject>("inspectionNote").SetActive(store);
+            view.Get<GameText>("inspectionLabel").text=locale.Resolve(commerceCategory=="powder"?"shop.periodHint":"commerce.inspection");
+            view.Get<GameText>("updateClock").gameObject.SetActive(false);
             ApplyCommerceCurrencies(state.currencies);
             var scroll = view.Get<ScrollRect>("list");
             var layout = view.Root.GetComponent<ShopLayout>();
             bool cashCatalog = commerceCategory == "skystones";
+            scroll.content.GetComponent<GridLayoutGroup>().constraintCount=packs?1:2;
             // shop_item_short bg232x282, two native rows at290/9; Ref028
             // confirms232 horizontal pitch and281 vertical pitch in720 coordinates.
             float sourceToDesign = ((RectTransform)view.Root.transform).rect.height / 720;
             var cell = ShopItemLayout.CellForFrame(new Vector2(232, 282) * sourceToDesign);
             float scale = cashCatalog ? cell.y / layout.AuthoredCellSize.y : 1;
-            layout.SetListDesign(cashCatalog ? cell : Vector2.zero, cashCatalog ? new Vector2(232, 281) * sourceToDesign : Vector2.zero, cashCatalog ? 580 * sourceToDesign : 0);
+            if(packs)
+                layout.SetListDesign(ShopItemLayout.CellForFrame(new Vector2(295,535)*sourceToDesign),
+                    new Vector2(294,535)*sourceToDesign,546*sourceToDesign);
+            else layout.SetListDesign(cashCatalog ? cell : Vector2.zero, cashCatalog ? new Vector2(232, 281) * sourceToDesign : Vector2.zero, cashCatalog ? 580 * sourceToDesign : 0);
             foreach (Transform child in scroll.content)
             {
                 if (!child.gameObject.activeSelf) continue;
@@ -153,10 +241,13 @@ namespace AstralOath.Client.Shop
                     (!commerceWallet.TryGetValue(currency.id, out var current) || currency.revision >= current.revision))
                     commerceWallet[currency.id] = currency;
 
-            foreach (string key in new[] { "friendship", "energy", "leaf", "gold", "skystones" })
+            foreach (string key in new[] { "friendship", "energy", "leaf", "gold", "skystones", "goldTransmitStones","silverTransmitStones","powder","voucher" })
             {
                 var map = view.Get<BindingMap>("currency." + key);
-                map.gameObject.SetActive(commerceCategory == "normal" || key == "gold" || key == "skystones");
+                map.gameObject.SetActive(key=="gold"||key=="skystones"||
+                    commerceCategory=="normal"&&(key=="friendship"||key=="energy"||key=="leaf")||
+                    commerceCategory=="transmit"&&(key=="goldTransmitStones"||key=="silverTransmitStones")||
+                    commerceCategory=="powder"&&key=="powder"||commerceCategory=="skystones"&&key=="voucher");
                 commerceWallet.TryGetValue(key, out var value);
                 map.Require<GameText>("value").text = value == null ? "—" : value.naturalCap > 0
                     ? value.balance.ToString("N0") + "/" + value.naturalCap.ToString("N0") : value.balance.ToString("N0");
@@ -166,7 +257,7 @@ namespace AstralOath.Client.Shop
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)view.Root.transform);
         }
 
-        Sprite CurrencyArt(string currency) => string.IsNullOrEmpty(currency) || currency == "CNY"
+        Sprite CurrencyArt(string currency) => string.IsNullOrEmpty(currency) || currency == "CNY" || currency=="free"
             ? null : view.Get<Image>("art." + currency).sprite;
 
         Task ConfirmCommerce(ShopOfferDto offer)
@@ -177,15 +268,22 @@ namespace AstralOath.Client.Shop
                 string category = commerceCategory;
                 int generation = catalogRead;
                 var purchase = new ShopPurchase(view.Get<BindingMap>("purchase"));
+                var binder = new ShopPurchaseBinder(purchase, locale, commerceIntents, commerceSubmit, CurrencyArt)
+                {
+                    RewardIcon = RewardIcon,
+                    RewardGrade = grade=>view.Get<Image>("rewardGrade"+grade).sprite,
+                    TicketOdds = TicketOdds
+                };
                 if (FadePanel != null) _ = FadePanel(purchase.Root, true);
                 closeModal = async () =>
                 {
+                    if (binder.TryCloseChances()) return;
                     if (FadePanel != null && !await FadePanel(purchase.Root, false)) return;
                     if (!scope.Token.IsCancellationRequested) windows.CloseOverlay("shop/purchase");
                 };
                 scope.Add(() => { closeModal = null; });
-                var binder = new ShopPurchaseBinder(purchase, locale, commerceIntents, commerceSubmit, CurrencyArt);
-                binder.Open(scope, state, offer, view.Get<Image>("art." + offer.id).sprite, CurrencyArt(offer.currency),
+                var product=Product(offer);
+                binder.Open(scope, state, offer, product.icon, CurrencyArt(offer.currency),
                     closeModal, async receipt =>
                     {
                         if (purchasePage.Token.IsCancellationRequested || page != purchasePage || generation != catalogRead) return;
@@ -201,21 +299,25 @@ namespace AstralOath.Client.Shop
                         if (purchasePage.Token.IsCancellationRequested || page != purchasePage) return;
                         ApplyCommerceCurrencies(grant.Receipt.page.currencies);
                         if (PurchaseReceived != null) await PurchaseReceived(grant);
-                    });
+                    },product.stars);
             });
             return Task.CompletedTask;
         }
 
         void Inspect(ShopOfferDto offer, RectTransform origin)
         {
+            if(!string.IsNullOrEmpty(offer.artifactId)&&InspectArtifact!=null)
+            {
+                InspectArtifact(offer.artifactId,origin);return;
+            }
             var map = view.Get<BindingMap>("itemTooltip");
             map.gameObject.SetActive(true);
             string resource = offer.material;
             string kind = locale.Resolve(offer.period == "directory" ? "commerce.kind.selectbox" : ShopPurchaseBinder.KindKey(resource));
             string name = resource == "energy" || resource == "flags" ? locale.Resolve("commerce.item." + resource)
                 : resource == "skystones" ? locale.Resolve("commerce.cash.skystones") : offer.name;
-            map.Require<Image>("tooltipIcon").sprite = offer.period == "directory" || string.IsNullOrEmpty(offer.icon)
-                ? view.Get<Image>("art." + offer.id).sprite : view.Get<Image>("art." + offer.icon).sprite;
+            map.Require<Image>("tooltipIcon").sprite = offer.icon=="token_stamina"||offer.icon=="token_pvpkey"||offer.icon=="token_crystal"
+                ?view.Get<Image>("art."+offer.icon).sprite:Product(offer).icon;
             map.Require<Image>("tooltipItemBackground").sprite = view.Get<Image>(resource == "skystones" ? "art.quality3" : "art.quality1").sprite;
             string description = offer.period == "directory" ? string.Join("\n", offer.entries ?? Array.Empty<string>()) : offer.description;
             ItemTooltipBinder.Show(map, origin, kind, name, description ?? "", 375,
@@ -225,6 +327,7 @@ namespace AstralOath.Client.Shop
         void HideInspection()
         {
             if (commerceRead == null || !view.Root) return;
+            HideArtifact?.Invoke();
             view.Get<BindingMap>("itemTooltip").gameObject.SetActive(false);
         }
     }

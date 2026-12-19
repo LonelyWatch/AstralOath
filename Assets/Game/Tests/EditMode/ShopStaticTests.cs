@@ -13,6 +13,24 @@ namespace AstralOath.Client.Tests
     public sealed class ShopStaticTests
     {
         [Test]
+        public void ProductsHaveLocalNonBlockingLightAndSharedVoucherArtwork()
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopItem.prefab");
+            var map=prefab.GetComponent<BindingMap>();
+            var effect=map.Require<RectTransform>("productLight");
+            Assert.AreEqual(map.Require<Image>("icon").transform,effect.parent);
+            var lights=effect.GetComponentsInChildren<Image>(true);
+            Assert.GreaterOrEqual(lights.Length,4);
+            Assert.True(lights.All(x=>x.sprite&&!x.raycastTarget&&x.maskable));
+            var art=AssetDatabase.LoadAssetAtPath<AstralOath.Client.Home.RookieRewardArt>(
+                "Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            Assert.IsNotNull(art.Icon("voucher"));
+            var window=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopWindow.prefab");
+            Assert.AreEqual(art.Icon("voucher"),window.GetComponent<BindingMap>().Require<Image>("art.voucher").sprite);
+        }
+
+
+        [Test]
         public void CashHeaderIncludesTheOriginalStaticDecoUnderTheAnimatedHighlight()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopWindow.prefab");

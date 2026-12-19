@@ -5,6 +5,7 @@ using TMPro;
 using UnityEditor;
 using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AstralOath.Editor
 {
@@ -38,6 +39,84 @@ namespace AstralOath.Editor
                 if(!PrefabUtility.SaveAsPrefabAsset(root,FeatureNoticePath))throw new System.IO.IOException(FeatureNoticePath);
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
+        // Separate body inside the shared full-screen notice so ordinary messages
+        // keep their own text layout, opacity and input behaviour.
+        public static void InstallRankCap()
+        {
+            font=Load<TMP_FontAsset>(Common+"Fonts/EpicSeven.asset");
+            var root=PrefabUtility.LoadPrefabContents(FeatureNoticePath);
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                var obj=new SerializedObject(map);
+                var entries=obj.FindProperty("entries");
+                for(int i=0;i<entries.arraySize;i++)
+                {
+                    var row=entries.GetArrayElementAtIndex(i);
+                    if(row.FindPropertyRelative("key").stringValue!="rankCap")continue;
+                    Object.DestroyImmediate(((BindingMap)row.FindPropertyRelative("component").objectReferenceValue).gameObject);
+                    entries.DeleteArrayElementAtIndex(i);
+                    break;
+                }
+                int next=entries.arraySize++;
+                var slot=entries.GetArrayElementAtIndex(next);
+                slot.FindPropertyRelative("key").stringValue="rankCap";
+                slot.FindPropertyRelative("component").objectReferenceValue=BuildRankCap((RectTransform)root.transform);
+                obj.ApplyModifiedPropertiesWithoutUndo();
+                map.Validate();
+                if(!PrefabUtility.SaveAsPrefabAsset(root,FeatureNoticePath))throw new System.IO.IOException(FeatureNoticePath);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
+        private static BindingMap BuildRankCap(RectTransform root)
+        {
+            // 1280x720 recording at 10:05. Anchor the ornaments to the centre at all aspect ratios.
+            var frame=Area(root,"Rank cap",0,0,1,0);
+            frame.anchorMin=new Vector2(0,.5f);frame.anchorMax=new Vector2(1,.5f);
+            frame.sizeDelta=new Vector2(0,366*HomeDesignScale);
+            frame.anchoredPosition=new Vector2(0,15*HomeDesignScale);
+            const string panels="Assets/Game/Modules/Summon/Res/Textures/Panels/";
+            var panel=Paint(frame,Load<Sprite>(panels+"RenewPopupBg2Alpha.png"),Color.white,sliced:true);
+            panel.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            void Position(RectTransform rect,float x,float y,float width,float height)
+            {
+                rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+                rect.sizeDelta=new Vector2(width,height)*HomeDesignScale;
+                rect.anchoredPosition=new Vector2(x-640,y-183)*HomeDesignScale;
+            }
+            GameText Caption(string name,float x,float y,float w,float size,Color ink,TextAlignmentOptions align=TextAlignmentOptions.Center)
+            {
+                var text=Text(frame,name,null,size*HomeDesignScale,0,0,1,1,ink,align,true);
+                text.richText=false;
+                Position(text.rectTransform,x,y,w,60);
+                return text;
+            }
+            Image Ornament(string name,string path,float y,float width,float height,Color color,bool rule=false)
+            {
+                var rect=Area(frame,name,0,0,1,1);
+                Position(rect,640,y,width,height);
+                var image=Paint(rect,Load<Sprite>(path+".png"),color,sliced:rule);
+                image.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+                return image;
+            }
+            var grey=new Color32(180,180,180,255);
+            var subdued=new Color32(255,255,255,102);
+            const string trim=Common+"Textures/FeatureNotice/";
+            var title=Caption("Title",640,319,950,31.5f,Color.white);
+            Ornament("Upper",trim+"Bar23",278,640,12,new Color32(255,255,255,127),true);
+            var copy=Caption("Description",640,242,980,20,grey);
+            var before=Caption("Previous",488,162,200,38.5f,grey,TextAlignmentOptions.Right);
+            var arrow=Ornament("Increase",panels+"CmIconEtcarrow2",160,12,19.2f,new Color32(255,120,0,255));
+            var after=Caption("Current",792,162,200,38.5f,Color.white,TextAlignmentOptions.Left);
+            Ornament("Lower",trim+"Bar2",95,640,10,new Color32(255,255,255,51),true);
+            var hint=Caption("Close",640,65,900,20,subdued);
+            Ornament("Down",trim+"CmIconEtcarrow",34,22.5f,15,subdued);
+            Bind(frame,("title",title),("copy",copy),("before",before),("after",after),("arrow",arrow),("close",hint));
+            frame.gameObject.SetActive(false);
+            return frame.GetComponent<BindingMap>();
         }
 
         private static void BuildFeatureNoticeAssets()
@@ -88,7 +167,7 @@ namespace AstralOath.Editor
             arrowRect.anchoredPosition=new Vector2(0,-225);
             arrowRect.sizeDelta=new Vector2(18,12)*1.25f*HomeDesignScale;
             var arrow=Paint(arrowRect,Load<Sprite>(Common+"Textures/FeatureNotice/cm_icon_etcarrow.png"),Color.white);
-            Bind(root,("dismiss",dismiss),("surface",surface),("dim",dim),("upperRule",upper),("lowerRule",lower),
+            Bind(root,("rankCap",BuildRankCap(root)),("dismiss",dismiss),("surface",surface),("dim",dim),("upperRule",upper),("lowerRule",lower),
                 ("title",title),("message",message),("closeLabel",close),("arrow",arrow));
             BannerAnchorAuthor.ConfigureNotice(root.GetComponent<BindingMap>());
             Save(root.gameObject,FeatureNoticePath);

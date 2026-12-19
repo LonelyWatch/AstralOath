@@ -186,6 +186,15 @@ namespace AstralOath.Client.Tests
         [Test]
         public void BoxesUseServerCandidatesAndSendOnlyTheChoiceAndRetryId()
         {
+            foreach(var id in new[]{"heroTicket45","heroTicket5","artifactTicket5"})
+            {
+                using var local=new HeroInventoryApi(new Uri("http://127.0.0.1"),_=>throw new InvalidOperationException(),default);
+                // A pre-cancelled owner lets us exercise the item allowlist without a transport.
+                Assert.Throws<OperationCanceledException>(()=>local.RedeemChoiceAsync(id,
+                    new ChoiceBoxRequest{requestId=Guid.NewGuid().ToString("N"),templateId="random"},new CancellationToken(true)).GetAwaiter().GetResult());
+                Assert.Throws<ArgumentException>(()=>local.RedeemChoiceAsync(id,
+                    new ChoiceBoxRequest{requestId=Guid.NewGuid().ToString("N"),templateId="c1095"},default).GetAwaiter().GetResult());
+            }
             var options = JsonUtility.FromJson<ChoiceBoxOptions>(
                 "{\"itemId\":\"rookie_hero_choice\",\"kind\":\"hero\",\"quantity\":1,\"templateIds\":[\"c1095\"]}");
             Assert.That(options.templateIds.Single(), Is.EqualTo("c1095"));

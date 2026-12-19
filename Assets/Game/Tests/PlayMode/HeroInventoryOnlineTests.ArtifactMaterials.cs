@@ -128,14 +128,101 @@ namespace AstralOath.Client.Tests
             Assert.That(sale.gameObject.activeInHierarchy, Is.True);
             Assert.That(map.Require<GameText>("artifactConfirmText").gameObject.activeInHierarchy, Is.False);
             Assert.That(sale.Require<GameText>("title").text, Is.EqualTo("出售"));
-            Assert.That(sale.Require<GameText>("body").text, Does.Contain(item.Name)
-                .And.Contain("金币 " + item.SellGold).And.Contain("知识粉末 " + item.SellPowder));
             yield return new WaitForSecondsRealtime(.25f);
             yield return Capture("artifact-sale", 1478, 720);
+            yield return Capture("artifact-sale-single", 2348, 1320);
+            Assert.That(sale.Require<GameText>("body").text, Is.EqualTo("确定要出售选中的1件道具？"));
+            var tools = map.Require<BindingMap>("artifactSaleRewards");
+            Assert.That(tools.Require<GameText>("goldAmount").text, Is.EqualTo(item.SellGold.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(tools.Require<GameText>("powderAmount").text, Is.EqualTo(item.SellPowder.ToString()));
+            var powder = tools.Require<GameButton>("powder");
+            var tile = (RectTransform)powder.transform;
+            var body = sale.Require<GameText>("body").rectTransform;
+            Assert.That(body.TransformPoint(body.rect.center).y, Is.GreaterThan(tile.TransformPoint(tile.rect.max).y),
+                "The confirmation question must stay above both reward cells.");
+            var gesture = powder.GetComponent<GameLongPress>();
+            var press = new PointerEventData(EventSystem.current) { pointerId = 1 };
+            gesture.OnPointerDown(press);
+            yield return new WaitForSecondsRealtime(.3f);
+            var tooltip = tools.Require<BindingMap>("tooltip");
+            Assert.That(tooltip.Require<GameText>("tooltipName").text, Is.EqualTo("知识粉末"));
+            yield return Capture("artifact-sale-powder",2348,1320);
+            gesture.OnPointerUp(press);
+            yield return Wait(() => !tooltip.gameObject.activeSelf, "Release must hide the powder tooltip.");
             Click(sale, "cancel");
             yield return Wait(() => !map.Require<GameObject>("artifactConfirmation").activeSelf, "Sale did not close.");
             Assert.That(requests, Is.Zero);
             Assert.That(map.Require<GameText>("artifactTitle").text, Is.EqualTo(item.Name));
+        }
+
+        [UnityTest]
+        public IEnumerator ArtifactBagBatchSaleSkipsLockedAndWornAndCancelsWithoutSubmitting()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var account = new HeroInventorySnapshot { heroes = new[] {
+                new HeroInventoryItem { instanceId = "worn", templateId = "c1001", level = 1, stars = 3 } }, used = 1, capacity = 1000 };
+            var template = art.Catalog.Templates.First(t => t.Stars == 3 && t.SellPowder > 0);
+            var inventory = new ArtifactInventorySnapshot { capacity = 100, used = 5,
+                materials = new ArtifactInventoryMaterials(), artifacts = Enumerable.Range(0, 5).Select(index =>
+                    new ArtifactInventoryItem { instanceId = "bag-" + index, templateId = template.Id, locked = index == 3,
+                        heroInstanceId = index == 4 ? "worn" : null }).ToArray() };
+            using var scope = new BindingScope(default);
+            int requests = 0;
+            Task<string> Reject(CancellationToken _) { ++requests; throw new System.IO.IOException("Unexpected sale."); }
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"), Reject, scope.Token);
+            var open = OpenArtifactMaterialReview(false, scope, api, art, account, inventory);
+            yield return Wait(() => open.IsCompleted, "Bag did not open.");
+            var page = open.GetAwaiter().GetResult();
+            Click(page, "tabArtifacts");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("artifact-bag", 2348, 1320);
+            Click(page, "artifactSort");
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture("artifact-options", 2348, 1320);
+            var options = page.Require<BindingMap>("artifactListOptions");
+            Assert.That(options.Require<GameText>("order2Text").text, Is.EqualTo("级别"));
+            Click(options,"option0");
+            Assert.That(VisibleRows(page, "artifactItems").Length, Is.EqualTo(4));
+            Click(options,"option0");
+            Click(page.Require<BindingMap>("artifactListOptions"), "dismiss");
+            yield return new WaitForSecondsRealtime(.25f);
+            var tools = page.Require<BindingMap>("artifactSaleTools");
+            Click(tools, "manage");
+            Assert.That(tools.Require<GameButton>("sell").interactable, Is.False);
+            Assert.That(page.Require<GameObject>("artifactDetail").activeSelf, Is.False);
+            var rows = VisibleRows(page, "artifactItems");
+            Click(rows[3],"artifactCardButton");
+            Click(rows[4],"artifactCardButton");
+            Assert.That(tools.Require<GameButton>("sell").interactable, Is.False);
+            Click(rows[0],"artifactCardButton");
+            Assert.That(tools.Require<GameButton>("sell").interactable, Is.True);
+            Click(rows[0],"artifactCardButton");
+            Assert.That(tools.Require<GameButton>("sell").interactable, Is.False);
+            Click(tools, "settings");
+            Click(tools, "star3");
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture("artifact-auto-options", 2348, 1320);
+            Click(tools, "dismiss");
+            Click(tools, "auto");
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture("artifact-selected", 2348, 1320);
+            Assert.That(tools.Require<GameText>("count").text, Does.Contain("3"));
+            Click(tools, "sell");
+            var sale = page.Require<BindingMap>("artifactSaleConfirm");
+            yield return new WaitForSecondsRealtime(.25f);
+            yield return Capture("artifact-sale-batch", 2348, 1320);
+            Assert.That(sale.Require<GameText>("body").text, Is.EqualTo("确定要出售选中的3件道具？"));
+            var rewards = page.Require<BindingMap>("artifactSaleRewards");
+            Assert.That(rewards.Require<GameText>("goldAmount").text, Is.EqualTo((template.SellGold * 3).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+            Assert.That(rewards.Require<GameText>("powderAmount").text, Is.EqualTo((template.SellPowder * 3).ToString()));
+            Click(sale, "cancel");
+            yield return Wait(() => !page.Require<GameObject>("artifactConfirmation").activeSelf, "Sale did not close.");
+            Click(tools, "reset");
+            Assert.That(tools.Require<GameButton>("sell").interactable, Is.False);
+            Assert.That(page.Require<GameObject>("artifactDetail").activeSelf, Is.False);
+            Click(tools, "manage");
+            Assert.That(requests, Is.Zero);
+            Assert.That(VisibleRows(page, "artifactItems").Length, Is.EqualTo(5));
         }
 
         private async Task<BindingMap> OpenBagWithOneArtifact(BindingScope scope, ArtifactInventoryApi api,

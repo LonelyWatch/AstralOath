@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using UnityEngine;
+
+namespace AstralOath.Client.Home
+{
+    public sealed partial class HeroInventoryBinder
+    {
+        public IAssetService ChoiceAssets { private get; set; }
+        public Func<ChoiceBoxReceipt,CancellationToken,Task> TicketReceived { private get; set; }
+        public Func<string,string> ArtifactChoiceName { private get; set; }
+        private BindingScope ticketWindow;
+        // Keep the operation through uncertain transport failures and re-opening the same item.
+        private readonly Dictionary<string,ChoiceBoxRequest> ticketRequests=new();
+
+        private async Task OpenTicket(HeroGrowthItem item,BindingScope page)
+        {
+            if(ticketWindow!=null||growthApi==null||item.quantity<1)return;
+            var owner=ticketWindow=new BindingScope(page.Token);
+            owner.Add(page.Add(owner.Dispose));
+            owner.Add(()=>ticketWindow=null);
+            var ct=owner.Token;
+            var overlay=Inv<GameObject>("transferPrompt");
+            var panel=Inv<BindingMap>("transferQuestion");
+            bool posting=false;
+            bool random=HeroInventoryApi.IsTicket(item.itemId);
+            string chosen=random?"random":null;
+            var body=panel.Require<GameText>("body");
+            var confirm=panel.Require<GameButton>("confirm");
+            QuantitySelectBinder picker=null;
+            var status=growthBag.Require<GameText>("status");
+            void Failed(){if(status)status.text=locale.Resolve("shop.ticket.retry");}
+            try
+            {
+                status.text="";
+                panel.Require<GameText>("title").text=random?locale.Resolve("shop.ticket.title"):item.name;
+                panel.Require<GameText>("cancelLabel").text=locale.Resolve("shop.ticket.cancel");
+                panel.Require<GameText>("confirmLabel").text=locale.Resolve("shop.ticket.use");
+                var margin=body.margin;
+                owner.Add(()=>{if(body)body.margin=margin;});
+                body.richText=false;
+                body.margin=random?Vector4.zero:new Vector4(0,-46,0,46);
+                if(random)body.text=GameText.Format(locale,"shop.ticket.prompt",item.name);
+                else
+                {
+                    var options=await growthApi.FetchChoicesAsync(item.itemId,ct);
+                    ct.ThrowIfCancellationRequested();
+                    if(options.templateIds==null||options.templateIds.Length==0)throw new InvalidOperationException();
+                    var prefab=await ChoiceAssets.LoadAsync<GameObject>(new QuantitySelect().PrefabPath,owner);
+                    ct.ThrowIfCancellationRequested();
+                    var slider=UnityEngine.Object.Instantiate(prefab,panel.transform,false);
+                    owner.Add(()=>{if(slider)UnityEngine.Object.Destroy(slider);});
+                    var rect=(RectTransform)slider.transform;
+                    rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+                    rect.anchoredPosition=new Vector2(0,-36);
+                    slider.SetActive(true);
+                    void Select(int number)
+                    {
+                        chosen=options.templateIds[number-1];
+                        var name=options.kind=="hero"&&artwork.TryGetValue(chosen,out var hero)
+                            ?hero.name:ArtifactChoiceName?.Invoke(chosen);
+                        body.text=GameText.Format(locale,"shop.ticket.choose",name??chosen);
+                    }
+                    picker=new QuantitySelectBinder(new QuantitySelect(slider.GetComponent<BindingMap>()),locale,owner,Select);
+                    picker.SetRange(1,options.templateIds.Length,1);
+                    Select(1);
+                }
+                overlay.transform.SetAsLastSibling();
+                panels.OpenScoped(overlay,owner);
+                confirm.interactable=true;
+                panel.Require<GameButton>("cancel").BindForWindow(owner,()=>{if(!posting)owner.Dispose();});
+                confirm.BindBack(owner,async ()=>
+                {
+                    if(posting||ct.IsCancellationRequested)return;
+                    posting=true;
+                    picker?.SetInteractable(false);
+                    var key=item.itemId+"/"+chosen;
+                    if(!ticketRequests.TryGetValue(key,out var request))
+                        ticketRequests[key]=request=new ChoiceBoxRequest{requestId=Guid.NewGuid().ToString("N"),templateId=chosen};
+                    ChoiceBoxReceipt result;
+                    try
+                    {
+                        result=await growthApi.RedeemChoiceAsync(item.itemId,request,ct);
+                        ct.ThrowIfCancellationRequested();
+                        if(result?.itemId!=item.itemId||string.IsNullOrEmpty(result.templateId))throw new InvalidOperationException();
+                        ticketRequests.Remove(key);
+                    }
+                    catch(OperationCanceledException) when(ct.IsCancellationRequested){return;}
+                    catch(Exception error) when(!ct.IsCancellationRequested)
+                    {
+                        if(error is HeroGrowthRejectedException)ticketRequests.Remove(key);
+                        posting=false;
+                        picker?.SetInteractable(true);
+                        body.text=locale.Resolve("shop.ticket.retry");
+                        return;
+                    }
+                    owner.Dispose();
+                    await LoadGrowthBag(page.Token);
+                    if(!page.Token.IsCancellationRequested&&TicketReceived!=null)await TicketReceived(result,page.Token);
+                });
+            }
+            catch(OperationCanceledException) when(ct.IsCancellationRequested){owner.Dispose();}
+            catch(Exception) when(!ct.IsCancellationRequested){owner.Dispose();Failed();}
+        }
+    }
+}

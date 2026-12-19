@@ -42,9 +42,10 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(code,(await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
     }
 
-    private static void AssertProgress(JsonElement page,string stage,int streak,bool unlocked)
+    private static void AssertProgress(JsonElement page,string stage,int streak,bool unlocked,bool cleared)
     {
         var item=page.GetProperty("stages").EnumerateArray().Single(s=>s.GetProperty("id").GetString()==stage);
+        Assert.Equal(cleared,item.GetProperty("cleared").GetBoolean());
         Assert.Equal(streak,item.GetProperty("sweepStreak").GetInt32());
         Assert.Equal(unlocked,item.GetProperty("sweepUnlocked").GetBoolean());
     }
@@ -57,27 +58,31 @@ public sealed partial class DungeonHttpTests
         var page=await SocialFixture.Get(client,Api);
         Assert.Equal(10,page.GetProperty("sweepRank").GetInt32());
         Assert.Equal(100,page.GetProperty("sweepLimit").GetInt32());
+        AssertProgress(page,"gold_1",0,false,false);
         var input=new{requestId=SocialFixture.Id(),count=1,revision=page.GetProperty("revision").GetUInt64()};
         await SweepAttempt(client,heroes);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",1,false);
+        var firstClear=await SocialFixture.Get(client,Api);
+        AssertProgress(firstClear,"gold_1",1,false,true);
+        AssertProgress(firstClear,"equipment_1",0,false,false);
         long energy=await f.Balance(owner,"energy");
         await SweepAttempt(client,heroes,abandon:true);
         Assert.Equal(energy-8,await f.Balance(owner,"energy"));
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false,true);
         await SweepAttempt(client,heroes);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",1,false);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",1,false,true);
         await SweepAttempt(client,heroes);
         await RejectSweep(client,SweepGold,input,"dungeon_sweep_rank");
         await SetSweepRank(f,owner);
         await RejectSweep(client,SweepGear,input,"dungeon_sweep_locked");
         await SweepAttempt(client,heroes,abandon:true);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true,true);
         await f.Execute("DELETE FROM dungeon_progress WHERE player_id=@player AND realm_id=@realm",("@player",owner));
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false,true);
         using var script=new StreamReader(typeof(DatabaseMigrator).Assembly.GetManifestResourceStream(
             "AstralOath.Server.Foundation.Migrations.065DungeonSweep.sql")!);
         string sql=await script.ReadToEndAsync();
         await f.Execute(sql);await f.Execute(sql);
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,true,true);
         await PostWithBody(client,SweepGold,input);
     }
 
@@ -221,6 +226,6 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE operation='dungeon.refund' AND subject_id=@id",("@id",id)));
         Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@player AND material_id='energy' AND delta=4",("@player",owner)));
         Assert.Equal(gold,await f.Balance(owner,"gold"));
-        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false);
+        AssertProgress(await SocialFixture.Get(client,Api),"gold_1",0,false,true);
     }
 }

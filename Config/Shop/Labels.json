@@ -101,6 +101,10 @@
       "text": "天空石"
     },
     {
+      "key": "commerce.kind.artifact",
+      "text": "神器"
+    },
+    {
       "key": "commerce.kind.currency",
       "text": "货币"
     },

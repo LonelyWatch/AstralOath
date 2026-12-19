@@ -14,7 +14,9 @@ namespace AstralOath.Client.Common
         public sealed class Item
         {
             public Sprite Icon, Frame;
+            public bool HasMaterialFrame;
             public string Quantity, Caption;
+            public Action<BindingScope,RectTransform> BindInspection;
         }
         public sealed class Presentation
         {
@@ -26,7 +28,7 @@ namespace AstralOath.Client.Common
             public Color ProgressColor=new Color32(136,200,0,255);
             public AudioClip Sound;
             public float SoundVolume=1;
-            public bool CompactRow;
+            public bool CompactRow, MailedPackage;
         }
 
         readonly RewardNotice view;
@@ -65,29 +67,27 @@ namespace AstralOath.Client.Common
             var items=data.Items??Array.Empty<Item>();
             if(Array.Exists(items,item=>item==null))throw new ArgumentException("Reward display items must not contain null rows.",nameof(data));
             bool single=items.Length==1&&(hasAvatar||!string.IsNullOrEmpty(data.Progress)||!string.IsNullOrEmpty(data.ItemCaption));
+            var template=map.Require<BindingMap>("itemTemplate");
+            var defaultFrame=template.Require<Image>("frame").sprite;
             map.Require<GameObject>("singleItem").SetActive(single);
             map.Require<GameObject>("gridRoot").SetActive(!single&&items.Length>0);
             if(single)
             {
-                Icon(map.Require<Image>("itemIcon"),items[0].Icon);
-                var frame=map.Require<Image>("itemBackground");
-                frame.sprite=items[0].Frame?items[0].Frame:map.Require<BindingMap>("itemTemplate").Require<Image>("frame").sprite;
+                ShowItem(items[0],map.Require<Image>("itemBackground"),map.Require<Image>("itemIcon"),owner);
                 Set("quantity",items[0].Quantity);
             }
             if(data.CompactRow && !hasAvatar && !single && items.Length>0 && items.Length<=3)
-                view.CompactItems(owner);
+                view.CompactItems(owner,data.MailedPackage);
             var rows=new List<GameObject>();
             if(!single&&items.Length>0)
             {
                 var grid=map.Require<RectTransform>("grid");
                 grid.GetComponent<GridLayoutGroup>().constraintCount=Mathf.Min(3,items.Length);
-                var template=map.Require<BindingMap>("itemTemplate");
                 foreach(var item in items)
                 {
                     var row=Object.Instantiate(template.gameObject,grid,false);row.name=template.name;row.SetActive(true);rows.Add(row);
                     var binding=row.GetComponent<BindingMap>();
-                    Icon(binding.Require<Image>("icon"),item.Icon);
-                    if(item.Frame)binding.Require<Image>("frame").sprite=item.Frame;
+                    ShowItem(item,binding.Require<Image>("frame"),binding.Require<Image>("icon"),null);
                     binding.Require<GameText>("quantity").text=item.Quantity??"";
                     binding.Require<GameText>("caption").text=item.Caption??"";
                 }
@@ -111,6 +111,21 @@ namespace AstralOath.Client.Common
                 await view.SetVisibleAsync(false);
                 if(mine!=generation||owner.Token.IsCancellationRequested)return;
                 owner.Dispose();close();
+            }
+
+            void ShowItem(Item item,Image frame,Image icon,BindingScope reuse)
+            {
+                Icon(icon,item.Icon);
+                if(item.BindInspection!=null)
+                {
+                    bool original=icon.raycastTarget;
+                    icon.raycastTarget=true;
+                    owner.Add(()=>{if(icon)icon.raycastTarget=original;});
+                    item.BindInspection(owner,icon.rectTransform);
+                }
+                frame.sprite=item.Frame?item.Frame:defaultFrame;
+                if(!item.Frame||item.HasMaterialFrame)
+                    RewardNotice.FitMaterialFrame(frame.rectTransform,icon.rectTransform,reuse);
             }
 
             void Set(string key,string value)

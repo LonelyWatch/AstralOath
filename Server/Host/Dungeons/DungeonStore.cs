@@ -80,6 +80,19 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         return rules.Level(Convert.ToInt64(await q.ExecuteScalarAsync(ct)));
     }
 
+    // A single win remains a clear even if a later loss or abandonment resets
+    // the streak before the second win. Include victories predating sweep progress.
+    private static async Task<HashSet<string>> ClearedStages(MySqlConnection db,MySqlTransaction tx,string owner,CancellationToken ct)
+    {
+        using var query=Sql(db,tx,owner,
+            "SELECT DISTINCT stage_id FROM dungeon_battle WHERE "+Scope+" AND outcome=@victory AND abandoned=0",
+            ("@victory",(int)BattleOutcome.AllyVictory));
+        await using var rows=await query.ExecuteReaderAsync(ct);
+        var cleared=new HashSet<string>(StringComparer.Ordinal);
+        while(await rows.ReadAsync(ct))cleared.Add(rows.GetString(0));
+        return cleared;
+    }
+
     internal async Task<object> List(string owner,CancellationToken ct)
     {
         await using var db=await Open(owner,ct);
@@ -89,11 +102,13 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         var energy=await RankEnergy.Read(db,tx,owner,ct);
         int rank=await Rank(db,tx,owner,ct);
         var progress=await Progress(db,tx,owner,ct);
+        var clearedStages=await ClearedStages(db,tx,owner,ct);
         var result=new{current.Revision,rank,energy=energy.Balance,naturalEnergyCap=energy.NaturalCap,
             sweepRank=SweepRank,sweepLimit=SweepLimit,
             types=current.Catalog.Types,stages=current.Catalog.Stages.Select(s=>new{s.Id,s.TypeId,s.Difficulty,s.DisplayName,
                 s.UnlockRank,s.EnergyCost,s.AccountExperience,s.FixedRewards,s.EquipmentDropTableId,
                 unlocked=s.UnlockRank<=rank,battleAvailable=s.EnemyRef!=null && current.Enemies.Any(e=>e.Id==s.EnemyRef),
+                cleared=clearedStages.Contains(s.Id),
                 sweepUnlocked=progress.GetValueOrDefault(s.Id).Unlocked,sweepStreak=progress.GetValueOrDefault(s.Id).Streak,
                 equipmentAvailable=CanDropEquipment(current.Catalog,s)})};
         await tx.CommitAsync(ct);return result;

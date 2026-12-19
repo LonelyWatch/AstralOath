@@ -77,6 +77,9 @@ namespace AstralOath.Client.Shop
         static ShopOfferDto Copy(ShopOfferDto offer) => new ShopOfferDto
         {
             id = offer.id, name = offer.name, material = offer.material, period = offer.period,
+            artifactId = offer.artifactId, endsAtUtc = offer.endsAtUtc,
+            requiredRank = offer.requiredRank, durationDays = offer.durationDays, rankLocked = offer.rankLocked,
+            extraRewards = offer.extraRewards?.Select(r => new ShopRewardDto { id = r.id, quantity = r.quantity }).ToArray(),
             currency = offer.currency, description = offer.description, icon = offer.icon, payment = offer.payment,
             displayPrice = offer.displayPrice, entries = offer.entries?.ToArray(), quantity = offer.quantity,
             price = offer.price, limit = offer.limit, remaining = offer.remaining, owned = offer.owned,

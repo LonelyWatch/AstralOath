@@ -119,7 +119,7 @@ namespace AstralOath.Client.Tests
             var pageData=new DungeonPageDto{revision=1,rank=70,energy=200,naturalEnergyCap=120,
                 stages=types.SelectMany(type=>stages[type].stageIds.OrderBy(id=>id,StringComparer.Ordinal).Select((id,index)=>new DungeonStageDto{
                     id=id,typeId=type,difficulty=index+1,displayName=locale.Resolve("dungeon.type."+type)+" "+(index+1),
-                    unlockRank=1,unlocked=true,battleAvailable=true,equipmentAvailable=true,energyCost=index+4})).ToArray()};
+                    unlockRank=1,unlocked=true,cleared=index==0,battleAvailable=true,equipmentAvailable=true,energyCost=index+4})).ToArray()};
             foreach(string type in captureView=="World"?Array.Empty<string>():selectedTypes)
             for(int size=0;size<Sizes.Length;size++)
             {

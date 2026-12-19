@@ -29,9 +29,9 @@ namespace AstralOath.Client.Tests
         public IEnumerator EndOfRosterAndExpandedGridKeepExistingCards() => Exercise(true);
 
         [UnityTest, Timeout(60000)]
-        public IEnumerator CrossingHalfStepDoesNotFlashTheOverlappingStrip()
+        public IEnumerator CrossingHalfStepSwapsWholeCardsWithoutFlashingNeighbors()
         {
-            foreach (var size in new[] { new Vector2Int(1920,1080), new Vector2Int(1280,960), new Vector2Int(2560,1080) })
+            foreach (var size in new[] { new Vector2Int(2348,1320), new Vector2Int(1920,1080), new Vector2Int(1280,960), new Vector2Int(2560,1080) })
                 yield return Exercise(false, compareFrames: true, viewportSize: size);
         }
 
@@ -155,15 +155,22 @@ namespace AstralOath.Client.Tests
                     scroll.viewport.TransformPoint(new Vector3(0, scroll.viewport.rect.yMax - focus.FocusLine))).y;
                 var strip = new Rect(bounds.x, Mathf.Round(line) - 100, bounds.width, 200);
                 Color32[] before = null;
-                int changes = 0;
-                foreach (float index in new[] { 4f, 4.25f, 4.49f, 4.4999f, 4.5001f, 4.51f, 4.75f, 5f })
+                int changes = 0, outside = 0;
+                bool clipped = false;
+                float Slot(BindingMap row) =>
+                    (-((RectTransform)row.transform).anchoredPosition.y - focus.FocusLine) / scroll.scrollSensitivity;
+                foreach (float index in new[] { 4f, 4.25f, 4.49f, 4.4999f, 4.5001f, 4.51f, 4.75f, 5f, 4.51f, 4.49f, 4f })
                 {
                     Move(index);
-                    foreach (var row in Rows())
+                    var rows = Rows();
+                    var front = rows.OrderBy(row => row.transform.GetSiblingIndex()).Last();
+                    Assert.That(Slot(front), Is.EqualTo(index < 4.5f ? 4f : 5f).Within(.001f), "Whole card in front at " + index);
+                    foreach (var row in rows)
                     {
-                        float units = (-((RectTransform)row.transform).anchoredPosition.y - focus.FocusLine) / scroll.scrollSensitivity;
+                        float units = Slot(row);
                         Assert.That(units, Is.EqualTo(Mathf.Round(units)).Within(.001f),
                             "Dragging must not displace a card vertically relative to its slot at " + index);
+                        clipped |= row.TryGetComponent<RectMask2D>(out var mask) && mask.enabled && mask.padding != Vector4.zero;
                     }
                     if (index == 4.25f || index == 4.4999f || index == 4.5001f)
                         Capture("Moving" + Mathf.RoundToInt(index * 10000));
@@ -171,13 +178,22 @@ namespace AstralOath.Client.Tests
                     if (index == 4.4999f) before = rgb;
                     if (index != 4.5001f) continue;
                     Assert.That(before.Any(p => p.r > 100 && p.g > 100), Is.True, "No roster pixels captured.");
+                    // Only the two card rectangles' intersection may change ownership.
+                    var upper = render.Corners((RectTransform)rows.Single(row => Mathf.RoundToInt(Slot(row)) == 4).transform);
+                    var lower = render.Corners((RectTransform)front.transform);
                     for (int i = 0; i < rgb.Length; i++)
+                    {
                         if (Math.Abs(rgb[i].r - before[i].r) + Math.Abs(rgb[i].g - before[i].g)
-                            + Math.Abs(rgb[i].b - before[i].b) > 60) changes++;
+                            + Math.Abs(rgb[i].b - before[i].b) <= 60) continue;
+                        float y = strip.y + i / (int)strip.width;
+                        if (y < upper[0].y - 1 || y > lower[1].y + 1) outside++;
+                        else changes++;
+                    }
                 }
-                TestContext.WriteLine($"Fractional focus crossing changed {changes}/{before.Length} pixels.");
-                Assert.That(changes, Is.LessThan(before.Length / 50),
-                    "A subpixel drag replaced the overlap between the previous and next card in one frame.");
+                TestContext.WriteLine($"Focus crossing changed {changes} overlap pixels and {outside} surrounding pixels.");
+                Assert.False(clipped, "Dragging must not progressively cut either card at the overlap.");
+                Assert.That(changes, Is.GreaterThan(before.Length / 50), "The lower card should cover the overlap in a single frame.");
+                Assert.That(outside, Is.LessThan(before.Length / 50), "Cards outside the overlap must not flash.");
                 foreach (var row in Rows())
                 {
                     var shadow = row.Require<GameButton>("button").targetGraphic.GetComponent<Shadow>();

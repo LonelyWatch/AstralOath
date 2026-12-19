@@ -79,18 +79,39 @@ namespace AstralOath.Client.CharacterPresentation
             return Acquire(owner, lifetime, async scope => (await Read<CharacterSkeletonArt>(assets, address, scope)).CreateSource());
         }
 
-        // Create the preview inside the asset lease. This pins the borrowed atlas
-        // pages but only stores the prepared source, not a second full JSON string.
+        // Keep the original entry point for callers that need the complete source.
         public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
             Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
+            => AcquireModelPreviewAsync(heroId, owner, null, prepare);
+
+        // Bound the large byte snapshots as well as the parses. Only the throttle is shared.
+        // Resolve hardware capabilities on the first main-thread acquisition.
+        static readonly Lazy<SemaphoreSlim> PreviewWorkers = new Lazy<SemaphoreSlim>(() =>
+        {
+            int capacity = SystemInfo.processorCount >= 8 && SystemInfo.systemMemorySize >= 8192 ? 4 : 2;
+            return new SemaphoreSlim(capacity, capacity);
+        });
+
+        // Decode works on a private byte copy off thread. Prepare starts on the UI thread
+        // with the borrowed atlas pages held by this request's lease.
+        public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
+            Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
         {
             if (prepare == null) throw new ArgumentNullException(nameof(prepare));
             string address = index.Get(heroId).modelAddress;
             return Acquire(owner, lifetime, async scope =>
             {
                 var model = await Read<CharacterSkeletonArt>(assets, address, scope);
-                return await prepare(model.CreateSource(), scope.Token)
-                    ?? throw new InvalidDataException("Empty character model preview: " + address);
+                var workers = PreviewWorkers.Value;
+                await workers.WaitAsync(scope.Token);
+                try
+                {
+                    var source = decode == null ? model.CreateSource() : await model.CreatePreviewAsync(decode, scope.Token);
+                    scope.Token.ThrowIfCancellationRequested();
+                    return await prepare(source, scope.Token)
+                        ?? throw new InvalidDataException("Empty character model preview: " + address);
+                }
+                finally { workers.Release(); }
             });
         }
 

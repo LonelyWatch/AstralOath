@@ -19,10 +19,18 @@ namespace AstralOath.Client.Shop
     }
 
     [Serializable, Preserve]
+    public sealed class ShopRewardDto
+    {
+        public string id;
+        public int quantity;
+    }
+
+    [Serializable, Preserve]
     public sealed class ShopReceiptDto
     {
-        public string requestId, offerId;
+        public string requestId, offerId, deliveryId;
         public int quantity;
         public ShopPageDto page;
+        public ShopRewardDto[] rewards;
     }
 }

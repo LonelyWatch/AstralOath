@@ -13,6 +13,11 @@ namespace AstralOath.Client.Common
         [SerializeField] private Section section;
         private bool applying;
         private float contentReferenceHeight;
+        private bool levelPack,free;
+        public void SetProductStyle(bool pack,bool freePurchase)
+        {
+            levelPack=pack;free=freePurchase;Apply();
+        }
         public static Vector2 CellForFrame(Vector2 frameSize)=>new Vector2(frameSize.x/1.058f,frameSize.y/1.056f);
         public void SetContentReference(float height)
         {
@@ -29,6 +34,20 @@ namespace AstralOath.Client.Common
         {
             if(section!=Section.Item)throw new InvalidOperationException("Unknown shop item section.");var owned=new List<RectTransform>();void Box(RectTransform r,RectTransform p,float x,float y,float w,float h,bool sx=false,bool sy=false){if(!r||owned.Contains(r))throw new InvalidOperationException("Original shop item role missing or duplicated.");owned.Add(r);if(write)DirectoryLayout.Place(r,p,x,y,w,h,sx,sy);}
             var root=(RectTransform)transform;var face=DirectoryLayout.Role(root,"Card artwork");
+            if(levelPack)
+            {
+                // The level pack uses a 295 x 535 plate including source feather.
+                Box(face,root,-.029f,-.028f,1.058f,1.056f,true,true);
+                Box(bindings.Require<GameText>("name").rectTransform,face,.045f,.046f,.91f,.078f);
+                Box(bindings.Require<Image>("icon").rectTransform,face,.245f,.205f,.51f,.264f);
+                Box(bindings.Require<Image>("sale").rectTransform,face,.085f,.151f,.146f,.081f);
+                Box((RectTransform)bindings.Require<GameText>("quota").transform.parent,face,.738f,.151f,.192f,.051f);
+                Box(bindings.Require<GameText>("period").rectTransform,face,.08f,.493f,.84f,.05f,true);
+                var button=(RectTransform)bindings.Require<GameButton>("action").transform;
+                Box(button,face,.096f,.86f,.802f,.09f);
+                Box(bindings.Require<GameText>("price").rectTransform,(RectTransform)bindings.Require<GameText>("price").transform.parent,0,0,1,1,true,true);
+                return owned.ToArray();
+            }
             // Preserve the original feather outside each actual root. The inactive
             // prototype spans the window; native Grid instances have their own cell.
             Box(face,root,-.029f,-.028f,1.058f,1.056f,true,true);
@@ -43,7 +62,7 @@ namespace AstralOath.Client.Common
             }
             Box(bindings.Require<GameText>("name").rectTransform,face,14f/232,14f/282,204f/232,30f/282);Box(bindings.Require<Image>("icon").rectTransform,face,47.4f/232,68f/282,135.3f/232,128f/282);Box(bindings.Require<Image>("sale").rectTransform,face,17f/232,47f/282,48f/232,48f/282);Box((RectTransform)bindings.Require<GameText>("quota").transform.parent,face,151.5f/232,49f/282,65f/232,34f/282);Box(bindings.Require<GameText>("period").rectTransform,face,.04f,195f/282,.92f,26f/282,true);
             var buy=(RectTransform)bindings.Require<GameButton>("action").transform;Box(buy,face,20.2f/232,219.2f/282,193.6f/232,49.6f/282);Box(DirectoryLayout.Role(buy,"Conquest points"),buy,.237f,.025f,.205f,.95f);Box((RectTransform)bindings.Require<GameButton>("directory").transform,face,20.462f/232,219.4f/282,193.6f/232,49.6f/282);
-            var price=bindings.Require<GameText>("price").rectTransform;var caption=price.parent as RectTransform;var native=caption?caption.GetComponent<HorizontalLayoutGroup>():null;if(!caption||caption.parent!=buy||!native||native.enabled)throw new InvalidOperationException("Shop price requires its original explicit caption geometry with native HLG disabled.");Box(price,caption,.47f,0,.48f,1,true,true);
+            var price=bindings.Require<GameText>("price").rectTransform;var caption=price.parent as RectTransform;var native=caption?caption.GetComponent<HorizontalLayoutGroup>():null;if(!caption||caption.parent!=buy||!native||native.enabled)throw new InvalidOperationException("Shop price requires its original explicit caption geometry with native HLG disabled.");Box(price,caption,free?0:.47f,0,free?1:.48f,1,true,true);
             if(owned.Count!=10)throw new InvalidOperationException("Original shop item10 count changed.");return owned.ToArray();
         }
     }

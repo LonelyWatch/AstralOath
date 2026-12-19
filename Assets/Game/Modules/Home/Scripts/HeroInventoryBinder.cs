@@ -80,7 +80,8 @@ namespace AstralOath.Client.Home
             if (artifactArt != null && artifactApi != null)
                 artifacts = new ArtifactInventoryBinder(view.Artifacts, artifactApi, artifactArt, locale,
                     () => selected, ClassForTemplate, HeroNameForInstance, OnArtifactsChanged, fetchArtifacts, EquipmentWearerPortrait,
-                    id => snapshot?.heroes?.FirstOrDefault(hero => hero.instanceId == id));
+                    id => snapshot?.heroes?.FirstOrDefault(hero => hero.instanceId == id))
+                    { ShowNotice = notice => actionToast.Show(notice, screen) };
             if (equipmentApi != null)
             {
                 equipment = new EquipmentInventoryBinder(view.Root.GetComponent<BindingMap>(),locale,equipmentApi,readEquipment,

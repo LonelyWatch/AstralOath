@@ -120,6 +120,10 @@ namespace AstralOath.Client.Home
         public Task<ArtifactInventorySnapshot> SellAsync(string item, string request, CancellationToken token) =>
             ChangeAsync(item, "sell", new BasicRequest { requestId = request }, token);
 
+        public Task<ArtifactInventorySnapshot> SellManyAsync(string[] items, string request, CancellationToken token) =>
+            SendAsync(HttpMethod.Post, Path + "/sell",
+                JsonUtility.ToJson(new SaleRequest { requestId = request, instanceIds = items }), token);
+
         public Task<ArtifactInventorySnapshot> EnhanceAsync(string item, string request, ArtifactInventoryMaterial[] materials, CancellationToken token)
         {
             // JsonUtility writes null string fields as empty strings. A wallet resource carries no instance Id.
@@ -199,6 +203,7 @@ namespace AstralOath.Client.Home
         [Serializable, Preserve] private sealed class TrialRequest { public string[] heroInstanceIds; }
         [Serializable, Preserve] private sealed class Problem { public string code; }
         [Serializable, Preserve] private sealed class BasicRequest { public string requestId; }
+        [Serializable, Preserve] private sealed class SaleRequest { public string requestId; public string[] instanceIds; }
         [Serializable, Preserve] private sealed class EquipRequest { public string requestId, heroInstanceId; }
         [Serializable, Preserve] private sealed class LockRequest { public string requestId; public bool locked; }
         [Serializable, Preserve] private sealed class CharmSelection { public string kind; public int quantity; }

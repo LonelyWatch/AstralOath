@@ -25,6 +25,10 @@ namespace AstralOath.Client.Shop
         Func<Task> closeModal;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,CancellationToken,Task> Navigate { get; set; }
+        public Func<string,(Sprite icon,int stars)> ArtifactProduct { get; set; }
+        public Action<string,RectTransform> InspectArtifact { get; set; }
+        public Action HideArtifact { get; set; }
+        public Func<string,CancellationToken,Task<(string name,int stars,float chance)[]>> TicketOdds { get; set; }
 
         public void ShowCurrencies(long? gold,long? crystals)
         {
@@ -52,7 +56,7 @@ namespace AstralOath.Client.Shop
             view.Show();
             scope.Add(() => { rows?.Dispose(); view.Hide(); });
             view.Get<GameButton>("back").BindBack(scope, () => closeModal?.Invoke() ?? (windows.TryCloseOverlay() ? Task.CompletedTask : back()));
-            foreach(string key in new[]{"featured1","featured2","packages","charge","store","skin","events"})
+            foreach(string key in new[]{"packages","charge","store","skin","events"})
             {
                 var button=view.Get<GameButton>(key);
                 button.KeepBrightnessOnPress=true;
@@ -88,6 +92,7 @@ namespace AstralOath.Client.Shop
         void Render(ShopPageDto next)
         {
             state=next;
+            SetServerClock(next);
             view.Get<GameText>("balance").text=state.balance.ToString("N0");
             rows?.Dispose();
             rows=new BindingScope(page.Token);
@@ -99,16 +104,41 @@ namespace AstralOath.Client.Shop
                 var instance=UnityEngine.Object.Instantiate(template,list.content,false);
                 rows.Add(() => { if(instance){instance.gameObject.SetActive(false); UnityEngine.Object.Destroy(instance.gameObject);} });
                 var item=new ShopItem(instance);
-                if(commerceRead!=null&&offer.payment=="cash"&&!firstListAdornment)
+                if(commerceRead!=null&&ShopPurchaseBinder.IsCrystalPack(offer)&&offer.bonusQuantity>0&&!firstListAdornment)
                     firstListAdornment=(RectTransform)item.Get<GameObject>("cashBonus").transform;
                 int discount=ReferenceDiscount(offer.id);
-                var badge=discount>0?view.Get<Image>("sale."+discount).sprite:null;
-                new ShopItemBinder(item).Open(rows,offer,view.Get<Image>("art."+offer.id).sprite,badge,locale,
+                var badge=discount>0?view.Get<Image>("sale."+discount).sprite:
+                    offer.currency=="free"?view.Get<Image>("art.free").sprite:null;
+                var product=Product(offer);
+                var binder=new ShopItemBinder(item);
+                binder.Open(rows,offer,product.icon,badge,locale,
                     ct => offer.period=="directory" ? OpenDirectory(offer) : Confirm(offer),
                     commerceRead!=null ? CurrencyArt(offer.currency) : null,
-                    commerceRead!=null ? origin=>Inspect(offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null);
+                    commerceRead!=null ? origin=>Inspect(offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null,
+                    product.stars, commerceCategory=="packs");
+                if(commerceCategory=="packs")
+                    binder.PackContents(offer,RewardIcon,grade=>view.Get<Image>("rewardGrade"+grade).sprite);
+                if(!string.IsNullOrEmpty(offer.endsAtUtc))
+                    timedItems.Add((offer,binder));
             }
-            if(commerceRead!=null) PaintCommerce();
+            if(commerceRead!=null)
+            {
+                PaintCommerce();
+                BindTimers(rows);
+            }
+        }
+
+        (Sprite icon,int stars) Product(ShopOfferDto offer)
+        {
+            if(string.IsNullOrEmpty(offer.artifactId))return (view.ArtFor(offer),0);
+            if(ArtifactProduct==null)throw new System.IO.InvalidDataException("Shop artifact presentation is not configured.");
+            return ArtifactProduct(offer.artifactId);
+        }
+
+        Sprite RewardIcon(string id)
+        {
+            var art=view.Get<GameObject>("catalogArt").transform.Find(NodeLabel.Format("reward_"+id));
+            return art?art.GetComponent<Image>().sprite:null;
         }
 
         // Archival badges observed at 2:13 and 2:16. They do not price a transaction.

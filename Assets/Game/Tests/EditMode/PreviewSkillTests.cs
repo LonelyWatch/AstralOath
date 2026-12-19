@@ -4,9 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
+using AstralOath.Client.Common;
 using AstralOath.Shared.Battle;
 using Newtonsoft.Json;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace AstralOath.Tests
@@ -27,6 +29,29 @@ namespace AstralOath.Tests
             foreach (string id in new[] { "c2021.s3", "c1024.s2", "c2031.s2", "c3062.s3" })
                 Assert.That(catalog.skills.Single(row => row.id == id).target, Is.EqualTo("one_other_ally"),
                     "The final source catalog must be present before the preview RED run.");
+        }
+
+        [Test]
+        public void DuplicateSkillIconsKeepFirstSpriteAndSubsequentDistinctKeys()
+        {
+            const string root = "Assets/Game/Modules/CharacterPresentation/Res/";
+            var hero = AssetDatabase.LoadAssetAtPath<Sprite>(root + "Characters/C3052/Ui/Skills/SkM0003I.png");
+            var monster = AssetDatabase.LoadAssetAtPath<Sprite>(root + "Monsters/Ui/Skill/SkM0003I.png");
+            var other = AssetDatabase.LoadAssetAtPath<Sprite>(root + "Monsters/Ui/Skill/SkM0003D.png");
+            Assert.That(hero, Is.Not.Null);
+            Assert.That(monster, Is.Not.Null.And.Not.SameAs(hero));
+            Assert.That(other, Is.Not.Null);
+            Assert.That(SourceAssetKey.Of(hero), Is.EqualTo(SourceAssetKey.Of(monster)));
+
+            var index = BattleType("BattleSimulationPreview").GetMethod("IndexSprites", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(index, Is.Not.Null);
+            foreach (var icons in new[] { new[] { hero, monster, other }, new[] { monster, hero, other } })
+            {
+                var lookup = (Dictionary<string, Sprite>)index.Invoke(null, new object[] { icons });
+                Assert.That(lookup.Count, Is.EqualTo(2));
+                Assert.That(lookup[SourceAssetKey.Of(hero)], Is.SameAs(icons[0]));
+                Assert.That(lookup[SourceAssetKey.Of(other)], Is.SameAs(other));
+            }
         }
 
         public static IEnumerable<TestCaseData> OtherAllyCases()

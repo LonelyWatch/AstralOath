@@ -28,6 +28,7 @@ internal static class ShopCatalog
     internal static string PeriodKey(string period, DateTimeOffset instant)
     {
         var date = instant.ToOffset(TimeSpan.FromHours(8)).Date;
+        if (period == "month") return date.ToString("yyyy-MM", CultureInfo.InvariantCulture);
         if (period == "week") date = date.AddDays(-((int)date.DayOfWeek + 6) % 7);
         return period is "day" or "week" ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : "all";
     }

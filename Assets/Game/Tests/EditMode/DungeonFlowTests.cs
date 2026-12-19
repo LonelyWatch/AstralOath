@@ -112,6 +112,43 @@ namespace AstralOath.Client.Tests
             Named("Category2").Require<GameButton>("button").onClick.Invoke();
             Assert.That(map.Require<GameObject>("stagePanel").GetComponent<CanvasGroup>().alpha, Is.EqualTo(1));
         }
+        [UnityTest] public IEnumerator ClearedDifficultyUsesOriginalCheckIndependentlyOfSweepAndSelection() => Run(ClearedDifficulty());
+        async Task ClearedDifficulty()
+        {
+            var map = Page("DungeonMenu"); var services = Services();
+            var cleared = Stage;
+            JsonUtility.FromJsonOverwrite("{\"cleared\":true,\"sweepStreak\":0,\"sweepUnlocked\":false}", cleared);
+            var other = Stage; other.id = "gold_2"; other.difficulty = 2;
+            var locked = Stage; locked.id = "gold_3"; locked.difficulty = 3; locked.unlockRank = 20; locked.unlocked = false;
+            JsonUtility.FromJsonOverwrite("{\"cleared\":true}", locked);
+            services.ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 10, stages = new[] { cleared, other, locked } });
+            DungeonStageDto entered = null;
+            await new DungeonMenuBinder(new DungeonMenu(map), new Locale(), services,
+                (stage, _) => { entered = stage; return Task.CompletedTask; }, () => Task.CompletedTask).OpenAsync(scope, other);
+            var first = Named("Difficulty1"); var second = Named("Difficulty2"); var third = Named("Difficulty3");
+            var check = first.Require<Image>("completed");
+            Assert.That(check.gameObject.activeSelf, Is.True);
+            Assert.That(check.sprite, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/HeroRoster/CmIconCheckB.png")));
+            Assert.That(check.raycastTarget, Is.False);
+            Assert.That(first.Require<GameObject>("locked").activeSelf, Is.False);
+            Assert.That(first.Require<GameObject>("selected").activeSelf, Is.False);
+            var gate = first.Require<GameText>("gate");
+            Assert.That(gate.text, Is.EqualTo("dungeon.completed"));
+            Assert.That(gate.color, Is.EqualTo(check.color));
+            Assert.That(gate.rectTransform.localPosition.x + gate.rectTransform.rect.xMin,
+                Is.GreaterThan(check.rectTransform.localPosition.x + check.rectTransform.rect.xMax));
+            Assert.That(second.Require<Image>("completed").gameObject.activeSelf, Is.False);
+            Assert.That(second.Require<GameText>("gate").text, Is.EqualTo("dungeon.available"));
+            Assert.That(second.Require<GameObject>("selected").activeSelf, Is.True);
+            Assert.That(third.Require<Image>("completed").gameObject.activeSelf, Is.False);
+            Assert.That(third.Require<GameObject>("locked").activeSelf, Is.True);
+            Assert.That(third.Require<GameText>("gate").text, Is.EqualTo("dungeon.rankGate"));
+            Assert.That(third.Require<GameButton>("button").interactable, Is.False);
+            Assert.That(first.Require<GameButton>("button").interactable, Is.True);
+            first.Require<GameButton>("button").onClick.Invoke();
+            Assert.That(entered, Is.SameAs(cleared));
+        }
+
         [UnityTest] public IEnumerator LockedDifficultyKeepsLegibleTypeAndSpaceForTheLock() => Run(LockedLabel());
         async Task LockedLabel()
         {
@@ -186,9 +223,13 @@ namespace AstralOath.Client.Tests
                 var toggle=map.Require<GameButton>("rosterToggle");
                 toggle.onClick.Invoke();
                 Assert.That(toggle.IsInteractable(),Is.True);
-                Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().alpha,Is.EqualTo(i%2));
+                // The 160 ms cross-fade changes input ownership immediately, before its last frame.
+                var details=map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>();
+                Assert.That(details.interactable,Is.EqualTo(i%2==1));
+                Assert.That(details.blocksRaycasts,Is.EqualTo(i%2==1));
+                Assert.That(map.Require<GameText>("toggleLabel").text,
+                    Is.EqualTo(i%2==1?"dungeon.showRoster":"dungeon.hideRoster"));
             }
-            Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().alpha,Is.Zero);Assert.That(map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
             Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();
             Assert.That(saves,Is.EqualTo(1));Assert.That(displayedSlots,Is.EqualTo(new[]{"b","","",""}));
             Assert.That(DungeonSelection.IsValid(displayedSlots,Heroes),Is.True);

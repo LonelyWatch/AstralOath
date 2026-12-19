@@ -53,6 +53,34 @@ namespace AstralOath.Client.Tests
         {
             var c=Contract();var source=AssetDatabase.LoadAssetAtPath<GameObject>(ItemAsset);foreach(var r in Sources(source,c).Values.Concat(Slots(source,c).Values))foreach(float n in new[]{r.anchorMin.x,r.anchorMin.y,r.anchorMax.x,r.anchorMax.y})Assert.That(n==0||n==.5f||n==1,Is.True,"ShopItem10 canonical: "+r.name);
         }
+        [UnityTest]
+        public IEnumerator ProductSparklesMoveWithTheIconAndStopWhenUnbound()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1280,720));
+            using var owner = new BindingScope(CancellationToken.None);
+            var card = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ItemAsset),render.Root.transform,false);
+            var map = card.GetComponent<BindingMap>();
+            var root = map.Require<RectTransform>("productLight");
+            for (var t=root.parent; t!=render.Root.transform; t=t.parent) t.gameObject.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            var effects = typeof(ShopWindow).Assembly.GetType("AstralOath.Client.Shop.ShopProductEffects",true);
+            effects.GetMethod("Bind",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{owner,map});
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var sparks = root.GetComponentsInChildren<Image>();
+            Assert.Greater(sparks.Length,2);
+            Assert.IsTrue(sparks.All(image=>!image.raycastTarget));
+            var alpha = sparks.Select(image=>image.canvasRenderer.GetAlpha()).ToArray();
+            var positions = sparks.Select(image=>image.rectTransform.anchoredPosition).ToArray();
+            yield return new WaitForSecondsRealtime(.23f);
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(sparks.Where((image,i)=>Mathf.Abs(alpha[i]-image.canvasRenderer.GetAlpha())>.025f).Any());
+            Assert.IsTrue(sparks.Where((image,i)=>(positions[i]-image.rectTransform.anchoredPosition).magnitude>.1f).Any());
+            owner.Dispose();
+            yield return null;
+            Assert.IsFalse(root.gameObject.activeSelf);
+        }
+
         [UnityTest,Timeout(150000)] public IEnumerator ActualShopItemGridOffersAndLocalDialogsKeepGeometry()
         {
             var contract=Contract();var spec=contract;string phase=Environment.GetEnvironmentVariable("ASTRAL_SHOP_ITEM_PHASE")??"Before";Assert.That(phase=="Before"||phase=="After",Is.True);var source=AssetDatabase.LoadAssetAtPath<GameObject>(ItemAsset);var targets=Sources(source,spec);var slots=Slots(source,spec);var windowSource=AssetDatabase.LoadAssetAtPath<GameObject>(Asset);string beforeHash=Hash(ItemAsset),metaHash=Hash(ItemAsset+".meta");Assert.That(Hash(Asset),Is.EqualTo((string)spec["windowSha256"]));Assert.That(Hash(Asset+".meta"),Is.EqualTo((string)spec["windowMetaSha256"]));if(phase=="Before")Assert.That(beforeHash,Is.EqualTo((string)spec["sha256"]));Assert.That(metaHash,Is.EqualTo((string)spec["metaSha256"]));

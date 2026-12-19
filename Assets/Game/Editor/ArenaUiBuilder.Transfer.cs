@@ -64,10 +64,10 @@ namespace AstralOath.Editor
             Text(page,"ResourceHeading",TransferKey+"preview",28,.058f,.812f,.23f,.049f,new Color32(192,158,109,255));
             for (int i=0;i<5;i++)
             {
-                var slot = Area(page,"Reward"+i,.058f+i*.054f,.865f,.049f,.088f);
+                var slot = Area(page,"Reward"+i,0,0,1,1);
                 keys.Add(("frame"+i,Paint(slot,null,Color.white)));
                 keys.Add(("icon"+i,Picture(slot,"Icon",null,0,0,1,1,true)));
-                keys.Add(("count"+i,Text(slot,"Quantity",null,26,-.15f,.78f,1.30f,.36f,Color.white,TextAlignmentOptions.Center)));
+                keys.Add(("count"+i,Text(slot,"Quantity",null,26,0,0,1,1,Color.white,TextAlignmentOptions.Center)));
             }
             var options = Button(Area(page,"Options",0,0,1,1),CommonArt("_btn_small_white"),Color.white);
             Picture((RectTransform)options.transform,"Gear",Load<Sprite>(Arena+"Res/Textures/LobbyControls/IconQuickSetting.png"),
@@ -96,8 +96,25 @@ namespace AstralOath.Editor
             TransferFilterStyle(filter);
             filter.gameObject.SetActive(false);
             Bind(page,keys.ToArray());
-            outer.Add(("transfer",page.GetComponent<BindingMap>()));
+            var transfer=page.GetComponent<BindingMap>();
+            PlaceTransferRewards(transfer);
+            outer.Add(("transfer",transfer));
             page.gameObject.SetActive(false);
+        }
+
+        static void PlaceTransferRewards(BindingMap transfer)
+        {
+            // At 01:41 the item fills the 63-unit face. The outer 6 px on each
+            // side of the 96 px ItembgStuff texture are reserved for shadow.
+            const float inset=6f/96f, face=1f-2f*inset;
+            for(int i=0;i<5;i++)
+            {
+                var frame=transfer.Require<Image>("frame"+i);
+                frame.preserveAspect=true;
+                Place(frame.rectTransform,(69f+69f*i)/1280f,620f/720f,72f/1280f,72f/720f);
+                Place(transfer.Require<Image>("icon"+i).rectTransform,inset,inset,face,face);
+                Place(transfer.Require<GameText>("count"+i).rectTransform,-5f/72f,52f/72f,82f/72f,23f/72f);
+            }
         }
 
         static void StyleTransferTitle(GameText heading)
@@ -195,6 +212,7 @@ namespace AstralOath.Editor
                 ConfigureTransferShade(modal.GetComponent<Image>());
                 var transfer=map.Require<BindingMap>("transfer");
                 var page=(RectTransform)transfer.transform;
+                PlaceTransferRewards(transfer);
                 TransferListShade(page);
                 PlaceTransferOptions((RectTransform)transfer.Require<GameButton>("options").transform);
                 TransferFilterStyle((RectTransform)transfer.Require<GameObject>("filter").transform);

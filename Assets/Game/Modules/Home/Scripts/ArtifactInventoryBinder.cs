@@ -14,10 +14,10 @@ namespace AstralOath.Client.Home
     internal sealed partial class ArtifactInventoryBinder
     {
         private const string Prefix = "home.artifacts.";
-        private const int Columns = 2;
+        private int Columns => bag && !pickingMaterial && bagOptions.options[3] ? 3 : 2;
         private float CellWidth => Mathf.Clamp(scroll.viewport.rect.width / Columns, 1, 400f * 1.5f);
         private float CardWidth => Mathf.Min(358f * 1.5f, CellWidth * .96f);
-        private float RowHeight => CardWidth * (145f / 358f);
+        private float RowHeight => CardWidth * (136f / 358f);
         private Vector2 lastBrowserSize;
         private static readonly string[] FilterClasses =
             { null, "", "warrior", "knight", "thief", "ranger", "mage", "soul_weaver" };
@@ -32,6 +32,7 @@ namespace AstralOath.Client.Home
         private readonly Func<string, string> heroName;
         private readonly Action<Image,string> heroPortrait;
         private readonly Action onChanged;
+        internal Action<string> ShowNotice { private get; set; }
         private readonly ScrollRect scroll;
         private readonly RectTransform browser;
         private readonly EquipmentSlotBinder equipmentSlot;
@@ -75,6 +76,7 @@ namespace AstralOath.Client.Home
             this.onChanged = onChanged;
             scroll = ui.Get<ScrollRect>("Items");
             browser = ui.Get<RectTransform>("Browser");
+            saleRewards = ui.Get<BindingMap>("SaleRewards");
             for (int i = 1; i < classIcons.Length; ++i)
                 classIcons[i] = ui.Get<Image>("ClassIcon" + i).sprite;
         }
@@ -90,6 +92,7 @@ namespace AstralOath.Client.Home
             BindHeroEquipment(scope);
             BindListOptions(scope);
             BindBagDetail(scope);
+            BindSale(scope);
             BindEnhancement(scope);
             foreach (string action in ArtifactInventoryBindings.Actions)
                 ui.ActionLabel(action).Bind(locale, scope, Prefix + action);
@@ -177,6 +180,7 @@ namespace AstralOath.Client.Home
         {
             if (!bag) return;
             CloseListOptions();
+            SetOrganizing(false);
             bag = active = false;
             paintingOpen = false;
             pending = null;
@@ -244,6 +248,12 @@ namespace AstralOath.Client.Home
                     failure = null;
                     Refresh(reset: false);
                 }
+                return true;
+            }
+            if (organizing)
+            {
+                if (saleMenu.activeSelf) ShowSaleMenu(false);
+                else { SetOrganizing(false); Refresh(false); }
                 return true;
             }
             return ClosePicker();
@@ -347,8 +357,10 @@ namespace AstralOath.Client.Home
 
             var candidates = snapshot?.artifacts?.Where(CanDisplay) ?? Enumerable.Empty<ArtifactInventoryItem>();
             visible = OrderedArtifacts(candidates, bagOptions);
+            DrawSaleTools(bag && !picker);
             selected = pickingMaterial ? pending.Item :
-                visible.FirstOrDefault(item => item.instanceId == selected?.instanceId) ?? visible.FirstOrDefault();
+                visible.FirstOrDefault(item => item.instanceId == selected?.instanceId) ??
+                (organizing ? visible.LastOrDefault(item => saleIds.Contains(item.instanceId)) : visible.FirstOrDefault());
             scroll.content.sizeDelta = new Vector2(0, Mathf.CeilToInt((float)visible.Length / Columns) * RowHeight);
             if (reset)
             {
@@ -400,6 +412,7 @@ namespace AstralOath.Client.Home
                 float available = sortRect.TransformPoint(new Vector3(sortRect.rect.xMin,0)).x - strip.position.x;
                 float inCanvasUnits = available / Mathf.Max(.001f,strip.parent.lossyScale.x);
                 strip.localScale = Vector3.one * Mathf.Clamp01((inCanvasUnits-8f)/strip.rect.width);
+                saleBar.localScale = Vector3.one * Mathf.Clamp01((inCanvasUnits-8f)/saleBar.rect.width);
             }
             // At the 720-line source height the bag detail is 399 wide, 29 from the right and 142 from the top.
             float side = Mathf.Min(399f * 1.5f, size.x * (picker ? .36f : .34f));
@@ -414,7 +427,7 @@ namespace AstralOath.Client.Home
             list.anchorMin = Vector2.zero;
             list.anchorMax = Vector2.one;
             list.offsetMin = new Vector2(picker ? 21 : Mathf.Min(150f * 1.5f, size.x * .145f), picker ? 15 : 0);
-            list.offsetMax = new Vector2(-margin - side - 18, -top - 5);
+            list.offsetMax = new Vector2(-margin - side - 18, -top - (picker ? 5 : 19));
         }
 
         private void DrawCards()
@@ -439,6 +452,11 @@ namespace AstralOath.Client.Home
                     }
                     if (pending != null) return;
                     selected = card.Item;
+                    if (organizing)
+                    {
+                        ToggleSaleItem(selected);
+                        return;
+                    }
                     if (failure != null)
                     {
                         failure = null;
@@ -467,7 +485,9 @@ namespace AstralOath.Client.Home
                 card.Root.anchoredPosition = new Vector2(col * CellWidth + 4, -(index / Columns) * RowHeight);
                 int role = Array.IndexOf(FilterClasses, entry.template.HeroClass);
                 var roleIcon = role > 0 ? classIcons[role] : null;
-                card.Display(item, entry, roleIcon, ArtifactSkillLevel(item), item == selected);
+                bool marked = organizing && saleIds.Contains(item.instanceId);
+                card.Display(item, entry, roleIcon, ArtifactSkillLevel(item), organizing ? marked : item == selected);
+                card.MarkForSale(saleMark, marked);
                 card.BindWearer(HasWearer(item)?item.heroInstanceId:null,heroPortrait);
             }
         }
@@ -479,6 +499,9 @@ namespace AstralOath.Client.Home
             ui.Get<Image>("EmptyPlate").enabled = entry == null;
             ui.Get<GameObject>("EmptyIcon").SetActive(entry == null && !failed && !loading);
             ui.Get<GameObject>("EmptyMessage").SetActive(entry == null && !failed && !loading);
+            if (entry == null)
+                ui.Get<GameObject>("EmptyMessage").GetComponent<GameText>().text = locale.Resolve(
+                    organizing ? Prefix + "noSelection" : "home.hero_inventory.empty_artifacts");
             if (entry == null) return;
             var template = entry.template;
             SetImage(ui.Get<Image>("Portrait"), entry.card);
@@ -496,12 +519,14 @@ namespace AstralOath.Client.Home
                 ? Format("wearing", heroName(selected.heroInstanceId)) : locale.Resolve(Prefix + "unassigned");
             ui.Action("equip").gameObject.SetActive(pickerHero != null);
             ui.Action("equip").interactable = pickerHero != null && selected.heroInstanceId != pickerHero.instanceId;
-            ui.Action("unequip").gameObject.SetActive(HasWearer(selected));
+            ui.Action("unequip").gameObject.SetActive(!organizing && (bag || HasWearer(selected)));
             ui.ActionLabel("unequip").text = locale.Resolve("home.gear.singleRemove");
             ui.Action("unequip").interactable = HasWearer(selected);
             ui.Action("lock").interactable = !busy && !loading && !failed;
             ui.ActionLabel("lock").text = locale.Resolve(Prefix + (selected.locked ? "unlock" : "lock"));
-            ui.Action("sell").interactable = !busy && !loading && !failed && !selected.locked && !HasWearer(selected);
+            ui.Action("sell").gameObject.SetActive(!organizing);
+            ui.Action("sell").interactable = !busy && !loading && !failed && CanSell(selected);
+            ui.Action("enhance").gameObject.SetActive(!organizing);
             ui.Action("enhance").interactable = selected.level < 30;
             ui.ActionLabel("enhance").text = locale.Resolve(Prefix +
                 (selected.level >= 15 + 3 * selected.limitBreaks && selected.limitBreaks < 5 ? "limit_break" : "enhance"));
@@ -541,6 +566,7 @@ namespace AstralOath.Client.Home
             var oldTitle = ui.Get<GameText>("ConfirmTitle");
             oldTitle.transform.parent.gameObject.SetActive(!selling);
             sale.gameObject.SetActive(selling);
+            DrawSaleRewards(pending.SaleItems);
             var title = selling ? sale.Require<GameText>("title") : oldTitle;
             var body = selling ? sale.Require<GameText>("body") : ui.Get<GameText>("ConfirmText");
             var confirm = selling ? sale.Require<GameButton>("confirm") : ui.Action("confirm");
@@ -559,7 +585,7 @@ namespace AstralOath.Client.Home
             }
             string summary = pending.Action switch
             {
-                "sell" => Format("sell_quote", template.Name, template.SellGold, template.SellPowder),
+                "sell" => Format("sell_quote", pending.SaleItems.Length),
                 "equip" when HasWearer(item) => Format("transfer_quote", template.Name,
                     heroName(item.heroInstanceId), heroName(pending.Hero)),
                 "equip" => Format("equip_quote", template.Name, heroName(pending.Hero)),
@@ -617,6 +643,8 @@ namespace AstralOath.Client.Home
                 {
                     "equip" => api.EquipAsync(id, request.Id, request.Hero, token),
                     "unequip" => api.UnequipAsync(id, request.Id, token),
+                    "sell" when request.Batch => api.SellManyAsync(
+                        request.SaleItems.Select(item => item.instanceId).ToArray(), request.Id, token),
                     "sell" => api.SellAsync(id, request.Id, token),
                     _ => api.EnhanceAsync(id, request.Id, new[] { request.Material }, token)
                 });
@@ -627,6 +655,7 @@ namespace AstralOath.Client.Home
                     "unequip" => GameUiFeedback.Sound.EquipRemove,
                     _ => GameUiFeedback.Sound.Silent
                 });
+                if (request.Batch) SetOrganizing(false);
                 pending = null;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
@@ -679,13 +708,19 @@ namespace AstralOath.Client.Home
         {
             internal readonly string Action, Id, Hero;
             internal readonly ArtifactInventoryItem Item;
+            internal readonly ArtifactInventoryItem[] SaleItems;
+            internal readonly bool Batch;
             internal ArtifactInventoryMaterial Material;
             internal bool Submitted;
 
-            internal Pending(string action, ArtifactInventoryItem item, string hero)
+            internal Pending(string action, ArtifactInventoryItem item, string hero) : this(action,item,hero,null) { }
+
+            internal Pending(string action, ArtifactInventoryItem item, string hero, ArtifactInventoryItem[] batch)
             {
                 Action = action;
                 Item = item;
+                Batch = batch != null;
+                SaleItems = action == "sell" ? batch ?? new[] { item } : null;
                 Hero = hero;
                 Id = Guid.NewGuid().ToString("N");
             }

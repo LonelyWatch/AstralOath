@@ -20,11 +20,15 @@ namespace AstralOath.Client.FoundationDemo
         private RectTransform Banner => Bindings.Require<Image>("surface").rectTransform;
         public override void Validate(){_=Dismiss;_=Title;_=Message;_=CloseLabel;_=Banner;}
 
-        internal WindowFade OpenBanner(BindingScope opening)
+        internal BindingMap RankCap=>Bindings.Require<BindingMap>("rankCap");
+
+        internal WindowFade OpenBanner(BindingScope opening,bool rankCap=false)
         {
             // The SourceOverlay material on the prefab already converts coverage to linear light.
             // Reapplying that conversion here would erase the background when the banner opens.
-            var banner = Banner;
+            Banner.gameObject.SetActive(!rankCap);
+            RankCap.gameObject.SetActive(rankCap);
+            var banner = rankCap ? (RectTransform)RankCap.transform : Banner;
             var scale = banner.localScale;
             var copy = new CanvasGroup[banner.childCount];
             for (int i = 0; i < copy.Length; i++)

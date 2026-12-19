@@ -184,6 +184,34 @@ namespace AstralOath.Editor
             return root;
         }
 
+        // Patch just the difficulty row without rebuilding other pages or importing their art.
+        public static void GenerateStageCompletion()
+        {
+            const string path = Prefabs + "DungeonMenu.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var row = root.GetComponent<BindingMap>().Require<BindingMap>("stageTemplate");
+                var check = StageCompletion((RectTransform)row.transform);
+                MergeReadyBindings(row, new List<(string, Object)> { ("completed", check) });
+                if (!PrefabUtility.SaveAsPrefabAsset(root, path)) throw new IOException("Could not update " + path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        static Image StageCompletion(RectTransform stage)
+        {
+            // dungeon_stage_item / n_completed uses 30 x 22 at 90% in source coordinates.
+            var current = stage.Find("Completed");
+            var check = current ? current.GetComponent<Image>() : Box(stage, "Completed", Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            Place(check.rectTransform, new Vector2(-130.5f, -16.5f), new Vector2(40.5f, 29.7f));
+            check.sprite = Load<Sprite>(Common + "Textures/HeroRoster/CmIconCheckB.png");
+            check.color = new Color32(107, 193, 27, 255);
+            check.raycastTarget = false;
+            check.gameObject.SetActive(false);
+            return check;
+        }
+
         static GameObject BuildMenu(DungeonUiArt art)
         {
             var keys = new List<(string, Object)>(); var root = Page("DungeonMenu", art, true, out var body, keys);
@@ -269,7 +297,7 @@ namespace AstralOath.Editor
             var cost=Text(stage,"Cost",new Vector2(0,-51),new Vector2(294,30),18,TextAlignmentOptions.MidlineRight);cost.color=new Color32(173,182,178,255);
             var locked=Picture(stage,"Locked",Load<Sprite>("Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtclock.png"),new Vector2(-130,-21),new Vector2(28,32));locked.preserveAspect=true;
             var choice=Picture(stage,"Selected",Load<Sprite>(Common+"Textures/Popup/Select.png"),Vector2.zero,new Vector2(338,140));choice.type=Image.Type.Sliced;choice.gameObject.SetActive(false);
-            Bind(stage.gameObject,("button",button),("title",title),("cost",cost),("gate",gate),("locked",locked.gameObject),("selected",choice.gameObject));
+            Bind(stage.gameObject,("button",button),("title",title),("cost",cost),("gate",gate),("locked",locked.gameObject),("selected",choice.gameObject),("completed",StageCompletion(stage)));
             keys.Add(("stageTemplate",stage.GetComponent<BindingMap>()));stage.gameObject.SetActive(false);
             var selector=Box(stages,"Types",new Vector2(-206.25f,0),new Vector2(412.5f,0));
             selector.anchorMin=new Vector2(1,0);selector.anchorMax=Vector2.one;

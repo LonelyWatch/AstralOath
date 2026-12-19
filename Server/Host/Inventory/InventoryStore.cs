@@ -8,7 +8,8 @@ using MySqlConnector;
 namespace AstralOath.Server.Inventory;
 
 internal sealed partial class InventoryStore(string? connectionString, ArtifactCatalog? artifactCatalog = null,
-    ArenaBattleCatalog? heroes = null, bool development = false, bool grantTrainingEquipment = false)
+    ArenaBattleCatalog? heroes = null, bool development = false, bool grantTrainingEquipment = false,
+    Summon.SummonStore? commerceSummon = null, TimeProvider? commerceClock = null, Mail.MailStore? commerceMail = null)
 {
     internal const int DefaultCapacity = 1000;
 

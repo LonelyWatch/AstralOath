@@ -1,5 +1,9 @@
 # BattleScene
 
+## 2026-12-19 竞技场开场的同名技能图标
+
+`BattleSimulationPreview` 按索引顺序保留同名精灵的第一项。第 8 关复现中，怪物资源和英雄资源分别持有同名的 `sk_m0003_i`，像素一致而资源标识不同。客户端原先把重复名称当成构造错误，服务端已受理的挑战在开场中断。保留两份原资源，继续复用原挑战请求号。回归见 `PreviewSkillTests`。
+
 ## 暂停时的背景
 
 `DungeonPause.prefab` 由 `DungeonPauseAuthor.Generate` 生成。独立遮罩只作用于暂停菜单下方。美术校对使用暂停前后仍在相同位置的场景区域。暂停时消失的 HUD 不适合作为背景亮度基准。

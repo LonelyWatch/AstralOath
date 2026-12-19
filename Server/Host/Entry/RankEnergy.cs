@@ -24,6 +24,7 @@ internal sealed class RankEnergy
     private bool ledgerReady;
 
     internal int Balance { get; private set; }
+    internal int CurrentRank => rules.Level(Experience);
     internal int NaturalCap => clock.NaturalCap;
     internal int AbsoluteCap => clock.AbsoluteCap;
     internal long Revision => clock.Revision;

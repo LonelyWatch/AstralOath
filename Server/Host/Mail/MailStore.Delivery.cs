@@ -23,28 +23,37 @@ internal sealed partial class MailStore
 
     // Only trusted inventory definitions may supply these rewards. Client-authored drafts
     // still use the normal mail catalog and its much narrower allowlist.
-    internal async Task<string> DeliverRookieRewards(MySqlConnection db, MySqlTransaction tx, string player,
-        MailReward[] rewards, CancellationToken ct)
+    internal Task<string> DeliverRookieRewards(MySqlConnection db, MySqlTransaction tx, string player,
+        MailReward[] rewards, CancellationToken ct) =>
+        DeliverInventoryRewards(db, tx, player, rewards, "attendance.rookie", "rookieAttendance",
+            "萌新玩家签到活动", "签到奖励已送达，请查收附件。\n", ct);
+
+    internal Task<string> DeliverShopRewards(MySqlConnection db, MySqlTransaction tx, string player, string title,
+        MailReward[] rewards, CancellationToken ct) =>
+        DeliverInventoryRewards(db, tx, player, rewards, "shop.exchange", "shopPack", title, "", ct);
+
+    private async Task<string> DeliverInventoryRewards(MySqlConnection db, MySqlTransaction tx, string player,
+        MailReward[] rewards, string source, string template, string title, string prefix, CancellationToken ct)
     {
         var items = MailCatalog.Merge(rewards);
         if (items.Length is 0 or > 20 || items.Any(r => r.Kind is not ("material" or "currency") ||
                 r.Quantity is < 1 or > 1_000_000) || items.Sum(r => (long)r.Quantity) > 10_000_000)
-            throw new EntryProblem(503, "attendance_config_invalid");
+            throw new EntryProblem(503, source == "shop.exchange" ? "shop_config_invalid" : "attendance_config_invalid");
         // Settlement uses canonical merged rewards. The inbox uses the first attachment as its icon.
         var attachments = items.OrderBy(item =>
             Array.FindIndex(rewards, r => r.Kind == item.Kind && r.Key == item.Key)).ToArray();
         var contents = string.Join("\n", attachments.Select(item => $"{item.Name} ×{item.Quantity}"));
-        var letter = catalog.Freeze(new MailDraft(SenderId: "courier", Title: "萌新玩家签到活动",
-            Body: "签到奖励已送达，请查收附件。\n" + contents, ExpiresInDays: 30)) with
+        var letter = catalog.Freeze(new MailDraft(SenderId: "courier", Title: title,
+            Body: prefix + contents, ExpiresInDays: 30)) with
         {
-            TemplateId = "rookieAttendance", Attachments = attachments, Rewards = items
+            TemplateId = template, Attachments = attachments, Rewards = items
         };
         await Lock(db, tx, player, ct);
         var now = await Utc(db, tx, ct);
         await Expire(db, tx, player, now, ct);
         string preview = NewId(), batch = NewId();
         var expiry = now.AddDays(letter.ExpiresInDays);
-        await SavePreview(db, tx, preview, "attendance.rookie", "system", letter, [player], 0, 0, now, ct);
+        await SavePreview(db, tx, preview, source, "system", letter, [player], 0, 0, now, ct);
         await CreateBatch(db, tx, preview, batch, expiry, now, ct);
         return await Deliver(db, tx, player, batch, letter, expiry, now, ct);
     }

@@ -13,11 +13,22 @@ namespace AstralOath.Client.Home
         internal RectTransform Root { get; }
         internal GameButton Button => view.Select;
         internal ArtifactInventoryItem Item { get; private set; }
+        private GameObject saleMark;
+        private Color selectionInk;
+
+        internal void MarkForSale(GameObject template, bool marked)
+        {
+            if (marked && !saleMark)
+                saleMark = Object.Instantiate(template, Root, false);
+            if (saleMark) saleMark.SetActive(marked);
+            view.Selection.color = marked ? new Color32(235,211,151,225) : selectionInk;
+        }
 
         internal ArtifactInventoryCardBinder(GameObject instance)
         {
             Root = (RectTransform)instance.transform;
             view = new ArtifactInventoryCard(instance);
+            selectionInk = view.Selection.color;
             layout = instance.GetComponent<ArtifactCardLayout>();
             if (!layout) throw new System.InvalidOperationException("神器卡缺少原生布局。");
             layout.Arrange();

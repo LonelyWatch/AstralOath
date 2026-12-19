@@ -34,7 +34,7 @@ internal sealed partial class SummonStore
                 (row.GetProperty("name").GetString()!, row.GetProperty("icon").GetString()!), StringComparer.Ordinal);
     }
 
-    private static readonly string[] GmMaterials = new[] { "gold", "lesserCharm", "greaterCharm", "epicCharm", "bottle", "powder", "energy" }
+    private static readonly string[] GmMaterials = new[] { "gold", "lesserCharm", "greaterCharm", "epicCharm", "bottle", "powder", "energy", "voucher" }
         .Concat(EquipmentEnhancementCatalog.Rules.Materials.Select(material => material.Id)).ToArray();
     private static readonly Dictionary<string, string> GmWalletColumns = new(StringComparer.Ordinal)
     {

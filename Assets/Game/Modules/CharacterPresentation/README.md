@@ -1,5 +1,9 @@
 # CharacterPresentation
 
+## 2026-12-19 待机预览的主线程开销
+
+角色预览在主线程取 `TextAsset.bytes` 的独立副本。后台任务只读取该副本，在确认导出结构后提取待机片段并解码，未知格式保留完整内容。返回时校验取消状态，纹理和材质仍在主线程访问。战斗使用完整动画。回归见 `CharacterUiArtTests`。涉及稳定层的改动需随新母包发布。
+
 怪物行动者半身横图与小头像分别登记在 Res/Monsters/MonsterArt.json，复用同一来源的变体共享纹理。导入及引用校验见[怪物工具](../../../../Tools/Monsters/README.md)。
 
 角色专属界面素材按 ID 和用途读取，小头像分组按 `(角色数字 ID - 1) / 32` 向下取整。增量接入时保留既有 GUID 和分组，检查 `HeroUiYooLoadTests` 的逐角色释放记录。

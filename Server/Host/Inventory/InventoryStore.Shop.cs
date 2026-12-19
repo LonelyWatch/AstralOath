@@ -4,16 +4,53 @@ using System.Text.Json;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Shop;
+using AstralOath.Server.Mail;
+using AstralOath.Server.Summon;
 using MySqlConnector;
 
 namespace AstralOath.Server.Inventory;
 
 internal sealed partial class InventoryStore
 {
+    TimeProvider ShopTime => commerceClock ?? TimeProvider.System;
+
     internal Task<CommercePage> ReadShop(string player, string category, CancellationToken ct)
     {
-        var quote = CommerceCatalog.Get(category);
-        return CommerceTransaction(player, (db, tx) => CommercePageFor(db, tx, player, quote, ct), ct);
+        var source = CommerceCatalog.Get(category);
+        return CommerceTransaction(player, async (db, tx) =>
+        {
+            var now = ShopTime.GetUtcNow();
+            var energy = await RankEnergy.Read(db, tx, player, ct);
+            var active = await ActiveShop(db, tx, player, source, energy.CurrentRank, now, ct);
+            return await CommercePageFor(db, tx, player, active, energy, now, ct);
+        }, ct);
+    }
+
+    async Task<CommerceQuote> ActiveShop(MySqlConnection db, MySqlTransaction tx, string player, CommerceQuote source,
+        int rank, DateTimeOffset now, CancellationToken ct)
+    {
+        Dictionary<int, DateTimeOffset>? milestones = null;
+        if (source.Category == "packs")
+        {
+            milestones = new();
+            // A rank-up audit records the final rank. One XP award can cross several thresholds.
+            // Accounts predating the audit use account creation time, never the opening of the shop.
+            using var query = Command(db, tx, """
+                SELECT levels.`rank`, COALESCE(MIN(a.occurred_at),p.created_at)
+                FROM arena_player p CROSS JOIN player_rank_level_config levels
+                LEFT JOIN game_operation_audit a ON a.actor_type='arena_player' AND a.actor_id=p.id
+                  AND a.operation='account.rank_up' AND a.subject_type='account_rank'
+                  AND CAST(a.subject_id AS UNSIGNED)>=levels.`rank`
+                WHERE p.id=@player AND levels.`rank`<=@rank
+                GROUP BY levels.`rank`,p.created_at
+                """, player);
+            query.Parameters.AddWithValue("@rank", rank);
+            await using var reader = await query.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+                milestones[reader.GetInt32(0)] = new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc));
+        }
+        var banners = source.Items.Any(item => item.Pickup) ? commerceSummon!.CurrentBanners(now) : [];
+        return CommerceCatalog.Active(source, now, Catalog, banners, rank, milestones);
     }
 
     internal async Task<CommerceReceipt> Exchange(string player, CommerceBuy input, bool walletOnly, CancellationToken ct)
@@ -38,31 +75,67 @@ internal sealed partial class InventoryStore
                         ?? throw new InvalidDataException("Invalid commerce receipt.");
                 }
             }
-            var (quote, item) = CommerceCatalog.Offer(command.OfferId);
-            if (walletOnly && quote.Category != "wallet") throw new EntryProblem(400, "invalid_shop_offer");
-            if (item.Payment == "cash") throw new EntryProblem(409, "cash_payment_unavailable");
-            if (item.Payment != "exchange") throw new EntryProblem(400, "invalid_shop_offer");
+            var source = CommerceCatalog.Offer(command.OfferId).Quote;
+            if (walletOnly && source.Category != "wallet") throw new EntryProblem(400, "invalid_shop_offer");
+            var energy = await RankEnergy.Read(db, tx, player, ct);
+            var now = ShopTime.GetUtcNow();
+            var quote = await ActiveShop(db, tx, player, source, energy.CurrentRank, now, ct);
             if (quote.Revision != command.Revision) throw new EntryProblem(409, "quote_changed");
-            string period = ShopCatalog.PeriodKey(item.Period, DateTimeOffset.UtcNow);
-            int used = await CommerceBought(db, tx, player, quote.Category, item, period, ct);
+            var item = quote.Items.FirstOrDefault(x => x.Id == command.OfferId) ?? throw new EntryProblem(409, "quote_changed");
+            if (item.Payment != "exchange") throw new EntryProblem(400, "invalid_shop_offer");
+            if (item.RankLocked) throw new EntryProblem(409, "shop_rank_locked");
+            string period = item.PeriodKey ?? ShopCatalog.PeriodKey(item.Period, now);
+            var bought = await CommerceBought(db, tx, player, quote.Category, [item], now, ct);
+            int used = bought.GetValueOrDefault(item.Id);
             if (item.Limit > 0 && command.Quantity > item.Limit - used) throw new EntryProblem(409, "shop_limit");
             long totalPrice = (long)item.Price * command.Quantity;
-            long totalGrant = (long)item.Quantity * command.Quantity;
+            long totalGrant = (long)item.Quantity * command.Quantity + (used == 0 ? item.BonusQuantity : 0);
             if (totalPrice > CommerceCatalog.BalanceLimit || totalGrant > CommerceCatalog.BalanceLimit)
                 throw new EntryProblem(409, "resource_overflow");
-            var energy = await RankEnergy.Read(db, tx, player, ct);
             var currencies = await CommerceCurrencies(db, tx, player, energy, ct);
-            long owned = item.Material == "energy" ? energy.Balance : item.Material == "flags"
-                ? currencies["flags"] : (await ReadMaterialBalances(db, tx, player, ct)).GetValueOrDefault(item.Material);
-            int ceiling = item.Material == "energy" ? energy.AbsoluteCap : CommerceCatalog.BalanceLimit;
-            if (owned + totalGrant > ceiling) throw new EntryProblem(409, "resource_overflow");
             if (currencies.GetValueOrDefault(item.Currency) < totalPrice) throw new EntryProblem(409, "insufficient_currency");
+            var rewards = new List<CommerceReward> { new(item.Material, (int)totalGrant) };
+            foreach (var extra in item.ExtraRewards ?? [])
+            {
+                long extraCount = (long)command.Quantity * extra.Quantity;
+                if (extraCount > CommerceCatalog.BalanceLimit) throw new EntryProblem(409, "resource_overflow");
+                rewards.Add(new(extra.Id, (int)extraCount));
+            }
             string operation = Guid.NewGuid().ToString("N");
             await BeginOperation(db, tx, player, operation, digest, ct);
-            await CommerceDebit(db, tx, player, item.Currency, (int)totalPrice, operation, ct);
-            if (item.Material == "energy") await energy.Change((int)totalGrant, operation, ct);
-            else if (item.Material == "flags") await PlayerFlags.Change(db, tx, player, (int)totalGrant, ct);
-            else await PostMaterial(db, tx, player, operation, item.Material, (int)totalGrant, ct);
+            if (totalPrice > 0) await CommerceDebit(db, tx, player, item.Currency, (int)totalPrice, operation, ct);
+            string? deliveryId = null;
+            if (quote.Category == "packs")
+            {
+                var items = (await GrowthBagFor(db, tx, player, ct)).Items.ToDictionary(row => row.ItemId);
+                var attachments = rewards.Select(reward =>
+                {
+                    var info = items.GetValueOrDefault(reward.Id) ?? throw new EntryProblem(503, "shop_config_invalid");
+                    return new MailReward(RewardKind(reward.Id), reward.Id, reward.Quantity, info.Name, info.Icon, []);
+                }).ToArray();
+                deliveryId = await commerceMail!.DeliverShopRewards(db, tx, player, item.Name, attachments, ct);
+            }
+            else
+            {
+                var attachments = new List<MailReward>();
+                foreach (var reward in rewards)
+                {
+                    if (reward.Id == "energy")
+                    {
+                        if (energy.Balance + (long)reward.Quantity > energy.AbsoluteCap) throw new EntryProblem(409, "resource_overflow");
+                        await energy.Change(reward.Quantity, operation, ct);
+                    }
+                    else if (reward.Id == "flags") await PlayerFlags.Change(db, tx, player, reward.Quantity, ct);
+                    else
+                    {
+                        bool artifact = Catalog.TryGet(reward.Id, out var template);
+                        attachments.Add(new(artifact ? "artifact" : RewardKind(reward.Id), reward.Id, reward.Quantity,
+                            template?.Name ?? "", template?.Icon ?? "", [], Stars: template?.Stars ?? 0));
+                    }
+                }
+                if (attachments.Count != 0)
+                    await GrantRewards(db, tx, player, attachments.ToArray(), "shop-" + operation, commerceSummon!, ct);
+            }
             using (var insert = Command(db, tx, """
                 INSERT INTO commerce_exchange(player_id,realm_id,request_id,category,offer_id,period_key,purchase_quantity,
                     cost_currency,cost_quantity,grant_resource,grant_quantity,fingerprint,receipt)
@@ -76,7 +149,8 @@ internal sealed partial class InventoryStore
                 insert.Parameters.AddWithValue("@grant", totalGrant); insert.Parameters.AddWithValue("@digest", digest);
                 await insert.ExecuteNonQueryAsync(ct);
             }
-            var receipt = new CommerceReceipt(id, item.Id, command.Quantity, await CommercePageFor(db, tx, player, quote, ct));
+            var receipt = new CommerceReceipt(id, item.Id, command.Quantity,
+                await CommercePageFor(db, tx, player, quote, energy, now, ct), rewards.ToArray(), deliveryId);
             using (var save = Command(db, tx, "UPDATE commerce_exchange SET receipt=@receipt WHERE player_id=@player AND realm_id=@realm AND request_id=@id;", player))
             {
                 save.Parameters.AddWithValue("@id", id);
@@ -102,11 +176,11 @@ internal sealed partial class InventoryStore
         return result;
     }
 
-    static async Task<CommercePage> CommercePageFor(MySqlConnection db, MySqlTransaction tx, string player, CommerceQuote quote, CancellationToken ct)
+    static async Task<CommercePage> CommercePageFor(MySqlConnection db, MySqlTransaction tx, string player, CommerceQuote quote,
+        RankEnergy energy, DateTimeOffset now, CancellationToken ct)
     {
-        var energy = await RankEnergy.Read(db, tx, player, ct);
-        var currencies = await CommerceCurrencies(db, tx, player, energy, ct);
         var materials = await ReadMaterialBalances(db, tx, player, ct);
+        var currencies = await CommerceCurrencies(db, tx, player, energy, ct, materials);
         long revision;
         using (var count = Command(db, tx, """
             SELECT (SELECT COUNT(*) FROM commerce_exchange WHERE player_id=@player AND realm_id=@realm)
@@ -116,55 +190,90 @@ internal sealed partial class InventoryStore
                  + (SELECT COUNT(*) FROM arena_tower_clear WHERE player_id=@player AND realm_id=@realm)
                  + (SELECT COUNT(*) FROM shop_exchange WHERE player_id=@player AND realm_id=@realm);
             """, player)) revision = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
+        var ownedArtifacts = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (quote.Items.Any(item => item.ArtifactId != null))
+        {
+            using var inventory = Command(db, tx, """
+                SELECT template_id, COUNT(*) FROM inventory_artifact
+                WHERE player_id=@player AND realm_id=@realm GROUP BY template_id;
+                """, player);
+            await using var reader = await inventory.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct)) ownedArtifacts[reader.GetString(0)] = reader.GetInt32(1);
+        }
+        var bought = await CommerceBought(db, tx, player, quote.Category, quote.Items, now, ct);
+        int artifactRoom = ArtifactCapacity - ownedArtifacts.Values.Sum();
         var rows = new List<CommerceLine>();
         foreach (var item in quote.Items)
         {
-            string period = ShopCatalog.PeriodKey(item.Period, DateTimeOffset.UtcNow);
-            int used = item.Limit > 0 ? await CommerceBought(db, tx, player, quote.Category, item, period, ct) : 0;
+            int used = bought.GetValueOrDefault(item.Id);
             int remaining = item.Limit > 0 ? Math.Max(0, item.Limit - used) : 0;
-            int owned = item.Material == "energy" ? energy.Balance : item.Material == "flags" ? (int)currencies["flags"]
-                : item.Material == "skystones" ? (int)currencies["skystones"] : materials.GetValueOrDefault(item.Material);
+            int bonus = used == 0 ? item.BonusQuantity : 0;
+            int owned = item.ArtifactId != null ? ownedArtifacts.GetValueOrDefault(item.ArtifactId)
+                : (int)currencies.GetValueOrDefault(item.Material, materials.GetValueOrDefault(item.Material));
             long max = 0;
-            if (item.Payment == "exchange")
+            if (item.Payment == "exchange" && !item.RankLocked)
             {
                 int ceiling = item.Material == "energy" ? energy.AbsoluteCap : CommerceCatalog.BalanceLimit;
-                max = Math.Min(currencies.GetValueOrDefault(item.Currency) / item.Price,
-                    Math.Max(0, ceiling - (long)owned) / item.Quantity);
+                long room = item.ArtifactId != null ? artifactRoom :
+                    quote.Category == "packs" ? CommerceCatalog.BalanceLimit : ceiling - (long)owned;
+                max = Math.Min(item.Price == 0 ? item.Limit : currencies.GetValueOrDefault(item.Currency) / item.Price,
+                    Math.Max(0, room - bonus) / item.Quantity);
                 if (item.Limit > 0) max = Math.Min(max, remaining);
             }
             rows.Add(new(item.Id, item.Name, item.Material, item.Quantity, item.Price, item.Period, item.Limit, remaining,
-                owned, item.Entries, item.Currency, item.Description, item.Icon, item.Payment, item.DisplayPrice, (int)max, item.BonusQuantity));
+                owned, item.Entries, item.Currency, item.Description, item.Icon, item.Payment, item.DisplayPrice, (int)max, bonus,
+                item.ArtifactId, item.EndsAtUtc, item.ExtraRewards, item.RequiredRank, item.DurationDays, item.RankLocked));
         }
         return new(currencies["conquest_point"], quote.Revision, quote.Category,
             currencies.Select(row => new CommerceCurrency(row.Key, row.Value,
                 row.Key == "energy" ? checked(revision + energy.Revision) : revision,
-                row.Key == "flags" ? PlayerFlags.NaturalCap : row.Key == "energy" ? energy.NaturalCap : 0)).ToArray(), rows.ToArray());
+                row.Key == "flags" ? PlayerFlags.NaturalCap : row.Key == "energy" ? energy.NaturalCap : 0)).ToArray(), rows.ToArray(), now, energy.CurrentRank);
     }
 
-    static async Task<Dictionary<string, long>> CommerceCurrencies(MySqlConnection db, MySqlTransaction tx, string player, RankEnergy energy, CancellationToken ct)
+    static async Task<Dictionary<string, long>> CommerceCurrencies(MySqlConnection db, MySqlTransaction tx,
+        string player, RankEnergy energy, CancellationToken ct, Dictionary<string, int>? materials = null)
     {
-        var materials = await ReadMaterialBalances(db, tx, player, ct);
+        materials ??= await ReadMaterialBalances(db, tx, player, ct);
         var balances = new Dictionary<string, long>(StringComparer.Ordinal)
         {
-            ["friendship"] = materials.GetValueOrDefault("friendship"), ["leaf"] = materials.GetValueOrDefault("leif"),
-            ["gold"] = materials.GetValueOrDefault("gold"), ["energy"] = energy.Balance,
+            ["friendship"] = materials.GetValueOrDefault("friendship"),
+            ["leaf"] = materials.GetValueOrDefault("leif"),
+            ["voucher"] = materials.GetValueOrDefault("voucher"),
+            ["powder"] = materials.GetValueOrDefault("powder"),
+            ["silverTransmitStones"] = materials.GetValueOrDefault("silverTransmitStones"),
+            ["gold"] = materials.GetValueOrDefault("gold"),
+            ["energy"] = energy.Balance,
             ["flags"] = await PlayerFlags.Read(db, tx, player, ct)
         };
         using var query = Command(db, tx, """
-            SELECT COALESCE((SELECT skystones FROM summon_wallet_materials WHERE player_id=@player AND realm_id=@realm),0),
-                   COALESCE((SELECT balance FROM arena_tower_wallet WHERE player_id=@player AND realm_id=@realm AND currency_id='conquest_point'),0);
+            SELECT COALESCE(s.skystones,0),COALESCE(s.gold_transmit_stones,0),COALESCE(s.galaxy_bookmarks,0),
+                   COALESCE(s.mystic_medals,0),COALESCE(w.bookmarks,0),COALESCE(w.epic_bookmarks,0),
+                   COALESCE(a.balance,0)
+            FROM arena_player p
+            LEFT JOIN summon_wallet w ON w.player_id=p.id AND w.realm_id=@realm
+            LEFT JOIN summon_wallet_materials s ON s.player_id=p.id AND s.realm_id=@realm
+            LEFT JOIN arena_tower_wallet a ON a.player_id=p.id AND a.realm_id=@realm AND a.currency_id='conquest_point'
+            WHERE p.id=@player;
             """, player);
         await using var row = await query.ExecuteReaderAsync(ct);
         await row.ReadAsync(ct);
-        balances["skystones"] = row.GetInt32(0); balances["conquest_point"] = row.GetInt64(1);
+        string[] wallet = ["skystones", "goldTransmitStones", "galaxyBookmarks", "mysticMedals", "bookmarks", "epicBookmarks", "conquest_point"];
+        for (int i = 0; i < wallet.Length; i++) balances[wallet[i]] = row.GetInt64(i);
         return balances;
     }
 
-    static async Task CommerceDebit(MySqlConnection db, MySqlTransaction tx, string player, string currency, int amount, string operation, CancellationToken ct)
+    static string RewardKind(string id) => SummonStore.MailCurrencyKeys.Contains(id) ? "currency" : "material";
+
+    async Task CommerceDebit(MySqlConnection db, MySqlTransaction tx, string player, string currency, int amount, string operation, CancellationToken ct)
     {
-        if (currency is "friendship" or "leaf")
+        if (currency is "friendship" or "leaf" or "gold" or "silverTransmitStones" or "powder" or "voucher")
         {
             await PostMaterial(db, tx, player, operation, currency == "leaf" ? "leif" : currency, -amount, ct);
+            return;
+        }
+        if (currency == "goldTransmitStones")
+        {
+            await commerceSummon!.DebitTransmitStones(db, tx, player, amount, "shop-" + operation, ct);
             return;
         }
         if (currency == "skystones")
@@ -197,16 +306,39 @@ internal sealed partial class InventoryStore
             """, ct, ("@operation", ledgerId), ("@cost", amount));
     }
 
-    static async Task<int> CommerceBought(MySqlConnection db, MySqlTransaction tx, string player, string category, CommerceItem item, string period, CancellationToken ct)
+    // One indexed quota query for the entire page, including purchases made via the old arena endpoint.
+    static async Task<Dictionary<string, int>> CommerceBought(MySqlConnection db, MySqlTransaction tx,
+        string player, string category, CommerceItem[] items, DateTimeOffset now, CancellationToken ct)
     {
-        using var count = Command(db, tx, """
-            SELECT COALESCE(SUM(purchase_quantity),0) +
-              (SELECT COUNT(*) FROM shop_exchange WHERE player_id=@player AND realm_id=@realm AND @category='arena'
-                AND shop_id='arena' AND offer_id=@offer AND period_key=@period)
-            FROM commerce_exchange WHERE player_id=@player AND realm_id=@realm AND offer_id=@offer AND period_key=@period;
-            """, player);
-        count.Parameters.AddWithValue("@category", category); count.Parameters.AddWithValue("@offer", item.Id);
-        count.Parameters.AddWithValue("@period", period);
-        return Convert.ToInt32(await count.ExecuteScalarAsync(ct));
+        var bought = new Dictionary<string, int>(StringComparer.Ordinal);
+        var tracked = items.Where(item => item.Limit > 0 || item.BonusQuantity > 0).ToArray();
+        if (tracked.Length == 0) return bought;
+        var keys = string.Join(",", tracked.Select((_, i) => $"(@offer{i},@period{i})"));
+        var sql = $"""
+            SELECT offer_id,SUM(purchase_quantity) FROM commerce_exchange
+            WHERE player_id=@player AND realm_id=@realm AND (offer_id,period_key) IN ({keys})
+            GROUP BY offer_id
+            """;
+        if (category == "arena")
+            sql += $"""
+
+                UNION ALL
+                SELECT offer_id,COUNT(*) FROM shop_exchange
+                WHERE player_id=@player AND realm_id=@realm AND shop_id='arena' AND (offer_id,period_key) IN ({keys})
+                GROUP BY offer_id
+                """;
+        using var query = Command(db, tx, sql, player);
+        for (int i = 0; i < tracked.Length; i++)
+        {
+            query.Parameters.AddWithValue("@offer" + i, tracked[i].Id);
+            query.Parameters.AddWithValue("@period" + i, tracked[i].PeriodKey ?? ShopCatalog.PeriodKey(tracked[i].Period, now));
+        }
+        using var rows = await query.ExecuteReaderAsync(ct);
+        while (await rows.ReadAsync(ct))
+        {
+            var id = rows.GetString(0);
+            bought[id] = (int)Math.Min(int.MaxValue, rows.GetInt64(1) + bought.GetValueOrDefault(id));
+        }
+        return bought;
     }
 }

@@ -9,7 +9,8 @@ using MySqlConnector;
 
 namespace AstralOath.Server.Inventory;
 
-internal sealed record RookieChoice(string ItemId, string Kind, int Quantity, string[] TemplateIds);
+internal sealed record RookieChoice(string ItemId, string Kind, int Quantity, string[] TemplateIds,
+    double[]? Probabilities = null, int[]? Stars = null);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record RookieChoiceRequest(string? RequestId, string? TemplateId);
@@ -20,37 +21,60 @@ internal sealed partial class InventoryStore
 {
     private static string ChoiceKind(string itemId) => itemId switch
     {
-        "rookie_hero_choice" => "hero",
-        "rookie_artifact_choice" => "artifact",
+        "rookie_hero_choice" or "heroTicket45" or "heroTicket5" => "hero",
+        "rookie_artifact_choice" or "artifactTicket5" => "artifact",
         _ => throw new EntryProblem(404, "choice_not_found")
     };
 
     // Candidates span all eligible covenant wishes, not just the account's seven selections.
     // The current banner also lists Seaside Bellona, a limited hero excluded from this box.
-    private static string[] ChoiceTemplates(SummonCatalog catalog, string kind) => kind == "hero"
-        ? catalog.WishHeroCandidates.Where(id => id != "c5071").ToArray()
-        : catalog.WishArtifactCandidates;
+    private static string[] ChoiceTemplates(SummonCatalog catalog, string itemId) => itemId switch
+    {
+        "heroTicket45" => catalog.HeroTicketCandidates(),
+        "rookie_hero_choice" or "heroTicket5" => catalog.WishHeroCandidates.Where(id => id != "c5071").ToArray(),
+        _ => catalog.WishArtifactCandidates
+    };
 
-    private static async Task<int> ChoiceBalance(MySqlConnection db, MySqlTransaction tx, string player,
+    private static async Task<(int Balance, int FiveStarPercent)> ChoiceBalance(MySqlConnection db, MySqlTransaction tx, string player,
         string itemId, CancellationToken ct)
     {
         using var query = Command(db, tx, """
-            SELECT COALESCE(m.balance,0) FROM hero_growth_item_config i
+            SELECT COALESCE(m.balance,0), i.effect_value FROM hero_growth_item_config i
             LEFT JOIN inventory_artifact_material m
               ON m.material_id=i.item_id AND m.player_id=@player AND m.realm_id=@realm
             WHERE i.item_id=@item AND i.action_id='choice' AND i.category='tool';
             """, player);
         query.Parameters.AddWithValue("@item", itemId);
-        var balance = await query.ExecuteScalarAsync(ct) ?? throw new EntryProblem(404, "choice_not_found");
-        return Convert.ToInt32(balance);
+        using var reader = await query.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct)) throw new EntryProblem(404, "choice_not_found");
+        return (reader.GetInt32(0), reader.GetInt32(1));
+    }
+
+    private static bool IsRandomTicket(string itemId) => itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5";
+
+    // The preview and award must use the same grade groups, including exclusions and empty-tier checks.
+    private static int[] TicketGrades(SummonCatalog catalog, string kind, string[] candidates, int fiveStarPercent)
+    {
+        var grades = candidates.Select(id => kind == "hero" ? catalog.HeroGrades[id] : 5).ToArray();
+        if (fiveStarPercent is < 0 or > 100 || grades.Any(x => x is not (4 or 5)) ||
+            (fiveStarPercent > 0 && !grades.Contains(5)) || (fiveStarPercent < 100 && !grades.Contains(4)))
+            throw new EntryProblem(503, "invalid_ticket_pool");
+        return grades;
     }
 
     internal Task<RookieChoice> ReadChoice(string player, string itemId, SummonCatalog catalog, CancellationToken ct)
     {
         var kind = ChoiceKind(itemId);
         return InGrowthTransaction(player, async (db, tx) =>
-            new RookieChoice(itemId, kind, await ChoiceBalance(db, tx, player, itemId, ct),
-                ChoiceTemplates(catalog, kind)), ct);
+        {
+            var (balance, percent) = await ChoiceBalance(db, tx, player, itemId, ct);
+            var templates = ChoiceTemplates(catalog, itemId);
+            if (!IsRandomTicket(itemId)) return new RookieChoice(itemId, kind, balance, templates);
+            var grades = TicketGrades(catalog, kind, templates, percent);
+            int five = grades.Count(x => x == 5), four = grades.Length - five;
+            var rates = grades.Select(x => x == 5 ? percent / 100d / five : (100 - percent) / 100d / four).ToArray();
+            return new RookieChoice(itemId, kind, balance, templates, rates, grades);
+        }, ct);
     }
 
     internal Task<RookieChoiceReceipt> RedeemChoice(string player, string itemId, RookieChoiceRequest input,
@@ -62,25 +86,53 @@ internal sealed partial class InventoryStore
         if (string.IsNullOrWhiteSpace(input.TemplateId) || input.TemplateId.Length > 24)
             throw new EntryProblem(400, "invalid_choice");
 
+        var random = IsRandomTicket(itemId);
+        if (random && input.TemplateId != "random") throw new EntryProblem(400, "invalid_choice");
         var request = id.ToString("N");
         var receipt = new RookieChoiceReceipt(request, itemId, kind, input.TemplateId, 5);
         var digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { action = "inventory.choice", receipt }));
         return InGrowthTransaction(player, async (db, tx) =>
         {
             // An earlier successful request remains recoverable after the box or catalog changes.
-            if (await BeginOperation(db, tx, player, request, digest, ct)) return receipt;
-            if (!ChoiceTemplates(catalog, kind).Contains(input.TemplateId, StringComparer.Ordinal))
+            if (await BeginOperation(db, tx, player, request, digest, ct))
+            {
+                if (!random) return receipt;
+                using var previous = Command(db, tx, """
+                    SELECT template_id,stars FROM inventory_ticket_receipt
+                    WHERE player_id=@player AND realm_id=@realm AND request_id=@request;
+                    """, player);
+                previous.Parameters.AddWithValue("@request", request);
+                using var reader = await previous.ExecuteReaderAsync(ct);
+                if (!await reader.ReadAsync(ct)) throw new EntryProblem(503, "ticket_receipt_missing");
+                return receipt with { TemplateId = reader.GetString(0), Stars = reader.GetInt32(1) };
+            }
+            var candidates = ChoiceTemplates(catalog, itemId);
+            if (!random && !candidates.Contains(input.TemplateId, StringComparer.Ordinal))
                 throw new EntryProblem(400, "invalid_choice");
-            if (await ChoiceBalance(db, tx, player, itemId, ct) < 1)
-                throw new EntryProblem(409, "choice_empty");
+            var (balance, fiveStarPercent) = await ChoiceBalance(db, tx, player, itemId, ct);
+            if (balance < 1) throw new EntryProblem(409, "choice_empty");
 
-            MailReward[] reward = [new(kind, input.TemplateId, 1, "", "", [], Stars: receipt.Stars)];
+            var awarded = receipt;
+            if (random)
+            {
+                var grades = TicketGrades(catalog, kind, candidates, fiveStarPercent);
+                int stars = RandomNumberGenerator.GetInt32(100) < fiveStarPercent ? 5 : 4;
+                candidates = candidates.Where((_, index) => grades[index] == stars).ToArray();
+                string selected = candidates[RandomNumberGenerator.GetInt32(candidates.Length)];
+                awarded = receipt with { TemplateId = selected, Stars = stars };
+                await RunArtifactSql(db, tx, player, """
+                    INSERT INTO inventory_ticket_receipt(player_id,realm_id,request_id,template_id,stars)
+                    VALUES (@player,@realm,@request,@template,@stars);
+                    """, ct, ("@request", request), ("@template", selected), ("@stars", stars));
+            }
+
+            MailReward[] reward = [new(kind, awarded.TemplateId, 1, "", "", [], Stars: awarded.Stars)];
             await summon.CheckMailRewards(db, tx, player, reward, ct);
             await PostMaterial(db, tx, player, request, itemId, -1, ct);
-            await summon.PostMailRewards(db, tx, player, reward, request, "rookie-choice", ct);
+            await summon.PostMailRewards(db, tx, player, reward, request, random ? "summon-ticket" : "rookie-choice", ct);
             await OperationAudit.Record(db, tx, "inventory.choice.redeem", "arena_player", player,
                 "inventory_request", request, null, ct);
-            return receipt;
+            return awarded;
         }, ct);
     }
 }

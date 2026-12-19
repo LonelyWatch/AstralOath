@@ -195,7 +195,9 @@ namespace AstralOath.Client.FoundationDemo
         private async Task ShowArenaShopAsync(CancellationToken request, Func<Task> back, string category)
         {
             var window = shopView.Get();
-            await WaitForPageLoadAsync(window, request);
+            var products = pages.Artifacts.Get();
+            await WaitForPageLoadAsync(Task.WhenAll(window, products), request);
+            var artifacts = await products;
             var view = await window;
             await ShowPageWithMail(scope =>
             {
@@ -203,6 +205,44 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<ShopPageDto>("/api/shop/arena",null,ct),
                     (offer,id,ct) => throw new InvalidOperationException("Quantity-aware commerce must own this purchase."),back);
                 binder.ConfigureCommerce(shopIntents,ReadShopCatalogAsync,SubmitShopAsync,category);
+                binder.ArtifactProduct = id =>
+                {
+                    var item = artifacts.Find(id) ?? throw new InvalidDataException("Missing shop artifact " + id);
+                    return (item.combatIcon, item.template.Stars);
+                };
+                SocialPanel held = null;
+                void Release() { held?.Dispose(); held = null; }
+                scope.Add(Release);
+                binder.HideArtifact = Release;
+                binder.InspectArtifact = (id, origin) =>
+                {
+                    Release();
+                    var panel = held = new SocialPanel(parent, 215, scope.Token, fadePortal:false);
+                    ObserveSocial(panel.OpenAsync(async opening =>
+                    {
+                        var info = await panel.CreateViewAsync<ArtifactInformation>(views, assets, opening);
+                        opening.Token.ThrowIfCancellationRequested();
+                        new ArtifactInformationBinder(info, artifacts.Find(id), locale, opening, panel.Close, true);
+                    }));
+                };
+                binder.TicketOdds = async (id, ct) =>
+                {
+                    var options = await heroInventory.FetchChoicesAsync(id, ct);
+                    if (options?.itemId != id || options.templateIds == null || options.templateIds.Length == 0 ||
+                        options.stars?.Length != options.templateIds.Length || options.probabilities?.Length != options.stars.Length ||
+                        (options.kind != "artifact" && options.kind != "hero"))
+                        throw new InvalidDataException("Invalid ticket table " + id);
+                    var heroes = options.kind == "hero" ? await pages.Heroes.Get() : null;
+                    ct.ThrowIfCancellationRequested();
+                    return options.templateIds.Select((key,i) =>
+                    {
+                        var name = heroes ? heroes.heroes.FirstOrDefault(h => h.id == key)?.name : artifacts.Find(key)?.template.Name;
+                        var probability = options.probabilities[i];
+                        if (string.IsNullOrEmpty(name) || !(probability >= 0 && probability <= 1))
+                            throw new InvalidDataException("Unknown ticket outcome " + key);
+                        return (name, options.stars[i], (float)(probability * 100));
+                    }).ToArray();
+                };
                 binder.PurchaseReceived = grant => PresentShopGrantAsync(grant, scope.Token);
                 binder.ConfigureMotion(assets);
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
@@ -260,6 +300,9 @@ namespace AstralOath.Client.FoundationDemo
         {
             var receipt=await ReadFeature<ShopReceiptDto>("/api/shop/exchanges",JsonUtility.ToJson(command),ct);
             firstReads.ReconcileEquipment();
+            if (!string.IsNullOrEmpty(receipt.deliveryId)) QueueMailRefresh(0);
+            else if (receipt.rewards?.Any(row => pages.Artifacts.Loaded?.Find(row.id) != null) == true)
+                firstReads.InvalidateArtifacts();
             _ = RefreshAccountWalletAsync(token);
             return receipt;
         }
@@ -326,6 +369,44 @@ namespace AstralOath.Client.FoundationDemo
             try
             {
                 shopRewardPanel?.Dispose();
+                var receipt = grant.Receipt;
+                bool mailed = !string.IsNullOrEmpty(receipt.deliveryId);
+                if (mailed || receipt.rewards?.Length > 1)
+                {
+                    var art = await RookieArt();
+                    owner.ThrowIfCancellationRequested();
+                    var notice = new RewardNoticeBinder.Presentation
+                    {
+                        Title = locale.Resolve("shop.reward"),
+                        CloseLabel = SocialLabels.Text("dismiss")
+                    };
+                    if (mailed)
+                    {
+                        notice.MailedPackage = true;
+                        notice.Message = GameText.Format(locale, "shop.sent", grant.Name);
+                        notice.Items = new[] { new RewardNoticeBinder.Item
+                        {
+                            Icon = art.Icon("gm_gift"),
+                            BindInspection = (scope, origin) => BindDeliveryTooltip(scope, origin, grant)
+                        } };
+                    }
+                    else
+                    {
+                        notice.Message = locale.Resolve("shop.directRewards");
+                        notice.Items = receipt.rewards.Select(row => new RewardNoticeBinder.Item
+                        {
+                            Icon = art.Icon(row.id switch
+                            {
+                                "energy" => "to_stamina", "gold" => "token_gold",
+                                "bookmarks" => "token_ticket_rare", "stigma" => "token_stigma",
+                                "skystones" => "token_crystal", _ => row.id
+                            }) ?? art.Icon("gm_gift"),
+                            Quantity = row.quantity.ToString("N0")
+                        }).ToArray();
+                    }
+                    await ShowTransferReward(notice, owner);
+                    return;
+                }
                 panel = new SocialPanel(parent, 225, owner, fadePortal: false);
                 shopRewardPanel = panel;
                 SingleItemRewardBinder reward = null;
@@ -357,17 +438,49 @@ namespace AstralOath.Client.FoundationDemo
             }
         }
 
+        private void BindDeliveryTooltip(BindingScope scope, RectTransform origin, ShopGrant grant)
+        {
+            var map = shopView.Loaded.Root.GetComponent<BindingMap>();
+            var prefab = map.Require<BindingMap>("itemTooltip");
+            var details = string.Join("\n", grant.Receipt.rewards.Select(row =>
+                GameText.Format(locale, "shop.deliveryLine", row.quantity, locale.Resolve("shop.rewardName." + row.id))));
+            BindingMap tip = null;
+            void Hide() { if (tip) tip.gameObject.SetActive(false); }
+            scope.Add(() => { if (tip) UnityEngine.Object.Destroy(tip.gameObject); });
+            HoldTooltipBinding.Bind(origin.gameObject, scope, () =>
+            {
+                if (!tip)
+                {
+                    tip = UnityEngine.Object.Instantiate(prefab, origin.GetComponentInParent<Canvas>().transform, false);
+                    foreach (var graphic in tip.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+                    tip.Require<Image>("tooltipIcon").sprite = origin.GetComponent<Image>().sprite;
+                    tip.Require<Image>("tooltipItemBackground").sprite = map.Require<Image>("art.quality3").sprite;
+                }
+                tip.gameObject.SetActive(true);
+                float height = 228 + 28 * grant.Receipt.rewards.Length;
+                ItemTooltipBinder.Show(tip, origin, locale.Resolve("shop.nav.packages"), grant.Name,
+                    details, height, null, preferRight:true);
+            }, Hide);
+        }
+
         private async Task<Sprite> LoadShopRewardIconAsync(ShopGrant grant, BindingScope owner)
         {
+            if (!string.IsNullOrEmpty(grant.ArtifactId))
+            {
+                var artifacts = await pages.Artifacts.Get();
+                owner.Token.ThrowIfCancellationRequested();
+                return artifacts.Find(grant.ArtifactId)?.combatIcon ?? throw new InvalidDataException("Missing reward artwork.");
+            }
             bool wallet = grant.Resource == "energy" || grant.Resource == "flags";
             string address = wallet ? WalletBuy.Address : ShopWindow.Address;
             // Reacquire the source prefab and its atlas dependency for this toast. The old popup's
             // raw Sprite has already been released; retaining that Unity object cannot retain Yoo's bundle.
             var source = await assets.LoadAsync<GameObject>(address, owner);
             owner.Token.ThrowIfCancellationRequested();
-            string key = "art." + (wallet ? grant.Resource : grant.OfferId);
-            var icon = source.GetComponent<BindingMap>().Require<Image>(key).sprite;
-            if (!icon) throw new InvalidDataException("The confirmed shop reward is missing its source artwork: " + key);
+            var map = source.GetComponent<BindingMap>();
+            var icon = wallet ? map.Require<Image>("art." + grant.Resource).sprite :
+                ShopWindow.ArtFor(map, new ShopOfferDto { id = grant.OfferId, icon = grant.IconId });
+            if (!icon) throw new InvalidDataException("Missing shop reward artwork " + grant.OfferId);
             return icon;
         }
 

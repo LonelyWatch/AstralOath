@@ -24,7 +24,7 @@ namespace AstralOath.Client.Shop
             foreach (string key in new[] { "title", "instruction", "name", "kind", "remaining", "description", "price", "cancelLabel", "confirmLabel", "status" }) Get<GameText>(key);
         }
 
-        public void SetPresentation(bool cash, bool quantity)
+        public void SetPresentation(bool cash, bool quantity,bool voucher=false,bool free=false)
         {
             // This view is reused for both sheets. The inset cash dialog lifts
             // black slightly while the full-width quantity selector keeps it black.
@@ -50,9 +50,10 @@ namespace AstralOath.Client.Shop
             float w = confirm.rect.width, h = confirm.rect.height;
             SetRect(Get<Image>("costPlate").rectTransform, new Vector2(-.23f * w, 0), new Vector2(.48f * w, .64f * h));
             var icon = Get<Image>("currencyIcon");
-            icon.gameObject.SetActive(!cash);
+            icon.gameObject.SetActive(!free&&(!cash||voucher));
             SetRect(icon.rectTransform, new Vector2(-.39f * w, 0), new Vector2(.18f * w, .76f * h));
-            SetRect(Get<GameText>("price").rectTransform, new Vector2((cash ? -.23f : -.15f) * w, 0), new Vector2((cash ? .48f : .34f) * w, .76f * h));
+            bool noCurrency=free||(cash&&!voucher);
+            SetRect(Get<GameText>("price").rectTransform, new Vector2((noCurrency ? -.23f : -.15f) * w, 0), new Vector2((noCurrency ? .48f : .34f) * w, .76f * h));
             SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(.31f * w, 0), new Vector2(.34f * w, h));
         }
 

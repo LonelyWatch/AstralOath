@@ -49,11 +49,32 @@ internal sealed partial class InventoryStore
                     await EnhanceArtifact(connection, transaction, playerId, current, request, token);
                     break;
                 case "sell":
-                    await SellArtifact(connection, transaction, playerId, current, request.RequestId!, token);
+                    await CommitArtifactSale(connection, transaction, playerId, [current], request.RequestId!, token);
                     break;
             }
             await OperationAudit.Record(connection, transaction, "inventory.artifact." + action, "arena_player", playerId,
                 "inventory_artifact", instanceId, null, token);
+        }, token);
+    }
+
+    internal Task<ArtifactInventory> SellArtifacts(string playerId, ArtifactSale input, CancellationToken token)
+    {
+        var request = CanonicalId(input.RequestId);
+        if (request == DevelopmentGrantId || input.InstanceIds is not { Length: > 0 and <= ArtifactCapacity })
+            throw new EntryProblem(400, "invalid_artifact_sale");
+        var ids = input.InstanceIds.Select(CanonicalId).Order(StringComparer.Ordinal).ToArray();
+        if (ids.Distinct(StringComparer.Ordinal).Count() != ids.Length)
+            throw new EntryProblem(400, "invalid_artifact_sale");
+        var digest = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { action = "artifacts.sell", ids }));
+        return InArtifactTransaction(playerId, async (db, tx) =>
+        {
+            if (await BeginOperation(db, tx, playerId, request, digest, token)) return;
+            var owned = (await ReadOwnedArtifacts(db, tx, playerId, null, token)).ToDictionary(x => x.InstanceId);
+            var selected = ids.Select(id => owned.GetValueOrDefault(id)
+                ?? throw new EntryProblem(404, "artifact_not_found")).ToArray();
+            await CommitArtifactSale(db, tx, playerId, selected, request, token);
+            await OperationAudit.Record(db, tx, "inventory.artifact.sell_batch", "arena_player", playerId,
+                "inventory_request", request, null, token);
         }, token);
     }
 
@@ -263,16 +284,31 @@ internal sealed partial class InventoryStore
             """, token, ("@id", target.InstanceId), ("@experience", upgraded), ("@breaks", breaks));
     }
 
-    private async Task SellArtifact(MySqlConnection connection, MySqlTransaction transaction, string playerId,
-        OwnedArtifact target, string requestId, CancellationToken token)
+    private async Task CommitArtifactSale(MySqlConnection db, MySqlTransaction tx, string playerId,
+        OwnedArtifact[] targets, string requestId, CancellationToken token)
     {
-        EnsureConsumable(target);
-        var template = GetArtifactTemplate(target.TemplateId);
-        if (template.SellGold > 0)
-            await PostMaterial(connection, transaction, playerId, requestId, "gold", template.SellGold, token);
-        if (template.SellPowder > 0)
-            await PostMaterial(connection, transaction, playerId, requestId, "powder", template.SellPowder, token);
-        await DeleteArtifact(connection, transaction, playerId, target.InstanceId, token);
+        long gold = 0, powder = 0;
+        foreach (var target in targets)
+        {
+            EnsureConsumable(target);
+            var template = GetArtifactTemplate(target.TemplateId);
+            gold += template.SellGold;
+            powder += template.SellPowder;
+        }
+        var materials = await ReadMaterialBalances(db, tx, playerId, token);
+        if (gold + materials.GetValueOrDefault("gold") > int.MaxValue ||
+            powder + materials.GetValueOrDefault("powder") > int.MaxValue)
+            throw new EntryProblem(409, "resource_overflow");
+        if (gold > 0) await PostMaterial(db, tx, playerId, requestId, "gold", (int)gold, token);
+        if (powder > 0) await PostMaterial(db, tx, playerId, requestId, "powder", (int)powder, token);
+        var keys = targets.Select((_, i) => "@id" + i).ToArray();
+        using var delete = Command(db, tx, $"""
+            DELETE FROM inventory_artifact
+            WHERE player_id=@player AND realm_id=@realm AND instance_id IN ({string.Join(",", keys)});
+            """, playerId);
+        for (int i = 0; i < targets.Length; ++i) delete.Parameters.AddWithValue(keys[i], targets[i].InstanceId);
+        if (await delete.ExecuteNonQueryAsync(token) != targets.Length)
+            throw new EntryProblem(409, "artifact_not_found");
     }
 
     private ArtifactCatalog Catalog => artifactCatalog ?? throw new EntryProblem(503, "artifact_catalog_unavailable");

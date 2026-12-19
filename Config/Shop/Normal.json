@@ -1,3 +1,8 @@
 [
-  {"id":"normal.energy","name":"40点行动力","material":"energy","quantity":40,"price":100,"currency":"friendship","period":"day","limit":1,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"}
+  {"id":"normal.free","name":"普琳每日免费商品","material":"energy","quantity":40,"price":0,"currency":"free","period":"day","limit":1,"description":"商人普琳为继承者准备的免费商品。\n\n- 150,000金币\n- 40点行动力","icon":"shop_daily_reward_box","payment":"exchange","extraRewards":[{"id":"gold","quantity":150000}]},
+  {"id":"normal.energy","name":"40点行动力","material":"energy","quantity":40,"price":100,"currency":"friendship","period":"day","limit":1,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"},
+  {"id":"energy.leaf","name":"80点行动力","material":"energy","quantity":80,"price":1,"currency":"leaf","period":"none","limit":0,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"},
+  {"id":"flags.friendship","name":"5面竞技场旗帜","material":"flags","quantity":5,"price":100,"currency":"friendship","period":"day","limit":1,"description":"唯有拥有这面旗帜的人方可在竞技场战斗。","icon":"token_pvpkey","payment":"exchange"},
+  {"id":"normal.lesserCharm","name":"下级神器强化石","material":"lesserCharm","quantity":1,"price":600,"currency":"friendship","period":"week","limit":3,"description":"用于强化神器的下级强化石。","icon":"shop_product_est2f_b","payment":"exchange"},
+  {"id":"normal.penguin","name":"老练企鹅","material":"ma_m8021","quantity":1,"price":1000,"currency":"friendship","period":"week","limit":5,"description":"升华为协助成长的强力气息，可大幅提升英雄经验值。","icon":"shop_icon_ma_m8021","payment":"exchange"}
 ]
