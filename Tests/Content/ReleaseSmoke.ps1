@@ -267,7 +267,12 @@ $log = & ./Tools/Content/PackageUnity.ps1 -BuildOutput $build -SourceRoot $mirro
 $auditLine = @($log | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('Unity build provenance: ') })
 if ($auditLine.Count -ne 1) { throw 'Expected one Unity build provenance record.' }
 $auditPath = $auditLine[0].Substring('Unity build provenance: '.Length)
-$bundleAudit = (Get-Content -Raw -LiteralPath $auditPath | ConvertFrom-Json).files | Where-Object { $_.path -ceq 'yooasset/Foundation/demo.bundle' }
+$auditJson = [IO.File]::ReadAllText($auditPath)
+$audit = $auditJson | ConvertFrom-Json -AsHashtable
+if ($auditJson -cne ($audit | ConvertTo-Json -Depth 8 -Compress)) {
+    throw 'Unity provenance must be compact JSON so formatting does not exhaust the 8 MiB audit budget.'
+}
+$bundleAudit = $audit.files | Where-Object { $_.path -ceq 'yooasset/Foundation/demo.bundle' }
 $expectedBuilder = (Get-FileHash -LiteralPath (Join-Path $mirror $builder)).Hash.ToLowerInvariant()
 $expectedShader = (Get-FileHash -LiteralPath (Join-Path $mirror $tmpShader)).Hash.ToLowerInvariant()
 $expectedPackage = (Get-FileHash -LiteralPath $snapshotPath).Hash.ToLowerInvariant()

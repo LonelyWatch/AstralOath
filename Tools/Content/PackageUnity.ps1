@@ -272,6 +272,6 @@ if ($null -ne $replayIdentity) {
 }
 
 $provenance = Join-Path $work 'provenance.json'
-@{ files = $entries } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Resolve-NamePath -Path $provenance -Write) -Encoding utf8
+@{ files = $entries } | ConvertTo-Json -Depth 8 -Compress | Set-Content -LiteralPath (Resolve-NamePath -Path $provenance -Write) -Encoding utf8NoBOM -NoNewline
 & (Resolve-NamePath -Path (Join-Path $PSScriptRoot 'Release.ps1') -Executable) -Action Build -Key (Resolve-NamePath -Path $Key) -SourceRoot $projectSource -PayloadRoot $payload -Provenance $provenance -Release (Resolve-NamePath -Path $Release -Write) -Version $Version -ProtocolVersion $ProtocolVersion -SchemaVersion $SchemaVersion
 Write-Host "Unity build provenance: $provenance"
