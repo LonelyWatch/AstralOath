@@ -1,5 +1,9 @@
 # Common UI
 
+## 通用顶栏的资源加号
+
+`TopBarToken` 的加号以资源图标中心为原点。原始 `top_bar_token.csb` 的 `n_begin` 下，图标和加号是同级节点，中心分别为 (−17, 2) 和 (−7, 15)。项目把加号嵌在图标下，使用中心差 (10, 13) 和原始边长 28，再乘以 `HomeDesignScale`。调整时只运行 `ArenaUiBuilder.GenerateTopBarToken`，保留实例自己的显隐规则与根按钮热区。`AnchorTokenRender` 在四种屏幕比例下直接检查加号的四角和实际白色笔画中心。
+
 ## 英雄列表的传送模式
 
 `RosterPageLayout.SetTransferHeader` 同步切换右侧工具栏与滚动区域。传送页收起容量和底栏后，头像视口延伸到屏幕底端。回到英雄页时恢复原有工具栏字号、边框和底栏高度。搜索和排序仍保留原来的点击区域，图标透明度按当前颜色空间换算。

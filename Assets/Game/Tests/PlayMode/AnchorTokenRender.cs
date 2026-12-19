@@ -23,7 +23,7 @@ namespace AstralOath.Client.Tests
             public Vector2[] corners;
             public Rect crop;
             public string image;
-            public float meanPixelDifference;
+            public Vector2 expectedCenter,inkCenter;
         }
         [Serializable] sealed class Receipt
         {
@@ -33,23 +33,13 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator FixedPlusRetainsRecordedScreenCornersAndRenderedPixelsAtFourAspectRatios()
+        public IEnumerator PlusMatchesSourceOffsetAndVisibleStrokesAtFourAspectRatios()
         {
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-            var source=prefab.GetComponent<BindingMap>().Require<GameObject>("plus").GetComponent<RectTransform>();
-            bool centered=source.anchorMin==Vector2.one*.5f&&source.anchorMax==Vector2.one*.5f;
             string folder=Environment.GetEnvironmentVariable("ASTRAL_ANCHOR_QA");
             if(string.IsNullOrWhiteSpace(folder))folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/anchor-review/Render"));
-            Directory.CreateDirectory(folder);
-            string baselinePath=Path.Combine(folder,"Before","Rects.json");
-            Receipt before=null;
-            if(centered)
-            {
-                Assert.That(File.Exists(baselinePath),Is.True,"Run this test against the original prefab first; do not invent a before image after conversion.");
-                before=JsonUtility.FromJson<Receipt>(File.ReadAllText(baselinePath));
-            }
-            var receipt=new Receipt{phase=centered?"AfterCentered":"BeforeNoncanonical",prefabGuid=AssetDatabase.AssetPathToGUID(PrefabPath)};
-            string output=Path.Combine(folder,centered?"After":"Before");Directory.CreateDirectory(output);
+            var receipt=new Receipt{phase="SourceLayout",prefabGuid=AssetDatabase.AssetPathToGUID(PrefabPath)};
+            string output=Path.Combine(folder,"After");Directory.CreateDirectory(output);
             try
             {
                 foreach(var resolution in new[]{new Vector2Int(1920,1080),new Vector2Int(2464,1200),new Vector2Int(3440,1440),new Vector2Int(1280,1024)})
@@ -75,36 +65,31 @@ namespace AstralOath.Client.Tests
                         var map=instance.GetComponent<BindingMap>();map.Require<GameText>("value").text="";
                         LayoutRebuilder.ForceRebuildLayoutImmediate(instanceRect);Canvas.ForceUpdateCanvases();yield return null;
                         LayoutRebuilder.ForceRebuildLayoutImmediate(instanceRect);Canvas.ForceUpdateCanvases();
-                        var icon=map.Require<Image>("icon").rectTransform;
+                        // Keep the laid-out icon box but exclude its white placeholder from the stroke measurement.
+                        var iconImage=map.Require<Image>("icon");
+                        iconImage.color=Color.clear;
+                        var icon=iconImage.rectTransform;
                         Assert.That(icon.rect.width,Is.EqualTo(60.48f).Within(.01f),"Use the laid-out icon rectangle, not a detached prefab parent's zero size.");
                         Assert.That(icon.rect.height,Is.EqualTo(60.48f).Within(.01f));
                         var plus=map.Require<GameObject>("plus").GetComponent<RectTransform>();
                         var world=new Vector3[4];plus.GetWorldCorners(world);var corners=new Vector2[4];
                         for(int i=0;i<4;i++)corners[i]=RectTransformUtility.WorldToScreenPoint(camera,world[i]);
-                        Frame prior=centered?before.frames.Find(item=>item.width==resolution.x&&item.height==resolution.y):null;
-                        if(centered)Assert.That(prior,Is.Not.Null,"Every required aspect ratio needs a genuine before capture.");
-                        var crop=prior!=null?prior.crop:Crop(corners,resolution);
-                        var frame=new Frame{width=resolution.x,height=resolution.y,iconSize=icon.rect.size,corners=corners,crop=crop,
+                        var iconCenter=RectTransformUtility.WorldToScreenPoint(camera,icon.TransformPoint(icon.rect.center));
+                        var expected=iconCenter+new Vector2(15f,19.5f)*canvas.scaleFactor;
+                        var crop=Crop(corners,resolution);
+                        var frame=new Frame{expectedCenter=expected,width=resolution.x,height=resolution.y,iconSize=icon.rect.size,corners=corners,crop=crop,
                             image=Path.Combine(output,resolution.x+"x"+resolution.y+"Plus.png")};
                         receipt.frames.Add(frame);
                         var pixels=Capture(camera,target,crop);
                         try
                         {
                             File.WriteAllBytes(frame.image,pixels.EncodeToPNG());
-                            if(centered)
+                            frame.inkCenter=crop.position+StrokeCenter(pixels,canvas.scaleFactor);
+                            Assert.That(Vector2.Distance(frame.inkCenter,expected),Is.LessThanOrEqualTo(1f),resolution.ToString());
+                            for(int i=0;i<4;i++)
                             {
-                                for(int i=0;i<4;i++)Assert.That(Vector2.Distance(corners[i],prior.corners[i]),Is.LessThanOrEqualTo(.5f),"The same control must keep all four screen corners.");
-                                var old=new Texture2D(2,2,TextureFormat.RGB24,false);
-                                try
-                                {
-                                    Assert.That(old.LoadImage(File.ReadAllBytes(prior.image)),Is.True);
-                                    Assert.That(old.width,Is.EqualTo(pixels.width));Assert.That(old.height,Is.EqualTo(pixels.height));
-                                    var a=old.GetPixels32();var b=pixels.GetPixels32();double delta=0;
-                                    for(int i=0;i<a.Length;i++)delta+=Math.Abs(a[i].r-b[i].r)+Math.Abs(a[i].g-b[i].g)+Math.Abs(a[i].b-b[i].b);
-                                    frame.meanPixelDifference=(float)(delta/(a.Length*3));
-                                    Assert.That(frame.meanPixelDifference,Is.LessThanOrEqualTo(1.5f),"Compare actual rendered pixels, including the unchanged sprite and clipping.");
-                                }
-                                finally{Object.DestroyImmediate(old);}
+                                var corner=expected+new Vector2(i<2?-21:21,i==0||i==3?-21:21)*canvas.scaleFactor;
+                                Assert.That(Vector2.Distance(corners[i],corner),Is.LessThanOrEqualTo(.5f),resolution.ToString());
                             }
                         }
                         finally{Object.DestroyImmediate(pixels);}
@@ -118,7 +103,23 @@ namespace AstralOath.Client.Tests
                 }
             }
             finally{File.WriteAllText(Path.Combine(output,"Rects.json"),JsonUtility.ToJson(receipt,true));}
-            Assert.That(centered,Is.True,"Before captures were recorded from the genuine original prefab. The fixed glyph still has noncanonical proportional anchors.");
+        }
+
+        static Vector2 StrokeCenter(Texture2D pixels,float scale)
+        {
+            int left=pixels.width,right=-1,bottom=pixels.height,top=-1;
+            var colors=pixels.GetPixels32();
+            for(int i=0;i<colors.Length;i++)
+            {
+                if(colors[i].g<160)continue;
+                int x=i%pixels.width,y=i/pixels.width;
+                left=Math.Min(left,x);right=Math.Max(right,x);
+                bottom=Math.Min(bottom,y);top=Math.Max(top,y);
+            }
+            // The 28 px sprite has a centered 12 px white cross.
+            Assert.That(right-left+1,Is.EqualTo(18f*scale).Within(2f));
+            Assert.That(top-bottom+1,Is.EqualTo(18f*scale).Within(2f));
+            return new Vector2(left+right+1,bottom+top+1)*.5f;
         }
 
         static Rect Crop(Vector2[] corners,Vector2Int resolution)

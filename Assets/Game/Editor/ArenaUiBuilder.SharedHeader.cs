@@ -60,9 +60,10 @@ namespace AstralOath.Editor
             var plus = Picture(icon.rectTransform, "Plus", CommonArt("cm_hud_top_btn_plus"), 0, 0, 0, 0, true);
             var plusRect = plus.rectTransform;
             plusRect.anchorMin = plusRect.anchorMax = plusRect.pivot = Vector2.one * .5f;
-            // Fixed design units inside the declared 40.32-square icon, preserving the original glyph rectangle.
-            plusRect.sizeDelta = Vector2.one * (27.8208f * HomeDesignScale);
-            plusRect.anchoredPosition = new Vector2(13.104f,7.056f) * HomeDesignScale;
+            // top_bar_token places icon (-17, 2) and icon_plus (-7, 15) as siblings.
+            // Here Plus is a child of Icon, so use the difference between their centers.
+            plusRect.sizeDelta = Vector2.one * (28f * HomeDesignScale);
+            plusRect.anchoredPosition = new Vector2(10f, 13f) * HomeDesignScale;
             var amount = Text(token, "Balance", null, 26f * .8f * HomeDesignScale, 0, 0, 1, 1);
             amount.enableWordWrapping = false;
             amount.overflowMode = TextOverflowModes.Overflow;

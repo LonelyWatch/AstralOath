@@ -28,10 +28,9 @@ namespace AstralOath.Client.Tests
             Assert.That(rect.anchorMin,Is.EqualTo(Vector2.one*.5f),"A fixed plus glyph uses the icon's center; its size is not an anchor span.");
             Assert.That(rect.anchorMax,Is.EqualTo(Vector2.one*.5f));
             Assert.That(rect.pivot,Is.EqualTo(Vector2.one*.5f));
-            Assert.That(rect.sizeDelta.x,Is.EqualTo(41.7312f).Within(.001f));
-            Assert.That(rect.sizeDelta.y,Is.EqualTo(41.7312f).Within(.001f));
-            Assert.That(rect.anchoredPosition.x,Is.EqualTo(19.656f).Within(.001f));
-            Assert.That(rect.anchoredPosition.y,Is.EqualTo(10.584f).Within(.001f));
+            // top_bar_simple / n_begin: icon (-17, 2), icon_plus (-7, 15), both centered.
+            Assert.That(rect.anchoredPosition,Is.EqualTo(new Vector2(15f,19.5f)));
+            Assert.That(rect.sizeDelta,Is.EqualTo(Vector2.one*42f));
         }
     }
 }
