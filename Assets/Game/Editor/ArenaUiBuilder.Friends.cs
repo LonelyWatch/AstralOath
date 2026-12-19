@@ -419,7 +419,8 @@ namespace AstralOath.Editor
             label.fontStyle=FontStyles.Bold;
             label.enableWordWrapping=false;
             label.overflowMode=TextOverflowModes.Ellipsis;
-            label.margin=row ? new Vector4(15,0,15,0) : new Vector4(22.5f,-1.2f,7.5f,1.2f);
+            // Centre the visible glyphs in the list bubble without changing the space for ellipsis.
+            label.margin=row ? new Vector4(15,-3.75f,15,3.75f) : new Vector4(22.5f,-1.2f,7.5f,1.2f);
             link("message",label);
         }
     }

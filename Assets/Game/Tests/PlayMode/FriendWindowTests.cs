@@ -229,7 +229,7 @@ namespace AstralOath.Client.Tests
         {
             string folder=Environment.GetEnvironmentVariable("ASTRAL_FRIEND_CAPTURE_DIR");
             bool save=!string.IsNullOrEmpty(folder);
-            if(!save && name!="Suggestions") return;
+            if(!save && name!="Suggestions" && name!="Scrolled") return;
             if(save) Directory.CreateDirectory(folder);
             var canvas=root.GetComponent<Canvas>();var originalMode=canvas.renderMode;var originalCamera=canvas.worldCamera;float originalDistance=canvas.planeDistance;
             var camera=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Friend camera"),typeof(Camera)).GetComponent<Camera>();var target=RenderTexture.GetTemporary(width,height,24);var previous=RenderTexture.active;var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
@@ -238,6 +238,31 @@ namespace AstralOath.Client.Tests
                 camera.targetTexture=target;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
                 Canvas.ForceUpdateCanvases();await Task.Delay(wait);Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;frame.ReadPixels(new Rect(0,0,width,height),0,0);frame.Apply();
                 if(save) File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
+                if(name=="Suggestions" || name=="Scrolled")
+                {
+                    // Check the visible ink against the paper at 2348 x 1320, including the last, ellipsized row.
+                    int center=name=="Suggestions" ? 618 : 1194;
+                    int top=height,bottom=-1,first=height,last=-1;
+                    for(int y=center-44;y<center+44;y++)
+                    {
+                        int paper=0,ink=0;
+                        for(int x=816;x<1065;x++)
+                        {
+                            float green=frame.GetPixel(x,height-1-y).g;
+                            if(green>.75f) paper++;
+                            if(green<.45f) ink++;
+                        }
+                        if(paper<=35) continue;
+                        top=Mathf.Min(top,y);
+                        bottom=y;
+                        if(ink<3) continue;
+                        first=Mathf.Min(first,y);
+                        last=y;
+                    }
+                    Assert.That(bottom-top,Is.InRange(65,71),name+" greeting bubble");
+                    Assert.That(last-first,Is.InRange(22,32),name+" greeting ink");
+                    Assert.That((first+last-top-bottom)*.5f,Is.EqualTo(0f).Within(1.25f),name+" greeting offset");
+                }
                 if(name=="Suggestions")
                 {
                     // Compare the rendered glyph bounds, not the rect controlled by the button layout.
