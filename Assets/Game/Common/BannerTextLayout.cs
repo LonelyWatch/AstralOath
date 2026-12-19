@@ -43,7 +43,7 @@ namespace AstralOath.Client.Common
                 {
                     // Leave the middle of the surface free for the item row below the question.
                     Place(texts[0],size.x*.30f,size.y*.14f,size.y*.377f);
-                    Place(texts[1],size.x*.20f,size.y*.20f,size.y*.154f);
+                    Place(texts[1],size.x*.20f,size.y*.20f,size.y*.151f);
                 }
                 else
                 {

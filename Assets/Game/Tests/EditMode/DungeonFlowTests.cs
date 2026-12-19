@@ -135,6 +135,9 @@ namespace AstralOath.Client.Tests
             var gate = first.Require<GameText>("gate");
             Assert.That(gate.text, Is.EqualTo("dungeon.completed"));
             Assert.That(gate.color, Is.EqualTo(check.color));
+            Assert.That(check.rectTransform.anchoredPosition.y,Is.EqualTo(-19.5f).Within(1));
+            Assert.That(gate.fontSharedMaterial.GetFloat("_OutlineWidth"),Is.GreaterThan(.05f));
+            Assert.That(first.Require<GameText>("title").rectTransform.anchoredPosition.y,Is.EqualTo(20).Within(1));
             Assert.That(gate.rectTransform.localPosition.x + gate.rectTransform.rect.xMin,
                 Is.GreaterThan(check.rectTransform.localPosition.x + check.rectTransform.rect.xMax));
             Assert.That(second.Require<Image>("completed").gameObject.activeSelf, Is.False);

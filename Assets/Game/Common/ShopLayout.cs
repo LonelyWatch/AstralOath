@@ -83,8 +83,9 @@ namespace AstralOath.Client.Common
                 // The 16:9 recording starts both grids on the same edge. The
                 // wider 2464x1200 reference adds 52 pixels to the normal list.
                 bool normal=normalCatalog&&normalCatalog.activeSelf&&designViewportHeight<=0;
+                bool packs=grid.constraintCount==1;
                 float wide=Mathf.InverseLerp(16f/9f,2464f/1200f,root.rect.width/root.rect.height);
-                int left=authoredPaddingLeft+(normal?Mathf.RoundToInt(root.rect.height*52f/1200f*wide):0);
+                int left=authoredPaddingLeft+(packs?Mathf.RoundToInt(root.rect.height*6/1080):normal?Mathf.RoundToInt(root.rect.height*52f/1200f*wide):0);
                 if(grid.padding.left!=left)
                 {
                     var padding=grid.padding;padding.left=left;grid.padding=padding;
@@ -102,7 +103,8 @@ namespace AstralOath.Client.Common
                     position.y=((RectTransform)viewport.parent).rect.yMin+height*viewport.pivot.y;
                     viewport.localPosition=position;
                 }
-                int headroom=0;
+                // The tall rank card's feather extends above its grid cell.
+                int headroom=packs?Mathf.CeilToInt(grid.cellSize.y*.028f):0;
                 if(listAdornment&&listAdornment.gameObject.activeInHierarchy)
                 {
                     var cell=listAdornment;
@@ -120,7 +122,7 @@ namespace AstralOath.Client.Common
                 }
                 // Expose the native row's overflow without moving the cards: the viewport
                 // grows upward by the same amount that the native grid reserves at its top.
-                if(designViewportHeight<=0)
+                if(headroom>0)
                 {
                     viewport.sizeDelta+=new Vector2(0,headroom);
                     viewport.anchoredPosition+=new Vector2(0,headroom*.5f);

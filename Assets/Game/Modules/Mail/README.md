@@ -1,5 +1,9 @@
 # Mail
 
+## 2026-12-19 复用奖励标题
+
+`MailRewardEffects.Present` 只实例化标题光带和粒子层，声音与画面随本次回执释放。全屏到账使用短时集中发射，邮件保留原有发射时序。业务层决定何时展示，动画不改变背包与邮箱。
+
 顶栏角标和频道复用 `UnreadCounter.Set`。正文外侧遮罩使用 `SourceOverlay`，避免亮色底图穿透。改动 `ArenaUiBuilder.Mail.cs` 后用 `InstallLetterDim` 更新预制体并检查 `OpacityTests` 和 `MailPresentationTests`。
 
 ## 邮件角标

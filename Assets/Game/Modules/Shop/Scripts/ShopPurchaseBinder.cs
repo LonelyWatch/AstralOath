@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -44,7 +45,16 @@ namespace AstralOath.Client.Shop
             view.Show();
             scope.Add(() => { contents?.Dispose(); contents=null; });
             view.Get<GameButton>("chanceClose").BindForWindow(scope,()=>TryCloseChances());
-            scope.Add(() => { this.offer = null; page = null; quantity = null; if (view.Root) view.Hide(); });
+            scope.Add(() =>
+            {
+                this.offer = null;
+                page = null;
+                quantity = null;
+                if (!view.Root) return;
+                view.Hide();
+                // The next purchase creates a new view wrapper on the same prefab instance.
+                view.SetPresentation(false, false);
+            });
             view.Get<GameButton>("cancel").BindBack(scope, close);
             view.Get<GameButton>("confirm").Bind(scope, async token =>
             {
@@ -115,12 +125,12 @@ namespace AstralOath.Client.Shop
             bool free=display.currency=="free";
             var pending = intents.Pending(offer.id);
             bool multiple = !cash && (display.maxQuantity > 1 || (pending?.quantity ?? 0) > 1);
-            view.SetPresentation(cash, multiple,display.currency=="voucher",free);
+            bool artifact = !string.IsNullOrEmpty(display.artifactId);
+            view.SetPresentation(cash, multiple, display.currency == "voucher", free, artifact);
             quantity.SetInteractable(!sending && pending == null);
             view.Get<GameText>("title").text = cash ? display.name : locale.Resolve("commerce.purchase");
             view.Get<GameText>("name").text = display.name;
             var kind=view.Get<GameText>("kind");
-            bool artifact=!string.IsNullOrEmpty(display.artifactId);
             kind.text=locale.Resolve(artifact?"commerce.kind.artifact":display.requiredRank>0?"shop.nav.packages":KindKey(display.material));
             kind.color=artifact?new Color32(217,77,36,255):new Color32(179,202,196,255);
             view.Get<GameText>("description").text = display.description ?? "";
@@ -133,8 +143,9 @@ namespace AstralOath.Client.Shop
             if (cash)
             {
                 var description=view.Get<GameText>("cashDescription");
-                description.text = display.requiredRank>0?locale.Resolve("shop.pack.mail"):
-                    bundle||display.currency=="voucher"?display.description:locale.Resolve("commerce.cash.description");
+                description.text = display.requiredRank > 0 ? locale.Resolve("shop.pack.mail") :
+                    display.currency == "voucher" ? locale.Resolve("shop.voucher.delivery") :
+                    bundle ? display.description : locale.Resolve("commerce.cash.description");
                 description.enableWordWrapping=bundle||display.currency=="voucher";
                 description.alignment=description.enableWordWrapping?TMPro.TextAlignmentOptions.Top:TMPro.TextAlignmentOptions.TopLeft;
                 view.Get<GameText>("cashKind0").text = view.Get<GameText>("cashKind1").text = locale.Resolve("commerce.kind.currency");
@@ -167,7 +178,7 @@ namespace AstralOath.Client.Shop
             var extra=item.extraRewards??Array.Empty<ShopRewardDto>();
             list.StopMovement();
             list.content.anchoredPosition=Vector2.zero;
-            list.content.sizeDelta=new Vector2(0,106*(1+extra.Length));
+            list.content.sizeDelta=new Vector2(0,105*(1+extra.Length));
             var prototype=view.Get<BindingMap>("packPrototype");
             for(int i=0;i<=extra.Length;i++)
             {
@@ -175,14 +186,18 @@ namespace AstralOath.Client.Shop
                 int amount=i==0?item.quantity:extra[i-1].quantity;
                 var row=UnityEngine.Object.Instantiate(prototype,list.content,false);
                 contents.Add(()=>{if(row){row.gameObject.SetActive(false);UnityEngine.Object.Destroy(row.gameObject);}});
-                ((RectTransform)row.transform).anchoredPosition=new Vector2(0,-52-106*i);
-                var frame=row.Require<Image>("grade");
-                frame.sprite=RewardGrade(ShopItemBinder.Grade(id));
-                frame.enabled=id!="ma_m8021";
+                ((RectTransform)row.transform).anchoredPosition=new Vector2(0,-52-105*i);
+                ShopPurchase.SetRewardFrame(row, RewardGrade(ShopItemBinder.Grade(id)), id == "ma_m8021");
                 row.Require<Image>("icon").sprite=RewardIcon(id);
                 row.Require<GameText>("count").text=amount.ToString("N0");
                 row.Require<GameText>("name").text=locale.Resolve("shop.rewardName."+id);
-                row.Require<GameText>("kind").text=locale.Resolve(KindKey(id));
+                var kind = id switch
+                {
+                    "ma_m8021" => "shop.kind.promotion",
+                    "ma_elemental_1" => "shop.kind.grade",
+                    _ => KindKey(id)
+                };
+                row.Require<GameText>("kind").text = locale.Resolve(kind);
                 var button=row.Require<GameButton>("chance");
                 bool ticket=TicketOdds!=null&&(id is "heroTicket45" or "heroTicket5" or "artifactTicket5");
                 button.gameObject.SetActive(ticket);
@@ -210,19 +225,23 @@ namespace AstralOath.Client.Shop
                 var groups=choices.GroupBy(c=>c.stars).OrderByDescending(g=>g.Key).ToArray();
                 // Keep the two columns aligned even when an individual name falls
                 // back to a CJK font with different ascent/descent metrics.
-                var names=new StringBuilder("<line-height=26>");
-                var amounts=new StringBuilder("<line-height=26>");
-                string Percent(double value)=>value.ToString("0.#####")+"%";
-                foreach(var group in groups)
+                var names = new StringBuilder();
+                var amounts = new StringBuilder();
+                string Percent(double value) => value.ToString("0.#####", CultureInfo.InvariantCulture) + "%";
+                for (int i = 0; i < groups.Length; i++)
                 {
-                    names.AppendLine("<color=#FFFFFF>"+group.Key+"★"+kind+"</color>");
-                    amounts.AppendLine("<color=#FFFFFF>"+Percent(Math.Round(group.Sum(x=>(double)x.chance),4))+"</color>");
+                    var group = groups[i];
+                    string spacing = i == groups.Length - 1 ? "<line-height=34>" : "<line-height=30>";
+                    names.Append(spacing).AppendLine("<color=#F3F5F8>" + group.Key + "★" + kind + "</color>");
+                    amounts.Append(spacing).AppendLine("<color=#F3F5F8>" + Percent(Math.Round(group.Sum(x => (double)x.chance), 4)) + "</color>");
                 }
-                foreach(var group in groups)
+                names.Append("<line-height=25><size=17>");
+                amounts.Append("<line-height=25><size=17>");
+                foreach (var group in groups)
                 {
-                    names.AppendLine("<color=#FFFFFF>"+group.Key+"★"+kind+"</color>");
+                    names.AppendLine("<color=#F3F5F8>" + group.Key + "★" + kind + "</color>");
                     amounts.AppendLine();
-                    foreach(var choice in group)
+                    foreach (var choice in group)
                     {
                         names.AppendLine(choice.name);
                         amounts.AppendLine(Percent(choice.chance));
@@ -233,13 +252,16 @@ namespace AstralOath.Client.Shop
                 view.Get<GameText>("chanceNamesTitle").text=locale.Resolve("shop.chance.rank");
                 view.Get<GameText>("chanceAmountsTitle").text=locale.Resolve("shop.chance.probability");
                 view.Get<GameButton>("chanceClose").gameObject.SetActive(true);
-                var label=view.Get<GameText>("chanceNames");
-                label.text=names.ToString();
-                view.Get<GameText>("chanceAmounts").text=amounts.ToString();
-                var list=view.Get<ScrollRect>("chances");
+                var label = view.Get<GameText>("chanceNames");
+                var rates = view.Get<GameText>("chanceAmounts");
+                label.text = names.ToString();
+                rates.text = amounts.ToString();
+                var list = view.Get<ScrollRect>("chances");
                 list.StopMovement();
-                list.content.sizeDelta=new Vector2(0,Mathf.Max(434,label.preferredHeight+16));
-                list.content.anchoredPosition=Vector2.zero;
+                view.Get<Image>("chanceSeparator").rectTransform.anchoredPosition = new Vector2(0, -7.5f - 30 * groups.Length);
+                float height = Mathf.Max(label.preferredHeight, rates.preferredHeight) + 18;
+                list.content.sizeDelta = new Vector2(0, Mathf.Max(list.viewport.rect.height, height));
+                list.content.anchoredPosition = Vector2.zero;
             }
             catch(IOException)
             {

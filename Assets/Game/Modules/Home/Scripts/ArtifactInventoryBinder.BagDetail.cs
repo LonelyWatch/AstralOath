@@ -83,6 +83,32 @@ namespace AstralOath.Client.Home
             detailBadge = new NotificationBadgeBinder(ui.Get<BindingMap>("DetailBadge"));
             unlockedPlate = (ui.Action("lock").targetGraphic as Image).sprite;
             var skill = ui.Get<GameText>("Skill");
+            var layout = ui.Get<GameObject>("Detail").GetComponent<ArtifactDetailLayout>();
+            layout.Frame.color = new Color32(226,181,152,255);
+            layout.ZoomGlyph.color = new Color32(138,138,138,255);
+            var wash = ui.Get<Image>("DetailPainting");
+            wash.transform.SetSiblingIndex(1);
+            wash.rectTransform.anchorMin = new Vector2(.018f,0);
+            wash.rectTransform.anchorMax = new Vector2(.982f,.952f);
+            wash.color = new Color32(152,162,173,47);
+            ui.Get<Image>("Portrait").color = new Color32(245,245,245,255);
+            ui.Get<GameText>("DetailGrade").fontSize = 22;
+            ui.Get<GameText>("Title").fontSize = 26;
+            var level = ui.Get<GameText>("Level");
+            level.richText = true;
+            level.color = ArtifactRankInk.Current;
+            level.textPreprocessor = ArtifactRankInk.Instance;
+            layout.AttackHeading.fontSize = layout.HealthHeading.fontSize = 28;
+            layout.AttackHeading.color = layout.HealthHeading.color = new Color32(131,131,131,255);
+            ui.Get<GameText>("Attack").fontSize = ui.Get<GameText>("Health").fontSize = 30;
+            foreach (string tab in new[] { "DetailSkill", "DetailStory" })
+            {
+                ui.Get<GameText>(tab + "Label").fontSize = 26;
+                ui.Get<GameButton>(tab + "Tab").targetGraphic.color = new Color(0,0,0,.4f);
+            }
+            skill.fontSize = 25;
+            skill.lineSpacing = 3;
+            skill.color = new Color32(234,234,234,255);
             skill.textPreprocessor = skillInk;
             scope.Add(() => { if (skill && skill.textPreprocessor == skillInk) skill.textPreprocessor = null; });
             foreach (var action in new[] { ui.Action("unequip"), ui.Get<GameButton>("Change"), ui.Action("enhance") })
@@ -90,6 +116,16 @@ namespace AstralOath.Client.Home
                 var cell = action.GetComponent<LayoutElement>();
                 cell.preferredWidth = cell.minWidth = 0;
                 cell.flexibleWidth = action == ui.Action("enhance") ? 1.4f : 1;
+                var label = action.GetComponentInChildren<GameText>(true);
+                label.fontSize = action == ui.Action("enhance") ? 26 : 27;
+                if (action != ui.Action("enhance"))
+                {
+                    label.alignment = TextAlignmentOptions.Midline;
+                    label.fontStyle = FontStyles.Normal;
+                    label.enableWordWrapping = false;
+                    label.margin = new Vector4(10,-3,-10,3);
+                }
+                else label.margin = new Vector4(18,-5,-18,5);
             }
             void Hook(string key, Action action) => BindAction(scope, ui.Get<GameButton>(key), _ =>
             {
@@ -129,23 +165,26 @@ namespace AstralOath.Client.Home
             var grade = ui.Get<GameText>("DetailGrade");
             grade.text = locale.Resolve(Prefix + "rarity" + entry.template.Stars);
             grade.color = entry.template.Stars == 5 ? new Color32(250,121,70,255) : entry.template.Stars == 4
-                ? new Color32(225,124,233,255) : new Color32(109,175,239,255);
+                ? new Color32(225,124,233,255) : new Color32(90,149,208,255);
             SetImage(ui.Get<Image>("DetailEmblem"), entry.combatIcon);
             detailBadge.Set(false, selected.level, 15 + 3 * selected.limitBreaks);
             ui.Get<GameObject>("DetailWearerFrame").SetActive(HasWearer(selected));
             heroPortrait?.Invoke(ui.Get<Image>("DetailWearer"),HasWearer(selected)?selected.heroInstanceId:null);
             int role = Array.IndexOf(FilterClasses, entry.template.HeroClass);
-            SetImage(ui.Get<Image>("DetailClass"), role > 0 ? classIcons[role] : null);
+            SetImage(ui.Get<Image>("DetailClass"), role > 1 ? classIcons[role] : null);
             var icon = ui.Get<Image>(selected.locked ? "LockOn" : "LockOff");
-            icon.color = selected.locked ? Color.black : new Color32(145,148,151,255);
+            icon.color = selected.locked ? Color.black : new Color32(134,134,134,255);
             ui.Get<Image>("LockOn").enabled = selected.locked;
             ui.Get<Image>("LockOff").enabled = !selected.locked;
             ((Image)ui.Action("lock").targetGraphic).sprite = selected.locked ? ui.Get<Image>("DetailSkillActive").sprite : unlockedPlate;
             ui.Get<Image>("SellGlyph").color = selected.locked || HasWearer(selected)
-                ? new Color32(116,128,141,130) : new Color32(153,154,156,255);
+                ? new Color32(116,128,141,130) : new Color32(132,132,132,255);
             var change = ui.Get<GameButton>("Change");
             change.gameObject.SetActive(!organizing && pickerHero == null);
             change.interactable = HasWearer(selected) && !busy;
+            Color actionText = HasWearer(selected) ? Color.white : new Color32(222,222,222,255);
+            ui.ActionLabel("unequip").color = actionText;
+            change.GetComponentInChildren<GameText>(true).color = actionText;
             DrawBagDescription(entry);
         }
 
@@ -162,9 +201,10 @@ namespace AstralOath.Client.Home
             }
             ui.Get<Image>("DetailSkillActive").enabled = !bagStory;
             ui.Get<Image>("DetailStoryActive").enabled = bagStory;
-            ui.Get<GameText>("DetailSkillLabel").color = bagStory ? Color.gray : Color.black;
-            ui.Get<Image>("DetailSkillGlyph").color = bagStory ? Color.gray : Color.black;
-            ui.Get<GameText>("DetailStoryLabel").color = bagStory ? Color.black : Color.gray;
+            Color inactive = new Color32(86,86,86,255);
+            ui.Get<GameText>("DetailSkillLabel").color = bagStory ? inactive : Color.black;
+            ui.Get<Image>("DetailSkillGlyph").color = bagStory ? inactive : Color.black;
+            ui.Get<GameText>("DetailStoryLabel").color = bagStory ? Color.black : inactive;
         }
     }
 }

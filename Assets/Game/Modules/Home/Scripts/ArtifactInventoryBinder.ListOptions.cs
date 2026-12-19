@@ -126,7 +126,7 @@ namespace AstralOath.Client.Home
             panel.sprite = saleTools.Require<Image>("FilterMainBg").sprite;
             panel.type = Image.Type.Sliced;
             panel.pixelsPerUnitMultiplier = 3;
-            panel.color = Color.white;
+            panel.color = new Color32(247,247,247,255);
             for (int i = 0; i < 6; i++)
             {
                 bool chosen = i == 0 ? options.stars.Count == 0 : options.stars.Contains(6 - i);
@@ -142,8 +142,8 @@ namespace AstralOath.Client.Home
                 label.text = locale.Resolve(Prefix + (isBag ? bagOptionKeys[i] : "listOption" + i));
                 var check = listOptionsView.Require<Image>("check" + i);
                 check.enabled = options.options[i] || isBag && i == 3;
-                label.color = options.options[i] ? Color.white : new Color32(158,173,186,255);
-                label.fontSize = 24;
+                label.color = options.options[i] ? Color.white : new Color32(127,136,146,255);
+                label.fontSize = 25;
                 if (i != 3) continue;
                 var box = check.transform.parent.GetChild(check.transform.GetSiblingIndex() - 1).GetComponent<Image>();
                 box.sprite = isBag ? saleTools.Require<Image>("FilterToggle").sprite : checkPlate;
@@ -158,12 +158,12 @@ namespace AstralOath.Client.Home
                 back.color = chosen ? Color.white : Color.clear;
                 var label = listOptionsView.Require<GameText>("order" + i + "Text");
                 label.alignment = TextAlignmentOptions.MidlineLeft;
-                label.fontSize = 27;
+                label.fontSize = 29;
                 label.text = locale.Resolve(sortCaptionKeys[i]);
                 sortDirections[i].enabled = chosen;
                 if (chosen)
                     sortDirections[i].sprite = saleTools.Require<Image>(options.reversed ? "CmBtnSortingUp" : "CmBtnSortingDown").sprite;
-                label.color = chosen ? Color.black : Color.white;
+                label.color = chosen ? Color.black : new Color32(206,206,206,255);
             }
         }
 
@@ -185,6 +185,8 @@ namespace AstralOath.Client.Home
             IEnumerable<ArtifactInventoryItem> ordered = options.order switch
             {
                 1 => filtered.Reverse(), // The snapshot is ordered by persistent acquisition_order.
+                // Keep the acquisition order within each grade in the bag, even after enhancing an item.
+                2 when options == bagOptions => filtered.OrderByDescending(item => art.Find(item.templateId).template.Stars),
                 2 => filtered.OrderByDescending(item => art.Find(item.templateId).template.Stars).ThenByDescending(item => item.level),
                 3 => filtered.OrderByDescending(item => art.Find(item.templateId).template.AttackAt(item.level))
                     .ThenByDescending(item => art.Find(item.templateId).template.HealthAt(item.level)),

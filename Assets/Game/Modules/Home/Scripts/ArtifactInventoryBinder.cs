@@ -16,7 +16,8 @@ namespace AstralOath.Client.Home
         private const string Prefix = "home.artifacts.";
         private int Columns => bag && !pickingMaterial && bagOptions.options[3] ? 3 : 2;
         private float CellWidth => Mathf.Clamp(scroll.viewport.rect.width / Columns, 1, 400f * 1.5f);
-        private float CardWidth => Mathf.Min(358f * 1.5f, CellWidth * .96f);
+        private bool FullBagCards => bag && !pickingMaterial && Columns == 2;
+        private float CardWidth => Mathf.Min(358f * 1.5f, CellWidth * (FullBagCards ? 1 : .96f));
         private float RowHeight => CardWidth * (136f / 358f);
         private Vector2 lastBrowserSize;
         private static readonly string[] FilterClasses =
@@ -427,7 +428,7 @@ namespace AstralOath.Client.Home
             list.anchorMin = Vector2.zero;
             list.anchorMax = Vector2.one;
             list.offsetMin = new Vector2(picker ? 21 : Mathf.Min(150f * 1.5f, size.x * .145f), picker ? 15 : 0);
-            list.offsetMax = new Vector2(-margin - side - 18, -top - (picker ? 5 : 19));
+            list.offsetMax = new Vector2(-margin - side - 18, -top - (picker ? 5 : 11));
         }
 
         private void DrawCards()
@@ -482,10 +483,11 @@ namespace AstralOath.Client.Home
                 var entry = art.Find(item.templateId);
                 card.Root.anchorMin = card.Root.anchorMax = card.Root.pivot = new Vector2(0, 1);
                 card.Root.sizeDelta = new Vector2(CardWidth, CardWidth * (135f / 358f));
-                card.Root.anchoredPosition = new Vector2(col * CellWidth + 4, -(index / Columns) * RowHeight);
+                card.Root.anchoredPosition = new Vector2(col * CellWidth + (FullBagCards ? 7 : 4), -(index / Columns) * RowHeight);
                 int role = Array.IndexOf(FilterClasses, entry.template.HeroClass);
-                var roleIcon = role > 0 ? classIcons[role] : null;
+                var roleIcon = role > (bag && !pickingMaterial ? 1 : 0) ? classIcons[role] : null;
                 bool marked = organizing && saleIds.Contains(item.instanceId);
+                card.SetFullBag(FullBagCards);
                 card.Display(item, entry, roleIcon, ArtifactSkillLevel(item), organizing ? marked : item == selected);
                 card.MarkForSale(saleMark, marked);
                 card.BindWearer(HasWearer(item)?item.heroInstanceId:null,heroPortrait);

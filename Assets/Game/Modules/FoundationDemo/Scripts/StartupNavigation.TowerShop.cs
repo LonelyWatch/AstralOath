@@ -375,35 +375,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     var art = await RookieArt();
                     owner.ThrowIfCancellationRequested();
-                    var notice = new RewardNoticeBinder.Presentation
-                    {
-                        Title = locale.Resolve("shop.reward"),
-                        CloseLabel = SocialLabels.Text("dismiss")
-                    };
-                    if (mailed)
-                    {
-                        notice.MailedPackage = true;
-                        notice.Message = GameText.Format(locale, "shop.sent", grant.Name);
-                        notice.Items = new[] { new RewardNoticeBinder.Item
-                        {
-                            Icon = art.Icon("gm_gift"),
-                            BindInspection = (scope, origin) => BindDeliveryTooltip(scope, origin, grant)
-                        } };
-                    }
-                    else
-                    {
-                        notice.Message = locale.Resolve("shop.directRewards");
-                        notice.Items = receipt.rewards.Select(row => new RewardNoticeBinder.Item
-                        {
-                            Icon = art.Icon(row.id switch
-                            {
-                                "energy" => "to_stamina", "gold" => "token_gold",
-                                "bookmarks" => "token_ticket_rare", "stigma" => "token_stigma",
-                                "skystones" => "token_crystal", _ => row.id
-                            }) ?? art.Icon("gm_gift"),
-                            Quantity = row.quantity.ToString("N0")
-                        }).ToArray();
-                    }
+                    var notice = ShopBundle(locale, art, shopView.Loaded?.Root.GetComponent<BindingMap>(), grant.Name, receipt);
                     await ShowTransferReward(notice, owner);
                     return;
                 }
@@ -438,12 +410,59 @@ namespace AstralOath.Client.FoundationDemo
             }
         }
 
-        private void BindDeliveryTooltip(BindingScope scope, RectTransform origin, ShopGrant grant)
+        internal static RewardNoticeBinder.Presentation ShopBundle(ILocaleService locale, RookieRewardArt art,
+            BindingMap map, string name, ShopReceiptDto receipt)
         {
-            var map = shopView.Loaded.Root.GetComponent<BindingMap>();
+            bool mailed = !string.IsNullOrEmpty(receipt.deliveryId);
+            var notice = new RewardNoticeBinder.Presentation
+            {
+                Title = locale.Resolve("shop.reward"),
+                CloseLabel = SocialLabels.Text("dismiss")
+            };
+            if (mailed)
+            {
+                notice.MailedPackage = true;
+                notice.Message = GameText.Format(locale, "shop.sent", name);
+                notice.Items = new[] { new RewardNoticeBinder.Item
+                {
+                    Icon = art.Icon("gm_gift"),
+                    BindInspection = (scope, origin) => BindDeliveryTooltip(scope, origin, map, locale, name, receipt)
+                } };
+            }
+            else
+            {
+                notice.Message = locale.Resolve("shop.directRewards");
+                notice.Items = receipt.rewards.Select(row => new RewardNoticeBinder.Item
+                {
+                    Icon = art.Icon(row.id switch
+                    {
+                        "energy" => "to_stamina", "gold" => "token_gold",
+                        "bookmarks" => "token_ticket_rare", "stigma" => "token_stigma",
+                        "skystones" => "token_crystal", _ => row.id
+                    }) ?? art.Icon("gm_gift"),
+                    Quantity = row.quantity.ToString("N0")
+                }).ToArray();
+            }
+            notice.CompactRow = true;
+            return notice;
+        }
+
+        private static void BindDeliveryTooltip(BindingScope scope, RectTransform origin, BindingMap map,
+            ILocaleService locale, string name, ShopReceiptDto receipt)
+        {
             var prefab = map.Require<BindingMap>("itemTooltip");
-            var details = string.Join("\n", grant.Receipt.rewards.Select(row =>
-                GameText.Format(locale, "shop.deliveryLine", row.quantity, locale.Resolve("shop.rewardName." + row.id))));
+            string DeliveryLine(ShopRewardDto row)
+            {
+                string key = row.id switch
+                {
+                    "ma_m8021" => "shop.deliveryLine.penguin",
+                    "ma_elemental_1" => "shop.deliveryLine.flower",
+                    "heroTicket45" or "heroTicket5" or "artifactTicket5" => "shop.deliveryLine.ticket",
+                    _ => "shop.deliveryLine"
+                };
+                return GameText.Format(locale, key, row.quantity, locale.Resolve("shop.rewardName." + row.id));
+            }
+            var details = string.Join("\n", receipt.rewards.Select(DeliveryLine));
             BindingMap tip = null;
             void Hide() { if (tip) tip.gameObject.SetActive(false); }
             scope.Add(() => { if (tip) UnityEngine.Object.Destroy(tip.gameObject); });
@@ -453,13 +472,30 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     tip = UnityEngine.Object.Instantiate(prefab, origin.GetComponentInParent<Canvas>().transform, false);
                     foreach (var graphic in tip.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
-                    tip.Require<Image>("tooltipIcon").sprite = origin.GetComponent<Image>().sprite;
-                    tip.Require<Image>("tooltipItemBackground").sprite = map.Require<Image>("art.quality3").sprite;
+                    var icon = tip.Require<Image>("tooltipIcon");
+                    var frame = tip.Require<Image>("tooltipItemBackground");
+                    icon.sprite = origin.GetComponent<Image>().sprite;
+                    frame.sprite = origin.parent.GetComponent<Image>().sprite;
+                    // Leave the six-texel shadow outside the 84-texel face of the gift.
+                    frame.rectTransform.anchoredPosition = new Vector2(18, -18);
+                    frame.rectTransform.sizeDelta = Vector2.one * 144;
+                    icon.rectTransform.sizeDelta = Vector2.one * -18;
+                    var kind = tip.Require<GameText>("tooltipKind");
+                    var title = tip.Require<GameText>("tooltipName");
+                    var body = tip.Require<GameText>("tooltipBody");
+                    kind.rectTransform.anchoredPosition = new Vector2(0, -7);
+                    title.rectTransform.anchoredPosition = new Vector2(0, -7);
+                    title.margin = new Vector4(0, 0, 34, 0);
+                    title.lineSpacing = 3;
+                    body.rectTransform.anchoredPosition = new Vector2(0, -3);
+                    body.fontSize = 28.9f;
+                    body.color = new Color32(119, 135, 158, 255);
+                    body.rectTransform.sizeDelta = new Vector2(0, 10 + 30 * Mathf.Max(0, receipt.rewards.Length - 3));
                 }
                 tip.gameObject.SetActive(true);
-                float height = 228 + 28 * grant.Receipt.rewards.Length;
-                ItemTooltipBinder.Show(tip, origin, locale.Resolve("shop.nav.packages"), grant.Name,
-                    details, height, null, preferRight:true);
+                float height = 219 + 30 * receipt.rewards.Length;
+                ItemTooltipBinder.Show(tip, origin, locale.Resolve("shop.nav.packages"), name,
+                    details, height, null, preferRight:true, offset:new Vector2(52.5f, 47.5f), width:471);
             }, Hide);
         }
 

@@ -318,7 +318,9 @@ namespace AstralOath.Editor
             var rect=(RectTransform)badge.transform;
             rect.anchorMin=rect.anchorMax=new Vector2(x,y);
             rect.pivot=new Vector2(1,.5f); rect.sizeDelta=new Vector2(34,34);
-            rect.anchoredPosition=new Vector2(17,0);
+            float scale=key=="availableDot"?1.29f:1.45f;
+            rect.localScale=Vector3.one*scale;
+            rect.anchoredPosition=new Vector2(17*scale,0);
             Add(map,key,badge.GetComponent<BindingMap>());
             badge.SetActive(false);
         }
@@ -327,6 +329,13 @@ namespace AstralOath.Editor
         {
             ConfigureLook(map);
             var root=(RectTransform)map.transform;
+            var header=root.Find("Header");
+            header.GetComponent<Image>().color=new Color(0,0,0,.1f);
+            var title=header.Find("Title/Label").GetComponent<GameText>();
+            title.fontStyle|=FontStyles.Bold;
+            title.fontSharedMaterial=Q.Load<Material>(Common+"Materials/PopupCount.mat");
+            title.fontSize=38;
+            title.rectTransform.anchoredPosition=new Vector2(4,0);
             var art=Region(root,"CatalogArt",0,0,0,0);
             Add(map,"catalogArt",art.gameObject);
             art.gameObject.SetActive(false);
@@ -420,24 +429,29 @@ namespace AstralOath.Editor
             Add(map,"selectedRail.packs",selected.gameObject);
             Add(map,"railTitle.packs",packages.Find(NodeLabel.Path("Title")).GetComponent<GameText>());
             Add(map,"railIcon.packs",packages.Find(NodeLabel.Path("Icon")).GetComponent<Image>());
-            Dot(map,packages,"packsDot",.08f,.82f);
-            Dot(map,(RectTransform)map.Require<GameButton>("store").transform,"storeDot",.08f,.82f);
+            Dot(map,packages,"packsDot",.1f,.73f);
+            Dot(map,(RectTransform)map.Require<GameButton>("store").transform,"storeDot",.1f,.73f);
+            foreach(string key in new[]{"skin","events"})
+                map.Require<GameButton>(key).transform.Find(NodeLabel.Path("Title")).GetComponent<GameText>().fontSize=32;
             foreach(string id in new[]{"normal","packs","skystones","arena"})
             {
                 var glow=(RectTransform)map.Require<GameObject>("selectedRail."+id).transform;
                 glow.anchorMin=Vector2.zero;glow.anchorMax=Vector2.one;
-                glow.sizeDelta=new Vector2(61,0);glow.anchoredPosition=new Vector2(8,0);
+                glow.sizeDelta=new Vector2(87,0);glow.anchoredPosition=new Vector2(-4,0);
+                map.Require<GameText>("railTitle."+id).fontSize=32;
             }
             for(int i=0;i<4;i++)
             {
                 var tab=(RectTransform)map.Require<GameButton>("catalogTab"+i).transform;
-                var mark=Picture(Region(tab,"Selected",0,0,1,1),Q.Load<Sprite>(Textures+"Commerce/TabSelected.png"));
+                var mark=Picture(Region(tab,"Selected",0,.19f,1,.81f),Q.Load<Sprite>(Textures+"Commerce/TabSelected.png"));
                 mark.preserveAspect=false;
+                mark.color=new Color(1,1,1,.87f);
                 mark.rectTransform.SetAsFirstSibling();
                 Add(map,"catalogSelected"+i,mark.gameObject);
-                if(i==0)Dot(map,tab,"catalogDot",.13f,.77f);
+                if(i==0)Dot(map,tab,"catalogDot",.126f,.88f);
             }
             var footer=map.Require<GameText>("inspectionLabel");
+            footer.fontSize=25;
             var parent=(RectTransform)footer.transform.parent;
             var clock=parent.Find("UpdateClock") ? parent.Find("UpdateClock").GetComponent<GameText>() :
                 CommerceUiBuilder.Label(parent,"UpdateClock",Vector2.zero,new Vector2(462,56),24,new Color32(241,241,241,224),TextAlignmentOptions.MidlineRight);
@@ -451,6 +465,7 @@ namespace AstralOath.Editor
 
         static void ConfigureCatalogItem(BindingMap map)
         {
+            map.Require<GameText>("name").fontSharedMaterial=Q.Load<Material>(Common+"Materials/PopupCount.mat");
             var icon=map.Require<Image>("icon").rectTransform;
             var face=(RectTransform)icon.parent;
             if(!face.GetComponent<CanvasGroup>())face.gameObject.AddComponent<CanvasGroup>();
@@ -461,23 +476,30 @@ namespace AstralOath.Editor
             var bg=Picture(pack,Q.Load<Sprite>(Textures+"Commerce/RenewBoxShopLong.png"));
             bg.preserveAspect=false;pack.SetAsFirstSibling();
             Add(map,"pack",pack.gameObject);
-            var line=Region(pack,"Rule",.067f,.55f,.865f,.002f);
-            Picture(line,null).color=new Color(1,1,1,.2f);
+            var line=Picture(Region(pack,"Rule",.059f,.546f,.878f,.021f),Q.Load<Sprite>(Common+"Textures/Formation/Controls/Bar23.png"));
+            line.rectTransform.localScale=Vector3.one;
+            line.preserveAspect=false;
+            line.type=Image.Type.Sliced;
+            line.pixelsPerUnitMultiplier=.65f;
+            line.color=new Color32(166,204,210,63);
             var clock=Picture(Region(pack,"Clock",.27f,.496f,.063f,.042f),Q.Load<Sprite>(Common+"Textures/Hud/CmIconEtctimeB.png"));
+            clock.color=new Color32(187,219,235,255);
             Add(map,"clock",clock);
             for(int i=0;i<6;i++)
             {
-                var plate=Region(pack,"Reward"+i,.098f+i%3*.25f,.566f+i/3*.143f,.245f,.135f);
+                var plate=Region(pack,"Reward"+i,.125f+i%3*.25f,.572f+i/3*.143f,.245f,.135f);
                 var quality=Picture(plate,Q.Load<Sprite>(Inventory+"EquipmentEnhancement/ItembgStuff1.png"));
                 Add(map,"rewardFrame"+i,quality);
                 Add(map,"rewardIcon"+i,Picture(Region(plate,"Icon",.0625f,.0625f,.875f,.875f),null));
                 var count=plate.Find("Count")?plate.Find("Count").GetComponent<GameText>():
                     CommerceUiBuilder.Label(plate,"Count",Vector2.zero,Vector2.zero,23,Color.white);
                 Region(plate,"Count",-.15f,.73f,1.30f,.32f);
+                count.fontSize=26;
+                count.fontStyle&=~FontStyles.Bold;
                 Add(map,"rewardCount"+i,count);
             }
             pack.gameObject.SetActive(false);
-            Dot(map,(RectTransform)map.Require<GameButton>("action").transform,"availableDot",.04f,.91f);
+            Dot(map,(RectTransform)map.Require<GameButton>("action").transform,"availableDot",.03f,.91f);
             ShopGlowAuthor.Configure(map);
         }
 
@@ -486,76 +508,205 @@ namespace AstralOath.Editor
         static void ConfigureCatalogPurchase(BindingMap map)
         {
             ConfigureStars(map);
-            if(map.transform.Find("PackPrototype"))return;
-
-            var content=(RectTransform)map.Require<Image>("cashProduct").transform.parent;
-            var viewport=Scroll(content,"BundleList",new Vector2(160,72),new Vector2(500,332));
-            Add(map,"packRewards",viewport);viewport.gameObject.SetActive(false);
-            var row=Q.Box((RectTransform)map.transform,"PackPrototype",Vector2.zero,new Vector2(500,104));
-            row.anchorMin=row.anchorMax=new Vector2(.5f,1);
-            var shade=Picture(row,Q.Load<Sprite>(Textures+"Commerce/RewardBase.png"));
-            shade.preserveAspect=false;shade.type=Image.Type.Sliced;shade.color=new Color(0,0,0,.22f);
-            var card=Q.Box(row,"RewardTile",new Vector2(-203,0),new Vector2(76,96));
-            var baseArt=Picture(card,Q.Load<Sprite>(Common+"Textures/Buttons/BtnSmallBlack.png"));
-            baseArt.type=Image.Type.Sliced;baseArt.preserveAspect=false;
-            var grade=Picture(Q.Box(card,"Grade",new Vector2(0,10),new Vector2(76,76)),null);
-            var icon=Picture(Q.Box(card,"Icon",new Vector2(0,10),new Vector2(65,65)),null);
-            var count=CommerceUiBuilder.Label(card,"Amount",new Vector2(0,-33),new Vector2(88,24),18,Color.white);
-            var kind=CommerceUiBuilder.Label(row,"Type",new Vector2(-3,36),new Vector2(298,26),17,
-                new Color32(179,202,196,255),TextAlignmentOptions.MidlineLeft);
-            var name=CommerceUiBuilder.Label(row,"RewardName",new Vector2(8,10),new Vector2(320,43),21,Color.white,TextAlignmentOptions.MidlineLeft);
-            var chance=Shortcut(Q.Box(row,"Chance",new Vector2(204,0),new Vector2(68,68)),null);
-            var button=(Image)chance.targetGraphic;
-            button.color=Color.white;button.sprite=baseArt.sprite;button.type=Image.Type.Sliced;
-            Picture(Region(button.rectTransform,"Symbol",.06f,.06f,.88f,.88f),
-                Q.Load<Sprite>(Textures+"Commerce/IconMenuRecallpercent.png"));
-            Q.Bind(row.gameObject,("grade",grade),("icon",icon),("count",count),("kind",kind),("name",name),("chance",chance));
-            Add(map,"packPrototype",row.GetComponent<BindingMap>());row.gameObject.SetActive(false);
-
-            var controls=(RectTransform)map.Require<GameText>("title").transform.parent;
-            var shadeRect=Region(controls,"TicketOdds",-.5f,-.5f,2,2);
-            var dismiss=Shortcut(shadeRect,null);
-            ((Image)dismiss.targetGraphic).color=new Color(0,0,0,.72f);
-            Add(map,"chanceClose",dismiss);
-            var panel=Q.Box(shadeRect,"ChancePanel",Vector2.zero,new Vector2(430,640));
-            var panelArt=Picture(panel,Q.Load<Sprite>(Textures+"Standalone/Commerce/CashFrame.png"));
-            panelArt.type=Image.Type.Sliced;panelArt.preserveAspect=false;
-            panelArt.material=Q.Load<Material>(SourceOverlay.MaterialPath);
-            var title=CommerceUiBuilder.Label(panel,"Title",new Vector2(0,279),new Vector2(390,46),28,Color.white);
-            Add(map,"chanceTitle",title);
-            PopupUiBuilder.Rule(panel,new Vector2(0,248),368);
-            var summary=CommerceUiBuilder.Label(panel,"Summary",new Vector2(0,214),new Vector2(356,36),22,Color.white);
-            Add(map,"chanceSummary",summary);
-            Picture(Q.Box(panel,"Header",new Vector2(0,167),new Vector2(352,39)),null).color=new Color(1,1,1,.065f);
-            var columns=Scroll(panel,"ChanceList",new Vector2(0,-72),new Vector2(352,434));
-            Add(map,"chances",columns);
-            foreach(bool right in new[]{false,true})
+            var overlay = Q.Load<Material>(SourceOverlay.MaterialPath);
+            var tile = Q.Load<Sprite>(Textures + "Commerce/RewardBase.png");
+            var rowTint = new Color32(105, 183, 255, 25);
+            var product = map.Require<Image>("cashProduct").rectTransform;
+            var content = (RectTransform)product.parent;
+            product.anchoredPosition = new Vector2(-255.5f, 130);
+            product.sizeDelta = new Vector2(196, 173);
+            var explanation = map.Require<GameText>("cashDescription");
+            explanation.rectTransform.anchoredPosition = new Vector2(-253, -43);
+            explanation.color = new Color32(108, 120, 134, 255);
+            explanation.fontSharedMaterial = explanation.font.material;
+            map.Require<Image>("cashInfoLeft").rectTransform.anchoredPosition = new Vector2(-333, 7);
+            map.Require<Image>("cashInfoRight").rectTransform.anchoredPosition = new Vector2(-183, 8);
+            var bar = map.Require<Image>("cashDivider");
+            bar.pixelsPerUnitMultiplier = 3;
+            bar.rectTransform.sizeDelta = new Vector2(360, 3);
+            for (int i = 0; i < 2; i++)
             {
-                var align=right?TextAlignmentOptions.MidlineRight:TextAlignmentOptions.MidlineLeft;
-                var key=right?"Amounts":"Names";
-                var cap=CommerceUiBuilder.Label(panel,key+"Header",new Vector2(0,167),new Vector2(317,32),18,
-                    new Color32(173,196,205,255),align);
-                Add(map,"chance"+key+"Title",cap);
-                var label=CommerceUiBuilder.Label(columns.content,key,Vector2.zero,Vector2.zero,18,new Color32(180,180,180,255),
-                    right?TextAlignmentOptions.TopRight:TextAlignmentOptions.TopLeft);
-                label.enableWordWrapping=false;label.richText=true;
-                label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;
-                label.rectTransform.offsetMin=new Vector2(14,0);label.rectTransform.offsetMax=new Vector2(-14,-5);
-                Add(map,"chance"+key,label);
+                var kind = map.Require<GameText>("cashKind" + i);
+                var name = map.Require<GameText>("cashName" + i);
+                var crystal = (RectTransform)kind.transform.parent;
+                crystal.anchoredPosition = new Vector2(159.5f, i == 0 ? 191 : 86);
+                // The two rows share the same footer baseline as the original cash card.
+                var footer = map.Require<GameText>("cashCount" + i).GetComponentInParent<EquipmentCardLayout>(true);
+                var art = (RectTransform)footer.transform;
+                art.anchoredPosition = new Vector2(art.anchoredPosition.x, 2 + 71.5f * .71f - 52 - 1.5f);
+                crystal.GetComponent<Image>().color = rowTint;
+                kind.rectTransform.anchoredPosition = new Vector2(-70.5f, 35.5f);
+                kind.fontSize = 16.5f;
+                kind.fontSharedMaterial = kind.font.material;
+                kind.color = new Color32(178, 204, 207, 255);
+                name.rectTransform.anchoredPosition = new Vector2(-6, 11.5f);
+                name.fontSize = 19.5f;
+                name.fontSharedMaterial = Q.Load<Material>(Common + "Materials/RoundCaption.mat");
+                if (i == 0)
+                {
+                    ((RectTransform)crystal.Find("BonusLeft")).anchoredPosition = new Vector2(-139, 1);
+                    ((RectTransform)crystal.Find("BonusRight")).anchoredPosition = new Vector2(139, 1);
+                    ((RectTransform)crystal.Find("BonusBadge")).anchoredPosition = new Vector2(-234, 33);
+                }
+            }
+
+            var viewport = Scroll(content, "BundleList", new Vector2(159.5f, 65.5f), new Vector2(500, 336));
+            Add(map, "packRewards", viewport);
+            viewport.gameObject.SetActive(false);
+            var row = Box((RectTransform)map.transform, "PackPrototype", Vector2.zero, new Vector2(500, 106));
+            row.anchorMin = row.anchorMax = new Vector2(.5f, 1);
+            var background = Picture(row, tile);
+            background.preserveAspect = false;
+            background.type = Image.Type.Sliced;
+            background.material = overlay;
+            background.color = new Color32(81, 160, 255, 38);
+            var card = Box(row, "RewardTile", new Vector2(-201.5f, .25f), new Vector2(71, 92));
+            var baseArt = Picture(card, Q.Load<Sprite>(Common + "Textures/ItemCard/CmItemSlot.png"));
+            baseArt.type = Image.Type.Sliced;
+            baseArt.preserveAspect = false;
+            baseArt.material = overlay;
+            baseArt.pixelsPerUnitMultiplier = 1.6f;
+            var grade = Picture(Box(card, "Grade", new Vector2(-1, 12), Vector2.one * (96 * .71f)), null);
+            var icon = Picture(Box(card, "Icon", new Vector2(-1, 12), new Vector2(58, 58)), null);
+            var portrait = Picture(Box(card, "Portrait", new Vector2(-1, 12), new Vector2(61, 61)),
+                Q.Load<Sprite>(Common + "Textures/HeroRoster/PortraitFrame.png"));
+            portrait.gameObject.SetActive(false);
+            var portraitBase = Picture(Box(card, "PortraitBase", new Vector2(-1, 12), Vector2.one * 67),
+                Q.Load<Sprite>(Common + "Textures/HeroRoster/PortraitBackground.png"));
+            portraitBase.rectTransform.SetAsFirstSibling();
+            portraitBase.color = new Color32(65, 45, 37, 255);
+            var rim = Picture(Box(portraitBase.rectTransform, "Rim", Vector2.zero, Vector2.one * 70), portrait.sprite);
+            rim.color = new Color32(84, 108, 150, 189);
+            portraitBase.gameObject.SetActive(false);
+            var count = Label(card, "Amount", new Vector2(-1, -29.5f), new Vector2(88, 24), 16, Color.white);
+            var kindLabel = Label(row, "Type", new Vector2(-1.5f, 36.5f), new Vector2(298, 26), 16.5f,
+                new Color32(178, 204, 207, 255), TextAlignmentOptions.MidlineLeft);
+            var nameLabel = Label(row, "RewardName", new Vector2(9.5f, 12), new Vector2(320, 43),
+                19, Color.white, TextAlignmentOptions.MidlineLeft);
+            var chance = Shortcut(Box(row, "Chance", new Vector2(201.5f, -1), new Vector2(73, 72)), null);
+            var button = (Image)chance.targetGraphic;
+            button.color = Color.white;
+            button.sprite = Q.Load<Sprite>(Common + "Textures/Buttons/BtnSmallBlack.png");
+            button.type = Image.Type.Sliced;
+            button.material = overlay;
+            var symbol = Picture(Region(button.rectTransform, "Symbol", .06f, .06f, .88f, .88f),
+                Q.Load<Sprite>(Textures + "Commerce/IconMenuRecallpercent.png"));
+            symbol.color = new Color32(171, 175, 180, 255);
+            var prototype = row.GetComponent<BindingMap>();
+            if (!prototype)
+            {
+                Q.Bind(row.gameObject, ("grade", grade), ("icon", icon), ("count", count), ("kind", kindLabel),
+                    ("name", nameLabel), ("chance", chance));
+                prototype = row.GetComponent<BindingMap>();
+            }
+            Add(prototype, "portrait", portrait);
+            Add(prototype, "portraitBase", portraitBase);
+            Add(prototype, "tile", baseArt);
+            Add(map, "packPrototype", prototype);
+            row.gameObject.SetActive(false);
+
+            var controls = (RectTransform)map.Require<GameText>("title").transform.parent;
+            var shadeRect = Region(controls, "TicketOdds", -.5f, -.5f, 2, 2);
+            var dismiss = Shortcut(shadeRect, null);
+            var shade = (Image)dismiss.targetGraphic;
+            shade.color = new Color32(10, 10, 10, 204);
+            shade.material = overlay;
+            Add(map, "chanceClose", dismiss);
+            var panel = Box(shadeRect, "ChancePanel", new Vector2(-.5f, .5f), new Vector2(430, 645));
+            var panelArt = Picture(panel, Q.Load<Sprite>(Textures + "Standalone/Commerce/CashFrame.png"));
+            panelArt.type = Image.Type.Sliced;
+            panelArt.preserveAspect = false;
+            panelArt.material = overlay;
+            panelArt.color = new Color32(237, 237, 237, 248);
+            var title = Label(panel, "Title", new Vector2(.5f, 279.5f), new Vector2(390, 46), 26.5f, new Color32(244, 245, 247, 255));
+            title.fontSharedMaterial = Q.Load<Material>(Common + "Materials/SourMessaButtLab0350.mat");
+            Add(map, "chanceTitle", title);
+            var rule = panel.Find("TitleRule") as RectTransform;
+            if (!rule) PopupUiBuilder.Rule(panel, new Vector2(0, 251), 360);
+            else
+            {
+                rule.anchoredPosition = new Vector2(0, 251);
+                rule.sizeDelta = new Vector2(360, 12);
+            }
+            var summary = Label(panel, "Summary", new Vector2(.5f, 219.5f), new Vector2(356, 36), 23, new Color32(244, 245, 247, 255));
+            summary.fontSharedMaterial = title.fontSharedMaterial;
+            Add(map, "chanceSummary", summary);
+            var header = Picture(Box(panel, "Header", new Vector2(-.5f, 167.5f), new Vector2(354, 45)), tile);
+            header.preserveAspect = false;
+            header.type = Image.Type.Sliced;
+            header.material = overlay;
+            header.color = new Color32(137, 180, 224, 50);
+            var columns = Scroll(panel, "ChanceList", new Vector2(-1, -84), new Vector2(347, 463));
+            Add(map, "chances", columns);
+            var line = Box(columns.content, "GradeDivider", new Vector2(0, -67.5f), new Vector2(347, 10));
+            line.anchorMin = line.anchorMax = new Vector2(.5f, 1);
+            var separator = Picture(line, Q.Load<Sprite>(Common + "Textures/Popup/TooltipDivider.png"));
+            separator.type = Image.Type.Sliced;
+            separator.preserveAspect = false;
+            separator.color = new Color32(188, 205, 228, 122);
+            separator.material = overlay;
+            Add(map, "chanceSeparator", separator);
+            foreach (bool right in new[] { false, true })
+            {
+                var align = right ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+                var key = right ? "Amounts" : "Names";
+                var cap = Label(panel, key + "Header", new Vector2(-1, 169), new Vector2(317, 32), 18,
+                    new Color32(101, 122, 130, 255), align);
+                Add(map, "chance" + key + "Title", cap);
+                var label = Label(columns.content, key, Vector2.zero, Vector2.zero, 18,
+                    new Color32(101, 120, 133, 255), right ? TextAlignmentOptions.TopRight : TextAlignmentOptions.TopLeft);
+                label.enableWordWrapping = false;
+                label.richText = true;
+                label.rectTransform.anchorMin = Vector2.zero;
+                label.rectTransform.anchorMax = Vector2.one;
+                label.rectTransform.offsetMin = new Vector2(15, 0);
+                label.rectTransform.offsetMax = new Vector2(-15, -9.5f);
+                Add(map, "chance" + key, label);
             }
             shadeRect.gameObject.SetActive(false);
 
-            ScrollRect Scroll(RectTransform parent,string key,Vector2 position,Vector2 size)
+            RectTransform Box(RectTransform parent, string key, Vector2 position, Vector2 size)
             {
-                var area=Q.Box(parent,key,position,size);
-                var hit=Picture(area,null);hit.color=Color.clear;hit.raycastTarget=true;
+                var rect = parent.Find(key) as RectTransform;
+                if (!rect) return Q.Box(parent, key, position, size);
+                rect.anchoredPosition = position;
+                rect.sizeDelta = size;
+                return rect;
+            }
+
+            GameText Label(RectTransform parent, string key, Vector2 position, Vector2 size, float fontSize,
+                Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+            {
+                var label = parent.Find(key)?.GetComponent<GameText>();
+                if (!label) label = CommerceUiBuilder.Label(parent, key, position, size, fontSize, color, alignment);
+                label.rectTransform.anchoredPosition = position;
+                label.rectTransform.sizeDelta = size;
+                label.fontSize = fontSize;
+                label.fontSharedMaterial = label.font.material;
+                label.color = color;
+                label.alignment = alignment;
+                return label;
+            }
+
+            ScrollRect Scroll(RectTransform parent, string key, Vector2 position, Vector2 size)
+            {
+                var area = Box(parent, key, position, size);
+                var scroll = area.GetComponent<ScrollRect>();
+                if (scroll) return scroll;
+                var hit = Picture(area, null);
+                hit.color = Color.clear;
+                hit.raycastTarget = true;
                 area.gameObject.AddComponent<RectMask2D>();
-                var scroll=area.gameObject.AddComponent<ScrollRect>();
-                scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;
-                scroll.viewport=area;scroll.scrollSensitivity=42;
-                var list=Q.Box(area,"Rows",Vector2.zero,Vector2.zero);
-                list.anchorMin=Vector2.up;list.anchorMax=Vector2.one;list.pivot=new Vector2(.5f,1);
-                scroll.content=list;
+                scroll = area.gameObject.AddComponent<ScrollRect>();
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.viewport = area;
+                scroll.scrollSensitivity = 42;
+                var list = Q.Box(area, "Rows", Vector2.zero, Vector2.zero);
+                list.anchorMin = Vector2.up;
+                list.anchorMax = Vector2.one;
+                list.pivot = new Vector2(.5f, 1);
+                scroll.content = list;
                 return scroll;
             }
         }

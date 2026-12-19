@@ -29,8 +29,25 @@ namespace AstralOath.Client.Home
             saleBar = saleTools.Require<RectTransform>("bar");
             saleMenu = saleTools.Require<GameObject>("menu");
             saleMark = saleTools.Require<GameObject>("mark");
+            // The sliced plate's centre has its own transparency. Leave the tick fully opaque.
+            saleMark.GetComponent<Image>().color = new Color(0,0,0,.755f);
             ui.OrganizeLabel.transform.parent.gameObject.SetActive(false);
-            ui.Get<Image>("DetailPainting").transform.SetSiblingIndex(1);
+            var capacity = ui.Get<GameText>("Capacity");
+            capacity.fontSize = 28;
+            capacity.color = new Color32(151,151,151,255);
+            capacity.margin = new Vector4(10,-3,-10,3);
+            var sort = ui.Get<GameText>("SortLabel");
+            sort.color = new Color32(165,165,165,255);
+            sort.margin = new Vector4(-3,-2,3,2);
+            saleTools.Require<GameText>("manageText").margin = new Vector4(-4,0,4,0);
+            foreach (string key in new[] { "autoText", "sellText" })
+            {
+                var text = saleTools.Require<GameText>(key);
+                text.fontSize = 31;
+                text.fontStyle = FontStyles.Bold;
+                text.color = new Color32(243,243,243,255);
+                text.margin = new Vector4(0,-4,0,4);
+            }
             saleTools.Require<GameText>("autoText").Bind(locale, scope, "home.heroAction.auto");
             saleTools.Require<GameText>("sellText").Bind(locale, scope, Prefix + "sell");
             var prompt = ui.Sale;
@@ -39,9 +56,12 @@ namespace AstralOath.Client.Home
             prompt.GetComponent<BannerTextLayout>().Configure(prompt, BannerTextLayout.Section.Rewards);
             ((RectTransform)prompt.transform).sizeDelta = new Vector2(0, 647);
             var title = prompt.Require<GameText>("title");
-            title.color = Color.white;
-            title.fontSize = 46;
+            title.color = new Color32(244,244,244,255);
+            title.fontSize = 47;
             title.fontStyle = FontStyles.Bold;
+            prompt.Require<GameText>("body").fontSize = 30;
+            prompt.Require<GameText>("confirmLabel").margin = new Vector4(0,-4,0,4);
+            prompt.Require<GameText>("cancelLabel").margin = new Vector4(0,-4,0,4);
             foreach (string key in new[] { "gold", "powder", "count" })
             {
                 var text = saleTools.Require<GameText>(key);
@@ -51,10 +71,21 @@ namespace AstralOath.Client.Home
                 text.fontSizeMax = 29;
             }
             var tooltip = saleRewards.Require<BindingMap>("tooltip");
+            tooltip.Require<GameText>("tooltipBody").color = new Color32(107,117,130,255);
+            tooltip.Require<GameText>("tooltipKind").margin = new Vector4(0,9,0,-9);
+            tooltip.Require<GameText>("tooltipName").margin = new Vector4(0,9,0,-9);
+            tooltip.Require<GameText>("tooltipOwned").margin = new Vector4(0,-8,0,8);
+            var tiles = (RectTransform)saleRewards.Require<GameButton>("gold").transform.parent;
+            tiles.sizeDelta = new Vector2(277,140);
             foreach (var key in new[] { "gold", "powder" })
             {
                 var button = saleRewards.Require<GameButton>(key);
+                ((RectTransform)button.transform).sizeDelta = new Vector2(13,5);
+                var icon = saleRewards.Require<Image>(key + "Icon").rectTransform;
+                icon.anchorMin = new Vector2(.05f,.05f);
+                icon.anchorMax = new Vector2(.95f,.95f);
                 var amount = saleRewards.Require<GameText>(key + "Amount");
+                amount.margin = new Vector4(0,-8,0,8);
                 amount.overflowMode = TextOverflowModes.Overflow;
                 amount.enableWordWrapping = false;
                 HoldTooltipBinding.Bind(button.gameObject, scope, () =>
@@ -66,14 +97,7 @@ namespace AstralOath.Client.Home
                     var owned = key == "gold" ? snapshot.materials.gold : snapshot.materials.powder;
                     ItemTooltipBinder.Show(tooltip,(RectTransform)button.transform,locale.Resolve("bag.growth.currency"),
                         locale.Resolve("gm.res." + key),locale.Resolve(Prefix + (key == "gold" ? "saleGold" : "salePowder")),
-                        360f,GameText.Format(locale,"bag.growth.owned",owned));
-                    var card = tooltip.Require<RectTransform>("tooltipPanel");
-                    var bounds = ((RectTransform)card.parent).rect;
-                    var shift = new Vector2(-22, 39);
-                    var location = card.anchoredPosition + shift;
-                    location.x = Mathf.Max(location.x, bounds.xMin + card.rect.width * card.localScale.x + 18);
-                    location.y = Mathf.Min(location.y, bounds.yMax - 18);
-                    card.anchoredPosition = location;
+                        357f,GameText.Format(locale,"bag.growth.owned",owned),offset: new Vector2(45,62),width: 470);
                 }, () => panels.SetVisibleAsync(tooltip.gameObject,false));
             }
 
@@ -155,7 +179,7 @@ namespace AstralOath.Client.Home
         {
             void Paint(string key, bool selected)
             {
-                saleTools.Require<GameButton>(key).targetGraphic.color = selected ? new Color32(25,60,20,255) : Color.clear;
+                saleTools.Require<GameButton>(key).targetGraphic.color = selected ? new Color32(27,70,24,255) : Color.clear;
                 saleTools.Require<Image>(key + "On").enabled = selected;
             }
             for (int i = 1; i <= 5; ++i) Paint("star" + i, saleRarities[i]);

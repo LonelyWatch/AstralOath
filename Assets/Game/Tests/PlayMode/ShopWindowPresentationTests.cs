@@ -179,6 +179,142 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void SingleArtifactUsesASubduedStripAndRestoresRegularProductLayout()
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab"));
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                var view = new ShopPurchase(map);
+                var shade = map.Require<Image>("icon").transform.parent.Find("ProductShade").GetComponent<Image>();
+                var caption = map.Require<GameText>("name").rectTransform;
+                var baseline = (shade.material, shade.color, caption.anchoredPosition);
+                var offer = new ShopOfferDto { id = "powder.artifact", name = "Artifact", currency = "powder",
+                    material = "efw01", artifactId = "efw01", price = 240, maxQuantity = 1, quantity = 1 };
+                using (var scope = new BindingScope(default))
+                {
+                    var binder = new ShopPurchaseBinder(view, new Labels(), new ShopIntents(), (_, __) => throw new InvalidOperationException());
+                    binder.Open(scope, new ShopPageDto { offers = new[] { offer } }, offer, null, null,
+                        () => Task.CompletedTask, _ => Task.CompletedTask, null);
+                    Assert.That(shade.material, Is.SameAs(root.GetComponent<Image>().material));
+                    Assert.That(caption.anchoredPosition.y, Is.InRange(11f, 12f));
+                    Assert.That(map.Require<GameText>("confirmLabel").rectTransform.anchoredPosition.x, Is.InRange(66f, 72f));
+                }
+                Assert.That((shade.material, shade.color, caption.anchoredPosition), Is.EqualTo(baseline));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void ReopeningTheSamePurchaseSheetDoesNotAccumulateCashStyles()
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab"));
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                var cancel = map.Require<GameText>("cancelLabel");
+                var price = map.Require<GameText>("price");
+                var plate = map.Require<Image>("costPlate");
+                var original = (cancel.margin, price.fontSize, plate.pixelsPerUnitMultiplier, plate.material);
+                var offer = new ShopOfferDto { id = "skystones.60", name = "60", currency = "voucher", material = "skystones",
+                    price = 6, maxQuantity = 1, quantity = 60, bonusQuantity = 60 };
+                var labels = new Labels();
+                for (int i = 0; i < 3; i++)
+                {
+                    using (var scope = new BindingScope(default))
+                    {
+                        var view = new ShopPurchase(map);
+                        var binder = new ShopPurchaseBinder(view, labels, new ShopIntents(), (_, __) => throw new InvalidOperationException());
+                        binder.Open(scope, new ShopPageDto { offers = new[] { offer } }, offer, null, null,
+                            () => Task.CompletedTask, _ => Task.CompletedTask, null);
+                        Assert.That(map.Require<GameText>("cashDescription").text, Is.EqualTo(labels.Resolve("shop.voucher.delivery")));
+                        Assert.That(cancel.margin.y, Is.LessThan(original.margin.y));
+                    }
+                    Assert.That((cancel.margin, price.fontSize, plate.pixelsPerUnitMultiplier, plate.material), Is.EqualTo(original));
+                }
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void RankBundleUsesTheSameCardSurfaceAsTheVoucherProduct()
+        {
+            var purchase = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab")
+                .GetComponent<BindingMap>();
+            var prototype = purchase.Require<BindingMap>("packPrototype");
+            var background = prototype.GetComponent<Image>();
+            var portrait = prototype.Require<Image>("portraitBase");
+            var shell = prototype.Require<Image>("tile");
+            Assert.That(portrait.rectTransform.sizeDelta.y, Is.EqualTo(portrait.rectTransform.sizeDelta.x));
+            Assert.That(portrait.rectTransform.sizeDelta.x, Is.GreaterThan(prototype.Require<Image>("portrait").rectTransform.sizeDelta.x));
+            Assert.That(shell.type, Is.EqualTo(Image.Type.Sliced));
+            var crystal = purchase.Require<GameObject>("bonusRow").GetComponent<Image>();
+            Assert.That(background.material, Is.SameAs(crystal.material));
+            Assert.That(background.sprite, Is.SameAs(crystal.sprite));
+            Assert.That(background.color.b, Is.GreaterThan(background.color.r));
+            // Only 84 of the 96 source pixels carry visible grade ink.
+            var visibleGrade = prototype.Require<Image>("grade").rectTransform.sizeDelta.x * (84f / 96);
+            Assert.That(visibleGrade, Is.InRange(59f, 62f));
+            Assert.That(prototype.Require<GameText>("name").fontSize, Is.InRange(18f, 19.5f));
+            Assert.That(prototype.Require<GameText>("count").fontSize, Is.EqualTo(16f));
+            Assert.That(purchase.Require<Image>("cashProduct").rectTransform.sizeDelta.x, Is.InRange(194f, 199f));
+            Assert.That(purchase.Require<GameText>("cashDescription").rectTransform.anchoredPosition.y, Is.LessThan(-39f));
+        }
+
+        [Test]
+        public void TicketOddsUseAnIndependentShadeAndScrollToTheFrameEdge()
+        {
+            var purchase = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab")
+                .GetComponent<BindingMap>();
+            var shade = (Image)purchase.Require<GameButton>("chanceClose").targetGraphic;
+            Assert.That(shade.material, Is.SameAs(purchase.Require<GameObject>("bonusRow").GetComponent<Image>().material));
+            Assert.That(shade.color.a, Is.InRange(.79f, .87f));
+            Assert.That(purchase.Require<GameText>("chanceSummary").rectTransform.anchoredPosition.y, Is.InRange(218f, 222f));
+            var list = purchase.Require<ScrollRect>("chances");
+            Assert.That(list.viewport.sizeDelta.y, Is.InRange(461f, 466f));
+            Assert.That(list.viewport.anchoredPosition.y - list.viewport.sizeDelta.y * .5f, Is.InRange(-317f, -313f));
+            Assert.That(purchase.Require<Image>("chanceSeparator").transform.parent, Is.SameAs(list.content));
+            var names = purchase.Require<GameText>("chanceNames");
+            Assert.That(names.color.b, Is.LessThan(.62f));
+            Assert.That(names.rectTransform.offsetMax.y, Is.InRange(-10.5f, -9f));
+            Assert.That(names.rectTransform.offsetMax.y, Is.EqualTo(purchase.Require<GameText>("chanceAmounts").rectTransform.offsetMax.y));
+        }
+
+        [Test]
+        public void CashSheetPriceAndCaptionAreCentredInTheirOwnColumns()
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab"));
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                var view = new ShopPurchase(map);
+                var originalTitle = map.Require<GameText>("title").fontSharedMaterial;
+                var originalPlate = map.Require<Image>("costPlate").material;
+                var cancel = map.Require<GameText>("cancelLabel");
+                var originalInset = cancel.margin;
+                view.SetPresentation(true, false, true);
+                Assert.That(cancel.margin.y, Is.LessThan(originalInset.y));
+                Assert.That(map.Require<Image>("costPlate").material, Is.SameAs(map.Require<GameObject>("bonusRow").GetComponent<Image>().material));
+                var plate = map.Require<Image>("costPlate").rectTransform;
+                var price = map.Require<GameText>("price").rectTransform;
+                var icon = map.Require<Image>("currencyIcon").rectTransform;
+                Assert.That(plate.sizeDelta.x, Is.InRange(143f, 149f));
+                Assert.That(plate.sizeDelta.y, Is.InRange(38f, 42f));
+                Assert.That(map.Require<GameText>("confirmLabel").rectTransform.anchoredPosition.x, Is.InRange(73f, 80f));
+                Assert.That(icon.anchoredPosition.x - icon.sizeDelta.x / 2, Is.GreaterThanOrEqualTo(plate.anchoredPosition.x - plate.sizeDelta.x / 2));
+                Assert.That(price.anchoredPosition.x, Is.GreaterThan(plate.anchoredPosition.x));
+                view.SetPresentation(true, false, false, true);
+                Assert.That(icon.gameObject.activeSelf, Is.False);
+                Assert.That(price.anchoredPosition.x, Is.EqualTo(plate.anchoredPosition.x).Within(2f));
+                view.SetPresentation(false, true);
+                Assert.That(map.Require<GameText>("title").fontSharedMaterial, Is.SameAs(originalTitle));
+                Assert.That(map.Require<Image>("costPlate").material, Is.SameAs(originalPlate));
+                Assert.That(cancel.margin, Is.EqualTo(originalInset));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
         public void ExchangeAfterLostReceiptReusesRequestUntilTheServerDecides()
         {
             var session = new ShopExchangeRequests();

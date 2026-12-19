@@ -127,19 +127,31 @@ namespace AstralOath.Editor
             var path = HeroInventoryPrefabPath;
             var page = Load<GameObject>(path).GetComponent<BindingMap>();
             var browser = page.Require<RectTransform>("artifactBrowser");
-            if (browser.Find(global::AstralOath.Client.Core.NodeLabel.Path("ArtifactSaleTools")))
+            bool existing = browser.Find(global::AstralOath.Client.Core.NodeLabel.Path("ArtifactSaleTools"));
+            var fields = new Dictionary<string, string[]>();
+            if (existing)
             {
-                page.Require<BindingMap>("artifactSaleTools").Validate();
+                var tools = page.Require<BindingMap>("artifactSaleTools");
+                tools.Validate();
                 page.Require<BindingMap>("artifactSaleRewards").Validate();
-                return;
+                var rules = tools.Require<RectTransform>("rules");
+                var panel = rules.GetChild(0).GetComponent<Image>();
+                var divider = rules.GetChild(1).GetComponent<Image>();
+                if (panel.sprite == ArtifactRuleFrame() && divider.transform.childCount == 2) return;
+                if (divider.transform.childCount != 0) throw new InvalidDataException("Unexpected artifact sale divider children.");
+                fields[Id(rules.GetComponent<Image>())] = new[] { "m_Sprite", "m_Color", "m_Type" };
+                fields[Id(panel)] = new[] { "m_Sprite", "m_Color", "m_Type", "m_PixelsPerUnitMultiplier", "m_RaycastTarget" };
+                fields[Id(panel.rectTransform)] = new[] { "m_AnchorMin", "m_AnchorMax", "m_AnchoredPosition", "m_SizeDelta" };
+                fields[Id(divider)] = new[] { "m_Color" };
+                fields[Id(divider.rectTransform)] = new[] { "m_AnchorMin", "m_AnchorMax", "m_Children" };
             }
-            var fields = new Dictionary<string, string[]>
+            else
             {
-                [Id(page)] = new[] { "entries" },
-                [Id(browser)] = new[] { "m_Children" },
-                [Id(page.Require<GameObject>("artifactConfirmation").transform)] = new[] { "m_Children" },
-                [Id(page.Require<GameObject>("artifactDetail").transform)] = new[] { "m_Children" }
-            };
+                fields[Id(page)] = new[] { "entries" };
+                fields[Id(browser)] = new[] { "m_Children" };
+                fields[Id(page.Require<GameObject>("artifactConfirmation").transform)] = new[] { "m_Children" };
+                fields[Id(page.Require<GameObject>("artifactDetail").transform)] = new[] { "m_Children" };
+            }
             font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
             labels = JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows
                 .ToDictionary(row => row.key, row => row.text);
@@ -149,7 +161,8 @@ namespace AstralOath.Editor
             {
                 var map = root.GetComponent<BindingMap>();
                 var keys = new List<(string Key, Object Target)>();
-                BuildArtifactSaleTools(map.Require<RectTransform>("artifactBrowser"),
+                if (existing) ConfigureArtifactRuleFrame(map.Require<BindingMap>("artifactSaleTools").Require<RectTransform>("rules"));
+                else BuildArtifactSaleTools(map.Require<RectTransform>("artifactBrowser"),
                     (RectTransform)map.Require<GameObject>("artifactConfirmation").transform,
                     (RectTransform)map.Require<GameObject>("artifactDetail").transform, keys);
                 var serialized = new SerializedObject(map);
@@ -171,12 +184,59 @@ namespace AstralOath.Editor
                     byte[] candidate = File.ReadAllBytes(path);
                     var added = BagTabSaveGuard.RecordIds(candidate);
                     added.ExceptWith(BagTabSaveGuard.RecordIds(before));
+                    if (existing && added.Count != 8) throw new InvalidDataException("Expected just two artifact sale divider ornaments.");
                     File.WriteAllBytes(path, BagTabSaveGuard.Merge(before, candidate, fields, added));
                 }
                 catch { File.WriteAllBytes(path, before); throw; }
                 finally { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport); }
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        private static Sprite ArtifactRuleFrame() => Load<Sprite>(Common + "Textures/Formation/Controls/BoxBlackGold.png");
+
+        private static void ConfigureArtifactRuleFrame(RectTransform rules)
+        {
+            // Keep the hit area at the opaque bounds. The nine-slice has 32/36 pixels of outer shadow.
+            var hit = rules.GetComponent<Image>();
+            hit.sprite = null;
+            hit.type = Image.Type.Simple;
+            hit.color = Color.clear;
+            var panel = rules.GetChild(0).GetComponent<Image>();
+            panel.sprite = ArtifactRuleFrame();
+            panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 1f / BagDesignScale;
+            panel.color = Color.white;
+            panel.raycastTarget = false;
+            panel.rectTransform.anchorMin = Vector2.zero;
+            panel.rectTransform.anchorMax = Vector2.one;
+            panel.rectTransform.offsetMin = new Vector2(-32, -36) * BagDesignScale;
+            panel.rectTransform.offsetMax = new Vector2(35, 31) * BagDesignScale;
+
+            var divider = rules.GetChild(1).GetComponent<Image>();
+            var line = divider.rectTransform;
+            line.anchorMin = new Vector2(.547f, .095f);
+            line.anchorMax = new Vector2(.55f, .905f);
+            divider.color = new Color32(88,64,36,255);
+            var art = Load<Sprite>(Common + "Textures/Formation/Controls/Bar4.png");
+            // The source strip ends in a diamond. Mirror only its triangular end at each pole.
+            for (int i = 0; i < 2; i++)
+            {
+                int direction = i == 0 ? 1 : -1;
+                var cap = Picture(line, i == 0 ? "Top ornament" : "Bottom ornament", art, 0, 0, 1, 1);
+                cap.raycastTarget = false;
+                cap.color = new Color32(110,78,43,255);
+                cap.type = Image.Type.Filled;
+                cap.fillMethod = Image.FillMethod.Horizontal;
+                cap.fillOrigin = (int)Image.OriginHorizontal.Left;
+                cap.fillAmount = .12f;
+                var rect = cap.rectTransform;
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1-i);
+                rect.pivot = new Vector2(0,.5f);
+                rect.sizeDelta = art.rect.size * BagDesignScale;
+                rect.anchoredPosition = new Vector2(0, direction * 9 * BagDesignScale);
+                rect.localRotation = Quaternion.Euler(0,0,-90 * direction);
+            }
         }
 
         private static void BuildArtifactSaleTools(RectTransform browser, RectTransform confirm, RectTransform detail,
@@ -225,9 +285,10 @@ namespace AstralOath.Editor
             keys.Add(("dismiss", Button(Area(menu, "Close", 0, 0, 1, 1), null, Color.clear)));
             var panel = BagArea(menu, "Rules", 276, 141, 368, 292);
             keys.Add(("rules", panel));
-            Paint(panel, white, new Color32(114,95,62,255), true, true);
-            Paint(Area(panel, "Panel", .005f, .006f, .99f, .988f), null, Color.black, true);
-            Paint(Area(panel, "Divider", .547f,.065f,.003f,.86f), null, new Color32(125,92,55,255));
+            Paint(panel, null, Color.clear, true);
+            Paint(Area(panel, "Panel", 0,0,1,1), null, Color.white);
+            Paint(Area(panel, "Divider", 0,0,1,1), null, Color.white);
+            ConfigureArtifactRuleFrame(panel);
             for (int i = 0; i < 9; ++i)
             {
                 bool rarity = i < 5;

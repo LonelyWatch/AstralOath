@@ -171,11 +171,15 @@ namespace AstralOath.Client.Tests
             },"skystones");
             yield return Wait(fixture.Open());yield return Settle(fixture.Root);
             var purchase=fixture.Map.Require<BindingMap>("purchase");
+            float firstTop=float.NaN;
             for(int i=0;i<3;i++)
             {
                 var row=fixture.Map.Require<ScrollRect>("list").content.Cast<Transform>()
                     .Single(t=>t.gameObject.activeSelf).GetComponent<BindingMap>();
                 Assert.That(row.Require<GameObject>("cashBonus").activeSelf,Is.EqualTo(i==0));
+                var top=Pixels(fixture.Root,row.Require<Image>("productFrame").rectTransform).yMin;
+                if(i==0)firstTop=top;
+                else Assert.That(top,Is.EqualTo(firstTop).Within(1),"Removing the last bonus ribbon must not move the paid cards.");
                 row.Require<GameButton>("action").onClick.Invoke();
                 yield return Settle(fixture.Root);
                 Assert.That(purchase.Require<Image>("currencyIcon").sprite,Is.SameAs(fixture.Map.Require<Image>("art.voucher").sprite));

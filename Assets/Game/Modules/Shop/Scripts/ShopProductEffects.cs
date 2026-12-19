@@ -32,10 +32,10 @@ namespace AstralOath.Client.Shop
                     float distance=star?.74f:1.04f+.26f*phase;
                     var point=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*distance;
                     if(!star)point.y+=(phase-.5f)*.25f;
-                    float size=star?.36f:.20f;
+                    float size=star?.38f:.20f;
                     image.rectTransform.anchoredPosition=point*radius;
                     image.rectTransform.sizeDelta=Vector2.one*(radius*size*(.5f+.5f*glow));
-                    image.canvasRenderer.SetAlpha(star?.92f*Mathf.Pow(glow,8f):.54f*glow*glow);
+                    image.canvasRenderer.SetAlpha(star?.92f*Mathf.Pow(glow,5f):.54f*glow*glow);
                 }
             }
             root.gameObject.SetActive(true);

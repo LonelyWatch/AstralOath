@@ -225,6 +225,118 @@ namespace AstralOath.Client.Tests
             Assert.That(VisibleRows(page, "artifactItems").Length, Is.EqualTo(5));
         }
 
+        [UnityTest]
+        public IEnumerator ArtifactBagReferenceSequenceKeepsGradeTiesInInventoryOrder()
+        {
+            // Dec 19, 15-20-40. The equipped axe is +1 but stays second when sorted by rarity.
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var account = new HeroInventorySnapshot { heroes = new[] {
+                new HeroInventoryItem { instanceId = "keeper", templateId = "c2074", level = 1, stars = 5 } }, used = 1, capacity = 1000 };
+            var ids = new[] { "ef321", "ef315", "ef312", "ef302", "ef302" };
+            var inventory = new ArtifactInventorySnapshot { capacity = 100, used = ids.Length,
+                materials = new ArtifactInventoryMaterials { gold = 50805652 },
+                artifacts = ids.Select((id,i) => new ArtifactInventoryItem
+                {
+                    instanceId = "reference-" + i, templateId = id, level = i == 1 ? 1 : 0,
+                    heroInstanceId = i == 1 ? "keeper" : null, locked = i == 1
+                }).ToArray() };
+            using var scope = new BindingScope(default);
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"),
+                _ => throw new System.InvalidOperationException("Unexpected artifact request."), scope.Token);
+            var open = OpenArtifactMaterialReview(false, scope, api, art, account, inventory);
+            yield return Wait(() => open.IsCompleted, "Reference bag did not open.");
+            var page = open.GetAwaiter().GetResult();
+            Click(page, "tabArtifacts");
+            yield return new WaitForSecondsRealtime(.4f);
+            var rows = VisibleRows(page,"artifactItems");
+            var names = rows.Select(row => row.Require<GameText>("artifactCardName").text).ToArray();
+            Click(rows.Single(row => row.Require<GameText>("artifactCardName").text == "绿林图腾"), "artifactCardButton");
+            Canvas.ForceUpdateCanvases();
+            foreach (var text in new[] {rows[0].Require<GameText>("artifactCardLimit"),page.Require<GameText>("artifactLevel")})
+            {
+                Assert.That(text.richText,Is.True);
+                Assert.That(text.textPreprocessor.PreprocessText(text.text),Does.Contain("<color="));
+                text.ForceMeshUpdate(true,true);
+                Assert.That(text.GetParsedText(), Does.Not.Contain("<color"), text.name);
+            }
+            Assert.That(rows.All(row => !row.Require<Image>("artifactCardRole").enabled), Is.True);
+            Assert.That(page.Require<Image>("artifactDetailClass").enabled, Is.False);
+            Assert.That(rows[0].Require<Image>("artifactCardSelection").fillCenter, Is.False);
+            yield return Capture("artifact-ref-105", 2348, 1320);
+            Click(rows.Last(row => row.Require<GameText>("artifactCardName").text == "迷惑之蛋"), "artifactCardButton");
+            yield return Capture("artifact-ref-109", 2348, 1320);
+            Click(page, "artifactAction_sell");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("artifact-ref-116", 2348, 1320);
+            var rewards = page.Require<BindingMap>("artifactSaleRewards");
+            var powder = rewards.Require<GameButton>("powder").GetComponent<GameLongPress>();
+            var press = new PointerEventData(EventSystem.current) { pointerId = 1 };
+            powder.OnPointerDown(press);
+            yield return new WaitForSecondsRealtime(.35f);
+            yield return Capture("artifact-ref-119", 2348, 1320);
+            powder.OnPointerUp(press);
+            yield return new WaitForSecondsRealtime(.2f);
+            Click(page.Require<BindingMap>("artifactSaleConfirm"), "cancel");
+            yield return Wait(() => !page.Require<GameObject>("artifactConfirmation").activeSelf,"Sale stayed open.");
+            // The next frame is after the sale, with three unlocked items. Change only our local snapshot.
+            Click(page,"tabHeroes");
+            inventory.artifacts = inventory.artifacts.Take(4).ToArray();
+            inventory.used = inventory.artifacts.Length;
+            inventory.materials.powder = 1;
+            Click(page,"tabArtifacts");
+            yield return new WaitForSecondsRealtime(.4f);
+            Click(page,"artifactSort");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("artifact-ref-125",2348,1320);
+            var options = page.Require<BindingMap>("artifactListOptions");
+            Click(options,"option3");
+            Assert.That(rows[0].Require<Image>("artifactCardSelection").fillCenter, Is.True);
+            Assert.That(rows[0].Require<GameText>("artifactCardLimit").textPreprocessor, Is.Null);
+            Click(options,"option3");
+            Assert.That(rows[0].Require<Image>("artifactCardSelection").fillCenter, Is.False);
+            Click(options,"option0");
+            Click(options,"dismiss");
+            yield return new WaitForSecondsRealtime(.3f);
+            var tools = page.Require<BindingMap>("artifactSaleTools");
+            Click(tools,"manage");
+            Click(tools,"settings");
+            Click(tools,"star3");
+            Click(tools,"dismiss");
+            Click(tools,"auto");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("artifact-ref-129",2348,1320);
+            Click(tools,"settings");
+            Click(tools,"star3");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("artifact-ref-133",2348,1320);
+            var rules = tools.Require<RectTransform>("rules");
+            var panel = rules.GetChild(0).GetComponent<Image>();
+            var divider = rules.GetChild(1).GetComponent<Image>();
+            Assert.That(panel.sprite, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/Game/Common/Res/Textures/Formation/Controls/BoxBlackGold.png")));
+            Assert.That(panel.type, Is.EqualTo(Image.Type.Sliced));
+            Assert.That(panel.rectTransform.rect.width, Is.GreaterThan(rules.rect.width),
+                "The outer shadow must not consume part of the opaque menu.");
+            Assert.That(rules.GetComponent<Image>().color.a, Is.Zero);
+            Assert.That(divider.transform.childCount, Is.EqualTo(2));
+            var ornament = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Formation/Controls/Bar4.png");
+            for (int i=0; i<2; ++i)
+            {
+                var cap = divider.transform.GetChild(i).GetComponent<Image>();
+                Assert.That(cap.sprite, Is.SameAs(ornament));
+                Assert.That(cap.raycastTarget, Is.False);
+                Assert.That(cap.type, Is.EqualTo(Image.Type.Filled));
+                Assert.That(cap.fillAmount, Is.InRange(.1f,.2f));
+                Assert.That(cap.rectTransform.anchorMin.y, Is.EqualTo(i == 0 ? 1f : 0f));
+            }
+            Click(tools,"dismiss");
+            Click(tools,"sell");
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return Capture("artifact-ref-141",2348,1320);
+            Assert.That(rewards.Require<GameText>("powderAmount").text,Is.EqualTo("3"));
+            Assert.That(names,Is.EqualTo(ids.Select(id => art.Catalog.Get(id).Name).ToArray()));
+        }
+
         private async Task<BindingMap> OpenBagWithOneArtifact(BindingScope scope, ArtifactInventoryApi api,
             ArtifactArtCatalog art, string id)
         {

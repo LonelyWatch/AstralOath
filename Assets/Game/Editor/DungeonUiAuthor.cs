@@ -201,12 +201,28 @@ namespace AstralOath.Editor
 
         static Image StageCompletion(RectTransform stage)
         {
+            // Keep the same geometry in the incremental update and full authoring paths.
+            stage.sizeDelta=new Vector2(338,144);
+            ((RectTransform)stage.Find("Selected")).sizeDelta=stage.sizeDelta;
+            var plate=stage.Find("Plate").GetComponent<Image>();
+            plate.rectTransform.sizeDelta=stage.sizeDelta;
+            plate.color=new Color32(52,137,90,178);
+            var ink=Load<Material>(Common+"Materials/RewardCount.mat");
+            var title=stage.Find("Title").GetComponent<GameText>();
+            title.fontSharedMaterial=ink;
+            title.rectTransform.anchoredPosition=new Vector2(3,20);
+            var gate=stage.Find("Gate").GetComponent<GameText>();
+            gate.fontSharedMaterial=ink;
+            gate.fontSize=25;
+            gate.rectTransform.anchoredPosition=new Vector2(2,-19.5f);
+            ((RectTransform)stage.Find("Locked")).anchoredPosition=new Vector2(-128,-19.5f);
+            stage.Find("Cost").GetComponent<GameText>().fontSharedMaterial=ink;
             // dungeon_stage_item / n_completed uses 30 x 22 at 90% in source coordinates.
             var current = stage.Find("Completed");
             var check = current ? current.GetComponent<Image>() : Box(stage, "Completed", Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-            Place(check.rectTransform, new Vector2(-130.5f, -16.5f), new Vector2(40.5f, 29.7f));
+            Place(check.rectTransform, new Vector2(-126.5f, -19.5f), new Vector2(40.5f, 29.7f));
             check.sprite = Load<Sprite>(Common + "Textures/HeroRoster/CmIconCheckB.png");
-            check.color = new Color32(107, 193, 27, 255);
+            check.color = new Color32(104, 187, 25, 255);
             check.raycastTarget = false;
             check.gameObject.SetActive(false);
             return check;

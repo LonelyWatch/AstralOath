@@ -168,7 +168,7 @@ namespace AstralOath.Client.Dungeons
                 {
                     var marker = completed ? check.rectTransform : locked;
                     var label = gate.rectTransform;
-                    float inset = marker.localPosition.x + marker.rect.xMax + (completed ? 4.05f : 8f) - (label.localPosition.x + label.rect.xMin);
+                    float inset = marker.localPosition.x + marker.rect.xMax + (completed ? 5.7f : 8f) - (label.localPosition.x + label.rect.xMin);
                     label.offsetMin += Vector2.right * Mathf.Max(0, inset);
                 }
                 row.Require<GameObject>("selected").SetActive(stage.difficulty == selectedDifficulty);

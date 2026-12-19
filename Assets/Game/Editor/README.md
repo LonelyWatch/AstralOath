@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 2026-12-19 商店、背包和奖励的增量生成
+
+使用 `ShopUiAuthor.GenerateCatalog` 生成目录及购买预制。已有背包使用 `ArenaUiBuilder.UpdateArtifactSaleTools` 更新自动选择边框与竖线端饰。`ArenaUiBuilder.InstallRankCap` 在原节点上修改数字字库和背景，`DungeonUiAuthor.GenerateStageCompletion` 同步难度条样式。生成后核对引用和差异，保留已有预制与脚本的 GUID。
+
 ## 好友与浮层
 
 `ArenaUiBuilder.BuildFriends` 生成 PlayerProfile 的 `FriendWindow`，依赖同模块的 `FriendHall.asset` 与 `FriendSent.wav`。与 `BuildPlayerProfileAssets` 共用删除确认和资料展示资源。调整底色时，`InfoModalAuthor.UpdateBackdrop`、`ArenaUiBuilder.UpdateNoticeBackdrop` 和 `DungeonPauseAuthor.Generate` 分别维护通用信息、横向提示与战斗暂停。深灰预设由 `SourceOverlay.Apply` 登记到 Common 材质目录。

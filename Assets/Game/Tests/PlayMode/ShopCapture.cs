@@ -70,21 +70,36 @@ namespace AstralOath.Client.Tests
             binder.ArtifactProduct=id=>(
                 Assets.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Artifacts/Combat/"+char.ToUpperInvariant(id[0])+id.Substring(1)+".png"),
                 (int)catalog[id]["stars"]);
-            binder.TicketOdds=(ticket,ct)=>Task.FromResult(new[]{("样本甲",5,15f),("样本乙",4,85f)});
             var now=new DateTimeOffset(2026,12,19,7,0,0,TimeSpan.Zero);
-            var banner=JObject.Parse(Files.ReadAllText("Server/Host/Summon/SummonBanners.json"))["banners"]
+            var summoning=JObject.Parse(Files.ReadAllText("Server/Host/Summon/SummonBanners.json"));
+            var banner=summoning["banners"]
                 .Single(b=>(string)b["id"]=="ravi");
             string pickup=(string)banner["featuredArtifact"];
+            var heroes=Assets.LoadAssetAtPath<Home.HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset")
+                .heroes.ToDictionary(h=>h.id);
+            var choices=summoning["heroes"].Select(id=>heroes[(string)id]).Where(h=>
+                h.id!="c5071"&&h.elementId!="light"&&h.elementId!="dark"&&h.growth.nativeStars>=4)
+                .GroupBy(h=>h.growth.nativeStars).OrderByDescending(g=>g.Key)
+                .SelectMany(g=>g.Select(h=>(h.name,g.Key,(g.Key==5?15f:85f)/g.Count()))).ToArray();
+            binder.TicketOdds=(ticket,ct)=>Task.FromResult(choices);
+            bool claimed=false;
+            var balances=new Dictionary<string,long>{
+                {"gold",50513836},{"skystones",260},{"friendship",0},{"energy",970},{"leaf",32},
+                {"voucher",6},{"goldTransmitStones",0},{"silverTransmitStones",0},{"powder",240},{"conquest_point",8186}
+            };
             ShopPageDto Page(string id)
             {
+                int rank=claimed?45:10;
                 var offers=Rows(char.ToUpperInvariant(id[0])+id.Substring(1));
                 foreach(var offer in offers)
                 {
                     if(id=="arena")offer.currency="conquest_point";
-                    offer.rankLocked=offer.requiredRank>45;
+                    offer.rankLocked=offer.requiredRank>rank;
                     offer.remaining=offer.limit;
-                    offer.maxQuantity=offer.rankLocked||offer.period=="directory"?0:offer.limit>0?offer.limit:1;
-                    if(offer.id=="packs.rank10")offer.remaining=offer.maxQuantity=0;
+                    int available=offer.price==0?1:(int)Math.Min(88,balances[offer.currency]/offer.price);
+                    offer.maxQuantity=offer.rankLocked||offer.period=="directory"?0:
+                        Math.Min(available,offer.limit>0?offer.limit:offer.currency=="voucher"?1:88);
+                    if(claimed&&offer.id=="packs.rank10")offer.remaining=offer.maxQuantity=0;
                     if(offer.period=="rotation"||offer.period=="banner")
                     {
                         if(offer.period=="banner")offer.material=pickup;
@@ -94,9 +109,8 @@ namespace AstralOath.Client.Tests
                     }
                     if(offer.requiredRank>0&&!offer.rankLocked)offer.endsAtUtc=now.AddDays(7).ToString("O");
                 }
-                return new ShopPageDto{category=id,offers=offers,revision="local",serverTimeUtc=now.ToString("O"),
-                    currencies=new[]{"energy","gold","skystones","leaf","friendship","voucher","goldTransmitStones","silverTransmitStones","powder"}
-                        .Select(key=>new ShopCurrencyDto{id=key,balance=key=="gold"?50663836:key=="energy"?1010:60,naturalCap=key=="energy"?161:0}).ToArray()};
+                return new ShopPageDto{category=id,rank=rank,offers=offers,revision="local",serverTimeUtc=now.ToString("O"),
+                    currencies=balances.Select(kv=>new ShopCurrencyDto{id=kv.Key,balance=kv.Value,naturalCap=kv.Key=="energy"?161:0}).ToArray()};
             }
             int writes=0;
             binder.ConfigureCommerce(new ShopIntents(),(id,_)=>Task.FromResult(Page(id)),(req,_)=>
@@ -104,9 +118,67 @@ namespace AstralOath.Client.Tests
                 writes++;throw new InvalidOperationException("Viewing a product must never exchange it.");
             },"normal");
             binder.ConfigureMotion(new Source());
+            var errors=new List<string>();
+            void Measure(string state)
+            {
+                // Visible boundaries measured in the 2348 x 1320 BT.709 reference.
+                // Read the rendered result so font padding, masks and sprite feather count.
+                if(state!="normal"&&state!="packs"&&state!="skystones")return;
+                render.Camera.Render();
+                var previous=RenderTexture.active;
+                var patch=new Texture2D(600,1180,TextureFormat.RGB24,false);
+                try
+                {
+                    RenderTexture.active=render.Target;
+                    patch.ReadPixels(new Rect(520,20,600,1180),0,0);patch.Apply();
+                    var pixels=patch.GetPixels32();
+                    void Region(string label,RectInt region,Func<Color32,bool> mask,RectInt expected,int tolerance,int minInk=0,int maxInk=int.MaxValue)
+                    {
+                        int x1=int.MaxValue,y1=int.MaxValue,x2=0,y2=0,n=0;
+                        for(int y=region.yMin;y<region.yMax;y++)
+                        for(int x=region.xMin;x<region.xMax;x++)
+                        {
+                            if(!mask(pixels[(1299-y)*600+x-520]))continue;
+                            x1=Math.Min(x1,x);y1=Math.Min(y1,y);x2=Math.Max(x2,x);y2=Math.Max(y2,y);n++;
+                        }
+                        if(n==0||n<minInk||n>maxInk||Math.Abs(x1-expected.x)>tolerance||Math.Abs(y1-expected.y)>tolerance||
+                           Math.Abs(x2+1-expected.xMax)>tolerance||Math.Abs(y2+1-expected.yMax)>tolerance)
+                            errors.Add(label+" pixels "+x1+","+y1+".."+x2+","+y2+" count="+n+" expected "+expected);
+                    }
+                    bool Green(Color32 c)=>c.g>33&&c.g>c.r*1.3f&&c.g>c.b*1.1f;
+                    if(state=="normal")
+                    {
+                        Region("first tab",new RectInt(641,140,185,90),c=>Math.Min(c.r,Math.Min(c.g,c.b))>162,
+                            new RectInt(701,184,66,31),4);
+                        Region("first title",new RectInt(570,287,342,50),c=>Math.Min(c.r,Math.Min(c.g,c.b))>188,
+                            new RectInt(626,304,221,26),4,2100,2740);
+                        Region("first button",new RectInt(570,620,328,83),Green,new RectInt(590,624,294,66),2);
+                        Region("tab dot",new RectInt(548,120,132,124),c=>c.r>145&&c.g<145&&c.b<50,
+                            new RectInt(602,144,21,20),3);
+                    }
+                    else if(state=="skystones")
+                    {
+                        Region("top-up ribbon",new RectInt(615,230,298,100),c=>c.r>90&&c.b>180&&c.g<116&&c.r>c.g*1.6f,
+                            new RectInt(632,257,267,55),4,7400);
+                        Region("top-up caption",new RectInt(615,230,298,100),c=>c.r>194&&c.g>180&&c.b<91,
+                            new RectInt(718,266,96,26),4);
+                        Region("top-up button",new RectInt(570,660,380,107),Green,new RectInt(596,680,338,74),2);
+                    }
+                    else
+                    {
+                        Region("pack header",new RectInt(589,312,491,110),c=>Math.Min(c.r,Math.Min(c.g,c.b))>175,
+                            new RectInt(617,358,417,35),5,5000,6100);
+                        Region("pack button",new RectInt(565,1128,546,122),Green,new RectInt(608,1144,434,86),2);
+                        Region("pack quota",new RectInt(909,421,182,79),c=>Math.Min(c.r,Math.Min(c.g,c.b))>190,
+                            new RectInt(952,450,102,48),4);
+                    }
+                }
+                finally { RenderTexture.active=previous;Object.DestroyImmediate(patch); }
+            }
             void CapturePage(string state)
             {
                 render.Layer();Canvas.ForceUpdateCanvases();
+                Measure(state);
                 var path=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
                 if(!string.IsNullOrEmpty(path))
                     render.Capture(new AnchorRenderScope.Frame{state="Shop"+state,crop=new Rect(0,0,size.x,size.y)},path,null);
@@ -118,6 +190,13 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.35f);
                 var list=map.Require<ScrollRect>("list").content;
                 CapturePage(id);
+                if(id=="packs")
+                {
+                    claimed=true;
+                    yield return Wait(binder.ChangeCategoryAsync(id,lifetime.Token));
+                    yield return new WaitForSecondsRealtime(.35f);
+                    CapturePage("packsClaimed");
+                }
                 Assert.That(map.Require<GameButton>("refresh").gameObject.activeInHierarchy,Is.EqualTo(id=="arena"));
                 var rows=list.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
                 var page=Page(id);
@@ -213,6 +292,7 @@ namespace AstralOath.Client.Tests
                 }
             }
             Assert.That(writes,Is.Zero);
+            Assert.That(errors,Is.Empty,string.Join("\n",errors));
         }
 
 

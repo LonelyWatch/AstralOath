@@ -179,6 +179,7 @@ namespace AstralOath.Client.Shop
             var tabs=(RectTransform)view.Get<GameObject>("normalTabs").transform;
             tabs.gameObject.SetActive(store||packs);
             var layoutGroup=tabs.GetComponent<HorizontalLayoutGroup>();
+            layoutGroup.padding=new RectOffset(12,0,17,0);
             layoutGroup.childForceExpandWidth=false;
             for(int i=0;i<StoreTabs.Length;i++)
             {
@@ -190,7 +191,8 @@ namespace AstralOath.Client.Shop
                 view.Get<GameObject>("catalogSelected"+i).SetActive(active);
                 var label=view.Get<GameText>("catalogTabLabel"+i);
                 label.text=locale.Resolve(packs?"shop.packs.level":"commerce.category."+i);
-                label.color=active?Color.white:new Color32(205,210,222,224);
+                label.fontSize=29;
+                label.color=active?Color.white:new Color32(220,223,235,255);
             }
             bool free=state.offers.Any(item=>item.currency=="free"&&item.maxQuantity>0&&item.remaining>0&&!item.rankLocked);
             new NotificationBadgeBinder(view.Get<BindingMap>("catalogDot")).Set(free);
@@ -216,16 +218,28 @@ namespace AstralOath.Client.Shop
             if(packs)
                 layout.SetListDesign(ShopItemLayout.CellForFrame(new Vector2(295,535)*sourceToDesign),
                     new Vector2(294,535)*sourceToDesign,546*sourceToDesign);
-            else layout.SetListDesign(cashCatalog ? cell : Vector2.zero, cashCatalog ? new Vector2(232, 281) * sourceToDesign : Vector2.zero, cashCatalog ? 580 * sourceToDesign : 0);
+            // Two regular cash rows. ShopLayout reserves the measured protrusion
+            // separately, so losing the last first-purchase flag keeps the rows still.
+            else layout.SetListDesign(cashCatalog ? cell : Vector2.zero, cashCatalog ? new Vector2(232, 281) * sourceToDesign : Vector2.zero,
+                cashCatalog?562*sourceToDesign:0);
             foreach (Transform child in scroll.content)
             {
                 if (!child.gameObject.activeSelf) continue;
                 child.GetComponent<ShopItemLayout>().SetContentReference(cashCatalog ? layout.AuthoredCellSize.y : 0);
                 if (!cashCatalog) continue;
-                var bonus = (RectTransform)child.GetComponent<BindingMap>().Require<GameObject>("cashBonus").transform;
-                // n_flag=(117,274), bg center=(116,141), size166x40*.9.
-                bonus.sizeDelta = new Vector2(166, 40) * (.9f * sourceToDesign / scale);
-                bonus.anchoredPosition = new Vector2(1, -8) * (sourceToDesign / scale);
+                var map=child.GetComponent<BindingMap>();
+                var bonus = (RectTransform)map.Require<GameObject>("cashBonus").transform;
+                // The source ribbon is drawn upside down; flip only its artwork.
+                // Its transparent edges stay outside the visible 146x30 design box.
+                bonus.GetComponent<Image>().type=Image.Type.Simple;
+                bonus.localScale=new Vector3(1,-1,1);
+                bonus.sizeDelta=new Vector2(166,54)*(sourceToDesign/scale);
+                bonus.anchoredPosition=new Vector2(2.2f,-5.3f)*(sourceToDesign/scale);
+                var caption=map.Require<GameText>("cashBonusLabel");
+                caption.fontSize=19.8f;
+                caption.fontStyle|=TMPro.FontStyles.Bold;
+                caption.rectTransform.localScale=new Vector3(1,-1,1);
+                caption.rectTransform.anchoredPosition=new Vector2(0,-4.1f)*(sourceToDesign/scale);
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)view.Root.transform);
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);

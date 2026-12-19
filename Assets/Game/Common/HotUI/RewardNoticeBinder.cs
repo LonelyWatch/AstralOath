@@ -29,6 +29,7 @@ namespace AstralOath.Client.Common
             public AudioClip Sound;
             public float SoundVolume=1;
             public bool CompactRow, MailedPackage;
+            public Action<BindingScope,BindingMap> PlayIntro;
         }
 
         readonly RewardNotice view;
@@ -76,8 +77,8 @@ namespace AstralOath.Client.Common
                 ShowItem(items[0],map.Require<Image>("itemBackground"),map.Require<Image>("itemIcon"),owner);
                 Set("quantity",items[0].Quantity);
             }
-            if(data.CompactRow && !hasAvatar && !single && items.Length>0 && items.Length<=3)
-                view.CompactItems(owner,data.MailedPackage);
+            bool compact=data.CompactRow && !hasAvatar && !single && items.Length>0 && items.Length<=3;
+            if(compact)view.CompactItems(owner,data.MailedPackage);
             var rows=new List<GameObject>();
             if(!single&&items.Length>0)
             {
@@ -88,7 +89,9 @@ namespace AstralOath.Client.Common
                     var row=Object.Instantiate(template.gameObject,grid,false);row.name=template.name;row.SetActive(true);rows.Add(row);
                     var binding=row.GetComponent<BindingMap>();
                     ShowItem(item,binding.Require<Image>("frame"),binding.Require<Image>("icon"),null);
-                    binding.Require<GameText>("quantity").text=item.Quantity??"";
+                    var quantity=binding.Require<GameText>("quantity");
+                    quantity.text=item.Quantity??"";
+                    if(compact)RewardNotice.FitAmount(quantity);
                     binding.Require<GameText>("caption").text=item.Caption??"";
                 }
             }
@@ -96,6 +99,7 @@ namespace AstralOath.Client.Common
             var sounds=ScopedUiAudio.For(owner);
             var panels=new UIPanelBase.Panels(owner.Token);
             view.OpenScoped(panels,owner);
+            data.PlayIntro?.Invoke(owner,map);
             if(data.Sound)sounds.Play(map.Require<AudioSource>("audio"),data.Sound,data.SoundVolume);
             var dismiss=map.Require<GameButton>("dismiss");
             dismiss.FeedbackSound=GameUiFeedback.Sound.Back;

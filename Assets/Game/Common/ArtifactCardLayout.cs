@@ -16,6 +16,8 @@ namespace AstralOath.Client.Common
         RectTransform wearer;
         float previousWidth;
         bool applying;
+        // Set on every reuse before Arrange. Material and replacement lists use the standard face.
+        public bool FullBag { get; set; }
         public IEnumerable<RectTransform> OwnedRects => new[] { emblem, banner, rim, role, level, nameLabel, experience, count, locked, selection }.Concat(stars).Concat(slots).Concat(breaks);
 
         public void Configure(BindingMap map)
@@ -52,20 +54,24 @@ namespace AstralOath.Client.Common
                 m_Tracker.Clear();
                 // The 358x135 source face has a116x128 left emblem and a260x92 banner.
                 // These are actual card-space rectangles, not a scaled text hierarchy.
-                Box(emblem, new Vector2(size.x * 116 / 358, size.y * 128 / 135), 0, size.y * .012f);
-                Box(banner, new Vector2(size.x * 260 / 358, size.y * 92 / 135), size.x * 88 / 358, size.y * 24 / 135);
-                Box(rim, new Vector2(size.x * 272 / 358, size.y * 114 / 135), size.x * 88 / 358, size.y * 14 / 135);
-                Box(role, new Vector2(size.x * .077f, size.y * .206f), size.x * .351f, size.y * .163f);
-                Box(level, new Vector2(size.x * .63f, size.y * .223f), size.x * .347f, size.y * .385f);
-                Box(nameLabel, new Vector2(size.x * .63f, size.y * .229f), size.x * .347f, size.y * .603f);
+                float bannerTop = size.y * (FullBag ? 19 : 24) / 135;
+                float labelLeft = size.x * (FullBag ? .344f : .347f);
+                float slotTop = size.y * (FullBag ? .72f : .825f);
+                float bannerLeft = size.x * (FullBag ? 84 : 88) / 358;
+                Box(emblem, new Vector2(size.x * 116 / 358, size.y * 128 / 135), FullBag ? size.x * .01f : 0, size.y * .012f);
+                Box(banner, new Vector2(size.x * 260 / 358, size.y * 92 / 135), bannerLeft, bannerTop);
+                Box(rim, new Vector2(size.x * 272 / 358, size.y * 114 / 135), bannerLeft, bannerTop - size.y * 10 / 135);
+                Box(role, new Vector2(size.x * .077f, size.y * .206f), labelLeft + size.x * .004f, size.y * (FullBag ? .115f : .163f));
+                Box(level, new Vector2(size.x * .63f, size.y * .223f), labelLeft + (FullBag ? size.x * .007f : 0), size.y * (FullBag ? .321f : .385f));
+                Box(nameLabel, new Vector2(size.x * .63f, size.y * .229f), labelLeft, size.y * (FullBag ? .515f : .603f));
                 Box(experience, new Vector2(size.x * .267f, size.y * .238f), size.x * .022f, -size.y * .004f);
                 Box(count, new Vector2(size.x * .297f, size.y * .221f), size.x * .011f, size.y * .723f);
-                Box(locked, new Vector2(size.x * .083f, size.y * .22f), size.x * .005f, size.y * .062f);
+                Box(locked, new Vector2(size.x * .083f, size.y * .22f), size.x * .005f, size.y * (FullBag ? .097f : .062f));
                 for (int i = 0; i < 5; i++)
                 {
-                    float x = size.x * (.35f + i * .084f);
-                    Box(slots[i], new Vector2(size.x * .088f, size.y * .075f), x, size.y * .825f);
-                    Box(breaks[i], new Vector2(size.x * .088f, size.y * .075f), x, size.y * .825f);
+                    float x = labelLeft + size.x * (.003f + i * .084f);
+                    Box(slots[i], new Vector2(size.x * .088f, size.y * .075f), x, slotTop);
+                    Box(breaks[i], new Vector2(size.x * .088f, size.y * .075f), x, slotTop);
                     var star = stars[i];
                     // Prepare real metrics before the helper ctor. Subsequent same-width
                     // layout passes retain Show's X state and every enabled/hidden flag.
@@ -74,15 +80,15 @@ namespace AstralOath.Client.Common
                     float starX = previousWidth > 0 ? star.anchoredPosition.x * (size.x / previousWidth) : size.x * (.014f + i * .059f + .071f * star.pivot.x - .5f);
                     m_Tracker.Add(this, star, DrivenTransformProperties.Anchors | DrivenTransformProperties.AnchoredPositionY | DrivenTransformProperties.SizeDelta);
                     star.anchorMin = star.anchorMax = Vector2.one * .5f;
-                    star.sizeDelta = new Vector2(size.x * .071f, size.y * .185f);
-                    star.anchoredPosition = new Vector2(starX, size.y * (.5f - .787f) - star.sizeDelta.y * (1 - star.pivot.y));
+                    star.sizeDelta = FullBag ? new Vector2(size.x * .065f, size.y * .170f) : new Vector2(size.x * .071f, size.y * .185f);
+                    star.anchoredPosition = new Vector2(starX, size.y * (.5f - (FullBag ? .744f : .787f)) - star.sizeDelta.y * (1 - star.pivot.y));
                 }
                 // The sliced selection is a genuine card-following background with a
                 // small authored outset. Its sprite, PPU and transform scale stay intact.
                 m_Tracker.Add(this, selection, DrivenTransformProperties.Anchors | DrivenTransformProperties.AnchoredPosition | DrivenTransformProperties.SizeDelta);
                 selection.anchorMin = Vector2.zero; selection.anchorMax = Vector2.one;
-                selection.sizeDelta = new Vector2(size.x * .044f, size.y * .018f);
-                selection.anchoredPosition = new Vector2(size.x * (-.018f + .044f * selection.pivot.x), size.y * (-.008f + .018f * selection.pivot.y));
+                selection.sizeDelta = FullBag ? new Vector2(0, -size.y * .08f) : new Vector2(size.x * .044f, size.y * .018f);
+                selection.anchoredPosition = FullBag ? new Vector2(-size.x * .004f, size.y * .025f) : new Vector2(size.x * (-.018f + .044f * selection.pivot.x), size.y * (-.008f + .018f * selection.pivot.y));
                 if(!wearer)wearer=(RectTransform)GetComponent<BindingMap>().Require<BindingMap>("artifactCardWearer").transform;
                 AvatarFrames.ArtifactWearer(wearer);
                 previousWidth = size.x;

@@ -7,6 +7,10 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
+using AstralOath.Client.FoundationDemo;
+using AstralOath.Client.Shop;
+using UnityEngine.EventSystems;
+using Files = global::AstralOath.Editor.NameFiles;
 using AstralOath.Client.Core;
 using NUnit.Framework;
 using UnityEditor;
@@ -23,6 +27,103 @@ namespace AstralOath.Client.Tests
         {
             public Task<T> LoadAsync<T>(string address,BindingScope scope) where T:Object =>
                 Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Common/Res/Prefab/RewardNotice.prefab"));
+        }
+
+        private sealed class ProductLabels : ILocaleService
+        {
+            readonly Dictionary<string,string> text=Newtonsoft.Json.Linq.JObject.Parse(
+                Files.ReadAllText("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json"))["rows"]
+                .ToDictionary(row=>(string)row["key"],row=>(string)row["text"]);
+            public string TextLocale=>"zh-Hans";
+            public string VoiceLocale=>"ja";
+            public event Action TextChanged { add{} remove{} }
+            public void SelectText(string value){}
+            public void SelectVoice(string value){}
+            public string Resolve(string key)=>text[key];
+        }
+
+        [UnityTest]
+        public IEnumerator ShopBundleUsesTheActualDeliveryTooltipAndReleasesItOnPointerUp()
+        {
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            using var lifetime=new BindingScope(default);
+            var registry=new UIViewRegistry();registry.Register<RewardNotice>();
+            var task=registry.CreateAsync<RewardNotice>(new Assets(),render.Root.transform,lifetime);
+            while(!task.IsCompleted)yield return null;
+            var view=task.GetAwaiter().GetResult();
+            var binder=new RewardNoticeBinder(view);
+            var rewards=AssetDatabase.LoadAssetAtPath<AstralOath.Client.Home.RookieRewardArt>(
+                "Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var map=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopWindow.prefab")
+                .GetComponent<BindingMap>();
+            var labels=new ProductLabels();
+            var pack=Newtonsoft.Json.JsonConvert.DeserializeObject<ShopOfferDto[]>(
+                Files.ReadAllText("Config/Shop/Packs.json")).Single(p=>p.id=="packs.rank10.free");
+            var receipt=new ShopReceiptDto
+            {
+                deliveryId="local", rewards=new[]{new ShopRewardDto{id=pack.material,quantity=pack.quantity}}
+                    .Concat(pack.extraRewards).ToArray()
+            };
+            var data=StartupNavigation.ShopBundle(labels,rewards,map,pack.name,receipt);
+            var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab");
+            StartupNavigation.AttachRewardIntro(data,source.GetComponent<BindingMap>());
+            binder.Open(lifetime,data,()=>{});
+            yield return new WaitForSecondsRealtime(.25f);
+            render.Layer();Canvas.ForceUpdateCanvases();
+            OpacityTests.CaptureOverReference(render,"ShopGift","DeliveryFlash");
+            var flash=view.Root.GetComponentsInChildren<RawImage>().FirstOrDefault(x=>x.enabled&&x.texture);
+            Assert.IsNotNull(flash,"Reward title needs the animated light strip");
+            Assert.That(flash.raycastTarget,Is.False);
+            Debug.Log("Delivery frame "+flash.uvRect);
+            yield return new WaitForSecondsRealtime(.35f);
+            OpacityTests.CaptureOverReference(render,"ShopGift","DeliveryTail");
+            yield return new WaitForSecondsRealtime(.72f);
+            Assert.IsFalse(flash.enabled);
+            yield return new WaitForSecondsRealtime(1.65f);
+            render.Layer();Canvas.ForceUpdateCanvases();
+            var press=view.Root.GetComponentInChildren<GameLongPress>();
+            Assert.IsNotNull(press);
+            var pointer=new PointerEventData(EventSystem.current){pointerId=1,position=new Vector2(1173,586)};
+            press.OnPointerDown(pointer);
+            yield return new WaitForSecondsRealtime(.23f);
+            yield return null;
+            render.Layer();Canvas.ForceUpdateCanvases();
+            var tip=render.Root.GetComponentsInChildren<BindingMap>()
+                .Single(x=>x.name.Contains("ItemTooltip"));
+            var panel=tip.Require<RectTransform>("tooltipPanel");
+            var corners=new Vector3[4];panel.GetWorldCorners(corners);
+            var top=render.Camera.WorldToScreenPoint(corners[1]);
+            var description=tip.Require<GameText>("tooltipBody");
+            OpacityTests.CaptureOverReference(render,"ShopGift","DeliveryHeld");
+            press.OnPointerUp(pointer);
+            yield return null;
+            Assert.IsFalse(tip.gameObject.activeSelf);
+            OpacityTests.CaptureOverReference(render,"ShopGift","DeliveryReleased");
+            var label=view.Root.GetComponent<BindingMap>().Require<GameText>("message");
+            Assert.That(label.textInfo.lineCount,Is.EqualTo(2));
+            Assert.That(label.textInfo.lineInfo[0].length*1320/1080,Is.InRange(654,708));
+            Assert.That(tip.Require<GameText>("tooltipName").textInfo.lineCount,Is.EqualTo(2));
+            Assert.That(tip.Require<Image>("tooltipItemBackground").sprite,Is.SameAs(press.transform.parent.GetComponent<Image>().sprite));
+            Assert.That(top.x,Is.EqualTo(1316).Within(6));
+            Assert.That(1320-top.y,Is.EqualTo(594).Within(6));
+            Assert.That(description.text,Does.Contain("20只老练企鹅").And.Contain("250朵下级精灵之花").And.Contain("1张4-5★英雄召唤券"));
+            Assert.IsFalse(description.isTextTruncated);
+
+            var direct=StartupNavigation.ShopBundle(labels,rewards,map,string.Empty,new ShopReceiptDto
+            {
+                rewards=new[]{new ShopRewardDto{id="energy",quantity=40},new ShopRewardDto{id="gold",quantity=150000}}
+            });
+            binder.Open(lifetime,direct,()=>{});
+            yield return new WaitForSecondsRealtime(.32f);
+            render.Layer();Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(!flash,"The previous opening must release its effect layers");
+            Assert.That(view.Root.GetComponentInChildren<GameLongPress>(),Is.Null);
+            Assert.That(label.textInfo.lineCount,Is.EqualTo(1));
+            OpacityTests.CaptureOverReference(render,"ShopGift","DailyReceipt");
+            var quantity=view.Root.GetComponent<BindingMap>().Require<RectTransform>("grid").GetChild(1)
+                .GetComponent<BindingMap>().Require<GameText>("quantity");
+            Assert.That(quantity.text,Is.EqualTo(150000.ToString("N0")));
+            Assert.That(quantity.preferredWidth*1320/1080,Is.InRange(146,161),"Daily gold should fit the visible tile");
         }
 
         [UnityTest]

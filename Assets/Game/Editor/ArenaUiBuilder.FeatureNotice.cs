@@ -52,35 +52,40 @@ namespace AstralOath.Editor
                 var map=root.GetComponent<BindingMap>();
                 var obj=new SerializedObject(map);
                 var entries=obj.FindProperty("entries");
+                BindingMap existing=null;
                 for(int i=0;i<entries.arraySize;i++)
                 {
                     var row=entries.GetArrayElementAtIndex(i);
                     if(row.FindPropertyRelative("key").stringValue!="rankCap")continue;
-                    Object.DestroyImmediate(((BindingMap)row.FindPropertyRelative("component").objectReferenceValue).gameObject);
-                    entries.DeleteArrayElementAtIndex(i);
+                    existing=(BindingMap)row.FindPropertyRelative("component").objectReferenceValue;
                     break;
                 }
-                int next=entries.arraySize++;
-                var slot=entries.GetArrayElementAtIndex(next);
-                slot.FindPropertyRelative("key").stringValue="rankCap";
-                slot.FindPropertyRelative("component").objectReferenceValue=BuildRankCap((RectTransform)root.transform);
-                obj.ApplyModifiedPropertiesWithoutUndo();
+                var cap=BuildRankCap((RectTransform)root.transform,existing);
+                if(!existing)
+                {
+                    int next=entries.arraySize++;
+                    var slot=entries.GetArrayElementAtIndex(next);
+                    slot.FindPropertyRelative("key").stringValue="rankCap";
+                    slot.FindPropertyRelative("component").objectReferenceValue=cap;
+                    obj.ApplyModifiedPropertiesWithoutUndo();
+                }
                 map.Validate();
                 if(!PrefabUtility.SaveAsPrefabAsset(root,FeatureNoticePath))throw new System.IO.IOException(FeatureNoticePath);
             }
             finally{PrefabUtility.UnloadPrefabContents(root);}
         }
 
-        private static BindingMap BuildRankCap(RectTransform root)
+        private static BindingMap BuildRankCap(RectTransform root,BindingMap existing=null)
         {
             // 1280x720 recording at 10:05. Anchor the ornaments to the centre at all aspect ratios.
-            var frame=Area(root,"Rank cap",0,0,1,0);
+            var frame=existing?(RectTransform)existing.transform:Area(root,"Rank cap",0,0,1,0);
             frame.anchorMin=new Vector2(0,.5f);frame.anchorMax=new Vector2(1,.5f);
             frame.sizeDelta=new Vector2(0,366*HomeDesignScale);
             frame.anchoredPosition=new Vector2(0,15*HomeDesignScale);
             const string panels="Assets/Game/Modules/Summon/Res/Textures/Panels/";
-            var panel=Paint(frame,Load<Sprite>(panels+"RenewPopupBg2Alpha.png"),Color.white,sliced:true);
-            panel.pixelsPerUnitMultiplier=1f/HomeDesignScale;
+            var panel=existing?frame.GetComponent<Image>():Paint(frame,Load<Sprite>(ResultBannerArt.SpritePath),Color.white,sliced:true);
+            ResultBannerArt.Apply(panel);
+            panel.color=new Color32(237,244,249,255);
             void Position(RectTransform rect,float x,float y,float width,float height)
             {
                 rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
@@ -89,32 +94,41 @@ namespace AstralOath.Editor
             }
             GameText Caption(string name,float x,float y,float w,float size,Color ink,TextAlignmentOptions align=TextAlignmentOptions.Center)
             {
-                var text=Text(frame,name,null,size*HomeDesignScale,0,0,1,1,ink,align,true);
+                var text=existing?frame.Find(name).GetComponent<GameText>():Text(frame,name,null,size*HomeDesignScale,0,0,1,1,ink,align,true);
+                text.color=ink;
+                text.alignment=align;
+                text.fontSize=size*HomeDesignScale;
                 text.richText=false;
                 Position(text.rectTransform,x,y,w,60);
                 return text;
             }
             Image Ornament(string name,string path,float y,float width,float height,Color color,bool rule=false)
             {
-                var rect=Area(frame,name,0,0,1,1);
+                var rect=existing?(RectTransform)frame.Find(name):Area(frame,name,0,0,1,1);
                 Position(rect,640,y,width,height);
-                var image=Paint(rect,Load<Sprite>(path+".png"),color,sliced:rule);
+                var image=existing?rect.GetComponent<Image>():Paint(rect,Load<Sprite>(path+".png"),color,sliced:rule);
+                image.color=color;
                 image.pixelsPerUnitMultiplier=1f/HomeDesignScale;
                 return image;
             }
             var grey=new Color32(180,180,180,255);
-            var subdued=new Color32(255,255,255,102);
+            var subdued=new Color32(255,255,255,40);
             const string trim=Common+"Textures/FeatureNotice/";
-            var title=Caption("Title",640,319,950,31.5f,Color.white);
-            Ornament("Upper",trim+"Bar23",278,640,12,new Color32(255,255,255,127),true);
-            var copy=Caption("Description",640,242,980,20,grey);
-            var before=Caption("Previous",488,162,200,38.5f,grey,TextAlignmentOptions.Right);
+            var title=Caption("Title",646,319,950,31,Color.white);
+            title.fontStyle=FontStyles.Bold;
+            Ornament("Upper",trim+"Bar23",278,640,12,new Color32(255,255,255,250),true);
+            var copy=Caption("Description",646,241.5f,980,20,grey);
+            var before=Caption("Previous",488,161,200,40,grey,TextAlignmentOptions.MidlineRight);
             var arrow=Ornament("Increase",panels+"CmIconEtcarrow2",160,12,19.2f,new Color32(255,120,0,255));
-            var after=Caption("Current",792,162,200,38.5f,Color.white,TextAlignmentOptions.Left);
-            Ornament("Lower",trim+"Bar2",95,640,10,new Color32(255,255,255,51),true);
-            var hint=Caption("Close",640,65,900,20,subdued);
-            Ornament("Down",trim+"CmIconEtcarrow",34,22.5f,15,subdued);
-            Bind(frame,("title",title),("copy",copy),("before",before),("after",after),("arrow",arrow),("close",hint));
+            var after=Caption("Current",792,161,200,40,Color.white,TextAlignmentOptions.MidlineLeft);
+            var digits=Load<TMP_FontAsset>(Common+"Fonts/DinmedNumbers.asset");
+            before.font=after.font=digits;
+            before.fontSharedMaterial=after.fontSharedMaterial=digits.material;
+            before.characterSpacing=after.characterSpacing=-1.7f;
+            Ornament("Lower",trim+"Bar2",95,640,10,new Color32(255,255,255,220),true);
+            var hint=Caption("Close",640,64,900,20,subdued);
+            Ornament("Down",trim+"CmIconEtcarrow",33.5f,22.5f,15,new Color32(255,255,255,196));
+            if(!existing)Bind(frame,("title",title),("copy",copy),("before",before),("after",after),("arrow",arrow),("close",hint));
             frame.gameObject.SetActive(false);
             return frame.GetComponent<BindingMap>();
         }

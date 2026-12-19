@@ -14,14 +14,18 @@ namespace AstralOath.Client.Home
         internal GameButton Button => view.Select;
         internal ArtifactInventoryItem Item { get; private set; }
         private GameObject saleMark;
-        private Color selectionInk;
+        private readonly Color selectionInk, levelInk;
+        private readonly float nameSpacing;
+        private readonly bool richLevel;
+        private readonly int selectionOrder;
+        private readonly Vector2 badgeSize, badgePosition;
 
         internal void MarkForSale(GameObject template, bool marked)
         {
             if (marked && !saleMark)
                 saleMark = Object.Instantiate(template, Root, false);
             if (saleMark) saleMark.SetActive(marked);
-            view.Selection.color = marked ? new Color32(235,211,151,225) : selectionInk;
+            view.Selection.color = marked ? new Color32(255,248,219,255) : selectionInk;
         }
 
         internal ArtifactInventoryCardBinder(GameObject instance)
@@ -29,11 +33,37 @@ namespace AstralOath.Client.Home
             Root = (RectTransform)instance.transform;
             view = new ArtifactInventoryCard(instance);
             selectionInk = view.Selection.color;
+            selectionOrder = view.Selection.transform.GetSiblingIndex();
+            var badge = (RectTransform)view.Enhancement.transform;
+            badgePosition = badge.anchoredPosition;
+            badgeSize = badge.sizeDelta;
+            levelInk = view.SkillLevel.color;
+            richLevel = view.SkillLevel.richText;
+            nameSpacing = view.Name.characterSpacing;
             layout = instance.GetComponent<ArtifactCardLayout>();
             if (!layout) throw new System.InvalidOperationException("神器卡缺少原生布局。");
             layout.Arrange();
             enhancement = new NotificationBadgeBinder(view.Enhancement);
             rarity = new CenteredRarityStars(view.Stars, view.Emblem.rectTransform);
+        }
+
+        internal void SetFullBag(bool fullBag)
+        {
+            if (layout.FullBag == fullBag) return;
+            layout.FullBag = fullBag;
+            view.Selection.fillCenter = !fullBag;
+            // Keep the inner border of the sliced selection behind the banner artwork.
+            view.Selection.transform.SetSiblingIndex(fullBag ? 0 : selectionOrder);
+            var badge = (RectTransform)view.Enhancement.transform;
+            badge.anchoredPosition = badgePosition + (fullBag ? new Vector2(7,-10) : Vector2.zero);
+            badge.sizeDelta = badgeSize + (fullBag ? new Vector2(10,8) : Vector2.zero);
+            view.Name.characterSpacing = fullBag ? -9f : nameSpacing;
+            view.Name.color = fullBag ? new Color32(232,232,232,255) : Color.white;
+            view.SkillLevel.richText = fullBag || richLevel;
+            view.SkillLevel.color = fullBag ? ArtifactRankInk.Current : levelInk;
+            view.SkillLevel.textPreprocessor = fullBag ? ArtifactRankInk.Instance : null;
+            view.Banner.color = fullBag ? new Color32(236,236,236,255) : Color.white;
+            view.Emblem.color = fullBag ? new Color32(247,247,247,255) : Color.white;
         }
 
         internal void Display(ArtifactInventoryItem item, ArtifactArtCatalog.Entry entry, Sprite roleIcon,
@@ -76,6 +106,7 @@ namespace AstralOath.Client.Home
         internal void DisplayMaterial(string key, Sprite emblem, Sprite banner, string title, string amount)
         {
             Item = null;
+            SetFullBag(false);
             Root.name = global::AstralOath.Client.Core.NodeLabel.Format(key);
             view.Emblem.sprite = emblem;
             view.Emblem.enabled = emblem;
@@ -94,6 +125,19 @@ namespace AstralOath.Client.Home
             for (int i = 0; i < view.Breaks.Length; i++)
                 view.Breaks[i].enabled = view.BreakSlots[i].enabled = false;
             view.Show();
+        }
+    }
+
+    // Keep localized text intact for screen readers. The right side shows the maximum, not the current rank.
+    internal sealed class ArtifactRankInk : TMPro.ITextPreprocessor
+    {
+        internal static readonly ArtifactRankInk Instance = new ArtifactRankInk();
+        internal static readonly Color32 Current = new Color32(251,130,12,255);
+        public string PreprocessText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            int slash = text.IndexOf(" / ", System.StringComparison.Ordinal);
+            return slash < 0 ? text : text.Substring(0,slash) + "<color=#8D5011>/" + text.Substring(slash+3) + "</color>";
         }
     }
 }

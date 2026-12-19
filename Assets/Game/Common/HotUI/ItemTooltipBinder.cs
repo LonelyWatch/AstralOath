@@ -5,10 +5,10 @@ namespace AstralOath.Client.Common
     public static class ItemTooltipBinder
     {
         public static void Show(BindingMap map, RectTransform origin, string kind, string name, string description,
-            float height, string footer, bool preferRight = false)
+            float height, string footer, bool preferRight = false, Vector2? offset = null, float width = 480)
         {
             var card = map.Require<RectTransform>("tooltipPanel");
-            card.sizeDelta = new Vector2(480, height);
+            card.sizeDelta = new Vector2(width, height);
             map.Require<GameText>("tooltipKind").text = kind;
             map.Require<GameText>("tooltipName").text = name;
             map.Require<GameText>("tooltipBody").text = description;
@@ -25,10 +25,11 @@ namespace AstralOath.Client.Common
             var size = card.sizeDelta * card.localScale.x;
             card.anchorMin = card.anchorMax = area.pivot;
             card.pivot = Vector2.one;
-            float rightEdge = preferRight && bounds.max.x + 24 + size.x <= available.xMax - margin
-                ? bounds.max.x + 24 + size.x : bounds.min.x - 24;
+            var gap = offset ?? new Vector2(24, 24);
+            float rightEdge = preferRight && bounds.max.x + gap.x + size.x <= available.xMax - margin
+                ? bounds.max.x + gap.x + size.x : bounds.min.x - gap.x;
             card.anchoredPosition = new Vector2(Mathf.Clamp(rightEdge, available.xMin + size.x + margin, available.xMax - margin),
-                Mathf.Clamp(bounds.max.y + 24, available.yMin + size.y + margin, available.yMax - margin));
+                Mathf.Clamp(bounds.max.y + gap.y, available.yMin + size.y + margin, available.yMax - margin));
         }
     }
 }

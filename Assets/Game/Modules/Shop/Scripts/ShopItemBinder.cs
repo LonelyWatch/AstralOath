@@ -24,7 +24,9 @@ namespace AstralOath.Client.Shop
             title.fontSizeMax=pack?30:title.fontSize;
             title.fontSizeMin=pack?19:15;
             var free=item.currency=="free";
-            view.Map.GetComponent<ShopItemLayout>().SetProductStyle(pack,free);
+            bool store=commerce&&item.currency!="conquest_point";
+            if(store)title.fontStyle|=TMPro.FontStyles.Bold;
+            else title.fontSharedMaterial=title.font.material;
             view.Get<GameObject>("pack").SetActive(pack);
             view.Get<Image>("productFrame").gameObject.SetActive(!pack);
             view.Get<Image>("icon").sprite = icon;
@@ -54,6 +56,12 @@ namespace AstralOath.Client.Shop
             view.Get<GameText>("cashBonusLabel").text = locale.Resolve("commerce.cash.firstBonus");
             quota.transform.parent.gameObject.SetActive(firstBonus || item.limit > 0);
             quota.text = firstBonus ? "1/1" : item.remaining + "/" + item.limit;
+            if(store)
+            {
+                quota.fontSize=pack?30:26;
+                quota.transform.parent.GetComponent<Image>().pixelsPerUnitMultiplier=.82f;
+                quota.color=new Color32(30,33,41,255);
+            }
             bool directory = item.period == "directory";
             var period=view.Get<GameText>("period");
             period.text = cash ? (firstBonus?locale.Resolve("commerce.cash.account"):"") :
@@ -61,7 +69,7 @@ namespace AstralOath.Client.Shop
                 : item.limit > 0 ? string.Format(locale.Resolve("shop."+item.period),item.limit) : "";
             if(pack)
             {
-                period.fontSize=23;
+                period.fontSize=25;
                 if(item.rankLocked)period.text=string.Format(locale.Resolve("shop.pack.rank"),item.requiredRank);
                 view.Get<Image>("clock").enabled=false;
             }
@@ -75,7 +83,12 @@ namespace AstralOath.Client.Shop
                 var price=view.Get<GameText>("price");
                 price.text = free ? locale.Resolve(spent?(pack?"shop.pack.received":"shop.sold"):"shop.free")
                     :item.payment=="cash"?item.displayPrice:item.price.ToString("N0");
-                if(free)price.alignment=TMPro.TextAlignmentOptions.Midline;
+                if(store||free)price.alignment=TMPro.TextAlignmentOptions.Midline;
+                if(store&&action.targetGraphic is Image background)
+                {
+                    background.color=new Color(1,1,.66f,1);
+                    background.pixelsPerUnitMultiplier=.9f;
+                }
                 price.enableAutoSizing=true;price.fontSizeMax=pack?30:price.fontSize;price.fontSizeMin=14;
                 if (commerce)
                 {
@@ -87,6 +100,7 @@ namespace AstralOath.Client.Shop
                 action.interactable=available;
                 action.Bind(owner,select,()=>available);
             }
+            view.Map.GetComponent<ShopItemLayout>().SetProductStyle(pack,free,store);
             new NotificationBadgeBinder(view.Get<BindingMap>("availableDot")).Set(free&&!spent&&!item.rankLocked&&item.maxQuantity>0);
             view.Get<Image>("icon").transform.parent.GetComponent<CanvasGroup>().alpha=spent?.46f:1;
             view.Show();
@@ -121,6 +135,7 @@ namespace AstralOath.Client.Shop
                 int amount=i==0?offer.quantity:extra[i-1].quantity;
                 var icon=view.Get<Image>("rewardIcon"+i);
                 icon.sprite=iconFor(id);
+                icon.rectTransform.localScale=Vector3.one*(id=="ma_m8021"?1.66f:1f);
                 frame.enabled=id!="ma_m8021";
                 frame.sprite=frameFor(Grade(id));
                 view.Get<GameText>("rewardCount"+i).text=amount>1?amount.ToString("N0"):"";
@@ -142,9 +157,9 @@ namespace AstralOath.Client.Shop
                 label.text=string.Format(locale.Resolve("shop.pack.remaining"),left.Days,left.Hours);
                 var clock=view.Get<Image>("clock");
                 clock.enabled=true;
-                clock.rectTransform.anchorMin=clock.rectTransform.anchorMax=new Vector2(.5f,.482f);
+                clock.rectTransform.anchorMin=clock.rectTransform.anchorMax=new Vector2(.5f,.48f);
                 clock.rectTransform.sizeDelta=Vector2.one*29;
-                clock.rectTransform.anchoredPosition=new Vector2(-label.preferredWidth*.5f-18,0);
+                clock.rectTransform.anchoredPosition=new Vector2(-label.preferredWidth*.5f-3,0);
             }
             else if(offer.remaining==0&&offer.period=="day"&&offer.currency=="free")
                 view.Get<GameText>("price").text=string.Format(locale.Resolve("shop.returnIn"),left.ToString(@"hh\:mm"));

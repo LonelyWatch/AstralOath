@@ -23,6 +23,17 @@ namespace AstralOath.Client.Common
             reuse?.Add(()=>{if(frame)frame.sizeDelta=oldFrame;if(icon)icon.sizeDelta=oldIcon;});
         }
 
+        // A compact slot has a 126-unit visible face. Keep grouping separators
+        // inside it even when the server grants a larger amount.
+        internal static void FitAmount(GameText quantity)
+        {
+            if(string.IsNullOrEmpty(quantity.text))return;
+            quantity.enableWordWrapping=false;
+            quantity.fontSize=33.5f;
+            float width=quantity.preferredWidth;
+            if(width>128)quantity.fontSize*=128/width;
+        }
+
         // The short receipt uses the same plate and icons, with its own margins.
         // Restore authored geometry before reusing this window for a full receipt.
         internal void CompactItems(BindingScope owner,bool mailed)
@@ -40,15 +51,64 @@ namespace AstralOath.Client.Common
                 if(height.HasValue)rect.sizeDelta=new Vector2(size.x,height.Value);
                 owner.Add(()=>{if(rect){rect.anchoredPosition=position;rect.sizeDelta=size;}});
             }
+            void Ink(string key,float size,Color32 color,float leading=0)
+            {
+                var label=Bindings.Require<GameText>(key);
+                var oldSize=label.fontSize;
+                var oldMaterial=label.fontSharedMaterial;
+                var oldColor=label.color;
+                var oldSpacing=label.lineSpacing;
+                var oldStyle=label.fontStyle;
+                var oldPosition=label.rectTransform.anchoredPosition;
+                if(key=="title")label.fontStyle|=TMPro.FontStyles.Bold;
+                if(key=="message")label.rectTransform.anchoredPosition=new Vector2(7,0);
+                label.fontSharedMaterial=label.font.material;
+                label.fontSize=size;
+                label.color=color;
+                label.lineSpacing=leading;
+                owner.Add(()=>
+                {
+                    if(!label)return;
+                    label.fontSharedMaterial=oldMaterial;
+                    label.fontSize=oldSize;
+                    label.color=oldColor;
+                    label.lineSpacing=oldSpacing;
+                    label.fontStyle=oldStyle;
+                    label.rectTransform.anchoredPosition=oldPosition;
+                });
+            }
+            void Contrast(string child,byte alpha)
+            {
+                var image=banner.Find(child).GetComponent<Image>();
+                var oldColor=image.color;
+                var oldMaterial=image.material;
+                image.material=null;
+                image.color=new Color32(255,255,255,alpha);
+                owner.Add(()=>{if(image){image.material=oldMaterial;image.color=oldColor;}});
+            }
+            // These fine rules already carry low coverage in the texture alpha.
+            // The backdrop's gamma blend would attenuate them a second time.
+            Contrast("UpperRule",243);
+            Contrast("LowerRule",255);
+            Contrast("CloseArrow",198);
+            Ink("title",47.1f,Color.white);
+            Ink("message",mailed?26.35f:27.3f,new Color32(183,183,183,255),5);
+            Ink("closeLabel",30,new Color32(255,255,255,62));
+            var background=banner.GetComponent<Image>();
+            var tint=background.color;
+            background.color=new Color32(231,239,244,255);
+            owner.Add(()=>{if(background)background.color=tint;});
             // A mailed package has two lines of explanation and a single gift below them.
             Place(banner,mailed?10.5f:-1.5f,mailed?720:696);
-            Place((RectTransform)Bindings.Require<GameText>("title").transform.parent,mailed?296:292);
+            Place((RectTransform)Bindings.Require<GameText>("title").transform.parent,mailed?295.5f:291.5f);
             Place((RectTransform)Bindings.Require<GameText>("message").transform.parent,mailed?122:178);
             Place((RectTransform)Bindings.Require<GameText>("closeLabel").transform.parent,mailed?-270:-250);
-            Place((RectTransform)banner.Find("UpperRule"),mailed?242:238);
-            Place((RectTransform)banner.Find("LowerRule"),mailed?-222:-211);
-            Place((RectTransform)banner.Find("CloseArrow"),mailed?-317:-305);
-            Place((RectTransform)Bindings.Require<GameObject>("gridRoot").transform,mailed?-90:-27);
+            Place((RectTransform)banner.Find("UpperRule"),mailed?241.6f:237.6f);
+            Place((RectTransform)banner.Find("LowerRule"),mailed?-223.5f:-212.5f);
+            Place((RectTransform)banner.Find("CloseArrow"),mailed?-315.5f:-295.5f);
+            var gridRoot=(RectTransform)Bindings.Require<GameObject>("gridRoot").transform;
+            Place(gridRoot,mailed?-88:-28);
+            gridRoot.anchoredPosition+=Vector2.left*1.7f;
             var grid=Bindings.Require<RectTransform>("grid").GetComponent<GridLayoutGroup>();
             var gap=grid.spacing;
             var cell=grid.cellSize;

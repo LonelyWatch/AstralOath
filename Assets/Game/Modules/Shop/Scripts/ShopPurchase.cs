@@ -9,7 +9,15 @@ namespace AstralOath.Client.Shop
         bool cachedSkins;
         Sprite regularCancel, regularConfirm;
         SpriteState regularCancelStates, regularConfirmStates;
-        float regularCancelPixels, regularConfirmPixels;
+        float regularCancelPixels, regularConfirmPixels, regularPlatePixels;
+        Material regularTitle, regularPlate;
+        Color regularPlateColor;
+        float regularPriceSize;
+        Vector4 regularCancelMargin;
+        Image productShade;
+        Material regularShade;
+        Color regularShadeColor;
+        Vector2 productOrigin, kindOrigin, nameOrigin, remainingOrigin;
         public const string Address = "shop/purchase";
         public override string PrefabPath => Address;
         public ShopPurchase() { }
@@ -24,7 +32,7 @@ namespace AstralOath.Client.Shop
             foreach (string key in new[] { "title", "instruction", "name", "kind", "remaining", "description", "price", "cancelLabel", "confirmLabel", "status" }) Get<GameText>(key);
         }
 
-        public void SetPresentation(bool cash, bool quantity,bool voucher=false,bool free=false)
+        public void SetPresentation(bool cash, bool quantity, bool voucher = false, bool free = false, bool artifact = false)
         {
             // This view is reused for both sheets. The inset cash dialog lifts
             // black slightly while the full-width quantity selector keeps it black.
@@ -32,10 +40,30 @@ namespace AstralOath.Client.Shop
                 ? new Color32(13, 13, 13, 242)
                 : new Color32(0, 0, 0, 226);
             SetButtonSkins(cash);
+            bool singleArtifact = artifact && !cash && !quantity;
+            var iconRect = Get<Image>("icon").rectTransform;
+            if (!productShade)
+            {
+                productShade = iconRect.parent.Find("ProductShade").GetComponent<Image>();
+                regularShade = productShade.material;
+                regularShadeColor = productShade.color;
+                productOrigin = iconRect.anchoredPosition;
+                kindOrigin = Get<GameText>("kind").rectTransform.anchoredPosition;
+                nameOrigin = Get<GameText>("name").rectTransform.anchoredPosition;
+                remainingOrigin = Get<GameText>("remaining").rectTransform.anchoredPosition;
+            }
+            productShade.material = singleArtifact ? Root.GetComponent<Image>().material : regularShade;
+            productShade.color = singleArtifact ? new Color32(95, 169, 255, 51) : regularShadeColor;
+            iconRect.anchoredPosition = singleArtifact ? productOrigin + new Vector2(-2.5f, 0) : productOrigin;
+            Get<GameText>("kind").rectTransform.anchoredPosition = singleArtifact ? kindOrigin + new Vector2(1, 5) : kindOrigin;
+            Get<GameText>("name").rectTransform.anchoredPosition = singleArtifact ? nameOrigin + new Vector2(1, 5.5f) : nameOrigin;
+            Get<GameText>("remaining").rectTransform.anchoredPosition = singleArtifact ? remainingOrigin + new Vector2(1, -1) : remainingOrigin;
             Get<GameObject>("regular").SetActive(!cash);
             Get<GameObject>("cash").SetActive(cash);
             SetRect(Get<GameText>("title").rectTransform, new Vector2(0, cash ? 281 : 205), new Vector2(720, 48));
-            Get<GameText>("title").fontSize = cash ? 28 : 32;
+            var title = Get<GameText>("title");
+            title.fontSharedMaterial = cash || singleArtifact ? Get<GameText>("chanceTitle").fontSharedMaterial : regularTitle;
+            title.fontSize = cash ? 26.5f : 32;
             Get<BindingMap>("quantity").gameObject.SetActive(!cash && quantity);
             Get<LayoutElement>("regularTop").flexibleHeight = quantity ? 74.5f : 109;
             Get<LayoutElement>("regularFrame").flexibleHeight = quantity ? 571 : 460;
@@ -48,13 +76,30 @@ namespace AstralOath.Client.Shop
                 cash ? new Vector2(340, 74) : new Vector2(310.05f, 67.84f));
             // This new composite button explicitly owns its caption/price columns in both modes.
             float w = confirm.rect.width, h = confirm.rect.height;
-            SetRect(Get<Image>("costPlate").rectTransform, new Vector2(-.23f * w, 0), new Vector2(.48f * w, .64f * h));
+            var plate = Get<Image>("costPlate");
             var icon = Get<Image>("currencyIcon");
-            icon.gameObject.SetActive(!free&&(!cash||voucher));
+            bool showIcon = !free && (!cash || voucher);
+            icon.gameObject.SetActive(showIcon);
+            plate.material = cash ? Root.GetComponent<Image>().material : regularPlate;
+            plate.color = cash ? new Color32(255, 255, 255, 161) : regularPlateColor;
+            plate.pixelsPerUnitMultiplier = cash ? 1.32f : regularPlatePixels;
+            Get<GameText>("price").fontSize = cash ? regularPriceSize * .94f : regularPriceSize;
+            // The shared gold button centres the label rect again during layout.
+            float lift = cash ? 1.8f : singleArtifact ? 3f : 0f;
+            Get<GameText>("cancelLabel").margin = regularCancelMargin + new Vector4(0, -lift, 0, lift);
+            if (cash)
+            {
+                SetRect(plate.rectTransform, new Vector2(-74, 1), new Vector2(149, 42));
+                SetRect(icon.rectTransform, new Vector2(-117, 1), new Vector2(49, 37));
+                SetRect(Get<GameText>("price").rectTransform, new Vector2(showIcon ? -51 : -76, 1.5f), new Vector2(showIcon ? 84 : 136, 46));
+                SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(75, 2), new Vector2(141, h));
+                return;
+            }
+            SetRect(plate.rectTransform, new Vector2(-.23f * w, 0), new Vector2(.48f * w, .64f * h));
             SetRect(icon.rectTransform, new Vector2(-.39f * w, 0), new Vector2(.18f * w, .76f * h));
-            bool noCurrency=free||(cash&&!voucher);
-            SetRect(Get<GameText>("price").rectTransform, new Vector2((noCurrency ? -.23f : -.15f) * w, 0), new Vector2((noCurrency ? .48f : .34f) * w, .76f * h));
-            SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(.31f * w, 0), new Vector2(.34f * w, h));
+            SetRect(Get<GameText>("price").rectTransform, new Vector2((free ? -.23f : -.15f) * w, 0), new Vector2((free ? .48f : .34f) * w, .76f * h));
+            SetRect(Get<GameText>("confirmLabel").rectTransform,
+                singleArtifact ? new Vector2(68, 3) : new Vector2(.31f * w, 0), new Vector2(.34f * w, h));
         }
 
         void SetButtonSkins(bool cash)
@@ -68,6 +113,13 @@ namespace AstralOath.Client.Shop
                 regularCancel = cancelImage.sprite; regularConfirm = confirmImage.sprite;
                 regularCancelStates = cancel.spriteState; regularConfirmStates = confirm.spriteState;
                 regularCancelPixels = cancelImage.pixelsPerUnitMultiplier; regularConfirmPixels = confirmImage.pixelsPerUnitMultiplier;
+                var plate = Get<Image>("costPlate");
+                regularPlatePixels = plate.pixelsPerUnitMultiplier;
+                regularPlate = plate.material;
+                regularPlateColor = plate.color;
+                regularTitle = Get<GameText>("title").fontSharedMaterial;
+                regularPriceSize = Get<GameText>("price").fontSize;
+                regularCancelMargin = Get<GameText>("cancelLabel").margin;
                 cachedSkins = true;
             }
             Apply(cancel, cancelImage, regularCancel, regularCancelStates, regularCancelPixels, "cashCancelSkin", "cashCancelPressed");
@@ -85,6 +137,22 @@ namespace AstralOath.Client.Shop
                 image.sprite = normal; image.pixelsPerUnitMultiplier = pixels;
                 button.spriteState = states;
             }
+        }
+
+        internal static void SetRewardFrame(BindingMap row, Sprite grade, bool portrait)
+        {
+            var frame = row.Require<Image>("grade");
+            frame.sprite = grade;
+            frame.enabled = !portrait;
+            row.Require<Image>("portrait").gameObject.SetActive(portrait);
+            row.Require<Image>("portraitBase").gameObject.SetActive(portrait);
+            if (!portrait) return;
+            // The round portrait supplies the top of this card. Keep the lower quantity tray.
+            var tile = row.Require<Image>("tile");
+            tile.type = Image.Type.Filled;
+            tile.fillMethod = Image.FillMethod.Vertical;
+            tile.fillOrigin = (int)Image.OriginVertical.Bottom;
+            tile.fillAmount = .63f;
         }
 
         public void SetCashMetadata(string counter, string remaining, bool hasBonus)

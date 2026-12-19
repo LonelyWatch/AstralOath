@@ -46,6 +46,32 @@ namespace AstralOath.Client.Tests
                 System.IO.Directory.CreateDirectory(folder);
                 render.Capture(new AnchorRenderScope.Frame{state="RankCap",crop=new Rect(0,0,2348,1320)},folder,null);
             }
+            // 10:05, 2348 x 1320. Keep the two amounts anchored to the arrow as
+            // the number of digits changes. The ink occupies 103 and 94 pixels.
+            int InkWidth(int left)
+            {
+                var previous=RenderTexture.active;
+                var sample=new Texture2D(160,100,TextureFormat.RGB24,false);
+                try
+                {
+                    render.Camera.Render();
+                    RenderTexture.active=render.Target;
+                    sample.ReadPixels(new Rect(left,600,160,100),0,0);
+                    int min=160,max=-1;
+                    var pixels=sample.GetPixels32();
+                    for(int i=0;i<pixels.Length;i++)
+                    {
+                        if(pixels[i].r<90)continue;
+                        min=Mathf.Min(min,i%160);
+                        max=Mathf.Max(max,i%160);
+                    }
+                    return max-min+1;
+                }
+                finally{RenderTexture.active=previous;Object.DestroyImmediate(sample);}
+            }
+            Assert.That(InkWidth(940),Is.EqualTo(103).Within(3));
+            Assert.That(InkWidth(1250),Is.EqualTo(94).Within(3));
+            Assert.That(panel.Require<GameText>("close").color.a,Is.LessThan(.22f));
             binder.Open(owner,"Title","Message","Close",()=>{});
             Assert.False(panel.gameObject.activeSelf);
             Assert.True(view.Message.gameObject.activeInHierarchy);

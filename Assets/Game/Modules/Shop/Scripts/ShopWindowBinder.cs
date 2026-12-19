@@ -117,7 +117,7 @@ namespace AstralOath.Client.Shop
                     commerceRead!=null ? origin=>Inspect(offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null,
                     product.stars, commerceCategory=="packs");
                 if(commerceCategory=="packs")
-                    binder.PackContents(offer,RewardIcon,grade=>view.Get<Image>("rewardGrade"+grade).sprite);
+                    binder.PackContents(offer,PackIcon,grade=>view.Get<Image>("rewardGrade"+grade).sprite);
                 if(!string.IsNullOrEmpty(offer.endsAtUtc))
                     timedItems.Add((offer,binder));
             }
@@ -134,6 +134,10 @@ namespace AstralOath.Client.Shop
             if(ArtifactProduct==null)throw new System.IO.InvalidDataException("Shop artifact presentation is not configured.");
             return ArtifactProduct(offer.artifactId);
         }
+
+        Sprite PackIcon(string id)=>id=="ma_m8021"
+            ?view.Get<GameObject>("catalogArt").transform.Find(NodeLabel.Format("shop_icon_ma_m8021")).GetComponent<Image>().sprite
+            :RewardIcon(id);
 
         Sprite RewardIcon(string id)
         {
