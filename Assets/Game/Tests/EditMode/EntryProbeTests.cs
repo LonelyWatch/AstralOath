@@ -4,6 +4,7 @@ using System.Collections;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
@@ -19,6 +20,50 @@ namespace AstralOath.Client.Tests
     {
         private static readonly Type ClientType = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryWebClient", true);
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        [TestCase("http://127.0.0.1:7728")]
+        [TestCase("http://localhost:7728")]
+        public void LocalEntryTransportBypassesSystemProxyAndRefusesRedirects(string address)
+        {
+            var factory = ClientType.GetMethod("CreateHttpHandler", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.That(factory, Is.Not.Null, "The local entry path needs an explicit direct HTTP transport.");
+            using var handler = (HttpClientHandler)factory.Invoke(null, new object[] { new Uri(address) });
+            Assert.That(handler.UseProxy, Is.False);
+            Assert.That(handler.AllowAutoRedirect, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator LocalLoginAndRealmSelectionKeepAdmissionOnTheRealmRequest()
+        {
+            var actionType = ClientType.Assembly.GetType("AstralOath.Client.Bootstrap.EntryAuthAction", true);
+            var kindType = ClientType.Assembly.GetType("AstralOath.Client.Bootstrap.EntryAuthKind", true);
+            var action = Activator.CreateInstance(actionType, Enum.Parse(kindType, "Login"), "fixture", "fixture-only", "", "");
+            using var login = new LoopbackListener(200, "{\"token\":\"fixture-admission\"}");
+            var auth = Call(NewClient(login.Address), "AuthenticateAsync", action, false, CancellationToken.None);
+            yield return Finish(auth);
+            Assert.That(auth.IsFaulted || auth.IsCanceled, Is.False);
+            Assert.That(login.Request, Does.StartWith("POST /api/entry/login HTTP/1.1"));
+            Assert.That(login.Request, Does.Not.Contain("Authorization:").IgnoreCase);
+
+            using var realm = new LoopbackListener(200, "{\"token\":\"fixture-session\",\"player\":{\"id\":\"1\",\"displayName\":\"Fixture\"}}");
+            var select = Call(NewClient(realm.Address), "SelectRealmAsync", Result(auth), "0.3.1", CancellationToken.None);
+            yield return Finish(select);
+            Assert.That(select.IsFaulted || select.IsCanceled, Is.False);
+            Assert.That(realm.Request, Does.StartWith("POST /api/entry/select-realm HTTP/1.1"));
+            Assert.That(realm.Request, Does.Contain("Authorization: Bearer fixture-admission\r\n").IgnoreCase);
+        }
+
+        [UnityTest]
+        public IEnumerator RealmPostNeverFollowsARedirect()
+        {
+            using var target = new LoopbackListener(200, "{}");
+            using var redirect = new LoopbackListener(307, "", headers: "Location: " + target.Address + "\r\n");
+            var task = Call(NewClient(redirect.Address), "SelectRealmAsync", "fixture-admission", "0.3.1", CancellationToken.None);
+            yield return Finish(task);
+            AssertError(task, "network");
+            Assert.That(redirect.Request, Does.StartWith("POST /api/entry/select-realm HTTP/1.1"));
+            Assert.That(target.Request, Is.Null);
+        }
 
         [UnityTest]
         public IEnumerator ValidVersionPolicyUsesOnlyTheExistingVersionEndpoint()
@@ -148,11 +193,11 @@ namespace AstralOath.Client.Tests
 
         private static object NewClient(Uri address) => Activator.CreateInstance(ClientType, Members, null, new object[] { address }, null);
         private static Task Probe(object client, CancellationToken token) => Call(client, "ProbeAsync", token);
-        private static Task Call(object client, string method, CancellationToken token)
+        private static Task Call(object client, string method, params object[] arguments)
         {
             var member = ClientType.GetMethod(method, Members);
             Assert.That(member, Is.Not.Null, method + " must be provided by EntryWebClient.");
-            return (Task)member.Invoke(client, new object[] { token });
+            return (Task)member.Invoke(client, arguments);
         }
         private static object Result(Task task) => task.GetType().GetProperty("Result").GetValue(task);
         private static IEnumerator Finish(Task task, double seconds = 5)
@@ -183,11 +228,13 @@ namespace AstralOath.Client.Tests
             {
                 listener.Start();
                 Address = new Uri("http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port + "/ignored-prefix");
+                // Register the accept before an already-cancelled caller can dispose this listener.
+                var pending = listener.AcceptTcpClientAsync();
                 worker = Task.Run(async () =>
                 {
                     try
                     {
-                        connection = await listener.AcceptTcpClientAsync();
+                        connection = await pending;
                         using var stream = connection.GetStream();
                         var bytes = new byte[1];
                         var header = new StringBuilder();
@@ -196,7 +243,16 @@ namespace AstralOath.Client.Tests
                             header.Append((char)bytes[0]);
                             if (header.Length >= 4 && header.ToString(header.Length - 4, 4) == "\r\n\r\n") break;
                         }
-                        Volatile.Write(ref request, header.ToString());
+                        string head = header.ToString();
+                        foreach (string line in head.Split('\n'))
+                        {
+                            if (!line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)) continue;
+                            int length = int.Parse(line.Substring("Content-Length:".Length).Trim());
+                            if (length < 0 || length > 8192) throw new InvalidDataException("Invalid fixture payload size.");
+                            for (int i = 0; i < length; i++)
+                                if (await stream.ReadAsync(bytes, 0, 1, stop.Token) == 0) return;
+                        }
+                        Volatile.Write(ref request, head);
                         if (delayMilliseconds > 0) await Task.Delay(delayMilliseconds, stop.Token);
                         var payload = Encoding.UTF8.GetBytes(body);
                         var prefix = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + " Controlled\r\nContent-Type: application/json\r\nContent-Length: " + payload.Length + "\r\nConnection: close\r\n" + headers + "\r\n");

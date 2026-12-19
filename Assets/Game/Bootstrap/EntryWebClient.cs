@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
@@ -48,38 +47,6 @@ namespace AstralOath.Client.Bootstrap
         internal Task<Policy> ReadPolicyAsync(CancellationToken token) =>
             SendAsync<Policy>("version", null, null, token);
 
-        internal async Task<Policy> ReadGuestPolicyAsync(CancellationToken token)
-        {
-            // Use the same managed HTTP stack as the signed content updater on Windows.
-            using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = !endpoint.IsLoopback })
-            {
-                Timeout = TimeSpan.FromSeconds(3),
-                MaxResponseContentBufferSize = 8192
-            };
-            try
-            {
-                using var response = await client.GetAsync(new Uri(endpoint, "/api/entry/version"), token);
-                if (response.StatusCode == HttpStatusCode.NotFound || response.StatusCode == HttpStatusCode.NoContent)
-                    return null;
-                if (!response.IsSuccessStatusCode)
-                {
-                    Debug.LogWarning($"Game version check returned HTTP {(int)response.StatusCode}.");
-                    throw new EntryRequestException(response.StatusCode == HttpStatusCode.TooManyRequests ? "rate_limited" : "network");
-                }
-                var json = await response.Content.ReadAsStringAsync();
-                token.ThrowIfCancellationRequested();
-                return ReadJson<Policy>(json) ?? throw new EntryRequestException("invalid_version");
-            }
-            catch (HttpRequestException) when (!token.IsCancellationRequested)
-            {
-                return null;
-            }
-            catch (OperationCanceledException) when (!token.IsCancellationRequested)
-            {
-                return null;
-            }
-        }
-
         internal Task RequestCodeAsync(string email, CancellationToken token) =>
             SendAsync<Reply>("email-code", new Credentials { email = email }, null, token);
 
@@ -121,10 +88,55 @@ namespace AstralOath.Client.Bootstrap
             return new Version(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
         }
 
+        internal static HttpClientHandler CreateHttpHandler(Uri address) => new HttpClientHandler
+        {
+            UseProxy = !address.IsLoopback,
+            AllowAutoRedirect = false,
+            UseCookies = false
+        };
+
+        private static async Task<T> SendLocalAsync<T>(Uri uri, object data, string bearer,
+            CancellationToken token, int timeoutSeconds) where T : class
+        {
+            using var client = new HttpClient(CreateHttpHandler(uri))
+            {
+                Timeout = TimeSpan.FromSeconds(timeoutSeconds),
+                MaxResponseContentBufferSize = 4 * 8192
+            };
+            using var request = new HttpRequestMessage(data == null ? HttpMethod.Get : HttpMethod.Post, uri);
+            if (data != null)
+                request.Content = new StringContent(JsonUtility.ToJson(data), Encoding.UTF8, "application/json");
+            request.Headers.Accept.ParseAdd("application/json");
+            if (!string.IsNullOrEmpty(bearer))
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+
+            try
+            {
+                using var response = await client.SendAsync(request, token);
+                string text = await response.Content.ReadAsStringAsync();
+                token.ThrowIfCancellationRequested();
+                return ReadReply<T>((int)response.StatusCode, text);
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
+            {
+                throw new EntryRequestException("network");
+            }
+            catch (HttpRequestException)
+            {
+                token.ThrowIfCancellationRequested();
+                throw new EntryRequestException("network");
+            }
+        }
+
         private async Task<T> SendAsync<T>(string path, object data, string bearer, CancellationToken token, int timeoutSeconds = 20) where T : class
         {
             token.ThrowIfCancellationRequested();
             var uri = new Uri(endpoint, "/api/entry/" + path);
+            // The native Windows player can send even 127.0.0.1 through a system proxy despite NO_PROXY.
+            // Keep the entire local login exchange on the same direct transport as the content updater.
+            if (uri.IsLoopback)
+                return await SendLocalAsync<T>(uri, data, bearer, token, timeoutSeconds);
+
             using var request = new UnityWebRequest(uri, data == null ? "GET" : "POST")
             {
                 timeout = timeoutSeconds,
@@ -158,19 +170,19 @@ namespace AstralOath.Client.Bootstrap
                 finally { operation.completed -= Complete; }
             }
             token.ThrowIfCancellationRequested();
-            if (request.result != UnityWebRequest.Result.Success)
-            {
-
-                // Display only our local, approved copy. Never display or log a raw authentication response.
-                if (request.responseCode >= 400)
-                {
-                    var reply = ReadJson<Reply>(request.downloadHandler.text);
-                    throw new EntryRequestException(reply?.code ?? (request.responseCode == 429 ? "rate_limited" : "network"));
-                }
+            if (request.result != UnityWebRequest.Result.Success && request.responseCode < 400)
                 throw new EntryRequestException("network");
-            }
-            if (request.responseCode == 204) return null;
-            return ReadJson<T>(request.downloadHandler.text) ?? throw new EntryRequestException("invalid_response");
+            return ReadReply<T>(request.responseCode, request.downloadHandler.text);
+        }
+
+        private static T ReadReply<T>(long status, string text) where T : class
+        {
+            // Only local, approved messages may be displayed. Never log a raw authentication response.
+            if (status >= 400)
+                throw new EntryRequestException(ReadJson<Reply>(text)?.code ?? (status == 429 ? "rate_limited" : "network"));
+            if (status < 200 || status >= 300) throw new EntryRequestException("network");
+            if (status == 204) return null;
+            return ReadJson<T>(text) ?? throw new EntryRequestException("invalid_response");
         }
 
         private static T ReadJson<T>(string json) where T : class

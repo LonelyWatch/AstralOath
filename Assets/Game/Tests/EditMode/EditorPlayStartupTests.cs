@@ -122,7 +122,7 @@ namespace AstralOath.Client.Tests
             var type = typeof(FoundationBootstrap).Assembly.GetType("AstralOath.Client.Bootstrap.EntryWebClient");
             var client = Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new object[] { new Uri(endpoint) }, null);
-            var policy = (Task)type.GetMethod("ReadGuestPolicyAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+            var policy = (Task)type.GetMethod("ProbeAsync", BindingFlags.Instance | BindingFlags.NonPublic)
                 .Invoke(client, new object[] { timeout.Token });
             while (!policy.IsCompleted) yield return null;
             Assert.That(policy.IsFaulted || policy.IsCanceled, Is.False, "Actual production version request must complete.");

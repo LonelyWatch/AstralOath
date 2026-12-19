@@ -57,6 +57,7 @@ namespace AstralOath.Client.Bootstrap
                             await screen.ShowForceAsync(policy.minimumAppVersion, lifetime);
                             return default;
                         }
+                        if (Debug.isDebugBuild) Debug.Log("ASTRAL_ENTRY_POLICY_OK");
                         content = await LoadContentAsync(openContent, lifetime);
                         lifetime.ThrowIfCancellationRequested();
                         if (content == null && !await screen.ShowFailureAsync("资源下载已取消，重试检查更新或退出游戏。", lifetime))
@@ -65,6 +66,7 @@ namespace AstralOath.Client.Bootstrap
                     catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { throw; }
                     catch (EntryRequestException error)
                     {
+                        if (Debug.isDebugBuild) Debug.LogWarning("Entry policy check failed: " + error.Code);
                         if (error.Code == "client_update_required")
                         {
                             await screen.ShowForceAsync(null, lifetime);
@@ -101,6 +103,7 @@ namespace AstralOath.Client.Bootstrap
                 try
                 {
                     screen.SetTheme(await ReadThemeAsync(content, display));
+                    if (Debug.isDebugBuild) Debug.Log("ASTRAL_ENTRY_LOGIN_READY");
                     while (true)
                     {
                         var admission = await AuthenticateAsync(lifetime);
