@@ -101,6 +101,12 @@ namespace AstralOath.Client.Tests
                         "Lock command did not settle.");
                     Assert.That(page.Require<GameObject>("artifactConfirmation").activeSelf, Is.False);
                     Assert.That(page.Require<Image>("artifactLockOn").enabled, Is.EqualTo(locked));
+                    var glyph = page.Require<Image>(locked ? "artifactLockOn" : "artifactLockOff");
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(glyph.rectTransform.rect.height / ((RectTransform)glyph.transform.parent).rect.height,
+                        Is.GreaterThan(.65f), "The lock glyph must remain legible in both states.");
+                    Assert.That(page.Require<Image>("artifactSellGlyph").color.a, Is.EqualTo(1f),
+                        "Only the button state should dim the sell icon.");
                     Assert.That(VisibleRows(page, "artifactItems").Single().Require<Image>("artifactCardLock").enabled,
                         Is.EqualTo(locked));
                     Assert.That(page.Require<GameButton>("artifactAction_sell").interactable, Is.EqualTo(!locked));
@@ -461,6 +467,15 @@ namespace AstralOath.Client.Tests
             var original = bag.transform.parent;
             yield return new WaitForSecondsRealtime(.3f);
             var folder = System.Environment.GetEnvironmentVariable("ASTRAL_ARTIFACT_FORGE_CAPTURE");
+            var provider = typeof(UiAudioPlayback).GetProperty("AcquireClipLease");
+            var previous = (System.Func<AudioClip, System.Action>)provider.GetValue(null);
+            var cues = new System.Collections.Generic.List<AudioClip>();
+            UiAudioPlayback.AcquireClipLease = clip =>
+            {
+                cues.Add(clip);
+                return previous?.Invoke(clip);
+            };
+            scope.Add(() => UiAudioPlayback.AcquireClipLease = previous);
             var results = new System.Collections.Generic.List<float>();
             foreach (var size in new[] { new Vector2Int(2464,1200), new Vector2Int(1920,1080), new Vector2Int(1536,960) })
             {
@@ -519,13 +534,31 @@ namespace AstralOath.Client.Tests
                     Seek(.04f, "Consume");
                     Assert.That(page.Require<Image>("materialFlash1").color.a, Is.GreaterThan(.8f));
                     Assert.That(page.Require<Image>("materialFlash2").color.a, Is.Zero);
+                    var light = page.Require<Image>("materialFlash1").material;
+                    Assert.That(light.HasProperty("_Silhouette") && light.GetFloat("_Silhouette") == 1f, Is.True);
+                    Assert.That(light.HasProperty("_Energy") && light.GetFloat("_Energy") > 1f, Is.True);
+                    Seek(.68f, "Travel");
+                    Assert.That(page.Require<Image>("materialFlash1").color.a, Is.GreaterThan(.1f),
+                        "Consumed material should still be moving into the dial.");
+                    Assert.That(page.Require<Image>("materialFlash1").rectTransform.anchoredPosition.y, Is.GreaterThan(0));
                     Seek(1.1f, "Surge");
                     Assert.That(page.Require<Image>("success").color.a, Is.GreaterThan(.9f));
                     Assert.That(page.Require<Image>("materialFlash1").color.a, Is.Zero);
                     Seek(1.60f, "Flash");
                     Assert.That(page.Require<Image>("targetFlash").color.a, Is.GreaterThan(.9f));
+                    Assert.That(page.Require<BindingMap>("levelBadge").gameObject.activeSelf, Is.False);
                     Seek(2f, "Settled");
+                    Assert.That(page.Require<BindingMap>("levelBadge").gameObject.activeSelf, Is.True);
                     Assert.That(page.Require<Image>("targetFlash").color.a, Is.Zero);
+                    Assert.That(page.Require<Image>("surgeRing").color.a, Is.GreaterThan(.9f));
+                    Seek(2.82f, "Rest");
+                    Assert.That(page.Require<Image>("surgeRing").color.a, Is.Zero);
+                    var forge = bag.Require<BindingMap>("gearEnhancement");
+                    int Plays(string id) => cues.Count(c => c == forge.Require<AudioSource>(id).clip);
+                    Assert.That(Plays("slotInSound"), Is.EqualTo(2));
+                    Assert.That(Plays("slotOutSound"), Is.EqualTo(2));
+                    Assert.That(Plays("startSound"), Is.EqualTo(1));
+                    Assert.That(Plays("finishSound"), Is.EqualTo(1));
                     Assert.That(inventory.artifacts[0].experience, Is.EqualTo(start + offset));
                 }
                 finally { bag.transform.SetParent(original, false); }

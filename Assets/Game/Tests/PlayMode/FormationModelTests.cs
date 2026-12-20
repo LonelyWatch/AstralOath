@@ -153,6 +153,8 @@ namespace AstralOath.Client.Tests
                     ? FormationPresenter.BindModels(map,art,null,Page,Heroes,task=>{Opening=task;Publications++;})
                     : FormationPresenter.BindModels(map,art,null,Page,Heroes);
             }
+            internal void Preload(params int[] team)=>rendering.PreloadTeam(team.Select(i=>Heroes[i].instanceId).ToArray());
+            internal void CancelPreload()=>rendering.CancelPreload();
             internal void Show(params int[] team)=>rendering.ShowTeam(team.Select(i=>i<0?null:Heroes[i].instanceId).ToArray());
             internal IEnumerator Ready(int count=4)
             {
@@ -285,6 +287,61 @@ namespace AstralOath.Client.Tests
             Assert.True(f.Opening.IsCanceled);
             gate.SetResult(true);
             for(int i=0;i<10&&!f.Provider.Released.Contains(Address(A));i++)yield return null;
+            f.Close();
+        }
+
+        [UnityTest,Timeout(60000)]
+        public IEnumerator SpeculativeModelsWaitForSelectionAndDrawAcrossFrames()
+        {
+            using var f=new Teams(8);
+            f.Show(0,1,2,3);yield return f.Ready();
+            var old=f.Outputs.Select(o=>o.texture).ToArray();
+            var prior=Resources.FindObjectsOfTypeAll<Camera>();
+            var observed=new HashSet<int>();
+            f.Preload(4,5,6,7);
+            var until=Time.realtimeSinceStartupAsDouble+15;
+            while(observed.Count<4&&Time.realtimeSinceStartupAsDouble<until)
+            {
+                CollectionAssert.AreEqual(old,f.Outputs.Select(o=>o.texture),"No changes before selection is confirmed.");
+                var loaded=Resources.FindObjectsOfTypeAll<Camera>().Where(c=>!prior.Contains(c)&&c.targetTexture&&
+                    c.targetTexture.name=="Arena draft preview"&&c.targetTexture.IsCreated()).ToArray();
+                int added=loaded.Count(c=>observed.Add(c.GetInstanceID()));
+                Assert.That(added,Is.LessThanOrEqualTo(1),"Avoid a single frame with multiple model/camera setups.");
+                Assert.True(loaded.All(c=>!c.isActiveAndEnabled));
+                yield return null;
+            }
+            Assert.That(observed.Count,Is.EqualTo(4));
+            yield return null;
+            CollectionAssert.AreEqual(old,f.Outputs.Select(o=>o.texture));
+            int reads=f.Provider.Reads.Count;
+            f.Show(4,5,6,7);
+            Assert.That(f.Provider.Reads.Count,Is.EqualTo(reads));
+            Assert.True(f.Outputs.All(o=>o.enabled&&o.texture&&!old.Contains(o.texture)));
+            CheckFrames(f.Outputs);
+            f.Close();
+        }
+
+        [UnityTest,Timeout(60000)]
+        public IEnumerator SelectionCanPromoteOrRejectAPendingLoadWithoutStaleFrames()
+        {
+            using var f=new Teams(3);
+            f.Show(0);yield return f.Ready(1);
+            var old=f.Outputs[0].texture;
+            var reject=f.Provider.Delay(Address(B));
+            f.Preload(1);
+            f.CancelPreload();
+            var accept=f.Provider.Delay(Address("c1003"));
+            f.Preload(2);
+            f.Show(2);
+            Assert.That(f.Outputs[0].texture,Is.SameAs(old));
+            accept.SetResult(true);
+            while(f.Outputs[0].texture==old)yield return null;
+            yield return f.Ready(1);
+            var chosen=f.Outputs[0].texture;
+            reject.SetResult(true);
+            while(!f.Provider.Released.Contains(Address(B)))yield return null;
+            Assert.That(f.Outputs[0].texture,Is.SameAs(chosen));
+            Assert.That(f.Provider.Reads.Count(address=>address==Address("c1003")),Is.EqualTo(1));
             f.Close();
         }
 

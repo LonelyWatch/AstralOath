@@ -298,7 +298,22 @@ namespace AstralOath.Client.Tests
                 row.Require<GameButton>("select").onClick.Invoke();
             }
             internal void Worn() => Call(binder, "Show", true, "boots");
+            internal void Bag() => Call(binder, "Show", false, null);
             public void Dispose() { scope.Dispose(); api.Dispose(); Object.Destroy(Root); }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator WornEquipmentLockIsInteractiveInPopupAndBag()
+        {
+            using var capture = new Capture();
+            using var inventory = new Inventory(capture);
+            var popup = inventory.Single.Require<BindingMap>("popupItem");
+            yield return Visible(inventory.Single.Require<GameObject>("popup"));
+            Assert.That(popup.Require<GameButton>("lock").IsInteractable(), Is.True);
+            inventory.Bag();
+            var bag = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser").Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            Assert.That(bag.Require<GameButton>("lock").IsInteractable(), Is.True);
         }
 
         [UnityTest, Timeout(30000)]

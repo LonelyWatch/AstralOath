@@ -57,6 +57,16 @@
 
 本项目每区服在北京时间 03:00 重置免费誓约一次。书签单抽 5 张、十连 50 张。常驻允许选择史诗书签或誓约书签，普通 UP 使用誓约书签。开发访客首次访问一次性取得 60 张誓约书签，正式账号初始书签为零。
 
+## 免费单抽与限定名单
+
+[SummonBanners.json](SummonBanners.json) 的 `dailyFreeCount` 设置每个区服日的基础誓约单抽数，默认 1，设 0 可关闭基础赠送。`resetHourUtc` 默认 19，即北京时间次日 03:00。[邮件](../../../Config/Mail/README.md) 的 `currency/freeCovenant` 在领取日叠加额外次数。每天重置用量和邮件加赠量，不结转。迁移 `073CovenantFree.sql` 在现有钱包中增加两列，原来有免费记录的日期计为已使用 1 次。
+
+状态与抽取回执返回 `freeRemaining`。当常驻誓约启用每日免费且尚有次数，单抽提交 `payment=free`，不扣书签。十连及其他池仍按原有规则计费。使用过时的单抽报价时，服务端返回 `daily_summon_available` 或 `daily_summon_used` 并中止请求，客户端重新获取状态。抽取和邮件领取使用同一玩家锁，在各自事务中保存次数及流水。请求重试读取原回执。
+
+`limitedHeroes` 从英雄基础目录按 ID 排除限定及联动英雄，适用于普通概率组、愿望单、常驻英雄券和萌新自选箱。既有愿望单保留合规项，空缺按目录补足。明确配置的活动 UP 仍能单独选用这些英雄。当前召唤名单中实际移出海边的维尔萝娜。现有战斗目录中另外登记露娜、迪埃妮、赛瑞丝、兰蒂、度假风优芬妮、童话泰妮布里雅及联动角色索尔、梅喧、蒂姬、爱尔菲特，另登记四星活动角色[塞丽拉](https://www.kongbakpao.com/epic-seven-global-update-8/)和联动角色[绊爱](https://www.gamespress.com/en-US/Epic-Seven-Announces-Incredible-Event-New-Collaboration-Hero-Kizuna-AI)，避免常驻扩表时引入。依据[海边的维尔萝娜限定公告转载](https://forum.gamer.com.tw/C.php?bsn=34880&snA=5079)、[获取分类](https://bannerhistory.app/en/e7-acquisition)及[限定活动历史](https://itzdarkvoid.wordpress.com/2020/01/03/epic-seven-limited-character-banners/)，只核对本项目已收录的英雄。
+
+回归 `SummonQuotaTests` 覆盖扩表、旧愿望单修复、真实邮件重试、并发单抽、跨日与零额度。
+
 ## 月光召唤
 
 在 [SummonBanners.json](SummonBanners.json) 查找 `id` 为 `moonlight` 的对象。修改 `featuredHeroes` 可以更换光克萝爱（仆人克萝爱，`c2049`），或按前述规则同时配置多名 UP。时间由 `startUtc` 和可选的 `endUtc` 控制，当前与萝菲同时开放，暂不设截止。

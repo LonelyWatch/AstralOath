@@ -40,6 +40,16 @@ namespace AstralOath.Client.Tests
             var sprites = AssetDatabase.FindAssets("t:Sprite", new[] { Module + "Res/Textures/Hud" })
                 .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Sprite>)
                 .Where(sprite => sprite).GroupBy(sprite => global::AstralOath.Client.Common.SourceAssetKey.Of(sprite)).ToDictionary(group => group.Key, group => group.First());
+            // Hero skills now live alongside the model, outside the shared HUD texture directory.
+            foreach (string hero in BattlePreviewFactory.DefaultHeroIds.Distinct())
+            {
+                string directory = "Assets/Game/Modules/CharacterPresentation/Res/Characters/" + hero.ToUpperInvariant() + "/Ui/Skills";
+                foreach (var guid in AssetDatabase.FindAssets("t:Sprite", new[] { directory }))
+                {
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (sprite) sprites[SourceAssetKey.Of(sprite)] = sprite;
+                }
+            }
             hudType = typeof(BattleHud).Assembly.GetType("AstralOath.Client.BattleScene.BattleTurnHud", true);
             turnHud = Activator.CreateInstance(hudType, PrivateInstance, null,
                 new object[] { root.GetComponent<BindingMap>(), (Func<BattleUnitSnapshot, string>)(unit => unit.NameKey), sprites, null }, null);
@@ -176,6 +186,48 @@ namespace AstralOath.Client.Tests
             Assert.That(Invoke("GetTargetRank", targets[0].InstanceId), Is.EqualTo(1));
             Assert.That(Invoke("GetTargetRank", targets[targets.Length - 1].InstanceId), Is.EqualTo(2));
             Assert.That(Invoke("GetTargetRank", snapshot.CurrentActorId), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void NextTurnWrapsTheOutgoingPortraitInsteadOfReversingThroughTheQueue()
+        {
+            string last = snapshot.CurrentActorId;
+            string next = snapshot.Units.First(unit => unit.InstanceId != last).InstanceId;
+            float bottom = Position(last);
+            Invoke("SetReadiness", last, 0);
+            Invoke("SetReadiness", next, 0);
+            Invoke("Tick", 1f);
+            float top = Position(next);
+            Invoke("Refresh", BattlePresentationWire.Snapshot(snapshot.BattleId, snapshot.RulesVersion,
+                1, 1, 2, next, BattleOutcome.InProgress, 0, 0, snapshot.Units.ToArray()));
+            Invoke("Tick", .01f);
+            Assert.That(Position(last), Is.GreaterThan(Mathf.Lerp(bottom, top, .95f)));
+            var returning = portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(last)).GetComponent<CanvasGroup>();
+            Assert.That(returning, Is.Not.Null);
+            Assert.That(returning.alpha, Is.InRange(.01f, .9f));
+            Invoke("Tick", .18f);
+            Assert.That(returning.alpha, Is.EqualTo(1f));
+            Assert.That(Position(next), Is.EqualTo(bottom).Within(.01f));
+        }
+
+        [Test]
+        public void OrdinaryAdvanceFinishesTogetherAndDetailsStopAtFull()
+        {
+            string id=snapshot.Units.First(unit=>unit.InstanceId!=snapshot.CurrentActorId).InstanceId;
+            Invoke("SetReadiness", id, 0); Invoke("Tick", 2f);
+            float start=Position(id);
+            Invoke("SetReadiness",id,10123); Invoke("Tick",.1f);
+            float middle=Position(id);
+            Invoke("Tick",.14f);
+            float end=Position(id);
+            Invoke("Tick",1f);
+            Assert.That(end,Is.EqualTo(Position(id)).Within(.01f),"A normal step must settle before the next control handoff.");
+            Assert.That(middle,Is.InRange(end+.01f,start-.01f));
+            root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Details Button"))
+                .GetComponent<GameButton>().onClick.Invoke();
+            var label=details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/"+id+"/Readiness")).GetComponent<GameText>();
+            Assert.That(label.text,Is.EqualTo("100%"));
+            Assert.That(Invoke("SetReadiness",id,10223),Is.EqualTo(100),"Sorting and skill feedback retain the actual change.");
         }
 
         [Test]
@@ -330,18 +382,13 @@ namespace AstralOath.Client.Tests
             var detail = turnHud.GetType().GetField("portraits", PrivateInstance).GetValue(turnHud) as System.Collections.IDictionary;
             var portrait = detail[current.InstanceId];
             var rowView = portrait.GetType().GetProperty("Detail", PrivateInstance).GetValue(portrait);
-            var unit = BattleUnit.CreateMonster(current.InstanceId,
-                new MonsterDefinition(current.DefinitionId, current.NameKey, current.Element, current.Form),
-                current.Slot, current.Level, MonsterRank.Normal, current.Stats);
-            BattleUnitSnapshot WithStatus(BattleStatusKind kind, int turns, int strength = 0)
-            {
-                var effect = (BattleStatusSnapshot)Activator.CreateInstance(typeof(BattleStatusSnapshot), PrivateInstance, null,
-                    new object[] { kind, turns, strength }, null);
-                return (BattleUnitSnapshot)Activator.CreateInstance(typeof(BattleUnitSnapshot), PrivateInstance, null,
-                    new object[] { unit, current.CurrentHealth, current.ReadinessBp, current.Cooldowns, new[] { effect },
-                        0, current.InjuryAmount, current.OpeningAttackBonus, Array.Empty<string>(),
-                        null, current.IsExtinct, current.LethalProtectionConsumed }, null);
-            }
+            BattleUnitSnapshot WithStatus(BattleStatusKind kind, int turns, int strength = 0) =>
+                BattlePresentationWire.Monster(current.InstanceId,
+                    new MonsterDefinition(current.DefinitionId, current.NameKey, current.Element, current.Form),
+                    current.Level, MonsterRank.Normal, current.Slot, current.Stats, current.CurrentHealth,
+                    current.ReadinessBp, current.Cooldowns.ToDictionary(pair => pair.Key, pair => pair.Value),
+                    new[] { BattlePresentationWire.Status(kind, turns, strength, "fixture", 1) },
+                    current.InjuryAmount, current.OpeningAttackBonus, current.IsExtinct, current.LethalProtectionConsumed);
             var updated = WithStatus(BattleStatusKind.DefenseDown, 2, 7000);
             var update = rowView.GetType().GetMethod("Update", PrivateInstance);
             update.Invoke(rowView, new object[] { updated, current.ReadinessBp, true });

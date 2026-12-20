@@ -7,7 +7,7 @@ internal sealed record EquipmentInventory(int Capacity, int Used, long Version, 
     EquipmentEnhancementBalances? Materials = null);
 internal sealed record OwnedEquipment(string InstanceId, string TemplateId, string Slot, string SetId, int ItemLevel,
     int EnhanceLevel, string Grade, OwnedEquipmentStat MainStat, IReadOnlyList<OwnedEquipmentStat> Substats, string? EquippedHeroId,
-    long Xp = 0, bool EnhancementSupported = false, string? EnhancementBlockReason = null);
+    long Xp = 0, bool EnhancementSupported = false, string? EnhancementBlockReason = null, bool Locked = false);
 internal sealed record OwnedEquipmentStat(string Kind, int Value,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? EnhancementCount = null)
 {

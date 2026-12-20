@@ -375,6 +375,7 @@ namespace AstralOath.Client.FoundationDemo
                 var summonPresentation = await presentation;
                 await ShowPageWithMail(async scope =>
                 {
+                    HeaderItems(scope).BindSummon(view.Root.GetComponent<BindingMap>());
                     var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ReturnHome, () => chatSession?.Channel ?? 1);
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
                     binder.OpenInformation = (hero, id, ct) => OpenCatalogInformationAsync(hero, id, ct, showArtifactMaximum: true);
@@ -431,6 +432,7 @@ namespace AstralOath.Client.FoundationDemo
                     scope.Token.ThrowIfCancellationRequested();
                     await ShowHome();
                 };
+                HeaderItems(scope).BindEnhancement(view.Root.GetComponent<BindingMap>());
                 var binder = new HeroInventoryBinder(view, art, characterArt, locale, firstReads.ReadHeroesAsync, back,
                     artifactArt, artifacts, firstReads.ReadArtifactsAsync, equipment, firstReads.ReadEquipmentAsync, growthApi: heroInventory)
                 {

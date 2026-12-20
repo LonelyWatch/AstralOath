@@ -18,6 +18,7 @@ namespace AstralOath.Client.Home
         internal GameButton Action(string key) => Get<GameButton>("Action_" + key);
         internal GameText ActionLabel(string key) => Get<GameText>("ActionLabel_" + key);
         internal BindingMap Sale => Get<BindingMap>("SaleConfirm");
+        internal BindingMap Forge => map.Require<BindingMap>("gearEnhancement");
         internal GameText OrganizeLabel => map.Require<GameText>("bagArtifactOrganizeLabel");
 
         internal void Validate()

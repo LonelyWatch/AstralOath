@@ -160,18 +160,33 @@ namespace AstralOath.Client.Home
             return player != null && RenderVisible(true);
         }
 
-        public Task ShowAsync(HomeHeroArt.Hero hero, Action<bool> whenReady = null)
+        // A prepared portrait transfers its lease to this slot. When the key already
+        // matches, the existing display stays alive and the unused lease is released.
+        public Task ShowAsync(HomeHeroArt.Hero hero, Action<bool> whenReady = null,
+            CharacterArtLease<SkeletonPlayerSource> prepared = null)
         {
             if (binding == null) throw new InvalidOperationException("Attach character art before showing a hero.");
-            if (hero == null || !output) { SetVisible(false); whenReady?.Invoke(false); return Task.CompletedTask; }
+            if (hero == null || !output)
+            {
+                prepared?.Dispose();
+                SetVisible(false);
+                whenReady?.Invoke(false);
+                return Task.CompletedTask;
+            }
             ready = whenReady ?? IgnoreResult;
-            bool same = displayedId == hero.id;
+            bool same = displayedId == hero.id && player != null;
             var slot=binding;
             var work=slot.BindAsync(hero.id, async owner =>
             {
                 try
                 {
-                    var lease = await art.AcquireSkeletonAsync(hero.id,CharacterSkeletonUse.Portrait,owner);
+                    var lease = prepared;
+                    if (lease == null) lease = await art.AcquireSkeletonAsync(hero.id, CharacterSkeletonUse.Portrait, owner);
+                    else
+                    {
+                        owner.Add(lease.Dispose);
+                        prepared = null;
+                    }
                     lease.BeforeRelease(() => { if (slot.IsCurrent(owner)) slot.Clear(); });
                     owner.Token.ThrowIfCancellationRequested();
                     displayedId = hero.id;
@@ -183,6 +198,7 @@ namespace AstralOath.Client.Home
                     throw;
                 }
             });
+            prepared?.Dispose();
             if (same) whenReady?.Invoke(RenderVisible(true));
             return work;
         }
@@ -208,9 +224,101 @@ namespace AstralOath.Client.Home
             return ShowAsync(hero, rendered =>
             {
                 if (!image || hero == null) return;
-                if (rendered) images.Clear(image);
-                else images.Sprite(image,hero.id,CharacterSpriteUse.Detail);
+                if (rendered)
+                {
+                    images.Clear(image);
+                    if (slideDirection != 0 && slideElapsed < 0f)
+                    {
+                        slideElapsed = 0f;
+                        lastFrame = Time.frameCount;
+                        MoveSlide(0f);
+                    }
+                }
+                else
+                {
+                    EndSlide();
+                    images.Sprite(image,hero.id,CharacterSpriteUse.Detail);
+                }
             });
+        }
+
+        // Only the compact hero page asks for a slide. Save the previous rendered
+        // frame, never an extra skeleton, camera or art lease. The old pixels stay
+        // in place while the next hero loads, including fast taps during a read.
+        private RawImage previousFrame;
+        private RenderTexture retiredTarget;
+        private Material retiredMaterial;
+        private Vector2 slideOrigin;
+        private int slideDirection;
+        private float slideElapsed;
+        private const float SlideSeconds = .25f;
+
+        internal void BeginRosterSlide(int direction)
+        {
+            if (!equipment || !output || direction == 0) return;
+            if (slideDirection != 0 && slideElapsed <= 0f)
+            {
+                // A second tap arrived before the first choice was visible.
+                // Keep the original frame instead of flashing the skipped choice.
+                slideDirection = direction;
+                slideElapsed = -1f;
+                return;
+            }
+            if (!target || !output.isActiveAndEnabled)
+            {
+                if (slideDirection != 0) slideDirection = direction;
+                return;
+            }
+            EndSlide();
+            if (!previousFrame)
+            {
+                previousFrame = Object.Instantiate(output, output.transform.parent, false);
+                previousFrame.name = NodeLabel.Format("Roster prior frame");
+                previousFrame.transform.SetSiblingIndex(output.transform.GetSiblingIndex());
+                previousFrame.raycastTarget = false;
+            }
+            slideOrigin = output.rectTransform.anchoredPosition;
+            slideDirection = direction;
+            slideElapsed = -1f;
+            previousFrame.rectTransform.anchoredPosition = slideOrigin;
+            previousFrame.canvasRenderer.SetAlpha(1f);
+            previousFrame.material = output.material;
+            previousFrame.texture = target;
+            previousFrame.enabled = true;
+        }
+
+        private void MoveSlide(float progress)
+        {
+            if (progress >= 1f) { EndSlide(); return; }
+            // 02-15-36, 129.27–129.76. The new actor travels diagonally up
+            // over the receding one. Mirror the horizontal motion for a prior row.
+            float height = output.rectTransform.rect.height;
+            float fade = Mathf.SmoothStep(0f, 1f, progress);
+            var entry = new Vector2(-.15f * slideDirection, -.20f) * height;
+            var exit = new Vector2(.18f * slideDirection, -.15f) * height;
+            output.rectTransform.anchoredPosition = slideOrigin + entry * (1f - progress);
+            previousFrame.rectTransform.anchoredPosition = slideOrigin + exit * progress;
+            output.canvasRenderer.SetAlpha(fade);
+            previousFrame.canvasRenderer.SetAlpha(1f - fade);
+        }
+
+        private void EndSlide()
+        {
+            if (slideDirection == 0) return;
+            slideDirection = 0;
+            if (output)
+            {
+                output.rectTransform.anchoredPosition = slideOrigin;
+                output.canvasRenderer.SetAlpha(1f);
+            }
+            if (previousFrame)
+            {
+                previousFrame.enabled = false;
+                previousFrame.texture = null;
+                previousFrame.material = null;
+            }
+            if (retiredTarget) { retiredTarget.Release(); DestroyOwned(retiredTarget); retiredTarget = null; }
+            if (retiredMaterial) { DestroyOwned(retiredMaterial); retiredMaterial = null; }
         }
 
         private void ReleaseFallback()
@@ -305,7 +413,7 @@ namespace AstralOath.Client.Home
 
         public bool SetVisible(bool active)
         {
-            if (!active) { ready = null; displayedId = null; pendingStar = null; pendingLight = null; ReleaseFallback(); binding?.Clear(); }
+            if (!active) { EndSlide(); ready = null; displayedId = null; pendingStar = null; pendingLight = null; ReleaseFallback(); binding?.Clear(); }
             return RenderVisible(active);
         }
 
@@ -324,6 +432,12 @@ namespace AstralOath.Client.Home
             if (stage && stage.activeSelf != active) stage.SetActive(active);
             if (!active || lastFrame == Time.frameCount) return;
             lastFrame = Time.frameCount;
+            if (slideDirection != 0 && slideElapsed >= 0f)
+            {
+                // Do not include the synchronous cost of a cold skeleton in the tween.
+                slideElapsed += Mathf.Min(Time.unscaledDeltaTime, 1f / 24f);
+                MoveSlide(slideElapsed / SlideSeconds);
+            }
             zoomElapsed=Mathf.Min(zoomSeconds,zoomElapsed+Time.unscaledDeltaTime);
             equipmentElapsed=Mathf.Min(equipmentSeconds,equipmentElapsed+Time.unscaledDeltaTime);
             ApplyStageFrame();
@@ -421,6 +535,11 @@ namespace AstralOath.Client.Home
             }
             if (camera) { camera.targetTexture = null; camera = null; }
             if (stage) { DestroyOwned(stage); stage = null; }
+            if (target && slideDirection != 0 && previousFrame && previousFrame.texture == target)
+            {
+                retiredTarget = target; target = null;
+                retiredMaterial = material; material = null;
+            }
             if (target) { target.Release(); DestroyOwned(target); target = null; }
             if (material) { DestroyOwned(material); material = null; }
         }
@@ -432,6 +551,11 @@ namespace AstralOath.Client.Home
             else Object.DestroyImmediate(instance);
         }
 
-        public void Dispose() { ReleaseFallback(); binding?.Dispose(); binding=null; ready=null; Clear(); }
+        public void Dispose()
+        {
+            EndSlide();
+            if (previousFrame) { DestroyOwned(previousFrame.gameObject); previousFrame = null; }
+            ReleaseFallback(); binding?.Dispose(); binding=null; ready=null; Clear();
+        }
     }
 }

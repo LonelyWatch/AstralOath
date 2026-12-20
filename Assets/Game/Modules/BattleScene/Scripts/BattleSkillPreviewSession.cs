@@ -38,7 +38,8 @@ namespace AstralOath.Client.BattleScene
         public bool IsComplete => Elapsed >= Duration;
 
         internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output,
-            bool captureAudioDiagnostics = false, bool deferAudio = false, bool keepDimStage = false)
+            bool captureAudioDiagnostics = false, bool deferAudio = false, bool keepDimStage = false,
+            BattleSkillPreviewDefinition.PreviewAudio prepared = null)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
             if (!definition.Graph || string.IsNullOrEmpty(definition.GraphId) || (!definition.Backdrop && !definition.Background))
@@ -93,7 +94,7 @@ namespace AstralOath.Client.BattleScene
                 Duration = playback.WallDuration(caster, definition.GraphId, stageDuration);
                 if (definition.AudioCatalog)
                 {
-                    voice = new BattleVoice(definition.AudioCatalog, definition.AudioBanks,
+                    voice = prepared?.Take() ?? new BattleVoice(definition.AudioCatalog, definition.AudioBanks,
                         activeHeroIds: new[] { definition.HeroId }, captureDiagnostics: captureAudioDiagnostics,
                         randomSeed: CreateAudioSeed());
                     pendingAudio = definition.GraphId;
@@ -104,7 +105,7 @@ namespace AstralOath.Client.BattleScene
             catch { Dispose(); throw; }
         }
 
-        private static uint CreateAudioSeed()
+        internal static uint CreateAudioSeed()
         {
             // Each preview owns a fresh native system; seed its original event playlists once.
             // A local provider is thread-safe by ownership and does not consume Unity's global RNG.

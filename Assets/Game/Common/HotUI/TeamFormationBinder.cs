@@ -238,8 +238,17 @@ namespace AstralOath.Client.Common
                 try
                 {
                     writes.Select(number);
-                    if(!await Save()){writes.CancelSelect(number);return;}
-                    selected=squads[number];
+                    var saving=Save();
+                    var next=squads[number];
+                    if(!saving.IsCompleted && (displayed==null || !displayed.SequenceEqual(next.heroInstanceIds)))
+                        options.Rendering?.PreloadTeam?.Invoke(next.heroInstanceIds);
+                    if(!await saving)
+                    {
+                        options.Rendering?.CancelPreload?.Invoke();
+                        writes.CancelSelect(number);
+                        return;
+                    }
+                    selected=next;
                     GameUiFeedback.Play(ui,GameUiFeedback.Sound.TeamSwitch);
                     if(renameDialog.activeSelf){renameDialog.SetActive(false);RestoreRename();}
                     ClearSelection(true);BringSquadIntoView();

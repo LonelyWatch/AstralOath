@@ -167,6 +167,29 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Saves, Is.EqualTo(3), "Only the actual swaps save a squad; recalibration must not submit writes.");
         }
 
+        [UnityTest, Timeout(20000)]
+        public IEnumerator SelectionPrefetchStartsWhileAcknowledgementIsPending()
+        {
+            using var f = new ReadyFixture();
+            string[] shown = null, prepared = null;
+            f.Rendering.ShowTeam = ids => shown = ids;
+            bool cancelled = false;
+            f.Rendering.PreloadTeam = ids => prepared = ids;
+            f.Rendering.CancelPreload = () => cancelled = true;
+            var open = f.Open(); while (!open.IsCompleted) yield return null; open.GetAwaiter().GetResult();
+            f.SelectGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            f.Choose(2);
+            CollectionAssert.AreEqual(new[] { "d", "c", "b", "a" }, prepared);
+            CollectionAssert.AreEqual(new[] { "a", "b", "c", "d" }, shown);
+            f.SelectGate.SetException(new IOException("Team selection rejected."));
+            while (!cancelled) yield return null;
+            CollectionAssert.AreEqual(new[] { "a", "b", "c", "d" }, shown);
+            f.SelectGate = null;
+            f.Choose(2);
+            while (shown[0] != "d") yield return null;
+            CollectionAssert.AreEqual(new[] { "d", "c", "b", "a" }, shown);
+        }
+
         sealed class ReadyFixture : IDisposable
         {
             readonly GameObject host = new GameObject("ReadyFit", typeof(RectTransform), typeof(Canvas));
@@ -177,6 +200,8 @@ namespace AstralOath.Client.Tests
             } };
             internal BindingMap Shared, Page;
             internal int Saves;
+            internal readonly FormationRendering Rendering = new FormationRendering();
+            internal TaskCompletionSource<bool> SelectGate;
             internal async Task Open()
             {
                 host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace; Resize(new Vector2(2348, 1320));
@@ -192,9 +217,9 @@ namespace AstralOath.Client.Tests
                     ReadHeroes = _ => Task.FromResult(heroes), ReadSquads = _ => Task.FromResult(squads),
                     ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 20, energy = 100, stages = new[] { stage } }),
                     ReadEnemies = (_, __) => Task.FromResult(Array.Empty<DungeonEnemyDto>()),
-                    CreateFormationRendering = (_, __, ___) => Task.FromResult(new FormationRendering()),
+                    CreateFormationRendering = (_, __, ___) => Task.FromResult(Rendering),
                     SaveSquad = (row, _) => { Saves++; squads.squads[row.number - 1] = row; return Task.FromResult(squads); },
-                    SelectSquad = (number, _) => { squads.selectedSquad = number; return Task.FromResult(squads); },
+                    SelectSquad = async (number, _) => { if (SelectGate != null) await SelectGate.Task; squads.selectedSquad = number; return squads; },
                     Start = (_, __, ___) => Task.CompletedTask
                 };
                 Assert.That(services.Art, Is.Not.Null);

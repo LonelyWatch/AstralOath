@@ -29,7 +29,7 @@ namespace AstralOath.Client.Tests
             public string Resolve(string key) => key switch
             {
                 "common.quantity.count" => "{0}/{1}", "commerce.owned" => "持有{0}",
-                "commerce.remaining" => "剩余{0}", _ => key
+                "commerce.buy" => "购买", "commerce.remaining" => "剩余{0}", _ => key
             };
         }
 
@@ -65,6 +65,37 @@ namespace AstralOath.Client.Tests
         {
             float deadline = Time.realtimeSinceStartup + 5;
             while (!done()) { Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline)); yield return null; }
+        }
+
+        [UnityTest]
+        public IEnumerator ChangingFromEmptyLeafToAffordableStonesRestoresAllCaptionPages()
+        {
+            using var surface = new Surface("WalletBuy");
+            var leaf=Offer("energy.leaf",0);
+            var stones=Offer("energy.stones");
+            stones.currency="skystones";stones.price=30;
+            var page=Page("energy",leaf,stones);page.currencies[0].balance=0;
+            var binder=new WalletBuyBinder(new WalletBuy(surface.Map),new Labels(),new ShopIntents(),
+                (_,__)=>Task.FromResult(page),(_,__)=>throw new InvalidOperationException());
+            var open=binder.OpenAsync(surface.Scope,"energy",()=>Task.CompletedTask);
+            yield return Until(()=>open.IsCompleted);
+            open.GetAwaiter().GetResult();
+            var confirm=surface.Map.Require<GameButton>("confirm");
+            var label=surface.Map.Require<GameText>("confirmLabel");
+            Assert.That(label.text, Is.EqualTo("购买"));
+            yield return null;
+            for(int i=0;i<4;i++)
+            {
+                Assert.That(confirm.interactable,Is.False);
+                surface.Map.Require<GameButton>("option1").onClick.Invoke();
+                Assert.That(confirm.interactable,Is.True);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                foreach(var graphic in label.GetComponentsInChildren<Graphic>())
+                    Assert.That(graphic.canvasRenderer.GetColor().r,Is.EqualTo(1f).Within(.01f),graphic.name);
+                surface.Map.Require<GameButton>("option0").onClick.Invoke();
+                yield return null;
+            }
         }
 
         [UnityTest]

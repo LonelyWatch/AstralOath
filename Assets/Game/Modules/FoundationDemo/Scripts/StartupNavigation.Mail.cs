@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -196,18 +195,8 @@ namespace AstralOath.Client.FoundationDemo
                     if (mailPortal) mailPortal.SetActive(false);
                 });
                 foreach (var map in loaded.Root.GetComponentsInChildren<BindingMap>(true).Where(item => item.name == global::AstralOath.Client.Core.NodeLabel.Format("MailEntry")))
-                {
-                    void Update(MailSummary summary)
-                    {
-                        if (!map || scope.Token.IsCancellationRequested) return;
-                        int count = summary?.effectiveCount ?? 0;
-                        map.Require<GameObject>("counter").SetActive(count > 0);
-                        map.Require<GameText>("count").text = count > 0 ? count.ToString(CultureInfo.InvariantCulture) : "";
-                    }
-                    mailSession.Changed += Update;
-                    scope.Add(() => mailSession.Changed -= Update);
-                    Update(mailSession.Summary);
-                }
+                    MailEntryBinder.BindCounter(map, scope, mailSession);
+                HeaderItems(scope).BindMail(loaded.Map);
                 loaded.UseContainerTransition();
                 var binder = new MailWindowBinder(loaded, scope, locale, mailSession,
                     () => { if (mailClosing == null || mailClosing.IsCompleted) mailClosing = CloseMailAsync(scope); },

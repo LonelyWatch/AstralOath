@@ -201,6 +201,7 @@ namespace AstralOath.Client.FoundationDemo
             var view = await window;
             await ShowPageWithMail(scope =>
             {
+                HeaderItems(scope).BindShop(view.Root.GetComponent<BindingMap>());
                 var binder=new ShopWindowBinder(view,locale,windows,shopRequests,
                     ct => ReadFeature<ShopPageDto>("/api/shop/arena",null,ct),
                     (offer,id,ct) => throw new InvalidOperationException("Quantity-aware commerce must own this purchase."),back);

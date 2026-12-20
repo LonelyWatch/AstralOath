@@ -381,6 +381,35 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator ClaimReceiptKeepsRemainingButtonsAtOriginalBrightness()
+        {
+            var api = new Replies();
+            using var session = new MailSession(api);
+            using var page = new Page(session);
+            var closed = new TaskCompletionSource<bool>();
+            page.binder.PresentReward = (_,__) => closed.Task;
+            page.Row("0");
+            try
+            {
+                yield return null;
+                var row = page.Get<ScrollRect>("scroll").content.Cast<Transform>()
+                    .First(t => t.gameObject.activeSelf && t.name == NodeLabel.Format("Mail 1")).GetComponent<BindingMap>();
+                var action = row.Require<GameButton>("action");
+                var label = row.Require<GameText>("actionLabel");
+                Assert.That(label.text, Is.EqualTo("领取"));
+                Assert.That(action.interactable, Is.False);
+                foreach (var part in label.GetComponentsInChildren<Graphic>())
+                    Assert.That(part.canvasRenderer.GetColor().r, Is.EqualTo(1).Within(.01f), part.name);
+                closed.SetResult(true);
+                yield return null;
+                Assert.That(action.interactable, Is.True);
+                foreach (var part in label.GetComponentsInChildren<Graphic>())
+                    Assert.That(part.canvasRenderer.GetColor().r, Is.EqualTo(1).Within(.01f), part.name);
+            }
+            finally { closed.TrySetResult(true); }
+        }
+
+        [UnityTest]
         public IEnumerator SingleBulkAndGmClaimShareAReceiptThatDismissesFromBlankSpace()
         {
             var api=new Replies();

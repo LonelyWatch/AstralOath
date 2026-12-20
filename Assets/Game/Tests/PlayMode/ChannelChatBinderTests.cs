@@ -183,6 +183,29 @@ namespace AstralOath.Client.Tests
             f.Click("settingsClose");f.Click("opacity");Assert.That(api.preferences.transparentBackground,Is.True);Assert.That(f.view.Map.Require<Image>("drawerSurface").enabled,Is.False);
             f.Click("favorite");f.view.Map.Require<TMP_InputField>("favoriteInput").text="9999";f.Click("favoriteSave");Assert.That(api.preferences.favoriteChannel,Is.EqualTo(9999));Assert.That(f.session.Channel,Is.EqualTo(1),"收藏不静默切换当前频道");
         }
+        [UnityTest]public IEnumerator NotificationSaveKeepsHeaderTint()
+        {
+            var api=new Api{slowPreferences=new TaskCompletionSource<ChatPreferences>()};
+            using var f=new Fixture(api);
+            yield return Done(f.Open());
+            f.Click("settings");
+            yield return null;
+            var icon=f.view.Map.Require<Image>("opacityIcon");
+            var tint=icon.canvasRenderer.GetColor();
+            f.Click("notification0");
+            try
+            {
+                for(int i=0;i<3;i++)
+                {
+                    yield return null;
+                    Assert.That(f.view.Map.Require<GameButton>("opacity").interactable,Is.False);
+                    Assert.That(icon.canvasRenderer.GetColor(),Is.EqualTo(tint),"Saving a checkbox must not retint the header.");
+                }
+            }
+            finally{api.slowPreferences.TrySetResult(api.preferences);}
+            yield return null;
+            Assert.That(icon.canvasRenderer.GetColor(),Is.EqualTo(tint));
+        }
         [UnityTest]public IEnumerator PendingPreferenceDisablesKeywordEditsUntilItsReceipt()=>Done(PendingPreferences());
         private async Task PendingPreferences()
         {

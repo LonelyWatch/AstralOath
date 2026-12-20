@@ -17,6 +17,24 @@ namespace AstralOath.Client.Tests
     public sealed class ButtonDisableLife
     {
         [UnityTest]
+        public IEnumerator TmpAtlasPageInheritingDisabledColorReturnsToOriginalInk()
+        {
+            using var f = new Fixture();
+            var original = f.Label.canvasRenderer.GetColor();
+            f.Button.interactable = false;
+            var reference = new MaterialReference(1, f.Label.font, null, f.Label.fontSharedMaterial, 0);
+            var submesh = TMP_SubMeshUI.AddSubTextObject(f.Label, reference);
+            // TMP 3.0.7 copies the parent renderer colour to each atlas page after generating a line.
+            var inherited = f.Label.canvasRenderer.GetColor();
+            submesh.canvasRenderer.SetColor(inherited);
+            Canvas.ForceUpdateCanvases();
+            yield return null;
+            Assert.That(submesh.canvasRenderer.GetColor(), Is.EqualTo(inherited));
+            f.Button.interactable = true;
+            Assert.That(submesh.canvasRenderer.GetColor(), Is.EqualTo(original));
+        }
+
+        [UnityTest]
         public IEnumerator LateTmpSubmeshDimsOnceAndRestoresAcrossPoolAndDestroy()
         {
             using var f=new Fixture();f.Button.interactable=false;

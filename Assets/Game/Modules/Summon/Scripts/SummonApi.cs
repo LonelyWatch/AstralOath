@@ -21,6 +21,7 @@ namespace AstralOath.Client.Summon
         public string[] ownedWishIds, acquiredWishIds;
         public string serverTimeUtc, freeResetUtc, nextBannerChangeUtc;
         public bool freeAvailable;
+        public int freeRemaining;
         public int bookmarks, epicBookmarks;
         public int? goldTransmitStones, galaxyBookmarks, mysticMedals, skystones;
         public string[] wishHeroes, wishArtifacts, wishHeroCandidates, wishArtifactCandidates;
@@ -61,6 +62,7 @@ namespace AstralOath.Client.Summon
         public int count, cost, bookmarks, epicBookmarks, misses;
         public int? mysticMedals;
         public bool freeAvailable;
+        public int freeRemaining;
         public SummonReward[] results;
     }
 
@@ -114,8 +116,6 @@ namespace AstralOath.Client.Summon
         public event Action InventoryUncertain;
         private readonly HashSet<string> appliedDraws = new HashSet<string>(StringComparer.Ordinal);
         private SummonStorage lastStorage;
-        public Task<SummonReceipt> LatestAsync(CancellationToken token) =>
-            Send<SummonReceipt>(HttpMethod.Get, "/draw/latest", null, token, missingAllowed: true);
 
         public Task<SummonState> GetAsync(CancellationToken token) => Send<SummonState>(HttpMethod.Get, "", null, token);
         public async Task<SummonReceipt> DrawAsync(SummonRequest request, CancellationToken token)

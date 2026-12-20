@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Scripting;
@@ -70,8 +73,23 @@ namespace AstralOath.Client.BattleScene
         public TextAsset AudioCatalog;
         public TextAsset[] AudioBanks;
 
-        public BattleSkillPreviewSession PrepareBanner(RawImage output, bool keepDimStage) =>
-            new(this, output, deferAudio: true, keepDimStage: keepDimStage);
+        public sealed class PreviewAudio : IDisposable
+        {
+            internal BattleVoice Voice;
+            internal BattleVoice Take() { var result = Voice; Voice = null; return result; }
+            public Action PlayAcquisition(string heroId) => Voice?.PlayAcquisition(heroId);
+            public void Tick() => Voice?.Tick();
+            public void Dispose() => Take()?.Dispose();
+        }
+
+        public async Task<PreviewAudio> PrepareAudioAsync(IEnumerable<string> heroes, CancellationToken token)
+        {
+            if (!AudioCatalog) return null;
+            return new PreviewAudio { Voice = await BattleVoice.PreparePreviewAsync(AudioCatalog, AudioBanks, heroes, token) };
+        }
+
+        public BattleSkillPreviewSession PrepareBanner(RawImage output, bool keepDimStage, PreviewAudio prepared = null) =>
+            new(this, output, deferAudio: true, keepDimStage: keepDimStage, prepared: prepared);
 
         public BattleSkillPreviewSession Create(RawImage output) => new(this, output);
         public BattleSkillPreviewSession Create(RawImage output, bool captureAudioDiagnostics) => new(this, output, captureAudioDiagnostics);

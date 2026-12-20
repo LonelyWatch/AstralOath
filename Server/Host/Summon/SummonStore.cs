@@ -71,7 +71,8 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             throw new EntryProblem(409, "banner_changed");
 
         DateOnly period = DateOnly.FromDateTime(catalog.LastReset(now).UtcDateTime);
-        int cost = Pay(banner, input, wallet, period);
+        var quota = wallet.Quota.ForPeriod(period);
+        int cost = Pay(banner, input, wallet, quota.Remaining(catalog.DailyFreeCount));
         var entries = catalog.Entries(banner, wallet.Wishlist);
         var room = await ReadRoom(connection, transaction, player, ct);
         bool hasHeroes = entries.Any(entry => entry.Kind == "hero");
@@ -99,12 +100,8 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 
         if (input.Payment == Free)
         {
-            wallet = wallet with { FreePeriod = period };
-            using var update = Command(connection, transaction, player, """
-                UPDATE summon_wallet SET free_period = @period WHERE player_id = @player AND realm_id = @realm;
-                """, ("@period", period));
-            await update.ExecuteNonQueryAsync(ct);
-            await WalletLedger(connection, transaction, player, requestId, Free, 0, 0, ct);
+            quota = quota with { Used = quota.Used + 1 };
+            await WriteQuota(connection, transaction, player, quota, requestId, -1, ct);
         }
         else
         {
@@ -127,8 +124,9 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
                 """, ("@banner", PityKey(banner)), ("@misses", misses));
             await pity.ExecuteNonQueryAsync(ct);
         }
+        int remaining = quota.Remaining(catalog.DailyFreeCount);
         var receipt = new SummonReceipt(requestId, banner.Id, revision, input.Count, input.Payment!, cost, wallet.Bookmarks,
-            wallet.EpicBookmarks, IsFree(wallet, period), misses, drawn.ToArray(), input.Channel, wallet.MysticMedals);
+            wallet.EpicBookmarks, remaining > 0, misses, drawn.ToArray(), input.Channel, wallet.MysticMedals, remaining);
         using (var save = Command(connection, transaction, player, """
             INSERT INTO summon_receipt (player_id, realm_id, request_id, receipt)
             VALUES (@player, @realm, @request, @receipt);
@@ -185,14 +183,31 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         }
         var reset = catalog.LastReset(now);
         var wishes = await ReadWishCandidates(connection, transaction, player, ct);
-        return new SummonState(now, IsFree(wallet, DateOnly.FromDateTime(reset.UtcDateTime)), reset.AddDays(1),
+        int remaining = wallet.Quota.ForPeriod(DateOnly.FromDateTime(reset.UtcDateTime)).Remaining(catalog.DailyFreeCount);
+        return new SummonState(now, remaining > 0, reset.AddDays(1),
             wallet.Bookmarks, wallet.EpicBookmarks, wallet.GoldTransmitStones, wallet.GalaxyBookmarks,
             wallet.MysticMedals, wallet.Skystones, wallet.Wishlist.Heroes!, wallet.Wishlist.Artifacts!,
             catalog.WishHeroCandidates, catalog.WishArtifactCandidates,
-            wishes.Owned, wishes.Acquired, banners.ToArray(), catalog.NextBannerChangeUtc(now));
+            wishes.Owned, wishes.Acquired, banners.ToArray(), catalog.NextBannerChangeUtc(now), remaining);
     }
 
-    private static bool IsFree(Wallet wallet, DateOnly period) => wallet.FreePeriod == null || wallet.FreePeriod < period;
+    // Both draws and mail claims hold the inventory owner lock through commit. Never accrue unused days.
+    private readonly record struct DailyQuota(DateOnly Period, int Used, int Bonus)
+    {
+        internal DailyQuota ForPeriod(DateOnly period) => Period == period ? this : new(period, 0, 0);
+        internal int Remaining(int allowance) => Math.Max(0, checked(allowance + Bonus - Used));
+    }
+
+    private async Task WriteQuota(MySqlConnection db, MySqlTransaction tx, string player, DailyQuota quota,
+        string operation, int delta, CancellationToken ct)
+    {
+        using var update = Command(db, tx, player, """
+            UPDATE summon_wallet SET free_period = @period, free_used = @used, free_bonus = @bonus
+            WHERE player_id = @player AND realm_id = @realm;
+            """, ("@period", quota.Period), ("@used", quota.Used), ("@bonus", quota.Bonus));
+        await update.ExecuteNonQueryAsync(ct);
+        await WalletLedger(db, tx, player, operation, Free, delta, quota.Remaining(catalog.DailyFreeCount), ct);
+    }
 
     private static int Balance(Wallet wallet, string? payment) => payment switch
     {
@@ -202,17 +217,20 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         _ => throw new EntryProblem(400, "invalid_payment")
     };
 
-    private static int Pay(SummonBanner banner, SummonRequest request, Wallet wallet, DateOnly period)
+    private static int Pay(SummonBanner banner, SummonRequest request, Wallet wallet, int remaining)
     {
         if (request.Payment == Free)
         {
             if (banner.Id != Covenant || !banner.DailyFree || request.Count != 1)
                 throw new EntryProblem(400, "invalid_payment");
-            if (!IsFree(wallet, period)) throw new EntryProblem(409, "daily_summon_used");
+            if (remaining == 0) throw new EntryProblem(409, "daily_summon_used");
             return 0;
         }
         if (request.Payment != banner.Payment && !(request.Payment == EpicBookmarks && banner.AllowsEpicBookmarks))
             throw new EntryProblem(400, "invalid_payment");
+        // A stale paid quote must never consume bookmarks after a reset or a simultaneous mail claim.
+        if (banner.Id == Covenant && banner.DailyFree && request.Count == 1 && remaining > 0)
+            throw new EntryProblem(409, "daily_summon_available");
         int amount = checked(request.Count * banner.BookmarksPerDraw);
         if (Balance(wallet, request.Payment) < amount)
             throw new EntryProblem(409, "insufficient_bookmarks");
@@ -255,7 +273,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         const string select = """
             SELECT bookmarks, epic_bookmarks, free_period, wishlist,
                    COALESCE(gold_transmit_stones, 0), COALESCE(galaxy_bookmarks, 0),
-                   COALESCE(mystic_medals, 0), COALESCE(skystones, 0)
+                   COALESCE(mystic_medals, 0), COALESCE(skystones, 0), free_used, free_bonus
             FROM summon_wallet LEFT JOIN summon_wallet_materials USING (player_id, realm_id)
             WHERE player_id = @player AND realm_id = @realm;
             """;
@@ -264,7 +282,8 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             await using var reader = await current.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct))
                 return new Wallet(reader.GetInt32(0), reader.GetInt32(1),
-                    reader.IsDBNull(2) ? null : DateOnly.FromDateTime(reader.GetDateTime(2)),
+                    new DailyQuota(reader.IsDBNull(2) ? default : DateOnly.FromDateTime(reader.GetDateTime(2)),
+                        reader.GetInt32(8), reader.GetInt32(9)),
                     catalog.RestoreWishlist(reader.IsDBNull(3) ? null :
                         JsonSerializer.Deserialize<SummonWishlist>(reader.GetString(3), SummonCatalog.JsonOptions)),
                     reader.GetInt32(4), reader.GetInt32(5), reader.GetInt32(6), reader.GetInt32(7));
@@ -282,7 +301,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             await create.ExecuteNonQueryAsync(ct);
         if (starter > 0)
             await WalletLedger(connection, transaction, player, "development-starter", Bookmarks, starter, starter, ct);
-        return new Wallet(starter, 0, null, catalog.DefaultWishlist(), 0, 0, 0, 0);
+        return new Wallet(starter, 0, default, catalog.DefaultWishlist(), 0, 0, 0, 0);
     }
 
     private static async Task WalletLedger(MySqlConnection connection, MySqlTransaction transaction, string player,
@@ -316,7 +335,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         return command;
     }
 
-    private sealed record Wallet(int Bookmarks, int EpicBookmarks, DateOnly? FreePeriod, SummonWishlist Wishlist,
+    private sealed record Wallet(int Bookmarks, int EpicBookmarks, DailyQuota Quota, SummonWishlist Wishlist,
         int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones);
 }
 
@@ -327,9 +346,9 @@ internal sealed record SummonBannerView(string Id, string Revision, string Title
 internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvailable, DateTimeOffset FreeResetUtc,
     int Bookmarks, int EpicBookmarks, int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
     string[] WishHeroes, string[] WishArtifacts, string[] WishHeroCandidates,
-    string[] WishArtifactCandidates, string[] OwnedWishIds, string[] AcquiredWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc);
+    string[] WishArtifactCandidates, string[] OwnedWishIds, string[] AcquiredWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc, int FreeRemaining);
 internal sealed record SummonReceipt(string RequestId, string BannerId, string Revision, int Count, string Payment,
     int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1,
-    int MysticMedals = 0);
+    int MysticMedals = 0, int FreeRemaining = 0);
 internal sealed record SummonResult(int Position, string Kind, string TemplateId, int Stars, string InstanceId,
     bool IsNew, bool InStorage);

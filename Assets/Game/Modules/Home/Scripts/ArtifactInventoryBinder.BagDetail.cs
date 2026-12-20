@@ -81,7 +81,11 @@ namespace AstralOath.Client.Home
         private void BindBagDetail(BindingScope scope)
         {
             detailBadge = new NotificationBadgeBinder(ui.Get<BindingMap>("DetailBadge"));
-            unlockedPlate = (ui.Action("lock").targetGraphic as Image).sprite;
+            var lockPlate = (Image)ui.Action("lock").targetGraphic;
+            unlockedPlate = lockPlate.sprite;
+            lockPlate.pixelsPerUnitMultiplier = .72f;
+            ((Image)ui.Action("sell").targetGraphic).pixelsPerUnitMultiplier = .65f;
+            ui.Action("lock").KeepBrightnessWhenDisabled = true;
             var skill = ui.Get<GameText>("Skill");
             var layout = ui.Get<GameObject>("Detail").GetComponent<ArtifactDetailLayout>();
             layout.Frame.color = new Color32(187,206,240,255);
@@ -95,12 +99,15 @@ namespace AstralOath.Client.Home
             float pixels = layout.Frame.pixelsPerUnit * layout.Frame.pixelsPerUnitMultiplier;
             wash.rectTransform.offsetMin = new Vector2(35,40) / pixels;
             wash.rectTransform.offsetMax = new Vector2(-35,-35) / pixels;
-            wash.color = new Color32(97,105,116,28);
+            wash.color = new Color32(90,97,100,48);
             ui.Get<Image>("Portrait").color = new Color32(245,245,245,255);
             ui.Get<GameText>("DetailGrade").fontSize = 22;
             ui.Get<GameText>("Title").fontSize = 26;
             var level = ui.Get<GameText>("Level");
             level.textPreprocessor = ArtifactRankInk.Instance;
+            var prefix = level.GetComponentInChildren<Image>(true);
+            level.margin = new Vector4(prefix.rectTransform.sizeDelta.x + 2f, 0, 0, 0);
+            level.characterSpacing = 1f;
             layout.AttackHeading.fontSize = layout.HealthHeading.fontSize = 28;
             layout.AttackHeading.color = layout.HealthHeading.color = new Color32(131,131,131,255);
             ui.Get<GameText>("Attack").fontSize = ui.Get<GameText>("Health").fontSize = 30;
@@ -182,9 +189,13 @@ namespace AstralOath.Client.Home
             icon.color = selected.locked ? Color.black : new Color32(134,134,134,255);
             ui.Get<Image>("LockOn").enabled = selected.locked;
             ui.Get<Image>("LockOff").enabled = !selected.locked;
-            ((Image)ui.Action("lock").targetGraphic).sprite = selected.locked ? ui.Get<Image>("DetailSkillActive").sprite : unlockedPlate;
-            ui.Get<Image>("SellGlyph").color = selected.locked || HasWearer(selected)
-                ? new Color32(116,128,141,130) : new Color32(132,132,132,255);
+            var lockPlate = (Image)ui.Action("lock").targetGraphic;
+            lockPlate.sprite = selected.locked ? ui.Get<Image>("DetailSkillActive").sprite : unlockedPlate;
+            lockPlate.color = selected.locked ? Color.white : new Color32(130,136,147,239);
+            // Let GameButton dim the bin once. Double tinting made it disappear on equipped artifacts.
+            bool canSell = CanSell(selected);
+            ui.Action("sell").targetGraphic.color = canSell ? new Color32(130,136,147,239) : new Color32(132,142,155,170);
+            ui.Get<Image>("SellGlyph").color = canSell ? new Color32(132,132,132,255) : new Color32(110,118,130,255);
             var change = ui.Get<GameButton>("Change");
             change.gameObject.SetActive(!organizing && pickerHero == null);
             change.interactable = HasWearer(selected) && !busy;

@@ -23,8 +23,6 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator PotionPortraitKeepsAuthoredOriginAcrossHeroesAndResize()
         {
-            var frame=typeof(HeroRosterPortrait).GetMethod("FrameToStage");
-            Assert.That(frame,Is.Not.Null,"Potion portraits must use the source 680×470 stage, not per-hero mesh bounds.");
             var canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Source potion stage"),typeof(RectTransform),typeof(Canvas));
             var root=(RectTransform)canvas.transform;
             var output=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Portrait viewport"),typeof(RectTransform),typeof(RawImage)).GetComponent<RawImage>();
@@ -41,7 +39,7 @@ namespace AstralOath.Client.Tests
                     root.sizeDelta=size;
                     yield return null;
                     Canvas.ForceUpdateCanvases();
-                    frame.Invoke(portrait,new object[]{root,470f,Vector2.zero,new Vector2(469,-200)});
+                    portrait.FrameToStage(root,470f,Vector2.zero,new Vector2(469,-200));
                     foreach(var id in new[]{"c1001","c1002","c1024","c1062"})
                     {
                         Assert.That(portrait.ShowSource(global::AstralOath.Editor.TestCharacterArt.Source(id)),Is.True,id);

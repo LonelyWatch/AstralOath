@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AstralOath.Client.Common;
 using TMPro;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -20,6 +21,49 @@ namespace AstralOath.Editor
             var stored = Picture(root, "Source " + key, SummonArt(source), 0, 0, 0, 0);
             stored.gameObject.SetActive(false);
             bindings.Add((key, stored));
+        }
+
+        private static void ConfigureWishToggle(GameButton toggle)
+        {
+            PressSmallBlack(toggle);
+            var label = toggle.GetComponentInChildren<GameText>(true);
+            label.alignment = TextAlignmentOptions.Center;
+            label.fontSize = 24;
+            Place(label.rectTransform, .29f, .03f, .66f, .94f);
+            Place((RectTransform)toggle.transform.GetChild(0), .06f, .18f, .22f, .64f);
+        }
+
+        // Upgrade the existing page without rebuilding unrelated bindings or its authored art.
+        public static void GenerateWishFilterOnly()
+        {
+            var root = PrefabUtility.LoadPrefabContents(SummonPrefabPath);
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                var previous = map.Require<GameObject>("wishFilters");
+                ConfigureWishToggle(map.Require<GameButton>("wishFilter"));
+                if (!previous.GetComponent<BindingMap>())
+                {
+                    var parent = (RectTransform)map.Require<GameObject>("wishPanel").transform;
+                    var replacement = NestedRosterFilter(parent, false).gameObject;
+                    var serialized = new SerializedObject(map);
+                    var entries = serialized.FindProperty("entries");
+                    for (int i = entries.arraySize - 1; i >= 0; --i)
+                    {
+                        var item = entries.GetArrayElementAtIndex(i);
+                        var key = item.FindPropertyRelative("key").stringValue;
+                        if (key.StartsWith("wishRole_", System.StringComparison.Ordinal))
+                            entries.DeleteArrayElementAtIndex(i);
+                        else if (key == "wishFilters")
+                            item.FindPropertyRelative("component").objectReferenceValue = replacement;
+                    }
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                    Object.DestroyImmediate(previous);
+                }
+                if (!PrefabUtility.SaveAsPrefabAsset(root, SummonPrefabPath))
+                    throw new System.InvalidOperationException(SummonPrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         private static void BuildSummonWishPanel(RectTransform root, List<(string Key, Object Target)> bindings)
@@ -81,9 +125,11 @@ namespace AstralOath.Editor
             bindings.Add(("wishInfo", Button(info, CommonArt("_btn_small_black"), Color.white)));
             Picture(info, "Information", Art("cm_icon_etcinfor"), .22f, .17f, .56f, .66f, true);
             var filter = Area(wish, "Class filter", .856f, .035f, .122f, .073f);
-            bindings.Add(("wishFilter", Button(filter, CommonArt("_btn_small_black"), Color.white)));
+            var toggle = Button(filter, CommonArt("_btn_small_black"), Color.white);
+            bindings.Add(("wishFilter", toggle));
             Picture(filter, "Filter glyph", Art("_sorting2"), .09f, .21f, .18f, .58f, true);
-            Text(filter, "Filter", "arena.draft.filter.button", 25, .29f, 0, .64f, 1);
+            Text(filter, "Filter", "arena.draft.filter.button", 24, .29f, .03f, .66f, .94f, alignment: TextAlignmentOptions.Center);
+            ConfigureWishToggle(toggle);
             var chosen = Area(wish, "Current wishes", .047f, .237f, .388f, .62f);
             bindings.Add(("wishSelectedItems", chosen));
             SummonWishGrid(Area(chosen, "Selected heroes", 0, 0, .477f, 1), bindings, "wishSelectedHeroes", 2);
@@ -110,19 +156,7 @@ namespace AstralOath.Editor
                 alignment: TextAlignmentOptions.Center, wrap: true);
             bindings.Add(("wishHelp", hint.gameObject));
             hint.gameObject.SetActive(false);
-            var choices = Area(wish, "Class choices", .786f, .108f, .193f, .570f);
-            Paint(choices, CommonArt("_box_black_white"), Color.white, true, true);
-            string[] roleKeys = { "all", "knight", "warrior", "mage", "ranger", "thief", "soul_weaver" };
-            for (int i = 0; i < roleKeys.Length; i++)
-            {
-                string roleKey = roleKeys[i];
-                var row = Area(choices, roleKey, .025f, i / 7f, .95f, 1f / 7);
-                bindings.Add(("wishRole_" + roleKey, Button(row, null, Color.clear)));
-                Text(row, "Class", i == 0 ? "summon.wish.all_classes" : "home.hero_inventory.role." + roleKey,
-                    24, .05f, 0, .9f, 1, alignment: TextAlignmentOptions.Center);
-            }
-            bindings.Add(("wishFilters", choices.gameObject));
-            choices.gameObject.SetActive(false);
+            bindings.Add(("wishFilters", NestedRosterFilter(outside, false).gameObject));
 
             var card = Area(root, "Wish entry", 0, 0, .08f, .10f);
             var button = Button(card, null, Color.clear);

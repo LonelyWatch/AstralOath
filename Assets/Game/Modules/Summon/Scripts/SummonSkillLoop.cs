@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
@@ -61,6 +63,8 @@ namespace AstralOath.Client.Summon
             internal bool KeepDimStage { get; set; }
             private double elapsed, lastTime;
             private BattleSkillPreviewSession battle;
+            private CancellationTokenSource warmup;
+            private Task<BattleSkillPreviewDefinition.PreviewAudio> warmAudio;
             private int lastRenderedFrame = -1;
             private double skillSeconds;
             public bool RotateAtBlack { get; set; }
@@ -165,11 +169,18 @@ namespace AstralOath.Client.Summon
                     return;
                 }
                 double skillStart = PosterSeconds + PosterFade;
+                if (battle == null && warmup == null && elapsed >= .25d && clip.preview.AudioCatalog)
+                {
+                    warmup = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    warmAudio = clip.preview.PrepareAudioAsync(new[] { clip.HeroId }, warmup.Token);
+                }
                 if (battle == null && elapsed >= PrepareAt)
                 {
-                    // Build the offscreen target, actors, effects and banks while the poster
+                    if (warmAudio != null && !warmAudio.IsCompleted) { elapsed = PrepareAt; return; }
+                    warmup?.CancelAfter(Timeout.Infinite);
+                    // Build the offscreen target, actors and effects while the poster
                     // covers them. Neither the live action nor its audio has started yet.
-                    battle = clip.preview.PrepareBanner(output, KeepDimStage);
+                    battle = clip.preview.PrepareBanner(output, KeepDimStage, warmAudio?.GetAwaiter().GetResult());
                     skillSeconds = battle.Duration;
                     lastTime = Time.realtimeSinceStartupAsDouble;
                 }
@@ -230,6 +241,11 @@ namespace AstralOath.Client.Summon
                     battle.Dispose();
                     battle = null;
                 }
+                warmup?.Cancel();
+                warmup?.Dispose();
+                warmup = null;
+                if (warmAudio?.Status == TaskStatus.RanToCompletion) warmAudio.Result?.Dispose();
+                warmAudio = null;
                 if (output) { output.enabled = false; output.color = originalColor; }
                 if (scenery) scenery.alpha = 1f;
                 if (hero) hero.alpha = 1f;

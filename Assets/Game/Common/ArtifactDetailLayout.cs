@@ -57,9 +57,12 @@ namespace AstralOath.Client.Common
                 Box(wearer,-.046f,.061f,.126f,.084f);Fill(wearerPortrait,.07f,.07f,.86f,.86f);Box(role,.806f,.883f,.159f,.102f);
                 for(int i=0;i<5;i++){Box(rarity[i],.856f,.025f+i*.052f,.096f,.051f);float x=.612f+i*.059f;Box(tracks[i],x,.297f,.063f,.019f);Box(breaks[i],x,.297f,.063f,.019f);}
                 Box(zoom,.061f,.853f,.205f,.12f);Fill(zoomGlyph,.19f,.12f,.62f,.76f);
-                Box(lockButton,.794f,.043f,.119f,.063f);Fill(locked,.24f,.20f,.52f,.60f);Fill(unlocked,.24f,.20f,.52f,.60f);Fill(lockCaption,.03f,.04f,.94f,.92f);
-                Box(sell,.761f,.537f,.16f,.089f);Fill(sellGlyph,.28f,.22f,.44f,.56f);Fill(sellCaption,.03f,.04f,.94f,.92f);
-                Box(grade,.610f,.125f,.354f,.052f);Box(title,.609f,.163f,.354f,.093f);Box(level,.617f,.260f,.355f,.059f);
+                Box(lockButton,.793f,.044f,.122f,.064f);
+                Fill(locked,.205f,.155f,.59f,.69f);
+                Fill(unlocked,.235f,.165f,.53f,.67f);
+                Fill(lockCaption,.03f,.04f,.94f,.92f);
+                Box(sell,.761f,.536f,.16f,.090f);Fill(sellGlyph,.275f,.22f,.45f,.56f);Fill(sellCaption,.03f,.04f,.94f,.92f);
+                Box(grade,.610f,.125f,.354f,.052f);Box(title,.609f,.163f,.354f,.093f);Box(level,.615f,.260f,.355f,.059f);
                 Box(attackHeading,.620f,.321f,.344f,.045f);Box(attack,.620f,.365f,.342f,.055f);Box(healthHeading,.620f,.400f,.344f,.048f);Box(health,.620f,.45f,.342f,.057f);Box(wearerName,.618f,.518f,.35f,.052f);
                 Box(skill,.060f,.631f,.44f,.067f);Fill(skillCaption,.255f,0,.48f,1);Box(skillGlyph,.173f,.16f,.13f,.68f);Box(story,.501f,.631f,.44f,.067f);Fill(storyCaption,.03f,.04f,.94f,.92f);
                 // The ScrollRect keeps native content/fitter ownership; the existing

@@ -10,6 +10,70 @@ namespace AstralOath.Tests
     public sealed class BattleStageContactTests
     {
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+        [TestCase("c5071", "c_bellona_a01_skill_01")]
+        [TestCase("c5071", "c_bellona_a01_skill_02")]
+        [TestCase("c2018", "c_iterre_m_skill_01")]
+        [TestCase("c2018", "c_iterre_m_skill_02")]
+        [TestCase("c2018", "c_iterre_m_skill_03")]
+        [TestCase("c2033", "c_collie_m_skill_01")]
+        public void HandledHitDoesNotReportMissingListener(string id, string graph)
+        {
+            using var shot=new Shot(id,graph,false,960);
+            Assert.That(shot.Notes.Where(note=>note.Contains("Missing source event")), Is.Empty);
+        }
+
+        [Test]
+        public void VioletStageNotesStayAvailableWithoutRuntimeWarningSpam()
+        {
+            var warnings = new System.Collections.Generic.List<string>();
+            void Watch(string message, string trace, LogType level)
+            {
+                if (level == LogType.Warning && message.StartsWith("c_violetto_m_skill_03:", StringComparison.Ordinal))
+                    warnings.Add(message);
+            }
+            Application.logMessageReceived += Watch;
+            try
+            {
+                using var shot = new Shot("c2074", "c_violetto_m_skill_03", false, 960);
+                foreach (string note in new[] { "source LAYOUT", "source MOVE", "COLOR_BLEND" })
+                {
+                    Assert.That(shot.Notes.Any(message => message.Contains(note)), Is.True, note);
+                    Assert.That(warnings.Any(message => message.Contains(note)), Is.False, note);
+                }
+            }
+            finally { Application.logMessageReceived -= Watch; }
+        }
+
+        [Test]
+        public void MaidChloeReturnsWithoutCameraSnap()
+        {
+            using var shot = new Shot("c2049", "c_chloe_m_skill_03", false, 960);
+            var body = (Renderer)shot.Caster.GetType().GetProperty("PresentationRenderer", Members).GetValue(shot.Caster);
+            Vector3 camera = default;
+            for (int i = 0; i <= 24; i++)
+            {
+                float time = shot.MainEnd - 1.45f + i * .05f;
+                shot.SeekStage(time);
+                shot.Capture("Maid", i);
+                if (i > 0)
+                    Assert.That(Vector3.Distance(camera, shot.Camera.transform.position), Is.LessThan(.55f),
+                        $"Unexpected camera step at {time:F3}");
+                camera = shot.Camera.transform.position;
+                if (time > 3.23f && time < 3.34f)
+                {
+                    float dx = Mathf.Abs(shot.View(body.bounds.center).x - shot.View(shot.Caster.transform.position).x);
+                    Assert.That(body.forceRenderingOff || dx < .04f, Is.True, $"Visible off-axis caster at {time:F3}");
+                }
+                if (time > 3.6f)
+                {
+                    Assert.That(body.forceRenderingOff, Is.False);
+                    Assert.That(shot.View(body.bounds.center).x, Is.EqualTo(shot.View(shot.Caster.transform.position).x).Within(.04f));
+                }
+            }
+            shot.ReleaseStage();
+            Assert.That(body.forceRenderingOff, Is.False);
+        }
+
         private sealed class Shot : IDisposable
         {
             private readonly Type type = Type.GetType(
@@ -31,6 +95,8 @@ namespace AstralOath.Tests
                 Caster = (Component)type.GetField("caster", Members).GetValue(session);
                 Camera.aspect = width / 540f;
             }
+            internal float MainEnd => (float)type.GetProperty("MainStageDuration", Members).GetValue(session);
+            internal string[] Notes => ((System.Collections.Generic.IEnumerable<string>)type.GetProperty("Diagnostics", Members).GetValue(session)).ToArray();
             internal void Seek(float t) => type.GetMethod("Seek", Members).Invoke(session, new object[] { t });
             internal void SeekStage(float t) => type.GetMethod("SeekStage", Members).Invoke(session, new object[] { t });
             internal void ReleaseStage()

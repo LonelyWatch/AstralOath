@@ -326,6 +326,10 @@ namespace AstralOath.Client.FoundationDemo
             await panel.OpenAsync(async scope=>
             {
                 var view=await views.CreateAsync<HeroInventory>(assets,panel.Parent,scope);
+                var items = HeaderItems(scope);
+                items.BindEnhancement(view.Root.GetComponent<BindingMap>());
+                foreach (var header in view.Root.GetComponentsInChildren<BindingMap>(true))
+                    if (AccountHeader.TryGetPage(header, out _)) items.BindAccount(header);
                 var binder=new HeroInventoryBinder(view,await pages.Heroes.Get(),await pages.CharacterArt.Get(),locale,
                     firstReads.ReadHeroesAsync,()=>{panel.Close();return Task.CompletedTask;},await pages.Artifacts.Get(),
                     artifacts,firstReads.ReadArtifactsAsync,equipment,firstReads.ReadEquipmentAsync,growthApi:heroInventory);

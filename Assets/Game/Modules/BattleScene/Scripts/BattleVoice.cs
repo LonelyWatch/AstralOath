@@ -23,6 +23,7 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, string> hitVoices = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> readyVoices = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> victoryVoices = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> acquisitionVoices = new(StringComparer.Ordinal);
         private readonly HashSet<string> failedEvents = new HashSet<string>(StringComparer.Ordinal);
         private FmodCharacterAudioService service;
         private readonly List<ICharacterAudioPlayback> replaySounds;
@@ -71,6 +72,8 @@ namespace AstralOath.Client.BattleScene
                             readyVoices[character.id] = path;
                         else if(path?.EndsWith("/evt/win",StringComparison.Ordinal)==true)
                             victoryVoices[character.id]=path;
+                        else if (path?.EndsWith("/evt/get", StringComparison.Ordinal) == true)
+                            acquisitionVoices[character.id] = path;
                     }
                 }
                 // The source slime STG uses the skill1 model animation, not a skill/m_slime event.
@@ -130,6 +133,30 @@ namespace AstralOath.Client.BattleScene
             {
                 Disable(error.Message);
             }
+        }
+
+        internal static async Task<BattleVoice> PreparePreviewAsync(TextAsset catalog, TextAsset[] banks,
+            IEnumerable<string> heroes, CancellationToken token)
+        {
+            // Keep bank loading off the first frame of the cast or reward text.
+            await Task.Yield();
+            token.ThrowIfCancellationRequested();
+            var voice = new BattleVoice();
+            await voice.InitializeAsync(catalog, banks, null, heroes, false,
+                BattleSkillPreviewSession.CreateAudioSeed(), true, token);
+            if (token.IsCancellationRequested)
+            {
+                voice.Dispose();
+                token.ThrowIfCancellationRequested();
+            }
+            return voice;
+        }
+
+        internal Action PlayAcquisition(string heroId)
+        {
+            if (!IsAvailable || !acquisitionVoices.TryGetValue(heroId, out var path)) return null;
+            try { return service.PlayEvent(path).Stop; }
+            catch (Exception error) { WarnOnce(path, error.Message); return null; }
         }
 
         public void Play(string presentationId) => PlaySkill(presentationId, false, false);

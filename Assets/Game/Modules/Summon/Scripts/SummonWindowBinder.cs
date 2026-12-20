@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.BattleScene;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Skeletons;
 using AstralOath.Client.Common;
@@ -26,7 +27,6 @@ namespace AstralOath.Client.Summon
         private const string IseriaHero = "c1024";
         private const string RaviHero = "c1019";
         private const string Bookmarks = "bookmarks";
-        private const string EpicBookmarks = "epic_bookmarks";
         private const string Free = "free";
         public Func<CancellationToken,Task> OpenHelp { get; set; }
         public Func<bool, string, CancellationToken, Task> OpenInformation { private get; set; }
@@ -59,7 +59,8 @@ namespace AstralOath.Client.Summon
         private UIPageLayers layers;
         private GameObject openOverlay;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
-        private string wishRoleFilter;
+        private RosterFilterControls wishFilter;
+        private WindowCoordinator wishWindows;
         private HeroRosterPortrait[] wishPortraits;
         private SummonPresentation.Player player;
         private SummonState state;
@@ -74,7 +75,7 @@ namespace AstralOath.Client.Summon
         private Texture iseriaBackdrop;
         private Rect iseriaBackdropUv;
         private Vector2 covenantPosition;
-        private bool busy, epic, wantsArtifacts, onlyUnowned;
+        private bool busy, wantsArtifacts, onlyUnowned;
 
         public SummonWindowBinder(SummonWindow view, SummonApi api, HomeHeroArt heroArt, CharacterUiArt characterArt,
             ArtifactArtCatalog artifactArt, SummonPresentation presentation, IAssetService assets, ILocaleService locale, Func<Task> goHome, Func<int> currentChannel = null)
@@ -136,6 +137,9 @@ namespace AstralOath.Client.Summon
             scope.Add(() =>
             {
                 playback?.Cancel();
+                StopRewardAudio();
+                moonFaces?.Dispose();
+                moonFaces = null;
                 Canvas.willRenderCanvases -= featuredPortrait.Tick;
                 Canvas.willRenderCanvases -= revealPortrait.Tick;
                 featuredPortrait.Dispose();
@@ -147,6 +151,7 @@ namespace AstralOath.Client.Summon
                 }
                 miniature.Dispose();
                 player.Dispose();
+                wishCards.Clear();
                 if (!view.Root) return;
                 foreach (string list in new[] { "infoHeroColumn", "infoArtifactColumn", "wishItems", "wishSelectedHeroes", "wishSelectedArtifacts", "storageItems", "resultItems" })
                     Clear(list);
@@ -161,12 +166,12 @@ namespace AstralOath.Client.Summon
             Hook("moonInspect2", _ => InspectMoon(1));
             Hook("moonSelect", _ => SelectMoon(0));
             Hook("moonSelect2", _ => SelectMoon(1));
-            Hook("single", _ => Quote(1, Payment(Banner)));
-            Hook("ten", _ => Quote(10, Payment(Banner)));
-            Hook("free", _ => Quote(1, Free));
-            Hook("epic", _ => { epic = !epic; RenderMain(); return Task.CompletedTask; });
-            Hook("inspectFeatured", ct => InspectPickup(true, ct));
-            Hook("inspectArtifact", ct => InspectPickup(false, ct));
+            Hook("single", ct => api.Pending != null ? Recover(ct) : Quote(1, SinglePayment(Banner)));
+            Hook("ten", ct => api.Pending != null ? Recover(ct) : Quote(10, Payment(Banner)));
+            Hook("free", ct => api.Pending != null ? Recover(ct) : Quote(1, Free));
+            // The last two utility icons are reserved. The featured actor is decorative.
+            view.Button("inspectFeatured").gameObject.SetActive(false);
+            Hook("inspectArtifact", InspectPickupArtifact);
             Hook("info", _ => ShowInfo());
             Hook("infoNotesTab", _ => ShowRateTab(false));
             Hook("infoHeroInspect", ct => InspectRateCard(true, ct));
@@ -176,17 +181,6 @@ namespace AstralOath.Client.Summon
             Hook("wish", _ => ShowWishes());
             Hook("help", ct => OpenHelp?.Invoke(ct)??ShowInfo());
             BindStorage();
-            Hook("settings", _ => { ShowPanel("settingsPanel"); return Task.CompletedTask; });
-            Hook("previewToggle", _ =>
-            {
-                PreviewEnabled = !PreviewEnabled;
-                RefreshSummonSettings();
-                UpdateFeaturedSkill();
-                return Task.CompletedTask;
-            });
-            Hook("settingsClose", ClosePanel);
-            Hook("recovery", Recover);
-            RefreshSummonSettings();
             Hook("confirmYes", Confirm);
             Hook("confirmNo", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("infoClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
@@ -197,13 +191,18 @@ namespace AstralOath.Client.Summon
             Hook("wishClose", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("wishDismiss", _ => layers.BackAsync(() => ClosePanel(screen.Token)));
             Hook("wishInfo", _ => ToggleWishOverlay("wishHelp"));
-            Hook("wishFilter", _ => ToggleWishOverlay("wishFilters"));
-            foreach (string role in new[] { "all", "knight", "warrior", "mage", "ranger", "thief", "soul_weaver" })
-                Hook("wishRole_" + role, _ =>
-                {
-                    wishRoleFilter = role == "all" ? null : role;
-                    return ShowWishCategory(wantsArtifacts);
-                });
+            wishWindows = new WindowCoordinator(scope.Token);
+            scope.Add(wishWindows.Dispose);
+            await wishWindows.ShowPageAsync(_ => Task.CompletedTask);
+            var filter = view.Panel("wishFilters").GetComponent<BindingMap>();
+            var toggle = view.Button("wishFilter");
+            wishFilter = new RosterFilterControls(filter, toggle, toggle.GetComponentInChildren<GameText>(true),
+                locale, wishWindows, () => ShowWishCategory(wantsArtifacts), "summon/wish-filter", "stars",
+                new[] { "stars", "name" });
+            // Candidates are templates. They have no level, equipment or inventory layout.
+            foreach (var key in new[] { "hideMax", "compact", "showAbility" })
+                filter.Require<GameButton>(key).gameObject.SetActive(false);
+            wishFilter.Bind(scope);
             Hook("wishRecommend", _ =>
             {
                 wishHeroes.Clear();
@@ -257,15 +256,68 @@ namespace AstralOath.Client.Summon
 
         private Task ChooseBanner(string id)
         {
-            if (state?.banners?.Any(candidate => candidate.id == id) == true)
+            var target = state?.banners?.FirstOrDefault(candidate => candidate.id == id);
+            if (target == null) return Task.CompletedTask;
+            int index = id == bannerId && target.featuredHeroes?.Length > 1 ? rotationIndex + 1 : 0;
+            return SwitchBanner(target, index);
+        }
+
+        private CharacterThumbLease moonFaces;
+        private readonly Dictionary<string, CharacterArtLease<SkeletonPlayerSource>> stagedPortraits = new();
+
+        // Leave the old banner live until both its replacement and any moon portraits
+        // can be bound together. Only the incoming and visible art are held during a swap.
+        private async Task SwitchBanner(SummonBanner target, int index)
+        {
+            if (target == Banner && rotationIndex == index) return;
+            var features = target.featuredHeroes ?? Array.Empty<SummonFeature>();
+            string featured = features.Length > 0 ? features[index % features.Length].heroId : target.featuredHero;
+            var ids = target.id == Covenant ? state.wishHeroes ?? Array.Empty<string>() : new[] { featured };
+            var jobs = ids.Where(id => id != null && heroes.ContainsKey(id)).Distinct().ToDictionary(id => id,
+                id => characterArt.AcquireSkeletonAsync(id, CharacterSkeletonUse.Portrait, screen));
+            var pending = new List<Task>(jobs.Values);
+            Task<CharacterThumbLease> faces = null;
+            if (target.payment == SummonBanner.MysticMedals)
             {
-                if (id == bannerId && Banner.featuredHeroes?.Length > 1) rotationIndex++;
-                bannerId = id;
-                if (Banner?.allowsEpicBookmarks != true) epic = false;
-                SetStatus(null);
-                RenderMain();
+                var pair = features.Length > 0 ? features.Select(feature => feature.heroId) : ids;
+                faces = characterArt.AcquireThumbnailsAsync(pair.Where(id => id != null && heroes.ContainsKey(id)), screen);
+                pending.Add(faces);
             }
-            return Task.CompletedTask;
+            bool committed = false;
+            try
+            {
+                await Task.WhenAll(pending);
+                screen.Token.ThrowIfCancellationRequested();
+                if (!state.banners.Contains(target)) return;
+                foreach (var job in jobs) stagedPortraits.Add(job.Key, job.Value.Result);
+                var outgoing = moonFaces;
+                moonFaces = faces?.Result;
+                committed = true;
+                bannerId = target.id;
+                rotationIndex = index;
+                fadeNext = false;
+                SetStatus(null);
+                try { RenderMain(); }
+                finally { outgoing?.Dispose(); }
+            }
+            finally
+            {
+                if (!committed)
+                {
+                    foreach (var job in jobs.Values)
+                        if (job.Status == TaskStatus.RanToCompletion) job.Result.Dispose();
+                    if (faces?.Status == TaskStatus.RanToCompletion) faces.Result.Dispose();
+                }
+                foreach (var unused in stagedPortraits.Values) unused.Dispose();
+                stagedPortraits.Clear();
+            }
+        }
+
+        private void ShowPortrait(HeroRosterPortrait slot, HomeHeroArt.Hero hero)
+        {
+            if (stagedPortraits.Remove(hero.id, out var prepared))
+                _ = slot.ShowAsync(hero, prepared: prepared);
+            else slot.Show(hero);
         }
 
         private bool painting;
@@ -313,9 +365,8 @@ namespace AstralOath.Client.Summon
             HomeHeroArt.Hero featured = null;
             if (!covenant && !string.IsNullOrEmpty(heroId)) heroes.TryGetValue(heroId, out featured);
             bool mainVisible=view.Panel("mainPage").activeInHierarchy;
-            if (mainVisible && featured!=null) featuredPortrait.Show(featured);
+            if (mainVisible && featured != null) ShowPortrait(featuredPortrait, featured);
             else featuredPortrait.SetVisible(false);
-            view.Button("inspectFeatured").gameObject.SetActive(featured != null && banner.payment != SummonBanner.MysticMedals);
             view.Panel("featuredBadges").SetActive(featured != null);
             if (featured != null)
                 view.SetFeaturedGrade(banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.templateId == heroId)?.stars
@@ -347,15 +398,14 @@ namespace AstralOath.Client.Summon
             SetImage(view.Image("tenCoin"), coin);
             if (quote != null && quote.bannerId == banner?.id) RenderQuoteCost(quote, banner);
             if (lastReceipt != null && view.Panel("resultPanel").activeSelf) RenderRepeat();
-            view.Text("freeLabel").text = L("free");
+            view.Text("freeLabel").text = F("free", state?.freeRemaining ?? 0);
 
-            bool usable = banner != null && !busy && api.Pending == null;
+            bool usable = banner != null && !busy;
             view.Button("single").interactable = usable;
             view.Button("ten").interactable = usable;
-            view.Button("free").interactable = usable && banner.dailyFree && state.freeAvailable;
-            view.Button("epic").gameObject.SetActive(banner?.allowsEpicBookmarks == true);
-            view.Button("epic").interactable = usable && banner.allowsEpicBookmarks;
-            view.Button("free").gameObject.SetActive(banner?.dailyFree == true && state.freeAvailable);
+            view.Button("free").interactable = usable && HasFree(banner);
+            view.Button("free").gameObject.SetActive(HasFree(banner));
+            view.Button("epic").gameObject.SetActive(true);
             view.Button("info").interactable = banner != null;
             view.Button("help").interactable = banner != null;
             view.Button("wish").gameObject.SetActive(covenant);
@@ -363,15 +413,6 @@ namespace AstralOath.Client.Summon
             int wishCount = (state?.wishHeroes?.Length ?? 0) + (state?.wishArtifacts?.Length ?? 0);
             view.Text("wishButtonLabel").text = F("wish.total", wishCount, wishCount == 14 ? "71BA24" : "E8EDF1");
         }
-
-        private bool PreviewEnabled
-        {
-            get => PlayerPrefs.GetInt("Summon.FeaturedSkillPreview", 1) != 0;
-            set { PlayerPrefs.SetInt("Summon.FeaturedSkillPreview", value ? 1 : 0); PlayerPrefs.Save(); }
-        }
-
-        private void RefreshSummonSettings() =>
-            view.Text("previewState").text = L(PreviewEnabled ? "settings.preview_on" : "settings.preview_off");
 
         private void RenderWishRoster(bool visible)
         {
@@ -388,7 +429,7 @@ namespace AstralOath.Client.Summon
                     continue;
                 }
                 card.SetActive(true);
-                wishPortraits[index].Show(selected);
+                ShowPortrait(wishPortraits[index], selected);
                 var ownership = view.Text(key + "Owned");
                 ownership.richText = true;
                 ownership.text = "<i angle=18>" + L("wish.unowned_badge") + "</i>";
@@ -403,13 +444,15 @@ namespace AstralOath.Client.Summon
             }
         }
 
-        private string Payment(SummonBanner banner) =>
-            epic && banner?.allowsEpicBookmarks == true ? EpicBookmarks : banner?.payment ?? Bookmarks;
+        private bool HasFree(SummonBanner banner) =>
+            banner?.dailyFree == true && state.freeAvailable && state.freeRemaining > 0;
+
+        private string SinglePayment(SummonBanner banner) => HasFree(banner) ? Free : Payment(banner);
+        private static string Payment(SummonBanner banner) => banner?.payment ?? Bookmarks;
 
         private bool Accepts(SummonBanner banner, string payment) => banner != null && (payment switch
         {
-            Free => banner.dailyFree && state.freeAvailable,
-            EpicBookmarks => banner.allowsEpicBookmarks,
+            Free => HasFree(banner),
             Bookmarks or SummonBanner.MysticMedals => payment == (banner.payment ?? Bookmarks),
             _ => false
         });
@@ -418,7 +461,6 @@ namespace AstralOath.Client.Summon
         {
             SummonBanner.MysticMedals => view.Text("mysticBalance").GetComponentInParent<BindingMap>(true)
                 .Require<Image>("icon").sprite,
-            EpicBookmarks => view.Coin(true),
             Bookmarks => view.Coin(false),
             _ => null
         };
@@ -426,7 +468,6 @@ namespace AstralOath.Client.Summon
         private int Balance(string payment) => payment switch
         {
             SummonBanner.MysticMedals => state.mysticMedals ?? 0,
-            EpicBookmarks => state.epicBookmarks,
             Bookmarks => state.bookmarks,
             _ => 0
         };
@@ -440,7 +481,7 @@ namespace AstralOath.Client.Summon
             view.Text("confirmCurrency").text = currency;
             view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
             view.Text("confirmBody").text = balance < cost ? L("status.insufficient") :
-                F("confirm.owned", currency, request.payment == Free ? 1 : balance);
+                F("confirm.owned", currency, request.payment == Free ? state.freeRemaining : balance);
             SetImage(view.Image("confirmCoin"), PaymentIcon(request.payment));
         }
 
@@ -485,7 +526,8 @@ namespace AstralOath.Client.Summon
             var request = quote;
             if (request == null) return;
             var banner = Banner;
-            if (banner?.id != request.bannerId || banner.revision != request.revision || !Accepts(banner, request.payment))
+            if (banner?.id != request.bannerId || banner.revision != request.revision || !Accepts(banner, request.payment) ||
+                request.count == 1 && request.payment != SinglePayment(banner))
             {
                 quote = null;
                 await ReturnFromConfirmation();
@@ -539,13 +581,11 @@ namespace AstralOath.Client.Summon
             try
             {
                 var pending = api.Pending;
-                var receipt = pending == null ? await api.LatestAsync(token) : await api.ReceiptAsync(pending.requestId, token);
+                if (pending == null) return;
+                var receipt = await api.ReceiptAsync(pending.requestId, token);
                 if (receipt != null)
                     await ShowReceipt(receipt, token, recovered: true);
-                else if (pending != null)
-                    await DrawPending(pending, token);
-                else if (state == null) await ReadState(token);
-                else SetStatus("status.none");
+                else await DrawPending(pending, token);
             }
             catch (Exception error) when ((error is IOException or HttpRequestException) && !token.IsCancellationRequested)
             {
@@ -561,8 +601,9 @@ namespace AstralOath.Client.Summon
             wishArtifacts.Clear();
             wishArtifacts.UnionWith(state.wishArtifacts);
             onlyUnowned = false;
-            wishRoleFilter = null;
+            wishFilter.Reset();
             ShowPanel("wishPanel");
+            Canvas.ForceUpdateCanvases();
             return ShowWishCategory(false);
         }
 
@@ -570,36 +611,38 @@ namespace AstralOath.Client.Summon
         {
             bool open = !view.Panel(key).activeSelf;
             view.Panel("wishHelp").SetActive(false);
-            view.Panel("wishFilters").SetActive(false);
+            wishFilter.Close();
             view.Panel(key).SetActive(open);
             return Task.CompletedTask;
         }
 
         private Task ShowWishCategory(bool artifacts)
         {
+            if (wantsArtifacts != artifacts) wishFilter.Reset();
             wantsArtifacts = artifacts;
             view.Panel("wishHelp").SetActive(false);
-            view.Panel("wishFilters").SetActive(false);
-            Canvas.ForceUpdateCanvases();
             RenderSelectedWishes("wishSelectedHeroes", "hero", wishHeroes);
             RenderSelectedWishes("wishSelectedArtifacts", "artifact", wishArtifacts);
-            Clear("wishItems");
             ResizeWishGrid("wishItems", false);
             var selected = artifacts ? wishArtifacts : wishHeroes;
             string kind = artifacts ? "artifact" : "hero";
             var candidates = artifacts ? state.wishArtifactCandidates : state.wishHeroCandidates;
             var known = state.ownedWishIds ?? Array.Empty<string>();
-            foreach (string id in candidates.OrderBy(id => selected.Contains(id)))
+            var rows = candidates.Where(id =>
             {
-                if (onlyUnowned && known.Contains(id)) continue;
-                if (wishRoleFilter != null)
-                {
-                    string role = artifacts ? artifactArt.Find(id)?.template.HeroClass :
-                        heroes.TryGetValue(id, out var candidate) ? candidate.heroClass : null;
-                    if (role != wishRoleFilter) continue;
-                }
-                AddWishCard("wishItems", kind, id, selected.Contains(id), false);
+                if (onlyUnowned && known.Contains(id)) return false;
+                if (artifacts)
+                    return wishFilter.Matches(null, artifactArt.Find(id)?.template.HeroClass, 1, 5, null);
+                heroes.TryGetValue(id, out var hero);
+                return wishFilter.Matches(hero?.elementId, hero?.heroClass, 1, 5, hero?.filterEffects);
+            });
+            if (wishFilter.Sort == "name")
+            {
+                var comparer = StringComparer.Create(CultureInfo.GetCultureInfo("zh-Hans"), true);
+                rows = wishFilter.Ascending ? rows.OrderBy(id => Name(kind, id), comparer)
+                    : rows.OrderByDescending(id => Name(kind, id), comparer);
             }
+            RenderWishCards("wishItems", kind, rows, selected, false);
             foreach (bool artifactTab in new[] { false, true })
             {
                 var tab = view.Button(artifactTab ? "wishArtifact" : "wishHero");
@@ -610,8 +653,6 @@ namespace AstralOath.Client.Summon
             }
             view.Text("wishCount").text = F("wish.count", wishHeroes.Count, wishArtifacts.Count);
             view.Image("wishUnownedCheck").enabled = onlyUnowned;
-            view.Button("wishFilter").GetComponentInChildren<GameText>(true).text = locale.Resolve(
-                wishRoleFilter == null ? "arena.draft.filter.button" : "home.hero_inventory.role." + wishRoleFilter);
             bool dirty = !wishHeroes.SetEquals(state.wishHeroes) || !wishArtifacts.SetEquals(state.wishArtifacts);
             view.Text("wishCount").gameObject.SetActive(dirty);
             var save = view.Button("wishSave");
@@ -627,10 +668,31 @@ namespace AstralOath.Client.Summon
 
         private void RenderSelectedWishes(string list, string kind, HashSet<string> selected)
         {
-            Clear(list);
             ResizeWishGrid(list, true);
-            foreach (string id in selected.OrderBy(value => value, StringComparer.Ordinal))
-                AddWishCard(list, kind, id, false, true);
+            RenderWishCards(list, kind, selected.OrderBy(value => value, StringComparer.Ordinal), selected, true);
+        }
+
+        // Retain unchanged GameObjects and their thumbnail leases across toggles and filtering.
+        // Destroying the grid here used to leave a white frame until each image rebound.
+        private readonly Dictionary<(string list, string id), BindingMap> wishCards = new();
+
+        private void RenderWishCards(string list, string kind, IEnumerable<string> ids, HashSet<string> selected, bool chosen)
+        {
+            int index = 0;
+            var items = view.Items(list);
+            foreach (string id in ids)
+            {
+                if (!wishCards.TryGetValue((list, id), out var card))
+                    wishCards[(list, id)] = card = CreateWishCard(list, kind, id);
+                if (index != card.transform.GetSiblingIndex()) card.transform.SetSiblingIndex(index);
+                ++index;
+                bool marked = !chosen && selected.Contains(id);
+                card.Require<Image>("icon").color = marked ? new Color32(150, 150, 150, 255) : Color.white;
+                card.Require<Image>("selected").enabled = marked;
+                card.Require<GameObject>("remove").SetActive(chosen && wantsArtifacts == (kind == "artifact"));
+                card.gameObject.SetActive(true);
+            }
+            for (; index < items.childCount; ++index) items.GetChild(index).gameObject.SetActive(false);
         }
 
         private void ResizeWishGrid(string key, bool chosen)
@@ -642,7 +704,7 @@ namespace AstralOath.Client.Summon
             if (side > 0) grid.cellSize = new Vector2(side, side);
         }
 
-        private void AddWishCard(string list, string kind, string id, bool selected, bool chosen)
+        private BindingMap CreateWishCard(string list, string kind, string id)
         {
             bool isArtifact = kind == "artifact";
             var entry = Object.Instantiate(view.WishTemplate, view.Items(list), false);
@@ -655,15 +717,12 @@ namespace AstralOath.Client.Summon
             if (isArtifact) SetImage(icon,artifact?.combatIcon);
             else images.Thumb(icon,hero?.id);
             bindings.Require<Image>("heroFrame").enabled = !isArtifact;
-            icon.color = selected ? new Color32(150, 150, 150, 255) : Color.white;
             var role = isArtifact && artifact != null
                 ? heroes.Values.FirstOrDefault(item => item.heroClass == artifact.template.HeroClass)?.role : hero?.role;
             SetImage(bindings.Require<Image>("role"), role);
             SetImage(bindings.Require<Image>("element"), hero?.element);
-            bindings.Require<Image>("selected").enabled = selected;
-            bindings.Require<GameObject>("remove").SetActive(chosen && wantsArtifacts == isArtifact);
             bindings.Require<GameText>("name").text = Name(kind, id);
-            entry.SetActive(true);
+            return bindings;
         }
 
         private Task ToggleWish(string id, bool isArtifact)
@@ -914,6 +973,37 @@ namespace AstralOath.Client.Summon
             ShowStorage(storageArtifacts);
         }
 
+        private Action acquisitionVoice;
+        private BattleSkillPreviewDefinition.PreviewAudio rewardAudio;
+
+        private async Task PrepareRewardAudio(SummonReward[] rewards, CancellationToken token)
+        {
+            var ids = rewards.Where(item => item.kind == "hero").Select(item => item.templateId).Distinct().ToArray();
+            if (ids.Length == 0) return;
+            try
+            {
+                var stage = await LoadStage();
+                token.ThrowIfCancellationRequested();
+                if (!stage) return;
+                var audio = await stage.PrepareAudioAsync(ids, token);
+                if (token.IsCancellationRequested) { audio?.Dispose(); return; }
+                rewardAudio = audio;
+                if (audio != null) Canvas.willRenderCanvases += audio.Tick;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception error) { Debug.LogWarning("Summon voice unavailable: " + error.Message); }
+        }
+
+        private void StopRewardAudio()
+        {
+            acquisitionVoice?.Invoke();
+            acquisitionVoice = null;
+            if (rewardAudio == null) return;
+            Canvas.willRenderCanvases -= rewardAudio.Tick;
+            rewardAudio.Dispose();
+            rewardAudio = null;
+        }
+
         private async Task ShowReceipt(SummonReceipt receipt, CancellationToken windowToken, bool recovered = false)
         {
             if (receipt?.results == null || receipt.results.Length != receipt.count || receipt.count is not (1 or 10))
@@ -939,12 +1029,15 @@ namespace AstralOath.Client.Summon
                 state.epicBookmarks = receipt.epicBookmarks;
                 state.mysticMedals = receipt.mysticMedals ?? state.mysticMedals;
                 state.freeAvailable = receipt.freeAvailable;
+                state.freeRemaining = receipt.freeRemaining;
                 bannerId = receipt.bannerId;
                 if (Banner != null) Banner.misses = receipt.misses;
             }
             RenderMain();
 
             using var sequence = CancellationTokenSource.CreateLinkedTokenSource(windowToken);
+            using var audioWarmup = CancellationTokenSource.CreateLinkedTokenSource(sequence.Token);
+            audioWarmup.CancelAfter(TimeSpan.FromSeconds(20));
             playback = sequence;
             var token = sequence.Token;
             ShowPanel("revealPanel");
@@ -954,6 +1047,7 @@ namespace AstralOath.Client.Summon
             if (view.Music) player.PlayTheme(view.Music, ceremony: true);
             try
             {
+                var ready = PrepareRewardAudio(receipt.results, audioWarmup.Token);
                 await player.PlayOpeningAsync(receipt.results.Select(EffectGrade).Max(), token);
                 foreach (var result in receipt.results.OrderBy(item => item.position))
                 {
@@ -969,12 +1063,18 @@ namespace AstralOath.Client.Summon
                         SetCaptionOpacity,
                         moonlight: EffectGrade(result) is SummonEffectGrade.Violet or SummonEffectGrade.VioletStars);
                     token.ThrowIfCancellationRequested();
+                    if (!isArtifact && hero != null)
+                    {
+                        await ready;
+                        token.ThrowIfCancellationRequested();
+                        audioWarmup.CancelAfter(Timeout.Infinite);
+                    }
                     player.PlayCardReady();
                     var step = new TaskCompletionSource<bool>();
                     next = step;
                     view.Button("next").gameObject.SetActive(true);
                     view.Text("nextLabel").text = L("reveal.next");
-                    if (result.isNew && hero != null)
+                    if (!isArtifact && hero != null)
                         await ShowRewardDialogue(voice: true);
                     using var cancel = token.Register(() => step.TrySetCanceled(token));
                     await step.Task;
@@ -991,6 +1091,8 @@ namespace AstralOath.Client.Summon
             }
             finally
             {
+                audioWarmup.Cancel();
+                StopRewardAudio();
                 playback = null;
                 next = null;
             }
@@ -1097,13 +1199,20 @@ namespace AstralOath.Client.Summon
                 ? L("reveal." + reward.templateId + (voice ? ".line" : ".story"))
                 : artifactArt.Find(reward.templateId)?.template.DescriptionAt(1);
             view.Panel("revealSpeech").SetActive(true);
-            if (voice && isHero) player.PlayHeroVoice(reward.templateId);
+            if (voice && isHero)
+            {
+                acquisitionVoice?.Invoke();
+                acquisitionVoice = rewardAudio?.PlayAcquisition(reward.templateId);
+                if (acquisitionVoice == null) player.PlayHeroVoice(reward.templateId);
+            }
             return Task.CompletedTask;
         }
 
         private void CloseRewardDialogue()
         {
             view.Panel("revealSpeech").SetActive(false);
+            acquisitionVoice?.Invoke();
+            acquisitionVoice = null;
             player?.StopHeroVoice();
         }
 
@@ -1144,18 +1253,17 @@ namespace AstralOath.Client.Summon
             var banner = Banner;
             bool canRepeat = CanRepeat(banner);
             string payment = canRepeat ? RepeatPayment(lastReceipt) : null;
-            bool usesEpicBookmarks = payment == EpicBookmarks;
             var repeat = view.Button("resultAgain");
             repeat.interactable = canRepeat;
             repeat.gameObject.SetActive(canRepeat);
             ShowRepeatGuarantee(canRepeat ? banner : null);
-            SetImage(view.Image("resultAgainCurrency"), usesEpicBookmarks ? null : PaymentIcon(payment));
-            view.Image("resultAgainEpicCurrency").enabled = usesEpicBookmarks;
+            SetImage(view.Image("resultAgainCurrency"), PaymentIcon(payment));
+            view.Image("resultAgainEpicCurrency").enabled = false;
             view.Text("resultAgainPrice").text = canRepeat
-                ? (banner.bookmarksPerDraw * lastReceipt.count).ToString(CultureInfo.CurrentCulture) : "";
+                ? payment == Free ? F("free", 1) : (banner.bookmarksPerDraw * lastReceipt.count).ToString(CultureInfo.CurrentCulture) : "";
         }
 
-        private static string RepeatPayment(SummonReceipt receipt) => receipt.payment == Free ? Bookmarks : receipt.payment;
+        private string RepeatPayment(SummonReceipt receipt) => receipt.count == 1 ? SinglePayment(Banner) : Payment(Banner);
 
         private void Clear(string list)
         {
@@ -1196,13 +1304,14 @@ namespace AstralOath.Client.Summon
                 if (!allowBusy)
                 {
                     busy = false;
-                    if (!token.IsCancellationRequested && view.Root) RenderMain();
+                    if (!token.IsCancellationRequested && view.Root && openOverlay != view.Panel("wishPanel")) RenderMain();
                 }
             }
         }
 
         private async Task ClosePanel(CancellationToken token)
         {
+            if (wishWindows?.TryCloseOverlay() == true) return;
             if (!await FadeOutOverlay() || token.IsCancellationRequested) return;
             quote = null;
             if (lastReceipt != null)

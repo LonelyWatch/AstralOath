@@ -161,7 +161,7 @@ namespace AstralOath.Client.Mail
                 var action=map.Require<GameButton>("action");var caption=map.Require<GameText>("actionLabel");
                 bool isGm=letter.letterType=="gm";
                 caption.text=L(history?(isGm?"replay":letter.outcome=="expired"?"deleted":"claimed"):"claim");
-                action.interactable=!submitting&&(!history||isGm);
+                action.SetAvailability(!history || isGm, submitting);
                 if(history&&!isGm){((Image)action.targetGraphic).sprite=Get<Image>("art__btn_white_r_p").sprite;((Image)action.targetGraphic).color=Color.white;}
                 UnityAction click=()=>{if(submitting)return;if(isGm||letter.templateId=="shopPack")_=OpenDetailAsync(letter);else if(!history)_=ClaimAsync(letter);};
                 action.onClick.AddListener(click);rowScope.Add(()=>{if(action)action.onClick.RemoveListener(click);});
@@ -276,7 +276,12 @@ namespace AstralOath.Client.Mail
         private async Task SubmitAsync(Func<Task<MailClaimReceipt>> operation,bool bulk)
         {
             if(Closed||submitting)return;submitting=true;Message(null);OnSummary(session.Summary);
-            foreach(var row in rows)if(row)row.GetComponent<BindingMap>().Require<GameButton>("action").interactable=false;
+            foreach(var row in rows)
+            {
+                if(!row)continue;
+                var action=row.GetComponent<BindingMap>().Require<GameButton>("action");
+                action.SetAvailability(action.interactable, true);
+            }
             try
             {
                 var receipt=await operation();if(Closed)return;
@@ -293,7 +298,21 @@ namespace AstralOath.Client.Mail
                 if(!Closed&&await LoadAsync()&&!Closed)Message(error.Code=="no_eligible_mail"?"noEligible":error.Code);
             }
             catch(Exception error) when(IsRequestError(error)) {if(!Closed)Message("retry");}
-            finally {submitting=false;if(!Closed){OnSummary(session.Summary);foreach(var row in rows)if(row){var b=row.GetComponent<BindingMap>().Require<GameButton>("action");b.interactable=!history||letters.FirstOrDefault(m=>row.name==global::AstralOath.Client.Core.NodeLabel.Format("Mail "+m.deliveryId))?.letterType=="gm";}}}
+            finally
+            {
+                submitting=false;
+                if(!Closed)
+                {
+                    OnSummary(session.Summary);
+                    foreach(var row in rows)
+                    {
+                        if(!row)continue;
+                        var action=row.GetComponent<BindingMap>().Require<GameButton>("action");
+                        bool allowed=!history||letters.FirstOrDefault(m=>row.name==global::AstralOath.Client.Core.NodeLabel.Format("Mail "+m.deliveryId))?.letterType=="gm";
+                        action.SetAvailability(allowed, false);
+                    }
+                }
+            }
         }
         private async Task PresentReceipt(MailClaimReceipt receipt,bool bulk)
         {

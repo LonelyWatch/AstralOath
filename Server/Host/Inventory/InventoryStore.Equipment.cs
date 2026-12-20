@@ -29,13 +29,13 @@ internal sealed partial class InventoryStore
 
     internal Task<EquipmentInventory> ChangeEquipment(string playerId, EquipmentMutation request, CancellationToken cancellation)
     {
-        if (request.Action is not ("equip" or "unequip") || request.ExpectedVersion is null or < 0)
+        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock") || request.ExpectedVersion is null or < 0)
             throw new EntryProblem(400, "invalid_equipment_operation");
         return EquipmentTransaction(playerId, request with
         {
             RequestId = CanonicalId(request.RequestId),
             InstanceId = CanonicalId(request.InstanceId),
-            HeroInstanceId = CanonicalId(request.HeroInstanceId)
+            HeroInstanceId = request.Action is "lock" or "unlock" ? null : CanonicalId(request.HeroInstanceId)
         }, cancellation);
     }
 
@@ -151,6 +151,19 @@ internal sealed partial class InventoryStore
             wearer = reader.IsDBNull(1) ? null : reader.GetString(1);
         }
         if (request.Slot != null && request.Slot != slot) throw new EntryProblem(400, "equipment_slot_mismatch");
+        if (request.Action is "lock" or "unlock")
+        {
+            // Ownership was checked above while holding this player's inventory lock.
+            // A repeated target state is a no-op, including revision and audit.
+            using var protection = new MySqlCommand(request.Action == "lock"
+                ? """
+                  INSERT INTO inventory_equipment_lock (instance_id)
+                  SELECT @item WHERE NOT EXISTS (SELECT 1 FROM inventory_equipment_lock WHERE instance_id = @item);
+                  """
+                : "DELETE FROM inventory_equipment_lock WHERE instance_id = @item;", connection, tx);
+            protection.Parameters.AddWithValue("@item", request.InstanceId);
+            return await protection.ExecuteNonQueryAsync(ct) == 1;
+        }
         using var hero = Command(connection, tx, """
             SELECT acquisition_order FROM inventory_hero WHERE player_id = @player AND realm_id = @realm AND instance_id = @hero;
             """, playerId);
@@ -273,11 +286,12 @@ internal sealed partial class InventoryStore
         if (heroInstanceIds is { Count: 0 }) return [];
         using var query = Command(connection, transaction, """
             SELECT e.instance_id,e.template_id,e.slot,e.set_id,e.item_level,e.enhance_level,e.grade,e.main_kind,e.main_value,
-                   h.instance_id,s.kind,s.stat_value,e.experience,e.enhancement_profile_id,s.enhancement_count
+                   h.instance_id,s.kind,s.stat_value,e.experience,e.enhancement_profile_id,s.enhancement_count,p.instance_id
             FROM inventory_equipment e
             LEFT JOIN inventory_equipment_loadout l ON l.instance_id = e.instance_id
             LEFT JOIN inventory_hero h ON h.acquisition_order = l.hero_order
             LEFT JOIN inventory_equipment_substat s ON s.instance_id = e.instance_id
+            LEFT JOIN inventory_equipment_lock p ON p.instance_id = e.instance_id
             WHERE e.player_id = @player AND e.realm_id = @realm
             """, playerId);
         if (heroInstanceIds != null)
@@ -309,7 +323,7 @@ internal sealed partial class InventoryStore
                     reader.GetInt32(4), reader.GetInt32(5), reader.GetString(6),
                     new OwnedEquipmentStat(reader.GetString(7), reader.GetInt32(8)), substats,
                     reader.IsDBNull(9) ? null : reader.GetString(9), reader.GetInt64(12), supported,
-                    supported ? null : profile?.BlockReason ?? "equipment_profile_unsupported"));
+                    supported ? null : profile?.BlockReason ?? "equipment_profile_unsupported", !reader.IsDBNull(15)));
             }
             if (!reader.IsDBNull(10)) substats!.Add(new OwnedEquipmentStat(reader.GetString(10), reader.GetInt32(11),
                 reader.IsDBNull(14) ? null : reader.GetInt32(14)));

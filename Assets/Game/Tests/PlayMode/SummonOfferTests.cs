@@ -372,8 +372,181 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        [UnityTest, Timeout(45000)]
+        public IEnumerator DuplicateHeroPlaysAcquisitionLineFromTheCurrentRoster()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(null, render, SummonClarityTests.Chinese());
+            var receipt = new SummonReceipt
+            {
+                bannerId = "covenant", count = 1, payment = "free",
+                results = new[] { new SummonReward { position = 1, kind = "hero", templateId = "c5071", stars = 5 } }
+            };
+            var show = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private).Invoke(page.binder,
+                new object[] { receipt, page.scope.Token, false });
+            var next = page.map.Require<GameButton>("next");
+            var deadline = Time.realtimeSinceStartupAsDouble + 30;
+            var player = typeof(SummonWindowBinder).GetField("player", Private).GetValue(page.binder);
+            var elapsed = player.GetType().GetField("elapsed", Private);
+            var clock = -1f;
+            var phase = 0;
+            var probe = new Texture2D(4, 4, TextureFormat.RGB24, false);
+            int peak = 0, valley = 255;
+            bool observedTransition = false;
+            try
+            {
+                while (!next.isActiveAndEnabled && !show.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    yield return null;
+                    float time = (float)elapsed.GetValue(player);
+                    if (time < clock) phase++;
+                    clock = time;
+                    if ((phase == 1 && time > 3.1f) || (phase == 2 && time < .5f))
+                    {
+                        var surface = (RenderTexture)page.map.Require<RawImage>("effectCanvas").texture;
+                        var previous = RenderTexture.active;
+                        try
+                        {
+                            RenderTexture.active = surface;
+                            probe.ReadPixels(new Rect(surface.width / 5, surface.height / 2, 4, 4), 0, 0);
+                            probe.Apply();
+                            var sample = (Color32)probe.GetPixel(1, 1);
+                            int brightness = Math.Min(sample.r, Math.Min(sample.g, sample.b));
+                            if (phase == 1)
+                            {
+                                peak = Math.Max(peak, brightness);
+                                if (peak >= 250) valley = Math.Min(valley, brightness);
+                            }
+                            else observedTransition = true;
+                        }
+                        finally { RenderTexture.active = previous; }
+                    }
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(probe); }
+            TestContext.WriteLine($"White transition at (20%,50%) peak {peak} minimum {valley}");
+            Assert.That(peak, Is.GreaterThanOrEqualTo(250));
+            Assert.That(observedTransition, Is.True);
+            Assert.That(valley, Is.GreaterThanOrEqualTo(245), "Do not fade out and flash again at the reveal cut.");
+            Capture(render, "DuplicateHero");
+            Assert.That(next.isActiveAndEnabled, Is.True);
+            var speech = page.map.Require<GameObject>("revealSpeech");
+            Assert.That(speech.activeInHierarchy, Is.True);
+            var line = page.map.Require<GameText>("revealQuote").text;
+            Assert.That(line, Is.Not.Empty.And.Not.Contain("summon."));
+            var cue = typeof(SummonWindowBinder).GetField("acquisitionVoice", Private);
+            Assert.That(cue?.GetValue(page.binder), Is.Not.Null, "The active hero has no baked clip. Play the roster get event.");
+            page.map.Require<GameButton>("revealDismiss").onClick.Invoke();
+            Assert.That(cue.GetValue(page.binder), Is.Null);
+            next.onClick.Invoke();
+            while (!show.IsCompleted) yield return null;
+            show.GetAwaiter().GetResult();
+            Assert.That(page.map.Require<GameObject>("resultPanel").activeInHierarchy, Is.True);
+        }
+
         [UnityTest]
-        public IEnumerator PosterAndRateClicksOpenTheMatchingCatalogWithoutClosingTheListing()
+        public IEnumerator WishlistKeepsCardInstancesAndTheFilteredSelection()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(null, render, SummonClarityTests.Chinese());
+            void Tap(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
+            Tap("wish");
+            yield return null;
+            var cards = page.map.Require<RectTransform>("wishItems");
+            var stable = cards.GetChild(1).GetComponent<BindingMap>();
+            var toggled = cards.GetChild(0).GetComponent<BindingMap>();
+            var sprite = stable.Require<Image>("icon").sprite;
+            Assert.That(sprite, Is.Not.Null);
+            toggled.Require<GameButton>("button").onClick.Invoke();
+            Assert.That(cards.childCount, Is.EqualTo(7), "Only the selected marker changes.");
+            Assert.That(toggled.Require<Image>("selected").enabled, Is.False);
+            yield return null;
+            Assert.That(stable && stable.gameObject.activeInHierarchy, Is.True);
+            Assert.That(stable.Require<Image>("icon").sprite, Is.SameAs(sprite));
+            Tap("wishFilter");
+            yield return new WaitForSecondsRealtime(.35f);
+            Capture(render, "WishCommonFilter");
+            var filter = page.map.Require<GameObject>("wishFilters").GetComponent<BindingMap>();
+            Assert.That(filter, Is.Not.Null);
+            Assert.That(filter.Require<BindingMap>("element").gameObject.activeInHierarchy, Is.True);
+            Assert.That(filter.Require<BindingMap>("class").gameObject.activeInHierarchy, Is.True);
+            var options = filter.Require<BindingMap>("class").Require<RectTransform>("options");
+            GameButton Role(string key) => options.Cast<Transform>().Single(option =>
+                global::AstralOath.Client.Core.NodeLabel.Original(option.name) == key).GetComponent<BindingMap>().Require<GameButton>("button");
+            Role("knight").onClick.Invoke();
+            Assert.That(cards.Cast<Transform>().Count(child => child.gameObject.activeSelf), Is.InRange(1, 6));
+            Role("all").onClick.Invoke();
+            Assert.That(cards.Cast<Transform>().Count(child => child.gameObject.activeSelf), Is.EqualTo(7));
+            filter.Require<GameButton>("close").onClick.Invoke();
+            yield return null;
+            Assert.That(page.map.Require<GameObject>("wishPanel").activeInHierarchy, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator DailySingleUsesFreeQuoteAndDoesNotAffectTenOrOpenLegacyOptions()
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(state =>
+            {
+                var pool = state.banners[0];
+                pool.dailyFree = state.freeAvailable = true;
+                pool.bookmarksPerDraw = 5;
+                pool.allowsEpicBookmarks = true;
+                state.freeRemaining = 2;
+            }, render, SummonClarityTests.Chinese());
+            void Tap(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
+            yield return null;
+            Capture(render, "DailyFree");
+            Tap("single");
+            Assert.That(page.map.Require<GameText>("confirmCost").text, Is.EqualTo("0"));
+            Assert.That(page.map.Require<GameText>("freeLabel").text, Is.EqualTo("免费2次"));
+            Tap("confirmNo");
+            yield return null;
+            Tap("ten");
+            Assert.That(page.map.Require<GameText>("confirmCost").text, Is.EqualTo("50"));
+            Tap("confirmNo");
+            yield return null;
+            Tap("settings");
+            Assert.That(page.map.Require<GameObject>("settingsPanel").activeSelf, Is.False);
+            Tap("epic");
+            Tap("ten");
+            var quote = (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
+            Assert.That(quote.payment, Is.EqualTo("bookmarks"));
+        }
+
+        private sealed class DelayedArt : IAssetService
+        {
+            public TaskCompletionSource<bool> Hold;
+            public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
+            {
+                if (Hold != null) await Hold.Task;
+                scope.Token.ThrowIfCancellationRequested();
+                return global::AstralOath.Editor.TestCharacterArt.Read<T>(address);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchingPoolsKeepsTheOldPortraitUntilAllNewOnesAreReady()
+        {
+            var art = new DelayedArt();
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(Offer, render, SummonClarityTests.Chinese(), art);
+            yield return null;
+            var actor = page.map.Require<RawImage>("upPortrait");
+            Assert.That(actor.isActiveAndEnabled && actor.texture, Is.True);
+            art.Hold = new TaskCompletionSource<bool>();
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return null;
+            try { Assert.That(actor.isActiveAndEnabled && actor.texture, Is.True, "Blank frame before the new portraits arrive."); }
+            finally { art.Hold.SetResult(true); }
+            yield return null;
+            yield return null;
+            Assert.That(actor.isActiveAndEnabled, Is.False);
+            for (int i = 0; i < 7; i++) Assert.That(page.Image(i).isActiveAndEnabled && page.Image(i).texture, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator PosterIgnoresClicksButRateCardsStillOpenTheMatchingCatalog()
         {
             using var render = new AnchorRenderScope(Source);
             using var page = new Page(state =>
@@ -393,7 +566,8 @@ namespace AstralOath.Client.Tests
             };
             void Tap(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
             Tap("inspectFeatured");
-            Assert.That(hit, Is.EqualTo("hero c1019"));
+            Assert.That(hit, Is.Null);
+            Assert.That(page.map.Require<GameButton>("inspectFeatured").isActiveAndEnabled, Is.False);
             Tap("inspectArtifact");
             Assert.That(hit, Is.EqualTo("artifact efw01"));
             Tap("info");

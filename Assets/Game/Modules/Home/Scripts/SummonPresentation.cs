@@ -177,7 +177,9 @@ namespace AstralOath.Client.Summon
                     Play("Figure");
                     await WaitUntilAsync(2.36f, operation.Token);
                     Play(violet ? "BurstViolet" : rarity >= 4 ? "BurstGold" : "BurstBlue");
-                    await WaitUntilAsync(3.9f, operation.Token);
+                    // Cut at the flash plateau (3.667 to 3.80). The foreground scene
+                    // starts white and fades out, so waiting for the first fade causes a second flash.
+                    await WaitUntilAsync(3.7f, operation.Token);
                     if (artifact)
                     {
                         SetScenes("3_b", "3_artifact_bone", "3_f");

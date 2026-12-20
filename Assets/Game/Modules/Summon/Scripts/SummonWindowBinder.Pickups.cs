@@ -162,6 +162,7 @@ namespace AstralOath.Client.Summon
                 if (hero == null)
                 {
                     images.Clear(face);
+                    SetImage(face, null);
                     return;
                 }
                 view.Group("moonSlot" + suffix).alpha = selected ? 1f : .64f;
@@ -171,7 +172,13 @@ namespace AstralOath.Client.Summon
                 SetImage(avatar.Require<Image>("role"), hero.role);
                 SetImage(view.Image("moonElement" + suffix), hero.element);
                 HeroAvatarBinder.ShowStars(avatar, grade);
-                images.Thumb(face, hero.id);
+                var sprite = moonFaces?.Get(hero.id);
+                if (sprite)
+                {
+                    images.Clear(face);
+                    SetImage(face, sprite);
+                }
+                else images.Thumb(face, hero.id);
             }
         }
 
@@ -179,10 +186,7 @@ namespace AstralOath.Client.Summon
         private Task SelectMoon(int side)
         {
             if (PreviewPaused || openOverlay || !TryMoonHero(side, out _, out _)) return Task.CompletedTask;
-            rotationIndex = moonFirst + side;
-            fadeNext = false;
-            RenderMain();
-            return Task.CompletedTask;
+            return SwitchBanner(Banner, moonFirst + side);
         }
 
         // The banner magnifier previews the acquisition scene without drawing an item.
@@ -226,16 +230,16 @@ namespace AstralOath.Client.Summon
             var feature = CurrentFeature;
             string hero = feature?.heroId ?? Banner?.featuredHero;
             string key = string.IsNullOrEmpty(hero) ? null :
-                $"{bannerId}/{hero}/{feature?.skillId}/{feature?.background}/{PreviewEnabled}";
+                $"{bannerId}/{hero}/{feature?.skillId}/{feature?.background}";
             if (key != featuredSkillKey)
             {
                 ReleaseFeaturedSkill();
                 // Keep all three poster layers black while the next roster pack loads.
-                if (fadeNext && key != null && PreviewEnabled) SetPosterOpacity(0f);
+                if (fadeNext && key != null) SetPosterOpacity(0f);
                 else fadeNext = false;
                 featuredSkillKey = key;
                 nextPoster = Time.realtimeSinceStartupAsDouble + 5d;
-                if (key != null && PreviewEnabled)
+                if (key != null)
                 {
                     featuredSkillScope = new BindingScope(screen.Token);
                     _ = LoadFeaturedSkillAsync(hero, feature, featuredSkillScope);
@@ -244,11 +248,16 @@ namespace AstralOath.Client.Summon
             featuredSkill?.SetState(true, PreviewPaused);
         }
 
-        private async Task<SummonSkillLoop> LiveLoop(SummonFeature feature, BindingScope owner)
+        private Task<BattleSkillPreviewDefinition> LoadStage()
         {
             if (stageTask == null || stageTask.IsFaulted || stageTask.IsCanceled)
                 stageTask = assets.LoadAsync<BattleSkillPreviewDefinition>(BattleSkillPreviewDefinition.StageAddress, screen);
-            var stage = await stageTask;
+            return stageTask;
+        }
+
+        private async Task<SummonSkillLoop> LiveLoop(SummonFeature feature, BindingScope owner)
+        {
+            var stage = await LoadStage();
             owner.Token.ThrowIfCancellationRequested();
             if (rosterTask == null || rosterTask.IsFaulted || rosterTask.IsCanceled)
                 rosterTask = assets.LoadAsync<TextAsset>("battle/roster/index", screen);

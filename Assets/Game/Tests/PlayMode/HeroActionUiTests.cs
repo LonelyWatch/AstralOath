@@ -44,6 +44,77 @@ namespace AstralOath.Client.Tests
             Assert.That(art.Find(NodeLabel.Path("token_hero1")).GetComponent<Image>().sprite,Is.Not.Null);
         }
 
+        [UnityTest,Timeout(30000)]
+        public IEnumerator RosterPortraitSlidesByVisibleOrderAndReleasesThePreviousFrame()
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            using var scope=new BindingScope(default);
+            var instance=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HeroPage),render.Root.transform,false);
+            var page=instance.GetComponent<BindingMap>();
+            var view=new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var heroes=new[]{
+                new HeroInventoryItem{instanceId="SwapC",templateId="c1027",level=1,stars=5},
+                new HeroInventoryItem{instanceId="SwapA",templateId="c2007",level=27,stars=5},
+                new HeroInventoryItem{instanceId="SwapB",templateId="c3052",level=5,stars=3}
+            };
+            var roster=new HeroInventorySnapshot{capacity=100,used=heroes.Length,heroes=heroes};
+            var binder=new HeroInventoryBinder(view,art,global::AstralOath.Editor.TestCharacterArt.Open(scope),
+                SummonClarityTests.Chinese(),_=>Task.FromResult(roster),()=>Task.CompletedTask);
+            var open=binder.OpenAsync(true,scope,roster,null);
+            while(!open.IsCompleted)yield return null;
+            open.GetAwaiter().GetResult();
+            var rows=(HeroInventoryItem[])typeof(HeroInventoryBinder).GetField("visible",flags).GetValue(binder);
+            var scroll=page.Require<ScrollRect>("rosterScroll");
+            var portrait=page.Require<RawImage>("detailPortrait");
+            while(!portrait.texture)yield return null;
+            var origin=portrait.rectTransform.anchoredPosition;
+            void Click(int i)=>scroll.content.GetComponentsInChildren<GameButton>()
+                .Single(b=>b.transform.parent==scroll.content&&b.name==NodeLabel.Format(rows[i].instanceId)).onClick.Invoke();
+            Click(0);
+            Assert.That(portrait.rectTransform.anchoredPosition,Is.EqualTo(origin));
+            var capture=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+            void Record(string label)
+            {
+                if(string.IsNullOrEmpty(capture))return;
+                render.Layer();
+                render.Capture(new AnchorRenderScope.Frame{state=label,crop=new Rect(0,0,2348,1320)},capture,null);
+            }
+            yield return new WaitForSecondsRealtime(.4f);
+            Record("RosterStart");
+            foreach(var step in new[]{(index:1,sign:-1),(index:2,sign:-1),(index:0,sign:1)})
+            {
+                var previous=portrait.texture;
+                Click(step.index);
+                while(!portrait.texture)yield return null;
+                var offset=portrait.rectTransform.anchoredPosition-origin;
+                Assert.That(offset.x*step.sign,Is.GreaterThan(0),"The incoming portrait must enter from the selected side.");
+                Assert.That(offset.y,Is.LessThan(0));
+                var retained=portrait.transform.parent.GetComponentsInChildren<RawImage>().Single(i=>i!=portrait&&i.enabled);
+                Assert.That(retained.texture,Is.SameAs(previous),"Keep the existing pixels until the new actor takes over.");
+                Assert.That(portrait.canvasRenderer.GetAlpha(),Is.LessThan(1));
+                while(portrait.canvasRenderer.GetAlpha()<.25f)yield return null;
+                Assert.That(portrait.canvasRenderer.GetAlpha(),Is.LessThan(.65f));
+                Assert.That(retained.canvasRenderer.GetAlpha(),Is.GreaterThan(.35f));
+                Record("RosterIn"+step.index);
+                while(retained&&retained.enabled)yield return null;
+                Record("RosterEnd"+step.index);
+                Assert.That(portrait.rectTransform.anchoredPosition,Is.EqualTo(origin));
+                Assert.That(portrait.canvasRenderer.GetAlpha(),Is.EqualTo(1f));
+                Assert.False(retained&&retained.enabled);
+                Assert.False(previous&&((RenderTexture)previous).IsCreated());
+            }
+            var initialFrame=portrait.texture;
+            Click(2);Click(0);
+            Assert.That(portrait.transform.parent.GetComponentsInChildren<RawImage>()
+                .Single(i=>i!=portrait&&i.enabled).texture,Is.SameAs(initialFrame));
+            scope.Dispose();
+            yield return null;
+            Assert.False(portrait.transform.parent.GetComponentsInChildren<RawImage>(true).Any(i=>i.texture));
+        }
+
         sealed class TransferPreviewWire : HttpMessageHandler
         {
             public int Posts;

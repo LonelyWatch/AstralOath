@@ -61,13 +61,13 @@ namespace AstralOath.Client.Summon
             };
         }
 
-        private Task InspectPickup(bool hero, CancellationToken token)
+        private Task InspectPickupArtifact(CancellationToken token)
         {
             if (openOverlay || !view.Panel("mainPage").activeInHierarchy) return Task.CompletedTask;
-            var id = hero ? CurrentFeature?.heroId ?? Banner?.featuredHero : Banner?.featuredArtifact;
+            var id = Banner?.featuredArtifact;
             if (string.IsNullOrEmpty(id) || OpenInformation == null) return Task.CompletedTask;
-            if (!hero && view.Group("featuredOfferLayer").alpha < .1f) return Task.CompletedTask;
-            return OpenInformation(hero, id, token);
+            if (view.Group("featuredOfferLayer").alpha < .1f) return Task.CompletedTask;
+            return OpenInformation(false, id, token);
         }
 
         private bool HasPickupCards => Banner != null && Banner.payment != SummonBanner.MysticMedals &&

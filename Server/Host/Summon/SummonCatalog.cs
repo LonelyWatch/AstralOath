@@ -28,7 +28,7 @@ internal sealed class SummonCatalog
         config = JsonSerializer.Deserialize<SummonConfiguration>(configuration, JsonOptions)
             ?? throw new InvalidDataException("Missing summon banner configuration.");
         if (config.SchemaVersion != 1 || config.WishlistSize != 7 || config.ResetHourUtc is < 0 or > 23 ||
-            config.StorageCapacity < 10 || config.DevelopmentBooks < 0 || config.Banners.Length == 0 ||
+            config.DailyFreeCount is < 0 or > 1_000_000 || config.StorageCapacity < 10 || config.DevelopmentBooks < 0 || config.Banners.Length == 0 ||
             config.Heroes.Distinct(StringComparer.Ordinal).Count() != config.Heroes.Length ||
             config.Banners.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() != config.Banners.Length)
             throw new InvalidDataException("Invalid summon banner configuration.");
@@ -39,7 +39,11 @@ internal sealed class SummonCatalog
         var configuredHeroes = heroCatalog.Heroes.Where(hero => config.Heroes.Contains(hero.Id, StringComparer.Ordinal)).ToArray();
         if (configuredHeroes.Length != config.Heroes.Length)
             throw new InvalidDataException("An eligible summon hero is missing from the battle catalog.");
-        candidates = configuredHeroes.Where(hero => HeroLaunchPolicy.Current.Allows(hero.Id))
+        var limited = (config.LimitedHeroes ?? []).ToHashSet(StringComparer.Ordinal);
+        if (limited.Count != (config.LimitedHeroes?.Length ?? 0) || !limited.IsSubsetOf(HeroGrades.Keys))
+            throw new InvalidDataException("Limited heroes must be unique members of the battle catalog.");
+        // Named pickups resolve separately from HeroGrades. Shared candidates feed normal rolls, tickets and wishes.
+        candidates = configuredHeroes.Where(hero => !limited.Contains(hero.Id) && HeroLaunchPolicy.Current.Allows(hero.Id))
             .Select(hero => new SummonCandidate("hero", hero.Id, hero.BaseStars, hero.Element is "light" or "dark"))
             .Concat(artifacts.Templates.Where(item => item.CanSummon)
                 .Select(item => new SummonCandidate("artifact", item.Id, item.Stars, false)))
@@ -87,6 +91,7 @@ internal sealed class SummonCatalog
         }
     }
 
+    internal int DailyFreeCount => config.DailyFreeCount;
     internal int DevelopmentBooks => config.DevelopmentBooks;
     internal IReadOnlyDictionary<string, int> HeroGrades { get; }
     internal IReadOnlyDictionary<string, int> ArtifactGrades { get; }
@@ -95,7 +100,7 @@ internal sealed class SummonCatalog
     internal string[] WishArtifactCandidates { get; }
 
     internal string[] HeroTicketCandidates() => candidates.Where(x =>
-        x.Kind == "hero" && x.Stars is 4 or 5 && !x.Moonlight && x.TemplateId != "c5071")
+        x.Kind == "hero" && x.Stars is 4 or 5 && !x.Moonlight)
         .Select(x => x.TemplateId).ToArray();
 
     internal SummonBanner[] Active(DateTimeOffset now) => config.Banners
@@ -234,7 +239,7 @@ internal static class SummonPayment
 }
 
 internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, int DevelopmentBooks, int StorageCapacity,
-    int WishlistSize, string[] Heroes, SummonBanner[] Banners);
+    int WishlistSize, string[] Heroes, SummonBanner[] Banners, int DailyFreeCount = 1, string[]? LimitedHeroes = null);
 internal sealed record SummonBanner(string Id, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null,

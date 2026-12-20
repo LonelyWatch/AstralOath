@@ -132,6 +132,7 @@ namespace AstralOath.Client.Home
             if (showingWornPopup)
             {
                 slotDetails.PaintPopup(singleView, worn, SetCount(worn));
+                PaintEquipmentLock(singleView.Map.Require<BindingMap>("popupItem"), worn);
             }
             else
             {

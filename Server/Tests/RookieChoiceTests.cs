@@ -30,7 +30,7 @@ public sealed class RookieChoiceTests
         Assert.Equal(0, heroes.GetProperty("quantity").GetInt32());
         Assert.Equal("hero", heroes.GetProperty("kind").GetString());
         Assert.Equal("artifact", artifacts.GetProperty("kind").GetString());
-        Assert.Equal(catalog.WishHeroCandidates.Except(["c5071"]).ToArray(),
+        Assert.Equal(catalog.WishHeroCandidates,
             heroes.GetProperty("templateIds").Deserialize<string[]>());
         Assert.Equal(catalog.WishArtifactCandidates, artifacts.GetProperty("templateIds").Deserialize<string[]>());
         await Seed(player);

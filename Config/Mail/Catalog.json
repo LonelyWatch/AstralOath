@@ -6,6 +6,7 @@
   "resources": [
     {"kind":"material","key":"voucher","name":"代金券","icon":"voucher"},
     {"kind":"currency","key":"bookmarks","name":"誓约书签","icon":"to_covenant"},
+    {"kind":"currency","key":"freeCovenant","name":"誓约召唤免费次数（领取当日有效）","icon":"to_covenant"},
     {"kind":"currency","key":"skystones","name":"天空石","icon":"to_crystal"},
     {"kind":"currency","key":"epicBookmarks","name":"圣约书签","icon":"to_epic"},
     {"kind":"currency","key":"galaxyBookmarks","name":"银河书签","icon":"to_galaxy"},

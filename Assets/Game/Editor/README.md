@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 更新召唤愿望单
+
+运行 `AstralOath.Editor.ArenaUiBuilder.GenerateWishFilterOnly` 仅更新召唤窗口的愿望单筛选。筛选控件复用英雄列表的预制和绑定，保留窗口资源地址和原 GUID。检查 `SummonOfferTests` 的筛选、切换和已选状态用例。
+
 ## 2026-12-19 商店、背包和奖励的增量生成
 
 使用 `ShopUiAuthor.GenerateCatalog` 生成目录及购买预制。已有背包使用 `ArenaUiBuilder.UpdateArtifactSaleTools` 更新自动选择边框与竖线端饰。`ArenaUiBuilder.InstallRankCap` 在原节点上修改数字字库和背景，`DungeonUiAuthor.GenerateStageCompletion` 同步难度条样式。生成后核对引用和差异，保留已有预制与脚本的 GUID。

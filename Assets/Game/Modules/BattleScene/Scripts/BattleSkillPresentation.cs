@@ -312,9 +312,9 @@ namespace AstralOath.Client.BattleScene
 
             var nodes = ((JObject)graph["source"])["entities"].OfType<JObject>().ToArray();
             if (nodes.Any(node => Kind(node) == "LAYOUT" && (int?)node["mode"] != 1 && Number(node, "away_x") < 1280f))
-                Warn(presentationId + ": source LAYOUT uses a participant visibility mask; self_x/away_x placement and fade curves remain unverified and authored slots are retained.");
+                diagnostics.Add(presentationId + ": source LAYOUT uses a participant visibility mask; self_x/away_x placement and fade curves remain unverified and authored slots are retained.");
             if (nodes.Any(node => Kind(node) == "MOVE"))
-                Warn(presentationId + ": source MOVE timing, offsets and authored curves are used. Default movement curves and jump arcs are reconstructed.");
+                diagnostics.Add(presentationId + ": source MOVE timing, offsets and authored curves are used. Default movement curves and jump arcs are reconstructed.");
             Prepare(actor, presentationId);
             var cues = cache.Cues[(actor, presentationId)];
             // Only an explicit simultaneous MOVE/CAM/EFFECT32 coordinate group shares
@@ -392,6 +392,13 @@ namespace AstralOath.Client.BattleScene
                         Schedule(at, () => actor.PlayStageAnimation((string)node["ani"]));
                         break;
                     case "IDLE":
+                        // The hammer clip ends far outside the standing pose. Hide only the caster
+                        // through the authored flash so the idle mix never sweeps across the screen.
+                        if (presentationId == "c_chloe_m_skill_03" && at >= .18f)
+                            Schedule(at - .18f, () => HoldTargetLayer(new JObject
+                            {
+                                ["fadeIn"] = 150, ["duration"] = 220, ["fadeOut"] = 180
+                            }, actor, recipients));
                         Schedule(at, actor.PlayBattleIdle);
                         break;
                     case "MODEL_BODY":
@@ -485,7 +492,7 @@ namespace AstralOath.Client.BattleScene
                     case "COLOR_BLEND":
                         if (IsBodyHide(node, at, cues))
                             Schedule(at, () => HoldTargetLayer(node, primary, recipients));
-                        else WarnSource($"COLOR_BLEND {node["guid"]} tint layering is pending source verification.");
+                        else diagnostics.Add($"{currentPresentationId}: COLOR_BLEND {node["guid"]} tint layering is pending source verification.");
                         break;
                     case "SHAKE":
                         Schedule(at, () => PlayShake(node));
@@ -688,6 +695,11 @@ namespace AstralOath.Client.BattleScene
                 if (Kind(node) == "ANI")
                     foreach (var listener in nodes.Where(item => Kind(item) == "ONEVENT" && (string)item["ani"] == animation))
                     {
+                        // A handled hit marker with no subscribers is metadata when HIT
+                        // already owns impact timing. Connected listeners still need the clip event.
+                        if ((bool?)listener["handled"] == true && (string)listener["name"] == "hit" &&
+                            !edges.Contains((int)listener["guid"]) && nodes.Any(item => Kind(item) == "HIT"))
+                            continue;
                         float eventTime = EventTime(animation, (string)listener["name"]);
                         if (eventTime >= 0) Visit(listener, at + eventTime, path, animation, at);
                         else WarnSource($"Missing source event {animation}/{listener["name"]}.");

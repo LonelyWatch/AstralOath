@@ -54,6 +54,27 @@ namespace AstralOath.Tests
             }
             return output;
         }
+        [Test]
+        public void MissingHitWithAConsumerStillWarns()
+        {
+            actor.GetType().GetField("skeleton",Members).SetValue(actor,ActualSource("model/ras.scsp","spine-json"));
+            runtime.GetField("currentPresentationId",Members).SetValue(playback,"missing_marker");
+            var graph = new JObject
+            {
+                ["id"]="missing_marker", ["assets"]=new JArray(), ["source"]=new JObject
+                {
+                    ["entrypoint"]=new JObject { ["start"]=1 },
+                    ["entities"]=new JArray(
+                        new JObject{ ["guid"]=1, ["etty"]="ANI", ["ani"]="absent" },
+                        new JObject{ ["guid"]=2, ["etty"]="ONEVENT", ["ani"]="absent", ["name"]="hit", ["handled"]=true },
+                        new JObject{ ["guid"]=3, ["etty"]="HIT" }),
+                    ["connections"]=new JArray(new JObject{ ["from"]=2, ["to"]=3, ["when"]=1, ["etty"]="CONNECTION" })
+                }
+            };
+            LogAssert.Expect(LogType.Warning,"missing_marker: Missing source event absent/hit.");
+            Assert.That(Cues(graph).Any(cue => (int)cue.Node["guid"] == 3), Is.False);
+        }
+
         // The focused region retains every original tested node and completion edge.
         // Only the entry is rebased to source zero, avoiding unrelated model/CFX loading.
         static JObject Region(JObject graph,int start,int[] ids)
@@ -82,9 +103,14 @@ namespace AstralOath.Tests
             var graph=new JObject{["id"]=id,["assets"]=new JArray(),["source"]=new JObject{
                 ["entrypoint"]=new JObject{["start"]=10001},["entities"]=entities,["connections"]=connections}};
             ((IDictionary)runtime.GetField("graphs",Members).GetValue(playback)).Add(id,graph);
-            if(color!=null)LogAssert.Expect(LogType.Warning,id+": COLOR_BLEND "+color["guid"]+" tint layering is pending source verification.");
             var timing=((float Impact,float Duration))runtime.GetMethod("Begin",Members).Invoke(playback,
                 new object[]{id,actor,null,Array.CreateInstance(actor.GetType(),0)});
+            // Alpha-zero body masks are implemented. Other tints remain inspectable in editor diagnostics.
+            if(color!=null && (float?)color["alpha_channel"] != 0f)
+            {
+                var notes=(IEnumerable<string>)runtime.GetProperty("EditorDiagnostics",Members).GetValue(playback);
+                Assert.That(notes, Does.Contain(id+": COLOR_BLEND "+color["guid"]+" tint layering is pending source verification."));
+            }
             float full=(float)runtime.GetProperty("FullDuration",Members).GetValue(playback);
             float stored=color==null?0f:Cues(graph).Single(cue=>(int)cue.Node["guid"]==(int)color["guid"]).Duration;
             runtime.GetMethod("Tick",Members).Invoke(playback,new object[]{Mathf.Max(timing.Duration,full)+.01f});

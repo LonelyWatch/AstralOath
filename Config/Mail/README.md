@@ -6,6 +6,8 @@
 
 可入账种类为真实召唤钱包currency、通用材料material、同材料账本的energy、英雄hero、神器artifact、配置内训练装备equipment及确定性bundle。发送预览校验实际存在的英雄、神器和装备，并把名称、头像、展开奖励、星级及装备属性冻结。礼包不是随机或选一；`attachments` 保留外层，`rewards` 为展开的实际发奖规格。多个同材料先合并，再写同一内部operation下的唯一流水。配置下架不使已发邮件重新查目录或重抽属性。
 
+免费誓约单抽用附件 `{"kind":"currency","key":"freeCovenant","quantity":3}` 发放。此例在领取时增加 3 次，图标沿用誓约书签，邮件名称标注领取当日有效。未领取时不计入额度，领取后的下一次区服日重置即失效。规则与扣减见[召唤服务](../../Server/Host/Summon/README.md#免费单抽与限定名单)。
+
 `gm_gift` 的 `presentation=gmGift` 支持原片同封两阶段：领取权威成功后先封面，再展示2/5/5奖励；切换阶段不再次请求或再次入账。`cover=gm_gift` 是稳定表现标识，实际美术映射归Mail模块；特殊封面原目录ID尚待确认，不能据此声称已还原具体图像。
 
 行动力是既有 `inventory_artifact_material` 内受控键 `energy`。邮件、GM 和正常摘要共用同一账本。邮件奖励可以超过自然回复上限，仍使用账号体力表的保险上限。起始体力、回复和等级上限由[账号等级配置](../PlayerRank/README.md#运行配置)统一管理。

@@ -40,7 +40,7 @@ namespace AstralOath.Client.Home
         public string instanceId, templateId, slot, setId, grade, equippedHeroId;
         public int itemLevel, enhanceLevel;
         public long xp;
-        public bool enhancementSupported;
+        public bool enhancementSupported, locked;
         public string enhancementBlockReason;
         public EquipmentStatValue mainStat;
         public EquipmentStatValue[] substats;

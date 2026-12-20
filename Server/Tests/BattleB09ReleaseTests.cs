@@ -8,7 +8,7 @@ using Xunit;
 public sealed class BattleB09ReleaseTests
 {
     [Fact]
-    public void ReleaseIncludesTenTemplatesWithEightSummonableAndTwoDevelopmentSpecialties()
+    public void ReleaseIncludesSevenRegularHeroesOneLimitedAndTwoDevelopmentSpecialties()
     {
         var data = BattleBatch02Tests.Catalog();
         Assert.Equal(BattleBatch02Tests.ExpectedRosterSize, data.heroes.Length);
@@ -18,10 +18,12 @@ public sealed class BattleB09ReleaseTests
         var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
         using var stream = typeof(SummonCatalog).Assembly.GetManifestResourceStream("AstralOath.SummonBanners")!;
         var config = JsonSerializer.Deserialize<SummonConfiguration>(stream, SummonCatalog.JsonOptions)!;
-        string[] summonable = ["c1095","c5071","c2019","c2029","c1089","c2053","c3091","c3092"];
-        Assert.Equal(summonable, config.Heroes.SkipWhile(id => id != "c1095").Take(8));
+        string[] roster = ["c1095","c5071","c2019","c2029","c1089","c2053","c3091","c3092"];
+        Assert.Equal(roster, config.Heroes.SkipWhile(id => id != "c1095").Take(8));
         var banner = catalog.Active(DateTimeOffset.UtcNow).Single(b => b.Id == "covenant");
-        foreach (var hero in summonable)
+        Assert.Contains("c5071", config.LimitedHeroes!);
+        Assert.DoesNotContain("c5071", catalog.WishHeroCandidates);
+        foreach (var hero in roster.Except(config.LimitedHeroes!))
         {
             Assert.True(catalog.HeroGrades.ContainsKey(hero));
             var wish = catalog.DefaultWishlist();

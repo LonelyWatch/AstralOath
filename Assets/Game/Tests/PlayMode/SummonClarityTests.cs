@@ -71,7 +71,7 @@ namespace AstralOath.Client.Tests
             internal readonly BindingMap map;
             private readonly SummonApi api;
             private readonly bool ownsCanvas;
-            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null)
+            internal Page(Action<SummonState> configure = null, AnchorRenderScope render = null, ILocaleService locale = null, IAssetService delayedArt = null)
             {
                 ownsCanvas = render == null;
                 canvas = render?.Root ?? new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Summon clarity controlled page"), typeof(RectTransform), typeof(Canvas));
@@ -83,7 +83,9 @@ namespace AstralOath.Client.Tests
                 foreach (var sound in view.Root.GetComponentsInChildren<AudioSource>(true)) sound.mute = true;
                 var art = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
                 api = new SummonApi(new Uri("http://127.0.0.1:1"), _ => Task.FromResult("unused"), scope.Token);
-                binder = new SummonWindowBinder(view, api, art, global::AstralOath.Editor.TestCharacterArt.Open(view.Root),
+                binder = new SummonWindowBinder(view, api, art, delayedArt == null
+                    ? global::AstralOath.Editor.TestCharacterArt.Open(view.Root)
+                    : global::AstralOath.Client.CharacterPresentation.CharacterUiArt.CreateAsync(delayedArt, scope).GetAwaiter().GetResult(),
                     AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<SummonPresentation>("Assets/Game/Modules/Summon/Res/Presentation/SummonPresentation.asset"),
                     assets,
@@ -556,6 +558,14 @@ namespace AstralOath.Client.Tests
                     render.Capture(new AnchorRenderScope.Frame
                         { state = state, crop = new Rect(0, 0, 1704, 960) }, folder, null);
                 }
+                // Bank reads deliberately span multiple Unity frames. Let the poster
+                // start that work before driving fixed timestamps for the actual cut.
+                Frame(.25, "AudioWarmup");
+                var ready = (Task)type.GetField("warmAudio", Private).GetValue(loop);
+                Assert.That(ready, Is.Not.Null);
+                while (!ready.IsCompleted) yield return null;
+                ready.GetAwaiter().GetResult();
+                type.GetField("lastRenderedFrame", Private).SetValue(loop, Time.frameCount);
                 Frame(3.2, "Poster");
                 var prepared = image.texture as RenderTexture;
                 bool underPoster = !image.enabled && poster.alpha == 1f && prepared && prepared.IsCreated();

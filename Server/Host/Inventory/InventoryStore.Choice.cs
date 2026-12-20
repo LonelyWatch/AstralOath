@@ -27,11 +27,10 @@ internal sealed partial class InventoryStore
     };
 
     // Candidates span all eligible covenant wishes, not just the account's seven selections.
-    // The current banner also lists Seaside Bellona, a limited hero excluded from this box.
     private static string[] ChoiceTemplates(SummonCatalog catalog, string itemId) => itemId switch
     {
         "heroTicket45" => catalog.HeroTicketCandidates(),
-        "rookie_hero_choice" or "heroTicket5" => catalog.WishHeroCandidates.Where(id => id != "c5071").ToArray(),
+        "rookie_hero_choice" or "heroTicket5" => catalog.WishHeroCandidates,
         _ => catalog.WishArtifactCandidates
     };
 

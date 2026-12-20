@@ -119,6 +119,9 @@ namespace AstralOath.Client.Home
             Listen(Get<GameButton>("cancel"), CloseDialog);
             Listen(Get<GameButton>("confirm"), () => { if (!busy && targetId != null) _ = SubmitAsync(scope.Token); });
             BindSingleSlot(scope);
+            unlockedEquipmentPlate = bagPane.Require<GameButton>("lock").GetComponent<Image>().sprite;
+            BindEquipmentLock(scope, bagPane, () => selected);
+            BindEquipmentLock(scope, singleView.Map.Require<BindingMap>("popupItem"), WornSlotItem);
             BindEquipmentEnhancement(scope);
             BindEquipmentReview(scope);
             BindManagementFilters(scope);
@@ -337,7 +340,12 @@ namespace AstralOath.Client.Home
             var caption = picker ? null : bagPane.Require<GameText>("capacity");
             foreach (var item in visible)
             {
-                var card = CreateCard(item,Get<GameObject>("template"),content,() => { selected = item; PaintDetail(); });
+                var card = CreateCard(item,Get<GameObject>("template"),content,() =>
+                {
+                    if (busy) return;
+                    selected = Items.FirstOrDefault(row => row.instanceId == item.instanceId);
+                    PaintDetail();
+                });
                 if (!picker) card.StyleBag(caption);
                 itemCards.Add(item.instanceId,card);
                 cards.Add(card.Select.gameObject);
@@ -363,6 +371,7 @@ namespace AstralOath.Client.Home
             if (selected == null) return;
             slotDetails.PaintInformation(bagInformation, selected, SetCount(selected));
             EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
+            PaintEquipmentLock(bagPane, selected);
             Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? "" : F("owner",heroName(selected.equippedHeroId));
             Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
             Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");

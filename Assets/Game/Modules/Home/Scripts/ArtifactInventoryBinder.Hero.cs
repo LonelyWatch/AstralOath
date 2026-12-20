@@ -212,7 +212,11 @@ namespace AstralOath.Client.Home
             if (inspectingWorn)
             {
                 HeroControl<GameButton>("lock").interactable = !busy && !loading && !failed;
-                HeroControl<Image>("lockGlyph").color = item.locked ? Color.white : new Color32(151,165,182,255);
+                var lockPlate = (Image)HeroControl<GameButton>("lock").targetGraphic;
+                lockPlate.sprite = item.locked ? ui.Get<Image>("DetailSkillActive").sprite : unlockedPlate;
+                var lockGlyph = HeroControl<Image>("lockGlyph");
+                lockGlyph.sprite = ui.Get<Image>(item.locked ? "LockOn" : "LockOff").sprite;
+                lockGlyph.color = item.locked ? Color.black : new Color32(151,165,182,255);
                 HeroControl<GameText>("popupBody").text = storyTab ? ArtifactStory(item) : template.DescriptionAt(item.level);
                 foreach (var tab in new[]{"skillTab","storyTab"})
                 {

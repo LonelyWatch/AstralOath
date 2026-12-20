@@ -155,7 +155,7 @@ namespace AstralOath.Client.BattleScene
             {
                 this.unit = unit;
                 highlight.enabled = acting && highlight.sprite;
-                readiness.text = (readinessBp / 100f).ToString("0.#") + "%";
+                readiness.text = (Mathf.Clamp(readinessBp, 0, FullReadiness) / 100f).ToString("0.#") + "%";
                 health.text = unit.CurrentHealth + "/" + unit.MaximumHealth;
                 healthFill.rectTransform.anchorMax = new Vector2(unit.CurrentHealth / (float)unit.MaximumHealth, 1f);
                 for (int slot = 0; slot < cooldowns.Length; slot++)

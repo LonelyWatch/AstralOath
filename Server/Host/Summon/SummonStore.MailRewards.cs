@@ -15,7 +15,8 @@ internal sealed partial class SummonStore
         await SetCurrencyBalance(db, tx, player, operation, "gold_transmit_stones", wallet.GoldTransmitStones - amount, -amount, ct);
     }
 
-    internal static string[] MailCurrencyKeys => GmWalletColumns.Keys.ToArray();
+    private const string FreeCovenant = "freeCovenant";
+    internal static string[] MailCurrencyKeys => GmWalletColumns.Keys.Append(FreeCovenant).ToArray();
     internal static string[] MailMaterialKeys => GmMaterials.Where(x => x != "energy").ToArray();
 
     internal async Task CheckMailRewards(MySqlConnection connection, MySqlTransaction tx, string player, MailReward[] items, CancellationToken ct)
@@ -54,7 +55,7 @@ internal sealed partial class SummonStore
                 w.MysticMedals
             }
         };
-        foreach (var reward in items.Where(x => x.Kind == "currency"))
+        foreach (var reward in items.Where(x => x.Kind == "currency" && x.Key != FreeCovenant))
             if (!GmWalletColumns.ContainsKey(reward.Key) || balances[reward.Key] + (long)reward.Quantity > 1_000_000_000)
                 throw new EntryProblem(409, "resource_overflow");
     }
@@ -89,8 +90,17 @@ internal sealed partial class SummonStore
                 w.MysticMedals
             }
         };
-        foreach (var item in items.Where(x => x.Kind == "currency"))
+        foreach (var item in items.Where(x => x.Kind == "currency" && x.Key != FreeCovenant))
             await SetCurrencyBalance(connection, tx, player, source, GmWalletColumns[item.Key], checked(balances[item.Key] + item.Quantity), item.Quantity, ct);
+        if (items.SingleOrDefault(x => x.Kind == "currency" && x.Key == FreeCovenant) is { } extra)
+        {
+            var period = DateOnly.FromDateTime(catalog.LastReset(clock.GetUtcNow()).UtcDateTime);
+            var quota = w.Quota.ForPeriod(period);
+            if (extra.Quantity <= 0 || quota.Bonus + (long)extra.Quantity > 1_000_000_000)
+                throw new EntryProblem(409, "resource_overflow");
+            await WriteQuota(connection, tx, player, quota with { Bonus = quota.Bonus + extra.Quantity },
+                source, extra.Quantity, ct);
+        }
         foreach (var item in items.Where(x => x.Kind is "hero" or "artifact"))
         {
             await SaveCollection(connection, tx, player, new SummonEntry(item.Kind, item.Key, item.Stars, 0, 0m, false), ct);

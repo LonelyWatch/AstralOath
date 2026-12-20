@@ -121,6 +121,9 @@ namespace AstralOath.Client.Arena
             this.source = source;
             this.skin = skin;
             this.animation = animation;
+            // The formation presenter schedules creation and the first render together.
+            // Finishing several parallel decodes must not allocate every stage in one frame.
+            if (measurement) return true;
             if (!Surface.gameObject.activeInHierarchy)
             {
                 ReleaseStage();
@@ -156,8 +159,9 @@ namespace AstralOath.Client.Arena
         // camera has ever drawn the idle pose. Flush before revealing a cold team.
         internal bool DrawFormationFrame()
         {
-            if (!miniature || !Surface || !Surface.gameObject.activeInHierarchy || (output && !output.enabled) || !camera ||
-                player == null || !renderRequested) return false;
+            if (!miniature || disposed || !Surface || !Surface.gameObject.activeInHierarchy || !renderRequested) return false;
+            if (measurement && source != null && player == null && !StartPlayer()) return false;
+            if ((output && !output.enabled) || !camera || player == null) return false;
             try
             {
                 FrameOutput();

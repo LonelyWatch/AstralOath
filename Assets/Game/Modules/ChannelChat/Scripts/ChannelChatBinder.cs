@@ -324,7 +324,8 @@ namespace AstralOath.Client.ChannelChat
             for(int i=0;i<5;i++)
             {var field=Get<TMP_InputField>("keyword"+i);if(!field.isFocused&&!saving&&!session.HasPendingPreferences)field.SetTextWithoutNotify(p?.keywords!=null&&i<p.keywords.Length?p.keywords[i]:"");field.interactable=writable;}
             Get<TMP_InputField>("favoriteInput").interactable=writable;
-            foreach(string key in new[]{"favoriteSave","opacity","allNotifications","notification0","notification1","notification2","notification3"})Get<GameButton>(key).interactable=writable;
+            foreach(string key in new[]{"favoriteSave","opacity","allNotifications","notification0","notification1","notification2","notification3"})
+                Get<GameButton>(key).SetAvailability(writable || saving, saving);
         }
         private void BuildStickerCells()
         {

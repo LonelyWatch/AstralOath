@@ -50,6 +50,31 @@ namespace AstralOath.Client.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        [Test]
+        public void MailHeaderCounterUsesTheSamePlateWithoutBindingAnOpenAction()
+        {
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailEntry.prefab"));
+            using var scope = new BindingScope(CancellationToken.None);
+            using var session = new MailSession(new EmptyApi());
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                MailEntryBinder.BindCounter(map, scope, session);
+                var plate = (RectTransform)map.Require<GameObject>("counter").transform;
+                int version = 0;
+                foreach (int value in new[] { 1, 25, 101, 0 })
+                {
+                    session.ApplySummary(new MailSummary { version = ++version, effectiveCount = value });
+                    Assert.That(plate.gameObject.activeSelf, Is.EqualTo(value > 0));
+                    Assert.That(plate.sizeDelta.x, Is.EqualTo((value < 10 ? 31f : value < 100 ? 38f : 48f) * plate.sizeDelta.y / 30f).Within(.01f));
+                }
+                scope.Dispose();
+                session.ApplySummary(new MailSummary { version = ++version, effectiveCount = 1 });
+                Assert.That(plate.gameObject.activeSelf, Is.False);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         private sealed class EmptyApi : IMailApi
         {
             public void Dispose() { }

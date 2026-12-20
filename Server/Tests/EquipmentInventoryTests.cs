@@ -103,10 +103,30 @@ public sealed class EquipmentInventoryTests
             Assert.Equal(original.ToString(), replay.ToString());
             Assert.Equal("request_conflict", (await Send(second, request with { HeroInstanceId = twin }, HttpStatusCode.Conflict, ct)).GetProperty("code").GetString());
             Assert.Equal(Version(current), Version(await Read(first, ct)));
+
+            bool Locked(JsonElement snapshot) => snapshot.GetProperty("items").EnumerateArray()
+                .Single(i => i.GetProperty("instanceId").GetString() == spare.GetProperty("instanceId").GetString())
+                .GetProperty("locked").GetBoolean();
+            var protect = Action(spare, "", Version(current)) with { Action = "lock" };
+            await Send(stranger, protect with { ExpectedVersion = 1 }, HttpStatusCode.NotFound, ct);
+            current = await Send(first, protect, HttpStatusCode.OK, ct);
+            Assert.True(Locked(current));
+            Assert.True(Locked(await Read(second, ct)));
+            Assert.Equal(Version(current), Version(await Send(second, protect, HttpStatusCode.OK, ct)));
+            Assert.Equal(Version(current), Version(await Send(first, protect with
+                { RequestId = Id(), ExpectedVersion = Version(current) }, HttpStatusCode.OK, ct)));
+            await Send(first, protect with { Action = "unlock" }, HttpStatusCode.Conflict, ct);
+            await Send(first, protect with { RequestId = Id(), Action = "unlock" }, HttpStatusCode.Conflict, ct);
+            current = await Send(first, Action(spare, hero, Version(current)), HttpStatusCode.OK, ct);
+            Assert.True(Locked(current));
+            current = await Send(second, protect with { RequestId = Id(), Action = "unlock", ExpectedVersion = Version(current) },
+                HttpStatusCode.OK, ct);
+            Assert.False(Locked(await Read(first, ct)));
+            Assert.Equal(hero, Owner(current, spare));
             using var audit = new MySqlCommand("""
                 SELECT COUNT(*) FROM game_operation_audit
                 WHERE actor_id = @player AND operation IN ('inventory.equipment.development_grant',
-                    'inventory.equipment.equip','inventory.equipment.unequip');
+                    'inventory.equipment.equip','inventory.equipment.unequip','inventory.equipment.lock','inventory.equipment.unlock');
                 """, db);
             audit.Parameters.AddWithValue("@player", player);
             Assert.Equal(Version(current), Convert.ToInt64(await audit.ExecuteScalarAsync(ct)));

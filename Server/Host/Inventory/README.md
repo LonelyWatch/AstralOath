@@ -4,13 +4,21 @@
 
 ## 萌新签到自选箱
 
-第 7 天的 `rookie_hero_choice` 和第 14 天的 `rookie_artifact_choice` 在领取邮件后进入背包。物品定义见 [068 迁移](../Foundation/Migrations/068RookieCheckIn.sql)，须保留 `category=tool` 和 `action_id=choice`。候选使用 [普通誓约召唤](../Summon/README.md) 的完整五星愿望单候选集，英雄按开放时间过滤，排除光暗与当前常驻名单中额外收录的限定英雄海边的维尔萝娜。神器须开启普通召唤。后续普通池若收录其他限定，需在 [ChoiceTemplates](InventoryStore.Choice.cs) 同步排除。
+第 7 天的 `rookie_hero_choice` 和第 14 天的 `rookie_artifact_choice` 在领取邮件后进入背包。物品定义见 [068 迁移](../Foundation/Migrations/068RookieCheckIn.sql)，须保留 `category=tool` 和 `action_id=choice`。候选使用 [普通誓约召唤](../Summon/README.md) 的完整五星愿望单候选集，英雄按开放时间过滤，排除光暗以及召唤配置中列出的限定和联动英雄。神器须开启普通召唤。
 
 - `GET /api/inventory/choices/{itemId}` 返回 `itemId`、`kind`、库存 `quantity` 及 `templateIds`。空箱仍可预览候选。
 - `POST /api/inventory/choices/{itemId}` 仅提交非空的 32 位十六进制 GUID `requestId` 和一个 `templateId`，固定消耗 1 箱并获得 1 个五星实例。响应为 `requestId`、`itemId`、`kind`、`templateId`、`stars`。通信中断时原样重试可恢复同一回执，改选须换请求 ID。领取后重新查询库存。
 - 空箱、背包已满或重用请求 ID 更改选项时返回 409，非法候选返回 400。背包满时保留原箱，不进入召唤暂存。自选不扣书签，不写保底或抽卡收据。
 
 接口从登录会话读取玩家身份。在玩家锁内，扣箱流水、图鉴登记、英雄或神器入库和 `inventory.choice.redeem` 审计同事务提交。审计主体为玩家，目标为 `inventory_request` 及请求 ID。重复请求和失败请求不会新增成功记录。回归用例见 [RookieChoiceTests](../../Tests/RookieChoiceTests.cs)。
+
+## 普通装备上锁
+
+先执行[迁移 074](../Foundation/Migrations/074EquipmentLock.sql)。`inventory_equipment_lock` 只记录已上锁实例，旧装备默认未锁。`GET /api/inventory/equipment` 在每件装备上返回布尔字段 `locked`。
+
+向 `POST /api/inventory/equipment/actions` 提交 `action=lock` 或 `action=unlock`、`requestId`、装备 `instanceId` 和 `expectedVersion`。服务端在库存事务内核对玩家、区服、实例和版本，只在锁定状态变化时增加版本并记录审计。上锁后仍可穿戴、卸下和强化。客户端超时后拉取最新库存核对状态。归属校验、重试和已穿戴装备的回归用例见 [EquipmentInventoryTests](../../Tests/EquipmentInventoryTests.cs)。
+
+## 普通装备强化
 
 普通装备强化从 `Config/Equipment/EnhanceRules.json` 经 `Tools/Config/GeneratEquiEnhan3CEA.py` 生成目录。当前支持 30/44/58/70/75/78/85 五品质六部位，90 级仅核对曲线。生成文件不手改，原值与推算边界见 [强化专题](../../../Docs/Development/EquipmentEnhancement.md)。
 

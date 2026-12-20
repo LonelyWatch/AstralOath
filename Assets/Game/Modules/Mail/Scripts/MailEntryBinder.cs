@@ -31,6 +31,11 @@ namespace AstralOath.Client.Mail
             }
             button.onClick.AddListener(Click);
             scope.Add(() => { if (button) button.onClick.RemoveListener(Click); });
+            BindCounter(map, scope, session);
+        }
+
+        public static void BindCounter(BindingMap map, BindingScope scope, MailSession session)
+        {
             void Update(MailSummary summary)
             {
                 if (!map || scope.Token.IsCancellationRequested) return;

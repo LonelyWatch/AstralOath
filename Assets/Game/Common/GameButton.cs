@@ -33,7 +33,8 @@ namespace AstralOath.Client.Common
         private bool feedbackDisabled;
         private bool keepBrightnessWhenDisabled;
         private bool inspectionPending;
-        private bool PreserveDisabledInk => keepBrightnessWhenDisabled || inspectionPending;
+        private bool actionPending;
+        private bool PreserveDisabledInk => keepBrightnessWhenDisabled || inspectionPending || actionPending;
         private static readonly Color DisabledTint = new Color(.5f, .5f, .5f, 1f);
         private BindingScope current;
         private bool retainBindingWhileHidden;
@@ -66,6 +67,17 @@ namespace AstralOath.Client.Common
                 // Remove an already captured disabled tint before applying the current state.
                 DoStateTransition(currentSelectionState, true);
             }
+        }
+
+        // Keep transactional input guards visually neutral, but preserve business-disabled artwork.
+        // Apply both decisions together: restoring a colour tween a frame later can flash the icon.
+        public void SetAvailability(bool available, bool pending)
+        {
+            bool previous = PreserveDisabledInk;
+            actionPending = pending && available;
+            bool acceptInput = available && !pending;
+            if (interactable != acceptInput) interactable = acceptInput;
+            else if (previous != PreserveDisabledInk) DoStateTransition(currentSelectionState, true);
         }
 
         public override void OnPointerClick(PointerEventData eventData)
@@ -147,10 +159,35 @@ namespace AstralOath.Client.Common
             else if (disabledGraphics != null)
             {
                 Canvas.willRenderCanvases -= RefreshDisabledGraphics;
-                foreach (var (graphic, tint) in disabledGraphics)
-                    if (graphic) graphic.canvasRenderer.SetColor(tint);
-                disabledGraphics.Clear();
+                RestoreTints(disabledGraphics);
             }
+        }
+
+        // TMP copies the text renderer colour to its atlas pages when rebuilding glyphs.
+        // Inherited colours already include this button's tint. Recording them as original
+        // would halve them again and leave individual characters grey after re-enabling.
+        private static bool InheritsTextTint(Graphic graphic) =>
+            graphic is TMPro.TMP_SubMeshUI && graphic.transform.parent &&
+            graphic.transform.parent.TryGetComponent<TMPro.TMP_Text>(out var parent) &&
+            graphic.canvasRenderer.GetColor() == parent.canvasRenderer.GetColor();
+
+        private static void RestoreTints(List<(Graphic graphic, Color tint)> captured)
+        {
+            foreach (var (graphic, tint) in captured)
+            {
+                if (!graphic) continue;
+                if (graphic is TMPro.TMP_Text)
+                {
+                    var node = graphic.transform;
+                    var current = graphic.canvasRenderer.GetColor();
+                    for (int i = 0; i < node.childCount; ++i)
+                        if (node.GetChild(i).TryGetComponent<TMPro.TMP_SubMeshUI>(out var page) &&
+                            page.canvasRenderer.GetColor() == current)
+                            page.canvasRenderer.SetColor(tint);
+                }
+                graphic.canvasRenderer.SetColor(tint);
+            }
+            captured.Clear();
         }
 
         private void RefreshDisabledGraphics()
@@ -173,7 +210,7 @@ namespace AstralOath.Client.Common
                 bool captured = false;
                 for (int i = 0; i < disabledGraphics.Count; i++)
                     if (disabledGraphics[i].graphic == graphic) { captured = true; break; }
-                if (!captured)
+                if (!captured && !InheritsTextTint(graphic))
                 {
                     var renderer = graphic.canvasRenderer;
                     var tint = renderer.GetColor();
@@ -202,9 +239,7 @@ namespace AstralOath.Client.Common
             }
             else if (pressedGraphics != null)
             {
-                foreach (var (graphic, tint) in pressedGraphics)
-                    if (graphic) graphic.canvasRenderer.SetColor(tint);
-                pressedGraphics.Clear();
+                RestoreTints(pressedGraphics);
             }
         }
 
@@ -212,7 +247,7 @@ namespace AstralOath.Client.Common
         {
             if (node != transform && node.TryGetComponent<Selectable>(out var nested) &&
                 nested.isActiveAndEnabled && nested.IsInteractable()) return;
-            if (node.TryGetComponent<Graphic>(out var graphic) && !HasAuthoredPressedTint(graphic))
+            if (node.TryGetComponent<Graphic>(out var graphic) && !HasAuthoredPressedTint(graphic) && !InheritsTextTint(graphic))
             {
                 var renderer = graphic.canvasRenderer;
                 var tint = renderer.GetColor();

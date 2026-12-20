@@ -1,5 +1,9 @@
 # 公共频道
 
+## 保存通知选项
+
+保存复选框时，`ChannelChatBinder` 通过 `GameButton.SetAvailability` 临时锁定输入，页头和通知按钮保持原亮度。保存完成根据最新状态恢复，检查 `ChannelChatBinderTests.NotificationSaveKeepsHeaderTint`。
+
 ## 2026-12-20 模拟战嵌入频道
 
 房间的公共频道沿用频道聊天组件，输入行和消息区按嵌入容器的实际宽度排列。普通频道保持原有独立布局。

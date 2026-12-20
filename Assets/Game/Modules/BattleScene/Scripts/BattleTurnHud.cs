@@ -160,6 +160,10 @@ namespace AstralOath.Client.BattleScene
             {
                 var old=portraits[id];Remove(old.Root);Remove(old.Detail.Root);portraits.Remove(id);
             }
+            // The outgoing portrait wraps to the head of the rail before the next natural tick.
+            if (activeId != null && activeId != snapshot.CurrentActorId &&
+                portraits.TryGetValue(activeId, out var outgoing) && !details.gameObject.activeSelf)
+                outgoing.RestartRail(TrackTop);
             activeId = snapshot.CurrentActorId;
             foreach (var unit in snapshot.Units)
             {
@@ -250,12 +254,11 @@ namespace AstralOath.Client.BattleScene
             bool open = details.gameObject.activeSelf;
             if (open && detailsElapsed < SpreadSeconds + BackdropSeconds)
                 SetDetailsProgress(detailsElapsed + delta);
-            float ease = 1f - Mathf.Exp(-delta * 11f);
             bool restoreOrder = false;
             foreach (var portrait in portraits.Values)
             {
                 if (!portrait.Visible) continue;
-                restoreOrder |= portrait.Tick(delta, ease, open, Mathf.Clamp01(detailsElapsed / SpreadSeconds));
+                restoreOrder |= portrait.Tick(delta, open, Mathf.Clamp01(detailsElapsed / SpreadSeconds));
             }
             if (restoreOrder) ArrangePortraits();
             TickFeedback(delta);
@@ -469,7 +472,11 @@ namespace AstralOath.Client.BattleScene
             private const float HitSeconds = 4f / 30f, AdvanceSeconds = 13f / 30f;
             private readonly Image flash, detailFlash;
             private readonly RectTransform detailPortrait;
-            private Vector2 railPosition, startPosition, shake;
+            private const float RailSeconds = .18f;
+            private Vector2 railPosition, startPosition, shake, railStart, destination;
+            private float railElapsed;
+            private const float ReturnFadeSeconds = .09f;
+            private readonly CanvasGroup portraitGroup;
             private float hitRemaining, advanceRemaining;
 
             internal Portrait(RectTransform root, Image highlight, DetailRow detail, TMP_FontAsset numberFont)
@@ -483,6 +490,7 @@ namespace AstralOath.Client.BattleScene
                 DetailTargetNumber = new BattleTargetBadge(detailPortrait, badgeOffset, badgeSize, numberFont);
                 Detail = detail;
                 railPosition = root.anchoredPosition;
+                portraitGroup = root.gameObject.AddComponent<CanvasGroup>();
                 flash = root.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hit Flash")).GetComponent<Image>();
                 detailFlash = detailPortrait.Find(global::AstralOath.Client.Core.NodeLabel.Path("Hit Flash")).GetComponent<Image>();
             }
@@ -513,25 +521,36 @@ namespace AstralOath.Client.BattleScene
             internal void ResetFeedback()
             {
                 hitRemaining = advanceRemaining = 0f;
+                portraitGroup.alpha = 1f;
                 Root.localScale = Vector3.one;
                 DrawHit();
             }
 
-            internal bool Tick(float delta, float ease, bool spread, float spreadProgress)
+            internal bool Tick(float delta, bool spread, float spreadProgress)
             {
+                if (portraitGroup.alpha < 1f)
+                    portraitGroup.alpha = spread ? 1f : Mathf.MoveTowards(portraitGroup.alpha, 1f, delta / ReturnFadeSeconds);
                 bool advancing = Advancing;
                 if (spread)
+                {
                     railPosition = Vector2.Lerp(startPosition, Detail.Root.anchoredPosition,
                         Mathf.SmoothStep(0f, 1f, spreadProgress));
+                    railStart = railPosition;
+                    railElapsed = 0f;
+                }
                 else if (advancing)
                 {
                     advanceRemaining = Mathf.Max(0f, advanceRemaining - delta);
                     float remaining = advanceRemaining / AdvanceSeconds;
                     railPosition = Vector2.Lerp(startPosition, Position, 1f - Mathf.Pow(remaining, 1.5f));
                     Root.localScale = Vector3.one * (1f + 1.9f * Mathf.Sqrt(remaining));
+                    railElapsed = RailSeconds;
                 }
                 else
-                    railPosition = Vector2.Lerp(railPosition, Position, ease);
+                {
+                    railElapsed = Mathf.Min(RailSeconds, railElapsed + delta);
+                    railPosition = Vector2.Lerp(railStart, Position, Mathf.SmoothStep(0f, 1f, railElapsed / RailSeconds));
+                }
 
                 if (hitRemaining > 0f)
                 {
@@ -560,7 +579,26 @@ namespace AstralOath.Client.BattleScene
             internal int TargetRank { get; set; }
             internal DetailRow Detail { get; }
             internal BattleUnitSnapshot Unit { get; set; }
-            internal Vector2 Position { get; set; }
+            internal void RestartRail(float top)
+            {
+                if (Advancing) return;
+                portraitGroup.alpha = 0f;
+                railPosition.y = top;
+                railStart = railPosition;
+                railElapsed = 0f;
+            }
+
+            internal Vector2 Position
+            {
+                get => destination;
+                set
+                {
+                    if (value == destination) return;
+                    destination = value;
+                    railStart = railPosition;
+                    railElapsed = 0f;
+                }
+            }
             internal int ReadinessBp { get; set; }
             internal bool Visible { get; set; }
         }

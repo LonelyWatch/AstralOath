@@ -22,12 +22,23 @@ namespace AstralOath.Client.FoundationDemo
             catch (Exception error) { Debug.LogWarning("Account wallet refresh: " + error.GetType().Name); }
         }
 
+        private HomePagePreparation.Resource<GameObject> headerTooltip;
+
+        private HeaderItemBinder HeaderItems(BindingScope scope)
+        {
+            headerTooltip ??= new HomePagePreparation.Resource<GameObject>(() =>
+                assets.LoadAsync<GameObject>("common/item-tooltip", lifetime));
+            return new HeaderItemBinder(scope, headerTooltip.Get, locale.Resolve);
+        }
+
         private void BindAccountHeaders(BindingScope scope, Transform container = null)
         {
             var headers = (container ? container : parent).GetComponentsInChildren<BindingMap>(true)
                 .Where(map => AccountHeader.TryGetPage(map, out _)).ToArray();
+            var items = HeaderItems(scope);
             foreach (var header in headers)
             {
+                items.BindAccount(header);
                 AccountHeader.TryGetPage(header, out var page);
                 foreach (string resource in new[] { "flags", "energy", "crystals" })
                 {

@@ -9,6 +9,13 @@ namespace AstralOath.Client.Common
         // and attendance catalogs (030, 032, 036, 068, 071) and Config/Shop. Never infer quantities here.
         private static readonly Dictionary<string,(string kind,string description)> Items = new(StringComparer.Ordinal)
         {
+            ["flags"]=("入场券","挑战竞技场时消耗的旗帜。"),
+            ["conquest"]=("货币","在竞技场获胜时获得，可在交易所兑换装备和强化石等物品。"),
+            ["friendship"]=("货币","可在商店兑换行动力、旗帜等物品。"),
+            ["powder"]=("货币","出售神器时获得，可在商店兑换神器和神器强化材料。"),
+            ["goldTransmitStones"]=("货币","可在传承石商店兑换银河书签等物品。"),
+            ["silverTransmitStones"]=("货币","传送英雄时获得，可在传承石商店兑换物品。"),
+            ["voucher"]=("货币","可在商店兑换天空石。"),
             ["energy"]=("入场券","冒险时必不可少的行动力。"),
             ["stigma"]=("材料","蕴含圣树力量的叶子。"),
             ["lesserCharm"]=("强化材料","用于强化神器的下级强化石。"),
@@ -35,6 +42,7 @@ namespace AstralOath.Client.Common
             ["mysticMedals"]=("召唤","用于神秘召唤的奖牌。"),
             ["galaxyBookmarks"]=("召唤","用于月光召唤的书签。"),
             ["epicBookmarks"]=("召唤","可用于誓约召唤。"),
+            ["freeCovenant"]=("召唤","领取后可在誓约召唤中免费单次召唤，仅领取当日有效。每日重置时清除未使用的额外次数。"),
             // Project translation of the original Japanese ticketrare_de.
             ["bookmarks"]=("召唤","继承者可打开特殊书页，以此召唤英雄的书签。")
         };

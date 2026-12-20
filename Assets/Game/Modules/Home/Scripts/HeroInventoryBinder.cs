@@ -382,6 +382,8 @@ namespace AstralOath.Client.Home
         {
             if (transferOpen){ToggleTransfer(hero);return;}
             if (switchingForm || acting || rosterWindows.IsOverlayOpen(SpecialtyOverlay)) return;
+            int previousIndex=Array.IndexOf(visible,selected);
+            int nextIndex=Array.IndexOf(visible,hero);
             selected = hero;
             preferredRosterId = hero.instanceId;
             if (expanded)
@@ -390,7 +392,9 @@ namespace AstralOath.Client.Home
                 Refresh(resetScroll: true, revealSelected: true);
                 return;
             }
-            focusedRoster.Focus(Array.IndexOf(visible, hero));
+            focusedRoster.Focus(nextIndex);
+            if(previousIndex>=0 && nextIndex>=0 && previousIndex!=nextIndex)
+                portrait.BeginRosterSlide(nextIndex.CompareTo(previousIndex));
             SetDetail();
             ShowCards();
         }

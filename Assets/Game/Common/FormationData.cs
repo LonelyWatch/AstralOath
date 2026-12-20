@@ -33,6 +33,9 @@ namespace AstralOath.Client.Common
 
     public sealed class FormationRendering
     {
+        // Preload may prepare an offscreen preview. Only ShowTeam commits a lineup.
+        public Action<string[]> PreloadTeam;
+        public Action CancelPreload;
         public Action<string[]> ShowTeam;
         // The renderer swaps allyTag (including its health child) with the model.
         public bool OwnsSeatVisibility;

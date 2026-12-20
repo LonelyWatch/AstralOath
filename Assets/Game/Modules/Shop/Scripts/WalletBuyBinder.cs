@@ -81,7 +81,7 @@ namespace AstralOath.Client.Shop
             view.Get<GameText>("footer").text = locale.Resolve("commerce.wallet.sameOffer");
             view.Get<GameText>("cancelLabel").text = locale.Resolve("arena.cancel");
             view.Get<GameText>("confirmLabel").text = locale.Resolve("commerce.buy");
-            view.Get<GameButton>("confirm").interactable = false;
+            view.Get<GameButton>("confirm").SetAvailability(false, false);
         }
 
         void Render(ShopPageDto next)
@@ -122,11 +122,11 @@ namespace AstralOath.Client.Shop
                 view.Get<Image>("costIcon" + i).sprite = view.Get<Image>("art." + offer.currency).sprite;
                 view.Get<Image>("grantIcon" + i).sprite = view.Get<Image>("art." + offer.material).sprite;
                 view.Get<GameObject>("selected" + i).SetActive(i == selected);
-                view.Get<GameButton>("option" + i).interactable = !sending && !uncertain;
+                view.Get<GameButton>("option" + i).SetAvailability(!uncertain, sending);
             }
             var active = offers[selected];
             bool retry = intents.Pending(active.id) != null;
-            view.Get<GameButton>("confirm").interactable = !sending && (retry || active.maxQuantity > 0);
+            view.Get<GameButton>("confirm").SetAvailability(retry || active.maxQuantity > 0, sending);
             view.Get<GameText>("confirmLabel").text = locale.Resolve(retry ? "commerce.retry" : "commerce.buy");
         }
 
