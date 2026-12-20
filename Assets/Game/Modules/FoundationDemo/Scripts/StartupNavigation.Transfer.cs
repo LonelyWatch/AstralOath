@@ -27,6 +27,7 @@ namespace AstralOath.Client.FoundationDemo
 
         internal static void AttachRewardIntro(RewardNoticeBinder.Presentation data,BindingMap source)
         {
+            if(!data.ItemTooltip)data.ItemTooltip=source.Require<GameObject>("tooltip").GetComponentInChildren<BindingMap>(true);
             data.PlayIntro=(opening,map)=>MailRewardEffects.Present(source,map,opening);
         }
     }

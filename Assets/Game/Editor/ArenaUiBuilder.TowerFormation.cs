@@ -279,7 +279,7 @@ namespace AstralOath.Editor
             var keys=new List<(string,Object)>();
             var scene=Area(overlay,"Challenge formation",0,0,1,1);
             keys.Add(("scene",scene.gameObject));
-            Cover(scene,"Original arena backdrop",TowerArt("base_pvp"));
+            Cover(scene,"Original arena backdrop",TowerArt("base_pvp"), referenceBackdrop: true);
             var header=Area(scene,"Formation header",0,0,1,.092f);
             Paint(header,null,Black(.62f));
             keys.Add(("back",SharedHeaderBack(header)));

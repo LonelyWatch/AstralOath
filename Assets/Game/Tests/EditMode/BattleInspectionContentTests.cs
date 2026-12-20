@@ -15,6 +15,31 @@ namespace AstralOath.Client.Tests
         private const string Catalog = "Assets/Game/Modules/BattleScene/Configs/battle-catalog.json";
 
         [Test]
+        public void ResourceHintsFollowTheSkillAndPreserveOriginalAwakeningAndPassiveText()
+        {
+            var data = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));
+            var labels = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(
+                File.ReadAllText("Assets/Game/Modules/BattleScene/Res/Configs/BattleEffectWords.zh-Hans.json"));
+            var type = Type.GetType("AstralOath.Client.BattleScene.BattleInspectionContent, AstralOath.Client.BattleScene", true);
+            var content = Activator.CreateInstance(type, data, labels);
+            string Description(string id, int awakening) => (string)type.GetMethod("SkillDescriptionAtAwakening")
+                .Invoke(content, new object[] { data.skills.Single(row => row.id == id), awakening });
+            string Source(string id) => data.messages.Single(row => row.key == "battle.skill." + id + ".description").zhCn;
+
+            Assert.That(Description("c5071.s1", 0), Is.EqualTo("获得 1 点专注力。\n" + Source("c5071.s1.unawakened")));
+            Assert.That(Description("c5071.s1", 3), Is.EqualTo("获得 1 点专注力。\n" + Source("c5071.s1")));
+            Assert.That(Description("c5071.s3", 6), Is.EqualTo("施放时获得 3 点专注力。\n" + Source("c5071.s3")));
+            Assert.That(Description("c5071.s2", 6), Is.EqualTo(Source("c5071.s2")));
+            Assert.That(Description("c5071.s6", 6), Is.EqualTo(Source("c5071.s6")));
+            Assert.That(Description("c1009.s1", 6), Does.StartWith("基础获得 25 点斗志。").And.Contain("2倍"));
+            Assert.That(Description("c1020.s1", 6), Does.StartWith("基础获得 1 点专注力。").And.Contain("暴击时"));
+            Assert.That(Description("c1047.s1", 6), Does.StartWith("基础获得 15 点斗志。"));
+            Assert.That(Description("c1019.s3", 6), Does.StartWith("基础消耗 100 点斗志。"));
+            Assert.That(Description("c1071.s3", 6), Does.StartWith("主动使用时获得 3 点专注力。"));
+            Assert.That(Description("c2007.s3", 6), Does.StartWith("专注力未达到上限时，获得 3 点专注力。"));
+        }
+
+        [Test]
         public void EverySkillAndVisibleStatusHasReadableChineseInspectionCopy()
         {
             var catalog = JsonUtility.FromJson<BattleCatalogData>(File.ReadAllText(Catalog));

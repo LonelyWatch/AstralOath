@@ -305,7 +305,7 @@ namespace AstralOath.Editor
                 rows.Add((cue.Item1,settings));
             }
             var page=Area(host,"Growth page",0,0,1,1);
-            Cover(page,"Night sky",RosterArt("base_unit_blue"));
+            Cover(page,"Night sky",RosterArt("base_unit_blue"), referenceBackdrop: true);
             var bg=page.GetComponentInChildren<Image>();
             bg.raycastTarget=true;
             BuildGrowthSourceVignettes(page);
@@ -684,7 +684,7 @@ namespace AstralOath.Editor
             var prelude=Area(host,"Promotion item light",0,0,1,1);
             Obj("potionPrelude",prelude);
             Paint(prelude,null,Color.black,true);
-            Cover(prelude,"Night sky",RosterArt("base_unit_blue"));
+            Cover(prelude,"Night sky",RosterArt("base_unit_blue"), referenceBackdrop: true);
             var potionActor=Area(prelude,"Promotion portrait",0,0,1,1).gameObject.AddComponent<RawImage>();
             potionActor.raycastTarget=false;
             rows.Add(("potionLive",potionActor));

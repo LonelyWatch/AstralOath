@@ -179,7 +179,8 @@ public sealed class BattleRosterActiveSkillsTests
         });
         var cast = Cast(match, hero + ".s2", "enemy1");
         var damage = Assert.Single(cast.Events, e => e.Kind == BattleFlowEventKind.Damage && e.TargetId == "enemy1");
-        Assert.Equal(100, damage.Amount);
+        Assert.True(damage.Amount > 100);
+        Assert.Equal(0, damage.RemainingHealth);
         var heal = Assert.Single(cast.Events, e => e.Kind == BattleFlowEventKind.Healing && e.TargetId == "hero");
         if (revive)
         {

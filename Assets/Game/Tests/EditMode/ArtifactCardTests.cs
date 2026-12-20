@@ -24,6 +24,18 @@ namespace AstralOath.Client.Tests
             Assert.That(rank.fontStyle, Is.EqualTo(detail.fontStyle));
             Assert.That(rank.color, Is.EqualTo(detail.color));
             Assert.That(rank.fontSize, Is.EqualTo(31));
+            foreach (var label in new[] { rank, detail })
+            {
+                Assert.That(label.font.name, Is.EqualTo("HeroLevelDigits"));
+                Assert.That(label.fontSharedMaterial, Is.SameAs(label.font.material));
+                Assert.That(label.fontStyle, Is.EqualTo(TMPro.FontStyles.Normal));
+                Assert.That(label.color, Is.EqualTo(Color.white));
+                var prefix = label.GetComponentInChildren<Image>(true);
+                Assert.That(prefix, Is.Not.Null);
+                Assert.That(SourceAssetKey.Of(prefix.sprite), Is.EqualTo("hero_lv_artiskill"));
+                Assert.That(prefix.raycastTarget, Is.False);
+                Assert.That(label.margin.x, Is.EqualTo(prefix.rectTransform.rect.width).Within(.01f));
+            }
         }
 
         [Test]

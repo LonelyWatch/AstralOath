@@ -34,7 +34,7 @@ namespace AstralOath.Client.BattleScene
             ResizeBars();
         }
 
-        internal void SetHero(BattleUnitSnapshot unit, Sprite face, bool mvp, BattleOnlineTransitionAssets assets, BattleOnlineTransitionAssets.Copy copy)
+        internal void SetHero(BattleResultBinder.Unit unit, Sprite face, bool mvp, BattleOnlineTransitionAssets assets, BattleOnlineTransitionAssets.Copy copy)
         {
             Bindings.Require<Image>("face").sprite = face;
             bool ally = unit.Slot.Side == BattleSide.Ally;

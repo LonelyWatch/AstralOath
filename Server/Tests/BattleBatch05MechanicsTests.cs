@@ -56,7 +56,8 @@ public sealed class BattleBatch05MechanicsTests
         var data=D([skill,passive],[E(skill.id,1,"impact","damage"),E(skill.id,2,"after_attack","lifesteal","self",10000),E(passive.id,1,"passive","healing_received_reduction","enemies",3500)]);
         var result=Use(Form(data,"hero",heroHealth:1000,enemyHealth:500),skill.id,"enemy");
         var amount=Assert.Single(result.Events,e=>e.Kind==BattleFlowEventKind.Damage&&e.TargetId=="enemy").Amount;
-        Assert.Equal((int)Math.Round(amount*.65m,MidpointRounding.AwayFromZero),Assert.Single(result.Events,e=>e.Kind==BattleFlowEventKind.Healing).Amount);
+        Assert.True(amount > 500); // The hit exceeds remaining HP. Lifesteal still uses only the 500 HP lost.
+        Assert.Equal(325,Assert.Single(result.Events,e=>e.Kind==BattleFlowEventKind.Healing).Amount);
     }
     [Fact]
     public void HuradoAlsoTriggersForActualExtraNonAttackCast()

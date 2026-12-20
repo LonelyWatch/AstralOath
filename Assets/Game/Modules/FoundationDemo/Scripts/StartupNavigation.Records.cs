@@ -59,7 +59,27 @@ namespace AstralOath.Client.FoundationDemo
                 var page = await windowLoad;
                 var labels = await labelsLoad;
                 var characterArt = await characterLoad;
-                string Name(string id) => art.Heroes.FirstOrDefault(hero => hero.Id == id)?.Name ?? id;
+                async Task ShowStatistics(JObject result, BindingScope opening)
+                {
+                    var ids = result["units"].Select(unit => (string)unit["definitionId"]).Distinct().ToArray();
+                    var faces = characterArt.AcquireThumbnailsAsync(ids, opening);
+                    var transition = assets.LoadAsync<BattleOnlineTransitionAssets>(BattleOnlineTransitionAssets.Address, opening);
+                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(opening.Token);
+                    deadline.CancelAfter(TimeSpan.FromSeconds(15));
+                    await WaitForPageLoadAsync(Task.WhenAll(faces, transition), deadline.Token);
+                    var artwork = await faces;
+                    var resources = await transition;
+                    deadline.Token.ThrowIfCancellationRequested();
+                    const string key = "BattleStatistics";
+                    windows.ShowOverlay(key, layer =>
+                    {
+                        var panel = BattlePartyStats.OpenRecord(page.Root.transform, resources, result,
+                            artwork.Get, () => windows.CloseOverlay(key));
+                        layer.Add(opening.Dispose);
+                        layer.Add(panel.Dispose);
+                        opening.Add(() => windows.CloseOverlay(key));
+                    });
+                }
                 await ShowPageWithMail(async scope =>
                 {
                     scope.Add(preparation.Dispose);
@@ -67,7 +87,7 @@ namespace AstralOath.Client.FoundationDemo
                     var client = new BattleRecordApi(endpoint, bearer);
                     scope.Add(client.Dispose);
                     bool Available(string id) => !string.IsNullOrEmpty(id) && (id == currentPresentation?.ArchiveId || replayArchives?.CanOpen(id) == true);
-                    var binder = new BattleRecordsBinder(page, client, labels, null, Name, ReturnToDirectory,
+                    var binder = new BattleRecordsBinder(page, client, labels, null, ShowStatistics, ReturnToDirectory,
                         (detail, tape, ct) => PlayBattleRecord(detail, tape, labels, ct), Available, characterArt, art);
                     await binder.OpenAsync(scope);
                 }, waitForReadyFrame);

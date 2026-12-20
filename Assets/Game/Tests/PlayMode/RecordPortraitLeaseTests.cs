@@ -91,7 +91,7 @@ namespace AstralOath.Client.Tests
                 Image[] Faces(string key = "allyFace") => content.Cast<Transform>().Where(row => row.name == "RecordRow" && row.gameObject.activeSelf)
                     .Select(row => row.GetComponent<BindingMap>().Require<Image>(key)).ToArray();
                 var binder = new BattleRecordsBinder(BattleRecords.ForInstance(root), api, new Labels(),
-                    null, id => id, () => Task.CompletedTask, null, null, art);
+                    null, null, () => Task.CompletedTask, null, null, art);
                 var open = binder.OpenAsync(owner);
                 float limit = Time.realtimeSinceStartup + 5;
                 while (!open.IsCompleted && Time.realtimeSinceStartup < limit) yield return null;

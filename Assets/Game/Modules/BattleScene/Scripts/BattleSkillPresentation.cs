@@ -85,6 +85,9 @@ namespace AstralOath.Client.BattleScene
         public float StageTime => time;
         internal float FullDuration { get; private set; }
         internal float CutinRemainingSeconds => cinematic?.CutinRemainingSeconds ?? 0f;
+        internal bool HidesDefeatPose(BattlePreviewActor victim) =>
+            cinematic?.CoversActors == true ||
+            (choreographyEnd.HasValue && !BattlePreviewActor.IsBodyVisible(victim.PresentationRenderer));
         internal bool KeepDimStage { set => cinematic.KeepDimStage = value; }
         public IReadOnlyList<float> HitTimes { get; private set; } = Array.Empty<float>();
         private string[] hitEffects = Array.Empty<string>();
@@ -1113,6 +1116,8 @@ namespace AstralOath.Client.BattleScene
                 if (casterShadow)
                     ShadowInSlot = shadowHome + Vector3.LerpUnclamped(movement.GroundFrom, movement.To, eased) - home;
             }
+            // Actor-relative cameras and blade trails sample this frame's displaced root.
+            advanceChase?.Invoke(delta);
             cinematic?.Tick(delta);
             for (int i = active.Count - 1; i >= 0; i--)
             {
@@ -1602,10 +1607,15 @@ namespace AstralOath.Client.BattleScene
             {
                 Vector2 variation = new Vector2(Sample(-spread.x, spread.x), Sample(-spread.y, spread.y));
                 var links = new CfxLinkGroup(primitives.OfType<JObject>(), WarnSource); cfxLinks.Add((effectId, links));
-                // Violet's final three impacts are target-positioned but drawn over the white cut.
+                // Violet and Celine keep their final impacts visible over the white cut.
                 // Borrow its live ordering band for this local CFX without changing actor or global depth.
-                var flash = IsVioletSlash && hit && key == "effect/hit_new_blunt_normal.cfx"
-                    ? cinematic?.ActiveWhiteFlash(38) : null;
+                var flash = hit && key == "effect/hit_new_blunt_normal.cfx"
+                    ? currentPresentationId switch
+                    {
+                        "c_violetto_m_skill_03" => cinematic?.ActiveWhiteFlash(38),
+                        "c_celine_skill_03" => cinematic?.ActiveWhiteFlash(29),
+                        _ => null
+                    } : null;
                 var owner = flash
                     ? cache.Layers.CreateOwner(flash, () => flash,
                         new SourceLayerAnchor(flash.sortingLayerID, flash.sortingOrder, flash.sharedMaterial.renderQueue), WarnSource)

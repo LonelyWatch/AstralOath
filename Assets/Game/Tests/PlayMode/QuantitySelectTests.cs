@@ -76,6 +76,10 @@ namespace AstralOath.Client.Tests
                 yield return null;
                 Canvas.ForceUpdateCanvases();
                 var slider = map.Require<Slider>("slider");
+                Assert.That(slider.fillRect, Is.Not.Null);
+                var fill = slider.fillRect.GetComponent<Image>();
+                Assert.That(fill.fillAmount, Is.Zero);
+                Assert.That(fill.raycastTarget, Is.False);
                 Assert.That(slider.handleRect.rect.width, Is.GreaterThan(10));
                 Assert.That(slider.handleRect.rect.height, Is.EqualTo(slider.handleRect.rect.width).Within(.001f),
                     "The rendered thumb must stay circular after Slider drives its anchors.");
@@ -93,11 +97,14 @@ namespace AstralOath.Client.Tests
                 slider.OnDrag(pointer);
                 slider.OnPointerUp(pointer);
                 Assert.That(Value(), Is.EqualTo(66).Within(1), "A real UGUI track drag must select an integer near three quarters.");
+                Assert.That(fill.fillAmount, Is.EqualTo((Value() - 1) / 87f).Within(.001f));
                 Assert.That(map.Require<GameText>("count").text, Is.EqualTo(Value() + "/88"));
                 Range(1, 4, 88);
+                Assert.That(fill.fillAmount, Is.EqualTo(1));
                 Assert.That(Value(), Is.EqualTo(4));
                 Assert.That(map.Require<GameText>("count").text, Is.EqualTo("4/4"));
                 Range(1, 1, 1);
+                Assert.That(fill.fillAmount, Is.Zero);
                 Click("plus"); Click("minus");
                 Assert.That(Value(), Is.EqualTo(1));
                 Assert.That(slider.interactable, Is.False);

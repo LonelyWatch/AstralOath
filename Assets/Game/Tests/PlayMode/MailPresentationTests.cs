@@ -12,6 +12,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -62,7 +63,12 @@ namespace AstralOath.Client.Tests
             public void Dispose(){}
         }
         private sealed class Assets : IAssetService
-        { public Task<T> LoadAsync<T>(string address,BindingScope scope)where T:Object=>Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab")); }
+        {
+            public Task<T> LoadAsync<T>(string address,BindingScope scope)where T:Object=>
+                Task.FromResult(AssetDatabase.LoadAssetAtPath<T>(address==RewardNotice.Address
+                    ?"Assets/Game/Common/Res/Prefab/RewardNotice.prefab"
+                    :"Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab"));
+        }
         private sealed class Page : IDisposable
         {
             public readonly GameObject root;public readonly BindingScope scope=new BindingScope(CancellationToken.None);public readonly MailWindow view;public readonly MailWindowBinder binder;
@@ -94,13 +100,117 @@ namespace AstralOath.Client.Tests
             using var page = new Page(session);
             var row = page.Get<ScrollRect>("scroll").content.Cast<Transform>().Single(t =>
                 t.name == global::AstralOath.Client.Core.NodeLabel.Format("Mail 0")).GetComponent<BindingMap>();
+            Assert.That(row.Require<Image>("icon").sprite, Is.SameAs(page.Get<Image>("art_gm_gift").sprite));
+            Assert.That(row.Require<GameText>("quantity").text, Is.Empty);
+            yield return new WaitForSecondsRealtime(.35f);
+            var hold=row.Require<GameButton>("attachment").GetComponent<GameLongPress>();
+            var pointer=new UnityEngine.EventSystems.PointerEventData(null){pointerId=1,eligibleForClick=true};
+            hold.OnPointerDown(pointer);
+            yield return new WaitForSecondsRealtime(.2f);
+            var tip=page.root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+            Assert.That(tip.Require<GameText>("tooltipBody").text,Does.Contain("5★英雄自选箱").And.Contain("生命之叶").And.Contain("史诗书签").And.Contain("20"));
+            Assert.That(tip.Require<GameText>("tooltipBody").isTextTruncated,Is.False);
+            Assert.That(tip.GetComponentsInChildren<Graphic>().Any(g=>g.raycastTarget),Is.False);
+            hold.OnPointerUp(pointer);
+            Assert.That(pointer.eligibleForClick,Is.False);
+            Assert.That(tip.gameObject.activeSelf,Is.False);
             row.Require<GameButton>("attachment").onClick.Invoke();
             yield return null;
             Assert.That(page.Get<GameObject>("detail").activeSelf, Is.True);
             Assert.That(page.Get<GameText>("detailBody").text, Is.EqualTo(letter.body));
+            Assert.That(page.Get<Image>("detailIcon").sprite,Is.SameAs(page.Get<Image>("art_gm_gift").sprite));
+            Assert.That(page.Get<GameButton>("detailAttachment").GetComponent<GameLongPress>().Held,Is.Not.Null);
             yield return new WaitForSecondsRealtime(.23f);
             yield return Frame(page.root, "letter", 2348, 1320);
             Assert.That(api.writes, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator MailTabsMeetTheirDividerAndSingleClaimKeepsTheBulkButtonGreen()
+        {
+            var api=new Replies();
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            yield return new WaitForSecondsRealtime(.35f);
+            var image=page.Get<Image>("inboxSelected");
+            var rect=image.rectTransform;
+            var tabs=(RectTransform)rect.parent;
+            Assert.That(rect.rect.width/tabs.rect.width,Is.InRange(1.32f,1.38f));
+            Assert.That(page.Get<Image>("inboxIcon").color.a,Is.GreaterThan(page.Get<Image>("historyIcon").color.a));
+            var bulk=page.Get<GameButton>("claimAll");
+            var normal=bulk.image.overrideSprite;
+            var shown=new TaskCompletionSource<bool>();
+            RewardNoticeBinder.Presentation displayed=null;
+            page.binder.PresentReward=(data,token)=>{displayed=data;return shown.Task;};
+            page.Row("0");
+            yield return null;
+            Assert.That(api.writes,Is.EqualTo(1));
+            Assert.That(displayed,Is.Not.Null);
+            Assert.That(displayed.Items.Length,Is.EqualTo(1));
+            Assert.That(displayed.Items[0].Name,Is.EqualTo("行动力"));
+            Assert.That(displayed.Items[0].Quantity,Is.EqualTo("100"));
+            Assert.That(page.Get<GameObject>("singleReward").activeSelf,Is.False);
+            Assert.That(bulk.image.overrideSprite,Is.SameAs(normal));
+            page.Click("claimAll");
+            Assert.That(page.Get<GameObject>("confirmation").activeSelf,Is.False);
+            shown.SetResult(true);
+            yield return null;
+            page.Click("history");
+            yield return null;
+            Assert.That(page.Get<Image>("inboxIcon").color.a,Is.LessThan(page.Get<Image>("historyIcon").color.a));
+        }
+
+        [UnityTest]
+        public IEnumerator ClaimedBundleKeepsTheSharedRewardOpenWhileInspectingEachItem()
+        {
+            var api=new Replies();
+            var letter=api.inbox[0];
+            letter.presentation="bundle";
+            letter.attachments=letter.rewards=new[]{
+                letter.rewards[0],
+                new MailReward{kind="currency",key="bookmarks",name="誓约书签",icon="to_covenant",quantity=5}
+            };
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            var registry=new UIViewRegistry();
+            registry.Register<RewardNotice>();
+            const BindingFlags members=BindingFlags.Instance|BindingFlags.NonPublic;
+            var navigation=typeof(FoundationDemo.StartupNavigation);
+            var host=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(navigation);
+            navigation.GetField("views",members).SetValue(host,registry);
+            navigation.GetField("assets",members).SetValue(host,new Assets());
+            navigation.GetField("parent",members).SetValue(host,page.root.transform);
+            Task opened=null;
+            page.binder.PresentReward=(data,token)=>opened=(Task)navigation.GetMethod("ShowTransferReward",members)
+                .Invoke(host,new object[]{data,token});
+            page.Row("0");
+            yield return new WaitForSecondsRealtime(.42f);
+            Assert.That(opened,Is.Not.Null);
+            if(opened.IsCompleted)opened.GetAwaiter().GetResult();
+            var portal=page.root.transform.GetChild(page.root.transform.childCount-1);
+            var map=portal.GetComponentInChildren<BindingMap>();
+            var grid=map.Require<RectTransform>("grid");
+            Assert.That(grid.childCount,Is.EqualTo(2));
+            for(int i=0;i<2;i++)
+            {
+                var press=grid.GetChild(i).GetComponentInChildren<GameLongPress>();
+                var pointer=new UnityEngine.EventSystems.PointerEventData(null){pointerId=i,eligibleForClick=true};
+                press.OnPointerDown(pointer);
+                yield return new WaitForSecondsRealtime(.2f);
+                var tip=portal.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+                Assert.That(tip.Require<GameText>("tooltipName").text,Is.EqualTo(letter.rewards[i].name));
+                Assert.That(tip.Require<Image>("tooltipIcon").sprite,Is.SameAs(press.GetComponent<Image>().sprite));
+                Assert.That(tip.GetComponentsInChildren<Graphic>().Any(g=>g.raycastTarget),Is.False);
+                press.OnPointerUp(pointer);
+                Assert.That(tip.gameObject.activeSelf,Is.False);
+                Assert.That(pointer.eligibleForClick,Is.False);
+                Assert.That(opened.IsCompleted,Is.False);
+            }
+            map.Require<GameButton>("dismiss").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(opened.IsCompleted,Is.True);
+            opened.GetAwaiter().GetResult();
+            Assert.That(api.writes,Is.EqualTo(1));
         }
 
         [UnityTest]

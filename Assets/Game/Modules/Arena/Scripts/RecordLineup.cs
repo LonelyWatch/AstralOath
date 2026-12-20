@@ -72,6 +72,12 @@ namespace AstralOath.Client.Arena
                 active[position - 1] = new RecordSlot(heroId, unit, Profile(detail, side, position, heroId));
             }
 
+            // Resolve grades using each original combat slot before packing the display rows.
+            int count = 0;
+            for (int i = 0; i < ActiveCount; i++)
+                if (active[i].Unit != null) active[count++] = active[i];
+            Array.Clear(active, count, active.Length - count);
+
             // Never infer a ban from a missing unit. Old tapes and fixed defenses contain only combat slots.
             if (formation?[seat + "Picks"] is not JArray picks || picks.Count != PickCount ||
                 formation[seat + "BannedHeroId"]?.Type != JTokenType.String) return active;

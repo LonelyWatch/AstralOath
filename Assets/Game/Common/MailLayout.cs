@@ -60,9 +60,13 @@ namespace AstralOath.Client.Common
                         DirectoryLayout.Place(confirmation,(RectTransform)confirmation.parent,0,.285f,1,.43f,true);
                     }
                     var header=DirectoryLayout.Role(root,"Header");Box(header,root,0,0,1,.092f,true,false,.5f,1);Box(Text("title"),header,.067f,0,.24f,1);
-                    Area(root,"Header rule",0,.092f,1,.002f,true);var tabs=DirectoryLayout.Role(root,"Tabs");Box(tabs,root,0,.104f,.074f,.87f,false,true,0);
-                    Box(Image("inboxSelected"),tabs,0,0,1,.11f,true);Box(Image("historySelected"),tabs,0,.12f,1,.11f,true);Box(Button("inbox"),tabs,0,0,1,.11f,true);Box(Button("history"),tabs,0,.12f,1,.11f,true);
-                    Box(Image("inboxIcon"),tabs,.33f,.02f,.36f,.07f);Box(Image("historyIcon"),tabs,.33f,.14f,.36f,.07f);Box(DirectoryLayout.Role(root,"Tab rule"),root,.074f,.094f,.0007f,.906f,false,true,0);
+                    // The bright line sits 74% across TapSelectBlue. Its right glow crosses the divider.
+                    const float rail=164f/1920f;
+                    Area(root,"Header rule",0,.092f,1,.002f,true);var tabs=DirectoryLayout.Role(root,"Tabs");Box(tabs,root,0,.105f,rail,.87f,false,true,0);
+                    Box(Image("inboxSelected"),tabs,0,0,1.35f,.10f,true);Box(Image("historySelected"),tabs,0,.124f,1.35f,.10f,true);
+                    Box(Button("inbox"),tabs,0,0,1,.10f,true);Box(Button("history"),tabs,0,.124f,1,.10f,true);
+                    Box(Image("inboxIcon"),tabs,.325f,.015f,.305f,.07f);Box(Image("historyIcon"),tabs,.325f,.139f,.305f,.07f);
+                    Box(DirectoryLayout.Role(root,"Tab rule"),root,rail,.094f,.0007f,.906f,false,true,0);
                     Box((RectTransform)bindings.Require<ScrollRect>("scroll").transform,root,.09f,.128f,.895f,.731f,true,true);Box(Text("empty"),root,.10f,.53f,.87f,.07f);Box(Image("emptyIcon"),root,.52f,.475f,.03f,.04f);
                     Area(root,"Footer rule",.085f,.862f,.9f,.002f,true);var sort=Button("sort");Box(sort,root,.09f,.902f,.139f,.055f,false,false,0,0);Box(Image("sortIcon"),sort,.05f,.25f,.15f,.5f);Box(Text("sortLabel"),sort,.22f,0,.75f,1);
                     Box(Text("capacity"),root,.43f,.89f,.40f,.075f,false,false,1,0);Box(Text("historyHint"),root,.09f,.89f,.70f,.09f,false,false,0,0);

@@ -12,6 +12,25 @@ namespace AstralOath.Client.Tests
 {
     public sealed class ShopStaticTests
     {
+        [TestCase("Shop/Res/Prefab/ShopWindow", "renew_shop_bg", "renew_shop_bg_clipping", "renew_box_shop_short", "RenewBoxShopLong")]
+        [TestCase("Shop/Res/Prefab/ShopItem", "renew_box_shop_short", "RenewBoxShopLong")]
+        [TestCase("Mail/Res/Prefab/MailWindow", "base_menu")]
+        [TestCase("Home/Res/Prefab/HeroInventory", "base_unit_blue", "base_inventory")]
+        [TestCase("Arena/Res/Prefab/ArenaDirectory", "pvp_rta_ss21_d")]
+        [TestCase("Arena/Res/Prefab/ArenaTower", "pvp_rta_ss21_d", "base_pvp")]
+        [TestCase("Arena/Res/Prefab/BattleRecords", "pvp_rta_ss21_d")]
+        [TestCase("Arena/Res/Prefab/ArenaRoom", "room_courtyard")]
+        [TestCase("Arena/Res/Prefab/ArenaDraft", "base_pvplive_vs")]
+        public void MenuBackdropCurveStaysOffControlsAndArtwork(string path, params string[] sources)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/" + path + ".prefab");
+            var backdrop = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Common/Res/Materials/ReferenceBackdrop.mat");
+            Assert.That(backdrop.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"), Is.True);
+            var corrected = prefab.GetComponentsInChildren<Image>(true).Where(i => i.material == backdrop)
+                .Select(i => SourceAssetKey.Of(i.sprite)).Distinct().ToArray();
+            Assert.That(corrected, Is.EquivalentTo(sources));
+        }
+
         [Test]
         public void ProductsHaveLocalNonBlockingLightAndSharedVoucherArtwork()
         {

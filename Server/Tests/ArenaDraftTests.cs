@@ -187,6 +187,13 @@ public sealed class ArenaDraftTests
             using var guestLeaves = await guest.PostAsync(Api(roomPath + "/leave"), null, ct);
             Assert.Equal(HttpStatusCode.NoContent, guestLeaves.StatusCode);
             Assert.Equal("cancelled", Phase(await Read(host, draftPath)));
+            var waiting = await Read(host, roomPath);
+            Assert.Equal("", waiting.GetProperty("seats").GetProperty("right").GetString());
+            await Send(host, roomPath + "/seats", new
+            {
+                left = waiting.GetProperty("room").GetProperty("host").GetProperty("id").GetString(),
+                right = waiting.GetProperty("members")[1].GetProperty("id").GetString()
+            });
             var next = await Send(host, draftPath + "/start", new { requestId = RequestId() });
             Assert.NotEqual(draftId, next.GetProperty("id").GetString());
             Assert.Equal("preban", Phase(next));

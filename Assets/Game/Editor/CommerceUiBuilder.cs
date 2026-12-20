@@ -94,6 +94,7 @@ namespace AstralOath.Editor
                 bindings.Add(("frame." + entry.Item1, Image(library, entry.Item2 + "Frame", entry.Item1 == "skystones" || entry.Item1 == "leaf" ? "ItemBlue" : "ItemBase", Vector2.zero, Vector2.one, true)));
             }
             library.gameObject.SetActive(false);
+            bindings.Add(("messageChrome",ArenaUiBuilder.CreateShopToast((RectTransform)root.transform)));
             Q.Bind(root, bindings.ToArray());
             root.SetActive(false);
             return root;
@@ -172,6 +173,7 @@ namespace AstralOath.Editor
             bindings.Add(("price", confirm.Require<GameText>("cost"))); bindings.Add(("costPlate", confirm.Require<Image>("costPlate")));
             bindings.Add(("currencyIcon", confirm.Require<Image>("costIcon")));
             bindings.Add(("status", Label(controls, "Status", new Vector2(0, -278), new Vector2(940, 28), 16, Mist)));
+            bindings.Add(("messageChrome",ArenaUiBuilder.CreateShopToast((RectTransform)root.transform)));
             Q.Bind(root, bindings.ToArray());
             CashPurchaseArt.ConfigureNew(root.GetComponent<BindingMap>());
             ShopUiAuthor.ConfigurePurchaseSkins(root.GetComponent<BindingMap>());

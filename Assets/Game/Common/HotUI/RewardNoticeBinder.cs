@@ -16,6 +16,7 @@ namespace AstralOath.Client.Common
             public Sprite Icon, Frame;
             public bool HasMaterialFrame;
             public string Quantity, Caption;
+            public string Kind, Name, Description, Footer;
             public Action<BindingScope,RectTransform> BindInspection;
         }
         public sealed class Presentation
@@ -24,6 +25,7 @@ namespace AstralOath.Client.Common
             public Sprite Avatar, Role;
             public int Level, Stars, Awakenings;
             public Item[] Items=Array.Empty<Item>();
+            public BindingMap ItemTooltip;
             public string ItemCaption, Progress, ProgressCaption;
             public Color ProgressColor=new Color32(136,200,0,255);
             public AudioClip Sound;
@@ -120,12 +122,14 @@ namespace AstralOath.Client.Common
             void ShowItem(Item item,Image frame,Image icon,BindingScope reuse)
             {
                 Icon(icon,item.Icon);
-                if(item.BindInspection!=null)
+                if(item.BindInspection!=null || (data.ItemTooltip&&!string.IsNullOrEmpty(item.Name)))
                 {
                     bool original=icon.raycastTarget;
                     icon.raycastTarget=true;
                     owner.Add(()=>{if(icon)icon.raycastTarget=original;});
-                    item.BindInspection(owner,icon.rectTransform);
+                    if(item.BindInspection!=null)item.BindInspection(owner,icon.rectTransform);
+                    else HoldTooltipBinding.BindItem(owner,icon.gameObject,icon.rectTransform,data.ItemTooltip,
+                        item.Icon,item.Kind,item.Name,item.Description,item.Footer,item.Frame?item.Frame:defaultFrame);
                 }
                 frame.sprite=item.Frame?item.Frame:defaultFrame;
                 if(!item.Frame||item.HasMaterialFrame)

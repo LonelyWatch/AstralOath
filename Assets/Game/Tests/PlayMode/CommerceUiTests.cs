@@ -202,7 +202,13 @@ namespace AstralOath.Client.Tests
                 purchase.Map.Require<GameButton>("confirm").onClick.Invoke();
                 Assert.That(sent.Count, Is.EqualTo(2));
                 Assert.That(intents.Pending(cash.id), Is.Null);
-                Assert.That(purchase.Map.Require<GameText>("status").text, Is.EqualTo("commerce.cash.unavailable"));
+                var toast=GameToast.ForInstance(purchase.Map.Require<GameObject>("messageChrome"));
+                Assert.That(toast.Root.activeInHierarchy,Is.True);
+                Assert.That(toast.Message.text,Is.EqualTo("commerce.cash.unavailable"));
+                Assert.That(purchase.Map.Require<GameText>("status").text,Is.Empty);
+                Assert.That(toast.Root.transform.GetSiblingIndex(),Is.EqualTo(purchase.Map.transform.childCount-1));
+                purchase.Scope.Dispose();
+                Assert.That(toast.Root.activeSelf,Is.False);
             }
         }
     }

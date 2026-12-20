@@ -34,6 +34,7 @@ namespace AstralOath.Client.Mail
         private MailClaimReceipt shownReceipt;
         private Func<string, Sprite> equipmentArt;
         public Func<string, Sprite> ExtraItemIcon { private get; set; }
+        public Func<RewardNoticeBinder.Presentation,CancellationToken,Task> PresentReward { private get; set; }
         private bool history, loading, submitting, showingCover;
         private int loadGeneration, detailGeneration;
         private bool firstPage = true;
@@ -60,6 +61,10 @@ namespace AstralOath.Client.Mail
             Hook(scope,"inbox",()=>{if(!history)return;history=false;CancelDetailRead();windows.TryCloseOverlay();_ = LoadAsync();});
             Hook(scope,"history",()=>{if(history)return;history=true;CancelDetailRead();windows.TryCloseOverlay();_ = LoadAsync();});
             Get<GameButton>("back").FeedbackSound=GameUiFeedback.Sound.PageBack;
+            var bulk=Get<GameButton>("claimAll");
+            var states=bulk.spriteState;
+            states.disabledSprite=bulk.image.sprite;
+            bulk.spriteState=states;
             Hook(scope,"claimAll",OpenConfirmation);
             Hook(scope,"sort",()=>Message("sortHint"));
             Get<GameButton>("sort").FeedbackSound=GameUiFeedback.Sound.Silent;
@@ -90,7 +95,11 @@ namespace AstralOath.Client.Mail
             Get<GameText>("capacity").text=MailLabels.Format("capacity",summary.effectiveCount,summary.capacity);
             if(summary.energy!=null)Get<GameText>("energy").text=MailLabels.Format("energyValue",Number(summary.energy.balance),Number(summary.energy.naturalCap));
             if(summary.balances!=null){Get<GameText>("flags").text=MailLabels.Format("energyValue",Number(summary.balances.flags),Number(summary.balances.flagCap));Get<GameText>("gold").text=Number(summary.balances.gold);Get<GameText>("crystals").text=Number(summary.balances.crystals);}
-            Get<GameButton>("claimAll").interactable=!history && summary.effectiveCount>0 && !submitting;Get<Image>("allArrow").color=new Color(116f/255,220f/255,0,Get<GameButton>("claimAll").interactable?1:.25f);Get<GameText>("claimAllLabel").color=new Color(1,1,1,Get<GameButton>("claimAll").interactable?1:.4f);
+            // OpenConfirmation gates submissions. Swapping in the white disabled sprite for a pending single claim flickers.
+            bool hasMail=!history&&summary.effectiveCount>0;
+            Get<GameButton>("claimAll").interactable=hasMail;
+            Get<Image>("allArrow").color=new Color(116f/255,220f/255,0,hasMail?1:.25f);
+            Get<GameText>("claimAllLabel").color=new Color(1,1,1,hasMail?1:.4f);
         }
         private void OnInvalidated(long version)
         {
@@ -137,13 +146,14 @@ namespace AstralOath.Client.Mail
                 SetArt(map.Require<Image>("avatar"),letter.senderIcon ?? "npc1004_s");
                 map.Require<GameText>("timeLabel").text=L(history?"readTime":"remaining");
                 map.Require<GameText>("time").text=TimeLabel(letter,history);
-                var attachment=letter.attachments?.FirstOrDefault();
+                var attachment=Attachment(letter);
                 SetRewardArt(map.Require<Image>("icon"),attachment);
                 map.Require<GameText>("quantity").text=attachment!=null&&attachment.quantity>1?Number(attachment.quantity):"";
                 var inspect=map.Require<GameButton>("attachment");inspect.gameObject.SetActive(attachment!=null);
+                BindAttachment(rowScope,inspect,map.Require<Image>("icon"),attachment);
                 UnityAction inspectAction = () =>
                 {
-                    if (letter.templateId == "rookieAttendance") _ = OpenDetailAsync(letter);
+                    if (letter.templateId == "rookieAttendance" || letter.attachments?.Length>1) _ = OpenDetailAsync(letter);
                     else OpenTooltip(attachment, null, (RectTransform)inspect.transform);
                 };
                 inspect.onClick.AddListener(inspectAction);
@@ -153,11 +163,14 @@ namespace AstralOath.Client.Mail
                 caption.text=L(history?(isGm?"replay":letter.outcome=="expired"?"deleted":"claimed"):"claim");
                 action.interactable=!submitting&&(!history||isGm);
                 if(history&&!isGm){((Image)action.targetGraphic).sprite=Get<Image>("art__btn_white_r_p").sprite;((Image)action.targetGraphic).color=Color.white;}
-                UnityAction click=()=>{if(submitting)return;if(isGm)_=OpenDetailAsync(letter);else if(!history)_=ClaimAsync(letter);};
+                UnityAction click=()=>{if(submitting)return;if(isGm||letter.templateId=="shopPack")_=OpenDetailAsync(letter);else if(!history)_=ClaimAsync(letter);};
                 action.onClick.AddListener(click);rowScope.Add(()=>{if(action)action.onClick.RemoveListener(click);});
             }
             Get<Image>("emptyIcon").enabled=letters.Length==0;Get<GameText>("empty").text=letters.Length==0?L(history?"emptyHistory":"empty"):"";
             Get<Image>("inboxSelected").enabled=!history;Get<Image>("historySelected").enabled=history;
+            var inactive=new Color(1,1,1,.46f);
+            Get<Image>("inboxIcon").color=history?inactive:Color.white;
+            Get<Image>("historyIcon").color=history?Color.white:inactive;
             Get<GameText>("capacity").gameObject.SetActive(!history);
             Get<GameButton>("claimAll").gameObject.SetActive(!history);
             Get<GameButton>("sort").gameObject.SetActive(!history);
@@ -183,8 +196,9 @@ namespace AstralOath.Client.Mail
                     SetArt(Get<Image>("detailAvatar"),current.senderIcon);Get<Image>("detailGm").enabled=current.letterType=="gm";
                     Get<GameText>("detailSender").text=current.senderName;Get<GameText>("detailTime").text=TimeLabel(current,false);
                     Get<GameText>("detailBody").richText=false;Get<GameText>("detailBody").text=current.body;
-                    var attachment=current.attachments?.FirstOrDefault();SetRewardArt(Get<Image>("detailIcon"),attachment);
+                    var attachment=Attachment(current);SetRewardArt(Get<Image>("detailIcon"),attachment);
                     Get<GameButton>("detailAttachment").gameObject.SetActive(attachment!=null);
+                    BindAttachment(layer,Get<GameButton>("detailAttachment"),Get<Image>("detailIcon"),attachment);
                     // A nested coordinator retains the letter while its attachment tooltip is open.
                     var children=new WindowCoordinator(layer.Token);children.ShowPageAsync(_=>Task.CompletedTask).GetAwaiter().GetResult();layer.Add(children.Dispose);
                     Hook(layer,"detailClose",()=>windows.CloseOverlay("detail"));
@@ -198,6 +212,32 @@ namespace AstralOath.Client.Mail
             catch(Exception error) when(IsRequestError(error)) {if(!Closed&&opening==detailGeneration)Message("error");}
             finally {if(detailRead==request){detailRead=null;request.Dispose();}}
         }
+        private MailReward Attachment(MailLetter letter)
+        {
+            var items=letter.attachments;
+            if(items==null||items.Length==0)return null;
+            if(items.Length==1)return items[0];
+            return new MailReward{kind="bundle",name=letter.title,icon="gm_gift",quantity=1,children=items};
+        }
+
+        private string Describe(MailReward item) => item.children?.Length>0
+            ? string.Join("\n",item.children.Select(child=>MailLabels.Format("bundleLine",child.name,Number(child.quantity))))
+            : MailItemDescriptions.GetDescription(item);
+        private string Kind(MailReward item)
+        {
+            var kind=MailItemDescriptions.GetKind(item);
+            if(!string.IsNullOrEmpty(kind))return kind;
+            return L(item.kind=="bundle"?"bundle":item.kind=="currency"?"currency":"attachment");
+        }
+        private string Owned(MailReward item) => item.kind=="energy"&&session.Summary?.energy!=null
+            ? MailItemDescriptions.Owned(session.Summary.energy.balance):null;
+        private void BindAttachment(BindingScope owner,GameButton button,Image icon,MailReward item)
+        {
+            if(item==null)return;
+            var template=Get<GameObject>("tooltip").GetComponentInChildren<BindingMap>(true);
+            HoldTooltipBinding.BindItem(owner,button.gameObject,(RectTransform)button.transform,template,
+                icon.sprite,Kind(item),item.name,Describe(item),Owned(item));
+        }
         private void OpenTooltip(MailReward attachment,WindowCoordinator parent,RectTransform origin)
         {
             if(Closed||attachment==null)return;
@@ -205,10 +245,9 @@ namespace AstralOath.Client.Mail
             coordinator.ShowOverlay("tooltip",layer=>
             {
                 ShowLayer(layer,"tooltip");SetRewardArt(Get<Image>("tooltipIcon"),attachment);
-                bool energy=attachment.kind=="energy"&&session.Summary?.energy!=null;
-                ItemTooltipBinder.Show(view.Map,origin,MailItemDescriptions.GetKind(attachment),attachment.name,
-                    MailItemDescriptions.GetDescription(attachment),MailItemDescriptions.DesignHeight(attachment),
-                    energy?MailItemDescriptions.Owned(session.Summary.energy.balance):null);
+                Get<GameText>("tooltipName").richText=Get<GameText>("tooltipBody").richText=false;
+                ItemTooltipBinder.Show(view.Map,origin,Kind(attachment),attachment.name,Describe(attachment),
+                    Mathf.Max(MailItemDescriptions.DesignHeight(attachment),220+34*(attachment.children?.Length??0)),Owned(attachment));
                 Hook(layer,"tooltipClose",()=>coordinator.CloseOverlay("tooltip"));
             });
         }
@@ -243,7 +282,7 @@ namespace AstralOath.Client.Mail
                 if(reconcile!=null)await reconcile(receipt,scope.Token);
                 if(Closed)return;
                 await LoadAsync();if(Closed)return;
-                ShowReceipt(receipt,bulk);
+                await PresentReceipt(receipt,bulk);
             }
             catch(OperationCanceledException) when(Closed) { }
             catch(MailRequestException error)
@@ -253,6 +292,38 @@ namespace AstralOath.Client.Mail
             catch(Exception error) when(IsRequestError(error)) {if(!Closed)Message("retry");}
             finally {submitting=false;if(!Closed){OnSummary(session.Summary);foreach(var row in rows)if(row){var b=row.GetComponent<BindingMap>().Require<GameButton>("action");b.interactable=!history||letters.FirstOrDefault(m=>row.name==global::AstralOath.Client.Core.NodeLabel.Format("Mail "+m.deliveryId))?.letterType=="gm";}}}
         }
+        private async Task PresentReceipt(MailClaimReceipt receipt,bool bulk)
+        {
+            if(PresentReward==null){ShowReceipt(receipt,bulk);return;}
+            var rewards=receipt.rewards??Array.Empty<MailReward>();
+            if(receipt.presentation=="gmGift"&&!string.IsNullOrEmpty(receipt.cover))
+            {
+                // A GM cover and the itemized receipt are two views of the same already confirmed claim.
+                var next=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                using var cancelled=scope.Token.Register(()=>next.TrySetCanceled());
+                windows.ShowOverlay("reward",layer=>
+                {
+                    ShowLayer(layer,"reward");
+                    shownReceipt=receipt;showingCover=true;
+                    Get<GameText>("rewardBody").text=L("bundleResult");
+                    PresentRewards();effects.Play();Play("BundleReward");Play("RewardTitle");
+                    layer.Add(()=>{effects.Stop();showingCover=false;next.TrySetResult(false);});
+                    Hook(layer,"rewardClose",()=>{next.TrySetResult(true);windows.CloseOverlay("reward");});
+                });
+                if(!await next.Task||Closed)return;
+            }
+            await PresentReward(new RewardNoticeBinder.Presentation
+            {
+                Title=L("rewardTitle"),CloseLabel=L("clickClose"),
+                Message=bulk?L("bulkResult"):rewards.Length>1?L("bundleResult"):null,
+                Items=rewards.Select(item=>new RewardNoticeBinder.Item
+                {
+                    Icon=RewardArt(item),Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=Owned(item),
+                    Quantity=Number(item.quantity)
+                }).ToArray()
+            },scope.Token);
+        }
+
         private void ShowReceipt(MailClaimReceipt receipt,bool bulk)
         {
             shownReceipt=receipt;var rewards=receipt.rewards??Array.Empty<MailReward>();
@@ -335,20 +406,19 @@ namespace AstralOath.Client.Mail
 
         private void SetRewardArt(Image image, MailReward reward)
         {
+            image.sprite=RewardArt(reward);
+            image.enabled=image.sprite;
+        }
+
+        private Sprite RewardArt(MailReward reward)
+        {
             if (reward?.kind == "equipment" && equipmentArt != null)
-            {
-                image.sprite = equipmentArt(reward.key);
-                image.enabled = image.sprite;
-                return;
-            }
+                return equipmentArt(reward.key);
             var sprite = ExtraItemIcon?.Invoke(reward?.icon);
-            if (sprite)
-            {
-                image.sprite = sprite;
-                image.enabled = true;
-                return;
-            }
-            SetArt(image, reward?.icon);
+            if (sprite)return sprite;
+            if(string.IsNullOrEmpty(reward?.icon))return null;
+            try{return Get<Image>("art_"+reward.icon).sprite;}
+            catch(InvalidOperationException){return null;}
         }
 
         private void SetArt(Image image,string id)

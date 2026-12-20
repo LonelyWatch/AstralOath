@@ -325,9 +325,10 @@ namespace AstralOath.Shared.Battle
             int afterBarrier = invincible ? 0 : Absorb(unit, amount, source, events);
             bool immortalityPreventedLethalDamage = floor == 1 && !invincible &&
                 (projectedImmortalitySave || afterBarrier >= unit.Health);
-            int damage = Math.Min(unit.Health - floor, afterBarrier);
-            unit.Health -= damage;
-            Emit(events, BattleFlowEventKind.Damage, source, unit.Id, damage, statusKind: periodic?.Kind,
+            int damage = floor == 0 ? afterBarrier : Math.Min(unit.Health - floor, afterBarrier);
+            unit.Health = Math.Max(floor, unit.Health - damage);
+            Emit(events, BattleFlowEventKind.Damage, source, unit.Id, damage,
+                statusKind: periodic?.Kind ?? (invincible ? BattleStatusKind.Invincible : (BattleStatusKind?)null),
                 status: periodic, hitKind: hit, remainingHealth: unit.Health, maximumHealth: unit.MaximumHealth,
                 immortalityPreventedLethalDamage: immortalityPreventedLethalDamage);
             if (unit.Health == 0)

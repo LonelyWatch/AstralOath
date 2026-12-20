@@ -568,13 +568,21 @@ namespace AstralOath.Client.Tests
             Advance(.3f);
             Assert.That(CountImmortalityWords(), Is.Zero, "Zero damage alone does not trigger the word.");
 
-            present.Invoke(simulation, new object[] { Hit(2, true) });
+            int InvincibleWords() => words.GetComponentsInChildren<GameText>().Count(word => word.text == "无敌");
+            present.Invoke(simulation, new object[] { Hit(2, false, BattleStatusKind.Invincible) });
+            Advance(.09f);
+            Assert.That(InvincibleWords(), Is.Zero);
+            Advance(.1f);
+            Assert.That(InvincibleWords(), Is.EqualTo(1));
+            Advance(.3f);
+            Assert.That(InvincibleWords(), Is.EqualTo(1));
+            present.Invoke(simulation, new object[] { Hit(3, true) });
             Advance(.1f);
             Assert.That(CountImmortalityWords(), Is.Zero, "Wait for the authored last hit.");
             Advance(.3f);
             Assert.That(CountImmortalityWords(), Is.EqualTo(1));
 
-            present.Invoke(simulation, new object[] { Hit(3, true, BattleStatusKind.Poison) });
+            present.Invoke(simulation, new object[] { Hit(4, true, BattleStatusKind.Poison) });
             Assert.That(CountImmortalityWords(), Is.EqualTo(2), "A lethal status tick shows the word immediately.");
             Assert.That(words.GetComponentsInChildren<GameText>().Where(word => word.text == "不死")
                 .All(word => !word.transform.parent.Find(global::AstralOath.Client.Core.NodeLabel.Path("Icon")).GetComponent<Image>().enabled), Is.True);

@@ -113,6 +113,7 @@ namespace AstralOath.Editor
             Bind(root, keys.ToArray());
             ArenaDialogAuthor.ConfigureCreate(root.GetComponent<BindingMap>());
             CoreButtonAuthor.ConfigureCreate(root.GetComponent<BindingMap>());
+            BindRoomTitle(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -139,11 +140,166 @@ namespace AstralOath.Editor
             UIViewRegistry.ValidatePrefab<ArenaRoom>(Load<GameObject>(Assets[3].Path));
         }
 
+        // Preserve existing nested-prefab ids, layout overrides and authoring corrections.
+        public static void GenerateRoomAndDirectory()
+        {
+            font = Load<TMP_FontAsset>(Common + "Fonts/EpicSeven.asset");
+            labels = JsonUtility.FromJson<LabelFile>(File.ReadAllText(Assets[4].Path)).rows
+                .ToDictionary(row => row.key, row => row.text);
+            Edit(1, map => ConfigureRoomList(map.Require<ScrollRect>("list")));
+            Edit(2, BindRoomTitle);
+            Edit(3, BindRoomActions);
+            UIViewRegistry.ValidatePrefab<ArenaDirectory>(Load<GameObject>(Assets[1].Path));
+            UIViewRegistry.ValidatePrefab<ArenaCreateRoom>(Load<GameObject>(Assets[2].Path));
+            UIViewRegistry.ValidatePrefab<ArenaRoom>(Load<GameObject>(Assets[3].Path));
+
+            void Edit(int index, System.Action<BindingMap> configure)
+            {
+                string path = Assets[index].Path;
+                var instance = NamePrefabs.LoadPrefabContents(path);
+                try
+                {
+                    configure(instance.GetComponent<BindingMap>());
+                    if (!NamePrefabs.SaveAsPrefabAsset(instance, path)) throw new IOException(path);
+                }
+                finally { NamePrefabs.UnloadPrefabContents(instance); }
+            }
+        }
+
+        private static void ConfigureRoomList(ScrollRect list)
+        {
+            list.movementType = ScrollRect.MovementType.Elastic;
+            list.elasticity = .1f;
+            list.scrollSensitivity = 48;
+            var hint = list.verticalScrollbar ? list.verticalScrollbar.GetComponent<CanvasGroup>() : HelpScrollHint(list);
+            var track = (RectTransform)hint.transform;
+            track.anchoredPosition = new Vector2(-3, 0);
+            track.sizeDelta = new Vector2(8, -36);
+            list.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            hint.alpha = 0;
+        }
+
+        private static void AddRoomBinding(BindingMap map, string key, Object value)
+        {
+            var serialized = new SerializedObject(map);
+            var entries = serialized.FindProperty("entries");
+            for (int i = 0; i < entries.arraySize; ++i)
+                if (entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue == key) return;
+            entries.arraySize++;
+            var entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+            entry.FindPropertyRelative("key").stringValue = key;
+            entry.FindPropertyRelative("component").objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BindRoomTitle(BindingMap map) =>
+            AddRoomBinding(map, "title", map.GetComponentsInChildren<GameText>(true).Single(t => t.name == "CreateTitle"));
+
+        private static void BindRoomActions(BindingMap map)
+        {
+            var controls = (RectTransform)map.Require<GameObject>("draftSettings").transform;
+            var board = (RectTransform)controls.parent;
+            if (board.Find("RoomTools")) return;
+            var template = map.Require<GameObject>("memberRow").GetComponent<BindingMap>();
+            var select = Button((RectTransform)template.transform, null, Color.clear);
+            select.transition = Selectable.Transition.None;
+            var add = Paint(Box((RectTransform)template.transform, "Add", -46, 0, 82, 82, 1),
+                FormationIcon("HeroConfigBtnAdd"), Color.white);
+            AddRoomBinding(template, "select", select);
+            AddRoomBinding(template, "add", add.gameObject);
+            add.gameObject.SetActive(false);
+
+            var left = map.Require<GameText>("hostName").rectTransform;
+            var right = map.Require<GameText>("guestName").rectTransform;
+            var vacant = map.Require<Image>("vacant");
+            vacant.sprite = FormationIcon("HeroConfigBg");
+            vacant.color = new Color32(203, 8, 18, 255);
+            var leftVacant = Paint(Box(left, "LeftVacant", 0, -34, 266, 139), vacant.sprite, new Color32(52, 133, 220, 255));
+            var empty = Object.Instantiate(map.Require<GameObject>("emptyInfo"), left, false);
+            empty.name = "LeftInfo";
+            PlaceBox((RectTransform)empty.transform, 0, 168, 360, 124);
+            var ready = Object.Instantiate(map.Require<GameText>("guestReady"), left, false);
+            ready.name = "LeftReady";
+            PlaceBox(ready.rectTransform, 0, -112, 180, 45);
+            AddRoomBinding(map, "leftVacant", leftVacant);
+            AddRoomBinding(map, "leftInfo", empty);
+            AddRoomBinding(map, "leftReady", ready);
+            Seat(left, "left");
+            Seat(right, "right");
+            var dismiss = Button(Area(board, "SeatDismiss", 0, 0, 1, 1), null, Color.clear);
+            dismiss.transition = Selectable.Transition.None;
+            dismiss.transform.SetAsFirstSibling();
+            dismiss.gameObject.SetActive(false);
+            AddRoomBinding(map, "seatDismiss", dismiss);
+
+            // Controls share one design scale. Their outer bounds are set from the two
+            // neighbouring RoomLayout buttons when the safe area changes.
+            var tools = Box(board, "RoomTools", 0, 0, 256, 68, 1);
+            var row = tools.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = true;
+            row.spacing = 5;
+            AddRoomBinding(map, "tools", tools);
+            Tool(tools, "music", "LobbyIcons/IconMenuBgmusic");
+            Tool(tools, "invite", "LobbyIcons/IconMenuInvite");
+            Tool(tools, "settings", "LobbyControls/IconQuickSetting");
+            Tool(board, "roomInfo", null);
+            var opening = Tool(controls, "openingRule", "LobbyControls/IconRtaOpeningrule");
+            var icon = opening.GetComponentsInChildren<Image>(true).Last();
+            PlaceBox(icon.rectTransform, -30, 0, 54, 54);
+            var off = Text((RectTransform)opening.transform, "OpeningState", "arena.draft.room_off", 23, 0, 0, 1, 1,
+                Color.white, TextAlignmentOptions.Center);
+            PlaceBox(off.rectTransform, 30, 0, 64, 50);
+
+            GameButton Tool(RectTransform parent, string key, string path)
+            {
+                var rect = Box(parent, key, 0, 0, 80, 68);
+                var button = Button(rect, CommonArt("_btn_small_black"), Color.white);
+                PressSmallBlack(button);
+                var sprite = path == null ? Load<Sprite>(Common + "Textures/Formation/Controls/CmIconEtcinfor.png")
+                    : Load<Sprite>(Arena + "Res/Textures/" + path + ".png");
+                var picture = Picture(rect, "Symbol", sprite, 0, 0, 1, 1, true);
+                picture.rectTransform.sizeDelta = new Vector2(-16, -12);
+                picture.color = new Color32(255, 255, 255, 149);
+                AddRoomBinding(map, key, button);
+                return button;
+            }
+
+            void Seat(RectTransform parent, string side)
+            {
+                var rect = Box(parent, side + "Seat", 0, 96, 266, 232);
+                var button = Button(rect, null, Color.clear);
+                button.transition = Selectable.Transition.None;
+                AddRoomBinding(map, side + "Seat", button);
+                foreach (string action in new[] { "Remove", "Swap", "Add" })
+                {
+                    var sprite = FormationIcon("HeroConfigBtn" + (action == "Swap" ? "Change" : action));
+                    var symbol = Paint(Box(rect, action, 0, -92, 110, 110), sprite, Color.white, true);
+                    AddRoomBinding(map, side + action, symbol.gameObject);
+                    symbol.gameObject.SetActive(false);
+                }
+            }
+
+            Sprite FormationIcon(string name) => Load<Sprite>(Common + "Textures/Formation/Controls/" + name + ".png");
+            RectTransform Box(RectTransform parent, string name, float x, float y, float w, float h, float anchorX = .5f)
+            {
+                var r = Area(parent, name, 0, 0, 1, 1);
+                PlaceBox(r, x, y, w, h, anchorX);
+                return r;
+            }
+            void PlaceBox(RectTransform r, float x, float y, float w, float h, float anchorX = .5f)
+            {
+                r.anchorMin = r.anchorMax = new Vector2(anchorX, .5f);
+                r.anchoredPosition = new Vector2(x, y);
+                r.sizeDelta = new Vector2(w, h);
+            }
+        }
+
         private static GameObject BuildRoom()
         {
             var root = Root("ArenaRoom");
             Paint(Area(root, "Backdrop", 0, 0, 1, 1), null, Deep);
-            Cover(root, "Courtyard", Art("room_courtyard"));
+            Cover(root, "Courtyard", Art("room_courtyard"), referenceBackdrop: true);
             Paint(Area(root, "Scene tint", 0, 0, 1, 1), null, Black(.48f));
             Picture(root, "Native room vignette", Art("vignetting4"), 0, 0, 1, 1);
             var left = Area(root, "Room contents", 0, 0, .604f, 1);
@@ -314,6 +470,7 @@ namespace AstralOath.Editor
                 ("guestFirstPickLabel", guestFirstPickLabel), ("prebanPicker", prebanPicker), ("protectionPicker", protectionPicker));
             RoomTailAuthor.Configure(root.GetComponent<BindingMap>());
             RoomChatAuthor.Configure(root.GetComponent<BindingMap>());
+            BindRoomActions(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 

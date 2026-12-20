@@ -12,6 +12,12 @@
       "source": "img/option_bar_circle.png",
       "sourceSha256": "2f9930f3cb5ac7ddd3b48181acb4642930f75ca51e658b5819dca816a07e1119",
       "guid": "1aee9cba6f90525eaab6a163ed48fc6d"
+    },
+    {
+      "asset": "Assets/Game/Common/Res/Textures/Quantity/SliderProgress.png",
+      "source": "img/option_bar_progress.png",
+      "sourceSha256": "11ff95f80cde574e28edd5417f5ac1fc0f9fbedb4f4681abcff06f97588095b2",
+      "guid": "af3f0e7072d1a1145a8043ba60af74b5"
     }
   ],
   "layout": "wnd/pvp_config_buy_slidebar.csb",

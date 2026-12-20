@@ -127,6 +127,25 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator HeldItemKeepsThePointerUntilRelease()
+        {
+            using var fixture = new Fixture("normal");
+            yield return Wait(fixture.Open());
+            var hold = fixture.Item().Require<Image>("icon").GetComponent<GameLongPress>();
+            var pointer = new UnityEngine.EventSystems.PointerEventData(null) { pointerId = 1, eligibleForClick = true };
+            hold.OnPointerDown(pointer);
+            yield return new WaitForSecondsRealtime(.2f);
+            var tip = fixture.Map.Require<BindingMap>("itemTooltip");
+            Assert.That(tip.gameObject.activeInHierarchy);
+            Assert.That(tip.GetComponentsInChildren<Graphic>(true).Any(g => g.raycastTarget), Is.False,
+                "The tooltip must never become the pointer target and cancel its own hold.");
+            hold.OnPointerUp(pointer);
+            Assert.That(tip.gameObject.activeSelf, Is.False);
+            Assert.That(pointer.eligibleForClick, Is.False);
+            Assert.That(fixture.Submits, Is.Zero);
+        }
+
+        [UnityTest]
         public IEnumerator PurchaseReceiptUpdatesEnergyAndLeafBeforeTheCatalogReturns()
         {
             using var fixture = new Fixture("normal");
@@ -147,6 +166,10 @@ namespace AstralOath.Client.Tests
 
             fixture.Refresh.SetResult(Quote("normal", "Old catalog"));
             yield return Until(() => fixture.ItemName == "Old catalog");
+            var toast=GameToast.ForInstance(fixture.Map.Require<GameObject>("messageChrome"));
+            Assert.That(toast.Root.activeInHierarchy, Is.True);
+            Assert.That(toast.Message.text, Is.EqualTo("shop.received"));
+            Assert.That(fixture.Map.Require<GameText>("status").text, Is.Empty);
             Assert.That(Value("energy"), Is.EqualTo("140/150"));
             Assert.That(Value("leaf"), Is.EqualTo("87"));
 
@@ -159,7 +182,9 @@ namespace AstralOath.Client.Tests
             using var fixture = new Fixture("normal"); yield return Wait(fixture.Open());
             fixture.Click("commerceEnergyShop");
             Assert.That(fixture.Navigation, Is.EqualTo(new[] { "energyShop" }), "The original handler must execute before hiding it.");
-            fixture.Click("catalogTab1"); Assert.That(fixture.Map.Require<GameText>("status").text, Is.EqualTo("commerce.category.unavailable"));
+            fixture.Click("catalogTab1");
+            yield return Until(() => fixture.Reads.Count(key => key == "sky") == 1);
+            Assert.That(fixture.Map.Require<GameObject>("catalogSelected1").activeSelf, Is.True);
             int normalReads = fixture.Reads.Count(value => value == "normal");
             for (int click = 0; click < 2; click++)
             {
@@ -178,7 +203,9 @@ namespace AstralOath.Client.Tests
             fixture.Click("store"); yield return Until(() => fixture.ItemName == "LocalNormal");
             fixture.Click("commerceEnergyShop"); fixture.Click("catalogTab1");
             Assert.That(fixture.Navigation, Is.EqualTo(new[] { "energyShop", "energyShop" }), "SetActive(false) must not permanently remove the reopened category action.");
-            Assert.That(fixture.Map.Require<GameText>("status").text, Is.EqualTo("commerce.category.unavailable"));
+            yield return Until(() => fixture.Reads.Count(key => key == "sky") == 2);
+            Assert.That(fixture.Map.Require<GameObject>("catalogSelected1").activeSelf, Is.True);
+            Assert.That(fixture.Map.Require<GameText>("status").text, Is.Empty);
             Assert.That(fixture.Submits, Is.Zero);
         }
 

@@ -42,6 +42,41 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void CurrentHelpKeepsEveryLiveShortcutAndExcludesUnavailablePagesAndEmptyHeaders()
+        {
+            var source = Catalog();
+            var method = source.GetType().GetMethod("ForCurrentFeatures");
+            Assert.That(method, Is.Not.Null);
+            var visible = method.Invoke(source, null);
+            string[] Ids(string name, string argument) => Rows(Call(visible, name, argument))
+                .Select(row => (string)Field(row, "id")).ToArray();
+            Assert.That(Ids("VisibleGroups", "all"), Is.EquivalentTo(new[] { "guide", "unit", "inve", "gach", "dung", "aren" }));
+            foreach (var group in Ids("VisibleGroups", "all"))
+            {
+                var menus = Ids("MenusFor", group);
+                Assert.That(menus, Is.Not.Empty, group);
+                foreach (var menu in menus)
+                {
+                    var categories = Ids("CategoriesFor", menu);
+                    Assert.That(categories, Is.Not.Empty, menu);
+                    foreach (var category in categories)
+                        Assert.That(Ids("PagesFor", category), Is.Not.Empty, category);
+                }
+            }
+            foreach (var key in new[] { "infounit1_2", "infounit1_6", "growth_1", "growth_2", "growth_3", "growth_4",
+                "infoinve1_1", "infoinve1_3", "infoinve1_4", "infoinve1_5", "infoinve1_8", "infogach_1", "infoaren_1", "inforta_1" })
+                Assert.That(Field(Call(visible, "Resolve", key), "categoryId"), Is.EqualTo(key));
+            foreach (var key in new[] { "pet", "infopet", "infopet_1", "infoclan_1", "growth_6", "infoadve1_1", "infortatour_1" })
+                Assert.That(Field(Call(visible, "Resolve", key), "categoryId"), Is.EqualTo("contents_1"), key);
+            Assert.That(Ids("PagesFor", "inforta_10"), Is.EqualTo(new[] { "inforta_10_1" }));
+            Assert.That(Ids("PagesFor", "infogach_4"), Is.EqualTo(new[] { "infogach_4_1" }));
+            Assert.That(Ids("PagesFor", "inforta_7"), Is.EqualTo(new[] { "inforta_7_1", "inforta_7_2" }));
+            Assert.That(Ids("PagesFor", "growth_3").Length, Is.EqualTo(5));
+            Assert.That(Rows(Field(source, "contents")).Length, Is.EqualTo(562));
+            Assert.That(Rows(Call(source, "PagesFor", "inforta_10")).Length, Is.EqualTo(2));
+        }
+
+        [Test]
         public void TheHeroQuestionMarkOpensTheOriginalManageHeroCategory()
         {
             var catalog = Catalog();

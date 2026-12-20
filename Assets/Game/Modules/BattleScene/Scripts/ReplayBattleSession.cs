@@ -13,6 +13,19 @@ namespace AstralOath.Client.BattleScene
         private bool waiting;
         internal int CurrentIndex => next;
         internal int CurrentTurn { get; private set; }
+        internal bool ControlsVisible { get; private set; } = true;
+        private int idleTurns;
+        internal void TouchControls()
+        {
+            ControlsVisible=true;
+            idleTurns=0;
+        }
+        internal void ToggleControls()
+        {
+            if(ErrorKey!=null)return;
+            ControlsVisible=!ControlsVisible;
+            idleTurns=0;
+        }
         internal string ErrorKey { get; private set; }
         internal ReplayBattleSession(BattleReplayData data){Data=data??throw new ArgumentNullException(nameof(data));CurrentTurn=(int)data.Detail["initial"]["turnNumber"];Scope.Add(Clock.Dispose);}
         internal JObject Tick(double delta,bool canPresent,bool actorReady)
@@ -21,7 +34,14 @@ namespace AstralOath.Client.BattleScene
             if(!waiting){Clock.Start((long)Data.Frames[next]["decisionMilliseconds"]);waiting=true;}
             if(!Clock.Tick(delta,next==0||actorReady))return null;
             var frame=Data.Frames[next++];waiting=false;
-            CurrentTurn=(int)frame["update"]["snapshot"]["turnNumber"];
+            int turn=(int)frame["update"]["snapshot"]["turnNumber"];
+            // Opening state and repeated frames for one turn aren't completed turns.
+            if(next>1 && turn>CurrentTurn && ControlsVisible)
+            {
+                idleTurns+=turn-CurrentTurn;
+                if(idleTurns>=2)ControlsVisible=false;
+            }
+            CurrentTurn=turn;
             return (JObject)frame["update"];
         }
 
@@ -41,9 +61,10 @@ namespace AstralOath.Client.BattleScene
             waiting=false;
             Clock.Start(0);
             Clock.Paused=true;
+            TouchControls();
             return snapshot;
         }
-        internal void Fail(){ErrorKey="record.replay.invalid";Clock.Paused=true;}
+        internal void Fail(){ErrorKey="record.replay.invalid";Clock.Paused=true;TouchControls();}
         public void Dispose()=>Scope.Dispose();
     }
 }

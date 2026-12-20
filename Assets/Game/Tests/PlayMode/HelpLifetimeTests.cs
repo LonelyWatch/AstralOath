@@ -73,12 +73,25 @@ namespace AstralOath.Client.Tests
                 Assert.That((Color32)map.Require<GameText>("previousCaption").color,
                     Is.EqualTo(new Color32(255,255,255,127)),"The source disables caption/arrow opacity without replacing their white face with RGB110.");
                 var body=map.Require<ScrollRect>("bodyScroll");
+                Assert.That(map.Require<ScrollRect>("groupScroll").content.Cast<Transform>()
+                    .Count(row=>row.gameObject.activeSelf),Is.EqualTo(6));
+                binder.Select("inforta_10");
+                Assert.That(map.Require<GameText>("pageNumber").text,Is.EqualTo("1/1页"));
+                Assert.That(map.Require<GameButton>("next").interactable,Is.False);
+                binder.Select("infopet_1");
+                Assert.That(binder.CategoryId,Is.EqualTo("contents_1"));
+                binder.Select("infounit1_2");
                 map.Require<GameText>("description").text=string.Join("\n",Enumerable.Repeat("可查看英雄的详细信息或故事。",18));
                 LayoutRebuilder.ForceRebuildLayoutImmediate(body.content);
                 Time.timeScale=0;
                 foreach(string prefix in new[]{"group","category","body"})
                 {
                     var scroll=map.Require<ScrollRect>(prefix+"Scroll");
+                    // With only the released features the list can fit. Narrow the viewport
+                    // to exercise actual scroll movement and the indicator's lifetime.
+                    Canvas.ForceUpdateCanvases();
+                    if (scroll.content.rect.height <= scroll.viewport.rect.height)
+                        scroll.viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,scroll.content.rect.height*.6f);
                     Assert.That(scroll.verticalScrollbar,Is.Not.Null,prefix+" has its own native scroll indicator.");
                     var hint=map.Require<CanvasGroup>(prefix+"ScrollHint");
                     yield return new WaitForSecondsRealtime(.3f);

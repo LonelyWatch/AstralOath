@@ -345,6 +345,8 @@ namespace AstralOath.Client.FoundationDemo
                 items.Add(new RewardNoticeBinder.Item
                 {
                     Icon=art.Material(material.id),Frame=art.FrameForItem(material.id),HasMaterialFrame=true,
+                    Name=copy.Resolve("dungeon.item."+material.id),Kind=copy.Resolve("dungeon.item.kind"),
+                    Description=copy.Resolve("dungeon.item.description"),
                     Quantity=material.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)
                 });
             if(receipt.rewards.equipment.Length!=0)
@@ -353,37 +355,73 @@ namespace AstralOath.Client.FoundationDemo
                 var cards=(await pages.Heroes.Get()).gearCards;
                 owner.Token.ThrowIfCancellationRequested();
                 var browser=inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
-                foreach(var piece in receipt.rewards.equipment)
-                    items.Add(new RewardNoticeBinder.Item
-                    {
-                        Icon=SingleSlotEquipmentBinder.ResolveIcon(browser,cards,piece),
-                        Caption=SingleSlotEquipmentBinder.ResolveSetName(copy,piece.setId),
-                        Frame=browser.Require<Image>("grade_"+piece.grade).sprite,
-                        Quantity=string.Format(copy.Resolve("dungeon.sweep.level"),piece.itemLevel)
-                    });
+                AddSweepEquipment(items,receipt.rewards.equipment,browser,cards,copy);
             }
-            var completed=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            using(var panel=new SocialPanel(parent,225,owner.Token,fadePortal:false))
-            using(owner.Token.Register(()=>completed.TrySetCanceled()))
+            await ShowTransferReward(new RewardNoticeBinder.Presentation
             {
-                await panel.OpenAsync(async scope=>
-                {
-                    var view=await panel.CreateViewAsync<RewardNotice>(views,assets,scope);
-                    scope.Token.ThrowIfCancellationRequested();
-                    new RewardNoticeBinder(view).Open(scope,new RewardNoticeBinder.Presentation
-                    {
-                        Title=copy.Resolve("dungeon.sweep.completed"),
-                        Message=string.Format(copy.Resolve("dungeon.sweep.receipt"),receipt.count,
-                            receipt.energyCost,receipt.accountExperience),
-                        CloseLabel=copy.Resolve("dungeon.tapClose"),Items=items.ToArray()
-                    },()=>completed.TrySetResult(true));
-                });
-                await completed.Task;
-            }
+                Title=copy.Resolve("dungeon.sweep.completed"),
+                Message=string.Format(copy.Resolve("dungeon.sweep.receipt"),receipt.count,
+                    receipt.energyCost,receipt.accountExperience),
+                CloseLabel=copy.Resolve("dungeon.tapClose"),Items=items.ToArray()
+            },owner.Token);
             owner.Token.ThrowIfCancellationRequested();
             if(receipt.rankUp?.IsValid==true)
                 await ShowRankNoticeAsync(receipt.rankUp.currentRank,receipt.rankUp.energyCredit,
                     receipt.rankUp.previousCap,receipt.rankUp.currentCap);
+        }
+
+        private static void AddSweepEquipment(List<RewardNoticeBinder.Item> items,EquipmentInventoryItem[] drops,
+            BindingMap browser,GearCardArt cards,ILocaleService copy)
+        {
+            var slot=browser.Require<BindingMap>("singleSlot");
+            var thumbnail=slot.Require<BindingMap>("popupItem").Require<BindingMap>("card");
+            BindingMap preview=null;
+            void Hide(){if(preview)preview.gameObject.SetActive(false);}
+
+            foreach(var piece in drops)
+            {
+                var icon=SingleSlotEquipmentBinder.ResolveIcon(browser,cards,piece);
+                var frame=browser.Require<Image>("grade_"+piece.grade).sprite;
+                items.Add(new RewardNoticeBinder.Item {Icon=icon,Frame=frame,BindInspection=Bind});
+
+                void Bind(BindingScope scope,RectTransform origin)
+                {
+                    // Replace only this grid cell's generic artwork with the inventory's square card.
+                    origin.GetComponent<Image>().enabled=false;
+                    origin.parent.GetComponent<Image>().enabled=false;
+                    var card=UnityEngine.Object.Instantiate(thumbnail,origin,false);
+                    var rect=(RectTransform)card.transform;
+                    rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;
+                    rect.anchoredPosition=Vector2.zero;
+                    rect.sizeDelta=origin.rect.size*(12f/84f);
+                    var binder=new EquipmentItemCardBinder(card);
+                    binder.Set(icon,frame,SingleSlotEquipmentBinder.ResolveSetIcon(browser,cards,piece.setId),
+                        null,null,piece.itemLevel,piece.enhanceLevel,null);
+                    binder.SetSelected(false);
+                    var select=binder.Select;
+                    select.interactable=true;
+                    select.targetGraphic=card.Require<Image>("icon");
+                    select.targetGraphic.raycastTarget=true;
+                    select.BindForWindow(scope,()=>Show(false));
+                    HoldTooltipBinding.Bind(select.gameObject,scope,()=>Show(true),Hide);
+                    card.gameObject.SetActive(true);
+
+                    void Show(bool held)
+                    {
+                        // Use one read-only popup outside the scroll mask. A hold must retain the original pointer.
+                        if(!preview)
+                        {
+                            preview=UnityEngine.Object.Instantiate(slot,origin.GetComponentInParent<Canvas>().transform,false);
+                            scope.Add(()=>{if(preview)UnityEngine.Object.Destroy(preview.gameObject);});
+                            preview.Require<GameButton>("dismiss").BindForWindow(scope,Hide);
+                        }
+                        if(!preview.TryGetComponent<CanvasGroup>(out var group))group=preview.gameObject.AddComponent<CanvasGroup>();
+                        group.blocksRaycasts=group.interactable=!held;
+                        SingleSlotEquipmentBinder.ShowPreview(preview,browser,copy,piece,cards);
+                        preview.gameObject.SetActive(true);
+                    }
+                }
+            }
         }
 
         [Serializable,Preserve] private sealed class DungeonInspection { public DungeonEnemyRow[] enemies; }

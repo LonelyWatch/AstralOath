@@ -27,6 +27,9 @@ namespace AstralOath.Client.Arena
         private const string StickerWindow = "arena/stickers";
         private const string PrebanWindow = "arena/room-preban";
         private const string ProtectionWindow = "arena/room-protection";
+        private const string EditWindow = "arena/room-settings";
+        private readonly ArenaCreateRoomBinder editor;
+        private readonly Func<CancellationToken, Task> openAudio;
         private static readonly Color InactivePickColor = new Color32(150, 153, 157, 255);
         private static readonly Color SelectedChoiceColor = new Color32(20, 21, 23, 255);
         private static readonly Color UnselectedChoiceColor = new Color32(149, 149, 149, 255);
@@ -50,6 +53,9 @@ namespace AstralOath.Client.Arena
         private BindingScope screen, roster;
         private UIPanelBase.Panels panels;
         private ArenaRoomState state;
+        private ArenaPlayer left, right;
+        private string selected;
+        private readonly Dictionary<string, GameObject> memberButtons = new Dictionary<string, GameObject>();
         private long cursor;
         private string memberSignature, roomError, actionError;
         private bool leaving, sending, starting, transitioning, savingSettings;
@@ -63,7 +69,9 @@ namespace AstralOath.Client.Arena
         public void ConfigurePublicChannel(Func<BindingScope, RectTransform, Task> open, Action<BindingMap, BindingScope> unread)
         { openPublicChannel = open; bindUnread = unread; }
 
-        public ArenaRoomBinder(ArenaRoom view, ILocaleService locale, ArenaApi api, WindowCoordinator windows, Func<Task> goBack, Func<ArenaDraftState, Task> openDraft = null, Func<SpectatorSession, Task> openSpectator = null)
+        public ArenaRoomBinder(ArenaRoom view, ILocaleService locale, ArenaApi api, WindowCoordinator windows, Func<Task> goBack,
+            Func<ArenaDraftState, Task> openDraft = null, Func<SpectatorSession, Task> openSpectator = null,
+            ArenaCreateRoom editView = null, Func<CancellationToken, Task> openAudio = null)
         {
             this.view = view;
             this.locale = locale;
@@ -72,9 +80,12 @@ namespace AstralOath.Client.Arena
             this.openDraft = openDraft;
             this.openSpectator = openSpectator;
             this.windows = windows;
+            this.openAudio = openAudio;
+            toast = new GameToastBinder(GameToast.ForInstance(view.Toast));
+            if (editView != null)
+                editor = new ArenaCreateRoomBinder(editView, locale, SaveRoomAsync, () => windows.CloseOverlay(EditWindow), toast);
             foreach (var picker in new[] { view.EmojiPicker, view.PrebanPicker, view.ProtectionPicker })
                 picker.GetComponent<BindingMap>().Require<GameButton>("dismiss").KeepBrightnessOnPress = true;
-            toast = new GameToastBinder(GameToast.ForInstance(view.Toast));
             var choices = view.EmojiPicker.GetComponent<BindingMap>().Require<ScrollRect>("choices");
             foreach (var choice in choices.content.GetComponentsInChildren<GameButton>(true))
                 stickers.Add(AstralOath.Client.Core.NodeLabel.Original(choice.name), choice.GetComponent<BindingMap>().Require<Image>("art").sprite);
@@ -89,6 +100,7 @@ namespace AstralOath.Client.Arena
             ShowStatus();
             view.Message.SetTextWithoutNotify("");
             Render(initial);
+            BindRoomTools(owner);
             view.Leave.Bind(screen, LeaveAsync);
             var start = view.Start;
             start.onClick.AddListener(StartClick);
@@ -101,15 +113,116 @@ namespace AstralOath.Client.Arena
             Listen(view.ChannelTab, () => _ = ShowPublicChannelAsync());
             Listen(view.ArenaTab, ShowArenaChat);
             bindUnread?.Invoke(view.ChannelUnreadBadge, owner);
-            view.Send.interactable = initial.room.allowChat;
-            view.Emoji.interactable = initial.room.allowChat;
-            if (initial.room.allowChat)
-            {
-                view.Send.Bind(screen, SendAsync);
-                view.Emoji.Bind(screen, ignored => { ToggleStickerPicker(); return Task.CompletedTask; });
-            }
+            // Both controls are hidden when viewing the public tab. Their bindings belong to the room.
+            view.Send.BindBack(screen, () => SendAsync(owner.Token));
+            view.Emoji.BindForWindow(screen, ToggleStickerPicker);
             _ = WatchRoomAsync(initial.room.id, screen.Token);
             return Task.CompletedTask;
+        }
+
+        private void BindRoomTools(BindingScope owner)
+        {
+            Listen(view.LeftSeat, () => SeatClicked(true));
+            Listen(view.RightSeat, () => SeatClicked(false));
+            Listen(view.SeatDismiss, () => SelectMember(null));
+            Listen(view.Info, () => toast.Show(locale.Resolve("arena.draft.room_help"), owner));
+            Listen(view.OpeningRule, () => toast.Show(locale.Resolve("arena.draft.room_opening"), owner));
+            Listen(view.Invite, () =>
+            {
+                GUIUtility.systemCopyBuffer = state.room.name;
+                toast.Show(locale.Resolve("arena.draft.room_invite"), owner);
+            });
+            view.Music.gameObject.SetActive(openAudio != null);
+            if (openAudio != null) view.Music.Bind(owner, openAudio);
+            view.Settings.gameObject.SetActive(editor != null);
+            if (editor != null) Listen(view.Settings, () =>
+            {
+                if (!CanUseRoom) return;
+                if (!IsDraftHost) { toast.Show(locale.Resolve("arena.error.room_settings_host_only"), owner); return; }
+                SelectMember(null);
+                windows.ShowOverlay(EditWindow, overlay => editor.Open(overlay, panels, state.room));
+            });
+
+            // Follow the existing RoomLayout row on a change in safe-area dimensions.
+            var tools = view.Tools;
+            var board = (RectTransform)tools.parent;
+            var info = (RectTransform)view.Info.transform;
+            var opening = (RectTransform)view.OpeningRule.transform;
+            Vector2 last = Vector2.zero;
+            void Arrange()
+            {
+                if (!board || !board.gameObject.activeInHierarchy || last == board.rect.size) return;
+                var size = board.rect.size;
+                if (size.x <= 0 || size.y <= 0) return;
+                last = size;
+                float height = size.y * 51 / 720;
+                float centerY = size.y * (.5f - 100.5f / 720);
+                float unit = size.x / (1280 * .604f);
+                tools.sizeDelta = new Vector2(174 * unit, height);
+                tools.anchoredPosition = new Vector2(-106 * unit, centerY);
+                opening.sizeDelta = new Vector2(100 * unit, height);
+                opening.anchoredPosition = new Vector2(size.x * .037f - 54 * unit, centerY);
+                info.sizeDelta = new Vector2(52 * unit, height);
+                info.anchoredPosition = new Vector2(-size.x * .476f + info.sizeDelta.x * .5f, centerY);
+            }
+            Canvas.willRenderCanvases += Arrange;
+            owner.Add(() => Canvas.willRenderCanvases -= Arrange);
+            Arrange();
+        }
+
+        private async Task SaveRoomAsync(ArenaCreateRequest edit, CancellationToken token)
+        {
+            if (!CanUseRoom || !IsDraftHost) return;
+            var owner = screen;
+            savingSettings = true;
+            ++settingsRevision;
+            try
+            {
+                var updated = await api.EditRoomAsync(state.room.id, edit, token);
+                token.ThrowIfCancellationRequested();
+                Render(updated);
+                windows.CloseOverlay(EditWindow);
+            }
+            finally
+            {
+                if (owner == screen) { ++settingsRevision; savingSettings = false; }
+            }
+        }
+
+        private void SelectMember(string id)
+        {
+            if (selected != null && memberButtons.TryGetValue(selected, out var previous)) previous.SetActive(false);
+            selected = id == selected ? null : id;
+            bool onLeft = selected != null && selected == left?.id;
+            bool onRight = selected != null && selected == right?.id;
+            bool adding = selected != null && !onLeft && !onRight;
+            if (adding && memberButtons.TryGetValue(selected, out var button)) button.SetActive(true);
+            view.SeatDismiss.gameObject.SetActive(selected != null);
+            view.SeatIcon(true, "Remove").SetActive(onLeft);
+            view.SeatIcon(false, "Remove").SetActive(onRight);
+            view.SeatIcon(true, "Swap").SetActive(onRight || adding && left != null);
+            view.SeatIcon(false, "Swap").SetActive(onLeft || adding && right != null);
+            view.SeatIcon(true, "Add").SetActive(adding && left == null);
+            view.SeatIcon(false, "Add").SetActive(adding && right == null);
+        }
+
+        private void SeatClicked(bool targetLeft)
+        {
+            if (!CanEditDraftSettings) return;
+            string current = targetLeft ? left?.id : right?.id;
+            if (selected == null) { SelectMember(current); return; }
+            string nextLeft = left?.id, nextRight = right?.id;
+            if (selected == current)
+            {
+                if (targetLeft) nextLeft = null;
+                else nextRight = null;
+            }
+            else if (selected == nextLeft || selected == nextRight)
+                (nextLeft, nextRight) = (nextRight, nextLeft);
+            else if (targetLeft) nextLeft = selected;
+            else nextRight = selected;
+            _ = SaveDraftSettingAsync(targetLeft ? view.LeftSeat : view.RightSeat,
+                (roomId, token) => api.SetSeatsAsync(roomId, nextLeft, nextRight, token));
         }
 
         private async Task ShowPublicChannelAsync()
@@ -144,7 +257,7 @@ namespace AstralOath.Client.Arena
                 // Joining a running match cannot depend on the events stream, its
                 // first sync, or the room chat backlog. The next sync closes the
                 // gap between this read and subscription. Only the server assigns seats.
-                if (openSpectator != null && !IsDraftHost && !IsGuestSeat)
+                if (openSpectator != null && !IsSeated)
                 {
                     await Task.Yield();
                     token.ThrowIfCancellationRequested();
@@ -201,7 +314,7 @@ namespace AstralOath.Client.Arena
                     token.ThrowIfCancellationRequested();
                     if (revision == settingsRevision && !savingSettings) Render(current);
                 }
-                if (sync || kind == "room" || kind == "heartbeat" && openSpectator != null && !IsDraftHost && !IsGuestSeat)
+                if (sync || kind == "room" || kind == "heartbeat" && openSpectator != null && !IsSeated)
                 {
                     await EnterMatchAsync(id, token);
                     token.ThrowIfCancellationRequested();
@@ -228,69 +341,101 @@ namespace AstralOath.Client.Arena
 
         private void Render(ArenaRoomState next)
         {
+            var previous = state;
             state = next;
             var members = next.members ?? Array.Empty<ArenaPlayer>();
-            string signature = next.room.host?.id + ":" + string.Join("|", members.Select(member => member.id));
-            ArenaArt.SetText(view.RoomName, next.room.name);
-            view.RoomLock.gameObject.SetActive(next.room.requiresPassword);
-            view.Rule.text = locale.Resolve("arena.rule." + next.room.rule);
-            view.Count.text = $"{next.room.memberCount}/{next.room.capacity}";
-            view.Message.interactable = next.room.allowChat;
+            var host = next.room.host?.id;
+            string signature = host + ":" + string.Join("|", members.Select(member => member.id));
+            if (previous == null || previous.room.name != next.room.name) ArenaArt.SetText(view.RoomName, next.room.name);
+            if (previous?.room.requiresPassword != next.room.requiresPassword) view.RoomLock.gameObject.SetActive(next.room.requiresPassword);
+            if (previous?.room.rule != next.room.rule) view.Rule.text = locale.Resolve("arena.rule." + next.room.rule);
+            if (previous?.room.memberCount != next.room.memberCount || previous?.room.capacity != next.room.capacity)
+                view.Count.text = $"{next.room.memberCount}/{next.room.capacity}";
+            if (previous?.room.allowChat != next.room.allowChat)
+            {
+                view.Message.interactable = view.Send.interactable = view.Emoji.interactable = next.room.allowChat;
+                if (!next.room.allowChat) windows.CloseOverlay(StickerWindow);
+            }
+            var oldLeft = left;
+            var oldRight = right;
+            left = next.seats == null ? next.room.host : members.FirstOrDefault(m => m.id == next.seats.left);
+            right = next.seats == null ? members.FirstOrDefault(m => m.id != host) : members.FirstOrDefault(m => m.id == next.seats.right);
+            if (previous == null || oldLeft?.id != left?.id || oldRight?.id != right?.id || memberSignature != signature)
+            {
+                SetPlayerName(view.HostName, left);
+                SetPlayerName(view.GuestName, right);
+                view.Host.gameObject.SetActive(left != null);
+                view.Guest.gameObject.SetActive(right != null);
+                if (left != null) ArenaArt.SetAvatar(view.Host, left, left.id == host);
+                if (right != null) ArenaArt.SetAvatar(view.Guest, right, right.id == host);
+                view.LeftVacant.enabled = left == null;
+                view.LeftInfo.SetActive(left == null);
+                view.Vacant.enabled = right == null;
+                view.EmptyInfo.SetActive(right == null);
+                if (memberSignature != signature) RenderMembers(members, host);
+                memberSignature = signature;
+                SelectMember(null);
+            }
+            if (previous?.room.rule != next.room.rule) SelectMember(null);
             RenderDraftSettings();
-            if (memberSignature == signature) return;
-            memberSignature = signature;
-            var host = next.room.host;
-            var guest = members.FirstOrDefault(member => member.id != host?.id);
-            SetPlayerName(view.HostName, host);
-            SetPlayerName(view.GuestName, guest);
-            ArenaArt.SetAvatar(view.Host, host, true);
-            view.Vacant.enabled = guest == null;
-            view.EmptyInfo.SetActive(guest == null);
-            view.Guest.gameObject.SetActive(guest != null);
-            if (guest != null) ArenaArt.SetAvatar(view.Guest, guest, false);
+        }
+
+        private void RenderMembers(ArenaPlayer[] members, string host)
+        {
             roster?.Dispose();
+            memberButtons.Clear();
             roster = new BindingScope(screen.Token);
             foreach (var member in members)
             {
                 var row = UnityEngine.Object.Instantiate(view.MemberRow, view.Members.content, false);
                 roster.Add(() => { if (row) { row.SetActive(false); UnityEngine.Object.Destroy(row); } });
                 var map = row.GetComponent<BindingMap>();
-                ArenaArt.SetAvatar(map.Require<BindingMap>("avatar"), member, member.id == host?.id);
+                ArenaArt.SetAvatar(map.Require<BindingMap>("avatar"), member, member.id == host);
                 SetPlayerName(map.Require<GameText>("name"), member);
+                memberButtons[member.id] = map.Require<GameObject>("add");
+                var select = map.Require<GameButton>("select");
+                UnityAction action = () => { if (CanEditDraftSettings) SelectMember(member.id); };
+                select.onClick.AddListener(action);
+                roster.Add(() => { if (select) select.onClick.RemoveListener(action); });
                 row.SetActive(true);
             }
         }
 
         private bool IsDraftHost => state?.room?.host?.id != null && state.room.host.id == api.Player?.id;
 
-        private ArenaPlayer GuestSeat => state?.members?.FirstOrDefault(member => member.id != state.room.host?.id);
         private bool SupportsReady => state?.supportsDraftReady == true;
-        private bool IsGuestSeat => GuestSeat?.id is string guestId && guestId == api.Player?.id;
-        private bool GuestIsReady => SupportsReady && state.readyPlayerIds != null &&
-            Array.IndexOf(state.readyPlayerIds, GuestSeat?.id) >= 0;
-        private bool CanUseDraftSettings => state?.room.rule == "basic" && screen != null &&
+        private bool IsSeated => api.Player?.id is string id && (left?.id == id || right?.id == id);
+        private bool CanReady => SupportsReady && IsSeated && !IsDraftHost;
+        private bool IsReady(string id) => id != null && SupportsReady && state.readyPlayerIds != null &&
+            Array.IndexOf(state.readyPlayerIds, id) >= 0;
+        private bool ReadyForStart(ArenaPlayer player) => player != null &&
+            (!SupportsReady || player.id == state.room.host?.id || IsReady(player.id));
+        private bool CanUseRoom => screen != null &&
             !screen.Token.IsCancellationRequested && !savingSettings && !starting && !transitioning && !leaving;
+        private bool CanUseDraftSettings => state?.room.rule == "basic" && CanUseRoom;
         private bool CanEditDraftSettings => CanUseDraftSettings && IsDraftHost;
 
         private void RenderDraftSettings()
         {
             var room = state.room;
             bool basic = room.rule == "basic";
-            bool guestPresent = GuestSeat != null;
             view.DraftSettings.SetActive(basic);
-            view.GuestFirstPick.gameObject.SetActive(basic && guestPresent);
-            view.GuestReady.gameObject.SetActive(basic && GuestIsReady);
-            view.StartLabel.text = locale.Resolve(basic && SupportsReady && IsGuestSeat
-                ? GuestIsReady ? "arena.draft.room_cancel_ready" : "arena.draft.room_ready"
+            view.FirstPick.gameObject.SetActive(basic && left != null);
+            view.GuestFirstPick.gameObject.SetActive(basic && right != null);
+            view.LeftReady.gameObject.SetActive(basic && IsReady(left?.id));
+            view.GuestReady.gameObject.SetActive(basic && IsReady(right?.id));
+            view.StartLabel.text = locale.Resolve(basic && CanReady
+                ? IsReady(api.Player.id) ? "arena.draft.room_cancel_ready" : "arena.draft.room_ready"
                 : "arena.start");
-            bool canStart = IsDraftHost && guestPresent && (!SupportsReady || GuestIsReady);
+            bool canStart = IsDraftHost && ReadyForStart(left) && ReadyForStart(right);
             view.Start.GetComponent<CanvasGroup>().alpha =
-                CanUseDraftSettings && (canStart || SupportsReady && IsGuestSeat) ? 1f : .55f;
+                basic && (canStart || CanReady && left != null && right != null) ? 1f : .55f;
             if (!basic) return;
 
-            view.PrebanCount.interactable = view.BanProtection.interactable = CanUseDraftSettings;
-            view.FirstPick.interactable = CanEditDraftSettings;
-            view.GuestFirstPick.interactable = CanEditDraftSettings && guestPresent;
+            // A pending save gates input in the handlers. Changing interactable here
+            // would darken unrelated controls and then immediately brighten them again.
+            view.FirstPick.interactable = IsDraftHost && left != null;
+            view.GuestFirstPick.interactable = IsDraftHost && right != null;
             view.PrebanLabel.text = room.prebanCount.ToString(CultureInfo.InvariantCulture);
             view.ProtectionLabel.text = locale.Resolve(room.banProtection ? "arena.draft.room_on" : "arena.draft.room_off");
 
@@ -356,18 +501,18 @@ namespace AstralOath.Client.Arena
 
         private async void ChangeFirstPick(GameButton source, string seat)
         {
-            if (!CanEditDraftSettings || state.room.firstPick == seat || (seat == "guest" && GuestSeat == null)) return;
+            if (!CanEditDraftSettings || state.room.firstPick == seat || (seat == "guest" ? right : left) == null) return;
             await SaveDraftSettingAsync(source, (id, token) => api.SetFirstPickAsync(id, seat, token));
         }
 
         private async Task SaveDraftSettingAsync(GameButton source,
             Func<string, CancellationToken, Task<ArenaRoomState>> save, bool guestReadiness = false)
         {
-            if (!CanUseDraftSettings || (guestReadiness ? !IsGuestSeat : !IsDraftHost)) return;
+            if (!CanUseDraftSettings || (guestReadiness ? !CanReady : !IsDraftHost)) return;
             var owner = screen;
             savingSettings = true;
             ++settingsRevision;
-            RenderDraftSettings();
+            SelectMember(null);
             try
             {
                 var next = await save(state.room.id, owner.Token);
@@ -396,7 +541,6 @@ namespace AstralOath.Client.Arena
                     // A GET started while saving can still carry the pre-save settings.
                     ++settingsRevision;
                     savingSettings = false;
-                    RenderDraftSettings();
                 }
             }
 
@@ -415,17 +559,18 @@ namespace AstralOath.Client.Arena
         {
             var owner = screen;
             if (owner == null || starting || leaving || savingSettings || transitioning) return;
-            if (state.room.rule == "basic" && SupportsReady && IsGuestSeat)
+            if (state.room.rule == "basic" && CanReady)
             {
-                bool ready = !GuestIsReady;
+                if (left == null || right == null) { toast.Show(locale.Resolve("arena.no_player"), owner); return; }
+                bool ready = !IsReady(api.Player.id);
                 GameUiFeedback.Play(view.Start, GameUiFeedback.Sound.Confirm);
                 await SaveDraftSettingAsync(view.Start, (id, token) => api.SetReadyAsync(id, ready, token), guestReadiness: true);
                 return;
             }
             string denial = state.room.rule != "basic" || openDraft == null ? "arena.error.draft_rule_unsupported"
                 : state.room.host?.id != api.Player?.id ? "arena.error.draft_host_only"
-                : GuestSeat == null ? "arena.no_player"
-                : SupportsReady && !GuestIsReady ? "arena.error.draft_guest_not_ready" : null;
+                : left == null || right == null ? "arena.no_player"
+                : !ReadyForStart(left) || !ReadyForStart(right) ? "arena.error.draft_guest_not_ready" : null;
             if (denial != null)
             {
                 toast.Show(locale.Resolve(denial), owner);
@@ -437,7 +582,13 @@ namespace AstralOath.Client.Arena
             try
             {
                 var draft = await api.StartDraftAsync(state.room.id, owner.Token, requireReady: SupportsReady);
-                if (scopeStillOpen()) await EnterDraftAsync(draft);
+                if (!scopeStillOpen()) return;
+                if (draft?.mySide == "spectator")
+                {
+                    starting = false;
+                    if (openSpectator != null) await EnterSpectatorAsync(state.room.id, owner.Token);
+                }
+                else await EnterDraftAsync(draft);
             }
             catch (OperationCanceledException) when (owner.Token.IsCancellationRequested) { }
             catch (ArenaRequestException error) when (!owner.Token.IsCancellationRequested)
@@ -550,7 +701,7 @@ namespace AstralOath.Client.Arena
 
         private async Task SendChatAsync(string value, bool isSticker, CancellationToken token)
         {
-            if (leaving || sending || string.IsNullOrWhiteSpace(value)) return;
+            if (leaving || sending || !state.room.allowChat || string.IsNullOrWhiteSpace(value)) return;
             sending = true;
             var owner = screen;
             try
@@ -738,6 +889,9 @@ namespace AstralOath.Client.Arena
             sending = savingSettings = false;
             roster?.Dispose();
             roster = null;
+            memberButtons.Clear();
+            selected = null;
+            left = right = null;
             foreach (var row in messages.Values)
                 if (row.Root) { row.Root.gameObject.SetActive(false); UnityEngine.Object.Destroy(row.Root.gameObject); }
             messages.Clear();

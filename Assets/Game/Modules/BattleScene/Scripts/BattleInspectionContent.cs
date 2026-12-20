@@ -15,7 +15,9 @@ namespace AstralOath.Client.BattleScene
 
         private readonly IReadOnlyDictionary<string, string> presentationText;
 
-        public BattleInspectionContent(BattleCatalogData catalog, IReadOnlyDictionary<string, string> presentationText = null)
+        public BattleInspectionContent(BattleCatalogData catalog) : this(catalog, null) { }
+
+        public BattleInspectionContent(BattleCatalogData catalog, IReadOnlyDictionary<string, string> presentationText)
         {
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
             this.presentationText = presentationText;
@@ -27,17 +29,35 @@ namespace AstralOath.Client.BattleScene
 
         // The exported default description is the source text for the fully awakened roster.
         public string SkillDescription(BattleCatalogData.SkillRow skill) =>
-            DescribeCost(skill, SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note"));
+            DescribeResources(skill, SourceText("battle.skill." + skill.id + ".description", "battle.skill." + skill.id + ".note"));
 
-        private string DescribeCost(BattleCatalogData.SkillRow skill, string description)
+        private string DescribeResources(BattleCatalogData.SkillRow skill, string description)
         {
-            if (skill.resourceCost <= 0 || skill.hidden || presentationText == null) return description;
+            if (skill.hidden || presentationText == null) return description;
+            var rules = effects[skill.id];
+            // Triggered passives and hidden follow-ups already describe their own resource changes.
+            var conditional = rules.FirstOrDefault(row => row.phase == "after_attack" && row.recipient == "self" &&
+                row.operation == "resource_gain" && row.condition == "resource_not_full");
+            if (skill.resourceCost <= 0 && skill.resourceGain <= 0 && conditional == null) return description;
             var kind = previewHeroes?.FirstOrDefault(hero => hero.id == skill.heroId)?.resourceKind;
-            string prefix = enhancements[skill.id].Any(step => step.kind == "resource_cost")
-                ? "battle.inspect.cost.base." : "battle.inspect.cost.";
-            return presentationText.TryGetValue(prefix + kind, out var format)
-                ? string.Format(CultureInfo.CurrentCulture, format, skill.resourceCost) + "\n" + description
-                : description;
+            void Prefix(string key, int amount)
+            {
+                if (presentationText.TryGetValue("battle.inspect." + key + "." + kind, out var format))
+                    description = string.Format(CultureInfo.CurrentCulture, format, amount) + "\n" + description;
+            }
+            if (conditional != null) Prefix("gain.not_full", conditional.value);
+            if (skill.resourceGain > 0)
+            {
+                bool variable = skill.resourceGainWhenBuffed > 0 || enhancements[skill.id].Any(step => step.kind == "resource_gain") ||
+                    rules.Any(row => row.operation == "resource_gain" && row.recipient == "self");
+                string key = variable ? "gain.base" : "gain";
+                if (rules.Any(row => row.operation == "no_extra_resource_gain")) key = "gain.active";
+                if (rules.Any(row => row.operation == "resource_gain_on_cast")) key = "gain.cast";
+                Prefix(key, skill.resourceGain);
+            }
+            if (skill.resourceCost > 0)
+                Prefix(enhancements[skill.id].Any(step => step.kind == "resource_cost") ? "cost.base" : "cost", skill.resourceCost);
+            return description;
         }
 
         public string SkillDescriptionAtAwakening(BattleCatalogData.SkillRow skill, int? awakenings)
@@ -45,7 +65,7 @@ namespace AstralOath.Client.BattleScene
             if ((awakenings ?? 0) < 3)
             {
                 string original = Label("battle.skill." + skill.id + ".unawakened.description");
-                if (!string.IsNullOrEmpty(original)) return DescribeCost(skill, original);
+                if (!string.IsNullOrEmpty(original)) return DescribeResources(skill, original);
             }
             return SkillDescription(skill);
         }

@@ -439,6 +439,12 @@ namespace AstralOath.Shared.Battle
                 if (origin != BattleActionOrigin.Primary)
                     Changes.Add(BattleChange.Action(actor.Id, selected?.Id, skill.id, origin, presentationId, triggeringStatus));
                 ChangeResource(actor, actor, -resourceCost);
+                int resourceGain = (origin != BattleActionOrigin.DualAttack && buffed && skill.resourceGainWhenBuffed > 0
+                    ? skill.resourceGainWhenBuffed : skill.resourceGain) + modifiers.ResourceGain;
+                if (origin == BattleActionOrigin.ExtraAttack && program.Effects.Any(row => row.operation == "no_extra_resource_gain"))
+                    resourceGain = 0;
+                bool grantedOnCast = false;
+                HashSet<string> damaged = null;
 
                 HashSet<string> criticallyHit = null;
                 bool attackCritical = false;
@@ -500,6 +506,10 @@ namespace AstralOath.Shared.Battle
                         case "revive_random_ally_on_kill":
                             if (defeatedTarget && actor.Alive && ConditionMet(effect, actor, actor, multiTargetAttack))
                                 ReviveRandomAlly(actor, effect);
+                            continue;
+                        case "resource_gain_on_cast":
+                            if (!grantedOnCast) ChangeResource(actor, actor, resourceGain);
+                            grantedOnCast = true;
                             continue;
                         case "trigger":
                         case "awakened_cooldown_reduction":
@@ -865,6 +875,7 @@ namespace AstralOath.Shared.Battle
                             damageDealt ??= new Dictionary<string, int>(StringComparer.Ordinal);
                             damageDealt[target.Id] = damageDealt.GetValueOrDefault(target.Id) + healthLost;
                         }
+                        if (healthLost > 0) (damaged ??= new HashSet<string>(StringComparer.Ordinal)).Add(target.Id);
                         attacked.Add(target.Id);
                         QueueReceivedDefense(target, hit[target.Id]);
                         defeatedTarget |= !target.Alive || inflictedDefeat;
@@ -894,10 +905,7 @@ namespace AstralOath.Shared.Battle
                 if (weightedAttack?.operation == "weighted_attack")
                     foreach (var id in actor.Source.Form.SkillIds.Where(id => actor.Cooldowns.GetValueOrDefault(id) > 0 && !IsCooldownImmune(id)))
                         ChangeCooldown(actor, actor, id, -weightedAttack.turns);
-                int resourceGain = origin != BattleActionOrigin.DualAttack && buffed && skill.resourceGainWhenBuffed > 0
-                    ? skill.resourceGainWhenBuffed : skill.resourceGain;
-                if (origin != BattleActionOrigin.ExtraAttack || !program.Effects.Any(row => row.operation == "no_extra_resource_gain"))
-                    ChangeResource(actor, actor, resourceGain + modifiers.ResourceGain);
+                if (!grantedOnCast) ChangeResource(actor, actor, resourceGain);
                 RomanticCancel(actor, program, origin);
                 var fullTrigger = program.Effects.FirstOrDefault(row => row.operation == "spend_full_trigger");
                 if (fullTrigger != null && actor.Source.Resource != null && actor.ResourceAmount == actor.Source.Resource.Maximum)
@@ -922,7 +930,7 @@ namespace AstralOath.Shared.Battle
                     if (target.Alive && attacked.Contains(target.Id))
                         ApplyReceivedAttackArtifact(actor, target, hit[target.Id]);
                 ResolveAttackedPassives(actor, targets, attacked, criticallyHit, hit, allTargetAttack);
-                ResolveTeamFocus(actor, targets, attacked);
+                if (damaged != null) ResolveTeamFocus(actor, targets, damaged);
                 ReactToFollowUp(actor, origin, attacked);
                 ResolveReceivedAoe(actor, attacked, allTargetAttack, origin);
                 if (allTargetAttack && attacked.Count > 0) ResolveTeamAreaResponse(actor);
@@ -1632,6 +1640,8 @@ namespace AstralOath.Shared.Battle
                     floor = Math.Min(target.Health, Math.Max(1, ScaleHealth(target.MaximumHealth,
                         lethal.Effects.Single(effect => effect.phase == "on_lethal_damage" &&
                             (effect.operation == "life_floor" || effect.operation == "life_floor_once")).value)));
+                // A real survival floor prevents damage. Ordinary overkill only caps HP-dependent effects.
+                int resolvedDamage = damage;
                 damage = (int)Math.Min(damage, Math.Max(0, target.Health - floor) + (long)(barrier?.Strength ?? 0));
                 int absorb = Math.Min(damage, barrier?.Strength ?? 0);
                 if (absorb > 0)
@@ -1640,7 +1650,7 @@ namespace AstralOath.Shared.Battle
                     else SetStatus(target, barrier.Kind, barrier.RemainingTurns, barrier.Strength - absorb, barrier.SourceId);
                 }
                 target.Health = Math.Max(0, target.Health - (damage - absorb));
-                EmitDamage(damage, immortalityPreventedLethalDamage);
+                EmitDamage(floor == 0 ? resolvedDamage : damage, immortalityPreventedLethalDamage);
                 if (target.Has(BattleStatusKind.Laceration))
                     ApplyInjury(source, target, damage - absorb, 5000);
                 if (lethal != null) ResolveLethalProtection(target, lethal);

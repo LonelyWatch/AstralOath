@@ -14,6 +14,41 @@ internal sealed partial class ArenaStore
 {
     private const int MinimumHeroesForDraft = 10;
 
+    public async Task<ArenaRoomState> SetSeats(string id, ArenaPlayer player, ArenaRoomSeats requested,
+        ArenaBattleCatalog catalog, CancellationToken token)
+    {
+        await using var connection = await Open(token);
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
+        var room = await LockActiveRoom(connection, transaction, id, token);
+        await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
+        if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
+        if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
+        var draft = await LoadDraft(connection, transaction, id, token);
+        await RequireIdleDraft(connection, transaction, draft, catalog, token);
+        var members = await Members(connection, transaction, id, token);
+        bool Eligible(string candidate) => candidate == "" || members.Any(m => m.Player.Id == candidate);
+        if (!Eligible(requested.Left) || !Eligible(requested.Right))
+            throw new ArenaProblem(409, "draft_changed");
+
+        bool changed = Seats(members) != requested;
+        if (changed)
+        {
+            using var remove = Command(connection, transaction, "DELETE FROM arena_room_seat WHERE room_id = @room;",
+                ("@room", id));
+            await remove.ExecuteNonQueryAsync(token);
+            if (requested.Left != "") await SeatMember(connection, transaction, id, 1, requested.Left, token);
+            if (requested.Right != "") await SeatMember(connection, transaction, id, 2, requested.Right, token);
+            await ClearDraftReady(connection, transaction, id, token);
+            await AuditRoom(connection, transaction, "arena.room.seats", player, id, token);
+            members = await Members(connection, transaction, id, token);
+        }
+        var state = State(room, members, await DraftReadyPlayers(connection, transaction, id, token));
+        await RenewLease(connection, transaction, player.Id, token);
+        await Commit(transaction, token, id, changed ? RoomChange.Room : 0);
+        return state;
+    }
+
     public async Task<ArenaRoomState> UpdateDraftSettings(string id, ArenaPlayer player, ArenaDraftSettingsRequest request,
         ArenaBattleCatalog catalog, CancellationToken token)
     {
@@ -36,7 +71,7 @@ internal sealed partial class ArenaStore
         var members = await Members(connection, transaction, id, token);
         bool firstPickChanged = updated.FirstPick != room.FirstPick;
         bool settingsChanged = updated != room;
-        if (firstPickChanged && updated.FirstPick == "guest" && members.Count < 2)
+        if (firstPickChanged && !members.Any(m => m.Seat == (updated.FirstPick == "host" ? 1 : 2)))
             throw new ArenaProblem(409, "draft_needs_two_players");
         if (settingsChanged)
         {
@@ -77,9 +112,8 @@ internal sealed partial class ArenaStore
         var draft = await LoadDraft(connection, transaction, id, token);
         await RequireIdleDraft(connection, transaction, draft, catalog, token);
         var members = await Members(connection, transaction, id, token);
-        var opponent = members.FirstOrDefault(member => member.Id != room.HostId);
-        if (opponent is null) throw new ArenaProblem(409, "draft_needs_two_players");
-        if (player.Id != room.HostId && player.Id != opponent.Id) throw new ArenaProblem(403, "draft_players_only");
+        if (members.Count(m => m.Seat != 0) != 2) throw new ArenaProblem(409, "draft_needs_two_players");
+        if (!members.Any(m => m.Seat != 0 && m.Player.Id == player.Id)) throw new ArenaProblem(403, "draft_players_only");
         using var change = Command(connection, transaction, ready
             ? """
               INSERT INTO arena_room_draft_ready (player_id)
@@ -145,29 +179,36 @@ internal sealed partial class ArenaStore
         await RequirePresentation(connection, transaction, id, catalog.PresentationArchiveId, token);
         if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
         var current = await LoadDraft(connection, transaction, id, token);
-        if (current?.StartRequestId == key && current.Host.Player.Id == player.Id)
+        if (current?.StartRequestId == key && (current.StartedBy ?? current.Host.Player.Id) == player.Id)
         {
             await Commit(transaction, token);
-            return current.View(player, catalog);
+            return current.StartView(player, catalog);
         }
         if (room.Rule != "basic") throw new ArenaProblem(409, "draft_rule_unsupported");
         await RequireIdleDraft(connection, transaction, current, catalog, token);
         var members = await Members(connection, transaction, id, token);
-        var opponent = members.FirstOrDefault(member => member.Id != player.Id);
-        if (opponent is null) throw new ArenaProblem(409, "draft_needs_two_players");
-        if (request.RequireReady && !(await DraftReadyPlayers(connection, transaction, id, token)).Contains(opponent.Id))
-            throw new ArenaProblem(409, "draft_guest_not_ready");
+        var left = members.FirstOrDefault(m => m.Seat == 1)?.Player;
+        var right = members.FirstOrDefault(m => m.Seat == 2)?.Player;
+        if (left is null || right is null) throw new ArenaProblem(409, "draft_needs_two_players");
+        // Legacy owner-left rooms accepted starts without the ready handshake.
+        // A spectator owner cannot waive either fighter's consent.
+        if (request.RequireReady || left.Id != room.HostId)
+        {
+            var ready = await DraftReadyPlayers(connection, transaction, id, token);
+            if (members.Any(m => m.Seat != 0 && m.Player.Id != room.HostId && !ready.Contains(m.Player.Id)))
+                throw new ArenaProblem(409, "draft_guest_not_ready");
+        }
         if (catalog.EligibleHeroIds.Length < MinimumHeroesForDraft + 2 * room.PrebanCount)
             throw new ArenaProblem(409, "draft_catalog_insufficient");
         var draft = new ArenaDraft
         {
-            Id = Guid.NewGuid().ToString("N"), RoomId = id, StartRequestId = key,
+            Id = Guid.NewGuid().ToString("N"), RoomId = id, StartRequestId = key, StartedBy = player.Id,
             PresentationArchiveId = catalog.PresentationArchiveId,
             PrebanCount = room.PrebanCount, FirstPick = room.FirstPick, BanProtection = room.BanProtection,
             ContentHash = catalog.ContentHash, BattleRulesVersion = BattlePreviewFactory.RulesVersion,
             Seed = ArenaBattleCatalog.NewSeed(),
             Phase = room.PrebanCount == 0 ? "pick" : "preban",
-            Host = new ArenaDraftSeat { Player = player }, Guest = new ArenaDraftSeat { Player = opponent }
+            Host = new ArenaDraftSeat { Player = left }, Guest = new ArenaDraftSeat { Player = right }
         };
         draft.ResetDeadline(DateTimeOffset.UtcNow);
         {
@@ -183,7 +224,7 @@ internal sealed partial class ArenaStore
         await RenewLease(connection, transaction, player.Id, token);
         await AuditRoom(connection, transaction, "arena.draft.start", player, id, token);
         await Commit(transaction, token, id, RoomChange.Room);
-        return draft.View(player, catalog);
+        return draft.StartView(player, catalog);
     }
 
     public async Task<ArenaDraftView?> ReadDraft(string id, ArenaPlayer player, ArenaBattleCatalog catalog, CancellationToken token)

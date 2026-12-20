@@ -1560,8 +1560,7 @@
 ,c5071.s1.1,c5071.s1,1,impact,damage,targets,none,10000,0,0,none,none,0
 ,c5071.s1.2,c5071.s1,2,after_hit,apply_status,targets,Targeted,6000,1,1500,caster_skill_unawakened,none,0
 ,c5071.s1.3,c5071.s1,3,after_hit,apply_status,targets,Targeted,6000,2,1500,caster_skill_awakened,none,0
-,c5071.s1.4,c5071.s1,4,impact,spend_full_trigger,self,none,10000,0,6,none,none,0
-,c5071.s3.1,c5071.s3,1,impact,spend_full_trigger,self,none,10000,0,6,none,none,0
+,c5071.s3.1,c5071.s3,1,before_attack,resource_gain_on_cast,self,none,10000,0,0,none,none,0
 ,c5071.s2.1,c5071.s2,1,passive,surviving_team_damage_reduction,self,none,10000,0,1000,none,none,0
 ,c5071.s2.2,c5071.s2,2,after_team_attacked,focus_response,self,none,10000,1,6,none,none,0
 ,c5071.s3.2,c5071.s3,2,impact,damage,targets,none,10000,0,0,none,none,0

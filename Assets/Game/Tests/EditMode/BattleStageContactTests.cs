@@ -20,11 +20,11 @@ namespace AstralOath.Tests
             internal readonly Component[] Targets;
             internal readonly Component Caster;
 
-            internal Shot(string id, string graph, bool right, int width, bool all = false)
+            internal Shot(string id, string graph, bool right, int width, bool all = false, string targetId = "c1001")
             {
                 if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("镜头验收需要图形设备。");
                 session = (IDisposable)Activator.CreateInstance(type, nonPublic: true);
-                type.GetMethod("Load", Members).Invoke(session, new object[] { id, graph, null, "c1001", right, all, false });
+                type.GetMethod("Load", Members).Invoke(session, new object[] { id, graph, null, targetId, right, all, false });
                 Camera = (Camera)type.GetField("camera", Members).GetValue(session);
                 World = (Transform)type.GetField("world", Members).GetValue(session);
                 Targets = (Component[])type.GetField("recipients", Members).GetValue(session);
@@ -32,6 +32,38 @@ namespace AstralOath.Tests
                 Camera.aspect = width / 540f;
             }
             internal void Seek(float t) => type.GetMethod("Seek", Members).Invoke(session, new object[] { t });
+            internal void SeekStage(float t) => type.GetMethod("SeekStage", Members).Invoke(session, new object[] { t });
+            internal void Capture(string name)
+            {
+                string root = Environment.GetEnvironmentVariable("ASTRAL_BATTLE_CAPTURE_DIR");
+                if (string.IsNullOrWhiteSpace(root)) return;
+                var folder = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(root, name));
+                var render = type.GetMethod("Render", Members);
+                var cursor = type.GetMethod("PlaybackCursor", Members);
+                var texture = (RenderTexture)type.GetProperty("Texture", Members).GetValue(session);
+                float duration = (float)type.GetProperty("Duration", Members).GetValue(session);
+                var image = new Texture2D(texture.width, texture.height, TextureFormat.RGB24, false);
+                var previous = RenderTexture.active;
+                try
+                {
+                    for (int n = 0; ; n++)
+                    {
+                        float time = (float)cursor.Invoke(session, new object[] { 0f, n / 15f });
+                        Seek(time);
+                        render.Invoke(session, null);
+                        RenderTexture.active = texture;
+                        image.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0, false);
+                        image.Apply(false);
+                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder.FullName, $"{n:D4}.png"), image.EncodeToPNG());
+                        if (time >= duration - .00001f || n >= 15 * duration) break;
+                    }
+                }
+                finally
+                {
+                    RenderTexture.active = previous;
+                    UnityEngine.Object.DestroyImmediate(image);
+                }
+            }
             internal Vector3 View(Vector3 p) => Camera.WorldToViewportPoint(p);
             internal MeshRenderer Effect(string name) => World.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(name));
             internal Vector3[] AtlasCorners(Transform model, Vector2 atlas, Rect region)
@@ -76,6 +108,45 @@ namespace AstralOath.Tests
             Assert.That(hammer.y, Is.InRange(.25f, .75f));
         }
 
+
+        [TestCase(false, 960), TestCase(true, 960)]
+        [TestCase(false, 1260), TestCase(true, 1260)]
+        public void CelineKeepsBothFightersAndHerBladeInsideTheChase(bool right, int width)
+        {
+            // Keep one target identical to the archived SkillPolish capture.
+            bool reference = !right && width == 960;
+            using var shot = new Shot("c1103", "c_celine_skill_03", right, width,
+                targetId: reference ? "preview.slime" : "c1001");
+            if (reference)
+            {
+                shot.Capture("Celine");
+                shot.Seek(0f);
+            }
+            Renderer Body(Component actor) =>
+                (Renderer)actor.GetType().GetProperty("PresentationRenderer", Members).GetValue(actor);
+            var caster = Body(shot.Caster);
+            var target = Body(shot.Targets.Single());
+            var home = caster.transform.position;
+            var victimHome = target.transform.position;
+            // V16 38:34–38:37. The camera follows the nine slashes through the
+            // second portrait, then frames both silhouettes before the white flash.
+            foreach (float stage in new[] { 1.27f, 1.60f, 1.93f, 2.27f, 2.53f, 2.74f, 3.07f, 3.39f, 3.78f, 4.07f })
+            {
+                shot.SeekStage(stage);
+                Vector3 a = shot.View(caster.bounds.center), b = shot.View(target.bounds.center);
+                TestContext.WriteLine($"Celine {stage:F2}s caster={a} target={b}");
+                Assert.That(right ? 1f - a.x : a.x, Is.InRange(.04f, .66f), $"Caster at {stage}");
+                Assert.That(right ? 1f - b.x : b.x, Is.InRange(.48f, .97f), $"Target at {stage}");
+                Assert.That(a.y, Is.InRange(.05f, .92f));
+                Assert.That(b.y, Is.InRange(.05f, .98f));
+                if (stage != 1.60f) continue;
+                var blade = shot.Effect("celine_skill3_2_self");
+                Assert.That(Vector3.Distance(blade.transform.position, caster.transform.position), Is.LessThan(.3f));
+            }
+            shot.SeekStage(5.54f);
+            Assert.That(Vector3.Distance(home, caster.transform.position), Is.LessThan(.01f));
+            Assert.That(Vector3.Distance(victimHome, target.transform.position), Is.LessThan(.01f));
+        }
 
         [TestCase(false, 960), TestCase(true, 1260)]
         public void TrampleKeepsTheVictimInReachAndLandsAtTheBurst(bool right, int width)

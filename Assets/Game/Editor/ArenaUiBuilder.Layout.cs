@@ -196,7 +196,7 @@ namespace AstralOath.Editor
         {
             var root = Root("ArenaDirectory");
             Paint(Area(root, "Background", 0, 0, 1, 1), null, new Color32(31, 34, 40, 255));
-            Cover(root, "Native arena season", Art("pvp_rta_ss21_d"));
+            Cover(root, "Native arena season", Art("pvp_rta_ss21_d"), referenceBackdrop: true);
             Paint(Area(root, "Directory shading", 0, 0, 1, 1), null, Black(.20f));
             var top = Area(root, "Header", 0, 0, 1, .092f);
             Paint(top, null, Black(.65f));
@@ -291,6 +291,7 @@ namespace AstralOath.Editor
             var searchIcon = ToolbarIcon(search, searchLabel, "cm_icon_etczoomer");
             ToolbarIcon(filter, filterLabel, "_sorting2");
             var list = Scroll(body, "Rooms", 0, .210f, 1, .775f);
+            ConfigureRoomList(list);
             var status = Text(body, "Directory status", null, 25, .06f, .46f, .88f, .08f, Mist, TextAlignmentOptions.Center);
             var row = Area(body, "Room row template", 0, 0, 1, 0);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 181;

@@ -65,6 +65,43 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void ControlsCountAutomaticTurnsOnlyAndRestartAfterInteraction()
+        {
+            var data=Sample();
+            foreach(int turn in new[]{2,2,3,4,5,6,7,8})
+            {
+                var frame=(JObject)data.Tape[0].DeepClone();
+                frame["index"]=data.Tape.Count;
+                frame["update"]["snapshot"]["turnNumber"]=turn;
+                data.Tape.Add(frame);
+            }
+            data.Detail["result"]=data.Tape.Last["update"]["snapshot"].DeepClone();
+            const BindingFlags members=BindingFlags.Instance|BindingFlags.NonPublic;
+            var type=Find("ReplayBattleSession");
+            using var session=(IDisposable)Activator.CreateInstance(type,members,null,new[]{Parse(data)},null);
+            var visible=type.GetProperty("ControlsVisible",members);
+            Assert.That(visible,Is.Not.Null);
+            void Check(bool expected)=>Assert.That(visible.GetValue(session),Is.EqualTo(expected));
+            void Advance()=>type.GetMethod("Tick",members).Invoke(session,new object[]{1d,true,true});
+            void Tap()=>type.GetMethod("ToggleControls",members).Invoke(session,null);
+            void Interact()=>type.GetMethod("TouchControls",members).Invoke(session,null);
+            var clock=type.GetField("Clock",members).GetValue(session);
+            Check(true);
+            Advance();Advance();Advance();Check(true); // opening and two frames in turn 2
+            Advance();Check(false);
+            Tap();Check(true);Tap();Check(false);Tap();Check(true);
+            Advance();Check(true);
+            Interact();Advance();Check(true);
+            type.GetMethod("Step",members).Invoke(session,new object[]{1,false});
+            Advance();Check(true); // paused on turn 6
+            clock.GetType().GetProperty("Paused").SetValue(clock,false);
+            Advance();Check(true);
+            Advance();Check(false);
+            type.GetMethod("Fail",members).Invoke(session,null);
+            Check(true);
+        }
+
+        [Test]
         public void InFlightStepAdvancesExactlyOneRecordedOperationAndHoldsThatSnapshot()
         {
             var data=Sample();

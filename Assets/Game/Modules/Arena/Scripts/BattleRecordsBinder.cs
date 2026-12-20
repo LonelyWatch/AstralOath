@@ -2,13 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,7 +20,7 @@ namespace AstralOath.Client.Arena
         private readonly ILocaleService locale;
         private readonly Func<string,Sprite> portrait;
         private readonly CharacterUiArt characterArt;
-        private readonly Func<string,string> heroName;
+        private readonly Func<JObject,BindingScope,Task> showStatistics;
         private readonly Func<Task> back;
         private readonly Func<JObject,string,CancellationToken,Task> play;
         private readonly Func<string,bool> canLoadArchive;
@@ -35,9 +33,9 @@ namespace AstralOath.Client.Arena
         private string next;
         private JObject selected;
         public BattleRecordsBinder(BattleRecords view,BattleRecordApi api,ILocaleService locale,
-            Func<string,Sprite> portrait,Func<string,string> heroName,Func<Task> back,
+            Func<string,Sprite> portrait,Func<JObject,BindingScope,Task> showStatistics,Func<Task> back,
             Func<JObject,string,CancellationToken,Task> play,Func<string,bool> canLoadArchive,CharacterUiArt characterArt=null,ArenaDraftArt draftArt=null)
-        {this.draftArt=draftArt;this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.heroName=heroName;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
+        {this.draftArt=draftArt;this.characterArt=characterArt;this.view=view;this.api=api;this.locale=locale;this.portrait=portrait;this.showStatistics=showStatistics;this.back=back;this.play=play;this.canLoadArchive=canLoadArchive;}
 
         public async Task OpenAsync(BindingScope scope)
         {
@@ -119,7 +117,6 @@ namespace AstralOath.Client.Arena
                     ()=>Text("status",L("record.loading")),token);token.ThrowIfCancellationRequested();
                 if(!Competitive(detail?["record"])) throw new InvalidOperationException("Unexpected battle record mode.");
                 selected=detail;
-                Text("detailAlly",Column(detail,0));Text("detailEnemy",Column(detail,1));
                 await DelayedLoadingHint.RunAsync(()=>BindTeams(detail,token),
                     ()=>Text("status",L("record.loading")),token);
                 token.ThrowIfCancellationRequested();
@@ -166,6 +163,7 @@ namespace AstralOath.Client.Arena
         private async Task CloseDetail()
         {
             replayRequest?.Cancel();
+            statisticsScope?.Dispose();
             var scope=detailScope;
             await panels.SetVisibleAsync(view.Map.Require<GameObject>("detail"),false);
             if (scope==detailScope)
@@ -181,18 +179,6 @@ namespace AstralOath.Client.Arena
             string archive=(string)detail?["presentation"]?["archiveId"];
             return play!=null&&Competitive(detail?["record"])&&(bool?)detail?["record"]?["replayAvailable"]==true&&archive?.Length==32&&
                 archive.All(c=>c is >= '0' and <= '9' or >= 'a' and <= 'f');
-        }
-        private string Column(JObject detail,int side)
-        {
-            var result=new StringBuilder((string)detail["record"][side==0?"ally":"enemy"]["name"]);result.AppendLine().AppendLine();
-            foreach(var u in ((JArray)detail["result"]["units"]).OfType<JObject>().Where(x=>(int)x["slot"]["side"]==side))
-            {
-                string name=(string)u["definitionId"]=="preview.slime"?L("record.slime"):
-                    heroName?.Invoke((string)u["definitionId"])??(string)u["definitionId"];
-                result.AppendLine(name);var c=u["contribution"];
-                result.AppendLine(Format("record.contribution",(long?)c?["damage"]??0,(long?)c?["healing"]??0,(int?)c?["kills"]??0));result.AppendLine();
-            }
-            return result.ToString();
         }
         private void SetBusy(bool value)
         {

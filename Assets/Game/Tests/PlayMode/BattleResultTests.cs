@@ -29,6 +29,60 @@ namespace AstralOath.Client.Tests
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         [UnityTest]
+        public IEnumerator ResultEmblemReusesOnlyItsBattleParseAcrossVictoryAndDefeat()
+        {
+            var resources = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>(
+                "Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset"));
+            var canvas = new GameObject("ResultProbe", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var effect = typeof(BattleOnlineTransitionAssets).GetField("resultEmblem", Members).GetValue(resources);
+                var type = effect.GetType();
+                var prepare = type.GetMethod("PrepareResultAsync", Members);
+                Assert.That(prepare, Is.Not.Null, "Prepare the shared result skeleton before the final blow.");
+                var field = type.GetField("preparedResult", Members);
+                var create = type.GetMethod("Create", Members);
+                Vector3 Measure(string clip, float scale)
+                {
+                    bool prepared = field.GetValue(effect) != null;
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    using var player = (AstralOath.Client.Skeletons.ISkeletonPlayer)create.Invoke(effect,
+                        new object[] { canvas.transform, "ResultProbe", scale, 10 });
+                    player.Root.SetActive(true);
+                    player.Play(clip, false);
+                    player.Tick(.3f);
+                    timer.Stop();
+                    TestContext.WriteLine($"{clip} prepared={prepared} create, play and first mesh {timer.Elapsed.TotalMilliseconds:F2} ms");
+                    if (prepared)
+                        Assert.That(player.Root.transform.localScale.x, Is.EqualTo(scale).Within(.001f));
+                    return player.Root.GetComponent<MeshRenderer>().bounds.size;
+                }
+                const float victoryScale = .75f * .85f;
+                var cold = Measure("victory_instant", victoryScale);
+                Assert.That(cold.sqrMagnitude, Is.GreaterThan(0f));
+                using (var owner = new AstralOath.Client.Core.BindingScope(System.Threading.CancellationToken.None))
+                {
+                    var task = (System.Threading.Tasks.Task)prepare.Invoke(effect, new object[] { owner });
+                    while (!task.IsCompleted) yield return null;
+                    task.GetAwaiter().GetResult();
+                    var source = field.GetValue(effect);
+                    Assert.That(source, Is.Not.Null);
+                    var warm = Measure("victory_instant", victoryScale);
+                    Assert.That(Vector3.Distance(cold, warm), Is.LessThan(Mathf.Max(1f, cold.magnitude) * .001f));
+                    Assert.That(field.GetValue(effect), Is.SameAs(source));
+                    Measure("defeat_instant", .75f * .90f);
+                    Assert.That(field.GetValue(effect), Is.SameAs(source));
+                }
+                Assert.That(field.GetValue(effect), Is.Null, "No parsed result or borrowed atlas survives the scene lease.");
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(canvas);
+                UnityEngine.Object.Destroy(resources);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FinishedSnapshotsShowTeamContributionsAcrossAllThreeTabs()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/BattleResult.prefab");

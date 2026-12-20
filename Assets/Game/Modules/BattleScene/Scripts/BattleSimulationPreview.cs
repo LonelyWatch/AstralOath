@@ -56,8 +56,9 @@ namespace AstralOath.Client.BattleScene
         private readonly BindingMap hud;
         private readonly Camera camera;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
+        private readonly HashSet<string> openingResources;
         private readonly ILookup<string, BattleCatalogData.EffectRow> openingBuffs;
-        private readonly HashSet<BattleFlowEvent> presentedBuffs = new HashSet<BattleFlowEvent>();
+        private readonly HashSet<BattleFlowEvent> presentedOpeningEvents = new HashSet<BattleFlowEvent>();
         private readonly Dictionary<string, string> messages;
         private readonly Dictionary<string, string> effectWordCopy;
         private readonly Dictionary<string, string> classes;
@@ -147,6 +148,8 @@ namespace AstralOath.Client.BattleScene
             if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
+            openingResources = new HashSet<string>(catalog.effects.Where(row => row.phase == "before_attack" &&
+                row.operation == "resource_gain_on_cast").Select(row => row.skillId), StringComparer.Ordinal);
             openingBuffs = catalog.effects.Where(row => row.phase == "before_attack" && row.operation == "apply_status")
                 .ToLookup(row => row.skillId, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
@@ -570,7 +573,12 @@ namespace AstralOath.Client.BattleScene
             {
                 var world=hud.gameObject.scene.GetRootGameObjects().Single(root=>root.name==global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                 var team=world.Find(global::AstralOath.Client.Core.NodeLabel.Path(side==BattleSide.Ally?"Allies":"Enemies"));
-                for(int i=0;i<team.childCount;i++)team.GetChild(i).gameObject.SetActive(roster.Any(unit=>unit.Slot.Side==side && unit.Slot.Position==i+1));
+                // A defeated unit retains its slot in the snapshot. Reactivating it here
+                // rebuilds the entire Spine player only for Show(false) to discard it.
+                // New arrivals activate above. A retained slot belongs to Show / TickDeath.
+                for (int i = 0; i < team.childCount; i++)
+                    if (!roster.Any(unit => unit.Slot.Side == side && unit.Slot.Position == i + 1))
+                        team.GetChild(i).gameObject.SetActive(false);
             }
         }
 
@@ -877,7 +885,7 @@ namespace AstralOath.Client.BattleScene
                 // the HUD and damage trail. The recovery pose still uses source time.
                 float visualDelta = idle ? step : advanced / BattleSkillPresentation.StageRate;
                 skillBanner.Tick(visualDelta, skillPresentation.CutinRemainingSeconds > 0f);
-                foreach (var view in views.Values) view.TickVisual(visualDelta);
+                foreach (var view in views.Values) view.TickAction(visualDelta, skillPresentation);
                 turnHud.Tick(visualDelta);
                 if (float.IsPositiveInfinity(nextTime)) return;
                 actionElapsed = advanced >= untilNext ? nextTime : actionElapsed + advanced;
@@ -1275,6 +1283,18 @@ namespace AstralOath.Client.BattleScene
                     if (item.TargetId != null && views[item.TargetId].DeathStarted &&
                         skills.TryGetValue(item.SkillId, out var resurrection) && resurrection.target == "one_ally_including_dead")
                         views[item.TargetId].PrepareRevivalTarget();
+                    presentedOpeningEvents.Clear();
+                    if (openingResources.Contains(item.SkillId))
+                    {
+                        foreach (var opening in actionEvents)
+                        {
+                            if (opening.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.TurnEnded or BattleFlowEventKind.WaveStarted) break;
+                            if (opening.Kind != BattleFlowEventKind.ResourceChanged || opening.SourceId != item.SourceId ||
+                                opening.TargetId != item.SourceId) continue;
+                            PresentResource(opening);
+                            presentedOpeningEvents.Add(opening);
+                        }
+                    }
                     var timing = skillPresentation.Begin(item.PresentationId, views[item.SourceId].Actor, primary, targets);
                     presentedSkillId = item.SkillId;
                     bool callsAlly = item.Origin == BattleActionOrigin.Primary &&
@@ -1327,7 +1347,7 @@ namespace AstralOath.Client.BattleScene
                     pendingAbsorption = item;
                     break;
                 case BattleFlowEventKind.StatusApplied:
-                    if (!presentedBuffs.Remove(item))
+                    if (!presentedOpeningEvents.Remove(item))
                         ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)),
                             item.TargetId, () => ShowStatusGain(item));
                     break;
@@ -1396,16 +1416,9 @@ namespace AstralOath.Client.BattleScene
                     break;
                 case BattleFlowEventKind.ResourceChanged:
                     // The final snapshot applies next-turn gains after the current skill's tail.
-                    if (!presentingNextTurn)
-                    {
-                        var resourceView = views[item.TargetId];
-                        float resourceAt = Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId));
-                        ScheduleFeedback(resourceAt, item.TargetId, () =>
-                        {
-                            resourceView.SetResource(item.Amount);
-                            activeResource.SetAmount(item.TargetId,resourceView.PresentedResource);
-                        });
-                    }
+                    if (!presentingNextTurn && !presentedOpeningEvents.Remove(item))
+                        ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId,
+                            () => PresentResource(item));
                     break;
                 case BattleFlowEventKind.ReadinessChanged:
                     // A self-push and its kill bonus are adjacent absolute readings. Keep
@@ -1501,7 +1514,6 @@ namespace AstralOath.Client.BattleScene
         // absent buff must never be synthesized from a skill definition.
         private void ShowOpeningBuffs(BattleFlowEvent action, BattleFlowEvent[] events)
         {
-            presentedBuffs.Clear();
             if (!openingBuffs.Contains(action.SkillId)) return;
             foreach (var item in events)
             {
@@ -1510,7 +1522,7 @@ namespace AstralOath.Client.BattleScene
                     continue;
                 if (!openingBuffs[action.SkillId].Any(rule => rule.status == item.Status.Kind.ToString() &&
                     (rule.recipient == "allies" || rule.recipient == "self" && item.TargetId == action.SourceId))) continue;
-                if (presentedBuffs.Add(item)) ShowStatusGain(item);
+                if (presentedOpeningEvents.Add(item)) ShowStatusGain(item);
             }
         }
 
@@ -1551,12 +1563,19 @@ namespace AstralOath.Client.BattleScene
             ShowImmortalitySave(item, view);
         }
 
+        private void PresentResource(BattleFlowEvent item)
+        {
+            var resourceView = views[item.TargetId];
+            resourceView.SetResource(item.Amount);
+            activeResource.SetAmount(item.TargetId, resourceView.PresentedResource);
+        }
+
         private void ScheduleDamage(BattleFlowEvent item, int absorbed)
         {
             var view = views[item.TargetId];
             var unit = PresentationUnit(item.TargetId);
             // The hit clock drives individual reactions, shield consumption and damage numbers.
-            // Present the accepted HP loss across the same authored hit sequence.
+            // Numbers include overkill. ApplyDamageHit independently clamps the bar to zero.
             bool violetSlash = skillPresentation.IsVioletSlash && hitTimes.Length == 5;
             var hits = violetSlash
                 ? BattleDamageSequence.VioletSlash(item.Amount + absorbed, hitTimes, impactSeconds)
@@ -1581,7 +1600,9 @@ namespace AstralOath.Client.BattleScene
                     if (first)
                     {
                         voice.PlayHit(unit.DefinitionId, presentedSkillId);
-                        if (item.HitKind == BattleHitKind.Miss)
+                        if (item.StatusKind == BattleStatusKind.Invincible)
+                            view.ShowEffectWord(inspectionContent.StatusName(BattleStatusKind.Invincible));
+                        else if (item.HitKind == BattleHitKind.Miss)
                             view.ShowEffectWord(EffectWordLabel("battle.feedback.miss"));
                     }
                     // Shield-only and fatal hits still react. Preserve authored NODE_ANI poses.
@@ -2237,10 +2258,14 @@ namespace AstralOath.Client.BattleScene
                 bool visible = keepMarker && !status.UsesBossHeader && BattlePreviewActor.IsBodyVisible(body);
                 if (marker.activeSelf != visible) marker.SetActive(visible);
             }
-            public void TickVisual(float delta)
+            public void TickVisual(float delta) => TickAction(delta, null);
+            public void TickAction(float delta, BattleSkillPresentation stage)
             {
                 status.Tick(delta);
                 SyncStatusEffects(delta);
+                // A terminal hit can be completely hidden by the white flash or a
+                // layout. Preserve the reaction until it can be seen, never the smoke.
+                if (BlocksNextAction && stage?.HidesDefeatPose(Actor) == true) return;
                 TickDeath(delta);
             }
             public void TickDeath(float delta)
@@ -2308,6 +2333,12 @@ namespace AstralOath.Client.BattleScene
                 effectWords.Clear();
                 SetStealth(false);
                 SetShield(0);
+                // A form change or replay seek can replace the original renderer.
+                if (death?.OwnsBody(Actor.PresentationRenderer) != true)
+                {
+                    death?.Dispose();
+                    PrepareDeath();
+                }
                 Actor.BeginDefeatPose();
                 SetControlStates(false, false);
                 Actor.SetPaused(true);

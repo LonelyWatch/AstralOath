@@ -84,19 +84,22 @@ namespace AstralOath.Client.Home
             unlockedPlate = (ui.Action("lock").targetGraphic as Image).sprite;
             var skill = ui.Get<GameText>("Skill");
             var layout = ui.Get<GameObject>("Detail").GetComponent<ArtifactDetailLayout>();
-            layout.Frame.color = new Color32(226,181,152,255);
+            layout.Frame.color = new Color32(187,206,240,255);
             layout.ZoomGlyph.color = new Color32(138,138,138,255);
             var wash = ui.Get<Image>("DetailPainting");
-            wash.transform.SetSiblingIndex(1);
-            wash.rectTransform.anchorMin = new Vector2(.018f,0);
-            wash.rectTransform.anchorMax = new Vector2(.982f,.952f);
-            wash.color = new Color32(152,162,173,47);
+            // The sliced frame keeps its transparent perimeter at a fixed pixel width on every aspect ratio.
+            // Fit the wash to that inner edge, independent of the clamped width of the bag detail.
+            wash.rectTransform.SetParent(layout.Frame.rectTransform, false);
+            wash.rectTransform.anchorMin = Vector2.zero;
+            wash.rectTransform.anchorMax = Vector2.one;
+            float pixels = layout.Frame.pixelsPerUnit * layout.Frame.pixelsPerUnitMultiplier;
+            wash.rectTransform.offsetMin = new Vector2(35,40) / pixels;
+            wash.rectTransform.offsetMax = new Vector2(-35,-35) / pixels;
+            wash.color = new Color32(97,105,116,28);
             ui.Get<Image>("Portrait").color = new Color32(245,245,245,255);
             ui.Get<GameText>("DetailGrade").fontSize = 22;
             ui.Get<GameText>("Title").fontSize = 26;
             var level = ui.Get<GameText>("Level");
-            level.richText = true;
-            level.color = ArtifactRankInk.Current;
             level.textPreprocessor = ArtifactRankInk.Instance;
             layout.AttackHeading.fontSize = layout.HealthHeading.fontSize = 28;
             layout.AttackHeading.color = layout.HealthHeading.color = new Color32(131,131,131,255);
@@ -117,15 +120,18 @@ namespace AstralOath.Client.Home
                 cell.preferredWidth = cell.minWidth = 0;
                 cell.flexibleWidth = action == ui.Action("enhance") ? 1.4f : 1;
                 var label = action.GetComponentInChildren<GameText>(true);
+                // These three actions have no inline icon or price. The nested caption
+                // layout otherwise retains the previous button width for a resize pass.
+                // Stretch the text with its parent even when the canvas changes camera.
+                label.GetComponent<LayoutElement>().ignoreLayout = true;
+                label.rectTransform.anchorMin = Vector2.zero;
+                label.rectTransform.anchorMax = Vector2.one;
+                label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
                 label.fontSize = action == ui.Action("enhance") ? 26 : 27;
-                if (action != ui.Action("enhance"))
-                {
-                    label.alignment = TextAlignmentOptions.Midline;
-                    label.fontStyle = FontStyles.Normal;
-                    label.enableWordWrapping = false;
-                    label.margin = new Vector4(10,-3,-10,3);
-                }
-                else label.margin = new Vector4(18,-5,-18,5);
+                label.alignment = TextAlignmentOptions.Midline;
+                if (action != ui.Action("enhance")) label.fontStyle = FontStyles.Normal;
+                label.enableWordWrapping = false;
+                label.margin = Vector4.zero;
             }
             void Hook(string key, Action action) => BindAction(scope, ui.Get<GameButton>(key), _ =>
             {

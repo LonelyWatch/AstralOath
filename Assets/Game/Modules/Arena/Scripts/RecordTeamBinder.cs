@@ -15,31 +15,49 @@ namespace AstralOath.Client.Arena
 {
     public sealed partial class BattleRecordsBinder
     {
-        private BindingScope detailScope;
+        private BindingScope detailScope, statisticsScope;
         private readonly ArenaDraftArt draftArt;
         private BindingMap Lineup => view.Map.Require<BindingMap>("lineup");
 
-        private void ShowStatistics(bool stats)
+        private async Task OpenStatistics(JObject result, BindingScope detail)
         {
-            var record = selected["record"];
-            Text("detailTitle", stats ? Format("record.detailTitle", (string)record["number"], OutcomeLabel(record)) : L("record.info"));
-            Lineup.Require<GameObject>("teams").SetActive(!stats);
-            var toggle = (RectTransform)Lineup.Require<GameButton>("stats").transform;
-            toggle.anchoredPosition = stats ? new Vector2(242,-384) : new Vector2(144,-242);
-            ReplayStatus(view.Map.Require<GameText>("detailStatus").text);
-            Set(Lineup,"statsLabel", L(stats ? "record.lineup" : "record.stats"));
-            view.Map.Require<GameText>("detailAlly").gameObject.SetActive(stats);
-            view.Map.Require<GameText>("detailEnemy").gameObject.SetActive(stats);
-            view.Root.GetComponent<RecordsLayout>().SetLayoutHorizontal();
+            if (loadingReplay || showStatistics==null || detail.Token.IsCancellationRequested) return;
+            statisticsScope?.Dispose();
+            var opening=statisticsScope=new BindingScope(detail.Token);
+            opening.Add(detail.Add(opening.Dispose));
+            opening.Add(()=>{if(statisticsScope==opening)statisticsScope=null;});
+            var replay=view.Map.Require<GameButton>("detailReplay");
+            var previous=view.Map.Require<GameText>("detailStatus").text;
+            replay.interactable=false;
+            try
+            {
+                await DelayedLoadingHint.RunAsync(()=>showStatistics(result,opening),
+                    ()=>ReplayStatus(L("record.loading")),opening.Token);
+                if(!opening.Token.IsCancellationRequested)ReplayStatus(previous);
+            }
+            catch(OperationCanceledException) when(opening.Token.IsCancellationRequested){}
+            catch(Exception error)
+            {
+                if(!opening.Token.IsCancellationRequested)
+                {
+                    Debug.LogWarning("Battle statistics: "+error.GetType().Name);
+                    ReplayStatus(L("record.error"));
+                    opening.Dispose();
+                }
+            }
+            finally
+            {
+                if(detailScope==detail&&!detail.Token.IsCancellationRequested&&replay)
+                    replay.interactable=ReplayAvailable(selected);
+            }
         }
 
         private void ReplayStatus(string message)
         {
             var label = view.Map.Require<GameText>("detailStatus");
             Text("detailStatus",message);
-            bool teams = Lineup.Require<GameObject>("teams").activeSelf;
             bool showSummary = string.IsNullOrEmpty(message) || message == L("record.replay.timing");
-            label.gameObject.SetActive(!teams || !showSummary);
+            label.gameObject.SetActive(!showSummary);
             Lineup.Require<GameText>("summary").gameObject.SetActive(showSummary);
             Lineup.Require<GameText>("time").gameObject.SetActive(showSummary);
         }
@@ -50,14 +68,17 @@ namespace AstralOath.Client.Arena
             var scope=detailScope=new BindingScope(owner.Token);
             var map=Lineup;
             var record=detail["record"];
-            map.Require<GameButton>("stats").gameObject.SetActive(true);
+            Text("detailTitle",L("record.info"));
             Set(map,"closeHint",L("record.dismiss"));
-            ShowStatistics(false);
-            map.Require<GameButton>("stats").Bind(scope,_=>
-            {
-                ShowStatistics(map.Require<GameObject>("teams").activeSelf);
-                return Task.CompletedTask;
-            });
+            Set(map,"statsLabel",L("record.stats"));
+            map.Require<GameObject>("teams").SetActive(true);
+            view.Map.Require<GameText>("detailAlly").gameObject.SetActive(false);
+            view.Map.Require<GameText>("detailEnemy").gameObject.SetActive(false);
+            var stats=map.Require<GameButton>("stats");
+            stats.gameObject.SetActive(true);
+            stats.interactable=showStatistics!=null;
+            stats.Bind(scope,_=>OpenStatistics((JObject)detail["result"],scope));
+            view.Root.GetComponent<RecordsLayout>().SetLayoutHorizontal();
             try
             {
                 var avatars=new List<string>();

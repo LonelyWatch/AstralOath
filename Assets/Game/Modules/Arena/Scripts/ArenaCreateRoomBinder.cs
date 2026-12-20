@@ -15,7 +15,7 @@ namespace AstralOath.Client.Arena
         private readonly Action close;
         private readonly GameToastBinder toast;
         private BindingScope screen;
-        private bool chat;
+        private bool chat, canKeepPassword;
         private string rule;
 
         internal ArenaCreateRoomBinder(ArenaCreateRoom view, ILocaleService locale, Func<ArenaCreateRequest, CancellationToken, Task> submit, Action close, GameToastBinder toast)
@@ -27,19 +27,22 @@ namespace AstralOath.Client.Arena
             this.toast = toast;
         }
 
-        internal void Open(BindingScope screen, UIPanelBase.Panels panels)
+        internal void Open(BindingScope screen, UIPanelBase.Panels panels, ArenaRoomInfo current = null)
         {
             this.screen = screen;
             view.OpenScoped(panels,screen);
             view.Confirm.FeedbackSound = GameUiFeedback.Sound.Silent;
-            view.RoomName.SetTextWithoutNotify("");
-            view.Locked.SetIsOnWithoutNotify(false);
-            PasswordChanged(false);
-            view.Status.text = "";
-            SetChat(true);
-            SetRule("basic");
+            view.Title.text = locale.Resolve(current == null ? "arena.create" : "arena.draft.room_edit");
+            view.RoomName.SetTextWithoutNotify(current?.name ?? "");
+            view.Password.SetTextWithoutNotify("");
+            canKeepPassword = current?.requiresPassword == true;
+            view.Locked.SetIsOnWithoutNotify(canKeepPassword);
+            PasswordChanged(canKeepPassword);
+            view.Status.text = canKeepPassword ? locale.Resolve("arena.draft.room_keep_password") : "";
+            SetChat(current?.allowChat ?? true);
+            SetRule(current?.rule ?? "basic");
             Canvas.ForceUpdateCanvases();
-            view.Rules.horizontalNormalizedPosition = 1;
+            view.Rules.horizontalNormalizedPosition = Mathf.Clamp01(System.Array.IndexOf(ArenaLabels.Rules, rule) / (float)(ArenaLabels.Rules.Length - 1));
             var locked = view.Locked;
             locked.onValueChanged.AddListener(PasswordChanged);
             screen.Add(() => { if (locked) locked.onValueChanged.RemoveListener(PasswordChanged); });
@@ -90,7 +93,8 @@ namespace AstralOath.Client.Arena
         {
             string name = view.RoomName.text.Trim();
             string password = view.Locked.isOn ? view.Password.text : "";
-            if (name.Length < 1 || name.Length > 28 || (view.Locked.isOn && !ValidPassword(password)))
+            bool keep = canKeepPassword && view.Locked.isOn && password.Length == 0;
+            if (name.Length < 1 || name.Length > 28 || (view.Locked.isOn && !keep && !ValidPassword(password)))
             {
                 Reject(locale.Resolve(name.Length < 1 || name.Length > 28
                     ? "arena.error.invalid_name" : "arena.error.invalid_password"));
@@ -100,7 +104,7 @@ namespace AstralOath.Client.Arena
             view.Cancel.interactable = view.Dismiss.interactable = false;
             try { await submit(new ArenaCreateRequest
             {
-                name = name, password = password, rule = rule, allowChat = chat
+                name = name, password = keep ? null : password, rule = rule, allowChat = chat
             }, token); }
             catch (ArenaRequestException error) when (!token.IsCancellationRequested)
             {

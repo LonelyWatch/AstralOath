@@ -73,6 +73,22 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void ReplayUsesTheDungeonPausePrefabEvenForArchivedBattles()
+        {
+            var map = Load(Replay);
+            var options = map.Require<BindingMap>("options");
+            var source = PrefabUtility.GetCorrespondingObjectFromSource(options.gameObject);
+            Assert.That(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(source)),
+                Is.EqualTo("a2442b03521dab24e87d880f36a55fbb"));
+            Assert.That(options.gameObject.activeSelf, Is.False);
+            foreach (var key in new[] { "resume", "abandon", "restart", "close" })
+                Assert.That(options.Require<GameButton>(key), Is.Not.Null);
+            Assert.That(map.Require<GameObject>("controls"), Is.SameAs(map.Require<GameText>("progress").transform.parent.gameObject));
+            Assert.That(map.Require<GameObject>("nearGradient"), Is.SameAs(map.transform.Find("NearGradient").gameObject));
+            Assert.That(map.Require<GameObject>("farGradient"), Is.SameAs(map.transform.Find("FarGradient").gameObject));
+        }
+
+        [Test]
         public void ReplayFooterUsesTheNative120Of720Height()
         {
             var footer = (RectTransform)Load(Replay).Require<GameText>("progress").transform.parent;
@@ -167,7 +183,7 @@ namespace AstralOath.Client.Tests
                 hint.ForceMeshUpdate();
                 Assert.That(hint.isTextOverflowing, Is.False, "The full replay hint must fit in the original two-line band.");
                 CollectionAssert.AreEquivalent(new[] { "PreviousTurn", "Previous", "Pause", "Next", "NextTurn" },
-                    map.GetComponentsInChildren<GameButton>(true).Select(button => button.name));
+                    map.Require<GameObject>("controls").GetComponentsInChildren<GameButton>(true).Select(button => button.name));
             });
         }
 

@@ -379,10 +379,11 @@ namespace AstralOath.Editor
             return surface;
         }
 
-        private static void Cover(RectTransform parent, string name, Sprite sprite)
+        private static void Cover(RectTransform parent, string name, Sprite sprite, bool referenceBackdrop = false)
         {
             if (!sprite) return;
             var image = Picture(parent, name, sprite, 0, 0, 1, 1);
+            if (referenceBackdrop) SourceOverlay.ApplyBackdrop(image);
             var aspect = image.gameObject.AddComponent<AspectRatioFitter>();
             aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             aspect.aspectRatio = sprite.rect.width / sprite.rect.height;

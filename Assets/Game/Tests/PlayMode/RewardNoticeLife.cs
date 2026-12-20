@@ -117,7 +117,16 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.32f);
             render.Layer();Canvas.ForceUpdateCanvases();
             Assert.IsTrue(!flash,"The previous opening must release its effect layers");
-            Assert.That(view.Root.GetComponentInChildren<GameLongPress>(),Is.Null);
+            var drops=view.Root.GetComponentsInChildren<GameLongPress>();
+            Assert.That(drops.Length,Is.EqualTo(2));
+            drops[1].OnPointerDown(pointer);
+            yield return new WaitForSecondsRealtime(.2f);
+            var current=render.Root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+            Assert.That(current.Require<GameText>("tooltipName").text,Is.EqualTo("金币"));
+            Assert.That(current.GetComponentsInChildren<Graphic>().Any(g=>g.raycastTarget),Is.False);
+            drops[1].OnPointerUp(pointer);
+            Assert.That(view.Root.activeSelf,Is.True);
+            Assert.That(current.gameObject.activeSelf,Is.False);
             Assert.That(label.textInfo.lineCount,Is.EqualTo(1));
             OpacityTests.CaptureOverReference(render,"ShopGift","DailyReceipt");
             var quantity=view.Root.GetComponent<BindingMap>().Require<RectTransform>("grid").GetChild(1)

@@ -346,7 +346,15 @@ namespace AstralOath.Client.ChannelChat
             var messageList=Get<ScrollRect>("messages");
             var historyHeight=Get<LayoutElement>("historyHeight");
             if(!embedded){historyHeight.minHeight=messageList.viewport.rect.height;RefreshRowArt();return;}
-            float scale=width/924f;var drawer=Get<RectTransform>("drawer");drawer.anchorMin=drawer.anchorMax=drawer.pivot=Vector2.zero;drawer.anchoredPosition=Vector2.zero;drawer.sizeDelta=new Vector2(924,height/scale);drawer.localScale=Vector3.one*scale;
+            // The standalone drawer reserves extra space on the left for its outer frame.
+            // In a room, center the authored composer (x=78..906) with equal 29-unit insets.
+            const float inset=29f;
+            float scale=width/(906-78+2*inset);
+            var drawer=Get<RectTransform>("drawer");
+            drawer.anchorMin=drawer.anchorMax=drawer.pivot=Vector2.zero;
+            drawer.anchoredPosition=new Vector2((inset-78)*scale,0);
+            drawer.sizeDelta=new Vector2(924,height/scale);
+            drawer.localScale=Vector3.one*scale;
             var history=(RectTransform)Get<ScrollRect>("messages").transform.parent;history.anchorMin=Vector2.zero;history.anchorMax=Vector2.one;history.offsetMin=new Vector2(81,132);history.offsetMax=new Vector2(-24,-95);
             historyHeight.minHeight=messageList.viewport.rect.height;
             PlaceBottom((RectTransform)Get<GameButton>("emoji").transform,78,18);

@@ -18,7 +18,6 @@ using AstralOath.Client.Bootstrap;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
-using AstralOath.Client.Home;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -39,7 +38,6 @@ namespace AstralOath.Client.Tests
         private JObject detail;
         private JArray records,tape;
         private ILocaleService locale;
-        private HomeHeroArt art;
 
         [SetUp]
         public void LoadRecordedEvidence()
@@ -58,8 +56,6 @@ namespace AstralOath.Client.Tests
             Assert.That(text,Is.Not.Null);
             var labels=((JArray)JObject.Parse(text.text)["rows"]).OfType<JObject>().ToDictionary(x=>(string)x["key"],x=>(string)x["text"]);
             locale=new LocaleService(new Dictionary<string,IReadOnlyDictionary<string,string>>{{"zh-Hans",labels}},"zh-Hans","ja","ja");
-            art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-            Assert.That(art,Is.Not.Null,"Screenshots use actual hero portraits, not placeholder squares.");
             output=Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
             if(string.IsNullOrEmpty(output))output=Path.GetFullPath(Path.Combine(Application.dataPath,"../.artifacts/battle-record-review/ClientReview/Captures"));
             Directory.CreateDirectory(output);
@@ -220,11 +216,17 @@ namespace AstralOath.Client.Tests
                 foreach(int i in new[]{0,1,3,4})
                     Assert.That(teams.Require<UnityEngine.UI.Image>("preban"+i).gameObject.activeInHierarchy,Is.EqualTo(hasDraft));
                 Click(teams,"stats");
-                yield return null;
-                Assert.That(map.Require<GameText>("detailAlly").gameObject.activeInHierarchy,Is.True);
+                yield return Until(()=>ResultPage(map),"Statistics should open the real battle result page.");
+                var result=ResultPage(map);
+                Assert.That(result.Require<GameObject>("statistics").activeInHierarchy,Is.True);
+                Assert.That(result.Require<GameButton>("confirm").gameObject.activeInHierarchy,Is.False);
+                Assert.That(result.Require<GameButton>("details").gameObject.activeInHierarchy,Is.False);
+                Assert.That(map.Require<GameText>("detailAlly").gameObject.activeInHierarchy,Is.False);
+                Assert.That(result.GetComponent<AudioSource>().clip,Is.Null);
+                yield return new WaitForSecondsRealtime(.9f);
                 if (clip.Length == 0) stage.Capture(output,mode=="arena"?"MockStats":"TowerStats",mock:true);
-                Click(teams,"stats");
-                yield return null;
+                Click(result,"close");
+                yield return Until(()=>!ResultPage(map),"Close statistics without dismissing the underlying match.");
                 Assert.That(teams.Require<GameObject>("teams").activeInHierarchy,Is.True);
                 Click(map,"detailClose");
                 yield return Until(()=>!map.Require<GameObject>("detail").activeSelf,"Close record");
@@ -245,13 +247,31 @@ namespace AstralOath.Client.Tests
             yield return Until(()=>map.Require<GameObject>("detail").activeInHierarchy&&map.Require<GameButton>("detailReplay").IsInteractable(),"The real result popup did not finish opening.");
             yield return new WaitForSecondsRealtime(.5f);
             Assert.That(map.Require<BindingMap>("lineup").Require<GameText>("matchNumber").text,Does.Contain((string)detail["record"]["number"]));
-            foreach(int side in new[]{0,1}){
-                string column=map.Require<GameText>(side==0?"detailAlly":"detailEnemy").text;
-                foreach(var unit in ((JArray)detail["result"]["units"]).OfType<JObject>().Where(u=>(int)u["slot"]["side"]==side)){
-                    Assert.That(column,Does.Contain(Hero((string)unit["definitionId"])));
-                    Assert.That(column,Does.Contain(((long)unit["contribution"]["damage"]).ToString("N0",CultureInfo.InvariantCulture)));
+            Click(map.Require<BindingMap>("lineup"),"stats");
+            yield return Until(()=>ResultPage(map),"Battle statistics did not open.");
+            var stats=ResultPage(map);
+            yield return new WaitForSecondsRealtime(.9f);
+            var units=detail["result"]["units"].OrderBy(u=>(int)u["slot"]["side"]).ThenBy(u=>(int)u["slot"]["position"]).ToArray();
+            for(int tab=0;tab<3;tab++)
+            {
+                Click(stats,"tab"+tab);
+                Assert.That(stats.Require<GameObject>("selected"+tab).activeSelf,Is.True);
+                if(tab==0)continue;
+                var keys=tab==1?new[]{"damage","damageTaken","healing"}:new[]{"debuffs","buffs","revives"};
+                for(int i=0;i<units.Length;i++)
+                {
+                    var column=stats.Require<BindingMap>("unit"+i);
+                    Assert.That(column.Require<Image>("face").sprite,Is.SameAs(global::AstralOath.Editor.TestCharacterArt.Thumb((string)units[i]["definitionId"])));
+                    for(int j=0;j<keys.Length;j++)
+                    {
+                        long value=(long)units[i]["contribution"][keys[j]];
+                        Assert.That(column.Require<GameText>("amount"+j).text,Is.EqualTo(value==0?"":value.ToString("N0",CultureInfo.InvariantCulture)));
+                    }
                 }
             }
+            Click(stats,"close");
+            yield return Until(()=>!ResultPage(map),"Statistics did not close.");
+            Assert.That(peer.Requests.Any(r=>r.Target.Contains("/replay?")),Is.False);
             stage.Capture(output,"RecordResult");
             Click(map,"detailReplay");yield return Until(()=>played!=null,"Replay was not scheduled from the selected result.");
             Assert.That(JToken.DeepEquals(played,detail),Is.True,"Do not replace frozen presentation/rules/initial/final data with a current battle.");
@@ -398,7 +418,7 @@ namespace AstralOath.Client.Tests
             bool? paused=null;var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");Assert.That(prefab,Is.Not.Null);
             var move=type.GetMethod("Step",Members);
             var canMove=type.GetMethod("CanStep",Members);
-            Activator.CreateInstance(binder,Members,null,new object[]{stage.Root.transform,prefab,session,new Func<string,string>(locale.Resolve),
+            var controls=Activator.CreateInstance(binder,Members,null,new object[]{stage.Root.transform,prefab,session,new Func<string,string>(locale.Resolve),
                 new Action<bool>(p=>paused=p),new Func<int,bool>(d=>(bool)canMove.Invoke(session,new object[]{d,false})),
                 new Action<int>(d=>move.Invoke(session,new object[]{d,false}))},CultureInfo.InvariantCulture);
             var bar=stage.Root.GetComponentsInChildren<BindingMap>(true).Single(m=>m.name=="ReplayBar");
@@ -407,9 +427,28 @@ namespace AstralOath.Client.Tests
             yield return null;
             Assert.That(bar.Require<GameText>("progress").text,Is.EqualTo(string.Format(CultureInfo.InvariantCulture,
                 locale.Resolve("record.replay.turn"),(int)detail["initial"]["turnNumber"],(int)detail["result"]["turnNumber"])));
+            var strip=(RectTransform)bar.Require<GameObject>("controls").transform;
+            var camera=strip.GetComponentInParent<Canvas>().worldCamera;
+            var press=binder.GetMethod("HandlePress",Members);
+            void Tap(Vector2 point,bool overUi=false)=>press.Invoke(controls,new object[]{point,overUi});
+            var center=RectTransformUtility.WorldToScreenPoint(camera,bar.transform.position);
+            void CheckVisible(bool visible)
+            {
+                Assert.That(strip.GetComponent<CanvasGroup>().blocksRaycasts,Is.EqualTo(visible));
+                Assert.That(strip.GetComponent<CanvasGroup>().alpha,Is.EqualTo(visible?1f:0f));
+                Assert.That(bar.Require<GameObject>("nearGradient").activeSelf,Is.EqualTo(visible));
+                Assert.That(bar.Require<GameObject>("farGradient").activeSelf,Is.EqualTo(visible));
+            }
+            Tap(RectTransformUtility.WorldToScreenPoint(camera,strip.TransformPoint(strip.rect.center)));
+            CheckVisible(true);
+            Tap(center,true);CheckVisible(true);
+            Tap(center);CheckVisible(false);
+            Assert.That(bar.Require<GameButton>("pause").IsInteractable(),Is.False);
+            Tap(center);CheckVisible(true);
             tick.Invoke(session,new object[]{0d,true,true});double remaining=clock.RemainingSeconds;
             Assert.That(remaining,Is.GreaterThan(0),"Use a real recorded decision delay, not a synthetic zero-wait tape.");
             Click(bar,"pause");Assert.That(clock.Paused,Is.True);Assert.That(paused,Is.True);
+            Tap(center);CheckVisible(false);Tap(center);CheckVisible(true);Assert.That(clock.Paused,Is.True);
             Assert.That(tick.Invoke(session,new object[]{999d,true,true}),Is.Null);Assert.That(clock.RemainingSeconds,Is.EqualTo(remaining));
             yield return null;stage.Capture(output,"ReplayPaused");
             Click(bar,"pause");Assert.That(paused,Is.False);
@@ -584,9 +623,16 @@ namespace AstralOath.Client.Tests
         }
 
         private BattleRecordsBinder Binder(BattleRecords view,BattleRecordApi api,Func<Task> back,Func<JObject,string,CancellationToken,Task> play,Func<string,bool> available)=>
-            new BattleRecordsBinder(view,api,locale,null,Hero,back,play,available,global::AstralOath.Editor.TestCharacterArt.Open(view.Root),
+            new BattleRecordsBinder(view,api,locale,null,(result,owner)=>
+            {
+                var assets=AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstrOaOnlTransit4EDB.asset");
+                IDisposable panel=null;
+                panel=BattlePartyStats.OpenRecord(view.Root.transform,assets,result,global::AstralOath.Editor.TestCharacterArt.Thumb,()=>panel.Dispose());
+                owner.Add(panel.Dispose);
+                return Task.CompletedTask;
+            },back,play,available,global::AstralOath.Editor.TestCharacterArt.Open(view.Root),
                 AssetDatabase.LoadAssetAtPath<ArenaDraftArt>("Assets/Game/Modules/Arena/Configs/ArenaDraftArt.asset"));
-        private string Hero(string id)=>art.heroes.FirstOrDefault(h=>h.id==id)?.name??id;
+        private static BindingMap ResultPage(BindingMap map)=>map.GetComponentsInChildren<BindingMap>().SingleOrDefault(m=>m.name=="BattleResult");
         private static BindingMap[] Rows(BindingMap root)=>root.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.gameObject!=root.Require<GameObject>("row")).Select(t=>t.GetComponent<BindingMap>()).Where(m=>m).ToArray();
         private BindingMap RowFor(BindingMap root,string id)=>Rows(root).Single(m=>m.Require<GameText>("number").text.EndsWith(records.OfType<JObject>().Single(r=>(string)r["id"]==id)["number"].ToString(),StringComparison.Ordinal));
         private static void Click(BindingMap map,string key){var button=map.Require<GameButton>(key);Assert.That(button.isActiveAndEnabled&&button.IsInteractable(),Is.True,"Real button is not available: "+key);button.onClick.Invoke();}

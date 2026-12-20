@@ -25,10 +25,12 @@ namespace AstralOath.Client.Arena
         public bool banProtection;
         public string firstPick;
     }
+    [Serializable, Preserve] public sealed class ArenaRoomSeats { public string left, right; }
     [Serializable, Preserve] public sealed class ArenaRoomState
     {
         public ArenaRoomInfo room;
         public ArenaPlayer[] members;
+        public ArenaRoomSeats seats;
         public bool supportsDraftReady;
         public string[] readyPlayerIds;
     }
@@ -56,6 +58,7 @@ namespace AstralOath.Client.Arena
 
         [Serializable, Preserve] private sealed class DraftStart { public string requestId; public bool requireReady; }
         [Serializable, Preserve] private sealed class DraftReady { public bool ready; }
+        [Serializable, Preserve] private sealed class RoomEdit { public string name, password, rule; public bool allowChat, keepPassword; }
         [Serializable, Preserve] private sealed class PrebanSettings { public int prebanCount; }
         [Serializable, Preserve] private sealed class FirstPickSettings { public string firstPick; }
         [Serializable, Preserve] private sealed class ProtectionSettings { public bool banProtection; }
@@ -242,6 +245,14 @@ namespace AstralOath.Client.Arena
                 new DraftStart { requestId = Guid.NewGuid().ToString("N"), requireReady = requireReady }, token);
         internal Task<ArenaRoomState> SetReadyAsync(string id, bool ready, CancellationToken token) =>
             Send<ArenaRoomState>(Room(id) + "/draft/ready", new DraftReady { ready = ready }, token);
+        internal Task<ArenaRoomState> SetSeatsAsync(string id, string left, string right, CancellationToken token) =>
+            Send<ArenaRoomState>(Room(id) + "/seats", new ArenaRoomSeats { left = left ?? "", right = right ?? "" }, token);
+        internal Task<ArenaRoomState> EditRoomAsync(string id, ArenaCreateRequest edit, CancellationToken token) =>
+            Send<ArenaRoomState>(Room(id) + "/settings", new RoomEdit
+            {
+                name = edit.name, rule = edit.rule, allowChat = edit.allowChat, password = edit.password ?? "",
+                keepPassword = edit.password == null
+            }, token);
         internal Task<ArenaRoomState> SetPrebanCountAsync(string id, int count, CancellationToken token) =>
             SaveDraftSettingAsync(id, new PrebanSettings { prebanCount = count }, token);
         internal Task<ArenaRoomState> SetFirstPickAsync(string id, string seat, CancellationToken token) =>

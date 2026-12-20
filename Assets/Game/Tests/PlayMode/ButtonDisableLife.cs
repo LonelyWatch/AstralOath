@@ -160,6 +160,27 @@ namespace AstralOath.Client.Tests
             finally{Object.Destroy(events);}
         }
 
+        [UnityTest]
+        public IEnumerator InspectionLocksClicksWithoutFlashingThePortraitOrDescendants()
+        {
+            using var f = new Fixture(Selectable.Transition.ColorTint);
+            using var owner = new BindingScope(CancellationToken.None);
+            var pending = new TaskCompletionSource<bool>();
+            int calls = 0;
+            f.Button.KeepBrightnessOnPress = true;
+            f.Button.Bind(owner, _ => { calls++; return pending.Task; }, () => false);
+            f.Button.onClick.Invoke();
+            f.Button.onClick.Invoke();
+            Assert.AreEqual(1, calls);
+            Assert.False(f.Button.IsInteractable());
+            f.AssertNeutral();
+            yield return null;
+            f.AssertNeutral();
+            pending.SetResult(true);
+            yield return null;
+            f.AssertDim();
+        }
+
         private sealed class Fixture : IDisposable
         {
             public readonly GameObject Canvas=new GameObject("DisableCanvas",typeof(RectTransform),typeof(Canvas));

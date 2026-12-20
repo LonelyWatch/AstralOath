@@ -157,6 +157,79 @@ namespace AstralOath.Client.Tests
             renderer = (Renderer)body.GetValue(actor); renderer.GetPropertyBlock(block);
             Assert.That(!block.HasFloat(Shader.PropertyToID("_PresentationOpacity")) || block.GetFloat("_PresentationOpacity") == 1f, Is.True);
         }
+        [UnityTest] public IEnumerator DefeatWaitsForTheForegroundFlashThenDarkensAndFadesInView()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            simulation.GetType().GetMethod("SetPaused").Invoke(simulation, new object[] { true });
+            var views = (IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation);
+            var victim = views["enemy-1"];
+            var actor = (BattlePreviewActor)victim.GetType().GetProperty("Actor").GetValue(victim);
+            var body = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(actor);
+            var presentation = simulation.GetType().GetField("skillPresentation", Private).GetValue(simulation);
+            var stage = (BattleCinematicStage)presentation.GetType().GetField("cinematic", Private).GetValue(presentation);
+            var props = new MaterialPropertyBlock();
+            void Tick(float seconds)
+            {
+                simulation.GetType().GetMethod("AdvancePresentation", Private).Invoke(simulation, new object[] { seconds });
+                body.GetPropertyBlock(props);
+            }
+            // Full-screen foreground DARK covers the terminal hit for longer than the entire death.
+            stage.Begin(actor.transform, Array.Empty<Transform>(), false);
+            stage.Play(new Newtonsoft.Json.Linq.JObject
+            {
+                ["etty"] = "DARK", ["color"] = "255,255,255,255", ["globalZ"] = 1, ["duration"] = 1000
+            });
+            victim.GetType().GetMethod("SetHealth").Invoke(victim, new object[] { 0L, 1000 });
+            actor.PlayBattleAnimation("attacked");
+            victim.GetType().GetMethod("BeginDeath").Invoke(victim, null);
+            victim.GetType().GetMethod("Show").Invoke(victim, new object[] { false });
+            Tick(.8f);
+            Assert.That(props.GetFloat("_PresentationBrightness"), Is.EqualTo(1f));
+            Assert.That(props.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
+            stage.Reset();
+            var size = new Vector2Int(1280, 720);
+            Capture("defeat-after-flash-000", size);
+            Tick(.1f);
+            Assert.That(props.GetFloat("_PresentationBrightness"), Is.InRange(.01f, .95f));
+            Capture("defeat-after-flash-010", size);
+            Tick(.15f);
+            Assert.That(props.GetFloat("_PresentationBrightness"), Is.LessThan(.025f));
+            Assert.That(props.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
+            Capture("defeat-after-flash-025", size);
+            Tick(.23f);
+            Assert.That(props.GetFloat("_PresentationOpacity"), Is.InRange(.01f, .99f));
+            Capture("defeat-after-flash-048", size);
+            Tick(.2f);
+            Assert.That(props.GetFloat("_PresentationOpacity"), Is.Zero);
+            Capture("defeat-after-flash-068", size);
+            yield break;
+        }
+
+        [UnityTest] public IEnumerator TurnRefreshLeavesRetiredSkeletonsAsleepUntilRevival()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var match = (BattleMatch)simulation.GetType().GetField("match", Private).GetValue(simulation);
+            var views = (IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation);
+            var victim = views["enemy-1"];
+            var actor = (BattlePreviewActor)victim.GetType().GetProperty("Actor").GetValue(victim);
+            var roster = match.Snapshot.Units;
+            var fallen = roster.Single(u => u.InstanceId == "enemy-1");
+            typeof(BattleUnitSnapshot).GetField("<CurrentHealth>k__BackingField", Private).SetValue(fallen, 0);
+            void Call(string method, params object[] args) => victim.GetType().GetMethod(method).Invoke(victim, args);
+            Call("BeginDeath");
+            Call("TickVisual", 10f);
+            var player = typeof(BattlePreviewActor).GetField("player", Private);
+            Assert.That(player.GetValue(actor), Is.Null);
+            for (int i = 0; i < 2; i++)
+            {
+                simulation.GetType().GetMethod("ReconcileRoster", Private).Invoke(simulation, new object[] { roster });
+                Assert.That(player.GetValue(actor), Is.Null, "A retained dead slot must not parse its skeleton for each new turn.");
+            }
+            Call("Show", true);
+            Assert.That(player.GetValue(actor), Is.Not.Null);
+            yield break;
+        }
+
         [UnityTest] public IEnumerator RealSceneDamageTailDeathRemovalAndSameFrameRevival()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);

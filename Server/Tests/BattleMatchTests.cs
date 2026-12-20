@@ -96,7 +96,7 @@ public sealed class BattleMatchTests
         Assert.Null(result.Snapshot.CurrentActorId);
         Assert.False(result.Snapshot.GetUnit("enemy").IsAlive);
         Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.Action && item.PresentationId == "strike.fx");
-        Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.Damage && item.Amount == 100);
+        Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.Damage && item.Amount == 500 && item.RemainingHealth == 0);
         Assert.Contains(result.Events, item => item.Kind == BattleFlowEventKind.UnitDefeated && item.TargetId == "enemy");
         Assert.Equal(BattleFlowEventKind.BattleEnded, result.Events[^1].Kind);
         Assert.Equal(BattleCommandStatus.BattleEnded, match.Submit(Command(2, "ally", "enemy")).Status);

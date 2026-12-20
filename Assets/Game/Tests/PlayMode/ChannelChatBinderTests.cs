@@ -44,14 +44,14 @@ namespace AstralOath.Client.Tests
         {
             public readonly GameObject canvas;public readonly BindingScope scope=new BindingScope(default);public readonly Api api;public readonly ChannelChatSession session;private readonly bool ownsSession;public ChatView view;public ChannelChatBinder binder;public int closes;public string selected,unavailable;
             public Fixture(Api api,ChannelChatSession sharedSession=null){this.api=api;ownsSession=sharedSession==null;session=sharedSession??new ChannelChatSession(api);canvas=new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Channel chat test canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;}
-            public async Task Open(Func<string,Sprite> avatarArt=null,CharacterUiArt characterArt=null,Func<string,string,Sprite> rewardIcon=null)
+            public async Task Open(Func<string,Sprite> avatarArt=null,CharacterUiArt characterArt=null,Func<string,string,Sprite> rewardIcon=null,bool embedded=false)
             {
                 GameObject prefab=null;
 #if UNITY_EDITOR
                 prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab");
 #endif
                 Assert.That(prefab,Is.Not.Null);var registry=new UIViewRegistry();registry.Register<ChatView>();view=await registry.CreateAsync<ChatView>(new Assets{prefab=prefab},canvas.transform,scope);
-                binder=new ChannelChatBinder(view,scope,session,()=>closes++,value=>unavailable=value,value=>selected=value,()=>"self",avatarArt:avatarArt,characterArt:characterArt){RewardIcon=rewardIcon};await binder.OpenAsync(default);
+                binder=new ChannelChatBinder(view,scope,session,()=>closes++,value=>unavailable=value,value=>selected=value,()=>"self",avatarArt:avatarArt,characterArt:characterArt,embedded:embedded){RewardIcon=rewardIcon};await binder.OpenAsync(default);
             }
             public void Click(string key)=>view.Map.Require<GameButton>(key).onClick.Invoke();
             public void Dispose(){scope.Dispose();if(ownsSession)session.Dispose();UnityEngine.Object.DestroyImmediate(canvas);}
@@ -59,6 +59,30 @@ namespace AstralOath.Client.Tests
         private static ChatMessage Message(string id,string player,string text,int channel=1)=>new ChatMessage{id=id,kind="text",text=text,channel=channel,createdAt=DateTimeOffset.UtcNow.ToString("O"),player=new ChatSender{id=player,displayName="<b>"+player+"</b>",avatarId="c1001"}};
         private static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;if(task.IsFaulted)throw task.Exception.InnerException;Assert.That(task.IsCanceled,Is.False);}
 #if UNITY_EDITOR
+        [UnityTest] public IEnumerator EmbeddedChannelCentersComposerAndHistory()
+        {
+            using var fixture=new Fixture(new Api());
+            yield return Done(fixture.Open(embedded:true));
+            var map=fixture.view.Map;
+            var root=(RectTransform)fixture.view.Root.transform;
+            foreach(float width in new[]{760f,935f,608f})
+            {
+                root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                var corners=new Vector3[4];
+                float Edge(RectTransform item,int index)
+                {
+                    item.GetWorldCorners(corners);
+                    return root.InverseTransformPoint(corners[index]).x;
+                }
+                float left=Edge((RectTransform)map.Require<GameButton>("emoji").transform,0)-root.rect.xMin;
+                float right=root.rect.xMax-Edge((RectTransform)map.Require<GameButton>("send").transform,2);
+                Assert.That(left,Is.EqualTo(right).Within(2f));
+                Assert.That(Edge(map.Require<ScrollRect>("messages").viewport,0)-root.rect.xMin,Is.EqualTo(left).Within(5f));
+            }
+        }
+
         [UnityTest] public IEnumerator HeroRewardAndAvatarReleaseWhenTheirRowsLeaveView() => Done(ScopedRowArt());
         private async Task ScopedRowArt()
         {

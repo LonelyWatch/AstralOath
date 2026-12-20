@@ -113,9 +113,9 @@ namespace AstralOath.Client.Shop
                 commerceCategory = category;
                 Render(next);
                 view.Get<ScrollRect>("list").horizontalNormalizedPosition = 0;
-                view.Get<GameText>("status").text = "";
+                notice.Hide();
             }
-            catch (IOException) { if (!wait.IsCancellationRequested && generation == catalogRead) view.Get<GameText>("status").text = locale.Resolve("shop.network"); }
+            catch (IOException) { if (!wait.IsCancellationRequested && generation == catalogRead) Feedback(locale.Resolve("shop.network")); }
         }
 
         Task NavigateCommerce(string key, CancellationToken token)
@@ -306,7 +306,7 @@ namespace AstralOath.Client.Shop
                         purchasePage.Token.ThrowIfCancellationRequested();
                         if (page != purchasePage || generation != catalogRead) return;
                         Render(next);
-                        view.Get<GameText>("status").text = string.Format(locale.Resolve("shop.received"), offer.name);
+                        Feedback(string.Format(locale.Resolve("shop.received"), offer.name));
                     }, token => commerceRead(commerceCategory, token),
                     async grant =>
                     {
@@ -324,8 +324,7 @@ namespace AstralOath.Client.Shop
             {
                 InspectArtifact(offer.artifactId,origin);return;
             }
-            var map = view.Get<BindingMap>("itemTooltip");
-            map.gameObject.SetActive(true);
+            var map = ShowInspection();
             string resource = offer.material;
             string kind = locale.Resolve(offer.period == "directory" ? "commerce.kind.selectbox" : ShopPurchaseBinder.KindKey(resource));
             string name = resource == "energy" || resource == "flags" ? locale.Resolve("commerce.item." + resource)
@@ -336,6 +335,25 @@ namespace AstralOath.Client.Shop
             string description = offer.period == "directory" ? string.Join("\n", offer.entries ?? Array.Empty<string>()) : offer.description;
             ItemTooltipBinder.Show(map, origin, kind, name, description ?? "", 375,
                 string.Format(locale.Resolve("commerce.ownedTooltip"), offer.owned), preferRight: false);
+        }
+
+        BindingMap ShowInspection()
+        {
+            var map = view.Get<BindingMap>("itemTooltip");
+            // The press belongs to the product until release. A raycastable tooltip immediately triggers pointer exit.
+            foreach (var graphic in map.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget=false;
+            map.transform.SetAsLastSibling();
+            map.gameObject.SetActive(true);
+            return map;
+        }
+
+        void InspectPackItem(string id, Image icon, Image frame)
+        {
+            var map=ShowInspection();
+            map.Require<Image>("tooltipIcon").sprite=icon.sprite;
+            map.Require<Image>("tooltipItemBackground").sprite=frame.sprite;
+            ItemTooltipBinder.Show(map,icon.rectTransform,locale.Resolve(ShopPurchaseBinder.KindKey(id)),
+                locale.Resolve("shop.rewardName."+id),"",285,null,true);
         }
 
         void HideInspection()

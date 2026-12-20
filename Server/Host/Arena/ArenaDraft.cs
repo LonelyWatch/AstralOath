@@ -19,6 +19,7 @@ internal sealed class ArenaDraft
     public string PresentationArchiveId { get; init; } = "";
     public required string Id { get; init; }
     public required string StartRequestId { get; init; }
+    public string? StartedBy { get; init; }
     public required string RoomId { get; init; }
     public required string FirstPick { get; init; }
     public required int PrebanCount { get; init; }
@@ -142,6 +143,12 @@ internal sealed class ArenaDraft
         Advance("cancelled", DateTimeOffset.UtcNow);
         return true;
     }
+
+    public ArenaDraftView StartView(ArenaPlayer player, ArenaBattleCatalog catalog) =>
+        player.Id == Host.Player.Id || player.Id == Guest.Player.Id ? View(player, catalog) : SpectatorView(catalog);
+
+    public ArenaDraftView SpectatorView(ArenaBattleCatalog catalog) =>
+        View(Host.Player, catalog) with { MySide = "spectator", Host = SeatView(Host, false) };
 
     public ArenaDraftView View(ArenaPlayer player, ArenaBattleCatalog catalog)
     {

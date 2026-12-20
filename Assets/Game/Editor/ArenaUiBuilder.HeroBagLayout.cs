@@ -28,7 +28,7 @@ namespace AstralOath.Editor
         private static List<(string Key, Object Target)> BuildNativeHeroBag(RectTransform bag)
         {
             Paint(bag, null, Deep, true);
-            Cover(bag, "Native inventory background", InventoryArt("base_inventory"));
+            Cover(bag, "Native inventory background", InventoryArt("base_inventory"), referenceBackdrop: true);
             Paint(BagArea(bag, "Category divider", 109.5f, 67, 1, 653), null, new Color32(255, 255, 255, 1));
 
             var bindings = new List<(string Key, Object Target)>();

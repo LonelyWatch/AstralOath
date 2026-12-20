@@ -26,6 +26,21 @@ namespace AstralOath.Client.BattleScene
             public TextAsset skeleton;
             public TextAsset atlas;
             public Texture2D page;
+            private SkeletonPlayerSource preparedResult;
+
+            internal async Task PrepareResultAsync(BindingScope owner)
+            {
+                owner.Token.ThrowIfCancellationRequested();
+                // Victory and defeat share one large export. Parse at unit scale on
+                // the worker and scale only the fresh player for each result panel.
+                var source = CreateSource(1f);
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(owner.Token);
+                timeout.CancelAfter(TimeSpan.FromSeconds(15));
+                await new SkeletonPlayerFactory().PrepareAsync(source, timeout.Token);
+                timeout.Token.ThrowIfCancellationRequested();
+                preparedResult = source;
+                owner.Add(() => { if (ReferenceEquals(preparedResult, source)) preparedResult = null; });
+            }
 
             internal SkeletonPlayerSource CreateSource(float scale)
             {
@@ -35,7 +50,9 @@ namespace AstralOath.Client.BattleScene
 
             internal ISkeletonPlayer Create(Transform anchor, string name, float scale, int sortingOrder)
             {
-                var player = new SkeletonPlayerFactory().Create(CreateSource(scale), anchor);
+                var source = preparedResult ?? CreateSource(scale);
+                var player = new SkeletonPlayerFactory().Create(source, anchor);
+                if (preparedResult != null) player.Root.transform.localScale = Vector3.one * scale;
                 player.Root.name = global::AstralOath.Client.Core.NodeLabel.Format(name);
                 var renderer = player.Root.GetComponent<MeshRenderer>();
                 var canvas = anchor.GetComponentInParent<Canvas>();
@@ -168,11 +185,13 @@ namespace AstralOath.Client.BattleScene
 
         public bool IsPaused => simulation?.IsPaused ?? false;
         public void PauseBattle() => binder?.PauseBattle();
+        private ReplayBarBinder replayBar;
         internal void InstallReplayControls(GameObject prefab,ReplayBattleSession replay,Func<string,string> label)
         {
             if(online?.IsReplay!=true||simulation==null)throw new InvalidOperationException("Read-only playback must be installed before its controls.");
-            new ReplayBarBinder(hud.transform,prefab,replay,label,simulation.SetPaused,simulation.CanStepReplay,simulation.StepReplay);
-            binder.ConfigureReplayMenu(replay,label);
+            replayBar=new ReplayBarBinder(hud.transform,prefab,replay,label,simulation.SetPaused,simulation.CanStepReplay,simulation.StepReplay);
+            replay.Scope.Add(()=>replayBar=null);
+            binder.ConfigureReplayMenu(replay,label,replayBar);
         }
         public void ResumeBattle() => binder?.ResumeBattle();
         public void RestartBattle() => StartBattle();
@@ -831,6 +850,7 @@ namespace AstralOath.Client.BattleScene
             LayoutOnlineArrivalTitle();
             // EventSystem.Update must use the camera and screen-space HUD pose from the same
             // rendered frame. Advance the cinematic camera only after this frame's input.
+            replayBar?.ReadPointer();
             arrival?.Tick(Time.unscaledDeltaTime);
             simulation?.Tick(EntryFrameDelta(Time.unscaledDeltaTime,online?.PresentationMode==OnlineBattleMode.Dungeon&&!dungeonArrivalComplete));
             if (!IsPaused) binder?.Tick(Time.unscaledDeltaTime);

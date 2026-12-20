@@ -218,6 +218,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     Release();
                     var panel = held = new SocialPanel(parent, 215, scope.Token, fadePortal:false);
+                    panel.Parent.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
                     ObserveSocial(panel.OpenAsync(async opening =>
                     {
                         var info = await panel.CreateViewAsync<ArtifactInformation>(views, assets, opening);
@@ -417,6 +418,7 @@ namespace AstralOath.Client.FoundationDemo
             var notice = new RewardNoticeBinder.Presentation
             {
                 Title = locale.Resolve("shop.reward"),
+                ItemTooltip = map ? map.Require<BindingMap>("itemTooltip") : null,
                 CloseLabel = SocialLabels.Text("dismiss")
             };
             if (mailed)
@@ -434,6 +436,8 @@ namespace AstralOath.Client.FoundationDemo
                 notice.Message = locale.Resolve("shop.directRewards");
                 notice.Items = receipt.rewards.Select(row => new RewardNoticeBinder.Item
                 {
+                    Name = locale.Resolve("shop.rewardName." + row.id),
+                    Kind = locale.Resolve(ShopPurchaseBinder.KindKey(row.id)),
                     Icon = art.Icon(row.id switch
                     {
                         "energy" => "to_stamina", "gold" => "token_gold",

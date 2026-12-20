@@ -130,6 +130,18 @@ internal static class ArenaEndpoints
         });
         authenticated.MapGet("/rooms/{id}", async (string id, HttpContext http, ArenaStore store, CancellationToken cancellation) =>
             Results.Ok(await store.ReadRoom(RoomId(id), Player(http), cancellation)));
+        authenticated.MapPost("/rooms/{id}/settings", async (string id, ArenaEditRoomRequest request, HttpContext http,
+            ArenaStore store, ArenaBattleCatalog catalog, CancellationToken cancellation) =>
+        {
+            var name = Normalize(request.Name, 28, "invalid_room");
+            var password = string.IsNullOrEmpty(request.Password) ? null : request.Password;
+            if (password != null && (request.KeepPassword || !IsPin(password)) ||
+                request.Rule is null || !Rules.Contains(request.Rule) || !request.AllowChat.HasValue)
+                throw new ArenaProblem(400, "invalid_room");
+            return Results.Ok(await store.EditRoom(RoomId(id), Player(http), name, password, request.KeepPassword,
+                request.AllowChat.Value, request.Rule, catalog, cancellation,
+                PresentationGate.RequireClient(catalog.PresentationArchiveId, http.Request.Headers[PresentationGate.Header])));
+        }).WithMetadata(new RequestSizeLimitAttribute(1024));
         authenticated.MapPost("/rooms/{id}/join", async (string id, ArenaJoinRequest? request, HttpContext http, ArenaStore store,
             ArenaBattleCatalog catalog, CancellationToken cancellation) =>
         {
@@ -214,6 +226,7 @@ internal sealed record ArenaPlayerRequest(string? DisplayName, string? AvatarId)
 internal sealed record ArenaCreateRoomRequest(string? Name, string? Password, bool AllowChat, string? Rule,
     int? PrebanCount, string? FirstPick, bool? BanProtection);
 internal sealed record ArenaJoinRequest(string? Password);
+internal sealed record ArenaEditRoomRequest(string? Name, string? Password, bool KeepPassword, bool? AllowChat, string? Rule);
 internal sealed record ArenaChatRequest(string? Text, string? Kind, string? StickerId);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record ArenaTelemetryRequest(string? EventId, string? Name);
@@ -221,7 +234,9 @@ internal sealed record ArenaPlayer(string Id, string DisplayName, string AvatarI
 internal sealed record ArenaSession(string Token, ArenaPlayer Player);
 internal sealed record ArenaRoom(string Id, string Name, ArenaPlayer Host, bool RequiresPassword, bool AllowChat,
     string Rule, int MemberCount, int Capacity, DateTime CreatedAt, int PrebanCount, string FirstPick, bool BanProtection);
-internal sealed record ArenaRoomState(ArenaRoom Room, IReadOnlyList<ArenaPlayer> Members, IReadOnlyList<string> ReadyPlayerIds)
+internal sealed record ArenaRoomSeats(string Left, string Right);
+internal sealed record ArenaRoomState(ArenaRoom Room, IReadOnlyList<ArenaPlayer> Members, IReadOnlyList<string> ReadyPlayerIds,
+    ArenaRoomSeats Seats)
 {
     public bool SupportsDraftReady => true;
 }

@@ -31,7 +31,7 @@ namespace AstralOath.Editor
         {
             var outer = Root("ArenaDraft");
             Paint(outer, null, Color.black, true);
-            Cover(outer, "Native selection background", DraftSprite("base_pvplive_vs"));
+            Cover(outer, "Native selection background", DraftSprite("base_pvplive_vs"), referenceBackdrop: true);
             var root = Area(outer, "Native reference layout", 0, 0, 1, 1);
             root.anchorMin = root.anchorMax = new Vector2(.5f, .5f);
             root.sizeDelta = new Vector2(1920, 1080);

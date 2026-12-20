@@ -236,6 +236,8 @@ namespace AstralOath.Client.Tests
                 {
                     var material=renderer.sharedMaterial;if(!material)continue;
                     Assert.That(material.GetFloat("_PremultipliedAlpha"),Is.EqualTo(1));
+                    Assert.That(material.GetFloat("_PresentationOpacity"), Is.InRange(0f, .02f),
+                        "The simultaneous particle burst must not cover the black pose before the body fades.");
                     int dst=material.GetInt("_DstBlend");if(dst==(int)BlendMode.OneMinusSrcAlpha)normal++;else if(dst==(int)BlendMode.One)additive++;
                 }
                 Assert.That(normal,Is.EqualTo(6));Assert.That(additive,Is.EqualTo(1));

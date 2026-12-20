@@ -15,8 +15,6 @@ namespace AstralOath.Client.Shop
         float regularPriceSize;
         Vector4 regularCancelMargin;
         Image productShade;
-        Material regularShade;
-        Color regularShadeColor;
         Vector2 productOrigin, kindOrigin, nameOrigin, remainingOrigin;
         public const string Address = "shop/purchase";
         public override string PrefabPath => Address;
@@ -45,15 +43,11 @@ namespace AstralOath.Client.Shop
             if (!productShade)
             {
                 productShade = iconRect.parent.Find("ProductShade").GetComponent<Image>();
-                regularShade = productShade.material;
-                regularShadeColor = productShade.color;
                 productOrigin = iconRect.anchoredPosition;
                 kindOrigin = Get<GameText>("kind").rectTransform.anchoredPosition;
                 nameOrigin = Get<GameText>("name").rectTransform.anchoredPosition;
                 remainingOrigin = Get<GameText>("remaining").rectTransform.anchoredPosition;
             }
-            productShade.material = singleArtifact ? Root.GetComponent<Image>().material : regularShade;
-            productShade.color = singleArtifact ? new Color32(95, 169, 255, 51) : regularShadeColor;
             iconRect.anchoredPosition = singleArtifact ? productOrigin + new Vector2(-2.5f, 0) : productOrigin;
             Get<GameText>("kind").rectTransform.anchoredPosition = singleArtifact ? kindOrigin + new Vector2(1, 5) : kindOrigin;
             Get<GameText>("name").rectTransform.anchoredPosition = singleArtifact ? nameOrigin + new Vector2(1, 5.5f) : nameOrigin;
@@ -75,7 +69,7 @@ namespace AstralOath.Client.Shop
             SetRect(confirm, cash ? new Vector2(99, -211) : new Vector2(109.025f, quantity ? -230 : -152.08f),
                 cash ? new Vector2(340, 74) : new Vector2(310.05f, 67.84f));
             // This new composite button explicitly owns its caption/price columns in both modes.
-            float w = confirm.rect.width, h = confirm.rect.height;
+            float h = confirm.rect.height;
             var plate = Get<Image>("costPlate");
             var icon = Get<Image>("currencyIcon");
             bool showIcon = !free && (!cash || voucher);
@@ -95,11 +89,11 @@ namespace AstralOath.Client.Shop
                 SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(75, 2), new Vector2(141, h));
                 return;
             }
-            SetRect(plate.rectTransform, new Vector2(-.23f * w, 0), new Vector2(.48f * w, .64f * h));
-            SetRect(icon.rectTransform, new Vector2(-.39f * w, 0), new Vector2(.18f * w, .76f * h));
-            SetRect(Get<GameText>("price").rectTransform, new Vector2((free ? -.23f : -.15f) * w, 0), new Vector2((free ? .48f : .34f) * w, .76f * h));
-            SetRect(Get<GameText>("confirmLabel").rectTransform,
-                singleArtifact ? new Vector2(68, 3) : new Vector2(.31f * w, 0), new Vector2(.34f * w, h));
+            // Regular footer at 720 design height, from the 09:02 and 08:35 shop frames.
+            SetRect(plate.rectTransform, new Vector2(-78, 2), new Vector2(149, 36));
+            SetRect(icon.rectTransform, new Vector2(-120, 3), new Vector2(51, 41));
+            SetRect(Get<GameText>("price").rectTransform, new Vector2(free ? -78 : -63, 2), new Vector2(free ? 136 : 90, 42));
+            SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(68, 3), new Vector2(136, h));
         }
 
         void SetButtonSkins(bool cash)

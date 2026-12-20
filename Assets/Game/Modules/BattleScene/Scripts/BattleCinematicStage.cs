@@ -44,6 +44,7 @@ namespace AstralOath.Client.BattleScene
         private bool originalBackground;
         private bool running;
         private bool hidden;
+        internal bool CoversActors { get; private set; }
         private float time;
         private float cutinTime;
         private (Vector3 From, int Location, Vector3 Offset, float GroundOffset, float Start, float Duration, string Curve)? pan;
@@ -486,6 +487,7 @@ namespace AstralOath.Client.BattleScene
 
         private void UpdateLayers()
         {
+            CoversActors = false;
             foreach (var layer in layers.ToArray())
             {
                 float elapsed = (layer.Cutin != null || layer.IsCutinCurtain ? cutinTime : time) - layer.Start;
@@ -540,6 +542,9 @@ namespace AstralOath.Client.BattleScene
                 if ((dark || layer.IsCutinCurtain) && QualitySettings.activeColorSpace == ColorSpace.Linear)
                     color = color.linear;
                 color.a *= alpha;
+                // Only foreground DARK is composited on top of the world. Backdrop
+                // fades and translucent lighting must not stall the defeat pose.
+                if (dark && Number(layer.Node, "globalZ") > 0f && color.a >= .95f) CoversActors = true;
                 layer.Mesh.colors = new[] { color, color, color, color };
                 if ((string)layer.Node?["etty"] == "BGHATCH")
                 {
@@ -665,6 +670,7 @@ namespace AstralOath.Client.BattleScene
             ReleaseCameraMotion();
             foreach (var layer in layers) Release(layer);
             layers.Clear();
+            CoversActors = false;
             pan = null;
             zoom = null;
             if (running && camera)

@@ -39,6 +39,18 @@ SHOP += ["img/" + name for name in ("_tap_select_blue3", "icon_menu_seasonalpack
          "icon_menu_info_2", "renew_shop_bg_clipping")]
 SHOP += [f"img/shop_icon_sale{percent}_s" for percent in range(10, 80, 10)]
 
+def import_season_directory(root, check):
+    # Config/Shop/Arena.json stores the eleven offers in display order, not chronology.
+    directory = MODULES / "Shop/Res/Textures/Arena"
+    for index, season in enumerate((17, 18, 21, 22, 24, 25, 26, 27, 19, 20, 23)):
+        for slot in ("weapon", "helm", "armor", "neck", "ring", "boot"):
+            source = "helmet" if slot == "helm" and 24 <= season <= 26 else slot
+            icon = f"item/icon_eq_{source}_arena{season:03}.png"
+            path = directory / f"Season{index}{slot.title()}.png"
+            UNCOMPRESSED_UI.add(path.stem)
+            write(path, read_source(root, icon), check)
+            metadata(path, check, texture_importer(path, True))
+
 def import_formation_feedback(root, check):
     cues = tuple(f"effect/ui_hero_config_buff{action}_{layer}.cfx"
                  for action in ("pos", "set") for layer in ("back", "front"))
@@ -70,8 +82,12 @@ def main():
     args = argparse.ArgumentParser()
     args.add_argument("--source", type=Path, default=None)
     args.add_argument("--check", action="store_true")
+    args.add_argument("--season-directory-only", action="store_true")
     options = args.parse_args()
     root = (options.source if options.source is not None else SourceOrigins(project=Path(__file__).resolve().parents[2]).resolve('SevenEpicRaw')).resolve(strict=True)
+    import_season_directory(root, options.check)
+    if options.season_directory_only:
+        return
     import_formation_feedback(root, options.check)
     power_icon = MODULES.parent / "Common/Res/Textures/Hud/CmIconEtcbp.png"
     write(power_icon, read_source(root, "img/cm_icon_etcbp.png"), True)

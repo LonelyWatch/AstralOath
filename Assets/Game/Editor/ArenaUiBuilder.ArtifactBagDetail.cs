@@ -49,7 +49,7 @@ namespace AstralOath.Editor
 
             Caption("DetailGrade", null, 21, .618f, .11f, .354f, .052f, Mist);
             Caption("Title", null, 25, .618f, .157f, .354f, .093f, Color.white, true);
-            Caption("Level", null, 28, .620f, .242f, .355f, .059f, ArtifactRankInk).fontStyle = FontStyles.Bold;
+            ConfigureArtifactRank(Caption("Level", null, 30, .620f, .242f, .355f, .059f, Color.white), true);
             Text(detail, "Attack heading", InventoryPrefix + "stat.attack", 23, .624f, .324f, .344f, .045f, Mist);
             Caption("Attack", null, 28, .625f, .357f, .342f, .055f, Color.white);
             Text(detail, "Health heading", InventoryPrefix + "stat.health", 23, .624f, .406f, .344f, .048f, Mist);

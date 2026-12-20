@@ -38,6 +38,15 @@ namespace AstralOath.Client.Tests
             Assert.That(content.SkillDescriptionAtAwakening(defeat,0), Does.Contain("消耗 5 点专注力"));
             Assert.That(home.heroes.Single(h=>h.id=="c5004").skills.Single(s=>s.id==defeat.id).description,
                 Does.Contain("消耗 5 点专注力"));
+            foreach(var skill in data.skills.Where(s=>!s.hidden && (s.resourceGain>0 || s.resourceCost>0)))
+            {
+                var hero=data.heroes.Single(h=>h.id==skill.heroId);
+                var copy=home.heroes.Single(h=>h.id==hero.id).skills.Single(s=>s.id==skill.id).description;
+                string unit=hero.resourceKind=="focus"?"专注力":"斗志";
+                Assert.That(copy,Is.EqualTo(content.SkillDescription(skill)),skill.id);
+                if(skill.resourceGain>0) Assert.That(copy,Does.Contain($"获得 {skill.resourceGain} 点{unit}。"),skill.id);
+                if(skill.resourceCost>0) Assert.That(copy,Does.Contain($"消耗 {skill.resourceCost} 点{unit}。"),skill.id);
+            }
             var text=home.heroes.Single(h=>h.id=="c2074").skills.Single(s=>s.id=="c2074.s2").upgrades;
             var increments=new[]{2,3,3,3,4};
             for(int i=0;i<increments.Length;i++)
@@ -378,7 +387,7 @@ namespace AstralOath.Client.Tests
                     // and soul-burn descriptions without editing the shared hero catalog.
                     var paint=typeof(HeroInventoryBinder).GetMethod("PaintSkills",flags);
                     var preview=new HomeHeroArt.Hero{id=hero.id,skills=hero.skills.ToArray()};
-                    foreach(var skillId in new[]{"c1004.s2","c2039.s1","c2048.s1"})
+                    foreach(var skillId in new[]{"c1004.s2","c2039.s1","c2048.s1","c5071.s3","c1009.s1","c1019.s3"})
                     {
                         var sample=art.heroes.Where(h=>h.skills!=null).SelectMany(h=>h.skills).Single(s=>s.id==skillId);
                         preview.skills[2]=new HomeHeroArt.Skill
@@ -389,6 +398,9 @@ namespace AstralOath.Client.Tests
                         paint.Invoke(binder,new object[]{preview});
                         body.ForceMeshUpdate();
                         Assert.That(body.isTextTruncated||body.isTextOverflowing,Is.False,skillId);
+                        if(skillId=="c5071.s3") Assert.That(body.GetParsedText(), Does.Contain("施放时获得 3 点专注力。"));
+                        if(skillId=="c1009.s1") Assert.That(body.GetParsedText(), Does.Contain("基础获得 25 点斗志。"));
+                        if(skillId=="c1019.s3") Assert.That(body.GetParsedText(), Does.Contain("基础消耗 100 点斗志。"));
                     }
                     paint.Invoke(binder,new object[]{hero});
                     Click(growth,"skillDetails");

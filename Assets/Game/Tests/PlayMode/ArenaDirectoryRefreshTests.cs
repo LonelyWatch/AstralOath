@@ -16,6 +16,8 @@ using AstralOath.Client.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -79,6 +81,8 @@ namespace AstralOath.Client.Tests
             using var api = new ArenaApi(new Uri("http://localhost/"), lifetime.Token,
                 new GameAccountSession("directory-test", "local", "Local", "c1001"), transport);
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Directory refresh"), typeof(Canvas));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var events = EventSystem.current ? null : new GameObject("DirectoryEvents", typeof(EventSystem));
             try
             {
                 var assets = new Assets();
@@ -100,6 +104,7 @@ namespace AstralOath.Client.Tests
                 long cold = timer.ElapsedMilliseconds;
                 GameObject VisibleRow() => view.List.content.Cast<Transform>().Single(item => item.gameObject.activeSelf).gameObject;
                 var initial = VisibleRow();
+                yield return DragAndRelease(view.List);
                 transport.Overlap = false;
                 timer.Restart();
                 view.Refresh.onClick.Invoke();
@@ -131,6 +136,7 @@ namespace AstralOath.Client.Tests
                 view.Refresh.onClick.Invoke();
                 yield return new WaitUntil(() => view.Create.interactable);
                 Assert.That(view.List.content.Cast<Transform>().Any(row => row.gameObject.activeSelf), Is.False);
+                yield return DragAndRelease(view.List);
                 transport.InRoom = true;
                 transport.HoldList = true;
                 transport.Entries = DirectoryTransport.Room;
@@ -140,7 +146,30 @@ namespace AstralOath.Client.Tests
                 Assert.That(view.List.content.Cast<Transform>().Any(row => row.gameObject.activeSelf), Is.False,
                     "Membership must take precedence over the directory result.");
             }
-            finally { transport.ReleaseAudit.TrySetResult(true); Object.Destroy(canvas); }
+            finally { transport.ReleaseAudit.TrySetResult(true); Object.Destroy(canvas); if (events) Object.Destroy(events); }
+        }
+
+        private static IEnumerator DragAndRelease(ScrollRect list)
+        {
+            Canvas.ForceUpdateCanvases();
+            var hint = list.GetComponentInChildren<Scrollbar>(true);
+            Assert.That(hint, Is.Not.Null);
+            Assert.That(list.movementType, Is.EqualTo(ScrollRect.MovementType.Elastic));
+            var drag = new PointerEventData(EventSystem.current)
+                { button = PointerEventData.InputButton.Left, position = list.viewport.position };
+            list.OnInitializePotentialDrag(drag);
+            list.OnBeginDrag(drag);
+            drag.position += Vector2.down * 100;
+            list.OnDrag(drag);
+            yield return null;
+            Assert.That(list.content.anchoredPosition.y, Is.LessThan(-1f));
+            Assert.That(hint.gameObject.activeInHierarchy, Is.True);
+            Assert.That(hint.GetComponent<CanvasGroup>().alpha, Is.GreaterThan(0));
+            Assert.That(hint.size, Is.InRange(.01f, .999f));
+            list.OnEndDrag(drag);
+            var limit = Time.realtimeSinceStartup + 2f;
+            while (Mathf.Abs(list.content.anchoredPosition.y) > 1 && Time.realtimeSinceStartup < limit) yield return null;
+            Assert.That(list.content.anchoredPosition.y, Is.EqualTo(0f).Within(1f));
         }
     }
 }

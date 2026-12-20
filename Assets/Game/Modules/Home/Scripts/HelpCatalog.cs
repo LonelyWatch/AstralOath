@@ -41,6 +41,50 @@ namespace AstralOath.Client.Home
         Dictionary<string, Shortcut> shortcutById;
         Dictionary<string, TextRow> textByKey;
 
+        // Release switches use source identities. Keep the entire decoded catalog for
+        // validation and image addressing, and enable a topic here when its entry opens.
+        static readonly HashSet<string> ReleasedCategories = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "contents_1", "contents_2", "contents_3", "contents_4", "contents_5",
+            "contents_6", "contents_7", "contents_8", "contents_9",
+            "infounit1_1", "infounit1_2", "infounit1_3", "infounit1_4", "infounit1_5", "infounit1_6", "infounit1_8",
+            "growth_1", "growth_2", "growth_3", "growth_4",
+            "infoinve1_1", "infoinve1_2", "infoinve1_3", "infoinve1_4", "infoinve1_5", "infoinve1_8",
+            "infoinve2_1", "infoinve2_2", "infoinve2_3", "infoinve2_4", "infoinve2_7",
+            "infoitem_1", "infoitem_2", "infoitem_3",
+            "infogach_1", "infogach_4",
+            "infodung_1", "infodung_3",
+            "infoaren_1", "infoaren_2", "infoaren_5",
+            "inforta_1", "inforta_2", "inforta_3", "inforta_4", "inforta_5", "inforta_6", "inforta_7",
+            "inforta_10", "inforta_11"
+        };
+
+        static readonly HashSet<string> UnavailablePages = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "infounit1_6_3", // Duplicate teams with a support hero
+            "growth_2_2", "growth_2_3", // Spirit altar and rune synthesis
+            "infoinve2_4_2", // Arcane enhancement
+            "infogach_4_2", // Separate Moonlight grade-up summon
+            "inforta_7_3", "inforta_7_4", "inforta_7_5", "inforta_7_6", // Additional mock battle modes
+            "inforta_10_2" // Guild replay sharing
+        };
+
+        public HelpCatalog ForCurrentFeatures()
+        {
+            var view = (HelpCatalog)MemberwiseClone();
+            view.contents = contents.Where(page => ReleasedCategories.Contains(page.categoryId) &&
+                !UnavailablePages.Contains(page.id)).ToArray();
+            var topics = new HashSet<string>(view.contents.Select(page => page.categoryId), StringComparer.Ordinal);
+            view.categories = categories.Where(row => topics.Contains(row.id)).ToArray();
+            var sections = new HashSet<string>(view.categories.Select(row => row.menuId), StringComparer.Ordinal);
+            view.menus = menus.Where(row => sections.Contains(row.id)).ToArray();
+            var tabs = new HashSet<string>(view.menus.Select(row => row.groupId), StringComparer.Ordinal);
+            view.groups = groups.Where(row => tabs.Contains(row.id)).ToArray();
+            view.shortcuts = shortcuts.Where(row => topics.Contains(row.categoryId)).ToArray();
+            view.IndexNavigation();
+            return view;
+        }
+
         public static HelpCatalog Parse(string json)
         {
             if (string.IsNullOrWhiteSpace(json)) throw new FormatException("Help catalog is empty.");
@@ -48,16 +92,21 @@ namespace AstralOath.Client.Home
             try { catalog = JsonUtility.FromJson<HelpCatalog>(json); }
             catch (ArgumentException error) { throw new FormatException("Invalid help catalog JSON.", error); }
             if (catalog == null || catalog.schemaVersion != 1) throw new FormatException("Unsupported help catalog schema.");
-            catalog.groupById = Index(catalog.groups, row => row.id, "groups");
-            catalog.menuById = Index(catalog.menus, row => row.id, "menus");
-            catalog.categoryById = Index(catalog.categories, row => row.id, "categories");
-            catalog.shortcutById = Index(catalog.shortcuts, row => row.id, "shortcuts");
             catalog.textByKey = Index(catalog.texts, row => row.key, "texts");
             Index(catalog.contents, row => row.id, "contents");
             Index(catalog.images, row => row.id, "images");
-            if (!catalog.TrySelection(catalog.defaultCategory, out _))
-                throw new FormatException("Help default category has no valid source hierarchy or pages.");
+            catalog.IndexNavigation();
             return catalog;
+        }
+
+        void IndexNavigation()
+        {
+            groupById = Index(groups, row => row.id, "groups");
+            menuById = Index(menus, row => row.id, "menus");
+            categoryById = Index(categories, row => row.id, "categories");
+            shortcutById = Index(shortcuts, row => row.id, "shortcuts");
+            if (!TrySelection(defaultCategory, out _))
+                throw new FormatException("Help default category has no valid source hierarchy or pages.");
         }
 
         static Dictionary<string, T> Index<T>(T[] values, Func<T, string> key, string table) where T : class

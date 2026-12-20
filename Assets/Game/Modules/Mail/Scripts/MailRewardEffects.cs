@@ -61,13 +61,18 @@ namespace AstralOath.Client.Mail
             opening.Add(()=>
             {
                 Canvas.preWillRenderCanvases-=Tick;
-                if(glow)Object.Destroy(glow);
+                if(glow)
+                {
+                    if(Application.isPlaying)Object.Destroy(glow);
+                    else Object.DestroyImmediate(glow);
+                }
                 if(strip){strip.enabled=false;Object.Destroy(strip.gameObject);}
                 if(sparks){sparks.gameObject.SetActive(false);Object.Destroy(sparks.gameObject);}
             });
             playback.Play();
             Canvas.preWillRenderCanvases+=Tick;
             Tick();
+            if(!Application.isPlaying)return;
             var audio=ScopedUiAudio.For(opening);
             var channel=receipt.Require<AudioSource>("audio");
             audio.Play(channel,source.Require<AudioSource>("sound_BundleReward").clip);

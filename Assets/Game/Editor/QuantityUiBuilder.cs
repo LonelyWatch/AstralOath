@@ -14,10 +14,69 @@ namespace AstralOath.Editor
     {
         public const string PrefabPath = "Assets/Game/Common/Res/Prefab/QuantitySelect.prefab";
         const string Common = "Assets/Game/Common/Res/";
+        const string Art = Common + "Textures/Quantity/";
+
+        public static void UpgradeProgress()
+        {
+            PrepareTrack();
+            var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                var slider = root.GetComponent<BindingMap>().Require<Slider>("slider");
+                ConfigureProgress(slider, slider.transform.Find("Track").GetComponent<Image>());
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        static void PrepareTrack()
+        {
+            var track = (TextureImporter)NameImporter.GetAtPath(Art + "SliderTrack.png");
+            var border = new Vector4(6, 2, 6, 2);
+            if (track.spriteBorder != border)
+            {
+                track.spriteBorder = border;
+                track.SaveAndReimport();
+            }
+            var progress = (TextureImporter)NameImporter.GetAtPath(Art + "SliderProgress.png");
+            progress.userData = "AstralOath.ImportOverride";
+            progress.textureType = TextureImporterType.Sprite;
+            progress.spriteImportMode = SpriteImportMode.Single;
+            progress.spritePixelsPerUnit = 100;
+            progress.alphaIsTransparency = true;
+            progress.mipmapEnabled = false;
+            progress.textureCompression = TextureImporterCompression.Uncompressed;
+            progress.wrapMode = TextureWrapMode.Clamp;
+            progress.npotScale = TextureImporterNPOTScale.None;
+            foreach (string platform in new[] { "Standalone", "Android" })
+                progress.SetPlatformTextureSettings(track.GetPlatformTextureSettings(platform));
+            progress.SaveAndReimport();
+        }
+
+        static void ConfigureProgress(Slider slider, Image track)
+        {
+            // Keep the source end caps, but render its two-pixel outline at one UI unit.
+            track.pixelsPerUnitMultiplier = 2;
+            track.material = Load<Material>(SourceOverlay.MaterialPath);
+            var area = slider.fillRect ? slider.fillRect :
+                Box(track.rectTransform, "Progress", Vector2.zero, Vector2.zero);
+            area.anchorMin = Vector2.zero;
+            area.anchorMax = Vector2.one;
+            area.offsetMin = area.offsetMax = Vector2.zero;
+            var fill = area.GetComponent<Image>() ?? area.gameObject.AddComponent<Image>();
+            fill.sprite = Load<Sprite>(Art + "SliderProgress.png");
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fill.raycastTarget = false;
+            slider.fillRect = area;
+            fill.fillAmount = slider.normalizedValue;
+        }
 
         [MenuItem("Tools/UI/生成通用数量条")]
         public static void Generate()
         {
+            PrepareTrack();
             var root = new GameObject("QuantitySelect", typeof(RectTransform));
             try
             {
@@ -57,6 +116,7 @@ namespace AstralOath.Editor
                 slider.wholeNumbers = true;
                 slider.minValue = 1; slider.maxValue = 88; slider.SetValueWithoutNotify(1);
                 slider.transition = Selectable.Transition.None;
+                ConfigureProgress(slider, track);
                 Bind(root, ("minimum", minimum.Button), ("minimumLabel", minimum.Label),
                     ("minus", minus.Button), ("minusLabel", minus.Label), ("plus", plus.Button), ("plusLabel", plus.Label),
                     ("maximum", maximum.Button), ("maximumLabel", maximum.Label), ("slider", slider), ("count", count));

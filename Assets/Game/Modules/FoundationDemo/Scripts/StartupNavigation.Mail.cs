@@ -212,6 +212,7 @@ namespace AstralOath.Client.FoundationDemo
                 var binder = new MailWindowBinder(loaded, scope, locale, mailSession,
                     () => { if (mailClosing == null || mailClosing.IsCompleted) mailClosing = CloseMailAsync(scope); },
                     (receipt, ct) => Task.CompletedTask);
+                binder.PresentReward = ShowTransferReward;
                 if (rewards) binder.ExtraItemIcon = rewards.Icon;
                 if (cards) binder.ConfigureGearCards(cards.TemplateIcon);
                 BindChatEntries(loaded.Root, scope, new HashSet<BindingMap>(), pageHeaders: false);

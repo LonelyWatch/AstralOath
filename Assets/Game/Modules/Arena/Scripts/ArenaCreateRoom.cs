@@ -9,6 +9,7 @@ namespace AstralOath.Client.Arena
     {
         public const string Address = "arena/create-room";
         public override string PrefabPath => Address;
+        public GameText Title => Bindings.Require<GameText>("title");
         public TMP_InputField RoomName => Bindings.Require<TMP_InputField>("name");
         public TMP_InputField Password => Bindings.Require<TMP_InputField>("password");
         public CanvasGroup PasswordState => Bindings.Require<CanvasGroup>("passwordState");
@@ -28,7 +29,7 @@ namespace AstralOath.Client.Arena
         public Image Selection(string name) => Bindings.Require<Image>("selection_" + name);
         public override void Validate()
         {
-            _ = RoomName; _ = Password; _ = PasswordState; _ = Locked; _ = Allow; _ = Deny; _ = Confirm; _ = Cancel; _ = Dismiss; _ = Status; _ = Rules;
+            _ = Title; _ = RoomName; _ = Password; _ = PasswordState; _ = Locked; _ = Allow; _ = Deny; _ = Confirm; _ = Cancel; _ = Dismiss; _ = Status; _ = Rules;
             _ = AllowSelection; _ = DenySelection; _ = AllowCaption; _ = DenyCaption;
             foreach (string rule in ArenaLabels.Rules) { _ = Rule(rule); _ = Selection(rule); }
         }

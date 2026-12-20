@@ -17,6 +17,14 @@ internal static class ArenaDraftEndpoints
             PresentationGate.RequireClient(catalog.PresentationArchiveId, http.Request.Headers[PresentationGate.Header]);
             return await next(context);
         });
+        room.MapPost("/seats", async (string id, ArenaRoomSeats request, HttpContext http,
+            ArenaStore store, ArenaBattleCatalog catalog, CancellationToken cancellation) =>
+        {
+            static bool Valid(string? value) => value == "" || Guid.TryParseExact(value, "N", out _);
+            if (!Valid(request.Left) || !Valid(request.Right) || request.Left != "" && request.Left == request.Right)
+                throw new ArenaProblem(400, "invalid_draft_settings");
+            return Results.Ok(await store.SetSeats(RoomId(id), Player(http), request, catalog, cancellation));
+        }).WithMetadata(new RequestSizeLimitAttribute(512));
         room.MapPost("/draft/settings", async (string id, ArenaDraftSettingsRequest request, HttpContext http,
             ArenaStore store, ArenaBattleCatalog catalog, CancellationToken cancellation) =>
         {

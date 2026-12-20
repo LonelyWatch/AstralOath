@@ -46,6 +46,19 @@ namespace AstralOath.Client.Arena
         public TMP_InputField Message => Bindings.Require<TMP_InputField>("message");
         public BindingMap Host => Bindings.Require<BindingMap>("host");
         public BindingMap Guest => Bindings.Require<BindingMap>("guest");
+        internal GameButton LeftSeat => Bindings.Require<GameButton>("leftSeat");
+        internal GameButton RightSeat => Bindings.Require<GameButton>("rightSeat");
+        internal GameButton SeatDismiss => Bindings.Require<GameButton>("seatDismiss");
+        internal GameObject SeatIcon(bool left, string mode) => Bindings.Require<GameObject>((left ? "left" : "right") + mode);
+        internal Image LeftVacant => Bindings.Require<Image>("leftVacant");
+        internal GameObject LeftInfo => Bindings.Require<GameObject>("leftInfo");
+        internal GameText LeftReady => Bindings.Require<GameText>("leftReady");
+        internal GameButton Info => Bindings.Require<GameButton>("roomInfo");
+        internal GameButton OpeningRule => Bindings.Require<GameButton>("openingRule");
+        internal GameButton Music => Bindings.Require<GameButton>("music");
+        internal GameButton Invite => Bindings.Require<GameButton>("invite");
+        internal GameButton Settings => Bindings.Require<GameButton>("settings");
+        internal RectTransform Tools => Bindings.Require<RectTransform>("tools");
         public Image Vacant => Bindings.Require<Image>("vacant");
         public GameObject EmptyInfo => Bindings.Require<GameObject>("emptyInfo");
         public ScrollRect Members => Bindings.Require<ScrollRect>("members");
@@ -61,6 +74,11 @@ namespace AstralOath.Client.Arena
             _ = Emoji; _ = EmojiPicker; _ = Start; _ = StartLabel; _ = GuestReady; _ = Toast; _ = RoomLock;
             _ = ChannelTab; _ = ArenaTab; _ = ChannelUnreadBadge; _ = ChannelSelected; _ = ArenaSelected; _ = PublicChannelHost; _ = RoomChatContents;
             _ = DraftSettings; _ = PrebanCount; _ = PrebanLabel; _ = BanProtection; _ = ProtectionLabel;
+            _ = LeftSeat; _ = RightSeat; _ = SeatDismiss; _ = LeftVacant; _ = LeftInfo; _ = LeftReady;
+            _ = Info; _ = OpeningRule; _ = Music; _ = Invite; _ = Settings; _ = Tools;
+            foreach (string mode in new[] { "Remove", "Swap", "Add" }) { _ = SeatIcon(true, mode); _ = SeatIcon(false, mode); }
+            _ = MemberRow.GetComponent<BindingMap>().Require<GameButton>("select");
+            _ = MemberRow.GetComponent<BindingMap>().Require<GameObject>("add");
             _ = FirstPick; _ = FirstPickCheck; _ = FirstPickLabel;
             _ = GuestFirstPick; _ = GuestFirstPickCheck; _ = GuestFirstPickLabel;
             ValidateSettingsPicker(PrebanPicker, 4);

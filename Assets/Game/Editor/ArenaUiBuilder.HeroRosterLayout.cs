@@ -45,6 +45,7 @@ namespace AstralOath.Editor
         private static List<(string Key, Object Target)> BuildHeroRosterLayout(RectTransform roster, out RectTransform composition)
         {
             var starField = Picture(roster, "Hero detail star field", RosterArt("base_unit_blue"), 0, 0, 1, 1);
+            SourceOverlay.ApplyBackdrop(starField);
             starField.color = new Color32(234, 214, 199, 255);
             var backdropAspect = starField.gameObject.AddComponent<AspectRatioFitter>();
             backdropAspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;

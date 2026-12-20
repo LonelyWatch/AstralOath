@@ -133,9 +133,41 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         await presentation.ExecuteNonQueryAsync(token);
         await InsertMembership(connection, transaction, id, player.Id, token);
         var room = await LockRoom(connection, transaction, id, token);
-        var state = State(room, new[] { player });
+        await SeatMember(connection, transaction, id, 1, player.Id, token);
+        var state = State(room, [new RoomMember(player, 1)]);
         await AuditRoom(connection, transaction, "arena.room.create", player, id, token);
         await Commit(transaction, token);
+        return state;
+    }
+
+    public async Task<ArenaRoomState> EditRoom(string id, ArenaPlayer player, string name, string? password,
+        bool keepPassword, bool allowChat, string rule, ArenaBattleCatalog catalog, CancellationToken token, string presentationArchiveId)
+    {
+        await using var connection = await Open(token);
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
+        var room = await LockActiveRoom(connection, transaction, id, token);
+        await RequireMember(connection, transaction, id, player.Id, token);
+        await RequirePresentation(connection, transaction, id, presentationArchiveId, token);
+        if (room.HostId != player.Id) throw new ArenaProblem(403, "draft_host_only");
+        await RequireIdleDraft(connection, transaction, await LoadDraft(connection, transaction, id, token), catalog, token);
+        if (keepPassword && room.PasswordHash is null) throw new ArenaProblem(409, "draft_changed");
+        var salt = keepPassword ? room.PasswordSalt : password is null ? null : RandomNumberGenerator.GetBytes(16);
+        var hash = keepPassword ? room.PasswordHash : password is null ? null : HashPin(password, salt!);
+        var updated = room with { Name = name, Rule = rule, PasswordSalt = salt, PasswordHash = hash, AllowChat = allowChat };
+        if (updated != room)
+        {
+            using var edit = Command(connection, transaction, """
+                UPDATE arena_room SET name = @name, rule = @rule, password_salt = @salt, password_hash = @hash,
+                    allow_chat = @chat WHERE id = @room;
+                """, ("@room", id), ("@name", name), ("@rule", rule), ("@salt", salt), ("@hash", hash), ("@chat", allowChat));
+            await edit.ExecuteNonQueryAsync(token);
+            if (rule != room.Rule) await ClearDraftReady(connection, transaction, id, token);
+            await AuditRoom(connection, transaction, "arena.room.edit", player, id, token);
+        }
+        var state = State(updated, await Members(connection, transaction, id, token),
+            await DraftReadyPlayers(connection, transaction, id, token));
+        await RenewLease(connection, transaction, player.Id, token);
+        await Commit(transaction, token, id, updated != room ? RoomChange.Room : 0);
         return state;
     }
 
@@ -158,7 +190,9 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
                 throw new ArenaProblem(403, "incorrect_password");
             if (members.Count >= Capacity) throw new ArenaProblem(409, "room_full");
             await InsertMembership(connection, transaction, id, player.Id, token);
-            members.Add(player);
+            int seat = members.All(m => m.Seat != 1) ? 1 : members.All(m => m.Seat != 2) ? 2 : 0;
+            if (seat != 0) await SeatMember(connection, transaction, id, seat, player.Id, token);
+            members.Add(new RoomMember(player, seat));
             await AuditRoom(connection, transaction, "arena.room.join", player, id, token);
         }
         else await RenewLease(connection, transaction, player.Id, token);
@@ -183,7 +217,7 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         var room = await LockActiveRoom(connection, transaction, id, token);
         var members = await Members(connection, transaction, id, token);
-        if (!members.Any(member => member.Id == player.Id))
+        if (!members.Any(member => member.Player.Id == player.Id))
         {
             await Commit(transaction, token);
             throw new ArenaProblem(403, "not_in_room");
@@ -207,15 +241,11 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
             await Commit(transaction, token);
             return;
         }
-        using var remove = Command(connection, transaction,
-            "DELETE FROM arena_room_member WHERE player_id = @player;",
-            ("@player", player.Id));
-        await remove.ExecuteNonQueryAsync(token);
-        await CancelDraftIfSeated(connection, transaction, id, player.Id, token);
+        await RemoveMember(connection, transaction, id, player.Id, token);
         if (room.HostId == player.Id)
         {
             var members = await Members(connection, transaction, id, token);
-            await TransferOrRemoveRoom(connection, transaction, id, members.FirstOrDefault()?.Id, token);
+            await TransferOrRemoveRoom(connection, transaction, id, members.FirstOrDefault()?.Player.Id, token);
         }
         await AuditRoom(connection, transaction, "arena.room.leave", player, id, token);
         await Commit(transaction, token, id, RoomChange.Room);
@@ -380,11 +410,7 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         changedRooms.AddOrUpdate(transaction, room.Id);
         foreach (string playerId in expired)
         {
-            using var remove = Command(connection, transaction,
-                "DELETE FROM arena_room_member WHERE player_id = @player AND room_id = @room;",
-                ("@player", playerId), ("@room", room.Id));
-            await remove.ExecuteNonQueryAsync(token);
-            await CancelDraftIfSeated(connection, transaction, room.Id, playerId, token);
+            await RemoveMember(connection, transaction, room.Id, playerId, token);
             await OperationAudit.Record(connection, transaction, "arena.room.expire", "arena_player", playerId,
                 "arena_room", room.Id, null, token);
         }
@@ -452,17 +478,44 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
             reader.GetBoolean(5), reader.GetString(6), Utc(reader, 7), reader.GetInt32(8), reader.GetString(9), reader.GetBoolean(10));
     }
 
-    private static async Task<List<ArenaPlayer>> Members(MySqlConnection connection, MySqlTransaction transaction,
+    private sealed record RoomMember(ArenaPlayer Player, int Seat);
+
+    private static async Task RemoveMember(MySqlConnection connection, MySqlTransaction transaction,
+        string id, string playerId, CancellationToken token)
+    {
+        using var unseat = Command(connection, transaction,
+            "DELETE FROM arena_room_seat WHERE room_id = @room AND player_id = @player;",
+            ("@room", id), ("@player", playerId));
+        if (await unseat.ExecuteNonQueryAsync(token) > 0)
+            await ClearDraftReady(connection, transaction, id, token);
+        using var remove = Command(connection, transaction,
+            "DELETE FROM arena_room_member WHERE player_id = @player AND room_id = @room;",
+            ("@player", playerId), ("@room", id));
+        await remove.ExecuteNonQueryAsync(token);
+        await CancelDraftIfSeated(connection, transaction, id, playerId, token);
+    }
+
+    private static async Task SeatMember(MySqlConnection connection, MySqlTransaction transaction, string room,
+        int seat, string player, CancellationToken token)
+    {
+        using var add = Command(connection, transaction,
+            "INSERT INTO arena_room_seat (room_id, seat, player_id) VALUES (@room, @seat, @player);",
+            ("@room", room), ("@seat", seat), ("@player", player));
+        await add.ExecuteNonQueryAsync(token);
+    }
+
+    private static async Task<List<RoomMember>> Members(MySqlConnection connection, MySqlTransaction transaction,
         string id, CancellationToken token)
     {
         using var command = Command(connection, transaction, """
-            SELECT p.id, p.display_name, p.avatar_id
+            SELECT p.id, p.display_name, p.avatar_id, COALESCE(s.seat, 0)
             FROM arena_room_member m JOIN arena_player p ON p.id = m.player_id
+            LEFT JOIN arena_room_seat s ON s.player_id = m.player_id AND s.room_id = m.room_id
             WHERE m.room_id = @room ORDER BY m.joined_at, m.player_id;
             """, ("@room", id));
         await using var reader = await command.ExecuteReaderAsync(token);
-        var players = new List<ArenaPlayer>();
-        while (await reader.ReadAsync(token)) players.Add(ReadPlayer(reader, 0));
+        var players = new List<RoomMember>();
+        while (await reader.ReadAsync(token)) players.Add(new RoomMember(ReadPlayer(reader, 0), reader.GetInt32(3)));
         return players;
     }
 
@@ -504,11 +557,15 @@ internal sealed partial class ArenaStore(string? connectionString, ArenaRoomEven
         await RenewLease(connection, transaction, playerId, token);
     }
 
-    private static ArenaRoomState State(RoomRecord room, IReadOnlyList<ArenaPlayer> members,
+    private static ArenaRoomSeats Seats(IReadOnlyList<RoomMember> members) => new(
+        members.FirstOrDefault(m => m.Seat == 1)?.Player.Id ?? "",
+        members.FirstOrDefault(m => m.Seat == 2)?.Player.Id ?? "");
+
+    private static ArenaRoomState State(RoomRecord room, IReadOnlyList<RoomMember> members,
         IReadOnlyList<string>? readyPlayers = null) =>
-        new(new ArenaRoom(room.Id, room.Name, members.Single(player => player.Id == room.HostId),
+        new(new ArenaRoom(room.Id, room.Name, members.Single(m => m.Player.Id == room.HostId).Player,
             room.PasswordHash is not null, room.AllowChat, room.Rule, members.Count, Capacity, room.CreatedAt,
-            room.PrebanCount, room.FirstPick, room.BanProtection), members, readyPlayers ?? []);
+            room.PrebanCount, room.FirstPick, room.BanProtection), members.Select(m => m.Player).ToArray(), readyPlayers ?? [], Seats(members));
 
     private static byte[] HashPin(string pin, byte[] salt) =>
         Rfc2898DeriveBytes.Pbkdf2(pin, salt, PinIterations, HashAlgorithmName.SHA256, 32);

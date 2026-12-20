@@ -35,15 +35,7 @@ namespace AstralOath.Client.Shop
             {
                 var picture = view.Get<Image>("icon");
                 picture.raycastTarget = true;
-                var hold = picture.GetComponent<GameLongPress>() ?? picture.gameObject.AddComponent<GameLongPress>();
-                Action show = () => inspect(picture.rectTransform);
-                hold.Held = show;
-                hold.HoldEnded += hideInspection;
-                owner.Add(() =>
-                {
-                    if (!hold) return;
-                    hold.Cancel(); hold.Held = null; hold.HoldEnded -= hideInspection;
-                });
+                HoldTooltipBinding.Bind(picture.gameObject,owner,()=>inspect(picture.rectTransform),hideInspection);
             }
             var badge=view.Get<Image>("sale");
             badge.sprite=discount;
@@ -123,7 +115,8 @@ namespace AstralOath.Client.Shop
             }
         }
 
-        internal void PackContents(ShopOfferDto offer,Func<string,Sprite> iconFor,Func<int,Sprite> frameFor)
+        internal void PackContents(ShopOfferDto offer,Func<string,Sprite> iconFor,Func<int,Sprite> frameFor,
+            BindingScope owner,Action<string,Image,Image> inspect,Action hide)
         {
             var extra=offer.extraRewards??Array.Empty<ShopRewardDto>();
             for(int i=0;i<6;i++)
@@ -135,6 +128,8 @@ namespace AstralOath.Client.Shop
                 int amount=i==0?offer.quantity:extra[i-1].quantity;
                 var icon=view.Get<Image>("rewardIcon"+i);
                 icon.sprite=iconFor(id);
+                icon.raycastTarget=true;
+                HoldTooltipBinding.Bind(icon.gameObject,owner,()=>inspect(id,icon,frame),hide);
                 icon.rectTransform.localScale=Vector3.one*(id=="ma_m8021"?1.66f:1f);
                 frame.enabled=id!="ma_m8021";
                 frame.sprite=frameFor(Grade(id));

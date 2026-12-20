@@ -163,6 +163,55 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest] public IEnumerator LateJoinOpensLiveBattleBeforeAnyStreamOrChatResponse() => ObserveRoom(true);
+        [UnityTest, Timeout(7000)]
+        public IEnumerator HostCanSelectEitherSeatWithoutRebuildingMembersOrFlashingControls()
+        {
+            using var scope = new BindingScope(default);
+            using var windows = new WindowCoordinator(scope.Token);
+            var transport = new SocketTransport();
+            using var api = new ArenaApi(new Uri("http://localhost/"), scope.Token,
+                new GameAccountSession("room-test", "local", "Local", "c1001"), transport);
+            var canvas = new GameObject("SeatTests", typeof(Canvas));
+            try
+            {
+                var assets = new Assets();
+                var registry = new UIViewRegistry(); registry.Register<ArenaRoom>();
+                var view = registry.CreateAsync<ArenaRoom>(assets, canvas.transform, scope).GetAwaiter().GetResult();
+                var labels = ArenaLabels.LoadAsync(assets, scope, "zh-Hans", "ja").GetAwaiter().GetResult();
+                var binder = new ArenaRoomBinder(view, labels, api, windows, () => Task.CompletedTask);
+                const string initial = "{\"room\":{\"id\":\"r\",\"name\":\"Test\",\"rule\":\"basic\",\"host\":{\"id\":\"local\"},\"firstPick\":\"host\",\"allowChat\":true}," +
+                    "\"seats\":{\"left\":\"local\",\"right\":\"two\"},\"supportsDraftReady\":true,\"members\":[" +
+                    "{\"id\":\"local\",\"displayName\":\"Local\"},{\"id\":\"two\",\"displayName\":\"Two\"},{\"id\":\"three\",\"displayName\":\"Three\"}]}";
+                var open = windows.ShowPageAsync(owner => binder.OpenAsync(JsonUtility.FromJson<ArenaRoomState>(initial), owner));
+                yield return new WaitUntil(() => open.IsCompleted);
+                open.GetAwaiter().GetResult();
+                var map = view.Root.GetComponent<BindingMap>();
+                var third = view.Members.content.GetChild(2).GetComponent<BindingMap>();
+                var pick = map.Require<GameButton>("guestFirstPick");
+                var protection = map.Require<GameButton>("banProtection");
+                map.Require<GameButton>("leftSeat").onClick.Invoke();
+                Assert.That(map.Require<GameObject>("leftRemove").activeSelf, Is.True);
+                Assert.That(map.Require<GameObject>("rightSwap").activeSelf, Is.True);
+                third.Require<GameButton>("select").onClick.Invoke();
+                Assert.That(third.Require<GameObject>("add").activeSelf, Is.True);
+                map.Require<GameButton>("leftSeat").onClick.Invoke();
+                Assert.That(pick.interactable && protection.interactable, Is.True);
+                transport.Response.SetResult(new HttpResponseMessage(HttpStatusCode.OK)
+                    { Content = new StringContent(initial.Replace("\"left\":\"local\"", "\"left\":\"three\"")) });
+                yield return new WaitUntil(() => view.HostName.text == "Three");
+                Assert.That(view.GuestName.text, Is.EqualTo("Two"));
+                Assert.That(view.Members.content.GetChild(2).GetComponent<BindingMap>(), Is.SameAs(third));
+                Assert.That(third.Require<GameObject>("add").activeSelf, Is.False);
+                Assert.That(map.Require<GameObject>("leftRemove").activeSelf, Is.False);
+            }
+            finally
+            {
+                // End the subscription before simulating EOF. While live, EOF requests a fresh room snapshot.
+                windows.Dispose();
+                transport.Stream.PendingRead.TrySetResult(0);
+                Object.Destroy(canvas);
+            }
+        }
         [UnityTest] public IEnumerator WaitingMemberOpensLiveBattleOnRoomNotification() => ObserveRoom(false);
 
         [UnityTest] public IEnumerator FinishedMatchIsNotAutoOpenedAndHeartbeatCatchesMissedStart() => ObserveRoom(false, finished: true);

@@ -23,6 +23,7 @@ namespace AstralOath.Client.Shop
         ShopPageDto page;
         QuantitySelectBinder quantity;
         BindingScope owner;
+        GameToastBinder notice;
         bool sending;
         BindingScope contents;
         internal Func<string,Sprite> RewardIcon { get; set; }
@@ -43,6 +44,8 @@ namespace AstralOath.Client.Shop
             scope.Token.ThrowIfCancellationRequested();
             quantity = new QuantitySelectBinder(new QuantitySelect(view.Get<BindingMap>("quantity")), locale, scope, _ => Paint());
             view.Show();
+            notice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("messageChrome")));
+            scope.Add(notice.Hide);
             scope.Add(() => { contents?.Dispose(); contents=null; });
             view.Get<GameButton>("chanceClose").BindForWindow(scope,()=>TryCloseChances());
             scope.Add(() =>
@@ -56,13 +59,16 @@ namespace AstralOath.Client.Shop
                 view.SetPresentation(false, false);
             });
             view.Get<GameButton>("cancel").BindBack(scope, close);
+            var confirm = view.Get<GameButton>("confirm");
+            bool originalBrightness = confirm.KeepBrightnessWhenDisabled;
+            scope.Add(() => { if (confirm) confirm.KeepBrightnessWhenDisabled = originalBrightness; });
             view.Get<GameButton>("confirm").Bind(scope, async token =>
             {
                 if (sending || this.offer == null) return;
                 var confirmedQuote = intents.DisplayOffer(this.offer);
                 if (confirmedQuote.payment == "cash")
                 {
-                    view.Get<GameText>("status").text = locale.Resolve("commerce.cash.unavailable");
+                    notice.Show(locale.Resolve("commerce.cash.unavailable"),scope);
                     return;
                 }
                 if (intents.Pending(this.offer.id) == null && this.offer.maxQuantity < 1) return;
@@ -79,7 +85,7 @@ namespace AstralOath.Client.Shop
                 catch (IOException error)
                 {
                     if (token.IsCancellationRequested) return;
-                    view.Get<GameText>("status").text = locale.Resolve("commerce.error." + WalletBuyBinder.ErrorKey(error.Message));
+                    notice.Show(locale.Resolve("commerce.error." + WalletBuyBinder.ErrorKey(error.Message)),scope);
                     if (intents.Pending(this.offer.id) == null && refresh != null)
                     {
                         try
@@ -139,7 +145,10 @@ namespace AstralOath.Client.Shop
                 display.displayPrice:((long)display.price*Math.Max(1,quantity.Value)).ToString("N0");
             if (currencyArt != null) view.Get<Image>("currencyIcon").sprite = currencyArt(display.currency);
             view.Get<GameText>("confirmLabel").text = locale.Resolve(pending != null ? "commerce.retry" : "commerce.buy");
-            view.Get<GameButton>("confirm").interactable = !sending && (display.payment=="cash" || pending != null || offer.maxQuantity > 0);
+            var confirm = view.Get<GameButton>("confirm");
+            // A short balance still shows the quoted currency and price at full intensity.
+            confirm.KeepBrightnessWhenDisabled = !cash && !sending && (display.limit == 0 || display.remaining > 0);
+            confirm.interactable = !sending && (display.payment=="cash" || pending != null || offer.maxQuantity > 0);
             if (cash)
             {
                 var description=view.Get<GameText>("cashDescription");
@@ -265,14 +274,14 @@ namespace AstralOath.Client.Shop
             }
             catch(IOException)
             {
-                if(!token.IsCancellationRequested)view.Get<GameText>("status").text=locale.Resolve("shop.network");
+                if(!token.IsCancellationRequested)notice.Show(locale.Resolve("shop.network"),owner);
             }
         }
 
         internal static bool IsCrystalPack(ShopOfferDto item)=>item.payment=="cash"||
             item.currency=="voucher"&&item.material=="skystones"&&item.requiredRank==0;
 
-        internal static string KindKey(string material) => material switch
+        public static string KindKey(string material) => material switch
         {
             "energy" or "flags"=>"commerce.kind.ticket",
             "skystones" or "gold"=>"commerce.kind.currency",

@@ -34,10 +34,7 @@ internal sealed partial class ArenaStore
                 throw new ArenaProblem(403, "spectator_seated");
             if (draft.ContentHash != catalog.ContentHash || draft.BattleRulesVersion != BattlePreviewFactory.RulesVersion)
                 throw new ArenaProblem(409, "battle_content_mismatch");
-            // Reuse the two existing opponent projections; neither seat's private data is exposed.
-            var host = draft.View(draft.Guest.Player, catalog).Host;
-            var guest = draft.View(draft.Host.Player, catalog).Guest;
-            publicDraft = draft.View(draft.Host.Player, catalog) with { MySide = "spectator", Host = host, Guest = guest };
+            publicDraft = draft.SpectatorView(catalog);
             if (draft.Phase == "battle")
             {
                 var room = await ReadCommittedBattle(db, tx, draft, catalog, token);

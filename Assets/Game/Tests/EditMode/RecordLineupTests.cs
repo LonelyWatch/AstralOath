@@ -51,7 +51,7 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
-        public void TowerAlwaysUsesActualSlotsAndKeepsTheFifthEmpty()
+        public void TowerCompactsBothTeamsWithoutLosingTheirOriginalSlots()
         {
             var detail = Detail();
             detail["record"]["mode"] = "tower";
@@ -60,8 +60,15 @@ namespace AstralOath.Client.Tests
             Assert.That(team[4].Unit, Is.Null);
             Assert.That(team.Any(s => s.Banned), Is.False);
             detail["result"]["units"][3].Remove();
-            Assert.That(RecordLineup.Read(detail, 1).Select(s => s.HeroId),
-                Is.EqualTo(new[] { "b1", "b2", null, "b4", null }));
+            detail["result"]["units"][5].Remove();
+            var original = detail.DeepClone();
+            var attackers = RecordLineup.Read(detail, 0);
+            Assert.That(attackers.Select(s => s.HeroId), Is.EqualTo(new[] { "a2", "a3", "a4", null, null }));
+            Assert.That((int)attackers[0].Unit["slot"]["position"], Is.EqualTo(2));
+            var defenders = RecordLineup.Read(detail, 1);
+            Assert.That(defenders.Select(s => s.HeroId), Is.EqualTo(new[] { "b1", "b2", "b4", null, null }));
+            Assert.That((int)defenders[2].Unit["slot"]["position"], Is.EqualTo(4));
+            Assert.That(JToken.DeepEquals(original, detail), Is.True);
         }
 
         [Test]

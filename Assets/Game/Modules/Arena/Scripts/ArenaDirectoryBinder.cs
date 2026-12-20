@@ -85,6 +85,7 @@ namespace AstralOath.Client.Arena
             screen = owner;
             panels = new UIPanelBase.Panels(owner.Token);
             view.Show();
+            BindScrollHint(owner);
             var tabs=view.Root.GetComponent<BindingMap>();
             if(OpenTower!=null) tabs.Require<GameButton>("tower").Bind(owner, OpenTower);
             if(OpenRecords!=null) tabs.Require<GameButton>("records").Bind(owner, OpenRecords);
@@ -108,6 +109,48 @@ namespace AstralOath.Client.Arena
             UpdateFilterLabel();
             UpdateSearchLabel();
             await RefreshAsync(owner.Token, recoverRoom: true, directoryConfirmed: directoryConfirmed);
+        }
+
+        private void BindScrollHint(BindingScope owner)
+        {
+            var list = view.List;
+            // A passive indicator must not feed normalized values back into the list.
+            // On short lists that feedback snaps an elastic drag to the top in LateUpdate.
+            var bar = list.verticalScrollbar;
+            list.verticalScrollbar = null;
+            var hint = bar.GetComponent<CanvasGroup>();
+            var status = view.Status.rectTransform;
+            float until = float.NegativeInfinity;
+            void Moved(Vector2 _)
+            {
+                float offset = list.content.anchoredPosition.y;
+                float height = Mathf.Max(1, list.viewport.rect.height);
+                float span = Mathf.Max(0, list.content.rect.height - height);
+                float stretch = Mathf.Abs(offset - Mathf.Clamp(offset, 0, span));
+                bar.size = Mathf.Clamp((height - stretch) / (height + span), .06f, 1);
+                bar.SetValueWithoutNotify(offset <= 0 ? 1 : offset >= span ? 0 : 1 - offset / span);
+                if (rows.Count == 0 || status.anchoredPosition.y != 0)
+                    status.anchoredPosition = new Vector2(status.anchoredPosition.x, rows.Count == 0 ? offset : 0);
+                until = Time.unscaledTime + .2f;
+                hint.alpha = 1;
+            }
+            void Fade()
+            {
+                if (hint && hint.alpha > 0) hint.alpha = Mathf.Clamp01(1 - (Time.unscaledTime - until) / .18f);
+            }
+            list.onValueChanged.AddListener(Moved);
+            Canvas.willRenderCanvases += Fade;
+            owner.Add(() =>
+            {
+                Canvas.willRenderCanvases -= Fade;
+                if (list)
+                {
+                    list.onValueChanged.RemoveListener(Moved);
+                    list.verticalScrollbar = bar;
+                }
+                if (hint) hint.alpha = 0;
+                if (status) status.anchoredPosition = Vector2.zero;
+            });
         }
 
         private void ToggleFilter()
@@ -321,7 +364,7 @@ namespace AstralOath.Client.Arena
                 ArenaArt.SetAvatar(row.Require<BindingMap>("avatar"), room.host, true);
             }
             renderedLocale = locale.TextLocale;
-            if (resetPosition)
+            if (resetPosition || entries.Length == 0)
             {
                 view.List.StopMovement();
                 var content = view.List.content;

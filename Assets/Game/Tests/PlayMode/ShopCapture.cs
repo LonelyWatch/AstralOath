@@ -123,7 +123,7 @@ namespace AstralOath.Client.Tests
             {
                 // Visible boundaries measured in the 2348 x 1320 BT.709 reference.
                 // Read the rendered result so font padding, masks and sprite feather count.
-                if(state!="normal"&&state!="packs"&&state!="skystones")return;
+                if(state!="normal"&&state!="packs"&&state!="skystones"&&state!="powder")return;
                 render.Camera.Render();
                 var previous=RenderTexture.active;
                 var patch=new Texture2D(600,1180,TextureFormat.RGB24,false);
@@ -146,7 +146,27 @@ namespace AstralOath.Client.Tests
                             errors.Add(label+" pixels "+x1+","+y1+".."+x2+","+y2+" count="+n+" expected "+expected);
                     }
                     bool Green(Color32 c)=>c.g>33&&c.g>c.r*1.3f&&c.g>c.b*1.1f;
-                    if(state=="normal")
+                    if(state=="powder")
+                    {
+                        // RGB medians from the displayed 08:59 recording, after its BT.709
+                        // transfer. Sample empty sky and card ink away from text and lights.
+                        CheckBackground(new RectInt(603,132,64,25),1,4,28);
+                        CheckBackground(new RectInt(690,145,152,20),1,4,42);
+                        CheckBackground(new RectInt(958,368,38,40),6,25,69);
+                        CheckBackground(new RectInt(674,1194,135,24),36,50,104);
+                        void CheckBackground(RectInt region,int red,int green,int blue)
+                        {
+                            var sample=new List<Color32>(region.width*region.height);
+                            for(int y=region.yMin;y<region.yMax;y++)
+                            for(int x=region.xMin;x<region.xMax;x++)sample.Add(pixels[(1299-y)*600+x-520]);
+                            int Median(Func<Color32,byte> channel) => sample.Select(channel).OrderBy(v=>v).ElementAt(sample.Count/2);
+                            var actual=new Vector3Int(Median(c=>c.r),Median(c=>c.g),Median(c=>c.b));
+                            var expected=new Vector3Int(red,green,blue);
+                            if(Math.Abs(actual.x-red)>5||Math.Abs(actual.y-green)>5||Math.Abs(actual.z-blue)>5)
+                                errors.Add("Backdrop at "+region+" expected "+expected+" actual "+actual);
+                        }
+                    }
+                    else if(state=="normal")
                     {
                         Region("first tab",new RectInt(641,140,185,90),c=>Math.Min(c.r,Math.Min(c.g,c.b))>162,
                             new RectInt(701,184,66,31),4);
@@ -279,6 +299,20 @@ namespace AstralOath.Client.Tests
                 }
                 purchase.Require<GameButton>("cancel").onClick.Invoke();
                 yield return null;
+                if(id=="normal")
+                {
+                    int flags=Array.FindIndex(page.offers,o=>o.id=="flags.friendship");
+                    Assert.That(flags,Is.GreaterThanOrEqualTo(0));
+                    Assert.That(page.offers[flags].maxQuantity,Is.Zero);
+                    rows[flags].Require<GameButton>("action").onClick.Invoke();
+                    yield return new WaitForSecondsRealtime(.3f);
+                    Assert.That(purchase.Require<GameObject>("regular").activeInHierarchy,Is.True);
+                    Assert.That(purchase.Require<GameButton>("confirm").interactable,Is.False);
+                    Assert.That(purchase.Require<GameText>("price").text,Is.EqualTo("100"));
+                    CapturePage("FlagsFriendship");
+                    purchase.Require<GameButton>("cancel").onClick.Invoke();
+                    yield return null;
+                }
                 if(id=="packs")
                 {
                     var large=Array.FindIndex(page.offers,o=>!o.rankLocked&&(o.extraRewards?.Length??0)>=3);

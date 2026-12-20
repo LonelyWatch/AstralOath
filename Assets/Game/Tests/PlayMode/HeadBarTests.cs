@@ -75,6 +75,29 @@ namespace AstralOath.Client.Tests
         public IEnumerator FocusPresentationAdvancesOnlyWhenItsFeedbackIsDue() => ResourceState("c1004");
 
         [UnityTest]
+        public IEnumerator SeasideBellonaGainsFocusAtTheStartOfHerThirdSkill()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var hud = host.GetComponentInChildren<BindingMap>();
+            var unit = host.SimulationSnapshot.GetUnit(host.SimulationSnapshot.CurrentActorId);
+            Assert.That(unit.DefinitionId, Is.EqualTo("c5071"));
+            int expected = Mathf.Min(unit.Resource.Amount + 3, unit.Resource.Maximum);
+            Assert.That(expected, Is.GreaterThan(unit.Resource.Amount));
+            hud.Require<GameButton>("skill3").onClick.Invoke();
+            Assert.That(host.TrySelectBattleTarget("enemy-1"), Is.True);
+            var simulation = Field(host, "simulation");
+            for (int frame = 0; frame < 120 && Field(simulation, "presentedSkillId") == null; frame++)
+                yield return null;
+            Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c5071.s3"));
+            Assert.That(hud.Require<GameText>("activeResourceCount").text, Is.EqualTo(expected + "/" + unit.Resource.Maximum));
+            Assert.That(hud.Require<Image>("activeResourceFill").fillAmount,
+                Is.EqualTo(expected / (float)unit.Resource.Maximum).Within(.0001f));
+        }
+
+        [UnityTest]
         public IEnumerator ActiveFightingSpiritHudFollowsTheDisplayedActorsPresentedResource() => ActiveResource("c1009", "game_hud_bar_bp");
 
         [UnityTest]

@@ -12,6 +12,17 @@ namespace AstralOath.Editor
     {
         public const string MaterialPath = "Assets/Game/Common/Res/Materials/SourceOverlay.mat";
 
+        // Opt in at authoring time. Never apply a display transfer to an entire canvas,
+        // otherwise labels, icons and nested controls receive it a second time.
+        public static void ApplyBackdrop(Image image)
+        {
+            const string path = "Assets/Game/Common/Res/Materials/ReferenceBackdrop.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!material || !material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"))
+                throw new InvalidOperationException("Missing reference background transfer in " + path);
+            image.material = material;
+        }
+
         public static void Apply(Image image)
         {
             var shader = Shader.Find("AstralOath/UI/SourceOverlay");

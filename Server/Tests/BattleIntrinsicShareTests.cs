@@ -77,10 +77,10 @@ public sealed class BattleIntrinsicShareTests
     }
 
     [Fact]
-    public void LethalTransferStopsAtTheHoldersRemainingHealth()
+    public void LethalTransferReportsTheFullShareButStopsHealthAtZero()
     {
         var result = Hit(fragile: true);
-        Assert.Equal(1, Lost(result, "holder"));
+        Assert.Equal(Lost(Hit(), "holder"), Lost(result, "holder"));
         Assert.Equal(0, result.Snapshot.GetUnit("holder").CurrentHealth);
         Assert.True(Lost(result, "ward") > 0);
     }

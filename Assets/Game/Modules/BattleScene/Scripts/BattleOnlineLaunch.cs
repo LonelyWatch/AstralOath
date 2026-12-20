@@ -266,6 +266,9 @@ namespace AstralOath.Client.BattleScene
 
             internal bool IsSceneReady => scene != null && scene.IsCompleted;
 
+            internal Task PrepareResultAsync(BattleOnlineTransitionAssets assets) =>
+                assets.resultEmblem.PrepareResultAsync(scope);
+
             public void Dispose()
             {
                 if (disposed)
@@ -455,17 +458,22 @@ namespace AstralOath.Client.BattleScene
                 var opening = session.FetchOpeningAsync(cancellationToken);
                 ObserveFault(opening);
                 transition = await activePreparation.Assets;
+                var result = session.PresentationMode == OnlineBattleMode.Dungeon || mode == OnlineBattleMode.ArtifactTrial
+                    ? Task.CompletedTask : activePreparation.PrepareResultAsync(transition);
+                ObserveFault(result);
                 gate = curtain?.Gate ?? new BattleEntryTransition(transition, mode == OnlineBattleMode.Dungeon || replay?.IsDungeon == true, cancellationToken);
                 await gate.CloseAsync(cancellationToken);
                 double closed = Time.realtimeSinceStartupAsDouble;
                 SuspendHome(gate);
-                while (!activePreparation.IsSceneReady || !opening.IsCompleted)
+                while (!activePreparation.IsSceneReady || !opening.IsCompleted || !result.IsCompleted)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     if (opening.IsFaulted || opening.IsCanceled) await opening;
+                    if (result.IsFaulted || result.IsCanceled) await result;
                     gate.TickClosed();
                     await Task.Yield();
                 }
+                await result;
                 var response = await opening;
                 var staged = await activePreparation.TakeSceneAsync();
                 sceneHandle = staged.Handle;

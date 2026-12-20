@@ -178,8 +178,7 @@ $script:BattleSourceForms = @{
     'c4001.s3.5' = 'after_attack|trigger_if_selected_buffed|self|none|0|6|10000|caster_skill_awakened|none|0'
     'c5071.s1.2' = 'after_hit|apply_status|targets|Targeted|1|1500|6000|caster_skill_unawakened|none|0'
     'c5071.s1.3' = 'after_hit|apply_status|targets|Targeted|2|1500|6000|caster_skill_awakened|none|0'
-    'c5071.s1.4' = 'impact|spend_full_trigger|self|none|0|6|10000|none|none|0'
-    'c5071.s3.1' = 'impact|spend_full_trigger|self|none|0|6|10000|none|none|0'
+    'c5071.s3.1' = 'before_attack|resource_gain_on_cast|self|none|0|0|10000|none|none|0'
     'c5071.s2.1' = 'passive|surviving_team_damage_reduction|self|none|0|1000|10000|none|none|0'
     'c5071.s2.2' = 'after_team_attacked|focus_response|self|none|1|6|10000|none|none|0'
     'c5071.s6.2' = 'impact|inherit_skill_ranks|self|none|0|2|10000|none|none|0'
@@ -1950,7 +1949,7 @@ function New-BattleCatalogData {
 
             'random_status_option','random_statuses','trigger_skill_own_turn','attack_splash',
 
-            'missing_health_base_per_100000','normal_hit_only','guaranteed_critical','share_when_ready','spend_full_trigger',
+            'missing_health_base_per_100000','normal_hit_only','guaranteed_critical','share_when_ready','spend_full_trigger','resource_gain_on_cast',
 
             'no_extra_resource_gain','extra_attack_effect_chance','trigger_on_target_half','penetration_per_debuff',
 

@@ -99,7 +99,7 @@ namespace AstralOath.Client.FoundationDemo
             home = new HomeWindowBinder(homeView, locale, OpenTower, OpenMore,
                 ct => OpenInventory(false, ct), display);
             directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, EnterRoomAsync, ReturnHome, playerName);
-            room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft, OpenSpectatorAsync);
+            room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft, OpenSpectatorAsync, createView, OpenSettings);
             BattleOnlineLaunch.Returning += ReturnFromBattleAsync;
             lifetime.Add(() =>
             {

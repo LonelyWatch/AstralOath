@@ -20,6 +20,7 @@ namespace AstralOath.Client.Shop
         ShopPageDto page;
         ShopOfferDto[] offers;
         BindingScope scope;
+        GameToastBinder notice;
         Func<Task> close;
         Func<ShopGrant, Task> received;
         string resource;
@@ -43,6 +44,8 @@ namespace AstralOath.Client.Shop
             page = null; offers = null; sending = false;
             scope.Token.ThrowIfCancellationRequested();
             view.Show();
+            notice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("messageChrome")));
+            scope.Add(notice.Hide);
             scope.Add(() => { if (this.scope != scope) return; page = null; offers = null; this.close = null; this.received = null; this.scope = null; if (view.Root) view.Hide(); });
             view.Get<GameButton>("cancel").BindBack(scope, close);
             view.Get<GameButton>("confirm").Bind(scope, Purchase, () => !sending && offers != null &&
@@ -56,20 +59,19 @@ namespace AstralOath.Client.Shop
                     () => !sending && offers != null && !offers.Any(offer => intents.Pending(offer.id) != null));
             }
             Labels();
-            var status = view.Get<GameText>("status");
-            status.text = "";
+            view.Get<GameText>("status").text = "";
             try
             {
                 var next = await DelayedLoadingHint.RunAsync(() => read(resource, scope.Token), () =>
                 {
-                    if (this.scope == scope && generation == readGeneration) status.text = locale.Resolve("arena.loading");
+                    if (this.scope == scope && generation == readGeneration) notice.Show(locale.Resolve("arena.loading"),scope);
                 }, scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 if (this.scope != scope || generation != readGeneration) return;
                 Render(next);
-                view.Get<GameText>("status").text = "";
+                notice.Hide();
             }
-            catch (IOException) { if (!scope.Token.IsCancellationRequested && this.scope == scope && generation == readGeneration) status.text = locale.Resolve("shop.network"); }
+            catch (IOException) { if (!scope.Token.IsCancellationRequested && this.scope == scope && generation == readGeneration) notice.Show(locale.Resolve("shop.network"),scope); }
         }
 
         void Labels()
@@ -149,7 +151,7 @@ namespace AstralOath.Client.Shop
             catch (IOException error)
             {
                 if (token.IsCancellationRequested) return;
-                view.Get<GameText>("status").text = locale.Resolve("commerce.error." + ErrorKey(error.Message));
+                notice.Show(locale.Resolve("commerce.error." + ErrorKey(error.Message)),scope);
                 if (intents.Pending(offer.id) == null)
                 {
                     try

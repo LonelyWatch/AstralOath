@@ -6,6 +6,7 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.Dungeons;
 using AstralOath.Client.Home;
 using AstralOath.Client.Mail;
 using NUnit.Framework;
@@ -72,7 +73,12 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityEngine.TestTools.UnityTest]
-        public System.Collections.IEnumerator SweepUsesEachReceiptRowEvenForTwoDropsOfTheSameSlot()
+        public System.Collections.IEnumerator SweepUsesEachReceiptRowEvenForTwoDropsOfTheSameSlot() => SweepRows(false);
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator LargeSweepScrollsToTheLastEquipmentAndOpensItsOwnDetails() => SweepRows(true);
+
+        static System.Collections.IEnumerator SweepRows(bool large)
         {
             using var render = new AnchorRenderScope(new Vector2Int(2464, 1200));
             var root = render.Root;
@@ -91,35 +97,70 @@ namespace AstralOath.Client.Tests
             var pieces = new[]{Gear(30, "good"), Gear(85, "epic"), Gear(85, "epic")};
             pieces[2].setId = "critical";
             pieces[2].templateId = "dungeon_85_epic_boots_critical";
-            string json = "{\"count\":3,\"energyCost\":24,\"accountExperience\":30,\"rewards\":{\"materials\":[],\"equipment\":[" +
+            if (large) pieces = Enumerable.Range(1, 14).Select(i => pieces[i % 3]).ToArray();
+            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            string materials = large ? "{\"id\":\"gold\",\"quantity\":7500}" : "";
+            string json = "{\"count\":3,\"energyCost\":24,\"accountExperience\":30,\"rewards\":{\"materials\":[" + materials + "],\"equipment\":[" +
                 string.Join(",", pieces.Select(p => JsonUtility.ToJson(p))) + "]}}";
             var receipt = JsonUtility.FromJson(json, Navigation.GetNestedType("SweepReceipt", BindingFlags.NonPublic));
             var locale = SummonClarityTests.Chinese();
             var copy = Activator.CreateInstance(Navigation.GetNestedType("DungeonCopy", BindingFlags.NonPublic), locale,
                 AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Dungeons/Configs/Labels.json"));
             var notice = (Task)Navigation.GetMethod("ShowSweepReceipt", Members).Invoke(startup,
-                new object[]{owner, receipt, null, copy});
+                new object[]{owner, receipt, art, copy});
             if (notice.IsCompleted) notice.GetAwaiter().GetResult();
             var portal = root.transform.GetChild(root.transform.childCount - 1);
-            var grid = portal.GetComponentInChildren<BindingMap>(true)
-                .Require<RectTransform>("grid");
+            var noticeMap = portal.GetComponentInChildren<BindingMap>(true);
+            var grid = noticeMap.Require<RectTransform>("grid");
+            Assert.That(noticeMap.Require<Image>("banner").GetComponentInChildren<RawImage>(true), Is.Not.Null,
+                "Sweep receipts use the common reward intro.");
             var rows = grid.Cast<Transform>().Where(t => t.gameObject.activeSelf).Select(t => t.GetComponent<BindingMap>()).ToArray();
+            if (large)
+            {
+                Assert.That(rows[0].Require<Image>("icon").sprite, Is.SameAs(art.Material("gold")));
+                Assert.That(rows[0].Require<GameText>("quantity").text, Is.EqualTo("7,500"));
+                rows = rows.Skip(1).ToArray();
+            }
             Assert.That(rows.Length, Is.EqualTo(pieces.Length));
             for (int i=0; i<rows.Length; ++i)
             {
-                Verify(rows[i].Require<Image>("icon"), pieces[i]);
-                Assert.That(rows[i].Require<Image>("frame").sprite,
+                var origin = rows[i].Require<Image>("icon");
+                Assert.That(origin.enabled, Is.False, "The shared equipment card replaces the ordinary item.");
+                var card = origin.GetComponentInChildren<EquipmentCardLayout>().GetComponent<BindingMap>();
+                Verify(card.Require<Image>("icon"), pieces[i]);
+                Assert.That(card.Require<Image>("gradeFrame").sprite,
                     Is.SameAs(Browser.Require<Image>("grade_" + pieces[i].grade).sprite));
-                Assert.That(rows[i].Require<GameText>("quantity").text, Does.Contain(pieces[i].itemLevel.ToString()));
-                Assert.That(rows[i].Require<GameText>("caption").text, Is.EqualTo(locale.Resolve("home.gear." + pieces[i].setId + "Set")));
+                Assert.That(card.Require<Image>("setIcon").sprite, Is.SameAs(Cards.SetIcon(pieces[i].setId)));
+                Assert.That(card.Require<GameText>("level").text, Is.EqualTo(pieces[i].itemLevel.ToString()));
+                Assert.That(card.Require<GameButton>("select").GetComponent<GameLongPress>().Held, Is.Not.Null);
             }
             yield return new WaitForSecondsRealtime(.55f);
+            Canvas.ForceUpdateCanvases();
+            if (large)
+            {
+                var scroll = noticeMap.Require<GameObject>("gridRoot").GetComponent<ScrollRect>();
+                Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                scroll.verticalNormalizedPosition = 0;
+                Canvas.ForceUpdateCanvases();
+                var last = (RectTransform)rows.Last().transform;
+                Assert.That(scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(last.TransformPoint(last.rect.center))));
+            }
+            var select = rows.Last().GetComponentInChildren<EquipmentCardLayout>().GetComponent<BindingMap>().Require<GameButton>("select");
+            Assert.That(select.IsInteractable() && select.targetGraphic.raycastTarget && select.targetGraphic.enabled);
+            select.onClick.Invoke();
+            var preview = portal.GetChild(portal.childCount - 1).GetComponent<BindingMap>();
+            var detail = preview.Require<BindingMap>("popupItem").Require<BindingMap>("card");
+            Verify(detail.Require<Image>("icon"), pieces.Last());
+            Assert.That(detail.Require<Image>("setIcon").sprite, Is.SameAs(Cards.SetIcon(pieces.Last().setId)));
+            preview.Require<GameButton>("dismiss").onClick.Invoke();
+            Assert.That(preview.gameObject.activeSelf, Is.False);
+            Assert.That(notice.IsCompleted, Is.False);
             var directory = Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR");
             if (!string.IsNullOrEmpty(directory))
             {
                 render.Layer();
                 Canvas.ForceUpdateCanvases();
-                render.Capture(new AnchorRenderScope.Frame { state = "GearSweep",
+                render.Capture(new AnchorRenderScope.Frame { state = large ? "GearSweepLastRow" : "GearSweep",
                     crop = new Rect(0, 0, render.Resolution.x, render.Resolution.y) }, directory, null);
             }
         }

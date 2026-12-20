@@ -6,6 +6,63 @@ using static BattleB08RulesTests;
 
 public sealed class BattleB09ReactiveTests
 {
+    [Theory]
+    [InlineData(1, 4)]
+    [InlineData(3, 2)]
+    public void SeasideGainsWithoutAttackingAgainOnHerOwnCast(int slot, int opening)
+    {
+        var catalog = BattleBatch02Tests.Catalog();
+        var skills = catalog.skills.Where(row => row.heroId == "c5071").ToArray();
+        foreach (var row in skills) { row.heroId = "hero"; row.id = row.id.Replace("c5071.", "hero."); }
+        var effects = catalog.effects.Where(row => row.skillId.StartsWith("c5071.")).ToArray();
+        foreach (var row in effects) row.skillId = row.skillId.Replace("c5071.", "hero.");
+        var result = Act(Match(D(skills, effects), opening: opening), $"hero.s{slot}", slot == 1 ? "enemy" : null);
+        Assert.Equal(5, result.Snapshot.GetUnit("hero").Resource!.Amount);
+        Assert.DoesNotContain(result.Events, e => e.SkillId == "hero.s6");
+        if (slot == 3)
+            Assert.Equal(BattleFlowEventKind.ResourceChanged, result.Events.First(e =>
+                e.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.ResourceChanged).Kind);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FullFocusRespondsToDamageButNeverToAnInvincibleHit(bool invincible)
+    {
+        var hit = S("enemy.s1", 1, "one_enemy", true);
+        var passive = S("hero.s2", 2, "passive");
+        var follow = S("hero.s6", 6, "all_enemies", true); follow.hidden = true; follow.resourceCost = 5;
+        var trigger = E(passive.id, 1, "after_team_attacked", "focus_response", "self", 6); trigger.turns = 1;
+        var data = D([hit, passive, follow], [E(hit.id, 1, "impact", "damage"), trigger, E(follow.id, 1, "impact", "damage")]);
+        var match = Match(data, first: "enemy", opening: 5, allies: 1);
+        if (invincible) Seed(match, "ally0", BattleStatusKind.Invincible, 2);
+        var result = Act(match, hit.id, "ally0");
+        Assert.Equal(invincible ? 5 : 0, result.Snapshot.GetUnit("hero").Resource!.Amount);
+        Assert.Equal(invincible ? 0 : 1, result.Events.Count(e => e.SkillId == follow.id && e.Kind == BattleFlowEventKind.Action));
+        if (invincible)
+            Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.Damage && e.Amount == 0 && e.StatusKind == BattleStatusKind.Invincible);
+    }
+
+    [Fact]
+    public void LethalDamageReportsTheSameValueRegardlessOfRemainingHp()
+    {
+        var hit = S("enemy.s1", 1, "one_enemy", true);
+        var data = D([hit], [E(hit.id, 1, "impact", "damage")]);
+        BattleFlowEvent Strike(int hp)
+        {
+            var match = BattleBatch04PrimitivesTests.Match(data, incoming: true, health: hp);
+            var result = Act(match, hit.id, "hero");
+            var damage = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage);
+            Assert.Equal(Math.Max(0, hp - damage.Amount), result.Snapshot.GetUnit("hero").CurrentHealth);
+            return damage;
+        }
+        var full = Strike(10000);
+        var lethal = Strike(7);
+        Assert.True(full.Amount > 7);
+        Assert.Equal(full.Amount, lethal.Amount);
+        Assert.Equal(0, lethal.RemainingHealth);
+    }
+
     [Fact]
     public void FullFocusFromOwnActiveSkillPaysTheHiddenAttackCostOnlyOnce()
     {

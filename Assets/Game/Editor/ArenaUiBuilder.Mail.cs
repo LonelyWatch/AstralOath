@@ -141,7 +141,7 @@ namespace AstralOath.Editor
             { Link(key,Picture(p,key,MailArt(art),x,y,w,h,aspect)); }
             GameObject Layer(string key)
             { var r=Area(root,key,0,0,1,1);Paint(r,null,new Color(0,0,0,.68f),true);Link(key,r.gameObject);r.gameObject.AddComponent<CanvasGroup>();return r.gameObject; }
-            Paint(root,MailArt("base_menu"),Color.white,true);
+            SourceOverlay.ApplyBackdrop(Paint(root,MailArt("base_menu"),Color.white,true));
             root.gameObject.AddComponent<CanvasGroup>();
             var header=Area(root,"Header",0,0,1,.092f);
             Link("back",SharedHeaderBack(header));Label("title",header,.067f,0,.24f,1,36).text=MailLabels.Text("title");

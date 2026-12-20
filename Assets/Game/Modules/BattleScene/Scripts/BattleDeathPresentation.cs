@@ -34,6 +34,7 @@ namespace AstralOath.Client.BattleScene
         private float BodyEnd => BurstStart + FadeSeconds;
         private float FadeStart => BurstStart + (particles == null ? 0f : Mathf.Min(MaximumBurstOverlap, FadeSeconds * .25f));
         public bool IsRunning => started && !IsComplete;
+        internal bool OwnsBody(Renderer body) => body && renderers.Length == 1 && renderers[0] == body;
         public bool BodyComplete => started && elapsed >= BodyEnd;
         public float RemainingPoseSeconds => started ? Mathf.Max(0f, DarkenSeconds - elapsed) : 0f;
         public float BodyOpacity => started ? 1f - Mathf.InverseLerp(FadeStart, BodyEnd, elapsed) : 1f;
@@ -111,6 +112,9 @@ namespace AstralOath.Client.BattleScene
                     particles.Play();
                     particlesStarted = true;
                 }
+                // The source emits 60 overlapping smoke quads at once. At full alpha
+                // they hide the entire fade. Let the plume build as the pose disappears.
+                particles.SetOpacity(.025f * Mathf.InverseLerp(BurstStart, BodyEnd, elapsed));
                 particles.Tick(Mathf.Max(0f, elapsed - BurstStart) - Mathf.Max(0f, previous - BurstStart));
                 if (IsComplete) particles.Stop();
             }

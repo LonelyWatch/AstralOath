@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace AstralOath.Client.BattleScene
@@ -13,18 +14,59 @@ namespace AstralOath.Client.BattleScene
         private static readonly Color InactiveTurn=new Color32(128,128,128,255);
         // GameButton applies its disabled color to the glyph. Preserve the source's soft opacity over the scene.
         private static readonly Color InactiveArrow=new Color32(255,255,255,165);
+        private readonly ReplayBar view;
+        private readonly ReplayBattleSession session;
+        private readonly GraphicRaycaster raycaster;
+        internal DungeonPause Options=>view.Options;
+
+        // Called after EventSystem.Update so touching a HUD button cannot also toggle the strip.
+        internal void ReadPointer()
+        {
+            if(session.Scope.Token.IsCancellationRequested || !view.Root || !view.Root.activeInHierarchy)return;
+            if(Input.touchCount>0)
+            {
+                if(Input.touchCount!=1)return;
+                var touch=Input.GetTouch(0);
+                if(touch.phase==TouchPhase.Began)
+                    HandlePress(touch.position,EventSystem.current && EventSystem.current.IsPointerOverGameObject(touch.fingerId));
+            }
+            else if(Input.GetMouseButtonDown(0))
+                HandlePress(Input.mousePosition,EventSystem.current && EventSystem.current.IsPointerOverGameObject());
+        }
+
+        internal void HandlePress(Vector2 point,bool overUi)
+        {
+            if(Options.Root.activeSelf)return;
+            if(overUi || view.ContainsPress(point,raycaster.eventCamera))
+            {
+                if(session.ControlsVisible)session.TouchControls();
+                return;
+            }
+            session.ToggleControls();
+            view.ShowControls(session.ControlsVisible);
+        }
+
+        internal void ShowOptions(bool open)
+        {
+            session.TouchControls();
+            if(open)Options.Show();else Options.Hide();
+            view.ShowControls(!open);
+        }
 
         internal ReplayBarBinder(Transform parent,GameObject prefab,ReplayBattleSession replay,Func<string,string> label,Action<bool> pause,
             Func<int,bool> canStep,Action<int> step)
         {
             var root=UnityEngine.Object.Instantiate(prefab,parent,false);root.name="ReplayBar";
-            var view=ReplayBar.ForInstance(root);var m=view.Map;var scope=replay.Scope;
+            session=replay;
+            var scope=replay.Scope;
+            scope.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
+            view=ReplayBar.ForInstance(root);var m=view.Map;
             var canvas=root.AddComponent<Canvas>();canvas.overrideSorting=true;
             var owner=parent.GetComponentInParent<Canvas>();
             if(owner){canvas.sortingLayerID=owner.sortingLayerID;canvas.worldCamera=owner.worldCamera;}
             canvas.sortingOrder=ReplayBar.OverlayOrder;
-            root.AddComponent<GraphicRaycaster>();
-            scope.Add(()=>{if(root){root.SetActive(false);UnityEngine.Object.Destroy(root);}});
+            raycaster=root.AddComponent<GraphicRaycaster>();
+            view.Configure(canvas);
             var previous=m.Require<GameButton>("previous");var next=m.Require<GameButton>("next");
             var previousTurn=m.Require<GameButton>("previousTurn");var nextTurn=m.Require<GameButton>("nextTurn");
             var left=Arrows(previous);var right=Arrows(next);
@@ -39,11 +81,14 @@ namespace AstralOath.Client.BattleScene
             next.Bind(scope,_=>{step(1);Paint();return Task.CompletedTask;},()=>canStep(1));
             previousTurn.Bind(scope,_=>{step(-1);Paint();return Task.CompletedTask;},()=>canStep(-1));
             nextTurn.Bind(scope,_=>{step(1);Paint();return Task.CompletedTask;},()=>canStep(1));
-            m.Require<GameButton>("pause").Bind(scope,_=>{replay.Clock.Paused=!replay.Clock.Paused;pause(replay.Clock.Paused);Paint();return Task.CompletedTask;});
+            m.Require<GameButton>("pause").Bind(scope,_=>{replay.TouchControls();replay.Clock.Paused=!replay.Clock.Paused;pause(replay.Clock.Paused);Paint();return Task.CompletedTask;});
             Canvas.willRenderCanvases+=Paint;scope.Add(()=>Canvas.willRenderCanvases-=Paint);view.Show();Paint();
             void Paint()
             {
                 if(!root)return;
+                bool visible=replay.ControlsVisible&&!Options.Root.activeSelf;
+                view.ShowControls(visible);
+                if(!visible)return;
                 PaintArrow(previous,left,canStep(-1));PaintArrow(next,right,canStep(1));
                 PaintArrow(previousTurn,farLeft,canStep(-1));PaintArrow(nextTurn,farRight,canStep(1));
                 string caption=replay.ErrorKey!=null?label(replay.ErrorKey):string.Format(CultureInfo.InvariantCulture,

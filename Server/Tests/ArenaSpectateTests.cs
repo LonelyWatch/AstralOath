@@ -15,6 +15,104 @@ using Xunit;
 public sealed class ArenaSpectateTests
 {
     [MySqlFact]
+    public async Task OwnerCanSwapVacateAndReplaceBothSeatsThenWatchWithoutPlaying()
+    {
+        await using var s = await Scenario.Create(2);
+        var seats = s.Room + "/seats";
+        var ready = s.Room + "/draft/ready";
+        object Pair(string left, string right) => new { left, right };
+        var swap = Pair(s.GuestId, s.HostId);
+        using (var forbidden = await s.Guest.PostAsJsonAsync(seats, swap))
+            Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+        using (var invalid = await s.Host.PostAsJsonAsync(seats, Pair(s.GuestId, s.GuestId)))
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        using (var outside = await s.Host.PostAsJsonAsync(seats, Pair(SocialFixture.Id(), s.GuestId)))
+            Assert.Equal(HttpStatusCode.Conflict, outside.StatusCode);
+
+        await SocialFixture.Post(s.Guest, ready, new { ready = true });
+        var moved = await SocialFixture.Post(s.Host, seats, swap);
+        Assert.Empty(moved.GetProperty("readyPlayerIds").EnumerateArray());
+        Assert.Equal(s.HostId, moved.GetProperty("room").GetProperty("host").GetProperty("id").GetString());
+        Assert.Equal(s.GuestId, moved.GetProperty("seats").GetProperty("left").GetString());
+        Assert.Equal(s.HostId, moved.GetProperty("seats").GetProperty("right").GetString());
+        await SocialFixture.Post(s.Host, seats, Pair("", ""));
+        using (var empty = await s.Host.PostAsJsonAsync(s.Room + "/draft/start", new { requestId = SocialFixture.Id() }))
+            Assert.Equal(HttpStatusCode.Conflict, empty.StatusCode);
+        var assigned = Pair(s.ObserverId, s.GuestId);
+        await SocialFixture.Post(s.Host, seats, assigned);
+        var recovered = await s.Observer.GetFromJsonAsync<JsonElement>("/api/arena/rooms/current");
+        Assert.Equal(s.ObserverId, recovered.GetProperty("seats").GetProperty("left").GetString());
+        using (var denied = await s.Host.PostAsJsonAsync(ready, new { ready = true }))
+            Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+
+        var start = new { requestId = SocialFixture.Id(), requireReady = true };
+        await SocialFixture.Post(s.Guest, ready, new { ready = true });
+        using (var early = await s.Host.PostAsJsonAsync(s.Room + "/draft/start", start))
+            Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+        await SocialFixture.Post(s.Observer, ready, new { ready = true });
+        var repeated = await SocialFixture.Post(s.Host, seats, assigned);
+        Assert.Equal(2, repeated.GetProperty("readyPlayerIds").GetArrayLength());
+        var draft = await SocialFixture.Post(s.Host, s.Room + "/draft/start", start);
+        Assert.Equal("spectator", draft.GetProperty("mySide").GetString());
+        Assert.Equal(s.ObserverId, draft.GetProperty("host").GetProperty("player").GetProperty("id").GetString());
+        Assert.Equal(s.GuestId, draft.GetProperty("guest").GetProperty("player").GetProperty("id").GetString());
+        using (var busy = await s.Host.PostAsJsonAsync(seats, swap))
+            Assert.Equal(HttpStatusCode.Conflict, busy.StatusCode);
+        using (var denied = await s.Host.GetAsync(s.Room + "/draft"))
+            Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        var actor = await s.Observer.GetFromJsonAsync<JsonElement>(s.Room + "/draft");
+        Assert.Equal("host", actor.GetProperty("mySide").GetString());
+        var picks = actor.GetProperty("eligibleHeroIds").EnumerateArray().Take(2).Select(x => x.GetString()!).ToArray();
+        await s.Action(s.Observer, actor, "preban", picks);
+        var retry = await SocialFixture.Post(s.Host, s.Room + "/draft/start", start);
+        Assert.Equal(draft.GetProperty("id").GetString(), retry.GetProperty("id").GetString());
+        Assert.Empty(retry.GetProperty("host").GetProperty("prebans").EnumerateArray());
+        var watching = await s.Host.GetFromJsonAsync<JsonElement>(s.Room + "/spectate");
+        Assert.Equal("spectator", watching.GetProperty("viewerRole").GetString());
+    }
+
+    [MySqlFact]
+    public async Task OnlyOwnerMayEditRoomAndNoPasswordIsReturned()
+    {
+        await using var s = await Scenario.Create(0);
+        var settings = s.Room + "/settings";
+        var edit = new { name = "修改房间名称", rule = "basic", password = "0268", allowChat = false };
+        using (var denied = await s.Guest.PostAsJsonAsync(settings, edit))
+            Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        await SocialFixture.Post(s.Guest, s.Room + "/draft/ready", new { ready = true });
+        var updated = await SocialFixture.Post(s.Host, settings, edit);
+        Assert.Equal(edit.name, updated.GetProperty("room").GetProperty("name").GetString());
+        Assert.True(updated.GetProperty("room").GetProperty("requiresPassword").GetBoolean());
+        Assert.False(updated.GetProperty("room").TryGetProperty("password", out _));
+        using (var denied = await s.Guest.PostAsJsonAsync(s.Room + "/messages", new { text = "disabled" }))
+            Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        var changed = await SocialFixture.Post(s.Host, settings, new
+            { name = edit.name, rule = "round", password = "", keepPassword = true, allowChat = true });
+        Assert.Empty(changed.GetProperty("readyPlayerIds").EnumerateArray());
+        using (var denied = await s.Outsider.PostAsJsonAsync(s.Room + "/join", new { password = "" }))
+            Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        await SocialFixture.Post(s.Outsider, s.Room + "/join", new { password = edit.password });
+        using (var left = await s.Outsider.PostAsJsonAsync(s.Room + "/leave", new { })) left.EnsureSuccessStatusCode();
+        await SocialFixture.Post(s.Host, settings, new { name = edit.name, rule = "basic", password = "", allowChat = true });
+        await s.Start();
+        using var busy = await s.Host.PostAsJsonAsync(settings, edit);
+        Assert.Equal(HttpStatusCode.Conflict, busy.StatusCode);
+    }
+
+    [MySqlFact]
+    public async Task DepartingFighterClearsReadinessAndLeavesTheirSeatVacant()
+    {
+        await using var s = await Scenario.Create(0);
+        await SocialFixture.Post(s.Host, s.Room + "/seats", new { left = s.ObserverId, right = s.GuestId });
+        await SocialFixture.Post(s.Observer, s.Room + "/draft/ready", new { ready = true });
+        using (var left = await s.Guest.PostAsJsonAsync(s.Room + "/leave", new { })) left.EnsureSuccessStatusCode();
+        var current = await s.Host.GetFromJsonAsync<JsonElement>(s.Room);
+        Assert.Empty(current.GetProperty("readyPlayerIds").EnumerateArray());
+        Assert.Equal(s.ObserverId, current.GetProperty("seats").GetProperty("left").GetString());
+        Assert.Equal("", current.GetProperty("seats").GetProperty("right").GetString());
+    }
+
+    [MySqlFact]
     public async Task JoinedObserverReadsMaskedDraftWithoutAcquiringEitherSeat()
     {
         await using var s=await Scenario.Create(2);var initial=await s.Start();string[] heroes=initial.GetProperty("eligibleHeroIds").EnumerateArray().Take(2).Select(x=>x.GetString()!).ToArray();var changed=await s.Action(s.Host,initial,"preban",heroes);

@@ -257,12 +257,43 @@ namespace AstralOath.Client.Tests
                 Assert.That(text.richText,Is.True);
                 Assert.That(text.textPreprocessor.PreprocessText(text.text),Does.Contain("<color="));
                 text.ForceMeshUpdate(true,true);
-                Assert.That(text.GetParsedText(), Does.Not.Contain("<color"), text.name);
+                Assert.That(text.GetParsedText(), Is.EqualTo("1/6"), text.name);
+                Assert.That(text.textPreprocessor.PreprocessText("Lv. Max / 11"), Does.StartWith("M<color=").And.EndWith("/11</color>"));
+                Assert.That(text.textInfo.characterInfo[0].color.r, Is.GreaterThan(text.textInfo.characterInfo[2].color.r));
             }
+            var wash = page.Require<Image>("artifactDetailPainting");
+            var frame = page.Require<GameObject>("artifactDetail").GetComponent<ArtifactDetailLayout>().Frame;
+            // The sliced frame starts 31 source pixels in from each side and 30 from the top.
+            var picture = wash.rectTransform;
+            var frameRect = frame.rectTransform;
+            var lower = frameRect.InverseTransformPoint(picture.TransformPoint(picture.rect.min));
+            var upper = frameRect.InverseTransformPoint(picture.TransformPoint(picture.rect.max));
+            float unit = frame.pixelsPerUnit * frame.pixelsPerUnitMultiplier;
+            Assert.That((lower.x - frameRect.rect.xMin) * unit, Is.InRange(34f, 37f));
+            Assert.That((frameRect.rect.xMax - upper.x) * unit, Is.InRange(34f, 37f));
+            Assert.That((frameRect.rect.yMax - upper.y) * unit, Is.InRange(34f, 37f));
+            Assert.That((lower.y - frameRect.rect.yMin) * unit, Is.InRange(38f, 42f));
+            void CheckButtonCaptions()
+            {
+                Canvas.ForceUpdateCanvases();
+                foreach (string key in new[] { "artifactAction_unequip", "artifactChange", "artifactAction_enhance" })
+                {
+                    var button = page.Require<GameButton>(key);
+                    var label = button.GetComponentInChildren<GameText>(true);
+                    label.ForceMeshUpdate(true, true);
+                    var rect = (RectTransform)button.transform;
+                    Vector2 center = rect.InverseTransformPoint(label.transform.TransformPoint(label.textBounds.center));
+                    Assert.That(Vector2.Distance(center, rect.rect.center), Is.LessThan(3f), key);
+                }
+            }
+            CheckButtonCaptions();
             Assert.That(rows.All(row => !row.Require<Image>("artifactCardRole").enabled), Is.True);
             Assert.That(page.Require<Image>("artifactDetailClass").enabled, Is.False);
             Assert.That(rows[0].Require<Image>("artifactCardSelection").fillCenter, Is.False);
             yield return Capture("artifact-ref-105", 2348, 1320);
+            Click(rows[1], "artifactCardButton");
+            CheckButtonCaptions();
+            yield return Capture("artifact-equipped", 2348, 1320);
             Click(rows.Last(row => row.Require<GameText>("artifactCardName").text == "迷惑之蛋"), "artifactCardButton");
             yield return Capture("artifact-ref-109", 2348, 1320);
             Click(page, "artifactAction_sell");
@@ -291,7 +322,9 @@ namespace AstralOath.Client.Tests
             var options = page.Require<BindingMap>("artifactListOptions");
             Click(options,"option3");
             Assert.That(rows[0].Require<Image>("artifactCardSelection").fillCenter, Is.True);
-            Assert.That(rows[0].Require<GameText>("artifactCardLimit").textPreprocessor, Is.Null);
+            var compactRank = rows[0].Require<GameText>("artifactCardLimit");
+            compactRank.ForceMeshUpdate(true, true);
+            Assert.That(compactRank.GetParsedText(), Is.EqualTo("1/6"));
             Click(options,"option3");
             Assert.That(rows[0].Require<Image>("artifactCardSelection").fillCenter, Is.False);
             Click(options,"option0");

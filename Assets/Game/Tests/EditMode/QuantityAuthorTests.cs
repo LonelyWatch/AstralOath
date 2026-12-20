@@ -17,6 +17,28 @@ namespace AstralOath.Client.Tests
             "quantityMinus", "quantityMinusLabel", "quantityPlus", "quantityPlusLabel", "quantityMax", "quantityMaxLabel" };
 
         [Test]
+        public void SharedAndSweepSlidersFillFromLeftWithAThinTrackBorder()
+        {
+            var common = NameAssetDb.LoadAssetAtPath<GameObject>(QuantityUiBuilder.PrefabPath).GetComponent<BindingMap>();
+            var dungeon = NameAssetDb.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Dungeons/Res/Prefab/DungeonReady.prefab");
+            var sweep = dungeon.GetComponent<BindingMap>().Require<BindingMap>("sweepPanel").Require<BindingMap>("quantity");
+            foreach (var map in new[] { common, sweep })
+            {
+                var slider = map.Require<Slider>("slider");
+                Assert.That(slider.fillRect, Is.Not.Null, map.name);
+                var fill = slider.fillRect.GetComponent<Image>();
+                Assert.That(fill.sprite.name, Is.EqualTo("SliderProgress"));
+                Assert.That(fill.type, Is.EqualTo(Image.Type.Filled));
+                Assert.That(fill.fillMethod, Is.EqualTo(Image.FillMethod.Horizontal));
+                Assert.That(fill.fillOrigin, Is.EqualTo((int)Image.OriginHorizontal.Left));
+                var track = slider.fillRect.parent.GetComponent<Image>();
+                Assert.That(track.type, Is.EqualTo(Image.Type.Sliced));
+                Assert.That(track.sprite.border.y / track.pixelsPerUnitMultiplier, Is.EqualTo(1));
+                Assert.That(track.raycastTarget, Is.False);
+            }
+        }
+
+        [Test]
         public void ReconfigureRepairsOnlyOwnedAliasesAfterSharedSourceRefresh()
         {
             WithRoot(map =>

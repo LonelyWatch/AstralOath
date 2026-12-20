@@ -11457,6 +11457,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Common/Res/Atlas/Quantity
+      - CollectPath: Assets/Game/Common/Res/Textures/Quantity/SliderProgress.png
+        CollectorGUID: af3f0e7072d1a1145a8043ba60af74b5
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Common/Res/Atlas/Quantity
       - CollectPath: Assets/Game/Common/Res/Textures/Quantity/SliderTrack.png
         CollectorGUID: 2fe0c986a91752d683b04937097966a0
         CollectorType: 2
@@ -27240,6 +27248,534 @@ MonoBehaviour:
         PackRuleName: UiAtlasPackRule
         FilterRuleName: CollectAll
         AssetTags: 
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season0Armor.png
+        CollectorGUID: e54019b86b4455e99b00bcad7e493c8f
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season0Boot.png
+        CollectorGUID: f408312ac6c75108a70fbe0f0b068ee1
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season0Helm.png
+        CollectorGUID: 5e62cf8161b756d0b9f4beb8698e64d4
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season0Neck.png
+        CollectorGUID: 1d4e75d421dc580f9ef177f4b341e8f4
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season0Ring.png
+        CollectorGUID: 05afc45c9fa25af6953d2c9cb67be00a
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season0Weapon.png
+        CollectorGUID: 7cb334c7d684571a8919c67e9c36ac3d
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season10Armor.png
+        CollectorGUID: 54c87049cd1d5c2c98d9796a159a3e1e
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season10Boot.png
+        CollectorGUID: e82c326edd6859b1831cf25e916d3659
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season10Helm.png
+        CollectorGUID: a60c4b3f347752b5a68dd7f81f720ab7
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season10Neck.png
+        CollectorGUID: 9462dc362d1b5827af252d41df83c458
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season10Ring.png
+        CollectorGUID: 0e778335bbc15611bf6cacef8a8ee3f6
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season10Weapon.png
+        CollectorGUID: a98ffb5155e8546e896afd1862ff8f3d
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season1Armor.png
+        CollectorGUID: a7cf8a1702c35cd0ae5d7b2d0890365c
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season1Boot.png
+        CollectorGUID: 25ea1b214c61522b974485f1dcc0d8c8
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season1Helm.png
+        CollectorGUID: e7b99a8993b95780b3d409bbe2ccd4c4
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season1Neck.png
+        CollectorGUID: c40b698a6f6c5187b8918ea44316b82e
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season1Ring.png
+        CollectorGUID: 13c383dd5697505da5dcfbf9b46650d2
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season1Weapon.png
+        CollectorGUID: 44c3faa14d0d59b983e4fd13874d5831
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season2Armor.png
+        CollectorGUID: 5a27c68558fe5010999de08d4218195e
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season2Boot.png
+        CollectorGUID: fcdfb1c3c1995cb690b30be029602689
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season2Helm.png
+        CollectorGUID: 00a7bac3670456348acd070b20775372
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season2Neck.png
+        CollectorGUID: 67d3c66edb7a54efbafca09d13ea307a
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season2Ring.png
+        CollectorGUID: ed7e36a52a905a1a98b40e669334c6fb
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season2Weapon.png
+        CollectorGUID: db9f9db6cefa56da82c7396b32e64321
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season3Armor.png
+        CollectorGUID: bee135ffbb1558729cb658c9f60058b9
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season3Boot.png
+        CollectorGUID: 705ec60019815fc19feaa148724717d6
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season3Helm.png
+        CollectorGUID: f83d332c494b5fdd9cd85f05e5001ea5
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season3Neck.png
+        CollectorGUID: 2955e8f602f05078a689813e572f2ad5
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season3Ring.png
+        CollectorGUID: ff732d3c5c80544884897dc2411213a8
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season3Weapon.png
+        CollectorGUID: cc7bfd8fad09559c9252be2a858576db
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season4Armor.png
+        CollectorGUID: bc08aee1abf555d7a29de6073bd6e8e9
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season4Boot.png
+        CollectorGUID: 55d490a0f9ba5152bc48d457c8f15979
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season4Helm.png
+        CollectorGUID: 27e9c63e5ab45f55abc0828314f26ac5
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season4Neck.png
+        CollectorGUID: c4a41ef10812504d9e0f31ea5c6ba55c
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season4Ring.png
+        CollectorGUID: 288e9cdb3cf354039f21d30cd03d5463
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season4Weapon.png
+        CollectorGUID: 4cc2cfa5f3d759dc9542726c40f74ea9
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season5Armor.png
+        CollectorGUID: 667d84343c10518b9897f66268c55e4b
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season5Boot.png
+        CollectorGUID: 750d69c63b2a59c3b2d16008284788b8
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season5Helm.png
+        CollectorGUID: bae22fe6ff6855649c1d897c8394ad9b
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season5Neck.png
+        CollectorGUID: 61c988eb564e575587dc173bbaaa3ec9
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season5Ring.png
+        CollectorGUID: 11e0d560e70556ba87dbe1aec6a5da8b
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season5Weapon.png
+        CollectorGUID: 65159a0f94c25379bc3be0bf9ef9beaa
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season6Armor.png
+        CollectorGUID: 77ce0a91c8ff57099c9ce0edb88d11bb
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season6Boot.png
+        CollectorGUID: 806493b9e9fb5f398d96517b698e045f
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season6Helm.png
+        CollectorGUID: 82918516bc0651d782e09fc5c95cde6c
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season6Neck.png
+        CollectorGUID: b9214c14d4175b10997e25aca18ee4b6
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season6Ring.png
+        CollectorGUID: 4b1f767301cb5d56bd4e49465af68582
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season6Weapon.png
+        CollectorGUID: 129aaf48b2de56049368c33cfb611a71
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season7Armor.png
+        CollectorGUID: 4ac30119049c56fd9df022a50c8a7c73
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season7Boot.png
+        CollectorGUID: a84cd30348fd564d84f4539734a04675
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season7Helm.png
+        CollectorGUID: 3e652f4b879e517495acffa7a8867afb
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season7Neck.png
+        CollectorGUID: 93a8bacb327656fc85da6b19ec835243
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season7Ring.png
+        CollectorGUID: 9ad2f6ac11cd59b39ec964b066787cf7
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season7Weapon.png
+        CollectorGUID: 0a4bd1277c3257e5a0f09c83e393ba5a
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season8Armor.png
+        CollectorGUID: c861e04f935852fea75d7d69cfe016bf
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season8Boot.png
+        CollectorGUID: 9e6b23796a33554ebff74cb54cb615a8
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season8Helm.png
+        CollectorGUID: 7635f13fef635326a4cc4e40a9daa95a
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season8Neck.png
+        CollectorGUID: f254989e8d6f51e39390d8535055597f
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season8Ring.png
+        CollectorGUID: dcc95477005756f4907cd3a3177f7912
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season8Weapon.png
+        CollectorGUID: 6b305500a8f051fd96ce8e2fd145c441
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season9Armor.png
+        CollectorGUID: bc3a8c8e85fc5ff6b8cc2fe15434bb50
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season9Boot.png
+        CollectorGUID: 2d7e2a837a4452a3aebd267485894a84
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season9Helm.png
+        CollectorGUID: bd2b6ba989df505e9a3535da2f4f7d0a
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season9Neck.png
+        CollectorGUID: 6004acf610d251abb717b0cb2c2c1d0d
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season9Ring.png
+        CollectorGUID: f45e969324875efaaec3f08b993ad2fa
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
+      - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/Season9Weapon.png
+        CollectorGUID: f88f8255948b5fa69f51ea16fcf36df7
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
         UserData: Assets/Game/Modules/Shop/Res/Atlas/Arena
       - CollectPath: Assets/Game/Modules/Shop/Res/Textures/Arena/ShopIconSale10S.png
         CollectorGUID: af53846255725fab8df7a004155997a6

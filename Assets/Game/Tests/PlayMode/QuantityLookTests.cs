@@ -115,6 +115,23 @@ namespace AstralOath.Client.Tests
                         if (Math.Abs(track.rect.width - 299) > .001f || Math.Abs(track.rect.height - 12) > .001f) failures.Add(key + " original299x12 track changed.");
                         if (Math.Abs(((RectTransform)slider.transform).rect.height - 52) > .001f) failures.Add(key + "52px input target changed.");
                         if (normalizedWhite < 19 || normalizedWhite > 23) failures.Add(key + " normalized visible white core must stay near original21/52 ratio: " + normalizedWhite);
+                        binder.SetRange(1, 88, 45);
+                        Canvas.ForceUpdateCanvases();
+                        camera.Render();
+                        var area = Screen((RectTransform)slider.transform, camera);
+                        var partial = new Texture2D(Mathf.FloorToInt(area.width), Mathf.FloorToInt(area.height), TextureFormat.RGB24, false);
+                        try
+                        {
+                            RenderTexture.active = target;
+                            partial.ReadPixels(new Rect(Mathf.Ceil(area.x), Mathf.Ceil(area.y), partial.width, partial.height), 0, 0);
+                            partial.Apply();
+                            var left = partial.GetPixel(partial.width / 4, partial.height / 2);
+                            var right = partial.GetPixel(partial.width * 3 / 4, partial.height / 2);
+                            if (left.b < right.b + .4f || left.g < right.g + .3f || left.b < left.r + .25f)
+                                failures.Add(key + " expected a blue fill only to the left of the thumb: " + left + " / " + right);
+                            File.WriteAllBytes(Path.Combine(folder, Path.GetFileNameWithoutExtension(path) + ratio.x + "x" + ratio.y + "Progress.png"), partial.EncodeToPNG());
+                        }
+                        finally { RenderTexture.active = previous; Object.DestroyImmediate(partial); }
                     }
                     finally { scope.Dispose(); camera.targetTexture = null; RenderTexture.ReleaseTemporary(target); Object.DestroyImmediate(canvasObject); Object.DestroyImmediate(cameraObject); }
                 }

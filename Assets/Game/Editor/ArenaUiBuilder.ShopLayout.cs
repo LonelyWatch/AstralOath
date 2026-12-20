@@ -29,10 +29,10 @@ namespace AstralOath.Editor
         {
             var background=Area(root,"Background extent",0,0,1,1);
             background.offsetMin=new Vector2(-100f*HomeDesignScale,0);
-            Cover(background,"Original shop background",ShopArt("renew_shop_bg"));
+            Cover(background,"Original shop background",ShopArt("renew_shop_bg"), referenceBackdrop: true);
             ((RectTransform)background.GetChild(0)).pivot=new Vector2(0,.5f);
             // shop_exchange_base_renew's bg_clip continues the background beside the list.
-            Paint(ShopBox(root,"Exchange list edge",202,116.67f,53.33f,483.33f),ShopArt("renew_shop_bg_clipping"),Color.white);
+            SourceOverlay.ApplyBackdrop(Paint(ShopBox(root,"Exchange list edge",202,116.67f,53.33f,483.33f),ShopArt("renew_shop_bg_clipping"),Color.white));
             var top=Area(root,"Header",0,0,1,55f/600);
             Paint(top,null,Black(.45f));
             NativeRule(top,"Bottom rule",0,.984f,1,.016f,new Color32(82,101,132,110));

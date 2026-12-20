@@ -10,6 +10,7 @@ namespace AstralOath.Client.BattleScene
     internal sealed partial class BattleSkillPresentation
     {
         private readonly Dictionary<Transform, NodeActorBinding> nodeActorBindings = new Dictionary<Transform, NodeActorBinding>();
+        private Action<float> advanceChase;
 
         private sealed class NodeActorBinding
         {
@@ -165,6 +166,14 @@ namespace AstralOath.Client.BattleScene
             // Hold its final frame through the 33 ms gap until the white LAYOUT cover.
             bool violetWalk = !affectedActors && source == "spani/violetto_m_03-3_nodeani.scsp";
             Vector3 walkOrigin = violetWalk ? VioletClosingOrigin(recipients) : Vector3.zero;
+            // The two Celine paths are paired. At CAM 61 the blade has moved 4600
+            // rig units from -300 stage pixels to +2000. V16 38:34–38:37 shows
+            // both actors in the chase, including the switch back to CAM 1.
+            bool chase = source is "spani/celine_self_skill3_2_node3.scsp" or "spani/celine_target_node_skill3_3.scsp";
+            var actorHomes = chase ? actors.Select(actor => actor.transform.localPosition).ToArray() : null;
+            var chaseOrigin = chase
+                ? worldRoot.position + new Vector3((affectedActors ? 300f : -300f) * facing, -216f) * SourcePixel
+                : Vector3.zero;
             bool trampleLaunch = source == "spani/alencia_sk2_1eff_node_target.scsp";
             bool trampleTarget = trampleLaunch || source == "spani/alencia_sk2_2eff_node_target.scsp";
             bool holdPose = violetWalk || trampleLaunch || ((bool?)node["disable_restore"] ?? false);
@@ -205,7 +214,12 @@ namespace AstralOath.Client.BattleScene
                 formation[index] = actors[index].transform.position - center;
             }
             UpdatePose(0f);
-            TrackVisual((holdPose ? float.PositiveInfinity : until, UpdatePose, Release, false));
+            if (chase)
+            {
+                advanceChase += UpdatePose;
+                TrackVisual((until, _ => { }, Release, false));
+            }
+            else TrackVisual((holdPose ? float.PositiveInfinity : until, UpdatePose, Release, false));
 
             void ScheduleReactionTracks(BattlePreviewActor actor, NodeActorBinding binding, JArray frames)
             {
@@ -289,6 +303,13 @@ namespace AstralOath.Client.BattleScene
                 {
                     var binding = bindings[index];
                     if (!Owns(binding)) continue;
+                    if (chase)
+                    {
+                        // Move the visual root, leaving the formation slot untouched. CAM 1,
+                        // model effects and hits all sample this same moving anchor.
+                        actors[index].transform.position = chaseOrigin + translation * .5f;
+                        continue;
+                    }
                     if (violetWalk)
                     {
                         // Move the visual actor root so its model-timeline highlight, reflection
@@ -330,15 +351,18 @@ namespace AstralOath.Client.BattleScene
             {
                 if (released) return;
                 released = true;
+                if (chase) advanceChase -= UpdatePose;
                 sampler.Dispose();
-                foreach (var binding in bindings)
+                for (int index = 0; index < bindings.Length; index++)
                 {
+                    var binding = bindings[index];
                     // A later cue inherits the original pose. An older cue may release its sampler,
                     // but must never reset the body owned by that replacement.
                     if (nodeActorBindings.TryGetValue(binding.Body, out var current) && ReferenceEquals(current, binding))
                     {
                         nodeActorBindings.Remove(binding.Body);
                         binding.Restore();
+                        if (chase && actors[index]) actors[index].transform.localPosition = actorHomes[index];
                         if (violetWalk && caster)
                         {
                             caster.transform.localPosition = home;

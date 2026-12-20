@@ -32,6 +32,8 @@ namespace AstralOath.Client.Common
         private List<(Graphic graphic, Color tint)> disabledGraphics;
         private bool feedbackDisabled;
         private bool keepBrightnessWhenDisabled;
+        private bool inspectionPending;
+        private bool PreserveDisabledInk => keepBrightnessWhenDisabled || inspectionPending;
         private static readonly Color DisabledTint = new Color(.5f, .5f, .5f, 1f);
         private BindingScope current;
         private bool retainBindingWhileHidden;
@@ -99,7 +101,7 @@ namespace AstralOath.Client.Common
             SetPressFeedback(false);
             bool pressed = state == SelectionState.Pressed;
             // A parent CanvasGroup may gate input during a fade without changing business availability.
-            var visualState = state == SelectionState.Disabled && (interactable || keepBrightnessWhenDisabled) ? SelectionState.Normal : state;
+            var visualState = state == SelectionState.Disabled && (interactable || PreserveDisabledInk) ? SelectionState.Normal : state;
             float alpha = targetGraphic ? targetGraphic.canvasRenderer.GetColor().a : 1f;
             if (!UsesPressTint && transition == Transition.ColorTint)
             {
@@ -112,7 +114,7 @@ namespace AstralOath.Client.Common
                     visualState = SelectionState.Normal;
             }
             base.DoStateTransition(visualState, instant);
-            if (!interactable && !keepBrightnessWhenDisabled && IsActive() && transition == Transition.ColorTint && targetGraphic)
+            if (!interactable && !PreserveDisabledInk && IsActive() && transition == Transition.ColorTint && targetGraphic)
             {
                 var tint = colors.disabledColor * colors.colorMultiplier;
                 tint.a = alpha;
@@ -121,7 +123,7 @@ namespace AstralOath.Client.Common
             if (pressed && UsesPressTint && transition == Transition.ColorTint && targetGraphic)
                 targetGraphic.CrossFadeColor(colors.pressedColor * colors.colorMultiplier * PressTint, 0f, true, true);
             SetPressFeedback(pressed);
-            SetDisabledFeedback(!interactable && !keepBrightnessWhenDisabled && IsActive());
+            SetDisabledFeedback(!interactable && !PreserveDisabledInk && IsActive());
         }
 
         protected override void InstantClearState()
@@ -133,7 +135,7 @@ namespace AstralOath.Client.Common
 
         private void SetDisabledFeedback(bool disabled)
         {
-            disabled &= !keepBrightnessWhenDisabled;
+            disabled &= !PreserveDisabledInk;
             if (feedbackDisabled == disabled) return;
             feedbackDisabled = disabled;
             if (disabled)
@@ -154,7 +156,7 @@ namespace AstralOath.Client.Common
         private void RefreshDisabledGraphics()
         {
             if (!feedbackDisabled) return;
-            if (!IsActive() || interactable || keepBrightnessWhenDisabled) { SetDisabledFeedback(false); return; }
+            if (!IsActive() || interactable || PreserveDisabledInk) { SetDisabledFeedback(false); return; }
             // TMP can add fallback/atlas submeshes after the first disabled transition.
             TintDisabledGraphics(transform);
         }
@@ -284,6 +286,8 @@ namespace AstralOath.Client.Common
                 if (busy || binding.Token.IsCancellationRequested || !isActiveAndEnabled || !button.IsInteractable())
                     return;
                 busy = true;
+                // Ignore double taps without making an inspected portrait look unavailable.
+                inspectionPending = KeepBrightnessOnPress;
                 button.interactable = false;
                 try
                 {
@@ -295,7 +299,13 @@ namespace AstralOath.Client.Common
                 {
                     busy = false;
                     if (current == binding && button)
+                    {
+                        bool neutral = inspectionPending;
+                        inspectionPending = false;
                         button.interactable = enabledAfter?.Invoke() ?? wasInteractable;
+                        if (neutral && !button.interactable)
+                            DoStateTransition(currentSelectionState, true);
+                    }
                 }
             }
 
@@ -333,6 +343,7 @@ namespace AstralOath.Client.Common
         {
             BindingScope binding = current;
             current = null;
+            inspectionPending = false;
             retainBindingWhileHidden = false;
             binding?.Dispose();
         }

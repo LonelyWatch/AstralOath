@@ -40,7 +40,7 @@ namespace AstralOath.Client.Home
             BindingScope scope, Action close, string shortcutId = "")
         {
             this.view = view ?? throw new ArgumentNullException(nameof(view));
-            this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+            this.catalog = catalog?.ForCurrentFeatures() ?? throw new ArgumentNullException(nameof(catalog));
             this.assets = assets ?? throw new ArgumentNullException(nameof(assets));
             this.scope = scope ?? throw new ArgumentNullException(nameof(scope));
             if (close == null) throw new ArgumentNullException(nameof(close));

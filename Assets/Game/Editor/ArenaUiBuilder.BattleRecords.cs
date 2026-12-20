@@ -39,7 +39,7 @@ namespace AstralOath.Editor
         {
             var root=Root("BattleRecords");
             Paint(Area(root,"Background",0,0,1,1),null,new Color32(11,18,30,255));
-            Cover(root,"Season",Art("pvp_rta_ss21_d"));
+            Cover(root,"Season",Art("pvp_rta_ss21_d"), referenceBackdrop: true);
             Paint(Area(root,"Shade",0,0,1,1),null,Black(.65f));
             var top=Area(root,"Header",0,0,1,.092f);Paint(top,null,Black(.7f));
             var keys=new List<(string,Object)>{("back",SharedHeaderBack(top)),("title",AccountPageTitle(top,"Title","record.title"))};
@@ -144,8 +144,8 @@ namespace AstralOath.Editor
             var orange=new Color32(255,120,0,255);
 
             // The original match frame remains undimmed above the two lower gradients.
-            DrawGradient("NearGradient",640,83,1.6f,204);
-            DrawGradient("FarGradient",650,108,2.4f,153);
+            var nearGradient=DrawGradient("NearGradient",640,83,1.6f,204);
+            var farGradient=DrawGradient("FarGradient",650,108,2.4f,153);
             var bar=Area(root,"Controls",0,0,1,1);
             BottomStrip(bar,0,120);
             // Align the authored footer to the effective pixels of the 2022-12-22 match image.
@@ -187,7 +187,10 @@ namespace AstralOath.Editor
             var playIcon=Icon(pause,"PlayIcon",ReplayArt("PlayIcon"),0,Vector2.one*45);
             playIcon.SetActive(false);
 
-            var keys=new List<(string,Object)>{("progress",progress),("progressIcon",emblem.rectTransform),("stepHint",note),
+            // Controls belong to the current client. Archived battle scenes may predate DungeonPause.
+            var options=(GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(DungeonPauseAuthor.Path),root);
+            var keys=new List<(string,Object)>{("controls",bar.gameObject),("nearGradient",nearGradient),("farGradient",farGradient),
+                ("options",options.GetComponent<BindingMap>()),("progress",progress),("progressIcon",emblem.rectTransform),("stepHint",note),
                 ("previous",previous),("next",next),("previousTurn",previousTurn),("nextTurn",nextTurn),
                 ("pauseIcon",pauseIcon),("playIcon",playIcon),("turnBar",turnBar)};
             RecordAction(keys,"pause",pause);
@@ -203,7 +206,7 @@ namespace AstralOath.Editor
                 return image;
             }
 
-            void DrawGradient(string name,float x,float y,float heightScale,byte opacity)
+            GameObject DrawGradient(string name,float x,float y,float heightScale,byte opacity)
             {
                 var image=Picture(root,name,gradient,0,0,1,1);
                 var rect=image.rectTransform;
@@ -214,6 +217,7 @@ namespace AstralOath.Editor
                 rect.localScale=new Vector3(1,-1,1);
                 image.color=new Color32(255,255,255,opacity);
                 SourceOverlay.Apply(image);
+                return image.gameObject;
             }
 
             void Arrow(GameButton button,string name,float x,bool left) =>

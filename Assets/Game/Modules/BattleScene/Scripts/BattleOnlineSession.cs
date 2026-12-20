@@ -534,6 +534,11 @@ namespace AstralOath.Client.BattleScene
             return update;
         }
 
+        internal static BattleContribution ReadContribution(JToken totals) =>
+            totals==null ? default : new BattleContribution((long)totals["damage"], (long)totals["damageTaken"],
+                (long)totals["healing"], (int)totals["kills"], (int)totals["debuffs"], (int)totals["buffs"],
+                (int)totals["revives"], (int)totals["firstTurn"]);
+
         private BattleUnitSnapshot ReadUnit(JObject row,BattleFrenzyStage frenzy=null)
         {
             bool monster=!heroes.TryGetValue((string)row["definitionId"], out var hero);
@@ -544,10 +549,7 @@ namespace AstralOath.Client.BattleScene
                 throw new InvalidDataException("Battle service selected an unknown combatant.");
             var slot = row["slot"];
             var form = row["form"];
-            var totals = row["contribution"];
-            var contribution = totals == null ? default : new BattleContribution((long)totals["damage"], (long)totals["damageTaken"],
-                (long)totals["healing"], (int)totals["kills"], (int)totals["debuffs"], (int)totals["buffs"],
-                (int)totals["revives"], (int)totals["firstTurn"]);
+            var contribution = ReadContribution(row["contribution"]);
             var element=ReadEnum<BattleElement>(row["element"]);
             var position=new BattleSlot(Side(ReadEnum<BattleSide>(slot["side"])),(int)slot["position"]);
             var body=new BattleUnitForm((string)form["id"],(string)form["presentationId"],form["skillIds"].Values<string>());

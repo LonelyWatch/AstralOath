@@ -138,18 +138,41 @@ namespace AstralOath.Client.Tests
                 SaveFrame(camera,target,canvas,"shop-arena-reference-136");
                 list.horizontalNormalizedPosition=0;
                 var dialog=map.Require<BindingMap>("confirmation");
+                var catalog=map.Require<BindingMap>("seasonDirectory");
+                var equipment=catalog.Require<ScrollRect>("equipment");
                 for(int i=6;i<items.Length;i++)
                 {
                     items[i].Require<GameButton>("directory").onClick.Invoke();
                     Assert.That(coordinator.IsOverlayOpen("shop/season-directory"),Is.True);
-                    Assert.That(dialog.Require<GameButton>("cancel").gameObject.activeSelf,Is.False);
-                    Assert.That(dialog.Require<GameText>("title").text,Is.EqualTo(offers[i].name));
+                    Assert.That(dialog.gameObject.activeInHierarchy,Is.False);
+                    Assert.That(catalog.Require<GameText>("title").text,Is.EqualTo("商品目录"));
+                    Assert.That(catalog.Require<GameText>("balance").text,Is.EqualTo(8186.ToString("N0")));
                     Assert.That(offers[i].entries.Length,Is.EqualTo(6));
-                    foreach(var entry in offers[i].entries)
-                        Assert.That(dialog.Require<GameText>("body").text,Does.Contain(entry));
                     yield return new WaitForSecondsRealtime(.24f);
+                    Assert.That(equipment.content.anchoredPosition.y,Is.EqualTo(0).Within(1));
+                    Assert.That(equipment.content.rect.height/equipment.viewport.rect.height,Is.InRange(1.9f,2.3f));
+                    var rows=equipment.content.Cast<Transform>().Select(t=>t.GetComponent<BindingMap>()).ToArray();
+                    Assert.That(rows,Has.Length.EqualTo(6));
+                    CollectionAssert.AreEquivalent(offers[i].entries,rows.Select(row=>row.Require<GameText>("name").text));
+                    Assert.That(rows.Select(row=>row.Require<Image>("icon").sprite).Distinct().Count(),Is.EqualTo(6));
                     if(i==6) SaveFrame(camera,target,canvas,"shop-season-directory");
-                    dialog.Require<GameButton>("confirm").onClick.Invoke();
+                    foreach(var row in rows)
+                    {
+                        var icon=row.Require<Image>("icon").sprite;
+                        Assert.That(icon,Is.Not.Null);
+                        Assert.That(row.Require<Image>("set").sprite,Is.Not.Null);
+                        row.Require<GameButton>("inspect").onClick.Invoke();
+                        Assert.That(catalog.Require<GameObject>("detail").activeInHierarchy,Is.True);
+                        Assert.That(catalog.Require<Image>("detailIcon").sprite,Is.SameAs(icon));
+                        Assert.That(catalog.Require<GameText>("detailName").text,Is.EqualTo(row.Require<GameText>("name").text));
+                        Assert.That(catalog.Require<GameText>("effect").text,Is.Not.Empty);
+                        if(i==6&&row==rows[1]) SaveFrame(camera,target,canvas,"shop-season-detail");
+                        catalog.Require<GameButton>("hideDetail").onClick.Invoke();
+                        Assert.That(catalog.Require<GameObject>("detail").activeSelf,Is.False);
+                    }
+                    equipment.verticalNormalizedPosition=0;
+                    Assert.That(equipment.content.anchoredPosition.y,Is.GreaterThan(1));
+                    catalog.Require<GameButton>("dismiss").onClick.Invoke();
                     Assert.That(coordinator.IsOverlayOpen("shop/season-directory"),Is.True);
                     yield return new WaitForSecondsRealtime(.23f);
                     Assert.That(coordinator.IsOverlayOpen("shop/season-directory"),Is.False);
@@ -162,7 +185,10 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.23f);
                 Assert.That(exchanges,Is.EqualTo(1));
                 Assert.That(map.Require<GameText>("balance").text,Is.EqualTo(8036.ToString("N0",CultureInfo.CurrentCulture)));
-                Assert.That(map.Require<GameText>("status").text,Does.Contain("已兑换"));
+                Assert.That(map.Require<GameText>("status").text,Is.Empty);
+                var toast = GameToast.ForInstance(map.Require<GameObject>("messageChrome"));
+                Assert.That(toast.Root.activeInHierarchy,Is.True);
+                Assert.That(toast.Message.text,Does.Contain("已兑换"));
                 Assert.That(Items()[0].Require<GameButton>("action").interactable,Is.False);
                 Assert.That(Items()[0].Require<GameText>("quota").text,Is.EqualTo("0/1"));
                 SaveFrame(camera,target,canvas,"shop-exchange-receipt");
@@ -176,6 +202,36 @@ namespace AstralOath.Client.Tests
                 Object.DestroyImmediate(camera.gameObject);
                 RenderTexture.ReleaseTemporary(target);
             }
+        }
+
+        [Test]
+        public void RegularPurchaseKeepsPriceLegibleAndBlocksAnUnaffordableOrder()
+        {
+            var root=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab"));
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                using var scope=new BindingScope(default);
+                var item=new ShopOfferDto {id="flags.friendship",currency="friendship",material="flags",name="Flags",
+                    quantity=5,limit=1,remaining=1,price=100,maxQuantity=0};
+                var binder=new ShopPurchaseBinder(new ShopPurchase(map),new Labels(),new ShopIntents(),(_,__)=>throw new InvalidOperationException());
+                binder.Open(scope,new ShopPageDto { offers=new[] {item} },item,null,null,()=>Task.CompletedTask,_=>Task.CompletedTask,null);
+                var shade=map.Require<Image>("icon").transform.parent.Find("ProductShade").GetComponent<Image>();
+                Assert.That(shade.material,Is.SameAs(root.GetComponent<Image>().material));
+                Assert.That(shade.color.a,Is.InRange(.12f,.21f));
+                var button=map.Require<GameButton>("confirm");
+                Assert.That(button.interactable,Is.False);
+                Assert.That(button.KeepBrightnessWhenDisabled,Is.True);
+                var price=map.Require<GameText>("price");
+                Assert.That(price.canvasRenderer.GetColor().r,Is.GreaterThan(.9f));
+                Assert.That(price.text,Is.EqualTo("100"));
+                Assert.That(price.rectTransform.anchoredPosition.x,Is.InRange(-67f,-58f));
+                Assert.That(map.Require<GameText>("confirmLabel").rectTransform.anchoredPosition.x,Is.InRange(66f,72f));
+                var plate=map.Require<Image>("costPlate");
+                Assert.That(plate.rectTransform.sizeDelta.y,Is.InRange(33f,39f));
+                Assert.That(plate.material,Is.SameAs(shade.material));
+            }
+            finally {Object.DestroyImmediate(root);}
         }
 
         [Test]
@@ -357,6 +413,15 @@ namespace AstralOath.Client.Tests
                 RenderTexture.active=target;
                 pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
                 pixels.Apply();
+                if (name == "shop-season-directory" && target.width * 9 >= target.height * 15)
+                {
+                    // The 09:22 frame leaves a faint silhouette of the header behind the directory.
+                    var peak = 0;
+                    for (int y = target.height * 9 / 10; y < target.height; y += 2)
+                    for (int x = 0; x < target.width / 10; x += 2)
+                        peak = Math.Max(peak, (int)((Color32)pixels.GetPixel(x,y)).g);
+                    Assert.That(peak, Is.InRange(5, 26), "The underlying shop must be barely visible.");
+                }
                 File.WriteAllBytes(Path.Combine(directory,name+".png"),pixels.EncodeToPNG());
             }
             finally

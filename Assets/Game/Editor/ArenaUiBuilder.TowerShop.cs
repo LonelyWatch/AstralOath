@@ -88,7 +88,7 @@ namespace AstralOath.Editor
         {
             var root = Root("ArenaTower");
             Paint(Area(root,"Background",0,0,1,1),null,new Color32(31,34,40,255));
-            Cover(root,"Native directory season",Art("pvp_rta_ss21_d"));
+            Cover(root,"Native directory season",Art("pvp_rta_ss21_d"), referenceBackdrop: true);
             Paint(Area(root,"Directory shading",0,0,1,1),null,Black(.20f));
             var keys = new List<(string,Object)>();
             var top = Area(root,"Header",0,0,1,.092f);
@@ -216,7 +216,7 @@ namespace AstralOath.Editor
             var root=Root("ShopItem");
             // The Unity sprite's outside feather is transparent. Align its visible frame with the footage.
             var face=Area(root,"Card artwork",-.029f,-.028f,1.058f,1.056f);
-            Picture(face,"Original product frame",ShopArt("renew_box_shop_short"),0,0,1,1);
+            SourceOverlay.ApplyBackdrop(Picture(face,"Original product frame",ShopArt("renew_box_shop_short"),0,0,1,1));
             // Coordinates follow the 232 x 282 shop_item_short card (Cocos Y points upward).
             var name=Text(face,"Product name",null,23,14f/232,14f/282,204f/232,30f/282,Color.white,TextAlignmentOptions.Center);
             var icon=Picture(face,"Product art",ShopArt("shop_product_est2e_b"),47.4f/232,68f/282,135.3f/232,128f/282,true);
@@ -244,6 +244,31 @@ namespace AstralOath.Editor
             return root.gameObject;
         }
 
+        public static void InstallShopToast()
+        {
+            foreach(var path in new[]{CommerceUiBuilder.WalletPath,CommerceUiBuilder.PurchasePath,ShopWindowPath})
+            {
+                var root=PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    if(root.transform.Find("GameToast"))continue;
+                    var toast=CreateShopToast((RectTransform)root.transform);
+                    ShopUiAuthor.Add(root.GetComponent<BindingMap>(),"messageChrome",toast);
+                    PrefabUtility.SaveAsPrefabAsset(root,path);
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+        }
+
+        internal static GameObject CreateShopToast(RectTransform root)
+        {
+            var toast=CreateDirectoryToast(root);
+            toast.SetActive(false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(toast);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(toast.transform);
+            return toast;
+        }
+
         static GameObject BuildShopWindow()
         {
             var root=Root("ShopWindow");
@@ -263,6 +288,7 @@ namespace AstralOath.Editor
             Paint(modal,null,Black(.70f),true);
             keys.Add(("confirmation",SourceConfirmation(modal,"Confirm",0,.24f,1,.52f)));
             keys.Add(("modal",modal.gameObject));modal.gameObject.SetActive(false);
+            keys.Add(("messageChrome",CreateShopToast(root)));
             Bind(root,keys.ToArray());ShopAnchorAuthor.Configure(root.GetComponent<BindingMap>());CaptionAnchorAuthor.ConfigureShop(root.GetComponent<BindingMap>());ShopUiAuthor.ConfigureNew(root.GetComponent<BindingMap>());return root.gameObject;
         }
     }

@@ -242,6 +242,8 @@ namespace AstralOath.Client.Tests
             public Task<T> LoadAsync<T>(string address, BindingScope owner) where T : Object
             {
                 owner.Token.ThrowIfCancellationRequested();
+                if (address == AstralOath.Client.Mail.MailWindow.Address)
+                    return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab"));
                 if (address != RewardNotice.Address) throw new InvalidDataException(address);
                 return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Common/Res/Prefab/RewardNotice.prefab"));
             }

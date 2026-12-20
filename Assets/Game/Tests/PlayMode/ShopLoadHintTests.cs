@@ -44,7 +44,8 @@ namespace AstralOath.Client.Tests
                     (_, __) => throw new InvalidOperationException("A loading test must not submit a purchase."));
             }
             internal Task Open(BindingScope owner) => Binder.OpenAsync(owner, "flags", () => Task.CompletedTask);
-            internal string Status => Map.Require<GameText>("status").text;
+            internal GameToast Toast => GameToast.ForInstance(Map.Require<GameObject>("messageChrome"));
+            internal string Status => Toast.Root.activeInHierarchy ? Toast.Message.text : "";
             public void Dispose()
             {
                 First.Dispose(); Second.Dispose(); Pending.TrySetResult(Page());
@@ -64,10 +65,26 @@ namespace AstralOath.Client.Tests
             Assert.That(surface.Status, Is.Empty, "A pending read must not flash its loading hint before the shared delay.");
             yield return new WaitForSecondsRealtime(DelayedLoadingHint.DelayMilliseconds / 1000f + .08f);
             Assert.That(surface.Status, Is.EqualTo("arena.loading"));
+            Assert.That(surface.Map.Require<GameText>("status").text,Is.Empty);
             surface.Pending.SetResult(Page());
             yield return Finished(surface.Opening); surface.Opening.GetAwaiter().GetResult();
             Assert.That(surface.Status, Is.Empty, "Completing the read owns the terminal status immediately.");
             Assert.That(surface.Map.Require<GameButton>("confirm").interactable, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator WalletReadFailureUsesTheBottomToastAndHidesOnClose()
+        {
+            using var surface=new Surface();
+            surface.Opening=surface.Open(surface.First);
+            surface.Pending.SetException(new System.IO.IOException());
+            yield return Finished(surface.Opening);
+            surface.Opening.GetAwaiter().GetResult();
+            Assert.That(surface.Status,Is.EqualTo("shop.network"));
+            Assert.That(surface.Map.Require<GameText>("status").text,Is.Empty);
+            Assert.That(surface.Toast.Root.transform.GetSiblingIndex(),Is.EqualTo(surface.Root.transform.childCount-1));
+            surface.First.Dispose();
+            Assert.That(surface.Toast.Root.activeSelf,Is.False);
         }
 
         [UnityTest]

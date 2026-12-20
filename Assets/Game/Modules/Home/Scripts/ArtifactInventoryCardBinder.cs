@@ -14,9 +14,8 @@ namespace AstralOath.Client.Home
         internal GameButton Button => view.Select;
         internal ArtifactInventoryItem Item { get; private set; }
         private GameObject saleMark;
-        private readonly Color selectionInk, levelInk;
+        private readonly Color selectionInk;
         private readonly float nameSpacing;
-        private readonly bool richLevel;
         private readonly int selectionOrder;
         private readonly Vector2 badgeSize, badgePosition;
 
@@ -37,8 +36,7 @@ namespace AstralOath.Client.Home
             var badge = (RectTransform)view.Enhancement.transform;
             badgePosition = badge.anchoredPosition;
             badgeSize = badge.sizeDelta;
-            levelInk = view.SkillLevel.color;
-            richLevel = view.SkillLevel.richText;
+            view.SkillLevel.textPreprocessor = ArtifactRankInk.Instance;
             nameSpacing = view.Name.characterSpacing;
             layout = instance.GetComponent<ArtifactCardLayout>();
             if (!layout) throw new System.InvalidOperationException("神器卡缺少原生布局。");
@@ -59,9 +57,6 @@ namespace AstralOath.Client.Home
             badge.sizeDelta = badgeSize + (fullBag ? new Vector2(10,8) : Vector2.zero);
             view.Name.characterSpacing = fullBag ? -9f : nameSpacing;
             view.Name.color = fullBag ? new Color32(232,232,232,255) : Color.white;
-            view.SkillLevel.richText = fullBag || richLevel;
-            view.SkillLevel.color = fullBag ? ArtifactRankInk.Current : levelInk;
-            view.SkillLevel.textPreprocessor = fullBag ? ArtifactRankInk.Instance : null;
             view.Banner.color = fullBag ? new Color32(236,236,236,255) : Color.white;
             view.Emblem.color = fullBag ? new Color32(247,247,247,255) : Color.white;
         }
@@ -79,7 +74,7 @@ namespace AstralOath.Client.Home
             view.Role.enabled = roleIcon;
             view.Name.text = entry.template.Name;
             view.SkillLevel.text = skillLevel;
-            view.SkillLevel.enabled = true;
+            view.SkillLevel.gameObject.SetActive(true);
             view.MaterialCount.enabled = view.MaterialExp.enabled = false;
             view.Wearer.sprite = wearer;
             view.Wearer.enabled = wearer;
@@ -113,7 +108,7 @@ namespace AstralOath.Client.Home
             view.Banner.sprite = banner;
             view.Banner.enabled = banner;
             view.Name.text = title;
-            view.SkillLevel.enabled = false;
+            view.SkillLevel.gameObject.SetActive(false);
             view.MaterialCount.text = amount;
             view.MaterialCount.enabled = true;
             view.MaterialExp.enabled = key != "bottle";
@@ -128,16 +123,22 @@ namespace AstralOath.Client.Home
         }
     }
 
-    // Keep localized text intact for screen readers. The right side shows the maximum, not the current rank.
+    // Preserve the localized label for accessibility. The prefix is an image and M is the bitmap MAX glyph.
     internal sealed class ArtifactRankInk : TMPro.ITextPreprocessor
     {
         internal static readonly ArtifactRankInk Instance = new ArtifactRankInk();
-        internal static readonly Color32 Current = new Color32(251,130,12,255);
         public string PreprocessText(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            int slash = text.IndexOf(" / ", System.StringComparison.Ordinal);
-            return slash < 0 ? text : text.Substring(0,slash) + "<color=#8D5011>/" + text.Substring(slash+3) + "</color>";
+            int slash = text.IndexOf('/');
+            if (slash < 0) return text;
+            int end = slash;
+            while (end > 0 && char.IsWhiteSpace(text[end - 1])) --end;
+            int start = end;
+            while (start > 0 && char.IsDigit(text[start - 1])) --start;
+            string current = start == end ? "M" : text.Substring(start, end - start);
+            // The atlas already contains the orange fill and outline. Dim only the slash and the cap.
+            return current + "<color=#909090>/" + text.Substring(slash + 1).Trim() + "</color>";
         }
     }
 }

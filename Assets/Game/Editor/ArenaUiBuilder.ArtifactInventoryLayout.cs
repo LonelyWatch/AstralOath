@@ -17,7 +17,6 @@ namespace AstralOath.Editor
     {
         private const string ArtifactInventoryPrefix = "home.artifacts.";
         private const string ArtifactInventoryCardPath = Home + "Res/Prefab/ArtifactInventoryCard.prefab";
-        private static readonly Color32 ArtifactRankInk = new Color32(255, 166, 48, 255);
 
         private static BindingMap ArtifactSalePrompt(RectTransform backdrop)
         {
@@ -29,66 +28,88 @@ namespace AstralOath.Editor
             return panel;
         }
 
-        // Upgrade only the card's rank ink and the sale child of the existing blocking layer.
-        // Unity also serializes unrelated nested prefab caches on save. Keep those original bytes.
-        public static void UpdateArtifactBagActions()
+        private static string ArtifactControlId(Object value)
         {
-            string Id(Object value)
-            {
-                if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(value, out _, out long id))
-                    throw new InvalidDataException("Artifact inventory control has no persistent identity.");
-                return id.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            }
+            if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(value, out _, out long id))
+                throw new InvalidDataException("Artifact inventory control has no persistent identity.");
+            return id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
 
-            void Upgrade(string path, Dictionary<string, string[]> fields, System.Action<BindingMap> apply, bool addsPanel)
+        private static void UpgradeArtifactBindings(string path, Dictionary<string, string[]> fields, System.Action<BindingMap> apply, int expectedRecords)
+        {
+            var before = File.ReadAllBytes(path);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
             {
-                var before = File.ReadAllBytes(path);
-                var root = PrefabUtility.LoadPrefabContents(path);
+                var map = root.GetComponent<BindingMap>();
+                apply(map);
+                map.Validate();
+                if (!before.SequenceEqual(File.ReadAllBytes(path)))
+                    throw new IOException("Artifact inventory changed while authoring.");
                 try
                 {
-                    var map = root.GetComponent<BindingMap>();
-                    apply(map);
-                    map.Validate();
-                    if (!before.SequenceEqual(File.ReadAllBytes(path)))
-                        throw new IOException("Artifact inventory changed while authoring.");
-                    try
-                    {
-                        PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
-                        if (!saved) throw new IOException("Cannot save artifact inventory controls.");
-                        byte[] candidate = File.ReadAllBytes(path);
-                        var added = BagTabSaveGuard.RecordIds(candidate);
-                        added.ExceptWith(BagTabSaveGuard.RecordIds(before));
-                        // One prefab instance, its stripped RectTransform and the nested BindingMap.
-                        if (added.Count != (addsPanel ? 3 : 0))
-                            throw new InvalidDataException("Unexpected artifact inventory document count: " + added.Count);
-                        File.WriteAllBytes(path, BagTabSaveGuard.Merge(before, candidate, fields, added));
-                    }
-                    catch
-                    {
-                        File.WriteAllBytes(path, before);
-                        throw;
-                    }
-                    finally { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport); }
+                    PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+                    if (!saved) throw new IOException("Cannot save artifact inventory controls.");
+                    byte[] candidate = File.ReadAllBytes(path);
+                    var added = BagTabSaveGuard.RecordIds(candidate);
+                    added.ExceptWith(BagTabSaveGuard.RecordIds(before));
+                    if (added.Count != expectedRecords)
+                        throw new InvalidDataException("Unexpected artifact inventory document count: " + added.Count);
+                    File.WriteAllBytes(path, BagTabSaveGuard.Merge(before, candidate, fields, added));
                 }
-                finally { PrefabUtility.UnloadPrefabContents(root); }
+                catch
+                {
+                    File.WriteAllBytes(path, before);
+                    throw;
+                }
+                finally { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport); }
             }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
 
-            var rank = Load<GameObject>(ArtifactInventoryCardPath).GetComponent<BindingMap>()
-                .Require<GameText>("artifactCardLimit");
-            var detail = Load<GameObject>(HeroInventoryPrefabPath).GetComponent<BindingMap>().Require<GameText>("artifactLevel");
-            Color ink = detail.color;
-            FontStyles style = detail.fontStyle;
-            if (rank.color != ink || rank.fontStyle != style)
-                Upgrade(ArtifactInventoryCardPath, new Dictionary<string, string[]>
-                {
-                    [Id(rank)] = new[] { "m_fontColor", "m_fontStyle" }
-                }, map =>
-                {
-                    var label = map.Require<GameText>("artifactCardLimit");
-                    label.color = ink;
-                    label.fontStyle = style;
-                }, false);
+        // artifact_bar and artifact_detail_sub use an illustrated prefix and the same bitmap numerals.
+        private static void ConfigureArtifactRank(GameText label, bool detail)
+        {
+            BitmapNumeralLabel(label, Load<TMP_FontAsset>(Common + "Fonts/HeroLevelDigits.asset"));
+            label.fontSize = detail ? 30 : 31;
+            label.alignment = detail ? TextAlignmentOptions.TopLeft : TextAlignmentOptions.MidlineLeft;
+            label.richText = true;
+            label.color = Color.white;
+            var tag = InventoryArt("Catalog/hero_lv_artiskill");
+            float width = label.fontSize * tag.rect.width / tag.rect.height;
+            label.margin = new Vector4(width, 0, 0, 0);
+            var prefix = Picture(label.rectTransform, "Level prefix", tag, 0, detail ? 0 : .5f, 0, 0, true);
+            prefix.rectTransform.pivot = new Vector2(0, detail ? 1 : .5f);
+            prefix.rectTransform.sizeDelta = new Vector2(width, label.fontSize);
+        }
 
+        // Keep all unrelated nested inventory overrides byte-for-byte during the migration.
+        public static void UpdateArtifactRankArt()
+        {
+            void Upgrade(string path, string key, bool detail)
+            {
+                var label = Load<GameObject>(path).GetComponent<BindingMap>().Require<GameText>(key);
+                if (label.GetComponentInChildren<Image>(true))
+                {
+                    if (label.font.name == "HeroLevelDigits" && label.GetComponentInChildren<Image>(true).sprite ==
+                        InventoryArt("Catalog/hero_lv_artiskill")) return;
+                    throw new InvalidDataException("Unexpected artifact rank child on " + path);
+                }
+                UpgradeArtifactBindings(path, new Dictionary<string, string[]>
+                {
+                    [ArtifactControlId(label.rectTransform)] = new[] { "m_Children" },
+                    [ArtifactControlId(label)] = new[] { "m_fontAsset", "m_sharedMaterial", "m_fontColor", "m_fontColor32",
+                        "m_fontSize", "m_fontSizeBase", "m_fontStyle", "m_HorizontalAlignment", "m_VerticalAlignment",
+                        "m_enableAutoSizing", "m_enableWordWrapping", "m_overflowMode", "m_isRichText", "m_margin" }
+                }, map => ConfigureArtifactRank(map.Require<GameText>(key), detail), 4);
+            }
+            Upgrade(ArtifactInventoryCardPath, "artifactCardLimit", false);
+            Upgrade(HeroInventoryPrefabPath, "artifactLevel", true);
+        }
+
+        public static void UpdateArtifactBagActions()
+        {
+            UpdateArtifactRankArt();
             var page = Load<GameObject>(HeroInventoryPrefabPath).GetComponent<BindingMap>();
             var host = page.Require<GameObject>("artifactConfirmation").transform;
             if (host.Find(global::AstralOath.Client.Core.NodeLabel.Path("ArtifactSaleConfirm")))
@@ -96,9 +117,9 @@ namespace AstralOath.Editor
                 page.Require<BindingMap>("artifactSaleConfirm");
                 return;
             }
-            Upgrade(HeroInventoryPrefabPath, new Dictionary<string, string[]>
+            UpgradeArtifactBindings(HeroInventoryPrefabPath, new Dictionary<string, string[]>
             {
-                [Id(host)] = new[] { "m_Children" }, [Id(page)] = new[] { "entries" }
+                [ArtifactControlId(host)] = new[] { "m_Children" }, [ArtifactControlId(page)] = new[] { "entries" }
             }, map =>
             {
                 var prompt = ArtifactSalePrompt((RectTransform)map.Require<GameObject>("artifactConfirmation").transform);
@@ -110,7 +131,7 @@ namespace AstralOath.Editor
                 entry.FindPropertyRelative("component").objectReferenceValue = prompt;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 map.Require<BindingMap>("artifactSaleConfirm");
-            }, true);
+            }, 3);
         }
 
         // Patch only the two overlay parents and root bindings. In particular, preserve other
@@ -510,8 +531,8 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.gameObject);
             PrefabUtility.RecordPrefabInstancePropertyModifications(wearer.Require<Image>("frame"));
-            var limit = Text(rect, "Artifact level", null, 31, .347f, .385f, .63f, .223f, ArtifactRankInk);
-            limit.fontStyle = FontStyles.Bold;
+            var limit = Text(rect, "Artifact level", null, 31, .347f, .385f, .63f, .223f, Color.white);
+            ConfigureArtifactRank(limit, false);
             var name = Text(rect, "Artifact name", null, 30, .347f, .603f, .63f, .229f, Color.white);
             var exp = Picture(rect, "Experience material", InventoryArt("ArtifactEnhancement/game_eff_unit_expup"),
                 .022f, -.004f, .267f, .238f, true);
@@ -519,7 +540,6 @@ namespace AstralOath.Editor
                 TextAlignmentOptions.Midline, false);
             ApplySummonTextOutline(amount);
             exp.enabled = amount.enabled = false;
-            ApplySummonTextOutline(limit);
             ApplySummonTextOutline(name);
             var locked = Picture(rect, "Locked", Art("cm_icon_etclock"), .005f, .062f, .083f, .22f, true);
             var selection = Picture(rect, "Selected artifact frame", Art("_select"), -.018f, -.01f, 1.044f, 1.018f);
