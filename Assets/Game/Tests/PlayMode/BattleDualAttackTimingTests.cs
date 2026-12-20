@@ -58,6 +58,79 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator CelineS3KeepsTheDamageSharerOffStageButUpdatesBothHealthBars()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1103");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var views = (IDictionary)Field(simulation, "views");
+            var caster = host.SimulationSnapshot.CurrentActorId;
+            Assert.That(host.SimulationSnapshot.GetUnit(caster).DefinitionId, Is.EqualTo("c1103"));
+            const string skill = "c1103.s3", victim = "enemy-3", holder = "enemy-1";
+            long Health(string id) => (long)views[id].GetType().GetProperty("PresentedHealth", Instance).GetValue(views[id]);
+            BattlePreviewActor Body(string id) => (BattlePreviewActor)views[id].GetType().GetProperty("Actor").GetValue(views[id]);
+            long victimStart = Health(victim), holderStart = Health(holder);
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, caster, skill, null, BattleActionOrigin.Primary,
+                amount: 80, target: victim, hitKind: BattleHitKind.Critical));
+            // Intrinsic sharing and Aurius both retain the attacker's source ID.
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, caster, skill, null, BattleActionOrigin.Primary,
+                amount: 20, target: holder, hitKind: BattleHitKind.None));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, caster, skill, "c_celine_skill_03",
+                BattleActionOrigin.Primary, target: victim));
+            var presentation = Field(simulation, "skillPresentation");
+            var stage = Field(presentation, "cinematic");
+            var cast = (Transform[])Field(stage, "targets");
+            var directory = Environment.GetEnvironmentVariable("ASTRAL_BATTLE_CAPTURE_DIR");
+            float Clock() => (float)presentation.GetType().GetProperty("StageTime", Instance).GetValue(presentation);
+            for (int i = 0; i < 300 && Clock() < 1.6f; i++) Call(simulation, "Tick", 1f / 60f);
+            if (!string.IsNullOrEmpty(directory))
+                BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, directory, "CelineShared.png");
+            Assert.That(cast.Length, Is.EqualTo(1), "Shared damage must not add a second cinematic victim.");
+            Assert.That(cast[0], Is.SameAs(Body(victim).transform));
+            Renderer Sprite(string id) => (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Instance).GetValue(Body(id));
+            Assert.That(Sprite(victim).enabled, Is.True, "The direct target is visible during the chase.");
+            Assert.That(Sprite(holder).enabled, Is.False, "The protector remains with the hidden bystanders.");
+            var lastHit = ((float[])Field(simulation, "hitTimes")).Last();
+            for (int i = 0; i < 600 && Clock() < lastHit; i++) Call(simulation, "Tick", 1f / 60f);
+            Assert.That(Health(victim), Is.EqualTo(victimStart - 80));
+            Assert.That(Health(holder), Is.EqualTo(holderStart - 20));
+            for (int i = 0; i < 360 && !Sprite(holder).enabled; i++) Call(simulation, "Tick", 1f / 60f);
+            Assert.That(Sprite(holder).enabled, Is.True, "Return the protector to the battlefield after the cinematic.");
+        }
+
+        [UnityTest]
+        public IEnumerator AreaS3KeepsAProtectorHitDirectlyAndIgnoresOnlyIndirectHits()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var caster = host.SimulationSnapshot.CurrentActorId;
+            const string skill = "c5071.s3";
+            void Damage(string id, BattleHitKind hit, int damage) => queue.Enqueue(Event(BattleFlowEventKind.Damage,
+                caster, skill, null, BattleActionOrigin.Primary, amount: damage, target: id, hitKind: hit));
+            Damage("enemy-1", BattleHitKind.Normal, 80);
+            Damage("enemy-3", BattleHitKind.None, 20);
+            Damage("enemy-2", BattleHitKind.Miss, 10);
+            Damage("enemy-3", BattleHitKind.Crushing, 0);
+            Damage("enemy-4", BattleHitKind.Critical, 100);
+            Damage("enemy-3", BattleHitKind.None, 25);
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, caster, skill, "c_bellona_a01_skill_03", BattleActionOrigin.Primary));
+            var targets = (Transform[])Field(Field(Field(simulation, "skillPresentation"), "cinematic"), "targets");
+            var views = (IDictionary)Field(simulation, "views");
+            Transform Actor(object view) => ((BattlePreviewActor)view.GetType().GetProperty("Actor").GetValue(view)).transform;
+            Assert.That(targets.Length, Is.EqualTo(4));
+            for (int i = 0; i < targets.Length; i++)
+                Assert.That(targets[i], Is.SameAs(Actor(views["enemy-" + (i + 1)])),
+                    "Use direct hit order even when the protector shares damage first or absorbs the entire hit.");
+        }
+
+        [UnityTest]
         public IEnumerator PassiveSupportPresentsAllAuthoritativeRecipients()
         {
             scene = EditorSceneManager.LoadSceneInPlayMode("Assets/Game/Modules/BattleScene/Scenes/BattleScene.unity",

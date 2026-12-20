@@ -1265,6 +1265,12 @@ namespace AstralOath.Client.BattleScene
                         (offensive ? next.Kind == BattleFlowEventKind.Damage && !IsPeriodicDamage(next)
                             : next.Kind is BattleFlowEventKind.Healing or BattleFlowEventKind.UnitRevived or BattleFlowEventKind.HealthBalanced) &&
                         (PresentationUnit(next.TargetId).Slot.Side != sourceSide) == offensive).ToArray();
+                    // Sharing and splash also emit Damage from this attacker, but have no hit roll.
+                    // Select direct hits before deduplication: an area target can share a previous
+                    // hit and then be struck itself. Keep indirect-only skills and playback intact.
+                    if (offensive && targetEvents.Any(next => next.HitKind == BattleHitKind.None) &&
+                        targetEvents.Any(next => next.HitKind != BattleHitKind.None))
+                        targetEvents = targetEvents.Where(next => next.HitKind != BattleHitKind.None).ToArray();
                     bool supportPassive = actionSkill?.target == "passive" && primary &&
                         PresentationUnit(item.TargetId).Slot.Side == sourceSide;
                     if ((targetEvents.Length == 0 || supportPassive) && actionSkill != null &&
