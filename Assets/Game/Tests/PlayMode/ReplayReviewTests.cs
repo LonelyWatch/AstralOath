@@ -406,6 +406,91 @@ namespace AstralOath.Client.Tests
             Assert.That(bar.Require<GameButton>("previousTurn").IsInteractable(),Is.False);
         }
 
+        private Scene replayMenuScene;
+
+        [UnityTearDown]
+        public IEnumerator UnloadReplayMenuScene()
+        {
+            if(replayMenuScene.IsValid() && replayMenuScene.isLoaded)
+                yield return SceneManager.UnloadSceneAsync(replayMenuScene);
+        }
+
+        [UnityTest,Timeout(45000)]
+        public IEnumerator TopPauseOpensTheDungeonMenuAndRestoresPriorPlaybackState()
+        {
+            replayMenuScene=BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var preview=replayMenuScene.GetRootGameObjects().Select(root=>root.GetComponent<BattleHudPreview>()).Single(item=>item);
+            var hud=(BindingMap)typeof(BattleHudPreview).GetField("hud",Members).GetValue(preview);
+            var hudBinder=typeof(BattleHudPreview).GetField("binder",Members).GetValue(preview);
+            var data=BattleReplayData.Parse(detail.ToString(Formatting.None),tape.ToString(Formatting.None),(string)detail["presentation"]["archiveId"]);
+            var type=typeof(BattleReplayData).Assembly.GetType("AstralOath.Client.BattleScene.ReplayBattleSession",true);
+            using var session=(IDisposable)Activator.CreateInstance(type,Members,null,new object[]{data},CultureInfo.InvariantCulture);
+            var clock=(ReplayClock)type.GetField("Clock",Members).GetValue(session);
+            var binder=type.Assembly.GetType("AstralOath.Client.BattleScene.ReplayBarBinder",true);
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/ReplayBar.prefab");
+            Func<string,string> label=locale.Resolve;
+            var simulation=typeof(BattleHudPreview).GetField("simulation",Members).GetValue(preview);
+            var setPaused=(Action<bool>)Delegate.CreateDelegate(typeof(Action<bool>),simulation,"SetPaused");
+            var bar=Activator.CreateInstance(binder,Members,null,new object[]{hud.transform,prefab,session,label,
+                setPaused,new Func<int,bool>(_=>false),new Action<int>(_=>Assert.Fail("No seeking while testing the pause menu."))},CultureInfo.InvariantCulture);
+            hudBinder.GetType().GetMethod("ConfigureReplayMenu",Members).Invoke(hudBinder,new object[]{session,label,bar});
+            var map=hud.GetComponentsInChildren<BindingMap>(true).Single(m=>m.name=="ReplayBar");
+            var options=map.Require<BindingMap>("options");
+            var strip=map.Require<GameObject>("controls").GetComponent<CanvasGroup>();
+            Assert.That(options.gameObject.activeSelf,Is.False);
+            Assert.That(clock.Paused,Is.False);
+            var events=UnityEngine.EventSystems.EventSystem.current;
+            if(!events)
+            {
+                var input=new GameObject("ReplayInput",typeof(UnityEngine.EventSystems.EventSystem));
+                SceneManager.MoveGameObjectToScene(input,replayMenuScene);
+                events=input.GetComponent<UnityEngine.EventSystems.EventSystem>();
+            }
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var center=new Vector2(Screen.width*.5f,Screen.height*.45f);
+            var hits=new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events){position=center},hits);
+            Assert.That(hits.Count,Is.Zero,"Blank battlefield should receive the tap: "+string.Join(", ",hits.Select(hit=>hit.gameObject.name)));
+            var press=binder.GetMethod("HandlePress",Members);
+            press.Invoke(bar,new object[]{center,hits.Count!=0});
+            Assert.That(strip.blocksRaycasts,Is.False);
+            BattleScenePreviewTests.Capture(preview.GetComponent<Canvas>().worldCamera,output,"ReplayStripHidden.png");
+            press.Invoke(bar,new object[]{center,false});
+            Assert.That(strip.blocksRaycasts,Is.True);
+            BattleScenePreviewTests.Capture(preview.GetComponent<Canvas>().worldCamera,output,"ReplayStripShown.png");
+            Click(hud,"pause");
+            yield return null;
+            Assert.That(options.gameObject.activeInHierarchy && clock.Paused && preview.IsPaused,Is.True);
+            Assert.That(strip.blocksRaycasts,Is.False);
+            Assert.That(strip.alpha,Is.Zero);
+            Assert.That(options.Require<GameButton>("settings").gameObject.activeSelf,Is.False);
+            string Caption(string key)=>options.Require<GameButton>(key).GetComponentInChildren<GameText>(true).text;
+            Assert.That(Caption("abandon"),Is.EqualTo(label("record.exit")));
+            Assert.That(Caption("resume"),Is.EqualTo(label("record.resume")));
+            BattleScenePreviewTests.Capture(preview.GetComponent<Canvas>().worldCamera,output,"ReplayOptions.png");
+            foreach(int multiplier in new[]{2,4,1})
+            {
+                Click(options,"restart");
+                Assert.That(clock.Speed,Is.EqualTo(multiplier));
+                Assert.That(Caption("restart"),Is.EqualTo(string.Format(label("record.waitSpeed"),multiplier)));
+                Assert.That(clock.Paused && preview.IsPaused,Is.True);
+            }
+            Click(options,"resume");
+            Assert.That(clock.Paused || preview.IsPaused || options.gameObject.activeSelf,Is.False);
+            Assert.That(strip.blocksRaycasts,Is.True);
+            Click(map,"pause");
+            Assert.That(clock.Paused && preview.IsPaused,Is.True);
+            Click(hud,"pause");
+            yield return null;
+            Assert.That(Caption("resume"),Is.EqualTo(label("record.replay.back")));
+            Click(options,"close");
+            Assert.That(clock.Paused && preview.IsPaused,Is.True);
+            Assert.That(options.gameObject.activeSelf,Is.False);
+        }
+
         [UnityTest,Timeout(45000)]
         public IEnumerator ReplayControlsUseTheRealSessionClockAndReleaseWithItsScope()
         {
