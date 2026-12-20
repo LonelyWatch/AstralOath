@@ -96,6 +96,12 @@ namespace AstralOath.Client.Tests
                 var original = (BattleSnapshot)simulation.GetType().GetProperty("Snapshot", Members).GetValue(simulation);
                 var sprites = ((Sprite[])typeof(BattleHudPreview).GetField("battleSprites", Members).GetValue(host)).ToDictionary(s => global::AstralOath.Client.Common.SourceAssetKey.Of(s));
                 var resources = AssetDatabase.LoadAssetAtPath<BattleOnlineTransitionAssets>("Assets/Game/Modules/BattleScene/Configs/AstralOathOnlineTransition.asset");
+                using var owner = new AstralOath.Client.Core.BindingScope(System.Threading.CancellationToken.None);
+                var effect = typeof(BattleOnlineTransitionAssets).GetField("resultEmblem", Members).GetValue(resources);
+                var prepared = (System.Threading.Tasks.Task)effect.GetType().GetMethod("PrepareResultAsync", Members)
+                    .Invoke(effect, new object[] { owner });
+                while (!prepared.IsCompleted) yield return null;
+                prepared.GetAwaiter().GetResult();
                 var copyType = typeof(BattleOnlineTransitionAssets).GetNestedType("Copy", BindingFlags.NonPublic);
                 var copy = copyType.GetMethod("Load", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null,
                     new[] { typeof(BattleOnlineTransitionAssets).GetField("zhHans", Members).GetValue(resources) });
@@ -109,8 +115,23 @@ namespace AstralOath.Client.Tests
                         original.AllySoul, original.EnemySoul, original.Units.ToArray(), original.Frenzy, original.Mode, original.Wave });
                     var type = typeof(BattleHudPreview).Assembly.GetType("AstralOath.Client.BattleScene.BattleResultBinder", true);
                     int exits = 0;
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
                     using var panel = (IDisposable)Activator.CreateInstance(type, Members, null, new object[] {
                         host.transform, resources, copy, result, sprites, (Action)(() => exits++), false }, null);
+                    double mounted = timer.Elapsed.TotalMilliseconds;
+                    type.GetMethod("Tick", Members).Invoke(panel, new object[] { 1f / 60f });
+                    Canvas.ForceUpdateCanvases();
+                    timer.Stop();
+                    TestContext.WriteLine($"{outcome} prepared panel including audio and both teams {mounted:F2} ms, " +
+                        $"through first tick and canvas layout {timer.Elapsed.TotalMilliseconds:F2} ms");
+                    if (outcome != BattleOutcome.Draw)
+                    {
+                        var emblem = (AstralOath.Client.Skeletons.ISkeletonPlayer)type.GetField("emblem", Members).GetValue(panel);
+                        Assert.That(emblem.Time, Is.GreaterThan(0f));
+                        Assert.That(emblem.CurrentAnimation, Does.EndWith("_instant"));
+                        Assert.That(emblem.Root.GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.Positive,
+                            "The opening emblem must have visible geometry on its first frame.");
+                    }
                     type.GetMethod("Tick", Members).Invoke(panel, new object[] { 2f });
                     var view = host.GetComponentsInChildren<BindingMap>(true).Single(map => map.name == global::AstralOath.Client.Core.NodeLabel.Format("BattleResult"));
                     var sound = view.GetComponent<AudioSource>();

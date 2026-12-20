@@ -90,10 +90,25 @@ namespace AstralOath.Client.Common
                 {
                     var row=Object.Instantiate(template.gameObject,grid,false);row.name=template.name;row.SetActive(true);rows.Add(row);
                     var binding=row.GetComponent<BindingMap>();
-                    ShowItem(item,binding.Require<Image>("frame"),binding.Require<Image>("icon"),null);
+                    var icon=binding.Require<Image>("icon");
+                    var frame=binding.Require<Image>("frame");
+                    ShowItem(item,frame,icon,null);
                     var quantity=binding.Require<GameText>("quantity");
                     quantity.text=item.Quantity??"";
                     if(compact)RewardNotice.FitAmount(quantity);
+                    if(!string.IsNullOrEmpty(item.Quantity))
+                    {
+                        // Counts extend below the icon. Keep the entire number out of the viewport's dismiss button.
+                        var target=icon.enabled?icon:frame;
+                        if(target.raycastTarget&&target.enabled)
+                        {
+                            var text=quantity.rectTransform;
+                            var bottom=target.rectTransform.InverseTransformPoint(text.TransformPoint(text.rect.min)).y;
+                            var padding=target.raycastPadding;
+                            padding.y=Mathf.Min(padding.y,bottom-target.rectTransform.rect.yMin);
+                            target.raycastPadding=padding;
+                        }
+                    }
                     binding.Require<GameText>("caption").text=item.Caption??"";
                 }
             }
@@ -124,11 +139,12 @@ namespace AstralOath.Client.Common
                 Icon(icon,item.Icon);
                 if(item.BindInspection!=null || (data.ItemTooltip&&!string.IsNullOrEmpty(item.Name)))
                 {
-                    bool original=icon.raycastTarget;
-                    icon.raycastTarget=true;
-                    owner.Add(()=>{if(icon)icon.raycastTarget=original;});
+                    var target=icon.enabled||item.BindInspection!=null?icon:frame;
+                    bool original=target.raycastTarget;
+                    target.raycastTarget=true;
+                    owner.Add(()=>{if(target)target.raycastTarget=original;});
                     if(item.BindInspection!=null)item.BindInspection(owner,icon.rectTransform);
-                    else HoldTooltipBinding.BindItem(owner,icon.gameObject,icon.rectTransform,data.ItemTooltip,
+                    else HoldTooltipBinding.BindItem(owner,target.gameObject,target.rectTransform,data.ItemTooltip,
                         item.Icon,item.Kind,item.Name,item.Description,item.Footer,item.Frame?item.Frame:defaultFrame);
                 }
                 frame.sprite=item.Frame?item.Frame:defaultFrame;

@@ -93,6 +93,8 @@ namespace AstralOath.Client.Tests
                     var nextOffers=JsonConvert.DeserializeObject<ShopOfferDto[]>(JsonConvert.SerializeObject(offers));
                     nextOffers[0].remaining=0;
                     nextOffers[0].owned=1;
+                    nextOffers[1].owned=337;
+                    nextOffers[1].maxQuantity=2;
                     return Task.FromResult(new ShopPageDto {balance=8036,offers=nextOffers});
                 }
                 var binder=new ShopWindowBinder(view,new Labels(),coordinator,new ShopExchangeRequests(),_=>Task.FromResult(page),Exchange,()=>Task.CompletedTask);
@@ -191,7 +193,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(toast.Message.text,Does.Contain("已兑换"));
                 Assert.That(Items()[0].Require<GameButton>("action").interactable,Is.False);
                 Assert.That(Items()[0].Require<GameText>("quota").text,Is.EqualTo("0/1"));
+                var refreshed=Items();
+                Assert.That(refreshed.Length, Is.EqualTo(items.Length));
+                for(int i=1;i<items.Length;i++)
+                    Assert.That(refreshed[i], Is.SameAs(items[i]), "Unchanged product "+i+" must retain its live artwork and animation.");
                 SaveFrame(camera,target,canvas,"shop-exchange-receipt");
+                refreshed[1].Require<GameButton>("action").onClick.Invoke();
+                Assert.That(dialog.Require<GameText>("body").text, Does.Contain("337"), "Reused controls must read the latest inventory.");
+                dialog.Require<GameButton>("cancel").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.23f);
             }
             finally
             {

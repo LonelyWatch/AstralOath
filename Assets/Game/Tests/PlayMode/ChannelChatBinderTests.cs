@@ -59,6 +59,25 @@ namespace AstralOath.Client.Tests
         private static ChatMessage Message(string id,string player,string text,int channel=1)=>new ChatMessage{id=id,kind="text",text=text,channel=channel,createdAt=DateTimeOffset.UtcNow.ToString("O"),player=new ChatSender{id=player,displayName="<b>"+player+"</b>",avatarId="c1001"}};
         private static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;if(task.IsFaulted)throw task.Exception.InnerException;Assert.That(task.IsCanceled,Is.False);}
 #if UNITY_EDITOR
+        internal static async Task OpenRoomChannel(BindingScope owner, RectTransform host, CharacterUiArt art)
+        {
+            var api = new Api();
+            var message = Message("1", "two", "大家好");
+            message.player.displayName = "云朵";
+            message.player.avatarId = "c1002";
+            api.messages.Add(message);
+            var session = new ChannelChatSession(api, owner.Token);
+            owner.Add(session.Dispose);
+            var registry = new UIViewRegistry();
+            registry.Register<ChatView>();
+            var assets = new Assets { prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/ChannelChat/Res/Prefab/ChannelChat.prefab") };
+            var view = await registry.CreateAsync<ChatView>(assets, host, owner);
+            var binder = new ChannelChatBinder(view, owner, session, null, null, null, () => "local",
+                embedded: true, characterArt: art);
+            await binder.OpenAsync(owner.Token);
+        }
+
         [UnityTest] public IEnumerator EmbeddedChannelCentersComposerAndHistory()
         {
             using var fixture=new Fixture(new Api());

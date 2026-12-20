@@ -123,6 +123,15 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.2f);
             var current=render.Root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
             Assert.That(current.Require<GameText>("tooltipName").text,Is.EqualTo("金币"));
+            Assert.That(current.Require<GameText>("tooltipBody").text,Does.Contain("强化"));
+            Assert.That(current.Require<GameText>("tooltipBody").isTextTruncated,Is.False);
+            Assert.That(direct.Items[0].Description,Does.Contain("行动力"));
+            var bookmarkPack=StartupNavigation.ShopBundle(labels,rewards,map,string.Empty,new ShopReceiptDto
+            {
+                rewards=new[]{new ShopRewardDto{id="bookmarks",quantity=50},new ShopRewardDto{id="stigma",quantity=400}}
+            });
+            Assert.That(bookmarkPack.Items[0].Description,Does.Contain("召唤"));
+            Assert.That(bookmarkPack.Items[1].Description,Does.Contain("圣树"));
             Assert.That(current.GetComponentsInChildren<Graphic>().Any(g=>g.raycastTarget),Is.False);
             drops[1].OnPointerUp(pointer);
             Assert.That(view.Root.activeSelf,Is.True);

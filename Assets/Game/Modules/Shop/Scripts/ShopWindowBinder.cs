@@ -17,7 +17,36 @@ namespace AstralOath.Client.Shop
         readonly Func<CancellationToken,Task<ShopPageDto>> read;
         readonly Func<string,string,CancellationToken,Task<ShopPageDto>> buy;
         readonly Func<Task> back;
-        BindingScope page, rows;
+        BindingScope page, timers;
+        ProductSlot[] products=Array.Empty<ProductSlot>();
+        string displayedCategory;
+
+        // A fresh quote can change ownership and purchasing power for every item
+        // without changing the cards. Carry the live controls and effects across it.
+        sealed class ProductSlot
+        {
+            internal BindingScope Lifetime;
+            internal ShopOfferDto Offer;
+            internal BindingMap Map;
+            internal ShopItemBinder Binder;
+
+            internal bool CanDisplay(ShopOfferDto next)
+            {
+                var old=Offer;
+                if(!Map || old.id!=next.id || old.name!=next.name || old.icon!=next.icon ||
+                    old.artifactId!=next.artifactId || old.material!=next.material || old.quantity!=next.quantity ||
+                    old.period!=next.period || old.currency!=next.currency || old.price!=next.price ||
+                    old.payment!=next.payment || old.displayPrice!=next.displayPrice || old.bonusQuantity!=next.bonusQuantity ||
+                    old.limit!=next.limit || old.remaining!=next.remaining || old.rankLocked!=next.rankLocked ||
+                    old.requiredRank!=next.requiredRank || old.endsAtUtc!=next.endsAtUtc ||
+                    old.entries?.Length!=next.entries?.Length || old.extraRewards?.Length!=next.extraRewards?.Length ||
+                    (old.currency=="free" && (old.maxQuantity>0)!=(next.maxQuantity>0)))return false;
+                for(int i=0;i<(old.extraRewards?.Length??0);i++)
+                    if(old.extraRewards[i].id!=next.extraRewards[i].id || old.extraRewards[i].quantity!=next.extraRewards[i].quantity)
+                        return false;
+                return true;
+            }
+        }
         GameToastBinder notice;
         ShopPageDto state;
         const string Confirmation = "shop/confirm-exchange";
@@ -56,7 +85,16 @@ namespace AstralOath.Client.Shop
             view.Show();
             notice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("messageChrome")));
             scope.Add(notice.Hide);
-            scope.Add(() => { rows?.Dispose(); view.Hide(); });
+            scope.Add(() =>
+            {
+                timers?.Dispose();
+                timers=null;
+                foreach(var product in products)product?.Lifetime.Dispose();
+                products=Array.Empty<ProductSlot>();
+                timedItems.Clear();
+                firstListAdornment=null;
+                view.Hide();
+            });
             view.Get<GameButton>("back").BindBack(scope, () => closeModal?.Invoke() ?? (windows.TryCloseOverlay() ? Task.CompletedTask : back()));
             foreach(string key in new[]{"packages","charge","store","skin","events"})
             {
@@ -102,39 +140,56 @@ namespace AstralOath.Client.Shop
             state=next;
             SetServerClock(next);
             view.Get<GameText>("balance").text=state.balance.ToString("N0");
-            rows?.Dispose();
-            rows=new BindingScope(page.Token);
+            timers?.Dispose();
+            timers=new BindingScope(page.Token);
             var list=view.Get<ScrollRect>("list");
             var template=view.Get<BindingMap>("item");
             firstListAdornment=null;
-            foreach(var offer in state.offers)
+            for(int i=state.offers.Length;i<products.Length;i++)products[i]?.Lifetime.Dispose();
+            Array.Resize(ref products,state.offers.Length);
+            for(int i=0;i<state.offers.Length;i++)
             {
-                var instance=UnityEngine.Object.Instantiate(template,list.content,false);
-                rows.Add(() => { if(instance){instance.gameObject.SetActive(false); UnityEngine.Object.Destroy(instance.gameObject);} });
-                var item=new ShopItem(instance);
+                var offer=state.offers[i];
+                var slot=products[i];
+                if(slot==null || displayedCategory!=commerceCategory || !slot.CanDisplay(offer))
+                {
+                    var instance=UnityEngine.Object.Instantiate(template,list.content,false);
+                    if(slot?.Map)instance.transform.SetSiblingIndex(slot.Map.transform.GetSiblingIndex());
+                    slot?.Lifetime.Dispose();
+                    slot=products[i]=new ProductSlot { Map=instance, Offer=offer, Lifetime=new BindingScope(page.Token) };
+                    slot.Lifetime.Add(() => { if(instance){instance.gameObject.SetActive(false); UnityEngine.Object.Destroy(instance.gameObject);} });
+                    BindProduct(slot);
+                }
+                else slot.Offer=offer;
                 if(commerceRead!=null&&ShopPurchaseBinder.IsCrystalPack(offer)&&offer.bonusQuantity>0&&!firstListAdornment)
-                    firstListAdornment=(RectTransform)item.Get<GameObject>("cashBonus").transform;
-                int discount=ReferenceDiscount(offer.id);
-                var badge=discount>0?view.Get<Image>("sale."+discount).sprite:
-                    offer.currency=="free"?view.Get<Image>("art.free").sprite:null;
-                var product=Product(offer);
-                var binder=new ShopItemBinder(item);
-                binder.Open(rows,offer,product.icon,badge,locale,
-                    ct => offer.period=="directory" ? OpenDirectory(offer) : Confirm(offer),
-                    commerceRead!=null ? CurrencyArt(offer.currency) : null,
-                    commerceRead!=null ? origin=>Inspect(offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null,
-                    product.stars, commerceCategory=="packs");
-                if(commerceCategory=="packs")
-                    binder.PackContents(offer,PackIcon,grade=>view.Get<Image>("rewardGrade"+grade).sprite,
-                        rows,InspectPackItem,HideInspection);
+                    firstListAdornment=(RectTransform)slot.Map.Require<GameObject>("cashBonus").transform;
                 if(!string.IsNullOrEmpty(offer.endsAtUtc))
-                    timedItems.Add((offer,binder));
+                    timedItems.Add((offer,slot.Binder));
             }
+            displayedCategory=commerceCategory;
             if(commerceRead!=null)
             {
                 PaintCommerce();
-                BindTimers(rows);
+                BindTimers(timers);
             }
+        }
+
+        void BindProduct(ProductSlot slot)
+        {
+            var offer=slot.Offer;
+            int discount=ReferenceDiscount(offer.id);
+            var badge=discount>0?view.Get<Image>("sale."+discount).sprite:
+                offer.currency=="free"?view.Get<Image>("art.free").sprite:null;
+            var product=Product(offer);
+            slot.Binder=new ShopItemBinder(new ShopItem(slot.Map));
+            slot.Binder.Open(slot.Lifetime,offer,product.icon,badge,locale,
+                ct => slot.Offer.period=="directory" ? OpenDirectory(slot.Offer) : Confirm(slot.Offer),
+                commerceRead!=null ? CurrencyArt(offer.currency) : null,
+                commerceRead!=null ? origin=>Inspect(slot.Offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null,
+                product.stars, commerceCategory=="packs");
+            if(commerceCategory=="packs")
+                slot.Binder.PackContents(offer,PackIcon,grade=>view.Get<Image>("rewardGrade"+grade).sprite,
+                    slot.Lifetime,InspectPackItem,HideInspection);
         }
 
         (Sprite icon,int stars) Product(ShopOfferDto offer)

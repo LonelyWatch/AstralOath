@@ -135,9 +135,30 @@ namespace AstralOath.Client.Tests
                 Assert.That(card.Require<GameButton>("select").GetComponent<GameLongPress>().Held, Is.Not.Null);
             }
             yield return new WaitForSecondsRealtime(.55f);
+            render.Layer();
             Canvas.ForceUpdateCanvases();
+            var directory = Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR");
+            void Capture(string state)
+            {
+                if (string.IsNullOrEmpty(directory)) return;
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                render.Capture(new AnchorRenderScope.Frame { state = state,
+                    crop = new Rect(0, 0, render.Resolution.x, render.Resolution.y) }, directory, null);
+            }
+            var caster=portal.GetComponent<GraphicRaycaster>();
             if (large)
             {
+                var material=grid.GetChild(0).GetComponent<BindingMap>().Require<Image>("icon");
+                var press=MailPresentationTests.Press(caster,material.rectTransform);
+                Assert.That(press.pointerPress,Is.EqualTo(material.gameObject));
+                yield return new WaitForSecondsRealtime(.22f);
+                var tip=portal.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+                Assert.That(tip.Require<GameText>("tooltipName").text,Is.EqualTo("金币"));
+                Capture("SweepGoldHeld");
+                MailPresentationTests.Release(caster,press);
+                Assert.That(tip.gameObject.activeSelf,Is.False);
+                Assert.That(press.eligibleForClick,Is.False);
                 var scroll = noticeMap.Require<GameObject>("gridRoot").GetComponent<ScrollRect>();
                 Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
                 scroll.verticalNormalizedPosition = 0;
@@ -147,22 +168,26 @@ namespace AstralOath.Client.Tests
             }
             var select = rows.Last().GetComponentInChildren<EquipmentCardLayout>().GetComponent<BindingMap>().Require<GameButton>("select");
             Assert.That(select.IsInteractable() && select.targetGraphic.raycastTarget && select.targetGraphic.enabled);
-            select.onClick.Invoke();
+            var held=MailPresentationTests.Press(caster,select.targetGraphic.rectTransform);
+            Assert.That(held.pointerPress,Is.EqualTo(select.gameObject));
+            yield return new WaitForSecondsRealtime(.22f);
             var preview = portal.GetChild(portal.childCount - 1).GetComponent<BindingMap>();
+            Assert.That(preview.GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
+            Capture(large?"SweepLastGearHeld":"SweepGearHeld");
+            MailPresentationTests.Release(caster,held);
+            Assert.That(held.eligibleForClick,Is.False);
+            Assert.That(preview.gameObject.activeSelf,Is.False);
+            Assert.That(notice.IsCompleted,Is.False);
+            MailPresentationTests.Release(caster,MailPresentationTests.Press(caster,select.targetGraphic.rectTransform));
+            Assert.That(preview.gameObject.activeSelf,Is.True);
+            Assert.That(preview.GetComponent<CanvasGroup>().blocksRaycasts,Is.True);
             var detail = preview.Require<BindingMap>("popupItem").Require<BindingMap>("card");
             Verify(detail.Require<Image>("icon"), pieces.Last());
             Assert.That(detail.Require<Image>("setIcon").sprite, Is.SameAs(Cards.SetIcon(pieces.Last().setId)));
             preview.Require<GameButton>("dismiss").onClick.Invoke();
             Assert.That(preview.gameObject.activeSelf, Is.False);
             Assert.That(notice.IsCompleted, Is.False);
-            var directory = Environment.GetEnvironmentVariable("ASTRAL_INVENTORY_CAPTURE_DIR");
-            if (!string.IsNullOrEmpty(directory))
-            {
-                render.Layer();
-                Canvas.ForceUpdateCanvases();
-                render.Capture(new AnchorRenderScope.Frame { state = large ? "GearSweepLastRow" : "GearSweep",
-                    crop = new Rect(0, 0, render.Resolution.x, render.Resolution.y) }, directory, null);
-            }
+            Capture(large ? "GearSweepLastRow" : "GearSweep");
         }
 
         [Test]

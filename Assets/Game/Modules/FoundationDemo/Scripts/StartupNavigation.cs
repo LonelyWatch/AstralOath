@@ -100,6 +100,8 @@ namespace AstralOath.Client.FoundationDemo
                 ct => OpenInventory(false, ct), display);
             directory = new ArenaDirectoryBinder(directoryView, createView, locale, api, windows, EnterRoomAsync, ReturnHome, playerName);
             room = new ArenaRoomBinder(roomView, locale, api, windows, ReturnToDirectory, OpenDraft, OpenSpectatorAsync, createView, OpenSettings);
+            directory.LoadCharacterArt = pages.CharacterArt.Get;
+            room.LoadCharacterArt = pages.CharacterArt.Get;
             BattleOnlineLaunch.Returning += ReturnFromBattleAsync;
             lifetime.Add(() =>
             {

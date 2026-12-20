@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.CharacterPresentation;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -30,6 +31,7 @@ namespace AstralOath.Client.Arena
         private const string EditWindow = "arena/room-settings";
         private readonly ArenaCreateRoomBinder editor;
         private readonly Func<CancellationToken, Task> openAudio;
+        public Func<Task<CharacterUiArt>> LoadCharacterArt { private get; set; }
         private static readonly Color InactivePickColor = new Color32(150, 153, 157, 255);
         private static readonly Color SelectedChoiceColor = new Color32(20, 21, 23, 255);
         private static readonly Color UnselectedChoiceColor = new Color32(149, 149, 149, 255);
@@ -37,11 +39,69 @@ namespace AstralOath.Client.Arena
         private static readonly Color SelfNameColor = new Color32(137, 201, 62, 255);
         private readonly SortedList<long, MessageRow> messages = new SortedList<long, MessageRow>();
 
+        // One binding per visible identity. The two arena seats borrow the roster
+        // pictures so a swap never clears and refetches both thumbnails.
+        internal sealed class Portrait : IDisposable
+        {
+            private readonly BindingMap avatar;
+            private readonly Image image;
+            private readonly Func<Task<CharacterUiArt>> load;
+            private readonly CharacterArtBinding<Sprite> binding;
+            internal Sprite Value => image.sprite;
+
+            internal Portrait(BindingMap avatar, BindingScope owner, Func<Task<CharacterUiArt>> load,
+                Action<Sprite> changed = null)
+            {
+                this.avatar = avatar;
+                this.load = load;
+                image = avatar.Require<Image>("portrait");
+                if (load == null) return;
+                binding = new CharacterArtBinding<Sprite>(owner, value =>
+                {
+                    if (image) { image.sprite = value; image.enabled = value; }
+                    changed?.Invoke(value);
+                }, error => Debug.LogWarning("Arena portrait: " + error.GetType().Name));
+            }
+
+            internal void Show(ArenaPlayer player, bool host)
+            {
+                ArenaArt.SetAvatar(avatar, player, host);
+                if (binding == null) return;
+                string id = player?.avatarId;
+                if (string.IsNullOrEmpty(id))
+                {
+                    binding.Clear();
+                    image.sprite = null;
+                    image.enabled = false;
+                    return;
+                }
+                _ = binding.BindAsync(id, async request =>
+                {
+                    var art = await load();
+                    request.Token.ThrowIfCancellationRequested();
+                    var lease = await art.AcquireThumbnailsAsync(new[] {id}, request);
+                    lease.BeforeRelease(() => { if (binding.IsCurrent(request)) binding.Clear(); });
+                    return lease.Get(id);
+                });
+            }
+
+            public void Dispose() => binding?.Dispose();
+        }
+
+        private sealed class Member
+        {
+            internal BindingMap Map;
+            internal BindingScope Scope;
+            internal Portrait Portrait;
+            internal GameObject Add;
+        }
+
         private sealed class MessageRow
         {
             internal RectTransform Root { get; }
             internal GameText Age { get; }
             internal DateTimeOffset? CreatedAt { get; }
+            internal Portrait Portrait;
 
             internal MessageRow(RectTransform root, GameText age, DateTimeOffset? createdAt)
             {
@@ -50,16 +110,17 @@ namespace AstralOath.Client.Arena
                 CreatedAt = createdAt;
             }
         }
-        private BindingScope screen, roster;
+        private BindingScope screen;
         private UIPanelBase.Panels panels;
         private ArenaRoomState state;
         private ArenaPlayer left, right;
         private string selected;
-        private readonly Dictionary<string, GameObject> memberButtons = new Dictionary<string, GameObject>();
+        private readonly Dictionary<string, Member> roster = new Dictionary<string, Member>();
         private long cursor;
-        private string memberSignature, roomError, actionError;
+        private string roomError, actionError;
         private bool leaving, sending, starting, transitioning, savingSettings;
         private int settingsRevision;
+        private TaskCompletionSource<bool> saved;
         private Func<BindingScope, RectTransform, Task> openPublicChannel;
         private Action<BindingMap, BindingScope> bindUnread;
         private WindowCoordinator publicChannelWindows;
@@ -164,6 +225,14 @@ namespace AstralOath.Client.Arena
                 opening.anchoredPosition = new Vector2(size.x * .037f - 54 * unit, centerY);
                 info.sizeDelta = new Vector2(52 * unit, height);
                 info.anchoredPosition = new Vector2(-size.x * .476f + info.sizeDelta.x * .5f, centerY);
+                // Both the avatar and the lower vacancy ring are valid seat targets.
+                foreach (bool isLeft in new[] {true,false})
+                {
+                    var area = (RectTransform)(isLeft ? view.LeftSeat : view.RightSeat).transform;
+                    area.sizeDelta = new Vector2(.242f * size.x, .32f * size.y);
+                    area.anchoredPosition = new Vector2(0, .057f * size.y);
+                    PlaceSeatIcons(isLeft);
+                }
             }
             Canvas.willRenderCanvases += Arrange;
             owner.Add(() => Canvas.willRenderCanvases -= Arrange);
@@ -175,6 +244,7 @@ namespace AstralOath.Client.Arena
             if (!CanUseRoom || !IsDraftHost) return;
             var owner = screen;
             savingSettings = true;
+            var completion = saved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             ++settingsRevision;
             try
             {
@@ -186,17 +256,34 @@ namespace AstralOath.Client.Arena
             finally
             {
                 if (owner == screen) { ++settingsRevision; savingSettings = false; }
+                completion.TrySetResult(true);
             }
+        }
+
+        private void PlaceSeatIcons(bool isLeft)
+        {
+            var ring = (isLeft ? view.LeftVacant : view.Vacant).rectTransform;
+            var name = (isLeft ? view.HostName : view.GuestName).rectTransform;
+            var empty = ring.TransformPoint(ring.rect.center);
+            var occupied = name.TransformPoint(name.rect.center);
+            view.SeatIcon(isLeft, "Add").transform.position = empty;
+            view.SeatIcon(isLeft, "Remove").transform.position = occupied;
+            view.SeatIcon(isLeft, "Swap").transform.position = (isLeft ? left : right) == null ? empty : occupied;
         }
 
         private void SelectMember(string id)
         {
-            if (selected != null && memberButtons.TryGetValue(selected, out var previous)) previous.SetActive(false);
+            if (selected != null && roster.TryGetValue(selected, out var previous)) previous.Add.SetActive(false);
             selected = id == selected ? null : id;
             bool onLeft = selected != null && selected == left?.id;
             bool onRight = selected != null && selected == right?.id;
             bool adding = selected != null && !onLeft && !onRight;
-            if (adding && memberButtons.TryGetValue(selected, out var button)) button.SetActive(true);
+            if (adding && roster.TryGetValue(selected, out var button)) button.Add.SetActive(true);
+            if (selected != null)
+            {
+                PlaceSeatIcons(true);
+                PlaceSeatIcons(false);
+            }
             view.SeatDismiss.gameObject.SetActive(selected != null);
             view.SeatIcon(true, "Remove").SetActive(onLeft);
             view.SeatIcon(false, "Remove").SetActive(onRight);
@@ -309,10 +396,17 @@ namespace AstralOath.Client.Arena
                 bool sync = kind == "sync" || sinceSync.Elapsed.TotalMinutes >= 2;
                 if (sync || kind == "room")
                 {
-                    int revision = settingsRevision;
-                    var current = await api.GetAsync(id, token);
-                    token.ThrowIfCancellationRequested();
-                    if (revision == settingsRevision && !savingSettings) Render(current);
+                    // A room notification may carry a join or leave committed after
+                    // the save. Read it again once the older response is settled.
+                    while (true)
+                    {
+                        int revision = settingsRevision;
+                        var current = await api.GetAsync(id, token);
+                        token.ThrowIfCancellationRequested();
+                        if (revision == settingsRevision && !savingSettings) { Render(current); break; }
+                        if (savingSettings) await saved.Task;
+                        token.ThrowIfCancellationRequested();
+                    }
                 }
                 if (sync || kind == "room" || kind == "heartbeat" && openSpectator != null && !IsSeated)
                 {
@@ -345,7 +439,14 @@ namespace AstralOath.Client.Arena
             state = next;
             var members = next.members ?? Array.Empty<ArenaPlayer>();
             var host = next.room.host?.id;
-            string signature = host + ":" + string.Join("|", members.Select(member => member.id));
+            bool membersChanged = previous == null || previous.room.host?.id != host ||
+                previous.members?.Length != members.Length;
+            for (int i = 0; !membersChanged && i < members.Length; ++i)
+            {
+                var old = previous.members[i];
+                var member = members[i];
+                membersChanged = old.id != member.id || old.displayName != member.displayName || old.avatarId != member.avatarId;
+            }
             if (previous == null || previous.room.name != next.room.name) ArenaArt.SetText(view.RoomName, next.room.name);
             if (previous?.room.requiresPassword != next.room.requiresPassword) view.RoomLock.gameObject.SetActive(next.room.requiresPassword);
             if (previous?.room.rule != next.room.rule) view.Rule.text = locale.Resolve("arena.rule." + next.room.rule);
@@ -360,44 +461,71 @@ namespace AstralOath.Client.Arena
             var oldRight = right;
             left = next.seats == null ? next.room.host : members.FirstOrDefault(m => m.id == next.seats.left);
             right = next.seats == null ? members.FirstOrDefault(m => m.id != host) : members.FirstOrDefault(m => m.id == next.seats.right);
-            if (previous == null || oldLeft?.id != left?.id || oldRight?.id != right?.id || memberSignature != signature)
+            bool seatsChanged = oldLeft?.id != left?.id || oldRight?.id != right?.id;
+            if (membersChanged || seatsChanged)
             {
+                if (membersChanged) RenderMembers(members, host);
                 SetPlayerName(view.HostName, left);
                 SetPlayerName(view.GuestName, right);
                 view.Host.gameObject.SetActive(left != null);
                 view.Guest.gameObject.SetActive(right != null);
-                if (left != null) ArenaArt.SetAvatar(view.Host, left, left.id == host);
-                if (right != null) ArenaArt.SetAvatar(view.Guest, right, right.id == host);
+                ShowSeat(view.Host, left, host);
+                ShowSeat(view.Guest, right, host);
                 view.LeftVacant.enabled = left == null;
                 view.LeftInfo.SetActive(left == null);
                 view.Vacant.enabled = right == null;
                 view.EmptyInfo.SetActive(right == null);
-                if (memberSignature != signature) RenderMembers(members, host);
-                memberSignature = signature;
-                SelectMember(null);
+                if (seatsChanged || !IsDraftHost || selected != null && !roster.ContainsKey(selected))
+                    SelectMember(null);
             }
             if (previous?.room.rule != next.room.rule) SelectMember(null);
             RenderDraftSettings();
         }
 
+        private void ShowSeat(BindingMap seat, ArenaPlayer player, string host)
+        {
+            var portrait = seat.Require<Image>("portrait");
+            portrait.sprite = player != null && roster.TryGetValue(player.id, out var member) ? member.Portrait.Value : null;
+            ArenaArt.SetAvatar(seat, player, player != null && player.id == host);
+        }
+
         private void RenderMembers(ArenaPlayer[] members, string host)
         {
-            roster?.Dispose();
-            memberButtons.Clear();
-            roster = new BindingScope(screen.Token);
-            foreach (var member in members)
+            foreach (var id in roster.Keys.Where(id => !members.Any(m => m.id == id)).ToArray())
             {
-                var row = UnityEngine.Object.Instantiate(view.MemberRow, view.Members.content, false);
-                roster.Add(() => { if (row) { row.SetActive(false); UnityEngine.Object.Destroy(row); } });
-                var map = row.GetComponent<BindingMap>();
-                ArenaArt.SetAvatar(map.Require<BindingMap>("avatar"), member, member.id == host);
-                SetPlayerName(map.Require<GameText>("name"), member);
-                memberButtons[member.id] = map.Require<GameObject>("add");
-                var select = map.Require<GameButton>("select");
-                UnityAction action = () => { if (CanEditDraftSettings) SelectMember(member.id); };
-                select.onClick.AddListener(action);
-                roster.Add(() => { if (select) select.onClick.RemoveListener(action); });
-                row.SetActive(true);
+                roster[id].Scope.Dispose();
+                roster.Remove(id);
+            }
+            for (int i = 0; i < members.Length; ++i)
+            {
+                var player = members[i];
+                string id = player.id;
+                if (!roster.TryGetValue(id, out var member))
+                {
+                    var row = UnityEngine.Object.Instantiate(view.MemberRow, view.Members.content, false);
+                    var map = row.GetComponent<BindingMap>();
+                    var lifetime = new BindingScope(screen.Token);
+                    lifetime.Add(() => { if (row) { row.SetActive(false); UnityEngine.Object.Destroy(row); } });
+                    var select = map.Require<GameButton>("select");
+                    UnityAction action = () => { if (CanEditDraftSettings) SelectMember(id); };
+                    select.onClick.AddListener(action);
+                    lifetime.Add(() => { if (select) select.onClick.RemoveListener(action); });
+                    member = new Member { Map = map, Scope = lifetime, Add = map.Require<GameObject>("add") };
+                    member.Portrait = new Portrait(map.Require<BindingMap>("avatar"), lifetime, LoadCharacterArt, value =>
+                    {
+                        if (screen == null || !view.Root) return;
+                        var seat = left?.id == id ? view.Host : right?.id == id ? view.Guest : null;
+                        if (!seat) return;
+                        var image = seat.Require<Image>("portrait");
+                        image.sprite = value;
+                        image.enabled = value;
+                    });
+                    roster.Add(id, member);
+                    row.SetActive(true);
+                }
+                if (member.Map.transform.GetSiblingIndex() != i) member.Map.transform.SetSiblingIndex(i);
+                member.Portrait.Show(player, id == host);
+                SetPlayerName(member.Map.Require<GameText>("name"), player);
             }
         }
 
@@ -511,6 +639,7 @@ namespace AstralOath.Client.Arena
             if (!CanUseDraftSettings || (guestReadiness ? !CanReady : !IsDraftHost)) return;
             var owner = screen;
             savingSettings = true;
+            var completion = saved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             ++settingsRevision;
             SelectMember(null);
             try
@@ -542,6 +671,7 @@ namespace AstralOath.Client.Arena
                     ++settingsRevision;
                     savingSettings = false;
                 }
+                completion.TrySetResult(true);
             }
 
             bool StillOpen() => screen == owner && !owner.Token.IsCancellationRequested;
@@ -756,6 +886,7 @@ namespace AstralOath.Client.Arena
                 var map = row.GetComponent<BindingMap>();
                 var body = map.Require<GameText>("body");
                 Image sticker = null;
+                Portrait portrait = null;
                 if (isSystem)
                 {
                     var text = message.systemCode switch
@@ -770,7 +901,8 @@ namespace AstralOath.Client.Arena
                 }
                 else
                 {
-                    ArenaArt.SetAvatar(map.Require<BindingMap>("avatar"), message.player, false);
+                    portrait = new Portrait(map.Require<BindingMap>("avatar"), screen, LoadCharacterArt);
+                    portrait.Show(message.player, false);
                     SetPlayerName(map.Require<GameText>("sender"), message.player);
                     sticker = map.Require<Image>("sticker");
                     bool isSticker = message.kind == "sticker";
@@ -789,12 +921,13 @@ namespace AstralOath.Client.Arena
                 size.preferredHeight = sticker && sticker.enabled ? 176 :
                     Mathf.Max(size.minHeight, padding + body.GetPreferredValues(body.text, bodyWidth, 0).y);
                 var rowRect = (RectTransform)row.transform;
-                var entry = new MessageRow(rowRect, isSystem ? null : map.Require<GameText>("age"), createdAt);
+                var entry = new MessageRow(rowRect, isSystem ? null : map.Require<GameText>("age"), createdAt) {Portrait=portrait};
                 SetMessageAge(entry, now);
                 messages.Add(message.id, entry);
                 rowRect.SetSiblingIndex(messages.IndexOfKey(message.id));
                 if (messages.Count > ChatHistoryLimit)
                 {
+                    messages.Values[0].Portrait?.Dispose();
                     var oldest = messages.Values[0].Root.gameObject;
                     oldest.SetActive(false);
                     oldest.transform.SetAsLastSibling();
@@ -887,16 +1020,19 @@ namespace AstralOath.Client.Arena
             toast.Hide();
             screen = null;
             sending = savingSettings = false;
-            roster?.Dispose();
-            roster = null;
-            memberButtons.Clear();
+            saved?.TrySetResult(false);
+            saved = null;
+            foreach (var member in roster.Values) member.Scope.Dispose();
+            roster.Clear();
+            view.Host.Require<Image>("portrait").sprite = null;
+            view.Guest.Require<Image>("portrait").sprite = null;
             selected = null;
             left = right = null;
             foreach (var row in messages.Values)
                 if (row.Root) { row.Root.gameObject.SetActive(false); UnityEngine.Object.Destroy(row.Root.gameObject); }
             messages.Clear();
             cursor = 0;
-            memberSignature = roomError = actionError = null;
+            roomError = actionError = null;
             state = null;
             if (view.Root) view.Hide();
         }

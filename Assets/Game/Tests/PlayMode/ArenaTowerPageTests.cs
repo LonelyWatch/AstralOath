@@ -200,7 +200,8 @@ namespace AstralOath.Client.Tests
                 }));
                 await windows.ShowPageAsync(binder.OpenAsync);
                 string previewed = null;
-                binder.ShowHero = (id, level, stars, awakenings, token) => { previewed = id; return Task.CompletedTask; };
+                var preview = new TaskCompletionSource<bool>();
+                binder.ShowHero = (id, level, stars, awakenings, token) => { previewed = id; return preview.Task; };
                 var page=view.Root.GetComponent<BindingMap>();
                 var list=page.Require<ScrollRect>("list");
                 var rows=list.content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
@@ -211,8 +212,20 @@ namespace AstralOath.Client.Tests
                 StageRow(54).Require<GameButton>("defender0").onClick.Invoke();
                 Assert.That(previewed, Is.Null, "The first press selects another available stage.");
                 Assert.That(StageRow(54).Require<GameObject>("selected").activeSelf, Is.True);
-                StageRow(54).Require<GameButton>("defender0").onClick.Invoke();
+                var defender=StageRow(54).Require<GameButton>("defender0");
+                var face=StageRow(54).Require<Image>("portrait0");
+                var tint=face.canvasRenderer.GetColor();
+                var buttonTint=defender.targetGraphic.canvasRenderer.GetColor();
+                defender.onClick.Invoke();
                 Assert.That(previewed, Is.EqualTo(table.stages[53].heroIds[0]));
+                for(int frame=0;frame<3;frame++)
+                {
+                    await AdvanceFrames(1);
+                    Assert.That(face.canvasRenderer.GetColor(), Is.EqualTo(tint));
+                    Assert.That(defender.targetGraphic.canvasRenderer.GetColor(), Is.EqualTo(buttonTint));
+                }
+                preview.SetResult(true);
+                await AdvanceFrames(1);
                 StageRow(55).Require<GameButton>("choose").onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 var rt=(RectTransform)StageRow(55).transform;

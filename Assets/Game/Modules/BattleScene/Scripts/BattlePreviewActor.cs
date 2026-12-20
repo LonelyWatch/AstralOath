@@ -66,8 +66,26 @@ namespace AstralOath.Client.BattleScene
             // Consume the old clip's authored timeline before body completion can select
             // another clip. A 866ms primitive cannot disappear behind a 866.6ms ready end.
             modelEffects?.Tick(delta);
-            player.Tick(delta);
+            player.Tick(TurnEntryBodyDelta(delta));
             modelEffects?.RefreshPose();
+        }
+        private float TurnEntryBodyDelta(float delta)
+        {
+            // Celine's ready clip holds its identical setup pose for 100 ms. Show
+            // that pose for one 30 Hz frame, then mix into the first moving pose
+            // over the remaining blend. The next source key is at 166.6 ms.
+            // Keep the model effect on its own clock and rejoin before that key.
+            if (resolvedHeroId != "c1103" || !PlayingTurnEntry || player.Time >= IdleRecoveryMixSeconds ||
+                !turnReady || delta <= 0f || !eventTimes.TryGetValue(turnEntryAnimation, out var events) ||
+                events.Count != 0) return delta;
+            const float hold = .1f, shown = 1f / 30f;
+            float before = player.Time;
+            float elapsed = before < hold ? before * (shown / hold) :
+                Mathf.Lerp(shown, IdleRecoveryMixSeconds, Mathf.InverseLerp(hold, IdleRecoveryMixSeconds, before));
+            elapsed += delta;
+            float next = elapsed >= IdleRecoveryMixSeconds ? elapsed : elapsed < shown ? elapsed * (hold / shown) :
+                Mathf.Lerp(hold, IdleRecoveryMixSeconds, Mathf.InverseLerp(shown, IdleRecoveryMixSeconds, elapsed));
+            return Mathf.Max(0f, next - before);
         }
         private float battleDisplayScale = 1f;
         private string resolvedHeroId;

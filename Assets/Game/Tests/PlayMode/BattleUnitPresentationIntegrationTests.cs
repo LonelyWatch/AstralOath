@@ -230,6 +230,49 @@ namespace AstralOath.Client.Tests
             yield break;
         }
 
+        [UnityTest]
+        public IEnumerator FatalHitsShowFullDamageWhileTheHealthBarStopsAtZero()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var type = simulation.GetType();
+            var target = ((IDictionary)type.GetField("views", Private).GetValue(simulation))["enemy-1"];
+            var hp = (Image)target.GetType().GetProperty("Health").GetValue(target);
+            var snapshot = host.SimulationSnapshot;
+            void Call(string method, params object[] args) => target.GetType().GetMethod(method).Invoke(target, args);
+            Call("SetHealthCapacity", 1000, 1000);
+            Call("SetHealth", 1000L, 1000);
+            Call("TickVisual", 1f);
+            type.GetField("hitTimes", Private).SetValue(simulation, new[] { .1f, .2f, .3f });
+            var hit = BattlePresentationWire.Event(1, snapshot.TurnNumber, BattleFlowEventKind.Damage,
+                snapshot.CurrentActorId, "enemy-1", 1234, null, null, BattleActionOrigin.Primary,
+                null, null, null, null, BattleHitKind.Normal, null, false, 0, 1000, false);
+            type.GetMethod("Present", Private).Invoke(simulation, new object[] { hit });
+            void Verify(float time, string amount, long remaining)
+            {
+                type.GetField("actionElapsed", Private).SetValue(simulation, time);
+                type.GetMethod("ShowDueFeedback", Private).Invoke(simulation, null);
+                Assert.That(target.GetType().GetProperty("PresentedHealth", Private).GetValue(target), Is.EqualTo(remaining));
+                var label = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/enemy-1/Impact"))
+                    .GetComponent<GameText>();
+                var digits = label.transform.parent.GetComponentsInChildren<RawImage>();
+                Assert.That(digits.Length, Is.EqualTo(amount.Length));
+                for (int i = 0; i < digits.Length; i++)
+                {
+                    var rect = label.font.characterLookupTable[amount[i]].glyph.glyphRect;
+                    Assert.That(digits[i].texture, Is.SameAs(label.font.atlasTexture));
+                    Assert.That(digits[i].uvRect.x * digits[i].texture.width, Is.EqualTo(rect.x).Within(.01f));
+                    Assert.That(digits[i].uvRect.y * digits[i].texture.height, Is.EqualTo(rect.y).Within(.01f));
+                }
+            }
+            Verify(.1f, "411", 589);
+            Verify(.2f, "822", 178);
+            Verify(.3f, "1234", 0);
+            Call("TickVisual", 1f);
+            Assert.That(hp.fillAmount, Is.Zero);
+            Capture("fatal-hit-1234", new Vector2Int(1280, 720));
+            yield break;
+        }
+
         [UnityTest] public IEnumerator RealSceneDamageTailDeathRemovalAndSameFrameRevival()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);

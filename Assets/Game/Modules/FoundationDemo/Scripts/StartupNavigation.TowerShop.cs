@@ -438,6 +438,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     Name = locale.Resolve("shop.rewardName." + row.id),
                     Kind = locale.Resolve(ShopPurchaseBinder.KindKey(row.id)),
+                    Description = RewardItemText.Description(row.id),
                     Icon = art.Icon(row.id switch
                     {
                         "energy" => "to_stamina", "gold" => "token_gold",

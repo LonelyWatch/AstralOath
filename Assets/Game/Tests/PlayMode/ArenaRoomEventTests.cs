@@ -15,12 +15,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Editor;
 using Newtonsoft.Json.Linq;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -82,9 +86,22 @@ namespace AstralOath.Client.Tests
 
         private sealed class Assets : IAssetService
         {
-            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object =>
-                Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Arena/" +
-                    (address == ArenaRoom.Address ? "Res/Prefab/ArenaRoom.prefab" : "Configs/arena-zh-hans.json")));
+            public int PortraitReads, Released;
+            public Task<T> LoadAsync<T>(string address, BindingScope scope) where T : Object
+            {
+                if (address.StartsWith("character/",StringComparison.Ordinal))
+                {
+                    if (address != CharacterArtIndex.Address)
+                    {
+                        PortraitReads++;
+                        scope.Add(()=>Released++);
+                    }
+                    return Task.FromResult(TestCharacterArt.Read<T>(address));
+                }
+                var file = address == ArenaRoom.Address ? "Res/Prefab/ArenaRoom.prefab"
+                    : address == ArenaCreateRoom.Address ? "Res/Prefab/ArenaCreateRoom.prefab" : "Configs/arena-zh-hans.json";
+                return Task.FromResult(AssetDatabase.LoadAssetAtPath<T>("Assets/Game/Modules/Arena/" + file));
+            }
         }
 
         private sealed class RoomTransport : HttpMessageHandler
@@ -93,6 +110,9 @@ namespace AstralOath.Client.Tests
             public readonly List<string> Cursors = new List<string>();
             public int Connections, RoomReads, DraftReads, LastMessage, SpectatorReads;
             public bool HoldInitialSync, Playing, Finished;
+            public string Snapshot = State;
+            public ArenaMessage[] Chat;
+            public Func<HttpRequestMessage,Task<HttpResponseMessage>> Post;
             public const string Archive = "11111111111111111111111111111111";
             private TcpClient sender;
 
@@ -109,6 +129,7 @@ namespace AstralOath.Client.Tests
             {
                 Assert.That(request.Headers.Authorization?.Parameter, Is.EqualTo("room-test"));
                 string path = request.RequestUri.AbsolutePath;
+                if(request.Method == HttpMethod.Post && Post!=null) return Post(request);
                 var response = new HttpResponseMessage(HttpStatusCode.OK);
                 if (path.EndsWith("/events", StringComparison.Ordinal))
                 {
@@ -148,6 +169,11 @@ namespace AstralOath.Client.Tests
                 {
                     var query = request.RequestUri.Query;
                     Cursors.Add(query);
+                    if (Chat != null)
+                    {
+                        response.Content = new StringContent("{\"messages\":[" + string.Join(",", Chat.Select(m => JsonUtility.ToJson(m))) + "]}");
+                        return Task.FromResult(response);
+                    }
                     string items = query == "?after=" + LastMessage || LastMessage == 0 ? "" :
                         "{\"id\":" + LastMessage + ",\"kind\":\"system\",\"text\":\"message" + LastMessage + "\"}";
                     response.Content = new StringContent("{\"messages\":[" + items + "]}");
@@ -157,12 +183,210 @@ namespace AstralOath.Client.Tests
                     DraftReads++;
                     response.StatusCode = HttpStatusCode.NoContent;
                 }
-                else { RoomReads++; response.Content = new StringContent(State); }
+                else { RoomReads++; response.Content = new StringContent(Snapshot); }
                 return Task.FromResult(response);
             }
         }
 
         [UnityTest] public IEnumerator LateJoinOpensLiveBattleBeforeAnyStreamOrChatResponse() => ObserveRoom(true);
+
+        internal static void Record(AnchorRenderScope render, string state)
+        {
+            string path=Environment.GetEnvironmentVariable("ASTRAL_ARENA_CAPTURE_DIR");
+            if(string.IsNullOrWhiteSpace(path))return;
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            var size=render.Resolution;
+            render.Capture(new AnchorRenderScope.Frame { state=state, crop=new Rect(0,0,size.x,size.y) },path,null);
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator RoomControlsReceivePointerClicksAndReuseMembersAcrossUpdates()
+        {
+            using var render = new AnchorRenderScope(ArenaReferenceCapture.Size(2464,1200));
+            var raycaster=render.Root.AddComponent<GraphicRaycaster>();
+            var events=EventSystem.current?null:new GameObject("RoomEvents",typeof(EventSystem));
+            using var scope = new BindingScope(default);
+            using var windows = new WindowCoordinator(scope.Token);
+            var transport = new RoomTransport { HoldInitialSync=true };
+            using var api = new ArenaApi(new Uri("http://localhost/"), scope.Token,
+                new GameAccountSession("room-test", "local", "Local", "c1001"), transport);
+            try
+            {
+                var assets = new Assets();
+                var art=CharacterUiArt.CreateAsync(assets,scope);
+                var registry = new UIViewRegistry();
+                registry.Register<ArenaRoom>();registry.Register<ArenaCreateRoom>();
+                var view=registry.CreateAsync<ArenaRoom>(assets,render.Root.transform,scope).GetAwaiter().GetResult();
+                var edit=registry.CreateAsync<ArenaCreateRoom>(assets,render.Root.transform,scope).GetAwaiter().GetResult();
+                var labels=ArenaLabels.LoadAsync(assets,scope,"zh-Hans","ja").GetAwaiter().GetResult();
+                int audio=0;
+                var binder=new ArenaRoomBinder(view,labels,api,windows,()=>Task.CompletedTask,
+                    editView:edit,openAudio:_=>{audio++;return Task.CompletedTask;}) { LoadCharacterArt=()=>art };
+                binder.ConfigurePublicChannel(async (owner,parent) =>
+                    await ChannelChatBinderTests.OpenRoomChannel(owner,parent,await art), null);
+                var host=new ArenaPlayer { id="local",displayName="阿树",avatarId="c1001" };
+                var second=new ArenaPlayer { id="two",displayName="云朵",avatarId="c1002" };
+                var third=new ArenaPlayer { id="three",displayName="星辰",avatarId="c1003" };
+                var state=new ArenaRoomState {
+                    room=new ArenaRoomInfo { id="r",name="模拟战",rule="basic",host=host,allowChat=true,capacity=8,memberCount=3,firstPick="host" },
+                    members=new[]{host,second,third},seats=new ArenaRoomSeats {left=host.id,right=second.id},supportsDraftReady=true
+                };
+                transport.Snapshot=JsonUtility.ToJson(state);
+                var pending=new TaskCompletionSource<HttpResponseMessage>();
+                transport.Post=async request=>
+                {
+                    string body=await request.Content.ReadAsStringAsync();
+                    var data=JObject.Parse(body);
+                    if (request.RequestUri.AbsolutePath.EndsWith("/seats",StringComparison.Ordinal))
+                        state.seats=JsonUtility.FromJson<ArenaRoomSeats>(body);
+                    else
+                    {
+                        if (data["firstPick"]!=null) state.room.firstPick=(string)data["firstPick"];
+                        if (data["banProtection"]!=null) state.room.banProtection=(bool)data["banProtection"];
+                        if (data["prebanCount"]!=null) state.room.prebanCount=(int)data["prebanCount"];
+                    }
+                    transport.Snapshot=JsonUtility.ToJson(state);
+                    if(data["firstPick"]!=null)return await pending.Task;
+                    return new HttpResponseMessage { Content=new StringContent(transport.Snapshot) };
+                };
+                var opening=windows.ShowPageAsync(owner=>binder.OpenAsync(JsonUtility.FromJson<ArenaRoomState>(transport.Snapshot),owner));
+                yield return new WaitUntil(()=>opening.IsCompleted);
+                opening.GetAwaiter().GetResult();
+                yield return null;
+                var map=view.Root.GetComponent<BindingMap>();
+                BindingMap Member(int i)=>view.Members.content.GetChild(i).GetComponent<BindingMap>();
+                var firstRow=Member(0);
+                var thirdRow=Member(2);
+                var first=map.Require<GameButton>("guestFirstPick");
+                var protection=map.Require<GameButton>("banProtection");
+                var initialReads=assets.PortraitReads;
+                void Click(GameButton button, RectTransform target=null)
+                {
+                    render.Layer();
+                    Canvas.ForceUpdateCanvases();
+                    var center=target?target:(RectTransform)button.transform;
+                    var point=RectTransformUtility.WorldToScreenPoint(render.Camera,center.TransformPoint(center.rect.center));
+                    var input=new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left,position=point};
+                    var hits=new List<RaycastResult>();
+                    raycaster.Raycast(input,hits);
+                    Assert.That(hits,Is.Not.Empty,button.name);
+                    var actual=ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+                    Assert.That(actual,Is.SameAs(button.gameObject),button.name+" blocked by "+hits[0].gameObject.name);
+                    button.FeedbackSound=GameUiFeedback.Sound.Silent;
+                    ExecuteEvents.Execute(actual,input,ExecuteEvents.pointerClickHandler);
+                }
+                Record(render,"RoomTools");
+                Assert.That(view.Guest.Require<Image>("portrait").sprite,Is.SameAs(TestCharacterArt.Thumb(second.avatarId)));
+                Assert.That(thirdRow.Require<BindingMap>("avatar").Require<Image>("portrait").sprite,Is.SameAs(TestCharacterArt.Thumb(third.avatarId)));
+                Click(map.Require<GameButton>("music"));
+                Assert.That(audio,Is.EqualTo(1));
+                Click(map.Require<GameButton>("settings"));
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(edit.RoomName.text,Is.EqualTo(state.room.name));
+                Record(render,"RoomEditor");
+                Click(edit.Cancel);
+                yield return new WaitForSecondsRealtime(.25f);
+                Click(protection);
+                yield return new WaitForSecondsRealtime(.25f);
+                Record(render,"RoomProtection");
+                Click(map.Require<GameObject>("protectionPicker").GetComponent<BindingMap>().Require<GameButton>("choice1"));
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(state.room.banProtection,Is.True);
+                Click(map.Require<GameButton>("prebanCount"));
+                yield return new WaitForSecondsRealtime(.25f);
+                Record(render,"RoomPreban");
+                Click(map.Require<GameObject>("prebanPicker").GetComponent<BindingMap>().Require<GameButton>("choice2"));
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(map.Require<GameText>("prebanLabel").text,Is.EqualTo("2"));
+                Click(first);
+                Assert.That(first.interactable&&protection.interactable,Is.True);
+                Assert.That(state.room.firstPick,Is.EqualTo("guest"));
+                var saved=transport.Snapshot;
+                state.members=new[]{host,second,third,new ArenaPlayer{id="four",displayName="风",avatarId="c1004"}};
+                state.room.memberCount=4;
+                transport.Snapshot=JsonUtility.ToJson(state);
+                transport.Push("{\"kind\":\"room\"}\n");
+                yield return new WaitUntil(()=>transport.RoomReads>0);
+                pending.SetResult(new HttpResponseMessage { Content=new StringContent(saved) });
+                yield return new WaitForSecondsRealtime(.4f);
+                Assert.That(map.Require<Image>("guestFirstPickCheck").enabled,Is.True);
+                Assert.That(view.Count.text,Is.EqualTo("4/8"),"A concurrent join must survive the first-pick reply.");
+                Assert.That(Member(0),Is.SameAs(firstRow));
+                Assert.That(Member(2),Is.SameAs(thirdRow));
+                Assert.That(assets.PortraitReads,Is.EqualTo(initialReads+1));
+                Record(render,"RoomFirstPick");
+                Click(thirdRow.Require<GameButton>("select"));
+                Record(render,"RoomReplacing");
+                Click(map.Require<GameButton>("leftSeat"));
+                yield return null;
+                Assert.That(view.HostName.text,Is.EqualTo(third.displayName));
+                Assert.That(view.Host.Require<Image>("portrait").sprite,Is.SameAs(TestCharacterArt.Thumb(third.avatarId)));
+                Click(map.Require<GameButton>("leftSeat"));
+                Record(render,"RoomSwap");
+                Click(map.Require<GameButton>("rightSeat"));
+                yield return null;
+                Assert.That(view.GuestName.text,Is.EqualTo(third.displayName));
+                Click(map.Require<GameButton>("rightSeat"));
+                Click(map.Require<GameButton>("rightSeat"));
+                yield return null;
+                Assert.That(view.Vacant.enabled,Is.True);
+                Click(map.Require<GameButton>("leftSeat"));
+                var swap=(RectTransform)map.Require<GameObject>("rightSwap").transform;
+                Assert.That(swap.gameObject.activeInHierarchy,Is.True);
+                var ring=view.Vacant.rectTransform;
+                Assert.That(Vector3.Distance(swap.position,ring.position),Is.LessThan(ring.rect.height*ring.lossyScale.y*.04f),
+                    "A swap to an empty seat must be centered on the target ring.");
+                Click(map.Require<GameButton>("leftSeat"), (RectTransform)view.Host.transform);
+                yield return null;
+                Assert.That(map.Require<Image>("leftVacant").enabled, Is.True);
+                Click(firstRow.Require<GameButton>("select"));
+                state.members=new[]{host,second,third};
+                state.room.memberCount=3;
+                transport.Snapshot=JsonUtility.ToJson(state);
+                transport.Push("{\"kind\":\"room\"}\n");
+                yield return new WaitUntil(()=>view.Count.text=="3/8");
+                Assert.That(firstRow.Require<GameObject>("add").activeInHierarchy,Is.True,
+                    "An unrelated member leaving must not cancel the host's pending selection.");
+                Assert.That(assets.Released,Is.EqualTo(1));
+                Record(render,"RoomEmptySeat");
+                Click(map.Require<GameButton>("rightSeat"),view.Vacant.rectTransform);
+                yield return null;
+                Assert.That(state.seats.right,Is.EqualTo(host.id));
+                Assert.That(assets.PortraitReads,Is.EqualTo(initialReads+1),"Changing seats must reuse the roster portraits.");
+                transport.Chat = new[]
+                {
+                    new ArenaMessage { id=1, kind="text", text="大家好", player=second, createdAt=DateTimeOffset.UtcNow.ToString("O") },
+                    new ArenaMessage { id=2, kind="system", systemCode="preban_count_changed", text="2" }
+                };
+                transport.Push("{\"kind\":\"chat\"}\n");
+                yield return new WaitUntil(()=>view.Messages.content.childCount>=2);
+                yield return null;
+                var chatFace=view.Messages.content.GetChild(0).GetComponent<BindingMap>().Require<BindingMap>("avatar").Require<Image>("portrait");
+                Assert.That(chatFace.sprite,Is.SameAs(TestCharacterArt.Thumb(second.avatarId)));
+                Record(render,"RoomChat");
+                Click(view.ChannelTab);
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(binder.IsReadingPublicChat,Is.True);
+                var channel=map.Require<RectTransform>("publicChannelHost").GetComponentInChildren<BindingMap>();
+                var list=channel.Require<ScrollRect>("messages");
+                var message=list.content.Cast<Transform>().Single(item=>item.gameObject.activeInHierarchy);
+                Assert.That(message.GetComponent<BindingMap>().Require<Image>("face").sprite,
+                    Is.SameAs(TestCharacterArt.Thumb(second.avatarId)));
+                Record(render,"RoomChannel");
+                Click(view.ArenaTab);
+                yield return null;
+                Assert.That(binder.IsReadingRoomChat,Is.True);
+                Assert.That(chatFace.sprite,Is.SameAs(TestCharacterArt.Thumb(second.avatarId)));
+                Click(view.Emoji);
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.That(view.EmojiPicker.activeInHierarchy,Is.True);
+                Record(render,"RoomStickers");
+                windows.Dispose();
+                Assert.That(assets.Released,Is.EqualTo(assets.PortraitReads));
+            }
+            finally {windows.Dispose();if(events)Object.Destroy(events);}
+        }
         [UnityTest, Timeout(7000)]
         public IEnumerator HostCanSelectEitherSeatWithoutRebuildingMembersOrFlashingControls()
         {

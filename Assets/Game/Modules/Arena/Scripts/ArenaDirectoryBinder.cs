@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,6 +34,7 @@ namespace AstralOath.Client.Arena
         {
             internal BindingMap View;
             internal ArenaRoomInfo Room;
+            internal ArenaRoomBinder.Portrait Portrait;
         }
 
         private readonly List<RoomRow> rows = new List<RoomRow>();
@@ -44,6 +46,7 @@ namespace AstralOath.Client.Arena
         private string renderedLocale;
         public Func<CancellationToken,Task> OpenTower { private get; set; }
         public Func<CancellationToken,Task> OpenRecords { private get; set; }
+        public Func<Task<CharacterUiArt>> LoadCharacterArt { private get; set; }
 
         public ArenaDirectoryBinder(ArenaDirectory view, ArenaCreateRoom createView, ILocaleService locale, ArenaApi api,
             WindowCoordinator windows, Func<ArenaRoomState, CancellationToken, Task> enter, Func<Task> goHome, string displayName)
@@ -346,6 +349,7 @@ namespace AstralOath.Client.Arena
                 {
                     var clone = UnityEngine.Object.Instantiate(view.Row, view.List.content, false);
                     var added = new RoomRow { View = clone.GetComponent<BindingMap>() };
+                    added.Portrait = new ArenaRoomBinder.Portrait(added.View.Require<BindingMap>("avatar"), screen, LoadCharacterArt);
                     rows.Add(added);
                     clone.SetActive(true);
                     added.View.Require<GameButton>("join").Bind(screen, token => added.Room.requiresPassword
@@ -361,7 +365,7 @@ namespace AstralOath.Client.Arena
                 row.Require<GameText>("rule").text = locale.Resolve("arena.rule." + room.rule);
                 row.Require<GameText>("count").text = $"{room.memberCount}/{room.capacity}";
                 row.Require<Image>("lock").enabled = room.requiresPassword;
-                ArenaArt.SetAvatar(row.Require<BindingMap>("avatar"), room.host, true);
+                entry.Portrait.Show(room.host, true);
             }
             renderedLocale = locale.TextLocale;
             if (resetPosition || entries.Length == 0)
@@ -382,6 +386,7 @@ namespace AstralOath.Client.Arena
         {
             int index = rows.Count - 1;
             var row = rows[index].View;
+            rows[index].Portrait.Dispose();
             rows.RemoveAt(index);
             if (!row) return;
             row.gameObject.SetActive(false);

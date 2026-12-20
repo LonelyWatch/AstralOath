@@ -55,6 +55,7 @@ namespace AstralOath.Client.Tests
         {
             var size=new Vector2Int(2348,1320);
             using var render=new AnchorRenderScope(size);
+            var caster=render.Root.AddComponent<GraphicRaycaster>();
             using var lifetime=new BindingScope(default);
             using var windows=new WindowCoordinator(lifetime.Token);
             var registry=new UIViewRegistry();registry.Register<ShopWindow>();
@@ -85,7 +86,8 @@ namespace AstralOath.Client.Tests
             bool claimed=false;
             var balances=new Dictionary<string,long>{
                 {"gold",50513836},{"skystones",260},{"friendship",0},{"energy",970},{"leaf",32},
-                {"voucher",6},{"goldTransmitStones",0},{"silverTransmitStones",0},{"powder",240},{"conquest_point",8186}
+                {"voucher",6},{"goldTransmitStones",0},{"silverTransmitStones",0},{"powder",240},{"conquest_point",8186},
+                {"bookmarks",72},{"epicBookmarks",381}
             };
             ShopPageDto Page(string id)
             {
@@ -94,6 +96,8 @@ namespace AstralOath.Client.Tests
                 foreach(var offer in offers)
                 {
                     if(id=="arena")offer.currency="conquest_point";
+                    if(offer.material!=null&&balances.TryGetValue(offer.material,out var owned))offer.owned=(int)owned;
+                    if(offer.material=="ma_m8021")offer.owned=73;
                     offer.rankLocked=offer.requiredRank>rank;
                     offer.remaining=offer.limit;
                     int available=offer.price==0?1:(int)Math.Min(88,balances[offer.currency]/offer.price);
@@ -221,6 +225,39 @@ namespace AstralOath.Client.Tests
                 var rows=list.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
                 var page=Page(id);
                 Assert.That(rows.Length,Is.EqualTo(page.offers.Length),id);
+                if(id=="normal")
+                    yield return Inspect(rows[1].Require<Image>("icon"),"normalHeld","energy",balances["energy"]);
+                if(id=="packs")
+                {
+                    // A pack quote reports the primary material balance. Extras have only an id and amount,
+                    // unless a separate wallet entry exists for that same material.
+                    yield return Inspect(rows[0].Require<Image>("rewardIcon0"),"packsPrimaryHeld","ma_m8021",73);
+                    yield return Inspect(rows[0].Require<Image>("rewardIcon1"),"packsHeld","ma_elemental_1",null);
+                    yield return Inspect(rows[2].Require<Image>("rewardIcon1"),"packsCurrencyHeld","epicBookmarks",balances["epicBookmarks"]);
+                }
+                IEnumerator Inspect(Image picture,string capture,string material,long? owned)
+                {
+                    var pointer=MailPresentationTests.Press(caster,picture.rectTransform);
+                    Assert.That(pointer.pointerPress,Is.EqualTo(picture.gameObject));
+                    yield return new WaitForSecondsRealtime(.45f);
+                    var tooltip=map.Require<BindingMap>("itemTooltip");
+                    Assert.That(tooltip.gameObject.activeInHierarchy,Is.True);
+                    Assert.That(tooltip.Require<GameText>("tooltipName").text,Is.EqualTo(labels.Resolve("shop.rewardName."+material)));
+                    var body=tooltip.Require<GameText>("tooltipBody");
+                    Assert.That(body.text,Is.Not.Empty,material);
+                    Assert.That(body.isTextTruncated,Is.False,material);
+                    Assert.That(tooltip.Require<GameObject>("tooltipOwnedFrame").activeSelf,Is.EqualTo(owned.HasValue));
+                    Assert.That(tooltip.Require<GameText>("tooltipOwned").text,
+                        Is.EqualTo(owned.HasValue?string.Format(labels.Resolve("commerce.ownedTooltip"),owned.Value):""));
+                    Assert.That(tooltip.GetComponentsInChildren<Graphic>().Any(g=>g.raycastTarget),Is.False);
+                    Assert.That(ExecuteEvents.GetEventHandler<IPointerDownHandler>(MailPresentationTests.Hit(caster,pointer)),
+                        Is.EqualTo(picture.gameObject),"The held product must remain the top hit.");
+                    CapturePage(capture);
+                    MailPresentationTests.Release(caster,pointer);
+                    Assert.That(pointer.eligibleForClick,Is.False);
+                    Assert.That(tooltip.gameObject.activeSelf,Is.False);
+                    Assert.That(writes,Is.Zero);
+                }
                 if(id=="powder")
                 {
                     Assert.That(page.offers[0].artifactId,Is.EqualTo(pickup));

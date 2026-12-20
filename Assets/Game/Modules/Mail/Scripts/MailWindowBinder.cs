@@ -246,8 +246,11 @@ namespace AstralOath.Client.Mail
             {
                 ShowLayer(layer,"tooltip");SetRewardArt(Get<Image>("tooltipIcon"),attachment);
                 Get<GameText>("tooltipName").richText=Get<GameText>("tooltipBody").richText=false;
-                ItemTooltipBinder.Show(view.Map,origin,Kind(attachment),attachment.name,Describe(attachment),
-                    Mathf.Max(MailItemDescriptions.DesignHeight(attachment),220+34*(attachment.children?.Length??0)),Owned(attachment));
+                var description=Describe(attachment);
+                var footer=Owned(attachment);
+                float height=HoldTooltipBinding.FitDescription(view.Map,description,footer);
+                ItemTooltipBinder.Show(view.Map,origin,Kind(attachment),attachment.name,description,
+                    Mathf.Max(MailItemDescriptions.DesignHeight(attachment),height),footer);
                 Hook(layer,"tooltipClose",()=>coordinator.CloseOverlay("tooltip"));
             });
         }
@@ -417,7 +420,14 @@ namespace AstralOath.Client.Mail
             var sprite = ExtraItemIcon?.Invoke(reward?.icon);
             if (sprite)return sprite;
             if(string.IsNullOrEmpty(reward?.icon))return null;
-            try{return Get<Image>("art_"+reward.icon).sprite;}
+            // Shop and attendance mail can carry the inventory catalog's icon id for the same currency.
+            var art=reward.icon switch
+            {
+                "token_ticket_special"=>"to_mystic",
+                "token_ticket_moon"=>"to_galaxy",
+                _=>reward.icon
+            };
+            try{return Get<Image>("art_"+art).sprite;}
             catch(InvalidOperationException){return null;}
         }
 

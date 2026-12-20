@@ -21,6 +21,20 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void EveryConfiguredShopLetterHasInspectionTextForItsContents()
+        {
+            var packs=Newtonsoft.Json.Linq.JArray.Parse(global::AstralOath.Editor.NameFiles.ReadAllText("Config/Shop/Packs.json"));
+            var items=packs.SelectMany(pack=>new[]{(string)pack["material"]}
+                .Concat(pack["extraRewards"].Select(extra=>(string)extra["id"]))).Distinct();
+            foreach(var key in items)
+            {
+                var item=new MailReward{kind="material",key=key};
+                Assert.That(MailItemDescriptions.GetKind(item),Is.Not.Empty,key);
+                Assert.That(MailItemDescriptions.GetDescription(item),Is.Not.Empty,key);
+            }
+        }
+
+        [Test]
         public void EnergyAndGiftUseFilmedDescriptionsAndSeparateFixedTemplates()
         {
             var energy = new MailReward { kind = "energy", key = "energy", quantity = 50 };
@@ -48,18 +62,23 @@ namespace AstralOath.Client.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab");
-            var layer = prefab.GetComponent<BindingMap>().Require<GameObject>("tooltip");
-            var card = layer.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Attachment description")) as RectTransform;
-            Assert.That(card, Is.Not.Null);
+            var map = prefab.GetComponent<BindingMap>();
+            var layer = map.Require<GameObject>("tooltip");
+            var card = map.Require<RectTransform>("tooltipPanel");
+            var shared = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab")
+                .GetComponent<BindingMap>();
+            Assert.That(card.IsChildOf(layer.transform), Is.True);
+            Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(card), Is.SameAs(shared.Require<RectTransform>("tooltipPanel")));
             Assert.That(card.anchorMin, Is.EqualTo(card.anchorMax), "物品卡不得随窗口分别拉伸长宽");
             Assert.That(card.sizeDelta, Is.EqualTo(new Vector2(480, 375)));
             var background = card.Find(global::AstralOath.Client.Core.NodeLabel.Path("Original frame and shadow")).GetComponent<Image>();
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(background.sprite), Is.EqualTo("MailItemTooltipFrame"));
             Assert.That(background.sprite.border, Is.EqualTo(new Vector4(65, 60, 65, 60)));
             Assert.That(background.type, Is.EqualTo(Image.Type.Sliced));
-            var icon = prefab.GetComponent<BindingMap>().Require<Image>("tooltipIcon");
+            var icon = map.Require<Image>("tooltipIcon");
             var iconBackground = icon.transform.parent.GetComponent<Image>();
             Assert.That(iconBackground, Is.Not.Null, "物品图必须保留方形原物品底板");
+            Assert.That(iconBackground, Is.SameAs(map.Require<Image>("tooltipItemBackground")));
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(iconBackground.sprite), Is.EqualTo("_itembg_stuff_1"));
             Assert.That(icon.preserveAspect, Is.True);
         }

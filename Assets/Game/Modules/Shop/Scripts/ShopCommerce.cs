@@ -333,8 +333,9 @@ namespace AstralOath.Client.Shop
                 ?view.Get<Image>("art."+offer.icon).sprite:Product(offer).icon;
             map.Require<Image>("tooltipItemBackground").sprite = view.Get<Image>(resource == "skystones" ? "art.quality3" : "art.quality1").sprite;
             string description = offer.period == "directory" ? string.Join("\n", offer.entries ?? Array.Empty<string>()) : offer.description;
-            ItemTooltipBinder.Show(map, origin, kind, name, description ?? "", 375,
-                string.Format(locale.Resolve("commerce.ownedTooltip"), offer.owned), preferRight: false);
+            var footer=string.Format(locale.Resolve("commerce.ownedTooltip"),offer.owned);
+            ItemTooltipBinder.Show(map, origin, kind, name, description ?? "",
+                HoldTooltipBinding.FitDescription(map,description,footer),footer, preferRight: false);
         }
 
         BindingMap ShowInspection()
@@ -352,8 +353,17 @@ namespace AstralOath.Client.Shop
             var map=ShowInspection();
             map.Require<Image>("tooltipIcon").sprite=icon.sprite;
             map.Require<Image>("tooltipItemBackground").sprite=frame.sprite;
-            ItemTooltipBinder.Show(map,icon.rectTransform,locale.Resolve(ShopPurchaseBinder.KindKey(id)),
-                locale.Resolve("shop.rewardName."+id),"",285,null,true);
+            // Only primary offer materials carry an owned count. An extra reward may have a
+            // separate wallet entry, but its grant quantity is never the player's balance.
+            long? owned = commerceWallet.TryGetValue(id=="leif"?"leaf":id,out var currency)
+                ? currency.balance : state.offers.FirstOrDefault(offer=>offer.material==id)?.owned;
+            string footer = owned.HasValue ? string.Format(locale.Resolve("commerce.ownedTooltip"),owned.Value) : null;
+            string description = RewardItemText.Description(id);
+            string kind = RewardItemText.Kind(id);
+            ItemTooltipBinder.Show(map,icon.rectTransform,
+                string.IsNullOrEmpty(kind)?locale.Resolve(ShopPurchaseBinder.KindKey(id)):kind,
+                locale.Resolve("shop.rewardName."+id),description,
+                HoldTooltipBinding.FitDescription(map,description,footer),footer,true);
         }
 
         void HideInspection()

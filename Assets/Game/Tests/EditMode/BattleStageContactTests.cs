@@ -33,7 +33,12 @@ namespace AstralOath.Tests
             }
             internal void Seek(float t) => type.GetMethod("Seek", Members).Invoke(session, new object[] { t });
             internal void SeekStage(float t) => type.GetMethod("SeekStage", Members).Invoke(session, new object[] { t });
-            internal void Capture(string name)
+            internal void ReleaseStage()
+            {
+                var stage = type.GetField("playback", Members).GetValue(session);
+                stage.GetType().GetMethod("EndAction", Members, null, Type.EmptyTypes, null).Invoke(stage, null);
+            }
+            internal void Capture(string name, int? pose = null)
             {
                 string root = Environment.GetEnvironmentVariable("ASTRAL_BATTLE_CAPTURE_DIR");
                 if (string.IsNullOrWhiteSpace(root)) return;
@@ -48,14 +53,16 @@ namespace AstralOath.Tests
                 {
                     for (int n = 0; ; n++)
                     {
-                        float time = (float)cursor.Invoke(session, new object[] { 0f, n / 15f });
-                        Seek(time);
+                        float time = pose.HasValue ? 0f : (float)cursor.Invoke(session, new object[] { 0f, n / 15f });
+                        if (pose.HasValue) type.GetField("dirty", Members).SetValue(session, true);
+                        else Seek(time);
                         render.Invoke(session, null);
                         RenderTexture.active = texture;
                         image.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0, false);
                         image.Apply(false);
-                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder.FullName, $"{n:D4}.png"), image.EncodeToPNG());
-                        if (time >= duration - .00001f || n >= 15 * duration) break;
+                        string file = pose.HasValue ? $"{pose.Value:D2}.png" : $"{n:D4}.png";
+                        System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder.FullName, file), image.EncodeToPNG());
+                        if (pose.HasValue || time >= duration - .00001f || n >= 15 * duration) break;
                     }
                 }
                 finally
@@ -108,6 +115,52 @@ namespace AstralOath.Tests
             Assert.That(hammer.y, Is.InRange(.25f, .75f));
         }
 
+
+        [Test]
+        public void CelineTurnEntryMovesDuringTheOpeningHoldAndKeepsItsClock()
+        {
+            using var shot = new Shot("c1103", "c_celine_skill_03", false, 960, targetId: "preview.slime");
+            shot.ReleaseStage();
+            var type = shot.Caster.GetType();
+            var ready = type.GetMethod("SetTurnReady", Members);
+            var advance = type.GetMethod("AdvanceEditorPreview", Members);
+            var body = (AstralOath.Client.Skeletons.ISkeletonPlayer)type.GetField("player", Members).GetValue(shot.Caster);
+            body.Play("idle", true);
+            float Center()
+            {
+                Assert.That(body.TryGetBoneSkeletonPosition("center", out var position), Is.True);
+                return position.x;
+            }
+            // Use the actual prepared hero and its autonomous CFX. Exclude GPU readback
+            // and PNG encoding from the model transition / pose evaluation samples.
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            ready.Invoke(shot.Caster, new object[] { true });
+            timer.Stop();
+            TestContext.WriteLine($"Celine SetTurnReady + effect {timer.Elapsed.TotalMilliseconds:F3} ms");
+            Assert.That(body.CurrentAnimation, Is.EqualTo("b_idle_ready"));
+            Assert.That(body.Duration, Is.EqualTo(1f).Within(.001f));
+            float start = Center(), early = 0, first = 0;
+            shot.Capture("CelineTurn", 0);
+            for (int i = 1; i <= 12; i++)
+            {
+                timer.Restart();
+                advance.Invoke(shot.Caster, new object[] { 1f / 60f });
+                timer.Stop();
+                float center = Center();
+                TestContext.WriteLine($"Celine frame={i} time={body.Time:F4} center={center:F5} tickMs={timer.Elapsed.TotalMilliseconds:F3}");
+                if (i == 4) early = center;
+                if (i == 7) first = center;
+                shot.Capture("CelineTurn", i);
+            }
+            Assert.That(body.Time, Is.EqualTo(.2f).Within(.0001f), "Recover the source clock before its second moving key.");
+            advance.Invoke(shot.Caster, new object[] { .79f });
+            Assert.That(body.CurrentAnimation, Is.EqualTo("b_idle_ready"));
+            advance.Invoke(shot.Caster, new object[] { .02f });
+            Assert.That(body.CurrentAnimation, Is.EqualTo("b_idle"));
+            Assert.That(type.GetField("player", Members).GetValue(shot.Caster), Is.SameAs(body));
+            Assert.That(Mathf.Abs(early - start), Is.GreaterThan(Mathf.Abs(first - start) * .1f),
+                "The opening six frames should not hold still and jump on the first change.");
+        }
 
         [TestCase(false, 960), TestCase(true, 960)]
         [TestCase(false, 1260), TestCase(true, 1260)]
