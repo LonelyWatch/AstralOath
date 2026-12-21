@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using AstralOath.Server.ArenaTower;
 using AstralOath.Server.Battle;
 using AstralOath.Server.Entry;
 using AstralOath.Shared.Battle;
@@ -225,13 +226,31 @@ public sealed class RankEnergyTests
     }
 
     [MySqlFact]
+    public async Task ArenaVictoriesGrantTenExperienceAtEveryStageWithoutAFirstClearBonus()
+    {
+        await using var fixture = await SocialFixture.Create();
+        await using var db = new MySqlConnection(Database);
+        await db.OpenAsync();
+        var rules = await PlayerRank.Read(db, null, default);
+
+        Assert.All(new TowerCatalog().Stages, stage =>
+        {
+            Assert.Equal(10L, rules.VictoryExperience(stage.Stage, true));
+            Assert.Equal(10L, rules.VictoryExperience(stage.Stage, false));
+        });
+    }
+
+    [MySqlFact]
     public async Task ValidLiveArenaCoefficientsCanProduceAwardsLargerThanInt32()
     {
         await using var fixture = await SocialFixture.Create();
         await using var db = new MySqlConnection(Database);
         await db.OpenAsync();
         await using var tx = await db.BeginTransactionAsync();
-        using var seed = new MySqlCommand("UPDATE player_rank_rule SET victory_per_stage=2147483647 WHERE id=1", db, tx);
+        using var seed = new MySqlCommand("""
+            UPDATE player_rank_rule SET victory_base=300, victory_per_stage=2147483647,
+                first_clear_base=600, first_clear_stage_squared=100 WHERE id=1
+            """, db, tx);
         await seed.ExecuteNonQueryAsync();
         var config = await PlayerRank.Read(db, tx, default);
         Assert.Equal(2_147_484_647L, config.VictoryExperience(1, true));
@@ -253,7 +272,7 @@ public sealed class RankEnergyTests
 
         try
         {
-            await Execute(db, "UPDATE player_rank_rule SET victory_base=3000 WHERE id=1");
+            await Execute(db, "UPDATE player_rank_rule SET victory_base=3800 WHERE id=1");
             string crossingBattle = await WinStageOneAndReplayFinalCommand(client, heroIds);
             await AssertRankUpReceipt(client, crossingBattle, 1, 5, 150, 161, 306);
             var rankFive = await ProfileRank(client);
@@ -276,7 +295,7 @@ public sealed class RankEnergyTests
             await AssertRankUpReceipt(client, maximumBattle, 69, 70, 300, 312, 156);
             var maximum = await ProfileRank(client);
             Assert.Equal(70, maximum.GetProperty("value").GetInt32());
-            Assert.Equal(70_503_099, maximum.GetProperty("experience").GetInt64());
+            Assert.Equal(70_499_999L + 3_800, maximum.GetProperty("experience").GetInt64());
             var maximumEnergy = await Energy(client);
             Assert.Equal(312, maximumEnergy.GetProperty("naturalCap").GetInt32());
             Assert.Equal(612, Balance(maximumEnergy));
@@ -301,8 +320,12 @@ public sealed class RankEnergyTests
         var heroIds = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
         await Execute(db, "UPDATE inventory_hero SET stars=6,level=60 WHERE player_id=@player", ("@player", player));
         await SetEnergy(client, 999_999_970);
+        await Execute(db, """
+            INSERT INTO player_rank_progress(player_id, realm_id, experience) VALUES (@player, @realm, 890)
+            """, ("@player", player), ("@realm", EntryEndpoints.RealmId));
 
         string battle = await WinStageOneAndReplayFinalCommand(client, heroIds);
+        Assert.Equal(900L, (await ProfileRank(client)).GetProperty("experience").GetInt64());
         await AssertRankUpReceipt(client, battle, 1, 2, 150, 150, 30);
         Assert.Equal(1_000_000_000, Balance(await Energy(client)));
 

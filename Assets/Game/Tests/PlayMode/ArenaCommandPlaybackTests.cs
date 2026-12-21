@@ -226,7 +226,11 @@ namespace AstralOath.Client.Tests
                     Call(host, "FinishOnlineEntry");
                     Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Local Player Name")).text,Is.EqualTo("竞技场测试"));
                     Assert.That(host.GetComponentsInChildren<GameText>().Single(t=>t.name==global::AstralOath.Client.Core.NodeLabel.Format("Opponent Player Name")).text,Is.EqualTo("第 1 关"));
-                    Assert.That(host.GetComponentsInChildren<UnityEngine.UI.Image>().Count(i=>global::AstralOath.Client.Core.NodeLabel.Original(i.name).EndsWith(" Player Avatar",StringComparison.Ordinal)), Is.EqualTo(2));
+                    var images = host.GetComponentsInChildren<UnityEngine.UI.Image>();
+                    string AvatarKey(string side) => SourceAssetKey.Of(images.Single(image =>
+                        image.name == global::AstralOath.Client.Core.NodeLabel.Format(side + " Player Avatar")).sprite);
+                    Assert.That(AvatarKey("Local"), Is.EqualTo("c1001_s"));
+                    Assert.That(AvatarKey("Opponent"), Is.EqualTo(defenders.First().DefinitionId + "_s"));
                     var units = roots.Single(root => root.name == global::AstralOath.Client.Core.NodeLabel.Format("Units")).transform;
                     foreach (var side in new[] { BattleSide.Ally, BattleSide.Enemy })
                     {

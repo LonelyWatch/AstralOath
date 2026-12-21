@@ -17,13 +17,17 @@ public sealed class DungeonBalanceTests
         double health = 0;
         var parties = stages.Select(s => s.Difficulty).Distinct().ToDictionary(t => t, t =>
             DungeonParty.Build(t, battle.Catalog).Select((hero, i) => battle.Freeze("ally-" + i, i + 1, hero)).ToArray());
+        // Reusing the very same two seeds in every stage repeats the opening target rolls.
+        // Keep two reproducible streams and pair each encounter across all three play styles.
+        var streams = new[] { new BattleRandom(43), new BattleRandom(117) };
         foreach (var stage in stages)
         {
             var formation = formations.Single(f => f.Id == stage.EnemyRef);
             var squad = parties[stage.Difficulty];
             var naked = squad.Select(h => h with { Equipment = [] }).ToArray();
-            foreach (int seed in new[] { 43, 117 })
+            foreach (var stream in streams)
             {
+                int seed = (int)(stream.NextUInt64() & int.MaxValue);
                 var result = Fight(battle, ai, squad, formation, seed, true);
                 if (result.Won) { manual++; health += result.Health; }
                 if (Fight(battle, ai, squad, formation, seed, false).Won) automatic++;
@@ -31,6 +35,7 @@ public sealed class DungeonBalanceTests
             }
         }
         // Broad regression guard only. See the independent multi-seed report for individual encounters.
+        Console.WriteLine($"Tactical {manual}, automatic {automatic}, unarmed {unarmed}, winning health {health / manual:P2}");
         Assert.InRange(manual, 40, 90);
         Assert.True(manual > automatic + 8, $"tactical {manual}, automatic {automatic}");
         Assert.InRange(health / manual, 0.10, 0.64);

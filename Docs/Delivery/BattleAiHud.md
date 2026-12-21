@@ -2,6 +2,8 @@
 
 ## 原版资料
 
+以下为当时的调查记录。2026-12-21 更新了无敌降权、属性劣势判断和副本怪物选人，当前行为见[战斗执行](../Development/BattleExecution.md#本地自动决策与快捷施放)。
+
 - 本地 r4262 `db/skill_ai.db` 的 `default_p` 依序列出无敌过滤、Boss、属性克制和生命损失比例。现有普通角色试玩没有 Boss 优先或无敌选中规则；默认敌方排序使用克制、剩余生命百分比、站位。没有克制目标时按后两项。 [社区数据调查](https://www.reddit.com/r/EpicSeven/comments/cgnxxg/how_e7_ai_works/)
 - `skill_player.db` 的安洁莉卡 S2 引用 `heal_70allyhp_30_multi_p`，S3 引用 `default`；萝季 S2 引用 `buff_100_debuff_p`，夏绿蒂 S3 引用 `attack_resource100_100_none_p`。官方补丁另记录 Doris 满血施法、Destina 复活、Lilibet/Aramintha 技能顺序调整。当前按项目指定阈值和已实现机制运行。逐角色、Boss、复活和特殊模式策略需按对应资料补证。 [官方 2022-04-14 公告镜像](https://epic7x.com/4-14-update/) · [官方 2022-06-09 公告镜像](https://epic7x.com/6-9-patch-update-new-balance-changes-implementation/)
 - 画面对照为 2026-11-08 E7WC 淘汰赛第六日 49:50 的 RTA 实机。录像画面未显示客户端版本或倍速，字形和位置以本地 CSB 为准。 [官方比赛录像](https://www.youtube.com/watch?v=cIn1sX4JNTU&t=2990s)

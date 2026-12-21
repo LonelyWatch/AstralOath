@@ -8,6 +8,28 @@ using Xunit;
 public sealed class DungeonWaveTests
 {
     [Fact]
+    public void MonsterOpeningCanHitEitherTiedSlotAndRestoresTheSameTarget()
+    {
+        var battle = new DungeonBattle();
+        var source = Source();
+        source["templates"]![0]!["stats"]!["speed"] = 180;
+        var formation = Assert.Single(battle.ParseEnemies(source.ToJsonString()));
+        var allies = new[] { 3, 1 }.Select(slot => battle.Freeze("owned-" + slot, slot,
+            new BattleOwnedHero("c1001", 60, 6, 6))).ToArray();
+        var frozen = battle.FreezeMonsters();
+        var slots = new HashSet<int>();
+        for (ulong seed = 0; seed < 12; seed++)
+        {
+            var opening = battle.Create("tie", seed, allies, formation).Read(0);
+            var target = opening.Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId;
+            slots.Add(opening.Snapshot.GetUnit(target).Slot.Position);
+            var restored = battle.Create("tie", seed, allies, formation, frozen).Read(0);
+            Assert.Equal(target, restored.Events.First(e => e.Kind == BattleFlowEventKind.Action).TargetId);
+        }
+        Assert.Equal(new[] { 1, 3 }, slots.Order());
+    }
+
+    [Fact]
     public void FrozenExplicitWavePlanSurvivesSourceEditsAndReplaysOneContinuousEncounter()
     {
         var battle=new DungeonBattle();var author=Source();

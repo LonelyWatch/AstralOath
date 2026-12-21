@@ -5,6 +5,9 @@ using static AstralOath.Shared.Battle.BattleSide;
 
 public sealed class BattleAiPolicyTests
 {
+    private readonly Xunit.Abstractions.ITestOutputHelper output;
+    public BattleAiPolicyTests(Xunit.Abstractions.ITestOutputHelper output) => this.output = output;
+
     [Fact]
     public void OffensiveAutoUsesHighestLegalSkillAndFavorsElementBeforeHealth()
     {
@@ -36,6 +39,89 @@ public sealed class BattleAiPolicyTests
             Unit("disadvantaged", "target", Enemy, 2, Ice, health: 50, maximum: 200),
             Unit("dead", "target", Enemy, 3, Wind, health: 0)).Snapshot;
         Assert.Equal("disadvantaged", new BattleAiPolicy(catalog).ChooseAction(snapshot).TargetId);
+    }
+
+    [Theory]
+    [InlineData("one_enemy")]
+    [InlineData("two_enemies")]
+    [InlineData("all_enemies")]
+    public void EnemyChoiceDefersInvincibleUntilEveryLegalTargetIsInvincible(string rule)
+    {
+        var catalog = Catalog(s3: rule);
+        var policy = new BattleAiPolicy(catalog);
+        var match = Match(catalog, Unit("actor", "hero", Ally, 1, Fire, speed: 10000),
+            Unit("favored", "target", Enemy, 1, Wind, health: 1),
+            Unit("other", "target", Enemy, 2, Ice));
+        BattleB08RulesTests.Seed(match, "favored", BattleStatusKind.Invincible, 2);
+        Assert.True(policy.CanSelectTarget(match.Snapshot, "hero.s3", "favored"));
+        Assert.Equal("other", policy.ChooseTarget(match.Snapshot, "hero.s3").TargetId);
+        Assert.Equal("other", policy.ChooseAction(match.Snapshot).TargetId);
+
+        BattleB08RulesTests.Seed(match, "other", BattleStatusKind.Invincible, 2);
+        Assert.Equal("favored", policy.ChooseAction(match.Snapshot).TargetId);
+    }
+
+    [Fact]
+    public void EqualHealthFractionsPreferNeutralOverDisadvantageEvenAtAHigherSlot()
+    {
+        var catalog = Catalog();
+        var match = Match(catalog, Unit("actor", "hero", Ally, 1, Fire, speed: 10000),
+            Unit("disadvantaged", "target", Enemy, 1, Ice, health: 20),
+            Unit("neutral", "target", Enemy, 2, Dark, health: 40, maximum: 200));
+        var policy = new BattleAiPolicy(catalog);
+        Assert.Equal("neutral", policy.ChooseAction(match.Snapshot).TargetId);
+        BattleB08RulesTests.Seed(match, "neutral", BattleStatusKind.Stealth, 2);
+        Assert.Equal("disadvantaged", policy.ChooseTarget(match.Snapshot, "hero.s1").TargetId);
+    }
+
+    [Fact]
+    public void ForcedAttackStillTargetsInvincibleProvoker()
+    {
+        var catalog = Catalog();
+        var match = Match(catalog, Unit("actor", "hero", Ally, 1, Fire, speed: 10000),
+            Unit("favored", "target", Enemy, 1, Wind, health: 1),
+            Unit("provoker", "target", Enemy, 2, Ice, health: 200, maximum: 200));
+        BattleB08RulesTests.Seed(match, "provoker", BattleStatusKind.Invincible, 2);
+        BattleB08RulesTests.Seed(match, "actor", BattleStatusKind.RedirectedProvoke, 2);
+        Assert.Equal("provoker", new BattleAiPolicy(catalog).ChooseAction(match.Snapshot).TargetId);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DungeonMonsterWeightsOnlyTheBestTiedSlotsAndRepeatsTheSameDecision(bool invincibleFront)
+    {
+        var catalog = Catalog(s3: "one_enemy");
+        var match = Match(catalog, Unit("monster", "hero", Enemy, 1, Fire, speed: 10000),
+            Unit("rear", "target", Ally, 4, Wind), Unit("front", "target", Ally, 1, Wind),
+            Unit("top", "target", Ally, 3, Wind), Unit("bottom", "target", Ally, 2, Wind));
+        if (invincibleFront) BattleB08RulesTests.Seed(match, "front", BattleStatusKind.Invincible, 2);
+        var snapshot = match.Snapshot;
+        int[] hits = new int[4];
+        for (ulong seed = 0; seed < 5000; seed++)
+        {
+            var policy = new BattleAiPolicy(catalog, dungeonSeed: seed);
+            var target = policy.ChooseAction(snapshot).TargetId;
+            Assert.Equal(target, policy.ChooseTarget(snapshot, "hero.s3").TargetId);
+            hits[snapshot.GetUnit(target).Slot.Position - 1]++;
+        }
+        output.WriteLine("Slot 1/2/3/4 selections: " + string.Join("/", hits));
+        if (invincibleFront) Assert.Equal(0, hits[0]);
+        else Assert.InRange(hits[0], 1850, 2150);
+        foreach (int count in hits.Skip(1))
+            Assert.InRange(count, invincibleFront ? 1517 : 850, invincibleFront ? 1817 : 1150);
+    }
+
+    [Fact]
+    public void DungeonWeightCannotOverrideElementOrHealthPriority()
+    {
+        var catalog = Catalog();
+        var match = Match(catalog, Unit("monster", "hero", Enemy, 1, Fire, speed: 10000),
+            Unit("front", "target", Ally, 1, Dark, health: 1),
+            Unit("healthy", "target", Ally, 2, Wind),
+            Unit("hurt", "target", Ally, 3, Wind, health: 75));
+        for (ulong seed = 0; seed < 20; seed++)
+            Assert.Equal("hurt", new BattleAiPolicy(catalog, dungeonSeed: seed).ChooseAction(match.Snapshot).TargetId);
     }
 
     [Theory]

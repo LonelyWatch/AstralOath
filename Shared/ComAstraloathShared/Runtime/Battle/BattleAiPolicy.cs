@@ -21,12 +21,21 @@ namespace AstralOath.Shared.Battle
     // Returns an intent for the normal command path. A choice never mutates the snapshot or the random stream.
     public sealed class BattleAiPolicy
     {
+        // Only rooms that regenerate automatic commands on restore need this identity.
+        public const string TargetingVersion = "targeting.v2";
+        private readonly ulong? dungeonSeed;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly ILookup<string, BattleCatalogData.EffectRow> effects;
         private readonly HashSet<string> soulWeavers;
 
         private readonly ILookup<string, BattleCatalogData.EnhancementRow> resourceDiscounts;
         private readonly Func<string, string, int> enhancementRank;
+
+        public BattleAiPolicy(BattleCatalogData catalog, ulong dungeonSeed, BattleMonsterCatalog monsters = null)
+            : this(catalog, monsters: monsters)
+        {
+            this.dungeonSeed = dungeonSeed;
+        }
 
         public BattleAiPolicy(BattleCatalogData catalog, Func<string, string, int> enhancementRank = null,
             BattleMonsterCatalog monsters = null)
@@ -146,14 +155,45 @@ namespace AstralOath.Shared.Battle
                 case "one_enemy":
                 case "two_enemies":
                 case "all_enemies":
-                    target = snapshot.Units.Where(unit => BattleTargeting.CanSelectUnit(snapshot, actor, targetRule, unit))
-                        .OrderByDescending(unit => EpicSevenCombatMath.ElementRelation(actor.Element, unit.Element) > 0)
-                        .ThenBy(HealthRatio).ThenBy(unit => unit.Slot.Position).FirstOrDefault();
+                    target = BestEnemyTarget(snapshot, actor, targetRule);
                     break;
                 default:
                     return null;
             }
             return target == null ? null : new BattleAiChoice(skill.id, target.InstanceId, useSoulBurn);
+        }
+
+        private BattleUnitSnapshot BestEnemyTarget(BattleSnapshot snapshot, BattleUnitSnapshot actor, string targetRule)
+        {
+            // Rank invincibility instead of filtering it so an all-invincible team remains targetable.
+            var ranked = snapshot.Units
+                .Where(unit => BattleTargeting.CanSelectUnit(snapshot, actor, targetRule, unit))
+                .Select(unit =>
+                {
+                    int relation = EpicSevenCombatMath.ElementRelation(actor.Element, unit.Element);
+                    var priority = (Invincible: unit.GetStatus(BattleStatusKind.Invincible) != null,
+                        NoAdvantage: relation <= 0, Health: HealthRatio(unit), Disadvantage: relation < 0);
+                    return (Unit: unit, Priority: priority);
+                })
+                .OrderBy(candidate => candidate.Priority)
+                .ThenBy(candidate => candidate.Unit.Slot.Position)
+                .ToArray();
+            if (ranked.Length == 0) return null;
+            var best = ranked[0];
+            if (!dungeonSeed.HasValue || actor.Slot.Side != BattleSide.Enemy || !actor.MonsterRank.HasValue)
+                return best.Unit;
+
+            int tied = 1;
+            while (tied < ranked.Length && ranked[tied].Priority == best.Priority) tied++;
+            if (tied == 1) return best.Unit;
+
+            // Each tied slot has one ticket. Slot 1, if present, is first and gets one extra.
+            // Use a separate roll per command so repeated queries never advance damage or proc rolls.
+            int tickets = best.Unit.Slot.Position == 1 ? tied + 1 : tied;
+            const ulong targetingStream = 0x94D049BB133111EBUL;
+            var random = new BattleRandom(unchecked(dungeonSeed.Value ^ (snapshot.LastCommandSequence + 1) * targetingStream));
+            int pick = (int)(random.NextUInt64() % (ulong)tickets);
+            return ranked[pick == tied ? 0 : pick].Unit;
         }
 
         private BattleUnitSnapshot BestAllyTarget(BattleCatalogData.SkillRow skill, BattleUnitSnapshot actor,

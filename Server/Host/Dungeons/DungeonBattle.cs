@@ -53,7 +53,7 @@ internal sealed class DungeonBattle
         ai=new BattleAiPolicy(Catalog,monsters:monsters);
         using var source=typeof(DungeonBattle).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")
             ?? throw new InvalidDataException("Missing artifact configuration.");
-        var rules=string.Join("|","dungeon.v2.waves",BattleHash,BattlePreviewFactory.RulesVersion,
+        var rules=string.Join("|","dungeon.v2.waves",BattleHash,BattlePreviewFactory.RulesVersion,BattleAiPolicy.TargetingVersion,
             EquipmentStatCalculator.RulesVersion,Convert.ToHexString(SHA256.HashData(source)),
             monsterBytes==null?"no-monster-catalog":Convert.ToHexString(SHA256.HashData(monsterBytes)));
         RulesHash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rules)));
@@ -259,12 +259,13 @@ internal sealed class DungeonBattle
         var slots=allies.Select(h=>h.Slot).ToArray();
         BattleWaveDefinition[]? waves=enemies.Waves?.Select((w,index)=>new BattleWaveDefinition(w.Id,
             w.Units.Select(u=>Monster(u,"enemy-w"+(index+1)+"-",frozenCatalog)),w.IsBoss)).ToArray();
-        var match=enemies.Units[0].Monster!=null
+        bool monsterEncounter=enemies.Units[0].Monster!=null;
+        var match=monsterEncounter
             ? BattlePreviewFactory.CreateOwnedEncounter(id,seed,Catalog,attackers,waves?[0].Enemies ?? enemies.Units.Select(u=>Monster(u,frozenCatalog:frozenCatalog)).ToArray(),
                 slots,monsters:frozenCatalog,waves:waves)
             : BattlePreviewFactory.CreateOwnedDuel(id,seed,Catalog,attackers,enemies.Units.Select(h=>Owned(h.HeroId,h.Level,h.Stars,h.Awakenings,h.ArtifactId,h.ArtifactLevel,h.Equipment,h.SkillRanks)).ToArray(),slots,mode:BattleMode.Pve);
-        return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,RulesHash,
-            frozenCatalog==null?ai:new BattleAiPolicy(Catalog,monsters:frozenCatalog),automaticEnemy:true);
+        var policy=monsterEncounter?new BattleAiPolicy(Catalog,seed,frozenCatalog):ai;
+        return new BattlePreviewRoom(match,"","",DateTimeOffset.MaxValue,RulesHash,policy,automaticEnemy:true);
     }
 
     private static InvalidDataException Invalid()=>new("Invalid dungeon enemy configuration.");

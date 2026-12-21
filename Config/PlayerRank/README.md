@@ -4,11 +4,14 @@
 
 Host 读取 MySQL 的 `player_rank_rule` 和 `player_rank_level_config`。迁移 [039RankEnergy.sql](../../Server/Host/Foundation/Migrations/039RankEnergy.sql) 提供首版数据，[040FullEnergy.sql](../../Server/Host/Foundation/Migrations/040FullEnergy.sql) 移除独立的起始体力字段。`Arena.json` 保留调研与旧经验门槛的基线快照。Rank 由累计总经验和当前数据库阈值计算，达到最高 Rank 后继续累计经验。种子门槛从 Rank 1 的 0 开始，达到 900 为 Rank 2，70,500,000 为 Rank 70。
 
-- `player_rank_rule` 的 `id=1` 行控制回复间隔、每周期回量、保险上限及竞技场胜利和首胜经验系数。默认 **每 240 秒回 1 点、保险上限 10 亿**。
+- `player_rank_rule` 的 `id=1` 行控制回复间隔、每周期回量、保险上限及竞技场胜利和首通经验系数。默认 **每 240 秒回 1 点、保险上限 10 亿**。
+- [075ArenaXp.sql](../../Server/Host/Foundation/Migrations/075ArenaXp.sql) 将竞技场每场胜利的账号经验固定为 **10 点**，首通与重打相同，失败为 0。迁移只覆盖下述四个竞技场系数，保留已获经验、等级门槛、体力和副本配置。`Arena.json` 中的旧系数只用于历史对照。
 - `player_rank_level_config` 每行配置 Rank、累计经验阈值和自然体力上限。表最后一行决定最高 Rank。默认 Rank 1–4 上限 150，之后 Rank 5／10／15／20／25／30／35／40／45／50／55／60／65／70 的上限依次为 **161／172／183／194／205／216／228／240／252／264／276／288／300／312**。
 - 新号首次结算时按当前 Rank 1 上限领取满体力，种子值为 **150／150**。热更 Rank 1 上限后，随后首次结算的新号按新上限开始，已有账号从原余额计算自然回复。
 - 每跨一级增加该新等级自然体力上限的一半，逐级向上取整后累加。Rank 5 上限为 161，升到该级增加 81。奖励允许余额超过自然上限，仍受保险上限限制。默认满体力新号直接升到 Rank 5 时为 **456／161**。满体力停表，消耗到上限以下时重新计时。
 - 用有权限的运营账号在同一 SQL 事务提交相关行。下一次请求读取新配置。Rank 须连续、经验严格递增、自然上限单调不减。门槛重算只改变当前 Rank 和自然上限。只改上限且余额始终低于新旧上限时，保留已过的回复时间。改回复间隔或回量时先补齐旧规则应计的周期，再按新规则继续计时。
+
+每次竞技场胜利获得 `victory_base + stage × victory_per_stage`，首通追加 `first_clear_base + stage² × first_clear_stage_squared`。迁移 075 按上述顺序将系数设为 `10`、`0`、`0`、`0`。基础值须为正，另外三项可为零。服务端在终局结算时读取系数，经验、返体、首通、连胜和奖励在同一数据库事务结算。
 
 回复起点持久化在 `player_energy_clock.recovery_at`，每次体力结算读取 MySQL 的 `UTC_TIMESTAMP(6)`。关闭游戏 Host 或持久化数据库后重新启动，下一次查询体力会按已保存起点补齐停服期间经过的完整回复周期，未满一个周期的余时继续保留。满体力或溢出体力暂停自然回复。例如 75／150 停服 3 小时后为 120／150，148／150 则补至 150，761／150 保持 761。对应实现见 [RankEnergy.cs](../../Server/Host/Entry/RankEnergy.cs)。
 
@@ -32,8 +35,6 @@ COMMIT;
 独立 MySQL 8.4.13 上，基线 `8baf3827` 发放整个新上限，新号跨到 Rank 5 的实测余额为 761。过渡实现按每级向下取整，`CeilRed.trx` 两项因发放量少 1 点失败，实得单级 80、累计余额 455。逐级向上取整后实得单级 81、累计余额 456。定向 13/13、合并回归 21/21，均零跳过。运行 `& ./.artifacts/RankEnergyHalf/RunTests.ps1 -Label CeilAdjacent` 可复验。早期的 `Red.trx`、`Green.trx` 和 `Adjacent.trx` 保留为过渡证据。本项验收使用结算数据，视听不适用，现用服务未切换。[新版先行结果](../../.artifacts/RankEnergyHalf/CeilRed.trx) · [新版定向结果](../../.artifacts/RankEnergyHalf/CeilGreen.trx) · [新版合并回归](../../.artifacts/RankEnergyHalf/CeilAdjacent.trx)
 
 阈值取自本机原版资源 `db/acc_rank.db` 的 `accum_exp`，源文件 SHA-256 为 `76b5bcb6b8bd340ba151634e9f7c62ed7333093b71a6de4bf5113f5eb5945734`。项目将首级门槛定为 0，采用表中 Rank 2 至 70 的累计值。原版 4 月更新说明记载了高等级经验调整和后续灵魂等级。项目本阶段只开放普通账号等级。[原更新公告镜像](https://epic7db.com/news/42-thu-update-content)
-
-每次竞技场胜利获得 `victory_base + stage × victory_per_stage`，首通追加 `first_clear_base + stage² × first_clear_stage_squared`。按种子配置，第 1 关首胜给 1,100，重打胜利给 400。失败给 0，经验、返体、首通、连胜和奖励在同一数据库事务结算。
 
 ## 第七史诗国际服 Rank 1–70
 

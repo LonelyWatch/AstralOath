@@ -61,7 +61,7 @@ internal sealed class TowerCatalog
                 r.RequiredClears is < 0 or > 100) || !ranks.Select(r => r.RequiredClears).SequenceEqual(ranks.Select(r => r.RequiredClears).Distinct().Order()))
             throw new InvalidDataException("Invalid tower stages or rank thresholds.");
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
-        string replayRules = string.Join("|", "tower.v2", BattleHash, BattlePreviewFactory.RulesVersion,
+        string replayRules = string.Join("|", "tower.v2", BattleHash, BattlePreviewFactory.RulesVersion, BattleAiPolicy.TargetingVersion,
             EquipmentStatCalculator.RulesVersion, Convert.ToHexString(SHA256.HashData(artifact)));
         RulesHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(replayRules)));
     }
