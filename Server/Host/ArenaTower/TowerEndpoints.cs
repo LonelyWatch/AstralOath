@@ -56,6 +56,8 @@ internal static class TowerEndpoints
             Results.Ok(await store.Read(Owner(http), id, after ?? 0, ct)));
         group.MapGet("/battles/{id}/rank-up", async (string id, HttpContext http, TowerStore store, CancellationToken ct) =>
             await store.RankUp(Owner(http), id, ct) is { } receipt ? Results.Ok(receipt) : Error(404, "rank_up_not_found"));
+        group.MapGet("/battles/{id}/reward", async (string id, HttpContext http, TowerStore store, CancellationToken ct) =>
+            await store.Reward(Owner(http), id, ct) is { } receipt ? Results.Ok(receipt) : Error(404, "tower_reward_not_found"));
         group.MapPost("/battles/{id}/commands", async (string id, BattlePreviewCommand command, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.Submit(Owner(http), id, command, ct)));
     }

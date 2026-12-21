@@ -53,7 +53,7 @@ c1087,breaker,healthPct,effectivenessBp,speed,219,speed effectivenessBp healthPc
 c1088,battery,critDamageBp,attackPct,speed,229,speed critChanceBp attackPct critDamageBp healthPct,speed critical
 c1089,guard,,,,,,opener immunity
 c1090,medic,,,,,,speed resistance
-c1091,medic,,,,,,revenant resistance
+c1091,medic,,,,215,speed resistanceBp healthPct defensePct,speed resistance
 c1092,execution,,,,,,rage critical
 c1093,duelist,,,,,,attack penetration
 c1094,control,,,,,,weak hit
@@ -67,8 +67,8 @@ c1104,guard,healthPct,healthPct,speed,,healthPct resistanceBp speed defensePct,
 c1105,breaker,,,,,,speed critical
 c1107,medic,,,,,,health health resistance
 c1108,execution,,,,,,speed critical
-c1109,cleave,critDamageBp,attackPct,speed,,critChanceBp speed attackPct critDamageBp healthPct,destruction torrent
-c1112,debuffer,healthPct,effectivenessBp,speed,,speed effectivenessBp healthPct defensePct,weak hit
+c1109,cleave,critDamageBp,attackPct,speed,210,critChanceBp speed attackPct critDamageBp healthPct,speed critical
+c1112,debuffer,healthPct,effectivenessBp,speed,267,speed effectivenessBp healthPct defensePct,speed hit
 c2002,guard,,,,,,protection health
 c2007,cleave,,,,,,destruction torrent
 c2008,guard,,,,,,protection health
@@ -78,6 +78,7 @@ c2011,cleave,,,,,,lifesteal resistance
 c2012,vanguard,healthPct,healthPct,speed,,healthPct defensePct resistanceBp speed,revenge health
 c2013,bruiser,,,,,,opener health
 c2014,opener,critDamageBp,attackPct,speed,,speed critChanceBp attackPct critDamageBp,speed critical
+c2015,control,healthPct,effectivenessBp,speed,303,speed effectivenessBp healthPct defensePct,speed hit
 c2019,vanguard,critDamageBp,healthPct,healthPct,,healthPct critDamageBp critChanceBp speed defensePct,counter health
 c2020,execution,,,,,,speed critical
 c2021,duelist,,,,,,attack penetration
@@ -88,11 +89,12 @@ c2036,guard,,,,,,protection immunity
 c2037,execution,,,,,,destruction critical
 c2038,execution,,,,,,rage critical
 c2039,medic,,,,,,revenant resistance
-c2042,guard,,,,,,opener immunity
+c2042,guard,,,,196,healthPct defensePct speed effectivenessBp resistanceBp,protection health
 c2047,bruiser,critDamageBp,attackPct,attackPct,,attackPct critDamageBp resistanceBp healthPct defensePct,lifesteal resistance
 c2049,medic,,,,,,counter resistance
 c2050,execution,,,,,,destruction critical
 c2053,medic,,,,,,speed immunity
+c2054,battery,healthPct,healthPct,speed,272,speed healthPct defensePct resistanceBp,speed immunity
 c2065,duelist,,,,,,lifesteal critical
 c2070,guard,,,,,,protection immunity
 c2072,execution,,,,,,destruction might

@@ -11,6 +11,7 @@ internal sealed class MailCatalog
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly MailConfiguration config;
     private readonly SummonCatalog rewards;
+    internal DateOnly ServiceDay(DateTimeOffset now) => DateOnly.FromDateTime(rewards.LastReset(now).UtcDateTime);
     private readonly MailBundle[] availableBundles;
     private readonly MailTemplate[] availableTemplates;
     internal static MailCatalog Load() => new(ReadEmbedded(), SummonCatalog.Load(ArtifactCatalogReader.Load()));

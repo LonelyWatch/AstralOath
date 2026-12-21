@@ -9,7 +9,8 @@ internal static class DungeonEquipFactory
     // Sets affect neither legal main stats nor their order. Index the immutable source once for stage preflight and draws.
     private static readonly FrozenDictionary<(int Level, string Grade, string Slot), EquipmentEnhancementProfile[]> Profiles =
         EquipmentEnhancementCatalog.Rules.Profiles
-            .Where(p => p.Supported && EquipmentEnhancementCatalog.Qualities.Any(q => q.Grade == p.Grade))
+            .Where(p => p.Supported && EquipmentEnhancementSource.IsDungeonLevel(p.ItemLevel)
+                && EquipmentEnhancementCatalog.Qualities.Any(q => q.Grade == p.Grade))
             .GroupBy(p => (p.ItemLevel, p.Grade, p.Slot))
             .ToFrozenDictionary(g => g.Key, g => g.OrderBy(p => p.MainKind, StringComparer.Ordinal).ToArray());
 

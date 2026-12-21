@@ -116,6 +116,7 @@ internal static class MailEventStream
                 catch (OperationCanceledException)when (!ct.IsCancellationRequested)
                 {
                     kind = "heartbeat";
+                    if ((await auth.Authenticate(h.Request.Headers.Authorization.ToString(), ct))?.Id != player.Id) break;
                     next = (await store.ReadSummary(player.Id, ct)).Version;
                 }
 
@@ -235,6 +236,6 @@ internal sealed partial class MailStore
         }
 
         foreach (var player in players)
-            await ReadSummary(player, ct);
+            await ReadSummary(player, ct, activeSession: false);
     }
 }

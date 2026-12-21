@@ -1,5 +1,14 @@
 # 邮件来源导入
 
+执行 `python Tools/Mail/ImportMailAssets.py --daily-items` 单独导入每日任务奖励的两张原图。通过 `ASTRAL_SOURCE_ROOT` 指定来源根。导入器核对 SHA-256，首次生成元数据时复用目标图集现有纹理设置，重复执行保留 GUID。完成后由 Unity 的 `AstralOath.Editor.ArenaUiBuilder.UpdateDailyMailRewards` 生成共享物品表。
+
+| 奖励 | 客户端图标键 | 原图和核对依据 |
+| --- | --- | --- |
+| 友情点数 | `token_friendpoint` | `item/token_friendpoint.png`，复用 Common 的 Friendship |
+| 银光传承石 | `token_hero1` | `item/token_hero1.png`，复用成长背包 TokenHero1 |
+| 声誉 | `token_clan` | `item_token` 的 `to_honor` 指向 `item/token_clan.png`，收录在 Common 的 ItemIcon |
+| 每日成就增益 | `sp_daily_achieve_1` | [20 点宝箱](https://epic7tools.dev/parts/chests/6/#sp_daily_20)对应的[增益图](https://epic7tools.dev/assets/items/sp_daily_achieve_1.webp)与本机只读素材 `item/sp_bfgold_b.png` 逐图目视核对。导入的是本机原图，收录在 Mail 的 Rewards |
+
 `ImportMailAssets.py` 只从固定只读来源导入清单内邮件图、音效与表现数据，维护现有 GUID 与原始来源哈希；先初始化 `Tools/ProjectEnvironment.ps1`，再使用项目已有 Python 环境执行。音频导入依赖已提取的固定源 WAV，不能把缺失源音频替换为合成声。原 `D:/sevenepic` 始终只读。
 
 物理路径由 `Config/NameMap.json` 与 `NamePaths` 解析。`MailSource.json` 的 `id` 保留原逻辑身份，`path` 通过 `project_path` 写当前物理位置；同一货币可迁入 Common ItemIcon 而不改变业务 `art_` 绑定。Unity 邮件作者使用该来源清单生成 Artwork，覆盖 Rewards 子目录与共享货币。

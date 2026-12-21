@@ -45,6 +45,7 @@ namespace AstralOath.Client.Arena
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,int,int,int,CancellationToken,Task> ShowHero { get; set; }
         public Func<CancellationToken,Task> OpenRecords { get; set; }
+        public TowerRewardDto LastBattleReward { private get; set; }
         public Action<BindingScope, string[]> PrepareBattle { private get; set; }
 
         public ArenaTowerBinder(ArenaTower view, ILocaleService locale, WindowCoordinator windows,
@@ -90,7 +91,12 @@ namespace AstralOath.Client.Arena
             var challenge = view.Button("challenge");
             challenge.Bind(scope, _ => { if (selected?.unlocked == true && !starting) OpenTeam(selected, true); return Task.CompletedTask; });
             challenge.interactable = false;
+            var season = view.Season;
+            season.richText = true;
+            season.overflowMode = TextOverflowModes.Overflow;
+            season.text = locale.Resolve("tower.season");
             view.Text("rank").text = view.Text("progress").text = "";
+            view.Text("currentStage").text = view.Text("stageReward").text = "";
             view.RankIcon.enabled = false;
             view.Text("status").text = "";
             try
@@ -113,9 +119,7 @@ namespace AstralOath.Client.Arena
             view.RankIcon.enabled = view.RankIcon.sprite != null;
             view.Text("progress").text = Format("tower.progress", state.highestCleared, state.stages.Length);
             var current = state.stages.First(s => s.stage == state.currentStage);
-            view.Text("currentStage").text = Format("tower.target", current.stage);
-            view.Text("stageReward").text = current.cleared ? "" : Format("tower.points", current.reward);
-            view.Text("status").text = "";
+            ShowStage(current);
             // A native row contains separate face, frame, class, two digits and up to six stars per hero.
             // Keep only the visible rows and one spare row on each side while retaining the full scroll extent.
             Canvas.ForceUpdateCanvases();
@@ -176,7 +180,11 @@ namespace AstralOath.Client.Arena
             selected = current;
             RefreshVisible(Vector2.zero);
             view.Button("challenge").interactable = current.unlocked;
-            view.Text("status").text = Format("tower.stage_selected",current.stage);
+            if (LastBattleReward != null)
+            {
+                view.Text("status").text = RewardSummary(LastBattleReward);
+                LastBattleReward = null;
+            }
             list.onValueChanged.AddListener(RefreshVisible);
             scope.Add(() => list.onValueChanged.RemoveListener(RefreshVisible));
 
@@ -216,11 +224,30 @@ namespace AstralOath.Client.Arena
             }
         }
 
+        private string VictoryPreview(TowerStageDto stage) => pageData.nextWinBonus > 0
+            ? Format("tower.points_streak", stage.reward, pageData.nextWinBonus)
+            : Format("tower.points", stage.reward);
+
+        private string RewardSummary(TowerRewardDto receipt)
+        {
+            if (receipt.creditedPoints == 0) return Format("tower.reward_loss", receipt.stage);
+            return receipt.streakBonus > 0
+                ? Format("tower.reward_streak", receipt.stage, receipt.creditedPoints, receipt.basePoints, receipt.streakBonus)
+                : Format("tower.reward_win", receipt.stage, receipt.creditedPoints);
+        }
+
+        private void ShowStage(TowerStageDto stage)
+        {
+            view.Text("currentStage").text = Format("tower.target", stage.stage);
+            view.Text("stageReward").text = VictoryPreview(stage);
+            view.Text("status").text = Format("tower.stage_selected", stage.stage);
+        }
+
         private void Select(TowerStageDto stage, GameObject marker)
         {
             if (highlight) highlight.SetActive(false);
             selected = stage; highlight = marker; highlight.SetActive(true);
-            view.Text("status").text = Format("tower.stage_selected", stage.stage);
+            ShowStage(stage);
             view.Button("challenge").interactable = stage.unlocked && !starting;
         }
 

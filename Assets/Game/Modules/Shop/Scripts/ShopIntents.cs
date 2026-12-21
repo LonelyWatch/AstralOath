@@ -69,7 +69,8 @@ namespace AstralOath.Client.Shop
         }
 
         static bool Definitive(string code) => code is "invalid_shop_offer" or "invalid_quantity" or "shop_limit" or
-            "insufficient_currency" or "resource_overflow" or "request_conflict" or "quote_changed" or "cash_payment_unavailable";
+            "insufficient_currency" or "resource_overflow" or "request_conflict" or "quote_changed" or "cash_payment_unavailable" or
+            "equipment_inventory_full";
 
         static ShopExchangeDto Copy(ShopExchangeDto command) => new ShopExchangeDto
             { requestId = command.requestId, offerId = command.offerId, quantity = command.quantity, revision = command.revision };
@@ -82,7 +83,7 @@ namespace AstralOath.Client.Shop
             extraRewards = offer.extraRewards?.Select(r => new ShopRewardDto { id = r.id, quantity = r.quantity }).ToArray(),
             currency = offer.currency, description = offer.description, icon = offer.icon, payment = offer.payment,
             displayPrice = offer.displayPrice, entries = offer.entries?.ToArray(), quantity = offer.quantity,
-            price = offer.price, limit = offer.limit, remaining = offer.remaining, owned = offer.owned,
+            price = offer.price, listPrice = offer.listPrice, limit = offer.limit, remaining = offer.remaining, owned = offer.owned,
             maxQuantity = offer.maxQuantity, bonusQuantity = offer.bonusQuantity
         };
     }

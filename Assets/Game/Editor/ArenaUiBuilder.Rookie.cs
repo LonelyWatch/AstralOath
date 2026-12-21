@@ -40,6 +40,28 @@ namespace AstralOath.Editor
             Db.SaveAssets();
         }
 
+        public static void UpdateDailyMailRewards()
+        {
+            var art = Load<RookieRewardArt>(RookieArtPath);
+            AddDailyMailRewards(art);
+            EditorUtility.SetDirty(art);
+            Db.SaveAssetIfDirty(art);
+        }
+
+        static void AddDailyMailRewards(RookieRewardArt art)
+        {
+            const string item = Common + "Textures/ItemIcon/";
+            var icons = new Dictionary<string, string>
+            {
+                ["token_friendpoint"] = item + "Friendship",
+                ["token_hero1"] = Home + "Res/Textures/Inventory/Growth/TokenHero1",
+                ["token_clan"] = item + "TokenClan",
+                ["sp_daily_achieve_1"] = "Assets/Game/Modules/Mail/Res/Textures/Rewards/SpBfGoldB"
+            };
+            art.items = art.items.Where(entry => !icons.ContainsKey(entry.key)).Concat(icons.Select(pair =>
+                new RookieRewardArt.Entry { key = pair.Key, icon = Load<Sprite>(pair.Value + ".png") })).ToArray();
+        }
+
         static void AddShopRewards(RookieRewardArt art)
         {
             const string gear=Home+"Res/Textures/Inventory/EquipmentEnhancement/";
@@ -94,6 +116,7 @@ namespace AstralOath.Editor
                 Icon("token_ticket_rare_2", RookieIcons + "TicketRare2")
             };
             AddShopRewards(art);
+            AddDailyMailRewards(art);
             art.quality = Enumerable.Range(1,5).Select(i => Load<Sprite>(gear + "ItembgStuff" + i + ".png")).ToArray();
             art.cues = Load<MerurinAttendanceArt>(AttendanceArtPath).claimCues;
             EditorUtility.SetDirty(art);

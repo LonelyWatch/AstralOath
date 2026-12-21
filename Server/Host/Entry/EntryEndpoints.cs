@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using System.Threading.RateLimiting;
+using AstralOath.Server.Mail;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 
@@ -12,7 +13,7 @@ internal static class EntryEndpoints
     public static IServiceCollection AddEntry(this IServiceCollection services)
     {
         services.AddSingleton(provider => new EntryStore(provider.GetRequiredService<IConfiguration>()
-            .GetConnectionString("MySql")));
+            .GetConnectionString("MySql"), provider.GetRequiredService<MailStore>()));
         services.AddSingleton<RegistrationMail>();
         services.AddRateLimiter(options =>
         {

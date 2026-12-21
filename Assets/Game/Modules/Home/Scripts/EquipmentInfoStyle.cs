@@ -46,7 +46,7 @@ namespace AstralOath.Client.Home
             Actions(bag, true, extra);
         }
 
-        internal static void LayoutPopup(BindingMap single, BindingMap browser, bool readOnly, string effect)
+        internal static void LayoutPopup(BindingMap single, BindingMap browser, bool readOnly, string effect, Sprite templateStat = null)
         {
             var panel = Frame(single.Require<Image>("popupPlate"));
             var item = single.Require<BindingMap>("popupItem");
@@ -64,9 +64,9 @@ namespace AstralOath.Client.Home
                 int count = 0;
                 for (int i = 0; i < 4; i++)
                     if (item.Require<BindingMap>("sub" + i).gameObject.activeSelf) ++count;
-                float setTop = 392 + 37 * count + 76 + 16;
-                Content(single, item, item, false, 0, setTop);
-                float bottom = setTop + 63;
+                float setTop = templateStat ? 478 + 54 * count + 108 : 392 + 37 * count + 76 + 16;
+                Content(single, item, item, false, 0, setTop, templateStat);
+                float bottom = setTop + (templateStat ? 78 : 63);
                 var detail = item.Require<GameObject>("detail").transform;
                 var existing = detail.Find("SetEffect");
                 if (!string.IsNullOrEmpty(effect))
@@ -76,7 +76,7 @@ namespace AstralOath.Client.Home
                     label.name = "SetEffect";
                     label.gameObject.SetActive(true);
                     label.raycastTarget = false;
-                    Text(label, 22, new Color32(200,194,192,255), single.Require<GameText>("title").fontSharedMaterial,
+                    Text(label, templateStat ? 34 : 22, new Color32(200,194,192,255), single.Require<GameText>("title").fontSharedMaterial,
                         TextAlignmentOptions.TopLeft);
                     label.enableWordWrapping = true;
                     label.text = effect;
@@ -86,7 +86,7 @@ namespace AstralOath.Client.Home
                 }
                 else if (existing) existing.gameObject.SetActive(false);
                 var body = (RectTransform)panel.parent;
-                float heightWithPadding = bottom + 36;
+                float heightWithPadding = bottom + (templateStat ? 61 : 36);
                 body.sizeDelta = new Vector2(body.sizeDelta.x, heightWithPadding * Unit);
                 Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, heightWithPadding + 2 * InsetY);
                 return;
@@ -106,47 +106,77 @@ namespace AstralOath.Client.Home
             return image.rectTransform;
         }
 
-        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689)
+        static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689, Sprite templateStat = null)
         {
             float x = bag ? InsetX : PopupInset, y = bag ? InsetY : 0;
             var detail = item.Require<GameObject>("detail").transform;
             var card = item.Require<BindingMap>(bag ? "thumbnail" : "card");
             card.Require<GameButton>("select").KeepBrightnessWhenDisabled = true;
-            Box((RectTransform)card.transform.parent.parent, x + 40, y + 62, 143, 143);
+            if (templateStat) Box((RectTransform)card.transform.parent.parent, x + 34, 36, 192, 192);
+            else Box((RectTransform)card.transform.parent.parent, x + 40, y + 62, 143, 143);
 
             var material = single.Require<GameText>("title").fontSharedMaterial;
-            Header(item.Require<GameText>(bag ? "quality" : "grade"), item.Require<GameText>("name"), x, y);
+            var grade = item.Require<GameText>(bag ? "quality" : "grade");
+            var name = item.Require<GameText>("name");
+            if (templateStat)
+            {
+                Text(grade, 34, grade.color, material);
+                Text(name, 36, Color.white, material);
+                Box(grade.rectTransform, x + 246, 53, 365, 54);
+                Box(name.rectTransform, x + 246, 103, 365, 58);
+            }
+            else Header(grade, name, x, y);
             var description = item.Require<GameText>("description");
-            Box(description.rectTransform, x + 46, y + 214, 558, 90);
-            Text(description, 21, new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
+            Box(description.rectTransform, x + 46, templateStat ? 237 : y + 214, 558, templateStat ? 136 : 90);
+            Text(description, templateStat ? 33 : 21, new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
             description.enableWordWrapping = true;
 
-            float mainTop = y + 311 + extra * .25f;
-            Band(detail, bag ? "MainStatHighlight" : "MainPropertyBand", x + 31, mainTop, 65, 10);
+            float mainTop = templateStat ? 378 : y + 311 + extra * .25f;
+            float mainHeight = templateStat ? 88 : 65;
+            Band(detail, bag ? "MainStatHighlight" : "MainPropertyBand", x + 31, mainTop, mainHeight, 10);
             var main = rows.Require<BindingMap>(bag ? "bagMain" : "main");
-            Box((RectTransform)main.transform, x + 47, mainTop, 558.5f, 65);
-            Row(main, material, Color.white, 29.5f, 30.5f, true);
+            Box((RectTransform)main.transform, x + 47, mainTop, 558.5f, mainHeight);
+            Row(main, material, Color.white, templateStat ? 40 : 29.5f, templateStat ? 43 : 30.5f, true);
+            var glyph = detail.Find("TemplateMainIcon");
+            if (templateStat)
+            {
+                var image = glyph ? glyph.GetComponent<Image>() : Object.Instantiate(item.Require<Image>("setIcon"), detail, false);
+                image.name = "TemplateMainIcon";
+                image.sprite = templateStat;
+                image.enabled = true;
+                image.gameObject.SetActive(true);
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                Box(image.rectTransform, x + 48, mainTop + 19, 49, 49);
+                main.Require<GameText>("label").margin = new Vector4(56 * Unit, 0, 0, 0);
+            }
+            else if (glyph)
+            {
+                glyph.gameObject.SetActive(false);
+                main.Require<GameText>("label").margin = Vector4.zero;
+            }
 
-            float subTop = y + 392 + extra * .35f;
+            float subTop = templateStat ? 478 : y + 392 + extra * .35f;
             for (int i = 0; i < 4; i++)
             {
                 var sub = rows.Require<BindingMap>((bag ? "bagSub" : "sub") + i);
-                if (i == 0) Box((RectTransform)sub.transform.parent, x + 47, subTop, 558.5f, 245 + extra * .4f);
-                Height(sub, 37 + extra * .075f);
-                Row(sub, material, new Color32(200,194,192,255), 25.8f, 30.5f, valueColor: new Color32(224,217,216,255));
+                if (i == 0) Box((RectTransform)sub.transform.parent, x + 47, subTop, 558.5f, templateStat ? 313 : 245 + extra * .4f);
+                Height(sub, templateStat ? 54 : 37 + extra * .075f);
+                Row(sub, material, new Color32(200,194,192,255), templateStat ? 34 : 25.8f, templateStat ? 39 : 30.5f, valueColor: new Color32(224,217,216,255));
             }
             var score = rows.Require<BindingMap>(bag ? "bagScore" : "score");
-            Height(score, 76 + extra * .1f);
-            Row(score, material, new Color32(255,226,103,255), 27.8f, 30);
+            Height(score, templateStat ? 97 : 76 + extra * .1f);
+            Row(score, material, new Color32(255,226,103,255), templateStat ? 36 : 27.8f, templateStat ? 40 : 30);
             score.Require<GameText>("value").margin = new Vector4(0, 0, -1.8f, 0);
 
             Band(detail, "SetBand", x + 31, y + setTop + extra, 63, 5);
             var emblem = item.Require<Image>("setIcon");
-            Box(emblem.rectTransform, x + 42, y + setTop + 2 + extra, 60, 60);
+            float emblemSize = templateStat ? 80 : 60;
+            Box(emblem.rectTransform, x + 42, y + setTop + 2 + extra, emblemSize, emblemSize);
             emblem.preserveAspect = true;
             var set = item.Require<GameText>("set");
-            Box(set.rectTransform, x + 103.5f, y + setTop - 3 + extra, 446, 68);
-            Text(set, 25.5f, Color.white, material);
+            Box(set.rectTransform, x + emblemSize + 43.5f, y + setTop - 3 + extra, 446, emblemSize + 8);
+            Text(set, templateStat ? 36 : 25.5f, Color.white, material);
             set.richText = true;
         }
 

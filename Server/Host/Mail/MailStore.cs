@@ -9,7 +9,7 @@ using AstralOath.Server.Summon;
 using MySqlConnector;
 
 namespace AstralOath.Server.Mail;
-internal sealed partial class MailStore(string? connectionString, MailCatalog catalog)
+internal sealed partial class MailStore(string? connectionString, MailCatalog catalog, TimeProvider? clock = null)
 {
     private readonly SummonStore summon = new(connectionString, SummonCatalog.Load(AstralOath.Server.Battle.ArtifactCatalogReader.Load()), false, TimeProvider.System);
     internal static string Id(string? id) => Guid.TryParseExact(id, "N", out var guid) && guid != Guid.Empty ? guid.ToString("N") : throw new EntryProblem(400, "invalid_mail_request");
@@ -124,17 +124,24 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
               COALESCE((SELECT skystones FROM summon_wallet_materials WHERE realm_id=@realm AND player_id=@player),0),
               COALESCE((SELECT CASE WHEN flags>=5 THEN flags ELSE LEAST(5,flags+GREATEST(0,TIMESTAMPDIFF(HOUR,flag_clock,UTC_TIMESTAMP(6)))) END
                 FROM arena_tower_player WHERE realm_id=@realm AND player_id=@player),5),
-              COALESCE((SELECT balance FROM arena_tower_wallet WHERE realm_id=@realm AND player_id=@player AND currency_id='conquest_point'),0);
+              COALESCE((SELECT balance FROM arena_tower_wallet WHERE realm_id=@realm AND player_id=@player AND currency_id='conquest_point'),0),
+              (SELECT expires_at FROM daily_gold_boost WHERE realm_id=@realm AND player_id=@player AND expires_at>UTC_TIMESTAMP(6));
             """);
         await using var resourceRows = await resources.ExecuteReaderAsync(ct);
         await resourceRows.ReadAsync(ct);
         long resourceRevision = resourceRows.GetInt64(0);
         return new(EntryEndpoints.RealmId, player, version, count, 100, now, expiry,
             new(energy.Balance, energy.NaturalCap, energy.AbsoluteCap, checked(resourceRevision + energy.Revision)),
-            new(resourceRevision, resourceRows.GetInt64(1), resourceRows.GetInt64(2), resourceRows.GetInt32(3), 5, resourceRows.GetInt64(4)));
+            new(resourceRevision, resourceRows.GetInt64(1), resourceRows.GetInt64(2), resourceRows.GetInt32(3), 5, resourceRows.GetInt64(4)),
+            resourceRows.IsDBNull(5) ? null : DateTime.SpecifyKind(resourceRows.GetDateTime(5), DateTimeKind.Utc));
     }
 
-    internal Task<MailSummary> ReadSummary(string player, CancellationToken ct) => Transaction(player, (db, tx, now) => Summary(db, tx, player, now, ct), ct);
+    internal Task<MailSummary> ReadSummary(string player, CancellationToken ct, bool activeSession = true) =>
+        Transaction(player, async (db, tx, now) =>
+        {
+            if (activeSession) await DailyQuest(db, tx, player, now, ct);
+            return await Summary(db, tx, player, now, ct);
+        }, ct);
     private const string SelectItem = "SELECT delivery_id,delivered_at,expires_at,read_at,history_at,outcome,frozen FROM mail_delivery ";
     private static MailItem Item(MySqlDataReader r)
     {
@@ -163,6 +170,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
 
         return Transaction(player, async (db, tx, now) =>
         {
+            if (!history) await DailyQuest(db, tx, player, now, ct);
             var all = new List<MailItem>();
             string time = history ? "history_at" : "delivered_at";
             using (var q = OwnerSql(db, tx, player, SelectItem + "WHERE realm_id=@realm AND player_id=@player AND " + (history ? "outcome<>'active' AND history_at>=@cutoff" : "outcome='active'") + " ORDER BY " + time + " DESC,delivery_id DESC LIMIT 100;", ("@cutoff", now.AddDays(-90))))
@@ -273,6 +281,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         if (claimed.Count == 0)
             throw new EntryProblem(409, "no_eligible_mail");
         await Bump(db, tx, player, ct);
+        await DailyQuest(db, tx, player, now, ct);
         var merged = MailCatalog.Merge(rewards);
         var result = new MailClaimReceipt(request, claimed.ToArray(), skipped.ToArray(), merged, merged.Select(x => x.Kind).Distinct().ToArray(), await Summary(db, tx, player, now, ct), presentation, cover);
         await SaveReceipt(db, tx, player, request, digest, result, ct);

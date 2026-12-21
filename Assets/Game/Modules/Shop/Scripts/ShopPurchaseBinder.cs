@@ -38,7 +38,7 @@ namespace AstralOath.Client.Shop
 
         public void Open(BindingScope scope, ShopPageDto quote, ShopOfferDto offer, Sprite product, Sprite currency,
             Func<Task> close, Func<ShopReceiptDto, Task> received, Func<CancellationToken, Task<ShopPageDto>> refresh,
-            Func<ShopGrant, Task> present = null,int stars=0)
+            Func<ShopGrant, Task> present = null,int stars=0,Func<Task> cancel=null)
         {
             owner = scope; page = quote; this.offer = offer;
             scope.Token.ThrowIfCancellationRequested();
@@ -58,7 +58,7 @@ namespace AstralOath.Client.Shop
                 // The next purchase creates a new view wrapper on the same prefab instance.
                 view.SetPresentation(false, false);
             });
-            view.Get<GameButton>("cancel").BindBack(scope, close);
+            view.Get<GameButton>("cancel").BindBack(scope, cancel ?? close);
             var confirm = view.Get<GameButton>("confirm");
             bool originalBrightness = confirm.KeepBrightnessWhenDisabled;
             scope.Add(() => { if (confirm) confirm.KeepBrightnessWhenDisabled = originalBrightness; });
@@ -85,7 +85,8 @@ namespace AstralOath.Client.Shop
                 catch (IOException error)
                 {
                     if (token.IsCancellationRequested) return;
-                    notice.Show(locale.Resolve("commerce.error." + WalletBuyBinder.ErrorKey(error.Message)),scope);
+                    notice.Show(locale.Resolve(error.Message=="equipment_inventory_full" ? "shop.season.full" :
+                        "commerce.error." + WalletBuyBinder.ErrorKey(error.Message)),scope);
                     if (intents.Pending(this.offer.id) == null && refresh != null)
                     {
                         try
@@ -137,9 +138,10 @@ namespace AstralOath.Client.Shop
             view.Get<GameText>("title").text = cash ? display.name : locale.Resolve("commerce.purchase");
             view.Get<GameText>("name").text = display.name;
             var kind=view.Get<GameText>("kind");
-            kind.text=locale.Resolve(artifact?"commerce.kind.artifact":display.requiredRank>0?"shop.nav.packages":KindKey(display.material));
-            kind.color=artifact?new Color32(217,77,36,255):new Color32(179,202,196,255);
-            view.Get<GameText>("description").text = display.description ?? "";
+            bool equipment=ShopWindow.SeasonSlot(display.id)>=0;
+            kind.text=locale.Resolve(equipment?"shop.season.gear":artifact?"commerce.kind.artifact":display.requiredRank>0?"shop.nav.packages":KindKey(display.material));
+            kind.color=artifact||equipment?new Color32(217,77,36,255):new Color32(179,202,196,255);
+            view.Get<GameText>("description").text = equipment ? "" : display.description ?? "";
             view.Get<GameText>("remaining").text = display.limit > 0 ? string.Format(locale.Resolve("commerce.remaining"), display.remaining) : "";
             view.Get<GameText>("price").text=free?locale.Resolve("shop.free"):display.payment=="cash"?
                 display.displayPrice:((long)display.price*Math.Max(1,quantity.Value)).ToString("N0");

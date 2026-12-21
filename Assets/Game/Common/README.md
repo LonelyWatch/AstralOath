@@ -1,5 +1,7 @@
 # Common UI
 
+每日任务的声誉沿用背包货币分类，`RewardItemText` 以资源键 `reputation`、`dailyGoldBoost` 提供长按说明。声誉原图在 `Res/Textures/ItemIcon/TokenClan.png`，由背包与邮件共享。增益截止时间由邮件绑定层传入，通用奖励层只显示收到的文字。
+
 ## 按钮等待与文本亮度
 
 异步操作调用 `GameButton.SetAvailability(业务可用, 提交中)`。提交期间禁止重复点击，保留可用时的亮度。业务条件不满足时仍使用禁用色。TMP 在字形重排时会把父文字当前的渲染色复制到子图集。`GameButton` 识别已经继承压暗色的子页，恢复交互时同步恢复父文字与继承色，保留独立设置的颜色和透明度。检查入口为 `ButtonDisableLife`。

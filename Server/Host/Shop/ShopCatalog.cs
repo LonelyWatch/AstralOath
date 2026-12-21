@@ -1,28 +1,36 @@
 using System.Globalization;
-using System.Text.Json;
+using AstralOath.Server.Inventory;
 
 namespace AstralOath.Server.Shop;
 
-internal sealed record ShopOffer(string Id, string Name, string Material, int Quantity, int Price, string Period, int Limit, string[]? Entries);
-
 internal static class ShopCatalog
 {
-    internal static IReadOnlyList<ShopOffer> Arena { get; } = Load();
+    internal static IReadOnlyList<CommerceItem> Arena => CommerceCatalog.Get("arena").Items;
 
-    private static ShopOffer[] Load()
+    internal static OwnedEquipment? Preview(EquipmentGrant? gear)
     {
-        using var stream = typeof(ShopCatalog).Assembly.GetManifestResourceStream("AstralOath.ArenaShop")
-            ?? throw new InvalidDataException("Missing arena shop catalog.");
-        var rows = JsonSerializer.Deserialize<ShopOffer[]>(stream, JsonSerializerOptions.Web)
-            ?? throw new InvalidDataException("Missing shop offers.");
-        if (rows.Length == 0 || rows.Select(x => x.Id).Distinct().Count() != rows.Length ||
-            rows.Any(x => string.IsNullOrWhiteSpace(x.Id) || string.IsNullOrWhiteSpace(x.Name) ||
-                x.Period is not ("directory" or "none" or "week" or "day") ||
-                (x.Period == "directory" ? x.Price != 0 || x.Quantity != 0 || x.Entries is not { Length: 6 } || x.Entries.Any(string.IsNullOrWhiteSpace) :
-                x.Price < 1 || x.Quantity < 1 || string.IsNullOrWhiteSpace(x.Material)) ||
-                (x.Period is "week" or "day" ? x.Limit < 1 : x.Limit != 0)))
-            throw new InvalidDataException("Invalid arena shop catalog.");
-        return rows;
+        if (gear is null) return null;
+        // ValidArenaOffer requires a supported +0 profile. Only a purchase allocates an instance ID.
+        return new("", gear.TemplateId, gear.Slot, gear.SetId, gear.ItemLevel, gear.EnhanceLevel, gear.Grade,
+            gear.MainStat, gear.Substats, null, EnhancementSupported: true);
+    }
+
+    internal static bool ValidArenaOffer(CommerceItem item)
+    {
+        if (item.Payment != "exchange" || item.Currency != "conquest_point") return false;
+        if (item.Equipment is not { } gear)
+            return item.Period is "none" or "week" or "day" && item.ListPrice == 0;
+        if (item.Period != "once" || item.Limit != 1 || item.Quantity != 1 || item.BonusQuantity != 0 ||
+            item.ExtraRewards is { Length: > 0 } || item.ListPrice != item.Price ||
+            gear.TemplateId != item.Material || gear.ItemLevel != 88 || gear.Grade != "epic" ||
+            gear.SetId != "speed" || gear.EnhanceLevel != 0 || gear.MainStat is not { EnhancementCount: null } ||
+            gear.Substats is not { Length: 4 } || gear.Substats.Any(s => s is not { Value: > 0, EnhancementCount: 0 }) ||
+            gear.Substats.Select(s => s.Kind).Distinct().Count() != 4)
+            return false;
+        var profile = EquipmentEnhancementCatalog.Rules.Profiles.SingleOrDefault(p => p.Id == gear.EnhancementProfileId);
+        return profile is { Supported: true } && profile.Slot == gear.Slot && profile.ItemLevel == gear.ItemLevel &&
+            profile.Grade == gear.Grade && profile.MainKind == gear.MainStat.Kind && profile.MainValues[0] == gear.MainStat.Value &&
+            gear.Substats.All(s => EquipmentEnhancementEngine.LegalSubstats(gear.Slot, gear.MainStat.Kind).Contains(s.Kind));
     }
 
     internal static string PeriodKey(string period, DateTimeOffset instant)

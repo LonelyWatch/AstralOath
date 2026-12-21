@@ -350,6 +350,13 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         long experience,CancellationToken ct)
     {
         await InventoryStore.EnsureStarters(db,tx,owner,ct);
+        // This path runs once at settlement for both battle wins and sweeps. Retries read the saved receipt.
+        if(rewards.Any(r=>r.Id=="gold"))
+        {
+            using var boost=Sql(db,tx,owner,"SELECT 1 FROM daily_gold_boost WHERE "+Scope+" AND expires_at>UTC_TIMESTAMP(6)");
+            if(await boost.ExecuteScalarAsync(ct)!=null)
+                rewards=rewards.Select(r=>r.Id=="gold" ? r with{Quantity=checked(r.Quantity+r.Quantity/10)} : r).ToArray();
+        }
         var balances=await InventoryStore.ReadMaterialBalances(db,tx,owner,ct);
         if(rewards.Any(r=>balances.GetValueOrDefault(r.Id)+(long)r.Quantity>1000000000))
             throw new EntryProblem(409,"resource_overflow");

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -35,7 +36,7 @@ namespace AstralOath.Client.Shop
                 var old=Offer;
                 if(!Map || old.id!=next.id || old.name!=next.name || old.icon!=next.icon ||
                     old.artifactId!=next.artifactId || old.material!=next.material || old.quantity!=next.quantity ||
-                    old.period!=next.period || old.currency!=next.currency || old.price!=next.price ||
+                    old.period!=next.period || old.currency!=next.currency || old.price!=next.price || old.listPrice!=next.listPrice ||
                     old.payment!=next.payment || old.displayPrice!=next.displayPrice || old.bonusQuantity!=next.bonusQuantity ||
                     old.limit!=next.limit || old.remaining!=next.remaining || old.rankLocked!=next.rankLocked ||
                     old.requiredRank!=next.requiredRank || old.endsAtUtc!=next.endsAtUtc ||
@@ -56,6 +57,7 @@ namespace AstralOath.Client.Shop
         public Func<string,CancellationToken,Task> Navigate { get; set; }
         public Func<string,(Sprite icon,int stars)> ArtifactProduct { get; set; }
         public Action<string,RectTransform> InspectArtifact { get; set; }
+        public Func<BindingScope,RectTransform,Action,Task<IShopEquipmentPreview>> PrepareEquipment { get; set; }
         public Action HideArtifact { get; set; }
         public Func<string,CancellationToken,Task<(string name,int stars,float chance)[]>> TicketOdds { get; set; }
 
@@ -82,6 +84,8 @@ namespace AstralOath.Client.Shop
         public async Task OpenAsync(BindingScope scope)
         {
             page=scope;
+            view.SeasonLabel.text=locale.Resolve("shop.seasonLabel");
+            view.SeasonNote.text=locale.Resolve("shop.seasonNote");
             view.Show();
             notice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("messageChrome")));
             scope.Add(notice.Hide);
@@ -145,11 +149,12 @@ namespace AstralOath.Client.Shop
             var list=view.Get<ScrollRect>("list");
             var template=view.Get<BindingMap>("item");
             firstListAdornment=null;
-            for(int i=state.offers.Length;i<products.Length;i++)products[i]?.Lifetime.Dispose();
-            Array.Resize(ref products,state.offers.Length);
-            for(int i=0;i<state.offers.Length;i++)
+            var cards=CatalogCards(next.offers);
+            for(int i=cards.Length;i<products.Length;i++)products[i]?.Lifetime.Dispose();
+            Array.Resize(ref products,cards.Length);
+            for(int i=0;i<cards.Length;i++)
             {
-                var offer=state.offers[i];
+                var offer=cards[i];
                 var slot=products[i];
                 if(slot==null || displayedCategory!=commerceCategory || !slot.CanDisplay(offer))
                 {
@@ -177,13 +182,12 @@ namespace AstralOath.Client.Shop
         void BindProduct(ProductSlot slot)
         {
             var offer=slot.Offer;
-            int discount=ReferenceDiscount(offer.id);
-            var badge=discount>0?view.Get<Image>("sale."+discount).sprite:
+            var badge=offer.period=="directory"?SaleArt(offer):
                 offer.currency=="free"?view.Get<Image>("art.free").sprite:null;
             var product=Product(offer);
             slot.Binder=new ShopItemBinder(new ShopItem(slot.Map));
             slot.Binder.Open(slot.Lifetime,offer,product.icon,badge,locale,
-                ct => slot.Offer.period=="directory" ? OpenDirectory(slot.Offer) : Confirm(slot.Offer),
+                ct => slot.Offer.period=="directory" ? OpenDirectory() : Confirm(slot.Offer),
                 commerceRead!=null ? CurrencyArt(offer.currency) : null,
                 commerceRead!=null ? origin=>Inspect(slot.Offer,origin) : (Action<RectTransform>)null, HideInspection, commerceRead!=null,
                 product.stars, commerceCategory=="packs");
@@ -209,13 +213,31 @@ namespace AstralOath.Client.Shop
             return art?art.GetComponent<Image>().sprite:null;
         }
 
-        // Archival badges observed at 2:13 and 2:16. They do not price a transaction.
-        static int ReferenceDiscount(string id) => id switch
+        // Only the grid groups these offers. The quote and all commands retain the individual ids.
+        ShopOfferDto[] seasonPieces;
+        ShopOfferDto seasonBox;
+        ShopOfferDto[] CatalogCards(ShopOfferDto[] offers)
         {
-            "season0" or "season1" or "season8" or "season9" => 70,
-            "season2" => 60, "season3" => 50, "season10" => 40,
-            "season4" => 30, "season5" => 20, "season6" => 10, _ => 0
-        };
+            seasonBox=null;
+            seasonPieces=null;
+            if(commerceCategory!="arena")return offers;
+            var cards=offers.Where(o=>o.period!="directory" && ShopWindow.SeasonSlot(o.id)<0).ToList();
+            var pieces=offers.Where(o=>ShopWindow.SeasonSlot(o.id)>=0).OrderBy(o=>ShopWindow.SeasonSlot(o.id)).ToArray();
+            if(pieces.Length==DirectoryOrder.Length && pieces.Select((o,i)=>ShopWindow.SeasonSlot(o.id)==i).All(ok=>ok))
+            {
+                seasonPieces=pieces;
+                seasonBox=new ShopOfferDto {
+                    id=ShopWindow.SeasonBox, name=locale.Resolve("shop.season.box"), period="directory",
+                    currency=pieces[0].currency, price=pieces[0].price, listPrice=pieces[0].listPrice,
+                    entries=pieces.Select(o=>o.name).ToArray()
+                };
+                cards.Add(seasonBox);
+            }
+            return cards.ToArray();
+        }
+
+        Sprite SaleArt(ShopOfferDto item) =>
+            item.listPrice>0 && item.price*10L==item.listPrice*9L ? view.Get<Image>("sale.10").sprite : null;
 
         void PresentModal(BindingScope scope,string name)
         {
@@ -232,38 +254,36 @@ namespace AstralOath.Client.Shop
 
         // Source names arrive in equipment-slot order. The shop lists boots before accessories.
         static readonly int[] DirectoryOrder = {0,2,1,5,3,4};
-        static readonly string[] SlotKeys = {"weapon","helmet","armor","necklace","ring","boots"};
-        static readonly string[] SeasonSets = {"immunity","counter","penetration","injury","destruction","attack",
-            "speed","hit","critical","resistance","health"};
-
-        Task OpenDirectory(ShopOfferDto offer)
+        Task OpenDirectory(float scrollY=0)
         {
-            if (offer.entries?.Length != DirectoryOrder.Length || !offer.id.StartsWith("season",StringComparison.Ordinal)
-                || !int.TryParse(offer.id.Substring("season".Length),out int season) || season < 0 || season >= SeasonSets.Length)
-                throw new InvalidOperationException("Missing season equipment presentation for " + offer.id);
+            if(seasonBox==null)return Task.CompletedTask;
             windows.ShowOverlay(Directory, scope =>
             {
                 var dialog=view.Get<BindingMap>("confirmation").gameObject;
                 var catalog=view.Get<BindingMap>("seasonDirectory");
-                var stock=catalog.Require<BindingMap>(offer.id);
-                var detail=catalog.Require<GameObject>("detail");
+                var stock=view.SpeedStock;
                 var equipment=catalog.Require<ScrollRect>("equipment");
                 var set=stock.Require<Image>("set").sprite;
-                string setKey="home.gear."+SeasonSets[season]+"Set";
-                string setName=locale.Resolve(setKey);
-                int discount=ReferenceDiscount(offer.id);
-                var sale=discount>0?view.Get<Image>("sale."+discount).sprite:null;
+                IShopEquipmentPreview preview=null;
+                Task<IShopEquipmentPreview> preparing=null;
+                int request=0;
+                bool inspecting=false;
+                void HideDetail()
+                {
+                    request++;
+                    inspecting=false;
+                    preview?.Hide();
+                }
                 dialog.SetActive(false);
                 catalog.gameObject.SetActive(true);
-                detail.SetActive(false);
                 equipment.StopMovement();
-                equipment.content.anchoredPosition=Vector2.zero;
-                void Hide(Vector2 _) => detail.SetActive(false);
+                equipment.content.anchoredPosition=new Vector2(0,scrollY);
+                void Hide(Vector2 _) => HideDetail();
                 equipment.onValueChanged.AddListener(Hide);
                 scope.Add(() =>
                 {
                     if(equipment) equipment.onValueChanged.RemoveListener(Hide);
-                    if(detail) detail.SetActive(false);
+                    HideDetail();
                     if(catalog) catalog.gameObject.SetActive(false);
                     if(dialog) dialog.SetActive(true);
                 });
@@ -276,17 +296,12 @@ namespace AstralOath.Client.Shop
                 funds.rectTransform.sizeDelta=new Vector2(width,34);
                 funds.rectTransform.anchoredPosition=new Vector2(418-width/2,282);
                 catalog.Require<Image>("currency").rectTransform.anchoredPosition=new Vector2(391-width,283);
-                catalog.Require<Image>("detailSet").sprite=set;
-                catalog.Require<GameText>("detailSetName").text=setName;
-                catalog.Require<GameText>("detailSeason").text=offer.name;
-                catalog.Require<GameText>("effect").text=locale.Resolve(setKey+"Effect");
-                catalog.Require<GameButton>("hideDetail").BindForWindow(scope,()=>detail.SetActive(false));
                 var dismiss = catalog.Require<GameButton>("dismiss");
                 dismiss.KeepBrightnessOnPress = true;
                 dismiss.BindBack(scope,()=>
                 {
-                    if (!detail.activeSelf) return closeModal();
-                    detail.SetActive(false);
+                    if (!inspecting) return closeModal();
+                    HideDetail();
                     return Task.CompletedTask;
                 });
                 for(int i=0;i<DirectoryOrder.Length;i++)
@@ -294,31 +309,68 @@ namespace AstralOath.Client.Shop
                     int slot=DirectoryOrder[i];
                     var row=catalog.Require<BindingMap>("piece"+i);
                     var icon=stock.Require<Image>("slot"+slot).sprite;
-                    string name=offer.entries[slot];
+                    var piece=seasonPieces[slot];
+                    string name=piece.name;
+                    bool pending=commerceIntents?.Pending(piece.id)!=null;
+                    bool sold=piece.remaining<=0 && !pending;
+                    var sale=sold?null:SaleArt(piece);
                     row.Require<Image>("icon").sprite=icon;
                     row.Require<Image>("set").sprite=set;
                     row.Require<Image>("sale").sprite=sale;
                     row.Require<Image>("sale").enabled=sale!=null;
-                    row.Require<GameText>("kind").text=locale.Resolve("shop.season.gear");
+                    row.Require<GameText>("kind").text=locale.Resolve("home.hero_inventory.equipment");
                     row.Require<GameText>("name").text=name;
-                    row.Require<GameText>("season").text=offer.name;
-                    row.Require<GameText>("setName").text=setName;
-                    row.Require<GameText>("actionLabel").text=locale.Resolve("shop.season.inspect");
-                    row.Require<GameButton>("action").BindForWindow(scope,Inspect);
+                    row.Require<GameText>("season").text=string.Format(locale.Resolve("shop.season.limit"),piece.limit);
+                    row.Require<GameText>("level").text=piece.equipment?.itemLevel.ToString()??string.Empty;
+                    row.Require<GameText>("price").text=piece.price.ToString("N0");
+                    row.Require<GameText>("stock").text=piece.remaining+"/"+piece.limit;
+                    row.Require<GameText>("actionLabel").text=locale.Resolve(sold?"shop.season.owned":pending?"commerce.retry":"commerce.buy");
+                    var action=row.Require<GameButton>("action");
+                    action.interactable=!sold;
+                    action.Bind(scope,_=>
+                    {
+                        if(sold)return Task.CompletedTask;
+                        if(commerceSubmit==null)return Confirm(piece);
+                        if(!pending && piece.maxQuantity<1)
+                        {
+                            Feedback(locale.Resolve(state.balance<piece.price?"shop.insufficient":"shop.season.full"));
+                            return Task.CompletedTask;
+                        }
+                        return ConfirmCommerce(piece,equipment.content.anchoredPosition.y);
+                    },()=>!sold);
                     var inspect = row.Require<GameButton>("inspect");
                     inspect.KeepBrightnessOnPress = true;
-                    inspect.BindForWindow(scope,Inspect);
+                    inspect.BindForWindow(scope,()=>_ = InspectAsync(false));
+                    HoldTooltipBinding.Bind(inspect.gameObject,scope,()=>_ = InspectAsync(true),HideDetail);
 
-                    void Inspect()
+                    // Ignore late loads after release, scrolling or a newer selection.
+                    async Task InspectAsync(bool held)
                     {
+                        if(piece.equipment==null || PrepareEquipment==null)
+                        {
+                            Feedback(locale.Resolve("shop.network"));
+                            return;
+                        }
                         equipment.StopMovement();
-                        catalog.Require<Image>("detailIcon").sprite=icon;
-                        catalog.Require<GameText>("grade").text=locale.Resolve("home.gear.epic")+locale.Resolve("home.gear."+SlotKeys[slot]);
-                        catalog.Require<GameText>("detailName").text=name;
-                        var rect=(RectTransform)detail.transform;
-                        float y=rect.parent.InverseTransformPoint(row.transform.position).y;
-                        rect.anchoredPosition=new Vector2(-84,Mathf.Clamp(y-72,-132,88));
-                        detail.SetActive(true);
+                        int current=++request;
+                        inspecting=true;
+                        try
+                        {
+                            preparing??=PrepareEquipment(scope,(RectTransform)catalog.transform,HideDetail);
+                            var ready=await preparing;
+                            if(scope.Token.IsCancellationRequested || request!=current)return;
+                            preview=ready;
+                            preview.Show(piece.equipment,row.Require<Image>("icon").rectTransform,held);
+                        }
+                        catch(OperationCanceledException) when(scope.Token.IsCancellationRequested) { }
+                        catch(Exception error)
+                        {
+                            if(scope.Token.IsCancellationRequested || request!=current)return;
+                            preparing=null;
+                            HideDetail();
+                            Debug.LogException(error);
+                            Feedback(locale.Resolve("shop.network"));
+                        }
                     }
                 }
             });

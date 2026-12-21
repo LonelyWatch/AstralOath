@@ -33,6 +33,7 @@ namespace AstralOath.Client.Tests
         private sealed class Replies : IMailApi
         {
             public readonly List<MailLetter> inbox=new List<MailLetter>(),history=new List<MailLetter>();
+            public string boostUntil;
             public int writes; public long version=1,flags=70,flagCap=5;public MailReward[] bulkRewards;public TaskCompletionSource<MailLetter> readGate;
             public Replies()
             {
@@ -54,7 +55,7 @@ namespace AstralOath.Client.Tests
                     inbox.Add(new MailLetter{deliveryId=i.ToString(),letterType=gm?"gm":"standard",senderName=gm?"GM亚卡":"送货员梅露铃",senderIcon=gm?"npc1010_s":"npc1004_s",title=gift?"继承者，特别的礼物到啦":"继承者！午餐时间的礼物到啦",body="亲爱的继承者，请查收随信送来的礼物。\n<color=red>这是纯文本，不解释为标签。</color>",expiresAt=DateTimeOffset.UtcNow.AddDays(6).ToString("O"),deliveredAt=DateTimeOffset.UtcNow.ToString("O"),outcome="active",bulkEligible=!gm,attachments=new[]{reward},rewards=new[]{reward},presentation=gift?"gmGift":"item",cover=gift?"gm_gift":""});
                 }
             }
-            public MailSummary Summary()=>new MailSummary{version=version,effectiveCount=inbox.Count,capacity=100,serverUtc=DateTimeOffset.UtcNow.ToString("O"),energy=new MailEnergy{balance=2000+(5-inbox.Count)*50,naturalCap=360,revision=version},balances=new MailBalances{revision=version,flags=flags,flagCap=flagCap,gold=148608996,crystals=9098}};
+            public MailSummary Summary()=>new MailSummary{version=version,effectiveCount=inbox.Count,capacity=100,serverUtc=DateTimeOffset.UtcNow.ToString("O"),dailyGoldBoostUntil=boostUntil,energy=new MailEnergy{balance=2000+(5-inbox.Count)*50,naturalCap=360,revision=version},balances=new MailBalances{revision=version,flags=flags,flagCap=flagCap,gold=148608996,crystals=9098}};
             public Task<MailSummary> SummaryAsync(CancellationToken token)=>Task.FromResult(Summary());
             public Task<MailPage> ListAsync(bool h,string c,CancellationToken token)=>Task.FromResult(new MailPage{items=(h?history:inbox).ToArray(),summary=Summary()});
             public Task<MailLetter> ReadAsync(string id,CancellationToken token)=>readGate?.Task??Task.FromResult(inbox.Concat(history).First(m=>m.deliveryId==id));
@@ -227,6 +228,81 @@ namespace AstralOath.Client.Tests
             page.Click("history");
             yield return null;
             Assert.That(page.Get<Image>("inboxIcon").color.a,Is.LessThan(page.Get<Image>("historyIcon").color.a));
+        }
+
+        [UnityTest]
+        public IEnumerator DailyQuestParcelShowsAllSevenRewardsAndTheirDetails()
+        {
+            var api=new Replies();
+            var letter=api.inbox[0];
+            var data=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/DailyQuest.json"));
+            letter.title=(string)data["title"];
+            letter.templateId="dailyQuest";
+            letter.presentation="bundle";
+            letter.attachments=letter.rewards=data["rewards"].ToObject<MailReward[]>();
+            foreach(var item in letter.rewards)
+                item.kind=item.key switch { "bookmarks" or "skystones"=>"currency","dailyGoldBoost"=>"buff",_=>"material" };
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            page.UseSharedRewards();
+            yield return new WaitForSecondsRealtime(.35f);
+            var row=page.Get<ScrollRect>("scroll").content.Cast<Transform>().Single(t=>
+                t.name==NodeLabel.Format("Mail 0")).GetComponent<BindingMap>();
+            var caster=page.root.GetComponent<GraphicRaycaster>();
+            var held=Press(caster,(RectTransform)row.Require<GameButton>("attachment").transform);
+            yield return new WaitForSecondsRealtime(.25f);
+            var contents=page.root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+            var body=contents.Require<GameText>("tooltipBody");
+            body.ForceMeshUpdate();
+            Assert.That(body.textInfo.lineCount,Is.EqualTo(7));
+            Assert.That(body.isTextTruncated,Is.False);
+            Assert.That(body.text,Does.Contain("金币 ×140,000").And.Contain("声誉 ×80").And.Contain("每日成就增益 ×1"));
+            yield return Frame(page.root,"daily-quest-held",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
+            Release(caster,held);
+            Assert.That(api.writes,Is.Zero);
+            var end=DateTimeOffset.UtcNow.AddHours(1);
+            api.boostUntil=end.ToString("O");
+            page.Row("0");
+            yield return new WaitForSecondsRealtime(.45f);
+            var portal=page.root.transform.GetChild(page.root.transform.childCount-1);
+            var map=portal.GetComponentInChildren<BindingMap>();
+            var grid=map.Require<RectTransform>("grid");
+            var scroll=grid.GetComponentInParent<ScrollRect>();
+            Assert.That(grid.childCount,Is.EqualTo(7));
+            caster=portal.GetComponent<GraphicRaycaster>();
+            for(int i=0;i<grid.childCount;i++)
+            {
+                var item=letter.rewards[i];
+                if(i==6)
+                {
+                    scroll.verticalNormalizedPosition=0;
+                    yield return null;
+                }
+                var tile=grid.GetChild(i).GetComponent<BindingMap>();
+                var icon=tile.Require<Image>("icon");
+                Assert.That(icon.enabled&&icon.sprite,Is.True,item.key);
+                Assert.That(tile.Require<GameText>("quantity").text,Is.EqualTo(item.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
+                var press=Press(caster,icon.rectTransform);
+                yield return new WaitForSecondsRealtime(.25f);
+                var tip=portal.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+                Assert.That(tip.Require<GameText>("tooltipName").text,Is.EqualTo(item.name));
+                Assert.That(tip.Require<Image>("tooltipIcon").sprite,Is.SameAs(icon.sprite));
+                Assert.That(tip.Require<GameText>("tooltipBody").text,Is.Not.Empty);
+                if(item.key=="dailyGoldBoost")
+                {
+                    Assert.That(tip.Require<GameText>("tooltipBody").text,Does.Contain("10%").And.Contain("1小时"));
+                    Assert.That(tip.Require<GameText>("tooltipOwned").text,Does.Contain(end.ToLocalTime().ToString("MM-dd HH:mm",System.Globalization.CultureInfo.InvariantCulture)));
+                    yield return Frame(page.root,"daily-quest-boost",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
+                }
+                Release(caster,press);
+                Assert.That(tip.gameObject.activeSelf,Is.False);
+                Assert.That(page.receipt.IsCompleted,Is.False);
+            }
+            Release(caster,Press(caster,map.Require<GameText>("title").rectTransform));
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(page.receipt.IsCompleted,Is.True);
+            page.receipt.GetAwaiter().GetResult();
+            Assert.That(api.writes,Is.EqualTo(1));
         }
 
         [UnityTest]

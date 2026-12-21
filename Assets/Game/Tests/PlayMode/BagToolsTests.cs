@@ -184,9 +184,16 @@ namespace AstralOath.Client.Tests
             var necklace = Riposte("necklace", "healthPct", 1200);
             necklace.itemLevel = 58;
             necklace.templateId = "dungeon_58_epic_necklace_riposte";
+            var axe = Item("SeasonAxe", 88, "epic", 103,
+                new EquipmentStatValue { kind = "attackPct", value = 800 },
+                new EquipmentStatValue { kind = "critDamageBp", value = 700 },
+                new EquipmentStatValue { kind = "critChanceBp", value = 500 },
+                new EquipmentStatValue { kind = "speed", value = 5 });
+            axe.templateId = "eah31w";
+            var items = new[] { boots, ring, necklace, axe };
             var loading = binder.OpenAsync(false, scope,
                 new HeroInventorySnapshot { used = 1, capacity = 1000, heroes = new[] { hero } }, null,
-                new EquipmentInventorySnapshot { version = 1, used = 3, capacity = 500, items = new[] { boots, ring, necklace },
+                new EquipmentInventorySnapshot { version = 1, used = items.Length, capacity = 500, items = items,
                     materials = new EquipmentEnhancementBalances() });
             while (!loading.IsCompleted) yield return null;
             loading.GetAwaiter().GetResult();
@@ -199,15 +206,20 @@ namespace AstralOath.Client.Tests
 
             var content = pane.Require<ScrollRect>("items").content;
             var preview = Object.Instantiate(browser.Require<BindingMap>("singleSlot"), render.Root.transform, false);
-            foreach (var item in new[] { ring, necklace, boots })
+            foreach (var item in items)
             {
                 var card = content.GetComponentsInChildren<BindingMap>()
                     .Single(map => map.transform.parent == content && map.name == NodeLabel.Format(item.instanceId));
+                if (item == axe)
+                {
+                    Assert.That(card.Require<Image>("icon").sprite.name, Is.EqualTo("IconEqWeaponArena026"));
+                    Assert.That(card.Require<GameText>("level").text, Is.EqualTo("88"));
+                }
                 card.Require<GameButton>("select").onClick.Invoke();
                 yield return null;
                 var name = pane.Require<GameText>("name").text;
                 var description = pane.Require<GameText>("description").text;
-                var key = item == ring ? "home.gear.item.ecp6r." :
+                var key = item == axe ? "home.gear.item.eah31w." : item == ring ? "home.gear.item.ecp6r." :
                     item == necklace ? "home.gear.item.eco5n." : "home.gear.item.ecp6b.";
                 var text = pane.Require<GameText>("description");
                 text.ForceMeshUpdate();

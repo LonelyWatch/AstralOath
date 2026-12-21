@@ -1,0 +1,40 @@
+using System.Text.Json;
+using Xunit;
+
+public sealed partial class DungeonHttpTests
+{
+    [MySqlFact]
+    public async Task DailyGoldBoostAffectsOnlyNewBattleAndSweepSettlementsDuringItsHour()
+    {
+        await using var f = await Fixture.Create();
+        using var client = f.Social.Factory.CreateBattleClient();
+        await using var account = await DailyQuestTests.Register(f.Social.Factory, client);
+        await DailyQuestTests.Enter(client);
+        var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
+        await SetSweepRank(f, account.Id);
+        long before = await f.Balance(account.Id, "gold");
+        await SweepAttempt(client, heroes);
+        Assert.Equal(before + 5000, await f.Balance(account.Id, "gold"));
+
+        var mail = Assert.Single((await SocialFixture.Get(client, "/api/mail/inbox")).GetProperty("items").EnumerateArray());
+        await SocialFixture.Post(client, "/api/mail/claim",
+            new { requestId = SocialFixture.Id(), deliveryId = mail.GetProperty("deliveryId").GetString() });
+        long claimed = before + 5000 + 140000;
+        Assert.Equal(claimed, await f.Balance(account.Id, "gold"));
+        await SweepAttempt(client, heroes);
+        Assert.Equal(claimed + 5500, await f.Balance(account.Id, "gold"));
+
+        var page = await SocialFixture.Get(client, Api);
+        ulong revision = page.GetProperty("revision").GetUInt64();
+        var sweep = new { requestId = SocialFixture.Id(), count = 2, revision };
+        Assert.Equal(11000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
+        await f.Execute("UPDATE daily_gold_boost SET expires_at=UTC_TIMESTAMP(6) - INTERVAL 1 SECOND WHERE player_id=@player",
+            ("@player", account.Id));
+        Assert.Equal(11000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
+        Assert.Equal(5000, Quantity(await SocialFixture.Post(client, SweepGold, new { requestId = SocialFixture.Id(), count = 1, revision })));
+        Assert.Equal(claimed + 5500 + 11000 + 5000, await f.Balance(account.Id, "gold"));
+
+        static int Quantity(JsonElement receipt) => receipt.GetProperty("rewards").GetProperty("materials")
+            .EnumerateArray().Single(r => r.GetProperty("id").GetString() == "gold").GetProperty("quantity").GetInt32();
+    }
+}

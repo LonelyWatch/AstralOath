@@ -85,6 +85,14 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: b73338dc53b9514390b2333e9c738f98, type: 3}
   - key: powder
     icon: {fileID: 21300000, guid: 3d797fcfabfe5dabbbf32f7b2e16f8ab, type: 3}
+  - key: token_friendpoint
+    icon: {fileID: 21300000, guid: ed9e54fd8adb5e718f019fc087a06e2c, type: 3}
+  - key: token_hero1
+    icon: {fileID: 21300000, guid: d0e0972f7fbe5684e9d787215cd25b01, type: 3}
+  - key: token_clan
+    icon: {fileID: 21300000, guid: c88658054f8958dd8f46e1bab53dea03, type: 3}
+  - key: sp_daily_achieve_1
+    icon: {fileID: 21300000, guid: 06ab75b745e655a3a859c7b919fda3e1, type: 3}
   quality:
   - {fileID: 21300000, guid: 85b77bed6feb5807bdca928f08b8b96d, type: 3}
   - {fileID: 21300000, guid: eb2e904433c95a12a6d45152894ce6a0, type: 3}

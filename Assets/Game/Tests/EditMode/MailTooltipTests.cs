@@ -12,6 +12,36 @@ namespace AstralOath.Client.Tests
     public sealed class MailTooltipTests
     {
         [Test]
+        public void DailyQuestRewardsResolveTheirOriginalSpritesAndInspectionText()
+        {
+            var catalog = Newtonsoft.Json.Linq.JObject.Parse(global::AstralOath.Editor.NameFiles.ReadAllText("Config/Mail/DailyQuest.json"));
+            var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
+            var mail = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab").GetComponent<BindingMap>();
+            var rewards = catalog["rewards"].ToObject<MailReward[]>();
+            Assert.That(rewards.Select(r => r.key), Is.EquivalentTo(new[] { "friendship", "gold", "skystones", "bookmarks", "silverTransmitStones", "reputation", "dailyGoldBoost" }));
+            foreach (var reward in rewards)
+            {
+                Assert.That(MailItemDescriptions.GetKind(reward), Is.Not.Empty, reward.key);
+                Assert.That(MailItemDescriptions.GetDescription(reward), Is.Not.Empty, reward.key);
+                var sprite = art.Icon(reward.icon);
+                if (!sprite) sprite = mail.Require<Image>("art_" + reward.icon).sprite;
+                Assert.That(sprite, Is.Not.Null, reward.icon);
+                string source = reward.key switch
+                {
+                    "friendship" => "Friendship", "silverTransmitStones" => "TokenHero1",
+                    "reputation" => "TokenClan", "dailyGoldBoost" => "SpBfGoldB", _ => null
+                };
+                if (source != null)
+                {
+                    Assert.That(art.items.Count(item => item.key == reward.icon), Is.EqualTo(1), reward.key);
+                    Assert.That(sprite.name, Is.EqualTo(source), reward.icon);
+                }
+            }
+            var boost = rewards.Single(r => r.key == "dailyGoldBoost");
+            Assert.That(MailItemDescriptions.GetDescription(boost), Does.Contain("1小时").And.Contain("10%").And.Contain("战斗"));
+        }
+
+        [Test]
         public void UnverifiedItemDoesNotInventDescriptionOrEchoClaimQuantity()
         {
             var unknown = new MailReward { kind = "currency", key = "future_item", name = "测试物品", quantity = 100 };

@@ -11,6 +11,20 @@ namespace AstralOath.Client.Tests
     public sealed class MailSessionTests
     {
         [Test]
+        public void DailyBoostUsesServerExpiryAndSurvivesWalletOnlyUpdates()
+        {
+            using var session = new MailSession(new Replies());
+            const string end = "2026-12-21T13:00:00Z";
+            session.ApplySummary(Newtonsoft.Json.JsonConvert.DeserializeObject<MailSummary>(
+                "{\"version\":4,\"serverUtc\":\"2026-12-21T12:00:00Z\",\"dailyGoldBoostUntil\":\"" + end + "\"}"));
+            Assert.That(session.Summary.dailyGoldBoostUntil, Is.EqualTo(end));
+            session.ApplySummary(new MailSummary { version = 3, balances = new MailBalances { revision = 7 } });
+            Assert.That(session.Summary.dailyGoldBoostUntil, Is.EqualTo(end));
+            session.ApplySummary(new MailSummary { version = 4, serverUtc = end });
+            Assert.That(session.Summary.dailyGoldBoostUntil, Is.Null);
+        }
+
+        [Test]
         public void FlagRegenerationRefreshesAtSameWalletRevisionAndIgnoresLateSnapshots()
         {
             using var session=new MailSession(new Replies());

@@ -22,6 +22,67 @@ namespace AstralOath.Client.FoundationDemo
 {
     internal sealed partial class StartupNavigation
     {
+        // Bridge the shop quote to the same read-only equipment view used for drops.
+        internal sealed class ShopGearPreview : IShopEquipmentPreview
+        {
+            readonly BindingMap browser, view;
+            readonly GearCardArt cards;
+            readonly ILocaleService copy;
+            readonly CanvasGroup input;
+            readonly RectTransform layer;
+
+            internal ShopGearPreview(BindingScope owner, RectTransform layer, Action dismiss,
+                BindingMap browser, GearCardArt cards, ILocaleService copy)
+            {
+                this.browser=browser;
+                this.layer=layer;
+                this.cards=cards;
+                this.copy=copy;
+                view=UnityEngine.Object.Instantiate(browser.Require<BindingMap>("singleSlot"),layer,false);
+                view.gameObject.SetActive(false);
+                owner.Add(()=>{ if(view)UnityEngine.Object.Destroy(view.gameObject); });
+                input=view.TryGetComponent<CanvasGroup>(out var group) ? group : view.gameObject.AddComponent<CanvasGroup>();
+                var close=view.Require<GameButton>("dismiss");
+                close.image.color=Color.clear;
+                close.BindForWindow(owner,dismiss);
+            }
+
+            public void Hide() { if(view)view.gameObject.SetActive(false); }
+
+            public void Show(ShopEquipmentDto equipment,RectTransform origin,bool held)
+            {
+                var piece=new EquipmentInventoryItem
+                {
+                    instanceId=string.Empty, templateId=equipment.templateId, slot=equipment.slot,
+                    setId=equipment.setId, grade=equipment.grade, itemLevel=equipment.itemLevel,
+                    enhanceLevel=equipment.enhanceLevel, mainStat=Value(equipment.mainStat),
+                    substats=equipment.substats.Select(Value).ToArray()
+                };
+                input.blocksRaycasts=input.interactable=!held;
+                SingleSlotEquipmentBinder.ShowPreview(view,browser,copy,piece,cards);
+                view.gameObject.SetActive(true);
+                // At 720 units high the recording places the panel 73 units right of the
+                // item centre, starting above the selected row and bounded by the footer.
+                var body=(RectTransform)view.Require<BindingMap>("popupItem").transform.parent;
+                body.ForceUpdateRectTransforms();
+                var p=layer.InverseTransformPoint(origin.position);
+                float unit=layer.rect.height/720f;
+                float scale=313*unit/body.rect.width;
+                float halfW=body.rect.width*scale*.5f,halfH=body.rect.height*scale*.5f;
+                body.localScale=new Vector3(scale,scale,1);
+                var area=layer.rect;
+                float x=Mathf.Clamp(p.x+73*unit+halfW,area.xMin+halfW+8*unit,area.xMax-halfW-8*unit);
+                float y=Mathf.Clamp(p.y+108*unit-halfH,area.yMin+halfH+56*unit,area.yMax-halfH-12*unit);
+                body.position=layer.TransformPoint(new Vector3(x,y,0))-body.TransformVector(body.rect.center);
+
+                static EquipmentStatValue Value(ShopEquipmentDto.Stat stat) => new EquipmentStatValue
+                {
+                    kind=stat.kind,value=stat.value,enhancementCount=stat.enhancementCount,
+                    enhancementCountKnown=stat.enhancementCountKnown
+                };
+            }
+        }
+
         private HttpClient exchangeHttp;
         private HomePagePreparation.Resource<ArenaTower> towerView;
         private HomePagePreparation.Resource<ArenaDraftArt> towerArt;
@@ -59,12 +120,28 @@ namespace AstralOath.Client.FoundationDemo
         private Task OpenTower(CancellationToken request) =>
             fade.RunAsync(() => ShowTowerAsync(request, waitForReadyFrame: true), request);
 
-        private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame)
+        private async Task<TowerRewardDto> ReadLastRewardAsync(string battleId, CancellationToken request)
+        {
+            if (string.IsNullOrEmpty(battleId)) return null;
+            // Missing receipts (e.g. battles predating the season) must not block re-entry.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(request);
+            deadline.CancelAfter(TimeSpan.FromSeconds(2));
+            try
+            {
+                return await ReadFeature<TowerRewardDto>("/api/arena/tower/battles/" + Uri.EscapeDataString(battleId) + "/reward", null, deadline.Token);
+            }
+            catch (IOException) { return null; }
+            catch (OperationCanceledException) when (!request.IsCancellationRequested) { return null; }
+        }
+
+        private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame, string lastBattleId = null)
         {
             var window = towerView.Get();
             var artLoad = towerArt.Get();
             var characterLoad = pages.CharacterArt.Get();
-            await WaitForPageLoadAsync(Task.WhenAll(window, artLoad, characterLoad), request);
+            var reward = ReadLastRewardAsync(lastBattleId, request);
+            await WaitForPageLoadAsync(Task.WhenAll(window, artLoad, characterLoad, reward), request);
+            var lastReward = await reward;
             var view = await window;
             var art = await artLoad;
             var characterArt = await characterLoad;
@@ -125,6 +202,7 @@ namespace AstralOath.Client.FoundationDemo
                         "help"=>ShowHelpAsync("infounit1_6",scope.Token),
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
+                binder.LastBattleReward = lastReward;
                 binder.ConfigureFormationFilter = ConfigureFormationSets;
                 binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };
@@ -206,6 +284,15 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<ShopPageDto>("/api/shop/arena",null,ct),
                     (offer,id,ct) => throw new InvalidOperationException("Quantity-aware commerce must own this purchase."),back);
                 binder.ConfigureCommerce(shopIntents,ReadShopCatalogAsync,SubmitShopAsync,category);
+                binder.PrepareEquipment = async (owner, layer, dismiss) =>
+                {
+                    var inventory = await pages.Inventory.Get();
+                    owner.Token.ThrowIfCancellationRequested();
+                    var cards = (await pages.Heroes.Get()).gearCards;
+                    owner.Token.ThrowIfCancellationRequested();
+                    var browser = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+                    return new ShopGearPreview(owner, layer, dismiss, browser, cards, locale);
+                };
                 binder.ArtifactProduct = id =>
                 {
                     var item = artifacts.Find(id) ?? throw new InvalidDataException("Missing shop artifact " + id);

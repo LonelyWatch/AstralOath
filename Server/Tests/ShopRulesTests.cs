@@ -9,22 +9,24 @@ public sealed class ShopRulesTests
     public void ArenaCatalogKeepsRegularAndSeasonGoodsDistinct()
     {
         var goods = ShopCatalog.Arena;
-        Assert.Equal(6, goods.Count(x => x.Price > 0));
+        Assert.Equal(12, goods.Count);
+        Assert.Equal(new[] { "molagora", "energy", "gear1", "gear2", "jewel1", "jewel2" }, goods.Take(6).Select(x => x.Id));
         Assert.Equal(150, goods.Single(x => x.Id == "molagora").Price);
         Assert.Equal(40, goods.Single(x => x.Id == "energy").Quantity);
         Assert.Equal(3, goods.Single(x => x.Id == "energy").Limit);
-        var directories = goods.Where(x => x.Period == "directory").ToArray();
-        Assert.Equal(11, directories.Length);
-        Assert.All(directories, item =>
+        Assert.Equal("whanrb".Select(slot => $"s1_speed_{slot}"), goods.Skip(6).Select(x => x.Id));
+        Assert.Equal(goods.Select(x => x.Id), CommerceCatalog.Get("arena").Items.Select(x => x.Id));
+        Assert.All(goods.Skip(6), item =>
         {
-            Assert.Equal(0, item.Price);
-            Assert.Equal(0, item.Quantity);
-            var entries = Assert.IsType<string[]>(item.Entries);
-            Assert.Equal(6, entries.Distinct().Count());
-            Assert.All(entries, name => Assert.False(string.IsNullOrWhiteSpace(name)));
+            Assert.Equal("eah31" + item.Id[^1], item.Material);
+            Assert.Equal(1800, item.ListPrice);
+            Assert.Equal(item.ListPrice, item.Price);
+            Assert.False(ShopCatalog.ValidArenaOffer(item with { Price = 1620 }));
+            Assert.Equal(1, item.Quantity);
+            Assert.Equal(1, item.Limit);
+            Assert.Equal("once", item.Period);
         });
-        Assert.Equal("盟约破坏者长矛", directories.Single(x => x.Name == "盟约赛季装备").Entries![0]);
-        Assert.Equal("追击毁灭者靴子", directories.Single(x => x.Name == "追击赛季装备").Entries![5]);
+        Assert.Equal("all", ShopCatalog.PeriodKey("once", DateTimeOffset.Parse("2026-12-31T23:59:59Z")));
     }
 
     [Fact]

@@ -17,6 +17,8 @@ using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Shop;
+using AstralOath.Client.FoundationDemo;
+using AstralOath.Client.Home;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -53,7 +55,7 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator RegularGoodsUpdateFromReceiptAndSeasonDirectoriesAreReadOnly()
+        public IEnumerator RegularGoodsUpdateFromReceiptAndOneSeasonDirectoryPreviewsAllSlots()
         {
             var canvas = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shop capture canvas"),typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             var camera = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Shop capture camera"),typeof(Camera)).GetComponent<Camera>();
@@ -98,6 +100,17 @@ namespace AstralOath.Client.Tests
                     return Task.FromResult(new ShopPageDto {balance=8036,offers=nextOffers});
                 }
                 var binder=new ShopWindowBinder(view,new Labels(),coordinator,new ShopExchangeRequests(),_=>Task.FromResult(page),Exchange,()=>Task.CompletedTask);
+                const string home="Assets/Game/Modules/Home/";
+                var inventory=AssetDatabase.LoadAssetAtPath<GameObject>(home+"Res/Prefab/HeroInventory.prefab");
+                var cards=AssetDatabase.LoadAssetAtPath<HomeHeroArt>(home+"Configs/HomeHeroArt.asset").gearCards;
+                var browser=inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+                int createdPreviews=0;
+                binder.PrepareEquipment=(scope,layer,dismiss)=>
+                {
+                    createdPreviews++;
+                    return Task.FromResult<IShopEquipmentPreview>(
+                        new StartupNavigation.ShopGearPreview(scope,layer,dismiss,browser,cards,new Labels()));
+                };
                 binder.FadePanel=SocialPanelTests.PageFades(owner.Token);
                 string navigated=null;
                 binder.Navigate=(key,ct)=>{navigated=key;return Task.CompletedTask;};
@@ -108,12 +121,20 @@ namespace AstralOath.Client.Tests
                 BindingMap[] Items() => list.content.Cast<Transform>().Where(x=>x.gameObject.activeSelf)
                     .Select(x=>x.GetComponent<BindingMap>()).ToArray();
                 var items=Items();
-                Assert.That(items.Length,Is.EqualTo(17));
+                var edition=map.Require<GameObject>("seasonLabel").GetComponentInChildren<GameText>(true);
+                Assert.That(edition.text,Is.EqualTo("逐风赛季 第1期"));
+                var note=map.Require<GameObject>("seasonNote").GetComponentInChildren<GameText>(true);
+                note.ForceMeshUpdate();
+                Assert.That(note.text,Does.Contain("每个部位"));
+                Assert.That(note.isTextTruncated || note.isTextOverflowing,Is.False);
+                Assert.That(note.textInfo.lineCount,Is.EqualTo(2));
+                Assert.That(offers.Length,Is.EqualTo(12));
+                Assert.That(items.Length,Is.EqualTo(7));
+                Assert.That(items[6].Require<Image>("sale").enabled,Is.False);
                 Assert.That(list.horizontal,Is.True);
-                Assert.That(list.content.rect.width,Is.GreaterThan(list.viewport.rect.width));
                 for(int i=0;i<items.Length;i++)
                 {
-                    Assert.That(items[i].Require<GameText>("name").text,Is.EqualTo(offers[i].name));
+                    Assert.That(items[i].Require<GameText>("name").text,Is.EqualTo(i<6?offers[i].name:"逐风赛季装备"));
                     Assert.That(items[i].Require<Image>("icon").sprite,Is.Not.Null);
                     var purchase=items[i].Require<GameButton>("action");
                     var directory=items[i].Require<GameButton>("directory");
@@ -149,13 +170,12 @@ namespace AstralOath.Client.Tests
                     Assert.That(dialog.gameObject.activeInHierarchy,Is.False);
                     Assert.That(catalog.Require<GameText>("title").text,Is.EqualTo("商品目录"));
                     Assert.That(catalog.Require<GameText>("balance").text,Is.EqualTo(8186.ToString("N0")));
-                    Assert.That(offers[i].entries.Length,Is.EqualTo(6));
                     yield return new WaitForSecondsRealtime(.24f);
                     Assert.That(equipment.content.anchoredPosition.y,Is.EqualTo(0).Within(1));
                     Assert.That(equipment.content.rect.height/equipment.viewport.rect.height,Is.InRange(1.9f,2.3f));
                     var rows=equipment.content.Cast<Transform>().Select(t=>t.GetComponent<BindingMap>()).ToArray();
                     Assert.That(rows,Has.Length.EqualTo(6));
-                    CollectionAssert.AreEquivalent(offers[i].entries,rows.Select(row=>row.Require<GameText>("name").text));
+                    CollectionAssert.AreEquivalent(offers.Skip(6).Select(x=>x.name),rows.Select(row=>row.Require<GameText>("name").text));
                     Assert.That(rows.Select(row=>row.Require<Image>("icon").sprite).Distinct().Count(),Is.EqualTo(6));
                     if(i==6) SaveFrame(camera,target,canvas,"shop-season-directory");
                     foreach(var row in rows)
@@ -164,14 +184,57 @@ namespace AstralOath.Client.Tests
                         Assert.That(icon,Is.Not.Null);
                         Assert.That(row.Require<Image>("set").sprite,Is.Not.Null);
                         row.Require<GameButton>("inspect").onClick.Invoke();
-                        Assert.That(catalog.Require<GameObject>("detail").activeInHierarchy,Is.True);
-                        Assert.That(catalog.Require<Image>("detailIcon").sprite,Is.SameAs(icon));
-                        Assert.That(catalog.Require<GameText>("detailName").text,Is.EqualTo(row.Require<GameText>("name").text));
-                        Assert.That(catalog.Require<GameText>("effect").text,Is.Not.Empty);
-                        if(i==6&&row==rows[1]) SaveFrame(camera,target,canvas,"shop-season-detail");
-                        catalog.Require<GameButton>("hideDetail").onClick.Invoke();
-                        Assert.That(catalog.Require<GameObject>("detail").activeSelf,Is.False);
+                        var preview=catalog.transform.GetChild(catalog.transform.childCount-1).GetComponent<BindingMap>();
+                        Assert.That(preview.gameObject.activeInHierarchy,Is.True);
+                        var detail=preview.Require<BindingMap>("popupItem");
+                        Assert.That(detail.Require<GameText>("name").text,Is.EqualTo(row.Require<GameText>("name").text));
+                        Assert.That(detail.Require<BindingMap>("card").Require<Image>("icon").sprite,Is.Not.Null);
+                        Assert.That(detail.Require<BindingMap>("score").Require<GameText>("value").text,Is.EqualTo("39"));
+                        for(int n=0;n<4;n++)Assert.That(detail.Require<BindingMap>("sub"+n).gameObject.activeSelf,Is.True);
+                        Assert.That(detail.Require<GameButton>("lock").gameObject.activeSelf,Is.False);
+                        Assert.That(row.Require<GameText>("level").text,Is.EqualTo("88"));
+                        Assert.That(detail.Require<GameText>("set").text,Does.Contain("速度套装"));
+                        Assert.That(row.Require<GameText>("actionLabel").text,Is.EqualTo("购买"));
+                        Assert.That(row.Require<GameText>("price").text,Is.EqualTo(1800.ToString("N0")));
+                        Assert.That(row.Require<GameText>("stock").text,Is.EqualTo("1/1"));
+                        Assert.That(row.Require<Image>("currency").sprite,Is.SameAs(catalog.Require<Image>("currency").sprite));
+                        var buttonCaption=row.Require<GameText>("actionLabel");
+                        var count=row.Require<GameText>("stock");
+                        buttonCaption.ForceMeshUpdate();
+                        count.ForceMeshUpdate();
+                        Assert.That(buttonCaption.transform.TransformPoint(buttonCaption.textBounds.min).x,
+                            Is.GreaterThan(count.transform.TransformPoint(count.textBounds.max).x));
+                        Assert.That(row.Require<GameText>("kind").text,Is.EqualTo("装备"));
+                        Assert.That(row.Require<Image>("sale").enabled,Is.False);
+                        Canvas.ForceUpdateCanvases();
+                        var panel=(RectTransform)detail.transform;
+                        var layer=(RectTransform)catalog.transform;
+                        float height=layer.InverseTransformVector(panel.TransformVector(Vector3.up*panel.rect.height)).y;
+                        Assert.That(height/layer.rect.height,Is.InRange(.64f,.71f));
+                        Assert.That(detail.Require<GameText>("description").isTextTruncated,Is.False);
+                        if(row==rows[1]) SaveFrame(camera,target,canvas,"shop-season-detail");
+                        preview.Require<GameButton>("dismiss").onClick.Invoke();
+                        Assert.That(preview.gameObject.activeSelf,Is.False);
                     }
+                    Assert.That(createdPreviews,Is.EqualTo(1));
+                    equipment.content.anchoredPosition=new Vector2(0,299);
+                    yield return null;
+                    var hold=rows[2].Require<GameButton>("inspect").GetComponent<GameLongPress>();
+                    var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+                        {button=UnityEngine.EventSystems.PointerEventData.InputButton.Left,eligibleForClick=true};
+                    hold.OnPointerDown(pointer);
+                    yield return new WaitForSecondsRealtime(.22f);
+                    var held=catalog.transform.GetChild(catalog.transform.childCount-1);
+                    Assert.That(held.gameObject.activeInHierarchy,Is.True);
+                    Assert.That(held.GetComponent<CanvasGroup>().blocksRaycasts,Is.False);
+                    SaveFrame(camera,target,canvas,"shop-speed-helmet");
+                    hold.OnPointerUp(pointer);
+                    Assert.That(pointer.eligibleForClick,Is.False);
+                    Assert.That(held.gameObject.activeSelf,Is.False);
+                    rows[2].Require<GameButton>("inspect").onClick.Invoke();
+                    Assert.That(held.GetComponent<CanvasGroup>().blocksRaycasts,Is.True);
+                    equipment.onValueChanged.Invoke(Vector2.one);
+                    Assert.That(held.gameObject.activeSelf,Is.False);
                     equipment.verticalNormalizedPosition=0;
                     Assert.That(equipment.content.anchoredPosition.y,Is.GreaterThan(1));
                     catalog.Require<GameButton>("dismiss").onClick.Invoke();
@@ -212,6 +275,100 @@ namespace AstralOath.Client.Tests
                 Object.DestroyImmediate(camera.gameObject);
                 RenderTexture.ReleaseTemporary(target);
             }
+        }
+
+        [Test]
+        public void FullEquipmentBagIsADefinitiveRejection()
+        {
+            var intents=new ShopIntents();
+            try
+            {
+                intents.SubmitAsync("s1_speed_w",1,"current",(_,__)=>throw new IOException("equipment_inventory_full"),default).GetAwaiter().GetResult();
+                Assert.Fail("Expected a rejected request");
+            }
+            catch(IOException ex) {Assert.That(ex.Message,Is.EqualTo("equipment_inventory_full"));}
+            Assert.That(intents.Pending("s1_speed_w"),Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator SeasonPurchaseUsesLivePieceQuoteAndKeepsOtherSlotsAvailable()
+        {
+            using var render = new AnchorRenderScope(ArenaReferenceCapture.Size(1920,1080));
+            using var owner = new BindingScope(default);
+            using var windows = new WindowCoordinator(owner.Token);
+            var registry = new UIViewRegistry();
+            registry.Register<ShopWindow>();
+            var created = registry.CreateAsync<ShopWindow>(new ShopAssets(),render.Root.transform,owner);
+            yield return Wait(created);
+            var view=created.Result;
+            var map=view.Root.GetComponent<BindingMap>();
+            var binder=new ShopWindowBinder(view,new Labels(),windows,new ShopExchangeRequests(),
+                _=>throw new InvalidOperationException(),(_,__,___)=>throw new InvalidOperationException(),()=>Task.CompletedTask);
+            int writes=0;
+            bool full=true;
+            ShopPageDto Page()
+            {
+                var offers=JsonConvert.DeserializeObject<ShopOfferDto[]>(File.ReadAllText("Config/Shop/Arena.json"));
+                foreach (var item in offers)
+                {
+                    item.currency="conquest_point";
+                    item.payment="exchange";
+                    item.remaining=item.id=="s1_speed_w" && writes>0 ? 0 : item.limit;
+                    item.maxQuantity=full?0:item.remaining;
+                }
+                int balance=4000-writes*1800;
+                return new ShopPageDto { category="arena", revision="quoted", balance=balance, offers=offers.Reverse().ToArray(),
+                    currencies=new[]{new ShopCurrencyDto{id="conquest_point",balance=balance,revision=writes}} };
+            }
+            ShopExchangeDto command=null;
+            binder.ConfigureCommerce(new ShopIntents(),(_,__)=>Task.FromResult(Page()),(input,ct)=>
+            {
+                writes++;
+                command=input;
+                return Task.FromResult(new ShopReceiptDto {requestId=input.requestId,offerId=input.offerId,quantity=1,page=Page()});
+            },"arena");
+            yield return Wait(windows.ShowPageAsync(binder.OpenAsync));
+            yield return null;
+            var book=map.Require<ScrollRect>("list").content.Cast<Transform>().Where(o=>o.gameObject.activeSelf)
+                .Select(o=>o.GetComponent<BindingMap>().Require<GameButton>("directory")).Single(x=>x.gameObject.activeSelf);
+            var catalog=map.Require<BindingMap>("seasonDirectory");
+            var weapon=catalog.Require<BindingMap>("piece0");
+            var purchase=map.Require<BindingMap>("purchase");
+            book.onClick.Invoke();
+            weapon.Require<GameButton>("action").onClick.Invoke();
+            Assert.That(windows.IsOverlayOpen("shop/season-directory"),Is.True);
+            var toast=GameToast.ForInstance(map.Require<GameObject>("messageChrome"));
+            Assert.That(toast.Message.text,Does.Contain("背包已满"));
+            Assert.That(writes,Is.Zero);
+            catalog.Require<GameButton>("dismiss").onClick.Invoke();
+            full=false;
+            yield return Wait(binder.ChangeCategoryAsync("arena",owner.Token));
+            book.onClick.Invoke();
+            weapon.Require<GameButton>("action").onClick.Invoke();
+            yield return null;
+            Assert.That(windows.IsOverlayOpen("shop/purchase"),Is.True);
+            Assert.That(purchase.Require<GameText>("price").text,Is.EqualTo(1800.ToString("N0")));
+            Assert.That(purchase.Require<Image>("icon").sprite,Is.SameAs(weapon.Require<Image>("icon").sprite));
+            render.Layer();
+            SaveFrame(render.Camera,render.Target,render.Root,"shop-speed-confirm");
+            purchase.Require<GameButton>("cancel").onClick.Invoke();
+            yield return null;
+            Assert.That(writes,Is.Zero);
+            Assert.That(windows.IsOverlayOpen("shop/season-directory"),Is.True);
+            weapon.Require<GameButton>("action").onClick.Invoke();
+            purchase.Require<GameButton>("confirm").onClick.Invoke();
+            yield return null;
+            Assert.That(writes,Is.EqualTo(1));
+            Assert.That(command.offerId,Is.EqualTo("s1_speed_w"));
+            Assert.That(command.quantity,Is.EqualTo(1));
+            Assert.That(command.revision,Is.EqualTo("quoted"));
+            Assert.That(windows.IsOverlayOpen("shop/season-directory"),Is.True);
+            Assert.That(catalog.Require<GameText>("balance").text,Is.EqualTo(2200.ToString("N0")));
+            Assert.That(weapon.Require<GameButton>("action").interactable,Is.False);
+            Assert.That(weapon.Require<GameText>("stock").text,Is.EqualTo("0/1"));
+            Assert.That(catalog.Require<BindingMap>("piece1").Require<GameButton>("action").interactable,Is.True);
+            render.Layer();
+            SaveFrame(render.Camera,render.Target,render.Root,"shop-speed-received");
         }
 
         [Test]

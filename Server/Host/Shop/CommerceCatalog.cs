@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using AstralOath.Server.Entry;
+using AstralOath.Server.Inventory;
 using AstralOath.Server.Summon;
 using AstralOath.Shared.Battle;
 
@@ -13,7 +14,7 @@ internal sealed record CommerceItem(string Id, string Name, string Material, int
     string Payment = "exchange", string DisplayPrice = "", int BonusQuantity = 0, string[]? Entries = null,
     CommerceReward[]? ExtraRewards = null, DateTimeOffset? StartsAtUtc = null, DateTimeOffset? EndsAtUtc = null,
     bool Pickup = false, string[]? Rotation = null, int RotationDays = 0, DateTimeOffset? RotationStartUtc = null,
-    int RequiredRank = 0, int DurationDays = 0)
+    int RequiredRank = 0, int DurationDays = 0, int ListPrice = 0, EquipmentGrant? Equipment = null)
 {
     // Generated only from the active schedule, never taken from a purchase request.
     internal string? PeriodKey { get; init; }
@@ -27,7 +28,7 @@ internal sealed record CommerceLine(string Id, string Name, string Material, int
     int Limit, int Remaining, int Owned, string[]? Entries, string Currency, string Description, string Icon,
     string Payment, string DisplayPrice, int MaxQuantity, int BonusQuantity, string? ArtifactId = null,
     DateTimeOffset? EndsAtUtc = null, CommerceReward[]? ExtraRewards = null, int RequiredRank = 0, int DurationDays = 0,
-    bool RankLocked = false);
+    bool RankLocked = false, int ListPrice = 0, OwnedEquipment? Equipment = null);
 internal sealed record CommercePage(long Balance, string Revision, string Category, CommerceCurrency[] Currencies,
     CommerceLine[] Offers, DateTimeOffset ServerTimeUtc = default, int Rank = 0);
 internal sealed record CommerceReceipt(string RequestId, string OfferId, int Quantity, CommercePage Page,
@@ -156,6 +157,7 @@ internal static class CommerceCatalog
                 item.Currency is not ("conquest_point" or "friendship" or "leaf" or "skystones" or "voucher" or "gold" or
                     "goldTransmitStones" or "silverTransmitStones" or "powder" or "free") ||
                 (category == "skystones") != (item.Currency == "voucher") ||
+                (category == "arena" ? !ShopCatalog.ValidArenaOffer(item) : item.Equipment != null || item.ListPrice != 0) ||
                 item.Payment == "exchange" && (item.Quantity is < 1 or > BalanceLimit || string.IsNullOrWhiteSpace(item.Material) ||
                     item.Material.Length > 24 || (item.Currency == "free" ? item.Limit == 0 || item.Price != 0 : item.Price <= 0)) ||
                 item.ExtraRewards?.Any(x => string.IsNullOrWhiteSpace(x.Id) || x.Id.Length > 24 || x.Quantity is < 1 or > BalanceLimit) == true ||

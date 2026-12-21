@@ -28,7 +28,8 @@ namespace AstralOath.Client.Shop
                 foreach(var item in receipt.rewards)
                     if(item.id == Resource)granted += item.quantity;
             Quantity = granted > 0 ? granted : (long)quote.quantity * receipt.quantity + quote.bonusQuantity;
-            Kind = locale.Resolve(string.IsNullOrEmpty(ArtifactId) ? ShopPurchaseBinder.KindKey(quote.material) : "commerce.kind.artifact");
+            Kind = locale.Resolve(ShopWindow.SeasonSlot(OfferId)>=0 ? "shop.season.gear" :
+                string.IsNullOrEmpty(ArtifactId) ? ShopPurchaseBinder.KindKey(quote.material) : "commerce.kind.artifact");
             Name = quote.material == "energy" || quote.material == "flags"
                 ? locale.Resolve("commerce.item." + quote.material) : quote.name;
         }

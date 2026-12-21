@@ -2,7 +2,9 @@
 
 ## 百关防守配置
 
-运行 `python -B Tools/Arena/BuildTowerCatalog.py` 编译[关卡源表](../../Config/ArenaTower/README.md)。`--check` 只比较输出。生成器离线校验英雄开放时间、四人阵容去重、等级、觉醒、六槽 +15 装备和套装分组。技能最高阶由 Host 从实际战斗表读取。修改套装件数时核对共享 `EquipmentSets.Pieces` 与生成器 `PAIR_SETS`，以服务端载入回归复核。
+运行 `python -B Tools/Arena/BuildTowerCatalog.py` 编译[关卡源表](../../Config/ArenaTower/README.md)。`--check` 只比较输出。生成器离线校验英雄开放时间、四人阵容去重、等级、觉醒、六槽 +15 装备和套装分组。`Formations.csv` 的 `reward` 列填写每次胜利的基础征服点，取值为 1 至 1,000,000 的整数，连胜额外奖励由服务端结算。技能最高阶由 Host 从实际战斗表读取。修改套装件数时核对共享 `EquipmentSets.Pieces` 与生成器 `PAIR_SETS`，以服务端载入回归复核。
+
+导出速度计入 `BattleSpecialties.csv` 的转职速度。神器按 `Formations.csv` 的 `artifacts` 列依次对应四个站位，`artifactLevel` 指定共同等级。生成器核对神器目录、职业和等级，未装备时省略两项输出。改表后运行 [TowerDefenseTests](../../Server/Tests/TowerDefenseTests.cs)，通过实际入场快照核对 400 个位置的速度、末关属性及旧快照兼容。
 
 本目录按明确白名单导入竞技场及关联页面的原始素材，记录来源与输出哈希，保留已有资源 GUID。来源只读；资源转换、元数据和配表的编辑入口分别由所属作者管理。
 

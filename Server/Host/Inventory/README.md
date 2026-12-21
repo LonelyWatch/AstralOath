@@ -1,5 +1,7 @@
 # 服务端背包与养成
 
+[每日任务邮件](../Mail/README.md#每日任务奖励)在领件事务内一次性写入四种材料及两个召唤钱包余额。`GET /api/inventory/growth` 的 `items` 可按 `friendship`、`gold`、`silverTransmitStones`、`reputation`、`skystones`、`bookmarks` 读取当前数量。声誉只累计和展示，未开放消费功能。增益附件 `buff/dailyGoldBoost` 在领取成功时启动，同种增益按剩余时长顺延。领取失败时余额和增益一并回滚。
+
 本模块负责已拥有英雄、装备、材料和养成操作。写入统一使用现有账号所有权、区服、库存版本、请求幂等及事务审计；服务端随机和资源结算不交客户端动画执行。
 
 ## 萌新签到自选箱
@@ -21,6 +23,8 @@
 ## 普通装备强化
 
 普通装备强化从 `Config/Equipment/EnhanceRules.json` 经 `Tools/Config/GeneratEquiEnhan3CEA.py` 生成目录。当前支持 30/44/58/70/75/78/85 五品质六部位，90 级仅核对曲线。生成文件不手改，原值与推算边界见 [强化专题](../../../Docs/Development/EquipmentEnhancement.md)。
+
+竞技场第 1 赛季额外提供 [88 级传说速度套六个专属档案](../../../Config/Equipment/README.md#竞技场第-1-赛季专属强化)。入库时带上对应的 `EnhancementProfileId`，初始副属性的 `EnhancementCount` 为 0。背包和已穿戴装备共用强化入口，+15 累计需要 93,750 经验。副本工厂按生成的 `IsDungeonLevel` 排除专属档，GM 配方继续使用原等级范围。
 
 - `GET /api/inventory/equipment/enhancement-rules` 返回权威主属性/累计经验曲线、材料和单次互斥成功档；客户端运行时读取，无本地强化配置快照。
 - `EquipmentEnhancementEngine.Calculate` 按配置品质处理五个里程碑，维持合法词条池、不重复主/副属性。+15 超额返粉使用包含成功倍率的实得经验，按装备或饰品粉末经验取整；扣费仍以完整配方的 gross 余额校验为准。

@@ -19,6 +19,7 @@
     <EmbeddedResource Include="../../Config/HeroRelease/Specialty.json" LogicalName="AstralOath.Specialty" />
     <EmbeddedResource Include="../../Config/HeroRelease/Timeline.json" LogicalName="AstralOath.HeroRelease" />
     <EmbeddedResource Include="../../Config/Mail/Catalog.json" LogicalName="AstralOath.MailCatalog" />
+    <EmbeddedResource Include="../../Config/Mail/DailyQuest.json" LogicalName="AstralOath.DailyQuest" />
     <EmbeddedResource Include="../../Config/Shop/Arena.json" LogicalName="AstralOath.ArenaShop" />
     <EmbeddedResource Include="../../Config/Shop/Wallet.json" LogicalName="AstralOath.WalletShop" />
     <EmbeddedResource Include="../../Config/Shop/Normal.json" LogicalName="AstralOath.NormalShop" />

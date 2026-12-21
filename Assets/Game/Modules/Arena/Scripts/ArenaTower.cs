@@ -1,5 +1,6 @@
 using System;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.Scripting;
 using UnityEngine.UI;
@@ -9,11 +10,15 @@ namespace AstralOath.Client.Arena
     [Serializable, Preserve] public sealed class TowerPageDto
     {
         public int highestCleared, currentStage;
-        public int playerRank, opponentRank, winStreak;
+        public int playerRank, opponentRank, winStreak, nextWinBonus;
         public long flags, conquestPoints, gold, crystals;
         public string playerName;
         public string rankId;
         public TowerStageDto[] stages;
+    }
+    [Serializable, Preserve] public sealed class TowerRewardDto
+    {
+        public int stage, basePoints, streakBonus, creditedPoints, winStreak;
     }
     [Serializable, Preserve] public sealed class TowerStageDto
     {
@@ -54,6 +59,7 @@ namespace AstralOath.Client.Arena
         public override string PrefabPath => Address;
         internal GameButton Button(string key) => Bindings.Require<GameButton>(key);
         internal GameText Text(string key) => Bindings.Require<GameText>(key);
+        internal GameText Season => Bindings.transform.Find(NodeLabel.Path("Season profile/Season")).GetComponent<GameText>();
         internal Image RankIcon => Bindings.Require<Image>("rankIcon");
         internal Sprite RankArt(string rank) => Bindings.Require<Image>("rank." + rank).sprite;
         internal Sprite Element(string id) => Bindings.Require<Image>("element." + id).sprite;
@@ -64,6 +70,7 @@ namespace AstralOath.Client.Arena
         {
             foreach (string key in new[] { "back", "shop", "simulation", "record", "challenge" }) _ = Button(key);
             _ = Text("rank"); _ = Text("progress"); _ = Text("status"); _ = RankIcon; _ = List; _ = Row;
+            if (!Season) throw new InvalidOperationException("Tower season heading is missing.");
             if (!Overlay) throw new InvalidOperationException("Tower formation overlay requires a BindingMap.");
         }
     }

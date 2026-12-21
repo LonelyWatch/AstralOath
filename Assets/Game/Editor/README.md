@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+`AstralOath.Editor.ShopUiAuthor.GenerateSeason` 更新商店预制里的赛季商品行、次数、价格和钱包。生成器会移除旧简易详情和绑定。只读详情由运行时复用库存模板。
+
+执行 `AstralOath.Editor.ArenaUiBuilder.UpdateDailyMailRewards` 可单独更新 `RookieRewardArt.asset` 的友情点数、银光传承石、声誉和每日成就增益图标。完整生成签到资产也会登记相同键。运行前先执行[两张每日奖励图标的原图导入](../../../Tools/Mail/README.md)。
+
 ## 更新召唤愿望单
 
 运行 `AstralOath.Editor.ArenaUiBuilder.GenerateWishFilterOnly` 仅更新召唤窗口的愿望单筛选。筛选控件复用英雄列表的预制和绑定，保留窗口资源地址和原 GUID。检查 `SummonOfferTests` 的筛选、切换和已选状态用例。

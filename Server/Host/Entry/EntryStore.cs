@@ -4,11 +4,12 @@ using System.Text;
 using AstralOath.Server.Arena;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Inventory;
+using AstralOath.Server.Mail;
 using MySqlConnector;
 
 namespace AstralOath.Server.Entry;
 
-internal sealed class EntryStore(string? connectionString)
+internal sealed class EntryStore(string? connectionString, MailStore mail)
 {
     private const int PasswordIterations = 600_000;
     private const int CodeAttempts = 5;
@@ -226,6 +227,7 @@ internal sealed class EntryStore(string? connectionString)
             ON DUPLICATE KEY UPDATE last_entered_at=UTC_TIMESTAMP(6),registered=TRUE;
             """, ("@realm", EntryEndpoints.RealmId), ("@player", player.Id)))
             await membership.ExecuteNonQueryAsync(cancellation);
+        await mail.DeliverDailyQuestOnEntry(connection, transaction, player.Id, cancellation);
         await OperationAudit.Record(connection, transaction, "entry.realm.select", "account", player.Id,
             "realm", EntryEndpoints.RealmId, null, cancellation);
         await transaction.CommitAsync(cancellation);

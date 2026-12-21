@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "rulesVersion": "equipment.enhancement.source-r4262.expanded-v2",
+  "rulesVersion": "equipment.enhancement.source-r4262.arena88-v3",
   "economyScope": "recorded-economy-v1",
   "provenance": {
     "sourceRelease": "pack-15-r4262",
@@ -47,7 +47,8 @@
       "75/78 explicitly reuse source alchemy templates; event exceptions remain distinct.",
       "Main rounding and cumulative XP ceil retain existing project quantizers, not a claim of recovered internal source precision.",
       "Recorded material gold remains unchanged; raw enchant_gold_rdc is not applied without a proven caller."
-    ]
+    ],
+    "arena88": "Arena026, eah31w/h/a/b/n/r. Fixed epic mains from ah31_*_m1_1, flat values floored after revise_max. Epic enhancement weights from STOVE 7902683 tables 05-15 (Lv.88), in thousandths of displayed percent."
   },
   "mainPowers": [
     "1",
@@ -849,6 +850,42 @@
       },
       "rollBand": "72-85",
       "mappingEvidence": "ExistingProject"
+    },
+    {
+      "itemLevel": 88,
+      "supported": true,
+      "fixedGrade": "epic",
+      "baseExperience": 400,
+      "sourceItems": {
+        "weapon": "eah31w",
+        "helmet": "eah31h",
+        "armor": "eah31a",
+        "boots": "eah31b",
+        "necklace": "eah31n",
+        "ring": "eah31r"
+      },
+      "mains": {
+        "weapon": {
+          "attack": 103
+        },
+        "helmet": {
+          "health": 553
+        },
+        "armor": {
+          "defense": 62
+        },
+        "boots": {
+          "speed": 9
+        },
+        "necklace": {
+          "critDamageBp": 14
+        },
+        "ring": {
+          "attackPct": 13
+        }
+      },
+      "rollBand": "88",
+      "mappingEvidence": "Arena026"
     },
     {
       "itemLevel": 90,
@@ -2885,6 +2922,404 @@
           [
             6,
             25000
+          ]
+        ]
+      }
+    },
+    "88": {
+      "epic": {
+        "attack": [
+          [
+            37,
+            579
+          ],
+          [
+            38,
+            6435
+          ],
+          [
+            39,
+            6435
+          ],
+          [
+            40,
+            6435
+          ],
+          [
+            41,
+            6435
+          ],
+          [
+            42,
+            6435
+          ],
+          [
+            43,
+            6435
+          ],
+          [
+            44,
+            6435
+          ],
+          [
+            45,
+            6435
+          ],
+          [
+            46,
+            6435
+          ],
+          [
+            47,
+            6435
+          ],
+          [
+            48,
+            6435
+          ],
+          [
+            49,
+            6435
+          ],
+          [
+            50,
+            6435
+          ],
+          [
+            51,
+            6435
+          ],
+          [
+            52,
+            6435
+          ],
+          [
+            53,
+            2896
+          ]
+        ],
+        "defense": [
+          [
+            32,
+            12484
+          ],
+          [
+            33,
+            12484
+          ],
+          [
+            34,
+            12484
+          ],
+          [
+            35,
+            12484
+          ],
+          [
+            36,
+            12484
+          ],
+          [
+            37,
+            12484
+          ],
+          [
+            38,
+            12484
+          ],
+          [
+            39,
+            12484
+          ],
+          [
+            40,
+            125
+          ]
+        ],
+        "health": [
+          [
+            178,
+            1000
+          ],
+          [
+            179,
+            1960
+          ],
+          [
+            180,
+            1960
+          ],
+          [
+            181,
+            1960
+          ],
+          [
+            182,
+            1960
+          ],
+          [
+            183,
+            1960
+          ],
+          [
+            184,
+            1960
+          ],
+          [
+            185,
+            1960
+          ],
+          [
+            186,
+            1960
+          ],
+          [
+            187,
+            1960
+          ],
+          [
+            188,
+            1960
+          ],
+          [
+            189,
+            1960
+          ],
+          [
+            190,
+            1960
+          ],
+          [
+            191,
+            1960
+          ],
+          [
+            192,
+            1960
+          ],
+          [
+            193,
+            1960
+          ],
+          [
+            194,
+            1960
+          ],
+          [
+            195,
+            1960
+          ],
+          [
+            196,
+            1960
+          ],
+          [
+            197,
+            1960
+          ],
+          [
+            198,
+            1960
+          ],
+          [
+            199,
+            1960
+          ],
+          [
+            200,
+            1960
+          ],
+          [
+            201,
+            1960
+          ],
+          [
+            202,
+            1960
+          ],
+          [
+            203,
+            1960
+          ],
+          [
+            204,
+            1960
+          ],
+          [
+            205,
+            1960
+          ],
+          [
+            206,
+            1960
+          ],
+          [
+            207,
+            1960
+          ],
+          [
+            208,
+            1960
+          ],
+          [
+            209,
+            1960
+          ],
+          [
+            210,
+            1960
+          ],
+          [
+            211,
+            1960
+          ],
+          [
+            212,
+            1960
+          ],
+          [
+            213,
+            1960
+          ],
+          [
+            214,
+            1960
+          ],
+          [
+            215,
+            1960
+          ],
+          [
+            216,
+            1960
+          ],
+          [
+            217,
+            1960
+          ],
+          [
+            218,
+            1960
+          ],
+          [
+            219,
+            1960
+          ],
+          [
+            220,
+            1960
+          ],
+          [
+            221,
+            1960
+          ],
+          [
+            222,
+            1960
+          ],
+          [
+            223,
+            1960
+          ],
+          [
+            224,
+            1960
+          ],
+          [
+            225,
+            1960
+          ],
+          [
+            226,
+            1960
+          ],
+          [
+            227,
+            1960
+          ],
+          [
+            228,
+            1960
+          ],
+          [
+            229,
+            1000
+          ]
+        ],
+        "percent": [
+          [
+            5,
+            20000
+          ],
+          [
+            6,
+            20000
+          ],
+          [
+            7,
+            20000
+          ],
+          [
+            8,
+            20000
+          ],
+          [
+            9,
+            20000
+          ]
+        ],
+        "speed": [
+          [
+            3,
+            49751
+          ],
+          [
+            4,
+            49751
+          ],
+          [
+            5,
+            498
+          ]
+        ],
+        "crit_chance_percent": [
+          [
+            3,
+            25000
+          ],
+          [
+            4,
+            25000
+          ],
+          [
+            5,
+            25000
+          ],
+          [
+            6,
+            25000
+          ]
+        ],
+        "crit_damage_percent": [
+          [
+            4,
+            20000
+          ],
+          [
+            5,
+            20000
+          ],
+          [
+            6,
+            20000
+          ],
+          [
+            7,
+            20000
+          ],
+          [
+            8,
+            20000
           ]
         ]
       }

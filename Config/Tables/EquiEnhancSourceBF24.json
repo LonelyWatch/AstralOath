@@ -1,6 +1,6 @@
 {
   "sourceConfig": "Config/Equipment/EnhanceRules.json",
-  "sourceCanonicalSha256": "c6b4772bc40045092355d15d33deaa8c68191127f9c3747d9c2ed6a9bfa7fc1b",
+  "sourceCanonicalSha256": "13df1451725eb1beec3c91cc35c286206ff4188b12a62b471c2b287e8fc8be01",
   "provenance": {
     "sourceRelease": "pack-15-r4262",
     "sources": [
@@ -46,7 +46,8 @@
       "75/78 explicitly reuse source alchemy templates; event exceptions remain distinct.",
       "Main rounding and cumulative XP ceil retain existing project quantizers, not a claim of recovered internal source precision.",
       "Recorded material gold remains unchanged; raw enchant_gold_rdc is not applied without a proven caller."
-    ]
+    ],
+    "arena88": "Arena026, eah31w/h/a/b/n/r. Fixed epic mains from ah31_*_m1_1, flat values floored after revise_max. Epic enhancement weights from STOVE 7902683 tables 05-15 (Lv.88), in thousandths of displayed percent."
   },
   "economyScope": "recorded-economy-v1",
   "precisionBoundary": "Original source/official values and explicitly marked estimates coexist; see source provenance and Docs/Development/EquipmentEnhancement.md."

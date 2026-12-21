@@ -77,6 +77,15 @@ internal sealed partial class InventoryStore
             }
             var source = CommerceCatalog.Offer(command.OfferId).Quote;
             if (walletOnly && source.Category != "wallet") throw new EntryProblem(400, "invalid_shop_offer");
+            if (source.Category == "arena")
+            {
+                // Older arena orders have no request fingerprint or receipt to replay.
+                using var legacy = Command(db, tx, """
+                    SELECT 1 FROM shop_exchange WHERE player_id=@player AND realm_id=@realm AND request_id=@id;
+                    """, player);
+                legacy.Parameters.AddWithValue("@id", id);
+                if (await legacy.ExecuteScalarAsync(ct) != null) throw new EntryProblem(409, "request_conflict");
+            }
             var energy = await RankEnergy.Read(db, tx, player, ct);
             var now = ShopTime.GetUtcNow();
             var quote = await ActiveShop(db, tx, player, source, energy.CurrentRank, now, ct);
@@ -126,6 +135,8 @@ internal sealed partial class InventoryStore
                         await energy.Change(reward.Quantity, operation, ct);
                     }
                     else if (reward.Id == "flags") await PlayerFlags.Change(db, tx, player, reward.Quantity, ct);
+                    else if (item.Equipment is { } equipment)
+                        attachments.Add(new("equipment", reward.Id, reward.Quantity, item.Name, item.Icon, [], Equipment: equipment));
                     else
                     {
                         bool artifact = Catalog.TryGet(reward.Id, out var template);
@@ -200,8 +211,26 @@ internal sealed partial class InventoryStore
             await using var reader = await inventory.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct)) ownedArtifacts[reader.GetString(0)] = reader.GetInt32(1);
         }
+        var ownedEquipment = new Dictionary<string, int>(StringComparer.Ordinal);
+        // An empty or not-yet-initialized bag always fits one single-purchase piece.
+        int equipmentCapacity = 1;
+        if (quote.Items.Any(item => item.Equipment != null))
+        {
+            using var inventory = Command(db, tx, """
+                SELECT e.template_id, COUNT(*), c.capacity FROM inventory_equipment e
+                JOIN inventory_equipment_capacity c ON c.player_id=e.player_id AND c.realm_id=e.realm_id
+                WHERE e.player_id=@player AND e.realm_id=@realm GROUP BY e.template_id,c.capacity;
+                """, player);
+            await using var reader = await inventory.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                ownedEquipment[reader.GetString(0)] = reader.GetInt32(1);
+                equipmentCapacity = reader.GetInt32(2);
+            }
+        }
         var bought = await CommerceBought(db, tx, player, quote.Category, quote.Items, now, ct);
         int artifactRoom = ArtifactCapacity - ownedArtifacts.Values.Sum();
+        int equipmentRoom = equipmentCapacity - ownedEquipment.Values.Sum();
         var rows = new List<CommerceLine>();
         foreach (var item in quote.Items)
         {
@@ -209,12 +238,14 @@ internal sealed partial class InventoryStore
             int remaining = item.Limit > 0 ? Math.Max(0, item.Limit - used) : 0;
             int bonus = used == 0 ? item.BonusQuantity : 0;
             int owned = item.ArtifactId != null ? ownedArtifacts.GetValueOrDefault(item.ArtifactId)
+                : item.Equipment != null ? ownedEquipment.GetValueOrDefault(item.Material)
                 : (int)currencies.GetValueOrDefault(item.Material, materials.GetValueOrDefault(item.Material));
             long max = 0;
             if (item.Payment == "exchange" && !item.RankLocked)
             {
                 int ceiling = item.Material == "energy" ? energy.AbsoluteCap : CommerceCatalog.BalanceLimit;
                 long room = item.ArtifactId != null ? artifactRoom :
+                    item.Equipment != null ? equipmentRoom :
                     quote.Category == "packs" ? CommerceCatalog.BalanceLimit : ceiling - (long)owned;
                 max = Math.Min(item.Price == 0 ? item.Limit : currencies.GetValueOrDefault(item.Currency) / item.Price,
                     Math.Max(0, room - bonus) / item.Quantity);
@@ -222,7 +253,8 @@ internal sealed partial class InventoryStore
             }
             rows.Add(new(item.Id, item.Name, item.Material, item.Quantity, item.Price, item.Period, item.Limit, remaining,
                 owned, item.Entries, item.Currency, item.Description, item.Icon, item.Payment, item.DisplayPrice, (int)max, bonus,
-                item.ArtifactId, item.EndsAtUtc, item.ExtraRewards, item.RequiredRank, item.DurationDays, item.RankLocked));
+                item.ArtifactId, item.EndsAtUtc, item.ExtraRewards, item.RequiredRank, item.DurationDays, item.RankLocked, item.ListPrice,
+                ShopCatalog.Preview(item.Equipment)));
         }
         return new(currencies["conquest_point"], quote.Revision, quote.Category,
             currencies.Select(row => new CommerceCurrency(row.Key, row.Value,

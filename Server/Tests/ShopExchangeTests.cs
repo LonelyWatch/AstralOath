@@ -42,7 +42,8 @@ public sealed class ShopExchangeTests
         try
         {
             var initial=await Page();
-            var purchasable=initial.GetProperty("offers").EnumerateArray().Where(x=>x.GetProperty("price").GetInt32()>0).ToArray();
+            var purchasable=initial.GetProperty("offers").EnumerateArray()
+                .Where(x=>x.GetProperty("period").GetString() is "none" or "day" or "week").ToArray();
             Assert.Equal(6,purchasable.Length);
             var expected=purchasable.ToDictionary(x=>x.GetProperty("id").GetString()!,x=>x.GetProperty("owned").GetInt32());
             using(var broke=await Buy("gear1",Id())) await Error(broke,"insufficient_currency");

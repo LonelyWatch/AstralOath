@@ -1,5 +1,13 @@
 # Mail
 
+## 每日任务奖励
+
+`dailyQuest` 是普通多件邮件，七项物品由服务端根据 [DailyQuest.json](../../../../Config/Mail/DailyQuest.json) 冻结。客户端只读邮件附件与实际领取回执。长按礼包查看清单，领取后可在通用奖励窗滚动至最后一行，逐项长按查看道具说明。普通多件附件和领取界面分别沿用[原版附件说明](../../../../.artifacts/mail-reference/1122/t-25.jpg)和[普通礼包结果](../../../../.artifacts/mail-reference/1122-second/at-69.jpg)的已有组件。
+
+登录会话接收摘要中的可空 UTC 字段 `dailyGoldBoostUntil`。仅领取回执中的每日成就增益显示本地截止时间。没有服务端时间时只显示效果说明。只更新钱包的旧摘要不会清空时间，同版本较新摘要可清除已到期效果。发放、时长和实际战斗金币由服务端处理。
+
+原图经 [邮件导入器](../../../../Tools/Mail/README.md) 进入 Common 与 Mail 图集。使用 `ArenaUiBuilder.UpdateDailyMailRewards` 更新共享图标表，不重建邮件预制。回归入口为 `MailTooltipTests`、`MailSessionTests` 和 `MailPresentationTests.DailyQuestParcelShowsAllSevenRewardsAndTheirDetails`。
+
 ## 未读角标和领取等待
 
 首页与邮件窗口共用 `MailEntryBinder.BindCounter` 和 `UnreadCounter.Set`，按有效邮件数量调整底板宽度、数字和显隐。窗口内只订阅计数。领取提交期间暂时锁定输入，剩余可领行的文字保持亮度，历史行仍按实际状态置灰。额外誓约免费次数按领取日生效，配置见[邮件目录](../../../../Config/Mail/README.md)。

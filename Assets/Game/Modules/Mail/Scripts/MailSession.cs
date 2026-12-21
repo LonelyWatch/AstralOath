@@ -43,6 +43,7 @@ namespace AstralOath.Client.Mail
                 var previous = Summary;
                 Summary = new MailSummary { realmId = previous.realmId, playerId = previous.playerId, serverUtc = clockFresh ? value.serverUtc : previous.serverUtc,
                     nextExpiryAt = previous.nextExpiryAt, version = previous.version, effectiveCount = previous.effectiveCount,
+                    dailyGoldBoostUntil = clockFresh ? value.dailyGoldBoostUntil : previous.dailyGoldBoostUntil,
                     capacity = previous.capacity, energy = energyFresh ? value.energy : previous.energy,
                     balances = balancesFresh ? value.balances : previous.balances };
             }

@@ -107,6 +107,18 @@ public sealed class RookieCheckInTests
         var wallet = await client.GetFromJsonAsync<JsonElement>("/api/summon");
         var covenant = wallet.GetProperty("banners").EnumerateArray().Single(b => b.GetProperty("id").GetString() == "covenant");
         Assert.True(covenant.GetProperty("allowsEpicBookmarks").GetBoolean());
+        // Covenant single draws must use the daily allowance before spending either bookmark balance.
+        for (int remaining = wallet.GetProperty("freeRemaining").GetInt32(); remaining > 0; remaining--)
+        {
+            var free = await SocialFixture.Post(client, "/api/summon/draw", new
+            {
+                requestId = SocialFixture.Id(), bannerId = "covenant", revision = covenant.GetProperty("revision").GetString(),
+                count = 1, payment = "free"
+            });
+            Assert.Equal(remaining - 1, free.GetProperty("freeRemaining").GetInt32());
+            Assert.Equal(wallet.GetProperty("epicBookmarks").GetInt32(), free.GetProperty("epicBookmarks").GetInt32());
+            Assert.Equal(wallet.GetProperty("bookmarks").GetInt32(), free.GetProperty("bookmarks").GetInt32());
+        }
         using var draw = await client.PostAsJsonAsync("/api/summon/draw", new
         {
             requestId = SocialFixture.Id(), bannerId = "covenant", revision = covenant.GetProperty("revision").GetString(),

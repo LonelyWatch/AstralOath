@@ -1,5 +1,11 @@
 # Home
 
+## 通用装备预览
+
+`SingleSlotEquipmentBinder.ShowPreview` 在独立的只读装备信息实例中复用背包图册、主副属性、装备评分和套装说明。无实例编号的未持有模板按完整高度展示主属性图标，不显示穿戴进度、上锁或强化按钮。已入包物品保留套装件数和原有布局。
+
+`Res/Attendance/RookieRewardArt.asset` 同时为成长背包和邮件补充物品图标。每日任务的 `token_friendpoint`、`token_hero1`、`token_clan`、`sp_daily_achieve_1` 由 `ArenaUiBuilder.UpdateDailyMailRewards` 注册，保留既有图标、品质底图和声音。物品名称、分类和数量仍取服务端返回值。
+
 ## 立绘切换、神器强化和普通装备锁
 
 英雄列表按筛选后的实际顺序选择滑入方向。新立绘就绪后再交叉淡入，切换约 0.25 秒，快速连点只接收最后一次。背包和穿戴弹板共用装备锁定状态，操作成功后刷新版本，重试读取服务端结果。普通装备的锁定接口见[库存](../../../../Server/Host/Inventory/README.md)。
@@ -65,6 +71,8 @@
 从大厅右上菜单的齿轮进入设置。界面按需加载 `home/settings`，音量和点击特效按本机保存。Windows 独立端可用 F11 切换全屏。语言和账号页展示当前值。设置页的暗部校正只挂在根背景上，选项底板由 `SettingsBuilder.Row` 调整，文字、图标和滑条独立显示。
 
 装备名称和说明通过装备图册的文案 ID 读取，支持按部位、品质和独立模板配置。见[装备文案配置](../../../../Docs/Delivery/GearCards.md)。
+
+逐风赛季的六件荣耀斗士装备按[商店模板](../../../../Config/Shop/Arena.json)在 [GearCards.gearart](Res/Textures/Inventory/Equipment/GearCards.gearart) 中单独登记。只有模板、88 级、传说品质、速度套装和部位全部匹配时，背包、穿戴、英雄详情与强化界面才会采用对应的 Arena026 图标和 `home.gear.item.eah31*` 文案。穿戴和强化不改变选图，其他 88 级装备不会共用这六件的默认图。
 
 装备背包默认按装备分数排序。点击排序可切换等级降序、等级升序，再回到分数排序。「管理」和扫帚都打开已有的整理预览。背包侧栏与单件弹窗在 `EquipmentInfoStyle` 中共用标题、属性、评分和套装行的排版。
 

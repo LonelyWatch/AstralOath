@@ -28,7 +28,7 @@ namespace AstralOath.Client.Arena
             Set("title",locale.Resolve("tower.defense_team"));
             Set("enemyInfo",Format("tower.stage",stage.stage));
             Set("streak",Format("tower.streak",pageData.winStreak));
-            Set("reward",stage.cleared?locale.Resolve("tower.cleared"):Format("tower.points",stage.reward));
+            Set("reward",VictoryPreview(stage));
             Set("flagCost",Format("tower.flag_cost",pageData.flags));
             Set("feedback","");
 

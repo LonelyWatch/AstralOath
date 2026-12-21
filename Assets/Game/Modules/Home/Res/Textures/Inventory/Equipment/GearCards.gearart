@@ -665,6 +665,60 @@
       "setId": "critical",
       "slot": "weapon",
       "icon": "IcoEWeapoInse0063BDB"
+    },
+    {
+      "templateId": "eah31w",
+      "level": 88,
+      "grade": "epic",
+      "setId": "speed",
+      "slot": "weapon",
+      "icon": "IconEqWeaponArena026",
+      "textId": "eah31w"
+    },
+    {
+      "templateId": "eah31h",
+      "level": 88,
+      "grade": "epic",
+      "setId": "speed",
+      "slot": "helmet",
+      "icon": "IconEqHelmetArena026",
+      "textId": "eah31h"
+    },
+    {
+      "templateId": "eah31a",
+      "level": 88,
+      "grade": "epic",
+      "setId": "speed",
+      "slot": "armor",
+      "icon": "IconEqArmorArena026",
+      "textId": "eah31a"
+    },
+    {
+      "templateId": "eah31n",
+      "level": 88,
+      "grade": "epic",
+      "setId": "speed",
+      "slot": "necklace",
+      "icon": "IconEqNeckArena026",
+      "textId": "eah31n"
+    },
+    {
+      "templateId": "eah31r",
+      "level": 88,
+      "grade": "epic",
+      "setId": "speed",
+      "slot": "ring",
+      "icon": "IconEqRingArena026",
+      "textId": "eah31r"
+    },
+    {
+      "templateId": "eah31b",
+      "level": 88,
+      "grade": "epic",
+      "setId": "speed",
+      "slot": "boots",
+      "icon": "IconEqBootArena026",
+      "textId": "eah31b"
     }
   ],
   "sources": {

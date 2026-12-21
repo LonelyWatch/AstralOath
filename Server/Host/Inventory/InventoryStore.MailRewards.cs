@@ -43,6 +43,18 @@ internal sealed partial class InventoryStore
             await energy.Change(energyQuantity, operation, ct);
         foreach (var item in materials)
             await PostMaterial(connection, tx, player, operation, item.Key, item.Quantity, ct);
+        foreach (var buff in items.Where(item => item.Kind == "buff"))
+        {
+            if (buff.Key != "dailyGoldBoost" || buff.Quantity != 1)
+                throw new InvalidDataException("Invalid daily quest boost.");
+            // A second letter adds time to a running effect. Its multiplier never stacks.
+            using var boost = Command(connection, tx, """
+                INSERT INTO daily_gold_boost(player_id,realm_id,expires_at)
+                VALUES(@player,@realm,UTC_TIMESTAMP(6) + INTERVAL 1 HOUR)
+                ON DUPLICATE KEY UPDATE expires_at=GREATEST(expires_at,UTC_TIMESTAMP(6)) + INTERVAL 1 HOUR
+                """, player);
+            await boost.ExecuteNonQueryAsync(ct);
+        }
         await summon.PostMailRewards(connection, tx, player, items, operation, source, ct);
         if (equipment.Length > 0)
         {

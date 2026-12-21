@@ -274,7 +274,7 @@ namespace AstralOath.Client.Shop
         Sprite CurrencyArt(string currency) => string.IsNullOrEmpty(currency) || currency == "CNY" || currency=="free"
             ? null : view.Get<Image>("art." + currency).sprite;
 
-        Task ConfirmCommerce(ShopOfferDto offer)
+        Task ConfirmCommerce(ShopOfferDto offer,float? directoryY=null)
         {
             windows.ShowOverlay("shop/purchase", scope =>
             {
@@ -289,23 +289,37 @@ namespace AstralOath.Client.Shop
                     TicketOdds = TicketOdds
                 };
                 if (FadePanel != null) _ = FadePanel(purchase.Root, true);
-                closeModal = async () =>
+                async Task ClosePurchase()
                 {
                     if (binder.TryCloseChances()) return;
                     if (FadePanel != null && !await FadePanel(purchase.Root, false)) return;
                     if (!scope.Token.IsCancellationRequested) windows.CloseOverlay("shop/purchase");
+                }
+                closeModal = async () =>
+                {
+                    await ClosePurchase();
+                    if(directoryY.HasValue && scope.Token.IsCancellationRequested && !purchasePage.Token.IsCancellationRequested
+                        && page==purchasePage && generation==catalogRead && closeModal==null)
+                        await OpenDirectory(directoryY.Value);
                 };
                 scope.Add(() => { closeModal = null; });
                 var product=Product(offer);
                 binder.Open(scope, state, offer, product.icon, CurrencyArt(offer.currency),
-                    closeModal, async receipt =>
+                    ClosePurchase, async receipt =>
                     {
                         if (purchasePage.Token.IsCancellationRequested || page != purchasePage || generation != catalogRead) return;
                         generation = ++catalogRead;
-                        var next = await commerceRead(category, purchasePage.Token);
+                        ShopPageDto next;
+                        try { next = await commerceRead(category, purchasePage.Token); }
+                        catch (IOException) when (directoryY.HasValue && receipt.page.category==category)
+                        {
+                            // The exchange already committed. Keep the server's post-purchase quota if the refresh fails.
+                            next=receipt.page;
+                        }
                         purchasePage.Token.ThrowIfCancellationRequested();
                         if (page != purchasePage || generation != catalogRead) return;
                         Render(next);
+                        if(directoryY.HasValue && closeModal==null)await OpenDirectory(directoryY.Value);
                         Feedback(string.Format(locale.Resolve("shop.received"), offer.name));
                     }, token => commerceRead(commerceCategory, token),
                     async grant =>
@@ -313,7 +327,7 @@ namespace AstralOath.Client.Shop
                         if (purchasePage.Token.IsCancellationRequested || page != purchasePage) return;
                         ApplyCommerceCurrencies(grant.Receipt.page.currencies);
                         if (PurchaseReceived != null) await PurchaseReceived(grant);
-                    },product.stars);
+                    },product.stars,closeModal);
             });
             return Task.CompletedTask;
         }

@@ -47,6 +47,7 @@ def validate(data):
         if count == 0 and (not milestones or milestones[0] != 3): raise ValueError("A statless item must add its first stat at +3")
         number(grade["experienceRate"], Decimal("0.01"), 10); number(grade["estimatedRollPower"], Decimal("0.01"), 10)
     seen=set()
+    required_grades={}
     for level in data["levels"]:
         item_level=integer(level["itemLevel"],1,1000)
         if item_level in seen: raise ValueError("Duplicate equipment level")
@@ -55,16 +56,24 @@ def validate(data):
         for slot,mains in level["mains"].items():
             if not mains or not set(mains) <= MAIN_POOLS[slot]: raise ValueError("Invalid slot main kind")
             for value in mains.values(): integer(value,1,1000000)
-        if level["supported"]:
+        if "fixedGrade" in level:
+            if (not level["supported"] or level["fixedGrade"] != "epic" or
+                    any(len(mains) != 1 for mains in level["mains"].values()) or
+                    set(level["sourceItems"]) != set(SLOTS) or not level["rollBand"]):
+                raise ValueError("Fixed equipment needs one epic profile per slot and published roll weights")
+        elif level["supported"]:
             if set(level["estimatedSubRanges"]) != set(KINDS): raise ValueError("Incomplete raw substat ranges")
             for span in level["estimatedSubRanges"].values():
                 if number(span["min"],1) > number(span["max"],1): raise ValueError("Reversed substat range")
             for family in FAMILIES:
                 spans=[level["estimatedSubRanges"][kind] for kind in KINDS if FAMILY[kind]==family]
                 if any(span!=spans[0] for span in spans): raise ValueError("Shared stat family ranges must agree")
-            if level["rollBand"] is not None and level["rollBand"] not in data["rollBands"]: raise ValueError("Unknown official roll band")
-    for grades in data["rollBands"].values():
-        if set(grades)!={"rare","heroic","epic"}: raise ValueError("Official band requires all three published qualities")
+        if level["supported"] and level["rollBand"] is not None:
+            qualities={level["fixedGrade"]} if "fixedGrade" in level else {"rare","heroic","epic"}
+            required_grades.setdefault(level["rollBand"],set()).update(qualities)
+    if set(required_grades)!=set(data["rollBands"]): raise ValueError("Unknown or unused official roll band")
+    for band,grades in data["rollBands"].items():
+        if set(grades)!=required_grades[band]: raise ValueError("Incomplete official roll qualities")
         for families in grades.values():
             if set(families) != set(FAMILIES): raise ValueError("Incomplete official roll family")
             for choices in families.values():
@@ -103,6 +112,7 @@ def build(data):
     validate(data); profiles=[]; rolls=[]
     for level in data["levels"]:
         for grade in data["grades"]:
+            if "fixedGrade" in level and level["fixedGrade"] != grade["id"]: continue
             for slot, mains in level["mains"].items():
                 for kind,basis in mains.items():
                     pct=kind not in ("attack","health","defense","speed")
@@ -127,7 +137,9 @@ def build(data):
     for (level,grade,slot,kind),rows in grouped.items():
         identity="source-"+"-".join(map(str,(level,grade,slot,kind))); mains=",".join(str(r["mainValue"]) for r in rows); xp=",".join(str(r["xpThreshold"]) for r in rows); ok=level in supported
         lines.append(f'        new({cs(identity)}, {level}, {cs(grade)}, {cs(slot)}, {cs(kind)}, [{mains}], [{xp}], {str(ok).lower()}, '+('null' if ok else '"equipment_enhancement_cap"')+'),')
-    lines.extend(["    ];","    internal static EquipmentEnhancementRoll[] Rolls() =>","    ["])
+    drop_levels=" or ".join(str(level["itemLevel"]) for level in data["levels"] if level["supported"] and "fixedGrade" not in level)
+    lines.extend(["    ];",f"    internal static bool IsDungeonLevel(int level) => level is {drop_levels};",
+                  "    internal static EquipmentEnhancementRoll[] Rolls() =>","    ["])
     for row in rolls: lines.append('        new('+','.join([str(row['itemLevel']),cs(row['grade']),cs(row['family']),str(row['value']),str(row['weight'])])+'),')
     lines.extend(["    ];","    internal static EquipmentEnhancementMaterialRule[] Materials() =>","    ["])
     for row in data["materials"]: lines.append('        new('+cs(row['id'])+', ['+','.join(cs(s) for s in row['slots'])+'], '+str(row['experience'])+', '+str(row['goldPerUnit'])+'),')

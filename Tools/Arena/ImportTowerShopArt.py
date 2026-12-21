@@ -40,7 +40,7 @@ SHOP += ["img/" + name for name in ("_tap_select_blue3", "icon_menu_seasonalpack
 SHOP += [f"img/shop_icon_sale{percent}_s" for percent in range(10, 80, 10)]
 
 def import_season_directory(root, check):
-    # Config/Shop/Arena.json stores the eleven offers in display order, not chronology.
+    # Stable prefab library order, independent of the current season's live offers.
     directory = MODULES / "Shop/Res/Textures/Arena"
     for index, season in enumerate((17, 18, 21, 22, 24, 25, 26, 27, 19, 20, 23)):
         for slot in ("weapon", "helm", "armor", "neck", "ring", "boot"):

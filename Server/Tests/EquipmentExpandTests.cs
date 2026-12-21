@@ -76,6 +76,58 @@ public sealed class EquipmentExpandTests
     }
 
     [Fact]
+    public void ArenaSpeedGearUsesOnlyItsSixEpicProfilesAndFullEnhancementCurve()
+    {
+        var rows=EquipmentEnhancementCatalog.Rules.Profiles.Where(p=>p.ItemLevel==88).ToArray();
+        Assert.Equal(6,rows.Length);
+        Check("weapon","attack",103,new("attackPct",800,0),new("critDamageBp",700,0),new("critChanceBp",500,0),new("speed",5,0));
+        Check("helmet","health",553,new("attackPct",800,0),new("critDamageBp",700,0),new("critChanceBp",500,0),new("speed",5,0));
+        Check("armor","defense",62,new("healthPct",800,0),new("critDamageBp",700,0),new("critChanceBp",500,0),new("speed",5,0));
+        Check("boots","speed",9,new("attackPct",900,0),new("critDamageBp",800,0),new("critChanceBp",500,0),new("healthPct",800,0));
+        Check("necklace","critDamageBp",1400,new("attackPct",800,0),new("healthPct",800,0),new("critChanceBp",500,0),new("speed",5,0));
+        Check("ring","attackPct",1300,new("healthPct",800,0),new("critDamageBp",700,0),new("critChanceBp",500,0),new("speed",5,0));
+
+        void Check(string slot,string kind,int initial,params OwnedEquipmentStat[] stats)
+        {
+            var profile=Assert.Single(rows,p=>p.Slot==slot);
+            Assert.Equal($"source-88-epic-{slot}-{kind}",profile.Id);
+            Assert.True(profile.Supported);
+            Assert.Equal(initial,profile.MainValues[0]);
+            Assert.Equal(93_750,profile.XpThresholds[15]);
+            var item=new OwnedEquipment("instance","season",slot,"speed",88,0,"epic",new(kind,initial),stats,"hero",0,true);
+            foreach(var stat in stats)
+            {
+                Assert.Contains(stat.Kind,EquipmentEnhancementEngine.LegalSubstats(slot,kind));
+                Assert.NotEmpty(EquipmentEnhancementEngine.Distribution(88,"epic",stat.Kind));
+            }
+            var plan=EquipmentEnhancementEngine.Calculate(item,[new(slot is "necklace" or "ring"?"ma_est6j":"ma_est6e",7)],_=>0);
+            Assert.Equal(15,plan.After.EnhanceLevel);
+            Assert.Equal(initial*5,plan.After.MainStat.Value);
+            Assert.Equal(5,plan.After.Substats.Sum(stat=>stat.EnhancementCount));
+            Assert.Equal("hero",plan.After.EquippedHeroId);
+            Assert.Equal("speed",plan.After.SetId);
+            Assert.Equal("season",plan.After.TemplateId);
+        }
+    }
+
+    [Fact]
+    public void ArenaGearUsesTheLevel88EpicRollsWithoutAddingDungeonOrForgeTiers()
+    {
+        Assert.Equal(new[]{(3,49751),(4,49751),(5,498)},
+            EquipmentEnhancementEngine.Distribution(88,"epic","speed").Select(row=>(row.Value,row.Weight)));
+        Assert.Empty(EquipmentEnhancementEngine.Distribution(88,"heroic","speed"));
+        foreach(string slot in Slots)
+            Assert.False(DungeonEquipFactory.CanGenerate(88,"epic",slot,"speed"));
+        Assert.Throws<EntryProblem>(()=>DungeonEquipFactory.Make(88,"epic","weapon","speed",_=>throw new InvalidOperationException()));
+        Assert.DoesNotContain(DevelopmentEquipmentForge.Rules.Tiers,tier=>tier.ItemLevel==88);
+        var request=new GmForgeInput(88,0,"epic","speed","attack",
+            [new("attackPct",800,1),new("critDamageBp",700,1),new("critChanceBp",500,1),new("speed",5,1)]);
+        Assert.Throws<EntryProblem>(()=>DevelopmentEquipmentForge.Create("weapon",request));
+        Assert.Throws<EntryProblem>(()=>DevelopmentEquipmentForge.Create("weapon",request with
+            {RulesVersion=DevelopmentEquipmentForge.Rules.EnhancementRulesVersion}));
+    }
+
+    [Fact]
     public void CallerSeedReproducesAllRollsAndDifferentSeedsUseConfiguredChoices()
     {
         string Draw(int seed)

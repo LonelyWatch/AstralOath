@@ -31,7 +31,7 @@ namespace AstralOath.Client.Tests
     {
         [Serializable] private sealed class TowerCatalog { public CatalogStage[] stages; }
         [Serializable] private sealed class CatalogStage { public int stage,level,reward; public Defender[] defenders; }
-        [Serializable] private sealed class Defender { public int slot,stars; public string heroId; }
+        [Serializable] private sealed class Defender { public int slot,stars,awakenings; public string heroId; }
         [TestCase(1, "1")]
         [TestCase(10, "10")]
         [TestCase(60, "60")]
@@ -127,9 +127,11 @@ namespace AstralOath.Client.Tests
             {
                 var team=stage.defenders.OrderBy(hero=>hero.slot).ToArray();
                 return new TowerStageDto { stage=stage.stage,level=stage.level,reward=stage.reward,
-                    heroIds=team.Select(hero=>hero.heroId).ToArray(), heroStars=team.Select(hero=>hero.stars).ToArray() };
+                    heroIds=team.Select(hero=>hero.heroId).ToArray(), heroStars=team.Select(hero=>hero.stars).ToArray(),
+                    heroAwakenings=team.Select(hero=>hero.awakenings).ToArray() };
             }).ToArray() };
             table.highestCleared = 54; table.currentStage = 55; table.rankId = "master";
+            JsonUtility.FromJsonOverwrite("{\"winStreak\":2,\"nextWinBonus\":2}", table);
             table.playerRank=7;table.opponentRank=70;table.flags=5; table.playerName="test";
             foreach (var stage in table.stages) { stage.cleared = stage.stage < 55; stage.unlocked = stage.stage <= 55; }
             var heroes = new[] { "c1001", "c1005", secondHeroId }.Select((id, i) => new TowerHeroDto {
@@ -198,6 +200,8 @@ namespace AstralOath.Client.Tests
                     prepared = roster;
                     preparations++;
                 }));
+                binder.LastBattleReward = JsonUtility.FromJson<TowerRewardDto>(
+                    "{\"stage\":54,\"basePoints\":3,\"streakBonus\":1,\"creditedPoints\":4,\"winStreak\":2}");
                 await windows.ShowPageAsync(binder.OpenAsync);
                 string previewed = null;
                 var preview = new TaskCompletionSource<bool>();
@@ -208,8 +212,19 @@ namespace AstralOath.Client.Tests
                 Assert.That(table.stages.Length, Is.EqualTo(100));
                 Assert.That(rows.Length,Is.InRange(5,7),"Reuse the same small set of populated opponent plates.");
                 BindingMap StageRow(int stage) => rows.Single(r => r.Require<GameText>("label").text == string.Format(locale.Resolve("tower.stage"),stage));
+                var season = page.transform.Find(NodeLabel.Path("Season profile/Season")).GetComponent<GameText>();
+                season.ForceMeshUpdate();
+                Assert.That(season.GetParsedText(), Is.EqualTo("逐风赛季\n第1期"));
+                Assert.That(season.textInfo.lineCount, Is.EqualTo(2));
+                Assert.That(season.isTextTruncated, Is.False);
+                Assert.That(page.Require<GameText>("status").text, Is.EqualTo("第 54 关胜利　征服点 +4（基础 3，连胜 +1）"));
+                var selectedReward = page.Require<GameText>("stageReward");
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +3　连胜 +2"));
+                Assert.That(locale.Resolve("tower.formation_help"), Does.Not.Contain("首次获胜"));
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
+                await Capture("00-tower-return");
                 StageRow(54).Require<GameButton>("defender0").onClick.Invoke();
+                Assert.That(page.Require<GameText>("status").text, Is.EqualTo(string.Format(locale.Resolve("tower.stage_selected"), 54)));
                 Assert.That(previewed, Is.Null, "The first press selects another available stage.");
                 Assert.That(StageRow(54).Require<GameObject>("selected").activeSelf, Is.True);
                 var defender=StageRow(54).Require<GameButton>("defender0");
@@ -259,8 +274,15 @@ namespace AstralOath.Client.Tests
                 list.verticalNormalizedPosition=1;
                 list.onValueChanged.Invoke(list.normalizedPosition);
                 Assert.That(StageRow(1).Require<GameButton>("inspect").interactable,Is.True);
+                StageRow(1).Require<GameButton>("choose").onClick.Invoke();
+                Assert.That(page.Require<GameText>("currentStage").text, Is.EqualTo(string.Format(locale.Resolve("tower.target"), 1)));
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +1　连胜 +2"));
                 list.verticalNormalizedPosition=entryOffset;
                 list.onValueChanged.Invoke(list.normalizedPosition);
+                StageRow(55).Require<GameButton>("choose").onClick.Invoke();
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +3　连胜 +2"));
+                selectedReward.ForceMeshUpdate();
+                Assert.That(selectedReward.isTextTruncated, Is.False);
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
                 await Capture("01-tower-stage-55");
 
@@ -279,6 +301,8 @@ namespace AstralOath.Client.Tests
                 var defenders = table.stages[54].heroIds;
                 Assert.That(prepared, Is.EquivalentTo(defenders.Distinct()), "An empty formation may still prepare the known defenders.");
                 Assert.That(overlay.Require<GameObject>("scene").activeInHierarchy,Is.True);
+                Assert.That(overlay.Require<GameText>("streak").text, Is.EqualTo("连胜2次"));
+                Assert.That(overlay.Require<GameText>("reward").text, Is.EqualTo(selectedReward.text));
                 foreach (var side in new[] {"ally","enemy"})
                 {
                     for (int seat = 0; seat < 4; seat++)
@@ -444,6 +468,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(preparationOwner.Token.IsCancellationRequested, Is.True, "The overlay must end its own lease on close.");
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
+                Assert.That(overlay.Require<GameText>("reward").text, Is.EqualTo("征服点 +3　连胜 +2"),
+                    "Repeated wins retain both the stage reward and the advertised bonus.");
                 Assert.That(prepared, Is.EquivalentTo(table.stages[53].heroIds.Concat(new[]{"c1001",secondHeroId}).Distinct()));
                 Assert.That(preparationOwner.Token.IsCancellationRequested, Is.False);
                 Assert.That(overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Quick battle mode")),Is.Null);

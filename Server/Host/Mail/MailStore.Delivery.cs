@@ -51,6 +51,12 @@ internal sealed partial class MailStore
         await Lock(db, tx, player, ct);
         var now = await Utc(db, tx, ct);
         await Expire(db, tx, player, now, ct);
+        return await DeliverSystem(db, tx, player, source, letter, now, ct);
+    }
+
+    private static async Task<string> DeliverSystem(MySqlConnection db, MySqlTransaction tx, string player,
+        string source, MailFrozen letter, DateTime now, CancellationToken ct)
+    {
         string preview = NewId(), batch = NewId();
         var expiry = now.AddDays(letter.ExpiresInDays);
         await SavePreview(db, tx, preview, source, "system", letter, [player], 0, 0, now, ct);
@@ -127,13 +133,18 @@ internal sealed partial class MailStore
         await Execute(Sql(db, tx, "INSERT INTO mail_batch(batch_id,preview_id,expires_at,created_at) VALUES(@batch,@preview,@expiry,@now); INSERT INTO mail_batch_target(batch_id,player_id) SELECT @batch,player_id FROM mail_preview_recipient WHERE preview_id=@preview;", ("@batch", batch), ("@preview", preview), ("@expiry", expires), ("@now", now)), ct);
     }
 
+    private static async Task<int> AvailableSlots(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
+    {
+        using var q = OwnerSql(db, tx, player, "SELECT COUNT(*) FROM mail_delivery WHERE realm_id=@realm AND player_id=@player AND outcome='active';");
+        return Math.Max(0, 100 - Convert.ToInt32(await q.ExecuteScalarAsync(ct)));
+    }
+
     private static async Task<string> Deliver(MySqlConnection db, MySqlTransaction tx, string player, string batch, MailFrozen mail, DateTime expiry, DateTime now, CancellationToken ct)
     {
         if (expiry <= now)
             throw new EntryProblem(409, "mail_expired");
-        using (var q = OwnerSql(db, tx, player, "SELECT COUNT(*) FROM mail_delivery WHERE realm_id=@realm AND player_id=@player AND outcome='active';"))
-            if (Convert.ToInt32(await q.ExecuteScalarAsync(ct)) >= 100)
-                throw new EntryProblem(409, "mailbox_full");
+        if (await AvailableSlots(db, tx, player, ct) == 0)
+            throw new EntryProblem(409, "mailbox_full");
         string id = NewId();
         await Execute(OwnerSql(db, tx, player, "INSERT INTO mail_delivery(delivery_id,realm_id,player_id,batch_id,delivered_at,expires_at,frozen) VALUES(@id,@realm,@player,@batch,@now,@expiry,@frozen); UPDATE mail_batch_target SET outcome='delivered',error_code=NULL,delivery_id=@id WHERE batch_id=@batch AND player_id=@player;", ("@id", id), ("@batch", batch), ("@now", now), ("@expiry", expiry), ("@frozen", JsonSerializer.Serialize(mail, MailCatalog.Json))), ct);
         await Bump(db, tx, player, ct);

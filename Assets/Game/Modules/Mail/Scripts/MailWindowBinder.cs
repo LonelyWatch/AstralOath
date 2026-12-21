@@ -231,6 +231,13 @@ namespace AstralOath.Client.Mail
         }
         private string Owned(MailReward item) => item.kind=="energy"&&session.Summary?.energy!=null
             ? MailItemDescriptions.Owned(session.Summary.energy.balance):null;
+        private string ReceiptFooter(MailReward item)
+        {
+            if(item.key=="dailyGoldBoost" && DateTimeOffset.TryParse(session.Summary?.dailyGoldBoostUntil,
+                CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out var until))
+                return MailLabels.Format("boostUntil",until.ToLocalTime());
+            return Owned(item);
+        }
         private void BindAttachment(BindingScope owner,GameButton button,Image icon,MailReward item)
         {
             if(item==null)return;
@@ -340,7 +347,7 @@ namespace AstralOath.Client.Mail
                 Message=bulk?L("bulkResult"):rewards.Length>1?L("bundleResult"):null,
                 Items=rewards.Select(item=>new RewardNoticeBinder.Item
                 {
-                    Icon=RewardArt(item),Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=Owned(item),
+                    Icon=RewardArt(item),Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=ReceiptFooter(item),
                     Quantity=Number(item.quantity)
                 }).ToArray()
             },scope.Token);

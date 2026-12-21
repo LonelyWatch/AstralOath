@@ -20,6 +20,24 @@ def read(name):
 
 
 class EquipmentExpansionTests(unittest.TestCase):
+    def test_arena_profiles_use_only_their_fixed_grade_and_require_complete_sources(self):
+        source=json.loads((ROOT/"Config/Equipment/EnhanceRules.json").read_text("utf-8"))
+        level=next(row for row in source["levels"] if row["itemLevel"]==88)
+        self.assertEqual("epic",level["fixedGrade"])
+        rows=[r for r in read("EquiEnhancProfil5ED7.csv") if r["itemLevel"]=="88"]
+        self.assertEqual(6*16,len(rows))
+        self.assertEqual({"epic"},{r["grade"] for r in rows})
+        self.assertEqual(set(EquipEnhance.SLOTS),{r["slot"] for r in rows})
+        weights=[r for r in read("EquipEnhanceRollC21C.csv") if r["itemLevel"]=="88"]
+        self.assertEqual({"epic"},{r["grade"] for r in weights})
+        self.assertEqual(set(FAMILIES),{r["family"] for r in weights})
+        for key,update in (("missing source",lambda r:r["sourceItems"].pop("boots")),
+                           ("extra main",lambda r:r["mains"]["boots"].update(attack=100)),
+                           ("missing weights",lambda r:r.update(rollBand=None))):
+            invalid=copy.deepcopy(source)
+            update(next(row for row in invalid["levels"] if row["itemLevel"]==88))
+            with self.subTest(key=key),self.assertRaises(ValueError): EquipEnhance.build(invalid)
+
     def test_invalid_slot_main_and_missing_official_quality_are_rejected(self):
         source=json.loads((ROOT/"Config/Equipment/EnhanceRules.json").read_text("utf-8"))
         invalid_main=copy.deepcopy(source)

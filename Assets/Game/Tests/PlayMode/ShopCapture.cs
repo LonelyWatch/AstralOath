@@ -224,7 +224,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(map.Require<GameButton>("refresh").gameObject.activeInHierarchy,Is.EqualTo(id=="arena"));
                 var rows=list.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
                 var page=Page(id);
-                Assert.That(rows.Length,Is.EqualTo(page.offers.Length),id);
+                Assert.That(rows.Length,Is.EqualTo(id=="arena"?7:page.offers.Length),id);
                 if(id=="normal")
                     yield return Inspect(rows[1].Require<Image>("icon"),"normalHeld","energy",balances["energy"]);
                 if(id=="packs")

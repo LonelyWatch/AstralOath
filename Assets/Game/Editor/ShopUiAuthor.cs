@@ -28,6 +28,9 @@ namespace AstralOath.Editor
         [MenuItem("Tools/商店/校正目录外观")]
         public static void GenerateLook() => Update(Shop + "ShopWindow.prefab", ConfigureLook);
 
+        [MenuItem("Tools/商店/更新赛季兑换行")]
+        public static void GenerateSeason() => Update(Shop + "ShopWindow.prefab", ConfigureSeasonDirectory);
+
         [MenuItem("Tools/商店/更新购买与赛季装备目录")]
         public static void GeneratePurchaseAndSeasonDirectory()
         {
@@ -354,16 +357,35 @@ namespace AstralOath.Editor
         static void ConfigureDirectoryShade(GameButton dismiss)
         {
             dismiss.image.material = Q.Load<Material>(SourceOverlay.MaterialPath);
-            dismiss.image.color = new Color32(2, 2, 2, 230);
+            dismiss.image.color = new Color32(11, 11, 11, 221);
         }
 
         // shop goods list, 09:22–09:29. All positions use the original 720-high space.
         static void ConfigureSeasonDirectory(BindingMap map)
         {
             var modal = (RectTransform)map.Require<GameObject>("modal").transform;
+            var priceSkin = Q.Load<GameObject>(Shop+"ShopPurchase.prefab").GetComponent<BindingMap>().Require<Image>("costPlate");
+            var overlay = Q.Load<Material>(SourceOverlay.MaterialPath);
             if (modal.Find("SeasonDirectory"))
             {
-                ConfigureDirectoryShade(map.Require<BindingMap>("seasonDirectory").Require<GameButton>("dismiss"));
+                var existing=map.Require<BindingMap>("seasonDirectory");
+                ConfigureDirectoryShade(existing.Require<GameButton>("dismiss"));
+                var old=existing.transform.Find("Surface/Detail");
+                if(old)
+                {
+                    var entries=new SerializedObject(existing);
+                    var list=entries.FindProperty("entries");
+                    for(int n=list.arraySize-1;n>=0;n--)
+                    {
+                        var field=list.GetArrayElementAtIndex(n).FindPropertyRelative("component").objectReferenceValue;
+                        var t=field is GameObject go ? go.transform : (field as Component)?.transform;
+                        if(t && (t==old || t.IsChildOf(old))) list.DeleteArrayElementAtIndex(n);
+                    }
+                    entries.ApplyModifiedPropertiesWithoutUndo();
+                    Object.DestroyImmediate(old.gameObject);
+                }
+                Wallet(existing);
+                for(int i=0;i<6;i++) PriceRow(existing.Require<BindingMap>("piece"+i),i);
                 return;
             }
             var layer = Region(modal,"SeasonDirectory",0,0,1,1);
@@ -377,7 +399,6 @@ namespace AstralOath.Editor
             scaler.FindProperty("content").objectReferenceValue=surface;
             scaler.FindProperty("authoredHeight").floatValue=720;
             scaler.ApplyModifiedPropertiesWithoutUndo();
-            var overlay = Q.Load<Material>(SourceOverlay.MaterialPath);
             var frame = Art(surface,"Frame",Textures+"Standalone/Commerce/CashFrame.png",0,10,930,633,true);
             frame.raycastTarget=true;
             var subdued = new Color32(181,183,184,255);
@@ -387,6 +408,7 @@ namespace AstralOath.Editor
             var funds = Picture(Box(surface,"Currency",355,283,40,40),map.Require<Image>("art.conquest_point").sprite);
             Add(catalog,"currency",funds);
             Add(catalog,"balance",Label(surface,"Balance",396,282,44,34,22,Color.white,TextAlignmentOptions.MidlineRight));
+            Wallet(catalog);
             Add(catalog,"closeLabel",Label(surface,"CloseLabel",0,-333,300,42,17,new Color32(145,149,151,255),TextAlignmentOptions.Center));
             var viewport=Box(surface,"Equipment",0,-24,794,548);
             var hit=Picture(viewport,null);
@@ -460,25 +482,65 @@ namespace AstralOath.Editor
                 caption.fontSize=19;
                 Add(row,"action",action.Require<GameButton>("button"));
                 Add(row,"actionLabel",caption);
+                PriceRow(row,i);
             }
 
-            var detail=Box(surface,"Detail",-84,0,350,348);
-            Add(catalog,"detail",detail.gameObject);
-            var background=Art(detail,"Frame",Inventory+"Equipment/BoxEquip5.png",0,0,350,348,true);
-            background.pixelsPerUnitMultiplier=1.2f;
-            Icon(detail,catalog,-93,96,"detailIcon","detailSet");
-            Add(catalog,"grade",Label(detail,"Grade",54,117,180,34,18,accent));
-            Add(catalog,"detailName",Label(detail,"Name",54,79,180,42,19,Color.white));
-            Add(catalog,"detailSeason",Label(detail,"Season",0,25,272,32,18,subdued));
-            Art(detail,"Rule",Common+"Textures/Popup/Rule.png",0,2,282,8,true).color=new Color(1,1,1,.48f);
-            Add(catalog,"detailSetName",Label(detail,"SetName",0,-24,272,32,20,new Color32(242,208,100,255)));
-            var effect=Label(detail,"Effect",0,-89,272,92,17,subdued,TextAlignmentOptions.TopLeft);
-            effect.enableWordWrapping=true;
-            Add(catalog,"effect",effect);
-            Add(catalog,"hideDetail",Shortcut(Region(detail,"HideDetail",0,0,1,1),null));
-            detail.gameObject.SetActive(false);
             layer.gameObject.SetActive(false);
 
+            void Wallet(BindingMap owner)
+            {
+                owner.Require<Image>("currency").rectTransform.sizeDelta=new Vector2(55,55);
+                var title=owner.Require<GameText>("title");
+                title.fontSharedMaterial=CommonTitle();
+                owner.Require<GameText>("balance").fontSharedMaterial=title.fontSharedMaterial;
+                owner.Require<ScrollRect>("equipment").verticalScrollbar.GetComponent<RectTransform>().anchoredPosition=new Vector2(384,0);
+            }
+            Material CommonTitle()=>map.Require<GameText>("balance").fontSharedMaterial;
+
+            // 09:22.4, converted to the directory's 720-high design surface.
+            void PriceRow(BindingMap row,int index)
+            {
+                var line=(RectTransform)row.transform;
+                var action=(RectTransform)row.Require<GameButton>("action").transform;
+                line.anchoredPosition=new Vector2(0,-91-194*index);
+                var tile=(RectTransform)line.Find("Tile");
+                tile.sizeDelta=new Vector2(100,100);
+                row.Require<Image>("icon").rectTransform.sizeDelta=new Vector2(70,70);
+                var set=row.Require<Image>("set").rectTransform;
+                set.anchoredPosition=new Vector2(-281,-28);
+                set.sizeDelta=new Vector2(42,42);
+                var level=Label(line,"Level",-337,31,35,21,15,new Color32(255,221,128,255));
+                level.transform.SetSiblingIndex(row.Require<Image>("sale").transform.GetSiblingIndex());
+                Add(row,"level",level);
+                action.anchoredPosition=new Vector2(289,-25);
+                action.sizeDelta=new Vector2(194,65);
+                row.Require<GameText>("actionLabel").margin=new Vector4(80,0,0,0);
+                row.Require<GameText>("setName").gameObject.SetActive(false);
+                var kind=row.Require<GameText>("kind");
+                kind.color=new Color32(239,68,35,255);
+                foreach(var key in new[]{"kind","name","season"})
+                    row.Require<GameText>(key).fontSharedMaterial=CommonTitle();
+                var name=row.Require<GameText>("name");
+                name.fontSizeMax=name.fontSize=24;
+                Plate(Box(line,"PricePlate",289,30,188,50));
+                var currency=Picture(Box(line,"PriceIcon",220,30,50,50),map.Require<Image>("art.conquest_point").sprite);
+                Add(row,"currency",currency);
+                var price=Label(line,"Price",301,30,125,38,20,Color.white,TextAlignmentOptions.MidlineRight);
+                price.fontSharedMaterial=CommonTitle();
+                Add(row,"price",price);
+                Plate(Box(action,"QuotaPlate",-44,1,82,44));
+                Add(row,"stock",Label(action,"Stock",-44,1,70,36,19,new Color32(255,214,80,255),TextAlignmentOptions.Center));
+
+                void Plate(RectTransform rect)
+                {
+                    var image=Picture(rect,priceSkin.sprite);
+                    image.type=Image.Type.Sliced;
+                    image.preserveAspect=false;
+                    image.material=overlay;
+                    image.pixelsPerUnitMultiplier=priceSkin.pixelsPerUnitMultiplier;
+                    image.color=new Color(1,1,1,.55f);
+                }
+            }
             void Icon(RectTransform parent,BindingMap owner,float x,float y,string icon,string set)
             {
                 Art(parent,"Tile",Inventory+"Equipment/ItembgEquip5.png",x,y,94,94);

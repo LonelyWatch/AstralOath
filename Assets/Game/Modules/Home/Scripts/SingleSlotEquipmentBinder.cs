@@ -120,7 +120,11 @@ namespace AstralOath.Client.Home
                 view.Map.Require<Image>("popupPlate").sprite = view.Map.Require<Image>("popup_" + item.grade).sprite;
                 PaintSlotColumn(view, "popupItem", item, count);
                 var effect = readOnly && EquipmentSets.Contains(item.setId) ? L(item.setId + "SetEffect") : "";
-                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect);
+                // A template has no wearer or set progress. Keep the source stat glyph
+                // and use the full height available to the read-only information panel.
+                bool template=readOnly && string.IsNullOrEmpty(item.instanceId);
+                if(template)view.Map.Require<BindingMap>("popupItem").Require<GameText>("set").text=SetName(item.setId);
+                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect, template ? StatArt(item.mainStat) : null);
             }
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);

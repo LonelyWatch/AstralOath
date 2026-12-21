@@ -7,18 +7,23 @@
 三个行动力商品继续引用同一权威material=energy，显示角色用原商品大图，货币栏/钱包小图有独立映射。Labels.json是本轮通用数量和购买文案入口，ImportCommerce只更新所属稳定key并保留其它行。现金基础档与额外奖励的次数分别显示，payment=cash继续拒绝权威兑换；无支付或收据验证服务。[实际页面和事务核验](../../Docs/Delivery/CommerceSpectate.md)
 
 
-`Arena.json` 按商店横向列表的展示顺序排列。前六项使用征服点数兑换。`period` 决定每日、每周或不限购，`limit`、`price`、`quantity` 分别是限次、单次售价和发放数量。交易后的钱包、材料持有量和可兑换次数均取服务端回执。
+[Arena.json](Arena.json) 按展示顺序配置十二项征服点数商品。前六项保留魔罗戈拉、行动力及四种强化石。每日和每周限额按东八区零点和周一零点重置。
 
-## 赛季目录
+## 逐风赛季（第 1 期）
 
-十一项 `directory` 对应 66 个装备条目。`entries` 依次列武器、头盔、铠甲、项链、戒指、鞋子的简体中文装备名。不同赛季可复用装备名称。目录的 `quantity`、`price`、`limit` 均为零，`material` 为空。客户端用共用弹板查阅目录，服务端拒绝以目录 ID 兑换。
+后六项各为一件 88 级传说速度套装备。当季装备按原价出售，`listPrice` 和 `price` 均为 1800 征服点，六件共 10800 点。折扣仅适用于往季装备，当前只售第 1 期。各部位独立限购一次，`period=once`、`limit=1`、`quantity=1`。客户端将六项分组，兑换时使用所选部位的商品 ID。原有 `season0` 至 `season10` 展示目录已移除。
 
-用户提供的 `Screenrecorder-2026-11-28-20-01-10-182.mp4` 在 02:13 显示常规商品和第一批赛季卡片，在 02:14–02:16 横向滚动可见其他赛季名称及箱子图标。实际游戏画面存在左侧设备黑边。录像中没有打开赛季装备目录，项目采用通用弹板列出装备。各赛季原版兑换规则及限额没有据此配置。录屏日期取文件名，录屏时的游戏版本及速度设置未显示。
+| 商品 ID | 装备模板 | 名称 | 部位 | 初始主属性 |
+| --- | --- | --- | --- | --- |
+| `s1_speed_w` | `eah31w` | 荣耀斗士战斧 | 武器 | 攻击力 +103 |
+| `s1_speed_h` | `eah31h` | 荣耀斗士头盔 | 头盔 | 生命值 +553 |
+| `s1_speed_a` | `eah31a` | 荣耀斗士胸甲 | 铠甲 | 防御力 +62 |
+| `s1_speed_n` | `eah31n` | 荣耀斗士颈甲 | 项链 | 暴击伤害 +14% |
+| `s1_speed_r` | `eah31r` | 荣耀斗士拳套 | 戒指 | 攻击力 +13% |
+| `s1_speed_b` | `eah31b` | 荣耀斗士战靴 | 鞋子 | 速度 +9 |
 
-赛季分组取本地官方简中 `text/zhs/text.db` 的 `ns_pvp_group_<N>`。用 `db/equip_item.db` 对应赛季装备行的 `name` 键回查同一份简中表。按文件顺序，`season0` 至 `season10` 的 N 分别是 17、18、21、22、24、25、26、27、19、20、23。装备 ID 模板为 `eah<N+5><部位>`，部位依次为 `w/h/a/n/r/b`。物品的图标还包含赛季序号 `arenaNNN`，可独立交叉核对。
+`material` 和 `equipment.templateId` 必须一致。`equipment` 固定写入 +0 的主属性、四条副属性及对应的[强化档案](../Equipment/README.md#竞技场第-1-赛季专属强化)。副属性按原始 `val_init` 及来源顺序写入，百分比以基点表示，强化次数均为 0。名称和图标来自同一装备的简中名称及 `arena026` 图标。`description` 保留纯文案摘要。通用装备弹板读取结构化 `equipment`，评分由共享战斗库计算。修改数值时同步摘要，测试会逐条对照预览与实际入库结果。
 
-- 装备表本地审阅导出 `.artifacts/equipment-enhancement-research/equip_item.source.json` 的 SHA-256 为 `892e8732907966708ae03abd8027c81d3bcb2cadc3cadbf1c6ab4e961afa0380`。
-- 简中文本导出 `.artifacts/roster-data/text.zhs.json` 的 SHA-256 为 `723a4426b761a6e4ce80f7e85aeb930b023cbacdecf278be37435bfd4cf33301`。
-- 卡片原图位于只读来源 `D:/sevenepic/原始资源/shop`，文件前缀 `sp_selectbox_pvp_b_`。按十一项的顺序，后缀依次为 `immune`、`counter`、`penetrate`、`scar`、`cri_dmg`、`att`、`speed`、`acc`、`cri`、`res`、`max_hp`。参考帧为 `.artifacts/arena-tower-review/frame-133.jpg` 与 `frame-136.jpg`。
+本次核对来源为本地只读的 `equip_item`、`equip_stat` 与 `item_equip_stat_revision`。其中 `equip_item` 本地导出 SHA-256 为 `892e8732907966708ae03abd8027c81d3bcb2cadc3cadbf1c6ab4e961afa0380`，`equip_stat` 为 `e645bbae22bc1b963ca160d07544abe155a307e51973aac6d70bab8328da5a03`。服务运行仅依赖仓库配表及强化档案。
 
-`Server/Tests/ShopRulesTests.cs` 检查类目、赛季目录的只读数据和限购周期。`Assets/Game/Tests/PlayMode/ShopWindowPresentationTests.cs` 在实际商店预制上展示模拟回执提供的数据，检查十一个目录逐一打开和关闭、普通兑换刷新征服点数与剩余次数。设置环境变量 `ASTRAL_SHOP_CAPTURE_DIR` 会在该目录写入交易前、目录、交易后三帧。
+[服务端商店说明](../../Server/Host/Shop/README.md) 列出接口和订单处理规则。[商店回归](../../Server/Tests/ShopSeasonTests.cs) 核查六件实物、限购、并发、旧订单、满包与强化。

@@ -9,7 +9,8 @@ internal static class MailEndpoints
     internal static void AddMail(this IServiceCollection services)
     {
         services.AddSingleton(_ => MailCatalog.Load());
-        services.AddSingleton(p => new MailStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"), p.GetRequiredService<MailCatalog>()));
+        services.AddSingleton(p => new MailStore(p.GetRequiredService<IConfiguration>().GetConnectionString("MySql"),
+            p.GetRequiredService<MailCatalog>(), p.GetRequiredService<TimeProvider>()));
         services.AddSingleton<MailEventHub>();
         services.AddHostedService<MailWorker>();
     }

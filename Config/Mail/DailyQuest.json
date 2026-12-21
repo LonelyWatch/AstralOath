@@ -1,0 +1,14 @@
+{
+  "title": "每日任务奖励",
+  "body": "今日登录奖励已送达。领取后 1 小时内，战斗获得的金币增加 10%。",
+  "expiresInDays": 30,
+  "rewards": [
+    { "key": "friendship", "quantity": 50, "name": "友情点数", "icon": "token_friendpoint" },
+    { "key": "gold", "quantity": 140000, "name": "金币", "icon": "to_gold" },
+    { "key": "skystones", "quantity": 65, "name": "天空石", "icon": "to_crystal" },
+    { "key": "bookmarks", "quantity": 1, "name": "誓约书签", "icon": "to_covenant" },
+    { "key": "silverTransmitStones", "quantity": 1, "name": "银光传承石", "icon": "token_hero1" },
+    { "key": "reputation", "quantity": 80, "name": "声誉", "icon": "token_clan" },
+    { "key": "dailyGoldBoost", "quantity": 1, "name": "每日成就增益", "icon": "sp_daily_achieve_1" }
+  ]
+}

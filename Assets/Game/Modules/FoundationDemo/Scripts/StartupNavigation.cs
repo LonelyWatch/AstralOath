@@ -663,7 +663,7 @@ namespace AstralOath.Client.FoundationDemo
                 towerBattleToReturn = null;
                 var oldRank = profileSession.Self?.rank;
                 var oldCap = mailSession?.Summary?.energy?.naturalCap;
-                await ShowTowerAsync(token, waitForReadyFrame: false);
+                await ShowTowerAsync(token, waitForReadyFrame: false, lastBattleId: battleId);
                 await RefreshRankNoticeAsync(battleId, oldRank, oldCap);
                 return;
             }

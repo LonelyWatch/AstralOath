@@ -209,9 +209,14 @@ class GearDesigner:
         for piece in gear:
             add(piece["mainStat"]["kind"], piece["mainStat"]["value"])
         weights = {k: 1.55 - index * .12 for index, k in enumerate(priorities)}
-        weights["speed"] = 3.5 if role_id == "opener" else 2.2 if role_id in ("battery", "breaker") else weights.get("speed", 1)
+        if role_id == "opener" or pace >= 260:
+            weights["speed"] = 3.5
+        elif role_id in ("battery", "breaker"):
+            weights["speed"] = 2.2
 
         def merit(kind):
+            if kind == "critChanceBp" and current[kind] + self.roll(tier, kind) > 10000:
+                return float("-inf")
             return weights.get(kind, .34) * (target[kind] - current[kind]) / scales[kind]
 
         def apply_roll(piece, new):
@@ -251,6 +256,9 @@ def catalog():
     heroes = indexed(TABLES / "battle_heroes.csv", "id")
     growth = indexed(TABLES / "battle_growth_presets.csv", "id")
     awakenings = rows(TABLES / "battle_awakening_steps.csv")
+    specialties = indexed(TABLES / "BattleSpecialties.csv", "heroId")
+    artifact_catalog = ROOT / "Assets/Game/Modules/Home/Configs/ArtifactCatalog.json"
+    artifacts = {item["id"]: item for item in json.loads(artifact_catalog.read_text(encoding="utf-8-sig"))["templates"]}
     history, links = authored_sources()
     designer = GearDesigner()
     timeline = json.loads((ROOT / "Config/HeroRelease/Timeline.json").read_text(encoding="utf-8"))
@@ -261,6 +269,9 @@ def catalog():
     signatures = set()
     for row in rows(CONFIG / "formations.csv"):
         stage, level, source = (int(row[k]) for k in ("stage", "level", "sourceRow"))
+        reward = int(row["reward"])
+        if not 1 <= reward <= 1_000_000:
+            raise ValueError(f"Invalid victory reward at stage {stage}")
         if not 1 <= level <= 60 or (stages and level < stages[-1]["level"]):
             raise ValueError(f"Invalid or decreasing level at stage {stage}")
         if not 0 <= int(row["awakenings"]) <= level // 10:
@@ -271,6 +282,10 @@ def catalog():
         if len(ids) != 4 or len(set(ids)) != 4 or signature in signatures:
             raise ValueError(f"Duplicate / incomplete lineup at stage {stage}")
         signatures.add(signature)
+        artifact_level = int(row["artifactLevel"])
+        equipped = row["artifacts"].split()
+        if (not equipped and artifact_level != 0) or (equipped and (len(equipped) != 4 or not 1 <= artifact_level <= 30)):
+            raise ValueError(f"Invalid artifact level or slots at stage {stage}")
         defenders = []
         for slot, (hero_id, assignment) in enumerate(members, 1):
             role, _, individual_tier = assignment.partition("@")
@@ -281,15 +296,22 @@ def catalog():
             awakened = int(row["awakenings"])
             build = designer.build(hero, role, individual_tier or row["gearTier"])
             speed = int(growth[hero["growthPresetId"]]["speedMilli"]) // 1000
+            speed += int(specialties.get(hero_id, {}).get("speedFlat", 0))
             speed += sum(int(r["speedFlat"]) for r in awakenings if r["heroId"] == hero_id and int(r["rank"]) <= awakened)
             pieces = build["equipment"]
             speed_sets = {"speed": 2500, "revenge": 1200, "revenant": 1500, "weak": 1500}
             speed += speed * sum(bp for sid, bp in speed_sets.items()
                                  if sum(p["setId"] == sid for p in pieces) >= 4) // 10000
             speed += sum(s["value"] for p in pieces for s in [p["mainStat"], *p["substats"]] if s["kind"] == "speed")
-            defenders.append(dict(slot=slot, heroId=hero_id, role=role, stars=stars, awakenings=awakened,
-                                  buildId=build["id"], speed=speed))
-        stages.append(dict(stage=stage, level=level, reward=int(row["reward"]), defenders=defenders,
+            defender = dict(slot=slot, heroId=hero_id, role=role, stars=stars, awakenings=awakened,
+                            buildId=build["id"], speed=speed)
+            if equipped:
+                artifact = artifacts.get(equipped[slot - 1])
+                if not artifact or not artifact.get("effect") or artifact["heroClass"] != hero["heroClass"]:
+                    raise ValueError(f"Invalid artifact at stage {stage} slot {slot}")
+                defender.update(artifactId=artifact["id"], artifactLevel=artifact_level)
+            defenders.append(defender)
+        stages.append(dict(stage=stage, level=level, reward=reward, defenders=defenders,
                            sourceRow=source, sourceMembers=match_observation(ids, history[source], links),
                            speedOrder=[d["slot"] for d in sorted(defenders, key=lambda d: -d["speed"])],
                            tactic=row["tactic"], plan=row["plan"]))

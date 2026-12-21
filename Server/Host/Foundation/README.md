@@ -1,5 +1,7 @@
 # 服务端共享支持
 
+迁移 [077DailyQuest.sql](Migrations/077DailyQuest.sql) 为[每日任务邮件](../Mail/README.md#每日任务奖励)增加每日投递记录 `daily_quest_mail` 和增益到期记录 `daily_gold_boost`，并在 `hero_growth_item_config` 登记友情点数与声誉。运行账号需对两张新增表具有 SELECT、INSERT 和 UPDATE 权限。部署前使用迁移账号执行完整 `migrate`。已有账号从升级后首次登录或恢复有效会话开始记录，保留原有邮件与背包余额。
+
 `070Friends.sql` 新增区服内双向好友关系和操作回执表。启用前使用迁移账号执行完整 `migrate`。运行账号需要 `player_friend` 的 SELECT、INSERT、UPDATE、DELETE 和 `player_friend_operation` 的 SELECT、INSERT 权限，并沿用既有的玩家资料读取和游戏操作审计写入权限。资料查询也会读取好友关系。[好友接口](../Social/README.md#好友)
 
 `069HeroActions.sql` 新增单只英雄的标记表、传送价格表及明细，并登记银光传承石。运行账号需要读取价格、读写英雄标记、删除英雄、插入传送明细，以及既有材料流水和玩家资料的写权限。参见[英雄标记和传送](../Inventory/README.md#英雄标记和传送)。

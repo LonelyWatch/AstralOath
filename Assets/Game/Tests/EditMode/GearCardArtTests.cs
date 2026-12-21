@@ -75,6 +75,36 @@ namespace AstralOath.Client.Tests
             Assert.That(distinct.Count, Is.EqualTo(42));
         }
 
+        [TestCase("eah31w", "weapon", "IconEqWeaponArena026", "荣耀斗士战斧")]
+        [TestCase("eah31h", "helmet", "IconEqHelmetArena026", "荣耀斗士头盔")]
+        [TestCase("eah31a", "armor", "IconEqArmorArena026", "荣耀斗士胸甲")]
+        [TestCase("eah31n", "necklace", "IconEqNeckArena026", "荣耀斗士颈甲")]
+        [TestCase("eah31r", "ring", "IconEqRingArena026", "荣耀斗士拳套")]
+        [TestCase("eah31b", "boots", "IconEqBootArena026", "荣耀斗士战靴")]
+        public void ArenaSeasonGearKeepsItsArtAndTextWhenEquippedAndEnhanced(string id, string slot, string icon, string name)
+        {
+            var cards = AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset").gearCards;
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(GearCardImporter.Folder + icon + ".png");
+            var item = new EquipmentInventoryItem { templateId = id, slot = slot, grade = "epic", setId = "speed", itemLevel = 88 };
+            Assert.That(sprite, Is.Not.Null);
+            Assert.That(cards.TemplateIcon(id), Is.SameAs(sprite));
+            Assert.That(cards.Icon(item), Is.SameAs(sprite));
+            var textId = cards.TextId(item);
+            Assert.That(textId, Is.Not.Null.And.Not.Empty);
+            var key = "home.gear.item." + textId + ".";
+            var locale = JObject.Parse(File.ReadAllText("Assets/Game/Modules/Arena/Configs/ArenaZhHans.json"))["rows"]
+                .ToDictionary(row => (string)row["key"], row => (string)row["text"]);
+            Assert.That(locale[key + "name"], Is.EqualTo(name));
+            Assert.That(locale[key + "description"], Does.Contain("逐风赛季"));
+            item.equippedHeroId = "Hero";
+            item.enhanceLevel = 15;
+            Assert.That(cards.Icon(item), Is.SameAs(sprite));
+            Assert.That(cards.TextId(item), Is.EqualTo(textId));
+            item.templateId = "other_88";
+            Assert.That(cards.Icon(item), Is.Null);
+            Assert.That(cards.TextId(item), Is.Null);
+        }
+
         [Test]
         public void EquipmentTextCoversRegisteredGroupsAndSupportsIndependentTemplateOverrides()
         {

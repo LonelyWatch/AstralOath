@@ -31,6 +31,29 @@ BORDERS['_notification_num']=(13,9,15,9)
 def sha(p):return hashlib.sha256(__name_paths.read_path(p).read_bytes()).hexdigest()
 def guid(p):return uuid.uuid5(uuid.NAMESPACE_URL,'AstralOath/'+p.relative_to(ROOT).as_posix()).hex
 
+def import_daily_items():
+    """The shared item catalog supplies these sprites to mail and the inventory."""
+    raw = SourceOrigins(project=ROOT).resolve('SevenEpicRaw') / 'item'
+    items = (
+        ('token_clan', COMMON / 'ItemIcon/TokenClan.png', COMMON / 'ItemIcon/Friendship.png.meta',
+         '21df10c33864533cf17637559e5bdc08c1b593b90a1769ac26fcf5c89ad51927'),
+        ('sp_bfgold_b', OUT / 'Textures/Rewards/SpBfGoldB.png', OUT / 'Textures/Rewards/GmGift.png.meta',
+         '5ec2de38d75bea9bca1b890f1afaccb85ffd6b5bb42a5feb99594471096849da'),
+    )
+    for name, destination, template, digest in items:
+        source = raw / (name + '.png')
+        if sha(source) != digest:
+            raise ValueError('Verify daily reward icon before importing: ' + name)
+        target = __name_paths.write_path(destination)
+        meta = target.with_suffix('.png.meta')
+        if not target.exists() or sha(destination) != digest:
+            shutil.copyfile(source, target)
+        if not meta.exists():
+            settings = __name_paths.read_path(template).read_text(encoding='utf-8')
+            settings = re.sub(r'^guid: .*$', 'guid: ' + guid(destination), settings, flags=re.M)
+            meta.write_text(settings, encoding='utf-8', newline='\n')
+        print(name, __name_paths.project_path(destination), digest)
+
 def raster_effect_frames(frames,atlases,width=1024,height=192):
  import numpy as np
  from PIL import Image
@@ -107,6 +130,7 @@ class NoTexture:TextureLoader{public void Load(AtlasPage p,string path){}public 
  rows.append(dict(id='SingleRewardFrames',sources=[dict(path='effect/'+stem+ext,sha256=sha(source/(stem+ext)))for stem in single_names for ext in ['.scsp','.sct','.atlas']]+[dict(path='effect/'+stem+'.cfx',sha256=sha(source/(stem+'.cfx')))for stem in ['item_get_panel','item_get_panel_eff']],path=__name_paths.project_path(path),sha256=sha(path),frames=64,fps=30,cell=[768,192],layout=[4,16],sourceScale=.51,sampleTimes=[i/30 for i in range(64)]))
  return rows
 def main():
+ import_daily_items()
  RAW=SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
  from ImportSingleItemRewardAssets import migrate_legacy_assets
  migrate_legacy_assets()
@@ -144,4 +168,6 @@ def main():
  prepare_single_reward()
  (__name_paths.write_path(OUT/'mail-source.json')).write_text(json.dumps(dict(schemaVersion=1,assets=rows,notes='Native mail CSB caps and source hashes. Cover identity: img_event_3000days_1.webp and _frame_s.png, presentation only. Title source Spine sampled without runtime dependency; source particles use local deterministic randomness and calibrated units. Audio actual auditory review pending.'),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
  print(f'Imported {len(ART)} PNG + {len(AUDIO)} WAV, source hashes preserved.')
-if __name__=='__main__':main()
+if __name__=='__main__':
+ if sys.argv[1:]==['--daily-items']:import_daily_items()
+ else:main()
