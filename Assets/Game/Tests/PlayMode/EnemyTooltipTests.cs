@@ -67,7 +67,7 @@ namespace AstralOath.Client.Tests
             readonly RenderTexture target;
             readonly object panel;
             readonly string output;
-            public Fixture()
+            public Fixture(string monsterId="SpiritDBMon1",string element="dark",int level=30)
             {
                 Root=new GameObject("EnemyTooltip",typeof(RectTransform),typeof(Canvas));Root.layer=5;
                 var canvas=Root.GetComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;
@@ -84,16 +84,16 @@ namespace AstralOath.Client.Tests
                 // World-space capture rig needs the same explicit camera on its nested canvas.
                 parent.GetComponent<Canvas>().worldCamera=Camera;
                 var registry=new UIViewRegistry();registry.Register<HeroInformation>();var assets=new Assets();
-                var monster=AssetDatabase.LoadAssetAtPath<MonsterArt>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/SpiritDBMon1Art.asset");
+                var monster=AssetDatabase.LoadAssetAtPath<MonsterArt>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/"+monsterId+"Art.asset");
                 var glyphs=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
-                Assert.That(monster,Is.Not.Null);Assert.That(monster.skills.Length,Is.EqualTo(3));Assert.That(glyphs,Is.Not.Null);
+                Assert.That(monster,Is.Not.Null);Assert.That(monster.skills,Is.Not.Empty);Assert.That(glyphs,Is.Not.Null);
                 Action close=()=>social.GetMethod("Close",Private).Invoke(panel,null);
                 Func<BindingScope,Task> show=async scope=>
                 {
                     var create=social.GetMethod("CreateViewAsync",Private).MakeGenericMethod(typeof(HeroInformation));
                     var view=await (Task<HeroInformation>)create.Invoke(panel,new object[]{registry,assets,scope});
                     Map=view.Root.GetComponent<BindingMap>();
-                    navigation.GetMethod("BindDungeonEnemyDetails",Private).Invoke(null,new object[]{view,monster,30,"dark",glyphs,new Copy(),scope,close});
+                    navigation.GetMethod("BindDungeonEnemyDetails",Private).Invoke(null,new object[]{view,monster,level,element,glyphs,new Copy(),scope,close});
                     foreach(var item in Root.GetComponentsInChildren<Transform>(true))item.gameObject.layer=5;
                 };
                 Open=(Task)social.GetMethod("OpenAsync",Private).Invoke(panel,new object[]{show});
@@ -101,6 +101,7 @@ namespace AstralOath.Client.Tests
                 output=Environment.GetEnvironmentVariable("ASTRAL_ENEMY_TOOLTIP_OUT");
                 if(!string.IsNullOrWhiteSpace(output))
                 {
+                    if(monsterId!="SpiritDBMon1")output=output+"-"+monsterId;
                     output=Path.GetFullPath(output);
                     if(!output.StartsWith("D:",StringComparison.OrdinalIgnoreCase)||Directory.Exists(output))throw new InvalidDataException("Use a fresh D-drive tooltip capture directory.");
                     Directory.CreateDirectory(output);
@@ -139,6 +140,39 @@ namespace AstralOath.Client.Tests
             Assert.That(task.IsCompleted,Is.True);task.GetAwaiter().GetResult();
         }
         [UnityTest]
+        public IEnumerator IronSkeletonPreviewFitsTheWholeHeadWeaponAndFeet()
+        {
+            using var f=new Fixture("SkeletonIC","ice",60);yield return Wait(f.Open);yield return null;
+            float shownBy=Time.realtimeSinceStartup+3;
+            while(f.Map.GetComponentsInParent<CanvasGroup>().Any(group=>group.alpha<.999f)&&Time.realtimeSinceStartup<shownBy)
+                yield return null;
+            Canvas.ForceUpdateCanvases();
+            var surface=f.Map.Require<RawImage>("animated");
+            var texture=surface.texture as RenderTexture;
+            Assert.That(texture,Is.Not.Null);
+            Assert.That(texture.width/(float)texture.height,Is.EqualTo(surface.rectTransform.rect.width/surface.rectTransform.rect.height).Within(.002f));
+            var previous=RenderTexture.active;
+            var readback=new Texture2D(texture.width,texture.height,TextureFormat.RGBA32,false);
+            try
+            {
+                RenderTexture.active=texture;readback.ReadPixels(new Rect(0,0,texture.width,texture.height),0,0);readback.Apply();
+                var pixels=readback.GetPixels32();int left=texture.width,right=-1,top=-1,bottom=texture.height;
+                for(int i=0;i<pixels.Length;i++)
+                {
+                    if(pixels[i].a<32)continue;
+                    int x=i%texture.width,y=i/texture.width;
+                    left=Math.Min(left,x);right=Math.Max(right,x);bottom=Math.Min(bottom,y);top=Math.Max(top,y);
+                }
+                float fill=Mathf.Max((right-left+1f)/texture.width,(top-bottom+1f)/texture.height);
+                f.Save(new{texture.width,texture.height,left,right,bottom,top,fill});
+                f.Capture(-3);
+                Assert.That(fill,Is.InRange(.56f,.94f),"Fit the whole silhouette without shrinking it to a thumbnail.");
+                Assert.That(Math.Min(left,texture.width-1-right),Is.GreaterThan(texture.width*.025f),"Weapon must be within the panel.");
+                Assert.That(Math.Min(bottom,texture.height-1-top),Is.GreaterThan(texture.height*.025f),"Leave room above the helmet and below the feet.");
+            }
+            finally{RenderTexture.active=previous;Object.DestroyImmediate(readback);}
+        }
+        [UnityTest]
         public IEnumerator OriginalEnemySkillCardsCentreOnTheirActualVisibleIcons()
         {
             using var f=new Fixture();yield return Wait(f.Open);yield return null;Canvas.ForceUpdateCanvases();
@@ -148,6 +182,7 @@ namespace AstralOath.Client.Tests
                 yield return null;
             f.Capture(-1);
             var monster=AssetDatabase.LoadAssetAtPath<MonsterArt>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/SpiritDBMon1Art.asset");
+            Assert.That(monster.skills.Length,Is.EqualTo(3));
             Assert.That(f.Map.Require<Image>("skillIcon0").sprite,Is.EqualTo(monster.skills.Single(x=>x.passive).icon));
             Assert.That(f.Bounds(f.Map.Require<Image>("skillIcon0").rectTransform).center.y,Is.EqualTo(-27f).Within(6f));
             var immunity=f.Map.Require<BindingMap>("enemyImmunity");

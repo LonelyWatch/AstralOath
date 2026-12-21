@@ -148,8 +148,9 @@ namespace AstralOath.Client.BattleScene
             if (inspectionPrefab) inspection = new InspectionPanel(inspectionPrefab, (RectTransform)hud.transform);
             camera = hud.GetComponentInParent<Canvas>().worldCamera;
             skills = catalog.skills.ToDictionary(skill => skill.id, StringComparer.Ordinal);
-            openingResources = new HashSet<string>(catalog.effects.Where(row => row.phase == "before_attack" &&
-                row.operation == "resource_gain_on_cast").Select(row => row.skillId), StringComparer.Ordinal);
+            openingResources = new HashSet<string>(catalog.skills.Where(row =>
+                row.resourceGain > 0 || row.resourceGainWhenBuffed > 0 || row.resourceCost > 0)
+                .Select(row => row.id), StringComparer.Ordinal);
             openingBuffs = catalog.effects.Where(row => row.phase == "before_attack" && row.operation == "apply_status")
                 .ToLookup(row => row.skillId, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
@@ -637,8 +638,10 @@ namespace AstralOath.Client.BattleScene
             get
             {
                 if (playback.Count != 0 || HasActionPresentation || waveTransition?.IsRunning==true) return true;
-                // Wait for the bodies. Particle tails keep their own clock under the result crest.
-                foreach (var view in views.Values) if (view.BlocksNextAction) return true;
+                // Only a terminal result may overlap the last part of the fade.
+                foreach (var view in views.Values)
+                    if (view.BlocksNextAction && (view.BlocksResult || Snapshot.Outcome == BattleOutcome.InProgress))
+                        return true;
                 return false;
             }
         }
@@ -1240,7 +1243,7 @@ namespace AstralOath.Client.BattleScene
                     presentingNextTurn = false;
                     if (item.Origin == BattleActionOrigin.Primary)
                     {
-                        turnHud.SetReadiness(item.SourceId, 0);
+                        turnHud.BeginActor(item.SourceId);
                         // An accepted batch may already end on another turn or wave. Move the
                         // panel only when this turn actually starts playing, not on the preceding
                         // skill's tail or when a counter, dual attack or passive joins it.
@@ -1294,11 +1297,15 @@ namespace AstralOath.Client.BattleScene
                     {
                         foreach (var opening in actionEvents)
                         {
-                            if (opening.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.TurnEnded or BattleFlowEventKind.WaveStarted) break;
+                            if (opening.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.TurnEnded or
+                                BattleFlowEventKind.TurnStarted or BattleFlowEventKind.WaveStarted) break;
                             if (opening.Kind != BattleFlowEventKind.ResourceChanged || opening.SourceId != item.SourceId ||
                                 opening.TargetId != item.SourceId) continue;
                             PresentResource(opening);
                             presentedOpeningEvents.Add(opening);
+                            // Only the first payment is the cast. A reactive gain from
+                            // a different event in the same action keeps its own timing.
+                            break;
                         }
                     }
                     var timing = skillPresentation.Begin(item.PresentationId, views[item.SourceId].Actor, primary, targets);
@@ -1339,9 +1346,6 @@ namespace AstralOath.Client.BattleScene
                             break;
                         case BattleActionOrigin.DualAttack:
                             casterView.ShowEffectWord(EffectWordLabel("battle.feedback.dual_attack"));
-                            break;
-                        case BattleActionOrigin.ExtraAttack:
-                            casterView.ShowEffectWord(EffectWordLabel("battle.feedback.extra_attack"));
                             break;
                     }
                     break;
@@ -1493,7 +1497,7 @@ namespace AstralOath.Client.BattleScene
                         });
                     break;
                 case BattleFlowEventKind.TurnSkipped:
-                    turnHud.SetReadiness(item.SourceId, 0);
+                    turnHud.BeginActor(item.SourceId);
                     displayedActor = PresentationUnit(item.SourceId);
                     ShowActorPortrait(displayedActor);
                     SetPlayerControlsVisible(false);
@@ -1749,7 +1753,7 @@ namespace AstralOath.Client.BattleScene
                 button.interactable = CanAct && skill != null && CanPreviewSkill(skill);
                 bool passive = skill?.target == "passive";
                 turnHud.SetSkillStyle(index, passive, skill?.cooldownTurns ?? 0,
-                    skill == null || BattleSkillResolver.IsSkillVisibleInForm(actor, skill.id));
+                    skill == null || BattleSkillResolver.IsSkillVisibleInForm(actor, skill.id), skill?.soulBurnCost ?? 0);
                 image.color = button.interactable || turns > 0 || passive ? Color.white : new Color(0.45f, 0.45f, 0.45f, 1f);
                 turnHud.SetCooldown(index++, turns);
             }
@@ -2227,7 +2231,8 @@ namespace AstralOath.Client.BattleScene
 
             public bool IsDying => death?.IsRunning == true;
             public bool DeathStarted => deathStarted;
-            public bool BlocksNextAction => deathStarted && !death.BodyComplete;
+            public bool BlocksNextAction => deathStarted && death != null && !death.BodyComplete;
+            public bool BlocksResult => deathStarted && death != null && !death.ReadyForResult;
             internal void SetBossMarkerHidden(bool value)=>status.UsesBossHeader=value;
 
             private Vector3 StatusAnchor()

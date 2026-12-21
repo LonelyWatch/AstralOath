@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
 using Unity.Profiling;
 using Stopwatch = System.Diagnostics.Stopwatch;
@@ -128,8 +129,16 @@ namespace AstralOath.Client.Bootstrap
             InitializeAsync(assets, addresses, absentJapaneseKeys, aliases, 0);
 
         // Zero preserves the native default for battles and replays. Independent previews opt in.
-        public async Task InitializeAsync(IAssetService assets, IEnumerable<string> addresses,
+        public Task InitializeAsync(IAssetService assets, IEnumerable<string> addresses,
             IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed)
+            => InitializeBanksAsync(assets, addresses, absentJapaneseKeys, aliases, randomSeed, false);
+
+        public Task InitializePreviewAsync(IAssetService assets, IEnumerable<string> addresses,
+            IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed)
+            => InitializeBanksAsync(assets, addresses, absentJapaneseKeys, aliases, randomSeed, true);
+
+        private async Task InitializeBanksAsync(IAssetService assets, IEnumerable<string> addresses,
+            IEnumerable<string> absentJapaneseKeys, IEnumerable<JapaneseProgrammerAlias> aliases, uint randomSeed, bool preview)
         {
             if (disposed) throw new ObjectDisposedException(nameof(FmodCharacterAudioService));
             if (initializationStarted) throw new InvalidOperationException("FMOD 初始化只能执行一次");
@@ -163,11 +172,15 @@ namespace AstralOath.Client.Bootstrap
                 {
                     assetsLifetime.Token.ThrowIfCancellationRequested();
                     var bytes = await assets.LoadAsync<TextAsset>(address, assetsLifetime);
+                    assetsLifetime.Token.ThrowIfCancellationRequested();
+                    var flags = preview ? FMOD.Studio.LOAD_BANK_FLAGS.NONBLOCKING : FMOD.Studio.LOAD_BANK_FLAGS.NORMAL;
+                    FMOD.Studio.Bank bank;
                     using (BankMarker.Auto())
                     {
-                        Check(studio.loadBankMemory(bytes.bytes, FMOD.Studio.LOAD_BANK_FLAGS.NORMAL, out var bank), address);
+                        Check(LoadBank(bytes, flags, out bank), address);
                         banks.Add(bank);
                     }
+                    if (preview) await WaitForBankAsync(bank, address, assetsLifetime.Token);
                 }
                 Check(studio.flushCommands(), "flushCommands");
                 foreach (var entry in japaneseAliases)
@@ -185,6 +198,41 @@ namespace AstralOath.Client.Bootstrap
                 Dispose();
                 throw;
             }
+        }
+
+        private async Task WaitForBankAsync(FMOD.Studio.Bank bank, string address, CancellationToken token)
+        {
+            var deadline = Time.realtimeSinceStartupAsDouble + 10d;
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                Check(bank.getLoadingState(out var state), address);
+                if (state == FMOD.Studio.LOADING_STATE.LOADED) return;
+                if (state != FMOD.Studio.LOADING_STATE.LOADING)
+                    throw new InvalidOperationException($"FMOD bank {address}: {state}");
+                if (Time.realtimeSinceStartupAsDouble >= deadline) throw new TimeoutException(address);
+                // This service owns a synchronous-update Studio system. Pump only
+                // on its owner thread and never expose a partially loaded bank.
+                Check(studio.update(), "update");
+                await Task.Yield();
+            }
+        }
+
+        private unsafe FMOD.RESULT LoadBank(TextAsset asset, FMOD.Studio.LOAD_BANK_FLAGS flags, out FMOD.Studio.Bank bank)
+        {
+            // GetData borrows the TextAsset's native storage. Both FMOD overloads use
+            // LOAD_MEMORY, so the synchronous call makes FMOD's own copy before it
+            // returns. Never retain this pointer or use it for LOAD_MEMORY_POINT.
+            var data = asset.GetData<byte>();
+            if (data.Length == 0)
+            {
+                bank = default;
+                return FMOD.RESULT.ERR_FILE_BAD;
+            }
+            var pointer = (IntPtr)NativeArrayUnsafeUtility.GetUnsafeReadOnlyPtr(data);
+            var result = studio.loadBankMemory(pointer, data.Length, flags, out bank);
+            GC.KeepAlive(asset);
+            return result;
         }
 
         private void RegisterJapaneseAliases(IEnumerable<JapaneseProgrammerAlias> aliases)

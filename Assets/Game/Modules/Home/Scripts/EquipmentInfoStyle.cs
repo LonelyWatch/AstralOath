@@ -23,7 +23,9 @@ namespace AstralOath.Client.Home
         internal static void PaintBag(BindingMap gear, BindingMap bag, string grade)
         {
             var single = gear.Require<BindingMap>("singleSlot");
-            bag.Require<Image>("plate").sprite = single.Require<Image>("popup_" + grade).sprite;
+            var plate = bag.Require<Image>("plate");
+            plate.sprite = single.Require<Image>("popup_" + grade).sprite;
+            plate.material = single.Require<Image>("popupPlate").material;
             var quality = bag.Require<GameText>("quality");
             Header(quality, bag.Require<GameText>("name"), InsetX, InsetY);
         }
@@ -55,7 +57,6 @@ namespace AstralOath.Client.Home
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             var bag = browser.Require<BindingMap>("bagPane");
-            item.Require<GameText>("grade").fontSharedMaterial = bag.Require<GameText>("quality").fontSharedMaterial;
             item.Require<GameText>("name").fontSharedMaterial = bag.Require<GameText>("name").fontSharedMaterial;
             if (readOnly)
             {
@@ -76,7 +77,8 @@ namespace AstralOath.Client.Home
                     label.name = "SetEffect";
                     label.gameObject.SetActive(true);
                     label.raycastTarget = false;
-                    Text(label, templateStat ? 34 : 22, new Color32(200,194,192,255), single.Require<GameText>("title").fontSharedMaterial,
+                    Text(label, templateStat ? 35 : 22, templateStat ? Muted : new Color32(200,194,192,255),
+                        templateStat ? item.Require<GameText>("grade").fontSharedMaterial : single.Require<GameText>("title").fontSharedMaterial,
                         TextAlignmentOptions.TopLeft);
                     label.enableWordWrapping = true;
                     label.text = effect;
@@ -86,7 +88,7 @@ namespace AstralOath.Client.Home
                 }
                 else if (existing) existing.gameObject.SetActive(false);
                 var body = (RectTransform)panel.parent;
-                float heightWithPadding = bottom + (templateStat ? 61 : 36);
+                float heightWithPadding = bottom + (templateStat ? 72 : 36);
                 body.sizeDelta = new Vector2(body.sizeDelta.x, heightWithPadding * Unit);
                 Box(panel, PopupInset - InsetX, -InsetY, FrameWidth / Unit, heightWithPadding + 2 * InsetY);
                 return;
@@ -106,37 +108,40 @@ namespace AstralOath.Client.Home
             return image.rectTransform;
         }
 
+        static readonly Color32 Muted = new Color32(152,149,148,255);
+
         static void Content(BindingMap single, BindingMap item, BindingMap rows, bool bag, float extra, float setTop = 689, Sprite templateStat = null)
         {
             float x = bag ? InsetX : PopupInset, y = bag ? InsetY : 0;
             var detail = item.Require<GameObject>("detail").transform;
             var card = item.Require<BindingMap>(bag ? "thumbnail" : "card");
             card.Require<GameButton>("select").KeepBrightnessWhenDisabled = true;
-            if (templateStat) Box((RectTransform)card.transform.parent.parent, x + 34, 36, 192, 192);
+            if (templateStat) Box((RectTransform)card.transform.parent.parent, x + 34, 36, 199, 199);
             else Box((RectTransform)card.transform.parent.parent, x + 40, y + 62, 143, 143);
 
-            var material = single.Require<GameText>("title").fontSharedMaterial;
             var grade = item.Require<GameText>(bag ? "quality" : "grade");
+            var material = templateStat ? grade.fontSharedMaterial : single.Require<GameText>("title").fontSharedMaterial;
             var name = item.Require<GameText>("name");
             if (templateStat)
             {
-                Text(grade, 34, grade.color, material);
-                Text(name, 36, Color.white, material);
-                Box(grade.rectTransform, x + 246, 53, 365, 54);
-                Box(name.rectTransform, x + 246, 103, 365, 58);
+                Text(grade, 36, grade.color, material);
+                Text(name, 37, Color.white, material);
+                Box(grade.rectTransform, x + 249, 54, 365, 54);
+                Box(name.rectTransform, x + 249, 103, 365, 58);
             }
             else Header(grade, name, x, y);
             var description = item.Require<GameText>("description");
             Box(description.rectTransform, x + 46, templateStat ? 237 : y + 214, 558, templateStat ? 136 : 90);
-            Text(description, templateStat ? 33 : 21, new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
+            Text(description, templateStat ? 34 : 21, templateStat ? new Color32(143,117,116,255) : new Color32(155,133,132,255), material, TextAlignmentOptions.TopLeft);
             description.enableWordWrapping = true;
 
             float mainTop = templateStat ? 378 : y + 311 + extra * .25f;
             float mainHeight = templateStat ? 88 : 65;
-            Band(detail, bag ? "MainStatHighlight" : "MainPropertyBand", x + 31, mainTop, mainHeight, 10);
+            Band(detail, bag ? "MainStatHighlight" : "MainPropertyBand", x + (templateStat ? 36 : 31), mainTop, mainHeight, 10, templateStat ? 583 : 588);
             var main = rows.Require<BindingMap>(bag ? "bagMain" : "main");
-            Box((RectTransform)main.transform, x + 47, mainTop, 558.5f, mainHeight);
-            Row(main, material, Color.white, templateStat ? 40 : 29.5f, templateStat ? 43 : 30.5f, true);
+            float rowLeft = x + (templateStat ? 50 : 47), rowWidth = templateStat ? 548 : 558.5f;
+            Box((RectTransform)main.transform, rowLeft, mainTop, rowWidth, mainHeight);
+            Row(main, material, Color.white, templateStat ? 41 : 29.5f, templateStat ? 44 : 30.5f, true);
             var glyph = detail.Find("TemplateMainIcon");
             if (templateStat)
             {
@@ -147,8 +152,8 @@ namespace AstralOath.Client.Home
                 image.gameObject.SetActive(true);
                 image.preserveAspect = true;
                 image.raycastTarget = false;
-                Box(image.rectTransform, x + 48, mainTop + 19, 49, 49);
-                main.Require<GameText>("label").margin = new Vector4(56 * Unit, 0, 0, 0);
+                Box(image.rectTransform, x + 51, mainTop + 21, 49, 49);
+                main.Require<GameText>("label").margin = new Vector4(59 * Unit, 0, 0, 0);
             }
             else if (glyph)
             {
@@ -156,26 +161,34 @@ namespace AstralOath.Client.Home
                 main.Require<GameText>("label").margin = Vector4.zero;
             }
 
-            float subTop = templateStat ? 478 : y + 392 + extra * .35f;
+            float subTop = templateStat ? 482 : y + 392 + extra * .35f;
             for (int i = 0; i < 4; i++)
             {
                 var sub = rows.Require<BindingMap>((bag ? "bagSub" : "sub") + i);
-                if (i == 0) Box((RectTransform)sub.transform.parent, x + 47, subTop, 558.5f, templateStat ? 313 : 245 + extra * .4f);
+                if (i == 0) Box((RectTransform)sub.transform.parent, rowLeft, subTop, rowWidth, templateStat ? 324 : 245 + extra * .4f);
                 Height(sub, templateStat ? 54 : 37 + extra * .075f);
-                Row(sub, material, new Color32(200,194,192,255), templateStat ? 34 : 25.8f, templateStat ? 39 : 30.5f, valueColor: new Color32(224,217,216,255));
+                Row(sub, material, templateStat ? Muted : new Color32(200,194,192,255), templateStat ? 35 : 25.8f,
+                    templateStat ? 39 : 30.5f, valueColor: templateStat ? Muted : new Color32(224,217,216,255));
             }
             var score = rows.Require<BindingMap>(bag ? "bagScore" : "score");
-            Height(score, templateStat ? 97 : 76 + extra * .1f);
+            Height(score, templateStat ? 103 : 76 + extra * .1f);
             Row(score, material, new Color32(255,226,103,255), templateStat ? 36 : 27.8f, templateStat ? 40 : 30);
-            score.Require<GameText>("value").margin = new Vector4(0, 0, -1.8f, 0);
+            score.Require<GameText>("value").margin = new Vector4(0, 0, templateStat ? 0 : -1.8f, 0);
 
-            Band(detail, "SetBand", x + 31, y + setTop + extra, 63, 5);
+            if (!bag)
+            {
+                var rule = (RectTransform)detail.Find("ScoreRule");
+                rule.gameObject.SetActive(templateStat);
+                if (templateStat) Box(rule, x + 33, setTop - 28, 584, 14);
+                detail.Find("SetBand").gameObject.SetActive(!templateStat);
+            }
+            if (!templateStat) Band(detail, "SetBand", x + 31, y + setTop + extra, 63, 5);
             var emblem = item.Require<Image>("setIcon");
-            float emblemSize = templateStat ? 80 : 60;
-            Box(emblem.rectTransform, x + 42, y + setTop + 2 + extra, emblemSize, emblemSize);
+            float emblemSize = templateStat ? 90 : 60;
+            Box(emblem.rectTransform, x + (templateStat ? 32 : 42), y + setTop + (templateStat ? -1 : 2) + extra, emblemSize, emblemSize);
             emblem.preserveAspect = true;
             var set = item.Require<GameText>("set");
-            Box(set.rectTransform, x + emblemSize + 43.5f, y + setTop - 3 + extra, 446, emblemSize + 8);
+            Box(set.rectTransform, x + (templateStat ? 127 : emblemSize + 43.5f), y + setTop - (templateStat ? 7 : 3) + extra, 446, emblemSize + 8);
             Text(set, templateStat ? 36 : 25.5f, Color.white, material);
             set.richText = true;
         }
@@ -283,10 +296,10 @@ namespace AstralOath.Client.Home
             }
         }
 
-        static void Band(Transform root, string key, float x, float y, float height, float alpha)
+        static void Band(Transform root, string key, float x, float y, float height, float alpha, float width = 588)
         {
             var image = root.Find(key).GetComponent<Image>();
-            Box(image.rectTransform, x, y, 588, height);
+            Box(image.rectTransform, x, y, width, height);
             // In linear mode a 5/255 white overlay quantizes to zero in the UI
             // vertex color. Use one alpha step with a softer tint instead.
             image.color = QualitySettings.activeColorSpace == ColorSpace.Linear

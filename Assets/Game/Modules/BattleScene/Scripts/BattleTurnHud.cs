@@ -160,11 +160,7 @@ namespace AstralOath.Client.BattleScene
             {
                 var old=portraits[id];Remove(old.Root);Remove(old.Detail.Root);portraits.Remove(id);
             }
-            // The outgoing portrait wraps to the head of the rail before the next natural tick.
-            if (activeId != null && activeId != snapshot.CurrentActorId &&
-                portraits.TryGetValue(activeId, out var outgoing) && !details.gameObject.activeSelf)
-                outgoing.RestartRail(TrackTop);
-            activeId = snapshot.CurrentActorId;
+            SwitchActor(snapshot.CurrentActorId);
             foreach (var unit in snapshot.Units)
             {
                 if (!portraits.TryGetValue(unit.InstanceId, out var portrait))
@@ -199,6 +195,24 @@ namespace AstralOath.Client.BattleScene
             if (!portraits.TryGetValue(id, out var portrait)) return;
             portrait.TargetNumber.Show(art, rank);
             portrait.DetailTargetNumber.Show(art, rank);
+        }
+
+        private void SwitchActor(string id)
+        {
+            if (activeId == id) return;
+            if (activeId != null && portraits.TryGetValue(activeId, out var outgoing) && !details.gameObject.activeSelf)
+                outgoing.RestartRail(TrackTop);
+            activeId = id;
+        }
+
+        // A single online response can contain multiple primary turns. Advance
+        // the rail from the presented action, not the final response snapshot.
+        internal void BeginActor(string id)
+        {
+            if (!portraits.TryGetValue(id, out var portrait) || !portrait.Visible) return;
+            SwitchActor(id);
+            portrait.ReadinessBp = 0;
+            ArrangePortraits();
         }
 
         internal int SetReadiness(string id, int readinessBp)
@@ -237,8 +251,9 @@ namespace AstralOath.Client.BattleScene
             ArrangePortraits();
         }
 
-        internal void SetSkillStyle(int index, bool passive, int maximumTurns, bool visible) =>
-            cooldowns[index].SetStyle(passive ? PassiveFrame : null, passive ? PassiveCooldown : ActiveCooldown, maximumTurns, visible);
+        internal void SetSkillStyle(int index, bool passive, int maximumTurns, bool visible, int soulBurnCost) =>
+            cooldowns[index].SetStyle(passive ? PassiveFrame : null, passive ? PassiveCooldown : ActiveCooldown,
+                maximumTurns, visible, passive ? 0 : soulBurnCost);
 
         internal void SetCooldown(int index, int turns) => cooldowns[index].Show(turns);
 
@@ -608,6 +623,7 @@ namespace AstralOath.Client.BattleScene
             private readonly Image icon;
             private readonly Image frame;
             private readonly Sprite originalFrame;
+            private readonly Image[] soulCost = new Image[2];
             private readonly Vector2 originalPosition, originalSize;
             private readonly GameText number;
             private readonly string format;
@@ -625,6 +641,19 @@ namespace AstralOath.Client.BattleScene
                     originalFrame = frame.sprite;
                     originalPosition = frame.rectTransform.anchoredPosition;
                     originalSize = frame.rectTransform.sizeDelta;
+                    // Place the cost above the rim and outside the cooldown shade. The source
+                    // anchors the rightmost flame at the lower right and grows to the left.
+                    if (presentation && presentation.SoulCostIcon)
+                        for (int i = 0; i < soulCost.Length; i++)
+                        {
+                            var flame = Icon(frame.transform, "Soul Cost " + (i + 1), presentation.SoulCostIcon,
+                                39f * SourceScale, Color.white);
+                            flame.material = presentation.SoulCostGrayscale;
+                            flame.preserveAspect = true;
+                            flame.rectTransform.anchoredPosition = new Vector2(38f - i * 20f, -28.5f) * SourceScale;
+                            flame.gameObject.SetActive(false);
+                            soulCost[i] = flame;
+                        }
                 }
                 Shade = Layer(button.transform, "Cooldown Overlay").gameObject.AddComponent<Image>();
                 // P2 08:29.500 retains about 40% of the uncovered icon's sRGB brightness.
@@ -650,9 +679,11 @@ namespace AstralOath.Client.BattleScene
 
             private Image Shade { get; }
 
-            internal void SetStyle(Sprite passiveFrame, Sprite cooldownMask, int turnsWhenUsed, bool visible)
+            internal void SetStyle(Sprite passiveFrame, Sprite cooldownMask, int turnsWhenUsed, bool visible, int cost)
             {
                 icon.gameObject.SetActive(visible);
+                for (int i = 0; i < soulCost.Length; i++)
+                    if (soulCost[i]) soulCost[i].gameObject.SetActive(visible && cost > i * BattleFlowRules.SoulPerSlot);
                 maximumTurns = turnsWhenUsed;
                 Shade.sprite = cooldownMask;
                 Vector2 inset = passiveFrame ? icon.rectTransform.sizeDelta * .075f : Vector2.zero;
@@ -673,7 +704,8 @@ namespace AstralOath.Client.BattleScene
 
             internal void Dispose()
             {
-                SetStyle(null, null, 0, true);
+                SetStyle(null, null, 0, true, 0);
+                foreach (var flame in soulCost) Remove(flame);
                 Remove(Shade);
             }
 

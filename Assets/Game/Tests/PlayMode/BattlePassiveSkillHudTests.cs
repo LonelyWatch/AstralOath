@@ -16,6 +16,61 @@ namespace AstralOath.Client.Tests
     public sealed class BattlePassiveSkillHudTests
     {
         private Scene scene;
+
+        [UnityTest]
+        public IEnumerator TenSoulSkillHasOneCostMarkerOnItsOwnSlot() =>
+            AssertSoulCost("c1001", 2, 1);
+
+        [UnityTest]
+        public IEnumerator TwentySoulSkillKeepsBothCostMarkersWhileBurnIsArmed() =>
+            AssertSoulCost("c1004", 1, 2);
+
+        private IEnumerator AssertSoulCost(string hero, int slot, int count)
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene(hero);
+            yield return null;
+            yield return null;
+            var map = Hud();
+            Assert.That(Host().SimulationSnapshot.GetUnit(Host().SimulationSnapshot.CurrentActorId).DefinitionId, Is.EqualTo(hero));
+            for (int i = 1; i <= 3; i++)
+                Assert.That(Markers(i).Length, Is.EqualTo(i == slot ? count : 0), "Burn cost on skill " + i);
+            var markers = Markers(slot);
+            foreach (var marker in markers)
+            {
+                Assert.That(marker.raycastTarget, Is.False, "Holding the badge must still inspect the underlying skill.");
+                Assert.That(marker.material.GetFloat("_Desaturation"), Is.EqualTo(1f));
+                Assert.That(marker.rectTransform.anchoredPosition.x, Is.Positive);
+                Assert.That(marker.rectTransform.anchoredPosition.y, Is.Negative);
+            }
+            if (count == 2)
+                Assert.That(markers[0].rectTransform.anchoredPosition.x,
+                    Is.Not.EqualTo(markers[1].rectTransform.anchoredPosition.x), "The two soul flames cannot overlap completely.");
+            yield return Capture("SoulCost" + count);
+            var burn = map.Require<GameButton>("soulBurn");
+            Assert.That(burn.IsInteractable(), Is.True);
+            burn.onClick.Invoke();
+            yield return null;
+            Assert.That(Markers(slot), Is.EqualTo(markers));
+            burn.onClick.Invoke();
+            Assert.That(Markers(slot), Is.EqualTo(markers));
+            if (count == 1)
+            {
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var simulation = typeof(BattleHudPreview).GetField("simulation", fields).GetValue(Host());
+                var turnHud = simulation.GetType().GetField("turnHud", fields).GetValue(simulation);
+                turnHud.GetType().GetMethod("SetCooldown", fields).Invoke(turnHud, new object[] { slot - 1, 2 });
+                Assert.That(CooldownMask(map.Require<GameButton>("skill" + slot)).gameObject.activeSelf, Is.True);
+                Assert.That(Markers(slot), Is.EqualTo(markers), "Cooling skills retain their soul cost.");
+                yield return Capture("SoulCostCooling");
+            }
+            Host().enabled = false;
+            Assert.That(Markers(slot), Is.Empty);
+
+            Image[] Markers(int index) => map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path($"Skills/Skill {index} Frame"))
+                .GetComponentsInChildren<Image>().Where(image => image.enabled && image.sprite &&
+                    SourceAssetKey.Of(image.sprite) == "cm_icon_star_s").ToArray();
+        }
+
         [UnityTest]
         public IEnumerator PassiveIconKeepsRenderedBrightnessWhenInputIsUnavailable()
         {

@@ -29,6 +29,65 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssets();
         }
 
+        // The PvP footer stays with Arena when the shared TeamFormation is extracted.
+        // Keep TowerPanelLayout's three responsive hosts and anchor the artwork to their inner edges.
+        private static GameText ConfigureTowerStreak(GameText streak, RectTransform icons, GameText bonus)
+        {
+            var boost = Artwork(icons,"Boost",Load<Sprite>(Home+"Res/Textures/Header/BoosterIcon.png"));
+            var arrow = Artwork(icons,"Arrow",Load<Sprite>(Arena+"Res/Textures/LobbyIcons/CmIconEtcarrow2.png"));
+            var token = Artwork(bonus.rectTransform,"Conquest",ShopArt("token_pvpgold"));
+            Position(boost.rectTransform,1,-36,-4,52,44);
+            Position(arrow.rectTransform,1,4,-13,20,32);
+            arrow.rectTransform.localRotation=Quaternion.Euler(0,0,-90);
+            arrow.color=new Color32(255,125,0,255);
+            Position(token.rectTransform,0,137,-5,60,60);
+
+            streak.fontSize=26;
+            streak.margin=new Vector4(11,20,0,0);
+            bonus.fontSize=26;
+            bonus.margin=new Vector4(13,8,0,0);
+            var current=bonus.transform.Find("RewardTotal");
+            var total=current ? current.GetComponent<GameText>() : Text(bonus.rectTransform,"RewardTotal",null,26,0,0,1,1);
+            Position(total.rectTransform,0,169,-4,84,40);
+            total.rectTransform.pivot=new Vector2(0,.5f);
+            return total;
+
+            Image Artwork(RectTransform parent,string name,Sprite sprite)
+            {
+                var node=parent.Find(name);
+                var image=node ? node.GetComponent<Image>() : Picture(parent,name,sprite,0,0,1,1,true);
+                image.sprite=sprite;
+                return image;
+            }
+
+            void Position(RectTransform rect,float edge,float x,float y,float width,float height)
+            {
+                rect.anchorMin=rect.anchorMax=new Vector2(edge,.5f);
+                rect.anchoredPosition=new Vector2(x,y);
+                rect.sizeDelta=new Vector2(width,height);
+            }
+        }
+
+        public static void RefreshTowerStreak()
+        {
+            var root=PrefabUtility.LoadPrefabContents(ArenaTowerPath);
+            try
+            {
+                var ui=root.GetComponent<BindingMap>().Require<GameObject>("overlay").GetComponent<BindingMap>();
+                var streak=ui.Require<GameText>("streak");
+                var icons=(RectTransform)streak.transform.parent.Find("WinStreakPlus");
+                var single=icons.GetComponent<Image>();
+                if(single) Object.DestroyImmediate(single);
+                font=streak.font;
+                var total=ConfigureTowerStreak(streak,icons,ui.Require<GameText>("reward"));
+                AddRoomBinding(ui,"rewardTotal",total);
+                ui.Validate();
+                if(!PrefabUtility.SaveAsPrefabAsset(root,ArenaTowerPath))
+                    throw new InvalidDataException("Tower streak save failed.");
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+        }
+
         private static Image ConfigureFormationRank(GameText value,bool right)
         {
             BitmapNumeralLabel(value,Load<TMP_FontAsset>(Common+"Fonts/HeroLevelDigits.asset"));
@@ -435,9 +494,12 @@ namespace AstralOath.Editor
             keys.Add(("title",Text(footer,"Opponent stage",null,29,.72f,.186f,.27f,.14f,Color.white,TextAlignmentOptions.MidlineRight)));
             keys.Add(("enemyInfo",Text(footer,"Opponent tier",null,26,.71f,.33f,.28f,.14f,Gold,TextAlignmentOptions.MidlineRight)));
             DirectoryRule(footer,"Footer divider",.511f,135);
-            keys.Add(("streak",Text(footer,"Win streak",null,24,.061f,.573f,.25f,.15f,Gold)));
-            Picture(footer,"Win streak plus",RosterArt("_plus"),.013f,.632f,.035f,.18f,true);
-            keys.Add(("reward",Text(footer,"First clear reward",null,23,.061f,.724f,.30f,.16f,Color.white)));
+            var streak=Text(footer,"Win streak",null,26,.061f,.573f,.25f,.15f,Gold);
+            var streakIcons=Area(footer,"Win streak plus",.013f,.632f,.035f,.18f);
+            var bonus=Text(footer,"First clear reward",null,26,.061f,.724f,.30f,.16f,Color.white);
+            keys.Add(("streak",streak));
+            keys.Add(("reward",bonus));
+            keys.Add(("rewardTotal",ConfigureTowerStreak(streak,streakIcons,bonus)));
             keys.Add(("feedback",Text(footer,"Formation feedback",null,22,.335f,.565f,.34f,.27f,Mist,TextAlignmentOptions.Center)));
             var startHost=TowerPoint(scene,"Battle command",.677f,.92f,378,108);
             var start=InventoryAction(startHost,"Battle start","tower.start",31,0,0,1,1,out var startText,"GreenCost");

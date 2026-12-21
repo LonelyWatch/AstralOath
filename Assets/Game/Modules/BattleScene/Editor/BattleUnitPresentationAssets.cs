@@ -20,6 +20,10 @@ namespace AstralOath.Client.BattleScene.Editor
             profile.ResourceFrame = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "Res/Textures/Hud/game_hud_bar_bg.png");
             profile.FocusFill = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "Res/Textures/Hud/game_hud_bar_cp.png");
             profile.FightingSpiritFill = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "Res/Textures/Hud/game_hud_bar_bp.png");
+            profile.SoulCostIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/cm_icon_star_s.png");
+            profile.SoulCostGrayscale = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Common/Res/Materials/FilterDisabled.mat");
+            if (!profile.SoulCostIcon || !profile.SoulCostGrayscale)
+                throw new InvalidOperationException("Missing shared soul icon or grayscale material.");
             if (!profile.ResourceFrame || !profile.FocusFill || !profile.FightingSpiritFill)
                 throw new InvalidOperationException("Missing native Battle HUD personal resource sprites.");
             UpdateStatusAndShield(profile);

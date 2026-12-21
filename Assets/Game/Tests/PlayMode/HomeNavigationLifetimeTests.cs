@@ -34,6 +34,40 @@ namespace AstralOath.Client.Tests
                     (address==HomeWindow.Address?"HomeWindow":"HomeMoreMenu")+".prefab"));
         }
 
+        [Test]
+        public void RepeatedUiLookupsReuseValidationAndRejectDetachedTargets()
+        {
+            var menu = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HomeMoreMenu.prefab"));
+            var map = menu.GetComponent<BindingMap>();
+            var icon = map.Require<Image>("friendsIcon");
+            try
+            {
+                var alloc = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+                if (alloc.isValid) { alloc.FilterToCurrentThread(); alloc.enabled = true; }
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                try
+                {
+                    for (int n = 0; n < 2000; ++n) map.Require<Image>("friendsIcon");
+                }
+                finally
+                {
+                    watch.Stop();
+                    if (alloc.isValid) { alloc.enabled = false; alloc.CollectFromAllThreads(); }
+                }
+                TestContext.WriteLine($"MENU_BINDINGS lookups=2000 allocSamples={alloc.sampleBlockCount} ms={watch.Elapsed.TotalMilliseconds:F3}");
+                if (alloc.isValid) Assert.That(alloc.sampleBlockCount, Is.LessThan(100));
+                icon.transform.SetParent(null, false);
+                Assert.Throws<InvalidOperationException>(() => map.Require<Image>("friendsIcon"));
+                Assert.Throws<InvalidOperationException>(() => map.Validate());
+            }
+            finally
+            {
+                if (icon && !icon.transform.parent) Object.DestroyImmediate(icon.gameObject);
+                Object.DestroyImmediate(menu);
+            }
+        }
+
         [UnityTest]
         public IEnumerator ClosingQuickMenuRepeatedlyPreservesEveryHomeNavigationBinding()
         {
@@ -117,6 +151,26 @@ namespace AstralOath.Client.Tests
                     Assert.That(icon.color,Is.EqualTo(Color.white),"Available friend icon still dimmed.");
                     Assert.That(caption.color.a,Is.EqualTo(1f),"Available friend label still dimmed.");
                     Assert.That(badge.activeSelf,Is.False,"Available friend entry still locked.");
+                    var friend=menu.Feature("friends");
+                    Canvas.ForceUpdateCanvases();
+                    var pointer=new PointerEventData(EventSystem.current)
+                    {
+                        position=RectTransformUtility.WorldToScreenPoint(null,icon.transform.position),
+                        button=PointerEventData.InputButton.Left
+                    };
+                    var hits=new List<RaycastResult>();
+                    EventSystem.current.RaycastAll(pointer,hits);
+                    Assert.That(hits,Is.Not.Empty);
+                    var pressed=ExecuteEvents.ExecuteHierarchy(hits[0].gameObject,pointer,ExecuteEvents.pointerDownHandler);
+                    Assert.That(pressed,Is.SameAs(friend.gameObject));
+                    Assert.That(icon.overrideSprite,Is.Not.SameAs(icon.sprite),"The available friend entry needs its pressed icon.");
+                    Assert.That(SourceAssetKey.Of(icon.overrideSprite),Is.EqualTo("renew_icon_quick_friend_p"));
+                    Assert.That(friend.FeedbackSound,Is.EqualTo(menu.Feature("heroes").FeedbackSound));
+                    if(round==0) yield return Capture(canvas,"menu-friends-held");
+                    ExecuteEvents.Execute(pressed,pointer,ExecuteEvents.pointerUpHandler);
+                    Assert.That(icon.overrideSprite,Is.SameAs(icon.sprite));
+                    Assert.That(friendVisits,Is.EqualTo(round));
+                    if(round==0) yield return Capture(canvas,"menu-friends-released");
                     var guild=(RectTransform)menu.Feature("guild").transform;
                     var lockSprite=badge.GetComponent<Image>().sprite;
                     Assert.That(drawer.GetComponentsInChildren<Image>().Any(image=>image.sprite==lockSprite &&

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -21,9 +23,10 @@ namespace AstralOath.Client.BattleScene
         private readonly List<Camera> cameras = new();
         private Camera camera;
         private RenderTexture surface;
-        private readonly BattlePreviewActor caster;
+        private BattlePreviewActor caster;
         private readonly List<BattlePreviewActor> participants = new(3);
-        private readonly BattlePreviewActor[] hitTargets;
+        private BattlePreviewActor[] hitTargets;
+        private IEnumerator<Task> preparation;
         private SpriteRenderer scenery;
         private Rect sceneryFrame;
         private BattleSkillPresentation playback;
@@ -39,7 +42,8 @@ namespace AstralOath.Client.BattleScene
 
         internal BattleSkillPreviewSession(BattleSkillPreviewDefinition definition, RawImage output,
             bool captureAudioDiagnostics = false, bool deferAudio = false, bool keepDimStage = false,
-            BattleSkillPreviewDefinition.PreviewAudio prepared = null)
+            BattleSkillPreviewDefinition.PreviewAudio prepared = null, CancellationToken? preparationToken = null,
+            Task<BattleSkillPreviewDefinition.PreviewAudio> loadingAudio = null)
         {
             this.output = output ? output : throw new ArgumentNullException(nameof(output));
             if (!definition.Graph || string.IsNullOrEmpty(definition.GraphId) || (!definition.Backdrop && !definition.Background))
@@ -47,8 +51,14 @@ namespace AstralOath.Client.BattleScene
             previousTexture = output.texture;
             while (!LiveStages.Add(stageIndex)) stageIndex++;
             stage = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Offscreen skill preview " + definition.GraphId)) { hideFlags = HideFlags.HideAndDontSave };
-            try
+            preparation = Build();
+            if (!preparationToken.HasValue) PrepareNextFrame();
+
+            IEnumerator<Task> Build()
             {
+                bool staged = preparationToken.HasValue;
+                var token = preparationToken.GetValueOrDefault();
+                token.ThrowIfCancellationRequested();
                 // World-space battle cameras look towards +Z. A separate depth band per
                 // preview keeps its full-screen planes out of the lobby and sibling previews.
                 stage.transform.position = Vector3.back * (4096f + stageIndex * 128f);
@@ -65,8 +75,25 @@ namespace AstralOath.Client.BattleScene
                 var units = Child("Units", stage.transform);
                 var allies = Child("Allies", units);
                 var enemies = Child("Enemies", units);
-                caster = CreateActor(allies, definition, enemy: false);
-                var frontEnemy = CreateActor(enemies, definition, enemy: true);
+                BattlePreviewActor.SharedSource source = null, slime = null;
+                if (staged)
+                {
+                    async Task<BattlePreviewActor.SharedSource[]> WarmParticipants()
+                    {
+                        using var workers = new SemaphoreSlim(2);
+                        return await Task.WhenAll(
+                            BattlePreviewActor.WarmModelAsync(stage.scene, definition.CasterModel, definition.CasterSkin, definition.HeroId, workers, token, preview: true),
+                            BattlePreviewActor.WarmModelAsync(stage.scene, definition.TargetModel, definition.TargetSkin, "Slime", workers, token));
+                    }
+                    var models = WarmParticipants();
+                    yield return models;
+                    var pair = models.GetAwaiter().GetResult();
+                    source = pair[0];
+                    slime = pair[1];
+                }
+                caster = CreateActor(allies, definition, enemy: false, prepared: source);
+                if (staged) yield return Task.CompletedTask;
+                var frontEnemy = CreateActor(enemies, definition, enemy: true, prepared: slime);
                 var recipients = definition.Target switch
                 {
                     "one_other_ally" => new[] { CreateActor(allies, definition, enemy: false, lower: true) },
@@ -87,20 +114,53 @@ namespace AstralOath.Client.BattleScene
                 camera.backgroundColor = new Color32(143, 180, 192, 255);
                 camera.cullingMask = (1 << PreviewLayer) | (1 << OverlayLayer);
                 camera.allowHDR = camera.allowMSAA = false;
+                if (staged) yield return Task.CompletedTask;
                 FitSurface();
+                if (staged) yield return Task.CompletedTask;
                 playback = new BattleSkillPresentation(units, new[] { definition.Graph }, definition.SkillAssets,
                     camera, null, background, definition.TimelineOverrides) { KeepDimStage = keepDimStage };
+                if (staged)
+                {
+                    using var steps = playback.PrepareEntrySkill(caster, definition.GraphId, token);
+                    while (steps.MoveNext()) yield return steps.Current;
+                    yield return Task.CompletedTask;
+                }
                 stageDuration = playback.Begin(definition.GraphId, caster, recipients[0], recipients).Duration;
                 Duration = playback.WallDuration(caster, definition.GraphId, stageDuration);
                 if (definition.AudioCatalog)
                 {
+                    // Bank reads may overlap actor and effect parsing. Audio must
+                    // still be ready before exposing the first frame or its cues.
+                    if (loadingAudio != null)
+                    {
+                        yield return loadingAudio;
+                        token.ThrowIfCancellationRequested();
+                        prepared = loadingAudio.GetAwaiter().GetResult();
+                    }
                     voice = prepared?.Take() ?? new BattleVoice(definition.AudioCatalog, definition.AudioBanks,
                         activeHeroIds: new[] { definition.HeroId }, captureDiagnostics: captureAudioDiagnostics,
                         randomSeed: CreateAudioSeed());
                     pendingAudio = definition.GraphId;
                     if (!deferAudio) TickAudio();
                 }
+                if (staged) yield return Task.CompletedTask;
                 Render();
+            }
+        }
+
+        // Unity allocations and the first render stay on the owning banner's clock.
+        // Worker results are consumed only while that banner is still alive.
+        public bool PrepareNextFrame()
+        {
+            if (disposed) throw new ObjectDisposedException(nameof(BattleSkillPreviewSession));
+            if (preparation == null) return true;
+            if (preparation.Current?.IsCompleted == false) return false;
+            try
+            {
+                if (preparation.MoveNext()) return false;
+                preparation.Dispose();
+                preparation = null;
+                return true;
             }
             catch { Dispose(); throw; }
         }
@@ -123,7 +183,8 @@ namespace AstralOath.Client.BattleScene
             return child;
         }
 
-        private BattlePreviewActor CreateActor(Transform team, BattleSkillPreviewDefinition definition, bool enemy, bool lower = false)
+        private BattlePreviewActor CreateActor(Transform team, BattleSkillPreviewDefinition definition, bool enemy, bool lower = false,
+            BattlePreviewActor.SharedSource prepared = null)
         {
             // BattleSceneBuilder.Stage front and lower slots in the 1280x720 design frame.
             var slot = Child(lower ? "02 Lower" : "01 Front", team);
@@ -144,7 +205,7 @@ namespace AstralOath.Client.BattleScene
             body.localScale = Vector3.one * (lower ? .56f : .6f);
             var actor = body.gameObject.AddComponent<BattlePreviewActor>();
             actor.ConfigureOffscreenPreview(slime ? definition.TargetModel : definition.CasterModel,
-                slime ? definition.TargetSkin : definition.CasterSkin, body.name, slime ? null : definition.HeroId);
+                slime ? definition.TargetSkin : definition.CasterSkin, body.name, slime ? null : definition.HeroId, prepared);
             participants.Add(actor);
             return actor;
         }
@@ -162,6 +223,7 @@ namespace AstralOath.Client.BattleScene
         public void Step(float deltaSeconds)
         {
             if (disposed) return;
+            if (preparation != null) throw new InvalidOperationException("The skill preview is still preparing.");
             if (!output) { Dispose(); return; }
             if (!float.IsFinite(deltaSeconds) || deltaSeconds < 0f)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
@@ -270,7 +332,13 @@ namespace AstralOath.Client.BattleScene
         {
             if (disposed) return;
             disposed = true;
-            try { voice?.Dispose(); playback?.Dispose(); }
+            try
+            {
+                preparation?.Dispose();
+                preparation = null;
+                voice?.Dispose();
+                playback?.Dispose();
+            }
             finally
             {
                 if (camera) camera.targetTexture = null;

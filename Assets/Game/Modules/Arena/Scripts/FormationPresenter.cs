@@ -71,6 +71,8 @@ namespace AstralOath.Client.Arena
         {
             string side=defenders?"enemy":"ally";
             var slotsForModels=new RawImage[4];var models=new Model[4];
+            var tags=new GameObject[4];var roles=new Image[4];
+            var badges=new BindingMap[4];var affinities=new Image[4];
             var parked=new List<Model>(8);
             CancellationTokenSource pending=null;
             FormationHero[] preloading=null;
@@ -84,7 +86,11 @@ namespace AstralOath.Client.Arena
                 var slot=slotsForModels[i]=ui.Require<RawImage>(side+"Model"+i);
                 slot.enabled=false;slot.texture=null;slot.raycastTarget=false;
                 var face=ui.Require<Image>(side+"Face"+i);face.sprite=null;face.enabled=false;
-                ui.Require<GameObject>(side+"Tag"+i).SetActive(false);
+                tags[i]=ui.Require<GameObject>(side+"Tag"+i);
+                roles[i]=ui.Require<Image>(side+"Class"+i);
+                badges[i]=ui.Require<BindingMap>(side+"Level"+i);
+                affinities[i]=badges[i].Require<Image>("element");
+                tags[i].SetActive(false);
                 if(defenders)continue;
                 front[i]=new ArenaDraftPortrait(ui.Require<RawImage>("positionFront"+i),nativeEffectSize:new Vector2(2560,2560),formationLight:true);
                 back[i]=new ArenaDraftPortrait(ui.Require<RawImage>("positionBack"+i),nativeEffectSize:new Vector2(2560,2560),formationLight:true);
@@ -148,9 +154,9 @@ namespace AstralOath.Client.Arena
                     // A failed preparation must not leave the previous model or
                     // a floating level/health badge in this seat.
                     var hero=openingPage||models[i]!=null?wanted[i]:null;
-                    ui.Require<GameObject>(side+"Tag"+i).SetActive(hero!=null);
-                    var role=ui.Require<Image>(side+"Class"+i);role.sprite=hero?.role;role.enabled=role.sprite;
-                    var badge=ui.Require<BindingMap>(side+"Level"+i);var affinity=badge.Require<Image>("element");
+                    if(tags[i].activeSelf!=(hero!=null))tags[i].SetActive(hero!=null);
+                    var role=roles[i];role.sprite=hero?.role;role.enabled=role.sprite;
+                    var badge=badges[i];var affinity=affinities[i];
                     affinity.sprite=hero?.levelBackground;affinity.enabled=affinity.sprite;
                     if(hero!=null)HeroLevelBadgeBinder.Show(badge,hero.level);
                     if(hero==null)continue;
@@ -207,6 +213,14 @@ namespace AstralOath.Client.Arena
             {
                 if(preload)
                 {
+                    // An explicit selection takes priority over a different idle prediction.
+                    // Reuse an identical in-flight request and promote it on acknowledgement.
+                    if(preloading!=null&&!preloading.SequenceEqual(wanted))
+                    {
+                        preloading=null;
+                        pending?.Cancel();
+                        pending=null;
+                    }
                     // Do not interrupt a previously confirmed team still being drawn.
                     if(pending!=null||firstFrame!=null)return;
                 }

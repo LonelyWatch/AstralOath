@@ -254,6 +254,74 @@ namespace AstralOath.Client.Shop
 
         // Source names arrive in equipment-slot order. The shop lists boots before accessories.
         static readonly int[] DirectoryOrder = {0,2,1,5,3,4};
+
+        // A directory and a purchase have different overlay lifetimes. Each owns one
+        // preview and invalidates outstanding loads on release, scrolling or close.
+        sealed class GearInspection
+        {
+            readonly ShopWindowBinder shop;
+            readonly BindingScope scope;
+            readonly RectTransform layer;
+            IShopEquipmentPreview preview;
+            Task<IShopEquipmentPreview> preparing;
+            int request;
+            public bool Active { get; private set; }
+
+            public GearInspection(ShopWindowBinder shop,BindingScope scope,RectTransform layer)
+            {
+                this.shop=shop;
+                this.scope=scope;
+                this.layer=layer;
+                scope.Add(Hide);
+            }
+
+            public void Hide()
+            {
+                request++;
+                Active=false;
+                preview?.Hide();
+            }
+
+            public void Bind(ShopOfferDto piece,RectTransform origin,GameButton button=null,ScrollRect scroll=null)
+            {
+                if(button)
+                {
+                    button.KeepBrightnessOnPress=true;
+                    button.BindForWindow(scope,()=>_ = InspectAsync(false));
+                }
+                HoldTooltipBinding.Bind(button?button.gameObject:origin.gameObject,scope,()=>_ = InspectAsync(true),Hide);
+
+                async Task InspectAsync(bool held)
+                {
+                    if(piece.equipment==null || shop.PrepareEquipment==null)
+                    {
+                        shop.Feedback(shop.locale.Resolve("shop.network"));
+                        return;
+                    }
+                    if(scroll) scroll.StopMovement();
+                    int current=++request;
+                    Active=true;
+                    try
+                    {
+                        preparing??=shop.PrepareEquipment(scope,layer,Hide);
+                        var ready=await preparing;
+                        if(scope.Token.IsCancellationRequested || request!=current)return;
+                        preview=ready;
+                        preview.Show(piece.equipment,origin,held);
+                    }
+                    catch(OperationCanceledException) when(scope.Token.IsCancellationRequested) { }
+                    catch(Exception error)
+                    {
+                        if(scope.Token.IsCancellationRequested || request!=current)return;
+                        preparing=null;
+                        Hide();
+                        Debug.LogException(error);
+                        shop.Feedback(shop.locale.Resolve("shop.network"));
+                    }
+                }
+            }
+        }
+
         Task OpenDirectory(float scrollY=0)
         {
             if(seasonBox==null)return Task.CompletedTask;
@@ -264,26 +332,16 @@ namespace AstralOath.Client.Shop
                 var stock=view.SpeedStock;
                 var equipment=catalog.Require<ScrollRect>("equipment");
                 var set=stock.Require<Image>("set").sprite;
-                IShopEquipmentPreview preview=null;
-                Task<IShopEquipmentPreview> preparing=null;
-                int request=0;
-                bool inspecting=false;
-                void HideDetail()
-                {
-                    request++;
-                    inspecting=false;
-                    preview?.Hide();
-                }
+                var inspection=new GearInspection(this,scope,(RectTransform)catalog.transform);
                 dialog.SetActive(false);
                 catalog.gameObject.SetActive(true);
                 equipment.StopMovement();
                 equipment.content.anchoredPosition=new Vector2(0,scrollY);
-                void Hide(Vector2 _) => HideDetail();
+                void Hide(Vector2 _) => inspection.Hide();
                 equipment.onValueChanged.AddListener(Hide);
                 scope.Add(() =>
                 {
                     if(equipment) equipment.onValueChanged.RemoveListener(Hide);
-                    HideDetail();
                     if(catalog) catalog.gameObject.SetActive(false);
                     if(dialog) dialog.SetActive(true);
                 });
@@ -300,8 +358,8 @@ namespace AstralOath.Client.Shop
                 dismiss.KeepBrightnessOnPress = true;
                 dismiss.BindBack(scope,()=>
                 {
-                    if (!inspecting) return closeModal();
-                    HideDetail();
+                    if (!inspection.Active) return closeModal();
+                    inspection.Hide();
                     return Task.CompletedTask;
                 });
                 for(int i=0;i<DirectoryOrder.Length;i++)
@@ -336,42 +394,9 @@ namespace AstralOath.Client.Shop
                             Feedback(locale.Resolve(state.balance<piece.price?"shop.insufficient":"shop.season.full"));
                             return Task.CompletedTask;
                         }
-                        return ConfirmCommerce(piece,equipment.content.anchoredPosition.y);
+                        return ConfirmCommerce(piece,equipment.content.anchoredPosition.y,row);
                     },()=>!sold);
-                    var inspect = row.Require<GameButton>("inspect");
-                    inspect.KeepBrightnessOnPress = true;
-                    inspect.BindForWindow(scope,()=>_ = InspectAsync(false));
-                    HoldTooltipBinding.Bind(inspect.gameObject,scope,()=>_ = InspectAsync(true),HideDetail);
-
-                    // Ignore late loads after release, scrolling or a newer selection.
-                    async Task InspectAsync(bool held)
-                    {
-                        if(piece.equipment==null || PrepareEquipment==null)
-                        {
-                            Feedback(locale.Resolve("shop.network"));
-                            return;
-                        }
-                        equipment.StopMovement();
-                        int current=++request;
-                        inspecting=true;
-                        try
-                        {
-                            preparing??=PrepareEquipment(scope,(RectTransform)catalog.transform,HideDetail);
-                            var ready=await preparing;
-                            if(scope.Token.IsCancellationRequested || request!=current)return;
-                            preview=ready;
-                            preview.Show(piece.equipment,row.Require<Image>("icon").rectTransform,held);
-                        }
-                        catch(OperationCanceledException) when(scope.Token.IsCancellationRequested) { }
-                        catch(Exception error)
-                        {
-                            if(scope.Token.IsCancellationRequested || request!=current)return;
-                            preparing=null;
-                            HideDetail();
-                            Debug.LogException(error);
-                            Feedback(locale.Resolve("shop.network"));
-                        }
-                    }
+                    inspection.Bind(piece,row.Require<Image>("icon").rectTransform,row.Require<GameButton>("inspect"),equipment);
                 }
             });
             return Task.CompletedTask;

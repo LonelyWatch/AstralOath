@@ -23,7 +23,7 @@ namespace AstralOath.Client.Summon
         // At 6.420 the poster is gone. There is already a faint silhouette at 6.503,
         // and the cast is fully exposed at 6.956. Preparing the live stage must not
         // add a cold load to this interval.
-        private const double PrepareAt = PosterSeconds - .5d;
+        private const double PrepareAt = .375d;
         private const double BlackHold = .05d;
         private const double SkillFade = .536d - BlackHold;
         private const double HeroReturn = 1.10d;
@@ -69,6 +69,7 @@ namespace AstralOath.Client.Summon
             private double skillSeconds;
             public bool RotateAtBlack { get; set; }
             public bool ReadyForNext { get; private set; }
+            internal bool LeavingPoster { get; set; }
             private double entranceSeconds;
             // Explicit preview replays this banner once from the start of its
             // cast. Simply dismissing a modal never seeks the live timeline.
@@ -168,6 +169,14 @@ namespace AstralOath.Client.Summon
                     scenery.alpha = hero.alpha = offer.alpha = Ramp(1d + elapsed / entranceSeconds);
                     return;
                 }
+                if (LeavingPoster && !casting)
+                {
+                    // Keep the outgoing animated portrait visible without competing
+                    // with its replacement for bank loads or skeleton preparation.
+                    if (warmup != null) HideSkill();
+                    elapsed = Math.Min(elapsed, PosterSeconds);
+                    return;
+                }
                 double skillStart = PosterSeconds + PosterFade;
                 if (battle == null && warmup == null && elapsed >= .25d && clip.preview.AudioCatalog)
                 {
@@ -176,13 +185,20 @@ namespace AstralOath.Client.Summon
                 }
                 if (battle == null && elapsed >= PrepareAt)
                 {
-                    if (warmAudio != null && !warmAudio.IsCompleted) { elapsed = PrepareAt; return; }
-                    warmup?.CancelAfter(Timeout.Infinite);
+                    warmup ??= new CancellationTokenSource(TimeSpan.FromSeconds(15));
                     // Build the offscreen target, actors and effects while the poster
                     // covers them. Neither the live action nor its audio has started yet.
-                    battle = clip.preview.PrepareBanner(output, KeepDimStage, warmAudio?.GetAwaiter().GetResult());
+                    battle = clip.preview.BeginBanner(output, KeepDimStage, warmAudio, warmup.Token);
+                }
+                if (battle != null && skillSeconds <= 0d)
+                {
+                    if (!battle.PrepareNextFrame())
+                    {
+                        elapsed = Math.Min(elapsed, PosterSeconds);
+                        return;
+                    }
+                    warmup.CancelAfter(Timeout.Infinite);
                     skillSeconds = battle.Duration;
-                    lastTime = Time.realtimeSinceStartupAsDouble;
                 }
                 double skillTime = elapsed - skillStart;
                 if (skillTime < 0)
@@ -236,16 +252,17 @@ namespace AstralOath.Client.Summon
                 casting = false;
                 UiAudioPlayback.End(ref sound);
                 resumeSample = -1;
+                warmup?.Cancel();
                 if (battle != null)
                 {
                     battle.Dispose();
                     battle = null;
                 }
-                warmup?.Cancel();
                 warmup?.Dispose();
                 warmup = null;
                 if (warmAudio?.Status == TaskStatus.RanToCompletion) warmAudio.Result?.Dispose();
                 warmAudio = null;
+                skillSeconds = 0;
                 if (output) { output.enabled = false; output.color = originalColor; }
                 if (scenery) scenery.alpha = 1f;
                 if (hero) hero.alpha = 1f;

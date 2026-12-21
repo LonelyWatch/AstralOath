@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+更新通用装备详情用 `ArenaUiBuilder.RefreshEquipmentDetail`，等级数字图集用 `ArenaUiBuilder.RefreshEquipmentDigits`。后者包含 TMP 绘制线条需要的下划线字形。同步检查模板、领奖、已穿戴三种状态以及角色召唤卡的插图裁切。
+
 `AstralOath.Editor.ShopUiAuthor.GenerateSeason` 更新商店预制里的赛季商品行、次数、价格和钱包。生成器会移除旧简易详情和绑定。只读详情由运行时复用库存模板。
 
 执行 `AstralOath.Editor.ArenaUiBuilder.UpdateDailyMailRewards` 可单独更新 `RookieRewardArt.asset` 的友情点数、银光传承石、声誉和每日成就增益图标。完整生成签到资产也会登记相同键。运行前先执行[两张每日奖励图标的原图导入](../../../Tools/Mail/README.md)。

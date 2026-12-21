@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.Bootstrap;
 using NUnit.Framework;
@@ -58,7 +59,12 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator SummonPreviewStartsOriginalSfxAndJapaneseVoiceAndReleasesTheOwner()
+        public IEnumerator SummonPreviewStartsOriginalSfxAndJapaneseVoiceAndReleasesTheOwner() => CheckPreview(false);
+
+        [UnityTest]
+        public IEnumerator StagedPreviewWaitsForOriginalSfxAndJapaneseVoiceAndReleasesTheOwner() => CheckPreview(true);
+
+        private static IEnumerator CheckPreview(bool staged)
         {
             var definition = AssetDatabase.LoadAssetAtPath<BattleSkillPreviewDefinition>(
                 "Assets/Game/Modules/Summon/Res/Presentation/RaviSkillLoop/RaviSkillPreview.asset");
@@ -69,16 +75,35 @@ namespace AstralOath.Client.Tests
             output.rectTransform.sizeDelta = new Vector2(640, 360);
             BattleSkillPreviewSession session = null;
             FmodCharacterAudioService service = null;
+            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             try
             {
-                session = definition.Create(output, captureAudioDiagnostics: true);
+                if (staged)
+                {
+                    var audio = definition.PrepareAudioAsync(new[] { definition.HeroId }, lifetime.Token);
+                    session = definition.BeginBanner(output, false, audio, lifetime.Token);
+                    while (!session.PrepareNextFrame())
+                    {
+                        lifetime.Token.ThrowIfCancellationRequested();
+                        yield return null;
+                    }
+                    using var transferred = audio.GetAwaiter().GetResult();
+                }
+                else session = definition.Create(output, captureAudioDiagnostics: true);
                 var voice = typeof(BattleSkillPreviewSession).GetField("voice", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(session);
                 Assert.That(voice, Is.Not.Null);
                 var voiceType = voice.GetType();
                 Assert.That((bool)voiceType.GetProperty("IsAvailable").GetValue(voice), Is.True);
+                service = (FmodCharacterAudioService)voiceType.GetField("service", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(voice);
+                if (staged)
+                {
+                    Assert.That((int)voiceType.GetProperty("StartedVoiceCount").GetValue(voice), Is.Zero);
+                    Assert.That((int)voiceType.GetProperty("StartedEffectCount").GetValue(voice), Is.Zero);
+                    service.CapturePerformanceDiagnostics = true;
+                    session.Step(.02f);
+                }
                 Assert.That((int)voiceType.GetProperty("StartedEffectCount").GetValue(voice), Is.EqualTo(1));
                 Assert.That((int)voiceType.GetProperty("StartedVoiceCount").GetValue(voice), Is.EqualTo(1));
-                service = (FmodCharacterAudioService)voiceType.GetField("service", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(voice);
                 var core = (FMOD.System)typeof(FmodCharacterAudioService).GetField("core", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(service);
                 var settings = new FMOD.ADVANCEDSETTINGS();
                 Assert.That(core.getAdvancedSettings(ref settings), Is.EqualTo(FMOD.RESULT.OK));
@@ -97,7 +122,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(service.IsAvailable, Is.False);
                 TestContext.WriteLine("Original c_ravi_skill_03 SFX + Japanese FMOD voice resolved; paused/resumed once; all owned playback released. Not a human listening test.");
             }
-            finally { session?.Dispose(); UnityEngine.Object.Destroy(output.gameObject); }
+            finally { lifetime.Cancel(); session?.Dispose(); UnityEngine.Object.Destroy(output.gameObject); }
         }
     }
 }

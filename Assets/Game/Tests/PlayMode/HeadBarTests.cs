@@ -75,6 +75,66 @@ namespace AstralOath.Client.Tests
         public IEnumerator FocusPresentationAdvancesOnlyWhenItsFeedbackIsDue() => ResourceState("c1004");
 
         [UnityTest]
+        public IEnumerator QueuedOpponentOwnsTheRailDuringTheSkillBeforeTheNextSnapshot()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var hud = Field(simulation, "turnHud");
+            var rail = host.GetComponentInChildren<BindingMap>().transform.Find(
+                NodeLabel.Path("Combat Readiness/Live Readiness/Readiness Portraits"));
+            var last = host.SimulationSnapshot.CurrentActorId;
+            const string next = "enemy-1";
+            RectTransform Portrait(string id) => (RectTransform)rail.Find(NodeLabel.Path(id));
+            bool Active(string id) => rail.Find(NodeLabel.Path(id + "/Current Turn")).GetComponent<Image>().enabled;
+            var output = System.Environment.GetEnvironmentVariable("ASTRAL_PASSIVE_CAPTURE");
+            Call(hud, "SetReadiness", last, 0);
+            Call(hud, "SetReadiness", next, 3000);
+            Call(hud, "Tick", 1f);
+            float bottom = Portrait(last).anchoredPosition.y;
+            Assert.That(Active(last), Is.True);
+            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "RailAlly", output);
+            var queue = (System.Collections.Generic.Queue<BattleFlowEvent>)Field(simulation, "playback");
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Damage,
+                next, "c1008.s1", null, BattleActionOrigin.Primary, target: last));
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action,
+                next, "c1008.s1", "c_aming_skill_01", BattleActionOrigin.Primary, target: last));
+            Call(hud, "Tick", .09f);
+            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "RailMoving", output);
+            Call(hud, "Tick", .09f);
+            yield return BattleActionFeedbackVisualTests.CaptureScene(scene, "RailEnemy", output);
+            Assert.That(Active(next), Is.True);
+            Assert.That(Active(last), Is.False);
+            Assert.That(Portrait(next).anchoredPosition.y, Is.EqualTo(bottom).Within(.01f));
+            Assert.That(Portrait(last).anchoredPosition.y, Is.GreaterThan(bottom));
+        }
+
+        [UnityTest]
+        public IEnumerator SeasidePaysFocusBeforeHerExtraAttackStarts()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var view = ((IDictionary)Field(simulation, "views"))["ally-1"];
+            Call(view, "SetResource", 5);
+            var queue = (System.Collections.Generic.Queue<BattleFlowEvent>)Field(simulation, "playback");
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.ResourceChanged,
+                "ally-1", null, null, BattleActionOrigin.ExtraAttack, amount:0, target:"ally-1",
+                remainingHealth:null, hitKind:BattleHitKind.None));
+            queue.Enqueue(BattleDualAttackTimingTests.Event(BattleFlowEventKind.Damage,
+                "ally-1", "c5071.s6", null, BattleActionOrigin.ExtraAttack));
+            Call(simulation, "Present", BattleDualAttackTimingTests.Event(BattleFlowEventKind.Action,
+                "ally-1", "c5071.s6", "c_bellona_a01_skill_02", BattleActionOrigin.ExtraAttack));
+            Assert.That(view.GetType().GetProperty("PresentedResource", Instance).GetValue(view), Is.EqualTo(0));
+            Assert.That(host.GetComponentsInChildren<GameText>(true).Any(t => t.gameObject.activeInHierarchy &&
+                t.text == "额外攻击"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator SeasideBellonaGainsFocusAtTheStartOfHerThirdSkill()
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c5071");

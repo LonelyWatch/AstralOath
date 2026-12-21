@@ -1,5 +1,7 @@
 # Common UI
 
+`BindingMap` 在首次查找时校验整个实例并按键缓存索引。替换条目数组、编辑器验证或显式 `Validate` 会重建或使索引失效。运行时保持条目和键不变。每次查找仍检查目标是否存活、位于当前层级且类型正确。缓存归预制实例所有。
+
 每日任务的声誉沿用背包货币分类，`RewardItemText` 以资源键 `reputation`、`dailyGoldBoost` 提供长按说明。声誉原图在 `Res/Textures/ItemIcon/TokenClan.png`，由背包与邮件共享。增益截止时间由邮件绑定层传入，通用奖励层只显示收到的文字。
 
 ## 按钮等待与文本亮度
@@ -39,6 +41,8 @@
 `GameLongPress` 的阈值为 100 毫秒，按住中拖离仍会取消。普通弹板和遮幕每帧最多前进总进度的三分之一，显式起点或有编排曲线的演出沿用时间轴。通用红点保留底图本色，数字与加号由现有数字控件绘制。
 
 `HeroRosterCard.DisplayPower` 用英雄实例的技能强化总和、收藏及代表标记绘制横条。编队从侧栏添加新英雄时显示可落位的加号与替换按钮，选择位置才保存。再次点击、切换队伍或更改选择会退出待放置状态。
+
+竞技场和副本的 `TeamFormationBinder` 将队伍行、站位、战力、血条与增删图标的组件引用保留在当前页面作用域内。首次显示的角色就绪后，页面只在用户尚未切队、加队或修改阵容时尝试预备最近的另一支有效队伍，同距离先选后一个编号。预备复用既有 `PreloadTeam`，不向服务端写选择，也不更新显示中的阵容。切换仍需等服务端确认。验证入口为 `FormationEdgeTests.RepeatedReadySquadsOnlyRefreshChangedControls` 和 `FormationModelTests.ReadySquadAfterIdleCommitsWithAcknowledgement`。
 
 英雄养成的底部操作区由 `GrowthActionLayout` 排版。达到当前星级的等级上限时，调用方通过 `SetPromotion` 的 `offer` 参数 切换为单个居中入口，材料预览和提交仍由英雄页控制。
 

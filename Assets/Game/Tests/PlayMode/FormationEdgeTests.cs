@@ -19,6 +19,43 @@ using Object = UnityEngine.Object;
 
 namespace AstralOath.Client.Tests
 {
+    // Measure the synchronous path on the main thread. Keep test setup, frame waits,
+    // assertions and the cost of locating the input button outside the measurement.
+    internal sealed class SquadSwitchSample : IDisposable
+    {
+        readonly UnityEngine.Profiling.Recorder alloc = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+        readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
+        readonly List<double> elapsed = new List<double>();
+        readonly List<int> counts = new List<int>();
+        internal SquadSwitchSample()
+        {
+            if (alloc.isValid) { alloc.enabled = false; alloc.FilterToCurrentThread(); }
+        }
+        internal void Measure(Action action)
+        {
+            if (alloc.isValid) alloc.enabled = true;
+            watch.Restart();
+            try { action(); }
+            finally
+            {
+                watch.Stop();
+                if (alloc.isValid) { alloc.enabled = false; counts.Add(alloc.sampleBlockCount); }
+                elapsed.Add(watch.Elapsed.TotalMilliseconds);
+            }
+        }
+        internal void Report(string scope)
+        {
+            elapsed.Sort(); counts.Sort();
+            Debug.Log($"ASTRAL_SQUAD_SWITCH scope={scope} n={elapsed.Count} medianMs={elapsed[elapsed.Count/2]:F3} maxMs={elapsed.Last():F3} allocSamples={(counts.Count > 0 ? counts[counts.Count/2] : -1)}");
+        }
+        internal void AssertAllocationBudget(int limit)
+        {
+            if (counts.Count > 0 && counts.Last() > 0)
+                Assert.That(counts[counts.Count/2], Is.LessThan(limit), "Avoid rescanning the entire formation BindingMap on each switch.");
+        }
+        public void Dispose() { if (alloc.isValid) { alloc.enabled = false; alloc.CollectFromAllThreads(); } }
+    }
+
     public sealed class FormationEdgeTests
     {
         sealed class SourceAssets : IAssetService
@@ -168,6 +205,29 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(20000)]
+        public IEnumerator RepeatedReadySquadsOnlyRefreshChangedControls()
+        {
+            using var f = new ReadyFixture();
+            string[] shown = null;
+            f.Rendering.ShowTeam = ids => shown = ids;
+            var open = f.Open(); while (!open.IsCompleted) yield return null; open.GetAwaiter().GetResult();
+            var first = f.Choice(1); var second = f.Choice(2);
+            second.onClick.Invoke(); first.onClick.Invoke();
+            yield return null;
+            using var sample = new SquadSwitchSample();
+            for (int i = 0; i < 16; ++i)
+            {
+                var button = i % 2 == 0 ? second : first;
+                sample.Measure(button.onClick.Invoke);
+                Assert.That(shown[0], Is.EqualTo(i % 2 == 0 ? "d" : "a"));
+                yield return null;
+            }
+            sample.Report("controls");
+            Assert.That(f.Saves, Is.Zero);
+            sample.AssertAllocationBudget(160);
+        }
+
+        [UnityTest, Timeout(20000)]
         public IEnumerator SelectionPrefetchStartsWhileAcknowledgementIsPending()
         {
             using var f = new ReadyFixture();
@@ -190,7 +250,7 @@ namespace AstralOath.Client.Tests
             CollectionAssert.AreEqual(new[] { "d", "c", "b", "a" }, shown);
         }
 
-        sealed class ReadyFixture : IDisposable
+        internal sealed class ReadyFixture : IDisposable
         {
             readonly GameObject host = new GameObject("ReadyFit", typeof(RectTransform), typeof(Canvas));
             readonly BindingScope scope = new BindingScope(default);
@@ -202,7 +262,7 @@ namespace AstralOath.Client.Tests
             internal int Saves;
             internal readonly FormationRendering Rendering = new FormationRendering();
             internal TaskCompletionSource<bool> SelectGate;
-            internal async Task Open()
+            internal async Task Open(Func<BindingMap,FormationHero[],BindingScope,Task<FormationRendering>> renderModels = null)
             {
                 host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace; Resize(new Vector2(2348, 1320));
                 var registry = new UIViewRegistry(); registry.Register<DungeonReady>();
@@ -210,14 +270,20 @@ namespace AstralOath.Client.Tests
                 Page = view.Root.GetComponent<BindingMap>();
                 Shared = Page.Require<BindingMap>("formation");
                 var stage = new DungeonStageDto { id = "fit", typeId = "gold", displayName = "Fit", energyCost = 4, unlocked = true, battleAvailable = true, unlockRank = 1 };
-                var heroes = new[] { "a", "b", "c", "d" }.Select((id, i) => new DungeonHeroDto { instanceId = id, templateId = "c100" + (i + 1), name = id, level = 1, stars = 3 }).ToArray();
+                var ids = new[] { "a", "b", "c", "d" };
+                if(renderModels != null)
+                {
+                    squads.squads[1].heroInstanceIds = new[] { "e", "f", "g", "h" };
+                    ids = ids.Concat(squads.squads[1].heroInstanceIds).ToArray();
+                }
+                var heroes = ids.Select((id, i) => new DungeonHeroDto { instanceId = id, templateId = "c100" + (i + 1), name = id, level = 1, stars = 3, elementId = "fire" }).ToArray();
                 var services = new DungeonUiServices
                 {
                     Art = Assets.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset"),
                     ReadHeroes = _ => Task.FromResult(heroes), ReadSquads = _ => Task.FromResult(squads),
                     ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 20, energy = 100, stages = new[] { stage } }),
                     ReadEnemies = (_, __) => Task.FromResult(Array.Empty<DungeonEnemyDto>()),
-                    CreateFormationRendering = (_, __, ___) => Task.FromResult(Rendering),
+                    CreateFormationRendering = renderModels ?? ((_, __, ___) => Task.FromResult(Rendering)),
                     SaveSquad = (row, _) => { Saves++; squads.squads[row.number - 1] = row; return Task.FromResult(squads); },
                     SelectSquad = async (number, _) => { if (SelectGate != null) await SelectGate.Task; squads.selectedSquad = number; return squads; },
                     Start = (_, __, ___) => Task.CompletedTask
@@ -228,8 +294,9 @@ namespace AstralOath.Client.Tests
             }
             internal void Resize(Vector2 size) => ((RectTransform)host.transform).sizeDelta = size;
             internal void Click(string key) => Shared.Require<GameButton>(key).onClick.Invoke();
-            internal void Choose(int number) => Shared.Require<ScrollRect>("squads").content.Cast<Transform>()
-                .Single(row => row.gameObject.activeSelf && row.name == "Squad" + number).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+            internal GameButton Choice(int number) => Shared.Require<ScrollRect>("squads").content.Cast<Transform>()
+                .Single(row => row.gameObject.activeSelf && row.name == "Squad" + number).GetComponent<BindingMap>().Require<GameButton>("choose");
+            internal void Choose(int number) => Choice(number).onClick.Invoke();
             internal void AssertSourceRects()
             {
                 float[] x = { 545, 401, 376, 232 }, y = { 389, 294, 473, 376 };

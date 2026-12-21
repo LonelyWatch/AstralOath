@@ -13,24 +13,39 @@ namespace AstralOath.Client.FoundationDemo
     internal sealed partial class StartupNavigation
     {
         private FriendSession friends;
+        private bool openingFriends;
 
         private async Task OpenFriendsAsync(CancellationToken request)
         {
-            if (windows.IsOverlayOpen(FriendWindow.Address)) return;
+            if (openingFriends || windows.IsOverlayOpen(FriendWindow.Address)) return;
+            openingFriends = true;
+            try { await fade.RunAsync(() => ShowFriendsAsync(request), request); }
+            finally { openingFriends = false; }
+        }
+
+        private async Task ShowFriendsAsync(CancellationToken request)
+        {
             var display = new BindingScope(token);
             bool handedOff = false;
             try
             {
-                var characterArt = await pages.CharacterArt.Get();
-                request.ThrowIfCancellationRequested();
-                var view = await views.CreateAsync<FriendWindow>(assets,parent,display);
-                request.ThrowIfCancellationRequested();
+                var art = pages.CharacterArt.Get();
+                var window = views.CreateAsync<FriendWindow>(assets,parent,display);
+                using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(request,token))
+                {
+                    deadline.CancelAfter(TimeSpan.FromSeconds(15));
+                    await WaitForPageLoadAsync(Task.WhenAll(art,window),deadline.Token);
+                }
+                var characterArt = await art;
+                var view = await window;
                 async Task<Sprite> Portrait(string id,BindingScope owner)
                 {
                     var images=await characterArt.AcquireThumbnailsAsync(new[]{id},owner);
                     return images.Get(id);
                 }
                 Task opening=Task.CompletedTask;
+                // Replacing the drawer cancels its button token. From here on the friends
+                // overlay owns the initial read, the final layout and the view lifetime.
                 windows.ShowOverlay(FriendWindow.Address,scope=>
                 {
                     scope.Add(display.Dispose);
@@ -45,6 +60,13 @@ namespace AstralOath.Client.FoundationDemo
                     _=OptionalSocial(()=>profileSession.ReadAsync(null,scope.Token));
                 });
                 await opening;
+                if (handedOff) await WaitForReadyFrameAsync(display.Token);
+            }
+            catch
+            {
+                if (handedOff && !display.Token.IsCancellationRequested)
+                    windows.CloseOverlay(FriendWindow.Address);
+                throw;
             }
             finally { if (!handedOff) display.Dispose(); }
         }

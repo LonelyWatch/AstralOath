@@ -101,6 +101,13 @@ namespace AstralOath.Client.Tests
                 binder.OpenAsync(scope, initial).GetAwaiter().GetResult();
             }
             internal RawImage Image(int index) => map.Require<RawImage>("wishHero" + index);
+            internal IEnumerator WaitForBanner()
+            {
+                var active = typeof(SummonWindowBinder).GetField("busy", Private);
+                var deadline = Time.realtimeSinceStartupAsDouble + 8d;
+                while ((bool)active.GetValue(binder) && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                Assert.That((bool)active.GetValue(binder), Is.False, "Banner transition did not finish.");
+            }
             internal HeroRosterPortrait[] Portraits => (HeroRosterPortrait[])typeof(SummonWindowBinder).GetField("wishPortraits", Private).GetValue(binder);
             public void Dispose() { scope.Dispose(); api.Dispose(); if (ownsCanvas) Object.Destroy(canvas); }
         }
@@ -205,6 +212,7 @@ namespace AstralOath.Client.Tests
             CheckRavi();
             Capture("Ravi");
             moon.onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             yield return null;
             Assert.That(page.map.Require<GameObject>("moonPanel").activeInHierarchy, Is.True);
@@ -264,6 +272,7 @@ namespace AstralOath.Client.Tests
             Click("confirmNo");
             yield return null;
             Click("covenant");
+            yield return page.WaitForBanner();
             Click("single");
             Assert.That(Quote().payment, Is.EqualTo("bookmarks"));
             Assert.That(Coin("confirmCoin"), Is.SameAs(Coin("normalCoin")));
@@ -271,6 +280,7 @@ namespace AstralOath.Client.Tests
             Click("confirmNo");
             yield return null;
             ravi.onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             CheckRavi();
             Click("ten");
@@ -281,9 +291,11 @@ namespace AstralOath.Client.Tests
             Click("confirmNo");
             yield return null;
             moon.onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             Assert.That(Label("pity"), Does.Contain("194"));
             ravi.onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             CheckRavi();
         }
@@ -494,9 +506,11 @@ namespace AstralOath.Client.Tests
             scroll.verticalNormalizedPosition = 0;
             var last = scroll.content.GetChild(5).GetComponent<GameButton>();
             last.onClick.Invoke();
+            yield return page.WaitForBanner();
             Assert.That(page.map.Require<GameText>("singlePrice").text, Is.EqualTo("6"));
             Assert.That(last.transform.GetChild(0).gameObject.activeSelf, Is.True);
             page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return page.WaitForBanner();
             Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
         }
 
@@ -565,6 +579,10 @@ namespace AstralOath.Client.Tests
                 Assert.That(ready, Is.Not.Null);
                 while (!ready.IsCompleted) yield return null;
                 ready.GetAwaiter().GetResult();
+                // The stage now warms across multiple poster frames too.
+                var deadline = Time.realtimeSinceStartupAsDouble + 15d;
+                while ((double)type.GetField("skillSeconds", Private).GetValue(loop) == 0 &&
+                    Time.realtimeSinceStartupAsDouble < deadline) yield return null;
                 type.GetField("lastRenderedFrame", Private).SetValue(loop, Time.frameCount);
                 Frame(3.2, "Poster");
                 var prepared = image.texture as RenderTexture;
@@ -660,6 +678,7 @@ namespace AstralOath.Client.Tests
                     }
                 }
                 page.map.Require<GameButton>("covenant").onClick.Invoke();
+                yield return page.WaitForBanner();
                 Assert.That(output.enabled, Is.False);
                 Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
             }
@@ -728,8 +747,9 @@ namespace AstralOath.Client.Tests
                     }
                 }
                 page.map.Require<GameButton>("covenant").onClick.Invoke();
+                yield return page.WaitForBanner();
                 Assert.That(preview.enabled, Is.False);
-                Assert.That(surface.IsCreated(), Is.False, "Leaving the featured banner must immediately release its preview target.");
+                Assert.That(surface && surface.IsCreated(), Is.False, "Leaving the featured banner must immediately release its preview target.");
             }
             finally
             {

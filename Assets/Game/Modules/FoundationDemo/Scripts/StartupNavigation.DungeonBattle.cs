@@ -21,7 +21,12 @@ namespace AstralOath.Client.FoundationDemo
         private string dungeonRequestId,dungeonRequestBody;
         private BattleSnapshot dungeonFinal;
 
-        private async Task StartDungeon(DungeonStageDto stage,string[] heroes,CancellationToken ct)
+        // Exit restores the setup canvas before the result check and wallet refresh finish.
+        // Until then only the confirmed restart can own a new launch.
+        private Task StartDungeon(DungeonStageDto stage,string[] heroes,CancellationToken ct)
+            =>endingDungeon ? Task.CompletedTask : LaunchDungeon(stage,heroes,ct);
+
+        private async Task LaunchDungeon(DungeonStageDto stage,string[] heroes,CancellationToken ct)
         {
             if(startingDungeon||BattleOnlineLaunch.IsActive)return;
             startingDungeon=true;
@@ -61,10 +66,32 @@ namespace AstralOath.Client.FoundationDemo
         // Repeat and next-stage requests run after the previous battle has already unloaded.
         private async Task StartDungeonAfterExit(DungeonStageDto stage,string[] heroes)
         {
-            try { await StartDungeon(stage,heroes,token); }
-            catch (IOException error) when (error.Message=="equipment_inventory_full" && !token.IsCancellationRequested)
+            try { await LaunchDungeon(stage,heroes,token); }
+            catch (IOException error) when ((error.Message=="equipment_inventory_full" || error.Message=="energy_insufficient") && !token.IsCancellationRequested)
             {
-                await ShowDungeonReady(stage,token,inventoryFull:true);
+                await ShowDungeonReady(stage,token,inventoryFull:error.Message=="equipment_inventory_full");
+            }
+        }
+
+        private async Task<bool> AbandonDungeonForExit(string id,bool restart,CancellationToken ct,Func<Task> exit)
+        {
+            // The POST commits the abandon and normally returns HTTP 204. Stop the old
+            // scene before polling its closed room, and use the login token after unload.
+            string path="/api/dungeons/battles/"+Uri.EscapeDataString(id);
+            var receipt=await ReadFeature<DungeonReceipt>(path+"/abandon","{}",ct);
+            await exit();
+            if(!restart)return false;
+            // The idempotent POST also succeeds if completion won the race. Only a
+            // verified abandon may start another paid attempt. Otherwise return to setup.
+            try
+            {
+                receipt??=await ReadFeature<DungeonReceipt>(path+"/result",null,token);
+                return receipt!=null && receipt.id==id && receipt.finished && receipt.abandoned && receipt.outcome==0;
+            }
+            catch(Exception error) when(error is IOException || error is InvalidDataException || error is ArgumentException)
+            {
+                Debug.LogWarning("Dungeon restart could not be verified: "+error.GetType().Name);
+                return false;
             }
         }
 
@@ -75,15 +102,19 @@ namespace AstralOath.Client.FoundationDemo
             try
             {
                 string id=dungeonBattleId;var stage=dungeonStage;var heroes=(string[])dungeonHeroes.Clone();
-                var abandoned=await ReadFeature<DungeonReceipt>("/api/dungeons/battles/"+id+"/abandon","{}",ct);
-                if(!abandoned.finished||!abandoned.abandoned)throw new InvalidDataException("The active dungeon was not abandoned.");
-                firstReads.ReconcileInventories();firstReads.ReconcileEquipment();
-                var final=dungeonFinal;dungeonBattleId=null;dungeonFinal=null;suppressDungeonReturning=true;
-                try{await BattleOnlineLaunch.ExitAsync();}
-                catch{dungeonBattleId=id;dungeonFinal=final;throw;}
-                finally{suppressDungeonReturning=false;}
+                async Task Exit()
+                {
+                    ct.ThrowIfCancellationRequested();
+                    firstReads.ReconcileInventories();firstReads.ReconcileEquipment();
+                    dungeonResultScope?.Dispose();dungeonResultScope=null;
+                    var final=dungeonFinal;dungeonBattleId=null;dungeonFinal=null;suppressDungeonReturning=true;
+                    try{await BattleOnlineLaunch.ExitAsync();}
+                    catch{if(BattleOnlineLaunch.IsActive){dungeonBattleId=id;dungeonFinal=final;}throw;}
+                    finally{suppressDungeonReturning=false;}
+                }
+                bool retry=await AbandonDungeonForExit(id,restart,ct,Exit);
                 await RefreshRankAccountAsync(token);
-                if(restart)await StartDungeonAfterExit(stage,heroes);
+                if(retry)await StartDungeonAfterExit(stage,heroes);
                 else await ShowDungeonReady(stage,token);
             }
             finally{endingDungeon=false;}

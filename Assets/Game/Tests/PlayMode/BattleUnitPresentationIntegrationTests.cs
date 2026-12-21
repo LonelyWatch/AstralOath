@@ -193,15 +193,28 @@ namespace AstralOath.Client.Tests
             Assert.That(props.GetFloat("_PresentationBrightness"), Is.InRange(.01f, .95f));
             Capture("defeat-after-flash-010", size);
             Tick(.15f);
-            Assert.That(props.GetFloat("_PresentationBrightness"), Is.LessThan(.025f));
-            Assert.That(props.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
             Capture("defeat-after-flash-025", size);
+            var player = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor)
+                .GetField("player", Private).GetValue(actor);
+            string falling = player.CurrentAnimation;
+            float midFall = props.GetFloat("_PresentationBrightness");
             Tick(.23f);
-            Assert.That(props.GetFloat("_PresentationOpacity"), Is.InRange(.01f, .99f));
             Capture("defeat-after-flash-048", size);
-            Tick(.2f);
-            Assert.That(props.GetFloat("_PresentationOpacity"), Is.Zero);
+            float darkness = props.GetFloat("_PresentationBrightness");
+            float hold = props.GetFloat("_PresentationOpacity");
+            Tick(.12f);
+            Capture("defeat-after-flash-060", size);
+            Tick(.08f);
             Capture("defeat-after-flash-068", size);
+            float fading = props.GetFloat("_PresentationOpacity");
+            Tick(.22f);
+            Capture("defeat-after-flash-090", size);
+            Assert.That(falling, Is.EqualTo("knock_down"), "The fatal hit must lead into the authored fall.");
+            Assert.That(midFall, Is.InRange(.025f, .7f), "Keep the falling motion visible before it goes black.");
+            Assert.That(darkness, Is.LessThan(.025f));
+            Assert.That(hold, Is.EqualTo(1f), "Hold the dark pose before the fade begins.");
+            Assert.That(fading, Is.InRange(.15f, .8f), "The body must fade gradually.");
+            Assert.That(props.GetFloat("_PresentationOpacity"), Is.Zero);
             yield break;
         }
 
@@ -311,10 +324,9 @@ namespace AstralOath.Client.Tests
             typeof(BattlePreviewActor).GetMethod("PlayBattleIdle", Private).Invoke(actor, null);
             Call("TickVisual", .1f); Call("LateTick", camera);
             body.GetPropertyBlock(deathBlock);
-            Assert.That(player.CurrentAnimation, Is.EqualTo("attacked"), "Action cleanup must not replace the defeated pose.");
-            Assert.That(deathBlock.GetFloat("_PresentationBrightness"), Is.LessThan(.025f));
+            Assert.That(player.CurrentAnimation, Is.EqualTo("knock_down"), "Action cleanup must not replace the fallen pose.");
+            Assert.That(deathBlock.GetFloat("_PresentationBrightness"), Is.InRange(.05f,.65f));
             Assert.That(deathBlock.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
-            Assert.That(marker.gameObject.activeInHierarchy, Is.False, "The defeated silhouette has no overhead HUD.");
             Assert.That(hp.fillAmount, Is.Zero.Within(.001f));
             var particles = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle death particles"));
             Assert.That(particles.GetComponentsInChildren<MeshRenderer>(), Is.Empty,
@@ -323,27 +335,34 @@ namespace AstralOath.Client.Tests
             Call("TickVisual", .08f); Call("LateTick", camera);
             body.GetPropertyBlock(deathBlock);
             Assert.That(deathBlock.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
-            Assert.That(marker.GetComponent<CanvasGroup>().alpha, Is.Zero.Within(.001f));
             Assert.That(particles.GetComponentsInChildren<MeshRenderer>(), Is.Empty);
-            Assert.That(player.Time, Is.EqualTo(.2f).Within(.001f));
+            float landing = player.Time;
             Capture("death-028");
             Call("TickVisual", .11f); Call("LateTick", camera);
             body.GetPropertyBlock(deathBlock);
+            Assert.That(player.Time, Is.GreaterThan(landing), "The original fall continues as the silhouette settles.");
+            Assert.That(deathBlock.GetFloat("_PresentationBrightness"), Is.LessThan(.025f));
+            Assert.That(marker.gameObject.activeInHierarchy, Is.False, "The defeated silhouette has no overhead HUD.");
+            Assert.That(marker.GetComponent<CanvasGroup>().alpha, Is.Zero.Within(.001f));
             Assert.That(deathBlock.GetFloat("_PresentationOpacity"), Is.EqualTo(1f).Within(.01f));
-            Assert.That(particles.GetComponentsInChildren<MeshRenderer>(), Is.Not.Empty);
+            Assert.That(particles.GetComponentsInChildren<MeshRenderer>(), Is.Empty);
             Capture("death-039");
             Call("TickVisual", .16f); Capture("death-055");
+            Assert.That(particles.GetComponentsInChildren<MeshRenderer>(), Is.Not.Empty);
             Call("TickVisual", .1f); Call("LateTick", camera);
+            body.GetPropertyBlock(deathBlock);
+            Assert.That(deathBlock.GetFloat("_PresentationOpacity"), Is.InRange(.1f,.9f));
+            Call("TickVisual", .25f);
             Assert.That(marker.gameObject.activeSelf, Is.False, "Only the particle tail remains after the body fades.");
             Call("TickVisual", 10f);
             Assert.That(actor.gameObject.activeInHierarchy, Is.False, "The physical slot is removed after the visual tail.");
             Call("Show", true);
             Assert.That(actor.gameObject.activeInHierarchy, Is.True);
             // Revival in the same frame must bind only the new skeleton, never deferred-destroy objects.
-            Call("BeginDeath"); Call("TickVisual", .46f);
+            Call("BeginDeath"); Call("TickVisual", .695f);
             var current = (Renderer)typeof(BattlePreviewActor).GetProperty("PresentationRenderer", Private).GetValue(actor);
             var block = new MaterialPropertyBlock(); current.GetPropertyBlock(block);
-            Assert.That(block.GetFloat("_PresentationOpacity"), Is.EqualTo(2f / 3f).Within(.015f));
+            Assert.That(block.GetFloat("_PresentationOpacity"), Is.EqualTo(.5f).Within(.025f));
             host.RestartBattle(); yield return null;
             Assert.That(actor.gameObject.activeInHierarchy, Is.True);
         }
@@ -622,8 +641,8 @@ namespace AstralOath.Client.Tests
             Call("BeginDeath");
             Assert.That(mist.gameObject.activeSelf, Is.False);
             Assert.That(ReadOpacity(), Is.EqualTo(1f), "Death owns its own opacity once it starts.");
-            view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .45f });
-            Assert.That(ReadOpacity(), Is.LessThan(1f));
+            view.GetType().GetMethod("TickVisual").Invoke(view, new object[] { .65f });
+            Assert.That(ReadOpacity(), Is.InRange(.05f,.95f));
             yield return null;
         }
 

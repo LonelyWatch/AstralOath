@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Core;
@@ -96,9 +97,30 @@ namespace AstralOath.Client.CharacterPresentation
         // with the borrowed atlas pages held by this request's lease.
         public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
             Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
+            => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, decode, prepare);
+
+        // A portrait can change poses. Keep the entire export, sharing the preview
+        // worker budget with battle models rather than parsing in the UI click.
+        public Task<CharacterArtLease<SkeletonPlayerSource>> AcquirePortraitPreviewAsync(string heroId, BindingScope owner)
+            => AcquirePreviewAsync(index.Get(heroId).portraitAddress, owner, DecodePortrait, PreparePortrait);
+
+        static string DecodePortrait(byte[] bytes)
+        {
+            if (bytes.Length > 0 && bytes[0] == '{') return Encoding.UTF8.GetString(bytes);
+            using var reader = new StreamReader(new MemoryStream(bytes), Encoding.UTF8, true);
+            return reader.ReadToEnd();
+        }
+
+        static async Task<SkeletonPlayerSource> PreparePortrait(SkeletonPlayerSource source, CancellationToken token)
+        {
+            await new SkeletonPlayerFactory().PrepareAsync(source, token);
+            return source;
+        }
+
+        Task<CharacterArtLease<SkeletonPlayerSource>> AcquirePreviewAsync(string address, BindingScope owner,
+            Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
         {
             if (prepare == null) throw new ArgumentNullException(nameof(prepare));
-            string address = index.Get(heroId).modelAddress;
             return Acquire(owner, lifetime, async scope =>
             {
                 var model = await Read<CharacterSkeletonArt>(assets, address, scope);
@@ -109,7 +131,7 @@ namespace AstralOath.Client.CharacterPresentation
                     var source = decode == null ? model.CreateSource() : await model.CreatePreviewAsync(decode, scope.Token);
                     scope.Token.ThrowIfCancellationRequested();
                     return await prepare(source, scope.Token)
-                        ?? throw new InvalidDataException("Empty character model preview: " + address);
+                        ?? throw new InvalidDataException("Empty character preview: " + address);
                 }
                 finally { workers.Release(); }
             });

@@ -91,6 +91,8 @@ namespace AstralOath.Editor
             UIViewRegistry.ValidatePrefab<EquipmentItemCard>(Load<GameObject>(EquipmentItemCardPath));
         }
 
+        public static void RefreshEquipmentDigits() => EquipmentLevelDigits();
+
         private static TMP_FontAsset EquipmentLevelDigits()
         {
             const string path = Common + "Fonts/EquipmentItemLevelDigits.asset";
@@ -99,8 +101,8 @@ namespace AstralOath.Editor
             {
                 font = TMP_FontAsset.CreateFontAsset(Load<Font>(Common + "Fonts/EpicSeven.ttf"),
                     64, 8, GlyphRenderMode.SDFAA, 256, 256, AtlasPopulationMode.Dynamic, false);
-                if (!font || !font.TryAddCharacters("0123456789"))
-                    throw new System.IO.InvalidDataException("Could not bake the ten equipment level digits.");
+                if (!font || !font.TryAddCharacters("0123456789_"))
+                    throw new System.IO.InvalidDataException("Equipment level glyphs could not be baked.");
                 font.name = "EquipmentItemLevelDigits";
                 font.atlasPopulationMode = AtlasPopulationMode.Static;
                 font.atlasTexture.name = font.name + " Atlas";
@@ -108,6 +110,20 @@ namespace AstralOath.Editor
                 AssetDatabase.CreateAsset(font, path);
                 AssetDatabase.AddObjectToAsset(font.atlasTexture, font);
                 AssetDatabase.AddObjectToAsset(font.material, font);
+                EditorUtility.SetDirty(font);
+            }
+            else if (!font.HasCharacter('_'))
+            {
+                // TMP initializes its underline glyph even on number-only labels.
+                // Extend the existing atlas in place to keep digit UVs and references.
+                font.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+                try
+                {
+                    if (!font.TryAddCharacters("_"))
+                        throw new System.IO.InvalidDataException("Could not add the equipment underline glyph.");
+                }
+                finally { font.atlasPopulationMode = AtlasPopulationMode.Static; }
+                EditorUtility.SetDirty(font.atlasTexture);
                 EditorUtility.SetDirty(font);
             }
             var material = font.material;

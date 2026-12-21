@@ -274,7 +274,7 @@ namespace AstralOath.Client.Shop
         Sprite CurrencyArt(string currency) => string.IsNullOrEmpty(currency) || currency == "CNY" || currency=="free"
             ? null : view.Get<Image>("art." + currency).sprite;
 
-        Task ConfirmCommerce(ShopOfferDto offer,float? directoryY=null)
+        Task ConfirmCommerce(ShopOfferDto offer,float? directoryY=null,BindingMap directoryRow=null)
         {
             windows.ShowOverlay("shop/purchase", scope =>
             {
@@ -328,6 +328,11 @@ namespace AstralOath.Client.Shop
                         ApplyCommerceCurrencies(grant.Receipt.page.currencies);
                         if (PurchaseReceived != null) await PurchaseReceived(grant);
                     },product.stars,closeModal);
+                if(directoryRow)
+                {
+                    var card=purchase.ShowDirectoryCard(scope,directoryRow);
+                    new GearInspection(this,scope,(RectTransform)purchase.Root.transform).Bind(offer,card);
+                }
             });
             return Task.CompletedTask;
         }

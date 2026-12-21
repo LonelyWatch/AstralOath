@@ -14,6 +14,40 @@ namespace AstralOath.Editor
     {
         private const string SingleSlotPath = Home + "Res/Prefab/SingleSlotEquipment.prefab";
 
+        // Patch only the shared detail surface. The other two columns compare
+        // equipped and candidate items and intentionally have no score rule.
+        public static void RefreshEquipmentDetail()
+        {
+            var root = PrefabUtility.LoadPrefabContents(SingleSlotPath);
+            try
+            {
+                ConfigureEquipmentDetail(root.GetComponent<BindingMap>());
+                if (!PrefabUtility.SaveAsPrefabAsset(root, SingleSlotPath))
+                    throw new System.IO.IOException(SingleSlotPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        private static void ConfigureEquipmentDetail(BindingMap single)
+        {
+            single.Require<Image>("popupPlate").material = Load<Material>(Common + "Materials/ReferenceBackdrop.mat");
+            var item = single.Require<BindingMap>("popupItem");
+            item.Require<GameText>("grade").fontSharedMaterial = Load<Material>(Common + "Materials/RoundCaption.mat");
+            var detail = (RectTransform)item.Require<GameObject>("detail").transform;
+            var rule = detail.Find("ScoreRule") as RectTransform;
+            if (!rule) rule = Area(detail, "ScoreRule", 0, 0, 1, 1);
+            rule.anchorMin = rule.anchorMax = rule.pivot = Vector2.up;
+            rule.sizeDelta = new Vector2(525.6f, 12.6f);
+            rule.anchoredPosition = new Vector2(32.4f, -695.7f);
+            var image = rule.GetComponent<Image>() ?? rule.gameObject.AddComponent<Image>();
+            image.sprite = Load<Sprite>(Common + "Textures/Popup/TooltipDivider.png");
+            image.type = Image.Type.Sliced;
+            image.color = new Color32(76, 67, 64, 255);
+            image.pixelsPerUnitMultiplier = .8f;
+            image.raycastTarget = false;
+            rule.gameObject.SetActive(false);
+        }
+
         private static void BuildSingleSlotEquipment(RectTransform frame, List<(string Key, Object Target)> parentKeys)
         {
             var root = Root("SingleSlotEquipment");
@@ -136,6 +170,7 @@ namespace AstralOath.Editor
             ConfigureEquipmentTools(root.GetComponent<BindingMap>().Require<BindingMap>("popupItem"), false);
             FixedButtonAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
             ResponsiveAuthor.ConfigureSingle(root.GetComponent<BindingMap>());
+            ConfigureEquipmentDetail(root.GetComponent<BindingMap>());
             Save(root.gameObject,SingleSlotPath);
             var source = Load<GameObject>(SingleSlotPath);
             UIViewRegistry.ValidatePrefab<SingleSlotEquipment>(source);

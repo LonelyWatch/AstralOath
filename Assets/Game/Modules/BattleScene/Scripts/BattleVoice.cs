@@ -50,7 +50,8 @@ namespace AstralOath.Client.BattleScene
         }
 
         private async Task InitializeAsync(TextAsset audioCatalog, TextAsset[] banks, TextAsset impactBank,
-            IEnumerable<string> activeHeroIds, bool captureDiagnostics, uint randomSeed, bool stagger, CancellationToken token)
+            IEnumerable<string> activeHeroIds, bool captureDiagnostics, uint randomSeed, bool stagger, CancellationToken token,
+            bool preview = false)
         {
             try
             {
@@ -123,7 +124,10 @@ namespace AstralOath.Client.BattleScene
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 service.CapturePerformanceDiagnostics = captureDiagnostics;
 #endif
-                await service.InitializeAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys, aliases, randomSeed);
+                if (preview)
+                    await service.InitializePreviewAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys, aliases, randomSeed);
+                else
+                    await service.InitializeAsync(assets, addresses, catalog.missingJapaneseProgrammerKeys, aliases, randomSeed);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -143,7 +147,7 @@ namespace AstralOath.Client.BattleScene
             token.ThrowIfCancellationRequested();
             var voice = new BattleVoice();
             await voice.InitializeAsync(catalog, banks, null, heroes, false,
-                BattleSkillPreviewSession.CreateAudioSeed(), true, token);
+                BattleSkillPreviewSession.CreateAudioSeed(), true, token, preview: true);
             if (token.IsCancellationRequested)
             {
                 voice.Dispose();
@@ -457,8 +461,7 @@ namespace AstralOath.Client.BattleScene
 
             public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
             {
-                // FMOD consumes TextAsset.bytes inline after each await. Yield between
-                // banks rather than moving Unity objects or native handles onto workers.
+                // Space out the initial memory handoffs as well as native loading.
                 if (stagger) await Task.Yield();
                 scope.Token.ThrowIfCancellationRequested();
                 if (banks.TryGetValue(address, out var asset) && asset is T value)

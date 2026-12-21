@@ -72,7 +72,7 @@ namespace AstralOath.Client.FoundationDemo
                 body.localScale=new Vector3(scale,scale,1);
                 var area=layer.rect;
                 float x=Mathf.Clamp(p.x+73*unit+halfW,area.xMin+halfW+8*unit,area.xMax-halfW-8*unit);
-                float y=Mathf.Clamp(p.y+108*unit-halfH,area.yMin+halfH+56*unit,area.yMax-halfH-12*unit);
+                float y=Mathf.Clamp(p.y+108*unit-halfH,area.yMin+halfH+50*unit,area.yMax-halfH-12*unit);
                 body.position=layer.TransformPoint(new Vector3(x,y,0))-body.TransformVector(body.rect.center);
 
                 static EquipmentStatValue Value(ShopEquipmentDto.Stat stat) => new EquipmentStatValue

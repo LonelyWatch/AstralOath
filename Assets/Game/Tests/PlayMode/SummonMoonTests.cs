@@ -74,6 +74,7 @@ namespace AstralOath.Client.Tests
             var moonTag = tag.sprite;
             float moonY = caption.anchoredPosition.y;
             Click("iseria");
+            yield return page.WaitForBanner();
             yield return null;
             VerifyProfile(5);
             Assert.That(face.sprite, Is.SameAs(firstFace));
@@ -89,11 +90,13 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameObject>("resultPanel").activeSelf, Is.False);
             Assert.That(Text("mysticBalance"), Is.EqualTo("530"));
             Click("covenant");
+            yield return page.WaitForBanner();
             yield return null;
             Assert.That(panel.activeSelf, Is.False);
             Assert.That(tag.sprite, Is.Not.SameAs(moonTag));
             Assert.That(caption.anchoredPosition.y, Is.GreaterThan(moonY));
             Click("iseria");
+            yield return page.WaitForBanner();
             yield return null;
             VerifyProfile(5);
             Assert.That(caption.anchoredPosition.y, Is.EqualTo(moonY).Within(.1f));
@@ -178,6 +181,7 @@ namespace AstralOath.Client.Tests
             Click("next");
             yield return null;
             Click("moonSelect2");
+            yield return page.WaitForBanner();
             yield return null;
             Assert.That(Text("featuredHero"), Is.EqualTo(Text("moonName2")));
             Assert.That(!light.activeInHierarchy && light2.activeInHierarchy, Is.True);
@@ -188,13 +192,16 @@ namespace AstralOath.Client.Tests
             Click("next");
             yield return null;
             Click("moonSelect");
+            yield return page.WaitForBanner();
             yield return null;
             Assert.That(Text("featuredHero"), Is.EqualTo(Text("moonName")));
             Assert.That(Text("mysticBalance"), Is.EqualTo("530"));
             Click("covenant");
+            yield return page.WaitForBanner();
             yield return null;
             Assert.That(map.Require<GameObject>("moonPanel").activeSelf, Is.False);
             Click("iseria");
+            yield return page.WaitForBanner();
             yield return null;
             Assert.That(left.gameObject.activeInHierarchy && right.gameObject.activeInHierarchy, Is.True);
         }

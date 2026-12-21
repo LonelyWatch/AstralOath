@@ -37,9 +37,7 @@ namespace AstralOath.Client.Summon
             if (featuredSkill?.ReadyForNext == true ||
                 featuredSkillScope == null && now >= nextPoster)
             {
-                rotationIndex++;
-                fadeNext = featuredSkill != null;
-                RenderMain();
+                RunClick(_ => SwitchBanner(Banner, rotationIndex + 1, fade: featuredSkill != null), false);
             }
         }
 

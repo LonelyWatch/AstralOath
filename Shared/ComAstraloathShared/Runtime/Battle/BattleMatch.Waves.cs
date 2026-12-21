@@ -11,6 +11,21 @@ namespace AstralOath.Shared.Battle
         private ulong spawnOrdinal;
         private bool HasNextWave => waves != null && waveIndex + 1 < waves.Length;
 
+        // Only the authored bosses decide a boss wave. An escort or a summoned
+        // replacement must not force another turn or produce a fictitious kill.
+        private bool DefeatedWaveBosses()
+        {
+            if (waves == null || !waves[waveIndex].IsBoss) return false;
+            bool found = false;
+            foreach (var enemy in waves[waveIndex].Enemies)
+            {
+                if (enemy.MonsterRank != MonsterRank.Boss) continue;
+                if (byId[enemy.InstanceId].Health > 0) return false;
+                found = true;
+            }
+            return found;
+        }
+
         private void InitializeWaves(IReadOnlyList<BattleWaveDefinition> definitions)
         {
             if (definitions == null) return;

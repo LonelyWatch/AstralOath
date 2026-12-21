@@ -128,15 +128,20 @@ namespace AstralOath.Client.FoundationDemo
                 BindMailEntries(parent.gameObject, scope, bound);
                 BindChatEntries(parent.gameObject, scope, chatBound);
                 BindAccountHeaders(scope);
-                if (!waitForReadyFrame) return;
-                Canvas.ForceUpdateCanvases();
-                int readyFrame = Time.frameCount;
-                do
-                {
-                    await Task.Yield();
-                    scope.Token.ThrowIfCancellationRequested();
-                } while (Time.frameCount == readyFrame);
+                if (waitForReadyFrame) await WaitForReadyFrameAsync(scope.Token);
             });
+        }
+
+        private static async Task WaitForReadyFrameAsync(CancellationToken owner)
+        {
+            owner.ThrowIfCancellationRequested();
+            Canvas.ForceUpdateCanvases();
+            int readyFrame = Time.frameCount;
+            do
+            {
+                await Task.Yield();
+                owner.ThrowIfCancellationRequested();
+            } while (Time.frameCount == readyFrame);
         }
 
         private void BindMailEntries(GameObject root, BindingScope scope, HashSet<BindingMap> bound)

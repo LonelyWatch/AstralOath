@@ -98,8 +98,33 @@ namespace AstralOath.Editor
             card.Add(("storage", Picture(row, "Temporary storage marker", SummonArt("cm_icon_tmp_inven"),
                 -.027f, -.144f, .141f, .403f, true)));
             Bind(row, card.ToArray());
+            InsetResultArtwork(row.GetComponent<BindingMap>());
             row.gameObject.SetActive(false);
             bindings.Add(("resultCardTemplate", row.gameObject));
+        }
+
+        private static void InsetResultArtwork(BindingMap card)
+        {
+            // The frame's lower coloured rule is 2 source pixels above color_bg's
+            // bottom. The portrait mask starts another 2 pixels below color_bg.
+            var mask = card.Require<Image>("icon").GetComponentInParent<RectMask2D>(true);
+            mask.padding = new Vector4(0, 4 * SummonCanvasScale, 0, 0);
+            foreach (var element in new[] { "fire", "ice", "wind", "light", "dark" })
+                card.Require<Image>("background_" + element).rectTransform.offsetMin = Vector2.up * (2 * SummonCanvasScale);
+        }
+
+        public static void RefreshResultClip()
+        {
+            const string path = "Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab";
+            var root = UnityEditor.PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var row = root.GetComponent<BindingMap>().Require<GameObject>("resultCardTemplate");
+                InsetResultArtwork(row.GetComponent<BindingMap>());
+                UnityEditor.PrefabUtility.SaveAsPrefabAsset(root, path, out bool saved);
+                if (!saved) throw new System.IO.IOException(path);
+            }
+            finally { UnityEditor.PrefabUtility.UnloadPrefabContents(root); }
         }
     }
 }

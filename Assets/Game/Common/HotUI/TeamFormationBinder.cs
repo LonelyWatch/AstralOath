@@ -35,7 +35,7 @@ namespace AstralOath.Client.Common
             var effectButton=ui.Require<GameButton>("formationEffects");effectButton.interactable=options.ShowEffects!=null;
             effectButton.Bind(scope,_=>options.ShowEffects?.Invoke((string[])selected.heroInstanceIds.Clone())??Task.CompletedTask);
             var list=ui.Require<ScrollRect>("squads");
-            var rows=new Dictionary<int,BindingMap>();
+            var rows=new Dictionary<int,(RectTransform rect,Image selection,GameText label)>();
             var roster=ui.Require<ScrollRect>("list");
             var visible=Array.Empty<FormationHero>();
             var cards=new List<HeroRosterCard>();
@@ -50,6 +50,9 @@ namespace AstralOath.Client.Common
             var launch=ui.Require<GameButton>("confirm");var addTeamButton=ui.Require<GameButton>("addSquad");
             var toggle=ui.Require<GameButton>("rosterAction");
             var toggleArt=(Image)toggle.targetGraphic;
+            var addIcon=ui.Require<Image>("addIcon").sprite;
+            var removeIcon=ui.Require<Image>("removeIcon").sprite;
+            var totalPower=ui.Require<GameText>("teamSize");
             var pen=ui.Require<GameButton>("rename");
             var penGroup=pen.GetComponent<CanvasGroup>();
             var query=ui.Require<TMP_InputField>("query");
@@ -60,7 +63,8 @@ namespace AstralOath.Client.Common
             var actionRect=(RectTransform)toggle.transform;
             int focused=0,firstSlot=-1;
             FormationHero pendingSeat=null;
-            var swapArt=ui.Require<GameButton>("change0").image.sprite;
+            var swaps=Enumerable.Range(0,4).Select(i=>ui.Require<GameButton>("change"+i)).ToArray();
+            var swapArt=swaps[0].image.sprite;
             var seatArt=ui.Require<Image>("seatAdd").sprite;
             bool adding=false;
             busy=()=>adding;
@@ -92,8 +96,12 @@ namespace AstralOath.Client.Common
                 renameRect.localScale=renameScale;renameRect.localRotation=renameRotation;
             }
             var seats=Enumerable.Range(0,4).Select(i=>ui.Require<RectTransform>("seat"+i)).ToArray();
+            var floors=Enumerable.Range(0,4).Select(i=>ui.Require<Image>("floor"+i)).ToArray();
+            var commands=Enumerable.Range(0,4).Select(i=>ui.Require<GameObject>("commands"+i)).ToArray();
+            var health=Enumerable.Range(0,4).Select(i=>ui.Require<GameObject>("health"+i)).ToArray();
             var origin=seats.Select(s=>s.anchoredPosition).ToArray();
             var displacement=new Vector2[4];var moveStarted=new float[4];int lastFrame=-1;
+            bool allowWarmup=true;
             void AnimateSeats()
             {
                 if(Time.frameCount==lastFrame)return;lastFrame=Time.frameCount;
@@ -144,8 +152,8 @@ namespace AstralOath.Client.Common
             {
                 var row=rows[number];
                 bool active=number==selected.number;
-                row.Require<Image>("selection").enabled=active;
-                var label=row.Require<GameText>("name");
+                row.selection.enabled=active;
+                var label=row.label;
                 label.text=Title(squads[number]);
                 label.color=active?Color.white:new Color32(184,198,207,255);
             }
@@ -156,7 +164,7 @@ namespace AstralOath.Client.Common
                 toggleArt.enabled=available;
                 if(!available)return;
                 bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[focused].instanceId)>=0;
-                toggleArt.sprite=ui.Require<Image>(inTeam?"removeIcon":"addIcon").sprite;
+                toggleArt.sprite=inTeam?removeIcon:addIcon;
             }
             void Apply()
             {
@@ -173,10 +181,10 @@ namespace AstralOath.Client.Common
                         bool occupied=!string.IsNullOrEmpty(slots[i]);
                         if(occupied&&owned.TryGetValue(slots[i],out var hero))power+=hero.combatPower;
                         if(displayed==null||displayed[i]!=slots[i])
-                            ui.Require<GameObject>("health"+i).SetActive(options.ShowHealthBars&&
+                            health[i].SetActive(options.ShowHealthBars&&
                                 (occupied||options.Rendering?.OwnsSeatVisibility==true));
                     }
-                    ui.Require<GameText>("teamSize").text=power.ToString("N0");
+                    totalPower.text=power.ToString("N0");
                     displayed??=new string[4];Array.Copy(slots,displayed,4);
                     // The roster already knows its focus, row order and portrait leases. Switching
                     // squads only changes which of its existing cards are marked.
@@ -198,6 +206,7 @@ namespace AstralOath.Client.Common
             }
             void StageChanges()
             {
+                allowWarmup=false;
                 feedback.text="";
                 writes.Stage(selected);
                 var saving=Save();
@@ -214,16 +223,17 @@ namespace AstralOath.Client.Common
                 for(int i=0;i<4;i++)
                 {
                     if(changingSquad || i==firstSlot)ClearPositionLight(i);
-                    if(changingSquad){displacement[i]=Vector2.zero;seats[i].anchoredPosition=origin[i];}
-                    ui.Require<Image>("floor"+i).color=new Color32(54,159,235,255);
-                    ui.Require<GameObject>("commands"+i).SetActive(false);
-                    if(pendingSeat!=null)ui.Require<GameButton>("change"+i).image.sprite=swapArt;
+                    if(changingSquad&&displacement[i]!=Vector2.zero){displacement[i]=Vector2.zero;seats[i].anchoredPosition=origin[i];}
+                    floors[i].color=new Color32(54,159,235,255);
+                    if(commands[i].activeSelf)commands[i].SetActive(false);
+                    if(pendingSeat!=null)swaps[i].image.sprite=swapArt;
                 }
                 pendingSeat=null;firstSlot=-1;
             }
             async Task PickSquad(int number)
             {
                 if(adding || selected.number==number)return;
+                allowWarmup=false;
                 // Keep the last confirmed team on screen while the selection is in flight.
                 // A temporary input lock must not flash disabled artwork on available actions.
                 static bool Lock(GameButton button)
@@ -273,7 +283,7 @@ namespace AstralOath.Client.Common
                     choose.KeepBrightnessWhenDisabled=true;
                     choose.FeedbackSound=GameUiFeedback.Sound.Silent;
                     choose.Bind(scope,_=>PickSquad(n));
-                    rows.Add(n,row);
+                    rows.Add(n,((RectTransform)row.transform,row.Require<Image>("selection"),row.Require<GameText>("name")));
                 }
                 foreach(int number in rows.Keys)PaintSquad(number);
                 paintedSquad=selected.number;
@@ -282,7 +292,7 @@ namespace AstralOath.Client.Common
             void PositionPen()
             {
                 if(!rows.TryGetValue(selected.number,out var row))return;
-                var rect=(RectTransform)row.transform;
+                var rect=row.rect;
                 var center=rect.TransformPoint(rect.rect.center);
                 bool onScreen=list.viewport.rect.Contains(list.viewport.InverseTransformPoint(center));
                 penGroup.alpha=onScreen?1f:0f;penGroup.blocksRaycasts=onScreen;
@@ -295,7 +305,7 @@ namespace AstralOath.Client.Common
             void BringSquadIntoView()
             {
                 // Rows are measured when the pool grows. An ordinary selection only scrolls it.
-                var row=(RectTransform)rows[selected.number].transform;
+                var row=rows[selected.number].rect;
                 var point=list.viewport.InverseTransformPoint(row.TransformPoint(row.rect.center));
                 var bounds=list.viewport.rect;
                 float half=row.rect.height*.5f;
@@ -335,13 +345,13 @@ namespace AstralOath.Client.Common
             {
                 for(int j=0;j<4;j++)
                 {
-                    var swap=ui.Require<GameButton>("change"+j);
+                    var swap=swaps[j];
                     bool empty=string.IsNullOrEmpty(selected.heroInstanceIds[j]);
                     swap.image.sprite=pendingSeat!=null && empty?seatArt:swapArt;
                     swap.gameObject.SetActive(j!=from);
                     ui.Require<GameButton>("remove"+j).gameObject.SetActive(j==from);
                     ui.Require<GameButton>("inspectAlly"+j).gameObject.SetActive(j==from && options.InspectHero!=null);
-                    ui.Require<GameObject>("commands"+j).SetActive(true);
+                    commands[j].SetActive(true);
                 }
             }
             void PickPosition(int i)
@@ -382,7 +392,7 @@ namespace AstralOath.Client.Common
             }
             void BindPositionActions(int index)
             {
-                BindAssignment(ui.Require<GameButton>("change"+index),()=>PickPosition(index));
+                BindAssignment(swaps[index],()=>PickPosition(index));
                 ui.Require<GameButton>("remove"+index).BindBack(scope,()=>{
                     if(!adding && firstSlot==index){selected.heroInstanceIds[index]="";ClearSelection();StageChanges();}
                     return Task.CompletedTask;
@@ -468,7 +478,7 @@ namespace AstralOath.Client.Common
             }
             addTeamButton.Bind(scope,async _=>
             {
-                if(!CanAddSquad())return;adding=true;Apply();
+                if(!CanAddSquad())return;allowWarmup=false;adding=true;Apply();
                 try
                 {
                     if(!await Save())return;
@@ -617,6 +627,34 @@ namespace AstralOath.Client.Common
                 else UpdateCards();
             };
             Canvas.ForceUpdateCanvases();EnsureSquadRows();Filter("");ClearSelection();Apply();BringSquadIntoView();
+            if(squads.Count>1 && options.Rendering?.OwnsSeatVisibility==true && options.Rendering.PreloadTeam!=null)
+                _=ObservePortrait(PrepareNeighbor(),scope.Token);
+
+            async Task PrepareNeighbor()
+            {
+                // Only use the initial empty spare cache. Never evict a player's previous team
+                // while they are editing, moving back and forth or awaiting confirmation.
+                await Task.Delay(120,scope.Token);
+                if(!allowWarmup || scope.Token.IsCancellationRequested)return;
+                var current=selected.heroInstanceIds;
+                var next=squads.Values.Where(row=>row.number!=selected.number&&row.heroInstanceIds.Any(id=>
+                        !string.IsNullOrEmpty(id)&&owned.ContainsKey(id)&&Array.IndexOf(current,id)<0))
+                    .OrderBy(row=>Math.Abs(row.number-selected.number)).ThenByDescending(row=>row.number).FirstOrDefault();
+                if(next==null)return;
+                var until=Time.realtimeSinceStartupAsDouble+3;
+                for(int i=0;i<4;i++)
+                {
+                    if(string.IsNullOrEmpty(current[i]))continue;
+                    var slot=ui.Require<RawImage>("allyModel"+i);
+                    while(!slot.enabled || !slot.texture)
+                    {
+                        if(Time.realtimeSinceStartupAsDouble>=until)return;
+                        await Task.Yield();
+                        if(!allowWarmup || scope.Token.IsCancellationRequested)return;
+                    }
+                }
+                options.Rendering.PreloadTeam(next.heroInstanceIds);
+            }
         }
 
         static void SetPanelVisible(GameObject panel,bool visible)

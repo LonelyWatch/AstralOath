@@ -35,6 +35,35 @@ namespace AstralOath.Client.Tests
         static IEnumerator Done(Task task){while(!task.IsCompleted)yield return null;task.GetAwaiter().GetResult();}
 
         [UnityTest]
+        public IEnumerator DungeonPauseKeepsTheConfirmationBoundUntilTheRequestReturns()
+        {
+            var root=new GameObject("PauseFixture",typeof(Canvas));
+            var prefab=global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<GameObject>("Assets/Game/Modules/BattleScene/Res/Prefab/DungeonPause.prefab");
+            var pending=new TaskCompletionSource<bool>();int requests=0;
+            System.Threading.CancellationToken request=default;
+            var ui=new DungeonBattleUi("test",ct=>{requests++;request=ct;return pending.Task;});
+            var type=typeof(DungeonBattleUi).Assembly.GetType("AstralOath.Client.BattleScene.DungeonPauseBinder",true);
+            using var menu=(IDisposable)Activator.CreateInstance(type,Members,null,
+                new object[]{root.transform,prefab,new Func<string,string>(s=>s),new Action<bool>(_=>{}),ui},null);
+            try
+            {
+                Call(menu,"Show");
+                var pause=root.transform.Find("DungeonPause").GetComponent<BindingMap>();
+                pause.Require<GameButton>("abandon").onClick.Invoke();
+                var overlay=pause.Require<BindingMap>("confirmation");
+                var yes=overlay.Require<GameButton>("confirm");var no=overlay.Require<GameButton>("cancel");
+                yes.onClick.Invoke();yes.onClick.Invoke();no.onClick.Invoke();
+                Assert.That(requests,Is.EqualTo(1));
+                Assert.That(request.IsCancellationRequested,Is.False,"An accepted HTTP abandon must not lose its exit continuation.");
+                Assert.That(overlay.gameObject.activeSelf,Is.True);
+                pending.SetResult(true);yield return null;
+                no.onClick.Invoke();
+                Assert.That(overlay.gameObject.activeSelf,Is.False);
+            }
+            finally{pending.TrySetResult(true);Object.Destroy(root);}
+        }
+
+        [UnityTest]
         public IEnumerator TheSceneOwnsOneHudGateAcrossCoveredAndReopenedPresentationScopes()
         {
             var root=new GameObject("DungeonGateFixture",typeof(Canvas));root.SetActive(false);

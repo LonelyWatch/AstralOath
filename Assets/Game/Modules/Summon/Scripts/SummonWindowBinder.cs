@@ -267,14 +267,15 @@ namespace AstralOath.Client.Summon
 
         // Leave the old banner live until both its replacement and any moon portraits
         // can be bound together. Only the incoming and visible art are held during a swap.
-        private async Task SwitchBanner(SummonBanner target, int index)
+        private async Task SwitchBanner(SummonBanner target, int index, bool fade = false)
         {
             if (target == Banner && rotationIndex == index) return;
+            var token = screen.Token;
             var features = target.featuredHeroes ?? Array.Empty<SummonFeature>();
             string featured = features.Length > 0 ? features[index % features.Length].heroId : target.featuredHero;
             var ids = target.id == Covenant ? state.wishHeroes ?? Array.Empty<string>() : new[] { featured };
             var jobs = ids.Where(id => id != null && heroes.ContainsKey(id)).Distinct().ToDictionary(id => id,
-                id => characterArt.AcquireSkeletonAsync(id, CharacterSkeletonUse.Portrait, screen));
+                id => characterArt.AcquirePortraitPreviewAsync(id, screen));
             var pending = new List<Task>(jobs.Values);
             Task<CharacterThumbLease> faces = null;
             if (target.payment == SummonBanner.MysticMedals)
@@ -284,26 +285,47 @@ namespace AstralOath.Client.Summon
                 pending.Add(faces);
             }
             bool committed = false;
+            bool stagingRoster = false;
+            var previousPlayer = featuredSkill;
+            if (previousPlayer != null) previousPlayer.LeavingPoster = true;
             try
             {
                 await Task.WhenAll(pending);
-                screen.Token.ThrowIfCancellationRequested();
+                token.ThrowIfCancellationRequested();
                 if (!state.banners.Contains(target)) return;
+                if (target.id == Covenant && target != Banner)
+                {
+                    // Each player allocates a camera, a render target and a skeleton. Build
+                    // behind the old banner so none of those frames show an empty roster.
+                    stagingRoster = true;
+                    int count = Math.Min(ids.Length, wishPortraits.Length);
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (ids[i] == null || !jobs.Remove(ids[i], out var prepared)) continue;
+                        await wishPortraits[i].ShowAsync(heroes[ids[i]], prepared: prepared.Result);
+                        if (i % 2 == 1 && i + 1 < count) await Task.Yield();
+                        token.ThrowIfCancellationRequested();
+                        if (!state.banners.Contains(target)) return;
+                    }
+                }
                 foreach (var job in jobs) stagedPortraits.Add(job.Key, job.Value.Result);
                 var outgoing = moonFaces;
                 moonFaces = faces?.Result;
                 committed = true;
                 bannerId = target.id;
                 rotationIndex = index;
-                fadeNext = false;
+                fadeNext = fade;
                 SetStatus(null);
                 try { RenderMain(); }
                 finally { outgoing?.Dispose(); }
             }
             finally
             {
+                if (previousPlayer != null) previousPlayer.LeavingPoster = false;
                 if (!committed)
                 {
+                    if (stagingRoster && !token.IsCancellationRequested)
+                        foreach (var portrait in wishPortraits) portrait.SetVisible(false);
                     foreach (var job in jobs.Values)
                         if (job.Status == TaskStatus.RanToCompletion) job.Result.Dispose();
                     if (faces?.Status == TaskStatus.RanToCompletion) faces.Result.Dispose();

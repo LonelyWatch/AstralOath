@@ -23,6 +23,7 @@ namespace AstralOath.Client.Home
 
         internal void ShowFriendsAvailable(bool available)
         {
+            Feature("friends").FeedbackSound = available ? Heroes.FeedbackSound : GameUiFeedback.Sound.Silent;
             FriendsIcon.color = available ? Color.white : (Color)new Color32(180,180,180,100);
             var caption = FriendsCaption;
             var color = caption.color;

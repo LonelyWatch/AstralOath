@@ -96787,6 +96787,10 @@
     {
       "From": "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Skills/sk_c1112_3.png",
       "To": "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1112/Ui/Skills/SkC11123.png"
+    },
+    {
+      "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/renew_icon_quick_friend_p.png",
+      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/QuickFriendPress.png"
     }
   ],
   "SourceNames": [
@@ -159085,6 +159089,10 @@
     {
       "Name": "TeneA01S03FP1Par3F5B",
       "Source": "tenebria_a01_skill_03_final_pati1.particle"
+    },
+    {
+      "Name": "QuickFriendPress",
+      "Source": "renew_icon_quick_friend_p"
     }
   ],
   "Nodes": [

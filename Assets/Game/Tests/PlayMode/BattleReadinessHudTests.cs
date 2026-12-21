@@ -189,6 +189,27 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
+        public void QueuedEnemyPrimaryTakesTheActiveSlotBeforeAnotherSnapshotArrives()
+        {
+            var last = snapshot.CurrentActorId;
+            var next = snapshot.Units.First(u => u.Slot.Side != snapshot.GetUnit(last).Slot.Side).InstanceId;
+            float bottom = Position(last);
+            Invoke("SetReadiness", next, 3000);
+            Invoke("Tick", 1f);
+            Invoke("BeginActor", last);
+            Invoke("BeginActor", next);
+            Invoke("Tick", .18f);
+            Assert.That(Position(next), Is.EqualTo(bottom).Within(.01f));
+            Assert.That(Position(last), Is.GreaterThan(Position(next)));
+            Assert.That(portraits.Find(global::AstralOath.Client.Core.NodeLabel.Path(next + "/Current Turn"))
+                .GetComponent<Image>().enabled, Is.True);
+            Invoke("BeginActor", last);
+            Invoke("Tick", .18f);
+            Assert.That(Position(last), Is.EqualTo(bottom).Within(.01f));
+            Assert.That(Position(next), Is.GreaterThan(Position(last)));
+        }
+
+        [Test]
         public void NextTurnWrapsTheOutgoingPortraitInsteadOfReversingThroughTheQueue()
         {
             string last = snapshot.CurrentActorId;

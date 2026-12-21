@@ -73,6 +73,24 @@ public sealed class BattleWaveTests
     }
 
     [Fact]
+    public void BossDefeatClearsFinalWaveWithoutRequiringOrKillingTheEscort()
+    {
+        var ally = Unit("ally", BattleSide.Ally, 1, 500, 4000);
+        var boss = BattleUnit.CreateMonster("boss", Definition(), new BattleSlot(BattleSide.Enemy, 2),
+            1, MonsterRank.Boss, new BattleStats(10, 30, 0, 100));
+        var escort = Unit("escort", BattleSide.Enemy, 1, 2000, 100);
+        var match = Create(ally, new FixedResolver(), [[Unit("wave1", BattleSide.Enemy, 1, 30, 100)], [escort, boss]]);
+        Assert.Equal(BattleOutcome.InProgress, Act(match, "ally", target:"wave1").Snapshot.Outcome);
+        var command = Command(match, "ally", "hit", "boss");
+        var result = match.Submit(command);
+        Assert.Equal(BattleOutcome.AllyVictory, result.Snapshot.Outcome);
+        Assert.Equal(2000, result.Snapshot.GetUnit("escort").CurrentHealth);
+        Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.BattleEnded);
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.TurnStarted);
+        Assert.Equal(BattleCommandStatus.Duplicate, match.Submit(command).Status);
+    }
+
+    [Fact]
     public void LosingAnEarlierWaveDoesNotAdvanceOrExposeTheLaterBoss()
     {
         var ally=Unit("ally",BattleSide.Ally,1,1,1000);

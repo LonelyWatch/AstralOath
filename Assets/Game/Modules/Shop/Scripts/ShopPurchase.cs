@@ -1,4 +1,5 @@
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,6 +29,36 @@ namespace AstralOath.Client.Shop
             Get<GameObject>("regular"); Get<GameObject>("cash");
             foreach (string key in new[] { "cashCancelSkin", "cashCancelPressed", "cashConfirmSkin", "cashConfirmPressed" }) Get<Image>(key);
             foreach (string key in new[] { "title", "instruction", "name", "kind", "remaining", "description", "price", "cancelLabel", "confirmLabel", "status" }) Get<GameText>(key);
+        }
+
+        internal RectTransform ShowDirectoryCard(BindingScope scope, BindingMap row)
+        {
+            // Reuse the selected row's artwork, authored offsets, and text materials.
+            // The directory stays hidden and retains its own scroll mask and hit area.
+            var product = Get<Image>("icon");
+            var tile = (RectTransform)row.transform.Find("Tile");
+            bool enabled = product.enabled;
+            product.enabled = false;
+            scope.Add(() => { if (product) product.enabled = enabled; });
+            Copy(tile);
+            Copy(row.Require<Image>("icon").rectTransform);
+            Copy(row.Require<Image>("set").rectTransform);
+            Copy(row.Require<GameText>("level").rectTransform);
+            return product.rectTransform;
+
+            void Copy(RectTransform source)
+            {
+                var part = Object.Instantiate(source, product.transform, false);
+                part.name = source.name;
+                part.anchoredPosition = source.anchoredPosition - tile.anchoredPosition;
+                part.GetComponent<Graphic>().raycastTarget = part.GetComponent<Image>() != null;
+                scope.Add(() =>
+                {
+                    if (!part) return;
+                    part.gameObject.SetActive(false);
+                    Object.Destroy(part.gameObject);
+                });
+            }
         }
 
         public void SetPresentation(bool cash, bool quantity, bool voucher = false, bool free = false, bool artifact = false)

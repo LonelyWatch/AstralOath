@@ -62295,6 +62295,10 @@
     {
       "Name": "TeneA01S03FP1Par3F5B",
       "Source": "tenebria_a01_skill_03_final_pati1.particle"
+    },
+    {
+      "Name": "QuickFriendPress",
+      "Source": "renew_icon_quick_friend_p"
     }
   ]
 }

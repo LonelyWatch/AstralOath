@@ -221,6 +221,14 @@
       "outputSha256": "4ca76c87bbd500a6612f27740d182fcc077ff243952e68341bd769c5c66cadb3",
       "width": 520,
       "height": 720
+    },
+    {
+      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/More/QuickFriendPress.png",
+      "source": "img/renew_icon_quick_friend_p.png",
+      "sourceSha256": "8da24b158b60b8b852e8ac04817cdb8d00ccd1b8b79e01cc8152b03bb2514acb",
+      "outputSha256": "8da24b158b60b8b852e8ac04817cdb8d00ccd1b8b79e01cc8152b03bb2514acb",
+      "width": 64,
+      "height": 64
     }
   ],
   "collapsedLobbyNavigation": {

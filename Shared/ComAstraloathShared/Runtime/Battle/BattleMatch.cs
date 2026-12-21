@@ -480,7 +480,8 @@ namespace AstralOath.Shared.Battle
             while (true)
             {
                 bool allyAlive = units.Any(unit => unit.Health > 0 && unit.Unit.Slot.Side == BattleSide.Ally);
-                bool enemyAlive = units.Any(unit => unit.Health > 0 && unit.Unit.Slot.Side == BattleSide.Enemy);
+                bool enemyAlive = units.Any(unit => unit.Health > 0 && unit.Unit.Slot.Side == BattleSide.Enemy) &&
+                    !DefeatedWaveBosses();
                 if (allyAlive && !enemyAlive && HasNextWave)
                 {
                     if (turn >= rules.MaxTurns) { End(events, BattleOutcome.Draw); return; }

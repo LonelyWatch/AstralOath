@@ -23,6 +23,23 @@ namespace AstralOath.Editor
         private static Sprite HomeMoreArt(string name) =>
             Load<Sprite>(InventoryTextures + "More/" + name + ".png");
 
+        private static void ConfigureFriendPress(BindingMap map) =>
+            PressDecorations(map.Require<GameButton>("feature.friends"),
+                (map.Require<Image>("friendsIcon"), HomeMoreArt("renew_icon_quick_friend_p")));
+
+        [MenuItem("Tools/游戏主页/更新快捷菜单好友按压图")]
+        public static void RefreshFriendPress()
+        {
+            var root = PrefabUtility.LoadPrefabContents(HomeMoreMenuPrefabPath);
+            try
+            {
+                ConfigureFriendPress(root.GetComponent<BindingMap>());
+                PrefabUtility.SaveAsPrefabAsset(root, HomeMoreMenuPrefabPath, out bool saved);
+                if (!saved) throw new IOException("Failed to save the friend button decoration.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         [MenuItem("Tools/游戏主页/生成主页导航")]
         public static void BuildHomeNavigationAssets()
         {
@@ -224,6 +241,7 @@ namespace AstralOath.Editor
 
             keys.AddRange(new (string Key,Object Target)[]{("heroes",heroes),("heroesLabel",heroCaption),("close",close),("outside",outside),("drawer",drawer),("shade",shade)});
             QuietUnavailableHomeButtons(keys);Bind(root,keys.ToArray());HomeNavAuthor.ConfigureMore(root.GetComponent<BindingMap>());
+            ConfigureFriendPress(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 

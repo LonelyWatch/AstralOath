@@ -96,6 +96,8 @@ namespace AstralOath.Client.BattleScene
         private bool turnReady, turnEntryPending, actionBlocked;
         private bool playingBattleAnimation;
         private bool defeatPose;
+        private string fallAnimation;
+        private float hitBeforeFall;
         private object sourceReaction;
         // Recovery is presentation-only: authored hit/return tails do not necessarily
         // end at the battle idle pose. Keep the displayed pose while entering idle.
@@ -184,14 +186,14 @@ namespace AstralOath.Client.BattleScene
         }
 
         private static SkeletonPlayerSource CreateModelSource(TextAsset skeleton, TextAsset atlas, Texture2D page,
-            string pageName, bool premultipliedAlpha, float scale,Material materialTemplate=null)
+            string pageName, bool premultipliedAlpha, float scale, Material materialTemplate = null, string json = null)
         {
             var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal) { { pageName, page } };
-            return new SkeletonPlayerSource(skeleton.text, atlas.text, textures, premultipliedAlpha, scale,materialTemplate);
+            return new SkeletonPlayerSource(json ?? skeleton.text, atlas.text, textures, premultipliedAlpha, scale, materialTemplate);
         }
 
         internal static async Task<SharedSource> WarmModelAsync(Scene scene, BattleSkillPresentationAsset model, string skin,
-            string label, SemaphoreSlim workers, CancellationToken token)
+            string label, SemaphoreSlim workers, CancellationToken token, bool preview = false)
         {
             await workers.WaitAsync(token);
             try
@@ -200,8 +202,18 @@ namespace AstralOath.Client.BattleScene
                 ValidateModel(model, skin, label);
                 var key = new SourceKey(scene, model.document, model.atlas, model.pages[0], model.pageNames[0],
                     model.premultipliedAlpha, model.scale,model.materialTemplate);
+                string json = null;
+                if (preview && model.document.GetData<byte>().Length >= 1024 * 1024)
+                {
+                    // The banner can be dismissed before decoding finishes. Only a
+                    // private byte snapshot may cross the asynchronous boundary.
+                    var bytes = model.document.bytes;
+                    if (bytes[0] == '{')
+                        json = await Task.Run(() => System.Text.Encoding.UTF8.GetString(bytes), token);
+                    token.ThrowIfCancellationRequested();
+                }
                 var source = CreateModelSource(model.document, model.atlas, model.pages[0], model.pageNames[0],
-                    model.premultipliedAlpha, model.scale,model.materialTemplate);
+                    model.premultipliedAlpha, model.scale, model.materialTemplate, json);
                 await new SkeletonPlayerFactory().PrepareAsync(source, token);
                 var events = await Task.Run(() => BattleSkeletonMetadata.Read(source.Json, false).Events, token);
                 token.ThrowIfCancellationRequested();
@@ -379,15 +391,32 @@ namespace AstralOath.Client.BattleScene
         internal void BeginDefeatPose()
         {
             if (!playingBattleAnimation) PlayBattleAnimation("attacked");
+            // A stage may already own the landing. Preserve its progress in that case.
+            hitBeforeFall = player != null && fallAnimation != null && player.CurrentAnimation != "knock_down" &&
+                player.CurrentAnimation != "down" ? .11f : 0f;
             defeatPose = true;
             modelEffects?.Reset();
         }
 
         internal void TickDefeatPose(float delta)
         {
-            // Advance the accepted hit pose only while the body is darkening.
-            if (delta > 0f && defeatPose && playingBattleAnimation && player != null && player.Time < player.Duration)
-                AdvanceSource(Mathf.Min(delta, player.Duration - player.Time));
+            if (!defeatPose || player == null || delta <= 0f) return;
+            if (hitBeforeFall > 0f)
+            {
+                float hit = Mathf.Min(delta, hitBeforeFall);
+                if (playingBattleAnimation && player.Time < player.Duration)
+                    player.Tick(Mathf.Min(hit, player.Duration - player.Time));
+                hitBeforeFall -= hit;
+                if (hitBeforeFall > 0f) return;
+                delta -= hit;
+                // Blend the skeleton into the ground contact clip. Never move the shared
+                // formation slot or restart skill effects on a defeated actor.
+                sourceReaction = null;
+                player.Play(fallAnimation, false, .14f);
+                playingBattleAnimation = true;
+            }
+            if (playingBattleAnimation && delta > 0f && player.Time < player.Duration)
+                player.Tick(Mathf.Min(delta, player.Duration - player.Time));
         }
 
         internal void EndDefeatPose()
@@ -672,6 +701,8 @@ namespace AstralOath.Client.BattleScene
                         case "b_idle_ready": turnEntryAnimation = animation.Name; break;
                         case "idle": neutralIdle = animation.Name; break;
                         case "groggy": incapacitatedAnimation = animation.Name; break;
+                        case "knock_down": fallAnimation = animation.Name; break;
+                        case "down": fallAnimation ??= animation.Name; break;
                     }
                 }
                 turnIdleAnimation = battleIdle ?? neutralIdle;
@@ -708,11 +739,11 @@ namespace AstralOath.Client.BattleScene
         }
 
         internal void ConfigureOffscreenPreview(BattleSkillPresentationAsset model, string modelSkin,
-            string label, string definitionId)
+            string label, string definitionId, SharedSource prepared = null)
         {
             externallyClocked = true;
             drawOrder = 55;
-            UseBattleModel(model, modelSkin, label, definitionId);
+            UseBattleModel(model, modelSkin, label, definitionId, prepared);
         }
 
         internal void StepPreviewAmbient(float delta) => AdvanceAmbient(delta, delta);
@@ -784,6 +815,8 @@ namespace AstralOath.Client.BattleScene
                 turnIdleAnimation = null;
                 turnEntryAnimation = null;
                 incapacitatedAnimation = null;
+                fallAnimation = null;
+                hitBeforeFall = 0f;
                 playingBattleAnimation = false;
                 sourceReaction = null;
             }

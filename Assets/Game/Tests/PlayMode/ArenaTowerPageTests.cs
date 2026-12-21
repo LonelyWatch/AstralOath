@@ -302,7 +302,29 @@ namespace AstralOath.Client.Tests
                 Assert.That(prepared, Is.EquivalentTo(defenders.Distinct()), "An empty formation may still prepare the known defenders.");
                 Assert.That(overlay.Require<GameObject>("scene").activeInHierarchy,Is.True);
                 Assert.That(overlay.Require<GameText>("streak").text, Is.EqualTo("连胜2次"));
-                Assert.That(overlay.Require<GameText>("reward").text, Is.EqualTo(selectedReward.text));
+                var bonusLabel = overlay.Require<GameText>("reward");
+                Assert.That(bonusLabel.text, Is.EqualTo("加成+2"));
+                var payout = overlay.Require<GameText>("rewardTotal");
+                Assert.That(payout.text, Is.EqualTo("+5"), "The conquest badge shows the whole next win, including the bonus once.");
+                var gold = bonusLabel.transform.Find("Conquest").GetComponent<Image>();
+                Assert.That(gold.sprite.name, Is.EqualTo("TokenPvpgold"));
+                Assert.That(gold.raycastTarget, Is.False);
+                var streakIcons = bonusLabel.transform.parent.Find("WinStreakPlus");
+                var doublePlus = streakIcons.Find("Boost").GetComponent<Image>();
+                Assert.That(doublePlus.sprite.name, Is.EqualTo("BoosterIcon"));
+                var arrow = streakIcons.Find("Arrow").GetComponent<Image>();
+                Assert.That(arrow.sprite.name, Is.EqualTo("CmIconEtcarrow2"));
+                Assert.That(arrow.transform.right.y, Is.LessThan(-.99f), "The orange chevron points down.");
+                Assert.That(arrow.color.r, Is.GreaterThan(arrow.color.g));
+                Canvas.ForceUpdateCanvases();
+                bonusLabel.ForceMeshUpdate();
+                var boostLeft = doublePlus.rectTransform.TransformPoint(doublePlus.rectTransform.rect.xMin,0,0);
+                var squadPanel = (RectTransform)overlay.Require<BindingMap>("formation").Require<ScrollRect>("squads").transform.parent;
+                Assert.That(squadPanel.InverseTransformPoint(boostLeft).x, Is.GreaterThan(squadPanel.rect.xMax),
+                    "The streak should stay clear of the squad sidebar, even on a 4:3 canvas.");
+                Assert.That(bonusLabel.isTextTruncated || payout.isTextTruncated, Is.False);
+                Assert.That(bonusLabel.textBounds.max.x, Is.LessThan(gold.rectTransform.localPosition.x - gold.rectTransform.rect.width / 2f));
+                Assert.That(gold.rectTransform.localPosition.x + gold.rectTransform.rect.width / 2f, Is.LessThanOrEqualTo(payout.rectTransform.localPosition.x));
                 foreach (var side in new[] {"ally","enemy"})
                 {
                     for (int seat = 0; seat < 4; seat++)
@@ -468,8 +490,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(preparationOwner.Token.IsCancellationRequested, Is.True, "The overlay must end its own lease on close.");
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
-                Assert.That(overlay.Require<GameText>("reward").text, Is.EqualTo("征服点 +3　连胜 +2"),
-                    "Repeated wins retain both the stage reward and the advertised bonus.");
+                Assert.That(bonusLabel.text, Is.EqualTo("加成+2"));
+                Assert.That(payout.text, Is.EqualTo("+5"), "Repeated wins retain the advertised bonus.");
                 Assert.That(prepared, Is.EquivalentTo(table.stages[53].heroIds.Concat(new[]{"c1001",secondHeroId}).Distinct()));
                 Assert.That(preparationOwner.Token.IsCancellationRequested, Is.False);
                 Assert.That(overlay.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Challenge formation/Quick battle mode")),Is.Null);

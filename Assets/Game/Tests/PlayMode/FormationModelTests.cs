@@ -322,6 +322,30 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(60000)]
+        public IEnumerator ExplicitSquadPreloadSupersedesAnUnfinishedNeighbor()
+        {
+            using var f = new Teams(3);
+            f.Show(0);
+            yield return f.Ready(1);
+            var initial = f.Outputs[0].texture;
+            var neighbor = f.Provider.Delay(Address(B));
+            var requested = f.Provider.Delay(Address("c1003"));
+            f.Preload(1);
+            f.Preload(2);
+            Assert.That(f.Provider.Reads.Count(a => a == Address("c1003")), Is.EqualTo(1),
+                "A pending prediction must not delay work for the player's chosen team.");
+            neighbor.SetResult(true);
+            while(!f.Provider.Released.Contains(Address(B))) yield return null;
+            Assert.That(f.Outputs[0].texture, Is.SameAs(initial));
+            f.Show(2);
+            requested.SetResult(true);
+            while(f.Outputs[0].texture == initial) yield return null;
+            yield return f.Ready(1);
+            Assert.That(f.Provider.Reads.Count(a => a == Address("c1003")), Is.EqualTo(1));
+            f.Close();
+        }
+
+        [UnityTest,Timeout(60000)]
         public IEnumerator SelectionCanPromoteOrRejectAPendingLoadWithoutStaleFrames()
         {
             using var f=new Teams(3);
@@ -343,6 +367,78 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Outputs[0].texture,Is.SameAs(chosen));
             Assert.That(f.Provider.Reads.Count(address=>address==Address("c1003")),Is.EqualTo(1));
             f.Close();
+        }
+
+        [UnityTest,Timeout(90000)]
+        public IEnumerator ReadySquadAfterIdleCommitsWithAcknowledgement()
+        {
+            var ids = Enumerable.Range(1001,8).Select(n => "c"+n).ToArray();
+            var provider = new Assets();
+            foreach(string id in ids) provider.Values[Address(id)] = Fixture.Load(id,"Model");
+            var index = new TextAsset("{\"schema\":1,\"heroes\":["+string.Join(",",ids.Select(Fixture.Row))+"]}");
+            using var lifetime = new BindingScope(default);
+            lifetime.Add(() => Object.DestroyImmediate(index));
+            provider.Values[CharacterArtIndex.Address] = index;
+            var art = CharacterUiArt.CreateAsync(provider,lifetime).GetAwaiter().GetResult();
+            using var f = new FormationEdgeTests.ReadyFixture();
+            var open = f.Open((ui,heroes,scope) => Task.FromResult(FormationPresenter.BindModels(ui,art,null,scope,heroes)));
+            while(!open.IsCompleted) yield return null;
+            open.GetAwaiter().GetResult();
+            var outputs = Enumerable.Range(0,4).Select(i => f.Shared.Require<RawImage>("allyModel"+i)).ToArray();
+            while(outputs.Any(o => !o.enabled || !o.texture)) yield return null;
+            var old = outputs.Select(o => o.texture).ToArray();
+            double deadline = Time.realtimeSinceStartupAsDouble + 1.0;
+            do { yield return null; } while(Time.realtimeSinceStartupAsDouble < deadline);
+            int reads = provider.Reads.Count;
+            f.SelectGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            f.Choose(2); yield return null;
+            CollectionAssert.AreEqual(old,outputs.Select(o => o.texture));
+            double start = Time.realtimeSinceStartupAsDouble, last = start, max = 0;
+            int frames = 0;
+            f.SelectGate.SetResult(true);
+            while(outputs[0].texture == old[0])
+            {
+                yield return null; frames++;
+                var now = Time.realtimeSinceStartupAsDouble;
+                max = Math.Max(max,now-last); last = now;
+            }
+            double elapsed = last-start;
+            Assert.True(outputs.All(o => o.enabled && o.texture && !old.Contains(o.texture)));
+            f.SelectGate = null;
+            f.Choose(1);
+            CollectionAssert.AreEqual(old,outputs.Select(o => o.texture));
+            Debug.Log($"ASTRAL_SQUAD_IDLE ackFrames={frames} ackMs={elapsed*1000:F2} maxFrameMs={max*1000:F2} additionalReads={provider.Reads.Count-reads}");
+            Assert.That(provider.Reads.Count,Is.EqualTo(reads),"An idle page should have prepared its one other lineup before the first switch.");
+            Assert.That(frames,Is.LessThanOrEqualTo(2),"Do not leave a confirmed team waiting on four serial preview frames after idle.");
+        }
+
+        [UnityTest,Timeout(90000)]
+        public IEnumerator RepeatedReadySquadsKeepEightModelsWithoutRebindingThePage()
+        {
+            using var f = new Teams(8);
+            var a = new[] {0,1,2,3};
+            var b = new[] {4,5,6,7};
+            f.Show(a);
+            yield return f.Ready();
+            var first = f.Outputs.Select(o => o.texture).ToArray();
+            f.Show(b);
+            yield return f.Replaced(first[0]);
+            var second = f.Outputs.Select(o => o.texture).ToArray();
+            int reads = f.Provider.Reads.Count;
+            f.Show(a);
+            yield return null;
+            using var sample = new SquadSwitchSample();
+            for(int i = 0; i < 16; ++i)
+            {
+                var team = i % 2 == 0 ? b : a;
+                sample.Measure(() => f.Show(team));
+                CollectionAssert.AreEqual(i % 2 == 0 ? second : first, f.Outputs.Select(o => o.texture));
+                yield return null;
+            }
+            sample.Report("models");
+            Assert.That(f.Provider.Reads.Count, Is.EqualTo(reads));
+            f.Close();
+            sample.AssertAllocationBudget(160);
         }
 
         [UnityTest,Timeout(90000)]

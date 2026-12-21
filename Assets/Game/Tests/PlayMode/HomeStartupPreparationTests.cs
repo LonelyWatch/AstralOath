@@ -52,6 +52,7 @@ namespace AstralOath.Client.Tests
                 ["arena/zh-hans"]="Arena/Configs/arena-zh-hans.json", ["home/main"]="Home/Res/Prefab/HomeWindow.prefab",
                 ["development/gm-window"]="FoundationDemo/Res/Prefab/DevelopmentGmWindow.prefab",
                 ["mail/window"]="Mail/Res/Prefab/MailWindow.prefab",
+                [FriendWindow.Address]="PlayerProfile/Res/Prefab/FriendWindow.prefab",
                 ["arena/directory"]="Arena/Res/Prefab/ArenaDirectory.prefab", ["arena/create-room"]="Arena/Res/Prefab/ArenaCreateRoom.prefab",
                 ["arena/room"]="Arena/Res/Prefab/ArenaRoom.prefab", ["home/more-menu"]="Home/Res/Prefab/HomeMoreMenu.prefab",
                 ["arena/draft"]="Arena/Res/Prefab/ArenaDraft.prefab", ["arena/draft-art"]="Arena/Configs/ArenaDraftArt.asset",
@@ -89,6 +90,7 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<bool> SignalRoomChange = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> AllowDirectoryList = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> AllowTowerRead = new TaskCompletionSource<bool>();
+            internal readonly TaskCompletionSource<bool> AllowFriendRead = new TaskCompletionSource<bool>();
             internal bool CrossOpening, CrossFreeReset, FailFirstArtifact, KeepArenaRoom, SlowDirectory;
             internal bool HoldTowerRead;
             internal int InventoryVersion;
@@ -120,7 +122,7 @@ namespace AstralOath.Client.Tests
             }
             private static bool IsSupplementary(string path) => path.StartsWith("/api/mail/", StringComparison.Ordinal) ||
                 path.StartsWith("/api/profile/", StringComparison.Ordinal) || path.StartsWith("/api/chat/", StringComparison.Ordinal) ||
-                path.StartsWith("/api/attendance/", StringComparison.Ordinal);
+                path.StartsWith("/api/attendance/", StringComparison.Ordinal) || path.StartsWith("/api/friends?", StringComparison.Ordinal);
             private static string ProfileId(string authorization)
             {
                 const string prefix = "Bearer test-token-";
@@ -148,6 +150,11 @@ namespace AstralOath.Client.Tests
                 if (method == "GET")
                 {
                     if (path == "/api/mail/summary") body = MailSummary(player);
+                    else if (path == "/api/friends")
+                    {
+                        await AllowFriendRead.Task.ConfigureAwait(false);
+                        body = "{\"capacity\":20,\"requestCapacity\":20,\"friends\":[],\"incoming\":[],\"outgoing\":[],\"recommendations\":[]}";
+                    }
                     else if (path == "/api/mail/inbox" || path == "/api/mail/history") body = "{\"items\":[],\"nextCursor\":null,\"summary\":" + MailSummary(player) + "}";
                     else if (path == "/api/profile/me") body = "{\"playerId\":\"" + player + "\",\"realmId\":\"test-realm\",\"displayName\":\"Prepared-" + player +
                         "\",\"avatarId\":\"c1001\",\"version\":1,\"isSelf\":true,\"canEdit\":true,\"greetingIsDefault\":true,\"greeting\":\"\",\"representativeConfigured\":false,\"representativeHero\":null," +
@@ -353,6 +360,7 @@ namespace AstralOath.Client.Tests
                 ReleaseGmFailure.TrySetResult(true);
                 AllowDirectoryList.TrySetResult(true);
                 AllowTowerRead.TrySetResult(true);
+                AllowFriendRead.TrySetResult(true);
                 worker.GetAwaiter().GetResult();
             }
         }
@@ -725,6 +733,7 @@ namespace AstralOath.Client.Tests
 
         [UnityTest] public IEnumerator HomeReusesLoginResourcesForBagHeroesAndSummon() => Check(false, false);
         [UnityTest, Timeout(30000)] public IEnumerator TowerFirstReadIsCoveredUntilReadyFrame() => Check(false, false, coverTower: true);
+        [UnityTest, Timeout(30000)] public IEnumerator FriendEntryCoversFirstReadAndReopens() => Check(false, false, coverFriends: true);
         [UnityTest, Timeout(120000)] public IEnumerator GmActionsRetryAndRefreshTheAccount() => Check(false, false, gm: true);
         [UnityTest] public IEnumerator CancellingLoginRemovesTheBlackScreen() => Check(true, false);
         [UnityTest] public IEnumerator FailedHomeLoadRemovesTheBlackScreen() => Check(false, true);
@@ -1008,7 +1017,7 @@ namespace AstralOath.Client.Tests
             Assert.That(condition(), Is.True, message);
         }
 
-        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false)
+        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false, bool coverFriends = false)
         {
             using var server = new ReadServer { CrossOpening = crossOpening, CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower };
             using var owner = new BindingScope(default);
@@ -1079,6 +1088,33 @@ namespace AstralOath.Client.Tests
                 start.GetAwaiter().GetResult();
                 var home = Page("HomeWindow");
                 Assert.That(home.gameObject.activeInHierarchy, Is.True);
+                if (coverFriends)
+                {
+                    const string read = "GET /api/friends?page=0";
+                    for (int attempt = 1; attempt <= 2; attempt++)
+                    {
+                        yield return ClickReady(home, "more");
+                        yield return WaitForState(() => Page("HomeMoreMenu") && Page("HomeMoreMenu").gameObject.activeInHierarchy, "Drawer did not open.");
+                        yield return ClickReady(Page("HomeMoreMenu"), "feature.friends");
+                        Assert.That(cover.activeInHierarchy, Is.True, "Opening friends must reuse the black navigation curtain.");
+                        yield return WaitForState(() => server.SupplementaryCalls.Count(x => x == read) == attempt, "Friends were not loaded.");
+                        var friends = Page("FriendWindow");
+                        Assert.That(friends.gameObject.activeInHierarchy, Is.True);
+                        if (attempt == 1)
+                        {
+                            Assert.That(fade.alpha, Is.EqualTo(1f), "The first read must remain covered.");
+                            server.AllowFriendRead.SetResult(true);
+                            yield return WaitForState(() => !string.IsNullOrEmpty(friends.Require<GameText>("total").text), "The first friend page never rendered.");
+                            Assert.That(fade.alpha, Is.EqualTo(1f), "Reveal only after the populated layout has rendered.");
+                        }
+                        yield return WaitForState(() => !cover.activeInHierarchy, "The friends entry left the curtain up.");
+                        yield return ClickReady(friends, "back");
+                        yield return WaitForState(() => !Page("FriendWindow"), "The previous friends overlay was not released.");
+                    }
+                    Assert.That(server.SupplementaryCalls.Count(x => x == read), Is.EqualTo(2));
+                    Assert.That(home.gameObject.activeInHierarchy, Is.True);
+                    yield break;
+                }
                 if (coverTower)
                 {
                     home.Require<GameButton>("arena").onClick.Invoke();

@@ -121,6 +121,9 @@ namespace AstralOath.Client.Tests
                 typeof(SummonSkillLoop.Player).GetField("elapsed", instance).SetValue(player, 3.7d);
                 typeof(SummonSkillLoop.Player).GetMethod("Tick", instance).Invoke(player, null);
                 AudioSource[] Playing() => Resources.FindObjectsOfTypeAll<AudioSource>().Where(s => s.isPlaying && s.clip == clip).ToArray();
+                double deadline = Time.realtimeSinceStartupAsDouble + 10;
+                while (!page.GetComponent<RawImage>().enabled && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
                 var original = Playing().Single();
                 original.timeSamples = clip.frequency;
                 player.SetState(true, true);

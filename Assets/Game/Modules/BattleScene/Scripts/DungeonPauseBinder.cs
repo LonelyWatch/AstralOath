@@ -41,7 +41,7 @@ namespace AstralOath.Client.BattleScene
         }
         static void Caption(GameButton button,string value)=>button.GetComponentInChildren<TMP_Text>(true).text=value;
         internal void Show(){if(commanding)return;pause(true);view.Show();view.Root.transform.SetAsLastSibling();}
-        internal void Hide(){windows.TryCloseOverlay();view.Hide();pause(false);}
+        internal void Hide(){if(commanding)return;windows.TryCloseOverlay();view.Hide();pause(false);}
         void Confirm(bool restart)
         {
             var command=restart?context?.Restart:context?.Abandon;if(command==null||commanding)return;
@@ -52,7 +52,7 @@ namespace AstralOath.Client.BattleScene
                 map.Require<GameText>("body").text=label(restart?"battle.dungeon.pause.restart_detail":"battle.dungeon.pause.abandon_detail");
                 map.Require<GameText>("cancelLabel").text=label("battle.dungeon.pause.no");map.Require<GameText>("confirmLabel").text=label("battle.dungeon.pause.yes");
                 layer.Add(()=>{if(panel)panel.SetActive(true);if(map)map.gameObject.SetActive(false);});
-                map.Require<GameButton>("cancel").Bind(layer,_=>{windows.CloseOverlay("DungeonConfirm");return Task.CompletedTask;});
+                map.Require<GameButton>("cancel").Bind(layer,_=>{if(!commanding)windows.CloseOverlay("DungeonConfirm");return Task.CompletedTask;});
                 map.Require<GameButton>("confirm").Bind(layer,ct=>Command(command,ct));
             });
         }
@@ -60,8 +60,14 @@ namespace AstralOath.Client.BattleScene
         {
             if(command==null||commanding)return;
             commanding=true;
+            var cancel=view.Confirmation.Require<GameButton>("cancel");
+            cancel.SetAvailability(true,pending:true);
             try{await command(token);}
-            finally{commanding=false;}
+            finally
+            {
+                commanding=false;
+                if(cancel)cancel.SetAvailability(true,pending:false);
+            }
         }
         public void Dispose(){windows.Dispose();scope.Dispose();if(view.Root){view.Root.SetActive(false);UnityEngine.Object.Destroy(view.Root);}}
     }

@@ -91,6 +91,9 @@ namespace AstralOath.Client.BattleScene
         public BattleSkillPreviewSession PrepareBanner(RawImage output, bool keepDimStage, PreviewAudio prepared = null) =>
             new(this, output, deferAudio: true, keepDimStage: keepDimStage, prepared: prepared);
 
+        public BattleSkillPreviewSession BeginBanner(RawImage output, bool keepDimStage, Task<PreviewAudio> loadingAudio, CancellationToken token) =>
+            new(this, output, deferAudio: true, keepDimStage: keepDimStage, preparationToken: token, loadingAudio: loadingAudio);
+
         public BattleSkillPreviewSession Create(RawImage output) => new(this, output);
         public BattleSkillPreviewSession Create(RawImage output, bool captureAudioDiagnostics) => new(this, output, captureAudioDiagnostics);
     }

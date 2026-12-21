@@ -23,10 +23,12 @@ namespace AstralOath.Client.BattleScene
         private readonly float particleLifetime;
         private float elapsed;
         private bool started, particlesStarted, disposed;
-        // Presentation timings are configurable until original frame intervals are measured.
-        internal const float DefaultDarkenSeconds = .2f;
+        // Let the authored landing settle before the smoke starts. The result crest
+        // overlaps the fading silhouette, so only the pose gates the final transition.
+        private const float ResultLeadSeconds = .6f;
+        internal const float DefaultDarkenSeconds = .32f;
         internal const float DefaultHoldSeconds = .12f;
-        internal const float DefaultFadeSeconds = .28f;
+        internal const float DefaultFadeSeconds = .44f;
         public float DarkenSeconds { get; private set; } = DefaultDarkenSeconds;
         public float HoldSeconds { get; private set; } = DefaultHoldSeconds;
         public float FadeSeconds { get; private set; } = DefaultFadeSeconds;
@@ -36,8 +38,9 @@ namespace AstralOath.Client.BattleScene
         public bool IsRunning => started && !IsComplete;
         internal bool OwnsBody(Renderer body) => body && renderers.Length == 1 && renderers[0] == body;
         public bool BodyComplete => started && elapsed >= BodyEnd;
-        public float RemainingPoseSeconds => started ? Mathf.Max(0f, DarkenSeconds - elapsed) : 0f;
-        public float BodyOpacity => started ? 1f - Mathf.InverseLerp(FadeStart, BodyEnd, elapsed) : 1f;
+        public bool ReadyForResult => started && elapsed >= Mathf.Min(BodyEnd, ResultLeadSeconds);
+        public float RemainingPoseSeconds => started ? Mathf.Max(0f, BurstStart - elapsed) : 0f;
+        public float BodyOpacity => started ? Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(FadeStart, BodyEnd, elapsed)) : 1f;
         public float StatusOpacity => started ? 1f - Mathf.InverseLerp(DarkenSeconds * .65f, DarkenSeconds, elapsed) : 1f;
         public bool IsComplete => started && elapsed >= BurstStart + Mathf.Max(FadeSeconds, particleLifetime);
 
@@ -102,7 +105,7 @@ namespace AstralOath.Client.BattleScene
             if (disposed || !IsRunning) return;
             float previous = elapsed;
             elapsed += delta;
-            Apply(Mathf.Max(SilhouetteBrightness, 1f - elapsed / DarkenSeconds), BodyOpacity);
+            Apply(Mathf.SmoothStep(1f, SilhouetteBrightness, elapsed / DarkenSeconds), BodyOpacity);
             if (particles != null && elapsed >= BurstStart)
             {
                 if (!particlesStarted)

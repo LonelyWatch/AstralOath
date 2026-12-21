@@ -154,10 +154,11 @@ namespace AstralOath.Client.Tests
             var presentation=(IDisposable)Activator.CreateInstance(type,root.transform,null,new Dictionary<string,Texture2D>(),null,body);
             try
             {
-                type.GetMethod("Begin").Invoke(presentation,null);type.GetMethod("Tick").Invoke(presentation,new object[]{.1f});
+                float halfDarken=(float)type.GetProperty("DarkenSeconds").GetValue(presentation)*.5f;
+                type.GetMethod("Begin").Invoke(presentation,null);type.GetMethod("Tick").Invoke(presentation,new object[]{halfDarken});
                 retired.GetPropertyBlock(block);Assert.That(block.GetFloat("_PresentationBrightness"),Is.EqualTo(.3f));
                 Assert.That(block.HasFloat("_PresentationOpacity"),Is.False);
-                body.GetPropertyBlock(block);Assert.That(block.GetFloat("_PresentationBrightness"),Is.EqualTo(.4f).Within(.0001f));
+                body.GetPropertyBlock(block);Assert.That(block.GetFloat("_PresentationBrightness"),Is.EqualTo(.8f * Mathf.Lerp(1f, .014f, .5f)).Within(.0001f));
                 type.GetMethod("Reset").Invoke(presentation,null);body.GetPropertyBlock(block);
                 Assert.That(block.GetFloat("_PresentationBrightness"),Is.EqualTo(.8f));
                 Assert.That(block.GetFloat("_PresentationOpacity"),Is.EqualTo(.6f));
@@ -225,7 +226,7 @@ namespace AstralOath.Client.Tests
             void Call(string name,params object[] args)=>type.GetMethod(name).Invoke(presentation,args);
             try
             {
-                Call("Begin");Call("Tick",.28f);
+                Call("Begin");Call("Tick",.4f);
                 Assert.That(root.GetComponentsInChildren<MeshRenderer>(),Has.Length.EqualTo(1),
                     "Before fade only the opaque black body should be drawn.");
                 Assert.That(shadow.color.a,Is.EqualTo(original.a));
@@ -271,9 +272,14 @@ namespace AstralOath.Client.Tests
                 Assert.That(Value("_PresentationOpacity"),Is.EqualTo(1f));
                 Call("Tick",0f);Assert.That(Value("_PresentationBrightness"),Is.EqualTo(brightness));
                 Call("Begin");Assert.That(Value("_PresentationBrightness"),Is.EqualTo(brightness),"Duplicate defeat must not restart the effect.");
-                Call("Tick",.18f);Assert.That(Value("_PresentationBrightness"),Is.InRange(0f,.02f));
+                Call("Tick",.28f);Assert.That(Value("_PresentationBrightness"),Is.InRange(0f,.02f));
                 Assert.That(Value("_PresentationOpacity"),Is.EqualTo(1f));
-                Call("Tick",.12f);
+                var ready=type.GetProperty("ReadyForResult");
+                Assert.That(ready,Is.Not.Null);
+                Assert.That(ready.GetValue(presentation),Is.False);
+                Call("Tick",.22f);
+                Assert.That(ready.GetValue(presentation),Is.True,"A longer fade must not delay Victory.");
+                Assert.That(type.GetProperty("BodyComplete").GetValue(presentation),Is.False);
                 Assert.That(Value("_PresentationOpacity"),Is.InRange(.001f,.999f));
                 Assert.That(renderer.sharedMaterial,Is.SameAs(material));
                 Call("Reset");Assert.That(Value("_PresentationBrightness"),Is.EqualTo(1f));

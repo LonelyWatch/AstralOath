@@ -118,6 +118,8 @@
     { "key": "tower.flags", "text": "{0}/5" },
     { "key": "tower.flag_cost", "text": "1/{0}" },
     { "key": "tower.streak", "text": "连胜{0}次" },
+    { "key": "tower.formation_bonus", "text": "加成+{0}" },
+    { "key": "tower.formation_total", "text": "+{0}" },
     { "key": "tower.squad_full", "text": "队伍已满，请先移除一名英雄。" },
     { "key": "tower.duplicate_hero", "text": "同一队伍不能配置重复角色，请调整编队。" },
     { "key": "tower.rename_title", "text": "变更队名" },

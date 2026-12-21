@@ -6,6 +6,10 @@
 
 FMOD 事件播放时按设备音量设定增益。语音事件与直接播放的日语语音走语音通道，其他战斗事件走战斗通道。改动涉及 AOT，独立端发行需重新构建母包。
 
+音频库通过 `TextAsset.GetData<byte>()` 借用只读内存，省去整库的托管数组分配。仅 `FmodCharacterAudioService.LoadBank` 使用指针。[FMOD 的 LOAD_MEMORY 重载](https://www.fmod.com/docs/api/studio-api-system.html#studiosystemloadbankmemory) 在返回前复制数据。调用时须保持资源有效，不能跨帧保留指针或改用 `LOAD_MEMORY_POINT`。可用 `FmodColdWarmPerformanceTests.SceneBankDoesNotDuplicateTheLargestBankInManagedMemory` 检查加载占用。
+
+预览通过 `InitializePreviewAsync` 让 FMOD 异步读取音频库元数据，逐帧查询加载状态。完成后才可播放，取消、超时或加载失败时由当前服务统一释放句柄。常规战斗和其他同步调用者仍使用原来的 `InitializeAsync` 入口。
+
 Windows 编辑器的日常联调可选择[本机工作区模式](../../../Tools/LocalPlay/README.md#工作区联调)。启动校验本地配对后从当前工程模拟加载整个 Foundation，使用独立的本地对局身份。未配置该模式时，签名内容和历史归档仍按原路径验证。
 
 启动页底图尚未就绪时，`EntryScreen` 的全屏底层使用纯黑。主题与默认背景、输入框字色独立设置。

@@ -443,7 +443,9 @@ namespace AstralOath.Shared.Battle
                     ? skill.resourceGainWhenBuffed : skill.resourceGain) + modifiers.ResourceGain;
                 if (origin == BattleActionOrigin.ExtraAttack && program.Effects.Any(row => row.operation == "no_extra_resource_gain"))
                     resourceGain = 0;
-                bool grantedOnCast = false;
+                // Flat skill gains occur on cast. Conditional gains such as
+                // taking damage or evading remain on their own effect events.
+                ChangeResource(actor, actor, resourceGain);
                 HashSet<string> damaged = null;
 
                 HashSet<string> criticallyHit = null;
@@ -508,9 +510,6 @@ namespace AstralOath.Shared.Battle
                                 ReviveRandomAlly(actor, effect);
                             continue;
                         case "resource_gain_on_cast":
-                            if (!grantedOnCast) ChangeResource(actor, actor, resourceGain);
-                            grantedOnCast = true;
-                            continue;
                         case "trigger":
                         case "awakened_cooldown_reduction":
                         case "cooldown_immune":
@@ -905,7 +904,6 @@ namespace AstralOath.Shared.Battle
                 if (weightedAttack?.operation == "weighted_attack")
                     foreach (var id in actor.Source.Form.SkillIds.Where(id => actor.Cooldowns.GetValueOrDefault(id) > 0 && !IsCooldownImmune(id)))
                         ChangeCooldown(actor, actor, id, -weightedAttack.turns);
-                if (!grantedOnCast) ChangeResource(actor, actor, resourceGain);
                 RomanticCancel(actor, program, origin);
                 var fullTrigger = program.Effects.FirstOrDefault(row => row.operation == "spend_full_trigger");
                 if (fullTrigger != null && actor.Source.Resource != null && actor.ResourceAmount == actor.Source.Resource.Maximum)

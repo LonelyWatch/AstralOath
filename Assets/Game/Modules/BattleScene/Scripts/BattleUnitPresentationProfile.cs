@@ -13,6 +13,8 @@ namespace AstralOath.Client.BattleScene
         [Min(1)] public int HealthSections = 10;
         public Sprite HealthDivider, Shield;
         public Sprite ResourceFrame, FocusFill, FightingSpiritFill;
+        public Sprite SoulCostIcon;
+        public Material SoulCostGrayscale;
         public TextAsset StatusManifest, EffectWordCopy;
         public AudioClip ChainFlash;
         public TMP_FontAsset EffectWordFont, LevelFont;

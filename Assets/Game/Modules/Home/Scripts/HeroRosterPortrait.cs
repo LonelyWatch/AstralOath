@@ -21,6 +21,7 @@ namespace AstralOath.Client.Home
         private string sourceSkin;
         private readonly bool animated;
         private readonly bool matchSurfaceAspect;
+        private readonly bool fitFullBody;
         private readonly bool equipment;
         private CharacterUiArt art;
         private CharacterArtBinding<SkeletonPlayerSource> binding;
@@ -125,8 +126,9 @@ namespace AstralOath.Client.Home
 
         public HeroRosterPortrait(RawImage output, int renderSize, bool animated = true,
             int positionOffset = 0, float framing = 1.07f, float headFocus = 0f, HomeHeroArt.GrowthCircle growthCircle=null,
-            bool matchSurfaceAspect=false)
-            : this(output,renderSize,animated,positionOffset,framing,headFocus,growthCircle,matchSurfaceAspect,null) { }
+            bool matchSurfaceAspect=false, bool fitFullBody=false)
+            : this(output,renderSize,animated,positionOffset,framing,headFocus,growthCircle,matchSurfaceAspect,null)
+        { this.fitFullBody=fitFullBody; }
 
         internal HeroRosterPortrait(RawImage output,int renderSize,bool animated,int positionOffset,
             float framing,float headFocus,HomeHeroArt.GrowthCircle growthCircle,bool matchSurfaceAspect,Shader promotionRingShader)
@@ -380,7 +382,15 @@ namespace AstralOath.Client.Home
                     var bounds = mesh.bounds;
                     var center = bounds.center;
                     camera.orthographicSize = Mathf.Max(bounds.extents.x, bounds.extents.y) * framing;
-                    if (headFocus > 0f && player.TryGetBoneSkeletonPosition("ui_face", out var face) && face.y > 0f)
+                    if (fitFullBody)
+                    {
+                        // Frame the selected skin's posed mesh, including weapons. A narrow
+                        // inspection surface needs more vertical room for the same width.
+                        var rect = output.rectTransform.rect;
+                        float aspect = matchSurfaceAspect && rect.width > 0 && rect.height > 0 ? rect.width / rect.height : 1f;
+                        camera.orthographicSize = Mathf.Max(bounds.extents.x / aspect, bounds.extents.y) * framing;
+                    }
+                    else if (headFocus > 0f && player.TryGetBoneSkeletonPosition("ui_face", out var face) && face.y > 0f)
                     {
                         // Summon crops around the character's authored face point.
                         camera.orthographicSize = face.y * .5f * framing;

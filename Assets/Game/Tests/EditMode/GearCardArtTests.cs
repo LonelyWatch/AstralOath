@@ -15,6 +15,15 @@ namespace AstralOath.Client.Tests
     public sealed class GearCardArtTests
     {
         [Test]
+        public void EquipmentLevelFontAlsoContainsTheRequiredTextMeshProUnderline()
+        {
+            var card = NameAssetDb.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/EquipmentItemCard.prefab");
+            var font = card.GetComponent<Client.Common.BindingMap>().Require<Client.Common.GameText>("level").font;
+            foreach (var glyph in "0123456789_")
+                Assert.That(font.HasCharacter(glyph), Is.True, glyph.ToString());
+        }
+
+        [Test]
         public void EveryWearableSetHasItsOwnBadgeAndEveryDropIsMapped()
         {
             var table = JObject.Parse(File.ReadAllText(GearCardImporter.PathName));

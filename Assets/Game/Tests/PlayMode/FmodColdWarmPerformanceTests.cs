@@ -28,6 +28,52 @@ namespace AstralOath.Client.Tests
         private FmodCharacterAudioService service;
         private readonly List<ICharacterAudioPlayback> playing = new List<ICharacterAudioPlayback>();
 
+        private static Dictionary<string, TextAsset> PreviewBanks()
+        {
+            const string sound = "Assets/Game/Modules/CharacterPresentation/Res/Shared/Sounds/Sound/";
+            return new[] { "MasterBank", "MasterStringsBank", "Sfx1Bank" }
+                .ToDictionary(key => key, key => AssetDatabase.LoadAssetAtPath<TextAsset>(sound + key + ".bytes"));
+        }
+
+        [UnityTest]
+        public IEnumerator ClosingDuringPreviewBankLoadCancelsAndReleasesTheNativeSystem()
+        {
+            var banks = PreviewBanks();
+            using var owner = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            service = new FmodCharacterAudioService(owner.Token);
+            var pending = service.InitializePreviewAsync(new SceneBanks(banks), banks.Keys, null, null, 1);
+            Assert.That(pending.IsCompleted, Is.False, "A resident bank must not force a synchronous preview load.");
+            owner.Cancel();
+            var deadline = Time.realtimeSinceStartupAsDouble + 5d;
+            while (!pending.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(pending.IsCanceled, Is.True, pending.Exception?.Message);
+            Assert.That(service.IsAvailable, Is.False);
+            var studio = (FMOD.Studio.System)typeof(FmodCharacterAudioService).GetField("studio",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(service);
+            Assert.That(studio.isValid(), Is.False);
+        }
+
+        [Test]
+        public void SceneBankDoesNotDuplicateTheLargestBankInManagedMemory()
+        {
+            var banks = PreviewBanks();
+            var source = new SceneBanks(banks);
+            var largest = banks["Sfx1Bank"].GetData<byte>().Length;
+            Assert.That(largest, Is.GreaterThan(32 * 1024 * 1024));
+            service = new FmodCharacterAudioService(CancellationToken.None);
+            GC.Collect();
+            var start = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
+            var watch = Stopwatch.StartNew();
+            // The fixture resolves every asset synchronously, so unrelated frames
+            // and asynchronous editor work do not form part of this measurement.
+            service.InitializeAsync(source, banks.Keys).GetAwaiter().GetResult();
+            watch.Stop();
+            long growth = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() - start;
+            UnityEngine.Debug.Log($"SUMMON_BANK largestBytes={largest} managedGrowth={growth} ms={watch.Elapsed.TotalMilliseconds:F2}");
+            Assert.That(service.IsAvailable, Is.True, service.Diagnostic);
+            Assert.That(growth, Is.LessThan(largest / 2), "The audio handoff must not materialize TextAsset.bytes for an entire bank.");
+        }
+
         [UnityTest]
         public IEnumerator NineSkillsPlayOriginalEventsThreeTimesAndReportNativeCosts()
         {

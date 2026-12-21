@@ -2,6 +2,8 @@
 
 ## 通用装备预览
 
+未持有装备的预览以菱形细线分隔评分和套装，描述区支持三行。保留已持有装备的锁、穿戴与强化区域。怪物卡的模型取景仅在副本敌人详情按待机网格适配。更多菜单的好友入口使用独立按下图，由 `Tools/Home/ImportFriendPress.py` 维护该单项资源。
+
 `SingleSlotEquipmentBinder.ShowPreview` 在独立的只读装备信息实例中复用背包图册、主副属性、装备评分和套装说明。无实例编号的未持有模板按完整高度展示主属性图标，不显示穿戴进度、上锁或强化按钮。已入包物品保留套装件数和原有布局。
 
 `Res/Attendance/RookieRewardArt.asset` 同时为成长背包和邮件补充物品图标。每日任务的 `token_friendpoint`、`token_hero1`、`token_clan`、`sp_daily_achieve_1` 由 `ArenaUiBuilder.UpdateDailyMailRewards` 注册，保留既有图标、品质底图和声音。物品名称、分类和数量仍取服务端返回值。

@@ -1,5 +1,6 @@
 {
   "name": "AstralOath.Client.Bootstrap",
+  "allowUnsafeCode": true,
   "references": [
     "AstralOath.Client.Core",
     "AstralOath.Client.Common",

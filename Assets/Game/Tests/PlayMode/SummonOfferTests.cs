@@ -241,6 +241,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(page.map.Require<GameText>("singleLabel").text, Is.EqualTo("召唤1次"));
                 Assert.That(pity.isTextOverflowing || timer.isTextOverflowing, Is.False);
                 page.map.Require<GameButton>("covenant").onClick.Invoke();
+                yield return page.WaitForBanner();
                 yield return null;
                 Assert.That(page.map.Require<GameObject>("eventTimerRow").activeSelf, Is.False);
                 Assert.That(pity.text, Is.Empty);
@@ -253,6 +254,7 @@ namespace AstralOath.Client.Tests
             using var render = new AnchorRenderScope(Source);
             using var page = new Page(Offer, render, SummonClarityTests.Chinese());
             page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             yield return null;
             Capture(render, "Seven");
@@ -288,6 +290,7 @@ namespace AstralOath.Client.Tests
                 state.wishArtifacts = new[] { "efw01", "efw02", "efw03", "efw04", "efw05", "efw06", "efw07" };
             }, render, SummonClarityTests.Chinese());
             page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             yield return null;
             Capture(render, "SevenFull");
@@ -316,6 +319,7 @@ namespace AstralOath.Client.Tests
             using var render = new AnchorRenderScope(Source);
             using var page = new Page(Offer, render, SummonClarityTests.Chinese());
             page.map.Require<GameButton>("covenant").onClick.Invoke();
+            yield return page.WaitForBanner();
             yield return null;
             yield return null;
             var strip = page.map.Require<RectTransform>("wishPortraitStrip");
@@ -517,12 +521,37 @@ namespace AstralOath.Client.Tests
         private sealed class DelayedArt : IAssetService
         {
             public TaskCompletionSource<bool> Hold;
+            public double reads;
             public async Task<T> LoadAsync<T>(string address, BindingScope scope) where T : UnityEngine.Object
             {
                 if (Hold != null) await Hold.Task;
                 scope.Token.ThrowIfCancellationRequested();
-                return global::AstralOath.Editor.TestCharacterArt.Read<T>(address);
+                var start = Time.realtimeSinceStartupAsDouble;
+                try { return global::AstralOath.Editor.TestCharacterArt.Read<T>(address); }
+                finally { reads += Time.realtimeSinceStartupAsDouble - start; }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingAPosterDefersItsUnusedCastUntilTheSwitchHasSettled()
+        {
+            var art = new DelayedArt();
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(Offer, render, SummonClarityTests.Chinese(), art);
+            var outgoing = typeof(SummonWindowBinder).GetField("featuredSkill", Private).GetValue(page.binder);
+            Assert.That(outgoing, Is.Not.Null);
+            art.Hold = new TaskCompletionSource<bool>();
+            page.map.Require<GameButton>("covenant").onClick.Invoke();
+            try
+            {
+                yield return new WaitForSecondsRealtime(.45f);
+                Assert.That(page.map.Require<RawImage>("upPortrait").isActiveAndEnabled, Is.True);
+                Assert.That(typeof(SummonSkillLoop.Player).GetField("warmup", Private).GetValue(outgoing), Is.Null,
+                    "An outgoing poster should not load hundreds of MB of unused skill audio.");
+            }
+            finally { art.Hold.SetResult(true); }
+            yield return page.WaitForBanner();
+            Assert.That(page.map.Require<GameObject>("wishRoster").activeInHierarchy, Is.True);
         }
 
         [UnityTest]
@@ -535,14 +564,60 @@ namespace AstralOath.Client.Tests
             var actor = page.map.Require<RawImage>("upPortrait");
             Assert.That(actor.isActiveAndEnabled && actor.texture, Is.True);
             art.Hold = new TaskCompletionSource<bool>();
+            art.reads = 0d;
             page.map.Require<GameButton>("covenant").onClick.Invoke();
             yield return null;
+            var start = Time.realtimeSinceStartupAsDouble;
+            int collections = GC.CollectionCount(0);
             try { Assert.That(actor.isActiveAndEnabled && actor.texture, Is.True, "Blank frame before the new portraits arrive."); }
             finally { art.Hold.SetResult(true); }
-            yield return null;
-            yield return null;
+            double release = Time.realtimeSinceStartupAsDouble - start;
+            double previous = start, slowest = 0;
+            int peakCount = -1, peakGc = -1;
+            bool staged = false;
+            do
+            {
+                yield return null;
+                double now = Time.realtimeSinceStartupAsDouble;
+                int ready = Enumerable.Range(0, 7).Count(i => page.Image(i).texture);
+                if (slowest < now - previous)
+                {
+                    peakCount = ready;
+                    peakGc = GC.CollectionCount(0) - collections;
+                    slowest = now - previous;
+                }
+                previous = now;
+                collections = GC.CollectionCount(0);
+                if (ready > 0 && ready < 7)
+                {
+                    staged = true;
+                    Assert.That(actor.isActiveAndEnabled && actor.texture, Is.True);
+                }
+            }
+            while (actor.isActiveAndEnabled && previous - start < 8);
+            Debug.Log($"SUMMON_SWITCH maxFrameMs={slowest * 1000:F2} wallMs={(previous - start) * 1000:F2} " +
+                $"assetDbMs={art.reads * 1000:F2} releaseMs={release * 1000:F2} readyAtPeak={peakCount} peakGc={peakGc}");
             Assert.That(actor.isActiveAndEnabled, Is.False);
             for (int i = 0; i < 7; i++) Assert.That(page.Image(i).isActiveAndEnabled && page.Image(i).texture, Is.True);
+            Assert.That(staged, Is.True, "Do not build seven new portrait players in one visible frame.");
+
+            // The reverse trip must also defer decoding, including for a single
+            // featured hero whose asset is available synchronously on the UI thread.
+            art.Hold = null;
+            start = previous = Time.realtimeSinceStartupAsDouble;
+            slowest = 0;
+            page.map.Require<GameButton>("iseria").onClick.Invoke();
+            Assert.That(page.Image(0).isActiveAndEnabled && page.Image(0).texture, Is.True,
+                "Do not synchronously parse a featured hero inside the click.");
+            while (!actor.isActiveAndEnabled && previous - start < 8d)
+            {
+                yield return null;
+                double now = Time.realtimeSinceStartupAsDouble;
+                slowest = Math.Max(slowest, now - previous);
+                previous = now;
+            }
+            Debug.Log($"SUMMON_RETURN maxFrameMs={slowest * 1000:F2} wallMs={(previous - start) * 1000:F2}");
+            Assert.That(actor.isActiveAndEnabled && actor.texture, Is.True);
         }
 
         [UnityTest]
@@ -605,12 +680,54 @@ namespace AstralOath.Client.Tests
                 using var page = new Page(Offer, render, SummonClarityTests.Chinese());
                 var output = page.map.Require<RawImage>("featuredSkillCanvas");
                 double deadline = Time.realtimeSinceStartupAsDouble + 20;
-                while ((!output.enabled || output.color.a < .8f) && Time.realtimeSinceStartupAsDouble < deadline)
-                    yield return null;
+                double last = Time.realtimeSinceStartupAsDouble, started = last, worst = 0, peak = 0, built = -1;
+                var current = typeof(SummonWindowBinder).GetField("featuredSkill", Private);
+                var stage = typeof(SummonSkillLoop.Player).GetField("battle", Private);
+                var audio = typeof(SummonSkillLoop.Player).GetField("warmAudio", Private);
+                int collections = GC.CollectionCount(0);
+                string slowFrames = "";
+                int stagingFrames = 0;
+                System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(
+                    typeof(global::AstralOath.Client.Bootstrap.FmodCharacterAudioService).TypeHandle);
+                var bank = UnityEngine.Profiling.Recorder.Get("Astral.Audio.LoadBankMemory");
+                var init = UnityEngine.Profiling.Recorder.Get("Astral.Audio.InitializeNative");
+                bool recordBanks = bank.enabled, recordInit = init.enabled;
+                bank.enabled = init.enabled = true;
+                double peakBank = 0, peakInit = 0;
+                try
+                {
+                    while ((!output.enabled || output.color.a < .8f) && Time.realtimeSinceStartupAsDouble < deadline)
+                    {
+                        yield return null;
+                        var now = Time.realtimeSinceStartupAsDouble;
+                        peak = Math.Max(peak, now - last);
+                        if (now - started > 2.4d) worst = Math.Max(worst, now - last);
+                        if (built < 0 && output.texture is RenderTexture) built = now - started;
+                        var active = current.GetValue(page.binder);
+                        double bankMs = bank.elapsedNanoseconds * 1e-6, initMs = init.elapsedNanoseconds * 1e-6;
+                        peakBank = Math.Max(peakBank, bankMs);
+                        peakInit = Math.Max(peakInit, initMs);
+                        if (now - last > .025d)
+                        {
+                            var phase = active == null ? "open" : stage.GetValue(active) == null ? "poster"
+                                : built < 0 ? "models" : output.enabled ? "visible" : "effects";
+                            bool ready = active != null && (audio.GetValue(active) as Task)?.IsCompleted == true;
+                            slowFrames += $" [{phase} t={now - started:F2}s {(now - last) * 1000:F1}ms gc={GC.CollectionCount(0) - collections} audio={ready} bankMs={bankMs:F2} initMs={initMs:F2}]";
+                        }
+                        collections = GC.CollectionCount(0);
+                        if (active != null && stage.GetValue(active) != null && built < 0 && !output.enabled)
+                            stagingFrames++;
+                        last = now;
+                    }
+                }
+                finally { bank.enabled = recordBanks; init.enabled = recordInit; }
+                Debug.Log($"SUMMON_CAST preparedAfterMs={built * 1000:F2} maxFrameMs={peak * 1000:F2} lateMaxFrameMs={worst * 1000:F2} peakBank={peakBank:F2} peakInit={peakInit:F2}{slowFrames}");
                 Assert.That(output.enabled, Is.True);
+                Assert.That(stagingFrames, Is.GreaterThanOrEqualTo(2), "The poster must cover multiple stages of the offscreen warm-up.");
+                Assert.That(built, Is.Positive);
                 page.map.Require<GameButton>("info").onClick.Invoke();
                 yield return null;
-                var player = typeof(SummonWindowBinder).GetField("featuredSkill", Private).GetValue(page.binder);
+                var player = current.GetValue(page.binder);
                 double Elapsed() => (double)player.GetType().GetField("elapsed", Private).GetValue(player);
                 var first = Elapsed();
                 Capture(render, "OverlayStart");
@@ -666,12 +783,12 @@ namespace AstralOath.Client.Tests
             using var render = new AnchorRenderScope(Source);
             var locale = SummonClarityTests.Chinese();
             using var page = new Page(Offer, render, locale);
-            var ids = new[] { "c3052", "ef315", "c3062", "c3052", "ef312", "ef302", "ef302", "c3031", "ef312", "ef321" };
+            var ids = new[] { "c1017", "ef315", "c3062", "c3052", "ef312", "ef302", "ef302", "c3031", "ef312", "ef321" };
             var receipt = new SummonReceipt
             {
                 bannerId = "ravi", revision = "test", payment = "bookmarks", count = 10, cost = 50, misses = 10,
                 results = ids.Select((id, i) => new SummonReward
-                    { position = i + 1, kind = id[0] == 'c' ? "hero" : "artifact", templateId = id, stars = 3, isNew = i != 3 }).ToArray()
+                    { position = i + 1, kind = id[0] == 'c' ? "hero" : "artifact", templateId = id, stars = id=="c1017"?4:3, isNew = i != 3 && i != 0 }).ToArray()
             };
             var play = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private)
                 .Invoke(page.binder, new object[] { receipt, page.scope.Token, false });
@@ -682,6 +799,14 @@ namespace AstralOath.Client.Tests
             Capture(render, "Again");
             var first = (RectTransform)page.map.Require<RectTransform>("resultItems").GetChild(0);
             var bounds = render.Corners(first);
+            var card = first.GetComponent<BindingMap>();
+            var mask = card.Require<Image>("icon").GetComponentInParent<RectMask2D>();
+            var bottom = first.InverseTransformPoint(mask.rectTransform.TransformPoint(mask.rectTransform.rect.min)).y;
+            Assert.That(bottom + mask.padding.y - first.rect.yMin, Is.EqualTo(3f).Within(.1f),
+                "Achates' portrait must stop at the coloured lower edge of the frame.");
+            foreach (var element in new[] { "fire", "ice", "wind", "light", "dark" })
+                Assert.That(card.Require<Image>("background_" + element).rectTransform.offsetMin.y,
+                    Is.EqualTo(3f).Within(.1f), element);
             Assert.That(bounds[2].x - bounds[0].x, Is.EqualTo(Source.x * .265f).Within(5));
             var registry = new UIViewRegistry();
             registry.Register<ArtifactInformation>();

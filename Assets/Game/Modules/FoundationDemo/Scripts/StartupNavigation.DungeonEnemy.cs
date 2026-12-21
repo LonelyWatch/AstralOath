@@ -68,7 +68,7 @@ namespace AstralOath.Client.FoundationDemo
             }
             string affinity=element.ToLowerInvariant();Tag("element",glyphs.heroes.FirstOrDefault(h=>h.elementId==affinity)?.element,affinity);Tag("role",glyphs.heroes.FirstOrDefault(h=>h.heroClass==MonsterRole(monster.role))?.role,MonsterRole(monster.role));Tag("zodiac",glyphs.heroes.FirstOrDefault(h=>h.zodiac==MonsterZodiac(monster.zodiac))?.zodiacIcon,MonsterZodiac(monster.zodiac));
             var output=map.Require<RawImage>("animated");map.Require<Image>("illustration").gameObject.SetActive(false);var source=monster.portrait?monster.portrait:monster.model;
-            var portrait=new HeroRosterPortrait(output,1024,false,220000,monster.portrait ? .86f : 1.19f,.105f,matchSurfaceAspect:true);
+            var portrait=new HeroRosterPortrait(output,1024,false,220000,framing:1.13f,matchSurfaceAspect:true,fitFullBody:true);
             scope.Add(portrait.Dispose);if(!source||!portrait.ShowSource(source.CreateSource(),monster.skin))throw new InvalidOperationException("Missing original enemy portrait.");
             var inspect=new InspectionPanel(map.Require<GameObject>("skillTemplate"),(RectTransform)view.Root.transform,scope.Token);Canvas.willRenderCanvases+=inspect.Tick;scope.Add(()=>{Canvas.willRenderCanvases-=inspect.Tick;inspect.Dispose();});
             var skills=monster.skills.OrderByDescending(s=>s.passive).ThenBy(s=>s.slot).ToArray();

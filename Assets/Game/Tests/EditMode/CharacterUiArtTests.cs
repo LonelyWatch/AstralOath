@@ -151,6 +151,24 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator PortraitPreviewPreservesAllPosesAndReleasesExactlyOnce() => Complete(PreparePortrait());
+
+        async Task PreparePortrait()
+        {
+            const string address = "character/ui/skeleton/c1001/portrait";
+            var asset = global::AstralOath.Editor.TestCharacterArt.Read<CharacterSkeletonArt>(address);
+            values[address] = asset;
+            var art = await CharacterUiArt.CreateAsync(assets, lifetime);
+            using var lease = await art.AcquirePortraitPreviewAsync("c1001", owner);
+            Assert.That(requests, Is.EqualTo(new[] { Index, address }));
+            Assert.That(lease.Value.Json, Is.EqualTo(asset.skeleton.text));
+            Assert.That(lease.Value.Textures[asset.pageNames[0]], Is.SameAs(asset.pages[0]));
+            owner.Dispose();
+            Assert.That(lease.Value, Is.Null);
+            Assert.That(releases.Count(a => a == address), Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator PreviewDecodesBytesOffThreadAndPreparesTexturesOnTheCaller() => Complete(DecodePreview());
 
         async Task DecodePreview()

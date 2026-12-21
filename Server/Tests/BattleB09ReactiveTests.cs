@@ -19,9 +19,8 @@ public sealed class BattleB09ReactiveTests
         var result = Act(Match(D(skills, effects), opening: opening), $"hero.s{slot}", slot == 1 ? "enemy" : null);
         Assert.Equal(5, result.Snapshot.GetUnit("hero").Resource!.Amount);
         Assert.DoesNotContain(result.Events, e => e.SkillId == "hero.s6");
-        if (slot == 3)
-            Assert.Equal(BattleFlowEventKind.ResourceChanged, result.Events.First(e =>
-                e.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.ResourceChanged).Kind);
+        Assert.Equal(BattleFlowEventKind.ResourceChanged, result.Events.First(e =>
+            e.Kind is BattleFlowEventKind.Damage or BattleFlowEventKind.ResourceChanged).Kind);
     }
 
     [Theory]
@@ -39,6 +38,13 @@ public sealed class BattleB09ReactiveTests
         var result = Act(match, hit.id, "ally0");
         Assert.Equal(invincible ? 5 : 0, result.Snapshot.GetUnit("hero").Resource!.Amount);
         Assert.Equal(invincible ? 0 : 1, result.Events.Count(e => e.SkillId == follow.id && e.Kind == BattleFlowEventKind.Action));
+        if (!invincible)
+        {
+            var sequence = result.Events.SkipWhile(e => e.SkillId != follow.id).ToArray();
+            Assert.Equal(BattleFlowEventKind.ResourceChanged, sequence[1].Kind);
+            Assert.Equal(0, sequence[1].Amount);
+            Assert.Contains(sequence.Skip(2), e => e.Kind == BattleFlowEventKind.Damage);
+        }
         if (invincible)
             Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.Damage && e.Amount == 0 && e.StatusKind == BattleStatusKind.Invincible);
     }

@@ -26,6 +26,71 @@ namespace AstralOath.Client.Tests
     public sealed class DungeonComposeTests
     {
         [UnityTest]
+        public IEnumerator NoContentAbandonAllowsExitAndOnlyConfirmedAbandonAllowsPaidRestart()
+        {
+            using var owner=new BindingScope(CancellationToken.None);
+            var type=Assembly.Load("AstralOath.Client.FoundationDemo").GetType("AstralOath.Client.FoundationDemo.StartupNavigation",true);
+            var navigation=FormatterServices.GetUninitializedObject(type);
+            void Set(string name,object value)=>type.GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(navigation,value);
+            var feed=new AcceptedAbandon();
+            using var http=new HttpClient(feed);Set("exchangeHttp",http);Set("endpoint",new Uri("http://fixture.invalid/"));Set("token",owner.Token);
+            Set("socialBearer",new Func<CancellationToken,Task<string>>(_=>Task.FromResult("fixture")));
+            var abandon=type.GetMethod("AbandonDungeonForExit",BindingFlags.Instance|BindingFlags.NonPublic);
+            Assert.That(abandon,Is.Not.Null,"The live endpoint returns 204 with no receipt. A restart requires a separate result check.");
+            int exits=0;
+            async Task<bool> Request(bool restart)
+            {
+                using var confirmation=CancellationTokenSource.CreateLinkedTokenSource(owner.Token);
+                int reads=feed.Results;
+                Task Exit()
+                {
+                    Assert.That(feed.Abandons,Is.EqualTo(++exits));
+                    Assert.That(feed.Results,Is.EqualTo(reads),"Do not keep the closed scene alive for a second network call.");
+                    confirmation.Cancel(); // The old scene destroys its buttons during unloading.
+                    return Task.CompletedTask;
+                }
+                return await (Task<bool>)abandon.Invoke(navigation,new object[]{"retry-battle",restart,confirmation.Token,(Func<Task>)Exit});
+            }
+            var leave=Request(false);yield return Await(leave);
+            Assert.That(leave.Result,Is.False);Assert.That(feed.Results,Is.Zero,"Leaving must not wait for a second request.");
+            var retry=Request(true);yield return Await(retry);
+            Assert.That(retry.Result,Is.True);
+            feed.Receipt="{\"id\":\"retry-battle\",\"finished\":true,\"abandoned\":false,\"outcome\":1}";
+            var settled=Request(true);yield return Await(settled);
+            Assert.That(settled.Result,Is.False,"Winning the race with abandon cannot silently pay for another attempt.");
+            feed.Receipt=null;
+            var offline=Request(true);yield return Await(offline);
+            Assert.That(offline.Result,Is.False,"A missing follow-up result must still let the player exit the closed room.");
+            Assert.That(feed.Results,Is.EqualTo(3));Assert.That(feed.Abandons,Is.EqualTo(4));Assert.That(exits,Is.EqualTo(4));
+            // Unloading reveals the old setup page before the new paid attempt is ready.
+            Set("endingDungeon",true);
+            var start=type.GetMethod("StartDungeon",BindingFlags.Instance|BindingFlags.NonPublic);
+            var duplicate=(Task)start.Invoke(navigation,new object[]{new DungeonStageDto{id="gold_1"},new[]{"hero-a","","",""},owner.Token});
+            yield return Await(duplicate);
+            Assert.That(feed.Abandons,Is.EqualTo(4),"A second start from setup must be blocked while the previous battle is exiting.");
+            Assert.That(type.GetField("dungeonRequestId",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(navigation),Is.Null);
+        }
+
+        sealed class AcceptedAbandon:HttpMessageHandler
+        {
+            public int Abandons,Results;
+            public string Receipt="{\"id\":\"retry-battle\",\"finished\":true,\"abandoned\":true}";
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+            {
+                const string path="/api/dungeons/battles/retry-battle/";
+                if(request.Method==HttpMethod.Post)
+                {
+                    Assert.That(request.RequestUri.AbsolutePath,Is.EqualTo(path+"abandon"));Abandons++;
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent){Content=new ByteArrayContent(Array.Empty<byte>())});
+                }
+                Assert.That(request.Method,Is.EqualTo(HttpMethod.Get));
+                Assert.That(request.RequestUri.AbsolutePath,Is.EqualTo(path+"result"));Results++;
+                return Task.FromResult(new HttpResponseMessage(Receipt==null?HttpStatusCode.ServiceUnavailable:HttpStatusCode.OK)
+                    {Content=new StringContent(Receipt??"{}")});
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FailedDungeonAbandonKeepsTheSceneRouteAndDoesNotBeginARestart()
         {
             using var owner=new BindingScope(CancellationToken.None);
