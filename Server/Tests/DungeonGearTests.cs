@@ -15,6 +15,38 @@ public sealed partial class DungeonHttpTests
          item.GetProperty("slot").GetString()!, item.GetProperty("grade").GetString()!,
          item.GetProperty("itemLevel").GetInt32());
 
+    private static void AssertGearDrops(JsonElement drops, int runs = 1)
+    {
+        Assert.InRange(drops.GetArrayLength(), 2 * runs, 3 * runs);
+        Assert.True(drops.EnumerateArray().Count(item => CardKey(item).Set == "speed") >= runs);
+        foreach (var item in drops.EnumerateArray())
+        {
+            var key = CardKey(item);
+            Assert.Contains(key.Slot, new[] { "weapon", "helmet", "armor", "boots" });
+            Assert.Equal(0, item.GetProperty("enhanceLevel").GetInt32());
+            Assert.False(string.IsNullOrEmpty(item.GetProperty("enhancementProfileId").GetString()));
+            var stats = item.GetProperty("substats");
+            Assert.Equal(EquipmentEnhancementCatalog.Qualities.Single(q => q.Grade == key.Grade).InitialSubstats,
+                stats.GetArrayLength());
+            foreach (var stat in stats.EnumerateArray())
+            {
+                string kind = stat.GetProperty("kind").GetString()!;
+                int unit = kind is "attack" or "health" or "defense" or "speed" ? 1 : 100;
+                int max = EquipmentEnhancementEngine.Distribution(key.Level, key.Grade, kind)
+                    .Where(row => row.Weight > 0).Max(row => row.Value);
+                Assert.InRange(stat.GetProperty("value").GetInt32(), (4 * max / 5) * unit, max * unit);
+                Assert.Equal(0, stat.GetProperty("enhancementCount").GetInt32());
+            }
+        }
+    }
+
+    private static void AssertSameGear(JsonElement expected, JsonElement actual)
+    {
+        Assert.Equal(CardKey(expected), CardKey(actual));
+        Assert.True(JsonElement.DeepEquals(expected.GetProperty("mainStat"), actual.GetProperty("mainStat")));
+        Assert.True(JsonElement.DeepEquals(expected.GetProperty("substats"), actual.GetProperty("substats")));
+    }
+
     [Fact]
     public void EveryDungeonGearTemplateIdentifiesTheSameCardAcrossDifferentStatRolls()
     {
@@ -97,21 +129,28 @@ public sealed partial class DungeonHttpTests
                     string id = invite.GetProperty("roomId").GetString()!;
                     using var frozen = JsonDocument.Parse(await f.Text(
                         "SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id", ("@id", id)));
-                    var grant = Assert.Single(frozen.RootElement.GetProperty("equipment").EnumerateArray());
+                    var planned = frozen.RootElement.GetProperty("equipment");
                     await Win(client, id, invite.GetProperty("contentHash").GetString()!,
                         invite.GetProperty("opening").GetProperty("snapshot"));
                     var result = await SocialFixture.Get(client, Api + "/battles/" + id + "/result");
-                    var drop = Assert.Single(result.GetProperty("rewards").GetProperty("equipment").EnumerateArray());
-                    Assert.Equal(CardKey(grant), CardKey(drop));
-                    await CheckSource(drop, "dungeon:" + id, 0);
+                    var awarded = result.GetProperty("rewards").GetProperty("equipment");
+                    if (stage == "equipment_1") AssertGearDrops(awarded);
+                    else Assert.Single(awarded.EnumerateArray());
+                    Assert.Equal(planned.GetArrayLength(), awarded.GetArrayLength());
+                    for (int i = 0; i < awarded.GetArrayLength(); i++)
+                    {
+                        AssertSameGear(planned[i], awarded[i]);
+                        await CheckSource(awarded[i], "dungeon:" + id, i);
+                    }
                 }
 
                 var page = await SocialFixture.Get(client, Api);
                 var input = new { requestId = SocialFixture.Id(), count = 3, revision = page.GetProperty("revision").GetUInt64() };
                 var sweep = await SocialFixture.Post(client, path + "/sweep", input);
                 var drops = sweep.GetProperty("rewards").GetProperty("equipment");
-                Assert.Equal(input.count, drops.GetArrayLength());
-                for (int i = 0; i < input.count; i++)
+                if (stage == "equipment_1") AssertGearDrops(drops, input.count);
+                else Assert.Equal(input.count, drops.GetArrayLength());
+                for (int i = 0; i < drops.GetArrayLength(); i++)
                     await CheckSource(drops[i], "dungeon:sweep:" + input.requestId, i);
             }
 
@@ -121,9 +160,9 @@ public sealed partial class DungeonHttpTests
             Assert.Equal(owner, await Enter(returned, login));
             var inventory = await SocialFixture.Get(returned, "/api/inventory/equipment");
             var items = inventory.GetProperty("items").EnumerateArray().ToDictionary(row => row.GetProperty("instanceId").GetString()!);
-            Assert.Equal(10, grants.Count);
+            Assert.InRange(grants.Count, 15, 20);
             foreach (var (id, receipt) in grants)
-                Assert.Equal(CardKey(receipt), CardKey(items[id]));
+                AssertSameGear(receipt, items[id]);
 
             async Task CheckSource(JsonElement drop, string source, int index)
             {

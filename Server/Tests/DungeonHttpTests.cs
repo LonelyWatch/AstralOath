@@ -42,14 +42,81 @@ public sealed partial class DungeonHttpTests
         string id=invitation.GetProperty("roomId").GetString()!;
         await Win(client,id,invitation.GetProperty("contentHash").GetString()!,invitation.GetProperty("opening").GetProperty("snapshot"));
         var result=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
-        var reward=Assert.Single(result.GetProperty("rewards").GetProperty("equipment").EnumerateArray());
-        Assert.True(reward.TryGetProperty("instanceId",out var identity),"An awarded equipment receipt must carry the exact generated inventory GUID, not just its template.");
-        string instance=identity.GetString()!;Assert.True(Guid.TryParseExact(instance,"N",out _));
-        Assert.Equal(instance,await f.Text("SELECT instance_id FROM inventory_equipment WHERE player_id=@player AND realm_id=@realm AND source_ref=@source",("@player",owner),("@source","dungeon:"+id)));
+        var rewards=result.GetProperty("rewards").GetProperty("equipment");
+        AssertGearDrops(rewards);
         var inventory=await SocialFixture.Get(client,"/api/inventory/equipment");
-        Assert.Single(inventory.GetProperty("items").EnumerateArray(),item=>item.GetProperty("instanceId").GetString()==instance&&item.GetProperty("templateId").GetString()==reward.GetProperty("templateId").GetString());
+        var identities=new HashSet<string>();
+        for(int i=0;i<rewards.GetArrayLength();i++)
+        {
+            string instance=rewards[i].GetProperty("instanceId").GetString()!;
+            Assert.True(Guid.TryParseExact(instance,"N",out _));
+            Assert.True(identities.Add(instance));
+            Assert.Equal(instance,await f.Text("""
+                SELECT instance_id FROM inventory_equipment
+                WHERE player_id=@player AND realm_id=@realm AND source_ref=@source AND source_index=@idx
+                """,("@player",owner),("@source","dungeon:"+id),("@idx",i)));
+            var saved=Assert.Single(inventory.GetProperty("items").EnumerateArray(),item=>item.GetProperty("instanceId").GetString()==instance);
+            AssertSameGear(rewards[i],saved);
+        }
         var reread=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
-        Assert.Equal(instance,reread.GetProperty("rewards").GetProperty("equipment")[0].GetProperty("instanceId").GetString());
+        Assert.True(JsonElement.DeepEquals(rewards,reread.GetProperty("rewards").GetProperty("equipment")));
+    }
+
+    [MySqlFact]
+    public async Task EquipmentStartWithOneFreeSlotRejectsBeforeCreatingBattleOrChargingEnergy()
+    {
+        await using var f=await Fixture.Create();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        var inventory=await SocialFixture.Get(client,"/api/inventory/equipment");
+        int used=inventory.GetProperty("used").GetInt32();
+        Assert.Equal(1,await f.Execute("""
+            UPDATE inventory_equipment_capacity SET capacity=@size WHERE player_id=@player AND realm_id=@realm
+            """,("@size",used+1),("@player",owner)));
+        long energy=(await SocialFixture.Get(client,Api)).GetProperty("energy").GetInt64();
+
+        using var denied=await client.PostAsJsonAsync(Api+"/stages/equipment_1/start",
+            new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+
+        Assert.Equal(HttpStatusCode.Conflict,denied.StatusCode);
+        Assert.Equal("equipment_inventory_full",(await denied.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(energy,await f.Balance(owner,"energy"));
+        Assert.Equal(0,await f.Count("SELECT COUNT(*) FROM dungeon_battle WHERE player_id=@player AND realm_id=@realm",("@player",owner)));
+    }
+
+    [MySqlFact]
+    public async Task FullBagRejectsTheEntireFrozenDropAndRetryUsesTheSameItems()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        var inventory=await SocialFixture.Get(client,"/api/inventory/equipment");
+        int used=inventory.GetProperty("used").GetInt32();
+        var invite=await SocialFixture.Post(client,Api+"/stages/equipment_1/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        string id=invite.GetProperty("roomId").GetString()!,hash=invite.GetProperty("contentHash").GetString()!;
+        string path=Api+"/battles/"+id;
+        using var frozen=JsonDocument.Parse(await f.Text("SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id",("@id",id)));
+        var planned=frozen.RootElement.GetProperty("equipment");
+        AssertGearDrops(planned);
+        const string capacity="UPDATE inventory_equipment_capacity SET capacity=@size WHERE player_id=@player AND realm_id=@realm";
+        int exact=used+planned.GetArrayLength();
+        await f.Execute(capacity,("@size",exact-1),("@player",owner));
+        var first=Command(id,hash,invite.GetProperty("opening").GetProperty("snapshot"));
+        var boss=(await SocialFixture.Post(client,path+"/commands",first)).GetProperty("snapshot");
+        var last=Command(id,hash,boss);
+        using var denied=await client.PostAsJsonAsync(path+"/commands",last);
+        Assert.Equal(HttpStatusCode.Conflict,denied.StatusCode);
+        Assert.Equal("equipment_inventory_full",(await denied.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.False((await SocialFixture.Get(client,path+"/result")).GetProperty("finished").GetBoolean());
+        Assert.Equal(used,(await SocialFixture.Get(client,"/api/inventory/equipment")).GetProperty("used").GetInt32());
+
+        await f.Execute(capacity,("@size",exact),("@player",owner));
+        var accepted=await PostWithBody(client,path+"/commands",last);
+        Assert.Equal((int)BattleCommandStatus.Accepted,accepted.GetProperty("status").GetInt32());
+        var retry=await PostWithBody(client,path+"/commands",last);
+        Assert.Equal((int)BattleCommandStatus.Duplicate,retry.GetProperty("status").GetInt32());
+        var granted=(await SocialFixture.Get(client,path+"/result")).GetProperty("rewards").GetProperty("equipment");
+        Assert.Equal(planned.GetArrayLength(),granted.GetArrayLength());
+        for(int i=0;i<planned.GetArrayLength();i++) AssertSameGear(planned[i],granted[i]);
+        Assert.Equal(exact,(await SocialFixture.Get(client,"/api/inventory/equipment")).GetProperty("used").GetInt32());
     }
 
     [MySqlFact]
@@ -60,19 +127,20 @@ public sealed partial class DungeonHttpTests
         var first=await SocialFixture.Post(client,Api+"/stages/equipment_1/start",request);
         string id=first.GetProperty("roomId").GetString()!;
         string frozen=await f.Text("SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id",("@id",id));
-        var loot=JsonDocument.Parse(frozen).RootElement.GetProperty("equipment");Assert.Single(loot.EnumerateArray());
-        var gear=loot[0];Assert.Equal(0,gear.GetProperty("enhanceLevel").GetInt32());
-        Assert.Contains(gear.GetProperty("slot").GetString(),new[]{"weapon","helmet","armor","boots"});
-        Assert.False(string.IsNullOrEmpty(gear.GetProperty("enhancementProfileId").GetString()));
+        using var snapshot=JsonDocument.Parse(frozen);
+        var loot=snapshot.RootElement.GetProperty("equipment");
+        AssertGearDrops(loot);
         var retry=await SocialFixture.Post(client,Api+"/stages/equipment_1/start",request);
         Assert.Equal(id,retry.GetProperty("roomId").GetString());
         Assert.Equal(frozen,await f.Text("SELECT CAST(frozen AS CHAR) FROM dungeon_battle WHERE id=@id",("@id",id)));
         await f.Execute("UPDATE dungeon_config SET catalog=JSON_OBJECT() WHERE realm_id=@realm");
         var command=await Win(client,id,first.GetProperty("contentHash").GetString()!,first.GetProperty("opening").GetProperty("snapshot"));
         await SocialFixture.Post(client,Api+"/battles/"+id+"/commands",command);
-        Assert.Equal(1,await f.Count("SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND source_ref=@source",("@player",owner),("@source","dungeon:"+id)));
+        Assert.Equal(loot.GetArrayLength(),await f.Count("SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND source_ref=@source",("@player",owner),("@source","dungeon:"+id)));
         var result=await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
-        Assert.Equal(gear.GetProperty("templateId").GetString(),result.GetProperty("rewards").GetProperty("equipment")[0].GetProperty("templateId").GetString());
+        var granted=result.GetProperty("rewards").GetProperty("equipment");
+        Assert.Equal(loot.GetArrayLength(),granted.GetArrayLength());
+        for(int i=0;i<loot.GetArrayLength();i++) AssertSameGear(loot[i],granted[i]);
     }
 
     [MySqlFact]

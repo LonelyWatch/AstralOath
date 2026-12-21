@@ -30,23 +30,74 @@ public sealed class DungeonLootTests
         var stage = catalog.Stage(stageId);
         var selection = catalog.Types.Single(type => type.Id == stage.TypeId).EquipmentSelection!;
         var table = catalog.EquipmentDropTables.Single(drop => drop.Id == stage.EquipmentDropTableId);
+        bool equipment = stage.TypeId == "equipment";
+        var sizes = new HashSet<int>();
         for (ulong seed = 0; seed < 100; seed++)
         {
-            var first = Assert.Single(DungeonStore.FreezeEquipment(catalog, stage, seed));
-            var second = Assert.Single(DungeonStore.FreezeEquipment(catalog, stage, seed));
+            var first = DungeonStore.FreezeEquipment(catalog, stage, seed);
+            var second = DungeonStore.FreezeEquipment(catalog, stage, seed);
             Assert.Equal(JsonSerializer.Serialize(first), JsonSerializer.Serialize(second));
-            Assert.Equal(0, first.EnhanceLevel);
-            Assert.False(string.IsNullOrEmpty(first.TemplateId));
-            Assert.False(string.IsNullOrEmpty(first.EnhancementProfileId));
-            Assert.True(first.MainStat.Value > 0);
-            Assert.Contains(first.Slot, selection.Slots.Select(slot => slot.Id));
-            Assert.Contains(first.SetId, selection.Sets.Select(set => set.Id));
-            Assert.Contains(table.Rows, row => row.ItemLevel == first.ItemLevel && row.Grade == first.Grade && row.ProbabilityBp > 0);
-            Assert.True(DungeonEquipFactory.CanGenerate(first.ItemLevel, first.Grade, first.Slot, first.SetId));
-            Assert.Equal(first.Substats.Length, first.Substats.Select(stat => stat.Kind).Distinct().Count());
-            Assert.DoesNotContain(first.Substats, stat => stat.Kind == first.MainStat.Kind);
-            Assert.All(first.Substats, stat => Assert.True(stat.Value > 0));
+            sizes.Add(first.Length);
+            if (equipment) Assert.Contains(first, item => item.SetId == "speed");
+            Assert.All(first, item =>
+            {
+                Assert.Equal(0, item.EnhanceLevel);
+                Assert.False(string.IsNullOrEmpty(item.TemplateId));
+                Assert.False(string.IsNullOrEmpty(item.EnhancementProfileId));
+                Assert.True(item.MainStat.Value > 0);
+                Assert.Contains(item.Slot, selection.Slots.Select(slot => slot.Id));
+                Assert.Contains(item.SetId, selection.Sets.Select(set => set.Id));
+                Assert.Contains(table.Rows, row => row.ItemLevel == item.ItemLevel && row.Grade == item.Grade && row.ProbabilityBp > 0);
+                Assert.True(DungeonEquipFactory.CanGenerate(item.ItemLevel, item.Grade, item.Slot, item.SetId));
+                Assert.Equal(item.Substats.Length, item.Substats.Select(stat => stat.Kind).Distinct().Count());
+                Assert.DoesNotContain(item.Substats, stat => stat.Kind == item.MainStat.Kind);
+                Assert.All(item.Substats, stat =>
+                {
+                    var values = EquipmentEnhancementEngine.Distribution(item.ItemLevel, item.Grade, stat.Kind)
+                        .Select(row => row.Value).ToArray();
+                    int unit = stat.Kind is "attack" or "health" or "defense" or "speed" ? 1 : 100;
+                    int cutoff = values.Max() * 4 / 5;
+                    int floor = equipment ? values.Where(v => v <= cutoff).DefaultIfEmpty(values.Min()).Max() : values.Min();
+                    Assert.True(stat.Value > 0);
+                    Assert.Contains(stat.Value, values.Where(v => v >= floor).Select(v => v * unit));
+                });
+            });
         }
+        Assert.Equal(equipment ? new[] { 2, 3 } : new[] { 1 }, sizes.Order());
+    }
+
+    [Fact]
+    public void EpicDropsIncludeTheRoundedDownPercentageAndRetainTheFullAccessoryRange()
+    {
+        var catalog = ReadCatalog();
+        var equipment = catalog.Stages.First(s => s.TypeId == "equipment");
+        var accessory = catalog.Stages.First(s => s.TypeId == "accessory");
+        int[] AttackPercent(DungeonStage stage)
+        {
+            int index = Array.FindIndex(catalog.EquipmentDropTables, t => t.Id == stage.EquipmentDropTableId);
+            catalog.EquipmentDropTables[index] = new DungeonDropTable(stage.EquipmentDropTableId!, [new(85, "epic", 10000)]);
+            return Enumerable.Range(0, 256)
+                .SelectMany(seed => DungeonStore.FreezeEquipment(catalog, stage, (ulong)seed))
+                .SelectMany(item => item.Substats).Where(s => s.Kind == "attackPct")
+                .Select(s => s.Value).Distinct().Order().ToArray();
+        }
+        Assert.Equal(new[] { 600, 700, 800 }, AttackPercent(equipment));
+        Assert.Equal(new[] { 400, 500, 600, 700, 800 }, AttackPercent(accessory));
+    }
+
+    [Fact]
+    public void SpeedFloorKeepsBothLegalTiersAndDoesNotChangeLaterEnhancementRolls()
+    {
+        // Epic speed rolls have weights 33223 at +4 and 332 at +5. No weight from +2/+3 is carried over.
+        int Draw(int ticket) => EquipmentEnhancementEngine.RollValue(85, "epic", "speed", bound =>
+        {
+            Assert.Equal(33223 + 332, bound);
+            return ticket;
+        }, minimumPercentOfMax: 80);
+        Assert.Equal(4, Draw(0));
+        Assert.Equal(4, Draw(33222));
+        Assert.Equal(5, Draw(33223));
+        Assert.Equal(2, EquipmentEnhancementEngine.RollValue(85, "epic", "speed", _ => 0));
     }
 
     [Fact]
@@ -63,7 +114,7 @@ public sealed class DungeonLootTests
             Assert.All(pool, row => Assert.InRange(row.WeightBp, 416, 417));
             var remaining = EquipmentSets.Ids.ToHashSet(StringComparer.Ordinal);
             for (ulong seed = 0; seed < 1024 && remaining.Count != 0; seed++)
-                remaining.Remove(Assert.Single(DungeonStore.FreezeEquipment(catalog, stage, seed)).SetId);
+                remaining.ExceptWith(DungeonStore.FreezeEquipment(catalog, stage, seed).Select(item => item.SetId));
             Assert.Empty(remaining);
         }
     }
@@ -82,7 +133,7 @@ public sealed class DungeonLootTests
             var remaining = new HashSet<string>(StringComparer.Ordinal) { "normal", "good" };
             // Deterministic reachability search, not an assertion that100 random rolls guarantee either quality.
             for (ulong seed = 0; seed < 8192 && remaining.Count != 0; seed++)
-                remaining.Remove(Assert.Single(DungeonStore.FreezeEquipment(catalog, stage, seed)).Grade);
+                remaining.ExceptWith(DungeonStore.FreezeEquipment(catalog, stage, seed).Select(item => item.Grade));
             Assert.True(remaining.Count == 0, stage.Id + " cannot reach configured normal/good equipment.");
         }
     }

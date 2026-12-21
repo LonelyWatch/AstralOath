@@ -46,7 +46,12 @@ namespace AstralOath.Client.Dungeons
             return null;
         }
 
-        internal void Open(BindingMap panel, BindingScope scope)
+        internal void Open(BindingMap panel, BindingScope scope) => BindPanel(panel, scope, null);
+
+        internal void OpenInventoryWarning(BindingMap panel, BindingScope scope) =>
+            BindPanel(panel, scope, Text("inventory"));
+
+        void BindPanel(BindingMap panel, BindingScope scope, string startWarning)
         {
             var summary = panel.Require<GameText>("summary");
             var cost = panel.Require<GameText>("cost");
@@ -57,8 +62,8 @@ namespace AstralOath.Client.Dungeons
             services.PendingSweeps.TryGetValue(stage.id, out var pending);
             // A completed debit can leave less energy than even one run. Its old receipt
             // is still retrievable by id, regardless of the current price or catalog.
-            var blocked = pending == null ? BlockedReason() : null;
-            panel.Require<GameText>("title").text = Text("title");
+            var blocked = startWarning ?? (pending == null ? BlockedReason() : null);
+            panel.Require<GameText>("title").text = startWarning == null ? Text("title") : stage.displayName;
             var banner = (RectTransform)panel.Require<BindingMap>("banner").transform;
             var cancelRect = (RectTransform)cancel.transform;
             var confirmRect = (RectTransform)confirm.transform;

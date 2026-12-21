@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from Validate import ROOT, CATALOG, main as validate_main, read_json, validate
-from Simulate import available_stages, enhancement_budget, rank_progress
+from Simulate import available_stages, enhancement_budget, rank_progress, stage_rows
 
 
 class CatalogTests(unittest.TestCase):
@@ -22,6 +22,13 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual([], validate(self.catalog))
         self.assertEqual(7, len(self.catalog["types"]))
         self.assertEqual(49, len(self.catalog["stages"]))
+
+    def test_stage_rewards_distinguish_equipment_guarantee_from_accessories(self):
+        rewards = {r["关卡ID"]: r["该类型实际奖励"] for r in stage_rows(self.catalog)}
+        self.assertIn("2–3件装备", rewards["equipment_1"])
+        self.assertIn("速度套", rewards["equipment_60"])
+        self.assertIn("1件饰品", rewards["accessory_1"])
+        self.assertNotIn("速度套", rewards["accessory_60"])
 
     def test_unknown_schema_rejected(self):
         self.invalid(lambda c: c.update(schema=2))

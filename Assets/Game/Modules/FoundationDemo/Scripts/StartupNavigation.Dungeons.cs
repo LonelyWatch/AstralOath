@@ -98,7 +98,7 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
-        private Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct,bool quick=false)
+        private Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct,bool quick=false,bool inventoryFull=false)
         {
             Task<bool> firstFrame=null;
             return OpenDungeonPage<DungeonReady>(ct,quick,async (scope,view,services,copy)=>
@@ -145,7 +145,9 @@ namespace AstralOath.Client.FoundationDemo
                     return rendering;
                 };
                 Task Back()=>ShowDungeons(scope.Token,stage,quick:true);
-                await new DungeonReadyBinder(view,copy,services,Back).OpenAsync(scope,stage);
+                var ready=new DungeonReadyBinder(view,copy,services,Back);
+                await ready.OpenAsync(scope,stage);
+                if(inventoryFull && !scope.Token.IsCancellationRequested)ready.ShowInventoryWarning();
                 // Keep the existing curtain until the initial actors have actually drawn.
                 // A failed data request leaves the page's own error and back control usable.
                 if(firstFrame!=null&&!await firstFrame)

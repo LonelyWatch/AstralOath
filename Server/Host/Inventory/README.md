@@ -24,7 +24,7 @@
 
 - `GET /api/inventory/equipment/enhancement-rules` 返回权威主属性/累计经验曲线、材料和单次互斥成功档；客户端运行时读取，无本地强化配置快照。
 - `EquipmentEnhancementEngine.Calculate` 按配置品质处理五个里程碑，维持合法词条池、不重复主/副属性。+15 超额返粉使用包含成功倍率的实得经验，按装备或饰品粉末经验取整；扣费仍以完整配方的 gross 余额校验为准。
-- `DungeonEquipFactory.CanGenerate(level,grade,slot,setId)` 只接受现目录支持组合；`Make(level,grade,slot,setId,random)` 返回合法 +0、初始副属性及完整 `EnhancementProfileId`。随机函数必须由调用方持有冻结种子；工厂不读数据库、不拥有 RNG、不写奖励。开场冻结生成结果，终局只使用冻结值，不临时重抽。
+- `DungeonEquipFactory.CanGenerate(level,grade,slot,setId)` 只接受现目录支持组合。`Make` 返回合法 +0 装备、初始副属性及完整 `EnhancementProfileId`。装备副本传入 `minimumInitialPercent=80`，其余调用默认保留完整分布。工厂使用调用方提供的随机函数。开场冻结生成结果，终局只使用冻结值。开战前与结算入库时均以 `RequireEquipmentRoom` 检查整批装备所需格数。
 - `InventoryStore.InsertEquipment` 仍是同一入库边界，副本结算与现有背包写入共用调用方事务，并按本次INSERT顺序返回实际生成的实例GUID。副本直接将这些GUID与冻结装备一起写入同事务奖励收据，不再通过模板或来源序号事后猜身份；工厂不替代奖励审计、容量和幂等。
 - 资源副本通关与扫荡的装备回执、背包的装备条目均保留 `templateId`、`setId`、`slot`、`grade` 和 `itemLevel`。展示端按实例 ID 对账，按明确注册的模板或套装、部位、品质和等级取图。GM 锻造会给同一部位的不同装备复用模板 ID，不能从模板名拆出套装和品质。注册专属卡图不会开放相应等级的掉落与强化。
 

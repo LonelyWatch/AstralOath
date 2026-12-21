@@ -82,7 +82,15 @@ namespace AstralOath.Client.Dungeons
                 SaveSquad=async(row,ct)=>{await services.SaveSquad(new DungeonSquadDto{number=row.number,name=row.name,heroInstanceIds=(string[])row.heroInstanceIds.Clone()},ct);},
                 AddSquad=services.AddSquad==null?null:async ct=>FormationRows(await services.AddSquad(ct)),
                 SelectSquad=async(number,ct)=>{await services.SelectSquad(number,ct);},
-                Start=(ids,ct)=>services.Start(stage,ids,ct),Back=Back,BackButton=view.Get<GameButton>("back"),
+                Start=async (ids,ct)=>
+                {
+                    try { await services.Start(stage,ids,ct); }
+                    catch (System.IO.IOException error) when (error.Message=="equipment_inventory_full" && !ct.IsCancellationRequested)
+                    {
+                        ShowInventoryWarning();
+                    }
+                },
+                Back=Back,BackButton=view.Get<GameButton>("back"),
                 InspectHero=services.InspectHero==null?null:(h,ct)=>services.InspectHero(heroes.First(x=>x.instanceId==h.instanceId),ct),
                 BindPortrait=services.BindFormationPortrait,BindFilter=services.BindFormationFilter,
                 ShowEffects=ids=>ShowEffects(ids,heroes),
@@ -167,6 +175,11 @@ namespace AstralOath.Client.Dungeons
             }
         }
         async Task Back(){if(sweep?.Busy==true||overlays.TryCloseOverlay())return;await back();}
+        public void ShowInventoryWarning()
+        {
+            if (sweep != null) OpenPanel("sweep", sweep.OpenInventoryWarning);
+        }
+
         void OpenPanel(string key,Action<BindingMap,BindingScope> paint)
         {
             overlays.ShowOverlay(key,scope=>

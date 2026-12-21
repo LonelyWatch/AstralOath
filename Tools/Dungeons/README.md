@@ -1,5 +1,7 @@
 # 副本校验与仿真
 
+`Simulate.py --mode stages` 的单场奖励区分装备副本（2–3 件，至少一件速度套）与饰品副本（1 件）。每件使用关卡引用的等级与品质表。初始词条和保底的实际验证由服务端 `DungeonLootTests` 与 `DungeonHttpTests` 覆盖。
+
 Python3.12标准库工具。路径从所属仓库根或明确资源根解析，不依赖当前目录。运行前初始化 `Tools/ProjectEnvironment.ps1`；不下载依赖、不启动Unity/SDK/服务、不读取密钥或写数据库。
 
 ```powershell

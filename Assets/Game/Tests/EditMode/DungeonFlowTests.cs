@@ -199,6 +199,41 @@ namespace AstralOath.Client.Tests
             Assert.That(shared.Require<GameButton>("confirm").interactable,Is.True);
             shared.Require<GameButton>("confirm").onClick.Invoke();await Task.Delay(10);Assert.That(starts,Is.EqualTo(1));
         }
+        [UnityTest] public IEnumerator FullEquipmentBagKeepsThePartyReadyForAnotherStart() => Run(FullEquipmentBag(false));
+        [UnityTest] public IEnumerator FullBagOnRepeatShowsWarningOnReopenedPreparation() => Run(FullEquipmentBag(true));
+        async Task FullEquipmentBag(bool returning)
+        {
+            var map = Page("DungeonReady");
+            var stage = Stage;
+            stage.id = "equipment_1";
+            stage.typeId = "equipment";
+            stage.equipmentAvailable = true;
+            var page = new DungeonPageDto { revision = 1, rank = 10, energy = 100, stages = new[] { stage } };
+            var services = Services();
+            services.ReadPage = _ => Task.FromResult(page);
+            int starts = returning ? 1 : 0;
+            services.Start = (_, __, ___) => ++starts == 1
+                ? Task.FromException(new IOException("equipment_inventory_full")) : Task.CompletedTask;
+            var ready = new DungeonReadyBinder(new DungeonReady(map), new Locale(), services, () => Task.CompletedTask);
+            await ready.OpenAsync(scope, stage);
+            var start = map.Require<BindingMap>("formation").Require<GameButton>("confirm");
+            var panel = map.Require<BindingMap>("sweepPanel");
+            panel.Require<GameButton>("cancel").FeedbackSound = GameUiFeedback.Sound.Silent;
+            if (returning) ready.ShowInventoryWarning();
+            else start.onClick.Invoke();
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            Assert.That(panel.Require<GameText>("title").text, Is.EqualTo(stage.displayName));
+            Assert.That(panel.Require<GameText>("summary").text, Is.EqualTo("dungeon.sweep.inventory"));
+            Assert.That(panel.Require<GameButton>("confirm").gameObject.activeSelf, Is.False);
+            Assert.That(panel.Require<BindingMap>("quantity").gameObject.activeSelf, Is.False);
+            Assert.That(page.energy, Is.EqualTo(100));
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            Assert.That(panel.gameObject.activeInHierarchy, Is.False);
+            Assert.That(start.interactable, Is.True);
+            start.onClick.Invoke();
+            Assert.That(starts, Is.EqualTo(2));
+            Assert.That(panel.gameObject.activeInHierarchy, Is.False);
+        }
         [UnityTest] public IEnumerator FailedSaveKeepsRetryableDraftButCannotLaunchUntilItIsSaved() => Run(FailedSave());
         async Task FailedSave()
         {

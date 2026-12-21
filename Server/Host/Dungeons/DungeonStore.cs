@@ -156,7 +156,6 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             var current=await Load(db,tx,ct);
             var stage=current.Catalog.Stage(stageId);
             if(stage.UnlockRank>await Rank(db,tx,owner,ct))throw new EntryProblem(409,"dungeon_stage_locked");
-            if(!CanDropEquipment(current.Catalog,stage))throw new EntryProblem(503,"dungeon_equipment_unavailable");
             var enemies=current.Enemies.FirstOrDefault(e=>e.Id==stage.EnemyRef) ?? throw new EntryProblem(503,"dungeon_battle_unavailable");
             var slots=input.HeroInstanceIds.Select((id,index)=>(id,slot:index+1)).Where(s=>s.id!="").ToArray();
             var ids=slots.Select(s=>s.id).ToArray();
@@ -164,7 +163,13 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             if(owned.Any(h=>!HeroLaunchPolicy.Current.Allows(h.HeroId)))throw new EntryProblem(409,"hero_not_available");
             var allies=owned.Select((h,index)=>battle.Freeze(ids[index],slots[index].slot,h)).ToArray();
             ulong seed=ArenaBattleCatalog.NewSeed();
-            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,FreezeEquipment(current.Catalog,stage,seed),
+            var drops=FreezeEquipment(current.Catalog,stage,seed);
+            if(stage.TypeId=="equipment")
+            {
+                int capacity=await EquipmentCapacity(db,tx,owner,ct);
+                await InventoryStore.RequireEquipmentRoom(db,tx,owner,capacity,drops.Length,ct);
+            }
+            var frozen=new DungeonFrozen(stage,allies,enemies,stage.FixedRewards,drops,
                 battle.FreezeMonsters(current.Monsters),cache.PresentationArchiveId);
             attempt=new(Guid.NewGuid().ToString("N"),seed,battle.RulesHash,frozen,0,0,false,fingerprint,null,null);
             room=battle.Create(attempt.Id,attempt.Seed,allies,enemies,frozen.Monsters);
@@ -203,7 +208,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
     private static EquipmentGrant[] RollEquipment(DungeonCatalog catalog,DungeonStage stage,ulong seed)
     {
         if(stage.TypeId is not("equipment" or "accessory"))return [];
-        // A separate SplitMix stream never consumes combat RNG. Persist the complete item before charging energy.
+        // A separate SplitMix stream never consumes combat RNG. Freeze the whole batch before charging energy.
         var random=new BattleRandom(seed^0xA37F516BD4092E63UL);
         int Draw(int bound)
         {
@@ -213,12 +218,20 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
             return (int)(value%(ulong)bound);
         }
         var selection=catalog.Types.Single(t=>t.Id==stage.TypeId).EquipmentSelection!;
-        int roll=Draw(10000);
         var table=catalog.EquipmentDropTables.Single(t=>t.Id==stage.EquipmentDropTableId);
-        var drop=table.Rows.First(row=>(roll-=row.ProbabilityBp)<0);
-        string slot=selection.Slots[DungeonCatalog.Roll(selection.Slots,Draw)].Id;
-        string set=selection.Sets[DungeonCatalog.Roll(selection.Sets,Draw)].Id;
-        return [DungeonEquipFactory.Make(drop.ItemLevel,drop.Grade,slot,set,Draw)];
+        bool equipment=stage.TypeId=="equipment";
+        var items=new EquipmentGrant[equipment ? 2+Draw(2) : 1];
+        for(int i=0;i<items.Length;i++)
+        {
+            int roll=Draw(10000);
+            var drop=table.Rows.First(row=>(roll-=row.ProbabilityBp)<0);
+            string slot=selection.Slots[DungeonCatalog.Roll(selection.Slots,Draw)].Id;
+            // Only the guaranteed slot bypasses the set pool. Extra speed pieces remain possible.
+            string set=equipment && i==0 ? "speed" : selection.Sets[DungeonCatalog.Roll(selection.Sets,Draw)].Id;
+            items[i]=DungeonEquipFactory.Make(drop.ItemLevel,drop.Grade,slot,set,Draw,
+                minimumInitialPercent:equipment ? 80 : 0);
+        }
+        return items;
     }
 
     internal async Task<BattlePreviewUpdate> Read(string owner,string id,ulong after,CancellationToken ct)
@@ -324,6 +337,14 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         await OperationAudit.Record(db,tx,"dungeon.reward","arena_player",owner,"dungeon_battle",attempt.Id,null,ct);
     }
 
+    private static async Task<int> EquipmentCapacity(MySqlConnection db,MySqlTransaction tx,string owner,CancellationToken ct)
+    {
+        using(var ensure=Sql(db,tx,owner,"INSERT INTO inventory_equipment_capacity(player_id,realm_id) VALUES(@player,@realm) ON DUPLICATE KEY UPDATE player_id=@player"))
+            await ensure.ExecuteNonQueryAsync(ct);
+        using var capacity=Sql(db,tx,owner,"SELECT capacity FROM inventory_equipment_capacity WHERE "+Scope);
+        return Convert.ToInt32(await capacity.ExecuteScalarAsync(ct));
+    }
+
     private static async Task<(DungeonLoot Loot,RankEnergy.RankUpReceipt? Rank)> Grant(MySqlConnection db,
         MySqlTransaction tx,string owner,string source,DungeonReward[] rewards,EquipmentGrant[] equipment,
         long experience,CancellationToken ct)
@@ -339,10 +360,7 @@ internal sealed partial class DungeonStore(IConfiguration config,InventoryStore 
         DungeonEquipmentReward[] grantedEquipment=[];
         if(equipment.Length>0)
         {
-            using(var ensure=Sql(db,tx,owner,"INSERT INTO inventory_equipment_capacity(player_id,realm_id) VALUES(@player,@realm) ON DUPLICATE KEY UPDATE player_id=@player"))
-                await ensure.ExecuteNonQueryAsync(ct);
-            using var capacity=Sql(db,tx,owner,"SELECT capacity FROM inventory_equipment_capacity WHERE "+Scope);
-            int room=Convert.ToInt32(await capacity.ExecuteScalarAsync(ct));
+            int room=await EquipmentCapacity(db,tx,owner,ct);
             var identities=await InventoryStore.InsertEquipment(db,tx,owner,room,equipment,"dungeon:"+source,ct);
             grantedEquipment=equipment.Select((item,index)=>DungeonEquipmentReward.From(identities[index],item)).ToArray();
             using var revision=Sql(db,tx,owner,"UPDATE inventory_equipment_capacity SET revision=revision+1 WHERE "+Scope);

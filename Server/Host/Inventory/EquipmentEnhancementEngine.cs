@@ -131,9 +131,19 @@ internal static class EquipmentEnhancementEngine
         return Rolls.Where(r => r.ItemLevel == level && r.Grade == grade && r.Family == family).ToArray();
     }
 
-    internal static int RollValue(int level, string grade, string kind, Func<int, int> random)
+    internal static int RollValue(int level, string grade, string kind, Func<int, int> random,
+        int minimumPercentOfMax = 0)
     {
         var choices = Distribution(level, grade, kind);
+        if (minimumPercentOfMax is < 0 or > 100) throw new ArgumentOutOfRangeException(nameof(minimumPercentOfMax));
+        if (minimumPercentOfMax > 0)
+        {
+            // Round down to a legal tier before converting percent stats to basis points.
+            int threshold = choices.Max(c => c.Value) * minimumPercentOfMax / 100;
+            int floor = choices.Where(c => c.Value <= threshold).Select(c => c.Value)
+                .DefaultIfEmpty(choices.Min(c => c.Value)).Max();
+            choices = choices.Where(c => c.Value >= floor).ToArray();
+        }
         int number = random(choices.Sum(c => c.Weight));
         foreach (var choice in choices)
         {

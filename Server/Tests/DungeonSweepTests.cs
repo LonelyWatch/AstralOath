@@ -124,7 +124,7 @@ public sealed partial class DungeonHttpTests
     }
 
     [MySqlFact]
-    public async Task SweepEquipmentRollsOncePerRunAndFullInventoryRollsBackEntireOperation()
+    public async Task SweepEquipmentRollsPerRunAndFullInventoryRollsBackEntireOperation()
     {
         await using var f=await Fixture.Create();await f.UseWaves();
         var (client,owner,heroes)=await f.Player();using var account=client;
@@ -135,18 +135,58 @@ public sealed partial class DungeonHttpTests
         const string capacity="UPDATE inventory_equipment_capacity SET capacity=@size WHERE player_id=@player AND realm_id=@realm";
         const string items="SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND realm_id=@realm";
         long before=await f.Count(items,("@player",owner)),energy=await f.Balance(owner,"energy");
-        await f.Execute(capacity,("@size",before+2),("@player",owner));
+        await f.Execute(capacity,("@size",before+2*input.count-1),("@player",owner));
         await RejectSweep(client,SweepGear,input,"equipment_inventory_full");
         Assert.Equal(energy,await f.Balance(owner,"energy"));
         Assert.Equal(before,await f.Count(items,("@player",owner)));
-        await f.Execute(capacity,("@size",before+3),("@player",owner));
-        var result=await PostWithBody(client,SweepGear,input);
-        var drops=result.GetProperty("rewards").GetProperty("equipment").EnumerateArray().ToArray();
-        Assert.Equal(3,drops.Length);
-        Assert.Equal(3,drops.Select(d=>d.GetProperty("instanceId").GetString()).Distinct().Count());
+        await f.Execute(capacity,("@size",before+3*input.count),("@player",owner));
+        var attempts=await Task.WhenAll(PostWithBody(client,SweepGear,input),PostWithBody(client,SweepGear,input));
+        var result=attempts[0];
+        Assert.True(JsonElement.DeepEquals(result,attempts[1]));
+        var drops=result.GetProperty("rewards").GetProperty("equipment");
+        AssertGearDrops(drops,input.count);
+        Assert.Equal(drops.GetArrayLength(),drops.EnumerateArray().Select(d=>d.GetProperty("instanceId").GetString()).Distinct().Count());
         Assert.True(JsonElement.DeepEquals(result,await PostWithBody(client,SweepGear,input)));
-        Assert.Equal(before+3,await f.Count(items,("@player",owner)));
+        Assert.Equal(before+drops.GetArrayLength(),await f.Count(items,("@player",owner)));
         Assert.Equal(energy-24,await f.Balance(owner,"energy"));
+    }
+
+    [MySqlFact]
+    public async Task MaximumEquipmentSweepKeepsEveryEpicRollInTheReceiptAndInventory()
+    {
+        await using var f=await Fixture.Create();await f.UseWaves();
+        var (client,owner,heroes)=await f.Player();using var account=client;
+        await SetSweepRank(f,owner);
+        await SweepAttempt(client,heroes,"equipment_1");await SweepAttempt(client,heroes,"equipment_1");
+
+        // Guarantee four initial substats on every item, including the guaranteed speed sets.
+        var catalog=JsonNode.Parse(f.Catalog)!;
+        var stage=catalog["stages"]!.AsArray().Single(s=>s!["id"]!.GetValue<string>()=="equipment_1")!;
+        var tableId=stage["equipmentDropTableId"]!.GetValue<string>();
+        var table=catalog["equipmentDropTables"]!.AsArray().Single(t=>t!["id"]!.GetValue<string>()==tableId)!;
+        table["rows"]=JsonNode.Parse("""[{"itemLevel":85,"grade":"epic","probabilityBp":10000}]""");
+        await f.Execute("UPDATE dungeon_config SET catalog=@catalog,revision=revision+1 WHERE realm_id=@realm",("@catalog",catalog.ToJsonString()));
+        await f.Execute("UPDATE inventory_artifact_material SET balance=800 WHERE player_id=@player AND realm_id=@realm AND material_id='energy'",("@player",owner));
+        var page=await SocialFixture.Get(client,Api);
+        var input=new{requestId=SocialFixture.Id(),count=100,revision=page.GetProperty("revision").GetUInt64()};
+        var result=await PostWithBody(client,SweepGear,input);
+        var drops=result.GetProperty("rewards").GetProperty("equipment");
+        AssertGearDrops(drops,input.count);
+        Assert.True(JsonElement.DeepEquals(result,await PostWithBody(client,SweepGear,input)));
+        var items=(await SocialFixture.Get(client,"/api/inventory/equipment")).GetProperty("items")
+            .EnumerateArray().ToDictionary(item=>item.GetProperty("instanceId").GetString()!);
+        var seen=new HashSet<string>();
+        foreach(var drop in drops.EnumerateArray())
+        {
+            string id=drop.GetProperty("instanceId").GetString()!;
+            Assert.True(seen.Add(id));
+            Assert.Equal("epic",CardKey(drop).Grade);
+            Assert.Equal(4,drop.GetProperty("substats").GetArrayLength());
+            AssertSameGear(drop,items[id]);
+        }
+        Assert.Equal(seen.Count,await f.Count("""
+            SELECT COUNT(*) FROM inventory_equipment WHERE player_id=@player AND realm_id=@realm AND source_ref=@source
+            """,("@player",owner),("@source","dungeon:sweep:"+input.requestId)));
     }
 
     [MySqlFact]

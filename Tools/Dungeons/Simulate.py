@@ -204,7 +204,8 @@ def stage_rows(catalog):
         table=stage["equipmentDropTableId"]
         if table:
             levels=sorted({r["itemLevel"] for r in tables[table]["rows"]})
-            reward=f'1件{names[stage["typeId"]]}；等级'+"/".join(map(str,levels))+f'；等级×品质概率见{table}'
+            items = "2–3件装备，至少1件速度套" if stage["typeId"] == "equipment" else "1件饰品"
+            reward=items+'；等级'+"/".join(map(str,levels))+f'；等级×品质概率见{table}'
         yield {"关卡ID":stage["id"],"副本类型":names[stage["typeId"]],"难度档位":stage["displayName"],
                "解锁账号等级":stage["unlockRank"],"体力":stage["energyCost"],"账号经验":stage["accountExperience"],
                "该类型实际奖励":reward,"开放规则":"当日解锁，低难度持续可选"}

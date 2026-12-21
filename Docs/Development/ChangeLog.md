@@ -1,5 +1,12 @@
 # 变更与交接日志
 
+## 2026-12-21 装备副本多件掉落
+
+- [掉落和入库](../../Server/Host/Dungeons/DungeonStore.cs) 原先装备和饰品一律单件。现装备副本每场等概率给 2 或 3 件，第一件速度套，其他按原权重。扫荡每次独立抽取，整批事务结算。装备开战前按本场实际数量检查容量，终局再次检查。旧战斗仍按开局冻结的奖励结算。
+- [副属性](../../Server/Host/Inventory/EquipmentEnhancementEngine.cs) 在换算基点前向下取到不超过最大值 80% 的最近合法档，若该档不存在就取最小值。保留入选档位间的权重。主属性、饰品、强化不变。初始副属性数量仍由品质决定。
+- [客户端](../../Assets/Game/Modules/Dungeons/README.md) 复用原容量提示，重新挑战和下一关若满包则返回备战页。Unity 镜像 [EditMode](../../.artifacts/GearDec21/UnityGear/EditMode.xml) 40/40、[PlayMode](../../.artifacts/GearDec21/UnityGear/PlayMode.xml) 9/9 通过。覆盖普通备战、重新打开备战页的提示和既有结算显示。未用玩家账号手动实打或录制新流程。
+- [掉落和强化规则](../../.artifacts/GearDec21/Rules/After.trx) 68/68、[独立 MySQL](../../.artifacts/GearDec21/Integration/Green.trx) 59/59、[目录和仿真](../../.artifacts/GearDec21/CatalogGreen.log) 49/49 通过，覆盖 100 次扫荡、满包、重试、重登实例核对。[日常配置对照](../../.artifacts/GearDec21/Daily/Report.md) 七档各取 8 个相同种子，新版共 154 件、56 组均有速度套，273 条初始副属性无越界。未测胜率，未打包或部署生产。
+
 ## 2026-12-21 竞技场经验与自动选敌
 
 - [迁移 075](../../Server/Host/Foundation/Migrations/075ArenaXp.sql) 将竞技场经验四项系数从 300、100、600、100 调为 10、0、0、0。第 94 关首通由 893,900 调为 10。保留首通征服点、每级半上限返体和副本奖励。[经验对照](../../.artifacts/RankDec21/Xp/Report.md)

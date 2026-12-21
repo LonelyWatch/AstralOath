@@ -20,13 +20,15 @@
 
 `Config/Dungeons/Squads.json` 是初始五队数量和命名模板的独立单源，运行时规则读 `dungeon_squad_rule`，成员与当前选中队伍按玩家/区服隔离。关卡目录编辑不会覆盖已保存编队。应用数据库变更使用显式迁移流程；054Dungeons/055DungeonSquads已应用后不可原地改写，后续使用新迁移或受控配置更新事务。`Tools/Dungeons/BuildSeed.py` 生成目录 INSERT 或指定范围的升级 SQL，不连库或部署。
 
-装备与饰品每次通关或扫荡各抽取一次等级与品质、部位、套装。两类全部难度均覆盖 24 种套装。`DungeonEquipFactory.Make` 生成合法 +0 装备，正常开场冻结掉落，扫荡逐次生成。七档等级、五种品质与六个部位均可普通强化至 +15。白绿时点、低档未公开概率、75/78普通来源映射明确标推算，不把项目策略称原版事实。非法/不支持组合在开场扣费前拒绝；结算共用原InsertEquipment事务，不能在结果阶段重抽。见[装备强化](../../../Docs/Development/EquipmentEnhancement.md)。
+装备副本每场等概率掉落 2 或 3 件，首件固定速度套，其余按 24 套权重独立抽取。每件单独抽取等级与品质、部位及合法词条。初始副属性按该档最大值的 80% 向下取合法档为下限。饰品仍每场一件，保留完整属性分布。正常开场冻结全部掉落，装备副本在扣体前检查实际所需空位，不足返回 `409 equipment_inventory_full`。扫荡逐次生成，100 次最多 300 件。两条路径均在入库时再次校验容量。之前开场的尝试使用原冻结内容。
+
+七档等级、五种品质与六个部位均可普通强化至 +15。白绿时点、低档未公开概率、75/78 普通来源映射为推算。非法组合在扣费前拒绝。见[装备强化](../../../Docs/Development/EquipmentEnhancement.md)。
 
 升级服务前应用 [067DungeonSets.sql](../Foundation/Migrations/067DungeonSets.sql)。迁移按 `types[].id` 定位 `undying-memory` 的装备与饰品，只有两组均为旧 `speed`、`critical` 两套时才替换权重并增加一次 `revision`。其余关卡设置和已冻结掉落保留。迁移后检查两池各有 24 个不同 ID、权重各合计 10000。已展开的自定义套装池需另行核对。旧版服务仅接受两套，切换时先停止旧服务。
 
 ## HTTP
 
-结算的`DungeonLoot.Equipment`使用带`InstanceId`的`DungeonEquipmentReward`。实例由同次库存INSERT直接返回并同事务冻结，重读结果得到相同身份；模板仍只是定义身份，不承担物品所有权。现目录每次装备／饰品胜利掉落一件，此限制不是长期数据模型保证。旧已结算测试JSON缺实例字段时不做猜测恢复，须重建相应测试数据或重新战斗。此项不引入新迁移，也不实现尚待原售价核验的出售API。
+结算的 `DungeonLoot.Equipment` 为 `DungeonEquipmentReward` 数组。每件装备的 `InstanceId` 由同次库存 INSERT 直接返回并同事务冻结。重读结果得到相同身份，模板仅标识装备定义。同模板多件也要逐件入库和展示。历史测试 JSON 缺少实例字段时不猜测恢复。
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 

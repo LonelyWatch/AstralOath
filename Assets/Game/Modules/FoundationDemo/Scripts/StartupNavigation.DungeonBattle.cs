@@ -58,6 +58,16 @@ namespace AstralOath.Client.FoundationDemo
             finally{startingDungeon=false;}
         }
 
+        // Repeat and next-stage requests run after the previous battle has already unloaded.
+        private async Task StartDungeonAfterExit(DungeonStageDto stage,string[] heroes)
+        {
+            try { await StartDungeon(stage,heroes,token); }
+            catch (IOException error) when (error.Message=="equipment_inventory_full" && !token.IsCancellationRequested)
+            {
+                await ShowDungeonReady(stage,token,inventoryFull:true);
+            }
+        }
+
         private async Task EndDungeonForNavigation(bool restart,CancellationToken ct)
         {
             if(endingDungeon||string.IsNullOrEmpty(dungeonBattleId))return;
@@ -73,7 +83,7 @@ namespace AstralOath.Client.FoundationDemo
                 catch{dungeonBattleId=id;dungeonFinal=final;throw;}
                 finally{suppressDungeonReturning=false;}
                 await RefreshRankAccountAsync(token);
-                if(restart)await StartDungeon(stage,heroes,token);
+                if(restart)await StartDungeonAfterExit(stage,heroes);
                 else await ShowDungeonReady(stage,token);
             }
             finally{endingDungeon=false;}
@@ -305,7 +315,7 @@ namespace AstralOath.Client.FoundationDemo
                     try{await BattleOnlineLaunch.ExitAsync();}
                     catch{dungeonBattleId=old;leaving=false;throw;}
                     scope.Dispose();if(ReferenceEquals(dungeonResultScope,scope))dungeonResultScope=null;
-                    await StartDungeon(stage,formation,token);
+                    await StartDungeonAfterExit(stage,formation);
                 }
                 actions.Require<GameButton>("repeat").Bind(composing,_=>Again(repeat));
                 actions.Require<GameButton>("next").Bind(composing,_=>Again(next));

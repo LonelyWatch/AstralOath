@@ -16,7 +16,8 @@ internal static class DungeonEquipFactory
     internal static bool CanGenerate(int itemLevel, string grade, string slot, string setId) =>
         Sets.Contains(setId) && Profiles.ContainsKey((itemLevel, grade, slot));
 
-    internal static EquipmentGrant Make(int itemLevel, string grade, string slot, string setId, Func<int, int> random)
+    internal static EquipmentGrant Make(int itemLevel, string grade, string slot, string setId, Func<int, int> random,
+        int minimumInitialPercent = 0)
     {
         if (!CanGenerate(itemLevel,grade,slot,setId)) throw new EntryProblem(409,"dungeon_equipment_unsupported");
         ArgumentNullException.ThrowIfNull(random);
@@ -35,9 +36,7 @@ internal static class DungeonEquipFactory
         for(int index=0;index<quality.InitialSubstats;index++)
         {
             int selected=Draw(pool.Count); string kind=pool[selected]; pool.RemoveAt(selected);
-            // Original initial-roll weights are unrecovered; reuse the explicitly
-            // configured increment distribution rather than guessing a new range.
-            int value=EquipmentEnhancementEngine.RollValue(itemLevel,grade,kind,Draw);
+            int value=EquipmentEnhancementEngine.RollValue(itemLevel,grade,kind,Draw,minimumInitialPercent);
             substats.Add(new(kind,value,0));
         }
         return new("dungeon_"+itemLevel+"_"+grade+"_"+slot+"_"+setId,slot,setId,itemLevel,0,grade,
