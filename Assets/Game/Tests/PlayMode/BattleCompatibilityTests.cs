@@ -67,6 +67,10 @@ namespace AstralOath.Client.Tests
                 .Invoke(hud, new object[] { catalog.skills.Single(s => s.id == skill) });
             Assert.That(Selectable("c5004.s1"), Is.True);
             Assert.That(Selectable("c5004.s3"), Is.EqualTo(available));
+            typeof(BattleUnitSnapshot).GetField("<Statuses>k__BackingField", Instance)
+                .SetValue(actor, new[] { BattlePresentationWire.Status(BattleStatusKind.Silence, 1, 0, "opponent", 1) });
+            Assert.That(Selectable("c5004.s1"), Is.True, "Silence leaves the basic attack enabled.");
+            Assert.That(Selectable("c5004.s3"), Is.False, "A silenced actor cannot aim a fully charged skill.");
         }
     }
 }

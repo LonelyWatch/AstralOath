@@ -24,6 +24,29 @@ namespace AstralOath.Client.Tests
         [Test]
         public void StoredRulesVersionIsAcceptedWithoutSimulatingCurrentRules()=>Assert.That(Parse(Sample()),Is.Not.Null);
 
+        [TestCase(36, true)]
+        [TestCase(37, true)]
+        [TestCase(35, false)]
+        [TestCase(38, false)]
+        public void WorkspaceSupportsOnlyTheKnownCompatibleAttackTapes(int version, bool compatible)
+        {
+            var data = Sample();
+            data.Detail["configuration"] = new JObject { ["catalog"] = new JObject() };
+            data.Detail["record"]["rulesVersion"] = version;
+            data.Detail["initial"]["rulesVersion"] = version;
+            data.Detail["result"]["rulesVersion"] = version;
+            data.Tape[0]["update"]["snapshot"]["rulesVersion"] = version;
+            object ParseWorkspace() => Find("BattleReplayData").GetMethod("ParseWorkspace").Invoke(null,
+                new object[] { data.Detail.ToString(), data.Tape.ToString() });
+            if (compatible)
+                Assert.That(ParseWorkspace(), Is.Not.Null);
+            else
+            {
+                var error = Assert.Throws<TargetInvocationException>(() => ParseWorkspace());
+                Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>());
+            }
+        }
+
         [TestCase("archive")][TestCase("hash")][TestCase("rules")][TestCase("initialRules")][TestCase("catalog")][TestCase("gap")][TestCase("final")]
         public void MissingOrMismatchedEvidenceFailsClosed(string kind)
         {

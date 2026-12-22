@@ -64,14 +64,15 @@ namespace AstralOath.Client.Tests
             var feedback = slot.Require<GameText>("feedback");
             var selected = slot.Require<BindingMap>("candidate");
             BindingMap WeaponRow() => VisibleRows(slot, "candidates").Single(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(weapon.instanceId));
+            BindingMap Transfer() => dialog.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
             void ChooseAndQuote()
             {
                 Click(WeaponRow(), "select");
                 AssertDescribedScore(selected);
                 Click(slot, "equip");
                 Assert.That(dialog.activeInHierarchy, Is.True);
-                Assert.That(browser.Require<GameText>("change").text, Does.Contain("原佩戴者").And.Contain("梅赛德丝"));
-                Assert.That(browser.Require<GameText>("summary").text, Does.Contain("拉斯"));
+                Assert.That(Transfer().Require<GameText>("body").text, Does.Contain("原佩戴者").And.Contain("梅赛德丝"));
+                Assert.That(Transfer().Require<GameText>("title").text, Does.Contain("拉斯"));
             }
             Click(page, "gearOpen_weapon");
             ChooseAndQuote();
@@ -80,7 +81,7 @@ namespace AstralOath.Client.Tests
             var bump = EquipRemote(donor, helmet, version);
             yield return Wait(() => bump.IsCompleted, "Concurrent mutation timed out.");
             version = bump.GetAwaiter().GetResult().version;
-            Click(browser, "confirm");
+            Click(Transfer(), "confirm");
             yield return Wait(() => !dialog.activeSelf && feedback.text.Contains("重新确认"), "Missing conflict feedback.");
             Assert.That(selected.Require<GameObject>("empty").activeInHierarchy, Is.True,
                 "The old weapon still exists, but the player must choose it again after a revision conflict.");
@@ -123,7 +124,7 @@ namespace AstralOath.Client.Tests
             AssertSingleSlotArt(selected);
             AssertSingleSlotArt(WeaponRow());
             Click(slot, "equip");
-            Click(browser, "confirm");
+            Click(Transfer(), "confirm");
             yield return Wait(() => !browser.gameObject.activeSelf, "Transfer did not close the single-slot pane.");
             var applied = remote.FetchAsync(token);
             yield return Wait(() => applied.IsCompleted, "Could not verify the accepted transfer.");

@@ -53,6 +53,8 @@ namespace AstralOath.Client.Home
             return browser.Require<Image>("icon_" + key).sprite;
         }
 
+        public const float PreviewWidth = 313f; // 720-high design canvas
+
         // Use an independent clone of the embedded SingleSlotEquipment; the live inventory keeps its own selection.
         public static void ShowPreview(BindingMap instance, BindingMap browser, ILocaleService locale,
             EquipmentInventoryItem item, GearCardArt catalog = null)
@@ -70,6 +72,10 @@ namespace AstralOath.Client.Home
             foreach (string key in new[] { "share", "lock", "delete", "extract", "keep", "setInfo" })
                 column.Require<GameButton>(key).gameObject.SetActive(false);
             details.PaintPopup(view, item, 0, readOnly: true);
+            var body = (RectTransform)column.transform.parent;
+            body.ForceUpdateRectTransforms();
+            float scale = PreviewWidth * 1.5f / body.rect.width;
+            body.localScale = new Vector3(scale, scale, 1f);
             view.Popup.SetActive(true);
         }
 
@@ -124,7 +130,7 @@ namespace AstralOath.Client.Home
                 // and use the full height available to the read-only information panel.
                 bool template=readOnly && string.IsNullOrEmpty(item.instanceId);
                 if(template)view.Map.Require<BindingMap>("popupItem").Require<GameText>("set").text=SetName(item.setId);
-                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect, template ? StatArt(item.mainStat) : null);
+                EquipmentInfoStyle.LayoutPopup(view.Map, browser, readOnly, effect, readOnly ? StatArt(item.mainStat) : null);
             }
 
             private string L(string key) => locale.Resolve(EquipmentInventoryBinder.Prefix + key);

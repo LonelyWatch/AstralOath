@@ -112,6 +112,7 @@ namespace AstralOath.Client.BattleScene
         private bool autoBattle;
         private int lastClickedSkill = -1;
         private double lastSkillClickTime;
+        private Queue<Action> afterSkillCues;
         private string presentedSkillId;
         private string forcedActorId;
         private bool cinematicVisible;
@@ -638,9 +639,12 @@ namespace AstralOath.Client.BattleScene
             get
             {
                 if (playback.Count != 0 || HasActionPresentation || waveTransition?.IsRunning==true) return true;
-                // Only a terminal result may overlap the last part of the fade.
+                // CLEAR owns the clock after handoff. Drain the actual floating numbers and
+                // combo first, including long holds from multi-hit skills and follow-ups.
+                if (Snapshot.Outcome != BattleOutcome.InProgress && turnHud.HasImpactFeedback) return true;
+                // A dungeon freezes the combat layer at CLEAR. Keep ticking until all bodies have faded.
                 foreach (var view in views.Values)
-                    if (view.BlocksNextAction && (view.BlocksResult || Snapshot.Outcome == BattleOutcome.InProgress))
+                    if (view.BlocksNextAction && (waveTransition != null || view.BlocksResult || Snapshot.Outcome == BattleOutcome.InProgress))
                         return true;
                 return false;
             }
@@ -658,6 +662,7 @@ namespace AstralOath.Client.BattleScene
             CloseInspection();
             playback.Clear();
             pendingFeedback.Clear();
+            afterSkillCues?.Clear();
             foreach(var tail in recoveryStages)tail.Stage.Dispose();
             recoveryStages.Clear();
             skillPresentation.EndAction();
@@ -1068,7 +1073,8 @@ namespace AstralOath.Client.BattleScene
             skill.target != "passive" && BattleSkillResolver.IsSkillVisibleInForm(Actor, skill.id) &&
             (skill.target != "one_other_ally" || Snapshot.Units.Any(unit =>
                 ai.IsTargetForSkill(Snapshot, skill.id, unit.InstanceId, useSoulBurn))) && (online != null
-                ? Actor.GetCooldown(skill.id) == 0 && HasOnlineResource(skill)
+                ? (skill.slot <= 1 || Actor.GetStatus(BattleStatusKind.Silence) == null) &&
+                  Actor.GetCooldown(skill.id) == 0 && HasOnlineResource(skill)
                 : IsSkillAvailable(skill, useSoulBurn));
 
         private bool HasOnlineResource(BattleCatalogData.SkillRow skill)
@@ -1309,9 +1315,12 @@ namespace AstralOath.Client.BattleScene
                         }
                     }
                     var timing = skillPresentation.Begin(item.PresentationId, views[item.SourceId].Actor, primary, targets);
+                    // A dual attack can take over at the previous action's last impact.
+                    FlushAfterSkillCues();
                     presentedSkillId = item.SkillId;
+                    var nextAction = playback.Skip(actionEvents.Length).FirstOrDefault();
                     bool callsAlly = item.Origin == BattleActionOrigin.Primary &&
-                        playback.Skip(actionEvents.Length).FirstOrDefault()?.Origin == BattleActionOrigin.DualAttack;
+                        nextAction?.Origin == BattleActionOrigin.DualAttack;
                     voice.PlaySkill(string.IsNullOrEmpty(item.PresentationId) ? item.SkillId : item.PresentationId,
                         callsAlly, item.Origin == BattleActionOrigin.DualAttack);
                     actionElapsed = 0f;
@@ -1320,6 +1329,9 @@ namespace AstralOath.Client.BattleScene
                     hitTimes = skillPresentation.HitTimes.ToArray();
                     float lastHit = hitTimes.Length == 0 ? impactSeconds : hitTimes[hitTimes.Length - 1];
                     actionDuration = Mathf.Max(timing.Duration, lastHit + 0.15f);
+                    if (nextAction?.Origin == BattleActionOrigin.ExtraAttack ||
+                        nextAction == null && item.Origin == BattleActionOrigin.ExtraAttack && Snapshot.Outcome != BattleOutcome.InProgress)
+                        actionDuration = skillPresentation.IncludeIdleRecovery(actionDuration);
                     skills.TryGetValue(item.SkillId, out var skill);
                     var variant = SkillVariantForGraph(skill, item.PresentationId);
                     string name = skill != null ? Label(SkillNameKey(skill, variant)) :
@@ -1351,7 +1363,7 @@ namespace AstralOath.Client.BattleScene
                     break;
                 case BattleFlowEventKind.ArtifactTriggered:
                     if (artifactCue != null)
-                        ScheduleFeedback(AfterLastHitAt(item.SourceId), item.SourceId, () => ShowArtifactWord(item));
+                        ScheduleFeedback(AfterLastHitAt(item.SourceId), item.SourceId, () => AfterSkill(() => ShowArtifactWord(item)));
                     break;
                 case BattleFlowEventKind.BarrierAbsorbed:
                     pendingAbsorption = item;
@@ -1359,7 +1371,12 @@ namespace AstralOath.Client.BattleScene
                 case BattleFlowEventKind.StatusApplied:
                     if (!presentedOpeningEvents.Remove(item))
                         ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)),
-                            item.TargetId, () => ShowStatusGain(item));
+                            item.TargetId, () =>
+                            {
+                                var view = views[item.TargetId];
+                                view.ApplyStatus(item.Status);
+                                AfterSkill(() => ShowStatusGain(item));
+                            });
                     break;
                 case BattleFlowEventKind.StatusDurationChanged:
                     ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId,
@@ -1378,6 +1395,11 @@ namespace AstralOath.Client.BattleScene
                             var view = views[item.TargetId];
                             if (item.Status != null) view.RemoveStatusInstance(item.Status);
                             else view.RemoveStatus(item.StatusKind.Value);
+                            if (IsDispel(item, out bool buff))
+                                AfterSkill(() =>
+                                {
+                                    if (!view.DeathStarted) actionFeedback.PresentDispel(item, view.Actor, buff);
+                                });
                         });
                     }
                     break;
@@ -1392,7 +1414,7 @@ namespace AstralOath.Client.BattleScene
                     {
                         var view = views[item.TargetId];
                         view.SetHealthCapacity(PresentationUnit(item.TargetId).Stats.MaxHealth, item.MaximumHealth.Value);
-                        if (item.Amount > 0) view.ShowEffectWord(EffectWordLabel("battle.feedback.injury"));
+                        if (item.Amount > 0) AfterSkill(() => view.ShowEffectWord(EffectWordLabel("battle.feedback.injury")));
                     });
                     break;
                 case BattleFlowEventKind.HealthSpent:
@@ -1405,7 +1427,7 @@ namespace AstralOath.Client.BattleScene
                 case BattleFlowEventKind.CooldownChanged:
                     if (item.CooldownReduction > 0)
                         ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId, () =>
-                            views[item.TargetId].ShowEffectWord(string.Format(EffectWordLabel("battle.feedback.cooldown_reduction"), item.CooldownReduction)));
+                            AfterSkill(() => views[item.TargetId].ShowEffectWord(string.Format(EffectWordLabel("battle.feedback.cooldown_reduction"), item.CooldownReduction))));
                     if (displayedActor?.InstanceId == item.TargetId)
                     {
                         int index = Array.IndexOf(displayedActor.Form.SkillIds.ToArray(), item.SkillId);
@@ -1445,18 +1467,18 @@ namespace AstralOath.Client.BattleScene
                     {
                         int change = turnHud.ShowReadinessChange(item.TargetId, item.Amount);
                         if (change < 0 || (change > 0 && !moreSelfGain))
-                            views[item.TargetId].ShowEffectWord(EffectWordLabel(change > 0
-                                ? "battle.feedback.readiness_up" : "battle.feedback.readiness_down"));
+                            AfterSkill(() => views[item.TargetId].ShowEffectWord(EffectWordLabel(change > 0
+                                ? "battle.feedback.readiness_up" : "battle.feedback.readiness_down")));
                     });
                     break;
                 case BattleFlowEventKind.ExtraTurnGranted:
                     ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId,
-                        () =>
+                        () => AfterSkill(() =>
                         {
                             var view = views[item.TargetId];
                             actionFeedback.PresentExtraTurn(item, view.Actor);
                             view.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
-                        });
+                        }));
                     break;
                 case BattleFlowEventKind.TurnEnded:
                     views[item.SourceId].Actor.SetTurnReady(false);
@@ -1468,7 +1490,7 @@ namespace AstralOath.Client.BattleScene
                         view.Show(true);
                         view.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
                         turnHud.RestoreUnit(item.TargetId);
-                        view.ShowEffectWord(EffectWordLabel("battle.feedback.revive"));
+                        AfterSkill(() => view.ShowEffectWord(EffectWordLabel("battle.feedback.revive")));
                     });
                     break;
                 case BattleFlowEventKind.UnitDefeated:
@@ -1493,7 +1515,7 @@ namespace AstralOath.Client.BattleScene
                         ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId, () =>
                         {
                             var view = views[item.TargetId];
-                            view.ShowEffectWord(EffectWordLabel(feedbackKey));
+                            AfterSkill(() => view.ShowEffectWord(EffectWordLabel(feedbackKey)));
                         });
                     break;
                 case BattleFlowEventKind.TurnSkipped:
@@ -1532,14 +1554,18 @@ namespace AstralOath.Client.BattleScene
                     continue;
                 if (!openingBuffs[action.SkillId].Any(rule => rule.status == item.Status.Kind.ToString() &&
                     (rule.recipient == "allies" || rule.recipient == "self" && item.TargetId == action.SourceId))) continue;
-                if (presentedOpeningEvents.Add(item)) ShowStatusGain(item);
+                if (presentedOpeningEvents.Add(item))
+                {
+                    views[item.TargetId].ApplyStatus(item.Status);
+                    ShowStatusGain(item);
+                }
             }
         }
 
         private void ShowStatusGain(BattleFlowEvent item)
         {
             var view = views[item.TargetId];
-            view.ApplyStatus(item.Status);
+            if (view.DeathStarted) return;
             actionFeedback.PresentStatusGain(item, view.Actor);
             if (item.Status.Kind != BattleStatusKind.Barrier || item.Status.Strength > 0)
                 ShowStatusWord(view, item.Status.Kind);
@@ -1550,6 +1576,21 @@ namespace AstralOath.Client.BattleScene
             if (!BattleStatusArt.IsDisplayed(kind)) return;
             statusArt.TryGet(kind, out var art);
             view.ShowEffectWord(inspectionContent.StatusName(kind), art.Icon);
+        }
+
+        private bool IsDispel(BattleFlowEvent item, out bool buff)
+        {
+            buff = false;
+            if (!item.StatusKind.HasValue || !statusArt.TryGet(item.StatusKind.Value, out var art) ||
+                !BattleStatusArt.IsDisplayed(item.StatusKind.Value)) return false;
+            var source = PresentationUnit(item.SourceId);
+            var target = PresentationUnit(item.TargetId);
+            if (source == null || target == null) return false;
+            buff = art.IsBuff;
+            // A turn countdown also emits StatusRemoved from the owner. A shield
+            // consumed by an attack was already handled with its absorption event.
+            if (item.SourceId == item.TargetId) return !buff && item.Status?.RemainingTurns > 1;
+            return buff == (source.Slot.Side != target.Slot.Side);
         }
 
         private bool MatchesAbsorption(BattleFlowEvent item) =>
@@ -1658,7 +1699,7 @@ namespace AstralOath.Client.BattleScene
             {
                 actionFeedback.PresentHealing(item, view.Actor);
                 turnHud.ShowImpact(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
-                if (item.StatusKind.HasValue) ShowStatusWord(view, item.StatusKind.Value);
+                if (item.StatusKind.HasValue) AfterSkill(() => ShowStatusWord(view, item.StatusKind.Value));
             }
         }
 
@@ -1690,6 +1731,20 @@ namespace AstralOath.Client.BattleScene
                 pendingFeedback.RemoveAt(0);
                 cue.Show();
             }
+            if (actionElapsed >= actionDuration) FlushAfterSkillCues();
+        }
+
+        // Keep health, status icons and initiative at impact, without moving later hits
+        // or blocking dual attacks. Only the gain cue and its caption wait for recovery.
+        private void AfterSkill(Action show)
+        {
+            if (actionElapsed < actionDuration) (afterSkillCues ??= new Queue<Action>()).Enqueue(show);
+            else show();
+        }
+
+        private void FlushAfterSkillCues()
+        {
+            while (afterSkillCues?.Count > 0) afterSkillCues.Dequeue()();
         }
 
         private void Refresh()=>RefreshPresentation();
@@ -2027,6 +2082,8 @@ namespace AstralOath.Client.BattleScene
                     {
                         rankVisible=rankRequested && RankBeforeClear?.Invoke(true)==true;
                         if(rankVisible)return;
+                        // Release any non-blocking afterglow before the battle graph stops ticking.
+                        skillPresentation.EndAction();
                         dungeonClearPresented=true;
                         if(Snapshot.Outcome==BattleOutcome.AllyVictory)waveTransition.BeginClear(()=>{});
                         else waveTransition.BeginDefeat(()=>{});
@@ -2084,6 +2141,7 @@ namespace AstralOath.Client.BattleScene
                 if (hold) hold.Held = null;
             playback.Clear();
             pendingFeedback.Clear();
+            afterSkillCues?.Clear();
             pendingAbsorption = null;
             skillPresentation.Dispose();
             foreach (var tail in recoveryStages) tail.Stage.Dispose();
@@ -2233,7 +2291,12 @@ namespace AstralOath.Client.BattleScene
             public bool DeathStarted => deathStarted;
             public bool BlocksNextAction => deathStarted && death != null && !death.BodyComplete;
             public bool BlocksResult => deathStarted && death != null && !death.ReadyForResult;
-            internal void SetBossMarkerHidden(bool value)=>status.UsesBossHeader=value;
+            internal void SetBossMarkerHidden(bool value)
+            {
+                if (status.UsesBossHeader == value) return;
+                status.UsesBossHeader = value;
+                effectWords.UseBossHeader(value);
+            }
 
             private Vector3 StatusAnchor()
             {
@@ -2248,11 +2311,18 @@ namespace AstralOath.Client.BattleScene
                 var body = Actor.PresentationRenderer;
                 UpdateStatusVisibility(body);
                 SyncTargetDimming(body);
-                if (marker.activeInHierarchy || targetBadge.IsShown && deathStarted)
+                if (marker.activeInHierarchy || targetBadge.IsShown && deathStarted ||
+                    status.UsesBossHeader && effectWords.ActiveLayer && effectWords.ActiveLayer.gameObject.activeInHierarchy)
                 {
                     status.ScaleAnchor = body ? body.transform : Actor.transform;
                     status.ModelScale = body ? Actor.BattleDisplayScale : 1f;
                     status.LateTick(camera);
+                    if (effectWords.ActiveLayer)
+                    {
+                        // Wide weapons and capes skew the mesh bounds away from the torso.
+                        var torso = Actor.TryGetPresentationAnchor("target", out var anchor) ? anchor : Actor.Bounds.center;
+                        status.PlaceCaptions(effectWords.ActiveLayer, camera.WorldToScreenPoint(torso));
+                    }
                     if (deathStarted && targetBadge.IsShown)
                     {
                         targetBadge.Root.position = marker.transform.TransformPoint(targetBadgeOffset);
@@ -2266,7 +2336,9 @@ namespace AstralOath.Client.BattleScene
                 // Source layouts own body masking. Read the current skeleton, never last-frame
                 // Renderer.isVisible or the presence of auxiliary particles/shadows.
                 bool keepMarker = deathStarted ? death.StatusOpacity > 0f : shown;
-                bool visible = keepMarker && !status.UsesBossHeader && BattlePreviewActor.IsBodyVisible(body);
+                bool bodyVisible = keepMarker && BattlePreviewActor.IsBodyVisible(body);
+                if (status.UsesBossHeader) effectWords.ShowBossLayer(bodyVisible && effectWords.ActiveLayer);
+                bool visible = bodyVisible && !status.UsesBossHeader;
                 if (marker.activeSelf != visible) marker.SetActive(visible);
             }
             public void TickVisual(float delta) => TickAction(delta, null);
@@ -2498,6 +2570,8 @@ namespace AstralOath.Client.BattleScene
                 else
                 {
                     statusIcons.Remove(effect.Kind, effect.InstanceId);
+                    if (effect.Kind == BattleStatusKind.Barrier) SetShield(0);
+                    if (effect.Kind == BattleStatusKind.Invincible) { invincible = false; SyncStatusEffects(0f); }
                     UpdateControlStatus(effect.Kind, false);
                     if (effect.Kind == BattleStatusKind.Stealth) SetStealth(false);
                 }

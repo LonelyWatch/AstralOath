@@ -571,6 +571,45 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator WornArtifactTransferUsesTheCommonConfirmation()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var template = art.Catalog.Templates.First(t => string.IsNullOrEmpty(t.HeroClass));
+            var account = new HeroInventorySnapshot { heroes = new[] {
+                new HeroInventoryItem { instanceId="receiver", templateId="c1001", level=60, stars=6 },
+                new HeroInventoryItem { instanceId="owner", templateId="c1002", level=1, stars=3 } }, used=2, capacity=100 };
+            var worn = new ArtifactInventoryItem { instanceId="held", templateId=template.Id, heroInstanceId="owner" };
+            var inventory = new ArtifactInventorySnapshot { capacity=400, used=1,
+                materials=new ArtifactInventoryMaterials(), artifacts=new[]{worn} };
+            using var scope = new BindingScope(CancellationToken.None);
+            Task<string> NoRequest(CancellationToken _) => throw new System.InvalidOperationException("Preview and cancel must not submit.");
+            using var api = new ArtifactInventoryApi(new System.Uri("http://127.0.0.1:7728"),NoRequest,scope.Token);
+            var open = OpenArtifactMaterialReview(true,scope,api,art,account,inventory);
+            yield return new WaitUntil(() => open.IsCompleted);
+            var page = open.GetAwaiter().GetResult();
+            var popup = page.Require<BindingMap>("artifactHeroEquipment");
+            Click(page,"artifactSlot");
+            Assert.That(popup.Require<GameObject>("picker").activeInHierarchy,Is.True);
+            Click(popup,"equip");
+            yield return new WaitForSecondsRealtime(.4f);
+            yield return Capture("artifact-transfer",2348,1320);
+            var prompt = page.Require<BindingMap>("artifactSaleConfirm");
+            Assert.That(prompt.gameObject.activeInHierarchy,Is.True,"Transfers use the shared SourceConfirmation panel.");
+            Assert.That(page.Require<GameText>("artifactConfirmTitle").gameObject.activeInHierarchy,Is.False);
+            Assert.That(page.Require<BindingMap>("artifactSaleRewards").gameObject.activeInHierarchy,Is.False);
+            var body = prompt.Require<GameText>("body");
+            Assert.That(body.text,Does.Contain(template.Name));
+            Assert.That(Mathf.Abs(body.rectTransform.anchoredPosition.y),Is.LessThan(10),
+                "The transfer question uses the centre of the banner without reserving space for sale rewards.");
+            Assert.That(prompt.Require<GameButton>("confirm").interactable,Is.True);
+            Click(prompt,"cancel");
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(prompt.gameObject.activeInHierarchy,Is.False);
+            Assert.That(popup.Require<GameObject>("picker").activeInHierarchy,Is.True);
+            Assert.That(worn.heroInstanceId,Is.EqualTo("owner"));
+        }
+
+        [UnityTest]
         public IEnumerator ArtifactMaterialReviewCapturesTheOriginalSixStates()
         {
             var art = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");

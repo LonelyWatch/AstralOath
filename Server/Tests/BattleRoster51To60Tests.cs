@@ -89,6 +89,38 @@ public sealed class BattleRoster51To60Tests
     }
 
     [Fact]
+    public void SongOfStarsMarksTheSingleTargetBeforeBellonasFanAndDoesNotRepeatOnAreaHits()
+    {
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
+        var artifacts = JsonSerializer.Deserialize<ArtifactCatalogData>(stream, new JsonSerializerOptions { IncludeFields = true })!;
+        var song = new ArtifactCatalog(artifacts).Get("efr02");
+        var match = Encounter("c1071", artifact: song);
+        var events = Use(match, "c1071.s1", "enemy1").Events;
+        var trigger = Assert.Single(events, e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SkillId == song.Id);
+        var mark = Assert.Single(events, e => e.Kind == BattleFlowEventKind.StatusApplied && e.StatusKind == BattleStatusKind.Targeted);
+        Assert.Equal("enemy1", mark.TargetId);
+        var fan = Assert.Single(events, e => e.Kind == BattleFlowEventKind.Action && e.Origin == BattleActionOrigin.ExtraAttack);
+        Assert.True(events.First(e => e.Kind == BattleFlowEventKind.Damage).Sequence < trigger.Sequence);
+        Assert.True(trigger.Sequence < mark.Sequence && mark.Sequence < fan.Sequence);
+    }
+
+    [Fact]
+    public void ADeadBossDoesNotCutOffBellonasTriggeredFanAgainstTheEscort()
+    {
+        var match = Encounter("c1071", targetDamage: 99999, bossWave: true);
+        var result = Use(match, "c1071.s1", "enemy1");
+        Assert.Equal(BattleOutcome.AllyVictory, result.Snapshot.Outcome);
+        var events = result.Events;
+        var defeat = Assert.Single(events, e => e.Kind == BattleFlowEventKind.UnitDefeated && e.TargetId == "enemy1");
+        var fan = Assert.Single(events, e => e.Kind == BattleFlowEventKind.Action && e.Origin == BattleActionOrigin.ExtraAttack);
+        var damage = Assert.Single(events, e => e.Kind == BattleFlowEventKind.Damage && e.TargetId == "enemy2");
+        var clear = Assert.Single(events, e => e.Kind == BattleFlowEventKind.BattleEnded);
+        Assert.True(defeat.Sequence < fan.Sequence && fan.Sequence < damage.Sequence && damage.Sequence < clear.Sequence);
+        Assert.True(result.Snapshot.GetUnit("enemy2").IsAlive);
+        Assert.DoesNotContain(events, e => e.Kind == BattleFlowEventKind.TurnStarted);
+    }
+
+    [Fact]
     public void BellonaKeepsFullFocusWhenHerBasicAttackLeavesNoTargetForTheFan()
     {
         var match = Encounter("c1071", targetDamage: 99999, lastTarget: true);
@@ -182,7 +214,7 @@ public sealed class BattleRoster51To60Tests
     }
 
     private static BattleMatch Encounter(string heroId, int targetDamage = 0, bool incomingAttack = false, bool reviveAtOpening = false,
-        bool lastTarget = false, int reflectingEnemy = 0, int violetThirdRank = 0)
+        bool lastTarget = false, int reflectingEnemy = 0, int violetThirdRank = 0, ArtifactTemplate? artifact = null, bool bossWave = false)
     {
         using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.BattleCatalog")!;
         var data = JsonSerializer.Deserialize<BattleCatalogData>(stream, new JsonSerializerOptions { IncludeFields = true })!;
@@ -190,7 +222,7 @@ public sealed class BattleRoster51To60Tests
         var growth = data.growthPresets.Single(entry => entry.id == row.growthPresetId);
         var preset = new HeroGrowthPreset(growth.id, growth.nativeStars, growth.attackCoefficientMilli,
             growth.healthCoefficientMilli, growth.defenseCoefficientMilli, growth.speedMilli);
-        if (lastTarget) row.resourceOpeningGain = 4;
+        if (lastTarget || artifact != null || bossWave) row.resourceOpeningGain = 4;
         var form = new BattleUnitForm(row.variant, heroId,
             data.skills.Where(s => s.heroId == heroId).OrderBy(s => s.slot).Select(s => s.id));
         var definition = new HeroDefinition(heroId, row.nameKey, Enum.Parse<BattleElement>(row.element, true),
@@ -198,11 +230,13 @@ public sealed class BattleRoster51To60Tests
             data.awakeningSteps.Where(s => s.heroId == heroId).Select(s => new HeroAwakeningStep(s.rank, s.attackFlat,
                 s.healthFlat, s.attackPercentBp, s.healthPercentBp, s.defensePercentBp, s.speedFlat, s.critChanceBp,
                 s.critDamageBp, s.effectivenessBp, s.effectResistanceBp)), row.GetResourceDefinition());
-        var hero = BattleUnit.CreateHero("hero", definition, new BattleSlot(BattleSide.Ally, 1), 60, 6, 6);
+        var hero = BattleUnit.CreateHero("hero", definition, new BattleSlot(BattleSide.Ally, 1), 60, 6, 6,
+            artifact, artifact == null ? 0 : 30);
         var enemy = new MonsterDefinition("training", "training", BattleElement.Dark,
             new BattleUnitForm("normal", "training", new[] { BattlePreviewFactory.SlimeSkillId }));
         var enemies = Enumerable.Range(1, lastTarget ? 1 : 2).Select(n => BattleUnit.CreateMonster("enemy" + n, enemy,
-            new BattleSlot(BattleSide.Enemy, n), 60, MonsterRank.Normal, new BattleStats(100, 100000, 300, incomingAttack && n == 1 ? 500 : 1))).ToArray();
+            new BattleSlot(BattleSide.Enemy, n), 60, bossWave && n == 1 ? MonsterRank.Boss : MonsterRank.Normal,
+            new BattleStats(100, 100000, 300, incomingAttack && n == 1 ? 500 : 1))).ToArray();
         enemies[0].ApplyDamage(targetDamage);
         if (reflectingEnemy != 0)
         {
@@ -238,7 +272,7 @@ public sealed class BattleRoster51To60Tests
         return new BattleMatch("roster", BattlePreviewFactory.RulesVersion, 1,
             new BattleFormation(roster), new BattleSkillResolver(data, includePreviewSlime: true,
                 enhancementRank: (_, skill) => skill == "c1074.s3" ? violetThirdRank : 0, randomDualChanceBp: 0),
-            new BattleFlowRules(initialAllySoul: 40));
+            new BattleFlowRules(initialAllySoul: 40), bossWave ? [new BattleWaveDefinition("boss", enemies, true)] : null);
     }
 
     private static BattleCommandResult Use(BattleMatch match, string skill, string? target, bool burn = false)

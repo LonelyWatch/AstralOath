@@ -263,7 +263,7 @@ namespace AstralOath.Client.Tests
             private readonly object binder;
             private readonly BindingScope scope = new BindingScope(CancellationToken.None);
             private readonly EquipmentInventoryApi api;
-            internal Inventory(Capture capture)
+            internal Inventory(Capture capture, bool transfer = false)
             {
                 Root = capture.Instantiate("HeroInventory");
                 // Keep the fixture focused on the production equipment page and its overlays.
@@ -273,7 +273,7 @@ namespace AstralOath.Client.Tests
                 Single = map.Require<BindingMap>("gearBrowser").Require<BindingMap>("singleSlot");
                 var hero = new HeroInventoryItem { instanceId = "followup-hero", templateId = "c1001", level = 50, stars = 5 };
                 var snapshot = new EquipmentInventorySnapshot { capacity = 500, used = 2, version = 1,
-                    items = new[] { Item(3, hero: hero.instanceId), Item(15, "followup-candidate") }, materials = new EquipmentEnhancementBalances() };
+                    items = new[] { Item(3, hero: hero.instanceId), Item(15, "followup-candidate", transfer ? "donor" : null) }, materials = new EquipmentEnhancementBalances() };
                 // No request can pass authentication; LoadAsync receives an already available fixture snapshot.
                 api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
                     _ => throw new InvalidOperationException("Network is forbidden in this offline Canvas fixture."), scope.Token);
@@ -283,7 +283,8 @@ namespace AstralOath.Client.Tests
                 binder = Activator.CreateInstance(type, Hidden, null, new object[] { map, new Labels(), api,
                     (Func<CancellationToken, Task<EquipmentInventorySnapshot>>)(_ => Task.FromResult(snapshot)),
                     (Func<HeroInventoryItem[]>)(() => new[] { hero }), (Func<HeroInventoryItem>)(() => hero),
-                    (Func<string, string>)(_ => heroArt.name), (Func<HeroInventoryItem, BattleStats>)(_ => new BattleStats(100, 1000, 100, 100)),
+                    (Func<string, string>)(id => id == "donor" ? homeArt.heroes.First(row => row.id == "c1005").name : heroArt.name),
+                    (Func<HeroInventoryItem, BattleStats>)(_ => new BattleStats(100, 1000, 100, 100)),
                     (Func<string, (int attack, int health)>)(_ => (0, 0)), (Action<Image,string>)((image,id)=>{image.sprite=id==null?null:global::AstralOath.Editor.TestCharacterArt.Thumb(heroArt.id);image.enabled=image.sprite;}), (Action)(() => { }),
                     homeArt.star, homeArt.awakenedStar }, null);
                 Call(binder, "Bind", scope);
@@ -300,6 +301,29 @@ namespace AstralOath.Client.Tests
             internal void Worn() => Call(binder, "Show", true, "boots");
             internal void Bag() => Call(binder, "Show", false, null);
             public void Dispose() { scope.Dispose(); api.Dispose(); Object.Destroy(Root); }
+        }
+
+        [UnityTest, Timeout(30000)]
+        public IEnumerator WornEquipmentTransferUsesTheCommonConfirmation()
+        {
+            using var capture = new Capture();
+            using var inventory = new Inventory(capture, transfer:true);
+            var gear = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var dialog = gear.Require<GameObject>("dialog");
+            yield return Visible(inventory.Single.Require<GameObject>("popup"));
+            inventory.Compare();
+            inventory.Single.Require<GameButton>("equip").onClick.Invoke();
+            yield return Visible(dialog);
+            capture.Frame("equipment-transfer");
+            Assert.That(gear.Require<GameObject>("ordinaryQuote").activeInHierarchy,Is.False);
+            var prompt = dialog.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
+            Assert.That(prompt.Require<GameText>("title").text,Does.Contain("拉斯"));
+            Assert.That(prompt.Require<GameText>("body").text,Does.Contain("原佩戴者").And.Contain("梅赛德丝").And.Contain("→"));
+            Assert.That(prompt.Require<GameButton>("confirm").IsInteractable(),Is.True);
+            prompt.Require<GameButton>("cancel").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(dialog.activeSelf,Is.False);
+            Assert.That(inventory.Single.Require<GameButton>("equip").IsInteractable(),Is.True);
         }
 
         [UnityTest, Timeout(30000)]

@@ -29,6 +29,25 @@ namespace AstralOath.Client.Tests
         private static float PlaybackSeconds(float source) => source / 1.2f;
 
         [UnityTest]
+        public IEnumerator PillarHitMarkersDoNotTryToPlayNonexistentClips()
+        {
+            var warnings = new List<string>();
+            void Capture(string message,string stack,LogType type)
+            {
+                if (type==LogType.Warning && message.Contains("aming_skill_02_pillar")) warnings.Add(message);
+            }
+            Application.logMessageReceived+=Capture;
+            try
+            {
+                scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1008");
+                yield return null;
+                yield return null;
+                Assert.That(warnings,Is.Empty);
+            }
+            finally { Application.logMessageReceived-=Capture; }
+        }
+
+        [UnityTest]
         public IEnumerator AitherShowsEveryGlyphOfHisFirstSkillOnTheHud()
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1018");
@@ -226,6 +245,56 @@ namespace AstralOath.Client.Tests
             Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Skill Use Banner/Skill Icon")).GetComponent<Image>().sprite),
                 Is.EqualTo("pa_c1007_2"));
             Assert.That(map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Skills")).gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator AnExtraAttackWaitsForThePreviousCastersIdleBlend()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-1", "c1001.s2", null, BattleActionOrigin.Primary));
+            queue.Enqueue(Event(BattleFlowEventKind.Action, "ally-3", "c1005.s1", "c_mercedes_skill_01", BattleActionOrigin.ExtraAttack));
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, "ally-3", "c1005.s1", null, BattleActionOrigin.ExtraAttack));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, "ally-1", "c1001.s2", "c_ras_skill_02", BattleActionOrigin.Primary));
+            var caster = Field(Field(simulation, "skillPresentation"), "caster");
+            var player = Field(caster, "player");
+            float duration = (float)Field(simulation, "actionDuration");
+            Call(simulation, "Tick", PlaybackSeconds(duration) + .001f);
+            Assert.That(Field(simulation, "presentedSkillId"), Is.EqualTo("c1005.s1"));
+            Assert.That(Field(caster, "playingBattleAnimation"), Is.False);
+            Assert.That((float)player.GetType().GetProperty("Time", Instance).GetValue(player), Is.GreaterThanOrEqualTo(.149f),
+                "The new attack must not freeze the previous attack's last frame at idle mix time zero.");
+        }
+
+        [UnityTest]
+        public IEnumerator VictoryWaitsForTheLastDamageAndComboToFade()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var hud = Field(simulation, "turnHud");
+            var marker = host.GetComponentInChildren<BindingMap>().transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front"));
+            var match = (BattleMatch)Field(simulation, "match");
+            var state = match.Snapshot;
+            var terminal = BattlePresentationWire.Snapshot(state.BattleId, state.RulesVersion,
+                state.LastCommandSequence, state.LastEventSequence, state.TurnNumber, null,
+                BattleOutcome.AllyVictory, state.AllySoul, state.EnemySoul, state.Units.ToArray());
+            bool Busy() => (bool)simulation.GetType().GetProperty("Busy", Instance).GetValue(simulation);
+            for (int index = 0; index < 2; index++)
+                Call(hud, "ShowDamageHit", "enemy-1", 1123, BattleHitKind.Normal, (RectTransform)marker, Vector3.zero, null);
+            Call(hud, "HoldDamageFeedback", "enemy-1", .84f);
+            Assert.That(Busy(), Is.False, "An ordinary turn does not wait for a lingering damage number.");
+            typeof(BattleMatch).GetProperty("Snapshot", Instance).SetValue(match, terminal);
+            Call(simulation, "AdvancePresentation", .85f);
+            Assert.That(Busy(), Is.True, "CLEAR would freeze the final number and combo mid-fade.");
+            Call(simulation, "AdvancePresentation", .25f);
+            Assert.That(Busy(), Is.False, "Fully faded impacts must not stall victory.");
         }
 
         [UnityTest]

@@ -339,10 +339,10 @@ namespace AstralOath.Client.FoundationDemo
         }
 
         // Cached header entries keep a page-owned listener while the More drawer is hidden.
-        private void BindChatEntries(GameObject root, BindingScope scope, HashSet<BindingMap> bound, bool pageHeaders = true)
+        private void BindChatEntries(BindingMap[] entries, BindingScope scope, HashSet<BindingMap> bound, bool pageHeaders = true)
         {
             if (chatSession == null) return;
-            foreach (var map in root.GetComponentsInChildren<BindingMap>(true))
+            foreach (var map in entries)
             {
                 if (map.name != global::AstralOath.Client.Core.NodeLabel.Format("ChatEntry") || (pageHeaders && mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
                 var button = map.Require<GameButton>("button");

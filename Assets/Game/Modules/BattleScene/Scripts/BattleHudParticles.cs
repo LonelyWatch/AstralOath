@@ -136,7 +136,21 @@ namespace AstralOath.Client.BattleScene
                 root.SetActive(true);
             }
 
-            public void SetOpacity(float opacity) => material.SetFloat("_PresentationOpacity", opacity);
+            private float intensityScale = 1f;
+            public void SetGlowIntensity(float intensity, float minSize)
+            {
+                if (data.startParticleSize < minSize || data.blendFuncDestination != 1) return;
+                intensityScale = Mathf.Clamp01(intensity);
+                material.SetFloat("_SoftEmissionFalloff", 1f);
+            }
+            public void SetOpacity(float opacity) => material.SetFloat("_PresentationOpacity", opacity * intensityScale);
+
+            public void RemapPalette(Func<Color, Color> map)
+            {
+                foreach (var ramp in ramps)
+                    for (int i = 0; i < ramp.Length; i++)
+                        ramp[i].Color = map(ramp[i].Color);
+            }
 
             public void Stop()
             {
@@ -421,6 +435,17 @@ namespace AstralOath.Client.BattleScene
                 foreach (var emitter in emitters) if (emitter.HasParticles) return true;
                 return false;
             }
+        }
+
+        internal void SetAdditiveIntensity(float intensity, float minSize = 0f)
+        {
+            foreach (var emitter in emitters)
+                emitter.SetGlowIntensity(intensity, minSize);
+        }
+
+        internal void RemapPalette(Func<Color, Color> map)
+        {
+            foreach (var emitter in emitters) emitter.RemapPalette(map);
         }
 
         public void SetOpacity(float opacity)

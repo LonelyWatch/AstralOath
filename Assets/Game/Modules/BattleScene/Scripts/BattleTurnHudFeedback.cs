@@ -27,6 +27,9 @@ namespace AstralOath.Client.BattleScene
         private int hitCount;
         private HitCombo hitCombo;
 
+        internal bool HasImpactFeedback => hitCombo != null && hitCombo.Root.gameObject.activeSelf ||
+            impactLabels.Exists(item => item.Root.gameObject.activeSelf);
+
         internal void BeginFeedbackAction() => damageTotals.Clear();
 
         internal void ResetFeedbackCombo()

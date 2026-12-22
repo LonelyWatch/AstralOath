@@ -15,6 +15,13 @@ namespace AstralOath.Client.BattleScene
     internal sealed class BattleNativeFeedbackEffect : IDisposable
     {
         internal const string HealingSource = "heal_hp_01";
+        internal const string DispelSource = "stse_del_buff";
+        internal const string CleanseSource = "stse_del_debuff";
+
+        // The two bursts share geometry, particle paths and timing. If only the common
+        // dispel asset is available, shift its ramp towards violet, preserving alpha.
+        private static Color CleanseColor(Color c) => new Color(
+            Mathf.Lerp(c.r, c.g, .45f), c.b, c.g, c.a);
         internal sealed class Library
         {
             private readonly Dictionary<string, BattleSkillPresentationAsset> assets;
@@ -70,7 +77,7 @@ namespace AstralOath.Client.BattleScene
         private float time, finishAt;
         private bool disposed, heldForOwner, finishRequested;
         internal readonly GameObject Root;
-        private readonly Renderer healingCross;
+        private readonly Renderer healingCross, dispelBackdrop;
         internal bool Active { get; private set; }
         internal float Duration => (heldForOwner ? finishAt : duration) + fadeSeconds;
         internal float Elapsed => time;
@@ -82,7 +89,8 @@ namespace AstralOath.Client.BattleScene
             Root.SetActive(false);
             try
             {
-                var primitives = library.Document("effect/" + source + ".cfx")["primitive"] as JArray;
+                bool recolor = source == CleanseSource && !library.Contains(source);
+                var primitives = library.Document("effect/" + (recolor ? DispelSource : source) + ".cfx")["primitive"] as JArray;
                 if (primitives == null || primitives.Count == 0) throw new FormatException("Native feedback CFX has no primitives: " + source);
                 // Keep native z order within each CFX, including the explicit globalZ ordering.
                 foreach (var data in primitives.OfType<JObject>().OrderBy(p => Number(p, "globalZ")).ThenBy(p => Number(p, "z")))
@@ -122,6 +130,12 @@ namespace AstralOath.Client.BattleScene
                     {
                         part.Particles = new BattleHudParticles(library.Particle(name), library.Textures, group,
                             Vector2.zero, pixelScale, order, true, true);
+                        if (recolor) part.Particles.RemapPalette(CleanseColor);
+                        // The original cross uses normal alpha. Only reduce the three
+                        // additive emitters that bleach the recipient when superposed.
+                        if (source == HealingSource) part.Particles.SetAdditiveIntensity(.22f);
+                        else if (source == DispelSource || source == CleanseSource)
+                            part.Particles.SetAdditiveIntensity(.2f, 1000f);
                         var emitters = library.Document("effect/" + name + ".particle")["emitters"].OfType<JObject>();
                         part.Duration = emitters.Where(e => (bool?)e["disable"] != true).Select(e =>
                             Number(e, "duration") < 0 && (int?)e["burningType"] != 1 ? 0f : Number(e, "startDelay") + Math.Abs(Number(e, "startDelayVar")) +
@@ -136,10 +150,12 @@ namespace AstralOath.Client.BattleScene
                 }
                 if (duration <= 0) throw new FormatException("Native feedback requires a finite authored animation: " + source);
                 foreach (var part in parts) if (part.Duration <= 0) part.Duration = duration - part.Delay;
-                if (source == HealingSource)
+                if (source == HealingSource || source == DispelSource || source == CleanseSource)
                 {
-                    healingCross = parts.Single().Renderers.Single(renderer =>
+                    var normal = parts.Single().Renderers.Single(renderer =>
                         renderer.sharedMaterial.GetInt("_DstBlend") == (int)BlendMode.OneMinusSrcAlpha);
+                    if (source == HealingSource) healingCross = normal;
+                    else dispelBackdrop = normal;
                 }
             }
             catch { Dispose(); throw; }
@@ -244,7 +260,7 @@ namespace AstralOath.Client.BattleScene
 
         internal void SetActorSorting(Renderer body)
         {
-            if (healingCross)
+            if (healingCross || dispelBackdrop)
             {
                 // The battle camera looks along +Z. Stay in the recipient's order so an adjacent
                 // foreground hero covers every track. Soft light sits between body and filled cross.
@@ -254,7 +270,8 @@ namespace AstralOath.Client.BattleScene
                     renderer.sortingLayerID = body.sortingLayerID;
                     renderer.sortingOrder = body.sortingOrder;
                     var position = renderer.transform.position;
-                    position.z = bodyDepth - (renderer == healingCross ? .04f : .02f);
+                    // The dark removal backdrop belongs behind the hero and the sparks.
+                    position.z = bodyDepth + (renderer == dispelBackdrop ? .02f : renderer == healingCross ? -.04f : -.02f);
                     renderer.transform.position = position;
                 }
                 return;

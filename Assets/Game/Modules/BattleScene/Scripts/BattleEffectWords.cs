@@ -8,7 +8,8 @@ using Object = UnityEngine.Object;
 
 namespace AstralOath.Client.BattleScene
 {
-    // Children of the unit marker share its projected position, scale and visibility.
+    // Normal captions inherit marker scale and visibility. Bosses project the same
+    // caption layer independently, because their health plate lives in the top bar.
     internal sealed class BattleEffectWords : IDisposable
     {
         internal const string LayerName = "Effect Words";
@@ -27,7 +28,9 @@ namespace AstralOath.Client.BattleScene
         private static readonly Vector2 MarkerOffset = new Vector2(12f, -63f);
         private static readonly Color Gold = new Color32(247, 218, 137, 255);
         private static readonly Color Violet = new Color32(242, 195, 235, 255);
-        private readonly RectTransform layer;
+        private readonly RectTransform marker, layer;
+        internal RectTransform ActiveLayer => active.Count == 0 ? null : layer;
+        private Canvas sortingCanvas;
         private readonly TMP_FontAsset font;
         private readonly Material outlinePreset;
         private readonly bool ownsLayer;
@@ -38,6 +41,7 @@ namespace AstralOath.Client.BattleScene
 
         public BattleEffectWords(RectTransform marker, TMP_FontAsset preferredFont, Material preferredOutline)
         {
+            this.marker = marker;
             font = preferredFont ? preferredFont : TMP_Settings.defaultFontAsset;
             outlinePreset = font && preferredOutline && preferredOutline.mainTexture == font.atlasTexture ? preferredOutline : null;
             layer = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path(LayerName)) as RectTransform;
@@ -50,9 +54,35 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        internal void UseBossHeader(bool useHeader)
+        {
+            // Never add a caption sibling to the team's slot-indexed markers.
+            layer.SetParent(useHeader ? marker.parent.parent : marker, false);
+            if (!useHeader) layer.localScale = Vector3.one;
+            layer.gameObject.SetActive(!useHeader);
+        }
+
+        internal void ShowBossLayer(bool visible)
+        {
+            if (layer.gameObject.activeSelf != visible) layer.gameObject.SetActive(visible);
+            if (visible) layer.localScale = marker.localScale;
+        }
+
         public void Show(string text, Sprite icon, bool passive)
         {
             if (!layer || string.IsNullOrWhiteSpace(text)) return;
+            if (!sortingCanvas)
+            {
+                var hud = layer.parent.GetComponentInParent<Canvas>(true);
+                if (hud)
+                {
+                    // Keep the caption group above units, particles and the normal battle HUD.
+                    sortingCanvas = layer.gameObject.AddComponent<Canvas>();
+                    sortingCanvas.overrideSorting = true;
+                    sortingCanvas.sortingLayerID = hud.rootCanvas.sortingLayerID;
+                    sortingCanvas.sortingOrder = Mathf.Min(short.MaxValue, hud.rootCanvas.sortingOrder + 1);
+                }
+            }
             if (active.Count == Capacity) Retire(0);
             var word = available.Count > 0 ? available.Pop() : CreateWord();
             word.Time = 0f;
@@ -119,6 +149,11 @@ namespace AstralOath.Client.BattleScene
             }
             if (fallbackOutline) Destroy(fallbackOutline);
             if (ownsLayer && layer) Destroy(layer.gameObject);
+            else
+            {
+                if (layer && marker && layer.parent != marker) UseBossHeader(false);
+                if (sortingCanvas) Destroy(sortingCanvas);
+            }
         }
 
         private void Retire(int index)

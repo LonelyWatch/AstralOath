@@ -49,7 +49,7 @@ namespace AstralOath.Client.Tests
         }
 
         [Test]
-        public void CatalogUsesASeparatedScoreAndPreservesRewardAndWornLayouts()
+        public void ReadOnlyCatalogAndDropsUseTheSameScoreDividerAndShowOwnedProgress()
         {
             var browser = Inventory.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
             var preview = Object.Instantiate(browser.Require<BindingMap>("singleSlot"));
@@ -67,10 +67,10 @@ namespace AstralOath.Client.Tests
                     var detail = column.Require<GameObject>("detail").transform;
                     var rule = detail.Find("ScoreRule");
                     Assert.That(rule, Is.Not.Null);
-                    Assert.That(rule.gameObject.activeSelf, Is.EqualTo(id.Length == 0));
+                    Assert.That(rule.gameObject.activeSelf, Is.True);
                     Assert.That(rule.GetComponent<Image>().raycastTarget, Is.False);
                     Assert.That(rule.GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced));
-                    Assert.That(detail.Find("SetBand").gameObject.activeSelf, Is.EqualTo(id.Length != 0));
+                    Assert.That(detail.Find("SetBand").gameObject.activeSelf, Is.False);
                     Assert.That(column.Require<GameText>("set").text.Contains("(0/4)"), Is.EqualTo(id.Length != 0));
                     Assert.That(detail.Cast<Transform>().Count(child => child.name == "SetEffect"), Is.EqualTo(1));
                     Assert.That(preview.Require<Image>("popupPlate").material.name, Is.EqualTo("ReferenceBackdrop"));

@@ -49,6 +49,13 @@ namespace AstralOath.Client.BattleScene
                 Show(BattleNativeFeedbackEffect.HealingSource, recipient, "target");
         }
 
+        internal void PresentDispel(BattleFlowEvent item, BattlePreviewActor recipient, bool buff)
+        {
+            if (disposed || !recipient || item?.Kind != BattleFlowEventKind.StatusRemoved ||
+                !item.StatusKind.HasValue || !cues.TryMark(item.Sequence)) return;
+            Show(buff ? BattleNativeFeedbackEffect.DispelSource : BattleNativeFeedbackEffect.CleanseSource, recipient, "target");
+        }
+
         internal void PresentStatusGain(BattleFlowEvent item, BattlePreviewActor recipient)
         {
             if (disposed || !recipient || item?.Kind != BattleFlowEventKind.StatusApplied || item.Status == null) return;
@@ -63,9 +70,11 @@ namespace AstralOath.Client.BattleScene
                 BattleStatusKind.Fear => ("stse_fear", "top"),
                 BattleStatusKind.RedirectedProvoke => ("taunt_angry", "top"),
                 BattleStatusKind.Seal => ("stse_dizzy", "top"),
-                BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp or BattleStatusKind.Torrent => ("stse_attackpower_up", "top"),
+                BattleStatusKind.AttackUp or BattleStatusKind.GreaterAttackUp or BattleStatusKind.Torrent
+                    or BattleStatusKind.Vigor or BattleStatusKind.Rage or BattleStatusKind.CriticalDamageUp => ("stse_attackpower_up", "top"),
                 BattleStatusKind.DefenseUp or BattleStatusKind.CriticalResistanceUp or BattleStatusKind.EffectivenessUp
-                    or BattleStatusKind.EffectResistanceUp or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort => ("stse_defense_up", "top"),
+                    or BattleStatusKind.EffectResistanceUp or BattleStatusKind.SkillNullifier or BattleStatusKind.Escort
+                    or BattleStatusKind.PenetrationResistanceUp or BattleStatusKind.MagicBarrier or BattleStatusKind.Indomitable => ("stse_defense_up", "top"),
                 BattleStatusKind.Curse => ("stse_bleed", "target"),
                 BattleStatusKind.SpeedUp or BattleStatusKind.GreaterSpeedUp => ("stse_speed_up", "top"),
                 BattleStatusKind.Immunity => ("stse_immune_weak", "top"),
@@ -85,7 +94,8 @@ namespace AstralOath.Client.BattleScene
             // P2 08:05.2 and 08:06.9 show the chain lightning at counter-action onset.
             // stse_counter is a buff-add icon, not this action cue. Dual/extra attack
             // retain the brief chain reuse pending their own video occurrence.
-            if (!library.Contains(source)) return; // Older isolated fixtures can omit feedback assets.
+            if (!library.Contains(source) && !(source == BattleNativeFeedbackEffect.CleanseSource &&
+                library.Contains(BattleNativeFeedbackEffect.DispelSource))) return;
             var key = (actor, source, bone);
             if (!effects.TryGetValue(key, out var effect))
             {

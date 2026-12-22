@@ -59,7 +59,9 @@ namespace AstralOath.Client.Tests
             Assert.That(nameMaterial.GetColor(TMPro.ShaderUtilities.ID_OutlineColor), Is.EqualTo(Color.black));
             Assert.That(nameMaterial.GetFloat(TMPro.ShaderUtilities.ID_OutlineWidth), Is.GreaterThan(0));
             var ordinary = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Top Bar/Wave")).GetComponent<AstralOath.Client.Common.GameText>();
-            Assert.That(ordinary.font.name, Is.EqualTo("FoundationFont"));
+            // CreateHud explicitly binds the wave counter to the same packaged CJK asset.
+            Assert.That(ordinary.font, Is.SameAs(AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(
+                "Assets/Game/Common/Res/Fonts/EpicSeven.asset")));
             Assert.That(System.Array.ConvertAll(AssetDatabase.GetDependencies(path), global::AstralOath.Editor.AssetNamePaths.Original),
                 Does.Contain("Assets/Game/Common/Res/Fonts/EpicSeven.ttf"));
             foreach (char glyph in "尤贝乌斯")

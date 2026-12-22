@@ -104,9 +104,23 @@ namespace AstralOath.Client.Dungeons
                 row.Require<GameObject>("mvp").SetActive(hasMvp&&result.mvp.instanceId==hero.hero.instanceId);
                 var xp=row.Require<GameText>("experience");xp.gameObject.SetActive(hero.experience.HasValue);xp.text=hero.experience.HasValue?string.Format(CultureInfo.InvariantCulture,L("heroExp"),hero.experience.Value):"";
             }
+            var grid=view.Get<ScrollRect>("rewardScroll").content.GetComponent<GridLayoutGroup>();
+            grid.cellSize=new Vector2(128,128);
+            grid.spacing=new Vector2(3,6);
+            grid.padding=new RectOffset(2,2,8,8);
             for(int i=0;i<result.items.Length;i++)
             {
-                var item=result.items[i];var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);DungeonUiBits.Item(row,item,services);cells.Add(item,row);
+                var item=result.items[i];
+                var row=DungeonUiBits.Clone(view.Get<BindingMap>("rewardTemplate"),scope,"Reward"+i);
+                // Only result cells expand. Keep the shared ready-page template at its authored size.
+                foreach(RectTransform layer in row.transform)
+                {
+                    layer.anchorMin=Vector2.zero;
+                    layer.anchorMax=Vector2.one;
+                    layer.offsetMin=layer.offsetMax=Vector2.zero;
+                }
+                DungeonUiBits.Item(row,item,services);
+                cells.Add(item,row);
                 row.Require<GameButton>("button").Bind(scope,_=>
                 {
                     if(selling||!arranging)return Task.CompletedTask;

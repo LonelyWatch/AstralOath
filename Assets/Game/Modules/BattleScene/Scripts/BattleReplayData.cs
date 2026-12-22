@@ -26,7 +26,10 @@ namespace AstralOath.Client.BattleScene
         public static BattleReplayData ParseWorkspace(string detailJson, string framesJson)
         {
             var detail = JObject.Parse(detailJson);
-            if ((uint?)detail["record"]?["rulesVersion"] != AstralOath.Shared.Battle.BattlePreviewFactory.RulesVersion ||
+            // Rule 37 changed command resolution only. A recorded rule 36 tape still
+            // contains every action and frame, and its frozen catalog is checked separately.
+            var rules = (uint?)detail["record"]?["rulesVersion"];
+            if ((rules != AstralOath.Shared.Battle.BattlePreviewFactory.RulesVersion && rules != 36u) ||
                 detail["configuration"]?["catalog"] is not JObject)
                 throw new InvalidDataException("record.replay.archiveMismatch");
             return new BattleReplayData(detail, JArray.Parse(framesJson), (string)detail["presentation"]?["archiveId"])

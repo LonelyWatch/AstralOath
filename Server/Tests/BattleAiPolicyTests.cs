@@ -216,6 +216,27 @@ public sealed class BattleAiPolicyTests
         Assert.Equal(0, match.Snapshot.AllySoul);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ElenaOpensWithTeamInvincibilityAtFullHealthUnlessSilenced(bool silenced)
+    {
+        var data = BattleBatch02Tests.Catalog();
+        var actor = Unit("actor", "c1091", Ally, 1, Ice, speed: 500);
+        var enemy = Unit("enemy", "c1071", Enemy, 1, Wind, health: 10000, maximum: 10000);
+        var match = Match(data, actor, enemy);
+        if (silenced) BattleB08RulesTests.Seed(match, "actor", BattleStatusKind.Silence, 1);
+        var policy = new BattleAiPolicy(data);
+        var action = policy.ChooseAction(match.Snapshot);
+        Assert.Equal(silenced ? "c1091.s1" : "c1091.s3", action.SkillId);
+        Assert.Equal(BattleCommandStatus.Accepted, Submit(match, action).Status);
+        if (!silenced)
+        {
+            Assert.True(match.Snapshot.GetUnit("actor").GetCooldown("c1091.s3") > 0);
+            Assert.Equal("c1091.s1", policy.ChooseAction(match.Snapshot).SkillId);
+        }
+    }
+
     [Fact]
     public void PreviewSlimeAndPassiveOrSilencedActionsHaveUsableFallbacks()
     {

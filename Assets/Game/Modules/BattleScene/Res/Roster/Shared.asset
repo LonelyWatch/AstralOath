@@ -553,6 +553,42 @@ MonoBehaviour:
     blackCurtainShader: {fileID: 0}
     premultipliedAlpha: 1
     scale: 0.01
+  - source: effect/stse_del_buff.cfx
+    document: {fileID: 4900000, guid: 32dbf697594d5d33a67507b8241563be, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: effect/stse_del_buff.particle
+    document: {fileID: 4900000, guid: a6ba5d6d39b753edb4040a235e400d9f, type: 3}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 0}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_03.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 59de90ecd704c3f43b3a04e5909aea55, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
+  - source: particle/orb_04.sct
+    document: {fileID: 0}
+    atlas: {fileID: 0}
+    pageNames: []
+    pages: []
+    texture: {fileID: 2800000, guid: 00981e6eb391ac74c87543b1fed8a92e, type: 3}
+    blackCurtainShader: {fileID: 0}
+    premultipliedAlpha: 0
+    scale: 0
   - source: effect/bg_hatch_1.png
     document: {fileID: 0}
     atlas: {fileID: 0}

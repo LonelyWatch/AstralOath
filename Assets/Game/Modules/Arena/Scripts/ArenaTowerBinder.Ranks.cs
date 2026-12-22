@@ -60,6 +60,14 @@ namespace AstralOath.Client.Arena
             var scroll = panel.Require<ScrollRect>("scroll");
             var group = panel.Require<GameObject>("group");
             var row = panel.Require<GameObject>("row");
+            var shadow = Resources.Load<Material>(SourceAssetKey.LabelFor("AstralOathPlayerNameShadow"));
+            void Amount(BindingMap entry, string key, int quantity)
+            {
+                var label = entry.Require<GameText>(key);
+                label.fontSize *= .86f;
+                if (shadow) label.fontSharedMaterial = shadow;
+                label.text = ScoreText(quantity);
+            }
             var score = panel.Require<GameText>("score");
             panel.gameObject.SetActive(true);
             owner.Add(() => { updateRankRows = null; if (panel) panel.gameObject.SetActive(false); });
@@ -99,9 +107,9 @@ namespace AstralOath.Client.Arena
                     var rank = ranks[index];
                     entry.Require<GameText>("name").text = RankLabel(id,rank.division);
                     entry.Require<GameText>("threshold").text = Format("tower.score",rank.requiredScore);
-                    entry.Require<GameText>("weeklySkystones").text = ScoreText(rank.weeklySkystones);
-                    entry.Require<GameText>("weeklyMedals").text = ScoreText(rank.weeklyMedals);
-                    entry.Require<GameText>("value").text = ScoreText(rank.skystones);
+                    Amount(entry,"weeklySkystones",rank.weeklySkystones);
+                    Amount(entry,"weeklyMedals",rank.weeklyMedals);
+                    Amount(entry,"value",rank.skystones);
                     var reward = entry.Require<GameButton>("claim");
                     reward.gameObject.SetActive(rank.skystones > 0);
                     reward.KeepBrightnessOnPress = reward.KeepBrightnessWhenDisabled = true;

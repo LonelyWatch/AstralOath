@@ -344,12 +344,8 @@ namespace AstralOath.Client.BattleScene
                 // ScreenSpaceCamera updates its root world pose during camera rendering, after
                 // LateUpdate. Work entirely within the root Canvas so that later movement does
                 // not translate/scale an already projected marker a second time.
-                Rect pixels = ScreenRect();
-                Rect rect = ((RectTransform)canvas.transform).rect;
-                if (pixels.width <= 0f || pixels.height <= 0f) return;
-                var local = new Vector3(rect.xMin + (projected.x - pixels.xMin) * rect.width / pixels.width,
-                    rect.yMin + (projected.y - pixels.yMin) * rect.height / pixels.height, 0);
-                var desiredLocal = parent.InverseTransformPoint(canvas.transform.TransformPoint(local));
+                if (!TryCanvasPosition(projected, out var world)) return;
+                var desiredLocal = parent.InverseTransformPoint(world);
                 var frameLocal = parent.InverseTransformPoint(frame.position);
                 desiredLocal.z = frameLocal.z;
                 marker.localPosition += desiredLocal + offset - frameLocal;
@@ -360,6 +356,30 @@ namespace AstralOath.Client.BattleScene
                 desired += parent.TransformVector(offset);
                 marker.position += desired - frame.position;
             }
+        }
+
+        // Captions share the marker's visibility and zoom, but not the top-bone offset.
+        internal void PlaceCaptions(RectTransform captions, Vector3 screen)
+        {
+            Vector3 position;
+            if (canvas.renderMode == RenderMode.WorldSpace)
+            {
+                if (!RectTransformUtility.ScreenPointToWorldPointInRectangle(marker, screen, UiCamera(), out position)) return;
+            }
+            else if (!TryCanvasPosition(screen, out position)) return;
+            captions.position = position;
+        }
+
+        private bool TryCanvasPosition(Vector3 projected, out Vector3 position)
+        {
+            position = default;
+            Rect pixels = ScreenRect();
+            Rect rect = ((RectTransform)canvas.transform).rect;
+            if (pixels.width <= 0f || pixels.height <= 0f) return false;
+            var local = new Vector3(rect.xMin + (projected.x - pixels.xMin) * rect.width / pixels.width,
+                rect.yMin + (projected.y - pixels.yMin) * rect.height / pixels.height, 0);
+            position = canvas.transform.TransformPoint(local);
+            return true;
         }
 
         private float ProjectionInCanvasUnits(Camera camera)

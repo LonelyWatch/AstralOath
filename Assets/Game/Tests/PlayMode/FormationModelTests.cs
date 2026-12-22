@@ -236,6 +236,25 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest,Timeout(60000)]
+        public IEnumerator CoveredFormationSpreadsColdCameraCreationAcrossFrames()
+        {
+            using var f=new Teams(4,covered:true);
+            var gates=Enumerable.Range(1,4).Select(i=>f.Provider.Delay(Address("c100"+i))).ToArray();
+            f.Show(0,1,2,3);
+            foreach(var gate in gates)gate.SetResult(true);
+            int count=0;
+            do
+            {
+                yield return null;
+                int visible=f.Outputs.Count(o=>o.enabled&&o.texture);
+                Assert.That(visible-count,Is.LessThanOrEqualTo(1),"Do not build all occupied slots in the same frame.");
+                count=visible;
+            }while(!f.Opening.IsCompleted);
+            Assert.True(f.Opening.Result);
+            CheckFrames(f.Outputs);
+        }
+
+        [UnityTest,Timeout(60000)]
         public IEnumerator FirstFrameWaitsForTheLastActorAndPublishesRealPixelsOnce()
         {
             using var f=new Teams(4,covered:true);

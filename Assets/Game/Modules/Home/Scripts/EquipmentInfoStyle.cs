@@ -65,7 +65,7 @@ namespace AstralOath.Client.Home
                 int count = 0;
                 for (int i = 0; i < 4; i++)
                     if (item.Require<BindingMap>("sub" + i).gameObject.activeSelf) ++count;
-                float setTop = templateStat ? 478 + 54 * count + 108 : 392 + 37 * count + 76 + 16;
+                float setTop = templateStat ? 478 + 54 * count + 118 : 392 + 37 * count + 76 + 16;
                 Content(single, item, item, false, 0, setTop, templateStat);
                 float bottom = setTop + (templateStat ? 78 : 63);
                 var detail = item.Require<GameObject>("detail").transform;
@@ -179,7 +179,7 @@ namespace AstralOath.Client.Home
             {
                 var rule = (RectTransform)detail.Find("ScoreRule");
                 rule.gameObject.SetActive(templateStat);
-                if (templateStat) Box(rule, x + 33, setTop - 28, 584, 14);
+                if (templateStat) Box(rule, x + 33, setTop - 38, 584, 14);
                 detail.Find("SetBand").gameObject.SetActive(!templateStat);
             }
             if (!templateStat) Band(detail, "SetBand", x + 31, y + setTop + extra, 63, 5);

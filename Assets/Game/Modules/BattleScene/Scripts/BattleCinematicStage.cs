@@ -93,7 +93,10 @@ namespace AstralOath.Client.BattleScene
 
         // Only an explicit primitive global above every live owned DARK is proven here.
         // No inherited/global aliases, actor mutation or general engine-Z reconstruction.
-        internal SourceLayerAnchor? ResolveSourceGlobalPlane(float global,Renderer effect,Func<Material,bool> owns)
+        internal SourceLayerAnchor? ResolveSourceGlobalPlane(float global,Renderer effect,Func<Material,bool> owns) =>
+            ResolveEffectPlane(global,effect,owns,null);
+
+        internal SourceLayerAnchor? ResolveEffectPlane(float global,Renderer effect,Func<Material,bool> owns,string skill)
         {
             if(!running)return null;
             if(!float.IsFinite(global)||global<=0f)throw new InvalidOperationException("Unverified source primitive global depth.");
@@ -102,6 +105,16 @@ namespace AstralOath.Client.BattleScene
             var values=candidates.Select(layer=>Number(layer.Node,"globalZ")).ToArray();
             if(values.Any(value=>!float.IsFinite(value)||value<=0f))throw new InvalidOperationException("Unverified source DARK depth.");
             if(global<values.Min())return null;
+            // The closing white cuts cover same-depth slashes. Leave those in the
+            // authored band without invalidating higher planes in the same group.
+            bool ClosingCut(int? id) => skill switch
+            {
+                "c_violetto_m_skill_03" => id is 24 or 38,
+                "c_celine_skill_03" => id == 29,
+                _ => false
+            };
+            if(global==1f && candidates.All(layer => Number(layer.Node,"globalZ")==1f &&
+                Number(layer.Node,"localZ")==-1f && ClosingCut((int?)layer.Node["guid"])))return null;
             if(global<=values.Max())throw new InvalidOperationException("Equal/between source DARK planes have no proven external mapping.");
             if(!effect||owns==null)throw new InvalidOperationException("Missing owned effect renderer for source plane.");
             var effects=effect.sharedMaterials;

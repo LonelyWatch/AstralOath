@@ -182,6 +182,17 @@ namespace AstralOath.Client.Tests
             Assert.That(page.Map.Require<GameText>("cost").text, Is.EqualTo("22,400"));
             Assert.That(replies.Posts, Is.Empty, "Selection and cancellation must never post rewards or consume materials.");
             yield return Frame(page.CanvasRoot, "client-auto3");
+            var cells=Enumerable.Range(0,5).Select(i=>(RectTransform)page.Map.Require<GameButton>("remove"+i).transform).ToArray();
+            // The canvas can have an initial layout pass at a smaller Game View resolution.
+            var viewport=((RectTransform)cells[0].parent).rect.size;
+            float units=Mathf.Max(1920f/viewport.x,1080f/viewport.y);
+            float span=(cells[4].anchoredPosition.x-cells[0].anchoredPosition.x+cells[0].rect.width)*units;
+            Assert.That(span,Is.InRange(444f,464f),"Keep the five slots inside the enhancement controls.");
+            foreach(var cell in cells)
+            {
+                Assert.That(cell.rect.width*units,Is.InRange(78f,84f));
+                Assert.That(cell.rect.height*1080f/viewport.y,Is.InRange(106f,116f));
+            }
             page.Click("submit");
             yield return Wait(() => page.Changes == 1);
             Assert.That(page.Changed.version, Is.EqualTo(11));

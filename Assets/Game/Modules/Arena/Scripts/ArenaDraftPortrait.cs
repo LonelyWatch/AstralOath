@@ -281,6 +281,9 @@ namespace AstralOath.Client.Arena
 
         internal void Tick(float unscaledDeltaTime)
         {
+            // A manual first render can re-enter willRenderCanvases. The staged camera
+            // belongs to the presenter until it is attached to a visible slot.
+            if (measurement && !disposed) return;
             if (disposed || !output || !output.gameObject.activeInHierarchy)
             {
                 if (stage) ReleaseStage();

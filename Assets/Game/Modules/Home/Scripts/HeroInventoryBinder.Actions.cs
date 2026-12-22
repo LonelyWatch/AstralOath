@@ -30,7 +30,12 @@ namespace AstralOath.Client.Home
                 int which = i;
                 Inv<Image>("heroIcon"+i).color=new Color(1f,1f,1f,alpha);
                 var button = Inv<GameButton>("heroMark"+which);
-                if (which==2) button.FeedbackSound=GameUiFeedback.Sound.Silent;
+                if (which==2)
+                {
+                    button.FeedbackSound=GameUiFeedback.Sound.Silent;
+                    button.KeepBrightnessWhenDisabled=true;
+                    Inv<Image>("heroOn2").color=Color.white;
+                }
                 button.BindBack(owner,()=>MarkHero(which,owner.Token));
             }
             BindTransfer(owner);
@@ -42,7 +47,7 @@ namespace AstralOath.Client.Home
             for(int i=0;i<3;++i)
             {
                 bool on=selected!=null && (i==0?selected.representative:i==1?selected.favorite:selected.locked);
-                Inv<Image>("heroPlate"+i).enabled=on;
+                Inv<Image>("heroPlate"+i).enabled=on && i!=2;
                 Inv<Image>("heroOn"+i).enabled=on;
                 Inv<Image>("heroIcon"+i).enabled=!on;
                 Inv<GameButton>("heroMark"+i).interactable=growthApi!=null && selected!=null;

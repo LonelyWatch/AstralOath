@@ -19,9 +19,10 @@ namespace AstralOath.Shared.Battle
                 internal readonly Dictionary<string, BattleHitKind> Hit;
                 internal readonly BattleActionOrigin Origin;
                 internal readonly Func<bool> Critical;
+                internal readonly Unit SingleTarget;
                 internal PendingCasterAttack(Unit actor, HashSet<string> attacked, Dictionary<string, BattleHitKind> hit,
-                    BattleActionOrigin origin, Func<bool> critical)
-                { Actor = actor; Attacked = attacked; Hit = hit; Origin = origin; Critical = critical; }
+                    BattleActionOrigin origin, Func<bool> critical, Unit singleTarget)
+                { Actor = actor; Attacked = attacked; Hit = hit; Origin = origin; Critical = critical; SingleTarget = singleTarget; }
             }
             private PendingCasterAttack pendingCasterAttack;
 
@@ -31,6 +32,12 @@ namespace AstralOath.Shared.Battle
                 // A before-damage nested action must not consume the parent's future attack callback.
                 if (pending == null || pending.Attacked.Count == 0) return;
                 pendingCasterAttack = null;
+                // Close the single hit before a nested attack samples its target's debuffs.
+                // Consuming the pending callback first keeps the parent from rolling twice.
+                var target = pending.SingleTarget;
+                if (pending.Actor.Alive && pending.Actor.ArtifactEffect == "single_attack_target_mark" &&
+                    target?.Alive == true && pending.Hit.TryGetValue(target.Id, out var hit))
+                    TryArtifactDebuff(pending.Actor, target, hit, BattleStatusKind.Targeted, 2, 1500);
                 ResolveCasterAttackPassives(pending.Actor, pending.Attacked, pending.Hit, pending.Origin, pending.Critical());
             }
 

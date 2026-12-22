@@ -384,16 +384,8 @@ namespace AstralOath.Client.FoundationDemo
                     refreshGmPage = async () => { await binder.RefreshExternalAsync(scope.Token); await mailSession.RefreshAsync(scope.Token); };
                     scope.Add(() => { refreshGmPage = null; reconcileMailPage = null; });
                     await binder.OpenAsync(scope, isolatedGuest == null ? firstReads.TakeSummon() : null);
-                    scope.Token.ThrowIfCancellationRequested();
-                    Canvas.ForceUpdateCanvases();
-                    int readyFrame = Time.frameCount;
-                    // The old click token ends at the swap. Keep the opaque curtain for the new page's first frame.
-                    do
-                    {
-                        await Task.Yield();
-                        scope.Token.ThrowIfCancellationRequested();
-                    } while (Time.frameCount == readyFrame);
-                });
+                    await WaitForPortraitAsync(binder.InitialPortrait, scope.Token);
+                }, waitForReadyFrame: true);
             }, cancellation);
             return view;
         }
@@ -411,6 +403,15 @@ namespace AstralOath.Client.FoundationDemo
             }
         }
 
+        private static async Task WaitForPortraitAsync(Task drawing, CancellationToken page)
+        {
+            // Slow art may still finish on its own page. Never strand the player under the curtain.
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(page);
+            limit.CancelAfter(TimeSpan.FromSeconds(3));
+            try { await WaitForPageLoadAsync(drawing, limit.Token); }
+            catch (OperationCanceledException) when (!page.IsCancellationRequested && limit.IsCancellationRequested) { }
+        }
+
         private async Task OpenInventory(bool roster, CancellationToken cancellation)
         {
             var view = await pages.Inventory.Get();
@@ -420,8 +421,7 @@ namespace AstralOath.Client.FoundationDemo
             cancellation.ThrowIfCancellationRequested();
             using var backdrop = !roster && lobby.Root.activeInHierarchy ? new BindingScope(token) : null;
             if (backdrop != null) home.KeepStage(backdrop);
-            else if (!roster) await view.CoverRosterAsync(cancellation);
-            await ShowPageWithMail(async scope =>
+            Task Present() => ShowPageWithMail(async scope =>
             {
                 Func<Task> back = ReturnHome;
                 if (!roster) back = async () =>
@@ -463,7 +463,13 @@ namespace AstralOath.Client.FoundationDemo
                 if (backdrop != null)
                     await Task.WhenAll(loading, BlendBagAsync(view.Root, scope.Token, backdrop, opening: true));
                 else await loading;
-            });
+                if (roster) await WaitForPortraitAsync(binder.InitialPortrait, scope.Token);
+            }, waitForReadyFrame: backdrop == null);
+
+            // Only a live lobby can stay behind the translucent bag. All other routes
+            // must finish binding the replacement before its blue backdrop is visible.
+            if (!roster && backdrop == null) await fade.RunCoveredAsync(Present, cancellation);
+            else await Present();
         }
 
         // The lobby sits behind the bag. Its old page bindings are already gone, so it

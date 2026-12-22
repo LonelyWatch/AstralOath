@@ -22,7 +22,7 @@ namespace AstralOath.Shared.Battle
     public sealed class BattleAiPolicy
     {
         // Only rooms that regenerate automatic commands on restore need this identity.
-        public const string TargetingVersion = "targeting.v2";
+        public const string TargetingVersion = "targeting.v3";
         private readonly ulong? dungeonSeed;
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly ILookup<string, BattleCatalogData.EffectRow> effects;
@@ -103,6 +103,12 @@ namespace AstralOath.Shared.Battle
                 .Select(id => skills[id]).OrderByDescending(skill => skill.slot).ToArray();
             if (IsForcedAction(snapshot) || !soulWeavers.Contains(actor.DefinitionId))
                 return available.Select(skill => ChooseTarget(snapshot, actor, skill, false)).FirstOrDefault(choice => choice != null);
+
+            // An offensive ultimate that shields the entire team should open at full HP too.
+            var protection = available.FirstOrDefault(skill => skill.slot == 3 && skill.target == "all_enemies" &&
+                effects[skill.id].Any(effect => effect.operation == "apply_status" && effect.recipient == "allies" &&
+                    effect.status == "Invincible" && effect.condition == "none"));
+            if (protection != null) return ChooseTarget(snapshot, actor, protection, false);
 
             var allies = AliveOnSide(snapshot, actor.Slot.Side).ToArray();
             var resurrection = available.FirstOrDefault(skill => skill.target == "one_ally_including_dead" &&

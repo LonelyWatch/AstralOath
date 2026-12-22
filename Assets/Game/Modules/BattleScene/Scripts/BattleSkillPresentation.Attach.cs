@@ -183,6 +183,7 @@ namespace AstralOath.Client.BattleScene
                 group.Links.Dispose(); cfxLinks.Remove(group);
             }
             cache.Layers.Refresh();
+            cache.ChaseBackdrop?.Refresh();
         }
         void CancelCfxLinks(string id){foreach(var group in cfxLinks)if(group.Id==id)group.Links.CancelPending();}
         void DisposeCfxLinks(){foreach(var group in cfxLinks.ToArray())group.Links.Dispose();cfxLinks.Clear();}

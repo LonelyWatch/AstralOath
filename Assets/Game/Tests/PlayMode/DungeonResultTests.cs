@@ -14,6 +14,7 @@ using AstralOath.Client.BattleScene;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
+using AstralOath.Client.Home;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -42,6 +43,20 @@ namespace AstralOath.Client.Tests
             captureChanged = true;
             Environment.SetEnvironmentVariable("ASTRAL_DUNGEON_WAVE_CAPTURE",
                 Environment.GetEnvironmentVariable("ASTRAL_RESULT_CAPTURE") ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../.artifacts/DungeonResultFlow")));
+            var missingScopes = new List<string>();
+            void Inspect(string message,string stack,LogType type)
+            {
+                if(type==LogType.Warning && message.StartsWith("c_skeleton_",StringComparison.Ordinal) &&
+                    message.Contains("Missing jump_forward/"))missingScopes.Add(message);
+            }
+            Application.logMessageReceived+=Inspect;
+            try { yield return CheckQueuedVictory(); }
+            finally { Application.logMessageReceived-=Inspect; }
+            Assert.That(missingScopes,Is.Empty);
+        }
+
+        IEnumerator CheckQueuedVictory()
+        {
             wave = new DungeonWavePlayTests();
             waveSteps = wave.QueuedLastKillsKeepTheirOldTargetsThenRunWarningAndDisplayTheActualNextBoss();
             bool checkedResult = false;
@@ -279,7 +294,20 @@ namespace AstralOath.Client.Tests
                 new DungeonItemDto { id = "ma_m8011", quantity = 1 },
                 new DungeonItemDto { id = "gold", quantity = 5000 }
             };
-            var opening = new DungeonRewardBinder(fixture.View, fixture.Copy, new DungeonUiServices(), () => Task.CompletedTask)
+            var art = AssetDatabase.LoadAssetAtPath<DungeonUiArt>("Assets/Game/Modules/Dungeons/Res/DungeonArt.asset");
+            const string home = "Assets/Game/Modules/Home/";
+            var cards = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(home + "Configs/HomeHeroArt.asset").gearCards;
+            var browser = AssetDatabase.LoadAssetAtPath<GameObject>(home + "Res/Prefab/HeroInventory.prefab")
+                .GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var gear = items.Take(4).ToDictionary(item => item.id, item => new EquipmentInventoryItem
+                {slot=item.id, itemLevel=30, grade="epic", setId="speed"});
+            foreach(var item in items.Take(4)) item.setIcon=cards.SetIcon("speed");
+            var services = new DungeonUiServices
+            {
+                RewardIcon = key => gear.TryGetValue(key,out var piece) ? cards.Icon(piece) : art.Material(key),
+                RewardFrame = key => gear.ContainsKey(key) ? browser.Require<Image>("grade_epic").sprite : art.FrameForItem(key)
+            };
+            var opening = new DungeonRewardBinder(fixture.View, fixture.Copy, services, () => Task.CompletedTask)
                 .OpenAsync(fixture.Owner, new DungeonRewardDto { battleId = "result-quantity", outcome = "ally_win", items = items });
             yield return Await(opening); opening.GetAwaiter().GetResult();
             var content = fixture.View.Root.GetComponent<BindingMap>().Require<ScrollRect>("rewardScroll").content;
@@ -287,6 +315,20 @@ namespace AstralOath.Client.Tests
                 .Select(child => child.GetComponent<BindingMap>()).ToArray();
             Assert.That(rows.Select(row => row.Require<GameText>("quantity").text), Is.EqualTo(new[] { "", "2", "", "", "1", "5000" }));
             Assert.That(rows[0].Require<GameText>("level").text, Is.EqualTo("30"));
+            Assert.That(rows.All(row => row.Require<Image>("icon").sprite), Is.True);
+            yield return MailPresentationTests.Frame(fixture.View.Root.transform.root.gameObject,"grid",1920,1080,"ASTRAL_DUNGEON_GEAR_CAPTURE");
+            var layout=content.GetComponent<GridLayoutGroup>();
+            Assert.That(layout.cellSize.x,Is.GreaterThanOrEqualTo(120));
+            Assert.That(layout.spacing.x,Is.LessThanOrEqualTo(6));
+            foreach(var row in rows)
+            {
+                var card=row.GetComponentInChildren<EquipmentCardLayout>(true);
+                var shade=(RectTransform)row.Require<GameObject>("unsellable").transform;
+                Assert.That(((RectTransform)card.transform).rect.size, Is.EqualTo(layout.cellSize));
+                Assert.That(shade.rect.size, Is.EqualTo(layout.cellSize));
+                Assert.That(row.Require<Image>("icon").rectTransform.rect.width, Is.GreaterThan(110f));
+            }
+            Assert.That(layout.padding.horizontal+4*layout.cellSize.x+3*layout.spacing.x,Is.LessThanOrEqualTo(content.rect.width));
             Assert.That(items[0].quantity, Is.EqualTo(1), "Rendering must not mutate the reward.");
         }
 

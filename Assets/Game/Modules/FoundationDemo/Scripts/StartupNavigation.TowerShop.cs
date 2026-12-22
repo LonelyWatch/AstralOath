@@ -67,7 +67,7 @@ namespace AstralOath.Client.FoundationDemo
                 body.ForceUpdateRectTransforms();
                 var p=layer.InverseTransformPoint(origin.position);
                 float unit=layer.rect.height/720f;
-                float scale=313*unit/body.rect.width;
+                float scale=SingleSlotEquipmentBinder.PreviewWidth*unit/body.rect.width;
                 float halfW=body.rect.width*scale*.5f,halfH=body.rect.height*scale*.5f;
                 body.localScale=new Vector3(scale,scale,1);
                 var area=layer.rect;

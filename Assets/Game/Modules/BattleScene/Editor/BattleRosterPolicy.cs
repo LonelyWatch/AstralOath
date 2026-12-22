@@ -223,7 +223,13 @@ namespace AstralOath.Client.BattleScene.Editor
             shared.AppendLine("  label: Shared\n  skin: default");
             RenderRow(shared, "  model:", new Row { Pma = true, Scale = .01f }, Ref);
             shared.AppendLine("  forms: []\n  graphs: []\n  skillAssets:");
-            foreach (var row in feedback.Concat(CinematicRows())) RenderRow(shared, "  -", row, Ref);
+            // Dispel and cleanse can occur without the hero that first supplied this
+            // effect. Reuse its registered documents and textures, including identical
+            // orb references in existing packs. Keep the shared flash texture canonical.
+            var removal = StatusAssets(new[] { "characterlab/source/effect/stse_del_buff.cfx" }, entries);
+            var removalRows = Assets(Array.Empty<JObject>(), paths, Read, removal)
+                .Where(row => !commonNames.Contains(row.Source));
+            foreach (var row in feedback.Concat(removalRows).Concat(CinematicRows())) RenderRow(shared, "  -", row, Ref);
             Refs(shared, "  sprites", SpritePaths(battle, files).Select(path => Ref(path, 21300000))
                 .Distinct(StringComparer.Ordinal).Except(heroSprites).OrderBy(value => value, StringComparer.Ordinal));
             string sharedPath = Packs + "/Shared.asset";

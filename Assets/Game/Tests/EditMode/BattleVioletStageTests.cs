@@ -92,6 +92,17 @@ namespace AstralOath.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ClosingPetalsAndSlashKeepTheirAuthoredPlanes(bool right)
+        {
+            using var shot = new Shot(right);
+            shot.Seek(shot.Walk + .3f);
+            shot.Seek(shot.Reset + .7f);
+            Assert.That(shot.Diagnostics.Where(message => message.Contains("External source plane rejected") ||
+                message.Contains("EFFECT 49")), Is.Empty);
+        }
+
         private sealed class Shot : IDisposable
         {
             private readonly Type type = Type.GetType(
@@ -138,6 +149,8 @@ namespace AstralOath.Tests
             internal MeshRenderer[] Renderers(string name) => world.GetComponentsInChildren<MeshRenderer>()
                 .Where(renderer => renderer.name == NodeLabel.Format(name)).ToArray();
             internal Transform Effect(string name) => Renderers(name).Single().transform;
+            internal IReadOnlyCollection<string> Diagnostics =>
+                (IReadOnlyCollection<string>)type.GetProperty("Diagnostics", Members).GetValue(session);
             internal void Seek(float time) => type.GetMethod("SeekStage", Members).Invoke(session, new object[] { time });
             public void Dispose() => session.Dispose();
         }

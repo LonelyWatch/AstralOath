@@ -10,6 +10,16 @@ namespace AstralOath.Client.Home
         internal BindingMap Map => Bindings;
         public EquipmentEnhancement() { }
         internal EquipmentEnhancement(BindingMap map) => BindTo(map.gameObject);
+        internal void AlignIngredientCounts()
+        {
+            // Keep native full-width anchors. The compact slot reserves its lower quarter for quantity.
+            for (int i = 0; i < 5; i++)
+            {
+                var count = Bindings.Require<GameText>("ingredientCount" + i).rectTransform;
+                count.anchoredPosition = new Vector2(0, -40);
+            }
+        }
+
         public override void Validate()
         {
             foreach (var key in new[] { "back", "submit", "clear", "auto", "quantityConfirm", "quantityCancel", "quantityMin", "quantityMax", "quantityMinus", "quantityPlus", "powderOnly", "auto3", "auto6", "auto9", "auto12", "auto15" })

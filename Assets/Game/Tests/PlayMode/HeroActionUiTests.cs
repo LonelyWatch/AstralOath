@@ -351,6 +351,59 @@ namespace AstralOath.Client.Tests
             Assert.That(ViewportBottom(),Is.EqualTo(rosterInset).Within(2f),"Restore the footer when leaving transfer.");
         }
 
+        [UnityTest,Timeout(30000)]
+        public IEnumerator AwakeningSkyContinuesBehindTheHeroHeader()
+        {
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            using var render=new AnchorRenderScope(new Vector2Int(2348,1320));
+            using var scope=new BindingScope(default);
+            var instance=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HeroPage),render.Root.transform,false);
+            var page=instance.GetComponent<BindingMap>();
+            var view=new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach",flags).Invoke(view,new object[]{instance});
+            var art=AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+            var hero=new HeroInventoryItem{instanceId="Sky",templateId="c1001",level=1,stars=3,locked=true};
+            var roster=new HeroInventorySnapshot{capacity=100,used=1,heroes=new[]{hero}};
+            var binder=new HeroInventoryBinder(view,art,global::AstralOath.Editor.TestCharacterArt.Open(scope),
+                SummonClarityTests.Chinese(),_=>Task.FromResult(roster),()=>Task.CompletedTask);
+            var open=binder.OpenAsync(true,scope,roster,null);
+            while(!open.IsCompleted)yield return null;
+            open.GetAwaiter().GetResult();
+            void Set(string name,object value)=>typeof(HeroInventoryBinder).GetField(name,flags).SetValue(binder,value);
+            void Record(string name)
+            {
+                var capture=System.Environment.GetEnvironmentVariable("ASTRAL_RECORD_CAPTURE_DIR");
+                if(string.IsNullOrEmpty(capture))return;
+                render.Layer();
+                render.Capture(new AnchorRenderScope.Frame{state=name,crop=new Rect(0,0,2348,1320)},capture,null);
+            }
+            page.Require<GameButton>("growthHeroTab").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.4f);
+            var lockedIcon=page.Require<Image>("heroOn2");
+            Assert.That(lockedIcon.isActiveAndEnabled,Is.True);
+            Record("LockedHero");
+            Assert.That(page.Require<GameButton>("heroMark2").KeepBrightnessWhenDisabled,Is.True);
+            var growth=page.Require<BindingMap>("growth");
+            var root=(RectTransform)growth.Require<GameObject>("page").transform;
+            root.gameObject.SetActive(true);
+            growth.Require<GameText>("title").text="拉斯";
+            Set("section","awakening");
+            Set("selected",hero);
+            Set("growthState",new HeroGrowthState{stars=3,items=System.Array.Empty<HeroGrowthItem>(),
+                skills=System.Array.Empty<HeroGrowthSkill>(),awakeningSteps=Enumerable.Range(1,6)
+                    .Select(n=>new HeroGrowthAwakening{rank=n,attackFlat=20,healthFlat=60}).ToArray()});
+            typeof(HeroInventoryBinder).GetMethod("PaintGrowth",flags).Invoke(binder,null);
+            yield return new WaitForSecondsRealtime(.45f);
+            Record("AwakeSky");
+            var sky=growth.Require<RawImage>("zodiacSky");
+            Assert.That(sky.texture,Is.Not.Null);
+            var frame=root.InverseTransformPoint(sky.rectTransform.TransformPoint(sky.rectTransform.rect.max));
+            Assert.That(frame.y,Is.EqualTo(root.rect.yMax).Within(1),"The live starfield must extend under the account bar.");
+            Assert.That(root.InverseTransformPoint(sky.rectTransform.TransformPoint(sky.rectTransform.rect.min)).y,
+                Is.EqualTo(root.rect.yMin).Within(1));
+            Assert.That(sky.raycastTarget,Is.False);
+        }
+
         [Test]
         public void HeroPreferencesFollowTheSelectedInstanceAndFilterCheckboxIsScoped()
         {
@@ -376,17 +429,16 @@ namespace AstralOath.Client.Tests
                 Run("PaintHeroActions");
                 for(int j=0;j<3;j++)
                 {
-                    Assert.That(page.Require<Image>("heroPlate"+j).enabled,Is.EqualTo(i==j));
+                    Assert.That(page.Require<Image>("heroPlate"+j).enabled,Is.EqualTo(i==j && j!=2));
                     Assert.That(page.Require<Image>("heroOn"+j).enabled,Is.EqualTo(i==j));
                     var icon=page.Require<Image>("heroIcon"+j);
                     Assert.That(icon.enabled,Is.EqualTo(i!=j));
-                    // The unselected white glyph is at half display intensity, while the
-                    // selected plate and the black glyph keep their full contrast.
+                    // The locked state uses a full-white padlock on the dark page.
                     var brightness=QualitySettings.activeColorSpace==ColorSpace.Linear
                         ?Mathf.LinearToGammaSpace(icon.color.a):icon.color.a;
                     Assert.That(brightness,Is.EqualTo(.50f).Within(.01f));
                     Assert.That(page.Require<Image>("heroPlate"+j).color,Is.EqualTo(Color.white));
-                    Assert.That(page.Require<Image>("heroOn"+j).color,Is.EqualTo(Color.black));
+                    Assert.That(page.Require<Image>("heroOn"+j).color,Is.EqualTo(j==2?Color.white:Color.black));
                 }
             }
             var transfer=page.Require<BindingMap>("transfer");

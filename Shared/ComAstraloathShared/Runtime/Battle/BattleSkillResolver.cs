@@ -446,11 +446,11 @@ namespace AstralOath.Shared.Battle
                 // Flat skill gains occur on cast. Conditional gains such as
                 // taking damage or evading remain on their own effect events.
                 ChangeResource(actor, actor, resourceGain);
-                HashSet<string> damaged = null;
 
                 HashSet<string> criticallyHit = null;
                 bool attackCritical = false;
-                pendingCasterAttack = new PendingCasterAttack(actor, attacked, hit, origin, () => attackCritical);
+                pendingCasterAttack = new PendingCasterAttack(actor, attacked, hit, origin, () => attackCritical,
+                    targeting == "one_enemy" ? targets.FirstOrDefault() : null);
                 bool injurySet = mode == BattleMode.Pvp && actor.SetCount("injury") > 0;
                 int lifesteal = actor.SetCount("lifesteal") * 2000;
                 bool tracksHealthLoss = injurySet || lifesteal > 0 || program.TracksHealthLoss || actor.ArtifactEffect == "sigurd" || actor.ArtifactEffect == "attack_low_ally_heal" || OutgoingHealing(actor) > 0;
@@ -874,7 +874,6 @@ namespace AstralOath.Shared.Battle
                             damageDealt ??= new Dictionary<string, int>(StringComparer.Ordinal);
                             damageDealt[target.Id] = damageDealt.GetValueOrDefault(target.Id) + healthLost;
                         }
-                        if (healthLost > 0) (damaged ??= new HashSet<string>(StringComparer.Ordinal)).Add(target.Id);
                         attacked.Add(target.Id);
                         QueueReceivedDefense(target, hit[target.Id]);
                         defeatedTarget |= !target.Alive || inflictedDefeat;
@@ -928,7 +927,8 @@ namespace AstralOath.Shared.Battle
                     if (target.Alive && attacked.Contains(target.Id))
                         ApplyReceivedAttackArtifact(actor, target, hit[target.Id]);
                 ResolveAttackedPassives(actor, targets, attacked, criticallyHit, hit, allTargetAttack);
-                if (damaged != null) ResolveTeamFocus(actor, targets, damaged);
+                // The passive counts attacked allies, including those protected by invincibility or barriers.
+                if (attacked.Count != 0) ResolveTeamFocus(actor, targets, attacked);
                 ReactToFollowUp(actor, origin, attacked);
                 ResolveReceivedAoe(actor, attacked, allTargetAttack, origin);
                 if (allTargetAttack && attacked.Count > 0) ResolveTeamAreaResponse(actor);

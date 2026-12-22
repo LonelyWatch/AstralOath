@@ -100,7 +100,7 @@ namespace AstralOath.Client.BattleScene
         private object sourceReaction;
         // Recovery is presentation-only: authored hit/return tails do not necessarily
         // end at the battle idle pose. Keep the displayed pose while entering idle.
-        private const float IdleRecoveryMixSeconds = .15f;
+        internal const float IdleRecoveryMixSeconds = .15f;
         private bool paused;
         private bool externallyClocked;
         private int presentationPauseCount;

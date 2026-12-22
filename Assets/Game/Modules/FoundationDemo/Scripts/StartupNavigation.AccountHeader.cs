@@ -31,9 +31,9 @@ namespace AstralOath.Client.FoundationDemo
             return new HeaderItemBinder(scope, headerTooltip.Get, locale.Resolve);
         }
 
-        private void BindAccountHeaders(BindingScope scope, Transform container = null)
+        private void BindAccountHeaders(BindingScope scope, BindingMap[] entries)
         {
-            var headers = (container ? container : parent).GetComponentsInChildren<BindingMap>(true)
+            var headers = entries
                 .Where(map => AccountHeader.TryGetPage(map, out _)).ToArray();
             var items = HeaderItems(scope);
             foreach (var header in headers)

@@ -1,5 +1,3 @@
-using System.Threading;
-using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEngine;
@@ -55,6 +53,21 @@ namespace AstralOath.Client.Home
             confirm.gameObject.SetActive(showConfirm);
             // The common confirmation has a symmetric pair. Center its only action on rejection.
             cancel.anchoredPosition = new Vector2(showConfirm ? -confirm.anchoredPosition.x : 0f, cancel.anchoredPosition.y);
+        }
+
+        internal static void LayoutInventoryPrompt(BindingMap prompt, bool rewards)
+        {
+            var section = rewards ? BannerTextLayout.Section.Rewards : BannerTextLayout.Section.Confirmation;
+            prompt.GetComponent<BannerTextLayout>().Configure(prompt,section);
+            ((RectTransform)prompt.transform).sizeDelta = new Vector2(0,rewards ? 647 : 585);
+            var title = prompt.Require<GameText>("title");
+            title.color = new Color32(244,244,244,255);
+            title.fontSize = rewards ? 47 : 39;
+            title.fontStyle = FontStyles.Bold;
+            var body = prompt.Require<GameText>("body");
+            body.fontSize = 30;
+            prompt.Require<GameText>("confirmLabel").margin = new Vector4(0,-4,0,4);
+            prompt.Require<GameText>("cancelLabel").margin = new Vector4(0,-4,0,4);
         }
 
         // Confirmation overlays follow the actual window independently of the equipment stage cache.
@@ -500,6 +513,9 @@ namespace AstralOath.Client.Home
             RectTransform Child(Transform parent,string name)=>(RectTransform)parent.Find(name);
             var level=GrowthRect(growth,"training");var awake=GrowthRect(growth,"awakeningPage");var skill=GrowthRect(growth,"skillPage");
             foreach(var region in new[]{level,awake,skill})GrowthPageRegion(region,0,.09f,1,.91f,true);
+            // Only the sky spans the header. Keep the constellation and its hit targets below it.
+            var sky=growth.Require<RawImage>("zodiacSky").rectTransform;
+            sky.offsetMax=new Vector2(0,size.y-awake.rect.height);
             GrowthPageRegion(Child(page,"GrowthHeaderBack"),0,0,1,.092f,true);GrowthPageRegion(GrowthRect(growth,"status"),.30f,.905f,.41f,.06f);
             var current=GrowthRect(growth,"currentGrade");var next=GrowthRect(growth,"nextGrade");GrowthPageRegion(current,.021f,.180f,.085f,.06f);GrowthPageRegion(next,.154f,.180f,.085f,.06f);GrowthGradeStars(current);GrowthGradeStars(next);
             GrowthPageRegion(GrowthRect(growth,"gradeArrow"),.123f,.185f,.012f,.05f);
@@ -547,31 +563,6 @@ namespace AstralOath.Client.Home
         internal void SetEquipmentBackdrop(bool active) =>
             BagBackground.color = active ? new Color32(246,244,248,255) : Color.white;
 
-        // Both pages reuse this prefab. Dissolve to the bag artwork beneath the live
-        // header without enabling stale rows or copying the portrait render target.
-        public async Task CoverRosterAsync(CancellationToken cancellation)
-        {
-            if (!Roster.activeInHierarchy) return;
-            cancellation.ThrowIfCancellationRequested();
-            var cover = Object.Instantiate(BagBackground, Roster.transform, false);
-            try
-            {
-                cover.transform.SetSiblingIndex(rosterHeader.GetSiblingIndex());
-                cover.color = Color.white;
-                cover.raycastTarget = true;
-                var ramp = WindowFade.ForPanel(cover.gameObject.AddComponent<CanvasGroup>(), cancellation);
-                await ramp.EnterAsync(.08f);
-                cancellation.ThrowIfCancellationRequested();
-            }
-            finally
-            {
-                if (cover)
-                {
-                    cover.gameObject.SetActive(false);
-                    Object.Destroy(cover.gameObject);
-                }
-            }
-        }
         internal GameObject Roster => Bindings.Require<GameObject>("roster");
         internal GameButton Back => Bindings.Require<GameButton>("back");
         internal GameText Title => Bindings.Require<GameText>("title");

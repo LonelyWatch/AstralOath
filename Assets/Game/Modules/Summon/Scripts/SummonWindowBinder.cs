@@ -335,11 +335,12 @@ namespace AstralOath.Client.Summon
             }
         }
 
-        private void ShowPortrait(HeroRosterPortrait slot, HomeHeroArt.Hero hero)
+        public Task InitialPortrait { get; private set; } = Task.CompletedTask;
+
+        private Task ShowPortrait(HeroRosterPortrait slot, HomeHeroArt.Hero hero)
         {
-            if (stagedPortraits.Remove(hero.id, out var prepared))
-                _ = slot.ShowAsync(hero, prepared: prepared);
-            else slot.Show(hero);
+            stagedPortraits.Remove(hero.id, out var prepared);
+            return slot.ShowAsync(hero, prepared: prepared);
         }
 
         private bool painting;
@@ -387,8 +388,12 @@ namespace AstralOath.Client.Summon
             HomeHeroArt.Hero featured = null;
             if (!covenant && !string.IsNullOrEmpty(heroId)) heroes.TryGetValue(heroId, out featured);
             bool mainVisible=view.Panel("mainPage").activeInHierarchy;
-            if (mainVisible && featured != null) ShowPortrait(featuredPortrait, featured);
-            else featuredPortrait.SetVisible(false);
+            if (mainVisible && featured != null) InitialPortrait = ShowPortrait(featuredPortrait, featured);
+            else
+            {
+                InitialPortrait = Task.CompletedTask;
+                featuredPortrait.SetVisible(false);
+            }
             view.Panel("featuredBadges").SetActive(featured != null);
             if (featured != null)
                 view.SetFeaturedGrade(banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.templateId == heroId)?.stars
@@ -451,7 +456,7 @@ namespace AstralOath.Client.Summon
                     continue;
                 }
                 card.SetActive(true);
-                ShowPortrait(wishPortraits[index], selected);
+                _ = ShowPortrait(wishPortraits[index], selected);
                 var ownership = view.Text(key + "Owned");
                 ownership.richText = true;
                 ownership.text = "<i angle=18>" + L("wish.unowned_badge") + "</i>";

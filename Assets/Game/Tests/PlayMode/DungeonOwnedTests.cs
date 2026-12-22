@@ -176,6 +176,9 @@ namespace AstralOath.Client.Tests
                 string folder = Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_GEAR_CAPTURE");
                 if (!string.IsNullOrEmpty(folder))
                     render.Capture(new AnchorRenderScope.Frame { state = item.grade, crop = render.Crop(new[] { bounds }) }, folder, null);
+                Assert.That(bounds[2].x-bounds[0].x,Is.LessThan(575),"Use the same narrow card as the shop preview.");
+                Assert.That(bounds[2].y-bounds[0].y,Is.GreaterThan(615));
+                Assert.That(column.GetComponentsInChildren<Image>().Any(image => image.name=="TemplateMainIcon"), Is.True);
                 Assert.That(frame.sprite, Is.SameAs(popup.Require<Image>("popup_" + item.grade).sprite));
                 Assert.That(column.Require<GameText>("name").text, Is.EqualTo(labels.Resolve("home.gear.item.eco3w.name")));
                 Assert.That(column.Require<GameText>("description").text, Is.EqualTo(labels.Resolve("home.gear.item.eco3w.description")));

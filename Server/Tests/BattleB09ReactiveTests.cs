@@ -24,28 +24,33 @@ public sealed class BattleB09ReactiveTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void FullFocusRespondsToDamageButNeverToAnInvincibleHit(bool invincible)
+    [InlineData(null, 5, 0)]
+    [InlineData(BattleStatusKind.Invincible, 5, 0)]
+    [InlineData(BattleStatusKind.Invincible, 4, 0)]
+    [InlineData(BattleStatusKind.Invincible, 0, 1)]
+    [InlineData(BattleStatusKind.Barrier, 4, 0)]
+    public void TeamFocusCountsAnAttackEvenWhenItDealsNoHealthLoss(BattleStatusKind? protection, int opening, int remaining)
     {
         var hit = S("enemy.s1", 1, "one_enemy", true);
         var passive = S("hero.s2", 2, "passive");
         var follow = S("hero.s6", 6, "all_enemies", true); follow.hidden = true; follow.resourceCost = 5;
         var trigger = E(passive.id, 1, "after_team_attacked", "focus_response", "self", 6); trigger.turns = 1;
         var data = D([hit, passive, follow], [E(hit.id, 1, "impact", "damage"), trigger, E(follow.id, 1, "impact", "damage")]);
-        var match = Match(data, first: "enemy", opening: 5, allies: 1);
-        if (invincible) Seed(match, "ally0", BattleStatusKind.Invincible, 2);
+        var match = Match(data, first: "enemy", opening: opening, allies: 1);
+        if (protection.HasValue) Seed(match, "ally0", protection.Value, 2, protection == BattleStatusKind.Barrier ? 50000 : 0);
+        int health = match.Snapshot.GetUnit("ally0").CurrentHealth;
         var result = Act(match, hit.id, "ally0");
-        Assert.Equal(invincible ? 5 : 0, result.Snapshot.GetUnit("hero").Resource!.Amount);
-        Assert.Equal(invincible ? 0 : 1, result.Events.Count(e => e.SkillId == follow.id && e.Kind == BattleFlowEventKind.Action));
-        if (!invincible)
+        if (protection.HasValue) Assert.Equal(health, result.Snapshot.GetUnit("ally0").CurrentHealth);
+        Assert.Equal(remaining, result.Snapshot.GetUnit("hero").Resource!.Amount);
+        Assert.Equal(remaining == 0 ? 1 : 0, result.Events.Count(e => e.SkillId == follow.id && e.Kind == BattleFlowEventKind.Action));
+        if (remaining == 0)
         {
             var sequence = result.Events.SkipWhile(e => e.SkillId != follow.id).ToArray();
             Assert.Equal(BattleFlowEventKind.ResourceChanged, sequence[1].Kind);
             Assert.Equal(0, sequence[1].Amount);
             Assert.Contains(sequence.Skip(2), e => e.Kind == BattleFlowEventKind.Damage);
         }
-        if (invincible)
+        if (protection == BattleStatusKind.Invincible)
             Assert.Contains(result.Events, e => e.Kind == BattleFlowEventKind.Damage && e.Amount == 0 && e.StatusKind == BattleStatusKind.Invincible);
     }
 

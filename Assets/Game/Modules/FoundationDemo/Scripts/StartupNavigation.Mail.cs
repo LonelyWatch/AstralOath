@@ -121,13 +121,19 @@ namespace AstralOath.Client.FoundationDemo
                 var bound = new HashSet<BindingMap>();
                 var chatBound = new HashSet<BindingMap>();
                 _ = RefreshAccountWalletAsync(scope.Token);
-                BindMailEntries(parent.gameObject, scope, bound);
-                BindChatEntries(parent.gameObject, scope, chatBound);
+                // Cached pages and newly attached content may both carry headers.
+                // Traverse the hierarchy once per phase, sharing the snapshot across binders.
+                BindingMap[] BindEntries()
+                {
+                    var entries = parent.GetComponentsInChildren<BindingMap>(true);
+                    BindMailEntries(entries, scope, bound);
+                    BindChatEntries(entries, scope, chatBound);
+                    return entries;
+                }
+                BindEntries();
                 await open(scope);
                 scope.Token.ThrowIfCancellationRequested();
-                BindMailEntries(parent.gameObject, scope, bound);
-                BindChatEntries(parent.gameObject, scope, chatBound);
-                BindAccountHeaders(scope);
+                BindAccountHeaders(scope, BindEntries());
                 if (waitForReadyFrame) await WaitForReadyFrameAsync(scope.Token);
             });
         }
@@ -144,10 +150,10 @@ namespace AstralOath.Client.FoundationDemo
             } while (Time.frameCount == readyFrame);
         }
 
-        private void BindMailEntries(GameObject root, BindingScope scope, HashSet<BindingMap> bound)
+        private void BindMailEntries(BindingMap[] entries, BindingScope scope, HashSet<BindingMap> bound)
         {
             if (mailSession == null) return;
-            foreach (var map in root.GetComponentsInChildren<BindingMap>(true))
+            foreach (var map in entries)
             {
                 if (map.name != global::AstralOath.Client.Core.NodeLabel.Format("MailEntry") || (mailPortal && map.transform.IsChildOf(mailPortal.transform)) || !bound.Add(map)) continue;
                 MailEntryBinder.Bind(map, scope, mailSession, OpenMailAsync);
@@ -209,7 +215,7 @@ namespace AstralOath.Client.FoundationDemo
                 binder.PresentReward = ShowTransferReward;
                 if (rewards) binder.ExtraItemIcon = rewards.Icon;
                 if (cards) binder.ConfigureGearCards(cards.TemplateIcon);
-                BindChatEntries(loaded.Root, scope, new HashSet<BindingMap>(), pageHeaders: false);
+                BindChatEntries(loaded.Root.GetComponentsInChildren<BindingMap>(true), scope, new HashSet<BindingMap>(), pageHeaders: false);
                 initialize = binder.InitializeAsync(scope.Token);
             });
             try { await initialize; }

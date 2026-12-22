@@ -53,9 +53,10 @@ namespace AstralOath.Client.FoundationDemo
                     var binder = new FriendWindowBinder(view,friends,scope,OpenPlayerProfileAsync,Portrait);
                     profileSession.Changed+=binder.ShowPlayer;
                     scope.Add(()=>profileSession.Changed-=binder.ShowPlayer);
-                    BindMailEntries(view.Root,scope,new HashSet<BindingMap>());
-                    BindChatEntries(view.Root,scope,new HashSet<BindingMap>());
-                    BindAccountHeaders(scope,view.Root.transform);
+                    var entries=view.Root.GetComponentsInChildren<BindingMap>(true);
+                    BindMailEntries(entries,scope,new HashSet<BindingMap>());
+                    BindChatEntries(entries,scope,new HashSet<BindingMap>());
+                    BindAccountHeaders(scope,entries);
                     opening=binder.OpenAsync(menus,()=>windows.CloseOverlay(FriendWindow.Address),profileSession.Self,OpenFriendAccountAsync);
                     _=OptionalSocial(()=>profileSession.ReadAsync(null,scope.Token));
                 });

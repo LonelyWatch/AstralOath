@@ -563,16 +563,20 @@ namespace AstralOath.Client.Home
         {
             var item = pending.Item;
             var template = art.Find(item.templateId).template;
-            bool selling = pending.Action == "sell";
-            var sale = ui.Sale;
+            // The nested SourceConfirmation handles both transfer and sale. The material
+            // selector still needs its own controls when previewing an enhancement.
+            bool shared = pending.Action == "sell" || pending.Action == "equip";
+            var prompt = ui.Sale;
             var oldTitle = ui.Get<GameText>("ConfirmTitle");
-            oldTitle.transform.parent.gameObject.SetActive(!selling);
-            sale.gameObject.SetActive(selling);
+            oldTitle.transform.parent.gameObject.SetActive(!shared);
+            if (shared) HeroInventory.LayoutInventoryPrompt(prompt,pending.Action == "sell");
+            prompt.gameObject.SetActive(shared);
+            ui.Get<GameButton>("ConfirmShade").targetGraphic.color = new Color(0,0,0,shared ? .96f : .75f);
             DrawSaleRewards(pending.SaleItems);
-            var title = selling ? sale.Require<GameText>("title") : oldTitle;
-            var body = selling ? sale.Require<GameText>("body") : ui.Get<GameText>("ConfirmText");
-            var confirm = selling ? sale.Require<GameButton>("confirm") : ui.Action("confirm");
-            if (selling) sale.Require<GameButton>("cancel").interactable = !busy;
+            var title = shared ? prompt.Require<GameText>("title") : oldTitle;
+            var body = shared ? prompt.Require<GameText>("body") : ui.Get<GameText>("ConfirmText");
+            var confirm = shared ? prompt.Require<GameButton>("confirm") : ui.Action("confirm");
+            if (shared) prompt.Require<GameButton>("cancel").interactable = !busy;
             title.text = locale.Resolve(Prefix + pending.Action);
             ui.Get<GameObject>("Materials").SetActive(pending.Action == "enhance");
             if (pending.Action == "enhance")

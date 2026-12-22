@@ -151,6 +151,93 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator OrdinaryGainCuesWaitForSkillEndThenStackAtBodyCenterAboveHud()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var unit = ((IDictionary)Field(simulation, "views"))["ally-1"];
+            var actor = (BattlePreviewActor)unit.GetType().GetProperty("Actor", Instance).GetValue(unit);
+            var words = Field(unit, "effectWords");
+            var layer = (RectTransform)Field(words, "layer");
+            var camera = (Camera)Field(simulation, "camera");
+            Call(words, "Clear");
+            simulation.GetType().GetField("actionDuration", Instance).SetValue(simulation, .9f);
+            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .4f);
+            Call(simulation, "Present", Event(501, BattleFlowEventKind.StatusApplied, BattleActionOrigin.Primary, false, status: BattleStatusKind.SpeedUp));
+            Call(simulation, "Present", Event(502, BattleFlowEventKind.StatusApplied, BattleActionOrigin.Primary, false, status: BattleStatusKind.Immunity));
+            Call(simulation, "ShowDueFeedback");
+            var active = (IList)Field(words, "active");
+            Assert.That(active.Count, Is.Zero, "Ordinary status captions interrupt the skill.");
+            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .9f);
+            Call(simulation, "ShowDueFeedback");
+            Call(unit, "TickEffectWords", .18f);
+            Call(Field(simulation, "actionFeedback"), "Tick", .18f);
+            Call(unit, "LateTick", camera);
+            Assert.That(active.Count, Is.EqualTo(2));
+            var canvas = layer.GetComponent<Canvas>();
+            Assert.That(canvas && canvas.overrideSorting && canvas.sortingOrder > canvas.rootCanvas.sortingOrder, Is.True);
+            var point = RectTransformUtility.WorldToScreenPoint(canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+                ? null : canvas.rootCanvas.worldCamera, layer.position);
+            object[] target = { "target", Vector3.zero };
+            Assert.That(Call(actor, "TryGetPresentationAnchor", target), Is.True);
+            Assert.That(Vector2.Distance(point, camera.WorldToScreenPoint((Vector3)target[1])), Is.LessThan(3f));
+            Assert.That(layer.GetChild(0).position.y, Is.GreaterThan(layer.GetChild(1).position.y));
+            foreach (string effect in new[] { "stse_speed_up", "stse_immune_weak" })
+            {
+                var cue = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback " + effect));
+                Assert.That(cue && cue.gameObject.activeInHierarchy, Is.True, effect);
+            }
+            yield return Capture("body-status-stack");
+            // A dungeon boss has no floating health plate, but still shows its effects.
+            Call(unit, "SetBossMarkerHidden", true);
+            Call(unit, "LateTick", camera);
+            Assert.That(layer.gameObject.activeInHierarchy, Is.True);
+            Assert.That(layer.GetComponentInParent<Canvas>().overrideSorting, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator RemovingStatusPlaysShortParticleBurstAtRecipient()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var roots = scene.GetRootGameObjects();
+            var host = roots.Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var cues = Field(simulation, "actionFeedback");
+            var views = (IDictionary)Field(simulation, "views");
+            var actors = new[] { "ally-1", "enemy-1" }.Select(id =>
+                (BattlePreviewActor)views[id].GetType().GetProperty("Actor", Instance).GetValue(views[id])).ToArray();
+            Call(simulation, "Present", Event(600, BattleFlowEventKind.StatusRemoved, BattleActionOrigin.Primary,
+                false, status: BattleStatusKind.AttackUp, statusTurns: 1));
+            Call(simulation, "ShowDueFeedback");
+            Assert.That(actors[0].transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback stse_del_buff")), Is.Null,
+                "Natural expiration must not produce a dispel burst.");
+            Call(simulation, "Present", Event(601, BattleFlowEventKind.StatusRemoved, BattleActionOrigin.Primary,
+                false, status: BattleStatusKind.AttackUp, sourceId: "enemy-1"));
+            Call(simulation, "Present", Event(602, BattleFlowEventKind.StatusRemoved, BattleActionOrigin.Primary,
+                false, status: BattleStatusKind.DefenseDown, sourceId: "enemy-2", targetId: "enemy-1"));
+            Call(simulation, "ShowDueFeedback");
+            Call(cues, "Tick", .18f);
+            var bursts = actors.Select((actor, i) => actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path(
+                "Native Feedback stse_del_" + (i == 0 ? "buff" : "debuff")))).ToArray();
+            foreach (var burst in bursts)
+            {
+                Assert.That(burst && burst.gameObject.activeInHierarchy, Is.True);
+                Assert.That(burst.GetComponentsInChildren<MeshFilter>().Sum(m => m.sharedMesh.vertexCount), Is.GreaterThan(0));
+            }
+            yield return Capture("dispel-and-cleanse");
+            Call(cues, "Tick", .3f);
+            yield return Capture("dispel-and-cleanse-tail");
+            Call(cues, "Tick", 4f);
+            Assert.That(bursts.All(x => !x.gameObject.activeSelf), Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator ActualHealingAndAttackBuffRenderAtTheirOwnSourceBones()
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
@@ -207,6 +294,8 @@ namespace AstralOath.Client.Tests
             Assert.That(health.canvas.rootCanvas.sortingOrder, Is.GreaterThan(treatment.Max(renderer => renderer.sortingOrder)),
                 "The health and feedback HUD must remain in front of the treatment.");
             yield return Capture("healing-with-hp-and-digits");
+            Assert.That(treatment.Any(r => r.sharedMaterial.GetFloat("_PresentationOpacity") < .6f), Is.True,
+                "Additive glow must not bleach the recipient.");
 
             void AssertAtBone(Transform effect, BattlePreviewActor recipient, string bone)
             {
@@ -441,12 +530,14 @@ namespace AstralOath.Client.Tests
             }
         }
         private static BattleFlowEvent Event(ulong sequence, BattleFlowEventKind kind, BattleActionOrigin origin, bool burn,
-            int amount = 0, BattleStatusKind? status = null, int statusTurns = 2, int statusStrength = 10)
+            int amount = 0, BattleStatusKind? status = null, int statusTurns = 2, int statusStrength = 10,
+            string sourceId = "ally-1", string targetId = "ally-1")
         {
             var ctor = typeof(BattleFlowEvent).GetConstructors(Instance).Single();
             var values = ctor.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : p.ParameterType == typeof(ulong) ? (object)sequence : p.ParameterType == typeof(int) ? 1 : (object)kind).ToArray();
-            var named = new Dictionary<string, object> { ["sequence"] = sequence, ["kind"] = kind, ["sourceId"] = "ally-1", ["targetId"] = "ally-1", ["origin"] = origin, ["useSoulBurn"] = burn };
+            var named = new Dictionary<string, object> { ["sequence"] = sequence, ["kind"] = kind, ["sourceId"] = sourceId, ["targetId"] = targetId, ["origin"] = origin, ["useSoulBurn"] = burn };
             named["amount"] = amount;
+            if (status.HasValue) named["statusKind"] = status.Value;
             if (status.HasValue)
                 named["status"] = Activator.CreateInstance(typeof(BattleStatusSnapshot), Instance, null, new object[] { status.Value, statusTurns, statusStrength }, null);
             foreach (var p in ctor.GetParameters()) if (named.TryGetValue(p.Name, out var value)) values[p.Position] = value;

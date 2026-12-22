@@ -148,7 +148,7 @@ namespace AstralOath.Client.Arena
                 TrimParked();
                 var publish=firstFrame;
                 firstFrame=null;
-                var opening=publish==null?null:new List<Task>(4);
+                var opening=publish==null?null:new List<Task<bool>>(4);
                 for(int i=0;i<4;i++)
                 {
                     // A failed preparation must not leave the previous model or
@@ -160,11 +160,18 @@ namespace AstralOath.Client.Arena
                     affinity.sprite=hero?.levelBackground;affinity.enabled=affinity.sprite;
                     if(hero!=null)HeroLevelBadgeBinder.Show(badge,hero.level);
                     if(hero==null)continue;
-                    models[i]??=new Model(hero,slotsForModels[i],characters,scope);
-                    var load=models[i].Load(scope.Token);
-                    opening?.Add(load);
+                    if(opening==null)continue;
+                    var model=models[i]=new Model(hero,slotsForModels[i],characters,scope,preparing:true);
+                    opening.Add(OpenSlot(model,i));
                 }
-                publish?.Invoke(DrawInitialTeam(models,opening,scope.Token));
+                publish?.Invoke(WaitForOpening(opening,scope.Token));
+            }
+            async Task<bool> OpenSlot(Model model,int slot)
+            {
+                if(!await PrepareModel(model,scope.Token))return false;
+                // A previous selection or a late completion must never overwrite a newer seat.
+                if(scope.Token.IsCancellationRequested||models[slot]!=model)return false;
+                return model.Portrait.ResumeFormation(slotsForModels[slot]);
             }
             async Task<bool> PrepareModel(Model model,CancellationToken token)
             {
@@ -280,10 +287,9 @@ namespace AstralOath.Client.Arena
             };
         }
 
-        static async Task<bool> DrawInitialTeam(Model[] current,List<Task> loads,CancellationToken owner)
+        static async Task<bool> WaitForOpening(List<Task<bool>> loads,CancellationToken owner)
         {
             if(loads.Count==0)return true;
-            var initial=(Model[])current.Clone();
             using var limit=CancellationTokenSource.CreateLinkedTokenSource(owner);
             try
             {
@@ -296,17 +302,7 @@ namespace AstralOath.Client.Arena
                     await Task.WhenAny(loaded,timeout);
                 }
                 owner.ThrowIfCancellationRequested();
-                if(!loaded.IsCompleted)return false;
-                await loaded;
-                Canvas.ForceUpdateCanvases();
-                owner.ThrowIfCancellationRequested();
-                bool ready=true;
-                for(int i=0;i<initial.Length;i++)
-                {
-                    if(current[i]!=initial[i])return false;
-                    if(initial[i]!=null&&!initial[i].DrawFirstFrame())ready=false;
-                }
-                return ready;
+                return loaded.IsCompleted && (await loaded).All(ready=>ready);
             }
             finally{limit.Cancel();}
         }

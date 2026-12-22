@@ -106,8 +106,13 @@ namespace AstralOath.Client.Common
                 }
                 // The selected strip always owns five cells. The Binder supplies up to four
                 // materials today; keeping the fifth cell does not invent another material.
-                Vector2 cell = new Vector2(page.x * .046f, page.y * .125f);
-                float stripLeft = page.x * .361f, pitch = page.x * .053f, stripTop = page.y * .608f;
+                // Keep the slots centred under the dial. Aspect ratios wider than 16:9 must
+                // not stretch the strip or the square icons across the entire centre column.
+                float scale = Mathf.Min(page.x / 1920f, page.y / 1080f);
+                Vector2 cell = new Vector2(81f * scale, page.y * .104f);
+                float pitch = 93f * scale;
+                float stripLeft = page.x * .49f - (cell.x + pitch * (slots.Length - 1)) * .5f;
+                float stripTop = page.y * .6185f;
                 for (int i = 0; i < slots.Length; i++)
                 {
                     var slot = slots[i]; Box(slot.root, Center, cell, stripLeft + pitch * i, stripTop);

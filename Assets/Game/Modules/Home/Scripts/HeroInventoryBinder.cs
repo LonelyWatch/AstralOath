@@ -179,13 +179,10 @@ namespace AstralOath.Client.Home
             await Task.WhenAll(LoadHeroes(),
                 artifacts?.PreloadAsync(scope.Token,initialArtifacts) ?? Task.CompletedTask,
                 equipment?.LoadAsync(initialEquipment,scope.Token) ?? Task.CompletedTask);
-            if (roster && !scope.Token.IsCancellationRequested)
-            {
-                // The star field is already visible as the portrait and equipment come in.
-                var composition = view.Root.GetComponent<BindingMap>().Require<RectTransform>("rosterComposition");
-                listEntrance.Play(composition, Vector2.zero, .22f, .06f);
-            }
         }
+
+        // The page curtain fades the whole roster once the first portrait is ready.
+        public Task InitialPortrait => portraitReady;
 
         private int Columns => roster && expanded ? 4 : 1;
         // Video64.509s fitting, not serialized source fields. Keep a fixed card design

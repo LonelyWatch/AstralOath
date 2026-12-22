@@ -2,6 +2,16 @@
 
 背包与装备强化使用的 2 至 5 级材料底框由 Common 的 ItemCard 图集持有。界面作者使用 `ArenaUiBuilder.InventoryFramePath` 选图，原有背包 1 级底框和各项精灵 GUID 保持不变。
 
+## 养成页面与穿戴确认
+
+觉醒星空的渲染面延伸到账号栏后方，星座节点和点击区仍在标题栏下方。英雄锁定使用白色闭锁图标，收藏与代表英雄继续使用各自的选中底板。
+
+装备强化的五个材料格由 `EnhanceMatLayout` 以表盘为中心布局。1920 × 1080 画布的格宽为 81，中心距为 93，超宽屏按高度限制总宽。背包和英雄的强化入口共用此布局。
+
+跨英雄转移神器和单件装备时，使用背包内嵌的 `SourceConfirmation`。装备在首次需要时创建独立实例，保留原佩戴者、将卸下的装备和属性差值。只有出售神器时为收益图标预留空间。管理页继续使用带战斗力对比的分支。预览和取消均不提交请求。
+
+`HeroActionUiTests`、`EquipmentEnhancementPresentationTests`、`WornEquipmentTransferUsesTheCommonConfirmation` 与 `WornArtifactTransferUsesTheCommonConfirmation` 可离线检查这些行为。单部位转移冲突和重试另有联机用例。
+
 ## 通用装备预览
 
 未持有装备的预览以菱形细线分隔评分和套装，描述区支持三行。保留已持有装备的锁、穿戴与强化区域。怪物卡的模型取景仅在副本敌人详情按待机网格适配。更多菜单的好友入口使用独立按下图，由 `Tools/Home/ImportFriendPress.py` 维护该单项资源。

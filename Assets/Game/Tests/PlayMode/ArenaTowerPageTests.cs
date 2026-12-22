@@ -264,6 +264,12 @@ namespace AstralOath.Client.Tests
                 Assert.That(Division("银牌V").Require<GameText>("weeklyMedals").text, Is.EqualTo("40"));
                 await Capture("RanksAvailable");
                 var bronze = Division("铜牌IV");
+                foreach (var key in new[]{"weeklySkystones","weeklyMedals","value"})
+                {
+                    var amount=bronze.Require<GameText>(key);
+                    Assert.That(amount.fontSharedMaterial.IsKeywordEnabled("UNDERLAY_ON"), Is.True, key);
+                    Assert.That(amount.fontSize, Is.LessThanOrEqualTo(22), key);
+                }
                 var gift = bronze.Require<GameButton>("claim");
                 Assert.That(bronze.GetComponentsInChildren<GameButton>(true),Is.EqualTo(new[] {gift}));
                 Assert.That(gift.image.sprite.name,Is.EqualTo("ItembgStuff3"));

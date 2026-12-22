@@ -1005,7 +1005,8 @@ namespace AstralOath.Client.Tests
             yield return Capture("artifact-equip-picker", 1478, 720);
             if (page.Require<GameButton>("equip").gameObject.activeInHierarchy)
                 Click(page, "equip");
-            if (map.Require<GameObject>("artifactConfirmation").activeInHierarchy) Click(map,"artifactAction_confirm");
+            if (map.Require<GameObject>("artifactConfirmation").activeInHierarchy)
+                Click(map.Require<BindingMap>("artifactSaleConfirm"),"confirm");
             yield return Wait(() => map.Require<Image>("artifactSlotImage").sprite == emblem, "Equipped slot must show the newly equipped emblem.");
             if (page.gameObject.activeInHierarchy) Click(page,"back");
             Click(map,"artifactSlot");

@@ -208,10 +208,6 @@ namespace AstralOath.Shared.Battle
                         if (actor.Statuses.Any(item => IsHarmful(item.Kind)) && Roll(random, actor.ArtifactValue))
                             CleanseArtifact(actor, actor);
                         break;
-                    case "single_attack_target_mark":
-                        if (target?.Alive == true)
-                            TryArtifactDebuff(actor, target, hits[target.Id], BattleStatusKind.Targeted, 2, 1500);
-                        break;
                     case "attack_stun":
                         foreach (var victim in targets.Where(unit => unit.Alive && hits.ContainsKey(unit.Id)))
                             TryArtifactDebuff(actor, victim, hits[victim.Id], BattleStatusKind.Stun, 1, 0);

@@ -50,18 +50,6 @@ namespace AstralOath.Client.Home
             }
             saleTools.Require<GameText>("autoText").Bind(locale, scope, "home.heroAction.auto");
             saleTools.Require<GameText>("sellText").Bind(locale, scope, Prefix + "sell");
-            var prompt = ui.Sale;
-            // This sale variant has a heading above the divider, then the question and item cells.
-            // Only its instance replaces the standard two-line confirmation layout.
-            prompt.GetComponent<BannerTextLayout>().Configure(prompt, BannerTextLayout.Section.Rewards);
-            ((RectTransform)prompt.transform).sizeDelta = new Vector2(0, 647);
-            var title = prompt.Require<GameText>("title");
-            title.color = new Color32(244,244,244,255);
-            title.fontSize = 47;
-            title.fontStyle = FontStyles.Bold;
-            prompt.Require<GameText>("body").fontSize = 30;
-            prompt.Require<GameText>("confirmLabel").margin = new Vector4(0,-4,0,4);
-            prompt.Require<GameText>("cancelLabel").margin = new Vector4(0,-4,0,4);
             foreach (string key in new[] { "gold", "powder", "count" })
             {
                 var text = saleTools.Require<GameText>(key);
@@ -243,7 +231,6 @@ namespace AstralOath.Client.Home
 
         private void DrawSaleRewards(ArtifactInventoryItem[] items)
         {
-            ui.Get<GameButton>("ConfirmShade").targetGraphic.color = new Color(0,0,0,items != null ? .96f : .75f);
             saleRewards.gameObject.SetActive(items != null);
             if (items == null) return;
             var (gold,powder) = Proceeds(items);

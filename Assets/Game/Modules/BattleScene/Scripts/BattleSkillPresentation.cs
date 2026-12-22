@@ -65,6 +65,7 @@ namespace AstralOath.Client.BattleScene
         private sealed class SessionCache
         {
             internal readonly SourceLayerOrder Layers = new SourceLayerOrder();
+            internal SourceLayerOrder ChaseBackdrop;
             internal readonly Dictionary<string, JObject> Documents = new Dictionary<string, JObject>(StringComparer.Ordinal);
             internal readonly Dictionary<string, SkeletonPlayerSource> Skeletons = new Dictionary<string, SkeletonPlayerSource>(StringComparer.Ordinal);
             internal readonly Dictionary<string, BattleSkeletonMetadata> Metadata = new Dictionary<string, BattleSkeletonMetadata>(StringComparer.Ordinal);
@@ -276,6 +277,17 @@ namespace AstralOath.Client.BattleScene
             cache.PreparedAssets.Add(key);
         }
 
+        // A new attack can take control of this actor as its target on the same tick.
+        // Keep the pose on the stage clock until the actual return-to-idle mix completes.
+        internal float IncludeIdleRecovery(float duration)
+        {
+            if (!caster || !choreographyEnd.HasValue) return duration;
+            Schedule(choreographyEnd.Value, caster.PlayBattleIdle);
+            choreographyEnd += BattlePreviewActor.IdleRecoveryMixSeconds;
+            FullDuration = Mathf.Max(FullDuration, choreographyEnd.Value);
+            return Mathf.Max(duration, choreographyEnd.Value);
+        }
+
         public (float ImpactSeconds, float Duration) Begin(string presentationId, BattlePreviewActor actor,
             BattlePreviewActor primaryTarget, IReadOnlyList<BattlePreviewActor> targets)
         {
@@ -305,7 +317,7 @@ namespace AstralOath.Client.BattleScene
                 cinematic.ReturnToBaseline(.2f);
                 float end = Mathf.Max(duration, impact + .15f);
                 FullDuration = end;
-                Schedule(end, EndAction);
+                choreographyEnd = end;
                 if (primary) Schedule(impact, () => Cfx(BasicHit, primary, recipients, 5, 1f, Vector2.zero, true));
                 return (impact, end);
             }
@@ -635,11 +647,20 @@ namespace AstralOath.Client.BattleScene
                 {
                     string from = (string)node["from"];
                     float start = string.IsNullOrEmpty(from) ? 0f : EventTime(animation, from);
-                    float end = EventTime(animation, (string)node["to"]);
+                    string to = (string)node["to"];
+                    float end = EventTime(animation, to);
+                    // All four skeleton rigs mark jump_forward contact with dust at
+                    // 0.6333s. Their second skill leaves the end open until 0.6666s.
+                    string graphId = (string)graph["id"];
+                    if (end < 0f && to == "landing" &&
+                        ((animation == "jump_forward" && graphId?.StartsWith("c_skeleton_", StringComparison.Ordinal) == true) ||
+                         (graphId == "c_rose_skill_01" && animation is "jump_forward" or "jump_back")))
+                        end = EventTime(animation, "dust");
                     if (start >= 0f && end < 0f)
                     {
                         end = model?.Duration(animation) ?? caster.GetBattleAnimationDuration(animation);
-                        WarnSource($"Missing {animation}/{node["to"]}; the scope ends with the original clip.");
+                        if (!string.IsNullOrEmpty(to))
+                            WarnSource($"Missing {animation}/{to}; the scope ends with the original clip.");
                     }
                     if (end >= 0f) finish = Mathf.Max(at, animationStart + end);
                     else Warn("Missing source ANI_SCOPE end event " + animation + "/" + node["to"]);
@@ -987,6 +1008,11 @@ namespace AstralOath.Client.BattleScene
         private bool HasSpineAction(string key, BattleSkeletonMetadata skeleton, string name)
         {
             if (name != null && skeleton.Durations.ContainsKey(name)) return true;
+            // These rigs use Fire as a strike marker while STG HIT already drives
+            // the impacts. Never rewind their playing animation at the marker.
+            if (name == "Fire" && key is "effect/aming_skill_02_pillar.scsp" or "effect/wildred_sk1_target.scsp"
+                or "effect/cecilia_skill_02_new.scsp" or "effect/undead_candle_eff.scsp"
+                or "effect/eff_magic_dark_01.scsp") return false;
             WarnSource($"Unmapped CFX action '{name}' in '{key}'.");
             return false;
         }
@@ -1387,7 +1413,29 @@ namespace AstralOath.Client.BattleScene
             // The gem replaces Schniel at his own position before the party-wide burst.
             if (!location.HasValue && source == "schniel_skeff_sk2_2.cfx") location = 11;
             // Confirmed screen cues use the authored 216-unit vertical offset without an actor location.
-            if (!location.HasValue && !fullSky && (offset.y != 216f || !string.IsNullOrEmpty(anchorName)))
+            // Violet's closing petals cover the screen after LAYOUT resets, even
+            // as the target moves. Keep their own (280,390) screen offset.
+            bool petals = IsVioletSlash && source == "violetto_m_skill_03_last_particle.cfx" && string.IsNullOrEmpty(anchorName);
+            bool chaseBackdrop = currentPresentationId == "c_celine_skill_03" && string.IsNullOrEmpty(anchorName)
+                && source is "celine_skill2_bg.cfx" or "celine_skill3_3_bg.cfx";
+            // The S3 star is on the center line in V16 (31:13.973 + frame 63).
+            // Only the individual blasts (eff_05) use each target's location.
+            bool starfield = currentPresentationId == "c_elena_skill_03" && string.IsNullOrEmpty(anchorName)
+                && source is "ellena_sk03_eff_02.cfx" or "ellena_sk03_eff_03.cfx" or "ellena_sk03_eff_04.cfx";
+            // S2 opens its burst at 2.2 s, after CAM 18 switches to the allied formation at 2.166 s.
+            if (!location.HasValue && currentPresentationId == "c_elena_skill_02" &&
+                string.IsNullOrEmpty(anchorName) && source == "ellena_sk02_target.cfx") location = 32;
+            if (!location.HasValue && starfield)
+            {
+                // The star rig's pivot is +932.26. Its 720-high sky uses a horizon
+                // 30% below viewport center, separate from the recipients' ground.
+                float fit = source == "ellena_sk03_eff_02.cfx" ? 720f / 1080f : 1f;
+                CfxLayered(source, primary, targets, null, Number(node, "scale", 1f) * fit,
+                    offset + new Vector2(0f, -324f), false, disableAutoFlipX: disableAutoFlipX, layerContext: node);
+                return;
+            }
+            if (!location.HasValue && !fullSky && !petals && !chaseBackdrop &&
+                (offset.y != 216f || !string.IsNullOrEmpty(anchorName)))
             {
                 WarnSource($"EFFECT {node["guid"]} has no confirmed default location. Using the primary target.");
                 location = 5;
@@ -1527,12 +1575,23 @@ namespace AstralOath.Client.BattleScene
                     return;
                 }
                 var parts = primitives.OfType<JObject>().Select(ReadPrimitive).Where(part => part != null).ToArray();
+                // B2 has local z=-1500 and belongs with B behind the chase, even
+                // though it omits the global depth. ReadPrimitive returns a clone.
+                if (key == "effect/celine_skill3_3_bg.cfx")
+                    foreach (var part in parts)
+                        if ((string)part["source"] == "celine_skill3_3_b2" && part["globalZ"] == null && Number(part, "z") < 0)
+                            part["globalZ"] = -1f;
                 var depths = parts.Select(part => Number(part, "globalZ", 1f)).Distinct().OrderBy(depth => depth).ToArray();
                 var behind = depths.Where(depth => depth < 0f).ToArray();
                 var inFront = depths.Where(depth => depth >= 0f).ToArray();
                 float side = caster.FacingDirection;
                 var links = new CfxLinkGroup(parts, WarnSource); cfxLinks.Add((effectId, links));
-                links.EnableLayersWithSourcePlanes(cache.Layers,cache.Layers.CreateOwner(root,null,new SourceLayerAnchor(0,65,3000),WarnSource),layerContext,true,cinematic==null?null:new Func<float,Renderer,Func<Material,bool>,SourceLayerAnchor?>(cinematic.ResolveSourceGlobalPlane));
+                // The two chase backgrounds are absolute screen layers. Isolate their
+                // ranks from the blade's actor-relative layers throughout the chase.
+                bool backdrop = key is "effect/celine_skill3_3_bg.cfx" or "effect/celine_skill2_bg.cfx";
+                var domain = backdrop ? (cache.ChaseBackdrop ??= new SourceLayerOrder()) : cache.Layers;
+                links.EnableLayersWithSourcePlanes(domain,domain.CreateOwner(root,null,new SourceLayerAnchor(0,65,3000),WarnSource),
+                    layerContext,true,cinematic==null?null:new Func<float,Renderer,Func<Material,bool>,SourceLayerAnchor?>(ResolveEffectPlane));
                 int sourceIndex=0;
                 foreach (var part in parts)
                 {
@@ -1634,7 +1693,7 @@ namespace AstralOath.Client.BattleScene
                     : cache.Layers.CreateOwner(anchor, () => anchor ? anchor.PresentationRenderer : null,
                         new SourceLayerAnchor(0, 55, 3000), WarnSource);
                 links.EnableLayersWithSourcePlanes(cache.Layers, owner, layerContext, false,
-                    cinematic == null ? null : new Func<float, Renderer, Func<Material, bool>, SourceLayerAnchor?>(cinematic.ResolveSourceGlobalPlane));
+                    cinematic == null ? null : new Func<float, Renderer, Func<Material, bool>, SourceLayerAnchor?>(ResolveEffectPlane));
                 int sourceIndex=0;
                 foreach (var raw in primitives.OfType<JObject>())
                 {
@@ -2084,6 +2143,9 @@ namespace AstralOath.Client.BattleScene
             documents.Add(source, value);
             return value;
         }
+
+        private SourceLayerAnchor? ResolveEffectPlane(float global, Renderer effect, Func<Material,bool> owns) =>
+            cinematic.ResolveEffectPlane(global, effect, owns, currentPresentationId);
 
         private void WarnSource(string message) => Warn(currentPresentationId + ": " + message);
 

@@ -45,6 +45,8 @@ namespace AstralOath.Client.Home
         private long quotedVersion;
         private bool picker, busy, loadFailed;
         private UIPanelBase.Panels panels;
+        private BindingMap transferPrompt;
+        private BindingScope dialogScope;
         private bool? orderByLevelAscending;
         private EquipmentInventoryItem[] Items => snapshot?.items ?? Array.Empty<EquipmentInventoryItem>();
         private string L(string key) => locale.Resolve(Prefix + key);
@@ -87,6 +89,7 @@ namespace AstralOath.Client.Home
         internal void Bind(BindingScope scope)
         {
             panels = new UIPanelBase.Panels(scope.Token);
+            dialogScope = scope;
             void Listen(GameButton button, UnityAction handler)
             {
                 button.onClick.AddListener(handler);
@@ -129,6 +132,9 @@ namespace AstralOath.Client.Home
             scope.Add(() =>
             {
                 api.RemoteInventoryChanged -= OnRemoteInventory;
+                if (transferPrompt) Object.Destroy(transferPrompt.gameObject);
+                transferPrompt = null;
+                dialogScope = null;
                 Clear(cards);
                 itemCards.Clear();
                 Clear(targets);
@@ -391,6 +397,8 @@ namespace AstralOath.Client.Home
             requestId = Guid.NewGuid().ToString("N");
             quotedVersion = snapshot.version;
             targetId = operation == "unequip" ? selected.equippedHeroId : picker ? currentHero()?.instanceId : null;
+            if (transferPrompt) transferPrompt.gameObject.SetActive(false);
+            Get<GameObject>("dialog").GetComponent<Image>().color = new Color(0,0,0,.73f);
             Get<GameObject>("managementQuote").SetActive(Managing);
             Get<GameObject>("ordinaryQuote").SetActive(!Managing);
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), true);
@@ -452,6 +460,47 @@ namespace AstralOath.Client.Home
             {
                 PaintManagementQuote(first,last,lines);
             }
+            else if (equip && !string.IsNullOrEmpty(selected.equippedHeroId))
+            {
+                ShowTransferQuote(lines);
+            }
+        }
+
+        private void ShowTransferQuote(List<string> lines)
+        {
+            var dialog = Get<GameObject>("dialog");
+            if (!transferPrompt)
+            {
+                // Clone the inventory's nested SourceConfirmation only when a transfer is requested.
+                // The two inventories keep independent controls, callbacks and in-flight requests.
+                transferPrompt = Object.Instantiate(page.Require<BindingMap>("artifactSaleConfirm"),dialog.transform,false);
+                HeroInventory.LayoutInventoryPrompt(transferPrompt,false);
+                transferPrompt.Require<GameButton>("cancel").interactable = true;
+                transferPrompt.Require<GameButton>("confirm").interactable = true;
+                transferPrompt.Require<GameButton>("cancel").BindForWindow(dialogScope,CloseDialog);
+                transferPrompt.Require<GameButton>("confirm").BindBack(dialogScope,() =>
+                    busy || targetId == null ? Task.CompletedTask : SubmitAsync(dialogScope.Token));
+                transferPrompt.Require<GameText>("cancelLabel").Bind(locale,dialogScope,Prefix+"cancel");
+                transferPrompt.Require<GameText>("confirmLabel").Bind(locale,dialogScope,Prefix+"confirm");
+                var title = transferPrompt.Require<GameText>("title");
+                title.enableAutoSizing = true;
+                title.fontSizeMin = 21;
+                title.fontSizeMax = 35;
+                var body = transferPrompt.Require<GameText>("body");
+                body.enableAutoSizing = true;
+                body.fontSizeMin = 16;
+                body.fontSizeMax = 28;
+            }
+            Get<GameObject>("ordinaryQuote").SetActive(false);
+            dialog.GetComponent<Image>().color = new Color(0,0,0,.96f);
+            transferPrompt.Require<GameText>("title").text = Get<GameText>("summary").text;
+            // Keep both the wearer note and all actual attribute changes, even on a narrow screen.
+            int columns = lines.Count > 5 ? 2 : 1;
+            var rows = new List<string>();
+            for (int i = 0; i < lines.Count; i += columns)
+                rows.Add(string.Join("　　　",lines.Skip(i).Take(columns)));
+            transferPrompt.Require<GameText>("body").text = string.Join("\n",rows);
+            transferPrompt.gameObject.SetActive(true);
         }
 
         private void CloseDialog()
@@ -499,6 +548,8 @@ namespace AstralOath.Client.Home
                 else
                 {
                     Get<GameText>("change").text = L("failed");
+                    if (transferPrompt && transferPrompt.gameObject.activeInHierarchy)
+                        transferPrompt.Require<GameText>("body").text = L("failed");
                     Get<GameText>("manageChange").text = L("failed");
                     SetSingleSlotFeedback(L("failed"));
                     Get<GameButton>("confirm").interactable = true;

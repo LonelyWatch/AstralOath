@@ -22,6 +22,35 @@ namespace AstralOath.Tests
             Assert.That(shot.Notes.Where(note=>note.Contains("Missing source event")), Is.Empty);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ElenaSkyDoesNotAttachToThePrimaryTarget(bool right)
+        {
+            using var shot = new Shot("c1091", "c_elena_skill_03", right, 960, true);
+            shot.SeekPlayback(3.6f);
+            var sky = shot.Effect("ellena_sk03_eff_02").transform;
+            var star = shot.View(sky.TransformPoint(Vector3.up * 9.3226f));
+            Assert.That(star.x, Is.EqualTo(.5f).Within(.025f));
+            Assert.That(star.y, Is.EqualTo(.78f).Within(.04f));
+            if (!right) shot.Capture("Elena");
+            shot.SeekStage(shot.MainEnd - .01f);
+            Assert.That(shot.Notes.Where(note => note.Contains("has no confirmed default location")), Is.Empty);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ElenaHealingBurstUsesThePartyShot(bool right)
+        {
+            using var shot = new Shot("c1091", "c_elena_skill_02", right, 960, true);
+            shot.SeekPlayback(34f / 15f);
+            var burst = shot.View(shot.Effect("ellena_sk02_eff_target").transform.position);
+            Assert.That(burst.x, Is.InRange(.04f, .96f));
+            Assert.That(burst.y, Is.InRange(.05f, .95f));
+            if (!right) shot.Capture("ElenaHeal");
+            shot.SeekStage(shot.MainEnd - .01f);
+            Assert.That(shot.Notes.Where(note => note.Contains("has no confirmed default location")), Is.Empty);
+        }
+
         [Test]
         public void VioletStageNotesStayAvailableWithoutRuntimeWarningSpam()
         {
@@ -97,6 +126,8 @@ namespace AstralOath.Tests
             }
             internal float MainEnd => (float)type.GetProperty("MainStageDuration", Members).GetValue(session);
             internal string[] Notes => ((System.Collections.Generic.IEnumerable<string>)type.GetProperty("Diagnostics", Members).GetValue(session)).ToArray();
+            internal void SeekPlayback(float elapsed) =>
+                Seek((float)type.GetMethod("PlaybackCursor", Members).Invoke(session, new object[] { 0f, elapsed }));
             internal void Seek(float t) => type.GetMethod("Seek", Members).Invoke(session, new object[] { t });
             internal void SeekStage(float t) => type.GetMethod("SeekStage", Members).Invoke(session, new object[] { t });
             internal void ReleaseStage()
@@ -263,6 +294,8 @@ namespace AstralOath.Tests
                 Assert.That(Vector3.Distance(blade.transform.position, caster.transform.position), Is.LessThan(.3f));
             }
             shot.SeekStage(5.54f);
+            Assert.That(shot.Notes.Where(message => message.Contains("External source plane rejected") ||
+                message.Contains("Mixed screen/actor") || message.Contains("EFFECT 25 ") || message.Contains("EFFECT 63 ")), Is.Empty);
             Assert.That(Vector3.Distance(home, caster.transform.position), Is.LessThan(.01f));
             Assert.That(Vector3.Distance(victimHome, target.transform.position), Is.LessThan(.01f));
         }

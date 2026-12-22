@@ -79,6 +79,7 @@ namespace AstralOath.Client.Home
             Func<EquipmentInventoryItem, string> gradeName, Func<EquipmentInventoryItem, string> setLabel)
         {
             this.view = view; this.scope = scope; this.locale = locale; this.api = api;
+            view.AlignIngredientCounts();
             panels = new UIPanelBase.Panels(scope.Token);
             this.back = back; this.changed = changed; this.bindCard = bindCard; this.itemName = itemName;
             this.statArt = statArt; this.statValue = statValue; this.gradeName = gradeName; this.setLabel = setLabel;

@@ -51,6 +51,7 @@ namespace AstralOath.Client.Tests
             {
                 ["arena/zh-hans"]="Arena/Configs/arena-zh-hans.json", ["home/main"]="Home/Res/Prefab/HomeWindow.prefab",
                 ["development/gm-window"]="FoundationDemo/Res/Prefab/DevelopmentGmWindow.prefab",
+                [RookieRewardArt.Address]="Home/Res/Attendance/RookieRewardArt.asset",
                 ["mail/window"]="Mail/Res/Prefab/MailWindow.prefab",
                 [FriendWindow.Address]="PlayerProfile/Res/Prefab/FriendWindow.prefab",
                 ["arena/directory"]="Arena/Res/Prefab/ArenaDirectory.prefab", ["arena/create-room"]="Arena/Res/Prefab/ArenaCreateRoom.prefab",
@@ -92,7 +93,7 @@ namespace AstralOath.Client.Tests
             internal readonly TaskCompletionSource<bool> AllowTowerRead = new TaskCompletionSource<bool>();
             internal readonly TaskCompletionSource<bool> AllowFriendRead = new TaskCompletionSource<bool>();
             internal bool CrossOpening, CrossFreeReset, FailFirstArtifact, KeepArenaRoom, SlowDirectory;
-            internal bool HoldTowerRead;
+            internal bool HoldTowerRead, WithRoster;
             internal int InventoryVersion;
             internal int EquipmentVersion = 1;
             internal bool RejectEquipment;
@@ -159,6 +160,7 @@ namespace AstralOath.Client.Tests
                     else if (path == "/api/profile/me") body = "{\"playerId\":\"" + player + "\",\"realmId\":\"test-realm\",\"displayName\":\"Prepared-" + player +
                         "\",\"avatarId\":\"c1001\",\"version\":1,\"isSelf\":true,\"canEdit\":true,\"greetingIsDefault\":true,\"greeting\":\"\",\"representativeConfigured\":false,\"representativeHero\":null," +
                         "\"visibility\":{\"seasonVisible\":true,\"bestVisible\":true},\"rank\":{\"available\":false,\"value\":0},\"seasonRecord\":{\"available\":false,\"visible\":true,\"data\":null},\"bestRecord\":{\"available\":false,\"visible\":true,\"data\":null}}";
+                    else if (path == "/api/attendance/rookie") body = "{\"serviceDay\":\"2030-01-01\",\"completed\":true,\"canClaim\":false}";
                     else if (path == "/api/attendance/merurin") body = "{\"cycle\":1,\"claimedDays\":0,\"consecutiveDays\":0,\"serviceDay\":\"2030-01-01\",\"canClaim\":false,\"rewards\":[]}";
                     else if (path == "/api/chat/preferences") body = "{\"version\":1,\"favoriteChannel\":null,\"notifications\":{\"hero5\":true,\"artifact5\":true,\"guildPromotion\":true,\"generalChat\":true},\"keywords\":[],\"transparentBackground\":false}";
                     else if (path.StartsWith("/api/chat/channels/", StringComparison.Ordinal) && path.EndsWith("/messages", StringComparison.Ordinal) &&
@@ -267,6 +269,8 @@ namespace AstralOath.Client.Tests
                         warmup && CrossFreeReset ? "\"serverTimeUtc\":\"2030-01-01T01:00:00Z\",\"freeResetUtc\":\"2030-01-01T01:00:00.001Z\"," : "";
                     string body = line[1].Contains("summon") ? "{" + schedule + "\"banners\":[{\"id\":\"covenant\",\"entries\":[]}],\"wishHeroes\":[],\"wishArtifacts\":[]}" :
                         "{\"capacity\":" + (1000 + InventoryVersion) + ",\"used\":0,\"version\":1,\"items\":[],\"heroes\":[],\"artifacts\":[],\"materials\":{}}";
+                    if (WithRoster && line[1] == "/api/inventory/heroes")
+                        body = "{\"capacity\":1000,\"used\":1,\"heroes\":[{\"instanceId\":\"Hero\",\"templateId\":\"c1001\",\"level\":1,\"stars\":3}]}";
                     bool fail = FailFirstArtifact && line[1].EndsWith("/artifacts") && Calls.Count(x => x.EndsWith("/artifacts")) == 1;
                     string status = fail ? "503 Unavailable" : "200 OK";
                     if (line[1] == "/api/arena/tower")
@@ -731,6 +735,8 @@ namespace AstralOath.Client.Tests
             Assert.That(cover.activeInHierarchy, Is.False);
         }
 
+        [UnityTest, Timeout(45000)] public IEnumerator HeroBagSwapKeepsTheSharedCurtainUntilContentIsReady() =>
+            Check(false, false, coverBag: true);
         [UnityTest] public IEnumerator HomeReusesLoginResourcesForBagHeroesAndSummon() => Check(false, false);
         [UnityTest, Timeout(30000)] public IEnumerator TowerFirstReadIsCoveredUntilReadyFrame() => Check(false, false, coverTower: true);
         [UnityTest, Timeout(30000)] public IEnumerator FriendEntryCoversFirstReadAndReopens() => Check(false, false, coverFriends: true);
@@ -1017,9 +1023,9 @@ namespace AstralOath.Client.Tests
             Assert.That(condition(), Is.True, message);
         }
 
-        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false, bool coverFriends = false)
+        private static IEnumerator Check(bool cancel, bool fail, bool crossFreeReset = false, bool failFirstArtifact = false, bool recoverRoom = false, bool slowDirectory = false, bool waitInArena = false, bool sampleFade = false, bool gm = false, bool coverTower = false, bool crossOpening = false, bool coverFriends = false, bool coverBag = false)
         {
-            using var server = new ReadServer { CrossOpening = crossOpening, CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower };
+            using var server = new ReadServer { CrossOpening = crossOpening, CrossFreeReset = crossFreeReset, FailFirstArtifact = failFirstArtifact, KeepArenaRoom = recoverRoom, SlowDirectory = slowDirectory, HoldTowerRead = coverTower, WithRoster = coverBag };
             using var owner = new BindingScope(default);
             using var services = new ServiceRegistry(owner.Token);
             using var entry = new FoundationEntry();
@@ -1273,6 +1279,8 @@ namespace AstralOath.Client.Tests
                 yield return ClickReady(home,"bag");
                 yield return WaitForState(() => Page("HeroInventory")?.Require<GameObject>("bag").activeInHierarchy == true,
                     "The bag did not open.");
+                Assert.That(assets.Loaded.Count(address => address == RookieRewardArt.Address), Is.EqualTo(1));
+                beforeClicks++; // Optional inventory reward icons load on the first bag opening.
                 var inventory = Page("HeroInventory");
                 var rows = inventory.Require<ScrollRect>("bagScroll");
                 var sheet = inventory.GetComponent<CanvasGroup>();
@@ -1316,6 +1324,19 @@ namespace AstralOath.Client.Tests
                     "The queued hero route did not reveal the roster.");
                 Assert.That(inventory.gameObject.activeInHierarchy, Is.True);
                 Assert.That(Page("HeroInventory"), Is.SameAs(inventory));
+                if (coverBag)
+                {
+                    var heroHeader = inventory.GetComponentsInChildren<BindingMap>().Single(map =>
+                        AccountHeader.TryGetPage(map, out var page) && page == AccountHeaderPage.Hero);
+                    yield return ClickReady(heroHeader,"bag");
+                    Assert.True(cover.activeInHierarchy,"The isolated blue inventory wallpaper must not replace the live roster.");
+                    var bagRoot=inventory.Require<GameObject>("bag");
+                    yield return WaitForState(()=>bagRoot.activeInHierarchy,"Bag never took over.");
+                    Assert.That(fade.alpha,Is.EqualTo(1f).Within(.001f),"Swap only under an opaque curtain.");
+                    yield return WaitForState(()=>!cover.activeInHierarchy,"Cover remained after the bag was ready.");
+                    Assert.That(rows.content.childCount,Is.GreaterThan(0));
+                    yield break;
+                }
                 if (waitInArena)
                 {
                     yield return new WaitForSecondsRealtime(.15f);
