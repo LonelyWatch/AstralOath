@@ -28,10 +28,52 @@ namespace AstralOath.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
+        private static void ConfigureDivisionArt(RectTransform surface, Transform group, RectTransform row)
+        {
+            SourceOverlay.ApplyPanel(surface.Find("Frame").GetComponent<Image>());
+            var shade = surface.Find("ListShade").GetComponent<Image>();
+            shade.rectTransform.anchoredPosition = new Vector2(-286,-21);
+            shade.rectTransform.sizeDelta = new Vector2(1528,550);
+            shade.fillAmount = .5f;
+            shade.color = new Color32(0,0,0,72);
+            var header = group.Find("Header").GetComponent<Image>();
+            header.color = new Color32(139,189,255,59);
+            SourceOverlay.ApplyPanel(header);
+
+            var entry = row.GetComponent<BindingMap>();
+            var button = entry.Require<GameButton>("claim");
+            var stone = MaterialFrame(ItemFrames.Grade("skystones"));
+            button.image.sprite = stone;
+            row.Find("Skystones").GetComponent<Image>().sprite = stone;
+            row.Find("Medals").GetComponent<Image>().sprite = MaterialFrame(ItemFrames.Grade("mysticMedals"));
+            var parent = (RectTransform)button.transform;
+            var box = (RectTransform)parent.Find("Halo") ?? Area(parent,"Halo",0,0,1,1);
+            var halo = box.GetComponent<ClaimHalo>() ?? box.gameObject.AddComponent<ClaimHalo>();
+            halo.sprite = Load<Sprite>(Common+"Textures/Feedback/UiTouchSpark.png");
+            halo.raycastTarget = false;
+            box.SetSiblingIndex(1);
+            box.gameObject.SetActive(false);
+
+            Bind(row,("name",entry.Require<GameText>("name")),("threshold",entry.Require<GameText>("threshold")),
+                ("claim",button),("crystal",entry.Require<Image>("crystal")),("value",entry.Require<GameText>("value")),
+                ("tick",entry.Require<Image>("tick")),("halo",halo),
+                ("weeklySkystones",entry.Require<GameText>("weeklySkystones")),
+                ("weeklyMedals",entry.Require<GameText>("weeklyMedals")));
+            var legacy = row.Find("ConfirmButton");
+            if (legacy) Object.DestroyImmediate(legacy.gameObject);
+        }
+
         // Reference 03:04–03:12. The panel and row measurements share a 720-high design space.
         private static void ConfigureTowerRanks(BindingMap page)
         {
-            if (page.transform.Find("RankPanel")) return;
+            if (page.transform.Find("RankPanel"))
+            {
+                var existing = page.Require<BindingMap>("rankPanel");
+                var surfaceRoot = (RectTransform)existing.transform.Find("Fit/Surface");
+                ConfigureDivisionArt(surfaceRoot, existing.Require<GameObject>("group").transform,
+                    (RectTransform)existing.Require<GameObject>("row").transform);
+                return;
+            }
             var ink = Load<Material>(SourceOverlay.MaterialPath);
             var pale = new Color32(175, 208, 212, 255);
             var muted = new Color32(182, 183, 186, 255);
@@ -83,9 +125,8 @@ namespace AstralOath.Editor
             scaler.FindProperty("content").objectReferenceValue = surface;
             scaler.FindProperty("authoredHeight").floatValue = 720;
             scaler.ApplyModifiedPropertiesWithoutUndo();
-            var frame = Paint(BoxAt(surface,"Frame",0,10,996,632),
+            Paint(BoxAt(surface,"Frame",0,10,996,632),
                 Load<Sprite>(ShopModule+"Res/Textures/Standalone/Commerce/CashFrame.png"),Color.white,true,true);
-            frame.material = ink;
             var title = LabelAt(surface,"Title",-307,282,288,43,26,Color.white);
             title.fontStyle = FontStyles.Bold;
             var tab = Paint(BoxAt(surface,"Tab",191,284,168,56),Load<Sprite>(ShopModule+"Res/Textures/Commerce/TabSelected.png"),Color.white);
@@ -97,13 +138,11 @@ namespace AstralOath.Editor
             rule.material = ink;
             var dismissText = LabelAt(surface,"Close",0,-333,300,40,17,muted,TextAlignmentOptions.Center);
             // The original list darkens from the emblem boundary, fading towards the right rim.
-            // Draw only the fading third of the existing symmetric catalogue gradient.
-            var shade = Paint(BoxAt(surface,"ListShade",-668,-21,2292,550),
-                ManagementArt("_gradient_side"),new Color32(0,0,0,61));
+            // Draw the right half of the catalogue gradient.
+            var shade = Paint(BoxAt(surface,"ListShade",0,0,0,0),ManagementArt("_gradient_side"),Color.black);
             shade.type = Image.Type.Filled;
             shade.fillMethod = Image.FillMethod.Horizontal;
             shade.fillOrigin = (int)Image.OriginHorizontal.Right;
-            shade.fillAmount = 1f/3f;
             shade.material = ink;
             var viewport = BoxAt(surface,"Viewport",-7,-21,962,550);
             Paint(viewport,null,Color.clear,true);
@@ -130,9 +169,8 @@ namespace AstralOath.Editor
             var caption = LabelAt(group,"League",-383,10,187,34,21,Color.white,TextAlignmentOptions.Center);
             caption.fontStyle = FontStyles.Bold;
             var band = LabelAt(group,"Band",-383,-34,190,56,19,pale,TextAlignmentOptions.Top);
-            var head = Paint(BoxAt(group,"Header",100,175,718,49),
-                Load<Sprite>(Common+"Textures/Formation/Controls/BoxRW2.png"),new Color32(150,198,255,56),sliced:true);
-            head.material = ink;
+            Paint(BoxAt(group,"Header",100,175,718,49),
+                Load<Sprite>(Common+"Textures/Formation/Controls/BoxRW2.png"),Color.white,sliced:true);
             var division = LabelAt(group,"Division",-164,175,155,37,18,muted);
             var rewards = LabelAt(group,"Rewards",130,175,168,40,18,muted,TextAlignmentOptions.Center);
             var weekly = LabelAt(group,"Weekly",302,175,181,50,17,muted,TextAlignmentOptions.Center);
@@ -142,7 +180,7 @@ namespace AstralOath.Editor
             var row = TopBox(surface,"DivisionRow",60);
             var name = LabelAt(row,"Name",-181,0,124,40,19,Color.white);
             var threshold = LabelAt(row,"Threshold",-62,0,106,40,19,pale);
-            var button = Button(BoxAt(row,"Claim",130,0,56,56),Load<Sprite>(SingleRewardRes+"ItemSlot.png"),Color.white);
+            var button = Button(BoxAt(row,"Claim",130,0,56,56),null,Color.white);
             var crystal = Picture((RectTransform)button.transform,"Crystal",Load<Sprite>(Common+"Textures/ItemIcon/Skystones.png"),0,0,1,1,true);
             var value = LabelAt((RectTransform)button.transform,"Amount",0,-21,79,24,16,Color.white,TextAlignmentOptions.Center);
             value.fontSharedMaterial = Load<Material>(Common+"Materials/RewardCount.mat");
@@ -150,20 +188,9 @@ namespace AstralOath.Editor
                 Load<Sprite>(Common+"Textures/Buttons/CmCheckicon2.png"),Color.white);
             var stones = Weekly("Skystones",274,"Skystones");
             var medals = Weekly("Medals",330,"TokenTicketSpecial");
-            var action = (GameObject)PrefabUtility.InstantiatePrefab(
-                Load<GameObject>(Common+"Prefab/Styles/Green/ConfirmButton.prefab"),row);
-            var actionBox = (RectTransform)action.transform;
-            actionBox.anchorMin = actionBox.anchorMax = actionBox.pivot = Vector2.one*.5f;
-            actionBox.anchoredPosition = new Vector2(43,0);
-            actionBox.sizeDelta = new Vector2(94,44);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(actionBox);
-            var collect = action.GetComponent<BindingMap>().Require<GameButton>("button");
-            var claimText = action.GetComponent<BindingMap>().Require<GameText>("label");
-            claimText.fontSize = 20;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(claimText);
             Bind(row,("name",name),("threshold",threshold),("claim",button),("crystal",crystal),
-                ("value",value),("tick",tick),("collect",collect),("caption",claimText),
-                ("weeklySkystones",stones),("weeklyMedals",medals));
+                ("value",value),("tick",tick),("weeklySkystones",stones),("weeklyMedals",medals));
+            ConfigureDivisionArt(surface,group,row);
             row.gameObject.SetActive(false);
             Bind(layer,("dismiss",close),("title",title),("heading",heading),("score",score),("close",dismissText),
                 ("scroll",scroll),("row",row.gameObject),("group",group.gameObject));
@@ -172,7 +199,7 @@ namespace AstralOath.Editor
 
             GameText Weekly(string key,int x,string art)
             {
-                var holder = Paint(BoxAt(row,key,x,0,56,56),Load<Sprite>(SingleRewardRes+"ItemSlot.png"),Color.white);
+                var holder = Paint(BoxAt(row,key,x,0,56,56),null,Color.white);
                 Picture(holder.rectTransform,"Icon",Load<Sprite>(Common+"Textures/ItemIcon/"+art+".png"),0,0,1,1,true);
                 var number = LabelAt(holder.rectTransform,"Amount",0,-21,72,24,16,Color.white,TextAlignmentOptions.Center);
                 number.fontSharedMaterial = value.fontSharedMaterial;

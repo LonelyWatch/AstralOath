@@ -24,6 +24,7 @@ namespace AstralOath.Client.Mail
         private readonly Func<MailClaimReceipt,CancellationToken,Task> reconcile;
         private readonly WindowCoordinator windows;
         private readonly MailRewardEffects effects;
+        private readonly BindingMap itemTooltip;
         private readonly SingleItemRewardBinder singleReward;
         private readonly GameToastBinder notice;
         private readonly UiAudioPlayback.OneShots sounds = new UiAudioPlayback.OneShots();
@@ -52,6 +53,7 @@ namespace AstralOath.Client.Mail
             panels=new UIPanelBase.Panels(scope.Token);
             this.view=view;this.scope=scope;this.session=session;this.close=close;this.reconcile=reconcile;
             effects=new MailRewardEffects(view.Map);
+            itemTooltip=Get<GameObject>("tooltip").GetComponentInChildren<BindingMap>(true);
             singleReward=new SingleItemRewardBinder(SingleItemReward.ForInstance(Get<GameObject>("singleReward")),scope);
             notice=new GameToastBinder(GameToast.ForInstance(Get<GameObject>("messageChrome")));
             scope.Add(notice.Hide);
@@ -241,9 +243,8 @@ namespace AstralOath.Client.Mail
         private void BindAttachment(BindingScope owner,GameButton button,Image icon,MailReward item)
         {
             if(item==null)return;
-            var template=Get<GameObject>("tooltip").GetComponentInChildren<BindingMap>(true);
-            HoldTooltipBinding.BindItem(owner,button.gameObject,(RectTransform)button.transform,template,
-                icon.sprite,Kind(item),item.name,Describe(item),Owned(item));
+            HoldTooltipBinding.BindItem(owner,button.gameObject,(RectTransform)button.transform,itemTooltip,
+                icon.sprite,Kind(item),item.name,Describe(item),Owned(item),ItemFrames.Resolve(itemTooltip,item.key,icon.sprite));
         }
         private void OpenTooltip(MailReward attachment,WindowCoordinator parent,RectTransform origin)
         {
@@ -347,7 +348,7 @@ namespace AstralOath.Client.Mail
                 Message=bulk?L("bulkResult"):rewards.Length>1?L("bundleResult"):null,
                 Items=rewards.Select(item=>new RewardNoticeBinder.Item
                 {
-                    Icon=RewardArt(item),Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=ReceiptFooter(item),
+                    ItemId=item.key,Icon=RewardArt(item),Name=item.name,Kind=Kind(item),Description=Describe(item),Footer=ReceiptFooter(item),
                     Quantity=Number(item.quantity)
                 }).ToArray()
             },scope.Token);
@@ -437,6 +438,8 @@ namespace AstralOath.Client.Mail
         {
             image.sprite=RewardArt(reward);
             image.enabled=image.sprite;
+            // List, detail, tooltip, single receipt and legacy reward tiles all own a parent frame.
+            image.transform.parent.GetComponent<Image>().sprite=ItemFrames.Resolve(itemTooltip,reward?.key,image.sprite);
         }
 
         private Sprite RewardArt(MailReward reward)

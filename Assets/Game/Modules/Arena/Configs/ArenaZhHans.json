@@ -162,7 +162,6 @@
     { "key": "tower.entry_band", "text": "积分\n未满{0}分" },
     { "key": "tower.weekly", "text": "每周排名奖励\n周一03:00邮件发放" },
     { "key": "tower.retry_expired", "text": "战斗版本已更新，请重新挑战" },
-    { "key": "tower.claim", "text": "领取" },
     { "key": "tower.claim_error", "text": "领取失败，请重试" },
     { "key": "tower.rank.bronze", "text": "铜牌" },
     { "key": "tower.rank.silver", "text": "银牌" },

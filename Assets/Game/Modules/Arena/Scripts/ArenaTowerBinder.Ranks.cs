@@ -102,21 +102,12 @@ namespace AstralOath.Client.Arena
                     entry.Require<GameText>("weeklySkystones").text = ScoreText(rank.weeklySkystones);
                     entry.Require<GameText>("weeklyMedals").text = ScoreText(rank.weeklyMedals);
                     entry.Require<GameText>("value").text = ScoreText(rank.skystones);
-                    entry.Require<GameText>("caption").text = locale.Resolve("tower.claim");
                     var reward = entry.Require<GameButton>("claim");
                     reward.gameObject.SetActive(rank.skystones > 0);
-                    if (CanClaim(rank) && ClaimRank != null)
-                    {
-                        Bind(reward);
-                        Bind(entry.Require<GameButton>("collect"));
-                    }
+                    reward.KeepBrightnessOnPress = reward.KeepBrightnessWhenDisabled = true;
+                    if (rank.skystones > 0 && ClaimRank != null)
+                        reward.Bind(owner, _ => Collect(index), () => CanClaim(pageData.ranks[index]));
                     top += pitch;
-
-                    void Bind(GameButton button)
-                    {
-                        button.KeepBrightnessOnPress = button.KeepBrightnessWhenDisabled = true;
-                        button.Bind(owner, _ => Collect(index), () => CanClaim(pageData.ranks[index]));
-                    }
                 }
                 top += 34;
                 last = first - 1;
@@ -131,9 +122,8 @@ namespace AstralOath.Client.Arena
                 {
                     var rank = pageData.ranks[index];
                     bool available = CanClaim(rank) && ClaimRank != null;
-                    entry.Require<GameButton>("collect").gameObject.SetActive(available);
+                    entry.Require<Image>("halo").gameObject.SetActive(available);
                     var reward = entry.Require<GameButton>("claim");
-                    reward.KeepBrightnessWhenDisabled = true;
                     reward.interactable = available;
                     var tint = rank.claimed ? new Color(.46f,.46f,.46f,.68f) : Color.white;
                     reward.image.color = tint;

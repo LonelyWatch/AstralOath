@@ -137,12 +137,7 @@ namespace AstralOath.Client.Shop
             }
         }
 
-        internal static int Grade(string id)=>id switch
-        {
-            "heroTicket45" or "bottle" => 4,
-            "heroTicket5" or "artifactTicket5" or "rookie_hero_choice" or "ma_gradejump_1" or "ma_awakenjump_1"=>5,
-            "ma_elemental_1"=>2,"skystones"=>3,_=>1
-        };
+        internal static int Grade(string id) => ItemFrames.Grade(id);
 
         internal void UpdateDeadline(ShopOfferDto offer,TimeSpan left,ILocaleService locale)
         {

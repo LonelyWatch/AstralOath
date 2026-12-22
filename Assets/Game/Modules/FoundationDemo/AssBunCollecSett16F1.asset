@@ -11017,6 +11017,38 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: Assets/Game/Common/Res/Atlas/ItemCard
+      - CollectPath: Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff2.png
+        CollectorGUID: eb2e904433c95a12a6d45152894ce6a0
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Common/Res/Atlas/ItemCard
+      - CollectPath: Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff3.png
+        CollectorGUID: 6dc2885c2fd75a7c8046127299c288e0
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Common/Res/Atlas/ItemCard
+      - CollectPath: Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff4.png
+        CollectorGUID: d083fcc92bad5948866ac4172d7e1686
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Common/Res/Atlas/ItemCard
+      - CollectPath: Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff5.png
+        CollectorGUID: 5574a56f0a03582c8708cd01280ac73a
+        CollectorType: 2
+        AddressRuleName: AddressByFileName
+        PackRuleName: UiAtlasPackRule
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData: Assets/Game/Common/Res/Atlas/ItemCard
       - CollectPath: Assets/Game/Common/Res/Textures/ItemCard/NotificationNum.png
         CollectorGUID: 529aa3720838433ea65ccbd07866193b
         CollectorType: 2
@@ -24731,38 +24763,6 @@ MonoBehaviour:
         UserData: Assets/Game/Modules/Home/Res/Atlas/EquipEnhance
       - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff1.png
         CollectorGUID: 85b77bed6feb5807bdca928f08b8b96d
-        CollectorType: 2
-        AddressRuleName: AddressByFileName
-        PackRuleName: UiAtlasPackRule
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: Assets/Game/Modules/Home/Res/Atlas/EquipEnhance
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff2.png
-        CollectorGUID: eb2e904433c95a12a6d45152894ce6a0
-        CollectorType: 2
-        AddressRuleName: AddressByFileName
-        PackRuleName: UiAtlasPackRule
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: Assets/Game/Modules/Home/Res/Atlas/EquipEnhance
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff3.png
-        CollectorGUID: 6dc2885c2fd75a7c8046127299c288e0
-        CollectorType: 2
-        AddressRuleName: AddressByFileName
-        PackRuleName: UiAtlasPackRule
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: Assets/Game/Modules/Home/Res/Atlas/EquipEnhance
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff4.png
-        CollectorGUID: d083fcc92bad5948866ac4172d7e1686
-        CollectorType: 2
-        AddressRuleName: AddressByFileName
-        PackRuleName: UiAtlasPackRule
-        FilterRuleName: CollectAll
-        AssetTags: 
-        UserData: Assets/Game/Modules/Home/Res/Atlas/EquipEnhance
-      - CollectPath: Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff5.png
-        CollectorGUID: 5574a56f0a03582c8708cd01280ac73a
         CollectorType: 2
         AddressRuleName: AddressByFileName
         PackRuleName: UiAtlasPackRule

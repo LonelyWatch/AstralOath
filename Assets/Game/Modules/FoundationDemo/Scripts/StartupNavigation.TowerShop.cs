@@ -526,6 +526,7 @@ namespace AstralOath.Client.FoundationDemo
                 notice.Message = locale.Resolve("shop.directRewards");
                 notice.Items = receipt.rewards.Select(row => new RewardNoticeBinder.Item
                 {
+                    ItemId = row.id,
                     Name = locale.Resolve("shop.rewardName." + row.id),
                     Kind = locale.Resolve(ShopPurchaseBinder.KindKey(row.id)),
                     Description = RewardItemText.Description(row.id),

@@ -263,17 +263,43 @@ namespace AstralOath.Client.Tests
                 Assert.That(Division("银牌V").Require<GameText>("weeklySkystones").text, Is.EqualTo("225"));
                 Assert.That(Division("银牌V").Require<GameText>("weeklyMedals").text, Is.EqualTo("40"));
                 await Capture("RanksAvailable");
-                var pay = Division("铜牌IV").Require<GameButton>("collect");
-                var gift = Division("铜牌IV").Require<GameButton>("claim");
-                var payBox = (RectTransform)pay.transform;
-                var giftBox = (RectTransform)gift.transform;
-                Assert.That(payBox.TransformPoint(payBox.rect.xMax,0,0).x,
-                    Is.LessThan(giftBox.TransformPoint(giftBox.rect.xMin,0,0).x),
-                    "Only the promotion is claimable. Keep the button with its stone, away from both weekly rewards.");
-                pay.onClick.Invoke();
-                Assert.That(pay.interactable, Is.True);
+                var bronze = Division("铜牌IV");
+                var gift = bronze.Require<GameButton>("claim");
+                Assert.That(bronze.GetComponentsInChildren<GameButton>(true),Is.EqualTo(new[] {gift}));
+                Assert.That(gift.image.sprite.name,Is.EqualTo("ItembgStuff3"));
+                Image WeeklyFrame(string key) => bronze.Require<GameText>(key).transform.parent.parent.GetComponent<Image>();
+                Assert.That(WeeklyFrame("weeklySkystones").sprite.name,Is.EqualTo("ItembgStuff3"));
+                Assert.That(WeeklyFrame("weeklyMedals").sprite.name,Is.EqualTo("ItembgStuff4"));
+                var halo = bronze.Require<Image>("halo");
+                Assert.That(halo.gameObject.activeInHierarchy && !halo.raycastTarget,Is.True);
+                Assert.That(Division("铜牌II").Require<Image>("halo").gameObject.activeInHierarchy,Is.False);
+                Assert.That(Division("铜牌V").Require<Image>("halo").gameObject.activeSelf,Is.False);
+                await AdvanceFrames(12);
+                await Capture("RanksGlow");
+                if (!checkTieria && Environment.GetEnvironmentVariable("ASTRAL_RANK_MOTION") == "1")
+                {
+                    float start = Time.realtimeSinceStartup;
+                    for (int sample = 0; sample < 52; sample++)
+                    {
+                        await Capture("Glow" + sample.ToString("D2"));
+                        while (Time.realtimeSinceStartup < start + (sample+1) / 12f) await AdvanceFrames(1);
+                    }
+                }
+                var caster = canvas.GetComponent<GraphicRaycaster>();
+                var weeklyPress = MailPresentationTests.Press(caster, WeeklyFrame("weeklySkystones").rectTransform);
+                MailPresentationTests.Release(caster,weeklyPress);
+                Assert.That(posted, Is.Zero);
+                Assert.That(dialog.gameObject.activeInHierarchy,Is.True);
+                void TapStone()
+                {
+                    var tap = MailPresentationTests.Press(caster,bronze.Require<Image>("crystal").rectTransform);
+                    Assert.That(tap.pointerClick,Is.SameAs(gift.gameObject));
+                    MailPresentationTests.Release(caster,tap);
+                }
+                TapStone();
+                Assert.That(gift.interactable && halo.gameObject.activeInHierarchy, Is.True);
                 Assert.That(dialog.Require<GameText>("score").text, Is.EqualTo(locale.Resolve("tower.claim_error")));
-                pay.onClick.Invoke();
+                TapStone();
                 Division("铜牌IV").Require<GameButton>("claim").onClick.Invoke();
                 Assert.That(posted,Is.EqualTo(2));
                 Assert.That(table.crystals,Is.Zero);
@@ -284,7 +310,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(walletUpdates,Is.EqualTo(1));
                 Assert.That(rankScroll.content.anchoredPosition.y,Is.EqualTo(offset.y).Within(1));
                 Assert.That(Division("铜牌IV").Require<Image>("tick").gameObject.activeInHierarchy, Is.True);
-                Assert.That(pay.gameObject.activeInHierarchy,Is.False);
+                Assert.That(halo.gameObject.activeSelf || gift.interactable,Is.False);
+                Assert.That(Division("铜牌III").Require<Image>("halo").gameObject.activeInHierarchy,Is.True);
                 await Capture("RanksPartial");
                 dialog.Require<GameButton>("dismiss").onClick.Invoke();
                 Assert.That(dialog.gameObject.activeSelf,Is.False);
@@ -296,6 +323,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(walletUpdates,Is.EqualTo(2));
                 Assert.That(table.crystals,Is.EqualTo(120));
                 Assert.That(page.Require<BindingMap>("rankDot").gameObject.activeSelf, Is.False);
+                Assert.That(Division("铜牌III").Require<Image>("halo").gameObject.activeSelf,Is.False);
                 await Capture("RanksCollected");
                 rankScroll.verticalNormalizedPosition = 1;
                 await Capture("RanksTop");

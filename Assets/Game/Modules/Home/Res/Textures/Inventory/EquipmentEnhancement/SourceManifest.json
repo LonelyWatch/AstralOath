@@ -108,7 +108,7 @@
       "height": 96
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff2.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff2.png",
       "source": "img/_itembg_stuff_2.png",
       "sourceSha256": "41a85df7b0dc1209dacc41a3377540b29b2e5e5e3b51eb8e2819e5655155a5bf",
       "outputSha256": "41a85df7b0dc1209dacc41a3377540b29b2e5e5e3b51eb8e2819e5655155a5bf",
@@ -116,7 +116,7 @@
       "height": 96
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff3.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff3.png",
       "source": "img/_itembg_stuff_3.png",
       "sourceSha256": "c165dd77d8a632779d35005ba62b74889e79cfcf99a80a384834e635b3184ec7",
       "outputSha256": "c165dd77d8a632779d35005ba62b74889e79cfcf99a80a384834e635b3184ec7",
@@ -124,7 +124,7 @@
       "height": 96
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff4.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff4.png",
       "source": "img/_itembg_stuff_4.png",
       "sourceSha256": "fa1ebab62897d8dcbc495547b4952ee9cde4ae7ef0b310c80fe82521380a4343",
       "outputSha256": "fa1ebab62897d8dcbc495547b4952ee9cde4ae7ef0b310c80fe82521380a4343",
@@ -132,7 +132,7 @@
       "height": 96
     },
     {
-      "asset": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff5.png",
+      "asset": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff5.png",
       "source": "img/_itembg_stuff_5.png",
       "sourceSha256": "96a0b517325417640a03f1d6f5b3da04a4f18eb938c3ecc5bf5aab6f2ba2af19",
       "outputSha256": "96a0b517325417640a03f1d6f5b3da04a4f18eb938c3ecc5bf5aab6f2ba2af19",

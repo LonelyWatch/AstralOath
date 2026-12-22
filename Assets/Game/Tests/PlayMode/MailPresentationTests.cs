@@ -196,6 +196,40 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator IndividualAttachmentsAndHeldTipsUseTheSameGradeWithoutRecoloringOtherRows()
+        {
+            var api=new Replies();
+            var items=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/Catalog.json"))["resources"];
+            string[] keys={"mysticMedals","skystones","energy"};
+            for(int i=0;i<keys.Length;i++)
+            {
+                var reward=items.Single(x=>(string)x["key"]==keys[i]).ToObject<MailReward>();
+                reward.quantity=10;
+                api.inbox[i].attachments=api.inbox[i].rewards=new[]{reward};
+            }
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            yield return new WaitForSecondsRealtime(.35f);
+            var caster=page.root.GetComponent<GraphicRaycaster>();
+            var scroll=page.Get<ScrollRect>("scroll");
+            int[] grades={4,3,1};
+            for(int i=0;i<keys.Length;i++)
+            {
+                var row=scroll.content.Cast<Transform>().Single(t=>t.name==NodeLabel.Format("Mail "+i)).GetComponent<BindingMap>();
+                var icon=row.Require<Image>("icon");
+                var plate=icon.transform.parent.GetComponent<Image>().sprite;
+                Assert.That(plate.name,Is.EqualTo("ItembgStuff"+grades[i]));
+                var held=Press(caster,icon.rectTransform);
+                yield return new WaitForSecondsRealtime(.25f);
+                var tip=page.root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
+                Assert.That(tip.Require<Image>("tooltipItemBackground").sprite,Is.SameAs(plate));
+                Release(caster,held);
+            }
+            Assert.That(api.writes,Is.Zero);
+            yield return Frame(page.root,"Attachments",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
+        }
+
+        [UnityTest]
         public IEnumerator MailTabsMeetTheirDividerAndSingleClaimKeepsTheBulkButtonGreen()
         {
             var api=new Replies();
@@ -315,6 +349,11 @@ namespace AstralOath.Client.Tests
                 var tile=grid.GetChild(i).GetComponent<BindingMap>();
                 var icon=tile.Require<Image>("icon");
                 Assert.That(icon.enabled&&icon.sprite,Is.True,item.key);
+                var background=tile.Require<Image>("frame").sprite;
+                if(item.key=="skystones" || item.key=="bookmarks")
+                    Assert.That(background.name,Is.EqualTo("ItembgStuff3"),item.key);
+                if(item.key=="mysticMedals")
+                    Assert.That(background.name,Is.EqualTo("ItembgStuff4"),item.key);
                 Assert.That(tile.Require<GameText>("quantity").text,Is.EqualTo(item.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
                 var press=Press(caster,icon.rectTransform);
                 yield return new WaitForSecondsRealtime(.25f);
@@ -322,6 +361,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(tip.Require<GameText>("tooltipName").text,Is.EqualTo(item.name));
                 Assert.That(tip.Require<Image>("tooltipIcon").sprite,Is.SameAs(icon.sprite));
                 Assert.That(tip.Require<GameText>("tooltipBody").text,Is.Not.Empty);
+                Assert.That(tip.Require<Image>("tooltipItemBackground").sprite,Is.SameAs(background));
+                if(weekly) yield return Frame(page.root,"Inspect"+i,2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
                 if(item.key=="dailyGoldBoost")
                 {
                     Assert.That(tip.Require<GameText>("tooltipBody").text,Does.Contain("10%").And.Contain("1小时"));

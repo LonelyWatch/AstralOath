@@ -49,8 +49,9 @@ SHARED = {
     "item/token_crystal": COMMON / "Textures/ItemIcon/TokenCrystal.png",
     "item/icon_eq_stone_equip_2": INVENTORY / "EquipmentEnhancement/IconEqStoneEquip2.png",
     "item/token_light": COMMON / "Textures/ItemIcon/TokenLight.png",
-    **{f"img/_itembg_stuff_{i}": INVENTORY / f"EquipmentEnhancement/ItembgStuff{i}.png"
-       for i in range(1, 6)},
+    "img/_itembg_stuff_1": INVENTORY / "EquipmentEnhancement/ItembgStuff1.png",
+    **{f"img/_itembg_stuff_{i}": COMMON / f"Textures/ItemCard/ItembgStuff{i}.png"
+       for i in range(2, 6)},
 }
 
 

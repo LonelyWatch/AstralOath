@@ -11,6 +11,7 @@ namespace AstralOath.Editor
     public static class SourceOverlay
     {
         public const string MaterialPath = "Assets/Game/Common/Res/Materials/SourceOverlay.mat";
+        public const string PanelMaterialPath = "Assets/Game/Common/Res/Materials/ReferencePanel.mat";
 
         // Opt in at authoring time. Never apply a display transfer to an entire canvas,
         // otherwise labels, icons and nested controls receive it a second time.
@@ -20,6 +21,28 @@ namespace AstralOath.Editor
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material || !material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"))
                 throw new InvalidOperationException("Missing reference background transfer in " + path);
+            image.material = material;
+        }
+
+        // The frame and header share one material. Their tint and opacity belong to each Image.
+        public static void ApplyPanel(Image image)
+        {
+            if (!image) throw new ArgumentNullException(nameof(image));
+            var shader = Shader.Find("AstralOath/UI/SourceOverlay");
+            if (!shader) throw new InvalidOperationException("Missing source overlay shader.");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(PanelMaterialPath);
+            bool create = !material;
+            if (create) material = new Material(shader) { name = "ReferencePanel" };
+            else if (material.shader != shader) material.shader = shader;
+            material.DisableKeyword("RESULT_BANNER_GAMMA_FILTER");
+            material.DisableKeyword("REFERENCE_BLACK_LEVEL");
+            material.SetFloat("_GammaPremulFilter", 0);
+            material.SetFloat("_ReferenceBlackLevel", 0);
+            material.SetFloat("_UseOriginalTint", 0);
+            material.SetFloat("_ReferencePanel", 1);
+            material.EnableKeyword("REFERENCE_PANEL");
+            if (create) AssetDatabase.CreateAsset(material, PanelMaterialPath);
+            else EditorUtility.SetDirty(material);
             image.material = material;
         }
 

@@ -10,6 +10,26 @@ namespace AstralOath.Client.Tests
 {
     public sealed class RewardNoticeTests
     {
+        [TestCase("gold",1)]
+        [TestCase("missing",1)]
+        [TestCase("lesserCharm",2)]
+        [TestCase("skystones",3)]
+        [TestCase("to_paidcrystal",3)]
+        [TestCase("mysticMedals",4)]
+        [TestCase("token_ticket_special",4)]
+        [TestCase("galaxyBookmarks",5)]
+        public void EachReusableItemSurfaceUsesTheSameMaterialGrades(string key,int grade)
+        {
+            var tip=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab");
+            var expected=AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff{grade}.png");
+            Assert.That(expected,Is.Not.Null);
+            foreach(var map in new[]{Panel(),tip.GetComponent<BindingMap>()})
+            {
+                Assert.That(ItemFrames.Resolve(map,key),Is.SameAs(expected));
+                Assert.That(map.Require<Image>("rewardGrade"+grade).gameObject.activeInHierarchy,Is.False);
+            }
+        }
+
         static BindingMap Panel()
         {
             var root=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/RewardNotice.prefab");

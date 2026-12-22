@@ -42646,19 +42646,19 @@
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/_itembg_stuff_2.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff2.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff2.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/_itembg_stuff_3.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff3.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff3.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/_itembg_stuff_4.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff4.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff4.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/_itembg_stuff_5.png",
-      "To": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff5.png"
+      "To": "Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff5.png"
     },
     {
       "From": "Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/_slider_bg.png",

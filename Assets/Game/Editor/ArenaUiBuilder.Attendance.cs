@@ -40,7 +40,6 @@ namespace AstralOath.Editor
 
         private static void BuildAttendanceAssets()
         {
-            const string equipment = Home + "Res/Textures/Inventory/EquipmentEnhancement/";
             var art = AssetDatabase.LoadAssetAtPath<MerurinAttendanceArt>(AttendanceArtPath);
             if (!art) { art = ScriptableObject.CreateInstance<MerurinAttendanceArt>(); AssetDatabase.CreateAsset(art, AttendanceArtPath); }
             art.courier = new MerurinAttendanceArt.Courier { id = "npc1004", skeleton = Load<TextAsset>(AttendanceFolder + "npc1004.spine.json"),
@@ -50,7 +49,7 @@ namespace AstralOath.Editor
             art.icons = new[] { "token_light", "token_gold", "icon_eq_stone_equip_2", "token_ticket_rare",
                 "ma_moragora1", "token_crystal", "ma_elemental_2", "token_ticket_special", "sp_artibox_3",
                 "sp_herobox_3", "token_ticket_moon" }.Select(FindRewardIcon).ToArray();
-            art.itemBackgrounds = Enumerable.Range(1,5).Select(n => Load<Sprite>(equipment+"_itembg_stuff_"+n+".png")).ToArray();
+            art.itemBackgrounds = Enumerable.Range(1,5).Select(InventoryFrame).ToArray();
             const string audioFolder = Home + "Res/Sounds/Attendance/";
             art.claimCues = Enumerable.Range(1,4).Select(n => Load<AudioClip>(audioFolder+"CalendarClaim"+n+".wav")).ToArray();
             art.courierVoices = Enumerable.Range(1,4).Select(n => Load<AudioClip>(audioFolder+"MerurinVoice"+n+".wav")).ToArray();

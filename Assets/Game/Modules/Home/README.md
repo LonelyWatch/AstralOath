@@ -1,5 +1,7 @@
 # Home
 
+背包与装备强化使用的 2 至 5 级材料底框由 Common 的 ItemCard 图集持有。界面作者使用 `ArenaUiBuilder.InventoryFramePath` 选图，原有背包 1 级底框和各项精灵 GUID 保持不变。
+
 ## 通用装备预览
 
 未持有装备的预览以菱形细线分隔评分和套装，描述区支持三行。保留已持有装备的锁、穿戴与强化区域。怪物卡的模型取景仅在副本敌人详情按待机网格适配。更多菜单的好友入口使用独立按下图，由 `Tools/Home/ImportFriendPress.py` 维护该单项资源。

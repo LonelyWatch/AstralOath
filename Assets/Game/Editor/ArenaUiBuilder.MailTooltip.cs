@@ -21,6 +21,7 @@ namespace AstralOath.Editor
             {
                 var root = Root("ItemTooltip");
                 Bind(root, BuildMailTooltip(root));
+                ConfigureItemFrames(root.GetComponent<BindingMap>());
                 Save(root.gameObject, ItemTooltipPrefabPath);
             }
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(ItemTooltipPrefabPath),parent);

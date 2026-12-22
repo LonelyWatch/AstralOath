@@ -25,7 +25,7 @@ namespace AstralOath.Client.Common
                     var picture = tip.Require<Image>("tooltipIcon");
                     picture.sprite = icon;
                     picture.enabled = icon;
-                    if (frame) tip.Require<Image>("tooltipItemBackground").sprite = frame;
+                    tip.Require<Image>("tooltipItemBackground").sprite = frame ? frame : ItemFrames.Resolve(tip, null, icon);
                     foreach (string key in new[] { "tooltipKind", "tooltipName", "tooltipBody", "tooltipOwned" })
                         tip.Require<GameText>(key).richText = false;
                     var title=tip.Require<GameText>("tooltipName");

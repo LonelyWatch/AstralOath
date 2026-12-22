@@ -350,7 +350,7 @@ namespace AstralOath.Client.Shop
                 : resource == "skystones" ? locale.Resolve("commerce.cash.skystones") : offer.name;
             map.Require<Image>("tooltipIcon").sprite = offer.icon=="token_stamina"||offer.icon=="token_pvpkey"||offer.icon=="token_crystal"
                 ?view.Get<Image>("art."+offer.icon).sprite:Product(offer).icon;
-            map.Require<Image>("tooltipItemBackground").sprite = view.Get<Image>(resource == "skystones" ? "art.quality3" : "art.quality1").sprite;
+            map.Require<Image>("tooltipItemBackground").sprite = ItemFrames.Resolve(map,resource,map.Require<Image>("tooltipIcon").sprite);
             string description = offer.period == "directory" ? string.Join("\n", offer.entries ?? Array.Empty<string>()) : offer.description;
             var footer=string.Format(locale.Resolve("commerce.ownedTooltip"),offer.owned);
             ItemTooltipBinder.Show(map, origin, kind, name, description ?? "",

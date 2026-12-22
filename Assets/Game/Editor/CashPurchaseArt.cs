@@ -35,7 +35,7 @@ namespace AstralOath.Editor
             if (!content) throw new InvalidOperationException("The existing cash native owner is missing.");
             // cm_box is anchored at original(640,90), height596. Existing AP(0,28) is correct.
             // Its original PNG center alpha is230: keep that layer/material, never invent an opaque fill.
-            var counterFrame = Picture(content, "CashCounterFrame", Common + "Textures/BtnSmallWhite.png",
+            var counterFrame = Picture(content, "CashCounterFrame", Common + "Textures/Buttons/BtnSmallWhite.png",
                 new Vector2(-136, 229), new Vector2(63, 34), Color.white);
             counterFrame.type = Image.Type.Sliced;
             var counter = Text(content, "CashCounter", new Vector2(-138, 231), new Vector2(37 * .74f, 24 * .74f),
@@ -48,9 +48,9 @@ namespace AstralOath.Editor
             divider.rectTransform.localEulerAngles = new Vector3(0, 0, 90);
             divider.type = Image.Type.Sliced;
             // Two mirrored source _bar_1 halves form the ornament below the left product.
-            var left = Picture(content, "CashInfoLeft", Common + "Textures/Bar1.png", new Vector2(-333, 12),
+            var left = Picture(content, "CashInfoLeft", Common + "Textures/Popup/Bar1.png", new Vector2(-333, 12),
                 new Vector2(150, 14), new Color32(166, 204, 210, 76));
-            var right = Picture(content, "CashInfoRight", Common + "Textures/Bar1.png", new Vector2(-183, 13),
+            var right = Picture(content, "CashInfoRight", Common + "Textures/Popup/Bar1.png", new Vector2(-183, 13),
                 new Vector2(150, 14), new Color32(166, 204, 210, 76));
             right.rectTransform.localScale = new Vector3(-1, -1, 1);
             var bottom = Picture(content, "CashBottomRule", Art + "CashLine.png", new Vector2(0, -124), new Vector2(828, 1), new Color32(255, 255, 255, 51));
@@ -99,14 +99,14 @@ namespace AstralOath.Editor
             var button = card.Require<GameButton>("select");
             button.enabled = false; button.interactable = false;
             var shell = button.targetGraphic as Image;
-            if (!shell || shell.sprite != Q.Load<Sprite>(Common + "Textures/CmItemSlot.png"))
+            if (!shell || shell.sprite != Q.Load<Sprite>(Common + "Textures/ItemCard/CmItemSlot.png"))
                 throw new InvalidOperationException("The shared card dark shell changed.");
             shell.raycastTarget = false;
             var grade = card.Require<Image>("gradeFrame");
             grade.sprite = Q.Load<Sprite>(Art + "ItemBlue.png"); grade.preserveAspect = true; grade.enabled = true;
             grade.raycastTarget = false;
             var icon = card.Require<Image>("icon");
-            icon.sprite = Q.Load<Sprite>(Art + "Skystones.png"); icon.preserveAspect = true; icon.enabled = true; icon.raycastTarget = false;
+            icon.sprite = Q.Load<Sprite>(Common + "Textures/ItemIcon/Skystones.png"); icon.preserveAspect = true; icon.enabled = true; icon.raycastTarget = false;
             foreach (string key in new[] { "setIcon", "statIcon", "selectedPlate", "highlight" })
                 card.Require<Image>(key).gameObject.SetActive(false);
             card.Require<GameText>("level").gameObject.SetActive(false);

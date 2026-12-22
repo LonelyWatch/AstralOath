@@ -31,6 +31,82 @@ namespace AstralOath.Client.Tests
         [UnityTest] public IEnumerator SourceOverlayRespectsRectMask2D() => Render("white",false,"rect");
         [UnityTest] public IEnumerator SourceOverlayRespectsStencilMask() => Render("white",false,"stencil");
 
+        [UnityTest]
+        public IEnumerator ReferencePanelPreservesDarkFillTranslucentRimsAndImageTint()
+        {
+            if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null) Assert.Ignore("Requires actual GPU pixels.");
+            const string panelPath="Assets/Game/Common/Res/Materials/ReferencePanel.mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(panelPath);
+            var root=new GameObject("PanelProbe",typeof(RectTransform),typeof(Canvas));
+            var cameraObject=new GameObject("PanelCamera",typeof(Camera));
+            var target=new RenderTexture(Width,Height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+            var strip=new Texture2D(6,1,TextureFormat.RGBA32,false,false){filterMode=FilterMode.Point};
+            Sprite sprite=null;
+            Texture2D actual=null;
+            var prior=RenderTexture.active;
+            try
+            {
+                // CashFrame fill and white border samples, followed by a tint swatch and a shadow.
+                strip.SetPixels32(new[]{
+                    new Color32(6,13,20,230),new Color32(21,63,115,230),
+                    new Color32(255,255,255,34),new Color32(255,255,255,115),
+                    new Color32(255,255,255,255),new Color32(0,0,0,128)});
+                strip.Apply();
+                sprite=Sprite.Create(strip,new Rect(0,0,6,1),Vector2.one*.5f);
+                root.layer=31;
+                root.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;
+                ((RectTransform)root.transform).sizeDelta=new Vector2(Width,Height);
+                var white=Child(root.transform,"White",new Vector2(8,Height));
+                white.anchoredPosition=new Vector2(20,0);
+                white.gameObject.AddComponent<Image>();
+                var frame=Child(root.transform,"Frame",new Vector2(48,64)).gameObject.AddComponent<Image>();
+                var header=Child(root.transform,"Header",new Vector2(48,64)).gameObject.AddComponent<Image>();
+                frame.rectTransform.anchoredPosition=new Vector2(0,32);
+                header.rectTransform.anchoredPosition=new Vector2(0,-32);
+                header.color=new Color32(144,194,255,59);
+                frame.sprite=header.sprite=sprite;
+                // Exercise the previous material too when reproducing before the panel asset is authored.
+                frame.material=header.material=material ? material : AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+                var camera=ConfigureCamera(cameraObject,target);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                actual=Capture(camera,target);
+                var pixels=actual.GetPixels32();
+                // Reference display values over black, plus the last black shadow over white.
+                Check(12,96,0,2,6);
+                Check(20,96,6,46,95);
+                Check(28,96,22,22,22);
+                Check(36,96,107,107,107);
+                Check(44,32,21,33,48);
+                Check(52,96,120,120,120);
+                Assert.That(material,Is.Not.Null);
+                Assert.That(material.IsKeywordEnabled("REFERENCE_PANEL"),Is.True);
+
+                void Check(int x,int y,byte r,byte g,byte b)
+                {
+                    var pixel=pixels[y*Width+x];
+                    Assert.That(Difference(pixel,new Color32(r,g,b,255)),Is.LessThanOrEqualTo(2),
+                        $"Panel ({x},{y}) expected ({r},{g},{b}), received {pixel}");
+                }
+            }
+            finally
+            {
+                RenderTexture.active=prior;
+                foreach(var item in new Object[]{root,cameraObject,sprite,strip,actual,target})
+                    if(item)Object.DestroyImmediate(item);
+            }
+        }
+
+        static Camera ConfigureCamera(GameObject cameraObject,RenderTexture target)
+        {
+            var camera=cameraObject.GetComponent<Camera>();camera.enabled=false;
+            camera.orthographic=true;camera.orthographicSize=Height*.5f;camera.aspect=Width/(float)Height;
+            camera.transform.position=new Vector3(0,0,-10);camera.nearClipPlane=.1f;camera.farClipPlane=20;
+            camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;
+            camera.cullingMask=1<<31;camera.targetTexture=target;
+            return camera;
+        }
+
         IEnumerator Render(string backgroundKind,bool ink,string clipping)
         {
             if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null) Assert.Ignore("Requires actual GPU pixels.");
@@ -83,11 +159,7 @@ namespace AstralOath.Client.Tests
                     "Assets/Game/Common/Res/Materials/SourceSkillInk.mat":MaterialPath);
                 if(!material)material=fallback=new Material(Shader.Find("UI/Default"));
                 image.material=material;
-                var camera=cameraObject.GetComponent<Camera>();camera.enabled=false;
-                camera.orthographic=true;camera.orthographicSize=Height*.5f;camera.aspect=Width/(float)Height;
-                camera.transform.position=new Vector3(0,0,-10);camera.nearClipPlane=.1f;camera.farClipPlane=20;
-                camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;
-                camera.cullingMask=1<<31;camera.targetTexture=target;
+                var camera=ConfigureCamera(cameraObject,target);
                 yield return null;Canvas.ForceUpdateCanvases();
                 actual=Capture(camera,target);
                 image.material=null;

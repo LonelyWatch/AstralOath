@@ -34,9 +34,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(((Component)value).transform.IsChildOf(cash.transform), Is.True, key + " must remain visible when Regular is hidden.");
             }
             Assert.That(map.Require<Image>("cashCounterFrame").sprite,
-                Is.SameAs(Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/BtnSmallWhite.png")));
+                Is.SameAs(Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Buttons/BtnSmallWhite.png")));
             foreach (string key in new[] { "cashInfoLeft", "cashInfoRight" })
-                Assert.That(map.Require<Image>(key).sprite, Is.SameAs(Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Bar1.png")), key);
+                Assert.That(map.Require<Image>(key).sprite, Is.SameAs(Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/Popup/Bar1.png")), key);
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace AstralOath.Client.Tests
                 var frame = (Image)card.Require<GameButton>("select").targetGraphic;
                 Assert.That(card.Require<GameText>("stat").rectTransform, Is.SameAs(count), "Keep the existing cash quantity alias on the shared card footer.");
                 Assert.That(count.IsChildOf(frame.transform), Is.True);
-                Assert.That(frame.sprite, Is.SameAs(Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/CmItemSlot.png")));
+                Assert.That(frame.sprite, Is.SameAs(Assets.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemCard/CmItemSlot.png")));
                 Assert.That(frame.type, Is.EqualTo(Image.Type.Sliced));
                 var grade = card.Require<Image>("gradeFrame");
                 Assert.That(grade.rectTransform.rect.width, Is.EqualTo(grade.rectTransform.rect.height).Within(.003f), "Original grade background is square; it is not the quantity shell.");

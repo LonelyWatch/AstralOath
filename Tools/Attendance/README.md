@@ -1,5 +1,7 @@
 # 签到原音与奖励横板来源
 
+物品底框由 `RookieArt.py` 的 `SHARED` 映射到已有图片。1 级保留背包的原图，2 至 5 级复用 Common 的 `Textures/ItemCard`。签到图集不再单独收集这些底框。
+
 ## 萌新签到
 
 `RookieArt.py --video <本地录屏路径> --check` 对比已有素材和签到专属资源的字节。去掉 `--check` 只补缺失文件。用 `--paths` 指定工作区 `.artifacts` 内的 JSON 可输出映射。来源根沿用 `ASTRAL_SOURCE_ROOT`。

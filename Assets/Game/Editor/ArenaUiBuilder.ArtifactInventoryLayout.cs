@@ -363,7 +363,7 @@ namespace AstralOath.Editor
             {
                 string key = i == 0 ? "gold" : "powder";
                 var tile = Area(tiles, key, i == 0 ? 0 : .54348f, 0, .45652f, 1);
-                var button = Button(tile, InventoryArt("EquipmentEnhancement/ItembgStuff" + (i == 0 ? "1":"3")),Color.white);
+                var button = Button(tile, InventoryFrame(i == 0 ? 1 : 3),Color.white);
                 button.transition = Selectable.Transition.None;
                 keys.Add((key, button));
                 keys.Add((key+"Icon", Picture(tile, "Currency", i == 0 ? gold : powder,.09f,.09f,.82f,.82f,true)));

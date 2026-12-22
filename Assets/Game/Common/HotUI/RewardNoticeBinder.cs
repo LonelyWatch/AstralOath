@@ -15,7 +15,7 @@ namespace AstralOath.Client.Common
         {
             public Sprite Icon, Frame;
             public bool HasMaterialFrame;
-            public string Quantity, Caption;
+            public string ItemId, Quantity, Caption;
             public string Kind, Name, Description, Footer;
             public Action<BindingScope,RectTransform> BindInspection;
         }
@@ -71,7 +71,6 @@ namespace AstralOath.Client.Common
             if(Array.Exists(items,item=>item==null))throw new ArgumentException("Reward display items must not contain null rows.",nameof(data));
             bool single=items.Length==1&&(hasAvatar||!string.IsNullOrEmpty(data.Progress)||!string.IsNullOrEmpty(data.ItemCaption));
             var template=map.Require<BindingMap>("itemTemplate");
-            var defaultFrame=template.Require<Image>("frame").sprite;
             map.Require<GameObject>("singleItem").SetActive(single);
             map.Require<GameObject>("gridRoot").SetActive(!single&&items.Length>0);
             if(single)
@@ -136,6 +135,7 @@ namespace AstralOath.Client.Common
 
             void ShowItem(Item item,Image frame,Image icon,BindingScope reuse)
             {
+                frame.sprite=item.Frame?item.Frame:ItemFrames.Resolve(map,item.ItemId,item.Icon);
                 Icon(icon,item.Icon);
                 if(item.BindInspection!=null || (data.ItemTooltip&&!string.IsNullOrEmpty(item.Name)))
                 {
@@ -145,9 +145,8 @@ namespace AstralOath.Client.Common
                     owner.Add(()=>{if(target)target.raycastTarget=original;});
                     if(item.BindInspection!=null)item.BindInspection(owner,icon.rectTransform);
                     else HoldTooltipBinding.BindItem(owner,target.gameObject,target.rectTransform,data.ItemTooltip,
-                        item.Icon,item.Kind,item.Name,item.Description,item.Footer,item.Frame?item.Frame:defaultFrame);
+                        item.Icon,item.Kind,item.Name,item.Description,item.Footer,frame.sprite);
                 }
-                frame.sprite=item.Frame?item.Frame:defaultFrame;
                 if(!item.Frame||item.HasMaterialFrame)
                     RewardNotice.FitMaterialFrame(frame.rectTransform,icon.rectTransform,reuse);
             }

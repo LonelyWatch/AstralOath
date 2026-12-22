@@ -39,6 +39,20 @@ namespace AstralOath.Editor.Tests
             }
         }
 
+        [TestCase(2, "eb2e904433c95a12a6d45152894ce6a0")]
+        [TestCase(3, "6dc2885c2fd75a7c8046127299c288e0")]
+        [TestCase(4, "d083fcc92bad5948866ac4172d7e1686")]
+        [TestCase(5, "5574a56f0a03582c8708cd01280ac73a")]
+        public void SharedItemFramesPreserveExistingInventoryReferences(int grade, string guid)
+        {
+            const string folder = "Assets/Game/Common/Res/Textures/ItemCard";
+            string path = $"{folder}/ItembgStuff{grade}.png";
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(path));
+            Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(path), Is.Not.Null);
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>("Assets/Game/Common/Res/Atlas/ItemCard.spriteatlasv2");
+            Assert.That(atlas.GetPackables().Select(asset => AssetDatabase.GetAssetPath(asset)), Does.Contain(folder));
+        }
+
         [Test]
         public void FolderPackingPreservesTheExistingIndependentGoldSlices()
         {

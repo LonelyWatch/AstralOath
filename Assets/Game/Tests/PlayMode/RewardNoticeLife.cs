@@ -207,7 +207,7 @@ namespace AstralOath.Client.Tests
             for(int i=0;i<2;i++)
             {
                 var item=data.Items[i];
-                item.Frame=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/ItembgStuff"+(i+2)+".png");
+                item.Frame=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemCard/ItembgStuff"+(i+2)+".png");
                 Assert.That(item.Frame,Is.Not.Null);
                 item.HasMaterialFrame=true;
             }

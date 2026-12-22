@@ -51,6 +51,13 @@ namespace AstralOath.Editor
 
         private static Sprite InventoryArt(string stem) => Load<Sprite>(InventoryTextures + stem + ".png");
 
+        // Preserve inventory's existing grade-one sprite. Higher grades now belong to the shared ItemCard atlas.
+        internal static string InventoryFramePath(int grade) => grade == 1
+            ? InventoryTextures + "EquipmentEnhancement/ItembgStuff1.png"
+            : Common + "Textures/ItemCard/ItembgStuff" + grade + ".png";
+
+        private static Sprite InventoryFrame(int grade) => Load<Sprite>(InventoryFramePath(grade));
+
         private static GameObject BuildHeroInventory()
         {
             BuildBagFilterTabPrefab();

@@ -139,7 +139,7 @@ namespace AstralOath.Editor
                     throw new InvalidDataException("Unsupported dungeon material grade: " + row.id);
                 return new DungeonUiArt.Entry { id = row.id, grade = row.grade, image = Load<Sprite>(AssetDatabase.GUIDToAssetPath(row.guid)) };
             }).ToArray();
-            art.frames = Enumerable.Range(1, 5).Select(i => Entry("quality" + i, HomeArt + "EquipmentEnhancement/ItembgStuff" + i + ".png")).ToArray();
+            art.frames = Enumerable.Range(1, 5).Select(i => Entry("quality" + i, ArenaUiBuilder.InventoryFramePath(i))).ToArray();
             art.monsterFaces = new[] { ("Fire", "1"), ("Ice", "2"), ("Wind", "3"), ("Dark", "5") }.Select(pair =>
                 Entry(pair.Item1, "Assets/Game/Modules/BattleScene/Res/Textures/Hud/Readiness/M000" + pair.Item2 + "S.png")).ToArray();
             art.levelFrame = Load<Sprite>(Common + "Textures/Formation/Controls/BattlePvpHudBarBg.png");

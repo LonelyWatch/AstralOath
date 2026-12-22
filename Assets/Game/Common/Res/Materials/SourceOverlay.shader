@@ -8,6 +8,7 @@ Shader "AstralOath/UI/SourceOverlay"
         _UseOriginalTint ("Use original gamma tint", Float) = 0
         [Toggle(RESULT_BANNER_GAMMA_FILTER)] _GammaPremulFilter ("Original gamma premultiplied filtering", Float) = 0
         [Toggle(REFERENCE_BLACK_LEVEL)] _ReferenceBlackLevel ("Reference backdrop display curve", Float) = 0
+        [Toggle(REFERENCE_PANEL)] _ReferencePanel ("Translucent panel display curve", Float) = 0
         _StencilComp ("Stencil Comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil Operation", Float) = 0
@@ -45,7 +46,7 @@ Shader "AstralOath/UI/SourceOverlay"
             #pragma target 2.0
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #pragma multi_compile_local _ UNITY_UI_ALPHACLIP
-            #pragma shader_feature_local _ RESULT_BANNER_GAMMA_FILTER REFERENCE_BLACK_LEVEL
+            #pragma shader_feature_local _ RESULT_BANNER_GAMMA_FILTER REFERENCE_BLACK_LEVEL REFERENCE_PANEL
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
 
@@ -86,13 +87,25 @@ Shader "AstralOath/UI/SourceOverlay"
                 return o;
             }
 
-            float3 ToLinear(float3 value)
-            {
-                return float3(GammaToLinearSpaceExact(value.r), GammaToLinearSpaceExact(value.g), GammaToLinearSpaceExact(value.b));
-            }
             float3 ToGamma(float3 value)
             {
                 return float3(LinearToGammaSpaceExact(value.r), LinearToGammaSpaceExact(value.g), LinearToGammaSpaceExact(value.b));
+            }
+
+            float3 OverlayEndpoint(float3 value)
+            {
+                #if defined(REFERENCE_PANEL)
+                    // Apply the display curve after coverage. Applying it to an
+                    // unblended white texel would brighten the translucent rim.
+                    float3 energy = pow(saturate(value), 2.4);
+                    #if defined(UNITY_COLORSPACE_GAMMA)
+                        return ToGamma(energy);
+                    #else
+                        return energy;
+                    #endif
+                #else
+                    return float3(GammaToLinearSpaceExact(value.r), GammaToLinearSpaceExact(value.g), GammaToLinearSpaceExact(value.b));
+                #endif
             }
 
             #if defined(RESULT_BANNER_GAMMA_FILTER)
@@ -144,24 +157,27 @@ Shader "AstralOath/UI/SourceOverlay"
                         float3 backdrop = pow(saturate(ToGamma(sampled.rgb)), 2.4);
                     #endif
                     result = float4(backdrop * i.color.rgb * coverage, coverage);
-                #elif defined(UNITY_COLORSPACE_GAMMA)
+                #elif defined(UNITY_COLORSPACE_GAMMA) && !defined(REFERENCE_PANEL)
                     float3 tint = _UseOriginalTint > .5 ? _OriginalTint.rgb : i.color.rgb;
                     result = float4(sampled.rgb * tint * coverage, coverage);
                 #else
-                    // Canvas already linearizes vertex colors into Color32.
-                    // Dark original tints otherwise lose several source levels;
-                    // shared Vector presets preserve those authoring bytes.
-                    float3 tint = _UseOriginalTint > .5 ? _OriginalTint.rgb : ToGamma(i.color.rgb);
-                    #if defined(RESULT_BANNER_GAMMA_FILTER)
-                        float3 source = sampled.rgb * tint;
+                    #if defined(UNITY_COLORSPACE_GAMMA)
+                        float3 source = sampled.rgb * i.color.rgb;
                     #else
-                        float3 source = ToGamma(sampled.rgb) * tint;
+                        // Canvas already linearizes vertex colors into Color32.
+                        // Shared Vector presets preserve dark authored tints.
+                        float3 tint = _UseOriginalTint > .5 ? _OriginalTint.rgb : ToGamma(i.color.rgb);
+                        #if defined(RESULT_BANNER_GAMMA_FILTER)
+                            float3 source = sampled.rgb * tint;
+                        #else
+                            float3 source = ToGamma(sampled.rgb) * tint;
+                        #endif
                     #endif
                     // Preserve the gamma composite over black and the brightest
                     // channel's white endpoint. This affine, background-free
                     // approximation avoids inventing a source-specific backdrop.
-                    float3 emitted = ToLinear(source * coverage);
-                    float3 transmission = ToLinear(source * coverage + (1 - coverage)) - emitted;
+                    float3 emitted = OverlayEndpoint(source * coverage);
+                    float3 transmission = OverlayEndpoint(source * coverage + (1 - coverage)) - emitted;
                     result.a = saturate(1 - max(transmission.r, max(transmission.g, transmission.b)));
                     // Emit premultiplied energy directly: an UNorm8 blend
                     // factor can quantize tiny straight alpha (.0056 -> 1/255)

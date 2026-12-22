@@ -680,7 +680,7 @@ namespace AstralOath.Editor
                 ("rookie_hero_choice",rookie+"StarBox")
             })Picture(Region(art,"reward_"+id,0,0,1,1),Q.Load<Sprite>(path+".png"));
             for(int i=1;i<=5;i++)
-                Add(map,"rewardGrade"+i,Picture(Region(art,"Grade"+i,0,0,1,1),Q.Load<Sprite>(gear+"ItembgStuff"+i+".png")));
+                Add(map,"rewardGrade"+i,Picture(Region(art,"Grade"+i,0,0,1,1),Q.Load<Sprite>(ArenaUiBuilder.InventoryFramePath(i))));
 
             // Keep wallet and product roles distinct. Their source artwork differs.
             var currencies=map.Require<GameObject>("commerceCurrencies").transform as RectTransform;

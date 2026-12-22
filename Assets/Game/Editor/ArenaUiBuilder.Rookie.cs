@@ -117,7 +117,7 @@ namespace AstralOath.Editor
             };
             AddShopRewards(art);
             AddDailyMailRewards(art);
-            art.quality = Enumerable.Range(1,5).Select(i => Load<Sprite>(gear + "ItembgStuff" + i + ".png")).ToArray();
+            art.quality = Enumerable.Range(1,5).Select(InventoryFrame).ToArray();
             art.cues = Load<MerurinAttendanceArt>(AttendanceArtPath).claimCues;
             EditorUtility.SetDirty(art);
             Save(RookieBoard().gameObject, RookiePath);

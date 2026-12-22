@@ -110,7 +110,7 @@ namespace AstralOath.Editor
                 if(!sprite)throw new System.InvalidOperationException("Missing supported inventory source art: "+source);
                 Picture(art,source,sprite,0,0,1,1);
             }
-            for(int i=1;i<=5;i++) keys.Add(("quality"+i,Picture(art,"Grade"+i, InventoryArt("EquipmentEnhancement/_itembg_stuff_"+i),0,0,1,1)));
+            for(int i=1;i<=5;i++) keys.Add(("quality"+i,Picture(art,"Grade"+i, InventoryFrame(i),0,0,1,1)));
             foreach(string element in new[]{"fire","ice","wind","dark","light"})
                 keys.Add(("element."+element,Picture(art,element,TowerArt("game_hud_bar_"+element),0,0,1,1)));
             art.gameObject.SetActive(false);

@@ -156,7 +156,7 @@ namespace AstralOath.Editor
             {
                 var row = Area(root, "Material " + i, .665f, .183f + i * .132f, .253f, .12f);
                 var select = Button(row, null, Color.clear);
-                Picture(row, "Material quality", ArtFor("_itembg_stuff_" + new[] { 1, 2, 4, 5 }[i]), 0, .02f, .23f, .96f, true);
+                Picture(row, "Material quality", InventoryFrame(new[] { 1, 2, 4, 5 }[i]), 0, .02f, .23f, .96f, true);
                 var icon = Picture(row, "Material icon", ArtFor("icon_eq_stone_equip_" + i), .015f, .08f, .20f, .84f, true);
                 var name = Text(row, "Name", null, 28, .268f, .02f, .49f, .40f, gold);
                 var exp = Text(row, "Experience", null, 34, .268f, .43f, .49f, .44f);
@@ -224,7 +224,7 @@ namespace AstralOath.Editor
                 for (int i = 0; i < 4; i++)
                     Link("materialArt_" + group + "_" + i, Picture(artCatalog, group + i, ArtFor("icon_eq_stone_" + group + "_" + i), 0, 0, 1, 1));
             for (int i = 0; i < 4; i++)
-                Link("materialQuality" + i, Picture(artCatalog, "Quality " + i, ArtFor("_itembg_stuff_" + new[] { 1, 2, 4, 5 }[i]), 0, 0, 1, 1));
+                Link("materialQuality" + i, Picture(artCatalog, "Quality " + i, InventoryFrame(new[] { 1, 2, 4, 5 }[i]), 0, 0, 1, 1));
             artCatalog.gameObject.SetActive(false);
             var audio = root.gameObject.AddComponent<AudioSource>(); audio.playOnAwake = false; audio.spatialBlend = 0; Link("audio", audio);
             foreach (var pair in new[] { ("slotInSound", "SlotIn"), ("slotOutSound", "SlotOut"), ("startSound", "Start"), ("finishSound", "Finish"), ("goodSound", "Good"), ("greatSound", "Great") })
