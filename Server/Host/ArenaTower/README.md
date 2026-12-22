@@ -18,16 +18,24 @@
 
 所有调用使用已有游戏会话 Bearer。请求超时 15 秒，禁用缓存；查找战斗、历史和进度限定当前玩家和区服。
 
-- `GET /api/arena/tower` 返回 `highestCleared/currentStage/rankId` 和顺序排列的 `stages`。全部通关后定位最后一关，历史关均可重打。`stages[].reward` 为每胜基础征服点，`winStreak` 为当前连胜，`nextWinBonus` 为下一场胜利的额外点数，`conquestPoints` 为当前余额。
+- `GET /api/arena/tower` 返回 `highestCleared/currentStage` 和顺序排列的 `stages`。`stages[].cleared` 指该关存在本人的首通记录，`unlocked` 指可挑战。全部通关后定位最后一关，历史关均可重打。`stages[].reward` 为每胜基础征服点，`winStreak` 为当前连胜，`nextWinBonus` 为下一场胜利的额外点数，`conquestPoints` 为当前余额。
+- 页面同时返回积分 `score`、每关首通积分 `scorePerClear`、当前段位 `rankId/division` 及按积分升序排列的 `ranks`。列表覆盖铜牌 V 至传说 I 共 41 档，包括超过当前百关积分上限的档位。每行包含 `rankId`、`division`、`requiredScore`、`skystones`、`claimed` 和每周奖励 `weeklySkystones`、`weeklyMedals`。当积分达标、晋阶奖励大于 0 且尚未领取时，玩家可手动领取。读取页面和结算战斗均不发放天空石。
+- `POST /api/arena/tower/ranks/{rankId}/{division}/claim` 无需请求体。服务端在玩家锁内核对实际首通记录和[段位表](../../../Config/ArenaTower/Ranks.csv)，按玩家、区服与段位分别记录领取。成功或已领取均返回更新后的完整页面，`crystals` 是天空石余额。未知段位返回 `404 tower_rank_not_found`，积分不足或无奖励返回 `409 tower_rank_unavailable`，超过钱包上限返回 `409 resource_overflow` 并保留领取资格。
 - `POST /api/arena/tower/stages/{stage}/challenge` 接收无连字符的 UUID `requestId` 与一至四个按固定站位排列的 `heroInstanceIds`（空字符串占位，例如第 2 位留空时保留第 3、4 位）。仅可打已过关卡及下一关；跨关 409。相同请求重试返回同场，改变参数 409。返回试战形状的邀请，`roomId` 与 `opening.snapshot.battleId` 相同，`allyToken/enemyToken` 为空，玩家沿用自己会话进入手动战斗。未使用开发预览入口。
 - `GET /api/arena/tower/battles/{id}?after=…` 和 `POST /api/arena/tower/battles/{id}/commands` 共用在线战斗的快照、游标和技能指令。服务端只接收己方合法行动，敌方使用既有技能 AI。终局根据引擎判定，接口不接收客户端胜负或领币申报。
 - `GET /api/arena/tower/battles/{id}/rank-up` 返回该场终局可归属的 `previousRank`、`currentRank`、`previousCap`、`currentCap` 和实际到账 `energyCredit`。只有本人且有收据的终局可读，其他情况返回 404。迁移 `049RankUpReceipt.sql` 为新结算保存收据，已有对局不回填。
-- `GET /api/arena/tower/battles/{id}/reward` 读取本人该场的征服点回执。`stage` 是关号，`basePoints`、`streakBonus` 和 `creditedPoints` 分别是本场基础、连胜加成和实际合计，`winStreak` 是结算后的连胜数。失败保留关号，其余均为 0。他人战斗、尚未结算或没有历史回执时返回 `404 tower_reward_not_found`。余额可能受并发战斗或购买影响，展示单场奖励时应读取该回执。
+- `GET /api/arena/tower/battles/{id}/reward` 读取本人该场的奖励回执。`stage` 是关号，`basePoints`、`streakBonus` 和 `creditedPoints` 分别是本场基础征服点、连胜加成和实际合计，`winStreak` 是结算后的连胜数。失败时征服点与连胜均为 0。`scoreBefore/scoreAfter/scoreGain` 是结算前积分、结算后积分和本场增量。`rankId/division` 是结算后段位，`rankSkystones` 仅指本局新解锁的待领天空石。历史回执缺失的积分字段按 0 兼容，未记录的段位为空。余额可能受并发战斗或购买影响，展示单场奖励时应读取该回执。他人战斗、尚未结算或没有历史回执时返回 `404 tower_reward_not_found`。
 - R54 中，若机器人先出手，首次以 `after=0` 读取可同时取得 `openingSnapshot`、连续 `events` 和最后的 `snapshot`。前者保留第一名机器人出手前的生命、阵位和事件游标，客户端从该游标往后播放技能与阵亡。已有玩家指令、继续读取游标或事件已截断时使用当前快照。战斗种子、扣旗和奖励规则沿用既有实现。本次修订无需数据库迁移。
 - `GET /api/arena/tower/stages/{stage}/clear-team` 返回第一次通关时已经冻结的 `heroes[{slot,instanceId,heroId,level,stars}]` 与敌方 `defenderHeroIds`。未通关返回 404。
 - `GET /api/arena/tower/squads` 返回选中编号和所有队伍。`PUT /squads/{number}` 保存整支队的名称与四个槽位，`PUT /squads/selected/{number}` 保存选中编号，`POST /squads` 以预期的下一编号添加空队。后三个路径均以 `/api/arena/tower` 为前缀。
 
 队名去除首尾空白后，纯 ASCII 最长 16 个字符，含其他文字时最多 14 个 Unicode 标量。补充平面的一个字符计 1，组合附加符号单独计数。客户端输入和服务端保存采用相同规则，超长请求返回 400 并保留上次有效名称。
+
+## 每周结算
+
+[TowerWeekly](TowerWeekly.cs) 从[首期配置](../../../Config/ArenaTower/WeeklyMail.json)起，每周一北京时间凌晨 3 点为本区服在周界前已进入的正式账号结算，含离线账号。按周界前的累计首通数乘 10 查表，仅发结算时所在的一档。周界时刻刚好完成的首通计入下周。0 分可获铜牌 V 周奖。天空石和神秘奖牌合并为一封普通邮件，领取后才入账，不消耗晋阶奖励资格。
+
+每周在一个事务内按段位冻结收件人和奖励。批次编号取决于区服、周界和段位标识。铜牌 V 批次即使没有收件人也会保留，作为整周已完成的凭据。服务重启时从最近的已完成周向后补齐缺失周，首期之前不补发。多个实例并发时，唯一批次键防止重复排队。请保留历史批次及其预览记录。投递由[邮件服务](../Mail/README.md#系统批次)接管，数据库沿用已有邮件表。[集成测试](../../Tests/TowerWeeklyTests.cs)覆盖周界、重启、并发、双货币入账和满箱补发。
 
 ## 存储与战斗恢复
 
@@ -40,6 +48,8 @@
 升级前备份数据库，使用迁移账号执行 `migrate`。[076TowerReward.sql](../Foundation/Migrations/076TowerReward.sql) 在 `arena_tower_battle` 增加可空的 `reward_receipt`。不回填历史战斗，不调整存量征服点或连胜进度。已经开场的挑战保留开战时冻结的基础奖励。
 
 首通和重打胜利都发征服点。新挑战第 1–20、21–40、41–60、61–80、81–100 关的基础奖励依次为 1、2、3、4、5 点。连胜跨关累计，第 2 胜额外发 1 点，第 3 胜额外发 2 点，第 4 胜起每胜额外发 3 点。失败结束连胜，经验和征服点均为 0。并发胜利按结算顺序计算连胜。终局、钱包、经验、连胜和回执在同一事务提交，重复提交终局指令不会重复发奖。
+
+段位积分从 0 开始，按 `arena_tower_clear` 中本区服该玩家的真实首通关数乘 10 计算。补打低关且首次获胜同样计分，重打已通过的关卡、败局和 GM 解锁均不增加。历史首通自动计入积分，已达成的各档天空石可按任意顺序手动领取。领取时同一事务更新天空石余额、`summon_wallet_entry` 唯一流水和操作审计。无需迁移或改写旧战报。
 
 每跨一级按新等级的自然体力上限的一半向上取整，累计后按保险上限裁剪实际入账值。Rank 收据与账本在同一事务保存。防守方账号 Rank 取当前表中的最高等级，战场英雄的等级和装备由关卡表指定。[账号升级、体力与经验配置](../../../Config/PlayerRank/README.md#运行配置)
 

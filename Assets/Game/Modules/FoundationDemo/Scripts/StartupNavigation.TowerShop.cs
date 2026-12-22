@@ -203,6 +203,8 @@ namespace AstralOath.Client.FoundationDemo
                         _=>ShowFeatureNoticeAsync(locale.Resolve("shop.nav.bell"),SocialLabels.Text("unavailable"),scope.Token)
                     }));
                 binder.LastBattleReward = lastReward;
+                binder.ClaimRank = (id, division, ct) => ReadFeature<TowerPageDto>(
+                    "/api/arena/tower/ranks/" + Uri.EscapeDataString(id) + "/" + division + "/claim", "{}", ct);
                 binder.ConfigureFormationFilter = ConfigureFormationSets;
                 binder.PrepareBattle = PrepareBattle;
                 binder.RefreshAccountWallet = ct => { _ = RefreshAccountWalletAsync(ct); };

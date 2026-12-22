@@ -43,10 +43,15 @@ public sealed class DailyQuestTests
         var rewards = new Dictionary<string, int>
         {
             ["friendship"] = 50, ["gold"] = 140000, ["skystones"] = 65, ["bookmarks"] = 1,
-            ["silverTransmitStones"] = 1, ["reputation"] = 80, ["dailyGoldBoost"] = 1
+            ["silverTransmitStones"] = 1
         };
         var attachments = letter.GetProperty("attachments").EnumerateArray().ToArray();
         Assert.Equal(rewards.Count, attachments.Length);
+        Assert.Equal(rewards.Keys, attachments.Select(item => item.GetProperty("key").GetString()));
+        var body = letter.GetProperty("body").GetString();
+        Assert.DoesNotContain("声誉", body);
+        Assert.DoesNotContain("增益", body);
+        Assert.DoesNotContain("10%", body);
         foreach (var reward in attachments)
             Assert.Equal(rewards[reward.GetProperty("key").GetString()!], reward.GetProperty("quantity").GetInt32());
         var before = await Balances(client);
@@ -55,13 +60,15 @@ public sealed class DailyQuestTests
         var input = new { requestId = SocialFixture.Id(), deliveryIds = new[] { id } };
         var result = await SocialFixture.Post(client, "/api/mail/claim-all", input);
         Assert.Equal(id, Assert.Single(result.GetProperty("claimed").EnumerateArray()).GetString());
+        Assert.Equal(rewards.Keys.Order(), result.GetProperty("rewards").EnumerateArray()
+            .Select(item => item.GetProperty("key").GetString()).Order());
         await SocialFixture.Post(client, "/api/mail/claim-all", input);
         var after = await Balances(client);
-        foreach (var (key, amount) in rewards.Where(x => x.Key != "dailyGoldBoost"))
+        foreach (var (key, amount) in rewards)
             Assert.Equal(before.GetValueOrDefault(key) + amount, after[key]);
+        Assert.Equal(before["reputation"], after["reputation"]);
         var summary = await SocialFixture.Get(client, Summary);
-        Assert.InRange((summary.GetProperty("dailyGoldBoostUntil").GetDateTime() -
-            summary.GetProperty("serverUtc").GetDateTime()).TotalMinutes, 59, 60);
+        Assert.Equal(JsonValueKind.Null, summary.GetProperty("dailyGoldBoostUntil").ValueKind);
         Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM game_operation_audit WHERE subject_id=@p AND operation='mail.claim'", id));
 
         var session = await SocialFixture.Post(client, "/api/entry/login", new { account = account.Name, password = Password });
@@ -128,7 +135,7 @@ public sealed class DailyQuestTests
     }
 
     [MySqlFact]
-    public async Task OverflowDoesNotConsumeMailGrantCurrencyOrStartTheBoost()
+    public async Task OverflowDoesNotConsumeMailOrGrantCurrency()
     {
         await using var f = await SocialFixture.Create();
         await using var host = WithClock(f, new Clock());
@@ -140,7 +147,7 @@ public sealed class DailyQuestTests
         await using var db = await Open();
         using var cap = new MySqlCommand("""
             INSERT INTO inventory_artifact_material(player_id,realm_id,material_id,balance)
-            VALUES(@player,@realm,'reputation',1000000000) ON DUPLICATE KEY UPDATE balance=1000000000
+            VALUES(@player,@realm,'friendship',1000000000) ON DUPLICATE KEY UPDATE balance=1000000000
             """, db);
         cap.Parameters.AddWithValue("@player", account.Id);
         cap.Parameters.AddWithValue("@realm", EntryEndpoints.RealmId);
@@ -152,15 +159,15 @@ public sealed class DailyQuestTests
         Assert.Equal(before, await Balances(client));
         Assert.Equal(0, await f.Count("SELECT COUNT(*) FROM daily_gold_boost WHERE player_id=@p", account.Id));
         Assert.Single((await SocialFixture.Get(client, Inbox)).GetProperty("items").EnumerateArray());
-        using var clear = new MySqlCommand("UPDATE inventory_artifact_material SET balance=0 WHERE player_id=@p AND material_id='reputation'", db);
+        using var clear = new MySqlCommand("UPDATE inventory_artifact_material SET balance=0 WHERE player_id=@p AND material_id='friendship'", db);
         clear.Parameters.AddWithValue("@p", account.Id);
         Assert.Equal(1, await clear.ExecuteNonQueryAsync());
         await SocialFixture.Post(client, "/api/mail/claim", input);
-        Assert.Equal(80, (await Balances(client))["reputation"]);
+        Assert.Equal(50, (await Balances(client))["friendship"]);
     }
 
     [MySqlFact]
-    public async Task TwoDailyLettersExtendTheSameBoostAndConcurrentClaimsCreditBothOnce()
+    public async Task ConcurrentDailyClaimsCreditBothLettersOnceWithoutStartingABoost()
     {
         await using var f = await SocialFixture.Create();
         var clock = new Clock();
@@ -177,12 +184,51 @@ public sealed class DailyQuestTests
         const string claim = "/api/mail/claim-all";
         await Task.WhenAll(SocialFixture.Post(client, claim, input), SocialFixture.Post(client, claim, input));
         var summary = await SocialFixture.Get(client, Summary);
-        Assert.InRange((summary.GetProperty("dailyGoldBoostUntil").GetDateTime() -
-            summary.GetProperty("serverUtc").GetDateTime()).TotalMinutes, 119, 120);
+        Assert.Equal(JsonValueKind.Null, summary.GetProperty("dailyGoldBoostUntil").ValueKind);
         var after = await Balances(client);
         Assert.Equal(280000, after["gold"] - before["gold"]);
-        Assert.Equal(160, after["reputation"] - before["reputation"]);
-        Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM daily_gold_boost WHERE player_id=@p", account.Id));
+        Assert.Equal(before["reputation"], after["reputation"]);
+        Assert.Equal(0, await f.Count("SELECT COUNT(*) FROM daily_gold_boost WHERE player_id=@p", account.Id));
+    }
+
+    [MySqlFact]
+    public async Task NewLetterDoesNotReplaceFrozenRewardsOrExtendAPreviousBoost()
+    {
+        await using var f = await SocialFixture.Create();
+        var clock = new Clock();
+        await using var host = WithClock(f, clock);
+        using var client = host.CreateClient();
+        await using var account = await Register(host, client);
+        await Enter(client);
+        var before = await Balances(client);
+
+        // Recreate a letter already frozen by the previous daily configuration.
+        await using var db = await Open();
+        using var read = new MySqlCommand("SELECT frozen FROM mail_delivery WHERE player_id=@p", db);
+        read.Parameters.AddWithValue("@p", account.Id);
+        var old = JsonSerializer.Deserialize<MailFrozen>((string)(await read.ExecuteScalarAsync())!, MailCatalog.Json)!;
+        MailReward[] items = [.. old.Attachments,
+            new("material", "reputation", 80, "声誉", "token_clan", []),
+            new("buff", "dailyGoldBoost", 1, "每日成就增益", "sp_daily_achieve_1", [])];
+        using var write = new MySqlCommand("UPDATE mail_delivery SET frozen=@frozen WHERE player_id=@p", db);
+        write.Parameters.AddWithValue("@p", account.Id);
+        write.Parameters.AddWithValue("@frozen", JsonSerializer.Serialize(old with
+            { Attachments = items, Rewards = MailCatalog.Merge(items) }, MailCatalog.Json));
+        Assert.Equal(1, await write.ExecuteNonQueryAsync());
+
+        clock.Now = clock.Now.AddDays(1);
+        var inbox = (await SocialFixture.Get(client, Inbox)).GetProperty("items").EnumerateArray().ToArray();
+        Assert.Equal(2, inbox.Length);
+        async Task<DateTime> Claim(int count)
+        {
+            var letter = inbox.Single(m => m.GetProperty("attachments").GetArrayLength() == count);
+            await SocialFixture.Post(client, "/api/mail/claim",
+                new { requestId = SocialFixture.Id(), deliveryId = letter.GetProperty("deliveryId").GetString() });
+            return (await SocialFixture.Get(client, Summary)).GetProperty("dailyGoldBoostUntil").GetDateTime();
+        }
+        var expires = await Claim(7);
+        Assert.Equal(expires, await Claim(5));
+        Assert.Equal(80, (await Balances(client))["reputation"] - before["reputation"]);
     }
 
     [MySqlFact]

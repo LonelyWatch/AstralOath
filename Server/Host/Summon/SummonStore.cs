@@ -15,6 +15,16 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 {
     private const string Covenant = "covenant";
 
+    // The caller holds the player row lock and includes the credit in its own transaction.
+    internal async Task CreditSkystones(MySqlConnection db, MySqlTransaction tx, string player, string operation, int amount, CancellationToken ct)
+    {
+        if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        var wallet = await ReadWallet(db, tx, player, ct);
+        if ((long)wallet.Skystones + amount > 1_000_000_000)
+            throw new EntryProblem(409, "resource_overflow");
+        await SetCurrencyBalance(db, tx, player, operation, "skystones", wallet.Skystones + amount, amount, ct);
+    }
+
     internal async Task<SummonState> Read(string player, CancellationToken ct)
     {
         await using var connection = await Open(ct);

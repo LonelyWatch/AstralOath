@@ -17,8 +17,36 @@ internal sealed partial class MailStore
     private static async Task SavePreview(MySqlConnection db, MySqlTransaction tx, string id, string actor, string scope, MailFrozen mail, string[] players, int duplicate, int excluded, DateTime now, CancellationToken ct)
     {
         await Execute(Sql(db, tx, "INSERT INTO mail_preview(preview_id,realm_id,operator_id,scope,frozen,recipient_count,duplicate_count,excluded_count,created_at,expires_at) VALUES(@id,@realm,@actor,@scope,@frozen,@count,@duplicate,@excluded,@now,@expiry);", ("@id", id), ("@realm", EntryEndpoints.RealmId), ("@actor", actor), ("@scope", scope), ("@frozen", JsonSerializer.Serialize(mail, MailCatalog.Json)), ("@count", players.Length), ("@duplicate", duplicate), ("@excluded", excluded), ("@now", now), ("@expiry", now.AddHours(1))), ct);
-        foreach (var player in players)
-            await Execute(Sql(db, tx, "INSERT INTO mail_preview_recipient(preview_id,player_id) VALUES(@id,@player);", ("@id", id), ("@player", player)), ct);
+        foreach (var chunk in players.Chunk(1000))
+            await Execute(Sql(db, tx, """
+                INSERT INTO mail_preview_recipient(preview_id,player_id)
+                SELECT @id,r.player_id FROM JSON_TABLE(@players,'$[*]' COLUMNS(player_id CHAR(32) PATH '$')) AS r
+                """, ("@id", id), ("@players", JsonSerializer.Serialize(chunk))), ct);
+    }
+
+    // The caller commits the whole settlement, including the recipient snapshots, before MailWorker
+    // can observe or deliver any batch. A queued system letter begins its lifetime at delivery.
+    private const string QueuedSystem = "systemQueue";
+    internal async Task QueueSystem(MySqlConnection db, MySqlTransaction tx, string batch, string source,
+        string template, MailDraft draft, string[] players, CancellationToken ct)
+    {
+        var frozen = catalog.Freeze(draft);
+        string contents = string.Join("\n", frozen.Attachments.Select(item => $"{item.Name} ×{item.Quantity}"));
+        var letter = frozen with { TemplateId = template, Body = frozen.Body + "\n" + contents };
+        var now = await Utc(db, tx, ct);
+        await SavePreview(db, tx, batch, source, QueuedSystem, letter, players, 0, 0, now, ct);
+        await CreateBatch(db, tx, batch, batch, now.AddDays(letter.ExpiresInDays), now, ct);
+        await OperationAudit.Record(db, tx, "mail.batch.queue", "system", source, "mail_batch", batch, null, ct);
+    }
+
+    private static Task ResumeQueued(MySqlConnection db, MySqlTransaction tx, string player, CancellationToken ct)
+    {
+        return Execute(OwnerSql(db, tx, player, """
+            UPDATE mail_batch_target t JOIN mail_batch b ON b.batch_id=t.batch_id JOIN mail_preview p ON p.preview_id=b.preview_id
+            SET t.outcome='pending',t.error_code=NULL
+            WHERE t.player_id=@player AND t.outcome='failed' AND t.error_code='mailbox_full'
+                AND p.realm_id=@realm AND p.scope=@scope
+            """, ("@scope", QueuedSystem)), ct);
     }
 
     // Only trusted inventory definitions may supply these rewards. Client-authored drafts
@@ -253,16 +281,18 @@ internal sealed partial class MailStore
     {
         MailFrozen frozen;
         DateTime expiry;
+        bool queued;
         var players = new List<string>();
         await using (var db = await Open(ct))
         {
-            using (var q = Sql(db, null, "SELECT frozen,b.expires_at FROM mail_batch b JOIN mail_preview p USING(preview_id) WHERE batch_id=@batch;", ("@batch", batch)))
+            using (var q = Sql(db, null, "SELECT frozen,b.expires_at,p.scope FROM mail_batch b JOIN mail_preview p USING(preview_id) WHERE batch_id=@batch;", ("@batch", batch)))
             await using (var r = await q.ExecuteReaderAsync(ct))
             {
                 if (!await r.ReadAsync(ct))
                     throw new EntryProblem(404, "mail_batch_not_found");
                 frozen = JsonSerializer.Deserialize<MailFrozen>(r.GetString(0), MailCatalog.Json)!;
                 expiry = r.GetDateTime(1);
+                queued = r.GetString(2) == QueuedSystem;
             }
 
             using var targets = Sql(db, null, "SELECT player_id FROM mail_batch_target WHERE batch_id=@batch AND outcome='pending' LIMIT 500;", ("@batch", batch));
@@ -282,7 +312,7 @@ internal sealed partial class MailStore
                         return false;
                     try
                     {
-                        await Deliver(db, tx, player, batch, frozen, expiry, now, ct);
+                        await Deliver(db, tx, player, batch, frozen, queued ? now.AddDays(frozen.ExpiresInDays) : expiry, now, ct);
                     }
                     catch (EntryProblem p)when (p.Code is "mailbox_full" or "mail_expired")
                     {

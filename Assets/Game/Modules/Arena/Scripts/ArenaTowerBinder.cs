@@ -73,7 +73,7 @@ namespace AstralOath.Client.Arena
             page = scope;
             scope.Add(() =>
             {
-                selected = null; highlight = null; starting = false; page = null;
+                selected = null; highlight = null; starting = false; page = null; pageData = null;
                 if (view.Root) view.Hide();
             });
             view.Show();
@@ -88,6 +88,7 @@ namespace AstralOath.Client.Arena
                 notice(locale.Resolve("tower.record"));return Task.CompletedTask;
             });
             view.Button("shop").Bind(scope, _ => shop());
+            BindRanks(scope);
             var challenge = view.Button("challenge");
             challenge.Bind(scope, _ => { if (selected?.unlocked == true && !starting) OpenTeam(selected, true); return Task.CompletedTask; });
             challenge.interactable = false;
@@ -110,14 +111,23 @@ namespace AstralOath.Client.Arena
             catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
         }
 
+        private void RenderRankSummary(TowerPageDto state)
+        {
+            view.Text("rank").text = RankLabel(state.rankId, state.division);
+            view.RankIcon.sprite = view.RankArt(state.rankId);
+            view.RankIcon.enabled = view.RankIcon.sprite != null;
+            var nextRank = state.ranks?.FirstOrDefault(rank => rank.requiredScore > state.score);
+            view.Text("progress").text = nextRank == null
+                ? Format("tower.score", ScoreText(state.score))
+                : Format("tower.progress", ScoreText(state.score), ScoreText(nextRank.requiredScore));
+            RenderRanks();
+        }
+
         private void Render(BindingScope scope, TowerPageDto state)
         {
             pageData=state;
             var list = view.List;
-            view.Text("rank").text = locale.Resolve("tower.rank." + state.rankId);
-            view.RankIcon.sprite = view.RankArt(state.rankId);
-            view.RankIcon.enabled = view.RankIcon.sprite != null;
-            view.Text("progress").text = Format("tower.progress", state.highestCleared, state.stages.Length);
+            RenderRankSummary(state);
             var current = state.stages.First(s => s.stage == state.currentStage);
             ShowStage(current);
             // A native row contains separate face, frame, class, two digits and up to six stars per hero.
@@ -224,16 +234,25 @@ namespace AstralOath.Client.Arena
             }
         }
 
-        private string VictoryPreview(TowerStageDto stage) => pageData.nextWinBonus > 0
-            ? Format("tower.points_streak", stage.reward, pageData.nextWinBonus)
-            : Format("tower.points", stage.reward);
+        private static string ScoreText(int score) => score.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+
+        private bool CanEarnScore(TowerStageDto stage) => !stage.cleared && stage.unlocked && pageData.scorePerClear > 0;
+
+        private string VictoryPreview(TowerStageDto stage)
+        {
+            string conquest = pageData.nextWinBonus > 0
+                ? Format("tower.points_streak", stage.reward, pageData.nextWinBonus)
+                : Format("tower.points", stage.reward);
+            return CanEarnScore(stage) ? conquest + "\n" + Format("tower.first_clear", pageData.scorePerClear) : conquest;
+        }
 
         private string RewardSummary(TowerRewardDto receipt)
         {
             if (receipt.creditedPoints == 0) return Format("tower.reward_loss", receipt.stage);
-            return receipt.streakBonus > 0
+            string conquest = receipt.streakBonus > 0
                 ? Format("tower.reward_streak", receipt.stage, receipt.creditedPoints, receipt.basePoints, receipt.streakBonus)
                 : Format("tower.reward_win", receipt.stage, receipt.creditedPoints);
+            return receipt.scoreGain > 0 ? Format("tower.first_reward", conquest, receipt.scoreGain) : conquest;
         }
 
         private void ShowStage(TowerStageDto stage)
@@ -360,9 +379,10 @@ namespace AstralOath.Client.Arena
                 if (page == scope) windows.CloseOverlay(TeamWindow);
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
-            catch (Exception) when (!scope.Token.IsCancellationRequested)
+            catch (Exception error) when (!scope.Token.IsCancellationRequested)
             {
-                formation.Require<GameText>("feedback").text = locale.Resolve("arena.error.request_failed");
+                formation.Require<GameText>("feedback").text = locale.Resolve(error is System.IO.IOException &&
+                    error.Message == "battle_presentation_changed" ? "tower.retry_expired" : "arena.error.request_failed");
             }
             finally
             {

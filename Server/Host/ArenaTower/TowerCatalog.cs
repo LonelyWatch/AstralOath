@@ -7,7 +7,12 @@ using AstralOath.Shared.Battle;
 
 namespace AstralOath.Server.ArenaTower;
 
-internal sealed record TowerRank(string RankId, int RequiredClears);
+internal sealed record TowerRank(string RankId, int Division, int RequiredScore, int Skystones,
+    int WeeklySkystones, int WeeklyMedals)
+{
+    internal const string ClaimPrefix = "tower-rank-";
+    internal string ClaimKey => $"{ClaimPrefix}{RankId}-{Division}";
+}
 internal sealed record TowerDefender(string HeroId, int Stars, int Awakenings, EquipmentPiece[] Equipment,
     IReadOnlyDictionary<string, int>? SkillRanks = null, int ItemLevel = 0, string? Grade = null, int Enhance = 0,
     string? ArtifactId = null, int ArtifactLevel = 0);
@@ -34,7 +39,8 @@ internal sealed class TowerCatalog
     private readonly BattleCatalogData battle;
     private readonly BattleAiPolicy ai;
     private readonly ArtifactCatalog artifacts;
-    private readonly TowerRank[] ranks;
+    internal const int ScorePerClear = 10;
+    internal IReadOnlyList<TowerRank> Ranks { get; }
     private readonly Dictionary<string, int> nativeStars;
     private readonly Dictionary<string, Dictionary<string, int>> fullRanks;
     internal readonly string BattleHash, RulesHash;
@@ -57,10 +63,14 @@ internal sealed class TowerCatalog
         var table = JsonSerializer.Deserialize<Table>(stream, Json) ?? throw new InvalidDataException("Empty tower configuration.");
         var builds = table.Builds.ToDictionary(row => row.Id, ReadBuild, StringComparer.Ordinal);
         Stages = table.Stages.Select(row => ReadStage(row, builds)).ToArray();
-        ranks = table.Ranks;
+        Ranks = table.Ranks;
         if (Stages.Length != 100 || !Stages.Select(s => s.Stage).SequenceEqual(Enumerable.Range(1, 100)) ||
-            ranks is not { Length: > 0 } || ranks[0].RequiredClears != 0 || ranks.Any(r => string.IsNullOrWhiteSpace(r.RankId) ||
-                r.RequiredClears is < 0 or > 100) || !ranks.Select(r => r.RequiredClears).SequenceEqual(ranks.Select(r => r.RequiredClears).Distinct().Order()))
+            Ranks is not { Count: > 0 } || Ranks[0] is not { RankId: "bronze", Division: 5, RequiredScore: 0, Skystones: 0 } ||
+            Ranks.Any(r => r.WeeklySkystones is < 1 or > 1_000_000 || r.WeeklyMedals is < 1 or > 1_000_000) ||
+            Ranks.Skip(1).Any(r => r.RankId is not { Length: > 0 and <= 28 } || !r.RankId.All(char.IsAsciiLetterLower) ||
+                r.Division is < 1 or > 6 || r.Skystones is < 1 or > 1_000_000) ||
+            Ranks.Select(r => r.ClaimKey).Distinct().Count() != Ranks.Count ||
+            !Ranks.Select(r => r.RequiredScore).SequenceEqual(Ranks.Select(r => r.RequiredScore).Distinct().Order()))
             throw new InvalidDataException("Invalid tower stages or rank thresholds.");
         using var artifact = typeof(TowerCatalog).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
         string replayRules = string.Join("|", "tower.v2", BattleHash, BattlePreviewFactory.RulesVersion, BattleAiPolicy.TargetingVersion,
@@ -112,8 +122,7 @@ internal sealed class TowerCatalog
 
     internal TowerStage Stage(int stage) => stage >= 1 && stage <= Stages.Length ? Stages[stage - 1] :
         throw new EntryProblem(404, "tower_stage_not_found");
-    internal string Rank(int highest) => ranks.Last(r => r.RequiredClears <= highest).RankId;
-
+    internal TowerRank RankAt(int score) => Ranks.Last(r => r.RequiredScore <= score);
 
     internal BattlePreviewRoom CreateRoom(string id, ulong seed, TowerHero[] allies, TowerStage stage)
     {

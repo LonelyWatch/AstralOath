@@ -10,15 +10,25 @@ namespace AstralOath.Client.Arena
     [Serializable, Preserve] public sealed class TowerPageDto
     {
         public int highestCleared, currentStage;
+        public int score, scorePerClear, division;
+        public TowerRankDto[] ranks;
         public int playerRank, opponentRank, winStreak, nextWinBonus;
         public long flags, conquestPoints, gold, crystals;
         public string playerName;
         public string rankId;
         public TowerStageDto[] stages;
     }
+    [Serializable, Preserve] public sealed class TowerRankDto
+    {
+        public string rankId;
+        public int division, requiredScore, skystones, weeklySkystones, weeklyMedals;
+        public bool claimed;
+    }
     [Serializable, Preserve] public sealed class TowerRewardDto
     {
         public int stage, basePoints, streakBonus, creditedPoints, winStreak;
+        public int scoreBefore, scoreAfter, scoreGain, division, rankSkystones;
+        public string rankId;
     }
     [Serializable, Preserve] public sealed class TowerStageDto
     {
@@ -60,6 +70,9 @@ namespace AstralOath.Client.Arena
         internal GameButton Button(string key) => Bindings.Require<GameButton>(key);
         internal GameText Text(string key) => Bindings.Require<GameText>(key);
         internal GameText Season => Bindings.transform.Find(NodeLabel.Path("Season profile/Season")).GetComponent<GameText>();
+        internal BindingMap Ranks => Bindings.Require<BindingMap>("rankPanel");
+        internal BindingMap RankDot => Bindings.Require<BindingMap>("rankDot");
+        internal Image RankProgress => Bindings.Require<Image>("rankProgress");
         internal Image RankIcon => Bindings.Require<Image>("rankIcon");
         internal Sprite RankArt(string rank) => Bindings.Require<Image>("rank." + rank).sprite;
         internal Sprite Element(string id) => Bindings.Require<Image>("element." + id).sprite;
@@ -70,6 +83,9 @@ namespace AstralOath.Client.Arena
         {
             foreach (string key in new[] { "back", "shop", "simulation", "record", "challenge" }) _ = Button(key);
             _ = Text("rank"); _ = Text("progress"); _ = Text("status"); _ = RankIcon; _ = List; _ = Row;
+            _ = Button("rankOpen"); _ = Button("rankInspect"); _ = RankDot; _ = RankProgress;
+            _ = Ranks.Require<ScrollRect>("scroll");
+            _ = Ranks.Require<GameObject>("group"); _ = Ranks.Require<GameObject>("row");
             if (!Season) throw new InvalidOperationException("Tower season heading is missing.");
             if (!Overlay) throw new InvalidOperationException("Tower formation overlay requires a BindingMap.");
         }

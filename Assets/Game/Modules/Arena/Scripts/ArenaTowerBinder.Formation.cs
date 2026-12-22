@@ -23,12 +23,14 @@ namespace AstralOath.Client.Arena
             void Set(string key,string value)=>ui.Require<GameText>(key).text=value;
             SetRank("playerRank",pageData.playerRank,false);
             Set("playerName",pageData.playerName??"");
-            Set("playerTier",locale.Resolve("tower.rank."+pageData.rankId));
+            Set("playerTier",Format("tower.score", ScoreText(pageData.score)));
             SetRank("opponentRank",pageData.opponentRank,true);
             Set("title",locale.Resolve("tower.defense_team"));
             Set("enemyInfo",Format("tower.stage",stage.stage));
             Set("streak",Format("tower.streak",pageData.winStreak));
-            Set("reward",Format("tower.formation_bonus",pageData.nextWinBonus));
+            Set("reward", CanEarnScore(stage)
+                ? Format("tower.score_gain", pageData.scorePerClear)
+                : Format("tower.formation_bonus", pageData.nextWinBonus));
             Set("rewardTotal",Format("tower.formation_total",stage.reward+pageData.nextWinBonus));
             Set("flagCost",Format("tower.flag_cost",pageData.flags));
             Set("feedback","");

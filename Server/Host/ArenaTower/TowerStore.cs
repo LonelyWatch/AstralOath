@@ -5,18 +5,22 @@ using AstralOath.Server.BattleRecords;
 using AstralOath.Server.Entry;
 using AstralOath.Server.Foundation;
 using AstralOath.Server.Inventory;
+using AstralOath.Server.Summon;
 using AstralOath.Shared.Battle;
 using MySqlConnector;
 
 namespace AstralOath.Server.ArenaTower;
 
 internal sealed record TowerChallenge(string RequestId, string[] HeroInstanceIds);
-internal sealed record TowerReward(int Stage, int BasePoints, int StreakBonus, int WinStreak)
+internal sealed record TowerReward(int Stage, int BasePoints, int StreakBonus, int WinStreak,
+    int ScoreBefore = 0, int ScoreAfter = 0, string RankId = "", int Division = 0, int RankSkystones = 0)
 {
     public int CreditedPoints => BasePoints + StreakBonus;
+    public int ScoreGain => ScoreAfter - ScoreBefore;
 }
 
-internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory, ArenaBattleCatalog cache)
+internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tower, InventoryStore inventory,
+    ArenaBattleCatalog cache, SummonStore summon)
 {
     private sealed record Attempt(string Id, ulong Seed, string Hash, TowerHero[] Heroes, TowerStage Stage, ulong Revision);
     private const string Fields = "id,seed,rules_hash,allies,defense,revision";
@@ -60,11 +64,57 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         return Convert.ToInt32(await q.ExecuteScalarAsync(ct));
     }
 
-    internal async Task<object> List(string owner, CancellationToken ct)
+    // The unique stage rows are authoritative for both historic and new progress. GM unlocks may leave holes.
+    private static async Task<HashSet<int>> Clears(MySqlConnection db, MySqlTransaction tx, string owner, CancellationToken ct)
+    {
+        using var q = Sql(db, tx, owner, "SELECT stage FROM arena_tower_clear WHERE " + Owner);
+        await using var rows = await q.ExecuteReaderAsync(ct);
+        var stages = new HashSet<int>();
+        while (await rows.ReadAsync(ct)) stages.Add(rows.GetInt32(0));
+        return stages;
+    }
+
+    private static async Task<HashSet<string>> Claims(MySqlConnection db, MySqlTransaction tx, string owner, CancellationToken ct)
+    {
+        using var q = Sql(db, tx, owner, $"""
+            SELECT operation_id FROM summon_wallet_entry
+            WHERE {Owner} AND operation_id LIKE @prefix AND currency='skystones'
+            """, ("@prefix", TowerRank.ClaimPrefix + "%"));
+        await using var rows = await q.ExecuteReaderAsync(ct);
+        var claims = new HashSet<string>(StringComparer.Ordinal);
+        while (await rows.ReadAsync(ct)) claims.Add(rows.GetString(0));
+        return claims;
+    }
+
+    internal Task<object> List(string owner, CancellationToken ct) => Page(owner, null, ct);
+
+    internal Task<object> ClaimRank(string owner, string rankId, int division, CancellationToken ct)
+    {
+        var rank = tower.Ranks.SingleOrDefault(r => r.RankId == rankId && r.Division == division)
+            ?? throw new EntryProblem(404, "tower_rank_not_found");
+        return Page(owner, rank, ct);
+    }
+
+    private async Task<object> Page(string owner, TowerRank? claim, CancellationToken ct)
     {
         await using var db = await Open(owner, ct);
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.RepeatableRead,ct);
-        int highest = await Highest(db, tx, owner, ct);
+        // Take the same owner lock as settlement and wallet writes before opening the read snapshot.
+        if (claim != null) await Lock(db, tx, owner, ct);
+        var clears = await Clears(db, tx, owner, ct);
+        int highest = clears.Count == 0 ? 0 : clears.Max();
+        int score = clears.Count * TowerCatalog.ScorePerClear;
+        var current = tower.RankAt(score);
+        var claims = await Claims(db, tx, owner, ct);
+        if (claim != null)
+        {
+            if (claim.Skystones == 0 || score < claim.RequiredScore) throw new EntryProblem(409, "tower_rank_unavailable");
+            if (claims.Add(claim.ClaimKey))
+            {
+                await summon.CreditSkystones(db, tx, owner, claim.ClaimKey, claim.Skystones, ct);
+                await OperationAudit.Record(db, tx, "arena.tower.claim_rank", "arena_player", owner, "tower_rank", claim.ClaimKey, null, ct);
+            }
+        }
         int unlocked = Math.Max(highest + 1, await GmTowerProgress.Read(db, tx, owner, ct));
         var rank = await PlayerRank.Read(db, tx, ct);
         using var q = Sql(db,tx,owner,"""
@@ -83,8 +133,11 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         int winStreak = row.GetInt32(2);
         var result = new { playerName=row.GetString(0),playerRank=rank.Level(row.GetInt64(1)),opponentRank=rank.ExperienceAtRank.Length,
             winStreak,nextWinBonus=NextWinBonus(winStreak),flags=row.GetInt32(3),conquestPoints=row.GetInt64(4),gold=row.GetInt64(5),crystals=row.GetInt64(6),
-            highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, unlocked), rankId = tower.Rank(highest),
-            stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), heroAwakenings = s.Defenders.Select(d => d.Awakenings), s.Level, s.Reward, cleared = s.Stage <= highest, unlocked = s.Stage <= unlocked }) };
+            highestCleared = highest, currentStage = Math.Min(tower.Stages.Length, unlocked),
+            score, scorePerClear = TowerCatalog.ScorePerClear, current.RankId, current.Division,
+            ranks = tower.Ranks.Select(r => new { r.RankId, r.Division, r.RequiredScore, r.Skystones,
+                r.WeeklySkystones, r.WeeklyMedals, claimed = claims.Contains(r.ClaimKey) }),
+            stages = tower.Stages.Select(s => new { s.Stage, s.HeroIds, heroStars = s.Defenders.Select(d => d.Stars), heroAwakenings = s.Defenders.Select(d => d.Awakenings), s.Level, s.Reward, cleared = clears.Contains(s.Stage), unlocked = s.Stage <= unlocked }) };
         await row.DisposeAsync();
         await tx.CommitAsync(ct);
         return result;
@@ -219,14 +272,20 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
         return await query.ExecuteScalarAsync(ct) is string json ? Decode<TowerReward>(json) : null;
     }
 
-    private static async Task Finish(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, BattleOutcome outcome, CancellationToken ct)
+    private async Task Finish(MySqlConnection db, MySqlTransaction tx, string owner, Attempt a, BattleOutcome outcome, CancellationToken ct)
     {
         if (outcome == BattleOutcome.InProgress) return;
         bool won = outcome == BattleOutcome.AllyVictory;
         // Challenge and Submit hold the player's lock. Concurrent victories count in settlement order.
         using var read = Sql(db, tx, owner, "SELECT win_streak FROM arena_tower_player WHERE " + Owner);
         int previous = won ? Convert.ToInt32(await read.ExecuteScalarAsync(ct)) : 0;
-        var payout = new TowerReward(a.Stage.Stage, won ? a.Stage.Reward : 0, NextWinBonus(previous), won ? checked(previous + 1) : 0);
+        var clears = await Clears(db, tx, owner, ct);
+        bool first = won && !clears.Contains(a.Stage.Stage);
+        int before = clears.Count * TowerCatalog.ScorePerClear;
+        int after = first ? before + TowerCatalog.ScorePerClear : before;
+        var rank = tower.RankAt(after);
+        var payout = new TowerReward(a.Stage.Stage, won ? a.Stage.Reward : 0, NextWinBonus(previous), won ? checked(previous + 1) : 0,
+            before, after, rank.RankId, rank.Division, rank.RequiredScore > before ? rank.Skystones : 0);
         using var finish = Sql(db, tx, owner, """
             UPDATE arena_tower_battle SET outcome=@outcome,reward_receipt=@receipt WHERE id=@id AND outcome=0
             """, ("@outcome", (int)outcome), ("@receipt", Encode(payout)), ("@id", a.Id));
@@ -240,7 +299,6 @@ internal sealed partial class TowerStore(IConfiguration config, TowerCatalog tow
             ON DUPLICATE KEY UPDATE balance=balance+@amount
             """, ("@amount", payout.CreditedPoints));
         await reward.ExecuteNonQueryAsync(ct);
-        bool first = a.Stage.Stage > await Highest(db,tx,owner,ct);
         var rankUp = await RankEnergy.AwardArena(db, tx, owner, a.Id, a.Stage.Stage, first, ct);
         if (rankUp is not null)
         {

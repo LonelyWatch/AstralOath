@@ -4,7 +4,7 @@ using Xunit;
 public sealed partial class DungeonHttpTests
 {
     [MySqlFact]
-    public async Task DailyGoldBoostAffectsOnlyNewBattleAndSweepSettlementsDuringItsHour()
+    public async Task DailyMailPaysFlatGoldAndOnlyAnExistingBoostAffectsLaterSettlements()
     {
         await using var f = await Fixture.Create();
         using var client = f.Social.Factory.CreateBattleClient();
@@ -22,7 +22,13 @@ public sealed partial class DungeonHttpTests
         long claimed = before + 5000 + 140000;
         Assert.Equal(claimed, await f.Balance(account.Id, "gold"));
         await SweepAttempt(client, heroes);
-        Assert.Equal(claimed + 5500, await f.Balance(account.Id, "gold"));
+        Assert.Equal(claimed + 5000, await f.Balance(account.Id, "gold"));
+
+        // Previously activated boosts still apply to new settlements until they expire.
+        await f.Execute("""
+            INSERT INTO daily_gold_boost(player_id,realm_id,expires_at)
+            VALUES(@player,@realm,UTC_TIMESTAMP(6) + INTERVAL 1 HOUR)
+            """, ("@player", account.Id));
 
         var page = await SocialFixture.Get(client, Api);
         ulong revision = page.GetProperty("revision").GetUInt64();
@@ -32,7 +38,7 @@ public sealed partial class DungeonHttpTests
             ("@player", account.Id));
         Assert.Equal(11000, Quantity(await SocialFixture.Post(client, SweepGold, sweep)));
         Assert.Equal(5000, Quantity(await SocialFixture.Post(client, SweepGold, new { requestId = SocialFixture.Id(), count = 1, revision })));
-        Assert.Equal(claimed + 5500 + 11000 + 5000, await f.Balance(account.Id, "gold"));
+        Assert.Equal(claimed + 5000 + 11000 + 5000, await f.Balance(account.Id, "gold"));
 
         static int Quantity(JsonElement receipt) => receipt.GetProperty("rewards").GetProperty("materials")
             .EnumerateArray().Single(r => r.GetProperty("id").GetString() == "gold").GetProperty("quantity").GetInt32();

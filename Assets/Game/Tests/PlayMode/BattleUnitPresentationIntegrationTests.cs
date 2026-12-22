@@ -157,6 +157,24 @@ namespace AstralOath.Client.Tests
             renderer = (Renderer)body.GetValue(actor); renderer.GetPropertyBlock(block);
             Assert.That(!block.HasFloat(Shader.PropertyToID("_PresentationOpacity")) || block.GetFloat("_PresentationOpacity") == 1f, Is.True);
         }
+        [UnityTest] public IEnumerator DefeatPreservesAnExistingSkillKnockdownAndReleasesItOnRevival()
+        {
+            var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
+            var victim = ((IDictionary)simulation.GetType().GetField("views", Private).GetValue(simulation))["enemy-1"];
+            var actor = (BattlePreviewActor)victim.GetType().GetProperty("Actor").GetValue(victim);
+            var player = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor)
+                .GetField("player", Private).GetValue(actor);
+            Assert.That(actor.PlayBattleAnimation("knock_down"), Is.GreaterThan(.3f));
+            player.Tick(.08f);
+            victim.GetType().GetMethod("BeginDeath").Invoke(victim, null);
+            victim.GetType().GetMethod("TickVisual").Invoke(victim, new object[] { .2f });
+            Assert.That(player.CurrentAnimation, Is.EqualTo("knock_down"));
+            Assert.That(player.Time, Is.EqualTo(.28f).Within(.001f));
+            victim.GetType().GetMethod("Show").Invoke(victim, new object[] { true });
+            Assert.That(player.CurrentAnimation, Is.Not.EqualTo("knock_down").And.Not.EqualTo("groggy"));
+            yield break;
+        }
+
         [UnityTest] public IEnumerator DefeatWaitsForTheForegroundFlashThenDarkensAndFadesInView()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
@@ -196,11 +214,13 @@ namespace AstralOath.Client.Tests
             Capture("defeat-after-flash-025", size);
             var player = (AstralOath.Client.Skeletons.ISkeletonPlayer)typeof(BattlePreviewActor)
                 .GetField("player", Private).GetValue(actor);
-            string falling = player.CurrentAnimation;
-            float midFall = props.GetFloat("_PresentationBrightness");
+            string reaction = player.CurrentAnimation;
+            float reactionTime = player.Time;
+            float midReaction = props.GetFloat("_PresentationBrightness");
             Tick(.23f);
             Capture("defeat-after-flash-048", size);
             float darkness = props.GetFloat("_PresentationBrightness");
+            float silhouetteTime = player.Time;
             float hold = props.GetFloat("_PresentationOpacity");
             Tick(.12f);
             Capture("defeat-after-flash-060", size);
@@ -209,8 +229,10 @@ namespace AstralOath.Client.Tests
             float fading = props.GetFloat("_PresentationOpacity");
             Tick(.22f);
             Capture("defeat-after-flash-090", size);
-            Assert.That(falling, Is.EqualTo("knock_down"), "The fatal hit must lead into the authored fall.");
-            Assert.That(midFall, Is.InRange(.025f, .7f), "Keep the falling motion visible before it goes black.");
+            Assert.That(reaction, Is.EqualTo("groggy"), "Fatal damage leaves a standing, slumped silhouette.");
+            Assert.That(silhouetteTime, Is.GreaterThan(reactionTime), "The pose advances through blackening.");
+            Assert.That(player.Time, Is.EqualTo(silhouetteTime).Within(.001f), "Smoke must not restart the reaction.");
+            Assert.That(midReaction, Is.InRange(.025f, .7f), "Keep the hit recovery visible before it goes black.");
             Assert.That(darkness, Is.LessThan(.025f));
             Assert.That(hold, Is.EqualTo(1f), "Hold the dark pose before the fade begins.");
             Assert.That(fading, Is.InRange(.15f, .8f), "The body must fade gradually.");
@@ -324,7 +346,7 @@ namespace AstralOath.Client.Tests
             typeof(BattlePreviewActor).GetMethod("PlayBattleIdle", Private).Invoke(actor, null);
             Call("TickVisual", .1f); Call("LateTick", camera);
             body.GetPropertyBlock(deathBlock);
-            Assert.That(player.CurrentAnimation, Is.EqualTo("knock_down"), "Action cleanup must not replace the fallen pose.");
+            Assert.That(player.CurrentAnimation, Is.EqualTo("groggy"), "Action cleanup must not replace the upright defeat pose.");
             Assert.That(deathBlock.GetFloat("_PresentationBrightness"), Is.InRange(.05f,.65f));
             Assert.That(deathBlock.GetFloat("_PresentationOpacity"), Is.EqualTo(1f));
             Assert.That(hp.fillAmount, Is.Zero.Within(.001f));

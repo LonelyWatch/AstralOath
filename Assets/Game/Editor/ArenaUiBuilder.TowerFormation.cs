@@ -40,7 +40,7 @@ namespace AstralOath.Editor
             Position(arrow.rectTransform,1,4,-13,20,32);
             arrow.rectTransform.localRotation=Quaternion.Euler(0,0,-90);
             arrow.color=new Color32(255,125,0,255);
-            Position(token.rectTransform,0,137,-5,60,60);
+            Position(token.rectTransform,0,154,-5,60,60);
 
             streak.fontSize=26;
             streak.margin=new Vector4(11,20,0,0);
@@ -48,7 +48,7 @@ namespace AstralOath.Editor
             bonus.margin=new Vector4(13,8,0,0);
             var current=bonus.transform.Find("RewardTotal");
             var total=current ? current.GetComponent<GameText>() : Text(bonus.rectTransform,"RewardTotal",null,26,0,0,1,1);
-            Position(total.rectTransform,0,169,-4,84,40);
+            Position(total.rectTransform,0,186,-4,84,40);
             total.rectTransform.pivot=new Vector2(0,.5f);
             return total;
 

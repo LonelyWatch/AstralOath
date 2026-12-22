@@ -48,6 +48,8 @@ internal static class TowerEndpoints
             Results.Ok(await store.UpdateSquad(Owner(http), number, input, ct)));
         group.MapGet("", async (HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.List(Owner(http), ct)));
+        group.MapPost("/ranks/{rankId}/{division:int}/claim", async (string rankId, int division, HttpContext http, TowerStore store, CancellationToken ct) =>
+            Results.Ok(await store.ClaimRank(Owner(http), rankId, division, ct)));
         group.MapGet("/stages/{stage:int}/clear-team", async (int stage, HttpContext http, TowerStore store, CancellationToken ct) =>
             Results.Ok(await store.ClearTeam(Owner(http), stage, ct)));
         group.MapPost("/stages/{stage:int}/challenge", async (int stage, TowerChallenge input, HttpContext http, TowerStore store, CancellationToken ct) =>

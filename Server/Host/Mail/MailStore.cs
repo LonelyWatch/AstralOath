@@ -69,7 +69,10 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
     {
         using var update = OwnerSql(db, tx, player, "UPDATE mail_delivery SET outcome='expired',history_at=@now WHERE realm_id=@realm AND player_id=@player AND outcome='active' AND expires_at<=@now;", ("@now", now));
         if (await update.ExecuteNonQueryAsync(ct) > 0)
+        {
             await Bump(db, tx, player, ct);
+            await ResumeQueued(db, tx, player, ct);
+        }
     }
 
     private async Task<T> Transaction<T>(string player, Func<MySqlConnection, MySqlTransaction, DateTime, Task<T>> work, CancellationToken ct)
@@ -281,6 +284,7 @@ internal sealed partial class MailStore(string? connectionString, MailCatalog ca
         if (claimed.Count == 0)
             throw new EntryProblem(409, "no_eligible_mail");
         await Bump(db, tx, player, ct);
+        await ResumeQueued(db, tx, player, ct);
         await DailyQuest(db, tx, player, now, ct);
         var merged = MailCatalog.Merge(rewards);
         var result = new MailClaimReceipt(request, claimed.ToArray(), skipped.ToArray(), merged, merged.Select(x => x.Kind).Distinct().ToArray(), await Summary(db, tx, player, now, ct), presentation, cover);

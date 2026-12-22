@@ -36,7 +36,7 @@ namespace AstralOath.Client.FoundationDemo
 
         internal static bool IsRejected(string code) => code is "invalid_tower_challenge" or "tower_stage_not_found"
             or "tower_stage_locked" or "request_conflict" or "trial_formation_invalid" or "trial_hero_not_found"
-            or "invalid_realm" or "battle_content_mismatch";
+            or "invalid_realm" or "battle_content_mismatch" or "battle_presentation_changed";
 
         internal void Complete()
         {

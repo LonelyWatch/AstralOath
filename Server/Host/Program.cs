@@ -79,6 +79,7 @@ builder.Services.AddRequestTimeouts();
 builder.Services.AddArena();
 builder.Services.AddSingleton<TowerCatalog>();
 builder.Services.AddSingleton<TowerStore>();
+builder.Services.AddHostedService<TowerWeekly>();
 builder.Services.AddSingleton(_ => new DungeonBattle());
 builder.Services.AddSingleton<DungeonStore>();
 builder.Services.AddSingleton<DungeonSquads>();

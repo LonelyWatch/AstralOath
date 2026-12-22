@@ -231,17 +231,44 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
-        public IEnumerator DailyQuestParcelShowsAllSevenRewardsAndTheirDetails()
+        public IEnumerator DailyQuestParcelShowsFiveRewardsAndTheirDetails() => SystemParcel(false);
+
+        [UnityTest]
+        public IEnumerator PreviouslyDeliveredDailyQuestParcelStillShowsItsFrozenRewards() => SystemParcel(true);
+
+        [UnityTest]
+        public IEnumerator TowerWeeklyParcelContainsBothCurrencies() => SystemParcel(false, weekly:true);
+
+        private IEnumerator SystemParcel(bool previouslyDelivered, bool weekly=false)
         {
             var api=new Replies();
             var letter=api.inbox[0];
-            var data=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/DailyQuest.json"));
+            var data=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(weekly
+                ? "Config/ArenaTower/WeeklyMail.json" : "Config/Mail/DailyQuest.json"));
             letter.title=(string)data["title"];
-            letter.templateId="dailyQuest";
+            letter.templateId=weekly?"towerWeekly":"dailyQuest";
             letter.presentation="bundle";
-            letter.attachments=letter.rewards=data["rewards"].ToObject<MailReward[]>();
+            var rewards=weekly?new List<MailReward>():data["rewards"].ToObject<List<MailReward>>();
+            if(weekly)
+            {
+                var silver=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/ArenaTower/Catalog.json"))["ranks"]
+                    .Single(rank=>(int)rank["requiredScore"]==1000);
+                var items=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/Catalog.json"))["resources"];
+                foreach(var (key,field) in new[] {("skystones","weeklySkystones"),("mysticMedals","weeklyMedals")})
+                {
+                    var item=items.Single(r=>(string)r["key"]==key).ToObject<MailReward>();
+                    item.quantity=(int)silver[field];
+                    rewards.Add(item);
+                }
+            }
+            if(previouslyDelivered)
+            {
+                rewards.Add(new MailReward{key="reputation",name="声誉",icon="token_clan",quantity=80});
+                rewards.Add(new MailReward{key="dailyGoldBoost",name="每日成就增益",icon="sp_daily_achieve_1",quantity=1});
+            }
+            letter.attachments=letter.rewards=rewards.ToArray();
             foreach(var item in letter.rewards)
-                item.kind=item.key switch { "bookmarks" or "skystones"=>"currency","dailyGoldBoost"=>"buff",_=>"material" };
+                item.kind=item.key switch { "bookmarks" or "skystones" or "mysticMedals"=>"currency","dailyGoldBoost"=>"buff",_=>"material" };
             using var session=new MailSession(api);
             using var page=new Page(session);
             page.UseSharedRewards();
@@ -254,21 +281,28 @@ namespace AstralOath.Client.Tests
             var contents=page.root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
             var body=contents.Require<GameText>("tooltipBody");
             body.ForceMeshUpdate();
-            Assert.That(body.textInfo.lineCount,Is.EqualTo(7));
+            Assert.That(body.textInfo.lineCount,Is.EqualTo(weekly?2:previouslyDelivered?7:5));
             Assert.That(body.isTextTruncated,Is.False);
-            Assert.That(body.text,Does.Contain("金币 ×140,000").And.Contain("声誉 ×80").And.Contain("每日成就增益 ×1"));
-            yield return Frame(page.root,"daily-quest-held",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
+            if(weekly) Assert.That(body.text,Does.Contain("天空石 ×225").And.Contain("神秘奖牌 ×40"));
+            else Assert.That(body.text,Does.Contain("金币 ×140,000"));
+            if(previouslyDelivered)
+                Assert.That(body.text,Does.Contain("声誉 ×80").And.Contain("每日成就增益 ×1"));
+            else
+                Assert.That(body.text,Does.Not.Contain("声誉").And.Not.Contain("增益"));
+            yield return Frame(page.root,weekly?"WeeklyHeld":previouslyDelivered?"daily-quest-old-held":"daily-quest-held",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
             Release(caster,held);
             Assert.That(api.writes,Is.Zero);
             var end=DateTimeOffset.UtcNow.AddHours(1);
-            api.boostUntil=end.ToString("O");
+            if(previouslyDelivered) api.boostUntil=end.ToString("O");
             page.Row("0");
             yield return new WaitForSecondsRealtime(.45f);
             var portal=page.root.transform.GetChild(page.root.transform.childCount-1);
             var map=portal.GetComponentInChildren<BindingMap>();
             var grid=map.Require<RectTransform>("grid");
             var scroll=grid.GetComponentInParent<ScrollRect>();
-            Assert.That(grid.childCount,Is.EqualTo(7));
+            Assert.That(grid.childCount,Is.EqualTo(letter.rewards.Length));
+            if(!previouslyDelivered)
+                yield return Frame(page.root,weekly?"WeeklyClaimed":"daily-quest-claimed",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
             caster=portal.GetComponent<GraphicRaycaster>();
             for(int i=0;i<grid.childCount;i++)
             {

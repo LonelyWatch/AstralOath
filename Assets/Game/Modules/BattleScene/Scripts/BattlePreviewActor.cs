@@ -96,8 +96,7 @@ namespace AstralOath.Client.BattleScene
         private bool turnReady, turnEntryPending, actionBlocked;
         private bool playingBattleAnimation;
         private bool defeatPose;
-        private string fallAnimation;
-        private float hitBeforeFall;
+        private float hitBeforeSlump;
         private object sourceReaction;
         // Recovery is presentation-only: authored hit/return tails do not necessarily
         // end at the battle idle pose. Keep the displayed pose while entering idle.
@@ -391,9 +390,11 @@ namespace AstralOath.Client.BattleScene
         internal void BeginDefeatPose()
         {
             if (!playingBattleAnimation) PlayBattleAnimation("attacked");
-            // A stage may already own the landing. Preserve its progress in that case.
-            hitBeforeFall = player != null && fallAnimation != null && player.CurrentAnimation != "knock_down" &&
-                player.CurrentAnimation != "down" ? .11f : 0f;
+            // Preserve a knockdown already authored by the skill. Ordinary lethal hits
+            // keep both feet on the ground as the silhouette darkens.
+            hitBeforeSlump = player != null && incapacitatedAnimation != null &&
+                player.CurrentAnimation != "knock_down" && player.CurrentAnimation != "down" &&
+                player.CurrentAnimation != incapacitatedAnimation ? .11f : 0f;
             defeatPose = true;
             modelEffects?.Reset();
         }
@@ -401,18 +402,17 @@ namespace AstralOath.Client.BattleScene
         internal void TickDefeatPose(float delta)
         {
             if (!defeatPose || player == null || delta <= 0f) return;
-            if (hitBeforeFall > 0f)
+            if (hitBeforeSlump > 0f)
             {
-                float hit = Mathf.Min(delta, hitBeforeFall);
+                float hit = Mathf.Min(delta, hitBeforeSlump);
                 if (playingBattleAnimation && player.Time < player.Duration)
                     player.Tick(Mathf.Min(hit, player.Duration - player.Time));
-                hitBeforeFall -= hit;
-                if (hitBeforeFall > 0f) return;
+                hitBeforeSlump -= hit;
+                if (hitBeforeSlump > 0f) return;
                 delta -= hit;
-                // Blend the skeleton into the ground contact clip. Never move the shared
-                // formation slot or restart skill effects on a defeated actor.
+                // Borrow only the pose. A defeat does not apply stun, stars or an idle loop.
                 sourceReaction = null;
-                player.Play(fallAnimation, false, .14f);
+                player.Play(incapacitatedAnimation, false, .14f);
                 playingBattleAnimation = true;
             }
             if (playingBattleAnimation && delta > 0f && player.Time < player.Duration)
@@ -701,8 +701,6 @@ namespace AstralOath.Client.BattleScene
                         case "b_idle_ready": turnEntryAnimation = animation.Name; break;
                         case "idle": neutralIdle = animation.Name; break;
                         case "groggy": incapacitatedAnimation = animation.Name; break;
-                        case "knock_down": fallAnimation = animation.Name; break;
-                        case "down": fallAnimation ??= animation.Name; break;
                     }
                 }
                 turnIdleAnimation = battleIdle ?? neutralIdle;
@@ -815,8 +813,7 @@ namespace AstralOath.Client.BattleScene
                 turnIdleAnimation = null;
                 turnEntryAnimation = null;
                 incapacitatedAnimation = null;
-                fallAnimation = null;
-                hitBeforeFall = 0f;
+                hitBeforeSlump = 0f;
                 playingBattleAnimation = false;
                 sourceReaction = null;
             }

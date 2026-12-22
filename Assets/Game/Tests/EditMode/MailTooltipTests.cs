@@ -18,7 +18,7 @@ namespace AstralOath.Client.Tests
             var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
             var mail = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab").GetComponent<BindingMap>();
             var rewards = catalog["rewards"].ToObject<MailReward[]>();
-            Assert.That(rewards.Select(r => r.key), Is.EquivalentTo(new[] { "friendship", "gold", "skystones", "bookmarks", "silverTransmitStones", "reputation", "dailyGoldBoost" }));
+            Assert.That(rewards.Select(r => r.key), Is.EqualTo(new[] { "friendship", "gold", "skystones", "bookmarks", "silverTransmitStones" }));
             foreach (var reward in rewards)
             {
                 Assert.That(MailItemDescriptions.GetKind(reward), Is.Not.Empty, reward.key);
@@ -28,8 +28,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(sprite, Is.Not.Null, reward.icon);
                 string source = reward.key switch
                 {
-                    "friendship" => "Friendship", "silverTransmitStones" => "TokenHero1",
-                    "reputation" => "TokenClan", "dailyGoldBoost" => "SpBfGoldB", _ => null
+                    "friendship" => "Friendship", "silverTransmitStones" => "TokenHero1", _ => null
                 };
                 if (source != null)
                 {
@@ -37,8 +36,6 @@ namespace AstralOath.Client.Tests
                     Assert.That(sprite.name, Is.EqualTo(source), reward.icon);
                 }
             }
-            var boost = rewards.Single(r => r.key == "dailyGoldBoost");
-            Assert.That(MailItemDescriptions.GetDescription(boost), Does.Contain("1小时").And.Contain("10%").And.Contain("战斗"));
         }
 
         [Test]

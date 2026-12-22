@@ -264,7 +264,25 @@ def catalog():
     timeline = json.loads((ROOT / "Config/HeroRelease/Timeline.json").read_text(encoding="utf-8"))
     dates = {h["id"]: h.get("releasedUtc") or h.get("knownByUtc") for h in timeline["heroes"]}
     cutoff = dates[timeline["cutoffId"]] if timeline.get("cutoffId") else None
-    ranks = [dict(rankId=r["rankId"], requiredClears=int(r["requiredClears"])) for r in rows(CONFIG / "ranks.csv")]
+    ranks = []
+    tiers = ("bronze", "silver", "gold", "master", "challenger", "champion", "emperor", "legend")
+    expected = [(tier, division) for tier in tiers for division in range(6 if tier == "legend" else 5, 0, -1)]
+    for row in rows(CONFIG / "Ranks.csv"):
+        rank_id = row["rankId"]
+        division, score, reward = (int(row[k]) for k in ("division", "requiredScore", "skystones"))
+        weekly, medals = int(row["weeklySkystones"]), int(row["weeklyMedals"])
+        key = (rank_id, division)
+        if (len(ranks) >= len(expected) or key != expected[len(ranks)] or not 0 <= reward <= 1_000_000
+                or (ranks and (score <= ranks[-1]["requiredScore"] or reward == 0))):
+            raise ValueError(f"Invalid tower rank {key} at score {score} with reward {reward}")
+        if not (1 <= weekly <= 1_000_000 and 1 <= medals <= 1_000_000):
+            raise ValueError(f"Invalid weekly rewards for tower rank {key}: {weekly} skystones, {medals} medals")
+        ranks.append(dict(rankId=rank_id, division=division, requiredScore=score, skystones=reward,
+                          weeklySkystones=weekly, weeklyMedals=medals))
+    if len(ranks) != len(expected):
+        raise ValueError(f"Missing tower rank {expected[len(ranks)]}")
+    if ranks[0]["requiredScore"] != 0 or ranks[0]["skystones"] != 0:
+        raise ValueError("The initial tower rank must be Bronze V at 0 with no claimable reward")
     stages = []
     signatures = set()
     for row in rows(CONFIG / "formations.csv"):
@@ -346,5 +364,5 @@ if __name__ == "__main__":
             raise SystemExit("catalog.json differs from the authored configuration; regenerate it")
     else:
         __name_paths.write_path(path).write_bytes(actual.encode("utf-8"))
-    print(f'{len(data["stages"])} stages, {sum(len(s["defenders"]) for s in data["stages"])} defenders, '
+    print(f'{len(data["ranks"])} divisions, {len(data["stages"])} stages, {sum(len(s["defenders"]) for s in data["stages"])} defenders, '
           f'{len(data["builds"])} unique fixed builds')

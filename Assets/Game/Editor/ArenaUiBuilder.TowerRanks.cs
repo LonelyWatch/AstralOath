@@ -1,0 +1,203 @@
+using PrefabUtility = global::AstralOath.Editor.NamePrefabs;
+using AstralOath.Client.Common;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AstralOath.Editor
+{
+    public static partial class ArenaUiBuilder
+    {
+        public static void RefreshTowerRanks()
+        {
+            var root = PrefabUtility.LoadPrefabContents(ArenaTowerPath);
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                font = map.Require<GameText>("rank").font;
+                var formation = map.Require<GameObject>("overlay").GetComponent<BindingMap>();
+                var streak = formation.Require<GameText>("streak");
+                ConfigureTowerStreak(streak,(RectTransform)streak.transform.parent.Find("WinStreakPlus"),
+                    formation.Require<GameText>("reward"));
+                ConfigureTowerRanks(map);
+                map.Validate();
+                if (!PrefabUtility.SaveAsPrefabAsset(root, ArenaTowerPath))
+                    throw new System.IO.InvalidDataException("Failed to author tower ranks.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // Reference 03:04–03:12. The panel and row measurements share a 720-high design space.
+        private static void ConfigureTowerRanks(BindingMap page)
+        {
+            if (page.transform.Find("RankPanel")) return;
+            var ink = Load<Material>(SourceOverlay.MaterialPath);
+            var pale = new Color32(175, 208, 212, 255);
+            var muted = new Color32(182, 183, 186, 255);
+            var emblem = page.Require<Image>("rankIcon").rectTransform;
+            page.Require<GameText>("stageReward").lineSpacing = 12;
+            var rank = page.Require<GameText>("rank");
+            rank.color = Color.white;
+            rank.fontSize = 31;
+            var progress = page.Require<GameText>("progress");
+            progress.fontSize = 24;
+            var rail = Area(progress.rectTransform, "Rail", 0, 0, 1, 1);
+            rail.sizeDelta = new Vector2(-8, -34);
+            var track = Paint(rail, Load<Sprite>(Home+"Res/Textures/Header/RenewGaugeProfileBg.png"),
+                new Color32(255,255,255,90), sliced:true);
+            track.material = ink;
+            var fill = Picture(rail, "Progress", Load<Sprite>(Home+"Res/Textures/Header/RenewGaugeProfileBar.png"), 0,0,1,1);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.color = new Color32(255,255,255,42);
+            fill.material = ink;
+            fill.fillAmount = 0;
+            AddRoomBinding(page, "rankProgress", fill);
+            var open = Button(Area(emblem,"RankOpen",0,0,1,1),null,Color.clear);
+            AddRoomBinding(page,"rankOpen",open);
+            var zoom = BoxAt(emblem,"RankInspect",0,-54,61,61);
+            zoom.anchorMin = zoom.anchorMax = new Vector2(1,.5f);
+            var inspect = Button(zoom,Art("_box_r_op80"),Color.white);
+            Picture(zoom,"Search",Art("cm_icon_etczoomer"),0,0,1,1,true).rectTransform.sizeDelta = new Vector2(-24,-24);
+            AddRoomBinding(page,"rankInspect",inspect);
+            var dot = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(Common+"Prefab/NotificationBadge.prefab"),zoom);
+            var bounds = (RectTransform)dot.transform;
+            bounds.anchorMin = bounds.anchorMax = Vector2.one;
+            bounds.pivot = Vector2.one*.5f;
+            bounds.sizeDelta = new Vector2(48,48);
+            bounds.anchoredPosition = new Vector2(-13,-4);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(bounds);
+            AddRoomBinding(page,"rankDot",dot.GetComponent<BindingMap>());
+
+            var layer = Area((RectTransform)page.transform,"RankPanel",0,0,1,1);
+            var close = Button(Area(layer,"Dismiss",0,0,1,1),null,new Color32(0,0,0,220));
+            close.image.material = ink;
+            close.transition = Selectable.Transition.None;
+            var fit = Area(layer,"Fit",0,0,1,1);
+            var aspect = fit.gameObject.AddComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            aspect.aspectRatio = 1020f / 720f;
+            var surface = BoxAt(fit,"Surface",0,0,1020,720);
+            var scaler = new SerializedObject(fit.gameObject.AddComponent<AuthoredHeightLayout>());
+            scaler.FindProperty("content").objectReferenceValue = surface;
+            scaler.FindProperty("authoredHeight").floatValue = 720;
+            scaler.ApplyModifiedPropertiesWithoutUndo();
+            var frame = Paint(BoxAt(surface,"Frame",0,10,996,632),
+                Load<Sprite>(ShopModule+"Res/Textures/Standalone/Commerce/CashFrame.png"),Color.white,true,true);
+            frame.material = ink;
+            var title = LabelAt(surface,"Title",-307,282,288,43,26,Color.white);
+            title.fontStyle = FontStyles.Bold;
+            var tab = Paint(BoxAt(surface,"Tab",191,284,168,56),Load<Sprite>(ShopModule+"Res/Textures/Commerce/TabSelected.png"),Color.white);
+            tab.material = ink;
+            var heading = LabelAt(surface,"Heading",191,281,165,37,19,Color.white,TextAlignmentOptions.Center);
+            var score = LabelAt(surface,"Score",353,281,170,36,19,pale,TextAlignmentOptions.Center);
+            var rule = Paint(BoxAt(surface,"Rule",0,256,930,11),Load<Sprite>(Common+"Textures/Popup/Rule.png"),
+                new Color32(255,255,255,130),sliced:true);
+            rule.material = ink;
+            var dismissText = LabelAt(surface,"Close",0,-333,300,40,17,muted,TextAlignmentOptions.Center);
+            // The original list darkens from the emblem boundary, fading towards the right rim.
+            // Draw only the fading third of the existing symmetric catalogue gradient.
+            var shade = Paint(BoxAt(surface,"ListShade",-668,-21,2292,550),
+                ManagementArt("_gradient_side"),new Color32(0,0,0,61));
+            shade.type = Image.Type.Filled;
+            shade.fillMethod = Image.FillMethod.Horizontal;
+            shade.fillOrigin = (int)Image.OriginHorizontal.Right;
+            shade.fillAmount = 1f/3f;
+            shade.material = ink;
+            var viewport = BoxAt(surface,"Viewport",-7,-21,962,550);
+            Paint(viewport,null,Color.clear,true);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.scrollSensitivity = 55;
+            scroll.content = TopBox(viewport,"Rows",0);
+            var bar = BoxAt(viewport,"Track",474,0,10,536).gameObject.AddComponent<Scrollbar>();
+            var thumb = Paint(Area((RectTransform)bar.transform,"Handle",0,0,1,1),
+                Load<Sprite>(Home+"Res/Help/UI/HelpScrollThumb.png"),new Color32(85,103,128,86),sliced:true);
+            thumb.material = ink;
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.handleRect = thumb.rectTransform;
+            bar.transition = Selectable.Transition.None;
+            bar.targetGraphic = thumb;
+            bar.interactable = false;
+            scroll.verticalScrollbar = bar;
+
+            var group = TopBox(surface,"DivisionGroup",400);
+            var badge = Paint(BoxAt(group,"Emblem",-383,116,150,150),null,Color.white);
+            badge.preserveAspect = true;
+            var caption = LabelAt(group,"League",-383,10,187,34,21,Color.white,TextAlignmentOptions.Center);
+            caption.fontStyle = FontStyles.Bold;
+            var band = LabelAt(group,"Band",-383,-34,190,56,19,pale,TextAlignmentOptions.Top);
+            var head = Paint(BoxAt(group,"Header",100,175,718,49),
+                Load<Sprite>(Common+"Textures/Formation/Controls/BoxRW2.png"),new Color32(150,198,255,56),sliced:true);
+            head.material = ink;
+            var division = LabelAt(group,"Division",-164,175,155,37,18,muted);
+            var rewards = LabelAt(group,"Rewards",130,175,168,40,18,muted,TextAlignmentOptions.Center);
+            var weekly = LabelAt(group,"Weekly",302,175,181,50,17,muted,TextAlignmentOptions.Center);
+            Bind(group,("emblem",badge),("name",caption),("band",band),("division",division),("rewards",rewards),("weekly",weekly));
+            group.gameObject.SetActive(false);
+
+            var row = TopBox(surface,"DivisionRow",60);
+            var name = LabelAt(row,"Name",-181,0,124,40,19,Color.white);
+            var threshold = LabelAt(row,"Threshold",-62,0,106,40,19,pale);
+            var button = Button(BoxAt(row,"Claim",130,0,56,56),Load<Sprite>(SingleRewardRes+"ItemSlot.png"),Color.white);
+            var crystal = Picture((RectTransform)button.transform,"Crystal",Load<Sprite>(Common+"Textures/ItemIcon/Skystones.png"),0,0,1,1,true);
+            var value = LabelAt((RectTransform)button.transform,"Amount",0,-21,79,24,16,Color.white,TextAlignmentOptions.Center);
+            value.fontSharedMaterial = Load<Material>(Common+"Materials/RewardCount.mat");
+            var tick = Paint(BoxAt((RectTransform)button.transform,"Claimed",0,0,38,34),
+                Load<Sprite>(Common+"Textures/Buttons/CmCheckicon2.png"),Color.white);
+            var stones = Weekly("Skystones",274,"Skystones");
+            var medals = Weekly("Medals",330,"TokenTicketSpecial");
+            var action = (GameObject)PrefabUtility.InstantiatePrefab(
+                Load<GameObject>(Common+"Prefab/Styles/Green/ConfirmButton.prefab"),row);
+            var actionBox = (RectTransform)action.transform;
+            actionBox.anchorMin = actionBox.anchorMax = actionBox.pivot = Vector2.one*.5f;
+            actionBox.anchoredPosition = new Vector2(43,0);
+            actionBox.sizeDelta = new Vector2(94,44);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(actionBox);
+            var collect = action.GetComponent<BindingMap>().Require<GameButton>("button");
+            var claimText = action.GetComponent<BindingMap>().Require<GameText>("label");
+            claimText.fontSize = 20;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(claimText);
+            Bind(row,("name",name),("threshold",threshold),("claim",button),("crystal",crystal),
+                ("value",value),("tick",tick),("collect",collect),("caption",claimText),
+                ("weeklySkystones",stones),("weeklyMedals",medals));
+            row.gameObject.SetActive(false);
+            Bind(layer,("dismiss",close),("title",title),("heading",heading),("score",score),("close",dismissText),
+                ("scroll",scroll),("row",row.gameObject),("group",group.gameObject));
+            layer.gameObject.SetActive(false);
+            AddRoomBinding(page,"rankPanel",layer.GetComponent<BindingMap>());
+
+            GameText Weekly(string key,int x,string art)
+            {
+                var holder = Paint(BoxAt(row,key,x,0,56,56),Load<Sprite>(SingleRewardRes+"ItemSlot.png"),Color.white);
+                Picture(holder.rectTransform,"Icon",Load<Sprite>(Common+"Textures/ItemIcon/"+art+".png"),0,0,1,1,true);
+                var number = LabelAt(holder.rectTransform,"Amount",0,-21,72,24,16,Color.white,TextAlignmentOptions.Center);
+                number.fontSharedMaterial = value.fontSharedMaterial;
+                return number;
+            }
+
+            RectTransform BoxAt(RectTransform parent,string name,float x,float y,float w,float h)
+            {
+                var rect = Area(parent,name,0,0,0,0);
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one*.5f;
+                rect.anchoredPosition = new Vector2(x,y);
+                rect.sizeDelta = new Vector2(w,h);
+                return rect;
+            }
+            RectTransform TopBox(RectTransform parent,string name,float h)
+            {
+                var rect = Area(parent,name,0,0,1,0);
+                rect.pivot = new Vector2(.5f,1);
+                rect.sizeDelta = new Vector2(0,h);
+                rect.anchoredPosition = Vector2.zero;
+                return rect;
+            }
+            GameText LabelAt(RectTransform parent,string name,float x,float y,float w,float h,float size,Color color,
+                TextAlignmentOptions align=TextAlignmentOptions.MidlineLeft) =>
+                Text(BoxAt(parent,name+"Box",x,y,w,h),"Label",null,size,0,0,1,1,color,align);
+        }
+    }
+}

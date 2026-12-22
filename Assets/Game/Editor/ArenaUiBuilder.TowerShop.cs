@@ -109,7 +109,7 @@ namespace AstralOath.Editor
             keys.Add(("progress",Text(left,"Highest clear",null,32,.06f,.46f,.82f,.055f,Color.white,TextAlignmentOptions.Center)));
             SeasonLine(left,"Profile separator","_bar_4",.08f,.532f,.395f,.019f,new Color32(98,80,56,170));
             keys.Add(("currentStage",Text(left,"Progress target",null,26,.07f,.564f,.81f,.06f,Color.white,TextAlignmentOptions.Center)));
-            keys.Add(("stageReward",Text(left,"First clear reward",null,23,.06f,.622f,.84f,.05f,gold,TextAlignmentOptions.Center)));
+            keys.Add(("stageReward",Text(left,"First clear reward",null,23,.06f,.622f,.84f,.10f,gold,TextAlignmentOptions.Center)));
             var shop = CommonButton(left,"CancelButton","shop.arena",.075f,.817f,.805f,.094f);
             var shopLabel = shop.GetComponent<BindingMap>().Require<GameText>("label");
             shopLabel.fontStyle = FontStyles.Normal;
@@ -208,6 +208,7 @@ namespace AstralOath.Editor
             TowerNativeAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             ResponsiveAuthor.ConfigureTower(root.GetComponent<BindingMap>());
             CaptionAnchorAuthor.ConfigureTower(root.GetComponent<BindingMap>());
+            ConfigureTowerRanks(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 

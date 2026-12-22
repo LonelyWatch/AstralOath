@@ -89,6 +89,8 @@
 
 ### 活动时间与顶栏道具
 
+[竞技场段位](../ArenaTower/README.md)的手动领奖复用天空石余额与 `summon_wallet_entry` 流水。领取事务使用同一玩家锁，操作标识为 `tower-rank-{rankId}-{division}`。本区服内同一玩家每档仅入账一次，保留流水供段位页面核对。
+
 伊赛丽亚测试池在北京时间 2026-12-03 03:00 结束，萝菲／席格勒赛斯在同一时刻接续开放。配置 `SummonBanners.json` 保留原期截止，以该时刻作为接续起点。本期截止尚未确定。新池沿用五星 UP 英雄 1%、当期五星神器 1.05%、其他五星神器共 0.70% 等原测试 UP 组率，以独立卡池 ID、当期角色和开始时刻分别保存保底。活动范围含开始时刻，截止时立即从状态移除并拒绝新抽取。已有回执仍可读取。
 
 `SummonTests.RaviPickupBeginsWhenIseriaEndsAndUsesItsOwnFeaturedPair` 核对交接前后、`c1019` 和 `efw01` 的确切权重、保底命中和重置。新增回归修前因缺少萝菲池失败，修后 `FullyQualifiedName~SummonTests` 共 55 通过、9 个依赖独立 MySQL 的用例跳过。

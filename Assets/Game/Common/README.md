@@ -1,5 +1,7 @@
 # Common UI
 
+`TowerPanelLayout` 为竞技场侧栏的关卡奖励留两行高度，分别容纳常规胜利奖励与首通预告。积分、段位、邮件和领取条件均由业务层提供。
+
 `BindingMap` 在首次查找时校验整个实例并按键缓存索引。替换条目数组、编辑器验证或显式 `Validate` 会重建或使索引失效。运行时保持条目和键不变。每次查找仍检查目标是否存活、位于当前层级且类型正确。缓存归预制实例所有。
 
 每日任务的声誉沿用背包货币分类，`RewardItemText` 以资源键 `reputation`、`dailyGoldBoost` 提供长按说明。声誉原图在 `Res/Textures/ItemIcon/TokenClan.png`，由背包与邮件共享。增益截止时间由邮件绑定层传入，通用奖励层只显示收到的文字。

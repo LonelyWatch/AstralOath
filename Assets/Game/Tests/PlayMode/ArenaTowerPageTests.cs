@@ -29,7 +29,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class ArenaTowerPageTests
     {
-        [Serializable] private sealed class TowerCatalog { public CatalogStage[] stages; }
+        [Serializable] private sealed class TowerCatalog { public CatalogStage[] stages; public TowerRankDto[] ranks; }
         [Serializable] private sealed class CatalogStage { public int stage,level,reward; public Defender[] defenders; }
         [Serializable] private sealed class Defender { public int slot,stars,awakenings; public string heroId; }
         [TestCase(1, "1")]
@@ -82,6 +82,7 @@ namespace AstralOath.Client.Tests
                 }
                 finally { fresh.Complete(); }
                 Assert.That(TowerChallengeRequest.IsRejected("tower_stage_locked"), Is.True);
+                Assert.That(TowerChallengeRequest.IsRejected("battle_presentation_changed"), Is.True);
                 Assert.That(TowerChallengeRequest.IsRejected("request_timeout"), Is.False);
                 Assert.That(TowerChallengeRequest.IsRejected("database_unavailable"), Is.False);
             }
@@ -123,14 +124,15 @@ namespace AstralOath.Client.Tests
             var art = AssetDatabase.LoadAssetAtPath<ArenaDraftArt>(module + "Configs/ArenaDraftArt.asset");
             Assert.That(art, Is.Not.Null);
             var catalog=JsonUtility.FromJson<TowerCatalog>(File.ReadAllText(FindTowerTable()));
-            var table = new TowerPageDto { stages=catalog.stages.Select(stage=>
+            var table = new TowerPageDto { ranks=catalog.ranks, stages=catalog.stages.Select(stage=>
             {
                 var team=stage.defenders.OrderBy(hero=>hero.slot).ToArray();
                 return new TowerStageDto { stage=stage.stage,level=stage.level,reward=stage.reward,
                     heroIds=team.Select(hero=>hero.heroId).ToArray(), heroStars=team.Select(hero=>hero.stars).ToArray(),
                     heroAwakenings=team.Select(hero=>hero.awakenings).ToArray() };
             }).ToArray() };
-            table.highestCleared = 54; table.currentStage = 55; table.rankId = "master";
+            table.highestCleared = 54; table.currentStage = 55; table.rankId = "bronze";
+            table.score = 540; table.scorePerClear = 10; table.division = 3;
             JsonUtility.FromJsonOverwrite("{\"winStreak\":2,\"nextWinBonus\":2}", table);
             table.playerRank=7;table.opponentRank=70;table.flags=5; table.playerName="test";
             foreach (var stage in table.stages) { stage.cleared = stage.stage < 55; stage.unlocked = stage.stage <= 55; }
@@ -200,13 +202,34 @@ namespace AstralOath.Client.Tests
                     prepared = roster;
                     preparations++;
                 }));
+                TowerPageDto receipt = null;
+                int posted = 0, walletUpdates = 0;
+                var pending = new TaskCompletionSource<TowerPageDto>();
+                binder.ClaimRank = (id,division,ct) =>
+                {
+                    posted++;
+                    if (posted == 1) return Task.FromException<TowerPageDto>(new IOException("request_timeout"));
+                    var copy = JsonUtility.FromJson<TowerPageDto>(JsonUtility.ToJson(table));
+                    var prize = copy.ranks.Single(r => r.rankId == id && r.division == division);
+                    prize.claimed = true;
+                    copy.crystals += prize.skystones;
+                    if (posted != 2) return Task.FromResult(copy);
+                    receipt = copy;
+                    return pending.Task;
+                };
+                binder.RefreshAccountWallet = _ => walletUpdates++;
                 binder.LastBattleReward = JsonUtility.FromJson<TowerRewardDto>(
-                    "{\"stage\":54,\"basePoints\":3,\"streakBonus\":1,\"creditedPoints\":4,\"winStreak\":2}");
+                    "{\"stage\":54,\"basePoints\":3,\"streakBonus\":1,\"creditedPoints\":4,\"winStreak\":2,\"scoreGain\":10}");
                 await windows.ShowPageAsync(binder.OpenAsync);
                 string previewed = null;
                 var preview = new TaskCompletionSource<bool>();
                 binder.ShowHero = (id, level, stars, awakenings, token) => { previewed = id; return preview.Task; };
                 var page=view.Root.GetComponent<BindingMap>();
+                var openRanks = page.Require<GameButton>("rankOpen");
+                Assert.That(page.Require<GameText>("rank").text, Is.EqualTo("铜牌III"));
+                Assert.That(page.Require<GameText>("progress").text, Is.EqualTo("540 / 600"));
+                var dialog = page.Require<BindingMap>("rankPanel");
+                Assert.That(dialog.Require<GameObject>("row").GetComponent<BindingMap>().Require<GameText>("weeklyMedals"), Is.Not.Null);
                 var list=page.Require<ScrollRect>("list");
                 var rows=list.content.Cast<Transform>().Where(t=>t.gameObject.activeSelf).Select(t=>t.GetComponent<BindingMap>()).ToArray();
                 Assert.That(table.stages.Length, Is.EqualTo(100));
@@ -217,12 +240,67 @@ namespace AstralOath.Client.Tests
                 Assert.That(season.GetParsedText(), Is.EqualTo("逐风赛季\n第1期"));
                 Assert.That(season.textInfo.lineCount, Is.EqualTo(2));
                 Assert.That(season.isTextTruncated, Is.False);
-                Assert.That(page.Require<GameText>("status").text, Is.EqualTo("第 54 关胜利　征服点 +4（基础 3，连胜 +1）"));
+                Assert.That(page.Require<GameText>("status").text, Is.EqualTo("第 54 关胜利　征服点 +4（基础 3，连胜 +1）　首通积分 +10"));
                 var selectedReward = page.Require<GameText>("stageReward");
-                Assert.That(selectedReward.text, Is.EqualTo("征服点 +3　连胜 +2"));
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +3　连胜 +2\n首通积分 +10"));
                 Assert.That(locale.Resolve("tower.formation_help"), Does.Not.Contain("首次获胜"));
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
                 await Capture("00-tower-return");
+                Assert.That(page.Require<BindingMap>("rankDot").gameObject.activeSelf, Is.True);
+                openRanks.onClick.Invoke();
+                await AdvanceFrames(2);
+                var rankScroll = dialog.Require<ScrollRect>("scroll");
+                BindingMap Division(string name) => rankScroll.content.Cast<Transform>()
+                    .Where(node => node.gameObject.activeSelf && node.name.StartsWith("DivisionRow",StringComparison.Ordinal))
+                    .Select(node => node.GetComponent<BindingMap>()).Single(bind => bind.Require<GameText>("name").text == name);
+                Assert.That(dialog.gameObject.activeInHierarchy, Is.True);
+                Assert.That(Division("铜牌V").Require<GameButton>("claim").gameObject.activeSelf, Is.False);
+                Assert.That(Division("铜牌II").Require<GameButton>("claim").interactable, Is.False);
+                Assert.That(Division("铜牌III").Require<GameText>("threshold").text, Is.EqualTo("积分400"));
+                Assert.That(Division("铜牌III").Require<GameText>("weeklySkystones").text, Is.EqualTo("180"));
+                Assert.That(Division("铜牌III").Require<GameText>("weeklyMedals").text, Is.EqualTo("31"));
+                Assert.That(Division("传说VI").Require<GameText>("value").text, Is.EqualTo("900"));
+                Assert.That(Division("银牌V").Require<GameText>("weeklySkystones").text, Is.EqualTo("225"));
+                Assert.That(Division("银牌V").Require<GameText>("weeklyMedals").text, Is.EqualTo("40"));
+                await Capture("RanksAvailable");
+                var pay = Division("铜牌IV").Require<GameButton>("collect");
+                var gift = Division("铜牌IV").Require<GameButton>("claim");
+                var payBox = (RectTransform)pay.transform;
+                var giftBox = (RectTransform)gift.transform;
+                Assert.That(payBox.TransformPoint(payBox.rect.xMax,0,0).x,
+                    Is.LessThan(giftBox.TransformPoint(giftBox.rect.xMin,0,0).x),
+                    "Only the promotion is claimable. Keep the button with its stone, away from both weekly rewards.");
+                pay.onClick.Invoke();
+                Assert.That(pay.interactable, Is.True);
+                Assert.That(dialog.Require<GameText>("score").text, Is.EqualTo(locale.Resolve("tower.claim_error")));
+                pay.onClick.Invoke();
+                Division("铜牌IV").Require<GameButton>("claim").onClick.Invoke();
+                Assert.That(posted,Is.EqualTo(2));
+                Assert.That(table.crystals,Is.Zero);
+                var offset = rankScroll.content.anchoredPosition;
+                pending.SetResult(receipt);
+                await AdvanceFrames(2);
+                Assert.That(table.crystals,Is.EqualTo(60));
+                Assert.That(walletUpdates,Is.EqualTo(1));
+                Assert.That(rankScroll.content.anchoredPosition.y,Is.EqualTo(offset.y).Within(1));
+                Assert.That(Division("铜牌IV").Require<Image>("tick").gameObject.activeInHierarchy, Is.True);
+                Assert.That(pay.gameObject.activeInHierarchy,Is.False);
+                await Capture("RanksPartial");
+                dialog.Require<GameButton>("dismiss").onClick.Invoke();
+                Assert.That(dialog.gameObject.activeSelf,Is.False);
+                page.Require<GameButton>("rankInspect").onClick.Invoke();
+                await AdvanceFrames(1);
+                Division("铜牌IV").Require<GameButton>("claim").onClick.Invoke();
+                Assert.That(posted,Is.EqualTo(2));
+                Division("铜牌III").Require<GameButton>("claim").onClick.Invoke();
+                Assert.That(walletUpdates,Is.EqualTo(2));
+                Assert.That(table.crystals,Is.EqualTo(120));
+                Assert.That(page.Require<BindingMap>("rankDot").gameObject.activeSelf, Is.False);
+                await Capture("RanksCollected");
+                rankScroll.verticalNormalizedPosition = 1;
+                await Capture("RanksTop");
+                dialog.Require<GameButton>("dismiss").onClick.Invoke();
+                Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
                 StageRow(54).Require<GameButton>("defender0").onClick.Invoke();
                 Assert.That(page.Require<GameText>("status").text, Is.EqualTo(string.Format(locale.Resolve("tower.stage_selected"), 54)));
                 Assert.That(previewed, Is.Null, "The first press selects another available stage.");
@@ -280,7 +358,7 @@ namespace AstralOath.Client.Tests
                 list.verticalNormalizedPosition=entryOffset;
                 list.onValueChanged.Invoke(list.normalizedPosition);
                 StageRow(55).Require<GameButton>("choose").onClick.Invoke();
-                Assert.That(selectedReward.text, Is.EqualTo("征服点 +3　连胜 +2"));
+                Assert.That(selectedReward.text, Is.EqualTo("征服点 +3　连胜 +2\n首通积分 +10"));
                 selectedReward.ForceMeshUpdate();
                 Assert.That(selectedReward.isTextTruncated, Is.False);
                 Assert.That(StageRow(55).Require<GameObject>("selected").activeSelf,Is.True);
@@ -303,7 +381,8 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.Require<GameObject>("scene").activeInHierarchy,Is.True);
                 Assert.That(overlay.Require<GameText>("streak").text, Is.EqualTo("连胜2次"));
                 var bonusLabel = overlay.Require<GameText>("reward");
-                Assert.That(bonusLabel.text, Is.EqualTo("加成+2"));
+                Assert.That(bonusLabel.text, Is.EqualTo("积分+10"));
+                Assert.That(overlay.Require<GameText>("playerTier").text, Is.EqualTo("积分540"));
                 var payout = overlay.Require<GameText>("rewardTotal");
                 Assert.That(payout.text, Is.EqualTo("+5"), "The conquest badge shows the whole next win, including the bonus once.");
                 var gold = bonusLabel.transform.Find("Conquest").GetComponent<Image>();

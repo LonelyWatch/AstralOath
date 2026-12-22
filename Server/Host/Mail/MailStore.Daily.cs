@@ -10,21 +10,20 @@ internal sealed partial class MailStore
     private sealed record DailyLetter(string Title, string Body, int ExpiresInDays, DailyItem[] Rewards);
     private readonly Lazy<MailFrozen> dailyQuest = new(() => ReadDailyLetter(catalog));
 
-    // A private system grant. Neither the public catalog nor the GM draft API can issue the buff.
+    // Validate only new daily grants. Pending and delivered letters keep their frozen contents.
     private static MailFrozen ReadDailyLetter(MailCatalog catalog)
     {
         using var input = typeof(MailStore).Assembly.GetManifestResourceStream("AstralOath.DailyQuest")
             ?? throw new InvalidDataException("Missing daily quest rewards.");
         var source = JsonSerializer.Deserialize<DailyLetter>(input, MailCatalog.Json);
-        if (source?.Rewards is not { Length: 7 } || source.Rewards.Any(r => r == null ||
+        if (source?.Rewards is not { Length: 5 } || source.Rewards.Any(r => r == null ||
             r.Quantity is < 1 or > 1_000_000 || string.IsNullOrWhiteSpace(r.Icon) || string.IsNullOrWhiteSpace(r.Name)) ||
             source.Rewards.Select(r => r.Key).Distinct(StringComparer.Ordinal).Count() != source.Rewards.Length)
             throw new InvalidDataException("Invalid daily quest rewards.");
         var items = source.Rewards.Select(r => new MailReward(r.Key switch
         {
-            "gold" or "friendship" or "silverTransmitStones" or "reputation" => "material",
+            "gold" or "friendship" or "silverTransmitStones" => "material",
             "bookmarks" or "skystones" => "currency",
-            "dailyGoldBoost" when r.Quantity == 1 => "buff",
             _ => throw new InvalidDataException("Unsupported daily quest reward.")
         }, r.Key, r.Quantity, r.Name, r.Icon, [])).ToArray();
         var contents = string.Join("\n", items.Select(r => $"{r.Name} ×{r.Quantity}"));
