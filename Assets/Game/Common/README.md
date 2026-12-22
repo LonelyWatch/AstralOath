@@ -38,7 +38,7 @@
 
 ## 遮罩、短提示和单排奖励
 
-`InfoModal` 的深灰底保留暗部层次，`FeatureNotice` 按横向渐变提示的叠层单独调节。用 `OpacityTests` 检查实际渲染，不能只按 Image 的 alpha 推算。传送结算可设置 `RewardNoticeBinder.Presentation.CompactRow`。仅在没有头像、使用网格且只有 1 至 3 件时缩短背景并移动奖励行，关闭时恢复原始布局。
+`InfoModal` 的深灰底保留暗部层次，`FeatureNotice` 按横向渐变提示的叠层单独调节。用 `OpacityTests` 检查实际渲染，不能只按 Image 的 alpha 推算。邮件、商店、英雄传送和副本扫荡通过 `RewardNoticeBinder.Presentation.CompactRow` 共用领奖布局。普通物品按三列排列，单排居中，双排沿用同一横幅。按 1080 高的画布计算，横幅高 711，列中心距 157.5，行中心距 150。超过两排时只滚动物品区，关闭后重置滚动位置、惯性和模板尺寸。带头像、进度或逐项说明的特殊布局，以及商店寄送礼包的双行说明，保留各自样式。参见[原片 177.4 秒的六件奖励](../../../Docs/Delivery/BagSourceReview.md)。
 
 `GameToastBinder.Show(message, owner, cue)` 可为成功提示指定声音。省略 cue 时使用通用预制体的默认声音。重复提示只保留最后一条，页面关闭时一并释放。
 

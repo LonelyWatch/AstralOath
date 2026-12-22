@@ -217,6 +217,32 @@ namespace AstralOath.Client.Tests
                 return render.Camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.max)).x-
                        render.Camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.min)).x;
             }
+            var originalItems=data.Items;
+            var content=map.Require<RectTransform>("grid");
+            var scroll=content.GetComponentInParent<ScrollRect>(true);
+            var initialHeight=scroll.viewport.rect.height;
+            var initialMinimum=content.GetComponent<LayoutElement>().minHeight;
+            data.CompactRow=true;
+            foreach(int count in new[]{7,4})
+            {
+                using var opening=new BindingScope(lifetime.Token);
+                data.Items=Enumerable.Range(0,count).Select(i=>originalItems[i%3]).ToArray();
+                binder.Open(opening,data,()=>{});
+                yield return new WaitForSecondsRealtime(.32f);
+                render.Layer();Canvas.ForceUpdateCanvases();
+                Assert.That(content.anchoredPosition.y,Is.EqualTo(0).Within(1));
+                if(count==7)
+                {
+                    scroll.verticalNormalizedPosition=0;
+                    Assert.That(content.anchoredPosition.y,Is.EqualTo(150).Within(1));
+                    scroll.velocity=Vector2.up*500;
+                }
+                else Assert.That(content.rect.height,Is.EqualTo(scroll.viewport.rect.height).Within(1));
+            }
+            Assert.That(scroll.velocity,Is.EqualTo(Vector2.zero));
+            Assert.That(scroll.viewport.rect.height,Is.EqualTo(initialHeight));
+            Assert.That(content.GetComponent<LayoutElement>().minHeight,Is.EqualTo(initialMinimum));
+            data.Items=originalItems;
             foreach(bool compact in new[]{true,false})
             {
                 using var opening=new BindingScope(lifetime.Token);
@@ -230,11 +256,13 @@ namespace AstralOath.Client.Tests
                 Debug.Log($"Reward {compact} corner {level} height {height}");
                 OpacityTests.CaptureOverReference(render,compact?"TransferReward":"OtherReward");
                 Assert.That(level,Is.EqualTo(compact?29:128).Within(5));
-                Assert.That(height,Is.EqualTo(compact?696:870).Within(5));
+                Assert.That(height,Is.EqualTo(compact?711:870).Within(2));
                 var grid=map.Require<RectTransform>("grid");
                 Assert.That(grid.childCount,Is.EqualTo(3));
                 var viewport=(RectTransform)map.Require<GameObject>("gridRoot").transform;
-                Assert.That(viewport.anchoredPosition.y,Is.EqualTo(compact?-27:0).Within(1));
+                var banner=map.Require<Image>("banner").rectTransform;
+                Assert.That(viewport.anchoredPosition.y+banner.anchoredPosition.y,
+                    Is.EqualTo(compact?-28.5f:-1.5f).Within(1));
                 // 01:58.5 at 2348 x 1320. The visible face is 84 of 96 texels.
                 for(int i=0;i<3;i++)
                 {

@@ -78,13 +78,16 @@ namespace AstralOath.Client.Common
                 ShowItem(items[0],map.Require<Image>("itemBackground"),map.Require<Image>("itemIcon"),owner);
                 Set("quantity",items[0].Quantity);
             }
-            bool compact=data.CompactRow && !hasAvatar && !single && items.Length>0 && items.Length<=3;
-            if(compact)view.CompactItems(owner,data.MailedPackage);
+            const int columns=3;
+            bool multiRow=items.Length>columns;
+            bool compact=data.CompactRow && !hasAvatar && !single && items.Length>0
+                && (!multiRow || (!data.MailedPackage && !Array.Exists(items,item=>!string.IsNullOrEmpty(item.Caption))));
+            if(compact)view.CompactItems(owner,data.MailedPackage,multiRow);
             var rows=new List<GameObject>();
             if(!single&&items.Length>0)
             {
                 var grid=map.Require<RectTransform>("grid");
-                grid.GetComponent<GridLayoutGroup>().constraintCount=Mathf.Min(3,items.Length);
+                grid.GetComponent<GridLayoutGroup>().constraintCount=Mathf.Min(columns,items.Length);
                 foreach(var item in items)
                 {
                     var row=Object.Instantiate(template.gameObject,grid,false);row.name=template.name;row.SetActive(true);rows.Add(row);

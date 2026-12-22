@@ -27,7 +27,10 @@ namespace AstralOath.Client.Tests
             // Isolate existing display methods against their real prefab. This
             // fixture performs no authority requests; end-to-end captures are separate.
             var binder=(MailWindowBinder)FormatterServices.GetUninitializedObject(typeof(MailWindowBinder));
-            Set(binder,"view",view);Set(binder,"scope",scope);return binder;
+            Set(binder,"view",view);Set(binder,"scope",scope);
+            var tooltip=root.GetComponent<BindingMap>().Require<GameObject>("tooltip");
+            Set(binder,"itemTooltip",tooltip.GetComponentInChildren<BindingMap>(true));
+            return binder;
         }
         static void Set(object target,string key,object value)=>target.GetType().GetField(key,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(target,value);
         static void Call(object target,string key,object value=null)

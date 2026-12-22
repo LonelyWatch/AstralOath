@@ -36,7 +36,7 @@ namespace AstralOath.Client.Common
 
         // The short receipt uses the same plate and icons, with its own margins.
         // Restore authored geometry before reusing this window for a full receipt.
-        internal void CompactItems(BindingScope owner,bool mailed)
+        internal void CompactItems(BindingScope owner,bool mailed,bool multiRow)
         {
             var shade=Bindings.Require<GameButton>("dismiss").targetGraphic;
             var original=shade.color;
@@ -98,23 +98,51 @@ namespace AstralOath.Client.Common
             var tint=background.color;
             background.color=new Color32(231,239,244,255);
             owner.Add(()=>{if(background)background.color=tint;});
-            // A mailed package has two lines of explanation and a single gift below them.
-            Place(banner,mailed?10.5f:-1.5f,mailed?720:696);
-            Place((RectTransform)Bindings.Require<GameText>("title").transform.parent,mailed?295.5f:291.5f);
-            Place((RectTransform)Bindings.Require<GameText>("message").transform.parent,mailed?122:178);
-            Place((RectTransform)Bindings.Require<GameText>("closeLabel").transform.parent,mailed?-270:-250);
-            Place((RectTransform)banner.Find("UpperRule"),mailed?241.6f:237.6f);
-            Place((RectTransform)banner.Find("LowerRule"),mailed?-223.5f:-212.5f);
-            Place((RectTransform)banner.Find("CloseArrow"),mailed?-315.5f:-295.5f);
+            // Ordinary receipts span y=119..593 on the 720-high reference, for
+            // both one and two rows. A mailed package reserves a second message line.
+            Place(banner,mailed?10.5f:6,mailed?720:711);
+            Place((RectTransform)Bindings.Require<GameText>("title").transform.parent,mailed?295.5f:284);
+            Place((RectTransform)Bindings.Require<GameText>("message").transform.parent,mailed?122:170.5f);
+            Place((RectTransform)Bindings.Require<GameText>("closeLabel").transform.parent,mailed?-270:-257.5f);
+            Place((RectTransform)banner.Find("UpperRule"),mailed?241.6f:230.1f);
+            Place((RectTransform)banner.Find("LowerRule"),mailed?-223.5f:-210);
+            Place((RectTransform)banner.Find("CloseArrow"),mailed?-315.5f:-303);
             var gridRoot=(RectTransform)Bindings.Require<GameObject>("gridRoot").transform;
-            Place(gridRoot,mailed?-88:-28);
-            gridRoot.anchoredPosition+=Vector2.left*1.7f;
-            var grid=Bindings.Require<RectTransform>("grid").GetComponent<GridLayoutGroup>();
+            var content=Bindings.Require<RectTransform>("grid");
+            var grid=content.GetComponent<GridLayoutGroup>();
             var gap=grid.spacing;
             var cell=grid.cellSize;
-            grid.cellSize=new Vector2(157.5f,180);
+            const float singleHeight=180;
+            grid.cellSize=new Vector2(157.5f,multiRow?150:singleHeight);
             grid.spacing=Vector2.zero;
             owner.Add(()=>{if(grid){grid.spacing=gap;grid.cellSize=cell;}});
+
+            float height=2*grid.cellSize.y;
+            Place(gridRoot,mailed?-88:-34.5f,multiRow?height:(float?)null);
+            gridRoot.anchoredPosition+=Vector2.left*1.7f;
+            if(multiRow)
+            {
+                // Keep each face and count inside its 150-unit cell, so clipping
+                // exactly two rows never exposes the next icon at rest.
+                var template=Bindings.Require<BindingMap>("itemTemplate");
+                var frame=template.Require<Image>("frame").rectTransform;
+                var amount=template.Require<GameText>("quantity").rectTransform;
+                float shift=(singleHeight-grid.cellSize.y)*.5f;
+                Place(frame,frame.anchoredPosition.y-shift);
+                Place(amount,amount.anchoredPosition.y-shift);
+                var layout=content.GetComponent<LayoutElement>();
+                var minHeight=layout.minHeight;
+                layout.minHeight=height;
+                var scroll=gridRoot.GetComponent<ScrollRect>();
+                scroll.StopMovement();
+                content.anchoredPosition=Vector2.zero;
+                owner.Add(()=>
+                {
+                    if(layout)layout.minHeight=minHeight;
+                    if(scroll)scroll.StopMovement();
+                    if(content)content.anchoredPosition=Vector2.zero;
+                });
+            }
         }
 
         public override void Validate()

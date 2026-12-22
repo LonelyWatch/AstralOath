@@ -335,8 +335,8 @@ namespace AstralOath.Client.Tests
             var grid=map.Require<RectTransform>("grid");
             var scroll=grid.GetComponentInParent<ScrollRect>();
             Assert.That(grid.childCount,Is.EqualTo(letter.rewards.Length));
-            if(!previouslyDelivered)
-                yield return Frame(page.root,weekly?"WeeklyClaimed":"daily-quest-claimed",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
+            yield return Frame(page.root,weekly?"WeeklyClaimed":previouslyDelivered?"old-seven":"daily-quest-claimed",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
+            if(!weekly)CheckCompactGrid(map,letter.rewards.Length);
             caster=portal.GetComponent<GraphicRaycaster>();
             for(int i=0;i<grid.childCount;i++)
             {
@@ -345,6 +345,7 @@ namespace AstralOath.Client.Tests
                 {
                     scroll.verticalNormalizedPosition=0;
                     yield return null;
+                    yield return Frame(page.root,"old-seven-end",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
                 }
                 var tile=grid.GetChild(i).GetComponent<BindingMap>();
                 var icon=tile.Require<Image>("icon");
@@ -681,13 +682,67 @@ namespace AstralOath.Client.Tests
             page.Row("4");yield return new WaitForSecondsRealtime(.20f);page.Click("detailClaim");yield return null;Assert.That(session.Summary.effectiveCount,Is.Zero);Assert.That(page.Get<GameButton>("claimAll").interactable,Is.False);yield return Sequence(page.root,"single-bluebar");yield return Frame(page.root,"energy-empty0",1920,1080);
             page.Click("history");yield return null;Assert.That(api.history.Count,Is.EqualTo(5));page.Row("3");yield return new WaitForSecondsRealtime(.20f);page.Click("detailClaim");Assert.That(api.writes,Is.EqualTo(3));Assert.That(page.Get<GameText>("message").text,Is.EqualTo(MailLabels.Text("already")));yield return Frame(page.root,"history-gm-replay",1920,1080);
         }
-        [UnityTest,Timeout(40000)]
-        public IEnumerator CaptureCurrentMailWalletAndSixRewardSourceLayoutWithoutRealServiceWrites()
-        {
-            var api=new Replies{bulkRewards=new[]{
+        private static Replies SixRewards() => new Replies{bulkRewards=new[]{
                 new MailReward{icon="charm_artifact_2",quantity=3},new MailReward{icon="to_covenant",quantity=5},
                 new MailReward{icon="to_stamina",quantity=2},new MailReward{icon="charm_artifact_3",quantity=10},
                 new MailReward{icon="to_crystal",quantity=20},new MailReward{icon="to_gold",quantity=100000}}};
+
+        [UnityTest]
+        public IEnumerator SharedBulkReceiptFitsTwoRowsBetweenRules()
+        {
+            var api=SixRewards();
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            page.UseSharedRewards();
+            yield return new WaitForSecondsRealtime(.35f);
+            page.Click("claimAll");
+            page.Click("confirmOk");
+            yield return new WaitForSecondsRealtime(.45f);
+            var portal=page.root.transform.GetChild(page.root.transform.childCount-1);
+            var map=portal.GetComponentInChildren<BindingMap>();
+            yield return Frame(page.root,"bulk-six",2464,1200,"ASTRAL_MAIL_REVIEW_DIR");
+            CheckCompactGrid(map,6);
+            Assert.That(api.writes,Is.EqualTo(1));
+        }
+
+        // 177.4 s, six items in a 2464 x 1200 viewport. Measure in 1080-high canvas units.
+        private static void CheckCompactGrid(BindingMap map,int count)
+        {
+            var banner=map.Require<Image>("banner").rectTransform;
+            var grid=map.Require<RectTransform>("grid");
+            var viewport=grid.GetComponentInParent<ScrollRect>().viewport;
+            Assert.That(grid.childCount,Is.EqualTo(count));
+            // The original frame starts at 119 and ends at 593 on a 720-high canvas.
+            Assert.That(banner.rect.height,Is.EqualTo(474*1.5f).Within(1));
+            Assert.That(banner.anchoredPosition.y,Is.EqualTo(6).Within(1));
+            Assert.That(grid.rect.height-viewport.rect.height,Is.EqualTo(count>6?150:0).Within(1));
+            if(count>6)
+            {
+                var next=grid.GetChild(6).GetComponent<BindingMap>().Require<Image>("frame").rectTransform;
+                float top=viewport.InverseTransformPoint(next.position).y+next.rect.height*42/96;
+                Assert.That(top,Is.LessThanOrEqualTo(viewport.rect.yMin),"The next face should not bleed into the lower margin.");
+            }
+            for(int i=0;i<Math.Min(count,6);i++)
+            {
+                var tile=grid.GetChild(i).GetComponent<BindingMap>();
+                var frame=tile.Require<Image>("frame").rectTransform;
+                var center=banner.InverseTransformPoint(frame.position);
+                Assert.That(center.x,Is.EqualTo((i%3-1)*157.5f-1.7f).Within(1));
+                Assert.That(center.y+banner.anchoredPosition.y,Is.EqualTo(51-i/3*150).Within(2));
+                Assert.That(frame.rect.width*84/96,Is.EqualTo(127).Within(1));
+                var amount=tile.Require<GameText>("quantity");
+                amount.ForceMeshUpdate();
+                Assert.That(amount.isTextTruncated,Is.False);
+                Assert.That(amount.preferredWidth,Is.LessThanOrEqualTo(129));
+                var bottom=viewport.InverseTransformPoint(amount.transform.TransformPoint(amount.rectTransform.rect.min)).y;
+                Assert.That(bottom,Is.GreaterThanOrEqualTo(viewport.rect.yMin));
+            }
+        }
+
+        [UnityTest,Timeout(40000)]
+        public IEnumerator CaptureCurrentMailWalletAndSixRewardSourceLayoutWithoutRealServiceWrites()
+        {
+            var api=SixRewards();
             using var session=new MailSession(api);using var page=new Page(session);
             var repository=new DirectoryInfo(Application.dataPath);
             while(repository!=null&&!global::System.IO.Directory.Exists(Path.Combine(repository.FullName,".git"))&&!global::System.IO.File.Exists(Path.Combine(repository.FullName,".git")))repository=repository.Parent;
