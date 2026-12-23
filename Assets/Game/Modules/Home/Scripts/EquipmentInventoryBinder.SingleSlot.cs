@@ -147,7 +147,7 @@ namespace AstralOath.Client.Home
 
         private void ChooseSlotItem(string id)
         {
-            if (busy || slotName == null || Get<GameObject>("dialog").activeSelf) return;
+            if (busy || slotName == null || panels.IsOpen(Get<GameObject>("dialog"))) return;
             if (!Items.Any(i => i.instanceId == id && i.slot == slotName && i.equippedHeroId != slotHero)) return;
             if (candidateId != id) CloseDialog();
             candidateId = id;
@@ -157,7 +157,7 @@ namespace AstralOath.Client.Home
 
         private void SubmitSlotItem(string operation)
         {
-            if (busy || slotName == null || snapshot == null || loadFailed || Get<GameObject>("dialog").activeSelf) return;
+            if (busy || slotName == null || snapshot == null || loadFailed || panels.IsOpen(Get<GameObject>("dialog"))) return;
             var item = operation == "equip" ? CandidateSlotItem() : WornSlotItem();
             if (item == null) return;
             bool retry = action == operation && selected?.instanceId == item.instanceId && targetId == slotHero

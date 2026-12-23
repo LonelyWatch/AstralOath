@@ -11,15 +11,15 @@ namespace AstralOath.Client.Home
         internal void ConfigureCombatPower(Func<string, (int stars, int level)> artifactProgress) =>
             combatPowerArtifactProgress = artifactProgress;
 
-        private bool TryCombatPowerQuote(int[] before, int[] after, out int current, out int proposed)
+        private bool TryCombatPowerQuote(string heroId, int[] before, int[] after, out int current, out int proposed)
         {
             current = proposed = 0;
-            if (combatPowerArtifactProgress == null || string.IsNullOrEmpty(targetId) ||
+            if (combatPowerArtifactProgress == null || string.IsNullOrEmpty(heroId) ||
                 before?.Length != 8 || after?.Length != 8) return false;
             try
             {
                 // Both sides use one confirmed artifact snapshot. PanelValues already included its attack/health.
-                var artifact = combatPowerArtifactProgress(targetId);
+                var artifact = combatPowerArtifactProgress(heroId);
                 if (artifact.stars < 0 || artifact.level < 0) return false;
                 int Evaluate(int[] values) => OwnedHeroStats.CombatPower(new BattleStats(
                     values[0], values[2], values[1], values[3], values[4], values[5], values[6], values[7]),

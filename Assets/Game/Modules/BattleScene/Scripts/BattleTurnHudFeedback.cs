@@ -11,6 +11,7 @@ namespace AstralOath.Client.BattleScene
 {
     internal sealed partial class BattleTurnHud
     {
+        private const float OrdinaryScale = 1.08f;
         private const float GlyphBounce = 0.16f;
         private const float GlyphStagger = 0.036f;
         private const float NumberHold = 0.29f;
@@ -115,8 +116,14 @@ namespace AstralOath.Client.BattleScene
             popup.Elapsed = 0f;
 
             bool critical = kind == BattleHitKind.Critical;
-            bool miss = kind == BattleHitKind.Miss;
-            float scale = critical ? 1.5f : kind == BattleHitKind.Crushing ? 1.24f : miss ? 0.88f : 1.08f;
+            // A crushing hit keeps the ordinary white/gray gradient. Only its footprint changes.
+            float scale = kind switch
+            {
+                BattleHitKind.Miss => .88f,
+                BattleHitKind.Crushing => OrdinaryScale * 1.25f,
+                BattleHitKind.Critical => 1.5f,
+                _ => OrdinaryScale
+            };
             popup.BounceHeight = critical ? 79f : 64f;
             popup.Healing = healing;
             popup.Critical = critical;

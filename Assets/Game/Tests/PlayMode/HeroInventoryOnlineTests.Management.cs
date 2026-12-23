@@ -163,6 +163,70 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator EquipmentManagerCommitsSixSlotsWithOneInventoryVersion()
+        {
+            var url = Environment.GetEnvironmentVariable("ASTRAL_EQUIPMENT_TEST_URL");
+            if (!Uri.TryCreate(url,UriKind.Absolute,out var endpoint) || !endpoint.IsLoopback)
+                Assert.Ignore("Requires a loopback service with seven training items.");
+            using var scope = new AstralOath.Client.Core.BindingScope(CancellationToken.None);
+            using var arena = new Arena.ArenaApi(endpoint,scope.Token);
+            var login = arena.GetSessionTokenAsync("Gear batch QA",scope.Token);
+            yield return Wait(() => login.IsCompleted,"Guest login did not complete.");
+            var bearer = login.GetAwaiter().GetResult();
+            Task<string> Token(CancellationToken _) => Task.FromResult(bearer);
+            using var heroes = new HeroInventoryApi(endpoint,Token,scope.Token);
+            using var equipment = new EquipmentInventoryApi(endpoint,Token,scope.Token);
+            using var artifacts = new ArtifactInventoryApi(endpoint,Token,scope.Token);
+            var artifactRead = artifacts.FetchAsync(scope.Token);
+            yield return Wait(() => artifactRead.IsCompleted,"Could not confirm the fixture's artifact progress.");
+            var artifactSnapshot = artifactRead.GetAwaiter().GetResult();
+            Assert.That(artifactSnapshot.artifacts,Is.Empty,"This project's CP fixture has confirmed no equipped artifact.");
+            var artifactArt = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+            var opening = OpenArtifactWindow(true,scope,heroes,artifacts,artifactArt,equipment,initialArtifacts: artifactSnapshot);
+            yield return Wait(() => opening.IsCompleted,"Hero screen did not open.");
+            var page = opening.GetAwaiter().GetResult();
+            var browser = page.Require<BindingMap>("gearBrowser");
+            var read = equipment.FetchAsync(scope.Token);
+            yield return Wait(() => read.IsCompleted,"Could not read gear.");
+            var before = read.GetAwaiter().GetResult();
+            var slots = new[]{"weapon","helmet","armor","necklace","ring","boots"};
+            var selected = slots.Select(slot => before.items.First(i=>i.slot==slot)).ToArray();
+            Click(page,"gearManage");
+            foreach(var piece in selected)
+            {
+                Click(browser,"filter_"+piece.slot);
+                Click(VisibleRows(browser,"items").Single(row=>row.name==global::AstralOath.Client.Core.NodeLabel.Format(piece.instanceId)),"select");
+            }
+            var preview=browser.Require<BindingMap>("managePreview_attack").Require<GameText>("value").text;
+            Click(browser,"apply");
+            yield return new WaitForSecondsRealtime(.4f);
+            var summary = browser.Require<GameText>("manageSummary");
+            Assert.That(summary.text, Does.Contain("6").And.Contain("武器").And.Contain("鞋子"));
+            summary.ForceMeshUpdate();
+            Assert.That(summary.isTextOverflowing, Is.False);
+            yield return Capture("equipment-six-confirm",1478,720);
+            string quote=browser.Require<GameText>("manageQuoteAfter").text;
+            Click(browser,"manageCancel");
+            read=equipment.FetchAsync(scope.Token);
+            yield return Wait(()=>read.IsCompleted,"Could not verify cancel.");
+            Assert.That(read.GetAwaiter().GetResult().version,Is.EqualTo(before.version));
+            Click(browser,"apply");
+            Click(browser,"manageConfirm");
+            yield return Wait(()=>!browser.Require<GameObject>("dialog").activeSelf,"The equipment transaction did not complete.");
+            read=equipment.FetchAsync(scope.Token);
+            yield return Wait(()=>read.IsCompleted,"Could not verify loadout.");
+            var after=read.GetAwaiter().GetResult();
+            Assert.That(after.version,Is.EqualTo(before.version+1));
+            var owners=selected.Select(piece=>after.items.Single(i=>i.instanceId==piece.instanceId).equippedHeroId).ToArray();
+            Assert.That(owners.All(id=>!string.IsNullOrEmpty(id)) && owners.Distinct().Count()==1,Is.True,
+                "Confirming six choices must equip all six to the same hero.");
+            Assert.That(browser.Require<BindingMap>("manageCurrent_attack").Require<GameText>("value").text,Is.EqualTo(preview));
+            Assert.That(browser.Require<GameButton>("apply").interactable,Is.False);
+            Assert.That(quote,Is.Not.EqualTo("—"));
+            yield return Capture("equipment-six-applied",1478,720);
+        }
+
+        [UnityTest]
         public IEnumerator EquipmentManagerPreviewsCancelsAndConfirmsOneRealChange()
         {
             var url = Environment.GetEnvironmentVariable("ASTRAL_EQUIPMENT_TEST_URL");
@@ -229,7 +293,9 @@ namespace AstralOath.Client.Tests
             Assert.That(int.TryParse(browser.Require<BindingMap>("manageScore").Require<GameText>("value").text,out _),Is.True);
             string proposed = browser.Require<BindingMap>("managePreview_attack").Require<GameText>("value").text;
             var difference = browser.Require<GameText>("manageDelta_attack");
-            Assert.That(difference.text,Does.StartWith("+"));
+            var arrow = difference.transform.parent.Find("StatArrow0").GetComponent<Image>();
+            Assert.That(difference.text,Does.Match("^[1-9][0-9,]*$"));
+            Assert.That(arrow.enabled && Mathf.Approximately(arrow.rectTransform.localEulerAngles.z,0f), Is.True);
             Assert.That((Color32)difference.color,Is.EqualTo(new Color32(255,149,41,255)));
             yield return Capture("equipment-manager-preview",1478,720);
             yield return Capture("equipment-manager-preview-1080p",1920,1080);
@@ -264,7 +330,8 @@ namespace AstralOath.Client.Tests
             Assert.That(after.items.Single(i => i.instanceId == weapon.instanceId).equippedHeroId,Is.Not.Null.And.Not.Empty);
             yield return Capture("equipment-manager-applied",1478,720);
             Click(VisibleRows(browser,"items").Single(m => m.name == global::AstralOath.Client.Core.NodeLabel.Format(weapons.First().instanceId)),"select");
-            Assert.That(difference.text,Does.StartWith("-"));
+            Assert.That(difference.text,Does.Match("^[1-9][0-9,]*$"));
+            Assert.That(arrow.enabled && Mathf.Approximately(arrow.rectTransform.localEulerAngles.z,180f), Is.True);
             Assert.That((Color32)difference.color,Is.EqualTo(new Color32(56,148,240,255)));
             Click(browser,"manageReset");
             Assert.That(browser.Require<GameObject>("detail").activeSelf,Is.False);

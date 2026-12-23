@@ -33,7 +33,9 @@ namespace AstralOath.Shared.Battle
         {
             if (Roll(random, evasion + (relation < 0 ? 5000 : 0) - hitChance)) return BattleHitKind.Miss;
             if (alwaysCritical || Roll(random, criticalChance + (relation > 0 ? 1500 : 0) - criticalResistance)) return BattleHitKind.Critical;
-            return Roll(random, 3000) ? BattleHitKind.Crushing : BattleHitKind.Normal;
+            // Advantage adds 50 percentage points to the same non-critical hit roll.
+            int crushingChance = 3000 + (relation > 0 ? 5000 : 0);
+            return Roll(random, crushingChance) ? BattleHitKind.Crushing : BattleHitKind.Normal;
         }
 
         public static int Damage(decimal attack, decimal defense, int maximumHealth, int attackRateBp, int powerBp,

@@ -1,0 +1,227 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using MySqlConnector;
+
+namespace AstralOath.Admin;
+
+// The launcher and the game CLI share the same operating-system operator and server build.
+// Only the CLI may freeze, confirm, audit or retry a delivery. The browser supplies no paths.
+internal static class AdminMail
+{
+    private const string Realm = "undying-memory";
+    private const int MaxRecipients = 50;
+    internal sealed record Preview(string RealmId, string[] PlayerIds, Draft Draft);
+    internal sealed record Draft(string Title, string Body, int ExpiresInDays, string LetterType,
+        string SenderId, Attachment[] Attachments);
+    internal sealed record Attachment(string Kind, string Key, int Quantity);
+    private sealed record Confirmation(string PreviewId);
+    private sealed record Retry(string BatchId);
+    private sealed record Resource(string Kind, string Key, string Name, int MaxQuantity);
+    private sealed record DirectoryData(string RealmId, JsonElement LetterTypes, JsonElement Senders,
+        Resource[] Resources, JsonElement Templates);
+    private enum Operation { Preview, Confirm, Status, Retry }
+
+    internal static readonly JsonSerializerOptions Strict = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+        RespectRequiredConstructorParameters = true,
+        MaxDepth = 8
+    };
+    private static readonly Lazy<DirectoryData> DirectoryCache = new(ReadCatalog);
+
+    internal static void Map(WebApplication app, string connectionString)
+    {
+        var slots = new SemaphoreSlim(2);
+        var group = app.MapGroup("/api/mail");
+        group.MapGet("/catalog", Catalog);
+        group.MapPost("/preview", (HttpRequest request) => Run(request, Operation.Preview));
+        group.MapPost("/confirm", (HttpRequest request) => Run(request, Operation.Confirm));
+        group.MapGet("/status/{batchId}", (HttpRequest request, string batchId) => Run(request, Operation.Status, batchId));
+        group.MapPost("/retry", (HttpRequest request) => Run(request, Operation.Retry));
+
+        async Task<IResult> Run(HttpRequest request, Operation operation, string? id = null)
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(request.HttpContext.RequestAborted,
+                app.Lifetime.ApplicationStopping);
+            deadline.CancelAfter(TimeSpan.FromSeconds(90));
+            var ct = deadline.Token;
+            if (!slots.Wait(0)) return Error("邮件任务运行中，请稍后重试。", 429);
+            try
+            {
+                if (operation == Operation.Preview)
+                {
+                    var input = await request.ReadFromJsonAsync<Preview>(Strict, ct);
+                    if (!ValidPreview(input))
+                        return Error("请检查区服、收件人、邮件内容及附件。每次最多指定 50 个玩家编号。");
+                    return await PreviewMail(connectionString, input!, ct);
+                }
+
+                if (operation == Operation.Confirm)
+                    id = (await request.ReadFromJsonAsync<Confirmation>(Strict, ct))?.PreviewId;
+                else if (operation == Operation.Retry)
+                    id = (await request.ReadFromJsonAsync<Retry>(Strict, ct))?.BatchId;
+                if (!ValidId(id)) return Error("预览编号或批次编号格式有误。");
+                id = id!.ToLowerInvariant();
+                if (operation != Operation.Status && !await IsTargeted(connectionString, operation, id, ct))
+                    return Error("仅可处理本区服指定收件人、最多 50 人的运营邮件。", 404);
+
+                string[] args = operation switch
+                {
+                    Operation.Confirm => ["confirm", "--preview-id", id],
+                    Operation.Status => ["status", "--batch-id", id],
+                    _ => ["retry", "--batch-id", id]
+                };
+                return await Execute(connectionString, args, ct);
+            }
+            catch (JsonException) { return Error("请检查邮件字段、格式和数量。"); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return Error("操作超时。请查询批次或使用原预览编号重试，请勿重新创建邮件。", 504);
+            }
+            catch (Exception)
+            {
+                // File names, connection details, drafts and raw CLI logs stay out of responses.
+                return Error("邮件服务暂不可用。若已确认，请使用原预览编号或批次查询投递结果。", 503);
+            }
+            finally { slots.Release(); }
+        }
+    }
+
+    internal static object Catalog() => DirectoryCache.Value;
+
+    private static DirectoryData ReadCatalog()
+    {
+        using var source = typeof(AdminMail).Assembly.GetManifestResourceStream("AstralOath.Admin.MailCatalog")
+            ?? throw new InvalidDataException("Mail catalog missing.");
+        var data = JsonSerializer.Deserialize<JsonElement>(source);
+        var resources = new List<Resource>();
+        foreach (var item in data.GetProperty("resources").EnumerateArray())
+        {
+            var kind = item.GetProperty("kind").GetString()!;
+            resources.Add(new(kind, item.GetProperty("key").GetString()!, item.GetProperty("name").GetString()!,
+                kind is "hero" or "equipment" or "artifact" ? 10 : 1_000_000));
+        }
+        foreach (var item in data.GetProperty("bundles").EnumerateArray())
+            resources.Add(new("bundle", item.GetProperty("id").GetString()!, item.GetProperty("name").GetString()!, 1_000_000));
+        return new(Realm, data.GetProperty("letterTypes"), data.GetProperty("senders"),
+            resources.ToArray(), data.GetProperty("templates"));
+    }
+
+    private static bool ValidId(string? id) =>
+        id?.Length == 32 && Guid.TryParseExact(id, "N", out var guid) && guid != Guid.Empty;
+
+    internal static bool ValidPreview(Preview? input)
+    {
+        if (input?.RealmId != Realm || input.PlayerIds is not { Length: >= 1 and <= MaxRecipients } ||
+            !input.PlayerIds.All(ValidId) || input.Draft is not { } draft) return false;
+        if (string.IsNullOrWhiteSpace(draft.Title) || draft.Title.Length > 120 || draft.Title.Any(char.IsControl) ||
+            draft.Body is not { Length: <= 8000 } || draft.ExpiresInDays is < 1 or > 90 ||
+            draft.Attachments is not { Length: <= 20 }) return false;
+        var catalog = DirectoryCache.Value;
+        return catalog.Senders.EnumerateArray().Any(x => x.GetProperty("id").GetString() == draft.SenderId) &&
+            catalog.LetterTypes.EnumerateArray().Any(x => x.GetProperty("id").GetString() == draft.LetterType) &&
+            draft.Attachments.All(a => a is { Quantity: > 0 } && catalog.Resources.Any(r =>
+                r.Kind == a.Kind && r.Key == a.Key && a.Quantity <= r.MaxQuantity));
+    }
+
+    // The CLI also supports whole-realm batches. Check its immutable snapshot before any
+    // write by ID, so past CLI-wide previews cannot be submitted through this narrower UI.
+    private static async Task<bool> IsTargeted(string connection, Operation operation, string id, CancellationToken ct)
+    {
+        await using var db = new MySqlConnection(connection);
+        await db.OpenAsync(ct);
+        var match = operation == Operation.Confirm ? "p.preview_id = @id" :
+            "p.preview_id = (SELECT preview_id FROM mail_batch WHERE batch_id = @id)";
+        await using var command = new MySqlCommand($"""
+            SELECT 1 FROM mail_preview p WHERE {match} AND p.realm_id = @realm
+              AND p.scope = 'ids' AND p.recipient_count BETWEEN 1 AND @limit
+            """, db);
+        command.Parameters.AddWithValue("@id", id);
+        command.Parameters.AddWithValue("@realm", Realm);
+        command.Parameters.AddWithValue("@limit", MaxRecipients);
+        return await command.ExecuteScalarAsync(ct) != null;
+    }
+
+    private static async Task<IResult> PreviewMail(string connection, Preview input, CancellationToken ct)
+    {
+        var root = RequiredPath("ASTRAL_ADMIN_PRIVATE");
+        string path = Path.Combine(root, "Draft" + Guid.NewGuid().ToString("N") + ".json");
+        bool created = false;
+        try
+        {
+            await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, true))
+            {
+                created = true;
+                await JsonSerializer.SerializeAsync(file, input.Draft, Strict, ct);
+            }
+            return await Execute(connection, ["preview", "--realm", Realm, "--to",
+                string.Join(',', input.PlayerIds), "--template", path], ct);
+        }
+        finally
+        {
+            if (created) File.Delete(path);
+        }
+    }
+
+    private static string RequiredPath(string key)
+    {
+        string? path = Environment.GetEnvironmentVariable(key);
+        return path != null && Path.IsPathFullyQualified(path) ? path : throw new InvalidOperationException(key);
+    }
+
+    private static async Task<IResult> Execute(string connection, string[] args, CancellationToken ct)
+    {
+        var dll = RequiredPath("ASTRAL_ADMIN_SERVER_DLL");
+        var start = new ProcessStartInfo(RequiredPath("ASTRAL_ADMIN_DOTNET"))
+        {
+            WorkingDirectory = Path.GetDirectoryName(dll)!,
+            RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false,
+            CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
+        };
+        start.ArgumentList.Add(dll);
+        start.ArgumentList.Add("mail");
+        foreach (string value in args) start.ArgumentList.Add(value);
+        foreach (string key in start.Environment.Keys.Where(k =>
+            k.StartsWith("ASTRAL_ADMIN_", StringComparison.OrdinalIgnoreCase)).ToArray())
+            start.Environment.Remove(key);
+        start.Environment["ConnectionStrings__MySql"] = connection;
+        ct.ThrowIfCancellationRequested();
+        using var child = Process.Start(start) ?? throw new InvalidOperationException();
+        try
+        {
+            Task<string> output = child.StandardOutput.ReadToEndAsync(ct);
+            Task<string> errors = child.StandardError.ReadToEndAsync(ct);
+            await child.WaitForExitAsync(ct);
+            var result = await output;
+            var error = await errors;
+            if (child.ExitCode == 0)
+                return Results.Json(JsonSerializer.Deserialize<JsonElement>(result));
+            if (child.ExitCode != 2) return Error("投递服务暂不可用，请先查询原批次的处理结果。", 503);
+            var code = JsonSerializer.Deserialize<JsonElement>(error).GetProperty("error").GetString();
+            return code switch
+            {
+                "mail_unknown_recipient" => Error("收件人不存在或尚未在本区服注册。"),
+                "mail_preview_expired" => Error("预览已过期，请重新预览。", 409),
+                "mail_preview_not_found" => Error("预览不存在或属于其他操作者。", 404),
+                "mail_batch_not_found" => Error("批次不存在或无权重试。", 404),
+                "invalid_mail_spec" => Error("邮件或附件不符合本服的发放规则，请检查可用物品和总数量。"),
+                _ => Error("邮件服务拒绝了请求，请检查收件人和邮件内容。")
+            };
+        }
+        finally
+        {
+            if (!child.HasExited)
+            {
+                child.Kill();
+                using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await child.WaitForExitAsync(stop.Token);
+            }
+        }
+    }
+
+    private static IResult Error(string error, int status = 400) => Results.Json(new { error }, statusCode: status);
+}

@@ -105,6 +105,112 @@ namespace AstralOath.Client.Tests
             finally { Object.DestroyImmediate(preview.gameObject); }
         }
 
+        [UnityTest, Timeout(90000)]
+        public IEnumerator ManagerRetainsChoicesAcrossSlotsUntilResetOrClose()
+        {
+            foreach (var size in new[]{new Vector2Int(2464,1200), new Vector2Int(1920,1080), new Vector2Int(1280,960)})
+            {
+                using var render = new AnchorRenderScope(size);
+                using var scope = new BindingScope(default);
+                using var api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
+                    _ => throw new InvalidOperationException("Selection may not send a request."), scope.Token);
+                var root = Object.Instantiate(Inventory, render.Root.transform, false);
+                var view = new HeroInventory();
+                typeof(UIBaseView).GetMethod("Attach", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .Invoke(view, new object[] {root});
+                using var artifactApi = new ArtifactInventoryApi(new Uri("http://127.0.0.1:1/"),
+                    _ => throw new InvalidOperationException("Unexpected artifact request."), scope.Token);
+                var catalog = Assets.LoadAssetAtPath<ArtifactArtCatalog>(Home + "Configs/ArtifactArtCatalog.asset");
+                var hero = new HeroInventoryItem {instanceId = "Target", templateId = "c1001", level = 50, stars = 5};
+                var binder = new HeroInventoryBinder(view, ArtData, Art.Open(scope), SummonClarityTests.Chinese(),
+                    _ => throw new InvalidOperationException("Unexpected hero request"), () => Task.CompletedTask, artifactArt: catalog, artifactApi: artifactApi, equipmentApi: api);
+                var slots = new[]{"weapon","helmet","armor","necklace","ring","boots"};
+                var items = Sets.Select(set=>Item(set)).Concat(slots.Skip(1).Select(slot=>Item("speed",slot))).ToArray();
+                items.First(item => item.instanceId == "speedweapon").enhancementSupported = true;
+                foreach (var item in items)
+                    item.substats = new[]{new EquipmentStatValue{kind="speed",value=4},
+                        new EquipmentStatValue{kind="critChanceBp",value=500},new EquipmentStatValue{kind="defensePct",value=600},
+                        new EquipmentStatValue{kind="healthPct",value=600}};
+                var load = binder.OpenAsync(true,scope, new HeroInventorySnapshot {heroes=new[]{hero},used=1,capacity=500},
+                    new ArtifactInventorySnapshot {artifacts=Array.Empty<ArtifactInventoryItem>(),capacity=400},
+                    new EquipmentInventorySnapshot {version=9,used=items.Length,capacity=500,items=items,materials=new EquipmentEnhancementBalances()});
+                while (!load.IsCompleted) yield return null;
+                load.GetAwaiter().GetResult();
+                var page = root.GetComponent<BindingMap>();
+                var manager = page.Require<BindingMap>("gearBrowser");
+                void Click(string key) => manager.Require<GameButton>(key).onClick.Invoke();
+                BindingMap Card(string id)
+                {
+                    var content = manager.Require<ScrollRect>("items").content;
+                    return content.GetComponentsInChildren<BindingMap>().Single(m=>m.transform.parent==content && m.name==NodeLabel.Format(id));
+                }
+                void Select(string id) => Card(id).Require<GameButton>("select").onClick.Invoke();
+                bool Filled(string slot) => manager.Require<BindingMap>("managePreview_"+slot).Require<Image>("item").isActiveAndEnabled;
+                void Shot(string state) => Capture(render,"Manager"+size.x+state);
+                page.Require<GameButton>("gearManage").onClick.Invoke();
+                yield return new WaitForSecondsRealtime(.4f);
+                Shot("Before");
+                var prompt = manager.Require<GameText>("managePrompt");
+                Assert.That(prompt.richText && prompt.text.Contains("推荐装备"), Is.True);
+                Select("speedweapon");
+                yield return null;
+                Shot("Preview");
+                var pane = manager.Require<RectTransform>("manageComposition");
+                foreach (string key in new[] {"attack","health","critChanceBp"})
+                {
+                    var delta = manager.Require<GameText>("manageDelta_"+key);
+                    var mark = delta.transform.parent.Find("StatArrow"+Array.IndexOf(
+                        new[]{"attack","defense","health","speed","critChanceBp"},key)).GetComponent<Image>();
+                    Assert.That(mark.isActiveAndEnabled, Is.True,key);
+                    Assert.That(mark.transform.position.y, Is.EqualTo(delta.transform.position.y).Within(1f),key);
+                }
+                var previewPower = pane.Find("ProposedPower").GetComponent<GameText>();
+                Assert.That(previewPower.text, Does.Match("^[1-9][0-9,]*$"));
+                Assert.That(pane.Find("EnhanceCandidate").GetComponent<GameButton>().IsInteractable(), Is.True);
+                Click("apply");
+                yield return new WaitForSecondsRealtime(.4f);
+                Shot("Confirm");
+                Assert.That(manager.Require<GameText>("manageQuoteAfter").text, Is.EqualTo(previewPower.text));
+                Click("manageCancel");
+                yield return new WaitForSecondsRealtime(.4f);
+                Click("managePreviewSelect_helmet");
+                yield return null;
+                Shot("Tab");
+                Assert.That(Filled("weapon"), Is.True, "Switching the active part discarded a pending weapon.");
+                Assert.That(manager.Require<GameButton>("apply").interactable, Is.True);
+                foreach (string slot in slots.Skip(1))
+                {
+                    Click("filter_"+slot);
+                    Select("speed"+slot);
+                    Assert.That(Filled(slot),Is.True,slot);
+                }
+                Assert.That(manager.Require<GameText>("manageSet").text,Does.Contain("6/4"));
+                Click("filter_weapon");
+                Click("manageSort");
+                yield return null;
+                Assert.That(slots.All(Filled),Is.True);
+                Assert.That(Card("speedweapon").Require<Image>("highlight").enabled,Is.True);
+                Shot("Full");
+                Select("healthweapon");
+                Assert.That(slots.All(Filled), Is.True);
+                Assert.That(Card("speedweapon").Require<Image>("highlight").enabled,Is.False);
+                Select("healthweapon");
+                Assert.That(Filled("weapon"), Is.False);
+                Assert.That(slots.Skip(1).All(Filled), Is.True);
+                Click("manageReset");
+                Assert.That(slots.Any(Filled), Is.False);
+                Assert.That(manager.Require<GameButton>("apply").interactable, Is.False);
+                Select("speedweapon");
+                pane.Find("RecommendGear").GetComponent<GameButton>().onClick.Invoke();
+                Assert.That(slots.All(Filled),Is.True);
+                Assert.That(Card("speedweapon").Require<Image>("highlight").enabled,Is.True);
+                Click("close");
+                page.Require<GameButton>("gearManage").onClick.Invoke();
+                Assert.That(slots.Any(Filled), Is.False);
+                Assert.That(items.All(item=>item.equippedHeroId==null),Is.True);
+            }
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator OwnedHeroesAndManagementSupportTheWholeSetList()
         {

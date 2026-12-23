@@ -110,7 +110,7 @@ namespace AstralOath.Client.Home
             comparison.anchoredPosition=new Vector2(0,(.43f-.5f)*management.rect.height);
             Region(Field(gear,"manageQuoteBefore"),.04f,.30f,.29f,.43f);
             Region(Field(gear,"manageQuoteAfter"),.68f,.30f,.29f,.43f);
-            Region(Field(gear,"manageChange"),.30f,.71f,.40f,.07f);
+            Region(Field(gear,"manageChange"),.08f,.650f,.84f,.145f);
             Control(gear,"manageCancel",.36f,.807f,.135f,.145f);
             Control(gear,"manageConfirm",.505f,.807f,.162f,.145f);
 

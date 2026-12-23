@@ -16,7 +16,9 @@ internal sealed record OwnedEquipmentStat(string Kind, int Value,
 internal sealed record EquipmentGrant(string TemplateId, string Slot, string SetId, int ItemLevel, int EnhanceLevel,
     string Grade, OwnedEquipmentStat MainStat, OwnedEquipmentStat[] Substats, string? EnhancementProfileId = null);
 internal sealed record EquipmentMutation(string? RequestId, string? Action, string? InstanceId,
-    string? HeroInstanceId, string? Slot, long? ExpectedVersion);
+    string? HeroInstanceId, string? Slot, long? ExpectedVersion,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EquipmentChange[]? Changes = null);
+internal sealed record EquipmentChange(string? Slot, string? InstanceId);
 
 internal sealed record EquipmentEnhancementBalances(long Gold, EquipmentEnhancementBalance[] Items);
 internal sealed record EquipmentEnhancementBalance(string Kind, long Quantity);

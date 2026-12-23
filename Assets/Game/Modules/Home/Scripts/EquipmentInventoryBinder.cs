@@ -109,7 +109,7 @@ namespace AstralOath.Client.Home
             }
             Listen(bagPane.Require<GameButton>("filter_all"), () => Filter(null));
             Listen(bagPane.Require<GameButton>("remove"), () => Prepare("unequip"));
-            Listen(Get<GameButton>("manageReset"), () => { if (!busy) { selected = null; PaintDetail(); } });
+            Listen(Get<GameButton>("manageReset"), () => { if (!busy && requestId == null) { ResetDraft(); PaintDetail(); } });
             Listen(Get<GameButton>("manageSetFilter"), () => ToggleManagementSets(scope));
             Listen(Get<GameButton>("manageSort"), ToggleManagementSort);
             Listen(Get<GameButton>("manageCancel"), CloseDialog);
@@ -128,6 +128,7 @@ namespace AstralOath.Client.Home
             BindEquipmentEnhancement(scope);
             BindEquipmentReview(scope);
             BindManagementFilters(scope);
+            BindLoadoutPanel(scope);
             api.RemoteInventoryChanged += OnRemoteInventory;
             scope.Add(() =>
             {
@@ -154,7 +155,7 @@ namespace AstralOath.Client.Home
             if (busy || !ui.gameObject.activeInHierarchy) return;
             bool staleQuote = panels.IsOpen(Get<GameObject>("dialog"));
             if (staleQuote) CloseDialog();
-            if (Managing) selected = null;
+            if (staleQuote && Managing) ResetDraft();
             Refresh();
             if (staleQuote) SetEquipmentStatus(L("conflict"));
         }
@@ -251,6 +252,8 @@ namespace AstralOath.Client.Home
 
         internal void Show(bool fromHero, string slot)
         {
+            if (busy) return;
+            ResetDraft();
             if (TryShowSingleSlot(fromHero,slot)) return;
             picker = fromHero;
             filter = fromHero ? "weapon" : slot;
@@ -267,7 +270,7 @@ namespace AstralOath.Client.Home
             Refresh();
         }
 
-        internal void Hide() { CloseEquipmentReview(); CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
+        internal void Hide() { ResetDraft(); CloseEquipmentReview(); CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
         internal bool Back()
         {
             if (CloseEquipmentReview()) return true;
@@ -339,7 +342,8 @@ namespace AstralOath.Client.Home
             if (!picker) filtered = OrderBagItems(filtered);
             var visible = filtered.ToArray();
             SetEquipmentReviewItems(visible);
-            selected = visible.FirstOrDefault(row => row.instanceId == selected?.instanceId) ?? (picker ? null : visible.FirstOrDefault());
+            if (Managing) RestoreDraft();
+            else selected = visible.FirstOrDefault(row => row.instanceId == selected?.instanceId) ?? visible.FirstOrDefault();
             Clear(cards);
             itemCards.Clear();
             var content = Pane.Require<ScrollRect>("items").content;
@@ -349,7 +353,9 @@ namespace AstralOath.Client.Home
                 var card = CreateCard(item,Get<GameObject>("template"),content,() =>
                 {
                     if (busy) return;
-                    selected = Items.FirstOrDefault(row => row.instanceId == item.instanceId);
+                    var current = Items.FirstOrDefault(row => row.instanceId == item.instanceId);
+                    if (Managing) ChooseForSlot(current);
+                    else selected = current;
                     PaintDetail();
                 });
                 if (!picker) card.StyleBag(caption);
@@ -392,7 +398,14 @@ namespace AstralOath.Client.Home
 
         private void Prepare(string operation)
         {
-            if (selected == null || busy) return;
+            if (busy || requestId != null || loadFailed) return;
+            if (Managing)
+            {
+                if (draftHero == null || currentHero()?.instanceId != draftHero) return;
+                quotedGear = pendingGear.Where(item => item != null).ToArray();
+                if (quotedGear.Length == 0) return;
+            }
+            else if (selected == null) return;
             action = operation;
             requestId = Guid.NewGuid().ToString("N");
             quotedVersion = snapshot.version;
@@ -427,15 +440,31 @@ namespace AstralOath.Client.Home
             Get<GameButton>("confirm").interactable = true;
             Get<GameButton>("manageConfirm").interactable = true;
             bool equip = action == "equip";
-            Get<GameText>("summary").text = F(equip ? "equipSummary" : "removeSummary",heroName(targetId),ItemName(selected));
+            if (!Managing)
+                Get<GameText>("summary").text = F(equip ? "equipSummary" : "removeSummary",heroName(targetId),ItemName(selected));
+            var changes = quotedGear ?? new[] { selected };
             var old = Items.Where(row => row.equippedHeroId == targetId).ToArray();
-            var after = old.Where(row => row.slot != selected.slot).ToList();
-            if (equip) after.Add(selected);
+            var after = old.Where(row => !changes.Any(item => item.slot == row.slot)).ToList();
             var lines = new List<string>();
             int[] first = null, last = null;
-            var prior = old.FirstOrDefault(row => row.slot == selected.slot);
-            if (equip && prior != null) lines.Add(F("replace",ItemName(prior)));
-            if (equip && !string.IsNullOrEmpty(selected.equippedHeroId)) lines.Add(F("transfer",heroName(selected.equippedHeroId)));
+            if (equip)
+            {
+                after.AddRange(changes);
+                if (Managing && changes.Length > 1)
+                {
+                    int replaced = old.Count(row => changes.Any(item => item.slot == row.slot));
+                    if (replaced > 0) lines.Add(F("manageReplaced",replaced));
+                    var owners = changes.Select(item => item.equippedHeroId)
+                        .Where(id => !string.IsNullOrEmpty(id)).Distinct().Select(heroName).ToArray();
+                    if (owners.Length > 0) lines.Add(F("manageTransfers",string.Join("、",owners)));
+                }
+                else foreach (var item in changes)
+                {
+                    var prior = old.FirstOrDefault(row => row.slot == item.slot);
+                    if (prior != null) lines.Add(F("replace",ItemName(prior)));
+                    if (!string.IsNullOrEmpty(item.equippedHeroId)) lines.Add(F("transfer",heroName(item.equippedHeroId)));
+                }
+            }
             var plain = baseStats(heroes().FirstOrDefault(h => h.instanceId == targetId));
             if (plain != null)
             {
@@ -443,12 +472,15 @@ namespace AstralOath.Client.Home
                 var afterPieces = after.Select(i => i.ToPiece()).ToArray();
                 var oldSets = EquipmentStatCalculator.ActiveSets(beforePieces);
                 var newSets = EquipmentStatCalculator.ActiveSets(afterPieces);
+                var setChanges = new List<string>();
                 foreach (var key in oldSets.Keys.Union(newSets.Keys))
                 {
                     oldSets.TryGetValue(key,out int before);
                     newSets.TryGetValue(key,out int next);
-                    if (before != next) lines.Add(SetName(key) + "　×" + before + " → ×" + next);
+                    if (before != next) setChanges.Add(SetName(key) + "　×" + before + " → ×" + next);
                 }
+                if (Managing && setChanges.Count > 0) lines.Add(string.Join("　",setChanges));
+                else lines.AddRange(setChanges);
                 first = PanelValues(targetId,plain,beforePieces);
                 last = PanelValues(targetId,plain,afterPieces);
                 if (!Managing)
@@ -508,25 +540,28 @@ namespace AstralOath.Client.Home
             if (busy) return;
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), false);
             Clear(targets);
+            quotedGear = null;
             targetId = action = requestId = null;
         }
 
         private async Task SubmitAsync(CancellationToken token)
         {
-            var cue = action == "unequip" ? GameUiFeedback.Sound.EquipRemove : EquipCue(selected.slot);
+            var cue = action == "unequip" ? GameUiFeedback.Sound.EquipRemove : EquipCue(quotedGear?[0].slot ?? selected.slot);
             busy = true;
             Get<GameButton>("confirm").interactable = false;
             Get<GameButton>("manageConfirm").interactable = false;
             try
             {
-                var response = await api.ChangeAsync(action,requestId,targetId,selected.instanceId,selected.slot,quotedVersion,token);
+                var response = quotedGear != null
+                    ? await api.ChangeLoadoutAsync(requestId,targetId,quotedGear,quotedVersion,token)
+                    : await api.ChangeAsync(action,requestId,targetId,selected.instanceId,selected.slot,quotedVersion,token);
                 var fresh = cachedRead == null ? response : await cachedRead(token);
                 token.ThrowIfCancellationRequested();
                 AcceptSnapshot(fresh);
                 GameUiFeedback.Play(ui, cue);
                 busy = false;
                 CloseDialog();
-                if (Managing) selected = null;
+                if (Managing) { ResetDraft(); filter = Slots[0]; }
                 OnSingleSlotApplied();
                 if (ui.gameObject.activeSelf) Refresh();
                 changed();
@@ -539,7 +574,7 @@ namespace AstralOath.Client.Home
                 {
                     busy = false;
                     CloseDialog();
-                    if (Managing) selected = null;
+                    if (Managing) ResetDraft();
                     await LoadAsync(null,token);
                     if (token.IsCancellationRequested) return;
                     Refresh();

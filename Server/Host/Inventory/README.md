@@ -14,6 +14,27 @@
 
 接口从登录会话读取玩家身份。在玩家锁内，扣箱流水、图鉴登记、英雄或神器入库和 `inventory.choice.redeem` 审计同事务提交。审计主体为玩家，目标为 `inventory_request` 及请求 ID。重复请求和失败请求不会新增成功记录。回归用例见 [RookieChoiceTests](../../Tests/RookieChoiceTests.cs)。
 
+## 整套换装
+
+同一英雄的多个部位可以在一次 `POST /api/inventory/equipment/actions` 中提交。以下是替换武器和头盔的请求示例。
+
+```json
+{
+  "requestId": "3f711d4b7a9643a5a5cb05e15f4e3e09",
+  "action": "loadout",
+  "heroInstanceId": "3d7bfdbb90fe44689d318b235587ead4",
+  "expectedVersion": 12,
+  "changes": [
+    { "slot": "weapon", "instanceId": "24a3c435b6fa495b91c4c3898fd30734" },
+    { "slot": "helmet", "instanceId": "fd418795e2fa4521a8f09d12ca1ec1de" }
+  ]
+}
+```
+
+- 只提交要穿戴的部位。顶层 `slot`、`instanceId` 省略或留空。数组需包含一到六个不同部位，装备实例不得重复。允许从同账号、同区服的其他英雄身上转移。未列出的部位保持不变，卸下装备沿用单件 `unequip`。
+- 服务器在玩家锁内校验英雄和所有实例的归属与真实部位。任意一行失败均不换装。成功后返回完整背包快照，确有变动时只推进一次库存版本，并在同一事务内按目标英雄记录一条 `inventory.equipment.loadout` 审计。所有装备已经在位时不推进版本。
+- 重试使用原请求号，调整行顺序或 GUID 字母大小写仍会返回首次成功快照。复用请求号但修改内容返回 409 `request_conflict`。库存版本过期返回 409 `equipment_version_conflict`，刷新并重新确认后使用新请求号。重复部位、重复装备、缺少实例或部位不匹配返回 400，越权引用英雄或装备返回 404。不需要新增数据库迁移。
+
 ## 普通装备上锁
 
 先执行[迁移 074](../Foundation/Migrations/074EquipmentLock.sql)。`inventory_equipment_lock` 只记录已上锁实例，旧装备默认未锁。`GET /api/inventory/equipment` 在每件装备上返回布尔字段 `locked`。

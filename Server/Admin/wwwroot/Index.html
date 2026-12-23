@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AstralOath · 运营管理</title>
+  <link rel="stylesheet" href="/Panel.css">
+  <script src="/Panel.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="defs">
+    <defs>
+      <linearGradient id="nova" x2=".8" y2=".9"><stop stop-color="#a6eeff"/><stop offset="1" stop-color="#6984ff"/></linearGradient>
+      <symbol id="logo" viewBox="0 0 50 50">
+        <path fill="url(#nova)" d="M25 1 31 18 48 25 31 31 25 49 19 31 2 25 19 18Z"/>
+        <path fill="#fff" d="M25 8 29 21 41 25 29 28 25 41 21 28 9 25 21 21Z"/>
+        <circle fill="none" stroke="#95b7ff" stroke-width="1.8" cx="25" cy="25" r="17"/>
+        <path fill="#fff" d="M39 2 41 7 46 9 41 11 39 16 37 11 32 9 37 7Z"/>
+      </symbol>
+    </defs>
+  </svg>
+  <section id="login">
+    <div class="night">
+      <div class="wordmark"><svg aria-hidden="true"><use href="#logo"/></svg>AstralOath</div>
+      <svg class="atlas" viewBox="0 0 580 580" aria-hidden="true" fill="none" stroke="currentColor">
+        <circle cx="290" cy="290" r="268" stroke-dasharray="1 11" stroke-width="4"/>
+        <circle cx="290" cy="290" r="253"/><circle cx="290" cy="290" r="191"/><circle cx="290" cy="290" r="183"/>
+        <path d="M39 290H541M290 39V541M111 111 469 469M111 469 469 111" stroke-dasharray="3 6"/>
+        <g transform="rotate(-24 290 290)">
+          <ellipse cx="290" cy="290" rx="285" ry="89"/><ellipse cx="290" cy="290" rx="95" ry="278"/>
+          <circle cx="290" cy="290" r="118" stroke-dasharray="2 6" stroke-width="8"/>
+          <path d="M290 37 342 238 543 290 342 342 290 543 238 342 37 290 238 238Z"/>
+          <path d="M129 129 290 201 451 129 379 290 451 451 290 379 129 451 201 290Z"/>
+          <g fill="#d4edff"><circle cx="290" cy="37" r="5"/><circle cx="451" cy="451" r="4"/><circle cx="99" cy="290" r="5"/></g>
+        </g>
+        <use href="#logo" width="134" height="134" x="223" y="223" stroke="none"/>
+      </svg>
+      <span class="footnote">ASTRALOATH &nbsp; / &nbsp; OPERATIONS</span>
+    </div>
+    <form id="credentials">
+      <div class="eyebrow">ASTRALOATH</div><h1>运营管理后台</h1>
+      <p class="muted">运行 <code>Tools/StartAdmin.ps1</code> 后，从本机 <code>.artifacts/Admin/Private/Access.txt</code> 读取密码。</p>
+      <label for="password">管理密码</label>
+      <div class="password"><input id="password" type="password" placeholder="输入管理密码" required autocomplete="current-password" maxlength="1024">
+        <button id="reveal" type="button" class="icon" aria-label="显示密码"></button>
+      </div>
+      <div id="loginError" role="alert">正在检查登录状态…</div>
+      <button class="primary" type="submit" disabled>登录</button>
+      <p class="privacy"><span class="led"></span> 仅限本机访问</p>
+    </form>
+  </section>
+  <div id="app" hidden>
+    <button id="shade" aria-label="关闭导航"></button>
+    <aside id="sidebar">
+      <a href="#overview" class="wordmark"><svg aria-hidden="true"><use href="#logo"/></svg>AstralOath</a>
+      <nav id="navigation" aria-label="主导航"></nav>
+      <footer><span class="led"></span> 本机服务 <span id="port"></span></footer>
+    </aside>
+    <div id="workspace">
+      <header>
+        <button id="menu" class="icon" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false"></button>
+        <div class="crumb"><span>运营后台</span><span id="path"></span></div>
+        <form id="lookup"><input aria-label="全局搜索玩家" placeholder="搜索玩家昵称或 ID" type="search" maxlength="64"><kbd>Ctrl K</kbd></form>
+        <div id="realmBox"><select id="realm" aria-label="选择区服"></select></div>
+        <button id="logout" class="quiet" title="退出登录" aria-label="退出登录">退出</button>
+      </header>
+      <main>
+        <div class="heading"><div><h1 id="pageTitle"></h1><div class="muted" id="subtitle"></div></div><div id="tools"></div></div>
+        <section id="view" aria-label="页面内容"></section>
+      </main>
+    </div>
+  </div>
+  <dialog id="detail" aria-labelledby="detailTitle">
+    <div class="bar"><h2 id="detailTitle"></h2><button class="icon" id="close" aria-label="关闭"></button></div>
+    <div id="body"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>需要启用 JavaScript 才能使用本机运营后台。</noscript>
+</body>
+</html>

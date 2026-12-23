@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MySqlConnector" Version="[2.6.2]" />
+    <EmbeddedResource Include="../../Config/Mail/Catalog.json" LogicalName="AstralOath.Admin.MailCatalog" />
+    <Content Update="wwwroot/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="AstralOath.Admin.Tests" />
+  </ItemGroup>
+</Project>

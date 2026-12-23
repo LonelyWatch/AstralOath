@@ -15,11 +15,20 @@ namespace AstralOath.Client.Tests
         private IEnumerator CheckManagementFilters(BindingMap browser)
         {
             yield return null;
+            var menu = browser.Require<GameObject>("manageStatMenu");
             IEnumerator OpenStatFilter(int index)
             {
                 ClickVisibleCenter(browser, "manageStatFilter" + index);
-                yield return null;
-                Assert.That(browser.Require<GameObject>("manageStatMenu").activeInHierarchy, Is.True);
+                Assert.That(menu.activeInHierarchy, Is.True);
+                var group = menu.GetComponent<CanvasGroup>();
+                yield return Wait(() => group.interactable && group.alpha == 1f, "Stat menu did not finish opening.", 3f);
+            }
+
+            IEnumerator WaitForMenuClose()
+            {
+                // WindowFade disables input immediately, then deactivates the menu after the exit frames.
+                Assert.That(menu.GetComponent<CanvasGroup>().interactable, Is.False);
+                yield return Wait(() => !menu.activeSelf, "Stat menu did not finish closing.", 3f);
             }
 
             int Count() => VisibleRows(browser, "items").Length;
@@ -27,27 +36,29 @@ namespace AstralOath.Client.Tests
             yield return OpenStatFilter(1);
             yield return Capture("equipment-manager-filter-menu",1478,720);
             ClickVisibleCenter(browser, "manageStatOption_speed");
-            yield return null;
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.EqualTo(1));
-            Assert.That(browser.Require<GameObject>("manageStatMenu").activeSelf, Is.False);
             yield return OpenStatFilter(2);
             Assert.That(browser.Require<GameButton>("manageStatOption_speed").interactable, Is.False);
             ClickVisibleCenter(browser, "manageStatOption_health");
-            yield return null;
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.Zero);
             Assert.That(browser.Require<GameText>("status").text, Does.Contain("没有符合条件"));
             yield return OpenStatFilter(2);
             ClickVisibleCenter(browser, "manageStatOption_all");
-            yield return null;
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.EqualTo(1));
             yield return OpenStatFilter(1);
             ClickVisibleCenter(browser, "manageStatOption_all");
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.EqualTo(2));
             yield return OpenStatFilter(0);
             ClickVisibleCenter(browser, "manageStatOption_attackPct");
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.Zero, "Flat attack and attack % are distinct.");
             yield return OpenStatFilter(0);
             ClickVisibleCenter(browser, "manageStatOption_all");
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.EqualTo(2));
             yield return OpenStatFilter(3);
             // The source menu straddles the canvas centre. Click the visible left backdrop, not the menu behind its centre.
@@ -62,7 +73,7 @@ namespace AstralOath.Client.Tests
             backdrop.GetComponentInParent<GraphicRaycaster>().Raycast(point,hits);
             Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits.First().gameObject),Is.EqualTo(backdrop.gameObject));
             ExecuteEvents.ExecuteHierarchy(hits.First().gameObject,point,ExecuteEvents.pointerClickHandler);
-            Assert.That(browser.Require<GameObject>("manageStatMenu").activeSelf, Is.False);
+            yield return WaitForMenuClose();
             Assert.That(Count(), Is.EqualTo(2));
         }
     }

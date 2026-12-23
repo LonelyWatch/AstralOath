@@ -101,7 +101,8 @@ namespace AstralOath.Client.Tests
             yield return Wait(() => notified.IsCompleted, "Equipment foreground refresh timed out.");
             notified.GetAwaiter().GetResult();
             version = moved.GetAwaiter().GetResult().version;
-            Assert.That(dialog.activeSelf, Is.False);
+            Assert.That(dialog.GetComponent<CanvasGroup>().interactable, Is.False);
+            yield return Wait(() => !dialog.activeSelf, "The stale transfer quote did not finish closing.");
             Assert.That(feedback.text, Does.Contain("重新确认"));
             Assert.That(selected.Require<GameObject>("empty").activeInHierarchy, Is.True);
             Assert.That(VisibleRows(slot, "candidates").Any(r => r.name == global::AstralOath.Client.Core.NodeLabel.Format(weapon.instanceId)), Is.False);

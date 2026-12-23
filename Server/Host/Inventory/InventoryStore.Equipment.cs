@@ -29,12 +29,37 @@ internal sealed partial class InventoryStore
 
     internal Task<EquipmentInventory> ChangeEquipment(string playerId, EquipmentMutation request, CancellationToken cancellation)
     {
-        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock") || request.ExpectedVersion is null or < 0)
+        if (request.ExpectedVersion is null or < 0)
+            throw new EntryProblem(400, "invalid_equipment_operation");
+        if (request.Action == "loadout")
+        {
+            if (request.Changes is not { Length: >= 1 and <= 6 } rows ||
+                !string.IsNullOrEmpty(request.InstanceId) || !string.IsNullOrEmpty(request.Slot))
+                throw new EntryProblem(400, "invalid_equipment_operation");
+            var slots = new HashSet<string>(StringComparer.Ordinal);
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            var changes = new List<EquipmentChange>(rows.Length);
+            foreach (var row in rows)
+            {
+                if (row == null || string.IsNullOrEmpty(row.Slot) || !slots.Add(row.Slot))
+                    throw new EntryProblem(400, "invalid_equipment_operation");
+                var id = CanonicalId(row.InstanceId);
+                if (!ids.Add(id)) throw new EntryProblem(400, "invalid_equipment_operation");
+                changes.Add(new EquipmentChange(row.Slot, id));
+            }
+            // The receipt identifies an outfit, independent of the order in which its slots were picked.
+            return EquipmentTransaction(playerId, request with
+            {
+                RequestId = CanonicalId(request.RequestId), HeroInstanceId = CanonicalId(request.HeroInstanceId),
+                InstanceId = null, Slot = null, Changes = changes.OrderBy(c => c.Slot, StringComparer.Ordinal).ToArray()
+            }, cancellation);
+        }
+        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock") || request.Changes is { Length: > 0 })
             throw new EntryProblem(400, "invalid_equipment_operation");
         return EquipmentTransaction(playerId, request with
         {
             RequestId = CanonicalId(request.RequestId),
-            InstanceId = CanonicalId(request.InstanceId),
+            InstanceId = CanonicalId(request.InstanceId), Changes = null,
             HeroInstanceId = request.Action is "lock" or "unlock" ? null : CanonicalId(request.HeroInstanceId)
         }, cancellation);
     }
@@ -94,7 +119,8 @@ internal sealed partial class InventoryStore
                 await bump.ExecuteNonQueryAsync(cancellation);
                 version++;
                 await OperationAudit.Record(connection, tx, "inventory.equipment." + request.Action, "arena_player",
-                    playerId, "inventory_equipment", request.InstanceId, null, cancellation);
+                    playerId, request.Changes == null ? "inventory_equipment" : "inventory_hero",
+                    request.InstanceId ?? request.HeroInstanceId, null, cancellation);
             }
         }
 
@@ -132,9 +158,63 @@ internal sealed partial class InventoryStore
             ?? throw new InvalidDataException("Invalid equipment receipt.");
     }
 
+    private static async Task<ulong> EquipmentHeroOrder(MySqlConnection connection, MySqlTransaction tx,
+        string playerId, string heroId, CancellationToken ct)
+    {
+        using var hero = Command(connection, tx, """
+            SELECT acquisition_order FROM inventory_hero WHERE player_id = @player AND realm_id = @realm AND instance_id = @hero;
+            """, playerId);
+        hero.Parameters.AddWithValue("@hero", heroId);
+        return Convert.ToUInt64(await hero.ExecuteScalarAsync(ct) ?? throw new EntryProblem(404, "equipment_hero_not_found"));
+    }
+
+    private static async Task<bool> ApplyLoadout(MySqlConnection connection, MySqlTransaction tx, string playerId,
+        string heroId, EquipmentChange[] changes, CancellationToken ct)
+    {
+        var order = await EquipmentHeroOrder(connection, tx, playerId, heroId, ct);
+        var selected = changes.ToDictionary(c => c.InstanceId!, c => c.Slot, StringComparer.Ordinal);
+        using var command = Command(connection, tx, "", playerId);
+        var items = string.Join(",", changes.Select((_, i) => "@item" + i));
+        var slots = string.Join(",", changes.Select((_, i) => "@slot" + i));
+        for (int i = 0; i < changes.Length; i++)
+            command.Parameters.AddWithValue("@item" + i, changes[i].InstanceId);
+        // Verify every item under the owner lock before detaching any existing assignment.
+        command.CommandText = $"""
+            SELECT e.instance_id, e.slot, l.hero_order FROM inventory_equipment e
+            LEFT JOIN inventory_equipment_loadout l ON l.instance_id = e.instance_id
+            WHERE e.player_id = @player AND e.realm_id = @realm AND e.instance_id IN ({items});
+            """;
+        bool changed = false;
+        await using (var reader = await command.ExecuteReaderAsync(ct))
+        {
+            while (await reader.ReadAsync(ct))
+            {
+                if (!selected.Remove(reader.GetString(0), out var slot) || reader.GetString(1) != slot)
+                    throw new EntryProblem(400, "equipment_slot_mismatch");
+                changed |= reader.IsDBNull(2) || reader.GetUInt64(2) != order;
+            }
+        }
+        if (selected.Count != 0) throw new EntryProblem(404, "equipment_not_found");
+        if (!changed) return false;
+        command.Parameters.AddWithValue("@order", order);
+        for (int i = 0; i < changes.Length; i++)
+            command.Parameters.AddWithValue("@slot" + i, changes[i].Slot);
+        command.CommandText = $"""
+            DELETE FROM inventory_equipment_loadout WHERE player_id = @player AND realm_id = @realm
+                AND (instance_id IN ({items}) OR (hero_order = @order AND slot IN ({slots})));
+            INSERT INTO inventory_equipment_loadout (player_id,realm_id,hero_order,slot,instance_id)
+            SELECT player_id,realm_id,@order,slot,instance_id FROM inventory_equipment
+            WHERE player_id = @player AND realm_id = @realm AND instance_id IN ({items});
+            """;
+        await command.ExecuteNonQueryAsync(ct);
+        return true;
+    }
+
     private static async Task<bool> ApplyEquipmentAction(MySqlConnection connection, MySqlTransaction tx, string playerId,
         EquipmentMutation request, CancellationToken ct)
     {
+        if (request.Changes is { } changes)
+            return await ApplyLoadout(connection, tx, playerId, request.HeroInstanceId!, changes, ct);
         string slot;
         string? wearer;
         using (var query = Command(connection, tx, """
@@ -164,11 +244,7 @@ internal sealed partial class InventoryStore
             protection.Parameters.AddWithValue("@item", request.InstanceId);
             return await protection.ExecuteNonQueryAsync(ct) == 1;
         }
-        using var hero = Command(connection, tx, """
-            SELECT acquisition_order FROM inventory_hero WHERE player_id = @player AND realm_id = @realm AND instance_id = @hero;
-            """, playerId);
-        hero.Parameters.AddWithValue("@hero", request.HeroInstanceId);
-        object heroOrder = await hero.ExecuteScalarAsync(ct) ?? throw new EntryProblem(404, "equipment_hero_not_found");
+        var heroOrder = await EquipmentHeroOrder(connection, tx, playerId, request.HeroInstanceId!, ct);
         if (request.Action == "unequip")
         {
             if (wearer != request.HeroInstanceId) throw new EntryProblem(409, "equipment_wearer_changed");

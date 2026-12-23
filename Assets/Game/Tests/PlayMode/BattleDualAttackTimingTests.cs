@@ -271,6 +271,50 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest]
+        public IEnumerator CrushingDigitsUseTheOrdinaryAtlasAndALargerFootprint()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var hud = Field(Field(host, "simulation"), "turnHud");
+            var layer = (RectTransform)Field(hud, "feedbackLayer");
+            var kinds = new[] { BattleHitKind.Miss, BattleHitKind.Normal, BattleHitKind.Crushing, BattleHitKind.Critical };
+            var numbers = new List<RawImage[]>();
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                var anchor = new GameObject("Probe" + i, typeof(RectTransform)).GetComponent<RectTransform>();
+                anchor.SetParent(layer, false);
+                anchor.anchoredPosition = new Vector2((i - 1.5f) * 390f, 192f);
+                string id = "enemy-" + (i + 1);
+                Call(hud, "ShowImpact", Event(BattleFlowEventKind.Damage, "ally-1", "c1001.s1", null,
+                    BattleActionOrigin.Primary, amount: 24942, target: id, hitKind: kinds[i]), anchor, Vector3.zero, null);
+                var digits = layer.Find(AstralOath.Client.Core.NodeLabel.Format(id)).GetComponentsInChildren<RawImage>();
+                Assert.That(digits, Has.Length.EqualTo(5));
+                numbers.Add(digits);
+            }
+            Call(hud, "TickFeedback", .32f);
+            Canvas.ForceUpdateCanvases();
+            var directory = Environment.GetEnvironmentVariable("ASTRAL_BATTLE_CAPTURE_DIR");
+            if (!string.IsNullOrEmpty(directory))
+                BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, directory, "ImpactKinds.png");
+            for (int i = 0; i < numbers[1].Length; i++)
+            {
+                var ordinary = numbers[1][i];
+                var crush = numbers[2][i];
+                Assert.That(crush.texture, Is.SameAs(ordinary.texture));
+                Assert.That(crush.uvRect, Is.EqualTo(ordinary.uvRect));
+                foreach (string edge in new[] { "top", "bottom" })
+                    Assert.That(Field(crush, edge), Is.EqualTo(Field(ordinary, edge)));
+                Assert.That(crush.rectTransform.rect.height,
+                    Is.EqualTo(ordinary.rectTransform.rect.height * 1.25f).Within(.01f));
+                Assert.That(numbers[0][i].rectTransform.rect.height, Is.LessThan(ordinary.rectTransform.rect.height));
+                Assert.That(numbers[3][i].rectTransform.rect.height, Is.GreaterThan(crush.rectTransform.rect.height));
+                Assert.That(Field(numbers[3][i], "bottom"), Is.Not.EqualTo(Field(crush, "bottom")));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator VictoryWaitsForTheLastDamageAndComboToFade()
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene();

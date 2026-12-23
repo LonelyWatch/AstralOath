@@ -111,6 +111,32 @@ namespace AstralOath.Tests
         }
 
         [Test]
+        public void FallbackKeepsCrushingSizeForTheComboAndResetsOnReuse()
+        {
+            var anchor = (RectTransform)root.transform;
+            GameText Draw(BattleHitKind kind)
+            {
+                Call(hud, "ShowDamageHit", "target", 100, kind, anchor, Vector3.zero, null);
+                return root.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/target"))
+                    .GetComponentInChildren<GameText>();
+            }
+            var label = Draw(BattleHitKind.Normal);
+            float standard = label.fontSize;
+            var white = label.colorGradient;
+            Assert.That(Draw(BattleHitKind.Crushing), Is.SameAs(label));
+            Assert.That(label.colorGradient, Is.EqualTo(white));
+            Assert.That(label.fontSize, Is.EqualTo(standard * 1.25f).Within(.01f));
+            Draw(BattleHitKind.Normal);
+            Assert.That(label.text, Is.EqualTo("300"));
+            Assert.That(label.fontSize, Is.EqualTo(standard * 1.25f).Within(.01f));
+            Call(hud, "TickFeedback", 2f);
+            Call(hud, "BeginFeedbackAction");
+            Assert.That(Draw(BattleHitKind.Normal), Is.SameAs(label));
+            Assert.That(label.fontSize, Is.EqualTo(standard));
+            Assert.That(label.text, Is.EqualTo("100"));
+        }
+
+        [Test]
         public void LargeFrameShowsEachFeedbackAtItsOwnWorldPose()
         {
             var world = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Battle World")).transform;

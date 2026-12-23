@@ -1,0 +1,28 @@
+# AstralOath 本机运营后台
+
+这是独立的 .NET 10 程序。它只监听本机回环地址，默认使用 [127.0.0.1:7729](http://127.0.0.1:7729/)。登录后可以查看运营指标、查找玩家、核对背包和交易、投递邮件。适用于运行本机开发服务的 Windows 账号，未设计多人在线授权或公网访问。
+
+## 启动与维护
+
+从仓库根目录使用 PowerShell 7.4 以上版本。需要先具备本项目的本地游戏服务启动描述、开发数据库、应用账号和 .NET 10 工具链。后台沿用 Tools/LocalPlay/EnsureServices.ps1 检查的本机游戏服务，检查服务器进程、程序摘要和数据库端口后构建并启动。后台入口为 [StartAdmin.ps1](../../Tools/StartAdmin.ps1)。
+
+```powershell
+& ./.tools/powershell/pwsh.exe -File ./Tools/StartAdmin.ps1
+& ./.tools/powershell/pwsh.exe -File ./Tools/StartAdmin.ps1 -Action Status
+& ./.tools/powershell/pwsh.exe -File ./Tools/StartAdmin.ps1 -Action Restart
+& ./.tools/powershell/pwsh.exe -File ./Tools/StartAdmin.ps1 -Action Restart -RotatePassword
+& ./.tools/powershell/pwsh.exe -File ./Tools/StartAdmin.ps1 -Action Stop
+```
+
+第一次启动会生成随机密码，保存在本机当前 Windows 用户的 `.artifacts/Admin/Private/Access.txt`。不要提交或转发密码、私有目录和导出文件。需要更换端口时给启动和维护命令传入相同的 `-Port`。默认读取本项目开发库的 `localapp.xml`，工作区另有配置时用 `-CredentialFile` 指定当前用户导出的应用凭据。更新本机游戏服后用 Restart 同步邮件 CLI。后台独立停止，不停止游戏或数据库。运行期间使用当前构建的文件，更新后台也需 Restart。未注册系统开机自启。
+
+## 操作
+
+- 总览显示北京时间当天的新增、活跃、战斗、近七天趋势和近期操作。活跃按审计参与者统计，包含例行结算，不能作为实时在线人数。
+- 在搜索框输入昵称或完整编号，点击玩家名称打开档案。列表可翻页、切换每页条数、筛选和导出当前页 CSV。详情各分组展示最近或排序靠前的 20 条。具体范围见[只读查询](Queries.md)。
+- 发放物品请从玩家档案进入投递中心，或填写明确的玩家 ID。核对模板、有效期、附件和预览结果再确认。支持按批次查看和重试满箱投递。详见[邮件管理](Mail.md)。
+- 查询不修改余额或触发自然恢复。后台不提供任意 SQL、明文凭据、直接改钱包和全服群发。
+
+## 验证
+
+`dotnet test Server/AdminTests` 验证会话、接口入参和邮件约束。实际查询回归需设置只指向隔离库的 `ASTRAL_ADMIN_QA_DB`，并准备相应的游戏数据。缺少测试库时该用例会明确跳过。不要将真实玩家凭据填入测试或日志。

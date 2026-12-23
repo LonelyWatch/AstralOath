@@ -114,6 +114,14 @@ namespace AstralOath.Client.Home
             SendAsync(new Mutation { action = action, requestId = requestId, heroInstanceId = heroInstanceId,
                 instanceId = instanceId, slot = slot, expectedVersion = expectedVersion }, token);
 
+        internal Task<EquipmentInventorySnapshot> ChangeLoadoutAsync(string requestId, string heroInstanceId,
+            EquipmentInventoryItem[] items, long expectedVersion, CancellationToken token) =>
+            SendAsync(new LoadoutMutation
+            {
+                action = "loadout", requestId = requestId, heroInstanceId = heroInstanceId, expectedVersion = expectedVersion,
+                changes = Array.ConvertAll(items, item => new SlotChange { slot = item.slot, instanceId = item.instanceId })
+            }, token);
+
         private async Task<EquipmentInventorySnapshot> SendAsync(Mutation mutation, CancellationToken token)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime);
@@ -184,7 +192,9 @@ namespace AstralOath.Client.Home
 
         public void Dispose() => http.Dispose();
         [Serializable, Preserve] private sealed class Problem { public string code; }
-        [Serializable, Preserve] private sealed class Mutation
+        [Serializable, Preserve] private sealed class SlotChange { public string slot, instanceId; }
+        [Serializable, Preserve] private sealed class LoadoutMutation : Mutation { public SlotChange[] changes; }
+        [Serializable, Preserve] private class Mutation
         {
             public string action, requestId, heroInstanceId, instanceId, slot;
             public long expectedVersion;

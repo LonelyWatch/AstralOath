@@ -4,6 +4,49 @@ using Xunit;
 
 public sealed class BattleSkillResolverTests
 {
+    [Theory]
+    [InlineData(-1, 2098, 2999, BattleHitKind.Crushing)]
+    [InlineData(-1, 6491, 3000, BattleHitKind.Normal)]
+    [InlineData(0, 2098, 2999, BattleHitKind.Crushing)]
+    [InlineData(0, 6491, 3000, BattleHitKind.Normal)]
+    [InlineData(1, 6491, 3000, BattleHitKind.Crushing)]
+    [InlineData(1, 11400, 7999, BattleHitKind.Crushing)]
+    [InlineData(1, 35240, 8000, BattleHitKind.Normal)]
+    public void CrushingHitUsesOneTicketAfterDodgeAndCriticalChecks(int relation, int seed, int ticket, BattleHitKind expected)
+    {
+        var stream = new BattleRandom((ulong)seed);
+        var oracle = new BattleRandom((ulong)seed);
+        Assert.Equal(ticket, (int)(oracle.NextUInt64() % 10000));
+        // Neutralize elemental miss and critical bonuses to isolate the crushing ticket.
+        Assert.Equal(expected, EpicSevenCombatMath.RollHit(stream, relation, 0, criticalResistance: 1500, hitChance: 5000));
+        Assert.Equal(oracle.NextUInt64(), stream.NextUInt64());
+    }
+
+    [Fact]
+    public void CrushingHitCannotOverrideMissOrCriticalAndKeepsItsDamageMultiplier()
+    {
+        var stream = new BattleRandom(11424);
+        var oracle = new BattleRandom(11424);
+        Assert.Equal(BattleHitKind.Miss, EpicSevenCombatMath.RollHit(stream, 1, 10000, evasion: 10000, alwaysCritical: true));
+        Assert.Equal(BattleHitKind.Critical, EpicSevenCombatMath.RollHit(stream, 1, 0, alwaysCritical: true));
+        Assert.Equal(1499UL, oracle.NextUInt64() % 10000);
+        Assert.Equal(BattleHitKind.Critical, EpicSevenCombatMath.RollHit(stream, 1, 0));
+        Assert.Equal(oracle.NextUInt64(), stream.NextUInt64());
+        Assert.Equal(2432, EpicSevenCombatMath.Damage(1000, 0, 1, 10000, 10000, 0, 0, 0, BattleHitKind.Crushing, 15000));
+        Assert.Equal(2676, EpicSevenCombatMath.Damage(1000, 0, 1, 10000, 10000, 0, 0, 1, BattleHitKind.Crushing, 15000));
+    }
+
+    [Fact]
+    public void CrushingHitRuleRejectsPriorVersionCommandsBeforeAnyMutation()
+    {
+        var match = BattlePreviewFactory.Create("crushing", 1, ReadCatalog());
+        var before = match.Snapshot;
+        Assert.Equal(38u, before.RulesVersion);
+        var obsolete = new BattleSkillCommand(before.BattleId, 37, 1, "prior", before.CurrentActorId, "c1001.s1", null);
+        Assert.Equal(BattleCommandStatus.WrongRulesVersion, match.Submit(obsolete).Status);
+        Assert.Same(before, match.Snapshot);
+    }
+
     [Fact]
     public void ElementHitAndResistanceMatchRuleExamples()
     {

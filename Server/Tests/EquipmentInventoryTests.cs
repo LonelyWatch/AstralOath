@@ -14,6 +14,127 @@ public sealed class EquipmentInventoryTests
     private const string Equipment = "/api/inventory/equipment";
 
     [MySqlFact]
+    public async Task ALoadoutCommitsSixSlotsOnceAndNeverPartiallyReplacesAnOutfit()
+    {
+        string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(50));
+        var ct = timeout.Token;
+        await DatabaseMigrator.ApplyAsync(database, ct);
+        using var factory = new WebApplicationFactory<Program>();
+        using var app = Configure(factory, database, true);
+        using var client = app.CreateClient();
+        using var stranger = app.CreateClient();
+        string player = await InventoryTests.OpenGuest(client, "eq_" + Id()[..12], ct);
+        string other = await InventoryTests.OpenGuest(stranger, "eq_" + Id()[..12], ct);
+        await using var db = new MySqlConnection(database);
+        await db.OpenAsync(ct);
+        try
+        {
+            var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, ct));
+            string hero = heroes[0];
+            string foreignHero = InventoryTests.AssertStarters(await InventoryTests.Read(stranger, ct))[0];
+            var foreignItems = (await Read(stranger, ct)).GetProperty("items").EnumerateArray().ToArray();
+            var items = (await Read(client, ct)).GetProperty("items").EnumerateArray().ToArray();
+            var picked = items.DistinctBy(i => i.GetProperty("slot").GetString()).ToArray();
+            var spare = items.Last(i => i.GetProperty("slot").GetString() == "weapon");
+            var foreignWeapon = foreignItems.First(i => i.GetProperty("slot").GetString() == "weapon");
+            var armor = picked.Single(i => i.GetProperty("slot").GetString() == "armor");
+            var boots = picked.Single(i => i.GetProperty("slot").GetString() == "boots");
+            var weapon = picked.Single(i => i.GetProperty("slot").GetString() == "weapon");
+            var single = Action(spare, hero, 1);
+            var state = await Send(client, single, HttpStatusCode.OK, ct);
+            var singleWithEmptyArray = new
+            {
+                single.RequestId, single.Action, single.InstanceId, single.HeroInstanceId, single.Slot,
+                single.ExpectedVersion, changes = Array.Empty<Change>()
+            };
+            Assert.Equal(state.ToString(), (await Send(client, singleWithEmptyArray, HttpStatusCode.OK, ct)).ToString());
+            state = await Send(client, Action(armor, heroes[1], Version(state)), HttpStatusCode.OK, ct);
+            state = await Send(client, Action(boots, heroes[2], Version(state)), HttpStatusCode.OK, ct);
+            var version = Version(state);
+            static Change Select(JsonElement i) => new(i.GetProperty("slot").GetString()!, i.GetProperty("instanceId").GetString()!);
+            var changes = picked.Select(Select).ToArray();
+            var intent = new { requestId = Id(), action = "loadout", heroInstanceId = hero, expectedVersion = version, changes };
+            Assert.Equal(6, changes.Length);
+            // A failure in the last sorted slot must not transfer the earlier equipped items.
+            await Send(client, intent with { changes = [Select(armor), Select(boots), Select(foreignWeapon)] }, HttpStatusCode.NotFound, ct);
+            await Send(client, intent with { heroInstanceId = foreignHero }, HttpStatusCode.NotFound, ct);
+            await Send(client, intent with { changes = [Select(armor), Select(boots) with { Slot = "ring" }] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [Select(weapon), Select(spare)] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [Select(armor), Select(armor) with { Slot = "boots" }] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, singleWithEmptyArray with { changes = changes }, HttpStatusCode.BadRequest, ct);
+            await Send(client, singleWithEmptyArray with { Action = "loadout", changes = changes }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [null!] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [new Change("weapon", "")] }, HttpStatusCode.BadRequest, ct);
+            await Send(client, intent with { changes = [..changes, Select(spare)] }, HttpStatusCode.BadRequest, ct);
+            Assert.Equal(state.ToString(), (await Read(client, ct)).ToString());
+
+            // The same request racing a retry in a different order must still produce one write.
+            var duplicate = new
+            {
+                intent.requestId, intent.action, intent.heroInstanceId, intent.expectedVersion, slot = "", instanceId = "",
+                changes = changes.Reverse().Select(row => row with { InstanceId = row.InstanceId.ToUpperInvariant() }).ToArray()
+            };
+            var results = await Task.WhenAll(Send(client, intent, HttpStatusCode.OK, ct),
+                Send(client, duplicate, HttpStatusCode.OK, ct));
+            var committed = results[0];
+            Assert.Equal(committed.ToString(), results[1].ToString());
+            Assert.Equal(version + 1, Version(committed));
+            Assert.All(picked, item => Assert.Equal(hero, Owner(committed, item)));
+            Assert.Null(Owner(committed, spare));
+            await CheckVersion(client, null, version + 1, HttpStatusCode.OK, ct);
+            var noop = intent with { requestId = Id(), expectedVersion = version + 1 };
+            Assert.Equal(version + 1, Version(await Send(client, noop, HttpStatusCode.OK, ct)));
+            var conflict = await Send(client, intent with { changes = [Select(spare)] }, HttpStatusCode.Conflict, ct);
+            Assert.Equal("request_conflict", conflict.GetProperty("code").GetString());
+            var stale = await Send(client, intent with { requestId = Id(), changes = [Select(spare)] }, HttpStatusCode.Conflict, ct);
+            Assert.Equal("equipment_version_conflict", stale.GetProperty("code").GetString());
+            var partial = await Send(client, noop with { requestId = Id(), changes = [Select(boots), Select(spare)] }, HttpStatusCode.OK, ct);
+            Assert.Equal(version + 2, Version(partial));
+            Assert.Null(Owner(partial, weapon));
+            Assert.Equal(hero, Owner(partial, spare));
+            Assert.All(picked.Where(i => i.GetProperty("slot").GetString() != "weapon"), item => Assert.Equal(hero, Owner(partial, item)));
+            Assert.Equal(committed.ToString(), (await Send(client, duplicate, HttpStatusCode.OK, ct)).ToString());
+            Assert.Equal(partial.ToString(), (await Read(client, ct)).ToString());
+            using var audit = new MySqlCommand("""
+                SELECT COUNT(*) FROM game_operation_audit
+                WHERE actor_id = @player AND operation = 'inventory.equipment.loadout' AND subject_id = @hero;
+                """, db);
+            audit.Parameters.AddWithValue("@player", player);
+            audit.Parameters.AddWithValue("@hero", hero);
+            Assert.Equal(2, Convert.ToInt64(await audit.ExecuteScalarAsync(ct)));
+
+            // Different heroes competing for the same pieces must never split a set.
+            var swap = intent with { requestId = Id(), heroInstanceId = heroes[1], expectedVersion = Version(partial) };
+            var otherSwap = swap with { requestId = Id(), heroInstanceId = heroes[2] };
+            var left = client.PostAsJsonAsync(Equipment + "/actions", swap, ct);
+            var right = client.PostAsJsonAsync(Equipment + "/actions", otherSwap, ct);
+            var race = await Task.WhenAll(left, right);
+            try
+            {
+                Assert.Single(race, reply => reply.StatusCode == HttpStatusCode.OK);
+                Assert.Single(race, reply => reply.StatusCode == HttpStatusCode.Conflict);
+                var winner = race[0].IsSuccessStatusCode ? swap.heroInstanceId : otherSwap.heroInstanceId;
+                var final = await Read(client, ct);
+                Assert.Equal(Version(partial) + 1, Version(final));
+                Assert.All(picked, item => Assert.Equal(winner, Owner(final, item)));
+                Assert.Equal(hero, Owner(final, spare));
+            }
+            finally { foreach (var response in race) response.Dispose(); }
+        }
+        finally
+        {
+            using var clean = new MySqlCommand("DELETE FROM arena_player WHERE id IN (@a,@b);", db);
+            clean.Parameters.AddWithValue("@a", player);
+            clean.Parameters.AddWithValue("@b", other);
+            await clean.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+    }
+
+    private sealed record Change(string Slot, string InstanceId);
+
+    [MySqlFact]
     public async Task SixSlotsReplaceMoveUnequipAndReplayStayScopedToOwnerAndHeroInstance()
     {
         string database = Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST")!;
@@ -202,7 +323,7 @@ public sealed class EquipmentInventoryTests
         Assert.Empty(await reply.Content.ReadAsByteArrayAsync(ct));
     }
 
-    private static async Task<JsonElement> Send(HttpClient client, Mutation request, HttpStatusCode status, CancellationToken ct)
+    private static async Task<JsonElement> Send(HttpClient client, object request, HttpStatusCode status, CancellationToken ct)
     {
         using var response = await client.PostAsJsonAsync(Equipment + "/actions", request, ct);
         Assert.Equal(status, response.StatusCode);

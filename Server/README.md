@@ -1,5 +1,7 @@
 # AstralOath.Server
 
+[本机运营后台](Admin/README.md)以独立进程监听 127.0.0.1 的 7729 端口，查询开发数据库，发奖复用本机游戏服的邮件命令。启动脚本为 [StartAdmin.ps1](../Tools/StartAdmin.ps1)。[边界说明](../Docs/Architecture/Adr/LocalAdmin.md)。
+
 ## 2026-12-19 商店、邮箱与神器出售
 
 `071Shop.sql` 增加召唤券回执和物品登记。六份附加目录见 `Config/Shop`。购买由服务端校验报价版本、当前时段、等级、余额和限购，并在同一事务内登记订单与奖励。升级礼包每档免费一次，跨过门槛后 7 天有效，邮件可领 30 天。缺少历史升级流水的旧角色按账号创建时刻计算。代金券可由奖励发放，兑换天空石只消耗游戏内代金券。
@@ -210,7 +212,8 @@ SMTP 使用 `Entry__Smtp__Host`、`Entry__Smtp__Port`、`Entry__Smtp__From` 以�
 
 - `GET /api/inventory/equipment` 使用选服 Bearer，返回 `{capacity,used,version,items}`。每件包含 `instanceId,templateId,slot,setId,itemLevel,enhanceLevel,grade,mainStat,substats,equippedHeroId`。空闲物品的 `equippedHeroId` 为 null。词条结构为 `{kind,value}`，百分比采用万分比整数。接口随获得顺序返回物品，各件副词条按固定位置排列。
 - `HEAD /api/inventory/equipment` 使用同一 Bearer，只读当前玩家和区服的版本，返回十进制加双引号的 `ETag` 及 `Cache-Control: no-store`，无记录时为 `"0"`。回前台时可将已知版本作为 `If-None-Match` 传入。匹配时返回 304，版本改变返回 200 和新标签，再按需读取完整装备。探测不发放奖励，也不创建背包。
-- `POST /api/inventory/equipment/actions` 传入 `{requestId,action,instanceId,heroInstanceId,slot,expectedVersion}`。动作支持 `equip` 和 `unequip`，ID 使用 32 位无横杠 GUID。服务端从物品实例读取实际部位并核对可选的 `slot`。换装从原穿戴者取下物品，并替换目标英雄同部位的旧件。卸装检查请求中的英雄确实正在穿戴该件。阶段一穿脱免费。
+- `POST /api/inventory/equipment/actions` 传入 `{requestId,action,instanceId,heroInstanceId,slot,expectedVersion}`。单件穿脱支持 `equip` 和 `unequip`，`lock` 与 `unlock` 调整物品锁定状态，ID 使用 32 位无横杠 GUID。服务端从物品实例读取实际部位并核对可选的 `slot`。换装从原穿戴者取下物品，并替换目标英雄同部位的旧件。卸装检查请求中的英雄确实正在穿戴该件。阶段一穿脱免费。
+- 同一接口支持 `action=loadout`。传入 `requestId`、`heroInstanceId`、`expectedVersion` 和一至六个不同部位的 `changes`，每行包含 `slot` 和 `instanceId`。服务器按英雄实例在同一事务内换装，未列出的部位保持原样。详见[整套换装](Host/Inventory/README.md#整套换装)。
 - 成功返回完整装备快照。账号锁覆盖鉴权后库存操作中的归属检查、换槽、版本更新、回执和审计。相同请求重试会取回第一次操作的完整回执。复用请求号但改参数返回 409 `request_conflict`。使用过期版本返回 409 `equipment_version_conflict`，客户端刷新后用新请求号重新确认。部位不符返回 400 `equipment_slot_mismatch`，英雄或物品不属于当前玩家返回 404。
 - 开发环境显式设置 `Inventory__DevelopmentEquipmentGrant=true` 后，首次访问装备接口可一次领取七件 Lv.15、+0 的训练装备。包括速度四件、暴击两件以及一把替换武器。训练数值保存在实例与副属性行，目录源在 [training-equipment.json](Host/Inventory/TrainingEquipment.json)。默认配置与生产环境均无训练发放。
 - 在独立 MySQL 8.4 实例设置 `ASTRALOATH_MYSQL_TEST`，执行 `dotnet test Server/Tests --filter FullyQualifiedName~EquipmentInventoryTests`。用例通过真实 HTTP 和数据库检查六槽穿脱、换装、重复英雄模板、两端争抢、跨账号访问、固定奖励及精确回执。阶段边界和后续养成见[普通装备方案](../Docs/Plans/EquipmentSystem.md)。
