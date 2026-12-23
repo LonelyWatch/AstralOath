@@ -82,10 +82,12 @@ public sealed class SummonTests
         using var status = await client.GetAsync("/api/summon");
         using var draw = await client.PostAsJsonAsync("/api/summon/draw", new { requestId = Guid.NewGuid().ToString("N") });
         using var latest = await client.GetAsync("/api/summon/draw/latest");
+        using var selection = await client.PutAsJsonAsync("/api/summon/selection", new { bannerId = "moonlight", heroId = "c2036" });
         using var storage = await client.GetAsync("/api/summon/storage");
         Assert.Equal(HttpStatusCode.Unauthorized, status.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, draw.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, latest.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, selection.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, storage.StatusCode);
     }
 

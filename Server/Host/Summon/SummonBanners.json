@@ -336,12 +336,19 @@
     },
     {
       "id": "moonlight",
-      "title": "月光召唤",
+      "title": "神秘召唤",
       "startUtc": "2026-12-02T19:00:00Z",
+      "selectByStars": true,
       "featuredHeroes": [
         {
           "heroId": "c2049",
           "skillId": "c2049.s3",
+          "background": "arena",
+          "poster": "hero"
+        },
+        {
+          "heroId": "c2036",
+          "skillId": "c2036.s3",
           "background": "arena",
           "poster": "hero"
         }
@@ -349,6 +356,7 @@
       "payment": "mystic_medals",
       "bookmarksPerDraw": 50,
       "pityMisses": 200,
+      "fourPityMisses": 110,
       "groups": [
         {
           "kind": "hero",
@@ -371,11 +379,12 @@
         {
           "kind": "hero",
           "stars": 4,
-          "selection": "moonlight",
+          "selection": "featured",
           "basisPoints": 90
         },
         {
           "kind": "hero",
+          "stars": 5,
           "selection": "featured",
           "basisPoints": 62.5
         },
@@ -397,6 +406,22 @@
           "selection": "all",
           "basisPoints": 175
         }
+      ]
+    },
+    {
+      "id": "galaxy",
+      "title": "银河召唤",
+      "payment": "galaxy_bookmarks",
+      "bookmarksPerDraw": 5,
+      "groups": [
+        { "kind": "hero", "stars": 3, "selection": "moonlight", "basisPoints": 7000 },
+        { "kind": "hero", "stars": 4, "selection": "moonlight", "basisPoints": 2750 },
+        { "kind": "hero", "stars": 5, "selection": "moonlight", "basisPoints": 250 }
+      ],
+      "bonusAfter": 20,
+      "bonusGroups": [
+        { "kind": "hero", "stars": 4, "selection": "moonlight", "basisPoints": 8500 },
+        { "kind": "hero", "stars": 5, "selection": "moonlight", "basisPoints": 1500 }
       ]
     }
   ]

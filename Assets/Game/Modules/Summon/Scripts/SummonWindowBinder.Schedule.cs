@@ -33,7 +33,7 @@ namespace AstralOath.Client.Summon
             if (now >= nextScheduleUpdate && RefreshBannerSchedule()) RenderMain();
             if (busy || screen.Token.IsCancellationRequested) return;
             if (now >= nextBoundary && !refreshingSchedule && api.Pending == null) _ = RefreshOffersAsync(state);
-            if (PreviewPaused || Banner?.featuredHeroes?.Length is not > 1) return;
+            if (PreviewPaused || moonChoices != null || DisplayFeatures(Banner).Length <= 1) return;
             if (featuredSkill?.ReadyForNext == true ||
                 featuredSkillScope == null && now >= nextPoster)
             {
@@ -116,6 +116,7 @@ namespace AstralOath.Client.Summon
         private void HideUnavailableBannerActions()
         {
             bool Available(string id) => state?.banners?.Any(item => item.id == id) == true;
+            if (moonChoices != null && !ChoosingCurrentOffer()) DismissMoonChoices();
             if (openOverlay && openOverlay == view.Panel("infoPanel") && infoBannerId != bannerId)
                 ShowPanel(null);
             if (quote != null && (!Available(quote.bannerId) || Banner?.revision != quote.revision))

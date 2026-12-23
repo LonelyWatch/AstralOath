@@ -82,6 +82,33 @@ namespace AstralOath.Client.Summon
         private bool moonVisible;
         internal BindingMap MoonAvatar(string suffix) => Bindings.Require<BindingMap>("moonAvatar" + suffix);
 
+        private GameText fiveHint, fourHint;
+
+        internal void ShowChoiceHint(bool four, string message)
+        {
+            ref GameText hint = ref (four ? ref fourHint : ref fiveHint);
+            if (!hint && message == null) return;
+            if (!hint)
+            {
+                var name = Text(four ? "moonName2" : "moonName");
+                var background = Object.Instantiate(Button("single").transform.GetChild(0).GetComponent<Image>(),
+                    name.transform.parent, false);
+                background.name = "ChoiceBackground";
+                background.rectTransform.anchoredPosition = new Vector2(0, 119);
+                background.rectTransform.sizeDelta = new Vector2(198, 45);
+                background.raycastTarget = false;
+                hint = Object.Instantiate(name, background.transform, false);
+                hint.name = "ChoiceHint";
+                hint.rectTransform.anchoredPosition = Vector2.zero;
+                hint.rectTransform.sizeDelta = new Vector2(194, 42);
+                hint.fontSizeMax = 24;
+                hint.color = new Color32(255, 231, 151, 255);
+                hint.raycastTarget = false;
+            }
+            hint.text = message;
+            hint.transform.parent.gameObject.SetActive(message != null);
+        }
+
         internal void ShowMoon(bool visible, bool pair)
         {
             moonVisible = visible;
@@ -121,10 +148,13 @@ namespace AstralOath.Client.Summon
         private void PositionPickupCaption()
         {
             var caption = (RectTransform)Text("featuredHero").transform.parent;
-            caption.anchoredPosition = new Vector2(caption.anchoredPosition.x, moonVisible ? -170f : PickupCaptionY);
+            float width = ((RectTransform)caption.parent).rect.width;
+            // On a tall screen the fourth tab ends at x=316 and crosses the mystic category label.
+            float x = moonVisible ? Mathf.Max(width * -.332f, 340f - width * .5f) : width * -.332f;
+            caption.anchoredPosition = new Vector2(x, moonVisible ? -170f : PickupCaptionY);
         }
 
-        internal void LayoutRates(bool pickup, string noteCaption)
+        internal void LayoutRates(bool pickup, string noteCaption, bool ratesFirst = false)
         {
             Panel("infoPickup").SetActive(pickup);
             var rates = (RectTransform)Button("infoRatesTab").transform;
@@ -132,7 +162,7 @@ namespace AstralOath.Client.Summon
             Button("infoNotesTab").GetComponentInChildren<GameText>(true).text = noteCaption;
             var a = rates.anchoredPosition;
             var b = notes.anchoredPosition;
-            if (pickup != (a.x < b.x))
+            if ((pickup || ratesFirst) != (a.x < b.x))
             {
                 rates.anchoredPosition = b;
                 notes.anchoredPosition = a;
@@ -155,11 +185,21 @@ namespace AstralOath.Client.Summon
 
         internal AudioSource FeaturedSkillAudio => Bindings.Require<AudioSource>("featuredSkillAudio");
         internal Sprite Coin(bool epic) => Image(epic ? "epicCoin" : "normalCoin").sprite;
-        internal void LayoutConfirmation(bool featured)
+        internal void LayoutSingle(bool bonus, bool singleOnly)
+        {
+            var price = Text("singlePrice").rectTransform;
+            price.sizeDelta = new Vector2(bonus ? 128f : 72f, price.sizeDelta.y);
+            var single = (RectTransform)Button("single").transform;
+            var batch = (RectTransform)Button("ten").transform;
+            single.anchoredPosition = singleOnly ? batch.anchoredPosition :
+                new Vector2(batch.anchoredPosition.x - 385.5f, batch.anchoredPosition.y);
+        }
+
+        internal void LayoutConfirmation(bool featured, bool bonus = false)
         {
             const float scale = 1080f / 720f;
             var panel = (RectTransform)Panel("confirmHeroRow").transform.parent;
-            panel.sizeDelta = new Vector2(0f, (featured ? 571f : 498f) * scale);
+            panel.sizeDelta = new Vector2(0f, (bonus ? 284f : featured ? 571f : 498f) * scale);
             panel.anchoredPosition = new Vector2(0f, (featured ? 0f : 16f) * scale);
             foreach (string key in new[] { "confirmNo", "confirmYes" })
             {
@@ -167,6 +207,7 @@ namespace AstralOath.Client.Summon
                 rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, (featured ? 57f : 48f) * scale);
             }
             var price = Items("confirmPriceRow");
+            price.gameObject.SetActive(!bonus);
             price.anchoredPosition = (featured ? new Vector2(0, -356) : new Vector2(124, -266)) * scale;
             Panel("confirmPriceDivider").SetActive(featured);
             var caption = Items("confirmCurrencyCaption");
@@ -216,6 +257,12 @@ namespace AstralOath.Client.Summon
 
         internal void BindCardLayout(AstralOath.Client.Core.BindingScope scope)
         {
+            scope.Add(() =>
+            {
+                if (fiveHint) Object.Destroy(fiveHint.transform.parent.gameObject);
+                if (fourHint) Object.Destroy(fourHint.transform.parent.gameObject);
+                fiveHint = fourHint = null;
+            });
             var wishDialog = (RectTransform)Text("wishTitle").transform.parent;
             var results = Items("resultItems");
             var portraits = Items("wishPortraitStrip");
@@ -297,6 +344,21 @@ namespace AstralOath.Client.Summon
             Box(R("help"),88,88,-headerWidth*.5f+298f,490f);
             var status=R("status");float pageWidth=((RectTransform)status.parent).rect.width;
             Box(status,pageWidth*.59f,59.4000244f,pageWidth*-.035f,-284.58f);
+
+            // Preserve the gap between the utility row and the two right-anchored draw buttons.
+            // Their original combined extent is 913.5 + 792, before adding the gap.
+            float left = Mathf.Min(375, pageWidth - 792 - 24 - 538.5f);
+            float spacing = Mathf.Clamp((left + 538.5f - 18) / 538.5f, .65f, 1f);
+            void Utility(string key, float offset)
+            {
+                var rect = R(key);
+                rect.anchoredPosition = new Vector2(Mathf.Max(18, left) + offset * spacing, 28.5f);
+                rect.localScale = Vector3.one * spacing;
+            }
+            Utility("info", 0);
+            Utility("storage", 138);
+            Utility("settings", 280.5f);
+            Utility("epic", 424.5f);
 
             var settingsTitle=R("settingsTitle");var settings=(RectTransform)settingsTitle.parent;
             float windowWidth=((RectTransform)settings.parent).rect.width;

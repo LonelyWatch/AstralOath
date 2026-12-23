@@ -50,7 +50,9 @@ namespace AstralOath.Client.Summon
             var origin = (RectTransform)first.transform;
             if (!tabViewport) initialTab = origin.anchoredPosition;
             var pitch = covenantPosition - initialTab;
-            bool overflow = pickups.Length > 4;
+            var galaxy = state?.banners?.FirstOrDefault(IsGalaxy);
+            int rows = galaxy == null ? 4 : 3;
+            bool overflow = pickups.Length > rows;
             if (tabViewport && !overflow) ClearExtraTabs();
             if (overflow && !tabViewport)
             {
@@ -59,14 +61,16 @@ namespace AstralOath.Client.Summon
             }
             if (tabViewport)
             {
+                tabViewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, -pitch.y * rows);
                 var content = (RectTransform)origin.parent;
                 content.sizeDelta = new Vector2(0, -pitch.y * pickups.Length);
-                content.anchoredPosition = new Vector2(0, Mathf.Clamp(content.anchoredPosition.y, 0, -pitch.y * (pickups.Length - 4)));
+                content.anchoredPosition = new Vector2(0, Mathf.Clamp(content.anchoredPosition.y, 0, -pitch.y * (pickups.Length - rows)));
             }
             first.gameObject.SetActive(pickups.Length > 0);
             first.interactable = pickups.Length > 0;
             normal.interactable = state?.banners?.Any(item => item.id == Covenant) == true;
-            ((RectTransform)normal.transform).anchoredPosition = initialTab + pitch * Mathf.Min(4, pickups.Length);
+            ((RectTransform)normal.transform).anchoredPosition = initialTab + pitch * Mathf.Min(rows, pickups.Length);
+            RenderGalaxyTab(galaxy, normal, pitch);
             normal.transform.localScale = Vector3.one * (covenant ? 1.1f : 1f);
             view.Image(Covenant + "Poster").color = Tint(covenant);
             view.Panel(Covenant + "Selected").SetActive(covenant);
@@ -91,7 +95,7 @@ namespace AstralOath.Client.Summon
                 ((RectTransform)button.transform).anchoredPosition = origin.anchoredPosition + i * pitch;
                 var pool = pickups[i];
                 bool selected = pool.id == bannerId;
-                var feature = selected ? CurrentFeature : pool.featuredHeroes?.FirstOrDefault();
+                var feature = selected ? CurrentFeature : DisplayFeatures(pool).ElementAtOrDefault(ActiveSide(pool));
                 string hero = feature?.heroId ?? pool.featuredHero;
                 string art = feature?.poster ?? (hero == RaviHero ? "ravi" : hero == IseriaHero ? "iseria" : "hero");
                 bool moon = art == "hero" && pool.payment == SummonBanner.MysticMedals;
@@ -129,7 +133,7 @@ namespace AstralOath.Client.Summon
             grade = 0;
             var pool = Banner;
             if (pool?.payment != SummonBanner.MysticMedals) return false;
-            var row = pool.featuredHeroes?.ElementAtOrDefault(moonFirst + side);
+            var row = DisplayFeatures(pool).ElementAtOrDefault(moonFirst + side);
             string id = row?.heroId ?? (side == 0 ? pool.featuredHero : null);
             if (string.IsNullOrEmpty(id) || !heroes.TryGetValue(id, out hero)) return false;
             grade = pool.entries?.FirstOrDefault(entry => entry.kind == "hero" && entry.templateId == id)?.stars
@@ -139,8 +143,8 @@ namespace AstralOath.Client.Summon
 
         private void RenderMoon()
         {
-            int count = Banner?.featuredHeroes?.Length ?? 0;
-            int current = count > 0 ? rotationIndex % count : 0;
+            int count = DisplayFeatures(Banner).Length;
+            int current = HasSelection(Banner) ? ActiveSide(Banner) : count > 0 ? rotationIndex % count : 0;
             // Keep the inspected pair stable. An odd last hero shares the final pair with its predecessor.
             if (current == 0 || current < moonFirst || current > moonFirst + 1 || moonFirst + 1 >= count)
                 moonFirst = Mathf.Max(0, Mathf.Min(current - current % 2, count - 2));
@@ -149,6 +153,10 @@ namespace AstralOath.Client.Summon
             view.ShowMoon(visible, visible && pair);
             if (visible)
             {
+                bool CanChange(int grade) => HasSelection(Banner) &&
+                    Banner.featuredHeroes.Count(item => item.stars == grade) > 1;
+                view.ShowChoiceHint(false, CanChange(5) ? L("moon.edit") : null);
+                view.ShowChoiceHint(true, CanChange(4) ? L("moon.edit") : null);
                 view.Panel("artifactFrame").SetActive(false);
                 view.Text("bannerTitle").text = Banner.title;
             }
@@ -182,10 +190,11 @@ namespace AstralOath.Client.Summon
             }
         }
 
-        // Preview changes never change the offer, the quote or the server's guaranteed drop.
+        // The poster rotates independently. Only an explicit confirmation changes the offer.
         private Task SelectMoon(int side)
         {
             if (PreviewPaused || openOverlay || !TryMoonHero(side, out _, out _)) return Task.CompletedTask;
+            if (HasSelection(Banner)) return OpenMoonChoices(side);
             return SwitchBanner(Banner, moonFirst + side);
         }
 
@@ -218,7 +227,7 @@ namespace AstralOath.Client.Summon
 
         private static Color Tint(bool active) => active ? Color.white : new Color32(160, 160, 160, 255);
 
-        private SummonFeature CurrentFeature => Banner?.featuredHeroes is { Length: > 0 } rows
+        private SummonFeature CurrentFeature => DisplayFeatures(Banner) is { Length: > 0 } rows
             ? rows[rotationIndex % rows.Length] : null;
 
         // The modal layer owns input only. The poster, skill, voice and rotation share
@@ -295,7 +304,7 @@ namespace AstralOath.Client.Summon
                 featuredSkill = loop.CreatePlayer(view.Raw("featuredSkillCanvas"), view.FeaturedSkillAudio, owner,
                     view.Group("featuredScenery"), view.Group("featuredActorLayer"), view.Group("featuredOfferLayer"));
                 featuredSkill.KeepDimStage = Banner?.payment != SummonBanner.MysticMedals;
-                featuredSkill.RotateAtBlack = Banner?.featuredHeroes?.Length > 1;
+                featuredSkill.RotateAtBlack = DisplayFeatures(Banner).Length > 1;
                 featuredSkill.SetState(true, PreviewPaused);
                 if (fadeNext) featuredSkill.FadeInPoster();
                 if (openOverlay == view.Panel("infoPanel") && HasPickupCards)

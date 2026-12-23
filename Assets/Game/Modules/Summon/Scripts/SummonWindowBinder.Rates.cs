@@ -13,14 +13,20 @@ namespace AstralOath.Client.Summon
     {
         private string GuaranteeHint(SummonBanner banner, bool confirmation = false)
         {
-            if (banner == null || banner.guaranteeAfter <= 0) return "";
+            if (banner == null) return "";
+            if (IsGalaxy(banner))
+                return HasBonus(banner) ? L("galaxy_ready")
+                    : F("galaxy_remaining", Math.Max(0, banner.bonusAfter - banner.bonusProgress));
+            if (banner.guaranteeAfter <= 0) return "";
             int left = Math.Max(0, banner.guaranteeAfter - banner.misses);
             int count = banner.featuredHeroes?.Length ?? 0;
-            if (count <= 1 && banner.payment == SummonBanner.MysticMedals)
+            if (banner.payment == SummonBanner.MysticMedals && (HasSelection(banner) || count <= 1))
             {
                 if (left == 0) return L("mystic_ready");
+                if (confirmation) return F("mystic_confirm", left);
+                if (HasSelection(banner)) return F("mystic_remaining", banner.guaranteeStars, left);
                 var target = banner.entries?.FirstOrDefault(e => e.kind == "hero" && e.featured);
-                if (!confirmation && target != null && IsMoonlight(target))
+                if (target != null && IsMoonlight(target))
                     return F("mystic_remaining", target.stars, left);
                 return F("mystic_confirm", left);
             }
@@ -49,6 +55,24 @@ namespace AstralOath.Client.Summon
 
         private string[] PickupNotices(SummonBanner banner)
         {
+            if (IsGalaxy(banner))
+                return new[]
+                {
+                    F("info.galaxy_cost", banner.bookmarksPerDraw),
+                    F("info.galaxy_cycle", banner.bonusAfter),
+                    GalaxyChances("info.galaxy_normal", banner.entries),
+                    GalaxyChances("info.galaxy_bonus", banner.bonusEntries)
+                };
+            if (HasSelection(banner))
+            {
+                return new[]
+                {
+                    MysticChance(banner, banner.selectedFive, 5, banner.fiveGuaranteeAfter, banner.fiveMisses),
+                    MysticChance(banner, banner.selectedFour, 4, banner.fourGuaranteeAfter, banner.fourMisses),
+                    F("info.mystic_target", banner.guaranteeStars, Name("hero", ActiveTarget(banner))),
+                    L("info.mystic_count")
+                };
+            }
             var members = banner.featuredHeroes;
             string names = members?.Length > 0 ? string.Join("、", members.Select(member => Name("hero", member.heroId)))
                 : string.IsNullOrEmpty(banner.featuredHero) ? "" : Name("hero", banner.featuredHero);
@@ -59,6 +83,27 @@ namespace AstralOath.Client.Summon
                 banner.guaranteeAfter <= 0 ? "" : F(members?.Length > 1 ? "info.shared_pity" : "info.pity", banner.guaranteeAfter),
                 L("info.pickup4")
             };
+        }
+
+        private static string Percent(long weight, long total) => (total > 0 ? 100m * weight / total : 0m)
+            .ToString("0.#####", CultureInfo.InvariantCulture) + "%";
+
+        private string MysticChance(SummonBanner banner, string id, int stars, int threshold, int misses)
+        {
+            var up = banner.entries?.FirstOrDefault(entry => entry.kind == "hero" && entry.featured &&
+                entry.stars == stars && entry.templateId == id);
+            if (up == null) return "";
+            var chance = Percent(up.weight, banner.entries.Sum(entry => (long)entry.weight));
+            return F("info.mystic_up", stars, Name("hero", id), chance, Math.Max(0, threshold - misses));
+        }
+
+        private string GalaxyChances(string key, SummonEntry[] entries)
+        {
+            if (entries == null || entries.Length == 0) return "";
+            long total = entries.Sum(entry => (long)entry.weight);
+            var grades = entries.GroupBy(entry => entry.stars).OrderByDescending(group => group.Key)
+                .Select(group => F("info.galaxy_grade", group.Key, Percent(group.Sum(entry => (long)entry.weight), total)));
+            return F("info.galaxy_chance", L(key), string.Join("、", grades));
         }
 
         private Task InspectPickupArtifact(CancellationToken token)
@@ -120,7 +165,9 @@ namespace AstralOath.Client.Summon
             if (banner == null) return Task.CompletedTask;
             ShowPanel("infoPanel");
             bool wishes = banner.usesWishlist;
-            view.Text("infoNoteTitle").text = L(wishes ? "info.covenant_notes" : "info.pickup_notes");
+            bool mystic = HasSelection(banner);
+            view.Text("infoNoteTitle").text = L(IsGalaxy(banner) ? "info.galaxy_title" : mystic ? "info.mystic_title"
+                : wishes ? "info.covenant_notes" : "info.pickup_notes");
             string[] notices = wishes ? new[] { L("info.wish1"), L("info.wish2"), L("info.wish3"), L("info.wish4") }
                 : PickupNotices(banner);
             float y = ((RectTransform)view.Text("infoNote0").transform.parent).anchoredPosition.y;
@@ -133,8 +180,7 @@ namespace AstralOath.Client.Summon
                 if (!line.gameObject.activeSelf) continue;
                 line.anchoredPosition = new Vector2(line.anchoredPosition.x, y);
                 y -= line.rect.height;
-                if (index != 0) continue;
-                // Keep the icon on the first line and reserve space for all following notices.
+                // Both UP names and the guarantee explanation may wrap. Keep each icon on its first line.
                 label.enableWordWrapping = true;
                 var rect = label.rectTransform;
                 float height = Mathf.Clamp(label.preferredHeight, line.rect.height,
@@ -144,7 +190,8 @@ namespace AstralOath.Client.Summon
                 y -= height - line.rect.height;
             }
             var pickup = HasPickupCards;
-            view.LayoutRates(pickup, L(pickup && banner.guaranteeAfter > 0 ? "info.guarantee" : "info.notes"));
+            view.LayoutRates(pickup, L(mystic || pickup && banner.guaranteeAfter > 0 ? "info.guarantee" : "info.notes"),
+                ratesFirst: mystic);
             if (pickup) ShowPickupCards();
             return ShowRateTab(pickup);
         }
@@ -156,20 +203,28 @@ namespace AstralOath.Client.Summon
             view.Panel("infoNotes").SetActive(!rates);
             view.Panel("infoRates").SetActive(rates);
             if (!rates) return Task.CompletedTask;
-            var entries = Banner.entries ?? Array.Empty<SummonEntry>();
-            var totalWeight = entries.Sum(entry => (long)entry.weight);
-            var heroGroups = entries.Where(entry => entry.kind == "hero").GroupBy(entry =>
-                (Moonlight: IsMoonlight(entry), Stars: entry.stars)).ToArray();
-            var artifactGroups = entries.Where(entry => entry.kind == "artifact").GroupBy(entry =>
-                (Moonlight: false, Stars: entry.stars)).ToArray();
+            var banner = Banner;
+            bool galaxy = IsGalaxy(banner);
+            bool bonus = galaxy && HasBonus(banner);
+            // Galaxy uses both columns for heroes. Each draw mode has its own denominator.
+            var left = banner.entries ?? Array.Empty<SummonEntry>();
+            var right = galaxy ? banner.bonusEntries ?? Array.Empty<SummonEntry>() : left;
+            if (bonus) (left, right) = (right, left);
+            var leftGroups = left.Where(entry => entry.kind == "hero").GroupBy(entry =>
+                (Moonlight: galaxy || IsMoonlight(entry), Stars: entry.stars)).ToArray();
+            var rightKind = galaxy ? "hero" : "artifact";
+            var rightGroups = right.Where(entry => entry.kind == rightKind).GroupBy(entry =>
+                (Moonlight: galaxy, Stars: entry.stars)).ToArray();
             // Keep the two item breakdowns on a common baseline, including when their grade counts differ.
-            int gradeRows = Math.Max(heroGroups.Length, artifactGroups.Length);
-            float heroHeight = DrawProbabilityColumn("Hero", "hero", heroGroups, gradeRows, totalWeight);
-            float artifactHeight = DrawProbabilityColumn("Artifact", "artifact", artifactGroups, gradeRows, totalWeight);
+            int gradeRows = Math.Max(leftGroups.Length, rightGroups.Length);
+            float leftHeight = DrawProbabilityColumn("Hero", "hero", leftGroups, gradeRows,
+                left.Sum(entry => (long)entry.weight), galaxy ? L(bonus ? "info.galaxy_bonus" : "info.galaxy_normal") : null);
+            float rightHeight = DrawProbabilityColumn("Artifact", rightKind, rightGroups, gradeRows,
+                right.Sum(entry => (long)entry.weight), galaxy ? L(bonus ? "info.galaxy_normal" : "info.galaxy_bonus") : null);
             var header = view.Panel("infoPickup");
             var extra = header.activeSelf ? ((RectTransform)header.transform).rect.height : 0;
             view.Items("infoItems").SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                extra + Mathf.Max(heroHeight, artifactHeight));
+                extra + Mathf.Max(leftHeight, rightHeight));
             var scroll = view.Panel("infoRates").GetComponent<ScrollRect>();
             scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1;
@@ -180,7 +235,7 @@ namespace AstralOath.Client.Summon
             && art.elementId is "light" or "dark";
 
         private float DrawProbabilityColumn(string key, string kind,
-            IGrouping<(bool Moonlight, int Stars), SummonEntry>[] groups, int gradeRows, long totalWeight)
+            IGrouping<(bool Moonlight, int Stars), SummonEntry>[] groups, int gradeRows, long totalWeight, string heading)
         {
             string columnKey = "info" + key + "Column";
             Clear(columnKey);
@@ -188,11 +243,9 @@ namespace AstralOath.Client.Summon
             var template = view.Panel("infoRowTemplate");
             string displayKind = L("entry." + kind);
             groups = groups.OrderBy(group => group.Key.Moonlight).ThenByDescending(group => group.Key.Stars).ToArray();
-            string Percent(long weight) => (totalWeight > 0 ? 100m * weight / totalWeight : 0m)
-                .ToString("0.#####", CultureInfo.InvariantCulture) + "%";
             string Grade((bool Moonlight, int Stars) group) => F("info.stars", group.Stars, group.Moonlight ? L("info.moonlight") : displayKind);
-            view.Text("info" + key + "Total").text = F("info.total", displayKind,
-                Percent(groups.SelectMany(group => group).Sum(entry => (long)entry.weight)));
+            view.Text("info" + key + "Total").text = F("info.total", heading ?? displayKind,
+                Percent(groups.SelectMany(group => group).Sum(entry => (long)entry.weight), totalWeight));
             const float scale = 1.5f;
             float y = 0;
             void Row(string name, string value, float height, string id = null, bool divider = false)
@@ -217,14 +270,14 @@ namespace AstralOath.Client.Summon
                 y += height;
             }
             foreach (var group in groups)
-                Row(Grade(group.Key), Percent(group.Sum(entry => (long)entry.weight)), 30);
+                Row(Grade(group.Key), Percent(group.Sum(entry => (long)entry.weight), totalWeight), 30);
             y = gradeRows * 30;
             Row("", "", 8, divider: true);
             foreach (var group in groups)
             {
                 Row(Grade(group.Key), "", 23);
                 foreach (var entry in group.OrderByDescending(entry => entry.featured).ThenBy(entry => entry.templateId, StringComparer.Ordinal))
-                    Row(Name(kind, entry.templateId), Percent(entry.weight), 23, entry.templateId);
+                    Row(Name(kind, entry.templateId), Percent(entry.weight, totalWeight), 23, entry.templateId);
             }
             return (98f + y) * scale;
         }

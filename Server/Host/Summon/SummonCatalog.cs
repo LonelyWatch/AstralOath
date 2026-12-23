@@ -57,12 +57,14 @@ internal sealed class SummonCatalog
         revision = Digest(configuration + "\n" + JsonSerializer.Serialize(candidates, JsonOptions));
 
         var skills = heroCatalog.Skills.ToDictionary(skill => skill.Id, StringComparer.Ordinal);
+        var moonlight = heroCatalog.Heroes.Where(x => x.Element is "light" or "dark")
+            .Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
         for (int i = 0; i < config.Banners.Length; i++)
         {
             var source = config.Banners[i];
             if (string.IsNullOrWhiteSpace(source.Id) || source.Id.Length > 48 || source.BookmarksPerDraw is <= 0 or > int.MaxValue / 10 ||
-                source.Payment is not (Bookmarks or MysticMedals) ||
-                source.Payment == MysticMedals && (source.DailyFree || source.AllowsEpicBookmarks || source.UsesWishlist) ||
+                source.Payment is not (Bookmarks or MysticMedals or GalaxyBookmarks) ||
+                source.Payment != Bookmarks && (source.DailyFree || source.AllowsEpicBookmarks || source.UsesWishlist) ||
                 source.PityMisses < 0 || source.Groups is not { Length: > 0 } ||
                 source.StartUtc is { } start && source.EndUtc is { } end && start >= end ||
                 source.FeaturedHero != null && source.FeaturedHeroes != null)
@@ -82,13 +84,32 @@ internal sealed class SummonCatalog
                     target.Background is not ("forest" or "arena" or "garden") ||
                     target.Poster is not ("hero" or "iseria" or "ravi"))
                     throw new InvalidDataException($"Invalid pickup or preview in {source.Id}: {target.HeroId}/{skillId}.");
-                pickups[j] = target with { SkillId = skillId };
+                pickups[j] = target with { SkillId = skillId, Stars = HeroGrades[target.HeroId] };
             }
+            if (source.SelectByStars
+                ? source.Payment != MysticMedals || source.PityMisses <= 0 || source.FourPityMisses <= 0 ||
+                  !pickups.Any(x => x.Stars == 4) || !pickups.Any(x => x.Stars == 5) ||
+                  pickups.Any(x => x.Stars is not (4 or 5) || !moonlight.Contains(x.HeroId)) ||
+                  source.Groups.Any(x => x is { Kind: "hero", Selection: "featured", Stars: not (4 or 5) })
+                : source.FourPityMisses != 0)
+                throw new InvalidDataException("Invalid selectable moonlight pickups in " + source.Id);
+            if (source.Payment == GalaxyBookmarks
+                ? source.BonusAfter <= 0 || source.PityMisses != 0 || pickups.Length != 0 || source.FeaturedArtifact != null ||
+                  !MoonlightGroups(source.Groups, 3, 4, 5) || !MoonlightGroups(source.BonusGroups, 4, 5)
+                : source.BonusAfter != 0 || source.BonusGroups != null)
+                throw new InvalidDataException("Invalid galaxy summon groups in " + source.Id);
             var banner = source with { FeaturedHeroes = pickups, FeaturedHero = pickups.FirstOrDefault()?.HeroId };
             config.Banners[i] = banner;
             if (FeaturedHeroAvailable(banner))
+            {
                 _ = Entries(banner, DefaultWishlist());
+                _ = BonusEntries(banner, DefaultWishlist());
+            }
         }
+
+        static bool MoonlightGroups(SummonGroup[]? groups, params int[] grades) =>
+            groups != null && groups.All(x => x is { Kind: "hero", Selection: "moonlight" }) &&
+            groups.Select(x => x.Stars).Order().SequenceEqual(grades);
     }
 
     internal int DailyFreeCount => config.DailyFreeCount;
@@ -146,18 +167,25 @@ internal sealed class SummonCatalog
                 .Distinct(StringComparer.Ordinal).Take(config.WishlistSize).Order(StringComparer.Ordinal).ToArray();
     }
 
-    internal string Revision(SummonBanner banner, SummonWishlist wishlist)
+    internal string Revision(SummonBanner banner, SummonWishlist wishlist, SummonPicks picks = default)
     {
+        if (banner.SelectByStars)
+            return Digest(revision + "\n" + banner.Id + "\n" + JsonSerializer.Serialize(banner.Resolve(picks), JsonOptions));
         if (!banner.UsesWishlist) return revision;
         return Digest(revision + "\n" + string.Join(",", wishlist.Heroes!) + "\n" + string.Join(",", wishlist.Artifacts!));
     }
 
-    internal SummonEntry[] Entries(SummonBanner banner, SummonWishlist wishes)
+    internal SummonEntry[] BonusEntries(SummonBanner banner, SummonWishlist wishes) =>
+        banner.BonusGroups == null ? [] : Entries(banner with { Groups = banner.BonusGroups }, wishes);
+
+    internal SummonEntry[] Entries(SummonBanner banner, SummonWishlist wishes, SummonPicks picks = default)
     {
         var entries = new List<SummonEntry>();
+        picks = banner.Resolve(picks);
         var featuredHeroes = banner.FeaturedHeroes!
+            .Where(x => !banner.SelectByStars || x.HeroId == picks.Five || x.HeroId == picks.Four)
             .Select(x => new SummonCandidate("hero", x.HeroId, HeroGrades[x.HeroId], false)).ToArray();
-        var ids = featuredHeroes.Select(x => x.TemplateId).ToHashSet(StringComparer.Ordinal);
+        var ids = banner.FeaturedHeroes!.Select(x => x.HeroId).ToHashSet(StringComparer.Ordinal);
         foreach (var group in banner.Groups)
         {
             if (group.BasisPoints is <= 0 or > 10_000)
@@ -200,18 +228,22 @@ internal sealed class SummonCatalog
         return entries.ToArray();
     }
 
-    internal static SummonEntry Select(SummonEntry[] entries, SummonBanner banner, ref int misses, Func<int, int> draw)
+    internal static SummonEntry Select(SummonEntry[] entries, SummonBanner banner, ref int misses, Func<int, int> draw,
+        int guaranteeStars = 5)
     {
-        bool guaranteed = banner.PityMisses > 0 && misses >= banner.PityMisses;
+        bool Target(SummonEntry item) => item.Kind == "hero" && item.Featured &&
+            (!banner.SelectByStars || item.Stars == guaranteeStars);
+        int threshold = banner.GuaranteeAfter(guaranteeStars);
+        bool guaranteed = threshold > 0 && misses >= threshold;
         if (guaranteed)
-            entries = entries.Where(x => x.Kind == "hero" && x.Featured).ToArray();
+            entries = entries.Where(Target).ToArray();
         int limit = guaranteed ? entries.Sum(x => x.Weight) : TotalWeight;
         int remaining = guaranteed && entries.Length == 1 ? 0 : draw(limit);
         if (remaining < 0 || remaining >= limit)
             throw new ArgumentOutOfRangeException(nameof(draw));
         var entry = entries.First(item => (remaining -= item.Weight) < 0);
-        if (banner.PityMisses > 0)
-            misses = entry.Kind == "hero" && entry.Featured ? 0 : misses + 1;
+        if (threshold > 0)
+            misses = Target(entry) ? 0 : misses + 1;
         return entry;
     }
 
@@ -236,6 +268,8 @@ internal static class SummonPayment
     internal const string Bookmarks = "bookmarks";
     internal const string EpicBookmarks = "epic_bookmarks";
     internal const string MysticMedals = "mystic_medals";
+    internal const string GalaxyBookmarks = "galaxy_bookmarks";
+    internal const string GalaxyBonus = "galaxy_bonus";
 }
 
 internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, int DevelopmentBooks, int StorageCapacity,
@@ -243,8 +277,25 @@ internal sealed record SummonConfiguration(int SchemaVersion, int ResetHourUtc, 
 internal sealed record SummonBanner(string Id, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null,
-    string Payment = Bookmarks);
-internal sealed record SummonFeature(string HeroId, string? SkillId = null, string Background = "forest", string Poster = "hero");
+    string Payment = Bookmarks, bool SelectByStars = false, int FourPityMisses = 0, int BonusAfter = 0,
+    SummonGroup[]? BonusGroups = null)
+{
+    internal int GuaranteeAfter(int stars) => SelectByStars && stars == 4 ? FourPityMisses : PityMisses;
+
+    internal SummonPicks Resolve(SummonPicks picks)
+    {
+        if (!SelectByStars) return default;
+        string Current(int stars, string? saved) =>
+            FeaturedHeroes!.FirstOrDefault(x => x.Stars == stars && x.HeroId == saved)?.HeroId ??
+            FeaturedHeroes!.First(x => x.Stars == stars).HeroId;
+        return new(Current(5, picks.Five), Current(4, picks.Four), picks.Stars == 4 ? 4 : 5, picks.Version);
+    }
+}
+internal readonly record struct SummonPicks(string? Five, string? Four, int Stars, long Version);
+internal sealed record SummonFeature(string HeroId, string? SkillId = null, string Background = "forest", string Poster = "hero")
+{
+    public int Stars { get; init; }
+}
 internal sealed record SummonGroup(string Kind, int Stars, string Selection, decimal BasisPoints);
 internal sealed record SummonCandidate(string Kind, string TemplateId, int Stars, bool Moonlight);
 internal sealed record SummonEntry(string Kind, string TemplateId, int Stars, int Weight, decimal Probability, bool Featured);

@@ -162,12 +162,13 @@ namespace AstralOath.Client.Summon
             Hook("covenant", _ => ChooseBanner(Covenant));
             Hook(Up, _ => ChooseBanner(FeaturedBanner?.id));
             scope.Add(ClearExtraTabs);
+            scope.Add(ReleaseMoonControls);
             Hook("moonInspect", _ => InspectMoon(0));
             Hook("moonInspect2", _ => InspectMoon(1));
             Hook("moonSelect", _ => SelectMoon(0));
             Hook("moonSelect2", _ => SelectMoon(1));
             Hook("single", ct => api.Pending != null ? Recover(ct) : Quote(1, SinglePayment(Banner)));
-            Hook("ten", ct => api.Pending != null ? Recover(ct) : Quote(10, Payment(Banner)));
+            Hook("ten", ct => api.Pending != null ? Recover(ct) : Quote(BatchCount(Banner), Payment(Banner)));
             Hook("free", ct => api.Pending != null ? Recover(ct) : Quote(1, Free));
             // The last two utility icons are reserved. The featured actor is decorative.
             view.Button("inspectFeatured").gameObject.SetActive(false);
@@ -258,7 +259,7 @@ namespace AstralOath.Client.Summon
         {
             var target = state?.banners?.FirstOrDefault(candidate => candidate.id == id);
             if (target == null) return Task.CompletedTask;
-            int index = id == bannerId && target.featuredHeroes?.Length > 1 ? rotationIndex + 1 : 0;
+            int index = id == bannerId && DisplayFeatures(target).Length > 1 ? rotationIndex + 1 : ActiveSide(target);
             return SwitchBanner(target, index);
         }
 
@@ -267,11 +268,11 @@ namespace AstralOath.Client.Summon
 
         // Leave the old banner live until both its replacement and any moon portraits
         // can be bound together. Only the incoming and visible art are held during a swap.
-        private async Task SwitchBanner(SummonBanner target, int index, bool fade = false)
+        private async Task SwitchBanner(SummonBanner target, int index, bool fade = false, bool force = false)
         {
-            if (target == Banner && rotationIndex == index) return;
+            if (!force && target == Banner && rotationIndex == index) return;
             var token = screen.Token;
-            var features = target.featuredHeroes ?? Array.Empty<SummonFeature>();
+            var features = DisplayFeatures(target);
             string featured = features.Length > 0 ? features[index % features.Length].heroId : target.featuredHero;
             var ids = target.id == Covenant ? state.wishHeroes ?? Array.Empty<string>() : new[] { featured };
             var jobs = ids.Where(id => id != null && heroes.ContainsKey(id)).Distinct().ToDictionary(id => id,
@@ -369,7 +370,7 @@ namespace AstralOath.Client.Summon
             if (rotationBanner != bannerId)
             {
                 rotationBanner = bannerId;
-                rotationIndex = 0;
+                rotationIndex = ActiveSide(banner);
                 fadeNext = false;
             }
             string heroId = CurrentFeature?.heroId ?? banner?.featuredHero;
@@ -380,11 +381,12 @@ namespace AstralOath.Client.Summon
             view.Text("pity").text = GuaranteeHint(banner);
 
             bool covenant = bannerId == Covenant;
+            bool pickup = !covenant && !IsGalaxy(banner);
             view.Panel("covenantBackdrop").SetActive(covenant);
-            view.Panel("upBackdrop").SetActive(!covenant);
+            view.Panel("upBackdrop").SetActive(pickup);
             view.Panel("wishRoster").SetActive(covenant);
             // The pickup tag and its glow are siblings of the text, behind the transparent roster.
-            view.Group("featuredActorLayer").gameObject.SetActive(!covenant);
+            view.Group("featuredActorLayer").gameObject.SetActive(pickup);
             HomeHeroArt.Hero featured = null;
             if (!covenant && !string.IsNullOrEmpty(heroId)) heroes.TryGetValue(heroId, out featured);
             bool mainVisible=view.Panel("mainPage").activeInHierarchy;
@@ -400,7 +402,7 @@ namespace AstralOath.Client.Summon
                     ?? featured.growth?.nativeStars ?? 5);
             SetImage(view.Image("featuredElement"), featured?.cardElement ?? featured?.element);
             SetImage(view.Image("featuredRole"), featured?.role);
-            var artifact = covenant ? null : artifactArt.Find(banner?.featuredArtifact);
+            var artifact = pickup ? artifactArt.Find(banner?.featuredArtifact) : null;
             SetImage(view.Image("artifactArt"), artifact?.card);
             SetImage(view.Image("artifactEmblem"), artifact?.combatIcon);
             var artifactRole = artifact == null ? null :
@@ -416,12 +418,15 @@ namespace AstralOath.Client.Summon
             RenderWishRoster(mainVisible && covenant);
 
             int perDraw = banner?.bookmarksPerDraw ?? 0;
-            view.Text("singleLabel").text = L("draw.single");
-            view.Text("tenLabel").text = L("draw.ten");
-            view.Text("singlePrice").text = perDraw.ToString(CultureInfo.InvariantCulture);
-            view.Text("tenPrice").text = (perDraw * 10).ToString(CultureInfo.InvariantCulture);
+            int batch = BatchCount(banner);
+            bool bonus = HasBonus(banner);
+            view.Text("singleLabel").text = L(bonus ? "draw.bonus" : "draw.single");
+            view.Text("tenLabel").text = batch == 10 ? L("draw.ten") : F("draw.batch", batch);
+            view.LayoutSingle(bonus, batch <= 1);
+            view.Text("singlePrice").text = bonus ? L("draw.free") : perDraw.ToString(CultureInfo.InvariantCulture);
+            view.Text("tenPrice").text = (perDraw * batch).ToString(CultureInfo.InvariantCulture);
             var coin = PaymentIcon(Payment(banner));
-            SetImage(view.Image("singleCoin"), coin);
+            SetImage(view.Image("singleCoin"), bonus ? null : coin);
             SetImage(view.Image("tenCoin"), coin);
             if (quote != null && quote.bannerId == banner?.id) RenderQuoteCost(quote, banner);
             if (lastReceipt != null && view.Panel("resultPanel").activeSelf) RenderRepeat();
@@ -429,10 +434,11 @@ namespace AstralOath.Client.Summon
 
             bool usable = banner != null && !busy;
             view.Button("single").interactable = usable;
-            view.Button("ten").interactable = usable;
+            view.Button("ten").gameObject.SetActive(batch > 1);
+            view.Button("ten").interactable = usable && batch > 1;
             view.Button("free").interactable = usable && HasFree(banner);
             view.Button("free").gameObject.SetActive(HasFree(banner));
-            view.Button("epic").gameObject.SetActive(true);
+            view.Button("epic").gameObject.SetActive(!IsGalaxy(banner) && !HasSelection(banner));
             view.Button("info").interactable = banner != null;
             view.Button("help").interactable = banner != null;
             view.Button("wish").gameObject.SetActive(covenant);
@@ -474,19 +480,24 @@ namespace AstralOath.Client.Summon
         private bool HasFree(SummonBanner banner) =>
             banner?.dailyFree == true && state.freeAvailable && state.freeRemaining > 0;
 
-        private string SinglePayment(SummonBanner banner) => HasFree(banner) ? Free : Payment(banner);
+        private string SinglePayment(SummonBanner banner) => HasBonus(banner)
+            ? SummonBanner.GalaxyBonus : HasFree(banner) ? Free : Payment(banner);
         private static string Payment(SummonBanner banner) => banner?.payment ?? Bookmarks;
 
-        private bool Accepts(SummonBanner banner, string payment) => banner != null && (payment switch
+        private bool Accepts(SummonBanner banner, string payment, int count) => banner != null && (payment switch
         {
-            Free => HasFree(banner),
-            Bookmarks or SummonBanner.MysticMedals => payment == (banner.payment ?? Bookmarks),
+            Free => count == 1 && HasFree(banner),
+            SummonBanner.GalaxyBonus => count == 1 && HasBonus(banner),
+            SummonBanner.GalaxyBookmarks => IsGalaxy(banner) && count > 0 && count <= BatchCount(banner),
+            Bookmarks or SummonBanner.MysticMedals => (count is 1 or 10) && payment == (banner.payment ?? Bookmarks),
             _ => false
         });
 
         private Sprite PaymentIcon(string payment) => payment switch
         {
             SummonBanner.MysticMedals => view.Text("mysticBalance").GetComponentInParent<BindingMap>(true)
+                .Require<Image>("icon").sprite,
+            SummonBanner.GalaxyBookmarks => view.Text("moonBalance").GetComponentInParent<BindingMap>(true)
                 .Require<Image>("icon").sprite,
             Bookmarks => view.Coin(false),
             _ => null
@@ -495,16 +506,20 @@ namespace AstralOath.Client.Summon
         private int Balance(string payment) => payment switch
         {
             SummonBanner.MysticMedals => state.mysticMedals ?? 0,
+            SummonBanner.GalaxyBookmarks => state.galaxyBookmarks ?? 0,
+            SummonBanner.GalaxyBonus => Banner?.bonusAvailable ?? 0,
             Bookmarks => state.bookmarks,
             _ => 0
         };
 
         private void RenderQuoteCost(SummonRequest request, SummonBanner banner)
         {
-            int cost = request.payment == Free ? 0 : banner.bookmarksPerDraw * request.count;
+            int cost = QuoteCost(banner, request);
             int balance = Balance(request.payment);
             string currency = L("payment." + request.payment);
-            view.Text("confirmPrompt").text = F(request.count == 10 ? "confirm.prompt_ten" : "confirm.prompt_single", currency);
+            view.Text("confirmPrompt").text = request.payment == SummonBanner.GalaxyBonus ? L("confirm.prompt_bonus") :
+                request.count is 1 or 10 ? F(request.count == 10 ? "confirm.prompt_ten" : "confirm.prompt_single", currency) :
+                F("confirm.prompt_batch", currency, request.count);
             view.Text("confirmCurrency").text = currency;
             view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
             view.Text("confirmBody").text = balance < cost ? L("status.insufficient") :
@@ -520,7 +535,7 @@ namespace AstralOath.Client.Summon
                 SetStatus(api.Pending == null ? "status.unavailable" : "status.recover");
                 return Task.CompletedTask;
             }
-            if (!Accepts(banner, payment))
+            if (!Accepts(banner, payment, count))
             {
                 SetStatus("status.unavailable");
                 return Task.CompletedTask;
@@ -530,20 +545,21 @@ namespace AstralOath.Client.Summon
                 requestId = Guid.NewGuid().ToString("N"), bannerId = banner.id, revision = banner.revision,
                 count = count, payment = payment
             };
-            view.Text("confirmTitle").text = L(count == 10 ? "confirm.ten" : "confirm.single");
+            view.Text("confirmTitle").text = payment == SummonBanner.GalaxyBonus ? L("draw.bonus") :
+                count is 1 or 10 ? L(count == 10 ? "confirm.ten" : "confirm.single") : F("confirm.batch", count);
             RenderQuoteCost(quote, banner);
-            var focus = CurrentFeature?.heroId ?? banner.featuredHero;
+            var focus = HasSelection(banner) ? ActiveTarget(banner) : CurrentFeature?.heroId ?? banner.featuredHero;
             bool showFeatured = !string.IsNullOrEmpty(focus);
             // The bookmark ten-draw shows only the cost and the player's balance
             // for a single pickup. Shared guarantees and mystic offers keep their row.
             bool compact = count == 10 && payment == Bookmarks && HasPickupCards;
             view.Panel("confirmHeroRow").SetActive(showFeatured && !compact);
             images.Thumb(view.Image("confirmHeroPortrait"),showFeatured ? focus : null);
-            view.Text("confirmHeroName").text = banner.featuredHeroes?.Length > 1
+            view.Text("confirmHeroName").text = !HasSelection(banner) && banner.featuredHeroes?.Length > 1
                 ? banner.title : showFeatured ? Name("hero", focus) : "";
             view.Text("confirmHeroPity").richText = true;
             view.Text("confirmHeroPity").text = showFeatured ? GuaranteeHint(banner, confirmation: true) : "";
-            view.LayoutConfirmation(showFeatured && !compact);
+            view.LayoutConfirmation(showFeatured && !compact, payment == SummonBanner.GalaxyBonus);
             ShowPanel("confirmPanel");
             return Task.CompletedTask;
         }
@@ -553,7 +569,7 @@ namespace AstralOath.Client.Summon
             var request = quote;
             if (request == null) return;
             var banner = Banner;
-            if (banner?.id != request.bannerId || banner.revision != request.revision || !Accepts(banner, request.payment) ||
+            if (banner?.id != request.bannerId || banner.revision != request.revision || !Accepts(banner, request.payment, request.count) ||
                 request.count == 1 && request.payment != SinglePayment(banner))
             {
                 quote = null;
@@ -562,7 +578,7 @@ namespace AstralOath.Client.Summon
                 SetStatus("status.changed");
                 return;
             }
-            if (request.payment != Free && Balance(request.payment) < banner.bookmarksPerDraw * request.count)
+            if (Balance(request.payment) < QuoteCost(banner, request))
             {
                 notice.Show(L("status.insufficient"), screen);
                 return;
@@ -589,7 +605,7 @@ namespace AstralOath.Client.Summon
                 api.Pending = null;
                 await ReadState(token);
                 if (error.Code == "insufficient_bookmarks" && Banner?.id == request.bannerId &&
-                    Banner.revision == request.revision && Accepts(Banner, request.payment))
+                    Banner.revision == request.revision && Accepts(Banner, request.payment, request.count))
                 {
                     await Quote(request.count, request.payment);
                     notice.Show(L("status.insufficient"), screen);
@@ -1033,7 +1049,7 @@ namespace AstralOath.Client.Summon
 
         private async Task ShowReceipt(SummonReceipt receipt, CancellationToken windowToken, bool recovered = false)
         {
-            if (receipt?.results == null || receipt.results.Length != receipt.count || receipt.count is not (1 or 10))
+            if (receipt?.results == null || receipt.results.Length != receipt.count || receipt.count is < 1 or > 10)
                 throw new IOException("Invalid summon receipt.");
             windowToken.ThrowIfCancellationRequested();
             drawGeneration++;
@@ -1058,7 +1074,15 @@ namespace AstralOath.Client.Summon
                 state.freeAvailable = receipt.freeAvailable;
                 state.freeRemaining = receipt.freeRemaining;
                 bannerId = receipt.bannerId;
-                if (Banner != null) Banner.misses = receipt.misses;
+                state.galaxyBookmarks = receipt.galaxyBookmarks ?? state.galaxyBookmarks;
+                if (Banner != null)
+                {
+                    Banner.misses = receipt.misses;
+                    Banner.fiveMisses = receipt.fiveMisses;
+                    Banner.fourMisses = receipt.fourMisses;
+                    Banner.bonusProgress = receipt.bonusProgress;
+                    Banner.bonusAvailable = receipt.bonusAvailable;
+                }
             }
             RenderMain();
 
@@ -1273,7 +1297,8 @@ namespace AstralOath.Client.Summon
 
         private bool CanRepeat(SummonBanner banner) => banner != null && lastReceipt != null &&
             banner.id == lastReceipt.bannerId && banner.revision == lastReceipt.revision &&
-            Accepts(banner, RepeatPayment(lastReceipt));
+            lastReceipt.payment != SummonBanner.GalaxyBonus && !HasBonus(banner) &&
+            Accepts(banner, RepeatPayment(lastReceipt), lastReceipt.count);
 
         private void RenderRepeat()
         {
@@ -1338,6 +1363,11 @@ namespace AstralOath.Client.Summon
 
         private async Task ClosePanel(CancellationToken token)
         {
+            if (moonChoices != null)
+            {
+                await CloseMoonChoices();
+                return;
+            }
             if (wishWindows?.TryCloseOverlay() == true) return;
             if (!await FadeOutOverlay() || token.IsCancellationRequested) return;
             quote = null;

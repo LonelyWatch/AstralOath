@@ -1,0 +1,523 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using AstralOath.Client.Common;
+using AstralOath.Client.Core;
+using AstralOath.Client.Summon;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Page = AstralOath.Client.Tests.SummonClarityTests.Page;
+
+namespace AstralOath.Client.Tests
+{
+    public sealed class SummonChoiceTests
+    {
+        private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+        private static readonly Vector2Int[] Sizes = { new(2464, 1200), new(1920, 1080), new(1280, 960) };
+
+        private static string MysticTab => NodeLabel.Format("Summon pickup 1");
+        private static string Revision(int version) => version.ToString("x64");
+
+        // Use the network shape to catch dropped selections, including a chosen hero
+        // that is neither first in the candidate list nor first in the rate table.
+        private static SummonBanner Mystic(bool choices, string five, string four, int guaranteeStars = 5)
+        {
+            object Feature(string id, int stars) => new { heroId = id, stars, skillId = id + ".s3", background = "arena", poster = "hero" };
+            var candidates = new[] { Feature("c2049", 5), Feature("c2036", 4) };
+            if (choices) candidates = candidates.Concat(new[] { Feature("c2019", 5), Feature("c2011", 4) }).ToArray();
+            return JObject.FromObject(new
+            {
+                id = "moonlight", revision = Revision(0), title = "神秘召唤", payment = "mystic_medals",
+                featuredHero = five, selectedFive = five, selectedFour = four, featuredHeroes = candidates,
+                guaranteeStars, fiveMisses = 9, fourMisses = 4, fiveGuaranteeAfter = 200, fourGuaranteeAfter = 110,
+                guaranteeAfter = guaranteeStars == 5 ? 200 : 110, misses = guaranteeStars == 5 ? 9 : 4, bookmarksPerDraw = 50,
+                entries = new[]
+                {
+                    new { kind = "hero", templateId = four, stars = 4, weight = 90000, featured = true },
+                    new { kind = "hero", templateId = five, stars = 5, weight = 62500, featured = true },
+                    new { kind = "artifact", templateId = "efw01", stars = 5, weight = 9847500, featured = false }
+                }
+            }).ToObject<SummonBanner>();
+        }
+
+        private static SummonBanner Galaxy()
+        {
+            var entries = new[]
+            {
+                new SummonEntry { kind = "hero", templateId = "c2049", stars = 5, weight = 25 },
+                new SummonEntry { kind = "hero", templateId = "c2036", stars = 4, weight = 275 },
+                new SummonEntry { kind = "hero", templateId = "c3004", stars = 3, weight = 700 }
+            };
+            return JObject.FromObject(new
+            {
+                id = "galaxy", revision = Revision(9), title = "银河召唤", payment = "galaxy_bookmarks",
+                bookmarksPerDraw = 5, entries, bonusAfter = 20, bonusProgress = 14, bonusAvailable = 0,
+                bonusEntries = new[]
+                {
+                    new SummonEntry { kind = "hero", templateId = "c2049", stars = 5, weight = 150 },
+                    new SummonEntry { kind = "hero", templateId = "c2036", stars = 4, weight = 850 }
+                }
+            }).ToObject<SummonBanner>();
+        }
+
+        // Exercise the actual HTTP serializer and Binder without connecting to a user account.
+        private sealed class Replies : HttpMessageHandler
+        {
+            internal readonly List<JObject> Calls = new();
+            internal Func<JObject, object> Respond;
+
+            internal Replies(Page page)
+            {
+                var api = (SummonApi)typeof(Page).GetField("api", Private).GetValue(page);
+                var field = typeof(SummonApi).GetField("http", Private);
+                ((HttpClient)field.GetValue(api)).Dispose();
+                field.SetValue(api, new HttpClient(this));
+            }
+
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                var body = request.Content == null ? new JObject() : JObject.Parse(await request.Content.ReadAsStringAsync());
+                body["request"] = request.Method + " " + request.RequestUri.AbsolutePath;
+                Calls.Add(body);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(JsonConvert.SerializeObject(Respond?.Invoke(body)))
+                };
+            }
+        }
+
+        private sealed class Screen
+        {
+            private readonly AnchorRenderScope render;
+            private readonly Page page;
+            internal readonly Replies Replies;
+            internal Screen(Page page, AnchorRenderScope render)
+            {
+                this.page = page;
+                this.render = render;
+                Replies = new Replies(page);
+                render.Root.AddComponent<GraphicRaycaster>();
+                if (!EventSystem.current)
+                    new GameObject("SummonInput", typeof(EventSystem)).transform.SetParent(render.Root.transform, false);
+            }
+
+            internal string Text(string key) => page.map.Require<GameText>(key).text;
+            internal Transform Visible(string name) => page.view.Root.GetComponentsInChildren<Transform>().SingleOrDefault(t => t.name == name);
+            internal GameButton Button(string key) => page.map.Require<GameButton>(key);
+            internal void Click(string key) => Click(Button(key));
+            internal void Named(string name)
+            {
+                var target = Visible(name);
+                Assert.That(target, Is.Not.Null, name);
+                Click(target.GetComponent<GameButton>());
+            }
+
+            internal IEnumerator ConfirmChoice(SummonState response, string id)
+            {
+                int before = Replies.Calls.Count;
+                response.banners.Single(b => b.id == "moonlight").revision = Revision(before + 1);
+                Replies.Respond = _ => response;
+                Named("MoonConfirm");
+                yield return page.WaitForBanner();
+                yield return null;
+                Assert.That(Replies.Calls.Count, Is.EqualTo(before + 1));
+                var last = Replies.Calls.Last();
+                Assert.That((string)last["request"], Is.EqualTo("PUT /api/summon/selection"));
+                Assert.That((string)last["bannerId"], Is.EqualTo("moonlight"));
+                Assert.That((string)last["revision"], Is.EqualTo(Revision(before)));
+                Assert.That((string)last["heroId"], Is.EqualTo(id));
+                Assert.That(Visible("MoonChoices"), Is.Null);
+            }
+
+            internal void Click(GameButton button, Vector2? normalized = null)
+            {
+                Assert.That(button && button.isActiveAndEnabled && button.IsInteractable(), Is.True, button?.name);
+                Canvas.ForceUpdateCanvases();
+                var rect = (RectTransform)button.transform;
+                var local = Rect.NormalizedToPoint(rect.rect, normalized ?? Vector2.one * .5f);
+                var point = RectTransformUtility.WorldToScreenPoint(render.Camera, rect.TransformPoint(local));
+                var pointer = new PointerEventData(EventSystem.current) { position = point };
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer, hits);
+                var target = hits.FirstOrDefault(hit => hit.gameObject.transform.IsChildOf(render.Root.transform)).gameObject;
+                Assert.That(target && target.GetComponentInParent<GameButton>() == button, Is.True,
+                    $"Expected {button.name} at {point}, first hit {target?.name}");
+                ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            }
+
+            internal void Capture(string state)
+            {
+                string output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+                if (string.IsNullOrEmpty(output)) return;
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                var size = render.Resolution;
+                render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, size.x, size.y) }, output, null);
+            }
+
+            internal void VerifyPair(string five, string four, int guaranteeStars = 5)
+            {
+                Assert.That(Text("moonName"), Is.EqualTo(five));
+                Assert.That(Text("moonName2"), Is.EqualTo(four));
+                Assert.That(Text("pity"), Does.Contain(guaranteeStars == 5 ? "191" : "106").And.Not.Contain("共享"));
+                foreach (string side in new[] { "", "2" })
+                {
+                    var avatar = page.map.Require<BindingMap>("moonAvatar" + side);
+                    Assert.That(avatar.gameObject.activeInHierarchy && avatar.Require<Image>("face").sprite, Is.True);
+                    for (int i = 0; i < 6; ++i)
+                        Assert.That(avatar.Require<Image>("star" + i).isActiveAndEnabled, Is.EqualTo(i < (side == "" ? 5 : 4)));
+                }
+            }
+
+            internal void VerifyChoices(bool configurable)
+            {
+                Canvas.ForceUpdateCanvases();
+                // Use the clipped poster, excluding the larger tab hit area and selected rim.
+                var clip = (RectTransform)Visible("GalaxyTab").GetComponentInChildren<Mask>().transform;
+                var title = (RectTransform)page.map.Require<GameText>("bannerTitle").transform.parent;
+                var corners = new Vector3[4];
+                clip.GetWorldCorners(corners);
+                float right = corners[2].x;
+                title.GetWorldCorners(corners);
+                Assert.That(corners[0].x, Is.GreaterThanOrEqualTo(right), "The galaxy tab covers the mystic caption.");
+                var hints = page.view.Root.GetComponentsInChildren<GameText>().Where(t => t.name == "ChoiceHint").ToArray();
+                Assert.That(hints.Length, Is.EqualTo(configurable ? 2 : 0));
+                foreach (var hint in hints)
+                {
+                    hint.ForceMeshUpdate();
+                    Assert.That(hint.text, Is.EqualTo("点击头像更换"));
+                    Assert.That(hint.isTextTruncated, Is.False);
+                    Assert.That(hint.transform.parent.GetComponent<Image>().sprite, Is.Not.Null);
+                }
+            }
+        }
+
+        private static void Configure(SummonState state, SummonBanner mystic)
+        {
+            state.bookmarks = 226;
+            state.mysticMedals = 530;
+            state.galaxyBookmarks = 30;
+            state.skystones = 600;
+            state.goldTransmitStones = 4;
+            state.banners[0].bookmarksPerDraw = 5;
+            // Keep the ordinary pickup above the mystic, covenant and galaxy tabs.
+            var ravi = new SummonBanner
+            {
+                id = "ravi", revision = Revision(8), title = "萝菲／席格勒赛斯",
+                featuredHero = "c1019", featuredArtifact = "efw01", bookmarksPerDraw = 5, guaranteeAfter = 120,
+                featuredHeroes = new[] { new SummonFeature { heroId = "c1019", skillId = "c1019.s3", poster = "ravi", background = "forest" } },
+                entries = new[] { new SummonEntry { kind = "hero", templateId = "c1019", stars = 5, featured = true } }
+            };
+            state.banners = new[] { state.banners[0], ravi, mystic, Galaxy() };
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator FixedHeroesKeepTheirIdentityWhenTheGuaranteeChanges([ValueSource(nameof(Sizes))] Vector2Int size)
+        {
+            using var render = new AnchorRenderScope(size);
+            SummonState original = null;
+            using var page = new Page(state =>
+            {
+                Configure(state, Mystic(false, "c2049", "c2036"));
+                original = state;
+            }, render, SummonClarityTests.Chinese());
+            var ui = new Screen(page, render);
+            yield return null;
+            yield return null;
+            ui.Named(MysticTab);
+            yield return page.WaitForBanner();
+            yield return null;
+            ui.Capture("MysticFixed");
+            ui.VerifyChoices(false);
+            ui.VerifyPair("仆人克萝爱", "不法之徒克罗泽");
+            ui.Click("ten");
+            yield return null;
+            ui.Capture("MysticTen");
+            Assert.That(ui.Text("confirmCost"), Is.EqualTo("500"));
+            Assert.That(ui.Text("confirmHeroName"), Is.EqualTo(ui.Text("moonName")));
+            Assert.That(ui.Text("confirmHeroPity"), Does.Contain("191"));
+            ui.Click("confirmNo");
+            yield return page.WaitForBanner();
+            ui.Click("info");
+            yield return null;
+            ui.Capture("MysticInfo");
+            var notes = string.Join(" ", page.map.Require<GameObject>("infoNotes")
+                .GetComponentsInChildren<GameText>().Select(label => label.text));
+            Assert.That(notes, Does.Not.Contain("共享保底").And.Contain("191").And.Contain("106"));
+            Assert.That(notes, Does.Contain("0.625%").And.Contain("0.9%"));
+            // The close action belongs to the exposed area around the sheet.
+            ui.Click(ui.Button("infoClose"), new Vector2(.5f, .035f));
+            yield return page.WaitForBanner();
+            var current = ui.Button("moonSelect");
+            if (current.isActiveAndEnabled && current.IsInteractable()) ui.Click(current);
+            yield return page.WaitForBanner();
+            Assert.That(ui.Visible("MoonChoices"), Is.Null);
+            ui.Click("moonInspect2");
+            yield return null;
+            Assert.That(ui.Text("revealName"), Is.EqualTo("不法之徒克罗泽"));
+            ui.Click("next");
+            yield return null;
+            ui.Click("moonSelect2");
+            yield return page.WaitForBanner();
+            yield return null;
+            ui.Capture("FixedConfirm");
+            Assert.That(ui.Replies.Calls, Is.Empty, "Preview and inspection cannot change the guarantee.");
+            var response = JObject.FromObject(original).ToObject<SummonState>();
+            Configure(response, Mystic(false, "c2049", "c2036", 4));
+            yield return ui.ConfirmChoice(response, "c2036");
+            ui.VerifyPair("仆人克萝爱", "不法之徒克罗泽", 4);
+            ui.Capture("MysticFour");
+            ui.Click("single");
+            yield return null;
+            Assert.That(ui.Text("confirmHeroName"), Is.EqualTo(ui.Text("moonName2")));
+            Assert.That(ui.Text("confirmHeroPity"), Does.Contain("106"));
+            ui.Click("confirmNo");
+            yield return page.WaitForBanner();
+            Assert.That(ui.Text("mysticBalance"), Is.EqualTo("530"));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator AvatarChoicesOnlyChangeTheirOwnGrade([ValueSource(nameof(Sizes))] Vector2Int size)
+        {
+            using var render = new AnchorRenderScope(size);
+            SummonState original = null;
+            using var page = new Page(state =>
+            {
+                Configure(state, Mystic(true, "c2049", "c2036"));
+                original = state;
+            }, render, SummonClarityTests.Chinese());
+            var ui = new Screen(page, render);
+            yield return null;
+            yield return null;
+            ui.Named(MysticTab);
+            yield return page.WaitForBanner();
+            yield return null;
+            string five = "c2049", four = "c2036";
+            ui.VerifyChoices(true);
+            IEnumerator Choose(string side, string id, string otherGrade, string capture, bool cancel = false)
+            {
+                ui.Click("moonSelect" + side);
+                yield return page.WaitForBanner();
+                yield return null;
+                var popup = ui.Visible("MoonChoices");
+                Assert.That(popup, Is.Not.Null, "A configurable grade opens the chooser.");
+                var buttons = popup.GetComponentsInChildren<GameButton>();
+                if (ui.Replies.Calls.Count == 0)
+                    Assert.That(buttons.Single(b => b.name == "MoonConfirm").IsInteractable(), Is.False,
+                        "The current guarantee cannot be submitted again.");
+                Assert.That(buttons.Any(b => b.name == "PickC" + otherGrade.Substring(1)), Is.False);
+                var pick = buttons.Single(b => b.name == "PickC" + id.Substring(1));
+                if (!cancel && capture != null) ui.Capture(capture);
+                var previous = ui.Replies.Calls.Count;
+                ui.Click(pick);
+                yield return null;
+                Assert.That(ui.Replies.Calls.Count, Is.EqualTo(previous), "Picking a preview must wait for confirmation.");
+                if (cancel)
+                {
+                    if (capture != null) ui.Capture(capture);
+                    ui.Named("MoonCancel");
+                    yield return page.WaitForBanner();
+                    yield return null;
+                    Assert.That(ui.Visible("MoonChoices"), Is.Null);
+                    Assert.That(ui.Replies.Calls.Count, Is.EqualTo(previous));
+                    yield break;
+                }
+                if (side == "") five = id;
+                else four = id;
+                var response = JObject.FromObject(original).ToObject<SummonState>();
+                int stars = side == "" ? 5 : 4;
+                Configure(response, Mystic(true, five, four, stars));
+                yield return ui.ConfirmChoice(response, id);
+                ui.VerifyPair(five == "c2049" ? "仆人克萝爱" : "末日萝菲", four == "c2036" ? "不法之徒克罗泽" : "血剑卡琳", stars);
+            }
+            yield return Choose("", "c2019", "c2011", "MysticPreview", cancel: true);
+            Assert.That(ui.Replies.Calls, Is.Empty);
+            ui.VerifyPair("仆人克萝爱", "不法之徒克罗泽");
+
+            yield return Choose("", "c2019", "c2011", "FiveChoices");
+            yield return Choose("2", "c2011", "c2049", null, cancel: true);
+            ui.VerifyPair("末日萝菲", "不法之徒克罗泽");
+            yield return Choose("2", "c2011", "c2049", "FourChoices");
+            ui.Capture("MysticChanged");
+            ui.Click("covenant");
+            yield return page.WaitForBanner();
+            ui.Named(MysticTab);
+            yield return page.WaitForBanner();
+            ui.VerifyPair("末日萝菲", "血剑卡琳", 4);
+            yield return Choose("", "c2049", "c2036", null);
+            yield return Choose("2", "c2036", "c2019", null);
+            Assert.That(ui.Text("mysticBalance"), Is.EqualTo("530"));
+        }
+
+        [UnityTest, Timeout(60000)]
+        public IEnumerator GalaxyTracksProgressAndKeepsCurrenciesSeparate([ValueSource(nameof(Sizes))] Vector2Int size)
+        {
+            using var render = new AnchorRenderScope(size);
+            using var page = new Page(state => Configure(state, Mystic(false, "c2049", "c2036")), render, SummonClarityTests.Chinese());
+            var ui = new Screen(page, render);
+            yield return null;
+            yield return null;
+            var galaxy = ui.Visible("GalaxyTab");
+            Assert.That(galaxy, Is.Not.Null, "The galaxy tab is available without a featured hero.");
+            ui.Click(galaxy.GetComponent<GameButton>());
+            yield return page.WaitForBanner();
+            yield return null;
+            ui.Capture("Galaxy");
+            Assert.That(ui.Visible("GalaxyStage"), Is.Not.Null);
+            Assert.That(ui.Visible("GalaxyTitle").GetComponent<GameText>().text, Is.EqualTo("银河召唤"));
+            Assert.That(page.map.Require<GameObject>("moonPanel").activeInHierarchy, Is.False);
+            Assert.That(ui.Text("singlePrice"), Is.EqualTo("5"));
+            var coin = page.map.Require<GameText>("moonBalance").GetComponentInParent<BindingMap>(true).Require<Image>("icon").sprite;
+            Assert.That(page.map.Require<Image>("singleCoin").sprite, Is.Not.Null.And.SameAs(coin));
+            IEnumerator Rates(bool bonus)
+            {
+                ui.Click("info");
+                yield return null;
+                ui.Click("infoRatesTab");
+                yield return null;
+                ui.Capture(bonus ? "BonusRates" : "GalaxyRates");
+                void VerifyColumn(string key, bool enhanced)
+                {
+                    var details = page.map.Require<RectTransform>(key).GetComponentsInChildren<GameText>()
+                        .Select(t => t.text).ToArray();
+                    CollectionAssert.Contains(details, enhanced ? "15%" : "2.5%");
+                    CollectionAssert.Contains(details, enhanced ? "85%" : "27.5%");
+                    Assert.That(details.Contains("70%"), Is.EqualTo(!enhanced));
+                }
+                VerifyColumn("infoHeroColumn", bonus);
+                VerifyColumn("infoArtifactColumn", !bonus);
+                ui.Click(ui.Button("infoClose"), new Vector2(.5f, .035f));
+                yield return page.WaitForBanner();
+            }
+            yield return Rates(false);
+            ui.Click("single");
+            yield return null;
+            ui.Capture("GalaxyConfirm");
+            var quote = (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
+            Assert.That(quote.payment, Is.EqualTo("galaxy_bookmarks"));
+            Assert.That(quote.count, Is.EqualTo(1));
+            Assert.That(ui.Text("confirmCost"), Is.EqualTo("5"));
+            Assert.That(ui.Text("confirmPrompt"), Does.Contain("银河书签"));
+            Assert.That(page.map.Require<Image>("confirmCoin").sprite, Is.SameAs(coin));
+            ui.Click("confirmNo");
+            yield return page.WaitForBanner();
+            ui.Click("covenant");
+            yield return page.WaitForBanner();
+            Assert.That(ui.Visible("GalaxyStage"), Is.Null);
+            Assert.That(page.map.Require<Image>("singleCoin").sprite, Is.SameAs(page.map.Require<Image>("normalCoin").sprite));
+            ui.Named(MysticTab);
+            yield return page.WaitForBanner();
+            yield return null;
+            Assert.That(ui.Visible("GalaxyStage"), Is.Null);
+            ui.VerifyPair("仆人克萝爱", "不法之徒克罗泽");
+            Assert.That(ui.Text("singlePrice"), Is.EqualTo("50"));
+            Assert.That(ui.Text("moonBalance"), Is.EqualTo("30"));
+            ui.Named("GalaxyTab");
+            yield return page.WaitForBanner();
+            yield return null;
+            Assert.That(ui.Text("tenPrice"), Is.EqualTo("30"));
+            Assert.That(ui.Text("tenLabel"), Does.Contain("6"));
+
+            IEnumerator Submit(string payment, int count)
+            {
+                int before = ui.Replies.Calls.Count;
+                bool bonus = payment == "galaxy_bonus";
+                ui.Replies.Respond = body => new
+                {
+                    requestId = (string)body["requestId"], bannerId = "galaxy", revision = Revision(9), count, payment,
+                    galaxyBookmarks = 0, mysticMedals = 530, bookmarks = 226, cost = bonus ? 0 : 30,
+                    bonusProgress = bonus ? 0 : 20, bonusAvailable = bonus ? 0 : 1,
+                    results = Enumerable.Range(1, count).Select(index => new SummonReward
+                    {
+                        instanceId = payment + index, position = index, kind = "hero",
+                        templateId = bonus ? "c2036" : "c3004", stars = bonus ? 4 : 3
+                    }).ToArray()
+                };
+                ui.Click("confirmYes");
+                var deadline = Time.realtimeSinceStartupAsDouble + 5;
+                while (!ui.Button("skip").isActiveAndEnabled && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                Assert.That(ui.Replies.Calls.Count, Is.EqualTo(before + 1));
+                var draw = ui.Replies.Calls.Last();
+                Assert.That((string)draw["request"], Is.EqualTo("POST /api/summon/draw"));
+                Assert.That((string)draw["bannerId"], Is.EqualTo("galaxy"));
+                Assert.That((string)draw["revision"], Is.EqualTo(Revision(9)));
+                Assert.That((int)draw["count"], Is.EqualTo(count));
+                Assert.That((string)draw["payment"], Is.EqualTo(payment));
+                ui.Click("skip");
+                yield return page.WaitForBanner();
+                yield return null;
+                Assert.That(page.map.Require<GameObject>("resultPanel").activeInHierarchy, Is.True);
+                Assert.That(page.map.Require<RectTransform>("resultItems").GetComponentsInChildren<BindingMap>()
+                    .Count(card => card.transform.parent == page.map.Require<RectTransform>("resultItems")), Is.EqualTo(count));
+                Assert.That(ui.Button("resultAgain").gameObject.activeInHierarchy, Is.False,
+                    "Neither a newly unlocked bonus nor a spent one should repeat the previous payment.");
+                ui.Capture(bonus ? "BonusResult" : "GalaxyResult");
+                ui.Click("resultClose");
+                yield return page.WaitForBanner();
+                yield return null;
+                Assert.That(ui.Text("moonBalance"), Is.EqualTo("0"));
+                Assert.That(ui.Text("balance"), Is.EqualTo("226"));
+                Assert.That(ui.Text("mysticBalance"), Is.EqualTo("530"));
+            }
+            ui.Click("ten");
+            yield return null;
+            ui.Capture("GalaxyBatch");
+            Assert.That(ui.Text("confirmCost"), Is.EqualTo("30"));
+            yield return Submit("galaxy_bookmarks", 6);
+            ui.Capture("GalaxyBonus");
+            var price = page.map.Require<GameText>("singlePrice");
+            price.ForceMeshUpdate();
+            Assert.That(price.text, Does.Contain("免费"));
+            Assert.That(price.isTextTruncated, Is.False, "The free price must fit the single-draw plate.");
+            yield return Rates(true);
+            ui.Click("covenant");
+            yield return page.WaitForBanner();
+            Assert.That(ui.Visible("GalaxyStage"), Is.Null);
+            ui.Named("GalaxyTab");
+            yield return page.WaitForBanner();
+            yield return null;
+            Assert.That(ui.Text("moonBalance"), Is.EqualTo("0"));
+            Assert.That(ui.Text("singleLabel"), Is.EqualTo("强化召唤"));
+            Assert.That(ui.Text("singlePrice"), Is.EqualTo("免费"));
+            Assert.That(ui.Button("ten").isActiveAndEnabled && ui.Button("ten").IsInteractable(), Is.False);
+            ui.Click("single");
+            yield return null;
+            ui.Capture("BonusConfirm");
+            Assert.That(ui.Text("confirmPrompt"), Does.Contain("免费强化"));
+            Assert.That(ui.Text("confirmCost"), Is.EqualTo("0"));
+            Assert.That(page.map.Require<Image>("confirmCoin").isActiveAndEnabled, Is.False);
+            Assert.That(page.map.Require<RectTransform>("confirmPriceRow").gameObject.activeInHierarchy, Is.False);
+            ui.Click("confirmNo");
+            yield return page.WaitForBanner();
+            Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1));
+            Assert.That(ui.Text("singlePrice"), Is.EqualTo("免费"));
+            ui.Click("single");
+            yield return null;
+            yield return Submit("galaxy_bonus", 1);
+            ui.Capture("GalaxyReset");
+            Assert.That(ui.Text("singlePrice"), Is.EqualTo("5"));
+            Assert.That(ui.Text("tenPrice"), Is.EqualTo("50"));
+            ui.Click("single");
+            yield return null;
+            Assert.That(ui.Text("confirmBody"), Is.EqualTo("材料不足"));
+            ui.Click("confirmNo");
+            yield return page.WaitForBanner();
+            Assert.That(ui.Replies.Calls.Count, Is.EqualTo(2));
+        }
+    }
+}
+#endif

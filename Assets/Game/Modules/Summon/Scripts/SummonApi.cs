@@ -32,18 +32,26 @@ namespace AstralOath.Client.Summon
     public sealed class SummonBanner
     {
         internal const string MysticMedals = "mystic_medals";
+        internal const string GalaxyBookmarks = "galaxy_bookmarks";
+        internal const string GalaxyBonus = "galaxy_bonus";
+        public string selectedFive, selectedFour;
+        public int guaranteeStars, fiveMisses, fourMisses, fiveGuaranteeAfter, fourGuaranteeAfter;
+        public int bonusProgress, bonusAfter, bonusAvailable;
+        public SummonEntry[] bonusEntries;
         public string id, revision, title, featuredHero, featuredArtifact, payment;
         public int misses, guaranteeAfter, bookmarksPerDraw;
         public bool dailyFree, allowsEpicBookmarks, usesWishlist;
         public string startUtc, endUtc;
         public SummonEntry[] entries;
         public SummonFeature[] featuredHeroes;
+        [NonSerialized] internal SummonFeature[] displayPair;
     }
 
     [Serializable, Preserve]
     public sealed class SummonFeature
     {
         public string heroId, skillId, background, poster;
+        public int stars;
     }
 
     [Serializable, Preserve]
@@ -60,7 +68,9 @@ namespace AstralOath.Client.Summon
     {
         public string requestId, bannerId, revision, payment;
         public int count, cost, bookmarks, epicBookmarks, misses;
-        public int? mysticMedals;
+        public int? mysticMedals, galaxyBookmarks;
+        public int bonusProgress, bonusAvailable, guaranteeStars, fiveMisses, fourMisses;
+        public string selectedFive, selectedFour;
         public bool freeAvailable;
         public int freeRemaining;
         public SummonReward[] results;
@@ -92,6 +102,7 @@ namespace AstralOath.Client.Summon
 
     public sealed class SummonApi : IDisposable
     {
+        [Serializable, Preserve] private sealed class Selection { public string bannerId, revision, heroId; }
         [Serializable, Preserve] private sealed class WishList { public string[] heroes, artifacts; }
         [Serializable, Preserve] private sealed class Claims { public string[] instanceIds; }
 
@@ -136,7 +147,7 @@ namespace AstralOath.Client.Summon
                 receipt.revision != request.revision || receipt.payment != request.payment || receipt.count != request.count ||
                 receipt.payment == SummonBanner.MysticMedals && receipt.mysticMedals is not >= 0 ||
                 receipt.results == null || receipt.results.Length != receipt.count ||
-                receipt.count is not (1 or 10) || receipt.results.Any(item => !ValidGrant(item)))
+                !ValidPayment(receipt) || receipt.results.Any(item => !ValidGrant(item)))
             {
                 InventoryUncertain?.Invoke();
                 throw new IOException("Invalid summon grant receipt.");
@@ -144,6 +155,17 @@ namespace AstralOath.Client.Summon
             if (appliedDraws.Add(request.requestId))
                 InventoryGranted?.Invoke(receipt.results.Where(item => !item.inStorage).ToArray());
         }
+        private static bool ValidPayment(SummonReceipt receipt) => receipt.payment switch
+        {
+            SummonBanner.GalaxyBookmarks => receipt.galaxyBookmarks >= 0 && receipt.count is >= 1 and <= 10,
+            SummonBanner.GalaxyBonus => receipt.galaxyBookmarks >= 0 && receipt.count == 1 && receipt.cost == 0,
+            _ => receipt.count is 1 or 10
+        };
+        public Task<SummonState> SelectAsync(SummonBanner banner, string heroId, CancellationToken token) =>
+            Send<SummonState>(HttpMethod.Put, "/selection", new Selection
+            {
+                bannerId = banner.id, revision = banner.revision, heroId = heroId
+            }, token);
         private static bool ValidGrant(SummonReward item) =>
             item != null && item.kind is ("hero" or "artifact") && !string.IsNullOrEmpty(item.instanceId) &&
             !string.IsNullOrEmpty(item.templateId) && item.stars >= 1 && item.stars <= 6;
