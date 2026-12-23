@@ -27,7 +27,7 @@ namespace AstralOath.Client.Summon
             { "settingsPanel", "confirmPanel", "infoPanel", "wishPanel", "storagePanel", "resultPanel", "revealPanel" };
 
         private static readonly string[] ListKeys = { "infoItems", "wishItems", "wishSelectedItems", "wishSelectedHeroes", "wishSelectedArtifacts", "storageItems", "resultItems", "wishPortraitStrip", "wishCaptionStrip" };
-        private static readonly string[] ImageKeys = { "artifactArt", "artifactEmblem", "artifactRole", "revealArt", "singleCoin", "tenCoin", "confirmCoin", "confirmHeroPortrait", "featuredElement", "featuredRole", "raviBanner", "raviBackdrop" };
+        private static readonly string[] ImageKeys = { "artifactArt", "artifactEmblem", "artifactRole", "revealArt", "singleCoin", "tenCoin", "confirmCoin", "confirmFrame", "confirmHeroPortrait", "featuredElement", "featuredRole", "raviBanner", "raviBackdrop" };
 
         internal GameButton Button(string key) => Bindings.Require<GameButton>(key);
         internal GameText Text(string key) => Bindings.Require<GameText>(key);
@@ -185,6 +185,12 @@ namespace AstralOath.Client.Summon
 
         internal AudioSource FeaturedSkillAudio => Bindings.Require<AudioSource>("featuredSkillAudio");
         internal Sprite Coin(bool epic) => Image(epic ? "epicCoin" : "normalCoin").sprite;
+
+        /// <summary>从本页预制体读取通用物品底框，无需在点击确认时另外加载资源。</summary>
+        /// <param name="id">string，通用物品编号。</param>
+        /// <returns>Sprite，对应物品品质的底图。</returns>
+        internal Sprite CurrencyFrame(string id) => ItemFrames.Resolve(Bindings, id);
+
         internal void LayoutSingle(bool bonus, bool singleOnly)
         {
             var price = Text("singlePrice").rectTransform;

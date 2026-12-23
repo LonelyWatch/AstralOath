@@ -65,7 +65,7 @@ namespace AstralOath.Client.BattleScene
         private sealed class SessionCache
         {
             internal readonly SourceLayerOrder Layers = new SourceLayerOrder();
-            internal SourceLayerOrder ChaseBackdrop;
+            internal SourceLayerOrder ScreenLayers;
             internal readonly Dictionary<string, JObject> Documents = new Dictionary<string, JObject>(StringComparer.Ordinal);
             internal readonly Dictionary<string, SkeletonPlayerSource> Skeletons = new Dictionary<string, SkeletonPlayerSource>(StringComparer.Ordinal);
             internal readonly Dictionary<string, BattleSkeletonMetadata> Metadata = new Dictionary<string, BattleSkeletonMetadata>(StringComparer.Ordinal);
@@ -1005,6 +1005,8 @@ namespace AstralOath.Client.BattleScene
             return true;
         }
 
+        // 判断特效动作是否能真正切换动画。key（string）为特效资源，skeleton（BattleSkeletonMetadata）为骨骼数据，
+        // name（string）为源动作或事件名。返回 bool，已由打击节点驱动的 Fire 标记无需重播骨骼。
         private bool HasSpineAction(string key, BattleSkeletonMetadata skeleton, string name)
         {
             if (name != null && skeleton.Durations.ContainsKey(name)) return true;
@@ -1012,7 +1014,7 @@ namespace AstralOath.Client.BattleScene
             // the impacts. Never rewind their playing animation at the marker.
             if (name == "Fire" && key is "effect/aming_skill_02_pillar.scsp" or "effect/wildred_sk1_target.scsp"
                 or "effect/cecilia_skill_02_new.scsp" or "effect/undead_candle_eff.scsp"
-                or "effect/eff_magic_dark_01.scsp") return false;
+                or "effect/eff_magic_dark_01.scsp" or "effect/sez_gaien_sk3eff_target.scsp") return false;
             WarnSource($"Unmapped CFX action '{name}' in '{key}'.");
             return false;
         }
@@ -1347,6 +1349,8 @@ namespace AstralOath.Client.BattleScene
         // At 960 x 540, the sprout meets the ground around y=414 from the top.
         private static readonly Vector2 DorisStageOrigin = new Vector2(0f, -288f);
 
+        // 按原始锚点或已识别的屏幕层播放特效。JObject node 为特效节点，BattlePreviewActor primary 为主目标，
+        // BattlePreviewActor[] targets 为本次作用对象。返回 void，仅创建表现。
         private void Effect(JObject node, BattlePreviewActor primary, BattlePreviewActor[] targets)
         {
             string source = (string)node["source"];
@@ -1416,8 +1420,12 @@ namespace AstralOath.Client.BattleScene
             // Violet's closing petals cover the screen after LAYOUT resets, even
             // as the target moves. Keep their own (280,390) screen offset.
             bool petals = IsVioletSlash && source == "violetto_m_skill_03_last_particle.cfx" && string.IsNullOrEmpty(anchorName);
-            bool chaseBackdrop = currentPresentationId == "c_celine_skill_03" && string.IsNullOrEmpty(anchorName)
-                && source is "celine_skill2_bg.cfx" or "celine_skill3_3_bg.cfx";
+            // C1103 的 S2 与 S3 共用同一屏幕背景。C1112 的前景三组粒子横纵发射范围均为 ±2000，
+            // 与绑定敌方阵型位置 42 的主体分开，避免镜头移动时前景被锁在某个受击者上。
+            bool screenLayer = string.IsNullOrEmpty(anchorName) && (currentPresentationId, source) is
+                ("c_celine_skill_02" or "c_celine_skill_03", "celine_skill2_bg.cfx") or
+                ("c_celine_skill_03", "celine_skill3_3_bg.cfx") or
+                ("c_politis_skill_03", "politis_skeff_sk3_2_f.cfx");
             // The S3 star is on the center line in V16 (31:13.973 + frame 63).
             // Only the individual blasts (eff_05) use each target's location.
             bool starfield = currentPresentationId == "c_elena_skill_03" && string.IsNullOrEmpty(anchorName)
@@ -1434,7 +1442,7 @@ namespace AstralOath.Client.BattleScene
                     offset + new Vector2(0f, -324f), false, disableAutoFlipX: disableAutoFlipX, layerContext: node);
                 return;
             }
-            if (!location.HasValue && !fullSky && !petals && !chaseBackdrop &&
+            if (!location.HasValue && !fullSky && !petals && !screenLayer &&
                 (offset.y != 216f || !string.IsNullOrEmpty(anchorName)))
             {
                 WarnSource($"EFFECT {node["guid"]} has no confirmed default location. Using the primary target.");
@@ -1545,6 +1553,11 @@ namespace AstralOath.Client.BattleScene
             => CfxLayered(source,primary,targets,location,scale,offset,hit,spread,anchorName,modelTimeline,
                 disableAutoFlipX,fixedArtwork,effectObject,effectId,null);
 
+        // 分层生成特效。string source 是资源名，BattlePreviewActor primary 是主目标，BattlePreviewActor[] targets 是作用对象，
+        // int? location 指定锚点或留空使用屏幕层，float scale 是缩放，Vector2 offset、spread 分别是偏移和散布范围。
+        // bool hit、modelTimeline、disableAutoFlipX、fixedArtwork 分别控制命中特效、模型时间轴、禁止自动翻转和固定构图。
+        // string anchorName、effectId 分别是挂点名和实例标识，Transform effectObject 为附着对象，JObject layerContext 为图层来源。
+        // 返回 void，特效的创建和释放由演出调度器管理。
         private void CfxLayered(string source, BattlePreviewActor primary, BattlePreviewActor[] targets, int? location,
             float scale, Vector2 offset, bool hit, Vector2 spread = default, string anchorName = null,
             bool modelTimeline = false, bool disableAutoFlipX = false, bool fixedArtwork = false,
@@ -1586,10 +1599,10 @@ namespace AstralOath.Client.BattleScene
                 var inFront = depths.Where(depth => depth >= 0f).ToArray();
                 float side = caster.FacingDirection;
                 var links = new CfxLinkGroup(parts, WarnSource); cfxLinks.Add((effectId, links));
-                // The two chase backgrounds are absolute screen layers. Isolate their
-                // ranks from the blade's actor-relative layers throughout the chase.
-                bool backdrop = key is "effect/celine_skill3_3_bg.cfx" or "effect/celine_skill2_bg.cfx";
-                var domain = backdrop ? (cache.ChaseBackdrop ??= new SourceLayerOrder()) : cache.Layers;
+                // 已识别的屏幕背景和前景在独立域内排序，不与角色相对位置的刀光、主特效混排。
+                bool absolute = key is "effect/celine_skill3_3_bg.cfx" or "effect/celine_skill2_bg.cfx"
+                    or "effect/politis_skeff_sk3_2_f.cfx" or "effect/haste_m_sk3_bg_b.cfx";
+                var domain = absolute ? (cache.ScreenLayers ??= new SourceLayerOrder()) : cache.Layers;
                 links.EnableLayersWithSourcePlanes(domain,domain.CreateOwner(root,null,new SourceLayerAnchor(0,65,3000),WarnSource),
                     layerContext,true,cinematic==null?null:new Func<float,Renderer,Func<Material,bool>,SourceLayerAnchor?>(ResolveEffectPlane));
                 int sourceIndex=0;

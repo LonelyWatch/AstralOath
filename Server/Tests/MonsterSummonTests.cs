@@ -5,14 +5,16 @@ public sealed class MonsterSummonTests
 {
     private const string Candle="undeadcd_d_n_mon1",Guard="skeleton_d_c",SkillId="ms_undead_c_d_daily_2";
 
+    /// <summary>验证暗蜡烛的队友仍存活时，即使存在空位也不会召唤新单位。无参数。</summary>
+    /// <returns>void，无返回值，由断言检查指令结果、召唤事件和敌方人数。</returns>
     [Fact]
     public void DarkCandleCannotReplaceALivingAllyBySummoningIntoAnUnoccupiedSlot()
     {
-        // Source JP explicitly requires an incapacitated ally; unlike the dark boss's two-summon skill.
+        // 日文技能说明要求友军已无法战斗，不能套用暗属性首领的双召唤条件。
         var match=Create(fallen:false);
         var result=Submit(match,SkillId,"ally");
         Assert.Equal(BattleCommandStatus.Accepted,result.Status);
-        Assert.Empty(result.Events.Where(e=>e.Kind==BattleFlowEventKind.UnitAdded));
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.UnitAdded);
         Assert.Equal(2,result.Snapshot.Units.Count(u=>u.Slot.Side==BattleSide.Enemy));
     }
 

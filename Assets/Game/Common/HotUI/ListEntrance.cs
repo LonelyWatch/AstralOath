@@ -1,27 +1,28 @@
-using System.Threading.Tasks;
 using AstralOath.Client.Core;
 using UnityEngine;
 
 namespace AstralOath.Client.Common
 {
-    // Animate the viewport, never the scroll position or the pooled cards. A tab change
-    // restores the old viewport synchronously, before a second opening can claim it.
+    // 只移动视口，保持 ScrollRect 的滚动位置和复用卡片坐标不变。
     public sealed class ListEntrance
     {
         private readonly BindingScope owner;
         private RectTransform target;
         private CanvasGroup group;
-        private Vector2 origin, applied;
-        private float opacity;
+        private Vector2 origin, applied, translation;
+        private float opacity, duration, initial, progress;
         private bool blocksRaycasts;
-        private int revision;
+        private int lastFrame;
 
+        // 将动画绑定到页面。owner（BindingScope）是本次打开的作用域，构造函数无返回值。
         public ListEntrance(BindingScope owner)
         {
             this.owner = owner;
             owner.Add(Stop);
         }
 
+        // 播放列表进场。viewport（RectTransform）为视口，offset（Vector2）为起始偏移，
+        // seconds（float）为时长秒数，initialOpacity（float）为起始透明度比例。返回 void。
         public void Play(RectTransform viewport, Vector2 offset, float seconds, float initialOpacity = 1f)
         {
             Stop();
@@ -32,34 +33,44 @@ namespace AstralOath.Client.Common
             if (!viewport.TryGetComponent(out group)) group = viewport.gameObject.AddComponent<CanvasGroup>();
             opacity = group.alpha;
             blocksRaycasts = group.blocksRaycasts;
-            // ScrollRect measures pointer displacement in viewport space. A moving
-            // viewport can otherwise turn even a stationary press into a scroll.
             if (offset != Vector2.zero) group.blocksRaycasts = false;
-            _ = MoveAsync(revision, offset, seconds, Mathf.Clamp01(initialOpacity));
+            translation = offset;
+            duration = seconds;
+            initial = Mathf.Clamp01(initialOpacity);
+            progress = 0f;
+            lastFrame = Time.frameCount;
+            // 确保布局队列先注册。首次激活时同一帧可能因尺寸和字体多次重排。
+            UnityEngine.UI.CanvasUpdateRegistry.IsRebuildingLayout();
+            Canvas.willRenderCanvases += Present;
+            Present();
         }
 
-        private async Task MoveAsync(int mine, Vector2 offset, float seconds, float initial)
+        // 布局后按当前帧进度覆盖视口，同帧再次渲染只还原偏移。无参数，返回 void。
+        private void Present()
         {
-            double start = Time.unscaledTimeAsDouble;
-            float progress = 0f;
-            while (mine == revision && target && target.gameObject.activeInHierarchy && !owner.Token.IsCancellationRequested)
+            if (!target || !group || !target.gameObject.activeInHierarchy || owner.Token.IsCancellationRequested)
             {
-                // A resize or layout pass may have replaced the last animated position.
-                if (target.anchoredPosition != applied) origin = target.anchoredPosition;
-                float remaining = (1f - progress) * (1f - progress);
-                applied = origin + offset * remaining;
-                target.anchoredPosition = applied;
-                if (group) group.alpha = opacity * Mathf.Lerp(1f, initial, remaining);
-                if (progress >= 1f) break;
-                await Task.Yield();
-                progress = WindowFade.CurtainProgress(progress, (float)((Time.unscaledTimeAsDouble - start) / seconds));
+                Stop();
+                return;
             }
-            if (mine == revision) Stop();
+            if (target.anchoredPosition != applied) origin = target.anchoredPosition;
+            if (lastFrame != Time.frameCount)
+            {
+                lastFrame = Time.frameCount;
+                // 首次加载的长帧也需保留过渡，单帧最多推进五分之一。
+                progress = Mathf.Min(1f, progress + Mathf.Min(.2f, Time.unscaledDeltaTime / duration));
+            }
+            if (progress >= 1f) { Stop(); return; }
+            float remaining = 1f - Mathf.SmoothStep(0f, 1f, progress);
+            applied = origin + translation * remaining;
+            target.anchoredPosition = applied;
+            group.alpha = opacity * Mathf.Lerp(1f, initial, remaining);
         }
 
+        // 切页、完成或销毁时撤销订阅，恢复页面原有坐标、透明度和输入状态。无参数，返回 void。
         public void Stop()
         {
-            ++revision;
+            Canvas.willRenderCanvases -= Present;
             if (target && target.anchoredPosition == applied) target.anchoredPosition = origin;
             if (group)
             {

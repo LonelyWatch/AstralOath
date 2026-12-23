@@ -14,7 +14,7 @@
 
 誓约单抽与再次单抽优先使用服务端返回的免费次数。常规书签价格仍显示，免费报价为零。每日基础次数与邮件奖励合计显示在气泡中，用尽后隐藏。十连不使用免费次数。免费资格过期或刷新时重新查询，不会自动改为付费抽取。
 
-愿望单的可选范围取服务端候选列表，限时英雄不从图鉴补入。筛选复用英雄背包的 `RosterFilterControls` 和预制体。选中与移除操作复用相同物品的按钮和图片。单独更新预制体可运行 `AstralOath.Editor.ArenaUiBuilder.GenerateWishFilterOnly`。回归入口为 `SummonOfferTests`、`SummonClarityTests`、`SummonMoonTests` 和 `SummonOnlineTests`。
+愿望单的可选范围取服务端候选列表，限时英雄不从图鉴补入。筛选复用英雄背包的 `RosterFilterControls` 和预制体。选中与移除操作复用相同物品的按钮和图片。英雄、神器分别限选七项。超限时通过 `GameToastBinder` 在弹窗上方显示底部提示，保留已选内容和数量栏的显示状态。单独更新预制体可运行 `AstralOath.Editor.ArenaUiBuilder.GenerateWishFilterOnly`。回归入口为 `SummonOfferTests`、`SummonClarityTests`、`SummonMoonTests` 和 `SummonOnlineTests`。
 
 ## 誓约召唤文字与底板
 
@@ -38,13 +38,15 @@
 
 ## 召唤结果
 
-单抽和十连共用结果卡。点击卡片时，`SummonWindowBinder.OpenInformation` 根据奖励类型和模板 ID 打开通用英雄或神器信息窗。关闭后仍显示同一批结果，保留原卡池的再次召唤报价。获得动画由抽取流程控制，神秘池的放大镜仍可单独预览。
+单抽和十连共用结果卡。点击卡片时，`SummonWindowBinder.OpenInformation` 根据奖励类型和模板 ID 打开通用英雄或神器信息窗。关闭后仍显示同一批结果，保留原卡池的再次召唤报价。获得动画只由实抽结果触发。
+
+召唤确认框用 `ItemFrames.Resolve` 根据通用物品编号选择底框。誓约书签、神秘奖牌和银河书签分别使用 `bookmarks`、`mysticMedals` 和 `galaxyBookmarks`。在 Unity 中运行 `AstralOath.Editor.ArenaUiBuilder.RefreshSummonItemFrames` 可单独更新召唤预制体的 `confirmFrame` 和五种品质底图绑定。
 
 ## 神秘召唤
 
 在[卡池配置](../../../../Server/Host/Summon/SummonBanners.json)的 `moonlight` 下启用 `selectByStars`。把同一期的光暗英雄放进 `featuredHeroes`，星级从英雄目录读取。首期为仆人克萝爱（`c2049`）和不法之徒克罗泽（`c2036`）。修改配置后重新构建服务端。示例、分档权重、保底上限和切换接口见[服务端说明](../../../../Server/Host/Summon/README.md#神秘召唤)。
 
-右侧两张头像分别显示五星、四星已选人选，光圈标明当前保底档。每档只有一名英雄时人选固定，仍可点另一档头像切换保底。多人时点头像后在同星级候选中预选，点击“选择”才保存。左右拖动可查看超出一屏的候选，放大镜仅预览。切换保底档或更换人选保留已有进度。单抽消耗 50 神秘奖牌，十连 500。主画面只轮播已选的两名英雄，确认框始终显示当前保底目标。若其他会话已换人，旧报价失效。
+右侧两张头像分别显示五星、四星已选人选，光圈标明当前保底档。每档只有一名英雄时人选固定，仍可点另一档头像切换保底。多人时点头像后在同星级候选中预选，点击“选择”才保存。左右拖动可查看超出一屏的候选。点击任一头像下的放大镜打开该英雄的通用信息窗，关闭后保留原来的卡池、人选和保底档。切换保底档或更换人选保留已有进度。单抽消耗 50 神秘奖牌，十连 500。主画面只轮播已选的两名英雄，确认框始终显示当前保底目标。若其他会话已换人，旧报价失效。
 
 <a id="银河召唤"></a>
 

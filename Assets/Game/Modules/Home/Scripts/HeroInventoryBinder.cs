@@ -50,6 +50,7 @@ namespace AstralOath.Client.Home
         private int loadingRead;
         private Tab tab;
         private ListEntrance listEntrance;
+        private int tabRevision;
         private string classFilter;
         private HeroRosterPortrait portrait;
         private readonly CharacterUiArt characterArt;
@@ -95,6 +96,9 @@ namespace AstralOath.Client.Home
 
         public Task OpenAsync(bool roster, BindingScope scope) => OpenAsync(roster, scope, null, null);
 
+        // 打开英雄或背包页。roster（bool）选择英雄页，scope（BindingScope）约束页面生命周期，
+        // initialHeroes（HeroInventorySnapshot）、initialArtifacts（ArtifactInventorySnapshot）和
+        // initialEquipment（EquipmentInventorySnapshot）为可选的初始清单。返回 Task 表示首次装载完成。
         public async Task OpenAsync(bool roster, BindingScope scope, HeroInventorySnapshot initialHeroes,
             ArtifactInventorySnapshot initialArtifacts, EquipmentInventorySnapshot initialEquipment = null)
         {
@@ -170,10 +174,12 @@ namespace AstralOath.Client.Home
             SetExpanded(false);
             artifacts?.Bind(scope);
             equipment?.Bind(scope);
+            // 只允许首次打开的英雄页触发首次进场。无参数，返回 Task 表示英雄读取结束。
             async Task LoadHeroes()
             {
+                int revision = tabRevision;
                 await ReloadAsync(scope.Token,initialHeroes);
-                if (!roster && tab == Tab.Heroes && !scope.Token.IsCancellationRequested)
+                if (!roster && revision == tabRevision && tab == Tab.Heroes && !scope.Token.IsCancellationRequested)
                     RevealBagList(Tab.Heroes);
             }
             await Task.WhenAll(LoadHeroes(),
@@ -251,23 +257,28 @@ namespace AstralOath.Client.Home
                 Refresh(resetScroll: true);
         }
 
+        // 切换背包分类。next（Tab）为目标分类，token（CancellationToken）随页面取消，返回 Task 表示当前分类已刷新。
         private async Task SelectTab(Tab next, CancellationToken token)
         {
             if (tab == next) return;
+            int revision = ++tabRevision;
             listEntrance.Stop();
             tab = next;
             classFilter = "all";
             if (next != Tab.Artifacts) artifacts?.HideTab();
             if (next != Tab.Equipment) equipment?.Hide();
             Refresh(resetScroll: true);
-            if (next == Tab.Artifacts && artifacts != null) await artifacts.ShowTabAsync(token);
+            // 神器页同步展示缓存，随后才返回刷新结果。只在视口首次出现时播放，回包不重播。
+            Task refresh = next == Tab.Artifacts && artifacts != null ? artifacts.ShowTabAsync(token) : Task.CompletedTask;
             if (next == Tab.Equipment) equipment?.Show(false,null);
             if (next == Tab.Materials || next == Tab.Tools) await LoadGrowthBag(token);
-            if (token.IsCancellationRequested || tab != next) return;
-            RefreshBagTopBar();
+            if (token.IsCancellationRequested || tabRevision != revision) return;
             RevealBagList(next);
+            await refresh;
+            if (!token.IsCancellationRequested && tabRevision == revision) RefreshBagTopBar();
         }
 
+        // 播放当前背包页的列表进场。selectedTab（Tab）为可见分类，返回 void，不改变滚动位置。
         private void RevealBagList(Tab selectedTab)
         {
             var root = view.Root.GetComponent<BindingMap>();

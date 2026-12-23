@@ -24,8 +24,9 @@ namespace AstralOath.Client.Tests
                     ? "Res/Prefab/ArenaTower.prefab" : "Configs/ArenaZhHans.json")));
         }
 
+        // 满队时同名英雄替换原位置。无参数，返回 IEnumerator 供配队测试执行。
         [UnityTest]
-        public IEnumerator AnotherCopyReplacesTheSameHeroInItsOriginalSlotEvenWhenTheSquadIsFull() => Run(async f =>
+        public IEnumerator AnotherCopyReplacesTheSameHeroInItsOriginalSlotEvenWhenTheSquadIsFull() => Run(f =>
         {
             f.Focus("copy"); f.Click("rosterAction");
             Assert.That(f.Slots, Is.EqualTo(new[] { "copy", "mercedes", "angelica", "rose" }));
@@ -33,8 +34,9 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Slots, Is.EqualTo(new[] { "", "mercedes", "angelica", "rose" }));
         });
 
+        // 换入空槽时移走旧实例。无参数，返回 IEnumerator 供配队测试执行。
         [UnityTest]
-        public IEnumerator PlacingAnotherCopyIntoAnEmptySlotMovesTheHeroAndKeepsTheRequestedInstance() => Run(async f =>
+        public IEnumerator PlacingAnotherCopyIntoAnEmptySlotMovesTheHeroAndKeepsTheRequestedInstance() => Run(f =>
         {
             f.Click("position3"); f.Click("remove3");
             f.Focus("copy"); f.Click("position3");
@@ -42,8 +44,9 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Saves, Is.EqualTo(2));
         });
 
+        // 重复阵容修复前不能开战或自动保存。无参数，返回 IEnumerator 供配队测试执行。
         [UnityTest]
-        public IEnumerator ExistingDuplicatePresetIsBlockedUntilThePlayerRepairsItWithoutAutomaticWrites() => Run(async f =>
+        public IEnumerator ExistingDuplicatePresetIsBlockedUntilThePlayerRepairsItWithoutAutomaticWrites() => Run(f =>
         {
             f.Choose(2);
             Assert.That(f.Overlay.Require<GameButton>("confirm").interactable, Is.False);
@@ -57,24 +60,27 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Starts, Is.EqualTo(1));
         });
 
+        // 替换一份实例即可清理同定义的多份重复。无参数，返回 IEnumerator 供配队测试执行。
         [UnityTest]
-        public IEnumerator ReplacingACopyRepairsEveryExistingDuplicateOfThatDefinition() => Run(async f =>
+        public IEnumerator ReplacingACopyRepairsEveryExistingDuplicateOfThatDefinition() => Run(f =>
         {
             f.Choose(3); f.Focus("fresh"); f.Click("rosterAction");
             Assert.That(f.Slots, Is.EqualTo(new[] { "fresh", "", "", "mercedes" }));
             Assert.That(f.Overlay.Require<GameButton>("confirm").interactable, Is.True);
         });
 
-        private static IEnumerator Run(Func<Fixture, Task> exercise)
+        // exercise（Action<Fixture>）为页面开启后的同步检查。返回 IEnumerator，等待异步装载并传递断言异常。
+        private static IEnumerator Run(Action<Fixture> exercise)
         {
             var work = Exercise();
             while (!work.IsCompleted) yield return null;
             work.GetAwaiter().GetResult();
+            // 创建配队页面并在检查结束后释放。无参数，返回 Task 表示本次测试完成。
             async Task Exercise()
             {
                 using var f = new Fixture();
                 await f.Open();
-                await exercise(f);
+                exercise(f);
             }
         }
 

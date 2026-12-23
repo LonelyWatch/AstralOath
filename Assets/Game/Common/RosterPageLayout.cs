@@ -90,6 +90,7 @@ namespace AstralOath.Client.Common
             }
             finally{applying=false;}
         }
+        // 计算英雄页各分区占用的控件。write（bool）为真时写入布局，返回 RectTransform[] 供布局所有权校验。
         private RectTransform[] Layout(bool write)
         {
             if(!bindings)throw new InvalidOperationException("Roster layout bindings are missing.");
@@ -172,7 +173,12 @@ namespace AstralOath.Client.Common
                     if(write)Place(arrow,root,new Vector2(13.65f,9.45f),root.rect.min+new Vector2(root.rect.width*.224f,root.rect.height*(1-top-.018f)),Vector2.one*.5f,Vector2.one*.5f);
                 }
                 var sets=Role(root,"Active equipment sets");Rect(sets,root,.072f,.855f,.215f,.113f);
-                for(int i=0;i<3;i++){Rect(Image("heroSetIcon"+i),sets,0,i/3f+.025f,.074f,.265f);Rect(Text("heroSetLabel"+i),sets,.105f,i/3f,.89f,.32f);}
+                // 三行共用同一比例，已激活与空槽居中对齐，徽章高度占行距的 93%。
+                for(int i=0;i<3;i++)
+                {
+                    Rect(Image("heroSetIcon"+i),sets,0,(i+.035f)/3f,.098f,.31f);
+                    Rect(Text("heroSetLabel"+i),sets,.118f,i/3f,.877f,.32f);
+                }
                 var name=(RectTransform)Text("detailName").parent;Rect(name,root,.072f,.155f,.338f,.062f);for(int i=0;i<6;i++)Add(Image("detailStar"+i));
                 var level=bindings.Require<BindingMap>("overviewLevel");var levelRoot=(RectTransform)level.transform;Rect(levelRoot,root,.072f,.259f,.109f,.055f);Area(levelRoot,"Level prefix",0,0,.278f,1);Rect(level.Require<GameText>("value").rectTransform,levelRoot,.263f,0,.9f,1);
                 var traits=(RectTransform)Image("detailElement").parent;Rect(traits,root,.0705f,.110f,.33f,.054f);

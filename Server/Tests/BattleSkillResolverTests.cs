@@ -36,13 +36,15 @@ public sealed class BattleSkillResolverTests
         Assert.Equal(2676, EpicSevenCombatMath.Damage(1000, 0, 1, 10000, 10000, 0, 0, 1, BattleHitKind.Crushing, 15000));
     }
 
+    /// <summary>确认闪避规则变更后旧版本指令在修改战斗状态前被拒绝。无参数。</summary>
+    /// <returns>void，无返回值，由断言验证规则版本和快照。</returns>
     [Fact]
-    public void CrushingHitRuleRejectsPriorVersionCommandsBeforeAnyMutation()
+    public void EvasionRuleRejectsPriorVersionCommandsBeforeAnyMutation()
     {
         var match = BattlePreviewFactory.Create("crushing", 1, ReadCatalog());
         var before = match.Snapshot;
-        Assert.Equal(38u, before.RulesVersion);
-        var obsolete = new BattleSkillCommand(before.BattleId, 37, 1, "prior", before.CurrentActorId, "c1001.s1", null);
+        Assert.Equal(39u, before.RulesVersion);
+        var obsolete = new BattleSkillCommand(before.BattleId, 38, 1, "prior", before.CurrentActorId, "c1001.s1", null);
         Assert.Equal(BattleCommandStatus.WrongRulesVersion, match.Submit(obsolete).Status);
         Assert.Same(before, match.Snapshot);
     }

@@ -49,29 +49,30 @@ public sealed class BattleB08RulesTests
         Assert.Empty(result.Snapshot.GetUnit("hero").Statuses);
     }
 
+    /// <summary>验证三种技能转移减益均按目标检查闪避，命中后仍检查免疫和抗性。</summary>
+    /// <param name="operation">string，转移减益的配置操作。</param>
+    /// <param name="defense">BattleStatusKind，目标拥有的防御增益。</param>
+    /// <param name="reason">BattleEffectRejection，预期的拒绝原因。</param>
+    /// <returns>void，无返回值，由断言验证状态及拒绝事件。</returns>
     [Theory]
-    [InlineData("transfer_debuff_after_attack", false, false, true)]
-    [InlineData("transfer_debuff_after_attack", true, false, false)]
-    [InlineData("transfer_debuff_after_attack", false, true, false)]
-    [InlineData("transfer_debuff_all", false, false, false)]
-    public void PostAttackTransferBypassesOnlyMissWhileLegacyTransferKeepsItsHitGate(string operation, bool immune, bool resistance, bool expected)
+    [InlineData("transfer_debuff_after_attack", BattleStatusKind.EvasionUp, BattleEffectRejection.Missed)]
+    [InlineData("transfer_debuff_after_attack", BattleStatusKind.Immunity, BattleEffectRejection.Blocked)]
+    [InlineData("transfer_debuff_after_attack", BattleStatusKind.EffectResistanceUp, BattleEffectRejection.Resisted)]
+    [InlineData("transfer_debuff_all", BattleStatusKind.EvasionUp, BattleEffectRejection.Missed)]
+    [InlineData("transfer_debuff_shared", BattleStatusKind.EvasionUp, BattleEffectRejection.Missed)]
+    public void PostAttackTransferChecksEvasionImmunityAndResistance(string operation, BattleStatusKind defense, BattleEffectRejection reason)
     {
-        bool observed = false;
-        for (ulong seed = 1; seed <= 32; ++seed)
-        {
-            var skill = S("hero.s3", 3, "one_enemy", true);
-            var defense = S("enemy.s2", 2, "passive");
-            var data = D([skill, defense], [E(skill.id, 1, "impact", "damage"), E(skill.id, 2, "impact", "forced_miss", "self", 1),
-                E(skill.id, 3, "after_attack", operation, value: operation == "transfer_debuff_all" ? 10 : 0),
-                E(defense.id, 1, "passive", "passive_effect_resistance_fixed", "self", resistance ? 20000 : 0)]);
-            var match = F(data, seed: seed);
-            Seed(match, "hero", BattleStatusKind.Unhealable, 3);
-            if (immune) Seed(match, "enemy", BattleStatusKind.Immunity, 2);
-            var result = Act(match, skill.id, "enemy");
-            Assert.Equal(BattleHitKind.Miss, Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Damage).HitKind);
-            observed |= result.Snapshot.GetUnit("enemy").GetStatus(BattleStatusKind.Unhealable) != null;
-        }
-        Assert.Equal(expected, observed);
+        var skill = S("hero.s3", 3, "one_enemy", true);
+        var data = D([skill], [E(skill.id, 1, "impact", "damage"),
+            E(skill.id, 2, "after_attack", operation, value: operation == "transfer_debuff_after_attack" ? 0 : 2)]);
+        var match = F(data);
+        Seed(match, "hero", BattleStatusKind.Unhealable, 3);
+        Seed(match, "enemy", defense, 2, defense == BattleStatusKind.EffectResistanceUp ? 20000 : 10000);
+        var result = Act(match, skill.id, "enemy");
+        Assert.Null(result.Snapshot.GetUnit("enemy").GetStatus(BattleStatusKind.Unhealable));
+        Assert.NotNull(result.Snapshot.GetUnit("hero").GetStatus(BattleStatusKind.Unhealable));
+        Assert.Single(result.Events, e => e.TargetId == "enemy" && e.StatusKind == BattleStatusKind.Unhealable &&
+            e.Kind == BattleFlowEventKind.EffectRejected && e.EffectRejection == reason);
     }
     [Theory]
     [InlineData(false)]

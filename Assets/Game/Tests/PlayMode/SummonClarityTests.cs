@@ -100,6 +100,30 @@ namespace AstralOath.Client.Tests
                 configure?.Invoke(initial);
                 binder.OpenAsync(scope, initial).GetAwaiter().GetResult();
             }
+            // 记录放大镜请求的通用英雄详情。无参数，返回 List<string>，保存实际打开的英雄编号。
+            internal System.Collections.Generic.List<string> ObserveInspections()
+            {
+                var opened = new System.Collections.Generic.List<string>();
+                binder.OpenInformation = (hero, id, token) =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    Assert.That(hero, Is.True, "英雄放大镜不应打开神器信息");
+                    opened.Add(id);
+                    return Task.CompletedTask;
+                };
+                return opened;
+            }
+
+            // 校验确认页采用通用物品底框。string id 为通用物品编号，返回 void，底框不一致时测试失败。
+            internal void AssertCurrencyFrame(string id)
+            {
+                var art = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/ItemTooltip.prefab").GetComponent<BindingMap>();
+                var tile = map.Require<Image>("confirmFrame");
+                Assert.That(tile.isActiveAndEnabled, Is.True);
+                Assert.That(tile.transform.parent, Is.SameAs(map.Require<Image>("confirmCoin").transform.parent));
+                Assert.That(tile.sprite, Is.SameAs(ItemFrames.Resolve(art, id)), id);
+            }
+
             internal RawImage Image(int index) => map.Require<RawImage>("wishHero" + index);
             internal IEnumerator WaitForBanner()
             {
@@ -153,6 +177,7 @@ namespace AstralOath.Client.Tests
                 System.Collections.Generic.IReadOnlyDictionary<string, string>> { ["zh-Hans"] = rows }, "zh-Hans", "ja", "ja");
         }
 
+        // 验证神秘、誓约和再次召唤的货币、价格及底框。无参数，返回 IEnumerator，按帧驱动界面并执行断言。
         [UnityTest, Timeout(60000)]
         public IEnumerator MysticQuotesUseOnlyMedalsAndRestoreCovenantAndRepeat()
         {
@@ -227,6 +252,7 @@ namespace AstralOath.Client.Tests
             Assert.That(Coin("singleCoin"), Is.SameAs(medal));
             Assert.That(Coin("tenCoin"), Is.SameAs(medal));
             Assert.That(Coin("confirmCoin"), Is.SameAs(medal));
+            page.AssertCurrencyFrame("mysticMedals");
             Assert.That(Label("singlePrice"), Is.EqualTo("50"));
             Assert.That(Label("tenPrice"), Is.EqualTo("500"));
             Assert.That(Label("confirmCost"), Is.EqualTo("500"));
@@ -276,6 +302,7 @@ namespace AstralOath.Client.Tests
             Click("single");
             Assert.That(Quote().payment, Is.EqualTo("bookmarks"));
             Assert.That(Coin("confirmCoin"), Is.SameAs(Coin("normalCoin")));
+            page.AssertCurrencyFrame("bookmarks");
             Assert.That(Label("confirmCost"), Is.EqualTo("5"));
             Click("confirmNo");
             yield return null;
@@ -300,6 +327,7 @@ namespace AstralOath.Client.Tests
             CheckRavi();
         }
 
+        // 验证放大镜和结果卡共用详情界面且保持召唤状态。无参数，返回 IEnumerator，按帧驱动界面并执行断言。
         [UnityTest, Timeout(60000)]
         public IEnumerator MixedResultsOpenCatalogAndKeepTheSameReceipt()
         {
@@ -356,6 +384,19 @@ namespace AstralOath.Client.Tests
                 Canvas.ForceUpdateCanvases();
                 render.Capture(new AnchorRenderScope.Frame { state = state, crop = new Rect(0, 0, 1920, 1080) }, output, null);
             }
+
+            yield return null;
+            page.map.Require<GameButton>("moonInspect").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(opened, Is.TypeOf<HeroInformation>());
+            var inspected = opened.Root.GetComponent<BindingMap>();
+            Assert.That(inspected.Require<GameText>("name").text, Is.EqualTo(page.map.Require<GameText>("moonName").text));
+            Assert.That(page.map.Require<GameObject>("revealPanel").activeSelf, Is.False);
+            Capture("MysticHeroInformation");
+            inspected.Require<GameButton>("close").onClick.Invoke();
+            yield return null;
+            Assert.That(opened, Is.Null);
+            Assert.That(page.map.Require<GameObject>("moonPanel").activeInHierarchy, Is.True);
 
             var receipt = new SummonReceipt
             {

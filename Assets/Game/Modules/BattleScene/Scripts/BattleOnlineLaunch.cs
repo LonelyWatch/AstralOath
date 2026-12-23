@@ -124,10 +124,10 @@ namespace AstralOath.Client.BattleScene
 
         public static bool IsActive => loading || sceneHandle != null || activePreparation != null || pendingAssetCleanup != null || onlineScene.IsValid() && onlineScene.isLoaded;
 
-        // The additive scene owns UI outside the startup canvas. TMP must disable its
-        // submeshes while the application's asset scope still owns their materials.
+        // 无参数，返回 void。关闭前先交回监听器，再趁应用仍持有材质时隐藏叠加场景的 TMP 子网格。
         public static void HideSceneForShutdown()
         {
+            RestoreHomeAudio();
             if (!onlineScene.IsValid() || !onlineScene.isLoaded) return;
             foreach (var root in onlineScene.GetRootGameObjects())
                 if (root.activeSelf) root.SetActive(false);
@@ -628,14 +628,15 @@ namespace AstralOath.Client.BattleScene
                 await ExitAsync();
         }
 
+        // 无参数，返回 void。关闭失败时恢复大厅显示与音频，保留原场景和资源句柄供重试。
         public static void RestoreHomeAfterFailedShutdown()
         {
-            // Keep the failed scene/media handle owned, but make the retained
-            // home UI visible so an explicit close can be retried.
+            RestoreHomeAudio();
             foreach (var item in SuspendedHome)
                 if (item) item.enabled = true;
         }
 
+        // BattleEntryTransition gate 为入场幕布，返回 void。等待阵容时只停用大厅交互和非幕布画布。
         private static void SuspendHome(BattleEntryTransition gate)
         {
             if (!home.IsValid() || !home.isLoaded) return;
@@ -644,14 +645,30 @@ namespace AstralOath.Client.BattleScene
             {
                 Suspend(root.GetComponentsInChildren<Canvas>().Where(canvas => canvas != curtain));
                 Suspend(root.GetComponentsInChildren<EventSystem>());
+            }
+        }
+
+        // 无参数，返回 void。在战斗根对象激活的同一帧交接画面和音频，避免加载期间没有监听器。
+        private static void SuspendHomeCameras()
+        {
+            if (!home.IsValid() || !home.isLoaded) return;
+            foreach (var root in home.GetRootGameObjects())
+            {
+                Suspend(root.GetComponentsInChildren<Camera>());
                 Suspend(root.GetComponentsInChildren<AudioListener>());
             }
         }
 
-        private static void SuspendHomeCameras()
+        // 无参数，返回 void。隐藏或异步卸载前把音频交回先前启用的大厅监听器，不提前恢复大厅画面与输入。
+        private static void RestoreHomeAudio()
         {
-            if (!home.IsValid() || !home.isLoaded) return;
-            foreach (var root in home.GetRootGameObjects()) Suspend(root.GetComponentsInChildren<Camera>());
+            var listener = SuspendedHome.OfType<AudioListener>().FirstOrDefault(item => item && item.gameObject.activeInHierarchy);
+            if (!listener || listener.enabled) return;
+            if (onlineScene.IsValid() && onlineScene.isLoaded)
+                foreach (var root in onlineScene.GetRootGameObjects())
+                    foreach (var battleListener in root.GetComponentsInChildren<AudioListener>())
+                        if (battleListener.isActiveAndEnabled) battleListener.enabled = false;
+            listener.enabled = true;
         }
 
         private static void Suspend(IEnumerable<Behaviour> components)
@@ -677,8 +694,10 @@ namespace AstralOath.Client.BattleScene
             owned?.Dispose();
         }
 
+        // bool finishAssets 表示是否等待资源清理，返回 Task 表示场景卸载及所选清理阶段完成。
         private static async Task UnloadAsync(bool finishAssets = true)
         {
+            RestoreHomeAudio();
             if (home.IsValid() && home.isLoaded) SceneManager.SetActiveScene(home);
             if (sceneHandle != null)
                 await sceneHandle.UnloadAsync();

@@ -21,6 +21,76 @@ namespace AstralOath.Client.Tests
 {
     public sealed class BagToolsTests
     {
+        // 验证缓存内容与延迟返回的神器清单共用一次进场。无参数，返回 IEnumerator 驱动真实预制体切页。
+        [UnityTest, Timeout(30000)]
+        public IEnumerator ArtifactRefreshDoesNotReplayTheEntranceOnReceipt()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            using var scope = new BindingScope(default);
+            using var api = new ArtifactInventoryApi(new Uri("http://127.0.0.1:1/"),
+                _ => throw new InvalidOperationException("Unexpected artifact request"),scope.Token);
+            const string home = "Assets/Game/Modules/Home/";
+            var root = Object.Instantiate(Assets.LoadAssetAtPath<GameObject>(home+"Res/Prefab/HeroInventory.prefab"), render.Root.transform,false);
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(view,new object[]{root});
+            var pending = new TaskCompletionSource<ArtifactInventorySnapshot>();
+            var binder = new HeroInventoryBinder(view,Assets.LoadAssetAtPath<HomeHeroArt>(home+"Configs/HomeHeroArt.asset"),
+                Art.Open(scope),SummonClarityTests.Chinese(),_ => throw new InvalidOperationException("Unexpected hero request"),
+                () => Task.CompletedTask, Assets.LoadAssetAtPath<ArtifactArtCatalog>(home+"Configs/ArtifactArtCatalog.asset"),api,_=>pending.Task);
+            var cached = new ArtifactInventorySnapshot{capacity=400,artifacts=Array.Empty<ArtifactInventoryItem>(),materials=new ArtifactInventoryMaterials()};
+            var open = binder.OpenAsync(false,scope,new HeroInventorySnapshot{capacity=1000,heroes=Array.Empty<HeroInventoryItem>()},cached);
+            while (!open.IsCompleted) yield return null;
+            open.GetAwaiter().GetResult();
+            var page = root.GetComponent<BindingMap>();
+            page.Require<GameButton>("tabArtifacts").onClick.Invoke();
+            var viewport = page.Require<ScrollRect>("artifactItems").viewport;
+            yield return new WaitForSecondsRealtime(.45f);
+            var settled = viewport.anchoredPosition;
+            pending.SetResult(cached);
+            yield return null;
+            Assert.That(viewport.anchoredPosition, Is.EqualTo(settled),"回包不应将已显示的列表拉回左侧");
+        }
+
+        // 模拟背包首次布局反复写入视口原点及快速重开。无参数，返回 IEnumerator 验证同帧位置与逐帧收尾。
+        [UnityTest, Timeout(10000)]
+        public IEnumerator BagEntranceSurvivesRepeatedLayoutInOneFrame()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            using var owner = new BindingScope(default);
+            var viewport = new GameObject(NodeLabel.Format("Bag test list"), typeof(RectTransform), typeof(CanvasGroup));
+            var rect = (RectTransform)viewport.transform;
+            rect.SetParent(render.Root.transform, false);
+            var group = viewport.GetComponent<CanvasGroup>();
+            var entrance = new ListEntrance(owner);
+            var origin = new Vector2(35,6);
+            rect.anchoredPosition = origin;
+            for (int i=0;i<3;i++)
+            {
+                entrance.Play(rect, Vector2.left*100, .18f, .45f);
+                Assert.That(rect.anchoredPosition, Is.EqualTo(origin+Vector2.left*100));
+                rect.anchoredPosition = origin;
+                Canvas.ForceUpdateCanvases();
+                Assert.That(rect.anchoredPosition, Is.EqualTo(origin+Vector2.left*100), "重排不能提前露出终点");
+                yield return null;
+            }
+            // BatchMode 下 90 帧可能只花 30ms，按实际时长约束进场，仍逐帧断言。
+            double deadline = Time.realtimeSinceStartupAsDouble + 1;
+            while (!group.blocksRaycasts && Time.realtimeSinceStartupAsDouble < deadline)
+            {
+                float previous = rect.anchoredPosition.x;
+                float alpha = group.alpha;
+                yield return null;
+                Assert.That(rect.anchoredPosition.x - previous, Is.InRange(-.001f,30f));
+                Assert.That(group.alpha, Is.GreaterThanOrEqualTo(alpha-.001f));
+            }
+            Assert.That(rect.anchoredPosition, Is.EqualTo(origin));
+            Assert.That(group.blocksRaycasts, Is.True);
+            entrance.Play(rect, Vector2.left*100, .18f);
+            owner.Dispose();
+            Canvas.ForceUpdateCanvases();
+            Assert.That(rect.anchoredPosition, Is.EqualTo(origin));
+        }
+
         [UnityTest, Timeout(60000)]
         public IEnumerator EquipmentToolbarUsesScoreAndRetainsTheFilteredInventory()
         {

@@ -226,6 +226,7 @@ namespace AstralOath.Client.Tests
             state.banners = new[] { state.banners[0], ravi, mystic, Galaxy() };
         }
 
+        // 验证切换保底档时两位固定英雄的头像和信息入口。Vector2Int size 为测试分辨率，返回 IEnumerator，按帧驱动界面并执行断言。
         [UnityTest, Timeout(60000)]
         public IEnumerator FixedHeroesKeepTheirIdentityWhenTheGuaranteeChanges([ValueSource(nameof(Sizes))] Vector2Int size)
         {
@@ -267,11 +268,11 @@ namespace AstralOath.Client.Tests
             if (current.isActiveAndEnabled && current.IsInteractable()) ui.Click(current);
             yield return page.WaitForBanner();
             Assert.That(ui.Visible("MoonChoices"), Is.Null);
+            var opened = page.ObserveInspections();
             ui.Click("moonInspect2");
             yield return null;
-            Assert.That(ui.Text("revealName"), Is.EqualTo("不法之徒克罗泽"));
-            ui.Click("next");
-            yield return null;
+            CollectionAssert.AreEqual(new[] { "c2036" }, opened);
+            Assert.That(page.map.Require<GameObject>("revealPanel").activeSelf, Is.False);
             ui.Click("moonSelect2");
             yield return page.WaitForBanner();
             yield return null;
@@ -457,6 +458,7 @@ namespace AstralOath.Client.Tests
             Assert.That(ui.Text("confirmCost"), Is.EqualTo("5"));
             Assert.That(ui.Text("confirmPrompt"), Does.Contain("银河书签"));
             Assert.That(page.map.Require<Image>("confirmCoin").sprite, Is.SameAs(coin));
+            page.AssertCurrencyFrame("galaxyBookmarks");
             ui.Click("confirmNo");
             yield return page.WaitForBanner();
             ui.Click("covenant");

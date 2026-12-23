@@ -471,10 +471,40 @@ namespace AstralOath.Client.Tests
             Assert.That(writes,Is.EqualTo(1));
         }
 
+        // 检查通用费用按钮。width（int）为按钮设计宽度，返回 void，验证布局重算后长金额仍在独立区域内。
+        [TestCase(250)]
+        [TestCase(310)]
+        [TestCase(420)]
+        public void DefaultPurchaseKeepsAmountsInsideThePlate(int width)
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(1920,1080));
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Common/Res/Prefab/Styles/GreenCost/ConfirmButton.prefab"),render.Root.transform,false);
+            var button = (RectTransform)root.transform;
+            button.sizeDelta = new Vector2(width,68);
+            var map = root.GetComponent<BindingMap>();
+            var amount = map.Require<GameText>("cost");
+            amount.text = "2,147,483,647";
+            var plate = map.Require<Image>("costPlate").rectTransform;
+            var icon = map.Require<Image>("costIcon").rectTransform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(button);
+            Canvas.ForceUpdateCanvases();
+            amount.ForceMeshUpdate(true);
+            Assert.That(plate.localPosition.x+plate.rect.xMin-button.rect.xMin, Is.GreaterThan(width*.04f));
+            var rect = amount.rectTransform;
+            Assert.That(rect.localPosition.x+rect.rect.xMin, Is.GreaterThan(icon.localPosition.x+icon.rect.xMax));
+            Assert.That(rect.localPosition.x+rect.rect.xMax, Is.LessThan(plate.localPosition.x+plate.rect.xMax));
+            Assert.That(amount.textInfo.lineCount,Is.EqualTo(1));
+            Assert.That(amount.textInfo.characterCount,Is.EqualTo(amount.text.Length));
+            Assert.That(amount.textBounds.size.x,Is.LessThanOrEqualTo(rect.rect.width+.5f));
+        }
+
+        // 验证普通购买按钮余额不足时仍可读，长金额完整限制在币种图标与底板右缘之间。无参数，返回 void，断言失败即回归。
         [Test]
         public void RegularPurchaseKeepsPriceLegibleAndBlocksAnUnaffordableOrder()
         {
-            var root=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab"));
+            using var render=new AnchorRenderScope(new Vector2Int(1920,1080));
+            var root=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Shop/Res/Prefab/ShopPurchase.prefab"),render.Root.transform,false);
             try
             {
                 var map=root.GetComponent<BindingMap>();
@@ -497,6 +527,21 @@ namespace AstralOath.Client.Tests
                 var plate=map.Require<Image>("costPlate");
                 Assert.That(plate.rectTransform.sizeDelta.y,Is.InRange(33f,39f));
                 Assert.That(plate.material,Is.SameAs(shade.material));
+                var bounds=(RectTransform)button.transform;
+                var token=map.Require<Image>("currencyIcon").rectTransform;
+                var zone=price.rectTransform;
+                float left=plate.rectTransform.anchoredPosition.x+plate.rectTransform.rect.xMin;
+                float right=plate.rectTransform.anchoredPosition.x+plate.rectTransform.rect.xMax;
+                Assert.That(left-bounds.rect.xMin,Is.GreaterThanOrEqualTo(bounds.rect.width*.04f));
+                Assert.That(zone.anchoredPosition.x+zone.rect.xMin,Is.GreaterThanOrEqualTo(token.anchoredPosition.x+token.rect.xMax+1));
+                Assert.That(zone.anchoredPosition.x+zone.rect.xMax,Is.LessThanOrEqualTo(right-5));
+                Canvas.ForceUpdateCanvases();
+                price.text="2,147,483,647";
+                Canvas.ForceUpdateCanvases();
+                price.ForceMeshUpdate(true);
+                Assert.That(price.textInfo.lineCount,Is.EqualTo(1));
+                Assert.That(price.textInfo.characterCount,Is.EqualTo(price.text.Length));
+                Assert.That(price.textBounds.size.x,Is.LessThanOrEqualTo(zone.rect.width+.5f));
             }
             finally {Object.DestroyImmediate(root);}
         }

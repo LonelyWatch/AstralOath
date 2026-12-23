@@ -96,6 +96,8 @@ namespace AstralOath.Client.BattleScene
         internal SourceLayerAnchor? ResolveSourceGlobalPlane(float global,Renderer effect,Func<Material,bool> owns) =>
             ResolveEffectPlane(global,effect,owns,null);
 
+        // 解析外部特效相对遮罩的绘制层。float global 为源深度，Renderer effect 为渲染器，
+        // Func<Material,bool> owns 检查材质归属，string skill 为演出标识。返回 SourceLayerAnchor?，空值保留原层。
         internal SourceLayerAnchor? ResolveEffectPlane(float global,Renderer effect,Func<Material,bool> owns,string skill)
         {
             if(!running)return null;
@@ -105,12 +107,13 @@ namespace AstralOath.Client.BattleScene
             var values=candidates.Select(layer=>Number(layer.Node,"globalZ")).ToArray();
             if(values.Any(value=>!float.IsFinite(value)||value<=0f))throw new InvalidOperationException("Unverified source DARK depth.");
             if(global<values.Min())return null;
-            // The closing white cuts cover same-depth slashes. Leave those in the
-            // authored band without invalidating higher planes in the same group.
+            // int? id 为当前 DARK 节点编号，返回 bool，表示该转场白幕应盖住同深度特效且允许更高层单独排序。
             bool ClosingCut(int? id) => skill switch
             {
                 "c_violetto_m_skill_03" => id is 24 or 38,
                 "c_celine_skill_03" => id == 29,
+                "c_celine_skill_02" => id == 32,
+                "c_politis_skill_03" => id == 12,
                 _ => false
             };
             if(global==1f && candidates.All(layer => Number(layer.Node,"globalZ")==1f &&

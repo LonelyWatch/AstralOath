@@ -73,6 +73,58 @@ namespace AstralOath.Tests
             finally { Application.logMessageReceived -= Watch; }
         }
 
+        // 复现战斗中已支持的合成路径。string id 是施法模板，string graph 是演出标识，string note 是应检查的诊断关键字。
+        // 返回 void，确认整段演出可正常结束，已处理的定位或同层合成不会刷屏。
+        [TestCase("c1112", "c_politis_skill_03", "EFFECT 26")]
+        [TestCase("c1103", "c_celine_skill_02", "EFFECT 45")]
+        [TestCase("c1091", "c_elena_skill_03", "NODE_ANI 11")]
+        public void CoveredStageCuesKeepTheConsoleClear(string id, string graph, string note)
+        {
+            var warnings = new System.Collections.Generic.List<string>();
+            // 记录当前技能的警告。string message 为消息，string trace 为堆栈，LogType level 为级别，返回 void。
+            void Watch(string message, string trace, LogType level)
+            {
+                if (level == LogType.Warning && message.StartsWith(graph + ":", StringComparison.Ordinal))
+                    warnings.Add(message);
+            }
+            Application.logMessageReceived += Watch;
+            try
+            {
+                using var shot = new Shot(id, graph, false, 960, id != "c1103");
+                shot.SeekStage(shot.MainEnd - .01f);
+                if (id == "c1091")
+                    Assert.That(shot.Notes.Any(message => message.Contains("reconstructed screen-center pivot")), Is.True);
+                Assert.That(warnings, Is.Empty);
+                Assert.That(shot.Notes.Where(message => message.Contains("External source plane rejected") ||
+                    message.Contains("Mixed screen/actor") || message.Contains(note + " has no confirmed default location")), Is.Empty);
+            }
+            finally { Application.logMessageReceived -= Watch; }
+        }
+
+        // string targetId 是受击模板，string reaction 是期望使用的原生动作。返回 void，验证首选片段、回退及收尾释放。
+        [TestCase("c1054", "attacked")]
+        [TestCase("c1001", "attacked_damage")]
+        public void VioletImpactUsesTheAvailableReaction(string targetId, string reaction)
+        {
+            using var shot = new Shot("c2074", "c_violetto_m_skill_03", false, 960, targetId: targetId);
+            var target = shot.Targets.Single();
+            var player = (AstralOath.Client.Skeletons.ISkeletonPlayer)target.GetType().GetField("player", Members).GetValue(target);
+            var owner = target.GetType().GetProperty("SourceReactionOwner", Members);
+            bool seen = false;
+            for (int i = 0; i <= 30; i++)
+            {
+                shot.SeekStage(1.45f + i * .025f);
+                if (owner.GetValue(target) == null) continue;
+                Assert.That(player.CurrentAnimation, Is.EqualTo(reaction));
+                seen = true;
+                break;
+            }
+            Assert.That(seen, Is.True, "命中时必须接管目标的受击动作。");
+            Assert.That(shot.Notes.Where(message => message.Contains("is absent on")), Is.Empty);
+            shot.ReleaseStage();
+            Assert.That(owner.GetValue(target), Is.Null);
+        }
+
         [Test]
         public void MaidChloeReturnsWithoutCameraSnap()
         {
@@ -353,6 +405,7 @@ namespace AstralOath.Tests
 
         [TestCase(false, 960), TestCase(true, 960)]
         [TestCase(false, 1260), TestCase(true, 1260)]
+        // 检查追击、命中标记和收尾。right（bool）为施法方向，width（int）为视口宽度，返回 void。
         public void SezChasesTheAirborneTargetAndReleasesItsShot(bool right, int width)
         {
             using var shot = new Shot("c1038", "c_sez_gaien_skill_03", right, width);
@@ -384,6 +437,7 @@ namespace AstralOath.Tests
                 Assert.That(Vector2.Distance(burst, hit), Is.LessThan(.22f));
             }
             shot.Seek(10.6f);
+            Assert.That(shot.Notes.Any(message => message.Contains("Unmapped CFX action 'Fire'")), Is.False);
             Assert.That(caster.enabled && !caster.forceRenderingOff, Is.True);
             Assert.That(enemy.enabled && !enemy.forceRenderingOff, Is.True);
             Assert.That(target.transform.position, Is.EqualTo(slot));
@@ -479,6 +533,7 @@ namespace AstralOath.Tests
         }
 
         [TestCase(false, 960), TestCase(true, 960)]
+        // 逐时刻核对屏幕层月亮与人物位置。right（bool）为施法方向，width（int）为视口宽度，返回 void。
         public void BloodMoonHasteStaysInsideTheMoonDuringTheSkyShot(bool right, int width)
         {
             using var shot = new Shot("c2039", "c_haste_m_skill_03", right, width);
@@ -487,6 +542,7 @@ namespace AstralOath.Tests
             foreach (float at in new[] { 1.33f, 1.58f, 1.93f })
             {
                 shot.Seek(at);
+                Assert.That(shot.Notes.Any(message => message.Contains("Mixed screen/actor")), Is.False);
                 var sky = shot.Effect("haste_m_sk3_bg_b").transform;
                 var moon = shot.AtlasCorners(sky, new Vector2(1940, 951), new Rect(842, 498, 431, 449));
                 Assert.That(moon.Length, Is.EqualTo(4));

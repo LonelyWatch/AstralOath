@@ -28,6 +28,55 @@ namespace AstralOath.Client.Tests
         private FmodCharacterAudioService service;
         private readonly List<ICharacterAudioPlayback> playing = new List<ICharacterAudioPlayback>();
 
+        // 用原事件验证目录声明的缺段只留诊断，其他片段继续播放。无参数，返回 IEnumerator 驱动 FMOD 同步回调。
+        [UnityTest, Timeout(40000)]
+        public IEnumerator DeclaredJapaneseGapsRemainInspectableWithoutWarnings()
+        {
+            var paths = AssetDatabase.GetDependencies(ScenePath, true).Select(global::AstralOath.Editor.AssetNamePaths.Original).ToArray();
+            var json = paths.Single(path => path.EndsWith("/CharacterLab/Configs/catalog.json", StringComparison.Ordinal));
+            var catalog = JsonUtility.FromJson<AudioCatalog>(AssetDatabase.LoadAssetAtPath<TextAsset>(json).text);
+            var actor = catalog.characters.Single(row => row.id == "c2049");
+            var banks = catalog.sharedBanks.Where(key => !key.Contains("/ja/") || key == actor.voiceBankAddress)
+                .ToDictionary(key => key, key => AssetDatabase.LoadAssetAtPath<TextAsset>(
+                    paths.Single(path => Path.GetFileName(path) == Path.GetFileName(key) + ".bytes")));
+            service = new FmodCharacterAudioService(CancellationToken.None) { CapturePerformanceDiagnostics = true };
+            var start = service.InitializeAsync(new SceneBanks(banks), banks.Keys, catalog.missingJapaneseProgrammerKeys, null, 1);
+            while (!start.IsCompleted) yield return null;
+            start.GetAwaiter().GetResult();
+            var core = (FMOD.System)typeof(FmodCharacterAudioService).GetField("core",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(service);
+            Assert.That(core.setOutput(FMOD.OUTPUTTYPE.NOSOUND), Is.EqualTo(FMOD.RESULT.OK));
+            var warnings = new List<string>();
+            Application.LogCallback collect = (message, trace, level) =>
+            {
+                if (level == LogType.Warning && message.Contains("voc_c2049_")) warnings.Add(message);
+            };
+            Application.logMessageReceived += collect;
+            try
+            {
+                string path = actor.skills.Single(row => row.id == "c_chloe_m_skill_03").voiceEventPath;
+                for (int i = 0; i < 4; i++)
+                {
+                    playing.Add(service.PlayEvent(path));
+                    double deadline = Time.realtimeSinceStartupAsDouble + 2.5;
+                    while (service.DiagnosticActivePlaybackCount > 0 && Time.realtimeSinceStartupAsDouble < deadline)
+                    { service.Tick(); yield return null; }
+                    StopOwnedPlaybacks();
+                    service.Tick();
+                    if (warnings.Count > 0) break;
+                }
+                Assert.That(service.IsAvailable, Is.True, service.Diagnostic);
+                Assert.That(warnings, Is.Empty);
+                var keys = service.DiagnosticMissingJapaneseKeys.ToArray();
+                Assert.That(keys, Is.Not.Empty);
+                Assert.That(keys, Is.Unique);
+                CollectionAssert.IsSubsetOf(keys, catalog.missingJapaneseProgrammerKeys);
+                service.ResetPerformanceDiagnostics();
+                Assert.That(service.DiagnosticMissingJapaneseKeys, Is.Empty);
+            }
+            finally { Application.logMessageReceived -= collect; }
+        }
+
         private static Dictionary<string, TextAsset> PreviewBanks()
         {
             const string sound = "Assets/Game/Modules/CharacterPresentation/Res/Shared/Sounds/Sound/";
@@ -187,8 +236,8 @@ namespace AstralOath.Client.Tests
                 throw new InvalidDataException("Missing scene audio bank " + address);
             }
         }
-        [Serializable] private sealed class AudioCatalog { public AudioCharacter[] characters; public string[] sharedBanks; }
-        [Serializable] private sealed class AudioCharacter { public string id; public AudioSkill[] skills; }
+        [Serializable] private sealed class AudioCatalog { public AudioCharacter[] characters; public string[] sharedBanks; public string[] missingJapaneseProgrammerKeys; }
+        [Serializable] private sealed class AudioCharacter { public string id; public string voiceBankAddress; public AudioSkill[] skills; }
         [Serializable] private sealed class AudioSkill { public string id; public string eventPath; public string voiceEventPath; }
     }
 }

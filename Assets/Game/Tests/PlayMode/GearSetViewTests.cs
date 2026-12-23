@@ -243,6 +243,7 @@ namespace AstralOath.Client.Tests
         }
 
         [UnityTest, Timeout(60000)]
+        // 验证套装筛选、英雄页图标占比和管理页预览。无参数，返回 IEnumerator 供 Unity 逐帧验证。
         public IEnumerator OwnedHeroesAndManagementSupportTheWholeSetList()
         {
             using var render = new AnchorRenderScope(new Vector2Int(2464, 1200));
@@ -284,6 +285,15 @@ namespace AstralOath.Client.Tests
             Assert.That(rows.GetComponentsInChildren<BindingMap>().Count(map => map.transform.parent == rows), Is.EqualTo(1));
             page.Require<GameButton>("rosterFilterButton").onClick.Invoke();
             yield return new WaitForSecondsRealtime(.35f);
+            Capture(render, "HeroSetSize");
+            for (int slot = 0; slot < 3; slot++)
+            {
+                var badge = page.Require<Image>("heroSetIcon"+slot).rectTransform;
+                var title = page.Require<GameText>("heroSetLabel"+slot).rectTransform;
+                float pitch = ((RectTransform)badge.parent).rect.height / 3f;
+                Assert.That(Mathf.Min(badge.rect.width, badge.rect.height) / pitch, Is.InRange(.9f, .97f));
+                Assert.That(badge.localPosition.x+badge.rect.xMax, Is.LessThan(title.localPosition.x+title.rect.xMin));
+            }
             page.Require<GameButton>("gearManage").onClick.Invoke();
             var browser = page.Require<BindingMap>("gearBrowser");
             browser.Require<GameButton>("manageSetFilter").onClick.Invoke();

@@ -21,15 +21,13 @@ namespace AstralOath.Client.BattleScene
 #if UNITY_EDITOR
         internal bool Workspace { get; private set; }
 
-        // Workspace has no signed archive provider. Keep the tape's original identity and
-        // verify its frozen presentation inputs against the scene before decoding any units.
+        // 读取编辑器工作区的同格式录像。detailJson（string）为对局详情，framesJson（string）为事件帧。
+        // 返回 BattleReplayData，保留原录制的命中与减益结果，缺少配表或版本不兼容时拒绝读取。
         public static BattleReplayData ParseWorkspace(string detailJson, string framesJson)
         {
             var detail = JObject.Parse(detailJson);
-            // Rules 36–38 share the recorded frame format. Replay the stored hit result,
-            // including Crushing, without rolling again against the active combat rules.
             var rules = (uint?)detail["record"]?["rulesVersion"];
-            if ((rules != AstralOath.Shared.Battle.BattlePreviewFactory.RulesVersion && rules != 37u && rules != 36u) ||
+            if ((rules != AstralOath.Shared.Battle.BattlePreviewFactory.RulesVersion && rules != 38u && rules != 37u && rules != 36u) ||
                 detail["configuration"]?["catalog"] is not JObject)
                 throw new InvalidDataException("record.replay.archiveMismatch");
             return new BattleReplayData(detail, JArray.Parse(framesJson), (string)detail["presentation"]?["archiveId"])

@@ -103,6 +103,35 @@ namespace AstralOath.Editor
             }
         }
 
+        /// <summary>仅为现有召唤预制体补齐确认页底图绑定和通用物品底框。无参数。</summary>
+        /// <returns>void，保存召唤预制体，保存失败时抛出异常。</returns>
+        public static void RefreshSummonItemFrames()
+        {
+            var root = PrefabUtility.LoadPrefabContents(SummonPrefabPath);
+            try
+            {
+                ConfigureSummonItemFrames(root.GetComponent<BindingMap>());
+                if (!PrefabUtility.SaveAsPrefabAsset(root, SummonPrefabPath))
+                    throw new InvalidOperationException(SummonPrefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        /// <summary>为新建和已保存的召唤页绑定同一套物品底框，默认展示誓约书签底图。</summary>
+        /// <param name="map">BindingMap，召唤窗口根节点的组件映射。</param>
+        /// <returns>void，更新底图引用并校验绑定。</returns>
+        private static void ConfigureSummonItemFrames(BindingMap map)
+        {
+            var parent = map.Require<Image>("confirmCoin").transform.parent;
+            var frame = parent.Find(global::AstralOath.Client.Core.NodeLabel.Format("Original price tile")).GetComponent<Image>();
+            AddRoomBinding(map, "confirmFrame", frame);
+            ConfigureItemFrames(map);
+            frame.sprite = ItemFrames.Resolve(map, "bookmarks");
+            frame.enabled = true;
+        }
+
+        /// <summary>构造包含卡池、召唤确认和结果展示的召唤窗口。无参数。</summary>
+        /// <returns>GameObject，已完成绑定的窗口根对象。</returns>
         private static GameObject BuildSummonWindow()
         {
             var root = Root("SummonWindow");
@@ -200,6 +229,7 @@ namespace AstralOath.Editor
             SummonTailAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonMoonAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             ConfigureOffer(root.GetComponent<BindingMap>(), false);
+            ConfigureSummonItemFrames(root.GetComponent<BindingMap>());
             return root.gameObject;
         }
 
@@ -573,6 +603,10 @@ namespace AstralOath.Editor
             }
         }
 
+        /// <summary>建立召唤确认等弹窗的可视节点和交互控件。</summary>
+        /// <param name="root">RectTransform，承载弹窗的召唤页根节点。</param>
+        /// <param name="bindings">List&lt;(string, Object)&gt;，收集控件键名和对应引用的列表。</param>
+        /// <returns>void，直接更新层级及绑定列表。</returns>
         private static void BuildSummonModalPanels(RectTransform root, List<(string Key, Object Target)> bindings)
         {
             var confirm = SummonPanel(root, bindings, "confirmPanel", 0f, .104f, 1f, .792f, softSurface: true);
@@ -636,7 +670,7 @@ namespace AstralOath.Editor
             var price = Box(confirm, "Currency offer", 0, 356, 500, 100);
             bindings.Add(("confirmPriceRow", price));
             var item = Area(price, "Currency item", -.004f, .02f, .192f, .96f);
-            Picture(item, "Original price tile", SummonArt("_itembg_stuff_3"), 0, 0, 1, 1);
+            Picture(item, "Original price tile", null, 0, 0, 1, 1);
             bindings.Add(("confirmCoin", Picture(item, "Currency", null, .0625f, .0625f, .875f, .875f, true)));
             Label(Area(item, "Price", -.08f, .77f, 1.16f, .32f), "confirmCost", 21.6f, Color.white, true);
             var divide = Area(price, "Currency divider", 0, 0, 1, 1);

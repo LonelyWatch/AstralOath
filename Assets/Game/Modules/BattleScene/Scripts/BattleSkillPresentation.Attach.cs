@@ -174,6 +174,7 @@ namespace AstralOath.Client.BattleScene
             }
         }
         readonly List<(string Id,CfxLinkGroup Links)> cfxLinks=new List<(string,CfxLinkGroup)>();
+        // 无参数，更新当前特效、回收已完成的绑定并分别刷新角色层和屏幕层。返回 void。
         void TickCfxLinks()
         {
             foreach(var group in cfxLinks.ToArray())
@@ -183,7 +184,7 @@ namespace AstralOath.Client.BattleScene
                 group.Links.Dispose(); cfxLinks.Remove(group);
             }
             cache.Layers.Refresh();
-            cache.ChaseBackdrop?.Refresh();
+            cache.ScreenLayers?.Refresh();
         }
         void CancelCfxLinks(string id){foreach(var group in cfxLinks)if(group.Id==id)group.Links.CancelPending();}
         void DisposeCfxLinks(){foreach(var group in cfxLinks.ToArray())group.Links.Dispose();cfxLinks.Clear();}

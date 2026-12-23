@@ -163,6 +163,15 @@ namespace AstralOath.Shared.Battle
                 }
             }
 
+            /// <summary>依据技能类型和实际受击目标，结算技能结束后的神器效果。</summary>
+            /// <param name="actor">Unit，持有神器的施法者。</param>
+            /// <param name="program">Program，本次施放的技能。</param>
+            /// <param name="targets">IReadOnlyList&lt;Unit&gt;，技能目标列表。</param>
+            /// <param name="hits">IReadOnlyDictionary&lt;string, BattleHitKind&gt;，按目标标识索引的命中结果，包含闪避。</param>
+            /// <param name="damage">IReadOnlyDictionary&lt;string, int&gt;，按目标标识索引的伤害量，未记录时为空。</param>
+            /// <param name="origin">BattleActionOrigin，当前行动的来源。</param>
+            /// <param name="singleTarget">bool，技能是否属于单体攻击。</param>
+            /// <returns>void，无返回值，生效结果写入当前战斗。</returns>
             private void ApplyAfterSkillArtifact(Unit actor, Program program, IReadOnlyList<Unit> targets,
                 IReadOnlyDictionary<string, BattleHitKind> hits, IReadOnlyDictionary<string, int> damage,
                 BattleActionOrigin origin, bool singleTarget)
@@ -210,7 +219,7 @@ namespace AstralOath.Shared.Battle
                         break;
                     case "attack_stun":
                         foreach (var victim in targets.Where(unit => unit.Alive && hits.ContainsKey(unit.Id)))
-                            TryArtifactDebuff(actor, victim, hits[victim.Id], BattleStatusKind.Stun, 1, 0);
+                            TryArtifactDebuff(actor, victim, BattleStatusKind.Stun, 1, 0);
                         break;
                     case "attack_low_ally_heal":
                         if (damage != null && damage.Values.Any(amount => amount > 0))
@@ -286,11 +295,16 @@ namespace AstralOath.Shared.Battle
                     .ThenBy(unit => unit.Source.Slot.Position).First();
             private Unit LowestHealthAlly(Unit origin) => LowestHealthAlly(Allies(origin));
 
-            private void TryArtifactDebuff(Unit actor, Unit target, BattleHitKind hit, BattleStatusKind kind, int turns, int strength)
+            /// <summary>神器减益独立检查免疫、触发概率和效果抗性，忽略本次技能的闪避结果。</summary>
+            /// <param name="actor">Unit，神器持有者。</param>
+            /// <param name="target">Unit，本次攻击实际作用的目标。</param>
+            /// <param name="kind">BattleStatusKind，神器施加的减益种类。</param>
+            /// <param name="turns">int，持续回合数。</param>
+            /// <param name="strength">int，减益强度，按状态定义取值。</param>
+            /// <returns>void，无返回值，判定成功时记录神器触发并施加状态。</returns>
+            private void TryArtifactDebuff(Unit actor, Unit target, BattleStatusKind kind, int turns, int strength)
             {
-                // Abyssal Crown can trigger on a missed attack. Song of Stars observes hit checking.
-                var checkedHit = kind == BattleStatusKind.Stun ? BattleHitKind.None : hit;
-                if (!CheckEffect(actor, target, kind, actor.ArtifactValue, checkedHit, true, true, false)) return;
+                if (!CheckEffect(actor, target, kind, actor.ArtifactValue, BattleHitKind.None, true, true, false)) return;
                 ShowArtifact(actor);
                 ApplyStatus(actor, target, kind, turns, strength);
             }

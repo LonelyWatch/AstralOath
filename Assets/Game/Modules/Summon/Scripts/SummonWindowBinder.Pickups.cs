@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
 using AstralOath.Client.CharacterPresentation;
@@ -135,8 +136,6 @@ namespace AstralOath.Client.Summon
             RenderMoon();
         }
 
-        private bool inspectingMoon;
-
         private int moonFirst;
 
         private bool TryMoonHero(int side, out HomeHeroArt.Hero hero, out int grade)
@@ -210,31 +209,15 @@ namespace AstralOath.Client.Summon
             return SwitchBanner(Banner, moonFirst + side);
         }
 
-        // The banner magnifier previews the acquisition scene without drawing an item.
-        private Task InspectMoon(int side)
+        /// <summary>从放大镜打开对应头像的通用英雄信息，保留当前保底和轮播状态。</summary>
+        /// <param name="side">int，当前展示组的头像位置，左侧为 0，右侧为 1。</param>
+        /// <param name="token">CancellationToken，关闭召唤页时取消详情加载。</param>
+        /// <returns>Task，打开详情的任务，当前无法查看时直接完成。</returns>
+        private Task InspectMoon(int side, CancellationToken token)
         {
-            if (PreviewPaused || openOverlay || !TryMoonHero(side, out var hero, out int grade)) return Task.CompletedTask;
-            inspectingMoon = true;
-            ShowPanel("revealPanel");
-            player.ShowRewardDetail(false, view.Image("revealArt").rectTransform);
-            BindMiniature(hero);
-            FillReveal(new SummonReward { kind = "hero", templateId = hero.id, stars = grade });
-            view.Button("skip").gameObject.SetActive(false);
-            view.Button("next").gameObject.SetActive(true);
-            view.Text("nextLabel").text = L("moon.return");
-            return Task.CompletedTask;
-        }
-
-        private bool CloseMoonInspection()
-        {
-            if (!inspectingMoon) return false;
-            inspectingMoon = false;
-            ResetReveal();
-            player.Stop();
-            if (view.Music) player.PlayTheme(view.Music, ceremony: false);
-            ShowPanel(null);
-            RenderMain();
-            return true;
+            if (PreviewPaused || openOverlay || OpenInformation == null || !TryMoonHero(side, out var hero, out _))
+                return Task.CompletedTask;
+            return OpenInformation(true, hero.id, token);
         }
 
         private static Color Tint(bool active) => active ? Color.white : new Color32(160, 160, 160, 255);

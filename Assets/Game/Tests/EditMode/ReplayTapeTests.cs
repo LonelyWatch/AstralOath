@@ -24,11 +24,13 @@ namespace AstralOath.Client.Tests
         [Test]
         public void StoredRulesVersionIsAcceptedWithoutSimulatingCurrentRules()=>Assert.That(Parse(Sample()),Is.Not.Null);
 
+        // version（int）是录像规则号，compatible（bool）为是否应保留原帧可读性，返回 void。
         [TestCase(36, true)]
         [TestCase(37, true)]
         [TestCase(35, false)]
         [TestCase(38, true)]
-        [TestCase(39, false)]
+        [TestCase(39, true)]
+        [TestCase(40, false)]
         public void WorkspaceSupportsOnlyTheKnownCompatibleAttackTapes(int version, bool compatible)
         {
             var data = Sample();

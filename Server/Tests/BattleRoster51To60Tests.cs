@@ -104,6 +104,40 @@ public sealed class BattleRoster51To60Tests
         Assert.True(trigger.Sequence < mark.Sequence && mark.Sequence < fan.Sequence);
     }
 
+    /// <summary>验证单攻被闪避时星辰之歌独立判定，追加群攻携带的破甲仍受各目标闪避影响。</summary>
+    /// <param name="defense">BattleStatusKind?，目标额外拥有的免疫或抗性增益，为空表示仅提高闪避。</param>
+    /// <param name="rejection">BattleEffectRejection?，预期标靶失败原因，为空表示标靶应当生效。</param>
+    /// <returns>void，无返回值，由断言校验神器效果、拒绝原因和触发顺序。</returns>
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(BattleStatusKind.Immunity, BattleEffectRejection.Blocked)]
+    [InlineData(BattleStatusKind.EffectResistanceUp, BattleEffectRejection.Resisted)]
+    public void SongOfStarsIgnoresEvasionButChecksImmunityAndResistance(BattleStatusKind? defense, BattleEffectRejection? rejection)
+    {
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
+        var artifacts = JsonSerializer.Deserialize<ArtifactCatalogData>(stream, new JsonSerializerOptions { IncludeFields = true })!;
+        // 固定随机序列，避免无额外抗性的对照组触发基础抵抗。
+        var match = Encounter("c1071", artifact: new ArtifactCatalog(artifacts).Get("efr02"), seed: 2);
+        BattleB08RulesTests.Seed(match, "enemy1", BattleStatusKind.EvasionUp, 3, 10000);
+        if (defense.HasValue) BattleB08RulesTests.Seed(match, "enemy1", defense.Value, 3, 20000);
+        var result = Use(match, "c1071.s1", "enemy1");
+        var hit = result.Events.First(e => e.Kind == BattleFlowEventKind.Damage);
+        Assert.Equal(BattleHitKind.Miss, hit.HitKind);
+        var mark = Assert.Single(result.Events, e => e.TargetId == "enemy1" && e.StatusKind == BattleStatusKind.Targeted &&
+            (e.Kind == BattleFlowEventKind.StatusApplied || e.Kind == BattleFlowEventKind.EffectRejected));
+        Assert.Equal(rejection, mark.EffectRejection);
+        Assert.Equal(!rejection.HasValue, result.Snapshot.GetUnit("enemy1").GetStatus(BattleStatusKind.Targeted) != null);
+        var fan = Assert.Single(result.Events, e => e.Kind == BattleFlowEventKind.Action && e.Origin == BattleActionOrigin.ExtraAttack);
+        Assert.True(hit.Sequence < mark.Sequence && mark.Sequence < fan.Sequence);
+        // 标靶使闪避降低 50 个百分点，此种子下只有被标记的目标会被后续扇击命中。
+        var followUp = Assert.Single(result.Events, e => e.TargetId == "enemy1" &&
+            e.Kind == BattleFlowEventKind.Damage && e.Sequence > fan.Sequence);
+        Assert.Equal(rejection.HasValue, followUp.HitKind == BattleHitKind.Miss);
+        if (rejection.HasValue)
+            Assert.Single(result.Events, e => e.TargetId == "enemy1" && e.StatusKind == BattleStatusKind.DefenseDown &&
+                e.Kind == BattleFlowEventKind.EffectRejected && e.EffectRejection == BattleEffectRejection.Missed);
+    }
+
     [Fact]
     public void ADeadBossDoesNotCutOffBellonasTriggeredFanAgainstTheEscort()
     {
@@ -213,8 +247,21 @@ public sealed class BattleRoster51To60Tests
         Assert.NotNull(revived.Snapshot.GetUnit("hero").GetStatus(BattleStatusKind.MagicBarrier));
     }
 
+    /// <summary>使用正式英雄和技能配置，构造可重复执行的战斗场景。</summary>
+    /// <param name="heroId">string，参战英雄的配置标识。</param>
+    /// <param name="targetDamage">int，首名敌人入场前损失的生命值。</param>
+    /// <param name="incomingAttack">bool，是否由首名敌人先手。</param>
+    /// <param name="reviveAtOpening">bool，是否在开局安排友军复活英雄。</param>
+    /// <param name="lastTarget">bool，是否只保留一个敌人。</param>
+    /// <param name="reflectingEnemy">int，具有反射状态的敌方位置，零表示无。</param>
+    /// <param name="violetThirdRank">int，英雄 c1074 三技能的强化等级。</param>
+    /// <param name="artifact">ArtifactTemplate?，为英雄配备的满级神器，空值表示不佩戴。</param>
+    /// <param name="bossWave">bool，是否令首名敌人充当首领。</param>
+    /// <param name="seed">ulong，战斗随机种子，控制命中、抵抗等判定序列。</param>
+    /// <returns>BattleMatch，已初始化并等待行动指令的战斗。</returns>
     private static BattleMatch Encounter(string heroId, int targetDamage = 0, bool incomingAttack = false, bool reviveAtOpening = false,
-        bool lastTarget = false, int reflectingEnemy = 0, int violetThirdRank = 0, ArtifactTemplate? artifact = null, bool bossWave = false)
+        bool lastTarget = false, int reflectingEnemy = 0, int violetThirdRank = 0, ArtifactTemplate? artifact = null, bool bossWave = false,
+        ulong seed = 1)
     {
         using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.BattleCatalog")!;
         var data = JsonSerializer.Deserialize<BattleCatalogData>(stream, new JsonSerializerOptions { IncludeFields = true })!;
@@ -269,7 +316,7 @@ public sealed class BattleRoster51To60Tests
                 MonsterRank.Normal, new BattleStats(100, 10000, 300, 500)));
         }
         roster.AddRange(enemies);
-        return new BattleMatch("roster", BattlePreviewFactory.RulesVersion, 1,
+        return new BattleMatch("roster", BattlePreviewFactory.RulesVersion, seed,
             new BattleFormation(roster), new BattleSkillResolver(data, includePreviewSlime: true,
                 enhancementRank: (_, skill) => skill == "c1074.s3" ? violetThirdRank : 0, randomDualChanceBp: 0),
             new BattleFlowRules(initialAllySoul: 40), bossWave ? [new BattleWaveDefinition("boss", enemies, true)] : null);

@@ -361,6 +361,16 @@ namespace AstralOath.Shared.Battle
                 return other.Length == 0 ? new[] { selected } : new[] { selected, Choose(other) };
             }
 
+            /// <summary>按技能阶段和各目标的命中结果结算本次行动，并处理由此触发的后续行动。</summary>
+            /// <param name="actor">Unit，施法者。</param>
+            /// <param name="program">Program，技能配置及有序效果列表。</param>
+            /// <param name="selected">Unit，指定目标，无需指定时可为空。</param>
+            /// <param name="soulBurn">bool，本次施法是否使用灵魂燃烧。</param>
+            /// <param name="origin">BattleActionOrigin，主动行动、反击、夹攻或额外攻击等行动来源。</param>
+            /// <param name="triggerPhase">string，限定触发阶段，未限定时为空。</param>
+            /// <param name="repeatStage">int，重复施放的阶段序号，首次为零。</param>
+            /// <param name="triggeringStatus">BattleStatusKind?，触发本次行动的状态，非状态触发时为空。</param>
+            /// <returns>string，本次行动对应的技能表现标识。</returns>
             public string Cast(Unit actor, Program program, Unit selected, bool soulBurn, BattleActionOrigin origin,
                 string triggerPhase = null, int repeatStage = 0, BattleStatusKind? triggeringStatus = null)
             {
@@ -844,9 +854,9 @@ namespace AstralOath.Shared.Battle
                             pendingRuptures ??= new Dictionary<Unit, int>();
                             pendingRuptures[target] = rupture.Strength;
                         }
-                        // A post-attack status or dispel uses its own condition and resistance roll.
+                        // 攻击后附加的减益仍使用该目标本次的命中结果，只有独立驱散另行检查抗性。
                         var effectHit = effect.phase == "after_attack" &&
-                            (effect.operation == "apply_status" || effect.operation == "dispel" || effect.operation == "dispel_all")
+                            (effect.operation == "dispel" || effect.operation == "dispel_all")
                             ? BattleHitKind.None : lastHit;
                         int healthLost = ApplyEffect(actor, target, skill, effect, effectModifiers, soulBurn, effectHit, hit, target == highestDefense,
                             allTargetAttack, program, multiTargetAttack, speedVariant, speedBuffed,
@@ -1042,6 +1052,32 @@ namespace AstralOath.Shared.Battle
             }
 
             // Returns the health removed by this damage effect before any reaction can revive the target.
+            /// <summary>在一次施法中对指定目标结算一条效果，按该目标独立记录和读取命中结果。</summary>
+            /// <param name="actor">Unit，施法者。</param>
+            /// <param name="target">Unit，当前效果的接收者。</param>
+            /// <param name="skill">BattleCatalogData.SkillRow，技能基础配置。</param>
+            /// <param name="effect">BattleCatalogData.EffectRow，要结算的效果配置。</param>
+            /// <param name="modifiers">Modifiers，强化和条件产生的效果修正。</param>
+            /// <param name="soulBurn">bool，是否使用灵魂燃烧。</param>
+            /// <param name="lastHit">BattleHitKind，当前目标最近一次与效果相关的命中结果。</param>
+            /// <param name="hit">Dictionary&lt;string, BattleHitKind&gt;，本次施法按目标标识记录的命中结果。</param>
+            /// <param name="highestDefense">bool，当前目标是否为防御最高者。</param>
+            /// <param name="allTargetAttack">bool，是否为全体攻击。</param>
+            /// <param name="program">Program，包含其他条件效果的技能程序。</param>
+            /// <param name="multiTargetAttack">bool，是否为多目标攻击。</param>
+            /// <param name="speedVariant">bool，是否使用速度提升时的技能变体。</param>
+            /// <param name="speedBuffed">bool，施法时是否获得速度提升。</param>
+            /// <param name="attackRateOverride">int，指定攻击倍率，零表示使用技能倍率。</param>
+            /// <param name="conditionalIgnoreResistance">bool，是否满足忽略效果抗性的条件。</param>
+            /// <param name="missingTargetsBonus">int，目标数量不足时的伤害加成。</param>
+            /// <param name="fullResource">bool，施法前专属资源是否已满。</param>
+            /// <param name="limitedDamage">Dictionary&lt;string, int&gt;，各目标的伤害限制记录。</param>
+            /// <param name="healthTargetPenetration">int，对生命值最高目标的贯穿比例。</param>
+            /// <param name="nullifiedTargets">HashSet&lt;string&gt;，伤害被无效化的目标标识集合。</param>
+            /// <param name="healthLostBeforeCast">int，施法者在施法前已损失的生命值。</param>
+            /// <param name="attackAuras">AttackAuras，本次攻击使用的光环快照。</param>
+            /// <param name="weightedCritical">bool，本次抽取到的攻击变体是否必定暴击。</param>
+            /// <returns>int，效果实际造成的生命损失，非伤害效果返回零。</returns>
             private int ApplyEffect(Unit actor, Unit target, BattleCatalogData.SkillRow skill, BattleCatalogData.EffectRow effect,
                 Modifiers modifiers, bool soulBurn, BattleHitKind lastHit, Dictionary<string, BattleHitKind> hit,
                 bool highestDefense, bool allTargetAttack = false, Program program = null, bool multiTargetAttack = false,
@@ -1423,7 +1459,7 @@ namespace AstralOath.Shared.Battle
                         TransferCapturedDebuffs(actor, target, effect, chance, lastHit, ignoresResistance);
                         break;
                     case "transfer_debuff_after_attack":
-                        TransferAfterAttackDebuffs(actor, target, chance, ignoresResistance);
+                        TransferAfterAttackDebuffs(actor, target, chance, lastHit, ignoresResistance);
                         break;
                     case "transfer_debuff":
                         foreach (var status in actor.Statuses.Where(item => IsHarmful(item.Kind)).Take(effect.value).ToArray())

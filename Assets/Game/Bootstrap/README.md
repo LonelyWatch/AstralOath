@@ -1,5 +1,9 @@
 # Bootstrap
 
+## 日语语音缺段诊断
+
+当 FMOD 返回 `ERR_EVENT_NOTFOUND` 且规范键在目录的 `missingJapaneseProgrammerKeys` 中时，按原事件长度跳过该段，保留同一事件中的其他片段。不要用带分段后缀的不同键替换缺段。编辑器和开发构建可在初始化后打开 `CapturePerformanceDiagnostics`，用 `DiagnosticMissingJapaneseKeys` 查看本次实际遇到的缺段，`ResetPerformanceDiagnostics()` 清空本轮记录。未声明的查找失败或原生错误仍单独上报。
+
 本机登录请求对回环地址使用禁用代理和自动跳转的 HTTP 处理器。版本探测限时 3 秒，登录等请求限时 20 秒。保留非本地地址的既有传输方式。开发版普通启动收到有效的区服和版本策略后记录 `ASTRAL_ENTRY_POLICY_OK`，进入登录阶段记录 `ASTRAL_ENTRY_LOGIN_READY`。验证时需走普通入口，启动烟测会跳过该阶段。
 
 编辑器以工作区配置启动时，用 CurrentPresentation.Workspace 标记表现来源。挂载签名归档的启动路径继续使用已校验的归档标识，不启用工作区回放。

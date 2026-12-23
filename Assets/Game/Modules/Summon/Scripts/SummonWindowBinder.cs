@@ -94,6 +94,10 @@ namespace AstralOath.Client.Summon
 
         public Task OpenAsync(BindingScope scope) => OpenAsync(scope, null);
 
+        /// <summary>初始化召唤页的展示资源、窗口和交互，并加载当前卡池。</summary>
+        /// <param name="scope">BindingScope，管理页面事件、异步任务和资源的生命周期。</param>
+        /// <param name="initial">SummonState，预读的召唤状态，传入 null 时向服务端查询。</param>
+        /// <returns>Task，完成页面初始化和首轮状态读取的任务。</returns>
         public async Task OpenAsync(BindingScope scope, SummonState initial)
         {
             screen = scope;
@@ -163,8 +167,8 @@ namespace AstralOath.Client.Summon
             Hook(Up, _ => ChooseBanner(FeaturedBanner?.id));
             scope.Add(ClearExtraTabs);
             scope.Add(ReleaseMoonControls);
-            Hook("moonInspect", _ => InspectMoon(0));
-            Hook("moonInspect2", _ => InspectMoon(1));
+            Hook("moonInspect", ct => InspectMoon(0, ct));
+            Hook("moonInspect2", ct => InspectMoon(1, ct));
             Hook("moonSelect", _ => SelectMoon(0));
             Hook("moonSelect2", _ => SelectMoon(1));
             Hook("single", ct => api.Pending != null ? Recover(ct) : Quote(1, SinglePayment(Banner)));
@@ -512,6 +516,10 @@ namespace AstralOath.Client.Summon
             _ => 0
         };
 
+        /// <summary>根据实际支付方式更新报价、余额、货币图标和通用物品底框。</summary>
+        /// <param name="request">SummonRequest，待确认的召唤请求，含次数和支付方式。</param>
+        /// <param name="banner">SummonBanner，当前卡池的价格与保底配置。</param>
+        /// <returns>void，仅更新确认弹窗显示。</returns>
         private void RenderQuoteCost(SummonRequest request, SummonBanner banner)
         {
             int cost = QuoteCost(banner, request);
@@ -524,6 +532,13 @@ namespace AstralOath.Client.Summon
             view.Text("confirmCost").text = cost.ToString(CultureInfo.InvariantCulture);
             view.Text("confirmBody").text = balance < cost ? L("status.insufficient") :
                 F("confirm.owned", currency, request.payment == Free ? state.freeRemaining : balance);
+            string itemId = request.payment switch
+            {
+                SummonBanner.MysticMedals => nameof(SummonState.mysticMedals),
+                SummonBanner.GalaxyBookmarks => nameof(SummonState.galaxyBookmarks),
+                _ => Bookmarks
+            };
+            SetImage(view.Image("confirmFrame"), view.CurrencyFrame(itemId));
             SetImage(view.Image("confirmCoin"), PaymentIcon(request.payment));
         }
 
@@ -768,6 +783,10 @@ namespace AstralOath.Client.Summon
             return bindings;
         }
 
+        /// <summary>切换愿望单选择，达到单类上限时保留计数并显示通用底部提示。</summary>
+        /// <param name="id">string，点击的英雄或神器模板编号。</param>
+        /// <param name="isArtifact">bool，为真时操作神器列表，否则操作英雄列表。</param>
+        /// <returns>Task，界面刷新完成或超限提示已发出。</returns>
         private Task ToggleWish(string id, bool isArtifact)
         {
             var selected = isArtifact ? wishArtifacts : wishHeroes;
@@ -775,8 +794,7 @@ namespace AstralOath.Client.Summon
             {
                 if (selected.Count >= 7)
                 {
-                    view.Text("wishCount").gameObject.SetActive(true);
-                    view.Text("wishCount").text = L("wish.full");
+                    notice.Show(L("wish.full"), screen);
                     return Task.CompletedTask;
                 }
                 selected.Add(id);
@@ -1157,6 +1175,9 @@ namespace AstralOath.Client.Summon
             ShowSummary();
         }
 
+        /// <summary>关闭召唤台词或继续展示本次实抽的下一项奖励。</summary>
+        /// <param name="token">CancellationToken，所属页面的取消信号。</param>
+        /// <returns>Task，本次点击已处理。</returns>
         private Task Next(CancellationToken token)
         {
             if (view.Panel("revealSpeech").activeSelf)
@@ -1164,7 +1185,6 @@ namespace AstralOath.Client.Summon
                 CloseRewardDialogue();
                 return Task.CompletedTask;
             }
-            if (CloseMoonInspection()) return Task.CompletedTask;
             next?.TrySetResult(true);
             return Task.CompletedTask;
         }

@@ -61,6 +61,10 @@ public sealed class BattleBatch05PrimitivesTests
         Assert.Equal(expected,Assert.Single(result.Events,e=>e.Kind==BattleFlowEventKind.Healing && e.TargetId=="hero").Amount);
     }
 
+    /// <summary>验证受击被动先提高攻击力再生成护盾，且不单独产生主动行动。</summary>
+    /// <param name="rank">int，被动技能强化等级。</param>
+    /// <param name="expected">int，计入攻击力提升和强化加成后的预期护盾值。</param>
+    /// <returns>void，无返回值，由断言验证状态顺序、护盾值、冷却和行动事件。</returns>
     [Theory]
     [InlineData(0,900)][InlineData(1,1035)][InlineData(2,1170)]
     public void ReadyAttackedEffectsApplyAttackUpThenAttackScaledBarrierWithoutAnActiveAction(int rank,int expected)
@@ -73,7 +77,7 @@ public sealed class BattleBatch05PrimitivesTests
         var result=Use(M(data,incoming:true,rank:rank),attack.id,"hero");
         var actor=result.Snapshot.GetUnit("hero");var shield=actor.GetStatus(BattleStatusKind.Barrier);
         Assert.NotNull(shield);Assert.Equal(expected,shield!.Strength);Assert.Equal(1,actor.GetCooldown(passive.id));
-        Assert.Empty(result.Events.Where(e=>e.Kind==BattleFlowEventKind.Action && e.SkillId==passive.id));
+        Assert.DoesNotContain(result.Events, e => e.Kind == BattleFlowEventKind.Action && e.SkillId == passive.id);
         var applied=result.Events.Where(e=>e.Kind==BattleFlowEventKind.StatusApplied && e.TargetId=="hero").ToArray();
         Assert.Equal(new[]{BattleStatusKind.AttackUp,BattleStatusKind.Barrier},applied.Select(e=>e.StatusKind!.Value));
     }

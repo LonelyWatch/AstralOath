@@ -61,6 +61,8 @@ namespace AstralOath.Client.Shop
             }
         }
 
+        // 配置购买确认面板。布尔参数 cash 表示现金页，quantity 显示数量栏，voucher 使用代金券，
+        // free 为免费商品，artifact 为单件神器。返回 void，同步重设按钮与价格区。
         public void SetPresentation(bool cash, bool quantity, bool voucher = false, bool free = false, bool artifact = false)
         {
             // This view is reused for both sheets. The inset cash dialog lifts
@@ -108,22 +110,24 @@ namespace AstralOath.Client.Shop
             plate.material = cash ? Root.GetComponent<Image>().material : regularPlate;
             plate.color = cash ? new Color32(255, 255, 255, 161) : regularPlateColor;
             plate.pixelsPerUnitMultiplier = cash ? 1.32f : regularPlatePixels;
-            Get<GameText>("price").fontSize = cash ? regularPriceSize * .94f : regularPriceSize;
+            var price = Get<GameText>("price");
+            price.fontSize = cash ? regularPriceSize * .94f : regularPriceSize;
+            ButtonDefaultLayout.FitAmount(price, price.fontSize);
             // The shared gold button centres the label rect again during layout.
             float lift = cash ? 1.8f : singleArtifact ? 3f : 0f;
             Get<GameText>("cancelLabel").margin = regularCancelMargin + new Vector4(0, -lift, 0, lift);
             if (cash)
             {
                 SetRect(plate.rectTransform, new Vector2(-74, 1), new Vector2(149, 42));
-                SetRect(icon.rectTransform, new Vector2(-117, 1), new Vector2(49, 37));
-                SetRect(Get<GameText>("price").rectTransform, new Vector2(showIcon ? -51 : -76, 1.5f), new Vector2(showIcon ? 84 : 136, 46));
+                SetRect(icon.rectTransform, new Vector2(-124, 1), new Vector2(40, 37));
+                SetRect(price.rectTransform, new Vector2(showIcon ? -54 : -74, 1), new Vector2(showIcon ? 94 : 134, 36));
                 SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(75, 2), new Vector2(141, h));
                 return;
             }
             // Regular footer at 720 design height, from the 09:02 and 08:35 shop frames.
-            SetRect(plate.rectTransform, new Vector2(-78, 2), new Vector2(149, 36));
-            SetRect(icon.rectTransform, new Vector2(-120, 3), new Vector2(51, 41));
-            SetRect(Get<GameText>("price").rectTransform, new Vector2(free ? -78 : -63, 2), new Vector2(free ? 136 : 90, 42));
+            SetRect(plate.rectTransform, new Vector2(-70, 2), new Vector2(138, 36));
+            SetRect(icon.rectTransform, new Vector2(-119, 3), new Vector2(37, 39));
+            SetRect(price.rectTransform, new Vector2(free ? -70 : -58, 2), new Vector2(free ? 120 : 82, 32));
             SetRect(Get<GameText>("confirmLabel").rectTransform, new Vector2(68, 3), new Vector2(136, h));
         }
 

@@ -611,6 +611,15 @@ namespace AstralOath.Client.BattleScene
             PlayIdleLoop(0f);
         }
 
+        // string animation 为源动作名，返回 bool 表示当前模型是否包含该动作，含零时长的定格姿势。
+        internal bool HasBattleAnimation(string animation)
+        {
+            if (player != null)
+                foreach (var clip in player.Animations)
+                    if (clip.Name == animation) return true;
+            return false;
+        }
+
         internal float GetBattleAnimationDuration(string animation)
         {
             if (player != null)

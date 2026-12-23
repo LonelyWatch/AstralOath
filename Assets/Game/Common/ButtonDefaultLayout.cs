@@ -21,6 +21,17 @@ namespace AstralOath.Client.Common
         protected override void OnRectTransformDimensionsChange(){base.OnRectTransformDimensionsChange();Apply();}
         public void SetLayoutHorizontal()=>Apply();
         public void SetLayoutVertical()=>Apply();
+        // 将价格限制在单行数字区。amount（GameText）是金额文本，maxSize（float）为设计字号上限，返回 void。
+        public static void FitAmount(GameText amount, float maxSize)
+        {
+            amount.enableWordWrapping=false;
+            amount.enableAutoSizing=true;
+            amount.fontSizeMin=Mathf.Min(6f,maxSize);
+            amount.fontSizeMax=maxSize;
+            amount.overflowMode=TMPro.TextOverflowModes.Masking;
+        }
+
+        // 按预制体所属样式排布标题和费用区。无参数，返回 void，已接管布局的业务按钮保持原位。
         private void Apply()
         {
             if(applying||!ownsDefault||!DirectoryLayout.CanWrite(this))return;
@@ -44,9 +55,11 @@ namespace AstralOath.Client.Common
                     }
                     case Style.GreenCost:
                         // Price and default caption occupy separate responsive columns.
-                        Price(map.Require<Image>("costPlate").rectTransform,.03f,.18f,.48f,.64f);
-                        Price(map.Require<Image>("costIcon").rectTransform,.02f,.12f,.18f,.76f);
-                        Price(map.Require<GameText>("cost").rectTransform,.18f,.12f,.34f,.76f);
+                        Price(map.Require<Image>("costPlate").rectTransform,.05f,.18f,.47f,.64f);
+                        Price(map.Require<Image>("costIcon").rectTransform,.055f,.15f,.135f,.7f);
+                        var amount=map.Require<GameText>("cost");
+                        Price(amount.rectTransform,.195f,.215f,.30f,.57f);
+                        FitAmount(amount,amount.enableAutoSizing?amount.fontSizeMax:amount.fontSize);
                         Caption(.64f,.02f);
                         break;
                     case Style.Check:

@@ -26,6 +26,8 @@ namespace AstralOath.Shared.Battle
             }
             private PendingCasterAttack pendingCasterAttack;
 
+            /// <summary>结算施法者待处理的单攻神器和被动，确保追加攻击能读取本次施加的减益。无参数。</summary>
+            /// <returns>void，无返回值，结果写入当前战斗的状态与事件列表。</returns>
             private void FlushCasterAttackPassives()
             {
                 var pending = pendingCasterAttack;
@@ -36,8 +38,8 @@ namespace AstralOath.Shared.Battle
                 // Consuming the pending callback first keeps the parent from rolling twice.
                 var target = pending.SingleTarget;
                 if (pending.Actor.Alive && pending.Actor.ArtifactEffect == "single_attack_target_mark" &&
-                    target?.Alive == true && pending.Hit.TryGetValue(target.Id, out var hit))
-                    TryArtifactDebuff(pending.Actor, target, hit, BattleStatusKind.Targeted, 2, 1500);
+                    target?.Alive == true && pending.Hit.ContainsKey(target.Id))
+                    TryArtifactDebuff(pending.Actor, target, BattleStatusKind.Targeted, 2, 1500);
                 ResolveCasterAttackPassives(pending.Actor, pending.Attacked, pending.Hit, pending.Origin, pending.Critical());
             }
 

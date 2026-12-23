@@ -13,6 +13,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class SummonMoonTests
     {
+        // 验证单英雄卡池切换后的详情目标和无抽取记录。无参数，返回 IEnumerator，按帧驱动界面并执行断言。
         [UnityTest, Timeout(60000)]
         public IEnumerator MysticProfileTracksTheVisibleFeatureAndClosesWithoutAReceipt()
         {
@@ -78,14 +79,11 @@ namespace AstralOath.Client.Tests
             yield return null;
             VerifyProfile(5);
             Assert.That(face.sprite, Is.SameAs(firstFace));
+            var opened = page.ObserveInspections();
             Click("moonInspect");
             yield return null;
-            Assert.That(map.Require<GameObject>("revealPanel").activeInHierarchy, Is.True);
-            Assert.That(Text("revealName"), Is.EqualTo(Text("moonName")));
-            Assert.That(Text("nextLabel"), Is.EqualTo("返回"));
-            Assert.That(map.Require<GameObject>("revealNew").activeSelf, Is.False);
-            Click("next");
-            yield return null;
+            CollectionAssert.AreEqual(new[] { "c2049" }, opened);
+            Assert.That(map.Require<GameObject>("revealPanel").activeSelf, Is.False);
             VerifyProfile(5);
             Assert.That(map.Require<GameObject>("resultPanel").activeSelf, Is.False);
             Assert.That(Text("mysticBalance"), Is.EqualTo("530"));
@@ -103,11 +101,8 @@ namespace AstralOath.Client.Tests
             Assert.That(tag.sprite, Is.SameAs(moonTag));
             Click("moonInspect");
             yield return null;
-            Assert.That(map.Require<GameObject>("revealPanel").activeInHierarchy, Is.True);
-            Assert.That(Text("revealName"), Is.EqualTo(Text("moonName")));
-            Assert.That(Text("nextLabel"), Is.EqualTo("返回"));
-            Click("next");
-            yield return null;
+            CollectionAssert.AreEqual(new[] { "c2049", "c2049" }, opened);
+            Assert.That(map.Require<GameObject>("revealPanel").activeSelf, Is.False);
             VerifyProfile(5);
         }
 
@@ -130,6 +125,7 @@ namespace AstralOath.Client.Tests
             };
         }
 
+        // 验证双英雄头像及各自的通用详情入口。无参数，返回 IEnumerator，按帧驱动界面并执行断言。
         [UnityTest, Timeout(60000)]
         public IEnumerator MysticPairShowsBothGradesAndInspectsEachMember()
         {
@@ -174,12 +170,11 @@ namespace AstralOath.Client.Tests
                 Canvas.ForceUpdateCanvases();
                 render.Capture(new AnchorRenderScope.Frame { state = "MysticPair", crop = new Rect(0, 0, 2464, 1200) }, output, null);
             }
+            var opened = page.ObserveInspections();
             Click("moonInspect2");
             yield return null;
-            Assert.That(Text("revealName"), Is.EqualTo(Text("moonName2")));
-            Assert.That(Text("nextLabel"), Is.EqualTo("返回"));
-            Click("next");
-            yield return null;
+            CollectionAssert.AreEqual(new[] { "c1001" }, opened);
+            Assert.That(map.Require<GameObject>("revealPanel").activeSelf, Is.False);
             Click("moonSelect2");
             yield return page.WaitForBanner();
             yield return null;
@@ -188,9 +183,8 @@ namespace AstralOath.Client.Tests
             Assert.That(right.alpha, Is.GreaterThan(left.alpha));
             Click("moonInspect");
             yield return null;
-            Assert.That(Text("revealName"), Is.EqualTo(Text("moonName")));
-            Click("next");
-            yield return null;
+            CollectionAssert.AreEqual(new[] { "c1001", "c2049" }, opened);
+            Assert.That(map.Require<GameObject>("revealPanel").activeSelf, Is.False);
             Click("moonSelect");
             yield return page.WaitForBanner();
             yield return null;

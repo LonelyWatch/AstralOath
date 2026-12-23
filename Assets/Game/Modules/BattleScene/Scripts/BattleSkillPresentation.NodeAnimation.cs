@@ -101,6 +101,8 @@ namespace AstralOath.Client.BattleScene
             return caster.transform.parent.TransformPoint(home);
         }
 
+        // 播放并跟踪节点动画。JObject node 为源节点，float at 是起始秒数，BattlePreviewActor[] recipients 为受影响角色。
+        // 返回 void，姿势和受击动作由演出时间轴接管并释放。
         private void PlayNodeAnimation(JObject node, float at, BattlePreviewActor[] recipients)
         {
             // r4262 names node 76 "teamtarget" (Alencia) and "node_target" (Cerise).
@@ -143,7 +145,7 @@ namespace AstralOath.Client.BattleScene
                 ? Mathf.Abs(caster.transform.lossyScale.x) : 1f;
             bool dorisFlight = screenPivot && !affectedActors && source == "spani/magicbook_light_c_skill3_2_node.scsp";
             if (screenPivot && !dorisFlight)
-                WarnSource($"NODE_ANI {node["guid"]} uses a reconstructed screen-center pivot.");
+                diagnostics.Add($"{currentPresentationId}: NODE_ANI {node["guid"]} uses a reconstructed screen-center pivot.");
 
             ISkeletonPlayer sampler = skeletonFactory.Create(Skeleton(source, asset), root);
             if (!sampler.Animations.Any(clip => clip.Name == "animation" && clip.Duration > 0f))
@@ -221,6 +223,8 @@ namespace AstralOath.Client.BattleScene
             }
             else TrackVisual((holdPose ? float.PositiveInfinity : until, UpdatePose, Release, false));
 
+            // BattlePreviewActor actor 为受击者，NodeActorBinding binding 管理动作所有权，JArray frames 为源反应关键帧。
+            // 返回 void，按实际可用动作的时长调度播放和释放。
             void ScheduleReactionTracks(BattlePreviewActor actor, NodeActorBinding binding, JArray frames)
             {
                 foreach (string entry in frames.Values<string>())
@@ -232,6 +236,11 @@ namespace AstralOath.Client.BattleScene
                         continue;
                     }
                     string clip = fields[1];
+                    if (clip == "attacked_damage" && !actor.HasBattleAnimation(clip) && actor.HasBattleAnimation("attacked"))
+                    {
+                        diagnostics.Add($"{currentPresentationId}: NODE_ANI reaction '{clip}' uses 'attacked' on '{actor.name}'.");
+                        clip = "attacked";
+                    }
                     float duration = actor.GetBattleAnimationDuration(clip);
                     bool firstPass = fields[2] == "0" && duration > 0f;
                     if (fields[2] != "1" && !(fields[2] == "0" && duration == 0f) && !firstPass)

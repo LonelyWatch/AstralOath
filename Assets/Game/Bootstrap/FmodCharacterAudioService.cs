@@ -34,8 +34,6 @@ namespace AstralOath.Client.Bootstrap
             public string requestedKey;
             public string audioTableKey;
         }
-        private readonly HashSet<string> reportedMissingJapaneseKeys = new HashSet<string>(StringComparer.Ordinal);
-        private readonly List<string> pendingMissingJapaneseWarnings = new List<string>();
         private const string KayronSkillThreeVoice = "event:/voc/skill/c_kylon_skill_03";
         private const string KayronSkillThreeStuckTake = "voc_c1023_skill3_2";
         // The r4262 event keeps this take active after its last audible sample (~8.7 s).
@@ -69,12 +67,17 @@ namespace AstralOath.Client.Bootstrap
         public int DiagnosticActivePlaybackCount => active.Count;
         private readonly HashSet<string> diagnosticSoundKeys = new HashSet<string>(StringComparer.Ordinal);
         public IEnumerable<string> DiagnosticSoundKeys => diagnosticSoundKeys;
+        private readonly HashSet<string> diagnosticMissingJapaneseKeys = new HashSet<string>(StringComparer.Ordinal);
+        public IEnumerable<string> DiagnosticMissingJapaneseKeys => diagnosticMissingJapaneseKeys;
+
+        // 开始新的原生音频采样窗口。无参数，返回 void，保留目录缺段白名单，清除本轮实测记录。
         public void ResetPerformanceDiagnostics()
         {
             PeakPlayEventMilliseconds = PeakUpdateMilliseconds = PeakCreateSoundMilliseconds = 0;
             PeakProgrammerCallbackMilliseconds = PeakTickMilliseconds = 0;
             ProgrammerCreateSoundCount = 0;
             diagnosticSoundKeys.Clear();
+            diagnosticMissingJapaneseKeys.Clear();
         }
 #endif
         private static double ElapsedMilliseconds(long started) =>
@@ -340,13 +343,11 @@ namespace AstralOath.Client.Bootstrap
             }
         }
 
+        // 更新同步音频系统并释放播完的实例。无参数，返回 void，真实回调错误由更新逻辑上报。
         private void TickCore()
         {
             if (!IsAvailable || disposed) return;
             UpdateStudio("update");
-            foreach (string key in pendingMissingJapaneseWarnings)
-                Debug.LogWarning("FMOD 源音频表缺少日语片段，跳过该段：" + key);
-            pendingMissingJapaneseWarnings.Clear();
             // Collect first: Dispose removes the instance from active. Reuse storage across frames.
             finished.Clear();
             foreach (var playback in active)
@@ -381,6 +382,8 @@ namespace AstralOath.Client.Bootstrap
                 throw new InvalidOperationException($"FMOD {operation}: {result} ({FMOD.Error.String(result)})");
         }
 
+        // 根据 type（FMOD.Studio.EVENT_CALLBACK_TYPE）创建或释放语音。eventPtr（IntPtr）为事件实例，
+        // parameters（IntPtr）为事件参数，返回 FMOD.RESULT 表示处理结果，真实异常写入回调诊断。
         [AOT.MonoPInvokeCallback(typeof(FMOD.Studio.EVENT_CALLBACK))]
         private static FMOD.RESULT OnProgrammerSound(FMOD.Studio.EVENT_CALLBACK_TYPE type, IntPtr eventPtr, IntPtr parameters)
         {
@@ -419,8 +422,11 @@ namespace AstralOath.Client.Bootstrap
                         properties.sound = silentSound.handle;
                         properties.subsoundIndex = -1;
                         Marshal.StructureToPtr(properties, parameters, false);
-                        if (playback.owner.reportedMissingJapaneseKeys.Add(key))
-                            playback.owner.pendingMissingJapaneseWarnings.Add(key);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                        // 仅记录目录已声明且实际缺失的原段；其他查找错误继续交给下方 Check。
+                        if (playback.owner.CapturePerformanceDiagnostics)
+                            playback.owner.diagnosticMissingJapaneseKeys.Add(key);
+#endif
                         return FMOD.RESULT.OK;
                     }
                     Check(lookup, "Japanese programmer key " + key);

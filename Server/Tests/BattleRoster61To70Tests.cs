@@ -203,9 +203,12 @@ public sealed class BattleRoster61To70Tests
         else Assert.Empty(additions);
     }
 
+    /// <summary>同一次群攻逐人检查闪避。攻击后的驱散仍独立结算，忽略抗性不能绕过闪避。</summary>
+    /// <param name="enraged">bool，施法者是否处于狂气状态并忽略抗性。</param>
+    /// <returns>void，无返回值，由断言检查两个目标的减益和驱散。</returns>
     [Theory]
     [InlineData(false)][InlineData(true)]
-    public void ZenosStatusConditionCanResolveAfterAnEvadedAttackButRageStillControlsResistance(bool enraged)
+    public void ZenosEvadedAttackSkipsSkillDebuffsOnlyForTheDodgingTarget(bool enraged)
     {
         for (ulong seed=1;seed<=32;seed++)
         {
@@ -215,11 +218,14 @@ public sealed class BattleRoster61To70Tests
             var hit=attack.Events.Single(e=>e.Kind==BattleFlowEventKind.Damage && e.TargetId=="enemy1");
             if (hit.HitKind!=BattleHitKind.Miss) continue;
             var target=attack.Snapshot.GetUnit("enemy1");
-            Assert.Equal(enraged,target.GetStatus(BattleStatusKind.Rupture)!=null);
-            Assert.Equal(enraged,target.GetStatus(BattleStatusKind.Unbuffable)!=null);
+            Assert.Null(target.GetStatus(BattleStatusKind.Rupture));
+            Assert.Null(target.GetStatus(BattleStatusKind.Unbuffable));
             Assert.Equal(!enraged,target.GetStatus(BattleStatusKind.EvasionUp)!=null);
-            Assert.DoesNotContain(attack.Events,e=>e.Kind==BattleFlowEventKind.EffectRejected &&
-                e.TargetId=="enemy1" && e.EffectRejection==BattleEffectRejection.Missed);
+            foreach (var status in new[] { BattleStatusKind.Rupture, BattleStatusKind.Unbuffable })
+                Assert.Single(attack.Events,e=>e.Kind==BattleFlowEventKind.EffectRejected &&
+                    e.TargetId=="enemy1" && e.StatusKind==status && e.EffectRejection==BattleEffectRejection.Missed);
+            Assert.DoesNotContain(attack.Events,e=>e.TargetId=="enemy2" && e.EffectRejection==BattleEffectRejection.Missed);
+            if (enraged) Assert.NotNull(attack.Snapshot.GetUnit("enemy2").GetStatus(BattleStatusKind.Unbuffable));
             return;
         }
         Assert.Fail("No evaded Zeno S3 in the fixed seeds.");

@@ -448,6 +448,36 @@ namespace AstralOath.Client.Tests
             Assert.That(page.map.Require<GameObject>("resultPanel").activeInHierarchy, Is.True);
         }
 
+        // 验证愿望单满七项时走通用底部提示且不改写计数。无参数，返回 IEnumerator，逐帧驱动真实界面。
+        [UnityTest]
+        public IEnumerator WishlistLimitUsesNoticeAndPreservesSelection()
+        {
+            using var render = new AnchorRenderScope(Source);
+            var locale = SummonClarityTests.Chinese();
+            using var page = new Page(state => state.wishHeroCandidates = state.wishHeroes.Append("c2049").ToArray(), render, locale);
+            var map = page.map;
+            map.Require<GameButton>("wish").onClick.Invoke();
+            yield return null;
+            var count = map.Require<GameText>("wishCount");
+            var original = count.text;
+            var visible = count.gameObject.activeSelf;
+            var cards = map.Require<RectTransform>("wishItems").Cast<Transform>()
+                .Select(card => card.GetComponent<BindingMap>()).ToArray();
+            var extra = cards.Single(card => !card.Require<Image>("selected").enabled);
+            extra.Require<GameButton>("button").onClick.Invoke();
+            yield return null;
+            var notice = map.Require<GameObject>("noticeToast");
+            Assert.That(notice.activeInHierarchy, Is.True);
+            Assert.That(notice.transform.GetSiblingIndex(), Is.GreaterThan(map.Require<GameObject>("wishPanel").transform.GetSiblingIndex()));
+            Assert.That(notice.GetComponentsInChildren<GameText>().Select(label => label.text), Does.Contain(locale.Resolve("summon.wish.full")));
+            Assert.That(count.text, Is.EqualTo(original));
+            Assert.That(count.gameObject.activeSelf, Is.EqualTo(visible));
+            yield return new WaitForSecondsRealtime(.3f);
+            Capture(render, "WishFullNotice");
+            Assert.That(cards.Count(card => card.Require<Image>("selected").enabled), Is.EqualTo(7));
+            Assert.That(extra.Require<Image>("selected").enabled, Is.False);
+        }
+
         [UnityTest]
         public IEnumerator WishlistKeepsCardInstancesAndTheFilteredSelection()
         {

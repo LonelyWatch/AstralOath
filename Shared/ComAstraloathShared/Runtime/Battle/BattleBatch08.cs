@@ -13,13 +13,29 @@ namespace AstralOath.Shared.Battle
                 Passives(target).Any(program => program.Effects.Any(row => row.phase == "passive" &&
                     row.operation == "status_immunity" && ParseStatus(row.status) == kind));
 
-            private void TransferAfterAttackDebuffs(Unit actor, Unit target, int chance, bool ignoresResistance)
+            /// <summary>按本次攻击对该目标的命中结果，尝试转移施法者当前持有的减益。</summary>
+            /// <param name="actor">Unit，施法者。</param>
+            /// <param name="target">Unit，接收减益的受击者。</param>
+            /// <param name="chance">int，转移触发概率，单位为万分之一。</param>
+            /// <param name="hit">BattleHitKind，本次攻击对该目标的命中结果。</param>
+            /// <param name="ignoresResistance">bool，是否忽略效果抗性。</param>
+            /// <returns>void，无返回值，成功转移的减益写入目标状态。</returns>
+            private void TransferAfterAttackDebuffs(Unit actor, Unit target, int chance, BattleHitKind hit, bool ignoresResistance)
             {
                 foreach (var status in actor.Statuses.Where(row => IsHarmful(row.Kind)).ToArray())
-                    if (CheckEffect(actor, target, status.Kind, chance, BattleHitKind.None, true, true, ignoresResistance))
+                    if (CheckEffect(actor, target, status.Kind, chance, hit, true, true, ignoresResistance))
                         ApplyStatus(actor, target, status.Kind, status.RemainingTurns, status.Strength, status.SourceId, preserveSource: true);
             }
 
+            /// <summary>把同一批减益分别判定给各目标，只移除至少被一个目标接收的减益。</summary>
+            /// <param name="actor">Unit，施法者。</param>
+            /// <param name="program">Program，技能及其效果配置。</param>
+            /// <param name="effect">BattleCatalogData.EffectRow，转移规则和数量限制。</param>
+            /// <param name="targets">Unit[]，本次施法的目标。</param>
+            /// <param name="hits">Dictionary&lt;string, BattleHitKind&gt;，各目标本次受击的命中结果。</param>
+            /// <param name="soulBurn">bool，是否使用灵魂燃烧。</param>
+            /// <param name="allTargets">bool，是否属于多目标攻击。</param>
+            /// <returns>void，无返回值，更新施法者和目标的减益状态。</returns>
             private void TransferSharedDebuffs(Unit actor, Program program, BattleCatalogData.EffectRow effect,
                 Unit[] targets, Dictionary<string, BattleHitKind> hits, bool soulBurn, bool allTargets)
             {
@@ -32,7 +48,7 @@ namespace AstralOath.Shared.Battle
                     if (!target.Alive || !ConditionMet(effect, actor, target, allTargets)) continue;
                     bool ignores = soulBurn && program.Row.soulBurnKind == "ignore_resistance" ||
                         SkillModifier(program, "ignore_resistance", actor, target, allTargets) > 0;
-                    var hit = effect.phase == "after_attack" ? BattleHitKind.None : hits.GetValueOrDefault(target.Id);
+                    var hit = hits.GetValueOrDefault(target.Id);
                     foreach (var status in captured)
                     {
                         if (!CheckEffect(actor, target, status.Kind, chance, hit, true, true, ignores)) continue;
