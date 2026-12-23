@@ -2,7 +2,11 @@
 
 ## 月光召唤美术字
 
-在 [ImportSummoningArt.py](../Arena/ImportSummoningArt.py) 的参数中增加 `--moon-recording`，传入已授权的 `Screenrecorder-2026-11-18-19-54-29-795.mp4`。需要 Node.js 和 FFmpeg。[MoonLetters.mjs](MoonLetters.mjs) 先核验源文件，再从第 217.04 秒起取 19 帧，分离金色标题及蓝白说明的固定笔画，估计透明度和边缘阴影。只有两张透明文字图和来源摘要进入项目，人物与星云仍使用各自的资源。录屏压缩及边缘估计会带来像素差异。若修改说明中的保底周期或语言，应同时检查动态文案回退。
+在 [ImportSummoningArt.py](../Arena/ImportSummoningArt.py) 的参数中增加 `--moon-recording`，传入已授权的 `Screenrecorder-2026-11-18-19-54-29-795.mp4`。需要 Node.js 和 FFmpeg。[MoonLetters.mjs](MoonLetters.mjs) 先核验源文件，再从第 217.04 秒起取 19 帧，分离金色标题及蓝白说明的固定笔画，估计透明度和边缘阴影。月光部分只归档两张透明文字图和来源摘要，人物与星云仍使用各自的资源。录屏压缩及边缘估计会带来像素差异。若修改说明中的保底周期或语言，应同时检查动态文案回退。
+
+## 誓约召唤页签
+
+上述脚本还会在同一录像的 216.85 秒和 219.738 秒分别取选中和未选中画面。按页签的实际缩放对齐 `BannerGachaWish`，分离字形与星芒，生成 `CovenantMark` 和 `CovenantIdle`。背景及外围裁切由预制体负责。简中以外的语言沿用文字控件，不复用简中字图。两态的尺寸、锚点与明暗须在同一视口下复核。
 
 ## 月光召唤待机
 

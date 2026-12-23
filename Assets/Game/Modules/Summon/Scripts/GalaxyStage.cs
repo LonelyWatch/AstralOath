@@ -35,7 +35,9 @@ namespace AstralOath.Client.Summon
             selection = tab.transform.GetChild(view.Panel("covenantSelected").transform.GetSiblingIndex()).gameObject;
             var clip = tab.GetComponentInChildren<Mask>(true).transform;
             poster = clip.GetChild(view.Image("covenantPoster").transform.GetSiblingIndex()).GetComponent<Image>();
-            poster.sprite = view.Image("lunarTab").sprite;
+            var lunarTab = view.Image("lunarTab");
+            poster.sprite = lunarTab.sprite;
+            poster.material = lunarTab.material;
             pity = view.Text("pity");
             normalInk = pity.fontSharedMaterial;
             originalSize = pity.fontSize;
@@ -44,11 +46,21 @@ namespace AstralOath.Client.Summon
             lunarInk = new Material(normalInk) { hideFlags = HideFlags.HideAndDontSave };
             lunarInk.SetFloat("_FaceDilate", .24f);
             lunarInk.SetFloat("_OutlineWidth", .26f);
+            // 月光入口复制誓约按钮，直接替换复制出的字图，避免两个池名叠在一起。
+            var mark = clip.GetChild(view.Image("covenantMark").transform.GetSiblingIndex()).GetComponent<Image>();
             var label = clip.GetComponentInChildren<GameText>(true);
+            mark.gameObject.SetActive(titleArt);
+            label.gameObject.SetActive(!titleArt);
             if (titleArt)
             {
-                label.gameObject.SetActive(false);
-                caption = Artwork("lunarTitle", "GalaxyTabTitle", clip, Vector2.zero, 156f / 724);
+                mark.name = "GalaxyTabTitle";
+                var tabTitle = view.Image("lunarTitle");
+                mark.sprite = tabTitle.sprite;
+                mark.material = tabTitle.material;
+                mark.overrideSprite = null;
+                mark.rectTransform.anchoredPosition = Vector2.zero;
+                mark.rectTransform.sizeDelta = mark.sprite.rect.size * (156f / 724);
+                caption = mark;
             }
             else
             {
@@ -94,9 +106,9 @@ namespace AstralOath.Client.Summon
             glow.rectTransform.anchoredPosition = new Vector2(-306, 118.7115f);
             glow.gameObject.SetActive(true);
 
-            if (titleArt) Artwork("lunarTitle", "GalaxyTitle", root, new Vector2(151.2f, 54), .9f);
+            if (titleArt) Artwork("lunarTitle", "GalaxyTitle", 54);
             else Line("GalaxyTitle", title, 55, 156, new Color32(255, 214, 96, 255));
-            if (infoArt) Artwork("lunarInfo", "GalaxyInfo", root, new Vector2(151.2f, -108), .9f);
+            if (infoArt) Artwork("lunarInfo", "GalaxyInfo", -108);
             else
             {
                 Line("GalaxyTagline", tagline, -73, 34, new Color32(130, 223, 255, 255));
@@ -104,16 +116,15 @@ namespace AstralOath.Client.Summon
             }
             Show(false);
 
-            // 复用透明美术字。key 和 name（string）是模板键与实例名，parent（Transform）为父节点，
-            // position（Vector2）为中心偏移，scale（float）为尺寸倍率。返回 Image，供页签同步选中颜色。
-            Image Artwork(string key, string name, Transform parent, Vector2 position, float scale)
+            // 复用透明美术字。key 和 name（string）是模板键与实例名，y（float）为纵向偏移。
+            // 返回 void，将字图按录屏高度与设计高度的比例添加到当前舞台。
+            void Artwork(string key, string name, float y)
             {
-                var image = Object.Instantiate(view.Image(key), parent, false);
+                var image = Object.Instantiate(view.Image(key), root, false);
                 image.name = name;
-                image.rectTransform.sizeDelta = image.sprite.rect.size * scale;
-                image.rectTransform.anchoredPosition = position;
+                image.rectTransform.sizeDelta = image.sprite.rect.size * .9f;
+                image.rectTransform.anchoredPosition = new Vector2(151.2f, y);
                 image.gameObject.SetActive(true);
-                return image;
             }
 
             // 创建居中单行文本。name（string）是节点名，value（string）是文案，y 和 size（float）

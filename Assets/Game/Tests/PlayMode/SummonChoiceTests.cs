@@ -463,6 +463,15 @@ namespace AstralOath.Client.Tests
             yield return page.WaitForBanner();
             Assert.That(ui.Visible("GalaxyStage"), Is.Null);
             Assert.That(guideCamera.enabled, Is.False, "切到誓约召唤应停止绘制引导员");
+            yield return null;
+            ui.Capture("CovenantSelected");
+            var covenantMark = ui.Visible("CovenantMark")?.GetComponent<Image>();
+            Assert.That(covenantMark, Is.Not.Null, "誓约页签应使用带星芒的简中美术字");
+            Assert.That(covenantMark.sprite.name, Is.EqualTo("CovenantMark"));
+            Assert.That(covenantMark.raycastTarget, Is.False);
+            Assert.That(covenantMark.transform.IsChildOf(page.map.Require<GameButton>("covenant").transform), Is.True);
+            Assert.That(page.map.Require<GameText>("covenantLabel").gameObject.activeInHierarchy, Is.False);
+            Assert.That(covenantMark.overrideSprite, Is.SameAs(covenantMark.sprite));
             Assert.That(page.map.Require<Image>("singleCoin").sprite, Is.SameAs(page.map.Require<Image>("normalCoin").sprite));
             ui.Named(MysticTab);
             yield return page.WaitForBanner();
@@ -478,6 +487,11 @@ namespace AstralOath.Client.Tests
             yield return null;
             Assert.That(guideCamera.enabled, Is.True);
             Assert.That(guides.texture, Is.SameAs(surface), "返回月光召唤应复用同一画面");
+            Assert.That(covenantMark.isActiveAndEnabled, Is.True);
+            Assert.That(covenantMark.overrideSprite.name, Is.EqualTo("CovenantIdle"));
+            Assert.That(page.map.Require<Image>("covenantPoster").color.r, Is.GreaterThan(.7f).And.LessThan(1f));
+            Assert.That(galaxy.GetComponentsInChildren<Image>().Any(image => image.sprite == covenantMark.sprite),
+                Is.False, "月光页签不能叠加誓约标题");
             Assert.That(ui.Text("tenPrice"), Is.EqualTo("30"));
             Assert.That(ui.Text("tenLabel"), Does.Contain("6"));
 

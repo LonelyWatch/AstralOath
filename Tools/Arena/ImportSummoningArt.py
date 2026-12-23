@@ -270,7 +270,7 @@ def main():
     for name in ("token_ticket_rare", "token_rarecoin", "token_hero2", "token_ticket_moon", "token_ticket_special", "token_crystal"):
         artwork.append(import_sprite(root, f"item/{name}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check))
     artwork.extend(moon_art(root, opts.check))
-    # 原始美术字只有韩日资源。简中按同一布局从指定录屏恢复两张透明字图。
+    # 原始美术字只有韩日资源。简中按同一布局从指定录屏恢复月光与誓约的透明字图。
     # 未传录屏时核对归档字图哈希，不能用新语言或其他录像无声覆盖现有素材。
     capture = None
     if opts.moon_recording:
@@ -278,6 +278,8 @@ def main():
             ["node", str(REPO / "Tools/Summon/MoonLetters.mjs"), str(opts.moon_recording.resolve(strict=True))],
             timeout=45))
     for name, width, height, expected in (
+        ("CovenantIdle", 222, 80, "8e563cec48668d1d5856a47c0642c6c22bade466ef5502f7b6d93fbb8682bc1a"),
+        ("CovenantMark", 244, 88, "dfc4a819bef0d7416bb7be8a076318747ffc54772bd08319a92fe4f7903c671a"),
         ("LunarTitle", 724, 220, "80083ad0ea8ae12f2bd8d9d37160df04ae1dd2c934836487d5b1f100cd018678"),
         ("LunarInfo", 1000, 160, "0cba99ffea1ffc03c17cfb2437983ad7840ee352392d63569b45869e370c760d"),
     ):
@@ -290,7 +292,9 @@ def main():
         importer = re.sub(r"(?m)^(\s+textureCompression:) \d+$", r"\1 0", importer)
         importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
         metadata(dest, opts.check, importer)
-        artwork.append({"asset": dest.relative_to(REPO).as_posix(), "source": "MoonlightZhHans@217.04-220.14",
+        source = {"CovenantMark": "CovenantZhHans@216.85", "CovenantIdle": "CovenantZhHans@219.738"}.get(
+            name, "MoonlightZhHans@217.04-220.14")
+        artwork.append({"asset": dest.relative_to(REPO).as_posix(), "source": source,
                         "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
                         "outputSha256": expected, "width": width, "height": height})
     manifest(SUMMON / "Res/Textures/source-manifest.json", root, LAYOUTS[:-2], artwork, opts.check)

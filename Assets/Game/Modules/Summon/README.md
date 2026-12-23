@@ -18,6 +18,10 @@
 
 ## 誓约召唤文字与底板
 
+左侧简中页签共用一个 `CovenantMark` 图片控件，选中显示原图，未选中通过 `overrideSprite` 显示 `CovenantIdle`。两张图只含字形、渐变和星芒，底图继续使用 `BannerGachaWish`。页签放大时按原始像素换算大小，沿用裁切框和按钮点击范围。其他语言显示原本地化文案 `summon.banner.covenant`。
+
+月光页签复制誓约按钮后替换底图、材质和标题，并清除复制来的替换图。检查切池时，需同时确认两个标题不会重叠，返回誓约后选中样式能恢复。字图来源和复建见[召唤素材说明](../../../../Tools/Summon/README.md#月光召唤美术字)。
+
 `GenerateSummonOffersOnly` 统一设置七栏姓名、未获得提示和愿望单的材质。调节字芯时需要一起检查描边宽度，避免吞掉细笔画。愿望单按服务端返回的已选英雄和神器数计算总数，满额时整段括号内外的进度标绿。切到誓约时隐藏精选英雄层，避免首栏露出上期标题的底板。
 
 `SummonOfferTests` 覆盖未满和满额两种状态，`SummonBannerAndFooterTests` 检查底部两个召唤按钮的定位和材质。参见[画面复核](../../../../Docs/Delivery/FriendButtons.md)。

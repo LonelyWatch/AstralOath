@@ -1,5 +1,6 @@
 // 从用户提供的简中录屏分离固定美术字。只导出文字的透明图层，不保留人物或星云。
 import {createReadStream} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 
@@ -93,10 +94,54 @@ function letters(name,x0,y0,width,height) {
             output[i+3]=Math.round(alpha);
         }
     }
+    return encode(output,width,height);
+}
+
+// 编码带透明通道的字图。参数 output（Buffer）为 RGBA 像素，width 和 height（number）为图宽和图高。
+// 返回 string，可写入素材清单的 Base64 PNG 数据。
+function encode(output,width,height) {
     return execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pix_fmt','rgba','-s',width+'x'+height,
         '-i','pipe:0','-frames:v','1','-compression_level','9','-f','image2pipe','-vcodec','png','pipe:1'],
         {...opts,input:output}).toString('base64');
 }
 
-process.stdout.write(JSON.stringify({fingerprint,LunarTitle:letters('LunarTitle',138,0,724,220),
+// 誓约选中帧的星芒与笔画一起显示。对齐独立底图后仅保留前景，避免页签缩放时出现矩形接缝。
+const banner=fileURLToPath(new URL('../../Assets/Game/Modules/Summon/Res/Textures/Panels/BannerGachaWish.png',import.meta.url));
+const raw=['-frames:v','1','-an','-f','rawvideo','-pix_fmt','rgb24','pipe:1'];
+const background=execFileSync('ffmpeg',['-v','error','-i',banner,...raw],opts);
+if(background.length!==356*174*3) throw new Error('Unexpected banner dimensions');
+
+// 分离誓约页签两种状态，参数 active（boolean）表示是否选中。返回 string，即包含星芒和文字的透明 PNG 编码。
+function covenant(active) {
+    const [time,x0,y0,w,h]=active?['216.85',228,806,244,88]:['219.738',219,711,222,80];
+    const crop='format=rgb24,crop='+[w,h,x0,y0].join(':');
+    const text=execFileSync('ffmpeg',['-v','error','-ss',time,'-i',movie,'-vf',crop,...raw],opts);
+    if(text.length!==w*h*3) throw new Error('Unexpected covenant dimensions');
+    const mark=Buffer.alloc(w*h*4);
+    const scale=active?1:1.1;
+    const gain=active?1:195/255;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+        // 保留字框和星芒，排除左上角属于海报的高光与压缩噪点。
+        const dx=x*scale,dy=y*scale;
+        const glyphs=dx>=21 && dx<=214 && dy>=17 && dy<=75;
+        const glints=(dx>=10 && dx<=30 && dy>=36 && dy<=62) ||
+            (dx>=200 && dx<=235 && dy<=59) || (dx>=210 && dx<=225 && dy>=66 && dy<=79);
+        if(!glyphs && !glints) continue;
+        const u=Math.floor((x+x0+.5-(active?152:151))*scale*12/13);
+        const v=Math.floor((y+y0+.5-(active?755:667))*scale*12/13);
+        const base=(v*356+u)*3;
+        const pixel=y*w+x;
+        let delta=0;
+        for(let c=0;c<3;c++) {
+            const value=text[pixel*3+c];
+            delta=Math.max(delta,Math.abs(value-background[base+c]*gain));
+            mark[pixel*4+c]=value;
+        }
+        mark[pixel*4+3]=Math.round(unit((delta-13)/17)*255);
+    }
+    return encode(mark,w,h);
+}
+
+process.stdout.write(JSON.stringify({fingerprint,CovenantMark:covenant(true),CovenantIdle:covenant(false),
+    LunarTitle:letters('LunarTitle',138,0,724,220),
     LunarInfo:letters('LunarInfo',0,210,1000,160)}));

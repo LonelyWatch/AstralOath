@@ -28,7 +28,7 @@ namespace AstralOath.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
-        /// <summary>为新建及已有窗口配置月光背景和神秘召唤的选择槽。</summary>
+        /// <summary>为新建及已有窗口配置誓约美术字、月光背景和神秘召唤的选择槽。</summary>
         /// <param name="map">BindingMap，召唤窗口的根绑定表。</param>
         /// <returns>bool，新增绑定时为 true，表示调用方需要保存。</returns>
         internal static bool ConfigureNew(BindingMap map)
@@ -55,8 +55,30 @@ namespace AstralOath.Editor
                 }
                 changed = true;
             }
+            if (!Has("covenantMark"))
+            {
+                // 与海报共用裁切框，保留原文案供其他语言使用。按选中时的 1.1 倍缩放反算设计尺寸。
+                var poster = map.Require<Image>("covenantPoster");
+                SourceOverlay.ApplyBackdrop(poster);
+                var clip = poster.transform.parent;
+                var label = clip.GetComponentInChildren<GameText>(true);
+                label.gameObject.SetActive(false);
+                Add("covenantLabel", label);
+                var mark = new GameObject("CovenantMark", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                mark.transform.SetParent(clip, false);
+                mark.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(art + "CovenantMark.png");
+                if (!mark.sprite) throw new FileNotFoundException("Missing covenant lettering", art + "CovenantMark.png");
+                mark.raycastTarget = false;
+                SourceOverlay.ApplyBackdrop(mark);
+                const float scale = 1080f / 1200f / 1.1f;
+                mark.rectTransform.sizeDelta = mark.sprite.rect.size * scale;
+                mark.rectTransform.anchoredPosition = new Vector2(4.69f, -.82f);
+                Add("covenantMark", mark);
+                changed = true;
+            }
             foreach (var (key, path) in new[]
             {
+                ("covenantIdle", art + "CovenantIdle.png"),
                 ("lunarSky", art + "MoonSky.png"),
                 ("lunarTab", art + "Panels/MoonTab.png"),
                 ("lunarTitle", art + "LunarTitle.png"),

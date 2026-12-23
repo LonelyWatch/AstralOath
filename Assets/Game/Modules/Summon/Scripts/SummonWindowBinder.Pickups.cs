@@ -41,6 +41,9 @@ namespace AstralOath.Client.Summon
         }
 
         private Vector2 initialTab;
+        /// <summary>按卡池顺序更新左侧入口，分别设置誓约的本地化标题、选中态和滚动区域。</summary>
+        /// <param name="covenant">bool，当前卡池为誓约召唤时为真。</param>
+        /// <returns>void，直接刷新页签和点选状态。</returns>
         private void RenderBannerTabs(bool covenant)
         {
             var pickups = state?.banners?.Where(item => !string.IsNullOrEmpty(item.featuredHero)).ToArray()
@@ -72,7 +75,16 @@ namespace AstralOath.Client.Summon
             ((RectTransform)normal.transform).anchoredPosition = initialTab + pitch * Mathf.Min(rows, pickups.Length);
             RenderGalaxyTab(galaxy, normal, pitch);
             normal.transform.localScale = Vector3.one * (covenant ? 1.1f : 1f);
-            view.Image(Covenant + "Poster").color = Tint(covenant);
+            var mark = view.Image("covenantMark");
+            bool chinese = locale.TextLocale == "zh-Hans";
+            mark.gameObject.SetActive(chinese);
+            view.Text("covenantLabel").gameObject.SetActive(!chinese);
+            // 两种字图的星芒与渐变分别取自选中和未选中画面，随页签共用裁切框。
+            view.Image(Covenant + "Poster").color = covenant ? Color.white : new Color32(194, 194, 194, 255);
+            mark.overrideSprite = covenant ? null : view.Image("covenantIdle").sprite;
+            // 录屏中两张字图按实际像素采样，抵消父节点的选中缩放，避免细笔画被二次拉伸。
+            mark.rectTransform.sizeDelta = mark.overrideSprite.rect.size * (.9f / normal.transform.localScale.x);
+            mark.rectTransform.anchoredPosition = covenant ? new Vector2(4.69f, -.82f) : new Vector2(4.96f, 0);
             view.Panel(Covenant + "Selected").SetActive(covenant);
             for (int i = 0; i < pickups.Length; i++)
             {

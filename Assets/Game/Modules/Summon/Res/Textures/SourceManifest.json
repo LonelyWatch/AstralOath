@@ -1021,6 +1021,22 @@
       "height": 174
     },
     {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/CovenantIdle.png",
+      "source": "CovenantZhHans@219.738",
+      "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
+      "outputSha256": "8e563cec48668d1d5856a47c0642c6c22bade466ef5502f7b6d93fbb8682bc1a",
+      "width": 222,
+      "height": 80
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/CovenantMark.png",
+      "source": "CovenantZhHans@216.85",
+      "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
+      "outputSha256": "dfc4a819bef0d7416bb7be8a076318747ffc54772bd08319a92fe4f7903c671a",
+      "width": 244,
+      "height": 88
+    },
+    {
       "asset": "Assets/Game/Modules/Summon/Res/Textures/LunarTitle.png",
       "source": "MoonlightZhHans@217.04-220.14",
       "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
