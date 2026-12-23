@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using AstralOath.Client.Core;
 using AstralOath.Client.Common;
 using TMPro;
 using UnityEngine;
@@ -13,6 +15,44 @@ namespace AstralOath.Client.Home
         const float Unit = 1080f / 1200f;
         const float InsetX = 45, InsetY = 43, PopupInset = 3, FrameWidth = 446 * 1.5f, FrameHeight = 984;
 
+        // Share a light SDF shadow for captions. Preserve the authored digit atlases and
+        // limit the change to these views, including labels copied for the ninth stat.
+        internal static void BindInk(BindingMap browser, BindingScope scope)
+        {
+            var single = browser.Require<BindingMap>("singleSlot");
+            var face = single.Require<GameText>("title").fontSharedMaterial;
+            var ink = new Material(face) { name = "EquipmentInk", hideFlags = HideFlags.DontSave };
+            ink.EnableKeyword("UNDERLAY_ON");
+            ink.SetColor("_UnderlayColor",new Color(0,0,0,.85f));
+            ink.SetFloat("_UnderlayOffsetX",.08f);
+            ink.SetFloat("_UnderlayOffsetY",-.48f);
+            ink.SetFloat("_UnderlayDilate",.12f);
+            ink.SetFloat("_UnderlaySoftness",.15f);
+            var originals = new List<(GameText label, Material material)>();
+            scope.Add(() =>
+            {
+                foreach (var (label,material) in originals)
+                    if (label && label.fontSharedMaterial == ink) label.fontSharedMaterial = material;
+                if (Application.isPlaying) Object.Destroy(ink);
+                else Object.DestroyImmediate(ink);
+            });
+            Apply(single.transform);
+            Apply(browser.Require<BindingMap>("bagPane").Require<Image>("plate").transform);
+            Apply(browser.Require<RectTransform>("manageComposition"));
+            Apply(browser.Require<GameObject>("managementQuote").transform);
+
+            void Apply(Transform root)
+            {
+                foreach (var text in root.GetComponentsInChildren<GameText>(true))
+                {
+                    var original = text.fontSharedMaterial;
+                    if (!original || original == ink || original.mainTexture != face.mainTexture) continue;
+                    originals.Add((text,original));
+                    text.fontSharedMaterial = ink;
+                }
+            }
+        }
+
         internal static Color32 Grade(string grade) => grade switch
         {
             "good" => new Color32(121,203,104,255), "rare" => new Color32(116,181,243,255),
@@ -25,7 +65,9 @@ namespace AstralOath.Client.Home
             var single = gear.Require<BindingMap>("singleSlot");
             var plate = bag.Require<Image>("plate");
             plate.sprite = single.Require<Image>("popup_" + grade).sprite;
-            plate.material = single.Require<Image>("popupPlate").material;
+            // Authored leather already contains its own dark tones. The display curve on the
+            // separate shop overlay must never bleed into a bag or equipped-item card.
+            plate.material = null;
             var quality = bag.Require<GameText>("quality");
             Header(quality, bag.Require<GameText>("name"), InsetX, InsetY);
         }
@@ -50,7 +92,9 @@ namespace AstralOath.Client.Home
 
         internal static void LayoutPopup(BindingMap single, BindingMap browser, bool readOnly, string effect, Sprite templateStat = null)
         {
-            var panel = Frame(single.Require<Image>("popupPlate"));
+            var surface = single.Require<Image>("popupPlate");
+            if (!readOnly) surface.material = null;
+            var panel = Frame(surface);
             var item = single.Require<BindingMap>("popupItem");
             var rect = (RectTransform)item.transform;
             rect.anchorMin = Vector2.zero;
@@ -166,7 +210,7 @@ namespace AstralOath.Client.Home
             {
                 var sub = rows.Require<BindingMap>((bag ? "bagSub" : "sub") + i);
                 if (i == 0) Box((RectTransform)sub.transform.parent, rowLeft, subTop, rowWidth, templateStat ? 324 : 245 + extra * .4f);
-                Height(sub, templateStat ? 54 : 37 + extra * .075f);
+                Height(sub, templateStat ? 54 : 37.25f + extra * .075f);
                 Row(sub, material, templateStat ? Muted : new Color32(200,194,192,255), templateStat ? 35 : 25.8f,
                     templateStat ? 39 : 30.5f, valueColor: templateStat ? Muted : new Color32(224,217,216,255));
             }

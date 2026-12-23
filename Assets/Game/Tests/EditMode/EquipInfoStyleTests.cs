@@ -12,6 +12,13 @@ namespace AstralOath.Client.Tests
 {
     public sealed class EquipInfoStyleTests
     {
+        internal static void BindEquipmentInk(BindingMap gear, BindingScope scope)
+        {
+            var style = typeof(HeroInventory).Assembly.GetType("AstralOath.Client.Home.EquipmentInfoStyle",true);
+            style.GetMethod("BindInk",BindingFlags.NonPublic | BindingFlags.Static)
+                .Invoke(null,new object[] {gear,scope});
+        }
+
         sealed class Labels : ILocaleService
         {
             public string TextLocale => "zh-CN";
@@ -101,6 +108,8 @@ namespace AstralOath.Client.Tests
 
                 var gear = root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
                 var bag = gear.Require<BindingMap>("bagPane");
+                using var scope = new BindingScope(default);
+                BindEquipmentInk(gear,scope);
                 var thumb = bag.Require<BindingMap>("thumbnail");
                 Assert.That(thumb.Require<GameButton>("select").KeepBrightnessWhenDisabled, Is.True);
                 Assert.That(thumb.Require<GameButton>("select").interactable, Is.False);
@@ -137,11 +146,18 @@ namespace AstralOath.Client.Tests
                     Is.SameAs(bag.Require<GameText>("name").fontSharedMaterial));
                 Assert.That(item.Require<GameText>("grade").fontSharedMaterial,
                     Is.SameAs(bag.Require<GameText>("quality").fontSharedMaterial));
-                Assert.That(item.Require<BindingMap>("main").Require<GameText>("value").fontSize,
-                    Is.EqualTo(primary.Require<GameText>("value").fontSize));
+                // A long-press preview uses its own, larger read-only stat and has no actions.
+                var power = item.Require<BindingMap>("main").Require<GameText>("value");
+                Assert.That(power.fontSize, Is.EqualTo(44));
                 Assert.That(popup.Require<GameButton>("popupRemove").gameObject.activeSelf, Is.False);
                 foreach (string key in new[] { "share", "lock", "delete", "extract", "keep", "setInfo" })
                     Assert.That(item.Require<GameButton>(key).gameObject.activeSelf, Is.False, key);
+                var style = typeof(HeroInventory).Assembly.GetType("AstralOath.Client.Home.EquipmentInfoStyle",true);
+                style.GetMethod("LayoutPopup",BindingFlags.NonPublic | BindingFlags.Static)
+                    .Invoke(null,new object[] { popup,gear,false,"",null });
+                Assert.That(power.fontSize, Is.EqualTo(primary.Require<GameText>("value").fontSize));
+                Assert.That(popup.Require<Image>("popupPlate").material,
+                    Is.SameAs(Graphic.defaultGraphicMaterial), "Interactive leather must not carry the shop display curve.");
                 foreach (var grade in new[] { "normal", "good", "rare", "heroic", "epic" })
                 {
                     var sprite = popup.Require<Image>("popup_" + grade).sprite;

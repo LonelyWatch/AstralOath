@@ -24,8 +24,10 @@ namespace AstralOath.Client.Home
 
         private void BindLoadoutPanel(BindingScope scope)
         {
-            loadoutPanel = new LoadoutPanel(ui,scope,singleView.Map.Require<GameButton>("candidateEnhance"),
-                PanelKeys,L("combatPower"),L("manageRecommend"),L("enhance"));
+            loadoutPanel = new LoadoutPanel(ui,page.Require<RectTransform>("rosterHeaderComposition"),scope,singleView.Map.Require<GameButton>("candidateEnhance"),
+                PanelKeys,L("combatPower"),L("manageRecommend"),L("enhance"),
+                page.Require<BindingMap>("growth").Require<Image>("dualAttackArt").sprite,
+                locale.Resolve("home.hero_inventory.stat.dualAttack"));
             Get<GameText>("managePrompt").Bind(locale,scope,Prefix + "manageSelect");
             loadoutPanel.Enhance.BindForWindow(scope, () =>
             {
@@ -40,20 +42,30 @@ namespace AstralOath.Client.Home
         {
             if (busy || requestId != null || loadFailed || currentHero()?.instanceId == null) return;
             string hero = currentHero().instanceId;
-            loadouts.TryGetValue(hero, out var worn);
-            // Manual choices win. Never take a recommendation from another hero.
-            var free = Items.Where(item => string.IsNullOrEmpty(item.equippedHeroId)).ToLookup(item => item.slot);
+            var free = Upgrades(hero).ToLookup(item => item.slot);
             for (int i = 0; i < Slots.Length; i++)
             {
                 if (pendingGear[i] != null) continue;
                 var best = free[Slots[i]].OrderByDescending(ItemScore).ThenByDescending(item => item.itemLevel)
                     .ThenBy(item => item.instanceId,StringComparer.Ordinal).FirstOrDefault();
-                if (best != null && (worn?[i] == null || ItemScore(best) > ItemScore(worn[i])))
-                    pendingGear[i] = best;
+                if (best != null) pendingGear[i] = best;
             }
             draftHero = hero;
             RestoreDraft();
             PaintDetail();
+        }
+
+        // A recommendation can only fill an untouched slot with free gear that improves it.
+        private IEnumerable<EquipmentInventoryItem> Upgrades(string hero)
+        {
+            loadouts.TryGetValue(hero, out var worn);
+            foreach (var item in Items)
+            {
+                if (!string.IsNullOrEmpty(item.equippedHeroId)) continue;
+                int i = Array.IndexOf(Slots,item.slot);
+                if (i < 0 || pendingGear[i] != null) continue;
+                if (worn?[i] == null || ItemScore(item) > ItemScore(worn[i])) yield return item;
+            }
         }
 
         private void ResetDraft()
@@ -162,7 +174,7 @@ namespace AstralOath.Client.Home
             var symbol = Get<Image>("manageSetFilterSymbol");
             symbol.sprite = set == null ? Get<Image>("manageFilterAllArt").sprite : slotDetails.SetArt(set);
             symbol.enabled = symbol.sprite;
-            Get<GameText>("manageSortLabel").text = (managementSortByScore ? L("manageScoreSort") : L("sortItemLevel")) + " ↓";
+            Get<GameText>("manageSortLabel").text = managementSortByScore ? L("manageScoreSort") : L("sortItemLevel");
             if (set != null) candidates = candidates.Where(item => item.setId == set);
             var ordered = managementSortByScore ? candidates.OrderByDescending(ItemScore).ThenByDescending(item => item.itemLevel) :
                 candidates.OrderByDescending(item => item.itemLevel);
@@ -201,6 +213,13 @@ namespace AstralOath.Client.Home
                 values.Speed, values.CritChanceBp, values.CritDamageBp, values.EffectivenessBp, values.EffectResistanceBp };
         }
 
+        // The loadout shows permanent gear stats. Battle-only ally and artifact procs are excluded.
+        private static int DualChance(EquipmentPiece[] gear)
+        {
+            var sets = EquipmentStatCalculator.ActiveSets(gear);
+            return BattleSkillResolver.DefaultRandomDualChanceBp + (sets.TryGetValue("unity",out int count) ? count * 800 : 0);
+        }
+
         private void PaintPower(string heroId,int[] before,int[] after)
         {
             var panel = loadoutPanel;
@@ -232,8 +251,7 @@ namespace AstralOath.Client.Home
             loadoutPanel.Role.enabled = loadoutPanel.Role.sprite;
             loadoutPanel.Part.sprite = Get<GameButton>("filter_" + filter).transform.Find("Slot").GetComponent<Image>().sprite;
             loadoutPanel.Enhance.interactable = selected?.enhancementSupported == true && selected.enhanceLevel < 15 && !loadFailed;
-            loadoutPanel.Recommend.interactable = !loadFailed && hero != null && pendingGear.Any(item => item == null)
-                && Items.Any(item => string.IsNullOrEmpty(item.equippedHeroId));
+            loadoutPanel.Recommend.interactable = !loadFailed && hero?.instanceId != null && Upgrades(hero.instanceId).Any();
             var apply = Get<GameButton>("apply");
             apply.interactable = choosing && hero?.instanceId == draftHero && !loadFailed;
             apply.targetGraphic.color = apply.interactable ? Color.white : new Color(.46f,.46f,.46f,1f);
@@ -259,6 +277,13 @@ namespace AstralOath.Client.Home
             var original = plain == null ? null : PanelValues(hero.instanceId,plain,currentPieces);
             var proposed = plain == null ? null : PanelValues(hero.instanceId,plain,previewPieces);
             PaintPower(hero.instanceId,original,proposed);
+            int currentDual = DualChance(currentPieces), nextDual = DualChance(previewPieces);
+            loadoutPanel.CurrentDual.text = PanelValue(8,currentDual);
+            loadoutPanel.ProposedDual.transform.parent.gameObject.SetActive(choosing);
+            loadoutPanel.ProposedDual.text = PanelValue(8,nextDual);
+            int change = choosing ? nextDual - currentDual : 0;
+            loadoutPanel.DualDelta.text = change == 0 ? "" : PanelValue(8,Math.Abs(change));
+            loadoutPanel.DualDelta.color = PaintArrow(loadoutPanel.DualArrow,change);
             PaintLoadout("manageCurrent",current,currentPieces,original,null);
             PaintLoadout("managePreview",preview,previewPieces,proposed,original,choosing);
             if (selected == null) return;
@@ -271,18 +296,14 @@ namespace AstralOath.Client.Home
             Get<GameText>("manageDescription").text = ItemDescription(selected);
             PaintEquipmentScore("manageScore",selected);
             Get<GameText>("quality").text = L(selected.grade) + L(selected.slot);
-            Get<GameText>("quality").color = selected.grade switch
-            {
-                "good" => new Color32(121,203,104,255), "rare" => new Color32(116,181,243,255),
-                "heroic" => new Color32(218,122,234,255), "epic" => new Color32(238,87,62,255),
-                _ => new Color32(200,193,180,255)
-            };
+            Get<GameText>("quality").color = EquipmentInfoStyle.Grade(selected.grade);
+            loadoutPanel.FitCaption(ui);
             Get<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? L("manageUnworn") : F("owner",heroName(selected.equippedHeroId));
             int proposedSetCount = preview.Count(item => item?.setId == selected.setId);
             Get<GameText>("manageSet").text = slotDetails.SetProgress(selected, proposedSetCount);
             var effect = Get<GameText>("manageSetEffect");
             effect.enableAutoSizing = true;
-            effect.fontSizeMax = 24;
+            effect.fontSizeMax = 25;
             effect.fontSizeMin = 14;
             effect.text = L(selected.setId + "SetEffect");
             var setIcon = Get<Image>("manageSetIcon");
@@ -306,7 +327,8 @@ namespace AstralOath.Client.Home
                 // Activate width-driven layout only after the page is on its runtime Canvas.
                 Get<BindingMap>(group + "_" + Slots[i]).GetComponent<AspectRatioFitter>().enabled = true;
                 PaintWornSlot(targets[i], gear[i]);
-                targets[i].Root.GetComponent<CanvasGroup>().alpha = group == "managePreview" && pendingGear[i] == null ? .45f : 1f;
+                bool unchanged = group == "managePreview" && pendingGear[i] == null;
+                targets[i].Root.GetComponent<CanvasGroup>().alpha = unchanged ? (gear[i] == null ? .65f : .45f) : 1f;
             }
             for (int i = 0; i < PanelKeys.Length; ++i)
             {

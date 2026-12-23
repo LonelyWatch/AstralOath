@@ -129,6 +129,7 @@ namespace AstralOath.Client.Home
             BindEquipmentReview(scope);
             BindManagementFilters(scope);
             BindLoadoutPanel(scope);
+            EquipmentInfoStyle.BindInk(ui,scope);
             api.RemoteInventoryChanged += OnRemoteInventory;
             scope.Add(() =>
             {
@@ -254,6 +255,7 @@ namespace AstralOath.Client.Home
         {
             if (busy) return;
             ResetDraft();
+            loadoutPanel.ShowWallet(false);
             if (TryShowSingleSlot(fromHero,slot)) return;
             picker = fromHero;
             filter = fromHero ? "weapon" : slot;
@@ -263,6 +265,7 @@ namespace AstralOath.Client.Home
             selected = null;
             ui.gameObject.SetActive(true);
             Get<GameObject>("pickerSurface").SetActive(picker);
+            loadoutPanel.ShowWallet(picker);
             bagPane.gameObject.SetActive(!picker);
             Get<GameButton>("shade").gameObject.SetActive(picker);
             Get<GameButton>("close").gameObject.SetActive(picker);
@@ -270,7 +273,7 @@ namespace AstralOath.Client.Home
             Refresh();
         }
 
-        internal void Hide() { ResetDraft(); CloseEquipmentReview(); CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
+        internal void Hide() { loadoutPanel?.ShowWallet(false); ResetDraft(); CloseEquipmentReview(); CloseEquipmentEnhancement(); ResetSingleSlot(); ui.gameObject.SetActive(false); }
         internal bool Back()
         {
             if (CloseEquipmentReview()) return true;
@@ -358,7 +361,8 @@ namespace AstralOath.Client.Home
                     else selected = current;
                     PaintDetail();
                 });
-                if (!picker) card.StyleBag(caption);
+                if (picker) card.StyleManager(item.locked ? page.Require<Image>("artifactLockOn") : null);
+                else card.StyleBag(caption);
                 itemCards.Add(item.instanceId,card);
                 cards.Add(card.Select.gameObject);
             }
@@ -384,7 +388,7 @@ namespace AstralOath.Client.Home
             slotDetails.PaintInformation(bagInformation, selected, SetCount(selected));
             EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
             PaintEquipmentLock(bagPane, selected);
-            Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? "" : F("owner",heroName(selected.equippedHeroId));
+            Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? L("unworn") : F("owner",heroName(selected.equippedHeroId));
             Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
             Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");
             Pane.Require<GameButton>("remove").interactable = !string.IsNullOrEmpty(selected.equippedHeroId);
@@ -411,7 +415,7 @@ namespace AstralOath.Client.Home
             quotedVersion = snapshot.version;
             targetId = operation == "unequip" ? selected.equippedHeroId : picker ? currentHero()?.instanceId : null;
             if (transferPrompt) transferPrompt.gameObject.SetActive(false);
-            Get<GameObject>("dialog").GetComponent<Image>().color = new Color(0,0,0,.73f);
+            loadoutPanel.SetQuoteShade(Get<GameObject>("dialog").GetComponent<Image>(), Managing);
             Get<GameObject>("managementQuote").SetActive(Managing);
             Get<GameObject>("ordinaryQuote").SetActive(!Managing);
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), true);

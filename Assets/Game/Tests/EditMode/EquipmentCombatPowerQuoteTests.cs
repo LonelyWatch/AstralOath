@@ -59,6 +59,7 @@ namespace AstralOath.Client.Tests
                     (Action<Image,string>)((image,id)=>{image.sprite=null;image.enabled=false;}), (Action)(() => { }), null, null
                 }, null);
                 type.GetField("targetId", Hidden).SetValue(binder, "target-hero");
+                type.GetField("quotedGear", Hidden).SetValue(binder, new[] { new EquipmentInventoryItem { slot = "weapon" } });
             }
 
             internal void Configure(Func<string, (int stars, int level)> progress)

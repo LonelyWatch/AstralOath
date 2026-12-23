@@ -74,18 +74,20 @@ namespace AstralOath.Client.Tests
             for (int index = 0; index < Actions.Length; index++)
             {
                 var action = (RectTransform)FindAction(page, Actions[index]);
-                Assert.That(action.anchorMin.x, Is.EqualTo(centers[index]).Within(.00001f));
+                // The fixed center anchors preserve the original 1920 x 1080 authoring positions.
+                Assert.That(action.anchorMin, Is.EqualTo(Vector2.one * .5f));
                 Assert.That(action.anchorMax, Is.EqualTo(action.anchorMin));
-                Assert.That(action.anchorMin.y, Is.EqualTo(89f / 720f).Within(.00001f));
                 Assert.That(action.pivot, Is.EqualTo(new Vector2(.5f, .5f)));
-                Assert.That(action.anchoredPosition, Is.EqualTo(Vector2.zero));
+                Assert.That(action.anchoredPosition.x + 960, Is.EqualTo(centers[index] * 1920).Within(.01f));
+                Assert.That(action.anchoredPosition.y + 540, Is.EqualTo(89f * 1.5f).Within(.01f));
                 Assert.That(action.sizeDelta, Is.EqualTo(new Vector2(142.5f, 145.5f)));
                 var icon = action.GetComponentsInChildren<Image>(true).Single(image => image.transform != action);
                 // Source icon center (47,51), 100x100 scaled .65, in the 95x97 plate.
-                Assert.That(icon.rectTransform.anchorMin.x, Is.EqualTo(14.5f / 95f).Within(.00001f));
-                Assert.That(icon.rectTransform.anchorMax.x, Is.EqualTo(79.5f / 95f).Within(.00001f));
-                Assert.That(icon.rectTransform.anchorMin.y, Is.EqualTo(18.5f / 97f).Within(.00001f));
-                Assert.That(icon.rectTransform.anchorMax.y, Is.EqualTo(83.5f / 97f).Within(.00001f));
+                Assert.That(icon.rectTransform.anchorMin, Is.EqualTo(Vector2.one * .5f));
+                Assert.That(icon.rectTransform.anchorMax, Is.EqualTo(icon.rectTransform.anchorMin));
+                Assert.That(icon.rectTransform.pivot, Is.EqualTo(Vector2.one * .5f));
+                Assert.That(icon.rectTransform.sizeDelta, Is.EqualTo(Vector2.one * 97.5f));
+                Assert.That(icon.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(-.75f,3.75f)));
             }
             Assert.That(page.Require<GameButton>("gearManage").transform, Is.SameAs(FindAction(page, Actions[0])));
         }

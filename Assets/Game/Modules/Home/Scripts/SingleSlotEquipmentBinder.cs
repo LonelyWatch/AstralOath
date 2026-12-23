@@ -196,6 +196,7 @@ namespace AstralOath.Client.Home
 
             internal void PaintSlotColumn(SingleSlotEquipment view, string key, EquipmentInventoryItem item, int setCount)
             {
+                if (key == "current") view.StyleComparison(browser);
                 var map = view.Map.Require<BindingMap>(key);
                 map.Require<GameObject>("empty").SetActive(item == null);
                 map.Require<GameObject>("detail").SetActive(item != null);
@@ -248,14 +249,16 @@ namespace AstralOath.Client.Home
                     .Where(item => item.slot == slot && item.equippedHeroId != hero)
                     .OrderByDescending(item => item.enhanceLevel).ThenByDescending(item => item.itemLevel)
                     .ThenBy(item => item.instanceId, StringComparer.Ordinal).ToArray();
-                view.Map.Require<GameText>("capacity").text = snapshot == null ? "" : candidates.Length + " / " + snapshot.capacity;
+                view.Map.Require<GameText>("capacity").text = snapshot == null ? "" : snapshot.used + "/" + snapshot.capacity;
                 foreach (var item in candidates)
                 {
                     var row = Object.Instantiate(view.Row, view.Candidates.content, false);
                     instances.Add(row);
                     row.name = global::AstralOath.Client.Core.NodeLabel.Format(item.instanceId);
                     var map = row.GetComponent<BindingMap>();
-                    bindCard(new EquipmentItemCardBinder(map.Require<BindingMap>("card")), item);
+                    var card = new EquipmentItemCardBinder(map.Require<BindingMap>("card"));
+                    card.Select.KeepBrightnessWhenDisabled = true;
+                    bindCard(card, item);
                     var icon = map.Require<Image>("statIcon");
                     icon.sprite = statArt(item.mainStat);
                     icon.enabled = icon.sprite;

@@ -125,7 +125,7 @@ namespace AstralOath.Client.Tests
                 var binder = new HeroInventoryBinder(view, ArtData, Art.Open(scope), SummonClarityTests.Chinese(),
                     _ => throw new InvalidOperationException("Unexpected hero request"), () => Task.CompletedTask, artifactArt: catalog, artifactApi: artifactApi, equipmentApi: api);
                 var slots = new[]{"weapon","helmet","armor","necklace","ring","boots"};
-                var items = Sets.Select(set=>Item(set)).Concat(slots.Skip(1).Select(slot=>Item("speed",slot))).ToArray();
+                var items = Sets.Select(set=>Item(set)).Concat(slots.Skip(1).Select(slot=>Item("speed",slot))).Append(Item("unity","helmet")).ToArray();
                 items.First(item => item.instanceId == "speedweapon").enhancementSupported = true;
                 foreach (var item in items)
                     item.substats = new[]{new EquipmentStatValue{kind="speed",value=4},
@@ -137,6 +137,7 @@ namespace AstralOath.Client.Tests
                 while (!load.IsCompleted) yield return null;
                 load.GetAwaiter().GetResult();
                 var page = root.GetComponent<BindingMap>();
+                var header = page.Require<RectTransform>("rosterHeaderComposition").Find("HeaderHero");
                 var manager = page.Require<BindingMap>("gearBrowser");
                 void Click(string key) => manager.Require<GameButton>(key).onClick.Invoke();
                 BindingMap Card(string id)
@@ -150,12 +151,29 @@ namespace AstralOath.Client.Tests
                 page.Require<GameButton>("gearManage").onClick.Invoke();
                 yield return new WaitForSecondsRealtime(.4f);
                 Shot("Before");
+                SlotCompareTests.CheckShade(render,(31,455,7,18,31),(742,717,11,33,63),(1261,245,15,43,94));
                 var prompt = manager.Require<GameText>("managePrompt");
                 Assert.That(prompt.richText && prompt.text.Contains("推荐装备"), Is.True);
                 Select("speedweapon");
                 yield return null;
                 Shot("Preview");
+                SlotCompareTests.CheckShade(render,(432,392,54,14,14),(490,1050,25,11,11));
                 var pane = manager.Require<RectTransform>("manageComposition");
+                var grid = manager.Require<ScrollRect>("items").content.GetComponent<GridLayoutGroup>();
+                Assert.That(grid.cellSize.y + grid.spacing.y, Is.EqualTo(204.3f).Within(.6f));
+                Assert.That(grid.cellSize.x + grid.spacing.x, Is.EqualTo(151.8f).Within(.6f));
+                var clip = manager.Require<ScrollRect>("items").viewport;
+                var last = (RectTransform)grid.transform.GetChild(20);
+                var footer = (RectTransform)last.GetComponent<BindingMap>().Require<GameText>("stat").transform.parent;
+                var lowerRight = footer.TransformPoint(new Vector2(footer.rect.xMax,footer.rect.yMin));
+                Assert.That(clip.rect.Contains(clip.InverseTransformPoint(lowerRight)),Is.True,"Third row stat must fit inside the viewport.");
+                Assert.That(pane.Find("CurrentlyWornLoadout/DualAttack").GetComponent<BindingMap>().Require<GameText>("value").text, Is.EqualTo("3.0%"));
+                Assert.That(header.IsChildOf(pane), Is.True, "The wallet must stay above the equipment background.");
+                Assert.That(header.GetComponent<BindingMap>().Require<GameButton>("help").gameObject.activeInHierarchy, Is.True);
+                Assert.That(manager.Require<GameText>("manageSetEffect").fontSharedMaterial.IsKeywordEnabled("UNDERLAY_ON"), Is.True);
+                Assert.That(manager.Require<BindingMap>("manageScore").Require<GameText>("value").fontSize, Is.GreaterThan(28));
+                Assert.That(manager.Require<GameText>("wearer").color.r, Is.LessThan(.7f));
+                Assert.That(manager.Require<Image>("manageDetailPlate").material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"),Is.False);
                 foreach (string key in new[] {"attack","health","critChanceBp"})
                 {
                     var delta = manager.Require<GameText>("manageDelta_"+key);
@@ -170,6 +188,11 @@ namespace AstralOath.Client.Tests
                 Click("apply");
                 yield return new WaitForSecondsRealtime(.4f);
                 Shot("Confirm");
+                Assert.That(manager.Require<GameObject>("dialog").GetComponent<Image>().color.a, Is.EqualTo(.786f).Within(.005f));
+                var quoteBefore = manager.Require<GameText>("manageQuoteBefore").rectTransform;
+                var quoteAfter = manager.Require<GameText>("manageQuoteAfter").rectTransform;
+                Assert.That(quoteAfter.anchoredPosition.x - quoteBefore.anchoredPosition.x,Is.EqualTo(432).Within(2));
+                Assert.That(manager.Require<GameButton>("manageSort").transform.Find("SortSymbol").GetComponent<Image>().raycastTarget, Is.False);
                 Assert.That(manager.Require<GameText>("manageQuoteAfter").text, Is.EqualTo(previewPower.text));
                 Click("manageCancel");
                 yield return new WaitForSecondsRealtime(.4f);
@@ -191,6 +214,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(slots.All(Filled),Is.True);
                 Assert.That(Card("speedweapon").Require<Image>("highlight").enabled,Is.True);
                 Shot("Full");
+                Assert.That(pane.Find("RecommendGear").GetComponent<GameButton>().interactable,Is.False);
                 Select("healthweapon");
                 Assert.That(slots.All(Filled), Is.True);
                 Assert.That(Card("speedweapon").Require<Image>("highlight").enabled,Is.False);
@@ -205,9 +229,16 @@ namespace AstralOath.Client.Tests
                 Assert.That(slots.All(Filled),Is.True);
                 Assert.That(Card("speedweapon").Require<Image>("highlight").enabled,Is.True);
                 Click("close");
+                Assert.That(header.parent, Is.SameAs(page.Require<RectTransform>("rosterHeaderComposition")));
+                items.First(item=>item.instanceId=="speedweapon").locked = true;
                 page.Require<GameButton>("gearManage").onClick.Invoke();
                 Assert.That(slots.Any(Filled), Is.False);
                 Assert.That(items.All(item=>item.equippedHeroId==null),Is.True);
+                Assert.That(Card("speedweapon").transform.Find("Protection").GetComponent<Image>().raycastTarget, Is.False);
+                Select("unityweapon");
+                Click("filter_helmet");
+                Select("unityhelmet");
+                Assert.That(pane.Find("ProposedLoadout/DualAttack").GetComponent<BindingMap>().Require<GameText>("value").text,Is.EqualTo("11.0%"));
             }
         }
 

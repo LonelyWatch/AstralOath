@@ -103,6 +103,7 @@ namespace AstralOath.Client.Tests
             var browser = page.Require<BindingMap>("gearBrowser");
             Click(VisibleRows(browser,"items").Single(row => row.name == global::AstralOath.Client.Core.NodeLabel.Format(weapons[1].instanceId)),"select");
             Click(browser,"apply");
+            yield return new WaitForSecondsRealtime(.4f);
             var notes = browser.Require<GameText>("manageChange");
             Assert.That(notes.text.Split('\n').Length,Is.GreaterThanOrEqualTo(2));
             Canvas.ForceUpdateCanvases();

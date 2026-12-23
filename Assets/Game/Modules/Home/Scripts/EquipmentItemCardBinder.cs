@@ -17,6 +17,25 @@ namespace AstralOath.Client.Home
             badge = new NotificationBadgeBinder(view.Badge);
         }
 
+        internal void StyleManager(Image lockSource)
+        {
+            // The catalogue uses a black foot beneath the stat and a white padlock on owned, protected pieces.
+            view.Select.image.color = Color.white;
+            view.Select.image.pixelsPerUnitMultiplier = 1f / 1.5f;
+            view.Stat.fontSize = 21f;
+            if (!lockSource) return;
+            var marker = Object.Instantiate(lockSource,view.Select.transform,false);
+            marker.name = "Protection";
+            marker.raycastTarget = false;
+            marker.preserveAspect = true;
+            marker.color = Color.white;
+            marker.rectTransform.anchorMin = marker.rectTransform.anchorMax = Vector2.up;
+            marker.rectTransform.pivot = Vector2.one * .5f;
+            marker.rectTransform.sizeDelta = new Vector2(31,35);
+            marker.rectTransform.anchoredPosition = new Vector2(9,-9);
+            marker.gameObject.SetActive(true);
+        }
+
         internal void StyleBag(GameText caption)
         {
             // inventory_card uses a 112 x 142 outline at 90% around the 86 x 111 cell.

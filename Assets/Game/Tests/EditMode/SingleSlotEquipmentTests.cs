@@ -35,36 +35,49 @@ namespace AstralOath.Client.Tests
         [Test]
         public void ComparisonTextRetainsSolidStrokesAtItsDisplayedSize()
         {
-            var page = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Game/Modules/Home/Res/Prefab/SingleSlotEquipment.prefab").GetComponent<BindingMap>();
-            var title = page.Require<GameText>("title");
-            var ink = title.fontSharedMaterial;
-            Assert.That(ink, Is.Not.EqualTo(title.font.material), "The detail page has its own SDF edge response.");
-            Assert.That(ink.GetFloat("_Sharpness"), Is.GreaterThan(0f));
-            Assert.That(ink.GetFloat("_OutlineWidth"), Is.Zero);
-            Assert.That(ink.mainTexture, Is.EqualTo(title.font.atlasTexture));
-            void Check(GameText value) => Assert.That(value.fontSharedMaterial, Is.EqualTo(ink), value.name);
-            foreach (var key in new[] { "current", "candidate", "popupItem" })
+            var root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab"));
+            try
             {
-                var column = page.Require<BindingMap>(key);
-                foreach (var text in new[] { "name", "grade", "set", "description" })
-                    Check(column.Require<GameText>(text));
-                foreach (var keyWithRegularStrokes in new[] { "grade", "name", "set" })
-                    Assert.That(column.Require<GameText>(keyWithRegularStrokes).fontStyle, Is.EqualTo(TMPro.FontStyles.Normal));
-                Assert.That(column.Require<GameText>("set").richText, Is.True, "Only the set name is bold.");
-                foreach (var row in new[] { "main", "sub0", "sub1", "sub2", "sub3", "score" })
+                var browser = root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+                var page = browser.Require<BindingMap>("singleSlot");
+                var title = page.Require<GameText>("title");
+                var original = title.fontSharedMaterial;
+                using var scope = new AstralOath.Client.Core.BindingScope(default);
+                EquipInfoStyleTests.BindEquipmentInk(browser,scope);
+                var ink = title.fontSharedMaterial;
+                Assert.That(ink, Is.Not.EqualTo(title.font.material), "The detail page has its own SDF edge response.");
+                Assert.That(ink.GetFloat("_Sharpness"), Is.GreaterThan(0f));
+                Assert.That(ink.GetFloat("_OutlineWidth"), Is.Zero);
+                Assert.That(ink.mainTexture, Is.EqualTo(title.font.atlasTexture));
+                Assert.That(ink.IsKeywordEnabled("UNDERLAY_ON"), Is.True);
+                void Check(GameText value) => Assert.That(value.fontSharedMaterial, Is.EqualTo(ink), value.name);
+                foreach (var key in new[] { "current", "candidate", "popupItem" })
                 {
-                    var map = column.Require<BindingMap>(row);
-                    Check(map.Require<GameText>("label"));
-                    Check(map.Require<GameText>("value"));
+                    var column = page.Require<BindingMap>(key);
+                    foreach (var text in new[] { "name", "grade", "set", "description" })
+                        Check(column.Require<GameText>(text));
+                    foreach (var keyWithRegularStrokes in new[] { "grade", "name", "set" })
+                        Assert.That(column.Require<GameText>(keyWithRegularStrokes).fontStyle, Is.EqualTo(TMPro.FontStyles.Normal));
+                    Assert.That(column.Require<GameText>("set").richText, Is.True, "Only the set name is bold.");
+                    foreach (var row in new[] { "main", "sub0", "sub1", "sub2", "sub3", "score" })
+                    {
+                        var map = column.Require<BindingMap>(row);
+                        Check(map.Require<GameText>("label"));
+                        Check(map.Require<GameText>("value"));
+                    }
+                    Assert.That(column.Require<BindingMap>("score").Require<GameText>("label").fontStyle, Is.EqualTo(TMPro.FontStyles.Normal));
                 }
-                Assert.That(column.Require<BindingMap>("score").Require<GameText>("label").fontStyle, Is.EqualTo(TMPro.FontStyles.Normal));
+                var candidate = page.Require<GameObject>("row").GetComponent<BindingMap>();
+                Check(candidate.Require<GameText>("stat"));
+                Check(candidate.Require<GameText>("name"));
+                Check(page.Require<GameButton>("unequip").GetComponentInChildren<GameText>(true));
+                Check(page.Require<GameButton>("equip").GetComponentInChildren<GameText>(true));
+                scope.Dispose();
+                Assert.That(title.fontSharedMaterial, Is.SameAs(original));
+                Assert.That(!ink, Is.True, "The window must release its shared shadow material.");
             }
-            var candidate = page.Require<GameObject>("row").GetComponent<BindingMap>();
-            Check(candidate.Require<GameText>("stat"));
-            Check(candidate.Require<GameText>("name"));
-            Check(page.Require<GameButton>("unequip").GetComponentInChildren<GameText>(true));
-            Check(page.Require<GameButton>("equip").GetComponentInChildren<GameText>(true));
+            finally { Object.DestroyImmediate(root); }
         }
 
         [Test]

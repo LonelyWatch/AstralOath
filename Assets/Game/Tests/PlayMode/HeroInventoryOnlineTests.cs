@@ -1131,6 +1131,7 @@ namespace AstralOath.Client.Tests
                 Assert.That(bag.Require<GameText>("description").text,Does.Not.StartWith("home."));
                 Assert.That(int.TryParse(browser.Require<BindingMap>("bagScore").Require<GameText>("value").text,out _),Is.True);
                 yield return Capture("equipment-bag",1478,720);
+                yield return Capture("equipment-bag-2464",2464,1200);
                 yield return Capture("equipment-bag-narrow",1040,960);
                 Click(bag,"filter_weapon");
                 Assert.That(VisibleRows(bag,"items").Length,Is.EqualTo(2));
@@ -1200,7 +1201,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(single.Require<GameObject>("popup").activeInHierarchy, Is.True);
                 Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(single.Require<Image>("popupPlate").sprite),Is.EqualTo("_box_equip_2"),
                     "The worn good-quality item must use its full native quality frame.");
+                yield return new WaitForSecondsRealtime(.4f);
                 yield return Capture("equipment-equipped-detail",1478,720);
+                yield return Capture("equipment-equipped-detail-2464",2464,1200);
                 Click(single,"popupRemove");
                 yield return Wait(() => !weaponSlot.enabled,"Unequipping the weapon must clear its icon.");
                 Assert.That(page.Require<GameText>("detailStat_attack").text,Is.EqualTo(initialAttack));
@@ -1222,7 +1225,9 @@ namespace AstralOath.Client.Tests
                 var refresh = equipment.RefreshIfChangedAsync(previous,scope.Token);
                 yield return Wait(() => refresh.IsCompleted,"HUD inventory did not refresh on returning to the foreground.");
                 refresh.GetAwaiter().GetResult();
-                Assert.That(browser.Require<GameObject>("dialog").activeSelf,Is.False,"The old confirmation stayed open after a remote mutation.");
+                var expired = browser.Require<GameObject>("dialog");
+                Assert.That(expired.GetComponent<CanvasGroup>().interactable,Is.False);
+                yield return Wait(() => !expired.activeSelf,"The old confirmation stayed open after a remote mutation.",2f);
                 Assert.That(bag.Require<GameText>("wearer").text,Is.EqualTo("未佩戴"));
             }
         }

@@ -1,4 +1,5 @@
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -103,14 +104,28 @@ namespace AstralOath.Client.Home
             var management=Field(gear,"managementQuote");
             Region(Field(gear,"manageQuoteTitle"),.25f,.058f,.50f,.10f);
             Region(Child(management,"SourceTitleOrnament"),.285f,.185f,.43f,.026f);
-            Region(Field(gear,"manageSummary"),.25f,.29f,.50f,.10f);
+            gear.Require<GameText>("manageQuoteTitle").fontSize=45;
+            Region(Field(gear,"manageSummary"),.12f,.305f,.76f,.10f);
             var comparison=(RectTransform)Field(gear,"manageQuoteBefore").parent;
             comparison.anchorMin=comparison.anchorMax=Vector2.one*.5f;
             comparison.sizeDelta=new Vector2(960,225);
-            comparison.anchoredPosition=new Vector2(0,(.43f-.5f)*management.rect.height);
-            Region(Field(gear,"manageQuoteBefore"),.04f,.30f,.29f,.43f);
-            Region(Field(gear,"manageQuoteAfter"),.68f,.30f,.29f,.43f);
-            Region(Field(gear,"manageChange"),.08f,.650f,.84f,.145f);
+            // In the 1200-high reference the two power columns start 480 pixels apart.
+            // Keep a gap below the values for replacement and transfer warnings.
+            comparison.anchoredPosition=new Vector2(0,-100);
+            void PowerColumn(string column,float x)
+            {
+                var icon=Child(comparison,NodeLabel.Path(column+" combat power symbol"));
+                Region(icon,x,.18f,.043f,.18f);
+                Region(Field(gear,"manageQuote"+column+"Title"),x+.055f,.16f,.25f,.22f);
+                Region(Field(gear,"manageQuote"+column),x,.32f,.29f,.43f);
+            }
+            PowerColumn("Before",.166f);
+            PowerColumn("After",.616f);
+            Region(Field(gear,"manageQuoteDirection"),.48f,.25f,.04f,.16f);
+            Region(Field(gear,"manageQuoteDeltaArrow"),.436f,.524f,.021f,.07f);
+            Region(Field(gear,"manageQuoteDelta"),.466f,.436f,.19f,.24f);
+            gear.Require<GameText>("manageQuoteDelta").fontSize=27;
+            Region(Field(gear,"manageChange"),.08f,.702f,.84f,.105f);
             Control(gear,"manageCancel",.36f,.807f,.135f,.145f);
             Control(gear,"manageConfirm",.505f,.807f,.162f,.145f);
 

@@ -38,7 +38,8 @@ namespace AstralOath.Client.Common
                 m_Tracker.Clear();
                 // Native VLayout and the existing LayoutElement own the150-high live
                 // root. The inactive author template retains its different own height.
-                Box(artwork,.015f,.04f,.28f,.90f);Box(statIcon,.315f,.17f,.065f,.24f);Box(statValue,.390f,.10f,.58f,.38f);Box(title,.315f,.48f,.655f,.34f);
+                Box(artwork,.011f,.04f,.28f,.92f);Box(statIcon,.304f,.13f,.065f,.24f);
+                Box(statValue,.376f,.056f,.604f,.38f);Box(title,.304f,.35f,.669f,.34f);
             }
             finally{applying=false;}
         }

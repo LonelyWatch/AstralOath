@@ -13,14 +13,55 @@ namespace AstralOath.Client.Home
         internal readonly GameText Current, Proposed, Difference;
         internal readonly Image Direction, PowerArrow, Element, Role, Part;
         internal readonly Image[] StatArrows;
+        internal readonly GameText CurrentDual, ProposedDual, DualDelta;
+        internal readonly Image DualArrow;
         private readonly RectTransform pane;
         private readonly BindingScope lifetime;
+        private readonly Image quoteBacking;
 
-        internal LoadoutPanel(BindingMap browser, BindingScope lifetime, GameButton enhance, string[] stats,
-            string powerTitle, string recommendTitle, string enhanceTitle)
+        internal void SetQuoteShade(Image shade, bool managing)
+        {
+            // White header pixels behind the dialog measure 126/255 (21.4% linear light).
+            // Reduce transmission under the gradient only, leaving its own blue ramp intact.
+            shade.color = new Color(0,0,0,managing ? .786f : .73f);
+            quoteBacking.enabled = managing;
+        }
+        private readonly Transform header, headerParent;
+        private readonly RectTransform help;
+        private int headerIndex;
+        private Vector2 helpPosition;
+
+        // Move the live account strip, including its existing button and currency bindings.
+        // Return the live help button to the original title when the manager closes.
+        internal void ShowWallet(bool visible)
+        {
+            if (!header || !headerParent || visible == (header.parent == pane)) return;
+            if (visible)
+            {
+                headerIndex = header.GetSiblingIndex();
+                helpPosition = help.anchoredPosition;
+                help.anchoredPosition = new Vector2(369,helpPosition.y);
+                header.SetParent(pane,false);
+                header.SetSiblingIndex(pane.Find("ManagementHeader").GetSiblingIndex()+1);
+            }
+            else
+            {
+                header.SetParent(headerParent,false);
+                header.SetSiblingIndex(headerIndex);
+                help.anchoredPosition = helpPosition;
+            }
+        }
+
+        internal LoadoutPanel(BindingMap browser, RectTransform roster, BindingScope lifetime, GameButton enhance, string[] stats,
+            string powerTitle, string recommendTitle, string enhanceTitle, Sprite dualIcon, string dualName)
         {
             this.lifetime = lifetime;
             pane = browser.Require<RectTransform>("manageComposition");
+            headerParent = roster;
+            header = roster.Find("HeaderHero");
+            help = (RectTransform)header.GetComponent<BindingMap>().Require<GameButton>("help").transform;
+            pane.Find("ManagementHelpGlyph").gameObject.SetActive(false);
+            lifetime.Add(() => ShowWallet(false));
             var current = browser.Require<GameObject>("manageCurrentGroup").transform;
             var proposed = browser.Require<BindingMap>("managePreview_attack").transform.parent;
             current.Find("LoadoutHeading").gameObject.SetActive(false);
@@ -28,23 +69,23 @@ namespace AstralOath.Client.Home
             var power = current.Find("SetStatusIcon").GetComponent<Image>();
             var symbol = Copy(power,current,"PowerIcon");
             symbol.color = Color.white;
-            Place(symbol.rectTransform,10,190,21,21);
+            Place(symbol.rectTransform,10,193,21,21);
             var label = browser.Require<GameText>("manageQuoteBefore");
-            var title = Text(label,current,"PowerTitle",36,187,106,28,26);
+            var title = Text(label,current,"PowerTitle",36,190,106,28,26);
             title.text = powerTitle;
-            Current = Text(label,current,"CurrentPower",142,186,131,30,34);
+            Current = Text(label,current,"CurrentPower",142,189,131,30,34);
             Current.alignment = TextAlignmentOptions.MidlineRight;
             Direction = Copy(browser.Require<Image>("manageQuoteDirection"),current,"Direction");
             Place(Direction.rectTransform,302,189,20,23);
 
             var previewIcon = Copy(power,pane,"PowerIcon");
             previewIcon.color = Color.white;
-            Place(previewIcon.rectTransform,397,332,21,21);
-            Proposed = Text(label,pane,"ProposedPower",423,328,102,31,34);
+            Place(previewIcon.rectTransform,397,336,21,21);
+            Proposed = Text(label,pane,"ProposedPower",423,332,102,31,34);
             var arrow = browser.Require<Image>("manageQuoteDeltaArrow");
             PowerArrow = Copy(arrow,pane,"PowerArrow");
-            Place(PowerArrow.rectTransform,529,339,12,8);
-            Difference = Text(label,pane,"PowerDelta",548,330,117,26,24);
+            Place(PowerArrow.rectTransform,529,343,12,8);
+            Difference = Text(label,pane,"PowerDelta",548,334,117,26,24);
             Difference.fontStyle = FontStyles.Normal;
             StatArrows = new Image[stats.Length];
             for (int i = 0; i < stats.Length; i++)
@@ -61,29 +102,52 @@ namespace AstralOath.Client.Home
                 pos.offsetMin = new Vector2(20,pos.offsetMin.y);
             }
 
+            CurrentDual = DualRow("manageCurrent", current);
+            ProposedDual = DualRow("managePreview", proposed);
+            DualDelta = Copy(browser.Require<GameText>("manageDelta_resistanceBp"),proposed,"DualDelta");
+            DualArrow = Copy(StatArrows[stats.Length-1],proposed,"DualArrow");
+            Align(DualDelta.rectTransform);
+            Align(DualArrow.rectTransform);
+
+            GameText DualRow(string group, Transform parent)
+            {
+                var row = Copy(browser.Require<BindingMap>(group+"_resistanceBp"),parent,"DualAttack");
+                Align((RectTransform)row.transform);
+                row.Require<GameText>("label").text = dualName;
+                row.transform.Find("StatIcon").GetComponent<Image>().sprite = dualIcon;
+                return row.Require<GameText>("value");
+            }
+
+            void Align(RectTransform rect)
+            {
+                var last = (RectTransform)browser.Require<BindingMap>("managePreview_resistanceBp").transform;
+                var pos = rect.anchoredPosition;
+                rect.anchoredPosition = new Vector2(pos.x,last.anchoredPosition.y - 33);
+            }
+
             var caption = browser.Require<GameText>("manageHeroName").transform.parent;
             Element = Badge(power,caption,"Element");
             Role = Badge(power,caption,"Role");
             browser.Require<BindingMap>("manageThumbnail").Require<GameButton>("select").KeepBrightnessWhenDisabled = true;
-            var grade = browser.Require<GameText>("quality");
-            grade.alignment = TextAlignmentOptions.MidlineLeft;
-            grade.fontSize = 26;
-            var name = browser.Require<GameText>("name");
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 20;
-            name.fontSizeMax = 29;
-            Place(grade.rectTransform,126,15,182,38);
-            Place(name.rectTransform,126,54,182,42);
-            browser.Require<GameText>("manageDescription").gameObject.SetActive(false);
-            var detail = browser.Require<GameObject>("detail").transform;
-            Place((RectTransform)detail.Find("SquareEquipmentArt"),21,18,96,96);
-            var wearer = browser.Require<GameText>("wearer");
-            Place(wearer.rectTransform,12,517,296,34);
+            var quote = (RectTransform)browser.Require<GameObject>("managementQuote").transform;
+            quoteBacking = new GameObject("QuoteBacking",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+            var backing = quoteBacking.rectTransform;
+            backing.SetParent(quote.parent,false);
+            backing.SetSiblingIndex(quote.GetSiblingIndex());
+            backing.anchorMin = quote.anchorMin;
+            backing.anchorMax = quote.anchorMax;
+            backing.pivot = quote.pivot;
+            backing.anchoredPosition = quote.anchoredPosition;
+            backing.sizeDelta = quote.sizeDelta - new Vector2(0,18);
+            quoteBacking.raycastTarget = false;
+            quoteBacking.color = new Color(0,0,0,.56f);
+            quoteBacking.enabled = false;
+            lifetime.Add(() => { if (backing) Object.Destroy(backing.gameObject); });
+            CalibrateSurface(browser);
+            Candidate(browser);
             var prompt = browser.Require<GameText>("managePrompt");
             Place(prompt.rectTransform,391,441,276,75);
-            var glow = pane.Find("SourceBlueGlow").GetComponent<Image>();
-            glow.color = new Color(.008f,.228f,.80f,.116f);
-            var captionLight = new Color32(186,192,201,255);
+            var captionLight = new Color32(142,148,160,255);
             foreach (string key in new[] { "manageCurrentSet", "managePreviewSet" })
             {
                 var sets = browser.Require<GameText>(key);
@@ -114,6 +178,97 @@ namespace AstralOath.Client.Home
             int actionIndex = browser.Require<GameButton>("apply").transform.GetSiblingIndex();
             Enhance.transform.SetSiblingIndex(actionIndex);
             Recommend.transform.SetSiblingIndex(actionIndex);
+
+            var sort = browser.Require<GameButton>("manageSort");
+            var source = browser.Require<BindingMap>("bagPane").Require<GameButton>("sort").transform;
+            var glyph = Copy(source.Find(NodeLabel.Path("Sort icon")).GetComponent<Image>(),sort.transform,"SortSymbol");
+            glyph.preserveAspect = true;
+            Place(glyph.rectTransform,11,10,23,20);
+            browser.Require<GameText>("manageSortLabel").margin = new Vector4(42,0,3,0);
+        }
+
+        private void CalibrateSurface(BindingMap browser)
+        {
+            // UGUI converts vertex RGB once. Alpha is coverage, not a fourth sRGB channel.
+            pane.Find("LoadoutSourcePanel").GetComponent<Image>().color = new Color32(70,154,232,255);
+            pane.Find("CatalogSourGradi8575").GetComponent<Image>().enabled = false;
+            var glow = pane.Find("SourceBlueGlow").GetComponent<Image>();
+            glow.color = new Color32(0,120,233,34);
+            glow.rectTransform.sizeDelta = new Vector2(1984,1125);
+            glow.rectTransform.anchoredPosition = new Vector2(87,50);
+            // Seven columns at a 168.7 px pitch, three rows at 227 px (1200-high recording).
+            // Extend the clip slightly beneath the third footer, above the action buttons.
+            var scroll = browser.Require<ScrollRect>("items");
+            var clip = scroll.viewport;
+            clip.anchorMin = Vector2.zero;
+            clip.anchorMax = Vector2.one;
+            clip.offsetMin = new Vector2(0,-14);
+            clip.offsetMax = new Vector2(0,10);
+            var grid = scroll.content.GetComponent<GridLayoutGroup>();
+            grid.padding = new RectOffset(12,3,6,3);
+            grid.cellSize = new Vector2(138,138 * 111f / 86);
+            grid.spacing = new Vector2(151.8f,204.3f) - grid.cellSize;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 7;
+        }
+
+        // Source measurements in the 320 x 576 candidate column. The scroll viewport and its
+        // thumbnails share that 720-high design space even on a narrower fitted composition.
+        private static void Candidate(BindingMap browser)
+        {
+            var detail = browser.Require<GameObject>("detail").transform;
+            Place(browser.Require<Image>("manageDetailPlate").rectTransform,-28,-27,378,636);
+            Place((RectTransform)detail.Find("SquareEquipmentArt"),18,13,105,105);
+            Place((RectTransform)detail.Find("MainPropertySurface"),17,137,286,45);
+            Place((RectTransform)browser.Require<BindingMap>("manageItemStat0").transform,29,137,263,45);
+            for(int i=0;i<6;i++)
+            {
+                var row = browser.Require<BindingMap>(i==5 ? "manageScore" : "manageItemStat"+i);
+                var name = row.Require<GameText>("label");
+                var value = row.Require<GameText>("value");
+                name.fontSize = i==0 ? 32 : i==5 ? 28 : 26;
+                value.fontSize = i==0 ? 36 : 30;
+                if (i==0) continue;
+                value.color = name.color = i==5 ? new Color32(255,226,103,255) : new Color32(204,199,197,255);
+                if (i==1) Place((RectTransform)row.transform.parent,29,194,263,147);
+                var size = row.GetComponent<LayoutElement>();
+                size.layoutPriority = 2;
+                size.minHeight = size.preferredHeight = i==5 ? 65 : 39;
+                size.flexibleHeight = 0;
+            }
+            var subtle = new Color32(146,137,139,255);
+            var set = browser.Require<GameText>("manageSet");
+            set.fontStyle = FontStyles.Bold;
+            set.fontSize = 28;
+            Place(set.rectTransform,76,350,221,41);
+            Place(browser.Require<Image>("manageSetIcon").rectTransform,22,348,46,46);
+            var effect = browser.Require<GameText>("manageSetEffect");
+            effect.color = subtle;
+            Place(effect.rectTransform,27,394,268,75);
+            Place((RectTransform)detail.Find("SourceWearerDivider"),24,473,266,4);
+            Place((RectTransform)detail.Find("WearerInfoSymbol7DF8"),144,495,32,29);
+            var wearer = browser.Require<GameText>("wearer");
+            wearer.color = subtle;
+            wearer.fontSize = 24;
+            Place(wearer.rectTransform,12,518,296,34);
+            browser.Require<GameText>("manageDescription").gameObject.SetActive(false);
+        }
+
+        internal void FitCaption(BindingMap browser)
+        {
+            var grade = browser.Require<GameText>("quality");
+            grade.alignment = TextAlignmentOptions.TopLeft;
+            grade.enableWordWrapping = true;
+            grade.fontSize = 26;
+            Place(grade.rectTransform,127,16,142,44);
+            var name = browser.Require<GameText>("name");
+            name.enableAutoSizing = true;
+            name.enableWordWrapping = true;
+            name.fontSizeMin = 20;
+            name.fontSizeMax = 29;
+            name.alignment = TextAlignmentOptions.TopLeft;
+            bool wrap = grade.GetPreferredValues(grade.text,Mathf.Infinity,Mathf.Infinity).x > grade.rectTransform.rect.width;
+            Place(name.rectTransform,127,wrap ? 62 : 43,178,51);
         }
 
         private T Copy<T>(T source, Transform parent, string name) where T : Component

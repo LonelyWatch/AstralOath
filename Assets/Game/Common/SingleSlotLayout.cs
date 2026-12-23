@@ -54,8 +54,18 @@ namespace AstralOath.Client.Common
             {
                 m_Tracker.Clear();
                 Bounds(header,0,0,1,.092f,new Vector2(0,1),Vector2.one);Fill(headerRule,0,.984f,1,.016f);Title();
-                Fill(body,0,.091f,1,.909f);Fill(currentShade,0,0,.374f,1);Fill(candidateShade,.678f,0,.322f,1);Box(listEdge,.6775f,.015f,.001f,.974f);
-                ArrangeColumn(current,.080f,.286f);ArrangeColumn(candidate,.381f,.284f);Box(sortCaption,.696f,.021f,.099f,.06f);Box(capacity,.800f,.021f,.126f,.06f);Fill(list,.684f,.11f,.247f,.89f);
+                Fill(body,0,.091f,1,.909f);Fill(currentShade,.374f,0,.304f,1);Fill(candidateShade,.678f,0,.322f,1);Box(listEdge,.6775f,.015f,.001f,.974f);
+                ArrangeColumn(current,.080f,.286f);ArrangeColumn(candidate,.381f,.284f);
+                Box(sortCaption,.744f,.031f,.064f,.062f);Box(capacity,.838f,.031f,.076f,.062f);
+                HeaderPlate("SortPlate",.721f,.091f);
+                HeaderPlate("CapacityPlate",.818f,.099f);
+                void HeaderPlate(string name,float x,float width)
+                {
+                    if(!(body.Find(name) is RectTransform plate))return;
+                    Box(plate,x,.031f,width,.062f);
+                    if(plate.Find("Symbol") is RectTransform symbol)Box(symbol,.065f,.20f,.17f,.60f);
+                }
+                Fill(list,.684f,.115f,.247f,.885f);
                 // Only the original inactive prototype belongs to this page. Its clones
                 // retain native VLayout root geometry and SlotRowLayout inner geometry.
                 Box(rowTemplate,0,0,.26f,.14f);rowTemplate.GetComponent<SlotRowLayout>()?.Arrange();
@@ -63,11 +73,12 @@ namespace AstralOath.Client.Common
                 if(!currentStat)currentStat=(RectTransform)bindings.Require<BindingMap>("current").Require<BindingMap>("main").transform;
                 if(!candidateStat)candidateStat=(RectTransform)bindings.Require<BindingMap>("candidate").Require<BindingMap>("main").transform;
                 StatRowFrames.Comparison(currentStat);StatRowFrames.Comparison(candidateStat);
-                foreach(string key in new[]{"unequip","equip"})Action(key,.013f,.49f);
-                foreach(string key in new[]{"currentEnhance","candidateEnhance"})Action(key,.52f,.47f);
-                void Action(string key,float left,float width)
+                // The lower action spans the column. Enhancement belongs to the smaller row above.
+                foreach(string key in new[]{"unequip","equip"})Action(key,.016f,.889f,.968f,.110f);
+                foreach(string key in new[]{"currentEnhance","candidateEnhance"})Action(key,.511f,.797f,.473f,.087f);
+                void Action(string key,float left,float top,float width,float height)
                 {
-                    var rect=(RectTransform)bindings.Require<GameButton>(key).transform;DirectoryLayout.Place(rect,(RectTransform)rect.parent,left,.889f,width,.110f);
+                    var rect=(RectTransform)bindings.Require<GameButton>(key).transform;DirectoryLayout.Place(rect,(RectTransform)rect.parent,left,top,width,height);
                     rect.GetComponent<ButtonDefaultLayout>()?.SetLayoutHorizontal();
                 }
                 Fill(popupBounds,.034f,.058f,.932f,.831f);Box(closeHint,.32f,.931f,.36f,.05f);Box(feedback,.315f,.77f,.39f,.07f);Box(retry,.437f,.841f,.126f,.06f);Fill(retryCaption,.03f,.04f,.94f,.92f);
@@ -79,9 +90,14 @@ namespace AstralOath.Client.Common
         }
         void ArrangeColumn(Column column,float x,float width)
         {
-            Box(column.root,x,.009f,width,.975f);Box(column.empty,0,.375f,1,.17f);Box(column.emptyIcon,.465f,0,.07f,.32f);Fill(column.emptyText,0,.32f,1,.51f);
-            Box(column.stripe,0,0,.007f,.19f);Box(column.state,.019f,0,.83f,.038f);Box(column.artwork,.016f,.038f,.223f,.156f);Box(column.grade,.255f,.044f,1-.255f,.049f);Box(column.title,.255f,.083f,1-.255f,.057f);Box(column.description,.018f,.206f,.956f,.097f);
-            Box(column.mainBand,.005f,.315f,.984f,.069f);Box(column.mainIcon,.022f,.315f+.009f,.068f,.05f);Box(column.stats,.018f,.315f+.083f,.948f,.28f);Box(column.setBand,.005f,.697f,.984f,.066f);Box(column.setIcon,.018f,.697f+.005f,.080f,.056f);Box(column.setLabel,.103f,.697f,.875f,.066f);
+            Box(column.root,x,.009f,width,.975f);Box(column.empty,0,.39f,1,.15f);
+            Box(column.emptyIcon,.473f,.052f,.054f,.25f);Fill(column.emptyText,0,.25f,1,.51f);
+            Box(column.stripe,0,.003f,.008f,.188f);Box(column.state,.019f,0,.83f,.038f);
+            Box(column.artwork,.013f,.041f,.225f,.154f);Box(column.grade,.255f,.051f,.745f,.049f);
+            Box(column.title,.255f,.085f,.745f,.057f);Box(column.description,.023f,.206f,.95f,.097f);
+            Box(column.mainBand,.011f,.315f,.979f,.069f);Box(column.mainIcon,.028f,.324f,.068f,.05f);
+            Box(column.stats,.026f,.399f,.946f,.28f);Box(column.setBand,.011f,.698f,.979f,.066f);
+            Box(column.setIcon,.022f,.704f,.082f,.056f);Box(column.setLabel,.107f,.698f,.771f,.066f);
         }
         void Title()
         {
