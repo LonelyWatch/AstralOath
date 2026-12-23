@@ -22,11 +22,13 @@ namespace AstralOath.Client.Arena
             readonly ArenaHeroSurface surface;
             internal readonly ArenaDraftPortrait Portrait;
 
-            internal Model(FormationHero hero,RawImage output,CharacterUiArt characters,BindingScope scope,bool preparing=false)
+            // 为 FormationHero hero 创建模型，RawImage output 为席位，CharacterUiArt characters 提供资源，
+            // BindingScope scope 为页面生命周期，CharacterUiArt.ModelPreviewCache cache 复用解析数据。构造无返回值。
+            internal Model(FormationHero hero,RawImage output,CharacterUiArt characters,BindingScope scope,CharacterUiArt.ModelPreviewCache cache)
             {
                 template=hero.templateId;skin=hero.elementId;
-                Portrait=preparing?ArenaDraftPortrait.PrepareFormation(output):new ArenaDraftPortrait(output,miniature:true);
-                surface=new ArenaHeroSurface(characters,scope,Portrait,null,CharacterSkeletonUse.Model);
+                Portrait=ArenaDraftPortrait.PrepareFormation(output);
+                surface=new ArenaHeroSurface(characters,scope,Portrait,null,CharacterSkeletonUse.Model){ModelCache=cache};
             }
 
             internal bool Matches(FormationHero hero)=>hero!=null&&hero.templateId==template&&hero.elementId==skin;
@@ -66,6 +68,9 @@ namespace AstralOath.Client.Arena
             show(heroes,false);
         }
 
+        // 绑定单侧阵容。BindingMap ui 提供席位，CharacterUiArt characters 与 ArenaDraftArt effects 提供角色和光效，
+        // BindingScope scope 管理整页，Action<Task<bool>> firstFrame 接收首帧结果，bool defenders 指示敌方，
+        // out Action<FormationHero[],bool> show 提交阵容和预热标记，返回 FormationRendering 供页面调度。
         static FormationRendering BindSide(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
             BindingScope scope,Action<Task<bool>> firstFrame,bool defenders,out Action<FormationHero[],bool> show)
         {
@@ -74,6 +79,7 @@ namespace AstralOath.Client.Arena
             var tags=new GameObject[4];var roles=new Image[4];
             var badges=new BindingMap[4];var affinities=new Image[4];
             var parked=new List<Model>(8);
+            var cache=defenders?null:new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel);
             CancellationTokenSource pending=null;
             FormationHero[] preloading=null;
             int lastSetupFrame=-1;
@@ -161,7 +167,7 @@ namespace AstralOath.Client.Arena
                     if(hero!=null)HeroLevelBadgeBinder.Show(badge,hero.level);
                     if(hero==null)continue;
                     if(opening==null)continue;
-                    var model=models[i]=new Model(hero,slotsForModels[i],characters,scope,preparing:true);
+                    var model=models[i]=new Model(hero,slotsForModels[i],characters,scope,cache);
                     opening.Add(OpenSlot(model,i));
                 }
                 publish?.Invoke(WaitForOpening(opening,scope.Token));
@@ -252,7 +258,7 @@ namespace AstralOath.Client.Arena
                     int match=spare.FindLastIndex(model=>model.Matches(hero));
                     if(match>=0){spare.RemoveAt(match);continue;}
                     replacements??=new List<Model>(4);
-                    replacements.Add(new Model(hero,slotsForModels[i],characters,scope,preparing:true));
+                    replacements.Add(new Model(hero,slotsForModels[i],characters,scope,cache));
                 }
                 if(replacements==null){if(!preload)Present(wanted,false);return;}
                 // Allocate at most four spare previews, counting those in flight.

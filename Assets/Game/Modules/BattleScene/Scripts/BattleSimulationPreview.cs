@@ -58,6 +58,7 @@ namespace AstralOath.Client.BattleScene
         private readonly Dictionary<string, BattleCatalogData.SkillRow> skills;
         private readonly HashSet<string> openingResources;
         private readonly ILookup<string, BattleCatalogData.EffectRow> openingBuffs;
+        private readonly ILookup<string, BattleCatalogData.EffectRow> afterAttackEffects;
         private readonly HashSet<BattleFlowEvent> presentedOpeningEvents = new HashSet<BattleFlowEvent>();
         private readonly Dictionary<string, string> messages;
         private readonly Dictionary<string, string> effectWordCopy;
@@ -112,8 +113,8 @@ namespace AstralOath.Client.BattleScene
         private bool autoBattle;
         private int lastClickedSkill = -1;
         private double lastSkillClickTime;
-        private Queue<Action> afterSkillCues;
         private string presentedSkillId;
+        private string presentedCasterId;
         private string forcedActorId;
         private bool cinematicVisible;
         private bool presentingNextTurn;
@@ -127,6 +128,39 @@ namespace AstralOath.Client.BattleScene
             return sprites;
         }
 
+        /// <summary>初始化战场表现、技能触发时点索引与首批角色。使用本地演示或在线会话提供的战斗事件。</summary>
+        /// <param name="scene">Scene，承载本次战斗的场景。</param>
+        /// <param name="hud">BindingMap，战斗界面组件索引。</param>
+        /// <param name="binder">BattleHudBinder，处理战斗界面交互。</param>
+        /// <param name="catalog">BattleCatalogData，技能、效果阶段、英雄和文案配表。</param>
+        /// <param name="icons">Sprite[]，界面和状态图标。</param>
+        /// <param name="graphs">TextAsset[]，技能演出图。</param>
+        /// <param name="skillAssets">BattleSkillPresentationAsset[]，技能演出资源。</param>
+        /// <param name="audioCatalog">TextAsset，音频索引。</param>
+        /// <param name="audioBanks">TextAsset[]，战斗音频资源包。</param>
+        /// <param name="damageFont">TMP_FontAsset，伤害字型。</param>
+        /// <param name="impactBank">TextAsset，命中音效包。</param>
+        /// <param name="stageBackground">GameObject，战斗舞台背景。</param>
+        /// <param name="soulDisplay">BattleHudPreview.SpineEffect，灵魂显示动画。</param>
+        /// <param name="soulConsume">BattleHudPreview.SpineEffect，灵魂消耗动画。</param>
+        /// <param name="soulGain">BattleSoulFlights.Art，灵魂获得特效。</param>
+        /// <param name="particles">TextAsset[]，粒子定义。</param>
+        /// <param name="particleTextures">Texture2D[]，粒子纹理。</param>
+        /// <param name="match">BattleMatch，本地战斗。在线时可为空。</param>
+        /// <param name="inspectionPrefab">GameObject，战斗详情预制体。</param>
+        /// <param name="readyDust">BattleHudPreview.SpineEffect，行动准备动画。</param>
+        /// <param name="skillTimelineOverrides">TextAsset，技能时间轴修正。</param>
+        /// <param name="online">BattleOnlineSession，在线或回放会话。</param>
+        /// <param name="onlineCopy">BattleOnlineTransitionAssets.Copy，在线战斗提示文案。</param>
+        /// <param name="onlineAssets">BattleOnlineTransitionAssets，在线战斗过渡资源。</param>
+        /// <param name="artifactCue">Func，根据神器标识查询名称和 Sprite 图标。</param>
+        /// <param name="configureUnit">Action，根据角色快照配置场景中的战斗单位。</param>
+        /// <param name="monsterArt">BattleMonsterAssets，怪物展示资源。</param>
+        /// <param name="waveArt">DungeonWaveArt，副本波次展示资源。</param>
+        /// <param name="dungeonStage">DungeonStage，副本场景表现。</param>
+        /// <param name="dungeonInputGate">CanvasGroup，副本交互开关。</param>
+        /// <param name="dungeonAudio">BattleVoice.DungeonWarmup，已预热的副本声音。</param>
+        /// <returns>构造函数无独立返回值，创建 BattleSimulationPreview 实例。</returns>
         public BattleSimulationPreview(Scene scene, BindingMap hud, BattleHudBinder binder, BattleCatalogData catalog,
             Sprite[] icons, TextAsset[] graphs, BattleSkillPresentationAsset[] skillAssets, TextAsset audioCatalog,
             TextAsset[] audioBanks, TMP_FontAsset damageFont, TextAsset impactBank, GameObject stageBackground,
@@ -153,6 +187,8 @@ namespace AstralOath.Client.BattleScene
                 row.resourceGain > 0 || row.resourceGainWhenBuffed > 0 || row.resourceCost > 0)
                 .Select(row => row.id), StringComparer.Ordinal);
             openingBuffs = catalog.effects.Where(row => row.phase == "before_attack" && row.operation == "apply_status")
+                .ToLookup(row => row.skillId, StringComparer.Ordinal);
+            afterAttackEffects = catalog.effects.Where(row => row.phase == "after_attack")
                 .ToLookup(row => row.skillId, StringComparer.Ordinal);
             classes = catalog.heroes.ToDictionary(hero => hero.id, hero => hero.heroClass, StringComparer.Ordinal);
             if(monsterArt)foreach(var art in monsterArt.entries)classes[art.id]=art.role;
@@ -653,6 +689,9 @@ namespace AstralOath.Client.BattleScene
 
         internal bool CanStepReplay(int direction) => !entering && online?.IsReplay==true && online.Replay.CanStep(direction,Busy);
 
+        /// <summary>跳转回放步骤，清空之前的命中反馈并以新快照恢复战场。</summary>
+        /// <param name="direction">int，负值回退，正值前进。</param>
+        /// <returns>void，无返回值。不可跳转时保持原状。</returns>
         internal void StepReplay(int direction)
         {
             if(!CanStepReplay(direction)||!online.StepReplay(direction,Busy))return;
@@ -662,7 +701,6 @@ namespace AstralOath.Client.BattleScene
             CloseInspection();
             playback.Clear();
             pendingFeedback.Clear();
-            afterSkillCues?.Clear();
             foreach(var tail in recoveryStages)tail.Stage.Dispose();
             recoveryStages.Clear();
             skillPresentation.EndAction();
@@ -673,6 +711,8 @@ namespace AstralOath.Client.BattleScene
             actionElapsed=actionDuration=impactSeconds=skippedTurnRemaining=healthCostRemaining=0;
             presentedHealthCost=null;
             presentedSkillId=null;
+            presentedCasterId=null;
+            lastDamageImpact=0f;
             presentingNextTurn=false;
             onlineInputSuspended=false;
             resultPanel?.Dispose();resultPanel=null;
@@ -1221,6 +1261,9 @@ namespace AstralOath.Client.BattleScene
             hud.Require<GameButton>("soulBurn").interactable = false;
         }
 
+        /// <summary>按战斗事件顺序安排显示，效果文字和对应的状态或数值在同一触发点更新。</summary>
+        /// <param name="item">BattleFlowEvent，当前要表现的权威事件及其来源、目标和结算数据。</param>
+        /// <returns>void，无返回值。只更新战斗表现或排入命中时间队列。</returns>
         private void Present(BattleFlowEvent item)
         {
             switch (item.Kind)
@@ -1315,9 +1358,8 @@ namespace AstralOath.Client.BattleScene
                         }
                     }
                     var timing = skillPresentation.Begin(item.PresentationId, views[item.SourceId].Actor, primary, targets);
-                    // A dual attack can take over at the previous action's last impact.
-                    FlushAfterSkillCues();
                     presentedSkillId = item.SkillId;
+                    presentedCasterId = item.SourceId;
                     var nextAction = playback.Skip(actionEvents.Length).FirstOrDefault();
                     bool callsAlly = item.Origin == BattleActionOrigin.Primary &&
                         nextAction?.Origin == BattleActionOrigin.DualAttack;
@@ -1363,20 +1405,19 @@ namespace AstralOath.Client.BattleScene
                     break;
                 case BattleFlowEventKind.ArtifactTriggered:
                     if (artifactCue != null)
-                        ScheduleFeedback(AfterLastHitAt(item.SourceId), item.SourceId, () => AfterSkill(() => ShowArtifactWord(item)));
+                        ScheduleFeedback(impactSeconds, item.SourceId, () => ShowArtifactWord(item));
                     break;
                 case BattleFlowEventKind.BarrierAbsorbed:
                     pendingAbsorption = item;
                     break;
                 case BattleFlowEventKind.StatusApplied:
                     if (!presentedOpeningEvents.Remove(item))
-                        ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)),
-                            item.TargetId, () =>
-                            {
-                                var view = views[item.TargetId];
-                                view.ApplyStatus(item.Status);
-                                AfterSkill(() => ShowStatusGain(item));
-                            });
+                        ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
+                        {
+                            var view = views[item.TargetId];
+                            view.ApplyStatus(item.Status);
+                            ShowStatusGain(item);
+                        });
                     break;
                 case BattleFlowEventKind.StatusDurationChanged:
                     ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId,
@@ -1389,17 +1430,16 @@ namespace AstralOath.Client.BattleScene
                         (item.StatusKind != BattleStatusKind.Barrier || !MatchesAbsorption(item)))
                     {
                         // Turn-end expiry keeps the marker visible through the attacking unit's last hit.
-                        float at = item.SourceId == item.TargetId ? AfterLastHitAt(item.TargetId) : LastFeedbackAt(item.TargetId);
+                        bool dispel = IsDispel(item, out bool buff);
+                        float at = item.SourceId == item.TargetId && !dispel
+                            ? AfterLastHitAt(item.TargetId) : EffectTriggerAt(item);
                         ScheduleFeedback(at, item.TargetId, () =>
                         {
                             var view = views[item.TargetId];
                             if (item.Status != null) view.RemoveStatusInstance(item.Status);
                             else view.RemoveStatus(item.StatusKind.Value);
-                            if (IsDispel(item, out bool buff))
-                                AfterSkill(() =>
-                                {
-                                    if (!view.DeathStarted) actionFeedback.PresentDispel(item, view.Actor, buff);
-                                });
+                            if (!view.DeathStarted && dispel)
+                                actionFeedback.PresentDispel(item, view.Actor, buff);
                         });
                     }
                     break;
@@ -1414,7 +1454,7 @@ namespace AstralOath.Client.BattleScene
                     {
                         var view = views[item.TargetId];
                         view.SetHealthCapacity(PresentationUnit(item.TargetId).Stats.MaxHealth, item.MaximumHealth.Value);
-                        if (item.Amount > 0) AfterSkill(() => view.ShowEffectWord(EffectWordLabel("battle.feedback.injury")));
+                        if (item.Amount > 0) view.ShowEffectWord(EffectWordLabel("battle.feedback.injury"));
                     });
                     break;
                 case BattleFlowEventKind.HealthSpent:
@@ -1426,8 +1466,9 @@ namespace AstralOath.Client.BattleScene
                     break;
                 case BattleFlowEventKind.CooldownChanged:
                     if (item.CooldownReduction > 0)
-                        ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId, () =>
-                            AfterSkill(() => views[item.TargetId].ShowEffectWord(string.Format(EffectWordLabel("battle.feedback.cooldown_reduction"), item.CooldownReduction))));
+                        ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
+                            views[item.TargetId].ShowEffectWord(string.Format(
+                                EffectWordLabel("battle.feedback.cooldown_reduction"), item.CooldownReduction)));
                     if (displayedActor?.InstanceId == item.TargetId)
                     {
                         int index = Array.IndexOf(displayedActor.Form.SkillIds.ToArray(), item.SkillId);
@@ -1461,24 +1502,21 @@ namespace AstralOath.Client.BattleScene
                         nextReading.SourceId == item.SourceId && nextReading.TargetId == item.TargetId &&
                         nextReading.SkillId == item.SkillId && nextReading.Origin == item.Origin &&
                         nextReading.Amount > item.Amount;
-                    // A self-push follows damage on a different actor. Its own queue
-                    // can be empty while several of the target's hits are still due.
-                    ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId, () =>
+                    ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
                     {
                         int change = turnHud.ShowReadinessChange(item.TargetId, item.Amount);
                         if (change < 0 || (change > 0 && !moreSelfGain))
-                            AfterSkill(() => views[item.TargetId].ShowEffectWord(EffectWordLabel(change > 0
-                                ? "battle.feedback.readiness_up" : "battle.feedback.readiness_down")));
+                            views[item.TargetId].ShowEffectWord(EffectWordLabel(change > 0
+                                ? "battle.feedback.readiness_up" : "battle.feedback.readiness_down"));
                     });
                     break;
                 case BattleFlowEventKind.ExtraTurnGranted:
-                    ScheduleFeedback(AfterLastHitAt(item.TargetId), item.TargetId,
-                        () => AfterSkill(() =>
-                        {
-                            var view = views[item.TargetId];
-                            actionFeedback.PresentExtraTurn(item, view.Actor);
-                            view.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
-                        }));
+                    ScheduleFeedback(EffectTriggerAt(item), item.TargetId, () =>
+                    {
+                        var view = views[item.TargetId];
+                        actionFeedback.PresentExtraTurn(item, view.Actor);
+                        view.ShowEffectWord(EffectWordLabel("battle.feedback.extra_turn"));
+                    });
                     break;
                 case BattleFlowEventKind.TurnEnded:
                     views[item.SourceId].Actor.SetTurnReady(false);
@@ -1490,7 +1528,7 @@ namespace AstralOath.Client.BattleScene
                         view.Show(true);
                         view.SetHealth(item.RemainingHealth.Value, item.MaximumHealth.Value);
                         turnHud.RestoreUnit(item.TargetId);
-                        AfterSkill(() => view.ShowEffectWord(EffectWordLabel("battle.feedback.revive")));
+                        view.ShowEffectWord(EffectWordLabel("battle.feedback.revive"));
                     });
                     break;
                 case BattleFlowEventKind.UnitDefeated:
@@ -1512,11 +1550,8 @@ namespace AstralOath.Client.BattleScene
                         _ => null
                     };
                     if (feedbackKey != null)
-                        ScheduleFeedback(Mathf.Max(lastDamageImpact, LastFeedbackAt(item.TargetId)), item.TargetId, () =>
-                        {
-                            var view = views[item.TargetId];
-                            AfterSkill(() => view.ShowEffectWord(EffectWordLabel(feedbackKey)));
-                        });
+                        ScheduleFeedback(EffectTriggerAt(item), item.TargetId,
+                            () => views[item.TargetId].ShowEffectWord(EffectWordLabel(feedbackKey)));
                     break;
                 case BattleFlowEventKind.TurnSkipped:
                     turnHud.BeginActor(item.SourceId);
@@ -1691,6 +1726,9 @@ namespace AstralOath.Client.BattleScene
             return false;
         }
 
+        /// <summary>在治疗触发时同步刷新生命、恢复数值、粒子和来源状态文字。</summary>
+        /// <param name="item">BattleFlowEvent，已到显示时点的治疗事件，包含目标、恢复量及可选状态类型。</param>
+        /// <returns>void，无返回值。只改变目标的显示。</returns>
         private void ShowHealing(BattleFlowEvent item)
         {
             var view = views[item.TargetId];
@@ -1699,8 +1737,54 @@ namespace AstralOath.Client.BattleScene
             {
                 actionFeedback.PresentHealing(item, view.Actor);
                 turnHud.ShowImpact(item, view.FeedbackAnchor, view.Actor.Bounds.center, camera);
-                if (item.StatusKind.HasValue) AfterSkill(() => ShowStatusWord(view, item.StatusKind.Value));
+                if (item.StatusKind.HasValue) ShowStatusWord(view, item.StatusKind.Value);
             }
+        }
+
+        /// <summary>按当前技能的效果阶段选择反馈时点。多段数字只拆分一次伤害，普通命中效果随首段出现。</summary>
+        /// <param name="item">BattleFlowEvent，当前权威反馈事件。施法者以外的被动触发不继承该技能的攻击后规则。</param>
+        /// <returns>float，当前动作内的演出秒数。仅明确配置为攻击后的同类效果取末击时间。</returns>
+        private float EffectTriggerAt(BattleFlowEvent item)
+        {
+            if (lastDamageImpact <= impactSeconds || item.SourceId != presentedCasterId || string.IsNullOrEmpty(presentedSkillId))
+                return impactSeconds;
+
+            // 普通状态事件本身不携带技能标识。同一招可以命中时压低敌方速攻值，攻击后再推进己方。
+            bool self = item.TargetId == item.SourceId;
+            bool allied = self || PresentationUnit(item.SourceId)?.Slot.Side == PresentationUnit(item.TargetId)?.Slot.Side;
+            foreach (var rule in afterAttackEffects[presentedSkillId])
+            {
+                string op = rule.operation;
+                bool recipientMatches = rule.recipient switch
+                {
+                    "self" => op == "barrier_lowest_other_by_caster" ? allied && !self : self,
+                    "other_allies" or "highest_attack_other_ally" => allied && !self,
+                    "allies" or "highest_attack_ally" or "lowest_health_ally" or "random_ally" or "two_debuffed_allies" => allied,
+                    "enemies" => !allied,
+                    _ => true
+                };
+                if (!recipientMatches) continue;
+                bool matches = item.Kind switch
+                {
+                    BattleFlowEventKind.EffectRejected when item.EffectRejection == BattleEffectRejection.HealingPrevented =>
+                        op.StartsWith("heal", StringComparison.Ordinal) || op.EndsWith("lifesteal", StringComparison.Ordinal),
+                    BattleFlowEventKind.EffectRejected when !item.StatusKind.HasValue => op is "reduce_readiness" or "dispel_all",
+                    BattleFlowEventKind.StatusApplied or BattleFlowEventKind.EffectRejected =>
+                        ((op is "apply_status" or "apply_status_team_roll" or "random_status_option" or "stack_skill_damage")
+                            && rule.status == item.StatusKind?.ToString()) ||
+                        (item.StatusKind == BattleStatusKind.Barrier && op.Contains("barrier")) ||
+                        (item.StatusKind == BattleStatusKind.AttackGrowth && op == "stack_attack") ||
+                        op.StartsWith("transfer_debuff", StringComparison.Ordinal),
+                    BattleFlowEventKind.StatusRemoved => op is "cleanse" or "cleanse_all" or "dispel_all" or "remove_status" ||
+                        op.StartsWith("transfer_debuff", StringComparison.Ordinal),
+                    BattleFlowEventKind.ReadinessChanged => op.Contains("readiness"),
+                    BattleFlowEventKind.CooldownChanged => op.Contains("cooldown") || op == "reduce_third_on_mark",
+                    BattleFlowEventKind.ExtraTurnGranted => op is "grant_extra_turn" or "debuff_extra_turn",
+                    _ => false
+                };
+                if (matches) return lastDamageImpact;
+            }
+            return impactSeconds;
         }
 
         private float LastFeedbackAt(string targetId)
@@ -1723,6 +1807,8 @@ namespace AstralOath.Client.BattleScene
             else pendingFeedback.Insert(index, (at, targetId, show));
         }
 
+        /// <summary>无参数。按技能时钟逐条播放到期反馈，同一时刻按事件入队顺序执行。</summary>
+        /// <returns>void，无返回值。未来的触发点保留在队列中。</returns>
         private void ShowDueFeedback()
         {
             while (pendingFeedback.Count != 0 && pendingFeedback[0].At <= actionElapsed)
@@ -1731,20 +1817,6 @@ namespace AstralOath.Client.BattleScene
                 pendingFeedback.RemoveAt(0);
                 cue.Show();
             }
-            if (actionElapsed >= actionDuration) FlushAfterSkillCues();
-        }
-
-        // Keep health, status icons and initiative at impact, without moving later hits
-        // or blocking dual attacks. Only the gain cue and its caption wait for recovery.
-        private void AfterSkill(Action show)
-        {
-            if (actionElapsed < actionDuration) (afterSkillCues ??= new Queue<Action>()).Enqueue(show);
-            else show();
-        }
-
-        private void FlushAfterSkillCues()
-        {
-            while (afterSkillCues?.Count > 0) afterSkillCues.Dequeue()();
         }
 
         private void Refresh()=>RefreshPresentation();
@@ -2113,6 +2185,8 @@ namespace AstralOath.Client.BattleScene
             mockCombatHudStates.Clear();
         }
 
+        /// <summary>无参数。退出战斗演示时取消加载，清理待播事件并释放场景资源。</summary>
+        /// <returns>void，无返回值。</returns>
         public void Dispose()
         {
             entrySkillLifetime?.Cancel();
@@ -2141,7 +2215,6 @@ namespace AstralOath.Client.BattleScene
                 if (hold) hold.Held = null;
             playback.Clear();
             pendingFeedback.Clear();
-            afterSkillCues?.Clear();
             pendingAbsorption = null;
             skillPresentation.Dispose();
             foreach (var tail in recoveryStages) tail.Stage.Dispose();

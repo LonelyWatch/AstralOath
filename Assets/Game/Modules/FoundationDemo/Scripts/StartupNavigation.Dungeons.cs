@@ -228,22 +228,20 @@ namespace AstralOath.Client.FoundationDemo
             },copy);
         }
 
-        private async Task<DungeonHeroDto[]> ReadDungeonHeroes(BindingScope scope)
-        {
-            var roster=await ReadTowerRoster(scope.Token);
-            var art=await pages.Heroes.Get();
-            var rows=new List<DungeonHeroDto>();
-            foreach(var hero in roster)
+        /// <summary>直接从当前英雄快照生成副本行，沿用同一次模板查找结果填充职业、属性及筛选信息。</summary>
+        /// <param name="scope">BindingScope，副本配队页面的生命周期，关窗即取消。</param>
+        /// <returns>Task&lt;DungeonHeroDto[]&gt;，顺序与服务端英雄背包一致的配队名册。</returns>
+        private Task<DungeonHeroDto[]> ReadDungeonHeroes(BindingScope scope) =>
+            ReadFormationRoster(scope.Token, (hero, definition, power, sets) => new DungeonHeroDto
             {
-                var definition=art.heroes.First(h=>h.id==hero.heroId);
-                rows.Add(new DungeonHeroDto{instanceId=hero.instanceId,templateId=hero.heroId,name=hero.displayName,
-                    skillPlus=hero.skillPlus,favorite=hero.favorite,representative=hero.representative,
-                    level=hero.level,stars=hero.stars,awakenings=hero.awakenings,combatPower=hero.combatPower,
-                    role=definition.role,element=definition.element,elementId=definition.elementId,
-                    classId=definition.heroClass,activeSets=hero.activeSets,filterEffects=definition.filterEffects,imprintFormation=definition.imprintFormation});
-            }
-            return rows.ToArray();
-        }
+                instanceId = hero.instanceId, templateId = hero.templateId, name = definition.name,
+                skillPlus = hero.skillPlus, favorite = hero.favorite, representative = hero.representative,
+                level = hero.level, stars = hero.stars, awakenings = hero.awakenings,
+                combatPower = power, activeSets = sets,
+                role = definition.role, element = definition.element, elementId = definition.elementId,
+                classId = definition.heroClass, filterEffects = definition.filterEffects,
+                imprintFormation = definition.imprintFormation
+            });
 
         private async Task BindDungeonAvatar(DungeonHeroDto hero,Image image,BindingScope scope)
         {

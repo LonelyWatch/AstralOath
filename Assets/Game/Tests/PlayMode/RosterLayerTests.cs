@@ -21,11 +21,14 @@ namespace AstralOath.Client.Tests
     public sealed class RosterLayerTests
     {
         GameObject host,ownedEvents;BindingScope scope;BindingMap page,formation,panel;EventSystem events;
+        /// <summary>通过真实射线命中连续切换名册，检查交叉淡入期间和结束后的输入归属。无参数。</summary>
+        /// <returns>IEnumerator，等待页面准备和每次 0.16 秒过渡。</returns>
         [UnityTest] public IEnumerator RosterCanOpenAndCloseTwiceThroughItsVisibleButton()
         {
             var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
             var toggle=page.Require<GameButton>("rosterToggle");
             var info=page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>();
+            var roster=formation.Require<ScrollRect>("list").transform.parent.GetComponent<CanvasGroup>();
             yield return null;
             for(int i=0;i<4;i++)
             {
@@ -38,9 +41,25 @@ namespace AstralOath.Client.Tests
                 ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerDownHandler);
                 ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerUpHandler);
                 ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerClickHandler);
-                yield return null;
-                Assert.That(info.alpha,Is.EqualTo(i%2));
-                Assert.That(info.blocksRaycasts,Is.EqualTo(i%2==1));
+                bool showInfo=i%2==1;
+                float targetAlpha=showInfo?1f:0f;
+                double deadline=Time.realtimeSinceStartupAsDouble+1d;
+                bool crossed=false;
+                // 输入在点击时切换。透明度按页面约定逐帧变化，不能将一次 yield 当作整段过渡。
+                while(true)
+                {
+                    Assert.That(info.interactable,Is.EqualTo(showInfo));
+                    Assert.That(info.blocksRaycasts,Is.EqualTo(showInfo));
+                    Assert.That(roster.interactable,Is.EqualTo(!showInfo));
+                    Assert.That(roster.blocksRaycasts,Is.EqualTo(!showInfo));
+                    Assert.That(info.alpha+roster.alpha,Is.EqualTo(1f).Within(.001f));
+                    if(info.alpha==targetAlpha || Time.realtimeSinceStartupAsDouble>=deadline)break;
+                    crossed|=info.alpha>0f && info.alpha<1f;
+                    yield return null;
+                }
+                Assert.That(crossed,Is.True,"应经历交叉淡入的中间帧。");
+                Assert.That(info.alpha,Is.EqualTo(targetAlpha));
+                Assert.That(roster.alpha,Is.EqualTo(1f-targetAlpha));
                 Assert.That(toggle.IsInteractable(),Is.True,"Roster must still be usable after click "+(i+1));
             }
         }

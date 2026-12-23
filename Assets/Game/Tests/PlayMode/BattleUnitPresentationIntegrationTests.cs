@@ -448,6 +448,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数。返回 IEnumerator，依次验证首击增益、护盾承伤、逐段掉血及末击自然到期。
         [UnityTest] public IEnumerator StatusIconsFollowTheBarAndBarrierUsesAcceptedHitEvents()
         {
             var simulation = typeof(BattleHudPreview).GetField("simulation", Private).GetValue(host);
@@ -535,6 +536,7 @@ namespace AstralOath.Client.Tests
             var healthImage = marker.Find(global::AstralOath.Client.Core.NodeLabel.Path("HP")).GetComponent<Image>();
             var red = marker.GetComponentsInChildren<Image>(true).Single(image => image.name == global::AstralOath.Client.Core.NodeLabel.Format("Damage Trail"));
             float RedWidth() => red.enabled ? red.rectTransform.rect.width : 0f;
+            simulation.GetType().GetField("impactSeconds", Private).SetValue(simulation, 1f);
             simulation.GetType().GetField("hitTimes", Private).SetValue(simulation, new[] { 1f, 2f, 3f });
             Present(BattleFlowEventKind.BarrierAbsorbed, 1100);
             Present(BattleFlowEventKind.StatusRemoved, statusKind: BattleStatusKind.Barrier);
@@ -561,12 +563,15 @@ namespace AstralOath.Client.Tests
                 Assert.That(player.Time, Is.GreaterThan(0f), "Advance the real reaction clock before the next impact.");
             }
 
+            ShowAt(.99f);
+            Assert.That(friendlyIcons.childCount, Is.Zero, "尚未命中不能提前显示增益。");
             ShowAt(1f);
             AssertReactionRestart("A shield-only hit still plays the reaction.");
             Assert.That(aura.gameObject.activeSelf, Is.True, "The first hit only spends part of the shield.");
             Assert.That(RedWidth(), Is.Zero, "A shield-only hit cannot start the HP damage trail.");
             Assert.That(healthValue.GetValue(view), Is.EqualTo(previousHealth));
-            Assert.That(friendlyIcons.childCount, Is.Zero);
+            Assert.That(friendlyIcons.childCount, Is.EqualTo(1), "普通增益随首击出现且不重复。");
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(friendlyIcons.GetChild(0).GetComponent<Image>().sprite), Is.EqualTo("stic_def_up"));
             CollectionAssert.Contains(VisibleIcons(), "stic_att_up");
             ShowAt(2f);
             AssertReactionRestart("The second hit restarts the reaction even while the first animation is playing.");
@@ -580,7 +585,8 @@ namespace AstralOath.Client.Tests
             Assert.That(RedWidth(), Is.EqualTo(redAtFirstHpHit).Within(.001f), "The red range holds until the last hit.");
             Capture("damage-trail-first-hit-settled", new Vector2Int(1920, 1080));
 
-            Assert.That(friendlyIcons.childCount, Is.Zero);
+            Assert.That(friendlyIcons.childCount, Is.EqualTo(1), "普通增益随首击出现且不重复。");
+            Assert.That(global::AstralOath.Client.Common.SourceAssetKey.Of(friendlyIcons.GetChild(0).GetComponent<Image>().sprite), Is.EqualTo("stic_def_up"));
             CollectionAssert.Contains(VisibleIcons(), "stic_att_up");
             ShowAt(3f);
             AssertReactionRestart("The third hit restarts the reaction at its own cue.");

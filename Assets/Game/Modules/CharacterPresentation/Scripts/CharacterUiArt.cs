@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -99,6 +100,85 @@ namespace AstralOath.Client.CharacterPresentation
             Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
             => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, decode, prepare);
 
+        // 页面独享的待机解析结果。弱键不延长导入资源的生命周期，每次展示仍须重新取得有效租约。
+        public sealed class ModelPreviewCache
+        {
+            const int MaxModels = 12, MaxCharacters = 24 * 1024 * 1024;
+            sealed class Entry
+            {
+                internal TextAsset Skeleton, Atlas;
+                internal SkeletonPlayerSource Source;
+            }
+
+            readonly ConditionalWeakTable<CharacterSkeletonArt, Entry> entries = new();
+            readonly List<(WeakReference<CharacterSkeletonArt> Key, int Length)> order = new(MaxModels);
+            readonly CancellationToken lifetime;
+            int characters;
+            internal readonly Func<byte[], string> Decode;
+            internal readonly Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> Prepare;
+
+            // 创建同一套解码规则的页面缓存。BindingScope page 是配队页所有者，Func<byte[], string> decode 提取待机片段，
+            // Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare 负责可取消的解析。构造无返回值。
+            public ModelPreviewCache(BindingScope page, Func<byte[], string> decode,
+                Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
+            {
+                Decode = decode ?? throw new ArgumentNullException(nameof(decode));
+                Prepare = prepare ?? throw new ArgumentNullException(nameof(prepare));
+                lifetime = page.Token;
+                page.Add(() =>
+                {
+                    foreach (var item in order)
+                        if (item.Key.TryGetTarget(out var model)) entries.Remove(model);
+                    order.Clear();
+                    characters = 0;
+                });
+            }
+
+            // 用当前租约的 CharacterSkeletonArt model 检查文档、图集、材质及每张贴图，返回仍可用的 SkeletonPlayerSource 或 null。
+            internal SkeletonPlayerSource Find(CharacterSkeletonArt model)
+            {
+                if (lifetime.IsCancellationRequested || !entries.TryGetValue(model, out var entry)) return null;
+                var saved = entry.Source;
+                if (!entry.Skeleton || entry.Skeleton != model.skeleton || !entry.Atlas || entry.Atlas != model.atlas ||
+                    saved.TemplateMaterial != model.materialTemplate || saved.Scale != model.scale ||
+                    saved.PremultipliedAlpha != model.premultipliedAlpha || model.pages?.Length != saved.Textures.Count ||
+                    model.pageNames?.Length != model.pages.Length) return null;
+                for (int i = 0; i < model.pages.Length; i++)
+                    if (!model.pages[i] || !saved.Textures.TryGetValue(model.pageNames[i], out var page) || page != model.pages[i])
+                        return null;
+                return saved;
+            }
+
+            // 记录 CharacterSkeletonArt model 对应的 SkeletonPlayerSource source。返回 void，只缓存裁剪后的待机源，正文合计至多 48 MiB。
+            internal void Remember(CharacterSkeletonArt model, SkeletonPlayerSource source)
+            {
+                int length = source.Json.Length;
+                if (lifetime.IsCancellationRequested || length > MaxCharacters / 4 ||
+                    Encoding.UTF8.GetByteCount(source.Json) >= model.skeleton.GetData<byte>().Length) return;
+                for (int i = order.Count - 1; i >= 0; i--)
+                {
+                    if (order[i].Key.TryGetTarget(out var prior) && prior && prior != model) continue;
+                    if (!ReferenceEquals(prior, null)) entries.Remove(prior);
+                    characters -= order[i].Length;
+                    order.RemoveAt(i);
+                }
+                while (order.Count >= MaxModels || characters + length > MaxCharacters)
+                {
+                    if (order[0].Key.TryGetTarget(out var oldest)) entries.Remove(oldest);
+                    characters -= order[0].Length;
+                    order.RemoveAt(0);
+                }
+                entries.Add(model, new Entry { Skeleton = model.skeleton, Atlas = model.atlas, Source = source });
+                order.Add((new WeakReference<CharacterSkeletonArt>(model), length));
+                characters += length;
+            }
+        }
+
+        // 获取待机模型。string heroId 是模板标识，BindingScope owner 负责单次租约，ModelPreviewCache cache 由同页席位共用。
+        // 返回 Task<CharacterArtLease<SkeletonPlayerSource>>，缓存中不保存播放器、相机或渲染纹理。
+        public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
+            ModelPreviewCache cache) => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, cache.Decode, cache.Prepare, cache);
+
         // A portrait can change poses. Keep the entire export, sharing the preview
         // worker budget with battle models rather than parsing in the UI click.
         public Task<CharacterArtLease<SkeletonPlayerSource>> AcquirePortraitPreviewAsync(string heroId, BindingScope owner)
@@ -117,21 +197,30 @@ namespace AstralOath.Client.CharacterPresentation
             return source;
         }
 
+        // 按 string address 获取资源，BindingScope owner 管理租约，Func<byte[], string> decode 与
+        // Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare 分别解码和解析，
+        // ModelPreviewCache cache 仅供同页待机复用。返回 Task<CharacterArtLease<SkeletonPlayerSource>>，取消时自动释放。
         Task<CharacterArtLease<SkeletonPlayerSource>> AcquirePreviewAsync(string address, BindingScope owner,
-            Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
+            Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare,
+            ModelPreviewCache cache = null)
         {
             if (prepare == null) throw new ArgumentNullException(nameof(prepare));
             return Acquire(owner, lifetime, async scope =>
             {
                 var model = await Read<CharacterSkeletonArt>(assets, address, scope);
+                var cached = cache?.Find(model);
+                if (cached != null) return cached;
                 var workers = PreviewWorkers.Value;
                 await workers.WaitAsync(scope.Token);
                 try
                 {
                     var source = decode == null ? model.CreateSource() : await model.CreatePreviewAsync(decode, scope.Token);
                     scope.Token.ThrowIfCancellationRequested();
-                    return await prepare(source, scope.Token)
+                    var prepared = await prepare(source, scope.Token)
                         ?? throw new InvalidDataException("Empty character preview: " + address);
+                    scope.Token.ThrowIfCancellationRequested();
+                    cache?.Remember(model, prepared);
+                    return prepared;
                 }
                 finally { workers.Release(); }
             });

@@ -204,6 +204,48 @@ namespace AstralOath.Client.Tests
             Assert.That(f.Saves, Is.EqualTo(3), "Only the actual swaps save a squad; recalibration must not submit writes.");
         }
 
+        /// <summary>打开副本配队并切队，核对隐藏名册首次展开前后的排序、克隆和头像读取次数。无参数。</summary>
+        /// <returns>IEnumerator，等待页面打开、切队和尺寸变化后的布局帧。</returns>
+        [UnityTest, Timeout(20000)]
+        public IEnumerator HiddenReadyRosterBuildsOnlyOnFirstReveal()
+        {
+            using var f = new ReadyFixture { ExtraHeroes = 508 };
+            string[] shown = null;
+            f.Rendering.ShowTeam = ids => shown = ids;
+            var open = f.Open();
+            while (!open.IsCompleted) yield return null;
+            open.GetAwaiter().GetResult();
+            var content = f.Shared.Require<ScrollRect>("list").content;
+            var toggle = f.Page.Require<GameButton>("rosterToggle");
+            f.Resize(new Vector2(2560, 1080));
+            f.Choose(2);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.That(shown[0], Is.EqualTo("d"));
+            int hiddenCards = content.Cast<Transform>().Count(row => row.name.StartsWith("RosterCard", StringComparison.Ordinal));
+            Debug.Log($"ASTRAL_HIDDEN_ROSTER heroes={4 + f.ExtraHeroes} filters={f.FilterBinds} passes={f.FilterPasses} cards={hiddenCards} portraits={f.PortraitRequests}");
+            Assert.That(f.FilterBinds, Is.Zero, "收起时无需创建筛选和排序工具。");
+            Assert.That(f.FilterPasses, Is.Zero);
+            Assert.That(hiddenCards, Is.Zero);
+            Assert.That(f.PortraitRequests, Is.Zero);
+
+            toggle.onClick.Invoke();
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            int portraits = f.PortraitRequests;
+            Assert.That(portraits, Is.InRange(1, 30), "首次展开只绑定视口附近的卡片。");
+            Assert.That(f.FilterPasses, Is.EqualTo(1));
+            toggle.onClick.Invoke();
+            f.Choose(1);
+            yield return null;
+            toggle.onClick.Invoke();
+            yield return null;
+            Assert.That(shown[0], Is.EqualTo("a"));
+            Assert.That(f.FilterBinds, Is.EqualTo(1));
+            Assert.That(f.FilterPasses, Is.EqualTo(1));
+            Assert.That(f.PortraitRequests, Is.EqualTo(portraits), "重复展开应复用已有头像。");
+        }
+
         [UnityTest, Timeout(20000)]
         public IEnumerator RepeatedReadySquadsOnlyRefreshChangedControls()
         {
@@ -262,6 +304,11 @@ namespace AstralOath.Client.Tests
             internal int Saves;
             internal readonly FormationRendering Rendering = new FormationRendering();
             internal TaskCompletionSource<bool> SelectGate;
+            internal int ExtraHeroes, FilterBinds, FilterPasses, PortraitRequests;
+
+            /// <summary>搭建真实副本准备页，扩展名册时记录筛选和头像的请求次数。</summary>
+            /// <param name="renderModels">Func，按映射、英雄和作用域配置角色渲染，为空时使用测试提供的渲染接口。</param>
+            /// <returns>Task，在页面绑定和首次布局完成后结束。</returns>
             internal async Task Open(Func<BindingMap,FormationHero[],BindingScope,Task<FormationRendering>> renderModels = null)
             {
                 host.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace; Resize(new Vector2(2348, 1320));
@@ -276,6 +323,8 @@ namespace AstralOath.Client.Tests
                     squads.squads[1].heroInstanceIds = new[] { "e", "f", "g", "h" };
                     ids = ids.Concat(squads.squads[1].heroInstanceIds).ToArray();
                 }
+                if (ExtraHeroes > 0)
+                    ids = ids.Concat(Enumerable.Range(0, ExtraHeroes).Select(i => "reserve" + i)).ToArray();
                 var heroes = ids.Select((id, i) => new DungeonHeroDto { instanceId = id, templateId = "c100" + (i + 1), name = id, level = 1, stars = 3, elementId = "fire" }).ToArray();
                 var services = new DungeonUiServices
                 {
@@ -288,6 +337,15 @@ namespace AstralOath.Client.Tests
                     SelectSquad = async (number, _) => { if (SelectGate != null) await SelectGate.Task; squads.selectedSquad = number; return squads; },
                     Start = (_, __, ___) => Task.CompletedTask
                 };
+                if (ExtraHeroes > 0)
+                {
+                    services.BindFormationFilter = (_, __, ___, ____) =>
+                    {
+                        ++FilterBinds;
+                        return new FormationFilter { Apply = rows => { ++FilterPasses; return rows; } };
+                    };
+                    services.BindFormationPortrait = (_, __, ___) => { ++PortraitRequests; return Task.CompletedTask; };
+                }
                 Assert.That(services.Art, Is.Not.Null);
                 await new DungeonReadyBinder(view, new ReadyCopy(), services, () => Task.CompletedTask).OpenAsync(scope, stage);
                 Canvas.ForceUpdateCanvases();

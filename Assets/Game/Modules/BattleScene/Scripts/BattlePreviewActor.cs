@@ -191,8 +191,13 @@ namespace AstralOath.Client.BattleScene
             return new SkeletonPlayerSource(json ?? skeleton.text, atlas.text, textures, premultipliedAlpha, scale, materialTemplate);
         }
 
+        // 预热完整战斗骨骼和事件。scene (Scene) 为所属场景，model (BattleSkillPresentationAsset) 为借用的模型资源，
+        // skin 和 label (string) 分别是皮肤名及诊断标签，workers (SemaphoreSlim) 限制并发解析数，
+        // token (CancellationToken) 随阵容失效或场景释放取消，preview (bool) 表示技能预览，
+        // onDemand (Func<bool>) 用于判断预热中的模型是否已被正式开战接管。
+        // 返回 Task<SharedSource>，成功后供相同资源的角色共享解析结果，不接管贴图所有权。
         internal static async Task<SharedSource> WarmModelAsync(Scene scene, BattleSkillPresentationAsset model, string skin,
-            string label, SemaphoreSlim workers, CancellationToken token, bool preview = false)
+            string label, SemaphoreSlim workers, CancellationToken token, bool preview = false, Func<bool> onDemand = null)
         {
             await workers.WaitAsync(token);
             try
@@ -202,16 +207,18 @@ namespace AstralOath.Client.BattleScene
                 var key = new SourceKey(scene, model.document, model.atlas, model.pages[0], model.pageNames[0],
                     model.premultipliedAlpha, model.scale,model.materialTemplate);
                 string json = null;
-                if (preview && model.document.GetData<byte>().Length >= 1024 * 1024)
+                var document = model.document;
+                if (document.GetData<byte>().Length >= TextAssetSnapshot.LargeDocumentBytes)
                 {
-                    // The banner can be dismissed before decoding finishes. Only a
-                    // private byte snapshot may cross the asynchronous boundary.
-                    var bytes = model.document.bytes;
+                    // 技能预览已在等待模型，阵容预热则可在开战时切换为前台复制。
+                    if (preview) onDemand = () => true;
+                    var bytes = await TextAssetSnapshot.CopyAsync(document, token, onDemand);
+                    // 标准导出是无 BOM 的 UTF-8，其他编码沿用 Unity 的文本识别规则。
                     if (bytes[0] == '{')
                         json = await Task.Run(() => System.Text.Encoding.UTF8.GetString(bytes), token);
                     token.ThrowIfCancellationRequested();
                 }
-                var source = CreateModelSource(model.document, model.atlas, model.pages[0], model.pageNames[0],
+                var source = CreateModelSource(document, model.atlas, model.pages[0], model.pageNames[0],
                     model.premultipliedAlpha, model.scale, model.materialTemplate, json);
                 await new SkeletonPlayerFactory().PrepareAsync(source, token);
                 var events = await Task.Run(() => BattleSkeletonMetadata.Read(source.Json, false).Events, token);

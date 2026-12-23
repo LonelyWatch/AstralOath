@@ -3,11 +3,15 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.Skeletons;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.TestTools;
 
 namespace AstralOath.Client.Tests
 {
@@ -44,6 +48,56 @@ namespace AstralOath.Client.Tests
             UnityEngine.Object.DestroyImmediate(slime);
             UnityEngine.Object.DestroyImmediate(atlas);
             UnityEngine.Object.DestroyImmediate(page);
+        }
+
+        // 无参数。返回 IEnumerator，逐帧验证正式备战切队可在大模型复制前取消，重试时保留完整的动作与事件。
+        [UnityTest]
+        public IEnumerator SupersededBattleWarmupSkipsLargeDocumentAndReleasesWorker()
+        {
+            const int size = 4 * 1024 * 1024;
+            string json = ras.text.PadRight(size);
+            var large = new TextAsset(json);
+            using var workers = new SemaphoreSlim(1);
+            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            using var selection = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            try
+            {
+                var warm = ActorType.GetMethod("WarmModelAsync", Static);
+                var type = warm.GetParameters()[1].ParameterType;
+                var model = Activator.CreateInstance(type);
+                type.GetField("document").SetValue(model, large);
+                type.GetField("atlas").SetValue(model, atlas);
+                type.GetField("pageNames").SetValue(model, new[] { "page.png" });
+                type.GetField("pages").SetValue(model, new[] { page });
+                type.GetField("scale").SetValue(model, .01f);
+                object[] args = { root.scene, model, "default", "Ras", workers, selection.Token, false, null };
+                GC.Collect();
+                long start = Profiler.GetMonoUsedSizeLong();
+                var stale = (Task)warm.Invoke(null, args);
+                long growth = Profiler.GetMonoUsedSizeLong() - start;
+                selection.Cancel();
+                while (!stale.IsCompleted) { lifetime.Token.ThrowIfCancellationRequested(); yield return null; }
+                Assert.That(stale.IsCanceled, Is.True, stale.Exception?.ToString());
+                Assert.That(workers.CurrentCount, Is.EqualTo(1));
+                Debug.Log($"ASTRAL_ROSTER_CANCEL bytes={size} syncManagedGrowth={growth}");
+                Assert.That(growth, Is.LessThan(size / 2), "A new selection must be able to cancel before any large copy or decode.");
+
+                args[5] = lifetime.Token;
+                var retry = (Task)warm.Invoke(null, args);
+                while (!retry.IsCompleted) { lifetime.Token.ThrowIfCancellationRequested(); yield return null; }
+                retry.GetAwaiter().GetResult();
+                var prepared = retry.GetType().GetProperty("Result").GetValue(retry);
+                var source = (SkeletonPlayerSource)prepared.GetType().GetField("Source", Private).GetValue(prepared);
+                Assert.That(source.Json == json, Is.True, "Battle warmup must retain the full document.");
+                var events = (Dictionary<string, Dictionary<string, float>>)prepared.GetType().GetField("Events", Private).GetValue(prepared);
+                Assert.That(events["idle"]["hit"], Is.EqualTo(.5f));
+                Assert.That(workers.CurrentCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                lifetime.Cancel();
+                UnityEngine.Object.DestroyImmediate(large);
+            }
         }
 
         [Test]

@@ -338,6 +338,7 @@ namespace AstralOath.Client.Tests
             Assert.That(canvas, Is.Not.Null);
         }
 
+        // 无参数。返回 IEnumerator，验证选敌编号、提交时点和技能表现。
         [UnityTest]
         public IEnumerator PlayableBattleCommitsOnlyAfterTargetAndPlaysSkill()
         {
@@ -445,8 +446,8 @@ namespace AstralOath.Client.Tests
             Assert.That(invalidMarker.Find(global::AstralOath.Client.Core.NodeLabel.Path("Target Number")).gameObject.activeInHierarchy, Is.False);
             var railBadge = readiness.Find(global::AstralOath.Client.Core.NodeLabel.Path("enemy-1/Target Number"));
             Assert.That(railBadge, Is.Not.Null);
-            Assert.That(railBadge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<Image>().sprite,
-                Is.SameAs(legalBadge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<Image>().sprite));
+            Assert.That(railBadge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<GameText>().font,
+                Is.SameAs(legalBadge.Find(global::AstralOath.Client.Core.NodeLabel.Path("Number")).GetComponent<GameText>().font));
             var rankedEnemies = initial.Units.Where(unit => unit.Slot.Side == BattleSide.Enemy)
                 .OrderByDescending(unit => unit.ReadinessBp).ThenBy(unit => unit.Slot.Position).ToArray();
             for (int rank = 0; rank < rankedEnemies.Length; ++rank)
@@ -595,6 +596,8 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        /// <summary>检查多段攻击的闪避、状态和抵抗文字在各自触发点只出现一次，无参数。</summary>
+        /// <returns>IEnumerator，等待战斗演示场景就绪，再逐帧校验文字和伤害。</returns>
         [UnityTest]
         public IEnumerator DodgeUsesTheTargetEffectWordsOnceAcrossMultipleImpactFrames()
         {
@@ -609,31 +612,48 @@ namespace AstralOath.Client.Tests
             var words = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies")).GetChild(target.Slot.Position - 1).Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"));
             var simulation = typeof(BattleHudPreview).GetField("simulation", PrivateInstance).GetValue(preview);
             var type = simulation.GetType();
+            type.GetField("impactSeconds", PrivateInstance).SetValue(simulation, .1f);
+            type.GetField("lastDamageImpact", PrivateInstance).SetValue(simulation, .1f);
             type.GetField("hitTimes", PrivateInstance).SetValue(simulation, new[] { .1f, .3f });
+            type.GetField("actionDuration", PrivateInstance).SetValue(simulation, .8f);
 
-            void Present(ulong seq, BattleFlowEventKind kind, BattleHitKind hit, BattleEffectRejection? rejection = null)
+            // 提交反馈。seq（ulong）为序号，kind（BattleFlowEventKind）为事件类型，hit（BattleHitKind）为命中类型，
+            // rejection（BattleEffectRejection?）为拒绝原因，status（BattleStatusSnapshot）为新增状态，返回 void。
+            void Present(ulong seq, BattleFlowEventKind kind, BattleHitKind hit,
+                BattleEffectRejection? rejection = null, BattleStatusSnapshot status = null)
             {
                 var item = BattlePresentationWire.Event(seq, snapshot.TurnNumber, kind, snapshot.CurrentActorId,
                     target.InstanceId, kind == BattleFlowEventKind.Damage ? 80 : 0, null, null, BattleActionOrigin.Primary,
-                    null, null, null, null, hit, rejection, false, null, target.MaximumHealth);
+                    status?.Kind, status, null, null, hit, rejection, false, null, target.MaximumHealth);
                 type.GetMethod("Present", PrivateInstance).Invoke(simulation, new object[] { item });
             }
+            // 按技能时间推进显示。at（float）为自施放开始的秒数，返回 void。
             void Advance(float at)
             {
                 type.GetField("actionElapsed", PrivateInstance).SetValue(simulation, at);
                 type.GetMethod("ShowDueFeedback", PrivateInstance).Invoke(simulation, null);
             }
+            // 统计目标上的活动提示。text（string）为中文文案，返回 int 表示匹配行数。
             int Count(string text) => words.GetComponentsInChildren<GameText>().Count(label => label.text == text);
 
+            Present(0, BattleFlowEventKind.StatusApplied, BattleHitKind.None,
+                status: BattlePresentationWire.Status(BattleStatusKind.AttackUp, 2, 0, snapshot.CurrentActorId, 88));
             Present(1, BattleFlowEventKind.Damage, BattleHitKind.Miss);
             Present(2, BattleFlowEventKind.EffectRejected, BattleHitKind.None, BattleEffectRejection.Missed);
             Present(3, BattleFlowEventKind.EffectRejected, BattleHitKind.None, BattleEffectRejection.Resisted);
+            Advance(.09f);
             Assert.That(Count("闪避"), Is.Zero);
+            Assert.That(Count("攻击力提升"), Is.Zero);
             Advance(.1f);
+            Assert.That(Count("攻击力提升"), Is.EqualTo(1), "首击前获得的状态应与图标同时显示，不等后续伤害或收尾");
+            Assert.That(Count("抵抗"), Is.EqualTo(1), "普通附加效果的抵抗在首段判定，后续表现段不能推迟它");
             Assert.That(Count("闪避"), Is.EqualTo(1), "The first impact announces evasion on its target.");
             Advance(.3f);
             Assert.That(Count("闪避"), Is.EqualTo(1), "Later animation hits and rejected rider effects must not duplicate evasion.");
+            Assert.That(Count("抵抗"), Is.EqualTo(1), "后续表现段不能再次提示抵抗");
+            Advance(.8f);
             Assert.That(Count("抵抗"), Is.EqualTo(1));
+            Assert.That(Count("攻击力提升"), Is.EqualTo(1), "角色回位不能重播提示");
             var popup = hud.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Battle Feedback/" + target.InstanceId));
             Assert.That(popup, Is.Not.Null, "The authoritative reduced damage must remain visible.");
             var amount = popup.Find(global::AstralOath.Client.Core.NodeLabel.Path("Impact")).GetComponent<GameText>();
@@ -1069,6 +1089,7 @@ namespace AstralOath.Client.Tests
             Assert.That((float)method.Invoke(actor, new object[] { "skill1", "missing" }), Is.EqualTo(-1f));
         }
 
+        // 无参数。返回 IEnumerator，检查三个大招的全屏图层与战场恢复。
         [UnityTest]
         public IEnumerator ThreeOriginalUltimatePresentationsRenderAndRestoreTheStage()
         {
@@ -1121,7 +1142,9 @@ namespace AstralOath.Client.Tests
                 deadline = Time.realtimeSinceStartup + 15f;
                 while (preview.IsCinematicVisible && Time.realtimeSinceStartup < deadline)
                 {
-                    var cutin = camera.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(item => global::AstralOath.Client.Core.NodeLabel.Original(item.name).StartsWith("CUTIN ", StringComparison.Ordinal));
+                    // 长资源路径会缩写为不可逆节点名。按演出层与绘制顺序检查前景帧，排除 29999 的幕布。
+                    var cutin = camera.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(item =>
+                        item.enabled && item.gameObject.layer == 5 && item.sortingOrder == 30000);
                     if (cutin && cutin.sharedMaterial.mainTexture)
                     {
                         Assert.That(cutin.bounds.size.x + .001f, Is.GreaterThanOrEqualTo(camera.orthographicSize * 2 * camera.aspect));

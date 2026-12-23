@@ -342,7 +342,9 @@ R58 的 Windows 开发包可以用 `Tools/LocalPlay/TestR54NativeBattle.ps1 -Con
 
 `StartupNavigation.ArenaPresentationVerification.cs` 在显式开发参数和回环测试服下，从正常的竞技场按钮、商店商品卡、频道奖励图标依次采集画面。实机结论还需检查截图内容、尺寸及当前签名版本。路由、原片与样例在[竞技场重做记录](../../../../Docs/Delivery/ArenaVisualRework.md)。
 
-返回主页时异步刷新本人资料，离开即取消读取。竞技场 ReadTowerRoster 从当前账号的角色、装备及神器快照按英雄实例 ID 汇合，应用实装成长、装备套装和神器等级，使用与管理装备同一战力函数。资料加载失败由编队读取流程呈现错误，避免把暂缺资料的战力显示成零。
+返回主页时异步刷新本人资料，离开即取消读取。竞技场 `ReadTowerRoster` 和副本 `ReadDungeonHeroes` 共用 `ReadFormationRoster`，并行读取当前账号的英雄、装备、神器快照及配置，按实例 ID 汇合穿戴信息后直接写入各自的名册。副本无需先创建竞技场名册或逐个扫描英雄配置。成长、套装、神器等级与管理装备沿用相同的战力计算。资料加载失败由编队读取流程呈现错误，避免把暂缺资料的战力显示成零。
+
+只有没有穿装备和神器的英雄，才会在同一次读取中按模板、等级、星级和觉醒等级复用基础战力。名册按背包顺序输出，收藏、代表英雄和技能强化仍逐实例填写。装备与神器索引每 32 条、英雄每 16 条检查一次本帧耗时，达到约 2 毫秒时让出主线程，恢复后检查页面取消信号。复用范围限于此次快照，关窗或再次打开均不保留计算结果。用 `HeroEquipmentBonusTests.FormationRosterKeepsInstancesSeparateAndYieldsOnExpensiveWork` 检查大量同模板实例的战力、套装、顺序及分帧取消。
 
 普通关卡挑战收到服务端创建的战斗后，通过 `BattleOnlineLaunch.LoadTowerAsync` 启动竞技场关卡场景。输入为服务端冻结的双方真实阵位，允许中间留空。结算及返回使用关卡回调。模拟战与角色试用继续使用各自的启动入口。
 

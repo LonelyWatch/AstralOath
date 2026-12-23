@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using AstralOath.Client.Common;
 using AstralOath.Client.Skeletons;
 using UnityEngine;
 
@@ -20,12 +21,13 @@ namespace AstralOath.Client.CharacterPresentation
 
         public SkeletonPlayerSource CreateSource() => CreateSource(null);
 
+        // 获取预览数据。Func<byte[], string> decode 在后台解码独立字节副本，CancellationToken token 约束资源生命周期。
+        // 返回 Task<SkeletonPlayerSource>，图集与材质仍由调用方的资源租约持有。
         internal async Task<SkeletonPlayerSource> CreatePreviewAsync(Func<byte[], string> decode, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             if (!skeleton) throw new InvalidDataException("Incomplete character skeleton: " + name);
-            // TextAsset.bytes is a managed copy. A late worker cannot read a released Unity asset.
-            var bytes = skeleton.bytes;
+            var bytes = await TextAssetSnapshot.CopyAsync(skeleton, token);
             string json = await Task.Run(() => decode(bytes), token);
             token.ThrowIfCancellationRequested();
             return CreateSource(json ?? throw new InvalidDataException("Empty preview document: " + name));
@@ -45,14 +47,23 @@ namespace AstralOath.Client.CharacterPresentation
             return new SkeletonPlayerSource(json ?? skeleton.text, atlas.text, textures, premultipliedAlpha, scale, materialTemplate);
         }
 
-        // Convert.py's compact 2.1.27 export ends with an animations map. Locate
-        // its idle clip before decoding the potentially much larger combat tracks.
-        // The caller owns this byte snapshot. Unknown layouts are never modified.
+        // 在 byte[] snapshot 独立副本上保留 2.1.27 导出的待机片段，返回 int 有效字节数。无法识别时原样返回完整长度。
         public static int CompactIdlePreview(byte[] snapshot)
         {
             ReadOnlySpan<byte> json = snapshot;
             if (!json.StartsWith(Header) || json.Slice(0, Math.Min(json.Length, 256)).IndexOf(Version) < 0 ||
-                !json.EndsWith(Ending) || json.IndexOf((byte)'\\') >= 0) return json.Length;
+                !json.EndsWith(Ending)) return json.Length;
+
+            // 事件字符串的换行与制表不会改变键名或结构。引号、反斜杠、Unicode 等转义仍走完整解析。
+            var remaining = json;
+            int escape;
+            while ((escape = remaining.IndexOf((byte)'\\')) >= 0)
+            {
+                if (escape + 1 >= remaining.Length) return json.Length;
+                byte code = remaining[escape + 1];
+                if (code != 'n' && code != 'r' && code != 't') return json.Length;
+                remaining = remaining.Slice(escape + 2);
+            }
 
             int map = json.IndexOf(Clips);
             if (map < 0) return json.Length;

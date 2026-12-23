@@ -149,13 +149,17 @@ namespace AstralOath.Client.BattleScene
             internal readonly Task<BattlePreviewActor.SharedSource> Task;
             private readonly CancellationTokenSource lifetime;
 
+            // 创建可由正式阵容接管的预热任务。host (BattleHudPreview) 持有场景和解析并发额度，hero (string) 为模板 ID，
+            // key (SourceKey) 标识资源版本，model (BattleSkillPresentationAsset) 为骨骼资源，skin 和 label (string) 指皮肤及标签，
+            // token (CancellationToken) 随上级取消。构造函数无返回值，Task 保存预热结果。
             internal ModelWork(BattleHudPreview host, string hero, BattlePreviewActor.SourceKey key,
                 BattleSkillPresentationAsset model, string skin, string label, CancellationToken token)
             {
                 Hero = hero;
                 Key = key;
                 lifetime = CancellationTokenSource.CreateLinkedTokenSource(token, host.RequireRoster().Token);
-                Task = BattlePreviewActor.WarmModelAsync(host.gameObject.scene, model, skin, label, host.modelWorkers, lifetime.Token);
+                Task = BattlePreviewActor.WarmModelAsync(host.gameObject.scene, model, skin, label, host.modelWorkers,
+                    lifetime.Token, onDemand: () => host.selectingRoster);
             }
 
             internal bool Matches(BattlePreviewActor.SourceKey key) =>
@@ -341,6 +345,8 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
+        // 预热已选队伍并分散同步命中的角色包。heroIds (IEnumerable<string>) 为当前阵容模板 ID，
+        // token (CancellationToken) 跟随备战页生命周期。返回 Task，表示本次实际排入的模型均已完成或取消。
         internal async Task WarmOnlineModelsAsync(IEnumerable<string> heroIds, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -353,8 +359,16 @@ namespace AstralOath.Client.BattleScene
             var jobs = new List<Task>();
             try
             {
+                int lastQueuedFrame = -1;
                 foreach (string id in ids)
                 {
+                    // 缓存命中时 PrepareAsync 可能同步完成。切换后只为最新阵容继续取包。
+                    if (lastQueuedFrame == Time.frameCount)
+                    {
+                        await Task.Yield();
+                        loading.Token.ThrowIfCancellationRequested();
+                        if (loadingPack != loading) break;
+                    }
                     loadingHero = id;
                     await roster.PrepareAsync(new[] { id }, loading.Token);
                     loading.Token.ThrowIfCancellationRequested();
@@ -368,6 +382,7 @@ namespace AstralOath.Client.BattleScene
                     var requested = new Dictionary<string, Task<BattlePreviewActor.SharedSource>>(StringComparer.Ordinal);
                     QueueOnlineModels(model, requested, token);
                     jobs.AddRange(requested.Values);
+                    if (requested.Values.Any(task => !task.IsCompleted)) lastQueuedFrame = Time.frameCount;
                 }
             }
             finally
@@ -418,6 +433,8 @@ namespace AstralOath.Client.BattleScene
             await PrepareMonstersAsync(Array.Empty<string>(),lifetime.Token);
         }
 
+        // 预热当前副本的怪物及其召唤物。opening (string[]) 为开场单位 ID，token (CancellationToken) 跟随副本生命周期。
+        // 返回 Task，完成后复用相同阵容的模型及事件。
         async Task PrepareMonstersAsync(string[] opening,CancellationToken token)
         {
             if(!monsters)return;
@@ -428,7 +445,8 @@ namespace AstralOath.Client.BattleScene
                 token.ThrowIfCancellationRequested();
                 if(warmingMonsters.TryGetValue(id,out var work)&&!work.IsFaulted&&!work.IsCanceled)continue;
                 var art=rows[id];
-                warmingMonsters[id]=BattlePreviewActor.WarmModelAsync(gameObject.scene,art.model,art.skin,art.id,modelWorkers,token);
+                warmingMonsters[id]=BattlePreviewActor.WarmModelAsync(gameObject.scene,art.model,art.skin,art.id,modelWorkers,
+                    token, onDemand: () => selectingRoster);
             }
             var prepared=await Task.WhenAll(required.Select(id=>warmingMonsters[id]));
             token.ThrowIfCancellationRequested();

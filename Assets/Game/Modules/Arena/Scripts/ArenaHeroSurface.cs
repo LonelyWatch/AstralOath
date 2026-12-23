@@ -20,6 +20,7 @@ namespace AstralOath.Client.Arena
         readonly CharacterArtBinding<Sprite> sprite;
         string element;
         internal bool HasSkeleton { get; private set; }
+        internal CharacterUiArt.ModelPreviewCache ModelCache { get; set; }
 
         internal ArenaHeroSurface(CharacterUiArt art, BindingScope owner, ArenaDraftPortrait renderer,
             Image fallback, CharacterSkeletonUse use)
@@ -48,6 +49,7 @@ namespace AstralOath.Client.Arena
             }, Debug.LogException);
         }
 
+        // 应用 string id 对应的模板与 string skin 指定的皮肤。返回 Task，在展示就绪或本次绑定失效后结束。
         internal Task ShowAsync(string id, string skin)
         {
             if (string.IsNullOrEmpty(id))
@@ -60,7 +62,9 @@ namespace AstralOath.Client.Arena
             var model = skeleton.BindAsync(id, async request =>
             {
                 var lease = use == CharacterSkeletonUse.Model
-                    ? await art.AcquireModelPreviewAsync(id, request, DecodeModel, PrepareModel)
+                    ? ModelCache != null
+                        ? await art.AcquireModelPreviewAsync(id, request, ModelCache)
+                        : await art.AcquireModelPreviewAsync(id, request, DecodeModel, PrepareModel)
                     : await art.AcquireSkeletonAsync(id, use, request);
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });
                 request.Token.ThrowIfCancellationRequested();
@@ -77,7 +81,8 @@ namespace AstralOath.Client.Arena
             return Task.WhenAll(model, image);
         }
 
-        static string DecodeModel(byte[] bytes)
+        // 从 byte[] bytes 独立副本中提取待机片段，返回 string 格式的骨骼 JSON，未知格式保留全文。
+        internal static string DecodeModel(byte[] bytes)
         {
             // Normal exports are UTF-8 without a BOM. Keep other encodings on the
             // text path so a BOM is detected and Unicode offsets stay valid.
@@ -95,7 +100,8 @@ namespace AstralOath.Client.Arena
             return length == bytes.Length ? json : Encoding.UTF8.GetString(bytes, 0, length);
         }
 
-        static async Task<SkeletonPlayerSource> PrepareModel(SkeletonPlayerSource source, CancellationToken token)
+        // 解析 SkeletonPlayerSource source 中的待机动作，CancellationToken token 控制取消，返回 Task<SkeletonPlayerSource> 供播放器使用。
+        internal static async Task<SkeletonPlayerSource> PrepareModel(SkeletonPlayerSource source, CancellationToken token)
         {
             if (source == null || source.Json.IndexOf('{') < 0) return source;
             // Snapshot texture dimensions here on Unity's thread. The factory

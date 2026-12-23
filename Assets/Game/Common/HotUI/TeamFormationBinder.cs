@@ -23,7 +23,16 @@ namespace AstralOath.Client.Common
         {ui=view.Map;this.options=options??throw new ArgumentNullException(nameof(options));copy=options.Copy??throw new ArgumentException("Formation copy is required.",nameof(options));}
         public Task<bool> FlushAsync()=>flush?.Invoke()??Task.FromResult(true);
         public bool IsBusy=>busy?.Invoke()??false;
+        /// <summary>按页面状态切换名册，第一次展开时才准备列表。</summary>
+        /// <param name="visible">bool，为真时展开，为假时收起并保留已创建的卡片。</param>
+        /// <returns>void，直接更新当前页面。</returns>
         public void SetRosterVisible(bool visible)=>rosterVisibility?.Invoke(visible);
+
+        /// <summary>绑定队伍和站位。页面可选择初始隐藏名册，切队仍正常刷新阵容。</summary>
+        /// <param name="scope">BindingScope，管理本次页面事件、头像和渲染资源。</param>
+        /// <param name="heroes">FormationHero[]，可选英雄及其实例属性。</param>
+        /// <param name="saved">FormationSquads，当前账号的队伍和所选编号。</param>
+        /// <returns>Task，初始阵容和当前可见的控件绑定完成后结束。</returns>
         public async Task OpenAsync(BindingScope scope,FormationHero[] heroes,FormationSquads saved)
         {
             if(heroes==null||saved?.squads==null||saved.squads.Length==0)throw new ArgumentException("Formation requires owned heroes and squads.");
@@ -37,6 +46,8 @@ namespace AstralOath.Client.Common
             var list=ui.Require<ScrollRect>("squads");
             var rows=new Dictionary<int,(RectTransform rect,Image selection,GameText label)>();
             var roster=ui.Require<ScrollRect>("list");
+            bool rosterShown=options.IsRosterVisible?.Invoke()??true;
+            bool filterPending=true;
             var visible=Array.Empty<FormationHero>();
             var cards=new List<HeroRosterCard>();
             var picked=new List<GameObject>();
@@ -117,8 +128,6 @@ namespace AstralOath.Client.Common
             Canvas.willRenderCanvases+=AnimateSeats;Canvas.willRenderCanvases+=FitRename;
             scope.Add(()=>{Canvas.willRenderCanvases-=AnimateSeats;Canvas.willRenderCanvases-=FitRename;for(int i=0;i<4;i++)if(seats[i])seats[i].anchoredPosition=origin[i];if(renameDialog){renameDialog.SetActive(false);RestoreRename();}});
             FocusedRosterScroll focus=null;
-            filters=options.BindFilter?.Invoke(ui,tools,scope,()=>Filter(query.text))??new FormationFilter();
-            focus=FocusedRosterScroll.Bind(roster,scope,null,index=>{focused=index;UpdateCards();});
             string Name(FormationHero h)=>h.name??h.templateId;
             string Title(FormationSquad row)=>string.IsNullOrWhiteSpace(row.name)?string.Format(copy.defaultSquad,row.number):row.name;
             bool SameHero(string id,FormationHero hero)=>!string.IsNullOrEmpty(id) &&
@@ -166,6 +175,7 @@ namespace AstralOath.Client.Common
                 bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[focused].instanceId)>=0;
                 toggleArt.sprite=inTeam?removeIcon:addIcon;
             }
+            // 根据已确认队伍更新站位、战力和可操作状态。无参数，返回 void，隐藏名册的标记留到展开时刷新。
             void Apply()
             {
                 addTeamButton.interactable=CanAddSquad();
@@ -188,7 +198,7 @@ namespace AstralOath.Client.Common
                     displayed??=new string[4];Array.Copy(slots,displayed,4);
                     // The roster already knows its focus, row order and portrait leases. Switching
                     // squads only changes which of its existing cards are marked.
-                    for(int i=0;i<assigned.Count;i++)
+                    for(int i=0;rosterShown&&i<assigned.Count;i++)
                     {
                         if(assigned[i]==null)continue;
                         bool member=Array.IndexOf(slots,assigned[i].instanceId)>=0;
@@ -508,8 +518,10 @@ namespace AstralOath.Client.Common
             pen.gameObject.SetActive(options.CanRename);
             ui.Require<GameButton>("addSquad").gameObject.SetActive(options.AddSquad!=null);
 
+            // 仅在名册可见且筛选结果就绪时更新视口中的卡片。无参数，返回 void。
             void UpdateCards()
             {
+                if(!rosterShown || filterPending)return;
                 var height=((RectTransform)ui.transform).rect.height;
                 float step=focus.LayoutCards(visible.Length,height,filters.Compact());
                 if(step<=0)return;
@@ -577,14 +589,21 @@ namespace AstralOath.Client.Common
                 var local=actionRect.parent.InverseTransformPoint(edge);
                 actionRect.localPosition=new Vector3(local.x-actionRect.rect.width*.36f,local.y,0);
             }
+            // term 为当前搜索文本。首次显示时绑定筛选和滚动，隐藏时仅记录待刷新状态。返回 void。
             void Filter(string term)
             {
+                if(!rosterShown){filterPending=true;return;}
+                if(filters==null)
+                {
+                    filters=options.BindFilter?.Invoke(ui,tools,scope,()=>Filter(query.text))??new FormationFilter();
+                    focus=FocusedRosterScroll.Bind(roster,scope,null,index=>{focused=index;UpdateCards();});
+                }
                 if(pendingSeat!=null)ClearSelection();
                 var q=term.Trim();
                 visible=filters.Apply(heroes.Where(h=>Name(h).IndexOf(q,StringComparison.OrdinalIgnoreCase)>=0)).ToArray();
                 ui.Require<GameText>("searchCaption").text=q.Length==0?copy.search:q;
                 focus.LayoutCards(visible.Length,((RectTransform)ui.transform).rect.height,filters.Compact());
-                focus.Focus(0);focused=visible.Length>0?0:-1;UpdateCards();
+                focus.Focus(0);focused=visible.Length>0?0:-1;filterPending=false;UpdateCards();
             }
 
             var formationPanels = new UIPanelBase.Panels(scope.Token);
@@ -620,13 +639,24 @@ namespace AstralOath.Client.Common
                 size=((RectTransform)ui.transform).rect.size;UpdateCards();PositionPen();
             }
             Canvas.willRenderCanvases+=Resize;scope.Add(()=>Canvas.willRenderCanvases-=Resize);
+            // showRoster 为本次显隐目标。返回 void，重新展开时保留滚动位置和已绑定头像。
             rosterVisibility=showRoster=>
             {
+                rosterShown=showRoster;
                 SetPanelVisible(roster.transform.parent.gameObject,showRoster);SetPanelVisible(toggle.gameObject,showRoster);
-                if(!showRoster){ClearSelection();roster.StopMovement();focus.ResetMotion();while(tools.TryCloseOverlay()){}query.DeactivateInputField();}
+                if(focus)focus.enabled=showRoster;
+                if(!showRoster)
+                {
+                    ClearSelection();roster.StopMovement();
+                    while(tools.TryCloseOverlay()){}
+                    query.DeactivateInputField();
+                }
+                else if(filterPending)Filter(query.text);
                 else UpdateCards();
             };
-            Canvas.ForceUpdateCanvases();EnsureSquadRows();Filter("");ClearSelection();Apply();BringSquadIntoView();
+            Canvas.ForceUpdateCanvases();EnsureSquadRows();
+            if(rosterShown)Filter("");
+            ClearSelection();Apply();BringSquadIntoView();
             if(squads.Count>1 && options.Rendering?.OwnsSeatVisibility==true && options.Rendering.PreloadTeam!=null)
                 _=ObservePortrait(PrepareNeighbor(),scope.Token);
 

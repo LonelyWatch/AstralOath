@@ -150,8 +150,9 @@ namespace AstralOath.Client.Tests
             Assert.That(actor.GetComponentsInChildren<MeshRenderer>().Any(r => global::AstralOath.Client.Core.NodeLabel.Original(r.transform.parent.name).StartsWith("stse_", StringComparison.Ordinal)), Is.False);
         }
 
+        // 验证命中时立即出字、人物中心堆叠及层级。无参数，返回 IEnumerator 驱动真实场景与画面采集。
         [UnityTest]
-        public IEnumerator OrdinaryGainCuesWaitForSkillEndThenStackAtBodyCenterAboveHud()
+        public IEnumerator OrdinaryGainCuesStackAtImpactAtBodyCenterAboveHud()
         {
             scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
             yield return null;
@@ -166,13 +167,14 @@ namespace AstralOath.Client.Tests
             var camera = (Camera)Field(simulation, "camera");
             Call(words, "Clear");
             simulation.GetType().GetField("actionDuration", Instance).SetValue(simulation, .9f);
-            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .4f);
+            simulation.GetType().GetField("impactSeconds", Instance).SetValue(simulation, .4f);
+            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .39f);
             Call(simulation, "Present", Event(501, BattleFlowEventKind.StatusApplied, BattleActionOrigin.Primary, false, status: BattleStatusKind.SpeedUp));
             Call(simulation, "Present", Event(502, BattleFlowEventKind.StatusApplied, BattleActionOrigin.Primary, false, status: BattleStatusKind.Immunity));
             Call(simulation, "ShowDueFeedback");
             var active = (IList)Field(words, "active");
-            Assert.That(active.Count, Is.Zero, "Ordinary status captions interrupt the skill.");
-            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .9f);
+            Assert.That(active.Count, Is.Zero, "尚未命中时不能提前显示。");
+            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .4f);
             Call(simulation, "ShowDueFeedback");
             Call(unit, "TickEffectWords", .18f);
             Call(Field(simulation, "actionFeedback"), "Tick", .18f);
@@ -192,6 +194,9 @@ namespace AstralOath.Client.Tests
                 Assert.That(cue && cue.gameObject.activeInHierarchy, Is.True, effect);
             }
             yield return Capture("body-status-stack");
+            simulation.GetType().GetField("actionElapsed", Instance).SetValue(simulation, .9f);
+            Call(simulation, "ShowDueFeedback");
+            Assert.That(active.Count, Is.EqualTo(2), "技能结束时不能重复出字。");
             // A dungeon boss has no floating health plate, but still shows its effects.
             Call(unit, "SetBossMarkerHidden", true);
             Call(unit, "LateTick", camera);

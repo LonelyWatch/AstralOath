@@ -19,6 +19,8 @@ namespace AstralOath.Client.Tests
         private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private Scene scene;
 
+        /// <summary>无参数。用真实五段技能验证起手增益、逐段伤害和明确攻击后的速攻值提示。</summary>
+        /// <returns>IEnumerator，等待演示场景与技能就绪后逐段校验演出。</returns>
         [UnityTest]
         public IEnumerator VioletSlashShowsTwoCumulativeHitsBeforeTheThreeFinishingHits()
         {
@@ -42,6 +44,10 @@ namespace AstralOath.Client.Tests
             var events = (Queue<BattleFlowEvent>)Field(simulation, "playback");
             var actor = events.First(item => item.Kind == BattleFlowEventKind.Action).SourceId;
             var actorView = ((IDictionary)Field(simulation, "views"))[actor];
+            var words = host.GetComponentInChildren<BindingMap>().transform
+                .Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies"))
+                .GetChild(host.SimulationSnapshot.GetUnit(actor).Slot.Position - 1)
+                .Find(global::AstralOath.Client.Core.NodeLabel.Path("Effect Words"));
             var portrait = ((IDictionary)Field(hud, "portraits"))[actor];
             var push = events.First(item => item.Kind == BattleFlowEventKind.ReadinessChanged && item.TargetId == actor);
             Assert.That(events.Any(item => item.Kind == BattleFlowEventKind.StatusApplied &&
@@ -55,6 +61,8 @@ namespace AstralOath.Client.Tests
             actorView.GetType().GetMethod("CopyPresentedStatuses", Instance).Invoke(actorView, new object[] { statuses });
             Assert.That(statuses.Any(status => status.Kind == BattleStatusKind.AttackUp), Is.True,
                 "Awakened S3 must display its accepted attack buff before the first slash.");
+            Assert.That(words.GetComponentsInChildren<GameText>(true).Count(word => word.text == "攻击力提升"), Is.EqualTo(1),
+                "起手给自身施加的增益在第一击前已提示");
             if (!string.IsNullOrWhiteSpace(output))
                 BattleScenePreviewTests.Capture(host.GetComponent<Canvas>().worldCamera, output, "VioletAttackUp.png");
             var observations = new List<int>();
@@ -75,6 +83,8 @@ namespace AstralOath.Client.Tests
                 observations.Add(count);
                 Assert.That(Property(portrait, "ReadinessBp"), Is.EqualTo(count < 5 ? 0 : push.Amount),
                     "The acting hero gains readiness on the fifth hit, never during the two opening slashes.");
+                Assert.That(words.GetComponentsInChildren<GameText>(true).Count(word => word.text == "速攻值提升"),
+                    Is.EqualTo(count < 5 ? 0 : 1), "明确攻击后的效果只在第五击触发一次，不等回位");
                 var total = ((IDictionary)Field(hud, "damageTotals"))[target];
                 long cumulative = (long)Field(total, "Amount");
                 long healthLoss = start - (long)Property(view, "PresentedHealth");

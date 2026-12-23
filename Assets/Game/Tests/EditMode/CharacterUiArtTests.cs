@@ -197,6 +197,36 @@ namespace AstralOath.Client.Tests
             Assert.That(releases.Count(a => a == address), Is.EqualTo(1));
         }
 
+        // 验证待机解析只在同页、同版资源上复用，且每次独立归还图集租约。无参数，返回 IEnumerator 驱动异步检查。
+        [UnityTest]
+        public IEnumerator CachedIdleRevalidatesTextureAndDocumentOnEveryLease()
+        {
+            const string address = "character/ui/skeleton/c1001/model";
+            var model = SkeletonAsset(address);
+            var loading = CharacterUiArt.CreateAsync(assets, lifetime);
+            yield return Complete(loading);
+            var art = loading.Result;
+            using var page = new BindingScope(default);
+            int prepares = 0;
+            var cache = new CharacterUiArt.ModelPreviewCache(page, bytes => "idle",
+                (source, token) => { prepares++; return Task.FromResult(source); });
+            for (int i = 0; i < 5; i++)
+            {
+                if (i == 2) model.pages[1] = Own(new Texture2D(3, 3));
+                if (i == 3) model.skeleton = Own(new TextAsset("new-skeleton"));
+                if (i == 4) page.Dispose();
+                var pending = art.AcquireModelPreviewAsync("c1001", owner, cache);
+                yield return Complete(pending);
+                using (var lease = pending.Result)
+                {
+                    Assert.That(lease.Value.Textures[model.pageNames[1]], Is.SameAs(model.pages[1]));
+                    Assert.That(prepares, Is.EqualTo(Math.Max(1, i)));
+                }
+                Assert.That(requests.Count(a => a == address), Is.EqualTo(i + 1));
+                Assert.That(releases.Count(a => a == address), Is.EqualTo(i + 1));
+            }
+        }
+
         [UnityTest]
         public IEnumerator CancelledPreviewCannotPrepareALateByteSnapshot() => Complete(CancelDecode());
 

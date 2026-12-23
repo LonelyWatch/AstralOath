@@ -100,7 +100,8 @@ namespace AstralOath.Client.Tests
                 string sprite="character/ui/sprite/"+Guid(id),skeleton="character/ui/skeleton/"+id+"/";
                 return "{\"id\":\""+id+"\",\"thumbnailGroupAddress\":\""+Group(id)+"\",\"detailAddress\":\""+sprite+"\",\"wideAddress\":\""+sprite+"\",\"cardAddress\":\""+sprite+"\",\"portraitAddress\":\""+skeleton+"portrait\",\"modelAddress\":\""+skeleton+"model\",\"skills\":[]}";
             }
-            T Own<T>(T value) where T:Object{owned.Add(value);return value;}
+            // 登记夹具创建的 Unity 对象 T value，返回相同的 T 供测试使用，结束时统一释放。
+            internal T Own<T>(T value) where T:Object{owned.Add(value);return value;}
             internal Task Show(string id)=> (Task)surface.GetType().GetMethod("ShowAsync",Private).Invoke(surface,new object[]{id,"fire"});
             internal bool HasSkeleton=>(bool)surface.GetType().GetProperty("HasSkeleton",Private).GetValue(surface);
             internal SkeletonPlayerSource Source=>(SkeletonPlayerSource)renderer.GetType().GetField("source",Private).GetValue(renderer);
@@ -132,9 +133,10 @@ namespace AstralOath.Client.Tests
             readonly BindingScope library=new(default);
             readonly GameObject root;
             readonly TextAsset index;
-            internal Teams(int count,bool covered=false)
+            // 创建配队夹具。int count 为默认英雄数，bool covered 指示入场遮罩，string[] templates 可指定模板，构造无返回值。
+            internal Teams(int count,bool covered=false,string[] templates=null)
             {
-                var ids=Enumerable.Range(1001,count).Select(n=>"c"+n).ToArray();
+                var ids=templates??Enumerable.Range(1001,count).Select(n=>"c"+n).ToArray();
                 Heroes=ids.Select(id=>new FormationHero{instanceId=id,templateId=id,elementId="fire",level=10}).ToArray();
                 foreach(string id in ids)Provider.Values[Address(id)]=Fixture.Load(id,"Model");
                 index=new TextAsset("{\"schema\":1,\"heroes\":["+string.Join(",",ids.Select(Fixture.Row))+"]}");
@@ -153,6 +155,10 @@ namespace AstralOath.Client.Tests
                     ? FormationPresenter.BindModels(map,art,null,Page,Heroes,task=>{Opening=task;Publications++;})
                     : FormationPresenter.BindModels(map,art,null,Page,Heroes);
             }
+            internal SkeletonPlayerSource[] Sources =>
+                ((IEnumerable<Action>)typeof(BindingScope).GetField("cleanup", Private).GetValue(library))
+                .Select(action => action.Target).OfType<CharacterArtLease<SkeletonPlayerSource>>()
+                .Select(lease => lease.Value).Where(source => source != null).ToArray();
             internal void Preload(params int[] team)=>rendering.PreloadTeam(team.Select(i=>Heroes[i].instanceId).ToArray());
             internal void CancelPreload()=>rendering.CancelPreload();
             internal void Show(params int[] team)=>rendering.ShowTeam(team.Select(i=>i<0?null:Heroes[i].instanceId).ToArray());
@@ -573,6 +579,46 @@ namespace AstralOath.Client.Tests
             Assert.False(f.Outputs.Any(o=>o.enabled||o.texture));
         }
 
+        // 在三支满编队之间轮换，检查切换帧的主线程分配和画面完整性。无参数，返回 IEnumerator 驱动跨帧测试。
+        [UnityTest,Timeout(90000)]
+        public IEnumerator ThreeFullSquadsBoundSynchronousPreviewWork()
+        {
+            using var f=new Teams(12,true,new[]{"c1005","c2007","c2011","c2049","c1001","c1002","c1003","c1004","c1006","c1007","c1008","c1009"});
+            yield return null;
+            var seen = new HashSet<SkeletonPlayerSource>();
+            long worst=0;
+            for(int phase=0;phase<7;phase++)
+            {
+                int i=phase%3*4;
+                var old=f.Outputs[0].texture;
+                int reads=f.Provider.Reads.Count,frames=0;
+                double start=Time.realtimeSinceStartupAsDouble,prior=start,peak=0;
+                long before=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
+                f.Show(i,i+1,i+2,i+3);
+                long bytes=UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()-before;
+                double click=Time.realtimeSinceStartupAsDouble-start;
+                while((phase==0?!f.Opening.IsCompleted:f.Outputs[0].texture==old)&&Time.realtimeSinceStartupAsDouble-start<20)
+                {
+                    if(phase>0)Assert.True(f.Outputs.All(o=>o.enabled&&o.texture));
+                    yield return null;
+                    double now=Time.realtimeSinceStartupAsDouble;
+                    peak=Math.Max(peak,now-prior);
+                    prior=now;
+                    frames++;
+                }
+                Debug.Log($"ASTRAL_FORMATION_CYCLE phase={phase} elapsedMs={(Time.realtimeSinceStartupAsDouble-start)*1000:F1} clickMs={click*1000:F2} clickBytes={bytes} frames={frames} peakMs={peak*1000:F2} reads={f.Provider.Reads.Count-reads}");
+                Assert.That(f.Outputs[0].texture,Is.Not.SameAs(old));
+                Assert.True(f.Outputs.All(o=>o.enabled&&o.texture));
+                seen.UnionWith(f.Sources);
+                Assert.That(f.Sources.Length, Is.LessThanOrEqualTo(8), "最多八份有效模型租约。");
+                worst=Math.Max(worst,bytes);
+                yield return null;
+            }
+            f.Close();
+            Assert.That(seen.Count, Is.EqualTo(12), "三队的相同源资源重新取得租约后应复用已解析的待机数据。");
+            Assert.Less(worst,4L*1024*1024,"打开或切队的调用栈不应分配整份战斗骨骼。");
+        }
+
         [UnityTest,Timeout(90000)]
         public IEnumerator ReadyModelRetentionIsBoundedAndUsesTheSelectedSkin()
         {
@@ -631,6 +677,16 @@ namespace AstralOath.Client.Tests
             }
             Assert.True(matched,id+" lacks its original "+idle);
             CollectionAssert.AreEquivalent(kept,reduced.Properties().Select(p=>p.Name));
+        }
+
+        // 核对技能事件文本含换行转义的真实导出。无参数，返回 void，逐项验证裁剪后仅移除了非待机动画。
+        [Test]
+        public void EscapedLineBreakInCombatEventsKeepsTheIdleFastPath()
+        {
+            var asset = Fixture.Load("c1009", "Model");
+            var bytes = asset.skeleton.bytes;
+            int length = CharacterSkeletonArt.CompactIdlePreview(bytes);
+            AssertIdleOnly(asset.skeleton.text, System.Text.Encoding.UTF8.GetString(bytes, 0, length), "c1009");
         }
 
         [UnityTest,Timeout(90000)]
@@ -694,13 +750,22 @@ namespace AstralOath.Client.Tests
                 "Do not parse the whole live skeleton on first render.");
         }
 
+        // 验证 Unicode 转义和新版导出都能完整解析。无参数，返回 IEnumerator 等待后台任务。
         [UnityTest]
         public IEnumerator FullFallbackRigIsAlsoPreparedBeforeActivationWithoutLosingAnyTracks()
         {
-            // c1009 contains an escaped event field, c1055 is an actual 3.8 export.
             foreach(string id in new[]{"c1009","c1055"})
             {
                 using var view=new Fixture(first:id);
+                if (id == "c1009")
+                {
+                    // 同一事件将换行改写为等价的 Unicode 转义。只修改夹具的私有副本。
+                    var copy = view.Own(Object.Instantiate((CharacterSkeletonArt)view.Provider.Values[Address(id)]));
+                    string source = copy.skeleton.text;
+                    copy.skeleton = view.Own(new TextAsset(source.Replace("\\n", "\\u000a")));
+                    Assert.That(copy.skeleton.text.Length, Is.GreaterThan(source.Length));
+                    view.Provider.Values[Address(id)] = copy;
+                }
                 view.Output.gameObject.SetActive(false);
                 yield return Wait(view.Show(id));
                 Assert.That(view.Source,Is.Not.Null,id);

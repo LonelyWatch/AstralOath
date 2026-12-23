@@ -534,6 +534,7 @@ namespace AstralOath.Client.Tests
             task.GetAwaiter().GetResult();
         }
 
+        // 模拟场景已加载后连续切队并取消入场。无参数，返回 Task 表示预热与清理检查完成。
         private static async Task ChangeTowerTeam()
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -544,8 +545,22 @@ namespace AstralOath.Client.Tests
             {
                 await (Task)lease.GetType().GetField("scene", Members).GetValue(lease);
                 lease.WarmRoster(new[] { "c1001", "c1005" });
+                Assert.That(services.Packs, Does.Contain("c1001"), "场景就绪时首队首个资源立即开始准备。");
+                while (!services.Packs.Contains("c1005"))
+                {
+                    deadline.Token.ThrowIfCancellationRequested();
+                    await Task.Yield();
+                }
                 Assert.That(services.Packs, Is.EquivalentTo(new[] { "shared", "c1001", "c1005" }));
+                lease.WarmRoster(new[] { "c1001", "c1008" });
+                await Task.Yield();
                 lease.WarmRoster(new[] { "c1001", "c1062" });
+                Assert.That(services.Packs, Does.Not.Contain("c1008"), "短暂停留的队伍不应挤掉已加载的模型。");
+                while (!services.Packs.Contains("c1062"))
+                {
+                    deadline.Token.ThrowIfCancellationRequested();
+                    await Task.Yield();
+                }
                 Assert.That(services.Packs, Is.EquivalentTo(new[] { "shared", "c1001", "c1005", "c1062" }));
                 Assert.That(services.Releases, Is.EqualTo(1), "An unselected pack must not remain resident until launch.");
 

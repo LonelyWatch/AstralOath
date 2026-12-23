@@ -221,12 +221,14 @@ namespace AstralOath.Client.BattleScene
             private bool dungeonInspected;
             private string[] squadAudio;
             private int rosterSelection;
+            // 提交当前队伍的预热意图。IEnumerable<string> heroIds 为参战模板列表，返回 void，正式开战仍按服务端阵容加载。
             public void WarmRoster(IEnumerable<string> heroIds)
             {
                 if (disposed || sceneTaken) return;
                 var roster = heroIds.ToArray();
+                int selection = ++rosterSelection;
                 if (roster.Length > 0 || dungeonInspected)
-                    ObserveFault(WarmRosterAsync(roster, ++rosterSelection));
+                    ObserveFault(WarmRosterAsync(roster, selection));
             }
 
             public void WarmDungeon(IEnumerable<string> enemies, IEnumerable<string> savedHeroes = null)
@@ -243,8 +245,12 @@ namespace AstralOath.Client.BattleScene
                 if(!disposed&&!sceneTaken)await staged.Host.WarmDungeonAsync(enemies,scope.Token);
             }
 
+            // 合并连续切队。string[] roster 是本次模板快照，int selection 是递增选择序号，返回 Task 表示预热完成或请求已失效。
             private async Task WarmRosterAsync(string[] roster, int selection)
             {
+                // 首队与场景并行。仅在已就绪的场景中等待选择稳定，避免中间队伍挤掉可用资源。
+                if (selection > 1 && scene.IsCompleted)
+                    await Task.Delay(180, scope.Token);
                 var staged = await scene;
                 if (disposed || sceneTaken || selection != rosterSelection) return;
                 if (dungeonInspected)

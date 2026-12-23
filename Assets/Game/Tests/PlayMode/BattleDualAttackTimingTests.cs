@@ -424,6 +424,91 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        /// <summary>无参数。用真实多段技能的命中时钟验证普通弱化、神器文字的叠放及追加攻击的独立首击。</summary>
+        /// <returns>IEnumerator，等待场景加载后推进主攻击和追加攻击的显示时钟。</returns>
+        [UnityTest]
+        public IEnumerator MultiHitWordsStackOnFirstImpactAndFollowUpUsesItsOwnClock()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var queue = (Queue<BattleFlowEvent>)Field(simulation, "playback");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var target = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
+            var caster = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
+            var artifact = new Func<string, (string, Sprite)>(id => (id == "efr02" ? "星辰之歌" : "", null));
+            simulation.GetType().GetField("artifactCue", Instance).SetValue(simulation, artifact);
+
+            // 将一次已结算的单攻及其追加攻击送入现有多段演出，不依赖抽取神器或命中概率。
+            const string source = "ally-1", skill = "c1001.s2", graph = "c_ras_skill_02";
+            const BattleActionOrigin primary = BattleActionOrigin.Primary, extra = BattleActionOrigin.ExtraAttack;
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, primary, amount: 300));
+            queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.DefenseDown));
+            queue.Enqueue(Event(BattleFlowEventKind.ArtifactTriggered, source, "efr02", null, primary, target: source));
+            queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, primary, BattleStatusKind.Targeted));
+            queue.Enqueue(Event(BattleFlowEventKind.Action, source, skill, graph, extra));
+            queue.Enqueue(Event(BattleFlowEventKind.Damage, source, skill, null, extra, amount: 300));
+            queue.Enqueue(Event(BattleFlowEventKind.StatusApplied, source, skill, null, extra, BattleStatusKind.AttackDown));
+            Call(simulation, "Present", Event(BattleFlowEventKind.Action, source, skill, graph, primary));
+            var hits = (float[])Field(simulation, "hitTimes");
+            Assert.That(hits.Length, Is.GreaterThan(1));
+            Call(simulation, "Tick", PlaybackSeconds(hits[0]) - .001f);
+            Assert.That(target.GetComponentsInChildren<GameText>(), Is.Empty);
+            Call(simulation, "Tick", .003f);
+            var labels = target.GetComponentsInChildren<GameText>();
+            Assert.That(labels.Select(label => label.text), Is.EquivalentTo(new[] { "防御力降低", "标靶" }));
+            Assert.That(caster.GetComponentsInChildren<GameText>(true).Count(label => label.text == "星辰之歌"), Is.EqualTo(1));
+            var first = (RectTransform)labels.Single(label => label.text == "防御力降低").transform.parent;
+            var latest = (RectTransform)labels.Single(label => label.text == "标靶").transform.parent;
+            Assert.That(first.anchoredPosition.y, Is.GreaterThan(latest.anchoredPosition.y));
+            Assert.That(latest.GetComponent<CanvasGroup>().alpha, Is.Positive, "触发帧已开始显示文字");
+            Call(simulation, "Tick", PlaybackSeconds(hits.Last() - (float)Field(simulation, "actionElapsed")) + .001f);
+            Assert.That(target.GetComponentsInChildren<GameText>().Count(label => label.text == "标靶"), Is.EqualTo(1));
+            Call(simulation, "Tick", PlaybackSeconds((float)Field(simulation, "actionDuration") - (float)Field(simulation, "actionElapsed")) + .001f);
+            float windup = (float)Field(simulation, "impactSeconds") - (float)Field(simulation, "actionElapsed");
+            Assert.That(windup, Is.Positive);
+            Call(simulation, "Tick", PlaybackSeconds(windup) - .001f);
+            Assert.That(target.GetComponentsInChildren<GameText>().Any(label => label.text == "攻击力降低"), Is.False);
+            Call(simulation, "Tick", .003f);
+            Assert.That(target.GetComponentsInChildren<GameText>().Count(label => label.text == "攻击力降低"), Is.EqualTo(1));
+        }
+
+        /// <summary>无参数。模拟同一技能先压低敌方、攻击后再推进己方的速攻值，校验两侧的提示时点。</summary>
+        /// <returns>IEnumerator，等待场景就绪后分别观察首击和末击。</returns>
+        [UnityTest]
+        public IEnumerator ReadinessOnHitAndAfterAttackMatchTheirOwnRecipients()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c2003");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var map = host.GetComponentInChildren<BindingMap>();
+            var enemy = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
+            var ally = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
+            var type = simulation.GetType();
+            type.GetField("presentedSkillId", Instance).SetValue(simulation, "c2003.s3");
+            type.GetField("presentedCasterId", Instance).SetValue(simulation, "ally-1");
+            type.GetField("impactSeconds", Instance).SetValue(simulation, .1f);
+            type.GetField("lastDamageImpact", Instance).SetValue(simulation, .5f);
+            var hud = Field(simulation, "turnHud");
+            Call(hud, "SetReadiness", "enemy-1", 5000);
+            Call(hud, "SetReadiness", "ally-1", 0);
+            Call(simulation, "Present", Event(BattleFlowEventKind.ReadinessChanged, "ally-1", null, null,
+                BattleActionOrigin.Primary, amount: 2500, target: "enemy-1"));
+            Call(simulation, "Present", Event(BattleFlowEventKind.ReadinessChanged, "ally-1", null, null,
+                BattleActionOrigin.Primary, amount: 2500, target: "ally-1"));
+            type.GetField("actionElapsed", Instance).SetValue(simulation, .1f);
+            Call(simulation, "ShowDueFeedback");
+            Assert.That(enemy.GetComponentsInChildren<GameText>(true).Length, Is.EqualTo(1), "敌方降速攻随首击出现");
+            Assert.That(ally.GetComponentsInChildren<GameText>(true), Is.Empty, "友方加速攻应等本次攻击结束");
+            type.GetField("actionElapsed", Instance).SetValue(simulation, .5f);
+            Call(simulation, "ShowDueFeedback");
+            Assert.That(ally.GetComponentsInChildren<GameText>(true).Single().text, Is.EqualTo("速攻值提升"));
+        }
+
         [UnityTest]
         public IEnumerator OnlyAnExplicitCooldownReductionShowsItsActualTurns()
         {

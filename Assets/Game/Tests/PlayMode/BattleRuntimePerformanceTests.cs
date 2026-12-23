@@ -5,7 +5,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using AstralOath.Client.BattleScene;
+using AstralOath.Client.CharacterPresentation;
+using AstralOath.Client.Skeletons;
 using AstralOath.Shared.Battle;
 using NUnit.Framework;
 using UnityEngine;
@@ -21,6 +25,57 @@ namespace AstralOath.Client.Tests
         private Scene scene;
         private readonly List<Recorder> recorders = new List<Recorder>();
         private readonly List<string> recorderNames = new List<string>();
+
+        // 无参数。返回 IEnumerator，按真实帧验证并行预览共享拷贝预算且每次解码持有独立完整的数据。
+        [UnityTest]
+        public IEnumerator ConcurrentModelSnapshotsRespectOneFrameBudget()
+        {
+            const int size = 4 * 1024 * 1024;
+            var art = ScriptableObject.CreateInstance<CharacterSkeletonArt>();
+            art.skeleton = new TextAsset(new string('a', size - 1) + "z");
+            art.atlas = new TextAsset("atlas");
+            art.pageNames = new[] { "body" };
+            art.pages = new[] { Texture2D.whiteTexture };
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            try
+            {
+                var preview = typeof(CharacterSkeletonArt).GetMethod("CreatePreviewAsync", Flags);
+                var snapshots = new byte[6][];
+                var requests = new Task<SkeletonPlayerSource>[snapshots.Length];
+                GC.Collect();
+                int start = Time.frameCount;
+                long before = Profiler.GetMonoUsedSizeLong();
+                for (int i = 0; i < requests.Length; i++)
+                {
+                    int index = i;
+                    Func<byte[], string> decode = bytes => { snapshots[index] = bytes; return "{}"; };
+                    requests[i] = (Task<SkeletonPlayerSource>)preview.Invoke(art, new object[] { decode, deadline.Token });
+                }
+                long growth = Profiler.GetMonoUsedSizeLong() - before;
+                var all = Task.WhenAll(requests);
+                while (!all.IsCompleted) { deadline.Token.ThrowIfCancellationRequested(); yield return null; }
+                all.GetAwaiter().GetResult();
+                int elapsed = Time.frameCount - start;
+                UnityEngine.Debug.Log($"ASTRAL_SNAPSHOT_BATCH bytes={size * requests.Length} syncManagedGrowth={growth} frames={elapsed}");
+                Assert.That(growth, Is.LessThan(size), "The click frame must not allocate a full skeleton snapshot.");
+                Assert.That(elapsed, Is.GreaterThanOrEqualTo(2), "24 MiB requires at least three 8 MiB frame budgets.");
+                Assert.That(snapshots.Distinct().Count(), Is.EqualTo(requests.Length));
+                foreach (var bytes in snapshots)
+                {
+                    Assert.That(bytes.Length, Is.EqualTo(size));
+                    Assert.That(bytes[0], Is.EqualTo((byte)'a'));
+                    Assert.That(bytes[size - 1], Is.EqualTo((byte)'z'));
+                }
+            }
+            finally
+            {
+                deadline.Cancel();
+                UnityEngine.Object.DestroyImmediate(art.skeleton);
+                UnityEngine.Object.DestroyImmediate(art.atlas);
+                UnityEngine.Object.DestroyImmediate(art);
+            }
+        }
+
         [UnityTest]
         public IEnumerator NineAcceptedPresentationFixturesIncludeVoiceHudAndRealFrameIntervals()
         {
