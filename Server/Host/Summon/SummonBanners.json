@@ -410,7 +410,7 @@
     },
     {
       "id": "galaxy",
-      "title": "银河召唤",
+      "title": "月光召唤",
       "payment": "galaxy_bookmarks",
       "bookmarksPerDraw": 5,
       "groups": [

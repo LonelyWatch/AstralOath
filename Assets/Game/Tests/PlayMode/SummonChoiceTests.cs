@@ -52,6 +52,8 @@ namespace AstralOath.Client.Tests
             }).ToObject<SummonBanner>();
         }
 
+        /// <summary>构造距离强化还差六次的月光召唤报价。无参数。</summary>
+        /// <returns>SummonBanner，含普通和强化两套权重的测试快照。</returns>
         private static SummonBanner Galaxy()
         {
             var entries = new[]
@@ -62,7 +64,7 @@ namespace AstralOath.Client.Tests
             };
             return JObject.FromObject(new
             {
-                id = "galaxy", revision = Revision(9), title = "银河召唤", payment = "galaxy_bookmarks",
+                id = "galaxy", revision = Revision(9), title = "月光召唤", payment = "galaxy_bookmarks",
                 bookmarksPerDraw = 5, entries, bonusAfter = 20, bonusProgress = 14, bonusAvailable = 0,
                 bonusEntries = new[]
                 {
@@ -362,6 +364,9 @@ namespace AstralOath.Client.Tests
             Assert.That(ui.Text("mysticBalance"), Is.EqualTo("530"));
         }
 
+        /// <summary>检查月光召唤的独立场景、卡池切换、付费及免费强化。</summary>
+        /// <param name="size">Vector2Int，捕获窗口的宽高，单位为像素。</param>
+        /// <returns>IEnumerator，逐帧等待交互及结算完成的测试序列。</returns>
         [UnityTest, Timeout(60000)]
         public IEnumerator GalaxyTracksProgressAndKeepsCurrenciesSeparate([ValueSource(nameof(Sizes))] Vector2Int size)
         {
@@ -377,11 +382,29 @@ namespace AstralOath.Client.Tests
             yield return null;
             ui.Capture("Galaxy");
             Assert.That(ui.Visible("GalaxyStage"), Is.Not.Null);
-            Assert.That(ui.Visible("GalaxyTitle").GetComponent<GameText>().text, Is.EqualTo("银河召唤"));
+            Assert.That(ui.Visible("GalaxyTitle").GetComponent<GameText>().text, Is.EqualTo("月光召唤"));
+            Assert.That(ui.Visible("GalaxyTabTitle").GetComponent<GameText>().text, Is.EqualTo("月光召唤"));
+            var backdrop = ui.Visible("MoonSky");
+            Assert.That(backdrop, Is.Not.Null, "月光召唤需要独立的星云背景");
+            var sky = backdrop.GetComponent<Image>();
+            Assert.That(sky.sprite.name, Is.EqualTo("MoonSky"));
+            Assert.That(sky.color, Is.EqualTo(Color.white));
+            Assert.That(sky.raycastTarget, Is.False);
+            Assert.That(galaxy.GetComponentsInChildren<Image>().Any(image => image.sprite && image.sprite.name == "MoonTab"), Is.True);
+            var guides = ui.Visible("MoonGuides").GetComponent<RawImage>();
+            Assert.That(guides.raycastTarget, Is.False);
+            var surface = guides.texture as RenderTexture;
+            Assert.That(surface && surface.IsCreated(), Is.True, "应显示两侧引导员");
+            var guideCamera = Camera.allCameras.Single(camera => camera.targetTexture == surface);
+            Assert.That(guideCamera.enabled, Is.True);
+            yield return new WaitForSecondsRealtime(.55f);
+            ui.Capture("GalaxyIdle");
+            Assert.That(ui.Visible("Starlight"), Is.Null, "不能把页签放大后覆盖背景");
             Assert.That(page.map.Require<GameObject>("moonPanel").activeInHierarchy, Is.False);
             Assert.That(ui.Text("singlePrice"), Is.EqualTo("5"));
             var coin = page.map.Require<GameText>("moonBalance").GetComponentInParent<BindingMap>(true).Require<Image>("icon").sprite;
             Assert.That(page.map.Require<Image>("singleCoin").sprite, Is.Not.Null.And.SameAs(coin));
+            // 校验概率分页。参数 bonus（bool）指定强化模式，返回 IEnumerator，等待打开并核对两列数据。
             IEnumerator Rates(bool bonus)
             {
                 ui.Click("info");
@@ -389,6 +412,7 @@ namespace AstralOath.Client.Tests
                 ui.Click("infoRatesTab");
                 yield return null;
                 ui.Capture(bonus ? "BonusRates" : "GalaxyRates");
+                // 检查一列。参数 key（string）是控件键，enhanced（bool）表示强化列，返回 void，差异触发断言。
                 void VerifyColumn(string key, bool enhanced)
                 {
                     var details = page.map.Require<RectTransform>(key).GetComponentsInChildren<GameText>()
@@ -417,6 +441,7 @@ namespace AstralOath.Client.Tests
             ui.Click("covenant");
             yield return page.WaitForBanner();
             Assert.That(ui.Visible("GalaxyStage"), Is.Null);
+            Assert.That(guideCamera.enabled, Is.False, "切到誓约召唤应停止绘制引导员");
             Assert.That(page.map.Require<Image>("singleCoin").sprite, Is.SameAs(page.map.Require<Image>("normalCoin").sprite));
             ui.Named(MysticTab);
             yield return page.WaitForBanner();
@@ -428,9 +453,12 @@ namespace AstralOath.Client.Tests
             ui.Named("GalaxyTab");
             yield return page.WaitForBanner();
             yield return null;
+            Assert.That(guideCamera.enabled, Is.True);
+            Assert.That(guides.texture, Is.SameAs(surface), "返回月光召唤应复用同一画面");
             Assert.That(ui.Text("tenPrice"), Is.EqualTo("30"));
             Assert.That(ui.Text("tenLabel"), Does.Contain("6"));
 
+            // 提交模拟抽取。payment（string）是支付方式，count（int）是抽取次数，返回 IEnumerator，等待回执和展示。
             IEnumerator Submit(string payment, int count)
             {
                 int before = ui.Replies.Calls.Count;

@@ -995,6 +995,22 @@
       "outputSha256": "5925cddac4f584c862a29186bdfa82591d65e10060bfdb6788cd130276d7e6a9",
       "width": 342,
       "height": 174
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/MoonSky.png",
+      "source": "banner/gacha_bg_moonlight.png",
+      "sourceSha256": "f38191fc9b0fd9dc7e000aa8d17951fd48a8bd650aa163949aef09a7e3c38f31",
+      "outputSha256": "f38191fc9b0fd9dc7e000aa8d17951fd48a8bd650aa163949aef09a7e3c38f31",
+      "width": 1600,
+      "height": 720
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonTab.png",
+      "source": "banner/banner_moonlight_summon.png",
+      "sourceSha256": "a705ee8221606c079c61b2bcb0e2e79dcd7aff42dbd8f719465afe1cd6b17b13",
+      "outputSha256": "a705ee8221606c079c61b2bcb0e2e79dcd7aff42dbd8f719465afe1cd6b17b13",
+      "width": 356,
+      "height": 174
     }
   ],
   "referenceLayouts": [

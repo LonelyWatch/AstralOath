@@ -203,6 +203,9 @@ def moon_light(root, check):
             "tracks": {prefix + ext: digest(raw[ext]) for ext in ("atlas", "scsp", "cfx")}, "layers": layers}
 
 
+# 导入神秘与月光召唤的独立背景、页签和装饰。
+# 参数 root（Path）为只读素材根目录，check（bool）为真时只校验已有文件。
+# 返回 list[dict]，每项记录资源路径、原图与产物哈希及像素尺寸。
 def moon_art(root, check):
     # Keep large images and the original PMA page standalone. Only the small overlays belong to Panels.
     images = [import_sprite(root, f"img/{name}.png", SUMMON / "Res/Textures" / dest, check) for name, dest in (
@@ -214,6 +217,8 @@ def moon_art(root, check):
     images.append(import_sprite(root, "banner/gacha_bg_special.png", SUMMON / "Res/Textures/GachaBgSpecial.png", check))
     images.append(moon_light(root, check))
     images.append(import_sprite(root, "banner/banner_gacha_special.png", SUMMON / "Res/Textures/Panels/MoonBanner.png", check))
+    images.append(import_sprite(root, "banner/gacha_bg_moonlight.png", SUMMON / "Res/Textures/MoonSky.png", check))
+    images.append(import_sprite(root, "banner/banner_moonlight_summon.png", SUMMON / "Res/Textures/Panels/MoonTab.png", check))
     return images
 
 def manifest(dest, root, layouts, assets, check):

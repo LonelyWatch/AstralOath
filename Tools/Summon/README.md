@@ -1,5 +1,11 @@
 # 召唤表现资源作者
 
+## 月光召唤待机
+
+执行 `ImpoSumPresentat4CF8.py --visual-only` 同步视觉资源并保留既有音频。加 `--check` 可以只验证。除开书演出外，读取 `portrait` 下的 `npc1026`、`npc1027` 并按从左至右的顺序生成 `moon_guides`。两人使用各自的 `idle` 循环。开场动画的枢轴旋转和缩放各有一条重复轨道，逐键确认相等后才可合并。用 `TestNativeSummon.py NativeSummonPresentation.test_requires_every_native_visual_phase_and_preserves_colors` 复核动作和开场文档。
+
+Unity 中执行 `AstralOath.Editor.SummonPresentationBuilder.Generate` 重建引用，勿手改演出清单或序列化资产。
+
 `ImpoSumPresentat4CF8.py` 按明确闭包导入原召唤编排、图形与 FMOD 轨道，保留原始哈希、事件身份和已有 GUID，不接入账号抽卡或发奖逻辑。
 
 `--source` 继续接受总来源根。省略参数时，在实际读源前通过 `Tools/SourceOrigins.py` 和 `Config/SourceOrigins.json` 解析 `ASTRAL_SOURCE_ROOT` 下的 `SevenEpicRaw`。纯模块导入和 `--help` 不需要外部来源；缺少配置明确失败。使用项目已有 `.tools/character-assets/Scripts/python.exe -B`，`--probe` 指既有音频捕获工具；`--check` 只检查既有输出，`--visual-only` 仍保留已归档音频。媒体生成与实际召唤播放验收分开执行。

@@ -15,7 +15,8 @@ namespace AstralOath.Editor
     {
         private const string Page = "Assets/Game/Modules/Summon/Res/Prefab/SummonWindow.prefab";
 
-        // Patch the existing window without rebuilding other summon panels or their nested prefabs.
+        /// <summary>增量补齐召唤预制体的资源绑定，保留既有子预制体。</summary>
+        /// <remarks>无参数。返回 void，仅在绑定发生变化时保存预制体。</remarks>
         public static void Generate()
         {
             var root = PrefabUtility.LoadPrefabContents(Page);
@@ -27,21 +28,60 @@ namespace AstralOath.Editor
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
+        /// <summary>为新建及已有窗口配置月光背景和神秘召唤的选择槽。</summary>
+        /// <param name="map">BindingMap，召唤窗口的根绑定表。</param>
+        /// <returns>bool，新增绑定时为 true，表示调用方需要保存。</returns>
         internal static bool ConfigureNew(BindingMap map)
         {
             map.Validate();
             var obj = new SerializedObject(map);
             var entries = obj.FindProperty("entries");
+            // 按序号读取绑定名。参数 i（int）为从零起算的条目索引，返回 string 键名。
             string Key(int i) => entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue;
+            // 检查重复绑定。参数 key（string）为待查键名，返回 bool 表示键是否存在。
             bool Has(string key) => Enumerable.Range(0, entries.arraySize).Any(i => Key(i) == key);
+            const string art = "Assets/Game/Modules/Summon/Res/Textures/";
+            bool changed = false;
+            foreach (var (key, path) in new[]
+            {
+                ("lunarSky", art + "MoonSky.png"),
+                ("lunarTab", art + "Panels/MoonTab.png"),
+                ("lunarShade", "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/GrowS.png")
+            })
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                if (!sprite) throw new FileNotFoundException("Missing summon sprite", path);
+                Image image;
+                if (Has(key)) image = map.Require<Image>(key);
+                else
+                {
+                    var item = new GameObject(sprite.name, typeof(RectTransform), typeof(Image));
+                    item.SetActive(false);
+                    item.transform.SetParent(map.transform, false);
+                    image = item.GetComponent<Image>();
+                    image.raycastTarget = false;
+                    Add(key, image);
+                    changed = true;
+                }
+                if (image.sprite != sprite)
+                {
+                    image.sprite = sprite;
+                    changed = true;
+                }
+                if (key == "lunarShade" && AssetDatabase.GetAssetPath(image.material) != SourceOverlay.MaterialPath)
+                {
+                    SourceOverlay.Apply(image);
+                    changed = true;
+                }
+            }
             if (Has("moonSlot2"))
             {
                 map.Require<BindingMap>("moonAvatar").Validate();
                 map.Require<BindingMap>("moonAvatar2").Validate();
                 map.Require<GameButton>("moonInspect2");
                 map.Require<RectTransform>("moonSpin2");
-                if (Has("moonBanner")) return false;
-                ArenaUiBuilder.BuildMoonBanner(map, Add);
+                if (!Has("moonBanner")) ArenaUiBuilder.BuildMoonBanner(map, Add);
+                else if (!changed) return false;
                 obj.ApplyModifiedPropertiesWithoutUndo();
                 map.Validate();
                 return true;
@@ -60,6 +100,7 @@ namespace AstralOath.Editor
                 obj.Update();
                 entries = obj.FindProperty("entries");
             }
+            // 追加控件绑定。参数 key（string）是键名，target（Object）是引用对象，返回 void，保存由外层统一执行。
             void Add(string key, Object target)
             {
                 int index = entries.arraySize;

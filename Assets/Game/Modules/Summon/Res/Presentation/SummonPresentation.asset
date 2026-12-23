@@ -1584,6 +1584,38 @@ MonoBehaviour:
       speed: 1
       scale: 1
       loop: 1
+  - id: moon_guides
+    parts:
+    - animation: idle
+      skeleton: {fileID: 4900000, guid: b3a0f4ba2157553b846774a4edd13ee1, type: 3}
+      atlas: {fileID: 4900000, guid: c3f28c588d215cb7a8638a12850f98e7, type: 3}
+      particle: {fileID: 0}
+      pageNames:
+      - npc1026.sct
+      pages:
+      - {fileID: 2800000, guid: 4ccb140a4ab45e918f1f9690b2ad0dbd, type: 3}
+      x: 0
+      y: 0
+      delay: 0
+      rotate: 0
+      speed: 1
+      scale: 1.1
+      loop: 1
+    - animation: idle
+      skeleton: {fileID: 4900000, guid: b3e37bef22e1541cb75b0bb83b90a19f, type: 3}
+      atlas: {fileID: 4900000, guid: 278d10e519a2599d8989155d542cf0e5, type: 3}
+      particle: {fileID: 0}
+      pageNames:
+      - npc1027.sct
+      pages:
+      - {fileID: 2800000, guid: 98a1657efdd85698bcdc1f617f1a94d8, type: 3}
+      x: 0
+      y: 0
+      delay: 0
+      rotate: 0
+      speed: 1
+      scale: 1.1
+      loop: 1
   cues:
   - id: OpenBlue
     clip: {fileID: 8300000, guid: 39da462122385c63a0945f00e2852a81, type: 3}

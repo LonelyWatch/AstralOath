@@ -52,11 +52,15 @@ public sealed class SummonPoolTests
     public void SelectableOffersRejectNonMoonlightAndInvalidGrades(string id) =>
         Assert.Throws<InvalidDataException>(() => Catalog(id));
 
+    // 作用：校验月光召唤与神秘召唤的名称、月光召唤费用和入池英雄。
+    // 参数：无。返回值：void，无返回值，断言不符时测试失败。
     [Fact]
     public void GalaxyContainsOnlyEligibleMoonlightHeroes()
     {
         var catalog = Catalog();
         var banner = Assert.Single(catalog.Active(Now), x => x.Id == "galaxy");
+        Assert.Equal("月光召唤", banner.Title);
+        Assert.Equal("神秘召唤", Assert.Single(catalog.Active(Now), x => x.Id == "moonlight").Title);
         Assert.Equal(("galaxy_bookmarks", 5, 0), (banner.Payment, banner.BookmarksPerDraw, banner.PityMisses));
         var entries = catalog.Entries(banner, catalog.DefaultWishlist());
         var covenant = catalog.Active(Now).Single(x => x.Id == "covenant");

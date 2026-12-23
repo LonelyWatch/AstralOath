@@ -19,7 +19,6 @@ import os
 from pathlib import Path
 import plistlib
 import re
-import struct
 import subprocess
 import sys
 import tempfile
@@ -68,48 +67,23 @@ def stem(value):
     return value
 
 
+# 解码召唤骨骼，并校验开场动画的重复枢轴轨道，保持已发布的演出文档不变。
+# 参数 name（str）是源骨骼名，data（bytes）是原始骨骼数据。返回 tuple[dict, dict]，包含演出文档及解析报告。
 def decode_skeleton(name, data):
-    if name != "gacha_eff_3_intro_1":
-        return convert.decode_scsp(data)
-
-    # This export repeats the same pivot rotation. Only accept an exact copy
-    # of the original key and curve bytes for this animation.
-    original = convert._record_curve_source
-    repeated_rotation = False
-
-    def record(reader, skeleton, animation, kind, start, blocks):
-        nonlocal repeated_rotation
-        try:
-            original(reader, skeleton, animation, kind, start, blocks)
-        except ValueError as error:
-            if kind != 1 or animation.name != "animation" or not str(error).startswith("Duplicate curve timeline:"):
-                raise
-            index = struct.unpack_from("<I", reader.data, start + 4)[0]
-            if skeleton.bones[index].name != "pivot" or repeated_rotation:
-                raise
-            now = reader.curveBlocks[-1]
-            before = skeleton.curveSource[(animation.name, "bones", "pivot", "rotate")]
-            before_start = before["offset"] - (now["offset"] - start)
-            if reader.data[before_start:before["end"]] != reader.data[start:now["end"]]:
-                raise
-            repeated_rotation = True
-
-    convert._record_curve_source = record
-    try:
-        document, report = convert.decode_scsp(data)
-    finally:
-        convert._record_curve_source = original
-    # The shared decoder now preserves additional scale tracks explicitly.
-    # This one repeats the canonical track. Keep the published JSON stable
-    # after checking every decoded key and curve for exact equality.
-    animation = document["animations"]["animation"]
-    pivot_scale = animation["bones"]["pivot"]["scale"]
-    if not repeated_rotation or animation.get(convert.ORDERED_SCALE_FIELD) != {"pivot": [pivot_scale]}:
-        raise ValueError("Native summon pivot record changed; reverify choreography.")
-    del animation[convert.ORDERED_SCALE_FIELD]
+    document, report = convert.decode_scsp(data)
+    if name == "gacha_eff_3_intro_1":
+        animation = document["animations"]["animation"]
+        pivot = animation["bones"]["pivot"]
+        for field, channel in ((convert.ORDERED_ROTATE_FIELD, "rotate"), (convert.ORDERED_SCALE_FIELD, "scale")):
+            if animation.get(field) != {"pivot": [pivot[channel]]}:
+                raise ValueError(f"Native summon pivot {channel} changed; reverify choreography.")
+            del animation[field]
     return document, report
 
 
+# 解析召唤演出及月光页待机资源，不写入源目录。
+# 参数 source（Path）为只读原始资源目录。
+# 返回 tuple[dict, dict, dict]，依次为演出图、产物字节表和源文件哈希表。
 def collect_visual(source):
     textures = {}
     skeletons = {}
@@ -122,17 +96,20 @@ def collect_visual(source):
         sources[path] = digest(data)
         return data
 
-    def load_skeleton(name):
+    # 解析骨骼、图集和纹理。name（str）为资源名，folder（str）为源目录名。
+    # 返回 dict，包含资源标识、相对路径、图集页和可用动作列表。
+    def load_skeleton(name, folder="effect"):
         if name in skeletons:
             return skeletons[name]
-        skeleton_path = "effect/" + name + ".scsp"
-        alias = "effect/" + name + ".atlas"
+        skeleton_path = f"{folder}/{name}.scsp"
+        alias = f"{folder}/{name}.atlas"
         raw(alias)
         actual_atlas = resolve_atlas(source, alias)
         atlas = raw(actual_atlas)
         document, report = decode_skeleton(name, raw(skeleton_path))
-        skeleton_file = name + ".spine.json"
-        atlas_file = Path(actual_atlas).name + ".txt"
+        portrait = folder == "portrait"
+        skeleton_file = name.capitalize() + "Spine.json" if portrait else name + ".spine.json"
+        atlas_file = name.capitalize() + "Atlas.txt" if portrait else Path(actual_atlas).name + ".txt"
         payloads[skeleton_file] = json.dumps(document, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
         payloads[atlas_file] = atlas
         pages = []
@@ -140,6 +117,8 @@ def collect_visual(source):
             key = page["source"]
             if key not in textures:
                 output = Path(key).with_suffix(".png").name
+                if portrait:
+                    output = output.capitalize()
                 if output in payloads:
                     raise ValueError(f"Conflicting source texture alias: {key}")
                 texture, _ = convert.decode_sct(raw(key))
@@ -200,6 +179,13 @@ def collect_visual(source):
             parts[0]["z"] = float(next(item["z"] for item in authored if item["source"] == parts[0]["source"]))
         parts.sort(key=lambda part: (part["globalZ"], part["z"], part["order"]))
         groups.append({"id": name, "parts": parts})
+    guides = []
+    for name in ("npc1026", "npc1027"):
+        layer = load_skeleton(name, "portrait")
+        if not any(row["name"] == "idle" for row in layer["animations"]):
+            raise ValueError(f"Missing moonlight idle animation: {name}")
+        guides.append({"source": name, "animation": "idle", "scale": 1.1, "speed": 1, "loop": True})
+    groups.append({"id": "moon_guides", "parts": guides})
     return {"groups": groups, "skeletons": list(skeletons.values()), "particles": list(particles.values())}, payloads, sources
 
 
@@ -410,6 +396,7 @@ def project_voice(hero, dotnet, probe, check):
     print(row)
 
 
+# 读取命令行选项，导入或校验指定范围的召唤演出。无函数参数，返回 None，失败时报告不匹配的资源。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=None)
@@ -475,7 +462,8 @@ def main():
         else:
             options = TEXT
         metadata(path, args.check, options)
-    print(f"Verified {len(graph['groups'])} source compositions, {len(graph['skeletons'])} skeletons and {len(rows)} FMOD audio tracks.")
+    print(f"Verified {len(graph['groups'])} source compositions and {len(graph['skeletons'])} skeletons. "
+          f"{'Preserved' if args.visual_only else 'Verified'} {len(rows)} FMOD audio tracks.")
 
 
 if __name__ == "__main__":

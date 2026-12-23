@@ -107,13 +107,19 @@ class NativeSummonPresentation(unittest.TestCase):
             with self.subTest(name=name):
                 validate_music_stream((_asset_paths.read_path(DEST / name)).read_bytes(), name)
 
+    # 验证全量视觉编排、月光待机和开书分层。参数 self（NativeSummonPresentation）为测试实例。
+    # 返回 None，任何动作缺失、重复轨道变化或颜色不匹配均使测试失败。
     def test_requires_every_native_visual_phase_and_preserves_colors(self):
         source = Path("D:/sevenepic/原始资源")
         if not _asset_paths.read_path(source).is_dir():
             self.skipTest("Original source is required for the visual provenance check.")
         graph, payloads, _ = collect_visual(source)
         phases = {group["id"]: group["parts"] for group in graph["groups"]}
-        self.assertEqual(set(phases), set(ROOTS))
+        self.assertEqual(set(phases), set(ROOTS) | {"moon_guides"})
+        self.assertEqual([("npc1026", "idle", True), ("npc1027", "idle", True)],
+                         [(part["source"], part["animation"], part["loop"]) for part in phases["moon_guides"]])
+        intro = "gacha_eff_3_intro_1.spine.json"
+        self.assertEqual((_asset_paths.read_path(DEST / intro)).read_bytes(), payloads[intro])
         for phase, color in (("1_blue", "blue"), ("1_yellow1", "yellow"), ("1_violet1", "violet")):
             tracks = {part["source"]: part["animation"] for part in phases[phase]}
             for character in ("n_bibleo", "n_biblika"):

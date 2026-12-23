@@ -111,6 +111,12 @@
     "effect/gacha_eff_3_artifact_bone.atlas": "d6eeca3661cb6257a0dfa942540a2b361ff2b837b330b1a3b4215d78b7c2212d",
     "effect/gacha_eff_3_artifact_bone.scsp": "87b94e30bda5e9f3d33cf19e67104349327d877ca10c032338838ac1b17febb3",
     "effect/gacha_eff_3_artifact_bone.sct": "d85f876b68433796378bf3a0f69b87dd4664c28837fd04f6842cde700e23d8e2",
+    "portrait/npc1026.atlas": "9b90effa6502231bf05c15972ae90d1ee0139a73f2cf316fafa187210ef8dbf8",
+    "portrait/npc1026.scsp": "71f125a2ebb8769ff5ae8a523e5a47a90fc609c5309f8322b9e280ab99ba47f9",
+    "portrait/npc1026.sct": "de0cd0d84726e26e7e9dc210aa1becb401b503abd31806bf681fd9813ae5cb28",
+    "portrait/npc1027.atlas": "306e91cc47d52ec2a77d17a0cc5ea02f3c7ab7455acda0c3c24e9b7c51ad9d55",
+    "portrait/npc1027.scsp": "ff8093799067732068ea0d1df2d8e7ac815523b0b825fe49722be6c832eda82e",
+    "portrait/npc1027.sct": "c3568e22769cd48489230d3a8b7d9336cd7136ff86ad36d516beef8ac577b3b8",
     "sound/events.yml": "7d9103cb87155bebf22e90988c834ec553ba6853d4e5a68bfdc435ba2122c487",
     "sound/master.bank": "c00f5f04d84c640e27324429ae97f51d45593a98d0239da9bf4b986376f7db97",
     "sound/master.strings.bank": "45509040a16b108a5a3090ab300e71cee4876a5fc16140f49411ea12d53cc8e2",
@@ -259,7 +265,7 @@
     "Voice_c1030.wav": "2981b1698d3bb8047922573b64b8c4b0861db923d32f55748da7e017721cd898",
     "Voice_c1031.wav": "bf10e32ddeb248f68ff36689e7e974309f0644443cc92373d6ab38a59c67d8cd",
     "Voice_c1062.wav": "e05c220ec4d91489801b6816021dc732ed4913db3a5c1cf08264cccda467f49f",
-    "presentation.json": "35c476ec88336521385b23742b58a75bcef73a53fc0288b085faad09af4ab747",
+    "presentation.json": "5abdaa8596e9d40e3688cd8ff16a4bdcbbda4e9a666144db19894596ebd81791",
     "summon_flash.png": "d7ff6211ef9fb2b48807c040e8acf7b85fb7fa32812a43c90cf7ae29170254ae",
     "summon_pati_03.png": "2f9a947909dd408411a6e000e19b7e24d62f7e03e173423cad10aebdcc8ba692",
     "summon_zodiac_star1.png": "4bb7595a4f506b6928ce6e7e384b990365353f79bdbe6751a94566ecb228f4d4",
@@ -267,7 +273,13 @@
     "gacha_effect_1_violet_pat.particle.json": "7a9460703c553ca190c4f817a20b99792816c2a842e754712d15ae1bb8d2e269",
     "gacha_effect_2_yellow_pat.particle.json": "f57a14be55b76604ad7509c50b78b2f39d090a9533bd6ac3ceb30f747d864f83",
     "gacha_effect_2_violet_pat.particle.json": "7d65f8bceef9ae4bf294033a89630fc52053bc3eae194a0e20c44be5015ab4f9",
-    "VoiceC2049.wav": "2c18f6ab38da0b2e298241e85559415183dc63e404a783bb6c1d668b3d274e1f"
+    "VoiceC2049.wav": "2c18f6ab38da0b2e298241e85559415183dc63e404a783bb6c1d668b3d274e1f",
+    "Npc1026Spine.json": "98950771624f4d90044f7db7ed77d2f0960b17b79c26d1e24654b0b1d723b022",
+    "Npc1026Atlas.txt": "9b90effa6502231bf05c15972ae90d1ee0139a73f2cf316fafa187210ef8dbf8",
+    "Npc1026.png": "c6d4dc499198c02e0415a74ad6206a17c639891ba306e05af39b0da192937732",
+    "Npc1027Spine.json": "6af32e2fc62f67bae0e311b1a222a48d0e1f2e88da28e80e05bbfd51a52ad608",
+    "Npc1027Atlas.txt": "306e91cc47d52ec2a77d17a0cc5ea02f3c7ab7455acda0c3c24e9b7c51ad9d55",
+    "Npc1027.png": "b112b70b5ed3c4247466a2df27d1e445e30ea7d6389d0f791829759476a233cb"
   },
   "method": "Native CFX layers and FMOD Studio authored events"
 }

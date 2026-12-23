@@ -47,6 +47,11 @@ namespace AstralOath.Client.Summon
         private static int QuoteCost(SummonBanner banner, SummonRequest request) =>
             request.payment is Free or SummonBanner.GalaxyBonus ? 0 : banner.bookmarksPerDraw * request.count;
 
+        /// <summary>根据服务端报价显示月光召唤入口，复用已创建的舞台。</summary>
+        /// <param name="galaxy">SummonBanner，月光召唤报价，未开放时为 null。</param>
+        /// <param name="normal">GameButton，提供页签布局的誓约召唤按钮。</param>
+        /// <param name="pitch">Vector2，两个相邻页签之间的坐标增量。</param>
+        /// <returns>void，同步入口位置、点击目标与选中状态。</returns>
         private void RenderGalaxyTab(SummonBanner galaxy, GameButton normal, Vector2 pitch)
         {
             if (galaxy == null)
@@ -62,7 +67,7 @@ namespace AstralOath.Client.Summon
                 galaxyTab.name = "GalaxyTab";
                 galaxyTab.onClick.AddListener(() => RunClick(_ => ChooseBanner(galaxyId), false));
                 galaxyStage = new GalaxyStage(view, galaxyTab, galaxy.title, L("galaxy.tagline"),
-                    F("galaxy.cycle", galaxy.bonusAfter));
+                    F("galaxy.cycle", galaxy.bonusAfter), presentation);
             }
             galaxyTab.gameObject.SetActive(true);
             galaxyTab.interactable = true;

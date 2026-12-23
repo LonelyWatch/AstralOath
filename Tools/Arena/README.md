@@ -1,5 +1,9 @@
 # 竞技场资源作者
 
+## 月光召唤界面
+
+`ImportSummoningArt.py` 按 `banner/gacha_bg_moonlight.png` 和 `banner/banner_moonlight_summon.png` 的来源记录生成独立星云大图和面板页签。用 `--source` 传入只读素材总目录，加 `--check` 只核验。Unity 中执行 `AstralOath.Editor.SummonMoonAuthor.Generate` 为已有召唤窗口补齐绑定。底部沿用既有渐变图与通用透明度校正材质。
+
 ## 百关防守配置
 
 编译器同时校验 [Ranks.csv](../../Config/ArenaTower/Ranks.csv) 的起始段位、积分顺序、八组共 41 档的完整顺序及奖励范围。传说从 VI 到 I，其余从 V 到 I。只有铜牌 V 的晋阶奖励为零。每档的两项周奖 `weeklySkystones` 和 `weeklyMedals` 均须填写 1 至 1,000,000 间的整数。段位积分与每胜发放的征服点分开配置。

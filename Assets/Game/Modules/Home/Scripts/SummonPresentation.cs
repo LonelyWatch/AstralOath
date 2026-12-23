@@ -50,6 +50,18 @@ namespace AstralOath.Client.Summon
         [SerializeField] private Cue[] cues;
         [SerializeField] private Shader composite;
 
+        /// <summary>从月光召唤的独立待机组中读取左、右引导员。</summary>
+        /// <param name="left">bool，左侧传 true，右侧传 false。</param>
+        /// <returns>Layer，原演出中对应的只读资源引用。</returns>
+        public Layer Guide(bool left)
+        {
+            return phases.First(phase => phase.id == "moon_guides").parts[left ? 0 : 1];
+        }
+
+        /// <summary>提供与召唤演出相同的透明合成方式。</summary>
+        /// <value>Shader，负责合成预乘透明度的相机画面。</value>
+        public Shader Composite => composite;
+
         public void Configure(Phase[] source, Cue[] audio, Shader shader)
         {
             phases = source;

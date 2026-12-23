@@ -41,7 +41,7 @@
 
 ## 召唤文案
 
-`Configs/ArenaZhHans.json` 的 `summon.moon.*` 用于神秘召唤的保底选择与换人，`summon.info.mystic_*` 和 `summon.info.galaxy_*` 用于两种召唤的规则及概率。`summon.draw.batch` 和 `summon.confirm.prompt_batch` 按当前可抽次数显示实际批量。神秘奖牌与银河书签分开计费，强化机会使用独立的免费文案。详见[召唤模块](../Summon/README.md#神秘召唤)。
+`Configs/ArenaZhHans.json` 的 `summon.moon.*` 用于神秘召唤的保底选择与换人，`summon.info.mystic_*` 和 `summon.info.galaxy_*` 分别用于神秘召唤和[月光召唤](../Summon/README.md#月光召唤)的规则及概率。`summon.draw.batch` 和 `summon.confirm.prompt_batch` 按当前可抽次数显示实际批量。神秘奖牌与银河书签分开计费，强化机会使用独立的免费文案。详见[召唤模块](../Summon/README.md#神秘召唤)。
 
 ## 召唤愿望单进度
 

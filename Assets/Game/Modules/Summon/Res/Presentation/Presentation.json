@@ -1527,17 +1527,36 @@
           "loop": true
         }
       ]
+    },
+    {
+      "id": "moon_guides",
+      "parts": [
+        {
+          "source": "npc1026",
+          "animation": "idle",
+          "scale": 1.1,
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "source": "npc1027",
+          "animation": "idle",
+          "scale": 1.1,
+          "speed": 1,
+          "loop": true
+        }
+      ]
     }
   ],
   "skeletons": [
     {
       "id": "gacha_eff_1_b_2",
-      "document": "gacha_eff_1_b_2.spine.json",
-      "atlas": "gacha_eff_1_b_2.atlas.txt",
+      "document": "GachaEff1B2Spine.json",
+      "atlas": "GachaEff1B2Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_b_2.sct",
-          "asset": "gacha_eff_1_b_2.png"
+          "asset": "GachaEff1B2.png"
         }
       ],
       "animations": [
@@ -1557,12 +1576,12 @@
     },
     {
       "id": "gacha_eff_1_b_3",
-      "document": "gacha_eff_1_b_3.spine.json",
-      "atlas": "gacha_eff_1_b_3.atlas.txt",
+      "document": "GachaEff1B3Spine.json",
+      "atlas": "GachaEff1B3Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_b_3.sct",
-          "asset": "gacha_eff_1_b_3.png"
+          "asset": "GachaEff1B3.png"
         }
       ],
       "animations": [
@@ -1582,12 +1601,12 @@
     },
     {
       "id": "n_bibleo",
-      "document": "n_bibleo.spine.json",
-      "atlas": "n_bibleo.atlas.txt",
+      "document": "NBibleoSpine.json",
+      "atlas": "NBibleoAtlas.txt",
       "pages": [
         {
           "name": "n_bibleo.sct",
-          "asset": "n_bibleo.png"
+          "asset": "NBibleo.png"
         }
       ],
       "animations": [
@@ -1599,12 +1618,12 @@
     },
     {
       "id": "n_biblika",
-      "document": "n_biblika.spine.json",
-      "atlas": "n_biblika.atlas.txt",
+      "document": "NBiblikaSpine.json",
+      "atlas": "NBiblikaAtlas.txt",
       "pages": [
         {
           "name": "n_biblika.sct",
-          "asset": "n_biblika.png"
+          "asset": "NBiblika.png"
         }
       ],
       "animations": [
@@ -1616,12 +1635,12 @@
     },
     {
       "id": "gacha_eff_1_f",
-      "document": "gacha_eff_1_f.spine.json",
-      "atlas": "gacha_eff_1_f.atlas.txt",
+      "document": "GachaEff1FSpine.json",
+      "atlas": "GachaEff1FAtlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_f.sct",
-          "asset": "gacha_eff_1_f.png"
+          "asset": "GachaEff1F.png"
         }
       ],
       "animations": [
@@ -1633,12 +1652,12 @@
     },
     {
       "id": "gacha_eff_1_2",
-      "document": "gacha_eff_1_2.spine.json",
-      "atlas": "gacha_eff_1_2.atlas.txt",
+      "document": "GachaEff12Spine.json",
+      "atlas": "GachaEff12Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_2.sct",
-          "asset": "gacha_eff_1_2.png"
+          "asset": "GachaEff12.png"
         }
       ],
       "animations": [
@@ -1658,12 +1677,12 @@
     },
     {
       "id": "gacha_eff_1_2_f1",
-      "document": "gacha_eff_1_2_f1.spine.json",
-      "atlas": "gacha_eff_1_2_f1.atlas.txt",
+      "document": "GachaEff12F1Spine.json",
+      "atlas": "GachaEff12F1Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_2_f1.sct",
-          "asset": "gacha_eff_1_2_f1.png"
+          "asset": "GachaEff12F1.png"
         }
       ],
       "animations": [
@@ -1675,12 +1694,12 @@
     },
     {
       "id": "gacha_eff_1_2_f2",
-      "document": "gacha_eff_1_2_f2.spine.json",
-      "atlas": "gacha_eff_1_2_f2.atlas.txt",
+      "document": "GachaEff12F2Spine.json",
+      "atlas": "GachaEff12F2Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_2_f2.sct",
-          "asset": "gacha_eff_1_2_f2.png"
+          "asset": "GachaEff12F2.png"
         }
       ],
       "animations": [
@@ -1700,12 +1719,12 @@
     },
     {
       "id": "gacha_eff_1_b_1_1",
-      "document": "gacha_eff_1_b_1_1.spine.json",
-      "atlas": "gacha_eff_1_b_1_1.atlas.txt",
+      "document": "GachaEff1B11Spine.json",
+      "atlas": "GachaEff1B11Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_b_1_1.sct",
-          "asset": "gacha_eff_1_b_1_1.png"
+          "asset": "GachaEff1B11.png"
         }
       ],
       "animations": [
@@ -1725,12 +1744,12 @@
     },
     {
       "id": "gacha_eff_1_b_1_2",
-      "document": "gacha_eff_1_b_1_2.spine.json",
-      "atlas": "gacha_eff_1_b_1_2.atlas.txt",
+      "document": "GachaEff1B12Spine.json",
+      "atlas": "GachaEff1B12Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_b_1_2.sct",
-          "asset": "gacha_eff_1_b_1_2.png"
+          "asset": "GachaEff1B12.png"
         }
       ],
       "animations": [
@@ -1750,12 +1769,12 @@
     },
     {
       "id": "gacha_eff_1_b_1_3",
-      "document": "gacha_eff_1_b_1_3.spine.json",
-      "atlas": "gacha_eff_1_b_1_3.atlas.txt",
+      "document": "GachaEff1B13Spine.json",
+      "atlas": "GachaEff1B13Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_1_b_1_3.sct",
-          "asset": "gacha_eff_1_b_1_3.png"
+          "asset": "GachaEff1B13.png"
         }
       ],
       "animations": [
@@ -1775,12 +1794,12 @@
     },
     {
       "id": "gacha_eff_2_b_1",
-      "document": "gacha_eff_2_b_1.spine.json",
-      "atlas": "gacha_eff_2_b_1.atlas.txt",
+      "document": "GachaEff2B1Spine.json",
+      "atlas": "GachaEff2B1Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_2_b_1.sct",
-          "asset": "gacha_eff_2_b_1.png"
+          "asset": "GachaEff2B1.png"
         }
       ],
       "animations": [
@@ -1792,12 +1811,12 @@
     },
     {
       "id": "gacha_eff_2_b_2",
-      "document": "gacha_eff_2_b_2.spine.json",
-      "atlas": "gacha_eff_2_b_2.atlas.txt",
+      "document": "GachaEff2B2Spine.json",
+      "atlas": "GachaEff2B2Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_2_b_2.sct",
-          "asset": "gacha_eff_2_b_2.png"
+          "asset": "GachaEff2B2.png"
         }
       ],
       "animations": [
@@ -1809,12 +1828,12 @@
     },
     {
       "id": "gacha_eff_2_f",
-      "document": "gacha_eff_2_f.spine.json",
-      "atlas": "gacha_eff_2_f.atlas.txt",
+      "document": "GachaEff2FSpine.json",
+      "atlas": "GachaEff2FAtlas.txt",
       "pages": [
         {
           "name": "gacha_eff_2_f.sct",
-          "asset": "gacha_eff_2_f.png"
+          "asset": "GachaEff2F.png"
         }
       ],
       "animations": [
@@ -1834,12 +1853,12 @@
     },
     {
       "id": "gacha_eff_2_figure",
-      "document": "gacha_eff_2_figure.spine.json",
-      "atlas": "gacha_eff_2_figure.atlas.txt",
+      "document": "GachaEff2FigureSpine.json",
+      "atlas": "GachaEff2FigureAtlas.txt",
       "pages": [
         {
           "name": "gacha_eff_2_figure.sct",
-          "asset": "gacha_eff_2_figure.png"
+          "asset": "GachaEff2Figure.png"
         }
       ],
       "animations": [
@@ -1875,12 +1894,12 @@
     },
     {
       "id": "gacha_eff_2_figure_f",
-      "document": "gacha_eff_2_figure_f.spine.json",
-      "atlas": "gacha_eff_2_figure_f.atlas.txt",
+      "document": "GachEf2FigurFSpi4F77.json",
+      "atlas": "GachEf2FigurFAtlD57C.txt",
       "pages": [
         {
           "name": "gacha_eff_2_figure_f.sct",
-          "asset": "gacha_eff_2_figure_f.png"
+          "asset": "GachaEff2FigureF.png"
         }
       ],
       "animations": [
@@ -1892,12 +1911,12 @@
     },
     {
       "id": "gacha_eff_2_figure2",
-      "document": "gacha_eff_2_figure2.spine.json",
-      "atlas": "gacha_eff_2_figure2.atlas.txt",
+      "document": "GachEf2Figur2Spi2B63.json",
+      "atlas": "GachEf2Figur2Atl7010.txt",
       "pages": [
         {
           "name": "gacha_eff_2_figure2.sct",
-          "asset": "gacha_eff_2_figure2.png"
+          "asset": "GachaEff2Figure2.png"
         }
       ],
       "animations": [
@@ -1917,12 +1936,12 @@
     },
     {
       "id": "gacha_eff_2_2_1",
-      "document": "gacha_eff_2_2_1.spine.json",
-      "atlas": "gacha_eff_2_2_1.atlas.txt",
+      "document": "GachaEff221Spine.json",
+      "atlas": "GachaEff221Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_2_2_1.sct",
-          "asset": "gacha_eff_2_2_1.png"
+          "asset": "GachaEff221.png"
         }
       ],
       "animations": [
@@ -1962,12 +1981,12 @@
     },
     {
       "id": "gacha_eff_2_2_2",
-      "document": "gacha_eff_2_2_2.spine.json",
-      "atlas": "gacha_eff_2_2_2.atlas.txt",
+      "document": "GachaEff222Spine.json",
+      "atlas": "GachaEff222Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_2_2_2.sct",
-          "asset": "gacha_eff_2_2_2.png"
+          "asset": "GachaEff222.png"
         }
       ],
       "animations": [
@@ -2007,12 +2026,12 @@
     },
     {
       "id": "gacha_eff_3_intro_1",
-      "document": "gacha_eff_3_intro_1.spine.json",
-      "atlas": "gacha_eff_3_intro_1.atlas.txt",
+      "document": "GachaEff3Intro1Spine.json",
+      "atlas": "GachaEff3Intro1Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_3_intro_1.sct",
-          "asset": "gacha_eff_3_intro_1.png"
+          "asset": "GachaEff3Intro1.png"
         }
       ],
       "animations": [
@@ -2024,12 +2043,12 @@
     },
     {
       "id": "gacha_eff_3_intro_2",
-      "document": "gacha_eff_3_intro_2.spine.json",
-      "atlas": "gacha_eff_3_intro_2.atlas.txt",
+      "document": "GachaEff3Intro2Spine.json",
+      "atlas": "GachaEff3Intro2Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_3_intro_2.sct",
-          "asset": "gacha_eff_3_intro_2.png"
+          "asset": "GachaEff3Intro2.png"
         }
       ],
       "animations": [
@@ -2041,12 +2060,12 @@
     },
     {
       "id": "gacha_eff_3_loop_1",
-      "document": "gacha_eff_3_loop_1.spine.json",
-      "atlas": "gacha_eff_3_loop_1.atlas.txt",
+      "document": "GachaEff3Loop1Spine.json",
+      "atlas": "GachaEff3Loop1Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_3_loop_1.sct",
-          "asset": "gacha_eff_3_loop_1.png"
+          "asset": "GachaEff3Loop1.png"
         }
       ],
       "animations": [
@@ -2058,12 +2077,12 @@
     },
     {
       "id": "gacha_eff_3_loop_2",
-      "document": "gacha_eff_3_loop_2.spine.json",
-      "atlas": "gacha_eff_3_loop_2.atlas.txt",
+      "document": "GachaEff3Loop2Spine.json",
+      "atlas": "GachaEff3Loop2Atlas.txt",
       "pages": [
         {
           "name": "gacha_eff_3_loop_2.sct",
-          "asset": "gacha_eff_3_loop_2.png"
+          "asset": "GachaEff3Loop2.png"
         }
       ],
       "animations": [
@@ -2075,12 +2094,12 @@
     },
     {
       "id": "gacha_eff_3_f",
-      "document": "gacha_eff_3_f.spine.json",
-      "atlas": "gacha_eff_3_f.atlas.txt",
+      "document": "GachaEff3FSpine.json",
+      "atlas": "GachaEff3FAtlas.txt",
       "pages": [
         {
           "name": "gacha_eff_3_f.sct",
-          "asset": "gacha_eff_3_f.png"
+          "asset": "GachaEff3F.png"
         }
       ],
       "animations": [
@@ -2092,12 +2111,12 @@
     },
     {
       "id": "gacha_eff_3_character_bone",
-      "document": "gacha_eff_3_character_bone.spine.json",
-      "atlas": "gacha_eff_3_character_bone.atlas.txt",
+      "document": "GachEf3ChaBonSpiDE21.json",
+      "atlas": "GachEf3ChaBonAtlC068.txt",
       "pages": [
         {
           "name": "gacha_eff_3_character_bone.sct",
-          "asset": "gacha_eff_3_character_bone.png"
+          "asset": "GachaEff3CharBon9266.png"
         }
       ],
       "animations": [
@@ -2113,12 +2132,12 @@
     },
     {
       "id": "gacha_eff_3_portrait_bone",
-      "document": "gacha_eff_3_portrait_bone.spine.json",
-      "atlas": "gacha_eff_3_portrait_bone.atlas.txt",
+      "document": "GacE3PortraBoSpi43BC.json",
+      "atlas": "GacE3PortraBoAtlD59C.txt",
       "pages": [
         {
           "name": "gacha_eff_3_portrait_bone.sct",
-          "asset": "gacha_eff_3_portrait_bone.png"
+          "asset": "GachEf3PortraiBoE540.png"
         }
       ],
       "animations": [
@@ -2134,12 +2153,12 @@
     },
     {
       "id": "gacha_eff_3_artifact_bone",
-      "document": "gacha_eff_3_artifact_bone.spine.json",
-      "atlas": "gacha_eff_3_artifact_bone.atlas.txt",
+      "document": "GacE3ArtifaBoSpi4670.json",
+      "atlas": "GacE3ArtifaBoAtl6F7C.txt",
       "pages": [
         {
           "name": "gacha_eff_3_artifact_bone.sct",
-          "asset": "gacha_eff_3_artifact_bone.png"
+          "asset": "GachEf3ArtifacBo6924.png"
         }
       ],
       "animations": [
@@ -2152,70 +2171,112 @@
           "duration": 1.2000000476837158
         }
       ]
+    },
+    {
+      "id": "npc1026",
+      "document": "Npc1026Spine.json",
+      "atlas": "Npc1026Atlas.txt",
+      "pages": [
+        {
+          "name": "npc1026.sct",
+          "asset": "Npc1026.png"
+        }
+      ],
+      "animations": [
+        {
+          "name": "action_00",
+          "duration": 1.0
+        },
+        {
+          "name": "idle",
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "npc1027",
+      "document": "Npc1027Spine.json",
+      "atlas": "Npc1027Atlas.txt",
+      "pages": [
+        {
+          "name": "npc1027.sct",
+          "asset": "Npc1027.png"
+        }
+      ],
+      "animations": [
+        {
+          "name": "action_00",
+          "duration": 1.0
+        },
+        {
+          "name": "idle",
+          "duration": 3.0
+        }
+      ]
     }
   ],
   "particles": [
     {
       "id": "gacha_effect_1_yellow_pat",
-      "document": "gacha_effect_1_yellow_pat.particle.json",
+      "document": "GacEff1YelPPartiAC30.json",
       "pages": [
         {
           "name": "particle/flash.sct",
-          "asset": "summon_flash.png"
+          "asset": "SummonFlash.png"
         },
         {
           "name": "particle/pati_03.sct",
-          "asset": "summon_pati_03.png"
+          "asset": "SummonPati03.png"
         },
         {
           "name": "particle/zodiac_star1.sct",
-          "asset": "summon_zodiac_star1.png"
+          "asset": "SummonZodiacStar1.png"
         }
       ]
     },
     {
       "id": "gacha_effect_1_violet_pat",
-      "document": "gacha_effect_1_violet_pat.particle.json",
+      "document": "GacEff1VioPPartiA827.json",
       "pages": [
         {
           "name": "particle/flash.sct",
-          "asset": "summon_flash.png"
+          "asset": "SummonFlash.png"
         },
         {
           "name": "particle/pati_03.sct",
-          "asset": "summon_pati_03.png"
+          "asset": "SummonPati03.png"
         },
         {
           "name": "particle/zodiac_star1.sct",
-          "asset": "summon_zodiac_star1.png"
+          "asset": "SummonZodiacStar1.png"
         }
       ]
     },
     {
       "id": "gacha_effect_2_yellow_pat",
-      "document": "gacha_effect_2_yellow_pat.particle.json",
+      "document": "GacEff2YelPParti793C.json",
       "pages": [
         {
           "name": "particle/pati_03.sct",
-          "asset": "summon_pati_03.png"
+          "asset": "SummonPati03.png"
         },
         {
           "name": "particle/zodiac_star1.sct",
-          "asset": "summon_zodiac_star1.png"
+          "asset": "SummonZodiacStar1.png"
         }
       ]
     },
     {
       "id": "gacha_effect_2_violet_pat",
-      "document": "gacha_effect_2_violet_pat.particle.json",
+      "document": "GacEff2VioPParti485B.json",
       "pages": [
         {
           "name": "particle/pati_03.sct",
-          "asset": "summon_pati_03.png"
+          "asset": "SummonPati03.png"
         },
         {
           "name": "particle/zodiac_star1.sct",
-          "asset": "summon_zodiac_star1.png"
+          "asset": "SummonZodiacStar1.png"
         }
       ]
     }
