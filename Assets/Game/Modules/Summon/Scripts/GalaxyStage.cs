@@ -10,8 +10,11 @@ namespace AstralOath.Client.Summon
         private readonly GameButton tab;
         private readonly GameObject selection;
         private readonly Image poster;
-        private readonly GameText caption;
-        private readonly Material titleInk;
+        private readonly Graphic caption;
+        private readonly GameText pity;
+        private readonly Material normalInk, lunarInk;
+        private readonly float originalSize, originalMax;
+        private readonly Vector2 originalPosition;
         private readonly MoonGuides guides;
         private GameObject stage;
 
@@ -21,9 +24,11 @@ namespace AstralOath.Client.Summon
         /// <param name="title">string，当前卡池的本地化名称。</param>
         /// <param name="tagline">string，星级及属性范围。</param>
         /// <param name="guarantee">string，已填入强化召唤周期的说明。</param>
+        /// <param name="titleArt">bool，简中且名称与标题资源一致时启用美术字。</param>
+        /// <param name="infoArt">bool，简中且保底周期与说明资源一致时启用美术字。</param>
         /// <param name="presentation">SummonPresentation，提供待机骨骼和透明合成材质所需的着色器。</param>
         internal GalaxyStage(SummonWindow view, GameButton tab, string title, string tagline, string guarantee,
-            SummonPresentation presentation)
+            bool titleArt, bool infoArt, SummonPresentation presentation)
         {
             // The binder owns a copy of the covenant tab, including its original clip and selection rim.
             this.tab = tab;
@@ -31,16 +36,26 @@ namespace AstralOath.Client.Summon
             var clip = tab.GetComponentInChildren<Mask>(true).transform;
             poster = clip.GetChild(view.Image("covenantPoster").transform.GetSiblingIndex()).GetComponent<Image>();
             poster.sprite = view.Image("lunarTab").sprite;
-            caption = clip.GetComponentInChildren<GameText>(true);
-            caption.gameObject.name = "GalaxyTabTitle";
-            var textStyle = view.Text("pity");
-            // The price label's dark edge becomes several pixels wide at title size.
-            titleInk = new Material(textStyle.fontSharedMaterial) { hideFlags = HideFlags.HideAndDontSave };
-            titleInk.SetFloat("_FaceDilate", 0);
-            titleInk.SetFloat("_OutlineWidth", .028f);
-            titleInk.SetColor("_OutlineColor", new Color32(32, 25, 91, 255));
-            Style(caption, textStyle, title, 37, Color.white);
-            Gold(caption);
+            pity = view.Text("pity");
+            normalInk = pity.fontSharedMaterial;
+            originalSize = pity.fontSize;
+            originalMax = pity.fontSizeMax;
+            originalPosition = pity.rectTransform.anchoredPosition;
+            lunarInk = new Material(normalInk) { hideFlags = HideFlags.HideAndDontSave };
+            lunarInk.SetFloat("_FaceDilate", .24f);
+            lunarInk.SetFloat("_OutlineWidth", .26f);
+            var label = clip.GetComponentInChildren<GameText>(true);
+            if (titleArt)
+            {
+                label.gameObject.SetActive(false);
+                caption = Artwork("lunarTitle", "GalaxyTabTitle", clip, Vector2.zero, 156f / 724);
+            }
+            else
+            {
+                label.name = "GalaxyTabTitle";
+                Style(label, pity, title, 37, Color.white);
+                caption = label;
+            }
 
             stage = new GameObject("GalaxyStage", typeof(RectTransform));
             stage.SetActive(false);
@@ -51,11 +66,13 @@ namespace AstralOath.Client.Summon
             root.anchorMax = Vector2.one;
             root.sizeDelta = Vector2.zero;
 
+            // 仅校正独立背景的暗部，双人待机、文字和 HUD 不经过背景曲线。
             var sky = Object.Instantiate(view.Image("lunarSky"), root, false);
             var cover = sky.gameObject.AddComponent<AspectRatioFitter>();
             cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             cover.aspectRatio = sky.sprite.rect.width / sky.sprite.rect.height;
             sky.name = "MoonSky";
+            sky.color = new Color32(249, 249, 251, 255);
             sky.gameObject.SetActive(true);
             guides = new MoonGuides(root, presentation.Guide(true), presentation.Guide(false), presentation.Composite);
 
@@ -70,38 +87,38 @@ namespace AstralOath.Client.Summon
             shade.color = new Color(1, 1, 1, .6f);
             shade.gameObject.SetActive(true);
 
-            var shadow = Line("GalaxyShadow", title, 50, 156, new Color32(27, 17, 80, 206));
-            shadow.fontSharedMaterial = titleInk;
-            shadow.fontStyle = FontStyles.Bold;
-            var heading = Line("GalaxyTitle", title, 55, 156, Color.white);
-            Gold(heading);
-            // 录像中字高约 47% 处有一道深金色分界。两层共用字号和字形，窄屏缩放时也能对齐。
-            var band = new GameObject("GoldBand", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
-            band.SetParent(heading.transform, false);
-            const float highlightEdge = 4.4f;
-            band.anchorMin = new Vector2(0f, .5f);
-            band.anchorMax = new Vector2(1f, .5f);
-            band.pivot = new Vector2(.5f, 1f);
-            band.sizeDelta = new Vector2(0f, heading.rectTransform.sizeDelta.y * .5f + highlightEdge);
-            band.anchoredPosition = new Vector2(0f, highlightEdge);
-            var bronze = new GameObject("GoldBase", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
-            bronze.rectTransform.SetParent(band, false);
-            bronze.rectTransform.anchorMin = Vector2.up;
-            bronze.rectTransform.anchorMax = Vector2.one;
-            bronze.rectTransform.sizeDelta = new Vector2(0f, heading.rectTransform.sizeDelta.y);
-            bronze.rectTransform.anchoredPosition = new Vector2(0f, -highlightEdge);
-            Style(bronze, textStyle, title, heading.fontSizeMax, Color.white);
-            Gold(bronze);
-            var bright = new Color32(255, 183, 54, 255);
-            var dark = new Color32(126, 58, 5, 255);
-            bronze.colorGradient = new VertexGradient(bright, bright, dark, dark);
-            Line("GalaxyTagline", tagline, -73, 34, new Color32(130, 223, 255, 255));
-            Line("GalaxyGuarantee", guarantee, -127, 40, Color.white);
+            var glow = Object.Instantiate(view.Image("lunarCount"), root, false);
+            glow.name = "MoonCount";
+            glow.rectTransform.anchorMin = glow.rectTransform.anchorMax = Vector2.right;
+            glow.rectTransform.sizeDelta = new Vector2(1458, 559.98f);
+            glow.rectTransform.anchoredPosition = new Vector2(-306, 118.7115f);
+            glow.gameObject.SetActive(true);
+
+            if (titleArt) Artwork("lunarTitle", "GalaxyTitle", root, new Vector2(151.2f, 54), .9f);
+            else Line("GalaxyTitle", title, 55, 156, new Color32(255, 214, 96, 255));
+            if (infoArt) Artwork("lunarInfo", "GalaxyInfo", root, new Vector2(151.2f, -108), .9f);
+            else
+            {
+                Line("GalaxyTagline", tagline, -73, 34, new Color32(130, 223, 255, 255));
+                Line("GalaxyGuarantee", guarantee, -127, 40, Color.white);
+            }
             Show(false);
 
+            // 复用透明美术字。key 和 name（string）是模板键与实例名，parent（Transform）为父节点，
+            // position（Vector2）为中心偏移，scale（float）为尺寸倍率。返回 Image，供页签同步选中颜色。
+            Image Artwork(string key, string name, Transform parent, Vector2 position, float scale)
+            {
+                var image = Object.Instantiate(view.Image(key), parent, false);
+                image.name = name;
+                image.rectTransform.sizeDelta = image.sprite.rect.size * scale;
+                image.rectTransform.anchoredPosition = position;
+                image.gameObject.SetActive(true);
+                return image;
+            }
+
             // 创建居中单行文本。name（string）是节点名，value（string）是文案，y 和 size（float）
-            // 分别是相对中心的纵向偏移与最大字号，color（Color）是字色。返回 GameText 供标题追加样式。
-            GameText Line(string name, string value, float y, float size, Color color)
+            // 分别是相对中心的纵向偏移与最大字号，color（Color）是字色。返回 void，仅用于非标准文案。
+            void Line(string name, string value, float y, float size, Color color)
             {
                 var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
                 rect.SetParent(stage.transform, false);
@@ -110,8 +127,7 @@ namespace AstralOath.Client.Summon
                 rect.sizeDelta = new Vector2(-358, size * 1.4f);
                 rect.anchoredPosition = new Vector2(152, y);
                 var label = rect.gameObject.AddComponent<GameText>();
-                Style(label, textStyle, value, size, color);
-                return label;
+                Style(label, pity, value, size, color);
             }
         }
 
@@ -137,32 +153,26 @@ namespace AstralOath.Client.Summon
             label.text = value;
         }
 
-        /// <summary>统一页签和主标题的金色渐变与深色轮廓。</summary>
-        /// <param name="label">GameText，要设置的标题控件。</param>
-        /// <returns>void，设置共享材质和顶点颜色。</returns>
-        private void Gold(GameText label)
-        {
-            var top = new Color32(255, 252, 160, 255);
-            var bottom = new Color32(247, 146, 0, 255);
-            label.fontSharedMaterial = titleInk;
-            label.fontStyle = FontStyles.Bold;
-            label.enableVertexGradient = true;
-            label.colorGradient = new VertexGradient(top, top, bottom, bottom);
-        }
-
         /// <summary>同步月光页签选中态和双人待机演出。</summary>
         /// <param name="visible">bool，当前选中月光召唤时传 true，切到其他卡池时传 false。</param>
         /// <returns>void，同步更新可见性及相机开关。</returns>
         internal void Show(bool visible)
         {
             if (!stage) return;
+            if (pity && stage.activeSelf != visible)
+            {
+                pity.fontSharedMaterial = visible ? lunarInk : normalInk;
+                pity.fontSizeMax = visible ? 24.85f : originalMax;
+                pity.fontSize = visible ? 24.85f : originalSize;
+                pity.rectTransform.anchoredPosition = originalPosition + (visible ? Vector2.up * 1.3f : Vector2.zero);
+            }
             stage.SetActive(visible);
             guides.Show(visible);
             if (!tab) return;
             selection.SetActive(visible);
             tab.transform.localScale = Vector3.one * (visible ? 1.1f : 1f);
             poster.color = visible ? Color.white : new Color32(160, 160, 160, 255);
-            caption.color = visible ? Color.white : new Color32(160, 160, 160, 255);
+            caption.color = poster.color;
         }
 
         /// <summary>关闭召唤窗口时释放舞台占用的资源。无参数。</summary>
@@ -175,8 +185,7 @@ namespace AstralOath.Client.Summon
                 guides.Dispose();
                 Object.Destroy(stage);
             }
-            if (caption) caption.fontSharedMaterial = caption.font.material;
-            if (titleInk) Object.Destroy(titleInk);
+            if (lunarInk) Object.Destroy(lunarInk);
             stage = null;
         }
     }

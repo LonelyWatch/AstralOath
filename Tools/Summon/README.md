@@ -1,5 +1,9 @@
 # 召唤表现资源作者
 
+## 月光召唤美术字
+
+在 [ImportSummoningArt.py](../Arena/ImportSummoningArt.py) 的参数中增加 `--moon-recording`，传入已授权的 `Screenrecorder-2026-11-18-19-54-29-795.mp4`。需要 Node.js 和 FFmpeg。[MoonLetters.mjs](MoonLetters.mjs) 先核验源文件，再从第 217.04 秒起取 19 帧，分离金色标题及蓝白说明的固定笔画，估计透明度和边缘阴影。只有两张透明文字图和来源摘要进入项目，人物与星云仍使用各自的资源。录屏压缩及边缘估计会带来像素差异。若修改说明中的保底周期或语言，应同时检查动态文案回退。
+
 ## 月光召唤待机
 
 执行 `ImpoSumPresentat4CF8.py --visual-only` 同步视觉资源并保留既有音频。加 `--check` 可以只验证。除开书演出外，读取 `portrait` 下的 `npc1026`、`npc1027` 并按从左至右的顺序生成 `moon_guides`。两人使用各自的 `idle` 循环。开场动画的枢轴旋转和缩放各有一条重复轨道，逐键确认相等后才可合并。用 `TestNativeSummon.py NativeSummonPresentation.test_requires_every_native_visual_phase_and_preserves_colors` 复核动作和开场文档。

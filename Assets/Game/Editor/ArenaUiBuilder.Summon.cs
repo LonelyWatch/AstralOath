@@ -134,8 +134,8 @@ namespace AstralOath.Editor
             binding.Add(("featuredOfferLayer", offerLayer.gameObject.AddComponent<CanvasGroup>()));
             DrawSummonSidebarShade(root);
             var top = Area(root, "Summon top bar", 0, 0, 1, 1);
-            Paint(Area(top, "Native top bar shade", 0, 0, 1, .093f), null, Black(.52f));
-            Paint(Area(top, "Native top bar rule", 0, .093f, 1, .0016f), null, new Color32(255, 255, 255, 37));
+            StyleSummonHeader(Paint(Area(top, "Native top bar shade", 0, 0, 1, 1), null, Color.white),
+                Paint(Area(top, "Native top bar rule", 0, 0, 1, 1), null, Color.white));
 
             var back = SharedHeaderBack(top);
             binding.Add(("back", back));
@@ -387,15 +387,67 @@ namespace AstralOath.Editor
             bindings.Add(("freeLabel", label));
         }
 
+        /// <summary>顶栏以柔和遮光衔接星云，分隔线从两端向中间消隐。</summary>
+        /// <param name="shade">Image，顶栏下方的黑色渐变。</param>
+        /// <param name="line">Image，原有分隔线，用于左端渐变并提供右端模板。</param>
+        /// <returns>void，原位设置顶栏图片及布局。</returns>
+        internal static void StyleSummonHeader(Image shade, Image line)
+        {
+            shade.sprite = Load<Sprite>(Arena + "Res/Textures/LobbyControls/GrowS.png");
+            shade.color = new Color32(255, 255, 255, 32);
+            shade.rectTransform.anchorMin = Vector2.up;
+            shade.rectTransform.anchorMax = Vector2.one;
+            shade.rectTransform.pivot = new Vector2(.5f, 1);
+            shade.rectTransform.sizeDelta = new Vector2(0, 167.4f);
+            shade.rectTransform.anchoredPosition = Vector2.zero;
+            SourceOverlay.Apply(shade);
+
+            line.sprite = Load<Sprite>(Home + "Res/Textures/Inventory/Growth/GrowSWhiteCcw.png");
+            line.color = new Color32(255, 255, 255, 38);
+            line.rectTransform.anchorMin = line.rectTransform.anchorMax = Vector2.up;
+            line.rectTransform.pivot = new Vector2(0, .5f);
+            line.rectTransform.sizeDelta = new Vector2(847.5f, 1.5f);
+            line.rectTransform.anchoredPosition = new Vector2(0, -99.75f);
+            SourceOverlay.Apply(line);
+            var right = Object.Instantiate(line, line.transform.parent, false).rectTransform;
+            right.name = "TopRightFade";
+            right.SetSiblingIndex(line.transform.GetSiblingIndex() + 1);
+            right.anchorMin = right.anchorMax = Vector2.one;
+            right.localScale = new Vector3(-1, 1, 1);
+        }
+
+        /// <summary>圆按钮的原始透明边缘只做一次颜色空间转换，按下时沿用相同材质。</summary>
+        /// <param name="button">GameButton，信息、暂存或设置按钮。</param>
+        /// <param name="icon">Image，按钮内的图标。</param>
+        /// <returns>void，更新常态和按下态图片及透明度。</returns>
+        internal static void StyleSummonFooter(GameButton button, Image icon)
+        {
+            PressSprites(button, SummonArt("_btn_circle_black_76"), SummonArt("_btn_circle_black_76_p"));
+            SourceOverlay.Apply((Image)button.targetGraphic);
+            icon.color = new Color32(255, 255, 255, 136);
+            SourceOverlay.Apply(icon);
+        }
+
+        /// <summary>创建底部圆按钮及随按压移动的图标。</summary>
+        /// <param name="root">RectTransform，底部容器。</param>
+        /// <param name="bindings">绑定列表，记录创建的按钮。</param>
+        /// <param name="key">string，按钮绑定键。</param>
+        /// <param name="artwork">string，图标资源名。</param>
+        /// <param name="left">float，距屏幕左侧的设计距离。</param>
+        /// <param name="centerX">float，图标中心横坐标。</param>
+        /// <param name="centerY">float，图标中心纵坐标。</param>
+        /// <param name="width">float，图标设计宽度。</param>
+        /// <param name="height">float，图标设计高度。</param>
+        /// <returns>void，写入按钮及绑定。</returns>
         private static void SummonFooterIcon(RectTransform root, List<(string Key, Object Target)> bindings,
             string key, string artwork, float left, float centerX, float centerY, float width, float height)
         {
-            var variant = QualitySettings.activeColorSpace == ColorSpace.Linear ? "_linear" : "";
+            var variant = key == "epic" && QualitySettings.activeColorSpace == ColorSpace.Linear ? "_linear" : "";
             var rect = SummonFooterButton(root, bindings, key, "_btn_circle_black_76", false, left, 19, 76, 76, variant);
             var icon = Picture(rect, "Native " + key + " icon", SummonArt(artwork),
                 (centerX - width * .5f) / 76f, (76f - centerY - height * .5f) / 76f, width / 76f, height / 76f, true);
             if (key != "epic")
-                icon.color = new Color32(255, 255, 255, QualitySettings.activeColorSpace == ColorSpace.Linear ? (byte)85 : (byte)127);
+                StyleSummonFooter(rect.GetComponent<GameButton>(), icon);
             var press = new SerializedObject(rect.GetComponent<GameButton>());
             press.FindProperty("pressedContent").objectReferenceValue = icon.rectTransform;
             press.FindProperty("pressedOffset").vector2Value = new Vector2(0, -4f * SummonCanvasScale);

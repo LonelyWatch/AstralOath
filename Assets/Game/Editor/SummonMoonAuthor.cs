@@ -42,10 +42,26 @@ namespace AstralOath.Editor
             bool Has(string key) => Enumerable.Range(0, entries.arraySize).Any(i => Key(i) == key);
             const string art = "Assets/Game/Modules/Summon/Res/Textures/";
             bool changed = false;
+            var bar = map.Require<GameButton>("help").transform.parent;
+            if (!bar.Find("TopRightFade"))
+            {
+                ArenaUiBuilder.StyleSummonHeader(bar.Find("NativeTopBarShade").GetComponent<Image>(),
+                    bar.Find("NativeTopBarRule").GetComponent<Image>());
+                foreach (var name in new[] { "info", "storage", "settings" })
+                {
+                    var button = map.Require<GameButton>(name);
+                    ArenaUiBuilder.StyleSummonFooter(button, button.GetComponentsInChildren<Image>(true)
+                        .Single(icon => icon.transform != button.transform));
+                }
+                changed = true;
+            }
             foreach (var (key, path) in new[]
             {
                 ("lunarSky", art + "MoonSky.png"),
                 ("lunarTab", art + "Panels/MoonTab.png"),
+                ("lunarTitle", art + "LunarTitle.png"),
+                ("lunarInfo", art + "LunarInfo.png"),
+                ("lunarCount", art + "Panels/MoonCount.png"),
                 ("lunarShade", "Assets/Game/Modules/Arena/Res/Textures/LobbyControls/GrowS.png")
             })
             {
@@ -68,7 +84,13 @@ namespace AstralOath.Editor
                     image.sprite = sprite;
                     changed = true;
                 }
-                if (key == "lunarShade" && AssetDatabase.GetAssetPath(image.material) != SourceOverlay.MaterialPath)
+                if (key == "lunarSky" && !image.material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"))
+                {
+                    SourceOverlay.ApplyBackdrop(image);
+                    changed = true;
+                }
+                if ((key == "lunarShade" || key == "lunarCount") &&
+                    AssetDatabase.GetAssetPath(image.material) != SourceOverlay.MaterialPath)
                 {
                     SourceOverlay.Apply(image);
                     changed = true;

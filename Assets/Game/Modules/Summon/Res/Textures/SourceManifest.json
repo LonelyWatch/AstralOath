@@ -870,6 +870,14 @@
       "height": 652
     },
     {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonCount.png",
+      "source": "img/_grow_c.png",
+      "sourceSha256": "17da0b4e001a8076c6a976c2ca8a2af813f3b5b7f86203b7fde457a7bf14ad77",
+      "outputSha256": "17da0b4e001a8076c6a976c2ca8a2af813f3b5b7f86203b7fde457a7bf14ad77",
+      "width": 108,
+      "height": 51
+    },
+    {
       "asset": "Assets/Game/Modules/Summon/Res/Textures/Panels/MoonTag.png",
       "source": "img/renew_main_hud_btn_deco_special.png",
       "sourceSha256": "c8821db81239de0f875acbf8441a9fc6e55eb78cd46bd3cc6c1832618147bf35",
@@ -1011,6 +1019,22 @@
       "outputSha256": "a705ee8221606c079c61b2bcb0e2e79dcd7aff42dbd8f719465afe1cd6b17b13",
       "width": 356,
       "height": 174
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/LunarTitle.png",
+      "source": "MoonlightZhHans@217.04-220.14",
+      "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
+      "outputSha256": "80083ad0ea8ae12f2bd8d9d37160df04ae1dd2c934836487d5b1f100cd018678",
+      "width": 724,
+      "height": 220
+    },
+    {
+      "asset": "Assets/Game/Modules/Summon/Res/Textures/LunarInfo.png",
+      "source": "MoonlightZhHans@217.04-220.14",
+      "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
+      "outputSha256": "0cba99ffea1ffc03c17cfb2437983ad7840ee352392d63569b45869e370c760d",
+      "width": 1000,
+      "height": 160
     }
   ],
   "referenceLayouts": [

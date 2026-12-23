@@ -2,7 +2,7 @@
 
 ## 月光召唤界面
 
-`ImportSummoningArt.py` 按 `banner/gacha_bg_moonlight.png` 和 `banner/banner_moonlight_summon.png` 的来源记录生成独立星云大图和面板页签。用 `--source` 传入只读素材总目录，加 `--check` 只核验。Unity 中执行 `AstralOath.Editor.SummonMoonAuthor.Generate` 为已有召唤窗口补齐绑定。底部沿用既有渐变图与通用透明度校正材质。
+`ImportSummoningArt.py` 按 `banner/gacha_bg_moonlight.png` 和 `banner/banner_moonlight_summon.png` 的来源记录生成独立星云大图和面板页签。用 `--source` 传入只读素材总目录，加 `--check` 只核验。Unity 中执行 `AstralOath.Editor.SummonMoonAuthor.Generate` 为已有召唤窗口补齐绑定。底部沿用既有渐变图与通用透明度校正材质，剩余次数下方使用 `_grow_c`。简中美术字默认核对已归档字图的 SHA-256。需要重新生成时增加 `--moon-recording` 并指定[简中录屏](../Summon/README.md#月光召唤美术字)。
 
 ## 百关防守配置
 

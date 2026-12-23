@@ -12,6 +12,8 @@ if __name_paths is None or __names_pathlib.Path(__name_paths.__file__).resolve()
     __names_spec.loader.exec_module(__name_paths)
 __name_paths.install_modules()
 import argparse
+import base64
+import subprocess
 import csv
 import io
 import json
@@ -210,6 +212,7 @@ def moon_art(root, check):
     # Keep large images and the original PMA page standalone. Only the small overlays belong to Panels.
     images = [import_sprite(root, f"img/{name}.png", SUMMON / "Res/Textures" / dest, check) for name, dest in (
         ("gacha_special_bg_1", "GachaSpecialBg1.png"),
+        ("_grow_c", "Panels/MoonCount.png"),
         ("renew_main_hud_btn_deco_special", "Panels/MoonTag.png"),
         ("cm_icon_etczoomer_b", "Panels/MoonZoom.png"),
         ("_bar_28", "Panels/MoonDivider.png"),
@@ -228,10 +231,12 @@ def manifest(dest, root, layouts, assets, check):
     write(dest, (json.dumps(recorded, ensure_ascii=False, indent=2) + "\n").encode(), check)
     metadata(dest, check, TEXT_IMPORTER)
 
+# 根据命令行选项导入或核验召唤素材。无函数参数，返回 None，校验不通过时抛出异常。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path("D:/sevenepic"))
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--moon-recording", type=Path, help="Original Simplified Chinese capture for rebuilding the moonlight lettering")
     opts = parser.parse_args()
     root = (opts.source / SOURCE_FOLDER).resolve(strict=True)
     rows = csv.DictReader((__name_paths.read_path(REPO / "Config/Tables/artifact_templates.csv")).open(encoding="utf-8"))
@@ -265,6 +270,29 @@ def main():
     for name in ("token_ticket_rare", "token_rarecoin", "token_hero2", "token_ticket_moon", "token_ticket_special", "token_crystal"):
         artwork.append(import_sprite(root, f"item/{name}.png", SUMMON / "Res/Textures" / (name + ".png"), opts.check))
     artwork.extend(moon_art(root, opts.check))
+    # 原始美术字只有韩日资源。简中按同一布局从指定录屏恢复两张透明字图。
+    # 未传录屏时核对归档字图哈希，不能用新语言或其他录像无声覆盖现有素材。
+    capture = None
+    if opts.moon_recording:
+        capture = json.loads(subprocess.check_output(
+            ["node", str(REPO / "Tools/Summon/MoonLetters.mjs"), str(opts.moon_recording.resolve(strict=True))],
+            timeout=45))
+    for name, width, height, expected in (
+        ("LunarTitle", 724, 220, "80083ad0ea8ae12f2bd8d9d37160df04ae1dd2c934836487d5b1f100cd018678"),
+        ("LunarInfo", 1000, 160, "0cba99ffea1ffc03c17cfb2437983ad7840ee352392d63569b45869e370c760d"),
+    ):
+        dest = SUMMON / "Res/Textures" / (name + ".png")
+        contents = base64.b64decode(capture[name]) if capture else dest.read_bytes()
+        if digest(contents) != expected:
+            raise ValueError(f"Unverified localized lettering: {name}")
+        write(dest, contents, opts.check)
+        importer = texture_importer(dest, sprite=True)
+        importer = re.sub(r"(?m)^(\s+textureCompression:) \d+$", r"\1 0", importer)
+        importer = re.sub(r"(?m)^  userData:.*$", "  userData: AstralOath.ImportOverride", importer)
+        metadata(dest, opts.check, importer)
+        artwork.append({"asset": dest.relative_to(REPO).as_posix(), "source": "MoonlightZhHans@217.04-220.14",
+                        "sourceSha256": "9abb843f3bbaab81a545c913713f09b752adcc72850dd054ae62fbcc13c923d6",
+                        "outputSha256": expected, "width": width, "height": height})
     manifest(SUMMON / "Res/Textures/source-manifest.json", root, LAYOUTS[:-2], artwork, opts.check)
     print(f"{'Verified' if opts.check else 'Imported'} {len(artwork)} native UI images and {len(portraits)} artifact cards.")
 

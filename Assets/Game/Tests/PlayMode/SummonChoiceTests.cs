@@ -375,6 +375,8 @@ namespace AstralOath.Client.Tests
             var ui = new Screen(page, render);
             yield return null;
             yield return null;
+            var hint = page.map.Require<GameText>("pity");
+            var initialStyle = (hint.fontSharedMaterial, hint.fontSizeMax, hint.rectTransform.anchoredPosition);
             var galaxy = ui.Visible("GalaxyTab");
             Assert.That(galaxy, Is.Not.Null, "The galaxy tab is available without a featured hero.");
             ui.Click(galaxy.GetComponent<GameButton>());
@@ -382,13 +384,32 @@ namespace AstralOath.Client.Tests
             yield return null;
             ui.Capture("Galaxy");
             Assert.That(ui.Visible("GalaxyStage"), Is.Not.Null);
-            Assert.That(ui.Visible("GalaxyTitle").GetComponent<GameText>().text, Is.EqualTo("月光召唤"));
-            Assert.That(ui.Visible("GalaxyTabTitle").GetComponent<GameText>().text, Is.EqualTo("月光召唤"));
+            var heading = ui.Visible("GalaxyTitle").GetComponent<Image>();
+            Assert.That(heading, Is.Not.Null, "简中月光召唤应使用录屏中的书法标题");
+            Assert.That(heading.sprite.name, Is.EqualTo("LunarTitle"));
+            Assert.That(ui.Visible("GalaxyTabTitle").GetComponent<Image>().sprite, Is.SameAs(heading.sprite));
+            Assert.That(ui.Visible("GalaxyInfo").GetComponent<Image>().sprite.name, Is.EqualTo("LunarInfo"));
+            Assert.That(heading.raycastTarget, Is.False);
+            Assert.That(ui.Visible("GoldBase"), Is.Null);
             var backdrop = ui.Visible("MoonSky");
             Assert.That(backdrop, Is.Not.Null, "月光召唤需要独立的星云背景");
             var sky = backdrop.GetComponent<Image>();
             Assert.That(sky.sprite.name, Is.EqualTo("MoonSky"));
-            Assert.That(sky.color, Is.EqualTo(Color.white));
+            Assert.That((Color32)sky.color, Is.EqualTo(new Color32(249, 249, 251, 255)));
+            Assert.That(sky.material.IsKeywordEnabled("REFERENCE_BLACK_LEVEL"), Is.True);
+            Assert.That(ui.Visible("MoonCount").GetComponent<Image>().sprite.name, Is.EqualTo("MoonCount"));
+            var line = ui.Visible("NativeTopBarRule").GetComponent<Image>();
+            Assert.That(line.sprite.name, Is.EqualTo("GrowSWhiteCcw"));
+            Assert.That(line.rectTransform.anchorMax, Is.EqualTo(Vector2.up));
+            Assert.That(ui.Visible("TopRightFade").transform.localScale.x, Is.EqualTo(-1f));
+            foreach (var key in new[] { "info", "storage", "settings" })
+            {
+                var button = page.map.Require<GameButton>(key);
+                Assert.That(button.targetGraphic.material.name, Is.EqualTo("SourceOverlay"));
+                Assert.That(((Image)button.targetGraphic).sprite.name, Is.EqualTo("BtnCircleBlack76"));
+                Assert.That(button.spriteState.pressedSprite.name, Is.EqualTo("BtnCircleBlack76P"));
+            }
+            Assert.That(ui.Text("pity"), Does.Contain("4~5★月光英雄").And.Contain("6次"));
             Assert.That(sky.raycastTarget, Is.False);
             Assert.That(galaxy.GetComponentsInChildren<Image>().Any(image => image.sprite && image.sprite.name == "MoonTab"), Is.True);
             var guides = ui.Visible("MoonGuides").GetComponent<RawImage>();
@@ -447,6 +468,8 @@ namespace AstralOath.Client.Tests
             yield return page.WaitForBanner();
             yield return null;
             Assert.That(ui.Visible("GalaxyStage"), Is.Null);
+            Assert.That((hint.fontSharedMaterial, hint.fontSizeMax, hint.rectTransform.anchoredPosition),
+                Is.EqualTo(initialStyle), "月光召唤的文字样式不能改变神秘召唤");
             ui.VerifyPair("仆人克萝爱", "不法之徒克罗泽");
             Assert.That(ui.Text("singlePrice"), Is.EqualTo("50"));
             Assert.That(ui.Text("moonBalance"), Is.EqualTo("30"));

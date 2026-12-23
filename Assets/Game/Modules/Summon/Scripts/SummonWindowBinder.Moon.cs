@@ -66,8 +66,10 @@ namespace AstralOath.Client.Summon
                 galaxyTab = Object.Instantiate(normal, normal.transform.parent, false);
                 galaxyTab.name = "GalaxyTab";
                 galaxyTab.onClick.AddListener(() => RunClick(_ => ChooseBanner(galaxyId), false));
+                bool chinese = locale.TextLocale == "zh-Hans";
                 galaxyStage = new GalaxyStage(view, galaxyTab, galaxy.title, L("galaxy.tagline"),
-                    F("galaxy.cycle", galaxy.bonusAfter), presentation);
+                    F("galaxy.cycle", galaxy.bonusAfter), chinese && galaxy.title == L("galaxy.title"),
+                    chinese && galaxy.bonusAfter == 20, presentation);
             }
             galaxyTab.gameObject.SetActive(true);
             galaxyTab.interactable = true;
