@@ -77,12 +77,16 @@ public sealed class MailTests
         await app.StopAsync(timeout.Token);
     }
 
+    // 无参数，返回 void。检查管理页嵌入的物品、模板和月光自选箱展示名称与实际键一致。
     [Fact]
     public void CatalogIncludesKnownResourcesAndTemplatesWithoutFilePaths()
     {
         var catalog = JsonSerializer.SerializeToElement(AdminMail.Catalog(), JsonSerializerOptions.Web);
         Assert.Equal("undying-memory", catalog.GetProperty("realmId").GetString());
         var resources = catalog.GetProperty("resources").EnumerateArray().ToArray();
+        var box = Assert.Single(resources, x => x.GetProperty("key").GetString() == "moonlight_hero_choice");
+        Assert.Equal("material", box.GetProperty("kind").GetString());
+        Assert.Equal("5★月光英雄自选箱", box.GetProperty("name").GetString());
         Assert.Contains(resources, x => x.GetProperty("key").GetString() == "freeCovenant");
         Assert.Contains(resources, x => x.GetProperty("kind").GetString() == "bundle");
         Assert.Contains(resources, x => x.GetProperty("kind").GetString() == "hero" &&

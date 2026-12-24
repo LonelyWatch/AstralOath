@@ -18,7 +18,7 @@
     {"kind":"material","key":"epicCharm","name":"传说神器强化石","icon":"charm_artifact_3"},
     {"kind":"material","key":"bottle","name":"知识粉末瓶","icon":"bottle"},
     {"kind":"material","key":"powder","name":"知识粉末","icon":"powder"},
-    {"kind":"material","key":"moonlight_hero_choice","name":"5★月光英雄自选书","icon":"sp_heromselect_3","stars":5},
+    {"kind":"material","key":"moonlight_hero_choice","name":"5★月光英雄自选箱","icon":"sp_heromselect_3","stars":5},
     {"kind":"energy","key":"energy","name":"行动力","icon":"to_stamina"},
     {"kind":"hero","key":"c1001","name":"拉斯","icon":"c1001_s"},
     {"kind":"hero","key":"c1005","name":"梅赛德丝","icon":"c1005_s"},

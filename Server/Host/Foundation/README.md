@@ -1,6 +1,8 @@
 # 服务端共享支持
 
-迁移 [086MoonlightChoice.sql](Migrations/086MoonlightChoice.sql) 登记[5★月光英雄自选书](../Inventory/README.md#5月光英雄自选书)，沿用背包物品表和自选事务。需同步更新 Host 与 Admin 内嵌目录，实际发放由管理员在邮件活动中配置。
+迁移 [087MoonlightBox.sql](Migrations/087MoonlightBox.sql) 将原默认背包名称统一为「5★月光英雄自选箱」。保留物品键、库存、投递记录及冻结附件。旧活动按[邮件目录说明](../../../Config/Mail/README.md#新手月光自选)原位更新。
+
+迁移 [086MoonlightChoice.sql](Migrations/086MoonlightChoice.sql) 登记[月光英雄自选道具](../Inventory/README.md#5月光英雄自选箱)，沿用背包物品表和自选事务。需同步更新 Host 与 Admin 内嵌目录，实际发放由管理员在邮件活动中配置。
 
 迁移 [085MerurinRewards.sql](Migrations/085MerurinRewards.sql) 更新[梅露铃普通签到](../../../Config/Attendance/README.md#梅露铃的签到奖励)的默认 28 格，保留领取流水和另行修改的格子。
 

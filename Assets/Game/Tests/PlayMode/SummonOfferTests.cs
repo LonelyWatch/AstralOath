@@ -376,18 +376,22 @@ namespace AstralOath.Client.Tests
             }
         }
 
-        /// <summary>无参数。返回 IEnumerator，验证自选预览、取消二次确认、重复点击、月光演出和收尾不启用连抽。</summary>
+        private static readonly Vector2Int[] ChoiceSizes = { Source, new(2464, 1200), new(1536, 1152) };
+
+        /// <summary>参数 size 为待验证的窗口分辨率。返回 IEnumerator，验证弹板、取消、重复点击与独立获得演出。</summary>
         [UnityTest, Timeout(45000)]
-        public IEnumerator MoonlightChoicePreviewsSixAndRevealsOnlyTheConfirmedHero()
+        public IEnumerator MoonlightChoicePreviewsSixAndRevealsOnlyTheConfirmedHero([ValueSource(nameof(ChoiceSizes))] Vector2Int size)
         {
-            using var render = new AnchorRenderScope(Source);
+            using var render = new AnchorRenderScope(size);
             using var page = new Page(null, render, SummonClarityTests.Chinese(), choiceOnly: true);
             var options = new ChoiceBoxOptions { kind = "hero", itemId = "moonlight_hero_choice", quantity = 1,
                 templateIds = new[] { "c2007", "c2012", "c2047", "c1022", "c2006", "c2050" } };
             var pending = new TaskCompletionSource<ChoiceBoxReceipt>();
             int attempts = 0;
             string confirmed = null;
-            var show = page.binder.OpenMoonlightBookAsync(page.scope, options, new[] { "c2050" }, (id, token) =>
+            var bag = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
+            var template = bag.GetComponent<BindingMap>().Require<GameObject>("transferPrompt");
+            var show = page.binder.OpenMoonlightBookAsync(page.scope, options, new[] { "c2050" }, template, (id, token) =>
             {
                 attempts++;
                 confirmed = id;
@@ -405,14 +409,25 @@ namespace AstralOath.Client.Tests
             stage.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
             Assert.That(attempts, Is.Zero);
             Capture(render, "MoonlightBookConfirm");
-            var backing = stage.Find("Confirmation/Plate");
-            Assert.That(backing, Is.Not.Null, "确认信息需要独立的深色底板，避免底层的英雄姓名穿透。");
-            Assert.That(backing.GetComponent<Image>().color.a, Is.GreaterThanOrEqualTo(.95f));
-            Assert.That(backing.GetSiblingIndex(), Is.LessThan(stage.Find("Confirmation/Dialog").GetSiblingIndex()));
-            stage.Find("Confirmation/Cancel").GetComponent<GameButton>().onClick.Invoke();
+            var modal = stage.parent.Find("Confirmation");
+            Assert.That(modal, Is.Not.Null, "确认弹板应在全屏层，独立于缩放的选人面板。");
+            var confirmation = modal.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
+            var sourcePanel = bag.GetComponent<BindingMap>().Require<BindingMap>("transferQuestion");
+            Assert.That(confirmation, Is.Not.SameAs(sourcePanel));
+            foreach (string key in new[] { "cancel", "confirm" })
+                Assert.That(confirmation.Require<GameButton>(key).image.sprite, Is.SameAs(sourcePanel.Require<GameButton>(key).image.sprite));
+            Assert.That(((RectTransform)confirmation.transform).rect.width, Is.EqualTo(((RectTransform)modal).rect.width).Within(1f));
+            Assert.That(confirmation.Require<GameText>("title").text, Is.EqualTo("5★月光英雄自选箱"));
+            Assert.That(stage.Find("Heading").GetComponent<GameText>().text, Is.EqualTo("5★月光英雄自选箱"));
+            Assert.That(confirmation.Require<GameText>("body").text, Does.Contain("幻影的泰妮布里雅"));
+            Assert.That(confirmation.Require<GameText>("cancelLabel").text, Is.EqualTo("取消"));
+            Assert.That(confirmation.Require<GameText>("confirmLabel").text, Is.EqualTo("确认"));
+            Assert.That(((RectTransform)modal).rect.size, Is.EqualTo(((RectTransform)stage.parent).rect.size));
+            confirmation.Require<GameButton>("cancel").onClick.Invoke();
+            Assert.That(modal.gameObject.activeSelf, Is.False);
             Assert.That(attempts, Is.Zero);
             stage.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
-            var confirm = stage.Find("Confirmation/Confirm").GetComponent<GameButton>();
+            var confirm = confirmation.Require<GameButton>("confirm");
             confirm.onClick.Invoke();
             confirm.onClick.Invoke();
             Assert.That(attempts, Is.EqualTo(1));

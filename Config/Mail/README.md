@@ -4,7 +4,9 @@
 
 ## 新手月光自选
 
-在后台邮件活动中使用 `registeredLogin` 和注册时间条件，附件选 `material:moonlight_hero_choice`，数量填 1。活动由管理员发布，数据库迁移只登记物品。一个账号在本区服同一活动下最多收到一封，实际领取后增加背包里的自选书。发件前需应用 [086 迁移](../../Server/Host/Foundation/Migrations/086MoonlightChoice.sql) 并更新 Host 和 Admin 的内嵌邮件目录。图标为 `sp_heromselect_3`，邮件目录的 `stars` 指定物品显示星级。详见[六人名单及兑换](../../Server/Host/Inventory/README.md#5月光英雄自选书)。
+在后台邮件活动中使用 `registeredLogin` 和注册时间条件，附件选 `material:moonlight_hero_choice`，数量填 1。活动由管理员发布，数据库迁移只登记物品。一个账号在本区服同一活动下最多收到一封，实际领取后增加背包里的「5★月光英雄自选箱」。发件前需应用至 [087 迁移](../../Server/Host/Foundation/Migrations/087MoonlightBox.sql) 并更新 Host 和 Admin 的内嵌邮件目录。图标为 `sp_heromselect_3`，邮件目录的 `stars` 指定物品显示星级。详见[六人名单及兑换](../../Server/Host/Inventory/README.md#5月光英雄自选箱)。
+
+已有注册活动需在管理页打开原活动，按需更新标题或正文，预览确认附件已显示新名称，再以原编号和当前版本保存。保留原触发方式、时间条件和启用状态。新投递采用更新后的名称，已有投递和排队附件保留原快照，可照常领取。重新创建活动会产生新的活动编号和投递记录。
 
 ## 每日任务奖励
 

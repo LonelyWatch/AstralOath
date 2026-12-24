@@ -19,12 +19,12 @@ internal sealed record RookieChoiceReceipt(string RequestId, string ItemId, stri
 
 internal sealed partial class InventoryStore
 {
-    internal const string MoonlightChoiceBook = "moonlight_hero_choice";
+    internal const string MoonlightChoiceBox = "moonlight_hero_choice";
 
     // string itemId 为背包物品键。返回 string，表示发放英雄还是神器，未登记的自选物品拒绝使用。
     private static string ChoiceKind(string itemId) => itemId switch
     {
-        MoonlightChoiceBook or "rookie_hero_choice" or "heroTicket45" or "heroTicket5" => "hero",
+        MoonlightChoiceBox or "rookie_hero_choice" or "heroTicket45" or "heroTicket5" => "hero",
         "rookie_artifact_choice" or "artifactTicket5" => "artifact",
         _ => throw new EntryProblem(404, "choice_not_found")
     };
@@ -33,7 +33,7 @@ internal sealed partial class InventoryStore
     // 返回 string[] 供预览和兑换共用，固定六人名单不完整时拒绝兑换，防止发错角色。
     private static string[] ChoiceTemplates(SummonCatalog catalog, string itemId) => itemId switch
     {
-        MoonlightChoiceBook => catalog.MoonlightChoiceCandidates.Length == 6
+        MoonlightChoiceBox => catalog.MoonlightChoiceCandidates.Length == 6
             ? catalog.MoonlightChoiceCandidates : throw new EntryProblem(503, "invalid_ticket_pool"),
         "heroTicket45" => catalog.HeroTicketCandidates(),
         "rookie_hero_choice" or "heroTicket5" => catalog.WishHeroCandidates,

@@ -11,12 +11,13 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MailTooltipTests
     {
-        // 核对月光自选书在邮件、背包和奖励中的原图、背景与说明。无参数，返回 void，任一引用不符时断言失败。
+        // 核对月光自选箱在邮件、背包和奖励中的原图、背景与说明。无参数，返回 void，任一引用不符时断言失败。
         [Test]
         public void MoonlightChoiceUsesTheSharedFiveStarBook()
         {
             var catalog = Newtonsoft.Json.Linq.JObject.Parse(global::AstralOath.Editor.NameFiles.ReadAllText("Config/Mail/Catalog.json"));
             var reward = catalog["resources"].ToObject<MailReward[]>().Single(r => r.key == "moonlight_hero_choice");
+            Assert.That(reward.name, Is.EqualTo("5★月光英雄自选箱"));
             Assert.That(reward.icon, Is.EqualTo("sp_heromselect_3"));
             var art = AssetDatabase.LoadAssetAtPath<Home.RookieRewardArt>("Assets/Game/Modules/Home/Res/Attendance/RookieRewardArt.asset");
             var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/SpHeromselect3.png");

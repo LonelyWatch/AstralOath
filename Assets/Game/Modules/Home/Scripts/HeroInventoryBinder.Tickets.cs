@@ -14,13 +14,13 @@ namespace AstralOath.Client.Home
         public IAssetService ChoiceAssets { private get; set; }
         public Func<ChoiceBoxReceipt,CancellationToken,Task> TicketReceived { private get; set; }
         public Func<string,string> ArtifactChoiceName { private get; set; }
-        public Func<ChoiceBoxOptions, string[], Func<string,CancellationToken,Task<ChoiceBoxReceipt>>,
+        public Func<ChoiceBoxOptions, string[], GameObject, Func<string,CancellationToken,Task<ChoiceBoxReceipt>>,
             CancellationToken,Task> OpenMoonlightBook { private get; set; }
         private BindingScope ticketWindow;
         // Keep the operation through uncertain transport failures and re-opening the same item.
         private readonly Dictionary<string,ChoiceBoxRequest> ticketRequests=new();
 
-        /// <summary>参数 itemId 为自选书或随机券编号，chosen 为选中的模板或 random，ct 随窗口取消。
+        /// <summary>参数 itemId 为自选箱或随机券编号，chosen 为选中的模板或 random，ct 随窗口取消。
         /// 返回 Task&lt;ChoiceBoxReceipt&gt;，服务端确认后才能开始展示。网络中断时重试复用原操作编号。</summary>
         private async Task<ChoiceBoxReceipt> RedeemTicket(string itemId, string chosen, CancellationToken ct)
         {
@@ -75,7 +75,7 @@ namespace AstralOath.Client.Home
                     ChoiceBoxReceipt granted = null;
                     try
                     {
-                        await OpenMoonlightBook(options, owned, async (id, token) =>
+                        await OpenMoonlightBook(options, owned, overlay, async (id, token) =>
                             granted = await RedeemTicket(item.itemId, id, token), ct);
                     }
                     finally

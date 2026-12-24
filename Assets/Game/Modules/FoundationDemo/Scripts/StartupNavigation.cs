@@ -440,7 +440,7 @@ namespace AstralOath.Client.FoundationDemo
                     TransferReward = ShowTransferReward,
                     ChoiceAssets = assets,
                     ArtifactChoiceName = id => artifactArt?.Find(id)?.template.Name,
-                    OpenMoonlightBook = async (options, owned, redeem, ct) =>
+                    OpenMoonlightBook = async (options, owned, confirmationTemplate, redeem, ct) =>
                     {
                         using var book = new BindingScope(ct);
                         var window = pages.Summon.Get();
@@ -455,7 +455,7 @@ namespace AstralOath.Client.FoundationDemo
                             effects.Result, assets, locale, ReturnHome);
                         choice.OpenInformation = (hero, id, cancel) =>
                             OpenCatalogInformationAsync(hero, id, cancel, heroStars: 5);
-                        await choice.OpenMoonlightBookAsync(book, options, owned, async (id, cancel) =>
+                        await choice.OpenMoonlightBookAsync(book, options, owned, confirmationTemplate, async (id, cancel) =>
                         {
                             var granted = await redeem(id, cancel);
                             firstReads.ReconcileInventories();

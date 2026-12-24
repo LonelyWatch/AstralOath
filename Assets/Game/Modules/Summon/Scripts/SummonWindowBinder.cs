@@ -1057,7 +1057,7 @@ namespace AstralOath.Client.Summon
             rewardAudio = null;
         }
 
-        /// <summary>参数 scope 是本次窗口的资源和事件生命周期。返回 void，给卡池和自选书绑定同一套揭晓动作、台词及跳过按钮。</summary>
+        /// <summary>参数 scope 是本次窗口的资源和事件生命周期。返回 void，给卡池和自选箱绑定同一套揭晓动作、台词及跳过按钮。</summary>
         private void BindReveal(BindingScope scope)
         {
             player = presentation.CreatePlayer(view.Effects, view.Audio);

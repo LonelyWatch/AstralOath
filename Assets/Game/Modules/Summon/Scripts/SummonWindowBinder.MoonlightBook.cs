@@ -15,12 +15,12 @@ namespace AstralOath.Client.Summon
     public sealed partial class SummonWindowBinder
     {
         /// <summary>
-        /// 参数 scope 是背包子窗口生命周期，options 是服务端自选书候选，owned 为持有的英雄模板，
-        /// redeem 用已确认的英雄编号和取消令牌向背包兑换。返回 Task，在取消选择或获得演出结束时完成。
+        /// 参数 scope 是背包子窗口生命周期，options 是服务端自选箱候选，owned 为持有的英雄模板，
+        /// confirmationTemplate 为背包内含通用确认预制的遮罩，redeem 用已确认的英雄编号和取消令牌向背包兑换。返回 Task，在取消选择或获得演出结束时完成。
         /// 不打开卡池，不改抽卡请求、保底或历史。
         /// </summary>
         public async Task OpenMoonlightBookAsync(BindingScope scope, ChoiceBoxOptions options, string[] owned,
-            Func<string, CancellationToken, Task<ChoiceBoxReceipt>> redeem)
+            GameObject confirmationTemplate, Func<string, CancellationToken, Task<ChoiceBoxReceipt>> redeem)
         {
             var ids = options?.templateIds;
             if (options?.itemId != HeroInventoryApi.MoonlightChoiceBook || options.kind != "hero" || options.quantity < 1 ||
@@ -104,7 +104,10 @@ namespace AstralOath.Client.Summon
             var list = GroupBox(stage,"Roster",296,13,533,338);
             var checks = new GameObject[ids.Length];
             var stateLabel = GroupLabel(stage,"Status","",18,295,-181,525,32);
-            var popup = GroupBox(stage,"Confirmation",0,0,1280,720);
+            // 在全屏层克隆背包的遮罩和 SourceConfirmation，保留原来的图层、按钮和布局。
+            var popup = UnityEngine.Object.Instantiate(confirmationTemplate, layer, false);
+            popup.name = "Confirmation";
+            popup.SetActive(false);
             for (int i = 0; i < ids.Length; i++)
             {
                 var hero = heroes[ids[i]];
@@ -123,23 +126,24 @@ namespace AstralOath.Client.Summon
                 for (int n = 0; n < 5; n++) GroupImage(tile.transform,"Grade",presentation.groupStar,-35+n*17.5f,-29,21,21);
                 GroupLabel(tile.transform,"Label",hero.name,17,0,-56,155,29);
             }
-            var blocker = GroupImage(popup,"Mask",null,0,0,4096,2400);
-            blocker.color = new Color32(0,0,0,175);
-            blocker.raycastTarget = true;
-            GroupImage(popup,"Plate",null,0,0,687,329).color = new Color32(0,4,15,255);
-            GroupImage(popup,"Dialog",presentation.groupFrame,0,0,705,346).type = Image.Type.Sliced;
-            GroupLabel(popup,"Heading",L("book.title"),27,0,120,620,47).fontStyle = FontStyles.Bold;
-            GroupImage(popup,"Rule",presentation.groupRule,0,82,634,10).type = Image.Type.Sliced;
-            var prompt = GroupLabel(popup,"Question","",23,0,17,650,91);
-            prompt.enableWordWrapping = true;
-            GroupButton(popup,"Cancel",L("button.cancel"),false,-144,-102,255,66,_ =>
+            var panel = popup.GetComponentInChildren<BannerTextLayout>(true).GetComponent<BindingMap>();
+            panel.Require<GameText>("title").text = L("book.title");
+            panel.Require<GameText>("cancelLabel").text = L("button.cancel");
+            panel.Require<GameText>("confirmLabel").text = L("group.confirm");
+            var prompt = panel.Require<GameText>("body");
+            prompt.margin = Vector4.zero;
+            prompt.richText = false;
+            var cancelButton = panel.Require<GameButton>("cancel");
+            var confirmButton = panel.Require<GameButton>("confirm");
+            cancelButton.interactable = confirmButton.interactable = true;
+            cancelButton.BindForWindow(choice, () =>
             {
-                if (!posting) popup.gameObject.SetActive(false);
-                return Task.CompletedTask;
-            }).image.sprite = presentation.groupBrown;
-            GroupButton(popup,"Confirm",L("group.confirm"),true,144,-102,255,66,async ct =>
+                if (!posting) popup.SetActive(false);
+            });
+            confirmButton.BindBack(choice, async () =>
             {
                 if (posting || done.Task.IsCompleted) return;
+                var ct = choice.Token;
                 posting = true;
                 try
                 {
@@ -156,7 +160,6 @@ namespace AstralOath.Client.Summon
                     prompt.text = locale.Resolve("shop.ticket.retry");
                 }
             });
-            popup.gameObject.SetActive(false);
             GroupButton(stage,"Cancel",L("button.cancel"),false,151,-251,242,67,_ =>
             {
                 if (!posting) done.TrySetResult(null);
@@ -165,16 +168,16 @@ namespace AstralOath.Client.Summon
             GroupButton(stage,"Choose",L("book.choose"),true,424,-251,257,67,_ =>
             {
                 prompt.text = F("book.confirm", current.name);
-                popup.SetAsLastSibling();
-                popup.gameObject.SetActive(true);
+                popup.transform.SetAsLastSibling();
+                popup.SetActive(true);
                 return Task.CompletedTask;
             });
             Select(0);
 
-            // 参数 index 为服务器候选列表下标。返回 void，仅切换预览，不消耗自选书。
+            // 参数 index 为服务器候选列表下标。返回 void，仅切换预览，不消耗自选箱。
             void Select(int index)
             {
-                if (posting || popup.gameObject.activeSelf) return;
+                if (posting || popup.activeSelf) return;
                 current = heroes[ids[index]];
                 for (int i = 0; i < checks.Length; i++) checks[i].SetActive(i == index);
                 name.text = current.name;
