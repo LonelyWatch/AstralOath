@@ -318,6 +318,7 @@ namespace AstralOath.Client.Tests
             if(box)
             {
                 ClickVisibleCenter(box,"select");
+                Assert.That(bag.Require<GameButton>("use").gameObject.activeInHierarchy, Is.True, "签到英雄券必须可以直接使用。");
                 yield return Capture("bag-box-detail",2464,1200);
                 var inspect=box.Require<GameButton>("select").GetComponent<GameLongPress>();
                 var cursor=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=10};

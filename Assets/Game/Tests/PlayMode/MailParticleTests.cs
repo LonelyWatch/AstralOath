@@ -93,7 +93,7 @@ namespace AstralOath.Client.Tests
             if (centered)
             {
                 Assert.That(File.Exists(before), Is.True, "Keep the actual old-source Before before changing the pool.");
-                Compare(JObject.Parse(File.ReadAllText(before)), proof);
+                Compare(JObject.Parse(File.ReadAllText(before)), proof, original);
             }
             Assert.That(centered, Is.True, "The complete210-particle Before JSON has been written; migrate only particle anchors and the existing FX position writer.");
         }
@@ -134,9 +134,20 @@ namespace AstralOath.Client.Tests
             rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
-        static void Compare(JObject before, JObject after)
+        // before、after 为迁移前后完整采样，original 是预制中的粒子图像。返回 void，逐个核对全部粒子组件和运行时顶点。
+        static void Compare(JObject before, JObject after, Image[] original)
         {
-            Assert.That(JToken.DeepEquals(before["sourceDocumentsExceptParticleAnchors"], after["sourceDocumentsExceptParticleAnchors"]), Is.True, "Only210 RT anchorMin/anchorMax fields may change; preserve all IDs, pivot, FX graphics and other Mail nodes.");
+            // 附件已改为嵌套预制。只对粒子自身的所有节点和组件要求序列化内容不变，邮件行另有布局用例。
+            foreach(var particle in original)
+            {
+                foreach(var part in particle.GetComponents<Component>().Cast<Object>().Append(particle.gameObject))
+                {
+                    string id=Id(part);
+                    string hash=(string)before["sourceDocumentsExceptParticleAnchors"][id];
+                    Assert.That(hash,Is.Not.Null,id);
+                    Assert.That((string)after["sourceDocumentsExceptParticleAnchors"][id],Is.EqualTo(hash),id);
+                }
+            }
             Assert.That((string)after["metaSha256"], Is.EqualTo((string)before["metaSha256"]));
             Assert.That((string)after["prefabGuid"], Is.EqualTo((string)before["prefabGuid"]));
             Assert.That((string)after["emitterDataSha256"], Is.EqualTo((string)before["emitterDataSha256"]));

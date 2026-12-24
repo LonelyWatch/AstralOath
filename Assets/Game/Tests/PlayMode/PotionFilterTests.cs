@@ -29,6 +29,51 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ActualPromotionPickerKeepsTheStarsFilterAndReleasesClosedListeners() => Run(false);
 
+        /// <summary>无参数。返回逐帧测试，验证自选箱只用服务端候选，首帧头像齐全，切换排序时复用头像。</summary>
+        [UnityTest]
+        public IEnumerator HeroChoiceShowsAllUnownedCandidatesTogetherAndReusesTiles()
+        {
+            using var fixture = new Fixture();
+            var opening = fixture.Open(false);
+            while (!opening.IsCompleted) yield return null;
+            opening.GetAwaiter().GetResult();
+            var options = new ChoiceBoxOptions { itemId = "rookie_hero_choice", kind = "hero", quantity = 1, templateIds = new[] { "c1007", "c1017", "c1008" } };
+            typeof(HeroInventoryBinder).GetField("bagItem", Members).SetValue(fixture.Binder, new HeroGrowthItem
+                { itemId = options.itemId, action = "choice", name = "5★英雄自选箱", quantity = 1 });
+            var open = typeof(HeroInventoryBinder).GetMethod("OpenPotionPicker", Members, null, new[] { typeof(ChoiceBoxOptions) }, null);
+            Assert.That(open, Is.Not.Null);
+            var show = (Task)open.Invoke(fixture.Binder, new object[] { options });
+            while (!show.IsCompleted && !fixture.Picker.gameObject.activeInHierarchy) yield return null;
+            var grid = fixture.Picker.Require<GridLayoutGroup>("grid").transform;
+            var tiles = grid.Cast<Transform>().Where(tile => tile.gameObject.activeInHierarchy).ToArray();
+            Assert.That(tiles, Has.Length.EqualTo(options.templateIds.Length));
+            foreach (var tile in tiles)
+            {
+                var binding=tile.GetComponent<BindingMap>();
+                var avatar=binding.Require<BindingMap>("avatar");
+                Assert.That(avatar.Require<Image>("face").sprite,Is.Not.Null);
+                var border=binding.Require<Image>("highlight");
+                Assert.That(border.fillCenter,Is.False,"金色选框的半透明黑底不能盖住选中英雄。");
+                Assert.That(border.transform.GetSiblingIndex(),Is.LessThan(avatar.transform.GetSiblingIndex()));
+            }
+            while (!show.IsCompleted) yield return null;
+            show.GetAwaiter().GetResult();
+            Assert.That(fixture.Fetches, Is.Zero, "候选由自选箱提供，不请求玩家持有列表。");
+            Assert.That(fixture.Picker.Require<GameText>("title").text, Is.EqualTo("5★英雄自选箱"));
+            yield return MailPresentationTests.Frame(fixture.Picker.GetComponentInParent<Canvas>().rootCanvas.gameObject,
+                "HeroChoice",2464,1200,"ASTRAL_POTION_REVIEW_DIR");
+            var name = fixture.Picker.Require<GameText>("name");
+            var previous = name.text;
+            tiles[1].GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+            Assert.That(name.text, Is.Not.EqualTo(previous));
+            typeof(HeroInventoryBinder).GetMethod("PaintPotionHeroes", Members).Invoke(fixture.Binder, null);
+            CollectionAssert.AreEqual(tiles, grid.Cast<Transform>().Where(tile => tile.gameObject.activeInHierarchy).ToArray());
+            fixture.Picker.Require<GameButton>("cancel").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(fixture.Picker.gameObject.activeSelf, Is.False);
+        }
+
+        // 在内存中打开共用选择界面。参数 awakening 表示觉醒模式。返回 IEnumerator，按帧检查筛选、领取前取消与资源释放。
         static IEnumerator Run(bool awakening)
         {
             using var fixture = new Fixture();
@@ -38,6 +83,8 @@ namespace AstralOath.Client.Tests
             fixture.Use();
             yield return new WaitForSecondsRealtime(.4f);
             Assert.That(fixture.Picker.gameObject.activeInHierarchy, Is.True);
+            if(!awakening)yield return MailPresentationTests.Frame(fixture.Picker.GetComponentInParent<Canvas>().rootCanvas.gameObject,
+                "Potion",2464,1200,"ASTRAL_POTION_REVIEW_DIR");
             var filter = fixture.Picker.Require<BindingMap>(awakening ? "awakeningFilter" : "filter");
             var controls = (RosterFilterControls)typeof(HeroInventoryBinder).GetField("potionFilters", Members).GetValue(fixture.Binder);
             Assert.That(controls.Sort, Is.EqualTo(awakening ? "element" : "stars"), "Use the real GrowthBag constructor policy.");
@@ -81,6 +128,7 @@ namespace AstralOath.Client.Tests
             public HeroInventoryBinder Binder;
             public int Fetches;
 
+            // 创建本地背包样本。参数 awakening 选择觉醒或晋升，返回 Task 表示界面就绪，指定抓图路径时使用多行样本。
             public async Task Open(bool awakening)
             {
                 canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
@@ -90,6 +138,14 @@ namespace AstralOath.Client.Tests
                 var account = new HeroInventorySnapshot { capacity = 100, used = 2, heroes = new[] {
                     new HeroInventoryItem { instanceId = "AwakeTarget", templateId = "c1001", level = 60, stars = 6, awakenings = 0 },
                     new HeroInventoryItem { instanceId = "PromoteTarget", templateId = "c1005", level = 30, stars = 4, awakenings = 0 } } };
+                bool review=!awakening && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASTRAL_POTION_REVIEW_DIR"));
+                if(review)
+                {
+                    var samples=new[]{"c1047","c1102","c1002","c1003","c1004","c1006","c1009","c1010","c1011","c1012","c1013","c1014"};
+                    account.heroes=samples.Select((id,index)=>new HeroInventoryItem{instanceId="Sample-"+id,templateId=id,
+                        level=index<9?50:33,stars=index<9?5:4,awakenings=index==0?5:0}).ToArray();
+                    account.used=account.heroes.Length;
+                }
                 var assets = new Assets(); var registry = new UIViewRegistry(); registry.Register<HeroInventory>();
                 var view = await registry.CreateAsync<HeroInventory>(assets, canvas.transform, scope);
                 var locale = await ArenaLabels.LoadAsync(assets, scope, "zh-Hans", "ja");
@@ -103,7 +159,7 @@ namespace AstralOath.Client.Tests
                 tab.SetValue(Binder, Enum.Parse(tab.FieldType, "Tools"));
                 typeof(HeroInventoryBinder).GetField("growthBagState", Members).SetValue(Binder, new HeroGrowthBagState { items = new[] {
                     new HeroGrowthItem { itemId = "PotionCase", category = "tool", subcategory = "all", action = awakening ? "awaken" : "ascend",
-                        name = "测试药水", value = 6, rarity = 4, quantity = 1 } } });
+                        name = review?"飞翔的灵药":"测试药水", value = 6, rarity = 4, quantity = 1 } } });
                 typeof(HeroInventoryBinder).GetMethod("PaintGrowthTabVisibility", Members).Invoke(Binder, null);
                 typeof(HeroInventoryBinder).GetMethod("PaintGrowthBag", Members).Invoke(Binder, null);
                 Canvas.ForceUpdateCanvases();

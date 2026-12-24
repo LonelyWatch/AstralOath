@@ -64,6 +64,23 @@ namespace AstralOath.Client.Common
             var addIcon=ui.Require<Image>("addIcon").sprite;
             var removeIcon=ui.Require<Image>("removeIcon").sprite;
             var totalPower=ui.Require<GameText>("teamSize");
+            long shownPower=0;
+            int powerVersion=0;
+
+            // long target 为新编队的总战斗力，int version 标识当前切换。返回 Task，数字在 180 毫秒内跟随新队伍过渡。
+            async Task AnimatePower(long target,int version)
+            {
+                long from=shownPower;
+                double begin=Time.realtimeSinceStartupAsDouble;
+                while(version==powerVersion&&!scope.Token.IsCancellationRequested)
+                {
+                    double t=Math.Min(1,(Time.realtimeSinceStartupAsDouble-begin)/.18);
+                    long value=t>=1?target:from+(long)((target-from)*t*(2-t));
+                    if(shownPower!=value){shownPower=value;totalPower.text=value.ToString("N0");}
+                    if(t>=1)return;
+                    await Task.Yield();
+                }
+            }
             var pen=ui.Require<GameButton>("rename");
             var penGroup=pen.GetComponent<CanvasGroup>();
             var query=ui.Require<TMP_InputField>("query");
@@ -113,6 +130,7 @@ namespace AstralOath.Client.Common
             var origin=seats.Select(s=>s.anchoredPosition).ToArray();
             var displacement=new Vector2[4];var moveStarted=new float[4];int lastFrame=-1;
             bool allowWarmup=true;
+            int warmVersion=0;
             void AnimateSeats()
             {
                 if(Time.frameCount==lastFrame)return;lastFrame=Time.frameCount;
@@ -194,7 +212,14 @@ namespace AstralOath.Client.Common
                             health[i].SetActive(options.ShowHealthBars&&
                                 (occupied||options.Rendering?.OwnsSeatVisibility==true));
                     }
-                    totalPower.text=power.ToString("N0");
+                    ++powerVersion;
+                    if(displayed!=null&&paintedSquad!=selected.number&&shownPower!=power)
+                        _=ObservePortrait(AnimatePower(power,powerVersion),scope.Token);
+                    else
+                    {
+                        shownPower=power;
+                        totalPower.text=power.ToString("N0");
+                    }
                     displayed??=new string[4];Array.Copy(slots,displayed,4);
                     // The roster already knows its focus, row order and portrait leases. Switching
                     // squads only changes which of its existing cards are marked.
@@ -240,10 +265,19 @@ namespace AstralOath.Client.Common
                 }
                 pendingSeat=null;firstSlot=-1;
             }
+            int selecting=0,queuedSquad=0;
+            // int number 为点击的队伍编号。返回 Task，串行确认选队，等待回执时合并后续点击，仅追赶最后一次选择。
             async Task PickSquad(int number)
             {
+                if(selecting!=0)
+                {
+                    queuedSquad=number;
+                    return;
+                }
                 if(adding || selected.number==number)return;
+                selecting=number;
                 allowWarmup=false;
+                ++warmVersion;
                 // Keep the last confirmed team on screen while the selection is in flight.
                 // A temporary input lock must not flash disabled artwork on available actions.
                 static bool Lock(GameButton button)
@@ -272,14 +306,25 @@ namespace AstralOath.Client.Common
                     GameUiFeedback.Play(ui,GameUiFeedback.Sound.TeamSwitch);
                     if(renameDialog.activeSelf){renameDialog.SetActive(false);RestoreRename();}
                     ClearSelection(true);BringSquadIntoView();
+                    if(options.Rendering?.WarmSources!=null && squads.Count>2)
+                    {
+                        allowWarmup=true;
+                        _=ObservePortrait(PrepareNeighbor(false),scope.Token);
+                    }
                 }
                 finally
                 {
                     adding=false;
+                    selecting=0;
                     if(!scope.Token.IsCancellationRequested)Apply();
                     if(launch)launch.KeepBrightnessWhenDisabled=launchTint;
                     if(addTeamButton)addTeamButton.KeepBrightnessWhenDisabled=addTint;
                     if(toggle)toggle.KeepBrightnessWhenDisabled=toggleTint;
+                    if(queuedSquad!=0&&!scope.Token.IsCancellationRequested)
+                    {
+                        int last=queuedSquad;queuedSquad=0;
+                        if(last!=selected.number)await PickSquad(last);
+                    }
                 }
             }
             void EnsureSquadRows()
@@ -292,7 +337,8 @@ namespace AstralOath.Client.Common
                     var choose=row.Require<GameButton>("choose");
                     choose.KeepBrightnessWhenDisabled=true;
                     choose.FeedbackSound=GameUiFeedback.Sound.Silent;
-                    choose.Bind(scope,_=>PickSquad(n));
+                    // 选队已有自己的串行队列，按钮立即释放，允许等回执时再次点击同一行。
+                    choose.Bind(scope,token=>{_=ObservePortrait(PickSquad(n),token);return Task.CompletedTask;});
                     rows.Add(n,((RectTransform)row.transform,row.Require<Image>("selection"),row.Require<GameText>("name")));
                 }
                 foreach(int number in rows.Keys)PaintSquad(number);
@@ -658,19 +704,19 @@ namespace AstralOath.Client.Common
             if(rosterShown)Filter("");
             ClearSelection();Apply();BringSquadIntoView();
             if(squads.Count>1 && options.Rendering?.OwnsSeatVisibility==true && options.Rendering.PreloadTeam!=null)
-                _=ObservePortrait(PrepareNeighbor(),scope.Token);
+                _=ObservePortrait(PrepareNeighbor(true),scope.Token);
 
-            async Task PrepareNeighbor()
+            // bool opening 区分首次进页和切队。返回 Task，空闲时预热邻队，切队后保留上一队的即时回切能力。
+            async Task PrepareNeighbor(bool opening)
             {
-                // Only use the initial empty spare cache. Never evict a player's previous team
-                // while they are editing, moving back and forth or awaiting confirmation.
-                await Task.Delay(120,scope.Token);
-                if(!allowWarmup || scope.Token.IsCancellationRequested)return;
+                int epoch=++warmVersion;
+                await Task.Delay(opening?40:160,scope.Token);
+                if(!allowWarmup || epoch!=warmVersion || scope.Token.IsCancellationRequested)return;
                 var current=selected.heroInstanceIds;
-                var next=squads.Values.Where(row=>row.number!=selected.number&&row.heroInstanceIds.Any(id=>
+                var neighbors=squads.Values.Where(row=>row.number!=selected.number&&row.heroInstanceIds.Any(id=>
                         !string.IsNullOrEmpty(id)&&owned.ContainsKey(id)&&Array.IndexOf(current,id)<0))
-                    .OrderBy(row=>Math.Abs(row.number-selected.number)).ThenByDescending(row=>row.number).FirstOrDefault();
-                if(next==null)return;
+                    .OrderBy(row=>Math.Abs(row.number-selected.number)).ThenByDescending(row=>row.number).ToArray();
+                if(neighbors.Length==0)return;
                 var until=Time.realtimeSinceStartupAsDouble+3;
                 for(int i=0;i<4;i++)
                 {
@@ -680,10 +726,16 @@ namespace AstralOath.Client.Common
                     {
                         if(Time.realtimeSinceStartupAsDouble>=until)return;
                         await Task.Yield();
-                        if(!allowWarmup || scope.Token.IsCancellationRequested)return;
+                        if(!allowWarmup || epoch!=warmVersion || scope.Token.IsCancellationRequested)return;
                     }
                 }
-                options.Rendering.PreloadTeam(next.heroInstanceIds);
+                var next=neighbors[0].heroInstanceIds;
+                if(opening)options.Rendering.PreloadTeam(next);
+                if(options.Rendering.WarmSources==null)return;
+                var later=neighbors.Skip(opening?1:0).SelectMany(row=>row.heroInstanceIds)
+                    .Where(id=>!string.IsNullOrEmpty(id)&&owned.ContainsKey(id)&&Array.IndexOf(current,id)<0&&
+                        (!opening||Array.IndexOf(next,id)<0)).Distinct().Take(4).ToArray();
+                if(later.Length>0)await options.Rendering.WarmSources(later);
             }
         }
 

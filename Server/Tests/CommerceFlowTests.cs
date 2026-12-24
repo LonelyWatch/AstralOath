@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using AstralOath.Server.Battle;
+using AstralOath.Server.Inventory;
+using AstralOath.Server.Summon;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
@@ -194,13 +197,36 @@ public sealed class CommerceFlowTests
         Assert.Equal(1, await f.Count("SELECT COUNT(*) FROM inventory_artifact_material_entry WHERE player_id=@p AND material_id='heroTicket45' AND delta=-1", player));
     }
 
+    /// <summary>参数 itemId 是签到背包中的原始物品编号，kind 是奖励类型。返回 void，校验限次活动券和对应常驻池的资格与概率。</summary>
+    [Theory]
+    [InlineData("sp_herobox_3", "hero")]
+    [InlineData("sp_artibox_3", "artifact")]
+    public void MerurinTicketPreviewUsesConfiguredGradesAndOnlySummonableTemplates(string itemId, string kind)
+    {
+        var catalog = SummonCatalog.Load(ArtifactCatalogReader.Load());
+        var preview = InventoryStore.PreviewChoice(itemId, 2, 15, catalog);
+        Assert.Equal(kind, preview.Kind);
+        Assert.Equal(2, preview.Quantity);
+        Assert.NotNull(preview.Stars);
+        Assert.NotNull(preview.Probabilities);
+        Assert.Equal(preview.TemplateIds.Length, preview.Stars.Length);
+        Assert.Equal(preview.TemplateIds.Length, preview.Probabilities.Length);
+        var grades = kind == "hero" ? catalog.HeroGrades : catalog.ArtifactGrades;
+        Assert.Equal(preview.TemplateIds.Select(id => grades[id]), preview.Stars);
+        Assert.Equal(.15, preview.Probabilities.Where((_, i) => preview.Stars[i] == 5).Sum(), 10);
+        Assert.Equal(.85, preview.Probabilities.Where((_, i) => preview.Stars[i] == 4).Sum(), 10);
+        if (kind == "hero") Assert.Equal(catalog.HeroTicketCandidates(), preview.TemplateIds);
+        else Assert.Equal(catalog.Artifacts.Templates.Where(item => item.CanSummon && item.Stars is 4 or 5)
+            .Select(item => item.Id).Order(StringComparer.Ordinal), preview.TemplateIds);
+    }
+
     [MySqlFact]
     public async Task TicketOddsArePublishedBeforePurchaseAndUseTheActualEligiblePool()
     {
         await using var f = await SocialFixture.Create();
         var (client, player) = await f.Guest();
         using var lifetime = client;
-        foreach (string ticket in new[] { "heroTicket45", "heroTicket5", "artifactTicket5" })
+        foreach (string ticket in new[] { "heroTicket45", "heroTicket5", "artifactTicket5", "sp_herobox_3", "sp_artibox_3" })
         {
             string path = "/api/inventory/choices/" + ticket;
             var preview = await SocialFixture.Get(client, path);
@@ -213,8 +239,9 @@ public sealed class CommerceFlowTests
             Assert.Equal(names.Length, names.Distinct().Count());
             Assert.DoesNotContain("c5071", names);
             Assert.Equal(1d, rates.Sum(), 10);
-            Assert.Equal(ticket == "heroTicket45" ? .15 : 1, rates.Where((_, i) => stars[i] == 5).Sum(), 10);
-            Assert.Equal(ticket == "heroTicket45" ? .85 : 0, rates.Where((_, i) => stars[i] == 4).Sum(), 10);
+            bool mixedGrades = ticket is "heroTicket45" or "sp_herobox_3" or "sp_artibox_3";
+            Assert.Equal(mixedGrades ? .15 : 1, rates.Where((_, i) => stars[i] == 5).Sum(), 10);
+            Assert.Equal(mixedGrades ? .85 : 0, rates.Where((_, i) => stars[i] == 4).Sum(), 10);
             foreach (var group in rates.Zip(stars).GroupBy(x => x.Second))
                 Assert.Single(group.Select(x => x.First).Distinct());
             await Seed(player, ticket, 1);

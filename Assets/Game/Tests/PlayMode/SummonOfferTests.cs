@@ -22,6 +22,62 @@ namespace AstralOath.Client.Tests
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private const string Preview = "Summon.FeaturedSkillPreview";
         private static readonly Vector2Int Source = new Vector2Int(2348, 1320);
+        private static readonly Vector2Int VideoViewport = new Vector2Int(2464, 1200);
+
+        // 无参数，返回 IEnumerator。验证神器单卡演出使用初始攻血、居中卡面和通用详情路径，打开详情不会翻页。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator ArtifactRevealCentersCardAndRoutesToMaximum()
+        {
+            using var render = new AnchorRenderScope(VideoViewport);
+            var locale = SummonClarityTests.Chinese();
+            using var page = new Page(null, render, locale, choiceOnly: true);
+            string inspected = null;
+            ArtifactInformation detail = null;
+            page.binder.OpenInformation = (hero, id, _) =>
+            {
+                inspected = hero ? null : id;
+                var registry = new UIViewRegistry();
+                registry.Register<ArtifactInformation>();
+                detail = OpenDetail(registry, page);
+                var catalog = AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset");
+                new ArtifactInformationBinder(detail, catalog.Find(id), locale, page.scope, () => detail.Hide(), showMaximum: true);
+                return Task.CompletedTask;
+            };
+            var show = page.binder.PlayTicketAsync(page.scope, new ChoiceBoxReceipt
+                { kind = "artifact", templateId = "efa03", itemId = "artifactTicket45", stars = 4 }, false);
+            var next = page.map.Require<GameButton>("next");
+            var until = Time.realtimeSinceStartupAsDouble + 30;
+            while (!show.IsCompleted && !next.isActiveAndEnabled && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            if (show.IsCompleted) show.GetAwaiter().GetResult();
+            Assert.That(next.isActiveAndEnabled, Is.True);
+            yield return new WaitForSecondsRealtime(1.65f);
+            Capture(render, "ArtifactReveal");
+            var stage = page.map.Require<GameObject>("revealPanel");
+            var card = stage.transform.Find("ArtifactReveal") as RectTransform;
+            Assert.That(card && card.gameObject.activeInHierarchy, Is.True);
+            Assert.That(Mathf.Abs(card.anchoredPosition.x), Is.LessThan(6f));
+            Assert.That(card.rect.height, Is.InRange(880f, 900f));
+            Assert.That(card.Find("Attack").GetComponent<GameText>().text, Is.EqualTo("18"));
+            Assert.That(card.Find("Health").GetComponent<GameText>().text, Is.EqualTo("27"));
+            Assert.That(page.map.Require<GameText>("revealName").text, Is.EqualTo("皎月梦夜"));
+            Assert.That(page.map.Require<GameText>("revealStars").text, Is.EqualTo("英雄神器级别"));
+            Assert.That(page.map.Require<GameText>("revealLabel").text, Does.Contain("专用"));
+            page.map.Require<GameButton>("revealDetails").onClick.Invoke();
+            Assert.That(inspected, Is.EqualTo("efa03"));
+            yield return new WaitForSecondsRealtime(.35f);
+            Capture(render, "ArtifactMaximum");
+            var info = detail.Root.GetComponent<BindingMap>();
+            Assert.That(info.Require<GameText>("maxAttack").text, Is.EqualTo("234"));
+            Assert.That(info.Require<GameText>("maxHealth").text, Is.EqualTo("351"));
+            Assert.That(info.Require<GameText>("maxDescription").text, Does.Contain("20%"));
+            detail.Hide();
+            Assert.That(page.map.Require<GameObject>("revealSpeech").activeSelf, Is.False);
+            Assert.That(show.IsCompleted, Is.False);
+            next.onClick.Invoke();
+            while (!show.IsCompleted && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            show.GetAwaiter().GetResult();
+            Assert.That(!card || !card.gameObject.activeSelf, Is.True);
+        }
 
         private static void Offer(SummonState state)
         {
@@ -376,6 +432,31 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        private static readonly string[] TicketKinds = { "hero", "artifact" };
+
+        /// <summary>参数 kind 是券的奖励类别。返回逐帧测试，验证通用演出正常结束、未写卡池回执和结果页。</summary>
+        [UnityTest, Timeout(45000)]
+        public IEnumerator TicketRewardUsesRevealWithoutBannerReceipt([ValueSource(nameof(TicketKinds))] string kind)
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(null, render, SummonClarityTests.Chinese(), choiceOnly: true);
+            var grant = new ChoiceBoxReceipt { kind = kind, templateId = kind == "hero" ? "c5071" : "efr02",
+                itemId = kind == "hero" ? "heroTicket45" : "artifactTicket5", stars = 5 };
+            var show = page.binder.PlayTicketAsync(page.scope, grant, true);
+            var next = page.map.Require<GameButton>("next");
+            var until = Time.realtimeSinceStartupAsDouble + 30;
+            while (!show.IsCompleted && !next.isActiveAndEnabled && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.That(page.map.Require<GameObject>("revealPanel").activeInHierarchy, Is.True);
+            Assert.That(page.map.Require<GameText>("revealName").text, Is.Not.Empty);
+            page.map.Require<GameButton>("revealDismiss").onClick.Invoke();
+            next.onClick.Invoke();
+            while (!show.IsCompleted && Time.realtimeSinceStartupAsDouble < until) yield return null;
+            Assert.That(show.IsCompleted, Is.True);
+            show.GetAwaiter().GetResult();
+            Assert.That(page.map.Require<GameObject>("resultPanel").activeInHierarchy, Is.False);
+            Assert.That(typeof(SummonWindowBinder).GetField("lastReceipt", Private).GetValue(page.binder), Is.Null);
+        }
+
         private static readonly Vector2Int[] ChoiceSizes = { Source, new(2464, 1200), new(1536, 1152) };
 
         /// <summary>参数 size 为待验证的窗口分辨率。返回 IEnumerator，验证弹板、取消、重复点击与独立获得演出。</summary>
@@ -590,10 +671,11 @@ namespace AstralOath.Client.Tests
             Assert.That(page.map.Require<GameObject>("wishPanel").activeInHierarchy, Is.True);
         }
 
+        // 无参数，返回 IEnumerator。验证免费单抽、史诗不足时的十连退回、召唤设置及二十抽入口。
         [UnityTest]
         public IEnumerator DailySingleUsesFreeQuoteAndDoesNotAffectTenOrOpenLegacyOptions()
         {
-            using var render = new AnchorRenderScope(Source);
+            using var render = new AnchorRenderScope(VideoViewport);
             using var page = new Page(state =>
             {
                 var pool = state.banners[0];
@@ -601,6 +683,9 @@ namespace AstralOath.Client.Tests
                 pool.bookmarksPerDraw = 5;
                 pool.allowsEpicBookmarks = true;
                 state.freeRemaining = 2;
+                state.epicBookmarks = 15;
+                state.drawTotal = 32;
+                state.stoneClaimed = 1;
             }, render, SummonClarityTests.Chinese());
             void Tap(string key) => page.map.Require<GameButton>(key).onClick.Invoke();
             yield return null;
@@ -615,11 +700,52 @@ namespace AstralOath.Client.Tests
             Tap("confirmNo");
             yield return null;
             Tap("settings");
+            yield return null;
+            var settings = page.map.Require<GameObject>("settingsPanel");
+            Assert.That(settings.activeInHierarchy, Is.True);
+            Assert.That(settings.GetComponentsInChildren<GameButton>().Count(x => x.name.StartsWith("AutoChoice")), Is.EqualTo(14));
+            Capture(render, "AutoSettings");
+            Tap("settingsClose");
+            yield return null;
             Assert.That(page.map.Require<GameObject>("settingsPanel").activeSelf, Is.False);
+            Assert.That(page.map.Require<GameButton>("epic").GetComponentInChildren<GameText>().text, Is.EqualTo("12/20"));
             Tap("epic");
             Tap("ten");
             var quote = (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
             Assert.That(quote.payment, Is.EqualTo("bookmarks"));
+        }
+
+        // 无参数，返回 IEnumerator。验证两档报价、确认页及顶栏都与实际扣款的史诗书签一致。
+        [UnityTest]
+        public IEnumerator CovenantEpicBookmarksUseSharedIconsAndQuote()
+        {
+            using var render = new AnchorRenderScope(VideoViewport);
+            using var page = new Page(state =>
+            {
+                state.banners[0].allowsEpicBookmarks = true;
+                state.banners[0].bookmarksPerDraw = 5;
+                state.epicBookmarks = 60;
+                state.bookmarks = 16;
+                state.goldTransmitStones = 13;
+                state.skystones = 9458;
+                state.drawTotal = 20;
+            }, render, SummonClarityTests.Chinese());
+            yield return null;
+            var icon = page.map.Require<Image>("epicCoin").sprite;
+            Assert.That(icon.name, Is.EqualTo("ToEpic"));
+            Assert.That(page.map.Require<GameText>("mysticBalance").text, Is.EqualTo("60"));
+            Assert.That(page.map.Require<GameButton>("epic").GetComponentInChildren<GameText>().text, Is.EqualTo("20/20"));
+            Capture(render, "CovenantEpic");
+            foreach (string key in new[] { "single", "ten" })
+            {
+                Assert.That(page.map.Require<Image>(key + "Coin").sprite, Is.SameAs(icon));
+                page.map.Require<GameButton>(key).onClick.Invoke();
+                Assert.That(page.map.Require<Image>("confirmCoin").sprite, Is.SameAs(icon));
+                var quote = (SummonRequest)typeof(SummonWindowBinder).GetField("quote", Private).GetValue(page.binder);
+                Assert.That(quote.payment, Is.EqualTo("epic_bookmarks"));
+                page.map.Require<GameButton>("confirmNo").onClick.Invoke();
+                yield return null;
+            }
         }
 
         private sealed class DelayedArt : IAssetService

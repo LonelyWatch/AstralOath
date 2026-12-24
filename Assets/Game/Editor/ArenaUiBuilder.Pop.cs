@@ -82,14 +82,8 @@ namespace AstralOath.Editor
             grid.gameObject.AddComponent<LayoutElement>().minHeight=280*HomeDesignScale;
             grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit=ContentSizeFitter.FitMode.PreferredSize;
             var templates=Area(root,"Templates",0,0,0,0);
-            var template=Box(templates,"ItemTemplate",0,0,112,112);
-            var tile=Paint(Area(template,"Frame",.12f,0,.76f,.76f),Load<Sprite>(SingleRewardRes+"ItemSlot.png"),Color.white);
-            var tileIcon=Paint(Area(tile.rectTransform,"Icon",0,0,1,1),null,Color.white);tileIcon.preserveAspect=true;
-            var count=Text(template,"Quantity",null,24*HomeDesignScale,0,.6f,1,.22f,Color.white,TextAlignmentOptions.Center);
-            var name=Text(template,"Caption",null,16*HomeDesignScale,0,.81f,1,.19f,new Color32(166,204,210,255),TextAlignmentOptions.Center);
-            count.fontSharedMaterial=countInk;name.fontSharedMaterial=bodyInk;
-            Bind(template,("frame",tile),("icon",tileIcon),("quantity",count),("caption",name));
-            keys.Add(("itemTemplate",template.GetComponent<BindingMap>()));templates.gameObject.SetActive(false);
+            var template=NestRewardItem(templates,false);
+            keys.Add(("itemTemplate",template));templates.gameObject.SetActive(false);
             Bind(root,keys.ToArray());
             var panel = root.GetComponent<BindingMap>();
             ConfigureItemFrames(panel);
@@ -118,7 +112,7 @@ namespace AstralOath.Editor
             // keep the existing material-space width separate from source px.
             const float width=.18f;
             var ink=FontOutlinePreset(Common+"Materials/"+name+".mat",font,
-                new Color32(26,26,26,255),width,width);
+                new Color32(26,26,26,255),width,name=="RewardCount"?width+.045f:width);
             ink.SetColor(ShaderUtilities.ID_FaceColor,Color.white);
             ink.DisableKeyword("UNDERLAY_ON");
             ink.DisableKeyword("UNDERLAY_INNER");

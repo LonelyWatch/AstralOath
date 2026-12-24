@@ -41,6 +41,7 @@ namespace AstralOath.Client.Common
             if(applying||!bindings||!DirectoryLayout.CanWrite(this)||((RectTransform)transform).rect.width<=0||((RectTransform)transform).rect.height<=0)return;
             applying=true;try{Layout(true);}finally{applying=false;}
         }
+        // 根据邮箱页、邮件行或领奖区域计算布局。参数 write 决定是否写入实际位置。返回 RectTransform[]，列出本层持有的控件。
         private RectTransform[] Layout(bool write)
         {
             var owned=new List<RectTransform>();void Add(RectTransform r){if(!r||owned.Contains(r))throw new InvalidOperationException("Original Mail role is missing or duplicated.");owned.Add(r);}
@@ -67,7 +68,11 @@ namespace AstralOath.Client.Common
                     Box(Button("inbox"),tabs,0,0,1,.10f,true);Box(Button("history"),tabs,0,.124f,1,.10f,true);
                     Box(Image("inboxIcon"),tabs,.325f,.015f,.305f,.07f);Box(Image("historyIcon"),tabs,.325f,.139f,.305f,.07f);
                     Box(DirectoryLayout.Role(root,"Tab rule"),root,rail,.094f,.0007f,.906f,false,true,0);
-                    Box((RectTransform)bindings.Require<ScrollRect>("scroll").transform,root,.09f,.128f,.895f,.731f,true,true);Box(Text("empty"),root,.10f,.53f,.87f,.07f);Box(Image("emptyIcon"),root,.52f,.475f,.03f,.04f);
+                    var scroll=bindings.Require<ScrollRect>("scroll");
+                    Box((RectTransform)scroll.transform,root,.09f,.142f,.895f,.717f,true,true);
+                    // 录屏在 1200 像素高时，相邻附件中心相距约 208 像素。设计稿高 1080，邮件行高 168。
+                    if(write)scroll.content.GetComponent<VerticalLayoutGroup>().spacing=19.5f;
+                    Box(Text("empty"),root,.10f,.53f,.87f,.07f);Box(Image("emptyIcon"),root,.52f,.475f,.03f,.04f);
                     Area(root,"Footer rule",.085f,.862f,.9f,.002f,true);var sort=Button("sort");Box(sort,root,.09f,.902f,.139f,.055f,false,false,0,0);Box(Image("sortIcon"),sort,.05f,.25f,.15f,.5f);Box(Text("sortLabel"),sort,.22f,0,.75f,1);
                     Box(Text("capacity"),root,.43f,.89f,.40f,.075f,false,false,1,0);Box(Text("historyHint"),root,.09f,.89f,.70f,.09f,false,false,0,0);
                     var all=Button("claimAll");Box(all,root,.835f,.89f,.145f,.075f,false,false,1,0);Box(Image("allArrow"),all,.73f,.24f,.18f,.52f);Box(Text("claimAllLabel"),all,.02f,0,.71f,1);
@@ -80,7 +85,17 @@ namespace AstralOath.Client.Common
                     var face=DirectoryLayout.Role(root,"Face");Box(face,root,.012f,.09f,.07f,.82f);Box(Image("avatar"),face,.033f,.033f,.934f,.934f);Box((RectTransform)bindings.Require<GameObject>("gm").transform,face,.56f,-.04f,.50f,.34f);
                     Box(Text("sender"),root,.087f,.13f,.49f,.29f);Box(Text("title"),root,.087f,.41f,.49f,.43f);Area(root,"Time divider",.62f,.12f,.001f,.72f);
                     Box(Text("timeLabel"),root,.631f,.20f,.125f,.24f);Box(Text("time"),root,.65f,.46f,.107f,.30f);Area(root,"Timer",.631f,.46f,.017f,.29f);
-                    var item=DirectoryLayout.Role(root,"Attachment");Box(item,root,.758f,.105f,.068f,.79f);Box(Text("quantity"),item,0,.73f,1,.30f,true,false,.5f,0);Box(Button("action"),root,.842f,.27f,.145f,.48f);
+                    var item=DirectoryLayout.Role(root,"Attachment");
+                    Box(item,root,.756f,.105f,.068f,.79f);
+                    // 邮件列表只定位整个格子，数量与图标间距由 RewardItem 的邮件实例维护。
+                    var tile=(RectTransform)bindings.Require<BindingMap>("rewardItem").transform;
+                    Add(tile);
+                    if(write)
+                    {
+                        tile.anchoredPosition=new Vector2(0,-2);
+                        tile.localScale=Vector3.one*Mathf.Min(1,item.rect.width/108f);
+                    }
+                    Box(Button("action"),root,.842f,.27f,.145f,.48f);
                     break;
                 }
                 case Section.Reward:

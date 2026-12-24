@@ -44,6 +44,9 @@ namespace AstralOath.Client.Arena
         private Camera camera;
         private RenderTexture target;
         private bool renderRequested = true;
+        private RawImage fittedMiniature;
+        private Vector2 fittedSize, fittedScale;
+        private int fittedWidth,fittedHeight;
         private Material material;
         private sealed class ParticleTrack
         {
@@ -195,6 +198,7 @@ namespace AstralOath.Client.Arena
             }
             measurement = null;
             output = null;
+            fittedMiniature=null;
             originalMaterial = null;
             return true;
         }
@@ -290,7 +294,7 @@ namespace AstralOath.Client.Arena
                 return;
             }
             if (source == null || (player == null && !StartPlayer())) return;
-            FrameOutput();
+            FrameOutput(reuseMiniatureLayout:true);
             // Formation can load four previews in the frame that starts the ban reveal.
             // Keep the stamp's impact visible instead of consuming its whole clip in that frame.
             if (oneShot && BanLight && !prebanCell) unscaledDeltaTime = Mathf.Min(unscaledDeltaTime, .10f);
@@ -543,9 +547,24 @@ namespace AstralOath.Client.Arena
             }
         }
 
-        private void FrameOutput()
+        // bool reuseMiniatureLayout 指示当前是待机更新。返回 void，屏幕、席位尺寸和缩放未变化时沿用上次相机与纹理。
+        private void FrameOutput(bool reuseMiniatureLayout=false)
         {
             var rect = Surface.rectTransform.rect;
+            if(miniature && !nativeEffectSize.HasValue)
+            {
+                var surface=Surface.rectTransform;
+                var canvas=Surface.canvas;
+                // 透视与世界空间的像素大小也受深度影响，仍按原有逻辑重新投影。
+                var root=canvas?canvas.rootCanvas:null;
+                if(reuseMiniatureLayout && target && target.IsCreated() && camera.enabled && root &&
+                   root.renderMode==RenderMode.ScreenSpaceOverlay && fittedMiniature==Surface &&
+                   fittedSize==rect.size && fittedScale==(Vector2)surface.lossyScale &&
+                   fittedWidth==Screen.width && fittedHeight==Screen.height)return;
+                fittedMiniature=Surface;
+                fittedSize=rect.size; fittedScale=surface.lossyScale;
+                fittedWidth=Screen.width;fittedHeight=Screen.height;
+            }
             float aspect = Mathf.Clamp(rect.width / Mathf.Max(rect.height, 1), .1f, 10f);
             camera.aspect = aspect;
             if (nativeEffectSize.HasValue)
@@ -572,9 +591,14 @@ namespace AstralOath.Client.Arena
                 const float addedScale = .5f;
                 const float floorY = 50f / 240f;
                 var surface = Surface.rectTransform;
-                surface.anchorMin = new Vector2(-addedScale * .5f, -addedScale * floorY);
-                surface.anchorMax = new Vector2(1f + addedScale * .5f, 1f + addedScale * (1f - floorY));
-                surface.offsetMin = surface.offsetMax = Vector2.zero;
+                var min = new Vector2(-addedScale * .5f, -addedScale * floorY);
+                var max = new Vector2(1f + addedScale * .5f, 1f + addedScale * (1f - floorY));
+                if (surface.anchorMin != min || surface.anchorMax != max || surface.offsetMin != Vector2.zero || surface.offsetMax != Vector2.zero)
+                {
+                    surface.anchorMin = min;
+                    surface.anchorMax = max;
+                    surface.offsetMin = surface.offsetMax = Vector2.zero;
+                }
 
                 // Size the camera from the initial pose once; subsequent animation cannot zoom or shift the floor.
                 float pixelsPerUnit = MiniaturePixelsPerUnit(framingBounds);

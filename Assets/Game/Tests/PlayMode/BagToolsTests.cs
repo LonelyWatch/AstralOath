@@ -21,7 +21,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class BagToolsTests
     {
-        // 验证缓存内容与延迟返回的神器清单共用一次进场。无参数，返回 IEnumerator 驱动真实预制体切页。
+        // 验证切页后缓存和回包都不播放位移动画。无参数，返回 IEnumerator 驱动真实预制体切页。
         [UnityTest, Timeout(30000)]
         public IEnumerator ArtifactRefreshDoesNotReplayTheEntranceOnReceipt()
         {
@@ -44,8 +44,11 @@ namespace AstralOath.Client.Tests
             var page = root.GetComponent<BindingMap>();
             page.Require<GameButton>("tabArtifacts").onClick.Invoke();
             var viewport = page.Require<ScrollRect>("artifactItems").viewport;
-            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(!viewport.TryGetComponent(out CanvasGroup group) || group.blocksRaycasts && group.alpha == 1f,
+                "切页当帧应可交互，不进行平移淡入。");
             var settled = viewport.anchoredPosition;
+            yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(viewport.anchoredPosition, Is.EqualTo(settled));
             pending.SetResult(cached);
             yield return null;
             Assert.That(viewport.anchoredPosition, Is.EqualTo(settled),"回包不应将已显示的列表拉回左侧");

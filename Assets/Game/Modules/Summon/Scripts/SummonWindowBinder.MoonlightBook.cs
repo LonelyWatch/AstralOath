@@ -29,29 +29,14 @@ namespace AstralOath.Client.Summon
                     hero.elementId is not ("light" or "dark")))
                 throw new InvalidDataException("Invalid moonlight choice roster.");
             scope.Token.ThrowIfCancellationRequested();
-            screen = scope;
-            images = new HeroArtImages(characterArt, scope);
             var root = view.Root.transform;
-            int previous = root.GetSiblingIndex();
-            root.SetAsLastSibling();
-            scope.Add(() =>
-            {
-                if (!root) return;
-                view.Hide();
-                root.SetSiblingIndex(previous);
-            });
-            view.Show();
-            view.BindCardLayout(scope);
             var layer = GroupBox(root, "MoonlightBook", 0, 0, 0, 0);
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
             groupLayer = layer.gameObject;
             scope.Add(ReleaseGroup);
-            layers = new UIPageLayers(
-                new[] { view.Panel("mainPage"), view.Panel("resultPanel"), view.Panel("revealPanel"), groupLayer },
-                new[] { view.Panel("confirmPanel"), view.Panel("infoPanel"), view.Panel("wishPanel"), view.Panel("storagePanel"), view.Panel("settingsPanel") });
+            BindTicketReveal(scope);
             layers.ShowPage(groupLayer);
-            BindReveal(scope);
             var done = new TaskCompletionSource<ChoiceBoxReceipt>(TaskCreationOptions.RunContinuationsAsynchronously);
             using var cancel = scope.Token.Register(() => done.TrySetCanceled(scope.Token));
             var choice = groupScope = new BindingScope(scope.Token);
@@ -198,11 +183,7 @@ namespace AstralOath.Client.Summon
             scope.Token.ThrowIfCancellationRequested();
             ClearGroupPanel();
             if (grant == null) return;
-            await PlayRewardsAsync(new[] { new SummonReward
-            {
-                position = 1, kind = grant.kind, templateId = grant.templateId, stars = grant.stars,
-                isNew = owned?.Contains(grant.templateId) == false
-            } }, scope.Token);
+            await PlayGrantAsync(grant, owned?.Contains(grant.templateId) == false);
         }
     }
 }

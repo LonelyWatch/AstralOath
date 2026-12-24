@@ -40,8 +40,9 @@ namespace AstralOath.Client.Tests
             Assert.That(ink.GetFloat(ShaderUtilities.ID_OutlineWidth), Is.GreaterThan(0));
             float faceThresholdShift = ink.GetFloat(ShaderUtilities.ID_OutlineWidth)
                 - ink.GetFloat(ShaderUtilities.ID_FaceDilate);
-            Assert.That(faceThresholdShift, Is.EqualTo(0).Within(.0001f),
-                "An outside outline must not consume the original white face; changing vertex alpha cannot repair this.");
+            if(ink.name=="RewardCount")
+                Assert.That(faceThresholdShift,Is.InRange(-.08f,-.02f),"数量字面应稍微加粗，保留原有外描边。");
+            else Assert.That(faceThresholdShift, Is.EqualTo(0).Within(.0001f));
             var face = ink.GetColor(ShaderUtilities.ID_FaceColor);
             Assert.That(face, Is.EqualTo(Color.white));
             var outline = ink.GetColor(ShaderUtilities.ID_OutlineColor);

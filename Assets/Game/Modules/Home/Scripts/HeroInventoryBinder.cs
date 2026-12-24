@@ -180,7 +180,7 @@ namespace AstralOath.Client.Home
                 int revision = tabRevision;
                 await ReloadAsync(scope.Token,initialHeroes);
                 if (!roster && revision == tabRevision && tab == Tab.Heroes && !scope.Token.IsCancellationRequested)
-                    RevealBagList(Tab.Heroes);
+                    listEntrance.Play(view.BagScroll.viewport, Vector2.left * (((RectTransform)view.Root.transform).rect.height * .09f), .18f, .45f);
             }
             await Task.WhenAll(LoadHeroes(),
                 artifacts?.PreloadAsync(scope.Token,initialArtifacts) ?? Task.CompletedTask,
@@ -208,7 +208,7 @@ namespace AstralOath.Client.Home
 
         private Task NavigateBack()
         {
-            if (switchingForm || acting) return Task.CompletedTask;
+            if (switchingForm || acting || ticketWindow != null) return Task.CompletedTask;
             if (transferOpen) return LeaveTransfer();
             if (potionPicker && potionPicker.gameObject.activeSelf) return ClosePotionPicker();
             if (GrowthOverlayVisible) return CloseGrowth();
@@ -268,32 +268,13 @@ namespace AstralOath.Client.Home
             if (next != Tab.Artifacts) artifacts?.HideTab();
             if (next != Tab.Equipment) equipment?.Hide();
             Refresh(resetScroll: true);
-            // 神器页同步展示缓存，随后才返回刷新结果。只在视口首次出现时播放，回包不重播。
+            // 分类切换直接替换内容，保留背包首次打开时的进场效果。
             Task refresh = next == Tab.Artifacts && artifacts != null ? artifacts.ShowTabAsync(token) : Task.CompletedTask;
             if (next == Tab.Equipment) equipment?.Show(false,null);
             if (next == Tab.Materials || next == Tab.Tools) await LoadGrowthBag(token);
             if (token.IsCancellationRequested || tabRevision != revision) return;
-            RevealBagList(next);
             await refresh;
             if (!token.IsCancellationRequested && tabRevision == revision) RefreshBagTopBar();
-        }
-
-        // 播放当前背包页的列表进场。selectedTab（Tab）为可见分类，返回 void，不改变滚动位置。
-        private void RevealBagList(Tab selectedTab)
-        {
-            var root = view.Root.GetComponent<BindingMap>();
-            var list = selectedTab switch
-            {
-                Tab.Heroes => view.BagScroll,
-                Tab.Equipment when equipment != null => root.Require<BindingMap>("gearBrowser")
-                    .Require<BindingMap>("bagPane").Require<ScrollRect>("items"),
-                Tab.Artifacts when artifacts != null => root.Require<ScrollRect>("artifactItems"),
-                Tab.Materials or Tab.Tools => bagGrid.GetComponentInParent<ScrollRect>(),
-                _ => null
-            };
-            if (!list) return;
-            var height = ((RectTransform)view.Root.transform).rect.height;
-            listEntrance.Play(list.viewport, Vector2.left * (height * .09f), .18f, .45f);
         }
 
         private string ClassForTemplate(string templateId) =>

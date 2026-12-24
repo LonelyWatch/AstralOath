@@ -21,7 +21,7 @@ namespace AstralOath.Client.Common
                 "powder" or "silverTransmitStones" or "ma_moragora1" or "ma_elemental_2" or "ma_m8031" => 3,
             "mysticMedals" or "to_mystic" or "to_ticketspecial" or "token_ticket_special" or
                 "ToMystic" or "TokenTicketSpecial" or "greaterCharm" or "ma_est4f" or "ma_est4e" or
-                "ma_est4j" or "ma_elemental_3" or "heroTicket45" or "bottle" => 4,
+                "ma_est4j" or "ma_elemental_3" or "heroTicket45" or "sp_herobox_3" or "sp_artibox_3" or "bottle" => 4,
             "galaxyBookmarks" or "to_ticketmoon" or "token_ticket_moon" or "ToGalaxy" or "TokenTicketMoon" or
                 "goldTransmitStones" or "ToGoldtransmit" or "TokenHero2" or "epicCharm" or "ma_est6f" or
                 "ma_est6e" or "ma_est6j" or "heroTicket5" or "artifactTicket5" or "rookie_hero_choice" or

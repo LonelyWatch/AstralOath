@@ -106,8 +106,13 @@ namespace AstralOath.Client.FoundationDemo
                     var art = await assets.LoadAsync<MerurinAttendanceArt>(MerurinAttendanceArt.Address,scope);
                     scope.Token.ThrowIfCancellationRequested();
                     new MerurinAttendanceBinder().Open(view,state,art,locale,scope,panel.Close,(map,origin,reward)=>
-                        ItemTooltipBinder.Show(map,origin,locale.Resolve("attendance.reward"),reward.name,reward.description,
-                            375,string.Format(locale.Resolve("attendance.quantity"),reward.quantity),preferRight:true),newlyClaimed);
+                    {
+                        var kind=RewardItemText.Kind(reward.itemId);
+                        var footer=string.Format(locale.Resolve("attendance.quantity"),reward.quantity);
+                        var height=HoldTooltipBinding.FitDescription(map,reward.description,footer);
+                        ItemTooltipBinder.Show(map,origin,string.IsNullOrEmpty(kind)?locale.Resolve("attendance.reward"):kind,
+                            reward.name,reward.description,height,footer,preferRight:true);
+                    },newlyClaimed);
                 });
                 // Wait through the closing fade. Disposing the home scope also releases the wait.
                 var closed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

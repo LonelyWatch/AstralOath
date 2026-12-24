@@ -160,6 +160,8 @@ namespace AstralOath.Client.Tests
                 .Select(action => action.Target).OfType<CharacterArtLease<SkeletonPlayerSource>>()
                 .Select(lease => lease.Value).Where(source => source != null).ToArray();
             internal void Preload(params int[] team)=>rendering.PreloadTeam(team.Select(i=>Heroes[i].instanceId).ToArray());
+            // team 为候选席位编号，返回 Task，模拟空闲时只解析后续队伍的待机骨骼。
+            internal Task Warm(params int[] team)=>rendering.WarmSources(team.Select(i=>Heroes[i].instanceId).ToArray());
             internal void CancelPreload()=>rendering.CancelPreload();
             internal void Show(params int[] team)=>rendering.ShowTeam(team.Select(i=>i<0?null:Heroes[i].instanceId).ToArray());
             internal IEnumerator Ready(int count=4)
@@ -580,6 +582,38 @@ namespace AstralOath.Client.Tests
         }
 
         // 在三支满编队之间轮换，检查切换帧的主线程分配和画面完整性。无参数，返回 IEnumerator 驱动跨帧测试。
+        // 无入参。返回 IEnumerator，对三队真实模型分别验证首屏、预热切入、回切的等待帧数与相机预算。
+        [UnityTest,Timeout(90000)]
+        public IEnumerator ThirdSquadUsesIdleTimeWithoutAllocatingMoreCameras()
+        {
+            using var f=new Teams(12,true,new[]{"c1005","c2007","c2011","c2049","c1001","c1002","c1003","c1004","c1006","c1007","c1008","c1009"});
+            f.Show(0,1,2,3);
+            while(!f.Opening.IsCompleted)yield return null;
+            Assert.True(f.Opening.Result);
+            int startReads=f.Provider.Reads.Count;
+            f.Preload(4,5,6,7);
+            var warming=f.Warm(8,9,10,11);
+            while(!warming.IsCompleted)yield return null;
+            warming.GetAwaiter().GetResult();
+            double deadline=Time.realtimeSinceStartupAsDouble+10;
+            while((f.Provider.Reads.Count<startReads+8||f.Sources.Length!=8||f.Provider.Released.Count<4)
+                &&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            Assert.That(f.Sources.Length,Is.EqualTo(8));
+            foreach(int first in new[]{4,8,4,0})
+            {
+                var old=f.Outputs[0].texture;
+                int frame=Time.frameCount;
+                double mark=Time.realtimeSinceStartupAsDouble;
+                f.Show(first,first+1,first+2,first+3);
+                while(f.Outputs[0].texture==old&&Time.frameCount-frame<30)yield return null;
+                Debug.Log($"ASTRAL_SQUAD_WARM team={first/4+1} frames={Time.frameCount-frame} elapsedMs={(Time.realtimeSinceStartupAsDouble-mark)*1000:F2}");
+                Assert.That(f.Outputs[0].texture,Is.Not.SameAs(old));
+                Assert.That(Time.frameCount-frame,Is.LessThanOrEqualTo(5),"已解析的四个新席位只应消耗分帧绘制预算。");
+                Assert.That(f.Sources.Length,Is.LessThanOrEqualTo(8));
+                yield return null;
+            }
+        }
+
         [UnityTest,Timeout(90000)]
         public IEnumerator ThreeFullSquadsBoundSynchronousPreviewWork()
         {
@@ -709,6 +743,25 @@ namespace AstralOath.Client.Tests
                     Assert.False(view.ReadThumbnail);
                     var source=view.Source;
                     string original=art.skeleton.text;
+                    var copy=typeof(CharacterSkeletonArt).GetMethod("CopyIndexedIdle",BindingFlags.NonPublic|BindingFlags.Instance);
+                    Assert.That(copy,Is.Not.Null,"常用模型应直接读取待机片段。");
+                    var bytes=(byte[])copy.Invoke(art,null);
+                    Assert.That(bytes,Is.Not.Null,id);
+                    if(i==0)
+                    {
+                        var fresh=ScriptableObject.CreateInstance<CharacterSkeletonArt>();
+                        var invalid=new TextAsset(" "+original.Substring(1));
+                        try
+                        {
+                            fresh.skeleton=invalid;
+                            Assert.That(copy.Invoke(fresh,null),Is.Null,"相同字节数的其他导出必须走完整读取");
+                        }
+                        finally{UnityEngine.Object.Destroy(fresh);UnityEngine.Object.Destroy(invalid);}
+                    }
+                    var all=art.skeleton.bytes;
+                    int length=CharacterSkeletonArt.CompactIdlePreview(all);
+                    Assert.That(bytes.Length,Is.EqualTo(length).And.LessThan(all.Length/2));
+                    Assert.That(System.Text.Encoding.UTF8.GetString(bytes),Is.EqualTo(System.Text.Encoding.UTF8.GetString(all,0,length)),id);
                     Debug.Log("ASTRAL_FORMATION_SOURCE id="+id+" originalChars="+original.Length+" shownChars="+source.Json.Length);
                     AssertIdleOnly(original,source.Json,id);
                     Assert.That(source.Atlas,Is.EqualTo(art.atlas.text));

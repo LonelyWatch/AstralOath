@@ -23,6 +23,8 @@ namespace AstralOath.Client.Summon
         public bool freeAvailable;
         public int freeRemaining;
         public int bookmarks, epicBookmarks;
+        public long drawTotal, stoneClaimed;
+        public int autoMask;
         public int? goldTransmitStones, galaxyBookmarks, mysticMedals, skystones;
         public string[] wishHeroes, wishArtifacts, wishHeroCandidates, wishArtifactCandidates;
         public SummonBanner[] banners;
@@ -104,6 +106,8 @@ namespace AstralOath.Client.Summon
         public SummonGroup group;
         public string requestId, bannerId, revision, payment;
         public int count, cost, bookmarks, epicBookmarks, misses;
+        public long drawTotal, stoneClaimed;
+        public Dictionary<string, int> convertedMaterials;
         public int? mysticMedals, galaxyBookmarks;
         public int bonusProgress, bonusAvailable, guaranteeStars, fiveMisses, fourMisses;
         public string selectedFive, selectedFour;
@@ -117,7 +121,7 @@ namespace AstralOath.Client.Summon
     {
         public int position, stars;
         public string kind, templateId, instanceId;
-        public bool isNew, inStorage;
+        public bool isNew, inStorage, converted;
     }
 
     [Serializable, Preserve]
@@ -134,10 +138,14 @@ namespace AstralOath.Client.Summon
         public string requestId, bannerId, revision, payment;
         public int count;
         public int channel = 1;
+        public int autoMask;
     }
 
     public sealed class SummonApi : IDisposable
     {
+        [Serializable, Preserve] private sealed class StoneClaim { public long ordinal; }
+        [Serializable, Preserve] internal sealed class StoneBalance { public long drawTotal, stoneClaimed; public int goldTransmitStones; }
+        [Serializable, Preserve] private sealed class Settings { public int autoMask; }
         [Serializable, Preserve] private sealed class Selection { public string bannerId, revision, heroId; }
         [Serializable, Preserve] private sealed class WishList { public string[] heroes, artifacts; }
         [Serializable, Preserve] private sealed class GroupSelection { public string bannerId, revision; public string[] heroIds; }
@@ -167,6 +175,13 @@ namespace AstralOath.Client.Summon
         private SummonStorage lastStorage;
 
         public Task<SummonState> GetAsync(CancellationToken token) => Send<SummonState>(HttpMethod.Get, "", null, token);
+        // 参数 ordinal 为从 1 开始的领奖序号，token 为界面取消令牌。返回 Task<StoneBalance> 含服务端余额和进度。
+        internal Task<StoneBalance> ClaimStoneAsync(long ordinal, CancellationToken token) =>
+            Send<StoneBalance>(HttpMethod.Post, "/stone", new StoneClaim { ordinal = ordinal }, token);
+
+        // 参数 mask 为英雄和神器的 12 个自动处理开关，token 为取消令牌。返回 Task<int> 表示保存后的开关值。
+        internal async Task<int> SaveSettingsAsync(int mask, CancellationToken token) =>
+            (await Send<Settings>(HttpMethod.Put, "/settings", new Settings { autoMask = mask }, token)).autoMask;
         // 提交组合池阵容。SummonBanner banner 指定期次与版本，string[] ids 为三位英雄，CancellationToken token 随窗口取消。
         // 返回 Task<SummonState>，包含服务器核准的组合、概率表和新版本。
         internal Task<SummonState> SelectGroupAsync(SummonBanner banner, string[] ids, CancellationToken token) =>
@@ -209,7 +224,10 @@ namespace AstralOath.Client.Summon
                 throw new IOException("Invalid summon grant receipt.");
             }
             if (appliedDraws.Add(request.requestId))
-                InventoryGranted?.Invoke(receipt.results.Where(item => !item.inStorage).ToArray());
+            {
+                InventoryGranted?.Invoke(receipt.results.Where(item => !item.inStorage && !item.converted).ToArray());
+                if (receipt.results.Any(item => item.converted)) InventoryUncertain?.Invoke();
+            }
         }
         private static bool ValidPayment(SummonReceipt receipt) => receipt.payment switch
         {

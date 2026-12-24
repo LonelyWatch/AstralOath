@@ -29,8 +29,9 @@ namespace AstralOath.Client.Home
     {
         public const string MoonlightChoiceBook = "moonlight_hero_choice";
 
+        // 参数 itemId 是当前背包物品编号。返回 bool，商店券及梅露铃签到券均由服务端随机决定结果。
         internal static bool IsTicket(string itemId) =>
-            itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5";
+            itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5" or "sp_herobox_3" or "sp_artibox_3";
 
         private Uri ChoiceUri(string itemId)
         {

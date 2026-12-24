@@ -186,7 +186,7 @@ namespace AstralOath.Client.Tests
         [Test]
         public void BoxesUseServerCandidatesAndSendOnlyTheChoiceAndRetryId()
         {
-            foreach(var id in new[]{"heroTicket45","heroTicket5","artifactTicket5"})
+            foreach(var id in new[]{"heroTicket45","heroTicket5","artifactTicket5","sp_herobox_3","sp_artibox_3"})
             {
                 using var local=new HeroInventoryApi(new Uri("http://127.0.0.1"),_=>throw new InvalidOperationException(),default);
                 // A pre-cancelled owner lets us exercise the item allowlist without a transport.

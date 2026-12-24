@@ -24,8 +24,8 @@ internal sealed partial class InventoryStore
     // string itemId 为背包物品键。返回 string，表示发放英雄还是神器，未登记的自选物品拒绝使用。
     private static string ChoiceKind(string itemId) => itemId switch
     {
-        MoonlightChoiceBox or "rookie_hero_choice" or "heroTicket45" or "heroTicket5" => "hero",
-        "rookie_artifact_choice" or "artifactTicket5" => "artifact",
+        MoonlightChoiceBox or "rookie_hero_choice" or "heroTicket45" or "heroTicket5" or "sp_herobox_3" => "hero",
+        "rookie_artifact_choice" or "artifactTicket5" or "sp_artibox_3" => "artifact",
         _ => throw new EntryProblem(404, "choice_not_found")
     };
 
@@ -35,7 +35,9 @@ internal sealed partial class InventoryStore
     {
         MoonlightChoiceBox => catalog.MoonlightChoiceCandidates.Length == 6
             ? catalog.MoonlightChoiceCandidates : throw new EntryProblem(503, "invalid_ticket_pool"),
-        "heroTicket45" => catalog.HeroTicketCandidates(),
+        "heroTicket45" or "sp_herobox_3" => catalog.HeroTicketCandidates(),
+        "sp_artibox_3" => catalog.Artifacts.Templates.Where(item => item.CanSummon && item.Stars is 4 or 5)
+            .Select(item => item.Id).Order(StringComparer.Ordinal).ToArray(),
         "rookie_hero_choice" or "heroTicket5" => catalog.WishHeroCandidates,
         _ => catalog.WishArtifactCandidates
     };
@@ -55,32 +57,42 @@ internal sealed partial class InventoryStore
         return (reader.GetInt32(0), reader.GetInt32(1));
     }
 
-    private static bool IsRandomTicket(string itemId) => itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5";
+    // 参数 itemId 为物品编号。返回 bool，随机券拒绝客户端指定模板。
+    private static bool IsRandomTicket(string itemId) =>
+        itemId is "heroTicket45" or "heroTicket5" or "artifactTicket5" or "sp_herobox_3" or "sp_artibox_3";
 
-    // The preview and award must use the same grade groups, including exclusions and empty-tier checks.
+    // 参数 catalog 是召唤目录，kind 为类型，candidates 为候选编号，fiveStarPercent 为配置的五星概率百分数。
+    // 返回 int[]，按候选顺序提供真实星级。概率预览和实际发放共用。
     private static int[] TicketGrades(SummonCatalog catalog, string kind, string[] candidates, int fiveStarPercent)
     {
-        var grades = candidates.Select(id => kind == "hero" ? catalog.HeroGrades[id] : 5).ToArray();
+        var levels = kind == "hero" ? catalog.HeroGrades : catalog.ArtifactGrades;
+        var grades = candidates.Select(id => levels[id]).ToArray();
         if (fiveStarPercent is < 0 or > 100 || grades.Any(x => x is not (4 or 5)) ||
             (fiveStarPercent > 0 && !grades.Contains(5)) || (fiveStarPercent < 100 && !grades.Contains(4)))
             throw new EntryProblem(503, "invalid_ticket_pool");
         return grades;
     }
 
-    internal Task<RookieChoice> ReadChoice(string player, string itemId, SummonCatalog catalog, CancellationToken ct)
+    // 参数 itemId 为物品编号，balance 为库存，percent 为配置中的五星概率百分数，catalog 为可召唤目录。
+    // 返回 RookieChoice，自选箱只列候选，随机券按各星级的实际候选数平分该星级概率。
+    internal static RookieChoice PreviewChoice(string itemId, int balance, int percent, SummonCatalog catalog)
     {
         var kind = ChoiceKind(itemId);
-        return InGrowthTransaction(player, async (db, tx) =>
+        var templates = ChoiceTemplates(catalog, itemId);
+        if (!IsRandomTicket(itemId)) return new RookieChoice(itemId, kind, balance, templates);
+        var grades = TicketGrades(catalog, kind, templates, percent);
+        int five = grades.Count(x => x == 5), four = grades.Length - five;
+        var rates = grades.Select(x => x == 5 ? percent / 100d / five : (100 - percent) / 100d / four).ToArray();
+        return new RookieChoice(itemId, kind, balance, templates, rates, grades);
+    }
+
+    // 参数 player 为玩家，itemId 为物品编号，catalog 为召唤目录，ct 控制取消。返回 Task<RookieChoice>，读取实时数量与概率。
+    internal Task<RookieChoice> ReadChoice(string player, string itemId, SummonCatalog catalog, CancellationToken ct) =>
+        InGrowthTransaction(player, async (db, tx) =>
         {
             var (balance, percent) = await ChoiceBalance(db, tx, player, itemId, ct);
-            var templates = ChoiceTemplates(catalog, itemId);
-            if (!IsRandomTicket(itemId)) return new RookieChoice(itemId, kind, balance, templates);
-            var grades = TicketGrades(catalog, kind, templates, percent);
-            int five = grades.Count(x => x == 5), four = grades.Length - five;
-            var rates = grades.Select(x => x == 5 ? percent / 100d / five : (100 - percent) / 100d / four).ToArray();
-            return new RookieChoice(itemId, kind, balance, templates, rates, grades);
+            return PreviewChoice(itemId, balance, percent, catalog);
         }, ct);
-    }
 
     internal Task<RookieChoiceReceipt> RedeemChoice(string player, string itemId, RookieChoiceRequest input,
         SummonCatalog catalog, SummonStore summon, CancellationToken ct)

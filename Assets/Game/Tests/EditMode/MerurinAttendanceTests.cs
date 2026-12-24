@@ -32,6 +32,8 @@ namespace AstralOath.Client.Tests
             Assert.That(art.fallbackIcon, Is.Not.Null);
             var amount = binding.Require<BindingMap>("day1").Require<GameText>("quantity");
             Assert.That(amount.fontSharedMaterial.GetFloat("_OutlineWidth"), Is.GreaterThan(.1f));
+            Assert.That(amount.fontSharedMaterial.GetFloat("_FaceDilate"),Is.InRange(.2f,.26f));
+            Assert.That(binding.Require<MerurinClaimEffect>("claimEffect").material.GetFloat("_HaloTrim"),Is.InRange(.25f,.65f));
             Assert.That(amount.fontSharedMaterial.GetColor("_OutlineColor").grayscale, Is.LessThan(.1f));
             Assert.That(binding.Require<BindingMap>("itemTooltip").GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
             Assert.That(binding.Require<MerurinClaimEffect>("claimEffect").enabled, Is.False);

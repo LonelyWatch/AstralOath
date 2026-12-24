@@ -11,6 +11,17 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MailTooltipTests
     {
+        // 核对邮件和其他界面的同一物品是否使用相同图像与说明。
+        // 参数 alias 为邮件图标名，source 为已核验的资源路径，key 为物品标识，description 为简中文案。返回 void，差异由断言报告。
+        [TestCase("ToGoldtransmit","Common/Res/Textures/ItemIcon/TokenHero2.png","goldTransmitStones","用于缔结新缘分的神秘灵魂结晶。")]
+        [TestCase("ToEpic","Modules/Home/Res/Textures/Rookie/Icons/TicketRare2.png","epicBookmarks","可展现镌刻于继承者记忆中的英雄史诗的书签")]
+        public void MailTokensMatchTheirInventoryArtAndText(string alias,string source,string key,string description)
+        {
+            byte[] actual=global::System.IO.File.ReadAllBytes("Assets/Game/Common/Res/Textures/ItemIcon/"+alias+".png");
+            CollectionAssert.AreEqual(global::System.IO.File.ReadAllBytes("Assets/Game/"+source),actual);
+            Assert.That(MailItemDescriptions.GetDescription(new MailReward{kind="currency",key=key}),Is.EqualTo(description));
+        }
+
         // 核对月光自选箱在邮件、背包和奖励中的原图、背景与说明。无参数，返回 void，任一引用不符时断言失败。
         [Test]
         public void MoonlightChoiceUsesTheSharedFiveStarBook()
@@ -98,7 +109,7 @@ namespace AstralOath.Client.Tests
         {
             var reward = new MailReward { kind = "currency", key = "bookmarks", name = "誓约书签", quantity = 5 };
             Assert.That(MailItemDescriptions.GetKind(reward), Is.EqualTo("召唤"));
-            Assert.That(MailItemDescriptions.GetDescription(reward), Does.Contain("特殊书页"));
+            Assert.That(MailItemDescriptions.GetDescription(reward), Is.EqualTo("可帮助继承者翻启特别之页召唤出英雄的书签。"));
             Assert.That(MailItemDescriptions.GetDescription(reward), Does.Not.Contain("×5"));
         }
 

@@ -1,5 +1,11 @@
 # 当前项目状态
 
+## 配队加载、召唤奖励与通用物品
+
+- [编队](../Assets/Game/Modules/Arena/README.md)在列表页预读，待机片段按 [导出区间](../Assets/Game/Modules/CharacterPresentation/README.md) 复制，预绘邻队并保留最后一次切换意图。延迟时仍可返回。实测见[测试与差异](Development/ChangeLog.md#配队和奖励回归)。
+- [召唤](../Assets/Game/Modules/Summon/README.md)增加自动处理偏好和每 20 抽手动领取金光传承石。誓约优先整单使用史诗书签。召唤券和自选使用通用揭晓，英雄自选沿用英雄选择交互。神器详情并列最高性能。
+- [物品范围](../Config/Mail/README.md#物品说明与图标核对)涵盖金光传承石、史诗书签、49 条共用说明和 43 条商店说明。邮件附件与领奖列表共用物品预制。开发库应用 088 到 090，无生产部署或新客户端分发。
+
 ## 新手注册礼与5★月光英雄自选箱
 
 - 迁移至 087MoonlightBox.sql 后，注册礼使用 `moonlight_hero_choice`，每位符合注册时间条件的账号首登收到一个自选箱。既有活动原位更新标题、正文和附件展示，不另建活动。已发邮件保留投递时的名称和领取权。

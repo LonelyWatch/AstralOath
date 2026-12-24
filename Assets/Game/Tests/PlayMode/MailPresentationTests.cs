@@ -229,6 +229,44 @@ namespace AstralOath.Client.Tests
             yield return Frame(page.root,"Attachments",2348,1320,"ASTRAL_MAIL_REVIEW_DIR");
         }
 
+        // 用内存邮件验证真实行布局，长按层与旧服务端数据均不参与。无参数，返回 IEnumerator，指定目录后保存与录屏同尺寸的帧。
+        [UnityTest]
+        public IEnumerator MailAttachmentRowMatchesCalendarRecording()
+        {
+            var api=new Replies();
+            var catalog=Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText("Config/Mail/Catalog.json"))["resources"];
+            var samples=new (string key,int count,int days,string title)[]{
+                ("energy",50,6,"继承者！晚餐时间的礼物到啦"),
+                ("mysticMedals",1,27,"亲爱的继承者，神秘奖牌已送达，请查收"),
+                ("energy",300,7,"继承者！临时维护补偿已送达，请查收哦~"),
+                ("galaxyBookmarks",50,7,"回归纪念签到  第12日奖励~")};
+            for(int i=0;i<samples.Length;i++)
+            {
+                var (key,count,days,title)=samples[i];
+                var letter=api.inbox[i];
+                var reward=catalog.Single(x=>(string)x["key"]==key).ToObject<MailReward>();
+                reward.quantity=count;
+                letter.attachments=letter.rewards=new[]{reward};
+                letter.title=title;letter.expiresAt=DateTimeOffset.UtcNow.AddDays(days).AddMinutes(-1).ToString("O");
+                letter.senderName=i<3?"GM亚卡":"送货员梅露铃";
+                letter.senderIcon=i<3?"npc1010_s":"npc1004_s";
+                letter.letterType=i<3?"gm":"standard";
+                letter.bulkEligible=i>=3;letter.presentation="item";letter.cover="";
+            }
+            using var session=new MailSession(api);
+            using var page=new Page(session);
+            yield return new WaitForSecondsRealtime(.4f);
+            yield return Frame(page.root,"MailRows",2464,1200,"ASTRAL_MAIL_REVIEW_DIR");
+            var rows=page.Get<ScrollRect>("scroll").content;
+            Assert.That(rows.GetComponent<VerticalLayoutGroup>().spacing,Is.EqualTo(19.5f).Within(.1f));
+            var row=rows.Cast<Transform>().Single(t=>t.name==NodeLabel.Format("Mail 2")).GetComponent<BindingMap>();
+            var amount=row.Require<GameText>("quantity");
+            Assert.That(amount.text,Is.EqualTo("300"));
+            Assert.That(amount.rectTransform.anchoredPosition.y,Is.EqualTo(-56f).Within(.1f));
+            Assert.That(row.Require<Image>("icon").transform.IsChildOf(row.Require<BindingMap>("rewardItem").transform),Is.True);
+            Assert.That(api.writes,Is.Zero);
+        }
+
         [UnityTest]
         public IEnumerator MailTabsMeetTheirDividerAndSingleClaimKeepsTheBulkButtonGreen()
         {
@@ -264,8 +302,9 @@ namespace AstralOath.Client.Tests
             Assert.That(page.Get<Image>("inboxIcon").color.a,Is.LessThan(page.Get<Image>("historyIcon").color.a));
         }
 
+        // 验证当前每日邮件和六项奖励的长按信息。无参数，返回 IEnumerator 逐帧推进邮件操作。
         [UnityTest]
-        public IEnumerator DailyQuestParcelShowsFiveRewardsAndTheirDetails() => SystemParcel(false);
+        public IEnumerator DailyQuestParcelShowsSixRewardsAndTheirDetails() => SystemParcel(false);
 
         [UnityTest]
         public IEnumerator PreviouslyDeliveredDailyQuestParcelStillShowsItsFrozenRewards() => SystemParcel(true);
@@ -297,12 +336,21 @@ namespace AstralOath.Client.Tests
             }
             if(previouslyDelivered)
             {
-                rewards.Add(new MailReward{key="reputation",name="声誉",icon="token_clan",quantity=80});
-                rewards.Add(new MailReward{key="dailyGoldBoost",name="每日成就增益",icon="sp_daily_achieve_1",quantity=1});
+                // 旧投递冻结了当时的七项配置，不能从现行配置拼接。
+                rewards=new List<MailReward>
+                {
+                    new MailReward{key="friendship",name="友情点数",icon="token_friendpoint",quantity=50},
+                    new MailReward{key="gold",name="金币",icon="to_gold",quantity=140000},
+                    new MailReward{key="skystones",name="天空石",icon="to_crystal",quantity=65},
+                    new MailReward{key="bookmarks",name="誓约书签",icon="to_covenant",quantity=1},
+                    new MailReward{key="silverTransmitStones",name="银光传承石",icon="token_hero1",quantity=1},
+                    new MailReward{key="reputation",name="声誉",icon="token_clan",quantity=80},
+                    new MailReward{key="dailyGoldBoost",name="每日成就增益",icon="sp_daily_achieve_1",quantity=1}
+                };
             }
             letter.attachments=letter.rewards=rewards.ToArray();
             foreach(var item in letter.rewards)
-                item.kind=item.key switch { "bookmarks" or "skystones" or "mysticMedals"=>"currency","dailyGoldBoost"=>"buff",_=>"material" };
+                item.kind=item.key switch { "bookmarks" or "skystones" or "mysticMedals" or "goldTransmitStones"=>"currency","dailyGoldBoost"=>"buff",_=>"material" };
             using var session=new MailSession(api);
             using var page=new Page(session);
             page.UseSharedRewards();
@@ -315,10 +363,11 @@ namespace AstralOath.Client.Tests
             var contents=page.root.GetComponentsInChildren<BindingMap>().Single(x=>x.name.Contains("ItemTooltip"));
             var body=contents.Require<GameText>("tooltipBody");
             body.ForceMeshUpdate();
-            Assert.That(body.textInfo.lineCount,Is.EqualTo(weekly?2:previouslyDelivered?7:5));
+            Assert.That(body.textInfo.lineCount,Is.EqualTo(weekly?2:previouslyDelivered?7:6));
             Assert.That(body.isTextTruncated,Is.False);
             if(weekly) Assert.That(body.text,Does.Contain("天空石 ×225").And.Contain("神秘奖牌 ×40"));
-            else Assert.That(body.text,Does.Contain("金币 ×140,000"));
+            else if(previouslyDelivered)Assert.That(body.text,Does.Contain("金币 ×140,000").And.Not.Contain("金光传承石"));
+            else Assert.That(body.text,Does.Contain("金币 ×300,000").And.Contain("金光传承石 ×1"));
             if(previouslyDelivered)
                 Assert.That(body.text,Does.Contain("声誉 ×80").And.Contain("每日成就增益 ×1"));
             else
@@ -355,6 +404,8 @@ namespace AstralOath.Client.Tests
                     Assert.That(background.name,Is.EqualTo("ItembgStuff3"),item.key);
                 if(item.key=="mysticMedals")
                     Assert.That(background.name,Is.EqualTo("ItembgStuff4"),item.key);
+                if(item.key=="goldTransmitStones")
+                    Assert.That(background.name,Is.EqualTo("ItembgStuff5"),item.key);
                 Assert.That(tile.Require<GameText>("quantity").text,Is.EqualTo(item.quantity.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
                 var press=Press(caster,icon.rectTransform);
                 yield return new WaitForSecondsRealtime(.25f);
@@ -744,32 +795,24 @@ namespace AstralOath.Client.Tests
         {
             var api=SixRewards();
             using var session=new MailSession(api);using var page=new Page(session);
-            var repository=new DirectoryInfo(Application.dataPath);
-            while(repository!=null&&!global::System.IO.Directory.Exists(Path.Combine(repository.FullName,".git"))&&!global::System.IO.File.Exists(Path.Combine(repository.FullName,".git")))repository=repository.Parent;
-            Assert.That(repository,Is.Not.Null);
-            string folder=Path.Combine(repository.FullName,".artifacts/entry-filter-review/MailBagAfter");
             const string environment="ASTRAL_MAIL_FOLLOW_CAPTURE";
-            string prior=Environment.GetEnvironmentVariable(environment);Environment.SetEnvironmentVariable(environment,folder);
-            try
-            {
-                yield return new WaitForSecondsRealtime(.3f);
-                Assert.That(page.Get<GameText>("flags").text,Does.Contain("70"));
-                yield return Frame(page.root,"05-mail-flags70",2464,1200,environment);
-                api.flags=3;api.flagCap=7;api.version++;
-                typeof(MailWindowBinder).GetMethod("OnSummary",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
-                    .Invoke(page.binder,new object[]{api.Summary()});
-                Assert.That(page.Get<GameText>("flags").text,Does.Contain("/7"));
-                yield return Frame(page.root,"06-mail-flags3",2464,1200,environment);
-                page.Click("claimAll");page.Click("confirmOk");yield return new WaitForSecondsRealtime(.4f);
-                Assert.That(api.writes,Is.EqualTo(1),"This is one in-memory fixture receipt, not a real backend claim.");
-                var rows=Enumerable.Range(0,6).Select(i=>(RectTransform)page.Get<GameObject>("rewardTile"+i).transform).ToArray();
-                Assert.That(rows.Select(row=>row.anchoredPosition.x).Distinct().Count(),Is.EqualTo(3));
-                Assert.That(rows.Select(row=>row.anchoredPosition.y).Distinct().Count(),Is.EqualTo(2));
-                yield return Frame(page.root,"07-mail-six-rewards",2464,1200,environment);
-                global::System.IO.File.WriteAllText(Path.Combine(folder,"MailCaptureReceipt.json"),
-                    "{\"fixture\":\"in-memory actual MailWindow prefab and Binder\",\"realServiceWrites\":0,\"flagsBefore\":70,\"flagsAfter\":3,\"flagCapAfter\":7,\"rewards\":6,\"columns\":3,\"rows\":2}");
-            }
-            finally{Environment.SetEnvironmentVariable(environment,prior);}
+            string folder=Environment.GetEnvironmentVariable(environment);
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(page.Get<GameText>("flags").text,Does.Contain("70"));
+            yield return Frame(page.root,"05-mail-flags70",2464,1200,environment);
+            api.flags=3;api.flagCap=7;api.version++;
+            typeof(MailWindowBinder).GetMethod("OnSummary",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                .Invoke(page.binder,new object[]{api.Summary()});
+            Assert.That(page.Get<GameText>("flags").text,Does.Contain("/7"));
+            yield return Frame(page.root,"06-mail-flags3",2464,1200,environment);
+            page.Click("claimAll");page.Click("confirmOk");yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(api.writes,Is.EqualTo(1),"This is one in-memory fixture receipt, not a real backend claim.");
+            var rows=Enumerable.Range(0,6).Select(i=>(RectTransform)page.Get<GameObject>("rewardTile"+i).transform).ToArray();
+            Assert.That(rows.Select(row=>row.anchoredPosition.x).Distinct().Count(),Is.EqualTo(3));
+            Assert.That(rows.Select(row=>row.anchoredPosition.y).Distinct().Count(),Is.EqualTo(2));
+            yield return Frame(page.root,"07-mail-six-rewards",2464,1200,environment);
+            if(!string.IsNullOrEmpty(folder))global::System.IO.File.WriteAllText(Path.Combine(folder,"MailCaptureReceipt.json"),
+                "{\"fixture\":\"in-memory actual MailWindow prefab and Binder\",\"realServiceWrites\":0,\"flagsBefore\":70,\"flagsAfter\":3,\"flagCapAfter\":7,\"rewards\":6,\"columns\":3,\"rows\":2}");
         }
 
         private static IEnumerator Sequence(GameObject root,string name)

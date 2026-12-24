@@ -472,7 +472,7 @@ namespace AstralOath.Client.Home
             Region(Child(card.parent,"Close"),.3f,.936f,.4f,.055f);
         }
 
-        // Existing grid/rarity/skill controllers keep their own dynamic fields.
+        /// <summary>参数 picker 为药剂与自选箱共用的选人弹板。返回 void，根据可用尺寸对齐资料、头像和底部操作区。</summary>
         internal void LayoutPotionPicker(BindingMap picker)
         {
             var overlay=(RectTransform)picker.transform;var available=overlay.rect.size;
@@ -488,25 +488,36 @@ namespace AstralOath.Client.Home
             }
             void Shade(Transform parent,string name,float x,float y,float width,float height)=>Region(Child(parent,name),x/680f,1f-(y+height)/470f,width/680f,height/470f);
             var page=(RectTransform)Field("title").parent;var hero=(RectTransform)Field("name").parent;
-            Region(page,.132f,.036f,.737f,.902f);
+            Region(page,.132f,.040f,.737f,.898f);
+            picker.Require<GameText>("title").fontStyle = FontStyles.Bold;
+            picker.Require<GameText>("hint").color = new Color32(168, 172, 176, 255);
+            picker.Require<GameText>("intro").color = new Color32(208, 225, 230, 255);
+            // 在头像列表和排序按钮之间复用资料分隔线，横竖比改变时只重新定位。
+            var separator = Child(page, "PickerRule");
+            if (!separator && Application.isPlaying)
+            {
+                separator = Object.Instantiate(Child(hero,"DetailLine"), page, false);
+                separator.name = "PickerRule";
+            }
+            if (separator) Region(separator,.644f,.191f,.321f,.009f);
             Region(Field("title"),.0397f,.0395f,.35f,.060f);Region(Field("hint"),.48f,.034f,.48f,.055f);
-            Region(Child(page,"TitleRule"),.03f,.111f,.935f,.017f);
-            Region(hero,.006f,.121f,.623f,.721f);
+            Region(Child(page,"TitleRule"),.029f,.101f,.937f,.017f);
+            Region(hero,.006f,.116f,.623f,.726f);
             var sky=Child(hero,"SkyViewport");Region(Child(sky,"HeroBackdrop"),0,-8f/470f,681f/680f,478f/470f);Region(Child(sky,"HeroBackdropVignette"),0,-2f/470f,1f,472f/470f);
             Shade(sky,"BackdropRight",407,0,282.5f,471.4f);Shade(sky,"BackdropLowerLeft",-196,-145,392,300);Shade(sky,"BackdropLeft",0,0,282.5f,471.4f);
             Region(Field("illustration"),.292f,.018f,.70f,.977f);Region((RectTransform)Field("live").parent,.239f,0,.761f,1);
             var foreground=Child(hero,"PortraitShading");Shade(foreground,"OuterRight",599.6f,-1.4f,90.4f,471.4f);Shade(foreground,"LowerBlue",0,-156,680.6f,282.5f);
             Shade(foreground,"RightCentre",637,-23,226,596);Shade(foreground,"LowerRight",517,-277,392,600);Shade(foreground,"BottomBlue",0,-77,760,282.5f);
             Shade(foreground,"TopRight",514.25f,304,313.5f,298);Shade(foreground,"BehindHeroName",-52.32f,216.4f,452.64f,267.2f);
-            Region(Child(hero,"Traits"),.054f,.055f,.87f,.068f);Region(Field("name"),.054f,.122f,.92f,.102f);
+            Region(Child(hero,"Traits"),.054f,.051f,.87f,.068f);Region(Field("name"),.054f,.117f,.92f,.102f);
             var stars=Field("stars");if(stars.childCount!=6)throw new System.InvalidOperationException("Potion rarity must contain six original stars.");
             for(int i=0;i<6;i++)Region((RectTransform)stars.GetChild(i),i*.142f,0,.203f,1);
-            Region(Child(hero,"DetailLine"),.05f,.239f,.37f,.012f);Region(Field("intro"),.054f,.278f,.40f,.18f);
+            Region(Child(hero,"DetailLine"),.044f,.255f,.352f,.012f);Region(Field("intro"),.054f,.300f,.40f,.18f);
             for(int i=0;i<3;i++)Region(Field("skillAnchor"+i),.05f+i*.115f,.962f,.105f,.029f);
             Region(Child(hero,"PowerDivider"),.043f,.872f,.35f,.011f);Region(Child(hero,"CombatPower"),.04f,.9035f,.344f,.083f);
-            Region(Field("sort"),.834f,.13f,.13f,.059f);Region(Field("filterGlyph"),.063f,.18f,.20f,.64f);Region(Field("order"),.285f,.035f,.67f,.93f);
-            Region(Child(page,"OwnedHeroes"),.644f,.198f,.339f,.644f);Region(Field("message"),.275f,.78f,.48f,.056f);
-            Region(Field("cancel"),.266f,.875f,.205f,.099f);Region(Field("confirm"),.48f,.875f,.25f,.099f);
+            Region(Field("sort"),.837f,.120f,.124f,.065f);Region(Field("filterGlyph"),.063f,.18f,.20f,.64f);Region(Field("order"),.285f,.035f,.67f,.93f);
+            Region(Child(page,"OwnedHeroes"),.644f,.198f,.329f,.644f);Region(Field("message"),.275f,.78f,.48f,.056f);
+            Region(Field("cancel"),.264f,.876f,.210f,.094f);Region(Field("confirm"),.480f,.876f,.255f,.094f);
             potionLayoutMap=picker;potionLayoutSize=available;
         }
 

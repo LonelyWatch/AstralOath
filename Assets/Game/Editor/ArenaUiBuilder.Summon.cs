@@ -29,12 +29,63 @@ namespace AstralOath.Editor
 
         private static Sprite SummonArt(string name) => Load<Sprite>(name switch
         {
+            "to_epic" => Common + "Textures/ItemIcon/ToEpic.png",
+            "token_hero2" => Common + "Textures/ItemIcon/TokenHero2.png",
             "_btn_blue_r_3" => Common + "Textures/MessageBoxButtons/BtnBlueR3.png",
             "_btn_blue_r_p_3" => Common + "Textures/MessageBoxButtons/BtnBlueRP3.png",
             "_btn_gold_r_2" => Common + "Textures/MessageBoxButtons/BtnGoldR2.png",
             "_btn_gold_r_p_2" => Common + "Textures/MessageBoxButtons/BtnGoldRP2.png",
             _ => SummonPath + "Res/Textures/" + name + ".png"
         });
+
+        // 无参数，返回 void。增量更新召唤预制上的货币和神器卡面引用，保留既有子预制体。
+        public static void UpdateSummonCoins()
+        {
+            var root = PrefabUtility.LoadPrefabContents(SummonPrefabPath);
+            try
+            {
+                var map = root.GetComponent<BindingMap>();
+                map.Require<Image>("epicCoin").sprite = SummonArt("to_epic");
+                var button = map.Require<GameButton>("epic");
+                button.GetComponentsInChildren<Image>(true).Single(icon => icon.transform.parent == button.transform).sprite =
+                    SummonArt("token_hero2");
+                BindArtifactRewardArt(map);
+                PrefabUtility.SaveAsPrefabAsset(root, SummonPrefabPath, out bool success);
+                if (!success) throw new InvalidOperationException("Failed to update summon currencies.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // map 为召唤窗口的根绑定表。返回 void，将装备页共用的神器装饰、职业和攻血图标预置到召唤窗口。
+        private static void BindArtifactRewardArt(BindingMap map)
+        {
+            var obj = new SerializedObject(map);
+            var items = obj.FindProperty("entries");
+            var keys = Enumerable.Range(0, items.arraySize).Select(i =>
+                items.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue).ToHashSet();
+            foreach (var (key, sprite) in new[]
+            {
+                ("revealOrnament", ArtifactRestoreArt("arti_frame_deco_2")),
+                ("revealBorder", ArtifactRestoreArt("arti_frame_box")),
+                ("revealFiligree", SummonArt("arti_frame_deco_1")),
+                ("revealAttack", InventoryArt("Equipment/cm_icon_stat_att")),
+                ("revealHealth", InventoryArt("Equipment/cm_icon_stat_max_hp")),
+                ("revealBolt", InventoryArt("icon_menu_pararti"))
+            })
+            {
+                if (keys.Contains(key)) continue;
+                var icon = Object.Instantiate(map.Require<Image>("epicCoin"), map.transform, false);
+                icon.name = char.ToUpperInvariant(key[0]) + key.Substring(1);
+                icon.sprite = sprite;
+                icon.gameObject.SetActive(false);
+                int index = items.arraySize++;
+                var row = items.GetArrayElementAtIndex(index);
+                row.FindPropertyRelative("key").stringValue = key;
+                row.FindPropertyRelative("component").objectReferenceValue = icon;
+            }
+            obj.ApplyModifiedPropertiesWithoutUndo();
+            map.Validate();
+        }
 
         [MenuItem("Tools/游戏主页/生成召唤和神器")]
         public static void GenerateSummon()
@@ -178,7 +229,7 @@ namespace AstralOath.Editor
             DrawSummonWishRoster(roster, binding);
             BuildPickupPoster(actorLayer, offerLayer, binding);
             StoreSummonSprite(root, binding, "normalCoin", "token_ticket_rare");
-            StoreSummonSprite(root, binding, "epicCoin", "token_rarecoin");
+            StoreSummonSprite(root, binding, "epicCoin", "to_epic");
             StoreSummonSprite(root, binding, "raviBanner", "GachaC101901Banner");
             StoreSummonSprite(root, binding, "raviBackdrop", "GachaC101901Bg");
             BuildSummonSchedule(root, binding);
@@ -204,7 +255,7 @@ namespace AstralOath.Editor
             ApplySummonTextOutline(wishLabel);
             wishLabel.richText = true;
             binding.Add(("wishButtonLabel", wishLabel));
-            SummonFooterIcon(root, binding, "epic", "token_rarecoin", 533, 38, 38, 58.8f, 58.8f);
+            SummonFooterIcon(root, binding, "epic", "token_hero2", 533, 38, 38, 58.8f, 58.8f);
 
             top.SetAsLastSibling();
             root = windowRoot;
@@ -223,6 +274,7 @@ namespace AstralOath.Editor
             BuildSummonReveal(root, binding);
             binding.Add(("noticeToast", CreateDirectoryToast(root)));
             Bind(root, binding.ToArray());
+            BindArtifactRewardArt(root.GetComponent<BindingMap>());
             SummonRectAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonStageAuthor.ConfigureNew(root.GetComponent<BindingMap>());
             SummonDataAuthor.ConfigureNew(root.GetComponent<BindingMap>());

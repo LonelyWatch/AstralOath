@@ -80,6 +80,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         var banner = schedule.Active(now, includeGroupTail: true).SingleOrDefault(x => x.Id == input.BannerId)
             ?? throw new EntryProblem(409, "banner_unavailable");
         var wallet = await ReadWallet(connection, transaction, player, ct);
+        if (input.AutoMask != wallet.AutoMask) throw new EntryProblem(409, "summon_settings_changed");
         var progress = await ReadProgress(connection, transaction, player, banner, ct);
         var picks = progress.Picks;
         var group = await ReadGroup(connection, transaction, player, banner, ct);
@@ -103,11 +104,18 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
 
         int misses = progress.Misses;
         var drawn = new List<SummonResult>(input.Count);
+        var materials = new Dictionary<string, int>(StringComparer.Ordinal);
         for (int position = 1; position <= input.Count; ++position)
         {
             var item = SummonCatalog.Select(entries, banner, ref misses, RandomNumberGenerator.GetInt32, picks.Stars);
             string id = Guid.NewGuid().ToString("N");
             bool isNew = await RecordCollection(connection, transaction, player, item, ct);
+            if (!isNew && wallet.AutoMask != 0 && item.Stars is 3 or 4 &&
+                await ConvertDuplicate(connection, transaction, player, requestId, item, id, wallet.AutoMask, materials, ct))
+            {
+                drawn.Add(new SummonResult(position, item.Kind, item.TemplateId, item.Stars, id, false, false, true));
+                continue;
+            }
             bool inStorage = item.Kind == "hero" ? room.Heroes == 0 : room.Artifacts == 0;
             if (!inStorage)
             {
@@ -116,6 +124,18 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
                     : room with { Artifacts = room.Artifacts - 1 };
             }
             drawn.Add(new SummonResult(position, item.Kind, item.TemplateId, item.Stars, id, isNew, inStorage));
+        }
+
+        if (materials.Count > 0)
+        {
+            var balances = await InventoryStore.ReadMaterialBalances(connection, transaction, player, ct);
+            foreach (var (material, amount) in materials)
+            {
+                if (amount <= 0) continue;
+                if ((long)balances.GetValueOrDefault(material) + amount > int.MaxValue)
+                    throw new EntryProblem(409, "resource_overflow");
+                await InventoryStore.PostMaterial(connection, transaction, player, requestId, material, amount, ct);
+            }
         }
 
         if (input.Payment == Free)
@@ -147,12 +167,18 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
                 await WalletLedger(connection, transaction, player, requestId, GalaxyBonus, available - previous, available, ct);
         }
         int remaining = quota.Remaining(catalog.DailyFreeCount);
+        using (var add = Command(connection, transaction, player, """
+            INSERT INTO summon_preferences(player_id,realm_id,draw_total) VALUES(@player,@realm,@count)
+            ON DUPLICATE KEY UPDATE draw_total=draw_total+@count;
+            """, ("@count", input.Count)))
+            await add.ExecuteNonQueryAsync(ct);
         var groupView = group == null ? null :
             await CreditGroupDraw(connection, transaction, player, banner, group, requestId, input.Count, now, ct);
         var receipt = new SummonReceipt(requestId, banner.Id, revision, input.Count, input.Payment!, cost, wallet.Bookmarks,
             wallet.EpicBookmarks, remaining > 0, misses, drawn.ToArray(), input.Channel, wallet.MysticMedals, remaining,
             wallet.GalaxyBookmarks, progress.BonusProgress, progress.Available(banner), picks.Five, picks.Four, picks.Stars,
-            banner.SelectByStars ? progress.BaseMisses : 0, progress.FourMisses, groupView);
+            banner.SelectByStars ? progress.BaseMisses : 0, progress.FourMisses, groupView, wallet.DrawTotal + input.Count,
+            wallet.StoneClaimed, materials.Count == 0 ? null : materials);
         using (var save = Command(connection, transaction, player, """
             INSERT INTO summon_receipt (player_id, realm_id, request_id, receipt)
             VALUES (@player, @realm, @request, @receipt);
@@ -235,7 +261,8 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             wallet.Bookmarks, wallet.EpicBookmarks, wallet.GoldTransmitStones, wallet.GalaxyBookmarks,
             wallet.MysticMedals, wallet.Skystones, wallet.Wishlist.Heroes!, wallet.Wishlist.Artifacts!,
             catalog.WishHeroCandidates, catalog.WishArtifactCandidates,
-            wishes.Owned, wishes.Acquired, banners.ToArray(), nextChange, remaining);
+            wishes.Owned, wishes.Acquired, banners.ToArray(), nextChange, remaining, wallet.DrawTotal,
+            wallet.StoneClaimed, wallet.AutoMask);
     }
 
     // Both draws and mail claims hold the inventory owner lock through commit. Never accrue unused days.
@@ -320,8 +347,10 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         const string select = """
             SELECT bookmarks, epic_bookmarks, free_period, wishlist,
                    COALESCE(gold_transmit_stones, 0), COALESCE(galaxy_bookmarks, 0),
-                   COALESCE(mystic_medals, 0), COALESCE(skystones, 0), free_used, free_bonus
+                   COALESCE(mystic_medals, 0), COALESCE(skystones, 0), free_used, free_bonus,
+                   COALESCE(draw_total, 0), COALESCE(stone_claimed, 0), COALESCE(auto_mask, 0)
             FROM summon_wallet LEFT JOIN summon_wallet_materials USING (player_id, realm_id)
+            LEFT JOIN summon_preferences USING (player_id, realm_id)
             WHERE player_id = @player AND realm_id = @realm;
             """;
         using (var current = Command(connection, transaction, player, select))
@@ -333,7 +362,8 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
                         reader.GetInt32(8), reader.GetInt32(9)),
                     catalog.RestoreWishlist(reader.IsDBNull(3) ? null :
                         JsonSerializer.Deserialize<SummonWishlist>(reader.GetString(3), SummonCatalog.JsonOptions)),
-                    reader.GetInt32(4), reader.GetInt32(5), reader.GetInt32(6), reader.GetInt32(7));
+                    reader.GetInt32(4), reader.GetInt32(5), reader.GetInt32(6), reader.GetInt32(7),
+                    reader.GetInt64(10), reader.GetInt64(11), reader.GetInt32(12));
         }
 
         int starter = 0;
@@ -383,10 +413,11 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
     }
 
     private sealed record Wallet(int Bookmarks, int EpicBookmarks, DailyQuota Quota, SummonWishlist Wishlist,
-        int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones);
+        int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
+        long DrawTotal = 0, long StoneClaimed = 0, int AutoMask = 0);
 }
 
-internal sealed record SummonRequest(string? RequestId, string? BannerId, string? Revision, int Count, string? Payment, int Channel = 1);
+internal sealed record SummonRequest(string? RequestId, string? BannerId, string? Revision, int Count, string? Payment, int Channel = 1, int AutoMask = 0);
 internal sealed record SummonBannerView(string Id, string Revision, string Title, string? FeaturedHero, string? FeaturedArtifact,
     int Misses, int GuaranteeAfter, int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonEntry[] Entries, SummonFeature[] FeaturedHeroes, string Payment,
@@ -395,10 +426,12 @@ internal sealed record SummonBannerView(string Id, string Revision, string Title
 internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvailable, DateTimeOffset FreeResetUtc,
     int Bookmarks, int EpicBookmarks, int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
     string[] WishHeroes, string[] WishArtifacts, string[] WishHeroCandidates,
-    string[] WishArtifactCandidates, string[] OwnedWishIds, string[] AcquiredWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc, int FreeRemaining);
+    string[] WishArtifactCandidates, string[] OwnedWishIds, string[] AcquiredWishIds, SummonBannerView[] Banners, DateTimeOffset? NextBannerChangeUtc, int FreeRemaining,
+    long DrawTotal = 0, long StoneClaimed = 0, int AutoMask = 0);
 internal sealed record SummonReceipt(string RequestId, string BannerId, string Revision, int Count, string Payment,
     int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1,
     int MysticMedals = 0, int FreeRemaining = 0, int GalaxyBookmarks = 0, int BonusProgress = 0, int BonusAvailable = 0,
-    string? SelectedFive = null, string? SelectedFour = null, int GuaranteeStars = 0, int FiveMisses = 0, int FourMisses = 0, GroupView? Group = null);
+    string? SelectedFive = null, string? SelectedFour = null, int GuaranteeStars = 0, int FiveMisses = 0, int FourMisses = 0, GroupView? Group = null,
+    long DrawTotal = 0, long StoneClaimed = 0, Dictionary<string, int>? ConvertedMaterials = null);
 internal sealed record SummonResult(int Position, string Kind, string TemplateId, int Stars, string InstanceId,
-    bool IsNew, bool InStorage);
+    bool IsNew, bool InStorage, bool Converted = false);

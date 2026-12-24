@@ -368,14 +368,11 @@ namespace AstralOath.Client.Summon
 
             var settingsTitle=R("settingsTitle");var settings=(RectTransform)settingsTitle.parent;
             float windowWidth=((RectTransform)settings.parent).rect.width;
-            Box(settings,windowWidth*.58f,691.199951f,0,0);
-            float settingsWidth=settings.rect.width;
-            Box(settingsTitle,settingsWidth*.8f,82.94403f,0,266.111969f);
-            Box((RectTransform)settings.GetChild(settingsTitle.GetSiblingIndex()+1),settingsWidth*.89f,11.0591431f,0,215.6544f);
-            Box(R("previewDescription"),settingsWidth*.5f,89.85599f,settingsWidth*-.17f,117.503983f);
-            var toggle=R("previewToggle");Box(toggle,settingsWidth*.27f,82.944f,settingsWidth*.275f,117.504f);Label(toggle);
-            var recovery=R("recovery");Box(recovery,settingsWidth*.58f,93.312f,0,-60.47998f);Label(recovery);
-            var settingsClose=R("settingsClose");Box(settingsClose,settingsWidth*.3f,89.85599f,0,-245.376f);Label(settingsClose);
+            Box(settings,1336,748,0,-7);
+            settings.localScale=Vector3.one*Mathf.Min(1f, (windowWidth - 32f) / 1336f);
+            Box(settingsTitle,1090,70,0,331);
+            Box((RectTransform)settings.GetChild(settingsTitle.GetSiblingIndex()+1),1248,11,0,293);
+            var settingsClose=R("settingsClose");Box(settingsClose,532,65,0,-490);Label(settingsClose);
 
             var storageTitle=R("storageTitle");var storage=(RectTransform)storageTitle.parent;
             const float px=1080f/1320f;

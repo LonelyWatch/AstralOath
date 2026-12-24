@@ -32,10 +32,11 @@ namespace AstralOath.Client.Arena
             }
 
             internal bool Matches(FormationHero hero)=>hero!=null&&hero.templateId==template&&hero.elementId==skin;
-            internal bool Ready=>surface.HasSkeleton;
+            internal bool Loaded=>surface.HasSkeleton;
+            internal bool Ready { get; private set; }
             internal Task Load(CancellationToken token)=>surface.HasSkeleton?Task.CompletedTask:Observe(surface.ShowAsync(template,skin),token);
-            internal bool DrawFirstFrame()=>surface.HasSkeleton&&Portrait.DrawFormationFrame();
-            internal bool Park()=>surface.HasSkeleton&&Portrait.ParkFormation();
+            internal bool DrawFirstFrame()=>Ready=Loaded&&Portrait.DrawFormationFrame()&&Portrait.ParkFormation();
+            internal bool Park()=>Ready&&Portrait.ParkFormation();
             public void Dispose(){surface.Dispose();Portrait.Dispose();}
         }
 
@@ -45,10 +46,11 @@ namespace AstralOath.Client.Arena
         // The existing ShowTeam contract stays synchronous. Only a caller already covering
         // the new page can request a one-shot notification for its initial occupied seats.
         public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
-            BindingScope scope,FormationHero[] heroes,Action<Task<bool>> firstFrame)
+            BindingScope scope,FormationHero[] heroes,Action<Task<bool>> firstFrame, CharacterUiArt.ModelPreviewCache cache=null)
         {
             var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
-            var rendering=BindSide(ui,characters,effects,scope,firstFrame,defenders:false,out var show);
+            var rendering=BindSide(ui,characters,effects,scope,firstFrame,defenders:false,out var show,
+                cache??=new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel));
             void Render(string[] slots,bool preload)
             {
                 if(scope.Token.IsCancellationRequested)return;
@@ -57,29 +59,50 @@ namespace AstralOath.Client.Arena
                     if(!string.IsNullOrEmpty(slots[i]))owned.TryGetValue(slots[i],out wanted[i]);
                 show(wanted,preload);
             }
+            int generation=0;
+            // string[] ids 是候选队伍中的英雄实例，int version 标记本轮意图。返回 Task，只预读待机数据，逐个让出主线程。
+            async Task Warm(string[] ids,int version)
+            {
+                foreach(var id in ids)
+                {
+                    if(version!=generation || scope.Token.IsCancellationRequested)return;
+                    if(!owned.TryGetValue(id,out var record))continue;
+                    try
+                    {
+                        using var lease=await characters.AcquireModelPreviewAsync(record.templateId,scope,cache);
+                    }
+                    catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){return;}
+                    catch(System.IO.IOException){ /* 预测失败由正式选中时重试。 */ }
+                }
+            }
+            rendering.WarmSources=ids=>Warm(ids,++generation);
             rendering.PreloadTeam=slots=>Render(slots,true);
-            rendering.ShowTeam=slots=>Render(slots,false);
+            rendering.ShowTeam=slots=>{++generation;Render(slots,false);};
             return rendering;
         }
 
-        internal static void BindDefenders(BindingMap ui,CharacterUiArt characters,BindingScope scope,FormationHero[] heroes)
+        // ui 为对手槽位，characters 提供资源，scope 控制生命周期，heroes 是阵容，cache 共享待机解析。
+        // 返回 Task<bool>，表示所有实际占用的对手席位是否已绘制首帧。
+        internal static Task<bool> BindDefenders(BindingMap ui,CharacterUiArt characters,BindingScope scope,FormationHero[] heroes,
+            CharacterUiArt.ModelPreviewCache cache)
         {
-            BindSide(ui,characters,null,scope,null,defenders:true,out var show);
+            Task<bool> first=null;
+            BindSide(ui,characters,null,scope,task=>first=task,defenders:true,out var show,cache);
             show(heroes,false);
+            return first;
         }
 
         // 绑定单侧阵容。BindingMap ui 提供席位，CharacterUiArt characters 与 ArenaDraftArt effects 提供角色和光效，
         // BindingScope scope 管理整页，Action<Task<bool>> firstFrame 接收首帧结果，bool defenders 指示敌方，
         // out Action<FormationHero[],bool> show 提交阵容和预热标记，返回 FormationRendering 供页面调度。
         static FormationRendering BindSide(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
-            BindingScope scope,Action<Task<bool>> firstFrame,bool defenders,out Action<FormationHero[],bool> show)
+            BindingScope scope,Action<Task<bool>> firstFrame,bool defenders,out Action<FormationHero[],bool> show,CharacterUiArt.ModelPreviewCache cache)
         {
             string side=defenders?"enemy":"ally";
             var slotsForModels=new RawImage[4];var models=new Model[4];
             var tags=new GameObject[4];var roles=new Image[4];
             var badges=new BindingMap[4];var affinities=new Image[4];
             var parked=new List<Model>(8);
-            var cache=defenders?null:new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel);
             CancellationTokenSource pending=null;
             FormationHero[] preloading=null;
             int lastSetupFrame=-1;
@@ -182,13 +205,13 @@ namespace AstralOath.Client.Arena
             async Task<bool> PrepareModel(Model model,CancellationToken token)
             {
                 await model.Load(token);
-                if(!model.Ready)return false;
+                if(!model.Loaded)return false;
                 // Decode all sources in parallel, but spread Unity player creation,
                 // mesh setup and camera.Render over separate frames on this side.
                 while(!token.IsCancellationRequested&&lastSetupFrame==Time.frameCount)await Task.Yield();
                 if(token.IsCancellationRequested)return false;
                 lastSetupFrame=Time.frameCount;
-                return model.DrawFirstFrame()&&model.Park();
+                return model.DrawFirstFrame();
             }
             async Task PrepareTeam(FormationHero[] wanted,List<Model> replacements)
             {

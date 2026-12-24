@@ -149,8 +149,11 @@ namespace AstralOath.Client.Mail
                 map.Require<GameText>("timeLabel").text=L(history?"readTime":"remaining");
                 map.Require<GameText>("time").text=TimeLabel(letter,history);
                 var attachment=Attachment(letter);
-                SetRewardArt(map.Require<Image>("icon"),attachment);
-                map.Require<GameText>("quantity").text=attachment!=null&&attachment.quantity>1?Number(attachment.quantity):"";
+                var tile=map.Require<BindingMap>("rewardItem");
+                tile.gameObject.SetActive(attachment!=null);
+                if(attachment!=null)
+                    RewardItemBinder.Show(tile,itemTooltip,attachment.key,RewardArt(attachment),
+                        attachment.quantity>1?Number(attachment.quantity):"");
                 var inspect=map.Require<GameButton>("attachment");inspect.gameObject.SetActive(attachment!=null);
                 BindAttachment(rowScope,inspect,map.Require<Image>("icon"),attachment);
                 UnityAction inspectAction = () =>

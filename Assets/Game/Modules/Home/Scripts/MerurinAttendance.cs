@@ -28,7 +28,7 @@ namespace AstralOath.Client.Home
         internal BindingMap Map => Bindings;
         private GameObject calendarLayoutRoot;
         private Vector2 calendarLayoutSize;
-        // The native16:9 fitter owns the composition; labels retain their original font/scale.
+        // 在窗口尺寸变动时重排签到格并同步领取光效。无参数。返回 void，保留原有字号与 16:9 布局比例。
         internal void FitCalendarLayout()
         {
             if(!Root)return;
@@ -52,6 +52,8 @@ namespace AstralOath.Client.Home
             Region(Bindings.Require<GameText>("streak").rectTransform,.70f,.748f,.28f,.061f);
             Region(Bindings.Require<GameText>("collected").rectTransform,.70f,.805f,.28f,.061f);
             Region((RectTransform)Bindings.Require<GameButton>("confirm").transform,939f/1280f,633f/720f,271f/1280f,71f/720f);
+            var light=Bindings.Require<MerurinClaimEffect>("claimEffect");
+            if(light.enabled)light.SetVerticesDirty();
             calendarLayoutRoot=Root;calendarLayoutSize=size;
         }
         public override void Validate()

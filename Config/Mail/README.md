@@ -2,6 +2,27 @@
 
 `Catalog.json` 是运营及 GM 邮件目录的编辑源。Host 以 `AstralOath.MailCatalog` 嵌入源 JSON，加载时检查 schema、rulesVersion、普通及 GM 两种行为、唯一 ID、引用、数量、纯文本长度、嵌套循环、深度与实际可入账资源。客户端从鉴权的 `GET /api/mail/catalog` 读安全目录。修改目录后需要重新发布 Host。
 
+## 物品说明与图标核对
+
+邮件、通用领奖和商店礼包按物品编号读取 [RewardItemText](../../Assets/Game/Common/HotUI/RewardItemText.cs)。本轮逐项比对了其中 49 条说明和商店 43 条独立道具说明。组合礼包仍按实际内容列出数量，赛季装备仍按本项目配置展示属性。
+
+文案取自项目已有的简中导出 `text.zhs.json`。可在本地 `.artifacts/HeroRelease/ToPolitis/B03/RootData/Exports/` 查看文本，在 `.artifacts/mail-ui-followup/tooltip-reference/` 查看 `item_token.source.json` 和 `item_material.source.json`。先按原编号取 `desc`、`desc_category` 和 `icon`，再查简中文本。召唤券、知识罐和外壳直接核对下表中的文本键。原始文件不随项目发布。[国服商店资料](https://www.taptap.cn/moment/421918390450390405)用于交叉核对物品用途。
+
+| 项目编号 | 原表编号或文本键 |
+| --- | --- |
+| `flags`、`conquest`、`friendship`、`energy` | `to_pvpkey`、`to_pvpgold`、`to_friendpoint`、`to_stamina` |
+| `gold`、`skystones`、`leif`、`stigma`、`powder` | `to_gold`、`to_crystal`、`to_light`、`to_stigma`、`to_powder` |
+| `silverTransmitStones`、`goldTransmitStones` | `to_hero1`、`to_hero2` |
+| `bookmarks`、`epicBookmarks`、`galaxyBookmarks`、`mysticMedals` | `to_ticketrare`、`to_ticketrare_wish`、`to_ticketmoon`、`to_ticketspecial` |
+| `lesserCharm`、`greaterCharm`、`epicCharm`、`potentialShard` | `ma_est2f`、`ma_est4f`、`ma_est6f`、`ma_devotion1` |
+| 企鹅、精灵之花、魔罗戈拉、两种灵药、装备与饰品强化石 | 原编号相同，包括 `ma_m8011` 至 `ma_m8031` 三档、`ma_elemental_1` 至 `ma_elemental_3`、`ma_moragora1`、`ma_gradejump_1`、`ma_awakenjump_1`、`ma_est2e/4e/6e`、`ma_est2j/4j/6j` |
+| `heroTicket45` 与 `sp_herobox_3`、`heroTicket5` | `sp_hero45_de`、`sp_hero5_de` |
+| `sp_artibox_3`、`artifactTicket5`、`bottle`、`ma_que006` | `sp_eqf45_de`、`sp_eqf5_de`、`ef500_desc`、`ma_azimanak6_de` |
+
+49 条中有 41 条说明与简中导出逐字一致，计入使用同一说明的不同物品编号。`nicknameTicket` 只取 `ma_coupon_name_de` 首句，省略了旧版昵称券取消后从邮箱重新接收的操作。其余 7 条依据本项目规则撰写。旧邮件中的 `reputation`、`dailyGoldBoost` 保留历史说明，`voucher` 和 `freeCovenant` 说明本地抵扣与有效期，`rookie_hero_choice`、`rookie_artifact_choice`、`moonlight_hero_choice` 按本地自选范围显示，月光箱明确限定第一期羁绊六人。
+
+[089 迁移](../../Server/Host/Foundation/Migrations/089ItemDescriptions.sql)核对 28 条背包、11 条梅露铃签到和两条萌新签到默认配置，只更新仍与原默认值相同的字段。运营另配的说明、领取流水和历史附件保持原样。新发邮件使用 `to_goldtransmit` 对应金光传承石 `token_hero2`，`to_epic` 对应史诗书签 `token_ticket_rare_2`。若要单独刷新两张图片和来源清单，可配置 `ASTRAL_SOURCE_ROOT` 后执行 `python Tools/Mail/ImportMailAssets.py --tokens-only`，保留原图标 GUID。
+
 ## 新手月光自选
 
 在后台邮件活动中使用 `registeredLogin` 和注册时间条件，附件选 `material:moonlight_hero_choice`，数量填 1。活动由管理员发布，数据库迁移只登记物品。一个账号在本区服同一活动下最多收到一封，实际领取后增加背包里的「5★月光英雄自选箱」。发件前需应用至 [087 迁移](../../Server/Host/Foundation/Migrations/087MoonlightBox.sql) 并更新 Host 和 Admin 的内嵌邮件目录。图标为 `sp_heromselect_3`，邮件目录的 `stars` 指定物品显示星级。详见[六人名单及兑换](../../Server/Host/Inventory/README.md#5月光英雄自选箱)。

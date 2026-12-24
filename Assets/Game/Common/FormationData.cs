@@ -35,6 +35,8 @@ namespace AstralOath.Client.Common
     {
         // Preload may prepare an offscreen preview. Only ShowTeam commits a lineup.
         public Action<string[]> PreloadTeam;
+        // 解析后续队伍的待机数据，不创建额外的预览相机。
+        public Func<string[],Task> WarmSources;
         public Action CancelPreload;
         public Action<string[]> ShowTeam;
         // The renderer swaps allyTag (including its health child) with the model.

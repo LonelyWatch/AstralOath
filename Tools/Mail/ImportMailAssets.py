@@ -22,7 +22,7 @@ COMMON=ROOT/'Assets/Game/Common/Res/Textures'
 SHARED_ART={'_bar_2':'Popup/TooltipDivider.png','_itembg_stuff_1':'ItemCard/ItembgStuff1.png','to_stamina':'ItemIcon/ToStamina.png'}
 ART={n:'img/'+n+'.png' for n in ['base_menu','_box_r_list','_box_popup','_bar_24','_bar_1','_bar_2','_bar_5','_tap_select_blue','_btn_green_r','_btn_green_r_p','_btn_white_r_p','_btn_blue_r_2','_btn_blue_r_p_2','_btn_gold','_btn_gold_p','cm_icon_gm','cm_icon_mail','cm_icon_mail_log','cm_icon_etcdown','cm_icon_etctime_b','_sorting','_itembg_stuff_1','_itembg_stuff_2','_box_black_white','_box_big_blue','_frame_s','_cm_popup_bg','_dim','_cm_popnoti_bg','cm_icon_etcinfor','cm_hud_top_btn_mail','cm_hud_top_btn_mail_p','_notification_num','renew_popup_bg_2_alpha','renew_popup_bg','_bar_23','_btn_blue_r_3','_btn_blue_r_p_3','_btn_gold_r_2','_btn_gold_r_p_2']}
 ART.update({n:'face/'+n+'.png' for n in ['npc1010_s','npc1004_s','c1001_s','c1005_s']})
-ART.update({n:'item/'+p+'.png' for n,p in {'to_stamina':'token_stamina','to_crystal':'token_crystal','to_covenant':'token_ticket_rare','to_gold':'token_gold','to_epic':'token_ticket_rare','to_galaxy':'token_ticket_moon','to_mystic':'token_ticket_special','to_goldtransmit':'token_rarecoin','charm_artifact_1':'icon_stone_art1','charm_artifact_2':'icon_stone_art2','charm_artifact_3':'icon_stone_art3','bottle':'icon_bottle_01','powder':'token_powder','gm_gift':'sp_promotion_package','supply_box':'daily_reward_box'}.items()})
+ART.update({n:'item/'+p+'.png' for n,p in {'to_stamina':'token_stamina','to_crystal':'token_crystal','to_covenant':'token_ticket_rare','to_gold':'token_gold','to_epic':'token_ticket_rare_2','to_galaxy':'token_ticket_moon','to_mystic':'token_ticket_special','to_goldtransmit':'token_hero2','charm_artifact_1':'icon_stone_art1','charm_artifact_2':'icon_stone_art2','charm_artifact_3':'icon_stone_art3','bottle':'icon_bottle_01','powder':'token_powder','gm_gift':'sp_promotion_package','supply_box':'daily_reward_box'}.items()})
 ART.update({'art3_1':'item_arti/icon_art3_1.png','weapon':'item/icon_eq_weapon_arena001.png','helmet':'item/icon_eq_helm_arena001.png'})
 # Cocos capInsets (x,y,width,height) observed directly from the mail CSBs.
 BORDERS={'_box_big_blue':(24,24,24,24),'_bar_24':(22,4,38,4),'_bar_23':(30,4,30,4),'_bar_2':(32,4,32,4),'renew_popup_bg_2_alpha':(0,30,0,30),'_btn_blue_r_3':(100,63,99,64),'_btn_blue_r_p_3':(100,63,99,64),'_btn_gold_r_2':(100,63,99,64),'_btn_gold_r_p_2':(100,63,99,64),'_box_popup':(44,48,48,44),'_box_r_list':(21,21,21,21),'_btn_green_r':(30,14,30,12),'_btn_green_r_p':(30,14,30,12),'_btn_white_r_p':(30,14,30,12),'_btn_blue_r_2':(30,14,30,12),'_btn_blue_r_p_2':(30,14,30,12),'_box_black_white':(30,30,30,30),'_cm_popnoti_bg':(50,0,50,0)}
@@ -30,6 +30,25 @@ AUDIO={'MailOpen':'ui-main_hud-btn_mail_0.wav','SingleReward':'ui-gain_rare_0.wa
 BORDERS['_notification_num']=(13,9,15,9)
 def sha(p):return hashlib.sha256(__name_paths.read_path(p).read_bytes()).hexdigest()
 def guid(p):return uuid.uuid5(uuid.NAMESPACE_URL,'AstralOath/'+p.relative_to(ROOT).as_posix()).hex
+
+# 仅按当前清单刷新金光传承石与史诗书签，保留已有路径和 Unity GUID。无参数，返回 None。
+def import_mail_tokens():
+    raw = SourceOrigins(project=ROOT).resolve('SevenEpicRaw')
+    path = __name_paths.write_path(OUT/'mail-source.json')
+    data = json.loads(path.read_text(encoding='utf-8'))
+    for token, filename, digest in (
+        ('to_goldtransmit', 'ToGoldtransmit.png', '0cc5b52d23253fdf78bc9f185cdc45e520d085e9fd855e10c91c38ad5c50bc4a'),
+        ('to_epic', 'ToEpic.png', 'f5fa2c84e788d33add71ed2e4e8444502dfc7b1e4c847c54f6d9325c37a26bad'),
+    ):
+        row, = (r for r in data['assets'] if r['id']==token)
+        source = raw/ART[token]
+        target = COMMON/'ItemIcon'/filename
+        if sha(source)!=digest or row['path']!=target.relative_to(ROOT).as_posix():
+            raise ValueError('Verify mail token before importing: '+token)
+        if sha(target)!=digest:
+            shutil.copyfile(source, target)
+        row.update(source=ART[token],sha256=digest)
+    path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 
 def import_daily_items():
     """The shared item catalog supplies these sprites to mail and the inventory."""
@@ -170,4 +189,5 @@ def main():
  print(f'Imported {len(ART)} PNG + {len(AUDIO)} WAV, source hashes preserved.')
 if __name__=='__main__':
  if sys.argv[1:]==['--daily-items']:import_daily_items()
+ elif sys.argv[1:]==['--tokens-only']:import_mail_tokens()
  else:main()

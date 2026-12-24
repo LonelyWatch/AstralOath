@@ -36,6 +36,10 @@ internal static class SummonEndpoints
             Run(http, auth, player => store.SaveSelection(player, request, ct), ct));
         group.MapPost("/draw", (SummonRequest request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
             Run(http, auth, player => store.Draw(player, request, ct), ct));
+        group.MapPost("/stone", (StoneClaim request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
+            Run(http, auth, player => store.ClaimStone(player, request.Ordinal, ct), ct));
+        group.MapPut("/settings", (SummonSettings request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
+            Run(http, auth, player => store.SaveSettings(player, request.AutoMask, ct), ct));
         group.MapGet("/draw/latest", (HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
             Run(http, auth, player => store.Recover(player, null, ct), ct));
         group.MapGet("/draw/{requestId}", (string requestId, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>

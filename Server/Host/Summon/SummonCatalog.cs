@@ -18,6 +18,8 @@ internal sealed partial class SummonCatalog
 
     private readonly SummonConfiguration config;
     private readonly SummonCandidate[] candidates;
+    internal readonly IReadOnlyDictionary<string, string> HeroElements;
+    internal readonly ArtifactCatalog Artifacts;
     private readonly string revision;
 
     internal static SummonCatalog Load(ArtifactCatalog artifacts) =>
@@ -36,6 +38,8 @@ internal sealed partial class SummonCatalog
         var heroCatalog = JsonSerializer.Deserialize<HeroSource>(heroes, JsonOptions)
             ?? throw new InvalidDataException("Missing hero catalog.");
         HeroGrades = heroCatalog.Heroes.ToDictionary(hero => hero.Id, hero => hero.BaseStars, StringComparer.Ordinal);
+        HeroElements = heroCatalog.Heroes.ToDictionary(hero => hero.Id, hero => hero.Element, StringComparer.Ordinal);
+        Artifacts = artifacts;
         ArtifactGrades = artifacts.Templates.ToDictionary(item => item.Id, item => item.Stars, StringComparer.Ordinal);
         var configuredHeroes = heroCatalog.Heroes.Where(hero => config.Heroes.Contains(hero.Id, StringComparer.Ordinal)).ToArray();
         if (configuredHeroes.Length != config.Heroes.Length)

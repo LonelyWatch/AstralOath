@@ -34,15 +34,15 @@ namespace AstralOath.Client.Summon
             var original = label.fontSharedMaterial;
             var ink = new Material(original) { name = "SummonResultInk", hideFlags = HideFlags.DontSave };
             ink.EnableKeyword("OUTLINE_ON");
-            ink.SetColor("_OutlineColor", Color.black);
+            ink.SetColor("_OutlineColor", new Color(0,0,0,.64f));
             // 边框占用部分字面，补回白色笔画宽度，保证亮底和深底都可读。
-            ink.SetFloat("_FaceDilate", .34f);
-            ink.SetFloat("_OutlineWidth", .23f);
+            ink.SetFloat("_FaceDilate", .21f);
+            ink.SetFloat("_OutlineWidth", .14f);
             ink.EnableKeyword("UNDERLAY_ON");
-            ink.SetColor("_UnderlayColor", new Color(0, 0, 0, .84f));
+            ink.SetColor("_UnderlayColor", new Color(0, 0, 0, .5f));
             ink.SetFloat("_UnderlayOffsetX", .07f);
             ink.SetFloat("_UnderlayOffsetY", -.5f);
-            ink.SetFloat("_UnderlayDilate", .13f);
+            ink.SetFloat("_UnderlayDilate", .06f);
             ink.SetFloat("_UnderlaySoftness", .12f);
             label.fontSharedMaterial = ink;
             label.fontSize = 28f;
@@ -60,8 +60,8 @@ namespace AstralOath.Client.Summon
                     var star = template.Require<Image>(prefix + i);
                     if (!star.TryGetComponent<Outline>(out var border))
                         border = star.gameObject.AddComponent<Outline>();
-                    border.effectColor = new Color(0, 0, 0, .89f);
-                    border.effectDistance = prefix == "star" ? new Vector2(1.1f, -1.1f) : new Vector2(.85f, -.85f);
+                    border.effectColor = new Color(0, 0, 0, .56f);
+                    border.effectDistance = prefix == "star" ? new Vector2(.88f, -.88f) : new Vector2(.67f, -.67f);
                 }
             }
         }
@@ -99,6 +99,9 @@ namespace AstralOath.Client.Summon
             if (!isArtifact) Place(elementIcon.rectTransform, .104f, .036f, .119f, .350f);
             SetImage(row.Require<Image>("role"), hero?.role);
 
+            var emblem = row.Require<Image>("artifactBadge").rectTransform;
+            var field = (RectTransform)emblem.parent;
+            float badgeCenter = field.pivot.x + (emblem.localPosition.x + emblem.rect.center.x * emblem.localScale.x) / field.rect.width;
             row.Require<Image>("new").enabled = reward.isNew;
             row.Require<Image>("storage").enabled = reward.inStorage;
             for (int i = 0; i < 6; ++i)
@@ -109,7 +112,7 @@ namespace AstralOath.Client.Summon
                     isArtifact ? .292f : .382f, .076f, .259f);
                 var badgeStar = row.Require<Image>("badgeStar" + i);
                 badgeStar.enabled = isArtifact && i < reward.stars;
-                Place(badgeStar.rectTransform, .160f - (reward.stars - 1) * .021f - .03f + i * .042f,
+                Place(badgeStar.rectTransform, badgeCenter - (reward.stars - 1) * .021f - .03f + i * .042f,
                     .879f, .060f, .176f);
             }
             var label = row.Require<GameText>("name");

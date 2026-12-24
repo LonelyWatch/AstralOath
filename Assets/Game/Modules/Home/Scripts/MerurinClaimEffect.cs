@@ -16,6 +16,7 @@ namespace AstralOath.Client.Home
         private int fps, frame;
         private float elapsed;
         private float sourceWidth;
+        private bool calendarLight;
         private RectTransform origin;
         private GameObject pendingStamp;
         public override Texture mainTexture => atlas;
@@ -27,12 +28,18 @@ namespace AstralOath.Client.Home
             raycastTarget = false;
         }
 
+        // 播放梅露铃签到光效。参数 rewardedItem 是当天物品框，stamp 是领取标记。返回 void，使用签到图集对应的分层亮度。
         public void Play(RectTransform rewardedItem, GameObject stamp)
-            => Play(rewardedItem,120f*2.24f,stamp);
+        {
+            Play(rewardedItem,120f*2.24f,stamp);
+            calendarLight=true;
+        }
 
+        // 播放指定帧表。参数 target 是特效锚点，authoredWidth 是原始图宽，stamp 是可选领取标记。返回 void，初始化逐帧播放。
         public void Play(RectTransform target,float authoredWidth,GameObject stamp=null)
         {
             Stop();
+            calendarLight=false;
             reader = new BinaryReader(new MemoryStream(animationFrames.bytes, false));
             fps = reader.ReadInt32();
             frameOffsets = new int[reader.ReadInt32()];
@@ -73,6 +80,7 @@ namespace AstralOath.Client.Home
             SetVerticesDirty();
         }
 
+        // 将当前帧的各层绘制在物品中心。参数 mesh 是 Canvas 提供的网格缓存。返回 void，仅写入本帧顶点及三角形。
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
@@ -86,8 +94,12 @@ namespace AstralOath.Client.Home
             Color instanceTint=color;
             for (int i = 0; i < quads; i++)
             {
-                var uv = regions[reader.ReadByte()];
+                var region = reader.ReadByte();
+                var uv = regions[region];
                 var sourceTint=new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),reader.ReadByte());
+                // UiCalendarEff 的区域 0 是覆盖多格的柔光，区域 2 是纯白实心板。保留原来的边线、十字星与粒子亮度。
+                if (calendarLight && (region==0 || region==2))
+                    sourceTint.a=(byte)Mathf.RoundToInt(sourceTint.a*(region==0 ? .17f : .06f));
                 Color32 tint=(Color)sourceTint*instanceTint;
                 var a = center + ReadVector() * scale;
                 var ab = ReadVector() * scale;

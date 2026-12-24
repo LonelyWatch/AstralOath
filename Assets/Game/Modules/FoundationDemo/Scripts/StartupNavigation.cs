@@ -419,6 +419,20 @@ namespace AstralOath.Client.FoundationDemo
             var artifactArt = await pages.Artifacts.Get();
             var characterArt = await pages.CharacterArt.Get();
             cancellation.ThrowIfCancellationRequested();
+            // 参数 stars 是获得英雄的星级，ct 随背包关闭而取消。返回 Task<SummonWindowBinder>，共用演出资源和详情入口。
+            async Task<SummonWindowBinder> TicketPresenter(int stars, CancellationToken ct)
+            {
+                var window = pages.Summon.Get();
+                var effects = pages.Presentation.Get();
+                using var loading = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                loading.CancelAfter(TimeSpan.FromSeconds(30));
+                await WaitForPageLoadAsync(Task.WhenAll(window, effects), loading.Token);
+                return new SummonWindowBinder(window.Result, summon, art, characterArt, artifactArt,
+                    effects.Result, assets, locale, ReturnHome)
+                {
+                    OpenInformation = (hero, id, cancel) => OpenCatalogInformationAsync(hero, id, cancel, heroStars: stars, showArtifactMaximum: true)
+                };
+            }
             using var backdrop = !roster && lobby.Root.activeInHierarchy ? new BindingScope(token) : null;
             if (backdrop != null) home.KeepStage(backdrop);
             Task Present() => ShowPageWithMail(async scope =>
@@ -443,18 +457,7 @@ namespace AstralOath.Client.FoundationDemo
                     OpenMoonlightBook = async (options, owned, confirmationTemplate, redeem, ct) =>
                     {
                         using var book = new BindingScope(ct);
-                        var window = pages.Summon.Get();
-                        var effects = pages.Presentation.Get();
-                        var ready = Task.WhenAll(window, effects);
-                        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                        using var registration = ct.Register(() => cancelled.TrySetResult(true));
-                        await Task.WhenAny(ready, cancelled.Task);
-                        ct.ThrowIfCancellationRequested();
-                        await ready;
-                        var choice = new SummonWindowBinder(window.Result, summon, art, characterArt, artifactArt,
-                            effects.Result, assets, locale, ReturnHome);
-                        choice.OpenInformation = (hero, id, cancel) =>
-                            OpenCatalogInformationAsync(hero, id, cancel, heroStars: 5);
+                        var choice = await TicketPresenter(5, ct);
                         await choice.OpenMoonlightBookAsync(book, options, owned, confirmationTemplate, async (id, cancel) =>
                         {
                             var granted = await redeem(id, cancel);
@@ -462,10 +465,15 @@ namespace AstralOath.Client.FoundationDemo
                             return granted;
                         });
                     },
-                    TicketReceived = (receipt,ct) =>
+                    TicketReceived = async (receipt, ct) =>
                     {
+                        bool isNew = receipt.kind == "hero"
+                            ? firstReads.Heroes?.heroes?.Any(item => item.templateId == receipt.templateId) == false
+                            : firstReads.Artifacts?.artifacts?.Any(item => item.templateId == receipt.templateId) == false;
                         firstReads.ReconcileInventories();
-                        return OpenCatalogInformationAsync(receipt.kind=="hero",receipt.templateId,ct,heroStars:receipt.stars);
+                        using var reveal = new BindingScope(ct);
+                        var presenter = await TicketPresenter(receipt.stars, ct);
+                        await presenter.PlayTicketAsync(reveal, receipt, isNew);
                     },
                     RepresentativeChanged = ct => profileSession.ReadAsync(null,ct),
                     SpecialtyTransition = fade.RunAsync

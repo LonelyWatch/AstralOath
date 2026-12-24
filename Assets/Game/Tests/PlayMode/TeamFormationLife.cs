@@ -167,7 +167,8 @@ namespace AstralOath.Client.Tests
             try
             {
                 Canvas.ForceUpdateCanvases();await Task.Yield();
-                Assert.That(locked.All(b=>!b.IsInteractable()),Is.True);
+                Assert.That(locked.Where(b=>b!=choose).All(b=>!b.IsInteractable()),Is.True);
+                Assert.That(choose.IsInteractable(),Is.True,"保留切队意图输入，其他操作等待服务端回执");
                 Assert.That(f.Selected,Is.EqualTo(1));
                 for(int i=0;i<graphics.Length;i++)
                     Assert.That((Color32)graphics[i].canvasRenderer.GetColor(),Is.EqualTo(colors[i]),graphics[i].name);

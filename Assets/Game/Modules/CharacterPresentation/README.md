@@ -1,5 +1,11 @@
 # CharacterPresentation
 
+## 配队预览索引
+
+模型导入后用 `node Tools/CharacterAssets/IndexFormation.mjs` 更新 [FormationRanges.cs](Scripts/FormationRanges.cs)。索引只含字节长度、导出标识和区间。预览时先确认 JSON 导出标识、前缀与边界，再取模型头部与 idle 或 b_idle。未识别的导出继续走完整读取及待机提取。自定义解码默认获取完整文档，战斗、立绘不走这条截取路径。该优化减少托管复制和解析，资源提供者仍可能读取整个 TextAsset。
+
+页内 ModelPreviewCache 最多保留十二个模型，文档合计最多 24 × 1024 × 1024 个字符。相同资源的并发解析合并，取消后其他请求可接手，命中也必须重新取得自己的图集与模型租约。更换图集、文档或贴图会重新验证。对照同一导出的完整待机几何、颜色和混合模式见 [FormationModelTests](../../Tests/PlayMode/FormationModelTests.cs)。
+
 ## 待机源与资源生命周期
 
 配队按页创建 `CharacterUiArt.ModelPreviewCache`。每次都先取得独立资源租约，再用弱键查找相同导入对象，并核验骨骼、图集、贴图、材质及缩放。仅复用裁剪后的待机解析结果，最多 12 份，正文合计上限 25,165,824 个 UTF-16 代码单元（48 MiB）。该上限单独计算正文，解析对象、当前角色、渲染纹理各有自己的生命周期。原资源释放、变更或页面关闭后按需重新准备。

@@ -1,12 +1,12 @@
 [
-  {"id":"sky.bookmarks","name":"5张圣约书签","material":"bookmarks","quantity":5,"price":100,"currency":"skystones","period":"none","limit":0,"description":"用于圣约召唤的书签。","icon":"shop_goods_ticket_rare_b","payment":"exchange"},
-  {"id":"sky.bookmarkPack","name":"50张圣约书签组","material":"bookmarks","quantity":50,"price":950,"currency":"skystones","period":"none","limit":0,"description":"可购买圣约书签与雌蕊圣叶的组合礼包。\n\n- 50张圣约书签\n- 400片雌蕊圣叶","icon":"shop_product_ticketrarebox_b","payment":"exchange","extraRewards":[{"id":"stigma","quantity":400}]},
-  {"id":"sky.gold","name":"250,000金币","material":"gold","quantity":250000,"price":120,"currency":"skystones","period":"none","limit":0,"description":"用于强化英雄、装备和神器等的货币。","icon":"shop_product_gold_1","payment":"exchange"},
+  {"id":"sky.bookmarks","name":"5张誓约书签","material":"bookmarks","quantity":5,"price":100,"currency":"skystones","period":"none","limit":0,"description":"可帮助继承者翻启特别之页召唤出英雄的书签。","icon":"shop_goods_ticket_rare_b","payment":"exchange"},
+  {"id":"sky.bookmarkPack","name":"50张誓约书签组","material":"bookmarks","quantity":50,"price":950,"currency":"skystones","period":"none","limit":0,"description":"可购买誓约书签与雌蕊圣叶的组合礼包。\n\n- 50张誓约书签\n- 400片雌蕊圣叶","icon":"shop_product_ticketrarebox_b","payment":"exchange","extraRewards":[{"id":"stigma","quantity":400}]},
+  {"id":"sky.gold","name":"250,000金币","material":"gold","quantity":250000,"price":120,"currency":"skystones","period":"none","limit":0,"description":"所有大陆通用的货币，可用于进行各种交易。","icon":"shop_product_gold_1","payment":"exchange"},
   {"id":"energy.skystones","name":"60点行动力","material":"energy","quantity":60,"price":30,"currency":"skystones","period":"none","limit":0,"description":"冒险时必不可少的行动力。","icon":"token_stamina","payment":"exchange"},
-  {"id":"sky.leif","name":"生命之叶","material":"leif","quantity":1,"price":40,"currency":"skystones","period":"none","limit":0,"description":"可用于兑换行动力。","icon":"shop_product_light_b","payment":"exchange"},
+  {"id":"sky.leif","name":"生命之叶","material":"leif","quantity":1,"price":40,"currency":"skystones","period":"none","limit":0,"description":"被誉为神之点心的天上食材。可换取各种入场券。","icon":"shop_product_light_b","payment":"exchange"},
   {"id":"flags.skystones","name":"5面竞技场旗帜","material":"flags","quantity":5,"price":30,"currency":"skystones","period":"none","limit":0,"description":"唯有拥有这面旗帜的人方可在竞技场战斗。","icon":"token_pvpkey","payment":"exchange"},
-  {"id":"sky.molagora","name":"魔罗戈拉","material":"ma_moragora1","quantity":1,"price":500,"currency":"skystones","period":"none","limit":0,"description":"发出怪声的摇晃草根。","icon":"shop_product_muragora_b","payment":"exchange"},
-  {"id":"sky.equipment","name":"上级装备强化石","material":"ma_est4e","quantity":1,"price":75,"currency":"skystones","period":"none","limit":0,"description":"能赋予装备（武器、头盔、铠甲、鞋子）力量的上级强化石。","icon":"shop_product_est4e_b","payment":"exchange"},
-  {"id":"sky.accessory","name":"上级饰品强化石","material":"ma_est4j","quantity":1,"price":90,"currency":"skystones","period":"none","limit":0,"description":"能赋予装备（项链、戒指）力量的上级强化石。","icon":"shop_product_est4j_b","payment":"exchange"},
+  {"id":"sky.molagora","name":"魔罗戈拉","material":"ma_moragora1","quantity":1,"price":500,"currency":"skystones","period":"none","limit":0,"description":"发出怪声的摇晃草根","icon":"shop_product_muragora_b","payment":"exchange"},
+  {"id":"sky.equipment","name":"上级装备强化石","material":"ma_est4e","quantity":1,"price":75,"currency":"skystones","period":"none","limit":0,"description":"能赋予装备（武器、头盔、铠甲、鞋子）力量的上级强化石","icon":"shop_product_est4e_b","payment":"exchange"},
+  {"id":"sky.accessory","name":"上级饰品强化石","material":"ma_est4j","quantity":1,"price":90,"currency":"skystones","period":"none","limit":0,"description":"能赋予装备（项链、戒指）力量的上级强化石","icon":"shop_product_est4j_b","payment":"exchange"},
   {"id":"sky.nickname","name":"昵称变更券","material":"nicknameTicket","quantity":1,"price":1200,"currency":"skystones","period":"none","limit":0,"description":"可以变更昵称的神秘道具。","icon":"shop_product_name_change","payment":"exchange"}
 ]

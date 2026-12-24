@@ -2,7 +2,7 @@
 
 ## 物品底框
 
-单件附件、信件详情、长按信息和领取回执按同一物品键选底框。多件附件保留礼包封面，展开后的每个奖励单独取品级。周奖天空石为蓝底，神秘奖牌为紫底。默认底框仍用于行动力等 1 级道具。
+邮件行右侧与通用领奖列表共用 [RewardItem 预制](../../Common/Res/Prefab/RewardItem.prefab)和 [RewardItemBinder](../../Common/HotUI/RewardItemBinder.cs)。邮件行只负责格子定位和窄屏缩放。内层数量在图标下沿居中，长数字自动缩小。单件附件、信件详情、长按信息和领取回执按同一物品键选底框。多件附件保留礼包封面，展开后的每个奖励单独取品级。周奖天空石为蓝底，神秘奖牌为紫底。默认底框仍用于行动力等 1 级道具。说明来源见[物品说明与图标核对](../../../../Config/Mail/README.md#物品说明与图标核对)。
 
 ## 竞技场每周奖励
 
@@ -10,11 +10,11 @@
 
 ## 每日任务奖励
 
-`dailyQuest` 是普通多件邮件，服务端按 [DailyQuest.json](../../../../Config/Mail/DailyQuest.json) 冻结五项奖励，不再发放声誉与战斗金币增益。客户端只读邮件附件与实际领取回执，已发的旧邮件保留原清单。长按礼包查看清单，领取后可在通用奖励窗逐项长按查看道具说明。普通多件附件和领取界面分别沿用[原版附件说明](../../../../.artifacts/mail-reference/1122/t-25.jpg)和[普通礼包结果](../../../../.artifacts/mail-reference/1122-second/at-69.jpg)的已有组件。
+`dailyQuest` 是普通多件邮件，服务端按 [DailyQuest.json](../../../../Config/Mail/DailyQuest.json) 默认冻结六项奖励，不再发放声誉与战斗金币增益。客户端只读邮件附件与实际领取回执，已发的旧邮件保留原清单。长按礼包查看清单，领取后可在通用奖励窗逐项长按查看道具说明。普通多件附件和领取界面分别沿用[原版附件说明](../../../../.artifacts/mail-reference/1122/t-25.jpg)和[普通礼包结果](../../../../.artifacts/mail-reference/1122-second/at-69.jpg)的已有组件。
 
 登录会话接收摘要中的可空 UTC 字段 `dailyGoldBoostUntil`。仅领取回执中的每日成就增益显示本地截止时间。没有服务端时间时只显示效果说明。只更新钱包的旧摘要不会清空时间，同版本较新摘要可清除已到期效果。发放、时长和实际战斗金币由服务端处理。
 
-原图经 [邮件导入器](../../../../Tools/Mail/README.md) 进入 Common 与 Mail 图集。使用 `ArenaUiBuilder.UpdateDailyMailRewards` 更新共享图标表，不重建邮件预制。回归入口为 `MailTooltipTests`、`MailSessionTests` 和 `MailPresentationTests.DailyQuestParcelShowsFiveRewardsAndTheirDetails`。
+原图经 [邮件导入器](../../../../Tools/Mail/README.md) 进入 Common 与 Mail 图集。使用 `ArenaUiBuilder.UpdateDailyMailRewards` 更新共享图标表，不重建邮件预制。回归入口为 `MailTooltipTests`、`MailSessionTests` 和 `MailPresentationTests.DailyQuestParcelShowsSixRewardsAndTheirDetails`。
 
 ## 未读角标和领取等待
 

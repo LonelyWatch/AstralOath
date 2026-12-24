@@ -292,6 +292,54 @@ namespace AstralOath.Client.Tests
             CollectionAssert.AreEqual(new[] { "d", "c", "b", "a" }, shown);
         }
 
+        // 无入参。返回 IEnumerator，服务器尚未确认切队时仍要接受最后一次选择。
+        [UnityTest,Timeout(10000)]
+        public IEnumerator RapidSquadTapsPreserveLastRequest()
+        {
+            using var f=new ReadyFixture();
+            string[] shown=null;
+            f.Rendering.ShowTeam=ids=>shown=ids;
+            var open=f.Open();while(!open.IsCompleted)yield return null;
+            open.GetAwaiter().GetResult();
+            f.SelectGate=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            f.Choose(2);f.Choose(1);
+            f.SelectGate.SetResult(true);
+            for(int i=0;i<8;i++)yield return null;
+            Assert.AreEqual("a",shown[0]);
+            Assert.AreEqual(1,f.ServerSquad);
+            f.SelectGate=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            f.Choose(2);f.Choose(1);f.Choose(2);
+            f.SelectGate.SetResult(true);
+            for(int i=0;i<8;i++)yield return null;
+            Assert.AreEqual("d",shown[0]);
+            Assert.AreEqual(2,f.ServerSquad);
+        }
+
+        // 无参数。返回 IEnumerator，验证空闲时只为下一组不同成员做低优先级准备，第三队无需再次等待完整解析。
+        [UnityTest, Timeout(15000)]
+        public IEnumerator IdlePreviewIncludesTheNextDistinctSquad()
+        {
+            using var f=new ReadyFixture{ExtraHeroes=4};
+            var decoded=new List<string>();
+            var open=f.Open((ui,heroes,scope)=>
+            {
+                var rendering=f.Rendering;
+                rendering.OwnsSeatVisibility=true;
+                rendering.PreloadTeam=ids=>{};
+                rendering.WarmSources=ids=>{decoded.AddRange(ids);return Task.CompletedTask;};
+                return Task.FromResult(rendering);
+            });
+            while(!open.IsCompleted)yield return null;
+            open.GetAwaiter().GetResult();
+            for(int i=0;i<4;i++)
+            {
+                var output=f.Shared.Require<RawImage>("allyModel"+i);
+                output.texture=Texture2D.whiteTexture;output.enabled=true;
+            }
+            yield return new WaitForSecondsRealtime(.55f);
+            CollectionAssert.AreEquivalent(new[]{"reserve0","reserve1","reserve2","reserve3"},decoded);
+        }
+
         internal sealed class ReadyFixture : IDisposable
         {
             readonly GameObject host = new GameObject("ReadyFit", typeof(RectTransform), typeof(Canvas));
@@ -301,6 +349,7 @@ namespace AstralOath.Client.Tests
                 new DungeonSquadDto { number = 2, name = "Two", heroInstanceIds = new[] { "d", "c", "b", "a" } }
             } };
             internal BindingMap Shared, Page;
+            internal int ServerSquad=>squads.selectedSquad;
             internal int Saves;
             internal readonly FormationRendering Rendering = new FormationRendering();
             internal TaskCompletionSource<bool> SelectGate;
@@ -322,6 +371,9 @@ namespace AstralOath.Client.Tests
                 {
                     squads.squads[1].heroInstanceIds = new[] { "e", "f", "g", "h" };
                     ids = ids.Concat(squads.squads[1].heroInstanceIds).ToArray();
+                    if(ExtraHeroes==4)
+                        squads.squads=squads.squads.Append(new DungeonSquadDto{number=3,name="Three",
+                            heroInstanceIds=new[]{"reserve0","reserve1","reserve2","reserve3"}}).ToArray();
                 }
                 if (ExtraHeroes > 0)
                     ids = ids.Concat(Enumerable.Range(0, ExtraHeroes).Select(i => "reserve" + i)).ToArray();

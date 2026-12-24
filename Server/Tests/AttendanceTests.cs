@@ -103,6 +103,14 @@ public sealed class AttendanceTests
         Assert.True(initial.GetProperty("canClaim").GetBoolean());
         var rewards = initial.GetProperty("rewards");
         Assert.Equal(28, rewards.GetArrayLength());
+        Assert.Equal("被誉为神之点心的天上食材。可换取各种入场券。", rewards[0].GetProperty("description").GetString());
+        Assert.Equal("4-5★神器召唤券", rewards[13].GetProperty("name").GetString());
+        Assert.Equal("可随机召唤1名4-5★英雄。", rewards[20].GetProperty("description").GetString());
+        Assert.Equal(0, await fixture.Count("""
+            SELECT COUNT(*) FROM merurin_attendance_item_config m
+            JOIN hero_growth_item_config g ON m.item_id=g.item_id
+            WHERE @p IS NOT NULL AND (m.description<>g.description OR m.display_name<>g.display_name)
+            """,player));
         Assert.Equal(Enumerable.Range(1, 28), rewards.EnumerateArray().Select(r => r.GetProperty("day").GetInt32()));
         (string Id, int Quantity)[] expected =
         [

@@ -111,9 +111,7 @@ namespace AstralOath.Editor
                 AssetDatabase.CreateAsset(light,lightPath);
             }
             // The original additive pass blends in display space over the light calendar paper.
-            light.SetFloat("_BackdropGamma",.78f);
-            EditorUtility.SetDirty(light);
-            AssetDatabase.SaveAssetIfDirty(light);
+            SetAttendanceItemStyle(light);
             effect.material=light;
             effect.enabled = false;
             map.Add(("claimEffect",effect));
@@ -135,6 +133,19 @@ namespace AstralOath.Editor
             CoreButtonAuthor.ConfigureAttendance(root.GetComponent<BindingMap>());
             Save(root.gameObject,AttendancePath);
             AssetDatabase.SaveAssets();
+        }
+
+        // 校准签到数量的字面与领取星芒的柔光范围。参数 light 为签到专属发光材质。返回 void，保存材质参数。
+        private static void SetAttendanceItemStyle(Material light)
+        {
+            var quantity=Load<Material>(AttendanceFolder+"MerurinQuantity.mat");
+            quantity.SetFloat("_FaceDilate",.23f);
+            light.SetFloat("_BackdropGamma",.65f);
+            light.SetFloat("_HaloTrim",.48f);
+            EditorUtility.SetDirty(quantity);
+            EditorUtility.SetDirty(light);
+            AssetDatabase.SaveAssetIfDirty(quantity);
+            AssetDatabase.SaveAssetIfDirty(light);
         }
 
         private static void BuildAttendanceDayCard(MerurinAttendanceArt art)

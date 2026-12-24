@@ -165,8 +165,8 @@ namespace AstralOath.Editor
             Image("inboxIcon",tab,"cm_icon_mail",.33f,.02f,.36f,.07f);
             Image("historyIcon",tab,"cm_icon_mail_log",.33f,.14f,.36f,.07f);
             Paint(Area(root,"Tab rule",.074f,.094f,.0007f,.906f),null,new Color(1,1,1,.24f));
-            var scroll=Scroll(root,"Letters",.09f,.128f,.895f,.731f);Link("scroll",scroll);
-            scroll.content.GetComponent<VerticalLayoutGroup>().spacing=13;
+            var scroll=Scroll(root,"Letters",.09f,.142f,.895f,.717f);Link("scroll",scroll);
+            scroll.content.GetComponent<VerticalLayoutGroup>().spacing=19.5f;
             var row=Area(scroll.content,"Mail row",0,0,1,0);row.sizeDelta=new Vector2(0,168);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight=168;
             var fields=new List<(string Key,Object Target)>();
@@ -183,9 +183,10 @@ namespace AstralOath.Editor
             R("timeLabel",Text(row,"Time label",null,22,.631f,.20f,.125f,.24f,Mist));
             R("time",Text(row,"Time",null,25,.65f,.46f,.107f,.30f));
             Picture(row,"Timer",MailArt("cm_icon_etctime_b"),.631f,.46f,.017f,.29f,true);
-            var item=Area(row,"Attachment",.758f,.105f,.068f,.79f);Paint(item,MailArt("_itembg_stuff_1"),Color.white);
+            var item=Area(row,"Attachment",.756f,.105f,.068f,.79f);
+            var tileMap=NestRewardItem(item,true);
+            R("rewardItem",tileMap);R("icon",tileMap.Require<Image>("icon"));R("quantity",tileMap.Require<GameText>("quantity"));
             var itemButton=Button(Area(item,"Inspect",0,0,1,1),null,Color.clear);R("attachment",itemButton);
-            R("icon",Picture(item,"Icon",null,0,0,1,1,true));R("quantity",Text(item,"Quantity",null,28,0,.73f,1,.30f,Color.white,TextAlignmentOptions.Bottom));
             var actionRect=Area(row,"Action",.842f,.27f,.145f,.48f);var action=Button(actionRect,MailArt("_btn_green_r"),Color.white);PressSprites(action,MailArt("_btn_green_r"),MailArt("_btn_green_r_p"));((Image)action.targetGraphic).pixelsPerUnitMultiplier=1f/1.5f;
             R("action",action);R("actionLabel",Text(actionRect,"Label",null,30,0,0,1,1,Color.white,TextAlignmentOptions.Center));
             Bind(row,fields.ToArray());Link("row",row.gameObject);row.gameObject.SetActive(false);

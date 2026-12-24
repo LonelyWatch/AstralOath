@@ -31,6 +31,7 @@ namespace AstralOath.Client.Tests
 {
     public sealed class MerurinAttendancePresentationTests
     {
+        // 检验首次打开、奖励音效和关闭释放。无参数，返回 IEnumerator 逐帧等待，设置抓图目录时以录屏中的第五日为样本。
         [UnityTest,Timeout(60000)]
         public IEnumerator FirstInactiveCalendarOpenPlaysGreetingAndNewClaimAddsOnlyOneCue()
         {
@@ -54,14 +55,32 @@ namespace AstralOath.Client.Tests
                 return ()=>{old?.Invoke();if(greeting||claim)releases++;};
             };
             var initial=Object.FindObjectsOfType<UiAudioPlayback>().ToHashSet();
-            var repository=new DirectoryInfo(Application.dataPath);
-            while(repository!=null&&!global::System.IO.Directory.Exists(Path.Combine(repository.FullName,".git"))&&!global::System.IO.File.Exists(Path.Combine(repository.FullName,".git")))repository=repository.Parent;
-            Assert.That(repository,Is.Not.Null);
-            string folder=Path.Combine(repository.FullName,".artifacts/entry-filter-review/PanelAfter");
-            string previousCapture=Environment.GetEnvironmentVariable(captureVariable);Environment.SetEnvironmentVariable(captureVariable,folder);
+            string folder=Environment.GetEnvironmentVariable(captureVariable);
+            bool capture=!string.IsNullOrEmpty(folder);
             using var lifetime=new BindingScope(CancellationToken.None);BindingScope opening=null;
             var calendar=new AttendanceCalendar{serviceDay="2026-12-02",canClaim=true,claimedDays=2,consecutiveDays=2,cycle=1,
                 rewards=Enumerable.Range(1,28).Select(day=>new AttendanceReward{day=day,itemId="bookmarks",icon="token_ticket_rare",quantity=10,rarity=3,name="Fixture",description="Fixture"}).ToArray()};
+            if(capture)
+            {
+                // 仅供视觉回归。录屏的数量与当前服务端加倍后的签到表不同。
+                calendar.claimedDays=calendar.consecutiveDays=4;
+                var week=new (string id,string icon,int count)[]{
+                    ("leif","token_light",2),("gold","token_gold",100000),("ma_est4e","icon_eq_stone_equip_2",3),
+                    ("bookmarks","token_ticket_rare",10),("ma_moragora1","ma_moragora1",1),("skystones","token_crystal",100),
+                    ("ma_elemental_2","ma_elemental_2",4)};
+                foreach(var day in calendar.rewards)
+                {
+                    (day.itemId,day.icon,day.quantity)=day.day switch
+                    {
+                        11 or 25=>("mysticMedals","token_ticket_special",50),
+                        14=>("sp_artibox_3","sp_artibox_3",1),
+                        21=>("sp_herobox_3","sp_herobox_3",1),
+                        28=>("galaxyBookmarks","token_ticket_moon",5),
+                        _=>week[(day.day-1)%7]
+                    };
+                    day.rarity=ItemFrames.Grade(day.itemId);
+                }
+            }
             try
             {
                 Assert.That(art.icons.All(icon=>icon),Is.True,"Regenerated source icons must be complete before testing caller audio.");
@@ -80,13 +99,13 @@ namespace AstralOath.Client.Tests
                 opening.Dispose();opening=null;
                 yield return new WaitForSecondsRealtime(UiAudioPlayback.FadeSeconds+.15f);
                 Assert.That(releases,Is.EqualTo(1));
-                calendar.claimedDays=calendar.consecutiveDays=3;calendar.canClaim=false;
+                calendar.claimedDays=calendar.consecutiveDays=capture?5:3;calendar.canClaim=false;
                 opening=new BindingScope(lifetime.Token);
                 var claimed=registry.CreateAsync<MerurinAttendance>(assets,root.transform,opening).GetAwaiter().GetResult();
                 claimed.Root.GetComponent<BindingMap>().Require<AudioSource>("audio").mute=true;
                 new MerurinAttendanceBinder().Open(claimed,calendar,art,locale,opening,()=>{},(_,__,___)=>{},true);
                 Assert.That(greetings,Is.EqualTo(2));Assert.That(claims,Is.EqualTo(1));
-                var map=claimed.Root.GetComponent<BindingMap>();var stamp=map.Require<BindingMap>("day3").Require<GameObject>("stamp");
+                var map=claimed.Root.GetComponent<BindingMap>();var stamp=map.Require<BindingMap>("day"+calendar.claimedDays).Require<GameObject>("stamp");
                 float deadline=Time.realtimeSinceStartup+5;
                 while(!stamp.activeSelf&&Time.realtimeSinceStartup<deadline)yield return null;
                 Assert.That(stamp.activeSelf,Is.True);
@@ -102,13 +121,12 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(UiAudioPlayback.FadeSeconds+.15f);
                 Assert.That(releases,Is.EqualTo(3));
                 Assert.That(Object.FindObjectsOfType<UiAudioPlayback>().Where(value=>!initial.Contains(value)),Is.Empty);
-                global::System.IO.File.WriteAllText(Path.Combine(folder,"CalendarReceipt.json"),
+                if(capture)global::System.IO.File.WriteAllText(Path.Combine(folder,"CalendarReceipt.json"),
                     "{\"fixture\":\"actual registry and Binder with in-memory calendars\",\"realServiceWrites\":0,\"firstOpenGreeting\":1,\"claimCue\":1,\"released\":3,\"stableClaimedStateCaptured\":true,\"listeningVerified\":false}");
             }
             finally
             {
                 opening?.Dispose();lifetime.Dispose();UiAudioPlayback.AcquireClipLease=priorLease;
-                Environment.SetEnvironmentVariable(captureVariable,previousCapture);
                 foreach(var audio in Object.FindObjectsOfType<UiAudioPlayback>().Where(value=>!initial.Contains(value)))Object.DestroyImmediate(audio.gameObject);
                 Object.DestroyImmediate(root);
             }
@@ -271,10 +289,14 @@ namespace AstralOath.Client.Tests
                 effect.enabled=false;
                 var clean=Capture("claim-without-flash");
                 effect.enabled=true;
-                int changed=0;
+                int changed=0,clipped=0;
                 for(int i=0;i<bright.Length;i++)
+                {
                     if(Mathf.Max(bright[i].r-clean[i].r,bright[i].g-clean[i].g)*255f>25f)changed++;
+                    if(Mathf.Min(bright[i].r,bright[i].g,bright[i].b)>=247f/255f)clipped++;
+                }
                 Assert.That(changed,Is.GreaterThan(500),"The visible flash must brighten the actual rewarded-cell pixels. " + meshDescription);
+                Assert.That(clipped,Is.LessThan(1400),"The flash may highlight the frame but must keep the actual item visible. " + meshDescription);
 
                 Color[] Capture(string name)
                 {

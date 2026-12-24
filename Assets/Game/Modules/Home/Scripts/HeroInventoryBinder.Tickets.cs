@@ -57,7 +57,8 @@ namespace AstralOath.Client.Home
             var panel=Inv<BindingMap>("transferQuestion");
             bool posting=false;
             bool random=HeroInventoryApi.IsTicket(item.itemId);
-            string chosen=random?"random":null;
+            bool heroChoice = item.itemId == "rookie_hero_choice";
+            string chosen = random ? "random" : heroChoice && choosingHero ? potionTarget?.templateId : null;
             var body=panel.Require<GameText>("body");
             var confirm=panel.Require<GameButton>("confirm");
             QuantitySelectBinder picker=null;
@@ -89,14 +90,26 @@ namespace AstralOath.Client.Home
                     }
                     return;
                 }
+                if (heroChoice && chosen == null)
+                {
+                    var options = await growthApi.FetchChoicesAsync(item.itemId, ct);
+                    ct.ThrowIfCancellationRequested();
+                    if (options?.kind != "hero" || options.itemId != item.itemId || options.quantity < 1 ||
+                        options.templateIds == null || options.templateIds.Length == 0)
+                        throw new InvalidOperationException("Invalid hero choice roster.");
+                    owner.Dispose();
+                    if (item == bagItem) await OpenPotionPicker(options);
+                    return;
+                }
                 panel.Require<GameText>("title").text=random?locale.Resolve("shop.ticket.title"):item.name;
                 panel.Require<GameText>("cancelLabel").text=locale.Resolve("shop.ticket.cancel");
-                panel.Require<GameText>("confirmLabel").text=locale.Resolve("shop.ticket.use");
+                panel.Require<GameText>("confirmLabel").text=locale.Resolve(heroChoice ? "shop.ticket.confirm" : "shop.ticket.use");
                 var margin=body.margin;
                 owner.Add(()=>{if(body)body.margin=margin;});
                 body.richText=false;
-                body.margin=random?Vector4.zero:new Vector4(0,-46,0,46);
+                body.margin=random || heroChoice ? Vector4.zero : new Vector4(0,-46,0,46);
                 if(random)body.text=GameText.Format(locale,"shop.ticket.prompt",item.name);
+                else if (heroChoice) body.text=GameText.Format(locale,"shop.ticket.choose",artwork[chosen].name);
                 else
                 {
                     var options=await growthApi.FetchChoicesAsync(item.itemId,ct);
@@ -113,8 +126,7 @@ namespace AstralOath.Client.Home
                     void Select(int number)
                     {
                         chosen=options.templateIds[number-1];
-                        var name=options.kind=="hero"&&artwork.TryGetValue(chosen,out var hero)
-                            ?hero.name:ArtifactChoiceName?.Invoke(chosen);
+                        var name=ArtifactChoiceName?.Invoke(chosen);
                         body.text=GameText.Format(locale,"shop.ticket.choose",name??chosen);
                     }
                     picker=new QuantitySelectBinder(new QuantitySelect(slider.GetComponent<BindingMap>()),locale,owner,Select);
@@ -143,9 +155,12 @@ namespace AstralOath.Client.Home
                         body.text=locale.Resolve("shop.ticket.retry");
                         return;
                     }
+                    // 兑换已落账。先关闭确认弹层，再并行刷新背包与播放演出，不等待玩家点下一页才刷新库存。
                     owner.Dispose();
-                    await LoadGrowthBag(page.Token);
-                    if(!page.Token.IsCancellationRequested&&TicketReceived!=null)await TicketReceived(result,page.Token);
+                    if (page.Token.IsCancellationRequested) return;
+                    if (heroChoice) ReleasePotionPicker();
+                    var play = TicketReceived?.Invoke(result,page.Token) ?? Task.CompletedTask;
+                    await Task.WhenAll(play, LoadGrowthBag(page.Token), RefreshExternalAsync(page.Token));
                 });
             }
             catch(OperationCanceledException) when(ct.IsCancellationRequested){owner.Dispose();}

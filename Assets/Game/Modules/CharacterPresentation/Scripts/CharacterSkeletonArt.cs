@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Skeletons;
+using Unity.Collections;
 using UnityEngine;
 
 namespace AstralOath.Client.CharacterPresentation
@@ -21,16 +22,39 @@ namespace AstralOath.Client.CharacterPresentation
 
         public SkeletonPlayerSource CreateSource() => CreateSource(null);
 
-        // 获取预览数据。Func<byte[], string> decode 在后台解码独立字节副本，CancellationToken token 约束资源生命周期。
+        // 获取预览数据。Func<byte[], string> decode 在后台解码独立字节副本，CancellationToken token 约束资源生命周期，bool idleOnly 仅在配队预览时开启。
         // 返回 Task<SkeletonPlayerSource>，图集与材质仍由调用方的资源租约持有。
-        internal async Task<SkeletonPlayerSource> CreatePreviewAsync(Func<byte[], string> decode, CancellationToken token)
+        internal async Task<SkeletonPlayerSource> CreatePreviewAsync(Func<byte[], string> decode, CancellationToken token, bool idleOnly)
         {
             token.ThrowIfCancellationRequested();
             if (!skeleton) throw new InvalidDataException("Incomplete character skeleton: " + name);
-            var bytes = await TextAssetSnapshot.CopyAsync(skeleton, token);
+            // 让当前点击完成，避免在同一个调用栈里为整队分配托管数组。
+            if (idleOnly) await Task.Yield();
+            token.ThrowIfCancellationRequested();
+            var bytes = (idleOnly ? CopyIndexedIdle() : null) ?? await TextAssetSnapshot.CopyAsync(skeleton, token);
             string json = await Task.Run(() => decode(bytes), token);
             token.ThrowIfCancellationRequested();
             return CreateSource(json ?? throw new InvalidDataException("Empty preview document: " + name));
+        }
+
+        // 无入参。返回 byte[]，仅复制模型前缀和待机动画。导出版本变化或区间失效时返回 null，走原始解析。
+        internal byte[] CopyIndexedIdle()
+        {
+            const string prefix = "{\"skeleton\":{\"hash\":\"";
+            var data = skeleton.GetData<byte>();
+            if (!FormationRanges.Models.TryGetValue(data.Length, out var row)) return null;
+            for (int i = 0; i < prefix.Length; ++i)
+                if (data[i] != prefix[i]) return null;
+            for (int i = 0; i < row.Hash.Length; ++i)
+                if (data[prefix.Length + i] != row.Hash[i]) return null;
+            int end = row.Start + row.Length;
+            if (data[prefix.Length + row.Hash.Length] != '"' || data[row.Head - 1] != '{' ||
+                data[row.Start] != '"' || data[end - 1] != '}' || (data[end] != ',' && data[end] != '}')) return null;
+            var bytes = new byte[row.Head + row.Length + 2];
+            NativeArray<byte>.Copy(data, 0, bytes, 0, row.Head);
+            NativeArray<byte>.Copy(data, row.Start, bytes, row.Head, row.Length);
+            bytes[bytes.Length - 2] = bytes[bytes.Length - 1] = (byte)'}';
+            return bytes;
         }
 
         SkeletonPlayerSource CreateSource(string json)

@@ -64,7 +64,7 @@ namespace AstralOath.Client.Arena
                 var lease = use == CharacterSkeletonUse.Model
                     ? ModelCache != null
                         ? await art.AcquireModelPreviewAsync(id, request, ModelCache)
-                        : await art.AcquireModelPreviewAsync(id, request, DecodeModel, PrepareModel)
+                        : await art.AcquireModelPreviewAsync(id, request, DecodeModel, PrepareModel, idleOnly: true)
                     : await art.AcquireSkeletonAsync(id, use, request);
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });
                 request.Token.ThrowIfCancellationRequested();

@@ -771,8 +771,8 @@
     },
     {
       "id": "to_epic",
-      "source": "item/token_ticket_rare.png",
-      "sha256": "1ff9c137a6f89a3dfae0c9b46759ed51da41933990aeec834dab18f9139f1d36",
+      "source": "item/token_ticket_rare_2.png",
+      "sha256": "f5fa2c84e788d33add71ed2e4e8444502dfc7b1e4c847c54f6d9325c37a26bad",
       "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToEpic.png",
       "size": [
         84,
@@ -819,8 +819,8 @@
     },
     {
       "id": "to_goldtransmit",
-      "source": "item/token_rarecoin.png",
-      "sha256": "205ae4d9f34fb483cb2a1156012a89e87e2f1c3ebd8b1119b2f3d90a7c1bc355",
+      "source": "item/token_hero2.png",
+      "sha256": "0cc5b52d23253fdf78bc9f185cdc45e520d085e9fd855e10c91c38ad5c50bc4a",
       "path": "Assets/Game/Common/Res/Textures/ItemIcon/ToGoldtransmit.png",
       "size": [
         84,

@@ -162,6 +162,7 @@ namespace AstralOath.Client.Tests
             var saved=new TowerSquadsDto {selectedSquad=1,squads=Enumerable.Range(1,10)
                 .Select(n=>new TowerSquadDto {number=n,name="",heroInstanceIds=new[]{"","","",""}}).ToArray()};
             int savedRows=0;
+            TaskCompletionSource<TowerSquadsDto> delayedSelection=null;
             try
             {
                 using var life = new BindingScope(default);
@@ -186,7 +187,7 @@ namespace AstralOath.Client.Tests
                     () => Task.CompletedTask,
                     () => {rooms++; return Task.CompletedTask;},
                     () => {shops++; return Task.CompletedTask;}, s => notice=s, draftArt:art,
-                    loadSquads:_=>Task.FromResult(saved),
+                    loadSquads:_=>delayedSelection?.Task??Task.FromResult(saved),
                     saveSquad:(s,_)=>{saved.squads[s.number-1]=s;savedRows++;return Task.CompletedTask;},
                     selectSquad:(n,_)=>{saved.selectedSquad=n;return Task.CompletedTask;},
                     addSquad:_=>{var n=saved.squads.Length+1;saved.squads=saved.squads.Concat(new[]{new TowerSquadDto {
@@ -410,6 +411,18 @@ namespace AstralOath.Client.Tests
                 Assert.That(preparations, Is.Zero, "History and the opponent list never stage a battle.");
                 overlay.Require<GameButton>("historyBack").onClick.Invoke();
                 page.Require<GameButton>("challenge").onClick.Invoke();
+                var gate=overlay.GetComponent<CanvasGroup>();
+                Assert.That(gate&&gate.blocksRaycasts,Is.True);
+                double opened=Time.realtimeSinceStartupAsDouble;
+                bool moving=false;
+                while(!gate.interactable && Time.realtimeSinceStartupAsDouble-opened<4)
+                {
+                    await Task.Yield();
+                    moving|=gate.alpha>0&&gate.alpha<1;
+                }
+                Assert.That(moving,Is.True,"队伍应整体滑入");
+                Assert.That(gate.interactable&&gate.alpha==1f,Is.True);
+                Debug.Log($"ASTRAL_TOWER_FORMATION enterMs={(Time.realtimeSinceStartupAsDouble-opened)*1000:F1}");
                 var defenders = table.stages[54].heroIds;
                 Assert.That(prepared, Is.EquivalentTo(defenders.Distinct()), "An empty formation may still prepare the known defenders.");
                 Assert.That(overlay.Require<GameObject>("scene").activeInHierarchy,Is.True);
@@ -577,7 +590,11 @@ namespace AstralOath.Client.Tests
                 Assert.That(saved.selectedSquad,Is.EqualTo(11));
                 Assert.That(tablist.childCount,Is.EqualTo(11));
                 await Capture("05-squad-added");
+                var oldPower=overlay.Require<GameText>("teamSize").text;
                 tablist.GetChild(0).GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
+                Assert.That(overlay.Require<GameText>("teamSize").text,Is.EqualTo(oldPower),"切换队伍首帧不应跳变");
+                await Task.Delay(230);
+                Assert.That(overlay.Require<GameText>("teamSize").text,Is.Not.EqualTo(oldPower),"过渡结束应显示新战斗力");
                 await Capture("03-tower-formation");
                 Assert.That(prepared, Is.EquivalentTo(lineup));
                 var power=overlay.Require<GameText>("teamSize");
@@ -602,7 +619,20 @@ namespace AstralOath.Client.Tests
                 Assert.That(overlay.gameObject.activeSelf,Is.False);
                 Assert.That(preparationOwner.Token.IsCancellationRequested, Is.True, "The overlay must end its own lease on close.");
                 StageRow(54).Require<GameButton>("choose").onClick.Invoke();
+                delayedSelection=new TaskCompletionSource<TowerSquadsDto>();
                 page.Require<GameButton>("challenge").onClick.Invoke();
+                await Task.Delay(DelayedLoadingHint.DelayMilliseconds+150);
+                Assert.That(gate.alpha==1 && gate.interactable,Is.True,"慢网应能看到加载提示并返回");
+                Assert.That(overlay.Require<GameText>("title").text,Is.EqualTo(locale.Resolve("arena.loading")));
+                overlay.Require<GameButton>("back").onClick.Invoke();
+                delayedSelection.SetResult(saved);
+                await Task.Yield();
+                Assert.That(overlay.gameObject.activeSelf,Is.False,"迟到的响应不应重新打开配队页");
+                delayedSelection=null;
+                page.Require<GameButton>("challenge").onClick.Invoke();
+                double reopened=Time.realtimeSinceStartupAsDouble;
+                while(!gate.interactable && Time.realtimeSinceStartupAsDouble-reopened<4)await Task.Yield();
+                Assert.That(gate.interactable&&gate.alpha==1,Is.True);
                 Assert.That(bonusLabel.text, Is.EqualTo("加成+2"));
                 Assert.That(payout.text, Is.EqualTo("+5"), "Repeated wins retain the advertised bonus.");
                 Assert.That(prepared, Is.EquivalentTo(table.stages[53].heroIds.Concat(new[]{"c1001",secondHeroId}).Distinct()));

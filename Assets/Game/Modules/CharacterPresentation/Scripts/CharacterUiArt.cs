@@ -94,11 +94,12 @@ namespace AstralOath.Client.CharacterPresentation
             return new SemaphoreSlim(capacity, capacity);
         });
 
-        // Decode works on a private byte copy off thread. Prepare starts on the UI thread
-        // with the borrowed atlas pages held by this request's lease.
+        // string heroId 指定英雄，BindingScope owner 持有资源，decode 和 prepare 分别解码、预处理。
+        // bool idleOnly 只在待机预览时显式启用，返回 Task<CharacterArtLease<SkeletonPlayerSource>> 模型租约。
         public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
-            Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare)
-            => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, decode, prepare);
+            Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare,
+            bool idleOnly = false)
+            => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, decode, prepare, idleOnly: idleOnly);
 
         // 页面独享的待机解析结果。弱键不延长导入资源的生命周期，每次展示仍须重新取得有效租约。
         public sealed class ModelPreviewCache
@@ -113,6 +114,7 @@ namespace AstralOath.Client.CharacterPresentation
             readonly ConditionalWeakTable<CharacterSkeletonArt, Entry> entries = new();
             readonly List<(WeakReference<CharacterSkeletonArt> Key, int Length)> order = new(MaxModels);
             readonly CancellationToken lifetime;
+            internal readonly Dictionary<CharacterSkeletonArt, TaskCompletionSource<bool>> Pending = new();
             int characters;
             internal readonly Func<byte[], string> Decode;
             internal readonly Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> Prepare;
@@ -177,7 +179,7 @@ namespace AstralOath.Client.CharacterPresentation
         // 获取待机模型。string heroId 是模板标识，BindingScope owner 负责单次租约，ModelPreviewCache cache 由同页席位共用。
         // 返回 Task<CharacterArtLease<SkeletonPlayerSource>>，缓存中不保存播放器、相机或渲染纹理。
         public Task<CharacterArtLease<SkeletonPlayerSource>> AcquireModelPreviewAsync(string heroId, BindingScope owner,
-            ModelPreviewCache cache) => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, cache.Decode, cache.Prepare, cache);
+            ModelPreviewCache cache) => AcquirePreviewAsync(index.Get(heroId).modelAddress, owner, cache.Decode, cache.Prepare, cache, idleOnly: true);
 
         // A portrait can change poses. Keep the entire export, sharing the preview
         // worker budget with battle models rather than parsing in the UI click.
@@ -199,10 +201,10 @@ namespace AstralOath.Client.CharacterPresentation
 
         // 按 string address 获取资源，BindingScope owner 管理租约，Func<byte[], string> decode 与
         // Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare 分别解码和解析，
-        // ModelPreviewCache cache 仅供同页待机复用。返回 Task<CharacterArtLease<SkeletonPlayerSource>>，取消时自动释放。
+        // ModelPreviewCache cache 仅供同页待机复用，bool idleOnly 开启分段读取。返回 Task<CharacterArtLease<SkeletonPlayerSource>>，取消时自动释放。
         Task<CharacterArtLease<SkeletonPlayerSource>> AcquirePreviewAsync(string address, BindingScope owner,
             Func<byte[], string> decode, Func<SkeletonPlayerSource, CancellationToken, Task<SkeletonPlayerSource>> prepare,
-            ModelPreviewCache cache = null)
+            ModelPreviewCache cache = null, bool idleOnly = false)
         {
             if (prepare == null) throw new ArgumentNullException(nameof(prepare));
             return Acquire(owner, lifetime, async scope =>
@@ -210,11 +212,25 @@ namespace AstralOath.Client.CharacterPresentation
                 var model = await Read<CharacterSkeletonArt>(assets, address, scope);
                 var cached = cache?.Find(model);
                 if (cached != null) return cached;
+                // 两侧相同英雄、预热转前台只解析一次。每个调用仍独立持有资源句柄。
+                while (cache != null && cache.Pending.TryGetValue(model, out var pending))
+                {
+                    var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    using var stop = scope.Token.Register(() => cancelled.TrySetResult(false));
+                    await Task.WhenAny(pending.Task, cancelled.Task);
+                    scope.Token.ThrowIfCancellationRequested();
+                    cached = cache.Find(model);
+                    if (cached != null) return cached;
+                }
                 var workers = PreviewWorkers.Value;
-                await workers.WaitAsync(scope.Token);
+                var ready = cache == null ? null : new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                cache?.Pending.Add(model, ready);
+                bool entered = false;
                 try
                 {
-                    var source = decode == null ? model.CreateSource() : await model.CreatePreviewAsync(decode, scope.Token);
+                    await workers.WaitAsync(scope.Token);
+                    entered = true;
+                    var source = decode == null ? model.CreateSource() : await model.CreatePreviewAsync(decode, scope.Token, idleOnly);
                     scope.Token.ThrowIfCancellationRequested();
                     var prepared = await prepare(source, scope.Token)
                         ?? throw new InvalidDataException("Empty character preview: " + address);
@@ -222,7 +238,12 @@ namespace AstralOath.Client.CharacterPresentation
                     cache?.Remember(model, prepared);
                     return prepared;
                 }
-                finally { workers.Release(); }
+                finally
+                {
+                    if (entered) workers.Release();
+                    cache?.Pending.Remove(model);
+                    ready?.TrySetResult(true);
+                }
             });
         }
 

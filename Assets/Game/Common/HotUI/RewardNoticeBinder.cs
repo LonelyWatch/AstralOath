@@ -75,7 +75,12 @@ namespace AstralOath.Client.Common
             map.Require<GameObject>("gridRoot").SetActive(!single&&items.Length>0);
             if(single)
             {
-                ShowItem(items[0],map.Require<Image>("itemBackground"),map.Require<Image>("itemIcon"),owner);
+                var item=items[0];
+                var frame=map.Require<Image>("itemBackground");
+                var icon=map.Require<Image>("itemIcon");
+                frame.sprite=item.Frame?item.Frame:ItemFrames.Resolve(map,item.ItemId,item.Icon);
+                Icon(icon,item.Icon);
+                ShowItem(item,frame,icon,owner);
                 Set("quantity",items[0].Quantity);
             }
             const int columns=3;
@@ -92,11 +97,11 @@ namespace AstralOath.Client.Common
                 {
                     var row=Object.Instantiate(template.gameObject,grid,false);row.name=template.name;row.SetActive(true);rows.Add(row);
                     var binding=row.GetComponent<BindingMap>();
+                    RewardItemBinder.Show(binding,map,item.ItemId,item.Icon,item.Quantity,item.Caption,item.Frame);
                     var icon=binding.Require<Image>("icon");
                     var frame=binding.Require<Image>("frame");
                     ShowItem(item,frame,icon,null);
                     var quantity=binding.Require<GameText>("quantity");
-                    quantity.text=item.Quantity??"";
                     if(compact)RewardNotice.FitAmount(quantity);
                     if(!string.IsNullOrEmpty(item.Quantity))
                     {
@@ -111,7 +116,6 @@ namespace AstralOath.Client.Common
                             target.raycastPadding=padding;
                         }
                     }
-                    binding.Require<GameText>("caption").text=item.Caption??"";
                 }
             }
             owner.Add(()=>{foreach(var row in rows)if(row){row.SetActive(false);Object.Destroy(row);}});
@@ -138,8 +142,6 @@ namespace AstralOath.Client.Common
 
             void ShowItem(Item item,Image frame,Image icon,BindingScope reuse)
             {
-                frame.sprite=item.Frame?item.Frame:ItemFrames.Resolve(map,item.ItemId,item.Icon);
-                Icon(icon,item.Icon);
                 if(item.BindInspection!=null || (data.ItemTooltip&&!string.IsNullOrEmpty(item.Name)))
                 {
                     var target=icon.enabled||item.BindInspection!=null?icon:frame;

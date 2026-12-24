@@ -48,8 +48,46 @@ namespace AstralOath.Client.Arena
         }
 
         private TeamFormationBinder sharedFormation;
+        private CharacterUiArt.ModelPreviewCache previews;
+        private Task<TowerHeroDto[]> readyHeroes;
+        private Task<TowerSquadsDto> readySquads;
+        private double primedAt;
+
+        // scope 是竞技场列表的生命周期，stage 是当前推荐关卡。返回 Task，复用本次进页的请求，提前解析双方待机动作。
+        private async Task PrimeFormation(BindingScope scope,TowerStageDto stage)
+        {
+            try
+            {
+                await Task.Yield();
+                if(scope.Token.IsCancellationRequested||closeTeam!=null)return;
+                primedAt=Time.realtimeSinceStartupAsDouble;
+                var roster=readyHeroes=inventory(scope.Token);
+                var teams=readySquads=loadSquads(scope.Token);
+                await Task.WhenAll(roster,teams);
+                if(scope.Token.IsCancellationRequested || readySquads!=teams)return;
+                var squad=teams.Result.squads.FirstOrDefault(row=>row.number==teams.Result.selectedSquad);
+                var members=roster.Result.Where(h=>squad!=null && Array.IndexOf(squad.heroInstanceIds,h.instanceId)>=0)
+                    .Select(h=>h.heroId);
+                var ids=members.Concat(stage.heroIds).Where(id=>!string.IsNullOrEmpty(id)).Distinct().Take(8).ToArray();
+                for(int i=0;i<ids.Length;i+=2)
+                {
+                    if(scope.Token.IsCancellationRequested || readySquads!=teams)return;
+                    await Task.WhenAll(ids.Skip(i).Take(2).Select(async id=>
+                    {
+                        using var lease=await characterArt.AcquireModelPreviewAsync(id,scope,previews);
+                    }));
+                }
+            }
+            catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){}
+            catch(Exception error)
+            {
+                if(!scope.Token.IsCancellationRequested)Debug.LogWarning("Formation preload failed: "+error.Message);
+            }
+        }
+        // scope 控制配队生命周期，ui 绑定页面，stage 是当前关卡，heroes 和 saved 为名册与编队。
+        // showTeam 提交战斗预热信息，first 发布初始席位就绪任务。返回 Task，表示交互控件已绑定。
         private async Task BindFormation(BindingScope scope,BindingMap ui,TowerStageDto stage,TowerHeroDto[] heroes,
-            TowerSquadsDto saved,Action<string[]> showTeam)
+            TowerSquadsDto saved,Action<string[]> showTeam,Action<Task<bool>> first)
         {
             RefreshAccountWallet?.Invoke(scope.Token);
             var records=heroes.Select(hero=>
@@ -62,7 +100,7 @@ namespace AstralOath.Client.Arena
                     role=source?.ClassIcon,element=source?.ElementIcon,levelBackground=source!=null?view.Element(source.Element):null};
             }).ToArray();
             var shared=ui.Require<BindingMap>("formation");
-            var rendering=FormationPresenter.BindModels(shared,characterArt,draftArt,scope,records);
+            var rendering=FormationPresenter.BindModels(shared,characterArt,draftArt,scope,records,first,previews);
             var render=rendering.ShowTeam;rendering.ShowTeam=ids=>{render(ids);showTeam(ids);};
             var native=view.Root.GetComponent<TowerNativeLayout>();if(native)native.BeginFormation();
             var labels=new[]{"playerRank","playerName","playerTier"}.Select(k=>ui.Require<GameText>(k).rectTransform).ToArray();

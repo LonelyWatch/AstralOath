@@ -63,8 +63,8 @@ namespace AstralOath.Client.Tests
                 ink = rows[0].Require<GameText>("name").fontSharedMaterial;
                 Assert.That(ink.IsKeywordEnabled("OUTLINE_ON"), Is.True);
                 Assert.That(ink.IsKeywordEnabled("UNDERLAY_ON"), Is.True);
-                Assert.That(ink.GetColor("_OutlineColor"), Is.EqualTo(Color.black));
-                Assert.That(ink.GetFloat("_OutlineWidth"), Is.InRange(.18f, .32f));
+                Assert.That(ink.GetColor("_OutlineColor"), Is.EqualTo(new Color(0,0,0,.64f)));
+                Assert.That(ink.GetFloat("_OutlineWidth"), Is.InRange(.11f, .17f));
                 Assert.That(ink.GetFloat("_FaceDilate"), Is.GreaterThanOrEqualTo(ink.GetFloat("_OutlineWidth")));
                 Assert.That(ink.GetFloat("_UnderlayOffsetY"), Is.LessThan(0f));
                 foreach (var row in rows)
@@ -78,9 +78,17 @@ namespace AstralOath.Client.Tests
                             if (!star.enabled || !star.gameObject.activeInHierarchy) continue;
                             var outline = star.GetComponent<Outline>();
                             Assert.That(outline && outline.enabled, Is.True);
-                            Assert.That(outline.effectColor.a, Is.GreaterThanOrEqualTo(.8f));
+                            Assert.That(outline.effectColor.a, Is.InRange(.46f,.67f));
                             Assert.That(outline.effectColor.r + outline.effectColor.g + outline.effectColor.b, Is.Zero);
                         }
+                    }
+                    if(row.Require<GameObject>("artifact").activeSelf)
+                    {
+                        var emblem=row.Require<Image>("artifactBadge").rectTransform;
+                        var lit=Enumerable.Range(0,6).Select(i=>row.Require<Image>("badgeStar"+i))
+                            .Where(x=>x.enabled).Select(x=>x.rectTransform).ToArray();
+                        float center=lit.Average(star=>emblem.InverseTransformPoint(star.TransformPoint(star.rect.center)).x);
+                        Assert.That(center, Is.EqualTo(emblem.rect.center.x).Within(.7f));
                     }
                     var element = row.Require<Image>("element");
                     if (!element.enabled) continue;

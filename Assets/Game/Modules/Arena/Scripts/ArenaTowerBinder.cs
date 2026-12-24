@@ -113,6 +113,9 @@ namespace AstralOath.Client.Arena
                     ()=>view.Text("status").text=locale.Resolve("arena.loading"),scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
+                previews=new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel);
+                scope.Add(()=>{readyHeroes=null;readySquads=null;previews=null;});
+                if(PrepareBattle!=null && selected?.unlocked==true)_=PrimeFormation(scope,selected);
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
@@ -283,7 +286,13 @@ namespace AstralOath.Client.Arena
             {
                 var overlay = view.Overlay;
                 overlay.gameObject.SetActive(true);
-                if (FadePanel != null) _ = FadePanel(overlay.gameObject,true);
+                if(editable)
+                {
+                    if(!overlay.TryGetComponent<CanvasGroup>(out var group))group=overlay.gameObject.AddComponent<CanvasGroup>();
+                    group.alpha=0;group.interactable=false;group.blocksRaycasts=true;
+                    scope.Add(()=>{if(group){group.alpha=1;group.interactable=true;}});
+                }
+                else if (FadePanel != null) _ = FadePanel(overlay.gameObject,true);
                 closeTeam = async () =>
                 {
                     if (FadePanel != null && !await FadePanel(overlay.gameObject,false)) return;
@@ -326,11 +335,23 @@ namespace AstralOath.Client.Arena
                     }
                     return;
                 }
-                var rosterTask=inventory(scope.Token);
-                var squadsTask=loadSquads(scope.Token);
-                await DelayedLoadingHint.RunAsync(()=>Task.WhenAll(rosterTask,squadsTask),
-                    ()=>title.text=locale.Resolve("arena.loading"),scope.Token);
+                // 长时间停留后重新获取名册与队伍，仍可复用已准备的模型。
+                bool recent=Time.realtimeSinceStartupAsDouble-primedAt<10;
+                var rosterTask=recent&&readyHeroes!=null&&!readyHeroes.IsFaulted&&!readyHeroes.IsCanceled?readyHeroes:inventory(scope.Token);
+                var squadsTask=recent&&readySquads!=null&&!readySquads.IsFaulted&&!readySquads.IsCanceled?readySquads:loadSquads(scope.Token);
+                readyHeroes=null;readySquads=null;
+                var group=overlay.GetComponent<CanvasGroup>();
+                var shared=overlay.Require<BindingMap>("formation");
+                await DelayedLoadingHint.RunAsync(()=>Task.WhenAll(rosterTask,squadsTask),()=>
+                {
+                    // 慢请求仍允许返回，不让上一次的队伍在等待时接收操作。
+                    shared.gameObject.SetActive(false);
+                    scope.Add(()=>{if(shared)shared.gameObject.SetActive(true);});
+                    title.text=locale.Resolve("arena.loading");
+                    group.alpha=1;group.interactable=true;
+                },scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
+                shared.gameObject.SetActive(true);
                 var heroes=await rosterTask;
                 var squads=await squadsTask;
                 var byId=heroes.ToDictionary(h=>h.instanceId);
@@ -349,7 +370,8 @@ namespace AstralOath.Client.Arena
                         levelBackground=source!=null?view.Element(source.Element):null
                     };
                 }
-                FormationPresenter.BindDefenders(overlay,characterArt,scope,defenders);
+                var enemyReady=FormationPresenter.BindDefenders(overlay,characterArt,scope,defenders,previews);
+                Task<bool> allyReady=null;
                 HashSet<string> prepared = null;
                 await BindFormation(scope,overlay,stage,heroes,squads,slots=>
                 {
@@ -362,10 +384,56 @@ namespace AstralOath.Client.Arena
                     if (prepared != null && prepared.SetEquals(roster)) return;
                     prepared = new HashSet<string>(roster, StringComparer.Ordinal);
                     PrepareBattle(scope, roster);
-                });
+                },task=>allyReady=task);
+                scope.Token.ThrowIfCancellationRequested();
+                var ready=Task.WhenAll(enemyReady,allyReady);
+                using var limit=CancellationTokenSource.CreateLinkedTokenSource(scope.Token);
+                if(!ready.IsCompleted)await Task.WhenAny(ready,Task.Delay(900,limit.Token));
+                limit.Cancel();
+                scope.Token.ThrowIfCancellationRequested();
+                if(group.alpha>0)return;
+                var left=(RectTransform)shared.Require<ScrollRect>("squads").transform.parent;
+                var right=(RectTransform)shared.Require<ScrollRect>("list").transform.parent;
+                var lp=left.anchoredPosition;var rp=right.anchoredPosition;
+                var scene=(RectTransform)overlay.Require<GameObject>("scene").transform;
+                var basePos=scene.anchoredPosition;
+                double start=Time.realtimeSinceStartupAsDouble;
+                try
+                {
+                    for(float progress=0;progress<1;)
+                    {
+                        progress=Mathf.Clamp01((float)(Time.realtimeSinceStartupAsDouble-start)/.18f);
+                        float delta=Mathf.Pow(1-progress,3);
+                        group.alpha=1-delta;
+                        scene.anchoredPosition=basePos+Vector2.down*(62*delta);
+                        left.anchoredPosition=lp+Vector2.left*(110*delta);
+                        right.anchoredPosition=rp+Vector2.right*(140*delta);
+                        if(progress>=1)break;
+                        await Task.Yield();
+                        scope.Token.ThrowIfCancellationRequested();
+                    }
+                }
+                finally
+                {
+                    if(left)left.anchoredPosition=lp;
+                    if(right)right.anchoredPosition=rp;
+                    if(scene)scene.anchoredPosition=basePos;
+                }
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
-            catch (Exception) when (!scope.Token.IsCancellationRequested) { title.text = locale.Resolve("arena.error.request_failed"); }
+            catch (Exception error) when (!scope.Token.IsCancellationRequested)
+            {
+                title.text=locale.Resolve("arena.error.request_failed");
+                Debug.LogWarning("Formation opening: "+error.Message);
+            }
+            finally
+            {
+                if(editable&&!scope.Token.IsCancellationRequested&&overlay)
+                {
+                    var visibility=overlay.GetComponent<CanvasGroup>();
+                    visibility.alpha=1;visibility.interactable=true;
+                }
+            }
         }
 
         private async Task Begin(TowerStageDto stage, string[] chosen)

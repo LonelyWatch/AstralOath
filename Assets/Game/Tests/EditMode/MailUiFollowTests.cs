@@ -39,16 +39,29 @@ namespace AstralOath.Client.Tests
             method.Invoke(target,method.GetParameters().Length==0?null:new[]{value});
         }
 
+        // 验证邮件附件和通用领奖列表嵌入同一份物品预制，数量居中且落在图标下沿。
+        // 无参数。返回 void，绑定、布局或复用失效时报告断言失败。
         [Test]
         public void AttachmentQuantityIsCenteredLikeTheSourceMailRow()
         {
-            var root=Clone();
-            try
-            {
-                var row=root.GetComponent<BindingMap>().Require<GameObject>("row").GetComponent<BindingMap>();
-                Assert.That(row.Require<GameText>("quantity").alignment,Is.EqualTo(TextAlignmentOptions.Bottom));
-            }
-            finally{UnityEngine.Object.DestroyImmediate(root);}
+            var root=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Mail/Res/Prefab/MailWindow.prefab");
+            var notice=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/RewardNotice.prefab");
+            var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Common/Res/Prefab/RewardItem.prefab");
+            var row=root.GetComponent<BindingMap>().Require<GameObject>("row").GetComponent<BindingMap>();
+            var tile=row.Require<BindingMap>("rewardItem");
+            Assert.That(source,Is.Not.Null);
+            Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(tile.gameObject),Is.SameAs(source));
+            Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(notice.GetComponent<BindingMap>().Require<BindingMap>("itemTemplate").gameObject),Is.SameAs(source));
+            var amount=tile.Require<GameText>("quantity");
+            var owned=row.GetComponent<MailLayout>().OwnedRects();
+            // Transform 实现了 IEnumerable。按 Unity 对象标识比较，避免 NUnit 递归比较空子节点序列。
+            Assert.That(owned.Any(rect=>rect==tile.transform),Is.True);
+            Assert.That(owned.Any(rect=>rect==amount.rectTransform),Is.False,"邮件行布局不应覆盖共享物品格的数量位置。");
+            Assert.That(row.Require<GameText>("quantity"),Is.SameAs(amount));
+            Assert.That(amount.alignment,Is.EqualTo(TextAlignmentOptions.Center));
+            Assert.That(amount.enableAutoSizing,Is.True);
+            Assert.That(amount.rectTransform.anchoredPosition.y,Is.InRange(-61f,-53f));
+            Assert.That(tile.Require<UnityEngine.UI.Image>("frame").preserveAspect,Is.True);
         }
 
         [Test]

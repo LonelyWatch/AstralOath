@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## 从背包进入召唤演出
+
+[StartupNavigation.Attendance.cs](Scripts/StartupNavigation.Attendance.cs) 与 [StartupNavigation.cs](Scripts/StartupNavigation.cs) 连接选择、发放回执及通用召唤展示。演出复用已发放的数据，跳过或返回不再扣除、不产生卡池记录。背包页签切换不重播页面入场。
+
 ## 新手月光自选
 
 启动导航把「5★月光英雄自选箱」的选择请求与背包通用确认弹板模板转给共用召唤窗口。选择页沿用背包生命周期，可查看英雄信息。只有收到服务器兑换回执后才刷新背包并播放英雄获得演出。退出时恢复原窗口层级，普通召唤的未决请求保持不变。

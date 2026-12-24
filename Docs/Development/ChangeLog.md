@@ -1,5 +1,13 @@
 # 变更与交接日志
 
+## 配队和奖励回归
+
+- 用户录屏 Screenrecorder-2026-12-24-20-06-47-792.mp4 的 09:49–09:53 显示竞技场列表停留约一秒，后接约 0.2 秒的整体入场。换队保留旧队，战斗力数字在切换后滚动。录屏没有标注播放倍率，未确认发布日期与每个角色的皮肤。录屏 2608×1200，按 tv 范围、smpte170m 矩阵解码，bt709 传递与 bt470bg 原色，无额外增亮。配队比较只去掉左侧 144 像素系统区。[对照与数据](../../.artifacts/Refine/CompareFormation/index.html)。
+- [官方访谈](https://newsroom.smilegate.com/en/eng/Epic_Seven_YUNA_Engine_EN)说明 YUNA 针对移动端 2D 资源做了专门优化，未给出配队预取实现。项目已有 Spine 模型与播放器。[Spine 二进制文档](https://esotericsoftware.com/spine-binary-format)说明格式与版本约束。此次沿用现有导出，生成 200 个可快速读取的待机区间，未更换运行时。
+- 实测 [RefineK](../../.artifacts/GroupSummon/RefineK/PlayMode.xml) 的两次模拟进场为 205 与 278 毫秒。四人冷切三次 329、197、187 毫秒，改前同场景 323、195、227 毫秒，未发现一致的冷切提速。预绘命中为同帧，解析命中需四帧创建渲染对象。此处使用未限帧的 Unity 编辑器、测试数据与导入资源，未包含真机、资源包首次下载和线上网络。
+- [召唤对照](../../.artifacts/Refine/CompareDraw/index.html)包括 03:25 设置、04:59.4 神器揭晓、05:00 最高等级和誓约进度。[邮箱与选人对照](../../.artifacts/Refine/CompareMail/index.html)包括领取光效调整前后、邮件与英雄选择。录屏缺少领奖起始帧，背景动态光照、账号、阵容、字形和资源数量有差异。未改音频。
+- [EditMode](../../.artifacts/GroupSummon/MailEditGreen/EditMode.xml) 65 项通过。PlayMode [RefineJ](../../.artifacts/GroupSummon/RefineJ/PlayMode.xml) 中慢请求、选队互斥两项失败后，RefineK 重跑配队与选择 61 项通过，J 其余独立 21 项通过，去重共 82 项。MySQL 隔离测试初跑有一次商店并发死锁，随后商店 9 项、全套 140 项均通过，未证明死锁根因消除。仅更新本机开发服务与管理页，未发布客户端。
+
 ## 5★月光英雄自选箱与通用确认弹板
 
 - 物品名称与英雄、神器自选箱统一。087MoonlightBox.sql 只更新原名称，保留库存和道具键。注册礼就地更新活动，原投递记录及已发邮件仍可使用。
