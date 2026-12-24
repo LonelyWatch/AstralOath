@@ -285,7 +285,7 @@ namespace AstralOath.Shared.Battle
                 if (ownedHero?.SkillRanks != null) skillRanks.Add(prefix + slot, ownedHero.SkillRanks);
                 return BattleUnit.CreateHero(prefix + slot, hero, new BattleSlot(side, slot), ownedHero?.Level ?? row.level,
                     ownedHero?.Stars ?? row.stars, ownedHero?.Awakenings ?? row.awakenings, ownedHero?.Artifact,
-                    ownedHero?.ArtifactLevel ?? 0, ownedHero?.Equipment);
+                    ownedHero?.ArtifactLevel ?? 0, ownedHero?.Equipment, ownedHero?.SkillRanks);
             }
         }
 

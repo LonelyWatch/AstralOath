@@ -20,6 +20,7 @@ namespace AstralOath.Client.Common
         private readonly InfoPanel main;
         private readonly List<SkillEffectPanel> effects = new List<SkillEffectPanel>();
         private readonly List<(GameText Rank, GameText Value)> upgradeRows = new List<(GameText, GameText)>();
+        private Material upgradeInk;
         private readonly GameButton close;
         private readonly GraphicRaycaster raycaster;
         private GameLongPress sourceHold;
@@ -33,9 +34,12 @@ namespace AstralOath.Client.Common
 
         public readonly struct Card
         {
+            // 构造技能说明卡。icon 为图标，title、description 为名称和说明，effectTint、effectText 控制效果卡底色和字色。
+            // soul、cooldown、burnTitle、burnCost、burnDescription 为灵魂、冷却和燃烧文案，upgrades 含标题及逐档说明。
+            // upgradeRank 是当前英雄已强化的档数，模板预览默认为零。构造结果为只读 Card。
             public Card(Sprite icon, string title, string description, Color? effectTint = null, Color? effectText = null,
                 string soul = null, string cooldown = null, string burnTitle = null, string burnCost = null,
-                string burnDescription = null, string upgrades = null)
+                string burnDescription = null, string upgrades = null, int upgradeRank = 0)
             {
                 Icon = icon;
                 Title = title;
@@ -48,6 +52,7 @@ namespace AstralOath.Client.Common
                 BurnCost = burnCost;
                 BurnDescription = burnDescription;
                 Upgrades = upgrades;
+                UpgradeRank = Math.Max(0, upgradeRank);
             }
 
             public Sprite Icon { get; }
@@ -61,6 +66,7 @@ namespace AstralOath.Client.Common
             public string BurnCost { get; }
             public string BurnDescription { get; }
             public string Upgrades { get; }
+            public int UpgradeRank { get; }
 
             public static Card Related(Sprite icon,string title,string description,bool isStatus,bool debuff=false)
             {
@@ -315,9 +321,26 @@ namespace AstralOath.Client.Common
                         var value=Object.Instantiate(view.ValuePrototype,view.Scroll.content);
                         rank.name=global::AstralOath.Client.Core.NodeLabel.Format("Upgrade rank "+i);
                         value.name=global::AstralOath.Client.Core.NodeLabel.Format("Upgrade effect "+i);
+                        // 原始技能面板数字使用与正文相同的 Daum 字体。仅给本面板的强化行加细暗边。
+                        if (!upgradeInk)
+                        {
+                            upgradeInk = new Material(rank.fontSharedMaterial) { name = "SkillUpgradeInk", hideFlags = HideFlags.DontSave };
+                            upgradeInk.EnableKeyword("OUTLINE_ON");
+                            upgradeInk.SetFloat("_FaceDilate", .14f);
+                            upgradeInk.SetColor("_OutlineColor", new Color32(0, 0, 0, 192));
+                            upgradeInk.SetFloat("_OutlineWidth", .14f);
+                            if (view.Upgrades.font == rank.font) view.Upgrades.fontSharedMaterial = upgradeInk;
+                        }
+                        rank.fontSize = 25f;
+                        rank.fontSharedMaterial = upgradeInk;
+                        if (value.font == rank.font) value.fontSharedMaterial = upgradeInk;
                         upgradeRows.Add((rank,value));
                     }
                     var row=upgradeRows[i-1];
+                    bool enabled = i <= card.UpgradeRank;
+                    var inactive = new Color32(136,136,136,255);
+                    row.Rank.color = enabled ? new Color32(255,126,0,255) : inactive;
+                    row.Value.color = enabled ? new Color32(237,235,227,255) : inactive;
                     int split=lines[i].IndexOf(' ');
                     row.Rank.text=split<0?string.Empty:lines[i].Substring(0,split);
                     row.Value.text=split<0?lines[i]:lines[i].Substring(split).TrimStart();
@@ -412,6 +435,12 @@ namespace AstralOath.Client.Common
         public void Dispose()
         {
             Hide();
+            if (upgradeInk)
+            {
+                if (Application.isPlaying) Object.Destroy(upgradeInk);
+                else Object.DestroyImmediate(upgradeInk);
+                upgradeInk = null;
+            }
             if (!container) return;
             close.onClick.RemoveListener(Hide);
             container.SetParent(null, false);

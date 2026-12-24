@@ -107,6 +107,74 @@ public sealed class SummonStoneTests
         Assert.Equal(2, await fixture.Count("SELECT COUNT(*) FROM summon_wallet_entry WHERE player_id=@p AND currency='gold_transmit_stones' AND amount=1", player));
     }
 
+    // 无参数，返回 Task。验证一次领取全部完整期次、保留剩余抽数，并发及旧请求只发一次。
+    [MySqlFact]
+    public async Task ClaimCollectsEveryReadyStoneInOneTransactionAndKeepsRemainder()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (guest, player) = await fixture.Guest();
+        using var client = guest;
+        var initial = (await client.GetFromJsonAsync<SummonState>("/api/summon"))!;
+        var pool = initial.Banners.Single(b => b.Id == "covenant");
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var fund = new MySqlCommand("UPDATE summon_wallet SET bookmarks=350 WHERE player_id=@p", db);
+        fund.Parameters.AddWithValue("@p", player);
+        await fund.ExecuteNonQueryAsync();
+        const string draw = "/api/summon/draw", claim = "/api/summon/stone";
+        await SocialFixture.Post(client, draw, new SummonRequest(SocialFixture.Id(), pool.Id, pool.Revision, 1, "free"));
+        for (int i = 0; i < 5; i++)
+            await SocialFixture.Post(client, draw, new SummonRequest(SocialFixture.Id(), pool.Id, pool.Revision, 10, "bookmarks"));
+        using var skip = await client.PostAsJsonAsync(claim, new { ordinal = 2 });
+        Assert.Equal(HttpStatusCode.Conflict, skip.StatusCode);
+        var replies = await Task.WhenAll(SocialFixture.Post(client, claim, new { ordinal = 1 }),
+            SocialFixture.Post(client, claim, new { ordinal = 1 }));
+        Assert.All(replies, reply =>
+        {
+            Assert.Equal(2, reply.GetProperty("stoneClaimed").GetInt64());
+            Assert.Equal(initial.GoldTransmitStones + 2, reply.GetProperty("goldTransmitStones").GetInt32());
+            Assert.Equal(51, reply.GetProperty("drawTotal").GetInt64());
+        });
+        Assert.Equal(new[] { 0, 2 }, replies.Select(r => r.GetProperty("granted").GetInt32()).Order());
+        Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM summon_wallet_entry WHERE player_id=@p AND currency='gold_transmit_stones' AND amount=2", player));
+        Assert.Equal(1, await fixture.Count("SELECT COUNT(*) FROM game_operation_audit WHERE actor_id=@p AND operation='summon.stone.claimed'", player));
+        await SocialFixture.Post(client, draw, new SummonRequest(SocialFixture.Id(), pool.Id, pool.Revision, 10, "bookmarks"));
+        var replay = await SocialFixture.Post(client, claim, new { ordinal = 1 });
+        Assert.Equal(0, replay.GetProperty("granted").GetInt32());
+        Assert.Equal(2, replay.GetProperty("stoneClaimed").GetInt64());
+        var next = await SocialFixture.Post(client, claim, new { ordinal = 3 });
+        Assert.Equal(1, next.GetProperty("granted").GetInt32());
+        Assert.Equal(initial.GoldTransmitStones + 3, next.GetProperty("goldTransmitStones").GetInt32());
+    }
+
+    // 无参数，返回 Task。验证金光传承石余额只能容纳一颗时，两颗奖励整批拒绝，进度与账本不变。
+    [MySqlFact]
+    public async Task ClaimRejectsOverflowWithoutPartiallyCreditingOrAdvancing()
+    {
+        await using var fixture = await SocialFixture.Create();
+        var (guest, player) = await fixture.Guest();
+        using var client = guest;
+        await SocialFixture.Get(client, "/api/summon");
+        await using var db = new MySqlConnection(Environment.GetEnvironmentVariable("ASTRALOATH_MYSQL_TEST"));
+        await db.OpenAsync();
+        using var prepare = new MySqlCommand("""
+            INSERT INTO summon_preferences(player_id,realm_id,draw_total)
+              SELECT player_id,realm_id,40 FROM summon_wallet WHERE player_id=@p
+              ON DUPLICATE KEY UPDATE draw_total=40;
+            INSERT INTO summon_wallet_materials(player_id,realm_id,gold_transmit_stones)
+              SELECT player_id,realm_id,999999999 FROM summon_wallet WHERE player_id=@p
+              ON DUPLICATE KEY UPDATE gold_transmit_stones=999999999;
+            """, db);
+        prepare.Parameters.AddWithValue("@p", player);
+        await prepare.ExecuteNonQueryAsync();
+        using var rejected = await client.PostAsJsonAsync("/api/summon/stone", new { ordinal = 1 });
+        Assert.Equal(HttpStatusCode.Conflict, rejected.StatusCode);
+        var state = await SocialFixture.Get(client, "/api/summon");
+        Assert.Equal(0, state.GetProperty("stoneClaimed").GetInt64());
+        Assert.Equal(999999999, state.GetProperty("goldTransmitStones").GetInt32());
+        Assert.Equal(0, await fixture.Count("SELECT COUNT(*) FROM summon_wallet_entry WHERE player_id=@p AND currency='gold_transmit_stones'", player));
+    }
+
     // 无参数，返回 Task。验证重复处理默认关闭、非法掩码拒绝、跨会话读回和过期设置禁止误操作。
     [MySqlFact]
     public async Task SettingsArePersistedAndNeverSilentlyAppliedToAStaleDraw()

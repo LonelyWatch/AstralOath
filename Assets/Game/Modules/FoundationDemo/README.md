@@ -1,5 +1,9 @@
 # FoundationDemo
 
+## 备战和领取入口
+
+副本备战接入顶栏帮助，副本和竞技场从我方位置查看英雄时传递实例 ID。召唤与商店共用顶部 SingleItemReward，按实发数显示并随来源页释放。装备回执同步首读缓存，金币与账号摘要不一致时刷新公共钱包。
+
 ## 从背包进入召唤演出
 
 [StartupNavigation.Attendance.cs](Scripts/StartupNavigation.Attendance.cs) 与 [StartupNavigation.cs](Scripts/StartupNavigation.cs) 连接选择、发放回执及通用召唤展示。演出复用已发放的数据，跳过或返回不再扣除、不产生卡池记录。背包页签切换不重播页面入场。

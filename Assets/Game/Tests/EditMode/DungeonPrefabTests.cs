@@ -12,6 +12,32 @@ namespace AstralOath.Client.Tests
     public sealed class DungeonPrefabTests
     {
         const string Path = "Assets/Game/Modules/Dungeons/Res/Prefab/";
+        const string FormationPath = "Assets/Game/Common/Res/Prefab/TeamFormation.prefab";
+
+        // actual 为页面上的控件，source 为公共编队内同一控件，guid 为独立通用预制标识。
+        // 返回 void，检查展开后每个绑定仍指向公共编队中的同一对象，并与独立预制的键和组件类型一致。
+        static void AssertFormationControl(BindingMap actual, BindingMap source, string guid)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            Assert.That(prefab, Is.Not.Null, guid);
+            var original = prefab.GetComponent<BindingMap>();
+            original.Validate();
+            source.Validate();
+            actual.Validate();
+            Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(actual), Is.SameAs(source), prefab.name);
+            using var contract = new SerializedObject(original);
+            using var bindings = new SerializedObject(actual);
+            var entries = contract.FindProperty("entries");
+            Assert.That(bindings.FindProperty("entries").arraySize, Is.EqualTo(entries.arraySize), prefab.name);
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                string key = entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue;
+                var target = actual.Require<UnityEngine.Object>(key);
+                Assert.That(target.GetType(), Is.EqualTo(original.Require<UnityEngine.Object>(key).GetType()), key);
+                Assert.That(PrefabUtility.GetCorrespondingObjectFromSource(target),
+                    Is.SameAs(source.Require<UnityEngine.Object>(key)), key);
+            }
+        }
         [TestCase("DungeonMenu")][TestCase("DungeonReady")][TestCase("DungeonReward")]
         public void EachRealPageHasCompleteBindingsAndNoBusinessComponent(string name)
         {
@@ -41,10 +67,11 @@ namespace AstralOath.Client.Tests
                 Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(Path + name + ".prefab")
                     .GetComponentsInChildren<Image>(true).Any(i => i.material == backdrop.material), Is.False);
         }
+        // 无参数。返回 void，核对副本与竞技场共用编队、名册卡和带消费栏的开战按钮。
         [Test]
         public void ReadyAndArenaNestTheSameCommonFormationSource()
         {
-            const string sharedPath="Assets/Game/Common/Res/Prefab/TeamFormation.prefab";
+            var template=AssetDatabase.LoadAssetAtPath<GameObject>(FormationPath).GetComponent<BindingMap>();
             var ready=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonReady.prefab").GetComponent<BindingMap>();
             var arena=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab").GetComponent<BindingMap>();
             var overlay=arena.Require<GameObject>("overlay").GetComponent<BindingMap>();
@@ -52,13 +79,21 @@ namespace AstralOath.Client.Tests
             {
                 var formation=parent.Require<BindingMap>("formation");
                 var source=PrefabUtility.GetCorrespondingObjectFromOriginalSource(formation.gameObject);
-                Assert.That(AssetDatabase.GetAssetPath(source),Is.EqualTo(sharedPath));
+                Assert.That(source,Is.SameAs(template.gameObject));
                 new TeamFormation(formation).Validate();
+                AssertFormationControl(formation.Require<GameObject>("row").GetComponent<BindingMap>(),
+                    template.Require<GameObject>("row").GetComponent<BindingMap>(), "15f320ebca263b143bdebd45eac7f78a");
+                var start=formation.Require<GameButton>("confirm").GetComponent<BindingMap>();
+                AssertFormationControl(start,template.Require<GameButton>("confirm").GetComponent<BindingMap>(),
+                    "3ec23ddcbd44f4f44baec1359e95dbde");
+                Assert.That(start.Require<GameButton>("button"), Is.SameAs(formation.Require<GameButton>("confirm")));
+                Assert.That(start.Require<GameText>("label"), Is.SameAs(formation.Require<GameText>("startLabel")));
+                Assert.That(start.Require<GameText>("cost"), Is.SameAs(formation.Require<GameText>("flagCost")));
             }
-            Assert.That(AssetDatabase.GetDependencies(sharedPath,true).Where(path=>path.StartsWith("Assets/Game/Modules/",StringComparison.Ordinal)),Is.Empty,
+            Assert.That(AssetDatabase.GetDependencies(FormationPath,true).Where(path=>path.StartsWith("Assets/Game/Modules/",StringComparison.Ordinal)),Is.Empty,
                 "A common prefab must not retain business asset dependencies.");
             foreach(string guid in new[]{"a99b11b4f67acc646add51836857db3b","5dd9086a88a2bdc4e84b9300976c7703",
-                "15f320ebca263b143bdebd45eac7f78a","3ec23ddcbd44f4f44baec1359e95dbde"})
+                "5f5122f56bb138049bac1595594d25c4"})
                 Assert.That(AssetDatabase.GetDependencies(Path+"DungeonReady.prefab",true),Does.Contain(AssetDatabase.GUIDToAssetPath(guid)),guid);
         }
         [Test]
@@ -146,16 +181,19 @@ namespace AstralOath.Client.Tests
             Assert.That(art.Material("ma_est8e"), Is.Null);
             Assert.That(art.Material("ma_est8j"), Is.Null);
         }
+        // 无参数。返回 void，核对公共编队搜索、筛选和实际输入框的来源与绑定。
         [Test]
         public void RosterToolsExposeTheExistingNestedSearchAndFilterControls()
         {
             var ready=AssetDatabase.LoadAssetAtPath<GameObject>(Path+"DungeonReady.prefab");
             var shared=ready.GetComponent<BindingMap>().Require<BindingMap>("formation");
+            var template=AssetDatabase.LoadAssetAtPath<GameObject>(FormationPath).GetComponent<BindingMap>();
             shared.Require<GameButton>("search");shared.Require<GameButton>("sort");shared.Require<GameText>("order");
-            Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(shared.Require<BindingMap>("searchPanel").gameObject)),
-                Is.EqualTo("Assets/Game/Common/Res/Prefab/HeroSearchPanel.prefab"));
-            Assert.That(AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(shared.Require<BindingMap>("filters").gameObject)),
-                Is.EqualTo("Assets/Game/Common/Res/Prefab/HeroRosterFilter.prefab"));
+            var search=shared.Require<BindingMap>("searchPanel");
+            AssertFormationControl(search, template.Require<BindingMap>("searchPanel"), "8c55ed311f216ca4e9a93b2285e571fa");
+            AssertFormationControl(shared.Require<BindingMap>("filters"), template.Require<BindingMap>("filters"),
+                "35a816b11720e7641839f3379fefda41");
+            Assert.That(shared.Require<TMPro.TMP_InputField>("query"),Is.SameAs(search.Require<TMPro.TMP_InputField>("input")));
         }
         [Test]
         public void AuthoredCategoryStageAndSharedPositionsReceivePointerRaycasts()

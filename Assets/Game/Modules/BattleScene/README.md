@@ -24,7 +24,7 @@
 
 回归用例 `MultiHitWordsStackOnFirstImpactAndFollowUpUsesItsOwnClock` 采用实际演出时间轴并注入已结算的事件，检查首击、神器标靶、同帧新词居中及追加攻击的第二次起手。`DodgeUsesTheTargetEffectWordsOnceAcrossMultipleImpactFrames` 检查闪避和抵抗只提示一次。`VioletSlashShowsTwoCumulativeHitsBeforeTheThreeFinishingHits` 使用真实技能，检查起手攻击力提升与第五击速攻值提升。`ReadinessOnHitAndAfterAttackMatchTheirOwnRecipients` 检查同一技能的首击降敌方速攻与末击升己方速攻。
 
-提示在角色身体中部起排并向上叠加，独立首领血条不改变身体锚点。增益动画使用共享注册表。净化复用驱散粒子并改色。自身移除剩余一回合的弱化状态与自然到期目前共享同一种事件，表现层优先避免误报。
+提示在角色身体中部起排并向上叠加，独立首领血条不改变身体锚点。增益动画使用共享注册表。净化复用驱散粒子并改色。状态的叠加亮光单独解析并缓存，收小放射线，保留剑、盾和羽翼的轮廓。治疗、驱散和净化分别控制发光及粒子强度，常规技能镜头与伤害数字不套用这组参数。自身移除剩余一回合的弱化状态与自然到期目前共享同一种事件，表现层优先避免误报。
 
 艾蕾娜 S3 的技能图中，节点 6、9、14 未指定角色锚点，节点 13 显式跟随每个受击目标。使用本地 V16（艾蕾娜基础形态，31:13.97 至 31:20.81，原始发布日期和播放倍率未核实）的主星位置和星空骨骼 pivot 高度 932.26 校准全屏坐标。左右朝向都验证星心投影在宽度的 50%、距顶部约 22% 处。S2 的第 9 个节点按 2166 毫秒时切至我方中心的镜头及 2200 毫秒开始的粒子定位，没有找到同机位 S2 对照片段，位置为推定。
 
@@ -496,7 +496,7 @@ Luban 快照 `Configs/BattleCatalog.json` 含四十名英雄、成长模板、�
 
 公共频道的只读英雄资料复用了 BattleInspectionContent 的技能说明、灵魂燃烧、强化条目及关联效果查询。Editor 使用战斗配表与同一查询生成 HomeHeroArt，不在运行时依赖 BattleScene。
 
-BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部关联状态与夹攻，按效果 ID 去重。战斗长按与公开资料页均交给 Common 的 InfoPanelBinder.ShowSkill，右侧每项单独一张 SkillEffectPanel。技能强化说明按项目全强化展示，每档均点亮；战力计算仍遵项目 CombatPowerCalculator 的已实现系数。
+BattleInspectionContent.SkillAuxiliaryEffects 按技能效果顺序取出全部关联状态与夹攻，按效果 ID 去重。战斗长按与公开资料页均交给 Common 的 InfoPanelBinder.ShowSkill，右侧每项单独一张 SkillEffectPanel。技能强化说明读取开战时该实例的 SkillRanks。已习得的档位点亮，剩余数字和说明置灰。缺失档位的旧录像按未强化显示。战力计算仍沿用 CombatPowerCalculator 的已实现系数。
 
 2026-12-06 现有额外回合操作及额外回合魂燃在长按时共用 `SkillEffectPanel` 的金棕色机制卡，原技能和魂燃说明继续分别写明条件。原始简中 `pack-15-r4262` 的 `stic_addturn_skeffnm` / `stic_addturn_de` 为「额外回合」「令目标可以再行动一次。」由官方文本导入器和 Luban 生成两条文案快照。2026-12-05 录屏 02:53–04:36 查看了普通形态迪埃妮训练的状态与魂燃说明，未出现同状态的额外回合卡，采用既有机制卡色，未确认原卡的精确颜色。定向说明查询修前 2/6、修后 6/6，Unity EditMode 同样通过 6 项，覆盖直接、条件、概率及魂燃四种授予和两个无关技能。原片采样在 `.artifacts/TieriaFormation/SkillOriginal01.jpg` 至 `SkillOriginal04.jpg`，修前后回执在 `.artifacts/SkillExtraTurn/{Red,Green}.log`。[Unity EditMode 结果](../../../../.artifacts/DecReview/UnityEdit/Results.xml)
 

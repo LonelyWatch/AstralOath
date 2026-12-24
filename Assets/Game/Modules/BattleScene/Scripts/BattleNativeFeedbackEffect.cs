@@ -22,10 +22,51 @@ namespace AstralOath.Client.BattleScene
         // dispel asset is available, shift its ramp towards violet, preserving alpha.
         private static Color CleanseColor(Color c) => new Color(
             Mathf.Lerp(c.r, c.g, .45f), c.b, c.g, c.a);
+
+        // string json 是强化动画的 Spine 2.1 源数据。返回 string，保留图标、骨骼和时轴，仅收敛加色附件的亮度与覆盖范围。
+        // 每个骨架在本场首次准备时处理一次，后续角色复用缓存。避免改动共享贴图和角色本体的材质。
+        internal static string SoftenBuffLight(string json)
+        {
+            var doc = JObject.Parse(json);
+            if (doc["skins"] is not JObject skins || skins["default"] is not JObject skin ||
+                doc["slots"] is not JArray slots) return json;
+            foreach (var slot in slots.OfType<JObject>())
+            {
+                if ((bool?)slot["additive"] != true || skin[(string)slot["name"]] is not JObject attachments) continue;
+                foreach (var entry in attachments.Properties())
+                {
+                    if (entry.Value is not JObject attachment) continue;
+                    string key = (string)attachment["path"] ?? entry.Name;
+                    // 命中提升的同一光斑存在 sprite/ 子目录，按图集区域末段统一处理。
+                    key = key.Substring(key.LastIndexOf('/') + 1);
+                    // 原图的宽辐条与光刀叠加后会透过相邻角色。保留剑刃、盾面和羽翼，让底下的柔光承担主要亮度。
+                    var (light, size) = key switch
+                    {
+                        "shine_01" => (.035f, .58f),
+                        "line_light" or "blight" => (.13f, .66f),
+                        "flash" or "lightning_core_05" => (.32f, .80f),
+                        "sword_blade_light" or "light_shield" or "light_shield2" => (.54f, 1f),
+                        "shield" or "shield_g1" or "shield_g2" or "glow" => (.47f, 1f),
+                        "siheld_edge" or "shield_spot" => (.78f, 1f),
+                        _ when key.StartsWith("revive_wing_", StringComparison.Ordinal) => (.82f, 1f),
+                        _ => (.51f, 1f)
+                    };
+                    string color = (string)attachment["color"] ?? "FFFFFFFF";
+                    if (color.Length != 8 || !byte.TryParse(color.Substring(6), NumberStyles.HexNumber,
+                        CultureInfo.InvariantCulture, out byte alpha)) continue;
+                    attachment["color"] = color.Substring(0, 6) + Mathf.RoundToInt(alpha * light).ToString("X2");
+                    if (size == 1f) continue;
+                    attachment["scaleX"] = Number(attachment, "scaleX", 1f) * size;
+                    attachment["scaleY"] = Number(attachment, "scaleY", 1f) * size;
+                }
+            }
+            return doc.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
         internal sealed class Library
         {
             private readonly Dictionary<string, BattleSkillPresentationAsset> assets;
-            private readonly Dictionary<(string, float), SkeletonPlayerSource> skeletons = new Dictionary<(string, float), SkeletonPlayerSource>();
+            private readonly Dictionary<(string, float, bool), SkeletonPlayerSource> skeletons = new Dictionary<(string, float, bool), SkeletonPlayerSource>();
             internal readonly Dictionary<string, Texture2D> Textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
             internal readonly SkeletonPlayerFactory Factory = new SkeletonPlayerFactory();
 
@@ -44,16 +85,20 @@ namespace AstralOath.Client.BattleScene
                 return JObject.Parse(asset.document.text);
             }
             internal TextAsset Particle(string source) => assets["effect/" + source + ".particle"].document;
-            internal SkeletonPlayerSource Skeleton(string source, float pixelScale)
+            // string source 是骨架名，float pixelScale 是像素到世界单位的比例，bool buff 指定强化专用光效。
+            // 返回 SkeletonPlayerSource，供场内同种反馈重复创建独立播放器。
+            internal SkeletonPlayerSource Skeleton(string source, float pixelScale, bool buff)
             {
-                var key = (source, pixelScale);
+                var key = (source, pixelScale, buff);
                 if (skeletons.TryGetValue(key, out var result)) return result;
                 var asset = assets["effect/" + source + ".scsp"];
                 var pages = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
                 if (!asset.document || !asset.atlas || asset.pages == null || asset.pageNames == null || asset.pages.Length != asset.pageNames.Length)
                     throw new InvalidOperationException("Incomplete native action feedback skeleton: " + source);
                 for (int i = 0; i < asset.pages.Length; i++) pages.Add(asset.pageNames[i], asset.pages[i]);
-                result = new SkeletonPlayerSource(asset.document.text, asset.atlas.text, pages, asset.premultipliedAlpha, pixelScale);
+                string json = asset.document.text;
+                result = new SkeletonPlayerSource(buff ? SoftenBuffLight(json) : json,
+                    asset.atlas.text, pages, asset.premultipliedAlpha, pixelScale);
                 Factory.Prepare(result);
                 skeletons.Add(key, result);
                 return result;
@@ -78,12 +123,18 @@ namespace AstralOath.Client.BattleScene
         private bool disposed, heldForOwner, finishRequested;
         internal readonly GameObject Root;
         private readonly Renderer healingCross, dispelBackdrop;
+        private readonly bool buffGain;
         internal bool Active { get; private set; }
         internal float Duration => (heldForOwner ? finishAt : duration) + fadeSeconds;
         internal float Elapsed => time;
 
+        // Library library 是场内资源表，string source 是效果名，Transform parent 是挂点，float pixelScale 为像素缩放，
+        // int sortingLayer 和 int sortingOrder 分别为初始排序层和顺序。构造函数创建可复用反馈实例，无返回值。
         internal BattleNativeFeedbackEffect(Library library, string source, Transform parent, float pixelScale, int sortingLayer, int sortingOrder)
         {
+            buffGain = source is "stse_attackpower_up" or "stse_defense_up" or "stse_accuracy_up" or "stse_counter"
+                or "stse_speed_up" or "stse_immune_weak" or "stse_evade" or "stse_immortality" or "stse_revive"
+                or "stse_defense_reflect" or "stse_critup";
             Root = new GameObject(global::AstralOath.Client.Core.NodeLabel.Format("Native Feedback " + source));
             Root.transform.SetParent(parent, false);
             Root.SetActive(false);
@@ -104,13 +155,13 @@ namespace AstralOath.Client.BattleScene
                     group.SetParent(Root.transform, false);
                     group.localPosition = new Vector3(Number(data, "x"), Number(data, "y"), 0) * pixelScale;
                     group.localRotation = Quaternion.Euler(0, 0, -Number(data, "rotate"));
-                    group.localScale = Vector3.one * scale;
+                    group.localScale = Vector3.one * (buffGain ? scale * .91f : scale);
                     part.Root = group.gameObject;
                     parts.Add(part);
                     int order = sortingOrder + parts.Count;
                     if ((string)data["format"] == "spine")
                     {
-                        part.Spine = library.Factory.Create(library.Skeleton(name, pixelScale), group);
+                        part.Spine = library.Factory.Create(library.Skeleton(name, pixelScale, buffGain), group);
                         var animations = part.Spine.Animations.ToDictionary(a => a.Name, a => a.Duration, StringComparer.Ordinal);
                         string[] clips = ((string)data["ani"] ?? (animations.ContainsKey("animation") ? "animation" : animations.Keys.First())).Split(',');
                         part.First = clips[0];
@@ -131,11 +182,8 @@ namespace AstralOath.Client.BattleScene
                         part.Particles = new BattleHudParticles(library.Particle(name), library.Textures, group,
                             Vector2.zero, pixelScale, order, true, true);
                         if (recolor) part.Particles.RemapPalette(CleanseColor);
-                        // The original cross uses normal alpha. Only reduce the three
-                        // additive emitters that bleach the recipient when superposed.
-                        if (source == HealingSource) part.Particles.SetAdditiveIntensity(.22f);
-                        else if (source == DispelSource || source == CleanseSource)
-                            part.Particles.SetAdditiveIntensity(.2f, 1000f);
+                        if (source == HealingSource || source == DispelSource || source == CleanseSource)
+                            part.Particles.ConfigureRecoveryLight(source == HealingSource);
                         var emitters = library.Document("effect/" + name + ".particle")["emitters"].OfType<JObject>();
                         part.Duration = emitters.Where(e => (bool?)e["disable"] != true).Select(e =>
                             Number(e, "duration") < 0 && (int?)e["burningType"] != 1 ? 0f : Number(e, "startDelay") + Math.Abs(Number(e, "startDelayVar")) +
@@ -258,8 +306,26 @@ namespace AstralOath.Client.BattleScene
             if (Root) Root.SetActive(false);
         }
 
+        // Renderer body 是接收者当前的身体渲染器。返回 void，强化与治疗跟随自身队列，在前景角色后方播放。
         internal void SetActorSorting(Renderer body)
         {
+            if (buffGain)
+            {
+                float depth = body.bounds.center.z;
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    var group = parts[i].Root.transform;
+                    var position = group.position;
+                    position.z = depth - .02f * (i + 1);
+                    group.position = position;
+                    foreach (var renderer in parts[i].Renderers)
+                    {
+                        renderer.sortingLayerID = body.sortingLayerID;
+                        renderer.sortingOrder = body.sortingOrder;
+                    }
+                }
+                return;
+            }
             if (healingCross || dispelBackdrop)
             {
                 // The battle camera looks along +Z. Stay in the recipient's order so an adjacent

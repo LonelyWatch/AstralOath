@@ -437,12 +437,24 @@
       "text": "{0}回合"
     },
     {
-      "key": "dungeon.hideRoster",
-      "text": "»"
+      "key": "dungeon.manageTeam",
+      "text": "管理队伍"
     },
     {
-      "key": "dungeon.showRoster",
-      "text": "«"
+      "key": "dungeon.alreadyAssigned",
+      "text": "已配置的英雄"
+    },
+    {
+      "key": "dungeon.autoTeam",
+      "text": "自动配置"
+    },
+    {
+      "key": "dungeon.autoTeamPrompt",
+      "text": "新的队伍栏位尚未配置英雄。\n可自动配置高战斗力的英雄。\n是否进行配置？"
+    },
+    {
+      "key": "dungeon.autoTeamDone",
+      "text": "已完成自动配置。"
     },
     {
       "key": "dungeon.completed",

@@ -217,6 +217,7 @@ namespace AstralOath.Client.Tests
             CollectionAssert.AreEqual(new[]{"representative+","favorite+","lock+","favorite-","lock-"},wire.Changes);
         }
 
+        // 无参数。返回 IEnumerator，逐帧验证英雄页长按各技能时的强化等级、复用状态及育成界面排版。
         [UnityTest,Timeout(30000)]
         public IEnumerator TrainingAndSkillPagesKeepTheStarfieldBehindThePanels()
         {
@@ -341,6 +342,34 @@ namespace AstralOath.Client.Tests
                 yield return new WaitForSecondsRealtime(.35f);
                 render.Layer();
                 render.Capture(new AnchorRenderScope.Frame{state="HeroOverview",crop=new Rect(0,0,size.x,size.y)},output,null);
+            }
+            // 同一实例先看有两级强化的三技能，再切到零强化的一技能。保存完整画面以便核对复用后的颜色。
+            var displayed=new System.Collections.Generic.List<(int step,bool active,Color32 rank,Color32 effect)>();
+            foreach(int slot in new[]{2,0})
+            {
+                var hold=root.Require<GameButton>("heroGrowthSkill"+slot).GetComponent<GameLongPress>();
+                var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){pointerId=11};
+                hold.OnPointerDown(pointer);
+                yield return new WaitForSecondsRealtime(.5f);
+                render.Layer();
+                Canvas.ForceUpdateCanvases();
+                if(!string.IsNullOrEmpty(output))
+                    render.Capture(new AnchorRenderScope.Frame{state="SkillRank"+quote.skills[slot].rank,crop=new Rect(0,0,size.x,size.y)},output,null);
+                var labels=render.Root.GetComponentsInChildren<GameText>(false);
+                for(int step=1;step<=5;step++)
+                {
+                    var rank=labels.Single(t=>t.name==NodeLabel.Format("Upgrade rank "+step));
+                    var effect=labels.Single(t=>t.name==NodeLabel.Format("Upgrade effect "+step));
+                    Assert.That(rank.text,Is.EqualTo("+"+step));
+                    displayed.Add((step,step<=quote.skills[slot].rank,rank.color,effect.color));
+                }
+                hold.OnPointerUp(pointer);
+                yield return new WaitForSecondsRealtime(.24f);
+            }
+            foreach(var row in displayed)
+            {
+                Assert.That(row.rank,Is.EqualTo(row.active?new Color32(255,126,0,255):new Color32(136,136,136,255)),"+"+row.step);
+                Assert.That(row.effect,Is.EqualTo(row.active?new Color32(237,235,227,255):new Color32(136,136,136,255)),"+"+row.step);
             }
             foreach(var section in new[]{"level","skill"})
             {

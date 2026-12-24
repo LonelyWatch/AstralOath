@@ -137,11 +137,16 @@ namespace AstralOath.Client.BattleScene
             }
 
             private float intensityScale = 1f;
-            public void SetGlowIntensity(float intensity, float minSize)
+            // bool healing 为 true 时保留治疗十字，为 false 时降低解除效果的暗底和火花。返回 void。
+            // 只在发射器创建后调用一次，缩小大底光时保持治疗十字的运动和发射时序。
+            public void ConfigureRecoveryLight(bool healing)
             {
-                if (data.startParticleSize < minSize || data.blendFuncDestination != 1) return;
-                intensityScale = Mathf.Clamp01(intensity);
-                material.SetFloat("_SoftEmissionFalloff", 1f);
+                bool additive = data.blendFuncDestination == 1;
+                if (healing && !additive) return;
+                bool wide = data.startParticleSize >= 1000f;
+                intensityScale = !additive ? .38f : wide ? .09f : healing ? .16f : .40f;
+                root.transform.localScale *= wide ? .68f : .89f;
+                if (additive && !wide) material.SetFloat("_SoftEmissionFalloff", 1f);
             }
             public void SetOpacity(float opacity) => material.SetFloat("_PresentationOpacity", opacity * intensityScale);
 
@@ -437,10 +442,11 @@ namespace AstralOath.Client.BattleScene
             }
         }
 
-        internal void SetAdditiveIntensity(float intensity, float minSize = 0f)
+        // bool healing 表示本次是治疗，false 表示驱散或净化。返回 void，按各发射器的混合方式调整明暗和尺寸。
+        internal void ConfigureRecoveryLight(bool healing)
         {
             foreach (var emitter in emitters)
-                emitter.SetGlowIntensity(intensity, minSize);
+                emitter.ConfigureRecoveryLight(healing);
         }
 
         internal void RemapPalette(Func<Color, Color> map)

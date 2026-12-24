@@ -85,6 +85,7 @@ namespace AstralOath.Client.Tests
             finally { Object.DestroyImmediate(artwork); }
         }
 
+        // 用真实背包行核对等级和满级字形。level（int）是英雄当前等级，expected（string）是位图字符，M 表示 Max。返回 void，字号、复用或显示不符时测试失败。
         [TestCase(1, "1")]
         [TestCase(9, "9")]
         [TestCase(10, "10")]
@@ -108,6 +109,10 @@ namespace AstralOath.Client.Tests
                     new object[] { item, "拉斯", "Lv." + level, null, null, null, false, 1103 });
                 Assert.That(value.text, Is.EqualTo(expected));
                 Assert.That(value.enabled, Is.True);
+                var capture = Environment.GetEnvironmentVariable("ASTRAL_BAG_LEVEL_CAPTURE_DIR");
+                if (!string.IsNullOrWhiteSpace(capture)) CaptureBagLevel(instance, capture, level);
+                Assert.That(value.enableAutoSizing, Is.False);
+                Assert.That(value.fontSize, Is.EqualTo(24f).Within(.01f), "等级数字和 Max 应与 Lv. 前缀保持相近的可见高度");
                 item.level = 1;
                 cardType.GetMethod("Display", Instance).Invoke(card,
                     new object[] { item, "拉斯", "Lv.1", null, null, null, false, 1103 });
@@ -115,6 +120,48 @@ namespace AstralOath.Client.Tests
                 Assert.That(instance.GetComponentsInChildren<Transform>(true).Length, Is.EqualTo(nodes));
             }
             finally { Object.DestroyImmediate(instance); }
+        }
+
+        // 将背包列表行按设计尺寸渲染。row（GameObject）为待测行实例，directory（string）为证据目录，level（int）为文件名中的等级。返回 void，输出 PNG 后释放相机和纹理。
+        private static void CaptureBagLevel(GameObject row, string directory, int level)
+        {
+            const int width = 1680, height = 218, layer = 28;
+            var canvas = new GameObject("Bag level canvas", typeof(RectTransform), typeof(Canvas));
+            var camera = new GameObject("Bag level camera", typeof(Camera)).GetComponent<Camera>();
+            var previous = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(width, height, 24);
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = new Color32(3, 6, 15, 255);
+                camera.cullingMask = 1 << layer;
+                camera.orthographic = true;
+                camera.orthographicSize = height * .5f;
+                camera.transform.position = Vector3.back * 10;
+                camera.targetTexture = target;
+                canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+                ((RectTransform)canvas.transform).sizeDelta = new Vector2(width, height);
+                row.transform.SetParent(canvas.transform, false);
+                row.SetActive(true);
+                foreach (var child in canvas.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, $"bag-level-{level}.png"), image.EncodeToPNG());
+            }
+            finally
+            {
+                row.transform.SetParent(null, false);
+                camera.targetTexture = null;
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(image);
+                Object.DestroyImmediate(camera.gameObject);
+                Object.DestroyImmediate(canvas);
+            }
         }
 
         [TestCase(7, "7")]

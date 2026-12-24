@@ -10,7 +10,7 @@ namespace AstralOath.Server.Summon;
 
 internal sealed record SummonSettings(int AutoMask);
 internal sealed record StoneClaim(long Ordinal);
-internal sealed record StoneBalance(long DrawTotal, long StoneClaimed, int GoldTransmitStones);
+internal sealed record StoneBalance(long DrawTotal, long StoneClaimed, int GoldTransmitStones, int Granted);
 
 internal sealed partial class SummonStore
 {
@@ -32,8 +32,9 @@ internal sealed partial class SummonStore
         return new SummonSettings(mask);
     }
 
-    // player 为玩家，ordinal 为从 1 开始的二十抽奖励序号，ct 控制取消。返回 Task<StoneBalance>。
-    // 玩家锁串行化抽卡与发奖。重试已领期次只返回余额，不会自动领取下一期。
+    // string player 是玩家编号，long ordinal 是首个未领的二十抽奖励序号（从 1 开始），CancellationToken ct 控制取消。
+    // 返回 Task<StoneBalance>，在玩家锁内一次发放全部已完成期次，提交后返回累计进度、余额及本次实发数量。
+    // 重试已领期次时 Granted 为 0，即使又完成了新期次也不代领。
     internal async Task<StoneBalance> ClaimStone(string player, long ordinal, CancellationToken ct)
     {
         if (ordinal < 1) throw new EntryProblem(400, "invalid_stone_claim");
@@ -41,22 +42,26 @@ internal sealed partial class SummonStore
         await using var tx = await db.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         await InventoryStore.LockInventoryOwner(db, tx, player, ct);
         var wallet = await ReadWallet(db, tx, player, ct);
+        int granted = 0;
         if (ordinal > wallet.StoneClaimed)
         {
-            if (ordinal != wallet.StoneClaimed + 1 || ordinal > wallet.DrawTotal / 20)
+            long completed = wallet.DrawTotal / 20;
+            if (ordinal != wallet.StoneClaimed + 1 || ordinal > completed)
                 throw new EntryProblem(409, "stone_unavailable");
-            if (wallet.GoldTransmitStones >= 1_000_000_000) throw new EntryProblem(409, "resource_overflow");
+            long pending = completed - wallet.StoneClaimed;
+            if (pending > 1_000_000_000L - wallet.GoldTransmitStones) throw new EntryProblem(409, "resource_overflow");
+            granted = checked((int)pending);
             using var update = Command(db, tx, player, """
-                UPDATE summon_preferences SET stone_claimed=@ordinal WHERE player_id=@player AND realm_id=@realm;
-                """, ("@ordinal", ordinal));
+                UPDATE summon_preferences SET stone_claimed=@completed WHERE player_id=@player AND realm_id=@realm;
+                """, ("@completed", completed));
             await update.ExecuteNonQueryAsync(ct);
-            wallet = wallet with { StoneClaimed = ordinal, GoldTransmitStones = wallet.GoldTransmitStones + 1 };
+            wallet = wallet with { StoneClaimed = completed, GoldTransmitStones = wallet.GoldTransmitStones + granted };
             string operation = $"summon-stone-{ordinal}";
-            await SetCurrencyBalance(db, tx, player, operation, "gold_transmit_stones", wallet.GoldTransmitStones, 1, ct);
+            await SetCurrencyBalance(db, tx, player, operation, "gold_transmit_stones", wallet.GoldTransmitStones, granted, ct);
             await OperationAudit.Record(db, tx, "summon.stone.claimed", "arena_player", player, "summon_reward", operation, null, ct);
         }
         await tx.CommitAsync(ct);
-        return new StoneBalance(wallet.DrawTotal, wallet.StoneClaimed, wallet.GoldTransmitStones);
+        return new StoneBalance(wallet.DrawTotal, wallet.StoneClaimed, wallet.GoldTransmitStones, granted);
     }
 
     // db/tx 为抽卡连接和事务，player/request 为玩家和请求号，entry/id 为本次抽中的模板和新实例号，

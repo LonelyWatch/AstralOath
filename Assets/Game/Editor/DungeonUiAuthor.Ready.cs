@@ -75,6 +75,60 @@ namespace AstralOath.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(backing.rectTransform);
         }
 
+        // 无参数，返回 void。仅迁移副本管理入口、空白点击和通用提示，保留共享编队实例及其覆盖。
+        public static void InstallReadyManagement()
+        {
+            const string path=Prefabs+"DungeonReady.prefab";
+            var root=PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var map=root.GetComponent<BindingMap>();
+                var body=map.Require<RectTransform>("layout");
+                if(body.Find("ManageTeam"))return;
+                var legacy=map.Require<GameButton>("rosterToggle").gameObject;
+                if(legacy.name!="RosterToggle"||legacy.transform.parent!=body)
+                    throw new System.InvalidOperationException("Unexpected dungeon roster control.");
+                var links=new List<(string,Object)>();
+                BuildReadyManagement(body,links);
+                MergeReadyBindings(map,links);
+                Object.DestroyImmediate(legacy);
+                if(!PrefabUtility.SaveAsPrefabAsset(root,path))
+                    throw new System.InvalidOperationException("Could not save dungeon management controls.");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // RectTransform body 是备战设计面板，List<(string,Object)> keys 存放预制绑定。返回 void。
+        // 09:34 的管理入口固定在队签下。空白点击复用背景上已有的透明遮层，不挡住角色和名册。
+        static void BuildReadyManagement(RectTransform body,List<(string,Object)> keys)
+        {
+            var root=(RectTransform)body.parent;
+            var shade=root.Find("Shade").GetComponent<Image>();
+            var dismiss=shade.gameObject.AddComponent<GameButton>();
+            shade.raycastTarget=true;
+            dismiss.targetGraphic=shade;
+            dismiss.transition=Selectable.Transition.None;
+            dismiss.FeedbackSound=GameUiFeedback.Sound.Silent;
+            keys.Add(("dismissRoster",dismiss));
+            var control=Box(body,"ManageTeam",new Vector2(108,79),new Vector2(216,148));
+            control.anchorMin=control.anchorMax=Vector2.zero;
+            var target=control.gameObject.AddComponent<Image>();
+            target.color=Color.clear;
+            var toggle=control.gameObject.AddComponent<GameButton>();
+            toggle.targetGraphic=target;
+            toggle.transition=Selectable.Transition.None;
+            var sprite=Load<Sprite>("Assets/Game/Modules/Summon/Res/Textures/Panels/IconMenuChange.png");
+            Picture(control,"Change",sprite,new Vector2(0,37),new Vector2(75,75)).preserveAspect=true;
+            var label=Text(control,"Caption",new Vector2(0,-26),new Vector2(204,47),26);
+            label.color=Color.white;
+            keys.Add(("rosterToggle",toggle));keys.Add(("toggleLabel",label));
+            var toast=Nest(root,Common+"Prefab/GameToast.prefab","TeamNotice",Vector2.zero,Vector2.zero);
+            Fill((RectTransform)toast.transform);
+            toast.gameObject.SetActive(false);
+            keys.Add(("teamNotice",toast.gameObject));
+        }
+
+        // DungeonUiArt art 是副本图集。返回 GameObject，含阵容、名册、敌情和弹板的备战预制根节点。
         static GameObject BuildReady(DungeonUiArt art)
         {
             var keys=new List<(string,Object)>();var root=Page("DungeonReady",art,true,out var body,keys);
@@ -106,8 +160,7 @@ namespace AstralOath.Editor
             var title=Text((RectTransform)root.transform,"Title",Vector2.zero,Vector2.zero,38,TextAlignmentOptions.MidlineLeft);
             PlaceReadyTitle(root,title.rectTransform);
             title.color=Color.white;title.fontStyle=FontStyles.Bold;keys.Add(("title",title));
-            var toggle=Button(body,"RosterToggle","Black",new Vector2(895,405),new Vector2(65,55));
-            keys.Add(("rosterToggle",toggle.Require<GameButton>("button")));keys.Add(("toggleLabel",toggle.Require<GameText>("label")));
+            BuildReadyManagement(body,keys);
             var info=Box(body,"StageInfo",new Vector2(680,10),new Vector2(530,875));keys.Add(("infoPanel",info.gameObject));
             ReadySplitRule(info,"ColumnRule",new Vector2(-281,-61),951,true);
             keys.Add(("category",Text(info,"Category",new Vector2(0,390),new Vector2(500,45),31,TextAlignmentOptions.MidlineLeft)));

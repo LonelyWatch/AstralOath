@@ -144,7 +144,7 @@ namespace AstralOath.Client.Summon
     public sealed class SummonApi : IDisposable
     {
         [Serializable, Preserve] private sealed class StoneClaim { public long ordinal; }
-        [Serializable, Preserve] internal sealed class StoneBalance { public long drawTotal, stoneClaimed; public int goldTransmitStones; }
+        [Serializable, Preserve] internal sealed class StoneBalance { public long drawTotal, stoneClaimed; public int goldTransmitStones, granted; }
         [Serializable, Preserve] private sealed class Settings { public int autoMask; }
         [Serializable, Preserve] private sealed class Selection { public string bannerId, revision, heroId; }
         [Serializable, Preserve] private sealed class WishList { public string[] heroes, artifacts; }
@@ -175,7 +175,7 @@ namespace AstralOath.Client.Summon
         private SummonStorage lastStorage;
 
         public Task<SummonState> GetAsync(CancellationToken token) => Send<SummonState>(HttpMethod.Get, "", null, token);
-        // 参数 ordinal 为从 1 开始的领奖序号，token 为界面取消令牌。返回 Task<StoneBalance> 含服务端余额和进度。
+        // long ordinal 是首个未领取序号，CancellationToken token 随页面关闭。返回 Task<StoneBalance>，含本次实发数量及最新余额、进度。
         internal Task<StoneBalance> ClaimStoneAsync(long ordinal, CancellationToken token) =>
             Send<StoneBalance>(HttpMethod.Post, "/stone", new StoneClaim { ordinal = ordinal }, token);
 

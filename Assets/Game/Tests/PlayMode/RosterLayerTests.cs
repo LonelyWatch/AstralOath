@@ -3,11 +3,14 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using AstralOath.Client.Arena;
+using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
 using AstralOath.Client.Dungeons;
+using AstralOath.Client.Home;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -21,6 +24,47 @@ namespace AstralOath.Client.Tests
     public sealed class RosterLayerTests
     {
         GameObject host,ownedEvents;BindingScope scope;BindingMap page,formation,panel;EventSystem events;
+        string inspectedInstance;
+        TaskCompletionSource<bool> heroClosed;
+        // 无参，返回 IEnumerator。依次进入阵型效果、场上英雄详情、名册搜索并检查清除、确认和逐层返回。
+        [UnityTest] public IEnumerator DetailsAndSearchReturnToTheCurrentFormation()
+        {
+            var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+            formation.Require<GameButton>("formationEffects").onClick.Invoke();
+            var effects=page.Require<BindingMap>("effectPanel");
+            Assert.That(effects.gameObject.activeInHierarchy,Is.True);
+            Assert.That(effects.Require<BindingMap>("hero0").gameObject.activeSelf,Is.True);
+            Assert.That(effects.Require<BindingMap>("hero1").gameObject.activeSelf,Is.False);
+            effects.Require<GameButton>("close").onClick.Invoke();
+            Assert.That(effects.gameObject.activeInHierarchy,Is.False);
+            formation.Require<GameButton>("position0").onClick.Invoke();
+            var inspect=formation.Require<GameButton>("inspectAlly0");
+            Assert.That(inspect.gameObject.activeInHierarchy,Is.True);
+            heroClosed=new TaskCompletionSource<bool>();
+            inspect.onClick.Invoke();Assert.That(inspectedInstance,Is.EqualTo("a"));
+            Assert.That(inspect.interactable,Is.False);
+            heroClosed.SetResult(true);yield return null;
+            Assert.That(inspect.IsInteractable(),Is.True);
+            Assert.That(page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().interactable,Is.False);
+            var search=formation.Require<GameButton>("search");
+            var panel=formation.Require<BindingMap>("searchPanel");
+            var query=formation.Require<TMPro.TMP_InputField>("query");
+            var add=formation.Require<GameButton>("rosterAction");
+            var back=page.Require<GameButton>("back");
+            search.onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(panel.gameObject.activeInHierarchy,Is.True);
+            query.text="not-owned";Assert.That(add.interactable,Is.False);
+            panel.Require<GameButton>("clear").onClick.Invoke();
+            Assert.That(query.text,Is.Empty);Assert.That(add.interactable,Is.True);
+            query.text="A";panel.Require<GameButton>("submit").onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(panel.gameObject.activeInHierarchy,Is.False);
+            Assert.That(formation.Require<GameText>("searchCaption").text,Is.EqualTo("A"));
+            search.onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);
+            back.onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(panel.gameObject.activeInHierarchy,Is.False);
+            Assert.That(search.IsInteractable(),Is.True);
+            back.onClick.Invoke();Assert.That(page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().interactable,Is.True);
+        }
         /// <summary>通过真实射线命中连续切换名册，检查交叉淡入期间和结束后的输入归属。无参数。</summary>
         /// <returns>IEnumerator，等待页面准备和每次 0.16 秒过渡。</returns>
         [UnityTest] public IEnumerator RosterCanOpenAndCloseTwiceThroughItsVisibleButton()
@@ -62,6 +106,32 @@ namespace AstralOath.Client.Tests
                 Assert.That(roster.alpha,Is.EqualTo(1f-targetAlpha));
                 Assert.That(toggle.IsInteractable(),Is.True,"Roster must still be usable after click "+(i+1));
             }
+        }
+        // 无参，返回 IEnumerator。在实际画布上点场景空白处，核验管理入口、名册和临时操作的输入归属。
+        [UnityTest] public IEnumerator BlankFieldClosesRosterAndClearsSeatActions()
+        {
+            var opening=Open();while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+            var layout=page.Require<RectTransform>("layout");
+            var toggle=page.Require<GameButton>("rosterToggle");
+            var dismiss=page.Require<GameButton>("dismissRoster");
+            var relative=layout.InverseTransformPoint(toggle.transform.position);
+            Assert.That(relative.x-layout.rect.xMin,Is.InRange(70f,145f));
+            Assert.That(relative.y-layout.rect.yMin,Is.InRange(48f,115f));
+            Assert.That(dismiss.targetGraphic.raycastTarget,Is.False);
+            formation.Require<GameButton>("position0").onClick.Invoke();yield return null;Canvas.ForceUpdateCanvases();
+            Assert.That(formation.Require<GameButton>("remove0").gameObject.activeInHierarchy,Is.True);
+            var blank=layout.TransformPoint(new Vector3(86,285,0));
+            var pointer=new PointerEventData(events){position=RectTransformUtility.WorldToScreenPoint(null,blank)};
+            var hits=new List<RaycastResult>();events.RaycastAll(pointer,hits);
+            Assert.That(hits,Is.Not.Empty);
+            var target=ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject);
+            Assert.That(target,Is.EqualTo(dismiss.gameObject),"空白点命中了 "+hits[0].gameObject.name);
+            ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerClickHandler);
+            Assert.That(page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().interactable,Is.True);
+            Assert.That(formation.Require<GameButton>("remove0").gameObject.activeInHierarchy,Is.False);
+            Assert.That(dismiss.targetGraphic.raycastTarget,Is.False);
         }
         [UnityTest] public IEnumerator RosterHeaderControlsHaveSeparateHitAreas()
         {
@@ -124,7 +194,70 @@ namespace AstralOath.Client.Tests
             formation.Require<GameButton>("sort").onClick.Invoke();yield return new WaitForSecondsRealtime(.25f);
             panel=formation.Require<BindingMap>("filters");Assert.That(panel.gameObject.activeInHierarchy,Is.True);
         }
-        async Task Open()
+        // 无参，返回 IEnumerator。指定 ASTRAL_DUNGEON_CAPTURE_DIR 时，用正式预制、编队渲染和本地账号快照留存点击前后画面。
+        [UnityTest,Timeout(60000)] public IEnumerator CaptureReadyManagement()
+        {
+            var folder=Environment.GetEnvironmentVariable("ASTRAL_DUNGEON_CAPTURE_DIR");
+            if(string.IsNullOrWhiteSpace(folder))yield break;
+            Assert.That(SystemInfo.graphicsDeviceType,Is.Not.EqualTo(UnityEngine.Rendering.GraphicsDeviceType.Null));
+            Directory.CreateDirectory(folder);
+            var camera=new GameObject("DungeonReadyCamera",typeof(Camera)).GetComponent<Camera>();
+            if(!Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Any(listener=>listener.isActiveAndEnabled))
+                camera.gameObject.AddComponent<AudioListener>();
+            var target=RenderTexture.GetTemporary(2348,1320,24);
+            camera.targetTexture=target;camera.clearFlags=CameraClearFlags.SolidColor;
+            camera.backgroundColor=Color.black;camera.cullingMask=~(1<<30);
+            // string name 是当前步骤的文件名。返回 void，导出界面图和可见控件坐标。
+            void Frame(string name)
+            {
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                ArenaReferenceCapture.Measure(folder,name,host.transform,camera,target);
+                var previous=RenderTexture.active;
+                var pixels=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+                try
+                {
+                    RenderTexture.active=target;
+                    pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0);pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(folder,name+".png"),pixels.EncodeToPNG());
+                }
+                finally{RenderTexture.active=previous;Object.DestroyImmediate(pixels);}
+            }
+            try
+            {
+                var opening=Open(camera);while(!opening.IsCompleted)yield return null;opening.GetAwaiter().GetResult();
+                yield return new WaitForSecondsRealtime(.4f);
+                Frame("DungeonReady");
+                var footer=formation.Require<GameText>("teamSize").rectTransform.parent;
+                var label=footer.Find(NodeLabel.Format("Combat power")).GetComponent<RectTransform>();
+                var icon=footer.Find(NodeLabel.Format("Team symbol")).GetComponent<RectTransform>();
+                Assert.That(label.InverseTransformPoint(icon.TransformPoint(icon.rect.max)).x,Is.LessThan(label.rect.xMin));
+                page.Require<GameButton>("rosterToggle").onClick.Invoke();yield return new WaitForSecondsRealtime(.6f);
+                Assert.That(page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().interactable,Is.False);
+                Frame("DungeonRoster");
+                var plus=formation.Require<GameButton>("rosterAction");
+                plus.onClick.Invoke();yield return new WaitForSecondsRealtime(.35f);
+                Assert.That(page.Require<GameObject>("teamNotice").activeInHierarchy,Is.True);
+                Frame("DungeonAssigned");
+                var cards=formation.Require<ScrollRect>("list").content;
+                var reserve=cards.Cast<Transform>().Where(c=>c.gameObject.activeInHierarchy).Select(c=>c.GetComponent<BindingMap>())
+                    .First(card=>!card.Require<Image>("pickedIcon").gameObject.activeSelf);
+                reserve.Require<GameButton>("button").onClick.Invoke();yield return new WaitForSecondsRealtime(1.5f);
+                plus.onClick.Invoke();yield return new WaitForSecondsRealtime(.2f);
+                for(int i=0;i<4;i++)Assert.That(formation.Require<GameButton>("change"+i).gameObject.activeInHierarchy,Is.True);
+                Frame("DungeonReplace");
+                page.Require<GameButton>("dismissRoster").onClick.Invoke();yield return new WaitForSecondsRealtime(.2f);
+                Assert.That(page.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>().interactable,Is.True);
+                Frame("DungeonCancelled");
+                formation.Require<GameButton>("position3").onClick.Invoke();yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(formation.Require<GameButton>("remove3").gameObject.activeInHierarchy,Is.True);
+                Assert.That(formation.Require<GameButton>("inspectAlly3").gameObject.activeInHierarchy,Is.True);
+                Frame("DungeonMember");
+            }
+            finally{camera.targetTexture=null;RenderTexture.ReleaseTemporary(target);Object.DestroyImmediate(camera.gameObject);}
+        }
+        // Camera camera 是可选截图相机，普通用例保持轻量服务。返回 Task，等待准备界面及首帧完成。
+        async Task Open(Camera camera=null)
         {
             if(Debug.isDebugBuild)LogAssert.Expect(LogType.Log,new System.Text.RegularExpressions.Regex(@"^ASTRAL_DUNGEON_READY dataMs=\d+ artMs=\d+ bindingMs=\d+ totalMs=\d+$"));
             events=EventSystem.current;if(!events){ownedEvents=new GameObject("RosterEvents",typeof(EventSystem));events=ownedEvents.GetComponent<EventSystem>();}
@@ -138,10 +271,72 @@ namespace AstralOath.Client.Tests
                 ReadHeroes=_=>Task.FromResult(new[]{new DungeonHeroDto{instanceId="a",templateId="c1001",name="A",level=1,stars=3}}),ReadSquads=_=>Task.FromResult(squads),SelectSquad=(_,__)=>Task.FromResult(squads),SaveSquad=(_,__)=>Task.FromResult(squads),
                 BindFormationFilter=(map,windows,owner,changed)=>FormationPresenter.BindFilter(map,art,new Locale(),windows,owner,changed),
                 CreateFormationRendering=(_,__,___)=>Task.FromResult(new FormationRendering{ShowTeam=_=>{}}),Start=(_,__,___)=>Task.CompletedTask};
-            await new DungeonReadyBinder(new DungeonReady(page),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,stage);
+            var copy=new Locale();
+            inspectedInstance=null;
+            heroClosed=null;
+            services.InspectHero=(hero,_)=>{inspectedInstance=hero.instanceId;return heroClosed?.Task??Task.CompletedTask;};
+            Task<bool> firstFrame=null;
+            if(camera)
+            {
+                var canvas=host.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera=camera;canvas.planeDistance=1;
+                foreach(var path in new[]{"Assets/Game/Modules/Arena/Configs/ArenaZhHans.json","Assets/Game/Modules/Dungeons/Configs/Labels.json"})
+                    foreach(var row in Newtonsoft.Json.Linq.JObject.Parse(Assets.LoadAssetAtPath<TextAsset>(path).text)["rows"])
+                        copy.Rows[(string)row["key"]]=(string)row["text"];
+                var characters=global::AstralOath.Editor.TestCharacterArt.Open(scope);
+                var home=Assets.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset");
+                var ids=new[]{"c5071","c2074","c1102","c1091","c5004","c2015","c1062","c1001","c1024"};
+                var heroes=ids.Select((id,i)=>
+                {
+                    var source=home.heroes.Single(h=>h.id==id);
+                    return new DungeonHeroDto{instanceId="owned"+i,templateId=id,name=source.name,level=60,stars=6,awakenings=6,
+                        classId=source.heroClass,elementId=source.elementId,element=source.element,role=source.role,
+                        combatPower=111578-10000*i,filterEffects=source.filterEffects,skillPlus=i<3?15:0};
+                }).ToArray();
+                squads=new DungeonSquadsDto{selectedSquad=3,squads=Enumerable.Range(1,5).Select(i=>new DungeonSquadDto{
+                    number=i,name="队伍"+i,heroInstanceIds=i==3?heroes.Take(4).Select(h=>h.instanceId).ToArray():new string[4]}).ToArray()};
+                stage.typeId="equipment";stage.displayName="入门";stage.energyCost=8;stage.equipmentAvailable=true;
+                stage.fixedRewards=new[]{new DungeonItemDto{id="gold",quantity=1500}};
+                services.ReadPage=_=>Task.FromResult(new DungeonPageDto{rank=10,energy=3628,naturalEnergyCap=205,stages=new[]{stage}});
+                services.ReadHeroes=_=>Task.FromResult(heroes);
+                services.AddSquad=_=>
+                {
+                    int number=squads.squads.Length+1;
+                    squads.squads=squads.squads.Append(new DungeonSquadDto{number=number,name="队伍"+number,heroInstanceIds=new string[4]}).ToArray();
+                    squads.selectedSquad=number;return Task.FromResult(squads);
+                };
+                services.InspectEnemy=(_,__)=>Task.CompletedTask;
+                services.InspectItem=(_,__,___)=>Task.CompletedTask;
+                services.ReadEnemies=(_,__)=>Task.FromResult(new[]{"SkeletonDCMonArt","SkeletonDNMon1Art","UndeadcdDNMon1Art"}.Select((name,i)=>
+                {
+                    var source=Assets.LoadAssetAtPath<MonsterArt>("Assets/Game/Modules/CharacterPresentation/Res/Monsters/Prepared/Ui/"+name+".asset");
+                    return new DungeonEnemyDto{id=source.id,face=source.face,level=1,element="Dark",isBoss=i==0};
+                }).ToArray());
+                services.RewardIcon=services.Art.Material;services.RewardFrame=services.Art.FrameForItem;
+                services.CreateFormationRendering=(map,owned,owner)=>Task.FromResult(FormationPresenter.BindModels(map,characters,art,owner,owned,t=>firstFrame=t));
+                services.BindFormationFilter=(map,windows,owner,changed)=>FormationPresenter.BindFilter(map,art,copy,windows,owner,changed);
+                services.BindFormationPortrait=(hero,image,owner)=>FormationPresenter.BindPortrait(hero,image,characters,owner);
+                services.BindHeader=(header,_)=>
+                {
+                    AccountHeader.ShowPage(header,AccountHeaderPage.Hero,actionsAvailable:true);
+                    var help=(RectTransform)header.Require<GameButton>("help").transform;
+                    help.anchoredPosition=new Vector2(378f,help.anchoredPosition.y);
+                    AccountHeader.Amount(header,"energy",3628,205);AccountHeader.Amount(header,"gold",980632050);AccountHeader.Amount(header,"crystals",1110476);
+                };
+            }
+            await new DungeonReadyBinder(new DungeonReady(page),copy,services,()=>Task.CompletedTask).OpenAsync(scope,stage);
+            if(camera)Assert.That(firstFrame!=null&&await firstFrame,Is.True);
         }
         [UnityTearDown] public IEnumerator Cleanup(){scope?.Dispose();scope=null;if(host)Object.Destroy(host);if(ownedEvents)Object.Destroy(ownedEvents);yield return null;}
-        sealed class Locale:ILocaleService{public string TextLocale=>"zh-CN";public string VoiceLocale=>"ja-JP";public event Action TextChanged{add{}remove{}}public void SelectText(string s){}public void SelectVoice(string s){}public string Resolve(string key)=>key=="tower.default_squad"?"Team{0}":key;}
+        sealed class Locale:ILocaleService
+        {
+            public readonly Dictionary<string,string> Rows=new Dictionary<string,string>{{"tower.default_squad","Team{0}"}};
+            public string TextLocale=>"zh-CN";public string VoiceLocale=>"ja-JP";
+            public event Action TextChanged{add{}remove{}}
+            public void SelectText(string s){}public void SelectVoice(string s){}
+            // string key 是多语言键。返回 string，截图用真实配置，其余用例透传未覆盖的键。
+            public string Resolve(string key)=>Rows.TryGetValue(key,out var value)?value:key;
+        }
     }
 }
 #endif

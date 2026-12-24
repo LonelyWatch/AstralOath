@@ -44,6 +44,7 @@ namespace AstralOath.Client.Arena
         private Func<Task> closeRename;
         public Func<GameObject,bool,Task<bool>> FadePanel { private get; set; }
         public Func<string,int,int,int,CancellationToken,Task> ShowHero { get; set; }
+        public Func<string,int,int,int,string,CancellationToken,Task> ShowOwnedHero { get; set; }
         public Func<CancellationToken,Task> OpenRecords { get; set; }
         public TowerRewardDto LastBattleReward { private get; set; }
         public Action<BindingScope, string[]> PrepareBattle { private get; set; }

@@ -208,7 +208,9 @@ namespace AstralOath.Client.FoundationDemo
             binder.RewardSelected=(kind,id)=>ObserveSocial(OpenCatalogInformationAsync(kind=="hero5",id,scope.Token));
         }
 
-        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0,bool showArtifactMaximum=false)
+        // showHero 选择英雄或神器，id 为模板，owner 负责取消，heroLevel、heroStars、awakenings 是实例面板显示值。
+        // showArtifactMaximum 控制神器最高性能预览，heroInstanceId 非空时按本人实例查询已强化技能。返回 Task 表示页面打开完成。
+        private async Task OpenCatalogInformationAsync(bool showHero,string id,CancellationToken owner,int heroLevel=1,int heroStars=0,int awakenings=0,bool showArtifactMaximum=false,string heroInstanceId=null)
         {
             if(informationPanel?.IsOpen==true) return;
             var panel=new SocialPanel(parent,185,owner);
@@ -220,10 +222,16 @@ namespace AstralOath.Client.FoundationDemo
                     var art=await pages.Heroes.Get();
                     var hero=art.heroes.FirstOrDefault(item=>item.id==id);
                     if(hero==null) throw new InvalidOperationException("Unknown hero template.");
-                    var view=await panel.CreateViewAsync<HeroInformation>(views,assets,scope);
-                    var characterArt = await pages.CharacterArt.Get();
+                    var view=panel.CreateViewAsync<HeroInformation>(views,assets,scope);
+                    var characterArt=pages.CharacterArt.Get();
+                    var growth=string.IsNullOrEmpty(heroInstanceId)
+                        ?Task.FromResult<HeroGrowthState>(null)
+                        :heroInventory.FetchGrowthAsync(heroInstanceId,scope.Token);
+                    await Task.WhenAll(view,characterArt,growth);
                     scope.Token.ThrowIfCancellationRequested();
-                    new HeroInformationBinder(view,hero,characterArt,locale,scope,panel.Close,heroLevel,heroStars,awakenings);
+                    var state=await growth;
+                    var ranks=state!=null && state.instanceId==heroInstanceId && state.heroId==id ? state.skills : null;
+                    new HeroInformationBinder(await view,hero,await characterArt,locale,scope,panel.Close,heroLevel,heroStars,awakenings,ranks);
                 }
                 else
                 {

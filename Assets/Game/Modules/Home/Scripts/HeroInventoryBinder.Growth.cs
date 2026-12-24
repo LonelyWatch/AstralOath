@@ -227,7 +227,8 @@ namespace AstralOath.Client.Home
                 hold=HoldTooltipBinding.Bind(btn.gameObject,scope,()=>
                 {
                     if(selected==null || !artwork.TryGetValue(selected.templateId,out var hero) || index>=hero.skills.Length) return;
-                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero.skills[index],hold,Inv<Image>("heroGrowthSkillArt"+index).sprite);
+                    HeroInformationBinder.ShowSkill(growthTooltip,(RectTransform)btn.transform,hero,index,selected.awakenings,
+                        locale,hold,Inv<Image>("heroGrowthSkillArt"+index).sprite,overviewSkills[index].Rank);
                 });
                 G<GameButton>("skill"+i).FeedbackSound=GameUiFeedback.Sound.Confirm;
                 G<GameButton>("skill"+i).BindForWindow(scope,()=>ChooseGrowthSkill(index));

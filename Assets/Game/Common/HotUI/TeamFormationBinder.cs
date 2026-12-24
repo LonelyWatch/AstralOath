@@ -17,6 +17,7 @@ namespace AstralOath.Client.Common
     {
         readonly BindingMap ui;readonly TeamFormationOptions options;readonly FormationCopy copy;
         Func<Task<bool>> flush;
+        Func<Task<bool>> fillEmpty;
         Func<bool> busy;
         Action<bool> rosterVisibility;
         public TeamFormationBinder(TeamFormation view,TeamFormationOptions options)
@@ -27,6 +28,9 @@ namespace AstralOath.Client.Common
         /// <param name="visible">bool，为真时展开，为假时收起并保留已创建的卡片。</param>
         /// <returns>void，直接更新当前页面。</returns>
         public void SetRosterVisible(bool visible)=>rosterVisibility?.Invoke(visible);
+
+        // 无参数。返回 Task<bool>，明确确认自动配置后仅填空队，持久化成功才返回 true。
+        public Task<bool> FillEmptyTeamAsync()=>fillEmpty?.Invoke()??Task.FromResult(false);
 
         /// <summary>绑定队伍和站位。页面可选择初始隐藏名册，切队仍正常刷新阵容。</summary>
         /// <param name="scope">BindingScope，管理本次页面事件、头像和渲染资源。</param>
@@ -89,14 +93,15 @@ namespace AstralOath.Client.Common
             await tools.ShowPageAsync(_=>Task.CompletedTask);
             FormationFilter filters=null;
             var actionRect=(RectTransform)toggle.transform;
-            int focused=0,firstSlot=-1;
+            int focused=0,firstSlot=-1,targetSeat=-1;
+            bool manageRoster=options.AlreadyAssigned!=null;
             FormationHero pendingSeat=null;
             var swaps=Enumerable.Range(0,4).Select(i=>ui.Require<GameButton>("change"+i)).ToArray();
             var swapArt=swaps[0].image.sprite;
             var seatArt=ui.Require<Image>("seatAdd").sprite;
             bool adding=false;
             busy=()=>adding;
-            scope.Add(()=>{flush=null;busy=null;rosterVisibility=null;options.RenameBackChanged?.Invoke(null);});
+            scope.Add(()=>{flush=null;fillEmpty=null;busy=null;rosterVisibility=null;options.RenameBackChanged?.Invoke(null);});
             var renameDialog=ui.Require<GameObject>("renameDialog");
             var renameRect=(RectTransform)renameDialog.transform;var renameParent=renameRect.parent;int renameIndex=renameRect.GetSiblingIndex();
             var renameMin=renameRect.anchorMin;var renameMax=renameRect.anchorMax;var renamePivot=renameRect.pivot;
@@ -184,6 +189,7 @@ namespace AstralOath.Client.Common
                 label.text=Title(squads[number]);
                 label.color=active?Color.white:new Color32(184,198,207,255);
             }
+            // 无参数，返回 void。副本始终显示加号，竞技场按当前英雄在队状态切换图案。
             void RefreshRosterAction()
             {
                 bool available=focused>=0 && focused<visible.Length;
@@ -191,7 +197,7 @@ namespace AstralOath.Client.Common
                 toggleArt.enabled=available;
                 if(!available)return;
                 bool inTeam=Array.IndexOf(selected.heroInstanceIds,visible[focused].instanceId)>=0;
-                toggleArt.sprite=inTeam?removeIcon:addIcon;
+                toggleArt.sprite=inTeam&&!manageRoster?removeIcon:addIcon;
             }
             // 根据已确认队伍更新站位、战力和可操作状态。无参数，返回 void，隐藏名册的标记留到展开时刷新。
             void Apply()
@@ -253,17 +259,18 @@ namespace AstralOath.Client.Common
             {
                 options.Rendering?.ClearPosition?.Invoke(slot);
             }
+            // bool changingSquad 表示切队时也要重置过渡位移。返回 void，清理目标位和所有临时操作。
             void ClearSelection(bool changingSquad=false)
             {
                 for(int i=0;i<4;i++)
                 {
-                    if(changingSquad || i==firstSlot)ClearPositionLight(i);
+                    if(changingSquad || i==firstSlot || i==targetSeat)ClearPositionLight(i);
                     if(changingSquad&&displacement[i]!=Vector2.zero){displacement[i]=Vector2.zero;seats[i].anchoredPosition=origin[i];}
                     floors[i].color=new Color32(54,159,235,255);
                     if(commands[i].activeSelf)commands[i].SetActive(false);
                     if(pendingSeat!=null)swaps[i].image.sprite=swapArt;
                 }
-                pendingSeat=null;firstSlot=-1;
+                pendingSeat=null;firstSlot=targetSeat=-1;
             }
             int selecting=0,queuedSquad=0;
             // int number 为点击的队伍编号。返回 Task，串行确认选队，等待回执时合并后续点击，仅追赶最后一次选择。
@@ -327,6 +334,7 @@ namespace AstralOath.Client.Common
                     }
                 }
             }
+            // 无参数，返回 void。补齐新增队签，管理模式下将加队入口保留在滚动列表末尾。
             void EnsureSquadRows()
             {
                 foreach(var squad in squads.Values.OrderBy(s=>s.number))
@@ -341,6 +349,7 @@ namespace AstralOath.Client.Common
                     choose.Bind(scope,token=>{_=ObservePortrait(PickSquad(n),token);return Task.CompletedTask;});
                     rows.Add(n,((RectTransform)row.transform,row.Require<Image>("selection"),row.Require<GameText>("name")));
                 }
+                if(manageRoster&&options.AddSquad!=null)addTeamButton.transform.SetAsLastSibling();
                 foreach(int number in rows.Keys)PaintSquad(number);
                 paintedSquad=selected.number;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(list.content);
@@ -372,12 +381,19 @@ namespace AstralOath.Client.Common
                 if(!Mathf.Approximately(offset.y,y))list.content.anchoredPosition=new Vector2(offset.x,y);
                 PositionPen();
             }
+            // 无参数，返回 void。加号将所选英雄放入指定位置，未指定位置时展示四个可选位置。
             void ToggleHero()
             {
                 if(adding || focused<0 || focused>=visible.Length)return;
                 var hero=visible[focused];var id=hero.instanceId;var slots=selected.heroInstanceIds;
                 if(pendingSeat==hero){ClearSelection();return;}
                 int at=Array.IndexOf(slots,id);
+                if(at>=0&&manageRoster)
+                {
+                    options.AlreadyAssigned();
+                    return;
+                }
+                int target=targetSeat>=0?targetSeat:firstSlot;
                 ClearSelection();
                 if(at>=0)
                 {
@@ -387,13 +403,13 @@ namespace AstralOath.Client.Common
                 else
                 {
                     int duplicate=Array.FindIndex(slots,slot=>SameHero(slot,hero));
-                    if(duplicate<0)
+                    if(duplicate<0 && (!manageRoster || target<0))
                     {
                         pendingSeat=hero;
                         ShowPositions(-1);
                         return;
                     }
-                    PlaceHero(hero,duplicate);
+                    PlaceHero(hero,duplicate>=0?duplicate:target);
                 }
                 StageChanges();
             }
@@ -410,10 +426,22 @@ namespace AstralOath.Client.Common
                     commands[j].SetActive(true);
                 }
             }
+            // int i 是从零开始的席位序号。返回 void，首次点关卡席位展开名册，不自动装入上次聚焦的英雄。
             void PickPosition(int i)
             {
                 if(adding)return;
                 var slots=selected.heroInstanceIds;
+                if(!rosterShown&&options.RevealRoster!=null)
+                {
+                    options.RevealRoster();
+                    if(string.IsNullOrEmpty(slots[i]))
+                    {
+                        targetSeat=i;
+                        PlayPosition(i,true);
+                        return;
+                    }
+                }
+                if(targetSeat>=0)ClearSelection();
                 if(pendingSeat!=null)
                 {
                     var candidate=pendingSeat;
@@ -426,8 +454,8 @@ namespace AstralOath.Client.Common
                 {
                     if(string.IsNullOrEmpty(slots[i]))
                     {
-                        if(options.IsRosterVisible!=null&&!options.IsRosterVisible()){options.RevealRoster?.Invoke();return;}
                         if(focused<0 || focused>=visible.Length)return;
+                        if(manageRoster&&Array.IndexOf(slots,visible[focused].instanceId)>=0){options.AlreadyAssigned();return;}
                         PlaceHero(visible[focused],i);StageChanges();return;
                     }
                     firstSlot=i;PlayPosition(i,true);
@@ -560,9 +588,43 @@ namespace AstralOath.Client.Common
                 finally {adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
             });
             flush=Save;
-            if(options.BackButton)options.BackButton.BindBack(scope,async ()=>{if(renameDialog.activeSelf){await CloseRename();return;}if(!adding&&await Save()&&options.Back!=null)await options.Back();});
+            if(options.BackButton)options.BackButton.BindBack(scope,async ()=>
+            {
+                if(renameDialog.activeSelf){await CloseRename();return;}
+                if(manageRoster&&tools.TryCloseOverlay())return;
+                if(!adding&&options.Back!=null&&((manageRoster&&rosterShown)||await Save()))await options.Back();
+            });
             pen.gameObject.SetActive(options.CanRename);
             ui.Require<GameButton>("addSquad").gameObject.SetActive(options.AddSquad!=null);
+            if(manageRoster&&options.AddSquad!=null)
+            {
+                var add=(RectTransform)addTeamButton.transform;
+                var parent=add.parent;int order=add.GetSiblingIndex();
+                add.SetParent(list.content,false);
+                add.anchorMin=add.anchorMax=Vector2.up;
+                add.sizeDelta=new Vector2(list.viewport.rect.width,90);
+                var element=add.gameObject.GetComponent<LayoutElement>()??add.gameObject.AddComponent<LayoutElement>();
+                element.preferredHeight=90;
+                scope.Add(()=>{if(add&&parent){add.SetParent(parent,false);add.SetSiblingIndex(order);}});
+            }
+            fillEmpty=async ()=>
+            {
+                if(adding||selected.heroInstanceIds.Any(id=>!string.IsNullOrEmpty(id)))return false;
+                var candidates=heroes.Where(h=>!string.IsNullOrEmpty(h.templateId)&&!string.IsNullOrEmpty(h.instanceId))
+                    .OrderByDescending(h=>h.combatPower).ThenByDescending(h=>h.level)
+                    .GroupBy(h=>h.templateId,StringComparer.Ordinal).Take(4).Select(group=>group.First()).ToArray();
+                if(candidates.Length==0)return false;
+                adding=true;
+                try
+                {
+                    for(int i=0;i<candidates.Length;i++)PlaceHero(candidates[i],i);
+                    allowWarmup=false;feedback.text="";
+                    writes.Stage(selected);
+                    Apply();
+                    return await Save();
+                }
+                finally{adding=false;if(!scope.Token.IsCancellationRequested)Apply();}
+            };
 
             // 仅在名册可见且筛选结果就绪时更新视口中的卡片。无参数，返回 void。
             void UpdateCards()

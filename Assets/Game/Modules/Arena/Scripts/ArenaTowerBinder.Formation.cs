@@ -115,7 +115,10 @@ namespace AstralOath.Client.Arena
                 SaveSquad=(row,ct)=>saveSquad(new TowerSquadDto{number=row.number,name=row.name,heroInstanceIds=(string[])row.heroInstanceIds.Clone()},ct),
                 SelectSquad=selectSquad,AddSquad=addSquad==null?null:async ct=>FormationRows(await addSquad(ct)),
                 Start=(ids,ct)=>Begin(stage,ids),Back=()=>{windows.CloseOverlay(TeamWindow);return Task.CompletedTask;},BackButton=ui.Require<GameButton>("back"),
-                InspectHero=ShowHero==null?null:(hero,ct)=>ShowHero(hero.templateId,hero.level,hero.stars,hero.awakenings,ct),
+                InspectHero=ShowOwnedHero==null && ShowHero==null ? null : (hero,ct)=>
+                    ShowOwnedHero!=null && !string.IsNullOrEmpty(hero.instanceId)
+                        ? ShowOwnedHero(hero.templateId,hero.level,hero.stars,hero.awakenings,hero.instanceId,ct)
+                        : ShowHero?.Invoke(hero.templateId,hero.level,hero.stars,hero.awakenings,ct) ?? Task.CompletedTask,
                 BindPortrait=(hero,image,owner)=>FormationPresenter.BindPortrait(hero,image,characterArt,owner),
                 BindFilter=(map,coordinator,owner,changed)=>FormationPresenter.BindFilter(map,draftArt,locale,coordinator,owner,changed,ConfigureFormationFilter),
                 FadePanel=FadePanel,RenameBackChanged=action=>closeRename=action,

@@ -204,6 +204,98 @@ namespace AstralOath.Client.Tests
             Assert.That(layer.GetComponentInParent<Canvas>().overrideSorting, Is.True);
         }
 
+        // 无参数，返回 IEnumerator。分批给实景四人施加强化、回血和移除粒子，验证叠加光不会盖住前排。
+        [UnityTest]
+        public IEnumerator PartyFeedbackKeepsLocalGlowAndReadableSymbols()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene();
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(x => x.GetComponent<BattleHudPreview>()).Single(x => x);
+            var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
+            var views = (IDictionary)Field(simulation, "views");
+            var party = Enumerable.Range(1, 4).Select(i => views["ally-" + i]).ToArray();
+            var actors = party.Select(view => (BattlePreviewActor)view.GetType().GetProperty("Actor", Instance)
+                .GetValue(view)).ToArray();
+            var packs = new[] { "Shared", "C3103" }.Select(id => AssetDatabase.LoadAssetAtPath<BattleHeroAssets>(
+                "Assets/Game/Modules/BattleScene/Res/Roster/" + id + ".asset"));
+            var assets = packs.SelectMany(pack => pack.skillAssets).GroupBy(a => a.source).Select(g => g.First()).ToArray();
+            feedback = Create("BattleActionFeedback", assets, null, null);
+            var issues = new List<string>();
+            ulong sequence = 1200;
+            var sets = new[]
+            {
+                Enumerable.Repeat(BattleStatusKind.AttackUp, 4).ToArray(),
+                new[] { BattleStatusKind.DefenseUp, BattleStatusKind.Counter, BattleStatusKind.SpeedUp, BattleStatusKind.Immunity },
+                new[] { BattleStatusKind.EvasionUp, BattleStatusKind.Immortality, BattleStatusKind.ReviveBuff, BattleStatusKind.Reflect },
+                new[] { BattleStatusKind.CriticalChanceUp, BattleStatusKind.HitChanceUp, BattleStatusKind.GreaterAttackUp, BattleStatusKind.Escort }
+            };
+            for (int group = 0; group < sets.Length; group++)
+            {
+                for (int i = 0; i < actors.Length; i++)
+                    Call(feedback, "PresentStatusGain", Event(sequence++, BattleFlowEventKind.StatusApplied,
+                        BattleActionOrigin.Passive, false, status: sets[group][i]), actors[i]);
+                Call(feedback, "Tick", group == 0 ? 1.12f : .42f);
+                yield return Capture("party-status-" + group);
+                for (int i = 0; i < actors.Length; i++)
+                {
+                    var actor = actors[i];
+                    var body = (Renderer)actor.GetType().GetProperty("PresentationRenderer", Instance).GetValue(actor);
+                    var cue = ((string Source, string Bone))feedback.GetType().GetMethod("StatusCue",
+                        BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { sets[group][i] });
+                    var effect = actor.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Native Feedback " + cue.Source));
+                    Assert.That(effect && effect.gameObject.activeSelf, Is.True, sets[group][i].ToString());
+                    foreach (var renderer in effect.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (renderer.sortingOrder != body.sortingOrder) issues.Add(effect.name + " 越过前排层级");
+                        if (group != 0) continue;
+                        var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                        var colors = mesh.colors;
+                        var materials = renderer.sharedMaterials;
+                        float solid = 0f, glow = 0f;
+                        for (int index = 0; index < mesh.subMeshCount; index++)
+                        {
+                            float peak = mesh.GetTriangles(index).Select(v => colors[v].a).DefaultIfEmpty(0f).Max();
+                            if (materials[index].GetInt("_DstBlend") == (int)UnityEngine.Rendering.BlendMode.One)
+                                glow = Mathf.Max(glow, peak);
+                            else solid = Mathf.Max(solid, peak);
+                        }
+                        if (solid < .9f || glow <= 0 || glow > .55f) issues.Add($"剑身和光晕的峰值不合理 {solid:F2} / {glow:F2}");
+                    }
+                }
+                Call(feedback, "Tick", 6f);
+            }
+            for (int i = 0; i < actors.Length; i++)
+            {
+                if (i < 2) Call(feedback, "PresentHealing", Event(sequence++, BattleFlowEventKind.Healing,
+                    BattleActionOrigin.Primary, false, 120), actors[i]);
+                else Call(feedback, "PresentDispel", Event(sequence++, BattleFlowEventKind.StatusRemoved,
+                    BattleActionOrigin.Primary, false, status: i == 2 ? BattleStatusKind.AttackUp : BattleStatusKind.DefenseDown),
+                    actors[i], i == 2);
+            }
+            Call(feedback, "Tick", .23f);
+            yield return Capture("party-particles");
+            foreach (var actor in actors)
+            {
+                var emitters = actor.GetComponentsInChildren<MeshRenderer>().Where(r =>
+                    r.sharedMaterial && r.sharedMaterial.name == "Source particle material").ToArray();
+                Assert.That(emitters, Is.Not.Empty);
+                foreach (var emitter in emitters)
+                {
+                    float opacity = emitter.sharedMaterial.GetFloat("_PresentationOpacity");
+                    if (emitter.sharedMaterial.GetInt("_DstBlend") == (int)UnityEngine.Rendering.BlendMode.One &&
+                        (opacity <= 0f || opacity > .45f)) issues.Add(emitter.name + " 光晕过强或丢失");
+                }
+            }
+            Call(feedback, "Tick", 6f);
+            for (int i = 0; i < party.Length; i++)
+                Call(party[i], "ApplyStatus", Event(sequence++, BattleFlowEventKind.StatusApplied, BattleActionOrigin.Primary,
+                    false, status: i % 2 == 0 ? BattleStatusKind.Barrier : BattleStatusKind.Invincible, statusStrength: 4000).Status);
+            foreach (var view in party) Call(view, "SyncStatusEffects", .42f);
+            yield return Capture("party-auras");
+            Assert.That(issues, Is.Empty, string.Join(", ", issues));
+        }
+
         [UnityTest]
         public IEnumerator RemovingStatusPlaysShortParticleBurstAtRecipient()
         {
@@ -242,6 +334,7 @@ namespace AstralOath.Client.Tests
             Assert.That(bursts.All(x => !x.gameObject.activeSelf), Is.True);
         }
 
+        // 无参数，返回 IEnumerator。验证治疗和攻击提升分别跟随目标骨骼，截取治疗数字时固定模拟时钟。
         [UnityTest]
         public IEnumerator ActualHealingAndAttackBuffRenderAtTheirOwnSourceBones()
         {
@@ -282,6 +375,7 @@ namespace AstralOath.Client.Tests
             Assert.That(HealFx(actor).gameObject.activeSelf, Is.False, "Replaying the same event must not flash again.");
 
             var simulation = Field(host, "simulation");
+            Call(simulation, "SetPaused", true);
             var unit = ((IDictionary)Field(simulation, "views"))["ally-1"];
             var health = (Image)unit.GetType().GetProperty("Health", Instance).GetValue(unit);
             Call(simulation, "ShowHealing", Heal(12, 3402));

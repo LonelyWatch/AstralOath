@@ -19,6 +19,7 @@ namespace AstralOath.Shared.Battle
         public MonsterRank? MonsterRank { get; }
         internal ArtifactTemplate Artifact { get; }
         internal int ArtifactLevel { get; }
+        internal IReadOnlyDictionary<string, int> SkillRanks { get; private set; }
         internal IReadOnlyDictionary<string, int> EquippedSets { get; private set; }
         public int CurrentHealth { get; private set; }
         public bool IsAlive => CurrentHealth > 0;
@@ -45,9 +46,18 @@ namespace AstralOath.Shared.Battle
             int level, int stars, int awakenings, ArtifactTemplate artifact = null, int artifactLevel = 0) =>
             CreateHero(instanceId, definition, slot, level, stars, awakenings, artifact, artifactLevel, null);
 
+        // 创建无强化记录的英雄。instanceId、definition、slot 为实例、模板和站位，level、stars、awakenings 是等级、星级和觉醒，
+        // artifact、artifactLevel、equipment 是神器、神器等级和装备。返回 BattleUnit，保留不带技能档位的战斗构造入口。
         internal static BattleUnit CreateHero(string instanceId, HeroDefinition definition, BattleSlot slot,
             int level, int stars, int awakenings, ArtifactTemplate artifact, int artifactLevel,
-            IReadOnlyList<EquipmentPiece> equipment)
+            IReadOnlyList<EquipmentPiece> equipment) =>
+            CreateHero(instanceId, definition, slot, level, stars, awakenings, artifact, artifactLevel, equipment, null);
+
+        // instanceId、definition、slot 为英雄实例、模板和站位，level、stars、awakenings 为等级、星级和觉醒。
+        // artifact、artifactLevel、equipment 为神器、神器等级及装备，skillRanks 复用开战时冻结的技能等级。返回 BattleUnit 实例。
+        internal static BattleUnit CreateHero(string instanceId, HeroDefinition definition, BattleSlot slot,
+            int level, int stars, int awakenings, ArtifactTemplate artifact, int artifactLevel,
+            IReadOnlyList<EquipmentPiece> equipment, IReadOnlyDictionary<string, int> skillRanks)
         {
             if (definition == null)
                 throw new ArgumentNullException(nameof(definition));
@@ -66,6 +76,7 @@ namespace AstralOath.Shared.Battle
             }
             return new BattleUnit(instanceId, definition, slot, stats, level, stars, awakenings, null, artifact, artifactLevel)
             {
+                SkillRanks = skillRanks,
                 EquippedSets = equipment?.Count > 0 ? EquipmentStatCalculator.ActiveSets(equipment) : null
             };
         }

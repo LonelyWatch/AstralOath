@@ -54,13 +54,13 @@ internal sealed partial class InventoryStore
                 InstanceId = null, Slot = null, Changes = changes.OrderBy(c => c.Slot, StringComparer.Ordinal).ToArray()
             }, cancellation);
         }
-        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock") || request.Changes is { Length: > 0 })
+        if (request.Action is not ("equip" or "unequip" or "lock" or "unlock" or "sell") || request.Changes is { Length: > 0 })
             throw new EntryProblem(400, "invalid_equipment_operation");
         return EquipmentTransaction(playerId, request with
         {
             RequestId = CanonicalId(request.RequestId),
             InstanceId = CanonicalId(request.InstanceId), Changes = null,
-            HeroInstanceId = request.Action is "lock" or "unlock" ? null : CanonicalId(request.HeroInstanceId)
+            HeroInstanceId = request.Action is "lock" or "unlock" or "sell" ? null : CanonicalId(request.HeroInstanceId)
         }, cancellation);
     }
 
@@ -110,7 +110,7 @@ internal sealed partial class InventoryStore
                 return saved;
             }
             if (request.ExpectedVersion != version) throw new EntryProblem(409, "equipment_version_conflict");
-            if (await ApplyEquipmentAction(connection, tx, playerId, request, cancellation))
+            if (await ApplyEquipmentAction(connection, tx, playerId, request, digest, cancellation))
             {
                 using var bump = Command(connection, tx, """
                     UPDATE inventory_equipment_capacity SET revision = revision + 1
@@ -210,15 +210,19 @@ internal sealed partial class InventoryStore
         return true;
     }
 
+    /// <summary>在持有玩家库存锁时执行装备变更。connection 和 tx 为当前连接与事务，playerId 为库存所有者，
+    /// request 为已校验的请求，digest 为请求指纹，ct 控制取消。返回 Task&lt;bool&gt; 表示是否需要更新版本并记录审计。</summary>
     private static async Task<bool> ApplyEquipmentAction(MySqlConnection connection, MySqlTransaction tx, string playerId,
-        EquipmentMutation request, CancellationToken ct)
+        EquipmentMutation request, byte[] digest, CancellationToken ct)
     {
         if (request.Changes is { } changes)
             return await ApplyLoadout(connection, tx, playerId, request.HeroInstanceId!, changes, ct);
         string slot;
         string? wearer;
+        (int Gold, int Powder, string Kind) sale = (0, 0, "");
         using (var query = Command(connection, tx, """
-            SELECT e.slot, h.instance_id FROM inventory_equipment e
+            SELECT e.slot, h.instance_id, e.item_level, e.grade, e.experience, p.instance_id FROM inventory_equipment e
+            LEFT JOIN inventory_equipment_lock p ON p.instance_id = e.instance_id
             LEFT JOIN inventory_equipment_loadout l ON l.instance_id = e.instance_id
             LEFT JOIN inventory_hero h ON h.acquisition_order = l.hero_order
             WHERE e.player_id = @player AND e.realm_id = @realm AND e.instance_id = @item;
@@ -229,8 +233,32 @@ internal sealed partial class InventoryStore
             if (!await reader.ReadAsync(ct)) throw new EntryProblem(404, "equipment_not_found");
             slot = reader.GetString(0);
             wearer = reader.IsDBNull(1) ? null : reader.GetString(1);
+            if (request.Action == "sell")
+            {
+                if (!reader.IsDBNull(5)) throw new EntryProblem(409, "equipment_locked");
+                if (wearer != null) throw new EntryProblem(409, "equipment_in_use");
+                sale = OwnedEquipment.QuoteSale(reader.GetInt32(2), reader.GetString(3), slot, reader.GetInt64(4));
+            }
         }
         if (request.Slot != null && request.Slot != slot) throw new EntryProblem(400, "equipment_slot_mismatch");
+        if (request.Action == "sell")
+        {
+            if (sale.Gold <= 0 || sale.Powder <= 0) throw new EntryProblem(409, "equipment_sale_unavailable");
+            if (await BeginOperation(connection, tx, playerId, request.RequestId!, digest, ct))
+                throw new EntryProblem(409, "request_conflict");
+            var wallet = await ReadMaterialBalances(connection, tx, playerId, ct);
+            if (wallet.GetValueOrDefault("gold") > int.MaxValue - sale.Gold ||
+                wallet.GetValueOrDefault(sale.Kind) > int.MaxValue - sale.Powder)
+                throw new EntryProblem(409, "material_balance_overflow");
+            using var delete = Command(connection, tx, """
+                DELETE FROM inventory_equipment WHERE player_id = @player AND realm_id = @realm AND instance_id = @item;
+                """, playerId);
+            delete.Parameters.AddWithValue("@item", request.InstanceId);
+            if (await delete.ExecuteNonQueryAsync(ct) != 1) throw new EntryProblem(409, "equipment_version_conflict");
+            await PostMaterial(connection, tx, playerId, request.RequestId!, "gold", sale.Gold, ct);
+            await PostMaterial(connection, tx, playerId, request.RequestId!, sale.Kind, sale.Powder, ct);
+            return true;
+        }
         if (request.Action is "lock" or "unlock")
         {
             // Ownership was checked above while holding this player's inventory lock.

@@ -11,6 +11,24 @@ using Xunit;
 
 public sealed class EquipmentInventoryTests
 {
+    /// <summary>按等级和品质验证金币与粉末报价。level 是装备等级，grade 是品质，slot 是部位，xp 是累计经验，
+    /// gold 和 powder 是预期数量，kind 是粉末种类。返回 void，断言失败表示报价有偏差。</summary>
+    [Theory]
+    [InlineData(15, "normal", "boots", 0, 700, 2, "ma_est1e")]
+    [InlineData(85, "rare", "necklace", 0, 10210, 5, "ma_est1j")]
+    [InlineData(85, "heroic", "helmet", 0, 15315, 5, "ma_est1e")]
+    [InlineData(85, "epic", "weapon", 0, 25525, 5, "ma_est1e")]
+    [InlineData(85, "epic", "ring", 82032, 25525, 396, "ma_est1j")]
+    public void SaleQuoteMatchesPriceBandsAndPowderFamily(int level, string grade, string slot, long xp,
+        int gold, int powder, string kind)
+    {
+        var item = new OwnedEquipment("id", "gear", slot, "speed", level, xp == 0 ? 0 : 15, grade,
+            new OwnedEquipmentStat("health", 100), [], null, xp);
+        Assert.Equal(gold, item.SaleGold);
+        Assert.Equal(powder, item.SalePowder);
+        Assert.Equal(kind, item.SalePowderKind);
+    }
+
     private const string Equipment = "/api/inventory/equipment";
 
     [MySqlFact]
@@ -233,6 +251,9 @@ public sealed class EquipmentInventoryTests
             current = await Send(first, protect, HttpStatusCode.OK, ct);
             Assert.True(Locked(current));
             Assert.True(Locked(await Read(second, ct)));
+            var sale = Action(spare, "", Version(current)) with { Action = "sell" };
+            await Send(first, sale, HttpStatusCode.Conflict, ct);
+            await Send(stranger, sale with { ExpectedVersion = 1 }, HttpStatusCode.NotFound, ct);
             Assert.Equal(Version(current), Version(await Send(second, protect, HttpStatusCode.OK, ct)));
             Assert.Equal(Version(current), Version(await Send(first, protect with
                 { RequestId = Id(), ExpectedVersion = Version(current) }, HttpStatusCode.OK, ct)));
@@ -251,6 +272,29 @@ public sealed class EquipmentInventoryTests
                 """, db);
             audit.Parameters.AddWithValue("@player", player);
             Assert.Equal(Version(current), Convert.ToInt64(await audit.ExecuteScalarAsync(ct)));
+            // 先验证穿戴保护与过期报价，再让两个会话用同一请求确认，核查实际余额和剩余实例。
+            await Send(second, sale with { ExpectedVersion = Version(current) }, HttpStatusCode.Conflict, ct);
+            current = await Send(first, Action(spare, hero, Version(current)) with { Action = "unequip" }, HttpStatusCode.OK, ct);
+            await Send(first, sale, HttpStatusCode.Conflict, ct);
+            var quoted = current.GetProperty("items").EnumerateArray().Single(row =>
+                row.GetProperty("instanceId").GetString() == sale.InstanceId);
+            Assert.True(quoted.GetProperty("saleGold").GetInt32() > 0);
+            var receipt = sale with { ExpectedVersion = Version(current) };
+            var replies = await Task.WhenAll(Send(first, receipt, HttpStatusCode.OK, ct), Send(second, receipt, HttpStatusCode.OK, ct));
+            Assert.Equal(replies[0].ToString(), replies[1].ToString());
+            var after = await Read(first, ct);
+            Assert.Equal(Version(current) + 1, Version(after));
+            Assert.Equal(current.GetProperty("used").GetInt32()-1, after.GetProperty("used").GetInt32());
+            Assert.DoesNotContain(after.GetProperty("items").EnumerateArray(), row => row.GetProperty("instanceId").GetString() == sale.InstanceId);
+            var beforeWallet = current.GetProperty("materials");
+            var wallet = after.GetProperty("materials");
+            Assert.Equal(beforeWallet.GetProperty("gold").GetInt64()+quoted.GetProperty("saleGold").GetInt32(),wallet.GetProperty("gold").GetInt64());
+            var powder = quoted.GetProperty("salePowderKind").GetString();
+            Assert.Equal("ma_est1e", powder);
+            Assert.Equal(beforeWallet.GetProperty("items").EnumerateArray().Single(m=>m.GetProperty("kind").GetString()==powder).GetProperty("quantity").GetInt64()
+                + quoted.GetProperty("salePowder").GetInt32(),
+                wallet.GetProperty("items").EnumerateArray().Single(m=>m.GetProperty("kind").GetString()==powder).GetProperty("quantity").GetInt64());
+            await Send(second, receipt with { RequestId = Id(), ExpectedVersion = Version(after) }, HttpStatusCode.NotFound, ct);
         }
         finally
         {

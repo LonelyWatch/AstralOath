@@ -36,16 +36,15 @@ namespace AstralOath.Client.Home
             marker.gameObject.SetActive(true);
         }
 
+        /// <summary>设置背包卡片外观。caption 是容量文字样本，用于复用数字样式。返回 void，原地更新选框和图层。</summary>
         internal void StyleBag(GameText caption)
         {
-            // inventory_card uses a 112 x 142 outline at 90% around the 86 x 111 cell.
-            // EquipmentCardLayout owns the responsive rect. Scale its existing inset once per axis.
+            // 布局已为光边预留 6.6% 的空间，选框保持原比例，避免再次放大。
             const float cardScale = .9f;
             const float sourcePixels = 1.5f * cardScale;
-            const float outlineScale = 112f * cardScale / (86f * 1.066f);
             var outline = view.Highlight;
-            outline.rectTransform.localScale = new Vector3(outlineScale, outlineScale, 1f);
-            outline.pixelsPerUnitMultiplier = outlineScale / sourcePixels;
+            outline.rectTransform.localScale = Vector3.one;
+            outline.pixelsPerUnitMultiplier = 1f / sourcePixels;
             outline.rectTransform.SetAsFirstSibling();
 
             // Keep the translucent center behind the slot, clear of the artwork and the stat.

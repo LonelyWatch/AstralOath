@@ -31,6 +31,7 @@ namespace AstralOath.Client.Tests
             yield return ExercisePartyStatistics();
         }
 
+        // 无参数。返回 IEnumerator，逐帧验证副本统计只读取我方各列的头像、按站位展示数据，并在关闭时移除监听。
         static IEnumerator ExercisePartyStatistics()
         {
             var host = new GameObject("DungeonPartyTest", typeof(RectTransform), typeof(Canvas));
@@ -79,8 +80,10 @@ namespace AstralOath.Client.Tests
                     Assert.That(column.Require<Image>("face").sprite, Is.SameAs(faces.ValuesByKey[ordered[i].DefinitionId + "_s"]));
                     Assert.That(column.Require<GameText>("amount0").text, Is.EqualTo(((i + 1) * 101).ToString()));
                     Assert.That(view.Require<BindingMap>("unit" + (i + 4)).gameObject.activeSelf, Is.False);
+                    Assert.That(view.Require<GameObject>("hero" + i).activeSelf, Is.False, "单独打开统计不展示好感度栏。");
                 }
-                Assert.That(faces.Reads.Count, Is.EqualTo(8)); // Column and hidden friendship-rail face per ally.
+                Assert.That(faces.Reads, Is.EqualTo(ordered.Select(unit => unit.DefinitionId + "_s").ToArray()),
+                    "统计列按站位逐个读取我方头像，隐藏的好感度栏无需再次读取。");
                 Assert.That(faces.Reads.Any(key => key.StartsWith("preview.slime", StringComparison.Ordinal)), Is.False);
                 view.Require<GameButton>("tab1").onClick.Invoke();
                 Assert.That(view.Require<BindingMap>("unit0").Require<GameText>("amount0").text, Is.EqualTo("100"));

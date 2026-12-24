@@ -39,6 +39,9 @@ namespace AstralOath.Client.Home
     {
         public string instanceId, templateId, slot, setId, grade, equippedHeroId;
         public int itemLevel, enhanceLevel;
+        // 老服快照无报价，不能用客户端推算值开启出售。
+        public int saleGold, salePowder;
+        public string salePowderKind;
         public long xp;
         public bool enhancementSupported, locked;
         public string enhancementBlockReason;

@@ -43,6 +43,8 @@ namespace AstralOath.Client.BattleScene
         public static Definition PrepareOneShot(BattleSkillPresentationAsset asset, TextAsset cfx)
             => PrepareAsset(asset, cfx, 0, false);
 
+        // BattleSkillPresentationAsset asset 是骨架与图集，TextAsset cfx 是效果配置，int defaultSortingOffset 是默认层级偏移，
+        // bool loop 标识是否循环。返回 Definition 供角色共用，未配置资源返回 null。只调整护盾和无敌的加色层。
         private static Definition PrepareAsset(BattleSkillPresentationAsset asset, TextAsset cfx, int defaultSortingOffset, bool loop)
         {
             if (asset == null && !cfx) return null;
@@ -72,7 +74,10 @@ namespace AstralOath.Client.BattleScene
                 pages.Add(asset.pageNames[index], asset.pages[index]);
             }
 
-            var source = new SkeletonPlayerSource(asset.document.text, asset.atlas.text, pages, asset.premultipliedAlpha, asset.scale);
+            string json = asset.document.text;
+            if ((string)primitive["source"] is "stse_protect" or "stse_invincible")
+                json = BattleNativeFeedbackEffect.SoftenBuffLight(json);
+            var source = new SkeletonPlayerSource(json, asset.atlas.text, pages, asset.premultipliedAlpha, asset.scale);
             Factory.Prepare(source);
             string animation = (string)primitive["ani"] ?? "animation";
             return new Definition(source, animation, new Vector3(x, y, 0f) * asset.scale, scale, order);

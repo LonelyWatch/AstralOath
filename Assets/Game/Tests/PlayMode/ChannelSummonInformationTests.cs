@@ -184,7 +184,8 @@ namespace AstralOath.Client.Tests
                     .Where(label=>rankNames.Contains(label.name)).ToArray();
                 Assert.That(upgradeRows.Length,Is.EqualTo(6));
                 Assert.That(upgradeRows.Select(label=>label.name),Is.EqualTo(rankNames));
-                Assert.That(upgradeRows.All(t=>t.color.r>.95f && t.color.g>.5f),Is.True);
+                Assert.That(upgradeRows.All(t=>((Color32)t.color).Equals(new Color32(136,136,136,255))),Is.True);
+                Assert.That(upgradeRows.All(t=>t.fontSize==25f && t.fontSharedMaterial.IsKeywordEnabled("OUTLINE_ON")),Is.True);
                 yield return new WaitForSecondsRealtime(.20f);
                 Frame("03-hero-skill");
                 hold.OnPointerUp(pointer);

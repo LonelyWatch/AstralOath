@@ -43,12 +43,20 @@ namespace AstralOath.Client.Tests
             Assert.That(DungeonSelection.IsValid(new[]{"","","",""},Owned),Is.False);
             Assert.That(DungeonSelection.IsValid(new[]{"","","",""},Owned,false),Is.True);
         }
+        // 无参数。返回 void，验证保存时拒绝重复模板，改选同模板实例则移动至指定位置且不改动原队。
         [Test] public void AssignmentRejectsSameTemplateAndPreservesThePreviousFormation()
         {
             var source=new[]{"a","","",""};
-            Assert.Throws<ArgumentException>(()=>DungeonSelection.Assign(source,2,"b",Owned));
-            Assert.That(source,Is.EqualTo(new[]{"a","","",""}));
+            var duplicate=new[]{"a","b","",""};
+            Assert.That(DungeonSelection.IsValid(duplicate,Owned,false),Is.False);
+            Assert.Throws<ArgumentException>(()=>DungeonSelection.Assign(duplicate,3,"c",Owned));
+            Assert.That(duplicate,Is.EqualTo(new[]{"a","b","",""}));
+            Assert.Throws<ArgumentException>(()=>DungeonSelection.Assign(source,2,"unknown",Owned));
+            var moved=DungeonSelection.Assign(source,2,"b",Owned);
+            Assert.That(moved,Is.EqualTo(new[]{"","b","",""}));
+            Assert.That(DungeonSelection.IsValid(moved,Owned),Is.True);
             Assert.That(DungeonSelection.Assign(source,4,"c",Owned),Is.EqualTo(new[]{"a","","","c"}));
+            Assert.That(source,Is.EqualTo(new[]{"a","","",""}));
         }
         [Test] public void RemovingOneHeroCanRepairAnOldInvalidSquad()
         { Assert.That(DungeonSelection.Assign(new[]{"a","b","",""},2,"",Owned),Is.EqualTo(new[]{"a","","",""})); }

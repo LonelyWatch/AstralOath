@@ -1,5 +1,9 @@
 # Unity 资产作者
 
+## 备战和背包作者入口
+
+DungeonUiAuthor.InstallReadyManagement 更新 DungeonReady 的管理队伍与自动配置控件。ArenaUiBuilder.RefreshBagHeroLevel 只修改 HeroInventory 背包行等级字号，完整生成使用同一字号。两者沿用已有预制及其资源地址。
+
 `ArenaUiBuilder.RefreshTowerRanks` 为尚未接入段位的旧竞技场预制补齐入口和段位情报面板。已有 RankPanel 时保留原节点。完整生成随 BuildArenaTower 调用 ConfigureTowerRanks。段位行和分组由模板复用，共用通知红点、确认按钮、奖励底框和货币图标。面板以内框设计高度 720 为准，宽度不足时整体等比缩小。
 
 更新通用装备详情用 `ArenaUiBuilder.RefreshEquipmentDetail`，等级数字图集用 `ArenaUiBuilder.RefreshEquipmentDigits`。后者包含 TMP 绘制线条需要的下划线字形。同步检查模板、领奖、已穿戴三种状态以及角色召唤卡的插图裁切。

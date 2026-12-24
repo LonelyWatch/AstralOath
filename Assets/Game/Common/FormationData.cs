@@ -76,6 +76,8 @@ namespace AstralOath.Client.Common
         public Action<Func<Task>> RenameBackChanged;
         public Func<bool> IsRosterVisible;
         public Action RevealRoster;
+        // 关卡编队的名册只有加号。已在场的英雄由回调提示，卸下操作留给站位减号。
+        public Action AlreadyAssigned;
         public bool ShowHealthBars;
         public Func<string[],Task> ShowEffects;
     }

@@ -172,6 +172,7 @@ namespace AstralOath.Shared.Battle
                 unit.Awakenings ?? 0, unit.Definition is HeroDefinition, triggeredTurnEffects, unit.Artifact, unit.ArtifactLevel, artifactCounters, isExtinct, lethalProtectionConsumed, frenzy)
         {
             MonsterRank = unit.MonsterRank;
+            SkillRanks = unit.SkillRanks;
             HeroClass = (unit.Definition as HeroDefinition)?.HeroClass;
             equippedSets = unit.EquippedSets;
         }
@@ -244,6 +245,8 @@ namespace AstralOath.Shared.Battle
         internal int Awakenings { get; }
         public int Barrier => GetStatus(BattleStatusKind.Barrier)?.Strength ?? 0;
         public IReadOnlyDictionary<string, int> Cooldowns { get; }
+        // 展示实例的技能强化档数。旧快照、怪物及无实例的模板不提供该字段。
+        public IReadOnlyDictionary<string, int> SkillRanks { get; internal set; }
         public IReadOnlyList<BattleStatusSnapshot> Statuses { get; }
         public int GetCooldown(string skillId) => Cooldowns.TryGetValue(skillId, out int turns) ? turns : 0;
         public bool HasSpeedBuff => GetStatus(BattleStatusKind.SpeedUp) != null || GetStatus(BattleStatusKind.GreaterSpeedUp) != null;
@@ -596,15 +599,24 @@ namespace AstralOath.Shared.Battle
             Unit(instanceId, hero, level, element, slot, form, stats, health, readiness, cooldowns, statuses,
                 resourceAmount, injury, openingAttackBonus, isExtinct, false);
 
+        // 用 instanceId、hero、level、element、slot、form、stats 还原实例、模板、等级、属性、站位、形态和面板数值。
+        // health、readiness、cooldowns、statuses、resourceAmount、injury、openingAttackBonus 为血量、行动条、冷却、状态、资源、伤势、开场攻击加成。
+        // isExtinct、lethalProtectionConsumed 为灭亡和致死保护消耗标记，contribution、frenzy、skillRanks 表示贡献、狂热及技能强化。返回展示用 BattleUnitSnapshot。
         public static BattleUnitSnapshot Unit(string instanceId, BattleCatalogData.HeroRow hero, int level,
             BattleElement element, BattleSlot slot, BattleUnitForm form, BattleStats stats, int health, int readiness,
             Dictionary<string, int> cooldowns, BattleStatusSnapshot[] statuses,
             int resourceAmount, int injury, int openingAttackBonus, bool isExtinct, bool lethalProtectionConsumed,
-            BattleContribution contribution = default, BattleFrenzyStage frenzy = null) =>
+            BattleContribution contribution = default, BattleFrenzyStage frenzy = null,
+            Dictionary<string, int> skillRanks = null) =>
             new BattleUnitSnapshot(instanceId, hero.id, hero.nameKey, level, element, slot, form, stats, health,
                 readiness, new ReadOnlyDictionary<string, int>(cooldowns), Array.AsReadOnly(statuses),
                 hero.GetResourceDefinition(), resourceAmount, injury, openingAttackBonus, hero.awakenings, true,
-                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed, frenzy: frenzy) { Contribution = contribution, HeroClass = hero.heroClass };
+                Array.Empty<string>(), isExtinct: isExtinct, lethalProtectionConsumed: lethalProtectionConsumed, frenzy: frenzy)
+            {
+                Contribution = contribution,
+                HeroClass = hero.heroClass,
+                SkillRanks = skillRanks == null ? null : new ReadOnlyDictionary<string, int>(skillRanks)
+            };
 
         public static BattleSnapshot Snapshot(string battleId, uint rulesVersion, ulong commandSequence, ulong eventSequence,
             int turn, string currentActorId, BattleOutcome outcome, int localSoul, int opponentSoul, BattleUnitSnapshot[] units,

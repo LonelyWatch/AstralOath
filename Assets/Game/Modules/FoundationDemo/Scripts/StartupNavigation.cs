@@ -77,7 +77,7 @@ namespace AstralOath.Client.FoundationDemo
             summon.InventoryUncertain += firstReads.ReconcileInventories;
             artifacts.InventoryMayChange += firstReads.InvalidateArtifacts;
             inventory.GrowthChanged += OnHeroGrowthChanged;
-            equipment.InventoryChanged += firstReads.ApplyEquipment;
+            equipment.InventoryChanged += OnEquipmentChanged;
             equipment.InventoryUncertain += firstReads.ReconcileEquipment;
             lifetime.Add(() =>
             {
@@ -85,7 +85,7 @@ namespace AstralOath.Client.FoundationDemo
                 summon.InventoryUncertain -= firstReads.ReconcileInventories;
                 artifacts.InventoryMayChange -= firstReads.InvalidateArtifacts;
                 inventory.GrowthChanged -= OnHeroGrowthChanged;
-                equipment.InventoryChanged -= firstReads.ApplyEquipment;
+                equipment.InventoryChanged -= OnEquipmentChanged;
                 equipment.InventoryUncertain -= firstReads.ReconcileEquipment;
             });
             navigationWork = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
@@ -377,6 +377,7 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     HeaderItems(scope).BindSummon(view.Root.GetComponent<BindingMap>());
                     var binder = new SummonWindowBinder(view, isolatedGuest ?? summon, heroArt, characterArt, artifactArt, summonPresentation, assets, locale, ReturnHome, () => chatSession?.Channel ?? 1);
+                    binder.StoneGranted = ShowStoneReward;
                     binder.OpenHelp = ct => ShowHelpAsync("infogach_1", ct);
                     binder.OpenInformation = (hero, id, ct) => OpenCatalogInformationAsync(hero, id, ct, showArtifactMaximum: true);
                     binder.FadePanel = WindowFade.ForPanels(scope.Token);
@@ -388,6 +389,14 @@ namespace AstralOath.Client.FoundationDemo
                 }, waitForReadyFrame: true);
             }, cancellation);
             return view;
+        }
+
+        /// <summary>应用装备回执。updated 为服务端装备与材料快照，返回 void，金币变化时同步各页共用的钱包。</summary>
+        private void OnEquipmentChanged(EquipmentInventorySnapshot updated)
+        {
+            firstReads.ApplyEquipment(updated);
+            if (updated.materials != null && mailSession != null && mailSession.Summary?.balances?.gold != updated.materials.gold)
+                _ = RefreshAccountWalletAsync(token);
         }
 
         private void OnHeroGrowthChanged()

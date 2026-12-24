@@ -42,6 +42,7 @@ namespace AstralOath.Client.Home
         private EquipmentInventorySnapshot snapshot;
         private EquipmentInventoryItem selected;
         private string filter, targetId, action, requestId;
+        private EquipmentInventoryItem saleItem;
         private long quotedVersion;
         private bool picker, busy, loadFailed;
         private UIPanelBase.Panels panels;
@@ -108,6 +109,8 @@ namespace AstralOath.Client.Home
                 Listen(pane.Require<GameButton>("retry"), () => { if (!busy) _ = RetryAsync(scope.Token); });
             }
             Listen(bagPane.Require<GameButton>("filter_all"), () => Filter(null));
+            Listen(bagPane.Require<GameButton>("delete"), () => Prepare("sell"));
+            bagPane.Require<GameText>("wearer").gameObject.SetActive(false);
             Listen(bagPane.Require<GameButton>("remove"), () => Prepare("unequip"));
             Listen(Get<GameButton>("manageReset"), () => { if (!busy && requestId == null) { ResetDraft(); PaintDetail(); } });
             Listen(Get<GameButton>("manageSetFilter"), () => ToggleManagementSets(scope));
@@ -355,7 +358,7 @@ namespace AstralOath.Client.Home
             {
                 var card = CreateCard(item,Get<GameObject>("template"),content,() =>
                 {
-                    if (busy) return;
+                    if (busy || requestId != null) return;
                     var current = Items.FirstOrDefault(row => row.instanceId == item.instanceId);
                     if (Managing) ChooseForSlot(current);
                     else selected = current;
@@ -388,7 +391,6 @@ namespace AstralOath.Client.Home
             slotDetails.PaintInformation(bagInformation, selected, SetCount(selected));
             EquipmentInfoStyle.PaintBag(ui,bagPane,selected.grade);
             PaintEquipmentLock(bagPane, selected);
-            Pane.Require<GameText>("wearer").text = string.IsNullOrEmpty(selected.equippedHeroId) ? L("unworn") : F("owner",heroName(selected.equippedHeroId));
             Pane.Require<GameText>("applyLabel").text = L(!string.IsNullOrEmpty(selected.equippedHeroId) ? "singleChange" : "singleEquip");
             Pane.Require<GameButton>("remove").GetComponent<BindingMap>().Require<GameText>("label").text = L("singleRemove");
             Pane.Require<GameButton>("remove").interactable = !string.IsNullOrEmpty(selected.equippedHeroId);
@@ -400,9 +402,15 @@ namespace AstralOath.Client.Home
             SetSingleSlotFeedback(message);
         }
 
+        /// <summary>检查 item（背包装备）是否有有效报价并且可操作。返回 bool，只有未锁定、未穿戴且已同步的装备允许出售。</summary>
+        private bool CanSell(EquipmentInventoryItem item) => !picker && !busy && !loadFailed && item != null &&
+            !item.locked && string.IsNullOrEmpty(item.equippedHeroId) && item.saleGold > 0 && item.salePowder > 0 &&
+            (item.salePowderKind == "ma_est1e" || item.salePowderKind == "ma_est1j");
+
+        /// <summary>按 operation（穿戴、卸下或出售）冻结操作对象和库存版本。返回 void，仅展示选择与确认界面。</summary>
         private void Prepare(string operation)
         {
-            if (busy || requestId != null || loadFailed) return;
+            if (busy || requestId != null || loadFailed || (operation == "sell" && !CanSell(selected))) return;
             if (Managing)
             {
                 if (draftHero == null || currentHero()?.instanceId != draftHero) return;
@@ -420,6 +428,19 @@ namespace AstralOath.Client.Home
             Get<GameObject>("ordinaryQuote").SetActive(!Managing);
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), true);
             Clear(targets);
+            if (operation == "sell")
+            {
+                saleItem = selected;
+                Get<ScrollRect>("targets").gameObject.SetActive(false);
+                Get<GameText>("summary").text = L("sellTitle");
+                ShowTransferQuote(new List<string>
+                {
+                    F("sellItem", ItemName(saleItem)),
+                    F("sellReturn", saleItem.saleGold.ToString("N0", CultureInfo.InvariantCulture),
+                        locale.Resolve("gm.res." + saleItem.salePowderKind), Num(saleItem.salePowder))
+                });
+                return;
+            }
             if (targetId != null) { Quote(); return; }
             Get<GameText>("summary").text = L("selectHero");
             Get<GameText>("change").text = "";
@@ -502,6 +523,7 @@ namespace AstralOath.Client.Home
             }
         }
 
+        /// <summary>填充通用确认弹板。lines 为转移变化或出售收益的文本行，返回 void，确认时才提交。</summary>
         private void ShowTransferQuote(List<string> lines)
         {
             var dialog = Get<GameObject>("dialog");
@@ -515,7 +537,8 @@ namespace AstralOath.Client.Home
                 transferPrompt.Require<GameButton>("confirm").interactable = true;
                 transferPrompt.Require<GameButton>("cancel").BindForWindow(dialogScope,CloseDialog);
                 transferPrompt.Require<GameButton>("confirm").BindBack(dialogScope,() =>
-                    busy || targetId == null ? Task.CompletedTask : SubmitAsync(dialogScope.Token));
+                    busy || requestId == null || (action == "sell" ? saleItem == null : targetId == null)
+                        ? Task.CompletedTask : SubmitAsync(dialogScope.Token));
                 transferPrompt.Require<GameText>("cancelLabel").Bind(locale,dialogScope,Prefix+"cancel");
                 transferPrompt.Require<GameText>("confirmLabel").Bind(locale,dialogScope,Prefix+"confirm");
                 var title = transferPrompt.Require<GameText>("title");
@@ -545,12 +568,16 @@ namespace AstralOath.Client.Home
             _ = panels.SetVisibleAsync(Get<GameObject>("dialog"), false);
             Clear(targets);
             quotedGear = null;
+            saleItem = null;
             targetId = action = requestId = null;
         }
 
+        /// <summary>提交冻结的操作并按权威回执刷新背包。token 绑定窗口生命周期，返回 Task 表示请求与界面更新完成。</summary>
         private async Task SubmitAsync(CancellationToken token)
         {
-            var cue = action == "unequip" ? GameUiFeedback.Sound.EquipRemove : EquipCue(quotedGear?[0].slot ?? selected.slot);
+            var item = saleItem ?? selected;
+            bool selling = action == "sell";
+            var cue = action == "unequip" ? GameUiFeedback.Sound.EquipRemove : selling ? default : EquipCue(quotedGear?[0].slot ?? item.slot);
             busy = true;
             Get<GameButton>("confirm").interactable = false;
             Get<GameButton>("manageConfirm").interactable = false;
@@ -558,15 +585,15 @@ namespace AstralOath.Client.Home
             {
                 var response = quotedGear != null
                     ? await api.ChangeLoadoutAsync(requestId,targetId,quotedGear,quotedVersion,token)
-                    : await api.ChangeAsync(action,requestId,targetId,selected.instanceId,selected.slot,quotedVersion,token);
+                    : await api.ChangeAsync(action,requestId,targetId,item.instanceId,item.slot,quotedVersion,token);
                 var fresh = cachedRead == null ? response : await cachedRead(token);
                 token.ThrowIfCancellationRequested();
                 AcceptSnapshot(fresh);
-                GameUiFeedback.Play(ui, cue);
+                if (!selling) GameUiFeedback.Play(ui, cue);
                 busy = false;
                 CloseDialog();
                 if (Managing) { ResetDraft(); filter = Slots[0]; }
-                OnSingleSlotApplied();
+                if (!selling) OnSingleSlotApplied();
                 if (ui.gameObject.activeSelf) Refresh();
                 changed();
             }

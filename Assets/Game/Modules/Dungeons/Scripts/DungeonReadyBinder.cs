@@ -17,6 +17,8 @@ namespace AstralOath.Client.Dungeons
         public DungeonReadyBinder(DungeonReady view,ILocaleService locale,DungeonUiServices services,Func<Task> back)
         {this.view=view;this.locale=locale;this.services=services;this.back=back;}
         sealed class Loaded {public DungeonHeroDto[] Heroes;public DungeonSquadsDto Squads;public DungeonPageDto Page;public DungeonEnemyDto[] Enemies;}
+        // BindingScope scope 管理页面生命周期，DungeonStageDto selected 是所选关卡。
+        // 返回 Task，加载队伍和敌情并在首次进入空队伍时询问是否自动配置。
         public async Task OpenAsync(BindingScope scope,DungeonStageDto selected)
         {
             double started=Time.realtimeSinceStartupAsDouble;
@@ -36,6 +38,9 @@ namespace AstralOath.Client.Dungeons
             var status=view.Get<GameText>("status");
             var map=view.Get<BindingMap>("formation");map.gameObject.SetActive(false);
             var toggle=view.Get<GameButton>("rosterToggle");toggle.interactable=false;
+            var teamNotice=new GameToastBinder(GameToast.ForInstance(view.Get<GameObject>("teamNotice")));
+            view.Get<GameText>("toggleLabel").text=locale.Resolve("dungeon.manageTeam");
+            rosterVisible=false;detailFade=null;
             var sweepButton=view.Get<GameButton>("sweep");sweepButton.gameObject.SetActive(false);
             view.Get<GameText>("sweepLabel").text=locale.Resolve("dungeon.sweep.action");
             view.Get<GameButton>("back").BindBack(scope,Back);
@@ -94,9 +99,11 @@ namespace AstralOath.Client.Dungeons
                 InspectHero=services.InspectHero==null?null:(h,ct)=>services.InspectHero(heroes.First(x=>x.instanceId==h.instanceId),ct),
                 BindPortrait=services.BindFormationPortrait,BindFilter=services.BindFormationFilter,
                 ShowEffects=ids=>ShowEffects(ids,heroes),
+                AlreadyAssigned=()=>teamNotice.Show(locale.Resolve("dungeon.alreadyAssigned"),scope),
                 IsRosterVisible=()=>rosterVisible,RevealRoster=()=>{rosterVisible=true;Panels();}
             });
-            await controller.OpenAsync(scope,records,FormationRows(loaded.Squads));
+            var rows=FormationRows(loaded.Squads);
+            await controller.OpenAsync(scope,records,rows);
             var icon=view.Get<Image>("sweepIcon");
             void RefreshSweep()
             {
@@ -115,7 +122,12 @@ namespace AstralOath.Client.Dungeons
             // GameButton restores the availability observed at Bind after each click.
             toggle.interactable=true;
             toggle.Bind(scope,_=>{rosterVisible=!rosterVisible;Panels();return Task.CompletedTask;});
-            status.text="";rosterVisible=false;detailFade=null;Panels();
+            view.Get<GameButton>("dismissRoster").Bind(scope,_=>
+            {
+                if(rosterVisible){rosterVisible=false;Panels();}
+                return Task.CompletedTask;
+            });
+            status.text="";Panels();
             var info=view.Get<GameObject>("infoPanel").GetComponent<CanvasGroup>();
             var list=map.Require<ScrollRect>("list").transform.parent.GetComponent<CanvasGroup>();
             var action=map.Require<GameButton>("rosterAction").GetComponent<CanvasGroup>();
@@ -126,6 +138,36 @@ namespace AstralOath.Client.Dungeons
             });
             info.alpha=1f;
             scope.Add(()=>detailFade=null);
+            var selectedRow=rows.squads.FirstOrDefault(row=>row.number==rows.selectedSquad)??rows.squads[0];
+            if(records.Length>0&&selectedRow.heroInstanceIds.All(string.IsNullOrEmpty))
+            {
+                // 共用备战页的确认弹板，自动配置不触发扫荡请求，也不在队签切换时反复打断。
+                OpenPanel("sweep",(panel,owner)=>
+                {
+                    panel.Require<GameText>("title").text=locale.Resolve("dungeon.autoTeam");
+                    panel.Require<GameText>("summary").text=locale.Resolve("dungeon.autoTeamPrompt");
+                    panel.Require<GameText>("closeHint").text="";
+                    var banner=(RectTransform)panel.Require<BindingMap>("banner").transform;
+                    banner.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,564);
+                    panel.Require<BindingMap>("quantity").gameObject.SetActive(false);
+                    panel.Require<GameText>("cost").gameObject.SetActive(false);
+                    var cancel=panel.Require<GameButton>("cancel");
+                    var confirm=panel.Require<GameButton>("confirm");
+                    cancel.gameObject.SetActive(true);confirm.gameObject.SetActive(true);
+                    cancel.interactable=confirm.interactable=true;
+                    var cr=(RectTransform)cancel.transform;
+                    cr.anchoredPosition=new Vector2(-((RectTransform)confirm.transform).anchoredPosition.x,cr.anchoredPosition.y);
+                    panel.Require<GameText>("cancelLabel").text=locale.Resolve("dungeon.cancel");
+                    panel.Require<GameText>("confirmLabel").text=locale.Resolve("dungeon.confirm");
+                    cancel.BindBack(owner,()=>{overlays.CloseOverlay("sweep");return Task.CompletedTask;});
+                    confirm.BindBack(owner,async ()=>
+                    {
+                        overlays.CloseOverlay("sweep");
+                        if(await controller.FillEmptyTeamAsync()&&!scope.Token.IsCancellationRequested)
+                            teamNotice.Show(locale.Resolve("dungeon.autoTeamDone"),scope);
+                    });
+                });
+            }
             if(Debug.isDebugBuild)
             {
                 static string Ms(double value)=>(value*1000d).ToString("F0",System.Globalization.CultureInfo.InvariantCulture);
@@ -134,16 +176,13 @@ namespace AstralOath.Client.Dungeons
             }
         }
         static FormationSquads FormationRows(DungeonSquadsDto rows)=>new FormationSquads{selectedSquad=rows.selectedSquad,maximumSquads=rows.maximumSquads,squads=rows.squads.Select(s=>new FormationSquad{number=s.number,name=s.name,heroInstanceIds=DungeonSelection.CopySlots(s.heroInstanceIds)}).ToArray()};
+        // 无参，返回 void。切换右侧敌情和名册，只有名册打开时让背景响应收起操作。
         void Panels()
         {
             var panel=view.Get<GameObject>("infoPanel");
             var previous=detailFade==null?1f:panel.GetComponent<CanvasGroup>().alpha;
             DungeonUiBits.Visible(panel,!rosterVisible);
-            // The details panel and the common roster have different header controls.
-            // Keep the collapse button in its own space to the left of the sort button.
-            var toggle=(RectTransform)view.Get<GameButton>("rosterToggle").transform;
-            toggle.anchoredPosition=new Vector2(rosterVisible?445:895,405);
-            view.Get<GameText>("toggleLabel").text=locale.Resolve(rosterVisible?"dungeon.hideRoster":"dungeon.showRoster");
+            view.Get<GameButton>("dismissRoster").targetGraphic.raycastTarget=rosterVisible;
             formation?.SetRosterVisible(rosterVisible);
             if(detailFade!=null)
             {
@@ -174,7 +213,13 @@ namespace AstralOath.Client.Dungeons
                 BindEnemy(row,enemy,scope);
             }
         }
-        async Task Back(){if(sweep?.Busy==true||overlays.TryCloseOverlay())return;await back();}
+        // 无参，返回 Task。返回时依次关闭弹板、收起管理界面、退出备战页面。
+        async Task Back()
+        {
+            if(sweep?.Busy==true||overlays.TryCloseOverlay())return;
+            if(rosterVisible){rosterVisible=false;Panels();return;}
+            await back();
+        }
         public void ShowInventoryWarning()
         {
             if (sweep != null) OpenPanel("sweep", sweep.OpenInventoryWarning);
@@ -216,12 +261,15 @@ namespace AstralOath.Client.Dungeons
             catch(OperationCanceledException)when(scope.Token.IsCancellationRequested){}
             catch(Exception error){Debug.LogException(error);}
         }
+        // DungeonStageDto stage 是当前关卡，DungeonEnemyDto[] enemies 为敌人列表。
+        // 返回 void。展示首领攻略并让主头像和其他敌人的头像共用敌人详情入口。
         void ShowBossGuide(DungeonStageDto stage,DungeonEnemyDto[] enemies)
         {
             if(enemies==null||enemies.Length==0)return;var boss=enemies.FirstOrDefault(e=>e.isBoss)??enemies[0];
             OpenPanel("boss",(map,scope)=>
             {
                 map.Require<GameText>("title").text=locale.Resolve("dungeon.bossGuide");map.Require<GameText>("bossName").text=boss.name;
+                BindEnemy(map.Require<BindingMap>("boss"),boss,scope);
                 DungeonUiBits.Sprite(map.Require<BindingMap>("boss").Require<Image>("face"),boss.face);map.Require<BindingMap>("boss").Require<Image>("bossFrame").gameObject.SetActive(boss.isBoss);DungeonUiBits.Sprite(map.Require<Image>("element"),boss.elementIcon);DungeonUiBits.Sprite(map.Require<Image>("role"),boss.roleIcon);
                 var level=map.Require<GameText>("level");
                 // The 58-wide guide slot fits all three HeroLevelDigits glyphs at native size.

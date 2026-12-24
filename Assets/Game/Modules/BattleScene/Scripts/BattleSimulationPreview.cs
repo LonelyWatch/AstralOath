@@ -205,7 +205,7 @@ namespace AstralOath.Client.BattleScene
             presentationRoster=new BattlePresentationRoster(Snapshot);
             entering = online != null;
             ai = new BattleAiPolicy(catalog);
-            // Online snapshots do not include individual enhancement ranks. Only rule out
+            // Older snapshots can omit individual enhancement ranks. Only rule out
             // casts that are impossible even at maximum discount. The server checks the rank.
             maximumCostDiscount = catalog.enhancements.Where(row => row.kind == "resource_cost")
                 .GroupBy(row => row.skillId).ToDictionary(group => group.Key, group => group.Sum(row => row.value));
@@ -2036,6 +2036,7 @@ namespace AstralOath.Client.BattleScene
             return sprites.GetValueOrDefault(Path.GetFileNameWithoutExtension(path));
         }
 
+        // 按单位快照 unit 的实际强化等级展示 slot 槽位技能。image 为技能定位图标，detailRow 标记精简说明。返回 void。
         private void InspectSkill(BattleUnitSnapshot unit, int slot, Image image, bool detailRow)
         {
             if (inspection == null || IsPaused || cinematicVisible || unit == null || slot >= unit.Form.SkillIds.Count ||
@@ -2050,6 +2051,7 @@ namespace AstralOath.Client.BattleScene
             string soul = skill.soulGain > 0 ? string.Format(Label("battle.inspect.soul_gain"), skill.soulGain) : null;
             bool burn = skill.soulBurnCost > 0;
             string upgrades = detailRow ? null : inspectionContent.SkillEnhancements(skill);
+            int rank = unit.SkillRanks != null && unit.SkillRanks.TryGetValue(skill.id, out int current) ? current : 0;
             var variant = SkillVariantForUnit(skill, unit);
             var icon = SkillIcon(skill, variant);
             // The local preview uses the catalog's roster. Online snapshots and old recordings
@@ -2067,7 +2069,7 @@ namespace AstralOath.Client.BattleScene
                 burnCost: burn ? string.Format(Label("battle.inspect.soul_burn"), skill.soulBurnCost) : null,
                 burnDescription: burn ? inspectionContent.SkillBurnDescription(skill) : null,
                 upgrades: string.IsNullOrEmpty(upgrades) ? null : "<color=#ff7800>" +
-                    Label("battle.inspect.enhancement_header") + "</color>\n" + upgrades);
+                    Label("battle.inspect.enhancement_header") + "</color>\n" + upgrades, upgradeRank: rank);
             var related = inspectionContent.SkillAuxiliaryEffectsAtAwakening(skill, awakenings).Select(effect =>
                 effect.Status is BattleStatusKind kind ? StatusCard(kind, effect.Title, effect.Description, null)
                     : InfoPanelBinder.Card.Related(null,effect.Title,effect.Description,false)).ToArray();

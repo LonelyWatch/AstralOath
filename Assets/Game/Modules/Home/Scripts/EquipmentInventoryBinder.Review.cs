@@ -27,6 +27,7 @@ namespace AstralOath.Client.Home
 
         private void PaintEquipmentLock(BindingMap column, EquipmentInventoryItem item)
         {
+            if (column == bagPane) column.Require<GameButton>("delete").interactable = CanSell(item);
             var button = column.Require<GameButton>("lock");
             button.interactable = !loadFailed && !busy;
             var plate = button.GetComponent<Image>();

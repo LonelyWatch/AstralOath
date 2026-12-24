@@ -40,11 +40,14 @@ namespace AstralOath.Client.Tests
             SaveSquad = (row, _) => Task.FromResult(Squads(row.heroInstanceIds)), AddSquad=_=>Task.FromResult(new DungeonSquadsDto{selectedSquad=2,squads=new[]{new DungeonSquadDto{number=1,name="Squad1",heroInstanceIds=new[]{"a","","",""}},new DungeonSquadDto{number=2,name="Squad2",heroInstanceIds=new string[4]}}}), Start = (_, __, ___) => Task.CompletedTask,
             CreateFormationRendering=(_,__,___)=>Task.FromResult(new FormationRendering{ShowTeam=ids=>displayedSlots=(string[])ids.Clone()})
         };
+        // string name 是实际预制名。返回 BindingMap，编辑态关闭提示音源，保留提示显示及所有按钮逻辑。
         BindingMap Page(string name)
         {
             root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(DungeonPrefabTestsPath + name + ".prefab"));
             ((RectTransform)root.transform).sizeDelta = new Vector2(1920, 1080);
-            scope = new BindingScope(CancellationToken.None); return root.GetComponent<BindingMap>();
+            var map=root.GetComponent<BindingMap>();
+            if(name=="DungeonReady")GameToast.ForInstance(map.Require<GameObject>("teamNotice")).Sound.enabled=false;
+            scope = new BindingScope(CancellationToken.None); return map;
         }
         const string DungeonPrefabTestsPath = "Assets/Game/Modules/Dungeons/Res/Prefab/";
         [TearDown] public void Close() { scope?.Dispose(); scope = null; if (root) Object.DestroyImmediate(root); }
@@ -260,7 +263,9 @@ namespace AstralOath.Client.Tests
             fail=false;shared.Require<GameButton>("confirm").onClick.Invoke();await Task.Delay(10);
             Assert.That(submitted,Is.EqualTo(new[]{"a","c","",""}));
         }
+        // 无参。返回 IEnumerator，验证副本名册保持黄色加号，已上阵实例只能从场上专用减号卸下。
         [UnityTest] public IEnumerator AnotherTemplateCopyReplacesTheOriginalAndPanelsCanToggleTwice() => Run(Duplicate());
+        // 无参。返回 Task，在左右切换和重复点击后核对保存次数和队伍快照。
         async Task Duplicate()
         {
             var map=Page("DungeonReady");var services=Services();int saves=0;
@@ -277,13 +282,124 @@ namespace AstralOath.Client.Tests
                 Assert.That(details.interactable,Is.EqualTo(i%2==1));
                 Assert.That(details.blocksRaycasts,Is.EqualTo(i%2==1));
                 Assert.That(map.Require<GameText>("toggleLabel").text,
-                    Is.EqualTo(i%2==1?"dungeon.showRoster":"dungeon.hideRoster"));
+                    Is.EqualTo("dungeon.manageTeam"));
             }
             Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();
             Assert.That(saves,Is.EqualTo(1));Assert.That(displayedSlots,Is.EqualTo(new[]{"b","","",""}));
             Assert.That(DungeonSelection.IsValid(displayedSlots,Heroes),Is.True);
             map.Require<GameButton>("rosterToggle").onClick.Invoke();map.Require<GameButton>("rosterToggle").onClick.Invoke();
-            Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();Assert.That(saves,Is.EqualTo(2));Assert.That(displayedSlots,Is.EqualTo(new[]{"","","",""}),"Reopening the roster must retain the same add/remove binding.");
+            Focus(shared,"A2");shared.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Yield();
+            Assert.That(saves,Is.EqualTo(1));
+            var notice=GameToast.ForInstance(map.Require<GameObject>("teamNotice"));
+            Assert.That(notice.Root.activeInHierarchy,Is.True);
+            Assert.That(notice.Message.text,Is.EqualTo("dungeon.alreadyAssigned"));
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"b","","",""}));
+            Assert.That(shared.Require<GameButton>("rosterAction").image.sprite,Is.SameAs(shared.Require<Image>("addIcon").sprite));
+            shared.Require<GameButton>("position0").onClick.Invoke();
+            shared.Require<GameButton>("remove0").onClick.Invoke();
+            Assert.That(saves,Is.EqualTo(2));Assert.That(displayedSlots,Is.EqualTo(new[]{"","","",""}));
+        }
+        // 无参。返回 IEnumerator，覆盖选中已有成员、空位、满队替换与外部返回。
+        [UnityTest] public IEnumerator ManageSeatsBeforeLeavingTheStage() => Run(ManageSeats());
+        // 无参。返回 Task，核对每一步只有明确确认换位或替换才会写入。
+        async Task ManageSeats()
+        {
+            var map=Page("DungeonReady");var services=Services();int saves=0,backs=0;
+            services.ReadHeroes=_=>Task.FromResult(Heroes.Concat(new[]{
+                new DungeonHeroDto{instanceId="d",templateId="d",name="D",stars=4},
+                new DungeonHeroDto{instanceId="e",templateId="e",name="E",stars=4},
+                new DungeonHeroDto{instanceId="f",templateId="f",name="F",stars=4}}).ToArray());
+            services.ReadSquads=_=>Task.FromResult(Squads("a","c","d",""));
+            services.SaveSquad=(row,_)=>{saves++;return Task.FromResult(Squads(row.heroInstanceIds));};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>{backs++;return Task.CompletedTask;}).OpenAsync(scope,Stage);
+            var shared=map.Require<BindingMap>("formation");
+            var info=map.Require<GameObject>("infoPanel").GetComponent<CanvasGroup>();
+            var back=map.Require<GameButton>("back");
+            shared.Require<GameButton>("position0").onClick.Invoke();
+            Assert.That(info.interactable,Is.False);
+            Assert.That(shared.Require<GameButton>("remove0").gameObject.activeInHierarchy,Is.True);
+            shared.Require<GameButton>("change1").onClick.Invoke();
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"c","a","d",""}));
+            map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            shared.Require<GameButton>("position3").onClick.Invoke();
+            Assert.That(info.interactable,Is.False);
+            Assert.That(saves,Is.EqualTo(1));
+            Focus(shared,"E");shared.Require<GameButton>("rosterAction").onClick.Invoke();
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"c","a","d","e"}));
+            Focus(shared,"F");shared.Require<GameButton>("rosterAction").onClick.Invoke();
+            for(int index=0;index<4;index++)Assert.That(shared.Require<GameButton>("change"+index).gameObject.activeInHierarchy,Is.True);
+            Assert.That(saves,Is.EqualTo(2));
+            back.onClick.Invoke();
+            Assert.That(backs,Is.Zero);
+            Assert.That(info.interactable,Is.True);
+            Assert.That(shared.Require<GameButton>("change0").gameObject.activeInHierarchy,Is.False);
+            map.Require<GameButton>("rosterToggle").onClick.Invoke();
+            Focus(shared,"F");shared.Require<GameButton>("rosterAction").onClick.Invoke();
+            shared.Require<GameButton>("change2").onClick.Invoke();
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"c","a","f","e"}));
+            Assert.That(saves,Is.EqualTo(3));
+            back.onClick.Invoke();back.onClick.Invoke();Assert.That(backs,Is.EqualTo(1));
+        }
+
+        // 无参。返回 IEnumerator，检查空队进入时取消及确认分别如何保存英雄。
+        [UnityTest] public IEnumerator EmptyTeamAsksBeforeAutoFilling() => Run(AutoFill());
+        // 无参。返回 Task，确保自动配队不写入重复英雄，也不影响其他队伍。
+        async Task AutoFill()
+        {
+            var map=Page("DungeonReady");var services=Services();int saves=0;
+            services.ReadSquads=_=>Task.FromResult(Squads("","","",""));
+            services.ReadHeroes=_=>Task.FromResult(Heroes.Select(h=>new DungeonHeroDto{
+                name=h.name,instanceId=h.instanceId,templateId=h.templateId,stars=h.stars,combatPower=h.level}).ToArray());
+            services.SaveSquad=(row,_)=>{saves++;return Task.FromResult(Squads(row.heroInstanceIds));};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
+            var panel=map.Require<BindingMap>("sweepPanel");
+            Assert.That(panel.gameObject.activeInHierarchy,Is.True);
+            Assert.That(panel.Require<GameText>("title").text,Is.EqualTo("dungeon.autoTeam"));
+            Assert.That(saves,Is.Zero);
+            panel.Require<GameButton>("confirm").FeedbackSound=GameUiFeedback.Sound.Silent;
+            panel.Require<GameButton>("confirm").onClick.Invoke();await Task.Yield();
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"b","c","",""}));
+            Assert.That(saves,Is.EqualTo(1));Assert.That(panel.gameObject.activeSelf,Is.False);
+            Assert.That(GameToast.ForInstance(map.Require<GameObject>("teamNotice")).Message.text,Is.EqualTo("dungeon.autoTeamDone"));
+        }
+        // 无参。返回 IEnumerator，确认取消自动配置后列表为空，扫荡按钮仍打开扫荡说明。
+        [UnityTest] public IEnumerator CancelAutoTeamPreservesTheEmptyTeamAndSweepAction() => Run(CancelAutoFill());
+        // 无参。返回 Task，断言自动配置和扫荡的共用弹板不会串用回调或意外保存。
+        async Task CancelAutoFill()
+        {
+            var map=Page("DungeonReady");var services=Services();int saves=0;
+            services.ReadSquads=_=>Task.FromResult(Squads("","","",""));
+            services.SaveSquad=(row,_)=>{saves++;return Task.FromResult(Squads(row.heroInstanceIds));};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
+            var panel=map.Require<BindingMap>("sweepPanel");
+            panel.Require<GameButton>("cancel").FeedbackSound=GameUiFeedback.Sound.Silent;
+            panel.Require<GameButton>("cancel").onClick.Invoke();
+            Assert.That(panel.gameObject.activeInHierarchy,Is.False);
+            Assert.That(displayedSlots,Is.EqualTo(new[]{"","","",""}));
+            var sweep=map.Require<GameButton>("sweep");
+            sweep.FeedbackSound=GameUiFeedback.Sound.Silent;sweep.onClick.Invoke();
+            Assert.That(panel.Require<GameText>("title").text,Is.EqualTo("dungeon.sweep.title"));
+            Assert.That(panel.Require<GameText>("summary").text,Is.EqualTo("dungeon.sweep.unavailable"));
+            Assert.That(saves,Is.Zero);
+        }
+        // 无参。返回 IEnumerator，核对关卡敌人、攻略主头像和其他敌人均进入对应详情。
+        [UnityTest] public IEnumerator EnemyAndGuideAvatarsRouteToTheCorrespondingEnemy() => Run(InspectGuide());
+        // 无参。返回 Task，逐个点击敌方头像并检查关闭攻略后仍留在备战。
+        async Task InspectGuide()
+        {
+            var map=Page("DungeonReady");var services=Services();DungeonEnemyDto inspected=null;
+            var boss=new DungeonEnemyDto{id="boss",name="Boss",level=10,isBoss=true};
+            var other=new DungeonEnemyDto{id="support",name="Other",level=5};
+            services.ReadEnemies=(_,__)=>Task.FromResult(new[]{other,boss});
+            services.InspectEnemy=(enemy,_)=>{inspected=enemy;return Task.CompletedTask;};
+            await new DungeonReadyBinder(new DungeonReady(map),new Locale(),services,()=>Task.CompletedTask).OpenAsync(scope,Stage);
+            Named("Enemy0").Require<GameButton>("button").onClick.Invoke();Assert.That(inspected,Is.SameAs(boss));
+            Named("Enemy1").Require<GameButton>("button").onClick.Invoke();Assert.That(inspected,Is.SameAs(other));
+            var open=map.Require<GameButton>("bossGuide");open.FeedbackSound=GameUiFeedback.Sound.Silent;open.onClick.Invoke();
+            var guide=map.Require<BindingMap>("bossPanel");Assert.That(guide.gameObject.activeInHierarchy,Is.True);
+            guide.Require<BindingMap>("boss").Require<GameButton>("button").onClick.Invoke();Assert.That(inspected,Is.SameAs(boss));
+            Named("OtherEnemy0").Require<GameButton>("button").onClick.Invoke();Assert.That(inspected,Is.SameAs(other));
+            map.Require<GameButton>("back").onClick.Invoke();Assert.That(guide.gameObject.activeInHierarchy,Is.False);
         }
         [UnityTest] public IEnumerator SelectingAnotherSquadUpdatesTheFormationAndOnlyItsOwnSelectionMaps() => Run(SwitchSquad());
         async Task SwitchSquad()

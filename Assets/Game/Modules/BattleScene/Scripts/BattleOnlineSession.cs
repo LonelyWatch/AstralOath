@@ -539,6 +539,7 @@ namespace AstralOath.Client.BattleScene
                 (long)totals["healing"], (int)totals["kills"], (int)totals["debuffs"], (int)totals["buffs"],
                 (int)totals["revives"], (int)totals["firstTurn"]);
 
+        // 读取服务端单位数据 row 和当前狂热阶段 frenzy，返回 BattleUnitSnapshot。旧录像可省略技能强化等级。
         private BattleUnitSnapshot ReadUnit(JObject row,BattleFrenzyStage frenzy=null)
         {
             bool monster=!heroes.TryGetValue((string)row["definitionId"], out var hero);
@@ -584,11 +585,13 @@ namespace AstralOath.Client.BattleScene
                     (int)row["currentHealth"],(int)row["readinessBp"],cooldowns,statuses,(int)row["injuryAmount"],(int)row["openingAttackBonus"],
                     (bool?)row["isExtinct"]??false,(bool?)row["lethalProtectionConsumed"]??false,contribution,frenzy);
             }
+            var ranks=(row["skillRanks"] as JObject)?.Properties()
+                .ToDictionary(item=>item.Name,item=>(int)item.Value,StringComparer.Ordinal);
             return BattlePresentationWire.Unit((string)row["instanceId"],hero,(int)row["level"],element,position,body,stats,
                 (int)row["currentHealth"], (int)row["readinessBp"],
                 cooldowns,statuses,(int?)(row["resource"] as JObject)?["amount"] ?? 0,
                 (int)row["injuryAmount"], (int)row["openingAttackBonus"], (bool?)row["isExtinct"] ?? false,
-                (bool?)row["lethalProtectionConsumed"] ?? false, contribution, frenzy);
+                (bool?)row["lethalProtectionConsumed"] ?? false, contribution, frenzy, ranks);
         }
 
         private static BattleFrenzySnapshot ReadFrenzy(JObject row)

@@ -56,6 +56,14 @@
 
 向 `POST /api/inventory/equipment/actions` 提交 `action=lock` 或 `action=unlock`、`requestId`、装备 `instanceId` 和 `expectedVersion`。服务端在库存事务内核对玩家、区服、实例和版本，只在锁定状态变化时增加版本并记录审计。上锁后仍可穿戴、卸下和强化。客户端超时后拉取最新库存核对状态。归属校验、重试和已穿戴装备的回归用例见 [EquipmentInventoryTests](../../Tests/EquipmentInventoryTests.cs)。
 
+## 背包出售装备
+
+背包每个实例随快照返回 saleGold、salePowder 和 salePowderKind。向 `POST /api/inventory/equipment/actions` 提交 action=sell、requestId、instanceId、slot 和 expectedVersion。金额仅取服务端报价。服务端先锁定库存所有者，核对版本、装备归属、部位、锁定状态和穿戴关系。删除装备、入账、审计和保存回执同事务完成。同请求重试只读取回执。过期报价需重新确认。
+
+金币取装备等级基础表与品质倍率的乘积并向下取整。武器、头盔、铠甲和鞋子返还 ma_est1e，项链与戒指返还 ma_est1j。[国服更新公告](https://news.zlongame.com/jx/e7Notice/20230912/17558.html)给出等级和累计强化经验两个因素，后续[粉末合并说明](https://www.taptap.cn/moment/795381805812286792)区分装备和饰品。未找到官方逐级粉末表。
+
+当前项目在 OwnedEquipment.QuoteSale 估算粉末。基础值为 (239 + 6 × 装备等级) × 7 / 1000 取整，另加累计经验 × 391 / 82032 取整。依据是[85 级基础实测](https://www.reddit.com/r/EpicSeven/comments/1kesu4n)和[玩家报告的 +15 数量](https://www.reddit.com/r/EpicSeven/comments/1nnfff6)，后者按本项目 85 级传说装备的满强化经验换算。中间档及其他等级待逐项实测。以后取得权威表，应同步更新报价和用例。
+
 ## 普通装备强化
 
 普通装备强化从 `Config/Equipment/EnhanceRules.json` 经 `Tools/Config/GeneratEquiEnhan3CEA.py` 生成目录。当前支持 30/44/58/70/75/78/85 五品质六部位，90 级仅核对曲线。生成文件不手改，原值与推算边界见 [强化专题](../../../Docs/Development/EquipmentEnhancement.md)。

@@ -146,6 +146,8 @@ namespace AstralOath.Client.FoundationDemo
                 };
                 Task Back()=>ShowDungeons(scope.Token,stage,quick:true);
                 var ready=new DungeonReadyBinder(view,copy,services,Back);
+                helpShortcut=()=>"infounit1_6";
+                scope.Add(()=>helpShortcut=null);
                 await ready.OpenAsync(scope,stage);
                 if(inventoryFull && !scope.Token.IsCancellationRequested)ready.ShowInventoryWarning();
                 // Keep the existing curtain until the initial actors have actually drawn.
@@ -220,7 +222,7 @@ namespace AstralOath.Client.FoundationDemo
                     FormationPresenter.BindFilter(map,formationArt??throw new InvalidOperationException("Formation art is not ready."),copy,coordinator,scope,changed,ConfigureFormationSets),
                 BindFormationPortrait=async(hero,image,scope)=>
                     await FormationPresenter.BindPortrait(hero,image,await pages.CharacterArt.Get(),scope),
-                InspectHero=(hero,ct)=>OpenCatalogInformationAsync(true,hero.templateId,ct,hero.level,hero.stars,hero.awakenings),
+                InspectHero=(hero,ct)=>OpenCatalogInformationAsync(true,hero.templateId,ct,hero.level,hero.stars,hero.awakenings,heroInstanceId:hero.instanceId),
                 RewardIcon=art.Material,RewardFrame=art.FrameForItem,
                 InspectItem=(item,anchor,scope)=>InspectDungeonItem(item,anchor,scope,art,copy),
                 OpenInventory=OpenDungeonInventory,

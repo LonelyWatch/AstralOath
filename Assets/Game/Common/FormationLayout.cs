@@ -114,6 +114,7 @@ namespace AstralOath.Client.Common
             if (bar.GetSiblingIndex()>level.GetSiblingIndex()) bar.SetSiblingIndex(level.GetSiblingIndex());
         }
 
+        // 无参数，返回 void。按布局模式排列侧栏、站位和操作区。滚动队签中的加队行由列表驱动。
         public void Arrange()
         {
             if(applying||!bindings||!DirectoryLayout.CanWrite(this))return;
@@ -140,9 +141,17 @@ namespace AstralOath.Client.Common
                 var rule=Find(navigation,"List end");
                 Box(rule,pve?0:.113f,pve?.834f:.824f,pve?1:.774f,pve?.012f:.017f,true);
                 var add=Button("addSquad");
-                Box(add,0,pve?.838f:.831f,1,.159f,true);
-                Box(Find(add,"Add"),.35f,.11f,.30f,.38f);
-                Box(Find(add,"Add squad"),.02f,pve?.53f:.49f,.96f,.35f);
+                if(pve&&add.parent==squads.content)
+                {
+                    Box(Find(add,"Add"),.05f,.32f,.20f,.36f);
+                    Box(Find(add,"Add squad"),.25f,.08f,.74f,.84f);
+                }
+                else
+                {
+                    Box(add,0,pve?.838f:.831f,1,.159f,true);
+                    Box(Find(add,"Add"),.35f,.11f,.30f,.38f);
+                    Box(Find(add,"Add squad"),.02f,pve?.53f:.49f,.96f,.35f);
+                }
                 var list=bindings.Require<ScrollRect>("list");var roster=(RectTransform)list.transform.parent;
                 Box(roster,pve?.706f:.817f,.092f,pve?.294f:.183f,.908f,false,true,1);Box((RectTransform)list.transform,0,.074f,1,.926f);
                 if (pve) ArrangeReadyTools(Button("sort"), Button("search"));
@@ -183,7 +192,11 @@ namespace AstralOath.Client.Common
                 {
                     headsPlaced=true;
                     Box(footer,.128f,.848f,.55f,.145f,false,false,.5f,0);
-                    Box(symbol,0,.14f,.105f,.73f);Box(Find(footer,"Combat power"),.13f,.08f,.43f,.25f);Box(Find(footer,"Team symbol"),.105f,.10f,.035f,.19f);Box(power,.13f,.32f,.55f,.55f);Box(bindings.Require<GameText>("feedback").rectTransform,.69f,.1f,.28f,.8f);
+                    Box(symbol,0,.14f,.105f,.73f);
+                    Box(Find(footer,"Team symbol"),.112f,.10f,.032f,.19f);
+                    Box(Find(footer,"Combat power"),.15f,.08f,.43f,.25f);
+                    Box(power,.13f,.32f,.55f,.55f);
+                    Box(bindings.Require<GameText>("feedback").rectTransform,.69f,.1f,.28f,.8f);
                     for(int i=0;i<4;i++)bindings.Require<RawImage>("allyModel"+i).rectTransform.localScale=Vector3.one*1.20f;
                 }
                 var pen=Button("rename");Box(Find(pen,"Quill"),.10f,.10f,.80f,.80f);

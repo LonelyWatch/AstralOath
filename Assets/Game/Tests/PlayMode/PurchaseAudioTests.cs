@@ -36,7 +36,7 @@ namespace AstralOath.Client.Tests
             public string Resolve(string key) => key;
         }
 
-        sealed class LocalAssets : IAssetService
+        internal sealed class LocalAssets : IAssetService
         {
             internal readonly AudioClip Cue = Assets.LoadAssetAtPath<AudioClip>(
                 "Assets/Game/Modules/Mail/Res/Sounds/SingleReward.wav");

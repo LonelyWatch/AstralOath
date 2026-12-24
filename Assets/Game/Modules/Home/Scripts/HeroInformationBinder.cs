@@ -11,7 +11,9 @@ namespace AstralOath.Client.Home
 {
     public sealed class HeroInformationBinder
     {
-        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, CharacterUiArt characterArt, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0)
+        // 构建英雄信息页。view 为界面，hero、characterArt 指定模板和美术，locale 指定语言，scope、close 控制生命周期。
+        // level、instanceStars、awakenings、skillRanks 分别为等级、星数、觉醒及该实例的技能进度。未传技能进度时预览零强化。
+        public HeroInformationBinder(HeroInformation view, HomeHeroArt.Hero hero, CharacterUiArt characterArt, ILocaleService locale, BindingScope scope, Action close, int level=1, int instanceStars=0, int awakenings=0, HeroGrowthSkill[] skillRanks=null)
         {
             var map=view.Map;
             var dismiss=map.Require<GameButton>("close");
@@ -64,11 +66,12 @@ namespace AstralOath.Client.Home
                 var icon=map.Require<Image>("skillIcon"+i);
                 images.Skill(icon,hero.id,skill.id);
                 map.Require<Image>("skillSoul"+i).enabled=!string.IsNullOrEmpty(skill.burnCost);
+                int rank = skillRanks == null ? 0 : Array.Find(skillRanks, item => item?.skillId == skill.id)?.rank ?? 0;
                 var anchor = icon.rectTransform;
                 GameLongPress hold = null;
                 hold = HoldTooltipBinding.Bind(button.gameObject,scope,()=>
                 {
-                    ShowSkill(inspect,anchor,hero,slot,awakenings,locale,hold,icon.sprite);
+                    ShowSkill(inspect,anchor,hero,slot,awakenings,locale,hold,icon.sprite,rank);
                 });
             }
             view.Show();
@@ -97,21 +100,25 @@ namespace AstralOath.Client.Home
             }
         }
 
+        // 根据 hero 模板、slot 技能槽、awakenings 觉醒数、locale 语言及 upgradeRank 实际强化档数选择技能说明。
+        // panel 为弹板，anchor 为定位点，hold 为长按来源，icon 为技能图标。返回 void。
         internal static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Hero hero, int slot,
-            int awakenings, ILocaleService locale, GameLongPress hold, Sprite icon)
+            int awakenings, ILocaleService locale, GameLongPress hold, Sprite icon, int upgradeRank=0)
         {
             var skill = hero.skills[slot];
             if (hero.id == "c1011" && slot == 1 && awakenings < 3)
             {
                 ShowSkill(panel, anchor, skill, hold, icon, locale.Resolve("battle.skill.c1011.s2.unawakened.description"),
-                    locale.Resolve("battle.inspect.extra_turn.name"));
+                    locale.Resolve("battle.inspect.extra_turn.name"), upgradeRank);
                 return;
             }
-            ShowSkill(panel, anchor, skill, hold, icon);
+            ShowSkill(panel, anchor, skill, hold, icon, upgradeRank:upgradeRank);
         }
 
+        // 在 panel 的 anchor 处显示 skill、icon 和 upgradeRank 对应的强化效果，hold 为长按来源。
+        // description 可覆盖描述，hiddenMechanic 可排除未觉醒机制。返回 void。
         internal static void ShowSkill(InspectionPanel panel, RectTransform anchor, HomeHeroArt.Skill skill,
-            GameLongPress hold, Sprite icon, string description = null, string hiddenMechanic = null)
+            GameLongPress hold, Sprite icon, string description = null, string hiddenMechanic = null, int upgradeRank=0)
         {
             var related = skill.effects ?? Array.Empty<HomeHeroArt.RelatedEffect>();
             if (hiddenMechanic != null)
@@ -120,7 +127,7 @@ namespace AstralOath.Client.Home
                 effect=>InfoPanelBinder.Card.Related(effect.icon,effect.name,effect.description,effect.isStatus,effect.debuff));
             panel.ShowSkill(anchor,new InfoPanelBinder.Card(icon,skill.name,description ?? skill.description,
                 soul:skill.soul,cooldown:skill.cooldown,burnTitle:skill.burnTitle,burnCost:skill.burnCost,
-                burnDescription:skill.burnDescription,upgrades:skill.upgrades),effects,preferRight:true,hold:hold);
+                burnDescription:skill.burnDescription,upgrades:skill.upgrades,upgradeRank:upgradeRank),effects,preferRight:true,hold:hold);
         }
     }
 }

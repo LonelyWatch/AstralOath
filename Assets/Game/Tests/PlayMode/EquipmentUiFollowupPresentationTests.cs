@@ -14,6 +14,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
@@ -256,6 +257,23 @@ namespace AstralOath.Client.Tests
             public void Dispose() { scope.Dispose(); Object.Destroy(Root); }
         }
 
+        // 仅替换测试 HTTP 传输。仍走正式按钮、序列化、回执校验和刷新，不接触真实背包。
+        private sealed class SaleReceipt : HttpMessageHandler
+        {
+            internal int Calls;
+            internal string Body, Route, Reply;
+
+            /// <summary>记录 request 发出的售卖动作，token 控制取消，返回 Task&lt;HttpResponseMessage&gt; 包含剩余的已穿戴装备。</summary>
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                Calls++;
+                Body = await request.Content.ReadAsStringAsync();
+                Route = request.Method + " " + request.RequestUri.AbsolutePath;
+                return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(Reply) };
+            }
+        }
+
         private sealed class Inventory : IDisposable
         {
             internal readonly GameObject Root;
@@ -263,7 +281,9 @@ namespace AstralOath.Client.Tests
             private readonly object binder;
             private readonly BindingScope scope = new BindingScope(CancellationToken.None);
             private readonly EquipmentInventoryApi api;
-            internal Inventory(Capture capture, bool transfer = false)
+            /// <summary>构建背包测试界面。capture 是渲染环境，transfer 指定候选装备是否已被占用，
+            /// sale 可指定售卖回执。构造完成后得到可释放的 Inventory 实例。</summary>
+            internal Inventory(Capture capture, bool transfer = false, SaleReceipt sale = null)
             {
                 Root = capture.Instantiate("HeroInventory");
                 // Keep the fixture focused on the production equipment page and its overlays.
@@ -274,9 +294,23 @@ namespace AstralOath.Client.Tests
                 var hero = new HeroInventoryItem { instanceId = "followup-hero", templateId = "c1001", level = 50, stars = 5 };
                 var snapshot = new EquipmentInventorySnapshot { capacity = 500, used = 2, version = 1,
                     items = new[] { Item(3, hero: hero.instanceId), Item(15, "followup-candidate", transfer ? "donor" : null) }, materials = new EquipmentEnhancementBalances() };
-                // No request can pass authentication; LoadAsync receives an already available fixture snapshot.
+                JsonUtility.FromJsonOverwrite(@"{""saleGold"":25525,""salePowder"":396,""salePowderKind"":""ma_est1e""}", snapshot.items[1]);
+                // 无模拟传输时禁止任何网络请求。
                 api = new EquipmentInventoryApi(new Uri("http://127.0.0.1:1/"),
-                    _ => throw new InvalidOperationException("Network is forbidden in this offline Canvas fixture."), scope.Token);
+                    _ => sale == null ? throw new InvalidOperationException("Network is forbidden in this offline Canvas fixture.") :
+                        Task.FromResult("offline"), scope.Token);
+                if (sale != null)
+                {
+                    hero.instanceId = snapshot.items[0].equippedHeroId = Guid.NewGuid().ToString("N");
+                    snapshot.items[0].instanceId = "00000000000000000000000000000001";
+                    snapshot.items[1].instanceId = "00000000000000000000000000000002";
+                    sale.Reply = JsonUtility.ToJson(new EquipmentInventorySnapshot { capacity = 500, used = 1,
+                        version = 2, items = new[] { snapshot.items[0] }, materials = new EquipmentEnhancementBalances { gold = 25525 } });
+                    api.InventoryChanged += incoming => snapshot = incoming;
+                    var http = typeof(EquipmentInventoryApi).GetField("http", Hidden);
+                    ((HttpClient)http.GetValue(api)).Dispose();
+                    http.SetValue(api, new HttpClient(sale));
+                }
                 var homeArt = AssetDatabase.LoadAssetAtPath<HomeHeroArt>(Home + "Configs/HomeHeroArt.asset");
                 var heroArt = homeArt.heroes.First(row => row.id == "c1001");
                 var type = typeof(HeroInventoryBinder).Assembly.GetType("AstralOath.Client.Home.EquipmentInventoryBinder");
@@ -324,6 +358,73 @@ namespace AstralOath.Client.Tests
             yield return new WaitForSecondsRealtime(.35f);
             Assert.That(dialog.activeSelf,Is.False);
             Assert.That(inventory.Single.Require<GameButton>("equip").IsInteractable(),Is.True);
+        }
+
+        /// <summary>验证选框贴合卡片、穿戴保护、售卖报价与取消。参数无，返回 IEnumerator 让 Unity 逐帧等待界面切换。</summary>
+        [UnityTest, Timeout(30000)]
+        public IEnumerator BagSelectionAndSaleQuote()
+        {
+            using var capture = new Capture();
+            var receipt = new SaleReceipt();
+            using var inventory = new Inventory(capture, sale: receipt);
+            inventory.Bag();
+            var view = new HeroInventory();
+            typeof(UIBaseView).GetMethod("Attach", Hidden).Invoke(view, new object[] { inventory.Root });
+            view.Validate();
+            Canvas.ForceUpdateCanvases();
+            Call(view, "LayoutBagPage");
+            var gear = inventory.Root.GetComponent<BindingMap>().Require<BindingMap>("gearBrowser");
+            var bag = gear.Require<BindingMap>("bagPane");
+            yield return Visible(bag.gameObject);
+            var rows = bag.Require<ScrollRect>("items").content.GetComponentsInChildren<BindingMap>();
+            var current = rows.First(row => row.name == global::AstralOath.Client.Core.NodeLabel.Format("00000000000000000000000000000001"));
+            current.Require<GameButton>("select").onClick.Invoke();
+            var sell = bag.Require<GameButton>("delete");
+            Assert.That(sell.IsInteractable(), Is.False);
+            var candidate = rows.First(row => row.name == global::AstralOath.Client.Core.NodeLabel.Format("00000000000000000000000000000002"));
+            candidate.Require<GameButton>("select").onClick.Invoke();
+            yield return null;
+            capture.Frame("equipment-bag");
+            foreach (var width in new[] { 1400, 2348, 1920 })
+            {
+                capture.Resize(width);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Call(view, "LayoutBagPage");
+                yield return null;
+                if (width != 1920) capture.Frame("equipment-bag-" + width);
+            }
+            var outline = candidate.Require<Image>("highlight");
+            Assert.That(outline.enabled, Is.True);
+            Assert.That(sell.gameObject.activeInHierarchy, Is.True);
+            Assert.That(((RectTransform)sell.transform).rect.width, Is.GreaterThan(0));
+            Assert.That(bag.Require<GameText>("set").richText, Is.True);
+            Assert.That(outline.rectTransform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(bag.Require<GameText>("wearer").gameObject.activeInHierarchy, Is.False);
+            Assert.That(sell.IsInteractable(), Is.True);
+            sell.onClick.Invoke();
+            var dialog = gear.Require<GameObject>("dialog");
+            yield return Visible(dialog);
+            capture.Frame("equipment-sale");
+            var prompt = dialog.GetComponentInChildren<BannerTextLayout>().GetComponent<BindingMap>();
+            Assert.That(prompt.Require<GameText>("title").text, Does.Contain("出售装备"));
+            Assert.That(prompt.Require<GameText>("body").text, Does.Contain("25,525").And.Contain("装备强化粉末").And.Contain("396"));
+            prompt.Require<GameButton>("cancel").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(dialog.activeSelf, Is.False);
+            Assert.That(sell.IsInteractable(), Is.True);
+            Assert.That(receipt.Calls, Is.Zero);
+            sell.onClick.Invoke();
+            yield return Visible(dialog);
+            prompt.Require<GameButton>("confirm").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.55f);
+            Assert.That(receipt.Calls, Is.EqualTo(1));
+            Assert.That(receipt.Route, Is.EqualTo("POST /api/inventory/equipment/actions"));
+            Assert.That(receipt.Body, Does.Contain("\"sell\"").And.Contain("00000000000000000000000000000002").And.Not.Contain("25525"));
+            Assert.That(dialog.activeSelf, Is.False);
+            Assert.That(bag.Require<GameText>("capacity").text, Is.EqualTo("1/500"));
+            Assert.That(sell.IsInteractable(), Is.False);
+            capture.Frame("equipment-sold");
         }
 
         [UnityTest, Timeout(30000)]

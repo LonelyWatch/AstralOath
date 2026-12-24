@@ -32,6 +32,7 @@ namespace AstralOath.Client.Tests
         static DungeonPageDto catalog;
         static DungeonSquadsDto squads;
         public static void Run() => EditorApplication.delayCall += Capture;
+        // 无参，返回 void。按批处理参数驱动真实预制的交互流程，输出画面和控件坐标后退出编辑器。
         static async void Capture()
         {
             try
@@ -114,10 +115,19 @@ namespace AstralOath.Client.Tests
                     common.Require<GameButton>("position0").onClick.Invoke(); await Save("ReadySelected"+size.x);
                     common.Require<GameButton>("change3").onClick.Invoke(); await Save("ReadySwapping"+size.x);
                     await Task.Delay(400);await Save("ReadySwapped"+size.x);
-                    ready.Require<GameButton>("rosterToggle").onClick.Invoke(); await Save("Roster"+size.x);
+                    // 点成员时名册已打开。先收起再用管理队伍入口打开，等交叉淡入结束再记录。
+                    ready.Require<GameButton>("dismissRoster").onClick.Invoke();await Task.Delay(200);
+                    ready.Require<GameButton>("rosterToggle").onClick.Invoke();await Task.Delay(200);await Save("Roster"+size.x);
                     common.Require<ScrollRect>("list").GetComponent<FocusedRosterScroll>().Focus(3); await Save("RosterScrolled"+size.x);
-                    common.Require<GameButton>("rosterAction").onClick.Invoke(); await Save("RosterRemoved"+size.x);
-                    common.Require<GameButton>("rosterAction").onClick.Invoke(); await Save("RosterAdded"+size.x);
+                    GameToast.ForInstance(ready.Require<GameObject>("teamNotice")).Sound.enabled=false;
+                    common.Require<GameButton>("rosterAction").onClick.Invoke();await Task.Delay(300);await Save("RosterAssigned"+size.x);
+                    common.Require<GameButton>("position0").onClick.Invoke();
+                    common.Require<GameButton>("remove0").onClick.Invoke();await Save("RosterRemoved"+size.x);
+                    common.Require<ScrollRect>("list").content.Cast<Transform>().Where(t=>t.gameObject.activeInHierarchy)
+                        .Select(t=>t.GetComponent<BindingMap>()).Single(card=>!card.Require<Image>("pickedIcon").gameObject.activeSelf)
+                        .Require<GameButton>("button").onClick.Invoke();
+                    common.Require<GameButton>("rosterAction").onClick.Invoke();
+                    common.Require<GameButton>("change0").onClick.Invoke();await Save("RosterAdded"+size.x);
                     common.Require<GameButton>("search").onClick.Invoke();await Task.Delay(250);await Save("RosterSearch"+size.x);
                     common.Require<BindingMap>("searchPanel").Require<GameButton>("dismiss").onClick.Invoke();await Task.Delay(250);
                     common.Require<GameButton>("sort").onClick.Invoke();await Task.Delay(250);await Save("RosterFilter"+size.x);
@@ -249,6 +259,7 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // Action<Task<bool>> firstFrame 接收模型首帧是否就绪的异步结果。返回 DungeonUiServices，提供本地截图用账号、敌人和渲染接口。
         static DungeonUiServices Services(Action<Task<bool>> firstFrame = null)
         {
             CharacterUiArt characters=null;
@@ -260,6 +271,7 @@ namespace AstralOath.Client.Tests
                 SaveSquad=(row,_)=>{var saved=squads.squads.First(item=>item.number==row.number);saved.name=row.name;saved.heroInstanceIds=row.heroInstanceIds;return Task.FromResult(squads);},
                 AddSquad=_=>{int number=squads.squads.Length+1;squads.squads=squads.squads.Concat(new[]{new DungeonSquadDto{number=number,name="副本队伍"+number,heroInstanceIds=new string[4]}}).ToArray();squads.selectedSquad=number;return Task.FromResult(squads);},
                 Start=(_,__,___)=>Task.CompletedTask,
+                InspectHero=(_,__)=>Task.CompletedTask,
                 ReadEnemies=(_,__)=>Task.FromResult(CaptureEnemies()),
                 RewardIcon=art.Material,RewardFrame=art.FrameForItem,
                 CreateFormationRendering=(map,owned,owner)=>

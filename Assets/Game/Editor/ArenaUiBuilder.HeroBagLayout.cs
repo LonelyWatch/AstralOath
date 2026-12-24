@@ -16,6 +16,7 @@ namespace AstralOath.Editor
         private const string BagFilterTabPath = Home + "Res/Prefab/BagFilterTab.prefab";
         private const float BagRowSourceWidth = 1120f;
         private const float BagRowSourceHeight = 145f;
+        private const float BagHeroLevelSize = 24f;
         // The source interface blends these translucent layers in gamma space. Their UI tint is
         // calibrated against the recording for the project's linear color space.
         private static readonly Color32 BagInactiveIcon = new Color32(255, 255, 255, 39);
@@ -240,6 +241,23 @@ namespace AstralOath.Editor
             Save(root.gameObject, BagSortTriggerPath);
         }
 
+        // 仅同步英雄背包行的等级字号，保留其它模板设置。无参数，返回 void，预制保存失败时抛出异常。
+        public static void RefreshBagHeroLevel()
+        {
+            var root = PrefabUtility.LoadPrefabContents(HeroInventoryPrefabPath);
+            try
+            {
+                var row = root.GetComponent<BindingMap>().Require<GameObject>("bagRow");
+                var label = row.GetComponent<BindingMap>().Require<GameText>("bagLevel");
+                if (Mathf.Approximately(label.fontSize, BagHeroLevelSize)) return;
+                label.fontSize = BagHeroLevelSize;
+                PrefabUtility.SaveAsPrefabAsset(root, HeroInventoryPrefabPath, out bool saved);
+                if (!saved) throw new System.IO.IOException("英雄背包等级字号保存失败");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // 创建背包内的英雄与穿戴栏。parent（RectTransform）是背包页父节点，返回 GameObject，供列表复用的单行模板。
         private static GameObject BuildNativeBagRow(RectTransform parent)
         {
             var row = Area(parent, "Native hero bag row template", 0, 0, 1, 1);
@@ -269,7 +287,7 @@ namespace AstralOath.Editor
             BagImage(BagRowArea(row, "Lv. sprite", 109, 26.8f, 27.52f, 19.2f),
                 DraftSprite("TeamBadges/hero_lv"), Color.white);
             var bagLevel=BitmapNumeralLabel(Text(BagRowArea(row,"Level value",139,26.8f,48,19.2f),
-                "Level",null,19.2f,0,0,1,1,Color.white),HeroLevelBitmapDigits(),55f/6f);
+                "Level",null,BagHeroLevelSize,0,0,1,1,Color.white),HeroLevelBitmapDigits(),55f/6f);
             var bindings = new List<(string Key, Object Target)>
             {
                 ("name", name), ("level", level), ("portrait", portrait), ("selection", selection),

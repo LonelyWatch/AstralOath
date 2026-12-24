@@ -87,7 +87,8 @@ namespace AstralOath.Client.Home
                     hold=HoldTooltipBinding.Bind(icon.gameObject,owner,()=>
                     {
                         if(potionTarget==null||!artwork.TryGetValue(potionTarget.templateId,out var art)||slot>=art.skills.Length)return;
-                        HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art.skills[slot],hold,potionPicker.Require<Image>("skillIcon"+slot).sprite);
+                        HeroInformationBinder.ShowSkill(growthTooltip,potionPicker.Require<RectTransform>("skillAnchor"+slot),art,slot,
+                            potionTarget.awakenings,locale,hold,potionPicker.Require<Image>("skillIcon"+slot).sprite,potionSkillButtons[slot].Rank);
                     });
                 }
             }

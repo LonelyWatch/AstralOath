@@ -211,6 +211,8 @@ namespace AstralOath.Client.FoundationDemo
                 binder.OpenRecords = OpenBattleRecords;
                 binder.FadePanel = WindowFade.ForPanels(scope.Token);
                 binder.ShowHero = (id, level, stars, awakenings, ct) => OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings);
+                binder.ShowOwnedHero = (id, level, stars, awakenings, instanceId, ct) =>
+                    OpenCatalogInformationAsync(true, id, ct, level, stars, awakenings, heroInstanceId: instanceId);
                 return binder.OpenAsync(scope);
             }, waitForReadyFrame);
         }
@@ -454,32 +456,57 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
+        // Sprite icon 为当前召唤页的金光石图，int quantity 为本次实发数，CancellationToken owner 随页面关闭。
+        // 返回 void，顶部提示独立播放，不阻塞下一次召唤，也不参与结算。
+        private void ShowStoneReward(Sprite icon, int quantity, CancellationToken owner)
+        {
+            if (quantity > 0 && !owner.IsCancellationRequested)
+                _ = ShowSingleRewardAsync(_ => Task.FromResult(icon), quantity.ToString("N0"),
+                    locale.Resolve("commerce.kind.currency"), locale.Resolve("gm.res.goldTransmitStones"), owner);
+        }
+
+        // ShopGrant grant 是商店权威回执，CancellationToken owner 随页面取消。返回 Task，按单件、邮件或礼包分流。
         private async Task ShowShopRewardAsync(ShopGrant grant, CancellationToken owner)
+        {
+            var receipt = grant.Receipt;
+            if (string.IsNullOrEmpty(receipt.deliveryId) && !(receipt.rewards?.Length > 1))
+            {
+                await ShowSingleRewardAsync(scope => LoadShopRewardIconAsync(grant, scope),
+                    grant.Quantity.ToString("N0"), grant.Kind, grant.Name, owner);
+                return;
+            }
+            try
+            {
+                shopRewardPanel?.Dispose();
+                var art = await RookieArt();
+                owner.ThrowIfCancellationRequested();
+                var notice = ShopBundle(locale, art, shopView.Loaded?.Root.GetComponent<BindingMap>(), grant.Name, receipt);
+                await ShowTransferReward(notice, owner);
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception error) { Debug.LogWarning("Shop reward: " + error.GetType().Name); }
+        }
+
+        // Func<BindingScope, Task<Sprite>> loadIcon 在弹板作用域取得图标，string quantity、kind、name 为数量、分类、名称。
+        // CancellationToken owner 是来源页生命周期。返回 Task，在顶部通用弹板播完或取消后释放画面和音效。
+        private async Task ShowSingleRewardAsync(Func<BindingScope, Task<Sprite>> loadIcon, string quantity, string kind,
+            string name, CancellationToken owner)
         {
             SocialPanel panel = null;
             try
             {
+                owner.ThrowIfCancellationRequested();
                 shopRewardPanel?.Dispose();
-                var receipt = grant.Receipt;
-                bool mailed = !string.IsNullOrEmpty(receipt.deliveryId);
-                if (mailed || receipt.rewards?.Length > 1)
-                {
-                    var art = await RookieArt();
-                    owner.ThrowIfCancellationRequested();
-                    var notice = ShopBundle(locale, art, shopView.Loaded?.Root.GetComponent<BindingMap>(), grant.Name, receipt);
-                    await ShowTransferReward(notice, owner);
-                    return;
-                }
                 panel = new SocialPanel(parent, 225, owner, fadePortal: false);
                 shopRewardPanel = panel;
                 SingleItemRewardBinder reward = null;
                 await panel.OpenAsync(async scope =>
                 {
-                    var icon = await LoadShopRewardIconAsync(grant, scope);
+                    var icon = await loadIcon(scope);
                     var sound = await assets.LoadAsync<AudioClip>(UiAudioPlayback.ClipAddress("SingleReward"), scope);
                     var view = await views.CreateAsync<SingleItemReward>(assets, panel.Parent, scope);
                     reward = new SingleItemRewardBinder(view, scope);
-                    reward.Play(icon, grant.Quantity.ToString("N0"), grant.Kind, grant.Name);
+                    reward.Play(icon, quantity, kind, name);
                     var audio = view.Root.AddComponent<AudioSource>();
                     audio.playOnAwake = false;
                     audio.spatialBlend = 0;
@@ -493,7 +520,7 @@ namespace AstralOath.Client.FoundationDemo
                 }
             }
             catch (OperationCanceledException) { }
-            catch (Exception error) { Debug.LogWarning("Shop reward: " + error.GetType().Name); }
+            catch (Exception error) { Debug.LogWarning("Single reward: " + error.GetType().Name); }
             finally
             {
                 panel?.Dispose();

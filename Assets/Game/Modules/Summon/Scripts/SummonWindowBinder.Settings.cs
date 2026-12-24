@@ -16,6 +16,7 @@ namespace AstralOath.Client.Summon
     {
         private Sprite mysticMedalIcon;
         private BindingMap moonSlotHeader, medalSlotHeader;
+        public Action<Sprite, int, CancellationToken> StoneGranted { private get; set; }
         private Image stoneRing;
         private GameText stoneCount;
         private readonly Image[] options = new Image[14];
@@ -37,6 +38,7 @@ namespace AstralOath.Client.Summon
             stoneRing.type = Image.Type.Filled;
             stoneRing.fillMethod = Image.FillMethod.Radial360;
             stoneRing.fillOrigin = (int)Image.Origin360.Top;
+            stoneRing.fillClockwise = false;
             stoneCount = GroupLabel(button.transform, "StoneCount", "", 30, 0, -25, 102, 42);
             stoneCount.fontStyle = FontStyles.Bold;
             screen.Add(() =>
@@ -63,9 +65,9 @@ namespace AstralOath.Client.Summon
             moonSlotHeader.gameObject.SetActive(!covenantFunds);
             medalSlotHeader.Require<Image>("icon").sprite = covenantFunds ? view.Coin(true) : mysticMedalIcon;
             medalSlotHeader.Require<GameObject>("plus").SetActive(!covenantFunds);
-            long count = state == null ? 0 : Math.Clamp(state.drawTotal - state.stoneClaimed * 20, 0, 20);
-            stoneRing.fillAmount = count / 20f;
-            stoneRing.color = count == 20 ? new Color32(255, 210, 63, 255) : new Color32(119, 195, 22, 255);
+            long count = state == null ? 0 : Math.Max(0, state.drawTotal - state.stoneClaimed * 20);
+            stoneRing.fillAmount = Math.Min(count, 20) / 20f;
+            stoneRing.color = new Color32(129, 203, 22, 255);
             stoneCount.text = F("stone.progress", count);
             if (!options[0]) return;
             for (int i = 0; i < options.Length; i++)
@@ -84,7 +86,7 @@ namespace AstralOath.Client.Summon
             }
         }
 
-        // token 为窗口取消令牌。返回 Task，进度不足时展示说明，足够时仅领取下一期，并使用服务器回传的余额。
+        // CancellationToken token 随召唤页关闭。返回 Task，一次领取所有达标期次，按回执刷新进度，重放不重复展示。
         private async Task ClaimStone(CancellationToken token)
         {
             if (state == null) return;
@@ -101,7 +103,11 @@ namespace AstralOath.Client.Summon
                 state.goldTransmitStones = result.goldTransmitStones;
                 state.drawTotal = result.drawTotal;
                 state.stoneClaimed = result.stoneClaimed;
-                notice.Show(L("stone.claimed"), screen);
+                if (result.granted > 0)
+                {
+                    var icon = view.Button("epic").transform.GetChild(0).GetComponent<Image>().sprite;
+                    StoneGranted?.Invoke(icon, result.granted, token);
+                }
             }
             catch (Exception error) when ((error is IOException or HttpRequestException) && !token.IsCancellationRequested)
             {

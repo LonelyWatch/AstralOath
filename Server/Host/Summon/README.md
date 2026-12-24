@@ -2,7 +2,7 @@
 
 ## 召唤偏好与累计奖励
 
-088SummonStone.sql 从既有召唤回执的 results 元素数初始化累计次数，不覆盖已有偏好和领取数。GET /api/summon 返回 drawTotal、stoneClaimed 和 autoMask。PUT /api/summon/settings 保存 12 位偏好，默认全部关闭。英雄按三星、四星各五种属性配置，神器按三星与四星配置，首次获得受保护。POST /api/summon/stone 按 ordinal 领取下一份奖励。已领序号重试不重复入账，跳号和未达标均不发放。领取和抽卡使用同一玩家、区服与事务锁。详见 [SummonStoneTests](../../Tests/SummonStoneTests.cs)。
+088SummonStone.sql 从既有召唤回执的 results 元素数初始化累计次数，不覆盖已有偏好和领取数。GET /api/summon 返回 drawTotal、stoneClaimed 和 autoMask。PUT /api/summon/settings 保存 12 位偏好，默认全部关闭。英雄按三星、四星各五种属性配置，神器按三星与四星配置，首次获得受保护。POST /api/summon/stone 以首个未领序号 ordinal 确认整批领取，在同一事务中结算所有完整的 20 抽，响应 granted 为本次实发数量。重试已领序号时返回最新余额且 granted 为 0，跳号和未达标均不发放。领取和抽卡使用同一玩家、区服与事务锁。详见 [SummonStoneTests](../../Tests/SummonStoneTests.cs)。
 
 当前配置包括常驻誓约、历史伊赛丽亚／星辰之歌、接续的萝菲／席格勒赛斯，以及并行的[神秘召唤](#神秘召唤)、[月光召唤](#月光召唤)和[自选组合召唤](#自选组合召唤)。服务器按自己的时钟发布当前有效卡池、生成概率明细和每抽结果，客户端展示已提交回执。英雄资格取自经筛选的现有战斗目录，神器资格取自神器目录的可召唤标记。
 

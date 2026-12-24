@@ -1,5 +1,9 @@
 # Arena
 
+## 编队详情
+
+竞技场沿用公共编队面板，查看已拥有的英雄时传递实例 ID，以便按实际技能强化等级展示。名册的加减按钮保留竞技场原有语义。副本的已上阵提示仅用于副本备战。
+
 ## 竞技场编队布局与侧栏
 
 普通竞技场编队使用 [TeamFormation](../../Common/Res/Prefab/TeamFormation.prefab)。[FormationLayout](../../Common/FormationLayout.cs) 分开定位双方四个角色的脚点和底座，操作热区跟随角色。副本使用独立的席位、底座和血条布局。玩家和对手的信息行分别由 TowerNativeLayout、TowerPanelLayout 排列。

@@ -21,11 +21,40 @@ namespace AstralOath.Client.Tests
             internal readonly IDisposable Session;
             internal Fixture(){inner=Activator.CreateInstance(type,true);Session=(IDisposable)type.GetMethod("Session",Flags).Invoke(inner,null);}
             internal JObject Payload()=>(JObject)type.GetMethod("Payload",Flags).Invoke(inner,null);
+            internal BattleCatalogData Catalog=>(BattleCatalogData)type.GetField("Catalog",Flags).GetValue(inner);
             internal BattleMatch Match=>(BattleMatch)type.GetField("Match",Flags).GetValue(inner);
             internal void Open(JObject payload)=>type.GetMethod("Open",Flags).Invoke(inner,new object[]{Session,payload});
             internal BattleSnapshot Snapshot=>(BattleSnapshot)Session.GetType().GetProperty("Snapshot",Flags).GetValue(Session);
             internal BattleFlowEvent Read(BattleFlowEvent item)=>(BattleFlowEvent)Session.GetType().GetMethod("ReadEvent",Flags).Invoke(Session,new object[]{Json(item)});
             public void Dispose(){Session.Dispose();((IDisposable)inner).Dispose();}
+        }
+
+        // 无参数。返回 void，验证相同模板的对战双方通过真实快照往返后仍保留各自的技能强化。
+        [Test]
+        public void SkillRanksFollowTheInstanceOnBothSidesOfOnlineSnapshot()
+        {
+            using var fixture=new Fixture();
+            const string id="c1001.s1";
+            var first=new BattleOwnedHero("c1001",60,6,6,null,0,null,new System.Collections.Generic.Dictionary<string,int>{{id,2}});
+            var second=new BattleOwnedHero("c1001",60,6,6,null,0,null,new System.Collections.Generic.Dictionary<string,int>{{id,1}});
+            var match=BattlePreviewFactory.CreateOwnedDuel("dungeon-test",83,fixture.Catalog,new[]{first},new[]{second});
+            var payload=fixture.Payload();
+            payload["snapshot"]=Json(match.Snapshot);
+            payload["events"]=new JArray(match.OpeningEvents.Select(e=>Json(e)));
+            fixture.Open(payload);
+            foreach(var unit in fixture.Snapshot.Units)
+                Assert.That((int?)Json(unit)["skillRanks"]?[id],Is.EqualTo(unit.Slot.Side==BattleSide.Ally?2:1),unit.InstanceId);
+        }
+
+        // 无参数。返回 void，确认旧版录像缺少技能等级时仍可读，且不会将任何技能当成已强化。
+        [Test]
+        public void SnapshotWithoutSkillRanksRemainsReadable()
+        {
+            using var fixture=new Fixture();
+            var payload=fixture.Payload();
+            foreach(var row in payload["snapshot"]["units"].OfType<JObject>())row.Remove("skillRanks");
+            fixture.Open(payload);
+            Assert.That(fixture.Snapshot.Units.All(unit=>unit.SkillRanks==null),Is.True);
         }
 
         [Test]

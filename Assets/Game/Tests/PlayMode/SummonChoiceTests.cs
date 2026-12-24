@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.Mail;
 using AstralOath.Client.Summon;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -99,6 +100,59 @@ namespace AstralOath.Client.Tests
                     Content = new StringContent(JsonConvert.SerializeObject(Respond?.Invoke(body)))
                 };
             }
+        }
+
+        // 无参数，返回 IEnumerator。真实点击顶层召唤按钮，用服务器批量回执验证圈向、余数、余额和通用顶部领奖。
+        [UnityTest]
+        public IEnumerator StoneBatchShowsUncappedCountAndPresentsOneTopReward()
+        {
+            using var render = new AnchorRenderScope(Sizes[0]);
+            var locale = SummonClarityTests.Chinese();
+            using var page = new Page(state =>
+            {
+                state.drawTotal = 71;
+                state.stoneClaimed = 1;
+                state.goldTransmitStones = 12;
+            }, render, locale);
+            var ui = new Screen(page, render);
+            yield return null;
+            ui.Capture("StoneBeforeTap");
+            var button = ui.Button("epic");
+            var label = button.GetComponentInChildren<GameText>();
+            var ring = button.transform.Find("StoneProgress").GetComponent<Image>();
+            Assert.That(label.text, Is.EqualTo("51/20"));
+            Assert.That(ring.fillClockwise, Is.False);
+            Assert.That(ring.fillAmount, Is.EqualTo(1));
+            var navigationType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("AstralOath.Client.FoundationDemo.StartupNavigation")).First(t => t != null);
+            var navigation = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(navigationType);
+            var registry = new UIViewRegistry();
+            registry.Register<SingleItemReward>();
+            navigationType.GetField("parent", Private).SetValue(navigation, render.Root.transform);
+            navigationType.GetField("views", Private).SetValue(navigation, registry);
+            navigationType.GetField("assets", Private).SetValue(navigation, new PurchaseAudioTests.LocalAssets());
+            navigationType.GetField("locale", Private).SetValue(navigation, locale);
+            var callback = Delegate.CreateDelegate(typeof(Action<Sprite, int, CancellationToken>), navigation,
+                navigationType.GetMethod("ShowStoneReward", Private));
+            typeof(SummonWindowBinder).GetProperty("StoneGranted").SetValue(page.binder, callback);
+            ui.Replies.Respond = _ => new { drawTotal = 71, stoneClaimed = 3, goldTransmitStones = 14, granted = 2 };
+            ui.Click("epic");
+            yield return new WaitForSecondsRealtime(.48f);
+            Assert.That((string)ui.Replies.Calls.Single()["request"], Is.EqualTo("POST /api/summon/stone"));
+            Assert.That((long)ui.Replies.Calls.Single()["ordinal"], Is.EqualTo(2));
+            Assert.That(label.text, Is.EqualTo("11/20"));
+            Assert.That(ui.Text("transmitBalance"), Is.EqualTo("14"));
+            Assert.That(ring.fillAmount, Is.EqualTo(.55f).Within(.001f));
+            Assert.That(page.map.Require<GameObject>("noticeToast").activeInHierarchy, Is.False);
+            var top = render.Root.GetComponentsInChildren<BindingMap>().Single(b =>
+                b.GetComponentsInChildren<GameText>().Any(txt => txt.text == "金光传承石") && b.transform.parent != null
+                && b.GetComponent<CanvasGroup>() && b.GetComponentsInChildren<GameText>().Any(txt => txt.text == "2"));
+            Assert.That(top.Require<GameText>("quantity").text, Is.EqualTo("2"));
+            Assert.That(top.Require<Image>("icon").sprite, Is.SameAs(button.transform.GetChild(0).GetComponent<Image>().sprite));
+            ui.Capture("StoneGranted");
+            ui.Click("epic");
+            yield return null;
+            Assert.That(ui.Replies.Calls.Count, Is.EqualTo(1));
         }
 
         private sealed class Screen
