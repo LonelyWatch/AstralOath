@@ -1,4 +1,4 @@
-"""Read-only dungeon simulation and 49-stage review export; no server or file writes."""
+"""只读副本模拟与 56 关审阅表导出，不连接服务或写文件。"""
 import argparse
 import bisect
 import csv
@@ -13,8 +13,10 @@ from fractions import Fraction
 from Validate import ROOT, CATALOG, materials, read_json, source_path, validate
 
 
+# 参数 catalog 为目录字典，rank 为账号等级，type_id 为可选类别 ID。返回 list[dict]，入门排在正式难度之前。
 def available_stages(catalog, rank, type_id=None):
-    return [s for s in catalog["stages"] if s["unlockRank"] <= rank and (type_id is None or s["typeId"]==type_id)]
+    matches = [s for s in catalog["stages"] if s["unlockRank"] <= rank and (type_id is None or s["typeId"]==type_id)]
+    return sorted(matches, key=lambda s: s["difficulty"])
 
 
 def rank_sources(catalog, root):
@@ -192,6 +194,7 @@ def enhancement_budget(catalog, root=ROOT):
             "returnedPowder":sum(t["returnedPowder"] for t in targets),"targets":targets}
 
 
+# 参数 catalog 为配置目录字典。按客户端展示顺序逐行返回 dict，供 CSV 和 JSON 审阅。
 def stage_rows(catalog):
     names={t["id"]:t["displayName"] for t in catalog["types"]}
     labels={"gold":"金币","ma_est2e":"下级装备强化石","ma_est4e":"上级装备强化石","ma_est6e":"传说装备强化石",
@@ -199,7 +202,8 @@ def stage_rows(catalog):
             "ma_m8011":"初始企鹅","ma_m8021":"老练企鹅","ma_m8031":"传说企鹅",
             "ma_elemental_1":"下级精灵之花","ma_elemental_2":"上级精灵之花","ma_elemental_3":"最上级精灵之花"}
     tables={t["id"]:t for t in catalog["equipmentDropTables"]}
-    for stage in catalog["stages"]:
+    type_order = {t["id"]: index for index, t in enumerate(catalog["types"])}
+    for stage in sorted(catalog["stages"], key=lambda row: (type_order[row["typeId"]], row["difficulty"])):
         reward="；".join(labels[r["id"]]+"×"+str(r["quantity"]) for r in stage["fixedRewards"])
         table=stage["equipmentDropTableId"]
         if table:

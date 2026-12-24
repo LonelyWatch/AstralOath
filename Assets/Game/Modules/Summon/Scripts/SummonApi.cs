@@ -29,8 +29,43 @@ namespace AstralOath.Client.Summon
     }
 
     [Serializable, Preserve]
-    public sealed class SummonBanner
+    public sealed class GroupCandidate
     {
+        public string heroId, artifactId;
+        public bool limited;
+    }
+
+    [Serializable, Preserve]
+    public sealed class GroupOffer
+    {
+        public string id, kind, templateId, currency;
+        public int quantity, price, limit, purchased;
+    }
+
+    [Serializable, Preserve]
+    public sealed class SummonGroup
+    {
+        public GroupCandidate[] candidates;
+        public string[] heroIds;
+        public bool locked, shopOnly;
+        public int coins, powder;
+        public string drawEndUtc, shopEndUtc;
+        public GroupOffer[] offers;
+    }
+
+    [Serializable, Preserve]
+    public sealed class SummonBanner : UnityEngine.ISerializationCallbackReceiver
+    {
+        // 按原字段写入本地快照。无参数，返回 void，无需预处理。
+        void UnityEngine.ISerializationCallbackReceiver.OnBeforeSerialize() { }
+
+        // Unity 会替缺省的内嵌对象创建空实例。无参数，返回 void，恢复普通卡池的空组合标记。
+        void UnityEngine.ISerializationCallbackReceiver.OnAfterDeserialize()
+        {
+            if (group?.candidates is not { Length: > 0 }) group = null;
+        }
+
+        public SummonGroup group;
         internal const string MysticMedals = "mystic_medals";
         internal const string GalaxyBookmarks = "galaxy_bookmarks";
         internal const string GalaxyBonus = "galaxy_bonus";
@@ -66,6 +101,7 @@ namespace AstralOath.Client.Summon
     [Serializable, Preserve]
     public sealed class SummonReceipt
     {
+        public SummonGroup group;
         public string requestId, bannerId, revision, payment;
         public int count, cost, bookmarks, epicBookmarks, misses;
         public int? mysticMedals, galaxyBookmarks;
@@ -104,6 +140,8 @@ namespace AstralOath.Client.Summon
     {
         [Serializable, Preserve] private sealed class Selection { public string bannerId, revision, heroId; }
         [Serializable, Preserve] private sealed class WishList { public string[] heroes, artifacts; }
+        [Serializable, Preserve] private sealed class GroupSelection { public string bannerId, revision; public string[] heroIds; }
+        [Serializable, Preserve] private sealed class Exchange { public string bannerId, revision, requestId, offerId; public int quantity; }
         [Serializable, Preserve] private sealed class Claims { public string[] instanceIds; }
 
         private readonly Uri service;
@@ -129,6 +167,24 @@ namespace AstralOath.Client.Summon
         private SummonStorage lastStorage;
 
         public Task<SummonState> GetAsync(CancellationToken token) => Send<SummonState>(HttpMethod.Get, "", null, token);
+        // 提交组合池阵容。SummonBanner banner 指定期次与版本，string[] ids 为三位英雄，CancellationToken token 随窗口取消。
+        // 返回 Task<SummonState>，包含服务器核准的组合、概率表和新版本。
+        internal Task<SummonState> SelectGroupAsync(SummonBanner banner, string[] ids, CancellationToken token) =>
+            Send<SummonState>(HttpMethod.Put, "/group", new GroupSelection {
+                bannerId = banner.id, revision = banner.revision, heroIds = ids
+            }, token);
+
+        // 使用本期货币兑换。SummonBanner banner 为当前卡池，string requestId 是重试复用的请求号，string offerId 指定商品，
+        // int quantity 为份数，CancellationToken token 控制取消。返回 Task<SummonState>，含交易后的余额和购买次数。
+        internal async Task<SummonState> ExchangeAsync(SummonBanner banner, string requestId, string offerId, int quantity, CancellationToken token)
+        {
+            var updated = await Send<SummonState>(HttpMethod.Post, "/group/exchange", new Exchange {
+                bannerId = banner.id, revision = banner.revision, requestId = requestId, offerId = offerId, quantity = quantity
+            }, token);
+            InventoryUncertain?.Invoke();
+            return updated;
+        }
+
         public async Task<SummonReceipt> DrawAsync(SummonRequest request, CancellationToken token)
         {
             var receipt = await Send<SummonReceipt>(HttpMethod.Post, "/draw", request, token);

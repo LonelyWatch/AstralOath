@@ -47,7 +47,7 @@ namespace AstralOath.Client.Summon
         /// <returns>void，直接刷新页签和点选状态。</returns>
         private void RenderBannerTabs(bool covenant)
         {
-            var pickups = state?.banners?.Where(item => !string.IsNullOrEmpty(item.featuredHero)).ToArray()
+            var pickups = state?.banners?.Where(IsPickupTab).ToArray()
                 ?? Array.Empty<SummonBanner>();
             var first = view.Button(Up);
             var normal = view.Button(Covenant);
@@ -99,7 +99,7 @@ namespace AstralOath.Client.Summon
                     clone.onClick.AddListener(() =>
                     {
                         if (!clone.isActiveAndEnabled || !clone.IsInteractable()) return;
-                        var pool = state.banners.Where(x => !string.IsNullOrEmpty(x.featuredHero)).ElementAtOrDefault(index);
+                        var pool = state.banners.Where(IsPickupTab).ElementAtOrDefault(index);
                         if (pool != null) RunClick(_ => ChooseBanner(pool.id), false);
                     });
                 }
@@ -116,6 +116,7 @@ namespace AstralOath.Client.Summon
                 var image = view.PickupPoster(button, selected, acquired != null &&
                     state.wishHeroCandidates?.Contains(hero) == true && !acquired.Contains(hero), moon);
                 image.color = Tint(selected);
+                if (PaintGroupTab(pool, image, selected)) continue;
                 if (art == "hero") images.Sprite(image, hero, CharacterSpriteUse.Wide);
                 else
                 {
@@ -232,7 +233,7 @@ namespace AstralOath.Client.Summon
         private void UpdateFeaturedSkill()
         {
             var feature = CurrentFeature;
-            string hero = feature?.heroId ?? Banner?.featuredHero;
+            string hero = Banner?.group == null ? feature?.heroId ?? Banner?.featuredHero : null;
             string key = string.IsNullOrEmpty(hero) ? null :
                 $"{bannerId}/{hero}/{feature?.skillId}/{feature?.background}";
             if (key != featuredSkillKey)

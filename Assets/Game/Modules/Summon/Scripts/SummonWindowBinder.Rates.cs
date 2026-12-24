@@ -55,6 +55,8 @@ namespace AstralOath.Client.Summon
 
         private string[] PickupNotices(SummonBanner banner)
         {
+            if (banner.group != null)
+                return new[] { L("group.rule1"), L("group.rule2"), L("group.rule3"), L("group.rule4") };
             if (IsGalaxy(banner))
                 return new[]
                 {
@@ -115,7 +117,7 @@ namespace AstralOath.Client.Summon
             return OpenInformation(false, id, token);
         }
 
-        private bool HasPickupCards => Banner != null && Banner.payment != SummonBanner.MysticMedals &&
+        private bool HasPickupCards => Banner != null && Banner.group == null && Banner.payment != SummonBanner.MysticMedals &&
             !Banner.usesWishlist && Banner.featuredHeroes?.Length is not > 1 &&
             !string.IsNullOrEmpty(Banner.featuredHero) && heroes.ContainsKey(Banner.featuredHero);
 

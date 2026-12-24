@@ -1,5 +1,6 @@
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
+using AstralOath.Client.Core;
 using AstralOath.Client.Home;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,12 +26,54 @@ namespace AstralOath.Client.Summon
             new Vector2(.638f, .575f)
         };
 
+        // 给结果卡统一加字边与星级描边。template 是 BindingMap 类型的运行时卡片模板，owner 是管理窗口资源的 BindingScope。
+        // 返回 void，所有结果卡共享一份独立的 TMP 材质，关闭窗口时释放，避免改变其他界面的字体。
+        internal static void BindStyle(BindingMap template, BindingScope owner)
+        {
+            var label = template.Require<GameText>("name");
+            var original = label.fontSharedMaterial;
+            var ink = new Material(original) { name = "SummonResultInk", hideFlags = HideFlags.DontSave };
+            ink.EnableKeyword("OUTLINE_ON");
+            ink.SetColor("_OutlineColor", Color.black);
+            // 边框占用部分字面，补回白色笔画宽度，保证亮底和深底都可读。
+            ink.SetFloat("_FaceDilate", .34f);
+            ink.SetFloat("_OutlineWidth", .23f);
+            ink.EnableKeyword("UNDERLAY_ON");
+            ink.SetColor("_UnderlayColor", new Color(0, 0, 0, .84f));
+            ink.SetFloat("_UnderlayOffsetX", .07f);
+            ink.SetFloat("_UnderlayOffsetY", -.5f);
+            ink.SetFloat("_UnderlayDilate", .13f);
+            ink.SetFloat("_UnderlaySoftness", .12f);
+            label.fontSharedMaterial = ink;
+            label.fontSize = 28f;
+            owner.Add(() =>
+            {
+                if (label && label.fontSharedMaterial == ink) label.fontSharedMaterial = original;
+                if (Application.isPlaying) Object.Destroy(ink);
+                else Object.DestroyImmediate(ink);
+            });
+
+            foreach (string prefix in new[] { "star", "badgeStar" })
+            {
+                for (int i = 0; i < 6; ++i)
+                {
+                    var star = template.Require<Image>(prefix + i);
+                    if (!star.TryGetComponent<Outline>(out var border))
+                        border = star.gameObject.AddComponent<Outline>();
+                    border.effectColor = new Color(0, 0, 0, .89f);
+                    border.effectDistance = prefix == "star" ? new Vector2(1.1f, -1.1f) : new Vector2(.85f, -.85f);
+                }
+            }
+        }
+
         internal static void Place(RectTransform row, int position, int count)
         {
             Vector2 slot = count == 1 ? new Vector2(.386f, .431f) : TenSlots[position - 1];
             Place(row, slot.x, slot.y, .229f, .139f);
         }
 
+        // 填充卡片。row 是 BindingMap 组件表，reward 是 SummonReward 回执项，name 为 string 本地化名称，
+        // hero 和 artifact 分别是 HomeHeroArt.Hero 英雄与 ArtifactArtCatalog.Entry 神器资料，images 是 HeroArtImages 立绘服务。返回 void。
         internal static void Present(BindingMap row, SummonReward reward, string name,
             HomeHeroArt.Hero hero, ArtifactArtCatalog.Entry artifact, HeroArtImages images)
         {
@@ -51,7 +94,9 @@ namespace AstralOath.Client.Summon
                 image=>image.rectTransform.sizeDelta=image.sprite.rect.size * (1.1f * 1080f / 720f));
             SetImage(artifactArtwork, artifact?.portrait);
             SetImage(row.Require<Image>("artifactBadge"), artifact?.combatIcon);
-            SetImage(row.Require<Image>("element"), hero != null && hero.cardElement ? hero.cardElement : hero?.element);
+            var elementIcon = row.Require<Image>("element");
+            SetImage(elementIcon, hero != null && hero.cardElement ? hero.cardElement : hero?.element);
+            if (!isArtifact) Place(elementIcon.rectTransform, .104f, .036f, .119f, .350f);
             SetImage(row.Require<Image>("role"), hero?.role);
 
             row.Require<Image>("new").enabled = reward.isNew;

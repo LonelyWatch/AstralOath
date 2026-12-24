@@ -61,8 +61,8 @@ namespace AstralOath.Client.Tests
             Assert.That(types.Select(art.StageBackdrop).All(value=>value),Is.True);
             Assert.That(types.Select(art.StageBackdrop).Distinct().Count(),Is.EqualTo(7));
             var stages=types.ToDictionary(type=>type,type=>wave.stages.Single(value=>value.id==(type=="equipment"?"damed":type)));
-            Assert.That(stages.Values.All(value=>value.stageIds.Length==7),Is.True);
-            Assert.That(stages.Values.SelectMany(value=>value.stageIds).Distinct().Count(),Is.EqualTo(49));
+            Assert.That(stages.Values.All(value=>value.stageIds.Length==8),Is.True);
+            Assert.That(stages.Values.SelectMany(value=>value.stageIds).Distinct().Count(),Is.EqualTo(56));
             Assert.That(stages["equipment"].coverViewport,Is.False);
             Assert.That(stages.Where(pair=>pair.Key!="equipment").All(pair=>pair.Value.coverViewport),Is.True);
             var locale=new Locale();var catalogAsset=Assets.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/BattleScene/Configs/BattleCatalog.json");
@@ -117,8 +117,9 @@ namespace AstralOath.Client.Tests
             var canvas=menuRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
             var scaler=menuRoot.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
             var pageData=new DungeonPageDto{revision=1,rank=70,energy=200,naturalEnergyCap=120,
-                stages=types.SelectMany(type=>stages[type].stageIds.OrderBy(id=>id,StringComparer.Ordinal).Select((id,index)=>new DungeonStageDto{
-                    id=id,typeId=type,difficulty=index+1,displayName=locale.Resolve("dungeon.type."+type)+" "+(index+1),
+                stages=types.SelectMany(type=>stages[type].stageIds.OrderByDescending(id=>id.EndsWith("_starter",StringComparison.Ordinal))
+                    .ThenBy(id=>id,StringComparer.Ordinal).Select((id,index)=>new DungeonStageDto{
+                    id=id,typeId=type,difficulty=index,displayName=index==0?"入门":locale.Resolve("dungeon.type."+type)+" "+index,
                     unlockRank=1,unlocked=true,cleared=index==0,battleAvailable=true,equipmentAvailable=true,energyCost=index+4})).ToArray()};
             foreach(string type in captureView=="World"?Array.Empty<string>():selectedTypes)
             for(int size=0;size<Sizes.Length;size++)

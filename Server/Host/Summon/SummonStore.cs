@@ -52,6 +52,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         return state;
     }
 
+    // player 为登录玩家，input 为版本、支付、抽数及请求号，ct 取消等待。返回 Task<SummonReceipt>，扣款、发货、首抽锁定和硬币在同一事务内完成。
     internal async Task<SummonReceipt> Draw(string player, SummonRequest input, CancellationToken ct)
     {
         string requestId = ParsedId(input.RequestId);
@@ -75,12 +76,15 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             return existing;
         }
 
-        var banner = catalog.Active(now).SingleOrDefault(x => x.Id == input.BannerId)
+        var banner = catalog.Active(now, includeGroupTail: true).SingleOrDefault(x => x.Id == input.BannerId)
             ?? throw new EntryProblem(409, "banner_unavailable");
         var wallet = await ReadWallet(connection, transaction, player, ct);
         var progress = await ReadProgress(connection, transaction, player, banner, ct);
         var picks = progress.Picks;
-        var revision = catalog.Revision(banner, wallet.Wishlist, picks);
+        var group = await ReadGroup(connection, transaction, player, banner, ct);
+        if (group != null && now >= group.DrawEndUtc) throw new EntryProblem(409, "banner_unavailable");
+        if (group is { Selected.Length: 0 }) throw new EntryProblem(409, "group_selection_required");
+        var revision = catalog.Revision(banner, wallet.Wishlist, picks, group);
         if (!string.Equals(revision, input.Revision, StringComparison.Ordinal))
             throw new EntryProblem(409, "banner_changed");
 
@@ -88,7 +92,7 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
         var quota = wallet.Quota.ForPeriod(period);
         int cost = Pay(banner, input, wallet, quota.Remaining(catalog.DailyFreeCount), progress);
         var entries = input.Payment == GalaxyBonus ? catalog.BonusEntries(banner, wallet.Wishlist) :
-            catalog.Entries(banner, wallet.Wishlist, picks);
+            catalog.Entries(banner, wallet.Wishlist, picks, group?.Selected);
         var room = await ReadRoom(connection, transaction, player, ct);
         bool hasHeroes = entries.Any(entry => entry.Kind == "hero");
         bool hasArtifacts = entries.Any(entry => entry.Kind == "artifact");
@@ -142,10 +146,12 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
                 await WalletLedger(connection, transaction, player, requestId, GalaxyBonus, available - previous, available, ct);
         }
         int remaining = quota.Remaining(catalog.DailyFreeCount);
+        var groupView = group == null ? null :
+            await CreditGroupDraw(connection, transaction, player, banner, group, requestId, input.Count, now, ct);
         var receipt = new SummonReceipt(requestId, banner.Id, revision, input.Count, input.Payment!, cost, wallet.Bookmarks,
             wallet.EpicBookmarks, remaining > 0, misses, drawn.ToArray(), input.Channel, wallet.MysticMedals, remaining,
             wallet.GalaxyBookmarks, progress.BonusProgress, progress.Available(banner), picks.Five, picks.Four, picks.Stars,
-            banner.SelectByStars ? progress.BaseMisses : 0, progress.FourMisses);
+            banner.SelectByStars ? progress.BaseMisses : 0, progress.FourMisses, groupView);
         using (var save = Command(connection, transaction, player, """
             INSERT INTO summon_receipt (player_id, realm_id, request_id, receipt)
             VALUES (@player, @realm, @request, @receipt);
@@ -189,30 +195,45 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             ?? throw new EntryProblem(404, "summon_receipt_missing");
     }
 
+    // 汇总当前玩家可见的卡池。connection、transaction 为数据库连接和事务，player 为玩家编号，wallet 为钱包，
+    // now 为服务器时间，ct 取消等待。返回 Task<SummonState>，包含个人抽取或兑换期内最近的状态切换时间。
     private async Task<SummonState> State(MySqlConnection connection, MySqlTransaction transaction, string player,
         Wallet wallet, DateTimeOffset now, CancellationToken ct)
     {
         var banners = new List<SummonBannerView>();
-        foreach (var banner in catalog.Active(now))
+        var nextChange = catalog.NextBannerChangeUtc(now);
+        foreach (var banner in catalog.Active(now, includeGroupTail: true))
         {
+            var group = await ReadGroup(connection, transaction, player, banner, ct);
+            GroupView? detail = null;
+            var featured = banner.FeaturedHeroes!;
+            if (group != null)
+            {
+                var end = group.ShopEndUtc ?? group.DrawEndUtc;
+                if (now >= end) continue;
+                var next = now < group.DrawEndUtc ? group.DrawEndUtc : end;
+                if (nextChange == null || next < nextChange) nextChange = next;
+                detail = await GroupDetail(connection, transaction, player, banner, group, now, ct);
+                featured = group.Selected.Select(x => new SummonFeature(x.HeroId, x.HeroId + ".s3") { Stars = 5 }).ToArray();
+            }
             var progress = await ReadProgress(connection, transaction, player, banner, ct);
             var picks = progress.Picks;
-            banners.Add(new SummonBannerView(banner.Id, catalog.Revision(banner, wallet.Wishlist, picks), banner.Title,
-                picks.Five ?? banner.FeaturedHero, banner.FeaturedArtifact, progress.Misses,
+            banners.Add(new SummonBannerView(banner.Id, catalog.Revision(banner, wallet.Wishlist, picks, group), banner.Title,
+                picks.Five ?? featured.FirstOrDefault()?.HeroId, banner.FeaturedArtifact, progress.Misses,
                 banner.GuaranteeAfter(picks.Stars), banner.BookmarksPerDraw, banner.DailyFree, banner.AllowsEpicBookmarks, banner.UsesWishlist,
-                banner.StartUtc, banner.EndUtc, catalog.Entries(banner, wallet.Wishlist, picks), banner.FeaturedHeroes!, banner.Payment,
+                banner.StartUtc, group?.DrawEndUtc ?? banner.EndUtc, catalog.Entries(banner, wallet.Wishlist, picks, group?.Selected), featured, banner.Payment,
                 picks.Five, picks.Four, picks.Stars, banner.SelectByStars ? progress.BaseMisses : 0, progress.FourMisses,
                 banner.SelectByStars ? banner.PityMisses : 0, banner.FourPityMisses, progress.BonusProgress,
-                banner.BonusAfter, progress.Available(banner), catalog.BonusEntries(banner, wallet.Wishlist)));
+                banner.BonusAfter, progress.Available(banner), catalog.BonusEntries(banner, wallet.Wishlist), detail));
         }
         var reset = catalog.LastReset(now);
-        var wishes = await ReadWishCandidates(connection, transaction, player, ct);
+        var wishes = await ReadWishCandidates(connection, transaction, player, banners, ct);
         int remaining = wallet.Quota.ForPeriod(DateOnly.FromDateTime(reset.UtcDateTime)).Remaining(catalog.DailyFreeCount);
         return new SummonState(now, remaining > 0, reset.AddDays(1),
             wallet.Bookmarks, wallet.EpicBookmarks, wallet.GoldTransmitStones, wallet.GalaxyBookmarks,
             wallet.MysticMedals, wallet.Skystones, wallet.Wishlist.Heroes!, wallet.Wishlist.Artifacts!,
             catalog.WishHeroCandidates, catalog.WishArtifactCandidates,
-            wishes.Owned, wishes.Acquired, banners.ToArray(), catalog.NextBannerChangeUtc(now), remaining);
+            wishes.Owned, wishes.Acquired, banners.ToArray(), nextChange, remaining);
     }
 
     // Both draws and mail claims hold the inventory owner lock through commit. Never accrue unused days.
@@ -368,7 +389,7 @@ internal sealed record SummonBannerView(string Id, string Revision, string Title
     int Misses, int GuaranteeAfter, int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonEntry[] Entries, SummonFeature[] FeaturedHeroes, string Payment,
     string? SelectedFive, string? SelectedFour, int GuaranteeStars, int FiveMisses, int FourMisses, int FiveGuaranteeAfter,
-    int FourGuaranteeAfter, int BonusProgress, int BonusAfter, int BonusAvailable, SummonEntry[] BonusEntries);
+    int FourGuaranteeAfter, int BonusProgress, int BonusAfter, int BonusAvailable, SummonEntry[] BonusEntries, GroupView? Group = null);
 internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvailable, DateTimeOffset FreeResetUtc,
     int Bookmarks, int EpicBookmarks, int GoldTransmitStones, int GalaxyBookmarks, int MysticMedals, int Skystones,
     string[] WishHeroes, string[] WishArtifacts, string[] WishHeroCandidates,
@@ -376,6 +397,6 @@ internal sealed record SummonState(DateTimeOffset ServerTimeUtc, bool FreeAvaila
 internal sealed record SummonReceipt(string RequestId, string BannerId, string Revision, int Count, string Payment,
     int Cost, int Bookmarks, int EpicBookmarks, bool FreeAvailable, int Misses, SummonResult[] Results, int Channel = 1,
     int MysticMedals = 0, int FreeRemaining = 0, int GalaxyBookmarks = 0, int BonusProgress = 0, int BonusAvailable = 0,
-    string? SelectedFive = null, string? SelectedFour = null, int GuaranteeStars = 0, int FiveMisses = 0, int FourMisses = 0);
+    string? SelectedFive = null, string? SelectedFour = null, int GuaranteeStars = 0, int FiveMisses = 0, int FourMisses = 0, GroupView? Group = null);
 internal sealed record SummonResult(int Position, string Kind, string TemplateId, int Stars, string InstanceId,
     bool IsNew, bool InStorage);

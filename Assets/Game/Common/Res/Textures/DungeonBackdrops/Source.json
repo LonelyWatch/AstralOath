@@ -31,7 +31,8 @@
         "equipment_30",
         "equipment_40",
         "equipment_50",
-        "equipment_60"
+        "equipment_60",
+        "equipment_starter"
       ]
     },
     {
@@ -60,7 +61,8 @@
         "accessory_30",
         "accessory_40",
         "accessory_50",
-        "accessory_60"
+        "accessory_60",
+        "accessory_starter"
       ]
     },
     {
@@ -89,7 +91,8 @@
         "equipment_stone_30",
         "equipment_stone_40",
         "equipment_stone_50",
-        "equipment_stone_60"
+        "equipment_stone_60",
+        "equipment_stone_starter"
       ]
     },
     {
@@ -118,7 +121,8 @@
         "accessory_stone_30",
         "accessory_stone_40",
         "accessory_stone_50",
-        "accessory_stone_60"
+        "accessory_stone_60",
+        "accessory_stone_starter"
       ]
     },
     {
@@ -147,7 +151,8 @@
         "gold_30",
         "gold_40",
         "gold_50",
-        "gold_60"
+        "gold_60",
+        "gold_starter"
       ]
     },
     {
@@ -176,7 +181,8 @@
         "penguin_30",
         "penguin_40",
         "penguin_50",
-        "penguin_60"
+        "penguin_60",
+        "penguin_starter"
       ]
     },
     {
@@ -205,7 +211,8 @@
         "spirit_flower_30",
         "spirit_flower_40",
         "spirit_flower_50",
-        "spirit_flower_60"
+        "spirit_flower_60",
+        "spirit_flower_starter"
       ]
     }
   ],

@@ -81,8 +81,13 @@ def materials(catalog, root=ROOT):
                           "goldPerUnit":int(r["goldPerUnit"])} for r in csv.DictReader(handle)}
 
 
-def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, enemies=None, historical_sets=False):
+# 校验目录。catalog 为关卡字典，root 和 catalog_path 指定仓库及配置路径，verify_sources 检查素材摘要，
+# enemies 为可选阵容字典，historical_sets 和 historical_stages 只用于重放早期迁移。返回 list[str] 错误列表。
+def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, enemies=None, historical_sets=False, historical_stages=False):
     schema = read_json(SCHEMA)
+    if historical_stages:
+        for key, count in (("stages", 49), ("equipmentDropTables", 7)):
+            schema["properties"][key].update(minItems=count, maxItems=count)
     errors = schema_errors(catalog, schema, schema)
     if errors:
         return errors
@@ -107,7 +112,7 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
                 require(path in pin_paths, "Unpinned source: "+path)
         if verify_sources:
             require(catalog["provenance"]["equipmentSpec"]["sha256"]==schema["x-sourceSpecificationSha256"], "Original source identity differs")
-            require(digest(catalog["equipmentDropTables"])==schema["x-originalEquipmentDropSha256"], "Original level-grade probabilities differ")
+            require(digest([t for t in catalog["equipmentDropTables"] if t["id"] != "drop_starter"])==schema["x-originalEquipmentDropSha256"], "Original level-grade probabilities differ")
         known_materials = materials(catalog, root)
         seed = source_path(root, catalog["references"]["heroMaterials"]).read_text(encoding="utf-8-sig")
         known = {"gold": ("currency", None)}
@@ -155,6 +160,10 @@ def validate(catalog, root=ROOT, *, catalog_path=CATALOG, verify_sources=False, 
         require(all(a < b for a, b in zip(catalog["unlocks"], catalog["unlocks"][1:])), "Unlock metadata must be strictly increasing")
         for typ in TYPE_IDS:
             ordered = sorted((s for s in stages.values() if s["typeId"] == typ), key=lambda s: s["difficulty"])
+            if not historical_stages and ordered:
+                starter, *ordered = ordered
+                require(starter["difficulty"] == 0 and starter["unlockRank"] == 1 and starter["id"] == typ+"_starter",
+                        "Rank-one starter missing or renamed: " + typ)
             require([s["difficulty"] for s in ordered] == list(range(1, 8)), "Every type must retain all seven difficulties: " + typ)
             require(all(a["unlockRank"] < b["unlockRank"] for a, b in zip(ordered, ordered[1:])), "Rank gates must increase by difficulty: " + typ)
         owner = Path(catalog_path)

@@ -89,6 +89,36 @@ namespace AstralOath.Editor
             return sprites;
         }
 
+        /// <summary>无参数，返回 void。仅同步副本到现有战场的绑定，保留战场预制、音效和原有图层。</summary>
+        public static void InstallStageBindings()
+        {
+            var art=NameAssetDb.LoadAssetAtPath<DungeonWaveArt>(Asset);
+            if(!art || art.stages==null)throw new InvalidDataException("Generate the dungeon wave art first.");
+            var source=JObject.Parse(File.ReadAllText("Config/Dungeons/Presentation.json"));
+            var bindings=source["stages"].GroupBy(row=>(string)row["presentationId"])
+                .ToDictionary(group=>group.Key,group=>group.Select(row=>(string)row["stageId"]).ToArray());
+            var ids=bindings.Values.SelectMany(rows=>rows).ToArray();
+            if(bindings.Count!=art.stages.Length || bindings.Values.Any(rows=>rows.Length!=8) ||
+                ids.Any(string.IsNullOrEmpty) || ids.Distinct().Count()!=ids.Length ||
+                art.stages.Any(stage=>!bindings.ContainsKey(stage.id) || stage.stageIds.Except(bindings[stage.id]).Any()))
+                throw new InvalidDataException("Dungeon stage bindings are incomplete or would change an existing stage.");
+            var dynamicCatalog=NameAssetDb.LoadAssetAtPath<DungeonStageCatalog>(DungeonStageAuthor.CatalogPath);
+            var staticCatalog=NameAssetDb.LoadAssetAtPath<DungeonStageCatalog>(DungeonBgAuthor.CatalogPath);
+            if(!dynamicCatalog || !staticCatalog)throw new InvalidDataException("Both dungeon stage catalogs must exist.");
+            var allStages=dynamicCatalog.stages.Concat(staticCatalog.stages).ToArray();
+            if(!allStages.Select(stage=>stage.id).OrderBy(id=>id).SequenceEqual(bindings.Keys.OrderBy(id=>id)) ||
+                allStages.Any(stage=>stage.stageIds.Except(bindings[stage.id]).Any()))
+                throw new InvalidDataException("Dungeon stage catalogs disagree with the wave configuration.");
+            foreach(var entry in new (Object owner,DungeonStageArt[] stages)[]
+                {(art,art.stages),(dynamicCatalog,dynamicCatalog.stages),(staticCatalog,staticCatalog.stages)})
+            {
+                if(entry.stages.All(stage=>stage.stageIds.SequenceEqual(bindings[stage.id])))continue;
+                foreach(var stage in entry.stages)stage.stageIds=bindings[stage.id];
+                EditorUtility.SetDirty(entry.owner);
+                AssetDatabase.SaveAssetIfDirty(entry.owner);
+            }
+        }
+
         // Upgrade existing wave art without regenerating stages, prefabs or atlases.
         public static void InstallBossElements()
         {

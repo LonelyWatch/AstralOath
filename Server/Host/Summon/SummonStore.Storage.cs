@@ -82,10 +82,17 @@ internal sealed partial class SummonStore
         return items.ToArray();
     }
 
+    // 参数 connection、transaction 是连接与事务，player 为玩家编号，banners 为可见卡池，ct 取消等待。
+    // 返回 Task<(string[] Owned, string[] Acquired)>，分别列出愿望单和组合候选中当前持有与历史获得的编号。
     private async Task<(string[] Owned, string[] Acquired)> ReadWishCandidates(MySqlConnection connection, MySqlTransaction transaction,
-        string player, CancellationToken ct)
+        string player, IEnumerable<SummonBannerView> banners, CancellationToken ct)
     {
         var candidates = catalog.WishHeroCandidates.Concat(catalog.WishArtifactCandidates).ToHashSet(StringComparer.Ordinal);
+        foreach (var pair in banners.SelectMany(b => b.Group?.Candidates ?? []))
+        {
+            candidates.Add(pair.HeroId);
+            candidates.Add(pair.ArtifactId);
+        }
         var owned = new List<string>();
         var acquired = new List<string>();
         // Only current copies count for the roster filter. A sold or transferred item still

@@ -58,12 +58,12 @@ namespace AstralOath.Client.Tests
             Assert.NotNull(catalog,"Fixture prerequisite: DungeonBgAuthor.BuildStages must generate the bounded static stage catalog.");
             Assert.AreEqual(6,catalog.stages.Length);
             CollectionAssert.AreEquivalent(Types.Where(t=>t!="equipment").ToArray(),catalog.stages.Select(s=>s.id).ToArray());
-            Assert.AreEqual(42,catalog.stages.SelectMany(s=>s.stageIds).Distinct().Count());
+            Assert.AreEqual(48,catalog.stages.SelectMany(s=>s.stageIds).Distinct().Count());
             foreach(var stage in catalog.stages)
             {
                 Assert.True((bool)typeof(DungeonStageArt).GetField("coverViewport").GetValue(stage));
                 Assert.AreEqual(.5f,stage.combatBrightness);Assert.AreEqual(0,stage.runDistance);
-                Assert.AreEqual(7,stage.stageIds.Length);Assert.AreEqual(1,stage.layers.Length);
+                Assert.AreEqual(8,stage.stageIds.Length);Assert.AreEqual(1,stage.layers.Length);
                 Assert.AreEqual(0,stage.layers[0].parallax);Assert.AreEqual(0,stage.layers[0].speed);
                 var renderer=stage.stagePrefab.GetComponentsInChildren<SpriteRenderer>(true).Single();
                 Assert.AreEqual(stage.designSize.x,renderer.sprite.rect.width);Assert.AreEqual(stage.designSize.y,renderer.sprite.rect.height);

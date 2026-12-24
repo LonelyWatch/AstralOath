@@ -87,6 +87,7 @@ MonoBehaviour:
     - equipment_40
     - equipment_50
     - equipment_60
+    - equipment_starter
     stagePrefab: {fileID: 761665825274778948, guid: df8fb5ce85502664cb4370c9fea8b72a, type: 3}
     coverViewport: 0
     referenceFrame:
@@ -596,6 +597,7 @@ MonoBehaviour:
     - accessory_40
     - accessory_50
     - accessory_60
+    - accessory_starter
     stagePrefab: {fileID: 6799950528520954314, guid: 259641057df982b4092a1a1787ac2c2d, type: 3}
     coverViewport: 1
     referenceFrame:
@@ -631,6 +633,7 @@ MonoBehaviour:
     - equipment_stone_40
     - equipment_stone_50
     - equipment_stone_60
+    - equipment_stone_starter
     stagePrefab: {fileID: 7401816165837425123, guid: beeb7c9acfeba5f47acf1f5841025cd2, type: 3}
     coverViewport: 1
     referenceFrame:
@@ -666,6 +669,7 @@ MonoBehaviour:
     - accessory_stone_40
     - accessory_stone_50
     - accessory_stone_60
+    - accessory_stone_starter
     stagePrefab: {fileID: 8793795288677126309, guid: a2e73e5623e1f954282d4dbed0bdd50e, type: 3}
     coverViewport: 1
     referenceFrame:
@@ -701,6 +705,7 @@ MonoBehaviour:
     - gold_40
     - gold_50
     - gold_60
+    - gold_starter
     stagePrefab: {fileID: 4584373251411243880, guid: 1fbfe469323afef44852f1c832063d7f, type: 3}
     coverViewport: 1
     referenceFrame:
@@ -736,6 +741,7 @@ MonoBehaviour:
     - penguin_40
     - penguin_50
     - penguin_60
+    - penguin_starter
     stagePrefab: {fileID: 8563271070414609694, guid: abc24ac2c33d4a9418d255b8a8e4aa45, type: 3}
     coverViewport: 1
     referenceFrame:
@@ -771,6 +777,7 @@ MonoBehaviour:
     - spirit_flower_40
     - spirit_flower_50
     - spirit_flower_60
+    - spirit_flower_starter
     stagePrefab: {fileID: 2584746631298260167, guid: a7fe48ef41eb72b478a530023dfe5692, type: 3}
     coverViewport: 1
     referenceFrame:

@@ -30,6 +30,7 @@ namespace AstralOath.Client.Summon
 
         private static SummonFeature[] DisplayFeatures(SummonBanner banner)
         {
+            if (banner?.group != null) return Array.Empty<SummonFeature>();
             var rows = banner?.featuredHeroes ?? Array.Empty<SummonFeature>();
             if (!HasSelection(banner)) return rows;
             // The network snapshot is immutable for a given selection. Never rotate through unselected candidates.

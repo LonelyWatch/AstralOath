@@ -18,6 +18,7 @@ internal static class SummonEndpoints
             provider.GetRequiredService<AstralOath.Server.Social.ChannelChatEvents>()));
     }
 
+    // 参数 app 为宿主 WebApplication，统一注册需要登录的召唤、选人、兑换与查询接口。返回 void。
     internal static void MapSummon(this WebApplication app)
     {
         var group = app.MapGroup("/api/summon");
@@ -27,6 +28,10 @@ internal static class SummonEndpoints
             Run(http, auth, player => store.Read(player, ct), ct));
         group.MapPut("/wishlist", (SummonWishlist request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
             Run(http, auth, player => store.SaveWishlist(player, request, ct), ct));
+        group.MapPut("/group", (GroupSelection request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
+            Run(http, auth, player => store.SaveGroup(player, request, ct), ct));
+        group.MapPost("/group/exchange", (GroupExchange request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
+            Run(http, auth, player => store.ExchangeGroup(player, request, ct), ct));
         group.MapPut("/selection", (SummonSelection request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>
             Run(http, auth, player => store.SaveSelection(player, request, ct), ct));
         group.MapPost("/draw", (SummonRequest request, HttpContext http, ArenaStore auth, SummonStore store, CancellationToken ct) =>

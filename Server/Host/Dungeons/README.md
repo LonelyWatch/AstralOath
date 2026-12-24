@@ -1,16 +1,22 @@
 # 副本服务端
 
+## 入门副本
+
+应用 [080 迁移](../Foundation/Migrations/080DungeonStarter.sql) 后，七类目录各自从账号 1 级开放「入门」。服务端按类别及难度排序，`difficulty=0` 的独立 ID 排在原难度 1 之前。首通和扫荡仍以关卡 ID 为键，回放及旧奖励读取原快照。
+
+[实战用例](../../Tests/DungeonBalanceTests.cs) 用 1 级无装备无神器拉斯逐类挑战，另用首发三人加一名三星输出，按固定样本选取入门掉落、优先速度套并消耗基础强化石，在原装备难度 1 检查培养后的衔接。[接口用例](../../Tests/DungeonHttpTests.cs) 检查同一迁移重复执行、新账号七类掉落、强化、穿戴和原有进度。
+
 新发的[每日任务邮件](../Mail/README.md#每日任务奖励)不再提供战斗金币增益。对旧邮件发放的增益，普通胜利和扫荡在 `DungeonStore.Grant` 使用数据库的 UTC 结算时间判断是否有效。有效时，金币增加本次结算基础金币的 10%，不足 1 枚的部分舍去。扫荡按本次合计金币计算。增益不改变其他奖励，过期或重试都不会改动已保存的结算收据。见[结算回归](../../Tests/DailyGoldTests.cs)。
 
 怪物战斗由 `DungeonBattle.Create` 将冻结战斗种子交给共享 AI。最优目标并列时，1 号位有两份权重，其余每人一份。抽取按种子和指令序号重现。英雄对战不启用该权重。副本和固定防守竞技场的规则摘要包含 `BattleAiPolicy.TargetingVersion`，禁止用新策略重算旧战斗的敌方指令。已保存的回放仍读取原始事件。
 
-独立的七类副本、每类七档难度入口。副本不借用竞技场旗帜或首通公式；玩家使用真实库存编队，权威技能指令走共享 Battle 和现有 `BattlePreviewRoom`，敌方用现有技能 AI，模式固定 PvE。敌阵按配置的连续波次推进，怪物定义与技能来自独立 `BattleMonsterCatalog`，不会插入库存英雄表。项目关卡的数值和敌阵编排由项目配表定义；不能把它们称为原作未取得的波次表或怪物属性公式。
+独立的七类副本、每类八档难度入口。副本不借用竞技场旗帜或首通公式；玩家使用真实库存编队，权威技能指令走共享 Battle 和现有 `BattlePreviewRoom`，敌方用现有技能 AI，模式固定 PvE。敌阵按配置的连续波次推进，怪物定义与技能来自独立 `BattleMonsterCatalog`，不会插入库存英雄表。项目关卡的数值和敌阵编排由项目配表定义；不能把它们称为原作未取得的波次表或怪物属性公式。
 
 ## 配置与导入边界
 
 作者源是 `Config/Dungeons/Catalog.json`、`Enemies.json` 与独立怪物目录；源码已注册服务、HTTP及嵌入资源，数据库 `dungeon_config` 以 `realm_id` 为主键，`revision/catalog/enemies/monsters` 同一行原子更新。`monsters` 保存完整 `BattleMonsterCatalog.Data`（含召唤属性锚点），列表和全新开场每次重新读当前行，不用嵌入文件或进程级目录缓存作产品数值默认。运营改表无需重启；未知程序、条件或状态在构造目录时严格拒绝。幂等开场重试先按本人／区服请求身份读取原尝试；已开场战斗的读取、指令、结果和放弃只用冻结数据，即使当前配置被删或误配也可继续。新开场和列表仍对缺失／非法配置拒绝。
 
-`DungeonCatalog.Parse(string)` 做 schema 1、49 关／等级门槛、正数资源、现有库存身份、整万概率、合法部位／套装的运行时语义校验。每类难度必须完整且唯一为 1..7，各难度解锁门槛递增、1..10000；关卡 ID 是独立唯一 ASCII 身份，不从门槛生成。运营把 `equipment_10` 解锁等级调成 8 时保留原 ID，历史记录不随之重命名；实际账号上限仍由现有 Rank 表决定。它不读取作者 `references`，不拿 `provenance` 的产品文件全 SHA 当实时运行约束；作者工具的来源核查与运行时语义分别负责不同事情。正数运营奖励／经验、体力和有效权重可按同版本 schema 调整；已有尝试始终使用自己的冻结数据。
+`DungeonCatalog.Parse(string)` 做 schema 1、56 关／等级门槛、正数资源、现有库存身份、整万概率、合法部位／套装的运行时语义校验。每类难度必须完整且唯一为 1..7，各难度解锁门槛递增、1..10000；关卡 ID 是独立唯一 ASCII 身份，不从门槛生成。运营把 `equipment_10` 解锁等级调成 8 时保留原 ID，历史记录不随之重命名；实际账号上限仍由现有 Rank 表决定。它不读取作者 `references`，不拿 `provenance` 的产品文件全 SHA 当实时运行约束；作者工具的来源核查与运行时语义分别负责不同事情。正数运营奖励／经验、体力和有效权重可按同版本 schema 调整；已有尝试始终使用自己的冻结数据。
 
 `DungeonBattle.ParseEnemies(string, BattleMonsterCatalog)` 接受显式波次源 `{schema:2,definitions:[...],templates:[...],formations:[{id,waves:[{id,isBoss,units:[{slot,definitionRef,templateRef}]}]}]}`。每场 1–10 波，波次 ID 唯一，波内 1–4 个敌人。definition 显式给出 `id/definitionId/nameKey/formId/presentationId/element/skillIds`，并与本次同区服配置行解析的目录逐字段核对；无显式参数时的 `AstralOath.MonsterCatalog` 嵌入值仅用于源验证和测试，不作为正常开场的配置回退。不能从图名或英雄 ID 推造怪物。template 显式给出 `id/level/rank/stats`，rank 精确为 Normal/Elite/Boss，stats 是现有 BattleStats 的八个整数字段，无额外夹击率字段。schema 1 单波格式与 `preview.slime` 仅供已有预览和显式隔离回归数据使用，不作为真实怪物缺失时的产品回退。
 
@@ -34,7 +40,7 @@
 
 Program 已注册 `DungeonBattle`、`DungeonStore`、`DungeonSquads` 并调用 `MapDungeons()`。源码接入不表示已部署到玩家环境。使用现有游戏 Bearer、当前 realm 成员资格、15 秒超时、8192 字节请求上限及 no-store。真实开场／战斗读取／命令需原有 `X-Astral-Presentation` 准入；只读结果和放弃不被资源版本门槛困住。
 
-- `GET /api/dungeons`：49 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRank` 为扫荡所需账号等级（10），`sweepLimit` 为单次上限（100）。每关返回当前连胜 `sweepStreak`（最多 2）及永久资格 `sweepUnlocked`。
+- `GET /api/dungeons`：56 个关卡、类型、账号等级／体力、当前配置版本及各关 `unlocked/battleAvailable/equipmentAvailable`。根字段 `sweepRank` 为扫荡所需账号等级（10），`sweepLimit` 为单次上限（100）。每关返回当前连胜 `sweepStreak`（最多 2）及永久资格 `sweepUnlocked`。
 - `GET /api/dungeons/stages/{stageId}`：指定关卡详情、掉落概率和所有波敌情。`waveCount` 与 `waves[{index,id,isBoss,enemies}]` 表达顺序；原 `enemies` 保留为所有波的扁平列表，每项含 `waveIndex/definitionId/nameKey/formId/presentationId/element/level/rank/skillIds/slot`，准备页、怪物详情和首领攻略共用同一来源。
 - `GET /api/dungeons/squads`、`PUT /api/dungeons/squads/{number}`、`PUT /api/dungeons/squads/selected/{number}`：独立持久化的队伍列表、编队与当前队伍，初始五队；槽位与同角色规则由权威库存校验。
 - `POST /api/dungeons/stages/{stageId}/sweep` 接收非零 N 格式 UUID `requestId`、次数 `count` 和列表配置版本 `revision`。体力费用由服务端计算。账号等级达标、关卡开放且该关曾连续通关两次才可扫荡。返回总消耗 `energyCost`、剩余体力 `energy`、自然上限、等级、总经验、升级收据和与通关相同结构的 `rewards`。重复请求返回原收据，复用同一请求号修改关卡、次数或版本会返回 `409 request_conflict`。

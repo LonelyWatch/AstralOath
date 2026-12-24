@@ -42,8 +42,8 @@ class DungeonStageTests(unittest.TestCase):
         self.assertTrue(all(x['sourceId'].startswith('SevenEpicRaw/') for x in source['sources']))
     def test_all_current_stages_map_explicitly_and_unsafe_paths_are_rejected(self):
         api=self.api();config=self.config();api.validate_config(config)
-        self.assertEqual(49,len(config['stages']));self.assertEqual(7,len({x['presentationId'] for x in config['stages']}))
-        self.assertEqual(7,sum(x['presentationId']=='damed' for x in config['stages']))
+        self.assertEqual(56,len(config['stages']));self.assertEqual(7,len({x['presentationId'] for x in config['stages']}))
+        self.assertEqual(8,sum(x['presentationId']=='damed' for x in config['stages']))
         for asset in ['../Bad.asset','Damed/中文.asset','C:/Private/Stage.asset']:
             bad=self.config();bad['presentations'][0]['asset']=asset
             with self.subTest(asset=asset),self.assertRaises(ValueError):api.validate_config(bad)

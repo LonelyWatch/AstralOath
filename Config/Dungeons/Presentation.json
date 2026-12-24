@@ -264,6 +264,34 @@
     {
       "stageId": "spirit_flower_60",
       "presentationId": "spirit_flower"
+    },
+    {
+      "stageId": "equipment_starter",
+      "presentationId": "damed"
+    },
+    {
+      "stageId": "accessory_starter",
+      "presentationId": "accessory"
+    },
+    {
+      "stageId": "equipment_stone_starter",
+      "presentationId": "equipment_stone"
+    },
+    {
+      "stageId": "accessory_stone_starter",
+      "presentationId": "accessory_stone"
+    },
+    {
+      "stageId": "gold_starter",
+      "presentationId": "gold"
+    },
+    {
+      "stageId": "penguin_starter",
+      "presentationId": "penguin"
+    },
+    {
+      "stageId": "spirit_flower_starter",
+      "presentationId": "spirit_flower"
     }
   ]
 }

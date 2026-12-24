@@ -66,6 +66,7 @@ internal sealed class DungeonBattle
         {throw new InvalidDataException("Invalid dungeon monster catalog.",error);}
     }
 
+    /// <summary>参数 source 为副本敌阵 JSON，registry 为可选怪物目录，返回 DungeonFormation[]，包含入门和正式关的可用阵容。</summary>
     internal DungeonFormation[] ParseEnemies(string source,BattleMonsterCatalog? registry=null)
     {
         try
@@ -78,7 +79,7 @@ internal sealed class DungeonBattle
                 foreach(var key in new[]{"slot","heroId","level","stars","awakenings","artifactId","artifactLevel","equipment","skillRanks"})
                     if(!unit.TryGetProperty(key,out _)) throw Invalid();
             var table=JsonSerializer.Deserialize<Table>(source,DungeonCatalog.Json) ?? throw Invalid();
-            if(table.Schema!=1 || table.Formations is not {Length:>0 and <=49} ||
+            if(table.Schema!=1 || table.Formations is not {Length:>0 and <=56} ||
                 table.Formations.Any(f=>f==null || !DungeonCatalog.Key(f.Id)) ||
                 table.Formations.Select(f=>f.Id).Distinct().Count()!=table.Formations.Length) throw Invalid();
             foreach(var formation in table.Formations) Validate(formation,registry);

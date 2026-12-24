@@ -33,14 +33,15 @@ internal sealed class DungeonCatalog
     internal DungeonStage[] Stages { get; private init; } = [];
     internal DungeonDropTable[] EquipmentDropTables { get; private init; } = [];
     internal string Hash { get; private init; } = "";
+    /// <summary>解析并检查每类入门和七档正式关。参数 source 是当前数据库的 JSON 字符串，返回 DungeonCatalog 供准入和发奖使用。</summary>
     internal static DungeonCatalog Parse(string source)
     {
         try
         {
             // Authoring provenance is historical evidence, never a live dependency or product-file pin.
             var table = JsonSerializer.Deserialize<Table>(source,Json) ?? throw Invalid();
-            if(table.Schema != 1 || table.Types is not {Length:7} || table.Stages is not {Length:49} ||
-                table.EquipmentDropTables is not {Length:7}) throw Invalid();
+            if(table.Schema != 1 || table.Types is not {Length:7} || table.Stages is not {Length:56} ||
+                table.EquipmentDropTables is not {Length:8}) throw Invalid();
             var types = Unique(table.Types,t=>t.Id);
             if(!types.Keys.Order().SequenceEqual(TypeIds.Order())) throw Invalid();
             foreach(var type in table.Types)
@@ -68,9 +69,9 @@ internal sealed class DungeonCatalog
             foreach(var type in TypeIds)
             {
                 var difficulties=stages.Values.Where(s=>s.TypeId==type).OrderBy(s=>s.Difficulty).ToArray();
-                if(!difficulties.Select(s=>s.Difficulty).SequenceEqual(Enumerable.Range(1,7)) ||
+                if(!difficulties.Select(s=>s.Difficulty).SequenceEqual(Enumerable.Range(0,8)) || difficulties[0].UnlockRank!=1 ||
                     difficulties.Any(s=>s.UnlockRank is <1 or >10000) ||
-                    !difficulties.Select(s=>s.UnlockRank).SequenceEqual(difficulties.Select(s=>s.UnlockRank).Distinct().Order()))throw Invalid();
+                    !difficulties.Skip(1).Select(s=>s.UnlockRank).SequenceEqual(difficulties.Skip(1).Select(s=>s.UnlockRank).Distinct().Order()))throw Invalid();
                 foreach(var stage in difficulties)
                 {
                 if(string.IsNullOrWhiteSpace(stage.DisplayName) ||
@@ -85,7 +86,7 @@ internal sealed class DungeonCatalog
                     stage.FixedRewards.Select(r=>r.Id).Distinct().Count()!=stage.FixedRewards.Length) throw Invalid();
                 }
             }
-            return new DungeonCatalog {Types=table.Types,Stages=table.Stages,EquipmentDropTables=table.EquipmentDropTables,
+            return new DungeonCatalog {Types=table.Types,Stages=table.Types.SelectMany(t=>table.Stages.Where(s=>s.TypeId==t.Id).OrderBy(s=>s.Difficulty)).ToArray(),EquipmentDropTables=table.EquipmentDropTables,
                 Hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source)))};
         }
         catch(JsonException e) { throw new InvalidDataException("Invalid dungeon configuration.",e); }

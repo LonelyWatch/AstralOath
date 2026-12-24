@@ -652,6 +652,7 @@ MonoBehaviour:
     - equipment_40
     - equipment_50
     - equipment_60
+    - equipment_starter
     stagePrefab: {fileID: 761665825274778948, guid: df8fb5ce85502664cb4370c9fea8b72a, type: 3}
     coverViewport: 0
     referenceFrame:

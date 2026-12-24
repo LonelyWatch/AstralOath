@@ -423,6 +423,32 @@
         { "kind": "hero", "stars": 4, "selection": "moonlight", "basisPoints": 8500 },
         { "kind": "hero", "stars": 5, "selection": "moonlight", "basisPoints": 1500 }
       ]
+    },
+    {
+      "id": "group",
+      "title": "自选组合召唤",
+      "startUtc": "2026-12-24T00:00:00Z",
+      "endUtc": "2027-01-14T00:00:00Z",
+      "bookmarksPerDraw": 5,
+      "groupCandidates": [
+        { "heroId": "c5071", "artifactId": "efr01" },
+        { "heroId": "c1076", "artifactId": "efh01" },
+        { "heroId": "c5050", "artifactId": "efm01" },
+        { "heroId": "c1024", "artifactId": "efr02" },
+        { "heroId": "c1019", "artifactId": "efw01" },
+        { "heroId": "c1027", "artifactId": "efk02" },
+        { "heroId": "c1023", "artifactId": "efa07" },
+        { "heroId": "c1007", "artifactId": "efa01" }
+      ],
+      "groups": [
+        { "kind": "hero", "stars": 5, "selection": "featured", "basisPoints": 100 },
+        { "kind": "hero", "stars": 4, "selection": "elemental", "basisPoints": 450 },
+        { "kind": "hero", "stars": 3, "selection": "elemental", "basisPoints": 4125 },
+        { "kind": "artifact", "stars": 5, "selection": "featured", "basisPoints": 105 },
+        { "kind": "artifact", "stars": 5, "selection": "other", "basisPoints": 70 },
+        { "kind": "artifact", "stars": 4, "selection": "all", "basisPoints": 650 },
+        { "kind": "artifact", "stars": 3, "selection": "all", "basisPoints": 4500 }
+      ]
     }
   ]
 }

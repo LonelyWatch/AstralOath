@@ -1,16 +1,69 @@
 using AstralOath.Server.Battle;
 using AstralOath.Server.Dungeons;
+using AstralOath.Server.Inventory;
 using AstralOath.Shared.Battle;
 using Xunit;
 
 public sealed class DungeonBalanceTests
 {
+    /// <summary>无参数，返回 void。逐一实战验证新账号首发英雄单独出战、无装备无神器也能通过所有入门副本。</summary>
+    [Fact]
+    public void UnarmedLevelOneRasClearsEveryStarterStage()
+    {
+        var battle = new DungeonBattle();
+        var formations = battle.ParseEnemies(DungeonParty.Read("Enemies.json"));
+        var catalog = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json"));
+        var starters = catalog.Available(1).Where(s => s.Difficulty == 0).ToArray();
+        Assert.Equal(7, starters.Length);
+        var ai = new BattleAiPolicy(battle.Catalog);
+        var skills = battle.Catalog.skills.Where(s => s.heroId == "c1001" && !s.hidden && s.slot is >= 1 and <= 3)
+            .ToDictionary(s => s.id, _ => 0, StringComparer.Ordinal);
+        var ras = battle.Freeze("ally-1", 1, new("c1001", 1, 3, 0, null, 0, [], skills));
+        foreach (var stage in starters)
+        {
+            var formation = formations.Single(f => f.Id == stage.EnemyRef);
+            var result = Fight(battle, ai, [ras], formation, 43, false);
+            Assert.True(result.Won && result.Health >= 0.80, $"{stage.Id}: remaining HP {result.Health:P1}");
+        }
+    }
+
+    /// <summary>无参数，返回 void。用首发三人和三星输出、真实入门掉落及每件三颗基础强化石，实战通过原装备难度 1。</summary>
+    [Fact]
+    public void EnhancedStarterDropsCanClearOriginalEquipmentOne()
+    {
+        var battle = new DungeonBattle();
+        var ai = new BattleAiPolicy(battle.Catalog);
+        var formation = battle.ParseEnemies(DungeonParty.Read("Enemies.json")).Single(f=>f.Id=="equipment_1");
+        var catalog = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json"));
+        var grants = new[] {"equipment_starter","accessory_starter"}
+            .SelectMany(stage=>Enumerable.Range(0,stage=="equipment_starter"?24:10).SelectMany(seed=>DungeonStore.FreezeEquipment(catalog,catalog.Stage(stage),(ulong)seed)))
+            .OrderByDescending(g=>g.SetId=="speed").GroupBy(g=>g.Slot).ToArray();
+        var party = new[] { "c1001","c1005","c1062","c3012" }.Select((id,index) =>
+        {
+            var skills = battle.Catalog.skills.Where(s=>s.heroId==id && !s.hidden && s.slot is >=1 and <=3)
+                .ToDictionary(s=>s.id,_=>0,StringComparer.Ordinal);
+            var pieces = grants.SelectMany(g=>g.Skip(index).Take(1)).Select(g=>
+            {
+                var item = new OwnedEquipment(g.Slot,g.TemplateId,g.Slot,g.SetId,g.ItemLevel,0,g.Grade,g.MainStat,g.Substats,null,
+                    EnhancementSupported:true);
+                var stone = g.Slot is "ring" or "necklace" ? "ma_est2j" : "ma_est2e";
+                var upgraded = EquipmentEnhancementEngine.Calculate(item,[new(stone,3)],_=>0).After;
+                Assert.InRange(upgraded.EnhanceLevel, 1, 7);
+                return new EquipmentPiece(upgraded.SetId,new EquipmentStat(upgraded.MainStat.Kind,upgraded.MainStat.Value),
+                    upgraded.Substats.Select(s=>new EquipmentStat(s.Kind,s.Value)).ToArray());
+            }).ToArray();
+            int stars = index is 0 or 3 ? 3 : 4;
+            return battle.Freeze("ally-"+index,index+1,new(id,stars*10,stars,0,null,0,pieces,skills));
+        }).ToArray();
+        Assert.True(Fight(battle, ai, party, formation, 43, true).Won);
+    }
+
     [Fact]
     public void FullyEnhancedOrdinaryPartyNeedsTacticsAcrossTheUnlockCurve()
     {
         var battle = new DungeonBattle();
         var formations = battle.ParseEnemies(DungeonParty.Read("Enemies.json"));
-        var stages = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json")).Stages;
+        var stages = DungeonCatalog.Parse(DungeonParty.Read("Catalog.json")).Stages.Where(s => s.Difficulty > 0).ToArray();
         Assert.Equal(49, stages.Length);
         var ai = new BattleAiPolicy(battle.Catalog);
         int manual = 0, automatic = 0, unarmed = 0;
@@ -61,8 +114,9 @@ public sealed class DungeonBalanceTests
         return (snapshot.Outcome == BattleOutcome.AllyVictory, Health(snapshot));
     }
 
+    /// <summary>参数 snapshot 是战斗快照，返回 double 表示己方实际参战人数的平均剩余生命比例。</summary>
     private static double Health(BattleSnapshot snapshot) => snapshot.Units.Where(u => u.Slot.Side == BattleSide.Ally)
-        .Sum(u => u.CurrentHealth * 0.25 / u.MaximumHealth);
+        .Average(u => (double)u.CurrentHealth / u.MaximumHealth);
 
     // No future choices or RNG access. Focus a weakened enemy, or the boss while summons are active.
     private static (string, string, bool) Decide(BattleAiPolicy ai, BattleSnapshot snapshot, BattleAiChoice fallback)

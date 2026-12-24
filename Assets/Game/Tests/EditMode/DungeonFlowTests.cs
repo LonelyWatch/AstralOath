@@ -113,6 +113,7 @@ namespace AstralOath.Client.Tests
             Assert.That(map.Require<GameObject>("stagePanel").GetComponent<CanvasGroup>().alpha, Is.EqualTo(1));
         }
         [UnityTest] public IEnumerator ClearedDifficultyUsesOriginalCheckIndependentlyOfSweepAndSelection() => Run(ClearedDifficulty());
+        /// <summary>无参数，返回 Task。验证乱序返回的入门关在难度 1 前可点击，通关和选中标记独立。</summary>
         async Task ClearedDifficulty()
         {
             var map = Page("DungeonMenu"); var services = Services();
@@ -121,11 +122,21 @@ namespace AstralOath.Client.Tests
             var other = Stage; other.id = "gold_2"; other.difficulty = 2;
             var locked = Stage; locked.id = "gold_3"; locked.difficulty = 3; locked.unlockRank = 20; locked.unlocked = false;
             JsonUtility.FromJsonOverwrite("{\"cleared\":true}", locked);
-            services.ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 10, stages = new[] { cleared, other, locked } });
+            var starter = Stage;
+            starter.id = "gold_starter"; starter.difficulty = 0; starter.displayName = "入门";
+            services.ReadPage = _ => Task.FromResult(new DungeonPageDto { rank = 10, stages = new[] { cleared, other, locked, starter } });
             DungeonStageDto entered = null;
             await new DungeonMenuBinder(new DungeonMenu(map), new Locale(), services,
                 (stage, _) => { entered = stage; return Task.CompletedTask; }, () => Task.CompletedTask).OpenAsync(scope, other);
             var first = Named("Difficulty1"); var second = Named("Difficulty2"); var third = Named("Difficulty3");
+            var entry = Named("Difficulty0");
+            Assert.Less(entry.transform.GetSiblingIndex(), first.transform.GetSiblingIndex());
+            Assert.AreEqual("入门", entry.Require<GameText>("title").text);
+            Assert.False(entry.Require<GameObject>("selected").activeSelf);
+            Assert.False(entry.Require<Image>("completed").gameObject.activeSelf);
+            Assert.True(entry.Require<GameButton>("button").interactable);
+            entry.Require<GameButton>("button").onClick.Invoke();
+            Assert.That(entered, Is.SameAs(starter));
             var check = first.Require<Image>("completed");
             Assert.That(check.gameObject.activeSelf, Is.True);
             Assert.That(check.sprite, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/HeroRoster/CmIconCheckB.png")));

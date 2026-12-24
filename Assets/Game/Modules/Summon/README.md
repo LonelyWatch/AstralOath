@@ -208,3 +208,7 @@ SummonWindowBinder 在确认单抽或十连时，从登录中的 ChannelChatSess
 ## 顶栏货币图集归属
 
 召唤用 TokenCrystal、TokenHero2、TokenRarecoin 与三种票券图移入 Common ItemIcon，由同一个目录图集管理，原 Sprite GUID、SourceKey 与稳定资源地址不变。召唤本模块图集仍按控件、卡片、弹板和顶栏各自目录收集；大背景、骨骼纹理和演出帧表使用原独立取样入口。构建通过 `UiAtlasPackRule` 扩展目录精灵依赖，新增有效小图无需维护逐项 packables。
+
+## 组合召唤与入门关资源
+
+组合池使用 SummonWindowBinder.Group、GroupStage、GroupPick 与 GroupShop 管理舞台、三人名单和商店。首抽锁定、个人结束时间、货币和兑换限购均取自服务器。普通池在本地快照中保留空组合标记。通用结果卡的姓名、星级与属性职业布局由 SummonResultCard 统一维护。

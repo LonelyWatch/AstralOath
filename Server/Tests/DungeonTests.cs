@@ -21,20 +21,20 @@ public sealed class DungeonTests
     private static string Encode(JsonObject value) => value.ToJsonString();
 
     [Fact]
-    public void SevenTypesRetainAllFortyNineDifficulties()
+    public void SevenTypesIncludeAnIndependentStarterBeforeTheOriginalTiers()
     {
         var catalog = DungeonCatalog.Parse(Source());
         Assert.Equal(7, catalog.Types.Length);
-        Assert.Equal(49, catalog.Stages.Length);
-        Assert.All(catalog.Types, t => Assert.Equal(7, catalog.Stages.Count(s => s.TypeId == t.Id)));
+        Assert.Equal(56, catalog.Stages.Length);
+        Assert.All(catalog.Types, t => Assert.Equal(Enumerable.Range(0,8), catalog.Stages.Where(s => s.TypeId == t.Id).Select(s => s.Difficulty)));
     }
 
     [Fact]
     public void ImmediateUnlockKeepsLowerDifficultiesAvailable()
     {
         var catalog = DungeonCatalog.Parse(Source());
-        Assert.Equal(21, catalog.Available(27).Length);
-        Assert.Equal([1,10,20], catalog.Available(27).Where(s => s.TypeId == "gold").Select(s => s.UnlockRank));
+        Assert.Equal(28, catalog.Available(27).Length);
+        Assert.Equal([1,1,10,20], catalog.Available(27).Where(s => s.TypeId == "gold").Select(s => s.UnlockRank));
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public sealed class DungeonTests
         source["provenance"]!["sourcePins"]![0]!["sha256"] = "changed-by-unrelated-code";
         source["references"]!["rankExperience"] = "not-a-server-file-input.json";
         var catalog = DungeonCatalog.Parse(Encode(source));
-        Assert.Equal(49, catalog.Stages.Length);
+        Assert.Equal(56, catalog.Stages.Length);
     }
 
     [Theory]
@@ -220,7 +220,7 @@ public sealed class DungeonTests
         var node=Candidate();node["stages"]![1]!["unlockRank"]=8;
         var catalog=DungeonCatalog.Parse(Encode(node));
         Assert.Equal(8,catalog.Stage("equipment_10").UnlockRank);
-        Assert.Equal(["equipment_1","equipment_10"],catalog.Available(8).Where(s=>s.TypeId=="equipment").Select(s=>s.Id));
+        Assert.Equal(["equipment_starter","equipment_1","equipment_10"],catalog.Available(8).Where(s=>s.TypeId=="equipment").Select(s=>s.Id));
     }
 
     [Fact]
@@ -377,7 +377,7 @@ public sealed class DungeonTests
         var definitions=author.RootElement.GetProperty("definitions").EnumerateArray().ToDictionary(d=>d.GetProperty("id").GetString()!);
         var templates=author.RootElement.GetProperty("templates").EnumerateArray().ToDictionary(t=>t.GetProperty("id").GetString()!);
         var plans=author.RootElement.GetProperty("formations").EnumerateArray().ToDictionary(f=>f.GetProperty("id").GetString()!);
-        Assert.Equal(49,formations.Length);
+        Assert.Equal(56,formations.Length);
         Assert.Equal(catalog.Stages.Select(s=>s.EnemyRef).Order(),formations.Select(f=>f.Id).Order());
         DungeonHero[] allies=[new("owned",4,"c1005",60,6,6,null,0,[],Skills(battle,"c1005"))];
         var frozenMonsters=battle.FreezeMonsters();
@@ -422,7 +422,7 @@ public sealed class DungeonTests
                     Assert.Equal(definition.GetProperty("skillIds").EnumerateArray().Select(s=>s.GetString()),actual.Form.SkillIds);
                     Assert.Equal(definition.GetProperty("element").GetString(),actual.Element.ToString());
                     Assert.Equal(template.GetProperty("level").GetInt32(),actual.Level);
-                    Assert.Equal(levels[difficulty-1]+(wave.IsBoss?10:0),actual.Level);
+                    Assert.Equal(difficulty==0 ? 1 : levels[difficulty-1]+(wave.IsBoss?10:0),actual.Level);
                     Assert.Equal(Enum.Parse<MonsterRank>(template.GetProperty("rank").GetString()!),actual.MonsterRank);
                     var stats=template.GetProperty("stats");
                     Assert.Equal(new[]{"attack","maxHealth","defense","speed","critChanceBp","critDamageBp","effectivenessBp","effectResistanceBp"}.Select(k=>stats.GetProperty(k).GetInt32()),

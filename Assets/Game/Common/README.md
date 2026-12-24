@@ -458,3 +458,7 @@ Editor `SourceTextAuthor` 使用已核验的 EpicSeven 原字体，根据原字�
 ### 配队控件与操作声音
 
 共享 TeamFormationBinder 使用 FormationRendering.OwnsSeatVisibility 区分带动画的队伍与普通头像队伍。带动画的站位等表现层完成整队交接再换图。GameUiFeedback 的 TeamAdd 只在英雄实际进入队伍时播放，TeamSwitch 只在队伍发生切换时播放。移除、换位、仅打开名册或点满员队伍不播放上阵音。
+
+## 组合召唤与入门关资源
+
+副本场景来源索引包含七条入门关路由，复用现有背景，不引入业务代码。

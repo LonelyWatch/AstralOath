@@ -389,16 +389,16 @@
         },
         "additionalProperties": false
       },
-      "minItems": 7,
-      "maxItems": 7
+      "minItems": 8,
+      "maxItems": 8
     },
     "stages": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/stage"
       },
-      "minItems": 49,
-      "maxItems": 49
+      "minItems": 56,
+      "maxItems": 56
     }
   },
   "additionalProperties": false,
@@ -453,7 +453,7 @@
         },
         "difficulty": {
           "type": "integer",
-          "minimum": 1,
+          "minimum": 0,
           "maximum": 7
         },
         "displayName": {
@@ -508,7 +508,7 @@
     }
   },
   "x-invariants": [
-    "Seven types each contain difficulties 1..7 with strictly increasing rank gates.",
+    "Each category adds a rank-one starter tier (0) before difficulties 1..7 with strictly increasing rank gates.",
     "Stage ids are stable identities independent of unlock ranks and drop-table ids.",
     "Every joint probability table totals 10000; original distribution hashes are opt-in audit baselines.",
     "Equipment slot and set pools each total 10000; selections are independent random rolls.",

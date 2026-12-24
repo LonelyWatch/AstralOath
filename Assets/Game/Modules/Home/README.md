@@ -620,3 +620,7 @@ HomeHeroArt 按英雄模板 ID 合并头像、卡图与模型引用，背包仍�
 ### 配队声音
 
 GameHome 的 GameUiFeedback 绑定共享的上阵、换队和副本开战声音。用编辑器 ArenaUiBuilder.InstallFormationSounds 更新对应条目，保留音源和其他控件的引用。
+
+## 组合召唤与入门关资源
+
+SummonPresentation 保存自选组合池舞台、兑换与选人所需的共享资源引用。更改后通过 SummonPresentationBuilder 同步资产并检查现有地址。

@@ -12,12 +12,94 @@ public sealed partial class DungeonHttpTests
     private const string Api="/api/dungeons";
     private const string Realm="undying-memory";
 
+    /// <summary>无参数，返回 Task。用首发英雄和正式怪物表检查 080 迁移、独立进度、首饰与装备掉落及强化闭环。</summary>
+    [MySqlFact]
+    public async Task StarterDataSurvivesRetryAndFreshPlayersCanEarnAndEnhanceGear()
+    {
+        await using var f = await Fixture.Create();
+        var catalog = JsonNode.Parse(f.Catalog)!;
+        var enemies = JsonNode.Parse(Fixture.Source("Enemies.json"))!;
+        catalog["stages"]![0]!["energyCost"] = 11;
+        enemies["templates"]![0]!["stats"]!["defense"] = 197;
+        var previous = catalog.DeepClone();
+        var waves = enemies.DeepClone();
+        foreach (var rows in new[] {previous["stages"], previous["equipmentDropTables"], waves["formations"], waves["templates"]})
+        {
+            var array = rows!.AsArray();
+            foreach (var row in array.ToArray())
+            {
+                var key = row!["id"]!.GetValue<string>();
+                if (key.EndsWith("_starter", StringComparison.Ordinal) || key.StartsWith("tier_0_", StringComparison.Ordinal))
+                    array.Remove(row);
+            }
+        }
+        await f.Execute("UPDATE dungeon_config SET catalog=@catalog,enemies=@enemies,monsters=@monsters WHERE realm_id=@realm",
+            ("@catalog",previous.ToJsonString()), ("@enemies",waves.ToJsonString()), ("@monsters",Fixture.Source("../Monsters/Catalog.json")));
+        using var script = new StreamReader(typeof(AstralOath.Server.Foundation.DatabaseMigrator).Assembly
+            .GetManifestResourceStream("AstralOath.Server.Foundation.Migrations.080DungeonStarter.sql")!);
+        string sql = await script.ReadToEndAsync();
+        Assert.Equal(1, await f.Execute(sql));
+        Assert.Equal(0, await f.Execute(sql));
+        Assert.True(JsonNode.DeepEquals(catalog, JsonNode.Parse(await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
+        Assert.True(JsonNode.DeepEquals(enemies, JsonNode.Parse(await f.Text("SELECT CAST(enemies AS CHAR) FROM dungeon_config WHERE realm_id=@realm"))));
+
+        var (client,owner) = await f.Social.Guest();
+        using var account = client;
+        var heroes = InventoryTests.AssertStarters(await InventoryTests.Read(client, default));
+        var page = await SocialFixture.Get(client, Api);
+        Assert.Equal(1, page.GetProperty("rank").GetInt32());
+        var stages = page.GetProperty("stages").EnumerateArray().Where(s=>s.GetProperty("difficulty").GetInt32()==0).ToArray();
+        Assert.Equal(7, stages.Length);
+        Assert.All(stages, s => Assert.True(s.GetProperty("unlocked").GetBoolean() && s.GetProperty("battleAvailable").GetBoolean()));
+        var inventory = await SocialFixture.Get(client, "/api/inventory/equipment");
+        Assert.Empty(inventory.GetProperty("items").EnumerateArray());
+        foreach (var stage in stages.Select(s=>s.GetProperty("id").GetString()).Concat(Enumerable.Repeat("gold_starter",4)))
+        {
+            var invitation = await SocialFixture.Post(client,Api+"/stages/"+stage+"/start",new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+            var id = invitation.GetProperty("roomId").GetString()!;
+            await Win(client,id,invitation.GetProperty("contentHash").GetString()!,invitation.GetProperty("opening").GetProperty("snapshot"));
+            var result = await SocialFixture.Get(client,Api+"/battles/"+id+"/result");
+            if (stage == "equipment_starter") AssertGearDrops(result.GetProperty("rewards").GetProperty("equipment"));
+        }
+        var updated = await SocialFixture.Get(client, Api);
+        Assert.All(updated.GetProperty("stages").EnumerateArray(), s =>
+            Assert.Equal(s.GetProperty("difficulty").GetInt32() == 0, s.GetProperty("cleared").GetBoolean()));
+        foreach (var kind in new[] {"ma_est2e","ma_est2j","ma_m8011","ma_elemental_1"})
+            Assert.True(await f.Balance(owner,kind)>0, kind);
+        inventory = await SocialFixture.Get(client, "/api/inventory/equipment");
+        var items = inventory.GetProperty("items").EnumerateArray().ToArray();
+        Assert.InRange(items.Length, 3, 4);
+        Assert.All(items,item => Assert.Equal(30, CardKey(item).Level));
+        Assert.Single(items,item => CardKey(item).Slot is "ring" or "necklace");
+        var gear = items.First(item => CardKey(item).Set == "speed" && CardKey(item).Slot is not ("ring" or "necklace"));
+        var gearId = gear.GetProperty("instanceId").GetString();
+        var upgraded = await SocialFixture.Post(client,"/api/inventory/equipment/"+gearId+"/enhance",
+            new {requestId=SocialFixture.Id(),expectedVersion=inventory.GetProperty("version").GetInt64(),
+                materials=new[]{new{kind="ma_est2e",quantity=1}}});
+        var enhanced = upgraded.GetProperty("inventory").GetProperty("items").EnumerateArray()
+            .Single(i=>i.GetProperty("instanceId").GetString()==gearId);
+        Assert.True(enhanced.GetProperty("enhanceLevel").GetInt32()>0);
+        await SocialFixture.Post(client,"/api/inventory/equipment/actions", new
+        {
+            requestId=SocialFixture.Id(), action="equip", heroInstanceId=heroes[0],
+            slot=CardKey(enhanced).Slot, instanceId=gearId,
+            expectedVersion=upgraded.GetProperty("inventory").GetProperty("version").GetInt64()
+        });
+        var challenge = await SocialFixture.Post(client, Api+"/stages/equipment_1/start",
+            new{requestId=SocialFixture.Id(),heroInstanceIds=heroes});
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await client.PostAsJsonAsync(Api+"/battles/"+challenge.GetProperty("roomId").GetString()+"/abandon",new{})).StatusCode);
+    }
+
     [MySqlFact]
     public async Task DungeonLevelMigrationPreservesLocalTuningAndOnlyIncrementsRevisionOnce()
     {
         await using var f=await Fixture.Create();
         var expected=JsonNode.Parse(Fixture.Source("Enemies.json"))!;
         var templates=expected["templates"]!.AsArray();
+        // 066 只作用于当时的 98 份模板，入门模板由后续的 080 增量安装。
+        foreach(var item in templates.Where(t=>t!["id"]!.GetValue<string>().StartsWith("tier_0_",StringComparison.Ordinal)).ToArray())
+            templates.Remove(item);
         templates[0]!["stats"]!["defense"]=197;
         var original=expected.DeepClone();
         foreach(var template in original["templates"]!.AsArray())template!["level"]=1;

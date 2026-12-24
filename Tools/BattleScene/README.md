@@ -78,3 +78,7 @@ ImportDungeonWaves.py 从只读来源登记 ui_game_hud_go、ui_move_guide_arrow
 ### 2026-12-19 副本战败
 
 `ImportDungeonWaves.py` 还会从只读 `SevenEpicRaw` 解析 `effect/uieff_stagefailed.cfx` 引用的 `uieff_stageclear_failed` 骨骼、图集及原页，保存完整来源说明。当前波次闭包为 57 文件。播放 CFX 指定的 `start`、`loop`，不混入其他变体。新录像未展示完整战败，套件选择依据是同组 CLEAR 的资源命名与原始 CFX。声音用 `ImportDungeonAudio.py --clip StageFail --probe <AudioProbe.dll>` 从已登记的 UI1 事件单独导入。两条导入命令可加 `--check`，去掉声音的 `--clip StageFail` 可比对全部六个原事件及来源。最后运行 `DungeonWaveAuthor.InstallOutcome`，只补失败动画和声音引用，不重建场景或替换其他波次数据。
+
+## 组合召唤与入门关资源
+
+入门关沿用已有战斗场景来源。ImportDungeonBg 与关卡验证脚本按入门关和原有关卡的稳定编号生成及核验引用。

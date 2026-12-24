@@ -58,6 +58,41 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(asset);
         }
 
+        // 从工程内的卡池、道具和通用弹窗绑定组合召唤所需素材。无参数，返回 void，缺少资源时停止生成。
+        public static void BindGroupArt()
+        {
+            var asset = Read<SummonPresentation>("SummonPresentation.asset");
+            // string path 为工程精灵路径，返回 Sprite，避免空引用进入发行版本。
+            Sprite Load(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path) ?? throw new FileNotFoundException(path);
+            asset.groupBeach = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/GroupBeach.png");
+            asset.groupCoin = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/GroupCoin.png");
+            asset.groupDivider = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/GroupBar.png");
+            asset.groupPowder = Load("Assets/Game/Modules/Mail/Res/Textures/Rewards/Powder.png");
+            asset.groupAccessoryCharm = Load("Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/IconEqStoneAcce3.png");
+            asset.groupEquipCharm = Load("Assets/Game/Modules/Home/Res/Textures/Inventory/EquipmentEnhancement/IconEqStoneEquip3.png");
+            asset.groupGold = Load("Assets/Game/Common/Res/Textures/ItemIcon/Gold.png");
+            asset.groupLeaf = Load("Assets/Game/Common/Res/Textures/ItemIcon/TokenLight.png");
+            asset.groupRule = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/Bar23.png");
+            asset.groupPopup = Load("Assets/Game/Common/Res/Textures/FeatureNotice/RenewPopupBg2.png");
+            asset.groupFrame = Load("Assets/Game/Modules/Summon/Res/Textures/RenewPopupBgAlpha.png");
+            asset.groupGreen = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGreen.png");
+            asset.groupBlue = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnBlue.png");
+            asset.groupBrown = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnGold.png");
+            asset.groupBlack = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnSmallBlackLinear.png");
+            asset.groupWhite = Load("Assets/Game/Modules/Summon/Res/Textures/Controls/BtnWhite.png");
+            asset.groupBalloon = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/CmBallonsm.png");
+            asset.groupArrow = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconEtcarrow2.png");
+            asset.groupStar = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/CmIconStarBig.png");
+            asset.groupLight = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/GrowWhite.png");
+            asset.groupSelect = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBox1.png");
+            asset.groupLock = Load("Assets/Game/Modules/Arena/Res/Textures/LobbyIcons/CmIconEtclock.png");
+            asset.groupZoom = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/MoonZoom.png");
+            asset.groupRibbon = Load("Assets/Game/Modules/Summon/Res/Textures/Panels/GachaWishBar.png");
+            asset.groupShadow = Load("Assets/Game/Modules/Summon/Res/Textures/GachaTitleBg.png");
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+
         // 复用工程中的光斑、星芒和加色材质，支持单独刷新结果卡引用。无参数，返回 void，保存召唤演出资源。
         public static void BindResultLights()
         {
@@ -124,6 +159,7 @@ namespace AstralOath.Editor
             }
             asset.Configure(phases, cues, shader);
             BindResultLights();
+            BindGroupArt();
             AssetDatabase.SaveAssets();
         }
 

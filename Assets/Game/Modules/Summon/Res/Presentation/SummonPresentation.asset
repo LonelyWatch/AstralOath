@@ -12,6 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 287ec2d076fd41dfbd51a53b9ab6797b, type: 3}
   m_Name: SummonPresentation
   m_EditorClassIdentifier: 
+  groupBeach: {fileID: 21300000, guid: e8f0aa6a31f047cea442850e9449f3b3, type: 3}
+  groupCoin: {fileID: 21300000, guid: 01ad46771f10413ea4a3dde8c7211c20, type: 3}
+  groupDivider: {fileID: 21300000, guid: 7e2ff3833bb245b296898325b0581d5c, type: 3}
+  groupPowder: {fileID: 21300000, guid: 3d797fcfabfe5dabbbf32f7b2e16f8ab, type: 3}
+  groupAccessoryCharm: {fileID: 21300000, guid: de81915fc2a1545ea5e69e18e96ffd0d, type: 3}
+  groupEquipCharm: {fileID: 21300000, guid: e0c8c79fe62e5a8d966859fda2444fdf, type: 3}
+  groupGold: {fileID: 21300000, guid: 59b51610d5f05f3bbdeeebbf7078d667, type: 3}
+  groupLeaf: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
+  groupRule: {fileID: 21300000, guid: 3e86daa3a9a75ddb8b5edfa655761f9a, type: 3}
+  groupPopup: {fileID: 21300000, guid: d1c7fcb4153853d8b461dfb082dd7fea, type: 3}
+  groupFrame: {fileID: 21300000, guid: 84342f80dc7b50088e6acc3a1c551459, type: 3}
+  groupGreen: {fileID: 21300000, guid: 218baa0ccc925a4d8ed521286b0ec495, type: 3}
+  groupBlue: {fileID: 21300000, guid: 26b8a9438c33584b9e5d81a7faf86bf6, type: 3}
+  groupBrown: {fileID: 21300000, guid: 35aa6f46eab9544d937e492508e72062, type: 3}
+  groupBlack: {fileID: 21300000, guid: cae0ea1f838457808d54879fe9a07e55, type: 3}
+  groupWhite: {fileID: 21300000, guid: 3fe5b28616475aa8bb48414e4a0043e6, type: 3}
+  groupBalloon: {fileID: 21300000, guid: 8cc0d28bcb405f559c58548eb6598d23, type: 3}
+  groupArrow: {fileID: 21300000, guid: 933f91c011d95511890e444a10a1b952, type: 3}
+  groupStar: {fileID: 21300000, guid: 9e3fa38c89aa5e30a69e1cbe1c0b7b92, type: 3}
+  groupLight: {fileID: 21300000, guid: 01eb96579f835e6484df3e73a0396179, type: 3}
+  groupSelect: {fileID: 21300000, guid: 6a4ae312005d58aeaa35a3e3373206bf, type: 3}
+  groupLock: {fileID: 21300000, guid: 0881250da98c518cb2ba4048a5d6f9bd, type: 3}
+  groupZoom: {fileID: 21300000, guid: e16aac3c0ae151beb574bff3c555ec36, type: 3}
+  groupRibbon: {fileID: 21300000, guid: 18387534f6c35155a44841c139bca964, type: 3}
+  groupShadow: {fileID: 21300000, guid: 3a12d02c88405533944a6a7efc8e0a4b, type: 3}
   phases:
   - id: 1_blue
     parts:

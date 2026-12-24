@@ -18,6 +18,32 @@ namespace AstralOath.Client.Summon
     public sealed class SummonPresentation : ScriptableObject
     {
         public const string Address = "summon/presentation";
+        // 三人组合召唤的界面资源，仅在编辑器生成引用，运行时不再按文件名查找。
+        public Sprite groupBeach;
+        public Sprite groupCoin;
+        public Sprite groupDivider;
+        public Sprite groupPowder;
+        public Sprite groupAccessoryCharm;
+        public Sprite groupEquipCharm;
+        public Sprite groupGold;
+        public Sprite groupLeaf;
+        public Sprite groupRule;
+        public Sprite groupPopup;
+        public Sprite groupFrame;
+        public Sprite groupGreen;
+        public Sprite groupBlue;
+        public Sprite groupBrown;
+        public Sprite groupBlack;
+        public Sprite groupWhite;
+        public Sprite groupBalloon;
+        public Sprite groupArrow;
+        public Sprite groupStar;
+        public Sprite groupLight;
+        public Sprite groupSelect;
+        public Sprite groupLock;
+        public Sprite groupZoom;
+        public Sprite groupRibbon;
+        public Sprite groupShadow;
         private const float PixelScale = .01f;
         private const int RenderLayer = 30;
 

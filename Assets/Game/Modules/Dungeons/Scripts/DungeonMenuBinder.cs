@@ -19,7 +19,7 @@ namespace AstralOath.Client.Dungeons
         readonly Func<DungeonStageDto, CancellationToken, Task> ready;
         readonly Func<Task> back;
         string category, type;
-        int selectedDifficulty;
+        int selectedDifficulty = -1; // 0 是独立入门关，未选中使用 -1。
         BindingScope owner, rows;
         DungeonPageDto page;
         bool entering;
@@ -48,7 +48,7 @@ namespace AstralOath.Client.Dungeons
                 rows?.Dispose(); rows = null;
                 if(owner==scope)
                 {
-                    owner=null;category=type=null;selectedDifficulty=0;
+                    owner=null;category=type=null;selectedDifficulty=-1;
                     if(view.Root){DungeonUiBits.Sprite(view.Get<Image>("categoryArt"),null);view.Hide();}
                 }
             });
@@ -85,7 +85,7 @@ namespace AstralOath.Client.Dungeons
                 row.Require<GameButton>("button").Bind(scope,_=>
                 {
                     if(type==selectedType)return Task.CompletedTask;
-                    category=selectedGroup;type=selectedType;selectedDifficulty=0;PaintStages();return Task.CompletedTask;
+                    category=selectedGroup;type=selectedType;selectedDifficulty=-1;PaintStages();return Task.CompletedTask;
                 },()=>!entering);
             }
         }
@@ -128,6 +128,7 @@ namespace AstralOath.Client.Dungeons
             }
         }
 
+        /// <summary>无参数，返回 void。按难度显示入门与正式关，切换分类时重置到列表顶部，返回时保留已选关卡。</summary>
         void PaintStages()
         {
             if (owner == null) return;
@@ -140,6 +141,12 @@ namespace AstralOath.Client.Dungeons
             PaintBackdrop();
             foreach(var entry in typeCards)entry.Value.Require<GameObject>("selected").SetActive(entry.Key==type);
             if (page == null) return;
+            if (selectedDifficulty < 0)
+            {
+                var scroll = view.Get<ScrollRect>("stageScroll");
+                scroll.StopMovement();
+                scroll.content.anchoredPosition = Vector2.zero;
+            }
             foreach (var stage in page.stages.Where(s => s.typeId == type).OrderBy(s => s.difficulty))
             {
                 var row = DungeonUiBits.Clone(view.Get<BindingMap>("stageTemplate"), rows, "Difficulty" + stage.difficulty);
@@ -206,7 +213,7 @@ namespace AstralOath.Client.Dungeons
             {
                 scope.Token.ThrowIfCancellationRequested();
                 category = id;
-                selectedDifficulty = 0;
+                selectedDifficulty = -1;
                 if (id != null)
                 {
                     type = DungeonSelection.Types(id)[0];

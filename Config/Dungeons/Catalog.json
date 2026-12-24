@@ -25,7 +25,7 @@
       },
       {
         "path": "Config/Tables/EquiEnhancProfil5ED7.csv",
-        "sha256": "ee0c8fe3bbfdc5448ed135ffed92717ef6d4ba4a50e0abc063be3e64f386f3e0"
+        "sha256": "8566d20ed7579fb77ba4219ceb48e3a810c0007c066a029df9c03f4861470e91"
       },
       {
         "path": "Server/Host/Foundation/Migrations/032_hero_growth_seed.sql",
@@ -33,7 +33,7 @@
       },
       {
         "path": "Config/Equipment/EnhanceRules.json",
-        "sha256": "c5ece3b95e2ae9fc930aed0d935a5ba7ce834c2b980739948916ddd9946a9207"
+        "sha256": "f636180117d30ed95b16cf1ea92f26f5053d7528054e7470e71e6908b5268503"
       }
     ]
   },
@@ -763,6 +763,26 @@
           "itemLevel": 85,
           "grade": "epic",
           "probabilityBp": 1953
+        }
+      ]
+    },
+    {
+      "id": "drop_starter",
+      "rows": [
+        {
+          "itemLevel": 30,
+          "grade": "normal",
+          "probabilityBp": 6000
+        },
+        {
+          "itemLevel": 30,
+          "grade": "good",
+          "probabilityBp": 3500
+        },
+        {
+          "itemLevel": 30,
+          "grade": "rare",
+          "probabilityBp": 500
         }
       ]
     }
@@ -1586,6 +1606,115 @@
       ],
       "equipmentDropTableId": null,
       "enemyRef": "spirit_flower_60"
+    },
+    {
+      "id": "equipment_starter",
+      "typeId": "equipment",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_starter",
+      "enemyRef": "equipment_starter"
+    },
+    {
+      "id": "accessory_starter",
+      "typeId": "accessory",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [],
+      "equipmentDropTableId": "drop_starter",
+      "enemyRef": "accessory_starter"
+    },
+    {
+      "id": "equipment_stone_starter",
+      "typeId": "equipment_stone",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [
+        {
+          "id": "ma_est2e",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "equipment_stone_starter"
+    },
+    {
+      "id": "accessory_stone_starter",
+      "typeId": "accessory_stone",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [
+        {
+          "id": "ma_est2j",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "accessory_stone_starter"
+    },
+    {
+      "id": "gold_starter",
+      "typeId": "gold",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [
+        {
+          "id": "gold",
+          "quantity": 3000
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "gold_starter"
+    },
+    {
+      "id": "penguin_starter",
+      "typeId": "penguin",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [
+        {
+          "id": "ma_m8011",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "penguin_starter"
+    },
+    {
+      "id": "spirit_flower_starter",
+      "typeId": "spirit_flower",
+      "difficulty": 0,
+      "displayName": "入门",
+      "unlockRank": 1,
+      "energyCost": 8,
+      "accountExperience": 700,
+      "fixedRewards": [
+        {
+          "id": "ma_elemental_1",
+          "quantity": 1
+        }
+      ],
+      "equipmentDropTableId": null,
+      "enemyRef": "spirit_flower_starter"
     }
   ]
 }

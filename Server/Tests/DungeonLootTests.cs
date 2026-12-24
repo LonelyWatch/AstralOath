@@ -7,10 +7,10 @@ using Xunit;
 public sealed class DungeonLootTests
 {
     [Fact]
-    public void AllFortyNineConfiguredStagesHaveAnEquipmentCompatibleEntryGate()
+    public void AllConfiguredStagesHaveAnEquipmentCompatibleEntryGate()
     {
         var catalog = ReadCatalog();
-        Assert.Equal(49, catalog.Stages.Length);
+        Assert.Equal(56, catalog.Stages.Length);
         foreach (var stage in catalog.Stages)
         {
             Assert.True(DungeonStore.CanDropEquipment(catalog, stage), stage.Id);
@@ -124,7 +124,7 @@ public sealed class DungeonLootTests
     {
         var catalog = ReadCatalog();
         var stages = catalog.Stages.Where(stage => stage.TypeId is "equipment" or "accessory").ToArray();
-        Assert.Equal(14, stages.Length);
+        Assert.Equal(16, stages.Length);
         foreach (var stage in stages)
         {
             var table = catalog.EquipmentDropTables.Single(drop => drop.Id == stage.EquipmentDropTableId);

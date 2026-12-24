@@ -97,7 +97,7 @@ public sealed partial class DungeonHttpTests
         Assert.Equal(start + 1, await f.Count(revision));
         string actual = await f.Text("SELECT CAST(catalog AS CHAR) FROM dungeon_config WHERE realm_id=@realm");
         Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(actual)));
-        Assert.Equal(11, DungeonCatalog.Parse(actual).Stages[0].EnergyCost);
+        Assert.Equal(11, DungeonCatalog.Parse(actual).Stage("equipment_1").EnergyCost);
     }
 
     [MySqlFact]

@@ -1,5 +1,9 @@
 # BattleScene
 
+## 入门关战场绑定
+
+每类入门关沿用对应的战场。更新 `Config/Dungeons/Presentation.json` 及两个导入清单后，执行 `AstralOath.Editor.DungeonWaveAuthor.InstallStageBindings` 可单独更新 `DungeonWaveArt`、`BackdropStages` 和 `DamedStageArt` 中的关卡 ID，保留原战场材质、图层与预制。六个静态环境共 48 个绑定，装备的动态暗祭坛有 8 个绑定。
+
 ## 配队期间的战斗预热
 
 场景就绪后，首次选择立即预热。后续选择稳定 180 毫秒后才请求该队的战斗资源。页面关闭、已切到下一队或正式战斗接管后，旧选择的延迟任务不再取包。延迟只用于后台预热，玩家切队与点击开战不需要等待这个计时器。

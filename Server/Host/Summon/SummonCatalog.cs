@@ -23,6 +23,7 @@ internal sealed class SummonCatalog
     internal static SummonCatalog Load(ArtifactCatalog artifacts) =>
         new(ReadResource("AstralOath.SummonBanners"), ReadResource("AstralOath.BattleCatalog"), artifacts);
 
+    // 校验召唤排期与候选资源。参数 configuration、heroes 为卡池及战斗配置 JSON，artifacts 为神器目录。构造函数无返回值。
     internal SummonCatalog(string configuration, string heroes, ArtifactCatalog artifacts)
     {
         config = JsonSerializer.Deserialize<SummonConfiguration>(configuration, JsonOptions)
@@ -99,10 +100,23 @@ internal sealed class SummonCatalog
                 : source.BonusAfter != 0 || source.BonusGroups != null)
                 throw new InvalidDataException("Invalid galaxy summon groups in " + source.Id);
             var banner = source with { FeaturedHeroes = pickups, FeaturedHero = pickups.FirstOrDefault()?.HeroId };
+            if (source.GroupCandidates is { } pairs)
+            {
+                if (source.StartUtc == null || source.EndUtc == null || source.EndUtc > DateTimeOffset.MaxValue.AddDays(-21) ||
+                    source.Payment != Bookmarks || source.DailyFree || source.AllowsEpicBookmarks || source.UsesWishlist ||
+                    source.PityMisses != 0 || pickups.Length != 0 || source.FeaturedArtifact != null ||
+                    pairs.Length < 3 || pairs.Any(x => x == null || string.IsNullOrWhiteSpace(x.HeroId) ||
+                        !HeroLaunchPolicy.Current.Allows(x.HeroId) || HeroGrades.GetValueOrDefault(x.HeroId) != 5 ||
+                        moonlight.Contains(x.HeroId) || !WishArtifactCandidates.Contains(x.ArtifactId)) ||
+                    pairs.DistinctBy(x => x.HeroId).Count() != pairs.Length ||
+                    pairs.DistinctBy(x => x.ArtifactId).Count() != pairs.Length)
+                    throw new InvalidDataException("Invalid custom group summon candidates in " + source.Id);
+                banner = banner with { GroupCandidates = pairs.Select(x => x with { Limited = limited.Contains(x.HeroId) }).ToArray() };
+            }
             config.Banners[i] = banner;
             if (FeaturedHeroAvailable(banner))
             {
-                _ = Entries(banner, DefaultWishlist());
+                _ = Entries(banner, DefaultWishlist(), targets: banner.GroupCandidates?[..3]);
                 _ = BonusEntries(banner, DefaultWishlist());
             }
         }
@@ -124,12 +138,15 @@ internal sealed class SummonCatalog
         x.Kind == "hero" && x.Stars is 4 or 5 && !x.Moonlight)
         .Select(x => x.TemplateId).ToArray();
 
-    internal SummonBanner[] Active(DateTimeOffset now) => config.Banners
-        .Where(x => FeaturedHeroAvailable(x) &&
-            (x.StartUtc == null || x.StartUtc <= now) && (x.EndUtc == null || now < x.EndUtc)).ToArray();
+    // 参数 now 为服务器时间，includeGroupTail 表示是否查询可能仍在个人抽取或兑换期内的活动。返回待按玩家进度筛选的 SummonBanner 数组。
+    internal SummonBanner[] Active(DateTimeOffset now, bool includeGroupTail = false) => config.Banners
+        .Where(x => FeaturedHeroAvailable(x) && (x.StartUtc == null || x.StartUtc <= now) &&
+            (x.EndUtc == null || now < x.EndUtc || includeGroupTail && x.GroupCandidates != null &&
+                now < x.EndUtc.Value.AddDays(GroupProgress.DrawDays + GroupProgress.ShopDays))).ToArray();
 
+    // 参数 now 为服务器时间。返回 DateTimeOffset? 表示下一次全局排期变动，组合池的结束日由 State 按个人激活进度计算。
     internal DateTimeOffset? NextBannerChangeUtc(DateTimeOffset now) => config.Banners
-        .Where(FeaturedHeroAvailable).SelectMany(x => new[] { x.StartUtc, x.EndUtc })
+        .Where(FeaturedHeroAvailable).SelectMany(x => new[] { x.StartUtc, x.GroupCandidates == null ? x.EndUtc : null })
         .Where(boundary => boundary > now).Min()?.ToUniversalTime();
 
     private static bool FeaturedHeroAvailable(SummonBanner banner) =>
@@ -167,8 +184,11 @@ internal sealed class SummonCatalog
                 .Distinct(StringComparer.Ordinal).Take(config.WishlistSize).Order(StringComparer.Ordinal).ToArray();
     }
 
-    internal string Revision(SummonBanner banner, SummonWishlist wishlist, SummonPicks picks = default)
+    // 根据 banner 排期、wishlist 愿望单、picks 神秘选择和 group 组合名单生成 string 版本号。名单改回原样也会更新版本。
+    internal string Revision(SummonBanner banner, SummonWishlist wishlist, SummonPicks picks = default, GroupProgress? group = null)
     {
+        if (group != null)
+            return Digest($"{revision}\n{banner.Id}\n{group.Version}\n{string.Join(",", group.Selected.Select(x => x.HeroId))}");
         if (banner.SelectByStars)
             return Digest(revision + "\n" + banner.Id + "\n" + JsonSerializer.Serialize(banner.Resolve(picks), JsonOptions));
         if (!banner.UsesWishlist) return revision;
@@ -178,11 +198,14 @@ internal sealed class SummonCatalog
     internal SummonEntry[] BonusEntries(SummonBanner banner, SummonWishlist wishes) =>
         banner.BonusGroups == null ? [] : Entries(banner with { Groups = banner.BonusGroups }, wishes);
 
-    internal SummonEntry[] Entries(SummonBanner banner, SummonWishlist wishes, SummonPicks picks = default)
+    // 将 banner 排期、wishes 愿望单、picks 神秘选择与 targets 组合目标展开为 SummonEntry 概率表，未选组合时返回空数组。
+    internal SummonEntry[] Entries(SummonBanner banner, SummonWishlist wishes, SummonPicks picks = default, GroupCandidate[]? targets = null)
     {
+        if (banner.GroupCandidates != null && targets is not { Length: 3 }) return [];
         var entries = new List<SummonEntry>();
         picks = banner.Resolve(picks);
-        var featuredHeroes = banner.FeaturedHeroes!
+        var featuredArtifacts = targets?.Select(x => x.ArtifactId).ToArray() ?? (banner.FeaturedArtifact == null ? [] : [banner.FeaturedArtifact]);
+        var featuredHeroes = targets?.Select(x => new SummonCandidate("hero", x.HeroId, 5, false)).ToArray() ?? banner.FeaturedHeroes!
             .Where(x => !banner.SelectByStars || x.HeroId == picks.Five || x.HeroId == picks.Four)
             .Select(x => new SummonCandidate("hero", x.HeroId, HeroGrades[x.HeroId], false)).ToArray();
         var ids = banner.FeaturedHeroes!.Select(x => x.HeroId).ToHashSet(StringComparer.Ordinal);
@@ -201,8 +224,8 @@ internal sealed class SummonCatalog
                         "all" => true,
                         "elemental" => !item.Moonlight,
                         "moonlight" => item.Moonlight,
-                        "featured" => item.TemplateId == banner.FeaturedArtifact,
-                        "other" => item.TemplateId != banner.FeaturedArtifact,
+                        "featured" => featuredArtifacts.Contains(item.TemplateId),
+                        "other" => !featuredArtifacts.Contains(item.TemplateId),
                         "wish" => (item.Kind == "hero" ? wishes.Heroes! : wishes.Artifacts!).Contains(item.TemplateId),
                         _ => throw new InvalidDataException("Unknown summon group selection: " + group.Selection)
                     })).ToArray();
@@ -278,7 +301,7 @@ internal sealed record SummonBanner(string Id, string Title, string? FeaturedHer
     int BookmarksPerDraw, bool DailyFree, bool AllowsEpicBookmarks, bool UsesWishlist, int PityMisses,
     DateTimeOffset? StartUtc, DateTimeOffset? EndUtc, SummonGroup[] Groups, SummonFeature[]? FeaturedHeroes = null,
     string Payment = Bookmarks, bool SelectByStars = false, int FourPityMisses = 0, int BonusAfter = 0,
-    SummonGroup[]? BonusGroups = null)
+    SummonGroup[]? BonusGroups = null, GroupCandidate[]? GroupCandidates = null)
 {
     internal int GuaranteeAfter(int stars) => SelectByStars && stars == 4 ? FourPityMisses : PityMisses;
 
@@ -296,6 +319,7 @@ internal sealed record SummonFeature(string HeroId, string? SkillId = null, stri
 {
     public int Stars { get; init; }
 }
+internal sealed record GroupCandidate(string HeroId, string ArtifactId, bool Limited = false);
 internal sealed record SummonGroup(string Kind, int Stars, string Selection, decimal BasisPoints);
 internal sealed record SummonCandidate(string Kind, string TemplateId, int Stars, bool Moonlight);
 internal sealed record SummonEntry(string Kind, string TemplateId, int Stars, int Weight, decimal Probability, bool Featured);

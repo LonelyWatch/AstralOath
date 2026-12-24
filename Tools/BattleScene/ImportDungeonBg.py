@@ -70,7 +70,7 @@ def build(source,configuration=None,presentation=None):
         file=row['name']+'.png';payload[file]=body
         presentation_id=row['id'] if row['battle'] else 'damed'
         stage_ids=[r['stageId'] for r in presentation['stages'] if r['presentationId']==presentation_id]
-        require(len(stage_ids)==7,'Each current difficulty tier must retain the fixed category background: '+row['id'])
+        require(len(stage_ids)==8,'Each current difficulty tier must retain the fixed category background: '+row['id'])
         rows.append(dict(row,file=file,sourceSha256=digest(body),outputSha256=digest(body),sourceBytes=len(body),alphaRange=list(alpha),stageIds=stage_ids))
     manifest=dict(schemaVersion=1,sourceDirectory=configuration['sourceDirectory'],sourcePrefix=configuration['sourcePrefix'],sourcePixel=configuration['sourcePixel'],combatBrightness=configuration['combatBrightness'],entries=rows,
         provenance=dict(selection='Project fixed category mapping using seven distinct original horizontal story images; this is not the unrecovered original giant-tree difficulty background.',

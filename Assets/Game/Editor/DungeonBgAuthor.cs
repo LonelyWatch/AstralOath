@@ -95,7 +95,7 @@ namespace AstralOath.Editor
                 int width=(int)row["width"],height=(int)row["height"];
                 if(width<=height || height<1 || width>8192 || height>8192)throw new InvalidDataException("Only whole original horizontal backgrounds are supported.");
                 Framing(row,"battleScale",1,2);Framing(row,"battleAnchorY",0,1);
-                if(row["stageIds"].Count()!=7 || row["stageIds"].Values<string>().Any(stage=>!stages.Add(stage)))throw new InvalidDataException("Difficulty bindings must be unique and preserve every category tier.");
+                if(row["stageIds"].Count()!=8 || row["stageIds"].Values<string>().Any(stage=>!stages.Add(stage)))throw new InvalidDataException("Difficulty bindings must be unique and preserve every category tier.");
                 string path=Textures+file;
                 using(var sha=SHA256.Create())
                 {

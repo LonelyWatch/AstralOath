@@ -12,6 +12,7 @@ namespace AstralOath.Client.Summon
         private readonly Dictionary<string, double> bannerDeadlines = new Dictionary<string, double>(StringComparer.Ordinal);
         private SummonState timedSnapshot;
         private double nextScheduleUpdate = double.PositiveInfinity;
+        private double serverOffset;
         private double nextBoundary = double.PositiveInfinity;
         private bool refreshingSchedule;
         private int drawGeneration;
@@ -76,11 +77,12 @@ namespace AstralOath.Client.Summon
                 nextBoundary = double.PositiveInfinity;
                 if (state?.banners != null && ParseServerDate(state.serverTimeUtc, out var serverTime))
                 {
+                    serverOffset = now - serverTime.ToUnixTimeSeconds();
                     foreach (string instant in new[] { state.nextBannerChangeUtc, state.freeResetUtc })
                         if (ParseServerDate(instant, out var boundary) && boundary > serverTime)
                             nextBoundary = Math.Min(nextBoundary, now + (boundary - serverTime).TotalSeconds);
                     foreach (var item in state.banners)
-                        if (ParseServerDate(item.endUtc, out var end))
+                        if (ParseServerDate(item.group?.shopOnly == true ? item.group.shopEndUtc : item.endUtc, out var end))
                             bannerDeadlines[item.id] = now + (end - serverTime).TotalSeconds;
                 }
             }
@@ -88,6 +90,17 @@ namespace AstralOath.Client.Summon
             var changed = false;
             if (bannerDeadlines.Count != 0 && bannerDeadlines.Values.Min() <= now)
             {
+                // 个人抽取截止时先在本地关掉抽取和粉末兑换，保留七天的硬币商店，随后拉取权威快照。
+                foreach (var item in state.banners)
+                {
+                    if (item.group is not { locked: true, shopOnly: false } group ||
+                        !bannerDeadlines.TryGetValue(item.id, out var drawEnd) || drawEnd > now ||
+                        !ParseServerDate(group.shopEndUtc, out var stop)) continue;
+                    group.shopOnly = true;
+                    group.offers = group.offers?.Where(offer => offer.currency == "coins").ToArray();
+                    bannerDeadlines[item.id] = serverOffset + stop.ToUnixTimeSeconds();
+                    nextBoundary = now;
+                }
                 state.banners = state.banners.Where(item =>
                     !bannerDeadlines.TryGetValue(item.id, out var end) || end > now).ToArray();
                 foreach (var expired in bannerDeadlines.Where(pair => pair.Value <= now).Select(pair => pair.Key).ToArray())
@@ -110,16 +123,19 @@ namespace AstralOath.Client.Summon
                 // Update just after the displayed minute changes; expiry uses its exact deadline.
                 nextScheduleUpdate = Math.Min(nextScheduleUpdate, now + left.TotalSeconds % 60d + .01d);
             }
+            UpdateGroupClock();
             return changed;
         }
 
         private void HideUnavailableBannerActions()
         {
             bool Available(string id) => state?.banners?.Any(item => item.id == id) == true;
+            if (openOverlay && openOverlay == groupLayer && (Banner?.group == null ||
+                Banner.revision != groupRevision || Banner.group.shopOnly != groupClosing)) ShowPanel(null);
             if (moonChoices != null && !ChoosingCurrentOffer()) DismissMoonChoices();
             if (openOverlay && openOverlay == view.Panel("infoPanel") && infoBannerId != bannerId)
                 ShowPanel(null);
-            if (quote != null && (!Available(quote.bannerId) || Banner?.revision != quote.revision))
+            if (quote != null && (!Available(quote.bannerId) || Banner?.revision != quote.revision || !GroupReady(Banner)))
             {
                 quote = null;
                 _ = ReturnFromConfirmation();

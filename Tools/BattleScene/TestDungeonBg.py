@@ -63,7 +63,7 @@ class DungeonBgTests(unittest.TestCase):
         types={r['id']:r['typeId'] for r in catalog['stages']}
         for row in value['stages']:row['presentationId']='damed' if types[row['stageId']]=='equipment' else types[row['stageId']]
         stage.validate_config(value)
-        self.assertEqual(7,sum(row['presentationId']=='damed' for row in value['stages']))
+        self.assertEqual(8,sum(row['presentationId']=='damed' for row in value['stages']))
         for mutation in ['unknown','duplicate','missing']:
             bad=copy.deepcopy(value)
             if mutation=='unknown':bad['stages'][0]['presentationId']='unknown'

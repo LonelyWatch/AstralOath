@@ -18,10 +18,10 @@ class CatalogTests(unittest.TestCase):
         mutate(self.catalog)
         self.assertTrue(validate(self.catalog), "Invalid catalog must be rejected")
 
-    def test_source_accepts_exactly_seven_by_seven(self):
+    def test_source_accepts_seven_types_each_with_starter_and_seven_tiers(self):
         self.assertEqual([], validate(self.catalog))
         self.assertEqual(7, len(self.catalog["types"]))
-        self.assertEqual(49, len(self.catalog["stages"]))
+        self.assertEqual(56, len(self.catalog["stages"]))
 
     def test_stage_rewards_distinguish_equipment_guarantee_from_accessories(self):
         rewards = {r["关卡ID"]: r["该类型实际奖励"] for r in stage_rows(self.catalog)}
@@ -100,7 +100,7 @@ class CatalogTests(unittest.TestCase):
     def test_operator_can_change_gates_without_renaming_stages_or_drop_tables(self):
         self.catalog["unlocks"] = [1, 8, 18, 28, 38, 48, 58]
         for stage in self.catalog["stages"]:
-            stage["unlockRank"] = self.catalog["unlocks"][stage["difficulty"] - 1]
+            stage["unlockRank"] = 1 if stage["difficulty"] == 0 else self.catalog["unlocks"][stage["difficulty"] - 1]
         self.assertEqual("equipment_10", self.catalog["stages"][1]["id"])
         self.assertEqual([], validate(self.catalog))
 
@@ -249,7 +249,7 @@ class SimulationTests(unittest.TestCase):
             self.assertEqual(150+day["naturalReceived"]+day["rankRefundReceived"]-day["energySpent"], day["energyCarry"])
 
     def test_old_difficulty_remains_available(self):
-        self.assertEqual(["gold_1","gold_10","gold_20"], [s["id"] for s in available_stages(self.catalog,27,"gold")])
+        self.assertEqual(["gold_starter","gold_1","gold_10","gold_20"], [s["id"] for s in available_stages(self.catalog,27,"gold")])
 
     def test_combined_360_budget_cross_family_two_85_epic(self):
         result = enhancement_budget(self.catalog)
