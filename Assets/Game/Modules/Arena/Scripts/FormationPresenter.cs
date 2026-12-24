@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using AstralOath.Client.CharacterPresentation;
 using AstralOath.Client.Common;
 using AstralOath.Client.Core;
+using AstralOath.Client.Skeletons;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,8 +24,8 @@ namespace AstralOath.Client.Arena
             internal readonly ArenaDraftPortrait Portrait;
 
             // 为 FormationHero hero 创建模型，RawImage output 为席位，CharacterUiArt characters 提供资源，
-            // BindingScope scope 为页面生命周期，CharacterUiArt.ModelPreviewCache cache 复用解析数据。构造无返回值。
-            internal Model(FormationHero hero,RawImage output,CharacterUiArt characters,BindingScope scope,CharacterUiArt.ModelPreviewCache cache)
+            // BindingScope scope 为页面生命周期，PreviewCache cache 复用解析数据。构造无返回值。
+            internal Model(FormationHero hero,RawImage output,CharacterUiArt characters,BindingScope scope,PreviewCache cache)
             {
                 template=hero.templateId;skin=hero.elementId;
                 Portrait=ArenaDraftPortrait.PrepareFormation(output);
@@ -43,14 +44,91 @@ namespace AstralOath.Client.Arena
         public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
             BindingScope scope,FormationHero[] heroes)=>BindModels(ui,characters,effects,scope,heroes,null);
 
-        // The existing ShowTeam contract stays synchronous. Only a caller already covering
-        // the new page can request a one-shot notification for its initial occupied seats.
-        public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
-            BindingScope scope,FormationHero[] heroes,Action<Task<bool>> firstFrame, CharacterUiArt.ModelPreviewCache cache=null)
+        // 仅在首屏保留预读租约。双方初始席位绑定后仍使用原来的逐槽位租约与页面弱缓存。
+        public sealed class PreviewCache
         {
+            readonly BindingScope page;
+            readonly Dictionary<string,Task<CharacterArtLease<SkeletonPlayerSource>>> opening=new(StringComparer.Ordinal);
+            internal readonly CharacterUiArt.ModelPreviewCache Decoded;
+            bool closed;
+
+            // scope 是页面生命周期，关闭时停止预读并清空待机模型。构造无返回值。
+            public PreviewCache(BindingScope scope)
+            {
+                page=scope;
+                Decoded=new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel);
+                scope.Add(FinishOpening);
+            }
+
+            // characters 提供模型，heroIds 为双方模板。返回 Task，最多并行读两名角色，不创建相机。
+            public async Task PrimeAsync(CharacterUiArt characters,IEnumerable<string> heroIds)
+            {
+                if(closed)return;
+                var ids=heroIds.Distinct(StringComparer.Ordinal).Take(8).ToArray();
+                for(int i=0;i<ids.Length&&!closed;i+=2)
+                {
+                    page.Token.ThrowIfCancellationRequested();
+                    await Task.WhenAll(ids.Skip(i).Take(2).Select(Reserve));
+                }
+
+                // id 为预计展示的模板。返回 Task，在读取完成时回收已经不需要的模型。
+                async Task Reserve(string id)
+                {
+                    if(opening.Count>=8||opening.ContainsKey(id))return;
+                    var read=characters.AcquireModelPreviewAsync(id,page,Decoded);
+                    opening.Add(id,read);
+                    var lease=await read;
+                    if(closed&&opening.Remove(id))lease.Dispose();
+                }
+            }
+
+            // characters 提供模型，id 为模板，owner 管理席位。返回 Task<CharacterArtLease<SkeletonPlayerSource>>，
+            // 接管在途或已完成的首屏读取。预测失败由正式请求重试，换人或关闭席位即释放租约。
+            internal async Task<CharacterArtLease<SkeletonPlayerSource>> AcquireAsync(CharacterUiArt characters,string id,BindingScope owner)
+            {
+                owner.Token.ThrowIfCancellationRequested();
+                if(!closed&&opening.Remove(id,out var read))
+                {
+                    CharacterArtLease<SkeletonPlayerSource> lease=null;
+                    try { lease=await read; }
+                    catch(Exception) when(!owner.Token.IsCancellationRequested&&!page.Token.IsCancellationRequested)
+                    {
+                        // 预测失败由正式请求重试。
+                    }
+                    if(lease?.Value!=null)
+                    {
+                        lease.BeforeRelease(owner.Add(lease.Dispose));
+                        owner.Token.ThrowIfCancellationRequested();
+                        return lease;
+                    }
+                }
+                return await characters.AcquireModelPreviewAsync(id,owner,Decoded);
+            }
+
+            // 无参数，返回 void。首轮绑定完成时释放未命中的模型，未完成的请求由 Reserve 收尾。
+            internal void FinishOpening()
+            {
+                if(closed)return;
+                closed=true;
+                foreach(var id in opening.Keys.ToArray())
+                {
+                    var read=opening[id];
+                    if(!read.IsCompleted)continue;
+                    opening.Remove(id);
+                    if(read.Status==TaskStatus.RanToCompletion)read.Result.Dispose();
+                }
+            }
+        }
+
+        // ui 为配队控件，characters 和 effects 提供人物和特效，scope 控制页面，heroes 是可用名册。
+        // firstFrame 接收首批实绘结果，cache 复用前页预读。返回 FormationRendering，供编队控制器同步换队。
+        public static FormationRendering BindModels(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
+            BindingScope scope,FormationHero[] heroes,Action<Task<bool>> firstFrame, PreviewCache cache=null)
+        {
+            bool firstTeam=true;
             var owned=heroes.ToDictionary(h=>h.instanceId,StringComparer.Ordinal);
             var rendering=BindSide(ui,characters,effects,scope,firstFrame,defenders:false,out var show,
-                cache??=new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel));
+                cache??=new PreviewCache(scope));
             void Render(string[] slots,bool preload)
             {
                 if(scope.Token.IsCancellationRequested)return;
@@ -63,13 +141,19 @@ namespace AstralOath.Client.Arena
             // string[] ids 是候选队伍中的英雄实例，int version 标记本轮意图。返回 Task，只预读待机数据，逐个让出主线程。
             async Task Warm(string[] ids,int version)
             {
+                if(firstTeam)
+                {
+                    var templates=ids.Where(id=>!string.IsNullOrEmpty(id)&&owned.ContainsKey(id)).Select(id=>owned[id].templateId);
+                    await cache.PrimeAsync(characters,templates);
+                    return;
+                }
                 foreach(var id in ids)
                 {
                     if(version!=generation || scope.Token.IsCancellationRequested)return;
                     if(!owned.TryGetValue(id,out var record))continue;
                     try
                     {
-                        using var lease=await characters.AcquireModelPreviewAsync(record.templateId,scope,cache);
+                        using var lease=await characters.AcquireModelPreviewAsync(record.templateId,scope,cache.Decoded);
                     }
                     catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){return;}
                     catch(System.IO.IOException){ /* 预测失败由正式选中时重试。 */ }
@@ -77,14 +161,21 @@ namespace AstralOath.Client.Arena
             }
             rendering.WarmSources=ids=>Warm(ids,++generation);
             rendering.PreloadTeam=slots=>Render(slots,true);
-            rendering.ShowTeam=slots=>{++generation;Render(slots,false);};
+            rendering.ShowTeam=slots=>
+            {
+                ++generation;
+                Render(slots,false);
+                if(!firstTeam)return;
+                firstTeam=false;
+                cache.FinishOpening();
+            };
             return rendering;
         }
 
         // ui 为对手槽位，characters 提供资源，scope 控制生命周期，heroes 是阵容，cache 共享待机解析。
         // 返回 Task<bool>，表示所有实际占用的对手席位是否已绘制首帧。
         internal static Task<bool> BindDefenders(BindingMap ui,CharacterUiArt characters,BindingScope scope,FormationHero[] heroes,
-            CharacterUiArt.ModelPreviewCache cache)
+            PreviewCache cache)
         {
             Task<bool> first=null;
             BindSide(ui,characters,null,scope,task=>first=task,defenders:true,out var show,cache);
@@ -96,7 +187,7 @@ namespace AstralOath.Client.Arena
         // BindingScope scope 管理整页，Action<Task<bool>> firstFrame 接收首帧结果，bool defenders 指示敌方，
         // out Action<FormationHero[],bool> show 提交阵容和预热标记，返回 FormationRendering 供页面调度。
         static FormationRendering BindSide(BindingMap ui,CharacterUiArt characters,ArenaDraftArt effects,
-            BindingScope scope,Action<Task<bool>> firstFrame,bool defenders,out Action<FormationHero[],bool> show,CharacterUiArt.ModelPreviewCache cache)
+            BindingScope scope,Action<Task<bool>> firstFrame,bool defenders,out Action<FormationHero[],bool> show,PreviewCache cache)
         {
             string side=defenders?"enemy":"ally";
             var slotsForModels=new RawImage[4];var models=new Model[4];

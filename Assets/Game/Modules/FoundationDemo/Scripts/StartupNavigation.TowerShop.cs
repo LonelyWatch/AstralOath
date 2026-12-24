@@ -134,6 +134,8 @@ namespace AstralOath.Client.FoundationDemo
             catch (OperationCanceledException) when (!request.IsCancellationRequested) { return null; }
         }
 
+        // request 控制切页，waitForReadyFrame 决定是否等待首帧，lastBattleId 用于查上一战奖励。
+        // 返回 Task，绑定竞技场和出战页，预测预热与正式开战共用场景租约。
         private async Task ShowTowerAsync(CancellationToken request, bool waitForReadyFrame, string lastBattleId = null)
         {
             var window = towerView.Get();
@@ -150,13 +152,14 @@ namespace AstralOath.Client.FoundationDemo
             {
                 int squadCount = 0;
                 BattleOnlineLaunch.Preparation preparation = null;
+                // formation 控制编队弹板，roster 为出战模板。返回 void，切队时仅更新同一预热租约的名册。
                 void PrepareBattle(BindingScope formation, string[] roster)
                 {
                     if (preparation == null)
                     {
                         // The page outlives the editable overlay. A successful handoff closes
                         // the overlay while the battle still needs its scene and models.
-                        var lease = BattleOnlineLaunch.BeginPreload(assets, scenes, scope.Token);
+                        var lease = BattleOnlineLaunch.BeginPreload(assets, scenes, scope.Token, background: true);
                         if (lease == null) return;
                         preparation = lease;
                         formation.Add(() =>
@@ -191,7 +194,12 @@ namespace AstralOath.Client.FoundationDemo
                     ct => ReadFeature<TowerPageDto>("/api/arena/tower",null,ct),
                     (stage,ct) => ReadFeature<TowerTeamDto>("/api/arena/tower/stages/"+stage+"/clear-team",null,ct),
                     ReadTowerRoster,
-                    (stage,heroes,ct)=>StartTowerBattle(stage,heroes,ct,TakePreparation), characterArt,
+                    async (stage,heroes,ct)=>
+                    {
+                        preparation?.UseForeground();
+                        await BattleOnlineLaunch.WaitForRetiredPreloadAsync(ct);
+                        await StartTowerBattle(stage,heroes,ct,TakePreparation);
+                    }, characterArt,
                     ReturnHome, ReturnToDirectory, () => OpenArenaShop(scope.Token, () => OpenTower(token)),
                     title=>ObserveSocial(ShowFeatureNoticeAsync(title,SocialLabels.Text("unavailable"),scope.Token)),
                     id=>byId.TryGetValue(id,out var hero)?hero.Name:id, art,LoadSquads,

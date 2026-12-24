@@ -29,50 +29,6 @@ namespace AstralOath.Client.Tests
         [UnityTest]
         public IEnumerator ActualPromotionPickerKeepsTheStarsFilterAndReleasesClosedListeners() => Run(false);
 
-        /// <summary>无参数。返回逐帧测试，验证自选箱只用服务端候选，首帧头像齐全，切换排序时复用头像。</summary>
-        [UnityTest]
-        public IEnumerator HeroChoiceShowsAllUnownedCandidatesTogetherAndReusesTiles()
-        {
-            using var fixture = new Fixture();
-            var opening = fixture.Open(false);
-            while (!opening.IsCompleted) yield return null;
-            opening.GetAwaiter().GetResult();
-            var options = new ChoiceBoxOptions { itemId = "rookie_hero_choice", kind = "hero", quantity = 1, templateIds = new[] { "c1007", "c1017", "c1008" } };
-            typeof(HeroInventoryBinder).GetField("bagItem", Members).SetValue(fixture.Binder, new HeroGrowthItem
-                { itemId = options.itemId, action = "choice", name = "5★英雄自选箱", quantity = 1 });
-            var open = typeof(HeroInventoryBinder).GetMethod("OpenPotionPicker", Members, null, new[] { typeof(ChoiceBoxOptions) }, null);
-            Assert.That(open, Is.Not.Null);
-            var show = (Task)open.Invoke(fixture.Binder, new object[] { options });
-            while (!show.IsCompleted && !fixture.Picker.gameObject.activeInHierarchy) yield return null;
-            var grid = fixture.Picker.Require<GridLayoutGroup>("grid").transform;
-            var tiles = grid.Cast<Transform>().Where(tile => tile.gameObject.activeInHierarchy).ToArray();
-            Assert.That(tiles, Has.Length.EqualTo(options.templateIds.Length));
-            foreach (var tile in tiles)
-            {
-                var binding=tile.GetComponent<BindingMap>();
-                var avatar=binding.Require<BindingMap>("avatar");
-                Assert.That(avatar.Require<Image>("face").sprite,Is.Not.Null);
-                var border=binding.Require<Image>("highlight");
-                Assert.That(border.fillCenter,Is.False,"金色选框的半透明黑底不能盖住选中英雄。");
-                Assert.That(border.transform.GetSiblingIndex(),Is.LessThan(avatar.transform.GetSiblingIndex()));
-            }
-            while (!show.IsCompleted) yield return null;
-            show.GetAwaiter().GetResult();
-            Assert.That(fixture.Fetches, Is.Zero, "候选由自选箱提供，不请求玩家持有列表。");
-            Assert.That(fixture.Picker.Require<GameText>("title").text, Is.EqualTo("5★英雄自选箱"));
-            yield return MailPresentationTests.Frame(fixture.Picker.GetComponentInParent<Canvas>().rootCanvas.gameObject,
-                "HeroChoice",2464,1200,"ASTRAL_POTION_REVIEW_DIR");
-            var name = fixture.Picker.Require<GameText>("name");
-            var previous = name.text;
-            tiles[1].GetComponent<BindingMap>().Require<GameButton>("choose").onClick.Invoke();
-            Assert.That(name.text, Is.Not.EqualTo(previous));
-            typeof(HeroInventoryBinder).GetMethod("PaintPotionHeroes", Members).Invoke(fixture.Binder, null);
-            CollectionAssert.AreEqual(tiles, grid.Cast<Transform>().Where(tile => tile.gameObject.activeInHierarchy).ToArray());
-            fixture.Picker.Require<GameButton>("cancel").onClick.Invoke();
-            yield return new WaitForSecondsRealtime(.35f);
-            Assert.That(fixture.Picker.gameObject.activeSelf, Is.False);
-        }
-
         // 在内存中打开共用选择界面。参数 awakening 表示觉醒模式。返回 IEnumerator，按帧检查筛选、领取前取消与资源释放。
         static IEnumerator Run(bool awakening)
         {

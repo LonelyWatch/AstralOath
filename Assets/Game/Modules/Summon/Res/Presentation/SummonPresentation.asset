@@ -19,6 +19,9 @@ MonoBehaviour:
   groupAccessoryCharm: {fileID: 21300000, guid: de81915fc2a1545ea5e69e18e96ffd0d, type: 3}
   groupEquipCharm: {fileID: 21300000, guid: e0c8c79fe62e5a8d966859fda2444fdf, type: 3}
   groupGold: {fileID: 21300000, guid: 59b51610d5f05f3bbdeeebbf7078d667, type: 3}
+  conversionSilver: {fileID: 21300000, guid: d0e0972f7fbe5684e9d787215cd25b01, type: 3}
+  conversionFlower1: {fileID: 21300000, guid: aa5cec0ede994352baad72965a37850b, type: 3}
+  conversionFlower2: {fileID: 21300000, guid: 62f1bf15f4bb452b8f1253ee1833c58f, type: 3}
   groupLeaf: {fileID: 21300000, guid: 52de8511db7740caa08d858c6292df41, type: 3}
   groupRule: {fileID: 21300000, guid: 3e86daa3a9a75ddb8b5edfa655761f9a, type: 3}
   groupPopup: {fileID: 21300000, guid: d1c7fcb4153853d8b461dfb082dd7fea, type: 3}

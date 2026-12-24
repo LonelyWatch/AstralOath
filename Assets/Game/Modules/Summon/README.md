@@ -42,9 +42,13 @@
 
 召唤窗口注入 CharacterUiArt，精选、结果和当前展示模型分别持有显示租约；技能演出仍使用原 BattleRosterAssets 与播放时钟。界面关闭和旧请求迟到时先清理显示再归还资源。索引与母包边界见[角色美术维护](../../../../Docs/Development/HeroArt.md)。
 
-## 月光自选箱
+## 组合召唤与通用自选
 
-从背包使用 `moonlight_hero_choice` 时，`OpenMoonlightBookAsync` 展示服务端提供的六名候选。切换头像只预览立绘、属性、技能和持有状态。点击放大镜或技能打开英雄信息。选择英雄后在全屏层克隆背包的通用遮罩和 `SourceConfirmation`，直接使用预制体的文字布局和按钮，取消时可以重新选人。二次确认后由背包接口兑换，成功回执中的英雄才进入 `PlayRewardsAsync`。该方法也用于普通召唤，复用紫色开场、揭晓、获得台词及跳过按钮。自选流程不访问抽取接口、不写入召唤历史，也不覆盖未完成的抽取请求或改变保底。结束后返回原背包页。
+普通英雄、神器及五星月光自选箱由 `OpenChoiceAsync` 使用同一三列选择页，名单来自服务端。月光箱另行校验六名光暗英雄。角色头像整组就绪后展示，切换预览和筛选复用原节点。可筛选未持有、职业和英雄属性，点击放大镜或技能查看通用信息，二次确认复用背包的 `SourceConfirmation`。取消不消费。服务器兑换成功后由 `PlayRewardsAsync` 播放获得演出，不更改保底或召唤历史。
+
+组合召唤共用选择页。每个候选是英雄和神器的固定组合，切换英雄或神器视图会同步改变头像排列和未持有判断。三组齐全才可提交，首次抽取后锁定。继续抽取按钮上方显示当前组合硬币余额。
+
+自动传送和出售在服务器抽取事务内结算。新回执的每张卡按 `conversion` 显示收益，蓝色边光淡出后在变暗的原卡上显示材料及数量。未处理的卡保留星级光效，旧回执没有逐卡明细时沿用汇总提示。通用英雄揭晓的详细信息按钮调用英雄信息弹板，语音单独播放，角色名和台词复用页级阴影。
 
 PlayMode `SummonOfferTests.MoonlightChoicePreviewsSixAndRevealsOnlyTheConfirmedHero` 检查预览、取消、重复提交和领取后的演出。`RookieCalendarTests.BoxesUseServerCandidatesAndSendOnlyTheChoiceAndRetryId` 检查请求白名单。
 

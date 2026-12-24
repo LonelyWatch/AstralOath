@@ -424,6 +424,30 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。无外部图鉴的对局仍应解析全部神器名，深渊王冠只在持有者身上提示。
+        [UnityTest]
+        public IEnumerator ArtifactNamesResolveWithoutAnExternalGalleryAndCrownAppearsOnItsHolder()
+        {
+            scene = BattleScenePreviewTests.LoadPlayerOpeningScene("c1001");
+            yield return null;
+            yield return null;
+            var host = scene.GetRootGameObjects().Select(root => root.GetComponent<BattleHudPreview>()).Single(item => item);
+            var simulation = Field(host, "simulation");
+            var source = global::AstralOath.Editor.NameAssetDb.LoadAssetAtPath<TextAsset>("Assets/Game/Modules/Home/Configs/ArtifactCatalog.json");
+            var lookup = (Func<string, (string Name, Sprite Icon)>)Field(simulation, "artifactCue");
+            Assert.That(lookup, Is.Not.Null);
+            foreach (var row in JsonUtility.FromJson<ArtifactCatalogData>(source.text).templates)
+                Assert.That(lookup(row.id).Name, Is.EqualTo(row.name), row.id);
+            var map = host.GetComponentInChildren<BindingMap>();
+            var holder = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
+            var victim = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
+            Call(simulation, "Present", Event(BattleFlowEventKind.ArtifactTriggered, "ally-1", "efm01", null,
+                BattleActionOrigin.Primary, target: "ally-1"));
+            Call(simulation, "ShowDueFeedback");
+            Assert.That(holder.GetComponentsInChildren<GameText>(true).Count(label => label.text == "深渊王冠"), Is.EqualTo(1));
+            Assert.That(victim.GetComponentsInChildren<GameText>(true).Any(label => label.text == "深渊王冠"), Is.False);
+        }
+
         /// <summary>无参数。用真实多段技能的命中时钟验证普通弱化、神器文字的叠放及追加攻击的独立首击。</summary>
         /// <returns>IEnumerator，等待场景加载后推进主攻击和追加攻击的显示时钟。</returns>
         [UnityTest]
@@ -438,8 +462,6 @@ namespace AstralOath.Client.Tests
             var map = host.GetComponentInChildren<BindingMap>();
             var target = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Enemies/01 Front/Effect Words"));
             var caster = map.transform.Find(global::AstralOath.Client.Core.NodeLabel.Path("Unit Status/Allies/01 Front/Effect Words"));
-            var artifact = new Func<string, (string, Sprite)>(id => (id == "efr02" ? "星辰之歌" : "", null));
-            simulation.GetType().GetField("artifactCue", Instance).SetValue(simulation, artifact);
 
             // 将一次已结算的单攻及其追加攻击送入现有多段演出，不依赖抽取神器或命中概率。
             const string source = "ally-1", skill = "c1001.s2", graph = "c_ras_skill_02";

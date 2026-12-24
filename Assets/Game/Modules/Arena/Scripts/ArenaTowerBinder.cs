@@ -114,7 +114,7 @@ namespace AstralOath.Client.Arena
                     ()=>view.Text("status").text=locale.Resolve("arena.loading"),scope.Token);
                 scope.Token.ThrowIfCancellationRequested();
                 Render(scope, state);
-                previews=new CharacterUiArt.ModelPreviewCache(scope,ArenaHeroSurface.DecodeModel,ArenaHeroSurface.PrepareModel);
+                previews=new FormationPresenter.PreviewCache(scope);
                 scope.Add(()=>{readyHeroes=null;readySquads=null;previews=null;});
                 if(PrepareBattle!=null && selected?.unlocked==true)_=PrimeFormation(scope,selected);
             }
@@ -122,6 +122,7 @@ namespace AstralOath.Client.Arena
             catch (Exception) when (!scope.Token.IsCancellationRequested) { view.Text("status").text = locale.Resolve("arena.error.request_failed"); }
         }
 
+        // state 为竞技场积分与段位配置，返回 void。更新段位名称、徽记与下一档进度。
         private void RenderRankSummary(TowerPageDto state)
         {
             view.Text("rank").text = RankLabel(state.rankId, state.division);
@@ -131,7 +132,8 @@ namespace AstralOath.Client.Arena
             view.Text("progress").text = nextRank == null
                 ? Format("tower.score", ScoreText(state.score))
                 : Format("tower.progress", ScoreText(state.score), ScoreText(nextRank.requiredScore));
-            RenderRanks();
+            // 进度条与文本共用下个段位的门槛。
+            RenderRanks(nextRank);
         }
 
         private void Render(BindingScope scope, TowerPageDto state)
@@ -316,6 +318,8 @@ namespace AstralOath.Client.Arena
             });
         }
 
+        // scope 是弹板生命周期，overlay 和 title 为界面绑定，stage 为挑战关卡，editable 区分出战与记录。
+        // 返回 Task，先绑定首屏和播放入场，再允许预热战斗。
         private async Task LoadTeam(BindingScope scope, BindingMap overlay, GameText title, TowerStageDto stage, bool editable)
         {
             try
@@ -374,6 +378,8 @@ namespace AstralOath.Client.Arena
                 var enemyReady=FormationPresenter.BindDefenders(overlay,characterArt,scope,defenders,previews);
                 Task<bool> allyReady=null;
                 HashSet<string> prepared = null;
+                string[] queuedRoster=null;
+                bool visible=false;
                 await BindFormation(scope,overlay,stage,heroes,squads,slots=>
                 {
                     if (PrepareBattle == null || pageData.flags < 1 || scope.Token.IsCancellationRequested) return;
@@ -384,7 +390,8 @@ namespace AstralOath.Client.Arena
                         .Distinct(StringComparer.Ordinal).ToArray();
                     if (prepared != null && prepared.SetEquals(roster)) return;
                     prepared = new HashSet<string>(roster, StringComparer.Ordinal);
-                    PrepareBattle(scope, roster);
+                    if(visible)PrepareBattle(scope,roster);
+                    else queuedRoster=roster;
                 },task=>allyReady=task);
                 scope.Token.ThrowIfCancellationRequested();
                 var ready=Task.WhenAll(enemyReady,allyReady);
@@ -392,34 +399,38 @@ namespace AstralOath.Client.Arena
                 if(!ready.IsCompleted)await Task.WhenAny(ready,Task.Delay(900,limit.Token));
                 limit.Cancel();
                 scope.Token.ThrowIfCancellationRequested();
-                if(group.alpha>0)return;
-                var left=(RectTransform)shared.Require<ScrollRect>("squads").transform.parent;
-                var right=(RectTransform)shared.Require<ScrollRect>("list").transform.parent;
-                var lp=left.anchoredPosition;var rp=right.anchoredPosition;
-                var scene=(RectTransform)overlay.Require<GameObject>("scene").transform;
-                var basePos=scene.anchoredPosition;
-                double start=Time.realtimeSinceStartupAsDouble;
-                try
+                if(group.alpha==0)
                 {
-                    for(float progress=0;progress<1;)
+                    var left=(RectTransform)shared.Require<ScrollRect>("squads").transform.parent;
+                    var right=(RectTransform)shared.Require<ScrollRect>("list").transform.parent;
+                    var lp=left.anchoredPosition;var rp=right.anchoredPosition;
+                    var scene=(RectTransform)overlay.Require<GameObject>("scene").transform;
+                    var basePos=scene.anchoredPosition;
+                    double start=Time.realtimeSinceStartupAsDouble;
+                    try
                     {
-                        progress=Mathf.Clamp01((float)(Time.realtimeSinceStartupAsDouble-start)/.18f);
-                        float delta=Mathf.Pow(1-progress,3);
-                        group.alpha=1-delta;
-                        scene.anchoredPosition=basePos+Vector2.down*(62*delta);
-                        left.anchoredPosition=lp+Vector2.left*(110*delta);
-                        right.anchoredPosition=rp+Vector2.right*(140*delta);
-                        if(progress>=1)break;
-                        await Task.Yield();
-                        scope.Token.ThrowIfCancellationRequested();
+                        for(float progress=0;progress<1;)
+                        {
+                            progress=Mathf.Clamp01((float)(Time.realtimeSinceStartupAsDouble-start)/.18f);
+                            float delta=Mathf.Pow(1-progress,3);
+                            group.alpha=1-delta;
+                            scene.anchoredPosition=basePos+Vector2.down*(62*delta);
+                            left.anchoredPosition=lp+Vector2.left*(110*delta);
+                            right.anchoredPosition=rp+Vector2.right*(140*delta);
+                            if(progress>=1)break;
+                            await Task.Yield();
+                            scope.Token.ThrowIfCancellationRequested();
+                        }
+                    }
+                    finally
+                    {
+                        if(left)left.anchoredPosition=lp;
+                        if(right)right.anchoredPosition=rp;
+                        if(scene)scene.anchoredPosition=basePos;
                     }
                 }
-                finally
-                {
-                    if(left)left.anchoredPosition=lp;
-                    if(right)right.anchoredPosition=rp;
-                    if(scene)scene.anchoredPosition=basePos;
-                }
+                visible=true;
+                if(queuedRoster!=null)PrepareBattle?.Invoke(scope,queuedRoster);
             }
             catch (OperationCanceledException) when (scope.Token.IsCancellationRequested) { }
             catch (Exception error) when (!scope.Token.IsCancellationRequested)

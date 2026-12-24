@@ -21,18 +21,22 @@ namespace AstralOath.Client.Summon
         private Vector2[] outline;
         private bool five, stars, moonlight;
         private float time, seed;
+        private CanvasGroup benefits;
+        private Graphic[] originals;
 
         // 将边缘光和散星放在立绘遮罩外、职业与文字下。row 为 BindingMap 卡片，grade 为 SummonEffectGrade 单张等级，
-        // artifact 为 bool 神器标志，position 为 int 回执序号，art 为 SummonPresentation 共享演出资源。返回 void。
-        internal static void Attach(BindingMap row, SummonEffectGrade grade, bool artifact, int position, SummonPresentation art)
+        // artifact 为 bool 神器标志，position 为 int 回执序号，art 为 SummonPresentation 共享演出资源。
+        // benefits 为 CanvasGroup，存在时改用折算蓝光并显现该卡收益。返回 void，不修改任何物品或余额。
+        internal static void Attach(BindingMap row, SummonEffectGrade grade, bool artifact, int position, SummonPresentation art, CanvasGroup benefits)
         {
-            if (grade == SummonEffectGrade.Blue) return;
-            bool violet = grade is SummonEffectGrade.Violet or SummonEffectGrade.VioletStars;
-            bool bright = grade is SummonEffectGrade.GoldStars or SummonEffectGrade.VioletStars;
-            var foreground = row.Require<Image>(artifact ? "badgeStar0" : "role").transform;
+            if (grade == SummonEffectGrade.Blue && !benefits) return;
+            bool violet = !benefits && grade is (SummonEffectGrade.Violet or SummonEffectGrade.VioletStars);
+            bool bright = !benefits && grade is (SummonEffectGrade.GoldStars or SummonEffectGrade.VioletStars);
+            var foreground = benefits ? benefits.transform : row.Require<Image>(artifact ? "badgeStar0" : "role").transform;
+            var originals = benefits ? row.GetComponentsInChildren<Graphic>(true) : null;
             for (int i = 0; i < (bright ? 2 : 1); i++)
             {
-                var node = new GameObject(i == 0 ? "ResultRim" : "ResultStars", typeof(RectTransform));
+                var node = new GameObject(benefits ? "ConversionRim" : i == 0 ? "ResultRim" : "ResultStars", typeof(RectTransform));
                 node.layer = row.gameObject.layer;
                 var rect = (RectTransform)node.transform;
                 rect.SetParent(foreground.parent, false);
@@ -49,7 +53,9 @@ namespace AstralOath.Client.Summon
                 layer.moonlight = violet;
                 layer.stars = i != 0;
                 layer.seed = position * .371f;
-                layer.color = violet ? new Color32(207, 125, 255, 255) :
+                layer.benefits = benefits;
+                layer.originals = originals;
+                layer.color = benefits ? new Color32(40, 177, 255, 255) : violet ? new Color32(207, 125, 255, 255) :
                     bright ? new Color32(255, 232, 128, 255) : new Color32(255, 185, 80, 255);
             }
         }
@@ -57,8 +63,33 @@ namespace AstralOath.Client.Summon
         // 按未缩放时间驱动可见卡片，隐藏期间不补播。无参数，返回 void，仅更新顶点。
         private void Update()
         {
-            if (!Application.isPlaying || canvasRenderer.cull) return;
+            if (!Application.isPlaying || (!benefits && canvasRenderer.cull)) return;
             time += Mathf.Min(Time.unscaledDeltaTime, .1f);
+            if (benefits)
+            {
+                // 勾边后在约半秒内显现收益。只调原卡的颜色，保留立绘透明边缘和神器异形轮廓。
+                float fade = Mathf.SmoothStep(0f, 1f, (time - .32f) / .22f);
+                benefits.alpha = fade;
+                canvasRenderer.SetAlpha((.35f + .65f * Mathf.Clamp01(time / .12f)) * (1f - fade));
+                if (fade > 0)
+                {
+                    float value = Mathf.Lerp(1f, .35f, fade);
+                    var tint = new Color(value, value, value, 1f);
+                    foreach (var graphic in originals)
+                    {
+                        if (!graphic || graphic.transform.IsChildOf(benefits.transform)) continue;
+                        // 过渡期间避免逐帧重建原卡网格，结束后写回颜色供弹板关闭、重开时复用。
+                        graphic.canvasRenderer.SetColor(fade < 1 ? tint : Color.white);
+                        if (fade >= 1) graphic.color *= tint;
+                    }
+                    if (fade >= 1)
+                    {
+                        originals = null;
+                        enabled = false;
+                        return;
+                    }
+                }
+            }
             SetVerticesDirty();
         }
 

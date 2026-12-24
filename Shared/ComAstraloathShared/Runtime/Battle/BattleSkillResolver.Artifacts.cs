@@ -354,10 +354,15 @@ namespace AstralOath.Shared.Battle
                 Changes.Add(BattleChange.SetArtifactCounter(actor.Id, counter, value));
             }
 
+            private HashSet<Unit> announcedArtifactHolders;
+
+            /// <summary>同一行动中多目标触发只提示一次，追加攻击与反击各自独立。</summary>
+            /// <param name="actor">Unit，实际触发神器的持有者。</param>
+            /// <returns>void，首次触发时将持有者和神器标识写入事件列表。</returns>
             private void ShowArtifact(Unit actor)
             {
-                string key = "artifact:" + actor.Source.Artifact.Id;
-                if (actor.TriggeredPassives.Add(key))
+                announcedArtifactHolders ??= new HashSet<Unit>();
+                if (announcedArtifactHolders.Add(actor))
                     Changes.Add(BattleChange.TriggerArtifact(actor.Id, actor.Source.Artifact.Id));
             }
         }

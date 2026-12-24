@@ -12,13 +12,14 @@ public sealed class ArenaTowerTests
 {
     private const string Tower = "/api/arena/tower";
 
+    // 无参数，返回 void。校验全部关卡每胜固定发放八点基础征服点。
     [Fact]
-    public void EveryTwentyStagesIncreaseBaseConquestPointsByOne()
+    public void EveryStageAwardsEightBaseConquestPoints()
     {
         var stages = new TowerCatalog().Stages;
         Assert.Equal(100, stages.Length);
         foreach (var stage in stages)
-            Assert.Equal(1 + (stage.Stage - 1) / 20, stage.Reward);
+            Assert.Equal(8, stage.Reward);
     }
 
     [Theory]
@@ -213,6 +214,7 @@ public sealed class ArenaTowerTests
         Assert.Equal(list.GetProperty("stages")[0].GetProperty("heroIds").GetArrayLength(), snapshot.GetProperty("units").EnumerateArray().Count(u => u.GetProperty("slot").GetProperty("side").GetInt32() == (int)BattleSide.Enemy));
     }
 
+    // 无参数，返回 Task。验证并发首通、重打与重试的入账次序和连胜上限。
     [MySqlFact]
     public async Task ConcurrentVictoriesFreezeOneFormationAndRewardEveryBattleExactlyOnce()
     {
@@ -233,13 +235,13 @@ public sealed class ArenaTowerTests
             new { requestId = SocialFixture.Id(), heroInstanceIds = team })));
         await Task.WhenAll(invitations.Select(invite => Win(player, invite)));
         long points = await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId);
-        Assert.Equal(3, points);
-        Assert.Equal(1, initial.GetProperty("stages")[0].GetProperty("reward").GetInt32());
+        Assert.Equal(17, points);
+        Assert.Equal(8, initial.GetProperty("stages")[0].GetProperty("reward").GetInt32());
         Assert.Equal(0, initial.GetProperty("nextWinBonus").GetInt32());
         var receipts = await Task.WhenAll(invitations.Select(i => SocialFixture.Get(player, RewardPath(i))));
         var ordered = receipts.OrderBy(r => r.GetProperty("winStreak").GetInt32()).ToArray();
-        AssertReward(ordered[0], 1, 1, 0, 1);
-        AssertReward(ordered[1], 1, 1, 1, 2);
+        AssertReward(ordered[0], 1, 8, 0, 1);
+        AssertReward(ordered[1], 1, 8, 1, 2);
         var state = await SocialFixture.Get(player, Tower);
         int start = initial.GetProperty("score").GetInt32();
         Assert.Equal(10, initial.GetProperty("scorePerClear").GetInt32());
@@ -263,22 +265,23 @@ public sealed class ArenaTowerTests
             var repeat = await SocialFixture.Post(player, Tower + "/stages/1/challenge",
                 new { requestId = SocialFixture.Id(), heroInstanceIds = formations.First(v => !frozen.SequenceEqual(v)) });
             await Win(player, repeat);
-            AssertReward(await SocialFixture.Get(player, RewardPath(repeat)), 1, 1, streak == 3 ? 2 : 3, streak);
+            AssertReward(await SocialFixture.Get(player, RewardPath(repeat)), 1, 8, streak == 3 ? 2 : 3, streak);
         }
         var final = await SocialFixture.Get(player, Tower);
         Assert.Equal(start + 10, final.GetProperty("score").GetInt32());
-        Assert.Equal(14, final.GetProperty("conquestPoints").GetInt64());
+        Assert.Equal(49, final.GetProperty("conquestPoints").GetInt64());
         Assert.Equal(3, final.GetProperty("nextWinBonus").GetInt32());
         Assert.Equal(50, await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p", playerId));
-        Assert.Equal(1, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p", playerId));
+        Assert.Equal(8, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p", playerId));
         Assert.True(JsonElement.DeepEquals(receipts[0], await SocialFixture.Get(player, RewardPath(invitations[0]))));
         var (second, _) = await f.Guest(); using var other = second;
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(RewardPath(invitations[0]))).StatusCode);
         Assert.Equal(record.GetRawText(), (await SocialFixture.Get(player, Tower + "/stages/1/clear-team")).GetRawText());
     }
 
+    // 无参数，返回 Task。满连胜时末关发放八点基础及三点加成，终局重试不重复入账。
     [MySqlFact]
-    public async Task FourthVictoryAtStage100CreditsEightPointsExactlyOnce()
+    public async Task FourthVictoryAtStage100CreditsElevenPointsExactlyOnce()
     {
         await using var f = await SocialFixture.Create();
         var (account, playerId) = await f.Guest(); using var player = account;
@@ -311,20 +314,20 @@ public sealed class ArenaTowerTests
         var before = await SocialFixture.Get(player, Tower);
         Assert.Equal(3, before.GetProperty("winStreak").GetInt32());
         Assert.Equal(3, before.GetProperty("nextWinBonus").GetInt32());
-        Assert.Equal(5, before.GetProperty("stages")[99].GetProperty("reward").GetInt32());
+        Assert.Equal(8, before.GetProperty("stages")[99].GetProperty("reward").GetInt32());
         Assert.Equal(0, before.GetProperty("conquestPoints").GetInt64());
         var invite = await SocialFixture.Post(player, Tower + "/stages/100/challenge",
             new { requestId = SocialFixture.Id(), heroInstanceIds = new[] { hero } });
         await Win(player, invite);
-        AssertReward(await SocialFixture.Get(player, RewardPath(invite)), 100, 5, 3, 4);
+        AssertReward(await SocialFixture.Get(player, RewardPath(invite)), 100, 8, 3, 4);
         var after = await SocialFixture.Get(player, Tower);
         Assert.Equal(before.GetProperty("score").GetInt32() + 10, after.GetProperty("score").GetInt32());
         Assert.False(after.GetProperty("stages")[98].GetProperty("cleared").GetBoolean());
         Assert.True(after.GetProperty("stages")[99].GetProperty("cleared").GetBoolean());
         Assert.Equal(4, after.GetProperty("winStreak").GetInt32());
-        Assert.Equal(8, after.GetProperty("conquestPoints").GetInt64());
-        Assert.Equal(8, await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId));
-        Assert.Equal(8, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p AND stage=100", playerId));
+        Assert.Equal(11, after.GetProperty("conquestPoints").GetInt64());
+        Assert.Equal(11, await f.Count("SELECT balance FROM arena_tower_wallet WHERE player_id=@p AND currency_id='conquest_point'", playerId));
+        Assert.Equal(11, await f.Count("SELECT credited_points FROM arena_tower_clear WHERE player_id=@p AND stage=100", playerId));
         Assert.Equal(10, await f.Count("SELECT experience FROM player_rank_progress WHERE player_id=@p", playerId));
         await using var restart = f.Restart();
         using var client = restart.CreateBattleClient();

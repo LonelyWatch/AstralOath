@@ -88,6 +88,49 @@ public sealed class BattleRoster51To60Tests
         Assert.Equal(0, fan.Snapshot.GetUnit("hero").Resource.Amount);
     }
 
+    // 无参数，返回 void。深渊王冠的群攻触发只在佩戴者产生一条提示，未触发的攻击没有提示。
+    [Fact]
+    public void CrownAnnouncesItsHolderOnceForAnAreaAttack()
+    {
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
+        var data = JsonSerializer.Deserialize<ArtifactCatalogData>(stream, new JsonSerializerOptions { IncludeFields = true })!;
+        var crown = new ArtifactCatalog(data).Get("efm01");
+        var observed = new HashSet<int>();
+        for (ulong seed = 1; seed <= 96 && observed.Count < 3; seed++)
+        {
+            var match = Encounter("c1005", artifact: crown, seed: seed);
+            var events = Use(match, "c1005.s3", "enemy1").Events;
+            var stuns = events.Where(e => e.Kind == BattleFlowEventKind.StatusApplied && e.StatusKind == BattleStatusKind.Stun).ToArray();
+            var announcements = events.Where(e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SkillId == crown.Id).ToArray();
+            observed.Add(stuns.Length);
+            if (stuns.Length == 0)
+            {
+                Assert.Empty(announcements);
+                continue;
+            }
+            var cue = Assert.Single(announcements);
+            Assert.Equal("hero", cue.SourceId);
+            Assert.Equal(cue.SourceId, cue.TargetId);
+            Assert.True(cue.Sequence < stuns[0].Sequence);
+        }
+        Assert.Equal(new[] { 0, 1, 2 }, observed.Order());
+    }
+
+    // 无参数，返回 void。维尔洛娜满专注追加攻击与原攻击分别叠加攻速，两次提示分属各自的行动。
+    [Fact]
+    public void EachAttackAnnouncesItsOwnArtifactStackBeforeTheNextAction()
+    {
+        using var stream = typeof(Program).Assembly.GetManifestResourceStream("AstralOath.ArtifactCatalog")!;
+        var data = JsonSerializer.Deserialize<ArtifactCatalogData>(stream, new JsonSerializerOptions { IncludeFields = true })!;
+        var notes = new ArtifactCatalog(data).Get("ef305");
+        var match = Encounter("c1071", artifact: notes);
+        var events = Use(match, "c1071.s1", "enemy1").Events;
+        var extra = Assert.Single(events, e => e.Kind == BattleFlowEventKind.Action && e.Origin == BattleActionOrigin.ExtraAttack);
+        var cues = events.Where(e => e.Kind == BattleFlowEventKind.ArtifactTriggered && e.SourceId == "hero" && e.SkillId == notes.Id).ToArray();
+        Assert.Equal(2, cues.Length);
+        Assert.True(cues[0].Sequence < extra.Sequence && extra.Sequence < cues[1].Sequence);
+    }
+
     [Fact]
     public void SongOfStarsMarksTheSingleTargetBeforeBellonasFanAndDoesNotRepeatOnAreaHits()
     {
@@ -269,7 +312,7 @@ public sealed class BattleRoster51To60Tests
         var growth = data.growthPresets.Single(entry => entry.id == row.growthPresetId);
         var preset = new HeroGrowthPreset(growth.id, growth.nativeStars, growth.attackCoefficientMilli,
             growth.healthCoefficientMilli, growth.defenseCoefficientMilli, growth.speedMilli);
-        if (lastTarget || artifact != null || bossWave) row.resourceOpeningGain = 4;
+        if (lastTarget || (artifact != null && heroId == "c1071") || bossWave) row.resourceOpeningGain = 4;
         var form = new BattleUnitForm(row.variant, heroId,
             data.skills.Where(s => s.heroId == heroId).OrderBy(s => s.slot).Select(s => s.id));
         var definition = new HeroDefinition(heroId, row.nameKey, Enum.Parse<BattleElement>(row.element, true),

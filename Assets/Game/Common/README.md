@@ -1,5 +1,7 @@
 # Common UI
 
+`SoftTextShadow` 按页面和原字体材质复用轻投影，窗口释放时还原材质。顶栏资源、召唤角色名与台词采用相同规则。`TowerPanelLayout` 控制段位与积分轨道的相对位置，进度按本档和下一档的门槛差计算。
+
 ## 顶部单件奖励
 
 `SingleItemReward` 嵌套 [RewardItem](Res/Prefab/RewardItem.prefab)。物品标识传给 RewardItemBinder.Show，每次展示都用 ItemFrames.Resolve 重新取底框。数量用同一物品格的底部居中布局。分类和名称使用 RewardCount 描边，蓝条的边光和星点位于图文下方。RewardSpark 只校正这块亮色底板上的星光，其他界面沿用各自材质。

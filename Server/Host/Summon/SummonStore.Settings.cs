@@ -65,9 +65,9 @@ internal sealed partial class SummonStore
     }
 
     // db/tx 为抽卡连接和事务，player/request 为玩家和请求号，entry/id 为本次抽中的模板和新实例号，
-    // mask 为确认时的设置，rewards 汇总材料，ct 控制取消。返回 Task<bool> 指示该新副本是否已折算。
+    // mask 为确认时的设置，rewards 汇总材料，ct 控制取消。返回 Task<SummonConversion?>，保留副本时返回空，折算时返回该卡实际收益。
     // 仅在背包中仍有同名物品时生效，不删除已有实例，不以历史图鉴或保管箱代替持有校验。
-    private async Task<bool> ConvertDuplicate(MySqlConnection db, MySqlTransaction tx, string player, string request,
+    private async Task<SummonConversion?> ConvertDuplicate(MySqlConnection db, MySqlTransaction tx, string player, string request,
         SummonEntry entry, string id, int mask, Dictionary<string, int> rewards, CancellationToken ct)
     {
         bool hero = entry.Kind == "hero";
@@ -75,20 +75,19 @@ internal sealed partial class SummonStore
         {
             "fire" => 0, "ice" => 1, "wind" => 2, "light" => 3, "dark" => 4, _ => -1
         } : 10;
-        if (bit < 0 || (mask & (1 << (bit + (entry.Stars - 3) * (hero ? 5 : 1)))) == 0) return false;
+        if (bit < 0 || (mask & (1 << (bit + (entry.Stars - 3) * (hero ? 5 : 1)))) == 0) return null;
         using var held = Command(db, tx, player, hero
             ? "SELECT 1 FROM inventory_hero WHERE player_id=@player AND realm_id=@realm AND template_id=@template LIMIT 1"
             : "SELECT 1 FROM inventory_artifact WHERE player_id=@player AND realm_id=@realm AND template_id=@template LIMIT 1",
             ("@template", entry.TemplateId));
-        if (await held.ExecuteScalarAsync(ct) == null) return false;
+        if (await held.ExecuteScalarAsync(ct) == null) return null;
 
         // 同一十连只记一笔材料操作，所有收益随抽卡事务一起提交。
         if (rewards.Count == 0)
             await InventoryStore.BeginOperation(db, tx, player, request,
                 SHA256.HashData(Encoding.UTF8.GetBytes("summon-duplicate:" + request)), ct);
 
-        // key 为材料编号，value 为正数量。返回 void，在发货前按编号合并收益。
-        void Add(string key, int value) => rewards[key] = checked(rewards.GetValueOrDefault(key) + value);
+        SummonConversion conversion;
         if (hero)
         {
             using var query = Command(db, tx, player,
@@ -96,9 +95,7 @@ internal sealed partial class SummonStore
             await using (var row = await query.ExecuteReaderAsync(ct))
             {
                 if (!await row.ReadAsync(ct)) throw new EntryProblem(409, "hero_transfer_blocked");
-                Add("gold", row.GetInt32(0));
-                Add("silverTransmitStones", row.GetInt32(1));
-                Add(row.GetString(2), row.GetInt32(3));
+                conversion = new SummonConversion(row.GetInt32(0), row.GetInt32(1), row.GetString(2), row.GetInt32(3));
             }
             using var record = Command(db, tx, player, """
                 INSERT INTO inventory_hero_transfer(player_id,realm_id,request_id,instance_id,template_id,level,stars)
@@ -109,9 +106,19 @@ internal sealed partial class SummonStore
         else
         {
             var template = catalog.Artifacts.Get(entry.TemplateId);
-            Add("gold", template.SellGold);
-            Add("powder", template.SellPowder);
+            conversion = new SummonConversion(template.SellGold, Powder: template.SellPowder);
         }
-        return true;
+        // 结算和显示共用同一份明细，重试时从原回执恢复，不按当前配置重算。
+        Add("gold", conversion.Gold);
+        Add("silverTransmitStones", conversion.SilverTransmitStones);
+        Add(conversion.FlowerId, conversion.Flowers);
+        Add("powder", conversion.Powder);
+        return conversion;
+
+        // key 是可选材料编号，value 是该张卡的数量。返回 void，仅将实发的正数量计入整单。
+        void Add(string? key, int value)
+        {
+            if (key != null && value > 0) rewards[key] = checked(rewards.GetValueOrDefault(key) + value);
+        }
     }
 }

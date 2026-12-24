@@ -54,6 +54,30 @@ public sealed class BattleMatchTests
         Assert.Equal(new ulong[] { 3, 4, 5, 6 }, action.Events.Select(item => item.Sequence));
     }
 
+    // 无参数，返回 void。两个单位同时超过满条，先行动者按实际超出量计算，另一人保留进度。
+    [Fact]
+    public void GreaterOverfillWinsAndSecondReadyUnitActsWithoutClockAdvancing()
+    {
+        var resolver = new Resolver((_, _, _) => new(new[]
+        {
+            BattleChange.Readiness("ally", "ally", 10300),
+            BattleChange.Readiness("ally", "enemy", 5000)
+        }));
+        var battle = Match(resolver);
+        var result = battle.Submit(Command(1, "ally", "enemy"));
+        Assert.Equal(BattleCommandStatus.Accepted, result.Status);
+        Assert.Equal(new[] { 10300, 11720 }, result.Events
+            .Where(item => item.Kind == BattleFlowEventKind.ReadinessChanged).Select(item => item.Amount));
+        Assert.Equal("enemy", result.Snapshot.CurrentActorId);
+        Assert.Equal(11720, result.Snapshot.GetUnit("enemy").ReadinessBp);
+        resolver.Resolve = (_, _, _) => new(new[] { BattleChange.Damage("enemy", "ally", 1) });
+        result = battle.Submit(Command(2, "enemy", "ally"));
+        Assert.Equal(BattleCommandStatus.Accepted, result.Status);
+        Assert.Equal("ally", result.Snapshot.CurrentActorId);
+        Assert.Equal(10300, result.Snapshot.GetUnit("ally").ReadinessBp);
+        Assert.Equal(0, result.Snapshot.GetUnit("enemy").ReadinessBp);
+    }
+
     [Fact]
     public void InvalidAndRetriedCommandsDoNotCallResolverAgain()
     {

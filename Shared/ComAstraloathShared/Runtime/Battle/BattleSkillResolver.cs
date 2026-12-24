@@ -423,6 +423,8 @@ namespace AstralOath.Shared.Battle
                 pendingAllyDefeats = null;
                 var previousReceivedDefense = pendingReceivedDefense;
                 var previousCasterAttack = pendingCasterAttack;
+                var previousArtifactHolders = announcedArtifactHolders;
+                announcedArtifactHolders = null;
                 var previousCastFacts = castFacts;
                 var previousAttackAuras = currentAttackAuras;
                 castFacts = CaptureCastFacts();
@@ -914,6 +916,9 @@ namespace AstralOath.Shared.Battle
                     foreach (var id in actor.Source.Form.SkillIds.Where(id => actor.Cooldowns.GetValueOrDefault(id) > 0 && !IsCooldownImmune(id)))
                         ChangeCooldown(actor, actor, id, -weightedAttack.turns);
                 RomanticCancel(actor, program, origin);
+                // 满资源追加攻击开始前，先把本次攻击的神器触发归入当前行动。
+                FlushCasterAttackPassives();
+                ApplyAfterSkillArtifact(actor, program, targets, hit, damageDealt, origin, targeting == "one_enemy");
                 var fullTrigger = program.Effects.FirstOrDefault(row => row.operation == "spend_full_trigger");
                 if (fullTrigger != null && actor.Source.Resource != null && actor.ResourceAmount == actor.Source.Resource.Maximum)
                 {
@@ -922,8 +927,6 @@ namespace AstralOath.Shared.Battle
                     TriggerSkill(actor, fullTrigger, selected, Math.Max(0, actor.ResourceAmount - castCost));
                 }
 
-                FlushCasterAttackPassives();
-                ApplyAfterSkillArtifact(actor, program, targets, hit, damageDealt, origin, targeting == "one_enemy");
                 if (actor.Alive && criticallyHit != null) ResolveCriticalPassives(actor, criticallyHit.Count);
                 if (criticallyHit != null) ResolveAlliedCriticals(actor, criticallyHit.Count);
                 if (attacked.Count > 0) SpendAttackStatuses(actor, program);
@@ -1027,6 +1030,7 @@ namespace AstralOath.Shared.Battle
                     pendingAllyDefeats = previousAllyDefeats;
                     pendingReceivedDefense = previousReceivedDefense;
                     pendingCasterAttack = previousCasterAttack;
+                    announcedArtifactHolders = previousArtifactHolders;
                     castFacts = previousCastFacts;
                     currentAttackAuras = previousAttackAuras;
                 }

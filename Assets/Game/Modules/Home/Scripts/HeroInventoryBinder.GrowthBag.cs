@@ -39,7 +39,6 @@ namespace AstralOath.Client.Home
         private RosterFilterControls potionFilters;
         private WindowCoordinator potionWindows;
 
-        private bool choosingHero;
         private CharacterThumbLease pickerFaces;
         private HeroInventoryItem[] pickerCandidates, pickerRows;
         private ScrollRect pickerScroll;
@@ -75,7 +74,7 @@ namespace AstralOath.Client.Home
             growthBag.Require<GameButton>("retry").BindBack(owner,()=>LoadGrowthBag(owner.Token));
             potionPicker.Require<GameButton>("dismiss").BindBack(owner,ClosePotionPicker);
             potionPicker.Require<GameButton>("cancel").BindBack(owner,ClosePotionPicker);
-            potionPicker.Require<GameButton>("confirm").BindBack(owner,()=>choosingHero ? OpenTicket(bagItem,owner) : UsePotion(owner.Token));
+            potionPicker.Require<GameButton>("confirm").BindBack(owner,()=>UsePotion(owner.Token));
             if(!roster)
             {
                 for(int index=0;index<3;index++)
@@ -271,9 +270,9 @@ namespace AstralOath.Client.Home
             growthBag.Require<GameButton>("use").gameObject.SetActive(item.action is "ascend" or "awaken" or "choice");
         }
 
-        /// <summary>参数 options 为空时使用可服药的自有英雄，否则使用服务端给出的五星候选。
+        /// <summary>无参数。筛选可以使用药剂的已持有英雄。
         /// 返回 Task，头像按资源组读完后一次显示首屏，等待窗口淡入结束。</summary>
-        private async Task OpenPotionPicker(ChoiceBoxOptions options = null)
+        private async Task OpenPotionPicker()
         {
             var item = bagItem;
             if (item == null || item.quantity < 1 || potionWindows != null) return;
@@ -285,21 +284,12 @@ namespace AstralOath.Client.Home
                 await window.ShowPageAsync(async opening =>
                 {
                     var current = opening.Token;
-                    choosingHero = options != null;
                     await DelayedLoadingHint.RunAsync(async () =>
                     {
-                        if (options != null)
-                        {
-                            pickerCandidates = options.templateIds.Distinct(StringComparer.Ordinal)
-                                .Select(id => new HeroInventoryItem { templateId = id, instanceId = id, stars = 5, level = 1 }).ToArray();
-                        }
-                        else
-                        {
-                            var latest = await fetch(current);
-                            current.ThrowIfCancellationRequested();
-                            snapshot = latest;
-                            pickerCandidates = (latest?.heroes ?? Array.Empty<HeroInventoryItem>()).Where(CanReceivePotion).ToArray();
-                        }
+                        var latest = await fetch(current);
+                        current.ThrowIfCancellationRequested();
+                        snapshot = latest;
+                        pickerCandidates = (latest?.heroes ?? Array.Empty<HeroInventoryItem>()).Where(CanReceivePotion).ToArray();
                         var ids = pickerCandidates.Select(hero => hero.templateId).Where(artwork.ContainsKey);
                         var faces = await characterArt.AcquireThumbnailsAsync(ids, opening);
                         current.ThrowIfCancellationRequested();
@@ -323,7 +313,7 @@ namespace AstralOath.Client.Home
                         PaintPotionHeroes,"bag/potion/filter",sortKeys[0],sortKeys);
                     potionFilters.Bind(opening);
                     potionPicker.Require<GameText>("title").text = item.name;
-                    potionPicker.Require<GameText>("hint").text = locale.Resolve(choosingHero ? "shop.ticket.chooseHero" : "bag.growth." + item.action);
+                    potionPicker.Require<GameText>("hint").text = locale.Resolve("bag.growth." + item.action);
                     potionPicker.transform.SetAsLastSibling();
                     var entering = fadePotion(potionPicker.gameObject, true);
                     PaintPotionHeroes();
@@ -362,7 +352,6 @@ namespace AstralOath.Client.Home
             pickerCandidates = pickerRows = null;
             pickerFaces = null;
             potionFilters = null;
-            choosingHero = false;
         }
 
         private bool CanReceivePotion(HeroInventoryItem hero) => bagItem.action=="ascend" ? hero.stars<bagItem.value :
@@ -501,7 +490,7 @@ namespace AstralOath.Client.Home
 
         private void PaintPotionSkillRanks()
         {
-            var instanceId=choosingHero ? null : potionTarget?.instanceId;
+            var instanceId=potionTarget?.instanceId;
             if(instanceId!=null && potionRankHero==instanceId && potionRankRead!=null)return;
             CancelPotionRankRead();
             foreach(var skill in potionSkillButtons)skill.SetRank(0);

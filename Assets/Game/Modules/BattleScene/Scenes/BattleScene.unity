@@ -1868,6 +1868,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 557bcd29ac72a944e898fbd8d80b60c6, type: 3}
   - {fileID: 2800000, guid: 49173b9a5cfeb454ca0ab1aed285427e, type: 3}
   battleCatalog: {fileID: 4900000, guid: 185ea52860ab58540a6da439c21d8dad, type: 3}
+  artifactCatalog: {fileID: 4900000, guid: 25e4a0bfdb6a1604e815036661ac983d, type: 3}
   battleDamageFont: {fileID: 11400000, guid: a359c1e804a324347a2330ee9ebc8692, type: 2}
   battleGraphs: []
   skillTimelineOverrides: {fileID: 4900000, guid: 5ed7d169d4b347de8b383e99d679f8ae, type: 3}

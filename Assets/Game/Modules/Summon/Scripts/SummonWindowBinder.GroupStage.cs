@@ -32,6 +32,8 @@ namespace AstralOath.Client.Summon
         private bool PaintGroupTab(SummonBanner pool, Image image, bool selected)
         {
             var title = image.transform.Find("GroupTab");
+            var glow = image.transform.Find("GroupTabGlow");
+            if (glow) glow.gameObject.SetActive(pool.group != null);
             if (title) title.gameObject.SetActive(pool.group != null);
             if (pool.group == null) return false;
             images.Clear(image);
@@ -41,10 +43,14 @@ namespace AstralOath.Client.Summon
             image.color = selected ? Color.white : new Color32(179, 183, 203, 255);
             if (!title)
             {
-                var caption = GroupLabel(image.transform,"GroupTab",L("group.tab"),32,0,0,265,76);
+                GroupImage(image.transform,"GroupTabGlow",presentation.groupLight,0,0,245,118).color = new Color32(255,186,233,115);
+                string text = L("group.tab");
+                if (text.Length == 6) text = text.Insert(2, "\n");
+                var caption = GroupLabel(image.transform,"GroupTab",text,35,0,0,265,111);
+                caption.lineSpacing = -9;
                 caption.fontStyle = FontStyles.Bold;
                 caption.enableVertexGradient = true;
-                caption.colorGradient = new VertexGradient(Color.white,Color.white,new Color32(255,171,226,255),new Color32(125,235,255,255));
+                caption.colorGradient = new VertexGradient(Color.white,Color.white,new Color32(255,121,197,255),new Color32(255,169,228,255));
             }
             return true;
         }
@@ -119,16 +125,16 @@ namespace AstralOath.Client.Summon
                 var label=GroupLabel(shop.transform,"Currency",L("group.coin"),16,34,13,145,24);
                 label.fontSharedMaterial = label.font.material;
                 label.color = new Color32(104,64,26,255);
-                shop.color = new Color32(255,250,237,255);
+                shop.color = new Color32(255,246,222,255);
                 var visit=GroupLabel(shop.transform,"Visit",L("group.shoplink"),20,23,-13,106,29);
                 visit.fontSharedMaterial = visit.font.material;
                 visit.color = new Color32(64,120,20,255);
                 GroupImage(shop.transform,"Arrow",presentation.groupArrow,88,-13,21,23).color=new Color32(59,122,13,255);
 
-                groupPicker = (RectTransform)GroupButton(groupStage,"GroupChoose",L("group.choose"),true,92,-171,296,74,
-                    _ => { ShowGroupPicker(); return Task.CompletedTask; }).transform;
-                GroupImage(groupStage,"ClockShade",presentation.groupLight,92,-236,570,73).color=new Color32(0,0,0,183);
-                groupClock = GroupLabel(groupStage,"Clock","",19,92,-236,522,39);
+                groupPicker = (RectTransform)GroupButton(groupStage,"GroupChoose",L("group.choose"),true,84,-169,295,69,
+                    _ => ShowGroupPicker()).transform;
+                GroupImage(groupStage,"ClockShade",presentation.groupLight,84,-249,565,51).color=new Color32(0,0,0,183);
+                groupClock = GroupLabel(groupStage,"Clock","",19,84,-249,522,39);
                 foreach (string buttonKey in new[]{"single","ten"})
                 {
                     var anchor=view.Button(buttonKey).transform;
@@ -167,28 +173,39 @@ namespace AstralOath.Client.Summon
         private void PaintTrio(SummonGroup group)
         {
             groupFade = new Texture2D(1,128,TextureFormat.RGBA32,false) { wrapMode=TextureWrapMode.Clamp };
-            for (int i=0;i<128;i++) groupFade.SetPixel(0,i,new Color(.012f,.02f,.055f,.97f*Mathf.SmoothStep(1,0,Mathf.Clamp01((i-14)/108f))));
+            for (int i=0;i<128;i++) groupFade.SetPixel(0,i,new Color(.008f,.025f,.07f,.98f*Mathf.SmoothStep(1,0,Mathf.Clamp01((i-29)/94f))));
             groupFade.Apply(false,true);
             float height = groupStage.sizeDelta.y;
-            float[] edges={-1050,-79,263,1050};
-            float[] anchors={-230,92,422};
+            float[] edges={-1050,-92,257,1050};
+            float[] anchors={-285,88,442};
             for (int i=0;i<3;i++)
             {
-                string id=group.heroIds[i];
-                var hero=heroes[id];
                 var frame = GroupBox(groupStage,"Slice"+i,(edges[i]+edges[i+1])*.5f,0,edges[i+1]-edges[i],height);
                 frame.gameObject.AddComponent<RectMask2D>();
                 float x=anchors[i]-frame.anchoredPosition.x;
-                var bg=GroupImage(frame,"Element",presentation.groupBeach,x,0,height*1600/720,height);
-                bg.color = i==0?new Color32(183,206,245,255):i==1?new Color32(251,215,235,255):new Color32(202,225,255,255);
-                var surface = GroupBox(frame,"Portrait", x+(i==2?6:0),i==1?-15:i==0?-74:-128,756,825).gameObject.AddComponent<RawImage>();
+                // 取已有海报的不含卡面的区域，用独立裁切保留海岸、夜空和云层。
+                if (i == 0)
+                {
+                    var forest = GroupBox(frame,"Backdrop",x,0,height*1600/720,height).gameObject.AddComponent<RawImage>();
+                    forest.raycastTarget = false;
+                    forest.texture = iseriaBackdrop;
+                }
+                else
+                {
+                    // 精灵可能合入图集，交给 Image 读取子区域，避免采样相邻按钮和图标。
+                    var sprite = i == 1 ? view.Image("moonBackdrop").sprite : presentation.groupBeach;
+                    GroupImage(frame,"Backdrop",sprite,x+(i==2?height*.70f:0),0,height*1600/720,height);
+                }
+                GroupImage(frame,"Tint",null,0,0,frame.rect.width,height).color = i == 0 ? new Color32(28,157,178,118)
+                    : i == 1 ? new Color32(141,126,166,130) : new Color32(175,220,255,76);
+                var surface = GroupBox(frame,"Portrait",x,i==1?-108:-135,756,825).gameObject.AddComponent<RawImage>();
                 surface.raycastTarget=false;
-                var actor=new HeroRosterPortrait(surface,896,positionOffset:12000+i*1000,framing:.87f,headFocus:.23f,matchSurfaceAspect:true);
+                var actor=new HeroRosterPortrait(surface,896,positionOffset:12000+i*1000,framing:.72f,headFocus:.272f,matchSurfaceAspect:true);
                 actor.Attach(characterArt,screen);
                 Canvas.willRenderCanvases += actor.Tick;
                 groupPortraits.Add(actor);
             }
-            var shade=GroupBox(groupStage,"Shade",0,79-height*.25f,2200,160+height*.5f).gameObject.AddComponent<RawImage>();
+            var shade=GroupBox(groupStage,"Shade",0,73-height*.25f,2200,146+height*.5f).gameObject.AddComponent<RawImage>();
             shade.texture=groupFade;
             shade.raycastTarget=false;
             for (int i=0;i<3;i++)
@@ -197,11 +214,12 @@ namespace AstralOath.Client.Summon
                 var pair=group.candidates.First(c=>c.heroId==hero.id);
                 if (i>0)
                 {
-                    var divider=GroupImage(groupStage,"Divider",presentation.groupDivider,edges[i],43,503,14);
+                    var divider=GroupImage(groupStage,"Divider",presentation.groupDivider,edges[i],83,562,13);
                     divider.rectTransform.localRotation=Quaternion.Euler(0,0,90);
-                    divider.color=new Color32(204,174,126,255);
+                    divider.color=new Color32(255,225,161,255);
                 }
-                var labels=GroupBox(groupStage,"PairInfo"+i,anchors[i],i==1?-2:-84,300,168);
+                var labels=GroupBox(groupStage,"PairInfo"+i,anchors[i],i==1?-47:-135,300,168);
+                GroupImage(labels,"CaptionShade",presentation.groupLight,0,3,453,272).color=new Color32(1,2,8,166);
                 var target=GroupImage(labels,"Hero",null,0,34,283,107);
                 target.color=Color.clear;
                 GroupTap(target,ct=>OpenInformation?.Invoke(true,hero.id,ct)??Task.CompletedTask);
@@ -211,15 +229,15 @@ namespace AstralOath.Client.Summon
                     badge.type=Image.Type.Sliced;
                     GroupLabel(badge.transform,"Unowned",L("wish.unowned_badge"),17,0,0,88,28);
                 }
-                GroupLabel(labels,"HeroName",hero.name,31,0,43,300,47).fontStyle=FontStyles.Bold;
-                GroupImage(labels,"Element",hero.element,-79,7,29,29).preserveAspect=true;
-                GroupImage(labels,"Role",hero.role,-47,7,29,29).preserveAspect=true;
-                for(int n=0;n<5;n++) GroupImage(labels,"Star",presentation.groupStar,-12+22*n,7,26,26);
+                GroupLabel(labels,"HeroName",hero.name,24,0,43,300,47).fontStyle=FontStyles.Bold;
+                GroupImage(labels,"Element",hero.cardElement ?? hero.element,-49,9,26,26).preserveAspect=true;
+                GroupImage(labels,"Role",hero.role,-78,9,26,26).preserveAspect=true;
+                for(int n=0;n<5;n++) GroupImage(labels,"Star",presentation.groupStar,-15+22*n,9,25,25);
                 var artifact=artifactArt.Find(pair.artifactId);
-                var icon=GroupImage(labels,"Artifact",artifact?.combatIcon,-77,-49,65,65);
+                var icon=GroupImage(labels,"Artifact",artifact?.combatIcon,-83,-47,59,59);
                 GroupTap(icon,ct=>OpenInformation?.Invoke(false,pair.artifactId,ct)??Task.CompletedTask);
-                for(int n=0;n<5;n++) GroupImage(labels,"Star",presentation.groupStar,-101+12*n,-78,15,15);
-                GroupLabel(labels,"ArtifactName",Name("artifact",pair.artifactId),20,48,-47,176,51,TextAlignmentOptions.Left);
+                for(int n=0;n<5;n++) GroupImage(labels,"Star",presentation.groupStar,-107+12*n,-73,15,15);
+                GroupLabel(labels,"ArtifactName",Name("artifact",pair.artifactId),20,45,-47,177,51,TextAlignmentOptions.Left);
             }
         }
 

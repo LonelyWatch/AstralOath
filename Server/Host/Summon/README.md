@@ -1,5 +1,7 @@
 # 召唤服务
 
+自动处理成功的抽取结果在 `conversion` 中保留本次成交的金币、银光传承石、花的编号和数量或神器粉末数量。回执重放不再重新计算。`convertedMaterials` 仍是整单合计，旧回执不推断单卡数值。
+
 ## 召唤偏好与累计奖励
 
 088SummonStone.sql 从既有召唤回执的 results 元素数初始化累计次数，不覆盖已有偏好和领取数。GET /api/summon 返回 drawTotal、stoneClaimed 和 autoMask。PUT /api/summon/settings 保存 12 位偏好，默认全部关闭。英雄按三星、四星各五种属性配置，神器按三星与四星配置，首次获得受保护。POST /api/summon/stone 以首个未领序号 ordinal 确认整批领取，在同一事务中结算所有完整的 20 抽，响应 granted 为本次实发数量。重试已领序号时返回最新余额且 granted 为 0，跳号和未达标均不发放。领取和抽卡使用同一玩家、区服与事务锁。详见 [SummonStoneTests](../../Tests/SummonStoneTests.cs)。

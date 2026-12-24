@@ -26,6 +26,9 @@ namespace AstralOath.Client.Summon
         public Sprite groupAccessoryCharm;
         public Sprite groupEquipCharm;
         public Sprite groupGold;
+        public Sprite conversionSilver;
+        public Sprite conversionFlower1;
+        public Sprite conversionFlower2;
         public Sprite groupLeaf;
         public Sprite groupRule;
         public Sprite groupPopup;

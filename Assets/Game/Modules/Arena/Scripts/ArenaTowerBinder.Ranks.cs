@@ -44,13 +44,15 @@ namespace AstralOath.Client.Arena
             owner.Add(() => { rankDot = null; claimingRank = false; });
         }
 
-        private void RenderRanks()
+        // 刷新段位入口和当前小段进度。参数 next（TowerRankDto）为下一门槛，最高段位传 null。返回 void，只更新视图。
+        private void RenderRanks(TowerRankDto next)
         {
             var ranks = pageData.ranks;
             view.Button("rankOpen").interactable = view.Button("rankInspect").interactable = ranks?.Length > 0;
             rankDot.Set(ranks?.Any(CanClaim) == true);
-            var next = ranks?.FirstOrDefault(r => r.requiredScore > pageData.score);
-            view.RankProgress.fillAmount = next == null ? 1 : (float)pageData.score / next.requiredScore;
+            var current = ranks?.LastOrDefault(r => r.requiredScore <= pageData.score);
+            view.RankProgress.fillAmount = current == null ? 0f : next == null ? 1f :
+                (float)(pageData.score - current.requiredScore) / (next.requiredScore - current.requiredScore);
             updateRankRows?.Invoke();
         }
 

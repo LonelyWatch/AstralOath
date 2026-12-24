@@ -54,17 +54,47 @@ public sealed class SummonStoneTests
             bool heroes = banner.Id == "heroes";
             Assert.Equal(9 * (heroes ? 600 : artifact.SellGold), receipt.ConvertedMaterials!["gold"]);
             Assert.Equal(9 * (heroes ? 1 : artifact.SellPowder), receipt.ConvertedMaterials[heroes ? "silverTransmitStones" : "powder"]);
+            var results = JsonSerializer.SerializeToElement(receipt, SummonCatalog.JsonOptions).GetProperty("results");
+            Assert.True(!results[0].TryGetProperty("conversion", out var first) || first.ValueKind == JsonValueKind.Null);
+            foreach (var card in results.EnumerateArray().Skip(1))
+            {
+                Assert.True(card.TryGetProperty("conversion", out var conversion), "卡片缺少实际折算明细");
+                Assert.Equal(heroes ? 600 : artifact.SellGold, conversion.GetProperty("gold").GetInt32());
+                Assert.Equal(heroes ? 0 : artifact.SellPowder, conversion.GetProperty("powder").GetInt32());
+                Assert.Equal(heroes ? 1 : 0, conversion.GetProperty("silverTransmitStones").GetInt32());
+                Assert.Equal(heroes ? "ma_elemental_1" : null, conversion.GetProperty("flowerId").GetString());
+                Assert.Equal(heroes ? 4 : 0, conversion.GetProperty("flowers").GetInt32());
+            }
             var retry = await store.Draw(player, request, default);
             Assert.Equal(receipt.DrawTotal, retry.DrawTotal);
             Assert.Equal(receipt.Results, retry.Results);
+            var single = await store.Draw(player, request with { RequestId = SocialFixture.Id(), Count = 1 }, default);
+            Assert.True(Assert.Single(single.Results).Converted);
+            var singleCard = JsonSerializer.SerializeToElement(single, SummonCatalog.JsonOptions).GetProperty("results")[0];
+            Assert.Equal(results[1].GetProperty("conversion").GetRawText(), singleCard.GetProperty("conversion").GetRawText());
         }
-        Assert.Equal(9, await fixture.Count("SELECT COUNT(*) FROM inventory_hero_transfer WHERE player_id=@p", player));
+        Assert.Equal(10, await fixture.Count("SELECT COUNT(*) FROM inventory_hero_transfer WHERE player_id=@p", player));
         int other = 1 << ((bit + 1) % 5);
         await store.SaveSettings(player, other, default);
         var offer = state.Banners.Single(b => b.Id == "heroes");
         var kept = await store.Draw(player, new SummonRequest(SocialFixture.Id(), offer.Id, offer.Revision, 1, "bookmarks", AutoMask: other), default);
         Assert.False(Assert.Single(kept.Results).Converted);
         Assert.Null(kept.ConvertedMaterials);
+    }
+
+    // 无参数，返回 void。旧凭证只有折算标志和总额，读回时不得把整单收益附到单卡上。
+    [Fact]
+    public void EarlierReceiptsKeepAggregateBenefitsWithoutInventingCardAmounts()
+    {
+        const string json = """
+            {"requestId":"past","results":[{"kind":"hero","stars":3,"converted":true}],"convertedMaterials":{"gold":1234}}
+            """;
+        var receipt = JsonSerializer.Deserialize<SummonReceipt>(json, SummonCatalog.JsonOptions)!;
+        var result = Assert.Single(receipt.Results);
+        Assert.True(result.Converted);
+        Assert.Equal(1234, receipt.ConvertedMaterials!["gold"]);
+        var card = JsonSerializer.SerializeToElement(result, SummonCatalog.JsonOptions);
+        Assert.True(!card.TryGetProperty("conversion", out var detail) || detail.ValueKind == JsonValueKind.Null);
     }
 
     // 无参数，返回 Task。验证免费、史诗和普通书签共享累积进度，重试及并发领取不重复计数。

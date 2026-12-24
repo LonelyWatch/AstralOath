@@ -218,6 +218,48 @@ namespace AstralOath.Client.Tests
             }
         }
 
+        // 无参数，返回 IEnumerator。用四名真实导入角色复现前页预读、首次进入以及关页回收。
+        [UnityTest,Timeout(45000)]
+        public IEnumerator FirstOpeningConsumesPreparedModelsOnce()
+        {
+            using var f=new Teams(4,true,new[]{"c1005","c2007","c2011","c2049"});
+            int reads=f.Provider.Reads.Count;
+            double begin=Time.realtimeSinceStartupAsDouble;
+            yield return Wait(f.Warm(0,1,2,3));
+            int prepared=f.Provider.Reads.Count;
+            var start=Time.realtimeSinceStartupAsDouble;
+            int frame=Time.frameCount;
+            f.Show(0,1,2,3);
+            yield return Wait(f.Opening);
+            Assert.True(f.Opening.Result);
+            Assert.That(f.Outputs.All(item=>item.enabled&&item.texture),Is.True);
+            Debug.Log($"ASTRAL_OPENING_MODELS preloadMs={(start-begin)*1000:F1} enterMs={(Time.realtimeSinceStartupAsDouble-start)*1000:F1} frames={Time.frameCount-frame} preloadReads={prepared-reads} extraReads={f.Provider.Reads.Count-prepared}");
+            Assert.That(prepared-reads,Is.EqualTo(4));
+            Assert.That(f.Provider.Reads.Count,Is.EqualTo(prepared),"已预读的四个待机模型不应在首次展示时释放并重新取包");
+            f.Close();
+        }
+
+        // 无参数，返回 IEnumerator。覆盖玩家在预读中进场、换队未命中及结束后回收三个边界。
+        [UnityTest,Timeout(30000)]
+        public IEnumerator OpeningAdoptsPendingReadsAndReleasesUnselectedModels()
+        {
+            using var f=new Teams(4,true);
+            var ally=f.Provider.Delay(Address(A));
+            var unused=f.Provider.Delay(Address(B));
+            var warming=f.Warm(0,1,2,3);
+            f.Show(0,-1,-1,-1);
+            Assert.That(f.Provider.Reads.Count(path=>path==Address(A)),Is.EqualTo(1));
+            ally.SetResult(true);
+            yield return Wait(f.Opening);
+            Assert.True(f.Opening.Result);
+            Assert.False(f.Provider.Released.Contains(Address(A)));
+            unused.SetResult(true);
+            yield return Wait(warming);
+            Assert.True(f.Provider.Released.Contains(Address(B)));
+            Assert.False(f.Provider.Reads.Contains(Address("c1003")),"实际队伍绑定后停止预测下一组");
+            f.Close();
+        }
+
         [UnityTest,Timeout(60000)]
         public IEnumerator UncoveredSquadAppearsTogether()
         {

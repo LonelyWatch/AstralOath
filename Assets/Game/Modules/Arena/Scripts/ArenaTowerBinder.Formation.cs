@@ -48,7 +48,7 @@ namespace AstralOath.Client.Arena
         }
 
         private TeamFormationBinder sharedFormation;
-        private CharacterUiArt.ModelPreviewCache previews;
+        private FormationPresenter.PreviewCache previews;
         private Task<TowerHeroDto[]> readyHeroes;
         private Task<TowerSquadsDto> readySquads;
         private double primedAt;
@@ -69,14 +69,7 @@ namespace AstralOath.Client.Arena
                 var members=roster.Result.Where(h=>squad!=null && Array.IndexOf(squad.heroInstanceIds,h.instanceId)>=0)
                     .Select(h=>h.heroId);
                 var ids=members.Concat(stage.heroIds).Where(id=>!string.IsNullOrEmpty(id)).Distinct().Take(8).ToArray();
-                for(int i=0;i<ids.Length;i+=2)
-                {
-                    if(scope.Token.IsCancellationRequested || readySquads!=teams)return;
-                    await Task.WhenAll(ids.Skip(i).Take(2).Select(async id=>
-                    {
-                        using var lease=await characterArt.AcquireModelPreviewAsync(id,scope,previews);
-                    }));
-                }
+                await previews.PrimeAsync(characterArt,ids);
             }
             catch(OperationCanceledException) when(scope.Token.IsCancellationRequested){}
             catch(Exception error)

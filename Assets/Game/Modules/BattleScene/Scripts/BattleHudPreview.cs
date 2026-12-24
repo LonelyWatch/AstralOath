@@ -81,6 +81,7 @@ namespace AstralOath.Client.BattleScene
         [SerializeField] private TextAsset[] particles;
         [SerializeField] private Texture2D[] particleTextures;
         [SerializeField] private TextAsset battleCatalog;
+        [SerializeField] private TextAsset artifactCatalog;
         [SerializeField] private BattleMonsterAssets monsters;
         [SerializeField] private DungeonWaveArt waveArt;
         [SerializeField] private TMP_FontAsset battleDamageFont;
@@ -131,6 +132,7 @@ namespace AstralOath.Client.BattleScene
         private readonly HashSet<BattlePreviewActor> rosterActors = new HashSet<BattlePreviewActor>();
         private BattleSimulationPreview simulation;
         private Func<string, (string Name, Sprite Icon)> artifactCue;
+        private Dictionary<string, string> artifactNames;
         private BattleOnlineSession online;
         private DungeonBattleUi dungeonUi;
         private DungeonStage dungeonStage;
@@ -200,6 +202,19 @@ namespace AstralOath.Client.BattleScene
         public void ResumeBattle() => binder?.ResumeBattle();
         public void RestartBattle() => StartBattle();
         public void SetArtifactCueLookup(Func<string, (string Name, Sprite Icon)> lookup) => artifactCue = lookup;
+
+        /// <summary>优先使用当前战斗提供的图鉴。模拟战、观战和回放缺少图鉴时，首次触发才解析名称，不加载卡面。</summary>
+        /// <param name="id">string，服务端神器触发事件中的神器标识。</param>
+        /// <returns>值元组 (string Name, Sprite Icon)，图标可空，未收录的神器不显示猜测名称。</returns>
+        private (string Name, Sprite Icon) ResolveArtifactCue(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return default;
+            (string Name, Sprite Icon) cue = artifactCue != null ? artifactCue(id) : default;
+            if (!string.IsNullOrWhiteSpace(cue.Name) || !artifactCatalog) return cue;
+            artifactNames ??= JsonUtility.FromJson<ArtifactCatalogData>(artifactCatalog.text).templates
+                .ToDictionary(row => row.id, row => row.name, StringComparer.Ordinal);
+            return artifactNames.TryGetValue(id, out var name) ? (name, cue.Icon) : default;
+        }
 
         public BattleSnapshot SimulationSnapshot => simulation?.Snapshot;
         public int StartedSkillVoices => simulation?.StartedSkillVoices ?? 0;
@@ -783,7 +798,7 @@ namespace AstralOath.Client.BattleScene
                 skillAssets, audioCatalog, audioBanks, battleDamageFont, impactBank, stageBackground,
                 soulDisplay, soulConsume, soulGain, particles, particleTextures, nextMatch, inspectionPrefab, readyDust: readyDust,
                 skillTimelineOverrides: skillTimelineOverrides, online: online, onlineCopy: onlineCopy, onlineAssets: onlineAssets,
-                artifactCue: artifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud,dungeonAudio:dungeonAudio);
+                artifactCue: ResolveArtifactCue, configureUnit:ConfigureOnlineActor,monsterArt:monsters,waveArt:waveArt,dungeonStage:dungeonStage,dungeonInputGate:entryHud,dungeonAudio:dungeonAudio);
             binder.AttachSimulation(simulation, online != null);
             if(online?.Mode==OnlineBattleMode.Dungeon)
             {

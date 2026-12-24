@@ -9,6 +9,28 @@ namespace AstralOath.Client.Tests
 {
     public sealed class TowerRankTests
     {
+        // 校验段位进度底槽、填充和文字层级。无参数。返回 void，样式失效时断言失败。
+        [Test]
+        public void RankMeterKeepsTheShadowedTotalAboveTheSquareTrack()
+        {
+            var page = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Arena/Res/Prefab/ArenaTower.prefab")
+                .GetComponent<BindingMap>();
+            var fill = page.Require<Image>("rankProgress");
+            var track = fill.transform.parent.GetComponent<Image>();
+            Assert.That(track.sprite.name, Is.EqualTo("SliderTrack"));
+            Assert.That(track.type, Is.EqualTo(Image.Type.Sliced));
+            Assert.That(fill.sprite.name, Is.EqualTo("SliderProgress"));
+            Assert.That(fill.type, Is.EqualTo(Image.Type.Filled));
+            Assert.That(fill.fillMethod, Is.EqualTo(Image.FillMethod.Horizontal));
+            Assert.That(track.raycastTarget || fill.raycastTarget, Is.False);
+            var label = page.Require<GameText>("progress");
+            var rank = page.Require<GameText>("rank");
+            Assert.That(track.transform.parent, Is.SameAs(rank.transform));
+            Assert.That(rank.transform.GetSiblingIndex(), Is.LessThan(label.transform.GetSiblingIndex()));
+            Assert.That(label.fontSharedMaterial.IsKeywordEnabled("UNDERLAY_ON"), Is.True);
+            Assert.That(rank.fontSharedMaterial.IsKeywordEnabled("UNDERLAY_ON"), Is.True);
+        }
+
         [TestCase("playerRank", "playerRankPrefix", TextAlignmentOptions.MidlineLeft)]
         [TestCase("opponentRank", "opponentRankPrefix", TextAlignmentOptions.MidlineRight)]
         public void FormationRankReusesTheProfileArtworkInsideItsExistingLayoutRole(

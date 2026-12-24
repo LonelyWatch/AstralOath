@@ -249,6 +249,16 @@ namespace AstralOath.Client.Tests
             var label=details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/"+id+"/Readiness")).GetComponent<GameText>();
             Assert.That(label.text,Is.EqualTo("100%"));
             Assert.That(Invoke("SetReadiness",id,10223),Is.EqualTo(100),"Sorting and skill feedback retain the actual change.");
+            string other=snapshot.Units.First(unit=>unit.InstanceId!=snapshot.CurrentActorId&&unit.InstanceId!=id).InstanceId;
+            Invoke("SetReadiness",other,11720);
+            var higher=details.Find(global::AstralOath.Client.Core.NodeLabel.Path("Rows/"+other+"/Readiness")).GetComponent<GameText>();
+            Assert.That(higher.text,Is.EqualTo("100%"));
+            Assert.That(higher.transform.parent.GetComponent<RectTransform>().anchoredPosition.y,
+                Is.LessThan(label.transform.parent.GetComponent<RectTransform>().anchoredPosition.y));
+            Invoke("SetReadiness",id,11721);
+            Assert.That(label.text,Is.EqualTo("100%"));
+            Assert.That(label.transform.parent.GetComponent<RectTransform>().anchoredPosition.y,
+                Is.LessThan(higher.transform.parent.GetComponent<RectTransform>().anchoredPosition.y));
         }
 
         [Test]

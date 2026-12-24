@@ -461,13 +461,17 @@ namespace AstralOath.Client.FoundationDemo
                 {
                     LevelVoiceAssets = assets,
                     TransferReward = ShowTransferReward,
-                    ChoiceAssets = assets,
-                    ArtifactChoiceName = id => artifactArt?.Find(id)?.template.Name,
-                    OpenMoonlightBook = async (options, owned, confirmationTemplate, redeem, ct) =>
+                    OpenChoice = async (options, owned, confirmationTemplate, redeem, ct) =>
                     {
                         using var book = new BindingScope(ct);
                         var choice = await TicketPresenter(5, ct);
-                        await choice.OpenMoonlightBookAsync(book, options, owned, confirmationTemplate, async (id, cancel) =>
+                        if (options.kind == "artifact")
+                        {
+                            var artifactsOwned = await firstReads.ReadArtifactsAsync(ct);
+                            ct.ThrowIfCancellationRequested();
+                            owned = artifactsOwned.artifacts.Select(row => row.templateId).ToArray();
+                        }
+                        await choice.OpenChoiceAsync(book, options, owned, confirmationTemplate, async (id, cancel) =>
                         {
                             var granted = await redeem(id, cancel);
                             firstReads.ReconcileInventories();

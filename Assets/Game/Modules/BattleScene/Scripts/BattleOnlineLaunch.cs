@@ -104,9 +104,11 @@ namespace AstralOath.Client.BattleScene
             dungeonVictoryPlayer=null;dungeonVictoryPlayed=false;
         }
 
+        // 无参数，返回 void。关闭旧预热的优先级覆盖，清除本次运行的场景引用和事件。
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
+            pendingPreparation?.UseForeground();
             loading = stagingScene = false;
             onlineScene = default;
             home = default;
@@ -147,11 +149,35 @@ namespace AstralOath.Client.BattleScene
             if (input) input.enabled = true;
         }
 
-        public static Preparation BeginPreload(IAssetService assets, ISceneAssetService scenes, CancellationToken token, bool requireDecisionClock=true)
+        // assets、scenes 分别提供资源与场景，token 随所属页面取消，requireDecisionClock 控制计时资源。
+        // background 仅供已展示的编队页低优先级预读。返回 Preparation 租约，已有场景或已取消则返回 null。
+        public static Preparation BeginPreload(IAssetService assets, ISceneAssetService scenes, CancellationToken token,
+            bool requireDecisionClock=true, bool background=false)
         {
             if (assets == null || scenes == null || token.IsCancellationRequested || IsActive ||
                 pendingPreparation != null || SceneManager.GetSceneByPath(ScenePath).isLoaded) return null;
-            return pendingPreparation = new Preparation(assets, scenes, token, requireDecisionClock);
+            return pendingPreparation = new Preparation(assets, scenes, token, requireDecisionClock, background);
+        }
+
+        // token 为本次开战按钮的生命周期。返回 Task，只等待已关闭页面留下的释放流程，
+        // 不等当前队伍的加载。取消只终止本次等待，既有租约继续负责原生场景和资源回收。
+        public static async Task WaitForRetiredPreloadAsync(CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var retired = pendingPreparation;
+            if (retired?.IsDisposed != true) return;
+            if (retired.Cleanup.IsFaulted) retired.Dispose();
+            var cleanup = retired.Cleanup;
+            if (!cleanup.IsCompleted)
+            {
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+                var timeout = Task.Delay(TimeSpan.FromSeconds(30), limit.Token);
+                await Task.WhenAny(cleanup, timeout);
+                limit.Cancel();
+                token.ThrowIfCancellationRequested();
+                if (!cleanup.IsCompleted) throw new TimeoutException("Battle scene cleanup timed out.");
+            }
+            await cleanup;
         }
 
         // The draft or formation owns this lease until launch consumes it or that screen closes.
@@ -169,17 +195,34 @@ namespace AstralOath.Client.BattleScene
                 Assets is { IsFaulted: true } or { IsCanceled: true };
             internal double SceneLoadSeconds { get; private set; }
 
-            internal Preparation(IAssetService assets, ISceneAssetService scenes, CancellationToken token, bool requireDecisionClock = true)
+            private UnityEngine.ThreadPriority? previousPriority;
+
+            // assets、scenes 为资源服务，token 跟随预热页面，requireDecisionClock 指示计时资源，
+            // background 为编队预读开关。构造无返回值，实际开战与模拟战维持项目原优先级。
+            internal Preparation(IAssetService assets, ISceneAssetService scenes, CancellationToken token,
+                bool requireDecisionClock = true, bool background = false)
             {
                 scope = new BindingScope(token);
                 AssetCleanup = assets as IAssetCleanup;
                 Assets = BattleOnlineTransitionAssets.LoadAsync(assets, scope, requireDecisionClock);
-                scene = StageSceneAsync(assets, scenes);
+                scene = StageSceneAsync(assets, scenes, background);
                 ObserveFault(Assets);
                 ObserveFault(scene);
             }
 
-            private async Task<StagedScene> StageSceneAsync(IAssetService assets, ISceneAssetService scenes)
+            // 无参数，返回 void。恢复原异步加载预算，后续取消、旧回调或异常不会覆盖其他页面的设置。
+            public void UseForeground()
+            {
+                if (!previousPriority.HasValue) return;
+                var prior = previousPriority.Value;
+                previousPriority = null;
+                if (Application.backgroundLoadingPriority == UnityEngine.ThreadPriority.Low)
+                    Application.backgroundLoadingPriority = prior;
+            }
+
+            // assets、scenes 为战斗资源和场景服务，background 控制真机后台整合预算。
+            // 返回 Task<StagedScene>，持有尚未激活的场景，成功或失败都解除优先级覆盖。
+            private async Task<StagedScene> StageSceneAsync(IAssetService assets, ISceneAssetService scenes, bool background)
             {
                 double started = Time.realtimeSinceStartupAsDouble;
                 BattleHudPreview host = null;
@@ -196,10 +239,23 @@ namespace AstralOath.Client.BattleScene
                     }
                 }
 
+                CancellationTokenRegistration restore = default;
                 stagingScene = true;
                 SceneManager.sceneLoaded += HideScene;
                 try
                 {
+                    if (background)
+                    {
+                        var ui = SynchronizationContext.Current;
+                        var mainThread = Thread.CurrentThread.ManagedThreadId;
+                        previousPriority = Application.backgroundLoadingPriority;
+                        Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.Low;
+                        restore = scope.Token.Register(() =>
+                        {
+                            if (Thread.CurrentThread.ManagedThreadId == mainThread) UseForeground();
+                            else ui?.Post(_ => UseForeground(), null);
+                        });
+                    }
                     var handle = await scenes.LoadAdditiveAsync(SceneAddress, scope.Token);
                     retainedScene = handle;
                     scope.Token.ThrowIfCancellationRequested();
@@ -213,6 +269,8 @@ namespace AstralOath.Client.BattleScene
                 }
                 finally
                 {
+                    restore.Dispose();
+                    UseForeground();
                     SceneManager.sceneLoaded -= HideScene;
                     stagingScene = false;
                 }
@@ -291,6 +349,7 @@ namespace AstralOath.Client.BattleScene
                 finally { Cleanup = DiscardAsync(); ObserveFault(Cleanup); }
             }
 
+            // 无参数，返回 Task。未接管的场景及资源清理全部完成之后才允许下一次入场。
             private async Task DiscardAsync()
             {
                 try
@@ -311,15 +370,20 @@ namespace AstralOath.Client.BattleScene
                         // results (transition art or staged host) rooted.
                         Assets = null;
                         scene = null;
-                        if (pendingPreparation == this) pendingPreparation = null;
                     }
                 }
-                if (!sceneTaken && retainedScene == null && AssetCleanup != null)
+                try
                 {
-                    pendingAssetCleanup = AssetCleanup;
-                    // An active failed launch still owns its gate until the
-                    // outer finally. That owner performs the final pass there.
-                    if (activePreparation != this) await FinishAssetCleanupAsync();
+                    if (!sceneTaken && retainedScene == null && AssetCleanup != null)
+                    {
+                        pendingAssetCleanup = AssetCleanup;
+                        // 已接管的战斗由入场流程在释放幕布后统一回收。
+                        if (activePreparation != this) await FinishAssetCleanupAsync();
+                    }
+                }
+                finally
+                {
+                    if (pendingPreparation == this) pendingPreparation = null;
                 }
             }
         }

@@ -63,9 +63,61 @@ namespace AstralOath.Editor
             if (legacy) Object.DestroyImmediate(legacy.gameObject);
         }
 
-        // Reference 03:04–03:12. The panel and row measurements share a 720-high design space.
+        // 单独刷新竞技场积分条，保留现有段位弹窗和编队绑定。无参数。返回 void，保存失败时抛出异常。
+        public static void RefreshRankMeter()
+        {
+            var root = PrefabUtility.LoadPrefabContents(ArenaTowerPath);
+            try
+            {
+                var page = root.GetComponent<BindingMap>();
+                ConfigureRankMeter(page);
+                page.Validate();
+                if (!PrefabUtility.SaveAsPrefabAsset(root, ArenaTowerPath))
+                    throw new System.IO.InvalidDataException(ArenaTowerPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        // 复用方形细槽并将积分文字置于填充之上。参数 page（BindingMap）为竞技场主页绑定。返回 void，原位更新预制。
+        private static void ConfigureRankMeter(BindingMap page)
+        {
+            var rank = page.Require<GameText>("rank");
+            var progress = page.Require<GameText>("progress");
+            rank.color = progress.color = Color.white;
+            rank.fontSize = 31;
+            rank.fontStyle = FontStyles.Bold;
+            progress.fontSize = 23;
+            rank.fontSharedMaterial = progress.fontSharedMaterial = Load<Material>(Common + "Materials/Resources/PlayerNameShadow.mat");
+
+            // 旧槽挂在数字下方，会压暗文字。改挂在前一个兄弟节点下，保留引用和点击区域。
+            var rail = (RectTransform)(rank.transform.Find("Rail") ?? progress.transform.Find("Rail"))
+                ?? Area(rank.rectTransform, "Rail", 0, 0, 1, 1);
+            rail.SetParent(rank.rectTransform, false);
+            rail.anchorMin = new Vector2(0, .5f);
+            rail.anchorMax = new Vector2(1, .5f);
+            rail.sizeDelta = new Vector2(-9, 18);
+            rail.anchoredPosition = new Vector2(0, -50);
+            var track = rail.GetComponent<Image>() ?? Paint(rail, null, Color.white);
+            track.sprite = Load<Sprite>(Common + "Textures/Quantity/SliderTrack.png");
+            track.type = Image.Type.Sliced;
+            track.pixelsPerUnitMultiplier = 2f / 3f;
+            track.color = Color.white;
+            track.material = Load<Material>(SourceOverlay.MaterialPath);
+            var child = rail.Find("Progress");
+            var fill = child ? child.GetComponent<Image>() : Paint(Area(rail, "Progress", 0, 0, 1, 1), null, Color.white);
+            fill.sprite = Load<Sprite>(Common + "Textures/Quantity/SliderProgress.png");
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.color = Color.white;
+            fill.material = track.material;
+            fill.fillAmount = 0;
+            AddRoomBinding(page, "rankProgress", fill);
+        }
+
+        // 按录屏 03:04 至 03:12 布置段位面板。参数 page（BindingMap）为竞技场主页绑定。返回 void，更新面板与积分条。
         private static void ConfigureTowerRanks(BindingMap page)
         {
+            ConfigureRankMeter(page);
             if (page.transform.Find("RankPanel"))
             {
                 var existing = page.Require<BindingMap>("rankPanel");
@@ -79,23 +131,6 @@ namespace AstralOath.Editor
             var muted = new Color32(182, 183, 186, 255);
             var emblem = page.Require<Image>("rankIcon").rectTransform;
             page.Require<GameText>("stageReward").lineSpacing = 12;
-            var rank = page.Require<GameText>("rank");
-            rank.color = Color.white;
-            rank.fontSize = 31;
-            var progress = page.Require<GameText>("progress");
-            progress.fontSize = 24;
-            var rail = Area(progress.rectTransform, "Rail", 0, 0, 1, 1);
-            rail.sizeDelta = new Vector2(-8, -34);
-            var track = Paint(rail, Load<Sprite>(Home+"Res/Textures/Header/RenewGaugeProfileBg.png"),
-                new Color32(255,255,255,90), sliced:true);
-            track.material = ink;
-            var fill = Picture(rail, "Progress", Load<Sprite>(Home+"Res/Textures/Header/RenewGaugeProfileBar.png"), 0,0,1,1);
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.color = new Color32(255,255,255,42);
-            fill.material = ink;
-            fill.fillAmount = 0;
-            AddRoomBinding(page, "rankProgress", fill);
             var open = Button(Area(emblem,"RankOpen",0,0,1,1),null,Color.clear);
             AddRoomBinding(page,"rankOpen",open);
             var zoom = BoxAt(emblem,"RankInspect",0,-54,61,61);

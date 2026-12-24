@@ -457,6 +457,75 @@ namespace AstralOath.Client.Tests
             Assert.That(typeof(SummonWindowBinder).GetField("lastReceipt", Private).GetValue(page.binder), Is.Null);
         }
 
+        // 参数 artifact（bool）指示神器或普通英雄。返回 IEnumerator，逐帧核对头像一次齐备、过滤、取消和复用。
+        [UnityTest, Timeout(45000)]
+        public IEnumerator SharedTicketSelection([Values(false,true)] bool artifact)
+        {
+            using var render = new AnchorRenderScope(Source);
+            using var page = new Page(null, render, SummonClarityTests.Chinese(), choiceOnly:true);
+            var ids = artifact
+                ? AssetDatabase.LoadAssetAtPath<ArtifactArtCatalog>("Assets/Game/Modules/Home/Configs/ArtifactArtCatalog.asset")
+                    .Catalog.Templates.Where(x=>x.Stars==5).Select(x=>x.Id).Take(21).ToArray()
+                : AssetDatabase.LoadAssetAtPath<HomeHeroArt>("Assets/Game/Modules/Home/Configs/HomeHeroArt.asset")
+                    .heroes.Where(x=>x.growth?.nativeStars==5 && x.elementId is not ("light" or "dark")).Select(x=>x.id).Take(24).ToArray();
+            Assert.Greater(ids.Length,artifact ? 3 : 9);
+            var options = new ChoiceBoxOptions { kind=artifact?"artifact":"hero", quantity=1,
+                itemId=artifact?"rookie_artifact_choice":"rookie_hero_choice", templateIds=ids };
+            var bag = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
+            bool sent=false;
+            var show=page.binder.OpenChoiceAsync(page.scope,options,new[] {ids[0]},
+                bag.GetComponent<BindingMap>().Require<GameObject>("transferPrompt"), (_,_)=>{
+                    sent=true; return Task.FromResult<ChoiceBoxReceipt>(null);
+                });
+            yield return null;
+            if(show.IsFaulted)show.GetAwaiter().GetResult();
+            var panel=page.view.Root.transform.Find("ChoiceBox/Selection");
+            var grid=panel.Find("Candidates/Roster");
+            Assert.AreEqual(ids.Length, grid.childCount);
+            var scroll=grid.parent.GetComponent<ScrollRect>();
+            if (ids.Length > 9) Assert.Greater(scroll.content.rect.height,scroll.viewport.rect.height);
+            else Assert.AreEqual(scroll.viewport.rect.height,scroll.content.rect.height);
+            foreach(Transform tile in grid)Assert.IsNotNull(tile.Find("Face").GetComponent<Image>().sprite);
+            var next=grid.GetChild(1);
+            panel.Find("OnlyNew").GetComponent<GameButton>().onClick.Invoke();
+            Assert.IsFalse(grid.GetChild(0).gameObject.activeSelf);
+            Assert.IsTrue(next.Find("Selection").gameObject.activeSelf);
+            panel.Find("OnlyNew").GetComponent<GameButton>().onClick.Invoke();
+            Assert.AreSame(next,grid.GetChild(1));
+            panel.Find("Filter").GetComponent<GameButton>().onClick.Invoke();
+            Assert.IsTrue(panel.Find("Filters").gameObject.activeSelf);
+            panel.Find("Filters/Apply").GetComponent<GameButton>().onClick.Invoke();
+            yield return null;
+            Capture(render,artifact?"ArtifactChoice":"HeroChoice");
+            var intro=(RectTransform)panel.Find("Intro");
+            var title=(RectTransform)panel.Find("Name");
+            Assert.Less(intro.anchoredPosition.y+intro.rect.height/2,title.anchoredPosition.y-title.rect.height/2);
+            if (artifact)
+            {
+                var grade = (RectTransform)panel.Find("Grade");
+                var clip = (RectTransform)panel.Find("ArtClip");
+                var card = (RectTransform)clip.Find("Artwork");
+                Assert.Less(grade.anchoredPosition.x + grade.rect.width/2,
+                    clip.anchoredPosition.x + card.anchoredPosition.x - card.rect.width/2, "神器星级应避开卡面");
+            }
+            scroll.verticalNormalizedPosition=0;
+            grid.GetChild(ids.Length-1).GetComponent<GameButton>().onClick.Invoke();
+            Assert.IsTrue(grid.GetChild(ids.Length-1).Find("Selection").gameObject.activeSelf);
+            yield return null;
+            Capture(render,artifact?"ArtifactChoiceEnd":"HeroChoiceEnd");
+            panel.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
+            Assert.IsTrue(panel.parent.Find("Confirmation").gameObject.activeSelf);
+            var pickedName=panel.Find("Name").GetComponent<GameText>().text;
+            Assert.That(panel.parent.Find("Confirmation").GetComponentInChildren<BannerTextLayout>()
+                .GetComponent<BindingMap>().Require<GameText>("body").text,Does.Contain(pickedName));
+            panel.parent.Find("Confirmation").GetComponentInChildren<BannerTextLayout>()
+                .GetComponent<BindingMap>().Require<GameButton>("cancel").onClick.Invoke();
+            panel.Find("Cancel").GetComponent<GameButton>().onClick.Invoke();
+            while(!show.IsCompleted)yield return null;
+            show.GetAwaiter().GetResult();
+            Assert.IsFalse(sent);
+        }
+
         private static readonly Vector2Int[] ChoiceSizes = { Source, new(2464, 1200), new(1536, 1152) };
 
         /// <summary>参数 size 为待验证的窗口分辨率。返回 IEnumerator，验证弹板、取消、重复点击与独立获得演出。</summary>
@@ -472,21 +541,29 @@ namespace AstralOath.Client.Tests
             string confirmed = null;
             var bag = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Modules/Home/Res/Prefab/HeroInventory.prefab");
             var template = bag.GetComponent<BindingMap>().Require<GameObject>("transferPrompt");
-            var show = page.binder.OpenMoonlightBookAsync(page.scope, options, new[] { "c2050" }, template, (id, token) =>
+            var show = page.binder.OpenChoiceAsync(page.scope, options, new[] { "c2050" }, template, (id, token) =>
             {
                 attempts++;
                 confirmed = id;
                 return pending.Task;
             });
             yield return null;
-            var stage = page.view.Root.transform.Find("MoonlightBook/Selection");
+            var stage = page.view.Root.transform.Find("ChoiceBox/Selection");
             Assert.That(stage, Is.Not.Null);
-            Assert.That(stage.Find("Roster").childCount, Is.EqualTo(6));
-            stage.Find("Roster/c2050").GetComponent<GameButton>().onClick.Invoke();
-            Assert.That(stage.Find("Roster/c2050/Selection").gameObject.activeSelf, Is.True);
+            Assert.That(stage.Find("Candidates/Roster").childCount, Is.EqualTo(6));
+            stage.Find("Candidates/Roster/c2050").GetComponent<GameButton>().onClick.Invoke();
+            Assert.That(stage.Find("Candidates/Roster/c2050/Selection").gameObject.activeSelf, Is.True);
             Assert.That(attempts, Is.Zero);
             yield return null;
             Capture(render, "MoonlightBook");
+            Assert.That(stage.Find("OnlyNew"),Is.Not.Null);
+            Assert.That(stage.Find("Filter"),Is.Not.Null);
+            Assert.That(stage.GetComponentInChildren<ScrollRect>(),Is.Not.Null);
+            var onlyNew=stage.Find("OnlyNew").GetComponent<GameButton>();
+            onlyNew.onClick.Invoke();
+            Assert.False(stage.Find("Candidates/Roster/c2050").gameObject.activeSelf);
+            onlyNew.onClick.Invoke();
+            stage.Find("Candidates/Roster/c2050").GetComponent<GameButton>().onClick.Invoke();
             stage.Find("Choose").GetComponent<GameButton>().onClick.Invoke();
             Assert.That(attempts, Is.Zero);
             Capture(render, "MoonlightBookConfirm");

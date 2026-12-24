@@ -93,6 +93,20 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(asset);
         }
 
+        // 无参数，返回 void。单独更新自动传送所需的银光传承石、下级花和中级花，复用背包及通用道具图标。
+        public static void BindConversionArt()
+        {
+            const string growth = "Assets/Game/Modules/Home/Res/Textures/Inventory/Growth/";
+            var asset = Read<SummonPresentation>("SummonPresentation.asset");
+            asset.conversionSilver = AssetDatabase.LoadAssetAtPath<Sprite>(growth + "TokenHero1.png");
+            asset.conversionFlower1 = AssetDatabase.LoadAssetAtPath<Sprite>(growth + "MaElemental1.png");
+            asset.conversionFlower2 = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Common/Res/Textures/ItemIcon/MaElemental2.png");
+            if (!asset.conversionSilver || !asset.conversionFlower1 || !asset.conversionFlower2)
+                throw new FileNotFoundException("Missing summon transfer item icons.");
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+
         // 复用工程中的光斑、星芒和加色材质，支持单独刷新结果卡引用。无参数，返回 void，保存召唤演出资源。
         public static void BindResultLights()
         {
@@ -160,6 +174,7 @@ namespace AstralOath.Editor
             asset.Configure(phases, cues, shader);
             BindResultLights();
             BindGroupArt();
+            BindConversionArt();
             AssetDatabase.SaveAssets();
         }
 

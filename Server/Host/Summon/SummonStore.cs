@@ -111,9 +111,9 @@ internal sealed partial class SummonStore(string? connectionString, SummonCatalo
             string id = Guid.NewGuid().ToString("N");
             bool isNew = await RecordCollection(connection, transaction, player, item, ct);
             if (!isNew && wallet.AutoMask != 0 && item.Stars is 3 or 4 &&
-                await ConvertDuplicate(connection, transaction, player, requestId, item, id, wallet.AutoMask, materials, ct))
+                await ConvertDuplicate(connection, transaction, player, requestId, item, id, wallet.AutoMask, materials, ct) is { } conversion)
             {
-                drawn.Add(new SummonResult(position, item.Kind, item.TemplateId, item.Stars, id, false, false, true));
+                drawn.Add(new SummonResult(position, item.Kind, item.TemplateId, item.Stars, id, false, false, true, conversion));
                 continue;
             }
             bool inStorage = item.Kind == "hero" ? room.Heroes == 0 : room.Artifacts == 0;
@@ -434,4 +434,6 @@ internal sealed record SummonReceipt(string RequestId, string BannerId, string R
     string? SelectedFive = null, string? SelectedFour = null, int GuaranteeStars = 0, int FiveMisses = 0, int FourMisses = 0, GroupView? Group = null,
     long DrawTotal = 0, long StoneClaimed = 0, Dictionary<string, int>? ConvertedMaterials = null);
 internal sealed record SummonResult(int Position, string Kind, string TemplateId, int Stars, string InstanceId,
-    bool IsNew, bool InStorage, bool Converted = false);
+    bool IsNew, bool InStorage, bool Converted = false, SummonConversion? Conversion = null);
+// 保存成交时的明细。旧回执保留 Converted 和整单合计，缺失的单卡明细保持为空。
+internal sealed record SummonConversion(int Gold, int SilverTransmitStones = 0, string? FlowerId = null, int Flowers = 0, int Powder = 0);

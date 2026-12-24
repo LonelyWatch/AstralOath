@@ -1,5 +1,7 @@
 # Unity 资产作者
 
+使用 `SummonPresentationBuilder.BindConversionArt` 绑定自动传送的银光传承石和两档精灵之花，沿用现有金币与粉末资源。`ArenaUiBuilder.RefreshRankMeter` 只更新竞技场段位进度显示。
+
 ## 通用单件奖励生成
 
 在编辑器执行“工具菜单 → 游戏主页 → 更新顶部单件奖励”或调用 ArenaUiBuilder.RefreshSingleReward。该入口更新 SingleItemReward、专用星光材质和邮件嵌套绑定。通用 RewardItem 保留自己的默认布局，单件蓝条在实例上定位。完整生成邮件时仍由 BuildSingleItemRewardAssets 创建同一蓝条。

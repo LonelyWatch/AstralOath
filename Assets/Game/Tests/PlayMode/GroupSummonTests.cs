@@ -105,6 +105,12 @@ namespace AstralOath.Client.Tests
             yield return page.WaitForBanner();
             yield return null;
             Assert.IsFalse(Find("GroupConfirm").interactable);
+            Capture("EmptyGroup");
+            Find("GroupArtifacts").onClick.Invoke();
+            yield return page.WaitForBanner();
+            Capture("GroupByArtifact");
+            Find("GroupHeroes").onClick.Invoke();
+            yield return page.WaitForBanner();
             foreach(string id in new[]{"c5071","c1076","c5050"})
             {
                 Find("Pair"+id).onClick.Invoke();
@@ -114,6 +120,7 @@ namespace AstralOath.Client.Tests
             }
             Assert.IsTrue(Find("GroupConfirm").interactable);
             Capture("GroupSelect");
+            Assert.That(Find("GroupToggle").transform.parent.Find("Imprint"),Is.Not.Null);
             Find("GroupClose").onClick.Invoke();
             yield return page.WaitForBanner();
             Assert.IsFalse(page.map.Require<GameButton>("single").interactable);
@@ -149,6 +156,10 @@ namespace AstralOath.Client.Tests
             page.map.Require<GameButton>("skip").onClick.Invoke();
             while(!reveal.IsCompleted) yield return null;
             reveal.GetAwaiter().GetResult();
+            Capture("GroupResult");
+            var balance=page.map.Require<GameButton>("resultAgain").transform.Find("GroupContinuation/Coins");
+            Assert.IsNotNull(balance);
+            Assert.AreEqual("273", balance.GetComponent<GameText>().text);
             page.map.Require<GameButton>("resultClose").onClick.Invoke();
             yield return page.WaitForBanner();
             yield return new WaitForSecondsRealtime(.36f);

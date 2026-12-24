@@ -120,6 +120,65 @@ namespace AstralOath.Client.Summon
             Place(label.rectTransform, isArtifact ? .332f : .032f, .594f, isArtifact ? .651f : .951f, .295f);
         }
 
+        /// <summary>只用单卡回执构造折算明细。位置按 180×52 的结果卡比例计算，原卡按钮仍接收点击。</summary>
+        /// <param name="row">BindingMap，原卡片的绑定表。</param>
+        /// <param name="reward">SummonReward，这次抽取的单卡记录。</param>
+        /// <param name="art">SummonPresentation，已绑定的材料图标。</param>
+        /// <returns>CanvasGroup，等待蓝色勾边结束后显示的收益行。未折算及无明细的旧卡返回空。</returns>
+        internal static CanvasGroup ConversionBenefits(BindingMap row, SummonReward reward, SummonPresentation art)
+        {
+            var detail = reward.conversion;
+            if (!reward.converted || detail == null) return null;
+            var line = new GameObject("ConversionBenefits", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<CanvasGroup>();
+            line.gameObject.layer = row.gameObject.layer;
+            line.transform.SetParent(row.transform, false);
+            Place((RectTransform)line.transform, 0, 0, 1, 1);
+            line.alpha = 0f;
+            line.interactable = line.blocksRaycasts = false;
+            var style = row.Require<GameText>("name");
+            if (reward.kind == "hero")
+            {
+                Add(art.conversionSilver, detail.silverTransmitStones, 11, 65);
+                var flower = detail.flowerId switch
+                {
+                    "ma_elemental_1" => art.conversionFlower1,
+                    "ma_elemental_2" => art.conversionFlower2,
+                    _ => null
+                };
+                Add(flower, detail.flowers, 65, 127);
+            }
+            else Add(art.groupPowder, detail.powder, 70, 127);
+            Add(art.groupGold, detail.gold, 127, 179);
+            return line;
+
+            // sprite 为物品精灵，amount 为实际进账数量，left 和 right 是该列在参考卡上的左右像素。返回 void。
+            void Add(Sprite sprite, int amount, float left, float right)
+            {
+                if (!sprite || amount <= 0) return;
+                var icon = new GameObject("Material", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                icon.gameObject.layer = line.gameObject.layer;
+                icon.transform.SetParent(line.transform, false);
+                icon.sprite = sprite;
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                Place(icon.rectTransform, left / 180f, 18.5f / 52f, 15f / 180f, 15f / 52f);
+                var label = new GameObject("Amount", typeof(RectTransform), typeof(GameText)).GetComponent<GameText>();
+                label.gameObject.layer = line.gameObject.layer;
+                label.transform.SetParent(line.transform, false);
+                label.raycastTarget = false;
+                label.font = style.font;
+                label.fontSharedMaterial = style.fontSharedMaterial;
+                label.color = Color.white;
+                label.alignment = TMPro.TextAlignmentOptions.Left;
+                label.enableWordWrapping = false;
+                label.fontSize = label.fontSizeMax = ((RectTransform)line.transform).rect.height * .213f;
+                label.fontSizeMin = label.fontSize * .56f;
+                label.enableAutoSizing = true;
+                label.text = "+" + amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                Place(label.rectTransform, (left + 20) / 180f, .26f, (right - left - 20) / 180f, .48f);
+            }
+        }
+
         private static void Place(RectTransform rect, float x, float y, float width, float height)
         {
             var parent=(RectTransform)rect.parent;

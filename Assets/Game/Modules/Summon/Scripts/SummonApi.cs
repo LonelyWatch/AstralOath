@@ -122,6 +122,15 @@ namespace AstralOath.Client.Summon
         public int position, stars;
         public string kind, templateId, instanceId;
         public bool isNew, inStorage, converted;
+        public SummonConversion conversion;
+    }
+
+    // 每张卡的实发明细。旧回执只有整单 convertedMaterials，不推算单卡数量。
+    [Serializable, Preserve]
+    public sealed class SummonConversion
+    {
+        public int gold, silverTransmitStones, flowers, powder;
+        public string flowerId;
     }
 
     [Serializable, Preserve]

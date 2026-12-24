@@ -1069,6 +1069,9 @@ namespace AstralOath.Client.Summon
         /// <summary>参数 scope 是本次窗口的资源和事件生命周期。返回 void，给卡池和自选箱绑定同一套揭晓动作、台词及跳过按钮。</summary>
         private void BindReveal(BindingScope scope)
         {
+            var dialogue = new SoftTextShadow(scope);
+            dialogue.Bind(view.Text("revealSpeaker"));
+            dialogue.Bind(view.Text("revealQuote"));
             player = presentation.CreatePlayer(view.Effects, view.Audio);
             revealPortrait = new HeroRosterPortrait(view.Raw("revealHero"), renderSize: 1024, positionOffset: 3000, framing: 1.20f, headFocus: .26f);
             revealPortrait.Attach(characterArt, scope);
@@ -1086,10 +1089,10 @@ namespace AstralOath.Client.Summon
             Hook("skip", _ => { playback?.Cancel(); return Task.CompletedTask; }, allowBusy: true);
             Hook("next", Next, allowBusy: true);
             Hook("revealDismiss", _ => { CloseRewardDialogue(); return Task.CompletedTask; }, allowBusy: true);
-            Hook("revealDetails", token => displayedReward?.kind == "artifact"
-                ? OpenInformation?.Invoke(false, displayedReward.templateId, token) ?? Task.CompletedTask
-                : ShowRewardDialogue(voice: false), allowBusy: true);
-            Hook("revealVoice", _ => ShowRewardDialogue(voice: true), allowBusy: true);
+            Hook("revealDetails", token => displayedReward == null || OpenInformation == null
+                ? Task.CompletedTask
+                : OpenInformation(displayedReward.kind == "hero", displayedReward.templateId, token), allowBusy: true);
+            Hook("revealVoice", _ => { ShowRewardDialogue(); return Task.CompletedTask; }, allowBusy: true);
             view.Text("skipLabel").text = L("reveal.skip");
         }
 
@@ -1197,7 +1200,7 @@ namespace AstralOath.Client.Summon
                     view.Button("next").gameObject.SetActive(true);
                     view.Text("nextLabel").text = L("reveal.next");
                     if (!isArtifact && hero != null)
-                        await ShowRewardDialogue(voice: true);
+                        ShowRewardDialogue();
                     using var cancel = token.Register(() => step.TrySetCanceled(token));
                     await step.Task;
                     token.ThrowIfCancellationRequested();
@@ -1325,23 +1328,17 @@ namespace AstralOath.Client.Summon
             }
         }
 
-        private Task ShowRewardDialogue(bool voice)
+        // 无参数，返回 void。首获演出和语音按钮显示当前英雄台词，资料查询统一交给详情弹板。
+        private void ShowRewardDialogue()
         {
-            if (displayedReward == null) return Task.CompletedTask;
             var reward = displayedReward;
-            bool isHero = reward.kind == "hero";
+            if (reward?.kind != "hero") return;
             view.Text("revealSpeaker").text = Name(reward.kind, reward.templateId);
-            view.Text("revealQuote").text = isHero
-                ? L("reveal." + reward.templateId + (voice ? ".line" : ".story"))
-                : artifactArt.Find(reward.templateId)?.template.DescriptionAt(1);
+            view.Text("revealQuote").text = L("reveal." + reward.templateId + ".line");
             view.Panel("revealSpeech").SetActive(true);
-            if (voice && isHero)
-            {
-                acquisitionVoice?.Invoke();
-                acquisitionVoice = rewardAudio?.PlayAcquisition(reward.templateId);
-                if (acquisitionVoice == null) player.PlayHeroVoice(reward.templateId);
-            }
-            return Task.CompletedTask;
+            acquisitionVoice?.Invoke();
+            acquisitionVoice = rewardAudio?.PlayAcquisition(reward.templateId);
+            if (acquisitionVoice == null) player.PlayHeroVoice(reward.templateId);
         }
 
         private void CloseRewardDialogue()
@@ -1368,7 +1365,8 @@ namespace AstralOath.Client.Summon
                 var artifact = result.kind == "artifact" ? artifactArt.Find(result.templateId) : null;
                 SummonResultCard.Place((RectTransform)row.transform, ++position, lastReceipt.count);
                 SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact, images);
-                SummonResultGlow.Attach(bindings, EffectGrade(result), result.kind == "artifact", position, presentation);
+                var benefits = SummonResultCard.ConversionBenefits(bindings, result, presentation);
+                SummonResultGlow.Attach(bindings, EffectGrade(result), result.kind == "artifact", position, presentation, benefits);
                 bindings.Require<GameButton>("button").Bind(screen, token =>
                 {
                     if (busy || openOverlay) return Task.CompletedTask;
@@ -1380,8 +1378,9 @@ namespace AstralOath.Client.Summon
             }
 
             RenderRepeat();
-            int convertedHeroes = lastReceipt.results.Count(item => item.converted && item.kind == "hero");
-            int convertedArtifacts = lastReceipt.results.Count(item => item.converted && item.kind == "artifact");
+            // 旧版回执仅记录整单合计，仍保留按张数的提示，避免将总收益重复显示在每张卡上。
+            int convertedHeroes = lastReceipt.results.Count(item => item.converted && item.conversion == null && item.kind == "hero");
+            int convertedArtifacts = lastReceipt.results.Count(item => item.converted && item.conversion == null && item.kind == "artifact");
             if (convertedHeroes + convertedArtifacts > 0)
                 notice.Show(F("settings.summary", convertedHeroes, convertedArtifacts), screen);
         }
@@ -1391,6 +1390,7 @@ namespace AstralOath.Client.Summon
             lastReceipt.payment != SummonBanner.GalaxyBonus && !HasBonus(banner) &&
             Accepts(banner, RepeatPayment(lastReceipt), lastReceipt.count);
 
+        // 无参数，返回 void。按最新回执重算连抽资格和花费，组合池同时展示实有硬币。
         private void RenderRepeat()
         {
             var banner = Banner;
@@ -1400,6 +1400,28 @@ namespace AstralOath.Client.Summon
             repeat.interactable = canRepeat;
             repeat.gameObject.SetActive(canRepeat);
             ShowRepeatGuarantee(canRepeat ? banner : null);
+            var group = canRepeat ? banner.group : null;
+            var reminder = repeat.transform.Find("GroupContinuation");
+            if (group != null && !reminder)
+            {
+                var plate = GroupImage(repeat.transform,"GroupContinuation",presentation.groupBalloon,0,111,506,118);
+                plate.type = Image.Type.Sliced;
+                plate.color = new Color32(255,250,237,255);
+                reminder = plate.transform;
+                screen.Add(() => { if (plate) UnityEngine.Object.Destroy(plate.gameObject); });
+                GroupImage(reminder,"Currency",presentation.groupCoin,-196,20,56,56).preserveAspect=true;
+                GroupImage(reminder,"Line",null,-145,2,2,74).color=new Color32(112,96,73,120);
+                var coins=GroupLabel(reminder,"Coins","",26,-196,-24,104,33);
+                var caption=GroupLabel(reminder,"Caption",L("group.continue"),26,51,4,368,50);
+                coins.fontSharedMaterial=coins.font.material;
+                caption.fontSharedMaterial=caption.font.material;
+                caption.color=coins.color=new Color32(62,49,34,255);
+            }
+            if (reminder)
+            {
+                reminder.gameObject.SetActive(group!=null);
+                if (group!=null) reminder.Find("Coins").GetComponent<GameText>().text=group.coins.ToString("N0",CultureInfo.CurrentCulture);
+            }
             SetImage(view.Image("resultAgainCurrency"), PaymentIcon(payment));
             view.Image("resultAgainEpicCurrency").enabled = false;
             view.Text("resultAgainPrice").text = canRepeat

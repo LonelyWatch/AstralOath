@@ -45,6 +45,7 @@ namespace AstralOath.Client.Common
         public override void SetLayoutVertical()=>Arrange();
         protected override void OnEnable(){base.OnEnable();Arrange();}
         protected override void OnRectTransformDimensionsChange(){base.OnRectTransformDimensionsChange();Arrange();}
+        // 根据安全区和父容器刷新竞技场页面布局。无参数。返回 void，直接调整已绑定节点。
         public void Arrange()
         {
             if(applying||OwnedRects.Count()!=64||OwnedRects.Any(rect=>!rect)||rectTransform.rect.width<=0||rectTransform.rect.height<=0)return;
@@ -58,7 +59,7 @@ namespace AstralOath.Client.Common
                 // Header, page columns and footer remain responsive to their real parent;
                 // all content keeps its own font, slice border and transform scale.
                 Bounds(header,0,0,1,.092f,new Vector2(0,1),Vector2.one);FillX(headerRule,0,.98f,1,.015f);
-                Bounds(season,0,.092f,.193f,.908f,Vector2.zero,Vector2.up);Bounds(seasonShadow,0,0,.93f,1,Vector2.zero,Vector2.one);Bounds(seasonEdge,0,.007f,1,1.009f,Vector2.zero,Vector2.one);Box(seasonTitle,.075f,.035f,.80f,.066f);Box(seasonLeft,.068f,.127f,.40f,.013f);Box(seasonRight,.468f,.127f,.40f,.013f);Box(rankEmblem,.207f,.156f,.535f,.215f);Box(rank,.078f,.382f,.79f,.055f);Box(progress,.06f,.46f,.82f,.055f);Box(profileLeft,.08f,.532f,.395f,.019f);Box(profileRight,.475f,.532f,.395f,.019f);Box(currentStage,.07f,.564f,.81f,.06f);Box(stageReward,.06f,.622f,.84f,.10f);Box(storeIcon,.055f,.20f,.17f,.60f);
+                Bounds(season,0,.092f,.193f,.908f,Vector2.zero,Vector2.up);Bounds(seasonShadow,0,0,.93f,1,Vector2.zero,Vector2.one);Bounds(seasonEdge,0,.007f,1,1.009f,Vector2.zero,Vector2.one);Box(seasonTitle,.075f,.035f,.80f,.066f);Box(seasonLeft,.068f,.127f,.40f,.013f);Box(seasonRight,.468f,.127f,.40f,.013f);Box(rankEmblem,.207f,.156f,.535f,.215f);Box(rank,.082f,.346f,.79f,.055f);Box(progress,.067f,.397f,.82f,.055f);Box(profileLeft,.08f,.532f,.395f,.019f);Box(profileRight,.475f,.532f,.395f,.019f);Box(currentStage,.07f,.564f,.81f,.06f);Box(stageReward,.06f,.622f,.84f,.10f);Box(storeIcon,.055f,.20f,.17f,.60f);
                 Bounds(navigation,.814f,.092f,.186f,.908f,Vector2.right,Vector2.one);FillX(arena,0,0,1,.144f);Box(arenaIcon,.075f,.23f,.14f,.54f);Box(arenaLabel,.245f,.05f,.71f,.90f);FillX(simulation,0,.144f,1,.144f);Box(simulationIcon,.075f,.23f,.14f,.54f);Box(simulationLabel,.245f,.05f,.71f,.90f);FillX(record,0,.288f,1,.144f);Box(recordIcon,.075f,.23f,.14f,.54f);Box(recordLabel,.245f,.05f,.71f,.90f);
                 Bounds(stage,.203f,.096f,.597f,.89f,Vector2.zero,Vector2.one);Box(headingIcon,0,.024f,.045f,.07f);Box(heading,.055f,.010f,.70f,.10f);FillX(stageRule,0,.121f,1,.012f);Box(status,.02f,.768f,.96f,.073f);
                 Bounds(formationHeader,0,0,1,.092f,new Vector2(0,1),Vector2.one);FillX(formationRule,0,.995f,1,.012f);

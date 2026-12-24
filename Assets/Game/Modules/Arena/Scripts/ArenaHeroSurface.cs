@@ -20,7 +20,7 @@ namespace AstralOath.Client.Arena
         readonly CharacterArtBinding<Sprite> sprite;
         string element;
         internal bool HasSkeleton { get; private set; }
-        internal CharacterUiArt.ModelPreviewCache ModelCache { get; set; }
+        internal FormationPresenter.PreviewCache ModelCache { get; set; }
 
         internal ArenaHeroSurface(CharacterUiArt art, BindingScope owner, ArenaDraftPortrait renderer,
             Image fallback, CharacterSkeletonUse use)
@@ -63,7 +63,7 @@ namespace AstralOath.Client.Arena
             {
                 var lease = use == CharacterSkeletonUse.Model
                     ? ModelCache != null
-                        ? await art.AcquireModelPreviewAsync(id, request, ModelCache)
+                        ? await ModelCache.AcquireAsync(art, id, request)
                         : await art.AcquireModelPreviewAsync(id, request, DecodeModel, PrepareModel, idleOnly: true)
                     : await art.AcquireSkeletonAsync(id, use, request);
                 lease.BeforeRelease(() => { if (skeleton.IsCurrent(request)) skeleton.Clear(); });

@@ -21,6 +21,21 @@ namespace AstralOath.Client.BattleScene.Editor
     {
         private const string HudEffects = Module + "/Res/Effects/Hud/";
 
+        private const string ArtifactCatalogPath = "Assets/Game/Modules/Home/Configs/artifact-catalog.json";
+
+        /// <summary>无参数。为现有战斗场景单独补充神器名称表引用，保留 HUD 布局与所有原有资源。</summary>
+        /// <returns>void，成功时保存场景，找不到配置或保存失败时抛出异常。</returns>
+        public static void InstallArtifactCues()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            var host = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<BattleHudPreview>(true)).Single();
+            var properties = new SerializedObject(host);
+            properties.FindProperty("artifactCatalog").objectReferenceValue = Asset<TextAsset>(ArtifactCatalogPath);
+            if (properties.ApplyModifiedPropertiesWithoutUndo() && !EditorSceneManager.SaveScene(scene))
+                throw new IOException("Unable to save " + ScenePath);
+            Debug.Log("ASTRAL_BATTLE_ARTIFACT_CUES_READY");
+        }
+
         // Run in an isolated editor project to preserve existing layout and prefab references.
         public static void InstallHudEffects()
         {
@@ -160,6 +175,7 @@ namespace AstralOath.Client.BattleScene.Editor
             var properties = new SerializedObject(preview);
             SetObject("rosterIndex", Asset<TextAsset>(global::AstralOath.Editor.BattleRosterCollect.IndexPath));
             SetObject("battleCatalog", Asset<TextAsset>(Module + "/Configs/battle-catalog.json"));
+            SetObject("artifactCatalog", Asset<TextAsset>(ArtifactCatalogPath));
             var audio = Asset<TextAsset>("Assets/Game/Modules/CharacterLab/Configs/catalog.json");
             SetObject("audioCatalog", audio);
             SetObject("impactBank", null);

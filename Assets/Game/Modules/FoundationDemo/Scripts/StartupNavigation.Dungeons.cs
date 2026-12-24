@@ -98,11 +98,16 @@ namespace AstralOath.Client.FoundationDemo
             });
         }
 
-        private Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct,bool quick=false,bool inventoryFull=false)
+        // stage 为副本关卡，ct 控制切页，quick 表示短过渡，inventoryFull 指示背包告警。
+        // 返回 Task，首队实绘且入场幕布完全揭开后再预读战斗场景。取消或直接开战时跳过预测。
+        private async Task ShowDungeonReady(DungeonStageDto stage,CancellationToken ct,bool quick=false,bool inventoryFull=false)
         {
+            double started=Time.realtimeSinceStartupAsDouble, pageReady=0, bound=0, painted=0;
             Task<bool> firstFrame=null;
-            return OpenDungeonPage<DungeonReady>(ct,quick,async (scope,view,services,copy)=>
+            Action afterReveal=null;
+            await OpenDungeonPage<DungeonReady>(ct,quick,async (scope,view,services,copy)=>
             {
+                pageReady=Time.realtimeSinceStartupAsDouble;
                 // Only the visible preparation page owns a preload. Inspection describes every
                 // wave, while the common formation callback supplies the selected four heroes.
                 var inspect=services.ReadEnemies;
@@ -110,37 +115,25 @@ namespace AstralOath.Client.FoundationDemo
                 var render=services.CreateFormationRendering;
                 DungeonEnemyDto[] enemies=null;
                 DungeonSquadsDto saved=null;
+                Dictionary<string,string> byId=null;
+                string[] last=null;
+                BattleOnlineLaunch.Preparation lease=null;
                 services.ReadSquads=async ct=>saved=await readSquads(ct);
                 services.ReadEnemies=async (row,assetsScope)=>enemies=await inspect(row,assetsScope);
                 services.CreateFormationRendering=async (map,heroes,assetsScope)=>
                 {
                     var rendering=await render(map,heroes,assetsScope);
                     scope.Token.ThrowIfCancellationRequested();
-                    var lease=BattleOnlineLaunch.BeginPreload(assets,scenes,scope.Token,requireDecisionClock:false);
-                    if(lease==null)return rendering;
-                    dungeonPreparation=lease;
-                    scope.Add(()=>
-                    {
-                        if(dungeonPreparation!=lease)return;
-                        dungeonPreparation=null;lease.Dispose();
-                    });
                     var show=rendering.ShowTeam;
-                    var byId=heroes.ToDictionary(h=>h.instanceId,h=>h.templateId,StringComparer.Ordinal);
-                    if(enemies!=null)
-                    {
-                        // Use the same saved squads as the formation. Never load the whole account's banks.
-                        var audioHeroes=saved.squads.SelectMany(row=>row.heroInstanceIds??Array.Empty<string>())
-                            .Where(id=>!string.IsNullOrEmpty(id)&&byId.ContainsKey(id)).Select(id=>byId[id]);
-                        lease.WarmDungeon(enemies.Select(e=>e.id),audioHeroes);
-                    }
-                    string[] last=null;
+                    byId=heroes.ToDictionary(h=>h.instanceId,h=>h.templateId,StringComparer.Ordinal);
                     rendering.ShowTeam=slots=>
                     {
                         show?.Invoke(slots);
-                        if(lease!=dungeonPreparation)return;
+                        if(scope.Token.IsCancellationRequested)return;
                         var selected=slots.Where(s=>!string.IsNullOrEmpty(s)&&byId.ContainsKey(s)).Select(s=>byId[s]).ToArray();
                         if(last!=null&&last.SequenceEqual(selected))return;
-                        last=selected;lease.WarmRoster(selected);
+                        last=selected;
+                        if(lease!=null && lease==dungeonPreparation)lease.WarmRoster(selected);
                     };
                     return rendering;
                 };
@@ -152,26 +145,91 @@ namespace AstralOath.Client.FoundationDemo
                 if(inventoryFull && !scope.Token.IsCancellationRequested)ready.ShowInventoryWarning();
                 // Keep the existing curtain until the initial actors have actually drawn.
                 // A failed data request leaves the page's own error and back control usable.
-                if(firstFrame!=null&&!await firstFrame)
+                if(firstFrame==null)return;
+                bound=Time.realtimeSinceStartupAsDouble;
+                if(!await firstFrame)
                     Debug.LogWarning("Dungeon formation preview incomplete. The page remains available.");
+                scope.Token.ThrowIfCancellationRequested();
+                painted=Time.realtimeSinceStartupAsDouble;
+                afterReveal=()=>
+                {
+                    // 使用新页面的 token，原关卡页按钮已在页面接管时正常取消。
+                    if(scope.Token.IsCancellationRequested || startingDungeon || dungeonPreparation!=null)return;
+                    lease=BattleOnlineLaunch.BeginPreload(assets,scenes,scope.Token,requireDecisionClock:false,background:true);
+                    if(lease==null)return;
+                    dungeonPreparation=lease;
+                    scope.Add(()=>
+                    {
+                        if(dungeonPreparation!=lease)return;
+                        dungeonPreparation=null;lease.Dispose();
+                    });
+                    if(enemies!=null)
+                    {
+                        var audioHeroes=saved.squads.SelectMany(row=>row.heroInstanceIds??Array.Empty<string>())
+                            .Where(id=>!string.IsNullOrEmpty(id)&&byId.ContainsKey(id)).Select(id=>byId[id]);
+                        lease.WarmDungeon(enemies.Select(e=>e.id),audioHeroes);
+                    }
+                    if(last!=null)lease.WarmRoster(last);
+                };
             },task=>firstFrame=task);
+            if(Debug.isDebugBuild && afterReveal!=null)
+            {
+                double visible=Time.realtimeSinceStartupAsDouble;
+                // 只统计本次入场至揭幕，战斗场景在该行之后才启动。
+                Debug.Log(FormattableString.Invariant(
+                    $"ASTRAL_DUNGEON_FORMATION prepareMs={(pageReady-started)*1000:F0} bindMs={(bound-pageReady)*1000:F0} actorWaitMs={(painted-bound)*1000:F0} revealMs={(visible-painted)*1000:F0} enterBeforeBattlePreloadMs={(visible-started)*1000:F0}"));
+            }
+            afterReveal?.Invoke();
         }
 
         private Task<(DungeonUiServices Services,ILocaleService Copy)> DungeonServices(BindingScope owner,bool preparing=false)
             =>BuildDungeonServices(owner,preparing,null);
 
+        // owner 负责副本页的资源和请求，preparing 指示备战路由，firstFrame 接收首队实绘结果。
+        // 返回 Task<(DungeonUiServices,ILocaleService)>，仅真实备战入口并行请求名册、队伍与界面资源。
         private async Task<(DungeonUiServices Services,ILocaleService Copy)> BuildDungeonServices(
             BindingScope owner,bool preparing,Action<Task<bool>> firstFrame)
         {
             var artLoad=assets.LoadAsync<DungeonUiArt>(DungeonUiArt.Address,owner);
             var textLoad=assets.LoadAsync<TextAsset>("dungeons/text",owner);
-            // Overlap the shared formation assets with page creation on the ready route only.
+            int squadCount=0,pendingSquadNumber=0;
+            FormationPresenter.PreviewCache previews=null;
+            Task<DungeonHeroDto[]> initialHeroes=null;
+            Task<DungeonSquadsDto> initialSquads=null;
+            if(preparing && firstFrame!=null)
+            {
+                previews=new FormationPresenter.PreviewCache(owner);
+                initialHeroes=ReadDungeonHeroes(owner);
+                initialSquads=ReadSquads(owner.Token);
+                _=Prime(initialHeroes,initialSquads,previews);
+            }
+
+            // heroes、squads 与正式绑定共用请求，cache 为本次预览缓存。返回 Task，预测失败交给正式展示处理。
+            async Task Prime(Task<DungeonHeroDto[]> heroes,Task<DungeonSquadsDto> squads,FormationPresenter.PreviewCache cache)
+            {
+                try
+                {
+                    var characters=pages.CharacterArt.Get();
+                    await Task.WhenAll(heroes,squads,characters);
+                    owner.Token.ThrowIfCancellationRequested();
+                    var selected=squads.Result.squads.FirstOrDefault(s=>s.number==squads.Result.selectedSquad);
+                    if(selected?.heroInstanceIds==null)return;
+                    var templates=heroes.Result.Where(h=>Array.IndexOf(selected.heroInstanceIds,h.instanceId)>=0)
+                        .Select(h=>h.templateId).Take(4);
+                    await cache.PrimeAsync(characters.Result,templates);
+                }
+                catch(OperationCanceledException) when(owner.Token.IsCancellationRequested){}
+                catch(Exception error)
+                {
+                    if(!owner.Token.IsCancellationRequested)Debug.LogWarning("Dungeon formation preload failed: "+error.Message);
+                }
+            }
             if(preparing)await Task.WhenAll(artLoad,textLoad,pages.CharacterArt.Get(),towerArt.Get());
             else await Task.WhenAll(artLoad,textLoad);
             var art=await artLoad;
             var copy=new DungeonCopy(locale,await textLoad);
             ArenaDraftArt formationArt=null;
-            int squadCount=0,pendingSquadNumber=0;
+            // ct 取消服务器读取，返回 Task<DungeonSquadsDto>，同步更新新增队伍所需的编号。
             async Task<DungeonSquadsDto> ReadSquads(CancellationToken ct)
             {
                 var result=await ReadFeature<DungeonSquadsDto>("/api/dungeons/squads",null,ct);
@@ -188,12 +246,29 @@ namespace AstralOath.Client.FoundationDemo
             {
                 Art=art,
                 ReadPage=ct=>ReadFeature<DungeonPageDto>("/api/dungeons",null,ct),
-                ReadHeroes=ReadDungeonHeroes,
-                ReadSquads=ReadSquads,AddSquad=AddSquad,
+                ReadHeroes=scope=>
+                {
+                    var task=initialHeroes;
+                    initialHeroes=null;
+                    return task??ReadDungeonHeroes(scope);
+                },
+                ReadSquads=ct=>
+                {
+                    var task=initialSquads;
+                    initialSquads=null;
+                    return task??ReadSquads(ct);
+                },
+                AddSquad=AddSquad,
                 SaveSquad=(row,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/"+row.number,
                     JsonUtility.ToJson(row),ct,HttpMethod.Put),
                 SelectSquad=(number,ct)=>ReadFeature<DungeonSquadsDto>("/api/dungeons/squads/selected/"+number,null,ct,HttpMethod.Put),
-                Start=(stage,heroes,ct)=>{dungeonCategoryTitle=copy.Resolve("dungeon.type."+stage.typeId);return StartDungeon(stage,heroes,ct);},
+                Start=async (stage,heroes,ct)=>
+                {
+                    dungeonPreparation?.UseForeground();
+                    await BattleOnlineLaunch.WaitForRetiredPreloadAsync(ct);
+                    dungeonCategoryTitle=copy.Resolve("dungeon.type."+stage.typeId);
+                    await StartDungeon(stage,heroes,ct);
+                },
                 PendingSweeps=pendingDungeonSweeps??=new Dictionary<string,DungeonSweepRequest>(StringComparer.Ordinal),
                 Sweep=(stage,request,ct)=>SweepDungeon(stage,request,art,copy,ct),
                 ReadEnemies=(stage,scope)=>ReadOriginalDungeonEnemies(stage,scope,copy),
@@ -216,7 +291,7 @@ namespace AstralOath.Client.FoundationDemo
                     var characters=await characterLoad;
                     formationArt=await formationLoad;
                     scope.Token.ThrowIfCancellationRequested();
-                    return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes,firstFrame);
+                    return FormationPresenter.BindModels(map,characters,formationArt,scope,heroes,firstFrame,previews);
                 },
                 BindFormationFilter=(map,coordinator,scope,changed)=>
                     FormationPresenter.BindFilter(map,formationArt??throw new InvalidOperationException("Formation art is not ready."),copy,coordinator,scope,changed,ConfigureFormationSets),

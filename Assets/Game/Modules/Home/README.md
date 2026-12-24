@@ -2,7 +2,7 @@
 
 ## 背包英雄选择与召唤券
 
-背包分类直接切换。普通英雄自选箱与飞翔的灵药共用筛选、复用格子和选择确认。自选候选来自服务端，包括尚未持有的英雄，选择一个后再确认，无数量滑杆。首批头像统一就绪后展示，晚到结果不能覆盖新选择。月光自选箱仍使用专有六人预览。普通召唤券与自选奖励使用通用召唤揭晓，发放以服务端回执为准。梅露铃数量和领取光效分别由数量材质与领取材质控制，预制重建路径同步保留调整。
+背包分类直接切换。普通英雄、神器、月光自选统一使用召唤选择页，服务端名单包含尚未持有的候选。药剂界面只展示可使用该物品的自有英雄。普通召唤券与自选奖励使用通用召唤揭晓，发放以服务端回执为准。梅露铃数量和领取光效分别由数量材质与领取材质控制，预制重建路径同步保留调整。
 
 ## 背包切页和套装标识
 
@@ -88,7 +88,7 @@
 
 `RookieCalendar` 在 `home/rookie-calendar` 独立展示 14 天日历。奖励、持有数、等级门槛和已寄状态来自服务端。[签到配表](../../../../Config/Attendance/README.md)说明奖励配置。`RookieCalendarSession` 在掉线后先重读当天状态。仅新增寄送时由 `RookieCalendarBinder` 播放最后一个新格的盖章、音效和邮件提示。长按格子显示通用物品说明，松开收起。
 
-`RookieRewardArt` 对应 `home/rookie-rewards`，补充背包和邮件使用的图标。自选箱归入道具，按不同物品 ID 堆叠。打开选择列表前用 `HeroInventoryApi.FetchChoicesAsync` 获取服务端允许的候选。确认时用 `RedeemChoiceAsync` 提交模板和操作 ID，结果不确定时沿用同一组合重试。普通自选箱沿用背包内的选择与确认窗口。`moonlight_hero_choice` 单独打开[月光自选箱](../Summon/README.md#月光自选箱)，展示六名候选并支持查看英雄详情。确认操作复用背包的 `transferPrompt` 和内嵌的 `SourceConfirmation`。服务器确认后刷新英雄与道具缓存。
+`RookieRewardArt` 对应 `home/rookie-rewards`，补充背包和邮件使用的图标。自选箱归入道具，按不同物品 ID 堆叠。打开选择列表前用 `HeroInventoryApi.FetchChoicesAsync` 获取服务端允许的候选。确认时用 `RedeemChoiceAsync` 提交模板和操作 ID，结果不确定时沿用同一组合重试。三类自选箱共用[选择页](../Summon/README.md#月光自选箱)，可查看对应的通用详情。确认操作复用背包的 `transferPrompt` 和内嵌的 `SourceConfirmation`。服务器确认后刷新英雄与道具缓存。
 
 ## 英雄升级、升星与技能强化
 

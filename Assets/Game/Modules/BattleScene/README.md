@@ -1,5 +1,15 @@
 # BattleScene
 
+## 速攻值与神器提示
+
+普通回合按服务端保留的实际速攻值排序。多人同时满条时，超出最多的先行动，下一人已满条就不再推进时钟。详情和头像位置只显示到 100%，详情的先后顺序仍使用实际值。明确授予的额外回合保持优先。
+
+神器提示取自服务端的 `ArtifactTriggered`。同一行动中深渊王冠晕眩多个目标，持有者只显示一次神器名，追加攻击与反击独立判断。常驻属性不生成触发事件。副本等入口继续提供神器名称与战斗图标，模拟战、观战、回放等缺少图鉴的入口第一次收到事件时从场景引用的 `ArtifactCatalog.json` 读取名称。独立补绑该引用可在隔离工程执行 `AstralOath.Client.BattleScene.Editor.BattleSceneBuilder.InstallArtifactCues`。
+
+## 配队期间的战斗预热
+
+竞技场和副本的编队页展示后才以后台优先级预热战斗场景。开始战斗时接管已有预热，取消、失败或加载完成都归还此前的加载优先级。快速重进时，发出挑战请求前先等待上一场景释放。开发包的 ASTRAL_DUNGEON_FORMATION 分项记录准备、绑定、等待角色首帧和揭幕时间，方便区分配队和后续战斗场景加载。
+
 ## 受治疗反馈
 
 治疗数字与 heal_hp_01 以角色 target 挂点为中心，无该挂点时退回模型包围盒中心。BattleTurnHudFeedback 为治疗独立控制字号、渐变和跳动幅度，数字节点再次用于伤害时重新读取对应参数。BattleHudParticles 只为当前治疗实例调整十字、光点与局部柔光，护盾和解除效果仍独立触发。PlayMode 的 PartyHealingRisesLocallyAndCentersEachAmountOnItsRecipient 可用 ASTRAL_ACTION_FEEDBACK_CAPTURE_DIR 保存四人治疗三个时刻的画面。
