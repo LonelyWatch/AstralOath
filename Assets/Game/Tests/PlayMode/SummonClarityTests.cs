@@ -327,6 +327,91 @@ namespace AstralOath.Client.Tests
             CheckRavi();
         }
 
+        // 在真实结果页比较同一批英雄和神器的边缘增亮，重抽后检查旧卡回收。无参数，返回 IEnumerator 逐帧验证显示。
+        [UnityTest, Timeout(60000)]
+        public IEnumerator ResultLightsFollowEachRewardAndReleaseWithTheCards()
+        {
+            using var render = new AnchorRenderScope(new Vector2Int(2608, 1200));
+            using var page = new Page(null, render, Chinese());
+            (string id, int stars)[] entries = { ("c1002", 5), ("c2003", 4), ("c1065", 4), ("c2049", 5), ("ef301", 3),
+                ("c2002", 5), ("efr02", 5), ("efh05", 4), ("c3062", 3), ("c2004", 4) };
+            var receipt = new SummonReceipt
+            {
+                bannerId = "covenant", count = 10, payment = "bookmarks", cost = 50,
+                results = entries.Select((entry, i) => new SummonReward
+                {
+                    position = i + 1, kind = entry.id[0] == 'c' ? "hero" : "artifact",
+                    templateId = entry.id, stars = entry.stars, isNew = i == 3
+                }).ToArray()
+            };
+            var play = (Task)typeof(SummonWindowBinder).GetMethod("ShowReceipt", Private)
+                .Invoke(page.binder, new object[] { receipt, page.scope.Token, false });
+            page.map.Require<GameButton>("skip").onClick.Invoke();
+            while (!play.IsCompleted) yield return null;
+            play.GetAwaiter().GetResult();
+            yield return new WaitForSecondsRealtime(.4f);
+            var list = page.map.Require<RectTransform>("resultItems");
+            var rows = list.GetComponentsInChildren<BindingMap>();
+            Assert.That(rows, Has.Length.EqualTo(10));
+            render.Layer();
+            Canvas.ForceUpdateCanvases();
+            var output = Environment.GetEnvironmentVariable("ASTRAL_SUMMON_CAPTURE_DIR");
+            if (!string.IsNullOrEmpty(output))
+                render.Capture(new AnchorRenderScope.Frame { state = "Results", crop = new Rect(0, 0, 2608, 1200) }, output, null);
+
+            // 只采卡顶中段，避开新获得角标和神器六边形。无参数，返回 Color[]，按回执顺序保存平均颜色。
+            Color[] ReadEdges()
+            {
+                Canvas.ForceUpdateCanvases();
+                render.Camera.Render();
+                var previous = RenderTexture.active;
+                var sample = new Texture2D(240, 30, TextureFormat.RGB24, false);
+                try
+                {
+                    RenderTexture.active = render.Target;
+                    return rows.Select(row =>
+                    {
+                        var top = render.Corners((RectTransform)row.transform)[1];
+                        sample.ReadPixels(new Rect(top.x + 196, top.y - 15, sample.width, sample.height), 0, 0, false);
+                        return sample.GetPixels().Aggregate(Color.clear, (sum, pixel) => sum + pixel) / (sample.width * sample.height);
+                    }).ToArray();
+                }
+                finally { RenderTexture.active = previous; Object.Destroy(sample); }
+            }
+            var lit = ReadEdges();
+            var lights = list.GetComponentsInChildren<RawImage>();
+            foreach (var light in lights)
+            {
+                Assert.That(light.raycastTarget, Is.False);
+                light.enabled = false;
+            }
+            var unlit = ReadEdges();
+            var gain = lit.Select((color, i) => color - unlit[i]).ToArray();
+            foreach (int i in new[] { 0, 2, 6, 7 })
+                Assert.That(gain[i].r, Is.GreaterThan(gain[i].b + .025f), "金色 " + entries[i]);
+            foreach (int i in new[] { 1, 3, 5, 9 })
+                Assert.That(gain[i].b, Is.GreaterThan(gain[i].g + .025f), "紫色 " + entries[i]);
+            foreach (int i in new[] { 4, 8 })
+                Assert.That(gain[i].maxColorComponent, Is.LessThan(.005f), "三星不应发光");
+            Assert.That(gain[0].grayscale, Is.GreaterThan(gain[2].grayscale));
+            Assert.That(gain[3].grayscale, Is.GreaterThan(gain[1].grayscale));
+            Assert.That(gain[6].grayscale, Is.GreaterThan(gain[7].grayscale));
+            receipt.count = 1;
+            receipt.results = new[] { receipt.results[0] };
+            typeof(SummonWindowBinder).GetMethod("ShowSummary", Private).Invoke(page.binder, null);
+            yield return null;
+            Assert.That(lights.All(light => !light), Is.True);
+            var single = list.GetComponentInChildren<RawImage>();
+            Assert.That(single, Is.Not.Null);
+            Canvas.ForceUpdateCanvases();
+            var mesh = single.canvasRenderer.GetMesh();
+            var colors = mesh.colors32;
+            var vertices = mesh.vertices;
+            yield return new WaitForSecondsRealtime(.2f);
+            var changed = single.canvasRenderer.GetMesh();
+            Assert.That(colors.SequenceEqual(changed.colors32) && vertices.SequenceEqual(changed.vertices), Is.False, "单抽闪光应持续变化");
+        }
+
         // 验证放大镜和结果卡共用详情界面且保持召唤状态。无参数，返回 IEnumerator，按帧驱动界面并执行断言。
         [UnityTest, Timeout(60000)]
         public IEnumerator MixedResultsOpenCatalogAndKeepTheSameReceipt()

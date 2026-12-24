@@ -1724,3 +1724,6 @@ MonoBehaviour:
   - id: Voice_c2049
     clip: {fileID: 8300000, guid: 200b0839f7245e50882b5ad15e41793a, type: 3}
   composite: {fileID: 4800000, guid: 523e3661f4e1429681c582fd27d75b40, type: 3}
+  resultOrb: {fileID: 2800000, guid: d343097988445554fa28241120a801ec, type: 3}
+  resultStar: {fileID: 2800000, guid: ab3abb55cd5d5590a12d2dbd92b17797, type: 3}
+  resultAdditive: {fileID: 2100000, guid: 9e1ecfd6c7d40754ca870dc8d4b81b90, type: 2}

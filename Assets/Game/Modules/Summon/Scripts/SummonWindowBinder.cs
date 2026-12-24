@@ -1287,6 +1287,7 @@ namespace AstralOath.Client.Summon
             player?.StopHeroVoice();
         }
 
+        // 按回执顺序创建结果卡，逐张决定特效并绑定详情入口。无参数，返回 void，不修改召唤结果。
         private void ShowSummary()
         {
             Clear("resultItems");
@@ -1302,6 +1303,7 @@ namespace AstralOath.Client.Summon
                 var artifact = result.kind == "artifact" ? artifactArt.Find(result.templateId) : null;
                 SummonResultCard.Place((RectTransform)row.transform, ++position, lastReceipt.count);
                 SummonResultCard.Present(bindings, result, Name(result.kind, result.templateId), hero, artifact, images);
+                SummonResultGlow.Attach(bindings, EffectGrade(result), result.kind == "artifact", position, presentation);
                 bindings.Require<GameButton>("button").Bind(screen, token =>
                 {
                     if (busy || openOverlay) return Task.CompletedTask;

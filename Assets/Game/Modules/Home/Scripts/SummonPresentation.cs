@@ -50,6 +50,10 @@ namespace AstralOath.Client.Summon
         [SerializeField] private Cue[] cues;
         [SerializeField] private Shader composite;
 
+        // 由召唤演出生成器绑定，所有结果卡共用，随演出资源一同释放。
+        public Texture2D resultOrb, resultStar;
+        public Material resultAdditive;
+
         /// <summary>从月光召唤的独立待机组中读取左、右引导员。</summary>
         /// <param name="left">bool，左侧传 true，右侧传 false。</param>
         /// <returns>Layer，原演出中对应的只读资源引用。</returns>

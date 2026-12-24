@@ -58,6 +58,21 @@ namespace AstralOath.Editor
             AssetDatabase.SaveAssetIfDirty(asset);
         }
 
+        // 复用工程中的光斑、星芒和加色材质，支持单独刷新结果卡引用。无参数，返回 void，保存召唤演出资源。
+        public static void BindResultLights()
+        {
+            var asset = Read<SummonPresentation>("SummonPresentation.asset");
+            asset.resultOrb = AssetDatabase.LoadAssetAtPath<Texture2D>(
+                "Assets/Game/Modules/CharacterPresentation/Res/Characters/C1062/Textures/Particle/Orb02.png");
+            asset.resultStar = Read<Texture2D>("SummonZodiacStar1.png");
+            asset.resultAdditive = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Common/Res/Materials/SourceAdditive.mat");
+            if (!asset.resultOrb || !asset.resultAdditive)
+                throw new FileNotFoundException("Missing summon result light assets.");
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssetIfDirty(asset);
+        }
+
+        // 从召唤资源清单生成全部演出阶段，并绑定结果卡光效。无参数，返回 void，保存演出资源。
         [MenuItem("Tools/召唤/生成原版召唤演出")]
         public static void Generate()
         {
@@ -108,7 +123,7 @@ namespace AstralOath.Editor
                 AssetDatabase.CreateAsset(asset, AssetPath);
             }
             asset.Configure(phases, cues, shader);
-            EditorUtility.SetDirty(asset);
+            BindResultLights();
             AssetDatabase.SaveAssets();
         }
 

@@ -38,6 +38,10 @@
 
 ## 召唤结果
 
+结果卡在 `SummonWindowBinder.ShowSummary` 中逐张读取回执星级和英雄属性。五星普通英雄和神器显示金色流光，五星光暗英雄显示紫色流光，两者都带上浮星芒。四星只显示同色系、周期 1.5 秒的柔光，三星不创建特效。开场仍取整批的最高演出等级。
+
+`SummonResultGlow` 根据卡框尺寸绘制英雄矩形或神器六边徽章连接横条的轮廓。加色网格位于名称、星级和角标下方，不参与点击。隐藏时停更，重抽和关闭时随卡片销毁。演出引用由 `AstralOath.Editor.SummonPresentationBuilder.BindResultLights` 绑定。PlayMode 用例 `ResultLightsFollowEachRewardAndReleaseWithTheCards` 检查混合十连的实际增亮、单抽动画以及旧卡释放。
+
 单抽和十连共用结果卡。点击卡片时，`SummonWindowBinder.OpenInformation` 根据奖励类型和模板 ID 打开通用英雄或神器信息窗。关闭后仍显示同一批结果，保留原卡池的再次召唤报价。获得动画只由实抽结果触发。
 
 召唤确认框用 `ItemFrames.Resolve` 根据通用物品编号选择底框。誓约书签、神秘奖牌和银河书签分别使用 `bookmarks`、`mysticMedals` 和 `galaxyBookmarks`。在 Unity 中运行 `AstralOath.Editor.ArenaUiBuilder.RefreshSummonItemFrames` 可单独更新召唤预制体的 `confirmFrame` 和五种品质底图绑定。
